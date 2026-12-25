@@ -20,6 +20,8 @@ ARMS = dict(off=([], 'both'), relative=([HAZE + 'relative'], 'both'), today=(FLO
             pitsoff=([*FLOOR, PITS + 'off'], 'both'))
 ARMS['pits64'] = (ARMS['pits'][0], 'processor', '--pits-check', 'sums-64')
 ARMS['placebo'] = (ARMS['pits'][0], 'processor', '--pits-check', 'placebo')
+ARMS['noise'] = (ARMS['pits'][0], 'processor', '--pits-check', 'engine-noise')
+ARMS['neutral'] = (ARMS['pits'][0], 'processor', '--pits-check', 'neutral')
 ENV = {'LOCALAPPDATA': str(G / 'local'), 'TEMP': str(G / 'tmp'), 'TMP': str(G / 'tmp'), 'STREHL_CACHE_DIR': str(G / 'cache'), 'STREHL_DECODE_THREADS': '4',
        'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
 

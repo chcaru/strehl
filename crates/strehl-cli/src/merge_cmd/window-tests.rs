@@ -213,7 +213,8 @@ fn small(name: &str) -> PathBuf {
             .unwrap();
     }
     let whole = BandMerge::new(w, h, 4, cfg);
-    fill.seal(&whole, &made(0, w, h), w).unwrap();
+    fill.seal(&whole.gate_thresholds(), &made(0, w, h), w)
+        .unwrap();
     kept
 }
 
@@ -348,7 +349,8 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     }
     let whole = whole.unwrap();
     let light = whole.finish(&mut Workspace::new(whole.sizes()));
-    fill.seal(&whole, &light, g.width).unwrap();
+    fill.seal(&whole.gate_thresholds(), &light, g.width)
+        .unwrap();
 
     let head = read_head(&kept).unwrap();
     // The worst difference on the place asked for.
@@ -400,6 +402,7 @@ fn a_fold_names_its_hidden_check() {
             sizes: Vec::new(),
             watch: None,
             mended: Some(Mended {
+                from_today: [0.0; 4],
                 check: pits.check(),
                 mask: vec![0.0, 0.5, 1.0, 1.0],
                 held: 0,
@@ -413,5 +416,7 @@ fn a_fold_names_its_hidden_check() {
     assert_eq!(told(Pits::AsAsked), Value::Null);
     assert_eq!(told(Pits::Placebo), "placebo");
     assert_eq!(told(Pits::Sums64), "sums-64");
+    assert_eq!(told(Pits::EngineNoise), "engine-noise");
+    assert_eq!(told(Pits::Neutral), "neutral");
     std::fs::remove_dir_all(dir).unwrap();
 }

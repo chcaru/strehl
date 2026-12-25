@@ -99,6 +99,7 @@ struct Numbers {
     no_nearer_range: (f32, f32),
     /// A site's noise variance in DN^2 at light `v`: the first and the second
     /// times `v`. Fitted by hand to one camera at one gain (the page, section 5).
+    /// Not asked where the read was given the planes' own ([`Extremes`]).
     noise: (f32, f32),
     /// How often what the site differences keep at 2 px is smoothed before it is
     /// taken out of them.
@@ -128,6 +129,15 @@ impl Numbers {
         noise: (1.8, 0.4),
         blurs: 4,
     };
+
+    /// Every plane let in with a factor of 1.
+    fn neutral() -> Self {
+        Self {
+            keys: [&[]; FINE],
+            allowance: 1e9,
+            ..Self::REVIEWED
+        }
+    }
 
     /// MAY STILL MOVE (the page, section 7, part 2): how much of today's level
     /// stays at a place whose best plane has the factor `best`. A yes or a no
@@ -307,6 +317,62 @@ pub struct PlaneIn<'a> {
     pub beta: Option<&'a [f32]>,
 }
 
+/// Whether the form takes the noise of its range rule from the planes
+/// ([`Extremes`]) and not from the numbers fitted by hand. The page says the
+/// latter; a route gathers the former in its first read once this is `true`.
+pub const PITS_NOISE_FROM_THE_ENGINE: bool = false;
+
+/// The noise of the darkest and of the brightest plane at each site, as the
+/// engine gave it to the merge: gathered during the first read, by its luma.
+/// Where a shorter exposure was fused in, it is far above that of plain light.
+pub struct Extremes {
+    /// The least luma and its variance, the greatest and its.
+    seen: Vec<[f32; 4]>,
+}
+
+impl Extremes {
+    #[must_use]
+    pub fn new(sites: usize) -> Self {
+        Self {
+            seen: vec![[f32::INFINITY, 0.0, f32::NEG_INFINITY, 0.0]; sites],
+        }
+    }
+
+    /// A plane of the first read: its luma and the variance of that.
+    pub fn see(&mut self, luma: &[f32], variance: &[f32]) {
+        assert_eq!(self.seen.len(), luma.len());
+        let plane = luma.par_iter().zip(variance);
+        self.seen.par_iter_mut().zip(plane).for_each(|(e, (l, v))| {
+            if *l < e[0] {
+                (e[0], e[1]) = (*l, *v);
+            }
+            if *l > e[2] {
+                (e[2], e[3]) = (*l, *v);
+            }
+        });
+    }
+
+    /// The spread of one site at the darkest and at the brightest plane. The luma
+    /// is the mean of two, so its variance is half of one's.
+    fn spreads(&self) -> Vec<[f32; 2]> {
+        let one = |v: f32| (2.0 * v).sqrt();
+        let each = self.seen.par_iter();
+        each.map(|e| [one(e[1]), one(e[3])]).collect()
+    }
+}
+
+/// What a second read is made for: the form, or one of its checks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PitMode {
+    #[default]
+    Form,
+    /// The form with its sums in 64 bits. A plane's factor stays in 32.
+    Wide,
+    /// Every plane with a factor of 1: its levels must be today's
+    /// ([`PitRead::from_today`]).
+    Neutral,
+}
+
 /// The second read of a stack: made from the first, then given each plane again.
 pub struct PitRead {
     n: Numbers,
@@ -328,6 +394,8 @@ pub struct PitRead {
     now: Vec<Vec<f32>>,
     /// The same, brought from the next size to the levels that excuse.
     now_above: Vec<Vec<f32>>,
+    /// The spreads of [`Extremes`], if it was given them.
+    spreads: Option<Vec<[f32; 2]>>,
     /// How far today's sum lies out of the planes' range.
     out: Vec<f32>,
     sums: Sums,
@@ -380,40 +448,70 @@ impl PitRead {
     }
 
     /// What the second read needs of the first: `merge` holds the whole stack,
-    /// `plan` is its [`BandMerge::finish_plan`]. `wide` sums in 64 bits.
+    /// `plan` is its [`BandMerge::finish_plan`]. The merge's sums are let go here,
+    /// before the second read's are made; its range is taken, not copied. With
+    /// `noise` the range rule asks the planes' own noise and not the page's
+    /// numbers.
     ///
     /// Panics where [`Self::refusal`] has a reason.
     #[must_use]
-    pub fn new(merge: &BandMerge, plan: &FinishPlan, wide: bool) -> Self {
-        Self::with_numbers(merge, plan, wide, Numbers::REVIEWED)
+    pub fn new(
+        merge: BandMerge,
+        plan: &FinishPlan,
+        mode: PitMode,
+        noise: Option<Extremes>,
+    ) -> Self {
+        let n = match mode {
+            PitMode::Neutral => Numbers::neutral(),
+            _ => Numbers::REVIEWED,
+        };
+        Self::with_numbers(merge, plan, mode == PitMode::Wide, noise, n)
     }
 
-    fn with_numbers(merge: &BandMerge, plan: &FinishPlan, wide: bool, n: Numbers) -> Self {
+    fn with_numbers(
+        merge: BandMerge,
+        plan: &FinishPlan,
+        wide: bool,
+        noise: Option<Extremes>,
+        n: Numbers,
+    ) -> Self {
         let bands = merge.sizes.len() - 1;
         let cfg = MergeConfig { bands, ..merge.cfg };
         if let Some(why) = Self::refusal(cfg, merge.planes, merge.site_lift == Lift::On) {
             panic!("the second read: {why}");
         }
-        let kept = merge.relative.as_ref().expect("the rule keeps its slots");
-        let (sizes, planes) = (merge.sizes.clone(), merge.planes);
         let (today, mean) = merge.resolved(plan);
+        let BandMerge {
+            sizes,
+            planes,
+            lo,
+            hi,
+            gain,
+            relative,
+            ..
+        } = merge;
+        let kept = relative.expect("the rule keeps its slots");
+        let rule = kept.on;
+        let mut greatest = kept.into_greatest();
+        let spreads = noise.map(|n| n.spreads());
         let zeros = |k: usize| vec![0.0f32; sizes[k].pixels()];
         let mut read = Self {
             n,
             cfg,
-            gain: merge.gain.clone(),
-            contrast: kept.on.contrast,
-            rule: kept.on,
+            gain,
+            contrast: rule.contrast,
+            rule,
             today,
             mean,
-            lo: merge.lo.clone(),
-            hi: merge.hi.clone(),
+            lo,
+            hi,
             chosen: plan.blends[..FINE].to_vec(),
             most: KEYS
-                .map(|k| kept.greatest()[k - kept.on.finest].clone())
+                .map(|k| std::mem::take(&mut greatest[k - rule.finest]))
                 .collect(),
             now: Vec::new(),
             now_above: Vec::new(),
+            spreads,
             out: vec![f32::NEG_INFINITY; sizes[0].pixels()],
             sums: {
                 let of = |k: usize| sizes[k].pixels();
@@ -451,6 +549,7 @@ impl PitRead {
             + of(&self.now)
             + of(&self.now_above)
             + of(&self.best)
+            + self.spreads.as_ref().map_or(0, |s| 2 * s.len())
             + self.out.len()
             + chosen;
         let sums: usize = match &self.sums {
@@ -787,16 +886,32 @@ impl PitRead {
     /// in spreads of their noise (step 4).
     fn widen(&self, out: &mut [f32], slots: [usize; 4], sites: &[Vec<f32>; 4]) {
         let (dark, light) = self.n.noise;
-        let spread = |v: f32| (dark + light * v.max(0.0)).sqrt();
+        let by_hand = |v: f32| (dark + light * v.max(0.0)).sqrt();
+        let own = self.spreads.as_deref();
         for (c, site) in slots.into_iter().zip(sites) {
             out.par_iter_mut()
                 .zip(site)
                 .zip(self.lo[c].par_iter().zip(&self.hi[c]))
-                .for_each(|((out, v), (lo, hi))| {
-                    let far = ((lo - v) / spread(*lo)).max((v - hi) / spread(*hi));
-                    *out = out.max(far);
+                .enumerate()
+                .for_each(|(i, ((out, v), (lo, hi)))| {
+                    let [at_lo, at_hi] = own.map_or_else(|| [by_hand(*lo), by_hand(*hi)], |s| s[i]);
+                    *out = out.max(((lo - v) / at_lo).max((v - hi) / at_hi));
                 });
         }
+    }
+
+    /// By fine level, how far the levels made here lie from today's at most, in
+    /// DN: next to nothing under [`PitMode::Neutral`].
+    #[must_use]
+    pub fn from_today(&self) -> [f32; FINE] {
+        std::array::from_fn(|k| {
+            let off = |c: usize| {
+                let (made, today) = (self.made(k, c), self.today[c].level(k));
+                let pairs = made.par_iter().zip(today);
+                pairs.map(|(a, b)| (a - b).abs()).reduce(|| 0.0, f32::max)
+            };
+            (0..SITE_LIFT_PLANES).map(off).fold(0.0, f32::max)
+        })
     }
 
     /// The picture (the page, sections 4 to 6).

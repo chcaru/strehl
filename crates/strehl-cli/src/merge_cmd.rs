@@ -103,6 +103,7 @@ mod member_plan;
 mod optical_restore;
 /// `stack --detail` (plan D2).
 pub(crate) use optical_restore::{DETAIL_ENV, Detail};
+pub(crate) mod pits;
 #[path = "merge_cmd/placement-check.rs"]
 mod placement_check;
 #[path = "merge_cmd/region-only.rs"]
@@ -5229,6 +5230,8 @@ struct BandWorker {
     /// taken during the fold.
     #[cfg(feature = "gpu")]
     luma_tap: LumaTap,
+    /// What was folded, for a render that reads its shots a second time.
+    seen: Option<pits::Seen>,
 }
 
 /// Under GPU preparation with the depth measured during the fold: each
@@ -6988,6 +6991,7 @@ impl BandWorker {
             finish_check: false,
             #[cfg(feature = "gpu")]
             luma_tap: LumaTap::default(),
+            seen: None,
         }
     }
 
@@ -7044,6 +7048,7 @@ impl BandWorker {
             finish_check: false,
             #[cfg(feature = "gpu")]
             luma_tap: LumaTap::default(),
+            seen: None,
         }
     }
 
@@ -7945,6 +7950,19 @@ impl BandWorker {
         self.next_half();
         if matches!(added, Ok(true)) {
             glint_layer_add(index, &self.planes, &self.var, None);
+            if let Some(seen) = self.seen.as_mut() {
+                let planes = pits::slices(&self.planes);
+                let beta = (!self.beta.is_empty()).then_some(self.beta.as_slice());
+                seen.note(
+                    index,
+                    strehl_core::pyramid::PlaneIn {
+                        planes: &planes,
+                        luma: &self.luma,
+                        variance: &self.var,
+                        beta,
+                    },
+                );
+            }
             let width = self.domain.analysis().width;
             window::keep_host(index, &self.planes, &self.var, width, &self.beta)?;
         }
@@ -8080,6 +8098,9 @@ impl BandWorker {
         self.swap_half();
         self.next_half();
         glint_layer_add(index, &prep.planes, &prep.var, prep.glint.as_ref());
+        if let Some(seen) = self.seen.as_mut() {
+            seen.note(index, pits::plane_in(prep, &pits::slices(&prep.planes)));
+        }
         let width = self.domain.analysis().width;
         window::keep_host(index, &prep.planes, &prep.var, width, &prep.beta)
     }
@@ -8682,8 +8703,35 @@ impl FramePrep {
         defect: Option<(&crate::stack::DefectPlan, &crate::stack::DefectTally)>,
         progress: Option<&crate::ui_progress::Progress>,
     ) -> Result<()> {
+        self.prepare_planes(
+            domain, source, index, levels, noise, warps, defect, progress,
+        )?;
+        // The glint layer's weights of this frame, here on the preparing
+        // threads, off the fold's (lane glint-ship; `None` when it is off).
+        if self.accepted && glint_layer::cells_on_host() {
+            self.glint = fold_trace::time(fold_trace::Step::GlintCells, || {
+                glint_layer::frame_cells(index, &self.planes, &self.var)
+            });
+        }
+        Ok(())
+    }
+
+    /// [`Self::prepare`] without the glint layer's weights.
+    #[allow(clippy::too_many_arguments)]
+    fn prepare_planes(
+        &mut self,
+        domain: PyramidDomain,
+        source: &impl PyramidFrameSource,
+        index: usize,
+        levels: Levels,
+        noise: &NoiseModel,
+        warps: Option<&WarpMap>,
+        defect: Option<(&crate::stack::DefectPlan, &crate::stack::DefectTally)>,
+        progress: Option<&crate::ui_progress::Progress>,
+    ) -> Result<()> {
         #[cfg(feature = "native-green-cue")]
         let mut no_cue = None;
+        self.glint = None;
         self.accepted = prepare_frame_into(
             PrepBuffers {
                 domain,
@@ -8704,14 +8752,6 @@ impl FramePrep {
             defect,
             progress,
         )?;
-        // The glint layer's weights of this frame, here on the preparing
-        // threads, off the fold's (lane glint-ship; `None` when it is off).
-        self.glint = None;
-        if self.accepted && glint_layer::cells_on_host() {
-            self.glint = fold_trace::time(fold_trace::Step::GlintCells, || {
-                glint_layer::frame_cells(index, &self.planes, &self.var)
-            });
-        }
         Ok(())
     }
 }
@@ -11035,6 +11075,9 @@ fn run_pyramid_prepared_with_sensor(
     );
     let _carry = colour_carry::activate_if_requested(opts, temporal_active)?;
     let _restore = optical_restore::activate_if_requested(opts, temporal_active)?;
+    if pits::follows() {
+        pits::preflight(opts, colour_carry::band_planes(), sizes.len() - 1)?;
+    }
     optical_restore::set_capture(&opts.dir, paths.first().map(|p| p.as_path()));
     depth_guide::set_focus_step(&opts.dir)?;
     optical_restore::set_noise(&noise);
@@ -11450,6 +11493,7 @@ fn run_pyramid_prepared_with_sensor(
         gpu_prep_refusal(warps, defect_plan.is_some(), levels)?,
     )?;
     eprintln!("gpu fold        : {gpu_line}");
+    worker.seen = pits::follows().then(|| pits::Seen::new(domain.analysis().pixels()));
     {
         use strehl_core::pyramid as p;
         let lift = match worker.merge.planes() {
@@ -12005,6 +12049,7 @@ fn run_pyramid_prepared_with_sensor(
     };
     // The device that holds a device-finish pass's totals (round-3 plan R2).
     let mut device = take_finish_device(&mut worker);
+    let seen = worker.seen.take();
     let g = domain.analysis();
     // `STREHL_FINISH_CHECK=1`: the CPU's finish of every total, read back.
     let mut check_full: Option<BandMerge> = worker.check_merged.take();
@@ -12210,7 +12255,28 @@ fn run_pyramid_prepared_with_sensor(
     let t_out = Instant::now();
     let mut ws = Workspace::new(&sizes);
     progress.render_step("reconstruct", "started");
+    // What a window being filled keeps of the merge, before that is let go.
+    let mut gate = None;
     let (mut planes, ensemble_report) = match device.as_mut() {
+        None if let Some(seen) = seen => {
+            gate = window::rect().map(|_| merge.gate_thresholds());
+            let plan = merge.finish_plan();
+            let nothing = BandMerge::new(1, 1, merge.planes(), MergeConfig::default());
+            let first = std::mem::replace(&mut merge, nothing);
+            let shots = pits::Shots {
+                source,
+                paths,
+                domain,
+                cfg,
+                levels,
+                noise: &noise,
+                warps,
+                defect,
+            };
+            let mended = shots.read_again(first, &plan, seen, lookahead, &pool)?;
+            pits::write_mask(opts, path, &mended.mask, g.width)?;
+            (mended.light, plan.report)
+        }
         Some(dev) => {
             let plan = merge.finish_plan();
             let planes = device_finish(dev, 0, &plan)?;
@@ -12265,7 +12331,11 @@ fn run_pyramid_prepared_with_sensor(
         }
     }
     drop(ws);
-    window::seal(&merge, &planes, g.width)?;
+    window::seal(
+        || gate.unwrap_or_else(|| merge.gate_thresholds()),
+        &planes,
+        g.width,
+    )?;
     drop(merge);
     ensure!(
         planes.len() == colour_carry::band_planes(),
