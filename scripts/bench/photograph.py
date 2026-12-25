@@ -1,0 +1,453 @@
+"""Open a photograph: `stack(name)`, `stacks()`, and what comes with `S`.
+
+Where things lie. BENCH_STORE is a folder of your own (without it, one among the temporary files). In it
+`stacks.json` says which photographs there are:
+
+    {"stacks": {"green-scarab": {"renders": ["G:/masters/green-scarab"], "settings": "edits.json", "turn": 1}}}
+
+`renders` are masters or folders that hold some; `settings` is the person's own Develop file for the photograph
+(a copy); `presets` a copy of the person's export presets; `theirs` the picture its person already made; `master` the
+one to begin with. Everything a call keeps
+goes to BENCH_STORE/photographs/<name>/. Nothing is ever written beside a master.
+"""
+import hashlib
+import json
+import os
+import pathlib
+import re
+import sys
+import tempfile
+import time
+
+import numpy as np
+import tifffile
+
+from . import _upright
+from .help import call
+
+MASTER = 'Strehl scene-linear master'
+_open = []                                          # the stack opened last: a bare function is looked at on it
+
+
+for _stream in (sys.stdout, sys.stderr):            # a plain Windows shell knows 256 signs; no other one may end a program
+    if getattr(_stream, 'errors', None) == 'strict' and hasattr(_stream, 'reconfigure'):
+        _stream.reconfigure(errors='replace')
+
+
+def home():
+    h = pathlib.Path(os.environ.get('BENCH_STORE') or pathlib.Path(tempfile.gettempdir()) / 'strehl-bench')
+    h.mkdir(parents=True, exist_ok=True)
+    return h
+
+
+def read(path, otherwise=None):
+    path = pathlib.Path(path)
+    return json.loads(path.read_text('utf-8')) if path.is_file() else otherwise
+
+
+def write(path, what):
+    """Whole or not at all: a file that is half there is worse than none."""
+    path = pathlib.Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(f'{path.name}.{os.getpid()}.part')
+    part.write_text(json.dumps(what, indent=1, ensure_ascii=False), 'utf-8')
+    part.replace(path)
+
+
+def digest(*what):
+    """A short name for any mixture of bytes, text, numbers, lists and dicts."""
+    h = hashlib.sha256()
+    for w in what:
+        h.update(w if isinstance(w, bytes) else json.dumps(w, sort_keys=True, default=str).encode())
+        h.update(b'\0')
+    return h.hexdigest()[:20]
+
+
+def fingerprint(path):
+    """The SHA-256 of a file, read once for each size and time of change."""
+    path = pathlib.Path(path).resolve()
+    s = path.stat()
+    note = home() / 'known' / (digest(str(path), s.st_size, s.st_mtime_ns) + '.json')
+    known = read(note)
+    if known is None:
+        h = hashlib.sha256()
+        with open(path, 'rb') as f:
+            while block := f.read(1 << 24):
+                h.update(block)
+        known = h.hexdigest()
+        write(note, known)
+    return known
+
+
+def age(when):
+    s = max(0, time.time() - when)
+    for n, word in ((86400, 'day'), (3600, 'hour'), (60, 'minute')):
+        if s >= n:
+            return f'{s / n:.0f} {word}{"s" if round(s / n) != 1 else ""} old'
+    return 'just made'
+
+
+def is_master(path):
+    try:
+        with tifffile.TiffFile(path) as t:
+            tag = t.pages[0].tags.get('ImageDescription')
+            return bool(tag) and str(tag.value).startswith(MASTER)
+    except (OSError, ValueError, tifffile.TiffFileError):
+        return False
+
+
+def opened(path):
+    """Any TIFF's pixels, from disk without reading them all where that can be done."""
+    try:
+        return tifffile.memmap(path, mode='r')
+    except ValueError:
+        return tifffile.imread(path)
+
+
+@call
+def stacks():
+    """Lists the photographs that this bench knows, by name.
+
+    When: What is there to work on?
+    Changes: nothing. It never asks.
+    Group: Beside the calls
+    Asked as: list, which photographs, which captures, which animals, names, what is there, library
+    Arguments: none.
+    Example:
+        stacks()
+    Gives: a list of names for stack(name).
+    Costs: nothing.
+    Cannot: find a capture by itself. They stand in stacks.json in the bench's folder, BENCH_STORE:
+        {"stacks": {"green-scarab": {"renders": ["a folder of masters"], "settings": "edits.json"}}}.
+        stack also takes the path of a master.
+    Near: stack
+    """
+    return sorted(read(home() / 'stacks.json', {}).get('stacks', {}))
+
+
+@call
+def stack(name, *, author=None, master=None):
+    """Opens a photograph by its name and prints what is there.
+
+    When: I have a merged beetle and want to work on its picture.
+    Changes: nothing of the photograph, and nothing is written beside a master. It keeps a folder of notes for each
+        photograph, photographs/<name> in BENCH_STORE. Delete that, and its kept pictures, masks, hunts and offers
+        are gone. Opened by a path, its name is the file's and a code of that path, so that two files called alike
+        never share a folder; a file that is moved, or whose folder is renamed, begins a new one, without its frame,
+        masks and offers: they stay in the old folder. Name it in stacks.json before you draw. It never asks.
+    Group: Open a photograph
+    Asked as: open, begin, start, photograph, folder, take over, crop, straighten, frame, which way is up, address,
+        coordinates, yesterday, last night
+    Arguments:
+        name (one of stacks(), or a path): the path of a master, or of a folder with masters. 'made' is a small
+            shell that a program drew.
+        author (a name): signs masks, kept pictures, files and offers. Without it BENCH_AUTHOR, or else 'agent'.
+        master (a render's name): the one to work on, as renders(S) prints it. It is remembered, as
+            S.master = 'name' is: the next session begins with it.
+    Example:
+        S = stack('made')
+        S.frame = dict(crop=(60, 60, 480, 780), margin=20)      # one cut for every version
+        x, y = S.where('frame', 100, 100)                # a place of the finished picture, in the master
+        S.frame = None                                   # the whole again
+        S
+    Gives: a photograph: .master, .renders, .size, .turn, .frame, .settings, .where(file, x, y), .hunts. help(S) says
+        what each is. A place is x, y in the upright, full-size master; an array is a[y, x]. It prints the names of
+        the pictures that were kept, and how many offers are open.
+    Costs: reading some small files. 'made' is drawn at its first call.
+    Cannot: open a capture that was never merged: window(folder, at=(x, y)) opens a place of one. It knows no history
+        of steps, only the pictures, masks, hunts and offers that were kept here.
+    Near: renders, look, stacks
+    """
+    known = read(home() / 'stacks.json', {}).get('stacks', {})
+    if str(name) in known:
+        entry = known[str(name)]
+    elif pathlib.Path(name).exists():
+        path = pathlib.Path(name).resolve()
+        entry, name = {'renders': [str(name)]}, f"{re.sub(r'[^\w-]+', '-', path.stem)}-{digest(os.path.normcase(path))[:8]}"
+    elif name == 'made':
+        from .small import made
+        entry = made(home() / 'made')
+    else:
+        near = ', '.join(sorted(known)) or 'none yet'
+        raise LookupError(f'no photograph called {name!r}. There are: {near}. A path to a master works too; '
+                          f'or add it to {home() / "stacks.json"}.')
+    S = Stack(str(name), entry, author)
+    if master:
+        S.master = master
+    _open[:] = [S]
+    print(S)
+    return S
+
+
+def current():
+    if not _open:
+        raise LookupError("no photograph is open. Begin with S = stack('name'); stacks() lists them.")
+    return _open[-1]
+
+
+class Stack:
+    """A photograph: its masters, its person's settings, the pictures made of it here. `name`, `author`, who signs;
+    `renders`, the files of its masters; `folder`, where the bench keeps its notes; `entry`, its lines in stacks.json;
+    `lying`, width and height of the master's file as it lies; `description`, what Strehl wrote in that file."""
+
+    _called = 'photograph'                             # help(S) calls it so
+
+    def __init__(self, name, entry, author=None):
+        self.name, self.entry = name, entry
+        self.author = author or os.environ.get('BENCH_AUTHOR') or 'agent'
+        self.folder = home() / 'photographs' / name
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.renders = _masters(entry.get('renders', []))
+        if not self.renders:
+            raise LookupError(f'{name}: no master among {entry.get("renders")}')
+        kept = self.state.get('master') or entry.get('master')
+        self._master = self._find(kept) if kept else max(self.renders, key=lambda p: p.stat().st_mtime)
+        self._begun = 'chosen before' if self.state.get('master') else 'named for it' if kept else 'the newest'
+        with tifffile.TiffFile(self._master) as t:
+            page = t.pages[0]
+            self.lying = (page.imagewidth, page.imagelength)
+            self.description = page.tags['ImageDescription'].value
+
+    # ---- what is remembered ----
+
+    @property
+    def state(self):
+        """What the bench keeps about it, from disk."""
+        return read(self.folder / 'state.json', {})
+
+    def remember(self, **what):
+        """Keep something in `state`."""
+        write(self.folder / 'state.json', self.state | what)
+
+    # ---- which master ----
+
+    def _find(self, name):
+        path = pathlib.Path(name)
+        hits = [p for p in self.renders if p == path or str(name) in (p.stem, p.parent.name, label(p, self))]
+        if len(hits) != 1:
+            raise LookupError(f'{name!r} names {len(hits)} of the renders: '
+                              + ', '.join(label(p, self) for p in self.renders))
+        return hits[0]
+
+    @property
+    def master(self):
+        """The merge that everything here is made from. Set it by a name that `renders(S)` prints."""
+        return self._master
+
+    @master.setter
+    def master(self, name):
+        path = self._find(name)
+        self.remember(master=str(path))
+        self.__init__(self.name, self.entry, self.author)
+
+    @property
+    def light(self):
+        """The master, upright: linear light, float32 [y, x, red green blue], 1.0 the sensor's white."""
+        return np.rot90(opened(self._master), self.turn)
+
+    # ---- addresses ----
+
+    @property
+    def turn(self):
+        """Quarter turns to the left that stand the master upright."""
+        known = self.state.get('turn', self.entry.get('turn'))
+        return known if known is not None else (1 if self.lying[0] > self.lying[1] else 0)
+
+    @turn.setter
+    def turn(self, quarters):
+        self.remember(turn=int(quarters) % 4)
+
+    @property
+    def upright(self):
+        """'given' or 'guessed'."""
+        return 'given' if self.state.get('turn', self.entry.get('turn')) is not None else 'guessed'
+
+    @property
+    def size(self):
+        """Width and height of the upright master."""
+        return self.lying[::-1] if self.turn % 2 else self.lying
+
+    def lies(self, rect):
+        """An upright rectangle x, y, width, height in the file as it lies."""
+        return _upright(rect, self.size, -self.turn)
+
+    @property
+    def frame(self):
+        """How the finished picture is cut: `S.frame = dict(turn=1.5, crop=(x, y, w, h), margin=200)`.
+
+        `crop` a rectangle of the upright master (or a mask: the box round it); `margin` in pixels round the
+        crop, black where the photograph ends; `turn` in degrees, clockwise, about the middle of the crop: 90
+        lays a high crop on its side, 1.5 straightens. The same for every version and page. No address moves
+        with it. `S.frame = None` takes it off."""
+        f = self.state.get('frame')
+        return f and Frame(self, **f)
+
+    @frame.setter
+    def frame(self, what):
+        if what is None:
+            self.remember(frame=None)
+            return
+        what = dict(what)
+        unknown = set(what) - {'turn', 'crop', 'margin'}
+        if unknown:
+            raise TypeError(f'S.frame has turn=, crop= and margin=, no {", ".join(sorted(unknown))}=')
+        crop = what.get('crop')
+        if isinstance(crop, np.ndarray):
+            ys, xs = np.nonzero(np.asarray(crop) > 0)
+            step = self.size[0] / crop.shape[1]
+            crop = [xs.min() * step, ys.min() * step, (np.ptp(xs) + 1) * step, (np.ptp(ys) + 1) * step]
+        w, h = self.size
+        x, y, cw, ch = (int(round(v)) for v in crop) if crop is not None else (0, 0, w, h)
+        if cw < 1 or ch < 1 or x >= w or y >= h or x + cw <= 0 or y + ch <= 0:
+            raise ValueError(f'the crop {x, y, cw, ch} shows nothing of a picture of {w} x {h}')
+        self.remember(frame={'turn': float(what.get('turn') or 0), 'crop': [x, y, cw, ch],
+                             'margin': int(what.get('margin') or 0)})
+
+    def where(self, picture, x, y):
+        """The master's address of a place read off a finished picture: a file that `develop` wrote here, a
+        picture of this photograph under its frame, or 'frame'."""
+        frame = self.frame
+        size = None
+        if isinstance(picture, (str, pathlib.Path)) and str(picture) != 'frame':
+            note = read(home() / 'files' / (fingerprint(picture) + '.json'))
+            if note is None or note['stack'] != self.name:
+                raise LookupError(f'{picture} was not written by develop from {self.name}, so nobody knows its '
+                                  'frame. A place in it cannot be turned into the master\'s.')
+            frame, size = note['frame'] and Frame(self, **note['frame']), note['size']
+        frame = frame or Frame(self)
+        if size:
+            x, y = x * frame.size[0] / size[0], y * frame.size[1] / size[1]
+        return tuple(int(np.floor(v)) for v in frame.master(x + .5, y + .5))
+
+    # ---- its person's settings ----
+
+    @property
+    def settings(self):
+        """The person's own Develop settings for this photograph, or Strehl's plain ones."""
+        path = self.settings_file
+        return read(path) if path else {'version': 1}
+
+    @property
+    def settings_file(self):
+        """Where they lie, or None."""
+        path = self.entry.get('settings')
+        if path is None:
+            return None
+        path = home() / path                        # a full path stays what it is
+        if not path.is_file():
+            raise FileNotFoundError(f'the settings of {self.name} are not at {path}')
+        return path
+
+    @property
+    def hunts(self):
+        """The hunts of this photograph, the oldest first: `S.hunts[-1].score(found)`."""
+        from .hunt import Hunt, _key
+        return [Hunt(p) for p in sorted((self.folder / 'hunts').glob('*/')) if _key(p).is_file()]
+
+    def __repr__(self):
+        w, h = self.size
+        lines = [f'{self.name}: {w} x {h} upright ({self.upright}), {len(self.renders)} render'
+                 f'{"s" if len(self.renders) > 1 else ""}. It begins with {label(self._master, self)!r}, '
+                 f'{self._begun}, {age(self._master.stat().st_mtime)}.']
+        if len(self.renders) > 1:
+            lines.append('  renders(S) shows them side by side and what each was made from. Do that first.')
+        if self.upright == 'guessed':
+            lines.append('  Which way is up was guessed; S.turn = 0, 1, 2 or 3 quarter turns to the left mends it.')
+        lines.append('  Settings: ' + ("its person's own" if self.entry.get('settings') else
+                                       "Strehl's plain ones; none of a person's are known here") + '.')
+        f = self.frame
+        if f:
+            lines.append(f'  Frame: {f}')
+        named = self.state.get('pictures', {})
+        if named:
+            lines.append('  Pictures kept by name: ' + ', '.join(named))
+        if self.entry.get('theirs'):
+            lines.append("  Its person already made a picture: look('theirs')")
+        from .offer import rows
+        waiting = [r for r in rows(self) if not (r.answers and r.answers[-1]['chose'])]
+        if waiting:
+            lines.append(f'  {len(waiting)} question{"s" if len(waiting) > 1 else ""} open: asks(S)')
+        return '\n'.join(lines)
+
+
+class Frame:
+    """The turn, crop and margin of a finished picture, over the master's addresses. `size` is the finished
+    picture's; `rect` what it takes from the upright master; `note` a dict that makes it again."""
+
+    def __init__(self, S, turn=0.0, crop=None, margin=0):
+        self.S, self.turn, self.margin = S, float(turn), int(margin)
+        self.crop = tuple(crop or (0, 0, *S.size))
+
+    @property
+    def size(self):
+        w, h = self.rect[2:]
+        return (h, w) if self._quarters() % 2 else (w, h)
+
+    @property
+    def rect(self):
+        x, y, w, h = self.crop
+        m = self.margin
+        return x - m, y - m, w + 2 * m, h + 2 * m
+
+    def _quarters(self):
+        return round(self.turn / 90)
+
+    def _middle(self):
+        x, y, w, h = self.rect
+        return x + w / 2, y + h / 2
+
+    def master(self, x, y):
+        """A point of the finished picture, in the master."""
+        (cx, cy), (w, h) = self._middle(), self.size
+        t = np.radians(self.turn)
+        dx, dy = x - w / 2, y - h / 2
+        return cx + np.cos(t) * dx + np.sin(t) * dy, cy - np.sin(t) * dx + np.cos(t) * dy
+
+    def finished(self, x, y):
+        """A point of the master, in the finished picture."""
+        (cx, cy), (w, h) = self._middle(), self.size
+        t = np.radians(self.turn)
+        dx, dy = x - cx, y - cy
+        return w / 2 + np.cos(t) * dx - np.sin(t) * dy, h / 2 + np.sin(t) * dx + np.cos(t) * dy
+
+    def note(self):
+        return {'turn': self.turn, 'crop': list(self.crop), 'margin': self.margin}
+
+    def plate(self):
+        """What `strehl develop` reads: the frame in fractions of the file as it lies."""
+        S = self.S
+        x, y, w, h = S.lies(self.rect)
+        W, H = S.lying
+        return {'min': [x / W, y / H], 'max': [(x + w) / W, (y + h) / H],
+                'angle_deg': 90.0 * self._quarters() - self.turn, 'turns': (self._quarters() - S.turn) % 4}
+
+    def __repr__(self):
+        w, h = self.size
+        return (f'{w} x {h}: the master from {self.crop[0]}, {self.crop[1]} on, {self.crop[2]} x {self.crop[3]}, '
+                f'margin {self.margin}' + (f', turned {self.turn:g} degrees clockwise' if self.turn else ''))
+
+
+def _masters(places):
+    found = []
+    for place in places:
+        place = pathlib.Path(place)
+        if place.is_file():
+            found.append(place)
+        elif place.is_dir():
+            found += sorted(p for q in ('*.tif*', '*/*.tif*') for p in place.glob(q))
+    seen, out = set(), []
+    for p in found:
+        if p.resolve() not in seen and is_master(p):
+            seen.add(p.resolve())
+            out.append(p)
+    return out
+
+
+def label(path, S):
+    """A render's name: its file's, or its folder's where the files are all called alike."""
+    path = pathlib.Path(path)
+    alike = sum(p.stem == path.stem for p in S.renders) > 1 or path.stem == 'master'
+    if not alike:
+        return path.stem
+    same = sum(p.parent.name == path.parent.name for p in S.renders) > 1
+    return f'{path.parent.parent.name}/{path.parent.name}' if same else path.parent.name

@@ -660,8 +660,10 @@ def replay(w, recipe=None, *, vote=None, choose=None, last=None, inside=None, on
         recipe (engine switches, {name: value}): as for `fold`. It knows STREHL_PYRAMID_COARSE_EVIDENCE and
             refuses others.
         vote (a function): vote(h) gives {s: weights [k, i, j]} for the sizes s that it changes, or {s: a
-            function of k that gives [i, j]}. h has the engine's own: h.weights[s], h.chosen[s], h.sizes,
-            h.numbers; h.at(s) and h.to(a, s, t) go with them. help(h) says what each is.
+            function of k that gives [i, j]}. h holds the weights, not the evidence behind them:
+            h.weights[s], h.chosen[s], h.sizes, h.numbers; h.at(s) and h.to(a, s, t) go with them. help(h)
+            says what each is. vote alone leaves the averaging as it was: give choose too. Where all your
+            weights are 0, the mean of all planes is taken, not the engine's merge.
         choose (a function): choose(h) gives {s: 0 to 1, a number or [i, j]}: 1 chooses planes by weight, 0
             averages all.
         last (a function): last(total, low, high) gives the light, in place of the clamp between low and
@@ -686,11 +688,11 @@ def replay(w, recipe=None, *, vote=None, choose=None, last=None, inside=None, on
         plane; .today, the merge without your functions. help(a) says what each is. It is held against the
         engine first, on this window: two folds, with the clamp and without. .off is the distance, and every
         use prints it. Where it is over 0.02 DN at 99 % of the values, or over 0.5 DN at any, it refuses.
-    Costs: for 131 planes at size 800 some 4 GB of memory at the most. About 2 GB stay until another window
-        or recipe is asked for, and as long as you hold what it gave. Over 8 GB, or where less than 10 GB
-        would stay free, it refuses. vote is called once with arrays of all planes: a copy of size 0 alone
-        is 0.9 GB there, so give a function of k for a large place. The two folds do not take this PC's
-        lock, as `fold` does not.
+    Costs: for 131 planes at size 800 some 3 GB at the first asking, up to 5 with functions of yours. About
+        2 GB stay until another window or recipe is asked for, and as long as you hold what it gave. Over 8
+        GB, or where less than 10 GB would stay free, it refuses. vote is called once with arrays of all
+        planes: a copy of size 0 alone is 0.9 GB there, so give a function of k for a large place. The two
+        folds do not take this PC's lock, as `fold` does not.
     Cannot: prove your change. The distance is of the merge as it stands: no engine holds yours, so nothing
         checks it but your eye and the measures. It says nothing of the glint layer and the restoration,
         which come later. What helps here goes into a build of the engine, and window(program=...) or a

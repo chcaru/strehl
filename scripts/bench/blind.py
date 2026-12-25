@@ -77,7 +77,7 @@ class Score:
     def __repr__(self):
         out = ['' if self.first else 'This sheet was scored before: these are the first answers.']
         out.append(', '.join(f'{n} was better {k} times' for n, k in self.wins.items()) + f', neither {self.none} times. '
-                   f'A coin does as well in {self.chance:.0%} of cases.')
+                   f'A coin does as well or as badly in {self.chance:.0%} of cases.')
         if self.same:
             out.append(f'{self.same} rows showed one picture twice; in {self.fooled} of them a side was called better.')
         kinds = dict.fromkeys(r['kind'] for r in self.rows if r['left'] != r['right'])
@@ -95,7 +95,7 @@ def blind(w, pictures, *, rows=12, size=128, kinds=None, seen=(), out=None, lot=
     When: I believe that my version is better. Would somebody choose it who does not know which one is mine?
     Changes: nothing of the photograph. It writes a new folder with the sheet, and the key into another one;
         delete both when you are done. It never asks.
-    Group: See
+    Group: Beside the calls
     Asked as: blind test, which is better, choose, compare two versions, a judge, unbiased, by lot, random places, vote, prove that it
         is better, a or b, side by side
     Arguments:
@@ -124,16 +124,18 @@ def blind(w, pictures, *, rows=12, size=128, kinds=None, seen=(), out=None, lot=
         numpy.hstack([a.light, b.light])
     Gives: a sheet: .files, a picture for each row, two cuts side by side in one light, at full size and
         larger; which one stands left is drawn by lot. s.score(answers) writes the answers down, then opens
-        the key and counts: how often each picture was the better one, how often a coin does as well, and
-        every place. 2 rows more show one picture twice: who finds one side better there sees what is not
-        there, and the score says so. Sheet(folder), from bench.blind, opens a sheet in another program.
+        the key and counts: how often each picture was the better one, how often a coin does as well or as
+        badly, and every place. 2 rows more show one picture twice: who finds one side better there sees
+        what is not there, and the score says so. Sheet(folder), from bench.blind, opens a sheet in another
+        program.
     Costs: a small folder. One light for both cuts of a row, set by the first picture.
     Cannot: hide what gives itself away: who has seen the change knows it again, and so does the program
         that made both. Let somebody else judge, and name the places you showed them in seen=. The key is a
         plain file: nothing stops who looks for it, and the folder's sheet.json names it. A place by lot can
-        be black ground, where nothing can be better: give kinds=. Few rows prove little: 5 of 5 is still 1
-        in 16 by chance.
-    Near: fold, replay, texture
+        be black ground, or one your change never touched: 7 of 8 rows showed no difference where a change
+        was in one corner. Give kinds=. Few rows prove little: 5 of 5 is still 1 in 16 by chance. This call
+        moves to the shelf when a shelf tool can take a window.
+    Near: offer, replay, texture
     """
     if len(pictures) != 2:
         raise ValueError(f'two pictures, by name; there are {len(pictures)}')

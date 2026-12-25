@@ -18,10 +18,16 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import tomllib
 
 import psutil
+
+try:
+    from . import pace
+except ImportError:                                 # run as a script, from this folder
+    import pace
 
 START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
 SHORT_S = 90            # a ticket at the head that lacks memory this long goes to the back
@@ -124,33 +130,25 @@ def refuse_closed(stack):
 
 # ---- one heavy job at a time ----
 
-def _alive(name):
-    """False for a ticket whose program is gone. A lane's name may end in digits and carry no program's number at all:
-    Windows numbers programs in fours, so -3 or -2026 is a name. In doubt the ticket stands,
-    for a jumped lane is worse than a wait."""
-    tail = name.rsplit('.', 1)[0].rsplit('-', 1)[-1]
-    number = int(tail) if tail.isdigit() else 0
-    return number < 1000 or number % 4 != 0 or psutil.pid_exists(number)
-
-
 def _queue():
-    """Tickets in turn. One whose program is gone holds nobody up; it is left for its owner to remove."""
-    return sorted(p.name for p in (locks() / 'queue').glob('*.txt') if _alive(p.name))
+    """Tickets in turn, after pace.turns has taken away those whose program is gone."""
+    return pace.turns(locks() / 'queue', note)
 
 
 def _quiet():
     return (locks() / 'quiet.flag').exists()
 
 
-def _drop(pid):
-    """Give back what process `pid` holds: the lock if its owner file says so, and its tickets."""
+def _drop(pid, began):
+    """Give back what a process that has ended left: the lock and the tickets whose line of `born` names it. A number in a
+    name is not enough: a Git Bash script may call itself by the same one."""
+    ours = lambda file: pace.written_by(file) == (pid, began)
     lock = locks() / 'gpu.lock'
-    with contextlib.suppress(OSError):
-        if ' pid %d ' % pid in (lock / 'owner.txt').read_text('utf-8') + ' ':
-            (lock / 'owner.txt').unlink()
-            lock.rmdir()
-    for ticket in (locks() / 'queue').glob('*-%d.txt' % pid):
-        ticket.unlink(missing_ok=True)
+    if ours(lock / 'owner.txt'):
+        pace.give_back(lock)
+    for ticket in (locks() / 'queue').glob('*.txt'):
+        if ours(ticket):
+            pace.away(ticket)
 
 
 def _guard():
@@ -183,54 +181,58 @@ def _watch(pid, born):
             c = psutil.Process(child)
             if abs(c.create_time() - started) < 1 and child != os.getpid():
                 c.kill()
-    _drop(pid)
+    _drop(pid, born)
 
 
 @contextlib.contextmanager
 def held(what, need=START_GB):
-    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out."""
+    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out. Inside another hold of the
+    same thread, its own or one of `look` and `develop`, it goes on at once, and `need` is not asked. Another thread waits
+    its turn. A program that you start inside a hold must take none: it would wait for this one, and for ever if this one
+    waits for it. Nor wait inside a hold for threads of your own that hold too: neither ever goes on."""
+    me = threading.get_ident()
+    if me in pace._mine:
+        yield
+        return
     queue, lock = locks() / 'queue', locks() / 'gpu.lock'
-    pid, ticket, short, said = os.getpid(), None, None, False
+    ticket, short, said, got = None, None, False, None
     _guard()
     try:
         while True:
+            if ticket and not ticket.exists():
+                note('%s: its ticket %s was taken away by somebody. It takes a new one' % (what, ticket.name))
+                ticket = None
             if ticket is None:
                 mine = [n for n in _queue() if '-%s-' % lane() in n]
                 if not _quiet() and len(mine) < TICKETS:
-                    stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
-                    ticket, short = queue / ('%s-%s-%d.txt' % (stamp, lane(), pid)), None
-                    ticket.write_text('%s %s\n' % (lane(), what), 'utf-8')
+                    ticket, short = pace.take(queue, lane(), what), None
             elif _queue()[:1] == [ticket.name] and not lock.exists() and not _quiet():
                 if available() >= need:
-                    ready = locks() / ('.%s-%d' % (lane(), pid))
-                    ready.mkdir(exist_ok=True)
-                    (ready / 'owner.txt').write_text('%s %s pid %d %s\n' % (
-                        lane(), what, pid, time.strftime('%Y-%m-%d %H:%M:%S')), 'utf-8')
-                    try:
-                        ready.rename(lock)      # whole or not at all
-                    except OSError:
-                        shutil.rmtree(ready, ignore_errors=True)
-                    else:
+                    got = pace.enter(locks(), lane(), what)
+                    if got:
                         if not _quiet():        # it may have gone up in between
                             break
-                        _drop(pid)
-                        ticket = None
+                        pace.drop(ticket, lock, got)
+                        ticket = got = None
                 else:
                     short = short or time.time()
                     if time.time() - short > SHORT_S:
                         note('%s: %.1f GB free, %.0f needed; to the back of the queue' % (what, available(), need))
-                        ticket.unlink(missing_ok=True)
+                        pace.away(ticket)
                         ticket = None
                         time.sleep(20)
             else:
                 short = None
                 if not said:
-                    note('%s: waiting for its turn' % what)
+                    note('%s: waiting for its turn; %s' % (what, pace._why(queue, lock, ticket, need)))
                     said = True
             time.sleep(2)
+        pace._mine.append(me)
         yield
     finally:
-        _drop(pid)
+        if got and me in pace._mine:
+            pace._mine.remove(me)
+        pace.drop(ticket, lock, got)
 
 
 def _end(process):

@@ -125,5 +125,91 @@ class LostTests(unittest.TestCase):
         self.assertIn('2 planes could not be placed and were not looked at: 20, 21', str(found))
 
 
+    def test_two_hills_are_told_as_two_and_neither_is_called_sharp(self):
+        near, far = mottled(1), mottled(2)
+        told = str(self.printed([a + b for a, b in zip(stack(near, 1, 2), stack(far, 2, 10))], detail.blur(near, 0.4)))
+        self.assertNotIn('sharp at plane', told)
+        self.assertNotIn('sharpest shot', told)
+        self.assertRegex(told, r'the most fine detail is in plane (2|10), and the answer is reckoned from it')
+        self.assertRegex(told, r'plane (2|10) has a hill of detail too: another surface, or the blurred rim of something bright')
+        self.assertIn('Draw them and look', told)
+        one = str(self.printed(stack(near, 1), detail.blur(near, 0.4)))
+        self.assertIn(f'the most fine detail is in plane {SHARP}', one)
+        self.assertNotIn('hill', one)
+
+    def test_where_no_plane_has_detail_no_share_of_it_is_told(self):
+        flat = np.full((N, N), 500.0)
+        found = self.printed(stack(flat, 1), flat)
+        self.assertEqual((found.answer, found.sharp), ('in neither', []))
+        self.assertIn('no plane has detail over its noise', str(found))
+        self.assertNotIn('the master has', str(found))
+
+    @staticmethod
+    def printed(shots, master, placed=False):
+        colour = lambda a: np.repeat(np.asarray(a)[..., None], 3, 2)                      # noqa: E731
+        about = {'shots': [] if placed else [{'plane': k, 'file': f'{k}'} for k in range(PLANES)], 'wb': None,
+                 'refused': None if placed else []}
+        found = judge_placed(shots, master) if placed else judge(shots, master)
+        return lost.Lost(found, list(range(PLANES)), [colour(s) for s in shots], colour(master), about, (48, 48), True)
+
+
+HALF = 0.5                                  # a placed plane's green has about half the noise variance of a site
+
+
+def judge_placed(planes, master):
+    return lost._judge(planes, master, inner=np.s_[8:-8, 8:-8], left=np.full(len(planes), HALF * detail.white_left()))
+
+
+def planes_of(surface, seed=0):
+    """Placed planes: green at every pixel, with half a site's noise."""
+    out = []
+    for k in range(PLANES):
+        light = detail.blur(surface, 0.4 + 0.9 * abs(k - SHARP))
+        noise = np.random.default_rng(100 * seed + k).standard_normal((N, N))
+        out.append(light + noise * np.sqrt(HALF * detail.expected(light, DARK, SLOPE)))
+    return out
+
+
+class FromThePlanes(unittest.TestCase):
+    def test_the_same_five_answers(self):
+        flat = np.full((N, N), 2000.0)
+        for seed in range(8):
+            skin = mottled(seed)
+            planes = planes_of(skin, seed)
+            self.assertEqual(judge_placed(planes, detail.blur(skin, 0.4))['answer'], 'in both')
+            self.assertEqual(judge_placed(planes, detail.blur(skin, 5.0))['answer'], 'in the shots only')
+            self.assertEqual(judge_placed(planes_of(flat, seed), skin)['answer'], 'in the master only')
+            planes[SHARP + 1] = np.roll(planes[SHARP], 4, 1)
+            self.assertEqual(judge_placed(planes, detail.blur(skin, 0.4))['answer'], 'not still')
+
+    def test_noise_alone_is_no_detail(self):
+        for seed in range(40):
+            flat = np.full((N, N), 60.0 + 100 * seed)
+            planes = planes_of(flat, seed)
+            self.assertEqual(judge_placed(planes, np.mean(planes, 0))['answer'], 'in neither', seed)
+
+    def test_noise_that_is_known_a_sixth_too_low_is_no_detail_either(self):
+        side = 320                                              # a large place: its line would be low without `PLACED`
+        level = 1000.0
+        planes = [level + np.random.default_rng(k).standard_normal((side, side))
+                  * np.sqrt(HALF * detail.expected(level, DARK, SLOPE)) for k in range(PLANES)]
+        found = lost._judge(planes, np.mean(planes, 0), inner=np.s_[8:-8, 8:-8],
+                            left=np.full(PLANES, HALF * detail.white_left() * 5 / 6))
+        self.assertEqual(found['answer'], 'in neither')
+
+    def test_a_merge_that_is_the_sharp_plane_holds_all_of_it(self):
+        for seed in range(8):                                   # neither went through a mosaic
+            skin = mottled(seed)
+            found = judge_placed(planes_of(skin, seed), detail.blur(skin, 0.4))
+            self.assertAlmostEqual(found['kept'], 1, delta=0.01)
+
+    def test_it_says_that_it_read_the_planes(self):
+        skin = mottled(5)
+        found = LostTests.printed(planes_of(skin, 5), detail.blur(skin, 0.4), placed=True)
+        self.assertEqual((found.read, found.unplaced, found.files), ('the placed planes', None, {}))
+        self.assertIn('what was lost before the merge does not show here', str(found))
+        self.assertNotIn('could not be placed', str(found))
+
+
 if __name__ == '__main__':
     unittest.main()

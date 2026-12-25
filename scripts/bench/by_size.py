@@ -14,7 +14,7 @@ class BySize:
     without the gate. `low` and `high` are the darkest and the brightest plane, `final` the merge after the
     clamp. `where` is the piece, (x, y, width, height). With a plane to compare, `plane` is its number,
     `beside[s]` its own light at that size, and `kept[s]` how much of its pattern the merge holds: 1 all, 0
-    none; without one they are None."""
+    none, over 1 too strong, under 0 upside down; without one they are None."""
 
     def __init__(self, a, at, size, first, plane):
         from . import _picture
@@ -119,7 +119,9 @@ def by_size(w, at=None, size=None, *, plane=None, first=4, recipe=None, on='card
         w (a window, or a merge from `replay`): of a merge from replay it tells what your functions made.
         at (x, y in pixels): the middle of the piece, in the full-size picture standing upright. Without it,
             the whole place.
-        size (pixels): the side of the piece; 32 where nothing is said.
+        size (pixels): the side of the piece; 32 where nothing is said. Take the piece no larger than the
+            patch: a larger one tells of the skin round it. A pit some 18 px wide looked well at 32, and its
+            fault showed at 12: measure the patch first, and ask at two sizes.
         plane (a plane of the stack): sets its own light beside that of the merge, size by size.
         first (a count): how many planes are named at each size.
         recipe (engine switches, {name: value}): as for `replay`, where w is a window.
@@ -139,8 +141,9 @@ def by_size(w, at=None, size=None, *, plane=None, first=4, recipe=None, on='card
         arrays: .light, .took, .together, .total and more; help(t) says what each is. A part counts what an
         averaged sample takes from every plane, so it is smaller than the share of the weight that why(w, x,
         y) names. kept, with plane=: 1 says that the merge holds that plane's pattern at that size whole, 0
-        that it holds none.
-    Costs: as `replay`: for 131 planes at size 800 some 4 GB of memory and two folds at the first asking of
+        that it holds none; over 1 it is too strong, under 0 upside down; a foreign pattern on top is not
+        told.
+    Costs: as `replay`: for 131 planes at size 800 some 3 GB of memory and two folds at the first asking of
         a window; then seconds. The folds do not take this PC's lock, as `fold` does not.
     Cannot: say which plane is right: name one that you have looked at, plane=. Near the edge of a piece a
         large size takes its light from far outside it: size 256 px reaches some 500 px. It tells the merge

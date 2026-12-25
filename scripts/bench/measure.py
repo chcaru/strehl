@@ -108,6 +108,14 @@ def _picks(w, c):
     return kept[c]
 
 
+def _with_its_neighbours(k):
+    """Where half or more of the cells round a cell name a plane within 5 of its own."""
+    p = np.pad(k.astype(np.float32), 1, constant_values=np.nan)
+    h, w = k.shape
+    round_it = np.array([p[1 + a:1 + a + h, 1 + b:1 + b + w] for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b])
+    return (np.abs(round_it - k) <= 5).sum(0) * 2 >= np.isfinite(round_it).sum(0)
+
+
 def _light_of(w, a):
     light = getattr(a, 'light', a)
     if np.shape(light)[:2] != w.shape:
@@ -134,8 +142,10 @@ class Texture:
     """How a picture holds the texture of the sharp plane, a number for each cell of `cell` pixels.
     `strength` is the spread of the fine detail over that of the sharp plane, `alike` how alike the two are
     (1 the same, 0 nothing in common), `plane` the plane of the stack each cell was held against, `sure`
-    where that plane was found in two ways that agree. `where(i, j)` is the middle of cell i, j in the
-    full-size upright picture."""
+    where that plane was found in two ways that agree. `unsure` is where the skin is lit and has detail, and
+    half of the cells round it name the same plane within 5, but the second way names another, as beside a
+    bright glint. `weak` is where strength or alike is under a half, in every cell, judged or not. `where(i,
+    j)` is the middle of cell i, j in the full-size upright picture."""
 
     def __init__(self, w, light, plane, cell):
         self.cell, self._corner = cell, w.where(0, 0)
@@ -144,16 +154,18 @@ class Texture:
         if plane is None:
             p = _picks(w, cell)
             k = p.dim()
-            self.sure = ((np.abs(k - p.strong()) <= 5) & (p.shared(k) > .7) & (k > 1) & (k < p.n - 2)
-                         & (p.light[k, p.i, p.j] > 20))
+            fit = (p.shared(k) > .7) & (k > 1) & (k < p.n - 2) & (p.light[k, p.i, p.j] > 20)
+            agree = np.abs(k - p.strong()) <= 5
+            self.sure, self.unsure = fit & agree, fit & ~agree & _with_its_neighbours(k)
         else:
             k = np.full(shape, w.numbers.index(plane))
-            self.sure = np.ones(shape, bool)
+            self.sure, self.unsure = np.ones(shape, bool), np.zeros(shape, bool)
         self.plane = np.array(w.numbers)[k]
         f, ref = _fine(g), _sharp(w, k, cell, plane)
         mine, its = (np.maximum(_together(v, v, cell), 0) for v in (f, ref))
         self.strength = np.sqrt(mine / np.maximum(its, 1e-9))
         self.alike = _together(f, ref, cell) / np.sqrt(np.maximum(mine * its, 1e-12))
+        self.weak = (self.strength < .5) | (self.alike < .5)
 
     def where(self, i, j):
         """The middle of cell i, j: (x, y) in the full-size upright picture."""
@@ -161,11 +173,12 @@ class Texture:
 
     def __repr__(self):
         s = self.sure
+        more = f' Weak, and the plane is not sure: {(self.weak & self.unsure).sum()} more.' if self.unsure.any() else ''
         if not s.any():
-            return f'In none of {s.size} cells is the sharp plane sure: name one, plane=.'
-        low = s & ((self.strength < .5) | (self.alike < .5))
+            return f'In none of {s.size} cells is the sharp plane sure: name one, plane=.{more}'
         return (f'{s.sum()} of {s.size} cells of {self.cell} px judged: strength {np.median(self.strength[s]):.2f}, alike '
-                f'{np.median(self.alike[s]):.2f} at the median. {low.sum()} are under a half in one of the two.')
+                f'{np.median(self.alike[s]):.2f} at the median. {(self.weak & s).sum()} are weak, under a half in one of the '
+                f'two.{more}')
 
 
 @call
@@ -175,7 +188,7 @@ def texture(w, light, *, plane=None, cell=CELL):
     When: It looks flat, or smoother than the shots. Is the skin's own texture still there, and is it the
         same one?
     Changes: nothing. It never asks.
-    Group: See
+    Group: Beside the calls
     Asked as: texture, detail kept, sharpness, as sharp as the plane, how much is left, flat, plastic, waxy, over-sharpened, compare
         with the best shot, score, measure, referee
     Arguments:
@@ -183,7 +196,8 @@ def texture(w, light, *, plane=None, cell=CELL):
         light (a picture): [i, j, red green blue] over the window's place, in sensor steps, or a merge that
             holds one.
         plane (a plane of the stack): held against this one everywhere. Without it each cell gets its own.
-        cell (pixels): the side of a cell.
+        cell (pixels): the side of a cell. A cell that a bright edge crosses looks well textured: take cell=
+            smaller than the patch.
     Example:
         import numpy
         m = made_stack()                                 # a small beetle that a program drew
@@ -194,15 +208,20 @@ def texture(w, light, *, plane=None, cell=CELL):
     Gives: for each cell .strength, the spread of its detail of 2 to 8 px over that of the sharp plane, and
         .alike, how far it is the same detail: 1 the same, 0 nothing in common. .plane says which plane,
         .sure where two ways of finding it agree within 5 planes, and .where(i, j) where the cell is. Good
-        skin has both near 1. Look at the two together, and at the same cells of the merge before your
-        change.
+        skin has both near 1; .weak is where one of them is under a half. Cells beside a bright glint are
+        mostly not sure, and flat patches lie there: look at .strength there too, or name plane=. Those
+        whose plane the cells round them bear out are .unsure. Is the flat patch mended? Add the two counts
+        of weak cells that it prints, sure and not sure, before your change and after; the first alone
+        leaves out most of a patch beside a glint.
     Costs: every plane is read once at the first asking of a window and cell size, and the sharp ones once
         more; then seconds.
     Cannot: tell good detail from bad. Noise, or a blurred glint pasted in, raises strength: then alike
-        falls. It is fooled where the automatic plane is the wrong one: the light of a glint high above the
-        skin is taken for detail of the skin, and a merge that shows this glint gets full marks. On a green
-        scarab two ways of finding the plane agreed in 56 % of the cells only. So look at the plane that it
-        names, or name one yourself. It judges green alone.
+        falls. It is fooled where the automatic plane is the wrong one: a crisp glint that adds less than
+        half of the skin's own light is taken for the skin's detail, and a merge that shows it gets full
+        marks. On a green scarab two ways of finding the plane agreed in 56 % of the cells only. So look at
+        the plane that it names, or name one yourself. A smooth veil of twice the skin's light gets full
+        marks too: foreign finds it. It judges green alone. This call moves to the shelf when a shelf tool
+        can take a window.
     Near: foreign, noise_in, lost, along
     """
     if plane is not None and plane not in w.numbers:
@@ -249,10 +268,10 @@ class Foreign:
 def foreign(w, light):
     """Finds light in a picture that no plane near the sharp one holds.
 
-    When: There is a smear, a disc or a coloured veil on the skin. Did it come from planes far away?
+    When: There is a bright smear or a coloured veil on the skin. Did it come from planes far away?
     Changes: nothing. It never asks.
-    Group: See
-    Asked as: light from elsewhere, veil, disc, smear, glow, blurred glint pasted in, bokeh, haze, false colour patch, wrong plane, did my
+    Group: Beside the calls
+    Asked as: light from elsewhere, veil, smear, glow, blurred glint pasted in, bokeh, haze, false colour patch, wrong plane, did my
         cure bring in light
     Arguments:
         w (a window): what `window` gave.
@@ -272,11 +291,12 @@ def foreign(w, light):
         pixel; .judged, where that was looked for; .plane, the sharp plane of each cell of 48 px. Hold it
         beside the same figure of the merge before your change.
     Costs: every plane is read twice at the first asking of a window; then seconds.
-    Cannot: see foreign light that is under a fifth of the light at home, or under 3 sensor steps. It is
-        fooled by a glint that is blurred in one of those 17 planes themselves: its disc counts as at home,
-        however far over the skin it lies. And where the sharp plane is not the right one, true light can
-        count as foreign: .plane says which it took. It judges green alone; texture and your eye tell the
-        rest.
+    Cannot: see a flat patch no brighter than the planes: texture does. A flat dark disc reads 0.000. Nor
+        see foreign light that is under a fifth of the light at home, or under 3 sensor steps. It is fooled
+        by a glint that is blurred in one of those 17 planes themselves: its disc counts as at home, however
+        far over the skin it lies. And where the sharp plane is not the right one, true light can count as
+        foreign: .plane says which it took. It judges green alone; texture and your eye tell the rest. This
+        call moves to the shelf when a shelf tool can take a window.
     Near: texture, by_size, noise_in
     """
     return Foreign(w, light)
@@ -305,7 +325,7 @@ def noise_in(a, draws=2, seed=1):
 
     When: My cure brought the skin back. Is what came back detail, or did it only average fewer shots?
     Changes: nothing. It never asks.
-    Group: See
+    Group: Beside the calls
     Asked as: noise, noisier, grainy, is it noise or detail, how many planes are averaged, signal to noise, price of a cure, cleaner
     Arguments:
         a (a merge from `replay`): with your functions, or without.
@@ -323,14 +343,18 @@ def noise_in(a, draws=2, seed=1):
         merge without your functions; .one, that of one plane with this light. Noise of the strength that
         the window knows is drawn anew for every plane and site and sent through the merge with the weights
         as they were, before the clamp. So detail that came back does not count as noise, as it does when
-        the spread within a patch is measured.
+        the spread within a patch is measured. The print is for the whole place: take n.now / n.today inside
+        your mask.
     Costs: for each draw as much as one replay, twice with functions of yours. The memory of `replay`, and
         no fold.
     Cannot: see an unsteady choice. The weights stand still while the noise is drawn, so a rule that takes
-        another plane in every other pixel because of noise passes here: merge the even planes and the odd
-        ones apart, with two votes, and compare. It is told before the clamp, and where the clamp writes,
-        the light has another noise. Noise between neighbours that the placing made is not drawn. A picture
-        that is only an array is refused: it takes the weights.
+        another plane in every other pixel because of noise passes here. For that, merge the even planes and
+        the odd ones apart and compare: with choose=1 and, as weights, h.chosen[s] times each plane's share
+        plus an n-th of the rest; two votes alone leave the averaged part the same in both. It is told
+        before the clamp. Where the clamp writes, nothing of this reaches the picture: ask written_by first,
+        above all on dark ground. Noise between neighbours that the placing made is not drawn. A picture
+        that is only an array is refused: it takes the weights. This call moves to the shelf when a shelf
+        tool can take a window.
     Near: replay, texture, by_size
     """
     from .replay import Replayed
@@ -346,7 +370,8 @@ class Seam:
     much more the light changes across it than the reference's does, as a share of the light there; `beside`
     the same along the edge moved 8 px in and out, where no change begins, so it says how large such a step
     is by itself. `arcs` counts the pieces that were judged and `dropped` those left out because something
-    brighter than `glint` stands within 6 px."""
+    brighter than `glint` stands within 6 px. Pieces in light under 5 sensor steps, or with under 12 pixels
+    on a side, are left out uncounted."""
 
     def __init__(self, step, beside, dropped, glint):
         self.step, self.beside, self.dropped, self.glint = step, beside, dropped, glint
@@ -402,7 +427,7 @@ def seam(light, mask, reference, *, glint=2000):
 
     When: I changed a part of the picture through a mask. Can one see where the change begins?
     Changes: nothing. It never asks.
-    Group: See
+    Group: Beside the calls
     Asked as: edge of the mask, border, join, blend, visible line, step, patch shows, transition, outline of a repair, halo at the
         edge
     Arguments:
@@ -424,14 +449,16 @@ def seam(light, mask, reference, *, glint=2000):
         patched * [2, 1, 1.6]
     Gives: .step, a number for each piece of the edge, 16 px long: by how much of the light it steps more
         than the reference does; .beside, the same along the edge moved 8 px in and out, where nothing
-        begins; .arcs and .dropped, how many were judged and left out. A seam stands out when .step is
-        larger than .beside.
+        begins; .arcs, how many were judged; .dropped, how many a glint put out. Pieces in light under 5
+        sensor steps, or with under 12 pixels on a side, are left out uncounted: an edge on black ground is
+        not judged. A seam stands out when .step is larger than .beside.
     Costs: seconds.
     Cannot: see a step that lies where it left pieces out: with a glint beside every piece it judges none
-        and says so. In a review the pits lay so close to glints that 2 pieces of 37 were left, and a
-        planted step of 8 % passed. It is fooled by a reference that has the same step, and by a change that
-        is soft over more than 3 px. It judges green alone, and not whether the texture changes there:
-        texture does.
+        and says so. In a review 12 of 37 pieces round one pit were left out. Read .dropped before you trust
+        a small .step. It is fooled by a reference that has the same step, by a change that is soft over
+        more than 3 px, and at the median by a step that is brighter and darker by turns: its 1 in 10 tells
+        that one. It judges green alone, and not whether the texture changes there: texture does. This call
+        moves to the shelf when a shelf tool can take a window.
     Near: texture, replay, foreign
     """
     v, ref = (_green(np.asarray(getattr(a, 'light', a))) for a in (light, reference))

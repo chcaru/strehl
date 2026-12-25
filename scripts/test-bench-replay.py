@@ -121,6 +121,36 @@ class Replays(unittest.TestCase):
         self.assertEqual(t.chosen, [0] * self.bands)
         self.assertAlmostEqual(t.took[0][0][1], 1 / len(self.w.planes))
 
+    def test_where_all_weights_are_0_it_is_the_mean_of_all_planes_and_not_the_engines_merge(self):
+        sizes = range(self.bands)
+        a = bench.replay(self.w, vote=lambda h: {s: 0 * h.weights[s] for s in sizes}, choose=lambda h: {s: 1 for s in sizes})
+        self.assertLess(np.abs(a.total - np.mean([p for p in self.w.planes], 0)).max(), 0.05)
+        self.assertGreater(np.abs(a.total - a.today).max(), 1)
+
+    def test_even_and_odd_planes_apart_as_the_page_of_noise_in_says(self):
+        sizes = range(self.bands)
+        planes = np.array([p for p in self.w.planes])
+
+        def merge(pick, chosen=None):
+            """The planes that `pick` takes, with choose=1; `chosen` stands for h.chosen."""
+            def vote(h):
+                n, out = len(h.numbers), {}
+                for s in sizes:
+                    c, share = h.chosen[s] if chosen is None else chosen, h.weights[s] / np.maximum(h.weights[s].sum(0), 1e-30)
+                    out[s] = np.array([pick(k) for k in range(n)])[:, None, None] * (c * share + (1 - c) / n)
+                return out
+            return bench.replay(self.w, vote=vote, choose=lambda h: {s: 1 for s in sizes}).total
+        # With every plane taken it is the merge as it stands, so the recipe says the same as the engine's two parts.
+        self.assertLess(np.quantile(np.abs(merge(lambda k: True) - bench.replay(self.w).total), .99), .05)
+        # Where all is averaged each half is the mean of its own planes. Two votes alone give one picture there twice.
+        for odd in (0, 1):
+            self.assertLess(np.abs(merge(lambda k: k % 2 == odd, 0) - planes[odd::2].mean(0)).max(), .05)       # noqa: B023
+        two = [bench.replay(self.w, vote=lambda h: {s: h.weights[s] * (np.arange(len(h.numbers)) % 2 == odd)[:, None, None]
+                                                    for s in sizes}, choose=lambda h: {s: 0 for s in sizes}).total
+               for odd in (0, 1)]
+        self.assertEqual(np.abs(two[0] - two[1]).max(), 0)
+        self.assertGreater(np.abs(planes[::2].mean(0) - planes[1::2].mean(0)).max(), 1)
+
     def test_a_place_in_the_picture_is_the_same_place_in_a_vote(self):
         x0, y0 = self.w.where(160, 160)
 

@@ -8,6 +8,10 @@ this source (`cargo build --locked --release -p strehl-cli --bin strehl` puts it
 and in a sparse checkout first `git sparse-checkout add third-party experiments/native-gpu-gather`), and
 `BENCH_STORE` a folder that exists, with about 7 GB of room a place. Nobody deletes windows.
 
+**For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then `look`, `develop`,
+`renders`, `field` and `offer`, each with its page. They need numpy, opencv-python, tifffile and psutil in Python.
+On a PC with one queue for heavy jobs, `BENCH_LOCKS` names its folder. The rest of this page is about windows.
+
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own
 code, under any set of switches.
@@ -74,8 +78,11 @@ look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
 the card or many cores.
 
-**The lock is yours to take.** No call here takes the PC's lock but `render.held`. On a shared machine put every
-call that folds into it: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
+**The lock is yours to take.** No call about a window takes the PC's lock. `look`, `develop` and `offer` take it for a whole
+picture, if `BENCH_LOCKS` is set, and inside your own hold, in the same thread, they do not wait for it again. A program
+that you start inside a hold does wait, for you: let it take none. Nor wait inside a hold for threads of your own that
+hold too: neither ever goes on. On a shared machine put every
+call that folds into `render.held`, which writes the ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
 that is not kept yet. Put several folds into one hold, and you wait once:
 
 ```python
@@ -97,6 +104,9 @@ window is the whole picture: then nothing was cut off, and nothing is shown.
 which it changes least, over each plane's own noise. The rim of something bright changes one way only, so
 grain beside a mirror is found. A plane must stand out further the more planes there are; else it says "no
 plane is clearly sharp here". If another plane has a hill of its own it names that too: look at both.
+`w.why(x, y, recipe)` tells the merge under other switches, and says which they are; `filled_by=w.build` tells a
+window that another build filled, for a look. The last recipe asked for is kept, so ask one after another of
+many pixels under one recipe, not of one pixel under many.
 
 **The clamp under other switches.** `written_by`, `moved` and `clamped_to` are refused when `STREHL_HULL` is not
 `input-range`: the clamp is then no last step, and nobody can say afterwards who wrote a value.
@@ -111,10 +121,17 @@ fill the bench names each one left in the store, with its size.
 bright and the dark. Beside something very bright it can still take a blurred rim for detail: use
 `.save('file.png')` and look. Ask about a small place; a large one is judged by its strongest detail, and
 the spots that the master may have lost stand in `.holes`. It needs `tifffile` only for a finished master.
+Its answer is reckoned from the plane with the most fine detail; where another plane has a hill too, `print` names
+both and calls neither sharp.
+
+`lost(w, (x, y), shots=False)` asks the window alone, where the shots are not at hand: the placed planes stand in for
+them, and no program runs. What was lost in putting four shots together, or in laying the planes on each other, it
+cannot see. A window of single shots is refused there.
 
 **A piece, taken apart.** `by_size(w, (x, y), 32, plane=84)` prints a table: at each size of detail the light that it
 adds, the planes with the greatest part of that light and what those hold together, how far planes were
-chosen and not averaged, and plane 84's own light beside it; then the sum before the clamp. A size whose first
+chosen and not averaged, and plane 84's own light beside it; then the sum before the clamp. Take the piece no larger
+than the patch: a larger one tells of the skin round it. A size whose first
 planes are far from the sharp one, and whose light is far from the sharp plane's, is where a dark patch began.
 
 **Your own rule in the merge.** `replay` merges the window in numpy, with functions of yours in the place of a step:
@@ -139,13 +156,19 @@ function of `k` for each size in place of an array.
 
 | Call | What it says | What fools it |
 | --- | --- | --- |
-| `texture(w, light)` | how much of the sharp plane's detail is there, and whether it is the same | the sharp plane it finds by itself, where a glint high above the skin is taken for detail: a merge that shows the glint gets full marks. `plane=` names one |
-| `foreign(w, light)` | light that no plane near the sharp one has | a glint blurred in one of the planes near the sharp one; light under a fifth of what is at home |
-| `noise_in(r)` | the noise that the weights let through; detail that came back is not counted | a rule that chooses another plane in every other pixel: the weights stand still while the noise is drawn |
-| `seam(light, mask, reference)` | whether the light steps at the edge of a change | glints beside the edge, whose pieces it leaves out and counts; an edge soft over more than 3 px |
+| `texture(w, light)` | how much of the sharp plane's detail is there, and whether it is the same | a crisp glint that adds less than half of the skin's own light: it is taken for the skin's detail, and a merge that shows it gets full marks. `plane=` names one. A smooth veil: `foreign` finds it |
+| `foreign(w, light)` | light that no plane near the sharp one has | a glint blurred in one of the planes near the sharp one; light under a fifth of what is at home; a flat patch no brighter than the planes, which `texture` sees |
+| `noise_in(r)` | the noise that the weights let through; detail that came back is not counted | a rule that chooses another plane in every other pixel: the weights stand still while the noise is drawn. Where the clamp writes, nothing of it reaches the picture |
+| `seam(light, mask, reference)` | whether the light steps at the edge of a change | glints beside the edge, whose pieces it leaves out and counts; black ground, which it leaves out uncounted; an edge soft over more than 3 px; a step brighter and darker by turns |
 
 `blind(w, {'today': a, 'mine': r})` lays both beside each other at places drawn by lot, sides by lot, and keeps the key in
 another folder until `score` has every answer. Whoever made the change should not be the judge.
+
+**Is the flat patch mended?** `texture` prints two counts of weak cells: those whose sharp plane is sure, and those where
+it is not. Add them, before your change and after. Beside a bright glint the plane is mostly not sure, and flat patches
+lie there. The print of `noise_in` is for the whole place: take `n.now / n.today` inside your mask.
+
+These five move to the shelf when a shelf tool can take a window.
 
 **What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
 stage after the merge; fill without a whole render.
