@@ -277,3 +277,120 @@ r8_the_wait_of_an_agents_command_grows_with_the_history
 r9_an_agents_first_step_on_the_ground_key
   r9: it was told Ok(Object {"state": String("applied")}); the note Some("It is switched off: Strehl changed the same thing at step 2, after you last looked. That stands; look at it, and make yours again if it is still wanted."); the key is on: Some(true)
   FAILED
+
+=== Second read, head 5ce0914a2: the probes, and the author's versions of them (review::)
+review::a_test_reads_no_real_capture_settings ... ok
+review::r10_a_step_set_aside_is_told_as_done ... ok
+review::r14_the_openings_key_over_an_agents_key ... 
+ok
+review::r1_an_agents_undo_with_a_damaged_history ... ok
+review::r2_an_agents_export_with_a_damaged_history_and_a_limit ... ok
+review::r3_a_step_between_the_loading_and_the_thread ... ok
+review::r9_an_agents_first_step_on_the_ground_key ... 
+ok
+review_probes::r10_a_step_set_aside_is_told_as_done ... r10: it was told Err("Nothing was changed: this is step 4 in the history, and it is switched off: the person 
+ok
+review_probes::r11_the_keys_woven_with_an_agent ... ok
+review_probes::r12_an_agents_undo_under_a_persons_step ... r12: Err("The person's step 3 rests on what this would take away, so only they can take it back")
+ok
+review_probes::r13_an_older_strehl_saves_beside_an_open_window ... r13: three seconds later the window shows exposure 0.5
+r13: after a slider here: error Some("Saving edits: not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside."), note No
+r13: the file has exposure -1, shadows 0
+r13: opened again: exposure -1, contrast 3, shadows 7; error None
+r13:   1 you: contrast 3.0 (was 20.0) on true
+r13:   3 you: shadows 7.0 (was 0.0) on true
+r13:   4 Strehl: "changed in another Strehl, nobody knows by whom": exposure -1.0 (was 0.5) on true
+ok
+review_probes::r14_the_openings_key_over_an_agents_key ... 
+r14: 1 "bench agent" 
+r14: 2 "bench agent" 
+r14: 3 "the person" 
+ok
+review_probes::r15_the_lines_that_say_saved_grow ... r15: 100 edits: 79 KB, of it 55 KB in the lines that say saved
+r15: 200 edits: 253 KB, of it 206 KB in the lines that say saved
+r15: 400 edits: 894 KB, of it 801 KB in the lines that say saved
+r15: 800 edits: 3438 KB, of it 3251 KB in the lines that say saved
+ok
+review_probes::r16_a_saved_pile_built_in_the_window ... ok
+review_probes::r1_an_agents_undo_with_a_damaged_history ... r1: the agent's undo said Err("Without this photograph's history nobody can say which step is yours, so u
+ok
+review_probes::r2_an_agents_export_with_a_damaged_history_and_a_limit ... r2: Err("The person may have set a limit in this photograph's history, and it cannot be rea
+ok
+review_probes::r3_a_step_between_the_loading_and_the_thread ... r3: tint after five seconds: 2
+ok
+review_probes::r4_edits_kept_from_a_failed_save_and_an_agents_step_since ... r4: Some("Saving edits: not saved, this photograph's settings file could not be read: an
+r4: 1 step by "the person": [Change { at: "/global/contrast", was: Some(Number(20.0)), now: Some(Number(3.0)) }]
+r4: 2 saved by "the settings file": []
+r4: 3 step by "the person": [Change { at: "/global/exposure", was: Some(Number(0.5)), now: Some(Number(-0.5)) }]
+r4: 4 step by "bench agent": [Change { at: "/global/tint", was: Some(Number(0.0)), now: Some(Number(9.0)) }]
+r4: 5 step by "a build without a history": [Change { at: "/global/exposure", was: Some(Number(-0.5)), now: Some(Number(-0.5)) }]
+r4: tint 9; open true, why None, note None, error None
+ok
+review_probes::r5_a_master_made_again_in_its_place ... r5: Some("result.tiff is not the file that this history was written for: it has changed since, as by a new ren
+FAILED
+review_probes::r6_a_history_that_breaks_under_the_hand ... r6: open false, why Some("This photograph's history cannot be read whole: one line is damaged. What was do
+FAILED
+review_probes::r7_the_windows_thread_while_the_lock_is_held ... r7: a slider, a key and ten looks of the window (person): 0 ms
+r7: one command of an agent: 2013 ms
+r7: it was told Err("The history file is busy, and this still waits for it. Take a fresh snapshot to see what came of it")
+r7: leaving the photograph, the lock let go after 3 s: 3081 ms
+ok
+review_probes::r8_the_wait_of_an_agents_command_grows_with_the_history ... r8: 10 lines, 2 KB: the window stands [11, 12, 15, 17, 29] ms for one command
+r8: 1000 lines, 231 KB: the window stands [91, 91, 93, 102, 144] ms for one command
+r8: 5000 lines, 1165 KB: the window stands [358, 393, 404, 421, 585] ms for one command
+ok
+review_probes::r9_an_agents_first_step_on_the_ground_key ... 
+r9: it was told Ok(Object {"state": String("applied")}); the note None; the key is on: Some(false)
+ok
+ok
+test result: FAILED. 34 passed; 2 failed; 0 ignored; 0 measured; 2220 filtered out; finished in 194.12s
+
+=== Second read: desk.py off lock older
+
+--- off: The same work in the build that is replaced and in this one with the setting off.
+  replaced: files: {'result.strehl-edits.json': '7781766ee9793233'}
+  replaced: exports: {'made.png': '071d824be1ffc515', 'made.tiff': '8b773764f5c5e2ea'}
+  replaced: refused: ['undo']
+  a foreign history file beside it is byte for byte as it was: True
+  this: files: {'result.strehl-edits.json': '7781766ee9793233'}
+  this: exports: {'made.png': '071d824be1ffc515', 'made.tiff': '8b773764f5c5e2ea'}
+  this: refused: ['undo']
+  the same settings after each of the: 13 commands: True
+  the same files, byte for byte: True
+  the same exports, byte for byte: True
+  the same names in the snapshot: True
+
+--- lock: Another program holds the lock: does the window's own thread stand still?
+  lock held 0 s: the command took 0.4 s: done
+     a snapshot meanwhile took: 0.41 s at best, 0.50 s at worst
+     it came after all: True
+  lock held 6 s: the command took 2.4 s: The history file is busy, and this still waits for it. Take a fresh snapshot to see what came of it
+     a snapshot meanwhile took: 0.42 s at best, 2.26 s at worst
+     it came after all: True
+
+--- older: The replaced build, which knows of no history, beside this one, both open on the photograph.
+  this build set contrast 5; the older one shows: 0.0
+  the older one sets exposure 0.7: done
+     its error: Saving edits: not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.
+  the file has: (0.0, 5.0)
+  this build shows: (0.0, 5.0)
+  this build sets shadows 9: done
+     its error: This folder contains no .ARW or .ARW.straw frames
+  the file has: (0.0, 5.0, 9.0)
+  opened again, this build shows: (0.0, 5.0, 9.0)
+     1 agent r: contrast 5.0 (was 0.0)
+     3 agent r: shadows 9.0 (was 0.0)
+  in turn: the older build left the history alone: True
+     this build shows: (0.699999988079071, 5.0)
+     1 agent r: contrast 5.0 (was 0.0)
+     3 Strehl: "changed in another Strehl, nobody knows by whom": exposure 0.7 (was 0.0)
+
+=== Second read: gate.py
+0 frames of 100 late by 200 ms: +0.24 ms, no regression
+2 frames of 100 late by 200 ms: +0.73 ms, no regression
+4 frames of 100 late by 200 ms: +1.16 ms, regression
+6 frames of 100 late by 200 ms: +198.70 ms, regression
+the harness has it for 2 late frames: {'p95_ms': 10.091, 'p99_ms': 208.623, 'max_ms': 208.814, 'over_33ms': 2}
+two equal builds, a drag's p95 wandering by 0.2 ms: called a regression 0 times in 100
+two equal builds, a drag's p95 wandering by 0.5 ms: called a regression 38 times in 100
+two equal builds, a drag's p95 wandering by 1.0 ms: called a regression 94 times in 100

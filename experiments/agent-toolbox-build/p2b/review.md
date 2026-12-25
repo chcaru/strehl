@@ -3,10 +3,10 @@
 Lane `tb-review-p2b`, on the author's head `6069c1501`. Labels: MEASURED, VERIFIED (read in the code),
 DERIVED, ARGUED, UNVERIFIED. The reviewer wrote none of the code under review and changed none of it.
 
-**Verdict: fit to merge behind its setting.** With the setting off this build gave the same settings,
-files and exports, byte for byte, as the build that it replaces. **It is not fit to be switched on for a
-real photograph yet.** Five mends come first (section A), and four more before it is ever a default
-(section B). Each of the five looks like a few lines.
+**Verdict: fit to merge behind its setting** (and again after the [second read](#second-read)). With the
+setting off this build gave the same settings, files and exports, byte for byte, as the build that it
+replaces. **It is not fit to be switched on for a real photograph yet.** Five mends come first (section
+A), and four more before it is ever a default (section B). Each of the five looks like a few lines.
 
 ## A. Before anybody switches it on
 
@@ -183,3 +183,55 @@ cargo test --locked -p strehl-ui --bins -- review_probes --nocapture   (add two 
 A probe that fails is a finding. On this head r1, r2, r3, r5, r6, r9, r10 and r14 fail; r4, r7, r8, r11,
 r12, r13, r15 and r16 pass. The author's 13 tests of the window pass beside them. Peak memory of the
 builds: 9.2 GB.
+
+## Second read
+
+Of `6069c1501..5ce0914a2` only. **Verdict: part b may merge now, behind its setting.** A1 to A4 are
+mended, and the setting off is still the replaced build byte for byte. Before a real photograph the
+setting needs no more mends; before a default B1 to B4 stand as they were. The smoothness script needs
+one more round before its verdict counts (below), and that does not hold up the merge.
+
+**The probes again** (MEASURED, debug build, scratch surroundings, `cargo test ... edit_history`): 34
+pass, 2 fail. r1, r2, r3, r9, r10 and r14 pass now, unchanged, beside the author's versions of them. r5
+and r6 still fail; they are B3 and B4, owed. `desk.py off`: the same settings, files, exports and names.
+`desk.py lock`: an agent's command still holds the window for 2.4 s (B1). `desk.py older`: as before.
+
+| | Verdict |
+| --- | --- |
+| S1 | Done for this step's tests. The reading is right and the cure works, see below |
+| S2 | Holds (VERIFIED, and its test) |
+| A1 | Mended. The step stays in the history, switched off, and the answer names it |
+| A2 | Mended. It also refuses an agent's undo when no photograph is open, so its own change to the library cannot be taken back that way. Acceptable (VERIFIED) |
+| A3 | Mended. The view bundle really holds no edits: it copies only the `.json` and `.tiff` files that the merge's own receipt lists, each by its hash (VERIFIED, `session-bundle-export.rs`) |
+| A4 | Mended, in the model: the question is asked under the lock |
+| A5 | It runs to its end (MEASURED, one dry pair). Its verdict is not sound yet |
+
+With A3 a photograph that is merged again in its place cannot be exported by an agent at all until B3 is
+built. That is the safe side, and it makes B3 more urgent.
+
+**S1, the older tests** (MEASURED). With a panic put into `default_path()` in the reviewer's folder, 218
+tests in 32 files asked for the real settings' place. One of them, in `capture-workspace-tests.rs`, only
+compares the path. So 217 tests in 31 files read there; the author counted 30. No other test asks. The
+three lines in `local_data()` are right: three runs of the whole suite with them gave 2171, 2172 and
+2173 of 2173. The three tests that failed, two in one run and one in another, are of the lamp, the guide
+frames and the survey, and passed in the other runs; a compiler was at work beside them, so it is taken
+for load (ARGUED). Nothing was written under `LOCALAPPDATA`, nor in the folder that the tests then
+share. They belong in a small lane of their own, soon: until then the whole suite reads the settings of
+whoever runs it.
+
+**The smoothness script.** It is now the right exercise: a hand at a slider, undo, an agent at the same
+file, short and long, and it notices when the history slept. Its *verdict* fails in two ways
+(`review/gate.py`, made numbers through the script's own functions; output in `results.txt`):
+
+1. **It does not see a hitch.** A drag has about 100 frames, so p95 leaves out the five worst. Two
+   frames of 200 ms in every drag are "no regression". A person feels exactly those. The harness has
+   p99, the longest frame and the count over 33 ms already; the script has to read them.
+2. **It takes the worst of six drags.** That is above nought for two equal builds. Where a drag's p95
+   wanders by 0.5 ms, 38 of 100 equal pairs of builds are called a regression; by 1 ms, 94. In the dry
+   pair here the worst drag gave +5.1 ms and the mean of the six +0.4 ms. So the author's "hint" of a
+   few milliseconds is no hint. The median of the six, and a run of the same arm twice first, mend it.
+
+It still does not measure an agent's commands through the control interface (B1), leaving a photograph,
+a real keyboard and mouse, or a history that grew with its `saved` lines (B2: the made one has none). In
+the arm that is on the picture also changes with each step of the agent, which is a true cost and
+belongs in the reading.
