@@ -1,0 +1,5 @@
+dragonfly   black 48.4 % of the frame, today 43.1 ; given back 79093 of 25169398 (0.31 %) ; lost 0.0050 %, worst square 1211 ; peak 3.7 GB
+crossed     black 69.3 % of the frame, today 66.9 ; given back 944422 of 39798547 (2.37 %) ; lost 0.0764 %, worst square 1615 ; peak 3.7 GB
+sternocera  black 30.9 % of the frame, today 32.4 ; given back 429062 of 18571973 (2.31 %) ; lost 0.0096 %, worst square 557 ; peak 3.7 GB
+scarab      black 58.4 % of the frame, today 67.6 ; given back 5907202 of 40165180 (14.71 %) ; lost 0.1026 %, worst square 1220 ; peak 3.7 GB
+lanternfly  black 48.5 % of the frame, today 50.6 ; given back 1260350 of 30186449 (4.18 %) ; lost 0.0000 %, worst square 0 ; peak 3.7 GB

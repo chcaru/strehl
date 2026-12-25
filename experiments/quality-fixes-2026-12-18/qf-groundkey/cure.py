@@ -1,7 +1,12 @@
 """The cures, each a rule that takes the key off some places. None makes a px darker than today, and none lifts anything: a place that is given
 back has the light that the master holds.
 
-    python cure.py ARM [SUBJECT ...]       writes the master with the ground taken out, develops it without a key, deletes the master
+    python cure.py ARM [SUBJECT ...]       writes dev/SUBJECT-ARM.tiff
+
+How the picture is made: where the rule leaves the key's share alone, the px of the program's own picture with the key; where the rule takes
+the key off wholly, the px of its picture without a key; and where the share lies between, the px of a third develop, of the master with
+the ground taken out by the share. Only that third part is not the program's own work from end to end: Strehl measures the limit of its colour knee
+on the whole picture, and a master with its ground at zero gives it a slightly other one (control.txt).
 
 today    the key as it is, through this lane's port: the control
 reach    idea 1, the brief's: black stays only where it can be reached from the picture's edge through black
@@ -11,6 +16,7 @@ flat     idea 3: black stays where the picture is FLAT. Fine structure in units 
          there black may go on through dark places for 40 px, so that forks between hairs stay black. All other black is given back.
 """
 import os
+import shutil
 import sys
 
 import cv2
@@ -97,20 +103,33 @@ def cured(s, arm):
 
 def write_master(s, m, path):
     """The master with the ground taken out exactly as the program does it: v (1 - m)."""
-    with tifffile.TiffFile(MASTER[s]) as t:
-        text = t.pages[0].tags['ImageDescription'].value
-    v = np.array(K.master(s))
+    shutil.copyfile(MASTER[s], path)               # a copy in this lane's folder, with every tag as it was
+    v = tifffile.memmap(path, mode='r+')
     for y in range(0, HT, 528):
         v[y:y + 528] *= (1 - m[y:y + 528])[..., None]
-    tifffile.imwrite(path, v, photometric='rgb', description=text, metadata=None, software='Strehl')
+    v.flush()
+    del v
 
 
 if __name__ == '__main__':
     arm = sys.argv[1]
     for s in sys.argv[2:] or K.SUBJ:
         p = W / 'own' / ('%s-%s-master.tiff' % (s, arm))
-        write_master(s, cured(s, arm), p)
+        m = cured(s, arm)
+        write_master(s, m, p)
         try:
             develop(s, arm, p)
         finally:
             os.remove(p)
+        if arm == 'today':
+            continue
+        t = share(s)
+        o, on, off = tifffile.memmap(W / 'dev' / ('%s-%s.tiff' % (s, arm)), mode='r+'), K.dev(s, 'on'), K.dev(s, 'off')
+        third = 0
+        for y in range(0, HT, 528):
+            i = slice(y, y + 528)
+            same, none = m[i] == t[i], m[i] <= 0
+            o[i] = np.where(same[..., None], on[i], np.where(none[..., None], off[i], o[i]))
+            third += int((~same & ~none).sum())
+        o.flush()
+        print(s, arm, 'px of the third develop: %.4f %%' % (100 * third / m.size), flush=True)

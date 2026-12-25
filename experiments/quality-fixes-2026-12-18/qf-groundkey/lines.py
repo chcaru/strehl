@@ -1,9 +1,8 @@
 """The pass lines of the brief, made countable, and the places of hair, both written before any cured picture existed.
 
-    python lines.py ARM [SUBJECT ...]      dev/SUBJECT-ARM.tiff against dev/SUBJECT-today.tiff ; tables/lines-ARM.txt
+    python lines.py ARM [SUBJECT ...]      dev/SUBJECT-ARM.tiff against dev/SUBJECT-on.tiff ; tables/lines-ARM.txt
 
-"today" is the key's port, applied to the master and developed on the same path as the cures, so that a cure differs by its rule alone; it is
-held against the program's own picture first (control.txt).
+"Today" is the program's own picture with the key as it seeds it.
 
 ground   px farther than 15 px from the outline as drawn (true gaps count as ground): exactly 0 today and not with the cure: none
 animal   of the lit animal under 0.05 % lost, and in no 64 px square inside the outline more than 40 px
@@ -24,7 +23,7 @@ HAIRS = {'dragonfly': [(1600, 4700), (1960, 1900)], 'crossed': [(1580, 780), (78
          'scarab': [(2930, 3700), (1540, 3900)], 'lanternfly': [(4060, 240), (3260, 500)]}
 
 
-def lines(s, arm, base='today'):
+def lines(s, arm, base='on'):
     a, b = np.asarray(K.dev(s, base)), np.asarray(K.dev(s, arm))
     ta, tb, off = K.top(s, base), K.top(s, arm), K.top(s, 'off')
     drawn, deep = inside(s, 0), inside(s)

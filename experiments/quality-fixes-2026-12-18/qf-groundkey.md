@@ -114,3 +114,100 @@ they enclose is animal. By hand, from lifted crops: seven true gaps (dragonfly 1
   of 0.059. The merge's own depth record, which never sees the finished light, gives 1.87, 0.79, 0.068 and 0.35 %. It closes over the forks of the legs (7 to 10 % of its area on
   the Cyphogastra and the scarab lies outside mine), so its two large figures are mostly true ground.
 - **What it cannot say:** whether a wing cell is membrane or ground seen through membrane. Both are in the wing, and the brief counts both as animal.
+
+## Part two: three cures as replays, and a refusal
+
+**No cure passes. Nothing should be built from this record.** The third idea comes near: it gives back 99.7 % of what the key takes from the
+dragonfly and 93 % on the Cyphogastra. It still fails the animal line on four subjects and the ground line on one.
+
+The pass lines, the ten places of hair and the three rules were committed (`b69be58eb`) before any cured picture existed. One thing was
+changed after that and before the first cured picture: the comparison is with the program's own picture, not with this lane's port of
+it. Developing a master whose ground was already taken out moves saturated colours by up to 8 of 255 ([control](qf-groundkey/tables/control.txt)),
+probably because Strehl measures its colour knee on the whole picture (ARGUED). `cure.py` says how the pictures are put together; at most
+0.41 % of a picture's px come from that third develop.
+
+### The rules
+
+- **`reach`** (the brief's idea): black stays only where it can be reached from the picture's edge through black.
+- **`broad`**: black stays only where a disc of 40 px radius fits into it.
+- **`flat`**: black stays where the picture has no fine structure, in areas that touch the edge or hold 13,000 px and more, and from there for
+  40 px on through dark. All other black is given back.
+
+None lifts anything: a place given back has the light that the master holds.
+
+### The lines (`lines.py`; tables [reach](qf-groundkey/tables/lines-reach.txt), [broad](qf-groundkey/tables/lines-broad.txt), [flat](qf-groundkey/tables/lines-flat.txt))
+
+| Line | Rule | dragonfly | Cyphogastra | Sternocera | scarab | lanternfly |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ground: px that turn from 0 to grey | reach | FAIL 87,326 | FAIL 24,753 | FAIL 101 | FAIL 5,819,485 | FAIL 269,778 |
+| | broad | FAIL 30,631 | FAIL 129,782 | FAIL 10,639 | FAIL 44,464 | FAIL 48,153 |
+| | **flat** | PASS 0 | PASS 0 | PASS 0 | FAIL 267 | PASS 0 |
+| Animal: % lost, worst square | *today* | *1.6547, 4091* | *0.1371, 1707* | *0.0585, 1241* | *0.0089, 463* | *0, 0* |
+| | reach | FAIL 0.0102, 1048 | FAIL 0.0053, 234 | FAIL 0.0027, 88 | FAIL 0.0010, 54 | PASS 0, 0 |
+| | broad | FAIL 0.0009, 262 | FAIL 0.0012, 132 | FAIL 0.0045, 463 | PASS 0.0001, 11 | PASS 0, 0 |
+| | **flat** | FAIL 0.0046, 1048 | FAIL 0.0092, 322 | FAIL 0.0216, 648 | FAIL 0.0009, 53 | PASS 0, 0 |
+| No hem | reach | FAIL | FAIL | FAIL | FAIL | FAIL |
+| | broad | FAIL | FAIL | FAIL | FAIL | FAIL |
+| | **flat** | PASS | PASS | PASS | FAIL (1,040 px more) | FAIL (378 px more) |
+| Hairs, two places each | all three | PASS | PASS | PASS | PASS | PASS |
+| Nothing changes: % of px that differ | reach, broad | | | | | FAIL 0.64, 0.25 |
+| | **flat** | | | | | PASS 0.0068 |
+
+Every rule keeps the share lost under 0.05 %. What fails in the animal line is always the 40 px square. The hem's mean rises by at most 0.004
+with `flat`; it is the line "no ring holds more non-black px" that fails. The hair line could not fail much: no rule here makes a px darker.
+
+### Why each fails
+
+- **`reach`** gives true ground its grey wherever the animal closes it in: the scarab's legs close a ring of 6 million px, the lanternfly
+  five gaps, the dragonfly one. A gap that is closed and a wing cell that is closed are the same to it.
+- **`broad`** gives grey back in every narrow corner and in small gaps. Ground gaps go down to 24 px radius, dark skin up to 49 px. The sizes overlap.
+- **`flat`** keeps closed gaps black, since ground has no fine structure and wings and skin nearly always have dust, hairs or pits. It fails in three ways:
+  - *Skin without structure.* On the Sternocera faint smooth skin of 8 and 9 codes stays black (648 px at 7554,3973).
+  - *Black that enters from the ground.* The 40 px it may go on through dark, so that forks between hairs stay black, also take a faint smeared fan at
+    a limb's end on the dragonfly (1048 px at 2457,3096) and a dark rim on the Cyphogastra (322 px at 4001,4543).
+  - *Forks deeper than 40 px* turn grey: the scarab, up to 6 of 255, at 5752,5119 and 2956,3673.
+- **No choice of its numbers passes** ([table](qf-groundkey/tables/numbers-of-flat.txt), one changed at a time, eleven other choices). The best worst square on the
+  Sternocera is 342, on the Cyphogastra 322. What helps the skin gives ground back on the scarab or the lanternfly.
+
+### Two warnings about the good figures of `flat`
+
+- **The ruler shares its sign.** The outline and the rule both read fine structure. So the ground line was counted again with outlines that do not
+  ([table](qf-groundkey/tables/other-outline.txt)): with the depth record 0 px on all four subjects that have one, but that outline is
+  too generous. With the Sternocera's outline drawn by hand 449 px turn grey, up to 7 of 255, where mine says none.
+- **It does not carry over to new subjects** ([table](qf-groundkey/tables/held-out.txt), `held-out.py`; no number was chosen on them). On the butterfly it gives back 66,000 px that by
+  eye are true ground between hairs, up to 4 of 255: a FAIL of the ground line. On the weevil's close-up tile a piece of dark skin of 286,000 px
+  (137 px radius) stays black: it gives nothing back where it is needed. On the second close-up it changes nothing.
+
+### The other agent's tool, `ground-outside`
+
+Read, and run on the five masters by its zeros alone ([table](qf-groundkey/tables/stranger.txt), `stranger.py`). **Not fit as a general key.** It is
+reach from the edge with a better idea of the ground's light: it learns that light as it grows. On the dragonfly, for which it was
+made, it is good: 0.005 % lost, and it clears the grey collar round the outline too. But it turns black ground grey in every closed gap: 0.31 % of the
+ground on the dragonfly, 2.4 on the Cyphogastra, 2.3 on the Sternocera, 14.7 on the scarab, 4.2 on the lanternfly. On the scarab it takes more
+of the animal than today's key (0.10 % against 0.009). Its notes name the harm of a gap in the outline; they do not name this one.
+
+### The pictures
+
+- **Blind sheet:** [blind-flat.png](qf-groundkey/crops/blind-flat.png), twelve places of 240 px at native px, today's key against `flat`; under each pair the same pair
+  three times brighter. The key: `qf-groundkey/blind-key-flat.txt`. Do not open it first.
+- This lane's author has seen both arms, so his eye is no verdict. For what it is worth: in the eight places of the dragonfly and the
+  Cyphogastra one side has black holes and discs and the other has none; in the other four I see no difference. An independent viewer is owed only if someone takes `flat` further.
+- **For the owner**, today at left, `flat` at right, 400 px at native size: [dragonfly](qf-groundkey/crops/owner-dragonfly.png),
+  [Cyphogastra](qf-groundkey/crops/owner-crossed.png), [Sternocera](qf-groundkey/crops/owner-sternocera.png), [scarab](qf-groundkey/crops/owner-scarab.png). Only the
+  first two show a gain without lifting the picture. The [lanternfly](qf-groundkey/crops/owner-lanternfly.png) has nothing to get back. They show what a cure could give, not something he can have.
+
+### What the next attempt must know
+
+1. **The level's factor of two is the cause, and it is needed.** Lowering it frees the wings and greys the ground.
+2. **Closed or open does not part ground from animal, nor does size, nor does light.** Fine structure is the best sign so far. It fails on smooth skin and
+   on true ground between fine hairs. With `qf-darkskin` that makes six signs tried and none that holds alone.
+3. **The 40 px square cannot be passed with this outline, even by a perfect rule.** Some of what is left is true ground inside the outline: a wedge between the
+   dragonfly's wings (221 px at 3874,3321), the Cyphogastra at 5451,4348 (234) and 7567,5640 (217), the scarab at 8286,4528 (53). A new trial needs forks and
+   wedges drawn by hand first. The Sternocera's 648 and the dragonfly's 1048 are not of that kind, so the refusal stands without them.
+4. **Any such rule needs the whole photograph**, to know which area a px belongs to. It cannot be worked out per tile. It would be a mask made once per
+   photograph and carried as runs, as `ground-spots.rs` does for dots, and joined in `ground_band`, before the feather's share is applied.
+   Relief's own key and Plate's outline would have to take the same mask. The recipe refuses unknown fields, so an older Strehl would refuse the photograph's
+   recipe; the choice would have to lie in a file of its own, as the Keep areas do. DERIVED from the source; not built, no cost measured.
+5. **A hand can do today what no rule can.** Keep areas ([qf-keyarea](qf-keyarea.md)) let a person say "this wing is animal". For the dragonfly's
+   wings that is the honest route. The area must stay off the gaps, or their grey comes back. ARGUED: not tried here on these subjects.
+6. **Try the butterfly and the weevil's close-up tile first.** They break what five whole insects let through.

@@ -1,0 +1,5 @@
+dragonfly   depth given back outside it, over 15 px clear: 0 px, the brightest at 0 of 255 ; lost inside 0.2305 %, worst square 3702
+crossed     depth given back outside it, over 15 px clear: 0 px, the brightest at 0 of 255 ; lost inside 0.6702 %, worst square 2952
+sternocera  depth given back outside it, over 15 px clear: 0 px, the brightest at 0 of 255 ; lost inside 0.0314 %, worst square 675
+sternocera  hand  given back outside it, over 15 px clear: 449 px, the brightest at 7 of 255 ; lost inside 0.0228 %, worst square 648
+scarab      depth given back outside it, over 15 px clear: 0 px, the brightest at 0 of 255 ; lost inside 0.3374 %, worst square 3712
