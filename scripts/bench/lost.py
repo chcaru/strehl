@@ -54,15 +54,18 @@ def lost(where, at, *, size=200, stack=None, master=None, map=None, switches=Non
         in the master only, not still. `.kept` is how much of the shot's fine detail the master has, 1
         for all; `.agree` how alike the two are, 1 for the same; `.control` the same for a blurred
         shot. `.sharp` lists every plane at which the place is sharp: two may be two surfaces.
+        `.unplaced` lists planes that could not be placed and were not looked at.
         `.holes` lists the spots of 24 pixels that the master lost, (x, y, plane, share it has), the
         worst first: a large place can read "in both" and still hold one.
         `.arrays` holds the shot, its neighbours and the master; `.save('file.png')` draws them.
     Costs: one shot of every plane is decoded, four at a time. No card, nothing kept on disk.
-    Cannot: be sure of the plane beside a glint: trust its answer more than the plane that it names. Nor see
-        a blur of a plane or two (look at the neighbours), nor tell a mirror's blurred rim from detail: a
-        spot of `.holes` beside something bright wants your eye. A flat surface has no detail to lose and
-        reads "in neither". A list for the whole picture, at='grid', is not built: call it for each place
-        that you doubt. Why the merge lost it, w.why(x, y) tells.
+    Cannot: be sure of the plane beside a glint, nor of the answer, which is reckoned from that plane: a false
+        "in the shots only" can turn to "in both" with the right planes. Draw it and look. Nor see a blur of
+        a plane or two (look at the neighbours), nor tell a mirror's blurred rim from detail: a spot of `.holes`
+        beside something bright wants your eye. Planes that could not be placed it does not look at, and says
+        so. A flat surface has no detail to lose and reads "in neither". A list for the whole picture,
+        at='grid', is not built: call it for each place that you doubt. Why the merge lost it, w.why(x, y)
+        tells.
     Not yet:
         stops: `.save('file.png', stops=5)` lifts the four sides alike.
     Near: window, fold, look
@@ -252,6 +255,7 @@ class Lost:
         size = master.shape[0]
         self.holes = [(at[0] - size // 2 + j, at[1] - size // 2 + i, planes[k], v) for i, j, k, v in found['holes']]
         self.at, self.files = at, {s['plane']: s['file'] for s in about['shots']}
+        self.unplaced = list(about['refused'])          # planes that nobody could lay on the others
         last = len(shots) - 1
         k = found['best']
         white = np.array(about['wb'] or (1, 1, 1), np.float32)
@@ -285,6 +289,9 @@ class Lost:
         if self.answer == 'in both' and self.holes:
             n = 'Most of the detail was caught, and the master has it. Look at the spots below: there it may not.'
         depths = ' and '.join(map(str, self.sharp)) or 'none'
+        gone = self.unplaced
+        gone = '' if not gone else (f'\n  {len(gone)} plane{"s" * (len(gone) > 1)} could not be placed and '
+                                    f'{"were" if len(gone) > 1 else "was"} not looked at: ' + ', '.join(map(str, gone)))
         return (f'{self.answer.upper()} at {self.at[0]}, {self.at[1]}. {n}\n'
                 f'  sharpest shot: plane {self.sharpest}; sharp at plane {depths}\n'
                 f'  the master has {self.kept:.2f} of its fine detail, and agrees with it at {self.agree:.2f}; a '
@@ -292,6 +299,6 @@ class Lost:
                 + ''.join(f'  the shot beside it, plane {k}, agrees at {v:.2f}\n' for k, v in self.beside.items())
                 + ''.join(f'  look round {x}, {y}: the master has {max(v, 0):.2f} of the detail of plane {k}\n'
                           for x, y, k, v in self.holes[:3])
-                + (f'  and at {len(self.holes) - 3} more spots, in .holes\n' if len(self.holes) > 3 else '')).rstrip()
+                + (f'  and at {len(self.holes) - 3} more spots, in .holes\n' if len(self.holes) > 3 else '')).rstrip() + gone
 
     __repr__ = __str__

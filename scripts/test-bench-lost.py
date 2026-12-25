@@ -109,6 +109,21 @@ class LostTests(unittest.TestCase):
         self.assertEqual(found['answer'], 'in both')
         self.assertAlmostEqual(found['kept'], 1.0, delta=0.15)
 
+    def test_planes_that_could_not_be_placed_are_told(self):
+        skin = mottled(4)
+        shots = stack(skin, 4)
+        master = detail.blur(skin, 0.4)
+        def told(refused):
+            about = {'shots': [{'plane': k, 'file': f'{k}'} for k in range(PLANES)], 'wb': None, 'refused': refused}
+            colour = lambda a: np.repeat(np.asarray(a)[..., None], 3, 2)
+            return lost.Lost(judge(shots, master), list(range(PLANES)), [colour(s) for s in shots], colour(master),
+                             about, (48, 48), True)
+        self.assertEqual(told([]).unplaced, [])
+        self.assertNotIn('could not be placed', str(told([])))
+        found = told([20, 21])
+        self.assertEqual(found.unplaced, [20, 21])
+        self.assertIn('2 planes could not be placed and were not looked at: 20, 21', str(found))
+
 
 if __name__ == '__main__':
     unittest.main()

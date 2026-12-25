@@ -33,6 +33,7 @@ RENDER = {
 # How hard to work, not what to make: no sample depends on these.
 PACE = {'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
 STAGES = ('gate', 'clamp', 'lift', 'pooled', 'haze', 'noise')
+FORM = 3                                    # of a kept window on disk: the engine's own number
 
 
 def _program(program):
@@ -115,6 +116,10 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         record = work / 'photo.four-shot-groups.json'
         groups = json.loads(record.read_text(encoding='utf-8'))['groups'] if record.is_file() else []
         (kept / 'fill.json').write_text(json.dumps({'refused': _refused(said, groups)}))
+        for old in sorted(store.glob('*/window.json')):
+            form = _form(old)
+            if form is not None and form != FORM:
+                _aloud(_left_over(old.parent, form))
     finally:
         shutil.rmtree(work, ignore_errors=True)
     note.parent.mkdir(exist_ok=True)
@@ -122,10 +127,33 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     return _placed(Window(kept, program, store, turn), place, note)
 
 
+def _form(file):
+    """The form of the window whose list is `file`; None where nobody can read it."""
+    try:
+        return json.loads(file.read_bytes()).get('form', 1)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def _left_over(folder, form):
+    size = sum(f.stat().st_size for f in folder.iterdir() if f.is_file()) / 1e9
+    return (f'{folder} is a window of {"an older" if form < FORM else "a newer"} form, {form}, and this bench '
+            f'reads form {FORM}. window(...) fills a new one and leaves this: it still lies there with '
+            f'{size:.1f} GB. Delete it if nobody needs it')
+
+
 def _refused(said, groups):
     """What the engine refused while it filled a window, or did another way than asked: sentences, out of
-    its log and its record of the four-shot groups."""
+    its log and its record of the four-shot groups. A fill first merges some of the planes to measure the
+    lens's colour, and says the same lines of that pass: only what it says of the merge itself counts."""
     out = []
+    lens = [m.start() for m in re.finditer(r'^CA refinement\s*: (?:measured|NOT APPLIED|REUSED|KEPT)', said,
+                                           re.M)]
+    whole, said = said, said[lens[-1]:] if lens else said
+
+    def last(pattern):                                  # a pass that was begun again says its lines again
+        return (list(re.finditer(pattern, said, re.M)) or [None])[-1]
+
     poor = [g for g in groups if g['reason'] or g['verdict'] != 'assembled']
     if poor:
         ways = collections.Counter('folded as one shot' if g['verdict'] == 'one shot' else
@@ -134,19 +162,44 @@ def _refused(said, groups):
         out.append(f'{len(poor)} of {len(groups)} four-shot groups were refused and '
                    + ', '.join(f'{n} {way}' for way, n in ways.items())
                    + f'; the first because: {poor[0]["reason"] or "not told"}')
-    laid = re.search(r'^alignment\s*: ON .*?(\d+) placed / (\d+) refused', said, re.M)
-    other = re.search(r'^alignment\s*: ((?:REFUSED|OFF|off)\b.*)', said, re.M)
-    if laid and int(laid[2]):
-        out.append(f'{laid[2]} of {int(laid[1]) + int(laid[2])} planes could not be placed and are not in the merge')
-    elif other and not laid:
-        out.append(f'the planes were not laid on each other: {other[1]}')
-    elif not laid:
+    laid = last(r'^alignment\s*: (?:ON .*?(\d+) placed / (\d+) refused|((?:REFUSED|OFF|off)\b.*))')
+    if not laid:
         out.append('whether every plane was placed is not known: the engine did not say')
-    card = re.search(r'^gpu fold\s*: (.*)', said, re.M)
+    elif laid[3]:
+        refused = re.search(r'^alignment\s*: (REFUSED\b.*)', whole, re.M)          # said once, with its reason
+        out.append(f'the planes were not laid on each other: {(refused or laid)[1 if refused else 3]}')
+    else:
+        if int(laid[2]):
+            out.append(f'{laid[2]} of {int(laid[1]) + int(laid[2])} planes could not be placed and are not '
+                       'in the merge')
+        # "held-out err : NOT MEASURED" stands in every render that solves on what is in focus: no refusal.
+        if last(r'this solve could not certify itself'):
+            out.append('how well the planes were placed is not known: the solve could not certify itself')
+        cover = last(r'^\s*coverage\s*: WARNING -- (.*)')
+        if cover:
+            out.append(f'no crop is covered by every plane: {cover[1]}')
+    card = last(r'^gpu fold\s*: (.*)')
     if not card:
         out.append('whether the card folded is not known: the engine did not say')
     elif not card[1].startswith('ON'):
         out.append(f'the card did not fold, the processor did: {card[1]}')
+    elif last(r'again on the CPU fold'):
+        out.append('the card was lost on the way, and the pass was begun again on the processor')
+    short = last(r'^highlights\s*: \d+ planes fused \(.*?(\d+) with a demoted highlight group'
+                 r'.*?(\d+) the base exposure alone')
+    if short and int(short[1]):
+        out.append(f'at {short[1]} planes the short exposures of a group stood as one shot, its first')
+    if short and int(short[2]):
+        out.append(f'at {short[2]} planes the short exposures were given up, and what is burnt out there stays so')
+    # A step that was asked for and not done says so in these words. The second line of a report has no name.
+    name = None
+    for line in said.splitlines():
+        named = re.match(r'(\S.{0,15}?)\s*: ', line)
+        name = named[1] if named else name
+        if 'NOT APPLIED' in line and name:
+            words = line.split('NOT APPLIED', 1)[1].strip(' -')
+            told = f'{name} was not applied: {words or "no reason given"}'
+            out += [told] if told not in out else []
     return out
 
 
@@ -174,6 +227,10 @@ def _placed(w, place, note):
 
 class Damaged(ValueError):
     """A kept window that is not as it was kept. `window` fills it again."""
+
+
+class NotTold(ValueError):
+    """A question about the clamp that a fold cannot answer."""
 
 
 class Window:
@@ -244,6 +301,11 @@ class Window:
         """variance[k]: the noise variance the merge reckons with there, DN squared, [i, j]."""
         return _Lazy(len(self.frames), lambda k: self._stand(_spread(self._read(k)[-1])), self)
 
+    def _both(self, k):
+        """planes[k] and variance[k], read once."""
+        data = self._read(k)
+        return self._stand(_picture(self, data[:-1])), self._stand(_spread(data[-1]))
+
     @property
     def noise(self):
         """[plane, size of detail]: the share of a pixel's noise power left at each size, as
@@ -268,6 +330,9 @@ class Window:
 
     def _list(self):
         """window.json, if it is as it was kept and planes.bin is as long as it says."""
+        form = _form(self.folder / 'window.json')
+        if form is not None and form != FORM:
+            raise Damaged(_left_over(self.folder, form))
         try:
             text = (self.folder / 'window.json').read_bytes()
             kept_as = (self.folder / 'window.sha256').read_text().strip()
@@ -278,6 +343,9 @@ class Window:
         about = json.loads(text)
         n = about['rect'][2] * about['rect'][3]
         ends = {f['plane']: f['blocks'][-1][0] + _packed(n, f['blocks'][-1][1]) for f in about['frames']}
+        if long > max(ends.values()):
+            raise Damaged(f'{self.folder / "planes.bin"} is longer than what was kept: it holds {long} bytes and '
+                          f'should hold {max(ends.values())}')
         lost = [plane for plane, end in ends.items() if end > long]
         if lost:
             raise Damaged(f'{self.folder / "planes.bin"} holds {long} bytes and should hold '
@@ -372,22 +440,54 @@ class Folded:
     From the processor also `winner[k]`, the plane of the stack with the most weight at size k (-1:
     none had any), and `sure[k]`, its share of the weight. `w.sizes[k]` is size k in pixels. After
     on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
-    where another build filled the window: for a look only. `about` has the rest."""
+    where another build filled the window: for a look only. `about` has the rest.
+
+    What the merge's last step, the clamp, did: `written_by`, `moved` and `clamped_to`. A value under
+    every plane or over every plane is no fault by itself, and who wrote it proves none: in 800 x 800
+    pixels of a beetle the lower clamp wrote half of all values, and the sum lay 46 DN under every plane
+    at the median. Look at `moved` too, and compare with skin that is good."""
 
     WRITERS = ('the weights', 'the average of all', 'the lower clamp', 'the upper clamp')
-    _plain = _writers = None
+    _plain = _writers = _to = None
+    _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
+
+    def _open(self):
+        """The same fold without its clamp. The first asking folds; then it is kept."""
+        if self._plain is None:
+            raise NotTold('what the clamp did is known of a whole merge, and this one was folded with a part left out')
+        if self._hull != 'input-range':
+            raise NotTold('what the clamp did is known where it is the last step of the merge, on the finished '
+                          f'sum. Under STREHL_HULL={self._hull} it is not: fold without that switch and ask again')
+        if callable(self._plain):
+            self._plain = self._plain()
+        return self._plain
 
     @property
     def written_by(self):
         """Who wrote each value of `light`, [i, j, colour]: 0 the weights, 1 the average of all planes
         (no size of detail chose), 2 the lower clamp, which writes the darkest plane's value, 3 the upper
-        clamp, the brightest's. The first asking folds once more, without the clamp."""
-        if self._writers is None and self._plain is None:
-            raise ValueError('written_by tells of a whole merge, and this one was folded with a part left out')
+        clamp, the brightest's. The first asking folds once more, without the clamp. Refused where
+        STREHL_HULL puts the clamp elsewhere."""
         if self._writers is None:
             from .why import written
-            self._writers = written(self, self._plain())
+            self._writers = written(self, self._open())
         return self._writers
+
+    @property
+    def moved(self):
+        """How far the clamp moved each value of `light`, in DN, [i, j, colour]: over 0 where it lifted a
+        sum that lay under every plane, under 0 where it lowered one, 0 where it did nothing."""
+        return self.light - self._open().light
+
+    @property
+    def clamped_to(self):
+        """The plane of the stack whose value the clamp wrote, [i, j, colour]: the darkest there, or the
+        brightest; -1 where no clamp acted. The first asking reads every plane."""
+        if self._to is None:
+            from .why import clamped_to
+            self.written_by
+            self._to = clamped_to(self, self._planes, self._numbers)
+        return self._to
 
 
 def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=None):
@@ -413,6 +513,8 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
                 w._forget()
             raise
         a = _folded(w, out / 'fold', on, said)
+        a._planes, a._numbers = w.planes, w.numbers
+        a._hull = (w.recipe if recipe is None else recipe).get('STREHL_HULL', 'input-range').strip()
         if not without and not leave_out:
             a._plain = lambda: fold(w, recipe, without='clamp', on='processor' if on == 'processor' else 'card',
                                     filled_by=filled_by)

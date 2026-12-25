@@ -19,13 +19,16 @@ holds the hash of that list, so an edited list of planes, noise or thresholds is
 first plane that is gone. A render that keeps a window reads an old one in full first. If that is
 damaged it says so, fills beside it, and only when the new one is whole puts it in the old one's place.
 In Python the same call of `window` does all this; a plane that is found changed takes the window's note
-away, so that the next call asks the engine. The form on disk is now 3. Windows of form 2 are refused
-and filled again.
+away, so that the next call asks the engine. A file of planes that is too long is refused as well. The
+form on disk is now 3. A window of an older form is refused by that name; a fill makes a new one beside
+it, and the bench says that the old folder still lies there, and how large it is.
 
 **A window says what the engine refused while it was filled:** four-shot groups refused and what became
-of them, planes that could not be placed, a fold that fell back to the processor. It says so aloud
-whenever `window` opens it, in `print(w)`, in `w.refused` and at the end of `w.why`. The facts come from
-the engine's log and its record of the groups, and lie in `fill.json` beside the window. If the engine
+of them, planes that could not be placed or not laid on each other, no crop that every plane covers, a
+placement that could not certify itself, short exposures given up or standing as one shot, any step that
+says "NOT APPLIED" (the lens's colour among them), a card lost on the way, a fold on the processor. It
+says so aloud whenever `window` opens it, in `print(w)`, in `w.refused` and at the end of `w.why`. The
+facts come from the engine's log and its record of the groups, and lie in `fill.json` beside the window. If the engine
 did not say, or nobody wrote it down, the window says "not known". `w.worst` is None where the window is
 the whole picture: nothing was cut off there, so a distance of 0 would prove nothing.
 
@@ -35,16 +38,23 @@ plane and cuts the place out where the render's own map says; it corrects and me
 
 **`fold(w).written_by`** names, for each value, the weights, the average of all, the lower or the upper
 clamp. The clamp is the merge's last step, so it folds once more without it: where the two differ, the
-clamp wrote.
+clamp wrote. `.moved` gives how far, in DN, and `.clamped_to` the plane whose value it wrote. **The name
+alone proves no fault:** in the 800 x 800 pixels round the pit the lower clamp wrote 47 % of all values, and
+the sum lay 46 DN under every plane at the median (5 % of them 1.6 DN or less, 5 % over 465 DN); with the
+haze switch it is 23 % (the review). In the 16 pixels round the pit it is 99 %, and 118 DN. All 911,127 values
+of the place that a clamp wrote are, bit for bit, those of the plane that `.clamped_to` names (MEASURED). All three are refused when `STREHL_HULL` is not
+`input-range`.
 
-**`w.why(x, y)`** tells one pixel in words, from the planes to the clamp.
+**`w.why(x, y)`** tells one pixel in words, from the planes to the clamp. Where no plane is clearly sharp
+it says that and names none.
 
 **`along(w.planes, [a, b])`** cuts the planes open along a line, one row a plane.
 
 ## The checks
 
-Engine: a release build of the round's code; the lines on refusals and the test suite are from the build after main was merged. Each line
-was run by the author; the review is still to come.
+Engine: a release build of the round's code; the lines on refusals and the test suite are from the build
+after main was merged. Each line was run by the author. The review came after them; what it changed stands
+below under "What the review changed".
 
 | Check | The input that makes it fail | Result |
 | --- | --- | --- |
@@ -79,8 +89,77 @@ test.
 
 **Two tests trip now and then in the full run.** `independent_actual_writer_layout_and_power` does so on
 the base as well. `adding_prepared_weights_equals_adding_the_frame` of the glint layer failed in one of
-four full runs; alone it passed 5 of 5 times, with its module 6 of 6. That other tests change a setting
-of the whole process under them is ARGUED, not shown.
+four full runs; alone it passed 5 of 5 times, with its module 6 of 6. The review found why: two older
+tests use the one place that the program keeps for that layer, and only one of them takes its lock. It is
+older than this round, and is not mended here.
+
+## What the review changed
+
+[The review](review-a.md) was made by another reader. Three of its findings stopped the merge. Each has a
+test now that the code before failed.
+
+**1. `written_by` under `STREHL_HULL=per-level`** called every value clamped, and 76 % equalled neither the
+darkest nor the brightest plane. The clamp acts there inside the sum, size after size. It is refused now,
+with that reason, for a recipe given to `fold` and for the recipe of the window.
+
+**2. `w.why` took a blurred mirror for the sharp plane** at the pit of the Sternocera, and on noise alone
+found a sharp plane at half of all pixels. Its measure was the variance of a band of fine detail within 8
+pixels. It now asks how much that band changes in the direction in which it changes least, within 12
+pixels, over the noise that the merge reckons with in that plane. A blurred rim changes one way only.
+
+At the pit, in full (MEASURED, the window of the review's build, for a look):
+
+```text
+At 4587, 3810 the finest detail is in plane 96.
+Plane 86 has a hill of detail of its own: another surface, or the blurred rim of something bright. Look at both planes before you trust the first.
+Detail of 2 px: most from plane 83, 13 planes from the sharp one, with 66% of the weight.
+Detail of 4 to 8 px: most from plane 88, 8 planes from the sharp one, with 17% to 32% of the weight.
+Detail of 16 px: most from plane 94, 2 planes from the sharp one, with 28% of the weight.
+Detail of 32 to 64 px: most from plane 95, 1 plane from the sharp one, with 18% to 28% of the weight.
+Detail of 128 px: most from plane 97, 1 plane from the sharp one, with 12% of the weight.
+Detail of 256 px: most from plane 98, 2 planes from the sharp one, with 8% of the weight.
+In every colour the sum of these fell 20.6, 371.5, 146.8 DN below every plane, so the lower clamp wrote the value of the darkest of each, planes 1, 85 and 11.
+The merge: 62.0, 229.0, 85.0 DN. The sharp plane: 249.0, 538.0, 206.0 DN.
+What the engine refused when this window was filled is not known.
+What came after the merge (glints, restoration, Develop) is not told here yet.
+```
+
+A hair runs one way too. Where no plane stands out by the least direction, the strongest one decides, and
+the words say so. A plane is named only if it stands out of the middle one by a factor that grows with the
+number of planes: 1.6 for 3, 1.9 for 12, 2.3 for 131.
+
+| Check of `w.why` | Before | Now |
+| --- | --- | --- |
+| The pit (4587, 3810) | plane 82, the blurred mirror | plane 96, and it says that plane 86 has a hill of its own. Of the planes 78 to 98 by eye, 94 to 96 show the floor's grain |
+| 65 places of the 800 x 800 pixels, 60 of them by lot | not run | a plane at every place, all from 91 to 108; two carry the warning. MEASURED; that each is the sharp one was seen only at the pit |
+| Noise alone at the light and the noise of the same 131 planes, one place each | the review: 8 of 9 pixels wrong | 0 of 65 name a plane, also where every plane has one light and its own noise |
+| Made noise, 3 to 400 planes, 3,000 stacks each | 50 % at 131 planes (the review) | 0.1 % at 3 planes, 0 of 3,000 at 12, 40, 131 and 400 |
+| The 65 places with the planes 80 to 118 taken away, so that nothing sharp is left | not run | 33 of 65 still name a plane: what is left is the blurred light of glints |
+
+The last line is its limit: **where the sharp plane is missing from the stack, it can name a blurred one.**
+
+**3. A window read the wrong lines of the fill's log.** A real log says `alignment` and `gpu fold` twice, for
+the small pass that measures the lens's colour and then for the merge. The first was read. Now only what
+stands after that pass counts, and of a pass begun again the last line. Tried on seven real logs: two with
+nothing refused, two folded on the processor, two with 2 planes left without short exposures (one of them
+on the processor), two with 80 planes whose short exposures stood as one shot; each was told and nothing
+else (MEASURED). No real log was found of a lost card, of no covered crop, of planes laid without a map or
+of a colour correction not applied; for these a line of a real log was changed to the words in the source.
+
+**What a window still cannot know:**
+
+- planes that moved while they were shot, and steps of the light. The check of a capture writes them beside
+  the owner's cache, and a fill has an empty cache of its own, so the engine is silent;
+- how well the planes are placed. 84 of 84 logs of real renders say "held-out err: NOT MEASURED", because the
+  solve on what is in focus does not measure it. The bench does not call that a refusal. The sentence
+  "could not certify itself" is told, but the pyramid merge never says it (by reading);
+- what a step after the merge did, such as a restoration that was skipped: a window ends at the merge;
+- anything of a window that was filled by hand, without `window(...)`: it says "not known".
+
+**Small ones.** `.moved` and `.clamped_to`; "a flat fill" is gone from the words; `lost` tells which planes
+could not be placed (`.unplaced`), and its page says that beside a glint a false "in the shots only" can
+turn to "in both" with the right planes. **39 faults** were put into a copy of the code one at a time, and a
+test caught each.
 
 ## A finding about the product, not mended here
 
@@ -105,7 +184,9 @@ prove it elsewhere. A made glint with a soft wide rim is now a test, which the o
 **On a subject the band was not chosen on**, the green scarab, 144 spots of 40 pixels in 600 x 600
 pixels round (4600, 4700). At 113 of them some shot agrees with the merge over 0.7, which tells the true
 plane. The sharpest plane is more than four planes off it at 9 spots, and at 26 with the first measure
-(MEASURED). The answer is "in both" at 98 and "in the shots only" at 15.
+(MEASURED). **Two of the 9 are errors of `lost`, not nine:** the review looked at them, and at seven the
+plane that `lost` names is the sharp one and the reference is wrong, because the merge had lost the detail
+there. The answer is "in both" at 98 and "in the shots only" at 15.
 
 ![Four of the 15 spots](scarab-lost.png)
 
@@ -116,7 +197,9 @@ first three rows the merge is a flat fill where the shots hold structure, so the
 fourth is on the border: the merge has 0.45 of the detail, and the line is at 0.5. In the first two rows
 the plane that is named is still a glint's rim.
 
-So: **trust the answer more than the plane it names**, and look at the picture beside a glint. At the
+So **look at the picture beside a glint**. The answer is no safer there than the plane, for it is reckoned
+from that plane: at 210, 360 it says "in the shots only", and from the planes 112 to 120 alone "in both"
+(the review, MEASURED). At the
 pit of the Sternocera (4587, 3810), 24 pixels a side, the answer is "in the shots only" too, but the
 crop there shows mostly the soft rim of the mirror beside a smooth floor: it does not prove that grain
 was lost there.
@@ -157,5 +240,10 @@ For the candidate lane. None of it is done here.
    the smallest and the largest window, with the share of the copy, the hashes and the flush, on the slowest
    disk. *Folding:* card and processor, disk cold and warm. *Each time:* committed memory, working set, the
    card's memory, and the master's bytes on both folds.
-10. The full look at an old window before a render: some seconds of reading, once, and only where a window is
+10. One whole render with nothing asked, its bytes against the base. That a default render reaches none of the
+    new lines was read twice and never run.
+11. `strehl shots` is hidden from the help, but an installed build runs it, and offers it for a mistyped name.
+    By rule 51 that is reachable from an installed build. So `shots`, `window` and `--keep-window` need their
+    timings, or one Cargo feature that a package leaves out.
+12. The full look at an old window before a render: some seconds of reading, once, and only where a window is
     already kept. It has not been timed.
