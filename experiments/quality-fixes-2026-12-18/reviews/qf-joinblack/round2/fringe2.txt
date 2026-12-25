@@ -1,0 +1,8 @@
+top 1.5 to 3 clips, 0.00 px out of place: {'today': '0.541', 'round 1': '0.070', 'colour': '0.068'}
+top 1.5 to 3 clips, 0.25 px out of place: {'today': '0.544', 'round 1': '0.070', 'colour': '0.082'}
+top 1.5 to 3 clips, 0.50 px out of place: {'today': '0.552', 'round 1': '0.071', 'colour': '0.077'}
+top 1.5 to 3 clips, 1.00 px out of place: {'today': '0.583', 'round 1': '0.075', 'colour': '0.106'}
+top 4 to 12 clips, 0.00 px out of place: {'today': '0.551', 'round 1': '0.118', 'colour': '0.120'}
+top 4 to 12 clips, 0.25 px out of place: {'today': '0.556', 'round 1': '0.119', 'colour': '0.125'}
+top 4 to 12 clips, 0.50 px out of place: {'today': '0.566', 'round 1': '0.120', 'colour': '0.124'}
+top 4 to 12 clips, 1.00 px out of place: {'today': '0.627', 'round 1': '0.128', 'colour': '0.392'}

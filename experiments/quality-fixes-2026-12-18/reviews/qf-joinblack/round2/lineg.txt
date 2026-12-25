@@ -1,0 +1,8 @@
+glints 311 | lose over a tenth of today's top: round 1 64, round 2 0; gain: round 1 90, round 2 227
+least of round 2 over today: 0.999; under the round 1 top by over a tenth: 0
+against the sharp plane as mend joins it, all    middle: {'today': '0.45 (5 % 0.17, 95 % 0.97)', 'mend': '0.37 (5 % 0.22, 95 % 0.97)', 'two': '0.91 (5 % 0.72, 95 % 0.97)'}
+against the sharp plane as mend joins it, the 64 middle: {'today': '0.55 (5 % 0.26, 95 % 0.83)', 'mend': '0.29 (5 % 0.20, 95 % 0.50)', 'two': '0.89 (5 % 0.72, 95 % 0.96)'}
+against the sharp plane as two  joins it, all    middle: {'today': '0.45 (5 % 0.17, 95 % 0.97)', 'mend': '0.37 (5 % 0.22, 95 % 0.97)', 'two': '0.91 (5 % 0.72, 95 % 0.97)'}
+against the sharp plane as two  joins it, the 64 middle: {'today': '0.55 (5 % 0.26, 95 % 0.83)', 'mend': '0.29 (5 % 0.20, 95 % 0.50)', 'two': '0.89 (5 % 0.72, 95 % 0.96)'}
+round 2 over the sharp plane by over a tenth: 0; the sharp planes of the two joins against each other, middle 1.000, 5 to 95 % [1. 1.]
+peak 0.83

@@ -1,0 +1,6 @@
+today's join, rule off   lose over a tenth of today's top   0 of 311; top over the sharp plane's: all 0.45, the 64 0.55; specks dark/bright R 49/5 G 53/13 B 10/10
+today's join, rule ON    lose over a tenth of today's top   0 of 311; top over the sharp plane's: all 0.91, the 64 0.89; specks dark/bright R 8/1 G 12/2 B 8/3
+long, off                lose over a tenth of today's top  64 of 311; top over the sharp plane's: all 0.37, the 64 0.29; specks dark/bright R 51/2 G 60/4 B 3/5
+long, ON                 lose over a tenth of today's top   0 of 311; top over the sharp plane's: all 0.91, the 64 0.89; specks dark/bright R 2/1 G 2/2 B 0/0
+colour, off              lose over a tenth of today's top  64 of 311; top over the sharp plane's: all 0.37, the 64 0.29; specks dark/bright R 42/1 G 60/4 B 1/0
+colour, ON               lose over a tenth of today's top   0 of 311; top over the sharp plane's: all 0.91, the 64 0.89; specks dark/bright R 2/1 G 2/2 B 0/0

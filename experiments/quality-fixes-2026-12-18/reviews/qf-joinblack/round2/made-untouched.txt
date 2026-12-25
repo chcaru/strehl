@@ -1,0 +1,5 @@
+waiting for the gpu lock
+plane 2 untouched sites changed 0 of 330552; must not be none: touched ones 16013 of 29448; today changes 0 of the untouched
+plane 5 untouched sites changed 0 of 331164; must not be none: touched ones 15497 of 28836; today changes 0 of the untouched
+plane 8 untouched sites changed 0 of 330954; must not be none: touched ones 14414 of 29046; today changes 0 of the untouched
+together 0 of 992670; 45924 of 87330

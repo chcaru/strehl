@@ -1,0 +1,34 @@
+   both over 4 noises and over a tenth of the long light held between its four: colour 0.62 %, today 54.89 %, round 1 8.29 %
+old    s126c plane 126 held  2086, off   29: within 98.61 % | of the off: by noises 50,90 % [11.1, 33.8] most 51; of the light 50,90 % [0.25, 0.554]; colour R G B [2, 2, 25]; px to a clip 50,90 % [0.0, 2.2]; over it 26 under 3; the long pull itself outside its four samples there 12; held to the clamped long pull 99.23 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 1.16 %, today 70.43 %, round 1 4.56 %
+old    s95c  plane 95 held  2678, off   70: within 97.39 % | of the off: by noises 50,90 % [9.4, 31.7] most 70; of the light 50,90 % [0.207, 0.477]; colour R G B [19, 5, 46]; px to a clip 50,90 % [1.0, 3.0]; over it 45 under 25; the long pull itself outside its four samples there 24; held to the clamped long pull 98.39 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 0.00 %, today 25.73 %, round 1 4.53 %
+old    r1c   plane 126 held 11117, off    2: within 99.98 % | of the off: by noises 50,90 % [4.9, 5.5] most 6; of the light 50,90 % [0.069, 0.09]; colour R G B [1, 0, 1]; px to a clip 50,90 % [48.1, 85.5]; over it 1 under 1; the long pull itself outside its four samples there 1; held to the clamped long pull 99.99 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 0.00 %, today 21.46 %, round 1 2.28 %
+old    r2c   plane 126 held  2940, off    1: within 99.97 % | of the off: by noises 50,90 % [5.1, 5.1] most 5; of the light 50,90 % [0.037, 0.037]; colour R G B [1, 0, 0]; px to a clip 50,90 % [6.0, 6.0]; over it 0 under 1; the long pull itself outside its four samples there 0; held to the clamped long pull 99.97 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 0.53 %, today 50.20 %, round 1 6.45 %
+fresh  c3860c plane 146 held  6787, off   59: within 99.13 % | of the off: by noises 50,90 % [9.8, 20.7] most 39; of the light 50,90 % [0.174, 0.405]; colour R G B [5, 5, 49]; px to a clip 50,90 % [0.0, 2.0]; over it 51 under 8; the long pull itself outside its four samples there 13; held to the clamped long pull 99.38 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 0.34 %, today 51.72 %, round 1 6.38 %
+fresh  c4140c plane 140 held  4967, off   24: within 99.52 % | of the off: by noises 50,90 % [11.4, 23.1] most 82; of the light 50,90 % [0.207, 0.493]; colour R G B [3, 1, 20]; px to a clip 50,90 % [0.0, 1.7]; over it 20 under 4; the long pull itself outside its four samples there 4; held to the clamped long pull 99.60 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 1.99 %, today 68.51 %, round 1 10.68 %
+fresh  c4628c plane 117 held  3877, off  119: within 96.93 % | of the off: by noises 50,90 % [10.8, 34.0] most 68; of the light 50,90 % [0.194, 0.506]; colour R G B [62, 0, 57]; px to a clip 50,90 % [0.0, 1.0]; over it 64 under 55; the long pull itself outside its four samples there 32; held to the clamped long pull 97.76 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 0.47 %, today 51.48 %, round 1 5.56 %
+fresh  t3835c plane 151 held  6352, off   66: within 98.96 % | of the off: by noises 50,90 % [7.9, 21.0] most 34; of the light 50,90 % [0.133, 0.301]; colour R G B [31, 2, 33]; px to a clip 50,90 % [1.0, 4.6]; over it 48 under 18; the long pull itself outside its four samples there 20; held to the clamped long pull 99.28 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 0.61 %, today 52.56 %, round 1 6.46 %
+fresh  t4263c plane 138 held  3946, off   45: within 98.86 % | of the off: by noises 50,90 % [11.3, 37.5] most 100; of the light 50,90 % [0.238, 0.736]; colour R G B [11, 5, 29]; px to a clip 50,90 % [0.0, 2.0]; over it 38 under 7; the long pull itself outside its four samples there 15; held to the clamped long pull 99.27 %
+   both over 4 noises and over a tenth of the long light held between its four: colour 1.34 %, today 51.76 %, round 1 6.40 %
+fresh  t4595c plane 131 held   968, off   19: within 98.04 % | of the off: by noises 50,90 % [20.4, 51.1] most 57; of the light 50,90 % [0.164, 0.405]; colour R G B [16, 0, 3]; px to a clip 50,90 % [1.0, 51.3]; over it 15 under 4; the long pull itself outside its four samples there 0; held to the clamped long pull 98.04 %
+old together: 99.46 % within (102 of 18821 off); against the clamped long pull 99.68 %; off by over a tenth of the light too 77; that against the clamped pull 0.23 %
+fresh together: 98.77 % within (332 of 26897 off); against the clamped long pull 99.10 %; off by over a tenth of the light too 251; that against the clamped pull 0.73 %
+all ten 99.05 %
+s126c failing sites lie in 9 groups, largest [10, 5, 3, 3, 1, 1] photosites
+s95c failing sites lie in 24 groups, largest [6, 5, 5, 4, 4, 4] photosites
+r1c failing sites lie in 2 groups, largest [1, 1] photosites
+r2c failing sites lie in 1 groups, largest [1] photosites
+c3860c failing sites lie in 32 groups, largest [7, 6, 4, 4, 3, 3] photosites
+c4140c failing sites lie in 15 groups, largest [4, 3, 2, 2, 2, 2] photosites
+c4628c failing sites lie in 43 groups, largest [12, 9, 6, 5, 5, 4] photosites
+t3835c failing sites lie in 35 groups, largest [4, 4, 4, 4, 3, 3] photosites
+t4263c failing sites lie in 21 groups, largest [6, 5, 4, 4, 2, 2] photosites
+t4595c failing sites lie in 4 groups, largest [4, 4, 4, 4] photosites
+peak 1.69

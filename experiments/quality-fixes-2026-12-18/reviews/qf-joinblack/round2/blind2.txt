@@ -1,0 +1,41 @@
+1 pit 5111 5482 best two worst today | A swollen, smeared rim glints with torn edge; B dull and flat; C keeps sparkle like R
+2 new changed 4048 4367 best two worst today | A swollen round blob with dark specks; C dark ring in glints; B whole and bright
+3 glint 4498 4715 best two worst today | B black, green and odd pixels at the glint's left edge; A and C close, C edge slightly more toothed
+4 new changed 4368 5167 best two worst today | B swollen with dark specks; A dark broken pixels inside; C whole and bright
+5 new dark 4624 4463 best None worst None | alike
+6 new lit 4912 4591 best None worst None | alike
+7 hair 3846 5121 best two worst today | A swollen, dull, ringed glints; B dull with dark pixels; C crisp like R
+8 new glint 4053 5669 best two worst today | A swollen blob with dark notch; B dull patches and edge line; C whole
+9 glint 4143 4786 best two worst today | A swollen, blocky, dark specks; C dark specks in glints; B clean
+10 new changed 3856 5647 best two worst today | B swollen, smeared, dull with odd dark and red pixels; C dull and ragged; A crisp like R
+11 flat 5161 4966 best None worst None | alike, smooth area
+12 glint 4587 4334 best two worst today | C glint swollen and right edge smeared; B dark pixels and faint ring at glint top; A cleanest shape
+13 new changed 3984 5039 best two worst today | C swollen, dark broken left end, halo; A some dark specks; B whole
+14 pit 4658 5196 best two worst today | B wide smeared rim with black, green, red pixels; A dull and ragged; C crisp beads
+15 flat 5173 5105 best None worst None | alike, smooth area
+16 new lit 4272 5167 best two worst today | A swollen, dull, dark specks; B a little broken; C whole glints
+17 glint 5029 5253 best None worst None | alike
+18 pit 4505 4541 best two worst today | C brown-red and dark marks inside glint, dark pixels at left; B a few dark specks; A clean
+19 glint 3878 4217 best two worst today | C swollen, dull, grey-black cuts; B dull with dark cuts; A bright and whole
+20 glint 4446 4718 best two worst today | C glint swollen, shape lost; A small dark ring in glint; B like R
+21 hair 4412 4448 best two worst today | C black, blue and grey pixels in and beside glint; A dull squared lower edge; B whole
+22 glint 4778 4448 best None worst None | alike
+23 glint 4722 4845 best today worst mend | B dark pixels at left of middle bead, A fewer, C none; C beads a touch softer
+24 hair 4206 5386 best two worst today | A swollen with grey-black cut and dark ring; B dark outline at the tip; C cleanest, lower lobe still lost in B and C
+25 hair 4158 4130 best two worst today | C black and violet pixels, dull smeared texture; A dull flat patches; B crisp like R
+26 flat 4125 5172 best None worst today | C dark and green pixels at top glint edge, extra yellow blob at bottom; A and B alike
+27 pit 4198 5236 best two worst today | C swollen, odd dark pixels, shape lost; A lower glint broken by dark specks; B whole
+28 new glint 4561 5417 best None worst today | C single dark pixel beside rim, rim slightly swollen; A and B nearly alike
+29 new glint 4719 4242 best None worst None | alike
+30 glint 4020 4164 best two worst today | A swollen, ringed, line pattern below; C dark pixels in glints; B clean
+31 flat 5150 4771 best None worst None | alike, smooth area
+32 glint 3948 4524 best two worst today | A swollen, smeared, dark cuts at right; B dark specks, dull; C keeps the streaks
+33 hair 4374 4890 best two worst today | C grey and red-brown pixels, dull, left glint broken; A red-brown specks; B clean
+34 new dark 4336 5423 best two worst today | B glint swollen with yellow-green smear; A dark and violet pixels at left edge; C clean
+35 hair 3875 4679 best two worst today | B swollen with black, violet, green pixels; C dark ragged marks; A whole
+36 new glint 4339 5315 best two worst today | B swollen, dark red pixels, line pattern around; A green pixel in glint middle; C clean, all lose the left part of the glint
+37 pit 4378 4285 best two worst today | C dark cuts, ringed, black specks; B dull and speckled; A like R
+38 glint 4142 5285 best two worst today | B swollen, brown-grey marks at top, halo round green glint; C a little ragged; A smooth
+39 pit 4137 5045 best two worst today | C ribbed and ringed glints, black specks at left; B dark specks in green glint and dull parts; A clean
+40 glint 4681 4679 best two worst today | A red and dark pixels at lower left of glint, B faint red edge, C clean; otherwise alike
+{'the 28': {'best two': 21, 'worst today': 22, 'alike': 6, 'best today': 1, 'worst mend': 1}, 'fresh': {'best two': 8, 'worst today': 9, 'alike': 4}}
