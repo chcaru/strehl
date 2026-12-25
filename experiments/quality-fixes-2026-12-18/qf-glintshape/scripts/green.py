@@ -12,6 +12,9 @@ class Stack:
     def __init__(s, f): a = np.load(f, mmap_mode='r'); s.f, s.at, s.shape = f, a.offset, a.shape; s.one = int(np.prod(a.shape[1:]))
     def __len__(s): return s.shape[0]
     def __getitem__(s, q): return T(np.fromfile(s.f, np.float32, s.one, offset=s.at + 4 * s.one * q).reshape(s.shape[1:]))
+class Held(dict):
+    def __init__(s, D): s.D = D
+    def __missing__(s, k): s[k] = T(np.load(s.D / f'held{k}.npy')); return s[k]
 class Green:
     def __init__(s, W):
         s.D = OUT / W; s.g = [Stack(s.D / f'g{k}.npy') for k in range(7)]; s.sh = [tuple(np.load(s.D / f'level{k}.npy', mmap_mode='r').shape[1:]) for k in range(8)]; s.n = len(s.g[0]); s.W = W
@@ -19,7 +22,7 @@ class Green:
         s.b = [T(np.load(s.D / f'chosen{k}.npy')) if (s.D / f'chosen{k}.npy').exists() else torch.ones(s.sh[k]) for k in range(8)]; s.lo = torch.full(s.sh[0], 1e9); s.hi = -s.lo; s.T = torch.zeros(s.sh[0]); s.at = s.T.clone(); few = []
         for q in range(s.n):                                  # the darkest and the brightest plane; the brightest under a blur of one sample, and which it is; the middle plane, of 24
             a = s.g[0][q]; s.lo = torch.minimum(s.lo, a); s.hi = torch.maximum(s.hi, a); b = smooth(a[None])[0]; k = b > s.T; s.T[k] = b[k]; s.at[k] = q; q % max(s.n // 24, 1) or few.append(a)
-        s.mid = torch.stack(few).median(0).values; s.held = {k: T(np.load(s.D / f'held{k}.npy')) for k in (3, 4)}
+        s.mid = torch.stack(few).median(0).values; s.held = Held(s.D); s.held[3]; s.held[4]
     def up(s, a, j, k):                                       # [.., h, w] from size j to size k, a finer one (or down to a larger)
         a = a if a.dim() == 3 else a[None]
         for q in range(j, k, -1): a = expand(a, s.sh[q - 1])

@@ -22,3 +22,8 @@ def thin():
     for n in names: c = h.heights(np.load(r.G / f'out/v-{n}.npy'), P); q = (c / np.maximum(t, 1e-6))[has]; print('   %-8s of those: under 0.9 of today %.3f (%d), under half %d; least %.2f | of the %d that today lacks, now held %d' % (n, (q < .9).mean(), (q < .9).sum(), (q < .5).sum(), q.min(), (~has).sum(), ((c / own)[~has] > .5).sum()), flush=True)
 print('== thin things')
 if (r.G / 'out/things.json').exists(): aloud(thin)
+def pits():
+    import measure as M
+    for p, b in M.BOX.items():
+        z = np.load(r.G / f'out/place-{p}.npz'); s = M.at(b, 0); print(p, *('%s %.2f/%.2f' % (n, *M.score(np.asarray(np.load(f, mmap_mode='r')[..., 1][s], float), z['ref'], z['m'])) for n, f in {'today': r.G / 'today.npy', 'round 4': r.G.parent.parent / 'qf-pitdiscs/ref/beetle-q3-r4.npy'} .items()), *('%s %.2f/%.2f' % (n, *M.score(np.load(r.G / f'out/v-{n}.npy')[..., 1][s].astype(float), z['ref'], z['m'])) for n in names), '(strength/likeness)', flush=True)
+if W == 'beetle': print('== pits'); aloud(pits)

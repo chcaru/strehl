@@ -9,6 +9,11 @@ class Full:
         else: from common import window as opened
         s.w = opened(W); s.level = [TT(np.load(s.D / f'level{k}.npy')) for k in range(8)]; s.mean = [TT(np.load(s.D / f'mean{k}.npy')) for k in range(8)]
         s.low, s.high, s.sum0 = (TT(np.load(s.D / f'{n}.npy')) for n in ('low', 'high', 'sum0'))
+        if __import__('os').environ.get('BASE') == 'r4':       # over the pit cure's round 4 in place of today: its picture, cut into the same sizes (its sum before the clamp is not kept)
+            from common import REF; v = np.rot90(np.load(REF / f'{W}-q3-r4.npy'), -s.w.turn); p = np.stack([v[dy::2, dx::2, c] for dx, dy, c in s.w.about['sites']]); assert np.abs(s.upright(TT(p.copy())) - np.load(REF / f'{W}-q3-r4.npy')).max() == 0
+            a = TT(B.lifted(p.copy())); s.level = []
+            for k in range(7): b = g.reduce(a); s.level.append(a - g.expand(b, s.G.sh[k])); a = b
+            s.level.append(a)
     def new(s, F, sizes=SIZES):
         """{name: factor} -> {name: {k: level}}, with the averaging gate as it stands; nobody let in: today's level."""
         s.group = {}; G = s.G; num = {n: {k: torch.zeros(12, *G.sh[k], dtype=torch.float64 if k > 1 else torch.float32) for k in sizes} for n in F}; den = {n: {k: torch.zeros(G.sh[k], dtype=torch.float64) for k in sizes} for n in F}; top = {n: {k: torch.zeros(G.sh[k], dtype=torch.float64) for k in sizes} for n in F}
@@ -60,6 +65,6 @@ if __name__ == '__main__':
     for a in sys.argv[2:]: n, e = a.split('=', 1); F[n], M[n] = eval(e, dict(vars(forms), G=G))
     new = s.new(F)
     for n in F:
-        torch.save((new[n], s.group[n], M[n]), s.D / f'pre-{n}.pt')
-        for diff in ('one',): v, t = s.finish(new[n], M[n], diff, s.group[n]); np.save(s.D / f'v-{n}.npy', s.upright(v).astype(np.float32))
+        if 'KEEP' in __import__('os').environ: torch.save((new[n], s.group[n], M[n]), s.D / f'pre-{n}.pt')
+        for diff in ('one',): v, t = s.finish(new[n], M[n], diff, s.group[n]); np.save(s.D / f'v-{n}.npy', s.upright(v).astype(np.float32)); np.save(s.D / f'sum-{n}.npy', s.upright(t)[..., 1].astype(np.float32)); np.save(s.D / f'm-{n}.npy', M[n].numpy())
         print(W, n, 'acts on %.3f of the sites, wholly on %.3f' % ((M[n] > .01).float().mean(), (M[n] > .95).float().mean()), flush=True)

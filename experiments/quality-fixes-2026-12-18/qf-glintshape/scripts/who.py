@@ -1,6 +1,6 @@
 """Which planes a form takes at a place, by size: python who.py <window> "<expression>" x,y ..."""
 import sys, green as g, forms; from forms import *
-W=sys.argv[1]; G=g.Green(W); f=eval(sys.argv[2],dict(vars(forms),G=G)); f=f[0] if isinstance(f,tuple) else f; from common import window; X,Y=window(W).where(0,0); H=G.sh[0]
+W=sys.argv[1]; G=g.Green(W); f=eval(sys.argv[2],dict(vars(forms),G=G)); f=f[0] if isinstance(f,tuple) else f; from common import window; X,Y=window({'cross':'scarab','eighteen':'scarab','nine':'beetle'}.get(W,W)).where(0,0); H=G.sh[0]
 for a in sys.argv[3:]:
     x,y=map(int,a.split(',')); i,j=(y-Y)//2,(x-X)//2; r,c=j,H[1]-1-i; print((x,y),'core %.2f plane %d'%(float(G.core[r,c]) if hasattr(G,'core') else -1,int(G.at[r,c])))
     for k in range(6):
