@@ -123,7 +123,7 @@ impl Author {
         }
     }
 
-    fn is_agent(&self) -> bool {
+    pub fn is_agent(&self) -> bool {
         self.kind == Hand::Agent
     }
 

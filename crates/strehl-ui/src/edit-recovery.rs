@@ -173,10 +173,24 @@ impl EditorState {
         Ok(())
     }
 
+    /// Before another photograph is opened. One with a history needs no wait: its
+    /// thread saves it while the window goes on, and keeps what cannot be saved.
+    pub fn ensure_saved_on_leaving(&mut self) -> anyhow::Result<()> {
+        if self.history.is_open() {
+            return Ok(());
+        }
+        let saved = self.flush_here();
+        self.saved_or_kept(saved)
+    }
+
     /// Closing is safe once the exact current recipe is saved either beside
     /// its photograph or in application-state recovery. If both fail, refuse.
     pub fn ensure_saved_on_close(&mut self) -> anyhow::Result<()> {
         let saved = self.flush();
+        self.saved_or_kept(saved)
+    }
+
+    fn saved_or_kept(&mut self, saved: anyhow::Result<()>) -> anyhow::Result<()> {
         self.note_unread_settings();
         if let Err(primary) = saved {
             self.retain_current_recipe();

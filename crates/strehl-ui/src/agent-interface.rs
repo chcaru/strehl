@@ -15,6 +15,15 @@ mod mcp;
 pub(crate) use bridge::{AgentBridge, IncomingRequest, resolve_granted_path};
 pub(crate) use mcp::run_mcp_from_args;
 
+/// One request through the bridge, as a client of its own sends it.
+#[cfg(test)]
+pub(crate) fn ask_as_an_agent(
+    session: &std::path::Path,
+    request: AgentRequest,
+) -> anyhow::Result<AgentReply> {
+    bridge::BridgeClient::connect(session)?.call(request)
+}
+
 pub(crate) const MAX_RECIPE_BYTES: usize = 2 * 1024 * 1024;
 // The recipe sidecar has a fixed 2 MiB budget. Leave a bounded allowance for
 // JSON-RPC/request metadata; never grow the mailbox based on caller input.

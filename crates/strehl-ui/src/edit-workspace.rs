@@ -398,13 +398,20 @@ impl EditorState {
         self.replace(recipe)
     }
     pub fn reset_document(&mut self) {
+        let left = self.leave_history();
+        let saved = if left {
+            self.flush_recoveries()
+        } else {
+            self.flush_here()
+        };
         let history = self.history.next();
-        let error = self
-            .flush()
+        let error = saved
             .err()
             .map(|error| format!("Saving previous photo edits: {error:#}"));
         if error.is_some() {
-            self.retain_current_recipe();
+            if !left {
+                self.retain_current_recipe();
+            }
             let _ = self.persist_recoveries();
         }
         let recoveries = std::mem::take(&mut self.recoveries);
@@ -449,6 +456,14 @@ impl EditorState {
     /// worker; waiting here prevents an older write racing the final recipe.
     pub fn flush(&mut self) -> anyhow::Result<()> {
         self.finish_history();
+        let here = self.flush_here();
+        self.wait_for_the_left()?;
+        here
+    }
+
+    /// The same for the open photograph alone, where the program goes on: nobody
+    /// waits for the history of another one.
+    pub(super) fn flush_here(&mut self) -> anyhow::Result<()> {
         if let Some(task) = self.saving.take() {
             let result = task
                 .receiver
@@ -472,11 +487,29 @@ impl EditorState {
             self.forget_recovery(&path);
             self.clear_save_error();
         }
+        self.flush_recoveries()
+    }
+
+    /// The person asks for another try. With a history its thread saves, and no
+    /// frame waits for it.
+    fn save_again(&mut self) -> anyhow::Result<()> {
+        if !self.history.is_open() {
+            return self.flush_here();
+        }
+        self.save_failed = false;
+        self.history_rests();
+        self.flush_recoveries()
+    }
+
+    /// Edits kept from saves that failed are tried again, but for a photograph
+    /// that its own thread saves just now.
+    fn flush_recoveries(&mut self) -> anyhow::Result<()> {
         let mut failed = None;
         let paths = self
             .recoveries
             .keys()
             .filter(|path| !self.recovered_from_disk.contains(*path))
+            .filter(|path| !self.history.is_leaving(path))
             .cloned()
             .collect::<Vec<_>>();
         for path in paths {
@@ -545,7 +578,7 @@ impl EditorState {
         }
         ui.horizontal(|ui| {
             if ui.button("Retry saving").clicked() {
-                match self.flush() {
+                match self.save_again() {
                     Ok(()) => self.error = None,
                     Err(error) => self.error = Some(format!("Saving retained edits: {error:#}")),
                 }
@@ -573,7 +606,9 @@ impl EditorState {
         self.path = Some(path.clone());
         let robust = !self.ground_largest_only;
         let found = self.history.expects();
-        self.loading = Some(spawn_task("strehl-edit-load", move |_| {
+        let before = self.history.before_opening(&path);
+        self.loading = Some(spawn_task("strehl-edit-load", move |cancelled| {
+            before.wait(&cancelled)?;
             let master = path.parent().unwrap_or(Path::new(".")).join("master.tiff");
             let source = if master.is_file() {
                 master
@@ -964,6 +999,9 @@ impl EditorState {
         self.poll_magic(ctx);
         self.poll_ground();
         self.poll_outline();
+        if let Err(error) = self.poll_left(Duration::ZERO) {
+            self.error = Some(format!("Saving previous photo edits: {error:#}"));
+        }
         if let Some(result) = self
             .preset
             .as_ref()
@@ -975,7 +1013,7 @@ impl EditorState {
             } else {
                 match result {
                     Ok(import) => {
-                        self.history.work_ends("preset file");
+                        self.work_ends("preset file");
                         if let Err(error) = self.apply_preset(import) {
                             self.error = Some(error.to_string());
                         }
@@ -1291,6 +1329,7 @@ impl EditorState {
         {
             if self.history.is_open() {
                 self.history.step(&self.recipe, "");
+                self.history.shown_before(before);
                 // An agent's step takes no turn in the window's order of undo.
                 if self.history.signer.is_none() {
                     self.history_revision = self.history_revision.wrapping_add(1);

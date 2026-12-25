@@ -29,7 +29,7 @@ Both pictures are of a made photograph with made steps; the times in the first a
    today's list of 64.
 4. **One thread for each open photograph** does all work on the file, in order: a step, an undo, the
    save of the settings and the line that says so. The window never waits for the disk. An agent's
-   command waits, two seconds at most, so that it can be told of a refusal.
+   command waits, two seconds at most, so that it can be told of a refusal. (Not since B1, below.)
 5. **A step is the difference to what the window showed.** The thread knows from which steps the
    shown settings were laid (`Say::shown`, new in the model). So a hand's slider never writes over
    an agent's step that the window had not shown yet.
@@ -70,6 +70,7 @@ setting, any timing.
 | `scripts/test-history-file.py` | the second reader and writer, in plain Python |
 | `scripts/check-history-smoothness.py` | the timing of rule 51, written and not run; its controls in `scripts/test-check-history-smoothness.py` |
 | `exercise.py`, `looks.py` (here) | a running desktop on a made photograph; its pictures |
+| `waits.py` (here) | does a frame stand still while another program holds the lock? |
 
 ## The slices, each with its test and the input that fails it
 
@@ -178,21 +179,66 @@ In A5 a launch in which the history did not work says so and ends the script: in
 each of the six drags must be a step of the person's, with an agent's among them. The first dry run
 showed why: the drags ended where the last one had, and six of them were two steps. MEASURED: one dry
 run of the whole script in each mode, a debug build beside a running compiler. Every launch worked,
-with 10 and with 5,000 lines. **That was no timing**, but it is a hint: with the setting on, dragging
-came out a few milliseconds slower, more so with 5,000 lines. The real run has to settle it.
+with 10 and with 5,000 lines. **That was no timing**, and nothing follows from its numbers.
 
 The export of an independent view's bundle is not refused by A3: it copies a merge's files and holds no
 edits (VERIFIED).
+
+## The second round: fit for a real photograph
+
+In the order of the brief, each a commit with a test that failed before.
+
+### The safety stop, and the script's verdict
+
+- `af77706a0`: under `cfg!(test)` `local_data()` names a folder in the temporary one, so no test of
+  the desktop reads the settings of whoever runs it. The other readers of that folder are listed in the
+  test `no_test_reaches_the_real_settings_folder`. One of them is `workspace-history.rs`: its
+  `default_path()` names `Strehl/projects.json`, the list of the owner's projects, beside which the kept
+  edits, the preview caches and the checks of the captures lie. Under test it is `None`, which that test
+  now asks for. `output-destination.rs` names the Pictures folder of the user, by name only.
+- `e816e95f0`: `check-history-smoothness.py` gives a verdict only when the build against itself is
+  quiet, and has the three ways `outside`, `commands` and `leaving`. No timing was taken. The round
+  before called a few milliseconds "a hint"; it was the worst of six and says nothing.
+
+### B1: no frame waits for the history
+
+**The line, fixed first:** with another program at the lock for 3 s no frame is longer than 50 ms, and
+with the setting off a drag is as it was. The plan:
+
+1. An agent's command runs as before, and what it changed is asked of the photograph's thread.
+2. Then the window goes back to what it showed. The step is shown when it stands, as one from the bench.
+3. So a hand that drags meanwhile makes the difference to what it saw, and signs nothing of the agent's.
+4. The request is kept, and each later frame looks whether its answer is there: done, or refused and why.
+5. After 10 s the agent is told that the file is busy. No frame waited with it.
+6. While one command waits, those that only read are answered. The others keep their order.
+7. An export waits in the same way until what stands is in the picture.
+8. A photograph that is left is finished by its own thread: the steps, the save, the end.
+9. If that cannot save, the window is told, and keeps the edits as after any save that failed.
+10. Opening the same photograph again waits for that thread in the loader. Only the end of the program
+    waits itself, and then nothing is drawn.
+
+| Check | Before | Now |
+| --- | --- | --- |
+| `no_frame_waits_for_an_agents_command_and_the_hand_goes_on` | failed | passes |
+| `leaving_a_photograph_waits_for_nothing_and_loses_nothing` | failed | passes |
+| `waits.py`, commands, the lock held 3 s: the longest frame | 2,017 ms | 17 ms |
+| `waits.py`, from one photograph to another, the lock held 3 s | 2,929 ms, in a first form of this | 53 ms |
+| the same with nobody at the lock | commands: 71 ms | 13 ms and 47 ms |
+
+MEASURED with a debug build, offscreen, on made photographs. It is a check for a frame that stands
+still, and no timing. **One frame of 953 was above the line, at 53 ms**, so `waits.py` ends with 1. It
+is the frame that takes in the next photograph: it costs 40 to 50 ms in this debug build with the
+setting off too (49.5 ms the longest there), 41 of the 53 in taking in what the loader brings. Whether
+an optimised build stays below is owed.
+Three more tests hold what the going back could have broken: a refused command
+leaves nothing in the hand's next step, two commands keep their order and a region that one makes is
+selected when it stands, and edits that cannot be saved after leaving are kept.
 
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
 
-- B1. "The window's thread waits for every agent's command, not only when the lock is held." This
-  record said otherwise, and was wrong. "It waits for the whole of the thread's work: read and check
-  the file, add, flush, lay the steps, list them. In a debug build, as growth and not as a timing: 12
-  to 30 ms at 10 lines, about 0.1 s at 1,000, 0.4 to 0.6 s at 5,000. With the lock held: 2.0 s. The
-  answer has to come from a later frame."
+- B1. Done in the second round.
 - B2. "The file grows with the square of the work. Each `saved` line names the steps in ranges, and
   each such line parts the steps, so each is longer than the last." 100 edits make 79 KB, 800 make
   3,438 KB, of which 3,251 KB are `saved` lines. "A person's own edits do it as well as an agent's.
@@ -227,24 +273,17 @@ it all back. This window does not notice: it looks at the history file and not a
 **Smaller**
 
 - Rule 51: `scripts/check-history-smoothness.py` on an idle PC, with and without `--list`. Its agent
-  works on the file from outside; it sends no command through the control interface, whose wait is B1.
+  works on the file from outside, or sends commands, or goes from one photograph to another.
 - Edits kept from a save that failed go to the settings file outside the history; the next look makes
   a step by "Strehl" that changes nothing (the review's r4).
 - After "Read again" the old list gets an entry that no undo reaches while a history is open, so the
   undo button can be lit for nothing (ARGUED in the review).
 - An agent's step while a hand is at a slider is shown only when the hand lets go (ARGUED: right).
-- **The older tests of `strehl-ui` and the settings of whoever runs them** (VERIFIED by reading). Not
-  the whole suite: only the tests that build a whole window with the default options, in 30 test files.
-  They read `capture.json` in `%LOCALAPPDATA%\Strehl` and the files beside it. They do not connect. The
-  tests of Capture itself name a scratch file, and catalog, recovery and preview caches have no
-  default folder in a test. What the rest would take: three lines in `local_data()` in
-  `capture-client.rs`, which would name a folder in the temporary one under `cfg!(test)`, as the
-  catalog's default already does. Not done here, since it changes tests of other lanes.
 
 ## To run it again
 
 **First set `LOCALAPPDATA`, `APPDATA`, `TEMP`, `TMP` and `STREHL_CACHE_DIR` to scratch folders**, in the
-same shell. Without that, the older tests of `strehl-ui` read the Capture settings of whoever runs them.
+same shell.
 
 ```text
 export LOCALAPPDATA=<scratch>/local APPDATA=<scratch>/roaming STREHL_CACHE_DIR=<scratch>/cache
@@ -255,6 +294,7 @@ BENCH_HISTORY=<strehl-history> python scripts/test-history-file.py
 cargo test --locked -p strehl-ui --bins -- edit_history
 python scripts/test-check-history-smoothness.py --program <strehl-history>
 python experiments/agent-toolbox-build/p2b/exercise.py <strehl-ui> <strehl-history> <fresh folder>
+python experiments/agent-toolbox-build/p2b/waits.py --exe ... (its first lines say the rest)
 ```
 
 `exercise.py` gives every program that it starts its own settings, library, catalog and state, all in

@@ -293,7 +293,7 @@ impl StrehlApp {
         if self.editor.path.as_ref() != Some(&version.owner.output)
             || self.result.as_ref() != Some(&version.owner.output)
         {
-            self.editor.ensure_saved_on_close()?;
+            self.editor.ensure_saved_on_leaving()?;
             self.open_history_photograph(&version.owner)?;
             self.photo_history.restore_after_open = Some((id.into(), version.owner.output));
             return Ok(());
@@ -561,7 +561,7 @@ impl StrehlApp {
                         // Persist the recovery version before changing the live recipe.
                         self.catalog.save()?;
                         self.photo_history.dirty = false;
-                        self.editor.history.work_ends("version");
+                        self.editor.work_ends("version");
                         let restored = self.editor.replace(recipe);
                         self.editor.work_came_in();
                         restored?;
@@ -661,7 +661,7 @@ impl StrehlApp {
 
     pub(super) fn flush_photo_history(&mut self, ctx: &egui::Context) -> anyhow::Result<bool> {
         self.poll_photo_history(ctx);
-        if self.photo_history_busy() {
+        if self.photo_history_busy() || !self.editor.history_rests() {
             return Ok(false);
         }
         if self.photo_history.failed_operation {

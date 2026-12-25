@@ -2098,6 +2098,9 @@ mod tests {
                 assert!(real.is_none_or(|r| !path.starts_with(r)), "{path:?}");
             }
         }
+        // The list of the owner's projects lies there too, with what is kept beside
+        // it: under test it has no place at all.
+        assert_eq!(crate::workspace_history::default_path(), None);
         // Nobody else asks for the folder: a new reader needs its own stop.
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let asks = |path: &Path| {
@@ -2112,7 +2115,8 @@ mod tests {
             .map(|path| path.file_name().unwrap().to_string_lossy().into_owned())
             .collect();
         readers.sort();
-        // The last only asks so that it can refuse a catalog that lies there.
+        // The first two have their stop, asked above. The last only asks so that it
+        // can refuse a catalog that lies there.
         let known = [
             "capture-client.rs",
             "workspace-history.rs",

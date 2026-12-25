@@ -41,7 +41,7 @@ impl StrehlApp {
             self.session_ui.layers.get(index) == Some(&target) && run.owns_output(&target),
             "Session output does not belong to this saved directory"
         );
-        self.editor.ensure_saved_on_close()?;
+        self.editor.ensure_saved_on_leaving()?;
         let directory = run.directory.clone();
         let task = jobs::spawn_task("strehl-select-session-output", move |cancelled| {
             crate::session_import::validate_selected_output(&run, &target, &cancelled)?;

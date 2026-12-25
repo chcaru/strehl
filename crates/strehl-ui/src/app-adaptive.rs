@@ -285,7 +285,7 @@ impl StrehlApp {
                 self.adaptive.error =
                     Some("Edits changed during analysis, or another region was selected. Run Adaptive again.".into());
             } else {
-                self.editor.history.work_ends("adaptive");
+                self.editor.work_ends("adaptive");
                 let applied = result.and_then(|suggestion| {
                     let recipe = suggestion
                         .recipe_at(pending.strength)

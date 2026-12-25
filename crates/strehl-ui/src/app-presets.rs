@@ -259,7 +259,7 @@ impl StrehlApp {
             .and_then(|pending| completed(&pending.task))
         {
             let pending = self.presets.applying.take().unwrap();
-            self.editor.history.work_ends("preset");
+            self.editor.work_ends("preset");
             let applied =
                 result.and_then(|recipe| self.editor.replace(recipe).map_err(|e| e.to_string()));
             self.editor.work_came_in();

@@ -9,17 +9,6 @@ fn person() -> Author {
 }
 
 /// An agent's command, as the control interface runs it.
-fn command(
-    app: &mut StrehlApp,
-    command: crate::agent_interface::AgentCommand,
-) -> Result<serde_json::Value, String> {
-    app.editor.commit_edit();
-    app.editor.history.signer = Some(app.agent_signs(&command, Some("agent r".into()), None)?);
-    let result = app.apply_agent_command(command);
-    app.answered_by_the_history(result)
-        .map_err(|e| format!("{e:#}"))
-}
-
 /// Open again with the setting on, whatever the history is worth.
 fn open_on(photo: &Photo, ctx: &egui::Context) -> StrehlApp {
     let mut app = photo.open(ctx);
@@ -62,7 +51,7 @@ fn r1_an_agents_undo_with_a_damaged_history() {
         crate::agent_interface::AgentCommand::Undo {},
         crate::agent_interface::AgentCommand::Redo {},
     ]
-    .map(|c| command(&mut app, c));
+    .map(|c| command(&mut app, &ctx, "agent r", None, c));
     assert_eq!(
         app.editor.recipe.global.exposure, 1.0,
         "the agent took back the person's step"
@@ -132,7 +121,7 @@ fn r9_an_agents_first_step_on_the_ground_key() {
     key.enabled = false;
     recipe.backdrop = Some(key);
     let set = crate::agent_interface::AgentCommand::SetDevelop { recipe };
-    let said = command(&mut app, set);
+    let said = command(&mut app, &ctx, "agent r", None, set);
     // The window showed the key, so the agent has seen it, and its step stands.
     let done = app.editor.recipe.backdrop.is_some_and(|b| !b.enabled);
     assert!(done, "nothing was done, and the agent was told {said:?}");
@@ -155,7 +144,7 @@ fn r10_a_step_set_aside_is_told_as_done() {
         },
         region_id: None,
     };
-    let said = command(&mut app, set);
+    let said = command(&mut app, &ctx, "agent r", None, set);
     let said = said.expect_err("it was told that it was done");
     assert!(said.contains("switched off"), "{said}");
     assert_eq!(app.editor.recipe.global.exposure, -0.5);
