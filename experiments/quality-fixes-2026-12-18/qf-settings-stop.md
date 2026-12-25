@@ -1,7 +1,7 @@
 # Lane qf-settings-stop: a settings file that cannot be read stops the desktop
 
-Status: built, reviewed (fit after changes), the changes made; not merged. Branch `impl/qf-settings-stop`, base main
-`7602e7eb3`; main `ada7a88b2` is merged in. Rule 56
+Status: built, reviewed twice (fit after changes, then fit after one line), all made; not merged. Branch `impl/qf-settings-stop`, base main
+`7602e7eb3`; main `e8e888811` is merged in. Rule 56
 ([ledger](../../docs/agents/engineering-ledger.md#rule-56)).
 
 ## The fault, shown on the base
@@ -80,6 +80,11 @@ a given one. To close it needs a lock that both programs honour, which an older 
 could be made harmless instead by a replace that keeps the replaced file (`ReplaceFileW` with a backup name),
 which is then looked at and put back when it is not the one expected. That is not built.
 
+After such a loss nobody is told. The other window is refused at its next edit with its changes kept; if it closes without
+one, it says nothing.
+
+The second look found this window fit to ship as a stated limit; its runs lost 12, 12 and 18 of 600 forced tries.
+
 If a file lands between the second compare and the last, and that very save also changes a side file (the dots, Relief,
 the plate, the areas), the side file is already written when the save is refused.
 
@@ -98,6 +103,29 @@ the plate, the areas), the side file is already written when the save is refused
 Three places of the review's tests were changed, each marked "by the lane": the look test no longer needs a name field
 (it is refused before one is drawn), the stayed Relief file is looked for under its new name, and the queue's side files
 test is ignored, being owed. My own queue test got a photograph on disk, because "none" now needs one.
+
+## After the second look
+
+Its tests are `app-unread-settings-review-tests-2.rs`, byte for byte (`save_current_look` is visible to them). MEASURED, each FAILED
+before and passes now:
+
+- **"Saving retained edits: not saved ..."**, the line of Retry saving, stayed after all was saved: `again_the_line_of_retry_saving_goes`.
+- One more beginning was unknown: **"Edits could not be saved: ..."**, of a close that could save neither beside the photograph nor for
+  recovery: `the_line_of_a_close_that_could_not_save_goes`. With "Saving edits", "Saving previous photo edits" and "Edits retained in
+  application recovery" these are all the lines about a photograph's edits in that place (VERIFIED by a search of the crate). "Presets could
+  not be saved" and "Photograph history could not be saved", also of a close, stand in the same place. They are about other files, a save
+  of the settings does not make them untrue, and nothing takes them away; that is as on the base, and owed.
+- **Side files had no last compare.** Another window's Relief landing during a save was lost in 541 and 537 of 600 forced tries;
+  the base has this too (DERIVED). Now each side file is written beside its place first and compared again right before it is replaced or
+  removed (`SideSave::apply`). In my test, 540 of 600 were lost before and 7 and 5 now: `a_side_file_that_lands_during_a_save_is_seldom_lost`. The
+  same window as the settings file's is left. When a second side file is refused, a first one of that save is already written.
+
+Known, and left:
+
+- Closing after Read again without Undo loses the refused changes.
+- An orphan Relief file "kept on disk as it is" may later go aside without a word.
+- When a side file cannot be moved, the words name the file and "another process", but not which one or what to do.
+- With the folder flapping, "none" still came twice in about 89,000 reads; what is left is at most one export from first settings.
 
 ## The desktops of this lane
 
@@ -174,6 +202,8 @@ runs on the window's thread, and so do its reads. Nothing was timed.
 
 MEASURED again on the merged tree after the review's changes, with the same base desktop and a new one from this branch
 (`379bbf6f9634`): PNG, JPEG, TIFF, AVIF and the saved settings file are the same bytes. Two more headless desktops, both closed when asked with exit 0.
+And once more after the second look and the merge of main `e8e888811`, which adds modules to `strehl-edit` (`lib.rs`), a crate the desktop is
+built from (`a78045dae83e`): the same bytes again, two more desktops, both closed when asked with exit 0.
 
 ## Other checks
 
@@ -188,7 +218,8 @@ never on the base; alone it passed 40 of 40. That these are races of the tests u
 
 After the review, on the merged tree (main `ada7a88b2`): the same filters are 635 tests now and passed three times of three with
 four threads, the 33 tests of this lane and the review five times of five more; clippy with `-D warnings` and
-`cargo fmt --check` pass.
+`cargo fmt --check` pass. After the second look, on main `e8e888811`: 650 tests passed three times of three, the 48 tests of this lane
+and both review files three times of three more; clippy and the format check pass.
 
 ## Not built
 
@@ -199,11 +230,14 @@ four threads, the 33 tests of this lane and the review five times of five more; 
 
 ## Owed
 
+Before a package, in the review's order: a round trip with a copy of the installed build; the four cases on a release build; the
+desktop's whole test set; the smoothness measurement. Then:
+
 - A queued stack leaves an unreadable side file (dots, Relief, plate, areas) out without a word; the base does too. The review's
   test for it is in the tree, ignored.
+- The words: what to do when a side file cannot be moved, and that an orphan side file went aside.
+- "Presets could not be saved" and "Photograph history could not be saved" stay in Develop after they are saved.
 - "It is stacked with the settings of when it was queued" is not shown in Develop: the filter there hides every notice with the
   refusal's words, also when no such photograph is open any more.
 - The view bundle is refused needlessly: it copies no settings.
 - `ReplaceFileW` with a backup, for the window above, if it is wanted.
-- The four cases on a release build, the desktop's whole test set, the smoothness measurement, and a round trip with a
-  copy of the installed build before a package.
