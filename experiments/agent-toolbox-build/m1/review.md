@@ -111,8 +111,9 @@ widened. MEASURED unless it says otherwise.
 ## What was tried
 - **The three code changes hold.** `C, painted` alone, or cut in the word PAINTED: "THE PAINTING IS
   MISSING", 8 of 8 drawings, no mask. 15,785 texts spoiled by chance: no wrong mask, none passed in
-  silence. The empty box in seven forms: refused, nothing kept, still open. "None of them" in four forms
-  settles; "None of them, but B is close" does not.
+  silence. The empty box in six forms: refused, nothing kept, still open. "None of them" in four forms
+  settles; "None of them, but B is close" does not. A new page's line cut to `Offer 1: C`, before the
+  word "painted", still passes in silence: rare, no blocker.
 - **The page he has:** unchanged by its SHA-256, 3f76d99e8673. A copy of it, painted on by touches,
   gives the first form, and that is read. Its first line alone: "ask him".
 - **Strokes by version:** `C, painted on B`, then `C, painted on B and C`; `mask_on` gives each its own,
