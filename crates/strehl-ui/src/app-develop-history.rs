@@ -175,7 +175,10 @@ impl StrehlApp {
         let pal = self.edit_pane.develop.palette;
         if let Some(why) = &self.editor.history.why_not {
             let why = why.trim_end_matches('.');
-            let said = format!("{why}. Undo holds the last 64 edits of this session.");
+            let said = format!(
+                "{why}. Your edits are saved all the same. Undo holds those made since, the last \
+                 64 of them."
+            );
             style::notice_line(ui, &pal, Mark::Warn, &said, &[]);
         }
         let noticed = self.editor.history.stand().map(|s| s.noticed.join("; "));

@@ -282,6 +282,15 @@ was merged first, in a running desktop on a made photograph: 45 lines with 91 ra
 the installed one is opened next, and there a slider is put back to exactly what stood one step before.
 That is taken for an older save, and the step stands. After an orderly end it is found, as before.
 
+### B4: an edit that meets the damage can be taken back
+
+The window keeps what it showed before each of the person's edits until the history has answered it. If
+the history closes instead, those become the list of 64, and the window says: "Your edits are saved all
+the same. Undo holds those made since, the last 64 of them." What the damaged file holds stays out of
+reach: its steps cannot be told from an agent's any more. The test
+`an_edit_that_meets_the_damage_can_be_taken_back`: two edits after the damage, two keys take them back,
+and the damaged file is not touched. Before, that list was empty.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
@@ -292,8 +301,7 @@ That is taken for an older save, and the step stands. After an orderly end it is
   back. It says to use the call `belongs`, which no button makes. Undo is the list of 64 from then on.
   For a person who renders again often, this is the usual case." "`copy_to` for a new render is not
   called either."
-- B4. "An edit that meets the damage cannot be undone. It is kept and saved; the list of 64 starts
-  empty after it."
+- B4. Done in the second round.
 
 **The list.** "The switch does not say what it will do: the hover text tells the step, who and why, and
 speaks of the effect only for a step of the merge. And a long reason is cut in the row, so it is read

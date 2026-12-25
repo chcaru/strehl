@@ -2,6 +2,48 @@
 //! was reviewed. They are the reviewer's probes (r1, r2, r3, r9, r10, r14), with
 //! what a mended window ought to say besides.
 use super::*;
+
+/// r6: the history breaks while the photograph is open and a hand works on.
+#[test]
+fn an_edit_that_meets_the_damage_can_be_taken_back() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Contrast, 3.0);
+    let text = std::fs::read_to_string(photo.history_file()).unwrap();
+    let spoilt = text.replacen("{\"n\":1", "{\"n\":one", 1);
+    std::fs::write(photo.history_file(), &spoilt).unwrap();
+    // Two edits, one after the other, before the thread has said a word.
+    for (field, value) in [(Exposure, -0.5), (Shadows, 7.0)] {
+        app.handle_develop_intents(vec![station::DevelopIntent::Adjust(field, value)], 1.0);
+        app.editor.commit_edit();
+    }
+    quiet(&mut app, &ctx);
+    assert!(!app.editor.history.is_open());
+    assert_eq!(app.editor.history_depths(), (2, 0));
+    app.editor.flush().unwrap();
+    let file = || {
+        history::read_settings(&photo.settings)
+            .unwrap()
+            .unwrap()
+            .global
+    };
+    assert_eq!((file().exposure, file().shadows), (-0.5, 7.0));
+    // Two keys take back those two. What the damaged file holds is not theirs.
+    for (exposure, shadows) in [(-0.5, 0.0), (made().global.exposure, 0.0)] {
+        assert!(app.can_undo_edit(false));
+        key_undo(&mut app, &ctx);
+        let now = &app.editor.recipe.global;
+        assert_eq!(
+            (now.exposure, now.shadows, now.contrast),
+            (exposure, shadows, 3.0)
+        );
+    }
+    assert!(!app.can_undo_edit(false));
+    app.editor.flush().unwrap();
+    assert_eq!(file().exposure, made().global.exposure);
+    let now = std::fs::read_to_string(photo.history_file()).unwrap();
+    assert_eq!(now, spoilt, "nothing is added to it");
+}
 use std::time::{Duration, Instant};
 
 fn person() -> Author {

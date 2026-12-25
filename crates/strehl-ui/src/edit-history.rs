@@ -777,6 +777,10 @@ pub(crate) struct HistoryLink {
     opened: Option<Receiver<Opened>>,
     /// What the window showed before the running command of an agent.
     before: Option<DevelopmentRecipe>,
+    /// What the window showed before each of the person's edits that the history has
+    /// not answered yet, with the number of its ask. If the history closes, they are
+    /// the list of undo without one.
+    unanswered: Vec<(u64, DevelopmentRecipe)>,
     /// The region that such a command selected, to be selected when it stands.
     select: Option<String>,
     /// Photographs that were left, whose threads still work.
@@ -802,6 +806,8 @@ impl HistoryLink {
     pub(super) fn shown_before(&mut self, before: DevelopmentRecipe) {
         if self.signer.is_some() {
             self.before.get_or_insert(before);
+        } else {
+            self.unanswered.push((self.asked(), before));
         }
     }
 
@@ -1049,6 +1055,9 @@ impl EditorState {
             return;
         };
         open.answered = answered;
+        if !matches!(told, Told::Closed(_)) {
+            self.history.unanswered.retain(|(n, _)| *n > answered);
+        }
         match told {
             Told::Stands(stand) => {
                 open.own &= open.answered < open.asked;
@@ -1069,6 +1078,12 @@ impl EditorState {
             Told::Closed(why) => {
                 self.history.open = None;
                 self.history.why_not = Some(why);
+                // The edits that met the damage are shown and saved. Without this
+                // nothing would take them back.
+                let kept = std::mem::take(&mut self.history.unanswered);
+                self.undo.extend(kept.into_iter().map(|(_, before)| before));
+                self.undo.drain(..self.undo.len().saturating_sub(64));
+                self.redo.clear();
                 // The window's order of undo asks again, and finds nothing here.
                 self.history_revision = self.history_revision.wrapping_add(1);
             }
