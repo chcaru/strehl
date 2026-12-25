@@ -31,7 +31,7 @@ STILL = 0.84                    # and there its halves need share only this much
 AROUND = 0.8                    # a partner that touches something is looked for within this share of the body's half width
 THERE = 0.3                     # and is there when skin in one piece stands there, of this share of the part's area at least
 ENOUGH = 1.4e-3                 # and of this share of the longer side squared: less is what the two halves of a body differ by
-SHORT = 0.4                     # a part shorter than this share of its partner is told as broken off or hidden
+SHORT = 0.56                    # a part shorter than this share of its partner is told as broken off or hidden
 RUNS_OUT = 0.38                 # a part fades away when its last stretch keeps less than this of the detail that the rest has,
 STANDS_OFF = 0.7                # unless its end stands off by this share of the ground's light, three quarters of a stop,
 BRIGHT = 0.5                    # is so bright beside the rest of the part,
@@ -45,7 +45,7 @@ FULL = 0.8                      # the frame is full when even its emptiest twent
 
 @call
 def peek(what, *, shots=7, turn=None, program=None):
-    """Reads a few shots before the long capture: cut sides, a part with no partner, many lost ends.
+    """Reads a few shots before the long capture: cut sides, missing parts, many lost ends.
 
     When: Before I shoot two hundred planes: does everything lie in the frame, and is a leg or an antenna missing?
     Changes: nothing. The shots are read, never written, and nothing here moves a camera or a lamp. Only `.save('file.png')`
@@ -70,18 +70,19 @@ def peek(what, *, shots=7, turn=None, program=None):
         that fade away and end without an edge in any shot, what goes on weakly beyond the outline, and rims with less than half
         a stop of light against the ground, (x, y, length, stops). `.pairs`: each part with its partner, or
         None; None for all where no middle line was found. A part has `root`, `tip` and `length`, in pixels; `touches` says that
-        its partner is there but touches something. A short one is asked about only under two fifths of its partner. `.burnt`: the share of the animal at the
+        its partner is there but touches something. A short one is asked about when it has little more than half the length of its partner, or less. `.burnt`: the share of the animal at the
         sensor's white in every shot. `.ends`: the share of it that is sharpest in the first shot and in the last;
         much there says that the depth goes on. `.picture` is the shots laid together, small, with the findings drawn;
         `.arrays` holds outline, light and detail; `.save('file.png')` draws it.
     Costs: the engine reads each shot once. For that long they lie among the temporary files, 120 MB for a shot of 60 million
         pixels; nothing is kept. No card.
     Cannot: know what you meant to cut, or whether a leg was ever there: that is why it asks. Name a leg or an antenna: it
-        says where. Find every part that melts: one that fades evenly is often missed. No question proves nothing: follow every leg in `.picture`. See
-        where a leg ends that fades: it knows the place where it is lost, and asks "is it whole?". Tell a leg that is gone at
-        once, within a few pixels, from a shorter one. Tell every two parts that touch apart: it may ask for a partner that is
-        there. Find a partner on an animal seen from the side, or bent. Judge anything in a frame full of one thing: it says
-        so. Judge dust or colour: look does. Take a shot, or set an exposure: nothing here reaches a camera.
+        says where. Find every part that melts: some that fade are missed. No question proves nothing: follow every leg in
+        `.picture`. See where a leg ends that fades: it knows the place where it is lost, and asks "is it whole?". Tell a leg
+        whose end is gone at once, within a few pixels, from a shorter one: it asks when half is gone, not when a third is.
+        Tell every two parts that touch apart: it may ask for a partner that is there. Find a partner on an animal seen from
+        the side, or bent. Judge anything in a frame full of one thing: it says so. Judge dust or colour: look does. Take a
+        shot, or set an exposure: nothing here reaches a camera.
     Not yet:
         beside: peek at both and compare `.edges` and `.lost_ends` yourself.
     Near: ask, look, stack

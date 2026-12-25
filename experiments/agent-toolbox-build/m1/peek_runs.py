@@ -171,7 +171,7 @@ def limbs(name):
         away = nd.distance_transform_edt(part['far'] < 0)
         t = far[ii, jj] / far.max()
         y, x = part['end']
-        for how, f in (('fades from its root', 1 - t), ('fades from half way', np.clip(2 - 2 * t, 0, 1)), ('dark x 0.5', .5 + 0 * t), ('dark x 0.3', .3 + 0 * t)):
+        for how, f in (('fades from its root', 1 - t), ('fades from half way', np.clip(2 - 2 * t, 0, 1)), ('outer half gone', (t <= .5) * 1.), ('dark x 0.5', .5 + 0 * t), ('dark x 0.3', .3 + 0 * t)):
             q = told(P.Peek('', dimmed(s, np.where((far >= 0) | ~m & (away < 30), f, 1))), (x, y), before, 60)
             print(f'{name}, limb ending at {x}, {y}, {how}:', q[0] if q else 'silent', flush=True)
         t, z, open_ground = copied(s), (far >= 0) | ~m & (away <= 6), np.argwhere(~nd.binary_dilation(m, np.ones((3, 3)), 6))
