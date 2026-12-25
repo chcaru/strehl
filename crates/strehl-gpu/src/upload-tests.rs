@@ -40,7 +40,9 @@ fn buffer(device: &wgpu::Device, usage: wgpu::BufferUsages, mapped: bool) -> wgp
 #[ignore = "needs a Vulkan GPU"]
 fn an_upload_waits_for_a_callback_that_another_thread_holds() {
     // Other tests mark a device as lost for a moment.
-    let _serial = lost::tests::SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    let _serial = lost::tests::SERIAL
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
     let (device, queue) = device();
     let mut up = UploadSlot {
         buffer: buffer(
@@ -108,7 +110,9 @@ fn an_upload_waits_for_a_callback_that_another_thread_holds() {
 #[ignore = "needs a Vulkan GPU"]
 fn a_failed_re_map_is_still_an_error() {
     // Other tests mark a device as lost for a moment.
-    let _serial = lost::tests::SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    let _serial = lost::tests::SERIAL
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
     let (device, queue) = device();
     let mut up = UploadSlot {
         buffer: buffer(
