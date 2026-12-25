@@ -388,6 +388,11 @@ class BenchTests(unittest.TestCase):
         self.assertIn('Detail of 2 px: most from plane 4, 1 plane from the sharp one, with 50%', str(told))
         self.assertNotIn('flat fill', str(told))
         self.assertIn('Detail of 4 px: no plane stood out', str(told))
+        # The last size holds all that is larger, also where it was judged as the others are.
+        told.took[-1] = (8, 5, 0.5, True)
+        self.assertIn('Detail larger than 4 px: most from plane 5, the sharp one', str(told))
+        told.took[-1] = (8, 5, 0.5, False)
+        self.assertIn('Detail of 4 px and larger: no plane stood out', str(told))
         self.assertIn('no clamp acted: the weights', str(w.why(left + 3, top + 2)))
         self.assertEqual(self.runs.count('window'), 3)              # folded twice, for both places
         with self.assertRaisesRegex(ValueError, 'outside this window'):

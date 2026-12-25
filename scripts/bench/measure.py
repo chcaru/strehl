@@ -210,9 +210,12 @@ def texture(w, light, *, plane=None, cell=CELL):
         .sure where two ways of finding it agree within 5 planes, and .where(i, j) where the cell is. Good
         skin has both near 1; .weak is where one of them is under a half. Cells beside a bright glint are
         mostly not sure, and flat patches lie there: look at .strength there too, or name plane=. Those
-        whose plane the cells round them bear out are .unsure. Is the flat patch mended? Add the two counts
-        of weak cells that it prints, sure and not sure, before your change and after; the first alone
-        leaves out most of a patch beside a glint.
+        whose plane the cells round them bear out are .unsure. Is one patch mended? The print cannot tell.
+        Look at the planes, name the one that shows its skin, plane=, take cell= smaller than the patch, and
+        read .strength and .alike in its cells before and after: both near 1 is mended. The print then
+        speaks of the whole place: leave it. For the whole place add the two counts of weak cells, before
+        and after: they say better or worse, not how much. Where all was mended that could be, they fell by
+        53 to 77 %.
     Costs: every plane is read once at the first asking of a window and cell size, and the sharp ones once
         more; then seconds.
     Cannot: tell good detail from bad. Noise, or a blurred glint pasted in, raises strength: then alike
@@ -220,8 +223,8 @@ def texture(w, light, *, plane=None, cell=CELL):
         half of the skin's own light is taken for the skin's detail, and a merge that shows it gets full
         marks. On a green scarab two ways of finding the plane agreed in 56 % of the cells only. So look at
         the plane that it names, or name one yourself. A smooth veil of twice the skin's light gets full
-        marks too: foreign finds it. It judges green alone. This call moves to the shelf when a shelf tool
-        can take a window.
+        marks too: foreign finds it. A cell in neither count can be flat too: beside a glint, or on a steep
+        slope. It judges green alone. This call moves to the shelf when a shelf tool can take a window.
     Near: foreign, noise_in, lost, along
     """
     if plane is not None and plane not in w.numbers:

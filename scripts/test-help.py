@@ -3,7 +3,8 @@ stack is the same bytes everywhere. Run: python scripts/test-help.py
 
 The examples that merge need BENCH_PROGRAM, a strehl built from this source; without it they are
 skipped and say so, and what is read from the code alone is still checked. They take the graphics
-card: follow the machine's own rules about sharing it. About a minute, and 400 MB in STREHL_TEST_TMP.
+card: follow the machine's own rules about sharing it. A minute on a quiet PC, several when it is
+busy, and 400 MB in STREHL_TEST_TMP.
 """
 import contextlib
 import hashlib

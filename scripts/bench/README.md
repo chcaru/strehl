@@ -164,9 +164,10 @@ function of `k` for each size in place of an array.
 `blind(w, {'today': a, 'mine': r})` lays both beside each other at places drawn by lot, sides by lot, and keeps the key in
 another folder until `score` has every answer. Whoever made the change should not be the judge.
 
-**Is the flat patch mended?** `texture` prints two counts of weak cells: those whose sharp plane is sure, and those where
-it is not. Add them, before your change and after. Beside a bright glint the plane is mostly not sure, and flat patches
-lie there. The print of `noise_in` is for the whole place: take `n.now / n.today` inside your mask.
+**Is one patch mended?** The print of `texture` cannot tell. Look at the planes, name the one that shows its skin, `plane=`,
+take `cell=` smaller than the patch, and read `.strength` and `.alike` in its cells before and after: both near 1 is
+mended. For the whole place add the two counts of weak cells, before and after: they say better or worse, not how much.
+The print of `noise_in` is for the whole place: take `n.now / n.today` inside your mask.
 
 These five move to the shelf when a shelf tool can take a window.
 

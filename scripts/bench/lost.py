@@ -35,14 +35,15 @@ def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, 
         shoot it again
     Arguments:
         where (a window or a stack's folder): with a window, the master is the merge that it kept.
+            A window of single shots needs master= and the shots.
         at (x, y in pixels of the upright, full-size picture): the middle of the place.
         size (pixels a side): the place that is compared. Small enough to hold one surface.
         shots (yes or no): False asks the window alone, where the shots are not at hand: its placed planes
-            stand in for them, and no engine runs. It takes master= too, and none of the arguments below that.
+            stand in for them, and no engine runs. It takes at, size and master= only.
         stack (a folder): the shots, for a window that was opened by its folder.
         master (a float TIFF as it lies on disk): needed for a folder. With a window it takes the
             place of the merge, so that the restoration is judged too.
-        map (the warp map of that render): needed for a folder.
+        map (the warp map of that render): needed for a folder, and for a window that kept none.
         switches (engine switches, {name: value}): added to the window's, or to what the desktop renders with.
             A folder of one shot a plane needs {'STREHL_PIXEL_SHIFT': 'off'}.
         turn (quarter turns to the left): that stand the file upright. A window knows its own; else 1.
@@ -68,10 +69,11 @@ def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, 
         "in the shots only" can turn to "in both" with the right planes. Draw it and look. Nor see a blur of
         a plane or two (look at the neighbours), nor tell a mirror's blurred rim from detail: a spot of `.holes`
         beside something bright wants your eye. Planes that could not be placed it does not look at, and says
-        so. A flat surface has no detail to lose and reads "in neither". With shots=False it cannot see what was
-        lost before the merge, where the shots were put together and laid on each other: the answers then speak
-        of the placed planes, and print says so. A list for the whole picture, at='grid', is not built: call it
-        for each place that you doubt. Why the merge lost it, w.why(x, y) tells.
+        so; with shots=False it cannot, for a window does not know them. A flat surface has no detail to lose
+        and reads "in neither". With shots=False it cannot see what was lost before the merge, where the shots
+        were put together and laid on each other: the answers then speak of the placed planes, and print says
+        so. A list for the whole picture, at='grid', is not built: call it for each place that you doubt. Why
+        the merge lost it, w.why(x, y) tells.
     Not yet:
         stops: `.save('file.png', stops=5)` lifts the four sides alike.
     Near: window, why, along, fold, look

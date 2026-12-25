@@ -106,6 +106,12 @@ them name too, within 5. That rule was set after a look at both windows.
 | beetle | 187, 313 | 153, 54 | 60 % | 19 % | 62 % |
 | scarab | 513, 278 | 321, 57 | 56 % | 42 % | 65 % |
 
+**The closing read** tried that rule on the dragonfly, where it was not set. Two judges called the named plane right in 68 and 80 %
+of the 138 weak cells that it counts there, and in 3 and 2 % of the 1,261 that it leaves out. But the counts are no share of what
+was mended: where every weak cell with a right plane was given that plane's own light, 83, 81 and 92 % were mended (beetle,
+scarab, dragonfly), and the two counts fell by 77, 59 and 53 %. So the page sends to `plane=` for one patch, and lets the counts
+say better or worse only. `why` now calls its last size what it is, all light that is larger.
+
 **What fools each**, held in `test-bench-measure.py` and `test-bench-replay.py`:
 
 | Measure | Fooled by |

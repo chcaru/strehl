@@ -145,10 +145,10 @@ def why(w, x, y, recipe=None, *, filled_by=None):
         print(told)
         numpy.hstack([w.planes[w.numbers.index(told.sharpest)], w.whole])       # the plane it names, and the merge
     Gives: words, when it is printed. For each size of detail .took holds (size in pixels, the plane with the most
-        weight or -1 where none had any, its share of the weight, whether planes were chosen or all averaged). For each
-        colour .writer names who wrote the value, .moved how far the clamp moved it, in sensor steps, and .clamped_to
-        the plane whose value that is, the first where several hold it, None where no clamp acted. .light is the merge
-        there and .values[k] plane k's own light.
+        weight or -1 where none had any, its share of the weight, whether planes were chosen or all averaged). The last
+        size holds all that is larger. For each colour .writer names who wrote the value, .moved how far the clamp
+        moved it, in sensor steps, and .clamped_to the plane whose value that is, the first where several hold it, None
+        where no clamp acted. .light is the merge there and .values[n] is the light of plane .numbers[n].
         Sizes, weights and clamp are what the engine did. Only the sharp plane is a guess: .sharpest is the plane
         with the most fine detail within 12 pixels, None where no plane is clearly sharp; .beside is another plane
         with a hill of detail of its own, or None; .one_way is True where the detail runs one way only.
@@ -287,7 +287,10 @@ class Why:
             else:
                 runs.append((kind, plane, [size], [share]))
         for kind, plane, sizes, shares in runs:
-            what = 'Detail of ' + (f'{sizes[0]} px' if len(sizes) == 1 else f'{sizes[0]} to {sizes[-1]} px')
+            if sizes[-1] == self.took[-1][0]:           # the last size holds all that is larger
+                what = f'Detail larger than {sizes[0] // 2} px' if len(sizes) == 1 else f'Detail of {sizes[0]} px and larger'
+            else:
+                what = 'Detail of ' + (f'{sizes[0]} px' if len(sizes) == 1 else f'{sizes[0]} to {sizes[-1]} px')
             if kind == 'averaged':
                 out.append(f'{what}: no plane stood out, so all were averaged.')
             elif kind == 'none':
