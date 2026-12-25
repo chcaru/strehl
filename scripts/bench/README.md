@@ -9,8 +9,10 @@ and in a sparse checkout first `git sparse-checkout add third-party experiments/
 `BENCH_STORE` a folder that exists, with about 7 GB of room a place. Nobody deletes windows.
 
 **For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then `look`, `develop`,
-`renders`, `field` and `offer`, each with its page. They need numpy, opencv-python, tifffile and psutil in Python.
-On a PC with one queue for heavy jobs, `BENCH_LOCKS` names its folder. The rest of this page is about windows.
+`renders`, `field` and `offer`, each with its page. `offer(..., out='page.html')` makes one file that a telephone
+opens; `asks(S)[-1].read(text)` takes what comes back through the chat. Before a long capture: `peek`, and `ask`. They need numpy,
+opencv-python, tifffile and psutil in Python. On a PC with one queue for heavy jobs, `BENCH_LOCKS` names its
+folder. The rest of this page is about windows.
 
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own

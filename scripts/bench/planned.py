@@ -38,17 +38,6 @@ PLANNED = [
             'pointer, arrow, text, title, caption, write on it, draw, outline, poster, book, pdf, page, exploded, animation, a film through the focus, film, movie, video, turn, '
             'rotate, spin, interactive, telephone, web', ('`compose`', '`S.scale`'),
             ('the scripts that the next row names lie on main too: experiments/agent-toolbox-4/compose/',)),
-    Planned('peek', 'The stage', 'M1',
-            'Reads a few single shots before the long capture: frame, light, depth, dust.',
-            'test shot, first, long capture, exposure, too bright, clipped, first and last plane, how many planes, '
-            'cut off, inside the frame, light on every edge, crumbs, set up, pinned, stage', (),
-            ('take five single shots from the nearest point to the farthest, and look at each at full size: what '
-             'touches the frame, which edge has no light on it, what is burnt, which crumb a brush can still take. '
-             'The first and the last plane are the ones where nothing is sharp yet, and nothing any more',)),
-    Planned('ask', 'The stage', 'M1',
-            'Asks a person or the rig for something: a brush, a card, another shot.',
-            'shoot again, reshoot, retake, new shot, another light, white card, brush, request, question, take off '
-            'the pin, unpin, put away, still missing, mend on the stage', ('`ask`',)),
     Planned('keep', 'Keep', 'P2',
             'Gives a version a name, holds a place against later steps, or sets a limit.',
             'save, name, version, snapshot, bookmark, protect, hold, lock, leave alone, do not touch, forbid, limit',

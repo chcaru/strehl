@@ -364,7 +364,7 @@ class Stack:
         if self.entry.get('theirs'):
             lines.append("  Its person already made a picture: look('theirs')")
         from .offer import rows
-        waiting = [r for r in rows(self) if not (r.answers and r.answers[-1]['chose'])]
+        waiting = [r for r in rows(self) if r.open]
         if waiting:
             lines.append(f'  {len(waiting)} question{"s" if len(waiting) > 1 else ""} open: asks(S)')
         return '\n'.join(lines)

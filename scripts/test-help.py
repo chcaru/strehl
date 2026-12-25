@@ -91,6 +91,9 @@ PHRASES = (
         'show me the stack from the side': 'along', 'a cross section through the eye': 'along',
         'how does the glint spread through the focus': 'along',
         'was the eye sharp in any of the shots': 'lost', 'must I shoot the claw again': 'lost ask',
+        'does every leg lie inside the frame before the long capture': 'peek', 'is an antenna missing on one side': 'peek',
+        'is the white fluff its own or dirt': 'ask', 'he wants to paint it with a finger on his phone': 'offer',
+        'take what he answered in the chat': 'asks offer',
         'did the camera catch the bristles': 'lost'},
      ('what time is lunch', 'renew my passport', 'the car needs new tyres')),
     ("the window lane's, for its second seven", {
@@ -113,7 +116,7 @@ PHRASES = (
 HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
-    ('measure', 'Seam'), ('blind', 'Sheet'), ('blind', 'Score'))]
+    ('measure', 'Seam'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'))]
 
 
 def said(what, **more):
@@ -544,7 +547,7 @@ class Binds(unittest.TestCase):
                     self.assertRegex(changes, r'\b(It|it) never asks\b')
                 if name in ('window', 'fold', 'made_stack', 'stack', 'look', 'renders', 'field', 'develop', 'offer',
                             'refused', 'written_by', 'why', 'along', 'lost', 'by_size', 'replay', 'texture', 'foreign',
-                            'noise_in', 'seam', 'blind'):
+                            'noise_in', 'seam', 'blind', 'peek', 'ask'):
                     more = bench.fold(self.w, on='processor') if name == 'fold' else did[-1][2] if name == 'develop' else gave
                     things = [more, *(more.rows[:1] if name == 'renders' else [sys.modules['bench.hunt'].Hunt] if name == 'look' else [])]
                     self.assertEqual([n for n in re.findall(r'(?<!\w)\.([a-z]\w*)', p['Gives'])

@@ -31,7 +31,7 @@ SHORT = 0.4                     # a part shorter than this share of its partner 
 
 @call
 def peek(what, *, shots=7, turn=None, program=None):
-    """Reads a few shots before the long capture: cut sides, lost ends, a part without its partner.
+    """Reads a few shots before the long capture: cut sides, lost ends, a part with no partner.
 
     When: Before I shoot two hundred planes: does everything lie in the frame, and does it stand off the ground?
     Changes: nothing. The shots are read, never written, and nothing here moves a camera or a lamp. Only `.save('file.png')`
@@ -58,7 +58,8 @@ def peek(what, *, shots=7, turn=None, program=None):
         sensor's white in every shot. `.ends`: the share of it that is sharpest in the first shot and in the last;
         much there says that the depth goes on. `.picture` is the shots laid together, small, with the findings drawn;
         `.arrays` holds outline, light and detail; `.save('file.png')` draws it.
-    Costs: the engine reads each shot once, and Python holds one at a time; nothing is kept on disk. No card.
+    Costs: the engine reads each shot once. For that long they lie among the temporary files, 120 MB for a shot of 60 million
+        pixels; nothing is kept. No card.
     Cannot: know what you meant to cut, or whether a leg was ever there: that is why it asks. Name a leg or an antenna: it
         says where. See what no shot shows: an end wholly without light is not in the outline, only the place where it
         begins to fade. Find a partner on an animal seen from the side, or bent. Judge dust or colour: look does. Take
@@ -90,7 +91,8 @@ def _which(what):
     if entry is None and not isinstance(what, ph.Stack) and pathlib.Path(name).is_dir():
         return 'these shots', pathlib.Path(name), 1
     if entry is None:
-        raise LookupError(f'{name} is neither a folder nor a name in stacks.json. Its names: {", ".join(ph.names())}')
+        raise LookupError(f'{name} is neither a folder nor a name in stacks.json. Its names: '
+                          f'{", ".join(sorted(ph.read(ph.home() / "stacks.json", {}).get("stacks", {})))}')
     if not entry.get('path'):
         raise LookupError(f'{name}: stacks.json names its masters and not the folder of its shots: add "path"')
     return name, pathlib.Path(entry['path']), entry.get('turn', 1) if turn is None else turn
@@ -110,6 +112,8 @@ class Peek:
         lum = (s.light * s.wb).mean(-1)
         self._m = m = outline(best, np.median(lum, 0))
         self.arrays = {'outline': m, 'light': s.light, 'detail': s.detail, 'burnt': s.burnt}
+        # Without any ground there is no noise of a ground to stand out from. Bare noise gives 0.3 here.
+        self._full = bool(np.median(best) > 1)
         self.edges = [(side, a * s.cell, b * s.cell) for side, a, b in _cuts(m, max(2, round(TOUCHES * n / 2)))]
         self.lost_ends, self._faint = [], np.zeros_like(m)
         self.pairs, self.axis, self.burnt, self.ends = None, None, [], (0., 0.)
@@ -130,6 +134,9 @@ class Peek:
 
     def _asked(self):
         out, (w, h) = [], self.size
+        if not self._m.any() and self._full:
+            return [('Everything in the frame has detail, from side to side, and I see no ground. Is no outline meant?',
+                     (w // 2, h // 2))]
         if not self._m.any():
             return [('Nothing stands out from the ground in these shots. Is the focus on the animal?', (w // 2, h // 2))]
         for side in dict.fromkeys(e[0] for e in self.edges):
@@ -161,7 +168,7 @@ class Peek:
     def __repr__(self):
         share = 100 * self._m.mean()
         out = [f'{self.label}: {len(self.numbers)} of {self.planes} planes looked at, {self.size[0]} x {self.size[1]} pixels; '
-               f'the animal fills {share:.0f} % of the frame.']
+               + (f'the animal fills {share:.0f} % of the frame.' if self._m.any() else 'no outline.')]
         if self._m.any():
             out.append('  Cut by the frame: ' + (', '.join(dict.fromkeys(e[0] for e in self.edges)) or 'no side') + '.')
             out.append(f'  Places that melt into the ground: {len(self.lost_ends) or "none"}.')
@@ -205,8 +212,7 @@ class Peek:
     def save(self, file):
         """Writes `.picture` as a PNG, never over a file that is there."""
         from .detail import save_png
-        save_png(file, self.picture.astype(np.uint16) * 257)
-        return pathlib.Path(file)
+        return pathlib.Path(save_png(self.picture, file))
 
 
 # ---- the outline ---------------------------------------------------------------------------------

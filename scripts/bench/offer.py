@@ -1,9 +1,18 @@
-"""Put versions before the person, and keep the answer where the next agent finds it."""
+"""Put versions or a request before the person, and keep the answer where the next agent finds it.
+
+An answer travels as text, for the road back from a telephone is a chat. It is kept as it came. What it means is read from it
+anew each time that somebody asks, by `_meant` and `painted.unpack`.
+"""
+import os
+import pathlib
 import re
 import secrets
 import shutil
 import time
+import types
 
+from . import page as leaf
+from . import painted
 from . import photograph as ph
 from .help import call
 from .look import gone_black, seal, unseal
@@ -12,55 +21,78 @@ LETTERS = 'ABCDEFGH'
 
 
 @call
-def offer(S, pictures, ask, *, blind=False, size=None):
+def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at=None, plain=None, mb=6):
     """Puts versions before your person, all in one frame, and keeps the answer on disk.
 
     When: I cannot decide this for him. Which one does he like?
     Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE, with one JPEG for each picture and a file
-        of answers; delete the folder, and the question is gone. Nothing is sent to anybody. It never asks: it is
-        the question.
+        of answers; delete the folder, and the question is gone. out= writes one page more, never over a file. Nothing
+        is sent to anybody. It never asks: it is the question.
     Group: Keep
     Asked as: choose, choice, pick, prefer, favourite, which is best, which is better, decide, ask my person, which do
-        you like, vote, options, show him, blind test, versions, two versions, answer, feedback, approve
+        you like, vote, options, show him, blind test, versions, two versions, answer, feedback, approve, page,
+        telephone, phone, html, send him a page, chat, paint, finger, mark it, where exactly
     Arguments:
         S (a photograph): from stack(...).
-        pictures (a list): names that develop kept, pictures, or functions of yours. The plain one is added when
-            it is not among them, for it is what the others must beat. Two to eight in all.
+        pictures (a list): names that develop kept, pictures, functions of yours, or finished files (a path). The
+            plain one is added when it is not among them, for it is what the others must beat. Two to eight in all.
         ask (a sentence): a question that one word answers.
         blind (True or False): files called A, B, C in a mixed order. Their names are told with the answer that chooses.
         size (pixels): the long edge of the files. Without it full size.
+        out (a new .html file): a page for a telephone, complete in one file. He taps from version to version at the same
+            place, enlarges to true pixels, and copies his answer into the chat, or types the letter.
+        paint (True, or a sentence): a sentence is a second question, on the version that he takes: "paint where it still looks
+            wrong". True, for two versions: the first lies below, and the finger lays the second over it.
+        at (x, y, or a list of up to four): places that the page holds at true pixels, in pixels of the upright master. Without
+            it, where the versions differ most.
+        plain (one of pictures): which of them is the plain one, where that is a finished file.
+        mb (million bytes): the most that a page may weigh.
     Example:
         S = stack('made')
         bright = develop(S, {'exposure': 0.7}, name='bright')
         row = offer(S, ['plain', 'bright'], ask='Which would you keep?')
         row.read('I like the second, but a little darker', by='its person')      # kept, and it chooses nothing
-        row.read('B', by='its person')
+        row.read('B', by='its person')                   # what a chat brings: a letter, or the page's text
         print(row.chosen)
         row
     Gives: a row of asks(S), at once: .files to show to your person, .number, .answers. row.read(text) takes the
         answer in the person's own words; .chosen is the picture that it names, or None while the offer is open.
         Only a letter or a name that stands alone chooses, "B" or "bright". Any other answer is kept as words, and
-        the offer stays open: ask for the letter.
-    Costs: a file for each picture, which costs what a file of develop costs.
-    Cannot: send it, or change a picture by the answer: that is a step of yours, taken afterwards. Nor prove who
+        the offer stays open: ask for the letter. A page's text says the letter in its first line, and may hold a painting: row.mask
+        is then the mask that he painted, for the whole upright master, and row.painted the same in the frame. A painting that
+        the chat has spoiled is called damaged, and gives no mask. .page is the page's path.
+    Costs: a file for each picture, which costs what a file of develop costs. A page weighs up to mb=.
+    Cannot: put a capture, a master or a program on a page, nor a path, a folder's name, a serial number or a position: it
+        refuses, and writes nothing. Send it, or change a picture by the answer: that is a step of yours, taken afterwards. Nor prove who
         answered: by= is your word for it. An answer typed under the name that asked is marked as such.
     Not yet:
-        out: a page that opens on a telephone. Show the files of .files; row.read(text) takes the answer.
-        paint: painted answers. Ask in words where, and give the places as a mask with field(S, 'there', points).
         shoot: sketches from a few planes. Offer finished pictures.
-    Near: asks, develop, look
+    Near: asks, ask, develop, look
     """
-    from .develop import Finished, Picture, develop, named, plain
+    from .develop import Finished, Picture, develop, named
+    from .develop import plain as usual_of
     if not str(ask).strip():
         raise ValueError('ask= is the question that your person answers')
-    if isinstance(pictures, (str, Picture, Finished)) or callable(pictures):
+    if isinstance(pictures, (str, os.PathLike, Picture, Finished)) or callable(pictures):
         pictures = [pictures]
-    sides = [named(S, p) if isinstance(p, str) else develop(S) if isinstance(p, ph.Stack) else
-             p if isinstance(p, (Picture, Finished)) else develop(p, like=S) for p in pictures]
-    usual = plain(S)
-    added = not any(p.key == usual.key for p in sides)
-    if added:
-        sides.insert(0, usual)
+    if out is not None:
+        out = leaf.place_for(out)
+        leaf.check_words(S, the_question=ask, the_second_question=paint if isinstance(paint, str) else '')
+    sides = [side(S, p) for p in pictures]
+    if plain is None:
+        usual = usual_of(S)
+        added = not any(p.key == usual.key for p in sides)
+        if added:
+            sides.insert(0, usual)
+    else:
+        added, usual = False, side(S, plain)
+        if not any(p.key == usual.key for p in sides):
+            raise ValueError('plain= names one of the pictures that you give')
+    if paint is True and len(sides) != 2:
+        raise ValueError(f'paint=True lays one version over one other, and these are {len(sides)}'
+                         + (', for the plain one was added' if added else '') + ". For more, paint='where?' asks on the one he takes")
+    if paint and out is None:
+        raise ValueError("paint= needs the page: out='page.html'")
     if len({p.key for p in sides}) < len(sides):
         raise ValueError('two of these pictures are the same: there is nothing to choose between them')
     if not 2 <= len(sides) <= len(LETTERS):
@@ -72,16 +104,11 @@ def offer(S, pictures, ask, *, blind=False, size=None):
                              'between two frames is a choice of frame. Set S.frame to its frame, or leave it out.')
     if blind:
         secrets.SystemRandom().shuffle(sides)
-    root = S.folder / 'offers'
-    root.mkdir(exist_ok=True)
-    n = 1 + max((int(d.name) for d in root.iterdir() if d.name.isdigit()), default=0)
-    while True:
-        folder = root / f'{n:04d}'
-        try:
-            folder.mkdir()
-            break
-        except FileExistsError:
-            n += 1
+    if out is not None:
+        for p in sides:
+            leaf.check_words(S, **{f'the name of the version {p.name!r}': p.name})
+    places = _places(frame, at)
+    folder = _new(S)
     notes = []
     try:
         for letter, p in zip(LETTERS, sides):
@@ -93,15 +120,17 @@ def offer(S, pictures, ask, *, blind=False, size=None):
             else:
                 p.write(file, size=size, quality=95)
             notes.append({'letter': letter, 'name': p.name, 'file': file.name, 'key': p.key, 'made_by': p.said})
+        note = _note(S, folder, 'offer', ask) | {
+            'blind': bool(blind), 'frame': frame.note(), 'size': list(frame.size), 'paint': paint or None,
+            'pictures': [{'letter': q['letter'], 'file': q['file']} for q in notes] if blind else notes}
+        if out is not None:
+            _leaf(S, note, [(q, None if blind else p.name, p) for q, p in zip(LETTERS, sides)], places, mb, out)
+        if blind:
+            seal(folder / 'sealed', notes)
+        ph.write(folder / 'choice.json', note)
     except BaseException:
         shutil.rmtree(folder, ignore_errors=True)   # an offer that is half there would be answered
         raise
-    if blind:
-        seal(folder / 'sealed', notes)
-    ph.write(folder / 'choice.json', {
-        'format': 1, 'photograph': S.name, 'question': str(ask), 'asked_by': S.author, 'asked': _now(), 'blind': bool(blind),
-        'frame': frame.note(), 'pictures': [{'letter': q['letter'], 'file': q['file']} for q in notes] if blind else notes,
-        'answers': []})
     row = Row(folder, S)
     if added:
         print('  the plain picture was added: it is what the others have to beat')
@@ -109,26 +138,89 @@ def offer(S, pictures, ask, *, blind=False, size=None):
     return row
 
 
+def side(S, p):
+    """A picture out of what an offer was given. A file is looked into before it is opened."""
+    from .develop import Finished, Picture, develop, named
+    if isinstance(p, os.PathLike) or isinstance(p, str) and re.search(r'[\\/]|\.\w{2,5}$', p) and p not in S.state.get('pictures', {}):
+        p = pathlib.Path(p)
+        leaf.check_file(p)
+        return Finished(p, S, corner=(S.frame or ph.Frame(S)).rect[:2])
+    if isinstance(p, Finished):
+        leaf.check_file(p.path)
+    return (named(S, p) if isinstance(p, str) else develop(S) if isinstance(p, ph.Stack) else
+            p if isinstance(p, (Picture, Finished)) else develop(p, like=S))
+
+
+def _places(frame, at):
+    """Places of the upright master as places of the frame."""
+    if at is None:
+        return None
+    at = [at] if len(at) == 2 and not hasattr(at[0], '__len__') else list(at)
+    if len(at) > 4:
+        raise ValueError(f'{len(at)} places: a page holds up to four')
+    out = [tuple(float(v) for v in frame.finished(*p)) for p in at]
+    for p, q in zip(at, out):
+        if not (0 <= q[0] < frame.size[0] and 0 <= q[1] < frame.size[1]):
+            raise ValueError(f'the place {tuple(p)} lies outside the frame')
+    return out
+
+
+def _new(S):
+    """A new folder for a question, under the next number."""
+    root = S.folder / 'offers'
+    root.mkdir(exist_ok=True)
+    n = 1 + max((int(d.name) for d in root.iterdir() if d.name.isdigit()), default=0)
+    while True:
+        try:
+            (root / f'{n:04d}').mkdir()
+            return root / f'{n:04d}'
+        except FileExistsError:
+            n += 1
+
+
+def _note(S, folder, kind, question):
+    # Its own mark, which a painted answer carries. A letter in the midst: seven figures in a row would look like a number to hide.
+    mark = secrets.token_hex(4)
+    mark = mark[:3] + secrets.choice('abcdef') + mark[4:]
+    return {'format': 1, 'kind': kind, 'number': int(folder.name), 'mark': mark, 'photograph': S.name,
+            'question': str(question), 'asked_by': S.author, 'asked': _now(), 'answers': []}
+
+
+def _leaf(S, note, sides, places, mb, out):
+    """Write the page of a question. Nothing is on disk before it was read through."""
+    text = leaf.make(S, note, [(q, name, leaf.pixels(p)) for q, name, p in sides], places=places, mb=mb)
+    with open(out, 'x', encoding='utf-8', newline='\n') as f:
+        f.write(text)
+    note['page'] = str(out)
+    print(f'{out}: a page of {len(text.encode()) / 1e6:.1f} MB. Nobody has it yet: sending it is your person\'s word, or yours '
+          'where he has asked for it')
+
+
 @call
 def asks(S):
-    """Lists every offer of a photograph, each with its answer.
+    """Lists every offer and request of a photograph, each with its answer.
 
-    When: Did he answer? What did he say last week?
-    Changes: nothing. It never asks.
+    When: Did he answer? What did he say last week? What could a new shot still mend?
+    Changes: nothing. An answer that the photograph's history has not got yet goes into it, once the program that keeps
+        the history is there. It never asks.
     Group: Beside the calls
-    Asked as: answers, open questions, what did he choose, earlier choices, reply, offers
+    Asked as: answers, open questions, what did he choose, earlier choices, reply, offers, requests, what is still open,
+        before the pin moves, take his answer
     Arguments:
         S (a photograph): from stack(...).
     Example:
         S = stack('made')
         offer(S, ['plain', develop(S, {'shadows': 30})], ask='Are the dark parts better so?', size=600)
         asks(S)[-1]
-    Gives: a list, the oldest first; each row as offer gave it. asks(S)[-1].read(text) takes an answer.
+    Gives: a list, the oldest first; each row as offer or ask gave it. asks(S)[-1].read(text) takes an answer, as it came
+        from the chat. `.open` are the rows without one, `.shots` the open requests: what a new shot could still mend.
     Costs: nothing.
-    Cannot: hold a wish for another capture, or a question of fact, yet. Write those to your person yourself.
-    Near: offer, stack
+    Cannot: hear the answer by itself: somebody hands it in, with read.
+    Near: offer, ask, stack
     """
     out = Rows(rows(S))
+    for row in out:
+        row.owed()
     print(out)
     return out
 
@@ -138,16 +230,31 @@ def rows(S):
 
 
 class Rows(list):
-    """The offers of a photograph, the oldest first."""
+    """The offers and requests of a photograph, the oldest first."""
 
     _called = 'list of offers'
 
+    @property
+    def open(self):
+        """Those without an answer that settles them."""
+        return Rows(r for r in self if r.open)
+
+    @property
+    def shots(self):
+        """The open requests: what a hand or a new shot could still mend."""
+        return Rows(r for r in self.open if r.kind == 'ask')
+
     def __repr__(self):
-        return '\n'.join(f'[{i}] {r}' for i, r in enumerate(self)) or 'no question was asked yet: offer(S, pictures, ask)'
+        lines = [f'[{i}] {r}' for i, r in enumerate(self)] or ['no question was asked yet: offer(S, pictures, ask)']
+        wanted = [f'{r.number}' for r in self.shots]
+        if wanted:
+            lines.append(f'Before the pin moves: request {", ".join(wanted)} is still open.')
+        return '\n'.join(lines)
 
 
 class Row:
-    """One question: `question`, `files`, `answers`, `chosen`, `number`, `folder`, `read(text)`; `S`, whose it is."""
+    """One question: `question`, `kind` ('offer' or 'ask'), `files`, `page`, `answers`, `chosen`, `open`, `mask`, `painted`,
+    `number`, `folder`, `read(text)`, `owed()`; `S`, whose it is."""
 
     _called = 'offer'
 
@@ -184,38 +291,164 @@ class Row:
                   'the file of the offer.')
         return name
 
+    @property
+    def kind(self):
+        """'offer', versions to choose from, or 'ask', a request."""
+        return self._all.get('kind', 'offer')
+
+    @property
+    def page(self):
+        """Where the page was written; None without one."""
+        return self._all.get('page')
+
+    @property
+    def open(self):
+        """Whether it still waits: no answer, or a last one that chose nothing of an offer."""
+        last = (self.answers or [None])[-1]
+        return last is None or self.kind == 'offer' and not (last['chose'] or last.get('painted') or last.get('none'))
+
+    def _strokes(self):
+        note = self._all
+        if not note['answers'] or not note['answers'][-1].get('painted'):
+            return None
+        return painted.unpack(note['answers'][-1]['words'], note['mark'], note['size'])[1]
+
+    @property
+    def painted(self):
+        """What the last answer painted, in the frame of the offer, 0 to 1, [y, x]; None where nothing was painted."""
+        strokes = self._strokes()
+        return None if strokes is None else painted.drawn(strokes, self._all['size'])
+
+    @property
+    def mask(self):
+        """The same in the upright master, as every mask of the bench is; field(S, 'a name', row.mask) keeps it by name."""
+        from .field import Field
+        strokes = self._strokes()
+        if strokes is None:
+            return None
+        frame = ph.Frame(self.S, **self._all['frame'])
+        return Field.of(painted.drawn(strokes, self.S.size, frame.master), self.S, 1, 'a mask',
+                        f'painted by {self.answers[-1]["by"]}, {self._all["kind"]} {self.number}')
+
     def read(self, text, by=None):
-        """Take the person's answer, word for word. `by` is who gave it. A second answer is kept beside the first."""
+        """Take the person's answer, word for word, as the chat brought it. `by` is who gave it. A second answer is kept
+        beside the first. A text that a page made for another question is refused."""
         text = str(text)
         if not text.strip():
             raise ValueError('an answer has words')
-        note = self._all
-        pictures = unseal(self.folder / 'sealed') if note['blind'] else note['pictures']
-        meant = _meant(text, pictures, note['blind'])
+        note, kind = self._all, self.kind
+        line = _line(text)
+        if line and (line[0], line[1]) != (kind, self.number):
+            raise ValueError(f'this text answers {"offer" if line[0] == "offer" else "request"} {line[1]}, and this is '
+                             f'{"offer" if kind == "offer" else "request"} {self.number}. asks(S) lists them. Nothing was kept')
+        entry, paint = {}, None
+        try:
+            paint = painted.unpack(text, note.get('mark'), note.get('size'))
+        except painted.Damaged as why:
+            entry['damaged'] = str(why)
+        except LookupError as why:
+            raise LookupError(f'{why}. asks(S) lists the offers. Nothing was kept') from None
+        pictures = [] if kind == 'ask' else unseal(self.folder / 'sealed') if note['blind'] else note['pictures']
+        over = note.get('paint') is True
+        meant = None if over and (paint or entry) else _meant(paint[0] if paint else line[2] if line else text, pictures,
+                                                              note.get('blind'))
+        if paint:
+            entry['painted'] = {'on': paint[0], 'strokes': len(paint[1])}
+        if kind == 'offer' and not meant and (line[2] if line else text).strip(' .!\n').casefold() == 'none':
+            entry['none'] = True
         note['answers'].append({'words': text, 'by': by or 'its person', 'taken_by': self.S.author, 'when': _now(),
-                                'chose': meant and meant['name'], 'letter': meant and meant['letter']})
-        if note['blind'] and meant:
+                                'chose': meant and meant['name'], 'letter': meant and meant['letter']} | entry)
+        if note.get('blind') and (meant or entry.get('none')):
             note['pictures'] = pictures             # it is decided: now it may be known who was who
         ph.write(self.folder / 'choice.json', note)
-        if not meant:
+        if 'damaged' in entry:
+            print(f'  DAMAGED: he painted, and the chat changed the text ({entry["damaged"]}). No mask was made. The words are '
+                  'kept. Ask him to copy it again, all of it, in one message.')
+        if self.open and kind == 'offer':
             print('  The words are kept, and the offer stays open: only a letter or a name that stands alone chooses. Ask your '
                   f'person for one of {", ".join(p["letter"] for p in pictures)}.')
+        self.owed(aloud=True)
         print(self)
         return self
 
+    def owed(self, aloud=False):
+        """Write into the photograph's history what it has not got of the answers. Without its program they wait here."""
+        note = self._all
+        waits = [a for a in note['answers'] if 'line' not in a]
+        history = _history() if waits else None
+        for a in waits:
+            who = types.SimpleNamespace(settings_file=self.S.settings_file, folder=self.S.folder, author=a.get('taken_by'),
+                                        size=self.S.size, turn=self.S.turn)
+            word = 'offer' if note.get('kind', 'offer') == 'offer' else 'request'
+            what = {'answers': f'{word} {self.number}', 'question': note['question'], 'words': _short(a['words']), 'by': a['by'],
+                    'chose': a.get('chose'), 'painted': bool(a.get('painted'))}
+            try:
+                done = history.tried(who, what, kind='answer', name=f'answer to {word} {self.number}',
+                                     why=f'{a["by"]} said: {_short(a["words"])}')
+                a['line'] = done.lines[0]
+            except FileNotFoundError:
+                if aloud:
+                    print('  The answer is on disk here. The history has not got it: the program that keeps the history is not '
+                          'there. asks(S) writes it in once it is.')
+                break
+            except (RuntimeError, ValueError, OSError) as why:
+                if aloud:
+                    print(f'  The answer is on disk here. The history did not take it: {why}')
+                break
+        if waits and 'line' in waits[0]:
+            ph.write(self.folder / 'choice.json', note)
+
     def __repr__(self):
         note = self._all
-        lines = [f'offer {self.number}: {note["question"]} (asked by {note["asked_by"]}, {note["asked"]})']
-        for p in note['pictures']:
+        word = 'request' if self.kind == 'ask' else 'offer'
+        lines = [f'{word} {self.number}: {note["question"]} (asked by {note["asked_by"]}, {note["asked"]})']
+        lines += [f'  {k}: {v}' for k, v in (note.get('said') or {}).items()]
+        for p in note.get('pictures', []) if self.kind == 'offer' else []:
             lines.append(f'  {p["letter"]}: {p["name"] + ", " + p["made_by"] if "name" in p else "no name until an answer chooses"}')
         for a in note['answers']:
             who = a.get('taken_by')
             hand = f' (typed by the one who asked, {who})' if who == note['asked_by'] else f' (typed by {who})' if who else ''
-            lines.append(f'  {a["by"]} said, {a["when"]}{hand}: "{a["words"]}" ' + (
-                f'That is {a["letter"]}, {a["chose"]}.' if a['chose'] else 'WHICH ONE IS OPEN.'))
+            said = [f'That is {a["letter"]}, {a["chose"]}.' if a['chose'] else '',
+                    f'Painted on {a["painted"]["on"]}: .mask.' if a.get('painted') else '',
+                    'A painting came damaged: NO MASK.' if a.get('damaged') else '', 'None of them.' if a.get('none') else '']
+            if self.kind == 'offer' and not any((a['chose'], a.get('painted'), a.get('none'))):
+                said.append('WHICH ONE IS OPEN.')
+            lines.append(f'  {a["by"]} said, {a["when"]}{hand}: "{_short(a["words"])}" ' + ' '.join(q for q in said if q))
         if not note['answers']:
-            lines.append(f"  No answer yet. Show the files; then asks(S)[{self.number - 1}].read('the words of the answer')")
-        return '\n'.join([*lines, '  files: ' + '\n         '.join(str(f) for f in self.files)])
+            lines.append(f"  No answer yet. {'Tell your person' if word == 'request' else 'Show the files'}; then "
+                         f"asks(S)[{_index(self)}].read('the words of the answer')")
+        if note.get('page'):
+            lines.append(f'  page: {note["page"]}')
+        return '\n'.join([*lines, *(['  files: ' + '\n         '.join(str(f) for f in self.files)] if self.files else [])])
+
+
+def _history():
+    """The door to the history. `undo` and `keep` stand in the same file; whoever has not asked for them does not get them
+    on the screen because an answer was written down."""
+    from .help import CALLS
+    had = set(CALLS)
+    from . import history
+    for name in set(CALLS) - had:
+        del CALLS[name]
+    return history
+
+
+def _index(row):
+    return next((i for i, r in enumerate(rows(row.S)) if r.number == row.number), row.number - 1)
+
+
+def _short(words):
+    """An answer's words without the signs of its painting."""
+    return re.sub(re.escape(painted.BEGIN) + r'\b(?=[^a-z]{8}).*', '[a painting]', words, flags=re.S).strip()
+
+
+def _line(text):
+    """The first line of a page's text: (kind, number, what it says there); None where a person typed freely."""
+    m = re.match(r'[\W_]*(offer|request)\W*(\d+)[^\S\n]*:[^\S\n]*([^\n]*)', text, re.I)
+    if not m:
+        return None
+    says = re.split(re.escape(painted.BEGIN), m[3])[0]
+    return {'offer': 'offer', 'request': 'ask'}[m[1].lower()], int(m[2]), says.strip()
 
 
 def _meant(text, pictures, blind):

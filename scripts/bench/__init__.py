@@ -27,7 +27,8 @@ from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'offer', 'asks', 'window', 'refused', 'why',
+__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'peek', 'ask', 'offer', 'asks',
+           'window', 'refused', 'why',
            'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'replay', 'blind',
            'shelf', 'use', 'put', 'help', 'made_stack']
 
@@ -718,7 +719,9 @@ from .look import look                                                          
 from .renders import renders                                                    # noqa: E402
 from .field import field                                                        # noqa: E402
 from .develop import develop                                                    # noqa: E402
-from .offer import asks, offer                                                  # noqa: E402
+from .offer import asks, offer
+from .ask import ask
+from .peek import peek                                                  # noqa: E402
 from .along import along                                  # noqa: E402
 from .blind import blind                                  # noqa: E402
 from .by_size import by_size                              # noqa: E402

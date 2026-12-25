@@ -126,20 +126,19 @@ def help(what=None, *, run=False):
 
 def screen():
     """Every call that runs, by group; under them the names of what does not run yet."""
-    out = ['THE BENCH: open a photograph, look at true pixels, change its picture, merge a place again.', '',
+    out = ['THE BENCH: open a photograph, look at true pixels, change its picture, merge a place again.',
            f'  {SHELL} fold                      the page of one call',
            f'  {SHELL} "a film over dark legs"   what to reach for, in your own words',
            f'  {SHELL} tour                      every call in turn, on a small made beetle',
-           "  In a script: import sys; sys.path.insert(0, 'scripts'); from bench import *",
-           '  Then help(fold) is the same page, and help(w) says what the thing in your hand holds.', '', *_ready()]
+           "  In a script: import sys; sys.path.insert(0, 'scripts'); from bench import *; help(fold), or help(your_thing)",
+           '', *_ready()]
     out.append('')
     for group in GROUPS[:-1]:                       # no empty lines between them: all calls must fit on one screen
         out += [group] if any(parts(n)['Group'] == group for n in CALLS) else []
         out += [f'  {n:<11} {parts(n)["For"]}' for n in CALLS if parts(n)['Group'] == group]
     out.append('')
     if _planned():
-        out += _wrap(f'Not built yet: {", ".join(_planned())}. The page of each says how it goes by hand, '
-                     f'{SHELL} {next(iter(_planned()))}; all of them: {TONIGHT}', 98)
+        out.append(f'Not built yet: {", ".join(_planned())}. How it goes by hand: {SHELL} {next(iter(_planned()))}')
     sign = f""" Sign what you do: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
     out += _wrap(f'Other words, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
                  + (sign if 'stack' in CALLS else ''), 98)
@@ -568,7 +567,7 @@ def _tour():
     _say('THE TOUR: each stop is one call, on a small beetle that a program drew.\n'
          + '\n'.join(_ready()))
     order = ('made_stack', 'stack', 'renders', 'look', 'lost', 'window', 'fold', 'develop', 'layer', 'retouch',
-             'compose', 'undo', 'keep', 'offer', 'ask', 'shelf', 'use', 'put')
+             'compose', 'undo', 'keep', 'offer', 'ask', 'asks', 'peek', 'shelf', 'use', 'put')
     stops = [n for n in order if n in CALLS] + [n for n in CALLS if n not in (*order, 'help')]
     for k, name in enumerate(stops, 1):
         _say(f'\n{k}. {name}. {parts(name)["For"]}\n' + textwrap.indent(parts(name)['Example'], '    '))
