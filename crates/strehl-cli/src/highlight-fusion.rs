@@ -65,6 +65,8 @@ use crate::pixel_shift_cmd::{GroupJournal, RecordedGroup, ResidualMode, Tier};
 #[path = "highlight-plan-journal.rs"]
 pub(crate) mod plan_journal;
 use plan_journal::PlanJournal;
+#[path = "highlight-bounds.rs"]
+pub(crate) mod bounds;
 
 /// `STREHL_HIGHLIGHT_FUSION`: `on` (the default) fuses a capture's highlight
 /// groups; `off` renders it as its base exposure alone.
