@@ -1,0 +1,55 @@
+scarab u acts on 0.554 of the sites, wholly on 0.339
+scarab u2 acts on 0.554 of the sites, wholly on 0.339
+scarab u3 acts on 0.554 of the sites, wholly on 0.339
+scarab    today          all 559 glints: area over own 0.91 2.54 4.57, over 1.5: 0.72 | top over today: least 1.00, middle 1.00, under 0.9: 0 [] | top over own plane, middle 0.39
+    A thirteen: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06] greatest 4.48 FAIL | at a third of the own plane's top: [0.26 0.   0.05 0.42 0.29 0.07 0.99 0.93 0.29 0.7  0.93 0.11 0.19]
+scarab    u              all 559 glints: area over own 0.88 1.03 1.25, over 1.5: 0.03 | top over today: least 0.92, middle 2.49, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.08 1.3  1.06 1.03 1.04 1.35 1.02 1.33 0.87 0.82 1.03] greatest 1.35 PASS | at a third of the own plane's top: [1.04 1.15 1.08 1.32 1.11 1.07 1.04 1.13 1.02 1.22 1.03 0.94 1.03]
+scarab    u2             all 559 glints: area over own 0.88 1.04 1.25, over 1.5: 0.03 | top over today: least 0.92, middle 2.49, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.08 1.3  1.06 1.03 1.04 1.29 1.02 1.33 0.87 0.85 1.03] greatest 1.33 PASS | at a third of the own plane's top: [1.04 1.15 1.08 1.32 1.11 1.07 1.04 1.17 1.02 1.22 1.03 0.97 1.03]
+scarab    u3             all 559 glints: area over own 0.89 1.04 1.26, over 1.5: 0.03 | top over today: least 0.98, middle 2.49, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.06 1.3  1.09 1.03 1.04 1.29 1.02 1.52 0.87 0.85 1.03] greatest 1.52 FAIL | at a third of the own plane's top: [1.04 1.15 1.06 1.32 1.14 1.07 1.04 1.17 1.02 1.41 1.03 0.97 1.03]
+scarab 559 glints; the plane beside its own: 2 edges
+  today        92 straight edges; by place on the 8 px grid [ 8 17  7 15  7 16  5 17]
+  u            31 straight edges; by place on the 8 px grid [2 6 3 3 4 5 2 6]
+  u2           33 straight edges; by place on the 8 px grid [2 7 4 4 4 4 2 6]
+  u3           31 straight edges; by place on the 8 px grid [2 5 4 4 4 4 3 5]
+  today                  carried by 433 of 672 glints (64 %); over 4 % of the light in 10.30 % of the halo px, 99 % 0.105
+  u                      carried by 496 of 672 glints (74 %); over 4 % of the light in 9.38 % of the halo px, 99 % 0.089
+      new: 2.99 % of the halo px, on 233 of 672 glints
+  u2                     carried by 474 of 672 glints (71 %); over 4 % of the light in 8.94 % of the halo px, 99 % 0.088
+      new: 2.82 % of the halo px, on 220 of 672 glints
+  u3                     carried by 461 of 672 glints (69 %); over 4 % of the light in 8.22 % of the halo px, 99 % 0.085
+      new: 2.59 % of the halo px, on 206 of 672 glints
+scarab    where u acts             756060 px (0.449 of the window) | sum under all planes: today 0.365, u 0.064, u2 0.063, u3 0.061 | written by the clamp: today 0.503, u 0.204, u2 0.203, u3 0.200, round 4 0.312
+scarab    where u2 acts            756060 px (0.449 of the window) | sum under all planes: today 0.365, u 0.064, u2 0.063, u3 0.061 | written by the clamp: today 0.503, u 0.204, u2 0.203, u3 0.200, round 4 0.312
+scarab    where u3 acts            756060 px (0.449 of the window) | sum under all planes: today 0.365, u 0.064, u2 0.063, u3 0.061 | written by the clamp: today 0.503, u 0.204, u2 0.203, u3 0.200, round 4 0.312
+scarab    where round 4 acts       807595 px (0.479 of the window) | sum under all planes: today 0.490, u 0.207, u2 0.207, u3 0.206 | written by the clamp: today 0.639, u 0.375, u2 0.374, u3 0.372, round 4 0.321
+scarab    the window              1307522 px (0.776 of the window) | sum under all planes: today 0.311, u 0.130, u2 0.130, u3 0.129 | written by the clamp: today 0.450, u 0.274, u2 0.273, u3 0.271, round 4 0.256
+scarab    3950,3940                   576 px (0.000 of the window) | sum under all planes: today 0.833, u 0.201, u2 0.201, u3 0.201 | written by the clamp: today 0.939, u 0.424, u2 0.424, u3 0.415, round 4 0.913
+scarab    4500,4720                   556 px (0.000 of the window) | sum under all planes: today 0.442, u 0.106, u2 0.106, u3 0.018 | written by the clamp: today 0.462, u 0.192, u2 0.192, u3 0.088, round 4 0.466
+eighteen u acts on 0.554 of the sites, wholly on 0.340
+eighteen u2 acts on 0.554 of the sites, wholly on 0.340
+eighteen u3 acts on 0.554 of the sites, wholly on 0.340
+nine u acts on 0.362 of the sites, wholly on 0.151
+nine u2 acts on 0.362 of the sites, wholly on 0.151
+nine u3 acts on 0.362 of the sites, wholly on 0.151
+cross u acts on 0.554 of the sites, wholly on 0.339
+cross u2 acts on 0.554 of the sites, wholly on 0.339
+cross u3 acts on 0.554 of the sites, wholly on 0.339
+eighteen today     [ 0.76  1.36  0.49  0.96  0.47  0.31  0.74  0.53 -4.85  0.83 -0.13 -0.95
+  0.43  5.03  1.19   nan -0.29 -0.04] held 8
+  u            [0.97 2.21 1.02 0.98 0.99 1.31 0.94 0.44 0.62 0.53 0.83 0.96 1.63 5.34
+ 1.21  nan 0.77 0.25] | least over today of the held: 0.64 FAIL; under half of today: 0
+  u2           [0.97 2.29 1.02 0.98 0.99 1.32 0.94 0.44 0.62 0.48 0.87 0.96 1.63 5.34
+ 1.21  nan 0.54 0.25] | least over today of the held: 0.57 FAIL; under half of today: 0
+  u3           [0.93 2.29 0.99 0.98 1.   1.31 0.93 0.44 0.82 0.39 0.86 0.97 1.58 5.34
+ 1.21  nan 0.62 0.25] | least over today of the held: 0.48 FAIL; under half of today: 1
+nine today     [0.94 0.76 0.87 0.98 0.83 0.79 0.81 0.82 0.84] held 9
+  u            [0.93 0.74 0.87 0.98 0.83 0.79 0.82 0.8  0.85] | least over today of the held: 0.97 PASS; under half of today: 0
+  u2           [0.93 0.74 0.87 0.98 0.83 0.79 0.8  0.8  0.85] | least over today of the held: 0.97 PASS; under half of today: 0
+  u3           [0.93 0.74 0.87 0.98 0.83 0.79 0.78 0.58 0.83] | least over today of the held: 0.71 FAIL; under half of today: 0
+today      on the glint [0.97 0.85  nan 0.99  nan 0.79 0.91 0.93 0.94 0.97 0.82  nan] | held 9; least over today of those that today holds 1.00, under 0.9: 0 | mean 0.91
+u          on the glint [0.7  0.98  nan 1.    nan 1.   0.22 0.54 0.49 0.26 0.1   nan] | held 5; least over today of those that today holds 0.12, under 0.9: 6 | mean 0.59
+u2         on the glint [0.7  0.98  nan 1.    nan 1.   0.22 0.54 0.49 0.26 0.1   nan] | held 5; least over today of those that today holds 0.12, under 0.9: 6 | mean 0.59
+u3         on the glint [0.7  0.92  nan 1.    nan 1.   0.22 0.54 0.49 0.26 0.1   nan] | held 5; least over today of those that today holds 0.12, under 0.9: 6 | mean 0.58

@@ -91,16 +91,21 @@ def T1(G, s=.7, h=.7, j=3, allow=.25, h2=.5, j2=2, where='core', a=.5, reach=12,
             C[k] = b[0].double().clamp(0, 1)
         return torch.maximum(f(q, k), t(q, k) * C[k])
     return hard(G, r, a, 1), mask(G, G.core, reach)
-def T4(G, s=.7, h=.7, j=3, allow=.25, h2=.25, j2=2, near=4, ramp=(.4, .8), a=.5, reach=12, wide=(5, 8), far=4, wins=True, only=False, crest=False, least=0, soft=3, **kw):
+def T4(G, s=.7, h=.7, j=3, allow=.25, h2=.25, j2=2, near=4, ramp=(.4, .8), a=.5, reach=12, wide=(5, 8), far=4, wins=True, only=False, crest=False, least=0, soft=3, agree=None, **kw):
     """R3 and a map of hairs. A hair in front of a glint: at its plane the light of its own px turns, a dip or a crest between the planes `near` before and after (in the logarithm, `ramp`), while the blur of a glint only comes or goes;
     and there is held evidence at that plane (h2 of the greatest at 8 px). At such a sample the hair's plane and the next ones are let in, and what is behind gives way."""
     f0 = core(G, s, **kw); c, at = G.core, G.at; p = lightest(G, peaks(G, j, h, s, sharp=1, norm=False), j, h, allow); L = lambda q: torch.log(G.g[0][q].clamp(min=0) + 10); keep = {}
     e = G.held[j2]; m = e.amax(0).clamp(min=1 / 16); H = torch.zeros(G.sh[0]); Q = H.clone()
+    if agree:                                                # the plane that today's own 2 px size takes: where it is itself a dip, less of a dip is enough
+        W0 = torch.zeros(G.sh[0]); T0 = W0 - 9
+        for q in range(G.n): k = G.w[0][q] > W0; W0 = torch.maximum(W0, G.w[0][q]); T0[k] = q
     for q in range(near, G.n - near):
         for x in (q - near, q, q + near):
             if x not in keep: keep[x] = L(x)
         u, v = keep[q - near] - keep[q], keep[q + near] - keep[q]; keep.pop(q - near, None); t = torch.minimum(u, v)                      # a dip only: a crest is as often another glint's blur
         if crest: t = torch.maximum(t, torch.minimum(-u, -v))
+        
+        if agree: k = (T0 - q).abs() <= 1; t = torch.where(k, torch.maximum(t, ramp[0] + (ramp[1] - ramp[0]) * ((t - agree[0]) / (agree[1] - agree[0])).clamp(0, 1) * (t > agree[0])), t)
         t = t * ((q - at).abs() >= far) * (t > ramp[0]); b = ((G.up(e[q] / m, j2, 0)[0] / h2 - .5) / .5).clamp(0, 1); t = t * b; k = t > H; H[k] = t[k]; Q[k] = q
     H = ((H - ramp[0]) / (ramp[1] - ramp[0])).clamp(0, 1); G.hair, G.hairat = H, Q; K = {}
     if least: H = H * (torch.nn.functional.avg_pool2d((H > .3).float()[None, None], 3, 1, 1)[0, 0] * 9 > least)
@@ -114,7 +119,7 @@ def T4(G, s=.7, h=.7, j=3, allow=.25, h2=.25, j2=2, near=4, ramp=(.4, .8), a=.5,
         kill = down(c * (1 - (((q - at).abs() - wide[0]) / (wide[1] - wide[0])).clamp(0, 1)), k); r = torch.maximum(p(q, k) * (1 - kill), f0(q, k))
         return torch.maximum(r * (1 - K[k]) if wins else r, down(H * torch.exp(-.5 * ((q - Q) / s) ** 2), k))
     return hard(G, f, a, 1), mask(G, G.core, reach, soft)
-def U(G): return T4(G, least=2)                               # THE FORM as it is told
+def U(G): return T4(G, least=2, far=1, reach=16)               # THE FORM as it is told
 def shifted(G, form, by=24):                                 # the placebo: the same shares, given to planes `by` further
     f, m = form(G); return (lambda q, k: f(q - by, k) if q >= by else torch.zeros(G.sh[k], dtype=torch.float64)), m
-def one32(G): return depth(G, 4, .7), torch.ones(G.sh[0])     # one plane a place, at 32 px, everywhere
+def one32(G): return depth(G, 4, .7, 8), torch.ones(G.sh[0])     # one plane a place, at 32 px, everywhere

@@ -1,0 +1,70 @@
+dragonfly form acts on 0.431 of the sites, wholly on 0.191
+dragonfly far acts on 0.431 of the sites, wholly on 0.191
+dragonfly one acts on 1.000 of the sites, wholly on 1.000
+dragonfly today          all 203 glints: area over own 0.84 1.11 2.34, over 1.5: 0.22 | top over today: least 1.00, middle 1.00, under 0.9: 0 [] | top over own plane, middle 0.88
+dragonfly form           all 203 glints: area over own 0.84 1.02 1.33, over 1.5: 0.04 | top over today: least 0.71, middle 1.11, under 0.9: 2 [(2732, 3231, 0.86), (2744, 3232, 0.71)] | top over own plane, middle 1.00
+dragonfly far            all 203 glints: area over own 1.18 3.34 9.13, over 1.5: 0.87 | top over today: least 0.09, middle 0.42, under 0.9: 198 [(2695, 2490, 0.64), (2690, 2518, 0.11), (2688, 2534, 0.16), (2518, 2545, 0.41), (2685, 2549, 0.18), (2827, 2553, 0.3)] | top over own plane, middle 0.31
+dragonfly one            all 203 glints: area over own 0.91 1.03 1.38, over 1.5: 0.05 | top over today: least 0.63, middle 1.05, under 0.9: 16 [(2711, 2830, 0.79), (2683, 2902, 0.88), (2708, 2969, 0.8), (2697, 3054, 0.86), (2738, 3060, 0.88), (2712, 3128, 0.87)] | top over own plane, middle 0.95
+dragonfly 203 glints; the plane beside its own: 0 edges
+  today        86 straight edges; by place on the 8 px grid [ 5 19  9  9  7 25  6  6]
+  form         51 straight edges; by place on the 8 px grid [ 7  9  3  8  2 10  6  6]
+  far         111 straight edges; by place on the 8 px grid [ 3 27  5 18  6 21  7 24]
+  one          23 straight edges; by place on the 8 px grid [2 3 1 3 5 6 1 2]
+  today                  carried by  33 of 135 glints (24 %); over 4 % of the light in 2.12 % of the halo px, 99 % 0.052
+  form                   carried by  34 of 135 glints (25 %); over 4 % of the light in 2.01 % of the halo px, 99 % 0.051
+      new: 0.72 % of the halo px, on 11 of 135 glints
+  far                    carried by   3 of 135 glints (2 %); over 4 % of the light in 0.35 % of the halo px, 99 % 0.025
+      new: 0.17 % of the halo px, on 2 of 135 glints
+  one                    carried by  26 of 135 glints (19 %); over 4 % of the light in 1.49 % of the halo px, 99 % 0.046
+      new: 0.51 % of the halo px, on 6 of 135 glints
+dragonfly where form acts         1183925 px (0.358 of the window) | sum under all planes: today 0.127, form 0.037, far 0.031, one 0.015 | as stillout counts it, over all px there: today 0.126, form 0.037, far 0.031, one 0.014 | written by the clamp: today 0.285, form 0.123, far 0.070, one 0.074, round 4 0.231
+dragonfly where far acts          1183925 px (0.358 of the window) | sum under all planes: today 0.127, form 0.037, far 0.031, one 0.015 | as stillout counts it, over all px there: today 0.126, form 0.037, far 0.031, one 0.014 | written by the clamp: today 0.285, form 0.123, far 0.070, one 0.074, round 4 0.231
+dragonfly where one acts          3165197 px (0.958 of the window) | sum under all planes: today 0.096, form 0.058, far 0.049, one 0.019 | as stillout counts it, over all px there: today 0.092, form 0.056, far 0.047, one 0.018 | written by the clamp: today 0.239, form 0.172, far 0.130, one 0.078, round 4 0.201
+dragonfly where round 4 acts       536590 px (0.162 of the window) | sum under all planes: today 0.458, form 0.270, far 0.215, one 0.073 | as stillout counts it, over all px there: today 0.453, form 0.267, far 0.213, one 0.072 | written by the clamp: today 0.627, form 0.406, far 0.279, one 0.170, round 4 0.407
+dragonfly the window              3165197 px (0.958 of the window) | sum under all planes: today 0.096, form 0.058, far 0.049, one 0.019 | as stillout counts it, over all px there: today 0.092, form 0.056, far 0.047, one 0.018 | written by the clamp: today 0.239, form 0.172, far 0.130, one 0.078, round 4 0.201
+== evaluate
+today: 9054 blocks judged, 238 fail, 206 flat; foreign light 0.960 1.044 %; ground 0 px; 1250 cells of 48
+v-form     flat blocks mended 0.30, blocks that pass today and now fail 10 (0.11 %) | ground worst ring 0.000 DN | foreign 1.057 1.166 % | kept grain over 0.1: up 88 down 8 | changed by over 0.5 DN 36.8 %, over 5 DN 16.9 %
+v-far      flat blocks mended 0.28, blocks that pass today and now fail 413 (4.68 %) | ground worst ring 0.000 DN | foreign 14.374 15.164 % | kept grain over 0.1: up 12 down 611 | changed by over 0.5 DN 63.4 %, over 5 DN 38.1 %
+v-one      flat blocks mended 0.75, blocks that pass today and now fail 81 (0.92 %) | ground worst ring 0.000 DN | foreign 1.202 1.354 % | kept grain over 0.1: up 165 down 80 | changed by over 0.5 DN 83.4 %, over 5 DN 33.7 %
+== ground
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== clumps
+dragonfly cells of clumps 2281
+  today    foreign 0.960 %, confirmed 0.378 %
+  form     foreign 1.057 %, confirmed 0.448 % | new px 10480, of them confirmed 6043 (0.58); there over the sharp plane at the median: today 1.20, now 1.36; the not confirmed: today 0.77, now 1.02 | px confirmed today and gone now 3986
+  far      foreign 14.374 %, confirmed 12.226 % | new px 449149, of them confirmed 393206 (0.88); there over the sharp plane at the median: today 0.93, now 2.00; the not confirmed: today 0.74, now 1.31 | px confirmed today and gone now 2798
+  one      foreign 1.202 %, confirmed 0.692 % | new px 26314, of them confirmed 17514 (0.67); there over the sharp plane at the median: today 0.97, now 1.40; the not confirmed: today 0.77, now 1.11 | px confirmed today and gone now 7301
+== straight
+dragonfly today   straight edges that the sharp plane has not: 528, longest [((2756, 3045), 'column', 36), ((2708, 3826), 'row', 35), ((2891, 2890), 'row', 32), ((2690, 4091), 'row', 31), ((2456, 2536), 'column', 31), ((2595, 4216), 'column', 31)]
+dragonfly form    straight edges that the sharp plane has not: 561, longest [((2708, 3826), 'row', 34), ((2456, 2536), 'column', 33), ((2756, 3045), 'column', 32), ((2892, 2890), 'row', 31), ((2690, 4091), 'row', 31), ((2595, 4216), 'column', 31)]
+dragonfly far     straight edges that the sharp plane has not: 413, longest [((2707, 2465), 'column', 34), ((2690, 4091), 'row', 31), ((2595, 4216), 'column', 31), ((3106, 4842), 'column', 31), ((2709, 3826), 'row', 30), ((2381, 3971), 'column', 30)]
+dragonfly one     straight edges that the sharp plane has not: 540, longest [((2690, 4091), 'row', 31), ((2456, 2536), 'column', 31), ((2595, 4216), 'column', 31), ((2430, 2854), 'column', 29), ((3112, 5085), 'column', 28), ((2896, 2890), 'row', 27)]
+== rims
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== thin things
+== ring12
+dragonfly ground under 12 DN: 0 px
+  v-form   worst colour by ring [0. 0. 0. 0. 0. 0.] worst 0.000 PASS | red [0. 0. 0. 0.] green [0. 0. 0. 0.] blue [0. 0. 0. 0.]
+  v-one    worst colour by ring [0. 0. 0. 0. 0. 0.] worst 0.000 PASS | red [0. 0. 0. 0.] green [0. 0. 0. 0.] blue [0. 0. 0. 0.]
+== rims
+dragonfly rims of glints: 130278 px
+  my-rule   torn px 1.347 % of the rims, 1755
+  v-form    torn px 1.404 % of the rims, 1829
+  v-one     torn px 1.405 % of the rims, 1831
+  plane 20 alone, own glints: 0.000 %
+  plane 44 alone, own glints: 0.002 %
+  plane 68 alone, own glints: 0.581 %
+  plane 92 alone, own glints: 0.048 %
+  plane 116 alone, own glints: 0.058 %
+  plane 140 alone, own glints: 0.000 %
+=== dragonfly told
+scarab seed 0
+scarab seed 1
+scarab    form  acts on 1003224 px, darkest tenth 100323 px under 84 DN: grain over today median 1.005, 1 in 20 1.54  FAIL | DN: today 1.24, arm 1.34, one sharp plane 1.66 | all it repairs: 1.411, 2.00 | the clamp writes 57 %
+scarab    loud  acts on 1003224 px, darkest tenth 100323 px under 84 DN: grain over today median 1.461, 1 in 20 2.29  FAIL | DN: today 1.24, arm 1.95, one sharp plane 1.66 | all it repairs: 2.104, 2.99
+beetle seed 0
+beetle seed 1
+beetle    form  acts on 1370908 px, darkest tenth 137091 px under 28 DN: grain over today median 0.999, 1 in 20 1.24  PASS | DN: today 0.84, arm 0.86, one sharp plane 0.98 | all it repairs: 1.184, 1.48 | the clamp writes 47 %
+beetle    loud  acts on 1370908 px, darkest tenth 137091 px under 28 DN: grain over today median 1.407, 1 in 20 1.83  FAIL | DN: today 0.84, arm 1.23, one sharp plane 0.98 | all it repairs: 1.752, 2.22
+=== noise told

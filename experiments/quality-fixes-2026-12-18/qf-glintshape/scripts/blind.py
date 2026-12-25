@@ -3,7 +3,7 @@ Places: the thirteen (scarab), then ten a window where the form changed most, on
 import sys, json, numpy as np, cv2, see
 from common import OUT, window
 from scipy import ndimage as nd
-_, W, n = sys.argv[1:4]; D = OUT / W; w = window(W); X, Y = w.where(0, 0); A = np.load(D / 'today.npy'); V = np.load(D / f'v-{n}.npy'); rng = np.random.default_rng(int(sys.argv[4])); e = 684 if W == 'dragonfly' else 300
+W, n = sys.argv[1:3]; D = OUT / W; w = window(W); X, Y = w.where(0, 0); A = np.load(D / 'today.npy'); V = np.load(D / f'v-{n}.npy'); rng = np.random.default_rng(int(sys.argv[3])); e = 684 if W == 'dragonfly' else 300
 d = nd.uniform_filter(np.abs(np.log((V[..., 1] + 20) / (A[..., 1] + 20))), 40); C = []
 for i in range(e, d.shape[0] - e - 127, 128):
     for j in range(e, d.shape[1] - e - 127, 128): k = np.unravel_index(d[i:i + 128, j:j + 128].argmax(), (128, 128)); C.append((d[i + k[0], j + k[1]], X + j + k[1], Y + i + k[0]))

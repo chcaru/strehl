@@ -11,9 +11,9 @@ class Full:
         s.low, s.high, s.sum0 = (TT(np.load(s.D / f'{n}.npy')) for n in ('low', 'high', 'sum0'))
         if __import__('os').environ.get('BASE') == 'r4':       # over the pit cure's round 4 in place of today: its picture, cut into the same sizes (its sum before the clamp is not kept)
             from common import REF; v = np.rot90(np.load(REF / f'{W}-q3-r4.npy'), -s.w.turn); p = np.stack([v[dy::2, dx::2, c] for dx, dy, c in s.w.about['sites']]); assert np.abs(s.upright(TT(p.copy())) - np.load(REF / f'{W}-q3-r4.npy')).max() == 0
-            a = TT(B.lifted(p.copy())); s.level = []
+            a = TT(B.lifted(p.copy())); mine, s.level = s.level, []
             for k in range(7): b = g.reduce(a); s.level.append(a - g.expand(b, s.G.sh[k])); a = b
-            s.level.append(a)
+            s.level.append(a); s.level[4:] = mine[4:]          # that form leaves today's sizes from 32 px on; its picture's own hold what the last clamp wrote
     def new(s, F, sizes=SIZES):
         """{name: factor} -> {name: {k: level}}, with the averaging gate as it stands; nobody let in: today's level."""
         s.group = {}; G = s.G; num = {n: {k: torch.zeros(12, *G.sh[k], dtype=torch.float64 if k > 1 else torch.float32) for k in sizes} for n in F}; den = {n: {k: torch.zeros(G.sh[k], dtype=torch.float64) for k in sizes} for n in F}; top = {n: {k: torch.zeros(G.sh[k], dtype=torch.float64) for k in sizes} for n in F}
