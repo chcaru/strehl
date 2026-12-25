@@ -73,7 +73,7 @@ pub(super) fn made_device(test: DeviceTest) -> Option<std::result::Result<(), St
 /// Stop a render the rule cannot fold, or does not yet: `bands` are the bands
 /// under the base. Nothing is ignored in silence.
 pub(super) fn preflight(opts: &MergeOptions, bands: usize) -> Result<()> {
-    super::window::pits_only_here(true)?;
+    pits::preflight(opts, pits::PLANES, bands)?;
     let Some(on) = opts.pyramid.relative_evidence else {
         if let Some(plan) = &opts.region_only {
             let log = std::env::var_os(REUSE_CA_ENV).filter(|v| !v.is_empty());

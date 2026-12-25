@@ -529,6 +529,7 @@ impl StackGroups {
         });
         name_repairs(&mut doc);
         crate::merge_cmd::coarse_evidence::name_in_record(&mut doc);
+        crate::merge_cmd::pits::name_in_record(&mut doc);
         std::fs::write(&path, serde_json::to_string_pretty(&doc)? + "\n")
             .with_context(|| path.display().to_string())?;
         Ok(path)

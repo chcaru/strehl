@@ -5249,8 +5249,9 @@ REGISTRY: dict[str, Declared] = {
         evidence=(
             "strehl-core pyramid-pit-floors.rs pits_from() (PITS_ENV): unset or `off` is false; "
             "`two-reads` is true; anything else is an error exit via pyramid::check_environment(). "
-            "Asked only by strehl window (window.rs run_window()); strehl stack and strehl session "
-            "refuse it (window.rs pits_only_here())."
+            "Asked by strehl window (window.rs run_window()) and strehl stack (merge_cmd/pits.rs "
+            "follows()); strehl session refuses it (pits.rs not_here()), and so does a stack "
+            "whose fold is not the processor's (pits.rs preflight_card())."
         ),
         note=(
             "An experiment (experiments/quality-fixes-2026-12-18/qf-pitfit.md): the fine sizes are "

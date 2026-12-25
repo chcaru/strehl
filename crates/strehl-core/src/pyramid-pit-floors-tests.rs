@@ -122,7 +122,7 @@ fn first(stack: &[Made]) -> BandMerge {
 }
 
 fn second(m: &BandMerge, stack: &[Made], wide: bool, n: Numbers, other: usize) -> PitRead {
-    let mut read = PitRead::with_numbers(m, &m.finish_plan(), wide, n);
+    let mut read = PitRead::with_numbers(m.clone(), &m.finish_plan(), wide, None, n);
     for (j, p) in stack.iter().enumerate() {
         let (planes, luma, variance) = p.get();
         let of = |planes, luma, variance| PlaneIn {
@@ -256,7 +256,7 @@ fn what_it_cannot_follow_it_refuses() {
 #[test]
 fn the_levels_it_takes_over_are_todays() {
     let (m, light) = merged();
-    let mut read = PitRead::new(m, &m.finish_plan(), false);
+    let mut read = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, None);
     let mut again = vec![Vec::new(); 12];
     read.picture(None, |read, slots, mut sites| {
         read.clamp(slots, &mut sites);
@@ -273,22 +273,47 @@ fn the_levels_it_takes_over_are_todays() {
 #[test]
 fn letting_everybody_in_gives_todays_levels() {
     let (m, _) = merged();
-    let open = Numbers {
-        keys: [&[]; FINE],
-        allowance: 1e9,
-        ..Numbers::REVIEWED
-    };
     for wide in [false, true] {
-        let read = second(m, stack(), wide, open.clone(), 0);
-        for k in 0..FINE {
-            for c in [0, 1, 4, 11] {
-                let (made, today) = (read.made(k, c), read.today[c].level(k));
-                let off = made.iter().zip(today).map(|(a, b)| (a - b).abs());
-                let most = off.fold(0.0, f32::max);
-                assert!(most < 0.02, "level {k}, channel {c}, {wide}: {most} DN");
-            }
-        }
+        let off = second(m, stack(), wide, Numbers::neutral(), 0).from_today();
+        println!("everybody let in, {wide}: {off:?} DN off today's levels");
+        assert!(off.iter().all(|v| *v < 0.02), "{off:?}");
     }
+    // The form itself is not today's: the figure can tell.
+    assert!(second(m, stack(), false, Numbers::REVIEWED, 0).from_today()[0] > 1.0);
+}
+
+/// Given the planes' own noise, the range rule asks that: noise as the page has it
+/// gives the page's picture, and noise a thousandfold lets the form act nowhere.
+#[test]
+fn the_range_rule_can_ask_the_planes_own_noise() {
+    let (m, today) = merged();
+    let with = |variance: &dyn Fn(f32) -> f32| {
+        let mut noise = Extremes::new(W * H);
+        for p in stack() {
+            let (_, luma, _) = p.get();
+            let var: Vec<f32> = luma.iter().map(|l| variance(*l)).collect();
+            noise.see(luma, &var);
+        }
+        let mut read = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, Some(noise));
+        for p in stack() {
+            let (planes, luma, variance) = p.get();
+            read.add(PlaneIn {
+                planes: &planes,
+                luma,
+                variance,
+                beta: None,
+            });
+        }
+        read.finish()
+    };
+    let share = |m: &[f32]| m.iter().sum::<f32>() / m.len() as f32;
+    let own = with(&|l| 0.5 * (1.8 + 0.4 * l.max(0.0)));
+    let [by_hand, own] = [&mended().mask, &own.mask].map(|m| share(m));
+    println!("mask, mean: {by_hand} by hand, {own} by the planes");
+    assert!(by_hand > 0.01 && (own - by_hand).abs() < 0.05 * by_hand);
+    let loud = with(&|l| 1e6 * (1.8 + 0.4 * l.max(0.0)));
+    assert!(share(&loud.mask) < 0.001);
+    assert!(farthest(&loud.light, today) > 0.0);
 }
 
 /// Today's merge writes the darkest plane over the whole floor, and half of its

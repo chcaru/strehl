@@ -383,6 +383,9 @@ mod region_repair_tests;
 #[path = "coarse-evidence-tests.rs"]
 mod coarse_evidence_tests;
 
+#[path = "pits-tests.rs"]
+mod pits_tests;
+
 #[path = "region-only-tests.rs"]
 mod region_only_tests;
 

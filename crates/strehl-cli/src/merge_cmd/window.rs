@@ -17,11 +17,13 @@
 //! The engine's own [`BandWorker`] folds the kept planes, on the card or on the
 //! processor, in the same order and pieces. Switches come from the command line
 //! only: a `STREHL_*` name the process was started with is dropped and named.
+use super::pits::{plane_in, slices};
 use super::*;
 use serde_json::{Value, json};
 use std::io::Write as _;
 use std::sync::Mutex;
-use strehl_core::pyramid::{EnsembleThresholds, PITS_ENV, PitRead, PlaneIn, Watch, pits_default};
+use strehl_core::pyramid::{EnsembleThresholds, PITS_ENV, PitRead, Watch, pits_default};
+use strehl_core::pyramid::{Extremes, PITS_NOISE_FROM_THE_ENGINE, PitMode};
 
 /// The kept rectangle's corner is a multiple of this, in merge samples: eight
 /// sizes are seven halvings.
@@ -335,9 +337,13 @@ pub(super) fn keep(index: usize, cut: &[Vec<f32>], beta: &[f32]) -> Result<()> {
 
 /// The whole fold is done: write what the window cannot know by itself, and the
 /// whole render's merged planes there, and give the folder its name.
-pub(super) fn seal(merge: &BandMerge, planes: &[Vec<f32>], width: usize) -> Result<()> {
+pub(super) fn seal(
+    gate: impl FnOnce() -> Vec<EnsembleThresholds>,
+    planes: &[Vec<f32>],
+    width: usize,
+) -> Result<()> {
     match locked(&FILL).take() {
-        Some(fill) => fill.seal(merge, planes, width),
+        Some(fill) => fill.seal(&gate(), planes, width),
         None => Ok(()),
     }
 }
@@ -371,7 +377,7 @@ impl Fill {
         Ok(())
     }
 
-    fn seal(self, merge: &BandMerge, planes: &[Vec<f32>], width: usize) -> Result<()> {
+    fn seal(self, gate: &[EnsembleThresholds], planes: &[Vec<f32>], width: usize) -> Result<()> {
         let Self {
             rect,
             part,
@@ -390,7 +396,7 @@ impl Fill {
         std::fs::write(part.join("whole.f32"), whole)?;
         let n = frames.len();
         head["frames"] = frames.into();
-        head["thresholds"] = merge.gate_thresholds().iter().map(threshold_json).collect();
+        head["thresholds"] = gate.iter().map(threshold_json).collect();
         let list = serde_json::to_vec(&head)?;
         std::fs::write(part.join(LIST), sha256(&list))?;
         std::fs::write(part.join("window.json"), list)?;
@@ -607,9 +613,22 @@ enum Pits {
     /// Each plane let in by the evidence and the light of the plane
     /// [`PLACEBO_ON`] on: it must mend nothing.
     Placebo,
+    /// Its range rule by the noise the engine gave the planes ([`Extremes`]),
+    /// not by the numbers fitted by hand.
+    EngineNoise,
+    /// Every plane let in with a factor of 1: it must give today's levels back.
+    Neutral,
 }
 
 impl Pits {
+    fn mode(self) -> PitMode {
+        match self {
+            Self::Sums64 => PitMode::Wide,
+            Self::Neutral => PitMode::Neutral,
+            _ => PitMode::Form,
+        }
+    }
+
     /// The hidden check that a fold ran in place of the form, by its word.
     fn check(self) -> Option<String> {
         let word = clap::ValueEnum::to_possible_value(&self)?;
@@ -1030,12 +1049,17 @@ impl Kept {
         let mut watch = (winner && !ruled).then(|| Box::new(Watch::new(&worker.merge)));
         let mut prep = self.prep();
         let (mut merged, mut merged_alt) = (None, None);
+        let asks = pits.is_some_and(|p| p == Pits::EngineNoise || PITS_NOISE_FROM_THE_ENGINE);
+        let mut noise = asks.then(|| Extremes::new(g.pixels()));
         let started = Instant::now();
         let mut reading = 0.0;
         for f in 0..self.frames.len() {
             let t = Instant::now();
             self.read(f, &mut prep)?;
             reading += t.elapsed().as_secs_f64();
+            if let Some(noise) = noise.as_mut() {
+                noise.see(&prep.luma, &prep.var);
+            }
             let Plane { index, chunk, .. } = self.frames[f];
             if let Some(w) = watch.as_mut() {
                 w.next_plane(index);
@@ -1072,11 +1096,16 @@ impl Kept {
         }
         merge.carry_thresholds(self.thresholds.clone());
         let plan = merge.finish_plan();
+        let sizes = merge.sizes().to_vec();
         let mut mended = None;
         let light = match (device.as_mut(), pits) {
             (Some(dev), _) => device_finish(dev, 0, &plan)?,
             (None, Some(pits)) => {
-                let (light, told) = self.read_again(&merge, &plan, &mut prep, pits)?;
+                // The first read's sums go before the second's are made.
+                drop(worker);
+                let nothing = BandMerge::new(1, 1, planes, MergeConfig::default());
+                let first = std::mem::replace(&mut merge, nothing);
+                let (light, told) = self.read_again(first, &plan, &mut prep, pits, noise)?;
                 mended = Some(told);
                 light
             }
@@ -1103,7 +1132,7 @@ impl Kept {
         Ok(Folded {
             light,
             blends: plan.blends,
-            sizes: merge.sizes().to_vec(),
+            sizes,
             watch,
             mended,
             seconds,
@@ -1115,13 +1144,14 @@ impl Kept {
     /// holds them all from the first read.
     fn read_again(
         &mut self,
-        merge: &BandMerge,
+        merge: BandMerge,
         plan: &strehl_core::pyramid::FinishPlan,
         prep: &mut FramePrep,
         pits: Pits,
+        noise: Option<Extremes>,
     ) -> Result<(Vec<Vec<f32>>, Mended)> {
         let started = Instant::now();
-        let mut again = PitRead::new(merge, plan, pits == Pits::Sums64);
+        let mut again = PitRead::new(merge, plan, pits.mode(), noise);
         let held = again.held_bytes();
         let mut judge = (pits == Pits::Placebo).then(|| self.prep());
         for f in 0..self.frames.len() {
@@ -1129,16 +1159,19 @@ impl Kept {
             if let Some(other) = judge.as_mut() {
                 self.read((f + PLACEBO_ON) % self.frames.len(), other)?;
             }
-            let planes = slices(prep);
+            let planes = slices(&prep.planes);
             match &judge {
-                Some(other) => {
-                    again.add_judged_by(plane_in(prep, &planes), plane_in(other, &slices(other)));
-                }
+                Some(other) => again.add_judged_by(
+                    plane_in(prep, &planes),
+                    plane_in(other, &slices(&other.planes)),
+                ),
                 None => again.add(plane_in(prep, &planes)),
             }
         }
+        let from_today = again.from_today();
         let done = again.finish();
         let told = Mended {
+            from_today,
             check: pits.check(),
             mask: done.mask,
             held,
@@ -1148,21 +1181,10 @@ impl Kept {
     }
 }
 
-fn slices(p: &FramePrep) -> Vec<&[f32]> {
-    p.planes.iter().map(Vec::as_slice).collect()
-}
-
-fn plane_in<'a>(p: &'a FramePrep, planes: &'a [&'a [f32]]) -> PlaneIn<'a> {
-    PlaneIn {
-        planes,
-        luma: &p.luma,
-        variance: &p.var,
-        beta: (!p.beta.is_empty()).then_some(p.beta.as_slice()),
-    }
-}
-
 /// What the second read says of itself.
 struct Mended {
+    /// By fine size, how far the new level lies from today's at most, in DN.
+    from_today: [f32; 4],
     /// The hidden check it is, or `None` for the form itself.
     check: Option<String>,
     /// Where its fine sizes stand in the picture, 0 to 1.
@@ -1216,6 +1238,7 @@ impl Folded {
             "winner": self.watch.is_some(),
         });
         if let Some(Mended {
+            from_today,
             check,
             mask,
             held,
@@ -1229,6 +1252,7 @@ impl Folded {
             };
             said["pits"] = json!({
                 "check": check,
+                "levels_from_today_dn": from_today,
                 "acts": share(0.0),
                 "acts_wholly": share(0.99),
                 "held_bytes": held,
@@ -1255,17 +1279,6 @@ fn another_build(head: &Value, running: Option<&str>, named: Option<&str>) -> Re
         filled.get(..12).unwrap_or(filled)
     );
     Ok(another)
-}
-
-/// Stop a command that folds a whole stack (`folds`) and was asked for the second
-/// read of `STREHL_PYRAMID_PITS`, before it reads a shot: only [`run_window`] has it.
-pub(crate) fn pits_only_here(folds: bool) -> Result<()> {
-    ensure!(
-        !folds || !pits_default(),
-        "{PITS_ENV}=two-reads is not possible here: only `strehl window` reads a stack's planes \
-         twice so far. Fold one kept place with it, or unset it"
-    );
-    Ok(())
 }
 
 /// Why this window cannot be read twice as `STREHL_PYRAMID_PITS` asks: nothing is

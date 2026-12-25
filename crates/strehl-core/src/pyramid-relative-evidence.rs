@@ -368,6 +368,11 @@ impl Kept {
         &self.greatest
     }
 
+    /// The same, for a merge that is let go.
+    pub(super) fn into_greatest(self) -> Vec<Vec<f32>> {
+        self.greatest
+    }
+
     fn floats(&self) -> usize {
         self.greatest
             .iter()

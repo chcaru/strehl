@@ -1,0 +1,517 @@
+//! `STREHL_PYRAMID_PITS=two-reads` through the whole program, on a made stack of
+//! four shots a plane that `strehl stack` reads from files: dark floors with
+//! grain, each beside a glint whose blur sweeps over it.
+//!
+//! The whole render reads its shots twice; `strehl window` reads twice what one
+//! render kept of them. Both must make the same light. The record is
+//! `experiments/quality-fixes-2026-12-18/qf-pitfit-whole.md`.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use rayon::prelude::*;
+use serde_json::{Value, json};
+use strehl_core::align::{Resampler, Similarity};
+use strehl_core::plane::PlaneGeometry;
+use strehl_core::warpmap::{FrameWarp, Provenance, StackIdentity, WarpMap};
+
+const PLANES: usize = 24;
+const BLACK: f32 = 512.0;
+/// The shots of a group, each moved by one photosite, as the camera moves them.
+const MOVED: [(usize, usize); 4] = [(0, 0), (1, 0), (1, 1), (0, 1)];
+/// Photosites round the picture that the file holds and the picture does not show,
+/// as the camera has them: the moved shots of a group need them.
+const MARGIN: usize = 8;
+/// Floors, glints and the hair repeat after this many master px.
+const TILE: usize = 512;
+
+/// About a normal number, for a seed and a place.
+fn draw(s: usize, i: usize) -> f32 {
+    let mut sum = 0.0;
+    let mut v = (s as u64 + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (i as u64);
+    for _ in 0..4 {
+        v = (v ^ (v >> 31)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        v = (v ^ (v >> 29)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        sum += (v >> 40) as f32 / (1u64 << 24) as f32 - 0.5;
+    }
+    sum * 1.732
+}
+
+fn across(a: &[f32], w: usize, taps: &[f32]) -> Vec<f32> {
+    let r = taps.len() as isize / 2;
+    a.par_chunks(w)
+        .flat_map_iter(|row| {
+            let at = move |i: isize| row[i.clamp(0, w as isize - 1) as usize];
+            let sum = move |x| (-r..=r).zip(taps).map(move |(i, t)| t * at(x + i)).sum();
+            (0..w as isize).map(sum)
+        })
+        .collect()
+}
+
+/// Rows for columns, of a picture `w` wide.
+fn turned(a: &[f32], w: usize) -> Vec<f32> {
+    let h = a.len() / w;
+    (0..a.len()).map(|i| a[(i % h) * w + i / h]).collect()
+}
+
+/// A Gaussian blur; the picture goes on as it is at its edge.
+fn blur(a: &[f32], w: usize, spread: f32) -> Vec<f32> {
+    let r = (3.0 * spread).ceil() as i32;
+    let taps = (-r..=r).map(|i| (-0.5 * (i as f32 / spread).powi(2)).exp());
+    let taps: Vec<f32> = taps.collect();
+    let all: f32 = taps.iter().sum();
+    let taps: Vec<f32> = taps.iter().map(|t| t / all).collect();
+    let once = turned(&across(a, w, &taps), w);
+    let h = a.len() / w;
+    turned(&across(&once, h, &taps), h)
+}
+
+/// The light of plane `j` without noise, `w` wide and `h` high in master px.
+fn scene(j: usize, w: usize, h: usize) -> Vec<f32> {
+    const SHARP: usize = 9;
+    const GLINT: usize = 8;
+    let grain: Vec<f32> = (0..w * h).map(|i| draw(7, i)).collect();
+    let grain = blur(&grain, w, 2.0);
+    let flat: Vec<f32> = (0..w * h)
+        .map(|i| match i % w % TILE {
+            0..300 => 90.0 + 220.0 * grain[i],
+            376 | 377 => 3000.0,
+            300..480 => 1500.0 + 1000.0 * grain[i],
+            _ => 0.0,
+        })
+        .collect();
+    let mut a = blur(&flat, w, (1.2 * j.abs_diff(SHARP) as f32).max(0.3));
+    let r = 1.5 + 6.0 * j.abs_diff(GLINT) as f32;
+    a.par_iter_mut().enumerate().for_each(|(i, a)| {
+        let (dx, dy) = ((i % w % TILE) as f32 - 120.0, (i / w % TILE) as f32 - 192.0);
+        // A disc of the glint's light with a soft edge.
+        let d = 0.5 * (dx * dx + dy * dy).sqrt();
+        let edge = ((r - d) / 10.0 + 0.5).clamp(0.0, 1.0);
+        *a += 1e6 / (r * r).max(30.0) * edge * edge * (3.0 - 2.0 * edge);
+    });
+    a
+}
+
+/// A minimal DNG of one strip (the public tag list), of the camera whose noise
+/// the engine knows, at the gain it knows it for. `w` by `h` with the margin.
+fn dng(samples: &[u16], w: usize, h: usize) -> Vec<u8> {
+    let s = |v: &[u16]| (3u16, v.iter().flat_map(|x| x.to_le_bytes()).collect());
+    let l = |v: &[u32]| (4u16, v.iter().flat_map(|x| x.to_le_bytes()).collect());
+    let ratios = |kind: u16, v: &[u32]| -> (u16, Vec<u8>) {
+        (kind, v.iter().flat_map(|x| x.to_le_bytes()).collect())
+    };
+    let text = |v: &str| (2u16, [v.as_bytes(), &[0]].concat());
+    const STRIP: usize = 1024;
+    const EXIF: usize = 960;
+    let m = MARGIN as u32;
+    let one = [1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1];
+    let tags: [(u16, (u16, Vec<u8>)); 24] = [
+        (254, l(&[0])),
+        (256, l(&[w as u32])),
+        (257, l(&[h as u32])),
+        (258, s(&[16])),
+        (259, s(&[1])),
+        (262, s(&[32803])),
+        (271, text("SONY")),
+        (272, text("ILCE-7CR")),
+        (273, l(&[STRIP as u32])),
+        (274, s(&[1])),
+        (277, s(&[1])),
+        (278, l(&[h as u32])),
+        (279, l(&[(2 * w * h) as u32])),
+        (33421, s(&[2, 2])),
+        (33422, (1, vec![0, 1, 1, 2])),
+        (34665, l(&[EXIF as u32])),
+        (50706, (1, vec![1, 4, 0, 0])),
+        (50708, text("ILCE-7CR")),
+        (50714, s(&[BLACK as u16])),
+        (50717, s(&[15360])),
+        // The colour matrix, one to one, and the neutral.
+        (50721, ratios(10, &one)),
+        (50728, ratios(5, &[1, 1, 1, 1, 1, 1])),
+        (50778, s(&[21])),
+        (50829, l(&[m, m, h as u32 - m, w as u32 - m])),
+    ];
+    let mut head = b"II*\0\x08\0\0\0".to_vec();
+    head.extend((tags.len() as u16).to_le_bytes());
+    let mut far = Vec::new();
+    let far_at = head.len() + 12 * tags.len() + 4;
+    for (tag, (kind, bytes)) in tags {
+        let size = [1, 1, 2, 4, 8, 0, 0, 0, 0, 8][usize::from(kind) - 1];
+        head.extend(tag.to_le_bytes());
+        head.extend(kind.to_le_bytes());
+        head.extend(((bytes.len() / size) as u32).to_le_bytes());
+        if bytes.len() <= 4 {
+            head.extend(bytes.iter().chain(&[0; 4]).take(4));
+        } else {
+            head.extend(((far_at + far.len()) as u32).to_le_bytes());
+            far.extend(&bytes);
+            far.resize(far.len().next_multiple_of(2), 0);
+        }
+    }
+    head.extend([0; 4]);
+    head.extend(far);
+    assert!(head.len() <= EXIF);
+    head.resize(EXIF, 0);
+    // The one entry of the second list: ISO 100.
+    head.extend([1, 0]);
+    head.extend(34855u16.to_le_bytes());
+    head.extend(3u16.to_le_bytes());
+    head.extend(1u32.to_le_bytes());
+    head.extend(100u32.to_le_bytes());
+    head.resize(STRIP, 0);
+    head.extend(samples.iter().flat_map(|v| v.to_le_bytes()));
+    head
+}
+
+/// The shutter of a plane's group as the camera's code, two and a half seconds,
+/// and of the short ones that a capture may hold beside it: a third of a second
+/// and a thirtieth.
+const BASE: u64 = (25 << 16) | 10;
+const UNPLACED: usize = 20;
+const SHORT: [u64; 2] = [(1 << 16) | 3, (1 << 16) | 30];
+
+/// A capture folder with [`PLANES`] groups of four shots, `w` by `h` photosites,
+/// their journal and receipts, with the [`SHORT`] ones if asked for; and their
+/// placement: each plane a little larger than the one before, as a change of
+/// focus makes it.
+/// With the short exposures one plane is not placed ([`UNPLACED`]): no fold takes it.
+fn capture(root: &Path, w: usize, h: usize, short: bool) -> (PathBuf, PathBuf) {
+    let dir = root.join("made");
+    std::fs::create_dir_all(&dir).unwrap();
+    let (mut events, mut receipts) = (String::new(), String::new());
+    let mut firsts = Vec::new();
+    let (all_w, all_h) = (w + 2 * MARGIN, h + 2 * MARGIN);
+    let light_w = all_w + 2;
+    let seconds = |code: u64| (code >> 16) as f32 / (code & 0xffff) as f32;
+    let mut shot = 0;
+    for j in 0..PLANES {
+        let light = scene(j, light_w, all_h + 2);
+        for shutter in [BASE].iter().chain(SHORT.iter().filter(|_| short)) {
+            let gain = seconds(*shutter) / seconds(BASE);
+            let mut files = Vec::new();
+            for (k, (dx, dy)) in MOVED.into_iter().enumerate() {
+                shot += 1;
+                let samples: Vec<u16> = (0..all_w * all_h)
+                    .into_par_iter()
+                    .map(|i| {
+                        let v = gain * light[(i / all_w + dy) * light_w + i % all_w + dx];
+                        // The camera's own noise at that gain.
+                        let v = v + (1.78 + 0.404 * v).sqrt() * draw(100 + shot, i);
+                        (v + BLACK).round().clamp(0.0, 15360.0) as u16
+                    })
+                    .collect();
+                let name = format!("shot-{shot:04}.ARW");
+                let path = dir.join(format!("{name}.straw"));
+                let file = std::fs::File::create(&path).unwrap();
+                strehl_raw::codec::archive::pack(dng(&samples, all_w, all_h), file).unwrap();
+                if *shutter == BASE && k == 0 {
+                    firsts.push(path);
+                }
+                let sha = format!("{shot:064x}");
+                let kept =
+                    json!({"logical_name": name, "sha256": sha, "durable": true, "ok": true});
+                receipts += &format!("{kept}\n");
+                files.push(json!({"name": name, "plane": j + 1, "sha256": sha,
+                    "group_id": format!("g{j}-{shutter}"), "member_index": k + 1, "members": 4}));
+            }
+            let tier = if *shutter == BASE {
+                "base"
+            } else {
+                "highlight"
+            };
+            let data = json!({"target": 1000 + 10 * j, "tier": tier,
+                "exposure": {"iso": 100, "shutter": shutter}, "response": {"files": files}});
+            events += &format!("{}\n", json!({"event": "capture_buffered", "data": data}));
+        }
+    }
+    std::fs::write(dir.join("events.jsonl"), events).unwrap();
+    std::fs::write(dir.join("transfer-receipts.jsonl"), receipts).unwrap();
+    let map = WarpMap::new(
+        Provenance {
+            stack: StackIdentity::from_paths("made", &firsts).unwrap(),
+            strategy: "made".into(),
+            heldout_px: None,
+            cycle_floor_px: None,
+            reference: 0,
+            note: "made placements, not a solution".into(),
+        },
+        PlaneGeometry {
+            width: w / 2,
+            height: h / 2,
+        },
+        Resampler::CatmullRom,
+        (0..PLANES)
+            .map(|j| {
+                let mut t = Similarity::IDENTITY;
+                t.a.re = 1.0 + 1e-5 * j as f64;
+                t.b.re = 0.02 * j as f64;
+                if short && j == UNPLACED {
+                    return FrameWarp::Refused("made so".into());
+                }
+                FrameWarp::Placed(t)
+            })
+            .collect(),
+    );
+    let at = root.join("map.txt");
+    map.save(&at).unwrap();
+    (dir, at)
+}
+
+/// The program, under these switches alone; what it said, and whether it went well.
+fn run(root: &Path, switches: &[(&str, &str)], args: &[&str]) -> (bool, String) {
+    let program = std::env::var_os("PITS_WHOLE_PROGRAM");
+    let program = program.unwrap_or_else(|| env!("CARGO_BIN_EXE_strehl").into());
+    let mut run = Command::new(program);
+    for (name, _) in std::env::vars_os() {
+        if name.to_string_lossy().starts_with("STREHL_") {
+            run.env_remove(name);
+        }
+    }
+    for name in ["LOCALAPPDATA", "STREHL_CACHE_DIR"] {
+        run.env(name, root.join("cache"));
+    }
+    let done = run.envs(switches.iter().copied()).args(args).output();
+    let done = done.unwrap();
+    let said = String::from_utf8_lossy(&done.stderr).into_owned();
+    (done.status.success(), said)
+}
+
+const HAZE: (&str, &str) = ("STREHL_PYRAMID_COARSE_EVIDENCE", "relative-contrast");
+const PITS: (&str, &str) = ("STREHL_PYRAMID_PITS", "two-reads");
+/// The switches of the two pictures the form is for, and the processor's fold.
+const RECIPE: [(&str, &str); 5] = [
+    ("STREHL_PIXEL_SHIFT", "remosaic"),
+    ("STREHL_GPU_FOLD", "off"),
+    ("STREHL_GLINT_LAYER_RING", "layer"),
+    ("STREHL_SITE_HITS", "reject"),
+    HAZE,
+];
+
+struct Stack {
+    root: PathBuf,
+    dir: PathBuf,
+    map: PathBuf,
+}
+
+impl Stack {
+    fn made(name: &str, w: usize, h: usize, short: bool) -> Self {
+        let root = std::env::temp_dir().join(format!("strehl-pits-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let (dir, map) = capture(&root, w, h, short);
+        Self { root, dir, map }
+    }
+
+    /// A whole render that keeps the window `place`: the window's folder, and what
+    /// the program said.
+    fn render(&self, name: &str, place: &str, more: &[(&str, &str)]) -> (PathBuf, String) {
+        let out = self.root.join(name);
+        std::fs::create_dir_all(&out).unwrap();
+        let mut switches = RECIPE.to_vec();
+        let map = self.map.to_string_lossy().into_owned();
+        switches.push(("STREHL_WARPMAP", &map));
+        switches.extend(more);
+        let path = |p: &Path| p.to_string_lossy().into_owned();
+        let (photo, master) = (
+            path(&out.join("photo.tiff")),
+            path(&out.join("master.tiff")),
+        );
+        let store = path(&out.join("store"));
+        let args = [
+            "stack",
+            &path(&self.dir),
+            "--merge",
+            "pyramid",
+            "--srgb",
+            "--out",
+            &photo,
+            "--linear-master",
+            &master,
+            "--keep-window",
+            place,
+            "--window-store",
+            &store,
+        ];
+        let (well, said) = run(&self.root, &switches, &args);
+        assert!(well, "{name}: {said}");
+        std::fs::write(out.join("said.txt"), &said).unwrap();
+        let kept = std::fs::read_dir(out.join("store")).unwrap().next();
+        (kept.expect("no window").unwrap().path(), said)
+    }
+
+    /// A window's light, folded again under `sets`.
+    fn fold(&self, name: &str, kept: &Path, sets: &[(&str, &str)]) -> (Vec<f32>, Value) {
+        let out = self.root.join(name);
+        let (kept, out) = (kept.to_string_lossy(), out.to_string_lossy().into_owned());
+        let sets: Vec<String> = sets.iter().map(|(n, v)| format!("{n}={v}")).collect();
+        let mut args = vec!["window", &kept, "--on", "processor", "--out", &out];
+        for set in &sets {
+            args.extend(["--set", set]);
+        }
+        let (well, said) = run(&self.root, &[], &args);
+        assert!(well, "{name}: {said}");
+        let told = std::fs::read(Path::new(&out).join("fold.json")).unwrap();
+        let light = floats(&Path::new(&out).join("light-processor.f32"));
+        (light, serde_json::from_slice(&told).unwrap())
+    }
+}
+
+impl Drop for Stack {
+    fn drop(&mut self) {
+        if !std::thread::panicking() && std::env::var_os("PITS_WHOLE_KEEP").is_none() {
+            let _ = std::fs::remove_dir_all(&self.root);
+        }
+    }
+}
+
+fn floats(path: &Path) -> Vec<f32> {
+    let bytes = std::fs::read(path).unwrap();
+    let four = bytes.as_chunks::<4>().0;
+    four.iter().map(|c| f32::from_le_bytes(*c)).collect()
+}
+
+/// How many values differ in any bit, and the farthest two are apart.
+fn apart<'a>(a: impl Iterator<Item = &'a f32>, b: impl Iterator<Item = &'a f32>) -> (usize, f32) {
+    a.zip(b).fold((0, 0.0), |(n, most), (a, b)| {
+        let differ = a.to_bits() != b.to_bits();
+        (n + usize::from(differ), most.max((a - b).abs()))
+    })
+}
+
+/// A window as large as the picture holds everything the whole render had: the
+/// same light, to the bit, with the form and without it.
+#[test]
+fn a_whole_render_makes_the_light_of_a_window_as_large_as_the_picture() {
+    let said = whole_is_window("whole", false);
+    assert!(!said.contains("highlights      :"), "{said}");
+}
+
+/// The same with two short exposures beside every plane's, which mend its
+/// clipped glints: the second read mends them alike.
+#[test]
+fn the_second_read_takes_the_short_exposures_as_the_first_did() {
+    let said = whole_is_window("short", true);
+    assert!(said.contains("highlights      :"), "{said}");
+}
+
+fn whole_is_window(name: &str, short: bool) -> String {
+    let (w, h) = (640, 512);
+    let stack = Stack::made(name, w, h, short);
+    let place = format!("0,0,{w},{h}");
+    let (kept, form) = stack.render("form", &place, &[PITS]);
+    let said = &form;
+    assert!(said.contains("second read"), "{said}");
+    assert!(said.contains("half-stacks     :"), "{said}");
+    assert!(said.contains(", 0 folded as one shot; refused"), "{said}");
+    // Once more, once, though the lateral colour may have folded a preview; and
+    // every plane that the first read folded came out the same.
+    let read = PLANES - usize::from(short);
+    for (words, times) in [
+        (format!("{read} planes once more"), 1),
+        (
+            format!("all {read} planes came out as in the first read"),
+            1,
+        ),
+    ] {
+        assert_eq!(said.matches(&words).count(), times, "{words}: {said}");
+    }
+    let mask = std::fs::metadata(stack.root.join("form/master.pits-mask.tiff")).unwrap();
+    assert!(mask.len() > (2 * (w / 2) * (h / 2)) as u64);
+    let whole = floats(&kept.join("whole.f32"));
+    assert_eq!(whole.len(), 12 * (w / 2) * (h / 2));
+    let (light, told) = stack.fold("fold-form", &kept, &[HAZE, PITS]);
+    let acts = told["processor"]["pits"]["acts"].as_f64().unwrap();
+    let (differ, most) = apart(light.iter(), whole.iter());
+    println!(
+        "form: {differ} values differ, by {most} DN; it acts on {:.2} %",
+        100.0 * acts
+    );
+    assert_eq!(differ, 0, "{most} DN");
+    assert!(acts >= 0.001, "{acts}");
+
+    // It can fail: today's merge of the same planes is another picture.
+    let (today, _) = stack.fold("fold-today", &kept, &[HAZE]);
+    let (_, most) = apart(today.iter(), whole.iter());
+    println!("today against the form: {most} DN at most");
+    assert!(most > 1.0, "{most} DN");
+
+    // Without the switch the render is today's, and the planes are the same.
+    let (plain, said) = stack.render("today", &place, &[]);
+    assert!(!said.contains("second read"), "{said}");
+    let (differ, _) = apart(today.iter(), floats(&plain.join("whole.f32")).iter());
+    assert_eq!(differ, 0);
+    let planes = |kept: &Path| std::fs::read(kept.join("planes.bin")).unwrap();
+    assert!(planes(&kept) == planes(&plain));
+    form
+}
+
+/// A window inside a larger picture, as real ones are: at the place asked for its
+/// light is the whole render's but for what the cut edge spoils. Hundreds of
+/// megabytes: run by hand, `PITS_WHOLE_PROGRAM` naming a release build.
+#[test]
+#[ignore = "by hand: 1.6 GB of made shots"]
+fn a_window_inside_the_picture_makes_the_same_light_at_its_place() {
+    let (w, h) = (2816, 2560);
+    let stack = Stack::made("inside", w, h, false);
+    // A floor with its glint, far from every edge.
+    let place = [1536usize, 1160, 320, 320];
+    let text = place.map(|n| n.to_string()).join(",");
+    for (name, more, sets) in [
+        ("today", &[][..], &[HAZE][..]),
+        ("form", &[PITS][..], &[HAZE, PITS][..]),
+    ] {
+        let (kept, _) = stack.render(name, &text, more);
+        let head = std::fs::read(kept.join("window.json")).unwrap();
+        let head: Value = serde_json::from_slice(&head).unwrap();
+        let rect: Vec<usize> = (0..4)
+            .map(|i| head["rect"][i].as_u64().unwrap() as usize)
+            .collect();
+        assert!(rect[0] > 0 && rect[1] > 0 && rect[2] < w / 2 && rect[3] < h / 2);
+        let whole = floats(&kept.join("whole.f32"));
+        let (light, told) = stack.fold(&format!("fold-{name}"), &kept, sets);
+        let n = rect[2] * rect[3];
+        let inside = |i: &usize| {
+            let (x, y) = (rect[0] + i % n % rect[2], rect[1] + i % n / rect[2]);
+            let within =
+                |at: usize, from: usize, len: usize| (from / 2..(from + len) / 2).contains(&at);
+            within(x, place[0], place[2]) && within(y, place[1], place[3])
+        };
+        let at = |v: &[f32]| -> Vec<f32> { (0..12 * n).filter(inside).map(|i| v[i]).collect() };
+        let (differ, most) = apart(at(&light).iter(), at(&whole).iter());
+        println!(
+            "{name}: at the place {differ} values differ, by {most} DN at most; {rect:?}; {}",
+            told["processor"]["pits"]
+        );
+        assert!(most <= 1.0, "{name}: {most} DN");
+    }
+}
+
+/// What the second read was not looked at with stops the program before a shot is
+/// read; the card's fold, asked for or left to the program, is not passed over.
+#[test]
+fn a_render_it_cannot_follow_is_not_begun() {
+    let stack = Stack::made("refused", 640, 512, false);
+    let map = stack.map.to_string_lossy().into_owned();
+    let dir = stack.dir.to_string_lossy().into_owned();
+    let to = |name: &str| stack.root.join(name).to_string_lossy().into_owned();
+    let (out, more) = (to("out.tiff"), to("map.tiff"));
+    let cases: [(&[(&str, &str)], &[&str], &str); 6] = [
+        (&[("STREHL_GPU_FOLD", "auto")], &[], "STREHL_GPU_FOLD=off"),
+        (&[("STREHL_GPU_FOLD", "on")], &[], "STREHL_GPU_FOLD=off"),
+        (&[(HAZE.0, "off")], &[], "relative-contrast"),
+        (&[], &["--confidence-map", &more], "--confidence-map"),
+        (&[("STREHL_PLACEMENT_CHECK", "on")], &[], "PLACEMENT_CHECK"),
+        (&[("STREHL_GUIDE_TONE", "on")], &[], "STREHL_GUIDE_TONE"),
+    ];
+    for (switches, args, says) in cases {
+        let mut all = RECIPE.to_vec();
+        all.extend([PITS, ("STREHL_WARPMAP", map.as_str())]);
+        all.extend(switches);
+        let line = ["stack", &dir, "--merge", "pyramid", "--srgb", "--out", &out];
+        let (well, said) = run(&stack.root, &all, &[&line[..], args].concat());
+        assert!(!well && said.contains(says), "{says}: {said}");
+        assert!(said.contains("STREHL_PYRAMID_PITS=two-reads"), "{said}");
+        assert!(!said.contains("the merge ---"), "{said}");
+        assert!(!Path::new(&out).exists());
+    }
+}
