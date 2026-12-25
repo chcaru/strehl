@@ -183,12 +183,20 @@ struct Shots {
     /// both show, so that one can be measured against the other; on the second the
     /// third of a second clips. No glint of the stack needs the thirtieth.
     plates: bool,
+    /// The thirtieth alone beside the long exposure, and clipped light at the top
+    /// of the camera's fourteen bits, as its files have it.
+    far: bool,
 }
 
 impl Shots {
     const PLAIN: Self = Self {
         short: false,
         plates: false,
+        far: false,
+    };
+    const FAR: Self = Self {
+        far: true,
+        ..Self::SHORT
     };
     const SHORT: Self = Self {
         short: true,
@@ -213,11 +221,13 @@ fn capture(root: &Path, w: usize, h: usize, shots: Shots) -> (PathBuf, PathBuf) 
     let mut firsts = Vec::new();
     let (all_w, all_h) = (w + 2 * MARGIN, h + 2 * MARGIN);
     let light_w = all_w + 2;
+    let top = if shots.far { 16383.0 } else { 15360.0 };
     let seconds = |code: u64| (code >> 16) as f32 / (code & 0xffff) as f32;
     let mut shot = 0;
     for j in 0..PLANES {
         let light = scene(j, light_w, all_h + 2, shots.plates);
-        for shutter in [BASE].iter().chain(SHORT.iter().filter(|_| short)) {
+        let beside = &SHORT[usize::from(shots.far)..];
+        for shutter in [BASE].iter().chain(beside.iter().filter(|_| short)) {
             let gain = seconds(*shutter) / seconds(BASE);
             let mut files = Vec::new();
             for (k, (dx, dy)) in MOVED.into_iter().enumerate() {
@@ -228,7 +238,7 @@ fn capture(root: &Path, w: usize, h: usize, shots: Shots) -> (PathBuf, PathBuf) 
                         let v = gain * light[(i / all_w + dy) * light_w + i % all_w + dx];
                         // The camera's own noise at that gain.
                         let v = v + (1.78 + 0.404 * v).sqrt() * draw(100 + shot, i);
-                        (v + BLACK).round().clamp(0.0, 15360.0) as u16
+                        (v + BLACK).round().clamp(0.0, top) as u16
                     })
                     .collect();
                 let name = format!("shot-{shot:04}.ARW");
@@ -702,9 +712,7 @@ fn a_render_it_cannot_follow_is_not_begun() {
 /// Plane `GLINT` of a made stack joined over a tile and more, by `strehl shots
 /// --joined` with `STREHL_HIGHLIGHT_EDGE` at `edge`: the plane, the same without
 /// its shorter exposures, what each sample lies near (`near-*.u8`), and the
-/// engine's counts beside a bright sample (how many, under, over). The made shots
-/// clip at the camera's white level, under the container's top, so the engine counts
-/// their clipped samples among those on the ramp.
+/// engine's counts beside a clipped sample (how many, under, over).
 fn joined(stack: &Stack, edge: &str) -> ([Vec<f32>; 2], Vec<u8>, [u64; 3]) {
     let out = stack.root.join(format!("joined-{edge}"));
     let path = |p: &Path| p.to_string_lossy().into_owned();
@@ -731,19 +739,18 @@ fn joined(stack: &Stack, edge: &str) -> ([Vec<f32>; 2], Vec<u8>, [u64; 3]) {
     let told: Value =
         serde_json::from_slice(&std::fs::read(out.join("shots.json")).unwrap()).unwrap();
     let told = &told["joined"]["told"][0];
-    let count = [0, 1, 2].map(|k| told["ramp"][k].as_u64().unwrap());
-    assert_eq!(told["near"], 0);
+    let count = ["near", "under", "over"].map(|k| told[k].as_u64().unwrap());
     let light = ["joined-8.f32", "base-8.f32"].map(|n| floats(&out.join(n)));
     (light, std::fs::read(out.join("near-8.u8")).unwrap(), count)
 }
 
 /// `STREHL_HIGHLIGHT_EDGE=long` on the made glints beside their dark floors. Today
-/// samples beside a bright one lie under and over all that the shots hold there;
+/// samples beside a clipped one lie under and over all that the shots hold there;
 /// kept to the long exposure none does. Every glint keeps its peak, and what lies
 /// away from a bright sample its bits.
 #[test]
 fn a_dark_site_beside_a_glint_keeps_the_long_exposure() {
-    let stack = Stack::made("edge", SMALL.0, SMALL.1, Shots::SHORT);
+    let stack = Stack::made("edge", SMALL.0, SMALL.1, Shots::FAR);
     let ([today, alone], near, [n, under, over]) = joined(&stack, "off");
     let ([mended, again], _, [m, less, more]) = joined(&stack, "long");
     println!("near {n}: under {under}, over {over}; kept to the long exposure {less}, {more}");

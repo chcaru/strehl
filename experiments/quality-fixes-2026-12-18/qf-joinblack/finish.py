@@ -1,0 +1,85 @@
+"""Folds of the two windows with the haze rule on, and finished crops at the owner's settings.
+    python -B finish.py fold <scarab|scarab-long>        one fold on the card, under the lock
+    python -B finish.py crops                            today and the mend, one framing: crops/finished-*.png, eye/3x-*.png
+The finished picture of today is the chosen master (haze rule, glint ring, strikes) through the owner's Develop file. The mend's is the same master with the two folds' difference put into its light: what comes after the merge (glint layer, restoration) is today's in both."""
+import json
+import os
+import pathlib
+import sys
+
+import numpy as np
+
+HERE = pathlib.Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[3] / 'scripts'))
+G = pathlib.Path('G:/strehl-work/qf-joinblack')
+WINDOWS = {'scarab': 'G:/strehl-work/qf-pitfit/judge/store/scarab', 'scarab-long': str(G / 'judge/store/scarab-long')}
+CORNER = (3584, 3916)                                                              # of the kept rectangle, upright, master px
+PROGRAM = os.environ.setdefault('BENCH_PROGRAM', str(G / 'bin/strehl-m5.exe'))
+os.environ.setdefault('BENCH_STORE', str(G / 'store'))
+# x, y: the middle, upright; what is there
+PLACES = {(4500, 4720): 'the black pixels', (4484, 5320): 'pits', (4290, 4640): 'pits'}
+
+
+def fold(name):
+    from bench import render
+    import shutil
+    out = G / 'folds' / name
+    shutil.rmtree(out, ignore_errors=True)
+    filled = json.loads((pathlib.Path(WINDOWS[name]) / 'window.json').read_text())['build']
+    seen = render.run('fold-' + name, render.START_GB, [PROGRAM, 'window', WINDOWS[name], '--on', 'card', '--out', str(out), '--filled-by', filled,
+                                                        '--set', 'STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast'], env=dict(os.environ))
+    print(name, 'exit', seen['exit'], 'peak commit', seen['peak_private_gb'])
+
+
+def light(name):
+    about = json.loads((G / 'folds' / name / 'fold.json').read_text())
+    w, h = about['size']
+    planes = np.fromfile(G / 'folds' / name / 'light-card.f32', '<f4').reshape(-1, h, w)
+    out = np.empty((2 * h, 2 * w, 3), np.float32)
+    for p, (dx, dy, c) in zip(planes, about['sites']):
+        out[dy::2, dx::2, c] = p
+    return np.rot90(out)
+
+
+def crops(half=64):
+    import cv2
+    from bench import look, stack
+    S = stack('green-scarab')
+    today, mend = light('scarab'), light('scarab-long')
+    apart = mend - today
+    # The master's units against the fold's, over the middle of the window, where nothing glints.
+    x0, y0 = CORNER
+    n = 300
+    at = (slice(y0 + n, y0 + today.shape[0] - n, 3), slice(x0 + n, x0 + today.shape[1] - n, 3))
+    a, b = today[n:-n:3, n:-n:3].reshape(-1, 3), np.asarray(S.light[at[0], at[1]], np.float32).reshape(-1, 3)
+    calm = (a.max(1) < 4000) & (a.min(1) > 20)
+    m, *_ = np.linalg.lstsq(a[calm], b[calm], rcond=None)
+    left = b[calm] - a[calm] @ m
+    print('master against fold: matrix', np.round(m * 1e5, 3).tolist(), 'left over, share of the light: %.3f' % (np.abs(left).mean() / b[calm].mean()))
+    whole = {'n': 0}
+
+    def mended(p):
+        x, y = p.at
+        h, w = p.light.shape[:2]
+        out = np.array(p.light)
+        X, Y = np.clip([x - x0, x + w - x0], 0, apart.shape[1]), np.clip([y - y0, y + h - y0], 0, apart.shape[0])
+        if X[1] > X[0] and Y[1] > Y[0]:
+            box = (slice(Y[0] + y0 - y, Y[1] + y0 - y), slice(X[0] + x0 - x, X[1] + x0 - x))
+            out[box] = np.maximum(out[box] + apart[Y[0]:Y[1], X[0]:X[1]] @ m, 0)
+        return out
+    places = [p for p in PLACES]
+    sheet = look([S, mended], at=places, size=2 * half)
+    print(sheet.said, sheet.kinds)
+    (HERE.parent / 'crops').mkdir(exist_ok=True)
+    (G / 'eye').mkdir(exist_ok=True)
+    for (x, y), pair in zip(places, sheet.arrays):
+        pair = [np.asarray(v) for v in pair]
+        print((x, y), [v.shape for v in pair], [v.dtype for v in pair])
+        v = [np.asarray(a, np.uint8) if a.dtype == np.uint8 else (np.asarray(a) / 257).round().astype(np.uint8) for a in pair]
+        gap = np.full((v[0].shape[0], 6, 3), 90, np.uint8)
+        cv2.imwrite(str(HERE.parent / 'crops' / ('finished-%d-%d.png' % (x, y))), np.hstack([v[0], gap, v[1]])[..., ::-1])
+        big = [a.repeat(3, 0).repeat(3, 1) for a in v]
+        cv2.imwrite(str(G / 'eye' / ('3x-%d-%d.png' % (x, y))), np.hstack([big[0], gap.repeat(3, 0), big[1]])[..., ::-1])
+
+
+fold(sys.argv[2]) if sys.argv[1] == 'fold' else crops()

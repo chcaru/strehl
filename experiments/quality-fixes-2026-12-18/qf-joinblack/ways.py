@@ -7,7 +7,7 @@ from made_again import *
 rng = np.random.default_rng
 
 
-def made(seed=1, shift=(.22, .10), ratio=80., size=5, blur=.8, light=1e5):
+def made(seed=1, shift=(.22, .10), ratio=80., size=5, blur=.8, light=1e5, texture=0.):
     """A Plane of made shots: ground 60 DN with grain, one glint, four shots at 1 and four at 1/80."""
     n, r = 64, rng(seed)
     P = Plane.__new__(Plane)
@@ -19,7 +19,8 @@ def made(seed=1, shift=(.22, .10), ratio=80., size=5, blur=.8, light=1e5):
     def scene(x, y, c):
         g = 60 + sum(a * np.sin(u * x + v * y + f) for u, v, f, a in waves) * .5
         d = np.hypot(x - cx, y - cy)
-        return ink[c] * (g + light / (1 + np.exp(np.clip((d - size / 2) / (blur / 2.2), -40, 40))))
+        fine = 1 + texture * sum(np.sin(u * x * 1.4 + v * y * 1.4 + f) for u, v, f, _ in waves[:6]) / 6 ** .5
+        return ink[c] * (g + light * fine / (1 + np.exp(np.clip((d - size / 2) / (blur / 2.2), -40, 40))))
     P.truth = lambda p, x, y: scene(x, y, P.sites[p][2])
     off, res = [[0, 0], [0, -1], [1, -1], [1, 0]], [[0, 0], [.10, .01], [.035, .03], [.13, .11]]
     y, x = np.mgrid[0:2 * n, 0:2 * n]
