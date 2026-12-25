@@ -1,0 +1,20 @@
+answers = "One side is darker or duller than the other."
+also = ["uneven", "lopsided", "half in shadow"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/cyphogastra/code/looks.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+places = ["seam"]
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "one wing case evened towards the other"

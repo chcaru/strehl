@@ -1,0 +1,14 @@
+OK    nothing replaced: card and processor give the same bytes
+OK    whole-wasm: the engine's own vote written out gives the engine's bytes
+OK    whole-dll: the engine's own vote written out gives the engine's bytes
+OK    twin: the engine's own vote written out gives the engine's bytes
+OK    near-wasm: the same bytes as the card with near.wgsl
+OK    near-dll: the same bytes as the card with near.wgsl
+OK    near: the picture differs from today, at 78.9 % of the places
+      share of places whose leading plane is over 4 planes off the table, sizes 0 to 3: today 14.0 27.3 30.6 25.7 ; near 0.0 0.0 30.6 25.7
+OK    near: no far plane leads at sizes 0 and 1, where the rule acts
+OK    near: sizes 2 and 3 have the planes they had
+OK    hull: nowhere darker than today, lighter at 44.0 % of the places
+OK    hull, table 24 planes off: lighter at 89.1 %, by a mean of 101.770 DN against 17.998
+OK    near, table 24 planes off: another picture (the table is read)
+OK    script: just the 91 planes of 131 that it asks for
