@@ -31,6 +31,8 @@ pub(super) struct AgentState {
     /// those that came after it.
     pub(super) waits: Option<signed::Waiting>,
     pub(super) held: VecDeque<IncomingRequest>,
+    /// An export that waits for what stands to be shown.
+    pub(super) export: Option<IncomingRequest>,
     pub(super) export_since: Option<Instant>,
     suggestions: Vec<(String, String, Option<Region>)>,
     error: Option<String>,
@@ -213,7 +215,7 @@ impl StrehlApp {
             if signed {
                 match self.export_when_shown(incoming) {
                     Some(now) => incoming = now,
-                    None => break,
+                    None => continue, // whoever only looks is answered meanwhile
                 }
                 let (author, why) = (
                     incoming.request.author.clone(),

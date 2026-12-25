@@ -361,3 +361,60 @@ fn a_command_that_was_told_busy_is_not_done_twice() {
         "and now it is a new one"
     );
 }
+
+/// A read while an export waits for a hand at a slider.
+#[test]
+fn a_look_is_answered_while_an_export_waits() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Contrast, 3.0);
+    let door = photo.dir.path().join("door");
+    app.agent.starting = Some(crate::jobs::spawn_task("test-agent-start", move |_| {
+        crate::agent_interface::AgentBridge::start(&door)
+    }));
+    let published = photo.dir.path().join("published.json");
+    app.agent_session_out = Some(published.clone());
+    let until = Instant::now() + Duration::from_secs(20);
+    while !published.exists() && Instant::now() < until {
+        app.poll_agent(&ctx);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let pointer: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&published).unwrap()).unwrap();
+    let session = PathBuf::from(pointer["session"].as_str().unwrap());
+    let ask = |command: C, revision: Option<u64>| {
+        let session = session.clone();
+        std::thread::spawn(move || {
+            let request = crate::agent_interface::AgentRequest {
+                expected_revision: revision,
+                author: Some("agent r".into()),
+                why: None,
+                command,
+            };
+            crate::agent_interface::ask_as_an_agent(&session, request).map_err(|e| e.to_string())
+        })
+    };
+    // A hand holds a slider, and an agent's step from the bench cannot be shown for as long.
+    app.handle_develop_intents(vec![station::DevelopIntent::Adjust(Exposure, -0.5)], 1.0);
+    app.editor.drag = Some(Default::default());
+    photo.agent(|r| r.global.tint = 5.0);
+    let play = |app: &mut StrehlApp, long: u64, done: &dyn Fn() -> bool| {
+        let begun = Instant::now();
+        while !done() && begun.elapsed() < Duration::from_millis(long) {
+            app.poll_agent(&ctx);
+            app.poll_editing(&ctx);
+            app.observe_edits(&ctx);
+            std::thread::sleep(Duration::from_millis(3));
+        }
+        begun.elapsed()
+    };
+    play(&mut app, 2500, &|| false);
+    let look = ask(C::Snapshot {}, None);
+    play(&mut app, 5000, &|| look.is_finished());
+    let revision = look.join().unwrap().unwrap().data["revision"].as_u64();
+    let export = ask(C::ExportTickedPresets {}, revision);
+    play(&mut app, 500, &|| export.is_finished());
+    let look = ask(C::Snapshot {}, None);
+    let took = play(&mut app, 15000, &|| look.is_finished());
+    assert!(took < Duration::from_secs(2), "it waits behind the export");
+}

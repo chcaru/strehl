@@ -74,7 +74,13 @@ impl StrehlApp {
     /// while an export waits for what stands to be shown, those that only read are
     /// answered and the others keep their order.
     pub(in crate::app) fn next_agent_request(&mut self) -> Option<IncomingRequest> {
-        let waits = self.agent.waits.is_some();
+        let export_waits = self.agent.export.as_ref().is_some_and(|export| {
+            self.not_shown_yet() && self.export_may_wait() && !export.is_expired()
+        });
+        if !export_waits && let Some(export) = self.agent.export.take() {
+            return Some(export);
+        }
+        let waits = self.agent.waits.is_some() || export_waits;
         while !waits && let Some(held) = self.agent.held.pop_front() {
             if !held.is_expired() {
                 return Some(held);
@@ -92,6 +98,17 @@ impl StrehlApp {
         }
     }
 
+    /// What stands is not in the picture. A step of the merge opens the photograph
+    /// again, on another master.
+    fn not_shown_yet(&self) -> bool {
+        self.editor.history.is_behind() || self.editor.loading.is_some()
+    }
+
+    fn export_may_wait(&self) -> bool {
+        let since = self.agent.export_since;
+        since.is_none_or(|since| since.elapsed() < AGENT_WAITS)
+    }
+
     /// An export waits, for at most as long as a command, until what an agent did
     /// before is in the picture. `None`: it waits, and comes again.
     pub(in crate::app) fn export_when_shown(
@@ -99,15 +116,13 @@ impl StrehlApp {
         incoming: IncomingRequest,
     ) -> Option<IncomingRequest> {
         let exports = exports(&incoming.request.command);
-        // A step of the merge opens the photograph again, on another master.
-        let behind = self.editor.history.is_behind() || self.editor.loading.is_some();
-        if !exports || !behind {
+        if !exports || !self.not_shown_yet() {
             self.agent.export_since = None;
             return Some(incoming);
         }
-        let since = *self.agent.export_since.get_or_insert_with(Instant::now);
-        if since.elapsed() < AGENT_WAITS && !incoming.is_expired() {
-            self.agent.held.push_front(incoming);
+        self.agent.export_since.get_or_insert_with(Instant::now);
+        if self.export_may_wait() && !incoming.is_expired() {
+            self.agent.export = Some(incoming);
             return None;
         }
         self.agent.export_since = None;
