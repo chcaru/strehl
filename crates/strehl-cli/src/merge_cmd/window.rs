@@ -55,7 +55,7 @@ pub(crate) const QUIET: [&str; 9] = [
 
 /// The switches a kept window can be folded under: all that act between the
 /// placed planes and the merged ones.
-pub(crate) const FOLDABLE: [&str; 15] = [
+pub(crate) const FOLDABLE: [&str; 16] = [
     "STREHL_BAND_NOISE_SCALE",
     "STREHL_ENERGY_LOO",
     "STREHL_ENSEMBLE_N_REF",
@@ -65,6 +65,7 @@ pub(crate) const FOLDABLE: [&str; 15] = [
     "STREHL_NOISE_UNIT_MIN",
     coarse_evidence::ENV,
     strehl_core::pyramid::COARSE_EVIDENCE_CONTRAST_ENV,
+    strehl_core::pyramid::COARSE_EVIDENCE_FINEST_ENV,
     strehl_core::pyramid::ENSEMBLE_ENV,
     strehl_core::pyramid::MEAN_COARSE_ENV,
     strehl_core::pyramid::POOLED_EVIDENCE_ENV,
@@ -671,6 +672,7 @@ pub(crate) unsafe fn set_recipe(args: &WindowArgs) -> Result<()> {
         let (name, off) = stage.off();
         if stage == Stage::Haze {
             recipe.remove(strehl_core::pyramid::COARSE_EVIDENCE_CONTRAST_ENV);
+            recipe.remove(strehl_core::pyramid::COARSE_EVIDENCE_FINEST_ENV);
         }
         recipe.insert(name.to_owned(), off.to_owned());
     }

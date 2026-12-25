@@ -1,0 +1,6 @@
+beetle, calm, 10 cells | noise, % of light, median: today 8.33, rule 9.26, new 10.08 | new over rule: median 1.08, 90 % 1.22, most 1.35 | rule over today: median 1.10, most 1.40
+beetle, busy, 10 cells | noise, % of light, median: today 4.69, rule 4.70, new 4.75 | new over rule: median 1.00, 90 % 1.02, most 1.02 | rule over today: median 1.00, most 1.01
+beetle, every judged, 254 cells | noise, % of light, median: today 6.01, rule 6.18, new 6.56 | new over rule: median 1.02, 90 % 1.16, most 1.64 | rule over today: median 1.01, most 2.86
+scarab, calm, 10 cells | noise, % of light, median: today 3.23, rule 3.24, new 3.57 | new over rule: median 1.00, 90 % 1.05, most 1.33 | rule over today: median 1.00, most 1.03
+scarab, busy, 10 cells | noise, % of light, median: today 2.88, rule 2.89, new 2.85 | new over rule: median 1.01, 90 % 1.01, most 1.03 | rule over today: median 1.00, most 1.02
+scarab, every judged, 193 cells | noise, % of light, median: today 3.37, rule 3.36, new 3.45 | new over rule: median 1.01, 90 % 1.10, most 1.43 | rule over today: median 1.01, most 1.29

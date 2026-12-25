@@ -102,7 +102,15 @@ fn halves_share_one_watch_and_name_the_same_winners() {
 
 #[test]
 fn under_the_rule_the_watch_weighs_what_the_finish_weighs() {
-    for rule in [RelativeEvidence::reviewed(), RelativeEvidence::with_floor()] {
+    let finer = RelativeEvidence {
+        finest: 1,
+        ..RelativeEvidence::with_floor()
+    };
+    for rule in [
+        RelativeEvidence::reviewed(),
+        RelativeEvidence::with_floor(),
+        finer,
+    ] {
         let mut m = merge(Some(rule));
         fold(&mut m, 0..FRAMES, &mut None);
         let mut watch = Some(Box::new(Watch::new(&m)));
@@ -118,7 +126,7 @@ fn under_the_rule_the_watch_weighs_what_the_finish_weighs() {
                 let kept: f64 = (0..=LIVE)
                     .map(|slot| f64::from(gains[slot]) * f64::from(s[slot * each / SLOTS]))
                     .sum();
-                let sum = watch.sum[FINEST + i][j];
+                let sum = watch.sum[rule.finest + i][j];
                 assert!((sum - kept).abs() <= 1e-4 * kept, "{i} {j}: {sum} {kept}");
                 moved += usize::from(gains[TAIL] < 0.5);
             }

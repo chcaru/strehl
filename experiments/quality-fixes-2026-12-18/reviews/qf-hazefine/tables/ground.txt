@@ -1,0 +1,31 @@
+window 2004 x 1800 | least light, 1, 10, 50 %: [ 11.9  13.4 117.2] | most common grain, 1, 10, 50 %: [7.5000000e-02 9.9000000e-02 1.5482748e+04] | today, 1, 10, 50 %: [  8.   11.  107.9]
+outline at common grain 0.3: 472427 px of ground (13.1 % of the window)
+     0 to  20 px in,  76987 px | today 10.697 | NEW: from size 1 -0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0551, up over 1 DN 0.00 %, down 0.00 %
+    20 to  60 px in, 138893 px | today 10.283 | NEW: from size 1 -0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0516, up over 1 DN 0.00 %, down 0.00 %
+    60 to 150 px in, 219240 px | today 11.025 | NEW: from size 1 +0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0552, up over 1 DN 0.00 %, down 0.00 %
+   150 to 900 px in,  37307 px | today 12.762 | NEW: from size 1 -0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0638, up over 1 DN 0.00 %, down 0.00 %
+   squares of 8 px, 7082; own noise 0.206 DN | rule of today: rise over 3 x that at 0, most +0.000 DN; fall 0, most +0.000
+   squares of 8 px, 7082; own noise 0.206 DN | NEW: from size 1: rise over 3 x that at 0, most +0.000 DN; fall 0, most -0.000
+   squares of 8 px, 7082; own noise 0.206 DN | plant: + 0.5 DN: rise over 3 x that at 0, most +0.500 DN; fall 0, most +0.500
+   squares of 8 px, 7082; own noise 0.206 DN | plant: 0.5 % haze: rise over 3 x that at 0, most +0.087 DN; fall 0, most +0.041
+   the square that rises most: upright (5328, 4279)
+outline at common grain 1.0: 515808 px of ground (14.3 % of the window)
+     0 to  20 px in,  79017 px | today 11.058 | NEW: from size 1 +0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0586, up over 1 DN 0.00 %, down 0.00 %
+    20 to  60 px in, 129128 px | today 10.395 | NEW: from size 1 +0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0523, up over 1 DN 0.00 %, down 0.00 %
+    60 to 150 px in, 205821 px | today 10.532 | NEW: from size 1 +0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0527, up over 1 DN 0.00 %, down 0.00 %
+   150 to 900 px in, 101842 px | today 12.208 | NEW: from size 1 +0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0611, up over 1 DN 0.00 %, down 0.00 %
+   squares of 8 px, 7749; own noise 0.224 DN | rule of today: rise over 3 x that at 0, most +0.000 DN; fall 0, most +0.000
+   squares of 8 px, 7749; own noise 0.224 DN | NEW: from size 1: rise over 3 x that at 0, most +0.001 DN; fall 0, most -0.000
+   squares of 8 px, 7749; own noise 0.224 DN | plant: + 0.5 DN: rise over 3 x that at 0, most +0.500 DN; fall 0, most +0.500
+   squares of 8 px, 7749; own noise 0.224 DN | plant: 0.5 % haze: rise over 3 x that at 0, most +0.102 DN; fall 0, most +0.041
+   the square that rises most: upright (4888, 3991)
+outline at common grain 5.0: 567049 px of ground (15.7 % of the window)
+     0 to  20 px in,  87209 px | today 13.314 | NEW: from size 1 -0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0733, up over 1 DN 0.00 %, down 0.00 %
+    20 to  60 px in, 136748 px | today 10.528 | NEW: from size 1 +0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0532, up over 1 DN 0.00 %, down 0.00 %
+    60 to 150 px in, 223760 px | today 10.441 | NEW: from size 1 +0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0523, up over 1 DN 0.00 %, down 0.00 %
+   150 to 900 px in, 119332 px | today 12.010 | NEW: from size 1 +0.0000, up over 1 DN 0.00 %, down 0.00 % | plant: + 0.5 DN +0.5000, up over 1 DN 0.00 %, down 0.00 % | plant: 0.5 % haze +0.0600, up over 1 DN 0.00 %, down 0.00 %
+   squares of 8 px, 8512; own noise 0.245 DN | rule of today: rise over 3 x that at 0, most +0.000 DN; fall 0, most +0.000
+   squares of 8 px, 8512; own noise 0.245 DN | NEW: from size 1: rise over 3 x that at 0, most +0.185 DN; fall 0, most -0.034
+   squares of 8 px, 8512; own noise 0.245 DN | plant: + 0.5 DN: rise over 3 x that at 0, most +0.500 DN; fall 0, most +0.500
+   squares of 8 px, 8512; own noise 0.245 DN | plant: 0.5 % haze: rise over 3 x that at 0, most +0.462 DN; fall 0, most +0.041
+   the square that rises most: upright (4752, 5015)

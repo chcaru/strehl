@@ -1,0 +1,6 @@
+lit px of the animal at 0
+dragonfly   today 508077 px ; reach 3134 px ; broad 270 px ; flat 1398 px
+crossed     today 22663 px ; reach 879 px ; broad 195 px ; flat 1526 px
+sternocera  today 22600 px ; reach 1025 px ; broad 1754 px ; flat 8320 px
+scarab      today 1557 px ; reach 176 px ; broad 11 px ; flat 161 px
+lanternfly  today 0 px ; reach 0 px ; broad 0 px ; flat 0 px

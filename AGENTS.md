@@ -26,6 +26,19 @@ For scripted desktop work, use [the local control interface](docs/desktop-contro
 and `scripts/strehl-control.py`. Use the helper's `screenshot` command for
 offscreen UI checks; do not drive the application with Computer Use.
 
+**Working on a photograph: the toolbox.** In this folder type `python scripts/bench`:
+every call on one screen. `python scripts/bench "take a crumb off an eye"` names the
+nearest calls, and the way by hand for one that is not built. Once in each shell, set
+`BENCH_PROGRAM` to a strehl built from this source (`cargo build --locked --release -p
+strehl-cli --bin strehl` puts it in `target/release`; it needs NASM, and in a sparse
+checkout first `git sparse-checkout add third-party experiments/native-gpu-gather`) and
+`BENCH_STORE` to a folder that exists, with about 7 GB of room a place. Then, in a
+script run from here: `import sys; sys.path.insert(0, 'scripts'); from bench import *`;
+`w = window(folder, at=(x, y))` opens one place of a stack, and `fold(w)` merges it
+again. Search there before you write a tool. Seven things cannot be taken back, among
+them deleted shots, anything sent out and a file written over: read `python
+scripts/bench guards` first.
+
 Historical citations to **AGENTS rule N** resolve to
 [engineering-ledger.md](docs/agents/engineering-ledger.md) at `#rule-N`, including
 `#rule-31b`. Original numbers, amendments and retractions remain there. Read the
