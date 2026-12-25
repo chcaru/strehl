@@ -1,0 +1,31 @@
+answers = "Every bright scale, flake or glint as a thing with size, light and colour: to count, dim or pick."
+also = ["select", "count scales"]
+kind = "tool"
+form = "python"
+station = "picture"
+unsure = "It finds nothing dark."
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-3/material/tree.py"
+author = "own agent"
+first = "weevil"
+
+[[ran]]
+subject = "weevil"
+mark = "eaad"
+result = "carried"
+helped = "scales counted and turned"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "carried"
+helped = "the specks of a wing"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "taken out"
+harmed = "picking dust also took the eye, hairs and pits"
+why = "dust looks like hairs to it"

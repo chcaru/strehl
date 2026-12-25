@@ -1,0 +1,51 @@
+answers = "Mirrors and metal that turn pale, washed out or like plaster when they get bright."
+also = ["blown colour", "faded"]
+kind = "tool"
+form = "python"
+station = "picture"
+takes = "the level of a part, and its hue"
+gives = "a lower level where the hue would pale"
+unsure = "It changes the order of lightness between hues, on purpose."
+fails_on = "made, harm(): scales with pale sparks, whose sparks sink further than the scales"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/cyphogastra/code/grade.py"
+author = "own agent"
+first = "Cyphogastra"
+hash = "f6a2202abdcb5c4d"
+
+[needs]
+margin = 416
+tools = ["split 4949723ccef4caf2"]
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "rose and gold mirrors kept their colour"
+
+[[ran]]
+subject = "butterfly"
+mark = "92fc"
+result = "taken out"
+harmed = "wing scales lost their shine and looked like paint"
+why = "yellow metal turned to ochre"
+by = "another own agent"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+harmed = "with a white far under the light that is shown, the sheen of the wing went dull"
+what = "white 0.5"
+did = "on 360,000 pixels: 9.1 % moved, in the middle by -1.17 stops, from -4.6 to -0.0; 0.0 % went to black"
+text = "f6a2202abdcb5c4d"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "tried"
+what = "white 13.44"
+did = "on 360,000 pixels: 0.8 % moved, in the middle by -0.24 stops, from -0.7 to -0.0; 0.0 % went to black"
+text = "f6a2202abdcb5c4d"

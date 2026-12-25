@@ -1,0 +1,18 @@
+answers = "A coloured or flat patch with a hard edge that the merge left in dark skin."
+also = ["green patch", "blotch"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/sternocera/code/mend.py"
+author = "own agent"
+first = "black jewel beetle"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
+helped = "green patches took the light of the shell beside them"
+harmed = "dark blots where a better master had no fault"

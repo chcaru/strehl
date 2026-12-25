@@ -1,0 +1,20 @@
+answers = "A torn, bent or badly posed part, laid anew along its joints."
+also = ["missing leg", "broken", "pose"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/synthetic/lay.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+places = ["joints"]
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "six legs and a foot"

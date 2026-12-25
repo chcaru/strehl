@@ -1,0 +1,22 @@
+answers = "What is wrong anywhere in the finished picture, and what would I have missed?"
+also = ["inspect", "check", "missed"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/invent-agent/code/tiles.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[state]
+word = "gone up"
+why = "It is an argument of look: look(S, at='all', plant=24)."
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "most planted faults found"
+harmed = "it found no fault that was a change of light"
