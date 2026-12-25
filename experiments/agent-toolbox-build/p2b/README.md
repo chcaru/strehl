@@ -306,9 +306,9 @@ them, with that record's marks; `<picture>.made.toml` and `<picture>.recipe.toml
 copies. It says too which picture lay there before. No path is written. Every earlier step stands, and
 the settings are the same.
 
-**Who says that it is the same photograph.** The bench, with `merged_again(S)` in `bench.history`, if the
-record beside the picture names this very picture; whoever rendered it knows. Without such a record only
-the person, by the button under the notice: "Same photograph, merged again". A held place
+**Who says that it is the same photograph.** The bench, with `merged_again(S)` in `bench.history`, if
+the record beside the picture names this very picture; whoever rendered it knows. Without such a
+record only the person, by the button under the notice: "Same photograph, merged again". A held place
 refuses an agent here as elsewhere. An open window sees either within a second.
 
 **Its undo** asks for the picture of the merge before it. If a file with the same content lies in the
@@ -329,17 +329,18 @@ picture is not what the steps say. The answer to a call of the bench says the sa
 | three masters under one name | `a_photograph_merged_again_and_again_knows_its_masters` |
 
 **Marks.** The desktop refuses to export a marked picture, by the record beside the photograph's name.
-Going back to an earlier master would have asked the record of the newest one, and a mark would have been
-lost. Now the file that is shown is asked for its own record, and the merge step for the marks it kept.
+Going back to an earlier master would have asked the record of the newest one, and a mark would have
+been lost. Now the file that is shown is asked for its own record, and the merge step for the marks it
+kept.
 
 Before: the history was refused, undo was the list of 64, and an agent's export was refused (the
 review's r5). All masters and records here are made ones; **no merge was run**.
 
-**In a running desktop** (`exercise.py`, part 5; made pictures, the second 0.4 times as bright). The open
-window took the step in by itself. The brightest value of an agent's export was 57 on the new master and
-144 when the merge was taken back; with the old file gone the export was refused in the words above. An
-export asked at the moment when the window opens the photograph again may hear "Workspace changed": the
-agent looks afresh and asks again, as with every command. The two notices:
+**In a running desktop** (`exercise.py`, part 5; made pictures, the second 0.4 times as bright). The
+open window took the step in by itself. The brightest value of an agent's export was 57 on the new
+master and 144 when the merge was taken back; with the old file gone the export was refused in the
+words above. An export asked at the moment when the window opens the photograph again may hear
+"Workspace changed": the agent looks afresh and asks again, as with every command. The two notices:
 
 ![Merged again, and taken back](merged-again.png)
 
@@ -349,13 +350,14 @@ is not made again from its frozen recipe, and nothing keeps the old master when 
 A render that wants its undo leaves the old one in the folder under another name. A master of another
 size than the last is not shown, and a notice says so.
 
-**Known.** The marks of the very first master, made before any merge step, are only in its own record: if
-the file is kept and `<picture>.made.toml` is not kept with it, nobody can tell them. The bench develops
-the file under the photograph's name, whatever is off; its answers say when the steps ask for another.
-Under a limit of the person's a merge counts as not declared, as every step does whose marks are not words
-of that list, so an agent exports nothing until the person lifts the limit. With `master.tiff` in the folder the window reads that one; an earlier master is found among
-the pictures by the photograph's own file (`result.tiff` under another name), and is then read itself.
-What the person changed while the history was refused becomes one step, "changed in another Strehl".
+**Known.** The marks of the very first master, made before any merge step, are only in its own record:
+if the file is kept and `<picture>.made.toml` is not kept with it, nobody can tell them. The bench
+develops the file under the photograph's name, whatever is off; its answers say when the steps ask for
+another. Under a limit of the person's a merge counts as not declared, as every step does whose marks
+are not words of that list, so an agent exports nothing until the person lifts the limit. With
+`master.tiff` in the folder the window reads that one; an earlier master is found among the pictures
+by the photograph's own file (`result.tiff` under another name), and is then read itself. What the
+person changed while the history was refused becomes one step, "changed in another Strehl".
 
 ### The suites, and the setting off once more (MEASURED)
 
@@ -368,13 +370,13 @@ What the person changed while the history was refused becomes one step, "changed
 | `test-check-history-smoothness.py`, `test-check-smoothness.py`, `test-display-performance.py` | passed |
 | `exercise.py`, all five parts | ended 0 |
 
-**Setting off**, the reviewer's `desk.py off`, against the build before part b: after each of 13 commands
-the same settings; the same files, exports and names in the snapshot, byte for byte; a foreign history
-file beside the photograph is left as it was.
+**Setting off**, the reviewer's `desk.py off`, against the build before part b: after each of 13
+commands the same settings; the same files, exports and names in the snapshot, byte for byte; a
+foreign history file beside the photograph is left as it was.
 
-**By chance** `workspace_history::evidence_tests::a_run_reopens_with_its_stack_maps_...` failed once in this
-round, and not again: its scratch folder is named by the process and the time alone. It is not of this
-part, and was left.
+**By chance** `workspace_history::evidence_tests::a_run_reopens_with_its_stack_maps_...` failed once
+in this round, and not again: its scratch folder is named by the process and the time alone. It is not
+of this part, and was left.
 
 ## Owed
 
@@ -382,8 +384,8 @@ part, and was left.
 
 - B1. Done in the second round.
 - B2. Done in the second round.
-- B3. Done in the second round, but for a render that sends its settings to a new place: `copy_to` is not
-  called there.
+- B3. Done in the second round, but for a render that sends its settings to a new place: `copy_to` is
+  not called there.
 - B4. Done in the second round.
 
 **The installed build beside this one.** "Neither candidate 26 nor 27 has the stop for settings, so they
