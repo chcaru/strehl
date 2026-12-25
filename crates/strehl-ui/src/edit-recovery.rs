@@ -173,7 +173,9 @@ impl EditorState {
     /// Closing is safe once the exact current recipe is saved either beside
     /// its photograph or in application-state recovery. If both fail, refuse.
     pub fn ensure_saved_on_close(&mut self) -> anyhow::Result<()> {
-        if let Err(primary) = self.flush() {
+        let saved = self.flush();
+        self.note_unread_settings();
+        if let Err(primary) = saved {
             self.retain_current_recipe();
             self.persist_recoveries().with_context(|| {
                 format!("Photo edits could not be saved ({primary:#}); recovery also failed")

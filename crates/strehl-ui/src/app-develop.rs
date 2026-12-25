@@ -499,6 +499,8 @@ impl StrehlApp {
             Some("Open a completed photograph first")
         } else if self.editor.loading.is_some() || self.editor.path != self.result {
             Some("Wait for the photograph to finish opening")
+        } else if self.editor.shown_without_settings() {
+            Some(crate::edit_workspace::unread::UNREAD_BLOCKER)
         } else if self.editor.exporting.is_some() {
             Some("Wait for the current export to finish")
         } else if self.photo_history_busy() {
@@ -591,6 +593,7 @@ impl StrehlApp {
                 self.start_adaptive_parameters(amount, AdaptiveIntent::Balance, parameters, false)?;
             }
             DevelopIntent::SetLookAmount(amount) => {
+                self.editor.refuse_unread_settings("not changed")?;
                 let before = self.editor.recipe.clone();
                 self.set_spatial_amount(*amount)?;
                 if self.editor.recipe != before {
@@ -601,6 +604,7 @@ impl StrehlApp {
                 self.editor.develop.tool = station::DevelopTool::WhiteBalance;
             }
             DevelopIntent::SampleNeutral(uv) => {
+                self.editor.refuse_unread_settings("not changed")?;
                 let pick = self
                     .editor
                     .loaded
@@ -1160,7 +1164,7 @@ impl StrehlApp {
         let current = self.editor.path.as_ref() == Some(&repair.document);
         // Edits made during the re-stack travel with the photograph; repairs
         // painted meanwhile stay pending against the new master.
-        let recipe = if current {
+        let recipe = if current && !self.editor.shown_without_settings() {
             self.editor.commit_edit();
             self.editor.recipe.clone()
         } else {
@@ -1944,6 +1948,7 @@ impl StrehlApp {
             self.export_pane.station.batch.is_none(),
             "An export batch is already running"
         );
+        self.editor.refuse_unread_settings("not exported")?;
         if let Some(photo) = &self.editor.path {
             strehl_cli::recipe_run::refuse_without_marks(photo)?;
         }

@@ -3,6 +3,9 @@
 //! open by another program. Nothing is exported and nothing goes over it.
 use super::*;
 
+#[path = "app-unread-settings-ways-tests.rs"]
+mod ways;
+
 /// A photograph on disk, and beside it the settings a person made.
 struct Photo {
     dir: tempfile::TempDir,
@@ -130,7 +133,9 @@ fn held_open(path: &Path) -> std::fs::File {
 /// program's handle; it is let go after the exports, before the slider.
 fn faults(photo: &Photo, hold: Option<std::fs::File>) -> Vec<String> {
     let mut faults = Vec::new();
-    let before = hold.is_none().then(|| std::fs::read(&photo.settings).unwrap());
+    let before = hold
+        .is_none()
+        .then(|| std::fs::read(&photo.settings).unwrap());
     let ctx = context();
     let folder = photo.dir.path().join("exports");
     let mut app = photo.open(&ctx);

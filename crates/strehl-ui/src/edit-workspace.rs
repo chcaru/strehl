@@ -20,6 +20,8 @@ pub(crate) mod plate;
 mod recovery;
 #[path = "edit-regions.rs"]
 mod regions;
+#[path = "edit-unread-settings.rs"]
+pub(crate) mod unread;
 
 pub(crate) struct LoadedPhoto {
     pub coverage: Option<Arc<crate::photo_coverage::Coverage>>,
@@ -62,6 +64,9 @@ pub(crate) struct SpotsLoad {
     pub held: Option<String>,
     /// Held dots that can be moved aside (orphans, another size): how many.
     pub held_count: Option<usize>,
+    /// Why the settings file these belong to could not be read; only the
+    /// dots' finding carries it (lane qf-settings-stop).
+    pub edits_unread: Option<String>,
 }
 
 /// Each edits file's dots basis, shared with the save worker.
@@ -226,6 +231,10 @@ pub(crate) struct EditorState {
     /// The key areas' file is held, the same way; the tool's words (lane
     /// qf-keyarea).
     pub(crate) key_areas_held: Option<String>,
+    /// The photograph's settings file could not be read (lane
+    /// qf-settings-stop), as `unread_files` has it.
+    pub(crate) settings_unread: Option<unread::UnreadSettings>,
+    unread_files: unread::UnreadFiles,
     /// The crop an older build left beside the plate, once a new frame took
     /// it: the tool says so until it is put away.
     dropped_crop: Option<strehl_edit::Crop>,
@@ -399,7 +408,9 @@ impl EditorState {
         let ground_largest_only = self.ground_largest_only;
         let capture_outline = self.capture_outline.take();
         let spot_bases = Arc::clone(&self.spot_bases);
+        let unread_files = Arc::clone(&self.unread_files);
         *self = Self {
+            unread_files,
             capture_outline,
             ground_largest_only,
             spot_bases,
@@ -440,7 +451,12 @@ impl EditorState {
             && self.saved_revision != Some(self.revision)
             && let Some(path) = self.path.clone()
         {
-            save_recipe_for(&self.spot_bases, &recipe_path(&path), &self.recipe)?;
+            save_recipe_for(
+                &self.spot_bases,
+                &self.unread_files,
+                &recipe_path(&path),
+                &self.recipe,
+            )?;
             self.saved_revision = Some(self.revision);
             self.clear_save_error();
             self.forget_recovery(&path);
@@ -455,6 +471,7 @@ impl EditorState {
         for path in paths {
             match save_recipe_for(
                 &self.spot_bases,
+                &self.unread_files,
                 &recipe_path(&path),
                 &self.recoveries[&path],
             ) {
@@ -499,6 +516,7 @@ impl EditorState {
         if let Some(path) = self.path.clone()
             && self.recovered_from_disk.contains(&path)
             && self.loaded.is_some()
+            && !self.shown_without_settings()
             && ui
                 .button("Restore retained edits for this photograph")
                 .clicked()
@@ -517,6 +535,7 @@ impl EditorState {
                     Ok(()) => self.error = None,
                     Err(error) => self.error = Some(format!("Saving retained edits: {error:#}")),
                 }
+                self.note_unread_settings();
             }
             if ui.button("Copy recipes").clicked() {
                 let records = self
@@ -563,43 +582,43 @@ impl EditorState {
             let sidecar = recipe_path(&path);
             let mut warnings = Vec::new();
             let mut edits_read = false;
-            let recipe = match read_bounded(&sidecar, 2 * 1024 * 1024) {
-                Ok(bytes) => {
-                    match serde_json::from_slice::<DevelopmentRecipe>(&bytes) {
-                        Ok(recipe) if recipe.validate().is_ok() => {
-                            edits_read = true;
-                            seed_ground_key(&image, recipe, robust)
-                        }
-                        _ => {
-                            warnings.push("The saved edit recipe could not be read. Original pixels are intact.".into());
-                            fallback.clone()
-                        }
-                    }
+            let mut edits_unread = None;
+            let mut recipe = match unread::read_settings(&sidecar) {
+                unread::SavedSettings::Read(recipe) => {
+                    edits_read = true;
+                    seed_ground_key(&image, *recipe, robust)
                 }
-                Err(_) if !sidecar.exists() => seed_ground_key(&image, fallback.clone(), robust),
-                _ => {
-                    warnings.push("The saved edit recipe is unavailable or exceeds 2 MiB.".into());
+                unread::SavedSettings::Absent => seed_ground_key(&image, fallback, robust),
+                unread::SavedSettings::Unread(why) => {
+                    edits_unread = Some(why);
                     fallback
                 }
             };
-            let mut recipe = recipe;
-            let spots = open_ground_spots(
+            // Its other files are held with it, and its own notice says so.
+            let mut unsaid = Vec::new();
+            let warnings_of_files = if edits_unread.is_some() {
+                &mut unsaid
+            } else {
+                &mut warnings
+            };
+            let mut spots = open_ground_spots(
                 &sidecar,
                 edits_read,
                 [image.width, image.height],
                 &mut recipe,
-                &mut warnings,
+                warnings_of_files,
             );
-            let relief = open_relief(&sidecar, edits_read, &mut recipe, &mut warnings);
+            spots.edits_unread = edits_unread;
+            let relief = open_relief(&sidecar, edits_read, &mut recipe, warnings_of_files);
             let plate = plate::open_plate(
                 &sidecar,
                 edits_read,
                 Some([image.width, image.height]),
                 &mut recipe,
-                &mut warnings,
+                warnings_of_files,
             );
             let key_areas =
-                key_areas::open_key_areas(&sidecar, edits_read, &mut recipe, &mut warnings);
+                key_areas::open_key_areas(&sidecar, edits_read, &mut recipe, warnings_of_files);
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -619,6 +638,7 @@ impl EditorState {
     pub(crate) fn held_spot_count(&self) -> Option<usize> {
         self.held_count
             .filter(|_| self.spots_held.is_some() && self.loaded.is_some())
+            .filter(|_| !self.shown_without_settings())
     }
 
     /// Move the held dots' file aside under a dated name in its folder; it
@@ -921,9 +941,12 @@ impl EditorState {
             self.loading = None;
             match result {
                 Ok(loaded) => {
+                    self.opened_settings(loaded.spots.edits_unread.clone());
+                    // Edits kept from before wait while the file cannot be read.
                     let recovered = self
                         .path
                         .as_ref()
+                        .filter(|_| !self.shown_without_settings())
                         .filter(|path| !self.recovered_from_disk.contains(*path))
                         .and_then(|path| self.recoveries.get(path))
                         .cloned();
@@ -1116,6 +1139,7 @@ impl EditorState {
             .and_then(|task| task.receiver.try_recv().ok())
         {
             self.saving = None;
+            self.note_unread_settings();
             match result {
                 Ok(revision) => {
                     self.saved_revision = Some(revision);
@@ -1150,8 +1174,9 @@ impl EditorState {
             let recipe = self.recipe.clone();
             let revision = self.revision;
             let bases = Arc::clone(&self.spot_bases);
+            let unread = Arc::clone(&self.unread_files);
             self.saving = Some(spawn_task("strehl-edit-save", move |_| {
-                save_recipe_for(&bases, &path, &recipe)?;
+                save_recipe_for(&bases, &unread, &path, &recipe)?;
                 Ok(revision)
             }));
         }
@@ -1180,6 +1205,10 @@ impl EditorState {
     }
 
     pub fn begin_edit(&mut self, before: DevelopmentRecipe, time: f64) {
+        if self.shown_without_settings() {
+            self.recipe = before;
+            return;
+        }
         if let Some((_, last)) = &mut self.pending_edit {
             *last = time;
         } else {
@@ -1203,6 +1232,7 @@ impl EditorState {
     }
 
     pub fn replace(&mut self, mut recipe: DevelopmentRecipe) -> anyhow::Result<()> {
+        self.refuse_unread_settings("not changed")?;
         recipe.prune_key_areas();
         // Refuse unsaveable bulk edits before changing pixels or the undo journal.
         recipe_bytes(&recipe)?;
@@ -1313,6 +1343,7 @@ impl EditorState {
         settings: strehl_edit::ExportSettings,
         job: DevelopmentJob,
     ) -> anyhow::Result<()> {
+        self.refuse_unread_settings("not exported")?;
         settings.validate()?;
         // A master made by recipe carries marks, which only `strehl develop` writes beside a picture yet.
         if let Some(photo) = &self.path {
@@ -1572,6 +1603,12 @@ impl EditorState {
         time: f64,
     ) -> anyhow::Result<bool> {
         use crate::develop_station::{Compare, DevelopIntent as I};
+        if matches!(
+            intent,
+            I::SetHdrLuminance { .. } | I::Adjust(..) | I::SetGlints(_) | I::SetRelief(_)
+        ) {
+            self.refuse_unread_settings("not changed")?;
+        }
         let before = self.recipe.clone();
         match intent {
             I::SelectTool(tool) => {
@@ -1856,15 +1893,22 @@ pub(crate) const SIZE_SPOTS_STATUS: &str = "this photograph's dots were made on 
      size: they are kept and not applied, so clearing is off";
 
 /// A photograph's saved edits with their dots, read without opening it (a
-/// queued Start whose photograph is not open). `None` when the edits file is
-/// missing or unreadable; an unreadable dots file is left out. Their size is
-/// checked when the new run's photograph opens. `lost` takes the words for
-/// each key area left out because its region is another now.
-pub(crate) fn read_saved_edits(photo: &Path, lost: &mut Vec<String>) -> Option<DevelopmentRecipe> {
+/// queued Start whose photograph is not open). `None` when there is no edits
+/// file, an error when it cannot be read; an unreadable dots file is left out.
+/// Their size is checked when the new run's photograph opens. `lost` takes the
+/// words for each key area left out because its region is another now.
+pub(crate) fn read_saved_edits(
+    photo: &Path,
+    lost: &mut Vec<String>,
+) -> anyhow::Result<Option<DevelopmentRecipe>> {
     let edits = recipe_path(photo);
-    let mut recipe: DevelopmentRecipe =
-        serde_json::from_slice(&read_bounded(&edits, 2 * 1024 * 1024).ok()?).ok()?;
-    recipe.validate().ok()?;
+    let mut recipe = match unread::read_settings(&edits) {
+        unread::SavedSettings::Absent => return Ok(None),
+        unread::SavedSettings::Read(recipe) => *recipe,
+        unread::SavedSettings::Unread(why) => {
+            anyhow::bail!("the photograph's settings could not be read: {why}")
+        }
+    };
     let mut warnings = Vec::new();
     let frame = recipe
         .ground_spots
@@ -1880,7 +1924,7 @@ pub(crate) fn read_saved_edits(photo: &Path, lost: &mut Vec<String>) -> Option<D
     open_relief(&edits, true, &mut recipe, &mut warnings);
     plate::open_plate(&edits, true, None, &mut recipe, &mut warnings);
     lost.extend(key_areas::load_key_areas(&edits, &mut recipe).unwrap_or_default());
-    Some(recipe)
+    Ok(Some(recipe))
 }
 
 /// Which pixels of a `size` overview Keep areas hold that the key alone
@@ -1942,13 +1986,12 @@ fn open_relief(
     let held = |status: &str| SpotsLoad {
         basis: SpotsBasis::Held,
         held: Some(status.into()),
-        held_count: None,
+        ..Default::default()
     };
     if !path.exists() {
         return SpotsLoad {
             basis: SpotsBasis::Absent,
-            held: None,
-            held_count: None,
+            ..Default::default()
         };
     }
     let read = read_bounded(&path, 64 * 1024).and_then(|bytes| {
@@ -1969,8 +2012,7 @@ fn open_relief(
             recipe.relief = relief;
             SpotsLoad {
                 basis: SpotsBasis::Read(hash),
-                held: None,
-                held_count: None,
+                ..Default::default()
             }
         }
     }
@@ -2110,13 +2152,13 @@ fn open_ground_spots(
         basis: SpotsBasis::Held,
         held: Some(status.into()),
         held_count: count,
+        edits_unread: None,
     };
     if !path.exists() {
         // A recipe saved by the lane's first build may hold its dots inline.
         return SpotsLoad {
             basis: SpotsBasis::Absent,
-            held: None,
-            held_count: None,
+            ..Default::default()
         };
     }
     let read = read_bounded(&path, 2 * 1024 * 1024).and_then(|bytes| {
@@ -2144,8 +2186,7 @@ fn open_ground_spots(
             recipe.ground_spots = spots;
             SpotsLoad {
                 basis: SpotsBasis::Read(hash),
-                held: None,
-                held_count: None,
+                ..Default::default()
             }
         }
     }
@@ -2177,12 +2218,15 @@ fn save_recipe(path: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
 
 /// `save_recipe` against the edits file's basis in `bases`, and the basis of
 /// Relief's, the plate's and the key areas' files under their own paths in
-/// the same map.
+/// the same map. Nothing is written over a file in `unread`, or over one that
+/// cannot be read now (rule 56).
 fn save_recipe_for(
     bases: &SpotBases,
+    unread: &unread::UnreadFiles,
     path: &Path,
     recipe: &DevelopmentRecipe,
 ) -> anyhow::Result<()> {
+    unread::check_before_save(unread, path)?;
     let mut bases = bases
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);

@@ -507,6 +507,19 @@ know. Older builds open the photograph without a warning: they leave Relief's,
 the plate's and the key areas' files alone and show the photograph without them, and those with the dust tool (from 2026-12-14) may rewrite the dots' file
 without a later build's fields.
 
+**A settings file that cannot be read.** When `<name>.strehl-edits.json` is there and
+cannot be read (a newer Strehl wrote it, it is damaged, it is over 2 MiB, or another
+program has it open), Develop says so with the reason and shows the photograph with
+first settings, to look at only. Nothing is changed, saved, exported or stacked with
+those settings, by hand or through the control interface, and the file stays as it is.
+**Read again** opens the photograph again from its files. **Put aside** renames the
+file, and the photograph's other saved files with it, to
+`<name>.strehl-edits.put-aside-<date>-<time>.json` in the same folder and starts from
+first settings; nothing is deleted or replaced. When the file could be read at the
+opening and cannot be read at a save, the save is refused with the reason, the
+changes stay in the window and are kept for recovery, and **Put aside** saves them in
+a new file. The control interface's snapshot gives the same words as `settings_unread`.
+
 **Dust on the black ground.** With the measured ground key on (Backdrop,
 **Measured**), the **Heal** tool's **Clear to ground** switch turns a click into
 a clear: the small lit dot under the pointer, up to 48 px across on a 9504 px

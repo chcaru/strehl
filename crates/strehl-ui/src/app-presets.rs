@@ -321,6 +321,7 @@ impl StrehlApp {
                 && self.editor.path == self.image_path,
             "Wait for the photograph to open"
         );
+        self.editor.refuse_unread_settings("not changed")?;
         let loaded = self
             .editor
             .loaded

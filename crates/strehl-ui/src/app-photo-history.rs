@@ -248,6 +248,7 @@ impl StrehlApp {
             !self.photo_history_busy(),
             "Wait for photograph history to finish."
         );
+        self.editor.refuse_unread_settings("not saved")?;
         let name = photographs::checked_name(name)?;
         self.editor.commit_edit();
         let guard = self.photo_history_guard()?;
@@ -296,6 +297,7 @@ impl StrehlApp {
             self.photo_history.restore_after_open = Some((id.into(), version.owner.output));
             return Ok(());
         }
+        self.editor.refuse_unread_settings("not restored")?;
         self.editor.commit_edit();
         let guard = self.photo_history_guard()?;
         let root = self
@@ -345,6 +347,7 @@ impl StrehlApp {
             !self.photo_history_busy() && self.editor.exporting.is_none(),
             "Wait for the current export or version operation."
         );
+        self.editor.refuse_unread_settings("not exported")?;
         // Before a version is saved: refused later, the asker has already been told "queued" and the window will not close.
         if let Some(photo) = &self.editor.path {
             strehl_cli::recipe_run::refuse_without_marks(photo)?;
