@@ -440,3 +440,62 @@ The kinds it was not made for: the tile edge goes; glints get narrower but stay 
 
 **For a builder** (DERIVED): rule 1 reads the greatest evidence at 8 px, which the haze rule holds. Mend 3 needs today's sum and the form's at the finish, both at hand in Q3's second read. Q3 is still the one to build first; its price against Q1 is the brown patch at 3960,3608 and weaker glints.
 **Blind sheet:** `blind-1.png` to `blind-4.png`, sixteen places by lot over all three windows, today against Q1; key in `blind-key.json`. Not judged by me; I saw the first page while checking that it was drawn rightly. All files: `round-3/`.
+
+## 13. Round 4: the review's conditions, five flat places, and the builder's findings
+
+Everything here is replay, MEASURED unless marked, made by me and **not reviewed**. Exact arithmetic: `qf-pitdiscs/q3-spec.md`, "Changed in round 4". Scripts, tables, crops: `qf-pitdiscs/round-4/`.
+**A slip of mine:** a wrong delete pattern emptied two of my own working folders. The scarab's arrays were made again from its planes, or copied from the reviewer's folder; today came back equal to the last bit.
+
+**The made hairs beside and over a glint** (`made-hairs.md`: case and line of 0.9 committed before a form was run; eighteen hairs in the scarab's window). Over today, least of those that today holds:
+
+| Form | Beside (6 of 12 held) | Over (2 of 6 held) |
+| --- | --- | --- |
+| Q3 as reviewed | **0.66 FAIL** (0.67, 0.66) | 1.01 pass |
+| 2 px differences from the mean of all planes near glints (the review's mend) | **0.63 FAIL**, and one that only Q3 holds falls from 0.94 to 0.64 | **0.84 FAIL** |
+| the whole 2 px size from that mean (must fail) | FAIL | FAIL |
+| **round 4** | **0.64 FAIL** (0.71, 0.64, 0.89) | 1.00 pass |
+
+So **line 1 of the made hairs fails, before and after.** The two worst are 2 px wide, 3 and 6 px from a glint. The loss is in the 4 px size: the key of 8 px names the glint's plane. Six softer keys were tried: the best reach 0.72 and give two fifths of the foreign light's gain back. The first (3890,5001) looks no worse than today; the other (4611,5248) is poorer (`made-hairs-against.png`, `made-hairs-for.png`: sharp plane, today, the fade alone, the fade with the new 2 px rule, the review's mend). Of the six hairs that today loses, Q3 brings back three.
+"Today stays" does **not** hold back a bright hair over a bright glint: 1.00 with the rule and without. The review's argued case is closed.
+**Condition 2, the weave.** The review's mend cures it on the scarab but draws hairs ragged, and leaves it on 7.8 % of the beetle's glints. Taken instead: the smooth part of the differences is taken away twice over, but never more than is there, never against its sign. No map of glints, no new read.
+**Condition 3, the floor.** The fade (1e-12 to 1/1000) rounds and softens the corner at 2910,3446, and does not cure it: today's flat patch beside it is smaller, a shorter, softer edge stays (2 px light: nobody let in there by 1e-5 to 1e-8). A lower fade moves the edge, no more. The brown patch at 3960,3608 is on the **beetle**: it halves, and does not go (`floor-corner.png`, `floor-brown.png`).
+**Planes without weight** no longer count for the floor: 0.05 % of the scarab's values move by over 5 DN, none of the five places does.
+**Noise** from the merge's own variance: 4.0 % of the scarab's values move by over 5 DN, nearly all in glints; no line changes its verdict there.
+
+**The scarab's five places** (`five-places.png`; `five*.py`: the form again with one rule out at a time; strength/likeness against the sharp plane in a box on the flat part, bright px left out):
+
+| Place | Today | Reviewed | Round 4 | What held today's value | Mended? |
+| --- | --- | --- | --- | --- | --- |
+| 4371,4937 | 0.36/0.54 | 0.77/0.67 | 0.86/0.95 | the 1/1000 floor at 2 and 4 px (best plane 4e-5) | **yes**, the grey disc is gone |
+| 4290,4640 | 4.26/0.34 | 3.89/0.08 | 1.09/0.81 | the floor at 2 and 4 px | **yes**, wedge and sliver gone; an olive tint stays |
+| 4500,4720 | 0.53/0.63 | 0.76/0.85 | 0.83/0.85 | the floor, in part | partly: the brown sheet has grain again. The dark px at the glint are in today's merge too |
+| 4484,5320 | 1.67/0.07 | 1.64/0.10 | 1.63/0.10 | **the range rule**: today's sum lies inside the planes' range, so the form does not act | **no** |
+| 3950,3940 | 0.80/0.88 | 0.69/0.90 | 0.69/0.90 | **none**: the form acts (mask 0.85) and is soft; "today stays" costs 0.08 of it | **no** |
+
+- **4484,5320:** with the range rule out it is 0.87/0.86 and every line on the scarab passes, but one of the nine made hairs falls to **0.84**: line 3 fails. So the rule stays. A second trigger (act too where today is lighter than the form at 8 px) keeps the hairs and only brings the likeness to 0.36: not taken.
+- **3950,3940:** the grain is real (the next planes share 0.98 of it). Sharper keys, narrower keys, no light test, no excuse: 0.67 to 0.73, none mends it. **By the figure it is softer than today** (0.69 for 0.80), a little closer in pattern. 24 px from the cut edge. The choice of planes is not the cause; what is, I did not find.
+- **So the sentence of step S3 still fails on the scarab at two places, and by a little at a third.**
+
+**All lines, the final form against today** (the reviewer's scripts; line 6 and the clump line as the review wrote them). In brackets the reviewed Q3.
+
+| Line | Beetle | Scarab | Dragonfly |
+| --- | --- | --- | --- |
+| 1 foreign light, % (median, second count) | 2.21/2.05, today 2.22/2.07 | 0.40/0.49, today 0.54/0.63 **pass** | 1.07/1.18, today 0.96/1.04 **FAIL** (1.05/1.15) |
+| 2 both pits, strength/likeness | 0.99/0.99, 0.94/0.98 **pass** | | |
+| 3 nine made hairs, least over today | 0.94 **pass** | | |
+| 4 comb, % | 0.04 (0.07), today 1.32 | 0.36 (1.16), today 3.32 **pass** | 0.03 (0.06), today 0.52 |
+| 5 ground, worst ring, DN | 0.006 **pass** | 0.002 **pass** | none there |
+| 6 grain of drawn noise over today, median, 1 in 20 | 0.88, 1.01 **pass** | 0.82, 1.05 **pass** | 0.92, 1.11 **pass** |
+| clump line: confirmed too light, % of the skin (two draws differ by 0.01) | 1.96, today 1.99 **pass** | 0.04, today 0.10 **pass** | 0.32, today 0.27 **pass** |
+| new weave, glints (line: 1 %) | 10 of 257 (63) **FAIL** | 1 of 672 (141) **pass** | 1 of 135 (12) **pass** |
+| torn rims, % | 2.30 (2.49), today 2.94 | 3.93 (4.46), today 4.95 | 1.16 (1.28), today 1.35 |
+| flat blocks mended; good ones broken | 0.81; 2 | 0.59; 6 | 0.53; 3 |
+
+The beetle's leftover weave is 30 to 55 px a glint; in the five worst places I see none by eye (`left-weave-beetle.png`). The reviewer's mend leaves 20 there.
+**Neighbours.** The thirteen of round 3 and four of the new parts, all on Q3, all lines, on every window, the nine hairs and the made hairs at glints: **every neighbour gives the form's own verdict at every line but one** (`tables/`): the smooth part taken away 3 times leaves new weave on 2 of the dragonfly's 135 glints, 1.5 %. The nearest to a bound: averaging range 4 to 8 at the nine hairs, 0.90.
+The upper end of the evidence ramp, 8, is held by **no** line (2.8 to 16 all pass): said in the page.
+**The page checked:** the form was written a second time from the page alone (`q3.py`, one read for four sizes): the reviewed Q3 comes back within 0.0001 DN at 99 %, farthest 0.16 (scarab). `make-ref.sh` as one command gives the same hashes.
+**32-bit sums:** 32 against 64 bits: 99 % 0.0005, where it moves 99 % 0.0010, 1 in 100000 0.017, farthest 0.09; px over 0.5 DN 0 of 3607200; the same verdicts.
+**No fresh window** of the scarab (`faults-1`, `ground`) had appeared at the end.
+
+**My head** (ARGUED): round 4 is better than the reviewed Q3 at most places I looked at, and worse only by little (one made hair 0.89 for 0.93; foreign light on the dragonfly 1.07 for 1.05; one good block of the scarab more). Build the four changes. It does not finish the scarab: two floors stay, and thin hairs hard by a glint lose a third. Whether that is the owner's price is for an eye on a whole picture.

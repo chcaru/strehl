@@ -1,0 +1,272 @@
+[
+ {
+  "kind": "beside",
+  "floor": [
+   1085,
+   306
+  ],
+  "glint": 1161,
+  "off": 3,
+  "wide": 2,
+  "plane": 144,
+  "nearer": 0,
+  "angle": 3.1324181301351532,
+  "light": 2123.0,
+  "ground": 641.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   1292,
+   541
+  ],
+  "glint": 1439,
+  "off": 6,
+  "wide": 2,
+  "plane": 137,
+  "nearer": 6,
+  "angle": 0.0013054061375037647,
+  "light": 674.0,
+  "ground": 158.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   869,
+   541
+  ],
+  "glint": 941,
+  "off": 10,
+  "wide": 2,
+  "plane": 140,
+  "nearer": 0,
+  "angle": -1.3956307492300937,
+  "light": 2027.0,
+  "ground": 609.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   915,
+   310
+  ],
+  "glint": 984,
+  "off": 3,
+  "wide": 4,
+  "plane": 145,
+  "nearer": 6,
+  "angle": -2.054570622507845,
+  "light": 11264.0,
+  "ground": 3688.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   627,
+   462
+  ],
+  "glint": 670,
+  "off": 6,
+  "wide": 4,
+  "plane": 140,
+  "nearer": 0,
+  "angle": -2.811359855104407,
+  "light": 2592.3005981445312,
+  "ground": 797.4335327148438
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   1425,
+   667
+  ],
+  "glint": 1582,
+  "off": 10,
+  "wide": 4,
+  "plane": 142,
+  "nearer": 6,
+  "angle": -0.3003833247540714,
+  "light": 578.0,
+  "ground": 126.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   1560,
+   389
+  ],
+  "glint": 1695,
+  "off": 3,
+  "wide": 2,
+  "plane": 141,
+  "nearer": 6,
+  "angle": 1.6413824322040078,
+  "light": 5567.0,
+  "ground": 1789.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   1332,
+   1027
+  ],
+  "glint": 1489,
+  "off": 6,
+  "wide": 2,
+  "plane": 114,
+  "nearer": 0,
+  "angle": -1.1205772365020166,
+  "light": 521.0,
+  "ground": 107.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   891,
+   913
+  ],
+  "glint": 955,
+  "off": 3,
+  "wide": 2,
+  "plane": 124,
+  "nearer": 0,
+  "angle": 1.3579969418457196,
+  "light": 408.20000000000005,
+  "ground": 2041.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   332,
+   813
+  ],
+  "glint": 380,
+  "off": 6,
+  "wide": 2,
+  "plane": 127,
+  "nearer": 6,
+  "angle": 0.034591972090862906,
+  "light": 56.400000000000006,
+  "ground": 282.0
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   1391,
+   307
+  ],
+  "glint": 1546,
+  "off": 3,
+  "wide": 4,
+  "plane": 146,
+  "nearer": 6,
+  "angle": -1.4155526748696465,
+  "light": 429.82089843750003,
+  "ground": 2149.1044921875
+ },
+ {
+  "kind": "beside",
+  "floor": [
+   380,
+   428
+  ],
+  "glint": 435,
+  "off": 6,
+  "wide": 4,
+  "plane": 140,
+  "nearer": 0,
+  "angle": -0.6071143826205552,
+  "light": 78.4,
+  "ground": 392.0
+ },
+ {
+  "kind": "over",
+  "floor": [
+   1253,
+   778
+  ],
+  "glint": 1382,
+  "off": 0,
+  "wide": 2,
+  "plane": 132,
+  "nearer": 6,
+  "angle": 1.094515781493614,
+  "light": 27073.98046875,
+  "ground": 18049.3203125
+ },
+ {
+  "kind": "over",
+  "floor": [
+   1183,
+   510
+  ],
+  "glint": 1302,
+  "off": 0,
+  "wide": 4,
+  "plane": 140,
+  "nearer": 12,
+  "angle": 0.9414156401824206,
+  "light": 23803.3916015625,
+  "ground": 15868.927734375
+ },
+ {
+  "kind": "over",
+  "floor": [
+   1251,
+   318
+  ],
+  "glint": 1363,
+  "off": 0,
+  "wide": 2,
+  "plane": 144,
+  "nearer": 25,
+  "angle": 0.9614334655060796,
+  "light": 38702.5224609375,
+  "ground": 25801.681640625
+ },
+ {
+  "kind": "over",
+  "floor": [
+   1307,
+   894
+  ],
+  "glint": 1446,
+  "off": 0,
+  "wide": 4,
+  "plane": 119,
+  "nearer": 6,
+  "angle": 1.6711938610364054,
+  "light": 3222.7337890625004,
+  "ground": 8056.83447265625
+ },
+ {
+  "kind": "over",
+  "floor": [
+   382,
+   708
+  ],
+  "glint": 427,
+  "off": 0,
+  "wide": 2,
+  "plane": 140,
+  "nearer": 12,
+  "angle": 0.09556280851413725,
+  "light": 4848.396093750001,
+  "ground": 12120.990234375
+ },
+ {
+  "kind": "over",
+  "floor": [
+   929,
+   673
+  ],
+  "glint": 1000,
+  "off": 0,
+  "wide": 4,
+  "plane": 138,
+  "nearer": 25,
+  "angle": 2.281012940575995,
+  "light": 2528.7162109375004,
+  "ground": 6321.79052734375
+ }
+]
