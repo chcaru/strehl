@@ -5,10 +5,9 @@ use std::{
     sync::atomic::AtomicBool,
 };
 use strehl_edit::{
-    history::history_files_path,
     DevelopmentRecipe, ExportDateTime, ExportExtras, ExportFormat, ExportMetadata, ExportSettings,
     ImagePreset, OutputColorSpace, OutputSharpening, Resize, ResizeFilter, export_image_with,
-    import_xmp, load_tiff, seed_ground_key,
+    history::history_files_path, import_xmp, load_tiff, seed_ground_key,
 };
 
 #[derive(Debug, Clone, Copy, ValueEnum)]

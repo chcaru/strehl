@@ -538,14 +538,24 @@ const LAYERS: &str = "layers";
 /// Say beside an exported picture what its layers did to the light. The picture
 /// says it itself too, but a program that reads only records is to know.
 pub fn say_layers(picture: &Path, marks: &[String]) -> Result<()> {
-    if marks.is_empty() {
-        return Ok(());
-    }
     let path = beside(picture, MADE);
     let mut doc: DocumentMut = match path.is_file() {
         true => std::fs::read_to_string(&path)?.parse()?,
+        false if marks.is_empty() => return Ok(()),
         false => DocumentMut::new(),
     };
+    // Such a record of the picture that lay here before says nothing of this one.
+    let own = ["picture", "picture_sha256", LAYERS];
+    if doc.contains_key(LAYERS)
+        && doc.iter().all(|(key, _)| own.contains(&key))
+        && doc["picture_sha256"].as_str() != Some(sha_file(picture)?.as_str())
+    {
+        std::fs::remove_file(&path)?;
+        doc = DocumentMut::new();
+    }
+    if marks.is_empty() {
+        return Ok(());
+    }
     if doc.get("picture").is_none() {
         doc["picture"] = value(name_of(picture));
         doc["picture_sha256"] = value(sha_file(picture)?);

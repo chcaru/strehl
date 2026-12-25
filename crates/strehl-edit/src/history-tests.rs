@@ -573,7 +573,7 @@ fn a_held_place_keeps_agents_out() {
     let mut history = photo.begin(&worked_on());
     let over = made(&mut history, &agent(), &lit("before", &place)).lines[0];
     let layer = |place: &RegionShape| Other {
-        kind: "layer".into(),
+        kind: "rule".into(),
         reaches: Some(Place::Shape(place.clone())),
         marks: vec!["drawn".into()],
         ..Other::default()
@@ -878,7 +878,7 @@ fn a_limit_keeps_an_agents_steps_from_what_is_offered() {
     made(&mut history, &me(), &turn(|r| r.heals.push(heal(0.7, 0.3))));
     made(&mut history, &agent(), &turn(|r| r.global.contrast = 12.0));
     let layer = Other {
-        kind: "layer".into(),
+        kind: "rule".into(),
         ..Other::default()
     };
     history.record(&agent(), &layer, &Say::default()).unwrap();

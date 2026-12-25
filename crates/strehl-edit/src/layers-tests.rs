@@ -65,7 +65,7 @@ fn view(image: &LinearImage, recipe: &DevelopmentRecipe, stride: u32) -> Display
 fn by_hand(image: &LinearImage, strength: f32) -> LinearImage {
     let mut image = image.clone();
     let w = image.width;
-    for (i, p) in image.pixels.chunks_exact_mut(3).enumerate() {
+    for (i, p) in image.pixels.as_chunks_mut::<3>().0.iter_mut().enumerate() {
         let (l, m) = light(i as u32 % w, i as u32 / w);
         for c in 0..3 {
             p[c] += (l[c] - p[c]) * m * strength;
@@ -109,8 +109,10 @@ fn a_layer_after_the_curve_is_the_picture_as_shown() {
     let (full, plain) = (view(&image, &recipe, 1), view(&image, &without(&recipe), 1));
     for (i, (got, was)) in full
         .rgb
-        .chunks_exact(3)
-        .zip(plain.rgb.chunks_exact(3))
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .zip(plain.rgb.as_chunks::<3>().0.iter())
         .enumerate()
     {
         let (l, m) = light(i as u32 % SIZE[0], i as u32 / SIZE[0]);
@@ -142,8 +144,10 @@ fn outside_its_mask_no_byte_changes_and_none_at_strength_0() {
             let mut changed = 0;
             for (i, (a, b)) in drawn
                 .rgb
-                .chunks_exact(3)
-                .zip(plain.rgb.chunks_exact(3))
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .zip(plain.rgb.as_chunks::<3>().0.iter())
                 .enumerate()
             {
                 let (x, y) = (i as u32 % drawn.size[0], i as u32 / drawn.size[0]);
@@ -161,7 +165,7 @@ fn outside_its_mask_no_byte_changes_and_none_at_strength_0() {
 #[test]
 fn the_black_key_sees_a_layer_as_it_sees_a_heal() {
     let mut image = picture();
-    for p in image.pixels.chunks_exact_mut(3) {
+    for p in image.pixels.as_chunks_mut::<3>().0.iter_mut() {
         p.fill(0.002);
     }
     let bytes = LayerPixels::encode(SIZE, LayerPlace::Before, |x, y| ([0.003; 3], light(x, y).1));
@@ -243,7 +247,10 @@ fn the_settings_number_is_2_with_a_layer_alone() {
     let mut one = recipe.clone();
     one.version = 1;
     one.validate().unwrap_err();
-    assert_eq!(without(&recipe).version, 1);
+    let mut none = without(&recipe);
+    assert_eq!(none.version, 1);
+    none.version = 2;
+    none.validate().unwrap_err();
     let plain = serde_json::to_string(&DevelopmentRecipe::default()).unwrap();
     assert!(!plain.contains("\"layers\""), "{plain}");
     let back: DevelopmentRecipe =
@@ -291,7 +298,7 @@ fn every_export_has_the_layer_where_the_view_has_it() {
         let export = |name: &str, image: &LinearImage, recipe: &DevelopmentRecipe| {
             let path = dir.path().join(format!("{n}-{name}.tiff"));
             let mut recipe = recipe.clone();
-            recipe.crop = crop.clone();
+            recipe.crop = crop;
             export_image(&path, image, &recipe, &settings, &AtomicBool::new(false)).unwrap();
             load_tiff(&path).unwrap()
         };
@@ -307,7 +314,13 @@ fn every_export_has_the_layer_where_the_view_has_it() {
         let plain = export("plain", &image, &without(&after));
         let mut changed = 0;
         let mut near = f32::MAX;
-        for (a, b) in got.pixels.chunks_exact(3).zip(plain.pixels.chunks_exact(3)) {
+        for (a, b) in got
+            .pixels
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .zip(plain.pixels.as_chunks::<3>().0.iter())
+        {
             changed += usize::from(a != b);
             let want = [0.8, 0.356, 0.3].map(crate::color::decode_srgb);
             near = near.min((0..3).map(|c| (a[c] - want[c]).abs()).fold(0.0, f32::max));

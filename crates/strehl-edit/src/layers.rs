@@ -377,7 +377,8 @@ impl LayerPixels {
 type Stamp = (u64, Option<SystemTime>);
 /// Files that were read and are in use, by their fingerprint: 0.4 GB is not read
 /// again for each step.
-static READ: OnceLock<Mutex<HashMap<String, (Stamp, Weak<LayerPixels>)>>> = OnceLock::new();
+static READ: OnceLock<Mutex<Known>> = OnceLock::new();
+type Known = HashMap<String, (Stamp, Weak<LayerPixels>)>;
 
 /// The pixels under this fingerprint in the folder of a history, checked.
 pub fn read_layer(folder: &Path, sha256: &str) -> Result<Arc<LayerPixels>> {

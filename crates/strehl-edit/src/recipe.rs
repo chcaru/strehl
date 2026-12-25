@@ -443,15 +443,17 @@ impl HdrSettings {
 
 impl DevelopmentRecipe {
     pub fn validate(&self) -> Result<()> {
+        // The number says whether there are layers: 2 with them, 1 without.
         ensure!(
             self.version == 1 || self.version == crate::SETTINGS_WITH_LAYERS,
             "unsupported development recipe version {}",
             self.version
         );
         ensure!(
-            self.layers.is_empty() || self.version == crate::SETTINGS_WITH_LAYERS,
-            "settings with layers have the number {}",
-            crate::SETTINGS_WITH_LAYERS
+            self.layers.is_empty() == (self.version == 1),
+            "unsupported development recipe version {}: with {} layers",
+            self.version,
+            self.layers.len()
         );
         ensure!(
             self.layers.len() <= crate::MAX_LAYERS,
