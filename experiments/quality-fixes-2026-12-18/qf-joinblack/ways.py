@@ -171,8 +171,9 @@ def final(P):
     low, high, raw = inner(P)
     P.base.light = light
     low, high, w = np.maximum(low, 0), np.maximum(high, 0), ramp(raw, P.black)
+    pins = np.stack([widest(P.base.raw, *where(P, p), WIDEN) >= PIN for p in range(len(P.sites))])
     long = np.clip(P.pulled(0, light, lambda v, p: steps(v)), low, high)
-    short = np.clip(P.ratio * P.pulled(1, P.short.light), low, np.where(w >= 1, np.inf, high))
+    short = np.clip(P.ratio * P.pulled(1, P.short.light), low, np.where((w >= 1) & ~(pins & (raw < PIN)), np.inf, high))
     return np.where(P.weight() > 0, long * (1 - w) + short * w, P.alone)
 
 

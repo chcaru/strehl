@@ -1740,10 +1740,12 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
         let q = hl_at(p.c.x, px, py);
         var wt = 0.0;
         var pinned = false;
+        var pins = false;
         if (abs(q.x) <= f64(1e300) && abs(q.y) <= f64(1e300)) {
             let pad = p.d.w;
             let cell = hl_cell(q.y, p.e.y, pad) * p.d.z + hl_cell(q.x, p.e.x, pad);
             let m = rgbw[p.d.x + cell];
+            pins = m >= p.g.z;
             let u = clamp(div(div(m - p.f.x, p.f.w) - p.g.x, p.g.y), 0.0, 1.0);
             wt = u * u * (3.0 - 2.0 * u);
             pinned = rgbw[p.d.y + cell] >= p.g.z;
@@ -1832,7 +1834,7 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
                 covered = covered && wt > 0.0;
                 if (covered) {
                     held_short = max(held_short, low);
-                    if (wt < 1.0) { held_short = min(held_short, high); }
+                    if (wt < 1.0 || (pins && !pinned)) { held_short = min(held_short, high); }
                     held_long = held_long * (1.0 - wt) + held_short * wt;
                     atomicAdd(&hl_counts[0], 1u);
                     if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }

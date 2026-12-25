@@ -7,8 +7,10 @@
 //! photosites round the site only, on the same ramp; the long exposure's pull is
 //! kept between those four samples (a clipped sample further out can only ring),
 //! and the shorter one's at the least of them or above, and at the most of them or
-//! below while the ramp has not let it in whole (a sensor may clip under the
-//! container's top, so above the ramp the most of them may be a clip). A frame
+//! below where none of the four is clipped: while the ramp has not let it in whole,
+//! or while a sample at the container's top lies in the window and none of the four
+//! is one (a sensor may clip under that top, and without such a sample a value past
+//! the ramp may be that clip). A frame
 //! whose own group was refused blends as off, and so does the lateral-colour
 //! preview.
 use super::*;
@@ -110,15 +112,23 @@ impl LongTiles {
 
 /// A site's value and the shorter exposure's weight in it, from the long
 /// exposure's pull and the shorter one's times the ratio (`None` where it has
-/// none). The device's `hl_blend` (flag 32), operand for operand.
-pub(super) fn held(long: f32, short: Option<f32>, four: Four, black: f32, full: f32) -> (f32, f32) {
+/// none). `pins`: a sample at the container's top lies in the site's window. The device's `hl_blend` (flag 32), operand for operand.
+pub(super) fn held(
+    long: f32,
+    short: Option<f32>,
+    four: Four,
+    pins: bool,
+    black: f32,
+    full: f32,
+) -> (f32, f32) {
     let (low, high) = (four.low.max(0.0), four.high.max(0.0));
     let long = long.max(low).min(high);
     let w = ramp(four.raw, black, full);
     match short {
         Some(s) if w > 0.0 => {
             let s = s.max(low);
-            let s = if w < 1.0 { s.min(high) } else { s };
+            let open = w >= 1.0 && !(pins && four.raw < CONTAINER_MAX_DN - 2);
+            let s = if open { s } else { s.min(high) };
             (long * (1.0 - w) + s * w, w)
         }
         _ => (long, 0.0),
@@ -149,16 +159,22 @@ mod tests {
             high: 70.0,
             raw: 600,
         };
-        assert_eq!(held(55.0, Some(0.0), dark, black, full), (55.0, 0.0));
-        assert_eq!(held(-300.0, Some(243.0), dark, black, full), (40.0, 0.0));
+        assert_eq!(held(55.0, Some(0.0), dark, false, black, full), (55.0, 0.0));
+        assert_eq!(
+            held(-300.0, Some(243.0), dark, false, black, full),
+            (40.0, 0.0)
+        );
         let clipped = Four {
             low: 900.0,
             high: 15869.0,
             raw: 16383,
         };
-        let (v, w) = held(9000.0, Some(60_000.0), clipped, black, full);
+        let (v, w) = held(9000.0, Some(60_000.0), clipped, false, black, full);
         assert_eq!((v, w), (60_000.0, 1.0));
-        assert_eq!(held(9000.0, Some(0.0), clipped, black, full).0, 900.0);
+        assert_eq!(
+            held(9000.0, Some(0.0), clipped, false, black, full).0,
+            900.0
+        );
         // On the ramp the four still hold the light: the most of them bounds it.
         // Past it they may be a clip under the container's top, and do not.
         let ramped = Four {
@@ -166,15 +182,23 @@ mod tests {
             high: 8000.0,
             raw: 13_600,
         };
-        let (v, w) = held(7000.0, Some(9100.0), ramped, black, full);
+        let (v, w) = held(7000.0, Some(9100.0), ramped, false, black, full);
         assert!(w > 0.0 && w < 1.0 && v > 7000.0 && v < 8000.0, "{v} {w}");
         let past = Four {
             raw: 15_360,
             ..ramped
         };
-        assert_eq!(held(7000.0, Some(40_000.0), past, black, full).0, 40_000.0);
+        assert_eq!(
+            held(7000.0, Some(40_000.0), past, false, black, full).0,
+            40_000.0
+        );
+        // Beside a sample at the container's top it is no clip, and bounds.
+        assert_eq!(
+            held(7000.0, Some(40_000.0), past, true, black, full).0,
+            8000.0
+        );
         // Without the four, today's blend would have given the first site black.
-        assert_eq!(held(55.0, None, clipped, black, full), (900.0, 0.0));
+        assert_eq!(held(55.0, None, clipped, false, black, full), (900.0, 0.0));
     }
 
     /// The four samples of a site are the group's own, wherever its brightness

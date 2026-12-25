@@ -4368,7 +4368,8 @@ impl Fusion {
                                 None => k * v,
                                 Some((inv, m)) => k * pinned_lift(v, inv, m(fi), companion_pin),
                             });
-                            let (value, w) = edge::held(*x, b, four, black, full);
+                            let (value, w) =
+                                edge::held(*x, b, four, m >= CONTAINER_MAX_DN - 2, black, full);
                             *x = value;
                             pinned = four.raw >= CONTAINER_MAX_DN - 2;
                             if w > 0.0 {

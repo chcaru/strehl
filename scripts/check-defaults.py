@@ -4475,7 +4475,7 @@ REGISTRY: dict[str, Declared] = {
             "highlight-edge.rs held() and LongTiles, Fusion::apply_planes, the device's hl_blend (flag 32) and hl_four: "
             "`long`, the shorter exposure is let in by the brightest of the four photosites round the site, the long "
             "exposure's pull is kept between those four samples, and the shorter one's at the least of them or above, and "
-            "at the most of them or below on the ramp. A demoted base group and the lateral-colour preview blend "
+            "at the most of them or below where none of the four is clipped. A demoted base group and the lateral-colour preview blend "
             "as off; anything but off or long fails the render. Off byte-identical (lane qf-joinblack)."
         ),
         note="Lane qf-joinblack: black and one-coloured pixels beside a clipped glint; off, not timed.",
