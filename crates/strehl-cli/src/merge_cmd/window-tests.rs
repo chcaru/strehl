@@ -140,16 +140,8 @@ fn filling(name: &str, rect: [usize; 4], cfg: MergeConfig) -> Fill {
 
 #[test]
 fn a_plane_changed_on_disk_is_refused() {
-    let (w, h, cfg) = (64, 64, MergeConfig::default());
-    let mut fill = filling("disk", [0, 0, w, h], cfg);
-    let kept = fill.kept.clone();
-    for j in 0..3 {
-        let planes = made(j, w, h);
-        fill.add(j, &cut(&planes, &planes[1], w, [0, 0, w, h]), &[])
-            .unwrap();
-    }
-    let whole = BandMerge::new(w, h, 4, cfg);
-    fill.seal(&whole, &made(0, w, h), w).unwrap();
+    let (w, h) = (64, 64);
+    let kept = small("disk");
     let head = read_head(&kept).unwrap();
     let read = |f: usize| {
         let mut open = Kept::open(&kept, &head, None).unwrap();
@@ -166,6 +158,91 @@ fn a_plane_changed_on_disk_is_refused() {
     let said = read(1).unwrap_err().to_string();
     assert!(said.contains("plane 1 is not as it was kept"), "{said}");
     assert!(read(0).is_ok() && read(2).is_ok());
+    std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
+}
+
+/// A kept window of three planes of 64 x 64 samples.
+fn small(name: &str) -> PathBuf {
+    let (w, h, cfg) = (64, 64, MergeConfig::default());
+    let mut fill = filling(name, [0, 0, w, h], cfg);
+    let kept = fill.kept.clone();
+    for j in 0..3 {
+        let planes = made(j, w, h);
+        fill.add(j, &cut(&planes, &planes[1], w, [0, 0, w, h]), &[])
+            .unwrap();
+    }
+    let whole = BandMerge::new(w, h, 4, cfg);
+    fill.seal(&whole, &made(0, w, h), w).unwrap();
+    kept
+}
+
+#[test]
+fn an_edited_list_is_refused() {
+    let kept = small("list");
+    let path = kept.join("window.json");
+    let sound = std::fs::read_to_string(&path).unwrap();
+    let list: Value = serde_json::from_str(&sound).unwrap();
+    let edited = |change: &dyn Fn(&mut Value)| {
+        let mut list = list.clone();
+        change(&mut list);
+        std::fs::write(&path, list.to_string()).unwrap();
+        read_head(&kept).map(|_| ()).unwrap_err().to_string()
+    };
+    // A plane dropped, two changed over, a noise list, a threshold.
+    for change in [
+        &(|l: &mut Value| drop(l["frames"].as_array_mut().unwrap().pop())) as &dyn Fn(&mut Value),
+        &|l| l["frames"].as_array_mut().unwrap().swap(0, 1),
+        &|l| l["frames"][1]["beta"] = json!([0.5]),
+        &|l| l["thresholds"] = json!([3.0]),
+    ] {
+        let said = edited(change);
+        assert!(said.contains("window.json is not as it was kept"), "{said}");
+    }
+    std::fs::write(&path, sound).unwrap();
+    assert!(read_head(&kept).is_ok());
+    std::fs::remove_file(kept.join(LIST)).unwrap();
+    assert!(read_head(&kept).is_err());
+    std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
+}
+
+#[test]
+fn a_plane_file_cut_short_says_which_planes_are_gone() {
+    let kept = small("short");
+    let head = read_head(&kept).unwrap();
+    let bin = kept.join("planes.bin");
+    let all = std::fs::read(&bin).unwrap();
+    let from = |f: usize| head["frames"][f]["blocks"][0][0].as_u64().unwrap() as usize;
+    std::fs::write(&bin, &all[..from(1) + 9]).unwrap();
+    let said = Kept::open(&kept, &head, None)
+        .map(|_| ())
+        .unwrap_err()
+        .to_string();
+    assert!(
+        said.contains("2 of 3 planes are cut off, from plane 1 on"),
+        "{said}"
+    );
+    std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
+}
+
+#[test]
+fn a_fill_takes_the_place_of_a_damaged_window() {
+    let kept = small("mend");
+    assert!(check(&kept).is_ok());
+    let bin = kept.join("planes.bin");
+    let mut all = std::fs::read(&bin).unwrap();
+    let last = all.len() - 1;
+    all[last] ^= 1;
+    std::fs::write(&bin, all).unwrap();
+    // So a fill does not say "kept already".
+    let said = check(&kept).unwrap_err().to_string();
+    assert!(said.contains("plane 2 is not as it was kept"), "{said}");
+    assert_eq!(small("mend"), kept);
+    assert!(check(&kept).is_ok());
+    let left = std::fs::read_dir(kept.parent().unwrap()).unwrap().count();
+    assert_eq!(
+        left, 1,
+        "the damaged one is gone, and nothing else lies there"
+    );
     std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
 }
 

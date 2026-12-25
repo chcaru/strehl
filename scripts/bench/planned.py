@@ -35,10 +35,6 @@ PLANNED = [
             'Lists every render of a stack, with what each was made from.',
             'file, files, best master, newest, which version, versions of the merge, how was it made, made with, '
             'switches, settings used, old render, tiff', ('`renders`',)),
-    Planned('lost', 'See', 'S1',
-            'Lays the sharpest shot beside the master at one place: caught, or lost later?',
-            'sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing detail, '
-            'gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera', ('`lost`',)),
     Planned('field', 'Take and give', 'P1, S1 to S6',
             'Hands out any array of any step, and takes yours back in at the same door.',
             'array, raw numbers, depth, depth map, height, mask, outline, part, name a part, measurement, '
