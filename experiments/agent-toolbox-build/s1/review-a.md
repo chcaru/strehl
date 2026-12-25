@@ -118,3 +118,29 @@ program shares, and only one takes the lock (VERIFIED from log and code). 60 run
 5. CAN WAIT: `lost`: the page on answers beside a glint, the planes it did not see, the record's nine errors.
 6. CAN WAIT: the other lines of (e); Python names an older form, and says which old windows can go.
 7. BEFORE A PACKAGE: one Cargo feature for `window`, `--keep-window` and `shots`; one whole render.
+
+## Fourth look, at 74eaf3dcb: fit to merge now
+
+**(a) The three blockers are gone (MEASURED, own plants).** *`w.why`:* smooth skin names no plane at 9 of 9 pixels,
+with no -1 and no nan; my own noise at 12, 40 and 131 planes names none in 60 tries each. The blurred, lighter and
+twin plants read right. With the false copy it now names the true plane at 5 of 9, and says that the merge took
+its fine sizes from plane 80. *`written_by`:* refused under `per-level`, `unclamped` and in a window filled so;
+answered under the haze switch and a plain `input-range`, 0 wrong labels of 1.9 million. *`_refused`:* seven
+changed lines of my real log are read right; the log as it was gives nothing.
+**A correction of (d).** My "one plane too dark" was void: that plane was never the darkest there, so "Missed"
+was not shown. Laid again at the pit, half as light as any other plane, it is named wherever the clamp acted.
+
+**(b) The split by size is true of the engine, at the pit (4587, 3810) (MEASURED).** A second way: a faint pattern
+of one size, 0.5 DN, was added to one plane, the place folded without the clamp, and the part that came out read.
+
+| Pattern | Plane | Came out | `w.why` says |
+| --- | --- | --- | --- |
+| 2 px | 83 / 96 | 0.65 / 0.01 | plane 83, 66 % |
+| about 32 to 64 px | 95 / 83 | 0.18 / 0.005 | plane 95, 28 and 18 % |
+
+Over the whole place, where more than half of a plane's 2 px pattern came out, `w.why` names that plane at 96 to
+98 % of the samples. The clamp's sentence is right to its last digit by my reader: 20.6, 371.5 and 146.8 DN,
+planes 1, 85 and 11. This is one pit: plane 83 leads the 2 px size at 311 of 160,000 samples of the place.
+**(c)** Its limit does not make it unsafe: sizes, weights and clamp are what the engine did, and only "the sharp
+plane" is a guess. The page should say so, and: "it cannot know that the sharp plane is missing. Look at the plane
+it names before you trust the distances from it."
