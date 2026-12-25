@@ -1,0 +1,16 @@
+answers = "I like yours. How does it differ from mine, part by part?"
+also = ["which step", "versions"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/sternocera/code/tone_only.py"
+author = "own agent"
+first = "black jewel beetle"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
