@@ -6,6 +6,8 @@ The merged source must then be built once and folded once against main's bytes: 
 figures come from calls itself "dirty". This is a yes to the code on main, not to a whole picture and
 not to the form as a cure.
 
+Step 2, the whole render on the processor, was reviewed later: see the last part, "Step 2".
+
 > Independent review of `impl/qf-pitfit` at 00b5c95d9 (base 916aaffac), 2026-12-25. Scripts and logs:
 > `reviews/qf-pitfit/`. Program: the author's `strehl-p3.exe` (25cfcc7c), against main's (aef2186f). No
 > build, no whole render, no timing. Windows: the three kept ones; folds of my own on a fresh copy of
@@ -274,3 +276,212 @@ ARGUED from the code. Each can be shown on a window or on a made stack, before a
   7 make them near certain for two windows.
 - Any time or cost of the second read. The card's plan was read, not tried.
 - The session fusion's refusal: it stands behind a feature that no normal build has.
+
+## Step 2: the whole render on the processor
+
+**Yes: step 2 may go to main behind its switch. Yes, one whole render of a real stack is worth it as the
+code stands. One thing must change first, in the script and not in the engine: `whole.py` starts at 27
+GB of free memory, and a real stack needs about 45 GB for the scarab and about 50 GB for the beetle, or
+the guard stops it.** Nothing in the engine has to change before either.
+
+> Independent review of `cd7ff7dfa..d45fa8726` on `impl/qf-pitfit` (code `64e516c58`), 2026-12-25.
+> Program: the author's `strehl-s2.exe` (SHA-256 `17e99c7d`, calls itself `64e516c5817b`), against
+> main's (`39a6f7324a6d`). No build, no whole render of a real stack, no fold on the card, no timing.
+> All runs are my own on copies of the author's made stacks and on a fresh copy of the scarab's kept
+> window, unless marked. Scripts and logs: `reviews/qf-pitfit/step2/`. Planes are counted from 1 here.
+> The engine's sentences count from 0.
+
+### What should change, and when
+
+| Before | What |
+| --- | --- |
+| a whole render | 1. The start line of memory in `whole.py` (answer 9). `ROOM` asks for 40 GB of commit, but the driver's `START_GB` stays 27 and its guard stops at 10 |
+| the picture is judged | 2. Compare the lines `tone`, `tone ground key`, `gamut`, `glint layer` and `detail` of the two logs. If they differ, judge from the two masters under one look (answer 7) |
+| the form is judged | 3. The pit lane says that this is the form it wants looked at. Conditions 15 and 16 stand |
+| any time | 4. One line of code: the second read should assert that the number of planes it noted is the number the merge holds. I found no way in which they differ |
+| any time | 5. The sentence for a short exposure that is gone should say so. Today it says "came out otherwise" |
+
+### The nine answers
+
+**1. The sixteen conditions.** I accept 1 to 5, 7, 8, 10, 11 and 14 as met. 12 is met on the processor
+by my own runs. On the card I have only the author's word. 9 is now met by a run (answer 4). 6 is met in
+part, and the figure drawn from it is too low (answers 3 and 9). 13 is met on made stacks. 15 and 16 are
+not met, as the author says.
+
+On condition 2, MEASURED: a neutral second read of the scarab gives today's fine sizes back within
+0.0625 DN, the author's figure. The light of that fold is not today's (over 1 DN off on a quarter of the
+values). That is not a fault. The neutral check leaves the mask and the form's rule for the colour
+differences at work, by the code. So the check is of the levels, not of the picture, and the record
+should say it.
+
+**2. Both reads: yes, it stops.** MEASURED (`t-break.py`, `t-30.py`). The file was exchanged after the
+first read's last plane.
+
+| Between the reads | Result |
+| --- | --- |
+| nothing | all planes equal, picture written |
+| a base shot of the last plane, or of plane 1, becomes another | stopped, the plane is named, no picture and no master |
+| a base shot is gone | stopped: "decode failed", the file is named |
+| a short exposure (1/3 s) of plane 10 becomes another, or is gone | stopped, the plane is named |
+| a short exposure of the last plane becomes another, or is gone | goes on, rightly: the engine still holds the decoded shot, so the plane is the same |
+| the shortest exposure (1/30 s) of planes 6, 9, 10 or 11 becomes another | goes on, rightly for this stack: it is never used. Exchanged before the render it gives the same master to the byte |
+| a shot of the plane that is not placed is gone | goes on, rightly: nobody reads it |
+
+So the check is of the prepared planes, not of the files. That is the right check. **A gap in the made
+stacks: no test of the author's or mine has a plane that takes light from the third exposure.** The
+beetle has three exposures. If the second read went wrong there, the render would stop in words and not
+write a wrong picture.
+
+A stop leaves the four-shot record beside the place of the picture, and nothing else.
+
+**3. The first sums go first: yes.** VERIFIED by reading: `PitRead::new` takes the merge by value, makes
+today's levels and the means, and lets the sums go before its own are made. The range is moved, not
+copied. MEASURED, private memory at its most in each stage, 1.8 M sites, 24 planes, two runs each, the
+driver's own settings (`t-mem.py`):
+
+| Made picture | | first read | hand-over | second read | finish | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| four shots a plane | unset | 3.63, 3.64 GB | 2.70, 2.84 | | | |
+| | the form | 3.65, 3.64 | 2.72, 2.71 | 3.57, 3.56 | 3.11, 3.13 | 3.00, 3.13 |
+| twelve shots a plane | unset | 4.38, 4.73 | 3.16, 3.27 | | | |
+| | the form | 4.40, 4.38 | 3.34, 3.34 | 4.52, 4.60 | 3.93, 3.89 | 3.96, 3.84 |
+
+The author's table holds. **With short exposures the second read passes the first by 0.1 to 0.2 GB,
+within the spread of the first.** With one plane prepared at a time it passes it by 0.6 GB (4.0 against
+4.6), so that setting saves nothing here. My stack of twelve shots uses the same shot for all three
+exposures. Its companions are read and held, but nothing is fused, so the work of the fusion is not in
+these figures. (Two runs of mine failed because two of my scripts wrote to one folder. They are in the
+logs and say nothing of the engine.)
+
+**4. Unset is main's bytes: yes.** MEASURED (`t-bytes.py`): two made stacks, one with short exposures
+and an unplaced plane, each by the chosen pictures' switches and again with the lateral-colour preview
+on. The four masters are main's with nothing taken out. The four pictures are main's once the program's
+twelve-letter name is taken out, and only that is taken out, in the author's script too. The four-shot
+records are equal. No file more, no file less. The scarab's window without a switch is main's
+(`4cf6c546`), and with the form it is step 1's (`fba3386c`).
+
+With the preview on and the form asked for, the log has one second read, not two. That closes condition
+9.
+
+**5. The whole path is the window's path: yes.** MEASURED (`t-whole.py`): whole renders by a recipe with
+the driver's settings, that keep a place, and the place folded again by `strehl window --as-filled`,
+which is what `whole.py window` does.
+
+| Made stack | kept part | the form, whole against window | without the form (must fail) | one site beside (must fail) |
+| --- | --- | --- | --- | --- |
+| small, plain | whole picture | equal to the bit | 304 DN | 2059 DN |
+| small, short exposures, one plane unplaced | whole picture | equal to the bit | 317 DN | 2062 DN |
+| 1408 x 1280 sites | inside | 0.002 DN at most | 1192 DN | 4650 DN |
+| the same, twelve shots a plane | inside | 0.002 DN at most | 1192 DN | 4650 DN |
+
+Outside the place, at the cut edges, the kept part is up to 4361 DN off. That is as it must be, and it
+is why only the place counts. The master is the same whether planes are prepared one, two or eight at a
+time, by one worker or two.
+
+**6. The refusals: closed.** MEASURED (`t-refuse.py`, `t-refuse2.py`). None wrote a picture or a master.
+
+- By the form's own sentence, 16 tries: the card with no word at all, with `auto`, with `on` and with an
+  empty word; a sensor master, a confidence map, the placement check, the guide's tones; no haze rule,
+  the haze rule from size 1, no site lift, no averaging gate, two other clamps, the estimator, and the
+  colour carry off. The last is seen only when the planes are counted, so it leaves the four-shot record
+  behind.
+- By an older sentence that comes first, 3 tries: the `n_eff` map and both other fusions.
+- Not shown by me: region repair, temporal energy (not in this build) and single shots. My tries stopped
+  for another reason (a missing file, the build, the placement map). By reading, the haze rule or the
+  count of planes refuses them.
+- They go on, rightly, and write the mask: `STREHL_GPU_FOLD=0` (it means "off"), the restoration off, no
+  master asked for (the mask is then named after the picture).
+
+**7. The restoration's noise: it need not be mended before a picture is shown.** By reading, the filter
+holds no map of noise at all. It is one kernel for the whole picture, made from a few tiles in focus,
+and a gate that asks one shot's noise at each sample. So where the form is noisier the filter lifts the
+grain by the same factor as beside it. It does not lift it more. On an older render of the beetle the
+budget that uses the noise did not even bind: "even the widest target exceeds the budget, so it is
+used".
+
+What the form itself does to the grain matters more. MEASURED on my own replay (`noise-form.py`): one
+draw of noise in every plane, through both merges, all weights held, no clamp. The size of the finest
+grain, form over today, where the mask is over a half:
+
+| | share of the window | root of the mean power | median place | 90 % | 99 % |
+| --- | --- | --- | --- | --- | --- |
+| scarab | 49 % | 1.31 | 0.99 | 1.22 | 2.70 |
+| beetle | 20 % | 1.04 | 0.99 | 1.06 | 1.36 |
+| beetle, its darkest tenth | 1.3 % | 0.79 | 0.87 | 0.99 | 1.02 |
+
+Half of the masked places are calmer than today, the dark ones clearly. **On the scarab 5 % of the
+masked places have over 1.5 times today's grain, and 2.4 % over twice** (`noise-tail.py`). They are not
+the dark floors: their light is 530 to 660 DN in the median. There the grain is 11 to 15 % of the light.
+The clamp is left out, and it holds today's grain down in just such places, so the true ratio may be
+greater. The filter adds about a quarter on top on the scarab and a half on the beetle, as it does
+everywhere (its lines in older logs: noise power x1.65 on the scarab, x2.31 on the beetle, green).
+
+So: show the picture, but look first at the rims of the scarab's glints, with the filter and in the
+master without it. The gate's reason, that a merge is never noisier than one shot, is not true of this
+merge. Today passes one shot's noise on 44 % of the scarab's masked sites, the form on 35 %
+(approximate: the shot's noise by the numbers of the page). That is a finding on the filter, not on the
+form.
+
+**Two warnings for the real pair.** First, no made stack runs the filter: "NOT APPLIED, 0 usable tiles".
+The real render will be its first run on the new light. Second, the look is worked out again from the
+new light. On the small stack the form turned the ground key from "background 35.0 %" to "not applied:
+the largest dark flat region is 2.81 %", and the white point from 0.572 to 0.563. If that happens on a
+real picture, the ground is not black, and the two pictures differ by their look and not by the form.
+Hence row 2 of the table.
+
+**8. The planes' own noise: built as I meant.** VERIFIED by reading: the variance the merge was given
+for the darkest and the brightest plane of a site, doubled for one site. My own version in `spec4.py`
+moves the mask by over 0.05 on 6.5 % of the scarab's sites and 2.6 % of the beetle's. The author's
+figures are the same. It judges by green alone, which is enough for a prototype and should be said on
+the page. The scarab's window with it is `69b667c4`, 9.1 % of the values over 1 DN off, as the author
+says.
+
+**I would make the engine's noise the form's own, but not for this render.** The project's rule is one
+injected noise model, and numbers by hand are wrong at another gain and wherever a short exposure was
+fused. It mends nothing and costs the scarab a little weave (20.8 to 23.5 % of the glints). That weave
+belongs to the 2 px part, which the pit lane still works on. So the pit lane should switch it together
+with its next form, page first, and set the range numbers on it. A first whole render should be of the
+form that was looked at.
+
+**9. The six commands.** Read, and the third tried on made stacks (answer 5). `window` does hold the
+real whole picture against the lane's place: it compares the merged light of the whole render at the
+place with a fold of the kept planes. The two places are the windows' own. It speaks of the merge only,
+not of the glint layer, the filter or the look. Three weak spots, none a reason to wait: it has no arm
+that must fail (print the unset light's distance beside it); it stops with an error if a place was kept
+twice; it does not ask that the form acted at the place.
+
+**The peak: 33 to 34 GB is right for a stack with one kind of short exposure and too low for the
+beetle.** From this project's own record (`qf-hazefloor.md`), older whole renders on the processor:
+
+| Stack | Free at the start | Held at most | Free at least | |
+| --- | --- | --- | --- | --- |
+| 64 planes, one short exposure | not recorded | 33.5 GB | 10.4 GB | finished |
+| 16 planes, three exposures of four shots | 45 GB | 33.5 GB, still in its first plane | 9.3 GB | stopped by the guard after 55 seconds |
+
+The beetle is of the second kind: 2.5 s, 1/3 s and 1/30 s. That record asks for about 50 GB for another
+try. DERIVED from my table by the count of sites (x8.36): 30.5 GB for four shots a plane, 37 to 40 GB
+for twelve. Part of that does not grow with the picture, so it is an upper figure. The number of planes
+does not matter. The scarab has one short exposure (about 80 times shorter, on all 182 planes, by an
+older log), although its recipe's first line says that it has none.
+
+So the script should ask for 45 GB free for the scarab and 50 GB for the beetle. **The scarab should go
+first.** While I worked the PC had 29 to 33 GB free, so today either would have been stopped. A stop
+costs time and no data.
+
+Time, DERIVED: that older render took 5 seconds a plane. Two reads are then about 22 minutes for the
+beetle and 30 for the scarab on a quiet PC. The limit of 60 minutes is enough.
+
+The unset render of each pair is worth its time. It gives the pair the same fold, and it answers for the
+first time whether the processor's file is the card's on these stacks (the beetle's chosen master is
+`2880e8cc`).
+
+### What I did not check in step 2
+
+- Any real stack from beginning to end, the filter on the new light, the look, the real peak, any time.
+- The card's fold unset. The author's three made stacks stand alone there.
+- A plane that takes light from the third exposure.
+- The author's tests: read, not run. No build was made.
+- The beetle's and the dragonfly's windows with this program. The form with the planes' own noise was
+  not compared value by value with my replay.
+- The recipe route of `whole.py` on the real recipes. I read it, and used a recipe of my own on made
+  stacks.

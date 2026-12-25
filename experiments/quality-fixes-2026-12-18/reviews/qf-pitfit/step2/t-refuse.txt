@@ -1,0 +1,30 @@
+card left to the program                 exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: only the processor's fold has it so far. Set STREHL_GPU_FOLD=off beside it
+auto                                     exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: only the processor's fold has it so far. Set STREHL_GPU_FOLD=off beside it
+on                                       exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: only the processor's fold has it so far. Set STREHL_GPU_FOLD=off beside it
+empty                                    exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: only the processor's fold has it so far. Set STREHL_GPU_FOLD=off beside it
+OFF in capitals                          exit 1 | shots read: False | files [] | Error: STREHL_GPU_FOLD="OFF" is not on, auto or off
+0                                        exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 
+no haze rule                             exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: it stands on the haze rule: set STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast beside it, with that rule's own contrasts and finest size
+haze from 1                              exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: it stands on the haze rule: set STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast beside it, with that rule's own contrasts and finest size
+no lift                                  exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: the site lift is off (STREHL_SITE_LIFT)
+no gate                                  exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: the averaging gate is off (STREHL_PYRAMID_ENSEMBLE)
+other clamp                              exit 1 | shots read: False | files [] | Error: STREHL_HULL="off" is not one of input-range, per-level, unclamped
+single shots                             exit 1 | shots read: False | files [] | Error: the sidecar named by STREHL_WARPMAP (G:\strehl-work\qf-review-pitfit\made\whole\map.txt) was not fitted on this bracket
+estimator                                exit 2 | shots read: False | files [] | error: the argument '--merge <BACKEND>' cannot be used multiple times
+confidence map                           exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: it was not looked at with a map of confidence (--confidence-map)
+placement check                          exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: it was not looked at with STREHL_PLACEMENT_CHECK
+guide tone                               exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: it was not looked at with the guide frames' tones (STREHL_GUIDE_TONE)
+sensor master                            exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_PITS=two-reads is not possible here: a sensor master's record would not say that the picture was read twice
+n_eff map                                exit 1 | shots read: False | files [] | Error: --n-eff-map belongs to the estimator merge, and --merge selected pyramid.
+n_eff by env                             exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 
+fusion calibrated                        exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast is not possible here: depth-guided fusion (STREHL_FUSION) makes its own selection
+fusion depth                             exit 1 | shots read: False | files [] | Error: STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast is not possible here: depth-guided fusion (STREHL_FUSION) makes its own selection
+temporal energy                          exit 1 | shots read: False | files [] | Error: STREHL_TEMPORAL_ENERGY requires a temporal-energy feature build
+region recipe                            exit 1 | shots read: False | files [] | Error: The system cannot find the file specified. (os error 2)
+colour carry off                         exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 
+halves dump                              exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 
+restoration off (goes on)                exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 
+serial (goes on)                         exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 
+one worker (goes on)                     exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 
+no --out                                 exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 
+no master (goes on)                      exit 0 | shots read: True | files ['master.pits-mask.tiff', 'master.tiff', 'photo.four-shot-groups.json', 'photo.tiff'] | 

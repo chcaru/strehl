@@ -1,0 +1,20 @@
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-Q3r4      [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.79] over today, least 0.94 PASS
+v-r4a       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.78] over today, least 0.94 PASS
+v-Nk1       [0.93 0.74 0.86 0.97 0.79 0.78 0.8  0.8  0.79] over today, least 0.95 PASS
+v-Nk2       [0.93 0.74 0.86 0.97 0.79 0.78 0.8  0.79 0.78] over today, least 0.93 PASS
+v-Nt1       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.8 ] over today, least 0.96 PASS
+v-Nd1       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-Nd2       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.8 ] over today, least 0.96 PASS
+v-Np1       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-Np2       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.8 ] over today, least 0.96 PASS
+v-Ng1       [0.93 0.72 0.86 0.97 0.77 0.78 0.78 0.79 0.75] over today, least 0.90 PASS
+v-Ng2       [0.93 0.74 0.86 0.97 0.8  0.79 0.81 0.81 0.8 ] over today, least 0.96 PASS
+v-Ne1       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.79] over today, least 0.94 PASS
+v-Ne2       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.79] over today, least 0.94 PASS
+v-Nw1       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.79] over today, least 0.94 PASS
+v-Nw2       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.78] over today, least 0.94 PASS
+v-Ns1       [0.93 0.74 0.86 0.97 0.8  0.78 0.79 0.8  0.79] over today, least 0.94 PASS
+v-Ns2       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.78] over today, least 0.94 PASS
+v-Nf1       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.79] over today, least 0.94 PASS
+v-Nf2       [0.93 0.74 0.86 0.97 0.79 0.78 0.79 0.8  0.79] over today, least 0.94 PASS

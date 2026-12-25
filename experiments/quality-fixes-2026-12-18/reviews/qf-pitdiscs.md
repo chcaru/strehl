@@ -209,3 +209,179 @@ That is the lane's count. I had read its table before, so I judged on sheets wit
 4. A scarab window that nothing was tuned on, and one whole picture of a third subject, seen at native px before any talk of a default. The second read is a cost that the owner must accept.
 
 **What I cannot vouch for.** Nothing after the merge was looked at. **My noise program peaked at 10.7 GB on the beetle, over the 6 GB I was given** (5.6 on the scarab); I saw it afterwards. All else stayed under 5.3.
+
+## Round 4
+
+**Yes: round 4 should replace the reviewed Q3 as the form that goes into a whole picture. Nothing in the
+form has to change first.** It is better than Q3 at most places and I found none where it is plainly
+worse. It is still not a cure for all flat places, and not a default.
+
+2026-12-25. Same reviewer. Read: `q3-spec.md`, "Changed in round 4", and section 13 of `qf-pitdiscs.md`.
+All figures are MEASURED on replays by me unless marked, on the kept windows of the beetle and the
+scarab. On the dragonfly I used the lane's arrays, because my form would pass 6 GB there. No engine
+holds round 4 yet. Scripts and tables: `qf-pitdiscs/round-4/`. The limits to come back to: weave on the
+beetle, and what the last clamp still writes.
+
+| Before | What |
+| --- | --- |
+| the whole picture | the engine is held against the arrays with 1.8 and 0.4 put in, then the model is put back. As the page says |
+| it is judged | a new figure is told with the lines: how much of the place where the form acts is still written by the last clamp (answer 4) |
+| any talk of a default | my old conditions: weave on 1 % of the glints (fails on the beetle), a window that nothing was tuned on, a third subject |
+| not asked for | change C once in place of twice: a choice, see answer 2 |
+
+**1. My own arrays give round 4: yes** (`spec5.py`, `last5.py`, `cmp5.py`). I wrote the form again from
+the page alone, on the bench's replay, with 64-bit sums. 300 px inside the edges:
+
+| Against the lane's array | 99 % of the values within | over 5 DN | farthest |
+| --- | --- | --- | --- |
+| scarab, round 4 | 0.097 DN | 37 of 5.05 M | 15 DN |
+| beetle, round 4 | 0.034 DN | 6 of 11.9 M | 11 DN |
+| scarab, the reviewed form | 0.096 DN | 86 | 21 DN |
+| must differ, scarab: without A, B, C twice, D | 0.19, 23, 68, 63 DN | 2949 or more | 122 DN or more |
+
+My arrays give its figures for the new weave (1 of 672, 10 of 257) and for the five places (to 0.01).
+From its array I get 1 of 135 on the dragonfly. The foreign light, the drawn noise, the nine hairs and
+the made hairs at glints I did not run again.
+
+**2. Change C: half a mend, half a filter** (`changec.py`). The same levels, only the rule for the 2 px
+differences is changed. "Kept" is the slope of the finest green detail on the sharp plane, in blocks 24
+px or more from any glint.
+
+| Rule for the differences | New weave, scarab | beetle | Kept, scarab | beetle |
+| --- | --- | --- | --- | --- |
+| today's picture | 0 | 0 | 0.678 | 0.901 |
+| as reviewed: smooth part laid beside | 134 of 672 | 63 of 257 | 0.693 | 0.905 |
+| the same, never more than is there | 18 | 17 | 0.691 | 0.904 |
+| no rule at all | 63 | 16 | 0.695 | 0.905 |
+| **round 4: one blur, twice** | **1** | **10** | **0.653** | **0.874** |
+| one blur, once | 3 | 13 | 0.667 | 0.890 |
+| all from the mean of the planes | 1 | 20 | 0.327 | 0.513 |
+| must lose: half the differences | 3 | 13 | 0.508 | 0.702 |
+
+- The words "never more than is there" mend the cause: the old rule laid a rim's smooth part on the skin
+  beside it. That alone takes 134 glints to 18 and costs nothing.
+- The rest is a filter. The levels themselves bring weave on 63 glints. The rule damps it, and real
+  detail with it, over the whole picture, also where the form does not act.
+- **The price: 4 % of the finest green detail on the scarab and 3 % on the beetle against today, 4 to 7
+  % in red and blue.** Against the reviewed form it is 6 and 3 % in green. In the detail of 1 to 3 px
+  that the blocks measure it is under 1 %. I do not see it in any crop.
+- Once in place of twice halves the price against today or better. The scarab still passes (0.4 %), the
+  beetle fails a little more (5.1 %). I would keep "twice" for this whole picture, since it is what was
+  looked at, and ask the lane to weigh "once" if the picture looks soft at native size.
+
+**3. Thin things beside a glint: no real one is lost that I can find** (`thin.py`, `thin2.py`). I looked
+in the planes, not in a picture, for lines 2 to 4 px wide, 12 px or longer, 3 to 14 px from a glint,
+that stand at the same px in five planes in a row.
+
+| | scarab | beetle |
+| --- | --- | --- |
+| lines found; held by today at half or more | 478; 199 | 698; 365 |
+| round 4 under 0.9 of today; under 0.7 | 5 (2.5 %); 0 | 4 (1.1 %); 1 |
+| round 4 over today, 5, 50, 95 % | 0.95, 1.01, 1.34 | 0.97, 1.05, 1.46 |
+| lost by today, held by round 4 | 41 of 279 | 45 of 333 |
+| must lose: the 2 px differences from the mean | 42 under 0.9 | 22 under 0.9 |
+
+By eye, of the five worst that I opened (two on the scarab, three on the beetle), all five are edges of
+blurred light in a plane that is not the sharp one. My finder is not clean, so its losses are an upper
+figure and its gains are not all hairs. A real fine line at the scarab's 4227,4529 is nearly gone in
+today's picture and half back in round 4.
+
+So 0.64 is a true loss of a made hair, and not a rule for real ones. On the lane's crop that hair (2 px
+wide, 6 px off a very wide glint) is a faint line in today's merge too, at half its contrast; round 4
+has a third. The other, at 0.71, I cannot tell from today's by eye. The line of 0.9 fails and should be
+told so. It does not stop a whole picture.
+
+**4. 3950,3940: found. It is still the disc** (`clamp4.py`, `place4.py`, `who5.py`). The lane looked at
+the picture after the last clamp. Before the clamp, the sum of round 4 there lies up to 271 DN under the
+least of all planes (today 395). **94 % of the box is still written by the clamp, 95 % today.** So its
+"grain" is the least of 182 planes, which is soft. Before the clamp the grain is 1.47 times the sharp
+plane's, not 0.69.
+
+Why the sum is still so far out: the light there is some 110 DN, but the detail beside the glint has 250
+DN at 4 px and 830 at 16 px. A small error in a size is then as large as the light. At 2 and 4 px only
+48 and 57 % of the form's sum comes from planes within 6 of the sharp one; much of the rest comes from
+planes 11 to 20 away (122, 123, 128, 130, 131). The 4 px size alone, put into the sharp plane, takes the
+likeness from 1.00 to 0.77. The averaging gate, change C and the differences have no part in it. The
+rows with one rule out at a time could not show it, since each still ends at the clamp.
+
+4500,4720 has the same mark in part (69 % by the clamp, today 98 %). 4371,4937 is free of it (7 %, today
+92 %). 4484,5320 is another case, as the lane says: the sum lies inside the range and the form does not
+act (mask 0.01). With the mask at 1 it would be 0.90/0.87.
+
+**This gives a line that the lane lacks** (`stillout.py`): px where the form acts, over 40 DN, whose sum
+still lies over 6 spreads under the least of the planes. Scarab: today 46 %, reviewed 14.6, round 4
+12.5. Beetle: 23, 4.6, 4.2. So on the scarab one px in eight of the mended area is still written by the
+clamp, in 153 patches of 100 px and more. The largest: 3967,5188; 4227,4529; 4137,5052. By eye they are
+smooth brown skin with less grain than it should have, not discs with an edge. They are no worse than
+today's.
+
+**5. The beetle's ten glints** (`weave5.py`). All lie on the outer slope of a bright glint, 30 to 55 px
+each, 4.3 to 6.0 % of the light, on 30 to 700 DN. No plane holds it: the most in any of the 131 is 3.7
+%. So it is made by the form. **It is not in the differences, so change C cannot reach it.** With the 2
+px differences from the mean eight of the ten keep it, most of them stronger. With the whole 2 px size
+from the mean, light too, it is gone from all (1.6 to 3.1 %). It comes from the choice of planes in the
+2 px size of the light, which jumps from px to px across the slope. I opened six of them at seven times
+native size and see none. The line fails and stands; I do not hold it against a whole picture.
+
+**6. Change D is the engine's variance: yes.** VERIFIED by reading. `PlaneNoise::variance` is `gain * s
++ (read_noise * gain)^2`, and the merge is given `green_luma_sigma` squared, the mean of the two greens.
+So the factor is exactly 1 for a plain exposure. Where a shorter one is fused in, `apply_variance` puts
+in the companion's own variance, times the ratio squared, by the square of the blend. The merge gets
+that value, and the new factor carries it.
+
+MEASURED (`site6.py`): over the 1.8 and 0.4 by hand, the merge's variance is 1.009 in the middle of
+every plane. It is up to 6453 where the scarab's fusion took a shot 80 times shorter, up to 11 on the
+beetle. The short cut (one factor of the plane of least or most green light, for twelve sites) against
+each site's own plane: the factor is over a tenth off on 1.5 % of the scarab's values and 0.3 % of the
+beetle's; the light is over 1 % and 5 DN off on 1.2 % and 0.05 %. So "near enough" holds for a whole
+picture. It is loosest where the scarab's glints were fused.
+
+Two small points for the builder. The fused variance is of green alone; red and blue have blends of
+their own. And neither model holds the sensor's fixed pattern, as the merge's own does not.
+
+**7. My blind sheet** (`blind5.py`; answers written to a file, then the key read). 51 single crops of 64
+px at six times, order by lot: the five places, the two pits, and ten places by lot where the form acts.
+Pictures, not blind: `scarab-places.png` (sharp plane, today, reviewed, round 4) and `beetle-places.png`
+(without the plane). 0 is a plain fault, 3 is good.
+
+| Place | Today | Reviewed | Round 4 |
+| --- | --- | --- | --- |
+| 4371,4937 | 0 | 1 | 3 |
+| 4290,4640 | 0 | 1 | 3 |
+| 4500,4720 | 0 | 1 | 2 |
+| 4484,5320 | 0 | 2 | 1 |
+| 3950,3940 | 1 | 2 | 2 |
+| beetle, both pits | 0, 0 | 3, 3 | 3, 3 |
+| five of the scarab by lot | 1 1 1 1 0 | 2 2 2 3 1 | 2 3 3 3 2 |
+| five of the beetle by lot | 1 1 3 0 1 | 3 3 1 3 3 | 3 3 3 3 3 |
+| **sum of 51** | **11** | **36** | **45** |
+
+Round 4 over the reviewed form at 7, under it at 1, alike at 9. Over today at 16, never under. The one
+below is 4484,5320, where the form does not act and the two differ by next to nothing. I had seen the
+five places before, so I was blind to the arm and not to the place. A second look at all blocks says the
+same (`blocks5.py`): good blocks on the scarab 44.4 % today, 57.0 reviewed, 57.8 round 4; beetle 81.9,
+89.7, 89.7; dragonfly 72.8, 75.7, 75.7. Good today and not in round 4: 11, 3 and 7 blocks. I opened the
+four worst of the scarab and of the dragonfly, and none is a loss to the eye.
+
+**8. What a whole picture must be looked at for**
+
+1. **Flat brown skin beside glints on the scarab**, at native size, with the mask beside it. Ask of each
+   flat place first: did the form act, and is it still the clamp? The five places are the known ones.
+2. **Softness of the finest detail far from any glint**: scales, hairs, punctures in good light. Change
+   C works everywhere, so this is a price paid also where nothing was wrong. Hold it against today's
+   picture under one look.
+3. **Borders of the mask**: a mended patch beside an unmended one, on large smooth parts that no window
+   holds.
+4. **Bare ground beside the animal, legs and antennae before black.** The windows hold little of it. The
+   black ground must stay black.
+5. **Rims of glints**, before and after the restoration: weave, torn px, grain. The filter lifts just
+   the sizes that the form makes, and no replay has gone through it.
+6. **Thin hairs that cross in front of glints or run beside a wide one**: a third less contrast is
+   possible there.
+7. **Two surfaces in one place** (wing over wing): veils and foreign light, where the dragonfly fails
+   its line.
+
+**What I did not check.** My own form on the dragonfly. Foreign light, drawn noise, clumps, the nine
+hairs and the made hairs at glints: the lane's figures stand alone. The seventeen neighbours. Round 4 in
+any engine, the glint layer, the restoration, the look. The two extremes of the ramp's "8": no line
+holds it, as the lane says, and I looked for none.

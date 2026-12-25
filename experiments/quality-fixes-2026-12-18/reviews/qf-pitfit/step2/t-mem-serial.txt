@@ -1,0 +1,8 @@
+bigshort unset ['STREHL_PYRAMID_LOOKAHEAD=1'] exit 0 {'start': 4.0, 'hand-over': 3.32} 22 s at a load of 39 %
+bigshort form ['STREHL_PYRAMID_LOOKAHEAD=1'] exit 0 {'start': 3.98, 'hand-over': 3.37, 'second read': 4.6, 'finish': 3.97, 'after': 3.76} 39 s at a load of 44 %
+bigshort unset ['STREHL_PYRAMID_LOOKAHEAD=1'] exit 0 {'start': 3.93, 'hand-over': 3.35} 23 s at a load of 28 %
+bigshort form ['STREHL_PYRAMID_LOOKAHEAD=1'] exit 0 {'start': 4.0, 'hand-over': 3.37, 'second read': 4.62, 'finish': 3.98, 'after': 3.93} 37 s at a load of 48 %
+bigshort unset ['STREHL_PYRAMID_LOOKAHEAD=1', 'STREHL_DECODE_THREADS=1', 'STREHL_READ_AHEAD_MB=512'] exit 0 {'start': 3.91, 'hand-over': 3.15} 21 s at a load of 36 %
+bigshort form ['STREHL_PYRAMID_LOOKAHEAD=1', 'STREHL_DECODE_THREADS=1', 'STREHL_READ_AHEAD_MB=512'] exit 0 {'start': 3.9, 'hand-over': 3.37, 'second read': 4.52, 'finish': 3.9, 'after': 4.04} 39 s at a load of 46 %
+bigshort unset ['STREHL_DECODE_THREADS=1', 'STREHL_READ_AHEAD_MB=512'] exit 0 {'start': 4.39, 'hand-over': 3.59} 20 s at a load of 35 %
+bigshort form ['STREHL_DECODE_THREADS=1', 'STREHL_READ_AHEAD_MB=512'] exit 1 {'start': 0.01} 0 s at a load of 13 %

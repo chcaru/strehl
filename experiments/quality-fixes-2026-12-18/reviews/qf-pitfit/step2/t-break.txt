@@ -1,0 +1,13 @@
+changed: Error: STREHL_PYRAMID_PITS=two-reads: plane 23 came out otherwise when it was read again, so the two reads do not belong together. Nothing is written 
+early: Error: STREHL_PYRAMID_PITS=two-reads: plane 0 came out otherwise when it was read again, so the two reads do not belong together. Nothing is written 
+missing: Error: frame 23     0: decode failed for G:\strehl-work\qf-review-pitfit\made-mut\made\shot-0093.ARW.straw: Read G:\strehl-work\qf-review-pitfit\made-mut\made\shot-0093.ARW.straw: The system cannot find the file specified. (os error 2)     1: Read G:\strehl-work\qf-review-pitfit\made-mut\made\shot-0093.ARW.straw: The system cannot find the file specified. (os error 2) 
+none: second read     : all 24 planes came out as in the first read, every bit (86a76edc0faf5b57) 
+short-changed: second read     : all 23 planes came out as in the first read, every bit (f8b632ee47d53bb1) 
+shorter-mid: second read     : all 23 planes came out as in the first read, every bit (f8b632ee47d53bb1) 
+shortest-10: second read     : all 23 planes came out as in the first read, every bit (f8b632ee47d53bb1) 
+shortest-11: second read     : all 23 planes came out as in the first read, every bit (f8b632ee47d53bb1) 
+shortest-9: second read     : all 23 planes came out as in the first read, every bit (f8b632ee47d53bb1) 
+short-mid: Error: STREHL_PYRAMID_PITS=two-reads: plane 9 came out otherwise when it was read again, so the two reads do not belong together. Nothing is written 
+short-mid-gone: Error: STREHL_PYRAMID_PITS=two-reads: plane 9 came out otherwise when it was read again, so the two reads do not belong together. Nothing is written 
+short-missing: second read     : all 23 planes came out as in the first read, every bit (f8b632ee47d53bb1) 
+unplaced: second read     : all 23 planes came out as in the first read, every bit (f8b632ee47d53bb1) 

@@ -1,0 +1,30 @@
+scarab blocks 2307 {'today': '0.444 good', 'reviewed': '0.570 good', 'round 4': '0.578 good'}
+  today good, round 4 not: 11; the other way 321 | reviewed good, round 4 not: 1; the other way 21
+  strength, middle of all blocks good in all three: {'today': 0.935, 'reviewed': 0.945, 'round 4': 0.938}
+   4436,4816 plane 121 {'today': '0.97/0.93', 'reviewed': '0.57/0.94', 'round 4': '0.53/0.93'}
+   4652,5224 plane 109 {'today': '0.91/0.97', 'reviewed': '0.64/0.99', 'round 4': '0.49/1.00'}
+   4196,4456 plane 127 {'today': '0.89/0.94', 'reviewed': '0.70/0.91', 'round 4': '0.65/0.90'}
+   3980,4720 plane 146 {'today': '1.04/0.93', 'reviewed': '0.80/0.96', 'round 4': '0.69/0.96'}
+   4124,5584 plane 133 {'today': '0.76/0.95', 'reviewed': '0.60/0.95', 'round 4': '0.59/0.95'}
+  new weave, reviewed 141 of 672
+  new weave, round 4 1 of 672
+beetle blocks 4763 {'today': '0.819 good', 'reviewed': '0.897 good', 'round 4': '0.897 good'}
+  today good, round 4 not: 3; the other way 375 | reviewed good, round 4 not: 4; the other way 5
+  strength, middle of all blocks good in all three: {'today': 0.964, 'reviewed': 0.964, 'round 4': 0.955}
+   5244,3652 plane 82 {'today': '1.13/0.82', 'reviewed': '1.63/0.92', 'round 4': '1.72/0.94'}
+   4308,3292 plane 95 {'today': '0.86/0.97', 'reviewed': '0.73/0.96', 'round 4': '0.73/0.97'}
+   3876,4156 plane 110 {'today': '0.75/0.96', 'reviewed': '0.75/0.96', 'round 4': '0.74/0.96'}
+   5652,5140 plane 89 {'today': '0.99/1.00', 'reviewed': '0.98/1.00', 'round 4': '0.94/0.99'}
+   5628,5140 plane 78 {'today': '20.76/0.25', 'reviewed': '20.68/0.25', 'round 4': '20.40/0.25'}
+  new weave, reviewed 63 of 257
+  new weave, round 4 10 of 257
+dragonfly blocks 5182 {'today': '0.728 good', 'reviewed': '0.757 good', 'round 4': '0.757 good'}
+  today good, round 4 not: 7; the other way 158 | reviewed good, round 4 not: 7; the other way 7
+  strength, middle of all blocks good in all three: {'today': 0.953, 'reviewed': 0.953, 'round 4': 0.945}
+   2676,2644 plane 92 {'today': '1.12/0.86', 'reviewed': '2.81/0.64', 'round 4': '2.78/0.64'}
+   3108,4684 plane 76 {'today': '0.88/0.90', 'reviewed': '0.75/0.79', 'round 4': '0.75/0.82'}
+   2820,3748 plane 79 {'today': '0.76/0.94', 'reviewed': '0.72/0.95', 'round 4': '0.72/0.94'}
+   2988,3412 plane 106 {'today': '0.76/0.98', 'reviewed': '0.75/0.98', 'round 4': '0.75/0.98'}
+   2820,4228 plane 76 {'today': '0.75/0.91', 'reviewed': '0.75/0.91', 'round 4': '0.74/0.91'}
+  new weave, reviewed 12 of 135
+  new weave, round 4 1 of 135

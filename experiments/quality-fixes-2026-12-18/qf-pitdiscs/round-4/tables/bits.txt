@@ -1,0 +1,29 @@
+read 0 0 s
+read 40 9 s
+read 80 17 s
+read 120 25 s
+read 160 33 s
+Q,bits=32 nobody has weight left at ['0.2391', '0.2083', '0.1849', '0.1474']
+B32 acts on 0.664 of the sites, wholly on 0.217
+one command against the first making, farthest 0.0
+32 against 64 bits: 99 % 0.0005, where it moves 99 % 0.0010, 1 in 100000 0.017, farthest 0.09; px over 0.5 DN 0 of 3607200
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-Q3r4     flat blocks mended 0.59, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.012 DN | foreign 0.402 0.493 % | kept grain over 0.1: up 279 down 4 | changed by over 0.5 DN 52.3 %, over 5 DN 30.6 %
+v-B32      flat blocks mended 0.59, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.012 DN | foreign 0.402 0.493 % | kept grain over 0.1: up 279 down 4 | changed by over 0.5 DN 52.3 %, over 5 DN 30.6 %
+scarab ground under 12 DN: 321405 px
+  v-Q3r4   worst colour by ring [ 0.001 -0.001 -0.002 -0.002 -0.001 -0.001] worst 0.002 PASS 
+  v-B32    worst colour by ring [ 0.001 -0.001 -0.002 -0.002 -0.001 -0.001] worst 0.002 PASS 
+scarab v-Q3r4 over 3 % of the light in 0.36 % of the places, 99 % 0.0211
+scarab v-B32 over 3 % of the light in 0.36 % of the places, 99 % 0.0211
+scarab my-rule over 3 % of the light in 3.32 % of the places, 99 % 0.0489
+scarab glints 672 | today over 4 % in 10.30 % of the halo
+  v-Q3r4     weave new in 0.073 % of the halo px, on   1 glints (0.1 %) | gone in 6.458 %, from 359 | over 4 % in 1.44 %
+  v-B32      weave new in 0.073 % of the halo px, on   1 glints (0.1 %) | gone in 6.458 %, from 359 | over 4 % in 1.44 %
+  my-rule   torn px 4.946 % of the rims, 21532
+  v-Q3r4    torn px 3.930 % of the rims, 17109
+  v-B32     torn px 3.930 % of the rims, 17109
+scarab cells of clumps 1098
+  today    foreign 0.542 %, confirmed 0.105 %
+  Q3r4     foreign 0.402 %, confirmed 0.050 % 
+  B32      foreign 0.402 %, confirmed 0.050 % 
+finished

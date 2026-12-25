@@ -1,0 +1,19 @@
+beetle things 698 held by today at half or more: 365
+today                            of the sharp plane, 5 25 50 75 95 %: [-0.15  0.07  0.53  0.81  0.98] | over today, held ones: [1. 1. 1. 1. 1.] | under 0.9 of today 0 (0.0 %), under 0.7 0 | lost by today (under .5), now at half or more: 0 of 333
+reviewed                         of the sharp plane, 5 25 50 75 95 %: [-0.17  0.08  0.68  0.9   1.01] | over today, held ones: [0.98 1.   1.06 1.18 1.5 ] | under 0.9 of today 4 (1.1 %), under 0.7 1 | lost by today (under .5), now at half or more: 42 of 333
+round 4                          of the sharp plane, 5 25 50 75 95 %: [-0.15  0.08  0.68  0.89  1.  ] | over today, held ones: [0.97 1.   1.05 1.17 1.46] | under 0.9 of today 4 (1.1 %), under 0.7 1 | lost by today (under .5), now at half or more: 45 of 333
+round 4, C once                  of the sharp plane, 5 25 50 75 95 %: [-0.15  0.08  0.69  0.9   1.01] | over today, held ones: [0.98 1.   1.05 1.17 1.48] | under 0.9 of today 4 (1.1 %), under 0.7 1 | lost by today (under .5), now at half or more: 45 of 333
+round 4, no C                    of the sharp plane, 5 25 50 75 95 %: [-0.15  0.08  0.68  0.9   1.01] | over today, held ones: [0.98 1.   1.05 1.18 1.5 ] | under 0.9 of today 4 (1.1 %), under 0.7 1 | lost by today (under .5), now at half or more: 45 of 333
+MUST LOSE: mean of all at 2 px   of the sharp plane, 5 25 50 75 95 %: [-0.15  0.08  0.65  0.84  0.96] | over today, held ones: [0.89 0.97 1.02 1.11 1.31] | under 0.9 of today 22 (6.0 %), under 0.7 0 | lost by today (under .5), now at half or more: 42 of 333
+  worst: 4961,5096 plane 95 dark, 27 px long, contrast in the plane 509 DN on 3591 | today 0.86 reviewed 0.59 round 4 0.59 of it
+  worst: 5000,5061 plane 101 bright, 25 px long, contrast in the plane 1584 DN on 3546 | today 0.66 reviewed 0.47 round 4 0.49 of it
+  worst: 4233,2831 plane 84 dark, 21 px long, contrast in the plane 314 DN on 535 | today 0.67 reviewed 0.51 round 4 0.51 of it
+  worst: 4633,4684 plane 106 dark, 64 px long, contrast in the plane 731 DN on 1168 | today 1.02 reviewed 0.91 round 4 0.92 of it
+  worst: 3361,4955 plane 114 dark, 41 px long, contrast in the plane 340 DN on 348 | today 1.02 reviewed 0.95 round 4 0.92 of it
+  worst: 5068,3608 plane 81 bright, 21 px long, contrast in the plane 1273 DN on 4279 | today 0.97 reviewed 0.89 round 4 0.89 of it
+  worst: 4414,4692 plane 109 dark, 21 px long, contrast in the plane 1735 DN on 811 | today 0.88 reviewed 0.82 round 4 0.81 of it
+  worst: 3963,2717 plane 91 dark, 41 px long, contrast in the plane 1427 DN on 1078 | today 0.95 reviewed 0.90 round 4 0.89 of it
+  worst: 3556,3550 plane 104 dark, 50 px long, contrast in the plane 841 DN on 78 | today 0.70 reviewed 0.66 round 4 0.65 of it
+  worst: 5036,5080 plane 102 dark, 53 px long, contrast in the plane 238 DN on 586 | today 1.04 reviewed 0.98 round 4 0.98 of it
+  worst: 5066,5111 plane 101 dark, 73 px long, contrast in the plane 1245 DN on 1340 | today 0.86 reviewed 0.81 round 4 0.82 of it
+  worst: 3861,3996 plane 107 dark, 40 px long, contrast in the plane 228 DN on 131 | today 0.94 reviewed 0.91 round 4 0.90 of it

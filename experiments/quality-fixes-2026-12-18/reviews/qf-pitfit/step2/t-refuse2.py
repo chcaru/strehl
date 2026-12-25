@@ -1,0 +1,6 @@
+from made import *
+def go(name, sw={}, merge=None):
+    d = H / 'made/whole'; out = H / 'made-out/r2'; shutil.rmtree(out, ignore_errors=True); out.mkdir(parents=True); args = ['stack', d / 'made', '--srgb', '--out', out / 'photo.tiff', *(['--linear-master', out / 'master.tiff'] if merge != 'nomaster' else []), '--merge', merge if merge == 'estimator' else 'pyramid']
+    r = run('s2', args, RECIPE | PITS | {'STREHL_WARPMAP': str(d / 'map.txt')} | sw, 'r2'); m = out / 'master.tiff'; print('%-22s exit %d %s %s %s' % (name, r[0], sha(m.read_bytes()) if m.exists() else '-', sorted(p.name for p in out.iterdir()), [x[:260] for x in r[1] if x.startswith('Error')]), flush=True)
+go('as ever'); go('serial', {'STREHL_PYRAMID_LOOKAHEAD': '1'}); go('8 ahead', {'STREHL_PYRAMID_LOOKAHEAD': '8'}); go('one worker', {'STREHL_PYRAMID_WORKERS': '1'}); go('restoration off', {'STREHL_OPTICAL_RESTORE': 'off'}); go('estimator', merge='estimator'); go('no master', merge='nomaster'); go('n_eff map by env', {'STREHL_DUMP_NEFF': str(H / 'made-out/n.tiff')}); go('carry off', {'STREHL_CARRY_RGB': 'off'}); go('chunks of 5', {'STREHL_MERGE_CHUNK': '5'})
+go('clamp per level', {'STREHL_HULL': 'per-level'}); go('no clamp', {'STREHL_HULL': 'unclamped'})

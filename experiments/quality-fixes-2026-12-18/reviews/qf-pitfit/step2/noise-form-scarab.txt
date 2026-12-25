@@ -1,0 +1,18 @@
+scarab 182 planes (900, 1002) merge in 39 s
+plane 0 54 s
+plane 40 73 s
+plane 80 90 s
+plane 120 126 s
+plane 160 196 s
+levels with weights: 8 levels 8
+plane 0
+plane 40
+plane 80
+plane 120
+plane 160
+all sizes                      mask 0                             share 0.289: form over today: whole 0.968; 10, 50, 90, 99 % of the places [0.72 0.97 0.98 0.99]; today and form over one plane's noise 0.60 0.58
+all sizes                      mask over 0.5                      share 0.491: form over today: whole 1.286; 10, 50, 90, 99 % of the places [0.76 0.95 1.18 2.55]; today and form over one plane's noise 1.02 0.88
+all sizes                      mask over 0.5, light under 300 DN  share 0.403: form over today: whole 1.227; 10, 50, 90, 99 % of the places [0.74 0.93 1.04 1.93]; today and form over one plane's noise 0.98 0.84
+finest, what the filter lifts  mask 0                             share 0.289: form over today: whole 0.989; 10, 50, 90, 99 % of the places [0.86 0.99 1.   1.  ]; today and form over one plane's noise 0.57 0.57
+finest, what the filter lifts  mask over 0.5                      share 0.491: form over today: whole 1.306; 10, 50, 90, 99 % of the places [0.78 0.99 1.22 2.7 ]; today and form over one plane's noise 0.95 0.84
+finest, what the filter lifts  mask over 0.5, light under 300 DN  share 0.403: form over today: whole 1.261; 10, 50, 90, 99 % of the places [0.76 0.97 1.08 2.07]; today and form over one plane's noise 0.91 0.81

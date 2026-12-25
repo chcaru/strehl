@@ -1353,7 +1353,7 @@ where
         } => {
             let plan = unsafe { recipe_run::begin(file, dir, *limit, &given)? };
             strehl_core::pyramid::check_environment().map_err(anyhow::Error::msg)?;
-            merge_cmd::window::pits_only_here(true)?;
+            merge_cmd::pits::preflight_card()?;
             if *recipe_check {
                 eprintln!("recipe          : it may run here");
                 return Ok(());
@@ -1366,7 +1366,9 @@ where
     // which cannot fail and panics on an unusable value; check them first so a
     // typo is an ordinary error exit the desktop can read (review item I5).
     strehl_core::pyramid::check_environment().map_err(anyhow::Error::msg)?;
-    merge_cmd::window::pits_only_here(matches!(parsed, Command::Stack { .. }))?;
+    if matches!(parsed, Command::Stack { .. }) {
+        merge_cmd::pits::preflight_card()?;
+    }
     #[cfg(feature = "multi-stack")]
     let (command, single_pass_completion) = unsafe { session_cmd::route_single_pass(parsed)? };
     #[cfg(not(feature = "multi-stack"))]
