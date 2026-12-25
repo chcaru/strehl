@@ -57,7 +57,7 @@ The key's level is measured from the master, not from the settings, so the setti
 | Cyphogastra, crossed | `ring-floor-hits` (09a97cf970627eec) | its agent's plain Develop, exposure +1.3 |
 | Sternocera | `ring-floor-hits` (2880e8cc607410f4) | its agent's best plain Develop |
 | green scarab | `ring-floor-hits` (83008e04edfc50a1) | its agent's best plain Develop |
-| lanternfly | 25a728b3300f85e6 | the owner's saved edits |
+| lanternfly | e425a728b3300f85 | the owner's saved edits |
 
 No develop can match the finished files, since a matte and other tones made them. The check that was possible: the middle code of the animal is
 49 here against 67 in the chosen Cyphogastra, 25 against 30 in the Sternocera, 53 against 118 in the scarab. The brighter agent's setting for
