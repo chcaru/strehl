@@ -30,7 +30,9 @@ from bench import render      # noqa: E402
 render.LIMIT_S = 60 * 60
 render.MACHINE['STREHL_GPU_FOLD'] = 'off'
 ROOM, FREE = 40, {'scarab': 45, 'beetle': 50}
-STORE = pathlib.Path(os.environ.get('WHOLE_STORE') or G / 'whole/store')
+TRY = os.environ.get('WHOLE_TRY')                         # a rehearsal on made stacks: this folder holds store/ and renders/, and takes the folds
+AT = pathlib.Path(TRY) if TRY else G / 'whole'
+STORE = AT / 'store'
 PLACE = {'beetle': '5248,3968,800,800', 'scarab': '4404,4200,800,800'}       # as kept by the lane that made the windows, in the master's own pixels
 LABEL = {'scarab': 'green-scarab', 'beetle': 'black-jewel-beetle'}
 LOOK = ('tone ', 'tone ground key', 'gamut', 'glint layer', 'detail')        # the names before the colon in a render's log
@@ -60,12 +62,12 @@ def wait_for_room(which):
 def looks(program, which):
     """The look is worked out again from each render's own light: whether the two were given the same."""
     logs = {}
-    for f in sorted((G / 'whole/renders' / LABEL[which]).glob('*/run.json'), key=lambda f: f.stat().st_mtime):
+    for f in sorted((AT / 'renders' / LABEL[which]).glob('*/run.json'), key=lambda f: f.stat().st_mtime):
         if '.part-' not in f.parent.name and json.loads(f.read_text('utf-8'))['key']['program'] == render.sha(program):
             text = (f.parent / 'render.log').read_text('utf-8', 'replace')
             logs['form' if 'planes once more' in text else 'unset'] = text.splitlines()
     if len(logs) < 2:
-        print(which, 'looks: only', list(logs) or 'nothing', 'is there yet')
+        print(which, 'looks: nothing to compare yet;', 'there is only `%s`' % list(logs)[0] if logs else 'no render of this program is there')
         return
     plain, other = {}, False
     for name in LOOK:
@@ -134,19 +136,20 @@ if arm == 'window':
     there = lambda f: np.fromfile(f, '<f4').reshape(-1, h, w)[:, y // 2 - y0:(y + b) // 2 - y0, x // 2 - x0:(x + a) // 2 - x0]
     whole, off = there(kept.parent / 'whole.f32'), {}
     for name, more in (('form', []), ('unset', ['--set', 'STREHL_PYRAMID_PITS=off'])):
-        out = G / 'whole' / (which + '-window-' + name)
+        out = AT / (which + '-window-' + name)
         seen = render.run('whole-window-%s-%s' % (which, name), render.START_GB, [program, 'window', kept.parent, '--as-filled', *more, '--on', 'processor', '--out', out], env={'STREHL_DECODE_THREADS': '4', 'STREHL_PYRAMID_WORKERS': '2'})
         if seen['exit']:
             sys.exit('the window was not folded')
         d = np.abs(whole - there(out / 'light-processor.f32'))
         off[name] = d.max()
         print(which, name, 'at the place: %d of %d values differ from the whole render, by %.4f DN at most' % ((d > 0).sum(), d.size, d.max()))
-    acts = (there(G / 'whole' / (which + '-window-form') / 'pits-processor.f32') > .5).mean()
+    acts = (there(AT / (which + '-window-form') / 'pits-processor.f32') > .5).mean()
     good = {'the whole is the window (1 DN)': off['form'] <= 1, 'without the form it is not (must fail)': off['unset'] > 1, 'the form is at work there (mask over a half at 1 % of the sites)': acts >= .01}
     print('mask over a half at %.1f %% of the place' % (100 * acts), good)
     sys.exit(0 if all(good.values()) else 1)
 if not check(program, which, arm):
     sys.exit('not started')
+assert not TRY
 wait_for_room(which)
 turn = render.held                                       # the driver's own start line is 27 GB, bound to its name: this stack's stands in its place, asked again at the head of the queue
 render.held = lambda what, need=None: turn(what, FREE[which])

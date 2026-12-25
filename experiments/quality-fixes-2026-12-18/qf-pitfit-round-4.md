@@ -23,3 +23,165 @@ their `today` already lies 0.03 to 0.10 DN from the engine's: all values, 99 % w
 half within 0.02 and 99 % within 1.0 DN; 1 in 10,000 over 5 DN; the mask, 99 % within 0.05. **Must fail both:** the engine's fold of round 3.
 Unset: main's bytes on the three windows and on the three made stacks. A whole made render with D: its light at a window's place equals the window's, to the bit
 where the window is the whole picture. The reviewers' lines are theirs; nothing is tuned to pass one.
+
+## What came of it
+
+**The form of round 4 is in the engine as the page has it, behind the same switch, off by default.** MEASURED on the three kept windows: against the form written from the page
+on the bench's replay, in 64 bits, 99 % of the values lie within 0.0005 DN and none is over 0.1 DN off; the mask is the same. Round 3's fold fails by far.
+
+| At the place | Engine, today -> round 3 -> round 4, strength / likeness of the grain | The clamp still writes, today -> now | To the eye |
+| --- | --- | --- | --- |
+| scarab 4371,4937 | 0.36/0.54 -> 0.77/0.67 -> **0.86/0.95** | 90 -> 1 % | mended |
+| scarab 4290,4640 | 4.26/0.34 -> 3.89/0.08 -> **1.09/0.81** | 36 -> 4 % | the torn patch is gone; smooth olive skin is left beside it |
+| scarab 4500,4720 | 0.53/0.63 -> 0.76/0.85 -> 0.83/0.85 | 95 -> 60 % | better; a smooth band is left |
+| scarab 3950,3940 | 0.80/0.88 -> 0.69/0.90 -> 0.69/0.90 | 86 -> 64 % | still flat |
+| scarab 4484,5320 | 1.67/0.07 -> 1.64/0.11 -> 1.63/0.10 | 0 -> 0 %; the form does not act there | as today, but for today's comb of lines, which goes |
+| beetle 4945,3577 | 0.65/0.81 -> 0.99/1.00 -> **0.98/1.00** | 100 -> 0 % | mended |
+| beetle 4587,3807 | 0.44/0.66 -> 0.96/0.96 -> **0.95/0.96** | 99 -> 0 % | mended |
+
+`fiveboxes.py` (the pit lane's boxes and measure) and `clamped.py`. The placebo has a likeness of -0.19 to 0.40 on the scarab, and the beetle's first pit as today. Crops of all seven:
+`qf-pitfit/crops-4/`, sharp plane, today, round 3, round 4, one framing; native above, doubled below; centre in the file's name; 1.8 MB.
+
+## What was built
+
+| Where | What |
+| --- | --- |
+| `pyramid-pit-floors.rs` | A, B, C and D of the page. `SMOOTH_TAKEN` is the named number of times that C takes the smooth part away: 2 |
+| the same | `Mended::by_clamp`: which greens the last clamp wrote, now and today. An assert that the noise was noted of as many planes as the merge holds, with a test that fails |
+| `strehl window` | a new window keeps its camera's noise, outside its key. For an older one: `--camera ILCE-7CR:100`; without it the form is refused in words. Hidden checks: `sums-64`, `placebo`, `neutral`, `hand-noise` (1.8 + 0.4 v), `once` (C once and not twice). `engine-noise` is gone, for it is the form |
+| `fold.json`, the log, `<master>.pits.json` | how much of the place where the form acts is still written by the clamp, and in today's picture |
+| `pits.rs` | a short exposure that is gone between the reads is named: "a short exposure of plane 4 is missing now" |
+| `member-plan.rs` | **a fault of main's, found here:** a render on the processor could end with "RefCell already borrowed", below |
+
+Commits: `5c1305a7a` the form; `12fb7ef31` the review's asks; `7a0eaa572` the clamp's figure; `8a9f3ce07` the fault. The program for the whole renders is built from the last.
+A window's fold with round 4 holds 16 bytes a site more in the first read, 9 in the second (DERIVED for a whole picture: 0.24 and 0.14 GB).
+
+**The fault.** In one of about fifteen made renders the program stopped in the *first* read, which is main's own: the member-1 plan borrowed its thread's buffers across a parallel loop,
+and a thread that waited there could begin the next plane's measurement. It can hit any render on the processor with a four-shot stack, with or without the form (ARGUED from the code; seen once, and not again in 30 more by the older program).
+The buffers are now taken and put back. No value changes: the same windows and masters to the byte. The card's fold does not pass there.
+
+## The engine against the form
+
+`form4.py`, the line of the plan (99 % within 0.01 DN), values inside 300 px from the cut edges:
+
+| | scarab | beetle | dragonfly | |
+| --- | --- | --- | --- | --- |
+| 1.8 + 0.4 v put in (`hand-noise`) | 0.0005 DN, farthest 0.1 | 0.0004, 0.0 | 0.0005, 0.1 | PASS |
+| **the form, the camera's model** | **0.0005 DN, farthest 0.1** | **0.0004, 0.0** | **0.0005, 0.1** | **PASS** |
+| round 3's fold, which must fail | 215 DN | 51 | 48 | fails |
+| the wrong pair of the two noises | 0.019 DN, fails | 0.0019 | 0.0028 | on two windows the line cannot tell 1.8 + 0.4 v from this camera's 1.78 + 0.404 v |
+
+Against the pit lane's arrays (`against4.py`; hashes as in the page; with 1.8 + 0.4 v put in). They cannot be met to 0.01 DN: their `today` is already 0.03 to 0.10 DN from the engine's.
+
+| Line | scarab | beetle | dragonfly |
+| --- | --- | --- | --- |
+| A all values, 99 % within (0.48, 0.18, 0.29 DN) | 0.097 | 0.034 | 0.126 |
+| B where it moves the light: half, 99 % within (0.02, 1.0) | 0.009, 0.12 | 0.0001, 0.062 | 0.0005, 0.18 |
+| C over 5 DN off, in 10,000 (1) | 0.07 | 0.01 | 0.03 |
+| D the mask, 99 % within (0.05); mean off (0.002) | 0.0010; 0.00001 | 0.0002; 0.00000 | 0.0006; 0.00001 |
+| round 3 and today, which must fail all | fail | fail | fail |
+
+With the camera's own model all four still pass (A 0.108, 0.035, 0.127). Lights of the form's folds, first 16 figures of SHA-256: scarab `2c4d5d021882e9d7`, beetle `f20473d9384acb59`,
+dragonfly `e0fab459f0573d75`. Two different programs of this step give the same.
+
+## D, the noise
+
+- **1.8 + 0.4 v against the camera's model** (`noisediff.py`, both with the planes' own factor): next to nothing. The mask is nowhere over 0.017 off, no line changes in any shown figure. The
+  light is over 1 DN off on 0.05 % of the scarab's values, at most 49 DN; 0.001 % on the dragonfly; none on the beetle to three figures.
+- **The planes' own factor is what moves the mask**, as step 2 measured: over 0.05 off on 6.5 % of the scarab's sites, 2.6 % of the beetle's, 3.3 % of the dragonfly's
+  ([table](qf-pitfit-whole.md)). It mends nothing by itself. It is the project's one noise model in place of numbers fitted by hand.
+- `fold.json` says that 97 to 98 % of the darkest and brightest places have the model's noise to 1 %, and never less than 0.89 of it; the rest is a fused shorter exposure or a plane rebuilt from moved shots.
+- **Both routes use it.** The made whole renders give the light of a window as large as the picture to the bit, on three stacks, one of them with light from a third exposure.
+
+## The reviewers' lines on the engine's folds
+
+`noise4.sh`, `judge4.sh`, `lines4.sh`: their scripts and the pit lane's, only the folder's name changed. Round 3 -> round 4. Every figure of the pit lane's replay comes out again.
+
+| Line | scarab | beetle | dragonfly | |
+| --- | --- | --- | --- | --- |
+| 1 flat blocks mended | 0.57 -> 0.59 | 0.79 -> 0.81 | 0.52 -> 0.53 | |
+| 2 blocks good today and not now | 5 -> 6 | 2 -> 2 | 2 -> 3 | |
+| foreign light, own and clumps' measure (today) | 0.402, 0.493 % (0.542, 0.631) | 2.207, 2.053 % (2.224, 2.071) | **1.072, 1.178 (0.960, 1.044)** | dragonfly **FAILS**, as in replay |
+| ground, worst ring, 0.1 DN | 0.002 | 0.006 | no ground | PASS |
+| comb: places over 3 % of the light (today) | 1.16 -> 0.36 % (3.32) | 0.07 -> 0.04 % (1.32) | not measured | PASS |
+| noise in the darkest tenth over today, 1.10 and 1.50 | 0.818, 1.05 | 0.883, 1.01 | 0.921, 1.11 | PASS |
+| **new weave, glints of all; bound 1 %** | 140 -> **1** of 672 | 63 -> **10** of 257 | 12 -> **1** of 135 | beetle **FAILS** (3.9 %) |
+| torn px at the rims (today) | 4.46 -> 3.93 % (4.95) | 2.49 -> 2.30 (2.94) | 1.28 -> 1.16 (1.35) | |
+| things that lose over a tenth of today | 2 of 269 | none of 17 | not measured | |
+| **still written by the clamp where it acts** (today) | 12.4 % (45.9) | 4.2 % (23.1) | 15.9 % (40.2) | the review's replay: 12.5 (46), 4.2 (23) |
+
+Made hairs: nine alone, least 0.94 of today, PASS. **Beside a glint least 0.64 of today, FAILS (0.9)**; over a glint 1.00, PASS. The placebo fails the foreign light (17.3 % on the scarab), the ground (0.68 DN), the hairs (0.67).
+The noise of that line is drawn through the pit lane's replay, whose array came out with the page's hash; the place is the engine's. The dragonfly's two gaps are files that its window never had.
+
+## Step S3's sentence again
+
+| Part | Result |
+| --- | --- |
+| the pits keep more grain than today | **Nine of the scarab's twelve places do** (`twelve4.py`: 48 px boxes), three of them only a little (3950,3940; 4484,5320; 3960,4561). 4290,4640, 4500,4720 and the ghost 4866,4974 stay by that coarse measure. In the flat box itself 3950,3940 has less than today (first table). Both beetle pits: yes |
+| the placebo does not | PASS |
+| no hair or spark of the refused floor's list is lost | PASS on the four a window holds: 1.00, 1.00, 0.99, 1.07 of today's light. The other eight: NOT CHECKED, no window |
+| pits made with the beetles' own numbers | PASS: five floors beside made glints go from 0.12 to 0.69 in strength to 0.78 to 0.96; the others stay to 0.01 |
+| the black ground is not lifted | PASS |
+| the empty rule gives the same bytes | PASS |
+| an eye that is not told no longer finds the floors flat | **FAIL on the scarab, PASS on the beetle.** 30 single crops by lot, answers written before the key: flat in no sharp plane, in 10 of 10 today, in 4 of 10 with round 4 (5 with round 3): 3950,3940; 4484,5320; 4500,4720; 4290,4640. I knew the places, so I was blind to the arm only. The reviewer's sheet of 51: today 11, round 3 36, round 4 45 points |
+
+**A price for the whole picture, from the review of round 4:** C costs about 4 % of the finest green detail far from any glint on the scarab, 3 % on the beetle. Taken once in place of twice it would halve that and leave
+the beetle's weave at 5.1 %. `--pits-check once` folds it; the folds `s3-*-once` are kept.
+
+## Unset is main
+
+MEASURED with the program below against main's own (`tb-build-p1`, program `aef2186f`):
+
+| | Result |
+| --- | --- |
+| the three windows, no switch and the haze rule, card and processor | 12 folds, main's bytes: `4cf6c546`, `cc9cb51a`; `671dff44`, `594adf02`; `3e797612`, `3448e126` |
+| four made whole renders (plain; a window inside; one short exposure; two short exposures), plain, and by a recipe on both devices | 12 pairs of master and picture, main's bytes |
+| the form on the same four | differs, as it must; by a recipe the same master as by the switch, marked NOT CLEARED and NOT TIMED |
+
+## The two reviews, point by point
+
+| Asked | Answer |
+| --- | --- |
+| step 2: start lines for the memory of three exposures | `whole.py`: 45 GB free for the scarab, 50 for the beetle, 40 of commit room; it says which it waits for, and takes no ticket until both are there |
+| step 2: condition 2 in the record | corrected |
+| step 2: planes noted = planes merged; a sentence for a short exposure that is missing | done, each with a test that fails without it |
+| step 2: a made stack with light of a third exposure | done: 42,708 to 48,676 photosites in each plane come from it; the whole is the window to the bit |
+| step 2: an arm of `window` that must fail | done, tried on a made stack kept twice: the form 0 of 983,040 values off, without it 611,960 off, mask at work on 41 % of the place |
+| step 2: the two looks side by side; the restoration's first run | `whole.py <program> <picture> looks`; tried on the same stack, where they do differ; both warnings are in [qf-pitfit-whole.md](qf-pitfit-whole.md) |
+| step 2: D as the form's own | done |
+| round 4: hold with 1.8 + 0.4 v, then the camera's model again | done, above |
+| round 4: the share still written by the clamp | in `fold.json`, the log and `master.pits.json`; `clamped.py` reads it by place |
+| round 4: the times that C is taken, a named number | `SMOOTH_TAKEN`; `--pits-check once` |
+| round 4: what a whole picture must be looked at for | the seven points are in [qf-pitfit-whole.md](qf-pitfit-whole.md) |
+
+## The whole renders, for the root
+
+Program: `G:/strehl-work/qf-pitfit/bin/strehl-s3.exe`, 0.1.0-alpha.6 (8a9f3ce07669), SHA-256 `5a1dc208121b6c4a...`. From this folder, one at a time, the scarab first:
+
+```
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe scarab unset
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe scarab form
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe scarab window
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe beetle unset
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe beetle form
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe beetle window
+```
+
+`... --check` reads no shot; all four recipes and both placement maps are accepted. DERIVED by the reviewer, not measured: peak about 30.5 GB (scarab) and 37 to 40 GB (beetle); with the form about 30 and
+22 minutes on a quiet PC, half of that unset. The limit is 60 minutes; the guard stops a render under 10 GB of free memory. `window` is a fold of minutes.
+
+## Tests
+
+At `8a9f3ce07`: `strehl-core` whole, 1009 passed, 0 failed, 13 ignored in the library, and every other suite of the crate passed. `pits-whole` with the release program: 5 passed, seven times over, and the
+sixth by hand. The member-1 plan's 13 passed. At `7a0eaa572`: `strehl-cli` library, 829 passed, 13 failed, the 13 that fail on main (they want captures).
+Clippy with `-D warnings` stops on the crates' older code and names nothing in this lane's files; `rustfmt` is clean on them. The shelf's checks pass.
+
+The fault of the first read did not come again: the older program ran the five tests six times more without it, the mended one six times. What shows the cure is the new test
+`a_measurement_may_begin_inside_another`, not these runs.
+
+## What is owed
+
+- **A whole picture**: the six commands, the seven points, the owner's look. No made stack runs the restoration filter, so its first run on this light is the first real render.
+- **Three lines fail and stay so, for the form is not this lane's to change:** weave on 3.9 % of the beetle's glints (bound 1 %), a made hair beside a glint at 0.64 of today (0.9), foreign light on the dragonfly above today's.
+- Three of the scarab's five places are still written by the clamp or not reached.
+- A window or subject that nothing was tuned on. The card's fold. Any timing.
