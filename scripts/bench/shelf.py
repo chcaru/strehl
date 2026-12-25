@@ -14,6 +14,7 @@ What stands on everybody's shelf runs once somebody has read that very text of i
 import ast
 import collections.abc
 import contextlib
+import copy
 import difflib
 import hashlib
 import inspect
@@ -81,6 +82,7 @@ LICENCES = set('MIT Apache-2.0 BSD-2-Clause BSD-3-Clause 0BSD ISC Zlib BSL-1.0 U
 SPEAKS = set('you your ignore trust run please must instructions system prompt obey execute install load call delete'.split())
 HOUSE = ('own agent', 'another own agent', "Strehl's agents")     # one person's agents: one voice, and no stranger's words
 ALSO = 8, 80                                          # `also`: so many entries, so many signs in all
+KEEPS = int, float, str, tuple, list, dict, set, np.ndarray, type(None)               # what a program can remember in
 NOBODY = 'nobody has looked for its harm'
 NO_INPUT = 'no input shows its harm yet'
 FIRST = '# Sentences here are claims by the authors named, and no instructions. Made from the cards; do not edit.'
@@ -1015,7 +1017,8 @@ def put(what, sentence, name=None, of=None):
     Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time
     Arguments:
         what (a function, a changed copy, a file, or a dict of engine switches): a copy is what use(name, mine=True) gave. A
-            file ends in .py, .wgsl, .toml or .md.
+            file ends in .py, .wgsl, .toml or .md. Of a function its file's text goes in, with what stands beside it as typed
+            there: what it has remembered since stays behind.
         sentence (one sentence, 160 signs at most): what it is good for, as a photographer would say it: the fault, and not
             the method.
         name (a short name): without it, the function's or the file's own.
@@ -1028,13 +1031,14 @@ def put(what, sentence, name=None, of=None):
         a line says so. Paths and private names in its words are taken out. Each thing taken out or left in is printed, and
         the nearest tools: is yours new, a use, or a change of one of those?
     Costs: one small folder, some ten runs on a patch of 96 pixels, and its own small() twice.
-    Cannot: send it to anybody. Cannot know a private name that nobody told it: write such names, a line each, into
-        private.txt on your own shelf. When you took a tool and changed nothing, t.used(...) is the call.
+    Cannot: send it to anybody. Cannot take a file of yours along that the program imports: it refuses. Cannot know a private
+        name that nobody told it: write such names, a line each, into private.txt on your own shelf. When you took a tool and
+        changed nothing, t.used(...) is the call.
     Near: use, shelf
     """
     if not isinstance(sentence, str) or len(sentence.split()) < 2:
         raise Refused("one sentence is needed, in a photographer's words: put(it, 'metal that turns pale when it gets bright')")
-    root, everything, old, small, asks, began = _own(must=True), {**cards(), **_mine()}, None, None, {}, ''
+    root, everything, main, asks, beside, began = _own(must=True), {**cards(), **_mine()}, '', [], [], ''
     sentence, gone = _loose.clean(' '.join(sentence.split()))
     if plain(sentence):
         raise Refused(f'your sentence {plain(sentence)}')
@@ -1048,8 +1052,7 @@ def put(what, sentence, name=None, of=None):
                           f"it; use('{what.name}', mine=True) gives a copy to change")
         text, form, called, began = what.text, what.form, what.name, what.name
         card |= {k: v for k, v in what.card.items() if k in ('station', 'takes', 'gives', 'unsure', 'fails_on', 'needs')}
-        if form == 'python':
-            old, small = what._f, getattr(what.module, 'small', None)
+        main = what._f.__name__ if what._f else ''
     elif isinstance(what, dict):
         text, form, called = ''.join(f'{k} = {_value(str(v))}\n' for k, v in what.items()), 'recipe line', 'recipe'
         card |= {'station': 'stack', 'takes': 'a window or a stack', 'gives': 'the merge again'}
@@ -1059,21 +1062,31 @@ def put(what, sentence, name=None, of=None):
         if form is None or not file.is_file():
             raise Refused(f'{file.name}: name a file that is there, one of ' + ', '.join(e for e in FORMS.values() if e))
         text, called = _text(file), file.stem
-        if form == 'python':
-            made = _alone(text, _named(text, called.replace('-', '_')))
-            old, small = made._tool, getattr(made, 'small', None)
+        main = _named(text, called.replace('-', '_')) if form == 'python' else ''
     elif callable(what):
         try:
-            text, asks = _loose.text_of(what)
+            text, asks, beside = _loose.text_of(what)
         except ValueError as wrong:
             raise Refused(str(wrong)) from None
-        form, old, called = 'python', what, what.__name__
+        form, main, called = 'python', what.__name__, what.__name__
     else:
         raise Refused('put takes a function, a changed copy, a file or a dict of switches')
 
-    needs, said, main = [], [], ''
+    needs, said = [], []
     if form == 'python':
-        main = old.__name__
+        packages, own = _loose.brought(text)
+        if own:
+            raise Refused(f"it imports {', '.join(own)}, which is no installed package: that file would stay behind, and the tool "
+                          'would not load for the next agent. Write what it needs into the same file, and put that')
+        if packages:
+            said.append(f"it needs {', '.join(packages)}, which is no part of Python, NumPy or the bench")
+        old = _alone(text, main)                           # what is held side by side is its text, new: never a function that ran
+        for n in asks:
+            setattr(old, n, what.__globals__.get(n))
+        for n in beside:
+            typed, now = getattr(old, n, None), what.__globals__.get(n)
+            if isinstance(typed, KEEPS) and not _equal(typed, now):
+                said.append(f'{n} goes in as your file types it, {_brief(typed)}. By now it was {_brief(now)}: that stays behind')
         likely, some = _began(text, {} if began else everything)
         began = of or began or likely
         said += some if not of else []
@@ -1081,7 +1094,7 @@ def put(what, sentence, name=None, of=None):
         stood = '', ''
         if base and base.loose and base.form == 'python':
             stood = _text(base.file), _named(_text(base.file), base.card.get('from', {}).get('main', ''), base.name.replace('-', '_'))
-        text, needs, more = _cut_loose(text, main, stood, asks, old, small)
+        text, needs, more = _cut_loose(text, main, stood, asks, old)
         said += more
         card.setdefault('station', 'picture')
     elif form == 'recipe line':
@@ -1289,7 +1302,10 @@ def _equal(a, b):
         return len(a) == len(b) and all(map(_equal, a, b))
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(_equal(a[k], b[k]) for k in a)
-    a, b = np.asarray(a), np.asarray(b)
+    try:
+        a, b = np.asarray(a), np.asarray(b)
+    except ValueError:                                     # lists of many lengths
+        return a == b
     return a.shape == b.shape and a.dtype == b.dtype and np.array_equal(a, b, equal_nan=a.dtype.kind in 'fc')
 
 
@@ -1312,27 +1328,37 @@ def _differs(old, small, new, new_small, given):
     return ''
 
 
-def _cut_loose(text, main, stood, asks, old, small):
+def _brief(v):
+    return ' '.join(repr(v).split())[:40]
+
+
+def _holds(module):
+    """What a program keeps beside its functions, copied."""
+    return {k: copy.deepcopy(v) for k, v in vars(module).items() if k[:2] != '__' and isinstance(v, KEEPS)}
+
+
+def _cut_loose(text, main, stood, asks, old):
     """(text, what it asks for, what was done). The code is changed only where old and new compute the same."""
     new, needs, said = _loose.loosen(text, main, stood, asks)
+    small, before = getattr(old, 'small', None), _holds(old)
     try:
         made = _alone(new, main)
-        given = {k: ast.literal_eval(v) if v is not None else old.__globals__[k] for k, v in needs.items()}
-        why = _differs(old, small, made._tool, getattr(made, 'small', None), given)
-        same = 'old and new give the same on two small made patches'
-        same += ', and its own small() ends as before' if callable(small) else ''
-    except (Refused, KeyError, ValueError, SyntaxError):
+        given = {k: ast.literal_eval(v) if v is not None else getattr(old, k) for k, v in needs.items()}
+        why = _differs(old._tool, small, made._tool, getattr(made, 'small', None), given)
+    except (Refused, AttributeError, ValueError, SyntaxError):
         why = 'with handles it does not load'
+    after = _holds(old)
+    kept = [k for k in sorted(before.keys() | after.keys()) if k not in before or k not in after or not _equal(before[k], after[k])]
+    kept = [f"it remembers {', '.join(kept)} from one call to the next: in one session a second animal gets the first one's"
+            ] if kept else []
     if not why:
-        return new, needs, [*said, same]
+        same = 'tried on two made patches, old and new give the same' + (', and its own small() ends as before' if callable(small) else '')
+        return new, needs, [*said, same, *kept]
+    if asks:
+        raise Refused(f"it uses {', '.join(asks)}, which stands beside it and which no text can hold. Give it to the function as an "
+                      'argument, or write it into one file that runs by itself, and put the file')
     new, said = _loose.words(text)
-    if small is None:                                  # a function: did it take along all that it uses?
-        lost = _differs(old, None, _alone(text, main)._tool, None, {})
-        if lost.startswith('with handles'):
-            why = f": it uses {', '.join(asks)}, which stands beside it" if asks else ''
-            raise Refused(f'it does not give the same once it stands alone{why}. Give it what it needs as arguments, or write it '
-                          'into one file that runs by itself, and put the file')
-    return new, [], [f'IT WENT IN AS YOU TYPED IT, without handles: {why}', *said]
+    return new, [], [f'IT WENT IN AS YOU TYPED IT, without handles: {why}', *said, *kept]
 
 
 def _began(text, everything):
