@@ -649,6 +649,20 @@ def darkened(s, box, f):
     return s
 
 
+def dimmed(s, f):
+    """The same shots, light over the ground and detail over the noise times `f` [i, j]."""
+    s = copy.copy(s)
+    s.light = (12 + (s.light - 12) * f[..., None]).astype(np.float32)
+    s.detail = np.sqrt(np.maximum(s.detail ** 2 - .32 ** 2, 0) * f ** 2 + np.minimum(s.detail, .32) ** 2).astype(np.float32)
+    return s
+
+
+def mirrored(s):
+    s = copy.copy(s)
+    s.light, s.detail, s.burnt = (a[:, :, ::-1].copy() for a in (s.light, s.detail, s.burnt))
+    return s
+
+
 class BeforeTheLongCapture(unittest.TestCase):
     """A1 to A7 on a drawn animal. On real ones: experiments/agent-toolbox-build/m1/README.md."""
 
@@ -656,7 +670,9 @@ class BeforeTheLongCapture(unittest.TestCase):
         p = PEEK.Peek('drawn', animal())
         self.assertEqual((p.edges, p.lost_ends, p.questions), ([], [], []))
         self.assertEqual([b is None for _, b in p.pairs], [False, False])
-        self.assertIn('Nothing to ask', repr(p))
+        self.assertRegex(repr(p), r'I asked nothing, which is no proof.*for parts without a partner')
+        for s in (animal(), animal(cut=True)):                                          # and it never gives leave
+            self.assertRegex(repr(PEEK.Peek('drawn', s)), 'I miss some parts that fade evenly .* follow every leg')
 
     def test_a_cut_side(self):                                                          # A1
         p = PEEK.Peek('drawn', animal(cut=True))
@@ -693,7 +709,43 @@ class BeforeTheLongCapture(unittest.TestCase):
         self.assertIn('I cannot tell', repr(p))
         full = animal()
         full.detail = np.random.default_rng(6).uniform(2, 9, full.detail.shape).astype(np.float32)
-        self.assertRegex(PEEK.Peek('seeds', full).questions[0][0], 'I see no ground')
+        p = PEEK.Peek('seeds', full)                                                    # F9
+        self.assertEqual((p.questions, p.edges, p.pairs), ([], [], None))
+        self.assertRegex(repr(p), r'The frame is full: there is no ground')
+        self.assertNotRegex(repr(p), 'partner|focus|Nothing to ask')
+        few_seeds = full.detail.copy()
+        few_seeds[:, :, 200:] = ground((7, 594, 196), np.random.default_rng(7))          # half of the frame is ground: not full
+        full.detail = few_seeds.astype(np.float32)
+        self.assertNotIn('The frame is full', repr(PEEK.Peek('half', full)))
+
+    def test_a_leg_that_fades_away_and_one_that_is_dark_and_whole(self):                # F1 to F4, F7
+        whole, w = animal(), 396
+        near = lambda p: [q for q, (x, y) in p.questions if x / 16 > 290 and 60 < y / 16 < 190]
+        for start in (285, 310):                                                        # the right front leg, from there on
+            f = np.ones((594, w))
+            f[60:190] = np.clip(np.interp(np.arange(w), (start, 344), (1, 0)), 0, 1)
+            f[:, :285] = 1
+            t = dimmed(whole, f)
+            p = PEEK.Peek('fades', t)
+            self.assertTrue(near(p), (start, p.questions))
+        for f in (.5, .3, .1):
+            p = PEEK.Peek('dark', dimmed(whole, np.where((np.arange(w) > 285) & (np.arange(594)[:, None] < 262), f, 1)))
+            self.assertEqual(near(p), [], f)
+
+    def test_a_part_that_curls_back_to_the_body_has_its_partner(self):                  # F8
+        curled = animal([(-1, 0), (-1, 1), (1, 1)])                                     # no right front leg, but a hoop there
+        i, j = np.mgrid[:594, :396]
+        hoop = (np.abs(np.hypot((i - 232) / 1.4, j - 283) - 26) < 7)
+        for k in range(7):
+            curled.detail[k][hoop] = 4
+            curled.light[k][hoop] = 400
+        for s in (curled, mirrored(curled)):
+            p = PEEK.Peek('curled', s)
+            self.assertEqual([q for q, _ in p.questions if 'partner' in q], [])
+            self.assertEqual(sum(b['touches'] for _, b in p.pairs), 1)
+        gone = animal([(-1, 0), (-1, 1), (1, 1)])
+        for s in (gone, mirrored(gone)):
+            self.assertEqual(sum('no partner' in q for q, _ in PEEK.Peek('gone', s).questions), 1)
 
     def test_every_finding_is_a_question_that_ask_takes(self):                          # A6
         p = PEEK.Peek('drawn', darkened(animal([(-1, 0), (-1, 1), (1, 0)], cut=True), (255, 95, 321, 160), .02))
