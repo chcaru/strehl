@@ -541,8 +541,9 @@ The export has a wider colour space than the layer's own numbers, so gold is not
 
 **Setting off** once more, `desk.py off` against the build before part b: the same settings after
 each of 13 commands; the same files, exports and names in the snapshot, byte for byte.
-Clippy finds eight older things in `strehl-cli`, none in the files of this part. One test of the model for Relief had a race with
-its neighbours for a small cache, which more tests made likelier; it asks again now.
+Clippy finds eight older things in `strehl-cli`, none in the files of this part. One test
+of the model for Relief had a race with its neighbours for a small cache, which more tests made
+likelier; it asks again now.
 
 **What a timing must measure,** when one is asked for: the frame in which a layer of the whole picture
 arrives (its pixels come from the thread, the tiles are drawn again); a slider's drag with such a layer
