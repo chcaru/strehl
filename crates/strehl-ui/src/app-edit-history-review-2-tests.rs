@@ -40,8 +40,70 @@ fn source(app: &StrehlApp) -> String {
     name.map_or("nothing".into(), |n| n.to_string_lossy().into_owned())
 }
 
+fn last_row(app: &StrehlApp) -> crate::edit_workspace::history::Row {
+    let stand = app.editor.history.stand().unwrap();
+    stand.rows.last().unwrap().clone()
+}
+
 fn person() -> Author {
     Author::person("the person")
+}
+
+/// The folder as a render of the desktop leaves it: the photograph, and the scene-linear master beside it.
+#[test]
+fn with_a_linear_master_in_the_folder() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let linear = photo.path.with_file_name("master.tiff");
+    let make = |light: f32| {
+        let mut image = velvet();
+        image
+            .pixels
+            .iter_mut()
+            .for_each(|v| *v = (*v * light).min(1.0));
+        strehl_edit::save_linear_tiff(&linear, &image).unwrap();
+        let small = image
+            .pixels
+            .iter()
+            .map(|v| (v.sqrt() * 65535.0) as u16)
+            .collect::<Vec<_>>();
+        image::ImageBuffer::<image::Rgb<u16>, Vec<u16>>::from_raw(image.width, image.height, small)
+            .unwrap()
+            .save(&photo.path)
+            .unwrap();
+    };
+    make(0.5);
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.25);
+    let origin = |app: &StrehlApp| {
+        app.editor
+            .loaded
+            .as_ref()
+            .map(|l| format!("{:?}", l.image.origin))
+    };
+    let first = (source(&app), origin(&app));
+    app.editor.flush().unwrap();
+    drop(app);
+    // Whoever keeps the old one keeps both of its files.
+    std::fs::copy(&photo.path, photo.path.with_file_name("result-before.tiff")).unwrap();
+    std::fs::copy(&linear, photo.path.with_file_name("master-before.tiff")).unwrap();
+    make(1.0);
+    photo
+        .history()
+        .merged_again(&person(), &Say::default())
+        .unwrap();
+    let mut app = photo.open_with_history(&ctx);
+    let last = last_row(&app);
+    app.editor.switch_step(&last);
+    frames(&mut app, &ctx, Duration::from_secs(20), |a| {
+        source(a).contains("before")
+    });
+    quiet(&mut app, &ctx);
+    let back = (source(&app), origin(&app));
+    assert_eq!(back.0, "master-before.tiff");
+    assert_eq!(
+        first.1, back.1,
+        "the old picture is another kind of file than it was"
+    );
 }
 
 /// Only a render's record or the person says that a picture is this photograph's. An agent has another door.

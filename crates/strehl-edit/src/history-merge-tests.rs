@@ -122,6 +122,84 @@ fn a_merge_that_was_put_into_the_file_moves_nothing() {
     assert_eq!((master, &*said, closed), (Master::Beside, "", None));
 }
 
+fn linear(photo: &Photo, name: &str, level: u8) {
+    std::fs::write(file(photo, name), vec![level; 120_000]).unwrap();
+}
+
+/// The second review's M3: a render leaves the photograph and `master.tiff`, and a
+/// window develops the latter. So its undo asks for that one, and for no other.
+#[test]
+fn a_merge_beside_a_linear_master_goes_back_to_the_linear_one() {
+    let photo = Photo::new();
+    linear(&photo, "master.tiff", 1);
+    let mut history = merged_by_an_agent(&photo); // its linear master is the old one still
+    let merge = history.last();
+    history.undo(&me(), &number(merge)).unwrap();
+    let there = Master::At(file(&photo, "master.tiff"));
+    assert_eq!(
+        history.master(),
+        there,
+        "the same linear master, toned anew"
+    );
+    linear(&photo, "master.tiff", 2);
+    let said = |history: &History| match history.master() {
+        Master::Gone(why) => why,
+        other => panic!("{other:?}"),
+    };
+    assert!(said(&history).contains("master.tiff of 120000 bytes, is not in the folder"));
+    linear(&photo, "master-before.tiff", 1);
+    assert_eq!(
+        history.master(),
+        Master::At(file(&photo, "master-before.tiff"))
+    );
+
+    // Before there was a linear master the photograph itself was developed.
+    let photo = Photo::new();
+    let mut history = merged_by_an_agent(&photo);
+    linear(&photo, "master.tiff", 2);
+    history.undo(&me(), &number(history.last())).unwrap();
+    assert_eq!(history.master(), Master::At(file(&photo, "the-first.tiff")));
+
+    // A history of before this was asked does not know, and says so.
+    let photo = Photo::new();
+    linear(&photo, "master.tiff", 1);
+    merged_by_an_agent(&photo);
+    let mut lines = photo.open().lines().to_vec();
+    for line in &mut lines {
+        if let Some(whose) = &mut line.whose {
+            whose.linear = None;
+        }
+        for key in ["now", "was"] {
+            if let Some(whose) = line.what.as_mut().and_then(|w| w.get_mut(key)) {
+                whose.as_object_mut().unwrap().remove("linear");
+            }
+        }
+    }
+    std::fs::write(history_path(&photo.edits()), chained(&lines)).unwrap();
+    let mut history = photo.open();
+    assert_eq!(
+        (history.master(), history.noticed().len()),
+        (Master::Beside, 0)
+    );
+    history.undo(&me(), &number(history.last())).unwrap();
+    assert!(said(&history).contains("does not say which one belonged"));
+    std::fs::remove_file(file(&photo, "master.tiff")).unwrap();
+    assert_eq!(history.master(), Master::At(file(&photo, "the-first.tiff")));
+}
+
+/// A tag was written into the new master, and the person said that it is the same.
+#[test]
+fn a_new_master_with_a_tag_written_into_it_is_still_the_one() {
+    let photo = Photo::new();
+    let merge = merged_by_an_agent(&photo).last();
+    put(&here(&photo), 3);
+    let mut history = photo.open();
+    history.belongs(&me(), "a tag").unwrap();
+    assert_eq!(history.master(), Master::Beside);
+    history.undo(&me(), &number(merge)).unwrap();
+    assert_eq!(history.master(), Master::At(file(&photo, "the-first.tiff")));
+}
+
 /// Three masters under one name. Whichever merges are on, the picture that is
 /// asked for is the one that the last of them made.
 #[test]

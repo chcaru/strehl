@@ -1221,7 +1221,7 @@ impl EditorState {
         let Some(earlier) = earlier else {
             return strehl_cli::recipe_run::refuse_without_marks(photo);
         };
-        strehl_cli::recipe_run::refuse_without_marks(earlier)?;
+        strehl_cli::recipe_run::refuse_picture_without_marks(earlier)?;
         let stand = self.history.stand();
         let marks = stand.map(|s| s.marks_of_the_picture.join(", "));
         let marks = marks.unwrap_or_default();

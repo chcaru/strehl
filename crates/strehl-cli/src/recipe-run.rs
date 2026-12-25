@@ -743,19 +743,29 @@ pub fn refuse_without_marks(photograph: &Path) -> Result<()> {
         photograph
     };
     for file in std::iter::once(photograph).chain(others.iter().map(PathBuf::as_path)) {
-        let Some(carried) = Carried::read(file)? else {
-            continue;
-        };
-        let (marks, owed) = marks_and_debts(&carried.doc);
-        ensure!(
-            marks.is_empty() && owed.is_empty(),
-            "This photograph is marked {}: {} says what is still to be checked, and an export from here would lose \
-             that. Use the command line: strehl develop {} --out PICTURE",
-            marks.join(", "),
-            name_of(&carried.record),
-            name_of(source),
-        );
+        refuse_marked(file, source)?;
     }
+    Ok(())
+}
+
+/// The same for one picture alone, such as the master of an earlier merge that somebody kept beside the newest.
+pub fn refuse_picture_without_marks(picture: &Path) -> Result<()> {
+    refuse_marked(picture, picture)
+}
+
+fn refuse_marked(file: &Path, source: &Path) -> Result<()> {
+    let Some(carried) = Carried::read(file)? else {
+        return Ok(());
+    };
+    let (marks, owed) = marks_and_debts(&carried.doc);
+    ensure!(
+        marks.is_empty() && owed.is_empty(),
+        "This photograph is marked {}: {} says what is still to be checked, and an export from here would lose \
+         that. Use the command line: strehl develop {} --out PICTURE",
+        marks.join(", "),
+        name_of(&carried.record),
+        name_of(source),
+    );
     Ok(())
 }
 

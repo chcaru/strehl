@@ -131,7 +131,7 @@ impl History {
         for file in record.iter().flat_map(|r| &r.files) {
             files.push(self.freeze(file)?);
         }
-        let now = Whose::of(&self.edits);
+        let now = Whose::with_linear(&self.edits);
         self.add_if(
             |h| h.closed.clone(),
             |h| {
@@ -244,7 +244,20 @@ impl History {
         let on: HashSet<u64> = self.steps_on(0).into_iter().collect();
         let first = self.merges().next()?;
         match self.merges().rfind(|l| on.contains(&l.n)) {
-            Some(line) => line.pictured("now"),
+            // A tag may have been written into it since, and a person said that it
+            // is the same. Up to the next merge that counts.
+            Some(line) => {
+                let next = self
+                    .merges()
+                    .find(|m| m.n > line.n)
+                    .map_or(u64::MAX, |m| m.n);
+                let mut since = self
+                    .lines
+                    .iter()
+                    .rev()
+                    .filter(|l| l.n < next && l.n >= line.n);
+                since.find_map(|l| l.whose.clone())
+            }
             None => first.pictured("was"),
         }
     }
@@ -261,15 +274,14 @@ impl History {
         let Some(want) = self.picture() else {
             return Master::Beside;
         };
-        if want.is_beside(&self.edits) == Some(true) {
+        let last = self.lines.iter().rev().find_map(|l| l.whose.as_ref());
+        let beside = want.is_beside(&self.edits) == Some(true);
+        if beside && (last == Some(&want) || want.has_its_linear(&self.edits)) {
             return Master::Beside;
         }
-        match want.elsewhere(&self.edits) {
-            Some(file) => Master::At(file),
-            None => Master::Gone(format!(
-                "the master before it, {} of {} bytes, is not in the folder any more",
-                want.name, want.bytes
-            )),
+        match want.developed(&self.edits) {
+            Ok(file) => Master::At(file),
+            Err(why) => Master::Gone(why),
         }
     }
 

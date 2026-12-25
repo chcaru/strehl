@@ -50,6 +50,26 @@ pub struct Whose {
     /// With no photograph beside it, a fingerprint of the place it was begun in.
     #[serde(default, skip_serializing_if = "none")]
     pub place: String,
+    /// The scene-linear master that lay beside it (`master.tiff`), which is what a
+    /// window develops where there is one. Of no bytes: there was none. Lines that
+    /// were written before this was asked say nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linear: Option<Linear>,
+}
+
+/// A linear master, by its content.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Linear {
+    pub bytes: u64,
+    pub print: String,
+}
+
+/// The linear master beside a photograph. A photograph that is itself called so has
+/// no other.
+fn linear_file(edits: &Path) -> Option<PathBuf> {
+    let own = stem(edits).is_some_and(|name| name == "master");
+    let file = edits.with_file_name("master.tiff");
+    (!own && file.is_file()).then_some(file)
 }
 
 impl Whose {
@@ -60,6 +80,62 @@ impl Whose {
             place: Self::place_of(edits),
             ..Self::default()
         })
+    }
+
+    /// The same, with the linear master that lies there now.
+    pub(super) fn with_linear(edits: &Path) -> Self {
+        Self {
+            linear: Some(Self::linear_beside(edits)),
+            ..Self::of(edits)
+        }
+    }
+
+    fn linear_beside(edits: &Path) -> Linear {
+        let there = linear_file(edits).and_then(|file| Self::look(&file));
+        there.map_or_else(Linear::default, |w| Linear {
+            bytes: w.bytes,
+            print: w.print,
+        })
+    }
+
+    /// Would a window that opens the photograph now develop the picture that it
+    /// developed then? As far as that was asked.
+    pub(super) fn has_its_linear(&self, edits: &Path) -> bool {
+        let now = Self::linear_beside(edits);
+        self.linear.as_ref().is_none_or(|then| *then == now)
+    }
+
+    /// Where the file is that a window developed then, if it lies in the folder
+    /// under another name: the linear master, or the photograph where there was no
+    /// other. Else why it is not known or not there.
+    pub(super) fn developed(&self, edits: &Path) -> Result<PathBuf, String> {
+        let name = &self.name;
+        match &self.linear {
+            Some(linear) if linear.bytes > 0 => {
+                let was = Self {
+                    bytes: linear.bytes,
+                    print: linear.print.clone(),
+                    ..Self::default()
+                };
+                was.elsewhere(edits).ok_or_else(|| {
+                    format!(
+                        "the linear master before it, master.tiff of {} bytes, is not in the \
+                         folder any more",
+                        linear.bytes
+                    )
+                })
+            }
+            None if linear_file(edits).is_some() => Err(format!(
+                "a linear master lies in the folder now (master.tiff), and this history does not \
+                 say which one belonged to the {name} before it"
+            )),
+            _ => self.elsewhere(edits).ok_or_else(|| {
+                format!(
+                    "the master before it, {name} of {} bytes, is not in the folder any more",
+                    self.bytes
+                )
+            }),
+        }
     }
 
     fn place_of(edits: &Path) -> String {
@@ -131,6 +207,7 @@ impl Whose {
             bytes,
             print: hex(&hash.finalize()[..8]),
             place: String::new(),
+            linear: None,
         })
     }
 

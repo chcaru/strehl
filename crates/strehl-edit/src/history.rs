@@ -548,7 +548,7 @@ impl History {
         line.needs = Some(FIRST_FORMAT);
         settings.validate()?;
         line.settings = Some(all_settings(settings)?);
-        line.whose = Some(Whose::of(edits));
+        line.whose = Some(Whose::with_linear(edits));
         // Another program may begin it at the same moment: the first one wins.
         let path = history_path(edits);
         OpenOptions::new()
@@ -661,7 +661,7 @@ impl History {
     }
 
     fn goes_on_here(&mut self, by: &Author, why: &str) -> Result<Done> {
-        let whose = Whose::of(&self.edits);
+        let whose = Whose::with_linear(&self.edits);
         self.add_if(
             |h| h.closed.clone(),
             |h| {

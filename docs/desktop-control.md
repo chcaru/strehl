@@ -161,7 +161,9 @@ A photograph merged again in its own place keeps its history once somebody says 
 the same one: `merged_again` in `scripts/bench/history.py` if the render left its record
 beside the picture, else only the person, in the window. The new master is a step like any
 other, and `switch_step` on it goes back to the master before, if that file is still in the
-folder; `history.of_the_picture` says which picture is shown, when it is not the last one.
+folder. Beside a `master.tiff` that is the old `master.tiff`, kept under another name, since
+the window develops it; the old photograph alone is not enough. `history.of_the_picture` says
+which picture is shown, when it is not the last one, or that the old one is gone.
 
 ## Make one deliberate change
 
