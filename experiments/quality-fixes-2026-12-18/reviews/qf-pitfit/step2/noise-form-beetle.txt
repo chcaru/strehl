@@ -1,0 +1,18 @@
+beetle 131 planes (1296, 1296) merge in 109 s
+plane 0 134 s
+plane 40 171 s
+plane 80 210 s
+plane 120 249 s
+levels with weights: 8 levels 8
+plane 0
+plane 40
+plane 80
+plane 120
+all sizes                      mask 0                             share 0.562: form over today: whole 0.965; 10, 50, 90, 99 % of the places [0.95 0.96 0.97 0.98]; today and form over one plane's noise 1.03 0.99
+all sizes                      mask over 0.5                      share 0.197: form over today: whole 1.014; 10, 50, 90, 99 % of the places [0.71 0.97 1.04 1.32]; today and form over one plane's noise 1.37 1.22
+all sizes                      mask over 0.5, darkest tenth       share 0.013: form over today: whole 0.781; 10, 50, 90, 99 % of the places [0.64 0.86 0.97 1.  ]; today and form over one plane's noise 1.39 1.15
+all sizes                      mask over 0.5, light under 300 DN  share 0.166: form over today: whole 0.990; 10, 50, 90, 99 % of the places [0.69 0.95 1.02 1.22]; today and form over one plane's noise 1.35 1.20
+finest, what the filter lifts  mask 0                             share 0.562: form over today: whole 0.986; 10, 50, 90, 99 % of the places [0.98 0.99 0.99 1.  ]; today and form over one plane's noise 0.98 0.96
+finest, what the filter lifts  mask over 0.5                      share 0.197: form over today: whole 1.035; 10, 50, 90, 99 % of the places [0.72 0.99 1.06 1.36]; today and form over one plane's noise 1.31 1.19
+finest, what the filter lifts  mask over 0.5, darkest tenth       share 0.013: form over today: whole 0.794; 10, 50, 90, 99 % of the places [0.65 0.87 0.99 1.02]; today and form over one plane's noise 1.32 1.11
+finest, what the filter lifts  mask over 0.5, light under 300 DN  share 0.166: form over today: whole 1.009; 10, 50, 90, 99 % of the places [0.7  0.97 1.04 1.25]; today and form over one plane's noise 1.29 1.16

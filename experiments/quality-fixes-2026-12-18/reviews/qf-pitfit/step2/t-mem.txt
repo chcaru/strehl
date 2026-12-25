@@ -1,0 +1,16 @@
+bigshort unset [] exit 0 {'start': 4.38, 'hand-over': 3.16} 32 s at a load of 67 %
+bigshort form [] exit 0 {'start': 4.4, 'hand-over': 3.34, 'second read': 4.52, 'finish': 3.93, 'after': 3.96} 51 s at a load of 62 %
+bigshort unset [] exit 0 {'start': 4.73, 'hand-over': 3.27} 33 s at a load of 64 %
+bigshort form [] exit 0 {'start': 4.38, 'hand-over': 3.34, 'second read': 4.6, 'finish': 3.89, 'after': 3.84} 67 s at a load of 80 %
+inside unset [] exit 0 {'start': 3.63, 'hand-over': 2.7} 30 s at a load of 66 %
+inside form [] exit 0 {'start': 3.65, 'hand-over': 2.72, 'second read': 3.57, 'finish': 3.11, 'after': 3.0} 38 s at a load of 41 %
+inside unset [] exit 0 {'start': 3.64, 'hand-over': 2.84} 21 s at a load of 42 %
+inside form [] exit 0 {'start': 3.64, 'hand-over': 2.71, 'second read': 3.56, 'finish': 3.13, 'after': 3.13} 35 s at a load of 38 %
+short unset [] exit 0 {'start': 0.95, 'hand-over': 0.83} 1 s at a load of 42 %
+short form [] exit 0 {'start': 0.95, 'hand-over': 0.95, 'second read': 0.98, 'finish': 0.87, 'after': 0.87} 7 s at a load of 40 %
+short unset [] exit 0 {'start': 0.97, 'hand-over': 0.81} 1 s at a load of 33 %
+short form [] exit 1 {'start': 0.01} 0 s at a load of 48 %
+whole unset [] exit 0 {'start': 0.7, 'hand-over': 0.53} 1 s at a load of 24 %
+whole form [] exit 0 {'start': 0.7, 'hand-over': 0.56, 'second read': 0.72, 'finish': 0.72, 'after': 0.72} 2 s at a load of 37 %
+whole unset [] exit 0 {'start': 0.72, 'hand-over': 0.72} 1 s at a load of 46 %
+whole form [] exit 0 {'start': 0.72, 'hand-over': 0.72, 'second read': 0.8, 'finish': 0.8, 'after': 0.81} 2 s at a load of 32 %

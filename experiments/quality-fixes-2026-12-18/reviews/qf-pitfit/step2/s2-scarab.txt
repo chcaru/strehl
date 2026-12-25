@@ -1,0 +1,8 @@
+s2-unset: exit 0 
+unset s2 17e99c7d exit 0 peak GB 1.64 {'light-processor.f32': '4cf6c546e007a128'}
+s2-pits: exit 0 
+pits s2 17e99c7d exit 0 peak GB 1.71 {'light-processor.f32': 'fba3386c3d4f660e', 'pits-processor.f32': '08a20a5bbdf4e875'}
+s2-neutral: exit 0 
+neutral s2 17e99c7d exit 0 peak GB 1.7 {'light-processor.f32': 'aee952bd89d1f0c6', 'pits-processor.f32': '37f43c9fcf49a7af'}
+s2-noise: exit 0 
+noise s2 17e99c7d exit 0 peak GB 1.73 {'light-processor.f32': '69b667c416e544a0', 'pits-processor.f32': '2aef5f41e7c1f991'}

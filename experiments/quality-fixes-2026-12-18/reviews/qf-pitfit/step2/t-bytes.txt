@@ -1,0 +1,160 @@
+whole recipe exits 0 0 0 peaks {'start': 0.89, 'hand-over': 0.89} {'start': 0.87, 'hand-over': 0.87} {'start': 0.91, 'hand-over': 0.91, 'second read': 0.92, 'finish': 0.91, 'after': 0.91}
+   master.pits-mask.tiff              main None | unset None DIFFERS | form ('14e876d00349', '14e876d00349', 164038)
+   master.tiff                        main ('2b7e51b7adcf', '2b7e51b7adcf', 3933411) | unset ('2b7e51b7adcf', '2b7e51b7adcf', 3933411) EQUAL but for the name | form ('0f7b9180b496', '0f7b9180b496', 3933411)
+   photo.four-shot-groups.json        main ('4fedd5b53a06', '4fedd5b53a06', 100562) | unset ('4fedd5b53a06', '4fedd5b53a06', 100562) EQUAL but for the name | form ('48ed532674d1', '48ed532674d1', 100585)
+   photo.tiff                         main ('74abfbf2f8b8', '356d3be66082', 1969731) | unset ('a22b52a95cf4', '356d3be66082', 1969731) EQUAL but for the name | form ('049b910df823', '660226891adf', 1969731)
+   log lines only main has: ['linear master   : G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-recipe-main-unset\\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)', 'wrote           : G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-recipe-main-unset\\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRG', 'group journal   : 0 measurements reused, 48 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\whole-recipe-main-unset\\gro', 'four-shot record: G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-recipe-main-unset\\photo.four-shot-groups.json']
+   only unset has: ['linear master   : G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-recipe-s2-unset\\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)', 'wrote           : G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-recipe-s2-unset\\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB ', 'group journal   : 0 measurements reused, 48 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\whole-recipe-s2-unset\\group', 'four-shot record: G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-recipe-s2-unset\\photo.four-shot-groups.json']
+   lines of the form that unset has not:
+       second read     : 24 planes once more (STREHL_PYRAMID_PITS=two-reads, an experiment); # held beside the planes in work, the first read's sums are let go
+       second read     : all 24 planes came out as in the first read, every bit (#fed3)
+       second read     : the fine sizes are the second read's at 35.80 % of the sites, wholly at 17.79 % (#, not a timing). The lines about averaging, and the noise that the restoration measures on half-stacks, tell of the first read
+       second read     : its mask is G:\strehl-work\qf-review-pitfit\made-out\whole-recipe-s2-form\master.pits-mask.tiff
+                         thing as a flattering one. --auto-exposure would choose +0.56 stops (gain 1.474x).
+                         Nothing was applied. Pass --exposure=0.56 to apply it. (--auto-exposure is
+       glint layer     : 24 frames; 17 core samples (97 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.79 % of the picture to be blended (645 samples, rows 0..330), subject level 1482.9; #
+       glint layer     : split at 4 x the local body level (RESTORE=split): 1294 samples carried around the development; #
+       tone            : black -0.00000, white 0.56283 (linear), contrast 0.55
+       gamut           : knee not needed (limit 0.325, the p99.9 distance below the largest channel over 310302 visible samples; threshold 0.8); it moves 0.0 % of them; measured in # (STREHL_GAMUT_KNEE=off for the grey blend alone)
+       linear master   : G:\strehl-work\qf-review-pitfit\made-out\whole-recipe-s2-form\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)
+       tone ground key : not applied: no background region: the largest dark flat region at any floor is 2.81 % of the frame (needs 4 %) (STREHL_TONE_GROUND=key)
+       wrote           : G:\strehl-work\qf-review-pitfit\made-out\whole-recipe-s2-form\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic)
+       group journal   : 0 measurements reused, 48 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\whole-recipe-s2-form\groups\made-#4929.jsonl)
+       four-shot record: G:\strehl-work\qf-review-pitfit\made-out\whole-recipe-s2-form\photo.four-shot-groups.json
+   lines unset has and the form not:
+                         thing as a flattering one. --auto-exposure would choose +0.54 stops (gain 1.454x).
+                         Nothing was applied. Pass --exposure=0.54 to apply it. (--auto-exposure is
+       glint layer     : 24 frames; 0 core samples (89 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.75 % of the picture to be blended (618 samples, rows 0..330), subject
+       glint layer     : split at 4 x the local body level (RESTORE=split): 1183 samples carried around the development; #
+       tone            : black -0.00000, white 0.57244 (linear), contrast 0.55
+       gamut           : knee not needed (limit 0.326, the p99.9 distance below the largest channel over 309230 visible samples; threshold 0.8); it moves 0.0 % of them; measured in # (STREHL_GAMUT_KNEE=off f
+       linear master   : G:\strehl-work\qf-review-pitfit\made-out\whole-recipe-s2-unset\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)
+       tone ground key : background 35.0 % of the frame, median luminance 0.005546; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.002970 (the background's p9
+       wrote           : G:\strehl-work\qf-review-pitfit\made-out\whole-recipe-s2-unset\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried throug
+       group journal   : 0 measurements reused, 48 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\whole-recipe-s2-unset\groups\made-#4929.jsonl)
+       four-shot record: G:\strehl-work\qf-review-pitfit\made-out\whole-recipe-s2-unset\photo.four-shot-groups.json
+   preview lines 0 second read lines 1
+whole preview exits 0 0 0 peaks {'start': 0.6, 'hand-over': 0.92} {'start': 0.54, 'hand-over': 0.91} {'start': 0.56, 'hand-over': 0.93, 'second read': 0.96, 'finish': 0.96, 'after': 0.96}
+   master.pits-mask.tiff              main None | unset None DIFFERS | form ('4ca9824b8bf4', '4ca9824b8bf4', 164038)
+   master.tiff                        main ('f2682e74732e', 'f2682e74732e', 3933411) | unset ('f2682e74732e', 'f2682e74732e', 3933411) EQUAL but for the name | form ('11ebdfc2297c', '11ebdfc2297c', 3933412)
+   photo.four-shot-groups.json        main ('4fedd5b53a06', '4fedd5b53a06', 100562) | unset ('4fedd5b53a06', '4fedd5b53a06', 100562) EQUAL but for the name | form ('48ed532674d1', '48ed532674d1', 100585)
+   photo.tiff                         main ('8a94d4a89ccb', '7c5b1947a1cd', 1969731) | unset ('37fd86e0c9dc', '7c5b1947a1cd', 1969731) EQUAL but for the name | form ('731560c1ffcb', 'e249821908d0', 1969731)
+   log lines only main has: ['group journal   : 0 measurements reused, 16 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\whole-preview-main-unset\\gr', 'linear master   : G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-preview-main-unset\\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)', 'wrote           : G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-preview-main-unset\\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sR', 'group journal   : 0 measurements reused, 32 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\whole-preview-main-unset\\gr', 'four-shot record: G:\\strehl-work\\qf-revi
+   only unset has: ['group journal   : 0 measurements reused, 16 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\whole-preview-s2-unset\\grou', 'linear master   : G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-preview-s2-unset\\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)', 'wrote           : G:\\strehl-work\\qf-review-pitfit\\made-out\\whole-preview-s2-unset\\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB', 'group journal   : 0 measurements reused, 32 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\whole-preview-s2-unset\\grou', 'four-shot record: G:\\strehl-work\\qf-review-pitfit\\
+   lines of the form that unset has not:
+       group journal   : 0 measurements reused, 16 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\whole-preview-s2-form\groups\made-#4929.jsonl)
+       second read     : 24 planes once more (STREHL_PYRAMID_PITS=two-reads, an experiment); # held beside the planes in work, the first read's sums are let go
+       second read     : all 24 planes came out as in the first read, every bit (#0522)
+       second read     : the fine sizes are the second read's at 35.83 % of the sites, wholly at 17.57 % (#, not a timing). The lines about averaging, and the noise that the restoration measures on half-stacks, tell of the first read
+       second read     : its mask is G:\strehl-work\qf-review-pitfit\made-out\whole-preview-s2-form\master.pits-mask.tiff
+                         thing as a flattering one. --auto-exposure would choose +0.56 stops (gain 1.474x).
+                         Nothing was applied. Pass --exposure=0.56 to apply it. (--auto-exposure is
+       glint layer     : 24 frames; 17 core samples (97 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.79 % of the picture to be blended (645 samples, rows 0..330), subject level 1482.9; #
+       glint layer     : split at 4 x the local body level (RESTORE=split): 1294 samples carried around the development; #
+       tone            : black -0.00000, white 0.56285 (linear), contrast 0.55
+       gamut           : knee not needed (limit 0.764, the p99.9 distance below the largest channel over 310302 visible samples; threshold 0.8); it moves 0.0 % of them; measured in # (STREHL_GAMUT_KNEE=off for the grey blend alone)
+       linear master   : G:\strehl-work\qf-review-pitfit\made-out\whole-preview-s2-form\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)
+       tone ground key : not applied: no background region: the largest dark flat region at any floor is 2.81 % of the frame (needs 4 %) (STREHL_TONE_GROUND=key)
+       wrote           : G:\strehl-work\qf-review-pitfit\made-out\whole-preview-s2-form\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic)
+       group journal   : 0 measurements reused, 32 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\whole-preview-s2-form\groups\made-#4929.jsonl)
+       four-shot record: G:\strehl-work\qf-review-pitfit\made-out\whole-preview-s2-form\photo.four-shot-groups.json
+   lines unset has and the form not:
+       group journal   : 0 measurements reused, 16 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\whole-preview-s2-unset\groups\made-#4929.jsonl)
+                         thing as a flattering one. --auto-exposure would choose +0.54 stops (gain 1.454x).
+                         Nothing was applied. Pass --exposure=0.54 to apply it. (--auto-exposure is
+       glint layer     : 24 frames; 0 core samples (89 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.75 % of the picture to be blended (618 samples, rows 0..330), subject
+       glint layer     : split at 4 x the local body level (RESTORE=split): 1187 samples carried around the development; #
+       tone            : black -0.00000, white 0.57244 (linear), contrast 0.55
+       gamut           : knee not needed (limit 0.453, the p99.9 distance below the largest channel over 309230 visible samples; threshold 0.8); it moves 0.0 % of them; measured in # (STREHL_GAMUT_KNEE=off f
+       linear master   : G:\strehl-work\qf-review-pitfit\made-out\whole-preview-s2-unset\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)
+       tone ground key : background 35.0 % of the frame, median luminance 0.005546; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.002970 (the background's p9
+       wrote           : G:\strehl-work\qf-review-pitfit\made-out\whole-preview-s2-unset\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried throu
+       group journal   : 0 measurements reused, 32 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\whole-preview-s2-unset\groups\made-#4929.jsonl)
+       four-shot record: G:\strehl-work\qf-review-pitfit\made-out\whole-preview-s2-unset\photo.four-shot-groups.json
+   preview lines 2 second read lines 1
+short recipe exits 0 0 0 peaks {'start': 1.14, 'hand-over': 1.14} {'start': 1.08, 'hand-over': 1.07} {'start': 1.07, 'hand-over': 1.07, 'second read': 1.08, 'finish': 1.02, 'after': 1.02}
+   master.pits-mask.tiff              main None | unset None DIFFERS | form ('d56783068e9f', 'd56783068e9f', 164038)
+   master.tiff                        main ('3eb156dd1493', '3eb156dd1493', 3933410) | unset ('3eb156dd1493', '3eb156dd1493', 3933410) EQUAL but for the name | form ('c02fa198194d', 'c02fa198194d', 3933412)
+   photo.four-shot-groups.json        main ('74c572a12a5f', '74c572a12a5f', 100449) | unset ('74c572a12a5f', '74c572a12a5f', 100449) EQUAL but for the name | form ('3e3655c2bd8e', '3e3655c2bd8e', 100472)
+   photo.tiff                         main ('01c5cf74a4cd', '8d3938209026', 1969731) | unset ('7ffe18469484', '8d3938209026', 1969731) EQUAL but for the name | form ('e2b299ed11a8', '1f9357d6ef4a', 1969731)
+   log lines only main has: ['highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings ', 'linear master   : G:\\strehl-work\\qf-review-pitfit\\made-out\\short-recipe-main-unset\\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)', 'wrote           : G:\\strehl-work\\qf-review-pitfit\\made-out\\short-recipe-main-unset\\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRG', 'group journal   : 0 measurements reused, 94 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\short-recipe-main-unset\\gro', 'four-shot record: G:\\strehl-work\\qf-review-pit
+   only unset has: ['highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings ', 'linear master   : G:\\strehl-work\\qf-review-pitfit\\made-out\\short-recipe-s2-unset\\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)', 'wrote           : G:\\strehl-work\\qf-review-pitfit\\made-out\\short-recipe-s2-unset\\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB ', 'group journal   : 0 measurements reused, 94 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\short-recipe-s2-unset\\group', 'four-shot record: G:\\strehl-work\\qf-review-pitfit\\made-o
+   lines of the form that unset has not:
+       highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from G:\strehl-work\qf-review-pitfit\cache\short-recipe-s2-form\highlig
+       archive checks  : 280 decodes verified against their SHA-256 (and recorded), 1 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+       second read     : 23 planes once more (STREHL_PYRAMID_PITS=two-reads, an experiment); # held beside the planes in work, the first read's sums are let go
+       second read     : all 23 planes came out as in the first read, every bit (#3bb1)
+       second read     : the fine sizes are the second read's at 35.35 % of the sites, wholly at 17.54 % (#, not a timing). The lines about averaging, and the noise that the restoration measures on half-stacks, tell of the first read
+       second read     : its mask is G:\strehl-work\qf-review-pitfit\made-out\short-recipe-s2-form\master.pits-mask.tiff
+                         thing as a flattering one. --auto-exposure would choose +0.59 stops (gain 1.505x).
+                         Nothing was applied. Pass --exposure=0.59 to apply it. (--auto-exposure is
+       glint layer     : 23 frames; 43 core samples (107 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.82 % of the picture to be blended (673 samples, rows 0..332), subject level 1484.5; #
+       glint layer     : split at 4 x the local body level (RESTORE=split): 1376 samples carried around the development; #
+       tone            : black -0.00000, white 0.54560 (linear), contrast 0.55
+       gamut           : knee not needed (limit 0.327, the p99.9 distance below the largest channel over 310459 visible samples; threshold 0.8); it moves 0.0 % of them; measured in # (STREHL_GAMUT_KNEE=off for the grey blend alone)
+       linear master   : G:\strehl-work\qf-review-pitfit\made-out\short-recipe-s2-form\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)
+       tone ground key : background 28.4 % of the frame, median luminance 0.005848; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.005007 (the background's p99.9 0.002503, +1 stop), feathe
+       wrote           : G:\strehl-work\qf-review-pitfit\made-out\short-recipe-s2-form\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic)
+       group journal   : 0 measurements reused, 94 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\short-recipe-s2-form\groups\made-#6dc4.jsonl)
+       four-shot record: G:\strehl-work\qf-review-pitfit\made-out\short-recipe-s2-form\photo.four-shot-groups.json
+       highlights      : 23 planes fused (0 of them a demoted base group's member 1, 9 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 7.496-7.504; 11829 sites replaced or blended (0 with a pinned sample in t
+   lines unset has and the form not:
+       highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from G:\strehl-work\qf-review-pitfit\cach
+       archive checks  : 280 decodes verified against their SHA-256 (and recorded), 25 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+                         thing as a flattering one. --auto-exposure would choose +0.58 stops (gain 1.495x).
+                         Nothing was applied. Pass --exposure=0.58 to apply it. (--auto-exposure is
+       glint layer     : 23 frames; 31 core samples (97 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.79 % of the picture to be blended (645 samples, rows 0..330), subjec
+       glint layer     : split at 4 x the local body level (RESTORE=split): 1321 samples carried around the development; #
+       tone            : black -0.00000, white 0.54671 (linear), contrast 0.55
+       gamut           : knee not needed (limit 0.330, the p99.9 distance below the largest channel over 309405 visible samples; threshold 0.8); it moves 0.0 % of them; measured in # (STREHL_GAMUT_KNEE=off f
+       linear master   : G:\strehl-work\qf-review-pitfit\made-out\short-recipe-s2-unset\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)
+       tone ground key : background 35.9 % of the frame, median luminance 0.005535; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.003066 (the background's p9
+       wrote           : G:\strehl-work\qf-review-pitfit\made-out\short-recipe-s2-unset\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried throug
+       group journal   : 0 measurements reused, 94 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\short-recipe-s2-unset\groups\made-#6dc4.jsonl)
+       four-shot record: G:\strehl-work\qf-review-pitfit\made-out\short-recipe-s2-unset\photo.four-shot-groups.json
+       highlights      : 23 planes fused (0 of them a demoted base group's member 1, 9 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 7.496-7.504; 11829 sites replaced or blende
+   preview lines 0 second read lines 1
+short preview exits 0 0 0 peaks {'start': 0.58, 'hand-over': 1.11} {'start': 0.56, 'hand-over': 1.06} {'start': 0.57, 'hand-over': 1.08, 'second read': 1.07, 'finish': 1.07, 'after': 1.02}
+   master.pits-mask.tiff              main None | unset None DIFFERS | form ('211e01bc8f27', '211e01bc8f27', 164038)
+   master.tiff                        main ('ebff0667d35e', 'ebff0667d35e', 3933410) | unset ('ebff0667d35e', 'ebff0667d35e', 3933410) EQUAL but for the name | form ('e611be4f78dd', 'e611be4f78dd', 3933412)
+   photo.four-shot-groups.json        main ('74c572a12a5f', '74c572a12a5f', 100449) | unset ('74c572a12a5f', '74c572a12a5f', 100449) EQUAL but for the name | form ('3e3655c2bd8e', '3e3655c2bd8e', 100472)
+   photo.tiff                         main ('f2eb49c89661', 'a32e709936dc', 1969731) | unset ('d4170d3bace2', 'a32e709936dc', 1969731) EQUAL but for the name | form ('0026e8edc966', '80d00f94fac5', 1969731)
+   log lines only main has: ['highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings ', 'group journal   : 0 measurements reused, 12 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\short-preview-main-unset\\gr', 'highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings ', 'archive checks  : 244 decodes verified against their SHA-256 (and recorded), 21 vouched for by a transfer receipt or an earlier verification (STREHL_A', 'linear master   : G:\\strehl-work\\qf-review-pitf
+   only unset has: ['highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings ', 'group journal   : 0 measurements reused, 12 measured and kept (STREHL_GROUP_JOURNAL; G:\\strehl-work\\qf-review-pitfit\\cache\\short-preview-s2-unset\\grou', 'highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings ', 'archive checks  : 244 decodes verified against their SHA-256 (and recorded), 13 vouched for by a transfer receipt or an earlier verification (STREHL_A', 'linear master   : G:\\strehl-work\\qf-review-pitfit\\made-
+   lines of the form that unset has not:
+       highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from G:\strehl-work\qf-review-pitfit\cache\short-preview-s2-form\highli
+       group journal   : 0 measurements reused, 12 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\short-preview-s2-form\groups\made-#6dc4.jsonl)
+       highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from G:\strehl-work\qf-review-pitfit\cache\short-preview-s2-form\highli
+       second read     : 23 planes once more (STREHL_PYRAMID_PITS=two-reads, an experiment); # held beside the planes in work, the first read's sums are let go
+       second read     : all 23 planes came out as in the first read, every bit (#38fd)
+       second read     : the fine sizes are the second read's at 35.48 % of the sites, wholly at 17.32 % (#, not a timing). The lines about averaging, and the noise that the restoration measures on half-stacks, tell of the first read
+       second read     : its mask is G:\strehl-work\qf-review-pitfit\made-out\short-preview-s2-form\master.pits-mask.tiff
+                         thing as a flattering one. --auto-exposure would choose +0.59 stops (gain 1.505x).
+                         Nothing was applied. Pass --exposure=0.59 to apply it. (--auto-exposure is
+       glint layer     : 23 frames; 43 core samples (107 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.82 % of the picture to be blended (673 samples, rows 0..332), subject level 1484.5; #
+       glint layer     : split at 4 x the local body level (RESTORE=split): 1371 samples carried around the development; #
+       tone            : black -0.00000, white 0.54560 (linear), contrast 0.55
+       gamut           : knee not needed (limit 0.775, the p99.9 distance below the largest channel over 310457 visible samples; threshold 0.8); it moves 0.0 % of them; measured in # (STREHL_GAMUT_KNEE=off for the grey blend alone)
+       linear master   : G:\strehl-work\qf-review-pitfit\made-out\short-preview-s2-form\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)
+       tone ground key : background 28.4 % of the frame, median luminance 0.005848; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.005006 (the background's p99.9 0.002503, +1 stop), feathe
+       wrote           : G:\strehl-work\qf-review-pitfit\made-out\short-preview-s2-form\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic)
+       group journal   : 0 measurements reused, 82 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\short-preview-s2-form\groups\made-#6dc4.jsonl)
+       four-shot record: G:\strehl-work\qf-review-pitfit\made-out\short-preview-s2-form\photo.four-shot-groups.json
+       highlights      : 23 planes fused (0 of them a demoted base group's member 1, 9 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 7.496-7.504; 11802 sites replaced or blended (0 with a pinned sample in t
+   lines unset has and the form not:
+       highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from G:\strehl-work\qf-review-pitfit\cach
+       group journal   : 0 measurements reused, 12 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\short-preview-s2-unset\groups\made-#6dc4.jsonl)
+       highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from G:\strehl-work\qf-review-pitfit\cach
+                         thing as a flattering one. --auto-exposure would choose +0.58 stops (gain 1.495x).
+                         Nothing was applied. Pass --exposure=0.58 to apply it. (--auto-exposure is
+       glint layer     : 23 frames; 31 core samples (97 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.79 % of the picture to be blended (645 samples, rows 0..330), subjec
+       glint layer     : split at 4 x the local body level (RESTORE=split): 1321 samples carried around the development; #
+       tone            : black -0.00000, white 0.54671 (linear), contrast 0.55
+       gamut           : knee not needed (limit 0.446, the p99.9 distance below the largest channel over 309405 visible samples; threshold 0.8); it moves 0.0 % of them; measured in # (STREHL_GAMUT_KNEE=off f
+       linear master   : G:\strehl-work\qf-review-pitfit\made-out\short-preview-s2-unset\master.tiff (640 x 512, RGB32-float, BT.709/D65, pre-tone)
+       tone ground key : background 35.9 % of the frame, median luminance 0.005535; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.003066 (the background's p9
+       wrote           : G:\strehl-work\qf-review-pitfit\made-out\short-preview-s2-unset\photo.tiff (640 x 512, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried throu
+       group journal   : 0 measurements reused, 82 measured and kept (STREHL_GROUP_JOURNAL; G:\strehl-work\qf-review-pitfit\cache\short-preview-s2-unset\groups\made-#6dc4.jsonl)
+       four-shot record: G:\strehl-work\qf-review-pitfit\made-out\short-preview-s2-unset\photo.four-shot-groups.json
+       highlights      : 23 planes fused (0 of them a demoted base group's member 1, 9 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 7.496-7.504; 11802 sites replaced or blende
+   preview lines 2 second read lines 1
