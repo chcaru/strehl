@@ -652,3 +652,71 @@ in the record's table. The dragonfly's 15.9 % I did not repeat.
   outside the crate.
 - `whole.py --check` and the real recipes, for they look up the owner's stacks. I read that part.
 - The fault inside the engine itself: I have the shape alone, and 45 renders in which it did not come.
+
+### Step 3, corrections
+
+**Yes: `600d025a4` may go to main as it is, for nothing in the engine has to change. One thing must be
+mended in a script, before the first real pair is rendered: `whole.py looks` ends in an error on any
+render whose tone line names a highlight shoulder, and real renders of a capture with a marked subject
+do.**
+
+> Read: `f8620869d..600d025a4` on `impl/qf-pitfit`, 15 files. Program: the author's `strehl-s4.exe`
+> (SHA-256 `8d3e310f`, calls itself `b7f9750a40c3`). Scripts: `t-early.py`, `t-bytes4.py`,
+> `nested-slots.rs` in `reviews/qf-pitfit/step3/`.
+
+**What everybody gets, `highlight-fusion.rs`**
+
+- **It changes no pixel and no choice of exposures.** READ: `missing_line` only makes text; the table of
+  companions goes back untouched; the reason of an unread rung is the same string as before. MEASURED on
+  the made stack with three exposures, by main's program, step 3's and this one: one shot of 1/30 s gone
+  at the start, ten of them, one of 1/3 s, and one gone while the render runs. Each time all three
+  programs give the same master. On the whole stack, unset, master, picture and group record are main's,
+  with and without the colour preview.
+- **Nobody expects one line.** READ: the desktop keeps a `highlights` line only if it holds " planes
+  fused", the bench reads the same words by a pattern, and the banner had second lines before (the
+  ladder, the journal). Both new lines are passed over. So the desktop does not show them either; that
+  is a choice for later.
+- **The lock cannot wait in the way of the fault.** `note_unread` holds the account of the render while
+  it looks for four files and writes one line. No parallel loop and no other lock of the engine is taken
+  inside, and the rungs are read in a plain loop. `note_refused` has done the same for long.
+- **The tests fail without the change.** MEASURED by hand for the whole render: main and step 3's
+  program say nothing in all four cases, this one names the plane and the shot in each. READ for the
+  test of the words.
+- Small: "1 recorded short exposures" is poor English. With the ladder switched off, an older group that
+  would not have been used anyway may be told as left out.
+
+**`whole.py looks`.** I accept the tolerances: 1 % at white is about one step of 255 there, 0.0003 of
+white is one step at black, and both were set before a real pair. The fault: the pattern takes the
+contrast up to the next space, so `contrast 0.55, highlight shoulder from 0.80` gives "0.55," and
+`float` refuses it (MEASURED with the function alone). Kept logs of the green scarab in this repository
+have that line. In `form` it would come after the picture is safely written, but the command would end
+with an error. The mend: read the figure without the comma, and judge the shoulder and the body's
+placing too, for they are part of the look.
+
+**The rest.** The two new lines of `form4.py` are the ones I asked for, and rightly set. `pits.camera`
+is right, null for `hand-noise` (READ, and in the author's kept folds). The sentence on the fault is
+right, and the narrowing too (DERIVED again): 4 GiB at 128 bytes a site gives 2 for 15.05 M sites; half
+of that is one batch, so one plane at a time; two at a time need a figure of 4, which is 8.39 M sites or
+33.5 megapixels, or the variable set by hand.
+
+**The slots that could stand still.** A real fault by its shape, and a very small risk in the product as
+it is.
+
+- Where the product meets it is the restoration's reference frames, four at once. Each of the four is a
+  loop that takes frame after frame, and they start on a pool that has just gone idle. Once four threads
+  have them, no group is left for a waiting thread to begin (ARGUED). The processor's preparation on
+  small pictures is the likelier place, for there the fold keeps the pool busy, and it is where the
+  first fault was seen.
+- **The proposed cure is not enough.** A thread that holds no slot may be in the middle of a piece of
+  the holder's loop when it begins the next group and waits; then the holder waits for that piece.
+  MEASURED on the author's shape, 16 threads and 24 groups at once: as it is, 4 of 10 runs did not end;
+  with "who holds one does not wait" none of 10 with two slots, but **2 of 5 with one slot**, where one
+  such meeting is enough. With two slots it needs two.
+- **The right small cure: a thread of the pool never waits for a slot; only plain threads do.** That is
+  the rule `load` in `highlight-fusion.rs` already has (`may_wait`). In the same trials it always ended.
+  Its price is memory: up to four groups at once in the reference frames in place of two, each with a
+  copy of its shots. Measure that peak on a full picture first. It is a task of its own and holds
+  nothing here.
+
+Not checked: the card, the test suites, a real log of the two pictures, the dragonfly by the new lines
+(the author's replay stopped there too), the slots in the engine itself.

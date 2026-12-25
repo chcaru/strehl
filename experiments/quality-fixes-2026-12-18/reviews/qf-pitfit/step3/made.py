@@ -3,7 +3,7 @@ import hashlib, json, os, pathlib, re, shutil, subprocess, sys, threading, time
 import psutil
 from bench import render
 H = pathlib.Path('G:/strehl-work/qf-review-pitfit'); QUIET = pathlib.Path('C:/strehl-scratch/impl/locks/quiet.flag')
-X = dict(s3='G:/strehl-work/qf-pitfit/bin/strehl-s3.exe', main='G:/strehl-work/tb-build-p1/bin/strehl-merged.exe', c1='G:/strehl-work/qf-pitfit/bin/strehl-c1.exe', s2='G:/strehl-work/qf-pitfit/bin/strehl-s2.exe')
+X = dict(s4='G:/strehl-work/qf-pitfit/bin/strehl-s4.exe', s3='G:/strehl-work/qf-pitfit/bin/strehl-s3.exe', main='G:/strehl-work/tb-build-p1/bin/strehl-merged.exe', c1='G:/strehl-work/qf-pitfit/bin/strehl-c1.exe', s2='G:/strehl-work/qf-pitfit/bin/strehl-s2.exe')
 FOUR = {'STREHL_PIXEL_SHIFT': 'remosaic', 'STREHL_GPU_FOLD': 'off', 'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '4'}
 HAZE = {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}; RECIPE = FOUR | HAZE | {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_SITE_HITS': 'reject'}; PITS = {'STREHL_PYRAMID_PITS': 'two-reads'}
 sha = lambda b: hashlib.sha256(b).hexdigest()[:12]
