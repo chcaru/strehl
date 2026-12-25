@@ -196,6 +196,20 @@ start line of free memory was the driver's 27 GB, and the guard would probably h
   0.572 to 0.563. `whole.py` prints the two logs' `tone`, `tone ground key`, `gamut`, `glint layer` and `detail` lines side by side. If they differ, the two
   masters are to be judged under one look, not the two pictures.
 
+### What a whole picture must be looked at for
+
+The seven points are the reviewer's, for round 4 (`reviews/qf-pitdiscs.md`, "Round 4", answer 8). Look in this order, at native size, the pair under one look:
+
+1. **Flat brown skin beside glints on the scarab**, with the mask beside it. Ask of each flat place first: did the form act, and is it still the clamp? The five known
+   places are 3950,3940; 4484,5320; 4371,4937; 4290,4640; 4500,4720. The log and `master.pits.json` tell how much of the mended place the clamp still writes.
+2. **Softness of the finest detail far from any glint**: scales, hairs, punctures in good light. The rule for the 2 px differences works everywhere, so this is a
+   price paid also where nothing was wrong: about 4 % of the finest green detail on the scarab, 3 % on the beetle, against today.
+3. **Borders of the mask**: a mended patch beside an unmended one, on large smooth parts that no window holds.
+4. **Bare ground beside the animal, legs and antennae before black.** The black ground must stay black. The windows hold little of it.
+5. **Rims of glints**, before and after the restoration: weave, torn px, grain. The filter lifts just the sizes that the form makes, and no replay has gone through it.
+6. **Thin hairs that cross in front of glints or run beside a wide one**: a third less contrast is possible there.
+7. **Two surfaces in one place** (wing over wing): veils and foreign light, where the dragonfly fails its line.
+
 ## Programs that do not ask
 
 They fold with the core's merge, never pass the merge's preflight, and so ignore the switch in silence (VERIFIED by a search for the calls): the program

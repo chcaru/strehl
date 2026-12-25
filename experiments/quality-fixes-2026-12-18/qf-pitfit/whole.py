@@ -151,6 +151,9 @@ wait_for_room(which)
 turn = render.held                                       # the driver's own start line is 27 GB, bound to its name: this stack's stands in its place, asked again at the head of the queue
 render.held = lambda what, need=None: turn(what, FREE[which])
 seen = render.fold(LABEL[which], recipe=recipe(which, arm), program=program, keep_picture=True)
+beside = pathlib.Path(seen['folder']) / 'master.pits.json'
+if beside.exists():
+    print('the form, over the whole picture (written_by_clamp: of the px where it acts, the share that the last clamp still writes, flat places):', beside.read_text('utf-8').strip())
 print({k: seen.get(k) for k in ('folder', 'master', 'exit', 'stopped', 'peak_private_gb', 'peak_working_set_gb', 'lowest_free_gb', 'seconds_not_a_timing', 'host_load_percent')})
 looks(program, which)
 sys.exit(0 if seen['master'] else 1)

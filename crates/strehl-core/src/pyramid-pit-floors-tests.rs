@@ -449,6 +449,19 @@ fn a_made_pit_keeps_its_grain() {
     assert!(now.0 > 0.95 && now.1.0 < 0.65, "today is not flat there");
     assert!(mend.0 < 0.7 && holds(mend.1));
     assert!(!holds(other.1));
+    // The figure that tells of a place still written by the clamp: over the pit
+    // itself, and by its definition the form has no more of it than today.
+    let marked = |first: u8| {
+        let bits = inside(PIT).map(|i| (mended().by_clamp[i] >> first & 15).count_ones());
+        bits.sum::<u32>() as f32 / (4.0 * 1296.0)
+    };
+    let [now, was] = mended().written_by_clamp();
+    println!(
+        "written by the clamp: the pit {:.2}, today {:.2}; where the form acts {now:.3}, today {was:.3}",
+        marked(0),
+        marked(4)
+    );
+    assert!(marked(4) > 0.9 && marked(0) < 0.6 * marked(4) && now < was);
 }
 
 /// As the form stands it does not act at either. Told to act wherever a plane has

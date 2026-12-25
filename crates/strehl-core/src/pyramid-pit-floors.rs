@@ -105,6 +105,11 @@ struct Numbers {
     taken: f32,
 }
 
+/// How many times over the smooth part of the 2 px differences is taken out of them.
+/// Once costs half as much of the finest detail (3 to 4 % of it at twice, all over the
+/// picture) and leaves a little more weave at glints ([`PitMode::Once`]).
+const SMOOTH_TAKEN: f32 = 2.0;
+
 impl Numbers {
     const PAGE: Self = Self {
         keys: [
@@ -125,7 +130,7 @@ impl Numbers {
         grow: 4,
         no_nearer: (0.5, 1.0),
         no_nearer_range: (2.0, 4.0),
-        taken: 2.0,
+        taken: SMOOTH_TAKEN,
     };
 
     /// Every plane let in with a factor of 1.
@@ -400,6 +405,8 @@ pub enum PitMode {
     /// Every plane with a factor of 1: its levels must be today's
     /// ([`PitRead::from_today`]).
     Neutral,
+    /// The smooth part of the 2 px differences taken out once.
+    Once,
 }
 
 /// The second read of a stack: made from the first, then given each plane again.
@@ -429,6 +436,8 @@ pub struct PitRead {
     times: Vec<[f32; 2]>,
     /// How far today's sum lies out of the planes' range.
     out: Vec<f32>,
+    /// [`Mended::by_clamp`].
+    by_clamp: Vec<u8>,
     sums: Sums,
     /// By fine level, the greatest factor of any plane that has a weight.
     best: Vec<Vec<f32>>,
@@ -445,6 +454,30 @@ pub struct Mended {
     pub light: Vec<Vec<f32>>,
     /// Where the new fine sizes stand, 0 to 1, on the finest grid.
     pub mask: Vec<f32>,
+    /// By site, a bit for each of its four greens that the last clamp wrote and not
+    /// the merge: its sum lay over [`FAR_UNDER`] spreads under the least of all
+    /// planes, and that over [`LIT`] DN. Bits 0 to 3 tell of this picture, 4 to 7 of
+    /// today's. Such a place looks flat: the least of many planes is soft.
+    pub by_clamp: Vec<u8>,
+}
+
+const FAR_UNDER: f32 = 6.0;
+const LIT: f32 = 40.0;
+
+impl Mended {
+    /// Of the px where the form acts (over a half), the share that the last clamp
+    /// wrote: of this picture, and of today's at the same px.
+    #[must_use]
+    pub fn written_by_clamp(&self) -> [f64; 2] {
+        let acts = self.mask.iter().zip(&self.by_clamp);
+        let (n, [now, today]) =
+            acts.filter(|(m, _)| **m > 0.5)
+                .fold((0u64, [0u64; 2]), |(n, [a, b]), (_, bits)| {
+                    let of = |bits: u8| u64::from(bits.count_ones());
+                    (n + 4, [a + of(bits & 15), b + of(bits >> 4)])
+                });
+        [now, today].map(|k| k as f64 / n.max(1) as f64)
+    }
 }
 
 impl PitRead {
@@ -489,6 +522,10 @@ impl PitRead {
     pub fn new(merge: BandMerge, plan: &FinishPlan, mode: PitMode, noise: Extremes) -> Self {
         let n = match mode {
             PitMode::Neutral => Numbers::neutral(),
+            PitMode::Once => Numbers {
+                taken: 1.0,
+                ..Numbers::PAGE
+            },
             _ => Numbers::PAGE,
         };
         Self::with_numbers(merge, plan, mode == PitMode::Wide, noise, n)
@@ -543,6 +580,7 @@ impl PitRead {
             noise,
             times,
             out: vec![f32::NEG_INFINITY; sizes[0].pixels()],
+            by_clamp: vec![0; sizes[0].pixels()],
             sums: {
                 let of = |k: usize| sizes[k].pixels();
                 if wide {
@@ -586,7 +624,7 @@ impl PitRead {
             Sums::Narrow(s) => s.iter().map(Level::bytes).sum(),
             Sums::Wide(s) => s.iter().map(Level::bytes).sum(),
         };
-        4 * floats + sums
+        4 * floats + self.by_clamp.len() + sums
     }
 
     /// Today's own picture: how far its sum lies out of range, and its green.
@@ -597,6 +635,7 @@ impl PitRead {
         self.picture(None, |read, slots, mut sites| {
             read.widen(&mut out, slots, &sites);
             if slots == green {
+                read.note_far_under(4, &sites);
                 read.clamp(slots, &mut sites);
                 now = mean_of(sites.each_ref().map(Vec::as_slice));
             }
@@ -914,6 +953,21 @@ impl PitRead {
         }
     }
 
+    /// Mark the greens the clamp is about to write, in the four bits from `first` on.
+    fn note_far_under(&mut self, first: u8, sites: &[Vec<f32>; 4]) {
+        for (s, (c, site)) in SITE_LIFT_SLOTS[1].into_iter().zip(sites).enumerate() {
+            let planes = site.par_iter().zip(&self.lo[c]).zip(&self.times);
+            self.by_clamp
+                .par_iter_mut()
+                .zip(planes)
+                .for_each(|(bits, ((v, lo), times))| {
+                    let spread = (self.noise.at(1, *lo) * times[0]).sqrt();
+                    let far = *lo > LIT && *v < lo - FAR_UNDER * spread;
+                    *bits |= u8::from(far) << (first + s as u8);
+                });
+        }
+    }
+
     /// Raise `out` to how far one colour's sites lie out of the planes' range,
     /// in spreads of the noise at its darkest and its brightest plane (step 4).
     fn widen(&self, out: &mut [f32], slots: [usize; 4], sites: &[Vec<f32>; 4]) {
@@ -997,12 +1051,19 @@ impl PitRead {
         let levels = self.mask_levels(&m);
         let mut light = vec![Vec::new(); SITE_LIFT_PLANES];
         self.picture(Some(&levels), |read, slots, mut sites| {
+            if slots == SITE_LIFT_SLOTS[1] {
+                read.note_far_under(0, &sites);
+            }
             read.clamp(slots, &mut sites);
             for (c, site) in slots.into_iter().zip(sites) {
                 light[c] = site;
             }
         });
-        Mended { light, mask: m }
+        Mended {
+            light,
+            mask: m,
+            by_clamp: self.by_clamp,
+        }
     }
 
     /// The mask at each fine size.

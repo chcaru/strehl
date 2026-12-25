@@ -538,6 +538,13 @@ fn whole_is_window(name: &str, shots: Shots) -> (String, String) {
     let whole = floats(&kept.join("whole.f32"));
     assert_eq!(whole.len(), 12 * (w / 2) * (h / 2));
     let (light, told) = stack.fold("fold-form", &kept, &[HAZE, PITS]);
+    // What the last clamp still writes is told beside the master as beside a fold.
+    let beside = std::fs::read(stack.root.join("form/master.pits.json")).unwrap();
+    let beside: Value = serde_json::from_slice(&beside).unwrap();
+    for name in ["written_by_clamp", "written_by_clamp_today"] {
+        assert_eq!(beside[name], told["processor"]["pits"][name], "{name}");
+        println!("{name} {:.3}", beside[name].as_f64().unwrap());
+    }
     let acts = told["processor"]["pits"]["acts"].as_f64().unwrap();
     let (differ, most) = apart(light.iter(), whole.iter());
     println!(

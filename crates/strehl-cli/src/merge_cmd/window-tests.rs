@@ -426,7 +426,9 @@ fn a_fold_names_its_hidden_check() {
                 from_today: [0.0; 4],
                 plain: (1.0, 1.0),
                 check: pits.check(),
+                written: [0.1, 0.4],
                 mask: vec![0.0, 0.5, 1.0, 1.0],
+                by_clamp: vec![0; 4],
                 held: 0,
                 seconds: 0.0,
             }),
@@ -440,5 +442,6 @@ fn a_fold_names_its_hidden_check() {
     assert_eq!(told(Pits::Sums64), "sums-64");
     assert_eq!(told(Pits::HandNoise), "hand-noise");
     assert_eq!(told(Pits::Neutral), "neutral");
+    assert_eq!(told(Pits::Once), "once");
     std::fs::remove_dir_all(dir).unwrap();
 }

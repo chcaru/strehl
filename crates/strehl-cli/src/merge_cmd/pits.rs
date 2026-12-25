@@ -289,14 +289,29 @@ impl<S: PyramidFrameSource> Shots<'_, S> {
             share(0.99),
             started.elapsed().as_secs_f64()
         );
+        let [now, today] = done.written_by_clamp();
+        eprintln!(
+            "second read     : where it acts, {:.1} % of the picture is still written by the last \
+             clamp (today {:.1} %): the sum lies far under the least of all planes, and such a \
+             place stays flat",
+            100.0 * now,
+            100.0 * today
+        );
         Ok(done)
     }
 }
 
 /// The mask beside the master, or beside the picture where no master is asked for:
 /// 0 where today's fine sizes stand, 65535 where the second read's do, a sample a
-/// site of the merge's grid.
-pub(super) fn write_mask(opts: &MergeOptions, out: &Path, mask: &[f32], w: usize) -> Result<()> {
+/// site of the merge's grid. Beside it, in figures, how much of the picture the form
+/// is, and how much of that the last clamp still writes.
+pub(super) fn write_mask(
+    opts: &MergeOptions,
+    out: &Path,
+    mended: &strehl_core::pyramid::Mended,
+    w: usize,
+) -> Result<()> {
+    let mask = &mended.mask;
     let beside = opts.linear_master.as_deref().unwrap_or(out);
     let to = beside.with_extension("pits-mask.tiff");
     let grey: Vec<u16> = mask
@@ -307,6 +322,18 @@ pub(super) fn write_mask(opts: &MergeOptions, out: &Path, mask: &[f32], w: usize
         std::fs::create_dir_all(folder).ok();
     }
     image_out::write_gray16(&to, w as u32, (mask.len() / w) as u32, &grey)?;
+    let share = |from: f32| {
+        let over = mask.iter().filter(|m| **m > from).count();
+        over as f64 / mask.len() as f64
+    };
+    let [now, today] = mended.written_by_clamp();
+    let figures = serde_json::json!({
+        "acts": share(0.0),
+        "acts_wholly": share(0.99),
+        "written_by_clamp": now,
+        "written_by_clamp_today": today,
+    });
+    std::fs::write(beside.with_extension("pits.json"), format!("{figures}\n"))?;
     eprintln!("second read     : its mask is {}", to.display());
     Ok(())
 }

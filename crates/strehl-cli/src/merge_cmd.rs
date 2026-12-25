@@ -12275,7 +12275,7 @@ fn run_pyramid_prepared_with_sensor(
                 defect,
             };
             let mended = shots.read_again(first, &plan, seen, lookahead, &pool)?;
-            pits::write_mask(opts, path, &mended.mask, g.width)?;
+            pits::write_mask(opts, path, &mended, g.width)?;
             (mended.light, plan.report)
         }
         Some(dev) => {

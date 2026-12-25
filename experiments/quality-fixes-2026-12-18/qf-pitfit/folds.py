@@ -23,6 +23,7 @@ ARMS['placebo'] = (ARMS['pits'][0], 'processor', '--pits-check', 'placebo')
 ARMS['noise'] = (ARMS['pits'][0], 'processor', '--pits-check', 'engine-noise')
 ARMS['hand'] = (ARMS['pits'][0], 'processor', '--pits-check', 'hand-noise')
 ARMS['neutral'] = (ARMS['pits'][0], 'processor', '--pits-check', 'neutral')
+ARMS['once'] = (ARMS['pits'][0], 'processor', '--pits-check', 'once')
 # From round 4 on the form asks the camera's noise, which these windows' lists do not hold: whose it is. Programs before that do not know the word.
 CAMERA, OLDER = ['--camera', 'ILCE-7CR:100'], ('main', 'p1', 'p2', 'p3', 's1', 'c1', 's2')
 ENV = {'LOCALAPPDATA': str(G / 'local'), 'TEMP': str(G / 'tmp'), 'TMP': str(G / 'tmp'), 'STREHL_CACHE_DIR': str(G / 'cache'), 'STREHL_DECODE_THREADS': '4',

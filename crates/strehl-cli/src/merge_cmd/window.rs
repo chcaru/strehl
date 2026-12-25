@@ -622,6 +622,8 @@ enum Pits {
     HandNoise,
     /// Every plane let in with a factor of 1: it must give today's levels back.
     Neutral,
+    /// The smooth part of the 2 px differences taken out once and not twice.
+    Once,
 }
 
 impl Pits {
@@ -629,6 +631,7 @@ impl Pits {
         match self {
             Self::Sums64 => PitMode::Wide,
             Self::Neutral => PitMode::Neutral,
+            Self::Once => PitMode::Once,
             _ => PitMode::Form,
         }
     }
@@ -1214,7 +1217,9 @@ impl Kept {
             from_today,
             plain,
             check: pits.check(),
+            written: done.written_by_clamp(),
             mask: done.mask,
+            by_clamp: done.by_clamp,
             held,
             seconds: started.elapsed().as_secs_f64(),
         };
@@ -1231,8 +1236,12 @@ struct Mended {
     plain: (f64, f32),
     /// The hidden check it is, or `None` for the form itself.
     check: Option<String>,
+    /// Of the px where it acts, the share that the last clamp wrote, and today's.
+    written: [f64; 2],
     /// Where its fine sizes stand in the picture, 0 to 1.
     mask: Vec<f32>,
+    /// By site, which greens those are ([`strehl_core::pyramid::Mended::by_clamp`]).
+    by_clamp: Vec<u8>,
     /// Bytes it held beside the scratch of one plane.
     held: usize,
     seconds: f64,
@@ -1285,12 +1294,15 @@ impl Folded {
             from_today,
             plain,
             check,
+            written,
             mask,
+            by_clamp,
             held,
             seconds,
         }) = &self.mended
         {
             write(format!("pits-{name}.f32"), &bytes(mask, f32::to_le_bytes))?;
+            write(format!("by-clamp-{name}.u8"), by_clamp)?;
             let share = |from: f32| {
                 let over = mask.iter().filter(|m| **m > 0.0 && **m >= from).count();
                 over as f64 / mask.len() as f64
@@ -1302,6 +1314,8 @@ impl Folded {
                 "noise_over_the_model_least": plain.1,
                 "acts": share(0.0),
                 "acts_wholly": share(0.99),
+                "written_by_clamp": written[0],
+                "written_by_clamp_today": written[1],
                 "held_bytes": held,
                 "seconds_second_read": seconds,
             });
