@@ -1,0 +1,15 @@
+dark, acts                152587 px | even against odd: cure over today median 1.98, 1 in 20 over 6.61; today 0.22 DN, cure 0.62 DN | as the page advises, today: 0.18 DN | noise_in: today 0.41 DN, cure 1.09 DN | light 11.0 DN | spread of fine detail shown: today 1.01, cure 1.01
+dark, acts, whole place   300780 px | even against odd: cure over today median 2.17, 1 in 20 over 6.74; today 0.23 DN, cure 0.68 DN | as the page advises, today: 0.19 DN | noise_in: today 0.41 DN, cure 1.22 DN | light 10.0 DN | spread of fine detail shown: today 1.01, cure 1.01
+lit, acts                1019853 px | even against odd: cure over today median 1.06, 1 in 20 over 2.99; today 6.65 DN, cure 8.05 DN | as the page advises, today: 6.65 DN | noise_in: today 5.61 DN, cure 5.56 DN | light 129.0 DN | spread of fine detail shown: today 1687.12, cure 2398.67
+dark, not                  21618 px | even against odd: cure over today median 1.00, 1 in 20 over 1.01; today 0.18 DN, cure 0.18 DN | as the page advises, today: 0.14 DN | noise_in: today 0.38 DN, cure 0.38 DN | light 10.2 DN | spread of fine detail shown: today 0.63, cure 0.63
+lit, not                  272742 px | even against odd: cure over today median 1.00, 1 in 20 over 1.00; today 3.28 DN, cure 3.28 DN | as the page advises, today: 3.27 DN | noise_in: today 4.59 DN, cure 4.59 DN | light 138.1 DN | spread of fine detail shown: today 133.32, cure 133.31
+patches of dark ground inside the mask: 29 largest [248209.  33323.   5218.   3890.   1452.   1416.]
+   at 4757 5513 248209 px, noise_in 2.39 times today light 10.0, cure 10.0
+   at 5356 5562 33323 px, noise_in 3.79 times today light 11.0, cure 11.0
+   at 4861 4110 5218 px, noise_in 1.47 times today light 11.0, cure 11.0
+   at 4868 3945 3890 px, noise_in 1.83 times today light 11.0, cure 11.0
+ground under 6 DN: 0 px, noise_in 0.00, even against odd 0.00
+ground under 9 DN: 883 px, noise_in 1.59, even against odd 1.56
+ground under 12 DN: 152587 px, noise_in 2.26, even against odd 1.98
+ground under 20 DN: 196943 px, noise_in 1.80, even against odd 1.64
+ground under 40 DN: 218943 px, noise_in 1.61, even against odd 1.53

@@ -1,0 +1,24 @@
+before holds 0.0 GB, peak 0.0
+after the first replay holds 2.1 GB, peak 3.1
+(4587, 3810) engine: planes [83, 88, 87, 94, 95, 95, 97, 98] share [0.66, 0.32, 0.3, 0.47, 0.39, 0.34, 0.23, 0.12]
+   by_size, one pixel: planes [83, 88, 87, 94, 95, 95, 97, 98] part [0.66, 0.32, 0.3, 0.47, 0.39, 0.34, 0.23, 0.12]
+    8 px: first planes [84, 85, 87, 94, 95, 95, 97, 98]; kept [-0.17, -0.14, 0.93, 1.0, 1.0, 1.0, 0.97, 1.0]; the sum -129, darkest 204, merge 204, plane itself 354
+   12 px: first planes [84, 84, 96, 94, 95, 95, 97, 98]; kept [-0.14, 0.34, 0.94, 1.0, 1.0, 1.0, 0.97, 1.0]; the sum -113, darkest 197, merge 197, plane itself 283
+   20 px: first planes [96, 84, 95, 95, 95, 95, 97, 98]; kept [0.29, 0.74, 0.96, 1.0, 1.0, 1.0, 0.97, 1.0]; the sum -72, darkest 166, merge 168, plane itself 227
+   32 px: first planes [96, 95, 95, 95, 95, 95, 97, 98]; kept [0.86, 0.88, 1.0, 1.0, 1.0, 1.0, 0.97, 1.0]; the sum -18, darkest 129, merge 153, plane itself 194
+(4590, 3805) engine: planes [86, 90, 94, 94, 95, 95, 95, 98] share [0.58, 0.17, 0.48, 0.47, 0.39, 0.34, 0.27, 0.12]
+   by_size, one pixel: planes [86, 88, 94, 94, 95, 95, 95, 98] part [0.58, 0.33, 0.48, 0.47, 0.39, 0.34, 0.27, 0.12]
+    8 px: first planes [86, 88, 94, 94, 95, 95, 95, 98]; kept [0.04, 0.48, 0.75, 1.0, 1.0, 1.0, 0.97, 1.01]; the sum -150, darkest 208, merge 208, plane itself 296
+   12 px: first planes [86, 85, 95, 94, 95, 95, 95, 98]; kept [-0.0, 0.66, 0.77, 1.0, 1.0, 1.0, 0.97, 1.0]; the sum -144, darkest 199, merge 199, plane itself 280
+   20 px: first planes [91, 84, 95, 94, 95, 95, 95, 98]; kept [0.22, 0.85, 0.91, 1.0, 1.0, 1.0, 0.97, 1.0]; the sum -144, darkest 163, merge 163, plane itself 225
+   32 px: first planes [96, 95, 95, 95, 95, 95, 95, 98]; kept [0.92, 0.89, 1.0, 1.0, 1.0, 1.0, 0.97, 1.0]; the sum -58, darkest 131, merge 154, plane itself 189
+(4950, 3580) engine: planes [46, 50, 49, 83, 82, 82, 82, 82] share [0.41, 0.41, 0.57, 0.36, 0.23, 0.23, 0.26, 0.19]
+   by_size, one pixel: planes [46, 48, 49, 83, 82, 82, 82, 82] part [0.41, 0.35, 0.57, 0.36, 0.23, 0.23, 0.26, 0.19]
+    8 px: first planes [46, 49, 49, 83, 82, 82, 82, 82]; kept [-0.46, 0.12, -5.49, 1.81, 0.93, 1.0, 1.0, 0.97]; the sum -1019, darkest 86, merge 86, plane itself 90
+   12 px: first planes [47, 49, 49, 83, 82, 82, 82, 82]; kept [-0.35, -0.09, -4.41, 1.77, 0.94, 1.0, 1.0, 0.99]; the sum -1006, darkest 102, merge 102, plane itself 113
+   20 px: first planes [84, 47, 49, 83, 82, 82, 82, 82]; kept [0.58, -0.51, -2.64, 1.65, 0.96, 1.0, 1.0, 1.0]; the sum -958, darkest 121, merge 121, plane itself 150
+   32 px: first planes [84, 47, 45, 83, 82, 82, 82, 82]; kept [0.73, -0.29, -1.51, 1.46, 1.0, 1.0, 1.0, 1.0]; the sum -919, darkest 144, merge 144, plane itself 198
+a vote for one plane alone, light under 12 DN : half of the values lie 0.49 DN from that plane; with choose=1 0.00; the plane itself lies 7.61 from the mean of all
+a vote for one plane alone, light over 100 : half of the values lie 0.00 DN from that plane; with choose=1 0.00; the plane itself lies 103.22 from the mean of all
+weights of 0 everywhere: 99 % within 0.001 DN of the mean of all planes, and half of the values 31.6 DN from today
+at the end holds 3.3 GB, peak 17.4

@@ -1,0 +1,13 @@
+beetle under a half today, by my sure cells 476; of these theirs calls unsure 322 (its two ways differ at 322) | mended by the cure: my sure cells 0.62; theirs 0.19
+   share of low cells: among cells that both call sure 0.024, among those only I call sure 0.465 | clamp wrote over half of 0.220 and 0.842
+   its own two ways agree within 5 planes in 0.70 of cells; my two in 0.78  lit ones 0.71 0.78
+P1 disc 3741 px, cells over half in it: [((4932, 3556), 85, False, '0.36/0.72', 'cure 0.98/1.00'), ((4956, 3556), 62, False, '0.40/-0.32', 'cure 2.63/-0.04'), ((4980, 3556), 84, False, '0.70/0.93', 'cure 0.66/0.97'), ((4932, 3580), 85, False, '0.67/0.87', 'cure 1.00/0.99'), ((4956, 3580), 84, False, '0.33/0.68', 'cure 0.98/1.00'), ((4956, 3604), 83, True, '0.54/0.89', 'cure 0.97/1.00')]
+   foreign light over the disc: today 0.006, cure 0.064, planes it took [37 56 66 83 84], judged 1.00
+   cell=8, plane=84: cells wholly in the disc 41, today median 0.27 / 0.70; cells half in it 0.51 / 0.80
+   cell=12, plane=84: cells wholly in the disc 17, today median 0.33 / 0.70; cells half in it 0.42 / 0.81
+   cell=24, plane=84: cells wholly in the disc 2, today median 0.24 / 0.41; cells half in it 0.64 / 0.84
+P2 disc 312 px, cells over half in it: []
+   foreign light over the disc: today 0.000, cure 0.000, planes it took [94], judged 1.00
+   cell=8, plane=95: cells wholly in the disc 2, today median 0.14 / 0.58; cells half in it 0.49 / 0.92
+   cell=12, plane=95: cells wholly in the disc 1, today median 0.21 / 0.46; cells half in it 0.32 / 0.68
+   cell=24, plane=95: cells wholly in the disc 0, today median 0.00 / 0.00; cells half in it nan / nan

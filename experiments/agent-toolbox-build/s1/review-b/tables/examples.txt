@@ -1,0 +1,58 @@
+===== by_size 0
+40 x 40 pixels from 346, 680. In sensor steps: red, green, blue on average, and the spread of green.
+     size            light it adds   spread  chosen  planes, and their part of that light
+     2 px    -34.6    -54.3    -41.1    528.2    100%  4 70%, 5 14%, 3 6%, 6 4%: 93%
+             -14.2    -38.0    -21.6    321.8  is what plane 5 has   of its pattern the merge holds 1.30
+     4 px    -69.4   -129.7    -87.9    515.7    100%  4 62%, 5 21%, 3 8%, 2 7%: 98%
+             -56.1   -121.8    -75.8    486.7  is what plane 5 has   of its pattern the merge holds 1.05
+     8 px   -124.1   -182.9   -133.0    496.8    100%  5 45%, 4 28%, 2 10%, 3 8%: 91%
+            -123.5   -189.6   -134.5    501.1  is what plane 5 has   of its pattern the merge holds 0.99
+    16 px     51.2     76.2     56.5    382.7    100%  5 49%, 4 23%, 6 13%, 2 8%: 92%
+              46.4     75.7     52.4    399.1  is what plane 5 has   of its pattern the merge holds 0.96
+    32 px    377.8    382.6    330.8    273.1    100%  5 32%, 4 19%, 6 14%, 2 12%: 77%
+             372.9    384.5    327.9    280.5  is what plane 5 has   of its pattern the merge holds 0.97
+    64 px    590.8    571.3    504.5     92.6    100%  5 21%, 6 13%, 4 13%, 2 13%: 60%
+             588.0    575.0    503.6     94.1  is what plane 5 has   of its pattern the merge holds 0.98
+   larger    612.9    692.5    558.9     36.0    100%  5 20%, 4 16%, 2 14%, 6 12%: 61%
+             610.1    694.8    557.9     36.2  is what plane 5 has   of its pattern the merge holds 1.00
+the sum     1404.6   1355.7   1188.7   1392.9  before the clamp
+darkest     1094.2   1071.9    939.5           brightest   2028.5   2165.7   1795.5
+the merge   1414.5   1364.6   1197.4   1384.9
+The clamp moved 33% of the values, half of those by over 16.1.
+by_size ran. Its example gave a ndarray, 40 x 280 x 3. Its picture: store\pictures\by_size.png
+
+
+===== replay 0
+Your functions moved 79.5% of the values, half of those by over 2.75 DN. Without your functions the replay of this window is within 0.0007 DN of the engine at 99 % of the values, and 0.00 DN off at most.
+replay ran. Its example gave a ndarray, 200 x 400 x 3. Its picture: store\pictures\replay.png
+
+
+===== texture 0
+60 of 64 cells of 24 px judged: strength 0.99, alike 1.00 at the median. 0 are under a half in one of the two.
+texture ran. Its example gave a ndarray, 8 x 8 x 3. Its picture: store\pictures\texture.png
+
+
+===== foreign 0
+0.000% of the judged pixels are brighter than any plane near the sharp one; 100% of the place was judged. 2.854% of the judged pixels are brighter than any plane near the sharp one; 100% of the place was judged.
+foreign ran. Its example gave a ndarray, 192 x 192 x 3. Its picture: store\pictures\foreign.png
+
+
+===== noise_in 0
+The noise is 0.98 of that of a single plane at the median, and 1.026 times today's; 1 pixel in 20 is over 1.14 times today's.
+noise_in ran. Its example gave a ndarray, 192 x 384 x 3. Its picture: store\pictures\noise_in.png
+
+
+===== seam 0
+20 pieces of the edge: a step of +8.0% of the light at the median; 1 in 10 is over 8.2%, and 1.0% beside it. 0 more were left out for something over 2000 beside them.
+seam ran. Its example gave a ndarray, 192 x 192 x 3. Its picture: store\pictures\seam.png
+
+
+===== blind 0
+5 rows, store\made-7b9dc1216f6c\store\blind-df18eb49\row-01.png and on. In each say which side is better: left, right or none. Then s.score({1: 'left', 2: 'none', ...}). Do not look for the key before.
+with the clamp was better 0 times, without it was better 0 times, neither 3 times. A coin does as well in 100% of cases.
+2 rows showed one picture twice; in 0 of them a side was called better.
+  anywhere: 362, 724 neither, 317, 816 neither
+  where they differ: 458, 624 neither
+blind ran. Its example gave a ndarray, 400 x 800 x 3. Its picture: store\pictures\blind.png
+
+

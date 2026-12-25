@@ -1,0 +1,33 @@
+===== scarab TEXTURE
+today | same plane named in 1.000 of all, 1.0000 of cells both call sure | 99 % of cells within 0.0001 strength, 0.0000 alike | sure: theirs 0.43 mine 0.43 both 0.33 | under a half: theirs 513 of 2671, mine 609 of 2672
+cure 2 | same plane named in 1.000 of all, 1.0000 of cells both call sure | 99 % of cells within 0.0002 strength, 0.0000 alike | sure: theirs 0.43 mine 0.43 both 0.33 | under a half: theirs 321 of 2671, mine 237 of 2672
+today blurred by 1 px | same plane named in 1.000 of all, 1.0000 of cells both call sure | 99 % of cells within 0.0001 strength, 0.0000 alike | sure: theirs 0.43 mine 0.43 both 0.33 | under a half: theirs 691 of 2671, mine 799 of 2672
+===== scarab FOREIGN
+today | theirs: share 0.759 % of what it judges (0.82 of the place) | mine: skin 0.542 %, sure cells 0.632 % | theirs over my sure cells 0.632 %, over my skin 0.521 % | mine over its cells 0.934 % | skin that it does not judge 0.17 named pair differs in 0.0000 of cells
+      where mine does not look, theirs finds 0.989 %; what of that is the rim of 4 cells: 0.94
+cure 2 | theirs: share 1.280 % of what it judges (0.82 of the place) | mine: skin 0.999 %, sure cells 1.211 % | theirs over my sure cells 1.211 %, over my skin 0.979 % | mine over its cells 1.431 % | skin that it does not judge 0.17 named pair differs in 0.0000 of cells
+      where mine does not look, theirs finds 1.370 %; what of that is the rim of 4 cells: 0.94
+patches of twice the light | theirs: share 1.540 % of what it judges (0.82 of the place) | mine: skin 1.281 %, sure cells 1.790 % | theirs over my sure cells 1.779 %, over my skin 1.205 % | mine over its cells 1.715 % | skin that it does not judge 0.17 named pair differs in 0.0000 of cells
+      where mine does not look, theirs finds 0.989 %; what of that is the rim of 4 cells: 0.94
+===== scarab SEAM
+cure 2 | 730 pieces of the edge: a step of +0.0% of the light at the median; 1 in 10 is over 5.9%, and 3.0% beside it. 463 more were left out for something over 2000 beside them.
+today | 724 pieces of the edge: a step of +0.0% of the light at the median; 1 in 10 is over 10.4%, and 13.4% beside it. 469 more were left out for something over 2000 beside them.
+8 % planted | 726 pieces of the edge: a step of +8.0% of the light at the median; 1 in 10 is over 12.2%, and 4.6% beside it. 467 more were left out for something over 2000 beside them.
+===== scarab REPLAY
+It is the merge as it stands. Without your functions the replay of this window is within 0.0007 DN of the engine at 99 % of the values, and 0.06 DN off at most. (0.000732421875, 0.0625) (0.0008544921875, 0.0625)
+   round 4197 5024 against my own folds:  merge 99 % 0.0011, farthest 0.031; before the clamp 99 % 0.0012, farthest 0.031; MUST BREAK, no averaging 99 % 0.0010, farthest 0.769; my old replay 99 % 0.1496, farthest 0.196;
+   round 4133 4517 against my own folds:  merge 99 % 0.0005, farthest 0.002; before the clamp 99 % 0.0007, farthest 0.002; MUST BREAK, no averaging 99 % 0.0007, farthest 42.258; my old replay 99 % 0.0275, farthest 0.080;
+===== scarab ONE-PASS KEY in replay; my count of foreign light
+my own replay 0.406 0.513
+ranked by the plain weights, as mine | foreign 0.379 0.476 | against mine 50, 99 % inside the mask: 0.0049 2.47 DN, farthest 151 
+ranked by the plain weights, as mine, and today where the key holds nothing, as mine | foreign 0.406 0.513 | against mine 50, 99 % inside the mask: 0.0024 0.24 DN, farthest 4 
+ranked by h.weights | foreign 0.306 0.374 | against mine 50, 99 % inside the mask: 0.3178 503.74 DN, farthest 8178 
+cure 2 as their vote: my count 0.685 0.810, theirs 0.903% of the judged pixels are brighter than any plane near the sharp one; 82% of the place was judged. | today theirs 0.759% of the judged pixels are brighter than any plane near the sharp one; 82% of the place was judged.
+===== scarab NOISE
+The noise is 0.67 of that of a single plane at the median, and 1.005 times today's; 1 pixel in 20 is over 2.29 times today's.
+MUST BREAK, the two finest sizes 1.5 times as loud, where it acts on lit skin: median 1.536
+lit, acts                1019853 px | cure over today: theirs 1.038, 1 in 20 over 1.39, mine 1.036, 1 in 20 over 1.39 | in DN: today theirs 5.61 mine 5.53; cure theirs 5.56 mine 5.43; one plane theirs 7.34, by the window's variance 7.31, mine drawn 8.78 | light at the median 129.0
+dark, acts                152587 px | cure over today: theirs 2.259, 1 in 20 over 6.57, mine 2.147, 1 in 20 over 6.85 | in DN: today theirs 0.41 mine 0.41; cure theirs 1.09 mine 1.05; one plane theirs 2.49, by the window's variance 2.49, mine drawn 2.81 | light at the median 11.0
+dark, acts, whole place   300780 px | cure over today: theirs 2.488, 1 in 20 over 7.08, mine 2.394, 1 in 20 over 7.22 | in DN: today theirs 0.41 mine 0.41; cure theirs 1.22 mine 1.18; one plane theirs 2.41, by the window's variance 2.41, mine drawn 2.81 | light at the median 10.0
+lit, not                  272742 px | cure over today: theirs 1.000, 1 in 20 over 1.00, mine 1.000, 1 in 20 over 1.00 | in DN: today theirs 4.59 mine 4.55; cure theirs 4.59 mine 4.55; one plane theirs 7.59, by the window's variance 7.55, mine drawn 8.10 | light at the median 138.1
+dark, not                  21618 px | cure over today: theirs 1.000, 1 in 20 over 1.01, mine 1.000, 1 in 20 over 1.00 | in DN: today theirs 0.38 mine 0.38; cure theirs 0.38 mine 0.38; one plane theirs 2.43, by the window's variance 2.42, mine drawn 2.75 | light at the median 10.2
