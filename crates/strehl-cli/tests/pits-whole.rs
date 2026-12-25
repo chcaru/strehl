@@ -997,3 +997,55 @@ fn a_finished_window_inside_the_picture_is_the_master_there() {
     let (_, n, _) = against("alone", &alone, 896);
     assert!(n > 0);
 }
+
+/// `STREHL_GLINT_LAYER_SPARE=vouched`: a window finished under it, from a render that
+/// ran without it, is the master of a render that ran with it, to the bit.
+#[test]
+fn a_window_finished_with_spared_lines_is_the_whole_render_with_them() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("lines", w, h, Shots::SHORT);
+    let place = format!("0,0,{w},{h}");
+    let (kept, _) = stack.render("without", &place, &[]);
+    let (_, said) = stack.render("with", &place, &[LINES]);
+    println!("{}", spared(&said));
+    let [without, with] =
+        ["without", "with"].map(|n| master(&stack.root.join(n).join("master.tiff")));
+    assert!(
+        apart(without.iter(), with.iter()).0 > 0,
+        "no line is spared"
+    );
+    let set = format!("{}={}", LINES.0, LINES.1);
+    let (mine, _) = finished(&stack, "finished", &kept, &["--as-filled", "--set", &set]).unwrap();
+    assert_eq!(apart(mine.iter(), with.iter()).0, 0);
+}
+
+/// The card and the processor spare the same lines: the masters, the photographs and
+/// what the program says of them are the same.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn spared_lines_are_the_same_from_the_card_and_the_processor() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("lines-card", w, h, Shots::SHORT);
+    let place = format!("0,0,{w},{h}");
+    for lines in [LINES, (LINES.0, "off")] {
+        let of = |on: &str| {
+            let name = format!("{}-{on}", lines.1);
+            let (_, said) = stack.render(&name, &place, &[lines, ("STREHL_GPU_FOLD", on)]);
+            let card = said.contains("accumulated on the device");
+            assert_eq!(card, on == "on", "{said}");
+            let read = |file: &str| std::fs::read(stack.root.join(&name).join(file)).unwrap();
+            (read("master.tiff"), read("photo.tiff"), spared(&said))
+        };
+        let (processor, card) = (of("off"), of("on"));
+        println!("{} {}", lines.1, card.2);
+        assert!(processor == card, "{}", lines.1);
+    }
+}
+
+const LINES: (&str, &str) = ("STREHL_GLINT_LAYER_SPARE", "vouched");
+
+/// The line in which the program says how much it spared.
+fn spared(said: &str) -> String {
+    let line = said.lines().find(|l| l.contains("vouches for is spared"));
+    line.unwrap_or_default().to_owned()
+}

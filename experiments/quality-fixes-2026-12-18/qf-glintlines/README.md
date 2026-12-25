@@ -37,3 +37,22 @@ ring. Without the guard the line is lost; with it 0.80 stays, and the false ring
 
 **Will not be done:** no whole render, no timings, no new weights for the layer itself, no change to
 the core test, no default. The green-gold scarab's place is in no kept window: owed.
+
+## Amendment to the plan (2026-12-25, before any finished window was seen)
+
+A review found four more harms and added line H2. The cause covers them: what is sharp in another shot
+than the brightest thing near by is lost, be it a line, a fold or a small glint (replay, `v3.py`,
+`v4.py`, `own.py`; MEASURED). The guard changes in one point, and its switch is named for the wider aim,
+`STREHL_GLINT_LAYER_SPARE=vouched`:
+
+- **No glint grows from a spared site.** A core that a shot vouches for is refused before the mask grows
+  from it. So the box round the small glint (dragonfly 2836,2718) goes, under today's layer.
+- Both lost glints are thin lit things, and the guard as planned keeps them.
+- **Tried and left out: a dark twin** (the closing in place of the opening) for the fold. It lifts the
+  fold's share from 0.71 to 0.77 at best, doubles the area, and moves the scarab's light by up to 1.8 %.
+- **Tried and left out: a ring that adds no light below a glint's level.** It takes the haze away, and
+  breaks line G (0.947 to 0.988 of the light at the ten places).
+- **Tried and left out: each site's own sharpest shot, relative to its light**, for smooth things too. It
+  finds the ridge and the glints, not the fold and not the haze.
+
+So the fold and the haze under the wider ring are expected to stay unmet.

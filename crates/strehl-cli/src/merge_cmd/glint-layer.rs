@@ -135,6 +135,9 @@ pub(super) const CUT_ENV: &str = "STREHL_GLINT_LAYER_CUT";
 /// difference rounds that plateau's edge while green keeps it, so red and
 /// blue rise just inside the edge: the pale outline round a glint's core.
 pub(super) const RIM_ENV: &str = "STREHL_GLINT_LAYER_RIM";
+/// Candidate, off by default (lane qf-glintlines): `vouched` leaves the merge where
+/// it holds a lit line that one shot shows better than the layer ([`glint_spare`]).
+pub(super) const SPARE_ENV: &str = "STREHL_GLINT_LAYER_SPARE";
 /// [`RIM_ENV`]: how far from a cut sample red and blue are kept whole, and
 /// where the smoothing has taken over again, master px. Short of the
 /// smoothing's own reach (3 px) on purpose: outside the cut the restored
@@ -217,6 +220,8 @@ pub(super) struct Settings {
     pub cut: bool,
     /// Red and blue as measured near a cut sample ([`RIM_ENV`]).
     pub rim: bool,
+    /// Lit lines are spared ([`SPARE_ENV`]).
+    pub lines: bool,
     /// [`ENV`] was set (not the default): a render that cannot carry the
     /// layer says so.
     pub asked: bool,
@@ -320,6 +325,11 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         Some("measured") => true,
         Some(other) => anyhow::bail!("{RIM_ENV}={other:?} is not off or measured"),
     };
+    let lines = match word_env(SPARE_ENV)?.as_deref() {
+        None | Some("off") => false,
+        Some("vouched") => true,
+        Some(other) => anyhow::bail!("{SPARE_ENV}={other:?} is not off or vouched"),
+    };
     let split = if split {
         let k = parse_env::<f32>(SPLIT_CAP_ENV)?.unwrap_or(optical_restore::BODY_CAP);
         ensure!(
@@ -345,6 +355,7 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         split,
         cut,
         rim,
+        lines,
         asked,
     }))
 }
@@ -364,6 +375,8 @@ struct Layer {
     weights: Vec<f32>,
     /// Whether the device accumulates (its totals arrive at the end).
     device: bool,
+    /// The lines the frames showed; empty unless asked ([`SPARE_ENV`]).
+    seen: glint_spare::Seen,
 }
 
 static LAYER: Mutex<Option<Layer>> = Mutex::new(None);
@@ -393,6 +406,7 @@ struct Params {
     weight: u32,
     /// The device accumulates: no host weights.
     device: bool,
+    lines: bool,
 }
 
 static PARAMS: Mutex<Option<Params>> = Mutex::new(None);
@@ -475,6 +489,11 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
             "blended after the restoration, unrestored"
         }
     );
+    if settings.lines {
+        eprintln!(
+            "glint layer     : a lit line that one shot vouches for is spared ({SPARE_ENV}=vouched)"
+        );
+    }
     *params() = settings.cut.then_some(Params {
         w,
         h,
@@ -482,6 +501,7 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
         power: settings.power,
         weight: settings.weight,
         device: false,
+        lines: settings.lines,
     });
     *layer() = Some(Layer {
         w,
@@ -493,6 +513,7 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
         frames: 0,
         weights: Vec::new(),
         device: false,
+        seen: glint_spare::Seen::default(),
     });
     Ok(Some(Guard))
 }
@@ -510,6 +531,12 @@ pub(super) fn power() -> Option<u32> {
 /// The layer's weight form, when active (the device's kernels take it).
 pub(super) fn weight_mode() -> Option<u32> {
     layer().as_ref().map(|l| l.settings.weight)
+}
+
+/// What the device keeps of the lines, when asked for (`GpuFold::enable_glint`).
+pub(super) fn lines() -> Option<[f32; 2]> {
+    let on = layer().as_ref().is_some_and(|l| l.settings.lines);
+    on.then_some([glint_spare::FLOOR, glint_spare::SHARE])
 }
 
 /// The weight's form: the raw energy.
@@ -672,6 +699,15 @@ pub(super) fn add(planes: &[&[f32]], var: &[f32], e0: &[f32]) {
             .zip(plane.par_iter())
             .for_each(|((n, wt), x)| *n += *wt * *x);
     }
+    if l.settings.lines {
+        let luma: Vec<f32> = planes[1]
+            .par_iter()
+            .zip(planes[2])
+            .map(|(a, b)| 0.5 * (a + b))
+            .collect();
+        let s = glint_spare::strength(&luma, var, w, h);
+        l.seen.add(&s, planes[1], planes[2]);
+    }
     l.frames += 1;
 }
 
@@ -687,6 +723,9 @@ pub(super) struct FrameCells {
     /// such a sample, with the same bits as adding it (a sum that starts at
     /// +0 and adds products never holds -0, and `n + (+-0) = n`).
     skip: Vec<bool>,
+    /// What the frame shows of thin lit things ([`glint_spare::strength`]), when
+    /// lines are spared.
+    lines: Option<Vec<f32>>,
 }
 
 /// Whether frames' preparations make their [`FrameCells`] (reads only
@@ -725,7 +764,8 @@ pub(super) fn frame_cells(index: usize, planes: &[Vec<f32>], var: &[f32]) -> Opt
         noise_factor(),
     );
     let skip = skip_cells(&cells, planes, w, cw, ch);
-    Some(FrameCells { cells, skip })
+    let lines = p.lines.then(|| glint_spare::of_frame(planes, var, w, h));
+    Some(FrameCells { cells, skip, lines })
 }
 
 /// [`FrameCells::skip`] of the cell weights `cells` (`cw x ch`) and the
@@ -818,6 +858,9 @@ pub(super) fn add_cells(planes: &[&[f32]], f: &FrameCells) {
                 }
             },
         );
+    if let Some(s) = &f.lines {
+        l.seen.add(s, planes[1], planes[2]);
+    }
     l.frames += 1;
 }
 
@@ -838,6 +881,13 @@ pub(super) fn set_totals(num: Vec<Vec<f32>>, den: Vec<f32>, frames: usize) {
         l.num = num;
         l.den = den;
         l.frames = frames;
+    }
+}
+
+/// The device's lines ([`SPARE_ENV`]).
+pub(super) fn set_lines([best, light]: [Vec<f32>; 2]) {
+    if let Some(l) = layer().as_mut() {
+        l.seen = glint_spare::Seen { best, light };
     }
 }
 
@@ -911,7 +961,7 @@ fn body_level(y: &[f32], w: usize, h: usize, handed: Option<f32>) -> (Vec<f32>, 
 }
 
 /// Separable square max filter of radius `r`.
-fn max_filter(v: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
+pub(super) fn max_filter(v: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
     if r == 0 {
         return v.to_vec();
     }
@@ -938,7 +988,7 @@ fn max_filter(v: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
 }
 
 /// Separable box mean of radius `r` (edge-normalised); exact zeros stay zero.
-fn box_filter(v: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
+pub(super) fn box_filter(v: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
     if r == 0 {
         return v.to_vec();
     }
@@ -981,6 +1031,8 @@ struct Ready {
     den: Vec<f32>,
     frames: usize,
     settings: Settings,
+    /// The lines the frames showed ([`SPARE_ENV`]).
+    seen: glint_spare::Seen,
 }
 
 static READY: Mutex<Option<Ready>> = Mutex::new(None);
@@ -1032,6 +1084,7 @@ pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
         den: l.den,
         frames: l.frames,
         settings: l.settings,
+        seen: l.seen,
     });
     trace("the layer from its totals", t);
     Ok(())
@@ -1212,6 +1265,15 @@ pub(super) fn layered(
         });
         refused = core.iter().filter(|v| **v <= 0.0).count() - (n - candidates);
     }
+    // What the merge holds as one shot shows it, and the layer does not, is no glint
+    // of the layer's: nothing grows from it, and nothing is drawn over it.
+    let spared =
+        (s.lines && r.seen.best.len() == n).then(|| glint_spare::guard(&r.seen, &ye, &yg, gw, gh));
+    if let Some(spared) = &spared {
+        core.par_iter_mut()
+            .zip(spared)
+            .for_each(|(k, g)| *k *= 1.0 - *g);
+    }
     let cores = core.iter().filter(|v| **v >= 1.0).count();
     let grown = max_filter(&core, gw, gh, s.radius);
     let mut mask = box_filter(&grown, gw, gh, s.radius / 2);
@@ -1223,6 +1285,20 @@ pub(super) fn layered(
                 *m = 0.0;
             }
         });
+    if let Some(spared) = &spared {
+        let (mut under, mut kept) = (0f64, 0f64);
+        for (m, g) in mask.iter_mut().zip(spared) {
+            under += f64::from(*m);
+            kept += f64::from(*m * *g);
+            *m *= 1.0 - *g;
+        }
+        eprintln!(
+            "glint layer     : what one shot vouches for is spared: no glint grows from it, and \
+             {:.2} % of what the others would draw is left ({SPARE_ENV})",
+            100.0 * kept / under.max(1.0)
+        );
+        phase("spared");
+    }
     let touched = mask.iter().filter(|m| **m > 0.0).count();
     let kcore = max_filter(&core, gw, gh, 1);
     phase("mask (body level, cores, conservation, growth)");
@@ -1737,11 +1813,37 @@ pub(super) fn blend(rgb: &mut [f32], mw: usize, l: &mut Layered) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     /// The finished layer is one static: the tests that set it take turns.
     static READY_TESTS: Mutex<()> = Mutex::new(());
+
+    pub(in crate::merge_cmd) fn turn() -> std::sync::MutexGuard<'static, ()> {
+        READY_TESTS.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// A layer of today's settings that takes `w` by `h` frames ([`add`]).
+    pub(in crate::merge_cmd) fn start(w: usize, h: usize, lines: bool, ring: Ring, radius: usize) {
+        *layer() = Some(Layer {
+            w,
+            h,
+            settings: Settings {
+                radius,
+                lines,
+                conserve: CONSERVE,
+                test: CoreTest::Held,
+                ..settings_for(ring, false)
+            },
+            num: Vec::new(),
+            den: Vec::new(),
+            planes: colour_carry::PLANES,
+            frames: 0,
+            weights: Vec::new(),
+            device: false,
+            seen: glint_spare::Seen::default(),
+        });
+    }
 
     fn settings_for(ring: Ring, restore: bool) -> Settings {
         Settings {
@@ -1759,6 +1861,7 @@ mod tests {
             split: 0.0,
             cut: true,
             rim: false,
+            lines: false,
             asked: true,
         }
     }
@@ -1903,6 +2006,7 @@ mod tests {
                 frames: 0,
                 weights: Vec::new(),
                 device: false,
+                seen: glint_spare::Seen::default(),
             });
             let mut skipped = 0;
             for (p, var, e0) in &frames {
@@ -1912,7 +2016,14 @@ mod tests {
                     let cells = cell_weights(e0, Some(&vc), cw, ch, 4, WEIGHT_EXCESS, kv);
                     let skip = skip_cells(&cells, p, w, cw, ch);
                     skipped += skip.iter().filter(|s| **s).count();
-                    add_cells(&refs, &FrameCells { cells, skip });
+                    add_cells(
+                        &refs,
+                        &FrameCells {
+                            cells,
+                            skip,
+                            lines: None,
+                        },
+                    );
                 } else {
                     add(&refs, var, e0);
                 }
@@ -2007,6 +2118,7 @@ mod tests {
             den: vec![1.0; n],
             frames: 1,
             settings: s,
+            seen: glint_spare::Seen::default(),
         });
         (gw, raw)
     }
@@ -2440,33 +2552,38 @@ mod tests {
         }
     }
 
+    /// What a process of its own says of the switch `name` set to `value`.
+    fn read_switch(name: &str, value: Option<&str>, what: &str) -> String {
+        let child = "merge_cmd::glint_layer::tests::ring_switch_child";
+        let mut cmd = std::process::Command::new(std::env::current_exe().unwrap());
+        cmd.args(["--exact", child, "--ignored", "--nocapture"]);
+        for (key, _) in std::env::vars_os() {
+            if key.to_string_lossy().starts_with("STREHL_") {
+                cmd.env_remove(key);
+            }
+        }
+        if let Some(v) = value {
+            cmd.env(name, v);
+        }
+        let out = cmd.output().expect("the child runs");
+        let said = String::from_utf8_lossy(&out.stdout).into_owned();
+        assert!(
+            out.status.success() && said.contains("1 passed; 0 failed"),
+            "{value:?}: {said}"
+        );
+        said.lines()
+            .find_map(|l| {
+                l.split_once(&format!("{what} READ AS "))
+                    .map(|(_, r)| r.to_string())
+            })
+            .unwrap_or_else(|| panic!("{value:?}: {said}"))
+    }
+
     /// What [`settings`] makes of [`RING_ENV`]: unset, empty, each word, and
     /// a word it does not know. The variable is the whole process's, so each
     /// value is read in a process of its own.
     #[test]
     fn the_ring_switch_reads_unset_and_every_word_as_documented() {
-        let read = |value: Option<&str>| {
-            let child = "merge_cmd::glint_layer::tests::ring_switch_child";
-            let mut cmd = std::process::Command::new(std::env::current_exe().unwrap());
-            cmd.args(["--exact", child, "--ignored", "--nocapture"]);
-            for (key, _) in std::env::vars_os() {
-                if key.to_string_lossy().starts_with("STREHL_") {
-                    cmd.env_remove(key);
-                }
-            }
-            if let Some(v) = value {
-                cmd.env(RING_ENV, v);
-            }
-            let out = cmd.output().expect("the child runs");
-            let said = String::from_utf8_lossy(&out.stdout).into_owned();
-            assert!(
-                out.status.success() && said.contains("1 passed; 0 failed"),
-                "{value:?}: {said}"
-            );
-            said.lines()
-                .find_map(|l| l.split_once("RING READ AS ").map(|(_, r)| r.to_string()))
-                .unwrap_or_else(|| panic!("{value:?}: {said}"))
-        };
         for (value, want) in [
             (None, "LowPass"),
             (Some(""), "LowPass"),
@@ -2475,7 +2592,25 @@ mod tests {
             (Some("min"), "Min"),
             (Some("full"), "refused"),
         ] {
-            assert_eq!(read(value), want, "{RING_ENV}={value:?}");
+            assert_eq!(
+                read_switch(RING_ENV, value, "RING"),
+                want,
+                "{RING_ENV}={value:?}"
+            );
+        }
+    }
+
+    /// What [`settings`] makes of [`SPARE_ENV`], read as the ring's is.
+    #[test]
+    fn the_lines_switch_reads_unset_and_every_word_as_documented() {
+        for (value, want) in [
+            (None, "false"),
+            (Some(""), "false"),
+            (Some("off"), "false"),
+            (Some("vouched"), "true"),
+            (Some("on"), "refused"),
+        ] {
+            assert_eq!(read_switch(SPARE_ENV, value, "LINES"), want, "{value:?}");
         }
     }
 
@@ -2484,9 +2619,9 @@ mod tests {
     fn ring_switch_child() {
         // On a line of its own: the harness prints the test's name first.
         match settings() {
-            Ok(Some(s)) => println!("\nRING READ AS {:?}", s.ring),
+            Ok(Some(s)) => println!("\nRING READ AS {:?}\nLINES READ AS {}", s.ring, s.lines),
             Ok(None) => println!("\nRING READ AS off"),
-            Err(_) => println!("\nRING READ AS refused"),
+            Err(_) => println!("\nRING READ AS refused\nLINES READ AS refused"),
         }
     }
 
@@ -2535,8 +2670,15 @@ mod tests {
         gpu.enable_depth([(t1.0, &t1.1), (t2.0, &t2.1)], CELL, true)
             .expect("the depth energies");
         let (power, mode, kv) = (POWER, WEIGHT_EXCESS, noise_factor());
-        gpu.enable_glint(power, SCALE, W_MAX, mode, kv)
-            .expect("the glint layer");
+        gpu.enable_glint(
+            power,
+            SCALE,
+            W_MAX,
+            mode,
+            kv,
+            Some([glint_spare::FLOOR, glint_spare::SHARE]),
+        )
+        .expect("the glint layer");
 
         let settings = |ring, rim| Settings {
             radius: RADIUS,
@@ -2554,6 +2696,7 @@ mod tests {
             frames: 0,
             weights: Vec::new(),
             device: false,
+            seen: glint_spare::Seen::default(),
         });
         // Five frames of round glints, each glint sharp in its own frame and
         // a wide disc in the others, on a body with grain on one side only.
@@ -2640,7 +2783,8 @@ mod tests {
             let cells = cell_weights(&e0, Some(&vc), cw, ch, power, mode, kv);
             let skip = skip_cells(&cells, &planes, w, cw, ch);
             let refs: Vec<&[f32]> = planes.iter().map(Vec::as_slice).collect();
-            add_cells(&refs, &FrameCells { cells, skip });
+            let lines = Some(glint_spare::of_frame(&planes, &var, w, h));
+            add_cells(&refs, &FrameCells { cells, skip, lines });
             for (e, p) in election.iter_mut().zip(&planes) {
                 for (a, b) in e.iter_mut().zip(p) {
                     *a += *b / frames as f32;
@@ -2677,6 +2821,7 @@ mod tests {
                 frames,
                 weights: Vec::new(),
                 device: true,
+                seen: glint_spare::Seen::default(),
             });
             prepare(&election, w, h).unwrap();
             let mut rgb = base.clone();
@@ -2702,6 +2847,10 @@ mod tests {
             assert!(differ(&on_device, &off) > 100, "the rim is reached");
         }
         assert_eq!(bits(&host.den), bits(&den), "the weights' sum");
+        let [best, light] = gpu.glint_lines().expect("the device's lines");
+        assert!(best.iter().any(|v| *v > 0.0) && best.contains(&0.0));
+        assert_eq!(bits(&host.seen.best), bits(&best), "the lines");
+        assert_eq!(bits(&host.seen.light), bits(&light), "their light");
         for (p, (a, b)) in host.num.iter().zip(&num).enumerate() {
             assert_eq!(bits(a), bits(b), "plane {p}");
         }
