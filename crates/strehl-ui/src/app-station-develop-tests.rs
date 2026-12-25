@@ -802,6 +802,8 @@ mod actions;
 
 #[path = "app-station-develop-split-tests.rs"]
 mod split;
+#[path = "app-unread-settings-tests.rs"]
+mod unread_settings;
 
 /// The Adjusting switch in whole windows with one, three and six regions, one
 /// of them with a long name: every region is in the panel and can be chosen,
