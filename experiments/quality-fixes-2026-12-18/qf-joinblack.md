@@ -266,6 +266,11 @@ The fault lies in the fold only and only with the switch on. **The joined planes
 `qf-joinblack/crops2/<x>-<y>.png`, twelve places of 96 px, through the owner's Develop file. Columns: the finished picture of today, today's fold, round 1's, round 2's. Rows: bright, the same at 3 times, dark (the light over five, so that the tops are seen), the same at 3 times.
 The finished picture has a glint layer and a sharpening that a fold has not: hold the three folds against each other.
 
+- **What is seen (all twelve looked at).** Round 2's glints have the shape of the sharp plane, are the brightest of the three folds in their cores, and hold no black or coloured pixels.
+- **Much of that the finished picture of today has already**, from the glint layer. What it has not is seen best at `4140-4500` and `4500-4720`: a glint torn by black pixels there today is whole in round 2. `3860-5318` shows the same. These are the ones for the owner.
+- **The rim of the pit at 5100,5480 looks grainier** than in the finished picture. It is texture, not noise (MEASURED, `round2/rim_grain.py`): the fine detail of the teal rim goes with that of each of the planes 128 to 138, every one with its own noise, at 0.76 to 0.88, that of the yellow rim with plane 132 at 0.98. A box moved by 7 px reads 0.01 and -0.06.
+  Today's fold there goes with the planes 124 and 125 (0.72), which lie on the other side of the focus. What the owner thinks of the livelier rim is open.
+
 ## Limits not fully kept in round 2
 
 - Eight single-plane joins passed 8 GB (above).
