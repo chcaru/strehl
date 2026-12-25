@@ -1,0 +1,8 @@
+tops of 311 glints in the fold, mend over today: 5 25 50 75 95 % [0.45, 0.94, 1.0, 1.13, 1.59]; under 0.9 at 67, over 1.1 at 86; light in 40 px, summed: middle 0.917
+today  px of the fold under every plane: 0; of them under half the least 0; by the light of the least there, middle 0 DN
+mend   px of the fold under every plane: 0; of them under half the least 0; by the light of the least there, middle 0 DN
+(4484, 5320) sharp plane 123 px under every plane in the mend's fold 0 in today's 0
+(4488, 4715) sharp plane 126 px under every plane in the mend's fold 0 in today's 0
+(4193, 4281) sharp plane 137 px under every plane in the mend's fold 0 in today's 0
+(4629, 5216) sharp plane 114 px under every plane in the mend's fold 0 in today's 0
+peak 1.69
