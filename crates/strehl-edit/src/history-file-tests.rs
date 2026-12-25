@@ -224,6 +224,9 @@ fn a_version_outlives_a_new_slider() {
         older.version("deep").unwrap(),
         history.version("deep").unwrap()
     );
+    let trimmed = whole_settings(&older.version("deep").unwrap()).unwrap();
+    let kept = older.lines().iter().find(|l| l.is("keep")).unwrap();
+    assert_eq!(kept.state, print(&serde_json::to_vec(&trimmed).unwrap()));
 
     // The fingerprint is over what differs from neutral, and nothing else is
     // written at its neutral value. Whoever adds a field that is, gives it a
@@ -375,6 +378,12 @@ fn a_history_knows_its_photograph() {
         history.copy_to(&me(), &new.edits(), "").is_err(),
         "it has one"
     );
+    // A frozen file that is gone here does not keep the steps from going along.
+    std::fs::remove_file(history.thawed(&layer.files[0]).unwrap()).unwrap();
+    let third = Photo::new();
+    let copy = history.copy_to(&me(), &third.edits(), "").unwrap();
+    assert_eq!(copy.settings(0).unwrap(), history.settings(0).unwrap());
+    assert!(copy.thawed(&layer.files[0]).is_err());
 
     // A large file is known by pieces of it: also the first and the last bytes.
     let (_dir, edits) = put("made", None);
@@ -826,4 +835,36 @@ fn the_report_says_where_what_and_whether_it_is_still_on() {
         assert!(all.contains(word), "{word}: {all}");
     }
     assert_eq!(words(&Recipe::default()), "[]");
+}
+
+/// Also when its checks fit, as those of a program with a fault in it would.
+#[test]
+fn a_line_names_only_what_was_there_before_it() {
+    type Set = fn(&mut Line, u64);
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    for contrast in 1..5 {
+        slide(&mut history, &agent(), move |r| {
+            r.global.contrast = contrast as f32;
+        });
+    }
+    let ahead: [(&str, Set); 7] = [
+        ("from", |l, n| l.from = Some(n)),
+        ("group", |l, n| l.group = Some(n)),
+        ("took", |l, n| l.took = Some(n)),
+        ("held", |l, n| l.held = Some(n)),
+        ("on", |l, n| l.on = n),
+        ("of", |l, n| l.of = vec![1, n]),
+        ("pins", |l, n| l.pins = vec![[1, n]]),
+    ];
+    for (what, set) in ahead {
+        for n in [2, 4, 1 << 50] {
+            let mut lines = history.lines().to_vec();
+            set(&mut lines[2], n);
+            let (_other, read) = photo.with(chained(&lines).as_bytes());
+            let why = read.read_only().unwrap_or("nothing");
+            assert!(why.contains("line 2"), "{what} {n}: {why}");
+            assert!(read.offered(0).is_err(), "{what} {n}");
+        }
+    }
 }

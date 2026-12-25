@@ -577,6 +577,10 @@ impl History {
             by.kind == Hand::Person,
             "only a person says which photograph a history belongs to"
         );
+        self.goes_on_here(by, why)
+    }
+
+    fn goes_on_here(&mut self, by: &Author, why: &str) -> Result<Done> {
         let whose = Whose::of(&self.edits);
         self.add_if(
             |h| h.closed.clone(),
@@ -602,13 +606,6 @@ impl History {
             "{} has a history of its own",
             edits.display()
         );
-        if self.files.is_dir() {
-            let files = history_files_path(edits);
-            std::fs::create_dir_all(&files)?;
-            for frozen in self.lines.iter().flat_map(|l| &l.files) {
-                std::fs::copy(self.thawed(frozen)?, files.join(&frozen.sha256))?;
-            }
-        }
         let mut from = File::open(&self.path)?;
         locked(&from, File::try_lock_shared)?;
         let bytes = whole(&mut from)?;
@@ -620,17 +617,14 @@ impl History {
         to.sync_all()?;
         drop(to);
         let mut copy = Self::read(edits, &bytes);
-        let whose = Whose::of(edits);
-        copy.add_if(
-            |h| h.closed.clone(),
-            |h| {
-                let by = h.signed(by)?;
-                let mut line = Line::new(&by, "photograph");
-                line.whose = Some(whose);
-                line.why = why.trim().into();
-                Ok((vec![line], Ok(h.added(&by, true))))
-            },
-        )?;
+        for frozen in copy.lines.iter().flat_map(|l| &l.files) {
+            // One that is gone here is gone there: each step that names it says so.
+            if let Ok(kept) = self.thawed(frozen) {
+                std::fs::create_dir_all(&copy.files)?;
+                std::fs::copy(kept, copy.files.join(&frozen.sha256))?;
+            }
+        }
+        copy.goes_on_here(by, why)?;
         Ok(copy)
     }
 
