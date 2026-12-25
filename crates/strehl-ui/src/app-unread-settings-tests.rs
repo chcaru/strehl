@@ -5,6 +5,10 @@ use super::*;
 
 #[path = "app-unread-settings-ways-tests.rs"]
 mod ways;
+#[path = "app-unread-settings-review-tests.rs"]
+mod review;
+#[path = "app-unread-settings-changed-tests.rs"]
+mod changed;
 
 /// A photograph on disk, and beside it the settings a person made.
 struct Photo {
