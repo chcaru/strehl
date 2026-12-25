@@ -59,3 +59,26 @@ the page got it, before the page makes the text shorter, drawn with the brush th
 | E4 | without its script it still shows the question, every version and what to type | the page with its script taken out shows nothing |
 | E5 | at the width of a telephone nothing hangs over the side, and every button is 44 px or larger | a button of 30 px |
 | E6 | its script flips, enlarges, paints, rubs out, takes back and gives the text, driven by touches in a browser with no network | the same with the painting switched off gives no mask |
+
+## F. Round two: `peek` alone
+
+Written and committed after round one failed the first sentence of the row, and before `peek` was changed. All the animals
+have been seen by now, so nothing here is "an animal its author has not seen". Run with `peek_runs.py named` and `limbs`.
+
+Two of round one's three plants that "fade to nothing" did not: the front leg and the hind leg of the scarab ran out of the
+box that was darkened, and their ends stood in full light. They are drawn again here along the leg itself (F2, F3).
+
+| | Passes when | The input that fails it |
+| --- | --- | --- |
+| F1 to F3 | the scarab's right middle foot, left front leg and right hind leg, each fading evenly to nothing: a question within 45 cells of the place where it is lost | `peek` as it stood after round one |
+| F4 | a leg of the Cyphogastra that fades along its whole length | the same |
+| F5 | an antenna that fades, its last third at the ground's level | the same antenna gone within three cells (F5b): it looks like a shorter one. What comes is reported, and no more is asked |
+| F6 | a wing edge that fades like clear glass | the untouched wing: no question there |
+| F7 | a dark leg that is whole, at 0.4 and 0.3 of its light: silent | a rule that takes any dark end for a lost one |
+| F8 | a part that touches another, and its mirror: no question about a partner. With the part painted out, and its mirror: the question comes | a rule that is silent wherever anything stands beside the body |
+| F9 | a frame full of one thing: it says that there is no ground, and asks nothing about partners | round one's answer: "Is the focus on the animal?" |
+| F10 | the number of false questions on whole animals, every stack of the lane, one run each after the numbers are frozen | a table that leaves out a stack |
+
+"Every limb" (`limbs`): each limb of a stack that ends inside the frame, faded from its root, faded from half way, and evenly
+dark at 0.5 and 0.3. The numbers are set on the scarab and the black beetle; on the Cyphogastra and the made beetle it runs
+once, after they are frozen.
