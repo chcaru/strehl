@@ -1,0 +1,19 @@
+scarab glints 672 | today over 4 % in 10.30 % of the halo, middle strength there 0.056
+  Q1, the lane's array               new in 1.480 % of the halo px, on 118 glints (17.6 %) | gone in 3.382 %, from 242 glints | strength of the new px, middle 0.048
+  Q3                                 new in 1.673 % of the halo px, on 141 glints (21.0 %) | gone in 3.159 %, from 218 glints | strength of the new px, middle 0.048
+  U1                                 new in 2.017 % of the halo px, on 155 glints (23.1 %) | gone in 3.197 %, from 224 glints | strength of the new px, middle 0.050
+  cure 2                             new in 1.968 % of the halo px, on 140 glints (20.8 %) | gone in 1.354 %, from 103 glints | strength of the new px, middle 0.050
+  the ten with the most new px in Q1 (x, y, px): [(3945, 5449, 141), (4117, 5561, 138), (3707, 4461, 129), (4274, 5204, 122), (3650, 5598, 117), (4637, 4543, 116), (4247, 5431, 115), (4291, 4716, 106), (4414, 4020, 104), (4326, 5047, 104)]
+  CONTROL: today and noise of a plane new in 0.073 % of the halo px, on   1 glints (0.1 %) | gone in 0.003 %, from   0 glints | strength of the new px, middle 0.044
+  MUST FAIL: today and a 5 % checker new in 69.113 % of the halo px, on 670 glints (99.7 %) | gone in 0.028 %, from   0 glints | strength of the new px, middle 0.120
+  Q1 from its levels                 new in 1.480 % of the halo px, on 118 glints (17.6 %) | gone in 3.382 %, from 242 glints | strength of the new px, middle 0.048
+  Q1, light from today               new in 0.818 % of the halo px, on  58 glints (8.6 %) | gone in 2.729 %, from 174 glints | strength of the new px, middle 0.047
+  Q1, site differences from today    new in 0.898 % of the halo px, on  64 glints (9.5 %) | gone in 0.337 %, from  18 glints | strength of the new px, middle 0.048
+  Q1, light of 2 px from today       new in 1.133 % of the halo px, on  89 glints (13.2 %) | gone in 3.007 %, from 210 glints | strength of the new px, middle 0.048
+  Q1, light of 4 px from today       new in 1.089 % of the halo px, on  84 glints (12.5 %) | gone in 3.330 %, from 230 glints | strength of the new px, middle 0.048
+  Q1, light of 8 px from today       new in 1.423 % of the halo px, on 106 glints (15.8 %) | gone in 3.396 %, from 245 glints | strength of the new px, middle 0.048
+  Q1, light of 16 px from today      new in 1.482 % of the halo px, on 118 glints (17.6 %) | gone in 3.394 %, from 247 glints | strength of the new px, middle 0.048
+  Q1, light of 32 px from today      new in 1.480 % of the halo px, on 118 glints (17.6 %) | gone in 3.382 %, from 242 glints | strength of the new px, middle 0.048
+  Q1, site differences: mean of all, 2 px too new in 0.066 % of the halo px, on   1 glints (0.1 %) | gone in 7.207 %, from 380 glints | strength of the new px, middle 0.045
+  Q1, site differences nought        new in 0.084 % of the halo px, on   1 glints (0.1 %) | gone in 6.982 %, from 375 glints | strength of the new px, middle 0.045
+  Q1 BEFORE the clamp                new in 9.183 % of the halo px, on 372 glints (55.4 %) | gone in 2.881 %, from 217 glints | strength of the new px, middle 0.068

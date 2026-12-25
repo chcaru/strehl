@@ -1,0 +1,6 @@
+import json,numpy as np,replay as r,cure as c,measure as M
+w=r.window(); S=c.coarse_share(r.weights(True),4).numpy(); S3=c.coarse_share(r.weights(True),3).numpy(); ch=json.load(open(r.G/'out/choice.json'))['cells']; b=np.load(r.G/'out/my-rule.npy',mmap_mode='r'); f=np.load(r.G/'out/foreign.npz')
+u=np.rot90(S,1,(1,2)); u3=np.rot90(S3,1,(1,2)); av=[np.load(r.G/f'out/{n}.npy',mmap_mode='r') for n in ('c1','c2')]
+for i,j in ch:
+    ci,cj=i+16,j+16; v=u[:,ci//32,cj//32]; v3=u3[:,ci//16,cj//16]; o=v.argsort()[::-1][:4]; o3=v3.argsort()[::-1][:4]; k=int(o[0]); q=np.array([M.noise(w.planes[z][...,1].astype(float),i,j) for z in range(0,131,5)])
+    print((3072+cj,2560+ci),'32px',[(int(a),round(float(v[a]),2)) for a in o],'16px',[(int(a),round(float(v3[a]),2)) for a in o3],'pair',int(f['pair'][ci//48,cj//48]),'light base %.0f c2 %.0f plane %.0f | spread: base %.1f c1 %.1f c2 %.1f, chosen plane %.1f, least/most of planes %.1f %.1f'%(b[i:i+32,j:j+32,1].mean(),av[1][i:i+32,j:j+32,1].mean(),w.planes[k][i:i+32,j:j+32,1].mean(),M.noise(b[...,1].astype(float),i,j),M.noise(av[0][...,1].astype(float),i,j),M.noise(av[1][...,1].astype(float),i,j),M.noise(w.planes[k][...,1].astype(float),i,j),q.min(),q.max()))

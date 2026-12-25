@@ -1,0 +1,7 @@
+cure 2, where cure 2 acts (69.0 % of the lit skin): over today median 1.036, 90 % 1.28, 95 % 1.39, 99 % 1.68 | over the one sharp plane: median 0.612, 95 % 0.90, noisier than it by over 2 % in 2.3 % of the pixels (today: 4.1 %)
+   over 1.5 times today in 2.42 % of the pixels where it acts; 1.672 % of all lit skin
+cure 3, where cure 2 acts (69.0 % of the lit skin): over today median 1.050, 90 % 1.30, 95 % 1.40, 99 % 1.70 | over the one sharp plane: median 0.618, 95 % 0.91, noisier than it by over 2 % in 2.3 % of the pixels (today: 4.1 %)
+MUST FAIL: two finest sizes x 1.5, where cure 2 acts (69.0 % of the lit skin): over today median 1.521, 90 % 1.92, 95 % 2.07, 99 % 2.51 | over the one sharp plane: median 0.908, 95 % 1.35, noisier than it by over 2 % in 29.0 % of the pixels (today: 4.1 %)
+cure 2 calm cells over today: 40 by lot: median 0.993, largest 1.28, cells over 1.15: 2 of 40; of those where it acts on over a quarter (23): median 0.93 | over one plane: largest 0.77
+   the worst cells (x, y as row, column of the window; over today; over one plane; how much of it the mask covers): [((704, 736), (1.28), (0.58), (1.0)), ((640, 1024), (1.16), (0.77), (1.0)), ((640, 1056), (1.08), (0.67), (1.0)), ((1056, 352), (1.06), (0.63), (0.96)), ((1248, 800), (1.06), (0.56), (0.62)), ((1056, 992), (1.03), (0.66), (0.9))]
+MUST FAIL calm cells over today: 40 by lot: median 1.223, largest 1.93, cells over 1.15: 22 of 40; of those where it acts on over a quarter (23): median 1.37 | over one plane: largest 1.16

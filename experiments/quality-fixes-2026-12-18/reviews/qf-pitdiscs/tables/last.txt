@@ -1,0 +1,20 @@
+beetle cure 2 | noise over today, the ten: [0.97 0.99 1.   1.   0.79 0.96 0.3  0.3  1.   1.  ] the common part of the ten: [1.07 1.03 1.   1.   1.07 1.   0.82 0.6  1.   1.  ] | 40 by lot: median 1.000, largest 1.00, over 1.15 in 0, over 1.5 in 0; common part: median 1.00 PASS
+   worst cells: over today, noise in DN today and cure, common part in DN today and cure: [((800, 992), (1.0), 1.74, 1.74, 15.04, 15.22), ((384, 1568), (1.0), 1.09, 1.09, 14.66, 14.66), ((1312, 1472), (1.0), 1.74, 1.74, 18.87, 18.87), ((1024, 1600), (1.0), 0.76, 0.76, 5.72, 5.72), ((2016, 2208), (1.0), 1.63, 1.63, 17.48, 17.48)]
+beetle MUST FAIL: cure 2 and noise of half a plane | noise over today, the ten: [1.06 1.02 1.03 1.06 0.97 1.06 0.32 0.31 1.1  1.04] the common part of the ten: [1.08 1.04 1.   1.   1.07 1.01 0.82 0.6  0.99 1.  ] | 40 by lot: median 1.056, largest 1.16, over 1.15 in 1, over 1.5 in 0; common part: median 1.00 PASS
+all blocks where it acts, 1313: noise over today median 0.92; common detail over today median 1.03; of the detail shown the common share, median: today 0.98, cure 0.99
+scarab cure 2 | noise over today, | 40 by lot: median 0.997, largest 2.65, over 1.15 in 8, over 1.5 in 5; common part: median 1.01 FAIL
+   worst cells: over today, noise in DN today and cure, common part in DN today and cure: [((704, 736), (2.65), 2.83, 7.51, 36.0, 42.6), ((544, 832), (2.51), 3.36, 8.44, 18.08, 29.41), ((1568, 416), (1.86), 2.75, 5.12, 47.99, 52.25), ((640, 1024), (1.76), 6.63, 11.64, 39.37, 40.42), ((928, 544), (1.74), 1.98, 3.44, 18.87, 11.89)]
+scarab MUST FAIL: cure 2 and noise of half a plane | noise over today, | 40 by lot: median 1.105, largest 2.64, over 1.15 in 13, over 1.5 in 5; common part: median 1.01 FAIL
+all blocks where it acts, 1663: noise over today median 1.03; common detail over today median 1.04; of the detail shown the common share, median: today 0.99, cure 0.99
+v-one4 kept
+v-one5 kept
+v-one4 kept
+v-one5 kept
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-c2       P1 0.98 0.99 P2 0.96 0.98 | flat blocks mended 0.85, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.041 DN | foreign 2.098 1.967 % | kept grain over 0.1: up 243 down 2 | changed by over 0.5 DN 23.3 %, over 5 DN 9.3 %
+v-one4     P1 0.71 0.79 P2 0.89 0.97 | flat blocks mended 0.68, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.047 DN | foreign 2.163 2.030 % | kept grain over 0.1: up 190 down 1 | changed by over 0.5 DN 19.7 %, over 5 DN 7.8 %
+v-one5     P1 0.77 0.85 P2 0.90 0.97 | flat blocks mended 0.77, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.048 DN | foreign 2.180 2.041 % | kept grain over 0.1: up 185 down 4 | changed by over 0.5 DN 20.1 %, over 5 DN 8.0 %
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-c2       flat blocks mended 0.63, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.063 DN | foreign 0.999 1.211 % | kept grain over 0.1: up 224 down 10 | changed by over 0.5 DN 49.4 %, over 5 DN 33.2 %
+v-one4     flat blocks mended 0.54, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.000 DN | foreign 0.406 0.513 % | kept grain over 0.1: up 248 down 3 | changed by over 0.5 DN 42.2 %, over 5 DN 26.5 %
+v-one5     flat blocks mended 0.51, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.584 DN | foreign 0.373 0.464 % | kept grain over 0.1: up 243 down 4 | changed by over 0.5 DN 42.8 %, over 5 DN 26.6 %

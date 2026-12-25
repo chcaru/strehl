@@ -1,0 +1,32 @@
+== first run, without the floor
+beetle their merge against the engine's fold: half within 0.00000 DN, 99 % within 0.000, farthest 0.05
+beetle my merge against the engine's fold: half within 0.00001 DN, 99 % within 0.060, farthest 1.47
+beetle U1 their way against mine: half within 0.00002 DN, 99 % within 0.418, farthest 94.45 | where the form moves over 0.5 DN: half within 0.0002, 99 % within 1.776; the form moves half of those by 1.92 or more
+scarab their merge against the engine's fold: half within 0.00000 DN, 99 % within 0.001, farthest 0.06
+scarab my merge against the engine's fold: half within 0.00005 DN, 99 % within 0.159, farthest 1.47
+scarab U1 their way against mine: half within 0.00259 DN, 99 % within 1.688, farthest 196.85 | where the form moves over 0.5 DN: half within 0.0206, 99 % within 2.934; the form moves half of those by 9.36 or more
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-U1n      P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.075 DN | foreign 2.127 1.975 % | kept grain over 0.1: up 197 down 2 | changed by over 0.5 DN 38.0 %, over 5 DN 10.3 %
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-U1n      flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.457 DN | foreign 0.302 0.358 % | kept grain over 0.1: up 310 down 5 | changed by over 0.5 DN 53.9 %, over 5 DN 30.5 %
+finished
+== with the floor
+scarab their merge against the engine's fold: half within 0.00000 DN, 99 % within 0.001, farthest 0.06
+scarab my merge against the engine's fold: half within 0.00005 DN, 99 % within 0.159, farthest 1.47
+scarab 16 px: under the floor at 0.156 of the samples
+scarab 8 px: under the floor at 0.190 of the samples
+scarab 4 px: under the floor at 0.214 of the samples
+scarab 2 px: under the floor at 0.248 of the samples
+scarab U1 their way against mine: half within 0.00142 DN, 99 % within 0.212, farthest 31.85 | where the form moves over 0.5 DN: half within 0.0153, 99 % within 0.413; the form moves half of those by 9.36 or more
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-U1n      flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.320 0.379 % | kept grain over 0.1: up 310 down 5 | changed by over 0.5 DN 52.8 %, over 5 DN 30.4 %
+beetle their merge against the engine's fold: half within 0.00000 DN, 99 % within 0.000, farthest 0.05
+beetle my merge against the engine's fold: half within 0.00001 DN, 99 % within 0.060, farthest 1.47
+beetle 16 px: under the floor at 0.032 of the samples
+beetle 8 px: under the floor at 0.039 of the samples
+beetle 4 px: under the floor at 0.050 of the samples
+beetle 2 px: under the floor at 0.161 of the samples
+beetle U1 their way against mine: half within 0.00001 DN, 99 % within 0.065, farthest 10.21 | where the form moves over 0.5 DN: half within 0.0001, 99 % within 0.192; the form moves half of those by 1.92 or more
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-U1n      P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.180 2.034 % | kept grain over 0.1: up 200 down 3 | changed by over 0.5 DN 37.9 %, over 5 DN 10.3 %
+finished

@@ -1,0 +1,2 @@
+. ./env.sh
+for x in planted:131 beetle:131 scarab:182; do N=${x%:*}; WIN=$N NP=${x#*:} python forms.py Y3 YA YB YC YD YE YF; rm -f ../run/$N/out/{v,levels}-Y*; bash final2.sh $x > ../log/final2-$N.txt 2>&1; [ $N = planted ] || WIN=$N NP=${x#*:} python rims.py v-Q1 v-Q3 v-OW v-NA v-NB v-NC v-ND v-NE v-NF v-NK v-NG1 v-NG2 where >> ../log/final2-$N.txt 2>&1; rm -f ../run/$N/out/{v,levels,m}-{N,O}*  ../run/$N/out/{pre,dead}-Y[A-F].pt; echo done $N; done; echo finished

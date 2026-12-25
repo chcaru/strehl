@@ -1,0 +1,318 @@
+== beetle
+Q1 acts on 0.407 of the sites, wholly on 0.061
+NG1 acts on 0.506 of the sites, wholly on 0.082
+NG2 acts on 0.338 of the sites, wholly on 0.048
+NE1 acts on 0.408 of the sites, wholly on 0.077
+NE2 acts on 0.402 of the sites, wholly on 0.050
+NW1 acts on 0.403 of the sites, wholly on 0.055
+NW2 acts on 0.407 of the sites, wholly on 0.069
+OE acts on 0.411 of the sites, wholly on 0.092
+OW acts on 0.407 of the sites, wholly on 0.098
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-Q1       P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.199 2.046 % | kept grain over 0.1: up 184 down 1 | changed by over 0.5 DN 32.2 %, over 5 DN 9.1 %
+v-NG1      P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.81, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.165 2.014 % | kept grain over 0.1: up 203 down 1 | changed by over 0.5 DN 34.5 %, over 5 DN 9.8 %
+v-NG2      P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 1 (0.02 %) | ground worst ring 0.002 DN | foreign 2.217 2.063 % | kept grain over 0.1: up 169 down 1 | changed by over 0.5 DN 30.6 %, over 5 DN 8.4 %
+v-NE1      P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.191 2.036 % | kept grain over 0.1: up 191 down 1 | changed by over 0.5 DN 33.4 %, over 5 DN 9.3 %
+v-NE2      P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.72, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.002 DN | foreign 2.207 2.056 % | kept grain over 0.1: up 174 down 0 | changed by over 0.5 DN 30.9 %, over 5 DN 8.7 %
+v-NW1      P1 0.98 0.97 P2 0.95 0.98 | flat blocks mended 0.77, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.197 2.044 % | kept grain over 0.1: up 183 down 1 | changed by over 0.5 DN 31.9 %, over 5 DN 9.0 %
+v-NW2      P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.200 2.047 % | kept grain over 0.1: up 185 down 1 | changed by over 0.5 DN 32.3 %, over 5 DN 9.1 %
+v-OE       P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.198 2.043 % | kept grain over 0.1: up 193 down 1 | changed by over 0.5 DN 34.6 %, over 5 DN 9.5 %
+v-OW       P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.200 2.047 % | kept grain over 0.1: up 191 down 1 | changed by over 0.5 DN 32.4 %, over 5 DN 9.2 %
+beetle ground under 12 DN: 237115 px
+  v-Q1     worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+  v-NG1    worst colour by ring [ 0.029  0.012 -0.001 -0.001 -0.001 -0.001] worst 0.029 PASS | red [ 0.02  0.01 -0.   -0.  ] green [ 0.03  0.01 -0.   -0.  ] blue [ 0.03  0.01  0.   -0.  ]
+  v-NG2    worst colour by ring [ 0.004  0.002 -0.002 -0.001 -0.001 -0.001] worst 0.004 PASS | red [ 0.  0. -0. -0.] green [ 0.  0. -0. -0.] blue [ 0.  0. -0. -0.]
+  v-NE1    worst colour by ring [ 0.033  0.017 -0.001 -0.001 -0.001 -0.001] worst 0.033 PASS | red [ 0.03  0.01 -0.   -0.  ] green [ 0.03  0.01 -0.   -0.  ] blue [ 0.03  0.02  0.   -0.  ]
+  v-NE2    worst colour by ring [ 0.003  0.001 -0.002 -0.001 -0.001 -0.001] worst 0.003 PASS | red [ 0.  0. -0. -0.] green [ 0.  0. -0. -0.] blue [ 0.  0. -0. -0.]
+  v-NW1    worst colour by ring [ 0.009  0.005 -0.001 -0.001 -0.001 -0.001] worst 0.009 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+  v-NW2    worst colour by ring [ 0.013  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.013 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+  v-OE     worst colour by ring [ 0.056  0.02   0.002 -0.001 -0.001 -0.001] worst 0.056 PASS | red [ 0.04  0.01  0.   -0.  ] green [ 0.06  0.02 -0.   -0.  ] blue [ 0.05  0.02  0.   -0.  ]
+  v-OW     worst colour by ring [ 0.013  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.013 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-Q1 over 3 % of the light in 0.08 % of the places, 99 % 0.0176
+beetle v-NG1 over 3 % of the light in 0.07 % of the places, 99 % 0.0167
+beetle v-NG2 over 3 % of the light in 0.12 % of the places, 99 % 0.0188
+beetle v-NE1 over 3 % of the light in 0.07 % of the places, 99 % 0.0169
+beetle v-NE2 over 3 % of the light in 0.16 % of the places, 99 % 0.0187
+beetle v-NW1 over 3 % of the light in 0.07 % of the places, 99 % 0.0173
+beetle v-NW2 over 3 % of the light in 0.09 % of the places, 99 % 0.0177
+beetle v-OE over 3 % of the light in 0.07 % of the places, 99 % 0.0169
+beetle v-OW over 3 % of the light in 0.09 % of the places, 99 % 0.0178
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+NK acts on 0.407 of the sites, wholly on 0.061
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-NK       P1 0.99 0.98 P2 0.92 0.98 | flat blocks mended 0.79, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.002 DN | foreign 2.200 2.046 % | kept grain over 0.1: up 165 down 1 | changed by over 0.5 DN 31.9 %, over 5 DN 8.9 %
+beetle ground under 12 DN: 237115 px
+  v-NK     worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-NK over 3 % of the light in 0.10 % of the places, 99 % 0.0183
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+Q3 acts on 0.407 of the sites, wholly on 0.061
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-Q3       P1 0.99 0.97 P2 0.96 0.98 | flat blocks mended 0.79, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.002 DN | foreign 2.192 2.041 % | kept grain over 0.1: up 173 down 1 | changed by over 0.5 DN 32.1 %, over 5 DN 9.1 %
+beetle ground under 12 DN: 237115 px
+  v-Q3     worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-Q3 over 3 % of the light in 0.07 % of the places, 99 % 0.0176
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+NA acts on 0.407 of the sites, wholly on 0.060
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-NA       P1 0.98 0.97 P2 0.95 0.98 | flat blocks mended 0.78, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.002 DN | foreign 2.193 2.042 % | kept grain over 0.1: up 183 down 1 | changed by over 0.5 DN 32.0 %, over 5 DN 9.0 %
+beetle ground under 12 DN: 237115 px
+  v-NA     worst colour by ring [ 0.011  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.011 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-NA over 3 % of the light in 0.07 % of the places, 99 % 0.0176
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+NB acts on 0.407 of the sites, wholly on 0.062
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-NB       P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.201 2.048 % | kept grain over 0.1: up 186 down 1 | changed by over 0.5 DN 32.2 %, over 5 DN 9.1 %
+beetle ground under 12 DN: 237115 px
+  v-NB     worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-NB over 3 % of the light in 0.09 % of the places, 99 % 0.0177
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+NC acts on 0.407 of the sites, wholly on 0.061
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-NC       P1 0.98 0.97 P2 0.95 0.98 | flat blocks mended 0.79, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.002 DN | foreign 2.196 2.043 % | kept grain over 0.1: up 184 down 1 | changed by over 0.5 DN 32.0 %, over 5 DN 9.0 %
+beetle ground under 12 DN: 237115 px
+  v-NC     worst colour by ring [ 0.011  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.011 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-NC over 3 % of the light in 0.06 % of the places, 99 % 0.0174
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+ND acts on 0.407 of the sites, wholly on 0.062
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-ND       P1 0.99 0.98 P2 0.95 0.97 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.201 2.049 % | kept grain over 0.1: up 186 down 1 | changed by over 0.5 DN 32.2 %, over 5 DN 9.1 %
+beetle ground under 12 DN: 237115 px
+  v-ND     worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-ND over 3 % of the light in 0.08 % of the places, 99 % 0.0176
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+NE acts on 0.407 of the sites, wholly on 0.061
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-NE       P1 0.99 0.98 P2 0.96 0.98 | flat blocks mended 0.78, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.002 DN | foreign 2.193 2.042 % | kept grain over 0.1: up 186 down 1 | changed by over 0.5 DN 32.0 %, over 5 DN 9.0 %
+beetle ground under 12 DN: 237115 px
+  v-NE     worst colour by ring [ 0.011  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.011 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-NE over 3 % of the light in 0.07 % of the places, 99 % 0.0176
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+NF acts on 0.407 of the sites, wholly on 0.062
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-NF       P1 0.99 0.97 P2 0.97 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.199 2.047 % | kept grain over 0.1: up 200 down 1 | changed by over 0.5 DN 32.3 %, over 5 DN 9.2 %
+beetle ground under 12 DN: 237115 px
+  v-NF     worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+beetle v-NF over 3 % of the light in 0.06 % of the places, 99 % 0.0176
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+beetle rims of glints: 224777 px
+  my-rule   torn px 2.938 % of the rims, 6603
+  v-Q1      torn px 2.451 % of the rims, 5509
+  v-Q3      torn px 2.488 % of the rims, 5593
+  v-OW      torn px 2.514 % of the rims, 5652
+  v-NA      torn px 2.442 % of the rims, 5490
+  v-NB      torn px 2.460 % of the rims, 5530
+  v-NC      torn px 2.440 % of the rims, 5485
+  v-ND      torn px 2.452 % of the rims, 5511
+  v-NE      torn px 2.447 % of the rims, 5500
+  v-NF      torn px 2.461 % of the rims, 5531
+  v-NK      torn px 2.445 % of the rims, 5495
+  v-NG1     torn px 2.458 % of the rims, 5525
+  v-NG2     torn px 2.441 % of the rims, 5486
+  worst for v-Q1 (x, y, torn px more than today in 25 px): [(4160, 4068, 16), (4583, 4939, 15), (4517, 4999, 15), (4267, 2837, 12), (3337, 3216, 12), (5021, 4447, 12)]
+  worst for v-Q3 (x, y, torn px more than today in 25 px): [(3337, 3216, 18), (4160, 4068, 15), (4583, 4939, 15), (3641, 4070, 14), (3352, 5065, 14), (5021, 4447, 13)]
+  worst for v-OW (x, y, torn px more than today in 25 px): [(4160, 4068, 18), (5021, 4447, 17), (4598, 4934, 15), (3337, 3216, 14), (4318, 3282, 14), (4517, 4999, 14)]
+  worst for v-NA (x, y, torn px more than today in 25 px): [(4160, 4068, 16), (4583, 4939, 15), (4517, 4999, 15), (5031, 4447, 13), (4267, 2837, 12), (3337, 3216, 12)]
+  worst for v-NB (x, y, torn px more than today in 25 px): [(4160, 4068, 16), (4583, 4939, 15), (4517, 4999, 15), (5031, 4449, 14), (4267, 2837, 13), (4635, 4745, 13)]
+  worst for v-NC (x, y, torn px more than today in 25 px): [(4160, 4068, 16), (4583, 4939, 15), (4517, 4999, 15), (5031, 4447, 13), (4267, 2837, 12), (3337, 3216, 12)]
+  worst for v-ND (x, y, torn px more than today in 25 px): [(4160, 4068, 16), (4583, 4939, 15), (4517, 4999, 15), (4267, 2837, 12), (3337, 3216, 12), (3746, 4031, 12)]
+  worst for v-NE (x, y, torn px more than today in 25 px): [(4160, 4068, 16), (4583, 4939, 15), (4517, 4999, 15), (4267, 2837, 12), (3337, 3216, 12), (5021, 4447, 12)]
+  worst for v-NF (x, y, torn px more than today in 25 px): [(4166, 4068, 20), (5031, 4449, 20), (4599, 4934, 17), (3354, 4975, 16), (4635, 4745, 15), (3323, 4577, 14)]
+  worst for v-NK (x, y, torn px more than today in 25 px): [(3337, 3216, 17), (4157, 4068, 14), (3641, 4072, 14), (4745, 4142, 13), (4635, 4746, 13), (4583, 4939, 13)]
+  worst for v-NG1 (x, y, torn px more than today in 25 px): [(4160, 4068, 16), (4583, 4939, 15), (4517, 4999, 15), (3624, 4070, 14), (4267, 2837, 13), (5021, 4448, 13)]
+  worst for v-NG2 (x, y, torn px more than today in 25 px): [(4160, 4068, 16), (4583, 4939, 15), (4517, 4999, 15), (4635, 4745, 13), (4267, 2837, 12), (3337, 3216, 12)]
+  plane 20 alone, own glints: 0.000 %
+  plane 44 alone, own glints: 0.000 %
+  plane 68 alone, own glints: 0.039 %
+  plane 92 alone, own glints: 0.285 %
+  plane 116 alone, own glints: 0.150 %
+== scarab
+Q1 acts on 0.665 of the sites, wholly on 0.195
+NG1 acts on 0.701 of the sites, wholly on 0.231
+NG2 acts on 0.634 of the sites, wholly on 0.163
+NE1 acts on 0.668 of the sites, wholly on 0.204
+NE2 acts on 0.656 of the sites, wholly on 0.176
+NW1 acts on 0.641 of the sites, wholly on 0.164
+NW2 acts on 0.665 of the sites, wholly on 0.224
+OE acts on 0.757 of the sites, wholly on 0.225
+OW acts on 0.665 of the sites, wholly on 0.370
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-Q1       flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.356 0.427 % | kept grain over 0.1: up 287 down 3 | changed by over 0.5 DN 48.9 %, over 5 DN 28.8 %
+v-NG1      flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.348 0.417 % | kept grain over 0.1: up 296 down 3 | changed by over 0.5 DN 50.2 %, over 5 DN 29.7 %
+v-NG2      flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.360 0.434 % | kept grain over 0.1: up 279 down 2 | changed by over 0.5 DN 47.8 %, over 5 DN 27.7 %
+v-NE1      flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.358 0.428 % | kept grain over 0.1: up 286 down 3 | changed by over 0.5 DN 49.3 %, over 5 DN 29.0 %
+v-NE2      flat blocks mended 0.64, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.354 0.429 % | kept grain over 0.1: up 284 down 3 | changed by over 0.5 DN 48.2 %, over 5 DN 28.3 %
+v-NW1      flat blocks mended 0.62, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.005 DN | foreign 0.351 0.424 % | kept grain over 0.1: up 282 down 2 | changed by over 0.5 DN 48.3 %, over 5 DN 28.3 %
+v-NW2      flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.356 0.426 % | kept grain over 0.1: up 291 down 3 | changed by over 0.5 DN 49.2 %, over 5 DN 29.0 %
+v-OE       flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.358 0.427 % | kept grain over 0.1: up 286 down 3 | changed by over 0.5 DN 50.6 %, over 5 DN 29.6 %
+v-OW       flat blocks mended 0.69, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.331 0.394 % | kept grain over 0.1: up 324 down 6 | changed by over 0.5 DN 49.4 %, over 5 DN 29.3 %
+scarab ground under 12 DN: 321405 px
+  v-Q1     worst colour by ring [ 0.002  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.002 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+  v-NG1    worst colour by ring [ 0.003  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.003 PASS | red [ 0. -0. -0. -0.] green [ 0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+  v-NG2    worst colour by ring [ 0.001  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.001 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+  v-NE1    worst colour by ring [ 0.011  0.005  0.002 -0.    -0.001 -0.   ] worst 0.011 PASS | red [ 0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.01  0.01  0.   -0.  ]
+  v-NE2    worst colour by ring [-0.    -0.    -0.001 -0.001 -0.001 -0.   ] worst 0.001 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [-0. -0. -0. -0.]
+  v-NW1    worst colour by ring [-0.    -0.    -0.001 -0.001 -0.001 -0.   ] worst 0.001 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [-0. -0. -0. -0.]
+  v-NW2    worst colour by ring [ 0.007  0.004  0.002 -0.    -0.001 -0.   ] worst 0.007 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.01  0.    0.   -0.  ]
+  v-OE     worst colour by ring [ 0.071  0.045  0.053  0.021 -0.001 -0.   ] worst 0.071 PASS | red [ 0.01  0.    0.   -0.  ] green [ 0. -0. -0. -0.] blue [0.07 0.04 0.05 0.02]
+  v-OW     worst colour by ring [ 0.01   0.005  0.003 -0.    -0.001 -0.   ] worst 0.010 PASS | red [ 0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.01  0.01  0.   -0.  ]
+scarab v-Q1 over 3 % of the light in 1.35 % of the places, 99 % 0.0339
+scarab v-NG1 over 3 % of the light in 1.33 % of the places, 99 % 0.0338
+scarab v-NG2 over 3 % of the light in 1.35 % of the places, 99 % 0.0338
+scarab v-NE1 over 3 % of the light in 1.35 % of the places, 99 % 0.0339
+scarab v-NE2 over 3 % of the light in 1.35 % of the places, 99 % 0.0339
+scarab v-NW1 over 3 % of the light in 1.32 % of the places, 99 % 0.0336
+scarab v-NW2 over 3 % of the light in 1.35 % of the places, 99 % 0.0339
+scarab v-OE over 3 % of the light in 1.35 % of the places, 99 % 0.0339
+scarab v-OW over 3 % of the light in 1.88 % of the places, 99 % 0.0395
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+NK acts on 0.665 of the sites, wholly on 0.194
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-NK       flat blocks mended 0.63, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.005 DN | foreign 0.341 0.406 % | kept grain over 0.1: up 256 down 2 | changed by over 0.5 DN 48.1 %, over 5 DN 27.8 %
+scarab ground under 12 DN: 321405 px
+  v-NK     worst colour by ring [ 0.002  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.002 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+scarab v-NK over 3 % of the light in 1.36 % of the places, 99 % 0.0335
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+Q3 acts on 0.665 of the sites, wholly on 0.189
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-Q3       flat blocks mended 0.57, blocks that pass today and now fail 5 (0.46 %) | ground worst ring 0.005 DN | foreign 0.398 0.485 % | kept grain over 0.1: up 264 down 2 | changed by over 0.5 DN 48.7 %, over 5 DN 28.7 %
+scarab ground under 12 DN: 321405 px
+  v-Q3     worst colour by ring [ 0.001  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.001 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+scarab v-Q3 over 3 % of the light in 1.16 % of the places, 99 % 0.0315
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+NA acts on 0.665 of the sites, wholly on 0.182
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-NA       flat blocks mended 0.66, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.005 DN | foreign 0.343 0.412 % | kept grain over 0.1: up 285 down 2 | changed by over 0.5 DN 47.8 %, over 5 DN 27.8 %
+scarab ground under 12 DN: 321405 px
+  v-NA     worst colour by ring [ 0.001  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.001 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+scarab v-NA over 3 % of the light in 1.42 % of the places, 99 % 0.0347
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+NB acts on 0.665 of the sites, wholly on 0.200
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-NB       flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.359 0.433 % | kept grain over 0.1: up 290 down 3 | changed by over 0.5 DN 49.6 %, over 5 DN 29.4 %
+scarab ground under 12 DN: 321405 px
+  v-NB     worst colour by ring [ 0.002  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.002 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+scarab v-NB over 3 % of the light in 1.32 % of the places, 99 % 0.0335
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+NC acts on 0.665 of the sites, wholly on 0.187
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-NC       flat blocks mended 0.64, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.005 DN | foreign 0.349 0.418 % | kept grain over 0.1: up 284 down 2 | changed by over 0.5 DN 48.2 %, over 5 DN 28.2 %
+scarab ground under 12 DN: 321405 px
+  v-NC     worst colour by ring [ 0.002  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.002 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+scarab v-NC over 3 % of the light in 1.38 % of the places, 99 % 0.0341
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+ND acts on 0.665 of the sites, wholly on 0.196
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-ND       flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.357 0.429 % | kept grain over 0.1: up 287 down 3 | changed by over 0.5 DN 49.0 %, over 5 DN 28.9 %
+scarab ground under 12 DN: 321405 px
+  v-ND     worst colour by ring [ 0.003  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.003 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+scarab v-ND over 3 % of the light in 1.35 % of the places, 99 % 0.0339
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+NE acts on 0.665 of the sites, wholly on 0.193
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-NE       flat blocks mended 0.64, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.005 DN | foreign 0.353 0.424 % | kept grain over 0.1: up 286 down 2 | changed by over 0.5 DN 48.6 %, over 5 DN 28.6 %
+scarab ground under 12 DN: 321405 px
+  v-NE     worst colour by ring [ 0.001  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.001 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+scarab v-NE over 3 % of the light in 1.35 % of the places, 99 % 0.0339
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+NF acts on 0.665 of the sites, wholly on 0.193
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-NF       flat blocks mended 0.65, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.005 DN | foreign 0.365 0.441 % | kept grain over 0.1: up 307 down 4 | changed by over 0.5 DN 49.5 %, over 5 DN 29.6 %
+scarab ground under 12 DN: 321405 px
+  v-NF     worst colour by ring [ 0.001  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.001 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+scarab v-NF over 3 % of the light in 1.45 % of the places, 99 % 0.0347
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+scarab rims of glints: 435371 px
+  my-rule   torn px 4.946 % of the rims, 21532
+  v-Q1      torn px 4.635 % of the rims, 20180
+  v-Q3      torn px 4.457 % of the rims, 19404
+  v-OW      torn px 5.982 % of the rims, 26043
+  v-NA      torn px 4.707 % of the rims, 20492
+  v-NB      torn px 4.606 % of the rims, 20055
+  v-NC      torn px 4.682 % of the rims, 20383
+  v-ND      torn px 4.634 % of the rims, 20177
+  v-NE      torn px 4.631 % of the rims, 20161
+  v-NF      torn px 4.738 % of the rims, 20630
+  v-NK      torn px 4.560 % of the rims, 19852
+  v-NG1     torn px 4.652 % of the rims, 20255
+  v-NG2     torn px 4.622 % of the rims, 20122
+  worst for v-Q1 (x, y, torn px more than today in 25 px): [(3697, 4887, 41), (3643, 5812, 41), (3850, 5541, 38), (4154, 5644, 37), (3766, 5703, 32), (4103, 4791, 31)]
+  worst for v-Q3 (x, y, torn px more than today in 25 px): [(3644, 5813, 39), (3697, 4885, 34), (4154, 5634, 34), (4010, 4299, 30), (3728, 5545, 28), (3863, 5504, 25)]
+  worst for v-OW (x, y, torn px more than today in 25 px): [(4143, 4897, 82), (4224, 4456, 80), (4273, 5208, 77), (3711, 4693, 71), (4627, 4346, 70), (4539, 4805, 67)]
+  worst for v-NA (x, y, torn px more than today in 25 px): [(3643, 5813, 42), (3697, 4887, 41), (4154, 5644, 38), (4141, 4897, 37), (3850, 5541, 36), (4339, 5204, 35)]
+  worst for v-NB (x, y, torn px more than today in 25 px): [(3697, 4887, 41), (3643, 5812, 39), (3851, 5541, 36), (3766, 5703, 33), (4103, 4791, 31), (3728, 5545, 31)]
+  worst for v-NC (x, y, torn px more than today in 25 px): [(3643, 5813, 42), (3697, 4887, 41), (4141, 4897, 40), (4154, 5643, 40), (3850, 5541, 37), (4103, 4791, 33)]
+  worst for v-ND (x, y, torn px more than today in 25 px): [(3697, 4887, 41), (3643, 5812, 41), (3850, 5541, 38), (4154, 5644, 36), (4141, 4896, 32), (3766, 5703, 32)]
+  worst for v-NE (x, y, torn px more than today in 25 px): [(3697, 4887, 41), (3643, 5812, 41), (3850, 5541, 38), (4154, 5644, 35), (4103, 4791, 31), (4141, 4896, 31)]
+  worst for v-NF (x, y, torn px more than today in 25 px): [(3643, 5813, 45), (4228, 4623, 40), (3855, 5543, 39), (4088, 4923, 38), (3766, 5703, 37), (4275, 5211, 36)]
+  worst for v-NK (x, y, torn px more than today in 25 px): [(4113, 5380, 36), (4231, 4623, 35), (3723, 5531, 32), (4010, 4298, 31), (4108, 4787, 31), (3640, 5812, 30)]
+  worst for v-NG1 (x, y, torn px more than today in 25 px): [(3643, 5812, 44), (3697, 4887, 41), (4154, 5644, 37), (3851, 5543, 34), (4103, 4791, 32), (3766, 5703, 32)]
+  worst for v-NG2 (x, y, torn px more than today in 25 px): [(3643, 5812, 44), (3697, 4887, 42), (3850, 5541, 37), (4050, 5675, 37), (4154, 5644, 34), (3766, 5703, 33)]
+  plane 20 alone, own glints: 0.000 %
+  plane 44 alone, own glints: 0.000 %
+  plane 68 alone, own glints: 0.000 %
+  plane 92 alone, own glints: 0.011 %
+  plane 116 alone, own glints: 1.617 %
+  plane 140 alone, own glints: 4.378 %
+  plane 164 alone, own glints: 0.033 %
+== planted
+Q1 acts on 0.435 of the sites, wholly on 0.069
+NG1 acts on 0.537 of the sites, wholly on 0.091
+NG2 acts on 0.365 of the sites, wholly on 0.055
+NE1 acts on 0.436 of the sites, wholly on 0.086
+NE2 acts on 0.430 of the sites, wholly on 0.056
+NW1 acts on 0.431 of the sites, wholly on 0.062
+NW2 acts on 0.435 of the sites, wholly on 0.078
+OE acts on 0.438 of the sites, wholly on 0.102
+OW acts on 0.435 of the sites, wholly on 0.109
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-Q1        [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.8  0.79] over today, least 0.94 PASS
+v-NG1       [0.94 0.72 0.87 0.98 0.77 0.78 0.78 0.79 0.76] over today, least 0.90 PASS
+v-NG2       [0.94 0.75 0.87 0.98 0.81 0.79 0.81 0.81 0.81] over today, least 0.97 PASS
+v-NE1       [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.8  0.79] over today, least 0.94 PASS
+v-NE2       [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.8  0.79] over today, least 0.94 PASS
+v-NW1       [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.8  0.79] over today, least 0.94 PASS
+v-NW2       [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.8  0.79] over today, least 0.94 PASS
+v-OE        [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.8  0.79] over today, least 0.94 PASS
+v-OW        [0.94 0.74 0.87 0.98 0.8  0.78 0.79 0.8  0.78] over today, least 0.94 PASS
+NK acts on 0.435 of the sites, wholly on 0.068
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-NK        [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.81 0.8 ] over today, least 0.95 PASS
+Q3 acts on 0.435 of the sites, wholly on 0.069
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-Q3        [0.94 0.74 0.87 0.98 0.8  0.78 0.79 0.8  0.79] over today, least 0.94 PASS
+NA acts on 0.435 of the sites, wholly on 0.068
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-NA        [0.94 0.74 0.87 0.98 0.8  0.78 0.79 0.8  0.79] over today, least 0.95 PASS
+NB acts on 0.435 of the sites, wholly on 0.070
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-NB        [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.8  0.78] over today, least 0.94 PASS
+NC acts on 0.435 of the sites, wholly on 0.068
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-NC        [0.94 0.74 0.87 0.98 0.8  0.78 0.79 0.8  0.79] over today, least 0.95 PASS
+ND acts on 0.435 of the sites, wholly on 0.069
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-ND        [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.8  0.78] over today, least 0.94 PASS
+NE acts on 0.435 of the sites, wholly on 0.069
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-NE        [0.94 0.74 0.87 0.98 0.8  0.78 0.79 0.8  0.79] over today, least 0.95 PASS
+NF acts on 0.435 of the sites, wholly on 0.070
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-NF        [0.94 0.74 0.87 0.98 0.8  0.78 0.8  0.79 0.78] over today, least 0.94 PASS

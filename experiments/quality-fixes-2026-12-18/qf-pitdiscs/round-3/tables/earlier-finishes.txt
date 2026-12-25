@@ -1,0 +1,68 @@
+X1a acts on 0.506 of the sites, wholly on 0.099
+X1b acts on 0.506 of the sites, wholly on 0.084
+X1c acts on 0.507 of the sites, wholly on 0.104
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-X1a      P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.005 DN | foreign 2.174 2.020 % | kept grain over 0.1: up 194 down 1 | changed by o
+v-X1b      P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.81, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.004 DN | foreign 2.176 2.025 % | kept grain over 0.1: up 187 down 2 | changed by o
+v-X1c      P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.007 DN | foreign 2.171 2.018 % | kept grain over 0.1: up 195 down 1 | changed by o
+beetle ground under 12 DN: 237115 px
+  v-X1a    worst colour by ring [ 0.064  0.023 -0.001 -0.001 -0.001 -0.001] worst 0.064 PASS | red [ 0.04  0.01 -0.   -0.  ] green [ 0.06  0.02 -0.   -0.  ] blue [ 0.05  0.02  0.   -0.  ]
+  v-X1b    worst colour by ring [ 0.031  0.013 -0.001 -0.001 -0.001 -0.001] worst 0.031 PASS | red [ 0.02  0.01 -0.   -0.  ] green [ 0.03  0.01 -0.   -0.  ] blue [ 0.03  0.01  0.   -0.  ]
+  v-X1c    worst colour by ring [ 0.098  0.033 -0.001 -0.001 -0.001 -0.001] worst 0.098 PASS | red [ 0.05  0.01 -0.   -0.  ] green [ 0.1   0.03 -0.   -0.  ] blue [ 0.08  0.03  0.   -0.  ]
+beetle v-X1a over 3 % of the light in 0.07 % of the places, 99 % 0.0177
+beetle v-X1b over 3 % of the light in 0.09 % of the places, 99 % 0.0182
+beetle v-X1c over 3 % of the light in 0.07 % of the places, 99 % 0.0176
+beetle rims of glints: 224777 px
+  my-rule   torn px 2.938 % of the rims, 6603
+  v-X1a     torn px 2.449 % of the rims, 5505
+X1a acts on 0.701 of the sites, wholly on 0.259
+X1b acts on 0.701 of the sites, wholly on 0.249
+X1c acts on 0.703 of the sites, wholly on 0.260
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-X1a      flat blocks mended 0.62, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.344 0.409 % | kept grain over 0.1: up 265 down 3 | changed by over 0.5 DN 50.2 %, over 5 DN
+v-X1b      flat blocks mended 0.62, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.342 0.407 % | kept grain over 0.1: up 265 down 3 | changed by over 0.5 DN 49.9 %, over 5 DN
+v-X1c      flat blocks mended 0.62, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.346 0.411 % | kept grain over 0.1: up 265 down 3 | changed by over 0.5 DN 50.4 %, over 5 DN
+scarab ground under 12 DN: 321405 px
+  v-X1a    worst colour by ring [ 0.026  0.011  0.005  0.001 -0.001 -0.   ] worst 0.026 PASS | red [ 0.  0. -0. -0.] green [ 0. -0. -0. -0.] blue [0.03 0.01 0.   0.  ]
+  v-X1b    worst colour by ring [ 0.01   0.003  0.001 -0.001 -0.001 -0.   ] worst 0.010 PASS | red [ 0. -0. -0. -0.] green [ 0. -0. -0. -0.] blue [ 0.01  0.    0.   -0.  ]
+  v-X1c    worst colour by ring [ 0.031  0.015  0.006  0.001 -0.001 -0.   ] worst 0.031 PASS | red [ 0.  0. -0. -0.] green [ 0. -0. -0. -0.] blue [0.03 0.01 0.01 0.  ]
+scarab v-X1a over 3 % of the light in 1.30 % of the places, 99 % 0.0332
+scarab v-X1b over 3 % of the light in 1.30 % of the places, 99 % 0.0332
+scarab v-X1c over 3 % of the light in 1.30 % of the places, 99 % 0.0332
+scarab rims of glints: 435371 px
+  my-rule   torn px 4.946 % of the rims, 21532
+  v-X1a     torn px 4.543 % of the rims, 19778
+X3a acts on 0.506 of the sites, wholly on 0.098
+X3b acts on 0.506 of the sites, wholly on 0.084
+X3c acts on 0.507 of the sites, wholly on 0.104
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-X3a      P1 0.99 0.99 P2 0.93 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.005 DN | foreign 2.166 2.012 % | kept grain over 0.1: up 189 down 1 | changed by o
+v-X3b      P1 0.99 0.99 P2 0.93 0.98 | flat blocks mended 0.81, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.004 DN | foreign 2.170 2.018 % | kept grain over 0.1: up 180 down 1 | changed by o
+v-X3c      P1 0.99 0.99 P2 0.93 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.007 DN | foreign 2.162 2.009 % | kept grain over 0.1: up 191 down 1 | changed by o
+beetle ground under 12 DN: 237115 px
+  v-X3a    worst colour by ring [ 0.061  0.023 -0.001 -0.001 -0.001 -0.001] worst 0.061 PASS | red [ 0.04  0.01 -0.   -0.  ] green [ 0.06  0.02 -0.   -0.  ] blue [ 0.05  0.02  0.   -0.  ]
+  v-X3b    worst colour by ring [ 0.029  0.013 -0.001 -0.001 -0.001 -0.001] worst 0.029 PASS | red [ 0.02  0.01 -0.   -0.  ] green [ 0.03  0.01 -0.   -0.  ] blue [ 0.03  0.01  0.   -0.  ]
+  v-X3c    worst colour by ring [ 0.094  0.033 -0.001 -0.001 -0.001 -0.001] worst 0.094 PASS | red [ 0.05  0.01 -0.   -0.  ] green [ 0.09  0.03 -0.   -0.  ] blue [ 0.07  0.03  0.   -0.  ]
+beetle v-X3a over 3 % of the light in 0.05 % of the places, 99 % 0.0171
+beetle v-X3b over 3 % of the light in 0.07 % of the places, 99 % 0.0177
+beetle v-X3c over 3 % of the light in 0.05 % of the places, 99 % 0.0170
+beetle rims of glints: 224777 px
+  my-rule   torn px 2.938 % of the rims, 6603
+  v-X3a     torn px 2.454 % of the rims, 5517
+X3a acts on 0.701 of the sites, wholly on 0.249
+X3b acts on 0.701 of the sites, wholly on 0.240
+X3c acts on 0.703 of the sites, wholly on 0.251
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-X3a      flat blocks mended 0.60, blocks that pass today and now fail 4 (0.37 %) | ground worst ring 0.005 DN | foreign 0.403 0.490 % | kept grain over 0.1: up 265 down 3 | changed by over 0.5 DN 50.0 %, over 5 DN
+v-X3b      flat blocks mended 0.60, blocks that pass today and now fail 4 (0.37 %) | ground worst ring 0.005 DN | foreign 0.401 0.487 % | kept grain over 0.1: up 264 down 3 | changed by over 0.5 DN 49.7 %, over 5 DN
+v-X3c      flat blocks mended 0.60, blocks that pass today and now fail 4 (0.37 %) | ground worst ring 0.005 DN | foreign 0.404 0.492 % | kept grain over 0.1: up 265 down 3 | changed by over 0.5 DN 50.2 %, over 5 DN
+scarab ground under 12 DN: 321405 px
+  v-X3a    worst colour by ring [ 0.017  0.009  0.004  0.    -0.001 -0.   ] worst 0.017 PASS | red [ 0.  0. -0. -0.] green [ 0. -0. -0. -0.] blue [0.02 0.01 0.   0.  ]
+  v-X3b    worst colour by ring [ 0.007  0.003  0.001 -0.001 -0.001 -0.   ] worst 0.007 PASS | red [ 0. -0. -0. -0.] green [ 0. -0. -0. -0.] blue [ 0.01  0.    0.   -0.  ]
+  v-X3c    worst colour by ring [ 0.019  0.011  0.005  0.001 -0.001 -0.   ] worst 0.019 PASS | red [ 0.  0. -0. -0.] green [ 0. -0. -0. -0.] blue [0.02 0.01 0.   0.  ]
+scarab v-X3a over 3 % of the light in 1.02 % of the places, 99 % 0.0301
+scarab v-X3b over 3 % of the light in 1.02 % of the places, 99 % 0.0301
+scarab v-X3c over 3 % of the light in 1.02 % of the places, 99 % 0.0301
+scarab rims of glints: 435371 px
+  my-rule   torn px 4.946 % of the rims, 21532
+  v-X3a     torn px 4.342 % of the rims, 18902

@@ -1,0 +1,146 @@
+[
+ {
+  "row": 1,
+  "window": "beetle",
+  "kind": "glint",
+  "x": 3996,
+  "y": 2932,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 2,
+  "window": "scarab",
+  "kind": "real hair",
+  "x": 3908,
+  "y": 4624,
+  "left": "today",
+  "right": "Q1"
+ },
+ {
+  "row": 3,
+  "window": "scarab",
+  "kind": "glint",
+  "x": 4412,
+  "y": 4432,
+  "left": "today",
+  "right": "Q1"
+ },
+ {
+  "row": 4,
+  "window": "dragonfly",
+  "kind": "flat place",
+  "x": 2844,
+  "y": 3820,
+  "left": "today",
+  "right": "Q1"
+ },
+ {
+  "row": 5,
+  "window": "scarab",
+  "kind": "pit",
+  "x": 4076,
+  "y": 5056,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 6,
+  "window": "dragonfly",
+  "kind": "vein or good skin",
+  "x": 3204,
+  "y": 3340,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 7,
+  "window": "scarab",
+  "kind": "glint",
+  "x": 4196,
+  "y": 5392,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 8,
+  "window": "scarab",
+  "kind": "ground",
+  "x": 4940,
+  "y": 5704,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 9,
+  "window": "dragonfly",
+  "kind": "flat place",
+  "x": 2940,
+  "y": 3412,
+  "left": "today",
+  "right": "Q1"
+ },
+ {
+  "row": 10,
+  "window": "dragonfly",
+  "kind": "glint",
+  "x": 3132,
+  "y": 5044,
+  "left": "today",
+  "right": "Q1"
+ },
+ {
+  "row": 11,
+  "window": "beetle",
+  "kind": "pit",
+  "x": 4044,
+  "y": 3268,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 12,
+  "window": "beetle",
+  "kind": "ground",
+  "x": 5340,
+  "y": 2812,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 13,
+  "window": "beetle",
+  "kind": "real hair",
+  "x": 4404,
+  "y": 4420,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 14,
+  "window": "dragonfly",
+  "kind": "vein or good skin",
+  "x": 2796,
+  "y": 4132,
+  "left": "today",
+  "right": "Q1"
+ },
+ {
+  "row": 15,
+  "window": "dragonfly",
+  "kind": "flat place",
+  "x": 2772,
+  "y": 2860,
+  "left": "Q1",
+  "right": "today"
+ },
+ {
+  "row": 16,
+  "window": "planted",
+  "kind": "made hair",
+  "x": 1356,
+  "y": 1020,
+  "left": "Q1",
+  "right": "today"
+ }
+]

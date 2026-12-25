@@ -1,0 +1,15 @@
+replay against the engine on this window: 99 % 0.131 DN, largest 1.47
+floor beside a made glint at (4164, 4420) today 0.25 0.68; cure 2 0.97 1.00; cure 3 0.97 1.00; 64 px names 0.96 1.00;
+floor beside a made glint at (4092, 3652) today 0.63 0.95; cure 2 0.96 1.00; cure 3 0.96 1.00; 64 px names 0.96 1.00;
+floor beside a made glint at (4500, 4300) today 0.56 0.93; cure 2 0.96 1.00; cure 3 0.96 1.00; 64 px names 0.96 1.00;
+floor beside a made glint at (3516, 4372) today 0.12 0.58; cure 2 0.96 1.00; cure 3 0.96 1.00; 64 px names 0.96 1.00;
+floor beside a made glint at (4380, 3940) today 0.69 0.93; cure 2 0.99 1.00; cure 3 0.99 1.00; 64 px names 0.98 1.00;
+hair at (4428, 3580), 3 px wide,  6 planes nearer, light 207 on  65 | contrast kept: today 0.94; cure 2 0.88; cure 3 0.68; 64 px names 0.89; | the floor 2 to 14 px beside it: today 0.95 0.98; cure 2 0.95 0.98; cure 3 0.97 0.99; 64 px names 0.95 0.98;
+hair at (4740, 4732), 6 px wide, 12 planes nearer, light 229 on  71 | contrast kept: today 0.75; cure 2 0.58; cure 3 0.32; 64 px names 0.52; | the floor 2 to 14 px beside it: today 0.80 0.89; cure 2 0.87 0.93; cure 3 0.92 0.98; 64 px names 0.86 0.94;
+hair at (5316, 3508), 3 px wide, 25 planes nearer, light 430 on  73 | contrast kept: today 0.87; cure 2 0.86; cure 3 0.83; 64 px names 0.82; | the floor 2 to 14 px beside it: today 1.06 0.88; cure 2 1.06 0.88; cure 3 1.09 0.88; 64 px names 1.07 0.89;
+hair at (3828, 3940), 6 px wide,  6 planes nearer, light 386 on  82 | contrast kept: today 0.98; cure 2 0.98; cure 3 0.95; 64 px names 0.89; | the floor 2 to 14 px beside it: today 0.94 0.87; cure 2 0.94 0.87; cure 3 0.95 0.87; 64 px names 0.95 0.92;
+hair at (3900, 4180), 3 px wide, 12 planes nearer, light 229 on  61 | contrast kept: today 0.83; cure 2 0.71; cure 3 0.35; 64 px names 0.66; | the floor 2 to 14 px beside it: today 0.89 0.98; cure 2 0.91 0.98; cure 3 0.95 0.98; 64 px names 0.91 0.98;
+hair at (4956, 4804), 6 px wide, 25 planes nearer, light 167 on  49 | contrast kept: today 0.79; cure 2 0.79; cure 3 0.78; 64 px names 0.75; | the floor 2 to 14 px beside it: today 0.96 0.89; cure 2 0.96 0.89; cure 3 0.97 0.90; 64 px names 0.96 0.90;
+hair at (4980, 4252), 3 px wide,  6 planes nearer, light  16 on  91 | contrast kept: today 0.81; cure 2 0.68; cure 3 0.61; 64 px names 0.69; | the floor 2 to 14 px beside it: today 0.82 0.99; cure 2 0.86 0.99; cure 3 0.86 0.99; 64 px names 0.84 0.99;
+hair at (5004, 4540), 6 px wide, 12 planes nearer, light  41 on 349 | contrast kept: today 0.82; cure 2 0.57; cure 3 0.56; 64 px names 0.57; | the floor 2 to 14 px beside it: today 0.95 0.98; cure 2 0.96 0.98; cure 3 0.97 0.98; 64 px names 0.96 0.98;
+hair at (5268, 4612), 3 px wide, 25 planes nearer, light  12 on  60 | contrast kept: today 0.84; cure 2 0.43; cure 3 0.36; 64 px names 0.43; | the floor 2 to 14 px beside it: today 0.90 1.00; cure 2 0.90 1.00; cure 3 0.92 1.00; 64 px names 0.90 1.00;

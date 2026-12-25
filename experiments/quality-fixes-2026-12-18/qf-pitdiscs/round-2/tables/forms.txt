@@ -1,0 +1,392 @@
+Every form tried, as printed. Arms F to V: scripts/armsall.py; the earlier ones: the head of scripts/forms.py and the record. In each block: made hairs (planted window), beetle, scarab.
+== base.txt
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-c2       P1 0.98 0.99 P2 0.96 0.98 | flat blocks mended 0.85, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.041 DN | foreign 2.098 1.967 % | kept grain over 0.1: up 243 down 2 | changed by over 0.5 DN 23.3 %, over 5 DN 9.3 %
+v-c3       P1 0.98 0.99 P2 0.96 0.98 | flat blocks mended 0.85, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.539 DN | foreign 0.147 0.152 % | kept grain over 0.1: up 367 down 5 | changed by over 0.5 DN 49.2 %, over 5 DN 13.6 %
+v-placebo  P1 2.73 -0.00 P2 0.74 -0.26 | flat blocks mended 0.00, blocks that pass today and now fail 797 (18.70 %) | ground worst ring 0.781 DN | foreign 14.613 14.850 % | kept grain over 0.1: up 26 down 1004 | changed by over 0.5 DN 48.4 %, over 5 DN 32.0 %
+v-by5      P1 0.99 0.99 P2 0.92 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.034 DN | foreign 2.095 1.963 % | kept grain over 0.1: up 223 down 1 | changed by over 0.5 DN 22.2 %, over 5 DN 8.7 %
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-c2       flat blocks mended 0.63, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.063 DN | foreign 0.999 1.211 % | kept grain over 0.1: up 224 down 10 | changed by over 0.5 DN 49.4 %, over 5 DN 33.2 %
+v-c3       flat blocks mended 0.63, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.067 DN | foreign 1.003 1.217 % | kept grain over 0.1: up 235 down 11 | changed by over 0.5 DN 62.5 %, over 5 DN 36.2 %
+v-placebo  flat blocks mended 0.03, blocks that pass today and now fail 462 (42.54 %) | ground worst ring 0.042 DN | foreign 20.061 23.248 % | kept grain over 0.1: up 24 down 672 | changed by over 0.5 DN 59.8 %, over 5 DN 50.3 %
+v-by5      flat blocks mended 0.68, blocks that pass today and now fail 5 (0.46 %) | ground worst ring 0.182 DN | foreign 0.609 0.778 % | kept grain over 0.1: up 273 down 5 | changed by over 0.5 DN 49.0 %, over 5 DN 32.7 %
+== comb-base.txt
+  today                        comb over the light: median 0.0046, 90 % 0.0173, 99 % 0.0489, over 3 % of the light in 3.32 % of the places
+  cure 2                       comb over the light: median 0.0086, 90 % 0.0267, 99 % 0.0631, over 3 % of the light in 7.72 % of the places
+  cure 3                       comb over the light: median 0.0087, 90 % 0.0268, 99 % 0.0632, over 3 % of the light in 7.76 % of the places
+  sharp plane, by two picks    comb over the light: median 0.0071, 90 % 0.0442, 99 % 0.2958, over 3 % of the light in 14.31 % of the places
+  worst (4133, 4517, [136]) today 0.027 cure 0.538
+  worst (3924, 5031, [144]) today 0.012 cure 0.345
+  worst (4027, 5554, [141]) today 0.008 cure 0.282
+  worst (4063, 4596, [140]) today 0.027 cure 0.237
+  today                        comb over the light: median 0.0057, 90 % 0.0147, 99 % 0.0324, over 3 % of the light in 1.32 % of the places
+  cure 2                       comb over the light: median 0.0051, 90 % 0.0117, 99 % 0.0214, over 3 % of the light in 0.19 % of the places
+  cure 3                       comb over the light: median 0.0052, 90 % 0.0118, 99 % 0.0216, over 3 % of the light in 0.18 % of the places
+  sharp plane, by two picks    comb over the light: median 0.0065, 90 % 0.0217, 99 % 0.1336, over 3 % of the light in 6.64 % of the places
+  worst (5090, 3505, [82]) today 0.006 cure 0.046
+  worst (5271, 3638, [79]) today 0.002 cure 0.039
+  worst (4229, 4788, [110]) today 0.003 cure 0.033
+  worst (3536, 3773, [109]) today 0.011 cure 0.041
+== L-beetle.txt
+L3 outside the planes by over 2 spreads: 11.67 % (today 20.25)
+L3g outside the planes by over 2 spreads: 12.86 % (today 20.25)
+L3n outside the planes by over 2 spreads: 11.99 % (today 20.25)
+L3l outside the planes by over 2 spreads: 11.67 % (today 20.25)
+L3t1 outside the planes by over 2 spreads: 7.27 % (today 20.25)
+L3t4 outside the planes by over 2 spreads: 17.83 % (today 20.25)
+v-L3       P1 0.75 0.87 P2 0.33 0.61 | flat blocks mended 0.66, blocks that pass today and now fail 7 (0.16 %) | ground worst ring 0.292 DN | foreign 0.155 0.152 % | kept grain over 0.1: up 119 down 3 | changed by over 0.5 DN 25.3 %, over 5 DN 8.0 %
+v-L3g      P1 0.75 0.87 P2 0.33 0.61 | flat blocks mended 0.65, blocks that pass today and now fail 6 (0.14 %) | ground worst ring 0.019 DN | foreign 2.055 1.924 % | kept grain over 0.1: up 86 down 2 | changed by over 0.5 DN 15.1 %, over 5 DN 5.7 %
+v-L3n      P1 0.75 0.87 P2 0.33 0.61 | flat blocks mended 0.66, blocks that pass today and now fail 6 (0.14 %) | ground worst ring 0.298 DN | foreign 0.155 0.152 % | kept grain over 0.1: up 140 down 6 | changed by over 0.5 DN 25.6 %, over 5 DN 8.1 %
+v-L3l      P1 0.75 0.87 P2 0.33 0.61 | flat blocks mended 0.66, blocks that pass today and now fail 7 (0.16 %) | ground worst ring 0.295 DN | foreign 0.155 0.151 % | kept grain over 0.1: up 123 down 3 | changed by over 0.5 DN 25.4 %, over 5 DN 8.0 %
+v-L3t1     P1 0.77 0.83 P2 0.43 0.61 | flat blocks mended 0.69, blocks that pass today and now fail 14 (0.33 %) | ground worst ring 0.267 DN | foreign 0.183 0.174 % | kept grain over 0.1: up 143 down 11 | changed by over 0.5 DN 32.8 %, over 5 DN 10.3 %
+v-L3t4     P1 0.57 0.75 P2 0.27 0.62 | flat blocks mended 0.42, blocks that pass today and now fail 5 (0.12 %) | ground worst ring 0.266 DN | foreign 0.151 0.151 % | kept grain over 0.1: up 64 down 1 | changed by over 0.5 DN 17.8 %, over 5 DN 5.6 %
+== f2s.txt
+v-E45      flat blocks mended 0.66, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.001 DN | foreign 0.315 0.377 % | kept grain over 0.1: up 343 down 7 | changed by over 0.5 DN 52.2 %, over 5 DN 30.8 %
+v-E45r     flat blocks mended 0.66, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.005 DN | foreign 0.315 0.377 % | kept grain over 0.1: up 343 down 7 | changed by over 0.5 DN 52.4 %, over 5 DN 30.8 %
+v-E45s     flat blocks mended 0.66, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.000 DN | foreign 0.314 0.377 % | kept grain over 0.1: up 343 down 7 | changed by over 0.5 DN 51.9 %, over 5 DN 30.8 %
+v-E45Ls    flat blocks mended 0.71, blocks that pass today and now fail 9 (0.83 %) | ground worst ring 0.000 DN | foreign 0.281 0.328 % | kept grain over 0.1: up 347 down 8 | changed by over 0.5 DN 55.3 %, over 5 DN 33.1 %
+v-E45g     flat blocks mended 0.66, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.001 DN | foreign 0.327 0.399 % | kept grain over 0.1: up 332 down 6 | changed by over 0.5 DN 44.9 %, over 5 DN 28.9 %
+v-C1s      flat blocks mended 0.67, blocks that pass today and now fail 16 (1.47 %) | ground worst ring 0.000 DN | foreign 0.605 0.727 % | kept grain over 0.1: up 201 down 16 | changed by over 0.5 DN 53.3 %, over 5 DN 33.4 %
+v-E45t     flat blocks mended 0.67, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.000 DN | foreign 0.995 1.324 % | kept grain over 0.1: up 326 down 6 | changed by over 0.5 DN 49.8 %, over 5 DN 31.0 %
+scarab v-E45 over 3 % of the light in 8.82 % of the places, 99 % 0.0718
+scarab v-E45r over 3 % of the light in 8.82 % of the places, 99 % 0.0718
+scarab v-E45s over 3 % of the light in 8.82 % of the places, 99 % 0.0718
+scarab v-E45Ls over 3 % of the light in 9.38 % of the places, 99 % 0.0706
+scarab v-E45g over 3 % of the light in 8.76 % of the places, 99 % 0.0717
+scarab v-C1s over 3 % of the light in 7.99 % of the places, 99 % 0.0644
+scarab v-E45t over 3 % of the light in 10.53 % of the places, 99 % 0.0737
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+== all-A1-A2-A3-A4-A5-A6-A7-A8.txt
+today       [0.94 0.75 0.87 0.98 0.83 0.79 0.81 0.82 0.84]
+v-A1        [0.93 0.68 0.81 0.98 0.74 0.77 0.77 0.79 0.58] over today, least 0.69 FAIL
+v-A2        [0.93 0.67 0.79 0.98 0.7  0.73 0.78 0.78 0.57] over today, least 0.68 FAIL
+v-A3        [0.93 0.68 0.81 0.98 0.73 0.76 0.75 0.78 0.49] over today, least 0.59 FAIL
+v-A4        [0.94 0.71 0.86 0.98 0.8  0.79 0.78 0.81 0.75] over today, least 0.90 PASS
+v-A5        [0.94 0.71 0.81 0.98 0.76 0.77 0.81 0.8  0.67] over today, least 0.81 FAIL
+v-A6        [0.93 0.68 0.81 0.98 0.74 0.77 0.77 0.79 0.58] over today, least 0.69 FAIL
+v-A7        [0.93 0.68 0.81 0.98 0.73 0.77 0.77 0.79 0.58] over today, least 0.69 FAIL
+v-A8        [0.93 0.68 0.81 0.98 0.74 0.77 0.77 0.79 0.58] over today, least 0.69 FAIL
+v-A1       flat blocks mended 0.49, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.000 DN | foreign 0.533 0.652 % | kept grain over 0.1: up 147 down 12 | changed by over 0.5 DN 46.3 %, over 5 DN 27.5 %
+v-A2       flat blocks mended 0.47, blocks that pass today and now fail 16 (1.47 %) | ground worst ring 0.000 DN | foreign 0.724 0.903 % | kept grain over 0.1: up 147 down 17 | changed by over 0.5 DN 49.4 %, over 5 DN 30.2 %
+v-A3       flat blocks mended 0.53, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.000 DN | foreign 0.550 0.670 % | kept grain over 0.1: up 177 down 8 | changed by over 0.5 DN 47.4 %, over 5 DN 28.4 %
+v-A4       flat blocks mended 0.21, blocks that pass today and now fail 5 (0.46 %) | ground worst ring 0.000 DN | foreign 0.363 0.417 % | kept grain over 0.1: up 75 down 1 | changed by over 0.5 DN 29.4 %, over 5 DN 15.1 %
+v-A5       flat blocks mended 0.39, blocks that pass today and now fail 22 (2.03 %) | ground worst ring 0.000 DN | foreign 0.526 0.635 % | kept grain over 0.1: up 80 down 19 | changed by over 0.5 DN 42.6 %, over 5 DN 25.1 %
+v-A6       flat blocks mended 0.49, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.000 DN | foreign 0.533 0.652 % | kept grain over 0.1: up 145 down 12 | changed by over 0.5 DN 46.2 %, over 5 DN 27.5 %
+v-A7       flat blocks mended 0.49, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.005 DN | foreign 0.534 0.653 % | kept grain over 0.1: up 142 down 11 | changed by over 0.5 DN 54.3 %, over 5 DN 30.0 %
+v-A8       flat blocks mended 0.48, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.002 DN | foreign 0.533 0.652 % | kept grain over 0.1: up 141 down 12 | changed by over 0.5 DN 51.2 %, over 5 DN 28.7 %
+scarab v-A1 over 3 % of the light in 5.83 % of the places, 99 % 0.0550
+scarab v-A2 over 3 % of the light in 7.16 % of the places, 99 % 0.0578
+scarab v-A3 over 3 % of the light in 6.34 % of the places, 99 % 0.0570
+scarab v-A4 over 3 % of the light in 4.07 % of the places, 99 % 0.0536
+scarab v-A5 over 3 % of the light in 5.29 % of the places, 99 % 0.0523
+scarab v-A6 over 3 % of the light in 5.65 % of the places, 99 % 0.0539
+scarab v-A7 over 3 % of the light in 10.07 % of the places, 99 % 0.0691
+scarab v-A8 over 3 % of the light in 10.67 % of the places, 99 % 0.0701
+v-A1       P1 0.99 0.99 P2 0.79 0.97 | flat blocks mended 0.80, blocks that pass today and now fail 6 (0.14 %) | ground worst ring 0.770 DN | foreign 0.258 0.248 % | kept grain over 0.1: up 191 down 6 | changed by over 0.5 DN 34.1 %, over 5 DN 10.9 %
+v-A2       P1 0.99 0.99 P2 0.77 0.96 | flat blocks mended 0.80, blocks that pass today and now fail 9 (0.21 %) | ground worst ring 0.765 DN | foreign 0.262 0.252 % | kept grain over 0.1: up 187 down 8 | changed by over 0.5 DN 35.1 %, over 5 DN 11.4 %
+v-A3       P1 0.99 0.99 P2 0.80 0.96 | flat blocks mended 0.80, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.755 DN | foreign 0.260 0.251 % | kept grain over 0.1: up 199 down 6 | changed by over 0.5 DN 34.8 %, over 5 DN 11.2 %
+v-A4       P1 0.69 0.74 P2 0.68 0.94 | flat blocks mended 0.49, blocks that pass today and now fail 1 (0.02 %) | ground worst ring 0.767 DN | foreign 0.202 0.201 % | kept grain over 0.1: up 126 down 2 | changed by over 0.5 DN 28.1 %, over 5 DN 8.1 %
+v-A5       P1 0.98 0.99 P2 0.66 0.95 | flat blocks mended 0.79, blocks that pass today and now fail 8 (0.19 %) | ground worst ring 0.138 DN | foreign 0.291 0.260 % | kept grain over 0.1: up 164 down 6 | changed by over 0.5 DN 29.8 %, over 5 DN 9.9 %
+v-A6       P1 0.98 0.99 P2 0.79 0.97 | flat blocks mended 0.80, blocks that pass today and now fail 6 (0.14 %) | ground worst ring 0.770 DN | foreign 0.258 0.248 % | kept grain over 0.1: up 189 down 6 | changed by over 0.5 DN 34.1 %, over 5 DN 10.9 %
+v-A7       P1 0.98 0.99 P2 0.79 0.97 | flat blocks mended 0.80, blocks that pass today and now fail 7 (0.16 %) | ground worst ring 0.770 DN | foreign 0.258 0.248 % | kept grain over 0.1: up 187 down 6 | changed by over 0.5 DN 46.3 %, over 5 DN 12.2 %
+v-A8       P1 0.99 0.99 P2 0.79 0.97 | flat blocks mended 0.80, blocks that pass today and now fail 6 (0.14 %) | ground worst ring 0.770 DN | foreign 0.258 0.248 % | kept grain over 0.1: up 190 down 6 | changed by over 0.5 DN 37.6 %, over 5 DN 11.2 %
+beetle v-A1 over 3 % of the light in 0.35 % of the places, 99 % 0.0236
+beetle v-A2 over 3 % of the light in 0.40 % of the places, 99 % 0.0243
+beetle v-A3 over 3 % of the light in 0.35 % of the places, 99 % 0.0236
+beetle v-A4 over 3 % of the light in 0.59 % of the places, 99 % 0.0261
+beetle v-A5 over 3 % of the light in 0.40 % of the places, 99 % 0.0240
+beetle v-A6 over 3 % of the light in 0.36 % of the places, 99 % 0.0229
+beetle v-A7 over 3 % of the light in 0.35 % of the places, 99 % 0.0223
+beetle v-A8 over 3 % of the light in 0.38 % of the places, 99 % 0.0236
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+== all-B1-B2-B3-B4-B5-B6-B7.txt
+    for n in sys.argv[1:]: v = q.g(n); c = q.comb(v)[:q.H, :q.W] / q.L; print(q.r.W, n, 'over 3 %% of the light in %.2f %% of the places, 99 %% %.4f' % (100 * (c[q.k] > .03).mean(), np.quantile(c[q.k], .99)))
+== all-B1.txt
+v-B1        [0.94 0.72 0.87 0.98 0.78 0.79 0.77 0.81 0.71] over today, least 0.84 FAIL
+v-B2        [0.94 0.71 0.87 0.98 0.77 0.79 0.76 0.8  0.66] over today, least 0.79 FAIL
+v-B3        [0.94 0.73 0.87 0.98 0.79 0.79 0.79 0.82 0.8 ] over today, least 0.95 PASS
+v-B4        [0.94 0.7  0.87 0.98 0.79 0.79 0.78 0.82 0.56] over today, least 0.67 FAIL
+v-B5        [0.94 0.72 0.87 0.98 0.79 0.79 0.78 0.81 0.71] over today, least 0.84 FAIL
+v-B6        [0.94 0.72 0.87 0.98 0.78 0.79 0.78 0.81 0.71] over today, least 0.84 FAIL
+v-B7        [0.93 0.7  0.86 0.98 0.76 0.77 0.76 0.81 0.66] over today, least 0.79 FAIL
+v-B1       flat blocks mended 0.66, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.005 DN | foreign 0.343 0.414 % | kept grain over 0.1: up 302 down 6 | changed by over 0.5 DN 47.9 %, over 5 DN 27.9 %
+v-B2       flat blocks mended 0.66, blocks that pass today and now fail 11 (1.01 %) | ground worst ring 0.005 DN | foreign 0.353 0.427 % | kept grain over 0.1: up 312 down 6 | changed by over 0.5 DN 48.5 %, over 5 DN 28.4 %
+v-B3       flat blocks mended 0.50, blocks that pass today and now fail 11 (1.01 %) | ground worst ring 0.005 DN | foreign 0.315 0.377 % | kept grain over 0.1: up 258 down 3 | changed by over 0.5 DN 42.4 %, over 5 DN 23.7 %
+v-B4       flat blocks mended 0.61, blocks that pass today and now fail 9 (0.83 %) | ground worst ring 0.005 DN | foreign 0.310 0.373 % | kept grain over 0.1: up 290 down 4 | changed by over 0.5 DN 44.9 %, over 5 DN 25.6 %
+v-B5       flat blocks mended 0.66, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.000 DN | foreign 0.342 0.413 % | kept grain over 0.1: up 309 down 6 | changed by over 0.5 DN 41.1 %, over 5 DN 26.5 %
+v-B6       flat blocks mended 0.66, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.002 DN | foreign 0.342 0.413 % | kept grain over 0.1: up 307 down 6 | changed by over 0.5 DN 44.9 %, over 5 DN 27.1 %
+v-B7       flat blocks mended 0.66, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.005 DN | foreign 0.329 0.391 % | kept grain over 0.1: up 316 down 6 | changed by over 0.5 DN 51.5 %, over 5 DN 29.8 %
+scarab v-B1 over 3 % of the light in 4.11 % of the places, 99 % 0.0627
+scarab v-B2 over 3 % of the light in 4.07 % of the places, 99 % 0.0625
+scarab v-B3 over 3 % of the light in 4.06 % of the places, 99 % 0.0628
+scarab v-B4 over 3 % of the light in 4.05 % of the places, 99 % 0.0629
+scarab v-B5 over 3 % of the light in 6.81 % of the places, 99 % 0.0719
+scarab v-B6 over 3 % of the light in 4.97 % of the places, 99 % 0.0696
+scarab v-B7 over 3 % of the light in 4.12 % of the places, 99 % 0.0629
+v-B1       P1 0.97 0.96 P2 0.79 0.95 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.019 DN | foreign 2.158 2.008 % | kept grain over 0.1: up 186 down 2 | changed by over 0.5 DN 33.6 %, over 5 DN 9.8 %
+v-B2       P1 0.97 0.96 P2 0.90 0.97 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.029 DN | foreign 2.168 2.017 % | kept grain over 0.1: up 196 down 2 | changed by over 0.5 DN 34.0 %, over 5 DN 9.9 %
+v-B3       P1 0.71 0.76 P2 0.48 0.59 | flat blocks mended 0.56, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.019 DN | foreign 2.171 2.028 % | kept grain over 0.1: up 139 down 1 | changed by over 0.5 DN 31.2 %, over 5 DN 8.8 %
+v-B4       P1 0.80 0.82 P2 0.89 0.97 | flat blocks mended 0.68, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.030 DN | foreign 2.153 2.006 % | kept grain over 0.1: up 175 down 1 | changed by over 0.5 DN 33.2 %, over 5 DN 9.5 %
+v-B5       P1 0.97 0.96 P2 0.79 0.95 | flat blocks mended 0.81, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.019 DN | foreign 2.159 2.008 % | kept grain over 0.1: up 188 down 2 | changed by over 0.5 DN 20.4 %, over 5 DN 8.7 %
+v-B6       P1 0.97 0.96 P2 0.79 0.95 | flat blocks mended 0.81, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.019 DN | foreign 2.158 2.008 % | kept grain over 0.1: up 188 down 2 | changed by over 0.5 DN 24.2 %, over 5 DN 8.9 %
+v-B7       P1 0.97 0.97 P2 0.79 0.95 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.293 DN | foreign 0.556 0.508 % | kept grain over 0.1: up 236 down 5 | changed by over 0.5 DN 46.6 %, over 5 DN 12.9 %
+beetle v-B1 over 3 % of the light in 0.23 % of the places, 99 % 0.0194
+beetle v-B2 over 3 % of the light in 0.22 % of the places, 99 % 0.0193
+beetle v-B3 over 3 % of the light in 0.38 % of the places, 99 % 0.0229
+beetle v-B4 over 3 % of the light in 0.27 % of the places, 99 % 0.0199
+beetle v-B5 over 3 % of the light in 0.30 % of the places, 99 % 0.0232
+beetle v-B6 over 3 % of the light in 0.25 % of the places, 99 % 0.0213
+beetle v-B7 over 3 % of the light in 0.22 % of the places, 99 % 0.0195
+== all-D1.txt
+v-D1        [0.94 0.72 0.87 0.98 0.77 0.78 0.78 0.8  0.71] over today, least 0.85 FAIL
+v-D2        [0.94 0.72 0.87 0.98 0.77 0.78 0.78 0.8  0.7 ] over today, least 0.84 FAIL
+v-D3        [0.93 0.71 0.86 0.97 0.76 0.77 0.77 0.78 0.69] over today, least 0.83 FAIL
+v-D4        [0.94 0.71 0.86 0.98 0.75 0.77 0.77 0.79 0.67] over today, least 0.81 FAIL
+v-D5        [0.94 0.73 0.87 0.98 0.78 0.78 0.79 0.8  0.78] over today, least 0.94 PASS
+v-D6        [0.94 0.72 0.87 0.98 0.77 0.79 0.77 0.81 0.71] over today, least 0.85 FAIL
+v-D1       flat blocks mended 0.66, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.006 DN | foreign 0.308 0.368 % | kept grain over 0.1: up 302 down 6 | changed by over 0.5 DN 51.4 %, over 5 DN 29.1 %
+v-D2       flat blocks mended 0.69, blocks that pass today and now fail 10 (0.92 %) | ground worst ring 0.589 DN | foreign 0.284 0.327 % | kept grain over 0.1: up 305 down 6 | changed by over 0.5 DN 52.9 %, over 5 DN 29.6 %
+v-D3       flat blocks mended 0.65, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.586 DN | foreign 0.304 0.352 % | kept grain over 0.1: up 277 down 5 | changed by over 0.5 DN 55.0 %, over 5 DN 30.3 %
+v-D4       flat blocks mended 0.68, blocks that pass today and now fail 11 (1.01 %) | ground worst ring 0.589 DN | foreign 0.323 0.367 % | kept grain over 0.1: up 318 down 6 | changed by over 0.5 DN 56.1 %, over 5 DN 32.2 %
+v-D5       flat blocks mended 0.55, blocks that pass today and now fail 10 (0.92 %) | ground worst ring 0.589 DN | foreign 0.292 0.350 % | kept grain over 0.1: up 263 down 3 | changed by over 0.5 DN 47.7 %, over 5 DN 25.6 %
+v-D6       flat blocks mended 0.64, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.006 DN | foreign 0.340 0.411 % | kept grain over 0.1: up 303 down 6 | changed by over 0.5 DN 50.1 %, over 5 DN 28.7 %
+scarab v-D1 over 3 % of the light in 1.38 % of the places, 99 % 0.0340
+scarab v-D2 over 3 % of the light in 1.39 % of the places, 99 % 0.0341
+scarab v-D3 over 3 % of the light in 0.73 % of the places, 99 % 0.0265
+scarab v-D4 over 3 % of the light in 1.09 % of the places, 99 % 0.0310
+scarab v-D5 over 3 % of the light in 1.48 % of the places, 99 % 0.0355
+scarab v-D6 over 3 % of the light in 1.39 % of the places, 99 % 0.0343
+v-D1       P1 0.97 0.98 P2 0.83 0.96 | flat blocks mended 0.81, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.032 DN | foreign 2.151 2.010 % | kept grain over 0.1: up 182 down 2 | changed by over 0.5 DN 40.1 %, over 5 DN 10.5 %
+v-D2       P1 0.99 0.98 P2 0.83 0.96 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.043 DN | foreign 2.158 2.013 % | kept grain over 0.1: up 185 down 2 | changed by over 0.5 DN 40.4 %, over 5 DN 10.6 %
+v-D3       P1 0.98 0.98 P2 0.79 0.97 | flat blocks mended 0.81, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.076 DN | foreign 2.161 2.015 % | kept grain over 0.1: up 178 down 3 | changed by over 0.5 DN 45.8 %, over 5 DN 11.6 %
+v-D4       P1 1.00 0.99 P2 0.87 0.97 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.042 DN | foreign 2.183 2.036 % | kept grain over 0.1: up 194 down 4 | changed by over 0.5 DN 41.3 %, over 5 DN 11.0 %
+v-D5       P1 0.81 0.81 P2 0.49 0.59 | flat blocks mended 0.61, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.043 DN | foreign 2.165 2.023 % | kept grain over 0.1: up 143 down 0 | changed by over 0.5 DN 38.5 %, over 5 DN 9.8 %
+v-D6       P1 0.97 0.96 P2 0.87 0.97 | flat blocks mended 0.78, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.027 DN | foreign 2.150 2.005 % | kept grain over 0.1: up 181 down 1 | changed by over 0.5 DN 40.0 %, over 5 DN 10.7 %
+beetle v-D1 over 3 % of the light in 0.11 % of the places, 99 % 0.0178
+beetle v-D2 over 3 % of the light in 0.16 % of the places, 99 % 0.0188
+beetle v-D3 over 3 % of the light in 0.16 % of the places, 99 % 0.0178
+beetle v-D4 over 3 % of the light in 0.13 % of the places, 99 % 0.0183
+beetle v-D5 over 3 % of the light in 0.24 % of the places, 99 % 0.0206
+beetle v-D6 over 3 % of the light in 0.10 % of the places, 99 % 0.0172
+== all-F1.txt
+v-F1        [0.94 0.73 0.86 0.98 0.77 0.78 0.78 0.79 0.7 ] over today, least 0.84 FAIL
+v-F2        [0.94 0.72 0.86 0.98 0.77 0.78 0.78 0.79 0.69] over today, least 0.83 FAIL
+v-F3        [0.94 0.71 0.86 0.98 0.75 0.77 0.77 0.77 0.67] over today, least 0.81 FAIL
+v-F4        [0.94 0.73 0.86 0.98 0.77 0.78 0.78 0.79 0.7 ] over today, least 0.84 FAIL
+v-F5        [0.94 0.72 0.87 0.98 0.77 0.78 0.77 0.79 0.67] over today, least 0.80 FAIL
+v-F6        [0.94 0.72 0.86 0.98 0.77 0.78 0.78 0.79 0.76] over today, least 0.91 PASS
+v-F7        [0.93 0.71 0.85 0.98 0.76 0.77 0.78 0.76 0.69] over today, least 0.83 FAIL
+v-F1       flat blocks mended 0.67, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.360 0.423 % | kept grain over 0.1: up 314 down 6 | changed by over 0.5 DN 53.3 %, over 5 DN 30.9 %
+v-F2       flat blocks mended 0.67, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.362 0.426 % | kept grain over 0.1: up 320 down 6 | changed by over 0.5 DN 53.6 %, over 5 DN 31.1 %
+v-F3       flat blocks mended 0.67, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.399 0.469 % | kept grain over 0.1: up 322 down 6 | changed by over 0.5 DN 54.9 %, over 5 DN 32.3 %
+v-F4       flat blocks mended 0.67, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.360 0.423 % | kept grain over 0.1: up 315 down 6 | changed by over 0.5 DN 52.8 %, over 5 DN 30.7 %
+v-F5       flat blocks mended 0.70, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.407 0.484 % | kept grain over 0.1: up 342 down 6 | changed by over 0.5 DN 54.4 %, over 5 DN 32.1 %
+v-F6       flat blocks mended 0.65, blocks that pass today and now fail 16 (1.47 %) | ground worst ring 0.005 DN | foreign 0.316 0.376 % | kept grain over 0.1: up 300 down 6 | changed by over 0.5 DN 51.7 %, over 5 DN 29.5 %
+v-F7       flat blocks mended 0.61, blocks that pass today and now fail 16 (1.47 %) | ground worst ring 0.005 DN | foreign 0.377 0.445 % | kept grain over 0.1: up 281 down 5 | changed by over 0.5 DN 53.8 %, over 5 DN 30.8 %
+scarab v-F1 over 3 % of the light in 1.80 % of the places, 99 % 0.0385
+scarab v-F2 over 3 % of the light in 1.79 % of the places, 99 % 0.0381
+scarab v-F3 over 3 % of the light in 1.73 % of the places, 99 % 0.0378
+scarab v-F4 over 3 % of the light in 2.46 % of the places, 99 % 0.0458
+scarab v-F5 over 3 % of the light in 1.83 % of the places, 99 % 0.0387
+scarab v-F6 over 3 % of the light in 1.81 % of the places, 99 % 0.0386
+scarab v-F7 over 3 % of the light in 1.41 % of the places, 99 % 0.0341
+v-F1       P1 1.00 0.99 P2 0.89 0.97 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.033 DN | foreign 2.181 2.035 % | kept grain over 0.1: up 195 down 3 | changed by over 0.5 DN 37.7 %, over 5 DN 10.3 %
+v-F2       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.186 2.040 % | kept grain over 0.1: up 199 down 3 | changed by over 0.5 DN 38.0 %, over 5 DN 10.4 %
+v-F3       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.191 2.046 % | kept grain over 0.1: up 203 down 3 | changed by over 0.5 DN 38.2 %, over 5 DN 10.5 %
+v-F4       P1 1.00 0.99 P2 0.89 0.97 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.033 DN | foreign 2.181 2.035 % | kept grain over 0.1: up 195 down 3 | changed by over 0.5 DN 36.0 %, over 5 DN 10.1 %
+v-F5       P1 1.00 0.99 P2 0.93 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 5 (0.12 %) | ground worst ring 0.038 DN | foreign 2.188 2.042 % | kept grain over 0.1: up 232 down 3 | changed by over 0.5 DN 38.3 %, over 5 DN 10.7 %
+v-F6       P1 0.99 0.98 P2 0.82 0.90 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.159 2.016 % | kept grain over 0.1: up 190 down 2 | changed by over 0.5 DN 37.4 %, over 5 DN 10.1 %
+v-F7       P1 0.99 0.99 P2 0.84 0.97 | flat blocks mended 0.81, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.072 DN | foreign 2.185 2.037 % | kept grain over 0.1: up 192 down 3 | changed by over 0.5 DN 38.0 %, over 5 DN 10.2 %
+beetle v-F1 over 3 % of the light in 0.13 % of the places, 99 % 0.0184
+beetle v-F2 over 3 % of the light in 0.13 % of the places, 99 % 0.0182
+beetle v-F3 over 3 % of the light in 0.12 % of the places, 99 % 0.0180
+beetle v-F4 over 3 % of the light in 0.17 % of the places, 99 % 0.0192
+beetle v-F5 over 3 % of the light in 0.15 % of the places, 99 % 0.0184
+beetle v-F6 over 3 % of the light in 0.08 % of the places, 99 % 0.0172
+beetle v-F7 over 3 % of the light in 0.16 % of the places, 99 % 0.0183
+== all-H1.txt
+v-H1        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-H2        [0.94 0.72 0.86 0.98 0.77 0.78 0.78 0.79 0.7 ] over today, least 0.83 FAIL
+v-H3        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-H4        [0.94 0.73 0.87 0.98 0.78 0.78 0.79 0.8  0.78] over today, least 0.94 PASS
+v-H5        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-H6        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-H1       P1 0.79 0.81 P2 0.54 0.64 | flat blocks mended 0.68, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.141 2.001 % | kept grain over 0.1: up 164 down 1 | changed by over 0.5 DN 36.2 %, over 5 DN 9.7 %
+v-H2       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.180 2.034 % | kept grain over 0.1: up 199 down 3 | changed by over 0.5 DN 38.0 %, over 5 DN 10.4 %
+v-H3       P1 0.79 0.81 P2 0.54 0.64 | flat blocks mended 0.68, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.141 2.001 % | kept grain over 0.1: up 164 down 1 | changed by over 0.5 DN 36.2 %, over 5 DN 9.7 %
+v-H4       P1 0.79 0.81 P2 0.54 0.63 | flat blocks mended 0.65, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.040 DN | foreign 2.128 1.990 % | kept grain over 0.1: up 161 down 0 | changed by over 0.5 DN 36.0 %, over 5 DN 9.6 %
+v-H5       P1 0.80 0.82 P2 0.54 0.64 | flat blocks mended 0.69, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.147 2.006 % | kept grain over 0.1: up 166 down 1 | changed by over 0.5 DN 36.4 %, over 5 DN 9.7 %
+v-H6       P1 0.79 0.81 P2 0.54 0.64 | flat blocks mended 0.68, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.141 2.001 % | kept grain over 0.1: up 164 down 1 | changed by over 0.5 DN 36.2 %, over 5 DN 9.7 %
+beetle v-H1 over 3 % of the light in 0.21 % of the places, 99 % 0.0198
+beetle v-H2 over 3 % of the light in 0.07 % of the places, 99 % 0.0175
+beetle v-H3 over 3 % of the light in 0.21 % of the places, 99 % 0.0198
+beetle v-H4 over 3 % of the light in 0.20 % of the places, 99 % 0.0197
+beetle v-H5 over 3 % of the light in 0.22 % of the places, 99 % 0.0200
+beetle v-H6 over 3 % of the light in 0.21 % of the places, 99 % 0.0198
+v-H1       flat blocks mended 0.52, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.005 DN | foreign 0.275 0.318 % | kept grain over 0.1: up 263 down 4 | changed by over 0.5 DN 47.6 %, over 5 DN 26.4 %
+v-H2       flat blocks mended 0.67, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.356 0.423 % | kept grain over 0.1: up 319 down 6 | changed by over 0.5 DN 53.6 %, over 5 DN 31.1 %
+v-H3       flat blocks mended 0.52, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.005 DN | foreign 0.275 0.318 % | kept grain over 0.1: up 263 down 4 | changed by over 0.5 DN 47.6 %, over 5 DN 26.4 %
+v-H4       flat blocks mended 0.53, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.005 DN | foreign 0.269 0.316 % | kept grain over 0.1: up 264 down 3 | changed by over 0.5 DN 47.1 %, over 5 DN 26.1 %
+v-H5       flat blocks mended 0.52, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.277 0.321 % | kept grain over 0.1: up 261 down 4 | changed by over 0.5 DN 47.9 %, over 5 DN 26.6 %
+v-H6       flat blocks mended 0.52, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.005 DN | foreign 0.275 0.318 % | kept grain over 0.1: up 263 down 4 | changed by over 0.5 DN 47.6 %, over 5 DN 26.4 %
+scarab v-H1 over 3 % of the light in 2.02 % of the places, 99 % 0.0406
+scarab v-H2 over 3 % of the light in 1.79 % of the places, 99 % 0.0381
+scarab v-H3 over 3 % of the light in 2.02 % of the places, 99 % 0.0406
+scarab v-H4 over 3 % of the light in 2.09 % of the places, 99 % 0.0415
+scarab v-H5 over 3 % of the light in 1.96 % of the places, 99 % 0.0398
+scarab v-H6 over 3 % of the light in 2.02 % of the places, 99 % 0.0406
+== all-J1.txt
+v-J1        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.76] over today, least 0.91 PASS
+v-J2        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-J3        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.73] over today, least 0.88 FAIL
+v-J4        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-J5        [0.94 0.73 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-J6        [0.94 0.71 0.86 0.98 0.75 0.77 0.77 0.78 0.74] over today, least 0.89 FAIL
+v-J1       P1 0.96 0.97 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.180 2.034 % | kept grain over 0.1: up 200 down 3 | changed by over 0.5 DN 37.8 %, over 5 DN 10.3 %
+v-J2       P1 0.96 0.97 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.180 2.034 % | kept grain over 0.1: up 200 down 3 | changed by over 0.5 DN 37.8 %, over 5 DN 10.3 %
+v-J3       P1 0.97 0.97 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.180 2.034 % | kept grain over 0.1: up 200 down 3 | changed by over 0.5 DN 37.9 %, over 5 DN 10.3 %
+v-J4       P1 0.96 0.96 P2 0.81 0.93 | flat blocks mended 0.81, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.179 2.033 % | kept grain over 0.1: up 197 down 3 | changed by over 0.5 DN 37.8 %, over 5 DN 10.2 %
+v-J5       P1 0.96 0.96 P2 0.81 0.93 | flat blocks mended 0.81, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.037 DN | foreign 2.178 2.032 % | kept grain over 0.1: up 195 down 3 | changed by over 0.5 DN 37.7 %, over 5 DN 10.2 %
+v-J6       P1 1.00 0.99 P2 0.86 0.91 | flat blocks mended 0.83, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.168 2.023 % | kept grain over 0.1: up 201 down 2 | changed by over 0.5 DN 37.9 %, over 5 DN 10.4 %
+beetle v-J1 over 3 % of the light in 0.07 % of the places, 99 % 0.0170
+beetle v-J2 over 3 % of the light in 0.08 % of the places, 99 % 0.0172
+beetle v-J3 over 3 % of the light in 0.07 % of the places, 99 % 0.0171
+beetle v-J4 over 3 % of the light in 0.09 % of the places, 99 % 0.0174
+beetle v-J5 over 3 % of the light in 0.09 % of the places, 99 % 0.0175
+beetle v-J6 over 3 % of the light in 0.06 % of the places, 99 % 0.0164
+v-J1       flat blocks mended 0.65, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.005 DN | foreign 0.311 0.369 % | kept grain over 0.1: up 314 down 5 | changed by over 0.5 DN 52.7 %, over 5 DN 30.4 %
+v-J2       flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.304 0.359 % | kept grain over 0.1: up 312 down 5 | changed by over 0.5 DN 52.3 %, over 5 DN 30.0 %
+v-J3       flat blocks mended 0.66, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.005 DN | foreign 0.317 0.376 % | kept grain over 0.1: up 317 down 6 | changed by over 0.5 DN 52.9 %, over 5 DN 30.6 %
+v-J4       flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.295 0.348 % | kept grain over 0.1: up 309 down 5 | changed by over 0.5 DN 51.8 %, over 5 DN 29.6 %
+v-J5       flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.294 0.347 % | kept grain over 0.1: up 310 down 5 | changed by over 0.5 DN 51.6 %, over 5 DN 29.4 %
+v-J6       flat blocks mended 0.68, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.330 0.395 % | kept grain over 0.1: up 316 down 6 | changed by over 0.5 DN 53.6 %, over 5 DN 31.1 %
+scarab v-J1 over 3 % of the light in 1.85 % of the places, 99 % 0.0384
+scarab v-J2 over 3 % of the light in 1.86 % of the places, 99 % 0.0384
+scarab v-J3 over 3 % of the light in 1.84 % of the places, 99 % 0.0383
+scarab v-J4 over 3 % of the light in 1.89 % of the places, 99 % 0.0389
+scarab v-J5 over 3 % of the light in 1.89 % of the places, 99 % 0.0391
+scarab v-J6 over 3 % of the light in 1.83 % of the places, 99 % 0.0393
+== all-T1.txt
+v-T1        [0.94 0.73 0.86 0.98 0.78 0.78 0.79 0.8  0.74] over today, least 0.89 FAIL
+v-T2        [0.94 0.73 0.86 0.98 0.78 0.78 0.79 0.8  0.75] over today, least 0.89 FAIL
+v-T3        [0.94 0.73 0.87 0.98 0.78 0.78 0.78 0.8  0.76] over today, least 0.91 PASS
+v-T4        [0.94 0.73 0.87 0.98 0.76 0.78 0.8  0.79 0.74] over today, least 0.89 FAIL
+v-T5        [0.94 0.73 0.85 0.98 0.78 0.78 0.74 0.8  0.79] over today, least 0.91 PASS
+v-T6        [0.94 0.73 0.86 0.98 0.78 0.78 0.79 0.8  0.75] over today, least 0.89 FAIL
+v-J2p       [0.93 0.5  0.87 0.82 0.8  0.8  0.55 0.5  1.36] over today, least 0.61 FAIL
+v-T1       P1 0.95 0.97 P2 0.93 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.182 2.035 % | kept grain over 0.1: up 183 down 4 | changed by over 0.5 DN 38.1 %, over 5 DN 10.5 %
+v-T2       P1 0.96 0.97 P2 0.93 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.176 2.029 % | kept grain over 0.1: up 188 down 3 | changed by over 0.5 DN 38.0 %, over 5 DN 10.4 %
+v-T3       P1 0.96 0.97 P2 0.93 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.040 DN | foreign 2.170 2.024 % | kept grain over 0.1: up 196 down 3 | changed by over 0.5 DN 37.8 %, over 5 DN 10.3 %
+v-T4       P1 0.96 0.98 P2 0.92 0.98 | flat blocks mended 0.81, blocks that pass today and now fail 8 (0.19 %) | ground worst ring 0.040 DN | foreign 2.168 2.022 % | kept grain over 0.1: up 173 down 5 | changed by over 0.5 DN 38.2 %, over 5 DN 10.8 %
+v-T5       P1 0.97 0.97 P2 0.93 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 6 (0.14 %) | ground worst ring 0.040 DN | foreign 2.141 2.005 % | kept grain over 0.1: up 168 down 1 | changed by over 0.5 DN 37.4 %, over 5 DN 10.6 %
+v-T6       P1 0.96 0.97 P2 0.93 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.183 2.037 % | kept grain over 0.1: up 188 down 3 | changed by over 0.5 DN 38.0 %, over 5 DN 10.4 %
+v-J2p      P1 2.59 0.04 P2 1.27 -0.01 | flat blocks mended 0.04, blocks that pass today and now fail 490 (11.50 %) | ground worst ring 0.350 DN | foreign 14.044 14.240 % | kept grain over 0.1: up 24 down 781 | changed by over 0.5 DN 54.5 %, over 5 DN 30.9 %
+beetle v-T1 over 3 % of the light in 0.08 % of the places, 99 % 0.0168
+beetle v-T2 over 3 % of the light in 0.07 % of the places, 99 % 0.0167
+beetle v-T3 over 3 % of the light in 0.06 % of the places, 99 % 0.0168
+beetle v-T4 over 3 % of the light in 0.10 % of the places, 99 % 0.0171
+beetle v-T5 over 3 % of the light in 0.08 % of the places, 99 % 0.0175
+beetle v-T6 over 3 % of the light in 0.12 % of the places, 99 % 0.0174
+beetle v-J2p over 3 % of the light in 1.69 % of the places, 99 % 0.0360
+v-T1       flat blocks mended 0.57, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.370 0.452 % | kept grain over 0.1: up 307 down 6 | changed by over 0.5 DN 54.0 %, over 5 DN 31.6 %
+v-T2       flat blocks mended 0.59, blocks that pass today and now fail 11 (1.01 %) | ground worst ring 0.005 DN | foreign 0.356 0.432 % | kept grain over 0.1: up 310 down 6 | changed by over 0.5 DN 53.2 %, over 5 DN 30.9 %
+v-T3       flat blocks mended 0.64, blocks that pass today and now fail 10 (0.92 %) | ground worst ring 0.005 DN | foreign 0.339 0.413 % | kept grain over 0.1: up 304 down 5 | changed by over 0.5 DN 52.3 %, over 5 DN 30.1 %
+v-T4       flat blocks mended 0.68, blocks that pass today and now fail 20 (1.84 %) | ground worst ring 0.005 DN | foreign 0.423 0.502 % | kept grain over 0.1: up 298 down 6 | changed by over 0.5 DN 52.3 %, over 5 DN 30.6 %
+v-T5       flat blocks mended 0.59, blocks that pass today and now fail 32 (2.95 %) | ground worst ring 0.005 DN | foreign 0.395 0.463 % | kept grain over 0.1: up 238 down 6 | changed by over 0.5 DN 49.2 %, over 5 DN 28.1 %
+v-T6       flat blocks mended 0.59, blocks that pass today and now fail 11 (1.01 %) | ground worst ring 0.005 DN | foreign 0.361 0.435 % | kept grain over 0.1: up 309 down 6 | changed by over 0.5 DN 53.2 %, over 5 DN 30.9 %
+v-J2p      flat blocks mended 0.06, blocks that pass today and now fail 396 (36.46 %) | ground worst ring 0.005 DN | foreign 18.470 21.730 % | kept grain over 0.1: up 26 down 673 | changed by over 0.5 DN 62.2 %, over 5 DN 50.4 %
+scarab v-T1 over 3 % of the light in 1.40 % of the places, 99 % 0.0337
+scarab v-T2 over 3 % of the light in 1.46 % of the places, 99 % 0.0343
+scarab v-T3 over 3 % of the light in 1.50 % of the places, 99 % 0.0346
+scarab v-T4 over 3 % of the light in 2.13 % of the places, 99 % 0.0420
+scarab v-T5 over 3 % of the light in 1.86 % of the places, 99 % 0.0390
+scarab v-T6 over 3 % of the light in 1.46 % of the places, 99 % 0.0342
+scarab v-J2p over 3 % of the light in 1.92 % of the places, 99 % 0.0412
+== all-U1.txt
+v-U1        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-U2        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.76] over today, least 0.91 PASS
+v-U3        [0.94 0.73 0.87 0.98 0.78 0.78 0.78 0.8  0.76] over today, least 0.91 PASS
+v-U4        [0.94 0.73 0.86 0.98 0.78 0.78 0.79 0.8  0.75] over today, least 0.89 FAIL
+v-U5        [0.94 0.73 0.85 0.98 0.78 0.78 0.74 0.8  0.79] over today, least 0.91 PASS
+v-U6        [0.94 0.73 0.86 0.98 0.79 0.78 0.81 0.8  0.79] over today, least 0.94 PASS
+v-U7        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-U1       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.180 2.034 % | kept grain over 0.1: up 200 down 3 | changed by over 0.5 DN 37.9 %, over 5 DN 10.3 %
+v-U2       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.180 2.034 % | kept grain over 0.1: up 200 down 3 | changed by over 0.5 DN 37.9 %, over 5 DN 10.3 %
+v-U3       P1 0.99 0.99 P2 0.93 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.040 DN | foreign 2.170 2.024 % | kept grain over 0.1: up 195 down 3 | changed by over 0.5 DN 37.8 %, over 5 DN 10.3 %
+v-U4       P1 0.99 0.99 P2 0.93 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.177 2.030 % | kept grain over 0.1: up 189 down 4 | changed by over 0.5 DN 38.1 %, over 5 DN 10.4 %
+v-U5       P1 0.98 0.97 P2 0.93 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 5 (0.12 %) | ground worst ring 0.040 DN | foreign 2.142 2.006 % | kept grain over 0.1: up 165 down 1 | changed by over 0.5 DN 37.6 %, over 5 DN 10.7 %
+v-U6       P1 0.98 0.97 P2 0.91 0.96 | flat blocks mended 0.77, blocks that pass today and now fail 5 (0.12 %) | ground worst ring 0.040 DN | foreign 2.133 1.996 % | kept grain over 0.1: up 159 down 3 | changed by over 0.5 DN 37.2 %, over 5 DN 10.5 %
+v-U7       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.180 2.034 % | kept grain over 0.1: up 202 down 3 | changed by over 0.5 DN 38.0 %, over 5 DN 10.3 %
+beetle v-U1 over 3 % of the light in 0.08 % of the places, 99 % 0.0178
+beetle v-U2 over 3 % of the light in 0.07 % of the places, 99 % 0.0176
+beetle v-U3 over 3 % of the light in 0.06 % of the places, 99 % 0.0171
+beetle v-U4 over 3 % of the light in 0.08 % of the places, 99 % 0.0173
+beetle v-U5 over 3 % of the light in 0.10 % of the places, 99 % 0.0178
+beetle v-U6 over 3 % of the light in 0.17 % of the places, 99 % 0.0182
+beetle v-U7 over 3 % of the light in 0.07 % of the places, 99 % 0.0175
+v-U1       flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.320 0.380 % | kept grain over 0.1: up 310 down 5 | changed by over 0.5 DN 52.8 %, over 5 DN 30.4 %
+v-U2       flat blocks mended 0.66, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.005 DN | foreign 0.326 0.388 % | kept grain over 0.1: up 314 down 6 | changed by over 0.5 DN 53.1 %, over 5 DN 30.7 %
+v-U3       flat blocks mended 0.64, blocks that pass today and now fail 10 (0.92 %) | ground worst ring 0.005 DN | foreign 0.357 0.436 % | kept grain over 0.1: up 304 down 5 | changed by over 0.5 DN 52.6 %, over 5 DN 30.4 %
+v-U4       flat blocks mended 0.59, blocks that pass today and now fail 11 (1.01 %) | ground worst ring 0.005 DN | foreign 0.384 0.466 % | kept grain over 0.1: up 312 down 6 | changed by over 0.5 DN 53.7 %, over 5 DN 31.3 %
+v-U5       flat blocks mended 0.59, blocks that pass today and now fail 32 (2.95 %) | ground worst ring 0.005 DN | foreign 0.435 0.521 % | kept grain over 0.1: up 234 down 6 | changed by over 0.5 DN 49.5 %, over 5 DN 28.3 %
+v-U6       flat blocks mended 0.47, blocks that pass today and now fail 24 (2.21 %) | ground worst ring 0.005 DN | foreign 0.401 0.473 % | kept grain over 0.1: up 183 down 10 | changed by over 0.5 DN 48.3 %, over 5 DN 27.3 %
+v-U7       flat blocks mended 0.67, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.329 0.393 % | kept grain over 0.1: up 317 down 6 | changed by over 0.5 DN 53.3 %, over 5 DN 30.8 %
+scarab v-U1 over 3 % of the light in 1.82 % of the places, 99 % 0.0382
+scarab v-U2 over 3 % of the light in 1.82 % of the places, 99 % 0.0383
+scarab v-U3 over 3 % of the light in 1.48 % of the places, 99 % 0.0347
+scarab v-U4 over 3 % of the light in 1.45 % of the places, 99 % 0.0343
+scarab v-U5 over 3 % of the light in 1.87 % of the places, 99 % 0.0391
+scarab v-U6 over 3 % of the light in 1.47 % of the places, 99 % 0.0354
+scarab v-U7 over 3 % of the light in 1.81 % of the places, 99 % 0.0381
+== all-U1p.txt
+v-U1p       [0.93 0.5  0.87 0.82 0.8  0.8  0.56 0.5  1.36] over today, least 0.61 FAIL
+v-V1        [0.94 0.73 0.86 0.98 0.78 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-V2        [0.94 0.71 0.86 0.98 0.75 0.77 0.79 0.8  0.76] over today, least 0.91 PASS
+v-V3        [0.94 0.73 0.86 0.98 0.78 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-V4        [0.94 0.72 0.86 0.98 0.77 0.78 0.79 0.8  0.76] over today, least 0.91 PASS
+v-V5        [0.94 0.73 0.86 0.98 0.78 0.78 0.79 0.8  0.77] over today, least 0.92 PASS
+v-V6        [0.94 0.73 0.86 0.98 0.78 0.78 0.8  0.8  0.79] over today, least 0.94 PASS
+v-V7        [0.94 0.71 0.86 0.98 0.77 0.78 0.78 0.79 0.75] over today, least 0.89 FAIL
+v-V8        [0.93 0.71 0.86 0.98 0.76 0.78 0.79 0.8  0.75] over today, least 0.89 FAIL
+v-V9        [0.94 0.74 0.86 0.98 0.8  0.78 0.8  0.8  0.79] over today, least 0.94 PASS
+v-U1p      P1 2.61 0.05 P2 1.36 -0.03 | flat blocks mended 0.06, blocks that pass today and now fail 490 (11.50 %) | ground worst ring 0.350 DN | foreign 14.079 14.273 % | kept grain over 0.1: up 23 down 796 | changed by over 0.5 DN 54.6 %, over 5 DN 31.0 %
+v-V1       P1 0.98 0.98 P2 0.89 0.97 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.164 2.020 % | kept grain over 0.1: up 195 down 2 | changed by over 0.5 DN 37.5 %, over 5 DN 10.2 %
+v-V2       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.187 2.042 % | kept grain over 0.1: up 204 down 3 | changed by over 0.5 DN 38.1 %, over 5 DN 10.4 %
+v-V3       P1 0.98 0.98 P2 0.90 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.173 2.028 % | kept grain over 0.1: up 198 down 2 | changed by over 0.5 DN 37.7 %, over 5 DN 10.2 %
+v-V4       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.188 2.043 % | kept grain over 0.1: up 201 down 3 | changed by over 0.5 DN 38.0 %, over 5 DN 10.4 %
+v-V5       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.040 DN | foreign 2.163 2.020 % | kept grain over 0.1: up 197 down 2 | changed by over 0.5 DN 37.6 %, over 5 DN 10.2 %
+v-V6       P1 0.99 0.99 P2 0.85 0.97 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.038 DN | foreign 2.178 2.032 % | kept grain over 0.1: up 186 down 3 | changed by over 0.5 DN 37.5 %, over 5 DN 10.1 %
+v-V7       P1 1.00 0.99 P2 0.95 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.038 DN | foreign 2.183 2.038 % | kept grain over 0.1: up 223 down 3 | changed by over 0.5 DN 38.3 %, over 5 DN 10.6 %
+v-V8       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.83, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.120 DN | foreign 2.118 1.976 % | kept grain over 0.1: up 205 down 3 | changed by over 0.5 DN 40.1 %, over 5 DN 10.8 %
+v-V9       P1 1.00 0.99 P2 0.92 0.98 | flat blocks mended 0.82, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.004 DN | foreign 2.240 2.087 % | kept grain over 0.1: up 183 down 3 | changed by over 0.5 DN 34.8 %, over 5 DN 9.5 %
+beetle v-U1p over 3 % of the light in 1.60 % of the places, 99 % 0.0353
+beetle v-V1 over 3 % of the light in 0.09 % of the places, 99 % 0.0172
+beetle v-V2 over 3 % of the light in 0.09 % of the places, 99 % 0.0176
+beetle v-V3 over 3 % of the light in 0.08 % of the places, 99 % 0.0175
+beetle v-V4 over 3 % of the light in 0.10 % of the places, 99 % 0.0179
+beetle v-V5 over 3 % of the light in 0.08 % of the places, 99 % 0.0172
+beetle v-V6 over 3 % of the light in 0.09 % of the places, 99 % 0.0179
+beetle v-V7 over 3 % of the light in 0.07 % of the places, 99 % 0.0175
+beetle v-V8 over 3 % of the light in 0.08 % of the places, 99 % 0.0177
+beetle v-V9 over 3 % of the light in 0.09 % of the places, 99 % 0.0186
+v-U1p      flat blocks mended 0.06, blocks that pass today and now fail 396 (36.46 %) | ground worst ring 0.005 DN | foreign 18.537 21.811 % | kept grain over 0.1: up 26 down 673 | changed by over 0.5 DN 62.2 %, over 5 DN 50.5 %
+v-V1       flat blocks mended 0.65, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.005 DN | foreign 0.302 0.357 % | kept grain over 0.1: up 308 down 5 | changed by over 0.5 DN 51.3 %, over 5 DN 29.2 %
+v-V2       flat blocks mended 0.66, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.005 DN | foreign 0.327 0.386 % | kept grain over 0.1: up 317 down 5 | changed by over 0.5 DN 53.8 %, over 5 DN 31.2 %
+v-V3       flat blocks mended 0.65, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.005 DN | foreign 0.310 0.366 % | kept grain over 0.1: up 311 down 5 | changed by over 0.5 DN 51.9 %, over 5 DN 29.7 %
+v-V4       flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.323 0.383 % | kept grain over 0.1: up 312 down 5 | changed by over 0.5 DN 53.0 %, over 5 DN 30.6 %
+v-V5       flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.315 0.374 % | kept grain over 0.1: up 310 down 5 | changed by over 0.5 DN 52.4 %, over 5 DN 30.1 %
+v-V6       flat blocks mended 0.61, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.314 0.371 % | kept grain over 0.1: up 287 down 5 | changed by over 0.5 DN 51.7 %, over 5 DN 29.2 %
+v-V7       flat blocks mended 0.69, blocks that pass today and now fail 13 (1.20 %) | ground worst ring 0.005 DN | foreign 0.339 0.404 % | kept grain over 0.1: up 334 down 7 | changed by over 0.5 DN 53.9 %, over 5 DN 31.6 %
+v-V8       flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.316 0.375 % | kept grain over 0.1: up 314 down 5 | changed by over 0.5 DN 53.8 %, over 5 DN 30.9 %
+v-V9       flat blocks mended 0.65, blocks that pass today and now fail 15 (1.38 %) | ground worst ring 0.005 DN | foreign 0.326 0.387 % | kept grain over 0.1: up 300 down 5 | changed by over 0.5 DN 51.2 %, over 5 DN 29.4 %
+scarab v-U1p over 3 % of the light in 1.91 % of the places, 99 % 0.0412
+scarab v-V1 over 3 % of the light in 2.03 % of the places, 99 % 0.0400
+scarab v-V2 over 3 % of the light in 1.80 % of the places, 99 % 0.0383
+scarab v-V3 over 3 % of the light in 1.89 % of the places, 99 % 0.0388
+scarab v-V4 over 3 % of the light in 1.82 % of the places, 99 % 0.0382
+scarab v-V5 over 3 % of the light in 1.82 % of the places, 99 % 0.0382
+scarab v-V6 over 3 % of the light in 1.63 % of the places, 99 % 0.0367
+scarab v-V7 over 3 % of the light in 1.91 % of the places, 99 % 0.0396
+scarab v-V8 over 3 % of the light in 1.82 % of the places, 99 % 0.0383
+scarab v-V9 over 3 % of the light in 1.81 % of the places, 99 % 0.0382

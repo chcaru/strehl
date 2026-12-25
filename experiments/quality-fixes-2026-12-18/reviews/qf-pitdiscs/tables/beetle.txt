@@ -1,0 +1,133 @@
+replica against the whole render: middle place max 3.877 p99.9 2.3848; at 300 px in max 25.321 p99.9 8.0491
+{
+ "P1": {
+  "plane": 84,
+  "pixels": 3741,
+  "planes_off": {
+   "-10": [
+   ],
+   "-5": [
+   ],
+   "-3": [
+   ],
+   "3": [
+   ],
+   "5": [
+   ],
+   "10": [
+   ]
+  }
+ },
+ "P2": {
+  "plane": 95,
+  "pixels": 312,
+  "planes_off": {
+   "-10": [
+   ],
+   "-5": [
+   ],
+   "-3": [
+   ],
+   "3": [
+   ],
+   "5": [
+   ],
+   "10": [
+   ]
+  }
+ },
+ "cells": [
+  [
+   1728,
+   672
+  ],
+  [
+   1536,
+   1696
+  ],
+  [
+   1312,
+   704
+  ],
+  [
+   1024,
+   608
+  ],
+  [
+   1024,
+   736
+  ],
+  [
+   576,
+   1920
+  ],
+  [
+   928,
+   2016
+  ],
+  [
+   960,
+   864
+  ],
+  [
+   1440,
+   1632
+  ],
+  [
+   1952,
+   832
+  ]
+ ],
+ "cells_clamped": [
+  0.5341796875,
+  0.2998046875,
+  0.41796875,
+  0.1962890625,
+  0.8671875,
+  0.1591796875,
+  1.0,
+  0.9365234375,
+  0.0068359375,
+  0.095703125
+ ],
+ "ground_pixels": 262622
+}
+plain foreign light, all skin 2.943 %, judged cells 2.776 %
+rule foreign light, all skin 2.224 %, judged cells 2.071 %
+the rule and 2 % haze: 2.347 %, 2.192 %
+c2 mask over 0.5: 28.1 %; still outside the planes by over 2 spreads: 5.67 % of the sites, was 20.25
+c3 mask over 0.5: 100.0 %; still outside the planes by over 2 spreads: 4.26 % of the sites, was 20.25
+placebo mask over 0.5: 28.1 %; still outside the planes by over 2 spreads: 8.61 % of the sites, was 20.25
+../../run/beetle/out/c2.npy
+  P1 texture: strength 0.98 of the sharp plane 84, alike 0.99; mean light 252, sharp 256
+  P2 texture: strength 0.96 of the sharp plane 95, alike 0.98; mean light 272, sharp 284
+  calm skin, noise against the baseline in ten cells: [1.06 1.05 1.   1.   1.24 1.   5.65 1.46 1.   1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [0.026 0.005 0.028]; 8-16: [0.034 0.007 0.04 ]; 16-32: [0.026 0.01  0.041]; 32-64: [0.003 0.    0.008]; 64-128: [-0.    -0.001 -0.   ]; 128-999: [-0. -0. -0.]
+  foreign light, all skin and judged cells: 2.098, 1.967 % (baseline 2.224, 2.071)
+  reach: 23.3 % of the values change by over 0.5 DN, 9.3 % by over 5, 49.97 % at all
+  P1 seam, 37 arcs of 16 px: step cure 131.3, sharp plane 0.7; beyond the sharp plane: mean 130.6, worst arc 5610.0 (baseline 124.5, 5185.8)
+  P2 seam, 22 arcs of 16 px: step cure 27.7, sharp plane 29.8; beyond the sharp plane: mean -2.1, worst arc 53.6 (baseline -24.4, 497.2)
+   {'texture P1': 'PASS', 'texture P2': 'PASS', 'calm skin': 'FAIL', 'ground': 'PASS', 'foreign light': 'PASS', 'seam P1': 'FAIL', 'seam P2': 'PASS'}
+../../run/beetle/out/c3.npy
+  P1 texture: strength 0.98 of the sharp plane 84, alike 0.99; mean light 252, sharp 256
+  P2 texture: strength 0.96 of the sharp plane 95, alike 0.98; mean light 272, sharp 284
+  calm skin, noise against the baseline in ten cells: [1.1  1.06 1.01 1.01 1.29 1.05 5.65 1.46 1.01 1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [ 0.18  -0.022  0.131]; 8-16: [0.385 0.263 0.326]; 16-32: [0.491 0.344 0.428]; 32-64: [0.539 0.32  0.261]; 64-128: [ 0.021 -0.05  -0.023]; 128-999: [-0.032 -0.061 -0.004]
+  foreign light, all skin and judged cells: 0.147, 0.152 % (baseline 2.224, 2.071)
+  reach: 49.2 % of the values change by over 0.5 DN, 13.6 % by over 5, 91.11 % at all
+Traceback (most recent call last):
+  File "py\lane\measure.py", line 62, in <module>
+    choose() if sys.argv[1] == 'choose' else report(*sys.argv[1:])
+                                             ^^^^^^^^^^^^^^^^^^^^^
+  File "py\lane\measure.py", line 58, in report
+    a = np.array(arcs); x = a[:, 0] - a[:, 1]; y = a[:, 2] - a[:, 1]; ok['seam ' + p] = abs(x.mean()) <= 10 and np.abs(x).max() <= max(30, np.abs(y).max())
+                            ~^^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+../../run/beetle/out/placebo.npy
+  P1 texture: strength 2.73 of the sharp plane 84, alike -0.00; mean light 816, sharp 256
+  P2 texture: strength 0.74 of the sharp plane 95, alike -0.26; mean light 1007, sharp 284
+  calm skin, noise against the baseline in ten cells: [0.76 0.93 1.   1.   0.63 0.93 1.   1.36 1.   1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [0.781 0.582 0.313]; 8-16: [0.379 0.209 0.182]; 16-32: [0.057 0.022 0.062]; 32-64: [0.015 0.008 0.014]; 64-128: [0.018 0.006 0.009]; 128-999: [0. 0. 0.]
+  foreign light, all skin and judged cells: 14.613, 14.850 % (baseline 2.224, 2.071)
+  reach: 48.4 % of the values change by over 0.5 DN, 32.0 % by over 5, 73.81 % at all
+   {'texture P1': 'FAIL', 'texture P2': 'FAIL', 'calm skin': 'FAIL', 'ground': 'FAIL', 'foreign light': 'FAIL'}

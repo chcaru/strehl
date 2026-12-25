@@ -1,0 +1,35 @@
+usable blocks 4794 the two picks of the sharp plane agree within 5 at 0.95
+agreed: 4558 blocks, bad 296, flat (bad and clamped over half) 228
+   flat blocks with G >= 2: 1.00, >= 3: 0.99 | of the others: 0.87, 0.68
+   flat share at G < 1.5: 0.0000 (227 blocks), 1.5 to 3: 0.0026 (1140), over 3: 0.0705 (3191) | ROC area 0.87, shuffled 0.51
+   share of blocks whose winner is over 8 planes from the sharp one, by size: flat [0.44 0.79 0.39 0.07 0.   0.   0.   0.01] others [0.06 0.14 0.01 0.   0.   0.   0.   0.01]
+all: 4794 blocks, bad 527, flat (bad and clamped over half) 273
+   flat blocks with G >= 2: 0.99, >= 3: 0.96 | of the others: 0.85, 0.67
+   flat share at G < 1.5: 0.0037 (270 blocks), 1.5 to 3: 0.0073 (1237), over 3: 0.0800 (3287) | ROC area 0.84, shuffled 0.48
+   share of blocks whose winner is over 8 planes from the sharp one, by size: flat [0.46 0.74 0.41 0.14 0.08 0.09 0.1  0.1 ] others [0.09 0.16 0.04 0.03 0.03 0.03 0.03 0.04]
+P1 mean green over the disc: engine winners with the other pyramid -772, sharp plane 255
+     2 px  planes that win: median  83, share of the disc over 8 from the sharp plane 0.42, within 5 0.58 | light carried    -87, sharp plane      5 | this size alone from the sharp plane: sum   -680
+     4 px  planes that win: median  50, share of the disc over 8 from the sharp plane 0.96, within 5 0.02 | light carried   -247, sharp plane     -3 | this size alone from the sharp plane: sum   -528
+     8 px  planes that win: median  61, share of the disc over 8 from the sharp plane 0.63, within 5 0.37 | light carried   -660, sharp plane   -110 | this size alone from the sharp plane: sum   -222
+    16 px  planes that win: median  83, share of the disc over 8 from the sharp plane 0.21, within 5 0.79 | light carried   -874, sharp plane   -696 | this size alone from the sharp plane: sum   -595
+    32 px  planes that win: median  82, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried   -864, sharp plane   -892 | this size alone from the sharp plane: sum   -800
+    64 px  planes that win: median  82, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried    801, sharp plane    795 | this size alone from the sharp plane: sum   -778
+   128 px  planes that win: median  82, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried    706, sharp plane    704 | this size alone from the sharp plane: sum   -774
+   256 px  planes that win: median  82, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried    453, sharp plane    452 | this size alone from the sharp plane: sum   -773
+   the sizes 2 and 4 px from the sharp plane: sum -436
+   the sizes 2, 4, 8 px from the sharp plane: sum 114
+   the sizes 2 to 16 px from the sharp plane: sum 292
+   the sizes 16 px and up from the sharp plane: sum -632
+P2 mean green over the disc: engine winners with the other pyramid -104, sharp plane 275
+     2 px  planes that win: median  85, share of the disc over 8 from the sharp plane 0.67, within 5 0.23 | light carried   -140, sharp plane     15 | this size alone from the sharp plane: sum     51
+     4 px  planes that win: median  88, share of the disc over 8 from the sharp plane 0.31, within 5 0.34 | light carried   -296, sharp plane   -122 | this size alone from the sharp plane: sum     70
+     8 px  planes that win: median  95, share of the disc over 8 from the sharp plane 0.00, within 5 0.74 | light carried   -517, sharp plane   -466 | this size alone from the sharp plane: sum    -53
+    16 px  planes that win: median  94, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried    142, sharp plane    142 | this size alone from the sharp plane: sum   -103
+    32 px  planes that win: median  95, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried    330, sharp plane    330 | this size alone from the sharp plane: sum   -104
+    64 px  planes that win: median  95, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried     73, sharp plane     74 | this size alone from the sharp plane: sum   -103
+   128 px  planes that win: median  95, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried   -192, sharp plane   -193 | this size alone from the sharp plane: sum   -105
+   256 px  planes that win: median  98, share of the disc over 8 from the sharp plane 0.00, within 5 1.00 | light carried    496, sharp plane    494 | this size alone from the sharp plane: sum   -106
+   the sizes 2 and 4 px from the sharp plane: sum 225
+   the sizes 2, 4, 8 px from the sharp plane: sum 276
+   the sizes 2 to 16 px from the sharp plane: sum 277
+   the sizes 16 px and up from the sharp plane: sum -106

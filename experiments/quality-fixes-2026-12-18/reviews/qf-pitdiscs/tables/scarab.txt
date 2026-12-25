@@ -1,0 +1,12 @@
+replica against the whole render: middle place max 0.112 p99.9 0.1087; at 300 px in max 5.087 p99.9 3.8767
+c2 mask over .5: 67.0 %
+c3 mask over .5: 100.0 %
+placebo mask over .5: 67.0 %
+by3f4 mask over .5: 67.0 %
+by5 mask over .5: 67.0 %
+fine3 mask over .5: 67.0 %
+fine5 mask over .5: 67.0 %
+half25 mask over .5: 67.0 %
+half75 mask over .5: 67.0 %
+gate2 mask over .5: 76.7 %
+gate8 mask over .5: 54.6 %

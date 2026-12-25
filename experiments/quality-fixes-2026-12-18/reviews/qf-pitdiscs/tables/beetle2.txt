@@ -1,0 +1,25 @@
+../run/beetle/out/placebo.npy
+  P1 texture: strength 2.73 of the sharp plane 84, alike -0.00; mean light 816, sharp 256
+  P2 texture: strength 0.74 of the sharp plane 95, alike -0.26; mean light 1007, sharp 284
+  calm skin, noise against the baseline in ten cells: [0.76 0.93 1.   1.   0.63 0.93 1.   1.36 1.   1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [0.781 0.582 0.313]; 8-16: [0.379 0.209 0.182]; 16-32: [0.057 0.022 0.062]; 32-64: [0.015 0.008 0.014]; 64-128: [0.018 0.006 0.009]; 128-999: [0. 0. 0.]
+  foreign light, all skin and judged cells: 14.613, 14.850 % (baseline 2.224, 2.071)
+  reach: 48.4 % of the values change by over 0.5 DN, 32.0 % by over 5, 73.81 % at all
+   {'texture P1': 'FAIL', 'texture P2': 'FAIL', 'calm skin': 'FAIL', 'ground': 'FAIL', 'foreign light': 'FAIL'}
+c2 mask over .5: 28.1 %
+c3 mask over .5: 100.0 %
+placebo mask over .5: 28.1 %
+fine3 mask over .5: 28.1 %
+fine5 mask over .5: 28.1 %
+by3 mask over .5: 28.1 %
+by3f4 mask over .5: 28.1 %
+by5 mask over .5: 28.1 %
+half25 mask over .5: 28.1 %
+half75 mask over .5: 28.1 %
+pow4 mask over .5: 28.1 %
+pow16 mask over .5: 28.1 %
+gate2 mask over .5: 41.9 %
+gate8 mask over .5: 17.8 %
+grow2 mask over .5: 20.5 %
+grow8 mask over .5: 41.0 %
+variance of the luma in the window: -368.321 + 1.5044 x light; a site has twice that

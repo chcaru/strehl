@@ -1,0 +1,107 @@
+== beetle placebo
+Qp acts on 0.396 of the sites, wholly on 0.065
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-Qp       P1 2.51 0.05 P2 1.02 0.02 | flat blocks mended 0.18, blocks that pass today and now fail 397 (9.31 %) | ground worst ring 0.003 DN | foreign 10.824 10.874 % | kept grain over 0.1: up 18 down 710 | changed by over 0.5 DN 46.0 %, over 5 DN 24.5 %
+beetle ground under 12 DN: 237115 px
+  v-Qp     worst colour by ring [ 0.676  0.127  0.002 -0.001 -0.001 -0.001] worst 0.676 FAIL | red [ 0.15  0.03  0.   -0.  ] green [ 0.68  0.13  0.   -0.  ] blue [ 0.36  0.08  0.   -0.  ]
+beetle v-Qp over 3 % of the light in 1.31 % of the places, 99 % 0.0325
+the plane named at 32 px itself: over 3 % in 0.29 %, 99 % 0.0241
+the mean of every sixth plane: over 3 % in 0.00 %
+== beetle count
+beetle share of px: nobody let in at 2, 4, 8, 16 px, of those where the sum is out of range (the form would act) | kept out by the evidence rule there
+  ground within 64 px     65997 px, out of range 0.054 | 0.668 0.702 0.338 0.008 | 0.859
+  ground beyond          171118 px, out of range 0.009 | 1.000 1.000 1.000 1.000 | 1.000
+  P1                       3741 px, out of range 1.000 | 0.067 0.063 0.000 0.000 | 0.000
+  P2                        312 px, out of range 1.000 | 0.000 0.000 0.000 0.000 | 0.000
+  thin things                34 px, out of range 0.206 | 0.000 0.000 0.000 0.000 | 0.000
+  flat blocks            157248 px, out of range 0.977 | 0.108 0.110 0.003 0.000 | 0.043
+  all judged skin       2761344 px, out of range 0.311 | 0.026 0.026 0.001 0.000 | 0.024
+  flat blocks 273, of which the evidence rule leaves alone 6; thin things it leaves alone 2 of 34
+  those blocks, x y: [(4692, 2932), (5124, 3076), (5220, 3412), (5052, 3436), (3804, 3652), (3708, 4564)]
+beetle share of px: nobody let in at 2, 4, 8, 16 px, of those where the sum is out of range (the form would act) | kept out by the evidence rule there
+  ground within 64 px     65997 px, out of range 0.054 | 0.647 0.702 0.338 0.008 | 0.859
+  ground beyond          171118 px, out of range 0.009 | 1.000 1.000 1.000 1.000 | 1.000
+  P1                       3741 px, out of range 1.000 | 0.104 0.068 0.000 0.000 | 0.000
+  P2                        312 px, out of range 1.000 | 0.000 0.000 0.000 0.000 | 0.000
+  thin things                34 px, out of range 0.206 | 0.000 0.000 0.000 0.000 | 0.000
+  flat blocks            157248 px, out of range 0.977 | 0.107 0.111 0.003 0.000 | 0.043
+  all judged skin       2761344 px, out of range 0.311 | 0.025 0.026 0.001 0.000 | 0.024
+  flat blocks 273, of which the evidence rule leaves alone 6; thin things it leaves alone 2 of 34
+  those blocks, x y: [(4692, 2932), (5124, 3076), (5220, 3412), (5052, 3436), (3804, 3652), (3708, 4564)]
+== beetle hairs
+beetle 34 things; today holds over half of the height of 17 (0.50); cure 2 acts at 0.24 of them
+  v-Q1       all            of the   17 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.91 | of the 17 that today lacks, now held 0.06
+  v-Q1       the 40 by lot  of the   17 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.91 | of the 17 that today lacks, now held 0.06
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(3490, 3520, 113, 105, 9, 5, 4), (3581, 3985, 100, 109, 19, 13, 13), (5251, 3268, 73, 65, 27, 27, 27), (5211, 3086, 68, 15, 18, 16, 16), (5332, 3122, 19, 63, 52, 50, 49), (5280, 3076, 62, 17, 109, 103, 103), (5250, 3276, 73, 65, 33, 32, 32), (5207, 3033, 65, 16, 24, 21, 21)]
+  v-Q3       all            of the   17 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.91 | of the 17 that today lacks, now held 0.06
+  v-Q3       the 40 by lot  of the   17 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.91 | of the 17 that today lacks, now held 0.06
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(3490, 3520, 113, 105, 9, 5, 4), (3581, 3985, 100, 109, 19, 13, 13), (5251, 3268, 73, 65, 27, 27, 27), (5211, 3086, 68, 15, 18, 16, 16), (5332, 3122, 19, 63, 52, 50, 49), (5280, 3076, 62, 17, 109, 103, 103), (5250, 3276, 73, 65, 33, 32, 32), (5207, 3033, 65, 16, 24, 21, 21)]
+== beetle noise
+note: the reference is the kept levels of the form, gate and all
+seed 0
+seed 1
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+seed 0
+seed 1
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+== scarab placebo
+Qp acts on 0.663 of the sites, wholly on 0.198
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-Qp       flat blocks mended 0.08, blocks that pass today and now fail 249 (22.93 %) | ground worst ring 0.005 DN | foreign 16.666 19.468 % | kept grain over 0.1: up 24 down 612 | changed by over 0.5 DN 57.5 %, over 5 DN 45.8 %
+scarab ground under 12 DN: 321405 px
+  v-Qp     worst colour by ring [ 0.139  0.013 -0.    -0.001 -0.001 -0.   ] worst 0.139 FAIL | red [ 0.14  0.   -0.   -0.  ] green [ 0.11 -0.   -0.   -0.  ] blue [ 0.08  0.01  0.   -0.  ]
+scarab v-Qp over 3 % of the light in 2.19 % of the places, 99 % 0.0448
+the plane named at 32 px itself: over 3 % in 4.33 %, 99 % 0.0825
+the mean of every sixth plane: over 3 % in 0.00 %
+== scarab count
+scarab share of px: nobody let in at 2, 4, 8, 16 px, of those where the sum is out of range (the form would act) | kept out by the evidence rule there
+  ground within 64 px    146731 px, out of range 0.854 | 0.983 0.996 0.954 0.634 | 0.948
+  ground beyond          174674 px, out of range 0.645 | 1.000 1.000 1.000 1.000 | 1.000
+  thin things               340 px, out of range 0.835 | 0.000 0.000 0.000 0.000 | 0.000
+  flat blocks            315072 px, out of range 0.994 | 0.243 0.235 0.075 0.022 | 0.068
+  all judged skin       1363392 px, out of range 0.730 | 0.091 0.087 0.024 0.007 | 0.024
+  flat blocks 547, of which the evidence rule leaves alone 39; thin things it leaves alone 0 of 340
+  those blocks, x y: [(4844, 4792), (4772, 4840), (4772, 4864), (4916, 5056), (4724, 5080), (4748, 5080), (4724, 5104), (4748, 5104), (4724, 5128), (4748, 5128), (4724, 5152), (4748, 5152), (4724, 5176), (4724, 5200), (4748, 5200), (4724, 5224), (4724, 5248), (4964, 5248), (4700, 5272), (4676, 5296), (4700, 5296), (4676, 5320), (4700, 5320), (4652, 5344)]
+scarab share of px: nobody let in at 2, 4, 8, 16 px, of those where the sum is out of range (the form would act) | kept out by the evidence rule there
+  ground within 64 px    146731 px, out of range 0.854 | 0.965 0.995 0.946 0.631 | 0.948
+  ground beyond          174674 px, out of range 0.645 | 1.000 1.000 1.000 1.000 | 1.000
+  thin things               340 px, out of range 0.835 | 0.000 0.000 0.000 0.000 | 0.000
+  flat blocks            315072 px, out of range 0.994 | 0.227 0.237 0.074 0.021 | 0.068
+  all judged skin       1363392 px, out of range 0.730 | 0.088 0.088 0.024 0.007 | 0.024
+  flat blocks 547, of which the evidence rule leaves alone 39; thin things it leaves alone 0 of 340
+  those blocks, x y: [(4844, 4792), (4772, 4840), (4772, 4864), (4916, 5056), (4724, 5080), (4748, 5080), (4724, 5104), (4748, 5104), (4724, 5128), (4748, 5128), (4724, 5152), (4748, 5152), (4724, 5176), (4724, 5200), (4748, 5200), (4724, 5224), (4724, 5248), (4964, 5248), (4700, 5272), (4676, 5296), (4700, 5296), (4676, 5320), (4700, 5320), (4652, 5344)]
+== scarab hairs
+scarab 340 things; today holds over half of the height of 269 (0.79); cure 2 acts at 0.72 of them
+  v-Q1       all            of the  269 that today holds: lose over a tenth of today 0.007, over half 0.000 | of own plane, median: today 0.87, cure 0.94 | of the 71 that today lacks, now held 0.42
+  v-Q1       the 40 by lot  of the   28 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.94 | of the 12 that today lacks, now held 0.42
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(5043, 5489, 133, 122, 71, 61, 53), (3918, 5157, 146, 138, 5710, 3889, 3440), (5054, 5467, 130, 122, 144, 146, 136), (4540, 4850, 124, 114, 277, 288, 268), (4570, 4907, 122, 114, 424, 466, 436), (4663, 4940, 117, 106, 103, 105, 99), (4237, 5289, 137, 129, 173, 174, 167), (4161, 5426, 137, 125, 130, 127, 123)]
+  v-Q3       all            of the  269 that today holds: lose over a tenth of today 0.007, over half 0.000 | of own plane, median: today 0.87, cure 0.94 | of the 71 that today lacks, now held 0.42
+  v-Q3       the 40 by lot  of the   28 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.94 | of the 12 that today lacks, now held 0.42
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(5043, 5489, 133, 122, 71, 61, 53), (3918, 5157, 146, 138, 5710, 3889, 3435), (5054, 5467, 130, 122, 144, 146, 136), (4540, 4850, 124, 114, 277, 288, 268), (4570, 4907, 122, 114, 424, 466, 436), (4663, 4940, 117, 106, 103, 105, 99), (4237, 5289, 137, 129, 173, 174, 167), (4161, 5426, 137, 125, 130, 127, 123)]
+== scarab noise
+note: the reference is the kept levels of the form, gate and all
+seed 0
+seed 1
+scarab Y0, lit skin where cure 2 acts (1019853 px): over today median 0.958, 95 % 1.09 | in DN median 4.91, today 5.53, one sharp plane 8.74 | over one sharp plane by 2 % in 1.2 % (today 4.2 %) | the clamp writes 38 % of them, today 63
+scarab Y0, all lit skin (1477747 px): over today median 0.968, 95 % 1.07 | in DN median 4.73, today 5.20, one sharp plane 8.54 | over one sharp plane by 2 % in 0.9 % (today 2.9 %) | the clamp writes 30 % of them, today 48
+scarab Y0, DARK where cure 2 acts (152587 px): over today median 0.872, 95 % 0.98 | in DN median 0.30, today 0.41, one sharp plane 2.82 | over one sharp plane by 2 % in 1.3 % (today 1.5 %) | the clamp writes 100 % of them, today 100
+scarab Y0, DARK where this form acts (227 px): over today median 0.939, 95 % 0.99 | in DN median 2.10, today 2.26, one sharp plane 2.84 | over one sharp plane by 2 % in 7.0 % (today 11.9 %) | the clamp writes 100 % of them, today 100
+scarab Y0, all DARK (207053 px): over today median 0.895, 95 % 0.99 | in DN median 0.28, today 0.38, one sharp plane 2.79 | over one sharp plane by 2 % in 0.9 % (today 1.1 %) | the clamp writes 96 % of them, today 96
+scarab MUST FAIL: two finest sizes x 1.5, lit skin where cure 2 acts (1019853 px): over today median 1.307, 95 % 1.60 | in DN median 7.00, today 5.53, one sharp plane 8.74 | over one sharp plane by 2 % in 12.3 % (today 4.2 %) | the clamp writes 0 % of them, today 63
+scarab MUST FAIL: two finest sizes x 1.5, all lit skin (1477747 px): over today median 1.171, 95 % 1.57 | in DN median 6.23, today 5.20, one sharp plane 8.54 | over one sharp plane by 2 % in 8.5 % (today 2.9 %) | the clamp writes 0 % of them, today 48
+scarab MUST FAIL: two finest sizes x 1.5, DARK where cure 2 acts (152587 px): over today median 0.872, 95 % 0.99 | in DN median 0.30, today 0.41, one sharp plane 2.82 | over one sharp plane by 2 % in 1.5 % (today 1.5 %) | the clamp writes 0 % of them, today 100
+scarab MUST FAIL: two finest sizes x 1.5, DARK where this form acts (227 px): over today median 1.044, 95 % 1.12 | in DN median 2.35, today 2.26, one sharp plane 2.84 | over one sharp plane by 2 % in 18.9 % (today 11.9 %) | the clamp writes 0 % of them, today 100
+scarab MUST FAIL: two finest sizes x 1.5, all DARK (207053 px): over today median 0.896, 95 % 0.99 | in DN median 0.28, today 0.38, one sharp plane 2.79 | over one sharp plane by 2 % in 1.1 % (today 1.1 %) | the clamp writes 0 % of them, today 96
+seed 0
+seed 1
+scarab Y3, lit skin where cure 2 acts (1019853 px): over today median 0.956, 95 % 1.09 | in DN median 4.91, today 5.53, one sharp plane 8.74 | over one sharp plane by 2 % in 1.2 % (today 4.2 %) | the clamp writes 38 % of them, today 63
+scarab Y3, all lit skin (1477747 px): over today median 0.968, 95 % 1.06 | in DN median 4.73, today 5.20, one sharp plane 8.54 | over one sharp plane by 2 % in 0.9 % (today 2.9 %) | the clamp writes 30 % of them, today 48
+scarab Y3, DARK where cure 2 acts (152587 px): over today median 0.870, 95 % 0.98 | in DN median 0.30, today 0.41, one sharp plane 2.82 | over one sharp plane by 2 % in 1.2 % (today 1.5 %) | the clamp writes 100 % of them, today 100
+scarab Y3, DARK where this form acts (323 px): over today median 0.889, 95 % 0.99 | in DN median 2.04, today 2.36, one sharp plane 2.81 | over one sharp plane by 2 % in 7.7 % (today 11.5 %) | the clamp writes 100 % of them, today 100
+scarab Y3, all DARK (207053 px): over today median 0.894, 95 % 0.98 | in DN median 0.28, today 0.38, one sharp plane 2.79 | over one sharp plane by 2 % in 0.9 % (today 1.1 %) | the clamp writes 96 % of them, today 96
+scarab MUST FAIL: two finest sizes x 1.5, lit skin where cure 2 acts (1019853 px): over today median 1.304, 95 % 1.60 | in DN median 7.00, today 5.53, one sharp plane 8.74 | over one sharp plane by 2 % in 12.4 % (today 4.2 %) | the clamp writes 0 % of them, today 63
+scarab MUST FAIL: two finest sizes x 1.5, all lit skin (1477747 px): over today median 1.169, 95 % 1.56 | in DN median 6.22, today 5.20, one sharp plane 8.54 | over one sharp plane by 2 % in 8.6 % (today 2.9 %) | the clamp writes 0 % of them, today 48
+scarab MUST FAIL: two finest sizes x 1.5, DARK where cure 2 acts (152587 px): over today median 0.872, 95 % 0.99 | in DN median 0.30, today 0.41, one sharp plane 2.82 | over one sharp plane by 2 % in 1.5 % (today 1.5 %) | the clamp writes 0 % of them, today 100
+scarab MUST FAIL: two finest sizes x 1.5, DARK where this form acts (323 px): over today median 1.004, 95 % 1.09 | in DN median 2.22, today 2.36, one sharp plane 2.81 | over one sharp plane by 2 % in 16.4 % (today 11.5 %) | the clamp writes 0 % of them, today 100
+scarab MUST FAIL: two finest sizes x 1.5, all DARK (207053 px): over today median 0.896, 95 % 0.99 | in DN median 0.28, today 0.38, one sharp plane 2.79 | over one sharp plane by 2 % in 1.1 % (today 1.1 %) | the clamp writes 0 % of them, today 96
+finished

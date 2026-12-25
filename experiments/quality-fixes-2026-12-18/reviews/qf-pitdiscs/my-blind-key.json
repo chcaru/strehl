@@ -1,0 +1,110 @@
+[
+ {
+  "row": 1,
+  "window": "beetle",
+  "kind": "glint",
+  "x": 4596,
+  "y": 4780,
+  "left": "today",
+  "right": "cure 2"
+ },
+ {
+  "row": 2,
+  "window": "beetle",
+  "kind": "good skin",
+  "x": 4356,
+  "y": 3988,
+  "left": "today",
+  "right": "cure 2"
+ },
+ {
+  "row": 3,
+  "window": "beetle",
+  "kind": "edge of the ground",
+  "x": 5244,
+  "y": 3004,
+  "left": "cure 2",
+  "right": "today"
+ },
+ {
+  "row": 4,
+  "window": "beetle",
+  "kind": "pit or flat floor",
+  "x": 4212,
+  "y": 3916,
+  "left": "cure 2",
+  "right": "today"
+ },
+ {
+  "row": 5,
+  "window": "scarab",
+  "kind": "good skin",
+  "x": 4604,
+  "y": 4696,
+  "left": "today",
+  "right": "cure 2"
+ },
+ {
+  "row": 6,
+  "window": "scarab",
+  "kind": "flat floor",
+  "x": 4580,
+  "y": 5512,
+  "left": "cure 2",
+  "right": "today"
+ },
+ {
+  "row": 7,
+  "window": "scarab",
+  "kind": "where the cure acts",
+  "x": 3908,
+  "y": 4384,
+  "left": "today",
+  "right": "cure 2"
+ },
+ {
+  "row": 8,
+  "window": "beetle",
+  "kind": "hair",
+  "x": 5316,
+  "y": 3124,
+  "left": "today",
+  "right": "cure 2"
+ },
+ {
+  "row": 9,
+  "window": "scarab",
+  "kind": "hair",
+  "x": 4100,
+  "y": 4744,
+  "left": "today",
+  "right": "cure 2"
+ },
+ {
+  "row": 10,
+  "window": "scarab",
+  "kind": "pit or flat floor",
+  "x": 4292,
+  "y": 5296,
+  "left": "cure 2",
+  "right": "today"
+ },
+ {
+  "row": 11,
+  "window": "scarab",
+  "kind": "glint",
+  "x": 4052,
+  "y": 5344,
+  "left": "cure 2",
+  "right": "today"
+ },
+ {
+  "row": 12,
+  "window": "beetle",
+  "kind": "where the cure acts",
+  "x": 4764,
+  "y": 2932,
+  "left": "cure 2",
+  "right": "today"
+ }
+]

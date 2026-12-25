@@ -1,0 +1,75 @@
+first 0
+first 20
+first 40
+first 60
+first 80
+first 100
+first 120
+prep done
+note: the reference is the kept levels of the form, gate and all
+seed 0
+seed 1
+beetle Y0, lit skin where cure 2 acts (1109040 px): over today median 0.965, 95 % 1.04 | in DN median 4.55, today 5.21, one sharp plane 5.82 | over one sharp plane by 2 % in 4.5 % (today 14.8 %) | the clamp writes 44 % of them, today 64
+beetle Y0, all lit skin (3794015 px): over today median 0.966, 95 % 1.00 | in DN median 3.70, today 3.92, one sharp plane 4.87 | over one sharp plane by 2 % in 1.6 % (today 4.6 %) | the clamp writes 25 % of them, today 30
+beetle Y0, DARK where cure 2 acts (77936 px): over today median 0.929, 95 % 0.98 | in DN median 1.32, today 1.41, one sharp plane 2.53 | over one sharp plane by 2 % in 13.0 % (today 17.1 %) | the clamp writes 95 % of them, today 96
+beetle Y0, DARK where this form acts (7133 px): over today median 0.932, 95 % 0.98 | in DN median 1.88, today 2.07, one sharp plane 2.60 | over one sharp plane by 2 % in 22.7 % (today 32.4 %) | the clamp writes 93 % of them, today 96
+beetle Y0, all DARK (174049 px): over today median 0.936, 95 % 0.98 | in DN median 1.01, today 1.08, one sharp plane 2.44 | over one sharp plane by 2 % in 5.9 % (today 7.7 %) | the clamp writes 72 % of them, today 73
+beetle Y0, floor of P1 (3741 px): over today median 0.905, 95 % 1.04 | in DN median 7.36, today 9.26, one sharp plane 9.64 | over one sharp plane by 2 % in 12.1 % (today 38.1 %) | the clamp writes 17 % of them, today 97
+beetle Y0, floor of P2 (312 px): over today median 1.016, 95 % 1.05 | in DN median 7.71, today 7.59, one sharp plane 10.06 | over one sharp plane by 2 % in 0.0 % (today 0.0 %) | the clamp writes 16 % of them, today 97
+beetle MUST FAIL: two finest sizes x 1.5, lit skin where cure 2 acts (1109040 px): over today median 1.234, 95 % 1.53 | in DN median 6.15, today 5.21, one sharp plane 5.82 | over one sharp plane by 2 % in 46.3 % (today 14.8 %) | the clamp writes 0 % of them, today 64
+beetle MUST FAIL: two finest sizes x 1.5, all lit skin (3794015 px): over today median 0.972, 95 % 1.45 | in DN median 3.98, today 3.92, one sharp plane 4.87 | over one sharp plane by 2 % in 13.8 % (today 4.6 %) | the clamp writes 0 % of them, today 30
+beetle MUST FAIL: two finest sizes x 1.5, DARK where cure 2 acts (77936 px): over today median 0.978, 95 % 1.22 | in DN median 1.43, today 1.41, one sharp plane 2.53 | over one sharp plane by 2 % in 18.2 % (today 17.1 %) | the clamp writes 0 % of them, today 96
+beetle MUST FAIL: two finest sizes x 1.5, DARK where this form acts (7133 px): over today median 1.086, 95 % 1.30 | in DN median 2.26, today 2.07, one sharp plane 2.60 | over one sharp plane by 2 % in 36.1 % (today 32.4 %) | the clamp writes 0 % of them, today 96
+beetle MUST FAIL: two finest sizes x 1.5, all DARK (174049 px): over today median 0.954, 95 % 1.15 | in DN median 1.04, today 1.08, one sharp plane 2.44 | over one sharp plane by 2 % in 8.2 % (today 7.7 %) | the clamp writes 0 % of them, today 73
+beetle MUST FAIL: two finest sizes x 1.5, floor of P1 (3741 px): over today median 1.349, 95 % 1.56 | in DN median 11.01, today 9.26, one sharp plane 9.64 | over one sharp plane by 2 % in 86.6 % (today 38.1 %) | the clamp writes 0 % of them, today 97
+beetle MUST FAIL: two finest sizes x 1.5, floor of P2 (312 px): over today median 1.520, 95 % 1.57 | in DN median 11.53, today 7.59, one sharp plane 10.06 | over one sharp plane by 2 % in 92.0 % (today 0.0 %) | the clamp writes 0 % of them, today 97
+seed 0
+seed 1
+beetle Y3, lit skin where cure 2 acts (1109040 px): over today median 0.965, 95 % 1.03 | in DN median 4.54, today 5.21, one sharp plane 5.82 | over one sharp plane by 2 % in 4.5 % (today 14.8 %) | the clamp writes 44 % of them, today 64
+beetle Y3, all lit skin (3794015 px): over today median 0.966, 95 % 1.00 | in DN median 3.70, today 3.92, one sharp plane 4.87 | over one sharp plane by 2 % in 1.5 % (today 4.6 %) | the clamp writes 25 % of them, today 30
+beetle Y3, DARK where cure 2 acts (77936 px): over today median 0.928, 95 % 0.98 | in DN median 1.32, today 1.41, one sharp plane 2.53 | over one sharp plane by 2 % in 12.8 % (today 17.1 %) | the clamp writes 95 % of them, today 96
+beetle Y3, DARK where this form acts (7088 px): over today median 0.927, 95 % 0.98 | in DN median 1.88, today 2.08, one sharp plane 2.60 | over one sharp plane by 2 % in 22.4 % (today 32.7 %) | the clamp writes 93 % of them, today 96
+beetle Y3, all DARK (174049 px): over today median 0.936, 95 % 0.98 | in DN median 1.01, today 1.08, one sharp plane 2.44 | over one sharp plane by 2 % in 5.7 % (today 7.7 %) | the clamp writes 72 % of them, today 73
+beetle Y3, floor of P1 (3741 px): over today median 0.899, 95 % 1.03 | in DN median 7.34, today 9.26, one sharp plane 9.64 | over one sharp plane by 2 % in 12.0 % (today 38.1 %) | the clamp writes 17 % of them, today 97
+beetle Y3, floor of P2 (312 px): over today median 1.018, 95 % 1.06 | in DN median 7.72, today 7.59, one sharp plane 10.06 | over one sharp plane by 2 % in 0.0 % (today 0.0 %) | the clamp writes 14 % of them, today 97
+beetle MUST FAIL: two finest sizes x 1.5, lit skin where cure 2 acts (1109040 px): over today median 1.233, 95 % 1.52 | in DN median 6.14, today 5.21, one sharp plane 5.82 | over one sharp plane by 2 % in 46.2 % (today 14.8 %) | the clamp writes 0 % of them, today 64
+beetle MUST FAIL: two finest sizes x 1.5, all lit skin (3794015 px): over today median 0.972, 95 % 1.44 | in DN median 3.98, today 3.92, one sharp plane 4.87 | over one sharp plane by 2 % in 13.8 % (today 4.6 %) | the clamp writes 0 % of them, today 30
+beetle MUST FAIL: two finest sizes x 1.5, DARK where cure 2 acts (77936 px): over today median 0.978, 95 % 1.22 | in DN median 1.43, today 1.41, one sharp plane 2.53 | over one sharp plane by 2 % in 17.9 % (today 17.1 %) | the clamp writes 0 % of them, today 96
+beetle MUST FAIL: two finest sizes x 1.5, DARK where this form acts (7088 px): over today median 1.080, 95 % 1.29 | in DN median 2.26, today 2.08, one sharp plane 2.60 | over one sharp plane by 2 % in 35.7 % (today 32.7 %) | the clamp writes 0 % of them, today 96
+beetle MUST FAIL: two finest sizes x 1.5, all DARK (174049 px): over today median 0.954, 95 % 1.14 | in DN median 1.04, today 1.08, one sharp plane 2.44 | over one sharp plane by 2 % in 8.0 % (today 7.7 %) | the clamp writes 0 % of them, today 73
+beetle MUST FAIL: two finest sizes x 1.5, floor of P1 (3741 px): over today median 1.340, 95 % 1.55 | in DN median 10.99, today 9.26, one sharp plane 9.64 | over one sharp plane by 2 % in 83.7 % (today 38.1 %) | the clamp writes 0 % of them, today 97
+beetle MUST FAIL: two finest sizes x 1.5, floor of P2 (312 px): over today median 1.522, 95 % 1.58 | in DN median 11.55, today 7.59, one sharp plane 10.06 | over one sharp plane by 2 % in 92.0 % (today 0.0 %) | the clamp writes 0 % of them, today 97
+beetle their merge against the engine's fold: half within 0.00000 DN, 99 % within 0.000, farthest 0.05
+beetle my merge against the engine's fold: half within 0.00001 DN, 99 % within 0.060, farthest 1.47
+beetle 16 px: nobody let in at 0.034 of the samples
+beetle 8 px: nobody let in at 0.043 of the samples
+beetle 4 px: nobody let in at 0.069 of the samples
+beetle 2 px: nobody let in at 0.069 of the samples
+beetle Y0 their way against mine: half within 0.00001 DN, 99 % within 0.066, farthest 17.45 | where the form moves over 0.5 DN: half within 0.0001, 99 % within 0.229; the form moves half of those by 1.65 or more
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-Q1n      P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.199 2.046 % | kept grain over 0.1: up 184 down 1 | changed by over 0.5 DN 32.2 %, over 5 DN 9.1 %
+beetle ground under 12 DN: 237115 px
+  v-Q1n    worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+first 0
+first 20
+first 40
+first 60
+first 80
+first 100
+first 120
+first 140
+first 160
+first 180
+prep done
+scarab their merge against the engine's fold: half within 0.00000 DN, 99 % within 0.001, farthest 0.06
+scarab my merge against the engine's fold: half within 0.00005 DN, 99 % within 0.159, farthest 1.47
+scarab 16 px: nobody let in at 0.178 of the samples
+scarab 8 px: nobody let in at 0.213 of the samples
+scarab 4 px: nobody let in at 0.261 of the samples
+scarab 2 px: nobody let in at 0.262 of the samples
+scarab Y0 their way against mine: half within 0.00128 DN, 99 % within 0.245, farthest 37.73 | where the form moves over 0.5 DN: half within 0.0189, 99 % within 0.502; the form moves half of those by 10.66 or more
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-Q1n      flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.356 0.427 % | kept grain over 0.1: up 287 down 3 | changed by over 0.5 DN 48.9 %, over 5 DN 28.8 %
+scarab ground under 12 DN: 321405 px
+  v-Q1n    worst colour by ring [ 0.002  0.001 -0.    -0.001 -0.     0.001] worst 0.002 PASS | red [-0.  0.  0. -0.] green [-0. -0. -0.  0.] blue [ 0.  0. -0. -0.]
+finished

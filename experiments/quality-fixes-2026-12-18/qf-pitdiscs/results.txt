@@ -1,0 +1,290 @@
+== measure.py my-plain
+out/my-plain.npy
+  P1 texture: strength 0.25 of the sharp plane 84, alike 0.50; mean light 171, sharp 256
+  P2 texture: strength 0.23 of the sharp plane 95, alike 0.58; mean light 193, sharp 284
+  calm skin, noise against the baseline in ten cells: [0.99 0.97 1.   1.   0.49 0.93 1.   0.73 1.   1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [-0.001 -0.01  -0.014]; 8-16: [-0.001  0.012 -0.011]; 16-32: [ 0.006  0.016 -0.007]; 32-64: [ 0.014  0.013 -0.005]; 64-128: [ 0.047  0.01  -0.   ]; 128-999: [0.148 0.04  0.003]
+  foreign light, all skin and judged cells: 2.943, 2.776 % (baseline 2.224, 2.071)
+  reach: 48.8 % of the values change by over 0.5 DN, 17.3 % by over 5, 78.30 % at all
+   {'texture P1': 'FAIL', 'texture P2': 'FAIL', 'calm skin': 'PASS', 'ground': 'FAIL', 'foreign light': 'FAIL'}
+== measure.py c1
+out/c1.npy
+  P1 texture: strength 0.48 of the sharp plane 84, alike 0.65; mean light 175, sharp 256
+  P2 texture: strength 0.88 of the sharp plane 95, alike 0.97; mean light 251, sharp 284
+  calm skin, noise against the baseline in ten cells: [1.09 1.05 1.   1.   1.12 1.02 1.   1.   1.   1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [0.101 0.052 0.082]; 8-16: [0.077 0.031 0.06 ]; 16-32: [0.029 0.007 0.029]; 32-64: [ 0.001 -0.002 -0.004]; 64-128: [-0.004 -0.006 -0.005]; 128-999: [ 0. -0.  0.]
+  foreign light, all skin and judged cells: 1.903, 1.800 % (baseline 2.224, 2.071)
+  reach: 25.4 % of the values change by over 0.5 DN, 9.3 % by over 5, 57.42 % at all
+  P1 seam, 31 arcs of 16 px: step cure 120.8, sharp plane 16.6; beyond the sharp plane: mean 104.2, worst arc 4125.7 (baseline 91.3, 3467.8)
+  P2 seam, 34 arcs of 16 px: step cure 26.5, sharp plane 20.3; beyond the sharp plane: mean 6.2, worst arc 69.2 (baseline -8.4, 492.4)
+   {'texture P1': 'FAIL', 'texture P2': 'PASS', 'calm skin': 'PASS', 'ground': 'FAIL', 'foreign light': 'PASS', 'seam P1': 'FAIL', 'seam P2': 'PASS'}
+== measure.py c2
+out/c2.npy
+  P1 texture: strength 0.98 of the sharp plane 84, alike 0.99; mean light 252, sharp 256
+  P2 texture: strength 0.96 of the sharp plane 95, alike 0.98; mean light 272, sharp 284
+  calm skin, noise against the baseline in ten cells: [1.06 1.05 1.   1.   1.24 1.   5.65 1.46 1.   1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [0.026 0.005 0.028]; 8-16: [0.034 0.007 0.04 ]; 16-32: [0.026 0.01  0.041]; 32-64: [0.003 0.    0.008]; 64-128: [-0.    -0.001 -0.   ]; 128-999: [-0. -0. -0.]
+  foreign light, all skin and judged cells: 2.098, 1.967 % (baseline 2.224, 2.071)
+  reach: 23.3 % of the values change by over 0.5 DN, 9.3 % by over 5, 49.97 % at all
+  P1 seam, 37 arcs of 16 px: step cure 131.3, sharp plane 0.7; beyond the sharp plane: mean 130.6, worst arc 5610.0 (baseline 124.5, 5185.8)
+  P2 seam, 22 arcs of 16 px: step cure 27.7, sharp plane 29.8; beyond the sharp plane: mean -2.1, worst arc 53.6 (baseline -24.4, 497.2)
+   {'texture P1': 'PASS', 'texture P2': 'PASS', 'calm skin': 'FAIL', 'ground': 'PASS', 'foreign light': 'PASS', 'seam P1': 'FAIL', 'seam P2': 'PASS'}
+== measure.py c3
+out/c3.npy
+  P1 texture: strength 0.98 of the sharp plane 84, alike 0.99; mean light 252, sharp 256
+  P2 texture: strength 0.96 of the sharp plane 95, alike 0.98; mean light 272, sharp 284
+  calm skin, noise against the baseline in ten cells: [1.1  1.06 1.01 1.01 1.29 1.05 5.65 1.46 1.01 1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [ 0.18  -0.022  0.131]; 8-16: [0.385 0.263 0.326]; 16-32: [0.491 0.344 0.428]; 32-64: [0.539 0.32  0.261]; 64-128: [ 0.021 -0.05  -0.023]; 128-999: [-0.032 -0.061 -0.004]
+  foreign light, all skin and judged cells: 0.147, 0.152 % (baseline 2.224, 2.071)
+  reach: 49.2 % of the values change by over 0.5 DN, 13.6 % by over 5, 91.11 % at all
+   {'texture P1': 'PASS', 'texture P2': 'PASS', 'calm skin': 'FAIL', 'ground': 'FAIL', 'foreign light': 'PASS'}
+== measure.py placebo
+out/placebo.npy
+  P1 texture: strength 2.73 of the sharp plane 84, alike -0.00; mean light 816, sharp 256
+  P2 texture: strength 0.74 of the sharp plane 95, alike -0.26; mean light 1007, sharp 284
+  calm skin, noise against the baseline in ten cells: [0.76 0.93 1.   1.   0.63 0.93 1.   1.36 1.   1.  ]
+  ground, change of the mean in rings (R G B): 0-8: [0.781 0.582 0.313]; 8-16: [0.379 0.209 0.182]; 16-32: [0.057 0.022 0.062]; 32-64: [0.015 0.008 0.014]; 64-128: [0.018 0.006 0.009]; 128-999: [0. 0. 0.]
+  foreign light, all skin and judged cells: 14.613, 14.850 % (baseline 2.224, 2.071)
+  reach: 48.4 % of the values change by over 0.5 DN, 32.0 % by over 5, 73.81 % at all
+  P1 seam, 37 arcs of 16 px: step cure 29.5, sharp plane 0.7; beyond the sharp plane: mean 28.8, worst arc 1328.6 (baseline 124.5, 5185.8)
+  P2 seam, 22 arcs of 16 px: step cure 55.4, sharp plane 29.8; beyond the sharp plane: mean 25.7, worst arc 832.0 (baseline -24.4, 497.2)
+   {'texture P1': 'FAIL', 'texture P2': 'FAIL', 'calm skin': 'FAIL', 'ground': 'FAIL', 'foreign light': 'FAIL', 'seam P1': 'FAIL', 'seam P2': 'FAIL'}
+== cells.py c1 c2 c3 placebo
+judged cells 2095 lost in the plain default 422
+my-plain  held   5 of the lost | kept against the baseline by over 0.1: better  10, worse 463 | foreign 2.78 %, too dark 9.88 % | light off the plane by over 10 % in 0.500 of the cells | alike, median 0.944
+my-rule   held 134 of the lost | kept against the baseline by over 0.1: better   0, worse   0 | foreign 2.07 %, too dark 5.23 % | light off the plane by over 10 % in 0.257 of the cells | alike, median 0.982
+c1        held 177 of the lost | kept against the baseline by over 0.1: better 138, worse  16 | foreign 1.80 %, too dark 4.34 % | light off the plane by over 10 % in 0.184 of the cells | alike, median 0.996
+    worst cells (x, y, kept before, after, sharp plane): [(4344, 4264, 0.91, 0.47, 105), (4344, 4216, 0.73, 0.4, 104), (3528, 3112, 0.85, 0.62, 100), (4296, 4216, 0.77, 0.56, 104), (3672, 2920, 0.78, 0.6, 97), (4872, 4792, 0.97, 0.8, 102), (4824, 4840, 0.95, 0.79, 103), (4296, 3448, 0.93, 0.78, 97), (5064, 3448, 0.39, 0.24, 81), (4296, 4264, 1.0, 0.85, 105), (4920, 3400, 1.01, 0.88, 83), (4584, 3016, -0.0, -0.13, 58)]
+c2        held 231 of the lost | kept against the baseline by over 0.1: better 243, worse   2 | foreign 1.97 %, too dark 3.55 % | light off the plane by over 10 % in 0.152 of the cells | alike, median 0.997
+    worst cells (x, y, kept before, after, sharp plane): [(4056, 3640, -0.0, -0.19, 62), (3864, 3592, -0.17, -0.28, 86)]
+c3        held 301 of the lost | kept against the baseline by over 0.1: better 367, worse   5 | foreign 0.15 %, too dark 3.52 % | light off the plane by over 10 % in 0.100 of the cells | alike, median 1.002
+    worst cells (x, y, kept before, after, sharp plane): [(3816, 2776, 0.01, -0.23, 47), (4056, 3640, -0.0, -0.18, 62), (4968, 3016, -0.11, -0.23, 50), (4584, 3016, -0.0, -0.11, 58), (3864, 3592, -0.17, -0.28, 86)]
+placebo   held  57 of the lost | kept against the baseline by over 0.1: better  26, worse 1004 | foreign 14.85 %, too dark 5.01 % | light off the plane by over 10 % in 0.458 of the cells | alike, median 0.921
+    worst cells (x, y, kept before, after, sharp plane): [(4152, 4264, 1.39, 0.35, 110), (3816, 3352, 1.12, 0.09, 97), (4776, 4936, 0.99, -0.01, 104), (4008, 3064, 1.08, 0.1, 94), (5016, 4888, 1.01, 0.04, 102), (4728, 4936, 0.98, 0.01, 106), (4488, 4840, 1.05, 0.08, 106), (5400, 3592, 0.98, 0.02, 74), (5304, 3208, 1.15, 0.19, 62), (4728, 4888, 0.95, 0.01, 106), (4680, 4744, 1.0, 0.05, 106), (4248, 4648, 1.02, 0.09, 110)]
+c1
+    things of the baseline, in the cure, bright: 25355 spots that the sharp plane has too; lost over a tenth 2.0 %, over half 0.68 %
+    things of the baseline, in the cure, dark: 20576 spots that the sharp plane has too; lost over a tenth 1.6 %, over half 0.18 %
+    things of the cure, in the baseline, bright: 26456 spots that the sharp plane has too; lost over a tenth 15.6 %, over half 5.26 %
+    things of the cure, in the baseline, dark: 21077 spots that the sharp plane has too; lost over a tenth 11.3 %, over half 1.25 %
+c2
+    things of the baseline, in the cure, bright: 25355 spots that the sharp plane has too; lost over a tenth 0.7 %, over half 0.08 %
+    things of the baseline, in the cure, dark: 20576 spots that the sharp plane has too; lost over a tenth 0.7 %, over half 0.04 %
+    things of the cure, in the baseline, bright: 26902 spots that the sharp plane has too; lost over a tenth 15.8 %, over half 7.22 %
+    things of the cure, in the baseline, dark: 21336 spots that the sharp plane has too; lost over a tenth 12.7 %, over half 2.54 %
+c3
+    things of the baseline, in the cure, bright: 25355 spots that the sharp plane has too; lost over a tenth 1.4 %, over half 0.11 %
+    things of the baseline, in the cure, dark: 20576 spots that the sharp plane has too; lost over a tenth 1.9 %, over half 0.05 %
+    things of the cure, in the baseline, bright: 27377 spots that the sharp plane has too; lost over a tenth 20.7 %, over half 8.00 %
+    things of the cure, in the baseline, dark: 21428 spots that the sharp plane has too; lost over a tenth 14.5 %, over half 2.67 %
+placebo
+    things of the baseline, in the cure, bright: 25355 spots that the sharp plane has too; lost over a tenth 31.7 %, over half 19.73 %
+    things of the baseline, in the cure, dark: 20576 spots that the sharp plane has too; lost over a tenth 29.2 %, over half 16.28 %
+    things of the cure, in the baseline, bright: 21311 spots that the sharp plane has too; lost over a tenth 0.9 %, over half 0.53 %
+    things of the cure, in the baseline, dark: 17775 spots that the sharp plane has too; lost over a tenth 3.8 %, over half 1.28 %
+== noise2.py
+(3760, 4304) the two planes alike 0.96 | my-rule noise 1.30, detail 12.83, alike to planes 111 and 112: 0.96 0.93 | c2 noise 1.26, detail 14.25, alike to planes 111 and 112: 0.99 0.96 | c3 noise 1.18, detail 14.81, alike to planes 111 and 112: 1.00 0.96
+(4784, 4112) the two planes alike 0.97 | my-rule noise 1.17, detail 8.37, alike to planes 96 and 97: 0.98 0.94 | c2 noise 1.13, detail 8.91, alike to planes 96 and 97: 1.00 0.96 | c3 noise 0.99, detail 9.05, alike to planes 96 and 97: 1.00 0.96
+(3792, 3888) the two planes alike 0.98 | my-rule noise 1.46, detail 19.66, alike to planes 107 and 108: 1.00 0.97 | c2 noise 1.46, detail 19.66, alike to planes 107 and 108: 1.00 0.97 | c3 noise 1.24, detail 19.74, alike to planes 107 and 108: 1.00 0.97
+(3696, 3600) the two planes alike 0.98 | my-rule noise 1.07, detail 11.77, alike to planes 105 and 106: 1.00 0.98 | c2 noise 1.07, detail 11.77, alike to planes 105 and 106: 1.00 0.98 | c3 noise 1.04, detail 11.87, alike to planes 105 and 106: 1.00 0.98
+(3824, 3600) the two planes alike 0.91 | my-rule noise 1.44, detail 4.37, alike to planes 105 and 106: 0.89 0.79 | c2 noise 1.41, detail 6.56, alike to planes 105 and 106: 0.95 0.82 | c3 noise 1.26, detail 6.88, alike to planes 105 and 106: 0.96 0.83
+(5008, 3152) the two planes alike 0.81 | my-rule noise 1.75, detail 4.78, alike to planes 80 and 81: 0.77 0.45 | c2 noise 1.54, detail 4.80, alike to planes 80 and 81: 0.78 0.45 | c3 noise 0.94, detail 5.03, alike to planes 80 and 81: 0.86 0.55
+(5104, 3504) the two planes alike 0.97 | my-rule noise 0.85, detail 1.87, alike to planes 82 and 83: 0.47 0.48 | c2 noise 1.21, detail 14.00, alike to planes 82 and 83: 0.99 0.93 | c3 noise 1.21, detail 14.00, alike to planes 82 and 83: 0.99 0.93
+(3952, 3536) the two planes alike 0.97 | my-rule noise 2.95, detail 16.47, alike to planes 102 and 103: 0.28 0.29 | c2 noise 1.48, detail 26.37, alike to planes 102 and 103: 0.98 0.97 | c3 noise 1.48, detail 26.37, alike to planes 102 and 103: 0.98 0.97
+(4720, 4016) the two planes alike 0.98 | my-rule noise 1.05, detail 9.34, alike to planes 96 and 97: 1.00 0.99 | c2 noise 1.05, detail 9.34, alike to planes 96 and 97: 1.00 0.99 | c3 noise 1.08, detail 9.44, alike to planes 96 and 97: 1.00 0.99
+(3920, 4528) the two planes alike 0.98 | my-rule noise 1.29, detail 14.25, alike to planes 111 and 112: 1.00 0.99 | c2 noise 1.29, detail 14.25, alike to planes 111 and 112: 1.00 0.99 | c3 noise 1.15, detail 14.33, alike to planes 111 and 112: 1.00 0.99
+c2 added noise against the baseline, ten cells: [0.97 0.97 1.   1.   0.98 0.88 1.42 0.5  1.   1.  ]
+c3 added noise against the baseline, ten cells: [0.91 0.85 0.85 0.97 0.87 0.54 1.42 0.5  1.03 0.89]
+my-rule over all skin under 400 DN: added noise, median size 0.815, rms 1.824, 99.9 % 11.8
+c2 over all skin under 400 DN: added noise, median size 0.826, rms 1.817, 99.9 % 10.6
+c3 over all skin under 400 DN: added noise, median size 0.797, rms 1.639, 99.9 % 8.8
+== seam2.py
+the contour        baseline  3546 arcs: step beyond the sharp plane, mean -0.8 DN, median size 2.4, 90 % 16.0, 99 % 67.5
+the contour        cure 2    3546 arcs: step beyond the sharp plane, mean -0.2 DN, median size 1.8, 90 % 14.8, 99 % 61.6
+laid 40 px aside   baseline  3543 arcs: step beyond the sharp plane, mean -0.6 DN, median size 1.9, 90 % 16.7, 99 % 79.5
+laid 40 px aside   cure 2    3543 arcs: step beyond the sharp plane, mean -0.3 DN, median size 1.5, 90 % 12.5, 99 % 60.6
+== seam3.py
+all                  37 arcs: beyond the sharp plane, cure 2 mean 130.6 worst 5610.0 | baseline mean 124.5 worst 5185.8
+no px over 3000 DN   33 arcs: beyond the sharp plane, cure 2 mean -13.5 worst 207.8 | baseline mean -14.7 worst 207.7
+with glint           4 arcs: beyond the sharp plane, cure 2 mean 1319.5 worst 5610.0 | baseline mean 1272.8 worst 5185.8
+== after.py
+raw-plain P1 the unclamped sum: strength 0.85, alike 0.74, mean -1121 DN
+raw-plain P2 the unclamped sum: strength 0.56, alike 0.27, mean -112 DN
+raw-plain at 4950, 3580 green -1317
+raw-rule P1 the unclamped sum: strength 1.10, alike 0.55, mean -812 DN
+raw-rule P2 the unclamped sum: strength 0.57, alike 0.26, mean -101 DN
+raw-rule at 4950, 3580 green -1054
+planes in a group: median 3, 90 % 5, most 123; at the 32 px places under the mask (77 % of them): median 3
+planes that belong to some group under the mask: 131 of 131; share of all plane x place pairs needed: 2.2 %
+spread of the shares about their mean plane, planes: median 0.9, 90 % 1.3
+== where.py fix3
+P1 third 0 sharp      7    -18   -328  -1221   -459   1226    683    442 | 333
+        rule    -140   -358   -956  -1314   -383   1233    684    443 | -791
+        fixed   -121   -296   -723 | -478
+           16 px  63:0.30 65:0.22 83:0.14 62:0.11 84:0.08 85:0.08
+           32 px  82:0.23 83:0.23 84:0.14 85:0.14 81:0.11 77:0.04
+           64 px  82:0.23 83:0.22 81:0.18 85:0.15 84:0.15 86:0.04
+          128 px  82:0.26 83:0.24 84:0.18 85:0.17 81:0.10 86:0.04
+          256 px  82:0.19 83:0.17 84:0.13 85:0.12 81:0.10 86:0.09
+P1 third 1 sharp      0     -2    -22   -614  -1060    798    662    447 | 208
+        rule     -87   -283   -747   -859  -1042    803    663    448 | -1104
+        fixed    -55   -216   -446 | -704
+           16 px  83:0.36 85:0.28 84:0.28 82:0.05 86:0.03 87:0.00
+           32 px  83:0.27 82:0.26 85:0.24 84:0.23 86:0.00 81:0.00
+           64 px  83:0.27 82:0.21 84:0.20 85:0.20 86:0.11 87:0.02
+          128 px  82:0.26 83:0.24 84:0.18 85:0.17 81:0.10 86:0.04
+          256 px  82:0.19 83:0.17 84:0.13 85:0.12 81:0.10 86:0.09
+P1 third 2 sharp      8      8      2   -301  -1143    537    665    452 | 229
+        rule     -39   -235   -449   -402  -1146    541    666    454 | -610
+        fixed     -8   -117   -333 | -344
+           16 px  84:0.32 83:0.29 82:0.25 85:0.13 81:0.00 86:0.00
+           32 px  83:0.26 84:0.26 85:0.25 82:0.20 86:0.04 81:0.00
+           64 px  83:0.27 82:0.21 84:0.20 85:0.20 86:0.11 87:0.02
+          128 px  82:0.26 83:0.24 84:0.18 85:0.17 81:0.10 86:0.04
+          256 px  82:0.19 83:0.17 84:0.13 85:0.12 81:0.10 86:0.09
+P2 third 0 sharp     41    -69   -507    109    311    103   -187    484 | 285
+        rule    -146   -278   -559    110    310    102   -186    485 | -161
+        fixed    -14   -114   -509 | 185
+           16 px  94:0.47 95:0.47 96:0.05 93:0.01 92:0.00 97:0.00
+           32 px  95:0.29 94:0.26 97:0.21 96:0.18 92:0.03 93:0.03
+           64 px  95:0.34 94:0.33 96:0.23 93:0.07 92:0.03 97:0.00
+          128 px  97:0.23 95:0.22 94:0.22 96:0.20 93:0.10 92:0.04
+          256 px  98:0.12 97:0.12 96:0.12 99:0.12 95:0.10 94:0.10
+P2 third 1 sharp      3   -210   -494    220    335     99   -190    487 | 250
+        rule    -179   -375   -545    220    334     98   -190    489 | -147
+        fixed    -70   -242   -496 | 143
+           16 px  95:0.39 94:0.35 96:0.17 97:0.04 92:0.03 93:0.02
+           32 px  95:0.29 94:0.26 97:0.21 96:0.18 92:0.03 93:0.03
+           64 px  95:0.34 94:0.33 96:0.23 93:0.07 92:0.03 97:0.00
+          128 px  97:0.23 95:0.22 94:0.22 96:0.20 93:0.10 92:0.04
+          256 px  98:0.12 97:0.12 96:0.12 99:0.12 95:0.10 94:0.10
+P2 third 2 sharp     21      5   -419     26    278     83   -196    497 | 296
+        rule    -103   -200   -445     27    278     82   -195    498 | -58
+        fixed     17    -10   -420 | 277
+           16 px  95:0.39 94:0.35 96:0.17 97:0.04 92:0.03 93:0.02
+           32 px  95:0.29 94:0.26 97:0.21 96:0.18 92:0.03 93:0.03
+           64 px  95:0.33 94:0.32 96:0.22 97:0.07 93:0.05 92:0.00
+          128 px  97:0.23 95:0.22 94:0.22 96:0.20 93:0.10 92:0.04
+          256 px  98:0.12 97:0.12 96:0.12 99:0.12 95:0.10 94:0.10
+== where.py fix4
+P1 third 0 sharp      7    -18   -328  -1221   -459   1226    683    442 | 333
+        rule    -140   -358   -956  -1314   -383   1233    684    443 | -791
+        fixed     -1    -36   -394  -1255 | 291
+           16 px  63:0.30 65:0.22 83:0.14 62:0.11 84:0.08 85:0.08
+           32 px  82:0.23 83:0.23 84:0.14 85:0.14 81:0.11 77:0.04
+           64 px  82:0.23 83:0.22 81:0.18 85:0.15 84:0.15 86:0.04
+          128 px  82:0.26 83:0.24 84:0.18 85:0.17 81:0.10 86:0.04
+          256 px  82:0.19 83:0.17 84:0.13 85:0.12 81:0.10 86:0.09
+P1 third 1 sharp      0     -2    -22   -614  -1060    798    662    447 | 208
+        rule     -87   -283   -747   -859  -1042    803    663    448 | -1104
+        fixed     -0     -7    -25   -632 | 209
+           16 px  83:0.36 85:0.28 84:0.28 82:0.05 86:0.03 87:0.00
+           32 px  83:0.27 82:0.26 85:0.24 84:0.23 86:0.00 81:0.00
+           64 px  83:0.27 82:0.21 84:0.20 85:0.20 86:0.11 87:0.02
+          128 px  82:0.26 83:0.24 84:0.18 85:0.17 81:0.10 86:0.04
+          256 px  82:0.19 83:0.17 84:0.13 85:0.12 81:0.10 86:0.09
+P1 third 2 sharp      8      8      2   -301  -1143    537    665    452 | 229
+        rule     -39   -235   -449   -402  -1146    541    666    454 | -610
+        fixed      7      8      1   -300 | 232
+           16 px  84:0.32 83:0.29 82:0.25 85:0.13 81:0.00 86:0.00
+           32 px  83:0.26 84:0.26 85:0.25 82:0.20 86:0.04 81:0.00
+           64 px  83:0.27 82:0.21 84:0.20 85:0.20 86:0.11 87:0.02
+          128 px  82:0.26 83:0.24 84:0.18 85:0.17 81:0.10 86:0.04
+          256 px  82:0.19 83:0.17 84:0.13 85:0.12 81:0.10 86:0.09
+P2 third 0 sharp     41    -69   -507    109    311    103   -187    484 | 285
+        rule    -146   -278   -559    110    310    102   -186    485 | -161
+        fixed     32    -72   -509    108 | 272
+           16 px  94:0.47 95:0.47 96:0.05 93:0.01 92:0.00 97:0.00
+           32 px  95:0.29 94:0.26 97:0.21 96:0.18 92:0.03 93:0.03
+           64 px  95:0.34 94:0.33 96:0.23 93:0.07 92:0.03 97:0.00
+          128 px  97:0.23 95:0.22 94:0.22 96:0.20 93:0.10 92:0.04
+          256 px  98:0.12 97:0.12 96:0.12 99:0.12 95:0.10 94:0.10
+P2 third 1 sharp      3   -210   -494    220    335     99   -190    487 | 250
+        rule    -179   -375   -545    220    334     98   -190    489 | -147
+        fixed    -19   -217   -496    219 | 220
+           16 px  95:0.39 94:0.35 96:0.17 97:0.04 92:0.03 93:0.02
+           32 px  95:0.29 94:0.26 97:0.21 96:0.18 92:0.03 93:0.03
+           64 px  95:0.34 94:0.33 96:0.23 93:0.07 92:0.03 97:0.00
+          128 px  97:0.23 95:0.22 94:0.22 96:0.20 93:0.10 92:0.04
+          256 px  98:0.12 97:0.12 96:0.12 99:0.12 95:0.10 94:0.10
+P2 third 2 sharp     21      5   -419     26    278     83   -196    497 | 296
+        rule    -103   -200   -445     27    278     82   -195    498 | -58
+        fixed     18      0   -419     25 | 287
+           16 px  95:0.39 94:0.35 96:0.17 97:0.04 92:0.03 93:0.02
+           32 px  95:0.29 94:0.26 97:0.21 96:0.18 92:0.03 93:0.03
+           64 px  95:0.33 94:0.32 96:0.22 97:0.07 93:0.05 92:0.00
+          128 px  97:0.23 95:0.22 94:0.22 96:0.20 93:0.10 92:0.04
+          256 px  98:0.12 97:0.12 96:0.12 99:0.12 95:0.10 94:0.10
+== calls.py
+rule P1 
+At 4950, 3580 the finest detail is in plane 84.
+Detail of 2 px: most from plane 46, 38 planes from the sharp one, with 41% of the weight.
+Detail of 4 px: most from plane 50, 34 planes from the sharp one, with 41% of the weight.
+Detail of 8 px: most from plane 49, 35 planes from the sharp one, with 57% of the weight.
+Detail of 16 px: most from plane 83, 1 plane from the sharp one, with 36% of the weight.
+Detail of 32 to 256 px: most from plane 82, 2 planes from the sharp one, with 19% to 26% of the weight.
+In every colour the sum of these fell below every plane, so the lower clamp wrote the darkest plane's value: a flat fill.
+The merge: 25.0, 63.0, 29.0 DN. The sharp plane: 28.0, 64.0, 29.0 DN.
+What the engine refused when this window was filled is not known.
+What came after the merge (glints, restoration, Develop) is not told here yet. 
+
+rule P2 
+At 4587, 3810 the finest detail is in plane 82.
+Detail of 2 px: most from plane 83, 1 plane from the sharp one, with 66% of the weight.
+Detail of 4 px: most from plane 88, 6 planes from the sharp one, with 32% of the weight.
+Detail of 8 px: most from plane 87, 5 planes from the sharp one, with 30% of the weight.
+Detail of 16 px: most from plane 94, 12 planes from the sharp one, with 47% of the weight.
+Detail of 32 to 64 px: most from plane 95, 13 planes from the sharp one, with 34% to 39% of the weight.
+Detail of 128 px: most from plane 97, 15 planes from the sharp one, with 23% of the weight.
+Detail of 256 px: most from plane 98, 16 planes from the sharp one, with 12% of the weight.
+In every colour the sum of these fell below every plane, so the lower clamp wrote the darkest plane's value: a flat fill.
+The merge: 62.0, 229.0, 85.0 DN. The sharp plane: 106.0, 414.0, 198.0 DN.
+What the engine refused when this window was filled is not known.
+What came after the merge (glints, restoration, Develop) is not told here yet. 
+
+rule P1 written by, 16 px round it: {'the weights': 0.0, 'the average of all': 0.0, 'the lower clamp': 1.0, 'the upper clamp': 0.0}
+rule P1 written by, 24 px round it: {'the weights': 0.013, 'the average of all': 0.0, 'the lower clamp': 0.987, 'the upper clamp': 0.0}
+rule P1 written by, 36 px round it: {'the weights': 0.062, 'the average of all': 0.0, 'the lower clamp': 0.938, 'the upper clamp': 0.0}
+rule P2 written by, 16 px round it: {'the weights': 0.02, 'the average of all': 0.0, 'the lower clamp': 0.98, 'the upper clamp': 0.0}
+rule P2 written by, 24 px round it: {'the weights': 0.1, 'the average of all': 0.0, 'the lower clamp': 0.9, 'the upper clamp': 0.0}
+rule P2 written by, 36 px round it: {'the weights': 0.243, 'the average of all': 0.0, 'the lower clamp': 0.757, 'the upper clamp': 0.0}
+rule the whole wide window: {'the weights': 0.77, 'the average of all': 0.0, 'the lower clamp': 0.23, 'the upper clamp': 0.0}
+rule the replica against this fold: wide max 1.473 p99.9 0.4531, middle max 0.220 p99.9 0.1779; plus: fold against the kept whole render, middle max 9851.660
+plain P1 
+At 4950, 3580 the finest detail is in plane 84.
+Detail of 2 px: most from plane 46, 38 planes from the sharp one, with 41% of the weight.
+Detail of 4 px: most from plane 50, 34 planes from the sharp one, with 41% of the weight.
+Detail of 8 px: most from plane 54, 30 planes from the sharp one, with 27% of the weight.
+Detail of 16 px: most from plane 51, 33 planes from the sharp one, with 11% of the weight.
+Detail of 32 to 64 px: most from plane 81, 3 planes from the sharp one, with 10% to 11% of the weight.
+Detail of 128 to 256 px: most from plane 80, 4 planes from the sharp one, with 10% of the weight.
+In every colour the sum of these fell below every plane, so the lower clamp wrote the darkest plane's value: a flat fill.
+The merge: 25.0, 63.0, 29.0 DN. The sharp plane: 28.0, 64.0, 29.0 DN.
+What the engine refused when this window was filled is not known.
+What came after the merge (glints, restoration, Develop) is not told here yet. 
+
+plain P2 
+At 4587, 3810 the finest detail is in plane 82.
+Detail of 2 px: most from plane 83, 1 plane from the sharp one, with 66% of the weight.
+Detail of 4 to 8 px: most from plane 88, 6 planes from the sharp one, with 17% to 32% of the weight.
+Detail of 16 px: most from plane 94, 12 planes from the sharp one, with 28% of the weight.
+Detail of 32 to 64 px: most from plane 95, 13 planes from the sharp one, with 18% to 28% of the weight.
+Detail of 128 px: most from plane 97, 15 planes from the sharp one, with 12% of the weight.
+Detail of 256 px: most from plane 98, 16 planes from the sharp one, with 8% of the weight.
+In every colour the sum of these fell below every plane, so the lower clamp wrote the darkest plane's value: a flat fill.
+The merge: 62.0, 229.0, 85.0 DN. The sharp plane: 106.0, 414.0, 198.0 DN.
+What the engine refused when this window was filled is not known.
+What came after the merge (glints, restoration, Develop) is not told here yet. 
+
+plain P1 written by, 16 px round it: {'the weights': 0.0, 'the average of all': 0.0, 'the lower clamp': 1.0, 'the upper clamp': 0.0}
+plain P1 written by, 24 px round it: {'the weights': 0.0, 'the average of all': 0.0, 'the lower clamp': 1.0, 'the upper clamp': 0.0}
+plain P1 written by, 36 px round it: {'the weights': 0.001, 'the average of all': 0.0, 'the lower clamp': 0.999, 'the upper clamp': 0.0}
+plain P2 written by, 16 px round it: {'the weights': 0.008, 'the average of all': 0.0, 'the lower clamp': 0.992, 'the upper clamp': 0.0}
+plain P2 written by, 24 px round it: {'the weights': 0.079, 'the average of all': 0.0, 'the lower clamp': 0.921, 'the upper clamp': 0.0}
+plain P2 written by, 36 px round it: {'the weights': 0.131, 'the average of all': 0.0, 'the lower clamp': 0.869, 'the upper clamp': 0.0}
+plain the whole wide window: {'the weights': 0.609, 'the average of all': 0.0, 'the lower clamp': 0.39, 'the upper clamp': 0.001}
+plain the replica against this fold: wide max 10.750 p99.9 5.6250, middle max 3.877 p99.9 2.3861; plus: fold against the kept whole render, middle max 0.125
+== unclamped.py
+unclamped, engine against replica: median 0.0000, 99 % 0.087, max 1.5 DN
+P1 mean green over the disc, engine -812, replica -812
+P2 mean green over the disc, engine -101, replica -101
+at 4950, 3580 the engine [  -43.4752655  -1054.19775391  -358.41400146] replica [  -43.47531891 -1054.19677734  -358.41455078]

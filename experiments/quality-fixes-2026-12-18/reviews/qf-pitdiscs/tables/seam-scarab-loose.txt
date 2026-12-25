@@ -1,0 +1,1 @@
+the whole window, reference cure 3: 728 arcs, 465 dropped for a glint | cure    0.0 % median,   5.5 % at 90 % PASS | today along the same edge    0.0 % median,   9.3 % at 90 % PASS | the same edge moved 8 px in and out 0.0 %, 3.1 % | MUST FAIL, 8 % added inside:    8.0 % median,  11.6 % at 90 % FAIL | median size of a step: cure 0.9 %, today 1.7 %, edge moved 0.4 %

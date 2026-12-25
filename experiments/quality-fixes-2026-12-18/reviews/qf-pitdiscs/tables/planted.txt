@@ -1,0 +1,4 @@
+replica against the whole render: middle place max 14826.000 p99.9 7579.0000; at 300 px in max 14836.000 p99.9 435.6097
+c2 mask over .5: 30.2 %
+c3 mask over .5: 100.0 %
+by5 mask over .5: 30.2 %

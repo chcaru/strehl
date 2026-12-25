@@ -1,0 +1,81 @@
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+dragonfly:rule kept (4344, 2478, 3) 151
+gains [8.89801423e-01 5.29227682e-02 1.00639683e-02 2.37311116e-03
+ 5.79830123e-04 1.46633238e-04 3.48270878e-05 3.89802090e-05] [1.067726969718933, 0.05093153938651085, 0.010266396217048168, 0.0024611863773316145]
+first 0
+first 20
+first 40
+first 60
+first 80
+first 100
+first 120
+first 140
+merge 0
+merge 40
+merge 80
+merge 120
+replica against the whole render: middle place max 7.759 p99.9 4.1440; at 300 px in max 132.249 p99.9 26.9561
+merge 0
+merge 40
+merge 80
+merge 120
+prep done
+all values: median 0.0000, 99 % 0.064, 99.9 % 0.323, largest 1.84 DN; share off by over 5 % of the light and 1 DN: 0.000000
+    eu, mu = np.load(r.G / 'engine-rule-unclamped.npz')['light'], r.upright(w, np.load(r.G / 'out/raw-rule.npy')); du = np.abs(eu - mu); print('before the clamp: median %.4f, 99 %% %.3f, largest %.2f DN' % (np.median(du), np.quantile(du[::2, 1::2], .99), du.max()))
+size 3
+size 2
+size 1
+size 0
+Q1 acts on 0.327 of the sites, wholly on 0.037
+today: 4024 blocks judged, 195 fail, 171 flat; foreign light 0.960 1.043 %; ground 0 px; 1250 cells of 48
+v-Q1       flat blocks mended 0.53, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.000 DN | foreign 1.032 1.134 % | kept grain over 0.1: up 55 down 2 | changed by over 0.5 DN 44.4 %, over 5 DN 9.2 %
+dragonfly ground under 12 DN: 0 px
+  v-Q1     worst colour by ring [0. 0. 0. 0. 0. 0.] worst 0.000 PASS | red [0. 0. 0. 0.] green [0. 0. 0. 0.] blue [0. 0. 0. 0.]
+Q3 acts on 0.327 of the sites, wholly on 0.036
+today: 4024 blocks judged, 195 fail, 171 flat; foreign light 0.960 1.043 %; ground 0 px; 1250 cells of 48
+v-Q3       flat blocks mended 0.52, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.000 DN | foreign 1.049 1.154 % | kept grain over 0.1: up 56 down 0 | changed by over 0.5 DN 44.4 %, over 5 DN 9.1 %
+dragonfly ground under 12 DN: 0 px
+  v-Q3     worst colour by ring [0. 0. 0. 0. 0. 0.] worst 0.000 PASS | red [0. 0. 0. 0.] green [0. 0. 0. 0.] blue [0. 0. 0. 0.]
+dragonfly v-Q1 over 3 % of the light in 0.06 % of the places, 99 % 0.0138
+dragonfly v-Q3 over 3 % of the light in 0.06 % of the places, 99 % 0.0138
+dragonfly my-rule over 3 % of the light in 0.52 % of the places, 99 % 0.0249
+the plane named at 32 px itself: over 3 % in 1.20 %, 99 % 0.0317
+the mean of every sixth plane: over 3 % in 0.00 %
+dragonfly rims of glints: 130280 px
+  my-rule   torn px 1.347 % of the rims, 1755
+  v-Q1      torn px 1.325 % of the rims, 1726
+  v-Q3      torn px 1.283 % of the rims, 1671
+  worst for v-Q1 (x, y, torn px more than today in 25 px): [(2715, 3151, 31), (2633, 5144, 23), (3144, 3749, 21), (2685, 2630, 12), (2656, 2923, 12), (2666, 2786, 10)]
+  worst for v-Q3 (x, y, torn px more than today in 25 px): [(2633, 5144, 22), (2716, 3151, 16), (3138, 3747, 14), (2679, 2655, 11), (2659, 2866, 9), (2733, 3222, 9)]
+  plane 20 alone, own glints: 0.000 %
+  plane 44 alone, own glints: 0.002 %
+  plane 68 alone, own glints: 0.581 %
+  plane 92 alone, own glints: 0.048 %
+  plane 116 alone, own glints: 0.058 %
+  plane 140 alone, own glints: 0.000 %
+note: the reference is the kept levels of the form, gate and all
+seed 0
+seed 1
+dragonfly lit skin where cure 2 acts none
+dragonfly Y0, all lit skin (3303360 px): over today median 0.973, 95 % 1.01 | in DN median 4.43, today 4.58, one sharp plane 8.25 | over one sharp plane by 2 % in 0.7 % (today 1.8 %) | the clamp writes 21 % of them, today 25
+dragonfly DARK where cure 2 acts none
+dragonfly DARK where this form acts none
+dragonfly all DARK none
+dragonfly lit skin where cure 2 acts none
+dragonfly MUST FAIL: two finest sizes x 1.5, all lit skin (3303360 px): over today median 0.978, 95 % 1.45 | in DN median 4.61, today 4.58, one sharp plane 8.25 | over one sharp plane by 2 % in 2.0 % (today 1.8 %) | the clamp writes 0 % of them, today 25
+dragonfly DARK where cure 2 acts none
+dragonfly DARK where this form acts none
+dragonfly all DARK none
+seed 0
+seed 1
+dragonfly lit skin where cure 2 acts none
+dragonfly Y3, all lit skin (3303360 px): over today median 0.973, 95 % 1.01 | in DN median 4.43, today 4.58, one sharp plane 8.25 | over one sharp plane by 2 % in 0.7 % (today 1.8 %) | the clamp writes 21 % of them, today 25
+dragonfly DARK where cure 2 acts none
+dragonfly DARK where this form acts none
+dragonfly all DARK none
+dragonfly lit skin where cure 2 acts none
+dragonfly MUST FAIL: two finest sizes x 1.5, all lit skin (3303360 px): over today median 0.978, 95 % 1.45 | in DN median 4.61, today 4.58, one sharp plane 8.25 | over one sharp plane by 2 % in 2.1 % (today 1.8 %) | the clamp writes 0 % of them, today 25
+dragonfly DARK where cure 2 acts none
+dragonfly DARK where this form acts none
+dragonfly all DARK none
+finished

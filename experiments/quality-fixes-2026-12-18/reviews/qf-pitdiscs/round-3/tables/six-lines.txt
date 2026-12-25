@@ -1,0 +1,76 @@
+scarab glints 672, halo px 631968
+  today                  carried by 433 of 672 glints (64 %); over 4 % of the light in 10.30 % of the halo px, 99 % 0.105
+  Q1                     carried by 338 of 672 glints (50 %); over 4 % of the light in 7.83 % of the halo px, 99 % 0.078
+  only 2 px from Q1      carried by 361 of 672 glints (54 %); over 4 % of the light in 8.22 % of the halo px, 99 % 0.082
+  Q1 without 2 px        carried by 390 of 672 glints (58 %); over 4 % of the light in 7.51 % of the halo px, 99 % 0.100
+  only 4 px from Q1      carried by 422 of 672 glints (63 %); over 4 % of the light in 9.49 % of the halo px, 99 % 0.099
+  Q1 without 4 px        carried by 346 of 672 glints (51 %); over 4 % of the light in 7.48 % of the halo px, 99 % 0.083
+  only 8 px from Q1      carried by 434 of 672 glints (65 %); over 4 % of the light in 10.61 % of the halo px, 99 % 0.111
+  Q1 without 8 px        carried by 337 of 672 glints (50 %); over 4 % of the light in 7.99 % of the halo px, 99 % 0.081
+  only 16 px from Q1     carried by 428 of 672 glints (64 %); over 4 % of the light in 9.86 % of the halo px, 99 % 0.106
+  Q1 without 16 px       carried by 377 of 672 glints (56 %); over 4 % of the light in 12.75 % of the halo px, 99 % 0.103
+  Q1, light channels only carried by 452 of 672 glints (67 %); over 4 % of the light in 11.26 % of the halo px, 99 % 0.103
+  Q1, site differences only carried by 322 of 672 glints (48 %); over 4 % of the light in 6.56 % of the halo px, 99 % 0.079
+  Q1, no site differences carried by  81 of 672 glints (12 %); over 4 % of the light in 1.21 % of the halo px, 99 % 0.042
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-Q1       flat blocks mended 0.65, blocks that pass today and now fail 7 (0.64 %) | ground worst ring 0.005 DN | foreign 0.356 0.427 % | kept grain over 0.1: up 287 down 3 | changed by over 0.5 DN 48.9 %, over 5 DN 28.8 %
+v-Q3       flat blocks mended 0.57, blocks that pass today and now fail 5 (0.46 %) | ground worst ring 0.005 DN | foreign 0.398 0.485 % | kept grain over 0.1: up 264 down 2 | changed by over 0.5 DN 48.7 %, over 5 DN 28.7 %
+scarab ground under 12 DN: 321405 px
+  v-Q1     worst colour by ring [ 0.002  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.002 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+  v-Q3     worst colour by ring [ 0.001  0.001 -0.    -0.001 -0.001 -0.   ] worst 0.001 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0.  0. -0. -0.]
+    with contextlib.redirect_stdout(io.StringIO()): import comb as q
+    H, W = ok.shape; pics = {'today': g('my-rule'), 'cure 2': g('v-c2'), 'cure 3': g('v-c3'), 'sharp plane, by two picks': z['refl']}; L = cv2.GaussianBlur(pics['today'], (0, 0), 3)[:H, :W]; hot = cv2.dilate(pics['today'], np.ones((25, 25)))[:H, :W] > 6 * np.maximum(L, 5); k = ok & m[:H, :W] & ~hot & (L > 20)
+    g = lambda n: np.load(r.G / f'out/{n}.npy')[..., 1].astype(np.float32); z = np.load(r.G / 'out/blocks.npz'); m = np.load(r.G / 'out/v-c2-mask.npy') > .5; ok = np.kron(b.usable(z), np.ones((24, 24), bool)); w = r.window()
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+scarab rims of glints: 435371 px
+  my-rule   torn px 4.946 % of the rims, 21532
+  v-Q1      torn px 4.635 % of the rims, 20180
+  v-Q3      torn px 4.457 % of the rims, 19404
+  plane 20 alone, own glints: 0.000 %
+  plane 44 alone, own glints: 0.000 %
+  plane 68 alone, own glints: 0.000 %
+  plane 92 alone, own glints: 0.011 %
+  plane 116 alone, own glints: 1.617 %
+  plane 140 alone, own glints: 4.378 %
+  plane 164 alone, own glints: 0.033 %
+scarab 340 things; today holds over half of the height of 269 (0.79); cure 2 acts at 0.72 of them
+  v-Q1       all            of the  269 that today holds: lose over a tenth of today 0.007, over half 0.000 | of own plane, median: today 0.87, cure 0.94 | of the 71 that today lacks, now held 0.42
+  v-Q1       the 40 by lot  of the   28 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.94 | of the 12 that today lacks, now held 0.42
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(5043, 5489, 133, 122, 71, 61, 53), (3918, 5157, 146, 138, 5710, 3889, 3440), (5054, 5467, 130, 122, 144, 146, 136), (4540, 4850, 124, 114, 277, 288, 268), (4570, 4907, 122, 114, 424, 466, 436), (4663, 4940, 117, 106, 103, 105, 99), (4237, 5289, 137, 129, 173, 174, 167), (4161, 5426, 137, 125, 130, 127, 123)]
+  v-Q3       all            of the  269 that today holds: lose over a tenth of today 0.007, over half 0.000 | of own plane, median: today 0.87, cure 0.94 | of the 71 that today lacks, now held 0.42
+  v-Q3       the 40 by lot  of the   28 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.94 | of the 12 that today lacks, now held 0.42
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(5043, 5489, 133, 122, 71, 61, 53), (3918, 5157, 146, 138, 5710, 3889, 3435), (5054, 5467, 130, 122, 144, 146, 136), (4540, 4850, 124, 114, 277, 288, 268), (4570, 4907, 122, 114, 424, 466, 436), (4663, 4940, 117, 106, 103, 105, 99), (4237, 5289, 137, 129, 173, 174, 167), (4161, 5426, 137, 125, 130, 127, 123)]
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-Q1       P1 0.99 0.98 P2 0.95 0.98 | flat blocks mended 0.80, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.002 DN | foreign 2.199 2.046 % | kept grain over 0.1: up 184 down 1 | changed by over 0.5 DN 32.2 %, over 5 DN 9.1 %
+v-Q3       P1 0.99 0.97 P2 0.96 0.98 | flat blocks mended 0.79, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.002 DN | foreign 2.192 2.041 % | kept grain over 0.1: up 173 down 1 | changed by over 0.5 DN 32.1 %, over 5 DN 9.1 %
+beetle ground under 12 DN: 237115 px
+  v-Q1     worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+  v-Q3     worst colour by ring [ 0.012  0.006 -0.001 -0.001 -0.001 -0.001] worst 0.012 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.01  0.   -0.   -0.  ] blue [ 0.01  0.01  0.   -0.  ]
+    with contextlib.redirect_stdout(io.StringIO()): import comb as q
+    H, W = ok.shape; pics = {'today': g('my-rule'), 'cure 2': g('v-c2'), 'cure 3': g('v-c3'), 'sharp plane, by two picks': z['refl']}; L = cv2.GaussianBlur(pics['today'], (0, 0), 3)[:H, :W]; hot = cv2.dilate(pics['today'], np.ones((25, 25)))[:H, :W] > 6 * np.maximum(L, 5); k = ok & m[:H, :W] & ~hot & (L > 20)
+    g = lambda n: np.load(r.G / f'out/{n}.npy')[..., 1].astype(np.float32); z = np.load(r.G / 'out/blocks.npz'); m = np.load(r.G / 'out/v-c2-mask.npy') > .5; ok = np.kron(b.usable(z), np.ones((24, 24), bool)); w = r.window()
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+beetle rims of glints: 224777 px
+  my-rule   torn px 2.938 % of the rims, 6603
+  v-Q1      torn px 2.451 % of the rims, 5509
+  v-Q3      torn px 2.488 % of the rims, 5593
+  plane 20 alone, own glints: 0.000 %
+  plane 44 alone, own glints: 0.000 %
+  plane 68 alone, own glints: 0.039 %
+  plane 92 alone, own glints: 0.285 %
+  plane 116 alone, own glints: 0.150 %
+beetle 34 things; today holds over half of the height of 17 (0.50); cure 2 acts at 0.24 of them
+  v-Q1       all            of the   17 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.91 | of the 17 that today lacks, now held 0.06
+  v-Q1       the 40 by lot  of the   17 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.91 | of the 17 that today lacks, now held 0.06
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(3490, 3520, 113, 105, 9, 5, 4), (3581, 3985, 100, 109, 19, 13, 13), (5251, 3268, 73, 65, 27, 27, 27), (5211, 3086, 68, 15, 18, 16, 16), (5332, 3122, 19, 63, 52, 50, 49), (5280, 3076, 62, 17, 109, 103, 103), (5250, 3276, 73, 65, 33, 32, 32), (5207, 3033, 65, 16, 24, 21, 21)]
+  v-Q3       all            of the   17 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.91 | of the 17 that today lacks, now held 0.06
+  v-Q3       the 40 by lot  of the   17 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.91 | of the 17 that today lacks, now held 0.06
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(3490, 3520, 113, 105, 9, 5, 4), (3581, 3985, 100, 109, 19, 13, 13), (5251, 3268, 73, 65, 27, 27, 27), (5211, 3086, 68, 15, 18, 16, 16), (5332, 3122, 19, 63, 52, 50, 49), (5280, 3076, 62, 17, 109, 103, 103), (5250, 3276, 73, 65, 33, 32, 32), (5207, 3033, 65, 16, 24, 21, 21)]
+scarab their merge against the engine's fold: half within 0.00000 DN, 99 % within 0.001, farthest 0.06
+scarab my merge against the engine's fold: half within 0.00005 DN, 99 % within 0.159, farthest 1.47
+scarab 16 px: nobody let in at 0.178 of the samples
+scarab 8 px: nobody let in at 0.213 of the samples
+scarab 4 px: nobody let in at 0.261 of the samples
+scarab 2 px: nobody let in at 0.262 of the samples
+scarab Y0 their way against mine: half within 0.00128 DN, 99 % within 0.245, farthest 37.73 | where the form moves over 0.5 DN: half within 0.0189, 99 % within 0.502; the form moves half of those by 10.66 or more
+finishedB

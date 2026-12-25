@@ -1,0 +1,18 @@
+P1rim 33 planes left
+P1lot 33 planes left
+P2rim 77 planes left
+P2other 77 planes left
+plant 0
+plant 30
+plant 60
+plant 90
+plant 120
+P1rim:rule:card kept (2592, 2592, 3) 33
+P1lot:rule:card kept (2592, 2592, 3) 33
+P2rim:rule:card kept (2592, 2592, 3) 77
+P2other:rule:card kept (2592, 2592, 3) 77
+P1rim:rule:unclamped:card kept (2592, 2592, 3) 33
+planted:rule kept (2592, 2592, 3) 131
+planted:rule:unclamped:card kept (2592, 2592, 3) 131
+P2b 68 planes left
+P2b:rule:card kept (2592, 2592, 3) 68

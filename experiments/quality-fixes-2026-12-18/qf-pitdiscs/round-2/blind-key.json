@@ -1,0 +1,146 @@
+[
+ {
+  "row": 1,
+  "window": "beetle",
+  "kind": "good skin",
+  "x": 4740,
+  "y": 3388,
+  "left": "U1",
+  "right": "today"
+ },
+ {
+  "row": 2,
+  "window": "planted",
+  "kind": "made hair",
+  "x": 828,
+  "y": 1620,
+  "left": "U1",
+  "right": "today"
+ },
+ {
+  "row": 3,
+  "window": "scarab",
+  "kind": "glint",
+  "x": 4076,
+  "y": 4408,
+  "left": "U1",
+  "right": "today"
+ },
+ {
+  "row": 4,
+  "window": "planted",
+  "kind": "made hair",
+  "x": 756,
+  "y": 1380,
+  "left": "U1",
+  "right": "today"
+ },
+ {
+  "row": 5,
+  "window": "beetle",
+  "kind": "pit",
+  "x": 4764,
+  "y": 3196,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 6,
+  "window": "beetle",
+  "kind": "ground",
+  "x": 5508,
+  "y": 2716,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 7,
+  "window": "beetle",
+  "kind": "pit",
+  "x": 5172,
+  "y": 3340,
+  "left": "U1",
+  "right": "today"
+ },
+ {
+  "row": 8,
+  "window": "scarab",
+  "kind": "glint",
+  "x": 4364,
+  "y": 4336,
+  "left": "U1",
+  "right": "today"
+ },
+ {
+  "row": 9,
+  "window": "beetle",
+  "kind": "flat floor without a far winner",
+  "x": 4620,
+  "y": 3268,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 10,
+  "window": "beetle",
+  "kind": "glint",
+  "x": 4644,
+  "y": 4684,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 11,
+  "window": "scarab",
+  "kind": "flat floor without a far winner",
+  "x": 4196,
+  "y": 4864,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 12,
+  "window": "scarab",
+  "kind": "glint",
+  "x": 3932,
+  "y": 5488,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 13,
+  "window": "scarab",
+  "kind": "good skin",
+  "x": 4988,
+  "y": 5032,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 14,
+  "window": "scarab",
+  "kind": "pit",
+  "x": 4700,
+  "y": 5080,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 15,
+  "window": "beetle",
+  "kind": "real hair",
+  "x": 5244,
+  "y": 3268,
+  "left": "today",
+  "right": "U1"
+ },
+ {
+  "row": 16,
+  "window": "scarab",
+  "kind": "real hair",
+  "x": 4388,
+  "y": 5176,
+  "left": "U1",
+  "right": "today"
+ }
+]

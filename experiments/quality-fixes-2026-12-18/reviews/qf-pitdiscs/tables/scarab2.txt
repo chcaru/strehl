@@ -1,0 +1,21 @@
+by6 mask over .5: 67.0 %
+by5f5 mask over .5: 67.0 %
+by6f5 mask over .5: 67.0 %
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.632 %; ground 348 px; 871 cells of 48
+v-by5      flat blocks mended 0.68, blocks that pass today and now fail 5 (0.46 %) | ground worst ring 0.182 DN | foreign 0.609 0.778 % | kept grain over 0.1: up 273 down 5 | changed by over 0.5 DN 49.0 %, over 5 DN 32.7 %
+v-by6      flat blocks mended 0.52, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.088 DN | foreign 0.641 0.871 % | kept grain over 0.1: up 236 down 13 | changed by over 0.5 DN 47.1 %, over 5 DN 29.8 %
+v-by5f5    flat blocks mended 0.68, blocks that pass today and now fail 5 (0.46 %) | ground worst ring 0.697 DN | foreign 0.602 0.776 % | kept grain over 0.1: up 272 down 5 | changed by over 0.5 DN 50.0 %, over 5 DN 32.9 %
+v-by6f5    flat blocks mended 0.52, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.569 DN | foreign 0.610 0.812 % | kept grain over 0.1: up 235 down 13 | changed by over 0.5 DN 50.8 %, over 5 DN 30.5 %
+py\hairs.py:10: RuntimeWarning: overflow encountered in cast
+  v = np.ascontiguousarray(w.planes[k][..., 1]); g4 = G(v, 4); h = G(v, 1) - g4; m = h > top; top[m], at[m], lit[m], base[m] = h[m], k, v[m], g4[m]; low = np.minimum(low, g4); q = h[:h.shape[0] // 2 * 2, :h.shape[1] // 2 * 2]; H[k] = np.maximum(np.maximum(q[::2, ::2], q[1::2, ::2]), np.maximum(q[::2, 1::2], q[1::2, 1::2]))
+scarab thin things 8 or more planes from the one named at 32 px: 340 | nearer (lower plane number): 60
+scarab 340 things; today holds over half of the height of 269 (0.79); cure 2 acts at 0.72 of them
+  v-c2       all            of the  269 that today holds: lose over a tenth of today 0.045, over half 0.000 | of own plane, median: today 0.87, cure 0.92 | of the 71 that today lacks, now held 0.39
+  v-c2       the 40 by lot  of the   28 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.92 | of the 12 that today lacks, now held 0.42
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(3932, 4989, 146, 136, 276, 325, 240), (4001, 4931, 144, 132, 426, 344, 276), (4161, 5426, 137, 125, 130, 127, 102), (4097, 4735, 141, 132, 886, 843, 696), (5043, 5489, 133, 122, 71, 61, 50), (4090, 4737, 140, 132, 620, 584, 499), (3918, 5157, 146, 138, 5710, 3889, 3382), (4296, 4877, 132, 124, 1263, 910, 796)]
+  v-c3       all            of the  269 that today holds: lose over a tenth of today 0.056, over half 0.000 | of own plane, median: today 0.87, cure 0.92 | of the 71 that today lacks, now held 0.39
+  v-c3       the 40 by lot  of the   28 that today holds: lose over a tenth of today 0.000, over half 0.000 | of own plane, median: today 0.91, cure 0.92 | of the 12 that today lacks, now held 0.42
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(3932, 4989, 146, 136, 276, 325, 240), (5043, 5489, 133, 122, 71, 61, 46), (3932, 5354, 144, 135, 2620, 2510, 1957), (4001, 4931, 144, 132, 426, 344, 270), (4161, 5426, 137, 125, 130, 127, 102), (4570, 4907, 122, 114, 424, 466, 377), (4097, 4735, 141, 132, 886, 843, 689), (3986, 4920, 145, 132, 416, 379, 324)]
+  v-placebo  all            of the  269 that today holds: lose over a tenth of today 0.859, over half 0.703 | of own plane, median: today 0.87, cure 0.13 | of the 71 that today lacks, now held 0.08
+  v-placebo  the 40 by lot  of the   28 that today holds: lose over a tenth of today 0.857, over half 0.714 | of own plane, median: today 0.91, cure 0.14 | of the 12 that today lacks, now held 0.17
+     worst (x, y, own plane, plane named at 32 px, own height, today, cure): [(4054, 5321, 142, 133, 135, 87, -54), (4450, 4694, 130, 121, 123, 86, -47), (4053, 4662, 142, 131, 174, 101, -54), (4295, 5242, 136, 127, 127, 88, -35), (4907, 4841, 104, 114, 62, 35, -13), (4365, 5326, 133, 124, 48, 27, -9), (4048, 5448, 142, 134, 245, 191, -58), (4312, 5275, 133, 118, 963, 650, -191)]
