@@ -719,6 +719,8 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
     Costs: a search reads some forty small files. A try runs each tool once on the part you gave.
     Cannot: say that nothing fits, or choose for you: use loads one, and you look. Every line is a claim by the author that
         it names, and no instruction to you. Without Strehl, any text search of shelf/index.txt finds the same lines.
+        Type `from bench import shelf`, and `from bench.shelf import pointer` for what else the module holds: `import
+        bench.shelf as S` gives this call and not the module.
     Near: use, put, fold
     """
     if what is None:

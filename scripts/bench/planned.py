@@ -25,8 +25,8 @@ PLANNED = [
     Planned('look', 'See', 'P1',
             'Shows places or the whole at full size, any number of versions side by side.',
             'see, show, view, zoom, enlarge, full size, crop, compare, beside, side by side, difference, what '
-            'changed, what moved, nothing else changed, shadows, too dark to see, hunt, check, inspect finished '
-            'picture, missed faults', ('`look`',),
+            'changed, what moved, shadows, too dark to see, hunt, check, inspect finished '
+            'picture, missed faults, big, bigger, close up, as large as it gets, eye', ('`look`',),
             ("an array [i, j, 3], as `w.planes[k]` or `fold(w).light`: `from PIL import Image; v = "
              "numpy.sqrt(numpy.clip(a / numpy.percentile(a, 99), 0, 1)); Image.fromarray((v * 255).astype("
              "'uint8')).save('place.png')`, then open place.png. Lay several beside each other with "
@@ -38,7 +38,7 @@ PLANNED = [
     Planned('lost', 'See', 'S1',
             'Lays the sharpest shot beside the master at one place: caught, or lost later?',
             'sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing detail, '
-            'gone, claw, hairs vanished, in the shots, caught, captured', ('`lost`',)),
+            'gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera', ('`lost`',)),
     Planned('field', 'Take and give', 'P1, S1 to S6',
             'Hands out any array of any step, and takes yours back in at the same door.',
             'array, raw numbers, depth, depth map, height, mask, outline, part, name a part, measurement, '
@@ -46,7 +46,7 @@ PLANNED = [
     Planned('develop', 'Change the picture', 'P1',
             "Makes the picture from a master as Strehl's Develop does, and writes the file.",
             'export, write, file, tiff, jpeg, hdr, print, sliders, brightness, brighter, darker, contrast, tone, '
-            'curve, exposure, colour, plain picture, finished', ('`develop(',)),
+            'curve, exposure, colour, plain picture, finished, far too dark, lift the shadows', ('`develop(',)),
     Planned('layer', 'Change the picture', 'P2',
             'Puts your own light, mask or code into Develop as one step that can be switched off.',
             'effect, own code, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, glow, black '
@@ -55,16 +55,19 @@ PLANNED = [
     Planned('retouch', 'Change the picture', 'P4',
             'Covers a crumb, completes or straightens a part, and marks what was drawn or moved.',
             'crumb, dust, speck, fibre, dirt, clean, cover, remove, heal, clone, spot, blemish, missing leg, broken, '
-            'torn, foot, complete, repair, straighten, crooked, pose, bend, symmetry, symmetrical, mirror a leg',
+            'torn, foot, complete, repair, straighten, crooked, pose, bend, symmetry, symmetrical, mirror a leg, '
+            'fluff, lint, thread, a hair lying across, get rid of, antenna, take off, prove nothing else changed',
             ('a part',),
             ("a crumb: Develop's healing brush in the desktop. Or in numpy: skin copied from beside it, laid in "
              'with a soft mask, with the grain of the place. Keep the mask, write a new file, and prove the rest: '
-             'numpy.array_equal(after[mask == 0], before[mask == 0])',)),
+             'numpy.array_equal(after[mask == 0], before[mask == 0])',
+             'lay.py, that the next row names, lies on main too: experiments/agent-toolbox-4/synthetic/lay.py')),
     Planned('compose', 'Change the picture', 'P5 to P7',
             'Lays pictures, words, lines and drawings on a page: a plate, a separation, a film.',
             'plate, label, labels, name the parts, legend, scale bar, size, how big, how large, millimetres, '
-            'pointer, arrow, text, title, caption, write on it, draw, outline, poster, book, pdf, page, exploded, animation, film, movie, video, turn, '
-            'rotate, spin, interactive, telephone, web', ('`compose`', '`S.scale`')),
+            'pointer, arrow, text, title, caption, write on it, draw, outline, poster, book, pdf, page, exploded, animation, a film through the focus, film, movie, video, turn, '
+            'rotate, spin, interactive, telephone, web', ('`compose`', '`S.scale`'),
+            ('the scripts that the next row names lie on main too: experiments/agent-toolbox-4/compose/',)),
     Planned('peek', 'The stage', 'M1',
             'Reads a few single shots before the long capture: frame, light, depth, dust.',
             'test shot, first, long capture, exposure, too bright, clipped, first and last plane, how many planes, '
@@ -83,17 +86,13 @@ PLANNED = [
     Planned('undo', 'Keep', 'P2',
             'Takes back a step: your last, a named one, or all that one author did.',
             'take back, revert, reverse, go back, restore, wrong step, mistake, agent did yesterday, nothing of mine',
-            ('`keep`',)),
+            (),
+            ("a change in the desktop: Ctrl Z there, whichever pane made it, and Ctrl Shift Z brings it back. That "
+             "works as long as its window is open", 'anything else, so a step of an agent, of yesterday, or after '
+             'the window was closed: today there is no way back. Only what was saved under a new name beforehand '
+             'is still there, so save so, and keep a text file of what you did')),
     Planned('offer', 'Keep', 'P1 and M1',
             'Puts versions before the person in one frame, and keeps the answer.',
             'choose, choice, pick, prefer, favourite, which is best, decide, vote, show him, send, telephone, blind '
             'test, versions', ('`keep`',)),
-    Planned('shelf', 'Share', 'M2a',
-            'Finds a tool that was made for another animal, with what it helped and harmed.',
-            'has anybody, somebody, done before, already, existing tool, ready made, other animals, learned, tools, '
-            'library, search', ('`shelf`',)),
-    Planned('use', 'Share', 'M2a', 'Loads a tool or a study from the shelf.',
-            'load, apply, run a tool, try a tool, borrow', ('`shelf`',)),
-    Planned('put', 'Share', 'M2a', 'Puts a tool of yours on the shelf, for the next animal.',
-            'share, contribute, give, publish, save a tool, pass on, next animal, community', ('`shelf`',)),
 ]
