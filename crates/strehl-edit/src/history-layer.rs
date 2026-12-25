@@ -1,0 +1,277 @@
+//! A layer as a step: light that somebody computed, with its mask, its marks and
+//! its pixels under their fingerprint. In the settings it is one change, so its
+//! undo, versions, limits and holds are those of every other step.
+use super::*;
+use crate::{Layer, LayerPixels, LayerPlace, read_layer};
+
+/// The kind of a step that lays a layer.
+pub const LAYER: &str = "layer";
+
+/// A layer that is to be laid.
+#[derive(Debug, Clone, Default)]
+pub struct NewLayer {
+    /// Its pixels, as [`LayerPixels`] has them. The history keeps a copy.
+    pub file: PathBuf,
+    /// 0 to 1, over its mask.
+    pub strength: f32,
+    /// Words of [`Mark`]. None is *not declared*.
+    pub marks: Vec<String>,
+    /// What else its maker says of it.
+    pub what: Value,
+}
+
+impl Line {
+    /// The layer that this line lays, if it is as [`History::layer`] writes it.
+    fn as_layer(&self) -> Option<Layer> {
+        let [change] = self.changes.as_slice() else {
+            return None;
+        };
+        let [file] = self.files.as_slice() else {
+            return None;
+        };
+        let layer: Layer = serde_json::from_value(change.now.clone()?).ok()?;
+        let own = self.is("step") && self.kind == LAYER && change.was.is_none();
+        let named = layer.id == self.n.to_string() && change.at == format!("/layers/{}", self.n);
+        let same = layer.sha256 == file.sha256 && layer.marks == self.marks;
+        (own && named && same && self.place.is_some()).then_some(layer)
+    }
+
+    pub(super) fn layer_in_words(&self) -> String {
+        let now = self.changes.first().and_then(|c| c.now.clone());
+        let Some(layer) = now.and_then(|v| serde_json::from_value::<Layer>(v).ok()) else {
+            return "a layer".into();
+        };
+        let called = match self.name.is_empty() {
+            true => String::new(),
+            false => format!("\u{201c}{}\u{201d}: ", self.name),
+        };
+        let place = match layer.curve {
+            LayerPlace::Before => "before the curve",
+            LayerPlace::After => "after the curve, left out in HDR",
+        };
+        let strength = match layer.strength {
+            1.0 => String::new(),
+            s => format!(", at {:.0} %", s * 100.0),
+        };
+        format!(
+            "{called}a layer, {}, {place}{strength}",
+            layer.marks.join(" and ")
+        )
+    }
+}
+
+/// Of the layers of settings that no history stands beside: those whose file is
+/// here, each with its name, and the names of the others.
+pub(super) fn that_can_be_had(
+    edits: &Path,
+    layers: Vec<Layer>,
+) -> (Vec<(NewLayer, String)>, Vec<String>) {
+    let size = Whose::file_beside(edits).and_then(|p| crate::image::picture_size(&p).ok());
+    let folder = history_files_path(edits);
+    let (mut here, mut gone) = (Vec::new(), Vec::new());
+    for layer in layers {
+        let pixels = read_layer(&folder, &layer.sha256);
+        if pixels.is_ok_and(|p| Some(p.size) == size && p.curve == layer.curve) {
+            let new = NewLayer {
+                file: folder.join(&layer.sha256),
+                strength: layer.strength,
+                marks: layer.marks.clone(),
+                what: Value::Null,
+            };
+            here.push((new, layer.name));
+        } else {
+            gone.push(layer.called());
+        }
+    }
+    (here, gone)
+}
+
+impl History {
+    /// Read what the layers of `settings` name, for the picture that this history
+    /// is for. It reads files: never in a frame, and never under the lock.
+    pub fn read_layers(&self, settings: &mut DevelopmentRecipe) {
+        if settings.layers.is_empty() {
+            return;
+        }
+        let picture = match self.master() {
+            Master::At(file) => Some(file),
+            _ => Whose::file_beside(&self.edits),
+        };
+        let size = picture.and_then(|p| crate::image::picture_size(&p).ok());
+        settings.read_layers(&self.files, size.unwrap_or_default());
+    }
+
+    /// Lay a layer. The file is read and checked first: it is for the photograph
+    /// that lies here, at its size, and what its mask covers is how far it reaches.
+    pub fn layer(&mut self, by: &Author, new: &NewLayer, say: &Say) -> Result<Done> {
+        if let Some(why) = self.read_only() {
+            bail!("{why}");
+        }
+        let known = |m: &String| Mark::of(m).word() == m && Mark::of(m) != Mark::Captured;
+        if let Some(word) = new.marks.iter().find(|m| !known(m)) {
+            let words: Vec<&str> = Mark::ALL[1..].iter().map(|m| m.word()).collect();
+            bail!(
+                "\u{201c}{word}\u{201d} is no mark of a layer. There are: {}",
+                words.join(", ")
+            );
+        }
+        let mut marks = new.marks.clone();
+        marks.dedup();
+        if marks.is_empty() {
+            marks.push(Mark::NotDeclared.word().into());
+        }
+        let picture = Whose::file_beside(&self.edits);
+        let picture = picture.context("no photograph lies beside this history")?;
+        let size = crate::image::picture_size(&picture);
+        let size = size.with_context(|| format!("reading the size of {}", picture.display()))?;
+        let frozen = self.freeze(&new.file)?;
+        let pixels = read_layer(&self.files, &frozen.sha256)?;
+        ensure!(
+            pixels.size == size,
+            "this layer is of {} by {} pixels, and the photograph is of {} by {}",
+            pixels.size[0],
+            pixels.size[1],
+            size[0],
+            size[1]
+        );
+        let place = covers(&pixels);
+        ensure!(
+            place.is_some(),
+            "this layer's mask is empty: it would change nothing"
+        );
+        self.add(|h| {
+            let by = h.signed(by)?;
+            h.branch_known(say.on)?;
+            let n = h.last() + 1;
+            let mut line = Line::new(&by, "step");
+            line.kind = LAYER.into();
+            h.tell(&mut line, say)?;
+            let layer = Layer {
+                id: n.to_string(),
+                name: line.name.clone(),
+                sha256: frozen.sha256.clone(),
+                curve: pixels.curve,
+                strength: new.strength,
+                marks: marks.clone(),
+                pixels: Default::default(),
+            };
+            layer.validate()?;
+            line.marks = marks;
+            line.what = (!new.what.is_null()).then(|| new.what.clone());
+            line.files = vec![frozen];
+            line.place = place;
+            line.changes = vec![Change {
+                at: format!("/layers/{n}"),
+                was: None,
+                now: Some(serde_json::from_slice(&serde_json::to_vec(&layer)?)?),
+            }];
+            line.needs = needs(&line.changes);
+            let seen = h.saw(say.seen, &say.seen_check)?;
+            line.seen = Some(seen);
+            let on = h.standing(say.on, u64::MAX, &[]);
+            let (now, waits) = h.lay(&on);
+            let mut next = now.clone();
+            next.apply(&line.changes[0]);
+            let after = next.recipe()?;
+            if by.is_agent() {
+                let far = h.layer_reach(&line, &after).into_iter().collect();
+                if let Some(why) = h.held((&now, &on), (&now, &on), far)? {
+                    return Ok(h.refusal(line, why));
+                }
+            }
+            Ok((
+                vec![line],
+                Ok(Done {
+                    unseen: h.others(&by, say.on, seen),
+                    author: by.name,
+                    lines: vec![n],
+                    waits,
+                    ..Done::default()
+                }),
+            ))
+        })
+    }
+
+    /// How far a step of a layer reaches in these settings; `None` for any other.
+    pub(super) fn layer_reach(&self, line: &Line, settings: &DevelopmentRecipe) -> Option<Reach> {
+        if line.kind != LAYER || line.changes.is_empty() {
+            return None;
+        }
+        let Some(place) = &line.place else {
+            return Some(Reach::Everywhere);
+        };
+        let now = line.changes[0].now.as_ref();
+        let before = now.is_none_or(|l| l["curve"] != "after");
+        // As for a cover: Relief measures the whole picture, and the black key reads
+        // round about.
+        Some(match before {
+            true if settings.relief > 0.0 => Reach::Everywhere,
+            true if settings.backdrop.is_some_and(|b| b.enabled) => {
+                Reach::Part(place.cells().wider(3))
+            }
+            true => Reach::Part(place.cells().wider(1)),
+            false => Reach::Part(place.cells()),
+        })
+    }
+
+    /// The layers that are on and were laid before the stack was merged again: their
+    /// light is of the picture before.
+    pub fn layers_of_an_earlier_master(&self) -> Vec<u64> {
+        let on = self.steps_on(0);
+        let of = |kind: &str| {
+            let lines = on.iter().filter_map(|n| self.line(*n).ok());
+            lines
+                .filter(|l| l.kind == kind)
+                .map(|l| l.n)
+                .collect::<Vec<_>>()
+        };
+        let last = of(MERGE).last().copied().unwrap_or_default();
+        of(LAYER).into_iter().filter(|n| *n < last).collect()
+    }
+
+    /// A line that names a layer counts only as its own call writes it.
+    pub(super) fn look_at_layers(&mut self) {
+        let names = |l: &&Line| l.changes.iter().any(settings::is_of_layers);
+        let other = self.lines.iter().filter(names).filter(|l| !l.is("try"));
+        let other = other.filter(|l| self.by_hand.contains(&l.n) || l.as_layer().is_none());
+        let other: Vec<u64> = other.map(|l| l.n).collect();
+        if !other.is_empty() {
+            self.noticed.push(format!(
+                "a layer that its own call did not write ({}): it is not laid",
+                listed(&other)
+            ));
+        }
+        self.no_layers = other.into_iter().collect();
+        let first = self.lines.first().filter(|l| l.n == 0);
+        if let Some(why) = first.map(|l| &l.why).filter(|w| w.starts_with(LEFT_OUT)) {
+            self.noticed.push(why.clone());
+        }
+    }
+}
+
+/// The cells of the picture that a layer's mask touches.
+fn covers(pixels: &LayerPixels) -> Option<Place> {
+    let [w, h] = pixels.size.map(|n| n as usize);
+    let mut rows: Vec<Vec<bool>> = vec![vec![false; GRID]; GRID];
+    for [x0, y0, x1, y1] in pixels.boxes() {
+        for y in y0..y1 {
+            let row = &mut rows[y as usize * GRID / h];
+            for x in x0..x1 {
+                let cell = &mut row[x as usize * GRID / w];
+                *cell = *cell || pixels.covers(x, y);
+            }
+        }
+    }
+    let mut runs = Vec::new();
+    for (y, row) in rows.iter().enumerate() {
+        let mut x = 0;
+        while x < GRID {
+            let end = (x..GRID).find(|i| row[*i] != row[x]).unwrap_or(GRID);
+            if row[x] {
+                runs.push([y as u16, x as u16, end as u16]);
+            }
+            x = end;
+        }
+    }
+    (!runs.is_empty()).then_some(Place::Cells(runs))
+}

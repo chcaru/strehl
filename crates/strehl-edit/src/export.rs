@@ -1,10 +1,11 @@
 //! Color-managed exports. Settings belong to the export, not the development recipe.
 use crate::{
-    DevelopmentRecipe, ExportDateTime, ExportMetadata, GamutKnee, ImageOrigin, LinearImage,
-    OutputColorSpace, OutputSharpening, Resize,
+    DevelopmentRecipe, ExportDateTime, ExportMetadata, GamutKnee, ImageOrigin, LayerPlace,
+    LinearImage, OutputColorSpace, OutputSharpening, Resize,
     export_pipeline::{
         Buffer, Domain, Layout, StageReport, Stages, develop_buffer, run_stages, sdr_value,
     },
+    layers::{Layers, with_marks},
     metadata,
     scale_bar::ScaleBarReport,
 };
@@ -99,6 +100,23 @@ impl Default for ExportSettings {
     }
 }
 impl ExportSettings {
+    /// The settings with the layers' marks in the file's description; `None`
+    /// without a layer.
+    fn marked(&self, recipe: &DevelopmentRecipe) -> Result<Option<Self>> {
+        let marks = recipe.layer_marks();
+        if marks.is_empty() {
+            return Ok(None);
+        }
+        let mut settings = self.clone();
+        let text = with_marks(&settings.metadata.description, &marks);
+        settings.metadata.description = text;
+        settings
+            .metadata
+            .validate()
+            .context("with the marks of the layers")?;
+        Ok(Some(settings))
+    }
+
     pub fn validate(&self) -> Result<()> {
         ensure!(
             (1..=100).contains(&self.quality),
@@ -174,6 +192,12 @@ pub struct ExportReport {
     /// The gain map of a gain-map export (lane d6-gainmap).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gain_map: Option<crate::GainMapReport>,
+    /// What the layers in it did to the light; the file says it too.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub marks: Vec<String>,
+    /// Layers after the curve, which HDR has no place for.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub layers_left_out: Vec<String>,
 }
 
 pub(crate) fn check_cancel(cancel: &AtomicBool) -> Result<()> {
@@ -283,7 +307,12 @@ fn export_image_inner(
         date.validate()?;
     }
     recipe.validate()?;
+    recipe.refuse_without_layers([image.width, image.height])?;
     image.validate_source_repairs(recipe)?;
+    // What the layers did to the light goes along, whoever asked for the file and
+    // whatever text it was to have.
+    let marked = settings.marked(recipe)?;
+    let settings = marked.as_ref().unwrap_or(settings);
     ensure!(
         !settings.hdr || image.origin == ImageOrigin::SceneLinear,
         "HDR export requires a scene-linear master; a clipped SDR photograph cannot recover HDR"
@@ -306,12 +335,14 @@ fn export_image_inner(
     // then Relief's gain when it is on.
     let staged = image.staged_for_finish(recipe, cancel)?;
     let source: Cow<'_, LinearImage> = staged.map_or(Cow::Borrowed(image), Cow::Owned);
+    let layers = Layers::new(recipe, LayerPlace::After, [image.width, image.height]);
     let job = Job {
         image: &source,
         recipe,
         settings,
         extras,
         layout: &layout,
+        layers: &layers,
         stages: &stages,
         knee,
         cancel,
@@ -356,6 +387,11 @@ fn export_image_inner(
         scale_bar: staged.and_then(|s| s.scale_bar),
         metadata: written,
         gain_map,
+        marks: recipe.layer_marks(),
+        layers_left_out: match settings.hdr {
+            true => recipe.layers_after(),
+            false => Vec::new(),
+        },
     })
 }
 
@@ -388,12 +424,14 @@ pub fn gain_map_renditions(
     let sdr_knee = GamutKnee::for_picture(image, OutputColorSpace::Srgb);
     let staged = image.staged_for_finish(recipe, &cancel)?;
     let source: Cow<'_, LinearImage> = staged.map_or(Cow::Borrowed(image), Cow::Owned);
+    let layers = Layers::new(recipe, LayerPlace::After, [image.width, image.height]);
     let job = Job {
         image: &source,
         recipe,
         settings: &settings,
         extras: &extras,
         layout: &layout,
+        layers: &layers,
         stages: &stages,
         knee,
         cancel: &cancel,
@@ -412,6 +450,8 @@ pub(crate) struct Job<'a> {
     pub settings: &'a ExportSettings,
     pub extras: &'a ExportExtras<'a>,
     pub layout: &'a Layout,
+    /// Those after the curve.
+    pub layers: &'a Layers,
     pub stages: &'a Stages,
     /// The SDR knee for the settings' space (plan GT3).
     pub knee: GamutKnee,
@@ -431,6 +471,7 @@ impl Job<'_> {
             &prepared,
             domain,
             self.layout,
+            self.layers,
             coverage,
             self.cancel,
         )?;
@@ -448,6 +489,21 @@ fn tiff_description(settings: &ExportSettings, recipe: &DevelopmentRecipe) -> Re
         if settings.linear { "linear" } else { "sRGB" }
     );
     let described = metadata::ascii_text(&settings.metadata.description.replace('\n', " "));
+    // A layer's pixels are not in the file, so its settings go without them: the
+    // description names their marks, and the file reads in every build.
+    if settings.embed_recipe && !recipe.layers.is_empty() {
+        let layers: Vec<String> = recipe.layers.iter().map(crate::Layer::called).collect();
+        let text = tiff_description(
+            settings,
+            &DevelopmentRecipe {
+                layers: Vec::new(),
+                ..recipe.clone()
+            }
+            .numbered(),
+        )?;
+        let layers = metadata::ascii_text(&layers.join("; "));
+        return Ok(format!("{text}\nStrehl Layers: {layers}"));
+    }
     // Relief is never in the recipe's JSON (lane relief): said beside it
     // when it is on, so the recipe written here is not taken for the whole.
     if settings.embed_recipe && recipe.relief > 0.0 {
@@ -547,6 +603,8 @@ fn save_sdr(path: &Path, job: &Job<'_>) -> Result<(Option<StageReport>, Vec<Stri
                         let (raw, uv) = layout.sample(image, x as u32, y as u32);
                         let p =
                             sdr_value(image, &prepared, settings.color_space, &job.knee, raw, uv);
+                        let at = [x as u32, y as u32];
+                        let p = layout.over(job.layers, image, domain, at, uv, p);
                         ensure!(
                             p.iter().all(|v| v.is_finite()),
                             "development produced non-finite output samples"

@@ -30,6 +30,7 @@ mod icc;
 mod image;
 #[path = "key-areas.rs"]
 mod key_areas;
+mod layers;
 #[path = "learned-asset.rs"]
 pub mod learned_asset;
 #[path = "learned-development.rs"]
@@ -99,6 +100,10 @@ pub use image::{
 pub use key_areas::{
     KEY_AREA_EDGE_FRACTION, KEY_AREAS_FORMAT, KeyArea, KeyAreasFile, KeyChoice, MAX_KEY_AREAS,
     key_area_shares, key_areas_path, lost_key_choice_words,
+};
+pub use layers::{
+    Held, LAYER_TILE, Layer, LayerPixels, LayerPlace, MAX_LAYERS, SETTINGS_WITH_LAYERS, read_layer,
+    with_marks,
 };
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;

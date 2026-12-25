@@ -2,8 +2,8 @@
 //! `strehl-history` program, and of whatever else is not written in Rust.
 use super::settings::all_settings;
 use super::{
-    Author, Done, Frozen, GIVE_BOTH, Hand, History, LookAgain, Other, Place, Refusal, Say, Take,
-    settings_from,
+    Author, Done, Frozen, GIVE_BOTH, Hand, History, LookAgain, NewLayer, Other, Place, Refusal,
+    Say, Take, settings_from,
 };
 use crate::{DevelopmentRecipe, GroundSpotsFile, KeyAreasFile, PlateFile, ReliefFile};
 use anyhow::{Context, Result, bail, ensure};
@@ -37,6 +37,9 @@ struct Ask {
     marks: Vec<String>,
     place: Option<Place>,
     files: Vec<PathBuf>,
+    /// `layer`: the file that its pixels lie in, and how much of it shows.
+    file: PathBuf,
+    strength: Option<f32>,
     number: Option<u64>,
     steps: Vec<u64>,
     step_name: Option<String>,
@@ -121,7 +124,13 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
     // Before anything is opened or begun: a number goes with its check, and an
     // agent's step has both.
     let both = |n: Option<u64>, check: &str| n.is_some() != check.is_empty();
-    let step = !person && matches!(ask.call.as_str(), "step" | "record");
+    let step = !person && matches!(ask.call.as_str(), "step" | "record" | "layer");
+    // Settings with a layer are refused by every desktop where the history is off.
+    ensure!(
+        ask.call != "layer" || std::env::var("STREHL_EDIT_HISTORY").is_ok_and(|v| v == "on"),
+        "A layer needs the history that is still behind a setting: STREHL_EDIT_HISTORY=on, here and \
+         where the desktop is started. Nothing was changed"
+    );
     ensure!(
         both(ask.seen, &ask.seen_check)
             && both(ask.from, &ask.from_check)
@@ -233,6 +242,15 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "record" => {
             let other = other(&history)?;
             history.record(&by, &other, &say)?
+        }
+        "layer" => {
+            let new = NewLayer {
+                file: ask.file.clone(),
+                strength: ask.strength.unwrap_or(1.0),
+                marks: ask.marks.clone(),
+                what: ask.what.clone(),
+            };
+            history.layer(&by, &new, &say)?
         }
         "try" => {
             let other = other(&history)?;

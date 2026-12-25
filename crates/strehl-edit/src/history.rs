@@ -24,6 +24,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 #[path = "history-door.rs"]
 mod door;
+#[path = "history-layer.rs"]
+mod layer;
 #[path = "history-merge.rs"]
 mod merge;
 #[path = "history-place.rs"]
@@ -39,20 +41,21 @@ mod settings;
 mod tests;
 
 pub use door::{history_answer, history_refusal, read_settings};
+pub use layer::{LAYER, NewLayer};
 pub use merge::{MERGE, Master};
 pub use place::{GRID, Mark, Place};
 pub use read::Whose;
 pub use settings::{Change, same_settings, settings_from, whole_settings};
 
 use place::{Reach, marks, reach};
-use read::{link, sane, written};
+use read::{link, listed_words, sane, written};
 use report::listed;
 use settings::{LISTS, Settings, all_settings, names, needs, overlap};
 
 /// The format of the file. A line that only a later build understands names a
 /// higher one in `needs`, so that this one says so instead of guessing: see
 /// `needs` in `history-settings.rs` for a new setting.
-pub const HISTORY_FORMAT: u32 = 2;
+pub const HISTORY_FORMAT: u32 = 3;
 /// The format that a history begins with. A line that means more says so itself.
 const FIRST_FORMAT: u32 = 1;
 /// The format in which a new master is a step, a range runs over lines that are no steps, and a step or an
@@ -286,7 +289,11 @@ const ACTS: [&str; 11] = [
 
 /// Kinds that a program acts upon. Each is written by its own call, with its own
 /// check, and by no general one. Another spelling is another kind.
-const OWN_DOOR: [&str; 1] = [MERGE];
+/// Signs the layers that the settings had when their history began.
+const BEGUN_WITH: &str = "begun with";
+/// Said where a history begins on settings whose layers cannot be had.
+const LEFT_OUT: &str = "the settings had layers whose pixels are not here, so they were left out: ";
+const OWN_DOOR: [&str; 2] = [MERGE, LAYER];
 
 impl Line {
     fn new(by: &Author, act: &str) -> Self {
@@ -476,6 +483,8 @@ pub struct History {
     noticed: Vec<String>,
     /// Lines that somebody changed or put in by hand.
     by_hand: HashSet<u64>,
+    /// Lines that name a layer and were not written by its own call: they lay none.
+    no_layers: HashSet<u64>,
     torn: usize,
     file: OnDisk,
 }
@@ -547,6 +556,16 @@ impl History {
         let mut line = Line::new(&Author::strehl("begin"), "begin");
         line.needs = Some(FIRST_FORMAT);
         settings.validate()?;
+        // A layer is a step, and the history that had it is not here. With its file
+        // it becomes a step of this one; without, it is left out, said for good.
+        let mut settings = settings.clone();
+        let layers = std::mem::take(&mut settings.layers);
+        settings = settings.numbered();
+        let (layers, gone) = layer::that_can_be_had(edits, layers);
+        if !gone.is_empty() {
+            line.why = format!("{LEFT_OUT}{}", listed_words(&gone));
+        }
+        let settings = &settings;
         line.settings = Some(all_settings(settings)?);
         line.whose = Some(Whose::with_linear(edits));
         // Another program may begin it at the same moment: the first one wins.
@@ -568,6 +587,13 @@ impl History {
             Ok((lines, Ok(Done::default())))
         })?;
         if mine {
+            for (new, name) in &layers {
+                let say = Say {
+                    name: name.clone(),
+                    ..Say::default()
+                };
+                history.layer(&Author::strehl(BEGUN_WITH), new, &say)?;
+            }
             history.file = OnDisk::AsSaid; // it began with what lies there
         }
         Ok(history)
@@ -845,6 +871,10 @@ impl History {
         let mut waits = Vec::new();
         for line in steps.iter().filter_map(|n| self.line(*n).ok()) {
             let mut acted = true;
+            if self.no_layers.contains(&line.n) {
+                waits.push(line.n);
+                continue;
+            }
             for change in &line.changes {
                 acted &= settings.apply(change);
             }
@@ -905,7 +935,9 @@ impl History {
         for line in self.steps_on(on).iter().filter_map(|n| self.line(*n).ok()) {
             let before = settings.clone();
             for change in &line.changes {
-                settings.apply(change);
+                if !self.no_layers.contains(&line.n) {
+                    settings.apply(change);
+                }
             }
             if line.by.kind == Hand::Person || line.by.is_opening() {
                 continue;
@@ -976,7 +1008,14 @@ impl History {
             .lines
             .iter()
             .filter(|l| l.is("hold") && !off.contains(&l.n));
-        reaches.push(reach(&before.0.recipe()?, &after.0.recipe()?));
+        let (old, new) = (before.0.recipe()?, after.0.recipe()?);
+        reaches.push(reach(&old, &new));
+        for n in before.1.iter().filter(|n| !after.1.contains(n)) {
+            reaches.extend(self.layer_reach(self.line(*n)?, &new));
+        }
+        for n in after.1.iter().filter(|n| !before.1.contains(n)) {
+            reaches.extend(self.line(*n).ok().and_then(|l| self.layer_reach(l, &new)));
+        }
         for hold in holds {
             let whose = hold.by.words();
             let called = if hold.name.is_empty() {
@@ -1042,6 +1081,12 @@ impl History {
         let mut line = Line::new(&by, "step");
         line.kind = SETTINGS.into();
         line.changes = saw.changes_to(after, h.last() + 1)?;
+        ensure!(
+            !line.changes.iter().any(settings::is_of_layers),
+            "The layers of a photograph are steps of their own: a layer is made by its own call, and \
+             goes and comes back by the switch of its step. These settings have others, so nothing \
+             was changed"
+        );
         let mut done = Done {
             author: by.name.clone(),
             unseen: h.others(&by, say.on, seen),
@@ -1821,6 +1866,13 @@ impl History {
         self.lay(steps).0.recipe()
     }
 
+    /// The layers that the settings had when their history began.
+    pub fn begun_with(&self) -> Vec<u64> {
+        let by = Author::strehl(BEGUN_WITH);
+        let theirs = self.lines.iter().filter(|l| l.is("step") && l.by == by);
+        theirs.map(|l| l.n).collect()
+    }
+
     /// Did Strehl ever set something of this name at an opening, taken back
     /// since or not? Then it is not done again.
     pub fn has_opened_with(&self, name: &str) -> bool {
@@ -1858,7 +1910,10 @@ impl History {
         let moves = self.lines.iter().rev().take_while(|l| l.n >= spoken);
         for line in moves.filter(|l| l.is("step") || l.is("undo")).take(64) {
             let stood = self.lay(&self.standing(0, line.n, &[])).0;
-            if stood.changes_to(settings, self.last() + 1)?.is_empty() {
+            if stood
+                .changes_but_layers(settings, self.last() + 1)?
+                .is_empty()
+            {
                 return Ok(Some(line.n));
             }
         }
@@ -1888,7 +1943,9 @@ impl History {
             let settings = &read()?;
             let n = h.last() + 1;
             let mut over = h.on_disk();
-            let mut changes = h.lay(&over).0.changes_to(settings, n)?;
+            // A Strehl that knows no layers leaves them out. That is no hand's word on
+            // them, so they stay.
+            let mut changes = h.lay(&over).0.changes_but_layers(settings, n)?;
             if changes.is_empty() {
                 if h.file != OnDisk::Unknown {
                     file = h.file;
@@ -1897,7 +1954,7 @@ impl History {
             }
             let (now, _) = h.now(0);
             // It was written from here, and nobody said so.
-            let here = match now.changes_to(settings, n)?.as_slice() {
+            let here = match now.changes_but_layers(settings, n)?.as_slice() {
                 [] => Some(h.last()),
                 _ if h.file != OnDisk::Unknown => None, // it is known what lay there
                 _ => h.saved_after(settings)?,
@@ -1908,7 +1965,7 @@ impl History {
             }
             // Another build changed what it found: that was what stands now, if
             // less is changed so, and else what was last said to be there.
-            let since = now.changes_to(settings, n)?;
+            let since = now.changes_but_layers(settings, n)?;
             if since.len() < changes.len() {
                 (over, changes) = (h.steps_on(0), since);
             }
@@ -2026,7 +2083,8 @@ impl History {
             "a step of the settings is made with the settings themselves"
         );
         ensure!(
-            !OWN_DOOR.contains(&&*line.kind),
+            // A try of a layer has none in it, and changes nothing.
+            !OWN_DOOR.contains(&&*line.kind) || (act == "try" && line.kind == LAYER),
             "a step of the kind \u{201c}{}\u{201d} is acted upon, so it has a call of its own that \
              checks it, and this is not that call",
             line.kind

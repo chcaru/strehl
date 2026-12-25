@@ -368,7 +368,7 @@ fn cut_short(text: &[u8], n: u64) -> bool {
     text[..shared] == begins[..shared] && serde_json::from_slice::<Value>(text).is_err()
 }
 
-fn listed_words(said: &[String]) -> String {
+pub(super) fn listed_words(said: &[String]) -> String {
     let more = match said.len().saturating_sub(6) {
         0 => String::new(),
         n => format!("; and {n} more like these"),
@@ -390,6 +390,7 @@ impl History {
             stranger: None,
             noticed: Vec::new(),
             by_hand: HashSet::new(),
+            no_layers: HashSet::new(),
             torn: 0,
             file: OnDisk::Unknown,
         };
@@ -463,6 +464,7 @@ impl History {
         }
         history.look_whose();
         history.look_at_merges();
+        history.look_at_layers();
         history
     }
 

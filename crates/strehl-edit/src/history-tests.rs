@@ -11,6 +11,8 @@ use std::sync::atomic::AtomicBool;
 
 #[path = "history-file-tests.rs"]
 mod file_tests;
+#[path = "history-layer-tests.rs"]
+mod layer_tests;
 #[path = "history-merge-tests.rs"]
 mod merge_tests;
 #[path = "history-window-tests.rs"]
