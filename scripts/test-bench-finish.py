@@ -103,6 +103,12 @@ class FinishTests(unittest.TestCase):
             bench.finish(self.window(1, (4, 32, 40, 20)))           # 20 from the nearest cut
             aloud.assert_not_called()
 
+    def test_the_page_says_on_what_conditions_it_is_a_masters_light(self):
+        page = ' '.join(bench.finish.__doc__.split())
+        for words in ("the merge is that render's own (light=w.whole), and so are the numbers", 'recovered from a master by a fit',
+                      'within 0.3 of 65535 on stacks that a program drew'):
+            self.assertIn(words, page)
+
     def test_a_merge_of_your_own_is_handed_over_as_the_engine_has_it(self):
         for turn in range(4):
             w = self.window(turn)

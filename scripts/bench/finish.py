@@ -15,12 +15,13 @@ from .help import call
 
 
 class Finish:
-    """A place carried to the finished picture. `light`: what a whole render's master holds there, [i, j, red green
-    blue], linear, 1.0 the sensor's white. `merge`: the merge it was made from, in sensor steps, None where you gave it.
-    It is a function too: look and develop take it as they take one of yours, and then the photograph's own light stands
-    round the place. `measured` says where the whole picture's numbers came from. `edge` says from how many pixels off a
-    cut edge on it is true: 256 where you gave the render's own merge, 896 where the merge was folded anew. The nearest
-    256 are left out. `where` as for a window. `about` has the engine's notes, `said` its lines."""
+    """A place carried to the finished picture. `light`: linear, 1.0 the sensor's white, [i, j, red green blue]. It
+    is what a whole render's master holds there if that render's own merge and own numbers went in. `merge`: the
+    merge it was made from, in sensor steps, None where you gave it. It is a function too: look and develop take it
+    as they take one of yours, and then the photograph's own light stands round the place. `measured` says where the
+    whole picture's numbers came from. `edge` says from how many pixels off a cut edge on it is true: 256 where you
+    gave the render's own merge, 896 where the merge was folded anew. The nearest 256 are left out. `where` as for a
+    window. `about` has the engine's notes, `said` its lines."""
 
     merge = None
 
@@ -31,18 +32,20 @@ class Finish:
         x, y, wide, high = w._rect
         # Beside a cut edge the engine lacked what lies beyond it. The picture's own edge is no cut.
         left, top = (out if at else 0 for at in (x, y))
-        right, bottom = (n - (out if at + n < all_ else 0) for at, n, all_ in ((x, wide, w._size[0]), (y, high, w._size[1])))
+        right, bottom = (n - (out if at + n < all_ else 0)
+                         for at, n, all_ in ((x, wide, w._size[0]), (y, high, w._size[1])))
         px, py, pw, ph = w._place
         if px < x + left or py < y + top or px + pw > x + right or py + ph > y + bottom:
             raise ValueError(f'this place lies within {out} pixels of a cut edge of what was kept, and is not true there. '
                              'Open it again with a smaller size, or with its middle further in')
-        off = min([at - side for at, side, cut in ((px, x, x), (py, y, y)) if cut]
-                  + [end - at for at, end, all_ in ((px + pw, x + wide, w._size[0]), (py + ph, y + high, w._size[1])) if end < all_],
-                  default=self.edge)
+        beyond = ((px + pw, x + wide, w._size[0]), (py + ph, y + high, w._size[1]))
+        off = min([at - side for at, side in ((px, x), (py, y)) if side]
+                  + [end - at for at, end, all_ in beyond if end < all_], default=self.edge)
         if off < self.edge:
-            _aloud(f'this place lies {off} pixels from a cut edge of what was kept, and a merge folded anew is the whole '
-                   f'render\'s only from {self.edge} on. Nearer, the light from beyond the cut is missing: beside bright '
-                   'glints that was up to some thousands of 65535. Look for differences between two recipes, or give light=w.whole')
+            _aloud(f'this place lies {off} pixels from a cut edge of what was kept, and a merge folded anew is the '
+                   f'whole render\'s only from {self.edge} on. Nearer, the light from beyond the cut is missing: '
+                   'beside bright glints that was up to some thousands of 65535. Look for differences between two '
+                   'recipes, or give light=w.whole')
         self._at = _upright((x + left, y + top, right - left, bottom - top), w._size, w.turn)
         self._all = np.rot90(lying[top:bottom, left:right], w.turn)
         self.light = w._stand(lying)
@@ -121,10 +124,16 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         b = finish(w, w.recipe | {'STREHL_GLINT_LAYER_RADIUS': '8'})
         print(abs(b.light - a.light).max() * 65535)      # how much the switch did, of 65535
         numpy.hstack([a.light, b.light]) * 4000
-    Gives: a finished place: .light is what a whole render's linear master would hold there, .merge what it was
-        made from. look([S, a], at=(x, y)) shows it beside the photograph S as Develop draws both, and develop(a, name=...)
-        keeps it. S must be of the same size and placing. .measured says whose numbers were used, and .edge how
-        many pixels at a cut edge are left out.
+    Gives: a finished place: .light is the linear light there, .merge what it was made from. It is a whole render's
+        master to the bit on two conditions: the merge is that render's own (light=w.whole), and so are the numbers
+        (.measured names the render that filled the window). Folded anew by the same recipe it was within 0.3 of
+        65535 on stacks that a program drew, from .edge pixels off a cut edge on. With numbers recovered from a
+        master by a fit, as for three windows that an older build filled, today's recipe came within 23, 213 and 11
+        of 65535 at the places judged there. That is a preview made of kept shots, not that render's pixels.
+        look([S, a], at=(x, y)) shows it beside the photograph S as Develop draws both, and develop(a, name=...)
+        keeps it. S must be of the same size and placing. .measured says whose numbers were used, and .edge from
+        how many pixels off a cut edge it is true: 256 with light=w.whole, 896 for a merge folded anew. Nearer, it
+        warns.
     Costs: a fold, and seconds more. It has the locks and the memory of `fold`: see its page.
     Cannot: be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
         picture, and look takes them from S. Repeat a render that did more between the merge and the
