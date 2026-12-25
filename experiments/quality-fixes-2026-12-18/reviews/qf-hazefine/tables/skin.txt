@@ -1,0 +1,20 @@
+weevil0: 3023342 px of skin
+   all skin      without the rule 0.027 % | size 2 0.030 % | size 1 0.030 % | change +0.001 points, +2.0 % of the share | px new 19, gone 1
+   any row       without the rule 0.026 % | size 2 0.030 % | size 1 0.030 % | change +0.001 points, +2.0 % of the share | px new 19, gone 1
+   judged cells  without the rule 0.026 % | size 2 0.030 % | size 1 0.031 % | change +0.001 points, +2.4 % of the share | px new 19, gone 1
+   level         without the rule 0.028 % | size 2 0.032 % | size 1 0.032 % | change +0.000 points, +1.5 % of the share | px new 14, gone 1
+close0: 3041536 px of skin
+   all skin      without the rule 0.031 % | size 2 0.038 % | size 1 0.087 % | change +0.048 points, +127.2 % of the share | px new 1573, gone 98
+   any row       without the rule 0.031 % | size 2 0.038 % | size 1 0.087 % | change +0.048 points, +127.2 % of the share | px new 1573, gone 98
+   judged cells  without the rule 0.042 % | size 2 0.064 % | size 1 0.150 % | change +0.086 points, +134.0 % of the share | px new 1461, gone 55
+   level         without the rule 0.031 % | size 2 0.038 % | size 1 0.087 % | change +0.048 points, +127.2 % of the share | px new 1573, gone 98
+dfly2: 3041536 px of skin
+   all skin      without the rule 0.580 % | size 2 0.321 % | size 1 0.331 % | change +0.009 points, +2.9 % of the share | px new 1650, gone 1371
+   any row       without the rule 0.580 % | size 2 0.321 % | size 1 0.331 % | change +0.009 points, +2.9 % of the share | px new 1650, gone 1371
+   judged cells  without the rule 0.907 % | size 2 0.499 % | size 1 0.523 % | change +0.023 points, +4.7 % of the share | px new 1472, gone 1084
+   level         without the rule 0.881 % | size 2 0.485 % | size 1 0.500 % | change +0.015 points, +3.2 % of the share | px new 1642, gone 1354
+dfly0: 7573504 px of skin
+   all skin      without the rule 0.744 % | size 2 0.615 % | size 1 0.641 % | change +0.026 points, +4.2 % of the share | px new 9072, gone 7135
+   any row       without the rule 0.744 % | size 2 0.615 % | size 1 0.641 % | change +0.026 points, +4.2 % of the share | px new 9072, gone 7135
+   judged cells  without the rule 0.766 % | size 2 0.675 % | size 1 0.709 % | change +0.034 points, +5.1 % of the share | px new 8660, gone 6429
+   level         without the rule 0.744 % | size 2 0.615 % | size 1 0.641 % | change +0.026 points, +4.2 % of the share | px new 9072, gone 7135
