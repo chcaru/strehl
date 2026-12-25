@@ -127,6 +127,8 @@ enum Ask {
     Leave {
         recipe: Box<DevelopmentRecipe>,
         unsaved: bool,
+        /// An edit in it was refused, and the window has not gone back yet.
+        lost: bool,
         answer: Sender<Left>,
     },
     /// The program ends: say what the settings file holds.
@@ -140,6 +142,8 @@ struct Left {
     saved: Result<(), String>,
     /// What was refused after the window had stopped listening.
     refused: Vec<String>,
+    /// An edit of the person's was among that: what the window showed with it.
+    lost: Option<Box<DevelopmentRecipe>>,
 }
 
 /// Raised when the thread of a photograph has ended, however it ended.
@@ -444,6 +448,8 @@ struct Worker {
     agents: Vec<u64>,
     /// Refusals that no window heard.
     unheard: std::cell::RefCell<Vec<String>>,
+    /// An edit of the person's was among them.
+    lost: bool,
     /// Dropped last, with the thread.
     _ended: RaisedAtTheEnd,
 }
@@ -455,7 +461,10 @@ impl Worker {
             self.seen = Some(stand.last.clone());
             match History::open(&self.start.edits) {
                 Ok(history) => self.history = history,
-                Err(error) => return self.say(Told::Closed(format!("{error:#}"), false)),
+                Err(error) => {
+                    self.say(Told::Closed(format!("{error:#}"), false));
+                    return;
+                }
             }
             self.file = self.stat();
             // Somebody added since the loading: that is told, or never shown.
@@ -465,6 +474,7 @@ impl Worker {
             }
         }
         loop {
+            let mut hands_step = false;
             let went = match asks.recv_timeout(LOOK) {
                 Ok(Ask::Shown(stand)) => {
                     self.shown.clone_from(&stand.steps);
@@ -481,15 +491,21 @@ impl Worker {
                 Ok(Ask::Leave {
                     recipe,
                     unsaved,
+                    lost,
                     answer,
-                }) => return self.leave(recipe, unsaved, &answer),
+                }) => {
+                    self.lost |= lost;
+                    return self.leave(recipe, unsaved, &answer);
+                }
                 Ok(Ask::SayWhatIsSaved(answer)) => {
                     self.say_what_is_saved();
                     let _ = answer.send(());
                     continue;
                 }
                 Ok(ask) => {
+                    let hands = matches!(ask, Ask::Step { signer: None, .. });
                     let went = self.answer(ask);
+                    hands_step = hands && went.is_err();
                     self.answered += 1;
                     // Another hand may have added right after: look once more.
                     self.file = None;
@@ -504,7 +520,7 @@ impl Worker {
                 Err(error) => self.refused(&error),
             };
             let closed = matches!(told, Told::Closed(..));
-            self.say(told);
+            self.lost |= !self.say(told) && hands_step;
             if closed {
                 // Whoever still asks to save is answered: its way is the old one.
                 while let Ok(ask) = asks.recv() {
@@ -517,6 +533,7 @@ impl Worker {
                             recipe,
                             unsaved,
                             answer,
+                            ..
                         } => {
                             self.history = None;
                             return self.leave(recipe, unsaved, &answer);
@@ -533,6 +550,7 @@ impl Worker {
     /// there is no history.
     fn leave(&mut self, mut recipe: Box<DevelopmentRecipe>, unsaved: bool, answer: &Sender<Left>) {
         let mut why = None;
+        let lost = self.lost.then(|| recipe.clone());
         if self.history.is_some() && unsaved {
             // Every step was asked before this, so the lines have it all.
             match self.look().map(|_| self.stands()) {
@@ -560,6 +578,7 @@ impl Worker {
             recipe,
             saved,
             refused,
+            lost,
         });
         if let Some(ctx) = self.repaint.get() {
             ctx.request_repaint();
@@ -604,8 +623,11 @@ impl Worker {
         (saved.map_err(|e| format!("{e:#}")), said)
     }
 
-    fn say(&self, told: Told) {
-        if let Err(unheard) = self.tell.send((self.answered, told))
+    /// `false`: no window hears it any more.
+    fn say(&self, told: Told) -> bool {
+        let told = self.tell.send((self.answered, told));
+        let heard = told.is_ok();
+        if let Err(unheard) = told
             && let (_, Told::Refused(_, why) | Told::Closed(why, _)) = unheard.0
         {
             self.unheard.borrow_mut().push(why);
@@ -613,6 +635,7 @@ impl Worker {
         if let Some(ctx) = self.repaint.get() {
             ctx.request_repaint();
         }
+        heard
     }
 
     fn stat(&self) -> Stat {
@@ -1096,6 +1119,7 @@ impl HistoryLink {
             answered: 0,
             agents: Vec::new(),
             unheard: Default::default(),
+            lost: false,
             _ended: RaisedAtTheEnd(ended.clone()),
         };
         let spawned = std::thread::Builder::new()
@@ -1325,12 +1349,16 @@ impl EditorState {
             return false;
         }
         self.commit_edit();
+        // A refusal that is heard only now was never shown: the window has the edit.
+        let mut lost = false;
         while let Some(told) = self
             .history
             .open
             .as_ref()
             .and_then(|o| o.told.try_recv().ok())
         {
+            let own = self.history.unanswered.iter().any(|(n, _)| *n == told.0);
+            lost |= own && matches!(told.1, Told::Refused(..));
             self.hear(told);
         }
         let unsaved = self.loaded.is_some()
@@ -1344,6 +1372,7 @@ impl EditorState {
         let ask = Ask::Leave {
             recipe: Box::new(self.recipe.clone()),
             unsaved,
+            lost,
             answer,
         };
         if open.ask.send(ask).is_err() {
@@ -1373,16 +1402,25 @@ impl EditorState {
                     recipe: one.shown,
                     saved: Err(format!("the thread of {} ended", one.path.display())),
                     refused: Vec::new(),
+                    lost: None,
                 },
             };
             if let Some(why) = left.refused.first() {
                 self.error = Some(format!("The history of the last photograph: {why}"));
             }
-            match left.saved {
+            // What the file holds is the steps before an edit that was refused, so the
+            // edit is kept as after a save that failed.
+            let saved = match (left.saved, &left.lost) {
+                (Ok(()), Some(_)) => Err(left.refused.first().cloned().unwrap_or_default()
+                    + ". That edit is kept, and is there when you open the photograph again"),
+                (saved, _) => saved,
+            };
+            match saved {
                 Ok(()) => self.forget_recovery(&one.path),
                 Err(why) => {
                     self.recovered_from_disk.remove(&one.path);
-                    self.recoveries.insert(one.path, *left.recipe);
+                    let kept = left.lost.unwrap_or(left.recipe);
+                    self.recoveries.insert(one.path, *kept);
                     let kept = self.persist_recoveries();
                     failed = Some(match kept {
                         Ok(()) => why,

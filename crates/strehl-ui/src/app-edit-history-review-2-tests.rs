@@ -46,6 +46,19 @@ fn last_row(app: &StrehlApp) -> crate::edit_workspace::history::Row {
     stand.rows.last().unwrap().clone()
 }
 
+fn held(photo: &Photo, long: Duration) -> std::thread::JoinHandle<()> {
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(photo.history_file())
+        .unwrap();
+    file.lock().unwrap();
+    std::thread::spawn(move || {
+        std::thread::sleep(long);
+        drop(file);
+    })
+}
+
 fn person() -> Author {
     Author::person("the person")
 }
@@ -198,4 +211,75 @@ fn the_second_of_three_unmarked_masters_can_be_exported() {
         let agent = app.agent_signs(&C::ExportTickedPresets {}, Some("agent r".into()), None);
         agent.unwrap();
     }
+}
+
+/// The file is held for longer than the model waits (20 s): an edit, away, and back at once.
+#[test]
+fn left_under_a_lock_that_outlasts_the_wait() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let other = Photo::new();
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Contrast, 3.0);
+    let lock = held(&photo, Duration::from_secs(23));
+    app.handle_develop_intents(vec![station::DevelopIntent::Adjust(Exposure, -0.5)], 1.0);
+    let show = |app: &mut StrehlApp, path: &PathBuf| {
+        app.image_path = Some(path.clone());
+        app.result = Some(path.clone());
+        app.editor.open(path.clone());
+    };
+    show(&mut app, &other.path);
+    frames(&mut app, &ctx, Duration::from_secs(5), |a| {
+        a.editor.loaded.is_some()
+    });
+    show(&mut app, &photo.path);
+    frames(&mut app, &ctx, Duration::from_secs(60), |a| {
+        a.editor.loaded.is_some() || a.editor.error.is_some() && a.editor.loading.is_none()
+    });
+    lock.join().unwrap();
+    if app.editor.loaded.is_none() {
+        show(&mut app, &other.path);
+        frames(&mut app, &ctx, Duration::from_secs(30), |a| {
+            a.editor.loaded.is_some()
+        });
+        show(&mut app, &photo.path);
+        frames(&mut app, &ctx, Duration::from_secs(30), |a| {
+            a.editor.loaded.is_some()
+        });
+    }
+    // Away and back once more.
+    show(&mut app, &other.path);
+    frames(&mut app, &ctx, Duration::from_secs(30), |a| {
+        a.editor.loaded.is_some()
+    });
+    show(&mut app, &photo.path);
+    frames(&mut app, &ctx, Duration::from_secs(30), |a| {
+        a.editor.loaded.is_some()
+    });
+    quiet(&mut app, &ctx);
+    assert_eq!(app.editor.recipe.global.exposure, -0.5, "the edit is lost");
+}
+
+/// As g7, and nobody comes back before it is known that the edit could not be saved.
+#[test]
+fn left_under_a_lock_that_outlasts_the_wait_and_back_later() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let other = Photo::new();
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Contrast, 3.0);
+    let lock = held(&photo, Duration::from_secs(23));
+    app.handle_develop_intents(vec![station::DevelopIntent::Adjust(Exposure, -0.5)], 1.0);
+    let show = |app: &mut StrehlApp, path: &PathBuf| {
+        app.image_path = Some(path.clone());
+        app.result = Some(path.clone());
+        app.editor.open(path.clone());
+    };
+    show(&mut app, &other.path);
+    frames(&mut app, &ctx, Duration::from_secs(26), |_| false);
+    lock.join().unwrap();
+    show(&mut app, &photo.path);
+    frames(&mut app, &ctx, Duration::from_secs(30), |a| {
+        a.editor.loaded.is_some()
+    });
+    quiet(&mut app, &ctx);
+    assert_eq!(app.editor.recipe.global.exposure, -0.5, "the edit is lost");
 }
