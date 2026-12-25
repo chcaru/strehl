@@ -303,6 +303,13 @@ fn every_route_refuses_with_the_reason() {
         app.develop_export_blocker(),
         Some(crate::edit_workspace::unread::UNREAD_BLOCKER)
     );
+    app.go_station(Station::Export);
+    let output = drawn(&mut app, &ctx, &mut 1.0);
+    assert!(
+        find(&output, crate::edit_workspace::unread::UNREAD_BLOCKER).is_some(),
+        "the Export page says it"
+    );
+    app.go_station(Station::Develop);
     move_slider(&mut app, &ctx, 1.25);
     assert_eq!(app.editor.recipe, Default::default());
     assert!(photo.exports().is_empty() && app.catalog.photo_versions.is_empty());

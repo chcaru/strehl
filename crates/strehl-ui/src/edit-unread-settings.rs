@@ -33,10 +33,10 @@ pub(crate) const READ_AGAIN: &str = "Read again";
 pub(crate) const SAVE_AGAIN: &str = "Save again";
 pub(crate) const PUT_ASIDE: &str = "Put aside";
 
-/// What the Export button and Start say while the open photograph's settings
+/// What the Export page, its button and Start say while the open photograph's settings
 /// file could not be read.
-pub(crate) const UNREAD_BLOCKER: &str =
-    "This photograph's settings file could not be read. Develop says why and what to do.";
+pub(crate) const UNREAD_BLOCKER: &str = "This photograph's settings file could not be read, so nothing is exported or stacked with it. \
+     Develop says why and what to do.";
 
 /// In every refusal's words.
 pub(crate) const REFUSED: &str = "this photograph's settings file could not be read";
