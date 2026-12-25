@@ -1,0 +1,113 @@
+(800, 800) {} [0, 1, 2]
+without filled_by: ValueError 4940, 3578 is outside this window, which begins at 3968, 3456 and is 800 x 800 pixels: open one there, window(stack, at=(4940, 3578))
+----- None
+At 4368, 3856 the finest detail is in plane 100.
+Detail of 2 px: most from plane 101, 1 plane from the sharp one, with 70% of the weight.
+Detail of 4 px: most from plane 100, the sharp one, with 57% of the weight.
+Detail of 8 px: most from plane 121, 21 planes from the sharp one, with 22% of the weight.
+Detail of 16 to 32 px: most from plane 100, the sharp one, with 6% to 7% of the weight.
+Detail of 64 px: most from plane 97, 3 planes from the sharp one, with 8% of the weight.
+Detail of 128 to 256 px: most from plane 98, 2 planes from the sharp one, with 8% to 9% of the weight.
+In every colour the sum of these fell 41.6, 248.8, 60.1 DN below every plane, so the lower clamp wrote the value of the darkest of each, planes 101, 101 and 100.
+The merge: 134.0, 579.0, 195.0 DN. The sharp plane: 144.0, 615.0, 195.0 DN.
+What the engine refused when this window was filled is not known.
+What came after the merge (glints, restoration, Develop) is not told here yet.
+mixed (0.05 to 0.95) at each size: ['0.02', '0.00', '0.00', '0.00', '0.00', '0.00', '0.00', '0.00']
+chosen here: ['1.00', '1.00', '1.00', '1.00', '1.00', '1.00', '1.00', '1.00']
+took [(2, 101, 0.7041916251182556, True), (4, 100, 0.5743393301963806, True), (8, 121, 0.2235148549079895, True), (16, 100, 0.0709189847111702, True), (32, 100, 0.05622819438576698, True), (64, 97, 0.07654207944869995, True), (128, 98, 0.07858464121818542, True), (256, 98, 0.08752686530351639, True)]
+values (131, 3) light [134. 579. 195.] w.whole [134. 579. 195.]
+----- {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
+At 4368, 3856 the finest detail is in plane 100.
+The merge is told under other switches than the window was filled with: STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast.
+Detail of 2 px: most from plane 101, 1 plane from the sharp one, with 70% of the weight.
+Detail of 4 to 32 px: most from plane 100, the sharp one, with 28% to 57% of the weight.
+Detail of 64 px: most from plane 99, 1 plane from the sharp one, with 32% of the weight.
+Detail of 128 to 256 px: most from plane 98, 2 planes from the sharp one, with 18% to 26% of the weight.
+In red and green no clamp acted: the weights wrote the value.
+In blue the sum of these fell 2.6 DN below every plane, so the lower clamp wrote the value of the darkest, plane 100.
+The merge: 137.6, 583.5, 195.0 DN. The sharp plane: 144.0, 615.0, 195.0 DN.
+What the engine refused when this window was filled is not known.
+What came after the merge (glints, restoration, Develop) is not told here yet.
+mixed (0.05 to 0.95) at each size: ['0.02', '0.00', '0.00', '0.00', '0.00', '0.00', '0.00', '0.00']
+chosen here: ['1.00', '1.00', '1.00', '1.00', '1.00', '1.00', '1.00', '1.00']
+took [(2, 101, 0.7041916251182556, True), (4, 100, 0.5743393301963806, True), (8, 100, 0.4068584740161896, True), (16, 100, 0.35522353649139404, True), (32, 100, 0.2789730727672577, True), (64, 99, 0.32255807518959045, True), (128, 98, 0.26198697090148926, True), (256, 98, 0.1765720546245575, True)]
+values (131, 3) light [137.61295 583.4682  195.     ] w.whole [134. 579. 195.]
+===== beetle (800, 800) 0 130 recipe {} stack False
+IN BOTH at 4579, 3574. The detail was caught, and the master has it. What you miss was not in the light: a new light, or the curve.
+  the most fine detail is in plane 93, and the answer is reckoned from it
+  the master has 1.01 of its fine detail, and agrees with it at 0.98; a blurred plane, 128, agrees at -0.00
+  read from the placed planes of the window: what was lost before the merge does not show here
+  the shot beside it, plane 92, agrees at 0.97
+  the shot beside it, plane 94, agrees at 0.95
+IN THE SHOTS ONLY at 4150, 3677. The detail was caught and the merge or a later step lost it: w.why(x, y), then fold.
+  the most fine detail is in plane 102, and the answer is reckoned from it
+  the master has 0.49 of its fine detail, and agrees with it at 0.80; a blurred plane, 130, agrees at -0.02
+  read from the placed planes of the window: what was lost before the merge does not show here
+  the shot beside it, plane 101, agrees at 0.94
+  the shot beside it, plane 103, agrees at 0.95
+  look round 4114, 3671: the master has 0.16 of the detail of plane 102
+  look round 4186, 3713: the master has 0.19 of the detail of plane 102
+  look round 4156, 3713: the master has 0.21 of the detail of plane 102
+  and at 3 more spots, in .holes
+beetle of 4 places by lot: the sharpest plane the same as by hand 4 within 1 4 {'in both': 3, 'in the shots only': 1}
+{'stack': 'x'} -> ValueError shots=False asks an opened window and nothing else: leave out stack=
+{'map': 'x'} -> ValueError shots=False asks an opened window and nothing else: leave out map=
+{'turn': 1} -> ValueError shots=False asks an opened window and nothing else: leave out turn=
+===== scarab (800, 800) 0 181 recipe {} stack False
+IN BOTH at 4811, 4418. The detail was caught, and the master has it. What you miss was not in the light: a new light, or the curve.
+  the most fine detail is in plane 104, and the answer is reckoned from it
+  the master has 0.92 of its fine detail, and agrees with it at 0.97; a blurred plane, 2, agrees at 0.01
+  read from the placed planes of the window: what was lost before the merge does not show here
+  the shot beside it, plane 103, agrees at 0.98
+  the shot beside it, plane 105, agrees at 0.99
+IN THE SHOTS ONLY at 4382, 4521. The detail was caught and the merge or a later step lost it: w.why(x, y), then fold.
+  the most fine detail is in plane 132, and the answer is reckoned from it
+  the master has 0.40 of its fine detail, and agrees with it at 0.64; a blurred plane, 1, agrees at 0.01
+  read from the placed planes of the window: what was lost before the merge does not show here
+  the shot beside it, plane 131, agrees at 0.94
+  the shot beside it, plane 133, agrees at 1.00
+  look round 4370, 4551: the master has 0.00 of the detail of plane 113
+  look round 4376, 4503: the master has 0.00 of the detail of plane 111
+  look round 4406, 4497: the master has 0.00 of the detail of plane 93
+  and at 3 more spots, in .holes
+scarab of 3 places by lot: the sharpest plane the same as by hand 3 within 1 3 {'in both': 2, 'in the shots only': 1}
+{'stack': 'x'} -> ValueError shots=False asks an opened window and nothing else: leave out stack=
+{'map': 'x'} -> ValueError shots=False asks an opened window and nothing else: leave out map=
+{'turn': 1} -> ValueError shots=False asks an opened window and nothing else: leave out turn=
+bench: optical restore was not applied: on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+IN BOTH at 603, 717. The detail was caught, and the master has it. What you miss was not in the light: a new light, or the curve.
+  the most fine detail is in plane 3, and the answer is reckoned from it
+  the master has 0.95 of its fine detail, and agrees with it at 0.92; a blurred plane, 15, agrees at 0.32
+  read from the placed planes of the window: what was lost before the merge does not show here
+  the shot beside it, plane 4, agrees at 0.84
+the placed planes None {} (96, 396, 3)
+shots=False with stack -> REFUSED ValueError shots=False asks an opened window and nothing else: leave out stack=
+shots=False with map -> REFUSED ValueError shots=False asks an opened window and nothing else: leave out map=
+shots=False with turn -> REFUSED ValueError shots=False asks an opened window and nothing else: leave out turn=
+shots=False with program -> REFUSED ValueError shots=False asks an opened window and nothing else: leave out program=
+shots=False with switches -> REFUSED ValueError shots=False asks an opened window and nothing else: leave out switches=
+a folder, shots=False -> REFUSED ValueError lost needs master= and map= for a folder, or a window: window(stack, at=...)
+grid -> REFUSED ValueError lost takes one place, x, y; at='grid' is not built
+no map in the window -> REFUSED RuntimeError shots ended with 1; <store> says:
+Error: reading <store>
+
+Caused by:
+    The system cannot find the file specified. (os error 2)
+
+no single window: stack ended with 1; <store> says:
+build           : strehl 0.1.0-alpha.6 (39a6f7324a6d)
+merge backend   : pyramid (--merge)
+align: trac
+same recipe named: no new fold True True
+filled_by wrong -> REFUSED RuntimeError window ended with 1; <store> says:
+Error: --filled-by does not name the build that filled this window, aef2186f003fdcbcd4321544a71f06c8e40f757502197cc33de58303a817847d
+
+outside -> REFUSED ValueError 5, 5 is outside this window, which begins at 539, 653 and is 128 x 128 pixels: open one there, window(stack, at=(5, 5))
+hull -> REFUSED RuntimeError window ended with 1; <store> says:
+Error: STREHL_HULL="off" is not one of input-range, per-level, unclamped
+
+Traceback (most recent call last):
+  File "<mine>, line 17, in <module>
+    print('sizes', w.sizes, 'chosen None at', [c is None for c in w._told[0].chosen])
+                                                                  ~~~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable

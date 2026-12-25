@@ -1,0 +1,9 @@
+"""The dark part of the scarab as it is shown: what the clamp does to the noise there. No engine: my own replay's arrays, lying ones brought upright by bench."""
+import sys; sys.path.insert(0, 'G:/strehl-work/tb-review-s1b/py/new'); from common import *
+import cv2
+Gs = lambda v, s: cv2.GaussianBlur(v, (0, 0), s, borderType=cv2.BORDER_REPLICATE); hp = lambda v: v - Gs(v, 3)
+A, C2, B = (np.load(O / f'{n}.npy')[..., 1].copy() for n in ('my-rule', 'v-c2', 'bench-c2')); lo = w._stand(bench._picture(w, np.load(O / 'lo.npy')))[..., 1]; hi = w._stand(bench._picture(w, np.load(O / 'hi.npy')))[..., 1]; un = np.load(H / f'run/{W}/engine-rule-unclamped.npz')['light'][..., 1].copy()
+m = np.load(O / 'v-c2-mask.npy') > .5; k = (Gs(A, 6) <= 12) & m; med = lambda v: 1.4826 * np.median(np.abs(v[k] - np.median(v[k])))
+for n, v in (('today, before the clamp', un), ('today, shown', A), ('cure 2, shown', C2), ('cure 2 as a vote, shown', B), ('plane 90 alone', w.planes[90][..., 1].copy())): d = hp(v); print(W, '%-26s light %.2f, fine spread (robust) %.2f, rms %.2f; on the darkest plane %.2f, on the brightest %.2f of the pixels' % (n, np.median(v[k]), med(d), np.sqrt((d[k] ** 2).mean()), (np.abs(v - lo) < 1e-3)[k].mean(), (np.abs(v - hi) < 1e-3)[k].mean()))
+y, x = np.argwhere(k)[len(np.argwhere(k)) // 2]; y, x = (5513 - Y0, 4757 - X0) if W == 'scarab' else (2892 - Y0, 3659 - X0); y, x = (int(np.clip(q, 100, n - 100)) for q, n in ((y, w.shape[0]), (x, w.shape[1]))); s = np.s_[y - 100:y + 100, x - 100:x + 100]
+full = lambda n: np.clip(np.load(O / f'{n}.npy')[s] * [2, 1, 1.6], 0, 40) / 40; im = np.concatenate([np.concatenate([full(n), np.full((200, 6, 3), .4)], 1) for n in ('my-rule', 'v-c2')], 1); cv2.imwrite(str(H / f'run/{W}-dark.png'), (np.sqrt(im) * 255).astype(np.uint8).repeat(3, 0).repeat(3, 1)[..., ::-1])

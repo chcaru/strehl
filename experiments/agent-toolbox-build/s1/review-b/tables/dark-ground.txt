@@ -1,0 +1,40 @@
+under 8 DN: 348 px, from 4473, 5859 to 4500, 5875, light 8.0
+under 10 DN: 149174 px, from 4354, 5364 to 4892, 5919, light 9.0
+under 12 DN: 340062 px, from 4343, 4955 to 4970, 5919, light 10.0
+   v-c2 mean change in rings 0-8, 8-16, 16-32, 32-64, 64-128, over 128 px, the worst colour: [0.473, 0.383, 0.235, 0.261, 0.04, 0.008]
+   v-c3 mean change in rings 0-8, 8-16, 16-32, 32-64, 64-128, over 128 px, the worst colour: [0.539, 0.419, 0.252, 0.265, 0.041, 0.013]
+   v-one4 mean change in rings 0-8, 8-16, 16-32, 32-64, 64-128, over 128 px, the worst colour: [0.723, 0.78, 0.874, 0.494, 0.012, -0.0]
+   bench-c2 mean change in rings 0-8, 8-16, 16-32, 32-64, 64-128, over 128 px, the worst colour: [0.333, 0.299, 0.205, 0.258, 0.042, 0.011]
+under 14 DN: 408445 px, from 4818, 3916 to 5383, 5919, light 11.9
+scarab same today in both stores: 0.0
+ground under 12 DN: 340046 px
+  cure 2                                     ground, rings 0-8 .. over 128: [0.479, 0.385, 0.234, 0.264, 0.04, 0.013] | fine spread as shown on dark parts, over today: median 1.00, 1 in 20 over 1.00
+  one-pass                                   ground, rings 0-8 .. over 128: [0.731, 0.791, 0.885, 0.491, 0.012, 0.0] | fine spread as shown on dark parts, over today: median 1.00, 1 in 20 over 1.00
+  U1                                         ground, rings 0-8 .. over 128: [0.452, 0.545, 0.636, 0.316, 0.008, -0.0] | fine spread as shown on dark parts, over today: median 1.00, 1 in 20 over 1.00
+  U3                                         ground, rings 0-8 .. over 128: [0.417, 0.509, 0.623, 0.325, 0.008, -0.0] | fine spread as shown on dark parts, over today: median 1.00, 1 in 20 over 1.00
+  MUST FAIL, today and noise of half a plane ground, rings 0-8 .. over 128: [-0.011, 0.012, 0.019, -0.006, -0.002, -0.005] | fine spread as shown on dark parts, over today: median 1.61, 1 in 20 over 1.92
+scarab today, before the clamp    light -16.75, fine spread (robust) 0.33, rms 0.97; on the darkest plane 0.00, on the brightest 0.00 of the pixels
+scarab today, shown               light 10.00, fine spread (robust) 0.79, rms 1.01; on the darkest plane 1.00, on the brightest 0.00 of the pixels
+scarab cure 2, shown              light 10.00, fine spread (robust) 0.79, rms 1.01; on the darkest plane 1.00, on the brightest 0.00 of the pixels
+scarab cure 2 as a vote, shown    light 10.00, fine spread (robust) 0.79, rms 1.01; on the darkest plane 1.00, on the brightest 0.00 of the pixels
+scarab plane 90 alone             light 14.00, fine spread (robust) 1.45, rms 1.51; on the darkest plane 0.03, on the brightest 0.00 of the pixels
+under 8 DN: 262622 px, from 4871, 2560 to 5663, 3048, light 4.5
+under 10 DN: 267134 px, from 4869, 2560 to 5663, 3052, light 4.5
+under 12 DN: 274526 px, from 4867, 2560 to 5663, 3075, light 4.6
+   v-c2 mean change in rings 0-8, 8-16, 16-32, 32-64, 64-128, over 128 px, the worst colour: [0.068, 0.031, 0.043, 0.013, -0.001, -0.0]
+   v-c3 mean change in rings 0-8, 8-16, 16-32, 32-64, 64-128, over 128 px, the worst colour: [-0.095, 0.278, 0.469, 0.519, 0.05, -0.066]
+   v-one4 mean change in rings 0-8, 8-16, 16-32, 32-64, 64-128, over 128 px, the worst colour: [0.133, 0.061, 0.044, 0.014, 0.0, -0.0]
+   bench-c2 mean change in rings 0-8, 8-16, 16-32, 32-64, 64-128, over 128 px, the worst colour: [0.084, 0.047, 0.044, 0.013, -0.001, -0.0]
+under 14 DN: 279945 px, from 4858, 2560 to 5663, 3081, light 4.6
+beetle same today in both stores: 0.0
+ground under 12 DN: 274519 px
+  cure 2                                     ground, rings 0-8 .. over 128: [0.073, 0.025, 0.04, 0.013, -0.002, -0.0] | fine spread as shown on dark parts, over today: median 1.31, 1 in 20 over 3.04
+  one-pass                                   ground, rings 0-8 .. over 128: [0.143, 0.057, 0.04, 0.011, 0.0, -0.0] | fine spread as shown on dark parts, over today: median 1.15, 1 in 20 over 3.16
+  U1                                         ground, rings 0-8 .. over 128: [0.154, 0.056, 0.026, 0.005, -0.001, -0.001] | fine spread as shown on dark parts, over today: median 1.15, 1 in 20 over 3.60
+  U3                                         ground, rings 0-8 .. over 128: [0.15, 0.057, 0.026, 0.005, -0.001, -0.001] | fine spread as shown on dark parts, over today: median 1.13, 1 in 20 over 3.53
+  MUST FAIL, today and noise of half a plane ground, rings 0-8 .. over 128: [-0.009, -0.012, 0.006, 0.001, -0.003, -0.003] | fine spread as shown on dark parts, over today: median 1.31, 1 in 20 over 1.65
+beetle today, before the clamp    light -7.20, fine spread (robust) 1.61, rms 3.73; on the darkest plane 0.00, on the brightest 0.00 of the pixels
+beetle today, shown               light 8.00, fine spread (robust) 1.00, rms 1.53; on the darkest plane 0.95, on the brightest 0.00 of the pixels
+beetle cure 2, shown              light 9.52, fine spread (robust) 1.18, rms 2.48; on the darkest plane 0.27, on the brightest 0.00 of the pixels
+beetle cure 2 as a vote, shown    light 9.67, fine spread (robust) 1.20, rms 2.52; on the darkest plane 0.25, on the brightest 0.00 of the pixels
+beetle plane 90 alone             light 14.00, fine spread (robust) 1.66, rms 2.53; on the darkest plane 0.03, on the brightest 0.00 of the pixels

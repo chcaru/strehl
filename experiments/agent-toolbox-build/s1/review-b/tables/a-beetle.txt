@@ -1,0 +1,62 @@
+===== beetle TEXTURE
+today | same plane named in 0.999 of all, 1.0000 of cells both call sure | 99 % of cells within 0.0004 strength, 0.0000 alike | sure: theirs 0.56 mine 0.62 both 0.56 | under a half: theirs 187 of 6556, mine 476 of 7209
+cure 2 | same plane named in 0.999 of all, 1.0000 of cells both call sure | 99 % of cells within 0.0005 strength, 0.0000 alike | sure: theirs 0.56 mine 0.62 both 0.56 | under a half: theirs 153 of 6556, mine 186 of 7209
+today blurred by 1 px | same plane named in 0.999 of all, 1.0000 of cells both call sure | 99 % of cells within 0.0003 strength, 0.0000 alike | sure: theirs 0.56 mine 0.62 both 0.56 | under a half: theirs 319 of 6556, mine 710 of 7209
+   pit 4950 3580 today the cell: theirs 0.330 / 0.679, mine 0.330 / 0.679
+   pit 4950 3580 cure 2 the cell: theirs 0.981 / 0.997, mine 0.981 / 0.997
+   pit 4587 3810 today the cell: theirs 0.633 / 0.904, mine 0.633 / 0.904
+   pit 4587 3810 cure 2 the cell: theirs 0.724 / 0.922, mine 0.724 / 0.922
+===== beetle FOREIGN
+today | theirs: share 2.250 % of what it judges (0.96 of the place) | mine: skin 2.224 %, sure cells 2.071 % | theirs over my sure cells 2.071 %, over my skin 2.223 % | mine over its cells 2.250 % | skin that it does not judge 0.00 named pair differs in 0.0000 of cells
+      where mine does not look, theirs finds 2.717 %; what of that is the rim of 4 cells: 1.00
+cure 2 | theirs: share 2.119 % of what it judges (0.96 of the place) | mine: skin 2.098 %, sure cells 1.967 % | theirs over my sure cells 1.967 %, over my skin 2.097 % | mine over its cells 2.119 % | skin that it does not judge 0.00 named pair differs in 0.0000 of cells
+      where mine does not look, theirs finds 2.512 %; what of that is the rim of 4 cells: 1.00
+patches of twice the light | theirs: share 2.809 % of what it judges (0.96 of the place) | mine: skin 2.809 %, sure cells 2.818 % | theirs over my sure cells 2.818 %, over my skin 2.808 % | mine over its cells 2.809 % | skin that it does not judge 0.00 named pair differs in 0.0000 of cells
+      where mine does not look, theirs finds 2.717 %; what of that is the rim of 4 cells: 1.00
+===== beetle SEAM
+cure 2 | 2179 pieces of the edge: a step of -0.1% of the light at the median; 1 in 10 is over 11.5%, and 8.3% beside it. 1074 more were left out for something over 2000 beside them.
+today | 2178 pieces of the edge: a step of -0.9% of the light at the median; 1 in 10 is over 17.6%, and 17.8% beside it. 1075 more were left out for something over 2000 beside them.
+8 % planted | 2166 pieces of the edge: a step of +7.1% of the light at the median; 1 in 10 is over 15.0%, and 8.7% beside it. 1087 more were left out for something over 2000 beside them.
+===== beetle REPLAY
+It is the merge as it stands. Without your functions the replay of this window is within 0.0005 DN of the engine at 99 % of the values, and 0.05 DN off at most. (0.00048828125, 0.046875) (0.00054931640625, 0.046875)
+   round 4950 3580 against my own folds:  merge 99 % 0.0010, farthest 0.031; before the clamp 99 % 0.0015, farthest 0.031; MUST BREAK, no averaging 99 % 0.1240, farthest 19.281; my old replay 99 % 0.0639, farthest 0.087;
+   round 4587 3810 against my own folds:  merge 99 % 0.0002, farthest 0.012; before the clamp 99 % 0.0002, farthest 0.012; MUST BREAK, no averaging 99 % 0.0001, farthest 3.176; my old replay 99 % 0.0013, farthest 0.008;
+32 x 32 pixels from 4571, 3794. In sensor steps: red, green, blue on average, and the spread of green.
+     size            light it adds   spread  chosen  planes, and their part of that light
+     2 px    -23.1   -142.2    -62.5    251.4    100%  96 25%, 95 12%, 93 6%, 91 5%: 49%
+              -9.6    -57.7    -24.9    250.2  is what plane 95 has   of its pattern the merge holds 0.86
+     4 px    -62.9   -401.3   -161.4    518.0    100%  95 13%, 94 9%, 96 9%, 84 6%: 37%
+             -42.3   -306.1   -120.6    579.4  is what plane 95 has   of its pattern the merge holds 0.88
+     8 px    -37.1   -280.6   -105.3    315.5    100%  95 31%, 94 23%, 96 17%, 97 14%: 86%
+             -30.8   -247.3    -93.2    314.4  is what plane 95 has   of its pattern the merge holds 1.00
+    16 px     23.4    152.6     65.1    424.1    100%  95 35%, 94 32%, 96 18%, 97 9%: 95%
+              23.5    153.1     65.0    426.1  is what plane 95 has   of its pattern the merge holds 1.00
+    32 px     42.4    267.5    108.5    146.8    100%  95 39%, 94 35%, 96 20%, 93 3%: 97%
+              42.3    268.3    108.5    147.0  is what plane 95 has   of its pattern the merge holds 1.00
+    64 px     16.1     82.5     37.0     26.2    100%  95 34%, 94 33%, 96 23%, 93 7%: 97%
+              16.1     83.4     37.2     26.1  is what plane 95 has   of its pattern the merge holds 1.00
+   128 px    -35.7   -193.5    -77.9      6.3    100%  97 23%, 95 22%, 94 22%, 96 20%: 87%
+             -35.8   -194.3    -78.1      6.5  is what plane 95 has   of its pattern the merge holds 0.97
+   larger    110.9    496.6    190.1     19.3    100%  98 12%, 97 12%, 96 12%, 99 12%: 48%
+             110.5    494.9    189.5     19.3  is what plane 95 has   of its pattern the merge holds 1.00
+the sum       33.9    -18.4     -6.4    205.7  before the clamp
+darkest       39.5    129.5     53.5           brightest    334.9   2070.9    795.0
+the merge     50.7    153.4     64.0    155.1
+The clamp moved 80% of the values, half of those by over 63.6.
+lights add up to the total within 0.00064468384
+sum over my disc: theirs -100.6, my old replay's engine fold -100.6
+one pixel, first planes [(83, 0.6636129247500339), (88, 0.318792447005994), (87, 0.30140614033625246), (94, 0.46712335369280794), (95, 0.38782879613179533), (95, 0.33876443216874225), (97, 0.2269367483272915), (98, 0.12452888957327816)]
+pits, my own one-pass replay: 0.71 0.79, 0.89 0.97
+===== beetle ONE-PASS KEY in replay; my count of foreign light
+my own replay 2.163 2.030
+ranked by the plain weights, as mine | foreign 2.093 1.964 | against mine 50, 99 % inside the mask: 0.0000 3.30 DN, farthest 308 | P1 0.70 0.79 P2 0.89 0.97
+ranked by h.weights | foreign 2.108 1.969 | against mine 50, 99 % inside the mask: 0.0749 148.41 DN, farthest 6093 | P1 0.82 0.83 P2 0.90 0.97
+cure 2 as their vote: my count 2.105 1.968, theirs 2.131% of the judged pixels are brighter than any plane near the sharp one; 96% of the place was judged. | today theirs 2.250% of the judged pixels are brighter than any plane near the sharp one; 96% of the place was judged.
+===== beetle NOISE
+The noise is 0.84 of that of a single plane at the median, and 1.000 times today's; 1 pixel in 20 is over 1.09 times today's.
+MUST BREAK, the two finest sizes 1.5 times as loud, where it acts on lit skin: median 1.430
+lit, acts                1109040 px | cure over today: theirs 1.008, 1 in 20 over 1.16, mine 1.007, 1 in 20 over 1.16 | in DN: today theirs 5.23 mine 5.21; cure theirs 4.56 mine 4.54; one plane theirs 4.86, by the window's variance 4.84, mine drawn 5.80 | light at the median 54.0
+dark, acts                 77936 px | cure over today: theirs 1.183, 1 in 20 over 1.99, mine 1.182, 1 in 20 over 1.99 | in DN: today theirs 1.42 mine 1.41; cure theirs 1.58 mine 1.57; one plane theirs 2.33, by the window's variance 2.32, mine drawn 2.54 | light at the median 9.0
+dark, acts, whole place   143476 px | cure over today: theirs 1.157, 1 in 20 over 1.99, mine 1.145, 1 in 20 over 1.96 | in DN: today theirs 1.40 mine 1.39; cure theirs 1.54 mine 1.51; one plane theirs 2.24, by the window's variance 2.24, mine drawn 2.50 | light at the median 8.0
+lit, not                 2072126 px | cure over today: theirs 1.000, 1 in 20 over 1.00, mine 1.000, 1 in 20 over 1.00 | in DN: today theirs 3.54 mine 3.53; cure theirs 3.54 mine 3.53; one plane theirs 4.10, by the window's variance 4.08, mine drawn 4.49 | light at the median 37.2
+dark, not                  59878 px | cure over today: theirs 1.000, 1 in 20 over 1.00, mine 1.000, 1 in 20 over 1.00 | in DN: today theirs 0.79 mine 0.79; cure theirs 0.79 mine 0.79; one plane theirs 2.18, by the window's variance 2.18, mine drawn 2.30 | light at the median 7.4

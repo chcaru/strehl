@@ -1,0 +1,33 @@
+TEXTURE
+  crisp glint pattern on planes 11, 12, adding   0 DN of light to 200; picture = plane 11: strength 1.00 alike 1.00, sure 0.49, plane 52 | plane=46: strength 1.50 alike 0.01, sure 1.00, plane 46
+  crisp glint pattern on planes 11, 12, adding  60 DN of light to 200; picture = plane 11: strength 1.00 alike 1.00, sure 0.48, plane 52 | plane=46: strength 1.50 alike 0.01, sure 1.00, plane 46
+  crisp glint pattern on planes 11, 12, adding 100 DN of light to 200; picture = plane 11: strength 1.37 alike 0.09, sure 0.80, plane 46 | plane=46: strength 1.50 alike 0.01, sure 1.00, plane 46
+  crisp glint pattern on planes 11, 12, adding 200 DN of light to 200; picture = plane 11: strength 1.50 alike 0.01, sure 1.00, plane 46 | plane=46: strength 1.50 alike 0.01, sure 1.00, plane 46
+  mine: the sharp plane under a smooth veil of 400 DN: strength 1.00 alike 1.00, sure 1.00, plane 46 | foreign 1.00
+  mine: the sharp plane with half of its detail at 8 px and over gone: strength 0.97 alike 1.00, sure 1.00, plane 46
+  noise on a blurred plane: strength 1.21 alike 0.05, sure 1.00, plane 46
+FOREIGN
+  blurred glint in near plane too: share 0.0000
+  blurred glint in no plane: share 0.0328
+  light times 1.10: found in 0.00 of the patch
+  light times 1.19: found in 0.00 of the patch
+  light times 1.30: found in 0.79 of the patch
+  light times 1.60: found in 1.00 of the patch
+  mine: a flat dark disc, darker than every plane: share 0.0000; texture there strength 0.38
+SEAM
+  8 %% planted: 30 pieces of the edge: a step of +8.1% of the light at the median; 1 in 10 is over 8.5%, and 1.0% beside it. 0 more were left out for something over 2000 beside them.
+  the reference has it too: 30 pieces of the edge: a step of +0.0% of the light at the median; 1 in 10 is over 0.0%, and 0.0% beside it. 0 more were left out for something over 2000 beside them.
+  soft, sigma 1: median 0.061
+  soft, sigma 2: median 0.040
+  soft, sigma 3: median 0.027
+  soft, sigma 6: median 0.015
+  soft, sigma 12: median 0.008
+  glints beside every piece: No piece of the edge was judged; 30 more were left out for something over 2000 beside them.
+  mine: the same step where the light is under 5 DN: No piece of the edge was judged; 0 more were left out for something over 2000 beside them.
+  mine: a mask of small spots, 8 times as bright: 25 pieces of the edge: a step of +689.2% of the light at the median; 1 in 10 is over 750.3%, and 0.0% beside it. 0 more were left out for something over 2000 beside them.
+  mine: brighter and darker by turns, 8 %%: 30 pieces of the edge: a step of -1.0% of the light at the median; 1 in 10 is over 8.5%, and 3.3% beside it. 0 more were left out for something over 2000 beside them.
+BLIND
+  200 sheets: new stands left 371, right 398 (3 spreads: 42); twice-rows 381; rows whose picture is not what the key says: 0
+  who picks new: {'new': 8, 'old': 0} | files in the sheet folder: ['row-10.png', 'sheet.json'] | the sheet tells the key path: True
+  answers swapped: {'new': 0, 'old': 8} chance 0.008
+  mine: a change in one corner of 40 px: of the rows of two pictures, 7 show no difference at all and are counted of 8
