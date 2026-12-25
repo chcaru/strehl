@@ -6,7 +6,8 @@ Where things lie. BENCH_STORE is a folder of your own (without it, one among the
     {"stacks": {"green-scarab": {"renders": ["G:/masters/green-scarab"], "settings": "edits.json", "turn": 1}}}
 
 `renders` are masters or folders that hold some; `settings` is the person's own Develop file for the photograph
-(a copy); `theirs` the picture its person already made; `master` the one to begin with. Everything a call keeps
+(a copy); `presets` a copy of the person's export presets; `theirs` the picture its person already made; `master` the
+one to begin with. Everything a call keeps
 goes to BENCH_STORE/photographs/<name>/. Nothing is ever written beside a master.
 """
 import hashlib
@@ -14,6 +15,7 @@ import json
 import os
 import pathlib
 import re
+import sys
 import tempfile
 import time
 
@@ -24,6 +26,11 @@ from . import _upright
 
 MASTER = 'Strehl scene-linear master'
 _open = []                                          # the stack opened last: a bare function is looked at on it
+
+
+for _stream in (sys.stdout, sys.stderr):            # a plain Windows shell knows 256 signs; no other one may end a program
+    if getattr(_stream, 'errors', None) == 'strict' and hasattr(_stream, 'reconfigure'):
+        _stream.reconfigure(errors='replace')
 
 
 def home():
@@ -129,7 +136,8 @@ def stack(name, *, author=None, master=None):
         name (one of stacks(), or a path): a master, or a folder that holds masters, works too. 'made' is a small
             shell that a program drew.
         author (a name): signs what you do. Without it BENCH_AUTHOR, or else "agent".
-        master (a render's name): the one to begin with, as renders(S) prints it.
+        master (a render's name): the one to begin with, as renders(S) prints it. It is remembered, like
+            S.master = 'name': the next session begins with it.
     Example:
         S = stack('made')
         S.frame = dict(crop=(60, 60, 480, 780), margin=20)      # one cut for every version
@@ -321,8 +329,8 @@ class Stack:
     @property
     def hunts(self):
         """The hunts of this photograph, the newest last: `S.hunts[-1].score(found)`."""
-        from .hunt import Hunt
-        return [Hunt(p) for p in sorted((self.folder / 'hunts').glob('*/')) if (p / 'key').is_file()]
+        from .hunt import Hunt, _key
+        return [Hunt(p) for p in sorted((self.folder / 'hunts').glob('*/')) if _key(p).is_file()]
 
     def __repr__(self):
         w, h = self.size

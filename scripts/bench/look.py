@@ -2,6 +2,7 @@
 import json
 import pathlib
 import random
+import textwrap
 import time
 import zlib
 
@@ -10,19 +11,21 @@ import numpy as np
 import tifffile
 
 from . import photograph as ph
-from .develop import Finished, Picture, _coded, _count, _strehl, develop, named
+from .develop import Exported, Finished, Picture, _coded, _count, _strehl, develop, named, preset_words, presets
 from .field import Field, cut, subject
 from .place import STEP, Code, small
 
 PAGE = 1500                                         # a larger sheet is shrunk by most who open it, and then it lies
 BAR, GAP, FOOT = 26, 6, 34
 BLOCK, LIT, BLACK = 16, 32, 2                       # black where there is light: blocks of 16 px, codes of 255
+DARK, PLACE = 8, 64                                 # dim light gone black: pixels, counted in places of 64 px
+TRUE = 'the full-size sRGB TIFF, no output sharpening'      # the one file that the word *true* speaks of
 SENSOR = 15871.0                                    # counts above black at the sensor's white, 14 bits
 INK, DIM, AMBER = (235, 235, 235), (40, 40, 40), (255, 190, 60)
 
 
 def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, over=None, outside=None, blind=False,
-         quick=False, plant=0, kinds=None, after=None, inside=None, margin=None, handles=None, strength=1.0):
+         quick=False, plant=0, kinds=None, preset=None, after=None, inside=None, margin=None, handles=None, strength=1.0):
     """Shows places or the whole at full size, any number of versions side by side.
 
     When: Is it sharp there? What did my change do, and what else did it touch? What did I miss?
@@ -37,7 +40,8 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         at (x, y in pixels, or a list): a place in the upright master; or 'whole'; 'grid', 700 places that nobody
             picked, the worst shown; 'all', the hunt, every pixel view after view. Without it the whole.
         beside (one more side): also says how many pixels moved against it, and the twelve worst places.
-        zoom (times): 1, 4, or (1, 4) for both. A pixel is drawn as so many.
+        zoom (times): 1, 2, 4, or (1, 4) for both. A pixel is drawn as so many, and nothing is smoothed. With
+            at='all' 2 or 4: more views, for eyes that lose single pixels.
         size (pixels): a tile's longest side on the sheet. Without it as large as a sheet of 1500 allows.
         stops (stops): shows it so much lighter. The picture stays as it is.
         as_ ('light', 'height' or 'false colour'): how an array is drawn.
@@ -47,6 +51,8 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         quick (True or False): your function on a small copy, for a first idea of the whole. It says quick.
         plant (a number): with at='all', hides so many faults in a copy, and .score(found) says what you missed.
         kinds (a Python file): other kinds of fault than the eight that are known here.
+        preset (a name): shows the file that this export preset writes: 'Web', 'Print', or one of its person's own. It
+            is made with Strehl's own export: made smaller, sharpened and packed as the preset says.
         after ('curve'): your function gets the finished picture, p.picture, in place of linear light.
         inside (a mask): your function acts there only.
         margin (pixels): how far your function looks round itself. 128 without it, or as far as a tool in it asks for;
@@ -60,13 +66,17 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
             usual = p.once('usual', numpy.median)        # measured once, over the whole subject
             return p.light * numpy.clip(p.light / usual, 0.25, 1) ** 0.5
         look([S, deeper], at=[(180, 430), 'whole'])
-    Gives: sheets to open, their paths printed, the master's x, y along their edges, and under each side its kind:
-        *true* is the pixels of the export. .files, .arrays[place][side], .said. A hunt gives .files and
-        .score([(x, y, 'what it is'), ...]).
+    Gives: sheets to open, their paths printed, the master's x, y along their edges, and under each side its kind.
+        *true* means one thing: these pixels are those of the full-size sRGB TIFF, with no output sharpening. A
+        whole that was made smaller for the sheet, a preset's file and somebody's own file say what they are
+        instead. .files, .arrays[place][side], .said, .kinds, the worst of each side's places. It also says how
+        much of what was lit went to black, and where most. A hunt gives .files, .enlarge(places), which draws
+        some of them larger, and .score([(x, y, 'what it is'), ...]).
     Costs: a place not seen before is a short run of Strehl; the whole is one full develop, then kept, 0.4 GB for
-        60 million pixels.
-    Cannot: show HDR, or what the packing of a JPEG loses. For the shots behind a place take window. A clean hunt
-        proves no clean picture.
+        60 million pixels. A preset is one more develop, then kept. On a PC that several agents share the first
+        whole may wait its turn; it says for whom.
+    Cannot: show HDR or an AVIF. For the shots behind a place take window. A hunt measures nothing for a kind of
+        fault of which the picture is full already, and a clean hunt proves no clean picture.
     Not yet:
         along: planes cut open along a line. Show w.planes one beside another.
         through: a place through a map of planes. Take the planes of window(...).planes[k] at their own places.
@@ -78,9 +88,13 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
     S = next((s.S for s in sides if s.S is not None), None)
     if beside is not None:
         sides.append(_side(beside, {}, False))
+    if preset is not None:
+        if quick or isinstance(at, str) and at in ('all', 'grid'):
+            raise ValueError("preset= shows places and the 'whole' of one file; hunt, 'grid' and quick go over the full size")
+        sides = [Preset(s, preset) for s in sides]
     if at == 'all' if isinstance(at, str) else False:
         from .hunt import begin
-        return begin(sides[0], S, plant=plant, kinds=kinds, over=over, beside=sides[1:])
+        return begin(sides[0], S, plant=plant, kinds=kinds, over=over, beside=sides[1:], zoom=zoom)
     if plant or kinds:
         raise TypeError("plant= and kinds= belong to the hunt: look(S, at='all', plant=24)")
     places = _places(at, sides, S)
@@ -100,6 +114,7 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         for s in sides:                             # one full develop is cheaper than many short ones
             if s.picture is not None and not quick:
                 s.picture.whole()
+    worst = [''] * len(sides)
     names = None
     if blind:
         order = random.SystemRandom().sample(range(len(sides)), len(sides))
@@ -123,14 +138,14 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
                     _lines(image, cut_to(m, rect, step / z, image.shape[:2]))
                 words = _words(values, s, seen[0] if seen else None)
                 name = 'ABCDEFGH'[k % 8] if blind else s.name
-                dark = _dark(values, s, rect) if step == 1 and not blind else _dark_whole(s) if not blind else ''
-                kind = s.kind()
+                dark = [] if blind else _dark(values, s, rect) if step == 1 and place != 'whole' else _dark_whole(s)
+                kind = s.kind(step)
+                worst[k] = max(worst[k], kind, key=_rank)
                 row.append(_tile(image, rect, step / z, f'{name}, {kind}', words[0]))
                 where = 'the whole' if place == 'whole' else f'x {place[0]}, y {place[1]}, {rect[2]} x {rect[3]} px'
                 said.append(f'  {where}{f" at {z}x" if z > 1 else ""}: {name}, {kind}. {"" if blind else s.said() + ". "}'
                             + '. '.join(w for w in words if w) + '.')
-                if dark:
-                    said.append('    ' + dark)
+                said += ['    ' + line for line in dark]
                 seen.append(values)
             tiles.append(row)
             arrays.append(seen)
@@ -138,15 +153,34 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
     head = f'look: {", ".join(s.name for s in sides) if not blind else f"{len(sides)} sides without names"}'
     if stops:
         head += f', shown {stops:g} stops lighter'
-    out = Look(files, arrays, [head, *said, *extra], [s.kind() for s in sides], names)
+    if any(s.picture is not None for s in sides):
+        head += f'. *true* means {TRUE}. ' + (_others(S) if S is not None else '')
+    out = Look(files, arrays, [head, *said, *extra], worst, names)
     if blind:
         seal(files[0].with_suffix('.sealed'), names)
     print(out)
     return out
 
 
+def _rank(kind):
+    """How far a kind is from the file that *true* speaks of."""
+    return 0 if not kind else 1 if kind == 'true' else 2 if kind == SMALLER else 4 if kind.startswith('NOT TRUE') else 3
+
+
+SMALLER = 'reduced, for the eye'
+
+
+def _others(S):
+    """That a person's own files are other pictures, in one line."""
+    have, _ = presets(S)
+    whose = "Its person's export presets" if S.entry.get('presets') else "The desktop's export presets"
+    name = next((n for n, q in have.items() if not q.get('hdr') and q.get('format') != 'avif'), None)
+    return (f'{whose} are other pictures: ' + '; '.join(f'{n} ({preset_words(q)})' for n, q in have.items())
+            + (f". preset={name!r} shows that one." if name else '.'))
+
+
 class Look:
-    """What a look showed: `files`, `arrays[place][side]`, `said`, `kinds`."""
+    """What a look showed: `files`, `arrays[place][side]`, `said`, and `kinds`, for each side the worst of its places."""
 
     def __init__(self, files, arrays, said, kinds, names=None):
         self.files, self.arrays, self.said, self.kinds, self._names = files, arrays, '\n'.join(said), kinds, names
@@ -191,13 +225,17 @@ class Shown(Side):
         extra = '' if getattr(p, 'addresses', "the master's") == "the master's" else f'; its x, y are {p.addresses}'
         return f'{p.said}{extra}; {ph.age(made)}'
 
-    def kind(self):
-        return self.picture.kind if self.picture.kind == 'true' else \
-            'NOT TRUE: the code reaches further than its margin, take a larger margin='
+    def kind(self, step=1):
+        k = self.picture.kind
+        if k == 'not true':
+            return 'NOT TRUE: the code reaches further than its margin, take a larger margin='
+        return k if step == 1 else SMALLER if k == 'true' else f'{k}, {SMALLER}'
 
     def size(self):
         p = self.picture
         return p.S.size if p.S is not None and getattr(p, 'at_home', True) else (p.wide, p.high)
+
+    drawn = size                                    # how large the whole of it is
 
     def crop(self, place, edge):
         rect = _round(place, edge, self.size())
@@ -216,11 +254,58 @@ class Shown(Side):
         x, y = self.picture.frame.rect[:2] if getattr(self.picture, 'at_home', False) else (0, 0)
         return out, (x, y, out.shape[1] * k, out.shape[0] * k), k
 
+    def master(self, x, y):
+        """A pixel of the picture, in the master."""
+        dx, dy = self.picture.frame.rect[:2] if getattr(self.picture, 'at_home', False) else (0, 0)
+        return x + dx, y + dy
+
+
+class Preset(Shown):
+    """The file that an export preset writes. A place is still the master's."""
+
+    def __init__(self, side, name):
+        if not isinstance(side.picture, Picture):
+            raise TypeError(f'preset= is for a photograph, a picture made here or a function: {side.name} is a file or an array')
+        super().__init__(Exported(side.picture, name))
+
+    def size(self):
+        return self.S.size
+
+    def drawn(self):
+        return self.picture.wide, self.picture.high
+
+    def said(self):
+        return super().said() + ("; it is turned, and the numbers along its edges are the file's own" if self.picture.frame.turn else '')
+
+    def crop(self, place, edge):
+        p = self.picture
+        a, (x, y, w, h) = p.near(place, edge)
+        if p.frame.turn:                            # the edges can carry no address of the master
+            return a, (x, y, w, h), 1
+        dx, dy = p.frame.rect[:2]
+        return a, (x / p.scale + dx, y / p.scale + dy, round(w / p.scale), round(h / p.scale)), 1 / p.scale
+
+    def kind(self, step=1):
+        p = self.picture
+        shrunk = step * p.scale > 1.5 if not p.frame.turn else step > 1
+        return p.kind + (', made smaller for this sheet' if shrunk else '')
+
+    def whole(self, edge):
+        out, (_, _, w, h), k = super().whole(edge)
+        p = self.picture
+        if p.frame.turn:
+            return out, (0, 0, w, h), k
+        dx, dy = p.frame.rect[:2]
+        return out, (dx, dy, w / p.scale, h / p.scale), k / p.scale
+
+    def master(self, x, y):
+        return self.picture.master(x, y)
+
 
 class Quick(Shown):
     """Your code on a small copy: for a first idea."""
 
-    def kind(self):
+    def kind(self, step=1):
         return 'quick: from a small copy, not the export'
 
     def whole(self, edge):
@@ -280,7 +365,7 @@ class Array(Side):
         self.step = a.step if self.known else W / a.shape[1] if abs(W / a.shape[1] - H / a.shape[0]) < .02 * W / a.shape[1] \
             and not merge else None
 
-    def kind(self):
+    def kind(self, step=1):
         return 'merge: before the glint layer, the restoration and the tone' if self._merge else 'an array, as it is'
 
     def crop(self, place, edge):
@@ -394,7 +479,7 @@ def _edge(n):
 
 def _fit(sides):
     """The longest side of a whole picture when all sides stand beside each other on one sheet."""
-    w, h = max((s.size() if s.picture is not None else (s.a.shape[1], s.a.shape[0]) for s in sides), key=lambda q: q[0] / q[1])
+    w, h = max((s.drawn() if s.picture is not None else (s.a.shape[1], s.a.shape[0]) for s in sides), key=lambda q: q[0] / q[1])
     k = min((PAGE - BAR - FOOT - GAP) / h, (PAGE / min(len(sides), 4) - BAR - GAP - 1) / w)
     return max(64, k * max(w, h))
 
@@ -447,9 +532,9 @@ def _moved(a, b, places, S):
     """How much one picture differs from another, and where most."""
     if a.picture is None or b.picture is None:
         return ['  beside= compares pictures; for arrays look at them side by side'], []
-    if a.size() != b.size():
-        return [f'  {a.name} and {b.name} differ in size, {a.size()} and {b.size()}: nothing is counted'], []
     p, q = a.picture.whole(), b.picture.whole()
+    if p.shape != q.shape:
+        return [f'  {a.name} and {b.name} differ in size, {p.shape[1::-1]} and {q.shape[1::-1]}: nothing is counted'], []
     n = 32
     H, W = p.shape[:2]
     changed, blocks = 0, np.zeros((-(-H // n), -(-W // n)), np.float32)
@@ -468,6 +553,7 @@ def _moved(a, b, places, S):
         x, y = int(k * n + n // 2), int(j * n + n // 2)
         if blocks[j, k] > 0 and all(abs(x - u) + abs(y - v) > 3 * n for u, v, _ in worst):
             worst.append((min(x, W - 1), min(y, H - 1), blocks[j, k]))
+    worst = [(*a.master(x, y), v) for x, y, v in worst]
     return [f'  against {b.name}: {changed} pixels moved, {100 * changed / (W * H):.2f} % of the picture. The worst places, with '
             f'the mean change of {n} x {n} px in steps of 255:',
             '    ' + '; '.join(f'{x}, {y} ({v:.1f})' for x, y, v in worst[:12])], [(x, y) for x, y, _ in worst[:12]]
@@ -564,9 +650,40 @@ def blocks(v):
                            for y in range(0, h, 64 * BLOCK)]) / 257 if h and w else np.zeros((0, 0))
 
 
-def _bare(s):
+def _animal(S):
+    """The subject, and what shows structure as an animal does: light that varies by a fifth within 40 px. Gaps up to 200
+    px are closed, for a dim cell of a wing belongs to the wing. Off it lies smooth ground, and the ground key is there
+    to take that. A mask that somebody named 'subject' stands as it is."""
+    mask, _ = subject(S)
+    if 'subject' in S.state.get('masks', {}):
+        return mask
+    a = np.maximum(np.asarray(small(S)), 0).max(2).astype(np.float32)
+    mean = cv2.blur(a, (5, 5))
+    rough = np.sqrt(np.maximum(cv2.blur(a * a, (5, 5)) - mean ** 2, 0)) > .2 * np.maximum(mean, 1e-5)
+    rough = cv2.morphologyEx(rough.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) | (np.asarray(mask) > .5)
+    closed = cv2.morphologyEx(rough.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
+    return Field.of(closed.astype(np.float32), S, STEP, 'a mask')
+
+
+def dim(shown, light, animal, corner=(0, 0)):
+    """How many pixels of each place of 64 x 64 px were lit, 8 of 255 or more, on the animal; how many of those stand at
+    2 or less in what is shown; and how many off the animal do. Three maps, one number a place."""
+    h, w = shown.shape[:2]
+    down, right = -(-h // PLACE), -(-w // PLACE)
+    out = np.zeros((3, down, right), np.int32)
+    for j in range(down):
+        a, b = (np.asarray(v[j * PLACE:(j + 1) * PLACE]).max(2) for v in (shown, light))
+        lit, on = b >= DARK * 257, cut_to(animal, (corner[0], corner[1] + j * PLACE), 1, b.shape) > .5
+        gone = lit & (a <= BLACK * 257 + 128)
+        for n, m in enumerate((lit & on, gone & on, gone & ~on)):
+            full = np.zeros(right * PLACE, np.int32)
+            full[:w] = m.sum(0)
+            out[n, j] = full.reshape(right, PLACE).sum(1)
+    return out
+
+
+def _bare(p):
     """The same settings with the ground as shot and without your code: what there is to be seen."""
-    p = s.picture
     if not isinstance(p, Picture):
         return Picture(p.S, {'ground': 'as shot'}) if p.at_home else None
     if not p.code and not (p.recipe().get('backdrop') or {}).get('enabled', bool(p.recipe().get('backdrop'))):
@@ -576,42 +693,72 @@ def _bare(s):
 
 
 def _dark(values, s, rect):
-    bare = _bare(s) if s.picture is not None else None
+    """What the look says of light that went to black at one place."""
+    bare = _bare(s.picture) if s.picture is not None else None
     if bare is None:
-        return ''
-    return _dark_words(blocks(values), blocks(bare.crop(rect)), rect, s)
+        return []
+    light = bare.crop(rect)
+    return _dark_words(blocks(values), blocks(light), dim(values, light, _animal(s.S), rect), rect, s.picture)
 
 
 def _dark_whole(s):
-    bare = _bare(s) if s.picture is not None and not isinstance(s, Quick) else None
+    return gone_black(s.picture) if s.picture is not None and not isinstance(s, Quick) else []
+
+
+def gone_black(p):
+    """The same of a whole picture. It makes both wholes, kept afterwards."""
+    bare = _bare(p)
     if bare is None:
-        return ''
-    maps = []
-    for p in (s.picture, bare):
-        file = p.folder / 'blocks.npy'
-        if not file.is_file():
-            np.save(file, blocks(p.whole()))
-        maps.append(np.load(file))
-    return _dark_words(*maps, (0, 0), s)
+        return []
+    animal, corner = _animal(p.S), p.frame.rect if getattr(p, 'at_home', False) else (0, 0)
+    file = ph.home() / 'dark' / f'{ph.digest(p.key, bare.key, np.asarray(animal).tobytes(), DARK, PLACE, BLOCK)}.npz'
+    if file.is_file():
+        with np.load(file) as f:
+            maps = [f[k] for k in ('shown', 'light', 'dim')]
+    else:
+        shown, light = p.whole(), bare.whole()
+        if shown.shape != light.shape:              # a file that was cut out of it
+            x, y, w, h = p.frame.rect
+            light = light[max(0, y):y + h, max(0, x):x + w]
+            if shown.shape != light.shape:
+                return []
+        maps = [blocks(shown), blocks(light), dim(shown, light, animal, corner)]
+        file.parent.mkdir(exist_ok=True)
+        np.savez_compressed(file, shown=maps[0], light=maps[1], dim=maps[2])
+    return _dark_words(*maps, corner, p)
 
 
-def _dark_words(shown, light, corner, s):
-    lost = (shown <= BLACK) & (light >= LIT)
-    s.dark = int(lost.sum())
-    if not s.dark:
-        return ''
-    j, i = np.unravel_index(np.argmax(np.where(lost, light, 0)), light.shape)
-    who = 'Whoever made this file did it; it may be meant' if isinstance(s.picture, Finished) else \
-        'Your code did it, or the ground key' if s.picture.code else \
+def _dark_words(shown, light, dims, corner, p):
+    who = 'Whoever made this file did it; it may be meant' if isinstance(p, Finished) else \
+        'Your code did it, or the ground key' if p.code else \
         "Strehl's ground key did it: develop(S, {'ground': 'as shot'}) shows what lies there"
-    return (f'BLACK WHERE THERE IS LIGHT: {s.dark} blocks of {BLOCK} px, {100 * s.dark / max(1, int((light >= LIT).sum())):.2f} % of '
-            f'what is lit here, the brightest at x {corner[0] + i * BLOCK + 8}, y {corner[1] + j * BLOCK + 8}. {who}.')
+    out = []
+    lost = (shown <= BLACK) & (light >= LIT)
+    if lost.any():
+        j, i = np.unravel_index(np.argmax(np.where(lost, light, 0)), light.shape)
+        out.append(f'BLACK WHERE THERE IS LIGHT: {lost.sum()} blocks of {BLOCK} px, {100 * lost.sum() / max(1, int((light >= LIT).sum())):.2f} '
+                   f'% of what is lit here, the brightest at x {corner[0] + i * BLOCK + 8}, y {corner[1] + j * BLOCK + 8}. {who}.')
+    lit, gone, off = dims
+
+    def worst(m):
+        j, i = np.unravel_index(np.argmax(m), m.shape)
+        return f'x {corner[0] + i * PLACE + PLACE // 2}, y {corner[1] + j * PLACE + PLACE // 2} ({100 * m[j, i] / PLACE ** 2:.0f} % of it)'
+    big, bare = ((m >= PLACE ** 2 // 4) for m in (gone, off))      # a quarter of a place: less is grain at the edge of black
+    if big.any():
+        out.append(f'DIM LIGHT GONE BLACK: {100 * gone.sum() / max(1, lit.sum()):.2f} % of the animal\'s pixels that were lit, {DARK} of 255 '
+                   f'or more, are at {BLACK} or less; {big.sum()} place{"s" if big.sum() > 1 else ""} of {PLACE} px lost a quarter or more, '
+                   f'the largest at {worst(gone)}. {who}.')
+    if bare.any():
+        out.append(f'{"Also g" if big.any() else "G"}round that was lit went black in {bare.sum()} place{"s" if bare.sum() > 1 else ""}, the '
+                   f'largest at {worst(off)}. That is what the ground key is for, unless something of the animal lies there.')
+    return out
 
 
 def _tile(image, rect, step, title, words):
     """A tile with the master's x, y along its edges."""
     h, w = image.shape[:2]
-    out = np.full((h + BAR + FOOT, w + BAR, 3), DIM, np.uint8)
+    lines = [(t, n) for n, text in enumerate((title, words)) for t in textwrap.wrap(text, max(10, w // 7)) or ['']]
+    out = np.full((h + BAR + max(FOOT, 4 + 15 * len(lines)), w + BAR, 3), DIM, np.uint8)
     out[BAR:BAR + h, BAR:BAR + w] = image
     every = next(n for n in (10, 20, 50, 100, 200, 500, 1000, 2000, 5000) if n / step >= 62)
     font = cv2.FONT_HERSHEY_SIMPLEX
@@ -627,8 +774,8 @@ def _tile(image, rect, step, title, words):
             t = np.full((BAR - 6, 40, 3), DIM, np.uint8)
             cv2.putText(t, str(v), (2, 14), font, .4, INK, 1, cv2.LINE_AA)
             out[u + 1:u + 41, 0:BAR - 6] = np.rot90(t)
-    for n, t in enumerate((title, words)):
-        cv2.putText(out, t[:max(10, w // 7)], (BAR, BAR + h + 14 + 15 * n), font, .42, INK if n == 0 else (170, 170, 170), 1, cv2.LINE_AA)
+    for n, (t, which) in enumerate(lines):
+        cv2.putText(out, t, (BAR, BAR + h + 14 + 15 * n), font, .42, INK if which == 0 else (170, 170, 170), 1, cv2.LINE_AA)
     return out
 
 

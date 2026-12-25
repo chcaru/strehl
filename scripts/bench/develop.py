@@ -22,6 +22,14 @@ HALO = 192                                          # Develop reads this far rou
 SIDE = {'relief': ('strehl-relief.json', '.relief'), 'plate': ('strehl-plate.json', '.plate'),
         'ground_spots': ('strehl-ground-spots.json', '.ground-spots'), 'key_areas': ('strehl-key-areas.json', '.key-areas')}
 SLIDERS = ('exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'vibrance', 'saturation', 'temperature', 'tint')
+# What Strehl's desktop offers for export to somebody who changed nothing (crates/strehl-ui/src/export-presets.rs).
+_image_preset = lambda n, name, on, **settings: {'id': f'{n:032x}', 'name': name, 'enabled': on,
+                                                 'output': {'kind': 'image', 'settings': settings}}
+STARTING = {'version': 1, 'template': '{subject}', 'presets': [
+    _image_preset(1, 'Web', True, format='jpeg', color_space='srgb', hdr=False, quality=90,
+                  resize={'long_edge': 2560, 'filter': 'mitchell'}),
+    _image_preset(2, 'HDR', True, format='avif', color_space='rec2020', hdr=True, quality=100),
+    _image_preset(3, 'Print', False, format='tiff', color_space='display_p3', hdr=False, quality=100)]}
 _count = itertools.count()
 _scratch = {}
 
@@ -60,9 +68,11 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         print(S.where(file, 10, 10))                     # a place of the file, in the master
         look([S, bright], at='whole')
     Gives: a picture, for look, offer and develop. Nothing is made before somebody looks or writes. .said is what made
-        it; .file, where it was written; .whole(), its pixels, [y, x, 3], 0 to 65535.
+        it; .file, where it was written; .whole(), its pixels, [y, x, 3], 0 to 65535. A file that is written says how
+        much of what was lit went to black, and where most.
     Costs:
         - nothing before somebody looks.
+        - a file also makes the whole once with the ground as shot, to see what the ground key took. Both are kept.
         - a whole picture of 60 million pixels takes about 2 GB of memory and 0.4 GB of disk. The bench keeps 12 GB
           of them (BENCH_KEEP_GB) and drops the oldest that has no name.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
@@ -110,6 +120,8 @@ def named(S, name):
                 raise LookupError(f'the picture {name!r} came from code that is not running now, and its pixels are gone')
             p = Finished(whole, S, name=name, whole=True)
             p.said = note['said']
+            if False in (ph.read(whole.with_name('judged.json')) or {}).values():
+                p.kind = 'not true'
             return p
         p = Picture(S, note['settings'], master=note['master'], full=True)
         p.name, p.asked = name, note.get('asked')
@@ -331,8 +343,10 @@ class Picture:
         """An upright rectangle, 16 bits as the export has them. What reaches past the picture is not there."""
         x, y, w, h = rect
         whole = self.folder / 'whole.tiff'
+        if self.code:
+            self.kind = self.judged(rect)
         if whole.is_file():
-            return np.array(self.whole()[y:y + h, x:x + w])
+            return np.array(ph.opened(whole)[y:y + h, x:x + w])
         kept = self.folder / f'{x}-{y}-{w}-{h}.npy'
         if kept.is_file():
             return np.load(kept)
@@ -340,17 +354,17 @@ class Picture:
         code = self.code
         if code and code.after:
             a = _coded(code.run(rect))
-            self.kind = 'not true' if code.reaches_further(rect) else 'true'
         elif code and self._far():
             print(f'  the whole picture is made, for {" and ".join(self._far())} carries light from far away')
-            return np.array(self.whole()[y:y + h, x:x + w])
+            a = np.array(self.whole()[y:y + h, x:x + w])
+            self.kind = self.judged(rect)           # of this place, and not of the whole
+            return a
         else:
             out = self.folder / f'{next(_count)}-{os.getpid()}.tiff'
             if code:
                 W, H = self.S.size
                 x0, y0 = max(0, x - HALO), max(0, y - HALO)
                 grown = (x0, y0, min(W, x + w + HALO) - x0, min(H, y + h + HALO) - y0)
-                self.kind = 'not true' if code.reaches_further(rect) else 'true'
                 self._run(out, rect, master=_patched(self.S, code, grown))
             else:
                 self._run(out, rect)
@@ -364,7 +378,7 @@ class Picture:
         """All of it, upright, from disk."""
         file = self.folder / 'whole.tiff'
         if self.code:
-            self.kind = self._judged()
+            self.kind = self.judged()
         if not file.is_file():
             _folder(self.folder)
             part = self.folder / f'part-{os.getpid()}.tiff'
@@ -388,18 +402,30 @@ class Picture:
             _tidy(self.S, self)
         return ph.opened(file)
 
-    def _judged(self):
-        """The whole is made in strips. Code that reaches further than its margin would leave seams there, so three
-        places are made with a wider margin as well."""
-        note = self.folder / 'kind.json'
-        kind = ph.read(note)
-        if kind is None:
-            W, H = self.S.size
+    def judged(self, rect=None):
+        """'true', or 'not true' where the code reaches further than its margin: a place cannot stand for the whole then,
+        and the whole, which is made in strips, would show seams. Every place that was looked at is judged and remembered;
+        the whole is as bad as the worst of them and of some places of its own."""
+        note = self.folder / 'judged.json'
+        known = ph.read(note, {})
+        W, H = self.S.size
+        rects = [rect]
+        if rect is None:
             w, h = min(W, 400), min(H, 400)
-            kind = 'not true' if any(self.code.reaches_further((int((W - w) * i), int((H - h) * i), w, h))
-                                     for i in (.3, .5, .7)) else 'true'
-            ph.write(note, kind)
-        return kind
+            at = [((W - w) * i + w / 2, (H - h) * i + h / 2) for i in (.3, .5, .7)]
+            if self.code.inside is not None:        # and where the code acts: the middle, the two ends
+                m = np.asarray(self.code.inside, np.float32)
+                ys, xs = np.nonzero(m > .5)
+                step = getattr(self.code.inside, 'step', None) or W / m.shape[1]
+                ox, oy = getattr(self.code.inside, 'at', None) or (0, 0)
+                at += [(ox + (xs[i] + .5) * step, oy + (ys[i] + .5) * step) for i in {0, len(ys) // 2, len(ys) - 1}] if len(ys) else []
+            rects = [(int(min(max(x - w / 2, 0), W - w)), int(min(max(y - h / 2, 0), H - h)), w, h) for x, y in at]
+        for r in rects:
+            key = '-'.join(str(int(v)) for v in r)
+            if key not in known:
+                known[key] = not self.code.reaches_further(r)
+                ph.write(note, ph.read(note, {}) | known)
+        return 'true' if all(known.values() if rect is None else [known['-'.join(str(int(v)) for v in rect)]]) else 'not true'
 
     def _light(self, master):
         S = self.S
@@ -493,18 +519,30 @@ class Picture:
             frame = ph.Frame(self.S, crop=(x, y, w, h))
         self._known() or self.recipe()
         out.parent.mkdir(parents=True, exist_ok=True)
-        if self.code and self._judged() != 'true':
+        if self.code and self.judged() != 'true':
             print(f'  {self.code.name} reaches further than its margin of {self.code.margin} px: this file may have seams. '
                   'Take a larger margin=, or measure the whole once with p.once.')
-        self._export(out, frame, extra)
+        from .look import gone_black
+        with pace.held(_weight(self.S)):            # one turn for the file and for what is asked about it
+            self._export(out, frame, extra)
+            lost = gone_black(self)
         w, h = frame.size
         k = min(1, size / max(w, h)) if size else 1
         ph.write(ph.home() / 'files' / (ph.fingerprint(out) + '.json'), {
             'stack': self.S.name, 'frame': frame.note(), 'size': [round(w * k), round(h * k)], 'made_by': self.said,
+            'true': k == 1 and not hdr and out.suffix.lower() in ('.tif', '.tiff', '.png') and self.judged_true(),
             'picture': self.name, 'key': self.key, 'author': self.S.author, 'when': time.strftime('%Y-%m-%d %H:%M')})
         self.file = out
-        print(f'{out}: {round(w * k)} x {round(h * k)}, {self.said}')
+        print('\n    '.join([f'{out}: {round(w * k)} x {round(h * k)}, {self.said}', *lost]))
         return out
+
+    def judged_true(self):
+        """Whether its pixels are those of the export, all over."""
+        return not self.code or self.judged() == 'true'
+
+    def as_preset(self, name):
+        """The file that an export with this preset writes, made once and kept: see `look(..., preset=)`."""
+        return Exported(self, name)
 
     def keep(self, name):
         """What develop(..., name=) does."""
@@ -533,6 +571,32 @@ class Picture:
         return f'<{self.S.name}, {self.name}: {self.said}>'
 
 
+def presets(S):
+    """Its person's export presets by name, and the file that holds them; without one Strehl's own that it starts with."""
+    if S.entry.get('presets'):
+        file = ph.home() / S.entry['presets']
+        if not file.is_file():
+            raise FileNotFoundError(f'the presets of {S.name} are not at {file}')
+        what = ph.read(file)
+    else:
+        what = STARTING
+        file = ph.home() / 'known' / f'presets-{ph.digest(what)}.json'
+        if not file.is_file():
+            ph.write(file, what)
+    return {q['name']: {'format': 'avif', 'hdr': True} | q['output'].get('settings', {}) for q in what['presets']
+            if q.get('output', {}).get('kind') == 'image'}, file
+
+
+def preset_words(q):
+    """What a preset does to the pixels, in a few words."""
+    if q.get('hdr'):
+        return 'HDR'
+    size = q.get('resize') or {}
+    return ', '.join([str(q.get('format', 'avif')).upper(), *([f'{size["long_edge"]} px'] if size else []),
+                      *(['sharpened'] if q.get('sharpen') else []),
+                      *({'display_p3': ['Display P3'], 'rec2020': ['Rec. 2020']}.get(q.get('color_space'), []))])
+
+
 class _Under:
     """The finished picture that code after the curve works on."""
 
@@ -558,13 +622,14 @@ class Finished:
     """A picture that is a file: one that its person made, or that any program made. `crop`, `whole` and
     `finished` as for any picture; `write` and `keep` are refused, for it is a file already."""
 
-    kind, code = 'true', None
+    kind, code = 'the file as it is', None
 
     def __init__(self, path, S=None, name=None, corner=None, whole=False):
         self.path, self.S = pathlib.Path(path), S
         self.name = name or self.path.stem
         self.made = self.path.stat().st_mtime
         self.array = _image(self.path)
+        self.space = _space(self.path)
         self.key = ph.digest(ph.fingerprint(self.path))
         self.high, self.wide = self.array.shape[:2]
         note = ph.read(ph.home() / 'files' / (ph.fingerprint(self.path) + '.json'))
@@ -579,11 +644,16 @@ class Finished:
             elif whole or (self.wide, self.high) == tuple(S.size):
                 self.frame = ph.Frame(S)
         self.at_home = self.frame is not None and not self.frame.turn and self.scale == 1
+        if whole or note and note.get('true'):
+            self.kind = 'true'
+        elif self.space:
+            self.kind += f', its {self.space} turned into sRGB for the eye'
 
     @property
     def addresses(self):
         """Whose x, y its places are."""
-        return "the master's" if self.at_home else 'its own: nobody knows its frame'
+        return "the master's" if self.at_home else 'its own: it was turned or made smaller' if self.frame is not None else \
+            'its own: nobody knows its frame'
 
     def crop(self, rect):
         x, y, w, h = rect
@@ -610,7 +680,140 @@ class Finished:
         return f'<{self.name}: {self.said}>'
 
 
+class Exported(Finished):
+    """The file of one export preset, written by Strehl with the code that the desktop's export runs."""
+
+    def __init__(self, picture, name):
+        S = picture.S
+        have, library = presets(S)
+        real = next((n for n in have if n.lower() == str(name).lower()), None)
+        if real is None:
+            raise LookupError(f'no export preset is called {name!r}. There are: {", ".join(have)}.')
+        q = have[real]
+        if q.get('hdr'):
+            raise ValueError(f'the preset {real} writes for a bright screen, and no sheet can show that. Write the file and '
+                             "open it there: develop(S, out='new.avif', hdr=True)")
+        end = {'tiff': '.tiff', 'png': '.png', 'jpeg': '.jpg'}.get(q.get('format'))
+        if end is None:
+            raise ValueError(f'the preset {real} writes AVIF, which the bench cannot read back. Without preset= the look shows '
+                             'the pixels before the packing')
+        frame = S.frame or ph.Frame(S)
+        file = picture.folder / f'preset-{ph.digest(q, real, frame.note())}{end}'
+        if not file.is_file():
+            picture.recipe()
+            part = _folder(picture.folder) / f'part-{os.getpid()}-{file.name}'
+            part.unlink(missing_ok=True)
+            picture._export(part, frame, ['--export-presets', library, '--preset', real])
+            part.replace(file)
+        super().__init__(file, S, name=f'{picture.name} as {real}')
+        self.said, self.frame, self.at_home = picture.said, frame, False
+        self.scale = self.wide / frame.size[0]
+        self.kind = f'the file of the preset {real}' + (f', its {self.space} turned into sRGB for the eye' if self.space else '')
+        if not picture.judged_true():
+            self.kind = 'NOT TRUE: the code reaches further than its margin; ' + self.kind
+
+    addresses = "the master's"
+
+    def near(self, place, edge):
+        """`edge` pixels of the file round a place of the master; and the master's rectangle that they show."""
+        x, y = (v * self.scale for v in self.frame.finished(place[0] + .5, place[1] + .5))
+        w, h = min(edge, self.wide), min(edge, self.high)
+        x0, y0 = (int(min(max(v - n // 2, 0), most - n)) for v, n, most in ((x, w, self.wide), (y, h, self.high)))
+        return np.array(self.array[y0:y0 + h, x0:x0 + w]), (x0, y0, w, h)
+
+    def master(self, x, y):
+        """A pixel of the file, in the master."""
+        return tuple(int(v) for v in self.frame.master((x + .5) / self.scale, (y + .5) / self.scale))
+
+
+# ---- files ----
+
+def _profile(path):
+    """The colour profile that a file carries, or None."""
+    if path.suffix.lower() in ('.tif', '.tiff'):
+        with tifffile.TiffFile(path) as t:
+            tag = t.pages[0].tags.get('InterColorProfile')
+            return bytes(tag.value) if tag else None
+    from PIL import Image
+    most, Image.MAX_IMAGE_PIXELS = Image.MAX_IMAGE_PIXELS, None
+    try:
+        with Image.open(path) as f:
+            return f.info.get('icc_profile')
+    finally:
+        Image.MAX_IMAGE_PIXELS = most
+
+
+def _colours(icc):
+    """What a profile of three primaries and a curve says: the name, the matrix to CIE XYZ under D50, the curve as 4096
+    steps of light. None where it is built otherwise. The layout is that of ICC.1:2010, 7 to 10."""
+    tags = {}
+    for i in range(int.from_bytes(icc[128:132], 'big')):
+        at = 132 + 12 * i
+        start, size = (int.from_bytes(icc[at + k:at + k + 4], 'big') for k in (4, 8))
+        tags[icc[at:at + 4]] = icc[start:start + size]
+    fixed = lambda b: np.frombuffer(b, '>i4').astype(np.float64) / 65536
+    if not all(k in tags for k in (b'rXYZ', b'gXYZ', b'bXYZ', b'rTRC')) or b'A2B0' in tags:
+        return None
+    matrix = np.stack([fixed(tags[k][8:20]) for k in (b'rXYZ', b'gXYZ', b'bXYZ')], 1)
+    t, x = tags[b'rTRC'], np.linspace(0, 1, 4096)
+    if t[:4] == b'curv':
+        n = int.from_bytes(t[8:12], 'big')
+        v = np.frombuffer(t[12:12 + 2 * n], '>u2')
+        curve = x if n == 0 else x ** (v[0] / 256) if n == 1 else np.interp(x, np.linspace(0, 1, n), v / 65535)
+    elif t[:4] == b'para':
+        kind = int.from_bytes(t[8:10], 'big')
+        g, *more = fixed(t[12:12 + 4 * (1, 3, 4, 5, 7)[kind]])
+        a, b, c, d, e, f = [*more, 0, 0, 0, 0, 0, 0][:6] if more else (1, 0, 0, 0, 0, 0)
+        if kind in (1, 2):
+            d, c, e, f = -b / a, 0, c, c
+        curve = np.where(x >= d, np.maximum(a * x + b, 0) ** g + e, c * x + f)
+    else:
+        return None
+    words = tags.get(b'desc', b'')
+    text = words[12:12 + int.from_bytes(words[8:12], 'big')].decode('latin-1') if words[:4] == b'desc' else \
+        words[28:].decode('utf-16-be', 'replace')
+    return text.strip('\0 ').split(' (')[0].removeprefix('Strehl ').removeprefix('strehl ') or 'own colour space', matrix, curve
+
+
+_SRGB = np.array([[.436075, .385065, .143080], [.222504, .716879, .060617], [.013932, .097105, .714173]])     # under D50
+
+
+def _space(path):
+    """The name of a file's colour space, where it is another than sRGB."""
+    icc = _profile(path)
+    found = _colours(icc) if icc else None
+    if icc and found is None:
+        return 'unknown profile'
+    if icc is None:
+        return None
+    x = np.linspace(0, 1, 4096)
+    usual = np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4)
+    return None if np.abs(found[1] - _SRGB).max() < .002 and np.abs(found[2] - usual).max() < .004 else found[0]
+
+
+def _in_srgb(path, a):
+    """The pixels in sRGB, 16-bit codes. What sRGB cannot hold is cut off at its edge."""
+    if _space(path) is None:
+        return a
+    found = _colours(_profile(path))
+    if found is None:
+        raise ValueError(f'{path.name} carries a colour profile that the bench cannot turn into sRGB, so its colours would lie. '
+                         'Write it in sRGB, Display P3 or any space of three primaries')
+    from .look import _curve
+    _, matrix, curve = found
+    to, table = (np.linalg.inv(_SRGB) @ matrix).T.astype(np.float32), np.interp(np.arange(65536) / 65535, np.linspace(0, 1, 4096),
+                                                                              curve).astype(np.float32)
+    return np.concatenate([_coded(_curve(table[a[y:y + 256]] @ to)) for y in range(0, a.shape[0], 256)])
+
+
 def _image(path):
+    if path.suffix.lower() == '.avif':
+        raise ValueError(f'{path.name}: the bench does not read AVIF. Write the same picture as .tiff or .png and look at that')
+    a = _pixels(path)
+    return _in_srgb(path, a)
+
+
+def _pixels(path):
     if path.suffix.lower() in ('.tif', '.tiff'):
         a = ph.opened(path)
         if a.dtype == np.uint8:
