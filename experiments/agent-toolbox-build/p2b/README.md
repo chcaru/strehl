@@ -7,7 +7,9 @@ the code), DERIVED, ARGUED, UNVERIFIED.
 the same `<name>.strehl-history.jsonl` that the bench reads and adds to. Ctrl+Z takes back the
 person's own last edit, from under seventy steps of an agent and after a restart, and never an
 agent's. Develop lists the steps with who, what, when and why, and a switch takes one out or puts it
-back. An agent's command says whose it is. Without the setting none of this is there.
+back. An agent's command says whose it is. Without the setting none of this is there. An independent
+review found it fit to merge behind its setting; what it asked for before that is
+[below](#the-round-after-the-review).
 
 ![The steps in Develop](steps.png) ![A damaged history](damaged.png)
 
@@ -50,7 +52,8 @@ Both pictures are of a made photograph with made steps; the times in the first a
 - *The list of 64, when the setting is switched on in the middle of work?* It cannot be: the setting
   is read at the start, when that list is empty. What was done before is in the settings that the
   history begins with. A history that is damaged, a later Strehl's or another photograph's is not
-  used: the settings file is shown, the reason said, and undo is today's list for that photograph.
+  used: the settings file is shown, the reason said, and the person's undo is today's list for that
+  photograph. An agent's undo and export are refused there.
 
 **Not built here:** layers and their pixels (c), the return screen and cutting a line (h), a step of
 the merge that comes back (g), a hold or a limit drawn by hand in the window, a control for the
@@ -65,7 +68,7 @@ setting, any timing.
 | `crates/strehl-ui/src/app-develop-history.rs` | the list of steps and what the history has to say |
 | `crates/strehl-ui/src/app-agent-history.rs` | an agent's command: signed, and told what came of it |
 | `scripts/test-history-file.py` | the second reader and writer, in plain Python |
-| `scripts/check-history-smoothness.py` | the timing of rule 51, written and not run |
+| `scripts/check-history-smoothness.py` | the timing of rule 51, written and not run; its controls in `scripts/test-check-history-smoothness.py` |
 | `exercise.py`, `looks.py` (here) | a running desktop on a made photograph; its pictures |
 
 ## The slices, each with its test and the input that fails it
@@ -105,8 +108,9 @@ and its line carries the name and the reason. New: `why`, `switch_step`, and `hi
 snapshot. A step that the history refuses (a held place) is the command's error, and the picture
 goes back. While steps beyond a limit are on, an agent's export is refused.
 
-**The whole suites.** MEASURED: `strehl-ui` 2166 passed, none failed, 67 ignored; `strehl-edit` 385
-passed, none failed, 5 ignored. Clippy with `-D warnings` and `cargo fmt --check` are clean for both.
+**The whole suites**, after the review's round. MEASURED: `strehl-ui` 2173 passed, none
+failed, 67 ignored; `strehl-edit` 386 passed, none failed, 5 ignored. Clippy with `-D warnings` and
+`cargo fmt --check` are clean for both. The bench's 27 tests and the second reader's 5 pass.
 
 ## Setting off: how it was shown
 
@@ -117,13 +121,16 @@ passed, none failed, 5 ignored. Clippy with `-D warnings` and `cargo fmt --check
 - MEASURED (`exercise.py`): a running desktop, off: a command without an author is done as today, one
   file is written; the settings file is byte for byte the one written with the setting on.
 - MEASURED: every test that was there before passes, and none was changed but for the two new fields
-  in requests that tests write out by hand.
+  in requests that tests write out by hand, and the scratch settings file that the tests of Develop
+  now name.
 - DERIVED: every new path asks `history.on` or `is_open()` first, and the save, the load and the list
   of 64 are the old lines.
 - What is different with the setting off: the control interface *accepts* `author` and `why` and
   ignores them, and names `switch_step`, which then says that no history is open.
-
-Not done: no build of the program that this replaces was run beside it.
+- MEASURED: the review ran the build that this replaces beside this one, and that was done
+  again after the mends, with the review's `desk.py off`: 13 commands give the same settings after
+  each, the same settings file, the same PNG and TIFF, and the same names in the snapshot, byte for
+  byte. A foreign file under the history's name was not touched.
 
 ## Two faults that the checks found, and their cure
 
@@ -146,31 +153,107 @@ Not done: no build of the program that this replaces was run beside it.
   ruling, and Develop shows the sentence.
 - *A setting:* an environment switch, not a control, as rule 51 asks before a timing.
 - *`undo` of an agent* reaches the photograph's steps only, not the view or the projects.
-- When a photograph's history cannot be used, `undo` of an agent is today's: the one list.
+- When a photograph's history cannot be used, `undo` and `redo` of an agent are refused: the one list
+  that is left does not know whose an edit is.
+
+## The round after the review
+
+The review is on `impl/tb-review-p2b`, `888856cde`. Its probes are now tests,
+`app-edit-history-review-tests.rs`. MEASURED: all seven tests there failed on the code that was
+reviewed, and pass now.
+
+| | What changed | The test, and what it said before |
+| --- | --- | --- |
+| S1 | the tests of this step give their window its settings file in their own folder | `a_test_reads_no_real_capture_settings`: the path lay under `LOCALAPPDATA` |
+| S2 | the smoothness script names scratch settings and a scratch results folder, and does not start when `LOCALAPPDATA` is not set or is the user's own | `test_it_does_not_start_...`: two launches were begun |
+| A1 | an agent's step that is set aside is the command's error, with its number and the reason. The line stays in the history, switched off | `r10`: the answer was "applied" |
+| A1 | the window shows Strehl's key from the opening on, so its line is no news to who works there: an agent's first command on the key is done | `r9`: nothing was done, and the answer was "applied" |
+| A2 | an agent's undo and redo are refused without a history; the person's work as before | `r1`: "applied" |
+| A3 | an agent's export is refused when a history is there and is not used | `r2`: it was let through |
+| A4 | whether a key stands is asked under the lock (`opened_with`); a key that only the window shows does not go into the hand's next step | `r14`, and `an_opening_lays_nothing_...` in the model |
+| A5 | the script reads `p95_ms`, drags Exposure and presses Ctrl+Z while an agent adds a step to the same file every half second, with 10 and with 5,000 lines | `test_both_pairs_run_...`: `KeyError: 'p95'` after the first pair |
+| r3 | a step between the loading and the thread is shown | `r3`: the old value |
+
+In A5 a launch in which the history did not work says so and ends the script: in the arm that is on,
+each of the six drags must be a step of the person's, with an agent's among them. The first dry run
+showed why: the drags ended where the last one had, and six of them were two steps. MEASURED: one dry
+run of the whole script in each mode, a debug build beside a running compiler. Every launch worked,
+with 10 and with 5,000 lines. **That was no timing**, but it is a hint: with the setting on, dragging
+came out a few milliseconds slower, more so with 5,000 lines. The real run has to settle it.
+
+The export of an independent view's bundle is not refused by A3: it copies a merge's files and holds no
+edits (VERIFIED).
 
 ## Owed
 
-- Rule 51: `scripts/check-history-smoothness.py`, on an idle PC, on a typical photograph with 200
-  steps and with 5000, with and without `--list`. It moves the picture; it does not drag a slider,
-  since the input script has no such target in Develop. That is to be looked at by hand.
-- Rule 56: the round trip with the installed build, for the next candidate's lane. Try: edit with this
-  build and the setting on, close; open with the installed one, change a slider, close; open here
-  again. Its change must stand as a step by "Strehl", the earlier steps must still have their
-  switches, and the installed build must leave the history file's bytes alone.
-- A native window with a real keyboard: the key was pressed inside the program, offscreen.
-- An agent's command stops the window's frames while it waits for the file: at most two seconds, and
-  only when another program holds the lock.
-- A desktop open while an agent works saves after each batch, and each save adds a line: about 20
-  lines for 70 steps. UNVERIFIED whether that wants thinning.
+**Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
+
+- B1. "The window's thread waits for every agent's command, not only when the lock is held." This
+  record said otherwise, and was wrong. "It waits for the whole of the thread's work: read and check
+  the file, add, flush, lay the steps, list them. In a debug build, as growth and not as a timing: 12
+  to 30 ms at 10 lines, about 0.1 s at 1,000, 0.4 to 0.6 s at 5,000. With the lock held: 2.0 s. The
+  answer has to come from a later frame."
+- B2. "The file grows with the square of the work. Each `saved` line names the steps in ranges, and
+  each such line parts the steps, so each is longer than the last." 100 edits make 79 KB, 800 make
+  3,438 KB, of which 3,251 KB are `saved` lines. "A person's own edits do it as well as an agent's.
+  Every step reads the whole file, so it feeds B1. In the running desktop 70 steps at a slower pace
+  gave 40 such lines, not 20." "The change: let a range run over lines that are no steps."
+- B3. "A photograph that is merged again in its own place loses its history, and the window has no way
+  back. It says to use the call `belongs`, which no button makes. Undo is the list of 64 from then on.
+  For a person who renders again often, this is the usual case." "`copy_to` for a new render is not
+  called either."
+- B4. "An edit that meets the damage cannot be undone. It is kept and saved; the list of 64 starts
+  empty after it."
+
+**The list.** "The switch does not say what it will do: the hover text tells the step, who and why, and
+speaks of the effect only for a step of the merge. And a long reason is cut in the row, so it is read
+only by hovering."
+
+**The installed build beside this one.** "Neither candidate 26 nor 27 has the stop for settings, so they
+write over the file without asking. If the installed one was opened first, its next edit writes its
+whole old settings. All that was done here since looks undone, in one step by Strehl. One Ctrl+Z brings
+it all back. This window does not notice: it looks at the history file and not at the settings file."
+
+**What the lane of the next candidate tries**, on a made photograph and scratch settings:
+
+1. "Rule 56 in turn: this build on, the installed one, this one. The step by Strehl, all switches, the
+   history's bytes. Then both open, the installed one opened first, and Ctrl+Z here."
+2. "A photograph merged again in its place, and one rendered to a new place."
+3. "A native window: Ctrl+Z and Ctrl+Y while a text field has the focus, held down, and in the middle
+   of a drag."
+4. "A drag while an agent sends a command each second, with 10 and with 5,000 lines."
+5. "Close the window in the half second after a slider, and look at the file."
+
+**Smaller**
+
+- Rule 51: `scripts/check-history-smoothness.py` on an idle PC, with and without `--list`. Its agent
+  works on the file from outside; it sends no command through the control interface, whose wait is B1.
+- Edits kept from a save that failed go to the settings file outside the history; the next look makes
+  a step by "Strehl" that changes nothing (the review's r4).
+- After "Read again" the old list gets an entry that no undo reaches while a history is open, so the
+  undo button can be lit for nothing (ARGUED in the review).
 - An agent's step while a hand is at a slider is shown only when the hand lets go (ARGUED: right).
+- **The older tests of `strehl-ui` and the settings of whoever runs them** (VERIFIED by reading). Not
+  the whole suite: only the tests that build a whole window with the default options, in 30 test files.
+  They read `capture.json` in `%LOCALAPPDATA%\Strehl` and the files beside it. They do not connect. The
+  tests of Capture itself name a scratch file, and catalog, recovery and preview caches have no
+  default folder in a test. What the rest would take: three lines in `local_data()` in
+  `capture-client.rs`, which would name a folder in the temporary one under `cfg!(test)`, as the
+  catalog's default already does. Not done here, since it changes tests of other lanes.
 
 ## To run it again
 
+**First set `LOCALAPPDATA`, `APPDATA`, `TEMP`, `TMP` and `STREHL_CACHE_DIR` to scratch folders**, in the
+same shell. Without that, the older tests of `strehl-ui` read the Capture settings of whoever runs them.
+
 ```text
+export LOCALAPPDATA=<scratch>/local APPDATA=<scratch>/roaming STREHL_CACHE_DIR=<scratch>/cache
+export TEMP=<scratch>/tmp TMP=<scratch>/tmp            (make the folders)
 cargo build --locked -p strehl-edit --bin strehl-history
 cargo build --locked -p strehl-ui --bins
 BENCH_HISTORY=<strehl-history> python scripts/test-history-file.py
 cargo test --locked -p strehl-ui --bins -- edit_history
+python scripts/test-check-history-smoothness.py --program <strehl-history>
 python experiments/agent-toolbox-build/p2b/exercise.py <strehl-ui> <strehl-history> <fresh folder>
 ```
 
