@@ -58,8 +58,9 @@ def lost(where, at, *, size=200, stack=None, master=None, map=None, switches=Non
         worst first: a large place can read "in both" and still hold one.
         `.arrays` holds the shot, its neighbours and the master; `.save('file.png')` draws them.
     Costs: one shot of every plane is decoded, four at a time. No card, nothing kept on disk.
-    Cannot: see a blur of a plane or two (look at the neighbours), nor tell a mirror's blurred rim from
-        detail: a spot of `.holes` beside something bright wants your eye. A flat surface has no detail to lose and
+    Cannot: be sure of the plane beside a glint: trust its answer more than the plane that it names. Nor see
+        a blur of a plane or two (look at the neighbours), nor tell a mirror's blurred rim from detail: a
+        spot of `.holes` beside something bright wants your eye. A flat surface has no detail to lose and
         reads "in neither". A list for the whole picture, at='grid', is not built: call it for each place
         that you doubt. Why the merge lost it, w.why(x, y) tells.
     Not yet:

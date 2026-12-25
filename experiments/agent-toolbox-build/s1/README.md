@@ -1,10 +1,11 @@
 # Build step S1, round A: a window that mends itself, and four ways to ask
 
-Step S1 of [the design](../../../docs/proposals/2026-12-agent-toolbox-4.md), sections 5 to 7. The window and
-its `fold` came first and are described in [their own record](../../agent-toolbox-3/window/README.md). This
-round answers the two findings of [the second reading](../../agent-toolbox-3/window/review-2.md) and adds
-`lost`, `written_by`, `w.why` and the cut along a line. Round B (the winner, the weights and the planes of a
-whole picture, and the row's own test) is not begun.
+Step S1 of [the design](../../../docs/proposals/2026-12-agent-toolbox-4.md), sections 5 to 7. The window
+and its `fold` came first and are described in [their own
+record](../../agent-toolbox-3/window/README.md). This round answers the two findings of [the second
+reading](../../agent-toolbox-3/window/review-2.md) and adds `lost`, `written_by`, `w.why` and the cut
+along a line. Round B (the winner, the weights and the planes of a whole picture, and the row's own
+test) is not begun.
 
 Files: `crates/strehl-cli/src/merge_cmd/window.rs`, `window-tests.rs`, `window-shots.rs` (new);
 `scripts/bench/__init__.py`, `detail.py`, `lost.py`, `why.py`, `along.py` (the last four new);
@@ -15,17 +16,19 @@ Files: `crates/strehl-cli/src/merge_cmd/window.rs`, `window-tests.rs`, `window-s
 **A damaged window is refused, and the next fill takes its place.** `window.sha256` beside `window.json`
 holds the hash of that list, so an edited list of planes, noise or thresholds is refused. The length of
 `planes.bin` is compared with the list when the window is opened; the message gives both lengths and the
-first plane that is gone. A render that keeps a window reads an old one in full first. If that is damaged it
-says so, fills beside it, and only when the new one is whole puts it in the old one's place. In Python the
-same call of `window` does all this; a plane that is found changed takes the window's note away, so that the
-next call asks the engine. The form on disk is now 3. Windows of form 2 are refused and filled again.
+first plane that is gone. A render that keeps a window reads an old one in full first. If that is
+damaged it says so, fills beside it, and only when the new one is whole puts it in the old one's place.
+In Python the same call of `window` does all this; a plane that is found changed takes the window's note
+away, so that the next call asks the engine. The form on disk is now 3. Windows of form 2 are refused
+and filled again.
 
-**`lost(where, at)`** lays the sharpest shot, its two neighbours and the master side by side and gives one of
-five answers. The shots come from a new hidden command, `strehl shots`, which decodes one shot a plane and
-cuts the place out where the render's own map says; it corrects and merges nothing.
+**`lost(where, at)`** lays the sharpest shot, its two neighbours and the master side by side and gives
+one of five answers. The shots come from a new hidden command, `strehl shots`, which decodes one shot a
+plane and cuts the place out where the render's own map says; it corrects and merges nothing.
 
-**`fold(w).written_by`** names, for each value, the weights, the average of all, the lower or the upper clamp.
-The clamp is the merge's last step, so it folds once more without it: where the two differ, the clamp wrote.
+**`fold(w).written_by`** names, for each value, the weights, the average of all, the lower or the upper
+clamp. The clamp is the merge's last step, so it folds once more without it: where the two differ, the
+clamp wrote.
 
 **`w.why(x, y)`** tells one pixel in words, from the planes to the clamp.
 
@@ -33,8 +36,8 @@ The clamp is the merge's last step, so it folds once more without it: where the 
 
 ## The checks
 
-Engine `r4`, a release build of this commit's code but for one renamed local name and a comment. Each line was
-run by the author; the review is still to come.
+Engine: a release build of this commit's code but for one renamed local name and a comment. Each line
+was run by the author; the review is still to come.
 
 | Check | The input that makes it fail | Result |
 | --- | --- | --- |
@@ -50,29 +53,48 @@ run by the author; the review is still to come.
 | `w.why`, `written_by`, `along`: made windows | Five faults put into the code, each caught | PASS |
 | `lost`'s page under the reader of step M0, its example run | `faults` of that reader | no fault; the example runs |
 | `cargo test -p strehl-cli` | | 795 passed, 13 failed: the 13 that fail without this work too. Clippy and rustfmt name none of these lines |
-| `w.worst` on the green scarab with the wide border | over 1 DN | OPEN: one fill is allowed, and waits for 38 GB of commit room and 40 GB of memory |
+| `w.worst` on the green scarab with the wide border | over 1 DN | OPEN. The fill needs 38 GB of commit room and 40 GB of memory free. In an hour of asking there were never more than 32 and 36, so it was not started |
 
-Commands: `python scripts/test-bench.py`, `python scripts/test-bench-lost.py`; the others are scripts of the lane's
-scratch folder. The windows used for the Sternocera were filled by the build before and opened by name, for a
-look only.
+Commands: `python scripts/test-bench.py`, `python scripts/test-bench-lost.py`; the others are scripts of
+the lane's scratch folder. The windows used for the Sternocera were filled by the build before and
+opened by name, for a look only.
 
-Not tried: `lost` on a stack of one shot a plane; it comes with round B's own test. Not shown: that a render with nothing asked gives the bytes it gave. The new code is reached only through
-`--keep-window`, `window` and `shots` (VERIFIED by reading), and no whole render was made in this round.
+Not tried: `lost` on a stack of one shot a plane; it comes with round B's own test. Not shown: that a
+render with nothing asked gives the bytes it gave. The new code is reached only through `--keep-window`,
+`window` and `shots` (VERIFIED by reading), and no whole render was made in this round.
 
 ## What `lost` got wrong at first
 
-The first measure of sharpness was a band of 1 to 4 pixels in plain light. It passed every made test and the
-pit of the Sternocera, and it was wrong. At six of 14 spots of that beetle, 40 pixels a side, it took the
-blurred rim of a glint in another plane for the sharpest thing there, and at three of them called a good master
-invented. The crops showed it, no number did. In light bent to even noise, with a band of 1 to 2 pixels, the
-sharpest plane is the right one at all 14: that of the good skin round it, and the master agrees with it
-(MEASURED). The band was chosen on these same 14 spots, so they do not prove it elsewhere. A made glint with a soft wide rim is now a test, which the old measure fails.
+The first measure of sharpness was a band of 1 to 4 pixels in plain light. It passed every made test and
+the pit of the Sternocera, and it was wrong. At six of 14 spots of that beetle, 40 pixels a side, it
+took the blurred rim of a glint in another plane for the sharpest thing there, and at three of them
+called a good master invented. The crops showed it, no number did. In light bent to even noise, with a
+band of 1 to 2 pixels, the sharpest plane is the right one at all 14: that of the good skin round it,
+and the master agrees with it (MEASURED). The band was chosen on these same 14 spots, so they do not
+prove it elsewhere. A made glint with a soft wide rim is now a test, which the old measure fails.
 
-What stays open: a glint with a hard rim still passes for detail. At the pit (4587, 3810), 24 pixels a side,
-the call says "in the shots only", and the spot is the right one, but the crop shows mostly the soft rim of
-the mirror beside it over a smooth floor. So the answer there does not prove that grain was lost (ARGUED).
-`.holes`, the list of spots inside a larger place, named that pit and nothing else in 200 pixels round it, and
-two spots in 200 pixels at (1200, 8800) where the master looks good: about that many are false.
+**On a subject the band was not chosen on**, the green scarab, 144 spots of 40 pixels in 600 x 600
+pixels round (4600, 4700). At 113 of them some shot agrees with the merge over 0.7, which tells the true
+plane. The sharpest plane is more than four planes off it at 9 spots, and at 26 with the first measure
+(MEASURED). The answer is "in both" at 98 and "in the shots only" at 15.
+
+![Four of the 15 spots](scarab-lost.png)
+
+*Four of the 15, 48 x 48 pixels each, green light, drawn six times larger, one light a row. Left the
+plane that was named, middle the plane that agrees best with the merge (in the third row the two are
+neighbours), right the merge. Window rows and columns 210, 360; 360, 110; 110, 260; 460, 410.* In the
+first three rows the merge is a flat fill where the shots hold structure, so the answer is right. The
+fourth is on the border: the merge has 0.45 of the detail, and the line is at 0.5. In the first two rows
+the plane that is named is still a glint's rim.
+
+So: **trust the answer more than the plane it names**, and look at the picture beside a glint. At the
+pit of the Sternocera (4587, 3810), 24 pixels a side, the answer is "in the shots only" too, but the
+crop there shows mostly the soft rim of the mirror beside a smooth floor: it does not prove that grain
+was lost there.
+
+`.holes`, the spots inside a larger place, named that pit and nothing else in 200 pixels round it; two
+spots in 200 pixels at (1200, 8800), where the master looks good; and 167 spots in the scarab's 600
+pixels, some of them true. It says where to look, and no more.
 
 ## The design says, I built
 
