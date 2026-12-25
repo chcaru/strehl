@@ -51,8 +51,9 @@ CALLS = {}                                      # name: the call, in the order t
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SHELL = 'python scripts/bench'                  # typed in the repository's folder
 SETUP = ('First, once in each shell: BENCH_PROGRAM names a strehl built from this source (cargo build --locked '
-         '--release -p strehl-cli --bin strehl; it then lies in target/release), and BENCH_STORE a folder with room, '
-         'about 7 GB for each place that you open.')
+         '--release -p strehl-cli --bin strehl puts it in target/release; it needs NASM, and in a sparse checkout '
+         'first git sparse-checkout add third-party experiments/native-gpu-gather), and BENCH_STORE a folder that '
+         'exists, with about 7 GB of room for each place that you open.')
 GUARDS = (                                      # section 11 of the design; a test holds the names together
     ('The shots', 'Deleting or compacting a capture. Ask, with the list. Shots are read, never written.'),
     ('The house', 'Publishing, sending to anybody but your person, showing to an online model. Ask, with the '

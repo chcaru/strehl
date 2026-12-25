@@ -4,7 +4,9 @@
 each, and an answer to a wish in your own words. This page says how far a window is to be trusted.
 
 A prototype: names and calls may still change. Once in each shell, `BENCH_PROGRAM` names a strehl built from
-this source and `BENCH_STORE` a folder with room for windows; nobody deletes them.
+this source (`cargo build --locked --release -p strehl-cli --bin strehl` puts it in `target/release`; it needs NASM,
+and in a sparse checkout first `git sparse-checkout add third-party experiments/native-gpu-gather`), and
+`BENCH_STORE` a folder that exists, with about 7 GB of room a place. Nobody deletes windows.
 
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own

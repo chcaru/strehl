@@ -14,7 +14,7 @@ this is its text after one round of changes for both.
 | `scripts/bench/planned.py` | the 14 calls that are not built, a line each, with the way by hand where [tonight.md](../../../docs/proposals/agent-toolbox-4/tonight.md) has none |
 | `scripts/bench/made.py` | `made_stack()`: the beetle, drawn and written as a rig writes a capture |
 | `scripts/bench/__init__.py` | the prototype's file. Added: two imports, `__all__`, `@call` over `window` and `fold`, their pages as docstrings, and words on what `Window` and `Folded` hold. In the round after the review: `window` asks for its program and its folder in one refusal, and `fold` puts the kind of a refused switch in front of the engine's words. No line that computes was changed |
-| `scripts/test-help.py` | holds all of it together: 30 tests, seven of them on what a call *does* against what its page says |
+| `scripts/test-help.py` | holds all of it together: 33 tests, seven of them on what a call *does* against what its page says |
 | `scripts/bench/shelf.py` | step M2a's. Here only: its three calls are exported, and two lines on its page say how to reach the module, since `bench.shelf` is now the call |
 
 **For the next builder:** put `@call` over `def`, the name into `__all__`, a page into the docstring, and take
@@ -110,17 +110,19 @@ but for the hair, and **the fault put into the merge on purpose**, which `lost`,
 
 ## The paragraph for `AGENTS.md`
 
-**Text for the root. The file was not edited.** For the day when `window` and `fold` alone are there
+**The words are the second look's, and the root puts them into `AGENTS.md`; a test holds the two together from then on.** For the day when `window` and `fold` alone are there
 ([paragraph.txt](measure/paragraph.txt)). The measure used an earlier text, without the two names; its first call was
 refused twice.
 
 > **Working on a photograph: the toolbox.** In this folder type `python scripts/bench`: every call on one screen.
-> `python scripts/bench "take a crumb off an eye"` finds the call for what you want, or the way by hand. Once in each
-> shell, set `BENCH_PROGRAM` to a strehl built from this source (`cargo build --locked --release -p strehl-cli --bin
-> strehl`; it lies in `target/release`) and `BENCH_STORE` to a folder with room, about 7 GB a place. Then, in a
-> script: `import sys; sys.path.insert(0, 'scripts'); from bench import *`, `w = window(folder, at=(x, y))` opens one
-> place of a stack, and `fold(w)` merges it again. Deleting shots, sending anything out, the rig and everybody's
-> defaults cannot be taken back: `python scripts/bench guards`. Ask there before you write a tool.
+> `python scripts/bench "take a crumb off an eye"` names the nearest calls, and the way by hand for one that is not
+> built. Once in each shell, set `BENCH_PROGRAM` to a strehl built from this source (`cargo build --locked --release
+> -p strehl-cli --bin strehl` puts it in `target/release`; it needs NASM, and in a sparse checkout first `git
+> sparse-checkout add third-party experiments/native-gpu-gather`) and `BENCH_STORE` to a folder that exists, with
+> about 7 GB of room a place. Then, in a script run from here: `import sys; sys.path.insert(0, 'scripts'); from bench
+> import *`; `w = window(folder, at=(x, y))` opens one place of a stack, and `fold(w)` merges it again. Search there
+> before you write a tool. Seven things cannot be taken back, among them deleted shots, anything sent out and a file
+> written over: read `python scripts/bench guards` first.
 
 When `stack` and `look` run too, the text of [help.md, section 1](../../../docs/proposals/agent-toolbox-4/help.md)
 takes its place. A paragraph that names `stack` today would send agents to a call that is not there.
@@ -172,6 +174,11 @@ called a file (these three are bound since); the sentence on the haze switch tur
 down (still open). **A false sentence that no
 number answers still passes. Each new page needs a reader.**
 
+**The second look**, at `d5d65466b`: fit to merge. The four other blockers held on cases of the reviewer's own, and ten arrays of the
+window and its folds are equal to the byte with the code before this round (MEASURED by the review, on the made stack). Its
+three small changes are in: the shelf's lines *stand* in `shelf/index.txt`, where a search need not find them by the same words; the pages
+of `put` and `use` name `BENCH_SHELF`; the paragraph. What did not hold stands under [Owed](#owed), 6 and 7.
+
 ## The measure, and the next one
 
 Four fresh agents, two with the paragraph and two without, on [the job](measure/README.md). MEASURED by the root:
@@ -221,3 +228,12 @@ Not built. It would let `w.worst`, the cut edges and the addresses be checked wi
    be run once with `BENCH_PROGRAM` set, or neither the examples that merge nor what the pages promise is checked.
 4. `window` says nothing when groups of four were refused, or when a switch at the fill does not exist: the window lane's.
 5. The paragraph names no `stack`; its next text is due when `stack` and `look` run.
+6. **The search as a first answer.** On fifteen new phrases of the reviewer the right call stood among the first three for 8 of 10, and
+   "nothing fits" was said for 5 of 5; as *first* answer only 5 of 10. "Blow this claw up so I can see it properly" and "which of these
+   tiffs did I like last week" are told that nothing fits, with the right call named under it.
+7. **The tests hold what a test was written for, and no more.** Of ten new plants of the reviewer **one** was caught: "any sentence or
+   number that no test was written for still passes ... each new page needs a reader against the code". Two of them want a test of
+   the act: `put` said to send a copy to everybody's shelf, and the harmful tool said to come first.
+
+**The rule for every later page: a reader against the code before it merges.** He did not write it, and he reads each sentence and each
+number of it beside the lines that it speaks of.

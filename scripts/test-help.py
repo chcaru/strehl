@@ -183,7 +183,7 @@ class Pages(unittest.TestCase):
                 bench.window('x', at=(500, 500))
             for text in (screen, str(why.exception)):
                 self.assertEqual(set(re.findall(r'BENCH_\w+', text)), {'BENCH_PROGRAM', 'BENCH_STORE'})
-                self.assertIn('BENCH_STORE a folder with room, about 7 GB for each place', ' '.join(text.split()))
+                self.assertIn('BENCH_STORE a folder that exists, with about 7 GB of room for each place', ' '.join(text.split()))
             os.environ['BENCH_STORE'] = tempfile.gettempdir()
             self.assertIn('Missing here: BENCH_PROGRAM.', ' '.join(said(None).split()))
 
@@ -286,6 +286,38 @@ class Pages(unittest.TestCase):
         self.assertIn('from bench.shelf import pointer', ' '.join(H.page('shelf').split()))
         from bench.shelf import pointer
         self.assertTrue(callable(pointer))
+
+    @unittest.skipUnless(SHELF, 'this copy has no shelf/')
+    def test_every_line_that_the_shelf_prints_stands_in_its_index(self):
+        self.assertIn('The same lines stand in shelf/index.txt, for any text search', ' '.join(H.page('shelf').split()))
+        index = (H.ROOT / 'shelf/index.txt').read_text(encoding='utf-8').splitlines()
+        out = io.StringIO()
+        with mock.patch.dict(os.environ), contextlib.redirect_stdout(out):
+            os.environ.pop('BENCH_SHELF', None)
+            bench.shelf('mirrors turn pale like plaster')
+        lines = [line for line in out.getvalue().splitlines() if re.match(r'(tool|study|switch) \|', line)]
+        self.assertGreater(len(lines), 1)
+        self.assertEqual([line for line in lines if line not in index], [])
+
+    @unittest.skipUnless(SHELF, 'this copy has no shelf/')
+    def test_put_and_a_copy_need_the_shelf_that_their_pages_name(self):
+        for name, act in (('put', lambda: bench.put({'STREHL_HULL': 'on'}, 'Hairs behind a veil.')),
+                          ('use', lambda: bench.use('split', mine=True))):
+            changes = ' '.join(H.parts(name)['Changes'].split())
+            self.assertRegex(changes, r'a folder that exists.* BENCH_SHELF')
+            self.assertRegex(changes, r'refuse[sd]')
+            with mock.patch.dict(os.environ), self.assertRaisesRegex(ValueError, 'BENCH_SHELF'), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                os.environ.pop('BENCH_SHELF', None)
+                act()
+
+    def test_the_paragraph_of_the_contract_is_the_one_that_was_tried(self):
+        tried = H.ROOT / 'experiments/agent-toolbox-build/m0/measure/paragraph.txt'
+        contract = H.ROOT / 'AGENTS.md'
+        plain = lambda f: ' '.join(f.read_text(encoding='utf-8').split()) if f.is_file() else ''
+        if not plain(tried) or '**Working on a photograph: the toolbox.**' not in plain(contract):
+            self.skipTest('AGENTS.md does not hold the paragraph yet: nothing to compare')
+        self.assertIn(plain(tried), plain(contract))
 
     def test_a_bare_shell_reaches_it(self):
         def shell(*words):
