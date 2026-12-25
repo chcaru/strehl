@@ -1,0 +1,28 @@
+today      on the glint [0.97 0.85  nan 0.99  nan 0.79 0.91 0.93 0.94 0.97 0.82  nan] | held 9; least over today of those that today holds 1.00, under 0.9: 0 | mean 0.91
+p4         on the glint [0.97 0.96  nan 0.99  nan 0.79 0.94 0.95 0.94 0.99 0.82  nan] | held 9; least over today of those that today holds 0.99, under 0.9: 0 | mean 0.93
+q1         on the glint [0.86 0.95  nan 0.88  nan 0.93 0.52 0.55 0.37 0.47 0.13  nan] | held 6; least over today of those that today holds 0.15, under 0.9: 7 | mean 0.63
+q2         on the glint [0.82 0.92  nan 0.82  nan 0.85 0.57 0.62 0.48 0.56 0.15  nan] | held 7; least over today of those that today holds 0.18, under 0.9: 7 | mean 0.64
+today      on the glint [0.97 0.85  nan 0.99  nan 0.79 0.91 0.93 0.94 0.97 0.82  nan] | held 9; least over today of those that today holds 1.00, under 0.9: 0 | mean 0.91
+i1         on the glint [0.94 0.95  nan 0.93  nan 0.89 0.57 0.72 0.48 0.56 0.15  nan] | held 7; least over today of those that today holds 0.18, under 0.9: 5 | mean 0.69
+i2         on the glint [0.94 0.94  nan 0.88  nan 0.89 0.54 0.58 0.42 0.52 0.13  nan] | held 7; least over today of those that today holds 0.16, under 0.9: 6 | mean 0.65
+scarab glints 672 | today: torn rims 4.946 % of 435371 px
+  i1           J new weave on   8 glints (1.2 %), 0.297 % of the halo | K torn rims 4.885 %
+  i2           J new weave on   6 glints (0.9 %), 0.300 % of the halo | K torn rims 5.485 %
+  i3           J new weave on   9 glints (1.3 %), 0.278 % of the halo | K torn rims 4.408 %
+    A thirteen: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06] greatest 4.48 FAIL | at a third of the own plane's top: [0.26 0.   0.05 0.42 0.29 0.07 0.99 0.93 0.29 0.7  0.93 0.11 0.19]
+scarab    i1             all 559 glints: area over own 0.96 1.13 1.36, over 1.5: 0.04 | top over today: least 0.94, middle 2.35, under 0.9: 0 [] | top over own plane, middle 0.95
+    A thirteen: [1.18 1.26 1.14 1.48 1.17 1.2  1.16 1.3  1.02 1.33 0.9  0.9  1.2 ] greatest 1.48 PASS | at a third of the own plane's top: [1.11 1.37 1.   1.28 0.97 1.08 1.09 1.16 1.02 1.15 1.06 0.97 1.08]
+scarab    i2             all 559 glints: area over own 0.94 1.11 1.34, over 1.5: 0.02 | top over today: least 0.97, middle 2.42, under 0.9: 0 [] | top over own plane, middle 0.97
+    A thirteen: [1.16 1.11 1.03 1.47 1.14 1.18 1.08 1.28 1.02 1.26 0.86 0.9  1.19] greatest 1.47 PASS | at a third of the own plane's top: [1.11 1.37 1.02 1.3  0.97 1.11 1.07 1.19 1.02 1.15 1.03 0.99 1.08]
+scarab    i3             all 559 glints: area over own 0.97 1.14 1.39, over 1.5: 0.03 | top over today: least 0.93, middle 2.31, under 0.9: 0 [] | top over own plane, middle 0.93
+    A thirteen: [1.18 1.26 1.15 1.52 1.2  1.24 1.19 1.35 1.09 1.33 0.87 0.92 1.19] greatest 1.52 FAIL | at a third of the own plane's top: [1.11 1.37 1.   1.23 0.97 1.08 1.09 1.17 1.02 1.15 1.06 0.99 1.09]
+scarab 559 glints; the plane beside its own: 2 edges
+  i1            4 straight edges; by place on the 8 px grid [0 0 0 2 1 1 0 0]
+  i2            2 straight edges; by place on the 8 px grid [0 1 0 0 0 1 0 0]
+  i3            4 straight edges; by place on the 8 px grid [0 0 0 2 1 1 0 0]
+  today      of the sharp plane 5 25 50 75 95 %: [-0.41  0.    0.4   0.72  0.94] | of today: [1. 1. 1.] | under .9 0.0 %, under .7 0.0 % (0), under half 0 | lost today, held now 0 of 279
+  round 4    of the sharp plane 5 25 50 75 95 %: [-0.33  0.04  0.49  0.8   0.95] | of today: [0.95 0.99 1.01] | under .9 2.5 %, under .7 0.0 % (0), under half 0 | lost today, held now 41 of 279
+  i1         of the sharp plane 5 25 50 75 95 %: [-0.28  0.05  0.83  0.92  1.  ] | of today: [0.81 0.99 1.11] | under .9 11.1 %, under .7 2.0 % (4), under half 0 | lost today, held now 125 of 279
+  i2         of the sharp plane 5 25 50 75 95 %: [-0.27  0.05  0.85  0.94  1.02] | of today: [0.81 1.01 1.11] | under .9 7.0 %, under .7 1.5 % (3), under half 0 | lost today, held now 124 of 279
+  i3         of the sharp plane 5 25 50 75 95 %: [-0.29  0.05  0.81  0.91  0.99] | of today: [0.81 0.98 1.1 ] | under .9 12.6 %, under .7 2.0 % (4), under half 0 | lost today, held now 126 of 279
+all told

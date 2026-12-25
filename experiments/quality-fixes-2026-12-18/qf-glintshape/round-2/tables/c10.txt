@@ -1,0 +1,24 @@
+today      on the glint [0.97 0.85  nan 0.99  nan 0.79 0.91 0.93 0.94 0.97 0.82  nan] | held 9; least over today of those that today holds 1.00, under 0.9: 0 | mean 0.91
+o1         on the glint [0.97 0.96  nan 0.96  nan 0.93 0.54 0.69 0.42 0.52 0.13  nan] | held 7; least over today of those that today holds 0.16, under 0.9: 5 | mean 0.68
+s1         on the glint [0.97 0.96  nan 0.96  nan 0.93 0.54 0.69 0.42 0.52 0.13  nan] | held 7; least over today of those that today holds 0.16, under 0.9: 5 | mean 0.68
+s2         on the glint [0.94 0.93  nan 0.88  nan 0.89 0.54 0.58 0.42 0.52 0.13  nan] | held 7; least over today of those that today holds 0.16, under 0.9: 6 | mean 0.65
+        the thirteen, the lane's count: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06]
+  s1               area at half its own top, over the sharp plane's 5 50 90 99 %: 0.95 1.09 1.44 3.55, over 1.5 at 0.08,
+        the thirteen, the lane's count: [1.16 1.15 1.03 1.47 1.   1.18 1.09 1.29 1.02 1.33 0.86 0.9  1.19]
+  s2               area at half its own top, over the sharp plane's 5 50 90 99 %: 0.95 1.09 1.43 2.70, over 1.5 at 0.07,
+        the thirteen, the lane's count: [1.16 1.15 1.03 1.47 1.   1.18 1.08 1.29 1.02 1.33 0.86 0.9  1.19]
+        largest: [(4629, 5216, 115, 56.4), (3857, 5552, 144, 41.6), (3964, 4209, 143, 39.4), (4238, 4630, 136, 26.0), (4302, 4862, 134, 25.8)] dimmest over the first: [(3899, 4141, 143, 1.0), (3971, 4117, 143, 1.0), (4020, 4164, 140, 1.0), (4051, 4172, 140, 1.
+        largest: [(4296, 5657, 127, 9.9), (4070, 4693, 143, 4.8), (3786, 4529, 149, 3.7), (4220, 4629, 138, 3.6), (4473, 5610, 119, 2.7)] dimmest over the first: [(5079, 4569, 115, 0.96), (4828, 4654, 110, 0.98), (5011, 4467, 113, 0.98), (4471, 5303, 126, 0.99
+        largest: [(4296, 5657, 127, 9.9), (3786, 4529, 149, 3.7), (4220, 4629, 138, 3.6), (4473, 5610, 119, 2.7), (5113, 5643, 136, 2.6)] dimmest over the first: [(5079, 4569, 115, 0.96), (4828, 4654, 110, 0.98), (5011, 4467, 113, 0.98), (4471, 5303, 126, 0.99
+scarab tiles judged 4289, near glints 2370
+  s1             fail near glints 0.026 (62), elsewhere 0.066 (127); foreign light near 0.10 %, elsewhere 0.26 %
+  s2             fail near glints 0.025 (60), elsewhere 0.065 (125); foreign light near 0.10 %, elsewhere 0.26 %
+scarab rim px 435371; torn in the sharp plane of the nearest glint itself: 9.76 %
+  today        torn px 4.95 %; torn values that no shot has: 3.45 % of the px
+  s1           torn px 5.46 %; torn values that no shot has: 1.62 % of the px
+  s2           torn px 5.46 %; torn values that no shot has: 1.62 % of the px
+   s1 planes that count at 2 px outside cores: middle 3.59, 10 % 2.36
+   s2 planes that count at 2 px outside cores: middle 3.60, 10 % 2.36
+  s1         of today: [0.81 1.01 1.11] | under .9 7.0 %, under .7 1.5 % (3), under half 0 | lost today, held now 124 of 279
+  s2         of today: [0.81 1.01 1.11] | under .9 7.0 %, under .7 1.5 % (3), under half 0 | lost today, held now 124 of 279
+all told

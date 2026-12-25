@@ -1,0 +1,67 @@
+scarab with4 acts on 0.616 of the sites, wholly on 0.472
+scarab    today          all 559 glints: area over own 0.91 2.54 4.57, over 1.5: 0.72 | top over today: least 1.00, middle 1.00, under 0.9: 0 [] | top over own plane, middle 0.39
+    A thirteen: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06] greatest 4.48 FAIL | at a third of the own plane's top: [0.26 0.   0.05 0.42 0.29 0.07 0.99 0.93 0.29 0.7  0.93 0.11 0.19]
+scarab    with4          all 559 glints: area over own 0.88 1.03 1.25, over 1.5: 0.03 | top over today: least 0.92, middle 2.49, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.08 1.3  1.06 1.03 1.04 1.29 1.02 1.3  0.87 0.85 1.03] greatest 1.30 PASS | at a third of the own plane's top: [1.04 1.15 1.08 1.32 1.11 1.07 1.04 1.17 1.02 1.19 1.03 0.97 1.03]
+scarab 559 glints; the plane beside its own: 2 edges
+  today        92 straight edges; by place on the 8 px grid [ 8 17  7 15  7 16  5 17]
+  with4        15 straight edges; by place on the 8 px grid [0 3 0 4 2 1 1 4]
+  today                  carried by 433 of 672 glints (64 %); over 4 % of the light in 10.30 % of the halo px, 99 % 0.105
+  with4                  carried by 476 of 672 glints (71 %); over 4 % of the light in 8.89 % of the halo px, 99 % 0.088
+      new: 2.80 % of the halo px, on 219 of 672 glints
+scarab    where with4 acts         958757 px (0.569 of the window) | sum under all planes: today 0.388, with4 0.011 | as stillout counts it, over all px there: today 0.370, with4 0.010 | written by the clamp: today 0.528, with4 0.069, round 4 0.302
+scarab    where round 4 acts       807595 px (0.479 of the window) | sum under all planes: today 0.490, with4 0.011 | as stillout counts it, over all px there: today 0.460, with4 0.010 | written by the clamp: today 0.639, with4 0.067, round 4 0.321
+scarab    the window              1307522 px (0.776 of the window) | sum under all planes: today 0.311, with4 0.008 | as stillout counts it, over all px there: today 0.241, with4 0.006 | written by the clamp: today 0.450, with4 0.051, round 4 0.256
+scarab    3950,3940                   576 px (0.000 of the window) | sum under all planes: today 0.833, with4 0.000 | as stillout counts it, over all px there: today nan, with4 nan | written by the clamp: today 0.939, with4 0.043, round 4 0.913
+scarab    4500,4720                   556 px (0.000 of the window) | sum under all planes: today 0.442, with4 0.099 | as stillout counts it, over all px there: today 0.420, with4 0.094 | written by the clamp: today 0.462, with4 0.182, round 4 0.466
+== evaluate
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.631 %; ground 348 px; 871 cells of 48
+v-with4    flat blocks mended 0.83, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 1.056 DN | foreign 1.348 1.892 % | kept grain over 0.1: up 448 down 12 | changed by over 0.5 DN 78.7 %, over 5 DN 48.7 %
+== ground
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== clumps
+scarab cells of clumps 1438
+  today    foreign 0.542 %, confirmed 0.101 %
+  with4    foreign 1.348 %, confirmed 0.382 % | new px 41159, of them confirmed 12410 (0.30); there over the sharp plane at the median: today 0.88, now 1.40; the not confirmed: today 0.16, now 0.28 | px confirmed today and gone now 2967
+== straight
+scarab today   straight edges that the sharp plane has not: 665, longest [((3957, 4198), 'column', 36), ((4354, 4341), 'row', 33), ((4395, 4866), 'column', 31), ((4527, 4401), 'row', 29), ((4225, 4718), 'row', 29), ((3719, 4879), 'column', 29)]
+scarab with4   straight edges that the sharp plane has not: 697, longest [((3859, 4253), 'column', 32), ((5103, 5363), 'column', 32), ((4385, 4117), 'row', 30), ((4142, 4124), 'row', 29), ((4504, 5613), 'column', 28), ((4360, 5837), 'column', 28)]
+== rims
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== thin things
+340 thin things, today holds 269
+   with4    of those: under 0.9 of today 0.030 (8), under half 0; least 0.53 | of the 71 that today lacks, now held 31
+=== scarab with4 told
+beetle with4 acts on 0.465 of the sites, wholly on 0.236
+beetle    today          all 317 glints: area over own 0.88 1.05 1.67, over 1.5: 0.17 | top over today: least 1.00, middle 1.00, under 0.9: 0 [] | top over own plane, middle 0.84
+beetle    with4          all 317 glints: area over own 0.90 1.00 1.11, over 1.5: 0.01 | top over today: least 0.94, middle 1.17, under 0.9: 0 [] | top over own plane, middle 1.00
+beetle 317 glints; the plane beside its own: 6 edges
+  today        38 straight edges; by place on the 8 px grid [3 9 4 5 3 6 3 5]
+  with4        19 straight edges; by place on the 8 px grid [5 1 1 4 5 1 0 2]
+  today                  carried by 131 of 257 glints (51 %); over 4 % of the light in 6.50 % of the halo px, 99 % 0.092
+  with4                  carried by  43 of 257 glints (17 %); over 4 % of the light in 1.24 % of the halo px, 99 % 0.043
+      new: 0.37 % of the halo px, on 12 of 257 glints
+beetle    where with4 acts         919273 px (0.232 of the window) | sum under all planes: today 0.138, with4 0.006 | as stillout counts it, over all px there: today 0.093, with4 0.004 | written by the clamp: today 0.282, with4 0.080, round 4 0.196
+beetle    where round 4 acts       477945 px (0.120 of the window) | sum under all planes: today 0.379, with4 0.011 | as stillout counts it, over all px there: today 0.231, with4 0.006 | written by the clamp: today 0.565, with4 0.080, round 4 0.290
+beetle    the window              1646020 px (0.415 of the window) | sum under all planes: today 0.113, with4 0.004 | as stillout counts it, over all px there: today 0.047, with4 0.001 | written by the clamp: today 0.250, with4 0.051, round 4 0.171
+== evaluate
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-with4    P1 0.99 0.98 P2 0.96 1.00 | flat blocks mended 0.81, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 1.370 DN | foreign 1.986 1.863 % | kept grain over 0.1: up 194 down 14 | changed by over 0.5 DN 70.3 %, over 5 DN 19.2 %
+== ground
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== clumps
+beetle cells of clumps 1526
+  today    foreign 2.224 %, confirmed 1.992 %
+  with4    foreign 1.986 %, confirmed 1.680 % | new px 16966, of them confirmed 9507 (0.56); there over the sharp plane at the median: today 0.82, now 1.46; the not confirmed: today 0.06, now 0.15 | px confirmed today and gone now 28886
+== straight
+beetle today   straight edges that the sharp plane has not: 1809, longest [((3675, 3917), 'column', 35), ((4525, 4898), 'column', 35), ((4345, 4079), 'row', 33), ((3560, 3556), 'column', 33), ((5100, 4005), 'row', 32), ((5406, 3853), 'column', 32)]
+beetle with4   straight edges that the sharp plane has not: 2001, longest [((4524, 4900), 'column', 38), ((3675, 3917), 'column', 35), ((5100, 4005), 'row', 32), ((5406, 3853), 'column', 32), ((3341, 4518), 'column', 30), ((4339, 3255), 'column', 29)]
+== rims
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== thin things
+34 thin things, today holds 17
+   with4    of those: under 0.9 of today 0.000 (0), under half 0; least 0.92 | of the 17 that today lacks, now held 1
+== pits
+P1 today 0.41/0.68 round 4 0.99/0.99 with4 0.99/0.98 (strength/likeness)
+P2 today 0.24/0.60 round 4 0.94/0.98 with4 0.96/1.00 (strength/likeness)
+=== beetle with4 told

@@ -1,0 +1,22 @@
+today      on the glint [0.97 0.85  nan 0.99  nan 0.79 0.91 0.93 0.94 0.97 0.82  nan] | held 9; least over today of those that today holds 1.00, under 0.9: 0 | mean 0.91
+    if __name__ == '__main__': choose() if sys.argv[1] == 'choose' else tell(dict(a.split('=') for a in sys.argv[2:]))
+    k = kept(g(f), None, P, own); t = k if t is None else t; held = t[:, 0] >= .5
+    P = json.load(open(OUT / 'ref/cross.json')); w = window('scarab'); own = {k: np.asarray(w.planes[k][..., 1]) for k in {p['plane'] for p in P}}; g = lambda f: np.load(f, mmap_mode='r')[..., 1]; t = None
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+nine today     [0.94 0.76 0.87 0.98 0.83 0.79 0.81 0.82 0.84] held 9
+  form         [0.84 0.66 0.88 0.98 0.83 0.79 0.75 0.79 0.82] | least over today of the held: 0.87 FAIL; under half of today: 0
+  p4           [0.93 0.74 0.86 0.97 0.8  0.78 0.79 0.8  0.79] | least over today of the held: 0.94 PASS; under half of today: 0
+  q1           [0.83 0.64 0.86 0.97 0.8  0.78 0.72 0.76 0.8 ] | least over today of the held: 0.85 FAIL; under half of today: 0
+  q2           [0.83 0.64 0.83 0.97 0.8  0.78 0.71 0.76 0.83] | least over today of the held: 0.85 FAIL; under half of today: 0
+  return (v[s][on].mean() - v[s][near].mean()) / (x['light'] - old[x['plane']][s][near].mean())
+eighteen today     [ 0.76  1.36  0.49  0.96  0.47  0.31  0.74  0.53 -4.85  0.83 -0.13 -0.95
+  0.43  5.03  1.19   nan -0.29 -0.04] held 8
+  form         [0.97 2.31 1.02 0.98 0.99 1.32 0.94 0.44 0.61 0.48 0.87 0.9  1.63 5.34
+ 1.21  nan 0.81 0.25] | least over today of the held: 0.58 FAIL; under half of today: 0
+  p4           [ 0.54  1.26  0.91  0.96  0.93  0.98  0.82  0.34 -3.    0.74 -0.04  0.2
+  1.6   5.14  1.19   nan -0.44 -0.04] | least over today of the held: 0.64 FAIL; under half of today: 0
+  q1           [0.75 2.5  0.94 0.96 0.95 1.26 0.85 0.6  0.22 0.61 0.76 0.85 1.55 5.24
+ 1.14  nan 0.83 0.24] | least over today of the held: 0.73 FAIL; under half of today: 0
+  q2           [ 0.64  2.57  0.88  0.92  0.93  1.23  0.8   0.55 -0.06  0.87  0.59  0.78
+  1.53  4.83  1.07   nan  0.41  0.22] | least over today of the held: 0.84 FAIL; under half of today: 0
+all told

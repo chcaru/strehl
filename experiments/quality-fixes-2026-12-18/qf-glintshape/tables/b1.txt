@@ -1,0 +1,37 @@
+kept
+eighteen c acts on 0.554 of the sites, wholly on 0.340
+eighteen e acts on 0.554 of the sites, wholly on 0.340
+eighteen s acts on 0.554 of the sites, wholly on 0.340
+nine c acts on 0.362 of the sites, wholly on 0.151
+nine e acts on 0.362 of the sites, wholly on 0.151
+nine s acts on 0.362 of the sites, wholly on 0.151
+cross c acts on 0.554 of the sites, wholly on 0.339
+cross e acts on 0.554 of the sites, wholly on 0.339
+cross s acts on 0.554 of the sites, wholly on 0.339
+eighteen today     [ 0.76  1.36  0.49  0.96  0.47  0.31  0.74  0.53 -4.85  0.83 -0.13 -0.95
+  0.43  5.03  1.19   nan -0.29 -0.04] held 8
+  c            [0.93 2.29 0.99 0.98 1.   1.31 0.93 0.44 0.82 0.39 0.86 0.99 1.58 5.34
+ 1.21  nan 0.62 0.25] | least over today of the held: 0.48 FAIL; under half of today: 1
+  e            [0.93 2.29 0.99 0.98 1.   1.31 0.93 0.83 0.81 0.39 0.86 0.99 1.58 5.33
+ 1.21  nan 0.62 0.25] | least over today of the held: 0.48 FAIL; under half of today: 1
+  s            [0.96 2.29 0.99 0.98 1.   1.3  0.92 0.83 0.84 0.4  0.87 0.99 1.58 5.33
+ 1.21  nan 0.62 0.25] | least over today of the held: 0.48 FAIL; under half of today: 1
+nine today     [0.94 0.76 0.87 0.98 0.83 0.79 0.81 0.82 0.84] held 9
+  c            [0.93 0.74 0.87 0.98 0.83 0.79 0.78 0.58 0.83] | least over today of the held: 0.71 FAIL; under half of today: 0
+  e            [0.93 0.74 0.87 0.98 0.83 0.79 0.78 0.58 0.83] | least over today of the held: 0.71 FAIL; under half of today: 0
+  s            [0.93 0.73 0.87 0.98 0.83 0.79 0.78 0.58 0.83] | least over today of the held: 0.71 FAIL; under half of today: 0
+today      on the glint [0.97 0.85  nan 0.99  nan 0.79 0.91 0.93 0.94 0.97 0.82  nan] | held 9; least over today of those that today holds 1.00, under 0.9: 0 | mean 0.91
+c          on the glint [0.29 0.58  nan 1.    nan 0.63 0.22 0.54 0.57 0.42 0.1   nan] | held 5; least over today of those that today holds 0.12, under 0.9: 8 | mean 0.48
+e          on the glint [0.29 0.58  nan 0.47  nan 0.46 0.22 0.54 0.49 0.39 0.1   nan] | held 2; least over today of those that today holds 0.12, under 0.9: 9 | mean 0.39
+s          on the glint [0.29 0.58  nan 0.47  nan 0.46 0.22 0.45 0.49 0.4  0.1   nan] | held 1; least over today of those that today holds 0.12, under 0.9: 9 | mean 0.38
+scarab s acts on 0.554 of the sites, wholly on 0.339
+scarab    today          all 559 glints: area over own 0.91 2.54 4.57, over 1.5: 0.72 | top over today: least 1.00, middle 1.00, under 0.9: 0 [] | top over own plane, middle 0.39
+    A thirteen: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06] greatest 4.48 FAIL | at a third of the own plane's top: [0.26 0.   0.05 0.42 0.29 0.07 0.99 0.93 0.29 0.7  0.93 0.11 0.19]
+scarab    s              all 559 glints: area over own 0.89 1.04 1.25, over 1.5: 0.03 | top over today: least 0.98, middle 2.54, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.81 1.06 1.3  1.09 1.03 1.04 1.29 1.02 1.52 0.89 0.85 1.03] greatest 1.52 FAIL | at a third of the own plane's top: [1.04 1.15 1.06 1.33 1.17 1.07 1.05 1.17 1.02 1.44 1.03 0.97 1.04]
+scarab 559 glints; the plane beside its own: 2 edges
+  today        92 straight edges; by place on the 8 px grid [ 8 17  7 15  7 16  5 17]
+  s            28 straight edges; by place on the 8 px grid [2 4 3 3 7 3 1 5]
+  today                  carried by 433 of 672 glints (64 %); over 4 % of the light in 10.30 % of the halo px, 99 % 0.105
+  s                      carried by 457 of 672 glints (68 %); over 4 % of the light in 8.09 % of the halo px, 99 % 0.084
+      new: 2.57 % of the halo px, on 209 of 672 glints

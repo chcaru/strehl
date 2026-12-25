@@ -1,0 +1,53 @@
+scarab lit middle 177; my glints 305
+scarab 305 glints of mine; of them over 12..300 px by the lane's measure (it would take them) 290
+  today            area at half its own top, over the sharp plane's 5 50 90 99 %: 0.83 1.45 10.59 25.99, over 1.5 at 0.49, under .5 at 0.01 | at half the sharp top 0.00 0.00 0.97 1.00 | lane's area 0.73 1.70 4.30 6.46, over 1.5 0.53 | top over the sharp top 0.17 0.47 0.95 0.98 | over the first's: least 1.00, under .9: 0
+        the thirteen, the lane's count: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06]
+  T                area at half its own top, over the sharp plane's 5 50 90 99 %: 0.93 1.06 1.23 2.82, over 1.5 at 0.04, under .5 at 0.00 | at half the sharp top 0.78 0.97 1.05 1.17 | lane's area 0.86 1.04 1.18 2.33, over 1.5 0.02 | top over the sharp top 0.86 0.94 0.97 0.98 | over the first's: least 0.85, under .9: 1
+        the thirteen, the lane's count: [1.02 3.67 0.98 1.05 1.09 1.08 3.   1.25 0.86 1.15 1.82 0.85 0.95]
+  R                area at half its own top, over the sharp plane's 5 50 90 99 %: 0.95 1.06 1.22 2.00, over 1.5 at 0.02, under .5 at 0.00 | at half the sharp top 0.80 0.98 1.05 1.17 | lane's area 0.91 1.05 1.17 1.39, over 1.5 0.01 | top over the sharp top 0.87 0.94 0.97 0.98 | over the first's: least 0.85, under .9: 1
+        the thirteen, the lane's count: [1.12 1.11 1.06 1.05 1.09 1.08 2.83 1.3  0.86 1.   0.98 0.85 1.13]
+  n1               area at half its own top, over the sharp plane's 5 50 90 99 %: 0.96 1.10 1.46 3.52, over 1.5 at 0.09, under .5 at 0.00 | at half the sharp top 0.80 1.00 1.24 2.06 | lane's area 0.92 1.08 1.31 1.59, over 1.5 0.02 | top over the sharp top 0.77 0.96 1.00 1.06 | over the first's: least 0.95, under .9: 0
+        the thirteen, the lane's count: [1.18 1.26 1.14 1.48 1.17 1.2  1.16 1.3  1.02 1.33 0.9  0.9  1.2 ]
+  n1L              area at half its own top, over the sharp plane's 5 50 90 99 %: 0.95 1.06 1.22 1.66, over 1.5 at 0.02, under .5 at 0.00 | at half the sharp top 0.83 0.98 1.05 1.23 | lane's area 0.90 1.05 1.16 1.29, over 1.5 0.00 | top over the sharp top 0.89 0.95 0.97 0.98 | over the first's: least 0.85, under .9: 1
+        the thirteen, the lane's count: [1.12 1.15 1.06 1.05 1.09 1.08 1.22 1.3  0.86 1.   0.93 0.85 1.13]
+  p4               area at half its own top, over the sharp plane's 5 50 90 99 %: 0.93 1.50 8.21 23.32, over 1.5 at 0.50, under .5 at 0.00 | at half the sharp top 0.00 0.53 1.00 1.02 | lane's area 0.88 1.31 3.42 5.78, over 1.5 0.45 | top over the sharp top 0.18 0.63 0.96 0.98 | over the first's: least 0.57, under .9: 10
+        the thirteen, the lane's count: [2.44 3.81 2.66 2.53 0.83 2.51 2.86 2.51 1.95 1.85 3.51 0.75 3.01]
+  form             area at half its own top, over the sharp plane's 5 50 90 99 %: 0.91 1.05 1.36 2.49, over 1.5 at 0.06, under .5 at 0.00 | at half the sharp top 0.83 1.00 1.30 2.26 | lane's area 0.84 1.02 1.18 1.87, over 1.5 0.02 | top over the sharp top 0.87 1.00 1.06 1.11 | over the first's: least 1.00, under .9: 0
+        the thirteen, the lane's count: [1.04 0.85 1.08 1.3  1.06 1.03 1.04 1.29 1.02 1.3  0.87 0.85 1.03]
+scarab tiles judged 4289, near glints 2370
+  today          fail near glints 0.388 (920), elsewhere 0.182 (349); new against the first 0 + 0 | alike, middle 0.763 / 0.955; to any one shot 0.836 / 0.959 | foreign light near 0.84 %, elsewhere 0.33 %
+  T              fail near glints 0.111 (262), elsewhere 0.182 (349); new against the first 11 + 0 | alike, middle 0.936 / 0.955; to any one shot 0.947 / 0.959 | foreign light near 0.27 %, elsewhere 0.32 %
+  R              fail near glints 0.029 (68), elsewhere 0.069 (132); new against the first 9 + 3 | alike, middle 0.991 / 0.983; to any one shot 0.994 / 0.985 | foreign light near 0.03 %, elsewhere 0.19 %
+  n1             fail near glints 0.027 (64), elsewhere 0.067 (128); new against the first 11 + 0 | alike, middle 0.981 / 0.984; to any one shot 0.990 / 0.987 | foreign light near 0.25 %, elsewhere 0.49 %
+  n1L            fail near glints 0.026 (62), elsewhere 0.067 (128); new against the first 11 + 0 | alike, middle 0.988 / 0.984; to any one shot 0.992 / 0.986 | foreign light near 0.18 %, elsewhere 0.48 %
+  p4             fail near glints 0.188 (445), elsewhere 0.072 (138); new against the first 7 + 1 | alike, middle 0.912 / 0.979; to any one shot 0.931 / 0.981 | foreign light near 0.42 %, elsewhere 0.23 %
+  form           fail near glints 0.030 (71), elsewhere 0.106 (203); new against the first 7 + 1 | alike, middle 0.983 / 0.976; to any one shot 0.991 / 0.981 | foreign light near 0.22 %, elsewhere 0.24 %
+scarab rim px 435371; torn in the sharp plane of the nearest glint itself: 9.76 %
+  today        torn px 4.95 %; of the torn values: in some shot as they stand 0.31, in the nearest glint's own shot (+-1) 0.19 | torn values that no shot has: 3.45 % of the px
+  T            torn px 6.12 %; of the torn values: in some shot as they stand 0.78, in the nearest glint's own shot (+-1) 0.62 | torn values that no shot has: 1.73 % of the px
+  R            torn px 6.35 %; of the torn values: in some shot as they stand 0.86, in the nearest glint's own shot (+-1) 0.72 | torn values that no shot has: 1.33 % of the px
+  n1           torn px 4.88 %; of the torn values: in some shot as they stand 0.78, in the nearest glint's own shot (+-1) 0.64 | torn values that no shot has: 1.42 % of the px
+  n1L          torn px 6.06 %; of the torn values: in some shot as they stand 0.86, in the nearest glint's own shot (+-1) 0.72 | torn values that no shot has: 1.26 % of the px
+  p4           torn px 3.93 %; of the torn values: in some shot as they stand 0.59, in the nearest glint's own shot (+-1) 0.42 | torn values that no shot has: 1.83 % of the px
+  form         torn px 8.98 %; of the torn values: in some shot as they stand 0.83, in the nearest glint's own shot (+-1) 0.67 | torn values that no shot has: 1.85 % of the px
+scarab 305 glints; the sharp plane itself carries it at 230
+  today           at 229; new against today 0, of these the sharp plane has it too 0 | J2 new and NOT in the sharp plane: 0 of 305
+  T               at 231; new against today 18, of these the sharp plane has it too 15 | J2 new and NOT in the sharp plane: 3 of 305
+  R               at 191; new against today 11, of these the sharp plane has it too 11 | J2 new and NOT in the sharp plane: 0 of 305
+  n1              at 67; new against today 1, of these the sharp plane has it too 1 | J2 new and NOT in the sharp plane: 0 of 305
+  n1L             at 183; new against today 10, of these the sharp plane has it too 10 | J2 new and NOT in the sharp plane: 0 of 305
+  p4              at 75; new against today 0, of these the sharp plane has it too 0 | J2 new and NOT in the sharp plane: 0 of 305
+  form            at 244; new against today 24, of these the sharp plane has it too 20 | J2 new and NOT in the sharp plane: 4 of 305
+scarab seed 0
+scarab seed 1
+  in cores                                    9211 sites | N1 planes that count, middle and 10 %: today 2.18 1.09, form 2.70 2.44 | N2 noise over today: middle 0.908, 1 in 20 1.313; over one plane's own: middle 0.507
+  acts, outside cores                       408997 sites | N1 planes that count, middle and 10 %: today 3.78 2.18, form 4.45 2.96 | N2 noise over today: middle 0.716, 1 in 20 1.068; over one plane's own: middle 0.426
+  and the darkest tenth there                40900 sites | N1 planes that count, middle and 10 %: today 3.94 2.66, form 5.58 4.50 | N2 noise over today: middle 0.514, 1 in 20 0.814; over one plane's own: middle 0.380
+  and light near noise (under 30 spreads)   250049 sites | N1 planes that count, middle and 10 %: today 3.97 2.76, form 4.86 3.63 | N2 noise over today: middle 0.675, 1 in 20 0.995; over one plane's own: middle 0.408
+    s = open(importlib.util.find_spec('line6').origin, encoding='utf-8').read().replace("MASK={'Q1':'m-Q1','loud':'m-Q1','Q3':'m-Q3'}", "MASK={'loud':'m-%s','%s':'m-%s'}" % (n, n, n)); sys.argv = ['line6', n, 'loud']; exec(compile(s, 'line6', 'exec'), {'__name__': '__main__'})
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+cross n1L layer: cores asked 31387, after conservation 31387; blended 33.21 % of the sites; subject 334
+today      on the glint [0.97 0.85  nan 0.99  nan 0.79 0.91 0.93 0.94 0.97 0.82  nan] | held 9; least over today of those that today holds 1.00, under 0.9: 0 | mean 0.91
+n1         on the glint [0.94 0.95  nan 0.93  nan 0.89 0.57 0.72 0.48 0.56 0.15  nan] | held 7; least over today of those that today holds 0.18, under 0.9: 5 | mean 0.69
+n1L        on the glint [0.26 0.44  nan 0.21  nan 0.16 0.27 0.65 0.16 0.23 0.13  nan] | held 1; least over today of those that today holds 0.15, under 0.9: 9 | mean 0.28
+all told
