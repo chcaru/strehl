@@ -128,6 +128,7 @@ fn an_undo_is_a_word_and_every_answer_says_what_was_not_seen() {
     settings.global.tint = 4.0;
     let seen = Say {
         from: Some(history.last()),
+        from_check: history.check(history.last()).unwrap().into(),
         ..seen
     };
     assert_eq!(
@@ -152,6 +153,7 @@ fn a_step_is_measured_from_the_settings_it_was_made_from() {
     let say = Say {
         seen,
         from: Some(history.last()),
+        from_check: history.check(history.last()).unwrap().into(),
         ..Say::default()
     };
     let done = history.step(&agent(), &settings, &say).unwrap();
@@ -178,10 +180,12 @@ fn a_damaged_line_costs_itself_and_nothing_is_offered() {
             };
             let text = other.join("\n") + "\n";
             let (at, mut hurt) = photo.with(text.as_bytes());
-            // The last line, cut short, is a power cut: nobody was told of it.
+            // The last line, cut short, is a power cut only without its line
+            // end: then nobody was told of it. With it, it was spoilt later.
             if how == 0 && spoilt + 1 == lines.len() {
-                assert_eq!((hurt.read_only(), hurt.torn), (None, 1));
-                continue;
+                let (_at, torn) = photo.with(text.trim_end().as_bytes());
+                assert_eq!((torn.read_only(), torn.torn), (None, 1));
+                assert_eq!(hurt.torn, 0);
             }
             assert_eq!(hurt.lines().len(), lines.len() - 1, "{spoilt} {how}");
             let why = hurt.read_only().unwrap().to_owned();
@@ -351,7 +355,18 @@ fn a_history_knows_its_photograph() {
     // Beside another photograph, also one of the same size and name.
     let (_dir, edits) = put("made", Some(b"a made photogravh"));
     let mut strange = History::open(&edits).unwrap().unwrap();
-    assert!(strange.read_only().unwrap().contains("another photograph"));
+    let says = |h: &History, what: &str| {
+        let why = h.read_only().unwrap();
+        assert!(why.contains(what), "{why}");
+    };
+    says(&strange, "made.tiff is not the file that this history was");
+    says(&strange, "it has changed since, as by a new render");
+    let (_dir, other) = put("beetle", Some(b"a made photogravh"));
+    let other = History::open(&other).unwrap().unwrap();
+    says(
+        &other,
+        "written for made.tiff, and the photograph beside it is",
+    );
     let own = Recipe::default();
     assert_eq!(strange.found(&own).unwrap(), None);
     assert!(strange.offered(0).is_err() && strange.version("deep").is_err());
@@ -384,6 +399,19 @@ fn a_history_knows_its_photograph() {
     let copy = history.copy_to(&me(), &third.edits(), "").unwrap();
     assert_eq!(copy.settings(0).unwrap(), history.settings(0).unwrap());
     assert!(copy.thawed(&layer.files[0]).is_err());
+
+    // Begun without a photograph: here before it came, or somewhere else.
+    let (dir, edits) = put("late", None);
+    std::fs::remove_file(history_path(&edits)).unwrap();
+    History::begin(&edits, &worked_on()).unwrap();
+    let open = |edits: &Path| History::open(edits).unwrap().unwrap();
+    assert_eq!(open(&edits).read_only(), None);
+    std::fs::write(dir.path().join("late.tiff"), b"it came").unwrap();
+    says(&open(&edits), "begun here before there was a photograph");
+    says(&open(&edits), "whether it is late.tiff's");
+    let (_away, moved) = put("late", None);
+    std::fs::copy(history_path(&edits), history_path(&moved)).unwrap();
+    says(&open(&moved), "begun in another place");
 
     // A large file is known by pieces of it: also the first and the last bytes.
     let (_dir, edits) = put("made", None);
@@ -867,4 +895,97 @@ fn a_line_names_only_what_was_there_before_it() {
             assert!(read.offered(0).is_err(), "{what} {n}");
         }
     }
+}
+
+/// Lines gone from the end, and their numbers used again by another hand:
+/// whoever saw the old ones is refused, whatever they ask for.
+#[test]
+fn a_number_that_was_used_again_is_refused() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    for tint in 1..4 {
+        slide(&mut history, &agent(), move |r| r.global.tint = tint as f32);
+    }
+    let (n, handed) = (history.last(), history.settings(0).unwrap());
+    let check = history.check(n).unwrap().to_owned();
+    let short = photo.text().lines().take(2).collect::<Vec<_>>().join("\n") + "\n";
+    let layer = Other {
+        kind: "layer".into(),
+        ..Other::default()
+    };
+    for (used, says) in [
+        (true, "line 3, the last you knew, is another one now"),
+        (false, "is gone"),
+    ] {
+        let (at, mut now) = photo.with(short.as_bytes());
+        if used {
+            slide(&mut now, &me(), |r| r.global.exposure = 0.5);
+            slide(&mut now, &me(), |r| r.global.whites = 4.0);
+        }
+        let stands = (now.settings(0).unwrap(), at.text());
+        let say = Say {
+            seen: Some(n),
+            seen_check: check.clone(),
+            ..Say::default()
+        };
+        let from = Say {
+            from: say.seen,
+            from_check: check.clone(),
+            ..Say::default()
+        };
+        let take = Take {
+            seen: say.seen,
+            seen_check: check.clone(),
+            ..Take::default()
+        };
+        let mut after = handed.clone();
+        after.global.contrast = 7.0;
+        let by = agent();
+        let refused = [
+            now.step(&by, &after, &say),
+            now.step(&by, &after, &from),
+            now.step(&me(), &after, &say),
+            now.record(&by, &layer, &say),
+            now.tried(&by, &layer, &say),
+            now.undo(&by, &take),
+            now.keep(&by, "so far", &say),
+            now.hold(&by, Some(Place::Cells(vec![[1, 1, 2]])), &[], &say),
+            now.limit(&by, "drawn", None, &say),
+        ];
+        for (i, refused) in refused.into_iter().enumerate() {
+            let why = refused.unwrap_err();
+            assert!(why.is::<LookAgain>(), "{i}: {why}");
+            assert!(why.to_string().contains(says), "{i}: {why}");
+        }
+        // Through the door as well, also where nothing would be written.
+        for (call, knows) in ["begin", "step", "undo", "keep", "branch", "redo"]
+            .into_iter()
+            .flat_map(|c| [(c, "seen"), (c, "from")])
+        {
+            let mut ask = json!({"call": call, "edits": at.edits(), "name": "deep", "by": by,
+                "settings": all_settings(&after).unwrap()});
+            ask[knows] = n.into();
+            ask[format!("{knows}_check")] = check.as_str().into();
+            let why = history_refusal(&history_answer(&ask, false).unwrap_err());
+            assert_eq!(why["look_again"], true, "{call}: {why}");
+        }
+        assert_eq!((now.settings(0).unwrap(), at.text()), stands);
+        // Whoever looks again goes on, from what stands there.
+        let look = history_answer(&json!({"call": "report", "edits": at.edits()}), false).unwrap();
+        let mut after = now.settings(0).unwrap();
+        after.global.contrast = 7.0;
+        let say = Say {
+            seen: look["last"].as_u64(),
+            seen_check: look["check"].as_str().unwrap().into(),
+            ..Say::default()
+        };
+        assert_eq!(now.step(&by, &after, &say).unwrap().aside, None);
+        assert_eq!(now.settings(0).unwrap(), after);
+    }
+    // A number without its check proves nothing past the author's own lines.
+    assert_eq!(history.saw(&agent(), Some(n), "").unwrap(), n);
+    assert_eq!(
+        history.saw(&Author::agent("another"), Some(n), "").unwrap(),
+        0
+    );
 }

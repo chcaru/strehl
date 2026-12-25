@@ -313,9 +313,15 @@ pub struct Say {
     pub on: u64,
     /// The last line its author has seen. Without it, all of them.
     pub seen: Option<u64>,
+    /// That line's [`History::check`]. Numbers are used again when lines are
+    /// gone from the end, so a number alone is believed only up to the author's
+    /// own last line. If another line stands there, the call is refused.
+    pub seen_check: String,
     /// The line after which the settings stood that the step was made from.
     /// Without it, the last one seen.
     pub from: Option<u64>,
+    /// The same for that line.
+    pub from_check: String,
     /// The first step of the group it belongs to.
     pub group: Option<u64>,
     /// The try it came from.
@@ -348,8 +354,9 @@ pub struct Take {
     pub since: Option<String>,
     pub why: String,
     pub on: u64,
-    /// The last line its author has seen. Without it, all of them.
+    /// The last line its author has seen, and its check, as in [`Say`].
     pub seen: Option<u64>,
+    pub seen_check: String,
 }
 
 /// A setting that a taken back step had set, and that a later one sets still.
@@ -400,6 +407,18 @@ impl std::fmt::Display for Refusal {
 }
 
 impl std::error::Error for Refusal {}
+
+/// The history is not the one that the caller saw: they have to look again.
+#[derive(Debug)]
+pub struct LookAgain(String);
+
+impl std::fmt::Display for LookAgain {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for LookAgain {}
 
 /// Lines to add, and what to say once they are on disk: a refusal is kept too.
 type Made = Result<(Vec<Line>, Result<Done>)>;
@@ -646,6 +665,35 @@ impl History {
     /// The number of the last line.
     pub fn last(&self) -> u64 {
         self.lines.last().map_or(0, |l| l.n)
+    }
+
+    /// What tells line `n` from any other that may come to stand under its
+    /// number. Whoever looks keeps it, and gives it along with `seen`.
+    pub fn check(&self, n: u64) -> Option<&str> {
+        let i = self.lines.binary_search_by_key(&n, |l| l.n).ok()?;
+        self.links.get(i).map(String::as_str)
+    }
+
+    /// How far `by` has seen, from the line that they name and its check.
+    pub fn saw(&self, by: &Author, n: Option<u64>, check: &str) -> Result<u64> {
+        let Some(n) = n else {
+            return Ok(self.last());
+        };
+        if check.is_empty() {
+            let own = |l: &&Line| l.n <= n && l.by == *by;
+            return Ok(self.lines.iter().rfind(own).map_or(0, |l| l.n));
+        }
+        let now = match self.check(n) {
+            Some(there) if there == check => return Ok(n),
+            Some(_) => "is another one now",
+            None => "is gone",
+        };
+        Err(LookAgain(format!(
+            "This is not the history that you saw: line {n}, the last you knew, {now}. Lines were \
+             taken from its end since then, or the file was put back from a copy. Nothing was \
+             done. Look at the history again, and go on from what stands there"
+        ))
+        .into())
     }
 
     fn line(&self, n: u64) -> Result<&Line> {
@@ -897,8 +945,11 @@ impl History {
         self.add(|h| {
             let by = h.signed(by)?;
             h.branch_known(say.on)?;
-            let seen = say.seen.unwrap_or(u64::MAX).min(h.last());
-            let from = say.from.unwrap_or(seen).min(h.last());
+            let seen = h.saw(&by, say.seen, &say.seen_check)?;
+            let from = match say.from {
+                Some(_) => h.saw(&by, say.from, &say.from_check)?,
+                None => seen,
+            };
             let (saw, _) = h.lay(&h.standing(say.on, from, &[]));
             let mut line = Line::new(&by, "step");
             line.kind = SETTINGS.into();
@@ -1048,7 +1099,7 @@ impl History {
             h.branch_known(say.on)?;
             let mut line = h.other(&by, "step", what)?;
             h.tell(&mut line, say)?;
-            let seen = say.seen.unwrap_or(u64::MAX).min(h.last());
+            let seen = h.saw(&by, say.seen, &say.seen_check)?;
             line.seen = Some(seen);
             let on = h.standing(say.on, u64::MAX, &[]);
             let (now, waits) = h.lay(&on);
@@ -1083,7 +1134,10 @@ impl History {
             let mut line = h.other(&by, "try", what)?;
             line.marks = what.marks.clone();
             h.tell(&mut line, say)?;
-            Ok((vec![line], Ok(h.told(&by, say.on, say.seen))))
+            Ok((
+                vec![line],
+                Ok(h.told(&by, say.on, (say.seen, &say.seen_check))?),
+            ))
         })
     }
 
@@ -1169,7 +1223,7 @@ impl History {
                 return Ok(self.refusal(line, why));
             }
         }
-        let mut done = self.told(&by, take.on, take.seen);
+        let mut done = self.told(&by, take.on, (take.seen, &take.seen_check))?;
         done.still = self.still(&before, &after, &old, &new);
         (done.took, done.waits, done.same) = (of, waits, was == now);
         Ok((vec![line], Ok(done)))
@@ -1348,7 +1402,10 @@ impl History {
             let steps = h.steps_on(say.on);
             line.state = h.lay(&steps).0.print()?;
             line.pins = ranges(&steps);
-            Ok((vec![line], Ok(h.told(&by, say.on, say.seen))))
+            Ok((
+                vec![line],
+                Ok(h.told(&by, say.on, (say.seen, &say.seen_check))?),
+            ))
         })
     }
 
@@ -1444,7 +1501,10 @@ impl History {
             line.name = say.name.trim().into();
             line.why = say.why.trim().into();
             line.on = say.on;
-            Ok((vec![line], Ok(h.told(&by, say.on, say.seen))))
+            Ok((
+                vec![line],
+                Ok(h.told(&by, say.on, (say.seen, &say.seen_check))?),
+            ))
         })
     }
 
@@ -1473,7 +1533,7 @@ impl History {
             let mut line = Line::new(&by, "undo");
             line.of = mine.iter().map(|l| l.n).collect();
             line.why = say.why.trim().into();
-            let mut done = h.told(&by, say.on, say.seen);
+            let mut done = h.told(&by, say.on, (say.seen, &say.seen_check))?;
             done.took = line.of.clone();
             Ok((vec![line], Ok(done)))
         })
@@ -1507,7 +1567,10 @@ impl History {
             line.only = mark.word().into();
             line.place = inside;
             line.why = say.why.trim().into();
-            Ok((vec![line], Ok(h.told(&by, say.on, say.seen))))
+            Ok((
+                vec![line],
+                Ok(h.told(&by, say.on, (say.seen, &say.seen_check))?),
+            ))
         })
     }
 
@@ -1656,11 +1719,12 @@ impl History {
     }
 
     /// The same, with what this author had not seen.
-    fn told(&self, by: &Author, on: u64, seen: Option<u64>) -> Done {
-        Done {
-            unseen: self.others(by, on, seen.unwrap_or(u64::MAX)),
+    fn told(&self, by: &Author, on: u64, seen: (Option<u64>, &str)) -> Result<Done> {
+        let seen = self.saw(by, seen.0, seen.1)?;
+        Ok(Done {
+            unseen: self.others(by, on, seen),
             ..self.added(by, true)
-        }
+        })
     }
 
     fn other(&self, by: &Author, act: &str, what: &Other) -> Result<Line> {

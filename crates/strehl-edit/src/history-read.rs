@@ -10,10 +10,16 @@
 //! - **It cannot be read whole**: a line is damaged, or a later Strehl wrote
 //!   it. The lines after it are read, but nobody knows what it did: nothing is
 //!   added, and nothing is offered.
-//! - **It belongs to another photograph**: the same.
+//! - **It may be another photograph's**: the same, until a person says so.
+//!
+//! A line and its line end are written in one go and flushed to the disk before
+//! its author is answered. So a power cut leaves at most a last line *without* a
+//! line end, of which nobody was told: that one is left out, and counted. A last
+//! line that does not read and has its line end was spoilt later: it is damaged.
 //!
 //! Lines that were cut off whole at the very end leave no trace, and are not
-//! noticed.
+//! noticed here. Whoever saw them gives the check of the last one along
+//! ([`History::check`]), and is refused.
 use super::settings::{known, neutral_names};
 use super::*;
 use serde_json::Value;
@@ -47,16 +53,19 @@ pub struct Whose {
 impl Whose {
     /// The photograph beside a settings file, else the place itself.
     pub(super) fn of(edits: &Path) -> Self {
-        Self::beside(edits).into_iter().next().unwrap_or_else(|| {
-            let folder = edits.parent().filter(|p| !p.as_os_str().is_empty());
-            let folder = folder.unwrap_or(Path::new("."));
-            let folder = std::fs::canonicalize(folder).unwrap_or_else(|_| folder.into());
-            let place = folder.join(edits.file_name().unwrap_or_default());
-            Self {
-                place: print(place.to_string_lossy().to_lowercase().as_bytes()),
-                ..Self::default()
-            }
+        let there = Self::beside(edits).into_iter().next();
+        there.unwrap_or_else(|| Self {
+            place: Self::place_of(edits),
+            ..Self::default()
         })
+    }
+
+    fn place_of(edits: &Path) -> String {
+        let folder = edits.parent().filter(|p| !p.as_os_str().is_empty());
+        let folder = folder.unwrap_or(Path::new("."));
+        let folder = std::fs::canonicalize(folder).unwrap_or_else(|_| folder.into());
+        let place = folder.join(edits.file_name().unwrap_or_default());
+        print(place.to_string_lossy().to_lowercase().as_bytes())
     }
 
     /// Every photograph that lies beside a settings file under its name.
@@ -95,6 +104,28 @@ impl Whose {
             print: hex(&hash.finalize()[..8]),
             place: String::new(),
         })
+    }
+
+    /// Why this is not what lies beside `edits`: what is known, and no more.
+    fn stranger(&self, edits: &Path) -> String {
+        let there = Self::beside(edits);
+        let name = &self.name;
+        match there.first() {
+            _ if self.place.is_empty() && there.iter().any(|w| w.name == *name) => format!(
+                "{name} is not the file that this history was written for: it has changed since, \
+                 as by a new render or by a tag that was written into it, or another photograph \
+                 lies there under its name"
+            ),
+            _ if self.place.is_empty() => format!(
+                "This history was written for {name}, and the photograph beside it is another file"
+            ),
+            Some(now) if self.place == Self::place_of(edits) => format!(
+                "This history was begun here before there was a photograph beside it, so it does \
+                 not say whether it is {}'s",
+                now.name
+            ),
+            _ => "This history was begun in another place, without a photograph beside it".into(),
+        }
     }
 
     /// Is this the photograph beside `edits`? `None` when none lies there.
@@ -249,14 +280,15 @@ impl History {
             torn: 0,
         };
         let mut texts = Vec::new();
-        for text in bytes.split(|b| *b == b'\n') {
+        let ends = bytes.iter().filter(|b| **b == b'\n').count();
+        for (i, text) in bytes.split(|b| *b == b'\n').enumerate() {
             // A power cut may leave zeros where the text should be.
             let zeros = text.iter().rev().take_while(|b| **b == 0).count();
             let text = text[..text.len() - zeros].trim_ascii();
             if text.is_empty() {
                 history.torn += usize::from(zeros > 0);
             } else {
-                texts.push((text, understood(text)));
+                texts.push((text, i < ends, understood(text)));
             }
         }
         let mut bad: Vec<(Option<u64>, String)> = Vec::new();
@@ -264,12 +296,12 @@ impl History {
         // The number of the next line that reads well, seen from each.
         let mut after = Vec::with_capacity(texts.len());
         let mut next = None;
-        for (_, line) in texts.iter().rev() {
+        for (.., line) in texts.iter().rev() {
             after.push(next);
             next = line.as_ref().map(|l| l.n).ok().or(next);
         }
         let mut expected = 0;
-        for ((text, line), next) in texts.into_iter().zip(after.into_iter().rev()) {
+        for ((text, ended, line), next) in texts.into_iter().zip(after.into_iter().rev()) {
             match line {
                 Ok(line) => {
                     expected = expected.max(line.n + 1);
@@ -277,7 +309,7 @@ impl History {
                 }
                 // A line that a power cut left unfinished: nobody was told that
                 // it was written, and the next one bears its number.
-                Err(_) if cut_short(text, expected) && next.is_none_or(|n| n == expected) => {
+                Err(_) if cut_short(text, expected) && next.map_or(!ended, |n| n == expected) => {
                     history.torn += 1;
                 }
                 Err(wrong) => bad.push(wrong),
@@ -398,14 +430,10 @@ impl History {
         match whose.is_beside(&self.edits) {
             Some(true) => {}
             Some(false) => {
-                let called = match whose.name.is_empty() {
-                    true => "begun in another place, without a photograph beside it".into(),
-                    false => format!("the history of another photograph, {}", whose.name),
-                };
                 self.stranger = Some(format!(
-                    "This is {called}. Nothing is added to it here and nothing is offered from it. \
-                     If it is this photograph's all the same, as after a new render, a person says \
-                     so with the call \u{201c}belongs\u{201d}"
+                    "{}. Nothing is added to it and nothing is offered from it until a person says \
+                     that it is this photograph's, with the call \u{201c}belongs\u{201d}",
+                    whose.stranger(&self.edits)
                 ));
             }
             None => self.noticed.push(format!(

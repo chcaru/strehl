@@ -296,7 +296,8 @@ impl History {
             }
         }
         Ok(json!({
-            "file": self.path, "last": self.last(), "on": on, "read_only": self.read_only(),
+            "file": self.path, "last": self.last(),
+            "check": self.check(self.last()), "on": on, "read_only": self.read_only(),
             "noticed": self.noticed, "new_here": self.new_here(), "torn": self.torn,
             "steps_on": order, "waits": waits, "beyond": beyond, "stands": stands,
             "lines": lines,

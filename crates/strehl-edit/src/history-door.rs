@@ -1,7 +1,9 @@
 //! One question to a history and its answer, as JSON: the door of the
 //! `strehl-history` program, and of whatever else is not written in Rust.
 use super::settings::all_settings;
-use super::{Author, Done, Frozen, Hand, History, Other, Place, Refusal, Say, Take, settings_from};
+use super::{
+    Author, Done, Frozen, Hand, History, LookAgain, Other, Place, Refusal, Say, Take, settings_from,
+};
 use crate::{DevelopmentRecipe, GroundSpotsFile, KeyAreasFile, PlateFile, ReliefFile};
 use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
@@ -21,9 +23,12 @@ struct Ask {
     name: String,
     why: String,
     on: u64,
+    /// The last line that the asker saw, and the `check` that came with it.
     seen: Option<u64>,
+    seen_check: String,
     /// The line after which the settings stood that a step was made from.
     from: Option<u64>,
+    from_check: String,
     group: Option<u64>,
     took: Option<u64>,
     kind: String,
@@ -76,13 +81,17 @@ pub fn read_settings(edits: &Path) -> Result<Option<DevelopmentRecipe>> {
 }
 
 /// Why something was refused, and where the held place lies that is in the way:
-/// its box in fractions of the file as it lies.
+/// its box in fractions of the file as it lies. `look_again`: the history is not
+/// the one that the asker saw.
 pub fn history_refusal(error: &anyhow::Error) -> Value {
     let mut said = json!({ "refused": format!("{error:#}") });
     let hold = error.downcast_ref::<Refusal>().and_then(|r| r.hold);
     if let Some((line, held)) = hold {
         said["hold"] = json!(line);
         said["box"] = json!(held);
+    }
+    if error.is::<LookAgain>() {
+        said["look_again"] = true.into();
     }
     said
 }
@@ -134,7 +143,9 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         why: ask.why.clone(),
         on: ask.on,
         seen: ask.seen,
+        seen_check: ask.seen_check.clone(),
         from: ask.from,
+        from_check: ask.from_check.clone(),
         group: ask.group,
         took: ask.took,
     };
@@ -159,18 +170,31 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         why: ask.why.clone(),
         on: ask.on,
         seen: ask.seen,
+        seen_check: ask.seen_check.clone(),
+    };
+    // Whoever only looks is shown what is there; everybody else goes on from
+    // what they saw. The model asks again under its lock.
+    let looks = ["report", "settings", "version", "belongs"].contains(&ask.call.as_str());
+    let seen = match history.read_only() {
+        None if !looks => {
+            // Also what a version or an undo is meant for: the settings that
+            // the asker was handed last.
+            history.saw(&by, ask.from, &ask.from_check)?;
+            history.saw(&by, ask.seen, &ask.seen_check)?
+        }
+        _ => history.last(),
     };
     let done: Done = match ask.call.as_str() {
         // As far as the file can be read: `read_only` says whether that is all.
         "settings" => {
             return Ok(json!({
                 "settings": all_settings(&history.settings(ask.on)?)?, "last": history.last(),
-                "found": found, "read_only": history.read_only(), "noticed": history.noticed(),
+                "check": history.check(history.last()), "found": found, "read_only": history.read_only(), "noticed": history.noticed(),
             }));
         }
         "begin" => Done {
             same: true,
-            unseen: history.others(&by, ask.on, ask.seen.unwrap_or(u64::MAX)),
+            unseen: history.others(&by, ask.on, seen),
             ..Done::default()
         },
         "report" => {
@@ -181,8 +205,8 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "version" => {
             let settings = all_settings(&history.version(&ask.name)?)?;
             return Ok(json!({
-                "settings": settings, "last": history.last(), "found": found,
-                "new_here": history.new_here(), "noticed": history.noticed(),
+                "settings": settings, "last": history.last(),
+                "check": history.check(history.last()), "found": found, "new_here": history.new_here(), "noticed": history.noticed(),
             }));
         }
         "step" => {
@@ -220,6 +244,7 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "done": done,
         "unseen": unseen,
         "last": history.last(),
+        "check": history.check(history.last()),
         "found": found,
         "read_only": history.read_only(),
         "noticed": history.noticed(),

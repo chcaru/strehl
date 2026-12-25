@@ -1016,11 +1016,13 @@ fn two_hands_at_once_lose_nothing() {
 
     // An agent that looked before the person's step on the same slider.
     let looked = history.last();
+    let check = history.check(looked).unwrap().to_owned();
     let mut settings = history.settings(0).unwrap();
     settings.global.exposure = 0.75;
     made(&mut history, &me(), &turn(|r| r.global.exposure = -2.0));
     let seen = Say {
         seen: Some(looked),
+        seen_check: check,
         ..Say::default()
     };
     let done = history.step(&agent(), &settings, &seen).unwrap();
