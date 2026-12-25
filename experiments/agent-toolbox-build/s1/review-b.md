@@ -95,3 +95,27 @@ change in one corner: 7 of 8 rows showed no difference. VERIFIED on made planes.
 ## Not checked
 The 24 planted faults, the wishes, `replay` on one shot a plane, U1's noise. One script of mine (`b2.py`) peaked at 17 GB, over my
 limit of 6: it kept all planes at once. That is my script's figure, not `replay`'s.
+
+## Closing read
+Read at ffb98ccd4, with the program of step P1. **Fit to merge once the seven sentences below change; the last needs one word in what `why` prints.** **`texture`'s rule is sound, not fitted.** MEASURED on a place it was not set on, the dragonfly, by two judges: the engine's own plane at
+32 px, and the most detail in light bent by a square root over 72 px, which knows no merge (`g.py`, `g3.py`, `tables/closing-texture.txt`).
+
+| Weak cells, plane not sure: how often the named plane is right (engine, second judge) | Counted | Left out |
+| --- | --- | --- |
+| dragonfly / beetle / scarab | 138: .68, .80 / 313: .94, .95 / 278: .74, .92 | 1,261: .03, .02 / 362: .08, .04 / 1,244: .07, .04 |
+
+By eye, ten cells of each by lot: counted 8 (dragonfly) and 9 (beetle) right, left out none (`dragonfly-cells.jpg`: merge, named plane, engine's, strongest). No knife edge: 3/8 to 5/8 of the neighbours
+gives .50 to .79 on the dragonfly.
+**But the print is no share of what was mended.** Every weak cell with a right plane given that plane's own light: 83, 81 and 92 % of them (beetle, scarab, dragonfly) were mended, and the two counts fell by 77, 59 and 53 %. Some counted cells have a wrong plane, and some left out are flat (3 of 10 by eye on the beetle). Made planes: a steep slope (6 planes a cell) is left out whole; 25 cells under two glints count 12 false. A cell's own plane beats any rule, and `plane=` gives it: no new argument is needed.
+
+| Page | What is wrong | Instead |
+| --- | --- | --- |
+| `texture` | WRONGLY: "Is the flat patch mended? Add the two counts" | "Is one patch mended? The print cannot tell. Look at the planes, name the one that shows its skin, plane=, take cell= smaller than the patch, and read .strength and .alike in its cells before and after: both near 1 is mended. The print then speaks of the whole place: leave it. For the whole place add the two counts of weak cells, before and after: they say better or worse, not how much. Where all was mended that could be, they fell by 53 to 77 %." |
+| `texture` | not said, in Cannot | "A cell in neither count can be flat too: beside a glint, or on a steep slope." |
+| `lost` | FALSE: "none of the arguments below that": `stack=` stands above master and is refused too | "It takes at, size and master= only." |
+| `lost` | FALSE with shots=False: planes not placed "it does not look at, and says so" | "... and says so; with shots=False it cannot, for a window does not know them." |
+| `lost` | not said: single shots; a window without a map ends in "cannot find the file" | "A window of single shots needs master= and the shots." and "map: needed for a folder, and for a window that kept none." |
+| `why` | WRONGLY: ".values[k] plane k's own light"; k is a place in the list | ".values[n] is the light of plane .numbers[n]" |
+| `why` | FALSE in print: "Detail of 128 to 256 px". The last size is all light larger than 128 px; the line written for it never prints, since that size is judged too | print "larger than 128 px", as `by_size` does; page: "The last size holds all that is larger." |
+
+The fourteen and the new `noise_in` sentence are true: all planes with that recipe give today's merge (its test, run by me). Else `lost` and `why` hold: both examples run as typed; `why` gave the kept merge's own values, and told the haze rule apart; `lost` named my plane at 7 of 7 places by lot. 13 GB for `why` is UNVERIFIED. First screen: 42 lines, 45 with nothing named, every call on it. Tests with that program: 55, 22, 17, 18 and 27, all pass, none skipped.

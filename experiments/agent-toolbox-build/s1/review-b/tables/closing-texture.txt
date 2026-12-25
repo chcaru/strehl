@@ -1,0 +1,136 @@
+===== dragonfly (3400, 1500) 6631 of 8742 cells of 24 px judged: strength 0.96, alike 0.99 at the median. 159 are weak, under a half in one of the two. Weak, and the plane is not sure: 138 more.
+fit 8352 sure  6631 cells, right 0.93 | sure and weak   159 cells, right 0.46
+ not sure, all : counted   309 cells, right 0.74 | left out  1412 cells, right 0.05 | of the right ones the rule keeps 0.76
+ not sure, weak : counted   138 cells, right 0.68 | left out  1261 cells, right 0.03 | of the right ones the rule keeps 0.71
+ not fit, lit, weak:   390 cells, right 0.01
+ weak, not sure: tolerance x share -> kept, right, kept of the right ones
+   2 ['0.25: 222 0.46 0.77', '0.38: 140 0.67 0.71', '0.50: 114 0.78 0.67', '0.62: 86 0.83 0.53', '0.75: 59 0.88 0.39', '1.00: 25 0.96 0.18']
+   5 ['0.25: 356 0.32 0.85', '0.38: 205 0.50 0.77', '0.50: 138 0.68 0.71', '0.62: 103 0.79 0.61', '0.75: 70 0.87 0.46', '1.00: 26 0.96 0.19']
+   10 ['0.25: 617 0.21 0.96', '0.38: 384 0.33 0.94', '0.50: 254 0.44 0.84', '0.62: 186 0.55 0.77', '0.75: 114 0.61 0.53', '1.00: 38 0.84 0.24']
+ the wrong ones among the counted lie in 25 groups, largest [6, 3, 3, 3, 3, 2]
+ the right ones among the left out lie in 33 groups, largest [3, 3, 2, 2, 1, 1]
+ made cure: every right weak cell mended | truth 0.92 | both counts (159, 138) -> (91, 48) mended 0.53 | sure alone 0.43
+ made cure: half of them, by lot | truth 0.39 | both counts (159, 138) -> (136, 97) mended 0.22 | sure alone 0.14
+===== dragonfly the two judges agree within 5 in 0.93 of lit cells
+  sure                6631 cells: engine says right 0.93, second judge 0.95, either 0.96
+  sure, weak           159 cells: engine says right 0.46, second judge 0.55, either 0.59
+  counted, not sure    309 cells: engine says right 0.74, second judge 0.90, either 0.92
+  counted, weak        138 cells: engine says right 0.68, second judge 0.80, either 0.85
+  left out            1412 cells: engine says right 0.05, second judge 0.04, either 0.07
+  left out, weak      1261 cells: engine says right 0.03, second judge 0.02, either 0.04
+1 counted (2766, 3244) named 82, engine 78, strong 34, second judge 82
+2 counted (2622, 3124) named 78, engine 74, strong 112, second judge 80
+3 counted (2886, 3508) named 105, engine 102, strong 2, second judge 105
+4 counted (2790, 2812) named 103, engine 82, strong 146, second judge 104
+5 counted (2622, 3196) named 78, engine 78, strong 88, second judge 78
+6 counted (2886, 3532) named 105, engine 102, strong 11, second judge 105
+7 counted (2838, 4948) named 24, engine 67, strong 68, second judge 68
+8 counted (2886, 2212) named 92, engine 114, strong 115, second judge 115
+9 counted (2838, 2692) named 104, engine 77, strong 63, second judge 89
+10 counted (2862, 3460) named 103, engine 97, strong 0, second judge 104
+11 left out (3126, 4540) named 66, engine 77, strong 80, second judge 107
+12 left out (3270, 5044) named 62, engine 77, strong 80, second judge 79
+13 left out (3414, 5212) named 32, engine 73, strong 26, second judge 57
+14 left out (2742, 2812) named 69, engine 90, strong 80, second judge 83
+15 left out (2742, 3628) named 10, engine 75, strong 74, second judge 78
+16 left out (2958, 4564) named 14, engine 68, strong 74, second judge 74
+17 left out (3102, 2740) named 71, engine 103, strong 105, second judge 106
+18 left out (2742, 4108) named 34, engine 77, strong 76, second judge 78
+19 left out (3222, 5260) named 102, engine 74, strong 75, second judge 76
+20 left out (3486, 2836) named 80, engine 106, strong 106, second judge 107
+===== beetle (2592, 2592) 6556 of 11664 cells of 24 px judged: strength 0.96, alike 1.00 at the median. 187 are weak, under a half in one of the two. Weak, and the plane is not sure: 313 more.
+fit 7604 sure  6556 cells, right 0.99 | sure and weak   187 cells, right 0.82
+ not sure, all : counted   675 cells, right 0.97 | left out   373 cells, right 0.10 | of the right ones the rule keeps 0.94
+ not sure, weak : counted   313 cells, right 0.94 | left out   362 cells, right 0.08 | of the right ones the rule keeps 0.91
+ not fit, lit, weak:  1672 cells, right 0.02
+ weak, not sure: tolerance x share -> kept, right, kept of the right ones
+   2 ['0.25: 287 0.93 0.83', '0.38: 271 0.97 0.82', '0.50: 267 0.98 0.81', '0.62: 247 0.99 0.76', '0.75: 208 0.99 0.64', '1.00: 75 0.96 0.22']
+   5 ['0.25: 377 0.82 0.96', '0.38: 330 0.91 0.93', '0.50: 313 0.94 0.91', '0.62: 288 0.96 0.86', '0.75: 240 0.98 0.73', '1.00: 95 0.97 0.29']
+   10 ['0.25: 522 0.62 1.00', '0.38: 486 0.66 1.00', '0.50: 460 0.68 0.98', '0.62: 425 0.71 0.94', '0.75: 368 0.74 0.84', '1.00: 161 0.72 0.36']
+ the wrong ones among the counted lie in 15 groups, largest [3, 3, 2, 1, 1, 1]
+ the right ones among the left out lie in 29 groups, largest [1, 1, 1, 1, 1, 1]
+ made cure: every right weak cell mended | truth 0.83 | both counts (187, 313) -> (64, 51) mended 0.77 | sure alone 0.66
+ made cure: half of them, by lot | truth 0.39 | both counts (187, 313) -> (135, 185) mended 0.36 | sure alone 0.28
+===== beetle the two judges agree within 5 in 1.00 of lit cells
+  sure                6556 cells: engine says right 0.99, second judge 0.99, either 1.00
+  sure, weak           187 cells: engine says right 0.82, second judge 0.84, either 0.90
+  counted, not sure    675 cells: engine says right 0.97, second judge 0.97, either 0.99
+  counted, weak        313 cells: engine says right 0.94, second judge 0.95, either 0.97
+  left out             373 cells: engine says right 0.10, second judge 0.07, either 0.10
+  left out, weak       362 cells: engine says right 0.08, second judge 0.04, either 0.08
+1 counted (5196, 4420) named 92, engine 92, strong 125, second judge 91
+2 counted (3636, 4876) named 110, engine 115, strong 104, second judge 114
+3 counted (3204, 3292) named 102, engine 103, strong 67, second judge 102
+4 counted (3300, 4540) named 113, engine 113, strong 92, second judge 113
+5 counted (3780, 2668) named 93, engine 92, strong 102, second judge 93
+6 counted (4284, 3772) named 101, engine 98, strong 119, second judge 101
+7 counted (4260, 3316) named 96, engine 95, strong 60, second judge 96
+8 counted (4020, 3796) named 104, engine 102, strong 75, second judge 104
+9 counted (3276, 4540) named 113, engine 113, strong 77, second judge 113
+10 counted (4020, 3652) named 103, engine 103, strong 65, second judge 103
+11 left out (4716, 4948) named 114, engine 106, strong 106, second judge 107
+12 left out (5052, 3868) named 78, engine 86, strong 85, second judge 86
+13 left out (3900, 4636) named 76, engine 112, strong 112, second judge 112
+14 left out (3372, 4036) named 101, engine 109, strong 109, second judge 110
+15 left out (3276, 3076) named 91, engine 101, strong 60, second judge 100
+16 left out (4764, 4252) named 70, engine 98, strong 98, second judge 98
+17 left out (4764, 5068) named 119, engine 104, strong 104, second judge 109
+18 left out (5100, 4420) named 80, engine 93, strong 73, second judge 92
+19 left out (4332, 3796) named 49, engine 98, strong 100, second judge 100
+20 left out (3444, 3964) named 102, engine 111, strong 95, second judge 110
+beetle left out 373 | of these the plane with the most detail (its second way) is the engine's too: 308 | held against that one, weak: 3 | strength 0.97 alike 0.99 at the median | neither way right: 39
+===== scarab (2004, 1800) 2671 of 6225 cells of 24 px judged: strength 0.87, alike 0.96 at the median. 513 are weak, under a half in one of the two. Weak, and the plane is not sure: 278 more.
+fit 4698 sure  2671 cells, right 0.77 | sure and weak   513 cells, right 0.62
+ not sure, all : counted   631 cells, right 0.71 | left out  1396 cells, right 0.12 | of the right ones the rule keeps 0.73
+ not sure, weak : counted   278 cells, right 0.74 | left out  1244 cells, right 0.07 | of the right ones the rule keeps 0.71
+ not fit, lit, weak:   192 cells, right 0.03
+ weak, not sure: tolerance x share -> kept, right, kept of the right ones
+   2 ['0.25: 322 0.66 0.74', '0.38: 266 0.75 0.69', '0.50: 232 0.77 0.61', '0.62: 182 0.80 0.50', '0.75: 125 0.87 0.38', '1.00: 62 0.98 0.21']
+   5 ['0.25: 424 0.58 0.84', '0.38: 322 0.70 0.78', '0.50: 278 0.74 0.71', '0.62: 231 0.77 0.62', '0.75: 169 0.83 0.49', '1.00: 78 0.95 0.26']
+   10 ['0.25: 734 0.37 0.94', '0.38: 473 0.55 0.90', '0.50: 389 0.63 0.85', '0.62: 330 0.68 0.77', '0.75: 244 0.72 0.61', '1.00: 88 0.91 0.28']
+ the wrong ones among the counted lie in 54 groups, largest [3, 3, 2, 2, 2, 2]
+ the right ones among the left out lie in 67 groups, largest [4, 3, 2, 2, 2, 2]
+ made cure: every right weak cell mended | truth 0.81 | both counts (513, 278) -> (246, 82) mended 0.59 | sure alone 0.52
+ made cure: half of them, by lot | truth 0.41 | both counts (513, 278) -> (381, 174) mended 0.30 | sure alone 0.26
+===== scarab the two judges agree within 5 in 0.72 of lit cells
+  sure                2671 cells: engine says right 0.77, second judge 0.97, either 0.99
+  sure, weak           513 cells: engine says right 0.62, second judge 0.95, either 0.96
+  counted, not sure    631 cells: engine says right 0.71, second judge 0.95, either 0.98
+  counted, weak        278 cells: engine says right 0.74, second judge 0.92, either 0.98
+  left out            1396 cells: engine says right 0.12, second judge 0.07, either 0.15
+  left out, weak      1244 cells: engine says right 0.07, second judge 0.04, either 0.09
+1 counted (5252, 5416) named 129, engine 132, strong 11, second judge 130
+2 counted (4364, 5056) named 132, engine 128, strong 92, second judge 132
+3 counted (5156, 4984) named 125, engine 122, strong 68, second judge 126
+4 counted (4484, 4408) named 125, engine 120, strong 73, second judge 124
+5 counted (4316, 4336) named 131, engine 130, strong 94, second judge 131
+6 counted (5204, 5512) named 133, engine 136, strong 68, second judge 133
+7 counted (3956, 4744) named 145, engine 143, strong 117, second judge 144
+8 counted (5180, 5464) named 133, engine 129, strong 86, second judge 133
+9 counted (5060, 5632) named 134, engine 131, strong 58, second judge 134
+10 counted (4220, 4768) named 137, engine 136, strong 88, second judge 138
+11 left out (4220, 5056) named 117, engine 126, strong 109, second judge 136
+12 left out (4532, 4360) named 37, engine 118, strong 124, second judge 124
+13 left out (4316, 4696) named 119, engine 132, strong 104, second judge 132
+14 left out (4412, 5728) named 34, engine 116, strong 118, second judge 118
+15 left out (4772, 4912) named 156, engine 97, strong 96, second judge 95
+16 left out (4196, 5368) named 74, engine 134, strong 138, second judge 138
+17 left out (4292, 4528) named 92, engine 134, strong 144, second judge 134
+18 left out (5036, 4984) named 136, engine 124, strong 125, second judge 126
+19 left out (4988, 4744) named 133, engine 117, strong 118, second judge 119
+20 left out (4220, 4720) named 89, engine 136, strong 136, second judge 138
+scarab left out 1396 | of these the plane with the most detail (its second way) is the engine's too: 667 | held against that one, weak: 290 | strength 0.60 alike 0.88 at the median | neither way right: 581
+dragonfly left out 1412 | of these the plane with the most detail (its second way) is the engine's too: 1088 | held against that one, weak: 25 | neither way right: 267
+===== made planes (g2.py)
+a dim glint (planes 55, 56) and a bright one over 1 cells, picture = the true sharp plane 46 everywhere: 1 named wrongly, counted as weak 0; with plane=46 weak: 0
+a dim glint (planes 55, 56) and a bright one over 4 cells, picture = the true sharp plane 46 everywhere: 4 named wrongly, counted as weak 0; with plane=46 weak: 0
+a dim glint (planes 55, 56) and a bright one over 9 cells, picture = the true sharp plane 46 everywhere: 9 named wrongly, counted as weak 3; with plane=46 weak: 0
+a dim glint (planes 55, 56) and a bright one over 25 cells, picture = the true sharp plane 46 everywhere: 25 named wrongly, counted as weak 12; with plane=46 weak: 0
+a slope of 0 planes a cell under a bright glint, all of it flat: 100 weak cells, plane right within 1 at 60; the print counts 100 sure, 0 not sure
+a slope of 2 planes a cell under a bright glint, all of it flat: 100 weak cells, plane right within 1 at 96; the print counts 20 sure, 80 not sure
+a slope of 5 planes a cell under a bright glint, all of it flat: 100 weak cells, plane right within 1 at 96; the print counts 10 sure, 90 not sure
+a slope of 6 planes a cell under a bright glint, all of it flat: 100 weak cells, plane right within 1 at 96; the print counts 10 sure, 0 not sure
+a slope of 8 planes a cell under a bright glint, all of it flat: 100 weak cells, plane right within 1 at 96; the print counts 10 sure, 0 not sure
+a slope of 4 planes a 24 px, cell=12: 400 cells, counted sure 42, not sure 358
+a slope of 4 planes a 24 px, cell=24: 100 cells, counted sure 10, not sure 90
+a slope of 4 planes a 24 px, cell=48: 25 cells, counted sure 4, not sure 13
