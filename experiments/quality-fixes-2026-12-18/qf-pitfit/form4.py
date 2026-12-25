@@ -1,4 +1,5 @@
 """The engine's form of round 4 against the form of round 4 on the bench's own replay, in 64 bits. The line, fixed before any fold: 99 % of the values within 0.01 DN.
+Two more since the review of step 3, for that line cannot tell the two noises apart on the beetle: no value over 1 DN off, and the mask within 0.0001 at 99 %. A fold passes by all three.
 The replay is the independent review's `reviews/qf-pitfit/spec3.py` (commit a8b9986a1, its two folders changed); round 4's four changes are put into it here, from the page alone (q3-spec.md at 613da9f85).
 Twice: the check `hand-noise` (1.8 + 0.4 v, as the pit lane's arrays have it) and the form itself (the camera's model). Must fail: the engine's fold of round 3, and the wrong pair.
     python -B form4.py <window> <program's tag> <round 3's tag>        (under 6 GB; one job of hold.py's)"""
@@ -67,8 +68,9 @@ def tell(name, tag, arm, form, mask):
     off = np.abs(light - form)[(slice(None), *inside)]
     moved = np.abs(form - s.today)[(slice(None), *inside)] > .5
     a, b = np.quantile(off, .99), np.quantile(off[moved], .99)
-    print('%s %s (%s, fold.json: %s): 99 %% within %.4f DN, of the moved %.4f; over 2 DN off %d of %d; farthest %.1f; mask 99 %% within %.4f; acts on %.4f, engine %.4f: %s'
-          % (W, name, tag, told['check'], a, b, (off > 2).sum(), off.size, off.max(), np.quantile(np.abs(m_ - mask)[inside], .99), (mask > 0).mean(), (m_ > 0).mean(), 'PASS' if a < .01 else 'FAIL'), flush=True)
+    far = np.quantile(np.abs(m_ - mask)[inside], .99)
+    print('%s %s (%s, fold.json: %s): 99 %% within %.4f DN, of the moved %.4f; over 2 DN off %d of %d; farthest %.1f; mask 99 %% within %.5f; acts on %.4f, engine %.4f: %s'
+          % (W, name, tag, told['check'], a, b, (off > 2).sum(), off.size, off.max(), far, (mask > 0).mean(), (m_ > 0).mean(), ' and '.join(w for w, bad in (('LIGHT', a >= .01), ('FARTHEST', off.max() > 1), ('MASK', far > 1e-4)) if bad) + ' FAIL' if a >= .01 or off.max() > 1 or far > 1e-4 else 'PASS'), flush=True)
 
 
 HAND, MODEL = (1.8, .4), (1.334 ** 2, .4040)                                     # DN^2 and DN^2 a DN: the engine's profile of this camera at ISO 100

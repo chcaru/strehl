@@ -1,7 +1,7 @@
 """ONE whole render on the processor by a chosen picture's recipe, with or without the form. ONLY ON THE ROOT'S WRITTEN WORD. The scarab goes first.
     python -B whole.py <strehl program> <scarab|beetle> <unset|form>         one render; when both are there, their looks side by side
     python -B whole.py <strehl program> <scarab|beetle> window               after `form`: its kept place folded again by `strehl window`, held against the whole render's light
-    python -B whole.py <strehl program> <scarab|beetle> looks                the lines of the two logs that tell the look, side by side
+    python -B whole.py <strehl program> <scarab|beetle> looks                whether the two were given one look: black, white, contrast, ground key, knee; and the logs' lines, side by side
     python -B whole.py <strehl program> --check                             the recipes and the room only; no shot is read
 `form` is the recipe with one word more, `pits = "two-reads"`; the file is made here. It also keeps the place of the lane's window (`--keep-window`; that changes no byte of
 the picture), so that `window` can say whether the whole picture is the window's. At the place: 1 DN at most, the same fold without the form farther off than that, and the form at work.
@@ -35,6 +35,9 @@ AT = pathlib.Path(TRY) if TRY else G / 'whole'
 STORE = AT / 'store'
 PLACE = {'beetle': '5248,3968,800,800', 'scarab': '4404,4200,800,800'}       # as kept by the lane that made the windows, in the master's own pixels
 LABEL = {'scarab': 'green-scarab', 'beetle': 'black-jewel-beetle'}
+# Fixed before a real pair was seen. Each is about one step of 255 of the picture: 1 % of the light is 0.45 % after a gamma of 2.2, 1.2 steps at white and fewer below;
+# at black, where sRGB is a straight line of 12.92, one step is 0.0003 of the white point.
+WHITE, BLACK = .01, .0003
 LOOK = ('tone ', 'tone ground key', 'gamut', 'glint layer', 'detail')        # the names before the colon in a render's log
 
 
@@ -59,6 +62,14 @@ def wait_for_room(which):
         time.sleep(30)
 
 
+def given(log):
+    """The look that a render's log says was applied: black, white and contrast; the ground key on or off; the gamut's knee on or off. The last line of a name counts: the preview's come first."""
+    last = {x.partition(':')[0].strip(): x.partition(':')[2].strip() for x in log}
+    black, white, contrast = map(float, re.match(r'black (\S+), white (\S+) \(linear\), contrast (\S+)', last['tone']).groups())
+    key, knee = last.get('tone ground key'), last.get('gamut')
+    return dict(black=black, white=white, contrast=contrast, key='none' if key is None else 'off' if key.startswith('not applied') else 'on', knee='on' if knee and knee.startswith('knee on') else 'off')
+
+
 def looks(program, which):
     """The look is worked out again from each render's own light: whether the two were given the same."""
     logs = {}
@@ -69,17 +80,18 @@ def looks(program, which):
     if len(logs) < 2:
         print(which, 'looks: nothing to compare yet;', 'there is only `%s`' % list(logs)[0] if logs else 'no render of this program is there')
         return
-    plain, other = {}, False
     for name in LOOK:
+        print('---', name.strip())
         for arm in ('unset', 'form'):
-            plain[arm] = [x for x in logs[arm] if x.partition(':')[0].strip() == name.strip()]
-        bare = [[re.sub(r'\b[\d.]+ s\b', '', x) for x in plain[arm]] for arm in ('unset', 'form')]
-        other |= bare[0] != bare[1]
-        print('---', name.strip(), 'THE SAME' if bare[0] == bare[1] else 'DIFFERS')
-        for arm in ('unset', 'form'):
-            for x in plain[arm] or ['(no such line)']:
+            for x in [x for x in logs[arm] if x.partition(':')[0].strip() == name.strip()] or ['(no such line)']:
                 print('   %-5s | %s' % (arm, x))
-    print('THE TWO WERE GIVEN DIFFERENT LOOKS: judge the two MASTERS under one look, not the two pictures.' if other else 'the two were given one look: the pictures may be held against each other.')
+    a, b = given(logs['unset']), given(logs['form'])
+    far = {'white point': abs(b['white'] / a['white'] - 1) > WHITE, 'black point': abs(b['black'] - a['black']) > BLACK * a['white'], 'contrast': a['contrast'] != b['contrast'],
+           'ground key': a['key'] != b['key'], 'knee': a['knee'] != b['knee']}
+    print('judged: white %.5f and %.5f (%+.2f %%, allowed %.0f); black %.5f and %.5f (allowed %.5f); contrast %s and %s; ground key %s and %s; knee %s and %s. The other lines are for the reader.'
+          % (a['white'], b['white'], 100 * (b['white'] / a['white'] - 1), 100 * WHITE, a['black'], b['black'], BLACK * a['white'], a['contrast'], b['contrast'], a['key'], b['key'], a['knee'], b['knee']))
+    other = [w for w, yes in far.items() if yes]
+    print('THE TWO WERE GIVEN DIFFERENT LOOKS (%s): judge the two MASTERS under one look, not the two pictures.' % ', '.join(other) if other else 'the two were given one look: the pictures may be held against each other.')
 
 
 def recipe(which, arm):

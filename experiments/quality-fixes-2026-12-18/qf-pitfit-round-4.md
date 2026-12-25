@@ -57,8 +57,10 @@ Commits: `5c1305a7a` the form; `12fb7ef31` the review's asks; `7a0eaa572` the cl
 A window's fold with round 4 holds 16 bytes a site more in the first read, 9 in the second (DERIVED for a whole picture: 0.24 and 0.14 GB).
 
 **The fault.** In one of about fifteen made renders the program stopped in the *first* read, which is main's own: the member-1 plan borrowed its thread's buffers across a parallel loop,
-and a thread that waited there could begin the next plane's measurement. It can hit any render on the processor with a four-shot stack, with or without the form (ARGUED from the code; seen once, and not again in 30 more by the older program).
-The buffers are now taken and put back. No value changes: the same windows and masters to the byte. The card's fold does not pass there.
+and a thread that waited there could begin the next plane's measurement. It can hit a render of a four-shot stack whose planes the processor prepares two or more at a time, with or without the form (ARGUED from the code; seen once, and not again in 30 more by the older program).
+On a full picture of this camera the engine prepares one plane at a time by default, for its room is bounded at 4 GiB, so there it needs `STREHL_PYRAMID_LOOKAHEAD` of 4 or more (DERIVED from `prepare_lookahead`: pictures up to about 33 megapixels are open to it).
+The buffers are now taken and put back. No value changes: the same windows and masters to the byte. A fold on the card passes there too wherever the processor prepares its planes: with `STREHL_GPU_PREP=off`, or where the
+card is refused the preparation (defect correction, lateral colour by component, a self-built flat field, another resampler). Only a card that prepares the planes itself does not (corrected after the review of step 3).
 
 ## The engine against the form
 
@@ -156,15 +158,15 @@ MEASURED with the program below against main's own (`tb-build-p1`, program `aef2
 
 ## The whole renders, for the root
 
-Program: `G:/strehl-work/qf-pitfit/bin/strehl-s3.exe`, 0.1.0-alpha.6 (8a9f3ce07669), SHA-256 `5a1dc208121b6c4a...`. From this folder, one at a time, the scarab first:
+Program: `G:/strehl-work/qf-pitfit/bin/strehl-s4.exe`, 0.1.0-alpha.6 (b7f9750a40c3), SHA-256 `8d3e310f9e3c9599...`. It is `strehl-s3.exe` (8a9f3ce07669) with main in it and the two log changes below; same light. From this folder, one at a time, the scarab first:
 
 ```
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe scarab unset
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe scarab form
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe scarab window
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe beetle unset
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe beetle form
-python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s3.exe beetle window
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s4.exe scarab unset
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s4.exe scarab form
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s4.exe scarab window
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s4.exe beetle unset
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s4.exe beetle form
+python -B qf-pitfit/whole.py G:/strehl-work/qf-pitfit/bin/strehl-s4.exe beetle window
 ```
 
 `... --check` reads no shot; all four recipes and both placement maps are accepted. DERIVED by the reviewer, not measured: peak about 30.5 GB (scarab) and 37 to 40 GB (beetle); with the form about 30 and
@@ -178,6 +180,34 @@ Clippy with `-D warnings` stops on the crates' older code and names nothing in t
 
 The fault of the first read did not come again: the older program ran the five tests six times more without it, the mended one six times. What shows the cure is the new test
 `a_measurement_may_begin_inside_another`, not these runs.
+
+## After the review of step 3
+
+The review: `reviews/qf-pitfit.md`, "Step 3".
+
+| Asked | Answer |
+| --- | --- |
+| `whole.py looks` could only say DIFFERENT | It judges what is applied: the white point within 1 %, the black point within 0.0003 of the white point, contrast, the ground key and the knee on or off. Both tolerances are about one step of 255 and were fixed before a real pair. The other lines are printed for the reader. `looks-test.py`: the made pair with one short exposure is called the same (white 0.2 % apart; the older script said DIFFERENT); the pair with two bright plates is called different, for the ground key fell off; each judged part wrong by itself is named |
+| the sentence on the card's fold | corrected above, and narrowed: which pictures are open to the fault |
+| lines that tell the two noises apart | `form4.py` asks two more: no value over 1 DN off, and the mask within 0.0001 at 99 %. MEASURED with `strehl-s4.exe`: the form passes all three on both windows (farthest 0.1 DN on the scarab, 0.0 on the beetle; mask 0.00000). The wrong pair fails both new lines on both: farthest 49.3 and 7.4 DN, mask 0.00032 and 0.00035. Round 3's fold fails all three. The dragonfly was tried twice and not judged by the new lines: the replay ends itself at 5.7 GB there, for no script may take 6 |
+| `fold.json` names the camera of `--camera` | `pits.camera`; null where the window's own list has the noise, or `hand-noise` took another |
+| `switches.toml` | no longer owes the review of round 4, and names it as its source |
+| main's: a short exposure gone before its plane is read | the log names plane and shot. Gone at the start: "1 recorded short exposures are left out, for shots of theirs are missing: plane 7 (shot-0081.ARW)". Gone later: "plane 19: a shorter exposure is left out, and any shorter still: shot-0225.ARW.straw missing". The light is as before. A test in `pits-whole` and one of the words: 6 of 6 pass with `strehl-s4.exe`, and the older `strehl-s3.exe` fails the new one alone |
+
+**Locks held over parallel loops** (READ, every lock, once cell and waiting slot of the command-line program, the core, the card's crate and the decoder; 405 places).
+The fault of `member-plan.rs` itself is nowhere else: no lock is held across a parallel loop that the loop's own work, or another plane's, asks for again.
+
+- **One relative of it, not changed.** `measured-assembly.rs` (`AssemblySlot`) and `pixel-shift-exact.rs` (`Slot`) let two groups be assembled at once, and a group holds its slot over parallel loops. Where groups are themselves
+  items of a loop on the same pool, a thread that waits in such a loop may begin the next group and wait for a slot that its own stack holds. Then the render does not end in an error: **it stands still.**
+  Two ways lead there: the restoration's reference frames (up to four at once, with both folds) and the processor's preparation where a refused highlight group is rebuilt (up to four planes at once on small pictures, one on this camera's).
+- MEASURED on the shape alone (`nested-slots.rs`, 300 rounds a run): with 24 groups at once on 16 and on 32 threads, 1 of 3 runs did not end; without the slot none. **With four, eight or sixteen at once none did** (the engine has four at most by default), in 10 runs of 20 rounds and 3 of 300.
+  So it is possible (ARGUED) and was not seen at the engine's own numbers. A cure would be small: a thread that already holds a slot does not wait for another.
+- Held over a loop, and safe by reading: the glint layer (`glint-layer.rs`, `LAYER`; the planes' preparation reads another lock for that reason) and the companion's frames in `highlight-fusion.rs` (read by several, written only by the processor's fold).
+  The table in `exact-assembly.rs` is built on plain threads for this very reason.
+
+**The program `strehl-s4.exe`** (MEASURED): the window lights of `off`, `today` and the form are those of `strehl-s3.exe` to the byte on all three windows; without the form its made masters are main's, on both folds, for three made stacks.
+`strehl-cli` library: 831 passed and the same 13 failed. One run before it had a fourteenth, `m194c ... independent_actual_writer_layout_and_power`, "the glint layer is off". It passed in the next whole run and in the runs of its group alone.
+The layer's state is one for the whole process and the tests run side by side, so another test may have cleared it (ARGUED). Nothing of it was changed here.
 
 ## What is owed
 

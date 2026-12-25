@@ -345,14 +345,7 @@ fn short_gone(path: &Path) -> Vec<String> {
         return Vec::new();
     };
     let rungs = short.rungs.iter().flat_map(|r| &r.paths);
-    let gone = short.paths.iter().chain(rungs).filter(|p| !p.is_file());
-    gone.map(|p| {
-        p.file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned()
-    })
-    .collect()
+    crate::highlight_fusion::not_there(short.paths.iter().chain(rungs))
 }
 
 /// `slot` as the second read takes it, when it is what the first read folded.

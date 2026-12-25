@@ -458,22 +458,39 @@ fn third(report: &str) -> std::collections::BTreeMap<usize, u64> {
     lines.filter_map(one).collect()
 }
 
-/// A short exposure that goes while the stack is between its two reads stops the
-/// render, and it says which. The third exposure of a plane that needs it.
-#[test]
-fn a_short_exposure_that_goes_between_the_reads_is_named() {
+/// The name of the first shot of 1/30 s of plane `j` (from 0).
+fn thirtieth(j: usize) -> String {
+    format!("shot-{:04}.ARW.straw", j * 12 + 9)
+}
+
+/// A render of the bright stack, from which the shot `name` goes as soon as the
+/// program says a line that begins with `when`; or before it starts.
+fn render_without(
+    stack: &Stack,
+    more: &[(&str, &str)],
+    name: &str,
+    when: Option<&str>,
+) -> (bool, String) {
     use std::io::{BufRead, BufReader};
-    let (w, h) = SMALL;
-    let stack = Stack::made("gone", w, h, Shots::BRIGHT);
     let map = stack.map.to_string_lossy().into_owned();
     let mut switches = RECIPE.to_vec();
     // Few planes in work, so that the engine no longer holds the shot from before.
     switches.extend([
-        PITS,
         ("STREHL_WARPMAP", map.as_str()),
         ("STREHL_DECODE_THREADS", "4"),
         ("STREHL_PYRAMID_WORKERS", "2"),
     ]);
+    switches.extend(more);
+    let go = || {
+        (0..200).any(|_| {
+            let gone = std::fs::remove_file(stack.dir.join(name)).is_ok();
+            if !gone {
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            gone
+        })
+    };
+    let mut gone = when.is_none() && go();
     let (dir, out) = (stack.dir.to_string_lossy(), stack.root.join("out.tiff"));
     let to = out.to_string_lossy();
     let line = [
@@ -484,27 +501,60 @@ fn a_short_exposure_that_goes_between_the_reads_is_named() {
         .stderr(std::process::Stdio::piped())
         .spawn()
         .unwrap();
-    // The first shot of 1/30 s.
-    let name = format!("shot-{:04}.ARW.straw", THIRD * 12 + 9);
-    let (mut said, mut gone) = (String::new(), false);
+    let mut said = String::new();
     for line in BufReader::new(run.stderr.take().unwrap()).lines() {
         let line = line.unwrap();
-        if !gone && line.starts_with("folded          :") {
-            for _ in 0..200 {
-                gone = std::fs::remove_file(stack.dir.join(&name)).is_ok();
-                if gone {
-                    break;
-                }
-                std::thread::sleep(std::time::Duration::from_millis(10));
-            }
+        if !gone && when.is_some_and(|when| line.starts_with(when)) {
+            gone = go();
             assert!(gone);
         }
         said += &(line + "\n");
     }
-    assert!(!run.wait().unwrap().success(), "{said}");
+    assert!(gone, "{said}");
+    let well = run.wait().unwrap().success();
+    assert_eq!(well, out.exists(), "{said}");
+    (well, said)
+}
+
+/// A short exposure that goes while the stack is between its two reads stops the
+/// render, and it says which. The third exposure of a plane that needs it.
+#[test]
+fn a_short_exposure_that_goes_between_the_reads_is_named() {
+    let stack = Stack::made("gone", SMALL.0, SMALL.1, Shots::BRIGHT);
+    let name = thirtieth(THIRD);
+    let (well, said) = render_without(&stack, &[PITS], &name, Some("folded          :"));
     let words = format!("a short exposure of plane {THIRD} is missing now ({name})");
-    assert!(gone && said.contains(&words), "{said}");
-    assert!(!out.exists());
+    assert!(!well && said.contains(&words), "{said}");
+}
+
+/// One that goes before its plane is read, or before the program starts, is left out
+/// as ever, and the log says so and names it. Without the form: this is every stack's.
+#[test]
+fn a_short_exposure_that_is_gone_before_its_plane_is_read_is_named() {
+    let stack = Stack::made("early", SMALL.0, SMALL.1, Shots::BRIGHT);
+    // A late plane (from 0), so that it is not read yet; the log counts from 1.
+    let (late, first) = (18, 6);
+    let name = thirtieth(late);
+    let (well, said) = render_without(&stack, &[], &name, Some("highlights      :"));
+    let words = format!("plane {}: a shorter exposure is left out", late + 1);
+    let line = said.lines().find(|l| l.contains(&words)).expect(&said);
+    assert!(well && line.ends_with(&format!("{name} missing")), "{line}");
+    assert_eq!(said.matches("is left out, and any").count(), 1, "{said}");
+    std::fs::remove_file(stack.root.join("out.tiff")).unwrap();
+    // The first one is gone at the start of this render already.
+    let other = thirtieth(first);
+    let (well, said) = render_without(&stack, &[], &other, None);
+    // By the name in the capture's record: which kind of file it was nobody can see now.
+    let recorded = |name: &str| name.trim_end_matches(".straw").to_string();
+    let words = format!(
+        "2 recorded short exposures are left out, for shots of theirs are missing: plane {} \
+         ({}), plane {} ({})",
+        first + 1,
+        recorded(&other),
+        late + 1,
+        recorded(&name)
+    );
+    assert!(well && said.contains(&words), "{said}");
 }
 
 /// The small pictures' size.
@@ -519,6 +569,7 @@ fn whole_is_window(name: &str, shots: Shots) -> (String, String) {
     let (kept, form) = stack.render("form", &place, &[PITS]);
     let said = &form;
     assert!(said.contains("second read"), "{said}");
+    assert!(!said.contains(" left out, "), "{said}");
     assert!(said.contains("half-stacks     :"), "{said}");
     assert!(said.contains(", 0 folded as one shot;"), "{said}");
     // Once more, once, though the lateral colour may have folded a preview; and
