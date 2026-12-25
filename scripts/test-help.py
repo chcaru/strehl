@@ -183,7 +183,7 @@ class Pages(unittest.TestCase):
                 bench.window('x', at=(500, 500))
             for text in (screen, str(why.exception)):
                 self.assertEqual(set(re.findall(r'BENCH_\w+', text)), {'BENCH_PROGRAM', 'BENCH_STORE'})
-                self.assertIn('7 GB for each place', ' '.join(text.split()))
+                self.assertIn('BENCH_STORE a folder with room, about 7 GB for each place', ' '.join(text.split()))
             os.environ['BENCH_STORE'] = tempfile.gettempdir()
             self.assertIn('Missing here: BENCH_PROGRAM.', ' '.join(said(None).split()))
 
@@ -437,8 +437,9 @@ class Binds(unittest.TestCase):
                     self.assertRegex(changes, r'(?i)\b(delete|undo)\b')
                 else:
                     self.assertRegex(changes, r'^nothing\b')
+                if name != 'help':
+                    self.assertRegex(changes, r'\b(It|it) never asks\b')
                 if name in ('window', 'fold', 'made_stack'):
-                    self.assertIn('It never asks', changes)
                     more = bench.fold(self.w, on='processor') if name == 'fold' else gave
                     self.assertEqual([n for n in re.findall(r'(?<!\w)\.([a-z]\w*)', p['Gives'])
                                       if not hasattr(more, n)], [])
@@ -474,6 +475,8 @@ class Binds(unittest.TestCase):
         told = dict(re.findall(r"'(\w+)': (.*?)(?= '\w+': |$)", H.listed(H.parts('fold')['Arguments'])['without'][1]))
         self.assertEqual(set(told), set(bench.STAGES))
         w, a, fold = self.w, self.a, bench.fold
+        self.assertIn('Only the processor names the winner', H.page('fold').replace('\n' + ' ' * 19, ' '))
+        self.assertEqual([hasattr(it, 'winner') for it in (a, fold(w, on='processor'))], [False, True])
         haze = w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
         veiled = fold(w, haze)
         words = {'clamp': 'darker .* brighter', 'gate': 'nothing is sharp, all planes are averaged', 'haze': 'blurred light',
