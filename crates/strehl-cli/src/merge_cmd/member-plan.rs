@@ -305,6 +305,16 @@ thread_local! {
     static CPU: std::cell::RefCell<CpuBuffers> = std::cell::RefCell::new(Default::default());
 }
 
+/// `f` with this thread's buffers. They are taken, not borrowed: a rayon thread that
+/// waits inside `f` may begin another frame's measurement, which then has buffers
+/// of its own.
+fn with_buffers<R>(f: impl FnOnce(&mut CpuBuffers) -> R) -> R {
+    let mut buffers = CPU.take();
+    let done = f(&mut buffers);
+    CPU.set(buffers);
+    done
+}
+
 /// The member-1 plan of frame `index` on the CPU: member 1 (`member1`, else
 /// the frame's own samples, which are then member 1) gathered through `t`
 /// as an unassembled frame is, under the fold's flat field and valid rows
@@ -365,9 +375,7 @@ fn values(
         let g = domain.analysis();
         let (w, h) = (g.width, g.height);
         let n0 = w * h;
-        CPU.with(|c| -> Result<(usize, usize, [Vec<f32>; 2], Vec<f32>)> {
-            let mut c = c.borrow_mut();
-            let (s, planes, luma) = &mut *c;
+        with_buffers(|(s, planes, luma)| {
             s.measured = None;
             s.assembled = false;
             s.noise_scales = None;
@@ -907,6 +915,19 @@ fn decode(bytes: &[u8]) -> Option<Stored> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A thread that waits inside one measurement and begins another: a made render
+    /// ended there ("RefCell already borrowed").
+    #[test]
+    fn a_measurement_may_begin_inside_another() {
+        let inner = with_buffers(|outer| {
+            outer.2 = vec![1.0; 3];
+            let inner = with_buffers(|inner| std::mem::replace(&mut inner.2, vec![2.0]).len());
+            assert_eq!(outer.2, [1.0; 3]);
+            inner
+        });
+        assert_eq!((inner, with_buffers(|b| b.2.len())), (0, 3));
+    }
 
     /// Lane gate-windows: every write of a store goes through its own
     /// temporary file (two writers of one key never share one), beside the
