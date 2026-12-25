@@ -555,6 +555,116 @@ class Pictures(unittest.TestCase):
         self.assertAlmostEqual(share, 100 * (gone & on).sum() / (bare & on).sum(), delta=.3)
         self.assertAlmostEqual(frame, 100 * on.mean(), delta=1)
 
+    @staticmethod
+    def shell():
+        """The drawn animal by its geometry, and nothing of the bench's: the shell of small.py and its hair."""
+        y, x = np.mgrid[0:900, 0:600]
+        return (np.hypot((x - 300) / 215, (y - 450) / 380) < 1) | (np.abs((x - 90) + .3 * (y - 300)) < 1.6) & (np.abs(y - 300) < 90)
+
+    def share(self, said):
+        found = re.search(r"DIM LIGHT GONE BLACK: ([\d.]+) % of the animal's lit pixels.*? the animal is (\d+) % of the frame", said)
+        return found and tuple(float(v) for v in found.groups())
+
+    def test_black_ground_is_not_counted_as_animal(self):
+        """The example of develop's page: the key takes 280,000 lit pixels of ground, and none of the shell."""
+        bright = bench.develop(self.S, {'exposure': .7})
+        lit = bench.develop(self.S, {'exposure': .7, 'ground': 'as shot'}).whole().max(2) >= 8 * 257
+        gone = lit & (bright.whole().max(2) <= 2 * 257 + 128)
+        self.assertGreater(gone.sum(), 200000)
+        self.assertEqual((gone & self.shell()).sum(), 0)
+        said = quiet(bench.look, bright)[1]
+        self.assertNotIn('DIM LIGHT', said)
+        self.assertIn('Ground that was lit went black', said)
+
+    def test_a_planted_share_is_the_share_that_is_said(self):
+        """100 x 100 px of the shell gone black, against the drawn shell; whole, cut by its frame, and without a ground."""
+        def eaten(p):
+            a, (x, y) = p.light.copy(), p.at
+            a[max(0, 600 - y):max(0, 700 - y), max(0, 260 - x):max(0, 360 - x)] = 0
+            return a
+        cut = small.write(Path(STORE.name) / 'cut' / 'master.tiff', small.light()[:, 200:])
+        for S, shell in ((self.S, self.shell()), (quiet(bench.stack, cut)[0], self.shell()[:, 200:])):
+            with self.subTest(S.name):
+                S.turn = 1
+                f = eaten if S is self.S else (lambda p: eaten(type('P', (), dict(light=p.light, at=(p.at[0] + 200, p.at[1])))))
+                quiet(bench.stack, 'made' if S is self.S else cut)
+                p = bench.develop(f, {'exposure': .7}, like=S)
+                lit = bench.develop(S, {'exposure': .7, 'ground': 'as shot'}).whole().max(2) >= 8 * 257
+                gone = lit & (p.whole().max(2) <= 2 * 257 + 128)
+                truth = 100 * (gone & shell).sum() / (lit & shell).sum()
+                self.assertGreater(truth, 3)
+                said = quiet(bench.look, p)[1]
+                self.assertIsNotNone(self.share(said), said)
+                self.assertAlmostEqual(self.share(said)[0], truth, delta=.1)
+                self.assertAlmostEqual(self.share(said)[1], 100 * shell.mean(), delta=1)
+                self.assertEqual('The frame cuts the animal' in said, S is not self.S, said)
+
+    def test_no_share_where_the_outline_cannot_be_trusted(self):
+        quiet(bench.stack, self.pale.master)
+        def eaten(p):
+            a, (x, y) = p.light.copy(), p.at
+            a[max(0, 600 - y):max(0, 700 - y), max(0, 260 - x):max(0, 360 - x)] = 0
+            return a
+        said = quiet(bench.look, bench.develop(eaten, like=self.pale))[1]
+        self.assertIn('DIM LIGHT GONE BLACK: lit pixels', said)
+        self.assertIn('Strehl found no ground here', said)
+        self.assertNotRegex(said, r"% of the animal's|% of the frame")
+        # two ways to draw the outline, two answers: ground in an open gap that went black
+        from bench.look import _dark_words, PLACE
+        n = PLACE ** 2
+        maps = [np.array([[v]]) for v in (n * 9, n // 2, 0, n * 10, n * 2)]
+        S = self.S
+        half = np.pad(np.ones((8, 8), np.float32), 4)
+        said = ' '.join(_dark_words(np.ones((1, 1)), np.ones((1, 1)), maps, (0, 0), bench.develop(S), (half, half, '')))
+        self.assertIn('two ways to draw it give two answers', said)
+        self.assertNotIn('% of the frame', said)
+        maps[4] = np.array([[n // 2 + 9]])
+        self.assertIn("% of the animal's lit pixels", ' '.join(
+            _dark_words(np.ones((1, 1)), np.ones((1, 1)), maps, (0, 0), bench.develop(S), (half, half, ''))))
+
+    def test_a_place_under_a_slanted_frame_is_not_called_true(self):
+        """The file is smoothed by such a turn; a quarter turn only stands it otherwise."""
+        quiet(bench.develop, lambda p: p.light, name='kept')
+        for turn, true in ((0, True), (90, True), (1.5, False)):
+            self.S.frame = dict(turn=turn)
+            for what in (self.S, 'kept'):
+                look, said = quiet(bench.look, what, at=(300, 450), size=50)
+                self.assertEqual(look.kinds == ['true'], true, (turn, what))
+                self.assertEqual('NOT TRUE of the file, which the turn of 1.5 degrees smooths' in said, not true)
+        file = quiet(bench.develop, self.S, out=Path(STORE.name) / 'slanted.tiff')[0].file      # the file itself is
+        self.assertEqual(quiet(bench.look, file, at=(300, 450), size=50)[0].kinds, ['true'])
+
+    def test_the_hunt_refuses_what_it_would_not_do(self):
+        for given in (dict(size=300), dict(stops=3), dict(outside=np.ones((900, 600), np.float32)), dict(blind=True),
+                      dict(quick=True), dict(as_='height')):
+            with self.assertRaisesRegex(TypeError, f'has no {next(iter(given))}='):
+                bench.look(self.S, at='all', **given)
+
+    def test_no_file_goes_beside_any_master(self):
+        other = small.write(Path(STORE.name) / 'other beetle' / 'final.tiff', small.light())
+        before = sorted(other.parent.iterdir())
+        for end in ('jpg', 'tiff'):
+            with self.assertRaisesRegex(ValueError, 'beside a master'):
+                bench.develop(self.S, out=other.parent / f'mine.{end}')
+        self.assertEqual(sorted(other.parent.iterdir()), before)
+        free = Path(STORE.name) / 'pictures of mine'
+        quiet(bench.develop, self.S, out=free / 'a.tiff')                           # a picture there is no master
+        quiet(bench.develop, self.S, out=free / 'b.tiff')
+
+    def test_two_masters_of_one_name_share_nothing(self):
+        one, two = (small.write(Path(STORE.name) / n / 'same.tiff', small.light() * np.float32(k)) for n, k in (('one', 1), ('two', 1.1)))
+        A = quiet(bench.stack, one)[0]
+        A.frame = dict(crop=(60, 60, 200, 200))
+        quiet(bench.field, A, 'claw', [(150, 400), (210, 400), (210, 460)])
+        file = quiet(bench.develop, A, out=Path(STORE.name) / 'of-one.jpg')[0].file
+        B = quiet(bench.stack, two)[0]
+        self.assertNotEqual(A.folder, B.folder)
+        self.assertEqual((B.frame, B.state), (None, {}))
+        with self.assertRaises(LookupError):
+            B.where(file, 1, 1)
+        again = quiet(bench.stack, one.parent / '..' / 'one' / 'same.tiff')[0]                         # the same file by another way
+        self.assertEqual((again.folder, again.frame.crop), (A.folder, (60, 60, 200, 200)))
+
     def test_a_new_master_under_the_old_name_is_a_new_picture(self):
         file = small.write(Path(STORE.name) / 'again' / 'master.tiff', small.light())
         S, _ = quiet(bench.stack, file)
@@ -708,8 +818,15 @@ class Pictures(unittest.TestCase):
         everything = (row.folder / 'choice.json').read_text() + said + ''.join(f.name for f in row.files)
         self.assertNotIn('soft', everything)
         self.assertNotIn('plain,', everything)
-        quiet(row.read, 'B')
+        _, said = quiet(row.read, 'The left one is nice, but darker')               # chooses nothing: still blind
+        self.assertIsNone(row.chosen)
+        everything = (row.folder / 'choice.json').read_text() + said + quiet(bench.asks, self.S)[1]
+        self.assertNotIn('plain, master', repr(row) + said)
+        self.assertNotIn('"name"', everything)
+        self.assertIn('no name until an answer chooses', said)
+        _, said = quiet(row.read, 'B')
         self.assertIn(row.chosen, ('plain', 'soft'))
+        self.assertIn('soft', said)
 
     def test_a_place_that_is_not_there_is_refused(self):
         with self.assertRaisesRegex(LookupError, 'row and a column'):
@@ -915,6 +1032,94 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
         self.assertTrue(self.until(lambda: child.said.count('after False\n') == 3), child.said)
         self.assertEqual((child.said.count('both\n'), child.said.count('still True\n')), (3, 3))
         self.assertEqual(self.names(), [])
+
+    TWO = textwrap.dedent("""\
+        import sys, threading, time
+        sys.path.insert(0, sys.argv[1])
+        from bench import pace, render
+        inside = threading.Event()
+        def work(name, long):
+            if name == 'second':
+                inside.wait()                       # the first one holds already
+            with MODULE.held(name, need=0):
+                inside.set()
+                print(name, 'in', flush=True)
+                time.sleep(long)
+                print(name, 'out', flush=True)
+        both = [threading.Thread(target=work, args=a) for a in (('first', 4), ('second', 4))]
+        [t.start() for t in both]; [t.join() for t in both]""")
+
+    def test_a_second_thread_waits_its_turn(self):
+        """And nobody comes in while either works: a hold belongs to its thread."""
+        for module in ('pace', 'render'):
+            with self.subTest(module):
+                two = self.start('two', self.TWO.replace('MODULE', module))
+                self.assertTrue(self.until(lambda: 'second in\n' in two.said))
+                self.assertLess(two.said.index('first out\n'), two.said.index('second in\n'))
+                other = self.start('other', self.CHILD.replace('sleep(120)', 'sleep(0)'))
+                self.assertTrue(self.until(lambda: self.names('other')))
+                while two.poll() is None and 'second out\n' not in two.said:
+                    self.assertNotIn('held\n', other.said)
+                    time.sleep(.05)
+                self.assertTrue(self.until(lambda: 'held\n' in other.said))
+                self.assertTrue(self.until(lambda: not self.names() and not self.lock.exists()))
+
+    def test_a_lock_that_is_no_longer_ones_own_is_left_alone(self):
+        for module in ('pace', 'render'):
+            with self.subTest(module):
+                code = self.CHILD.replace('sleep(120)', 'sleep(3)').replace('import pace', f'import {module} as pace')
+                first = self.start('first', code)
+                self.assertTrue(self.until(lambda: 'held\n' in first.said))
+                for name in self.names():
+                    (self.queue / name).unlink()
+                shutil.rmtree(self.lock)                                                # by hand
+                other = self.start('other')
+                self.assertTrue(self.until(lambda: 'held\n' in other.said, 3))
+                theirs = (self.lock / 'owner.txt').read_text()
+                first.wait()
+                self.assertEqual((self.lock / 'owner.txt').read_text(), theirs)
+                other.kill()
+                other.wait()
+                (self.lock / 'owner.txt').unlink()
+                self.lock.rmdir()
+
+    def test_a_child_is_told_that_its_parent_holds(self):
+        code = textwrap.dedent("""\
+            import subprocess, sys, threading, time
+            sys.path.insert(0, sys.argv[1])
+            from bench import pace
+            pace.SAY_S = 1
+            def inner():
+                with pace.held('inner', need=0):
+                    print('inner in', flush=True)
+            with pace.held('outer', need=0):
+                child = subprocess.Popen([sys.executable, '-c', CHILD, sys.argv[1], 'a child'])
+                thread = threading.Thread(target=inner)
+                thread.start()
+                time.sleep(9)
+            thread.join()""").replace('CHILD', repr(self.CHILD.replace('sleep(120)', 'sleep(0)')))
+        parent = self.start('parent', code)
+        self.assertTrue(self.until(lambda: 'THAT PROGRAM STARTED THIS ONE' in ''.join(parent.said)))
+        self.assertTrue(self.until(lambda: 'ANOTHER THREAD OF THIS PROGRAM' in ''.join(parent.said)))
+        self.assertNotIn('held\n', parent.said)
+        self.assertTrue(self.until(lambda: 'held\n' in parent.said and 'inner in\n' in parent.said))
+
+    def test_what_a_waiter_says_of_a_ticket_without_born(self):
+        for module in ('pace', 'render'):
+            with self.subTest(module):
+                name = self.by_hand('lane-by-hand', 'lane-by-hand a render, my number is 1234\n')
+                then = time.time() - 3 * 3600 - 60
+                os.utime(self.queue / name, (then, then))
+                self.lock.mkdir()
+                (self.lock / 'owner.txt').write_text('somebody a long render\n')
+                waits = self.start('waits', self.CHILD.replace('import pace', f'import {module} as pace'))
+                said = lambda: ''.join(waits.said)
+                self.assertTrue(self.until(lambda: 'now: somebody' in said()), said())
+                self.assertIn(f'{self.queue / name}, 3 hours old, says: lane-by-hand a render, my number is 1234. Nothing tells whether '
+                              'its program lives. Ask that lane; if nobody of it works, remove this one file.', said())
+                waits.kill()
+                waits.wait()
+                shutil.rmtree(self.lock)
 
     def test_the_renderer_keeps_the_same_queue(self):
         code = self.CHILD.replace('from bench import pace', 'from bench import render as pace')

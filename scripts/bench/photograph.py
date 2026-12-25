@@ -132,7 +132,8 @@ def stack(name, *, author=None, master=None):
     When: I have a merged beetle and want to work on its picture.
     Changes: nothing of the photograph, and nothing is written beside a master. It keeps a folder of notes for each
         photograph, photographs/<name> in BENCH_STORE. Delete that, and its kept pictures, masks, hunts and offers
-        are gone. It never asks.
+        are gone. Opened by a path, its name is the file's and a code of that path, so that two files called alike
+        never share a folder; a file that is moved begins a new one. It never asks.
     Group: Open a photograph
     Asked as: open, begin, start, photograph, folder, take over, crop, straighten, frame, which way is up, address,
         coordinates, yesterday, last night
@@ -160,7 +161,8 @@ def stack(name, *, author=None, master=None):
     if str(name) in known:
         entry = known[str(name)]
     elif pathlib.Path(name).exists():
-        entry, name = {'renders': [str(name)]}, re.sub(r'[^\w-]+', '-', pathlib.Path(name).stem)
+        path = pathlib.Path(name).resolve()
+        entry, name = {'renders': [str(name)]}, f"{re.sub(r'[^\w-]+', '-', path.stem)}-{digest(os.path.normcase(path))[:8]}"
     elif name == 'made':
         from .small import made
         entry = made(home() / 'made')

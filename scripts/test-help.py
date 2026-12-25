@@ -765,7 +765,8 @@ class Photograph(unittest.TestCase):
 
     def test_what_stack_promises(self):
         self.says('stack', "Without it BENCH_AUTHOR, or else 'agent'", 'It is remembered', 'photographs/<name> in BENCH_STORE',
-                  'nothing is written beside a master', 'how many offers are open')
+                  'nothing is written beside a master', 'how many offers are open',
+                  'two files called alike never share a folder')
         self.assertEqual((self.S.author, self.S.folder), ('agent', self.temp / 'photographs' / 'made'))
         with mock.patch.dict(os.environ, BENCH_AUTHOR='Ada'):
             self.assertEqual(self.quiet(bench.stack, 'made').author, 'Ada')
@@ -828,7 +829,9 @@ class Photograph(unittest.TestCase):
 
     def test_what_look_shows(self):
         self.says('look', 'Without it 900 for one side', "'whole', which it is without at=", 'some 700 places', 'shows three',
-                  '1200 pixels wide', 'up to twelve places', 'A pixel is drawn as so many, and nothing is smoothed',
+                  'in views of 1200 pixels, shadows two stops lighter, all-black views left out', 'refuses size=, stops=, as_=, outside=, blind= and quick=',
+                  'Under a frame turned by other than quarter turns a place reads NOT TRUE', 'pixels at 8 of 255 or more with the ground as shot, now at 2 or less',
+                  'there is none', 'along(w.planes, line) does it', 'up to twelve places', 'A pixel is drawn as so many, and nothing is smoothed',
                   'The picture stays as it is', 'the eight that are known here', '128 without it', '.reveal() tells who was who')
         S, look = self.S, bench.look
         whole = bench.develop(S).whole()
@@ -910,7 +913,8 @@ class Photograph(unittest.TestCase):
             field(S, 'line', box[:2])
 
     def test_what_develop_writes(self):
-        self.says('develop', '.tiff and .png with 16 bits, .jpg with 8', 'An old file is never written over',
+        self.says('develop', 'no file goes into a folder that holds a master, of this photograph or of another', 'now at 2 or less',
+                  '.tiff and .png with 16 bits, .jpg with 8', 'An old file is never written over',
                   'larger than that it never gets', 'a short run goes before it, and up to two full ones follow', 'With a function, name= makes the whole at once',
                   'changes nothing yet', 'exposure in stops', 'keeps 12 GB')
         import cv2
@@ -939,7 +943,7 @@ class Photograph(unittest.TestCase):
         self.assertIn("'BENCH_KEEP_GB', 12", inspect.getsource(sys.modules['bench.develop']))
 
     def test_what_offer_and_asks_keep(self):
-        self.says('offer', 'Two to eight in all', 'one JPEG for each picture', 'Only a letter or a name that stands alone chooses',
+        self.says('offer', 'Their names are told with the answer that chooses', 'Two to eight in all', 'one JPEG for each picture', 'Only a letter or a name that stands alone chooses',
                   'typed under the name that asked is marked')
         self.says('asks', 'the oldest first')
         S, offer = self.S, bench.offer

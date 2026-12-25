@@ -12,7 +12,7 @@ import tifffile
 
 from . import photograph as ph
 from .develop import Exported, Finished, Picture, _coded, _count, _strehl, develop, named, preset_words, presets
-from .field import Field, cut, subject
+from .field import Field, cut, lighter, subject
 from .help import call
 from .place import STEP, Code, small
 
@@ -42,8 +42,9 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
             its plain picture. A function gets p and gives light back in the shape of p.light: linear, [y, x, red
             green blue], 1.0 the sensor's white. from bench.place import Place; help(Place) lists all that p has.
         at (x, y in pixels, or a list): a place in the upright master, or 'whole', which it is without at=. 'grid'
-            judges some 700 places spread evenly over the subject and shows three. 'all' is the hunt: every view
-            of the finished picture, 1200 pixels wide, one after another.
+            judges some 700 places spread evenly over the subject and shows three. 'all' is the hunt: the finished
+            picture in views of 1200 pixels, shadows two stops lighter, all-black views left out. It takes zoom=,
+            over=, beside=, plant= and kinds=, and refuses size=, stops=, as_=, outside=, blind= and quick=.
         beside (one more side): also says how many pixels moved against it, and up to twelve places where most did.
         zoom (times): 1, 2, 4, or (1, 4) for both. A pixel is drawn as so many, and nothing is smoothed. With
             at='all' 1, 2 or 4: the larger, the more views.
@@ -75,22 +76,35 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
             return p.light * numpy.clip(p.light / usual, 0.25, 1) ** 0.5
         look([S, deeper], at=[(180, 430), 'whole'])
     Gives: sheets to open, their paths printed, the master's x, y along their edges, and under each side its kind.
-        *true* means one thing: these pixels are those of the full-size sRGB TIFF, with no output sharpening. A
-        whole that was made smaller for the sheet, a preset's file and somebody's own file say what they are
-        instead. .files, .arrays[place][side], .said, .kinds, the worst of each side's places. It also says what
-        was lit with the ground as shot and is black here, and where most. The hunt gives .files,
-        .enlarge(places), which draws some of them larger, and .score([(x, y, 'what it is'), ...]).
+        *true* means one thing: these pixels are those of the full-size sRGB TIFF of the whole photograph, with no
+        output sharpening. Under a frame turned by other than quarter turns a place reads NOT TRUE, for the file
+        is smoothed by the turn. A whole that was made smaller for the sheet, a preset's file and somebody's own
+        file say what they are instead. stops= lightens the sheet only. .files, .arrays[place][side], the pixels,
+        .said, .kinds, the worst of each side's places. The hunt gives .files, .enlarge(places), which draws some
+        of them larger, and .score([(x, y, 'what it is'), ...]).
+        It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
+        now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
+        or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned, and
+        where a figure would hang on how it is drawn there is none; field(S, 'subject', points) draws it by hand.
     Costs: one or two places not seen before are a short run of Strehl each. The whole, or three places and more, is
         one full develop for each side, then kept: 0.4 GB for 60 million pixels. What the ground key took needs as
         much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set a large picture waits its turn.
     Cannot: show HDR or an AVIF. For the shots behind a place take window. preset= shows places and the whole, no
         grid and no hunt. A clean hunt proves no clean picture.
     Not yet:
-        along: planes cut open along a line. Show w.planes one beside another.
+        along: planes cut open along a line. along(w.planes, line) does it.
         through: a place through a map of planes. Take the planes of window(...).planes[k] at their own places.
     Near: renders, develop, field, offer
     """
     opts = dict(after=after, inside=inside, margin=margin, handles=handles, strength=strength)
+    hunt = isinstance(at, str) and at == 'all'
+    if hunt:
+        from .hunt import VIEW, begin
+        given = dict(size=size, stops=stops, as_=as_, outside=outside, blind=blind, quick=quick)
+        given = [f'{k}=' for k, v in given.items() if v is not None and v is not False and not (k == 'stops' and v == 0)]
+        if given:
+            raise TypeError(f"the hunt, at='all', has no {', '.join(given)}: its views are {VIEW} pixels, with shadows two stops "
+                            'lighter. It takes zoom=, over=, beside=, plant= and kinds=')
     sides = [_side(w, opts, quick) for w in (what if isinstance(what, (list, tuple)) and not _is_run(what) else
                                              list(what) if _is_run(what) else [what])]
     S = next((s.S for s in sides if s.S is not None), None)
@@ -100,8 +114,7 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         if quick or isinstance(at, str) and at in ('all', 'grid'):
             raise ValueError("preset= shows places and the 'whole' of one file; hunt, 'grid' and quick go over the full size")
         sides = [Preset(s, preset) for s in sides]
-    if at == 'all' if isinstance(at, str) else False:
-        from .hunt import begin
+    if hunt:
         return begin(sides[0], S, plant=plant, kinds=kinds, over=over, beside=sides[1:], zoom=zoom)
     if plant or kinds:
         raise TypeError("plant= and kinds= belong to the hunt: look(S, at='all', plant=24)")
@@ -234,7 +247,9 @@ class Shown(Side):
         return f'{p.said}{extra}; {ph.age(made)}'
 
     def kind(self, step=1):
-        k = self.picture.kind
+        k, f = self.picture.kind, self.S and self.S.frame
+        if k == 'true' and f and f.turn % 90 and (not isinstance(self.picture, Finished) or self.picture.path.name == 'whole.tiff'):
+            k = f'NOT TRUE of the file, which the turn of {f.turn:g} degrees smooths'
         if k == 'not true':
             return 'NOT TRUE: the code reaches further than its margin, take a larger margin='
         return k if step == 1 else SMALLER if k == 'true' else f'{k}, {SMALLER}'
@@ -658,32 +673,61 @@ def blocks(v):
                            for y in range(0, h, 64 * BLOCK)]) / 257 if h and w else np.zeros((0, 0))
 
 
-def _animal(S):
-    """The subject, and what shows structure as an animal does: light that varies by a fifth within 40 px. Gaps up to 200
-    px are closed, for a dim cell of a wing belongs to the wing. Off it lies smooth ground, and the ground key is there
-    to take that. A mask that somebody named 'subject' stands as it is."""
-    mask, _ = subject(S)
+def outline(S):
+    """The animal, drawn twice, and why neither can be trusted, or ''.
+
+    It is what stands lighter than the ground, and what shows structure as an animal does: light that varies by a fifth
+    within a 240th of the picture's long edge, 40 px of 9,504. The first drawing adds what that encloses, up to a 48th, 200
+    px, for a dim cell of a wing belongs to the wing; ground that the animal encloses so closely goes with it. The second also
+    fills gaps of that width that lie open, as between a leg and the body. A figure that hangs on which of them is taken is none.
+    What the frame cuts open is not enclosed: the first leaves it out. A mask named 'subject' stands as it is."""
     if 'subject' in S.state.get('masks', {}):
-        return mask
-    a = np.maximum(np.asarray(small(S)), 0).max(2).astype(np.float32)
+        mask, _ = subject(S)
+        return mask, mask, ''
+    k = min(STEP, max(1, round(max(S.size) / 1188)))         # the step follows the picture's size
+    if k == STEP:
+        light = np.asarray(small(S))
+    else:
+        light = S.light
+        h, w = (n // k for n in light.shape[:2])
+        light = np.asarray(light[:h * k, :w * k], np.float32).reshape(h, k, w, k, 3).mean((1, 3))
+    whole = lambda m: Field.of(np.asarray(m, np.float32), S, k, 'a mask')
+    bright = lighter(S, light)
+    if bright is None:
+        every = whole(np.ones(light.shape[:2]))
+        return every, every, 'Strehl found no ground here, so nobody can tell the animal from it'
+    a = np.maximum(light, 0).max(2).astype(np.float32)
     mean = cv2.blur(a, (5, 5))
     rough = np.sqrt(np.maximum(cv2.blur(a * a, (5, 5)) - mean ** 2, 0)) > .2 * np.maximum(mean, 1e-5)
-    rough = cv2.morphologyEx(rough.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) | (np.asarray(mask) > .5)
-    closed = cv2.morphologyEx(rough.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
-    return Field.of(closed.astype(np.float32), S, STEP, 'a mask')
+    rough = cv2.morphologyEx(rough.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) | bright
+    disc = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    rough = np.pad(rough, 30, mode='edge')                  # past the frame all goes on as it is there
+    wide, tight = (cv2.erode(cv2.morphologyEx(rough, cv2.MORPH_CLOSE, disc(r)), disc(2))[30:-30, 30:-30] | bright
+                   for r in (12, 1))                        # structure shows two steps too far out
+    open_ = np.pad(1 - tight, 1, constant_values=1)
+    cv2.floodFill(open_, None, (0, 0), 0)                   # what is left of it is enclosed
+    tight |= open_[1:-1, 1:-1] & wide
+    why = 'the animal fills the frame, or the ground is as rough as an animal' if tight.mean() > .95 else ''
+    return whole(tight), whole(wide), why
 
 
-def dim(shown, light, animal, corner=(0, 0)):
+def _animal(S):
+    return outline(S)[0]
+
+
+def dim(shown, light, animal, corner=(0, 0), wide=None):
     """How many pixels of each place of 64 x 64 px were lit, 8 of 255 or more, on the animal; how many of those stand at
-    2 or less in what is shown; and how many off the animal do. Three maps, one number a place."""
+    2 or less in what is shown; how many off the animal do; and the first two again with the animal drawn the other way.
+    Five maps, one number a place."""
     h, w = shown.shape[:2]
     down, right = -(-h // PLACE), -(-w // PLACE)
-    out = np.zeros((3, down, right), np.int32)
+    out = np.zeros((5, down, right), np.int32)
     for j in range(down):
         a, b = (np.asarray(v[j * PLACE:(j + 1) * PLACE]).max(2) for v in (shown, light))
-        lit, on = b >= DARK * 257, cut_to(animal, (corner[0], corner[1] + j * PLACE), 1, b.shape) > .5
+        on, far = (cut_to(m, (corner[0], corner[1] + j * PLACE), 1, b.shape) > .5 for m in (animal, animal if wide is None else wide))
+        lit = b >= DARK * 257
         gone = lit & (a <= BLACK * 257 + 128)
-        for n, m in enumerate((lit & on, gone & on, gone & ~on)):
+        for n, m in enumerate((lit & on, gone & on, gone & ~on, lit & far, gone & far)):
             full = np.zeros(right * PLACE, np.int32)
             full[:w] = m.sum(0)
             out[n, j] = full.reshape(right, PLACE).sum(1)
@@ -706,8 +750,8 @@ def _dark(values, s, rect):
     if bare is None:
         return []
     light = bare.crop(rect)
-    animal = _animal(s.S)
-    return _dark_words(blocks(values), blocks(light), dim(values, light, animal, rect), rect, s.picture, animal, ' here')
+    drawn = outline(s.S)
+    return _dark_words(blocks(values), blocks(light), dim(values, light, drawn[0], rect, drawn[1]), rect, s.picture, drawn, ' here')
 
 
 def _dark_whole(s):
@@ -719,8 +763,8 @@ def gone_black(p):
     bare = _bare(p)
     if bare is None:
         return []
-    animal, corner = _animal(p.S), p.frame.rect if getattr(p, 'at_home', False) else (0, 0)
-    file = ph.home() / 'dark' / f'{ph.digest(p.key, bare.key, np.asarray(animal).tobytes(), DARK, PLACE, BLOCK)}.npz'
+    drawn, corner = outline(p.S), p.frame.rect if getattr(p, 'at_home', False) else (0, 0)
+    file = ph.home() / 'dark' / f'{ph.digest(p.key, bare.key, *(np.asarray(m).tobytes() for m in drawn[:2]), DARK, PLACE, BLOCK)}.npz'
     if file.is_file():
         with np.load(file) as f:
             maps = [f[k] for k in ('shown', 'light', 'dim')]
@@ -731,13 +775,13 @@ def gone_black(p):
             light = light[max(0, y):y + h, max(0, x):x + w]
             if shown.shape != light.shape:
                 return []
-        maps = [blocks(shown), blocks(light), dim(shown, light, animal, corner)]
+        maps = [blocks(shown), blocks(light), dim(shown, light, drawn[0], corner, drawn[1])]
         file.parent.mkdir(exist_ok=True)
         np.savez_compressed(file, shown=maps[0], light=maps[1], dim=maps[2])
-    return _dark_words(*maps, corner, p, animal)
+    return _dark_words(*maps, corner, p, drawn)
 
 
-def _dark_words(shown, light, dims, corner, p, animal, here=''):
+def _dark_words(shown, light, dims, corner, p, drawn, here=''):
     who = 'Whoever made this file did it; it may be meant' if isinstance(p, Finished) else \
         'Your code did it, or the ground key' if p.code else \
         "Strehl's ground key did it: develop(S, {'ground': 'as shot'}) shows what lies there"
@@ -747,18 +791,28 @@ def _dark_words(shown, light, dims, corner, p, animal, here=''):
         j, i = np.unravel_index(np.argmax(np.where(lost, light, 0)), light.shape)
         out.append(f'BLACK WHERE THERE IS LIGHT: {lost.sum()} blocks of {BLOCK} px, {100 * lost.sum() / max(1, int((light >= LIT).sum())):.2f} '
                    f'% of what is lit here, the brightest at x {corner[0] + i * BLOCK + 8}, y {corner[1] + j * BLOCK + 8}. {who}.')
-    lit, gone, off = dims
+    lit, gone, off, lit2, gone2 = dims
+    animal, why = np.asarray(drawn[0]) > .5, drawn[2]
 
     def worst(m):
         j, i = np.unravel_index(np.argmax(m), m.shape)
         return f'x {corner[0] + i * PLACE + PLACE // 2}, y {corner[1] + j * PLACE + PLACE // 2} ({100 * m[j, i] / PLACE ** 2:.0f} % of it)'
     big, bare = ((m >= PLACE ** 2 // 4) for m in (gone, off))      # a quarter of a place: less is grain at the edge of black
     if big.any():
-        share = 100 * float((np.asarray(animal) > .5).mean())
-        out.append(f"DIM LIGHT GONE BLACK: {100 * gone.sum() / max(1, lit.sum()):.2f} % of the animal's lit pixels{here}, those at "
-                   f'{DARK} of 255 or more with the ground as shot, are at {BLACK} or less at these settings; the animal is '
-                   f'{share:.0f} % of the frame. {big.sum()} place{"s" if big.sum() > 1 else ""} of {PLACE} px lost a quarter or '
-                   f'more, the largest at {worst(gone)}. {who}.')
+        one, two = (100 * g.sum() / max(1, n.sum()) for g, n in ((gone, lit), (gone2, lit2)))
+        if not why and abs(one - two) > max(.1, max(one, two) / 4):
+            why = 'two ways to draw it give two answers'
+        lost = f'those at {DARK} of 255 or more with the ground as shot, are at {BLACK} or less at these settings'
+        many = f'{big.sum()} place{"s" if big.sum() > 1 else ""} of {PLACE} px lost a quarter or more, the largest at {worst(gone)}. {who}.'
+        edge = np.concatenate([animal[0], animal[-1], animal[:, 0], animal[:, -1]]).mean() > .02
+        if why:
+            out.append(f"DIM LIGHT GONE BLACK: lit pixels{here}, {lost}. No share is given, for the animal's outline cannot be trusted: "
+                       f"{why}. field(S, 'subject', points) draws it by hand. {many}")
+        else:
+            out.append(f"DIM LIGHT GONE BLACK: {one:.2f} % of the animal's lit pixels{here}, {lost}; the animal is "
+                       f'{100 * animal.mean():.0f} % of the frame. ' + (
+                           'The frame cuts the animal, and what is dim and lies open to that edge is not counted. '
+                           if edge and not here and 'subject' not in p.S.state.get('masks', {}) else '') + many)
     if bare.any():
         out.append(f'{"Also g" if big.any() else "G"}round that was lit went black in {bare.sum()} place{"s" if bare.sum() > 1 else ""}, the '
                    f'largest at {worst(off)}. That is what the ground key is for, unless something of the animal lies there.')

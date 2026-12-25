@@ -27,7 +27,7 @@ def offer(S, pictures, ask, *, blind=False, size=None):
         pictures (a list): names that develop kept, pictures, or functions of yours. The plain one is added when
             it is not among them, for it is what the others must beat. Two to eight in all.
         ask (a sentence): a question that one word answers.
-        blind (True or False): files called A, B, C in a mixed order. Their names are told with the first answer.
+        blind (True or False): files called A, B, C in a mixed order. Their names are told with the answer that chooses.
         size (pixels): the long edge of the files. Without it full size.
     Example:
         S = stack('made')
@@ -194,8 +194,8 @@ class Row:
         meant = _meant(text, pictures, note['blind'])
         note['answers'].append({'words': text, 'by': by or 'its person', 'taken_by': self.S.author, 'when': _now(),
                                 'chose': meant and meant['name'], 'letter': meant and meant['letter']})
-        if note['blind']:
-            note['pictures'] = pictures             # it is answered: now it may be known who was who
+        if note['blind'] and meant:
+            note['pictures'] = pictures             # it is decided: now it may be known who was who
         ph.write(self.folder / 'choice.json', note)
         if not meant:
             print('  The words are kept, and the offer stays open: only a letter or a name that stands alone chooses. Ask your '
@@ -207,7 +207,7 @@ class Row:
         note = self._all
         lines = [f'offer {self.number}: {note["question"]} (asked by {note["asked_by"]}, {note["asked"]})']
         for p in note['pictures']:
-            lines.append(f'  {p["letter"]}: {p["name"] + ", " + p["made_by"] if "name" in p else "no name until it is answered"}')
+            lines.append(f'  {p["letter"]}: {p["name"] + ", " + p["made_by"] if "name" in p else "no name until an answer chooses"}')
         for a in note['answers']:
             who = a.get('taken_by')
             hand = f' (typed by the one who asked, {who})' if who == note['asked_by'] else f' (typed by {who})' if who else ''
