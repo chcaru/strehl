@@ -124,7 +124,7 @@ The pass lines, the ten places of hair and the three rules were committed (`b69b
 changed after that and before the first cured picture: the comparison is with the program's own picture, not with this lane's port of
 it. Developing a master whose ground was already taken out moves saturated colours by up to 8 of 255 ([control](qf-groundkey/tables/control.txt)),
 probably because Strehl measures its colour knee on the whole picture (ARGUED). `cure.py` says how the pictures are put together; at most
-0.41 % of a picture's px come from that third develop.
+0.46 % of a picture's px come from that third develop.
 
 ### The rules
 
@@ -174,8 +174,9 @@ with `flat`; it is the line "no ring holds more non-black px" that fails. The ha
 - **The ruler shares its sign.** The outline and the rule both read fine structure. So the ground line was counted again with outlines that do not
   ([table](qf-groundkey/tables/other-outline.txt)): with the depth record 0 px on all four subjects that have one, but that outline is
   too generous. With the Sternocera's outline drawn by hand 449 px turn grey, up to 7 of 255, where mine says none.
-- **It does not carry over to new subjects** ([table](qf-groundkey/tables/held-out.txt), `held-out.py`; no number was chosen on them). On the butterfly it gives back 66,000 px that by
-  eye are true ground between hairs, up to 4 of 255: a FAIL of the ground line. On the weevil's close-up tile a piece of dark skin of 286,000 px
+- **It does not carry over to new subjects** ([table](qf-groundkey/tables/held-out.txt), `held-out.py`; no number was chosen on them). On the butterfly it gives back 66,000 px, by eye true
+  ground between hairs at the four worst places. They are no longer 0, though faint: 99 % at 1 of 255 or less, the most 4
+  ([table](qf-groundkey/tables/butterfly.txt)). No outline was made there, but by the ground line this is a FAIL. On the weevil's close-up tile a piece of dark skin of 286,000 px
   (137 px radius) stays black: it gives nothing back where it is needed. On the second close-up it changes nothing.
 
 ### The other agent's tool, `ground-outside`
