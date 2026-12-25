@@ -77,6 +77,7 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     warp map to place the planes with; without one the engine solves its own, in the store.
     Filling is one whole render of the stack. The place is then folded once and compared with that
     render: `w.worst` is the largest distance found there, in DN, and over 1 DN is said aloud.
+    It does not take the PC's lock: on a shared machine the caller must, before a place is filled.
     """
     program = _program(program)
     store = pathlib.Path(store or os.environ.get('BENCH_STORE') or 'none given')
@@ -495,6 +496,7 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
     engine's defaults. Without a recipe, the switches the window was filled under. `without`: one
     of STAGES taken out. `on`: 'card', 'processor' or 'both'. A window another build filled is
     refused, unless `filled_by` names that build (`w.build`): then for a look only, and it says so.
+    It does not take the PC's lock: on a shared machine the caller must, `with render.held('what'):`.
     `leave_out` is for checks only."""
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:

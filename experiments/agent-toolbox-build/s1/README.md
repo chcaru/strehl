@@ -222,6 +222,34 @@ pixels, some of them true. It says where to look, and no more.
 
 New engine command: `strehl shots`, hidden. It is read by `lost` alone.
 
+## For round B, from the first lane that used these calls
+
+A picture lane hunted a real fault with them, the flat pit floors of the black jewel beetle. Its record,
+section 8 of `qf-pitdiscs.md`, says what it had to write by hand. In this order, before the rest of round B:
+
+1. **`a.sizes(place)`**: for an area, the light of each size of detail, the planes it came from with their
+   weights, and the sum before the clamp. The lane's whole diagnosis rests on these: the smallest sizes took
+   their light from other planes than the larger ones did.
+2. **A fold in Python to try a cure in**, held against the engine's on a kept window, and saying how equal the
+   two are. The lane offers its `replay.py` and `cure.py` for the shelf. How far that replay is from `fold`
+   is being measured by an independent reader; nothing is claimed here.
+3. **Ready measures** (texture against the sharp plane, foreign light, a seam) and **a maker of blind sheets**
+   with the key kept apart. Three lanes wrote their own on one day.
+4. **`w.why` with a recipe and with `filled_by`.** It tells only the fold that the window was filled for, and
+   the lane had to put its own folds in through a private field.
+5. **`lost` from the window alone**, for a reader who may not open the folder of the shots. The placed planes
+   are in the window, but they are not the shots, so it must say which of the two it compared.
+
+What the lane found good is to stay as it is: `along` ("the best of them"), `w.planes` as an array, and
+`w.wide`, without which its first pit was out of reach. Its complaint that `w.why` names plane 82 at the
+second pit is about (4587, 3810), the place mended above. At the other pit (4950, 3580) the
+new measure gives plane 84 as the old one did, which that lane found right; 83 or 84 at two places 10
+pixels off (MEASURED, on the planes of `w.wide`, without a fold).
+
+**`fold` does not take the PC's lock**, and now its help and the manual say so. It was left to the caller on
+purpose: a fold that took a ticket of its own would wait on the lock that its caller holds, and four folds in
+one hold would become four waits.
+
 ## Owed before a package
 
 For the candidate lane. None of it is done here.

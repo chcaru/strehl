@@ -65,7 +65,17 @@ again at once by program, stack, place, switches and map. A new build of the pro
 window another build filled is refused, unless `fold(w, filled_by=w.build)` asks for it by name, for a
 look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
-the card or many cores: follow the machine's own rules about sharing it.
+the card or many cores.
+
+**The lock is yours to take.** No call here takes the PC's lock but `render.held`. On a shared machine put every
+call that folds into it: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
+that is not kept yet. Put several folds into one hold, and you wait once:
+
+```python
+from bench import render
+with render.held('the pit, four ways'):              # waits for its turn, gives the lock back at the end
+    folds = [fold(w, without=stage) for stage in (None, 'gate', 'pooled', 'clamp')]
+```
 
 **What went another way.** If the engine refused four-shot groups, could not place planes, found no crop that
 every plane covers, gave up short exposures, did not correct the lens's colour, lost the card or folded on
