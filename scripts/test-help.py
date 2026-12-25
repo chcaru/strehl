@@ -389,8 +389,13 @@ class Examples(unittest.TestCase):
                 if name in ('shelf', 'use', 'put') and not SHELF:
                     self.skipTest('NOT RUN: this copy has no shelf/')
                 gave = None
-                with contextlib.redirect_stdout(io.StringIO()):
-                    gave = H.run_example(name)
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        gave = H.run_example(name)
+                except FileNotFoundError as error:      # an example that asks for the engine without saying window(
+                    if PROGRAM or 'BENCH_PROGRAM' not in str(error):
+                        raise
+                    self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
                 if needs:
                     self.assertTrue(np.isfinite(gave).all() and gave.std() > 0)
                     picture = Path(H._ran(name)['picture'])
