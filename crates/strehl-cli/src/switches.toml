@@ -1636,6 +1636,19 @@ default = "the capture's own outline"
 rung = "experiment"
 record = "experiments/subject-highlights-detail-2026-11-23"
 
+[STREHL_COLOUR_LIMIT]
+what = "Gives the edge of pure colour, from which Develop folds colours in; say prints the measured one."
+stage = "after"
+values = ["say"]
+form = "text"
+default = "measured on the whole picture"
+rung = "not-cleared"
+timed = false
+fit = false
+owed = ["one look at a real picture with own code before the curve, by its person"]
+source = "experiments/agent-toolbox-build/p1/README.md, check 1c; for scripts/bench only, which gives one edge to a place and to the whole"
+record = "experiments/agent-toolbox-build/p1"
+
 [STREHL_GAMUT_KNEE]
 what = "Bends colours that no screen can show, instead of cutting them."
 stage = "after"

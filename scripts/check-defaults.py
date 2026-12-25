@@ -403,6 +403,23 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Plan S4/X6 (2026-11-24): white from the subject's diffuse level with a highlight shoulder.",
     ),
+    "STREHL_COLOUR_LIMIT": Declared(
+        kind="control",
+        default="unset (the edge of pure colour is measured on the whole picture)",
+        verified="code",
+        evidence=(
+            "crates/strehl-edit/src/gamut-limit.rs given(): unset or empty -> "
+            "Given::default(), so gamut.rs measures and prints nothing. `say` "
+            "prints each measured edge; `srgb=<eight hex digits>` uses one. "
+            "Anything else ends the program. Unset, TIFF and JPEG of two "
+            "masters have the bytes of the program before the change (MEASURED)."
+        ),
+        note=(
+            "Agent toolbox, step P1 (2026-12-24): scripts/bench develops one "
+            "place with an agent's own code and has no whole picture to measure "
+            "the edge on. Record: experiments/agent-toolbox-build/p1/."
+        ),
+    ),
     "STREHL_TONE_BODY": Declared(
         kind="control",
         default="off (white on the subject's diffuse top, as STREHL_SUBJECT places it)",

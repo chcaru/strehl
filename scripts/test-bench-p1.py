@@ -258,6 +258,22 @@ class Pictures(unittest.TestCase):
         self.assertNotEqual(near.kinds, ['true'])
         self.assertEqual(bench.develop(step, margin=16).code.margin, 400)           # nobody can ask for less by mistake
 
+    def test_a_signed_tool_of_the_shelf(self):
+        from bench.shelf import use
+        pure, _ = quiet(use, 'pure')
+        spots = [(380, 420), (300, 250), (180, 430), (60, 60)]                      # the mirror first: pure colour is its work
+        for f, more in ((pure, dict(handles={'white': .2})), (lambda p: pure(p, white=.2) * 1.05, {})):
+            at = places(self.S, f, spots, **more)
+            self.assertEqual((at.kinds, bench.develop(f).code.margin), (['true'], pure.margin))
+            whole = bench.develop(f, **more).whole()
+            self.assertEqual(differ(whole, at, spots), 0)
+            self.assertFalse(np.array_equal(whole, bench.develop(self.S).whole()))  # and it does something
+        self.assertGreater(pure.margin, 128)
+        self.assertEqual(bench.develop(pure).key, bench.develop(quiet(use, 'pure')[0]).key)
+        other, _ = quiet(use, 'pure')
+        other.hash = 'another text'
+        self.assertNotEqual(bench.develop(pure).key, bench.develop(other).key)
+
     def test_relief_carries_light_from_afar(self):
         soft = {'relief': .8}
         plain, own = bench.develop(self.S, soft), quiet(bench.develop, darker)[0]
