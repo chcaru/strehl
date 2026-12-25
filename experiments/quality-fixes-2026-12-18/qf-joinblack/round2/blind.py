@@ -29,7 +29,7 @@ if sys.argv[1] == 'make':
     r = np.random.default_rng(58)
     A = {'today': laid(engine('today')), 'round 1': laid(engine('mend')), 'round 2': laid(engine(sys.argv[2][7:]) if sys.argv[2].startswith('engine:') else np.load(sys.argv[2]))}
     key, rows = [], []
-    for k, (what, x, y, *_) in enumerate(json.load(open('G:/strehl-work/qf-review-joinblack/eye/key.json'))):
+    for k, (what, x, y, *_) in enumerate(json.load(open(HERE.parents[2] / 'reviews/qf-joinblack/blind-key.json'))):
         a, b = x - CORNER[0], 2 * win.w - 1 - (y - CORNER[1])
         cut = {n: v[a - 40:a + 40, b - 40:b + 40] for n, v in A.items()}
         top = .8 / max(np.percentile(np.maximum(cut['today'] @ M, 0), 90 if what == 'glint' else 93), .004)
