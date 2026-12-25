@@ -701,11 +701,15 @@ impl EditorState {
             .recoveries
             .keys()
             .any(|path| !self.recovered_from_disk.contains(path));
+        // Every beginning of a line about edits that are not saved.
+        let owed = [
+            "Saving previous photo edits",
+            "Saving retained edits",
+            "Edits could not be saved",
+            recovery::RETAINED,
+        ];
         if self.error.as_deref().is_some_and(|e| {
-            e.starts_with("Saving edits")
-                || (!left
-                    && (e.starts_with("Saving previous photo edits")
-                        || e.starts_with(recovery::RETAINED)))
+            e.starts_with("Saving edits") || (!left && owed.iter().any(|o| e.starts_with(o)))
         }) {
             self.error = None;
         }
@@ -2336,6 +2340,8 @@ struct SideSave {
     /// `None`: leave the file; `Some(None)`: remove it; `Some(Some(bytes))`:
     /// write it.
     change: Option<Option<Vec<u8>>>,
+    /// The file as it was when that was decided; `None`: not there.
+    planned_on: Option<Vec<u8>>,
     /// The basis after the save; `None` leaves it.
     basis: Option<SpotsBasis>,
 }
@@ -2345,6 +2351,7 @@ impl SideSave {
         Self {
             path,
             change: None,
+            planned_on: None,
             basis: None,
         }
     }
@@ -2353,6 +2360,7 @@ impl SideSave {
         Self {
             path,
             change: None,
+            planned_on: None,
             basis: Some(basis),
         }
     }
@@ -2360,25 +2368,50 @@ impl SideSave {
     /// Ours: write `want` (or remove the file when `want` is `None`),
     /// touching the disk only where it differs from `current`.
     fn write(path: PathBuf, current: Option<Option<Vec<u8>>>, want: Option<Vec<u8>>) -> Self {
-        match want {
-            None => Self {
-                path,
-                change: current.is_some().then_some(None),
-                basis: Some(SpotsBasis::Absent),
-            },
-            Some(bytes) => Self {
-                path,
-                basis: Some(SpotsBasis::Read(sha256_hex(&bytes))),
-                change: (current != Some(Some(bytes.clone()))).then_some(Some(bytes)),
-            },
+        let (change, basis) = match want {
+            None => (current.is_some().then_some(None), SpotsBasis::Absent),
+            Some(bytes) => {
+                let basis = SpotsBasis::Read(sha256_hex(&bytes));
+                let change = (current != Some(Some(bytes.clone()))).then_some(Some(bytes));
+                (change, basis)
+            }
+        };
+        Self {
+            path,
+            change,
+            planned_on: current.flatten(),
+            basis: Some(basis),
         }
     }
 
+    /// The last compare, right before the file is replaced or removed.
+    fn still_ours(&self) -> anyhow::Result<()> {
+        anyhow::ensure!(
+            match std::fs::read(&self.path) {
+                Ok(now) => self.planned_on.as_ref() == Some(&now),
+                Err(_) => !self.path.exists(),
+            },
+            "{} beside this photograph was changed by another program during the save. That file is \
+             kept as it is, your settings were not saved, and your edits are kept for recovery. \
+             Open another photograph and then this one again: your edits come back and are saved, \
+             over the other program's file.",
+            self.path.file_name().unwrap_or_default().to_string_lossy()
+        );
+        Ok(())
+    }
+
     fn apply(self, basis: &mut SpotsBasis) -> anyhow::Result<()> {
-        match self.change {
+        match &self.change {
             None => {}
-            Some(None) => std::fs::remove_file(&self.path)?,
-            Some(Some(bytes)) => write_json_atomic(&self.path, &bytes)?,
+            Some(None) => {
+                self.still_ours()?;
+                std::fs::remove_file(&self.path)?;
+            }
+            Some(Some(bytes)) => {
+                let pending = Pending::write(&self.path, bytes)?;
+                self.still_ours()?;
+                pending.publish()?;
+            }
         }
         if let Some(new) = self.basis {
             *basis = new;
