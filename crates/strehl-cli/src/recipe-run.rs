@@ -531,6 +531,42 @@ const MARKS: [&str; 4] = [
     "REFUSED AS A DEFAULT",
 ];
 
+/// What the layers in a picture did to its light, in a line of the record of its
+/// own: these are words of the photograph's history, not of a recipe.
+const LAYERS: &str = "layers";
+
+/// Say beside an exported picture what its layers did to the light. The picture
+/// says it itself too, but a program that reads only records is to know.
+pub fn say_layers(picture: &Path, marks: &[String]) -> Result<()> {
+    if marks.is_empty() {
+        return Ok(());
+    }
+    let path = beside(picture, MADE);
+    let mut doc: DocumentMut = match path.is_file() {
+        true => std::fs::read_to_string(&path)?.parse()?,
+        false => DocumentMut::new(),
+    };
+    if doc.get("picture").is_none() {
+        doc["picture"] = value(name_of(picture));
+        doc["picture_sha256"] = value(sha_file(picture)?);
+    }
+    add_words(&mut doc, LAYERS, marks);
+    write_beside(picture, MADE, doc.to_string().as_bytes())
+}
+
+/// Add words to a list of a record, each once.
+fn add_words(doc: &mut DocumentMut, key: &str, more: &[String]) {
+    let mut all = words(doc, key);
+    for word in more {
+        if !all.contains(word) {
+            all.push(word.clone());
+        }
+    }
+    if !all.is_empty() {
+        doc[key] = value(all.iter().collect::<Array>());
+    }
+}
+
 /// The marks and the debts of a record. Its own words are not enough: an older record has no line `marks`, gives
 /// some values no debt and does not know that an option can change the merge. So its `owed` lines are read as well,
 /// and its switches and options are looked up in today's register.
@@ -644,6 +680,11 @@ impl Carried {
         Ok(found)
     }
 
+    /// What layers did to the light of this picture before it was developed again.
+    pub fn layers(&self) -> Vec<String> {
+        words(&self.doc, LAYERS)
+    }
+
     /// Take over the marks and debts of a second record of the same master.
     fn join(&mut self, other: &DocumentMut, record: PathBuf) {
         let (mut marks, mut owed) = marks_and_debts(&self.doc);
@@ -660,6 +701,7 @@ impl Carried {
         }
         self.doc["marks"] = value(marks.iter().collect::<Array>());
         self.doc["owed"] = value(owed.iter().collect::<Array>());
+        add_words(&mut self.doc, LAYERS, &words(other, LAYERS));
     }
 
     /// Add the master's marks, debts and warnings to the record of a picture made from it.
@@ -685,6 +727,7 @@ impl Carried {
             doc[key] = value(list.iter().collect::<Array>());
         }
         doc["marks"] = value(marks.iter().collect::<Array>());
+        add_words(doc, LAYERS, &words(&self.doc, LAYERS));
         doc[format!("{how}_from").as_str()] = value(name_of(&self.master));
         doc[format!("{how}_from_sha256").as_str()] = value(mine);
         eprintln!(
@@ -757,7 +800,8 @@ fn refuse_marked(file: &Path, source: &Path) -> Result<()> {
     let Some(carried) = Carried::read(file)? else {
         return Ok(());
     };
-    let (marks, owed) = marks_and_debts(&carried.doc);
+    let (mut marks, owed) = marks_and_debts(&carried.doc);
+    marks.extend(words(&carried.doc, LAYERS));
     ensure!(
         marks.is_empty() && owed.is_empty(),
         "This photograph is marked {}: {} says what is still to be checked, and an export from here would lose \

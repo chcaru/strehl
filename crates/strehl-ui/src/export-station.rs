@@ -1739,6 +1739,17 @@ pub(crate) fn run_batch(
                         .transpose()
                 }
                 BatchOutput::Archive { master, recipe } => {
+                    // The master has no layer in it; the settings name them, with
+                    // their marks, and their pixels go along.
+                    let layers = &context.job.recipe().layers;
+                    let image = context.job.image(false);
+                    let size = [image.width, image.height];
+                    context.job.recipe().refuse_without_layers(size)?;
+                    let folder = strehl_edit::history::history_files_path(recipe);
+                    for (layer, pixels) in layers.iter().filter_map(|l| Some((l, l.here()?))) {
+                        std::fs::create_dir_all(&folder)?;
+                        std::fs::write(folder.join(&layer.sha256), pixels.bytes())?;
+                    }
                     copy_new(master, &file.path, &progress.cancelled)?;
                     let mut out = std::fs::OpenOptions::new()
                         .write(true)

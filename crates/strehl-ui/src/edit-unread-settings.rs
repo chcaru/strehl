@@ -125,6 +125,10 @@ impl std::fmt::Display for UnreadSettings {
 
 impl std::error::Error for UnreadSettings {}
 
+/// Settings number 2, with the setting off.
+pub(super) const LAYERS_WITHOUT_HISTORY: &str = "it has layers (settings number 2), which this \
+     Strehl shows only with its edit history switched on (STREHL_EDIT_HISTORY=on)";
+
 fn file_name(path: &Path) -> String {
     path.file_name()
         .unwrap_or_default()
@@ -188,7 +192,7 @@ fn parse(bytes: &[u8]) -> SavedSettings {
         return SavedSettings::Unread("it holds nothing but zeros".into());
     }
     // Whole JSON is not a broken file: it holds what this build does not know.
-    let reads = DevelopmentRecipe::default().version;
+    let reads = strehl_edit::SETTINGS_WITH_LAYERS;
     SavedSettings::Unread(match serde_json::from_slice::<serde_json::Value>(bytes) {
         Ok(value) => match value.get("version").and_then(serde_json::Value::as_u64) {
             Some(number) if number > u64::from(reads) => format!(

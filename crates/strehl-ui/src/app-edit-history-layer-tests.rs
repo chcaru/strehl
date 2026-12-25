@@ -1,0 +1,359 @@
+//! A layer in the desktop (part c): it comes to an open window, goes and comes
+//! back by its step's switch, and no picture leaves without its mark.
+use super::*;
+use crate::agent_interface::AgentCommand as C;
+use std::time::{Duration, Instant};
+use strehl_edit::history::{NewLayer, history_files_path};
+use strehl_edit::{ExportFormat, ExportSettings, LayerPixels, LayerPlace};
+
+const SIZE: [u32; 2] = [96, 64];
+
+/// Light in a box of 24 by 24 pixels in a corner.
+fn light(x: u32, y: u32) -> ([f32; 3], f32) {
+    ([0.9, 0.1, 0.5], if x < 24 && y < 24 { 1.0 } else { 0.0 })
+}
+
+fn of_a_file(photo: &Photo, curve: LayerPlace) -> NewLayer {
+    let file = photo.dir.path().join("layer");
+    std::fs::write(&file, LayerPixels::encode(SIZE, curve, light).unwrap()).unwrap();
+    NewLayer {
+        file,
+        strength: 1.0,
+        marks: vec!["drawn".into()],
+        what: Default::default(),
+    }
+}
+
+/// The bench's hand lays it.
+fn lay(photo: &Photo, curve: LayerPlace) -> u64 {
+    let on_disk = history::read_settings(&photo.settings).unwrap().unwrap();
+    let mut history = History::begin(&photo.settings, &on_disk).unwrap();
+    let say = Say {
+        name: "a new corner".into(),
+        ..Say::default()
+    };
+    let new = of_a_file(photo, curve);
+    history
+        .layer(&Author::agent("bench agent"), &new, &say)
+        .unwrap()
+        .lines[0]
+}
+
+fn until(app: &mut StrehlApp, ctx: &egui::Context, done: impl Fn(&StrehlApp) -> bool) {
+    let late = Instant::now() + Duration::from_secs(20);
+    while !done(app) {
+        assert!(Instant::now() < late, "it never came");
+        std::thread::sleep(Duration::from_millis(5));
+        app.poll_editing(ctx);
+    }
+    quiet(app, ctx);
+}
+
+/// What the window shows, by its own renderer.
+fn shown(app: &StrehlApp) -> Vec<u8> {
+    let loaded = app.editor.loaded.as_ref().unwrap();
+    loaded.image.render_sdr8(&app.editor.recipe).unwrap()
+}
+
+fn pixel(app: &StrehlApp, x: usize, y: usize) -> [u8; 3] {
+    let i = (y * SIZE[0] as usize + x) * 3;
+    shown(app)[i..i + 3].try_into().unwrap()
+}
+
+fn row(app: &StrehlApp, n: u64) -> crate::edit_workspace::history::Row {
+    let rows = &app.editor.history.stand().unwrap().rows;
+    rows.iter().find(|r| r.n == n).unwrap().clone()
+}
+
+fn png() -> ExportSettings {
+    ExportSettings {
+        format: ExportFormat::Png,
+        hdr: false,
+        color_space: strehl_edit::OutputColorSpace::Srgb,
+        ..Default::default()
+    }
+}
+
+/// With the marks in the picture and beside it, or without.
+fn says(path: &std::path::Path) -> (bool, bool) {
+    let bytes = std::fs::read(path).unwrap();
+    let words = b"Marked by Strehl: drawn";
+    let beside = std::fs::read_to_string(format!("{}.made.toml", path.display()));
+    (
+        bytes.windows(words.len()).any(|w| w == words),
+        beside.is_ok_and(|t| t.contains("layers = [\"drawn\"]")),
+    )
+}
+
+#[test]
+fn a_layer_comes_goes_and_comes_back_in_an_open_window() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    let before = shown(&app);
+    let n = lay(&photo, LayerPlace::After);
+    until(&mut app, &ctx, |a| !a.editor.recipe.layers.is_empty());
+    assert_eq!(pixel(&app, 5, 5), [230, 26, 128], "as it was handed over");
+    let far = 30 * SIZE[0] as usize * 3;
+    assert_eq!(shown(&app)[far..], before[far..]);
+    let own = row(&app, n);
+    assert!(own.on && own.agent && !own.in_merge);
+    assert!(
+        own.says.contains("a layer, drawn, after the curve"),
+        "{}",
+        own.says
+    );
+    // The file that is saved has the number that an older Strehl refuses.
+    let saved = std::fs::read_to_string(&photo.settings).unwrap();
+    assert!(saved.contains("\"version\": 2"), "{saved}");
+    // A slider afterwards moves the picture under it, and not the layer.
+    hand(&mut app, &ctx, Contrast, 30.0);
+    assert_eq!(pixel(&app, 5, 5), [230, 26, 128]);
+    hand(&mut app, &ctx, Contrast, 20.0);
+    // Off, the picture is that of before, and so is the number.
+    app.editor.switch_step(&row(&app, n));
+    until(&mut app, &ctx, |a| a.editor.recipe.layers.is_empty());
+    assert_eq!(shown(&app), before);
+    let saved = std::fs::read_to_string(&photo.settings).unwrap();
+    assert!(saved.contains("\"version\": 1") && !saved.contains("\"layers\""));
+    app.editor.switch_step(&row(&app, n));
+    until(&mut app, &ctx, |a| !a.editor.recipe.layers.is_empty());
+    assert_eq!(pixel(&app, 5, 5), [230, 26, 128]);
+    // After a restart it is there.
+    app.editor.flush().unwrap();
+    drop(app);
+    let app = photo.open_with_history(&ctx);
+    assert_eq!(pixel(&app, 5, 5), [230, 26, 128]);
+    // Its maker takes it back from outside.
+    let mut history = photo.history();
+    let take = Take {
+        number: Some(n),
+        ..Take::default()
+    };
+    history.undo(&Author::agent("bench agent"), &take).unwrap();
+    let mut app = app;
+    until(&mut app, &ctx, |a| a.editor.recipe.layers.is_empty());
+    assert_eq!(shown(&app), before);
+}
+
+/// The window, the batch and the tracked export with the control interface's own
+/// command: each says the mark, and nobody set a limit.
+#[test]
+fn no_way_out_of_the_desktop_loses_the_mark() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let n = lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    until(&mut app, &ctx, |a| !a.editor.recipe.layers.is_empty());
+    let out = |name: &str| photo.dir.path().join("exports").join(name);
+    let run = |app: &mut StrehlApp, path: &PathBuf| {
+        until(app, &ctx, |a| {
+            a.editor.exporting.is_none() && path.is_file()
+        });
+    };
+    let direct = out("direct.png");
+    app.editor
+        .export_with_settings(direct.clone(), png())
+        .unwrap();
+    run(&mut app, &direct);
+    assert_eq!(says(&direct), (true, true), "the window's own");
+    let job = app.editor.freeze_export_job().unwrap();
+    let batch = out("batch.png");
+    let go = std::sync::atomic::AtomicBool::new(false);
+    job.export_with(&batch, &png(), None, None, &go).unwrap();
+    assert_eq!(says(&batch), (true, true), "the batch's, and an agent's");
+    // Without the layer nothing is said, and no file more is written.
+    app.editor.switch_step(&row(&app, n));
+    until(&mut app, &ctx, |a| a.editor.recipe.layers.is_empty());
+    let plain = out("plain.png");
+    app.editor
+        .export_with_settings(plain.clone(), png())
+        .unwrap();
+    run(&mut app, &plain);
+    assert_eq!(says(&plain), (false, false));
+    // The exported picture itself, opened here, goes out no further without it.
+    let why = strehl_cli::recipe_run::refuse_picture_without_marks(&direct).unwrap_err();
+    assert!(why.to_string().contains("drawn"), "{why}");
+}
+
+/// A layer whose file is gone, or another one, is said and not drawn, and nothing
+/// is exported until it is back or off.
+#[test]
+fn a_layer_whose_pixels_are_gone_is_said_and_stops_the_export() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let plain = shown(&photo.open_with_history(&ctx));
+    let n = lay(&photo, LayerPlace::Before);
+    let kept = history_files_path(&photo.settings);
+    let file = std::fs::read_dir(&kept)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let bytes = std::fs::read(&file).unwrap();
+    let spoiled = || {
+        let mut other = bytes.clone();
+        *other.last_mut().unwrap() ^= 1;
+        std::fs::write(&file, other).unwrap();
+    };
+    for gone in [true, false] {
+        match gone {
+            true => std::fs::remove_file(&file).unwrap(),
+            false => spoiled(),
+        }
+        let mut app = photo.open_with_history(&ctx);
+        assert_eq!(app.editor.recipe.layers.len(), 1);
+        assert_eq!(shown(&app), plain, "nothing is drawn in its place");
+        let said = app.editor.history.snapshot()["of_the_layers"].to_string();
+        assert!(
+            said.contains("a new corner") && said.contains("is not shown"),
+            "{said}"
+        );
+        let path = photo.dir.path().join("exports/none.png");
+        let failed = app.editor.export_with_settings(path.clone(), png());
+        if failed.is_ok() {
+            settle(&mut app, &ctx);
+        }
+        let error = app.editor.error.clone().unwrap_or_default();
+        assert!(
+            !path.exists() && error.contains("cannot be shown"),
+            "{error}"
+        );
+        // Off, the photograph is as any other.
+        app.editor.switch_step(&row(&app, n));
+        until(&mut app, &ctx, |a| a.editor.recipe.layers.is_empty());
+        app.editor
+            .export_with_settings(path.clone(), png())
+            .unwrap();
+        until(&mut app, &ctx, |_| path.is_file());
+        std::fs::remove_file(&path).unwrap();
+        // On again with its file back.
+        std::fs::write(&file, &bytes).unwrap();
+        app.editor.switch_step(&row(&app, n));
+        until(&mut app, &ctx, |a| !a.editor.recipe.layers.is_empty());
+        assert_ne!(shown(&app), plain);
+        app.editor.flush().unwrap();
+    }
+}
+
+/// With the setting off a photograph with a layer is as one of a newer Strehl:
+/// looked at, not written over, not exported.
+#[test]
+fn off_a_layer_is_not_dropped() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    app.editor.flush().unwrap();
+    drop(app);
+    let before = std::fs::read(&photo.settings).unwrap();
+    assert!(String::from_utf8_lossy(&before).contains("\"version\": 2"));
+    let mut app = photo.open(&ctx);
+    let why = app
+        .editor
+        .refuse_unread_settings("not exported")
+        .unwrap_err();
+    assert!(why.to_string().contains("STREHL_EDIT_HISTORY=on"), "{why}");
+    let path = photo.dir.path().join("exports/off.png");
+    app.editor
+        .export_with_settings(path.clone(), png())
+        .unwrap_err();
+    move_slider(&mut app, &ctx, 1.0);
+    let _ = app.editor.flush();
+    assert_eq!(std::fs::read(&photo.settings).unwrap(), before);
+    assert!(!path.exists());
+    let saved = crate::edit_workspace::read_saved_edits(&photo.path, &mut Vec::new());
+    assert!(saved.unwrap_err().to_string().contains("layers"));
+}
+
+/// Settings from elsewhere do not take a layer out: not a reset, not an agent's
+/// whole settings of before.
+#[test]
+fn no_settings_take_a_layer_out_or_bring_one() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    let with = app.editor.recipe.clone();
+    assert_eq!(with.layers.len(), 1);
+    app.editor.replace(Default::default()).unwrap();
+    quiet(&mut app, &ctx);
+    assert_eq!(
+        (
+            app.editor.recipe.layers.len(),
+            app.editor.recipe.global.contrast
+        ),
+        (1, 0.0)
+    );
+    assert!(app.editor.recipe.layers_not_shown().is_empty());
+    let mut plain = with.clone();
+    plain.layers.clear();
+    plain.global.tint = 3.0;
+    let set = C::SetDevelop {
+        recipe: plain.numbered(),
+    };
+    command(&mut app, &ctx, "agent d", None, set).unwrap();
+    quiet(&mut app, &ctx);
+    assert_eq!(
+        (
+            app.editor.recipe.layers.len(),
+            app.editor.recipe.global.tint
+        ),
+        (1, 3.0)
+    );
+    let mut other = with.clone();
+    other.layers[0].marks = vec!["captured".into()];
+    let set = C::SetDevelop { recipe: other };
+    let why = command(&mut app, &ctx, "agent d", None, set).unwrap_err();
+    assert!(why.contains("steps of their own"), "{why}");
+    quiet(&mut app, &ctx);
+    assert_eq!(app.editor.recipe.layers[0].marks, ["drawn"]);
+}
+
+/// A photograph that comes with its settings, its layers' pixels and no history, as
+/// from an archive: they are steps from the first edit on.
+#[test]
+fn layers_without_a_history_become_steps() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    let with = shown(&app);
+    app.editor.flush().unwrap();
+    drop(app);
+    std::fs::remove_file(photo.history_file()).unwrap();
+    let mut app = photo.open_with_history(&ctx);
+    assert_eq!(shown(&app), with, "it is drawn at once");
+    hand(&mut app, &ctx, Contrast, 21.0);
+    let rows = &app.editor.history.stand().unwrap().rows;
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].who, "Strehl");
+    assert!(rows[0].says.contains("a layer, drawn"), "{}", rows[0].says);
+    hand(&mut app, &ctx, Contrast, 20.0);
+    assert_eq!(shown(&app), with);
+}
+
+/// Another program holds the history's file while a layer waits to be read: the
+/// frames go on.
+#[test]
+fn no_frame_waits_for_a_layer() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    lay(&photo, LayerPlace::Before);
+    let lock = std::fs::File::options()
+        .read(true)
+        .write(true)
+        .open(photo.history_file())
+        .unwrap();
+    lock.lock().unwrap();
+    let mut worst = Duration::ZERO;
+    let end = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < end {
+        let began = Instant::now();
+        app.poll_editing(&ctx);
+        worst = worst.max(began.elapsed());
+        std::thread::sleep(Duration::from_millis(4));
+    }
+    drop(lock);
+    assert!(worst < Duration::from_millis(200), "a frame took {worst:?}");
+    until(&mut app, &ctx, |a| !a.editor.recipe.layers.is_empty());
+}

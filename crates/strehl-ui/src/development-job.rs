@@ -81,14 +81,16 @@ impl DevelopmentJob {
         settings: &ExportSettings,
         cancelled: &AtomicBool,
     ) -> Result<ExportReport> {
-        strehl_edit::export_image_with_coverage(
+        let report = strehl_edit::export_image_with_coverage(
             path,
             &self.image,
             &self.recipe,
             settings,
             cancelled,
             self.coverage.as_ref().map(|mask| mask.values.as_ref()),
-        )
+        )?;
+        strehl_cli::recipe_run::say_layers(path, &report.marks)?;
+        Ok(report)
     }
 
     /// Export with a scale calibration and a date for the file's metadata.
@@ -105,14 +107,16 @@ impl DevelopmentJob {
             um_per_px,
             date_time,
         };
-        strehl_edit::export_image_with(
+        let report = strehl_edit::export_image_with(
             path,
             &self.image,
             &self.recipe,
             settings,
             &extras,
             cancelled,
-        )
+        )?;
+        strehl_cli::recipe_run::say_layers(path, &report.marks)?;
+        Ok(report)
     }
 
     pub(crate) fn thumbnail(&self, side: u32) -> Result<(u32, u32, Vec<u8>)> {

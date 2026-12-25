@@ -167,6 +167,15 @@ folder. Beside a `master.tiff` that is the old `master.tiff`, kept under another
 the window develops it; the old photograph alone is not enough. `history.of_the_picture` says
 which picture is shown, when it is not the last one, or that the old one is gone.
 
+A layer (`layer` in `scripts/bench/history.py`: light of your own over the picture, with a
+mask) appears in the open window by itself and is switched like any other step. No command
+here makes or changes one, and `set_develop` leaves the layers as they are. While one is on,
+the photograph's settings have the number 2, which an older Strehl refuses; so does this one
+when it was started without the setting. An export says what the layers did to the light
+(`drawn`, for example) in the file's description, and in `<file>.made.toml` beside it. If a
+layer's pixels are gone or were changed, `history.of_the_layers` says so, nothing is drawn
+for it, and exports are refused until its file is back or its step is off.
+
 ## Make one deliberate change
 
 Every mutation needs `expected_revision` from a fresh snapshot. The helper's

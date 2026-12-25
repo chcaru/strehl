@@ -661,6 +661,12 @@ impl EditorState {
                 recipe
             };
             let mut recipe = match unread::settings_beside(&path) {
+                unread::SavedSettings::Read(recipe, _)
+                    if found.is_none() && !recipe.layers.is_empty() =>
+                {
+                    edits_unread = Some(unread::LAYERS_WITHOUT_HISTORY.into());
+                    fallback
+                }
                 unread::SavedSettings::Read(recipe, hash) => {
                     edits_read = true;
                     edits_basis = SpotsBasis::Read(hash);
@@ -701,6 +707,9 @@ impl EditorState {
             );
             let key_areas =
                 key_areas::open_key_areas(&sidecar, edits_read, &mut recipe, warnings_of_files);
+            // Where a history is, it reads them; where it cannot be used, this did.
+            let layers = strehl_edit::history::history_files_path(&sidecar);
+            recipe.read_layers(&layers, [image.width, image.height]);
             if let Some(found) = found {
                 let held = [&spots, &relief, &plate, &key_areas]
                     .iter()
@@ -2051,6 +2060,14 @@ pub(crate) fn read_saved_edits(
     let edits = recipe_path(photo);
     let mut recipe = match unread::settings_beside(photo) {
         unread::SavedSettings::Absent => return Ok(None),
+        unread::SavedSettings::Read(recipe, _)
+            if !recipe.layers.is_empty() && !history::switched_on() =>
+        {
+            anyhow::bail!(
+                "the photograph's settings file could not be read: {}",
+                unread::LAYERS_WITHOUT_HISTORY
+            )
+        }
         unread::SavedSettings::Read(recipe, _) => *recipe,
         unread::SavedSettings::Unread(why) => {
             anyhow::bail!("the photograph's settings file could not be read: {why}")

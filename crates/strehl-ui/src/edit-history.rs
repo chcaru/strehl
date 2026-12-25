@@ -17,7 +17,8 @@ use super::*;
 use std::sync::OnceLock;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use strehl_edit::history::{
-    Author, Done, History, LookAgain, MERGE, Master, Say, Take, Whose, history_path, read_settings,
+    Author, Done, History, LAYER, LookAgain, MERGE, Master, Say, Take, Whose, history_path,
+    read_settings,
 };
 
 /// The setting. It is read once, when the desktop starts, and is no control and
@@ -100,6 +101,30 @@ pub(crate) struct Stand {
     marks_of_the_picture: Vec<String>,
     /// It is gone: the picture is not what the steps say.
     pub picture_gone: bool,
+    /// Layers whose pixels are not what their step says, and why: nothing is drawn
+    /// for them, and nothing exported without them.
+    pub layers_not_shown: Vec<(String, String)>,
+    /// Layers of before the last merge.
+    pub older_layers: Vec<u64>,
+}
+
+impl Stand {
+    /// What a hand has to be told of the layers.
+    pub fn of_the_layers(&self) -> Vec<String> {
+        let gone = self.layers_not_shown.iter().map(|(layer, why)| {
+            format!(
+                "The layer of {layer} is not shown: {why}. Nothing is exported without it. Bring its \
+                 file back, or switch the step off."
+            )
+        });
+        let old = self.older_layers.iter().map(|n| {
+            format!(
+                "The layer of step {n} was made before the stack was merged again: its light is of \
+                 the picture before."
+            )
+        });
+        gone.chain(old).collect()
+    }
 }
 
 enum Ask {
@@ -341,6 +366,7 @@ fn look_in(
         })?;
     }
     let mut now = history.settings(0)?;
+    history.read_layers(&mut now);
     start.seeded =
         seeded && now.backdrop.is_none() && !now.ground_key_seeded && !history.has_opened_with(KEY);
     start.unwritten = start.seeded;
@@ -359,8 +385,12 @@ impl Stand {
         let steps = history.steps_on(0);
         let me = the_person();
         let last = history.last();
+        let mut settings = history.settings(0)?;
+        history.read_layers(&mut settings);
         Ok(Self {
-            settings: history.settings(0)?,
+            layers_not_shown: settings.layers_not_shown(),
+            older_layers: history.layers_of_an_earlier_master(),
+            settings,
             last: (last, history.check(last).unwrap_or_default().to_owned()),
             undo: history.next_undo(&me, 0),
             redo: history.next_redo(&me, 0),
@@ -402,7 +432,7 @@ fn rows(history: &History) -> anyhow::Result<Vec<Row>> {
                 on,
                 waits: state == "waits",
                 merge: l["kind"] == MERGE,
-                in_merge: (l["kind"] != "settings" && l["kind"] != MERGE)
+                in_merge: !["settings", MERGE, LAYER].iter().any(|k| l["kind"] == *k)
                     || touches_the_master(&l["changes"]),
                 off_by: match (on, why.is_empty()) {
                     (true, _) => String::new(),
@@ -714,7 +744,10 @@ impl Worker {
     /// opening seeded the key.
     fn begun(&mut self) -> anyhow::Result<&mut History> {
         if self.history.is_none() {
-            self.history = Some(History::begin(&self.start.edits, &self.start.opened)?);
+            let history = History::begin(&self.start.edits, &self.start.opened)?;
+            // The window shows them: they are steps now, and no news to it.
+            self.shown.extend(history.begun_with());
+            self.history = Some(history);
         }
         let history = self.history.as_mut().expect("begun above");
         if self.start.seeded {
@@ -758,6 +791,22 @@ impl Worker {
         Ok(())
     }
 
+    /// The layers are what their steps say. Settings that bring none, or the
+    /// person's of another time, leave them as they are.
+    fn with_the_steps_layers(
+        &self,
+        recipe: &mut DevelopmentRecipe,
+        agent: bool,
+    ) -> anyhow::Result<()> {
+        if let Some(history) = &self.history
+            && (!agent || recipe.layers.is_empty())
+        {
+            recipe.layers = history.given_by(&self.shown)?.layers;
+            *recipe = std::mem::take(recipe).numbered();
+        }
+        Ok(())
+    }
+
     fn answer(&mut self, ask: Ask) -> anyhow::Result<()> {
         let signed = |signer: Option<Signer>| {
             signer.map_or_else(|| (the_person(), String::new()), |s| (s.author, s.why))
@@ -778,6 +827,7 @@ impl Worker {
             } => {
                 let (by, why) = signed(signer);
                 self.without_the_openings_key(&mut after)?;
+                self.with_the_steps_layers(&mut after, by.is_agent())?;
                 let say = Say {
                     name,
                     why,
@@ -1073,6 +1123,7 @@ impl HistoryLink {
             "steps_in_all": all.len(),
             "last": stand.map(|s| s.last.0), "check": stand.map(|s| s.last.1.as_str()),
             "noticed": stand.map(|s| s.noticed.as_slice()).unwrap_or_default(),
+            "of_the_layers": stand.map(Stand::of_the_layers).unwrap_or_default(),
             "of_the_picture": stand.and_then(|s| s.of_the_picture.as_deref()),
             "beyond_the_limit": stand.map(|s| s.beyond.as_slice()).unwrap_or_default(),
         })
@@ -1373,7 +1424,10 @@ impl EditorState {
             return;
         };
         let _ = open.ask.send(Ask::Shown(Arc::clone(&stand)));
-        if !strehl_edit::history::same_settings(&stand.settings, &self.recipe) {
+        // The same layers are another picture when one of their files is gone.
+        let same = strehl_edit::history::same_settings(&stand.settings, &self.recipe)
+            && stand.settings.layers == self.recipe.layers;
+        if !same {
             self.recipe = stand.settings.clone();
             self.changed();
             self.reconcile_selection();

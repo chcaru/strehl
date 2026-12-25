@@ -5,6 +5,7 @@ use std::{
     sync::atomic::AtomicBool,
 };
 use strehl_edit::{
+    history::history_files_path,
     DevelopmentRecipe, ExportDateTime, ExportExtras, ExportFormat, ExportMetadata, ExportSettings,
     ImagePreset, OutputColorSpace, OutputSharpening, Resize, ResizeFilter, export_image_with,
     import_xmp, load_tiff, seed_ground_key,
@@ -117,6 +118,11 @@ pub struct DevelopArgs {
     /// such a file exists (`--relief` counts as a choice about Relief's).
     #[arg(long, requires = "recipe")]
     pub side_files: bool,
+    /// The folder with the pixels of the settings' layers (settings number 2):
+    /// `<photo>.strehl-history`. Without it they are looked for beside `--recipe`
+    /// and beside the input. A layer that is not found, or was changed, stops.
+    #[arg(long, requires = "recipe")]
+    pub layers: Option<PathBuf>,
     /// Leave out the dots', Relief's, the plate's and the key areas' files beside
     /// `--recipe` on purpose: the picture is then not the one Develop shows.
     #[arg(long, requires = "recipe", conflicts_with = "side_files")]
@@ -402,6 +408,11 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
     };
     // What the master's own record says (a render by recipe) goes on beside the picture.
     let carried = crate::recipe_run::Carried::read(&args.input)?;
+    let layers = carried.as_ref().map(|c| c.layers()).unwrap_or_default();
+    if !layers.is_empty() {
+        settings.metadata.description =
+            strehl_edit::with_marks(&settings.metadata.description, &layers);
+    }
     let image = load_tiff(&args.input)?;
     if args.side_files
         && let Some(edits) = &args.recipe
@@ -412,6 +423,10 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
         recipe = seed_ground_key(&image, recipe, !args.ground_largest_only);
     }
     recipe.validate()?;
+    if !recipe.layers.is_empty() {
+        let folder = layers_of(args, &recipe)?;
+        recipe.read_layers(&folder, [image.width, image.height]);
+    }
     if let Some(parent) = args.out.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
     }
@@ -427,7 +442,29 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
     if let Some(carried) = carried {
         carried.finish(&args.out, crate::recipe_run::DEVELOPED, &[])?;
     }
-    Ok(())
+    crate::recipe_run::say_layers(&args.out, &report.marks)
+}
+
+/// The folder with the pixels of the settings' layers: that of the photograph
+/// whose settings they are, or one beside the input.
+fn layers_of(args: &DevelopArgs, recipe: &DevelopmentRecipe) -> Result<PathBuf> {
+    if let Some(folder) = &args.layers {
+        return Ok(folder.clone());
+    }
+    let own = args.recipe.as_deref().map(history_files_path);
+    let of_input = history_files_path(&args.input.with_extension("strehl-edits.json"));
+    let folder = args.input.parent().filter(|p| !p.as_os_str().is_empty());
+    let beside = std::fs::read_dir(folder.unwrap_or(Path::new(".")))?;
+    let beside = beside.filter_map(|e| Some(e.ok()?.path()));
+    let beside = beside.filter(|p| p.extension().is_some_and(|e| e == "strehl-history"));
+    let mut folders: Vec<PathBuf> = own.into_iter().chain([of_input]).collect();
+    folders.extend(beside);
+    let all = |f: &PathBuf| recipe.layers.iter().all(|l| f.join(&l.sha256).is_file());
+    Ok(folders
+        .iter()
+        .find(|f| all(f))
+        .unwrap_or(&folders[0])
+        .clone())
 }
 
 #[cfg(test)]
