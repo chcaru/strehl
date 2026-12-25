@@ -521,6 +521,18 @@ class MergedAgain(unittest.TestCase):
         self.assertIn('is not in the folder any more', repr(S.history()))
         self.assertIsNone(h.undo(S, step=done.lines[0])._got['picture'])
 
+    def test_a_render_by_hand_is_known_too(self):
+        """The second review's M9: its record lay beside `master.tiff` alone."""
+        from bench import render
+        S = self.S
+        a_master(S, 2)
+        render._made_by_hand(S.folder / 'made.tiff', {'program': 'p' * 64, 'stack': 's' * 64},
+                             [('STREHL_X', '1', ['NOT TIMED'], ['timings'])])
+        done = h.merged_again(S)
+        last = S.history()[-1]
+        self.assertEqual((last.n, last.all['what']['marks']), (done.lines[0], ['NOT TIMED']))
+        self.assertIn('no recipe', last.says)
+
     def test_no_general_call_writes_that_step(self):
         """The second review's M1 and M2: `record` took the kind with any words in it."""
         S = self.S

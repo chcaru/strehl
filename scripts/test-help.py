@@ -331,6 +331,15 @@ class Pages(unittest.TestCase):
                 print(f'search, {whose}: {len(led)} of {len(wishes)} led there, {len(told)} of {len(nothing)} told '
                       'that nothing fits', file=sys.stderr)
 
+    def test_the_calls_of_a_history_are_found_and_are_not_on_the_screen(self):
+        """The second review's M9: the way out of a refused history was in no answer."""
+        for words in ('merged again', 'I merged the photograph again and the history is refused'):
+            self.assertIn('  merged_again (for a photograph with a history)', H.search(words).splitlines()[2])
+        for name, (file, _) in H.HISTORY.items():
+            self.assertNotIn(name + ' ', H.screen())
+            self.assertIn(f'from bench.{file} import {name}', H._history_page(name))
+            self.assertLessEqual(max(map(len, H._history_page(name).splitlines())), 120)
+
     def test_the_search_finds_and_says_when_it_does_not(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
                 mock.patch.dict(os.environ, BENCH_STORE=t):

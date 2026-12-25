@@ -186,10 +186,13 @@ def record(S, settings=None, *, name='', why='', kind=None, what=None, marks=(),
 
 def merged_again(S, *, name='', why=''):
     """This photograph was merged again in its own place: the new master is a step, and every earlier step stands. The
-    step names the picture and its recipe by what is in them, from the .made.toml and .recipe.toml that a render by a
-    recipe leaves beside its picture. Without that record only the person says that it is the same photograph, in
-    the desktop. undo(S, step=its number) goes back to the master before, if that file is still in the folder under
-    another name; the answer says so, or that it is gone."""
+    step names the picture and its recipe by the .made.toml and .recipe.toml that a render leaves beside its picture:
+    any render by a recipe, and one by hand through render.fold(..., keep_picture=True). Copy that record along with
+    the picture. Without it only the person says that it is the same photograph, in the desktop.
+
+    undo(S, step=its number) goes back to the master before, if it is still in the folder under another name; the
+    answer says so, or that it is gone. Beside a master.tiff it is the old master.tiff that has to be there, for the
+    desktop develops that one. A file is known again by its length and by seventeen pieces of it, not by every byte."""
     return Done(_ask(S, 'merged again', **_named(S, name, why)), S)
 
 

@@ -114,7 +114,8 @@ def help(what=None, *, run=False):
             return
         text = page(name)
     elif isinstance(what, str):
-        text = _planned_page(what) if what in _planned() else search(what)
+        text = (_history_page(what) if what in HISTORY else
+                _planned_page(what) if what in _planned() else search(what))
     elif (what if isinstance(what, type) else type(what)).__module__.split('.')[0] == __package__:
         text = thing(what)
     else:
@@ -319,6 +320,29 @@ def _by_hand(name):
     return out + (_wrap(f'From {TONIGHT}. Read its four traps first.', 98, '  ') if rows else [])
 
 
+# Calls for a photograph whose history is kept. That is off for everybody else, so the one screen does not name
+# them. name: (its file here, what people type who do not know the call)
+HISTORY = {
+    'merged_again': ('history', 'merged again, merged the photograph again, merge again in its place, rendered again, new '
+                                'master, the history is refused, not the file that this history was written for')}
+
+
+def _of_history(name):
+    """Such a call without loading its file, which would put more calls on the screen: its first line, its text."""
+    file = pathlib.Path(__file__).with_name(HISTORY[name][0] + '.py')
+    tree = ast.parse(file.read_text(encoding='utf-8'))
+    f = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+    return f'{name}({ast.unparse(f.args)})', ast.get_docstring(f)
+
+
+def _history_page(name):
+    head, text = _of_history(name)
+    first, _, rest = text.partition('\n\n')
+    return '\n'.join([head, '', *_wrap(first, 98), *(['', rest] if rest else []), '',
+                      *_wrap(f'For a photograph whose history is kept: from bench.{HISTORY[name][0]} import {name}. S is what '
+                             'stack(...) opened.', 98)])
+
+
 DESIGN = 'docs/proposals/2026-12-agent-toolbox-4.md'
 TONIGHT = 'docs/proposals/agent-toolbox-4/tonight.md'
 
@@ -385,6 +409,9 @@ def _cards():
            'plug camera default install overwrite', ' '.join(t for _, t in GUARDS))
     for p in _planned().values():
         yield 'not built yet', p.name, p.sentence, f'{p.asked}, {p.sentence}', ''
+    for name, (_, asked) in HISTORY.items():
+        first = ' '.join(_of_history(name)[1].partition('.')[0].split()) + '.'
+        yield 'for a photograph with a history', name, first, f'{asked}, {first}', ''
     for row in _table('words.md', 'Words with one meaning'):
         yield 'word', row[0], row[1], '', ''
 
