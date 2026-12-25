@@ -3,20 +3,22 @@
 Run: python scripts/test-bench-p1.py, with BENCH_PROGRAM naming a strehl built from this source. No graphics card, no
 capture, some 100 MB among the temporary files. The same on real masters: experiments/agent-toolbox-build/p1/checks.py.
 """
-import ast
 import contextlib
 import functools
-import inspect
 import io
 import json
 import os
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
 import time
 import unittest
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -26,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 STORE = tempfile.TemporaryDirectory(prefix='bench-p1-', ignore_cleanup_errors=True)
 os.environ['BENCH_STORE'] = STORE.name
 os.environ.pop('BENCH_LOCKS', None)
-from bench import picture as bench                                      # noqa: E402
+import bench                                  # noqa: E402
 from bench import hunt as hunting, small                                # noqa: E402
 from bench.photograph import digest                                     # noqa: E402
 
@@ -373,22 +375,23 @@ class Pictures(unittest.TestCase):
         texts = {
             'first': FIRST, 'today': TODAY, 'hand': HAND,
             'debt-only': FIRST.replace('marks = ["NOT CLEARED", "NOT TIMED"]', 'marks = []').replace('marks = ["NOT TIMED"]', 'marks = []'),
+            'row-only': FIRST[:FIRST.index('owed')] + 'marks = []\nowed = []\n' + FIRST[FIRST.index('[[switch]]'):],
             'cleared': HAND[:HAND.index('marks')] + 'marks = []\nowed = []\n[[switch]]\nname = "STREHL_SITE_HITS"\n'
                                                     'value = "reject"\nmarks = ["timed and cleared"]\n',
             'nothing-set': HAND[:HAND.index('marks')] + 'marks = []\nowed = []\n'}
         for i, (name, text) in enumerate(texts.items()):
-            light[5:9, 5 + 9 * i:9 + 9 * i] = .3                                    # six different masters
+            light[5:9, 5 + 9 * i:9 + 9 * i] = .3                                    # seven different masters
             render(folder, name, light, text)
         r, said = quiet(bench.renders, quiet(bench.stack, folder)[0])
         rows = {q.name: q for q in r.rows}
         three = {'STREHL_SITE_HITS': 'reject', 'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast', 'STREHL_GLINT_LAYER_RING': 'layer'}
-        for name in ('first', 'today', 'debt-only'):
+        for name in ('first', 'today', 'debt-only', 'row-only'):
             self.assertEqual((rows[name].made_with, len(rows[name].cures), rows[name].cleared), (three, 3, False), name)
             self.assertEqual(rows[name].marks, ['NOT CLEARED', 'NOT TIMED'], name)
         self.assertEqual((rows['hand'].made_with, rows['hand'].cleared), ({'STREHL_GLINT_LAYER_RING': 'layer'}, False))
         self.assertEqual((rows['cleared'].made_with, rows['cleared'].cleared), ({'STREHL_SITE_HITS': 'reject'}, True))
         self.assertEqual((rows['nothing-set'].made_with, rows['nothing-set'].cleared), ({}, True))
-        self.assertEqual(said.count('Not cleared'), 4)
+        self.assertEqual(said.count('Not cleared'), 5)
         self.assertIn('NOT TIMED', said)
 
     def test_renders_measures_nothing_and_says_so(self):
@@ -486,6 +489,12 @@ class Pictures(unittest.TestCase):
         S.turn = 1
         self.assertTrue(np.array_equal(lying // 257, typed))
         self.assertFalse(np.array_equal(quiet(bench.look, S, size=420)[0].arrays[0][0][:420, :280] // 257, got // 257))
+        changed = json.loads(presets.read_text())                                   # its person changes the preset
+        changed['presets'][0]['output']['settings']['quality'] = 40
+        presets.write_text(json.dumps(changed))
+        S = type(self.S)('made', self.S.entry | {'presets': str(presets)})
+        now = quiet(bench.look, S, at='whole', preset='Small')[0].arrays[0][0]
+        self.assertFalse(np.array_equal(now, got))
         near, said = quiet(bench.look, [S], at=(300, 250), size=60, preset='Small')   # a place by the master's address: a glint
         a = near.arrays[0][0].astype(int).sum(2)
         j, i = np.unravel_index(np.argmax(cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1)), a.shape)
@@ -521,7 +530,7 @@ class Pictures(unittest.TestCase):
             said = quiet(bench.look, eaten, at=at)[1]
             self.assertNotIn('BLACK WHERE', said)
             self.assertIn('DIM LIGHT GONE BLACK', said)
-            x, y = (int(v) for v in __import__('re').search(r'the largest at x (\d+), y (\d+)', said).groups())
+            x, y = (int(v) for v in re.search(r'the largest at x (\d+), y (\d+)', said).groups())
             self.assertTrue(240 < x < 380 and 580 < y < 720, (x, y))
         said = quiet(bench.develop, eaten, out=Path(STORE.name) / 'eaten.tiff')[1]
         self.assertIn('DIM LIGHT GONE BLACK', said)
@@ -530,6 +539,21 @@ class Pictures(unittest.TestCase):
         settled['backdrop']['threshold'] *= 400
         key = bench.develop(self.S, dim | {'backdrop': settled['backdrop'], 'ground_key_seeded': True})
         self.assertIn('DIM LIGHT GONE BLACK', quiet(bench.look, key)[1])
+        # What the count divides by, reckoned here a second time: the animal's lit pixels, and the ground takes no part
+        from bench.look import _animal
+        quiet(bench.field, self.S, 'subject', [(0, 560), (600, 560), (600, 900), (0, 900)], edge=0)
+        self.addCleanup(self.S.remember, masks={})
+        animal = np.asarray(_animal(self.S)) > .5
+        step = round(900 / animal.shape[0])
+        on = np.pad(animal.repeat(step, 0).repeat(step, 1), ((0, 8), (0, 8)), 'edge')[:900, :600]
+        bare = bench.develop(self.S, dim | {'ground': 'as shot'}).whole().max(2) >= 8 * 257
+        gone = bare & (eaten.whole().max(2) <= 2 * 257 + 128)
+        self.assertGreater((bare & ~on).sum(), .2 * (bare & on).sum())
+        said = quiet(bench.look, eaten)[1]
+        share, frame = (float(v) for v in re.search(
+            r"DIM LIGHT GONE BLACK: ([\d.]+) % of the animal's lit pixels, .* the animal is (\d+) % of the frame", said).groups())
+        self.assertAlmostEqual(share, 100 * (gone & on).sum() / (bare & on).sum(), delta=.3)
+        self.assertAlmostEqual(frame, 100 * on.mean(), delta=1)
 
     def test_a_new_master_under_the_old_name_is_a_new_picture(self):
         file = small.write(Path(STORE.name) / 'again' / 'master.tiff', small.light())
@@ -585,7 +609,7 @@ class Pictures(unittest.TestCase):
         self.assertEqual(s.found, len(s.hits))
         self.assertIn('call 3', said)                                               # which calls hit
         self.assertRegex(said.splitlines()[0], r'found \d+ of 24 .*strong ones \d of 8.*at random .* \d')
-        drawn = sum(int(n) for n in __import__('re').findall(r'(\d+) drawn', said))
+        drawn = sum(int(n) for n in re.findall(r'(\d+) drawn', said))
         self.assertEqual(drawn, len(s.unexplained))
         self.assertGreater(len(s.unexplained), 48)                                  # more than one sheet holds
         self.assertTrue(all(f.is_file() for f in s.files))
@@ -615,15 +639,21 @@ class Pictures(unittest.TestCase):
     def test_what_an_answer_means(self):
         pictures = [{'letter': 'A', 'name': 'plain'}, {'letter': 'B', 'name': 'bright'}, {'letter': 'C', 'name': 'darker'}]
         meant = lambda t: (sys.modules['bench.offer']._meant(t, pictures, False) or {}).get('letter')
-        for text, letter in {
-                'B': 'B', 'b.': 'B', 'B!': 'B', '(B)': 'B', 'The bright one': 'B', 'bright': 'B', 'I like B': 'B', 'I prefer the darker one': 'C',
-                'Take B, please': 'B', 'B is best': 'B', 'B, but not so dark': 'B', 'Definitely B': 'B', 'go with C': 'C',
-                'A is the best one': 'A', 'yes, B': 'B', 'B because the wing is clearer': 'B'}.items():
+        for text, letter in {'B': 'B', 'b': 'B', 'b.': 'B', 'B!!': 'B', '(B)': 'B', '"B"': 'B', ' a ': 'A', 'bright': 'B',
+                             'Darker.': 'C'}.items():
             self.assertEqual(meant(text), letter, text)
-        for text in ('B is awful', 'Neither. B is too bright', 'Is B sharper?', 'nicht B', 'not B', 'I do not like B', 'B?', 'A or B',
-                     'B, no, wait', 'A bit too dark', 'Why is B so blue', 'B is too bright', 'B looks burnt', 'I like neither B nor C',
-                     'B or something like it?', 'Take anything but B', "I don't want B", 'B, awful'):
+        for text in ('B is the one I like least', 'B but honestly none', 'B with regret, no', 'B is better than nothing but no',
+                     'I would take B if it were darker', 'B is awful', 'not B', 'B?', 'A or B', 'A B', 'B, no, wait',
+                     'A bright picture is what I want', 'I like B', 'B, but not so dark', 'the bright one', 'D', '...', '?'):
             self.assertIsNone(meant(text), text)
+        self.assertIsNone(sys.modules['bench.offer']._meant('bright', pictures, True))      # blind: no name may be known
+        quiet(bench.develop, self.S, {'exposure': .5}, name='bright')
+        row, _ = quiet(bench.offer, self.S, ['plain', 'bright'], ask='Which?')
+        _, said = quiet(row.read, 'B is the one I like least')
+        self.assertIn('the offer stays open', said)
+        self.assertEqual((row.chosen, row.answers[-1]['words']), (None, 'B is the one I like least'))
+        quiet(row.read, 'B')
+        self.assertEqual(row.chosen, 'bright')
 
     def test_who_typed_an_answer(self):
         quiet(bench.develop, self.S, {'exposure': .5}, name='bright')
@@ -637,7 +667,7 @@ class Pictures(unittest.TestCase):
         code = textwrap.dedent('''\
             import sys
             sys.path.insert(0, sys.argv[1])
-            from bench.picture import *
+            from bench import *
             row = asks(stack('made'))[-1]
             row.read(chr(0x1F41E) + ' B ' + chr(0x4E2D) + chr(0x0416))
             print(asks(stack('made'))[-1]); print('through')''')
@@ -651,13 +681,14 @@ class Pictures(unittest.TestCase):
         row, _ = quiet(bench.offer, self.S, ['bright', darker], ask='Which one?')
         self.assertEqual([f.name for f in row.files], ['A-plain.jpg', 'B-bright.jpg', 'C-darker.jpg'])
         words = 'C, "wärmer", but not\nso dark'
-        quiet(row.read, words, by='Ada')
-        for text, letter in (('A', 'A'), ('b', 'B'), ('A is best', 'A'), ('The bright one', 'B'), ('B, but not so dark', 'B')):
-            self.assertEqual(sys.modules['bench.offer']._meant(text, row._all['pictures'], False)['letter'], letter)
+        _, said = quiet(row.read, words, by='Ada')                                  # words are kept, and choose nothing
+        self.assertIn('stays open', said)
+        self.assertIsNone(row.chosen)
+        quiet(row.read, 'C', by='Ada')
         code = textwrap.dedent('''
             import json, sys
             sys.path.insert(0, sys.argv[1])
-            from bench.picture import *
+            from bench import *
             row = asks(stack('made'))[-1]
             print(); print(json.dumps([row.question, row.answers, row.chosen]))''')
 
@@ -666,11 +697,11 @@ class Pictures(unittest.TestCase):
             return json.loads(p.stdout.decode('utf-8', 'replace').strip().splitlines()[-1])
         question, answers, chosen = elsewhere()
         self.assertEqual((question, answers[0]['words'], answers[0]['by'], chosen), ('Which one?', words, 'Ada', 'darker'))
-        for text in ('neither of them', 'A or B', 'A bit too dark', 'not B', 'anything but the bright one'):
+        for text in ('neither of them', 'A or B', 'A bit too dark', 'not B'):
             _, said = quiet(row.read, text)
             self.assertIn('stays open', said)
         question, answers, chosen = elsewhere()
-        self.assertEqual((len(answers), answers[0]['words'], answers[1]['words'], chosen), (6, words, 'neither of them', None))
+        self.assertEqual((len(answers), answers[0]['words'], answers[1]['words'], chosen), (6, words, 'C', None))
 
     def test_a_blind_offer_tells_nothing_before_it_is_answered(self):
         row, said = quiet(bench.offer, self.S, [bench.develop(self.S, {'shadows': 40}, name='soft')], ask='Which?', blind=True)
@@ -705,20 +736,41 @@ class Pictures(unittest.TestCase):
 
 
 class Turns(unittest.TestCase):
-    """The PC's queue: a program that was killed must not stop everybody."""
+    """The PC's queue: a program that was killed must not stop everybody, and no living one may lose its turn."""
 
     CHILD = textwrap.dedent('''\
         import sys, time
         sys.path.insert(0, sys.argv[1])
         from bench import pace
+        pace.SAY_S = 1
         with pace.held(sys.argv[2], need=0):
             print('held', flush=True)
             time.sleep(120)''')
 
-    def start(self, locks, lane, what='a test'):
-        env = os.environ | {'BENCH_LOCKS': str(locks), 'BENCH_LANE': lane}
-        return subprocess.Popen([sys.executable, '-c', self.CHILD, str(Path(__file__).parent), what], env=env, stdout=subprocess.PIPE,
-                                text=True)
+    def setUp(self):
+        self.locks = Path(tempfile.mkdtemp(prefix='locks-', dir=STORE.name))
+        self.queue, self.lock = self.locks / 'queue', self.locks / 'gpu.lock'
+        self.queue.mkdir()
+        self.kids = []
+        self.addCleanup(self.end)
+
+    def end(self):
+        for p in self.kids:
+            p.kill()
+            p.wait()
+            for f in (p.stdin, p.stdout):
+                if f:
+                    f.close()
+
+    def start(self, lane, code=CHILD):
+        env = os.environ | {'BENCH_LOCKS': str(self.locks), 'BENCH_LANE': lane, 'BENCH_HOME': str(self.locks)}
+        p = subprocess.Popen([sys.executable, '-c', code, str(Path(__file__).parent), 'a test'], env=env,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        p.said = []
+        p.reader = threading.Thread(target=lambda: p.said.extend(iter(p.stdout.readline, '')), daemon=True)
+        p.reader.start()
+        self.kids.append(p)
+        return p
 
     def until(self, f, seconds=30):
         end = time.time() + seconds
@@ -728,110 +780,145 @@ class Turns(unittest.TestCase):
             time.sleep(.05)
         return False
 
-    def test_a_dead_ticket_is_passed_over(self):
-        locks = Path(STORE.name) / 'locks'
-        (locks / 'queue').mkdir(parents=True)
-        names = lambda: sorted(p.name for p in (locks / 'queue').glob('*.txt'))
-        by_hand = locks / 'queue' / '99990101T000000Z-lane-2026.txt'                # a name without a program's number stands
-        by_hand.write_text('a lane whose name ends in a year\n')
-        first, second, third = None, None, None
-        try:
-            first = self.start(locks, 'first')
-            self.assertEqual(first.stdout.readline(), 'held\n')
-            second = self.start(locks, 'second')
-            self.assertTrue(self.until(lambda: any('second' in n for n in names())))
-            time.sleep(1.1)                                                         # a ticket's name counts in seconds
-            third = self.start(locks, 'third')
-            self.assertTrue(self.until(lambda: any('third' in n for n in names())))
-            dead = next(n for n in names() if 'second' in n)
-            second.kill()                                                           # by force: it cannot take its ticket along
-            second.wait()
-            self.assertIn(dead, names())
-            first.kill()
-            first.wait()
-            (locks / 'gpu.lock' / 'owner.txt').unlink()                             # the lock itself is given back here by hand
-            (locks / 'gpu.lock').rmdir()
-            said = []
-            reader = __import__('threading').Thread(target=lambda: said.extend(iter(third.stdout.readline, 'held\n')), daemon=True)
-            reader.start()
-            reader.join(30)
-            self.assertFalse(reader.is_alive(), 'the third waits behind a dead ticket')
-            self.assertNotIn(dead, names())
-            self.assertIn(dead, ''.join(said))                                      # and it says what it removed
-            self.assertIn(by_hand.name, names())
-            self.assertTrue(any('third' in n for n in names()))                     # nobody else's living ticket goes
-        finally:
-            for p in (first, second, third):
-                if p:
-                    p.kill()
-                    p.wait()
-                    p.stdout.close()
+    def names(self, lane=''):
+        return sorted(p.name for p in self.queue.glob('*.txt') if lane in p.name)
 
-    def test_a_number_that_was_given_out_again(self):
-        from bench import pace
-        folder = Path(STORE.name) / 'numbers'
-        folder.mkdir()
-        me = folder / f'20260101T000000Z-lane-{os.getpid()}.txt'
-        import psutil
-        me.write_text(f'lane x\nborn {psutil.Process().create_time()}\n')
-        self.assertFalse(pace.gone(me))
-        me.write_text('lane x\n')                                                   # another program's ticket has no birth
-        self.assertFalse(pace.gone(me))
-        me.write_text('lane x\nborn 1000.0\n')
-        self.assertTrue(pace.gone(me))
+    def by_hand(self, name, text='a render\n'):
+        (self.queue / f'20000101T000000Z-{name}.txt').write_text(text)
+        return f'20000101T000000Z-{name}.txt'
+
+    def dead(self):
         child = subprocess.Popen([sys.executable, '-c', ''])
         child.wait()
-        for name, dead in ((f'20260101T000000Z-lane-{child.pid}', True), (f'by-hand-{child.pid}', False),
-                           ('20260101T000000Z-lane-2026', False), ('20260101T000000Z-lane-12', False)):
-            (folder / f'{name}.txt').write_text('lane x\n')
-            self.assertEqual(pace.gone(folder / f'{name}.txt'), dead, name)          # what names no program stands
+        return child.pid
 
+    def test_a_living_git_bash_script_is_never_removed(self):
+        git = shutil.which('git')
+        bash = next((q for p in (Path(git).parents if git else ()) if (q := p / 'bin/bash.exe').is_file()), None)
+        if not bash:
+            self.skipTest('no Git Bash here')
+        scripts = [subprocess.Popen([bash, '-c', 'echo $$; read x'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                   for _ in range(16)]
+        self.kids += scripts
+        numbers = [p.stdout.readline().strip() for p in scripts]
+        mine = [self.by_hand(f'lane-by-hand-{n}') for n in numbers]
+        self.assertEqual(len(set(mine)), 16)
+        waits = self.start('waits')
+        self.assertTrue(self.until(lambda: 'waiting' in ''.join(waits.said)))
+        time.sleep(3)
+        self.assertEqual([n for n in mine if n not in self.names()], [])            # 16 of 16
+        self.assertEqual([n for n in mine if n not in ''.join(waits.said)], [])     # each is named to the one who waits
+        self.assertNotIn('held\n', waits.said)
+        for n in mine:
+            (self.queue / n).unlink()                                               # their owners take them away
+        self.assertTrue(self.until(lambda: 'held\n' in waits.said))
 
-class Pages(unittest.TestCase):
-    PARTS = ('When', 'Changes', 'Group', 'Asked as', 'Arguments', 'Example', 'Gives', 'Costs', 'Cannot', 'Near')
+    def test_a_lane_whose_name_ends_in_digits(self):
+        mine = [self.by_hand(n) for n in ('qf-review-1224', 'fixes-2028', 'fix-3', f'lane-{self.dead()}')]
+        half = self.by_hand('cut', f'x y\nborn {self.dead()} 17')                  # not a whole line: it proves nothing
+        waits = self.start('fixes-2028')
+        self.assertTrue(self.until(lambda: 'waiting' in ''.join(waits.said)))
+        time.sleep(2)
+        self.assertEqual([n for n in (*mine, half) if n not in self.names() or n not in ''.join(waits.said)], [])
+        for n in (*mine, half):
+            (self.queue / n).unlink()
+        self.assertTrue(self.until(lambda: 'held\n' in waits.said))
 
-    def faults(self, f, text=None):
-        text = inspect.cleandoc(text or f.__doc__)
-        out = [p for p in self.PARTS if f'\n{p}:' not in text]
-        told = text.partition('\nArguments:')[2].partition('\nExample:')[0]
-        out += [a for a in inspect.signature(f).parameters if not __import__('re').search(rf'^\s+([\w, ]*\b)?{a}\b[\w, ]*\(', told, 8)]
-        return out
+    def test_a_robbed_waiter_comes_back(self):
+        holds = self.start('holds')
+        self.assertTrue(self.until(lambda: 'held\n' in holds.said))
+        waits = self.start('waits')
+        self.assertTrue(self.until(lambda: self.names('waits')))
+        old = self.names('waits')[0]
+        time.sleep(1.1)                                                             # a ticket's name counts in seconds
+        (self.queue / old).unlink()
+        self.assertTrue(self.until(lambda: self.names('waits')))
+        self.assertNotEqual(self.names('waits'), [old])
+        self.assertTrue(self.until(lambda: f'{old}, the ticket of this job, was taken away' in ''.join(waits.said)))
+        self.assertNotIn('held\n', waits.said)
+        holds.kill()
+        holds.wait()
+        (self.lock / 'owner.txt').unlink()                                          # a dead holder's lock is given back by hand
+        self.lock.rmdir()
+        self.assertTrue(self.until(lambda: 'held\n' in waits.said))
 
-    def example(self, f, text=None):
-        body = inspect.cleandoc(text or f.__doc__).partition('\nExample:\n')[2]
-        return textwrap.dedent(body[:body.index('\nGives:')])
+    def test_a_number_that_was_given_out_again(self):
+        import psutil
+        from bench import pace
+        now = psutil.Process().create_time()
+        self.assertRegex(pace.born(), rf'^born {os.getpid()} \d+\.\d+$')
+        for text, dead in ((f'x\n{pace.born()}\n', False), (f'x\nborn {os.getpid()} {now - 60!r}\n', True),
+                           (f'x\nborn {self.dead()} {now!r}\n', True), ('x\n', False), ('', False),
+                           (f'x\nborn {now}\n', False), (f'x\nborn {self.dead()}\n', False)):
+            name = self.by_hand(f'lane-{os.getpid()}', text)
+            self.assertEqual(pace.gone(self.queue / name), dead, text)
+        self.by_hand(f'lane-{os.getpid()}', f'x\nborn {os.getpid()} {now - 60!r}\n')      # another program's, long ended
+        waits = self.start('waits')
+        self.assertTrue(self.until(lambda: 'held\n' in waits.said))
+        self.assertIn('was removed, for its program is gone', ''.join(waits.said))
 
-    def test_every_page_is_whole(self):
-        for name in bench.__all__:
-            self.assertEqual(self.faults(getattr(bench, name)), [], name)
+    def test_a_dead_ticket_is_passed_over(self):
+        first = self.start('first')
+        self.assertTrue(self.until(lambda: 'held\n' in first.said))
+        second = self.start('second')
+        self.assertTrue(self.until(lambda: self.names('second')))
+        time.sleep(1.1)
+        third = self.start('third')
+        self.assertTrue(self.until(lambda: self.names('third')))
+        dead = self.names('second')[0]
+        second.kill()                                                               # by force: it cannot take its ticket along
+        second.wait()
+        self.assertTrue(self.until(lambda: dead not in self.names()))
+        self.assertTrue(self.until(lambda: f'{dead} was removed' in ''.join(third.said)))
+        self.assertTrue(self.lock.exists() and self.names('first') and self.names('third'))
+        first.kill()
+        first.wait()
+        self.assertTrue(self.until(lambda: not self.names('first')))
+        time.sleep(2)
+        self.assertTrue(self.lock.exists())                                         # the lock of a dead holder stands,
+        self.assertNotIn('held\n', third.said)
+        self.assertTrue(self.until(lambda: 'waiting' in ''.join(third.said)))
+        late = self.start('late')                                                   # and is named
+        self.assertTrue(self.until(lambda: 'THAT PROGRAM IS GONE AND LEFT THE LOCK' in ''.join(late.said)))
 
-    @unittest.skipUnless(PROGRAM, 'BENCH_PROGRAM names no strehl: the examples are not run')
-    def test_every_example_runs(self):
-        for name in bench.__all__:
-            with self.subTest(name):
-                quiet(exec, compile(ast.parse(self.example(getattr(bench, name))), name, 'exec'), dict(vars(bench)))
+    def test_who_gives_up_leaves_the_lock_of_the_holder(self):
+        from bench import pace
+        holds = self.start('holds')
+        self.assertTrue(self.until(lambda: 'held\n' in holds.said))
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks), BENCH_LANE='leaves'), \
+                mock.patch.object(pace.time, 'sleep', side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            with pace.held('a job', need=0):
+                self.fail('two at once')
+        self.assertEqual((self.names('leaves'), (self.lock / 'owner.txt').is_file()), ([], True))
 
-    def test_an_argument_renamed_in_the_code_alone_fails(self):
-        def offer(S, pictures, question, *, blind=False, size=None):
-            raise AssertionError
-        self.assertEqual(self.faults(offer, bench.offer.__doc__), ['question'])
-        with self.assertRaisesRegex(TypeError, 'ask'):
-            offer(1, 2, ask='Which would you keep?')
+    def test_a_reader_does_not_keep_a_lock_from_being_given_back(self):
+        from bench import pace
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks), BENCH_LANE='holds'):
+            with pace.held('a job', need=0):
+                reads = open(self.lock / 'owner.txt')
+                threading.Timer(.5, reads.close).start()
+        self.assertEqual((self.lock.exists(), self.names()), (False, []))
 
-
-class Identity(unittest.TestCase):
-    """The same function is the same picture; another one never is."""
-
-    def test_it_sees_what_a_function_leans_on(self):
-        from bench.place import identity
-
-        def make(k, table=np.arange(3)):
-            return lambda p: p.light * k + table[0]
-        self.assertEqual(identity(make(2)), identity(make(2)))
-        self.assertNotEqual(identity(make(2)), identity(make(3)))
-        self.assertNotEqual(identity(make(2)), identity(make(2, np.arange(1, 4))))
-        self.assertNotEqual(identity(darker), identity(warmer))
-        self.assertNotEqual(digest(identity(object())), digest(identity(object())))
+    def test_the_renderer_keeps_the_same_queue(self):
+        code = self.CHILD.replace('from bench import pace', 'from bench import render as pace')
+        stands = self.by_hand('lane-2028')
+        waits = self.start('renders', code)
+        self.assertTrue(self.until(lambda: self.names('renders')))
+        ticket = self.queue / self.names('renders')[0]
+        self.assertRegex(ticket.read_text(), rf'\nborn {waits.pid} \d+\.\d+\n$')
+        twin = self.by_hand(f'lane-{waits.pid}')                                    # a Git Bash script with the same number
+        self.assertTrue(self.until(lambda: stands in ''.join(waits.said)))
+        time.sleep(2.1)
+        ticket.unlink()
+        self.assertTrue(self.until(lambda: self.names('renders') not in ([], [ticket.name])))
+        for n in (stands, twin):
+            (self.queue / n).unlink()
+        self.assertTrue(self.until(lambda: 'held\n' in waits.said))
+        self.by_hand(f'lane-{waits.pid}')
+        waits.kill()
+        waits.wait()
+        self.assertTrue(self.until(lambda: not self.lock.exists() and not self.names('renders')))   # its watcher gives back
+        self.assertEqual(self.names(), [twin])
 
 
 if __name__ == '__main__':

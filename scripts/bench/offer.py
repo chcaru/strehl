@@ -5,39 +5,45 @@ import shutil
 import time
 
 from . import photograph as ph
+from .help import call
 from .look import gone_black, seal, unseal
 
 LETTERS = 'ABCDEFGH'
 
 
+@call
 def offer(S, pictures, ask, *, blind=False, size=None):
     """Puts versions before your person, all in one frame, and keeps the answer on disk.
 
     When: I cannot decide this for him. Which one does he like?
-    Changes: a folder with one file a picture and the file of choices; nothing of the photograph. Nothing is sent
-        to anybody. It never asks: it is the question.
+    Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE, with one JPEG for each picture and a file
+        of answers; delete the folder, and the question is gone. Nothing is sent to anybody. It never asks: it is
+        the question.
     Group: Keep
-    Asked as: choose, choice, ask my person, which do you like, vote, preference, options, blind test, pairs,
-        answer, feedback, approve, send to him
+    Asked as: choose, choice, pick, prefer, favourite, which is best, which is better, decide, ask my person, which do
+        you like, vote, options, show him, blind test, versions, two versions, answer, feedback, approve
     Arguments:
         S (a photograph): from stack(...).
         pictures (a list): names that develop kept, pictures, or functions of yours. The plain one is added when
-            it is not among them, for it is what the others must beat.
+            it is not among them, for it is what the others must beat. Two to eight in all.
         ask (a sentence): a question that one word answers.
-        blind (True or False): files called A, B, C in an order that nobody knows until the answer.
+        blind (True or False): files called A, B, C in a mixed order. Their names are told with the first answer.
         size (pixels): the long edge of the files. Without it full size.
     Example:
         S = stack('made')
         bright = develop(S, {'exposure': 0.7}, name='bright')
         row = offer(S, ['plain', 'bright'], ask='Which would you keep?')
-        row.read('B, but a little darker', by='its person')
+        row.read('I like the second, but a little darker', by='its person')      # kept, and it chooses nothing
+        row.read('B', by='its person')
+        print(row.chosen)
         row
     Gives: a row of asks(S), at once: .files to show to your person, .number, .answers. row.read(text) takes the
-        answer in the person's own words; .chosen is the picture that it names, or None where which one is open:
-        a name counts only alone or after a plain word of choice, so "B is awful" chooses nothing.
-    Costs: one full develop for each picture, one more to see what its ground key took, and its file on disk.
+        answer in the person's own words; .chosen is the picture that it names, or None while the offer is open.
+        Only a letter or a name that stands alone chooses, "B" or "bright". Any other answer is kept as words, and
+        the offer stays open: ask for the letter.
+    Costs: a file for each picture, which costs what a file of develop costs.
     Cannot: send it, or change a picture by the answer: that is a step of yours, taken afterwards. Nor prove who
-        answered: by= is your word for it. An answer that the asking agent typed itself is marked as such.
+        answered: by= is your word for it. An answer typed under the name that asked is marked as such.
     Not yet:
         out: a page that opens on a telephone. Show the files of .files; row.read(text) takes the answer.
         paint: painted answers. Ask in words where, and give the places as a mask with field(S, 'there', points).
@@ -103,13 +109,14 @@ def offer(S, pictures, ask, *, blind=False, size=None):
     return row
 
 
+@call
 def asks(S):
     """Lists every offer of a photograph, each with its answer.
 
     When: Did he answer? What did he say last week?
     Changes: nothing. It never asks.
     Group: Keep
-    Asked as: answers, open questions, what did he choose, earlier choices, reply, offers, history of choices
+    Asked as: answers, open questions, what did he choose, earlier choices, reply, offers
     Arguments:
         S (a photograph): from stack(...).
     Example:
@@ -133,12 +140,16 @@ def rows(S):
 class Rows(list):
     """The offers of a photograph, the oldest first."""
 
+    _called = 'list of offers'
+
     def __repr__(self):
         return '\n'.join(f'[{i}] {r}' for i, r in enumerate(self)) or 'no question was asked yet: offer(S, pictures, ask)'
 
 
 class Row:
-    """One question: `.question`, `.files`, `.answers`, `.chosen`, `.number`, `.folder`, `.read(text)`."""
+    """One question: `question`, `files`, `answers`, `chosen`, `number`, `folder`, `read(text)`; `S`, whose it is."""
+
+    _called = 'offer'
 
     def __init__(self, folder, S):
         self.folder, self.number, self.S = folder, int(folder.name), S
@@ -187,8 +198,8 @@ class Row:
             note['pictures'] = pictures             # it is answered: now it may be known who was who
         ph.write(self.folder / 'choice.json', note)
         if not meant:
-            print('  The words are kept. They choose no picture plainly, or more than one, so which one is meant stays open. '
-                  'Ask again.')
+            print('  The words are kept, and the offer stays open: only a letter or a name that stands alone chooses. Ask your '
+                  f'person for one of {", ".join(p["letter"] for p in pictures)}.')
         print(self)
         return self
 
@@ -207,36 +218,12 @@ class Row:
         return '\n'.join([*lines, '  files: ' + '\n         '.join(str(f) for f in self.files)])
 
 
-# What may stand before a name and what after it, so that the words choose it. Everything else leaves the question open:
-# to ask once more costs less than a choice that nobody made.
-BEFORE = (r"(?:(?:yes|yeah|ok|okay|well|oh|definitely|clearly|surely|i|we|he|she|i'd|i'll|we'd|would|will|rather|really|like|likes|"
-          r"love|loves|prefer|prefers|choose|chooses|chose|pick|picks|take|takes|keep|keeps|use|want|wants|go|goes|going|with|for|"
-          r"vote|picture|version|number|the|please|my (?:choice|favourite|favorite|pick)(?: is)?|it is|it's|(?:the )?best(?: one)? is)"
-          r"[\s,:!.]+)*")
-AFTER = (r"(?: (?:one|picture|version))?(?:\s*[.!)]*\s*$|[\s,;.!:]+(?:please|but|and|because|since|only|just|with|though|although|if|for me|"
-         r"it is|wins|is it|a (?:little|bit|touch)|slightly|\w+er\b|[\"']|is (?:the |my |much |clearly |a bit |by far )*(?:best|better|nicer|nicest|"
-         r"good|great|right|perfect|lovely|beautiful|choice|favourite|favorite|fine|one|clearer|sharper)\b))")
-
-
 def _meant(text, pictures, blind):
-    """The one picture that an answer chooses, by its letter or its name. Two named, or none chosen: nobody guesses."""
-    if '?' in text:
-        return None
-    text = ' '.join(text.split()).lstrip('( ')
-    if re.fullmatch(r'[a-h] ?[.!)]*', text):
-        text = text.upper()
-    chosen = []
-    for p in pictures:
-        for name in [p['letter'], *([] if blind else [re.escape(p['name'])])]:
-            hit = re.match(rf"(?i:{BEFORE})({name if name == p['letter'] else f'(?i:{name})'})(?!\w)(?i:{AFTER})", text)
-            if hit:
-                rest = text[:hit.start(1)] + '|' + text[hit.end(1):]
-                chosen.append(p)
-                if any(re.search(rf"(?<![\w']){q['letter']}(?![\w'])", rest) or not blind and
-                       re.search(rf"(?<!\w){re.escape(q['name'])}(?!\w)", rest, re.I) for q in pictures if q is not p):
-                    return None
-                break
-    return chosen[0] if len(chosen) == 1 else None
+    """The picture that an answer chooses: a letter or a name that stands alone. In a sentence nobody guesses, for "B is
+    the one I like least" names B too: to ask once more costs less than a choice that nobody made."""
+    word = ' '.join(text.split()).strip(' .!()"\'').casefold()
+    named = [p for p in pictures if word and word in (p['letter'].casefold(), *([] if blind else [p['name'].casefold()]))]
+    return named[0] if len(named) == 1 else None
 
 
 def _packed(p, file, size):

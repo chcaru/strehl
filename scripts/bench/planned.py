@@ -17,36 +17,10 @@ class Planned(NamedTuple):
 
 
 PLANNED = [
-    Planned('stack', 'Open a photograph', 'P1 and S2',
-            'Opens a photograph by its name and prints what was done to it, by whom.',
-            'open, begin, start, photograph, folder, capture, history, who did what, yesterday, last night, take '
-            'over, steps so far, two lights, several captures together, combine passes, scale, micrometres',
-            ('`stack(name)', 'several captures', '`S.scale`')),
-    Planned('look', 'See', 'P1',
-            'Shows places or the whole at full size, any number of versions side by side.',
-            'see, show, view, zoom, enlarge, full size, crop, compare, beside, side by side, difference, what '
-            'changed, what moved, shadows, too dark to see, hunt, check, inspect finished '
-            'picture, missed faults, big, bigger, close up, as large as it gets, eye', ('`look`',),
-            ("an array [i, j, 3], as `w.planes[k]` or `fold(w).light`: `from PIL import Image; v = "
-             "numpy.sqrt(numpy.clip(a / numpy.percentile(a, 99), 0, 1)); Image.fromarray((v * 255).astype("
-             "'uint8')).save('place.png')`, then open place.png. Lay several beside each other with "
-             "numpy.hstack first, so that all stand under one light. Dark skin: divide by a smaller number",)),
-    Planned('renders', 'See', 'P1',
-            'Lists every render of a stack, with what each was made from.',
-            'file, files, best master, newest, which version, versions of the merge, how was it made, made with, '
-            'switches, settings used, old render, tiff', ('`renders`',)),
     Planned('lost', 'See', 'S1',
             'Lays the sharpest shot beside the master at one place: caught, or lost later?',
             'sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing detail, '
             'gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera', ('`lost`',)),
-    Planned('field', 'Take and give', 'P1, S1 to S6',
-            'Hands out any array of any step, and takes yours back in at the same door.',
-            'array, raw numbers, depth, depth map, height, mask, outline, part, name a part, measurement, '
-            'numpy, own program, external program, shots, planes, weights', ("`field(", 'a mask')),
-    Planned('develop', 'Change the picture', 'P1',
-            "Makes the picture from a master as Strehl's Develop does, and writes the file.",
-            'export, write, file, tiff, jpeg, hdr, print, sliders, brightness, brighter, darker, contrast, tone, '
-            'curve, exposure, colour, plain picture, finished, far too dark, lift the shadows', ('`develop(',)),
     Planned('layer', 'Change the picture', 'P2',
             'Puts your own light, mask or code into Develop as one step that can be switched off.',
             'effect, own code, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, glow, black '
@@ -91,8 +65,4 @@ PLANNED = [
              "works as long as its window is open", 'anything else, so a step of an agent, of yesterday, or after '
              'the window was closed: today there is no way back. Only what was saved under a new name beforehand '
              'is still there, so save so, and keep a text file of what you did')),
-    Planned('offer', 'Keep', 'P1 and M1',
-            'Puts versions before the person in one frame, and keeps the answer.',
-            'choose, choice, pick, prefer, favourite, which is best, decide, vote, show him, send, telephone, blind '
-            'test, versions', ('`keep`',)),
 ]

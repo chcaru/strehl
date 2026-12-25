@@ -1,6 +1,8 @@
-"""The bench: open one place of a focus stack and merge it again.
+"""The bench: open a photograph and make its picture; open one place of a focus stack and merge it again.
 
-    from bench import window, fold
+    from bench import stack, look, develop, window, fold
+    S = stack('green-scarab')
+    look([S, develop(S, {'shadows': 20})], at=(3100, 4700))
     w = window(stack, at=(x, y), size=800)
     a = fold(w, {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}, on='processor')
 
@@ -23,7 +25,8 @@ from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['window', 'fold', 'shelf', 'use', 'put', 'help', 'made_stack']
+__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'offer', 'asks', 'window', 'fold', 'shelf', 'use', 'put',
+           'help', 'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -417,3 +420,12 @@ def _folded(w, d, on, said):
     if on == 'both':
         a.equal = a.about['differ']['values'] == 0
     return a
+
+
+# Below, for these files take _program, _environment and _upright from here. As with the shelf, bench.look is the call.
+from .photograph import stack, stacks                                           # noqa: E402
+from .look import look                                                          # noqa: E402
+from .renders import renders                                                    # noqa: E402
+from .field import field                                                        # noqa: E402
+from .develop import develop                                                    # noqa: E402
+from .offer import asks, offer                                                  # noqa: E402

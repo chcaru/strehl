@@ -8,6 +8,10 @@ this source (`cargo build --locked --release -p strehl-cli --bin strehl` puts it
 and in a sparse checkout first `git sparse-checkout add third-party experiments/native-gpu-gather`), and
 `BENCH_STORE` a folder that exists, with about 7 GB of room a place. Nobody deletes windows.
 
+**For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then `look`, `develop`,
+`renders`, `field` and `offer`, each with its page. They need numpy, opencv-python, tifffile and psutil in Python.
+On a PC with one queue for heavy jobs, `BENCH_LOCKS` names its folder. The rest of this page is about windows.
+
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own
 code, under any set of switches.

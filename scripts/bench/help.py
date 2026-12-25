@@ -126,7 +126,7 @@ def help(what=None, *, run=False):
 
 def screen():
     """Every call that runs, by group; under them the names of what does not run yet."""
-    out = ['THE BENCH: open a stack of focus planes, see why a place looks as it does, merge it again.', '',
+    out = ['THE BENCH: open a photograph, look at true pixels, change its picture, merge a place again.', '',
            f'  {SHELL} fold                      the page of one call',
            f'  {SHELL} "a film over dark legs"   what to reach for, in your own words',
            f'  {SHELL} tour                      every call in turn, on a small made beetle',
@@ -139,11 +139,11 @@ def screen():
     if _planned():
         out += _wrap(f'Not built yet: {", ".join(_planned())}. The page of each says how it goes by hand, '
                      f'{SHELL} {next(iter(_planned()))}; all of them: {TONIGHT}', 98)
-    out += _wrap(f'Other words, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.', 98)
+    sign = f""" Sign what you do: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
+    out += _wrap(f'Other words, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
+                 + (sign if 'stack' in CALLS else ''), 98)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
         out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')
-    if 'stack' in CALLS:
-        out.append("Sign every stack: stack(name, author='...'). Without it undo does not know you tomorrow.")
     out += [('What you do to a photograph can be taken back. ' if 'undo' in CALLS else
              'Undo is not built: write new files, never over old ones. ') + f'What nobody takes back: {SHELL} guards']
     return '\n'.join(out)
@@ -160,7 +160,7 @@ def _ready():
     """What stands behind the calls here, or the two names that a first call needs, said together."""
     program, store = (os.environ.get(n) for n in ('BENCH_PROGRAM', 'BENCH_STORE'))
     if program and store:
-        return [f'The program that merges: {program}', f'Windows are kept in {store}']
+        return [f'The program that merges: {program}', f'Windows, pictures and notes are kept in {store}']
     return _wrap(f'{SETUP} Missing here: {" and ".join(n for n, v in (("BENCH_PROGRAM", program), ("BENCH_STORE", store)) if not v)}.',
                  98)
 
@@ -461,14 +461,14 @@ def search(words):
 def thing(it):
     """What a window, a merge or the made stack holds, and which calls take it."""
     kind = it if isinstance(it, type) else type(it)
-    out = [f'A {kind.__name__.lower().strip("_")}.',
+    named = getattr(kind, '_called', kind.__name__.lower().strip('_'))
+    out = [f'A{"n" * (named[0] in "aeiou")} {named}.',
            *_wrap(kind.__doc__ or 'It has no page.', 98)]
     for name, member in inspect.getmembers(kind):
         if name[0] != '_' and member.__doc__ and (isinstance(member, property) or inspect.isfunction(member)):
             call_ = '' if isinstance(member, property) else str(inspect.signature(member)).replace('self, ', '')
             out += _wrap(member.__doc__, 98, f'  .{name}{call_}  ', '      ')
-    named = kind.__name__.lower()
-    takes = [n for n in CALLS if any(named in what.lower().split() for what, _ in listed(parts(n)['Arguments']).values())]
+    takes = [n for n in CALLS if any(named in re.findall(r'\w+', what.lower()) for what, _ in listed(parts(n)['Arguments']).values())]
     return '\n'.join(out + ['', 'Calls that take it: ' + (', '.join(takes) or 'none that is built') + '.'])
 
 
