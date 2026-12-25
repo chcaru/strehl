@@ -145,6 +145,18 @@ pub(crate) fn shorter_shots(path: &Path) -> Vec<(usize, PathBuf)> {
         .collect()
 }
 
+/// The first of `paths` that takes the shorter exposure frame `i` takes: a fold
+/// measures that exposure's shift there, once.
+pub(crate) fn first_taker(paths: &[PathBuf], i: usize) -> usize {
+    let key = |p: &Path| companion_of(p).map(|r| r.key.clone());
+    match key(&paths[i]) {
+        Some(own) => (0..i)
+            .find(|&j| key(&paths[j]).as_ref() == Some(&own))
+            .unwrap_or(i),
+        None => i,
+    }
+}
+
 /// Render the frames after this as their base exposure alone.
 pub(crate) fn forget_companions() {
     table().lock().unwrap_or_else(|e| e.into_inner()).clear();

@@ -35,6 +35,10 @@ pub(crate) struct ShotsArgs {
     /// its place: the joined plane, and the same without its shorter exposure.
     #[arg(long, requires = "planes")]
     joined: bool,
+    /// With `--joined`: the joined planes alone, each with its luma noise variance
+    /// after them, as a kept window holds them.
+    #[arg(long, requires = "joined")]
+    for_window: bool,
     /// The log of the render whose lateral colour measurement `--joined` takes.
     #[arg(long, value_name = "LOG", requires = "joined")]
     colour_from: Option<PathBuf>,
@@ -130,21 +134,17 @@ fn join(
         Ok(out.flush()?)
     };
     std::fs::create_dir_all(&args.out)?;
-    for arm in ["joined", "base"] {
+    let arms = if args.for_window { 1 } else { 2 };
+    for arm in ["joined", "base"].into_iter().take(arms) {
         if arm == "base" {
             bounds::forget_companions();
         }
         for &plane in &args.planes {
-            slot.prepare_planes(
-                domain,
-                &source,
-                plane,
-                levels,
-                &noise,
-                Some(map),
-                None,
-                None,
-            )?;
+            // As in a fold: the first plane that takes a shorter exposure measures
+            // its shift, also for the one after it.
+            for p in [bounds::first_taker(paths, plane), plane] {
+                slot.prepare_planes(domain, &source, p, levels, &noise, Some(map), None, None)?;
+            }
             ensure!(slot.accepted, "plane {plane} is not placed");
             let of_cut = |v: &[f32]| -> Vec<f32> {
                 (cut[1]..cut[1] + cut[3])
@@ -155,10 +155,14 @@ fn join(
                     .collect()
             };
             let planes: Vec<Vec<f32>> = slot.planes.iter().map(|v| of_cut(v)).collect();
+            let var = args.for_window.then(|| of_cut(&slot.var));
             write(
                 format!("{arm}-{plane}.f32"),
-                &mut planes.iter().flatten().map(|v| v.to_le_bytes()),
+                &mut planes.iter().chain(&var).flatten().map(|v| v.to_le_bytes()),
             )?;
+            if args.for_window {
+                continue;
+            }
             let frame = source.decode(plane)?;
             let group = source.take_measured(plane);
             let t = placement_of(map, plane).context("not placed")?;

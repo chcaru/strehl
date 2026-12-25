@@ -8,8 +8,9 @@
 //! kept between those four samples (a clipped sample further out can only ring),
 //! and the shorter one's at the least of them or above, and at the most of them or
 //! below while the ramp has not let it in whole (a sensor may clip under the
-//! container's top, so above the ramp the most of them may be a clip). A frame whose own group was refused
-//! blends as off, and so does the lateral-colour preview.
+//! container's top, so above the ramp the most of them may be a clip). A frame
+//! whose own group was refused blends as off, and so does the lateral-colour
+//! preview.
 use super::*;
 
 pub(crate) const EDGE_ENV: &str = "STREHL_HIGHLIGHT_EDGE";
