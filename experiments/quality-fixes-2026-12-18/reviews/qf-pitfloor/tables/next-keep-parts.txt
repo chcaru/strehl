@@ -1,0 +1,10 @@
+beetle, 40 calmest lit cells, fine contrast over the single plane's, rule cf              median 1.00, 90 % 1.06, most 1.18
+beetle, 40 calmest lit cells, fine contrast over the single plane's, cf from 1            median 1.01, 90 % 1.08, most 1.18
+beetle, 40 calmest lit cells, fine contrast over the single plane's, cf 1, sure           median 1.02, 90 % 1.08, most 1.18
+beetle, 40 calmest lit cells, fine contrast over the single plane's, form .03, no part 2  median 1.01, 90 % 1.08, most 1.18
+beetle, 40 calmest lit cells, fine contrast over the single plane's, form .03             median 1.01, 90 % 1.08, most 1.18
+scarab, 40 calmest lit cells, fine contrast over the single plane's, rule cf              median 0.73, 90 % 0.99, most 1.52
+scarab, 40 calmest lit cells, fine contrast over the single plane's, cf from 1            median 0.85, 90 % 1.00, most 1.52
+scarab, 40 calmest lit cells, fine contrast over the single plane's, cf 1, sure           median 0.88, 90 % 1.00, most 1.52
+scarab, 40 calmest lit cells, fine contrast over the single plane's, form .03, no part 2  median 0.86, 90 % 1.00, most 1.52
+scarab, 40 calmest lit cells, fine contrast over the single plane's, form .03             median 0.88, 90 % 1.00, most 1.52

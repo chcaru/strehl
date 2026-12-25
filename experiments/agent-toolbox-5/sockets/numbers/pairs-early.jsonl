@@ -1,0 +1,12 @@
+{"kind": "fast", "at": "2026-12-24 14:23:29", "route": "cold build", "native": {"build": 15.82, "build_load": 56.8}}
+{"kind": "fast", "at": "2026-12-24 14:27:11", "route": "D", "round": 1, "patch": {"make": 0.0, "run": 3.19, "all": 3.19, "load": 68.3, "light": {"card": "e0088990d972"}, "said": null}, "native": {"build": 26.48, "build_load": 36.3, "compiled": ["strehl-cli"], "run": 5.77, "all": 32.25, "load": 96.0, "light": {"card": "e0088990d972"}, "said": null}, "same": true}
+{"kind": "fast", "at": "2026-12-24 14:29:56", "route": "D", "round": 2, "patch": {"make": 0.0, "run": 2.95, "all": 2.95, "load": 35.5, "light": {"card": "e0088990d972"}, "said": null}, "native": {"build": 31.77, "build_load": 73.1, "compiled": ["strehl-cli"], "run": 3.05, "all": 34.82, "load": 37.1, "light": {"card": "e0088990d972"}, "said": null}, "same": true}
+{"kind": "fast", "at": "2026-12-24 14:39:48", "route": "cold build", "native": {"build": 31.77, "build_load": 38.1}}
+{"kind": "fast", "at": "2026-12-24 14:45:12", "route": "D", "round": 1, "patch": {"make": 0.0, "run": 2.42, "all": 2.42, "load": 24.9, "light": {"card": "e0088990d972"}, "said": null}, "native": {"build": 31.16, "build_load": 63.8, "compiled": ["strehl-cli"], "run": 2.9, "all": 34.06, "load": 30.3, "light": {"card": "e0088990d972"}, "said": null}, "same": true}
+{"kind": "fast", "at": "2026-12-24 14:46:28", "route": "first build", "native": {"build": 43.7, "build_load": 65.0}}
+{"kind": "fast", "at": "2026-12-24 14:46:59", "route": "D", "round": 1, "made": 0.0, "build": 31.41, "build_load": 60.7, "compiled": ["strehl-cli"]}
+{"kind": "fast", "at": "2026-12-24 14:47:25", "route": "D", "round": 2, "made": 0.0, "build": 25.45, "build_load": 47.9, "compiled": ["strehl-cli"]}
+{"kind": "fast", "at": "2026-12-24 14:47:50", "route": "D", "round": 3, "made": 0.0, "build": 24.85, "build_load": 27.6, "compiled": ["strehl-cli"]}
+{"kind": "fast", "at": "2026-12-24 14:48:15", "route": "A", "round": 1, "made": 0.0, "build": 25.33, "build_load": 41.1, "compiled": ["strehl-gpu", "strehl-cli"]}
+{"kind": "fast", "at": "2026-12-24 14:48:26", "route": "A", "round": 2, "made": 0.0, "build": 11.2, "build_load": 47.5, "compiled": ["strehl-gpu", "strehl-cli"]}
+{"kind": "fast", "at": "2026-12-24 14:48:46", "route": "A", "round": 3, "made": 0.0, "build": 19.34, "build_load": 82.2, "compiled": ["strehl-gpu", "strehl-cli"]}

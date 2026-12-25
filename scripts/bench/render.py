@@ -1,0 +1,526 @@
+"""Whole-stack renders, one at a time on this PC. README-recipe.md beside this file is the manual.
+
+    python scripts/bench/render.py fold <stack> --recipe FILE --program EXE
+    python scripts/bench/render.py fold <stack> --program EXE [--set NAME=VALUE ...]     by hand, no recipe
+    python scripts/bench/render.py run <name> <GB> -- <command ...>                     any other heavy job
+
+    from bench.render import fold, held, run                                            the same from Python
+
+BENCH_HOME names this lane's own folder. It holds `stacks.json`, never committed, for a placement map names its stack:
+    {"stacks": {"<label>": {"path": "<capture folder>", "map": "<placement map>"}}, "closed": ["<not to be read now>"]}
+"""
+import contextlib
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import tomllib
+
+import psutil
+
+START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
+SHORT_S = 90            # a ticket at the head that lacks memory this long goes to the back
+TICKETS = 2             # of one lane in the queue
+BELOW_NORMAL = 0x4000
+# What the desktop sets for a four-shot stack. A recipe names its own, under [engine.settings].
+DESKTOP = {
+    'STREHL_TEMPORAL_ENERGY': 'off', 'STREHL_ALIGN_TILES': 'infocus', 'STREHL_HIGHLIGHT_SHIFT': 'fallback',
+    'STREHL_TONE_GROUND': 'key', 'STREHL_GROUND_REGION': 'robust', 'STREHL_PIXEL_SHIFT': 'remosaic',
+    'STREHL_PIXEL_SHIFT_ASSEMBLY': 'refused', 'STREHL_RESTORE_GLINTS': 'carry',
+}
+# How to work, not what to make.
+MACHINE = {
+    'STREHL_UI_PROGRESS': '1', 'STREHL_GPU_FOLD': 'auto', 'STREHL_DEPTH_MAP': 'on', 'STREHL_DECODE_THREADS': '4',
+    'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2',
+}
+ARGUMENTS = ['--merge', 'pyramid', '--srgb']
+REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
+
+
+class Refused(Exception):
+    """A plain reason, and what to do."""
+
+
+def home():
+    if 'BENCH_HOME' not in os.environ:
+        raise Refused('BENCH_HOME is not set. Name a folder of your own with room for masters (about 1 GB each).')
+    return pathlib.Path(os.environ['BENCH_HOME'])
+
+
+def lane():
+    return os.environ.get('BENCH_LANE') or home().name
+
+
+def locks():
+    return pathlib.Path(os.environ.get('BENCH_LOCKS') or 'C:/strehl-scratch/impl/locks')
+
+
+def settings():
+    path = home() / 'stacks.json'
+    return json.loads(path.read_text('utf-8')) if path.exists() else {}
+
+
+def note(line):
+    line = time.strftime('%Y-%m-%d %H:%M:%S ') + line
+    print(line, flush=True)
+    with open(home() / 'ledger.txt', 'a', encoding='utf-8') as f:
+        f.write(line + '\n')
+
+
+def available():
+    """GB of memory free to use. BENCH_MEMORY_TEST names a file with a lower figure, to rehearse a shortage."""
+    real = psutil.virtual_memory().available / 2 ** 30
+    test = os.environ.get('BENCH_MEMORY_TEST')
+    try:
+        return min(real, float(pathlib.Path(test).read_text())) if test else real
+    except (OSError, ValueError):
+        return real
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        while block := f.read(1 << 24):
+            h.update(block)
+    return h.hexdigest()
+
+
+# ---- where nothing may be written ----
+
+def is_capture(folder):
+    try:
+        names = [p.name.lower() for p in folder.iterdir()]
+    except OSError:
+        return False
+    return 'events.jsonl' in names or any(n.endswith(('.arw', '.arw.straw')) for n in names)
+
+
+def refuse_place(path):
+    """Refuse a path inside a capture folder, the owner's library or the installed program's own folders."""
+    real = pathlib.Path(os.path.realpath(path))
+    local = os.environ.get('LOCALAPPDATA', '')
+    kept = [pathlib.Path.home() / 'Pictures' / 'Strehl', 'D:/StrehlCaptures']
+    kept += [pathlib.Path(local, n) for n in ('strehl', 'StrehlCaptureReceiver', 'Programs/Strehl') if local]
+    for area in kept:
+        if real.is_relative_to(os.path.realpath(area)):
+            raise Refused('%s lies in %s, which is the owner\'s. Write to a folder of your own.' % (path, area))
+    for folder in (real, *real.parents):
+        if is_capture(folder):
+            raise Refused('%s lies in the capture folder %s. Captures are only read; write to a folder of your own.'
+                          % (path, folder))
+    return real
+
+
+def refuse_closed(stack):
+    for area in settings().get('closed', []):
+        if pathlib.Path(os.path.realpath(stack)).is_relative_to(os.path.realpath(area)):
+            raise Refused('%s is closed for reading now (stacks.json, "closed").' % area)
+
+
+# ---- one heavy job at a time ----
+
+def _alive(name):
+    """False for a ticket whose program is gone. A lane's name may end in digits and carry no program's number at all:
+    Windows numbers programs in fours, so -3 or -2026 is a name. In doubt the ticket stands,
+    for a jumped lane is worse than a wait."""
+    tail = name.rsplit('.', 1)[0].rsplit('-', 1)[-1]
+    number = int(tail) if tail.isdigit() else 0
+    return number < 1000 or number % 4 != 0 or psutil.pid_exists(number)
+
+
+def _queue():
+    """Tickets in turn. One whose program is gone holds nobody up; it is left for its owner to remove."""
+    return sorted(p.name for p in (locks() / 'queue').glob('*.txt') if _alive(p.name))
+
+
+def _quiet():
+    return (locks() / 'quiet.flag').exists()
+
+
+def _drop(pid):
+    """Give back what process `pid` holds: the lock if its owner file says so, and its tickets."""
+    lock = locks() / 'gpu.lock'
+    with contextlib.suppress(OSError):
+        if ' pid %d ' % pid in (lock / 'owner.txt').read_text('utf-8') + ' ':
+            (lock / 'owner.txt').unlink()
+            lock.rmdir()
+    for ticket in (locks() / 'queue').glob('*-%d.txt' % pid):
+        ticket.unlink(missing_ok=True)
+
+
+def _guard():
+    """Start a watcher outside this process tree. It gives lock and ticket back if this process is ended by force."""
+    if _guard.done:
+        return
+    me = psutil.Process()
+    subprocess.Popen([sys.executable, '-B', str(pathlib.Path(__file__).resolve()), '_watch', str(me.pid),
+                      repr(me.create_time())], creationflags=0x8 | 0x200, close_fds=True, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    _guard.done = True
+
+
+_guard.done = False
+
+
+def _watch(pid, born):
+    children = {}
+    with contextlib.suppress(psutil.Error):
+        process = psutil.Process(pid)
+        while abs(process.create_time() - born) < 1 and process.is_running():
+            children.update({c.pid: c.create_time() for c in process.children(recursive=True)})
+            time.sleep(1)
+    for orphan in psutil.process_iter():        # one started within the last second; Windows keeps its parent's number
+        with contextlib.suppress(psutil.Error):
+            if orphan.ppid() == pid and orphan.create_time() >= born:
+                children[orphan.pid] = orphan.create_time()
+    for child, started in children.items():
+        with contextlib.suppress(psutil.Error):
+            c = psutil.Process(child)
+            if abs(c.create_time() - started) < 1 and child != os.getpid():
+                c.kill()
+    _drop(pid)
+
+
+@contextlib.contextmanager
+def held(what, need=START_GB):
+    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out."""
+    queue, lock = locks() / 'queue', locks() / 'gpu.lock'
+    pid, ticket, short, said = os.getpid(), None, None, False
+    _guard()
+    try:
+        while True:
+            if ticket is None:
+                mine = [n for n in _queue() if '-%s-' % lane() in n]
+                if not _quiet() and len(mine) < TICKETS:
+                    stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
+                    ticket, short = queue / ('%s-%s-%d.txt' % (stamp, lane(), pid)), None
+                    ticket.write_text('%s %s\n' % (lane(), what), 'utf-8')
+            elif _queue()[:1] == [ticket.name] and not lock.exists() and not _quiet():
+                if available() >= need:
+                    ready = locks() / ('.%s-%d' % (lane(), pid))
+                    ready.mkdir(exist_ok=True)
+                    (ready / 'owner.txt').write_text('%s %s pid %d %s\n' % (
+                        lane(), what, pid, time.strftime('%Y-%m-%d %H:%M:%S')), 'utf-8')
+                    try:
+                        ready.rename(lock)      # whole or not at all
+                    except OSError:
+                        shutil.rmtree(ready, ignore_errors=True)
+                    else:
+                        if not _quiet():        # it may have gone up in between
+                            break
+                        _drop(pid)
+                        ticket = None
+                else:
+                    short = short or time.time()
+                    if time.time() - short > SHORT_S:
+                        note('%s: %.1f GB free, %.0f needed; to the back of the queue' % (what, available(), need))
+                        ticket.unlink(missing_ok=True)
+                        ticket = None
+                        time.sleep(20)
+            else:
+                short = None
+                if not said:
+                    note('%s: waiting for its turn' % what)
+                    said = True
+            time.sleep(2)
+        yield
+    finally:
+        _drop(pid)
+
+
+def _end(process):
+    """End a program of ours and everything it started, and wait until it has gone."""
+    with contextlib.suppress(psutil.Error):
+        for child in psutil.Process(process.pid).children(recursive=True):
+            with contextlib.suppress(psutil.Error):
+                child.kill()
+    process.kill()
+    process.wait()
+
+
+def watched(command, env, log, cwd=None):
+    """Run a command under the lock already held. Ends it under 10 GB or after 15 minutes. Returns what was seen."""
+    command = [str(c) for c in command]
+    lowest, peak, private, load, stopped, started = available(), 0, 0, [], '', time.time()
+    with open(log, 'w', encoding='utf-8') as out:
+        out.write('command: %s\n%s\n' % (' '.join(command), '\n'.join(
+            '%s=%s' % kv for kv in sorted(env.items()) if kv[0].startswith(('STREHL_', 'RAYON_')))))
+        out.flush()
+        psutil.cpu_percent(None)
+        process = subprocess.Popen(command, env=env, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out,
+                                   stderr=subprocess.STDOUT, creationflags=BELOW_NORMAL)
+        try:
+            while process.poll() is None:
+                time.sleep(.5)
+                lowest = min(lowest, available())
+                load.append(psutil.cpu_percent(None))
+                with contextlib.suppress(psutil.Error):
+                    p = psutil.Process(process.pid)
+                    memory = [x.memory_info() for x in [p, *p.children(recursive=True)]]
+                    peak = max(peak, sum(m.peak_wset for m in memory))
+                    private = max(private, sum(m.peak_pagefile for m in memory))
+                if lowest < STOP_GB:
+                    stopped = 'stopped: %.1f GB free, the line is %.0f' % (lowest, STOP_GB)
+                elif time.time() - started > LIMIT_S:
+                    stopped = 'stopped after 15 minutes'
+                if stopped and process.poll() is None:
+                    _end(process)
+        except BaseException:
+            _end(process)
+            raise
+    return {
+        'command': command, 'switches': {k: v for k, v in sorted(env.items()) if k.startswith('STREHL_')},
+        'exit': process.returncode, 'stopped': stopped, 'host_load_percent': round(sum(load) / max(1, len(load))),
+        'peak_working_set_gb': round(peak / 2 ** 30, 2), 'peak_private_gb': round(private / 2 ** 30, 2),
+        'lowest_free_gb': round(lowest, 1), 'seconds_not_a_timing': round(time.time() - started),
+    }
+
+
+def clean():
+    """This shell's environment without any switch, and with a scratch place for the user's own files."""
+    scratch = home() / 'local'
+    scratch.mkdir(parents=True, exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('STREHL_', 'RAYON_'))}
+    return env | {'LOCALAPPDATA': str(scratch), 'PYTHONDONTWRITEBYTECODE': '1'}
+
+
+def run(name, need, command, cwd=None, env=None):
+    """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log."""
+    log = refuse_place(home() / 'log' / (name + '.log'))
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with held(name, need):
+        seen = watched(command, clean() | (env or {}), log, cwd)
+    note('%s: exit %s %s' % (name, seen['exit'], seen['stopped']))
+    return seen
+
+
+# ---- one render ----
+
+def raws(stack):
+    found = [p for p in pathlib.Path(stack).iterdir() if p.suffix.lower() in ('.arw', '.straw')]
+    return sorted(found, key=lambda p: p.name)
+
+
+def identity(stack):
+    """The stack's identity as the engine reckons it (recipe-run.rs `identity`): names and sizes of its RAW files."""
+    return hashlib.sha256(''.join('%s\t%d\n' % (p.name, p.stat().st_size) for p in raws(stack)).encode()).hexdigest()
+
+
+def listing(folder):
+    return [(p.name, p.stat().st_size, p.stat().st_mtime_ns) for p in sorted(pathlib.Path(folder).iterdir())]
+
+
+def find(stack):
+    """(label, folder, placement map or None) of a label in stacks.json, or of a path."""
+    known = settings().get('stacks', {})
+    for label, entry in known.items():
+        if stack == label or os.path.realpath(entry['path']) == os.path.realpath(stack):
+            return label, pathlib.Path(entry['path']), entry.get('map')
+    if pathlib.Path(stack).is_dir():
+        return 'stack-' + hashlib.sha256(os.path.realpath(stack).encode()).hexdigest()[:8], pathlib.Path(stack), None
+    raise Refused('no stack is called %s. Known: %s. Or give its folder.' % (stack, ', '.join(known) or 'none'))
+
+
+# ---- the marks of a render by hand ----
+
+def marks(switches):
+    """[(name, value, marks, debts)] of settings that are not what an ordinary render uses, by the register beside this
+    script. The rules are those of switches.rs `marks` and `debts`; driver-check.py compares the two."""
+    register = tomllib.loads(REGISTER.read_text('utf-8'))
+    found = []
+    for name, value in sorted(switches.items()):
+        s = register.get(name) if name.startswith('STREHL_') else None
+        if s is None:
+            words = [n for n in register if name.upper().removeprefix('STREHL_') in n]
+            raise Refused('%s is no switch in %s.%s Check the spelling; for a newer program use its own checkout\'s driver.'
+                          % (name, REGISTER.name, ' Near it: %s.' % ', '.join(words[:3]) if words else ''))
+        _refuse_value(name, s, value)
+        same = [s['default'], *s.get('shipped', [])]
+        if s['rung'] in ('machine', 'cleared') or any(_same(value, v) for v in same):
+            continue
+        timed = s.get('timed', False)
+        said = {'not-timed': [], 'not-cleared': ['NOT CLEARED'], 'refused': ['REFUSED AS A DEFAULT', 'NOT CLEARED']}
+        debts = {'refused': ['nothing would clear it: it was measured and refused as a default (%s)'
+                             % s.get('source', s['record'])],
+                 'default': ['every check: an ordinary render uses %s, and this value is a comparison arm' % s['default']],
+                 'experiment': ['every check: a knob or a control arm that was never on the ladder']}
+        found.append((name, value, said.get(s['rung'], ['EXPERIMENT', 'NOT CLEARED']) + ([] if timed else ['NOT TIMED']),
+                      debts.get(s['rung'], s.get('owed', []))
+                      + ([] if timed else ['timings with peak memory (rule 51)'])))
+    return found
+
+
+def _number(v):
+    try:
+        return float(v)
+    except ValueError:
+        return None
+
+
+def _same(a, b):
+    return a == b or (_number(a) is not None and _number(a) == _number(b))
+
+
+def _refuse_value(name, s, value):
+    lo, hi = s.get('range', [0, 0])
+    inside = [n is not None and lo <= n <= hi for n in map(_number, value.split(','))]
+    good = {'path': True, 'text': True, 'number': inside == [True], 'int': inside == [True] and value.isdigit(),
+            'numbers': all(inside) and len(inside) == s.get('count')}.get(s.get('form'), False)
+    if not value.strip() or not (value in s.get('values', []) or good):
+        raise Refused('%s does not take %r. It takes: %s.' % (
+            name, value, ', '.join([*s.get('values', []), *([s['form']] if 'form' in s else [])])))
+
+
+def _made_by_hand(part, key, found):
+    """The file beside a master rendered by hand, in the words that the engine writes beside one rendered by recipe."""
+    quote = json.dumps                          # a JSON text in ASCII is a TOML text too
+    shown = lambda v: pathlib.PureWindowsPath(v).name if '/' in v or '\\' in v else v
+    everything = sorted({m for f in found for m in f[2]})
+    lines = ['# What ran to make this picture, by hand and without a recipe. Written by scripts/bench/render.py; the marks',
+             "# are those of the register in the driver's checkout.", 'format = 0', 'picture = "master.tiff"',
+             'picture_sha256 = %s' % quote(sha(part / 'master.tiff')), 'program_sha256 = %s' % quote(key['program']),
+             'files = %s' % quote(key['stack']), 'marks = %s' % quote(everything),
+             'owed = %s' % quote(['%s = %s: %s: %s' % (n, shown(v), ', '.join(m), '; '.join(d)) for n, v, m, d in found])]
+    (part / 'master.tiff.made.toml').write_text('\n'.join(lines) + '\n', 'utf-8')
+
+
+def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture=False):
+    """Render a whole stack by a recipe, or by hand with `switches` over the desktop's own. Returns run.json's content.
+
+    What was rendered before with the same stack, recipe or switches, program and placement is returned at once."""
+    program = pathlib.Path(program or os.environ.get('BENCH_PROGRAM') or '')
+    if not program.is_file():
+        raise Refused('name the program: --program EXE, or BENCH_PROGRAM.')
+    if recipe and switches:
+        raise Refused('a recipe decides every switch. Write the change into a copy of the recipe.')
+    label, folder, mapped = find(stack)
+    refuse_closed(folder)
+    out = refuse_place(out or home() / 'renders')
+    machine = dict(MACHINE)
+    if recipe:
+        found = []
+        try:                                    # the engine takes a byte-order mark; so must this
+            asked_by = pathlib.Path(recipe).read_bytes()
+            asked = tomllib.loads(asked_by.decode('utf-8-sig')).get('engine', {}).get('arguments', [])
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, AttributeError) as e:
+            raise Refused('%s cannot be read as a recipe: %s' % (recipe, e)) from None
+        settled = [machine]
+    else:
+        found = marks(switches or {})
+        asked, settled = ARGUMENTS, [machine, DESKTOP | (switches or {}), ARGUMENTS]
+        asked_by = json.dumps(settled, sort_keys=True).encode()
+    how = hashlib.sha256(asked_by).hexdigest()
+    key = {'settled': settled, 'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
+           'map': sha(mapped) if mapped else None}
+    settings = hashlib.sha256(json.dumps(settled, sort_keys=True).encode()).hexdigest()
+    name = '%s%s-%s-%s-%s' % ('' if recipe else 'hand-', how[:12], key['program'][:12], (key['map'] or 'solved')[:8],
+                              settings[:4])
+    place = out / label / name
+
+    def made():
+        if not (place / 'run.json').exists():
+            return None
+        old = json.loads((place / 'run.json').read_text('utf-8'))
+        if old['key'] != key or sha(place / 'master.tiff') != old['master']:
+            raise Refused('%s holds something else, or a damaged master. Look at it; nothing is overwritten.' % place)
+        return old | {'folder': str(place), 'again': False}
+
+    if old := made():
+        return old
+    work = home() / 'work' / ('%s-%d' % (name, os.getpid()))
+    part = place.with_name('%s.part-%d' % (name, os.getpid()))
+    for d in (work, part):
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True)
+    env = clean() | machine | {'STREHL_CACHE_DIR': str(work / 'cache'),
+                               'STREHL_HIGHLIGHT_REPORT': str(work / 'highlights.jsonl')}
+    if mapped:                                  # the render's own copy: the engine may write to the map it is given
+        shutil.copyfile(mapped, work / 'warpmap.txt')
+        env['STREHL_WARPMAP'] = str(work / 'warpmap.txt')
+    if recipe:
+        copy = work / pathlib.Path(recipe).name         # it may be edited while this call waits its turn
+        copy.write_bytes(asked_by)
+        command = [program, 'stack', folder, *asked, '--recipe', copy]
+    else:
+        command = [program, 'stack', folder, *asked]
+        env |= DESKTOP | (switches or {})
+    command += ['--out', part / 'picture.tiff', '--linear-master', part / 'master.tiff']
+    try:
+        if recipe:                              # a refusal must not wait in the queue
+            check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
+            if check.returncode:
+                raise Refused(check.stderr.decode('utf-8', 'replace').strip())
+        with held('%s %s' % (label, name)):
+            if old := made():                   # another call made it while this one waited
+                return old
+            before = listing(folder)
+            seen = watched(command, env, part / 'render.log')
+            seen['capture_unchanged'] = before == listing(folder)
+            if not seen['capture_unchanged']:   # it is still arriving, or something wrote there: nobody can say what this is
+                seen['stopped'] = seen['stopped'] or 'not kept: the capture changed while it was read'
+        good = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
+        seen |= {'key': key, 'label': label, 'master': sha(part / 'master.tiff') if good else None}
+        if good and not mapped:
+            solved = sorted((work / 'cache').rglob('*.warpmap.txt'), key=lambda p: ('infocus' not in p.name, p.name))
+            if solved:                          # the cache may hold two: the in-focus one was used
+                shutil.copyfile(solved[0], part / 'warpmap.txt')
+                note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
+        if good and not recipe:
+            _made_by_hand(part, key, found)
+        for name_, value, said, _ in found:
+            note('%s: %s=%s is marked %s' % (label, name_, value, ', '.join(said)))
+        if not keep_picture:
+            for beside in part.glob('picture.tiff*'):       # the engine writes its record beside each picture
+                beside.unlink()
+        (part / 'run.json').write_text(json.dumps(seen, indent=1), 'utf-8')
+        if not good:
+            place = place.with_name('%s.failed-%s' % (name, time.strftime('%Y%m%dT%H%M%S')))
+        part.rename(place)
+        note('%s %s: exit %s %s master %s, capture unchanged %s' % (
+            label, name, seen['exit'], seen['stopped'], seen['master'], seen['capture_unchanged']))
+        return seen | {'folder': str(place), 'again': True}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(part, ignore_errors=True)
+
+
+def main(words):
+    if words[:1] == ['_watch']:
+        return _watch(int(words[1]), float(words[2]))
+    signal.signal(signal.SIGBREAK, signal.default_int_handler)      # Ctrl+Break ends a render as Ctrl+C does
+    if words[:1] == ['run'] and '--' in words:
+        cut = words.index('--')
+        seen = run(words[1], float(words[2]), words[cut + 1:])
+        return 0 if seen['exit'] == 0 and not seen['stopped'] else 1
+    if words[:1] != ['fold'] or len(words) < 2:
+        print(__doc__)
+        return 2
+    options, switches = {}, {}
+    rest = iter(words[2:])
+    for word in rest:
+        if word == '--set':
+            name, _, value = next(rest).partition('=')
+            switches[name] = value
+        elif word == '--keep-picture':
+            options['keep_picture'] = True
+        elif word in ('--recipe', '--program', '--out'):
+            options[word[2:]] = next(rest)
+        else:
+            raise Refused('%s is not understood.\n%s' % (word, __doc__))
+    seen = fold(words[1], switches=switches or None, **options)
+    print('%s\n%s\n%s' % (seen['folder'], seen['master'], 'made now' if seen['again'] else 'made before'))
+    return 0 if seen['master'] else 1
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Refused as refusal:
+        sys.exit('REFUSED: %s' % refusal)
+    except KeyboardInterrupt:
+        sys.exit('stopped by hand; the lock and the ticket are given back')

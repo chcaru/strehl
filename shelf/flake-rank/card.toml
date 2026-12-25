@@ -1,0 +1,28 @@
+answers = "The brightest scales or flakes lose their light: dark holes and a dark line round them."
+also = ["blocky", "dark rim"]
+kind = "tool"
+form = "engine patch"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/quality-fixes-2026-12-18/qf-flakeline.md"
+author = "own agent"
+first = "green scarab"
+
+[state]
+word = "refused for everybody"
+why = "Right on the scarab, and it darkened the dragonfly. It fits no engine of today."
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "carried"
+helped = "three bright places had their light again"
+
+[[ran]]
+subject = "dragonfly"
+mark = "fbb5"
+result = "taken out"
+harmed = "most of its brightest places turned too dark"
+why = "worse than the fault"

@@ -1,0 +1,49 @@
+// The same rule as near.wgsl, for the socket on the processor: at the two finest sizes a plane
+// far from the leading one has no vote.
+const NEAR: [u32; @N@] = [
+    @WORDS@];
+
+#[repr(C)]
+pub struct At {
+    pub plane: u32,
+    pub level: u32,
+    pub width: u32,
+    pub first: u32,
+    pub rest: [f32; 5],
+}
+
+fn cell(x: u32, y: u32) -> f32 {
+    let i = y.min(@GH@ - 1) * @GW@ + x.min(@GW@ - 1);
+    ((NEAR[i as usize / 4] >> (8 * (i & 3))) & 255) as f32
+}
+
+fn near_at(x: u32, y: u32, level: u32) -> f32 {
+    let (fx, fy) = ((x << level) as f32 * 0.03125, (y << level) as f32 * 0.03125);
+    let (x0, y0) = (fx as u32, fy as u32);
+    let (tx, ty) = (fx - x0 as f32, fy - y0 as f32);
+    let (a, b) = (cell(x0, y0), cell(x0, y0 + 1));
+    let top = a + tx * (cell(x0 + 1, y0) - a);
+    let low = b + tx * (cell(x0 + 1, y0 + 1) - b);
+    top + ty * (low - top)
+}
+
+/// # Safety
+/// The engine passes `n` writable `w`, which hold its own votes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vote(at: *const At, n: u32, _ev: *const f32, _vv: *const f32, w: *mut f32) {
+    let (at, w) = unsafe { (&*at, std::slice::from_raw_parts_mut(w, n as usize)) };
+    if at.level > 1 {
+        return;
+    }
+    for (i, w) in (at.first..).zip(w) {
+        if (at.plane as f32 - near_at(i % at.width, i / at.width, at.level)).abs() > @REACH@ {
+            *w = 0.0;
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+#[unsafe(no_mangle)]
+pub extern "C" fn room(bytes: u32) -> *mut u8 {
+    Vec::leak(vec![0u64; bytes as usize / 8 + 1]).as_mut_ptr().cast()
+}

@@ -1,0 +1,16 @@
+answers = "A scale bar and a legend that say how large the thing is."
+also = ["size", "scale bar", "plate"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/compose/compose.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"

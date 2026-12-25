@@ -2,6 +2,7 @@
 
 > Independent review of `impl/qf-pitfloor` at 4e2af5acd, 2026-12-24. Record under review:
 > [qf-pitfloor.md](../qf-pitfloor.md). Scripts, tables and crops: `reviews/qf-pitfloor/`.
+> The lane's later proposal (its section 14, at 3399c032e) is judged in the last section.
 
 1. The fault is the merge's. The captured planes hold the grain. That stands.
 2. The cause is told too narrowly. In the named pit floors the two finest scales are wrong, as the lane
@@ -268,3 +269,114 @@ under both. `relative` also lays bright smooth patches on dark skin that no near
 `relative-contrast` lays fewer. So the lane's "scratches and grain coming back" is half the truth. For a
 default the ground is no objection on this subject; the skin is one against `relative`, not against
 `relative-contrast`.
+
+## Review of the form of three parts (the lane's section 14, a proposal)
+
+**Verdict: no engine prototype of the whole form. Part 1 alone earns a small one, behind a switch. The
+flat discs in the pits want another idea: none of the three parts moves them.**
+
+Parts: 1 = haze rule from scale 1; 2 = the planes' light range held at every scale, under the rule's
+ramp; 3 = weight against foreign light, constant c. "Replay" = the lane's own code on the planes. Labels:
+MEASURED unless said. New here: two windows that the engine itself can fold, the black jewel beetle (131
+planes) and the green scarab (182), which the form had never seen. Both are cut windows, not whole renders.
+
+**(a) Can the engine do it with today's switches? No.** VERIFIED in the source and by running it.
+
+- Part 1: the finest scale of the rule is a constant in the source (2). Part 3 has no switch.
+- Part 2: `STREHL_HULL=per-level` is not it. It runs on the processor only, turns the site lift off, has a
+  margin of 2 sigma where the replay has none, and has no ramp. With the haze rule the engine refuses it
+  (exit 101). So "this is the engine's per-level" is too strong.
+
+**How far the replay can be trusted.** On these two windows it is much better than the 19 % says:
+
+| Replay against the engine, 160 px in | beetle | scarab |
+| --- | --- | --- |
+| Today: px off by over 5 % of the light | 0.00 % | 0.00 % |
+| Haze rule: the same; 99 % point; most | 1.5 %; 24 DN; 923 DN | 2.3 %; 86 DN; 2,066 DN |
+| For scale, the form against the haze rule | 19.5 % | 17.6 % |
+| Lost cells held, haze rule: engine, replay | 86, 84 of 204 | 58, 59 of 466 |
+| Foreign light, haze rule: engine, replay | 1.36, 1.36 % | 0.70, 0.66 % |
+
+- So its error cannot make the gain in held cells, nor the light change of calm cells. It can make or
+  hide any claim about one place (the violet fringe, one disc, one streak): its worst px are 900 to 2,000
+  DN off. The lane's largest window, where the 19 % arose, was not folded again here.
+- Part 3 depends on where the window is cut. The same 1,056 x 1,074 px of the beetle from two cuts, over
+  200 px from any edge: parts 1 and 2 agree within 8 DN everywhere. The form differs by up to 1,992 DN
+  (c 0.03) and 4,977 DN (c 0.1), and by over 20 % at 2,896 px in 62 groups, the largest beside P1's glint.
+  Why is not known. No engine fold of parts 2 and 3 exists to say which cut is right.
+
+**(b) The ground: no objection.** By my grain outline, beetle's window, 24,604 px of ground:
+
+| Mean, DN; px up by over 1 DN | 0 to 20 px out | 20 to 60 | 60 to 150 |
+| --- | --- | --- | --- |
+| Engine today | 6.80 | 4.24 | 3.34 |
+| Engine haze rule | 6.91; 5.5 % | 4.26; 0.0 % | 3.34; 0.0 % |
+| **Engine `per-level`** | 7.57; 30 % | 5.57; 65 % | **5.06; 88 %** |
+| Replay, range held without a ramp | 8.49; 75 % | 6.18; 86 % | 5.59; 97 % |
+| Replay, form c 0.03 | 6.83; 10 % | 4.31; 1.9 % | **3.43; 1.6 %** |
+
+The refusal of `per-level` was right, and the ramp cures it. On smooth dark parts of six other windows the
+form adds 0.00 to 0.16 DN to the haze rule (outline by the planes, `next-hold-ground.txt`). Weak points: the
+piece of true ground is small, it lies at a cut edge, and the form's row is replay.
+
+**(c) Held out: the count holds, the foreign light does not.** Cells and pairs are mine, by the planes
+alone. The first five rows had no part in the form:
+
+| Window | lost | today | haze rule | part 1 | parts 1, 2 | form .03 | form .1 | foreign px, %: haze, 1, .03 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Green scarab | 466 | 45 | 59 | 121 | 128 | 145 | 158 | 0.66, 0.56, **0.83** |
+| Dragonfly, cost window | 744 | 7 | 273 | 312 | 373 | 403 | 416 | 0.70, 0.76, 0.67 |
+| Dragonfly, small window | 104 | 0 | 18 | 24 | 23 | 25 | 27 | 0.47, 0.49, 0.37 |
+| Weevil | 34 | 1 | 18 | 21 | 23 | 23 | 23 | 0.03, 0.03, 0.03 |
+| Weevil, close | 8 | 0 | 0 | 1 | 1 | 1 | 1 | 0.06, 0.15, 0.16 |
+| **Sum held out** | 1,356 | 53 | 368 | 479 | 548 | **597** | 625 | |
+| Beetle, kept window | 204 | 1 | 84 | 132 | 127 | 146 | 148 | 1.36, 0.59, 0.34 |
+
+- The form holds 27 % of the lost cells before it, 44 % after it. On the windows it was made on the lane has
+  22 to 69 %. The fall of foreign light to a third is true on the beetle only: elsewhere it stays, and on
+  the scarab and the close-up it rises.
+- c matters little between 0.03 and 0.1 (597, 625). It was not fitted too closely; it is just not needed
+  much. The contrast floor that the lane refused (F5) holds as many in the four of these windows where it
+  was run: 479 against 452.
+- Part 2 is the part that costs. Without it the form keeps 125 of its 145 cells on the scarab and 144 of 146
+  on the beetle, with less foreign light (0.47 for 0.83 %; 0.29 for 0.34 %).
+- My yardstick flatters nobody but is not clean on the scarab: one of eight places drawn by lot has a pair
+  of planes out of focus, whose blur rings count as grain. It swells "lost", so the shares there are low.
+
+**(d) The light of calm cells: the move is right.** In the lane's ten calm cells of the beetle's pits, 69
+to 100 % of the px that move by over 5 % move towards the sharp plane's light. The mean error falls in all
+ten (34 to 28, 28 to 17, 20 to 10, 13 to 5 %). Px outside the range of the 17 near planes fall, 48 to 9 %
+at best. On the dragonfly nine of ten cells gain and one does not move. It was the haze rule's light that
+was wrong. Bright px are not dimmed either: under
+0.8 of the sharp plane at 29 % (haze rule) and 24 % (form) on the beetle, 50 and 47 % on the scarab.
+
+**(e) What a person would see: little.** Fifteen pits of the beetle in the lane's own finished pictures
+([next-eye.png](qf-pitfloor/crops/next-eye.png): today, haze rule, parts 1 and 2, form c 0.1; places in
+`next-pits.json`).
+
+- Today to haze rule is a plain gain, in about ten of the fifteen. Haze rule to form I see in three (P1, i
+  and, as a cleaner dark wall, a), and only when I look for it. By number the form moves 1.9 % of the
+  window's px by over 15 steps of 255, the haze rule 5.5 %.
+- The flat green discs stay in every arm: P2, the upper half of P1, the right of pit i. The captured plane
+  has texture there ([next-plane.png](qf-pitfloor/crops/next-plane.png): engine today, engine haze rule,
+  form, plane). That is the fault the owner sees, and the form leaves it.
+- Scarab, eight places by lot ([next-scarab.png](qf-pitfloor/crops/next-scarab.png): engine today, engine
+  haze rule, part 1, form, plane): I cannot tell the form from the haze rule in seven. In the fifth row the
+  form adds torn pale patches that the sharp plane does not have. They come from part 2
+  ([next-parts.png](qf-pitfloor/crops/next-parts.png): haze rule, part 1, parts 1 and 2, parts 1 and 3,
+  form; last row). So 59 to 145 held cells is a true count and hardly a visible one.
+
+**What would have to be shown first.**
+
+1. Part 1 alone: the rule's finest scale read from a switch, default 2. It brings 48 of the form's 62 extra
+   cells on the beetle, 62 of 86 on the scarab, 39 of 130 on the dragonfly's large window, and no constant to
+   fit. Then folds of the two kept windows by the engine, and places drawn by lot, judged by eye.
+2. Part 3 only if two cuts of one stack give the same px. Part 2 not in this shape.
+3. For the discs: an idea that is shown on P2 and on the upper half of P1 before anything is counted.
+
+**Not judged:** whole pictures, the lane's six made discs, its noise of 1.39 in the close-up, cost in time.
+On the beetle and scarab the 40 calmest lit cells gain no noise (most 1.18 and 1.52, the same in all arms).
+
+Commands, all in `qf-pitfloor/scripts/`, tables `next-*.txt`: `keep-engine.py` and `keep-replay.py` (under the
+lock), then `hold.py <tag>`, `calm.py`, `keep-true.py`, `keep-ground.py`, `keep-bright.py`, `keep-scarab.py`,
+`keep-parts.py`, `hold-ground.py`, `eye.py`. Engine: the window tool's own build, exit 0 on every fold used.

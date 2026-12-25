@@ -1314,6 +1314,10 @@ impl EditorState {
         job: DevelopmentJob,
     ) -> anyhow::Result<()> {
         settings.validate()?;
+        // A master made by recipe carries marks, which only `strehl develop` writes beside a picture yet.
+        if let Some(photo) = &self.path {
+            strehl_cli::recipe_run::refuse_without_marks(photo)?;
+        }
         anyhow::ensure!(self.exporting.is_none(), "An export is already running");
         anyhow::ensure!(
             !path.exists(),
