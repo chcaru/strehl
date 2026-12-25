@@ -17,7 +17,7 @@ impl StrehlApp {
             parent.is_none_or(|id| self.catalog.node(id).is_some_and(|n| n.stack.is_none())),
             "Choose a project or folder"
         );
-        self.editor.ensure_saved_on_close()?;
+        self.editor.ensure_saved_on_leaving()?;
         let directory = std::fs::canonicalize(directory)?;
         if let Some(run) = self
             .catalog

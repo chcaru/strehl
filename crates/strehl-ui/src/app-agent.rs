@@ -27,6 +27,11 @@ pub(super) struct AgentState {
     next_grant: u64,
     grant_dialog: Option<Task<Option<PathBuf>>>,
     events: VecDeque<String>,
+    /// With a photograph's history: the command that waits for its answer, and
+    /// those that came after it.
+    pub(super) waits: Option<signed::Waiting>,
+    pub(super) held: VecDeque<IncomingRequest>,
+    pub(super) export_since: Option<Instant>,
     suggestions: Vec<(String, String, Option<Region>)>,
     error: Option<String>,
 }
@@ -153,8 +158,9 @@ impl StrehlApp {
             self.editor.open(path.clone());
         }
         self.sync_agent_revision();
+        self.answer_the_waiting(ctx);
         for _ in 0..4 {
-            let Some(incoming) = self.agent.bridge.as_ref().and_then(AgentBridge::try_next) else {
+            let Some(incoming) = self.next_agent_request() else {
                 break;
             };
             if let Err(error) = incoming.request.check_revision(self.agent.revision) {
@@ -203,7 +209,12 @@ impl StrehlApp {
             let description = format!("{command:?}");
             let shutdown = matches!(command, AgentCommand::Shutdown {});
             let signed = self.editor.history.on && mutation && !shutdown;
+            let mut incoming = incoming;
             if signed {
+                match self.export_when_shown(incoming) {
+                    Some(now) => incoming = now,
+                    None => break,
+                }
                 let (author, why) = (
                     incoming.request.author.clone(),
                     incoming.request.why.clone(),
@@ -220,33 +231,24 @@ impl StrehlApp {
                     }
                 }
             }
+            let asked = self.editor.history.asked();
             let result = if shutdown {
                 self.prepare_headless_shutdown(ctx)
             } else {
                 self.apply_agent_command(command)
             };
-            let result = if signed {
-                self.answered_by_the_history(result)
-            } else {
-                result
-            };
-            match result {
-                Ok(data) => {
-                    if mutation {
-                        self.agent.revision = self.agent.revision.wrapping_add(1);
-                        self.agent
-                            .events
-                            .push_front(description.chars().take(220).collect());
-                        self.agent.events.truncate(64);
-                        self.editor.commit_edit();
-                        self.observe_edits(ctx);
-                    }
-                    self.sync_agent_revision();
-                    incoming.reply(AgentReply::success(
-                        json!({"revision":self.agent.revision,"result":data}),
-                    ));
+            let asks = signed.then(|| self.waits_for_the_history(asked)).flatten();
+            match (result, asks) {
+                (Ok(data), Some(asks)) => {
+                    self.agent.waits = Some(signed::Waiting {
+                        incoming,
+                        description,
+                        data,
+                        asks,
+                        since: Instant::now(),
+                    });
                 }
-                Err(error) => incoming.reply(AgentReply::error(error.to_string())),
+                (result, _) => self.agent_reply(ctx, incoming, description, mutation, result),
             }
         }
         if self.agent.bridge.is_some()
@@ -254,6 +256,38 @@ impl StrehlApp {
             || self.agent.grant_dialog.is_some()
         {
             ctx.request_repaint_after(Duration::from_millis(50));
+        }
+    }
+
+    fn agent_reply(
+        &mut self,
+        ctx: &egui::Context,
+        incoming: IncomingRequest,
+        description: String,
+        mutation: bool,
+        result: anyhow::Result<Value>,
+    ) {
+        match result {
+            Ok(data) => {
+                if mutation {
+                    self.agent.revision = self.agent.revision.wrapping_add(1);
+                    self.agent
+                        .events
+                        .push_front(description.chars().take(220).collect());
+                    self.agent.events.truncate(64);
+                    // With a history the command's own step is made already, and
+                    // what is under way now is a hand's.
+                    if !self.editor.history.is_open() {
+                        self.editor.commit_edit();
+                    }
+                    self.observe_edits(ctx);
+                }
+                self.sync_agent_revision();
+                incoming.reply(AgentReply::success(
+                    json!({"revision":self.agent.revision,"result":data}),
+                ));
+            }
+            Err(error) => incoming.reply(AgentReply::error(error.to_string())),
         }
     }
 

@@ -5,8 +5,10 @@
 //!
 //! One thread for each open photograph does all work on the file, in the order
 //! in which it was asked: a step, an undo, the save of the settings and the line
-//! that says so. The window never waits for it, but for an agent's command, which
-//! has to be told of a refusal.
+//! that says so. The window never waits for it. An agent's command is answered in
+//! a later frame, when it is known what came of it; until its step stands the
+//! window shows what it showed, so a hand goes on from that. A photograph that is
+//! left is saved by its thread, and opening it again waits for that in the loader.
 //!
 //! The window may show less than the file holds: an agent adds a step through
 //! the bench while a hand is at a slider. So the thread keeps the steps that the
@@ -15,7 +17,7 @@ use super::*;
 use std::sync::OnceLock;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use strehl_edit::history::{
-    Author, Done, History, LookAgain, Say, Take, history_path, read_settings,
+    Author, Done, History, LookAgain, MERGE, Master, Say, Take, Whose, history_path, read_settings,
 };
 
 /// The setting. It is read once, when the desktop starts, and is no control and
@@ -29,10 +31,10 @@ pub(super) const UNREAD: &str = "One of the files beside this photograph could n
 const NOTHING_YET: &str = "Nobody has made a step on this photograph yet";
 /// How often the file is looked at for what other hands added.
 const LOOK: Duration = Duration::from_secs(1);
-/// How long an agent's command waits for its answer.
-pub(crate) const AGENT_WAITS: Duration = Duration::from_secs(2);
-/// How long a photograph that is closed waits: longer than the model waits for
-/// another program's lock.
+/// How long an agent's command waits for its answer. No frame waits with it.
+pub(crate) const AGENT_WAITS: Duration = Duration::from_secs(10);
+/// How long the end of the program and the loader of a photograph that was just
+/// left wait: longer than the model waits for another program's lock.
 const CLOSE_WAITS: Duration = Duration::from_secs(25);
 
 pub(crate) fn switched_on() -> bool {
@@ -65,6 +67,8 @@ pub(crate) struct Row {
     pub waits: bool,
     /// Its work is done by the merge: its switch changes the settings only.
     pub in_merge: bool,
+    /// It is a new master: its switch changes the picture.
+    pub merge: bool,
     /// Who took it back and why, when it is off.
     pub off_by: String,
     /// The undo to take back, which switches it on again.
@@ -86,6 +90,14 @@ pub(crate) struct Stand {
     pub noticed: Vec<String>,
     /// Steps beyond a limit of the person's: no agent exports them.
     pub beyond: Vec<u64>,
+    /// The picture that the steps ask for, or the last one if that is gone.
+    picture: Option<Whose>,
+    /// What to say of it, when it is not the one under the photograph's name.
+    pub of_the_picture: Option<String>,
+    /// The marks of the merge that made it: what is still to be checked.
+    marks_of_the_picture: Vec<String>,
+    /// It is gone: the picture is not what the steps say.
+    pub picture_gone: bool,
 }
 
 enum Ask {
@@ -108,6 +120,81 @@ enum Ask {
     },
     /// The window shows this now. It is no question: nothing answers it.
     Shown(Arc<Stand>),
+    /// The window went back from what an agent's command did, until it stands.
+    /// No question either.
+    Back,
+    /// The photograph is left: save what stands, if it is not saved, and end.
+    Leave {
+        recipe: Box<DevelopmentRecipe>,
+        unsaved: bool,
+        answer: Sender<Left>,
+    },
+    /// The program ends: say what the settings file holds.
+    SayWhatIsSaved(Sender<()>),
+}
+
+/// What became of a photograph that was left.
+struct Left {
+    /// What was to be saved.
+    recipe: Box<DevelopmentRecipe>,
+    saved: Result<(), String>,
+    /// What was refused after the window had stopped listening.
+    refused: Vec<String>,
+}
+
+/// Raised when the thread of a photograph has ended, however it ended.
+#[derive(Clone, Default)]
+struct Ended(Arc<(std::sync::Mutex<bool>, std::sync::Condvar)>);
+
+impl Ended {
+    fn wait(&self, most: Duration) -> bool {
+        let (ended, told) = &*self.0;
+        let ended = ended.lock().unwrap_or_else(|e| e.into_inner());
+        let waited = told.wait_timeout_while(ended, most, |ended| !*ended);
+        *waited.unwrap_or_else(|e| e.into_inner()).0
+    }
+}
+
+struct RaisedAtTheEnd(Ended);
+
+impl Drop for RaisedAtTheEnd {
+    fn drop(&mut self) {
+        let (ended, told) = &*self.0.0;
+        *ended.lock().unwrap_or_else(|e| e.into_inner()) = true;
+        told.notify_all();
+    }
+}
+
+/// A photograph that was left while its thread still works.
+struct Leaving {
+    path: PathBuf,
+    /// What the window last showed: kept if the thread ends without a word.
+    shown: Box<DevelopmentRecipe>,
+    left: Receiver<Left>,
+    ended: Ended,
+}
+
+/// For the loader: the last thread of the same photograph, which may still save.
+pub(super) struct Before(Option<Ended>);
+
+impl Before {
+    /// Given up as soon as the loading is: whoever drops it waits for it to end.
+    pub fn wait(self, cancelled: &std::sync::atomic::AtomicBool) -> anyhow::Result<()> {
+        let Some(ended) = self.0 else { return Ok(()) };
+        let until = Instant::now() + CLOSE_WAITS;
+        while !ended.wait(Duration::from_millis(5)) {
+            anyhow::ensure!(
+                !cancelled.load(std::sync::atomic::Ordering::Relaxed),
+                "cancelled"
+            );
+            anyhow::ensure!(
+                Instant::now() < until,
+                "This photograph's last edits are still being saved: another program holds its \
+                 history"
+            );
+        }
+        Ok(())
+    }
 }
 
 enum Told {
@@ -119,7 +206,9 @@ enum Told {
     /// Nothing was changed on the picture, or not all, and why.
     Note(String),
     /// The history can be used no more: undo is the list in memory again.
-    Closed(String),
+    ///
+    /// And whether that is only since another file lies under the photograph's name.
+    Closed(String, bool),
 }
 
 /// What the opening found.
@@ -127,6 +216,47 @@ pub(crate) enum Opened {
     With(Box<Start>),
     /// There is a history, and it is not used: why.
     Without(String),
+    /// So too, since another file lies under the photograph's name: perhaps a new
+    /// master of the same.
+    AnotherFile(String),
+}
+
+/// Which picture the loader takes.
+#[derive(Default)]
+pub(super) struct Picture {
+    /// The master of an earlier merge, if the history asks for that one.
+    pub file: Option<PathBuf>,
+    /// Which one it is, as the history knows it.
+    asked: Option<Whose>,
+    /// The person said that this is the photograph, and that did not go.
+    refused: Option<String>,
+}
+
+/// Before the photograph is loaded: which master do the steps ask for? `belongs`:
+/// the person has just said that this is the same photograph, merged again.
+pub(super) fn picture_of(edits: &Path, belongs: bool) -> Picture {
+    let mut picture = Picture::default();
+    let Ok(Some(mut history)) = History::open(edits) else {
+        return picture; // why is said when the settings are looked at
+    };
+    if belongs && let Err(error) = history.merged_again(&the_person(), &Say::default()) {
+        picture.refused = Some(format!("{error:#}"));
+    }
+    if history.read_only().is_none() {
+        picture.asked = history.shown_picture();
+        if let Master::At(file) = history.master() {
+            picture.file = Some(file);
+        }
+    }
+    picture
+}
+
+/// The history's file by its length and time: did somebody write to it?
+type Stat = Option<(u64, std::time::SystemTime)>;
+
+fn history_stat(photograph: &Path) -> Stat {
+    let file = std::fs::metadata(history_path(&recipe_path(photograph))).ok()?;
+    Some((file.len(), file.modified().ok()?))
 }
 
 /// What the thread begins with.
@@ -140,6 +270,8 @@ pub(crate) struct Start {
     /// The window shows that key, and no line that it was shown gives it.
     unwritten: bool,
     stand: Option<Arc<Stand>>,
+    /// The picture that was loaded.
+    picture: Option<Whose>,
 }
 
 /// Look for a history while the photograph is loaded. `recipe` are the settings
@@ -150,8 +282,16 @@ pub(super) fn opening(
     on_disk: bool,
     seeded: bool,
     recipe: &mut DevelopmentRecipe,
+    picture: Picture,
 ) -> Opened {
+    if let Some(why) = picture.refused {
+        return Opened::AnotherFile(why);
+    }
     match look_in(edits, on_disk, seeded, recipe) {
+        Ok(Opened::With(mut start)) => {
+            start.picture = picture.asked;
+            Opened::With(start)
+        }
         Ok(opened) => opened,
         Err(error) => Opened::Without(format!("{error:#}")),
     }
@@ -169,12 +309,17 @@ fn look_in(
         seeded,
         unwritten: seeded,
         stand: None,
+        picture: None,
     };
     let Some(mut history) = History::open(edits)? else {
         return Ok(Opened::With(Box::new(start)));
     };
     if let Some(why) = history.read_only() {
-        return Ok(Opened::Without(why.to_owned()));
+        let why = why.to_owned();
+        return Ok(match history.is_for_another_file() {
+            true => Opened::AnotherFile(why),
+            false => Opened::Without(why),
+        });
     }
     let now = history.settings(0)?;
     if on_disk {
@@ -216,6 +361,10 @@ impl Stand {
             rows: rows(history)?,
             noticed: history.noticed().to_vec(),
             beyond: history.offered(0)?.1,
+            picture: history.shown_picture(),
+            of_the_picture: history.master_in_words(),
+            marks_of_the_picture: history.marks_of_the_picture(),
+            picture_gone: matches!(history.master(), Master::Gone(_)),
             steps,
         })
     }
@@ -246,7 +395,9 @@ fn rows(history: &History) -> anyhow::Result<Vec<Row>> {
                 why: text(&l["why"]),
                 on,
                 waits: state == "waits",
-                in_merge: l["kind"] != "settings" || touches_the_master(&l["changes"]),
+                merge: l["kind"] == MERGE,
+                in_merge: (l["kind"] != "settings" && l["kind"] != MERGE)
+                    || touches_the_master(&l["changes"]),
                 off_by: match (on, why.is_empty()) {
                     (true, _) => String::new(),
                     (_, true) => by,
@@ -289,6 +440,12 @@ struct Worker {
     repaint: Repaint,
     /// Asks that were answered.
     answered: u64,
+    /// Agents' steps among `shown`, until the window goes back from them.
+    agents: Vec<u64>,
+    /// Refusals that no window heard.
+    unheard: std::cell::RefCell<Vec<String>>,
+    /// Dropped last, with the thread.
+    _ended: RaisedAtTheEnd,
 }
 
 impl Worker {
@@ -298,7 +455,7 @@ impl Worker {
             self.seen = Some(stand.last.clone());
             match History::open(&self.start.edits) {
                 Ok(history) => self.history = history,
-                Err(error) => return self.say(Told::Closed(format!("{error:#}"))),
+                Err(error) => return self.say(Told::Closed(format!("{error:#}"), false)),
             }
             self.file = self.stat();
             // Somebody added since the loading: that is told, or never shown.
@@ -313,6 +470,22 @@ impl Worker {
                     self.shown.clone_from(&stand.steps);
                     self.seen = Some(stand.last.clone());
                     self.start.unwritten = self.start.seeded;
+                    self.agents.clear();
+                    continue;
+                }
+                Ok(Ask::Back) => {
+                    let agents = std::mem::take(&mut self.agents);
+                    self.shown.retain(|n| !agents.contains(n));
+                    continue;
+                }
+                Ok(Ask::Leave {
+                    recipe,
+                    unsaved,
+                    answer,
+                }) => return self.leave(recipe, unsaved, &answer),
+                Ok(Ask::SayWhatIsSaved(answer)) => {
+                    self.say_what_is_saved();
+                    let _ = answer.send(());
                     continue;
                 }
                 Ok(ask) => {
@@ -330,14 +503,25 @@ impl Worker {
                 Ok(true) => self.stands(),
                 Err(error) => self.refused(&error),
             };
-            let closed = matches!(told, Told::Closed(_));
+            let closed = matches!(told, Told::Closed(..));
             self.say(told);
             if closed {
                 // Whoever still asks to save is answered: its way is the old one.
                 while let Ok(ask) = asks.recv() {
-                    if let Ask::Save { recipe, answer } = ask {
-                        let saved = (self.save)(&recipe).map_err(|e| format!("{e:#}"));
-                        let _ = answer.send(saved);
+                    match ask {
+                        Ask::Save { recipe, answer } => {
+                            let saved = (self.save)(&recipe).map_err(|e| format!("{e:#}"));
+                            let _ = answer.send(saved);
+                        }
+                        Ask::Leave {
+                            recipe,
+                            unsaved,
+                            answer,
+                        } => {
+                            self.history = None;
+                            return self.leave(recipe, unsaved, &answer);
+                        }
+                        _ => {}
                     }
                 }
                 return;
@@ -345,14 +529,93 @@ impl Worker {
         }
     }
 
-    fn say(&self, told: Told) {
-        let _ = self.tell.send((self.answered, told));
+    /// The window has gone on. What stands is saved, or what the window showed if
+    /// there is no history.
+    fn leave(&mut self, mut recipe: Box<DevelopmentRecipe>, unsaved: bool, answer: &Sender<Left>) {
+        let mut why = None;
+        if self.history.is_some() && unsaved {
+            // Every step was asked before this, so the lines have it all.
+            match self.look().map(|_| self.stands()) {
+                Ok(Told::Stands(stand)) => {
+                    recipe = Box::new(stand.settings.clone());
+                    self.shown.clone_from(&stand.steps);
+                }
+                Ok(Told::Closed(said, _)) => why = Some(said),
+                Ok(_) => {}
+                Err(error) => why = Some(format!("{error:#}")),
+            }
+        }
+        if let Some(why) = why {
+            self.unheard.borrow_mut().push(why);
+            self.history = None;
+        }
+        let saved = if unsaved {
+            self.save_it(&mut recipe).0
+        } else {
+            Ok(())
+        };
+        self.say_what_is_saved();
+        let refused = self.unheard.take();
+        let _ = answer.send(Left {
+            recipe,
+            saved,
+            refused,
+        });
         if let Some(ctx) = self.repaint.get() {
             ctx.request_repaint();
         }
     }
 
-    fn stat(&self) -> Option<(u64, std::time::SystemTime)> {
+    /// Without that line the next look still finds it out, unless a Strehl that
+    /// keeps no history was there first. So a fault here is none of the person's.
+    fn say_what_is_saved(&mut self) {
+        if let Some(history) = &mut self.history {
+            let _ = history.say_what_is_saved();
+        }
+    }
+
+    /// Write the settings under the history's lock, which remembers it.
+    /// First what the writer is told, then what the history says.
+    fn save_it(
+        &mut self,
+        recipe: &mut DevelopmentRecipe,
+    ) -> (Result<(), String>, anyhow::Result<()>) {
+        let mut said = Ok(());
+        if self.history.is_some() {
+            said = self
+                .begun()
+                .map(|_| ())
+                .and_then(|()| self.without_the_openings_key(recipe));
+        }
+        let mut saved = None;
+        if let (Some(history), Ok(())) = (&mut self.history, &said) {
+            said = history.save_as(&self.shown, || {
+                let done = (self.save)(recipe);
+                let went = done.is_ok();
+                saved = Some(done);
+                anyhow::ensure!(went, "not saved");
+                Ok(())
+            });
+        }
+        // Without a history, and when the history cannot be added to.
+        let saved = saved.unwrap_or_else(|| (self.save)(recipe));
+        // Why it was not saved is said by whoever asked.
+        let said = if saved.is_err() { Ok(()) } else { said };
+        (saved.map_err(|e| format!("{e:#}")), said)
+    }
+
+    fn say(&self, told: Told) {
+        if let Err(unheard) = self.tell.send((self.answered, told))
+            && let (_, Told::Refused(_, why) | Told::Closed(why, _)) = unheard.0
+        {
+            self.unheard.borrow_mut().push(why);
+        }
+        if let Some(ctx) = self.repaint.get() {
+            ctx.request_repaint();
+        }
+    }
+
+    fn stat(&self) -> Stat {
         let file = std::fs::metadata(history_path(&self.start.edits)).ok()?;
         Some((file.len(), file.modified().ok()?))
     }
@@ -362,7 +625,7 @@ impl Worker {
             return Told::Nothing;
         };
         if let Some(why) = history.read_only() {
-            return Told::Closed(why.to_owned());
+            return Told::Closed(why.to_owned(), history.is_for_another_file());
         }
         match Stand::of(history) {
             Ok(mut stand) => {
@@ -374,7 +637,7 @@ impl Worker {
                 }
                 Told::Stands(Arc::new(stand))
             }
-            Err(error) => Told::Closed(format!("{error:#}")),
+            Err(error) => Told::Closed(format!("{error:#}"), false),
         }
     }
 
@@ -394,8 +657,8 @@ impl Worker {
                 }
             }
             Ok(None) if self.history.is_none() => Told::Refused(None, why),
-            Ok(None) => Told::Closed(why),
-            Err(error) => Told::Closed(format!("{error:#}")),
+            Ok(None) => Told::Closed(why, false),
+            Err(error) => Told::Closed(format!("{error:#}"), false),
         }
     }
 
@@ -411,7 +674,10 @@ impl Worker {
         );
         let end = |h: &History| h.check(h.last()).map(str::to_owned);
         let before = self.history.as_ref().and_then(end);
-        self.history = History::open(&self.start.edits)?;
+        self.history = match &self.history {
+            Some(history) => history.read_again()?,
+            None => History::open(&self.start.edits)?,
+        };
         self.file = file;
         Ok(self
             .history
@@ -477,7 +743,9 @@ impl Worker {
         let seen = self.seen.clone();
         let (seen, seen_check) = seen.map_or((None, String::new()), |(n, c)| (Some(n), c));
         let done: Done = match ask {
-            Ask::Shown(_) => return Ok(()),
+            Ask::Shown(_) | Ask::Back | Ask::Leave { .. } | Ask::SayWhatIsSaved(_) => {
+                return Ok(());
+            }
             Ask::Step {
                 mut after,
                 signer,
@@ -503,6 +771,9 @@ impl Worker {
                     );
                 }
                 self.shown.extend(&done.lines);
+                if by.is_agent() {
+                    self.agents.extend(&done.lines);
+                }
                 done
             }
             Ask::Undo { signer, number } => {
@@ -523,27 +794,9 @@ impl Worker {
                 self.begun()?.redo(&by, 0)?
             }
             Ask::Save { mut recipe, answer } => {
-                if self.history.is_some() {
-                    self.begun()?;
-                    self.without_the_openings_key(&mut recipe)?;
-                }
-                let mut saved = None;
-                let mut said = Ok(());
-                if let Some(history) = &mut self.history {
-                    said = history.save_as(&self.shown, || {
-                        let done = (self.save)(&recipe);
-                        let went = done.is_ok();
-                        saved = Some(done);
-                        anyhow::ensure!(went, "not saved");
-                        Ok(())
-                    });
-                }
-                // Without a history, and when the history cannot be added to.
-                let saved = saved.unwrap_or_else(|| (self.save)(&recipe));
-                let failed = saved.is_err();
-                let _ = answer.send(saved.map_err(|e| format!("{e:#}")));
-                // Why it was not saved is said by whoever asked.
-                return if failed { Ok(()) } else { said };
+                let (saved, said) = self.save_it(&mut recipe);
+                let _ = answer.send(saved);
+                return said;
             }
         };
         if let Some(still) = done.still.first() {
@@ -565,6 +818,8 @@ impl Worker {
 
 /// The window's side.
 struct Open {
+    path: PathBuf,
+    ended: Ended,
     ask: Sender<Ask>,
     told: Receiver<(u64, Told)>,
     asked: u64,
@@ -574,7 +829,8 @@ struct Open {
     stand: Option<Arc<Stand>>,
     /// `stand` was not looked at yet.
     fresh: bool,
-    refused: Option<String>,
+    /// The refusals, each with the number of its ask.
+    refused: Vec<(u64, String)>,
     repaint: Repaint,
 }
 
@@ -593,16 +849,90 @@ pub(crate) struct HistoryLink {
     later: BTreeMap<&'static str, Signer>,
     /// What the opening finds, while the photograph is loaded.
     opened: Option<Receiver<Opened>>,
+    /// What the window showed before the running command of an agent.
+    before: Option<DevelopmentRecipe>,
+    /// What the window showed before each of the person's edits that the history has
+    /// not answered yet, with the number of its ask. If the history closes, they are
+    /// the list of undo without one.
+    unanswered: Vec<(u64, DevelopmentRecipe)>,
+    /// The region that such a command selected, to be selected when it stands.
+    select: Option<String>,
+    /// Another file lies under the photograph's name: when the history was last
+    /// looked at, and what it was then. The bench may say that it belongs.
+    stranger: Option<(Instant, Stat)>,
+    /// The person said so. It is written when the photograph is opened again.
+    pub(super) belongs: bool,
+    /// The picture that was loaded.
+    picture: Option<Whose>,
+    /// Photographs that were left, whose threads still work.
+    leaving: Vec<Leaving>,
 }
 
 impl HistoryLink {
     /// The same setting, for the next photograph.
-    pub fn next(&self) -> Self {
+    pub fn next(&mut self) -> Self {
         Self {
             on: self.on,
             signer: self.signer.clone(),
+            leaving: std::mem::take(&mut self.leaving),
+            belongs: std::mem::take(&mut self.belongs),
             ..Self::default()
         }
+    }
+
+    pub(super) fn is_leaving(&self, path: &Path) -> bool {
+        self.leaving.iter().any(|l| l.path == path)
+    }
+
+    /// The window showed this before the step that was just asked.
+    pub(super) fn shown_before(&mut self, before: DevelopmentRecipe) {
+        if self.signer.is_some() {
+            self.before.get_or_insert(before);
+        } else {
+            self.unanswered.push((self.asked(), before));
+        }
+    }
+
+    /// For the loader of `path`: what it has to wait for first.
+    pub(super) fn before_opening(&self, path: &Path) -> Before {
+        let last = self.leaving.iter().rev().find(|l| l.path == path);
+        Before(last.map(|l| l.ended.clone()))
+    }
+
+    /// How many asks were made: a later look at [`Self::answer`] names those
+    /// after it.
+    pub(crate) fn asked(&self) -> u64 {
+        self.open.as_ref().map_or(0, |o| o.asked)
+    }
+
+    /// Something of an agent's or of another program's stands, and is not shown.
+    pub(crate) fn is_behind(&self) -> bool {
+        self.open.as_ref().is_some_and(|o| o.fresh) || self.wants_another_picture()
+    }
+
+    /// The steps ask for another master than the one that was loaded.
+    fn wants_another_picture(&self) -> bool {
+        let stand = self.stand();
+        stand.is_some_and(|s| s.picture != self.picture)
+    }
+
+    /// May the person say that this is the photograph, merged again?
+    pub(crate) fn may_belong(&self) -> bool {
+        self.stranger.is_some()
+    }
+
+    /// What came of the asks after `from`, up to `to`; `None` while that is not
+    /// known, or not shown though no hand is at a slider.
+    pub(crate) fn answer(&self, from: u64, to: u64, busy: bool) -> Option<Result<(), String>> {
+        let Some(open) = &self.open else {
+            let why = self.why_not.as_deref().unwrap_or("the photograph was left");
+            return Some(Err(format!("Nothing was changed: {why}")));
+        };
+        if open.answered < to || (open.fresh && open.answered == open.asked && !busy) {
+            return None;
+        }
+        let refused = open.refused.iter().find(|(n, _)| *n > from && *n <= to);
+        Some(refused.map_or(Ok(()), |(_, why)| Err(why.clone())))
     }
 
     /// Where the loading of a photograph sends what it found; `None` while the
@@ -643,7 +973,7 @@ impl HistoryLink {
 
     /// That work comes in. What it changes is signed by whoever began it, up to
     /// [`EditorState::work_came_in`].
-    pub fn work_ends(&mut self, what: &'static str) {
+    fn work_ends(&mut self, what: &'static str) {
         self.signer = self.later.remove(what);
     }
 
@@ -664,6 +994,7 @@ impl HistoryLink {
             "steps_in_all": all.len(),
             "last": stand.map(|s| s.last.0), "check": stand.map(|s| s.last.1.as_str()),
             "noticed": stand.map(|s| s.noticed.as_slice()).unwrap_or_default(),
+            "of_the_picture": stand.and_then(|s| s.of_the_picture.as_deref()),
             "beyond_the_limit": stand.map(|s| s.beyond.as_slice()).unwrap_or_default(),
         })
     }
@@ -718,7 +1049,7 @@ impl HistoryLink {
     /// answered yet. The file holds what the steps give, and nothing between.
     pub(super) fn waits_to_save(&self, at_a_slider: bool) -> bool {
         let open = self.open.as_ref();
-        open.is_some_and(|o| at_a_slider || o.answered < o.asked)
+        open.is_some_and(|o| at_a_slider || o.fresh || o.answered < o.asked)
     }
 
     /// Save through the thread, after everything that was asked before.
@@ -732,7 +1063,7 @@ impl HistoryLink {
     }
 
     /// The photograph is loaded: its thread begins, if it has one.
-    pub(super) fn begin(&mut self, save: Saver) {
+    pub(super) fn begin(&mut self, path: PathBuf, save: Saver) {
         let found = self.opened.take().and_then(|o| o.try_recv().ok());
         let start = match found {
             None => return,
@@ -741,11 +1072,18 @@ impl HistoryLink {
                 self.why_not = Some(why);
                 return;
             }
+            Some(Opened::AnotherFile(why)) => {
+                self.why_not = Some(why);
+                self.stranger = Some((Instant::now(), history_stat(&path)));
+                return;
+            }
         };
+        self.picture.clone_from(&start.picture);
         let stand = start.stand.clone();
         let (ask, asks) = mpsc::channel();
         let (tell, told) = mpsc::channel();
         let repaint = Repaint::default();
+        let ended = Ended::default();
         let worker = Worker {
             start,
             history: None,
@@ -756,6 +1094,9 @@ impl HistoryLink {
             tell,
             repaint: Arc::clone(&repaint),
             answered: 0,
+            agents: Vec::new(),
+            unheard: Default::default(),
+            _ended: RaisedAtTheEnd(ended.clone()),
         };
         let spawned = std::thread::Builder::new()
             .name("strehl-edit-history".into())
@@ -763,6 +1104,8 @@ impl HistoryLink {
         match spawned {
             Ok(_) => {
                 self.open = Some(Open {
+                    path,
+                    ended,
                     ask,
                     told,
                     asked: 0,
@@ -770,7 +1113,7 @@ impl HistoryLink {
                     own: false,
                     stand,
                     fresh: false,
-                    refused: None,
+                    refused: Vec::new(),
                     repaint,
                 });
             }
@@ -790,14 +1133,15 @@ impl EditorState {
     /// The photograph has arrived. Edits kept from a save that failed are shown
     /// instead of what the history says: they are a step of the person's.
     pub(super) fn begin_history(&mut self, kept: bool) {
-        let Some(path) = self.path.as_deref().map(recipe_path) else {
+        let Some(photograph) = self.path.clone() else {
             return;
         };
+        let path = recipe_path(&photograph);
         let bases = Arc::clone(&self.spot_bases);
         let unread = Arc::clone(&self.unread_files);
-        self.history.begin(Box::new(move |recipe| {
-            save_recipe_for(&bases, &unread, &path, recipe)
-        }));
+        let save =
+            move |recipe: &DevelopmentRecipe| save_recipe_for(&bases, &unread, &path, recipe);
+        self.history.begin(photograph, Box::new(save));
         if kept {
             let recipe = self.recipe.clone();
             self.history
@@ -811,6 +1155,9 @@ impl EditorState {
             return;
         };
         open.answered = answered;
+        if !matches!(told, Told::Closed(..)) {
+            self.history.unanswered.retain(|(n, _)| *n > answered);
+        }
         match told {
             Told::Stands(stand) => {
                 open.own &= open.answered < open.asked;
@@ -821,14 +1168,25 @@ impl EditorState {
                 open.own &= open.answered < open.asked;
                 open.fresh |= stand.is_some();
                 open.stand = stand.or(open.stand.take());
-                open.refused = Some(why.clone());
+                open.refused.push((answered, why.clone()));
+                let old = open.refused.len().saturating_sub(16);
+                open.refused.drain(..old);
                 self.history.note = Some(why);
             }
             Told::Note(note) => self.history.note = Some(note),
             Told::Nothing => {}
-            Told::Closed(why) => {
+            Told::Closed(why, another_file) => {
+                if another_file {
+                    self.history.stranger = Some((Instant::now(), history_stat(&open.path)));
+                }
                 self.history.open = None;
                 self.history.why_not = Some(why);
+                // The edits that met the damage are shown and saved. Without this
+                // nothing would take them back.
+                let kept = std::mem::take(&mut self.history.unanswered);
+                self.undo.extend(kept.into_iter().map(|(_, before)| before));
+                self.undo.drain(..self.undo.len().saturating_sub(64));
+                self.redo.clear();
                 // The window's order of undo asks again, and finds nothing here.
                 self.history_revision = self.history_revision.wrapping_add(1);
             }
@@ -848,6 +1206,73 @@ impl EditorState {
             self.hear(told);
         }
         self.show_what_stands();
+    }
+
+    /// No export from here of a picture that carries marks: the record beside it
+    /// says them. The master of an earlier merge is asked for its own, and the
+    /// history is too: a render may have written over the record since.
+    pub(crate) fn refuse_without_marks(&self) -> anyhow::Result<()> {
+        let Some(photo) = &self.path else {
+            return Ok(());
+        };
+        let source = self.loaded.as_ref().map(|loaded| &loaded.source);
+        let earlier = source
+            .filter(|file| self.history.on && *file != photo && !file.ends_with("master.tiff"));
+        let Some(earlier) = earlier else {
+            return strehl_cli::recipe_run::refuse_without_marks(photo);
+        };
+        strehl_cli::recipe_run::refuse_without_marks(earlier)?;
+        let stand = self.history.stand();
+        let marks = stand.map(|s| s.marks_of_the_picture.join(", "));
+        let marks = marks.unwrap_or_default();
+        anyhow::ensure!(
+            marks.is_empty(),
+            "This photograph is on the master of an earlier merge, {}, which is marked {marks} in \
+             its history. An export from here would lose that",
+            earlier.file_name().unwrap_or_default().to_string_lossy()
+        );
+        Ok(())
+    }
+
+    /// The person says that this is the same photograph, merged again. The new
+    /// master becomes a step, in the thread that opens it.
+    pub(crate) fn belongs_here(&mut self) {
+        self.history.belongs = true;
+        self.open_again();
+    }
+
+    /// Open the photograph anew, where its master changed: another one is asked for
+    /// by its steps, or somebody has said that the new one belongs to it. Not while
+    /// a hand is at work, and not while something is on its way to the history.
+    pub(crate) fn follow_the_master(&mut self, ctx: &egui::Context) {
+        let busy = self.pending_edit.is_some() || self.drag.is_some() || self.loaded.is_none();
+        if busy || self.loading.is_some() || self.exporting.is_some() {
+            return;
+        }
+        let another = match (&self.history.open, &mut self.history.stranger) {
+            (Some(open), _) => {
+                !open.fresh && open.answered == open.asked && self.history.wants_another_picture()
+            }
+            (None, Some((looked, stat))) => {
+                ctx.request_repaint_after(LOOK);
+                if looked.elapsed() < LOOK {
+                    return;
+                }
+                *looked = Instant::now();
+                self.path.as_deref().map(history_stat) != Some(*stat)
+            }
+            _ => false,
+        };
+        if another {
+            self.open_again();
+        }
+    }
+
+    fn open_again(&mut self) {
+        if let Some(path) = self.path.clone() {
+            self.reset_document();
+            self.open(path);
+        }
     }
 
     /// Show the last stand, once nothing of this window's is on its way and no
@@ -870,14 +1295,131 @@ impl EditorState {
             self.changed();
             self.reconcile_selection();
         }
+        // An agent's command selected what it made, and that is here now.
+        let made = self.history.select.take();
+        self.selected = self.selected.take().or(made);
+        self.reconcile_selection();
+    }
+
+    /// Nothing is on its way to the history, of this photograph or of one that
+    /// was left, and what stands is shown and saved. If not, this hurries it.
+    pub(crate) fn history_rests(&mut self) -> bool {
+        if self.history.is_open() {
+            self.commit_edit();
+            let unsaved = !self.save_failed
+                && self.changed.is_some()
+                && self.saved_revision != Some(self.revision);
+            if self.saving.is_some() || unsaved || self.history.waits_to_save(false) {
+                let due = Instant::now().checked_sub(Duration::from_secs(1));
+                self.changed = self.changed.and(due);
+                return false;
+            }
+        }
+        self.history.leaving.is_empty()
+    }
+
+    /// The photograph is left: its thread does what was asked, saves and ends, and
+    /// the window goes on at once. `false` if it has no such thread.
+    pub(super) fn leave_history(&mut self) -> bool {
+        if !self.history.is_open() {
+            return false;
+        }
+        self.commit_edit();
+        while let Some(told) = self
+            .history
+            .open
+            .as_ref()
+            .and_then(|o| o.told.try_recv().ok())
+        {
+            self.hear(told);
+        }
+        let unsaved = self.loaded.is_some()
+            && (self.saved_revision != Some(self.revision) || self.history.waits_to_save(false));
+        let Some(open) = self.history.open.take() else {
+            return false; // it had closed: the window saves, as without a history
+        };
+        // A save that is on its way comes before this in the thread's order.
+        self.saving = None;
+        let (answer, left) = mpsc::channel();
+        let ask = Ask::Leave {
+            recipe: Box::new(self.recipe.clone()),
+            unsaved,
+            answer,
+        };
+        if open.ask.send(ask).is_err() {
+            return false;
+        }
+        self.history.leaving.push(Leaving {
+            path: open.path,
+            shown: Box::new(self.recipe.clone()),
+            left,
+            ended: open.ended,
+        });
+        true
+    }
+
+    /// What became of the photographs that were left; `most` is how long to wait
+    /// for each. Edits that could not be saved are kept, as after any failed save.
+    pub(super) fn poll_left(&mut self, most: Duration) -> anyhow::Result<()> {
+        let mut failed = None;
+        for one in std::mem::take(&mut self.history.leaving) {
+            let left = match one.left.recv_timeout(most) {
+                Ok(left) => left,
+                Err(RecvTimeoutError::Timeout) => {
+                    self.history.leaving.push(one);
+                    continue;
+                }
+                Err(RecvTimeoutError::Disconnected) => Left {
+                    recipe: one.shown,
+                    saved: Err(format!("the thread of {} ended", one.path.display())),
+                    refused: Vec::new(),
+                },
+            };
+            if let Some(why) = left.refused.first() {
+                self.error = Some(format!("The history of the last photograph: {why}"));
+            }
+            match left.saved {
+                Ok(()) => self.forget_recovery(&one.path),
+                Err(why) => {
+                    self.recovered_from_disk.remove(&one.path);
+                    self.recoveries.insert(one.path, *left.recipe);
+                    let kept = self.persist_recoveries();
+                    failed = Some(match kept {
+                        Ok(()) => why,
+                        Err(also) => format!("{why}. Recovery backup also failed: {also:#}"),
+                    });
+                }
+            }
+        }
+        failed.map_or(Ok(()), |why| Err(anyhow::anyhow!(why)))
+    }
+
+    /// The program ends, and the open photograph is saved.
+    pub(super) fn say_what_is_saved(&self) {
+        if let Some(open) = &self.history.open {
+            let (answer, said) = mpsc::channel();
+            let _ = open.ask.send(Ask::SayWhatIsSaved(answer));
+            let _ = said.recv_timeout(CLOSE_WAITS);
+        }
+    }
+
+    /// For the end of the program: the threads of photographs that were left.
+    pub(super) fn wait_for_the_left(&mut self) -> anyhow::Result<()> {
+        self.poll_left(CLOSE_WAITS)?;
+        anyhow::ensure!(
+            self.history.leaving.is_empty(),
+            "another program holds the history of a photograph that was left"
+        );
+        Ok(())
     }
 
     /// Wait until all that was asked is answered, and show it. An error says
-    /// what was refused, or that it still goes on.
+    /// what was refused, or that it still goes on. Only where the program ends,
+    /// and in tests: no frame waits.
     pub(crate) fn settle_history(&mut self, most: Duration) -> anyhow::Result<()> {
         let until = Instant::now() + most;
         if let Some(open) = &mut self.history.open {
-            open.refused = None;
+            open.refused.clear();
         }
         while let Some(open) = self.history.open.as_ref().filter(|o| o.answered < o.asked) {
             let left = until.saturating_duration_since(Instant::now());
@@ -896,8 +1438,8 @@ impl EditorState {
             }
         }
         self.show_what_stands();
-        let refused = self.history.open.as_mut().and_then(|o| o.refused.take());
-        refused.map_or(Ok(()), |why| Err(anyhow::anyhow!(why)))
+        let refused = self.history.open.as_mut().and_then(|o| o.refused.pop());
+        refused.map_or(Ok(()), |(_, why)| Err(anyhow::anyhow!(why)))
     }
 
     /// Save the settings as they stand and wait for it: through the thread while
@@ -924,11 +1466,34 @@ impl EditorState {
         }
     }
 
-    /// Sign what the running command changes, and nothing after it.
-    pub(crate) fn work_came_in(&mut self) {
+    /// Work that began earlier ends: what a hand had begun is the hand's, and what
+    /// comes now is signed by whoever began that work.
+    pub(crate) fn work_ends(&mut self, what: &'static str) {
         if self.history.on {
             self.commit_edit();
-            self.history.signer = None;
+        }
+        self.history.work_ends(what);
+    }
+
+    /// Sign what the running command changes, and nothing after it. An agent's
+    /// step is shown when it stands; until then a hand goes on from what it saw.
+    pub(crate) fn work_came_in(&mut self) {
+        if !self.history.on {
+            return;
+        }
+        self.commit_edit();
+        self.history.signer = None;
+        if let Some(before) = self.history.before.take() {
+            let made = self.selected.clone();
+            self.recipe = before;
+            self.changed();
+            self.reconcile_selection();
+            if made != self.selected {
+                self.history.select = made;
+            }
+            if let Some(open) = &self.history.open {
+                let _ = open.ask.send(Ask::Back);
+            }
         }
     }
 

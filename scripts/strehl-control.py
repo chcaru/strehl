@@ -248,6 +248,8 @@ def screenshot(args):
         command += ["--output-dir", str(args.output_dir.resolve())]
     if args.size is not None:
         command += ["--size", args.size]
+    if args.agent_session_out is not None:
+        command += ["--agent", "--agent-session-out", str(args.agent_session_out.resolve())]
     if args.frame_trace is not None:
         command += ["--input-script", str(args.input_script.resolve(strict=True)),
                     "--frame-trace", str(args.frame_trace.resolve())]
@@ -444,6 +446,8 @@ def parser():
                          help="Develop: crop and straighten out: open, head, other-head (that end of the "
                               "outline turned up) or turning=DEG (as while the photograph is turned)")
     capture.add_argument("--png", required=True, type=Path, help="fresh PNG output path")
+    capture.add_argument("--agent-session-out", type=Path,
+                         help="publish a session here, so that commands can be sent while an input script plays")
     capture.add_argument("--metadata", action="store_true", help="open the native camera metadata panel")
     capture.add_argument("--output-dir", type=Path, help="generated results and metadata reports")
     capture.add_argument("--catalog", type=Path, help="isolated catalog (default: PNG path with .projects.json)")

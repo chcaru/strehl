@@ -1,6 +1,7 @@
 //! An agent's command on a photograph with a history (build step P2, part b):
 //! it is signed, and it is told what came of it.
 use super::*;
+use crate::agent_interface::{AgentReply, IncomingRequest};
 use crate::edit_workspace::history::{AGENT_WAITS, Signer};
 use strehl_edit::history::Author;
 
@@ -28,10 +29,7 @@ impl StrehlApp {
                  undo and redo are the person's alone. Nothing was done. {why}"
             ));
         }
-        let exports = matches!(
-            command,
-            AgentCommand::Export { .. } | AgentCommand::ExportTickedPresets {}
-        );
+        let exports = exports(command);
         if let Some(why) = history
             .offers_nothing(self.editor.path.as_deref())
             .filter(|_| exports)
@@ -40,6 +38,13 @@ impl StrehlApp {
                 "The person may have set a limit in this photograph's history, and it cannot \
                  be read. Nothing was exported. {why}"
             ));
+        }
+        if exports && history.stand().is_some_and(|s| s.picture_gone) {
+            return Err(
+                "A step of the merge is taken back, and the master before it is gone: the picture \
+                 is not what the steps say. Nothing was exported"
+                    .into(),
+            );
         }
         let beyond = history.stand().map(|s| s.beyond.as_slice());
         if let Some(beyond) = beyond.filter(|b| exports && !b.is_empty()) {
@@ -57,16 +62,109 @@ impl StrehlApp {
         })
     }
 
-    /// The command has run: its step is signed and on disk, or the picture is
-    /// back at what stands and the refusal is its answer.
-    pub(in crate::app) fn answered_by_the_history(
-        &mut self,
-        result: anyhow::Result<Value>,
-    ) -> anyhow::Result<Value> {
-        self.editor.work_came_in();
-        let told = self.editor.settle_history(AGENT_WAITS);
-        let data = result?;
-        told?;
-        Ok(data)
+    /// The next request to run now. While a command waits for the history, and
+    /// while an export waits for what stands to be shown, those that only read are
+    /// answered and the others keep their order.
+    pub(in crate::app) fn next_agent_request(&mut self) -> Option<IncomingRequest> {
+        let waits = self.agent.waits.is_some();
+        while !waits && let Some(held) = self.agent.held.pop_front() {
+            if !held.is_expired() {
+                return Some(held);
+            }
+            held.reply(AgentReply::error(
+                "The commands before this one took too long. Nothing was done; look again",
+            ));
+        }
+        loop {
+            let next = self.agent.bridge.as_ref()?.try_next()?;
+            if !waits || next.request.command.is_read_only() {
+                return Some(next);
+            }
+            self.agent.held.push_back(next);
+        }
     }
+
+    /// An export waits, for at most as long as a command, until what an agent did
+    /// before is in the picture. `None`: it waits, and comes again.
+    pub(in crate::app) fn export_when_shown(
+        &mut self,
+        incoming: IncomingRequest,
+    ) -> Option<IncomingRequest> {
+        let exports = exports(&incoming.request.command);
+        // A step of the merge opens the photograph again, on another master.
+        let behind = self.editor.history.is_behind() || self.editor.loading.is_some();
+        if !exports || !behind {
+            self.agent.export_since = None;
+            return Some(incoming);
+        }
+        let since = *self.agent.export_since.get_or_insert_with(Instant::now);
+        if since.elapsed() < AGENT_WAITS && !incoming.is_expired() {
+            self.agent.held.push_front(incoming);
+            return None;
+        }
+        self.agent.export_since = None;
+        incoming.reply(AgentReply::error(
+            "A hand is at work on this photograph, and the last steps are not in the picture \
+             yet. Nothing was exported; look again",
+        ));
+        None
+    }
+
+    /// The command has run. What it changed is signed and asked of the history,
+    /// and its answer comes in a later frame.
+    pub(in crate::app) fn waits_for_the_history(&mut self, from: u64) -> Option<(u64, u64)> {
+        self.editor.work_came_in();
+        let to = self.editor.history.asked();
+        (to > from).then_some((from, to))
+    }
+
+    /// What came of a command: its step is on disk, or a refusal is its answer.
+    /// `None` while nobody knows.
+    pub(in crate::app) fn answered_by_the_history(
+        &self,
+        (from, to): (u64, u64),
+        since: Instant,
+    ) -> Option<Result<(), String>> {
+        let busy = self.editor.pending_edit.is_some() || self.editor.drag.is_some();
+        let told = self.editor.history.answer(from, to, busy);
+        told.or_else(|| {
+            (since.elapsed() > AGENT_WAITS).then(|| {
+                Err(
+                    "The history file is busy, and this still waits for it. Take a fresh \
+                     snapshot to see what came of it"
+                        .into(),
+                )
+            })
+        })
+    }
+
+    /// Answer the command that waited, once it is known what came of it.
+    pub(in crate::app) fn answer_the_waiting(&mut self, ctx: &egui::Context) {
+        let Some(waiting) = self.agent.waits.take() else {
+            return;
+        };
+        match self.answered_by_the_history(waiting.asks, waiting.since) {
+            None => self.agent.waits = Some(waiting),
+            Some(told) => {
+                let result = told.map_err(anyhow::Error::msg).map(|()| waiting.data);
+                self.agent_reply(ctx, waiting.incoming, waiting.description, true, result);
+            }
+        }
+    }
+}
+
+/// A command that waits for the history's answer.
+pub(in crate::app) struct Waiting {
+    pub incoming: IncomingRequest,
+    pub description: String,
+    pub data: Value,
+    pub asks: (u64, u64),
+    pub since: Instant,
+}
+
+fn exports(command: &AgentCommand) -> bool {
+    matches!(
+        command,
+        AgentCommand::Export { .. } | AgentCommand::ExportTickedPresets {}
+    )
 }

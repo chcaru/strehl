@@ -1085,7 +1085,13 @@ fn a_torn_line_costs_itself_and_a_strange_one_closes_the_book() {
             "{whole}{}\n",
             next.replace("\"do\":\"step\"", "\"do\":\"weave\"")
         ),
-        format!("{whole}{}\n", next.replace("\"do\"", "\"needs\":2,\"do\"")),
+        format!(
+            "{whole}{}\n",
+            next.replace(
+                "\"do\"",
+                &format!("\"needs\":{},\"do\"", HISTORY_FORMAT + 1)
+            )
+        ),
         format!("{whole}{{\"n\":13,\"hand\":\"person\"}}\n"),
         format!("{whole}half of something else"),
         "a file of another kind\n".into(),

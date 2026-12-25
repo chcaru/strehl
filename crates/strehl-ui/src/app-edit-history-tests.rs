@@ -5,8 +5,38 @@
 use super::*;
 use strehl_edit::history::{self, Author, History, Say, Take, history_path};
 
+#[path = "app-edit-history-merge-tests.rs"]
+mod merge;
 #[path = "app-edit-history-review-tests.rs"]
 mod review;
+#[path = "app-edit-history-waits-tests.rs"]
+mod waits;
+
+/// An agent's command as the window runs it, and frames until it is answered.
+fn command(
+    app: &mut StrehlApp,
+    ctx: &egui::Context,
+    author: &str,
+    why: Option<&str>,
+    command: crate::agent_interface::AgentCommand,
+) -> Result<serde_json::Value, String> {
+    app.editor.commit_edit();
+    let signer = app.agent_signs(&command, Some(author.into()), why.map(Into::into))?;
+    app.editor.history.signer = Some(signer);
+    let from = app.editor.history.asked();
+    let result = app.apply_agent_command(command);
+    let asks = app.waits_for_the_history(from);
+    let data = result.map_err(|e| format!("{e:#}"))?;
+    let since = std::time::Instant::now();
+    while let Some(asks) = asks {
+        app.poll_editing(ctx);
+        if let Some(told) = app.answered_by_the_history(asks, since) {
+            return told.map(|()| data);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(3));
+    }
+    Ok(data)
+}
 
 impl Photo {
     /// The desktop with its setting on.
@@ -402,14 +432,7 @@ fn an_agents_command_is_signed_told_and_undone_by_its_own() {
     };
     let refused = app.agent_signs(&set(1.0), None, None).unwrap_err();
     assert!(refused.contains("\"author\""), "{refused}");
-    let run = |app: &mut StrehlApp, command: C| {
-        app.editor.history.signer = Some(
-            app.agent_signs(&command, Some("night agent".into()), Some("darker".into()))
-                .unwrap(),
-        );
-        let result = app.apply_agent_command(command);
-        app.answered_by_the_history(result)
-    };
+    let run = |app: &mut StrehlApp, c: C| command(app, &ctx, "night agent", Some("darker"), c);
     run(&mut app, set(-9.0)).unwrap();
     let line = photo.history().lines().last().unwrap().clone();
     assert_eq!(
@@ -419,7 +442,7 @@ fn an_agents_command_is_signed_told_and_undone_by_its_own() {
     // Its undo takes its own, and then nothing of the person's.
     run(&mut app, C::Undo {}).unwrap();
     assert_eq!(app.editor.recipe.global.contrast, 20.0);
-    let none = run(&mut app, C::Undo {}).unwrap_err().to_string();
+    let none = run(&mut app, C::Undo {}).unwrap_err();
     assert!(none.contains("No step by night agent is on"), "{none}");
     assert_eq!(app.editor.recipe.global.exposure, -0.5);
     let mine = photo
@@ -445,7 +468,7 @@ fn an_agents_command_is_signed_told_and_undone_by_its_own() {
     history
         .hold(&me, Some(place), &[], &Say::default())
         .unwrap();
-    let held = run(&mut app, set(4.0)).unwrap_err().to_string();
+    let held = run(&mut app, set(4.0)).unwrap_err();
     assert!(held.contains("a place that the person holds"), "{held}");
     assert_eq!(app.editor.recipe.global.contrast, -9.0);
     // Beyond a limit it shows, and no agent exports it.
@@ -574,7 +597,7 @@ fn work_that_comes_in_later_is_signed_by_whoever_began_it() {
     app.editor.history.work_begins("preset");
     app.editor.work_came_in();
     hand(&mut app, &ctx, Exposure, -0.5);
-    app.editor.history.work_ends("preset");
+    app.editor.work_ends("preset");
     let mut recipe = app.editor.recipe.clone();
     recipe.global.tint = 3.0;
     app.editor.replace(recipe).unwrap();

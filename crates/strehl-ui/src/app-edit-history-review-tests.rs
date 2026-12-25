@@ -2,6 +2,48 @@
 //! was reviewed. They are the reviewer's probes (r1, r2, r3, r9, r10, r14), with
 //! what a mended window ought to say besides.
 use super::*;
+
+/// r6: the history breaks while the photograph is open and a hand works on.
+#[test]
+fn an_edit_that_meets_the_damage_can_be_taken_back() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Contrast, 3.0);
+    let text = std::fs::read_to_string(photo.history_file()).unwrap();
+    let spoilt = text.replacen("{\"n\":1", "{\"n\":one", 1);
+    std::fs::write(photo.history_file(), &spoilt).unwrap();
+    // Two edits, one after the other, before the thread has said a word.
+    for (field, value) in [(Exposure, -0.5), (Shadows, 7.0)] {
+        app.handle_develop_intents(vec![station::DevelopIntent::Adjust(field, value)], 1.0);
+        app.editor.commit_edit();
+    }
+    quiet(&mut app, &ctx);
+    assert!(!app.editor.history.is_open());
+    assert_eq!(app.editor.history_depths(), (2, 0));
+    app.editor.flush().unwrap();
+    let file = || {
+        history::read_settings(&photo.settings)
+            .unwrap()
+            .unwrap()
+            .global
+    };
+    assert_eq!((file().exposure, file().shadows), (-0.5, 7.0));
+    // Two keys take back those two. What the damaged file holds is not theirs.
+    for (exposure, shadows) in [(-0.5, 0.0), (made().global.exposure, 0.0)] {
+        assert!(app.can_undo_edit(false));
+        key_undo(&mut app, &ctx);
+        let now = &app.editor.recipe.global;
+        assert_eq!(
+            (now.exposure, now.shadows, now.contrast),
+            (exposure, shadows, 3.0)
+        );
+    }
+    assert!(!app.can_undo_edit(false));
+    app.editor.flush().unwrap();
+    assert_eq!(file().exposure, made().global.exposure);
+    let now = std::fs::read_to_string(photo.history_file()).unwrap();
+    assert_eq!(now, spoilt, "nothing is added to it");
+}
 use std::time::{Duration, Instant};
 
 fn person() -> Author {
@@ -9,19 +51,8 @@ fn person() -> Author {
 }
 
 /// An agent's command, as the control interface runs it.
-fn command(
-    app: &mut StrehlApp,
-    command: crate::agent_interface::AgentCommand,
-) -> Result<serde_json::Value, String> {
-    app.editor.commit_edit();
-    app.editor.history.signer = Some(app.agent_signs(&command, Some("agent r".into()), None)?);
-    let result = app.apply_agent_command(command);
-    app.answered_by_the_history(result)
-        .map_err(|e| format!("{e:#}"))
-}
-
 /// Open again with the setting on, whatever the history is worth.
-fn open_on(photo: &Photo, ctx: &egui::Context) -> StrehlApp {
+pub(super) fn open_on(photo: &Photo, ctx: &egui::Context) -> StrehlApp {
     let mut app = photo.open(ctx);
     app.editor = Default::default();
     app.editor.history.on = true;
@@ -62,7 +93,7 @@ fn r1_an_agents_undo_with_a_damaged_history() {
         crate::agent_interface::AgentCommand::Undo {},
         crate::agent_interface::AgentCommand::Redo {},
     ]
-    .map(|c| command(&mut app, c));
+    .map(|c| command(&mut app, &ctx, "agent r", None, c));
     assert_eq!(
         app.editor.recipe.global.exposure, 1.0,
         "the agent took back the person's step"
@@ -132,7 +163,7 @@ fn r9_an_agents_first_step_on_the_ground_key() {
     key.enabled = false;
     recipe.backdrop = Some(key);
     let set = crate::agent_interface::AgentCommand::SetDevelop { recipe };
-    let said = command(&mut app, set);
+    let said = command(&mut app, &ctx, "agent r", None, set);
     // The window showed the key, so the agent has seen it, and its step stands.
     let done = app.editor.recipe.backdrop.is_some_and(|b| !b.enabled);
     assert!(done, "nothing was done, and the agent was told {said:?}");
@@ -155,7 +186,7 @@ fn r10_a_step_set_aside_is_told_as_done() {
         },
         region_id: None,
     };
-    let said = command(&mut app, set);
+    let said = command(&mut app, &ctx, "agent r", None, set);
     let said = said.expect_err("it was told that it was done");
     assert!(said.contains("switched off"), "{said}");
     assert_eq!(app.editor.recipe.global.exposure, -0.5);
@@ -199,5 +230,63 @@ fn a_test_reads_no_real_capture_settings() {
     for app in [photo.open(&ctx), photo.open_with_history(&ctx)] {
         let settings = app.capture.settings_path();
         assert!(settings.starts_with(photo.dir.path()), "{settings:?}");
+    }
+}
+
+/// The row's reason is cut where the row ends. Pointing at the row gives it whole,
+/// and says what the switch will do; so does pointing at the switch.
+#[test]
+fn pointing_at_a_step_gives_the_whole_reason_and_what_the_switch_does() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    ctx.style_mut(|s| {
+        s.interaction.tooltip_delay = 0.0;
+        s.interaction.show_tooltips_only_when_still = false;
+    });
+    let why = "the legs were lost in the ground at the left, and so was the last of the hair \
+               on the wing cases, where the light falls off to the side of the stand";
+    let mut history = History::begin(&photo.settings, &made()).unwrap();
+    let mut after = history.settings(0).unwrap();
+    after.global.tint = 9.0;
+    let say = Say {
+        why: why.into(),
+        ..Say::default()
+    };
+    let by = Author::agent("night agent");
+    let step = history.step(&by, &after, &say).unwrap().lines[0];
+    let mut app = photo.open_with_history(&ctx);
+    let mut point = |at: egui::Pos2| {
+        let (mut texts, mut switch) = (Vec::new(), egui::Rect::NOTHING);
+        for _ in 0..4 {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(360.0, 600.0),
+                )),
+                events: vec![egui::Event::PointerMoved(at)],
+                ..Default::default()
+            };
+            let out = ctx.run(input, |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    switch = app.develop_history(ui)[0];
+                });
+            });
+            texts.clear();
+            for shape in &out.shapes {
+                if let egui::Shape::Text(text) = &shape.shape {
+                    texts.push(text.galley.job.text.clone());
+                }
+            }
+        }
+        (texts.join("|"), switch)
+    };
+    let (_, switch) = point(egui::pos2(350.0, 590.0));
+    let does = format!("Click: step {step} is taken back. Every other step stays.");
+    for at in [
+        switch.center(),
+        switch.right_center() + egui::vec2(90.0, 0.0),
+    ] {
+        let (said, _) = point(at);
+        assert!(said.contains(&format!("Why: {why}")), "{at}: {said}");
+        assert!(said.contains(&does), "{at}: {said}");
     }
 }

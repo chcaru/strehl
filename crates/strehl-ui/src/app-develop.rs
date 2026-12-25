@@ -1953,9 +1953,7 @@ impl StrehlApp {
             "An export batch is already running"
         );
         self.editor.refuse_unread_settings("not exported")?;
-        if let Some(photo) = &self.editor.path {
-            strehl_cli::recipe_run::refuse_without_marks(photo)?;
-        }
+        self.editor.refuse_without_marks()?;
         if let Some(blocker) = self.develop_export_blocker() {
             anyhow::bail!(blocker);
         }

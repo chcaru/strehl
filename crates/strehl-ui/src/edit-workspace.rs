@@ -398,13 +398,20 @@ impl EditorState {
         self.replace(recipe)
     }
     pub fn reset_document(&mut self) {
+        let left = self.leave_history();
+        let saved = if left {
+            self.flush_recoveries()
+        } else {
+            self.flush_here()
+        };
         let history = self.history.next();
-        let error = self
-            .flush()
+        let error = saved
             .err()
             .map(|error| format!("Saving previous photo edits: {error:#}"));
         if error.is_some() {
-            self.retain_current_recipe();
+            if !left {
+                self.retain_current_recipe();
+            }
             let _ = self.persist_recoveries();
         }
         let recoveries = std::mem::take(&mut self.recoveries);
@@ -449,6 +456,15 @@ impl EditorState {
     /// worker; waiting here prevents an older write racing the final recipe.
     pub fn flush(&mut self) -> anyhow::Result<()> {
         self.finish_history();
+        let here = self.flush_here();
+        self.say_what_is_saved();
+        self.wait_for_the_left()?;
+        here
+    }
+
+    /// The same for the open photograph alone, where the program goes on: nobody
+    /// waits for the history of another one.
+    pub(super) fn flush_here(&mut self) -> anyhow::Result<()> {
         if let Some(task) = self.saving.take() {
             let result = task
                 .receiver
@@ -472,11 +488,29 @@ impl EditorState {
             self.forget_recovery(&path);
             self.clear_save_error();
         }
+        self.flush_recoveries()
+    }
+
+    /// The person asks for another try. With a history its thread saves, and no
+    /// frame waits for it.
+    fn save_again(&mut self) -> anyhow::Result<()> {
+        if !self.history.is_open() {
+            return self.flush_here();
+        }
+        self.save_failed = false;
+        self.history_rests();
+        self.flush_recoveries()
+    }
+
+    /// Edits kept from saves that failed are tried again, but for a photograph
+    /// that its own thread saves just now.
+    fn flush_recoveries(&mut self) -> anyhow::Result<()> {
         let mut failed = None;
         let paths = self
             .recoveries
             .keys()
             .filter(|path| !self.recovered_from_disk.contains(*path))
+            .filter(|path| !self.history.is_leaving(path))
             .cloned()
             .collect::<Vec<_>>();
         for path in paths {
@@ -545,7 +579,7 @@ impl EditorState {
         }
         ui.horizontal(|ui| {
             if ui.button("Retry saving").clicked() {
-                match self.flush() {
+                match self.save_again() {
                     Ok(()) => self.error = None,
                     Err(error) => self.error = Some(format!("Saving retained edits: {error:#}")),
                 }
@@ -573,13 +607,33 @@ impl EditorState {
         self.path = Some(path.clone());
         let robust = !self.ground_largest_only;
         let found = self.history.expects();
-        self.loading = Some(spawn_task("strehl-edit-load", move |_| {
+        let before = self.history.before_opening(&path);
+        let belongs = std::mem::take(&mut self.history.belongs);
+        self.loading = Some(spawn_task("strehl-edit-load", move |cancelled| {
+            before.wait(&cancelled)?;
             let master = path.parent().unwrap_or(Path::new(".")).join("master.tiff");
-            let source = if master.is_file() {
+            let mut source = if master.is_file() {
                 master
             } else {
                 path.clone()
             };
+            let mut warnings = Vec::new();
+            let mut picture = history::Picture::default();
+            if found.is_some() {
+                picture = history::picture_of(&recipe_path(&path), belongs);
+            }
+            let earlier = picture.file.take().and_then(|file| {
+                let size = |file: &Path| image::image_dimensions(file).ok();
+                let fits = size(&file).is_some() && size(&file) == size(&path);
+                if !fits {
+                    warnings.push(format!(
+                        "The master before the last merge, {}, has another size, so the picture stays that of the last",
+                        file.file_name().unwrap_or_default().to_string_lossy()
+                    ));
+                }
+                fits.then_some(file)
+            });
+            source = earlier.unwrap_or(source);
             let image = Arc::new(strehl_edit::load_tiff(&source)?);
             if source != path {
                 let dimensions = image::ImageReader::open(&path)?
@@ -595,7 +649,6 @@ impl EditorState {
             let preview = Arc::new(image.preview(1600));
             let fallback = image.baked_recipe.clone().unwrap_or_default();
             let sidecar = recipe_path(&path);
-            let mut warnings = Vec::new();
             let mut edits_read = false;
             let mut edits_unread = None;
             let mut edits_basis = SpotsBasis::Unknown;
@@ -655,7 +708,7 @@ impl EditorState {
                 let _ = found.send(if held || spots.edits_unread.is_some() {
                     history::Opened::Without(history::UNREAD.into())
                 } else {
-                    history::opening(&sidecar, edits_read, seeded, &mut recipe)
+                    history::opening(&sidecar, edits_read, seeded, &mut recipe, picture)
                 });
             }
             Ok(LoadedPhoto {
@@ -964,6 +1017,9 @@ impl EditorState {
         self.poll_magic(ctx);
         self.poll_ground();
         self.poll_outline();
+        if let Err(error) = self.poll_left(Duration::ZERO) {
+            self.error = Some(format!("Saving previous photo edits: {error:#}"));
+        }
         if let Some(result) = self
             .preset
             .as_ref()
@@ -975,7 +1031,7 @@ impl EditorState {
             } else {
                 match result {
                     Ok(import) => {
-                        self.history.work_ends("preset file");
+                        self.work_ends("preset file");
                         if let Err(error) = self.apply_preset(import) {
                             self.error = Some(error.to_string());
                         }
@@ -1291,6 +1347,7 @@ impl EditorState {
         {
             if self.history.is_open() {
                 self.history.step(&self.recipe, "");
+                self.history.shown_before(before);
                 // An agent's step takes no turn in the window's order of undo.
                 if self.history.signer.is_none() {
                     self.history_revision = self.history_revision.wrapping_add(1);
@@ -1438,9 +1495,7 @@ impl EditorState {
         self.refuse_unread_settings("not exported")?;
         settings.validate()?;
         // A master made by recipe carries marks, which only `strehl develop` writes beside a picture yet.
-        if let Some(photo) = &self.path {
-            strehl_cli::recipe_run::refuse_without_marks(photo)?;
-        }
+        self.refuse_without_marks()?;
         anyhow::ensure!(self.exporting.is_none(), "An export is already running");
         anyhow::ensure!(
             !path.exists(),

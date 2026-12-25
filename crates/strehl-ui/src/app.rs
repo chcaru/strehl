@@ -701,7 +701,7 @@ impl StrehlApp {
             owner.output.is_file(),
             "This photograph is no longer at its saved location"
         );
-        self.editor.ensure_saved_on_close()?;
+        self.editor.ensure_saved_on_leaving()?;
         if let Some(directory) = &owner.run {
             let mut run = self
                 .catalog

@@ -184,6 +184,15 @@ def record(S, settings=None, *, name='', why='', kind=None, what=None, marks=(),
     return Done(got, S)
 
 
+def merged_again(S, *, name='', why=''):
+    """This photograph was merged again in its own place: the new master is a step, and every earlier step stands. The
+    step names the picture and its recipe by what is in them, from the .made.toml and .recipe.toml that a render by a
+    recipe leaves beside its picture. Without that record only the person says that it is the same photograph, in
+    the desktop. undo(S, step=its number) goes back to the master before, if that file is still in the folder under
+    another name; the answer says so, or that it is gone."""
+    return Done(_ask(S, 'merged again', **_named(S, name, why)), S)
+
+
 def tried(S, what, *, name='', why='', kind='try', marks=(), reaches=None, files=()):
     """Something that was made and looked at, and changes nothing. `undo(S, step=its number, why=...)` says why it
     was dropped; `record(..., took=its number)` that it was taken."""
@@ -254,6 +263,8 @@ def _ask(S, what, /, **ask):
     if 'refused' in got:
         lies = f' It lies at {_box(S, got["box"])}.' if got.get('box') else ''
         again = '. S.history() shows it' if got.get('look_again') else ''
+        if 'the same photograph, merged again' in got['refused'] and what != 'merged again':
+            again = '. merged_again(S) says so, if the render left its .made.toml beside the picture'
         raise Refused(_plain(got['refused']) + ('.' if lies else '') + lies + again)
     if 'settings' in got and what not in ('version', 'settings'):
         S._from, S._stands = _end(got), got['settings']
@@ -384,6 +395,8 @@ class Done:
             more = len(self.unseen) - 6
             said.append(f'Meanwhile: {_plain("; ".join(self._got["unseen"][:6]))}'
                         + (f'; and {more} more, which S.history() lists.' if more > 0 else '.'))
+        if self._got.get('picture'):
+            said.append(f'{_plain(self._got["picture"][0].upper() + self._got["picture"][1:])}.')
         if self.found:
             said.append(f'Another Strehl changed the settings; that is step {self.found} now.')
         return ' '.join(said)
@@ -434,6 +447,7 @@ class History(list):
         super().__init__(Row(line, S) for line in got.get('lines', []))
         self.everything, self.read_only, self.torn = everything, got.get('read_only'), got.get('torn', 0)
         self.stands, self.on = [_plain(s) for s in got.get('stands', [])], got.get('steps_on', [])
+        self.picture = got.get('picture')
         self.noticed, self.new_here = [_plain(n) for n in got.get('noticed', [])], got.get('new_here', [])
 
     @property
@@ -461,6 +475,8 @@ class History(list):
         if any('not cleared' in repr(r) for r in shown):
             lines.append('Not cleared: this switch has a check still open, such as what it costs in time on every stack. '
                          'It may serve this one photograph, marked, and is never a default.')
+        if self.picture:
+            lines.append(f'{_plain(self.picture[0].upper() + self.picture[1:])}.')
         if self.new_here:
             lines.append(f'Newer than this history, and neutral in all of it: {", ".join(self.new_here)}.')
         if self.torn:

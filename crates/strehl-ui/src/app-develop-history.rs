@@ -7,6 +7,8 @@ use crate::edit_workspace::history::{IN_MERGE, Row};
 use eframe::egui::{Align2, FontId, Rect, Sense};
 
 const ROW: f32 = 44.0;
+/// Only the person says it, by this.
+const BELONGS: &str = "Same photograph, merged again";
 
 /// The day where it is not today, and the time of day.
 fn when(at: u64) -> String {
@@ -43,6 +45,27 @@ fn line(
     painter.galley(at - egui::vec2(0.0, galley.size().y / 2.0), galley, color);
 }
 
+/// What a click on the switch does.
+fn switch_does(row: &Row) -> String {
+    let n = row.n;
+    let mut does = match row.on {
+        true => format!("Click: step {n} is taken back. Every other step stays"),
+        false => format!("Click: step {n} counts again. Every other step stays"),
+    };
+    if row.merge {
+        does.push_str(if row.on {
+            ", and the picture goes back to the master before it"
+        } else {
+            ", and the picture is its master again"
+        });
+    }
+    if row.in_merge {
+        does.push_str(", and the picture changes when the stack is merged again");
+    }
+    does + "."
+}
+
+/// All that the row says, with nothing cut.
 fn hover(row: &Row) -> String {
     let mut said = vec![format!("Step {}, {}: {}", row.n, row.who, row.says)];
     if !row.why.is_empty() {
@@ -114,7 +137,11 @@ fn step_row(ui: &egui::Ui, pal: &StudioPalette, rect: Rect, row: &Row) -> (egui:
         if row.on { pal.ink_2 } else { pal.ink_3 },
     );
     whole.on_hover_ui(|ui| {
-        ui.label(hover(row));
+        ui.label(format!("{}\n\n{}", hover(row), switch_does(row)));
+    });
+    // The switch lies over the row, which hears nothing of a pointer there.
+    let hit = hit.on_hover_ui(|ui| {
+        ui.label(format!("{}\n\n{}", switch_does(row), hover(row)));
     });
     (hit, switch)
 }
@@ -175,8 +202,29 @@ impl StrehlApp {
         let pal = self.edit_pane.develop.palette;
         if let Some(why) = &self.editor.history.why_not {
             let why = why.trim_end_matches('.');
-            let said = format!("{why}. Undo holds the last 64 edits of this session.");
-            style::notice_line(ui, &pal, Mark::Warn, &said, &[]);
+            let said = format!(
+                "{why}. Your edits are saved all the same. Undo holds those made since, the last \
+                 64 of them."
+            );
+            let links: &[&str] = match self.editor.history.may_belong() {
+                true => &[BELONGS],
+                false => &[],
+            };
+            if style::notice_line(ui, &pal, Mark::Warn, &said, links).is_some() {
+                self.editor.belongs_here();
+                return;
+            }
+        }
+        let stand = self.editor.history.stand();
+        if let Some(said) = stand.and_then(|s| s.of_the_picture.clone()) {
+            let mark = Mark::Warn;
+            style::notice_line(
+                ui,
+                &pal,
+                mark,
+                &format!("A step of the merge is off: {said}."),
+                &[],
+            );
         }
         let noticed = self.editor.history.stand().map(|s| s.noticed.join("; "));
         if let Some(noticed) = noticed.filter(|n| !n.is_empty()) {

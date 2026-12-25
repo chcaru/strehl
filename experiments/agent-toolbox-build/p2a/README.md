@@ -75,6 +75,13 @@ line, and `prev`, the `check` of the line before. It is added under a lock, afte
 are used again when lines are gone from the end. A number alone is refused, always; so is one under which another line
 stands, or none; and so is an agent's step through the program that names no line at all.
 
+**Format 2, since the second round of part b.** The fields are the same; `pins` says more. A range runs over lines
+that are no steps (`[[1,9]]` where 3 to 8 are undos and saves). A step or an undo may carry one pair, `[[n,n]]`: the
+settings file held what stood after line `n` when this was made. So a save needs no line, and `saved` stands only
+where a photograph was left. Every line that means more says `"needs":2`, and a build of format 1 refuses the file
+there by name (`a newer Strehl wrote line n`). A history still begins with `"needs":1`. Files of format 1 read as they
+did. Why, and the checks: `../p2b/README.md`, B2.
+
 - **A step says what it changed, not what the settings were.** `changes` name a place in the settings, what stood
   there and what stands there now. A region goes by its id; a heal, a dot and a treatment get a key in the
   history. Any other kind has `what`, the names of its frozen files, its marks and its reach.
