@@ -52,7 +52,11 @@ class FinishTests(unittest.TestCase):
         self.ran = [str(c) for c in cmd]
         out = Path(self.ran[self.ran.index('--out') + 1])
         out.mkdir()
-        told = {'file': 'finished.tiff', 'measured': 'the render that filled the window', 'true_from_border': EDGE if '--light' in self.ran else ANEW, 'left_out': EDGE}
+        told = {'file': 'finished.tiff', 'measured': 'the render that filled the window', 'true_from_border': EDGE if '--light' in self.ran else ANEW, 'left_out': EDGE,
+                'measured_from': 'a render'}
+        if '--measured' in self.ran:
+            file = json.loads(Path(self.ran[self.ran.index('--measured') + 1]).read_text())
+            told |= {'measured': 'a file handed in', 'measured_from': file['from']}
         tifffile.imwrite(out / 'finished.tiff', self.made)
         if '--light' in self.ran:
             self.given = np.fromfile(self.ran[self.ran.index('--light') + 1], '<f4').reshape(self.whole.shape)
@@ -102,6 +106,13 @@ class FinishTests(unittest.TestCase):
             aloud.reset_mock()
             bench.finish(self.window(1, (4, 32, 40, 20)))           # 20 from the nearest cut
             aloud.assert_not_called()
+
+    def test_a_file_handed_in_is_named_with_what_it_says_of_itself(self):
+        file = self.root / 'numbers.json'
+        file.write_text(json.dumps({'from': 'recovered by a fit to a master'}))
+        said = repr(bench.finish(self.window(1), measured=file))
+        self.assertIn('come from a file handed in, which says: recovered by a fit to a master.', said)
+        self.assertIn('come from the render that filled the window.', repr(bench.finish(self.window(1))))
 
     def test_the_page_says_on_what_conditions_it_is_a_masters_light(self):
         page = ' '.join(bench.finish.__doc__.split())

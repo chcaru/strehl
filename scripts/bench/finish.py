@@ -70,7 +70,10 @@ class Finish:
 
     def __repr__(self):
         h, w = self.light.shape[:2]
-        return (f'{w} x {h} pixels at {self.where(0, 0)}, finished; the whole picture\'s numbers come from {self.measured}. '
+        # A file says itself how its numbers were found, such as by a fit: no whole render's bits then.
+        says = f', which says: {self.about["measured_from"]}' if self.measured == 'a file handed in' else ''
+        return (f'{w} x {h} pixels at {self.where(0, 0)}, finished; the whole picture\'s numbers come from '
+                f'{self.measured}{says}. '
                 'look([S, this], at=...) shows it as the photograph would')
 
 
