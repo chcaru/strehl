@@ -170,6 +170,7 @@ switch | STREHL_GROUND_REGION | Strehl | How that ground is found. Takes: robust
 switch | STREHL_TONE_BODY | Strehl | Lifts a dark body under bright glints. Takes: off, on. | off, not cleared | owed: the owner's look; it turned a black ground dark grey on one stack | - | not timed | experiments/q47-body-tone-2026-11-28
 switch | STREHL_TONE_PIN | Strehl | Where the toned picture's white is pinned; step was taken back. Takes: base, step. | refused for everybody | - | - | - | experiments/fixes2-2026-12-09/review.md
 switch | STREHL_SUBJECT | Strehl | The animal's outline, for the toned picture's white. Takes: off. | an experiment | - | - | - | experiments/subject-highlights-detail-2026-11-23
+switch | STREHL_COLOUR_LIMIT | Strehl | Gives the edge of pure colour, from which Develop folds colours in; say prints the measured one. Takes: say. | off, not cleared | owed: one look at a real picture with own code before the curve, by its person | - | not timed | experiments/agent-toolbox-build/p1
 switch | STREHL_GAMUT_KNEE | Strehl | Bends colours that no screen can show, instead of cutting them. Takes: on, off. | on | - | - | - | experiments/specular-subject-impl-2026-12-04
 switch | STREHL_HIGHLIGHT_KNEE | Strehl | Fades colour out near white. Takes: off. | on | - | - | - | scripts/check-defaults.py
 switch | STREHL_AVIF_EXIF | Strehl | How an AVIF stores the camera's data. Takes: one-extent, off. | on | - | - | - | experiments/frontier-impl-2026-12-10

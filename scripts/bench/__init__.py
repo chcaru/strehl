@@ -1,6 +1,8 @@
-"""The bench: open one place of a focus stack and merge it again.
+"""The bench: open a photograph and make its picture; open one place of a focus stack and merge it again.
 
-    from bench import window, fold
+    from bench import stack, look, develop, window, fold
+    S = stack('green-scarab')
+    look([S, develop(S, {'shadows': 20})], at=(3100, 4700))
     w = window(stack, at=(x, y), size=800)
     a = fold(w, {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}, on='processor')
 
@@ -25,8 +27,9 @@ from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['window', 'refused', 'why', 'written_by', 'along', 'lost', 'by_size', 'texture',
-           'foreign', 'noise_in', 'seam', 'fold', 'replay', 'blind', 'shelf', 'use', 'put', 'help', 'made_stack']
+__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'offer', 'asks', 'window', 'refused', 'why',
+           'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'replay', 'blind',
+           'shelf', 'use', 'put', 'help', 'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -122,7 +125,9 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         changed on disk it is refused, and the next call fills it again.
         It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
-        and for 27 GB of free memory; `need=` names another figure.
+        and for 27 GB of free memory; `need=` names another figure. Start no program inside a hold that takes one too: it
+        waits for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own
+        that hold too: neither ever goes on.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
         does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
@@ -626,7 +631,9 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         For a real stack it takes some 3.4 GB of memory.
         It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
-        and for 27 GB of free memory; `need=` names another figure.
+        and for 27 GB of free memory; `need=` names another figure. Start no program inside a hold that takes one too: it
+        waits for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own
+        that hold too: neither ever goes on.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...), one that acts after it a whole
         render. The refusal says which.
@@ -705,7 +712,13 @@ def _folded(w, d, on, said):
     return a
 
 
-# These need what is written above.
+# Below, for these files take _program, _environment and _upright from here. As with the shelf, bench.look is the call.
+from .photograph import stack, stacks                                           # noqa: E402
+from .look import look                                                          # noqa: E402
+from .renders import renders                                                    # noqa: E402
+from .field import field                                                        # noqa: E402
+from .develop import develop                                                    # noqa: E402
+from .offer import asks, offer                                                  # noqa: E402
 from .along import along                                  # noqa: E402
 from .blind import blind                                  # noqa: E402
 from .by_size import by_size                              # noqa: E402

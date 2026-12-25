@@ -1,0 +1,192 @@
+"""Hand an array out: the master, the depth, the picture, a mask."""
+import cv2
+import numpy as np
+import tifffile
+
+from . import photograph as ph
+from .help import call
+
+ELSEWHERE = {                                       # what another call gives today, or a later step will
+    'planes': 'window(stack, at=(x, y)).planes gives them at one place', 'noise': 'window(...).noise gives it at one place',
+    'winner': 'fold(w, on="processor").winner gives it in a window', 'sure': 'fold(w, on="processor").sure gives it in a window',
+    'weights': 'no call hands them out yet; fold(w, on="processor").sure is the winner\'s share',
+    'merged': 'window(...).whole gives it at one place', 'shots': 'no call hands them out yet; read a shot with rawpy',
+    'sum': 'no call hands it out yet', 'glints': 'no call hands it out yet', 'restored': 'no call hands it out yet',
+    'lens': 'no call hands it out yet', 'eye': 'no call hands it out yet',
+    'shine': 'it needs a second pass under crossed light, laid on the first', 'matte': 'it needs a second pass under crossed light',
+    'body': 'name one part after another: field(S, "left claw", points)',
+}
+
+
+class Field(np.ndarray):
+    """An array that knows its place: `step` master pixels lie under one of its own, and `at` is the
+    address of its first. `holds` and `made_by` say what it is, `S` whose it is. Arithmetic keeps the place."""
+
+    _called = 'array'
+
+    @classmethod
+    def of(cls, a, S, step=1.0, holds='', made_by='', at=(0, 0)):
+        a = np.asarray(a).view(cls)
+        a.S, a.step, a.at, a.holds, a.made_by = S, step, at, holds, made_by
+        return a
+
+    def __array_finalize__(self, other):
+        for n, v in (('S', None), ('step', 1.0), ('at', None), ('holds', ''), ('made_by', '')):
+            setattr(self, n, getattr(other, n, v))
+
+
+@call
+def field(S, name, points=None, *, edge=6, joints=None):
+    """Hands out any array of a photograph, and names a part of it as a mask.
+
+    When: I want the numbers themselves. Or: this claw wants a name, so that I can work on it alone.
+    Changes:
+        - an array handed out changes nothing. It never asks.
+        - points round a part keep a mask under that name, a small file in BENCH_STORE. The same name again puts a
+          new one in its place, and there is no undo.
+    Group: Take and give
+    Asked as: array, raw numbers, depth, depth map, height, mask, outline, part, name a part, select, selection,
+        measurement, numpy, own program, external program, use numbers elsewhere
+    Arguments:
+        S (a photograph): from stack(...).
+        name (a word): 'master', linear light, 1.0 the sensor's white; 'picture', the plain one, 0 to 65535; 'depth',
+            the plane that is sharp there, from the file that Strehl writes beside a master; 'placement', the text
+            of the warp map that stacks.json names; or a mask's name.
+        points (a list of x, y in pixels, or an array from 0 to 1): three corners or more round the part, or a mask of
+            the whole picture. The mask called 'subject' tells look and p.once what the animal is.
+        edge (pixels): how far the mask fades to each side of its edge. 0 is a hard edge.
+        joints (a list of x, y): places to keep with the mask. Nothing uses them yet.
+    Example:
+        S = stack('made')
+        pit = field(S, 'pit', [(150, 400), (210, 400), (210, 460), (150, 460)])
+        light = field(S, 'master')
+        print(light[430, 180], light.holds)              # a[y, x]
+        look(S, over=pit, at=(180, 430))
+    Gives: a numpy array, upright, that knows its place: .step is how many master pixels lie under one of its own,
+        .holds and .made_by say what it is. Masks add and subtract as arrays do: legs = animal - wings.
+    Costs:
+        - the master is read from disk where you touch it. The picture is one full develop, then kept.
+        - a mask is a small file.
+    Cannot: take an array back into the merge or into the picture: what your light would look like shows
+        look(function, at=...). Planes and winners of one place come from window and fold.
+    Near: look, develop, window
+    """
+    masks = S.state.get('masks', {})
+    if points is not None:
+        if name in ('master', 'depth', 'placement', 'picture') or name in ELSEWHERE:
+            raise NotImplementedError(f'{name} is handed out, and not yet taken back in. To try your own light on '
+                                      'the picture: look(your_function, at=place).')
+        return _mask(S, name, points, edge, joints)
+    if name == 'master':
+        return Field.of(S.light, S, 1, 'linear light, 1.0 is the sensor\'s white', ph.label(S.master, S))
+    if name == 'picture':
+        from .develop import develop
+        return Field.of(develop(S).whole(), S, 1, 'the plain picture as the file codes it, 0 to 65535')
+    if name == 'depth':
+        path = _beside(S, '.depth.tif')
+        with tifffile.TiffFile(path) as t:
+            a = t.pages[0].asarray()                # the second page is how sharp the peak was
+        # the merge lays its grid on the reference plane, which the finished picture shows a little larger
+        k = (ph.read(path.with_suffix('.json'), {}).get('cover') or {}).get('k') or 1
+        step = S.lying[0] / a.shape[1] / k
+        W, H = S.size
+        return Field.of(np.rot90(a, S.turn), S, step, 'the plane that is sharp there, counted from 0', path.name,
+                        (W / 2 * (1 - 1 / k), H / 2 * (1 - 1 / k)))
+    if name == 'placement':
+        path = S.entry.get('map')
+        if not path:
+            raise LookupError(f'nobody told the bench where the placement of {S.name} lies: "map" in stacks.json')
+        return open(path, encoding='utf-8').read()
+    if name in masks:
+        m = masks[name]
+        return Field.of(np.rot90(np.load(S.folder / m['file']), S.turn), S, m['step'], 'a mask', f'by {m["author"]}')
+    if name in ELSEWHERE:
+        raise LookupError(f'field(S, {name!r}): {ELSEWHERE[name]}.')
+    have = ', '.join(sorted(masks)) or 'none yet'
+    raise LookupError(f'no field called {name!r}. Out come: master, depth, placement, picture. Masks here: {have}. '
+                      f'Make one with field(S, {name!r}, points).')
+
+
+def _beside(S, end):
+    hits = sorted(S.master.parent.glob(f'{S.master.stem}*{end}')) or sorted(S.master.parent.glob(f'*{end}'))
+    if len(hits) != 1:
+        raise LookupError(f'{len(hits)} files *{end} lie beside {ph.label(S.master, S)}; one is needed. Strehl writes '
+                          'it with STREHL_DEPTH_MAP=on.')
+    return hits[0]
+
+
+def _mask(S, name, points, edge, joints):
+    W, H = S.size
+    if isinstance(points, np.ndarray) and points.ndim == 2 and points.shape[1] != 2:
+        a = np.clip(np.asarray(points, np.float32), 0, 1)
+        step = W / a.shape[1]
+        if abs(H / a.shape[0] - step) > .02 * step:
+            raise ValueError(f'a mask of {a.shape[1]} x {a.shape[0]} does not have the shape of {W} x {H}')
+    else:
+        pts = np.asarray(points, np.float64)
+        if pts.ndim != 2 or pts.shape[1] != 2 or len(pts) < 3:
+            raise ValueError('a mask wants three points or more, [(x, y), ...], or an array of the whole picture')
+        step = 2 if max(W, H) > 3000 else 1
+        a = np.zeros((-(-H // step), -(-W // step)), np.uint8)
+        cv2.fillPoly(a, [np.round(pts / step * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+        a = a.astype(np.float32) / 255
+        if edge:
+            a = cv2.GaussianBlur(a, (0, 0), max(.3, edge / 2 / step))
+        a = np.where(a < 1 / 512, 0, a)
+    if not a.any():
+        raise ValueError(f'the mask {name!r} is empty: are its points inside {W} x {H}?')
+    file = S.folder / 'masks' / f'{ph.digest(a.tobytes())}.npy'
+    file.parent.mkdir(exist_ok=True)
+    np.save(file, np.rot90(a, -S.turn).astype(np.float32))
+    S.remember(masks=S.state.get('masks', {}) | {name: {
+        'file': f'masks/{file.name}', 'step': step, 'author': S.author, 'joints': joints}})
+    return field(S, name)
+
+
+def cut(a, rect):
+    """An array of the whole picture, whatever its step, at an upright rectangle: one value a pixel."""
+    x, y, w, h = rect
+    if getattr(a, 'S', None) is not None:
+        step = a.step
+        ox, oy = a.at or (0, 0)
+    else:
+        W, H = ph.current().size
+        step, (ox, oy) = W / a.shape[1], (0, 0)
+    a = np.asarray(a)
+    if step == 1:
+        return np.array(a[y - oy:y - oy + h, x - ox:x - ox + w])
+    ys = (np.arange(y, y + h) + .5 - oy) / step - .5
+    xs = (np.arange(x, x + w) + .5 - ox) / step - .5
+    if a.dtype != np.float32:                       # numbers of planes are not mixed with one another
+        return a[np.ix_(np.clip(np.round(ys).astype(int), 0, a.shape[0] - 1),
+                        np.clip(np.round(xs).astype(int), 0, a.shape[1] - 1))]
+    y0, x0 = max(0, int(ys[0]) - 2), max(0, int(xs[0]) - 2)
+    part = a[y0:int(ys[-1]) + 4, x0:int(xs[-1]) + 4]
+    mx, my = np.meshgrid((xs - x0).astype(np.float32), (ys - y0).astype(np.float32))
+    return cv2.remap(np.ascontiguousarray(part), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
+def lighter(S, light):
+    """Where a small copy of the light is lighter than the ground that Strehl measured, 0 or 1; None where it found none."""
+    from .develop import plain
+    backdrop = plain(S).recipe().get('backdrop') or {}
+    if backdrop.get('key') != 'ground':
+        return None
+    lum = light @ np.array([.2126, .7152, .0722], np.float32)
+    m = cv2.morphologyEx((lum - backdrop.get('pedestal', 0) > 4 * backdrop['threshold']).astype(np.uint8), cv2.MORPH_OPEN,
+                         np.ones((3, 3), np.uint8))
+    return m if m.any() else None
+
+
+def subject(S):
+    """Where the animal is, as the bench can tell, and how it knows. A small mask."""
+    from .place import STEP, small
+    if 'subject' in S.state.get('masks', {}):
+        return field(S, 'subject'), 'of the mask "subject"'
+    light = np.asarray(small(S))
+    m = lighter(S, light)
+    if m is not None:
+        return Field.of(m.astype(np.float32), S, STEP, 'a mask'), 'lighter than the ground'
+    return (Field.of(np.ones(light.shape[:2], np.float32), S, STEP, 'a mask'),
+            'of the whole picture: name the animal with field(S, "subject", points)')
+

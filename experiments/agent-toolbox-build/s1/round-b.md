@@ -162,6 +162,13 @@ run failed two new tests: one on the order of two refusals in `lost`, mended the
 move, and now asks where it moves most.
 Fourteen more faults put in: all are caught, two of them only after a test was added for each (`PLACED`, and a merge that goes through no mosaic).
 
+**Merged with main and its true look** (29a7c7063), nothing built: the program is the one that step P1 built from
+main with round A in it, and round B changes no engine code. On the merged tree: `test-help.py` 55 of 55, `test-bench.py` 22,
+`test-bench-lost.py` 17, `test-bench-replay.py` 18, `test-bench-measure.py` 27, `test-bench-p1.py` 48 (its first run failed one:
+a file of the queue was removed in the moment in which a waiting program read it, which Windows refuses; four runs after it passed), `test-shelf.py` 64,
+`shelf.py --check` sound, the design's `check.py` passes. The first screen has 42 lines, 45 where
+neither the program nor the store is named; no call was dropped.
+
 ## The place with ground, for a fill on the root's word
 
 Green scarab, corner (1300, 2560), 800 x 800 px, upright: the edge of its left wing case, full of glints, beside

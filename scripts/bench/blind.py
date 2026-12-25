@@ -135,7 +135,7 @@ def blind(w, pictures, *, rows=12, size=128, kinds=None, seen=(), out=None, lot=
         be black ground, or one your change never touched: 7 of 8 rows showed no difference where a change
         was in one corner. Give kinds=. Few rows prove little: 5 of 5 is still 1 in 16 by chance. This call
         moves to the shelf when a shelf tool can take a window.
-    Near: fold, replay, texture
+    Near: offer, replay, texture
     """
     if len(pictures) != 2:
         raise ValueError(f'two pictures, by name; there are {len(pictures)}')
