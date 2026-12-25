@@ -1,0 +1,84 @@
+x,y,found_by,hunter,mine,sort,kind,station,mend,shots_seen
+3728,1812,hunter,square block with hard edges,pale square laid over two beads,real fault,tile,merge or a step after it,sharp plane laid over (retouch),single shots
+1854,3148,hunter,square block with a hard edge,grey lump cut by square corner,real fault,tile,merge or a step after it,sharp plane laid over (retouch),single shots
+4137,1967,hunter,hard vertical step,rim light ends in straight wall,real fault,tile,merge or a step after it,sharp plane laid over (retouch),single shots
+1863,2650,hunter,hard vertical edge,grey bar with straight upright edge,real fault,tile,merge or a step after it,sharp plane laid over (retouch),single shots
+4276,4444,hunter,square corner or tile edge,yellow square corner beside white scale,real fault,tile,merge,sharp plane laid over (retouch),kept window
+945,3135,hunter,white dot in a purple ring,"white dot, magenta and violet pixels",real fault,glint,"shots (coloured fringe), then merge or a step after it",sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+2540,3022,hunter,single red pixel,red dot where shots show gold,real fault,colour,merge or a step after it,sharp plane laid over (retouch),single shots
+3962,1878,hunter,violet hard-edged patch,"violet and tan patches, knife edges",real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+2966,3035,hunter,pixelated green patch,green maze where shots show bead,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3950,3940,hunter,smooth dark bluish oval,"dark pit, its white grain gone",real fault,flat,merge,sharp plane laid over (retouch),kept window
+3917,3213,hunter,smooth lilac disc in a pit,smooth lilac fill in rough scale,real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+3728,3685,hunter,smooth lilac and grey patch in a pit,smooth lilac fill in rough scale,real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+2234,2843,hunter,grey-olive disc,"flat olive disc, shots show crumb",real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+862,3620,hunter,soft grey ellipse,"soft grey oval, blurred in shots",cannot tell,ghost,,,single shots
+2300,5925,hunter,small cluster of black pixels,black pixels beside a white dot,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3035,1772,hunter,black pixels eaten into a glint,black pixels in gold bead edge,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+4500,4720,hunter,black pixels eaten into a glint,black pixels eat the glint's edge,real fault,glint,"joining one plane out of its shots, then merge",sharp plane laid over (retouch); FINEST=1 narrows it a little,kept window
+3889,5698,hunter,black and cyan pixels in a glint,dark notch and ring round bead,real fault,glint,step after the merge,sharp plane laid over (retouch); FINEST=1 narrows it a little,kept window
+3028,6128,hunter,purple and black dashes at a green glint,violet and black dashes on green,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+2990,2163,hunter,combed glint,"striped square bead, shots show round",real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3573,1972,hunter,combed glint,green bead with bitten dark arc,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3392,2170,hunter,combed glint,"combed square bead, shots show round",real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3702,2045,hunter,combed glint,box and comb round a bead,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+4137,4517,hunter,combed glint,ring of beads and grey maze,real fault,glint,merge,sharp plane laid over (retouch); FINEST=1 narrows it a little,kept window
+2153,3779,hunter,combed glint,green box round small bright bead,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3960,4561,hunter,ringed cyan patch,cyan square with rings inside it,real fault,glint,"merge (square), step after it (rings)",sharp plane laid over (retouch); FINEST=1 narrows it a little,kept window
+4484,5320,hunter,dark grid pattern,stepped olive patch with fine comb,real fault,flat,merge,sharp plane laid over (retouch),kept window
+1750,2615,hunter,combed glint,green glint with wide meshed skirt,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3195,2120,hunter,combed glint,grey mesh left of a glint,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3397,2515,hunter,combed glint,striped tail right of a bead,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3088,1518,hunter,gap with hash lines in the bright seam,striped stretch in the gold seam,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+2085,1138,hunter,haze on the black ground,"black in his picture, no haze",not in his picture,,,,single shots
+1868,1260,hunter,haze on the black ground,"blue tongue on black, hard top",real fault,ghost,merge or a step after it,black mask on the ground; on skin the sharp plane laid over,single shots
+4770,1435,hunter,haze on the black ground,"black in his picture, brown breath",not in his picture,,,,single shots
+5495,207,hunter,very faint haze on the black ground,"black in his picture, no haze",not in his picture,,,,none
+3975,1780,hunter,haze or ghost,dim olive fin on black ground,real fault,ghost,merge or a step after it,black mask on the ground; on skin the sharp plane laid over,single shots
+4060,1853,hunter,haze or ghost,yellow streak shooting off the shoulder,real fault,ghost,merge or a step after it,black mask on the ground; on skin the sharp plane laid over,single shots
+2490,1440,hunter,haze or ghost,"black in his picture, no ghost",not in his picture,,,,single shots
+5345,5880,hunter,haze on the black ground,"black in his picture, no haze",not in his picture,,,,kept window
+4866,4974,hunter,soft disc or ghost,blurred ball where crumb is sharp,real fault,ghost,step after the merge,black mask on the ground; on skin the sharp plane laid over,kept window
+4622,1352,hunter,violet speckled patch,"speckled violet patch, not in shots",real fault,colour,merge or a step after it,sharp plane laid over (retouch),single shots
+5847,4180,hunter,blue speckled patch,"blue speckled patch, black square bits",real fault,colour,merge or a step after it,sharp plane laid over (retouch),single shots
+4232,2060,hunter,small step,small upright step in the rim,real fault,tile,merge or a step after it,sharp plane laid over (retouch),single shots
+2297,2083,hunter,tile edge,pale half square on dark skin,real fault,tile,merge or a step after it,sharp plane laid over (retouch),single shots
+2948,1805,hunter,small tile edge,gold bead with square half beside,real fault,tile,merge or a step after it,sharp plane laid over (retouch),single shots
+2870,1320,hunter,dark horizontal line,short black line above a bead,real fault,tile,merge or a step after it,sharp plane laid over (retouch),single shots
+2405,4077,hunter,flat teal patch,"teal scale, same shape in shots",the animal's own,,,,single shots
+4424,3631,hunter,grey-brown disc,"flat brown disc, shots show crumb",real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+4371,4937,hunter,olive disc,"flat olive disc, shots show crumb",real fault,flat,merge,sharp plane laid over (retouch),kept window
+2112,5493,hunter,grey and olive flat discs,two flat discs and meshed glint,real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+616,4100,hunter,small pure black gap,whole; black begins at the edge,not in his picture,,,,single shots
+4060,6090,hunter,black ground eating into the dark body edge,ragged black hole in dim belly,real fault,hand,Develop and hand,redraw the cut outline there,single shots
+3990,6150,hunter,black ground eating into the dark body edge,"dim, but skin is still there",not in his picture,,,,single shots
+1952,3418,hunter,grey smudge,"scales smeared, fine upright comb",real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+3425,3720,hunter,green patch smeared,"green square with ring, shots round",real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+4700,4890,hunter,blurred gap at the rim,"pale gap in rim, planes agree",the animal's own,,,,kept window
+2118,5073,hunter,flat orange flake perhaps dust,"flat orange flake, same in shots",the animal's own,,,,single shots
+1935,1110,hunter,cream blob perhaps dust,"cream crumb, same in the shots",the animal's own,,,,single shots
+1227,5365,hunter,smooth patch between two pits,"flat tan oval, soft in shots too",cannot tell,flat,,,single shots
+1945,1205,hunter,pixelated blue glint,"blue glint, dark lines not in shots",cannot tell,glint,,,single shots
+1845,6430,hunter,small flat grey-green disc,"flat grey disc, shots show bead",real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+1905,7100,hunter,black dashed marks on the dark edge,"beads on the edge, no dashes",not in his picture,,,,single shots
+5210,6447,hunter,black dashed marks on the dark edge,"black in his picture, no dashes",not in his picture,,,,single shots
+2117,8378,hunter,smooth dark blue blob on the red edge,"blue blob, shots show red leg",real fault,ghost,merge or a step after it,black mask on the ground; on skin the sharp plane laid over,single shots
+2360,8262,hunter,smooth dark violet patch,"violet blob, shots show red skin",real fault,ghost,merge or a step after it,black mask on the ground; on skin the sharp plane laid over,single shots
+4274,7950,hunter,dark smudge,"dark red band, same in shots",the animal's own,,,,single shots
+4498,7215,hunter,dark bluish patch under a flake,"smooth dark skin, same in shots",the animal's own,,,,single shots
+4720,4885,mine,,black bite beside the gold rim,real fault,hand,Develop and hand,redraw the cut outline there,kept window
+3740,3130,mine,,dotted mesh left of gold beads,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3235,1500,mine,,flat olive star over dark seam,real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+4030,2180,mine,,"combed square bead, shots show round",real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+2160,3880,mine,,flat olive boomerang on brown skin,real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+1900,3300,mine,,"flat olive leaf, not in shots",real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+3045,2908,mine,,square stepped skirt left of glint,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3990,4785,mine,,"violet stain under a glint, planes brown",real fault,colour,merge,sharp plane laid over (retouch),kept window
+4190,5240,mine,,"smooth grey slab, blue flecks gone",real fault,flat,merge,sharp plane laid over (retouch),kept window
+4290,4640,mine,,"tan and violet wedges, planes brown",real fault,flat,merge,sharp plane laid over (retouch),kept window
+2715,5920,mine,,flat olive fan with fine comb,real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+3700,6005,mine,,flat olive heart on red skin,real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+5190,5795,mine,,"olive patch, shots show plain skin",real fault,flat,merge or a step after it,sharp plane laid over (retouch),single shots
+4030,3640,mine,,comb over a pale scale's edge,real fault,glint,merge or a step after it,sharp plane laid over (retouch); FINEST=1 narrows it a little,single shots
+3158,3880,mine,,"smooth lilac disc, same in shots",the animal's own,,,,single shots
+3215,3790,mine,,grey disc across the seam,cannot tell,-,,,none
