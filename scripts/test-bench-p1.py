@@ -29,7 +29,7 @@ STORE = tempfile.TemporaryDirectory(prefix='bench-p1-', ignore_cleanup_errors=Tr
 os.environ['BENCH_STORE'] = STORE.name
 os.environ.pop('BENCH_LOCKS', None)
 import bench                                  # noqa: E402
-from bench import hunt as hunting, small                                # noqa: E402
+from bench import hunt as hunting, pace, small                                # noqa: E402
 from bench.photograph import digest                                     # noqa: E402
 
 PROGRAM = os.environ.get('BENCH_PROGRAM')
@@ -927,7 +927,7 @@ class Turns(unittest.TestCase):
         self.assertEqual([n for n in mine if n not in ''.join(waits.said)], [])     # each is named to the one who waits
         self.assertNotIn('held\n', waits.said)
         for n in mine:
-            (self.queue / n).unlink()                                               # their owners take them away
+            pace.away(self.queue / n)                                               # their owners take them away
         self.assertTrue(self.until(lambda: 'held\n' in waits.said))
 
     def test_a_lane_whose_name_ends_in_digits(self):
@@ -938,7 +938,7 @@ class Turns(unittest.TestCase):
         time.sleep(2)
         self.assertEqual([n for n in (*mine, half) if n not in self.names() or n not in ''.join(waits.said)], [])
         for n in (*mine, half):
-            (self.queue / n).unlink()
+            pace.away(self.queue / n)
         self.assertTrue(self.until(lambda: 'held\n' in waits.said))
 
     def test_a_robbed_waiter_comes_back(self):
@@ -948,7 +948,7 @@ class Turns(unittest.TestCase):
         self.assertTrue(self.until(lambda: self.names('waits')))
         old = self.names('waits')[0]
         time.sleep(1.1)                                                             # a ticket's name counts in seconds
-        (self.queue / old).unlink()
+        pace.away(self.queue / old)
         self.assertTrue(self.until(lambda: self.names('waits')))
         self.assertNotEqual(self.names('waits'), [old])
         self.assertTrue(self.until(lambda: f'{old}, the ticket of this job, was taken away' in ''.join(waits.said)))

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<title>{{TITLE}}</title>
+<style>
+*{box-sizing:border-box;border-radius:0}
+html,body{margin:0;background:#0d0e0f;color:#dad7d0;font:16px/1.4 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1{font-size:17px;font-weight:600;margin:0;padding:10px 12px 2px}
+p{margin:0;padding:2px 12px 8px;color:#a9a69f;font-size:14px}
+figure{margin:0;border-top:1px solid #35383b}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:8px 12px 18px;font-weight:600}
+figure .part{display:none}
+#app{display:none}
+.live{overflow:hidden;position:fixed;inset:0;overscroll-behavior:none}
+.live #still{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.live #app{display:flex;flex-direction:column;height:100%;padding-bottom:env(safe-area-inset-bottom)}
+#view{flex:1;min-height:80px;position:relative;border-top:1px solid #35383b;border-bottom:1px solid #35383b;background:#000}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#note{position:absolute;left:0;top:0;background:#0d0e0fcc;padding:3px 8px;font:12px/1.5 ui-monospace,monospace;pointer-events:none}
+.row{display:flex;gap:0;border-bottom:1px solid #35383b}
+button{flex:1;min-width:44px;min-height:48px;margin:0;border:0;border-right:1px solid #35383b;background:#17191b;color:#dad7d0;font:600 15px system-ui,sans-serif;padding:4px 6px;touch-action:manipulation}
+button:last-child{border-right:0}
+button.on{background:#dad7d0;color:#0d0e0f}
+button.go{background:#d79a2b;color:#0d0e0f}
+button:disabled{color:#5c5f62}
+#size{flex:0 0 76px;display:flex;align-items:center;justify-content:center;border-right:1px solid #35383b}
+#size i{display:block;border:1px solid #dad7d0;border-radius:50%;max-width:44px;max-height:44px}
+#sheet{display:none;position:absolute;inset:0;background:#0d0e0f;overflow:auto;flex-direction:column;z-index:2}
+#sheet.open{display:flex}
+#sheet p{color:#dad7d0}
+textarea{display:block;width:calc(100% - 24px);margin:4px 12px 10px;border:1px solid #5c5f62;background:#17191b;color:#dad7d0;padding:8px;font:16px/1.4 system-ui,sans-serif;resize:none}
+#text{font:13px/1.45 ui-monospace,monospace;flex:1;min-height:120px;white-space:pre;overflow:auto}
+/* On its side a telephone has room beside the picture, not below it. */
+@media (orientation:landscape) and (max-height:520px){
+.live #app{padding-left:calc(100% - 300px);overflow:auto}
+.live #view{position:absolute;left:0;top:0;bottom:0;width:calc(100% - 300px);border:0;border-right:1px solid #35383b}
+.live #app h1{font-size:15px;padding:6px 10px 0}
+.live #app p{font-size:13px;line-height:1.3;padding:2px 10px 4px}
+#sheet textarea{margin:2px 10px 4px;width:calc(100% - 20px);padding:5px 8px;height:38px}
+#sheet #text{min-height:38px}
+#sheet .row,#sheet h1,#sheet p{flex:none}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="still">
+<h1>{{QUESTION}}</h1>
+<p>{{HOW}}</p>
+{{FIGURES}}
+</main>
+<div id="app">
+<h1 id="ask"></h1><p id="hint"></p>
+<div id="view"><canvas id="c"></canvas><div id="note"></div></div>
+<div class="row" id="places"></div>
+<div class="row" id="letters"></div>
+<div class="row" id="look"></div>
+<div class="row" id="tools" hidden></div>
+<div class="row" id="brush" hidden></div>
+<div id="sheet">
+<h1 id="taken"></h1><p id="second"></p>
+<div class="row" id="more"></div>
+<p>In your own words, if you like:</p>
+<textarea id="words" rows="2"></textarea>
+<p id="copyit">Copy this into the chat. The first line alone is enough.</p>
+<textarea id="text" readonly spellcheck="false"></textarea>
+<div class="row" id="send"></div>
+</div>
+</div>
+<script>
+'use strict';
+/* The packing of a painted answer. painted.py holds the same, and says what each part is. */
+const SIGNS = '01234' + '56789' + 'ABCDEFGHJKMNPQRSTVWXYZ', GRID = 64, SLACK = 80;
+const radius = k => Math.pow(2, k / 4);
+function far(q, a, b) {
+  const x = b[0] - a[0], y = b[1] - a[1];
+  const t = Math.min(Math.max(((q[0] - a[0]) * x + (q[1] - a[1]) * y) / Math.max(x * x + y * y, 1e-12), 0), 1);
+  return Math.hypot(q[0] - a[0] - t * x, q[1] - a[1] - t * y);
+}
+function thinned(p, slack) {
+  const keep = new Set([0, p.length - 1]), todo = [[0, p.length - 1]];
+  while (todo.length) {
+    const [a, b] = todo.pop();
+    let most = slack, at = -1;
+    for (let i = a + 1; i < b; i++) { const d = far(p[i], p[a], p[b]); if (d > most) { most = d; at = i; } }
+    if (at > 0) { keep.add(at); todo.push([a, at], [at, b]); }
+  }
+  return [...keep].sort((a, b) => a - b).map(i => p[i]);
+}
+function crc(bytes) {
+  let c = -1;
+  for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xEDB88320 : 0); }
+  return ~c >>> 0;
+}
+function pack(strokes, mark, letter, size) {
+  const out = [2], put = n => { while (n > 127) { out.push(n & 127 | 128); n = Math.floor(n / 128); } out.push(n); };
+  const signed = n => put(n >= 0 ? 2 * n : -2 * n - 1);
+  for (let i = 0; i < 8; i += 2) out.push(parseInt(mark.slice(i, i + 2), 16));
+  out.push(letter.charCodeAt(0)); put(size[0]); put(size[1]); put(strokes.length);
+  for (const s of strokes) {
+    const r = radius(s.k), q = thinned(s.points, r / SLACK).map(p => p.map(v => Math.floor(v * GRID / r + .5)));
+    put(2 * s.k + (s.rub ? 1 : 0)); put((s.on || letter).charCodeAt(0) - 65); put(q.length);
+    let x = 0, y = 0;
+    for (const p of q) { signed(p[0] - x); signed(p[1] - y); [x, y] = p; }
+  }
+  const sum = crc(out);
+  for (const s of [24, 16, 8, 0]) out.push(sum >>> s & 255);
+  let signs = '', bits = 0, held = 0;
+  for (const b of out) { held = held << 8 | b; bits += 8; while (bits >= 5) { bits -= 5; signs += SIGNS[held >>> bits & 31]; } held &= (1 << bits) - 1; }
+  if (bits) signs += SIGNS[held << 5 - bits & 31];
+  const groups = signs.match(/.{1,5}/g), lines = [];
+  for (let i = 0; i < groups.length; i += 6) lines.push(groups.slice(i, i + 6).join(' '));
+  return ['PAINTED', ...lines, 'END OF PAINTING'].join('\n');
+}
+
+function start(D) {
+  const $ = id => document.getElementById(id), pictures = {};
+  document.querySelectorAll('#still img').forEach(i => { (pictures[i.dataset.l] ||= [])[+i.dataset.n] = i; });
+  document.body.className = 'live';
+  const canvas = $('c'), ctx = canvas.getContext('2d'), layer = document.createElement('canvas'), lay = layer.getContext('2d');
+  const [W, H] = D.size, over = D.paint === 'over', none = !D.sides.length;
+  let now = 0, held = false, mode = 'look', rub = false, wide = 9, strokes = [], line = null;
+  let s = 1, ox = 0, oy = 0, dpr = 1, taken = null, raw = [], least = 1;
+  /* The brush keeps its size under the finger, so enlarging makes it finer. `wide`: its radius on the glass. */
+  const rung = () => Math.max(0, Math.round(4 * Math.log2(wide / s)));
+
+  const button = (row, text, act, cls) => { const b = document.createElement('button'); b.textContent = text; b.onclick = act; if (cls) b.className = cls; $(row).append(b);
+    /* After a quick stroke a telephone takes the next tap for a hand that stops the picture, and sends no click. So the lifted
+       finger counts, and a click that comes after it does not count twice. Copy waits for the click: the clipboard wants one. */
+    if (row !== 'send') b.addEventListener('pointerup', e => { if (e.pointerType === 'mouse' || b.disabled) return; const q = b.getBoundingClientRect(); if (e.clientX < q.left || e.clientX > q.right || e.clientY < q.top || e.clientY > q.bottom) return; lifted = performance.now(); act(); });
+    return b; };
+  let lifted = -1e9;
+  document.addEventListener('click', e => { if (performance.now() - lifted < 450) { e.preventDefault(); e.stopPropagation(); } }, true);
+  $('ask').textContent = D.question;
+  const hint = () => { $('hint').textContent = none ? '' : mode === 'paint' && !over ? 'One finger paints. Two move and enlarge.' : over ? 'Paint where you want ' + D.sides[1].letter + ' over ' + D.sides[0].letter + '. Two fingers move and enlarge.'
+    : D.sides.length > 1 ? 'Tap the picture for the next one, hold it for the first. Two fingers enlarge.' : 'Two fingers enlarge.'; };
+  hint();
+  if (none) $('view').hidden = true;
+
+  /* ---- the picture ---- */
+  function fit() { s = least; ox = (canvas.clientWidth - W * s) / 2; oy = (canvas.clientHeight - H * s) / 2; }
+  function size() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, before = least;
+    if (!w || !h) return;
+    dpr = window.devicePixelRatio || 1;
+    canvas.width = layer.width = Math.round(w * dpr); canvas.height = layer.height = Math.round(h * dpr);
+    least = Math.min(w / W, h / H);
+    if (s <= before * 1.01 || size.first === undefined) fit();
+    size.first = 1; draw();
+  }
+  const clamp = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    s = Math.min(Math.max(s, least), Math.max(4 / dpr, least));
+    ox = W * s <= w ? (w - W * s) / 2 : Math.min(Math.max(ox, w * .75 - W * s), w * .25);
+    oy = H * s <= h ? (h - H * s) / 2 : Math.min(Math.max(oy, h * .75 - H * s), h * .25);
+  };
+  const put = (c, l) => {
+    const p = pictures[l];
+    c.imageSmoothingEnabled = s * dpr < 3; c.imageSmoothingQuality = 'high';
+    c.drawImage(p[0], 0, 0, W, H);
+    D.parts.forEach((q, i) => { const g = p[i + 1]; if (g && s * dpr * D.shrink > .7) c.drawImage(g, ...q); });
+  };
+  function brushes(c) {
+    c.lineCap = c.lineJoin = 'round'; c.strokeStyle = c.fillStyle = '#ff2fd0';
+    for (const t of line ? [...strokes, line] : strokes) {
+      const r = radius(t.k), p = t.points;
+      c.globalCompositeOperation = t.rub ? 'destination-out' : 'source-over';
+      c.beginPath();
+      if (p.length === 1) { c.arc(p[0][0], p[0][1], r, 0, 7); c.fill(); continue; }
+      c.lineWidth = 2 * r; c.moveTo(...p[0]);
+      for (let i = 1; i < p.length; i++) c.lineTo(...p[i]);
+      c.stroke();
+    }
+    c.globalCompositeOperation = 'source-over';
+  }
+  let asked = 0;
+  const draw = () => { if (!asked) asked = requestAnimationFrame(paint); };
+  function paint() {
+    asked = 0;
+    if (none || !canvas.width) return;
+    const m = [s * dpr, 0, 0, s * dpr, ox * dpr, oy * dpr], shown = held ? 0 : over ? 0 : now;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(...m); put(ctx, D.sides[shown].letter);
+    if ((strokes.length || line) && !held) {
+      lay.setTransform(1, 0, 0, 1, 0, 0); lay.clearRect(0, 0, layer.width, layer.height); lay.setTransform(...m); brushes(lay);
+      if (over) { lay.globalCompositeOperation = 'source-in'; put(lay, D.sides[1].letter); lay.globalCompositeOperation = 'source-over'; }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = over ? 1 : .5; ctx.drawImage(layer, 0, 0); ctx.globalAlpha = 1;
+    }
+    if (D.at && D.kind === 'ask') {
+      ctx.setTransform(...m); ctx.strokeStyle = '#d79a2b'; ctx.lineWidth = 2 / s;
+      for (const p of D.at) { ctx.beginPath(); ctx.arc(p[0], p[1], 34 / s, 0, 7); ctx.stroke(); }
+    }
+    const z = s * dpr, x = (canvas.clientWidth / 2 - ox) / s, y = (canvas.clientHeight / 2 - oy) / s;
+    const real = D.shrink === 1 || D.parts.some(q => x >= q[0] && y >= q[1] && x < q[0] + q[2] && y < q[1] + q[3]);
+    const how = z < .99 ? 'one dot is ' + (1 / z).toFixed(1) + ' pixels' : (real ? 'true pixels' : 'enlarged from a copy ' + D.shrink.toFixed(1) + ' times smaller') + (z > 1.01 ? ', ' + z.toFixed(1) + ' times' : '');
+    const side = D.sides[shown];
+    $('note').textContent = side.letter + (side.name ? ' ' + side.name : '') + ' | ' + how;
+    [...$('letters').children].forEach((b, i) => { b.classList.toggle('on', i === shown); });
+  }
+  const flip = i => { now = (i + D.sides.length) % D.sides.length; tools(); draw(); };
+  function goto(x, y, z) { s = z; ox = canvas.clientWidth / 2 - x * s; oy = canvas.clientHeight / 2 - y * s; clamp(); draw(); }
+
+  /* ---- fingers ---- */
+  const down = new Map(); let pinch = null, moved = false, timer = 0, quiet = false;
+  const at = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const onto = p => [(p[0] - ox) / s, (p[1] - oy) / s];
+  const two = () => { const [a, b] = [...down.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    down.set(e.pointerId, at(e));
+    if (down.size === 1) {
+      moved = quiet = false;
+      if (mode === 'paint') { line = { rub, k: rung(), on: letterOf(), points: [onto(at(e))] }; draw(); }
+      else if (D.sides.length > 1 && !over) timer = setTimeout(() => { held = true; draw(); }, 350);
+    } else {
+      /* a second finger: it is a pinch. A line of a few points was no line. */
+      clearTimeout(timer); held = false; quiet = true;
+      if (line && line.points.length < 12) line = null; else end();
+      pinch = down.size === 2 ? two() : null; draw();
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!down.has(e.pointerId)) return;
+    const p = at(e), q = down.get(e.pointerId);
+    if (down.size === 2 && pinch) {
+      down.set(e.pointerId, p); const t = two(), was = s;
+      s *= t.d / Math.max(pinch.d, 1); s = Math.min(Math.max(s, least), Math.max(4 / dpr, least));
+      ox = t.x - (pinch.x - ox) * s / was; oy = t.y - (pinch.y - oy) * s / was; pinch = t; clamp(); draw(); return;
+    }
+    if (down.size > 1 || quiet) { down.set(e.pointerId, p); return; }
+    if (mode === 'paint') {
+      if (line) { for (const c of e.getCoalescedEvents ? [...e.getCoalescedEvents(), e] : [e]) { const v = onto(at(c)), l = line.points[line.points.length - 1]; if (v[0] !== l[0] || v[1] !== l[1]) line.points.push(v); } draw(); }
+    } else if (moved || Math.hypot(p[0] - q[0], p[1] - q[1]) > 8) {
+      if (!held) { clearTimeout(timer); moved = true; ox += p[0] - q[0]; oy += p[1] - q[1]; clamp(); draw(); }
+    } else return;
+    down.set(e.pointerId, p);
+  });
+  function end() { if (line) { strokes.push(line); line = null; tools(); } }
+  const up = e => {
+    if (!down.delete(e.pointerId)) return;
+    clearTimeout(timer); pinch = down.size === 2 ? two() : null;
+    if (e.type === 'pointercancel') { line = null; held = false; draw(); return; }
+    if (mode === 'paint') end();
+    else if (held) held = false;
+    else if (!moved && !quiet && !down.size && !over && D.sides.length > 1) flip(now + 1);
+    draw();
+  };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('wheel', e => { e.preventDefault(); const p = at(e), was = s; s *= Math.exp(-e.deltaY / 400); s = Math.min(Math.max(s, least), Math.max(4 / dpr, least)); ox = p[0] - (p[0] - ox) * s / was; oy = p[1] - (p[1] - oy) * s / was; clamp(); draw(); }, { passive: false });
+
+  /* ---- the buttons ---- */
+  if (D.sides.length > 1) D.sides.forEach((q, i) => { button('letters', q.letter, () => { if (over) { held = i === 0 && strokes.length > 0; draw(); setTimeout(() => { held = false; draw(); }, 900); } else flip(i); }); });
+  if (over) $('letters').hidden = true;
+  D.parts.slice(0, 4).forEach((q, i) => button('places', 'Look ' + (i + 1), () => goto(q[0] + q[2] / 2, q[1] + q[3] / 2, 1 / dpr)));
+  if (!D.parts.length || none) $('places').hidden = true;
+  if (!none) button('look', 'Whole', () => { fit(); draw(); });
+  if (!none) button('look', '1 : 1', () => { const w = canvas.clientWidth / 2, h = canvas.clientHeight / 2; goto((w - ox) / s, (h - oy) / s, 1 / dpr); });
+  const begin = over ? button('look', 'Paint', () => turn('paint')) : null;
+  const take = button('look', '', () => { taken = over ? 'over' : D.kind === 'ask' ? 'ask' : now; open(); }, 'go');
+  const paints = button('tools', 'Paint', () => { rub = false; tools(); }), rubs = button('tools', 'Rub out', () => { rub = true; tools(); });
+  const back = button('tools', 'Undo', () => { strokes.pop(); tools(); draw(); }), again = button('tools', 'Start again', () => { strokes = []; tools(); draw(); });
+  button('brush', '\u2212', () => { wide = Math.max(wide / Math.SQRT2, 2.2); tools(); });
+  const bead = document.createElement('div'); bead.id = 'size'; bead.append(document.createElement('i')); $('brush').append(bead);
+  button('brush', '+', () => { wide = Math.min(wide * Math.SQRT2, 22); tools(); });
+  button('brush', 'Whole', () => { fit(); tools(); draw(); });
+  button('brush', 'Done', () => { turn('look'); if (over) taken = 'over'; open(); }, 'go');
+  function tools() {
+    take.textContent = over ? 'Answer' : D.kind === 'ask' ? 'Answer' : 'Take ' + D.sides[now].letter;
+    paints.classList.toggle('on', !rub); rubs.classList.toggle('on', rub);
+    back.disabled = again.disabled = !strokes.length;
+    bead.firstChild.style.width = bead.firstChild.style.height = 2 * wide + 'px';
+  }
+  function turn(to) {
+    mode = to; hint();
+    for (const [id, on] of [['look', to === 'look'], ['letters', to === 'look' && !over && D.sides.length > 1], ['places', D.parts.length && !none], ['tools', to === 'paint'], ['brush', to === 'paint']]) $(id).hidden = !on;
+    $('sheet').className = ''; size(); tools();
+  }
+
+  /* ---- the answer ---- */
+  /* He may paint on one version, go back and take another: the text says on which each stroke was made. */
+  const where = () => [...new Set(strokes.filter(t => !t.rub).map(t => t.on))].sort();
+  const onWhich = () => { const w = where(); return w.length && (w.length > 1 || w[0] !== D.sides[taken].letter) ? ' on ' + w.join(' and ') : ''; };
+  const letterOf = () => over ? D.sides[1].letter : D.sides.length ? D.sides[now].letter : 'A';
+  function answer() {
+    const own = $('words').value.trim(), out = [];
+    out.push((D.kind === 'ask' ? 'Request ' : 'Offer ') + D.number + ': ' + (taken === 'none' ? 'none' : taken === 'over' ? (strokes.length ? 'painted' : 'nothing painted') : taken === 'ask' ? own || (strokes.length ? 'painted' : '...') : D.sides[taken].letter + (strokes.length ? ', painted' + onWhich() : '')));
+    if (own && taken !== 'ask') out.push(own);
+    if (strokes.length && taken !== 'none') out.push(pack(strokes, D.mark, letterOf(), D.size));
+    return out.join('\n');
+  }
+  function open() {
+    $('sheet').className = 'open';
+    $('taken').textContent = taken === 'none' ? 'None of them' : taken === 'over' ? (strokes.length ? 'Painted' : 'Nothing is painted yet') : taken === 'ask' ? D.question : 'You take ' + D.sides[taken].letter + (D.sides[taken].name ? ', ' + D.sides[taken].name : '') + (strokes.length && onWhich() ? '. You painted' + onWhich() : '');
+    $('second').textContent = D.paint && !over && taken !== 'none' ? D.paint : '';
+    $('second').hidden = !$('second').textContent;
+    $('more').textContent = '';
+    if (!none) button('more', 'Back', () => turn('look'));
+    if (D.paint && taken !== 'none') button('more', strokes.length ? 'Paint more' : 'Paint', () => turn('paint'), strokes.length ? '' : 'go');
+    if (D.sides.length > 1 && taken !== 'none' && D.kind !== 'ask') button('more', 'None of them', () => { taken = 'none'; open(); });
+    say();
+  }
+  const say = () => {
+    $('text').value = answer();
+    const long = $('text').value.length;
+    $('copyit').textContent = strokes.length && taken !== 'none' ? 'Copy all of this into the chat, in one message (' + long + ' signs).' : taken === 'ask' && !$('words').value.trim() ? 'Write your answer in the box above, then copy this.' : 'Copy this into the chat, or type it.';
+  };
+  $('words').addEventListener('input', say);
+  const copy = button('send', 'Copy', async () => {
+    const t = $('text'); let done = false;
+    try { await navigator.clipboard.writeText(t.value); done = true; } catch (_) {}
+    if (!done) { t.focus(); t.select(); t.setSelectionRange(0, t.value.length); try { done = document.execCommand('copy'); } catch (_) {} }
+    copy.textContent = done ? 'Copied. Paste it into the chat' : 'Hold the text, choose all, and copy';
+    setTimeout(() => { copy.textContent = 'Copy'; }, 4000);
+  }, 'go');
+  window.addEventListener('resize', size);
+  if (none) { taken = 'ask'; open(); } else { tools(); size(); }
+  return { D, answer, get strokes() { return strokes; }, get view() { return { s, ox, oy, dpr, now }; }, get mode() { return mode; } };
+}
+if (typeof document !== 'undefined') {
+  const D = {{DATA}};
+  const go = () => { try { window.bench = start(D); } catch (why) { document.body.className = ''; } };
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+}
+</script>
+</body>
+</html>
