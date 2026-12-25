@@ -284,6 +284,10 @@ const ACTS: [&str; 11] = [
     "cut",
 ];
 
+/// Kinds that a program acts upon. Each is written by its own call, with its own
+/// check, and by no general one. Another spelling is another kind.
+const OWN_DOOR: [&str; 1] = [MERGE];
+
 impl Line {
     fn new(by: &Author, act: &str) -> Self {
         Self {
@@ -470,6 +474,8 @@ pub struct History {
     /// The same, since it is another photograph's.
     stranger: Option<String>,
     noticed: Vec<String>,
+    /// Lines that somebody changed or put in by hand.
+    by_hand: HashSet<u64>,
     torn: usize,
     file: OnDisk,
 }
@@ -2018,6 +2024,12 @@ impl History {
         ensure!(
             line.kind != SETTINGS || act == "try",
             "a step of the settings is made with the settings themselves"
+        );
+        ensure!(
+            !OWN_DOOR.contains(&&*line.kind),
+            "a step of the kind \u{201c}{}\u{201d} is acted upon, so it has a call of its own that \
+             checks it, and this is not that call",
+            line.kind
         );
         line.what = (!what.what.is_null()).then(|| what.what.clone());
         for frozen in &what.files {

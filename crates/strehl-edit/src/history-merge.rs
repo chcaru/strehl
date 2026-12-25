@@ -7,6 +7,8 @@ use super::*;
 pub const MERGE: &str = "merge";
 /// Its name, if nobody gives it another.
 const MERGED: &str = "merged again";
+/// What the render's record beside a picture ends in.
+const MADE: &str = ".made.toml";
 
 /// The picture that the history stands on.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,7 +60,7 @@ impl Record {
     /// The record beside a picture, if it is this picture's: a render may have
     /// left one there, and another program the picture.
     fn beside(picture: &Path) -> Result<Option<Self>> {
-        let made = with_ending(picture, ".made.toml");
+        let made = with_ending(picture, MADE);
         let Ok(text) = std::fs::read_to_string(&made) else {
             return Ok(None);
         };
@@ -86,6 +88,11 @@ impl Record {
 }
 
 impl Line {
+    fn pictured(&self, key: &str) -> Option<Whose> {
+        let what = self.what.as_ref()?.get(key)?.clone();
+        serde_json::from_value(what).ok()
+    }
+
     /// A new master, as the list names it: by the first of its recipe's numbers.
     pub(super) fn merge_in_words(&self) -> String {
         let recipe = self.what.as_ref().and_then(|w| w["recipe_sha256"].as_str());
@@ -141,14 +148,14 @@ impl History {
                     what["picture_sha256"] = record.picture.as_str().into();
                     what["recipe_sha256"] = record.recipe.as_str().into();
                 }
-                let other = Other {
-                    kind: MERGE.into(),
-                    what,
-                    marks: record.map(|r| r.marks).unwrap_or_default(),
-                    reaches: None,
-                    files,
-                };
-                let mut line = h.other(&by, "step", &other)?;
+                let mut line = Line::new(&by, "step");
+                line.kind = MERGE.into();
+                line.what = Some(what);
+                line.files = files;
+                line.marks = record.map(|r| r.marks).unwrap_or_default();
+                if line.marks.is_empty() {
+                    line.marks = vec![Mark::NotDeclared.word().into()];
+                }
                 h.tell(&mut line, say)?;
                 if line.name.is_empty() {
                     line.name = MERGED.into();
@@ -176,28 +183,76 @@ impl History {
         )
     }
 
+    /// The merges among the lines. A step of that kind counts only as
+    /// [`Self::merged_again`] writes it: it takes over from the picture that the
+    /// history was for, it is itself what the history is for from there on, nobody
+    /// has touched the line, and an agent's has the render's own record of that
+    /// picture with it. Any other moves nothing, and is said.
+    fn merges(&self) -> impl DoubleEndedIterator<Item = &Line> {
+        // A line that was cut out for good may have been what said it.
+        let (mut was, mut cut): (Option<&Whose>, bool) = (None, false);
+        let mut merges = Vec::new();
+        for line in &self.lines {
+            let was_it = |w: &Option<Whose>| cut || w.as_ref() == was;
+            if line.is("step") && line.kind == MERGE && self.is_a_merge(line, was_it) {
+                merges.push(line);
+            }
+            cut = line.is("cut") || (cut && line.whose.is_none());
+            was = line.whose.as_ref().or(was);
+        }
+        merges.into_iter()
+    }
+
+    fn is_a_merge(&self, line: &Line, was_it: impl Fn(&Option<Whose>) -> bool) -> bool {
+        let whole = line.on == 0 && !self.by_hand.contains(&line.n);
+        let takes_over = line.pictured("now") == line.whose && was_it(&line.pictured("was"));
+        whole && takes_over && self.has_the_record(line) != Some(false)
+    }
+
+    /// Is the render's record that an agent's step brings this very picture's? The
+    /// copy may be gone since: `None`. The person needs none.
+    fn has_the_record(&self, line: &Line) -> Option<bool> {
+        if !line.by.is_agent() {
+            return Some(true);
+        }
+        let what = line.what.as_ref();
+        let named = what.and_then(|w| w["picture_sha256"].as_str());
+        let made = line.files.iter().find(|f| f.name.ends_with(MADE));
+        let (Some(named), Some(made)) = (named, made) else {
+            return Some(false);
+        };
+        let text = std::fs::read_to_string(self.thawed(made).ok()?).ok()?;
+        let says = quoted(&text, "picture_sha256");
+        Some(says.first().map(String::as_str) == Some(named))
+    }
+
+    pub(super) fn look_at_merges(&mut self) {
+        let good: HashSet<u64> = self.merges().map(|l| l.n).collect();
+        let other = |l: &&Line| l.is("step") && l.kind == MERGE && !good.contains(&l.n);
+        let other: Vec<u64> = self.lines.iter().filter(other).map(|l| l.n).collect();
+        if !other.is_empty() {
+            self.noticed.push(format!(
+                "a new master that its own call did not write ({}): it changes no picture",
+                listed(&other)
+            ));
+        }
+    }
+
     /// The picture that the steps which are on ask for, if any merge is among the
     /// lines.
     pub fn picture(&self) -> Option<Whose> {
-        let of = |line: &Line, key: &str| {
-            let what = line.what.as_ref()?.get(key)?.clone();
-            serde_json::from_value::<Whose>(what).ok()
-        };
-        let merges = |l: &&Line| l.is("step") && l.kind == MERGE && l.on == 0;
-        let first = self.lines.iter().find(merges)?;
         let on: HashSet<u64> = self.steps_on(0).into_iter().collect();
-        let last = self.lines.iter().rev().filter(merges);
-        match last.into_iter().find(|l| on.contains(&l.n)) {
-            Some(line) => of(line, "now"),
-            None => of(first, "was"),
+        let first = self.merges().next()?;
+        match self.merges().rfind(|l| on.contains(&l.n)) {
+            Some(line) => line.pictured("now"),
+            None => first.pictured("was"),
         }
     }
 
     /// The marks of the merge that made it, as its step kept them.
     pub fn marks_of_the_picture(&self) -> Vec<String> {
         let on: HashSet<u64> = self.steps_on(0).into_iter().collect();
-        let merge = |l: &&Line| l.is("step") && l.kind == MERGE && on.contains(&l.n);
-        let last = self.lines.iter().rev().find(merge);
+        let last = self.merges().rfind(|l| on.contains(&l.n));
         last.map(|l| l.marks.clone()).unwrap_or_default()
     }
 

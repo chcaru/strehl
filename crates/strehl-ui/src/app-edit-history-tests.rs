@@ -9,6 +9,8 @@ use strehl_edit::history::{self, Author, History, Say, Take, history_path};
 mod merge;
 #[path = "app-edit-history-review-tests.rs"]
 mod review;
+#[path = "app-edit-history-review-2-tests.rs"]
+mod review_2;
 #[path = "app-edit-history-waits-tests.rs"]
 mod waits;
 

@@ -7,7 +7,7 @@ fn slide(history: &mut History, by: &Author, to: impl Fn(&mut Recipe) + 'static)
 }
 
 /// Lines written as the model writes them, one on the other, whoever made them.
-fn chained(lines: &[Line]) -> String {
+pub(super) fn chained(lines: &[Line]) -> String {
     let (mut prev, mut text) = (String::new(), String::new());
     for line in lines {
         let mut line = line.clone();

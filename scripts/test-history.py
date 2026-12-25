@@ -521,6 +521,15 @@ class MergedAgain(unittest.TestCase):
         self.assertIn('is not in the folder any more', repr(S.history()))
         self.assertIsNone(h.undo(S, step=done.lines[0])._got['picture'])
 
+    def test_no_general_call_writes_that_step(self):
+        """The second review's M1 and M2: `record` took the kind with any words in it."""
+        S = self.S
+        text = S.file.read_bytes()
+        for call in (h.record, lambda S, **ask: h.tried(S, ask['what'], kind=ask['kind'])):
+            with self.assertRaisesRegex(h.Refused, 'a call of its own'):
+                call(S, kind='merge', what={'tried': 'a merge at another place'})
+        self.assertEqual(S.file.read_bytes(), text)
+
     def test_without_its_record_only_the_person_says_so(self):
         S = self.S
         for recipe, spoil in ((None, False), ('second = 2', True)):

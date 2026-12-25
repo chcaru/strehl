@@ -1,0 +1,167 @@
+//! A photograph that was merged again. All masters are made, and small.
+use super::file_tests::chained;
+use super::*;
+
+fn file(photo: &Photo, name: &str) -> PathBuf {
+    photo.edits().with_file_name(name)
+}
+
+/// The photograph's own file.
+fn here(photo: &Photo) -> PathBuf {
+    file(photo, &format!("{}.tiff", stem(&photo.edits()).unwrap()))
+}
+
+fn put(at: &Path, level: u8) {
+    std::fs::write(at, vec![level; 100_000]).unwrap();
+}
+
+/// What a render by a recipe leaves beside its picture.
+fn record_of(picture: &Path, more: &str) {
+    let (sha, _) = copy_and_hash(&mut File::open(picture).unwrap(), &mut std::io::sink()).unwrap();
+    let mut made = picture.as_os_str().to_owned();
+    made.push(".made.toml");
+    std::fs::write(made, format!("picture_sha256 = \"{sha}\"\n{more}")).unwrap();
+}
+
+/// A history on the first of two masters, and the second put in its place by an
+/// agent's render, with its record. The first is kept as `the-first.tiff`.
+fn merged_by_an_agent(photo: &Photo) -> History {
+    put(&here(photo), 1);
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+    put(&file(photo, "the-first.tiff"), 1);
+    put(&here(photo), 2);
+    record_of(&here(photo), "");
+    let mut again = photo.open();
+    again.merged_again(&agent(), &say("")).unwrap();
+    again
+}
+
+/// The second review's M1 and M2: no general call writes such a step.
+#[test]
+fn only_its_own_call_writes_a_merge() {
+    let photo = Photo::new();
+    let mut history = merged_by_an_agent(&photo);
+    let merge = history.last();
+    assert_eq!(history.noticed(), &[] as &[String]);
+    history.undo(&me(), &number(merge)).unwrap();
+    let first = Master::At(file(&photo, "the-first.tiff"));
+    assert_eq!(history.master(), first);
+    let now = history.lines().iter().rev().find_map(|l| l.whose.clone());
+    let text = photo.text();
+    for what in [
+        json!({"tried": "a merge at another place"}),
+        json!({"now": now, "was": now}),
+    ] {
+        let other = Other {
+            kind: MERGE.into(),
+            what,
+            ..Other::default()
+        };
+        for by in [me(), agent()] {
+            let why = history.record(&by, &other, &say("")).unwrap_err();
+            assert!(why.to_string().contains("a call of its own"), "{why}");
+            history.tried(&by, &other, &say("")).unwrap_err();
+        }
+    }
+    assert_eq!(photo.text(), text, "and nothing is written");
+    assert_eq!(photo.open().master(), first);
+}
+
+/// A line that was put into the file past every call, also with all its checks
+/// right, moves nothing unless it says what the call would have said.
+#[test]
+fn a_merge_that_was_put_into_the_file_moves_nothing() {
+    let photo = Photo::new();
+    let mut history = merged_by_an_agent(&photo);
+    let merge = history.line(history.last()).unwrap().clone();
+    history.undo(&me(), &number(merge.n)).unwrap();
+    put(&file(&photo, "another.tiff"), 9);
+    let other = Whose {
+        name: "another.tiff".into(),
+        ..Whose::look_at(&file(&photo, "another.tiff"))
+    };
+    let next = history.last() + 1;
+    let put_in = |spoil: &dyn Fn(&mut Line)| {
+        let mut line = merge.clone();
+        line.n = next;
+        line.what.as_mut().unwrap()["was"] = json!(merge.whose);
+        spoil(&mut line);
+        let mut lines = history.lines().to_vec();
+        lines.push(line);
+        std::fs::write(history_path(&photo.edits()), chained(&lines)).unwrap();
+        let read = photo.open();
+        (
+            read.master(),
+            read.noticed().join("; "),
+            read.read_only().map(str::to_owned),
+        )
+    };
+    let first = Master::At(file(&photo, "the-first.tiff"));
+    // It names another picture, and the history is not for that one.
+    let (master, said, _) = put_in(&|l| l.what.as_mut().unwrap()["now"] = json!(other));
+    assert_eq!(master, first);
+    assert!(said.contains("its own call did not write"), "{said}");
+    // The record that it brings is another picture's.
+    let (master, said, _) = put_in(&|l| l.what.as_mut().unwrap()["picture_sha256"] = "9".into());
+    assert_eq!((master, said.is_empty()), (first.clone(), false));
+    // It brings none.
+    let (master, said, _) = put_in(&|l| l.files.clear());
+    assert_eq!((master, said.is_empty()), (first.clone(), false));
+    // It says that another picture lay there before.
+    let (master, said, _) = put_in(&|l| l.what.as_mut().unwrap()["was"] = json!(other));
+    assert_eq!((master, said.is_empty()), (first, false));
+    // And with the other picture everywhere, the photograph beside it is a stranger.
+    let (_, _, closed) = put_in(&|l| {
+        l.what.as_mut().unwrap()["now"] = json!(other);
+        l.whose = Some(other.clone());
+    });
+    assert!(closed.is_some());
+    // As the call writes it, it counts: the failing input for all of these.
+    let (master, said, closed) = put_in(&|_| {});
+    assert_eq!((master, &*said, closed), (Master::Beside, "", None));
+}
+
+/// Three masters under one name. Whichever merges are on, the picture that is
+/// asked for is the one that the last of them made.
+#[test]
+fn a_photograph_merged_again_and_again_knows_its_masters() {
+    let photo = Photo::new();
+    let file = |name: &str| file(&photo, name);
+    let here = here(&photo);
+    put(&here, 1);
+    let mut history = photo.begin(&worked_on());
+    let step = made(&mut history, &me(), &turn(|r| r.global.tint = 5.0)).lines[0];
+    let settings = history.settings(0).unwrap();
+    assert_eq!(
+        (history.master(), history.picture()),
+        (Master::Beside, None)
+    );
+    let mut merges = Vec::new();
+    for level in [2, 3] {
+        put(&here, level);
+        let mut again = photo.open();
+        assert!(again.is_for_another_file());
+        let done = again.merged_again(&me(), &say("")).unwrap();
+        merges.push(done.lines[0]);
+    }
+    put(&file("the-first.tiff"), 1);
+    put(&file("the-second.tif"), 2);
+    let mut history = photo.open();
+    assert_eq!(history.read_only(), None);
+    assert_eq!(history.steps_on(0), [step, merges[0], merges[1]]);
+    assert_eq!(history.settings(0).unwrap(), settings);
+    // A build that knows no merge would show the last one whatever is off.
+    let line = history.line(merges[0]).unwrap();
+    assert_eq!((line.needs, line.kind.as_str()), (Some(2), MERGE));
+    assert_eq!(history.master(), Master::Beside);
+    let first_off = history.undo(&me(), &number(merges[0])).unwrap().lines[0];
+    assert_eq!(history.master(), Master::Beside, "the last one stands");
+    history.undo(&me(), &number(merges[1])).unwrap();
+    assert_eq!(history.master(), Master::At(file("the-first.tiff")));
+    history.undo(&me(), &number(first_off)).unwrap();
+    assert_eq!(history.master(), Master::At(file("the-second.tif")));
+    std::fs::remove_file(file("the-second.tif")).unwrap();
+    assert!(matches!(history.master(), Master::Gone(_)));
+    assert_eq!(history.settings(0).unwrap(), settings);
+}

@@ -99,6 +99,11 @@ impl Whose {
         files.find(|file| Self::look(file).is_some_and(|w| w.print == self.print))
     }
 
+    #[cfg(test)]
+    pub(super) fn look_at(file: &Path) -> Self {
+        Self::look(file).unwrap()
+    }
+
     fn look(file: &Path) -> Option<Self> {
         const PIECE: u64 = 64 * 1024;
         let name = file.file_name()?.to_string_lossy().into_owned();
@@ -307,6 +312,7 @@ impl History {
             closed: None,
             stranger: None,
             noticed: Vec::new(),
+            by_hand: HashSet::new(),
             torn: 0,
             file: OnDisk::Unknown,
         };
@@ -379,6 +385,7 @@ impl History {
             ));
         }
         history.look_whose();
+        history.look_at_merges();
         history
     }
 
@@ -418,6 +425,9 @@ impl History {
                 (true, _) => {}
                 (_, true) => by_hand.push(line.n),
                 (_, false) => changed.push(line.n),
+            }
+            if !fits {
+                self.by_hand.insert(line.n);
             }
             self.links.push(link(&line, text));
             self.lines.push(line);
