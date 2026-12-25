@@ -428,6 +428,13 @@ pub(crate) enum AgentCommand {
     ExportTickedPresets {},
     Undo {},
     Redo {},
+    /// Switch one step of the photograph's history off, or on again, by its
+    /// number in `history.steps`; the others stay. Only a step of an agent's.
+    /// Needs a desktop that keeps the history (`STREHL_EDIT_HISTORY=on`).
+    SwitchStep {
+        step: u64,
+        on: bool,
+    },
     CreateProject {
         name: String,
         #[serde(default)]
@@ -1137,11 +1144,24 @@ pub(crate) fn validate_settings(patch: &SettingsPatch) -> Result<(), String> {
 pub(crate) struct AgentRequest {
     #[serde(default)]
     pub expected_revision: Option<u64>,
+    /// Whose command it is, in the photograph's history. A desktop that keeps
+    /// one (`STREHL_EDIT_HISTORY=on`) refuses a mutation without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub author: Option<String>,
+    /// Why, in a sentence: whoever comes next reads it there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
     pub command: AgentCommand,
 }
 impl AgentRequest {
     pub(crate) fn validate(&self) -> Result<(), String> {
         self.command.validate()?;
+        if let Some(author) = &self.author {
+            text_bound(author, 120, false)?;
+        }
+        if let Some(why) = &self.why {
+            text_bound(why, 2000, true)?;
+        }
         ensure(
             self.command.is_read_only() || self.expected_revision.is_some(),
             "Mutations require expected_revision from a fresh snapshot",

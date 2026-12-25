@@ -10,6 +10,8 @@ use std::{
 };
 use strehl_edit::{Adjustments, DevelopmentRecipe, LinearImage, RegionAdjustment, RegionShape};
 
+#[path = "edit-history.rs"]
+pub(crate) mod history;
 #[path = "edit-key-areas.rs"]
 pub(crate) mod key_areas;
 #[path = "edit-magic.rs"]
@@ -249,6 +251,9 @@ pub(crate) struct EditorState {
     /// alone, not every pocket); the app sets it from the render settings'
     /// "Find the ground in every pocket" each frame.
     pub(crate) ground_largest_only: bool,
+    /// The photograph's history on disk, with `STREHL_EDIT_HISTORY=on` only
+    /// (build step P2, part b); without it `undo` and `redo` above are all.
+    pub(crate) history: history::HistoryLink,
 }
 
 impl EditorState {
@@ -361,6 +366,7 @@ impl EditorState {
             "Open a completed photograph first"
         );
         anyhow::ensure!(self.preset.is_none(), "A preset is already loading");
+        self.history.work_begins("preset file");
         self.preset = Some((
             self.revision,
             spawn_task("strehl-preset-import", move |_| {
@@ -392,6 +398,7 @@ impl EditorState {
         self.replace(recipe)
     }
     pub fn reset_document(&mut self) {
+        let history = self.history.next();
         let error = self
             .flush()
             .err()
@@ -417,6 +424,7 @@ impl EditorState {
         let spot_bases = Arc::clone(&self.spot_bases);
         let unread_files = Arc::clone(&self.unread_files);
         *self = Self {
+            history,
             unread_files,
             capture_outline,
             ground_largest_only,
@@ -440,6 +448,7 @@ impl EditorState {
     /// Save once at a document/exit boundary. Routine edits are saved by a
     /// worker; waiting here prevents an older write racing the final recipe.
     pub fn flush(&mut self) -> anyhow::Result<()> {
+        self.finish_history();
         if let Some(task) = self.saving.take() {
             let result = task
                 .receiver
@@ -458,12 +467,7 @@ impl EditorState {
             && self.saved_revision != Some(self.revision)
             && let Some(path) = self.path.clone()
         {
-            save_recipe_for(
-                &self.spot_bases,
-                &self.unread_files,
-                &recipe_path(&path),
-                &self.recipe,
-            )?;
+            self.save_and_wait(&recipe_path(&path))?;
             self.saved_revision = Some(self.revision);
             self.forget_recovery(&path);
             self.clear_save_error();
@@ -568,6 +572,7 @@ impl EditorState {
         self.reset_document();
         self.path = Some(path.clone());
         let robust = !self.ground_largest_only;
+        let found = self.history.expects();
         self.loading = Some(spawn_task("strehl-edit-load", move |_| {
             let master = path.parent().unwrap_or(Path::new(".")).join("master.tiff");
             let source = if master.is_file() {
@@ -594,15 +599,23 @@ impl EditorState {
             let mut edits_read = false;
             let mut edits_unread = None;
             let mut edits_basis = SpotsBasis::Unknown;
+            // The ground's key was seeded by this opening, and is in no file.
+            let mut seeded = false;
+            let mut seed = |recipe: DevelopmentRecipe| {
+                let had = recipe.ground_key_seeded;
+                let recipe = seed_ground_key(&image, recipe, robust);
+                seeded = recipe.ground_key_seeded && !had;
+                recipe
+            };
             let mut recipe = match unread::settings_beside(&path) {
                 unread::SavedSettings::Read(recipe, hash) => {
                     edits_read = true;
                     edits_basis = SpotsBasis::Read(hash);
-                    seed_ground_key(&image, *recipe, robust)
+                    seed(*recipe)
                 }
                 unread::SavedSettings::Absent => {
                     edits_basis = SpotsBasis::Absent;
-                    seed_ground_key(&image, fallback, robust)
+                    seed(fallback)
                 }
                 unread::SavedSettings::Unread(why) => {
                     edits_unread = Some(why);
@@ -635,6 +648,16 @@ impl EditorState {
             );
             let key_areas =
                 key_areas::open_key_areas(&sidecar, edits_read, &mut recipe, warnings_of_files);
+            if let Some(found) = found {
+                let held = [&spots, &relief, &plate, &key_areas]
+                    .iter()
+                    .any(|side| side.basis == SpotsBasis::Held);
+                let _ = found.send(if held || spots.edits_unread.is_some() {
+                    history::Opened::Without(history::UNREAD.into())
+                } else {
+                    history::opening(&sidecar, edits_read, seeded, &mut recipe)
+                });
+            }
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -952,9 +975,11 @@ impl EditorState {
             } else {
                 match result {
                     Ok(import) => {
+                        self.history.work_ends("preset file");
                         if let Err(error) = self.apply_preset(import) {
                             self.error = Some(error.to_string());
                         }
+                        self.work_came_in();
                     }
                     Err(error) => self.error = Some(error),
                 }
@@ -1009,6 +1034,7 @@ impl EditorState {
                         );
                     }
                     self.loaded = Some(loaded);
+                    self.begin_history(recovered.is_some());
                     self.revision = self.revision.wrapping_add(1);
                     self.saved_revision = recovered.is_none().then_some(self.revision);
                     if recovered.is_some() {
@@ -1018,6 +1044,7 @@ impl EditorState {
                 Err(error) => self.error = Some(error),
             }
         }
+        self.poll_history(ctx);
         self.viewport.refresh_display(ctx);
         let hdr = self
             .loaded
@@ -1199,17 +1226,27 @@ impl EditorState {
             && self
                 .changed
                 .is_some_and(|time| time.elapsed() > Duration::from_millis(500))
+            && !self.history.waits_to_save(self.pending_edit.is_some())
             && let Some(path) = &self.path
         {
             let path = recipe_path(path);
-            let recipe = self.recipe.clone();
             let revision = self.revision;
-            let bases = Arc::clone(&self.spot_bases);
-            let unread = Arc::clone(&self.unread_files);
-            self.saving = Some(spawn_task("strehl-edit-save", move |_| {
-                save_recipe_for(&bases, &unread, &path, &recipe)?;
-                Ok(revision)
-            }));
+            self.saving = Some(if self.history.is_open() {
+                // Behind the steps that it holds, on the history's own thread.
+                let saved = self.history.save(&self.recipe);
+                spawn_task("strehl-edit-save", move |_| {
+                    saved.recv()?.map_err(anyhow::Error::msg)?;
+                    Ok(revision)
+                })
+            } else {
+                let recipe = self.recipe.clone();
+                let bases = Arc::clone(&self.spot_bases);
+                let unread = Arc::clone(&self.unread_files);
+                spawn_task("strehl-edit-save", move |_| {
+                    save_recipe_for(&bases, &unread, &path, &recipe)?;
+                    Ok(revision)
+                })
+            });
         }
         if self.loading.is_some()
             || self.developing.is_some()
@@ -1252,6 +1289,15 @@ impl EditorState {
         if let Some((before, _)) = self.pending_edit.take()
             && before != self.recipe
         {
+            if self.history.is_open() {
+                self.history.step(&self.recipe, "");
+                // An agent's step takes no turn in the window's order of undo.
+                if self.history.signer.is_none() {
+                    self.history_revision = self.history_revision.wrapping_add(1);
+                    self.history_commits = self.history_commits.wrapping_add(1);
+                }
+                return;
+            }
             self.undo.push(before);
             if self.undo.len() > 64 {
                 self.undo.remove(0);
@@ -1319,10 +1365,10 @@ impl EditorState {
     }
 
     pub fn can_undo(&self) -> bool {
-        !self.undo.is_empty() || self.pending_edit.is_some()
+        !self.undo.is_empty() || self.pending_edit.is_some() || self.history.can_undo()
     }
     pub fn can_redo(&self) -> bool {
-        !self.redo.is_empty()
+        !self.redo.is_empty() || self.history.can_redo()
     }
     pub fn history_revision(&self) -> u64 {
         self.history_revision
@@ -1335,6 +1381,13 @@ impl EditorState {
     }
     pub fn undo(&mut self) -> bool {
         self.commit_edit();
+        if self.history.is_open() {
+            let can = self.history.can_undo();
+            if can {
+                self.history.undo(None);
+            }
+            return can;
+        }
         let Some(previous) = self.undo.pop() else {
             return false;
         };
@@ -1346,6 +1399,14 @@ impl EditorState {
         true
     }
     pub fn redo(&mut self) -> bool {
+        if self.history.is_open() {
+            self.commit_edit();
+            let can = self.history.can_redo();
+            if can {
+                self.history.redo();
+            }
+            return can;
+        }
         let Some(next) = self.redo.pop() else {
             return false;
         };

@@ -11,6 +11,8 @@ use std::sync::atomic::AtomicBool;
 
 #[path = "history-file-tests.rs"]
 mod file_tests;
+#[path = "history-window-tests.rs"]
+mod window_tests;
 
 type Recipe = DevelopmentRecipe;
 /// A change of the settings, as a hand makes it. It does nothing when the thing

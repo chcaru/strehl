@@ -263,6 +263,12 @@ fn parsed(whole: &Value) -> Result<DevelopmentRecipe> {
     Ok(recipe)
 }
 
+/// Are these the same settings, as a history keeps them? What names a region that
+/// is gone does not count, nor does the outline that a key area remembers.
+pub fn same_settings(a: &DevelopmentRecipe, b: &DevelopmentRecipe) -> bool {
+    a == b || tidy(a) == tidy(b)
+}
+
 /// The settings as they are kept: without what names a region that is gone.
 fn tidy(recipe: &DevelopmentRecipe) -> DevelopmentRecipe {
     let mut recipe = recipe.clone();

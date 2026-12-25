@@ -788,6 +788,10 @@ impl StrehlApp {
                 }
                 self.handle_develop_intents(intents, 0.0);
             }
+            // The Versions tab, where the steps of the history are listed.
+            "develop-steps" => {
+                self.edit_pane.develop.panel.tab = station::InspectorTab::Versions;
+            }
             "develop-lasso" => {
                 self.handle_develop_intents(vec![DevelopIntent::RegionDrawing(4)], 0.0);
             }

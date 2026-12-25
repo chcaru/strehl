@@ -29,6 +29,8 @@ fn completed_shutdown_ack_is_readable_after_bridge_drop_and_capability_revocatio
         id: id.clone(),
         expires_at_ms: now_ms() + REQUEST_LIFETIME_MS,
         request: AgentRequest {
+            author: None,
+            why: None,
             expected_revision: Some(12),
             command: AgentCommand::Shutdown {},
         },
@@ -61,6 +63,8 @@ fn real_client_gets_the_completed_reply_when_server_drops_immediately() {
     let client = BridgeClient::connect(&descriptor).unwrap();
     let caller = thread::spawn(move || {
         client.call(AgentRequest {
+            author: None,
+            why: None,
             expected_revision: Some(12),
             command: AgentCommand::Shutdown {},
         })
@@ -84,6 +88,8 @@ fn dropping_a_session_answers_pending_requests_with_an_error_instead_of_losing_t
     let client = BridgeClient::connect(&descriptor).unwrap();
     let caller = thread::spawn(move || {
         client.call(AgentRequest {
+            author: None,
+            why: None,
             expected_revision: None,
             command: AgentCommand::Snapshot {},
         })

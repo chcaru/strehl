@@ -356,7 +356,9 @@ impl StrehlApp {
                 match self.edit_pane.develop.panel.tab {
                     station::InspectorTab::Adjust => self.develop_more(ui),
                     station::InspectorTab::Layers => self.develop_regions_detail(ui),
-                    station::InspectorTab::Versions => {}
+                    station::InspectorTab::Versions => {
+                        self.develop_history(ui);
+                    }
                 }
                 intents
             })
@@ -405,6 +407,7 @@ impl StrehlApp {
         for warning in &self.editor.warnings {
             ui.label(egui::RichText::new(warning).size(12.0).color(t.ink3));
         }
+        self.develop_history_notes(ui);
         // Held dots (no edits, or another size): move their file aside, once
         // asked, never deleted (lane spot-tool).
         if let Some(count) = self.editor.held_spot_count() {

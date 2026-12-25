@@ -35,6 +35,8 @@ fn selected_region_is_observable_and_invalidates_an_agents_old_scope() {
     let observed = app.agent.revision;
     assert_eq!(app.agent_snapshot()["selected_region"], "reflection");
     let request = AgentRequest {
+        author: None,
+        why: None,
         expected_revision: Some(observed),
         command: AgentCommand::AdaptiveDevelop {
             strength: 1.0,
@@ -159,6 +161,8 @@ fn human_adjustment_invalidates_an_agents_previously_observed_revision() {
     app.sync_agent_revision();
     let observed = app.agent.revision;
     let request = AgentRequest {
+        author: None,
+        why: None,
         expected_revision: Some(observed),
         command: AgentCommand::SetSettings {
             patch: serde_json::from_value(json!({"pyramid_gate":3.0})).unwrap(),

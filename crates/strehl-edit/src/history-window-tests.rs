@@ -1,0 +1,206 @@
+//! What a window needs that has a photograph open for hours: steps made from
+//! settings that were shown a while ago, a settings file that holds fewer steps
+//! than the history, and what Strehl itself set at the opening.
+use super::*;
+
+const KEY: &str = "the ground's key";
+
+/// What the window shows: the steps that its settings were laid from.
+fn made_from(history: &mut History, shown: &[u64], after: &Recipe) -> Done {
+    let say = Say {
+        shown: Some(shown.to_vec()),
+        ..Say::default()
+    };
+    history.step(&me(), after, &say).unwrap()
+}
+
+#[test]
+fn a_slider_does_not_write_over_a_step_that_the_window_had_not_shown() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    let first = made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+    let shown = history.steps_on(0);
+    let mut window = history.settings(0).unwrap();
+    // An agent adds two steps through the bench; the window still shows the old.
+    made(&mut history, &agent(), &turn(|r| r.global.shadows = 25.0));
+    made(
+        &mut history,
+        &agent(),
+        &turn(|r| r.heals.push(heal(0.6, 0.6))),
+    );
+    window.global.contrast = 12.0;
+    let done = made_from(&mut history, &shown, &window);
+    let now = history.settings(0).unwrap();
+    assert_eq!((now.global.shadows, now.global.contrast), (25.0, 12.0));
+    assert_eq!((now.global.tint, now.heals.len()), (5.0, 2));
+    let line = history.lines().last().unwrap();
+    assert_eq!(line.changes.len(), 1, "{:?}", line.changes);
+    // The hand's undo takes the hand's own, and the agent's stand.
+    history.undo(&me(), &Take::default()).unwrap();
+    history.undo(&me(), &Take::default()).unwrap();
+    let left = history.settings(0).unwrap();
+    assert_eq!((left.global.shadows, left.global.contrast), (25.0, 0.0));
+    assert_eq!((left.global.tint, left.heals.len()), (0.0, 2));
+    assert_eq!((first.lines, done.lines), (vec![1], vec![4]));
+
+    // What fails it: taking the window's settings for those of the last line.
+    let other = Photo::new();
+    let mut history = other.begin(&worked_on());
+    let mut window = history.settings(0).unwrap();
+    made(&mut history, &agent(), &turn(|r| r.global.shadows = 25.0));
+    window.global.contrast = 12.0;
+    history.step(&me(), &window, &Say::default()).unwrap();
+    assert_eq!(history.settings(0).unwrap().global.shadows, 0.0);
+}
+
+#[test]
+fn a_settings_file_that_is_behind_the_history_is_no_other_hands() {
+    for told in [true, false] {
+        let photo = Photo::new();
+        let mut history = photo.begin(&worked_on());
+        made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+        let shown = history.steps_on(0);
+        let file = history.settings(0).unwrap();
+        made(&mut history, &agent(), &turn(|r| r.global.shadows = 25.0));
+        // The window writes what it shows, which the agent has gone past.
+        if told {
+            history.save_as(&shown, || Ok(())).unwrap();
+        } else {
+            history.saved().unwrap(); // the failing input: the file holds all
+        }
+        let mut again = photo.open();
+        let found = again.found(&file).unwrap();
+        let shadows = again.settings(0).unwrap().global.shadows;
+        if told {
+            assert_eq!((found, shadows), (None, 25.0));
+        } else {
+            assert!(found.is_some());
+            assert_eq!(shadows, 0.0, "the agent's step was taken for undone");
+        }
+    }
+}
+
+#[test]
+fn a_save_and_a_look_at_the_same_moment_make_no_step_of_nobodys() {
+    let write = |photo: &Photo, recipe: &Recipe| {
+        std::fs::write(photo.edits(), serde_json::to_vec(recipe).unwrap()).unwrap();
+    };
+    let photo = Photo::new();
+    write(&photo, &worked_on());
+    let old = read_settings(&photo.edits()).unwrap().unwrap();
+    let mut history = photo.begin(&old);
+    made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+    let (steps, new) = (history.steps_on(0), history.settings(0).unwrap());
+    // Another program looks while the file is new and its line is not there yet.
+    std::thread::scope(|scope| {
+        let mut looks = None;
+        let save = || {
+            write(&photo, &new);
+            let edits = photo.edits();
+            let look = scope.spawn(move || {
+                let mut other = History::open(&edits).unwrap().unwrap();
+                other.found_by(|| Ok(read_settings(&edits)?.unwrap()))
+            });
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            assert!(!look.is_finished(), "it waits for the lock");
+            looks = Some(look);
+            Ok(())
+        };
+        history.save_as(&steps, save).unwrap();
+        assert_eq!(looks.unwrap().join().unwrap().unwrap(), None);
+    });
+    // What fails it: settings that were read before the save, taken for a change.
+    let mut other = photo.open();
+    assert_eq!(other.found_by(|| Ok(new.clone())).unwrap(), None);
+    let taken = other.found(&old).unwrap();
+    assert!(taken.is_some());
+    assert_eq!(other.settings(0).unwrap().global.tint, old.global.tint);
+}
+
+/// What an opening sets: the ground's key, where none is.
+fn keyed(settings: &mut DevelopmentRecipe) -> bool {
+    let none = settings.backdrop.is_none();
+    if none {
+        settings.backdrop = Some(Backdrop {
+            threshold: 0.05,
+            softness: 0.5,
+            key: BackdropKey::Ground,
+            enabled: true,
+            pedestal: 0.001,
+        });
+        settings.ground_key_seeded = true;
+    }
+    none
+}
+
+/// The question whether a key stands is asked of the file as it is under the
+/// lock, not of what this program read before.
+#[test]
+fn an_opening_lays_nothing_over_a_step_that_it_did_not_read() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    let mut other = photo.open();
+    let theirs = made(
+        &mut other,
+        &agent(),
+        &turn(|r| {
+            keyed(r);
+            r.backdrop.as_mut().unwrap().enabled = false;
+        }),
+    );
+    let before = other.last();
+    assert_eq!(history.opened_with(KEY, keyed).unwrap(), None);
+    assert_eq!(history.last(), before, "nothing was added");
+    assert!(history.steps_on(0).contains(&theirs.lines[0]));
+    assert!(!history.settings(0).unwrap().backdrop.unwrap().enabled);
+}
+
+#[test]
+fn what_strehl_set_at_the_opening_is_its_own_and_no_bare_undo_reaches_it() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &agent(), &turn(|r| r.global.shadows = 25.0));
+    history.saved().unwrap();
+    let file = history.settings(0).unwrap();
+    assert!(!history.has_opened_with(KEY));
+    let n = history.opened_with(KEY, keyed).unwrap().unwrap();
+    assert!(history.has_opened_with(KEY));
+    assert_eq!(history.opened_with(KEY, keyed).unwrap(), None, "once");
+    // The settings file is still the one that was read: nobody else's change.
+    assert_eq!(history.found(&file).unwrap(), None);
+    history.limit(&me(), "captured", None, &say("")).unwrap();
+    assert!(history.offered(0).unwrap().0.backdrop.is_some());
+
+    let person = made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+    assert_eq!(history.next_undo(&me(), 0), Some(person.lines[0]));
+    history.undo(&me(), &Take::default()).unwrap();
+    assert_eq!(history.next_undo(&me(), 0), None);
+    let refused = history.undo(&me(), &Take::default()).unwrap_err();
+    assert!(
+        refused.to_string().starts_with("No step by you is on"),
+        "{refused}"
+    );
+    assert!(history.settings(0).unwrap().backdrop.is_some());
+    // An agent does not take it back, the person does by its switch.
+    history.undo(&agent(), &number(n)).unwrap_err();
+    history.undo(&me(), &number(n)).unwrap();
+    assert_eq!(history.settings(0).unwrap().backdrop, None);
+    assert!(photo.open().has_opened_with(KEY));
+}
+
+#[test]
+fn the_keys_know_what_they_would_take() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    let state = |h: &History| (h.next_undo(&me(), 0), h.next_redo(&me(), 0));
+    assert_eq!(state(&history), (None, None));
+    made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+    for turn in seventy() {
+        made(&mut history, &agent(), &turn);
+    }
+    assert_eq!(state(&history), (Some(1), None));
+    history.undo(&me(), &Take::default()).unwrap();
+    assert_eq!(state(&history), (None, Some(72)));
+    history.redo(&me(), 0).unwrap();
+    assert_eq!(state(&photo.open()), (Some(1), None));
+}

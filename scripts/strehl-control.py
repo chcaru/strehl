@@ -452,9 +452,11 @@ def parser():
                          help="Studio 2 station to open: library, subject[:NAME or ID], capture, stack, "
                               "engine (the Stack station's engine room), develop or export")
     capture.add_argument("--overlay", choices=["projects", "activity", "agent", "palette", "preferences",
-                                                "develop-key-area", "develop-key-marks", "develop-lasso"],
+                                                "develop-key-area", "develop-key-marks", "develop-lasso",
+                                                "develop-steps"],
                          help="open a drawer, the command palette or Preferences over the station; or Develop's "
-                              "Backdrop tool on a key area (develop-key-marks: with Clipping on), or its lasso")
+                              "Backdrop tool on a key area (develop-key-marks: with Clipping on), its lasso, or its Versions "
+                              "tab with the steps of the history (develop-steps)")
     capture.add_argument("--capture-fixture", type=capture_fixture,
                          help="draw Capture from a fabricated state (plan, flight or glance, with an "
                               "optional +variant such as plan+rig or flight+warming); no camera host is reached")

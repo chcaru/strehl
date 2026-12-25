@@ -22,6 +22,8 @@ Example request:
 
 Mutations require expected_revision from a fresh snapshot. A stale revision is
 returned as an error; this client never supplies a revision or retries a command.
+A desktop started with STREHL_EDIT_HISTORY=on also requires "author", a name of
+your own, beside "command", and takes "why", a sentence for whoever comes next.
 The existing bridge enforces its session, deadline, and serialized envelope limits.
 
 Stdout: one complete JSON AgentReply, including any image or operation error.
@@ -143,6 +145,8 @@ fn next_value(args: &mut impl Iterator<Item = OsString>, flag: &str) -> Result<O
 fn read_request(path: Option<OsString>, input: impl Read) -> Result<AgentRequest, (i32, String)> {
     let Some(path) = path else {
         return Ok(AgentRequest {
+            author: None,
+            why: None,
             expected_revision: None,
             command: AgentCommand::Snapshot {},
         });

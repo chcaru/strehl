@@ -2,6 +2,8 @@ use super::*;
 
 fn mutation(command: AgentCommand) -> AgentRequest {
     AgentRequest {
+        author: None,
+        why: None,
         expected_revision: Some(7),
         command,
     }
@@ -14,6 +16,8 @@ fn mutations_need_a_fresh_revision_and_unknown_operations_fail_closed() {
     assert!(request.check_revision(8).is_err());
     assert!(
         AgentRequest {
+            author: None,
+            why: None,
             expected_revision: None,
             command: AgentCommand::StartStack {}
         }
@@ -29,6 +33,8 @@ fn mutations_need_a_fresh_revision_and_unknown_operations_fail_closed() {
     }
     assert!(
         AgentRequest {
+            author: None,
+            why: None,
             expected_revision: None,
             command: AgentCommand::Snapshot {}
         }
@@ -254,6 +260,8 @@ fn edit_version_commands_require_valid_names_ids_and_current_revision() {
         command.validate().unwrap();
         assert!(!command.is_read_only());
         let request = AgentRequest {
+            author: None,
+            why: None,
             expected_revision: Some(41),
             command,
         };
@@ -279,6 +287,8 @@ fn edit_version_commands_require_valid_names_ids_and_current_revision() {
 #[test]
 fn metadata_is_read_only_but_shutdown_requires_a_current_revision() {
     let read = AgentRequest {
+        author: None,
+        why: None,
         expected_revision: None,
         command: AgentCommand::Metadata { frame: 109 },
     };

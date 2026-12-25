@@ -61,6 +61,8 @@ pub(crate) enum Kind {
     Scrub,
     Zoom,
     Pan,
+    /// Ctrl+Z, `steps` times: for a check of what the key takes back.
+    Undo,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -155,6 +157,8 @@ pub(crate) enum Action {
     Press([f32; 2]),
     Release([f32; 2]),
     Wheel([f32; 2], f32),
+    /// Ctrl+Z; the target only says that the photograph is there.
+    Undo,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -256,6 +260,7 @@ pub(crate) fn expand(script: &Script) -> Result<Plan, String> {
                     actions.push(Action::Wheel(at, sign * notch));
                 }
             }
+            Kind::Undo => actions.resize(n, Action::Undo),
             Kind::Pan => {
                 let radius = spec.radius.unwrap_or(0.2);
                 if !(0.0..=0.45).contains(&radius) {
@@ -495,6 +500,16 @@ impl FrameTrace {
                         pressed: matches!(step.action, Action::Press(_)),
                         modifiers: egui::Modifiers::NONE,
                     },
+                    Action::Undo => {
+                        raw.modifiers = egui::Modifiers::COMMAND;
+                        egui::Event::Key {
+                            key: egui::Key::Z,
+                            physical_key: None,
+                            pressed: true,
+                            repeat: false,
+                            modifiers: egui::Modifiers::COMMAND,
+                        }
+                    }
                     Action::Wheel(_, delta) => egui::Event::MouseWheel {
                         unit: egui::MouseWheelUnit::Point,
                         delta: egui::vec2(0.0, delta),

@@ -39,7 +39,7 @@ mod tests;
 pub use door::{history_answer, history_refusal, read_settings};
 pub use place::{GRID, Mark, Place};
 pub use read::Whose;
-pub use settings::{Change, settings_from, whole_settings};
+pub use settings::{Change, same_settings, settings_from, whole_settings};
 
 use place::{Reach, marks, reach};
 use read::{link, sane, written};
@@ -56,6 +56,10 @@ const MAX_LINE: usize = 16 * 1024 * 1024;
 const TAKEN: [&str; 6] = ["agent", "person", "the person", "you", "program", "strehl"];
 /// A step of Develop's own settings. Every other kind is somebody else's to run.
 const SETTINGS: &str = "settings";
+/// How Strehl signs a change that a build without a history made.
+const ANOTHER_BUILD: &str = "a build without a history";
+/// How it signs what it set by itself when a photograph was opened.
+const OPENING: &str = "opening the photograph";
 
 /// The history beside a settings file: `X.strehl-edits.json` has
 /// `X.strehl-history.jsonl`; any other file has its extension replaced by
@@ -121,6 +125,12 @@ impl Author {
 
     fn is_agent(&self) -> bool {
         self.kind == Hand::Agent
+    }
+
+    /// Set at the opening, by nobody's hand: no bare undo reaches it, and it is
+    /// within every limit, as the settings are that a history begins with.
+    fn is_opening(&self) -> bool {
+        self.kind == Hand::Program && self.name == OPENING
     }
 
     /// Whose undo reaches this. One person's undo reaches every person's steps,
@@ -322,6 +332,9 @@ pub struct Say {
     pub from: Option<u64>,
     /// The same for that line.
     pub from_check: String,
+    /// The steps that those settings were laid from, for a window that has not
+    /// shown every line up to its own last one. It goes before `from`.
+    pub shown: Option<Vec<u64>>,
     /// The first step of the group it belongs to.
     pub group: Option<u64>,
     /// The try it came from.
@@ -833,7 +846,7 @@ impl History {
             for change in &line.changes {
                 settings.apply(change);
             }
-            if line.by.kind == Hand::Person {
+            if line.by.kind == Hand::Person || line.by.is_opening() {
                 continue;
             }
             let undeclared = line.kind != SETTINGS && line.marks.is_empty();
@@ -948,84 +961,91 @@ impl History {
 
     /// One step of Develop's settings: from what its author last saw to `after`.
     pub fn step(&mut self, by: &Author, after: &DevelopmentRecipe, say: &Say) -> Result<Done> {
-        self.add(|h| {
-            let by = h.signed(by)?;
-            h.branch_known(say.on)?;
-            let seen = h.saw(say.seen, &say.seen_check)?;
-            let from = match say.from {
-                Some(_) => h.saw(say.from, &say.from_check)?,
-                None => seen,
+        self.add(|h| h.made(by, after, say))
+    }
+
+    /// The lines of that step. It reads what stands, so it runs under the lock.
+    fn made(&self, by: &Author, after: &DevelopmentRecipe, say: &Say) -> Made {
+        let h = self;
+        let by = h.signed(by)?;
+        h.branch_known(say.on)?;
+        let seen = h.saw(say.seen, &say.seen_check)?;
+        let from = match say.from {
+            Some(_) => h.saw(say.from, &say.from_check)?,
+            None => seen,
+        };
+        let (saw, _) = match &say.shown {
+            Some(steps) => h.lay(steps),
+            None => h.lay(&h.standing(say.on, from, &[])),
+        };
+        let mut line = Line::new(&by, "step");
+        line.kind = SETTINGS.into();
+        line.changes = saw.changes_to(after, h.last() + 1)?;
+        let mut done = Done {
+            author: by.name.clone(),
+            unseen: h.others(&by, say.on, seen),
+            ..Done::default()
+        };
+        if line.changes.is_empty() {
+            done.same = true;
+            return Ok((Vec::new(), Ok(done)));
+        }
+        h.tell(&mut line, say)?;
+        line.seen = Some(seen);
+        let on = h.standing(say.on, u64::MAX, &[]);
+        let (now, waited) = h.lay(&on);
+        let mut next = now.clone();
+        let mut acted = true;
+        for change in &mut line.changes {
+            change.was = now.at(&change.at);
+            acted &= next.apply(change);
+        }
+        line.needs = needs(&line.changes);
+        // The other hand was here first, and this one had not seen it.
+        let first = by.is_agent().then(|| h.word_after(seen, &line)).flatten();
+        if let Some(first) = first {
+            let n = first.n;
+            let what = match first.act.as_str() {
+                "undo" => format!("took the same thing back at line {n}"),
+                _ => format!("changed the same thing at step {n}"),
             };
-            let (saw, _) = h.lay(&h.standing(say.on, from, &[]));
-            let mut line = Line::new(&by, "step");
-            line.kind = SETTINGS.into();
-            line.changes = saw.changes_to(after, h.last() + 1)?;
-            let mut done = Done {
-                author: by.name.clone(),
-                unseen: h.others(&by, say.on, seen),
-                ..Done::default()
+            let whose = match first.by.kind {
+                Hand::Program if first.by.is_opening() => "Strehl",
+                Hand::Program => "somebody in another Strehl",
+                _ => "the person",
             };
-            if line.changes.is_empty() {
-                done.same = true;
-                return Ok((Vec::new(), Ok(done)));
-            }
-            h.tell(&mut line, say)?;
-            line.seen = Some(seen);
-            let on = h.standing(say.on, u64::MAX, &[]);
-            let (now, waited) = h.lay(&on);
-            let mut next = now.clone();
-            let mut acted = true;
-            for change in &mut line.changes {
-                change.was = now.at(&change.at);
-                acted &= next.apply(change);
-            }
-            line.needs = needs(&line.changes);
-            // The other hand was here first, and this one had not seen it.
-            let first = by.is_agent().then(|| h.word_after(seen, &line)).flatten();
-            if let Some(first) = first {
-                let n = first.n;
-                let what = match first.act.as_str() {
-                    "undo" => format!("took the same thing back at line {n}"),
-                    _ => format!("changed the same thing at step {n}"),
-                };
-                let whose = match first.by.kind {
-                    Hand::Program => "somebody in another Strehl",
-                    _ => "the person",
-                };
-                let why = format!(
-                    "{whose} {what}, after you last looked. That stands; look at it, and make \
-                     yours again if it is still wanted"
-                );
-                line.marks = Vec::new();
-                line.aside = true;
-                let mut aside = Line::new(&Author::strehl("two hands"), "undo");
-                aside.of = vec![h.last() + 1];
-                aside.on = say.on;
-                aside.why = why.clone();
-                done.lines = vec![h.last() + 1];
-                done.aside = Some(why);
-                done.waits = waited;
-                done.same = true;
-                return Ok((vec![line, aside], Ok(done)));
-            }
-            let (old, new) = (now.recipe()?, next.recipe());
-            let new =
-                new.context("with what others changed meanwhile, these settings do not fit")?;
-            line.marks = marks(&old, &new).iter().map(|m| m.word().into()).collect();
-            if by.is_agent() {
-                let why = h.takes_away(&line, &on);
-                if let Some(why) = why.or(h.held((&now, &on), (&next, &on), Vec::new())?) {
-                    return Ok(h.refusal(line, why));
-                }
-            }
+            let why = format!(
+                "{whose} {what}, after you last looked. That stands; look at it, and make \
+                 yours again if it is still wanted"
+            );
+            line.marks = Vec::new();
+            line.aside = true;
+            let mut aside = Line::new(&Author::strehl("two hands"), "undo");
+            aside.of = vec![h.last() + 1];
+            aside.on = say.on;
+            aside.why = why.clone();
             done.lines = vec![h.last() + 1];
+            done.aside = Some(why);
             done.waits = waited;
-            if !acted {
-                done.waits.push(h.last() + 1);
+            done.same = true;
+            return Ok((vec![line, aside], Ok(done)));
+        }
+        let (old, new) = (now.recipe()?, next.recipe());
+        let new = new.context("with what others changed meanwhile, these settings do not fit")?;
+        line.marks = marks(&old, &new).iter().map(|m| m.word().into()).collect();
+        if by.is_agent() {
+            let why = h.takes_away(&line, &on);
+            if let Some(why) = why.or(h.held((&now, &on), (&next, &on), Vec::new())?) {
+                return Ok(h.refusal(line, why));
             }
-            done.same = old == new;
-            Ok((vec![line], Ok(done)))
-        })
+        }
+        done.lines = vec![h.last() + 1];
+        done.waits = waited;
+        if !acted {
+            done.waits.push(h.last() + 1);
+        }
+        done.same = old == new;
+        Ok((vec![line], Ok(done)))
     }
 
     /// The last word of another hand than an agent's on what `line` changes,
@@ -1163,25 +1183,38 @@ impl History {
         self.add(|h| {
             let by = h.signed(by)?;
             h.branch_known(on)?;
-            let off = h.off(Some(on), u64::MAX, &[]);
-            let mine = |l: &&Line| l.on == on && by.owns(&l.by) && l.by.kind != Hand::Program;
             let last = h
-                .lines
-                .iter()
-                .rev()
-                .filter(mine)
-                .take_while(|l| !l.is("step"))
-                .find(|l| {
-                    let step = |n: &u64| h.line(*n).is_ok_and(|l| l.is("step"));
-                    l.is("undo") && !off.contains(&l.n) && l.of.iter().any(step)
-                });
-            let last = last.context("There is no undo of yours to take back")?;
+                .next_redo(&by, on)
+                .context("There is no undo of yours to take back")?;
             let take = Take {
                 on,
                 ..Take::default()
             };
-            h.taken_back(by.clone(), vec![last.n], &take)
+            h.taken_back(by.clone(), vec![last], &take)
         })
+    }
+
+    /// The undo that the next redo of this author takes back.
+    pub fn next_redo(&self, by: &Author, on: u64) -> Option<u64> {
+        let off = self.off(Some(on), u64::MAX, &[]);
+        let mine = |l: &&Line| l.on == on && by.owns(&l.by) && l.by.kind != Hand::Program;
+        let mine = self.lines.iter().rev().filter(mine);
+        mine.take_while(|l| !l.is("step"))
+            .find(|l| {
+                let step = |n: &u64| self.line(*n).is_ok_and(|l| l.is("step"));
+                l.is("undo") && !off.contains(&l.n) && l.of.iter().any(step)
+            })
+            .map(|l| l.n)
+    }
+
+    /// The step that the next bare undo of this author takes back: their last
+    /// one that is on.
+    pub fn next_undo(&self, by: &Author, on: u64) -> Option<u64> {
+        let mine = |n: &u64| {
+            self.line(*n)
+                .is_ok_and(|l| by.owns(&l.by) && !l.by.is_opening())
+        };
+        self.steps_on(on).into_iter().rfind(mine)
     }
 
     fn taken_back(&self, by: Author, of: Vec<u64>, take: &Take) -> Made {
@@ -1313,7 +1346,7 @@ impl History {
                 let mut mine: Vec<u64> = on
                     .iter()
                     .copied()
-                    .filter(|n| by.owns(&step(*n).by))
+                    .filter(|n| by.owns(&step(*n).by) && !step(*n).by.is_opening())
                     .collect();
                 if take.since.is_none() {
                     let last = mine.last().copied().with_context(|| {
@@ -1583,23 +1616,69 @@ impl History {
     /// The settings file now holds what stands here. Whoever writes the file
     /// from a history says so, or the next look takes it for another hand's.
     pub fn saved(&mut self) -> Result<()> {
-        self.add(|h| Ok((h.saved_line(), Ok(Done::default()))))?;
+        self.add(|h| Ok((h.saved_line(&h.steps_on(0)), Ok(Done::default()))))?;
         Ok(())
     }
 
-    fn saved_line(&self) -> Vec<Line> {
-        let steps = self.steps_on(0);
+    /// The same from a window that has not shown every step yet: `write` puts
+    /// what these steps give in the settings file. It runs under the history's
+    /// lock, so nobody meets the new file before the line that explains it.
+    pub fn save_as(&mut self, steps: &[u64], write: impl FnOnce() -> Result<()>) -> Result<()> {
+        self.add(|h| {
+            write()?;
+            Ok((h.saved_line(steps), Ok(Done::default())))
+        })?;
+        Ok(())
+    }
+
+    fn saved_line(&self, steps: &[u64]) -> Vec<Line> {
         if steps == self.on_disk() {
             return Vec::new();
         }
         let mut line = Line::new(&Author::strehl("the settings file"), "saved");
-        line.pins = ranges(&steps);
+        line.pins = ranges(steps);
         vec![line]
+    }
+
+    /// What Strehl set by itself when the photograph was opened, as the ground's
+    /// key: a step that Strehl signs. `set` puts it into the settings as they
+    /// stand under the lock, or says no: another hand's is there by then.
+    pub fn opened_with(
+        &mut self,
+        name: &str,
+        set: impl FnOnce(&mut DevelopmentRecipe) -> bool,
+    ) -> Result<Option<u64>> {
+        let done = self.add(|h| {
+            let mut settings = h.settings(0)?;
+            if h.has_opened_with(name) || !set(&mut settings) {
+                return Ok((Vec::new(), Ok(Done::default())));
+            }
+            let say = Say {
+                name: name.into(),
+                shown: Some(h.steps_on(0)),
+                ..Say::default()
+            };
+            h.made(&Author::strehl(OPENING), &settings, &say)
+        })?;
+        Ok(done.lines.first().copied())
+    }
+
+    /// The settings that these steps give.
+    pub fn given_by(&self, steps: &[u64]) -> Result<DevelopmentRecipe> {
+        self.lay(steps).0.recipe()
+    }
+
+    /// Did Strehl ever set something of this name at an opening, taken back
+    /// since or not? Then it is not done again.
+    pub fn has_opened_with(&self, name: &str) -> bool {
+        let mut lines = self.lines.iter();
+        lines.any(|l| l.is("step") && l.by.is_opening() && l.name == name)
     }
 
     /// The steps whose settings the file held when it was last looked at.
     fn on_disk(&self) -> Vec<u64> {
-        let looked = |l: &&Line| l.is("saved") || (l.is("step") && l.by.kind == Hand::Program);
+        let looked =
+            |l: &&Line| l.is("saved") || (l.is("step") && l.by == Author::strehl(ANOTHER_BUILD));
         let Some(line) = self.lines.iter().rfind(looked) else {
             return Vec::new();
         };
@@ -1613,10 +1692,21 @@ impl History {
     /// them, and what it changed becomes a step. Whose it is, nobody knows: only
     /// the person takes it back, and a limit holds for it.
     pub fn found(&mut self, settings: &DevelopmentRecipe) -> Result<Option<u64>> {
+        self.found_by(|| Ok(settings.clone()))
+    }
+
+    /// The same, with the settings read under the history's lock. Read before
+    /// it, they may be older than a save that another program has made since,
+    /// and pass for a change back.
+    pub fn found_by(
+        &mut self,
+        read: impl FnOnce() -> Result<DevelopmentRecipe>,
+    ) -> Result<Option<u64>> {
         if self.read_only().is_some() {
             return Ok(None);
         }
         let done = self.add(|h| {
+            let settings = &read()?;
             let n = h.last() + 1;
             let over = h.on_disk();
             let changes = h.lay(&over).0.changes_to(settings, n)?;
@@ -1626,10 +1716,10 @@ impl History {
             let (now, _) = h.now(0);
             if now.changes_to(settings, n)?.is_empty() {
                 // It was written from here, and nobody said so.
-                return Ok((h.saved_line(), Ok(Done::default())));
+                return Ok((h.saved_line(&h.steps_on(0)), Ok(Done::default())));
             }
             let mut next = now.clone();
-            let mut line = Line::new(&Author::strehl("a build without a history"), "step");
+            let mut line = Line::new(&Author::strehl(ANOTHER_BUILD), "step");
             line.kind = SETTINGS.into();
             line.name = "changed in another Strehl, nobody knows by whom".into();
             line.needs = needs(&changes);

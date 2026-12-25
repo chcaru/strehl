@@ -228,40 +228,52 @@ impl StrehlApp {
             }
         }
     }
-    pub(super) fn undo_label(&self, redo: bool) -> String {
+    /// Whose turn it is. When the list has no turn left, the photograph's
+    /// history on disk goes on: past 64, and past a restart.
+    fn next_domain(&self, redo: bool) -> Option<Domain> {
         let list = if redo {
             &self.edits.redo
         } else {
             &self.edits.undo
         };
+        if !self.editor.history.is_open() {
+            return list.last().copied();
+        }
+        // A step that was switched off in the list leaves its turn behind.
+        let more = self.domain_available(Domain::Development, redo);
+        let mut turns = list.iter().rev().copied();
+        turns
+            .find(|d| more || *d != Domain::Development)
+            .or(more.then_some(Domain::Development))
+    }
+    pub(super) fn undo_label(&self, redo: bool) -> String {
         let verb = if redo { "Redo" } else { "Undo" };
-        list.last()
+        self.next_domain(redo)
             .map_or(verb.into(), |d| format!("{verb} {}", d.label()))
     }
     pub(super) fn can_undo_edit(&self, redo: bool) -> bool {
-        let list = if redo {
-            &self.edits.redo
-        } else {
-            &self.edits.undo
-        };
         !self.picker_active()
-            && list
-                .last()
-                .is_some_and(|&domain| self.domain_available(domain, redo))
+            && self
+                .next_domain(redo)
+                .is_some_and(|domain| self.domain_available(domain, redo))
     }
     pub(super) fn undo_edit(&mut self, redo: bool) -> bool {
         if self.picker_active() {
             return false;
         }
         self.commit_recipe_edit();
-        let list = if redo {
-            &mut self.edits.redo
-        } else {
-            &mut self.edits.undo
-        };
-        let Some(domain) = list.last().copied() else {
+        let Some(domain) = self.next_domain(redo) else {
             return false;
         };
+        if self.editor.history.is_open() {
+            let list = if redo {
+                &mut self.edits.redo
+            } else {
+                &mut self.edits.undo
+            };
+            let turn = list.iter().rposition(|d| *d == domain);
+            list.truncate(turn.map_or(0, |i| i + 1));
+        }
         if !self.domain_available(domain, redo) {
             return false;
         }

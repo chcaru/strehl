@@ -351,6 +351,11 @@ def run(args):
         catalog = state / "Strehl" / "projects.json"
         target = ["--route", args.route or "capture", "--capture-fixture", args.capture_fixture]
         receipt["fixture"] = {"capture_fixture": args.capture_fixture}
+    # The state above is scratch, so both would be; named, they need no default.
+    if args.capture_settings is not None:
+        target += ["--capture-settings", str(args.capture_settings.resolve(strict=True))]
+    if args.output_dir is not None:
+        target += ["--output-dir", str(args.output_dir.resolve())]
     env["LOCALAPPDATA"] = str(state)
     env["XDG_STATE_HOME"] = str(state)
     trace_args = ["--input-script", str(script_path), "--frame-trace", str(trace_path)]
@@ -402,6 +407,8 @@ def main(argv=None):
     go.add_argument("--catalog", type=Path, help="catalog holding --run (read only)")
     go.add_argument("--capture-fixture", type=capture_fixture,
                     help="plan, flight or glance, optionally with a +variant (plan+program)")
+    go.add_argument("--capture-settings", type=Path, help="a scratch Capture settings file for the desktop")
+    go.add_argument("--output-dir", type=Path, help="a scratch folder for the desktop's results")
     go.add_argument("--route", help="station to open (default stack for --run, capture for a fixture)")
     go.add_argument("--size", default="1680x1050")
     go.add_argument("--clear-to-ground", action="store_true",
@@ -409,7 +416,8 @@ def main(argv=None):
     go.add_argument("--crop-tool", metavar="STATE",
                     help="Develop with crop and straighten out (open, head, other-head, turning=DEG); its "
                          "straighten slider is the script's scrub target, its canvas the photo target")
-    go.add_argument("--overlay", choices=["develop-key-area", "develop-key-marks", "develop-lasso"],
+    go.add_argument("--overlay", choices=["develop-key-area", "develop-key-marks", "develop-lasso",
+                                         "develop-steps"],
                     help="Develop with Backdrop out on a key area, with Clipping on too, or with the lasso out")
     go.add_argument("--script", type=Path, help="input script JSON (default: the built-in scrub, zoom, pan)")
     go.add_argument("--window", action="store_true", help="open a real native window (owed on an idle PC)")

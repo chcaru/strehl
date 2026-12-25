@@ -1044,6 +1044,11 @@ impl CaptureWorkspace {
             s.host.exposure.as_ref().and_then(|e| e.f_number),
         )
     }
+    /// Where these settings were read from, for a test that it was no real folder.
+    #[cfg(test)]
+    pub(crate) fn settings_path(&self) -> &std::path::Path {
+        &self.path
+    }
     /// The lens memory beside `capture.json` (spec 8).
     fn lens_memory_path(&self) -> PathBuf {
         self.path.with_file_name("capture-lens-memory.json")

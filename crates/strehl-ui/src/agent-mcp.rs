@@ -248,6 +248,8 @@ fn decode_tool(name: &str, args: Value) -> Result<AgentRequest, String> {
                     return Err("Snapshot accepts no arguments".into());
                 }
                 AgentRequest {
+                    author: None,
+                    why: None,
                     expected_revision: None,
                     command: AgentCommand::Snapshot {},
                 }
@@ -263,6 +265,8 @@ fn decode_tool(name: &str, args: Value) -> Result<AgentRequest, String> {
                     }),
                 );
                 AgentRequest {
+                    author: None,
+                    why: None,
                     expected_revision: None,
                     command: serde_json::from_value(Value::Object(fields))
                         .map_err(|e| format!("Invalid tool arguments: {e}"))?,
@@ -274,6 +278,8 @@ fn decode_tool(name: &str, args: Value) -> Result<AgentRequest, String> {
                     return Err("Metadata accepts only the required zero-based frame index".into());
                 }
                 AgentRequest {
+                    author: None,
+                    why: None,
                     expected_revision: None,
                     command: serde_json::from_value(
                         json!({"operation":"metadata","frame":fields["frame"]}),
@@ -289,6 +295,8 @@ fn decode_tool(name: &str, args: Value) -> Result<AgentRequest, String> {
                     );
                 }
                 AgentRequest {
+                    author: None,
+                    why: None,
                     expected_revision: Some(fields["expected_revision"].as_u64().ok_or_else(
                         || "expected_revision must be a nonnegative integer".to_owned(),
                     )?),
@@ -636,6 +644,11 @@ pub(crate) fn tool_definitions() -> Value {
             &["file_name", "format"],
         ),
         command("undo", json!({}), &[]),
+        command(
+            "switch_step",
+            json!({"step":id_schema(),"on":{"type":"boolean"}}),
+            &["step", "on"],
+        ),
         command("redo", json!({}), &[]),
         command(
             "create_project",
@@ -718,7 +731,7 @@ pub(crate) fn tool_definitions() -> Value {
             "inputSchema":object(json!({"expected_revision":id_schema()}), &["expected_revision"]),
             "annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false}},
         {"name":"strehl_command","description":"Operate the same workspace as the human. Use expected_revision from a fresh snapshot. Select runs/sources, annotate/circle an issue, adjust validated stack/develop settings, start/cancel, export, undo/redo, organize projects, import from explicitly shared folders, or post a suggestion. Zero-based source/run indices. No arbitrary file access. Export never overwrites an existing file. Responses describe queued work separately from finished work.",
-            "inputSchema":object(json!({"expected_revision":id_schema(),"command":{"oneOf":commands}}), &["expected_revision","command"]),
+            "inputSchema":object(json!({"expected_revision":id_schema(),"command":{"oneOf":commands},"author":string(120),"why":{"type":"string","maxLength":2000}}), &["expected_revision","command"]),
             "annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false}}
     ])
 }

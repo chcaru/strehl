@@ -225,6 +225,8 @@ fn agent_export_defaults_beside_photo_and_folder_change_invalidates_revision() {
     app.sync_agent_revision();
     assert!(
         crate::agent_interface::AgentRequest {
+            author: None,
+            why: None,
             expected_revision: Some(observed),
             command
         }
