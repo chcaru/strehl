@@ -274,6 +274,15 @@ def _marks(settings):
     return list(dict.fromkeys(m for layer in settings.get('layers', []) for m in layer['marks']))
 
 
+def marks_of(p):
+    """The same of any picture: one that was made here, or a file whose record says it."""
+    if p.kind != 'the file as it is' and isinstance(p, Picture):
+        return _marks(p.settings)
+    note = _record(p.path) if isinstance(p, Finished) else None
+    said = re.search(r'^layers = (\[.*\])', note.read_text('utf-8'), re.M) if note and note.is_file() else None
+    return json.loads(said[1]) if said else []
+
+
 def _say_marks(picture, marks):
     """The record of a picture that was not written by Strehl itself."""
     if marks:
@@ -698,7 +707,8 @@ class Finished:
         self.key = ph.digest(ph.fingerprint(self.path))
         self.high, self.wide = self.array.shape[:2]
         note = ph.read(ph.home() / 'files' / (ph.fingerprint(self.path) + '.json'))
-        self.said = note['made_by'] if note else f'the file {self.path.name}'
+        self.said = note['made_by'] if note else '; '.join([f'the file {self.path.name}', *(
+            f'light of its layers: {m}' for m in marks_of(self))])
         self.frame, self.scale = None, 1.0
         if S is not None:
             if note and note['stack'] == S.name:

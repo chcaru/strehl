@@ -664,20 +664,25 @@ class Layers(unittest.TestCase):
         S = self.S
         h.record(S, {'exposure': -0.5})
         old = os.environ['BENCH_HISTORY_BEFORE'].split(os.pathsep)
-        step = {'global': {'exposure': 0.5}, 'version': 1}
         for laid in (False, True):
             if laid:
                 h.layer(S, self.light, marks=['toned'])
-            for program in old:
+            for i, program in enumerate(old):
+                step = {'global': {'exposure': 0.5 + i}, 'version': 1}
                 before = S.file.read_bytes(), S.settings_file.read_bytes()
+                last, check = S._seen
+                end = {'seen': last, 'seen_check': check, 'from': last, 'from_check': check}
                 got = [json.loads(subprocess.run([program], text=True, encoding='utf-8', capture_output=True, input=json.dumps(
-                    {'call': call, 'edits': h._edits(S), 'by': {'kind': 'agent', 'name': 'old'}, 'settings': step})).stdout)
-                    for call in ('begin', 'offered', 'step')]
+                    {'call': call, 'edits': h._edits(S), 'by': {'kind': 'agent', 'name': 'old'}, 'settings': step, **end})).stdout)
+                    for call in ('begin', 'settings', 'step')]
                 with self.subTest(program=program, laid=laid):
-                    self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
                     if laid:
+                        self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
                         for answer in got:
-                            self.assertIn('a newer Strehl wrote line 2', json.dumps(answer))
+                            self.assertIn('a newer Strehl wrote line 4', json.dumps(answer))
+                    else:                                           # the control: without a layer it adds a step
+                        self.assertNotEqual(S.file.read_bytes(), before[0])
+                        S.history()
 
     @unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'BENCH_PROGRAM names no strehl')
     def test_a_file_of_the_bench_says_the_marks(self):
@@ -686,8 +691,8 @@ class Layers(unittest.TestCase):
         room = tempfile.TemporaryDirectory()
         self.addCleanup(room.cleanup)
         home = pathlib.Path(room.name)
-        (home / 'stacks.json').write_text(json.dumps({'p': {
-            'renders': [str(self.S.folder)], 'turn': 1, 'settings': str(self.S.settings_file)}}), 'utf-8')
+        (home / 'stacks.json').write_text(json.dumps({'stacks': {'p': {
+            'renders': [str(self.S.folder)], 'turn': 1, 'settings': str(self.S.settings_file)}}}), 'utf-8')
         with unittest.mock.patch.dict(os.environ, BENCH_STORE=str(home)):
             S = bench.stack('p', author='agent 1')
             plain = bench.develop(S, out=home / 'plain.tiff')
@@ -714,6 +719,25 @@ class Layers(unittest.TestCase):
             np.testing.assert_array_equal(tifffile_read(home / 'without.tiff'), a)
             self.assertFalse((home / 'without.tiff.made.toml').exists())
             self.assertFalse(plain.said.count('layer'))
+            # What is put before the person says it too: on the page, and in a finished file drawn anew.
+            asked = {'ask': 'Which one?', 'size': 200}
+            row = bench.offer(S, [bench.develop(S, name='mine'), ('a file', home / 'a.tiff')], plain=('a file', home / 'a.tiff'),
+                              out=home / 'page.html', **asked)
+            page = (home / 'page.html').read_text('utf-8')
+            self.assertIn('mine: drawn, added', page)
+            self.assertIn('a file: drawn, added', page)
+            for file in row.files:
+                self.assertIn('drawn', _beside(file))
+            bench.offer(S, ['plain', bench.develop(S, layers=False, name='bare')], blind=True, out=home / 'blind.html', **asked)
+            page = (home / 'blind.html').read_text('utf-8')
+            self.assertEqual((page.count('Not all of these is captured light: drawn, added.') > 0, 'bare' in page), (True, False))
+            quick = bench.look(lambda p: p.light * 0.5, 'whole', quick=True)
+            self.assertIn('without the layers', repr(quick) + str(getattr(quick, 'said', '')))
+
+
+def _beside(path):
+    path = pathlib.Path(path)
+    return path.with_name(path.name + '.made.toml').read_text('utf-8')
 
 
 def tifffile_read(path):
