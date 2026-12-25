@@ -252,5 +252,14 @@ DN, each plane's noise 4,442, two sizes 3,161: all fail. The half-stacks left ou
 
 ## Owed in this round
 
-The whole picture, once decided; the row's test, on the root's word for its two fills; the two fills of the scarab; a
-reader for the changed pages of `lost` and `why`.
+The whole picture, once decided; the row's test, on the root's word for its two fills; the two fills of the scarab.
+
+**For the next round of the bench**, from a lane that used it as a stranger to go through a finished picture:
+
+- `lost` says "in both" at plain made-up squares, and only `.holes` hints otherwise;
+- no page says that a window from another build opens with `bench.Window(path)`;
+- `S.where` cannot place a picture that was made outside the bench;
+- `window` takes the middle of the place, not its corner, and its page should say so in its first lines.
+
+Four places of that lane are ready to fill on the root's word, 800 px each on the green scarab, under the switches of the master that
+the chosen picture was made from. A fifth with `STREHL_FUSION=depth` cannot be filled: `--keep-window` refuses that switch.
