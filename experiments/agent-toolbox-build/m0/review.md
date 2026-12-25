@@ -148,3 +148,40 @@ over three colours; green alone, as in the table, changes by 19.3.)
 ## What I could not judge
 Real stacks: size on disk, memory, times. Another PC or numpy. Whether the A7CR's border holds light. Whether agents find
 the calls on an animal. One slip: two short jobs of mine ran on the card beside the plants; no figure here is a timing.
+
+## Second look
+Head read: d5d65466b, merged here. Lines, phrases and plants were written before their runs. Made stack only, under the lock.
+
+| Point | Line | Result |
+| --- | --- | --- |
+| a. First fold in a fresh shell, by the paragraph and the refusals | one refusal, no dead end | **met** in the setup: one refusal names both. My place then lay too near the edge for size 800: a second refusal, clear, cure on the page. Fold at size 400 |
+| b. Kinds of a refused switch | mine of each kind | **met**: `ALIGN_TILES` before, `OPTICAL_RESTORE` after, `DEPTH_MAP` and `READ_AHEAD_MB` no pixel, `HUL` unknown; the way named for the first works |
+| c. What `window` spends | memory, disk, who deletes | **met**; a window that I deleted was made again, equal. 32 GB and 7 GB on a real stack: UNVERIFIED |
+| d. The way back | can be followed, says its limit | **met** by reading, against the desktop's README; the desktop was not run |
+| e. Fifteen phrases | first 7, first three 8 of 10; none 4 of 5 | first **5: not met**; first three **8: met**; none **5 of 5: met** |
+| Ten new plants | 6 of 10 caught | **1 of 10: not met** |
+| `__init__.py` | same bytes | **met** (MEASURED): ten arrays equal with 4a1f62ba9 and now: window, plane, variance, noise, four folds, card and processor. The syntax trees differ in the imports, `window`'s check of its two names and `fold`'s refusal |
+| Pages of `shelf`, `use`, `put` | no false sentence | **one false** |
+
+**Phrases.** Three were not unseen: "how many millimetres long is it" is the lane's own, and the train and the poem are close to
+its own; without them 7 of 9 in the first three, 5 of 9 first, none 3 of 3. "Blow this claw up so I can see it properly" and
+"which of these tiffs did I like last week" are told that nothing fits, with the right call named under it: a soft miss.
+**Plants.** Caught: the window's 7 GB said to be 2. Passed by test-help, test-bench and test-shelf: a place at the edge
+"filled up with black"; `turn` the wrong way round; what an unnamed switch does; `reject` turned to `off`; 160 MB to 16;
+`where` as (y, x); 3.4 GB to 0.3; the harmful tool "first"; "a copy goes to everybody's shelf". **What passes: any sentence
+or number that no test was written for.** 27 of 27 measures the tests against my list, not the pages. Each new page still
+needs a reader against the code; for the two worst (`put` leaving the PC, the harmful one first) write a test of the act.
+**The false sentence**, `shelf`, Cannot: "any text search of shelf/index.txt finds the same lines". All printed lines stand in
+the index, but 2 of 5 for "mirrors turn pale like plaster" hold none of the typed words. Say: "the same lines stand in
+shelf/index.txt, for any text search". A gap: neither `put` nor `use(mine=True)` says on its page that it needs `BENCH_SHELF`;
+the refusal does.
+**The paragraph** is short enough (126 words) and its calls run. It trips where it says to build: in a sparse copy Cargo stops
+at the manifest until `third-party` and `experiments/native-gpu-gather` are there (VERIFIED), and NASM, which the build
+document requires, is not on the path of a fresh shell here (no build was run). "Finds the call" promises too much, and
+"everybody's defaults cannot be taken back" leaves out a file written over. Corrected, word for word:
+
+> **Working on a photograph: the toolbox.** In this folder type `python scripts/bench`: every call on one screen. `python scripts/bench "take a crumb off an eye"` names the nearest calls, and the way by hand for one that is not built. Once in each shell, set `BENCH_PROGRAM` to a strehl built from this source (`cargo build --locked --release -p strehl-cli --bin strehl` puts it in `target/release`; it needs NASM, and in a sparse checkout first `git sparse-checkout add third-party experiments/native-gpu-gather`) and `BENCH_STORE` to a folder that exists, with about 7 GB of room a place. Then, in a script run from here: `import sys; sys.path.insert(0, 'scripts'); from bench import *`; `w = window(folder, at=(x, y))` opens one place of a stack, and `fold(w)` merges it again. Search there before you write a tool. Seven things cannot be taken back, among them deleted shots, anything sent out and a file written over: read `python scripts/bench guards` first.
+
+**Verdict: fit to merge now; the paragraph only as corrected.** The next measure must hold fixed: the program and store given
+to every arm, the README's first line, no answer key or design pages in the copies, neutral shot names, and the count and
+its line written beforehand.
