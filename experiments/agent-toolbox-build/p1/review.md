@@ -148,3 +148,41 @@ to me; I removed my own. A ticket whose process is gone should be passed over.
 ## What I could not judge
 The owner's presets. HDR on a screen, and the AVIF's bytes with the new program (the queue was long). Relief and heals with own code on a real master. The shelf's real tools in `look`.
 Whether a dark wing cell is wing or ground. Timings: none made. Task A and B are the root's runs, not mine.
+
+## Second look
+The lane's head 1239dfe25, against [lines fixed first](review/pass-lines-2.md). **Verdict: one thing blocks, the queue; with it mended, fit to merge.**
+
+| | Word | What I found (MEASURED unless marked) |
+| --- | --- | --- |
+| a. `renders` | **Passes** | The blurred master with the hole still stands first, now as "begin with .. not measured", and all three places of the sheet show the hole beside the sharp one. Engine's record: three cures; a debt in `owed` alone or in a row alone reads not cleared |
+| a. *true* | **Passes** | A reduced whole, Display P3 (TIFF, PNG), Rec.2020, no profile, a small file: none is called true. Code that reaches too far: NOT TRUE alone and as one of 2, 3 and 5 places |
+| a. Answers | **Fails my line, can wait** | 5 of 20 new refusals still choose B: "B is the one I like least", "B but honestly none", "B with regret, no", "B is better than nothing but no", "I would take B if it were darker". 7 of 15 plain choices stay open ("I think B", "B for sure"), which costs one more question |
+| b. Preset | **Passes** | Cyphogastra by night, Web, Web changed, and one added with sharpening: each file equals, byte for byte, the command typed here for a photograph turned upright |
+| c. Count | **Passes** | The line names its divisor. The outline is good to the eye. It should also say how much of the frame it is |
+| d. Queue | **FAILS, blocks** | See below |
+| e. Ten plants | **5 of 10** (line: 8) | See below |
+| f. Register | **Passes** | `strehl-cli --lib switches`: 19 passed. `check-defaults.py` ends with 1 here and on main alike |
+
+**b.** The presets are read from the store's copy that `stacks.json` names, or are the three built in; no code opens a person's folder (VERIFIED).
+A changed or added preset is followed and named "its person's". A photograph that was not turned gets another JPEG (19 of 255 at most for Web, 43 for
+the changed one), since packing follows the turn. [The comparison](review/preset-bytes.py). The desktop itself was not run. Without a copy the line should say "as it begins; your person's may differ".
+
+**c. Three figures for one fault.** *Mine*, 0.48 %: lit pixels at 2 of 255 or less in the whole frame, divided by all lit pixels of the frame.
+It had no outline, and 65 % of it was specks on the ground. *The bench*, 0.19 %: on its animal (33.6 % of the frame), divided by the
+animal's lit pixels. *The picture lane*, 0.137 %: exactly 0, inside its own outline drawn in by 12 px, at its own settings; at 2 or less it
+has 0.22 %, which is the figure to compare. Dragonfly in the same order: 5.05 % of the frame (my 2.6 % was a cut by hand), 2.69 %,
+1.65 % (3.10 %). Withdraw mine. The bench should print its own: *animal's lit pixels, 8 or more as shot, now 2 or less, at these settings;
+the animal is 34 % of the frame*. The share moves with the settings, so two shares compare only at the same ones.
+
+**d. The queue takes living tickets** ([queue-probe.py](review/queue-probe.py), own children, own folder). A Git Bash script's `$$` is no Windows
+number: of 16 living scripts 4 were taken for dead, and one lane's `lockrun.sh` names its ticket so. A lane called `qf-review-1224` or
+`fixes-2028`, without a number, too. And a waiter whose ticket is gone never comes back: it stood 25 s before a free lock.
+Sound: eight waiters at once, 24 of 24 turns, never two together; an empty or half-made ticket stands; a killed holder's lock stands and is named.
+*The cure:* remove a ticket only if it carries a whole `born` line; one without it stands and is named to those who wait. A waiter whose
+ticket is gone writes a new one. `render.py` on main writes no `born` line: give it one.
+
+**e. Missed:** 1, a mark in a switch's row alone is not read; 3, a place is judged by all places; 5, the share is divided by ground
+too; 6, a changed preset shows the old file; 7, a waiter that gives up takes the lock of the one who holds it. The code does all five
+rightly today. Tests for 1, 5, 6 and 7 should come with the cure of d.
+
+**Can wait:** the answers (simplest: a bare letter or name binds, and for a sentence the agent says `chose=` itself); tests for 3; the words in b and c.
