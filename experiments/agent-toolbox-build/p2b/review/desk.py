@@ -4,7 +4,7 @@ build that this one replaces.
 python desk.py <this build's strehl-ui> <the replaced build's strehl-ui> <strehl-history> <fresh folder> [part ...]
 
 Every program gets settings, library, catalog, cache and state of its own in the fresh folder, and is closed at the
-end, also after a failure. Parts: off, two, lock, growth, older, words, pictures.
+end, also after a failure. Parts: off, two, lock, growth, older, words, pictures, masters.
 """
 import ctypes
 import hashlib
@@ -152,6 +152,8 @@ def held(path, seconds):
     return thread
 
 
+SHELL = {'id': 'shell', 'label': 'the shell', 'kind': 'other',
+         'region': {'kind': 'ellipse', 'center': [0.5, 0.5], 'radius': [0.2, 0.2]}}
 ME = {'author': 'agent r', 'why': 'to see'}
 
 
@@ -172,7 +174,12 @@ def off():
                     ('set_relief', {'strength': 0.4}),
                     ('undo', {}), ('undo', {}), ('redo', {}),
                     ('set_adjustments', {'adjustments': {'tint': 5.0}}), ('undo', {}), ('undo', {}),
-                    ('undo', {}), ('undo', {}), ('redo', {}), ('redo', {})):
+                    ('undo', {}), ('undo', {}), ('redo', {}), ('redo', {}),
+                    # Since the second read: a region, a slider in it, away and back, and a version by name.
+                    ('annotate', {'annotation': SHELL}),
+                    ('set_adjustments', {'adjustments': {'exposure': 0.8}, 'region_id': 'shell'}),
+                    ('set_key_area', {'region_id': 'shell', 'choice': 'keep'}), ('undo', {}),
+                    ('save_edit_version', {'name': 'one'}), ('remove_annotation', {'id': 'shell'}), ('undo', {})):
                 got = d.do(op, **fields)
                 s = d.snap()
                 said.append((op, bool(got.get('error')), json.dumps(s['development'], sort_keys=True)))
@@ -201,6 +208,57 @@ def off():
     say('the same files, byte for byte', a[1] == b[1])
     say('the same exports, byte for byte', a[2] == b[2] and len(a[2]) == 2)
     say('the same names in the snapshot', a[3] == b[3])
+
+
+def masters():
+    """A folder as a render leaves it: result.tiff to look at, and the scene-linear master.tiff. Merged again, and
+    taken back. Is the picture that comes back the one that was there?"""
+    room = Room('masters')
+    y, x = np.mgrid[:600, :900].astype('f4')
+    light = np.clip(1 - np.hypot((x - 450) / 260, (y - 300) / 170) ** 2, 0, 1) * (.8 + .2 * np.sin(x / 7))
+
+    def render(strength):
+        linear = np.stack([light * .30, light * .22, light * .12], -1).astype('f4') * strength + 1e-3
+        tifffile.imwrite(room.run / 'master.tiff', linear, photometric='rgb', metadata=None,
+                         description="Strehl scene-linear master v1; RGB32Float; BT.709 primaries; D65; linear transfer; unclipped pre-tone values; 1.0 is sensor-normalized reference white.")
+        shown = np.clip(linear, 0, 1) ** (1 / 2.2) * 65535
+        tifffile.imwrite(room.run / 'result.tiff', shown.astype('u2'), photometric='rgb', compression='deflate')
+    render(1.0)
+    seen = {}
+
+    def export(d, name):
+        end = time.time() + 40
+        while (got := d.do('export', ME, file_name=f'{name}.tiff', format='tiff')).get('error') and time.time() < end:
+            time.sleep(1)
+        say(f'an agent exports, {name}', got.get('error') or 'done')
+        if got.get('error'):
+            say('the desktop', {k: v for k, v in d.snap().items() if 'error' in k or 'notice' in k})
+        while time.time() < end and not (found := sorted(room.dir.rglob(f'{name}.tiff'))):
+            time.sleep(.3)
+        time.sleep(3)
+        seen[name] = tifffile.imread(found[0]).astype('f4')
+        say(f'  {name}: middle {seen[name][300, 450].tolist()}, mean {seen[name].mean():.0f}')
+    with Desk(room, NEW, True) as d:
+        d.do('set_adjustments', ME, adjustments={'exposure': 0.5, 'contrast': 10.0})
+        export(d, 'before')
+    for name in ('result', 'master'):
+        (room.run / f'{name}-before.tiff').write_bytes((room.run / f'{name}.tiff').read_bytes())
+    render(0.5)
+    now = room.bench('settings', True)
+    end = {'seen': now['last'], 'seen_check': now['check'], 'from': now['last'], 'from_check': now['check']}
+    got = room.bench('merged again', True, **end)
+    say('the person says that it is the same one', got.get('refused') or got['done']['lines'])
+    with Desk(room, NEW, True) as d:
+        export(d, 'merged-again')
+        now = room.bench('settings', True)
+        back = room.bench('undo', True, number=got['done']['lines'][0], seen=now['last'], seen_check=now['check'])
+        say('the person takes it back', back.get('refused') or 'done')
+        time.sleep(3)
+        say('the window says', d.snap()['history'].get('of_the_picture'))
+        export(d, 'taken-back')
+    a, b = seen['before'], seen['taken-back']
+    say('the picture taken back against the one before the merge', f'the same: {np.array_equal(a, b)}; '
+        f'largest difference {np.abs(a - b).max():.0f} of 65535, mean {np.abs(a - b).mean():.0f}')
 
 
 def words():

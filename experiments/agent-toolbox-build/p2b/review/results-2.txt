@@ -1,0 +1,160 @@
+The second round and part g: what the reviewer ran and what it printed (debug build, made pictures).
+
+=== window-probes-2.rs, with the 33 tests of the author in the same run (all 33 passed)
+ok
+ok
+g10_three_hands_and_what_the_file_weighs
+  g10: 100 turns: 115 lines, 27 KB, longest line 462 bytes
+g10: 200 turns: 229 lines, 54 KB, longest line 462 bytes
+g10: 400 turns: 458 lines, 108 KB, longest line 462 bytes
+ok
+g11_the_person_leaves_while_a_command_waits
+  g11: told at once Some(Err("Nothing was changed: the photograph was left")), once the other is there None; the step in the file: tint 9
+FAILED
+g12_left_under_a_lock_that_outlasts_the_wait_and_back_later
+  g12: told Some("The history of the last photograph: another program has held this photograph's history for 20 seconds. Nothing was written; try again")
+FAILED
+g13_a_step_of_that_kind_in_other_words
+  g13: At("<scratch>/the-first.tiff")
+g13: Ok([5]), then Beside
+FAILED
+g14_an_edit_refused_after_twenty_seconds_in_the_same_window
+  g14: shown 0.5, error None, note String("another program has held this photograph's history for 20 seconds. Nothing was written; try again")
+ok
+g1_the_second_of_three_unmarked_masters_can_be_exported
+  g1: Err("This photograph is on the master of an earlier merge, the-second.tiff, which is marked not declared in its history. An export from here would lose that")
+FAILED
+g2_with_a_linear_master_in_the_folder
+  ground key      : seeded on opening (0.02 s): background 83.3 % of the frame, pedestal 0.000200, threshold 0.000120
+g2: first ("master.tiff", Some("SceneLinear")); merged again ("master.tiff", Some("SceneLinear")); taken back ("result-before.tiff", Some("DisplayReferred")); the window says Some("the picture is the master of an earlier merge, result-before.tiff"); error None
+FAILED
+g3_an_agent_records_a_merge_that_no_record_names
+  g3: Ok([3])
+g3: the window shows another-beetle.tiff, went true
+FAILED
+g4_a_wrong_file_under_the_old_name
+  g4: Gone("the master before it, result.tiff of 37074 bytes, is not in the folder any more")
+g4: the agent's export: Err("A step of the merge is taken back, and the master before it is gone: the picture is not what the steps say. Nothing was exported"); the person's: true
+ok
+g5_a_command_that_was_told_busy_is_done_twice
+  g5: first Err("The history file is busy, and this still waits for it. Take a fresh snapshot to see what came of it"); it looked: tint 3, note Null; again Ok(Object {"state": String("applied")}); now 1
+FAILED
+g6_the_history_closes_under_a_drag
+  g6: closed true; the agent was told Some(Err("Nothing was changed: This photograph's history cannot be read whole: one line is damaged. What was done there is not known, so nothing is added to it and nothing is offered from it. The file is kept as it is")); shown (-0.5, 3.0, 7.0, 0.0)
+g6: Z Z Z Y Y Y [(0.5, 3.0, 7.0, 0.0), (0.5, 3.0, 0.0, 0.0), (0.5, 3.0, 0.0, 0.0), (0.5, 3.0, 7.0, 0.0), (-0.5, 3.0, 7.0, 0.0), (-0.5, 3.0, 7.0, 0.0)]
+ok
+g7_left_under_a_lock_that_outlasts_the_wait
+  g7: loaded true, open true, exposure 0.5, error Some("The history of the last photograph: another program has held this photograph's history for 20 seconds. Nothing was written; try again")
+g7: once back: exposure 0.5
+g7: kept for later: 0 beside this one, 0 beside the other
+g7: away and back once more: exposure 0.5, error None
+g7:   1 you: contrast 3.0 (was 20.0)
+FAILED
+g8_every_step_stands_after_a_merge
+  g8: under the limit an agent is told of [7]; the merge is 7
+g8: Err("The person set a limit, and of the steps that are on these lie beyond it: 7. Switch them off with switch_step, or ask the person to lift the limit. Nothing was exported")
+g8: damaged: This photograph's history cannot be read whole: one line is damaged. What was done there is not known, so nothing is added to it and nothing is offered from it. The file is kept as it is
+g8: damaged: This photograph's history cannot be read whole: one line is damaged. What was done there is not known, so nothing is added to it and nothing is offered from it. The file is kept as it is
+ok
+g9_a_look_is_answered_while_an_export_waits
+  g9: the export waits: true, behind true
+g9: a look took 9569 ms; the export then: Some(Ok(Some("A hand is at work on this photograph, and the last steps are not in the picture yet. Nothing was exported; look again")))
+FAILED
+ok
+test result: FAILED. 38 passed; 9 failed; 0 ignored; 0 measured; 2221 filtered out; finished in 154.78s
+PEAK working set 9.16 GB, private 9.02 GB
+
+=== files-2.py
+--- a program of format 1 at every length of 4 random histories: {'refused by name': 42, 'read right': 4, 'WRONG': 0, 'the file was changed': 0}
+--- the new program at every length, with the last state or the one before in the file: 86 looks, 0 false steps
+--- damage in a file of format 2
+  the pins of a line name another line, its check left: noticed [], shut This photograph's history cannot be read whole: line 2 names steps that were not there yet. What was done there is not known, so nothing is added to it and nothing is offered from it. The file is kept as it is, found None, stands {'tint': 6.0}; bytes left True
+  the same with a right check: noticed ['line 3 was written after another line 2 than the one that stands there'], shut None, found None, stands {'tint': 6.0}; bytes left True
+  the pins name a line that comes later, right check: noticed [], shut This photograph's history cannot be read whole: line 2 names steps that were not there yet. What was done there is not known, so nothing is added to it and nothing is offered from it. The file is kept as it is, found None, stands {'tint': 6.0}; bytes left True
+  needs taken away, right check: noticed ['line 3 was written after another line 2 than the one that stands there'], shut None, found None, stands {'tint': 6.0}; bytes left True
+  needs 3, right check: noticed [], shut This photograph's history cannot be read whole: a newer Strehl wrote line 2. What was done there is not known, so nothing is added to it and nothing is offered from it. The file is kept as it is, found None, stands {'tint': 6.0}; bytes left True
+  cut in half: noticed [], shut This photograph's history cannot be read whole: line 2 is damaged. What was done there is not known, so nothing is added to it and nothing is offered from it. The file is kept as it is, found None, stands {'tint': 6.0}; bytes left True
+--- merged again
+  a new master of the same length that differs in one small place: made.tiff is the picture that this history is for already
+  by an agent, where the record names another picture: made.tiff has no record beside it (.made.toml) that names this very picture, so only a person says that it is the same photograph, merged again
+  a step of the kind merge through "record", by an agent: [2] | the picture: the master before it, x.tiff of 3000000 bytes, is not in the folder any more, so the picture stays that of the last merge
+  with its record: [2] | the picture: None
+  taken back, no old file: the master before it, made.tiff of 3000000 bytes, is not in the folder any more, so the picture stays that of the last merge
+  another file of the same length there: the master before it, made.tiff of 3000000 bytes, is not in the folder any more, so the picture stays that of the last merge
+  the old one under any name: the picture is the master of an earlier merge, any name.TIF
+  is a path written? False | needs of the merge line: 2
+
+=== desk.py off lock older two
+--- off: The same work in the build that is replaced and in this one with the setting off.
+  replaced: files: {'result.strehl-edits.json': '43e4329949b95ec8'}
+  replaced: exports: {'made.png': 'f7aa0426b653b9db', 'made.tiff': '71b63a7df0e7ec60'}
+  replaced: refused: ['undo']
+  a foreign history file beside it is byte for byte as it was: True
+  this: files: {'result.strehl-edits.json': '43e4329949b95ec8'}
+  this: exports: {'made.png': 'f7aa0426b653b9db', 'made.tiff': '71b63a7df0e7ec60'}
+  this: refused: ['undo']
+  the same settings after each of the: 20 commands: True
+  the same files, byte for byte: True
+  the same exports, byte for byte: True
+  the same names in the snapshot: True
+
+--- lock: Another program holds the lock: does the window's own thread stand still?
+  lock held 0 s: the command took 0.5 s: done
+     a snapshot meanwhile took: 0.44 s at best, 0.52 s at worst
+     it came after all: True
+  lock held 6 s: the command took 5.4 s: done
+     a snapshot meanwhile took: 0.42 s at best, 0.67 s at worst
+     it came after all: True
+
+--- older: The replaced build, which knows of no history, beside this one, both open on the photograph.
+  this build set contrast 5; the older one shows: 0.0
+  the older one sets exposure 0.7: done
+     its error: Saving edits: not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.
+  the file has: (0.0, 5.0)
+  this build shows: (0.0, 5.0)
+  this build sets shadows 9: done
+     its error: This folder contains no .ARW or .ARW.straw frames
+  the file has: (0.0, 5.0, 9.0)
+  opened again, this build shows: (0.0, 5.0, 9.0)
+     1 agent r: contrast 5.0 (was 0.0)
+     2 agent r: shadows 9.0 (was 0.0)
+  in turn: the older build left the history alone: True
+     this build shows: (0.699999988079071, 5.0)
+     1 agent r: contrast 5.0 (was 0.0)
+     3 Strehl: "changed in another Strehl, nobody knows by whom": exposure 0.7 (was 0.0)
+
+--- two: A desktop and a bench on one file, both at work.
+  commands of the desktop: 8, errors ['Workspace changed; read a fresh snapshot and reconsider the command']
+  the window shows: {'exposure': 0.5, 'contrast': 7.0, 'tint': 30.0, 'shadows': 30.0}
+  note, noticed: (None, [])
+  the lines give: {'exposure': 0.5, 'contrast': 7.0, 'tint': 30.0, 'shadows': 30.0}
+  the file gives: {'exposure': 0.5, 'contrast': 7.0, 'tint': 30.0, 'shadows': 30.0}
+  lines: 77, numbers whole True, steps of the bench 60, false steps of nobody 0, saved 9
+  steps set aside: []
+ended 0
+
+=== desk.py masters
+--- masters: A folder as a render leaves it: result.tiff to look at, and the scene-linear master.tiff. Merged again, and
+  an agent exports, before: done
+    before: middle [42840.0, 39684.0, 31116.0], mean 6610
+  the person says that it is the same one: [3]
+  an agent exports, merged-again: done
+    merged-again: middle [30893.0, 28558.0, 22225.0], mean 4896
+  the person takes it back: done
+  the window says: the picture is the master of an earlier merge, result-before.tiff
+  an agent exports, taken-back: done
+    taken-back: middle [42468.0, 39366.0, 31080.0], mean 8557
+  the picture taken back against the one before the merge: the same: False; largest difference 2583 of 65535, mean 1965
+
+=== gate-2.py
+two equal builds: ends 0; no regression; worse: []
+two frames of 200 ms in every drag: ends 1; REGRESSION; worse: ['drag, frame_time, late', 'drag, frame_time, longest', 'drag, frame_time, p99', 'drag, interval, late', 'drag, interval, longest', 'drag, interval, p99', 'drag, latency, late', 'drag, latency, longest', 'drag, latency, p99']
+one frame of 200 ms in one drag of six: ends 1; REGRESSION; worse: ['drag, frame_time, longest', 'drag, interval, longest', 'drag, latency, longest']
+one frame of 16 ms more in one drag: ends 0; no regression; worse: []
+every frame 3 ms slower: ends 1; REGRESSION; worse: ['drag, frame_time, p95', 'drag, frame_time, p99', 'drag, interval, p95', 'drag, interval, p99', 'drag, latency, p95', 'drag, latency, p99']
+every frame 0.8 ms slower: ends 0; no regression; worse: []
+two equal builds, a drag wandering by 0.2 ms, 300 times: no regression 300, regression 0, no verdict 0
+two equal builds, a drag wandering by 0.5 ms, 300 times: no regression 300, regression 0, no verdict 0
+two equal builds, a drag wandering by 1.0 ms, 300 times: no regression 294, regression 0, no verdict 6
+two equal builds, a drag wandering by 2.0 ms, 300 times: no regression 210, regression 18, no verdict 72
+hitches on a PC that wanders by 1 ms: no regression 0, regression 293, no verdict 7
