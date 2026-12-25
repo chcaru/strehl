@@ -73,7 +73,8 @@ const SMALL: usize = 1 << 21;
 
 /// Join each of `args.planes` with the render's own functions and write the cut
 /// of `place`: `joined-<plane>.f32` and `base-<plane>.f32`, by the fold's planes
-/// and then row by row, black-subtracted DN; `near-<plane>.u8`; and in a small cut
+/// and then row by row, black-subtracted DN; `near-<plane>.u8`, 1 near a clipped sample and 2 near
+/// one on the ramp with none clipped; and in a small cut
 /// `bounds-<plane>.f32` (least, most and the noise at each).
 fn join(
     args: &ShotsArgs,
@@ -187,7 +188,7 @@ fn join(
             let short_group = short_group.and_then(|f| f.with_companion(of_group));
             let small = cut[2] * cut[3] <= SMALL && arm == "joined";
             let (mut near, mut all) = (Vec::new(), Vec::new());
-            let mut counts = [0usize; 3];
+            let mut counts = [[0usize; 3]; 2];
             for (p, values) in planes.iter().enumerate() {
                 let b = bounds::of(
                     p,
@@ -201,12 +202,22 @@ fn join(
                     &noise,
                     NEAR,
                 )?;
-                for (i, v) in values.iter().enumerate().filter(|(i, _)| b.near[*i]) {
-                    counts[0] += 1;
-                    counts[1] += usize::from(*v < b.low[i] - NOISES * b.noise[0][i]);
-                    counts[2] += usize::from(*v > b.high[i] + NOISES * b.noise[1][i]);
+                for (i, v) in values.iter().enumerate() {
+                    let c = match (b.near[i], b.bright[i]) {
+                        (true, _) => &mut counts[0],
+                        (_, true) => &mut counts[1],
+                        _ => continue,
+                    };
+                    c[0] += 1;
+                    c[1] += usize::from(*v < b.low[i] - NOISES * b.noise[0][i]);
+                    c[2] += usize::from(*v > b.high[i] + NOISES * b.noise[1][i]);
                 }
-                near.extend(b.near.iter().map(|n| u8::from(*n)));
+                near.extend(
+                    b.near
+                        .iter()
+                        .zip(&b.bright)
+                        .map(|(n, r)| u8::from(*n) + 2 * u8::from(*r)),
+                );
                 if small {
                     all.push(b);
                 }
@@ -248,10 +259,11 @@ fn join(
             }
             eprintln!(
                 "{arm:<16}: plane {plane}, {} of {} samples near a clipped one lie under what the \
-                 shots hold there, {} over",
-                counts[1], counts[0], counts[2]
+                 shots hold there, {} over; near one on the ramp, none clipped, {} of {}, {} over",
+                counts[0][1], counts[0][0], counts[0][2], counts[1][1], counts[1][0], counts[1][2]
             );
-            told.push(json!({"arm": arm, "plane": plane, "near": counts[0], "under": counts[1], "over": counts[2],
+            told.push(json!({"arm": arm, "plane": plane, "near": counts[0][0], "under": counts[0][1], "over": counts[0][2],
+                "ramp": counts[1],
                 "ratio": short.map(|s| s.0),
                 "group": group.as_ref().map(|m| json!({"offsets": m.offsets, "gains": m.gains,
                     "residuals": m.residuals.map(|r| r.0)}))}));

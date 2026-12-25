@@ -8,6 +8,9 @@ use super::*;
 pub(crate) struct Bounds {
     /// Whether a clipped photosite lies within the asked reach of the site.
     pub near: Vec<bool>,
+    /// Whether none does, but one bright enough that a render lets a shorter
+    /// exposure in.
+    pub bright: Vec<bool>,
     /// The least of the samples of the site's colour that its pull reads, DN.
     pub low: Vec<f32>,
     /// The most of them; infinite where one of their photosites is clipped.
@@ -43,13 +46,15 @@ pub(crate) fn of(
         strehl_core::optics::profile_for_capture_env(ident.model.as_deref(), ident.lens_type3)?;
     let base = Assembled::new(frame, group);
     let pin = CONTAINER_MAX_DN - 2;
+    let black = frame.levels.black;
+    let ramp = (black + RAMP_LO * (f32::from(CONTAINER_MAX_DN) - black)) as u16;
     let centre = (full.width as f64 * 0.5, full.height as f64 * 0.5);
     let [cx, cy, cw, ch] = cut;
     let (dx, dy, c) = fold_sites(carry)[p];
     {
         let t = OpticalProfile::compose(ca, channel_of(c), t);
         let plane = [CfaPlane::R, CfaPlane::G1, CfaPlane::B][c];
-        let rows: Vec<Vec<(bool, f32, f32)>> = (0..ch)
+        let rows: Vec<Vec<(u16, f32, f32)>> = (0..ch)
             .into_par_iter()
             .map(|y| {
                 let py = (cy + y) as f64 + dy as f64 * 0.5;
@@ -59,8 +64,7 @@ pub(crate) fn of(
                         let (sx, sy) = t.apply_at(px, py, centre.0, centre.1);
                         let (fx, fy) = (2.0 * sx, 2.0 * sy);
                         let (rx, ry) = (fx.round() as isize, fy.round() as isize);
-                        let near =
-                            bright.max(rx - reach, ry - reach, rx + reach, ry + reach, true) >= pin;
+                        let near = bright.max(rx - reach, ry - reach, rx + reach, ry + reach, true);
                         let (x0, y0) = (fx.floor() as isize, fy.floor() as isize);
                         let (mut low, mut high) = (f32::INFINITY, f32::NEG_INFINITY);
                         for v in y0 - 1..=y0 + 2 {
@@ -85,7 +89,8 @@ pub(crate) fn of(
             }
         };
         Ok(Bounds {
-            near: all.iter().map(|v| v.0).collect(),
+            near: all.iter().map(|v| v.0 >= pin).collect(),
+            bright: all.iter().map(|v| v.0 >= ramp && v.0 < pin).collect(),
             low: all.iter().map(|v| v.1).collect(),
             high: all.iter().map(|v| v.2).collect(),
             noise: [

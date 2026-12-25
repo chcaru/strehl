@@ -4467,7 +4467,7 @@ REGISTRY: dict[str, Declared] = {
         note="Lane qf-cutoff (quality fixes of 2026-12-18, Q16): one capture restores alike in every render; off.",
     ),
     "STREHL_HIGHLIGHT_EDGE": Declared(
-        kind="quality",
+        kind="control",
         default="off (a shorter exposure takes every site within two photosites of its pull's sixteen samples, as before)",
         verified="code",
         backend="pyramid",

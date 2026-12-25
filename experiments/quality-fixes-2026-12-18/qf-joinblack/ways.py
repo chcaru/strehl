@@ -149,7 +149,7 @@ def peaks(P, v):
 
 
 def show(name, P):
-    ways = {'today': P.today, 'long alone': P.alone, 'no guard': P.joined(0), 'patched': patched(P), 'patched, own colour': patched(P, True), 'patched soft': patched(P, soft=True), 'patched, held': held(P, patched(P)), 'simple': simple(P)}
+    ways = {'today': P.today, 'long alone': P.alone, 'no guard': P.joined(0), 'patched': patched(P), 'patched, own colour': patched(P, True), 'patched soft': patched(P, soft=True), 'patched, held': held(P, patched(P)), 'simple': simple(P), 'as built': final(P)}
     own = P.near & (P.weight() > 0)
     print(name, 'near', P.near.sum())
     for k, v in ways.items():
@@ -165,7 +165,35 @@ def show(name, P):
         print(line)
 
 
+def final(P):
+    """The mend as built (highlight-edge.rs): the bounds from the samples before their shifts are put right."""
+    light, P.base.light = P.base.light, P.base.bare
+    low, high, raw = inner(P)
+    P.base.light = light
+    low, high, w = np.maximum(low, 0), np.maximum(high, 0), ramp(raw, P.black)
+    long = np.clip(P.pulled(0, light, lambda v, p: steps(v)), low, high)
+    short = np.clip(P.ratio * P.pulled(1, P.short.light), low, np.where(raw >= PIN, np.inf, high))
+    return np.where(P.weight() > 0, long * (1 - w) + short * w, P.alone)
+
+
+def faint(n=60):
+    """Made glints between one and three times the clip: whose peak and half-peak area is nearer to the true ones?"""
+    off = {k: [] for k in ('today', 'mend')}
+    for s in range(n):
+        P = made(seed=s, blur=1.1, size=3, light=rng(s).uniform(1.2, 3) * 15871)
+        true = P.full(P.true)
+        for k, v in (('today', P.today), ('mend', final(P))):
+            v = P.full(v)
+            for c in range(3):
+                h = true[..., c].max() / 2
+                off[k].append((c, v[..., c].max() / (2 * h) - 1, ((v[..., c] > h).sum() / (true[..., c] > h).sum()) - 1))
+    for k, v in off.items():
+        v = np.array(v)
+        print('faint made glints, %-5s: peak off the true one, rms %.3f; area off, rms %.3f' % (k, np.sqrt(np.mean(v[:, 1] ** 2)), np.sqrt(np.mean(v[:, 2] ** 2))))
+
+
 if __name__ == '__main__':
+    faint()
     for blur in (.8, 1.5, 3):
         show('made, blur %.1f' % blur, made(blur=blur))
     a = sys.argv[1:]
