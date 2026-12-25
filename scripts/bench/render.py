@@ -18,6 +18,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import tomllib
 
@@ -139,8 +140,8 @@ def _quiet():
 
 
 def _drop(pid, began):
-    """Give back what this process holds: the lock and the tickets whose line of `born` names it. A number in a name is
-    not enough: a Git Bash script may call itself by the same one."""
+    """Give back what a process that has ended left: the lock and the tickets whose line of `born` names it. A number in a
+    name is not enough: a Git Bash script may call itself by the same one."""
     ours = lambda file: pace.written_by(file) == (pid, began)
     lock = locks() / 'gpu.lock'
     if ours(lock / 'owner.txt'):
@@ -185,14 +186,16 @@ def _watch(pid, born):
 
 @contextlib.contextmanager
 def held(what, need=START_GB):
-    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out. Inside another hold of this
-    program, its own or one of `look` and `develop`, it does not wait for itself."""
-    if pace._mine:
+    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out. Inside another hold of the
+    same thread, its own or one of `look` and `develop`, it goes on at once, and `need` is not asked. Another thread waits
+    its turn. A program that you start inside a hold must take none: it would wait for this one, and for ever if this one
+    waits for it."""
+    me = threading.get_ident()
+    if me in pace._mine:
         yield
         return
     queue, lock = locks() / 'queue', locks() / 'gpu.lock'
-    pid, ticket, short, said = os.getpid(), None, None, False
-    began = psutil.Process().create_time()
+    ticket, short, said, got = None, None, False, None
     _guard()
     try:
         while True:
@@ -202,24 +205,15 @@ def held(what, need=START_GB):
             if ticket is None:
                 mine = [n for n in _queue() if '-%s-' % lane() in n]
                 if not _quiet() and len(mine) < TICKETS:
-                    stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
-                    ticket, short = queue / ('%s-%s-%d.txt' % (stamp, lane(), pid)), None
-                    pace.write(ticket, '%s %s\n%s\n' % (lane(), what, pace.born()))
+                    ticket, short = pace.take(queue, lane(), what), None
             elif _queue()[:1] == [ticket.name] and not lock.exists() and not _quiet():
                 if available() >= need:
-                    ready = locks() / ('.%s-%d' % (lane(), pid))
-                    ready.mkdir(exist_ok=True)
-                    (ready / 'owner.txt').write_text('%s %s pid %d %s\n%s\n' % (
-                        lane(), what, pid, time.strftime('%Y-%m-%d %H:%M:%S'), pace.born()), 'utf-8')
-                    try:
-                        ready.rename(lock)      # whole or not at all
-                    except OSError:
-                        shutil.rmtree(ready, ignore_errors=True)
-                    else:
+                    got = pace.enter(locks(), lane(), what)
+                    if got:
                         if not _quiet():        # it may have gone up in between
                             break
-                        _drop(pid, began)
-                        ticket = None
+                        pace.drop(ticket, lock, got)
+                        ticket = got = None
                 else:
                     short = short or time.time()
                     if time.time() - short > SHORT_S:
@@ -230,14 +224,15 @@ def held(what, need=START_GB):
             else:
                 short = None
                 if not said:
-                    note('%s: waiting for its turn; %s' % (what, pace.ahead(queue, ticket)))
+                    note('%s: waiting for its turn; %s' % (what, pace._why(queue, lock, ticket, need)))
                     said = True
             time.sleep(2)
-        pace._mine.append(1)
+        pace._mine.append(me)
         yield
     finally:
-        pace._mine.clear()
-        _drop(pid, began)
+        if got and me in pace._mine:
+            pace._mine.remove(me)
+        pace.drop(ticket, lock, got)
 
 
 def _end(process):

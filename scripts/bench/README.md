@@ -79,7 +79,8 @@ with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole 
 the card or many cores.
 
 **The lock is yours to take.** No call about a window takes the PC's lock. `look`, `develop` and `offer` take it for a whole
-picture, if `BENCH_LOCKS` is set, and inside your own hold they do not wait for it again. On a shared machine put every
+picture, if `BENCH_LOCKS` is set, and inside your own hold, in the same thread, they do not wait for it again. A program
+that you start inside a hold does wait, for you: let it take none. On a shared machine put every
 call that folds into `render.held`, which writes the ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
 that is not kept yet. Put several folds into one hold, and you wait once:
 
