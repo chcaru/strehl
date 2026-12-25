@@ -295,13 +295,62 @@ class Checks(unittest.TestCase):
             h.record(T, {'tint': 1})
         self.assertIn('Not as it was written: line 5', repr(T.history()))
 
+    def test_11_the_newest_line_spoilt(self):
+        S = self.photograph()
+        h.record(S, {'contrast': 5})
+        person(S, 'hold', place={'shape': {'kind': 'rectangle', 'min': [0.1, 0.1], 'max': [0.9, 0.9]}})
+        lines = S.file.read_text('utf-8').splitlines()
+        lines[2] = lines[2].replace('"by"', '"by')
+        S.file.write_text('\n'.join(lines) + '\n', 'utf-8')
+        with self.assertRaisesRegex(h.Refused, 'line 2 is damaged'):
+            h.record(self.photograph(), {'contrast': 9})
+
+    def test_11_the_end_gone_under_an_agent(self):
+        """Its numbers come again. The agent types none of them: the session knows which line it saw."""
+        for looks in (False, True):
+            with tempfile.TemporaryDirectory() as room, self.subTest(looks=looks):
+                S = Photograph(room)
+                for i in (1, 2, 3):
+                    h.record(S, {'tint': i})
+                lines = S.file.read_text('utf-8').splitlines()
+                S.file.write_text('\n'.join(lines[:2]) + '\n', 'utf-8')
+                slide(S, exposure=0.5)
+                slide(S, whites=4)
+                if not looks:
+                    for f in (lambda: h.record(S, {'contrast': 7}), lambda: h.keep(S, 'x'), lambda: h.undo(S),
+                              lambda: h.offered(S), lambda: h.record(S, {'contrast': 7})):
+                        with self.assertRaisesRegex(h.Refused, r'line 3, the last you knew, is another.*S\.history\(\) shows it'):
+                            f()
+                S.history()
+                now = h.record(S, {'contrast': 7}).settings['global']
+                self.assertEqual([now[k] for k in ('exposure', 'whites', 'tint', 'contrast')], [0.5, 4, 1, 7])
+
+    def test_11_the_steps_say_it_too(self):
+        S = self.photograph()
+        for i in range(1, 6):
+            h.record(S, {'contrast': i})
+        whole = S.file.read_text('utf-8')
+        S.file.write_text(whole.replace('"now":3.0', '"now":33.0'), 'utf-8')
+        T = self.photograph()
+        with self.assertWarnsRegex(UserWarning, 'line 3: changed by hand'):
+            self.assertEqual([r.n for r in T.steps()], [1, 2, 3, 4, 5])
+        with self.assertWarnsRegex(UserWarning, 'line 3: changed by hand'):
+            h.offered(T)                            # it still says so itself
+        S.file.write_text(whole.replace('"n":3,', '"n":3'), 'utf-8')
+        with self.assertWarnsRegex(UserWarning, 'line 3 is damaged'):
+            self.assertEqual([r.n for r in self.photograph().steps()], [1, 2, 4, 5])
+        S.file.write_text(whole, 'utf-8')
+        with warnings.catch_warnings():
+            warnings.simplefilter('error')
+            self.assertEqual(len(self.photograph().steps()), 5)
+
     def test_11_the_history_of_another_photograph(self):
         S = self.photograph()
         (S.folder / 'made.tiff').write_bytes(b'one beetle')
         h.record(S, {'contrast': 3})
         (S.folder / 'made.tiff').write_bytes(b'two beetle')
         for f in (lambda: h.offered(S), lambda: h.record(S, {'tint': 1})):
-            with self.assertRaisesRegex(h.Refused, 'another photograph, made.tiff'):
+            with self.assertRaisesRegex(h.Refused, 'made.tiff is not the file that this history was written for'):
                 f()
         with self.assertRaisesRegex(h.Refused, 'only a person'):
             h._ask(S, 'belongs')

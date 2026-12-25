@@ -1,0 +1,18 @@
+answers = "Coloured dots or dashed lines on black that sit at one place of the sensor in every shot."
+also = ["hot pixel", "stuck pixel"]
+kind = "tool"
+form = "python"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/quality-fixes-2026-12-18/qf-hotsites.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "dashed lines of coloured dots gone"
+harmed = "false sites on mirrors, before its two guards"

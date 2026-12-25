@@ -1,0 +1,16 @@
+answers = "If a hair or a speck were here, would I have seen it?"
+also = ["test", "blind spot"]
+kind = "tool"
+form = "python"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-4/invent-agent/code/plant.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"

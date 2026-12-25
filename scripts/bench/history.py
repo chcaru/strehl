@@ -145,12 +145,19 @@ class Kept:
         """Who did what and why, what was tried and why it was dropped, what is held, and what stands now. The last
         40 lines, or all."""
         got = _ask(self, 'report')
-        _told(self, got)
+        if 'last' in got:
+            self._seen, self._stands, self._from = _end(got), None, None
+        self._noticed = _noticed(got)               # this prints it
         return History(got, everything, self)
 
     def steps(self):
-        """The steps that are on, in order. Each has .n, .name, .by, .says and .why."""
-        return [row for row in History(_ask(self, 'report'), S=self) if row.act == 'step' and row.state in ('on', 'waits')]
+        """The steps that are on, in order. Each has .n, .name, .by, .says and .why. Of a history that is damaged or was
+        changed by hand it warns: a step may be missing."""
+        got = _ask(self, 'report')
+        said = _noticed(got) + ([_plain(got['read_only'])] if got.get('read_only') else [])
+        if said:
+            warnings.warn(f'the steps are listed as far as the history can be trusted: {"; ".join(said)}', stacklevel=2)
+        return [row for row in History(got, S=self) if row.act == 'step' and row.state in ('on', 'waits')]
 
 
 # ---- for the calls that make steps ----
@@ -230,10 +237,12 @@ def _edits(S):
 
 def _ask(S, what, /, **ask):
     """One question to the model. `S` remembers which name the history gave it, the settings that it was handed
-    last (`_stands`, as they stood after line `_from`), and the last line that it was told of (`_seen`)."""
+    last (`_stands`, as they stood after line `_from`), and the last line that it was told of (`_seen`). A line is its
+    number and its check: when lines are gone from the end, their numbers come again."""
     author = getattr(S, 'author', None) or ''
-    ask = {'call': what, 'edits': _edits(S), 'on': getattr(S, '_on', 0), 'seen': getattr(S, '_seen', None), 'from': getattr(S, '_from', None),
-           'by': {'kind': 'agent', 'name': '' if author == 'agent' else author}} | ask
+    seen, begun = getattr(S, '_seen', None) or (None, None), getattr(S, '_from', None) or (None, None)
+    ask = {'call': what, 'edits': _edits(S), 'on': getattr(S, '_on', 0), 'seen': seen[0], 'seen_check': seen[1],
+           'from': begun[0], 'from_check': begun[1], 'by': {'kind': 'agent', 'name': '' if author == 'agent' else author}} | ask
     ask = {k: v for k, v in ask.items() if v is not None}
     run = subprocess.run([str(_program())], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8')
     try:
@@ -242,17 +251,17 @@ def _ask(S, what, /, **ask):
         raise RuntimeError(f'strehl-history ended with {run.returncode}: {run.stderr or run.stdout}') from None
     if 'refused' in got:
         lies = f' It lies at {_box(S, got["box"])}.' if got.get('box') else ''
-        raise Refused(_plain(got['refused']) + ('.' if lies else '') + lies)
+        again = '. S.history() shows it' if got.get('look_again') else ''
+        raise Refused(_plain(got['refused']) + ('.' if lies else '') + lies + again)
     if 'settings' in got and what not in ('version', 'settings'):
-        S._from, S._stands = got['last'], got['settings']
+        S._from, S._stands = _end(got), got['settings']
         if getattr(S, '_seen', None) is None:
-            S._seen = got['last']                   # it begins with what stands
-    noticed = [_plain(n) for n in got.get('noticed') or []]
-    if noticed and noticed != getattr(S, '_noticed', None):
+            S._seen = _end(got)                     # it begins with what stands
+    noticed = _noticed(got)
+    if noticed and what != 'report' and noticed != getattr(S, '_noticed', None):
         S._noticed = noticed
-        if what != 'report':                        # which prints it
-            warnings.warn(f'the history of this photograph is not as it was written: {"; ".join(noticed)}. '
-                          'It is used as it stands', stacklevel=4)
+        warnings.warn(f'the history of this photograph is not as it was written: {"; ".join(noticed)}. '
+                      'It is used as it stands', stacklevel=4)
     if (got.get('done') or {}).get('author'):
         S.author = got['done']['author']
     return got
@@ -260,7 +269,7 @@ def _ask(S, what, /, **ask):
 
 def _stands(S):
     """The settings as this S was last handed them: a step is a change of those."""
-    if getattr(S, '_stands', None) is None or (getattr(S, '_seen', None) or 0) > S._from:
+    if getattr(S, '_stands', None) is None or S._seen[0] > S._from[0]:
         _ask(S, 'begin')
     return S._stands
 
@@ -268,7 +277,16 @@ def _stands(S):
 def _told(S, got):
     """What others did up to here was said, so the next step may go over it."""
     if S is not None and 'last' in got:
-        S._seen = max(got['last'], getattr(S, '_seen', None) or 0)
+        S._seen = max(_end(got), getattr(S, '_seen', None) or (0, ''), key=lambda line: line[0])
+
+
+def _end(got):
+    """The last line of an answer: its number and its check."""
+    return got['last'], got.get('check')
+
+
+def _noticed(got):
+    return [_plain(n) for n in got.get('noticed') or []]
 
 
 # ---- places ----

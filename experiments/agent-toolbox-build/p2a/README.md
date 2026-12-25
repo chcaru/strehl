@@ -71,7 +71,8 @@ line, and `prev`, the `check` of the line before. It is added under a lock, afte
 {"n":7,"do":"cut","by":{...},"why":"...","stood":"0be2...","prev":"91c4...","check":"..."}     line 7 cut for good; line 8 still follows
 ```
 `check` is the first 8 bytes of the SHA-256, in hex, of the line's text up to `,"check"`. The first line has no
-`prev`.
+`prev`. **Whoever says which line they saw, or worked from (`seen`, `from`), gives that line's check along.** Numbers
+are used again when lines are gone from the end. If another line stands there, or none, the call is refused.
 
 - **A step says what it changed, not what the settings were.** `changes` name a place in the settings, what stood
   there and what stands there now. A region goes by its id; a heal, a dot and a treatment get a key in the
@@ -148,8 +149,8 @@ dependency was taken.
 MEASURED, on made photographs in scratch folders, with a debug build:
 
 ```
-cargo test --locked --jobs 6 -p strehl-edit -- --test-threads 6      exit 0, 356 passed, 5 ignored
-BENCH_HISTORY=<strehl-history> python scripts/test-history.py        exit 0, 22 tests
+cargo test --locked --jobs 6 -p strehl-edit -- --test-threads 6      exit 0, 368 passed, 5 ignored
+BENCH_HISTORY=<strehl-history> python scripts/test-history.py        exit 0, 25 tests
 cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings; cargo fmt -p strehl-edit -- --check   exit 0
 ```
 
@@ -182,8 +183,14 @@ cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings; car
 - **What is noticed in the file.** Every line has a check of its own text, so a value that somebody changes by hand
   is noticed in every line, the last one too, and stays noticed. So is a line that is gone, stands twice or in another
   place, or was put in. It is said and stops nothing: the file is its person's. (The first record said that a changed
-  last line is noticed once another stands after it. That was wrong: it never was.) **Not noticed:** whole lines cut
-  off at the very end, and a hand that works out the checks again. It is no lock.
+  last line is noticed once another stands after it. That was wrong: it never was.) **Not noticed in the file:** whole
+  lines cut off at the very end, and a hand that works out the checks again. It is no lock. Whoever saw a line that was
+  cut off is refused at their next call (section 10, B).
+- **What a torn write looks like.** A line and its line end are written in one go and flushed to the disk before its
+  author is answered (VERIFIED in the code; that the drive keeps its word is UNVERIFIED). So a power cut leaves at most
+  a last line *without* a line end, of which nobody was told. It is left out, the foot of `S.history()` says so, and the
+  next line bears its number. A last line that does not read and *has* its line end was spoilt later: it is damaged, and
+  the history is shut like with any other. If a hand takes the line end away as well, nobody can tell the two apart.
 - **One pass line needs its sentence.** A step of a slider says *exposure to -0.34*, not *0.06 more*. With step 1 off,
   a later step on the same slider still gives its own value. Check 4 holds the first of the twelve to that.
 
@@ -237,8 +244,10 @@ while it still saved, the script gave up, and that desktop stayed open for some 
 ## 8. What the desktop needs of the model (part b)
 
 1. On opening: `History::open`; if there is one, `found(settings on disk)`, then show `settings(0)`. With none, the
-   first change begins one from the settings as they were before it. One that is `read_only` cannot be read whole or is
-   another photograph's: show the settings file and its sentence, and add nothing. `noticed` is said and stops nothing.
+   first change begins one from the settings as they were before it. One that is `read_only` cannot be read whole or may
+   be another photograph's: show the settings file and its sentence, and add nothing. `noticed` is said and stops nothing.
+   **From the first day, keep the number and the `check` of the last line shown, and give both along** with every step
+   and undo (`seen`, `seen_check`, `from`, `from_check`). Refused with `LookAgain`: open it again and show it.
 2. Each committed edit (a whole drag) is one `step` by the person. An agent's command is one by its author, so
    `AgentCommand` needs an `author`, and a `why`.
 3. Ctrl+Z is `undo(person)`, Ctrl+Y `redo(person, 0)`. Both stay enabled by what the history can do, not by a list
@@ -256,8 +265,13 @@ while it still saved, the script gave up, and that desktop stayed open for some 
 
 ## 9. Owed before a merge, and after
 
-- The review and check 13 are in. Owed: a reader for this round's changes; no build of this round was run against a
-  real desktop, only the earlier one (section 7).
+- **First, since a person meets it first: a way out of a damaged history** (part h). Nothing writes the `cut` line yet,
+  so one bad line shuts a history for good. The settings file beside it still opens, and is what stood last.
+- A call for Strehl's own new render in the same place, so that a person is not asked `belongs` for each master.
+- Every caller of `settings()` asks `read_only()` as well: of a damaged history it gives what can be read, as a plain
+  answer. The program does; the desktop has to.
+- The time of a save was never measured.
+- No build after the first round was run beside a real desktop (section 7).
 - **Part g and the recipe** (step S2). A step of the merge names its recipe by content, never by path: its `files` are
   frozen copies of `<master>.recipe.toml` and `<master>.made.toml`, its `what` has `recipe_sha256` and `picture_sha256`
   as the record writes them, and its marks are the record's. When the format leaves 0 the recipe's hash of its meaning
@@ -298,7 +312,7 @@ got a name for clippy; nothing else in the tests is changed.
 
 - **4,000 damaged files** (bytes, pieces, lines, numbers; two sorts of them with the checks made to fit again): no
   panic, no file written over, and none that differs passed over in silence, but for lines cut off whole at the end
-  and checks made to fit (MEASURED). 2,198 could not be read whole, 1,539 had a hand in them.
+  and checks made to fit (MEASURED). 2,186 could not be read whole, 1,566 had a hand in them.
 - **Ten times the lines cost 8.6 times the look** at the list behind `S.history()`, 1,000 against 10,000 lines in a debug
   build, where it was 54 times; opening costs 9 times (MEASURED, for the growth only).
 - **A history without a photograph beside it**, as the bench's own folders have, is known by its place. If that folder
@@ -307,5 +321,27 @@ got a name for clippy; nothing else in the tests is changed.
   what a kept version holds and what of it is off; the time of day and the age; at the foot what is on, what stands,
   and what *not cleared* means.
 
-**Not adopted, and why.** Nothing of the seven. A person's step that moves a held place is not told so: it belongs on
+### The second reading
+
+*Fit to merge after two small changes.* Its eleven tests are
+[`tests/breaking-orders-2.rs`](../../../crates/strehl-edit/tests/breaking-orders-2.rs), as they came but for one line
+that clippy asks for: 9 passed and 2 failed on what it read, all 11 pass now (MEASURED).
+
+- **A. The newest line, spoilt after it was written, was lost in silence.** It is damaged now, by the line end behind it
+  (section 5). The review's `again_3b_the_newest_line_spoilt_after_it_was_written`; mine,
+  `a_damaged_line_costs_itself_and_nothing_is_offered`, held the old belief and has changed.
+- **B. Lines gone from the end while an agent works.** The review's `again_8_the_end_gone_under_an_agent`, mine
+  `a_number_that_was_used_again_is_refused`, in Python `test_11_the_end_gone_under_an_agent`. The refusal: *This is not
+  the history that you saw: line 3, the last you knew, is another one now* (or *is gone*)*. Lines were taken from its end
+  since then, or the file was put back from a copy. Nothing was done. Look at the history again, and go on from what
+  stands there.* The bench adds *S.history() shows it*, and is refused until that was called. Its session keeps number
+  and check; an agent types neither.
+- **A number without its check** is not refused. It is believed up to the author's own last line in the file, and all
+  that others did after that counts as not seen: the person's word stands, and the step waits. The review's test of B
+  gives a bare number, and passes by this.
+- `S.steps()` warns of a changed or damaged history, and `offered(S)` still does so after it.
+- A photograph that was rendered again is *not the file that this history was written for*, no more *another
+  photograph's*; a history that was begun before its photograph came says that.
+
+**Not adopted, and why.** Nothing of the seven, nor of A and B. A person's step that moves a held place is not told so: it belongs on
 the screen, part b. An agent's own word on the reach and the marks of a step of another kind is still believed.
