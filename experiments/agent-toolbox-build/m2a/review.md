@@ -198,3 +198,14 @@ up twice in three lines. The two lines are mine, and an agent may not find them.
 be had in three lines of one's own, and that would be good sense. Then line 2 fails, and it says little against the shelf.
 
 **Owed after the merge:** the two contrived cases, C2 if not done, the line in `look-b-deep`, the sheet's run, W9's second half.
+
+## Third reading
+
+On df8edba34. **Verdict: fit to merge now.** My 14 tests and the lane's 64 pass, and in `unseen.py` no tool gives other numbers (MEASURED).
+**C1 is closed**, by my own test too (MEASURED, `remembers.py`): eight ways to remember a white, each put after a first animal. In a
+new process each gives the second animal its own white, and in no text does the first one's stand. A ninth, a function made by
+another, is refused. **The three limits block nothing:** a default argument, `lru_cache` and an attribute on the function lose only what
+they remembered; what the tool computes for the next animal is right. Within one session such a tool still gives a second animal the
+first one's white, as its author wrote it. `put` warns of that for a module's names, and not for a default, an attribute or an
+object. Owed: one sentence on it in `put`'s page. **C2 is closed:** an own import is refused by name; one named only as text is not
+found, and fails loudly. `look-b-deep` is read again in full and signed; the five rows are of the five present texts.
