@@ -1,0 +1,366 @@
+{
+ "beetle": [
+  {
+   "row": 1,
+   "left": "old",
+   "right": "new",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    4264,
+    3079
+   ],
+   "plane": 93,
+   "white_dn": 148,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.249,
+   "most_dn": 206.3
+  },
+  {
+   "row": 2,
+   "left": "new",
+   "right": "old",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4408,
+    3703
+   ],
+   "plane": 97,
+   "white_dn": 1392,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.039,
+   "most_dn": 458.9
+  },
+  {
+   "row": 3,
+   "left": "old",
+   "right": "new",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    3832,
+    3607
+   ],
+   "plane": 103,
+   "white_dn": 308,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.203,
+   "most_dn": 257.9
+  },
+  {
+   "row": 4,
+   "left": "new",
+   "right": "old",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    5272,
+    3655
+   ],
+   "plane": 79,
+   "white_dn": 100,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.201,
+   "most_dn": 1850.3
+  },
+  {
+   "row": 5,
+   "left": "new",
+   "right": "old",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4936,
+    3799
+   ],
+   "plane": 86,
+   "white_dn": 184,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.017,
+   "most_dn": 55.0
+  },
+  {
+   "row": 6,
+   "left": "old",
+   "right": "new",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4264,
+    3319
+   ],
+   "plane": 95,
+   "white_dn": 156,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.343,
+   "most_dn": 4319.7
+  },
+  {
+   "row": 7,
+   "left": "old",
+   "right": "new",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    5032,
+    4375
+   ],
+   "plane": 72,
+   "white_dn": 144,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.194,
+   "most_dn": 1786.5
+  },
+  {
+   "row": 8,
+   "left": "new",
+   "right": "old",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    3880,
+    4471
+   ],
+   "plane": 111,
+   "white_dn": 96,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.07,
+   "most_dn": 260.4
+  },
+  {
+   "row": 9,
+   "left": "old",
+   "right": "new",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4168,
+    4231
+   ],
+   "plane": 105,
+   "white_dn": 206,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.082,
+   "most_dn": 2382.9
+  },
+  {
+   "row": 10,
+   "left": "new",
+   "right": "old",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    4216,
+    3847
+   ],
+   "plane": 53,
+   "white_dn": 5578,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.099,
+   "most_dn": 1553.1
+  },
+  {
+   "row": 11,
+   "left": "old",
+   "right": "new",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4744,
+    3415
+   ],
+   "plane": 87,
+   "white_dn": 120,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.031,
+   "most_dn": 10.0
+  },
+  {
+   "row": 12,
+   "left": "old",
+   "right": "new",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    5032,
+    4183
+   ],
+   "plane": 90,
+   "white_dn": 128,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.092,
+   "most_dn": 40.9
+  }
+ ],
+ "scarab": [
+  {
+   "row": 1,
+   "left": "new",
+   "right": "old",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4600,
+    5351
+   ],
+   "plane": 25,
+   "white_dn": 96,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.0,
+   "most_dn": 0.0
+  },
+  {
+   "row": 2,
+   "left": "new",
+   "right": "old",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    3880,
+    5111
+   ],
+   "plane": 146,
+   "white_dn": 788,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.171,
+   "most_dn": 37923.2
+  },
+  {
+   "row": 3,
+   "left": "old",
+   "right": "new",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    3880,
+    4247
+   ],
+   "plane": 142,
+   "white_dn": 894,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.213,
+   "most_dn": 7760.5
+  },
+  {
+   "row": 4,
+   "left": "new",
+   "right": "old",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4648,
+    4439
+   ],
+   "plane": 112,
+   "white_dn": 596,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.047,
+   "most_dn": 282.7
+  },
+  {
+   "row": 5,
+   "left": "old",
+   "right": "new",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4264,
+    5303
+   ],
+   "plane": 132,
+   "white_dn": 288,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.205,
+   "most_dn": 2014.9
+  },
+  {
+   "row": 6,
+   "left": "new",
+   "right": "old",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    4456,
+    4535
+   ],
+   "plane": 126,
+   "white_dn": 500,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.153,
+   "most_dn": 17545.0
+  },
+  {
+   "row": 7,
+   "left": "new",
+   "right": "old",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    4072,
+    4487
+   ],
+   "plane": 140,
+   "white_dn": 672,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.192,
+   "most_dn": 9401.3
+  },
+  {
+   "row": 8,
+   "left": "old",
+   "right": "new",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    4072,
+    4151
+   ],
+   "plane": 138,
+   "white_dn": 656,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.186,
+   "most_dn": 9901.1
+  },
+  {
+   "row": 9,
+   "left": "old",
+   "right": "new",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    3832,
+    4439
+   ],
+   "plane": 143,
+   "white_dn": 780,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.181,
+   "most_dn": 16913.7
+  },
+  {
+   "row": 10,
+   "left": "new",
+   "right": "old",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4408,
+    5063
+   ],
+   "plane": 127,
+   "white_dn": 424,
+   "lost_today": false,
+   "px_that_differ_by_5_percent": 0.077,
+   "most_dn": 55.9
+  },
+  {
+   "row": 11,
+   "left": "old",
+   "right": "new",
+   "drawn": "any judged cell",
+   "upright_origin": [
+    4456,
+    4775
+   ],
+   "plane": 109,
+   "white_dn": 688,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.201,
+   "most_dn": 3738.9
+  },
+  {
+   "row": 12,
+   "left": "new",
+   "right": "old",
+   "drawn": "a cell that differs",
+   "upright_origin": [
+    4648,
+    4679
+   ],
+   "plane": 92,
+   "white_dn": 568,
+   "lost_today": true,
+   "px_that_differ_by_5_percent": 0.037,
+   "most_dn": 203.8
+  }
+ ]
+}

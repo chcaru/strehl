@@ -1,0 +1,27 @@
+Folds by my own two builds. main = 7ebb6dfef, head = 74b1d4116. The windows named from-dump-* are from-dump.py's.
+head 07ea28083593724b window filled by 6aaa06c6b26f8f34
+beetle off exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card b67bca705522e9f5 processor b67bca705522e9f5
+beetle relative exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card 52623673f055f170 processor 52623673f055f170
+beetle old exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card cc529ad225aa5bcd processor cc529ad225aa5bcd
+head 07ea28083593724b window filled by from-dump-close0
+close0 off exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card 71c3163f94ac701d processor 71c3163f94ac701d
+close0 old exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card 1502004865edb871 processor 1502004865edb871
+close0 new exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card b7e15eac5a117538 processor b7e15eac5a117538
+head 07ea28083593724b window filled by from-dump-dfly2
+dfly2 off exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card 4d74440b4ccda33f processor 4d74440b4ccda33f
+dfly2 old exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card c5d8b3f78213863a processor c5d8b3f78213863a
+dfly2 new exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card 6c99a028a8efa15c processor 6c99a028a8efa15c
+main b4b91e870b330858 window filled by 6aaa06c6b26f8f34
+beetle off exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card b67bca705522e9f5 processor b67bca705522e9f5
+beetle relative exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card 52623673f055f170 processor 52623673f055f170
+beetle old exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card cc529ad225aa5bcd processor cc529ad225aa5bcd
+head 07ea28083593724b window filled by from-dump-weevil
+weevil0 off exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card 72f6d92a618fc873 processor 72f6d92a618fc873
+weevil0 old exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card d99113247bb968c3 processor d99113247bb968c3
+weevil0 new exit 0 differ {'most_dn': 0.0, 'of': 9806592, 'values': 0} card cf9e393340c6a0c6 processor cf9e393340c6a0c6
+head 07ea28083593724b window filled by from-dump-dfly0
+dfly0 off exit 0 differ None card b0653100b0437f5d processor None
+dfly0 old exit 0 differ None card 0abcd1d218a2c4bd processor None
+dfly0 new exit 0 differ None card 5a8c7e2e9d7c1bf0 processor None
+head 07ea28083593724b window filled by 6aaa06c6b26f8f34
+beetle new exit 0 differ {'most_dn': 0.0, 'of': 11725344, 'values': 0} card 3b6e472acaec38af processor 3b6e472acaec38af

@@ -117,10 +117,29 @@ impl Recorder {
     /// The plane's evidence, reduced to level 1 at `level1`, to the finest level
     /// of the rule.
     pub(super) fn relative_start(&mut self, l: &Layout, level1: u32) {
-        if let Some(r) = &l.relative {
+        let Some(r) = &l.relative else {
+            return;
+        };
+        if r.finest == 1 {
+            // A copy: the level's own goes on without it.
+            self.relative_copy(level1, l.sizes[1], r.evidence(1));
+        } else {
             debug_assert_eq!(r.finest, 2);
             self.reduce(l.scratch, level1, l.sizes[1], r.evidence(r.finest));
         }
+    }
+
+    /// A level of the work arena once more, at `to`.
+    fn relative_copy(&mut self, from: u32, s: LevelSize, to: u32) {
+        self.push(
+            Kernel::Pack,
+            Params {
+                a: [from, s.width as u32, 0, s.width as u32],
+                b: [0, s.height as u32, to, 0],
+                ..Default::default()
+            },
+            s.pixels(),
+        );
     }
 
     /// The plane's light for the contrast floor, from the luma pyramid while its
@@ -130,16 +149,7 @@ impl Recorder {
             return;
         };
         for (k, &to) in (r.finest..).zip(&r.light) {
-            let s = l.sizes[k];
-            self.push(
-                Kernel::Pack,
-                Params {
-                    a: [l.luma_lv[k], s.width as u32, 0, s.width as u32],
-                    b: [0, s.height as u32, to, 0],
-                    ..Default::default()
-                },
-                s.pixels(),
-            );
+            self.relative_copy(l.luma_lv[k], l.sizes[k], to);
         }
     }
 
@@ -304,7 +314,7 @@ impl GpuFold {
     }
 
     /// The second accumulator's slots joined to the first's, through a copy in
-    /// the planes' pyramids: the rule's part of
+    /// the planes' pyramids, a level in parts where it does not fit: the rule's part of
     /// [`Self::absorb_second_accumulator`], the first accumulator selected.
     pub(super) fn join_relative(&mut self) -> Result<(), String> {
         let Some(r) = &self.layout.relative else {
@@ -318,32 +328,41 @@ impl GpuFold {
             .map(|(k, &at)| (at, self.layout.sizes[k].pixels()))
             .collect();
         for (at, n) in levels {
-            if n * floats > room {
-                return Err("GPU relative evidence: a level does not fit the workspace".into());
+            let part = n.min(room / floats);
+            if part == 0 {
+                return Err("GPU relative evidence: no place fits the workspace".into());
             }
-            let mut encoder = self
-                .device
-                .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                    label: Some("fold-relative-copy"),
-                });
-            encoder.copy_buffer_to_buffer(
-                &self.relative[1],
-                u64::from(at) * 4,
-                &self.work,
-                u64::from(staging) * 4,
-                (n * floats) as u64 * 4,
-            );
-            self.queue.submit([encoder.finish()]);
-            let mut rec = Recorder { calls: Vec::new() };
-            rec.push(
-                Kernel::RelJoin,
-                Params {
-                    a: [at, staging, n as u32, 1 + self.layout.planes as u32],
-                    ..Default::default()
-                },
-                n,
-            );
-            self.submit(rec);
+            for first in (0..n).step_by(part) {
+                let m = part.min(n - first);
+                let mut encoder =
+                    self.device
+                        .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                            label: Some("fold-relative-copy"),
+                        });
+                // The region holds one float of every place, then the next.
+                let (runs, run) = if m == n { (1, n * floats) } else { (floats, m) };
+                for i in 0..runs {
+                    encoder.copy_buffer_to_buffer(
+                        &self.relative[1],
+                        (u64::from(at) + (i * n + first) as u64) * 4,
+                        &self.work,
+                        (u64::from(staging) + (i * m) as u64) * 4,
+                        run as u64 * 4,
+                    );
+                }
+                self.queue.submit([encoder.finish()]);
+                let mut rec = Recorder { calls: Vec::new() };
+                rec.push(
+                    Kernel::RelJoin,
+                    Params {
+                        a: [at, staging, n as u32, 1 + self.layout.planes as u32],
+                        b: [first as u32, m as u32, 0, 0],
+                        ..Default::default()
+                    },
+                    m,
+                );
+                self.submit(rec);
+            }
         }
         Ok(())
     }

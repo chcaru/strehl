@@ -1,0 +1,10 @@
+beetle: judged cells with more foreign light by over 2 % of their px: 5; with less: 85
+   upright origin (5272, 4615), plane 93, white at 116 DN: foreign px 18.6 to 23.0 %
+   upright origin (4648, 4327), plane 101, white at 76 DN: foreign px 1.6 to 5.3 %
+   upright origin (4024, 3223), plane 86, white at 344 DN: foreign px 4.7 to 7.7 %
+   upright origin (4696, 4183), plane 97, white at 84 DN: foreign px 2.6 to 5.5 %
+scarab: judged cells with more foreign light by over 2 % of their px: 11; with less: 20
+   upright origin (4456, 4631), plane 126, white at 352 DN: foreign px 1.9 to 7.9 %
+   upright origin (4408, 4775), plane 112, white at 796 DN: foreign px 5.2 to 9.7 %
+   upright origin (4264, 4343), plane 108, white at 444 DN: foreign px 3.0 to 6.4 %
+   upright origin (4456, 4583), plane 125, white at 320 DN: foreign px 2.7 to 5.7 %

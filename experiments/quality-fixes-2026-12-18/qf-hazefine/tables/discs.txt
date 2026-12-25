@@ -1,0 +1,4 @@
+P1  upright origin (4915, 3550), white at 1746 DN | off: light 147.2, fine 11.4 % | old: light 149.5, fine 18.1 % | new: light 152.5, fine 25.6 % | plane 49: light 1017.2, fine 9.7 % | new less rule: median 0.00, most 312.2 DN
+P2  upright origin (4545, 3753), white at 624 DN | off: light 175.4, fine 556.5 % | old: light 196.7, fine 514.1 % | new: light 299.6, fine 376.3 % | plane 94: light 355.1, fine 347.7 % | new less rule: median 0.00, most 5385.5 DN
+i   upright origin (4478, 3675), white at 1064 DN | off: light 230.1, fine 38.4 % | old: light 263.3, fine 38.9 % | new: light 295.0, fine 41.3 % | plane 84: light 291.7, fine 19.8 % | new less rule: median 2.66, most 458.9 DN
+m   upright origin (5190, 3667), white at 836 DN | off: light 306.3, fine 91.9 % | old: light 308.9, fine 93.3 % | new: light 313.7, fine 94.1 % | plane 80: light 333.4, fine 109.0 % | new less rule: median 0.08, most 1043.3 DN
