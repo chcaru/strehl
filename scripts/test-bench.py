@@ -310,6 +310,14 @@ class BenchTests(unittest.TestCase):
             a = bench.fold(w, filled_by=w.build)
         self.assertFalse(a.same_build)
         self.assertIn('for a look only', said.getvalue())
+        left, top = w.where(0, 0)
+        with self.assertRaisesRegex(RuntimeError, 'another build'):
+            w.why(left + 2, top + 2)
+        with contextlib.redirect_stderr(io.StringIO()):
+            told = w.why(left + 2, top + 2, filled_by=w.build)
+        self.assertIn('For a look only: another build filled this window.', str(told))
+        self.running = BUILD
+        self.assertNotIn('For a look only', str(w.why(left + 2, top + 2)))
 
     def test_who_wrote_each_value(self):
         w, _ = self.window()

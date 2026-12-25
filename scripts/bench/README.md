@@ -97,6 +97,9 @@ window is the whole picture: then nothing was cut off, and nothing is shown.
 which it changes least, over each plane's own noise. The rim of something bright changes one way only, so
 grain beside a mirror is found. A plane must stand out further the more planes there are; else it says "no
 plane is clearly sharp here". If another plane has a hill of its own it names that too: look at both.
+`w.why(x, y, recipe)` tells the merge under other switches, and says which they are; `filled_by=w.build` tells a
+window that another build filled, for a look. The last recipe asked for is kept, so ask one after another of
+many pixels under one recipe, not of one pixel under many.
 
 **The clamp under other switches.** `written_by`, `moved` and `clamped_to` are refused when `STREHL_HULL` is not
 `input-range`: the clamp is then no last step, and nobody can say afterwards who wrote a value.
@@ -111,6 +114,12 @@ fill the bench names each one left in the store, with its size.
 bright and the dark. Beside something very bright it can still take a blurred rim for detail: use
 `.save('file.png')` and look. Ask about a small place; a large one is judged by its strongest detail, and
 the spots that the master may have lost stand in `.holes`. It needs `tifffile` only for a finished master.
+Its answer is reckoned from the plane with the most fine detail; where another plane has a hill too, `print` names
+both and calls neither sharp.
+
+`lost(w, (x, y), shots=False)` asks the window alone, where the shots are not at hand: the placed planes stand in for
+them, and no program runs. What was lost in putting four shots together, or in laying the planes on each other, it
+cannot see. A window of single shots is refused there.
 
 **A piece, taken apart.** `by_size(w, (x, y), 32, plane=84)` prints a table: at each size of detail the light that it
 adds, the planes with the greatest part of that light and what those hold together, how far planes were

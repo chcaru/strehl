@@ -666,8 +666,53 @@ class Binds(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside this window'):
             bench.why(w, x + 101, y)
         self.assertIsNotNone(w.wide.why(x + 101, y).light)
-        with self.assertRaisesRegex(TypeError, 'has no recipe= yet'):
-            bench.why(w, x, y, recipe={})
+
+    def test_why_under_another_recipe_tells_that_merge(self):
+        w, m = bench.Window(self.w.folder, self.w.program, self.w.store, self.w.turn, self.w._place), self.m
+        recipe = w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
+        a = bench.fold(w, recipe, on='processor')
+        i, j = np.unravel_index(np.abs(a.light - bench.fold(w).light).max(2).argmax(), w.shape)     # where they differ
+        x, y = w.where(i, j)
+        plain = bench.why(w, x, y)
+        with mock.patch.object(bench, 'fold', wraps=bench.fold) as folds:
+            told = w.why(x, y, recipe)
+            self.assertEqual(str(bench.why(w, x, y, recipe)), str(told))
+            self.assertEqual(folds.call_count, 2)                   # one merge and its open form, asked twice
+            self.assertEqual(str(bench.why(w, x, y)), str(plain))
+            self.assertEqual(folds.call_count, 4)                   # the last recipe alone is kept
+            bench.why(w, x, y, dict(w.recipe))
+            self.assertEqual(folds.call_count, 4)                   # the window's own, by name
+        self.assertEqual([t[1] for t in told.took], [a.winner[s][i, j] for s in range(len(w.sizes))])
+        self.assertTrue(np.array_equal(told.light, a.light[i, j]))
+        self.assertTrue(np.array_equal(told.moved, a.moved[i, j]))
+        self.assertFalse(np.array_equal(told.light, plain.light))   # else this asks nothing
+        self.assertEqual((told.recipe, plain.recipe), (recipe, w.recipe))
+        self.assertIn('other switches than the window was filled with: STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast.',
+                      str(told))
+        self.assertNotIn('other switches', str(plain))
+        self.assertIn('made under STREHL_HULL=per-level', str(bench.why(w, x, y, {'STREHL_HULL': 'per-level'})))
+
+    def test_lost_from_the_window_alone(self):
+        m = self.m
+        for name in ('mirror', 'pit', 'hair', 'plain skin'):
+            opened = bench.window(m.stack, at=m.places[name], size=200, store=m.store)
+            w = bench.Window(opened.folder, turn=opened.turn, place=opened._place)            # no stack, no program
+            with mock.patch('subprocess.run', side_effect=AssertionError('it ran a program')):
+                found = bench.lost(w, m.places[name], size=60, shots=False)
+            self.assertEqual(found.read, 'the placed planes')
+            self.assertIn(m.sharp[name], range(found.sharpest - 1, found.sharpest + 2), name)
+            self.assertIn(found.answer, ('in both', 'in the shots only'), name)
+            k = w.numbers.index(found.sharpest)
+            self.assertTrue(np.array_equal(found.arrays['shot'], w.planes[k][70:130, 70:130]))
+            self.assertTrue(np.array_equal(found.arrays['master'], w.whole[70:130, 70:130]))
+        with self.assertRaisesRegex(FileNotFoundError, 'or ask the window alone, shots=False'):
+            bench.lost(w, m.places[name], size=60)
+        with self.assertRaisesRegex(ValueError, 'leave out stack='):
+            bench.lost(w, m.places[name], size=60, shots=False, stack=m.stack)
+        with self.assertRaisesRegex(ValueError, 'not a folder'):
+            bench.lost(m.stack, m.places[name], shots=False, master='x', map='y')
+        ground = bench.window(m.stack, at=m.places['ground'], size=60, store=m.store)
+        self.assertEqual(bench.lost(ground, m.places['ground'], size=60, shots=False).answer, 'in neither')
 
     def test_pooled_left_out_takes_the_lift_with_it(self):
         self.assertIn("and then 'lift' is out too", ' '.join(H.page('fold').split()))

@@ -326,7 +326,7 @@ class Window:
     that stand it upright, `folder` and `store` where it lies, `frames` and `about` the engine's own notes."""
 
     _note = None                    # the store's note that finds this window
-    _told = None                    # the fold that `why` reads
+    _told = _told_for = None        # the fold that `why` reads, and what was asked for
     stack = None                    # the folder of its shots, where `window` opened it
 
     def __init__(self, folder, program=None, store=None, turn=1, place=None):
@@ -413,11 +413,11 @@ class Window:
         flat = np.frombuffer(data, '<f4').reshape(-1, h, w)
         return self._stand(_picture(self, flat))
 
-    def why(self, x, y):
+    def why(self, x, y, recipe=None, *, filled_by=None):
         """Why the merge made the pixel at (x, y) of the upright picture what it is, in words: the same as
-        why(w, x, y), whose page is help('why')."""
+        why(w, x, y, recipe), whose page is help('why')."""
         from .why import why
-        return why(self, x, y)
+        return why(self, x, y, recipe, filled_by=filled_by)
 
     def _list(self):
         """window.json, if it is as it was kept and planes.bin is as long as it says."""
