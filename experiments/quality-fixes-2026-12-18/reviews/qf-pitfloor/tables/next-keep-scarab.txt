@@ -1,0 +1,8 @@
+crop upright origin (3832, 5207), plane 144, white at 968 DN, lost True
+crop upright origin (4456, 4535), plane 126, white at 500 DN, lost True
+crop upright origin (3784, 4775), plane 146, white at 1816 DN, lost True
+crop upright origin (4024, 5255), plane 140, white at 604 DN, lost True
+crop upright origin (4216, 4391), plane 136, white at 1294 DN, lost True
+crop upright origin (3976, 5063), plane 114, white at 3104 DN, lost True
+crop upright origin (4888, 4343), plane 112, white at 516 DN, lost False
+crop upright origin (3736, 4583), plane 148, white at 1568 DN, lost False

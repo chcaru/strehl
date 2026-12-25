@@ -35,6 +35,8 @@ tiff.workspace = true
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }
 sha2 = "=0.11.0"
+# The recipe file and the register of switches: a file read and written back is equal.
+toml_edit = "=0.22.27"
 # The engine's global allocator (lib.rs `EngineAllocator`). MIT.
 mimalloc = { version = "0.1", default-features = false }
 

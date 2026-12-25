@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 
 import numpy as np
 
@@ -162,7 +163,7 @@ class Checks(unittest.TestCase):
         for region in (inside, {**inside, 'shape': h._place(S, (178, 178, 40, 40))['shape']}):
             with self.assertRaisesRegex(h.Refused, 'the person holds'):
                 h.record(S, {'regions': now['regions'] + [region]})
-        with self.assertRaisesRegex(h.Refused, 'whole picture'):
+        with self.assertRaisesRegex(h.Refused, r'whole picture.*It lies at \(\d+, \d+, \d+, \d+\)'):
             h.record(S, {'exposure': 1})
         self.assertEqual(h._ask(S, 'begin')['settings'], before)
         self.assertEqual([r.state for r in S.history()][-3:], ['refused'] * 3)
@@ -189,6 +190,7 @@ class Checks(unittest.TestCase):
                 lo, hi = np.array(box['min']) * h.GRID, np.array(box['max']) * h.GRID
                 np.testing.assert_array_equal([xs.min(), ys.min()], np.floor(lo + 1e-9))
                 np.testing.assert_array_equal([xs.max() + 1, ys.max() + 1], np.ceil(hi - 1e-9))
+                self.assertEqual(h._box(S, [*box['min'], *box['max']]), str((x, y, w, high)))
 
     def test_07_a_held_step(self):
         S = self.photograph()
@@ -205,6 +207,10 @@ class Checks(unittest.TestCase):
         layer = h.record(S, kind='layer', what={'own': 'code'})
         self.assertEqual(h.offered(S)[1], [])
         line = h.keep(S, only='toned').lines[0]
+        self.assertEqual(h.offered(S)[1], layer.lines)
+        clear = {'backdrop': {'threshold': 0.05, 'softness': 0.5, 'key': 'dark'}}
+        h.record(S, clear)
+        self.assertIn('backdrop', h.offered(S)[0], 'the ground stays black')
         self.assertEqual(h.offered(S)[1], layer.lines)
         with self.assertRaisesRegex(h.Refused, 'Only a person'):
             h.undo(S, step=line)
@@ -237,6 +243,71 @@ class Checks(unittest.TestCase):
         self.assertIsNone(h.record(S, {'exposure': 0.75}).aside)
         self.assertEqual(h._ask(S, 'begin')['settings']['global']['exposure'], 0.75)
 
+    def test_10_seen_is_what_was_read(self):
+        """The person moves a slider. An agent that does something else in between was told of it only if it read
+        the answer; the settings that it was handed are another thing."""
+        between = {'nothing': lambda S: None, 'a version': lambda S: h.keep(S, 'so far'),
+                   'a try': lambda S: h.tried(S, {'x': 1}, name='x'), 'an undo': lambda S: h.undo(S),
+                   'a step': lambda S: h.record(S, {'tint': 1}), 'the settings': h.offered, 'the steps': lambda S: S.steps()}
+        for what, does in between.items():
+            for read in (False, True):
+                with tempfile.TemporaryDirectory() as room, self.subTest(what=what, read=read):
+                    S = Photograph(room)
+                    h.record(S, {'contrast': 1})
+                    slide(S, exposure=-2)
+                    done = does(S)
+                    if read and isinstance(done, h.Done):
+                        self.assertIn('Meanwhile: line 2, the person: exposure -2.0 (was 0.0)', repr(done))
+                    elif read:
+                        repr(S.history())
+                    late = h.record(S, {'exposure': 0.75})
+                    self.assertEqual(late.aside is None, read)
+                    self.assertEqual(late.settings['global']['exposure'], 0.75 if read else -2)
+
+    def test_10_the_persons_undo_is_a_word_too(self):
+        S = self.photograph()
+        n = h.record(S, {'exposure': 0.8}).lines[0]
+        person(S, 'undo', number=n)
+        self.assertIn('took the same thing back at line 2', h.record(S, {'exposure': 0.9}).aside)
+
+    def test_11_a_damaged_file(self):
+        S = self.photograph()
+        for i in range(1, 6):
+            h.record(S, {'contrast': i})
+        whole = S.file.read_text('utf-8')
+        lines = whole.splitlines()
+        torn = [*lines[:3], lines[3][:50], *lines[4:]]
+        S.file.write_text('\n'.join(torn) + '\n', 'utf-8')
+        T = self.photograph()
+        for f in (lambda: h.offered(T), lambda: h.record(T, {'tint': 1}), lambda: h.keep(T, 'x')):
+            with self.assertRaisesRegex(h.Refused, 'line 3 is damaged'):
+                f()
+        said = repr(T.history())
+        self.assertIn('What stands, as far as this can be read: contrast 5.0', said)
+        self.assertIn('nothing is offered from it', said)
+        # One value changed by hand, in the last line: said once, and used.
+        S.file.write_text(whole.replace('"now":5.0', '"now":7.0'), 'utf-8')
+        T = self.photograph()
+        with self.assertWarnsRegex(UserWarning, 'line 5: changed by hand'):
+            self.assertEqual(h.offered(T)[0]['global']['contrast'], 7)
+        with warnings.catch_warnings():
+            warnings.simplefilter('error')
+            h.record(T, {'tint': 1})
+        self.assertIn('Not as it was written: line 5', repr(T.history()))
+
+    def test_11_the_history_of_another_photograph(self):
+        S = self.photograph()
+        (S.folder / 'made.tiff').write_bytes(b'one beetle')
+        h.record(S, {'contrast': 3})
+        (S.folder / 'made.tiff').write_bytes(b'two beetle')
+        for f in (lambda: h.offered(S), lambda: h.record(S, {'tint': 1})):
+            with self.assertRaisesRegex(h.Refused, 'another photograph, made.tiff'):
+                f()
+        with self.assertRaisesRegex(h.Refused, 'only a person'):
+            h._ask(S, 'belongs')
+        person(S, 'belongs', why='merged again')
+        self.assertEqual(h.offered(S)[0]['global']['contrast'], 3)
+
     def test_12_an_older_strehl(self):
         S = self.photograph()
         h.record(S, {'contrast': 3})
@@ -256,6 +327,16 @@ class Checks(unittest.TestCase):
         for words in ('grain doubled in the ground', 'the black ground turned grey', 'a place that the person holds'):
             self.assertIn(words, repr(got))
         self.assertEqual(got.versions, ['evening'])
+        # What the fresh agent asked for.
+        text = repr(got)
+        for words in ('The place is (200, 300, 200, 200)', 'holds a place "the pits" at (200, 300, 200, 200)',
+                      'steps 1, 4, 5; step 5 is off now', 'Now on: steps 1, 4, 8.', 'What stands: contrast 8.0; exposure -0.25',
+                      '[taken back by evening agent at line 13', '[refused before anything was drawn'):
+            self.assertIn(words, text)
+        self.assertEqual(text.count('Not cleared: this switch has a check still open'), 1)
+        old = h.Row(got[1].all | {'at': 1e9})
+        self.assertRegex(repr(old), r'^   1  2001-09-0\d \d\d:46:40, \d+ days ago')
+        self.assertIn('at no known time', repr(h.Row(got[1].all | {'at': 2 ** 63})))
 
     def test_a_step_of_several(self):
         S = self.photograph()

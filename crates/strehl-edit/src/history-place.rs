@@ -38,6 +38,22 @@ impl Place {
         }
     }
 
+    /// Its box: left, top, right, bottom.
+    pub fn bounds(&self) -> [f32; 4] {
+        let (lo, hi) = match self {
+            Self::Shape(shape) => shape.bounds(),
+            Self::Cells(runs) => {
+                let at = |v: Option<u16>| f32::from(v.unwrap_or(0)) / GRID as f32;
+                let of = |f: fn(&[u16; 3]) -> u16| runs.iter().map(f);
+                (
+                    [at(of(|r| r[1]).min()), at(of(|r| r[0]).min())],
+                    [at(of(|r| r[2]).max()), at(of(|r| r[0] + 1).max())],
+                )
+            }
+        };
+        [lo[0], lo[1], hi[0], hi[1]]
+    }
+
     pub(super) fn cells(&self) -> Cells {
         let mut cells = Cells::none();
         match self {
@@ -215,10 +231,22 @@ pub(super) fn reach(before: &DevelopmentRecipe, after: &DevelopmentRecipe) -> Re
     if before.adaptive_scope(None) != after.adaptive_scope(None) {
         return Reach::Everywhere;
     }
+    // Local treatments act one on the other, in the order of their list.
+    let laid = |r: &DevelopmentRecipe| -> Vec<Option<String>> {
+        r.spatial.iter().map(|s| s.target_region.clone()).collect()
+    };
+    for id in reordered(&laid(before), &laid(after)) {
+        match id {
+            None => return Reach::Everywhere,
+            Some(id) => add_region(&id),
+        }
+    }
     let on = |r: &DevelopmentRecipe| -> Vec<crate::Heal> {
         r.heals.iter().filter(|h| h.enabled).copied().collect()
     };
-    for heal in unlike(&on(before), &on(after)) {
+    let (old, new) = (on(before), on(after));
+    // Where two covers overlap the later one wins, so their order is light too.
+    for heal in unlike(&old, &new).into_iter().chain(reordered(&old, &new)) {
         near.add(&RegionShape::Ellipse {
             center: heal.center,
             radius: heal.radius,
@@ -265,6 +293,20 @@ pub(super) fn reach(before: &DevelopmentRecipe, after: &DevelopmentRecipe) -> Re
     Reach::Part(cells)
 }
 
+/// Of what stands in both lists, that which is not in the same order: all
+/// between the first and the last difference.
+fn reordered<T: PartialEq + Clone>(a: &[T], b: &[T]) -> Vec<T> {
+    let both = |of: &[T], other: &[T]| -> Vec<T> {
+        of.iter().filter(|x| other.contains(x)).cloned().collect()
+    };
+    let (a, b) = (both(a, b), both(b, a));
+    let ends = a.iter().rev().zip(b.iter().rev());
+    let same_end = ends.take_while(|(x, y)| x == y).count();
+    let same_start = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    let end = a.len().saturating_sub(same_end);
+    a.get(same_start..end).unwrap_or_default().to_vec()
+}
+
 /// What stands in one list and not in the other.
 fn unlike<T: PartialEq + Clone>(a: &[T], b: &[T]) -> Vec<T> {
     let mut left = b.to_vec();
@@ -280,7 +322,8 @@ fn unlike<T: PartialEq + Clone>(a: &[T], b: &[T]) -> Vec<T> {
 }
 
 /// What was done to the light, the words of section 11 of the design. In this
-/// order: a limit allows its own word and all before it.
+/// order: a limit allows its own word and all before it. *Toned* allows *cut to
+/// black* too: the ground renders black, also in what is offered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Mark {
     Captured,
@@ -308,6 +351,11 @@ impl Mark {
         Self::Drawn,
         Self::NotDeclared,
     ];
+
+    /// Does a limit of this word leave a step with `mark` in what is offered?
+    pub fn allows(self, mark: Self) -> bool {
+        mark <= self || (self, mark) == (Self::Toned, Self::CutToBlack)
+    }
 
     pub fn word(self) -> &'static str {
         match self {

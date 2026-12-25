@@ -15,6 +15,7 @@ import os
 import pathlib
 import subprocess
 import time
+import warnings
 
 import numpy as np
 
@@ -60,8 +61,8 @@ def undo(S, *, step=None, author=None, since=None, why=''):
         record(S, {'exposure': -0.4}, name='deeper')
         record(S, {'contrast': 12}, name='harder')
         undo(S, step='deeper', why='the eyes went black')
-    Gives: what went, .took, and what it could not keep, .waits: steps that are on and have nothing left to act on.
-        .settings are the settings as they stand now.
+    Gives: what went, .took; what stayed, .still: a value that a later step sets; and what it could not keep,
+        .waits: steps that are on and have nothing left to act on. .settings are the settings as they stand now.
     Costs: nothing.
     Cannot: take back what a person did, or move what a person holds. Ask them; they can, with one key.
     Near: keep
@@ -71,7 +72,7 @@ def undo(S, *, step=None, author=None, since=None, why=''):
         ask['step_name'] = step
     elif step is not None:
         ask['number'] = int(step)
-    return Done(_ask(S, 'undo', **ask))
+    return Done(_ask(S, 'undo', **ask), S)
 
 
 @call
@@ -88,7 +89,8 @@ def keep(S, name=None, *, hold=_NOTHING, only=None, inside=None, why=''):
         name (a word): the version's. A name is used once.
         hold (a mask, a rectangle x, y, width, height, or a step's number): no agent's step touches it from now
             on. None lets go of what you hold.
-        only (a mark, as 'toned'): what an agent offers and exports has its steps beyond this mark off.
+        only (a mark, as 'toned'): what an agent offers and exports has its steps beyond this mark off. With
+            'toned' the ground stays black: what was cleared from it stays cleared.
         inside (a mask or a rectangle): the limit holds in this place only.
         why (a sentence): for whoever comes next.
     Example:
@@ -113,14 +115,14 @@ def keep(S, name=None, *, hold=_NOTHING, only=None, inside=None, why=''):
     if inside is not None and only is None:
         raise TypeError('inside= says where a limit holds: it goes with only=')
     if name is not None:
-        return Done(_ask(S, 'keep', name=str(name), why=why))
+        return Done(_ask(S, 'keep', name=str(name), why=why), S)
     if only is not None:
-        return Done(_ask(S, 'limit', only=only, place=None if inside is None else _place(S, inside), why=why))
+        return Done(_ask(S, 'limit', only=only, place=None if inside is None else _place(S, inside), why=why), S)
     if hold is None:
-        return Done(_ask(S, 'let go', why=why))
+        return Done(_ask(S, 'let go', why=why), S)
     if isinstance(hold, (int, np.integer)):
-        return Done(_ask(S, 'hold', steps=[int(hold)], why=why))
-    return Done(_ask(S, 'hold', place=_place(S, hold), why=why))
+        return Done(_ask(S, 'hold', steps=[int(hold)], why=why), S)
+    return Done(_ask(S, 'hold', place=_place(S, hold), why=why), S)
 
 
 @contextlib.contextmanager
@@ -140,12 +142,15 @@ class Kept:
     that inherits this has `S.history()` and `S.steps()`."""
 
     def history(self, everything=False):
-        """Who did what and why, what was tried and why it was dropped, what is held. The last 40 lines, or all."""
-        return History(_ask(self, 'report'), everything)
+        """Who did what and why, what was tried and why it was dropped, what is held, and what stands now. The last
+        40 lines, or all."""
+        got = _ask(self, 'report')
+        _told(self, got)
+        return History(got, everything, self)
 
     def steps(self):
         """The steps that are on, in order. Each has .n, .name, .by, .says and .why."""
-        return [row for row in self.history() if row.act == 'step' and row.state in ('on', 'waits')]
+        return [row for row in History(_ask(self, 'report'), S=self) if row.act == 'step' and row.state in ('on', 'waits')]
 
 
 # ---- for the calls that make steps ----
@@ -169,24 +174,25 @@ def record(S, settings=None, *, name='', why='', kind=None, what=None, marks=(),
         got = _ask(S, 'record', **ask, **_other(S, kind, what, marks, reaches, files))
     if _group and got['done']['lines']:
         _group[-1][2].setdefault(_edits(S), got['done']['lines'][0])
-    return Done(got)
+    return Done(got, S)
 
 
 def tried(S, what, *, name='', why='', kind='try', marks=(), reaches=None, files=()):
     """Something that was made and looked at, and changes nothing. `undo(S, step=its number, why=...)` says why it
     was dropped; `record(..., took=its number)` that it was taken."""
-    return Done(_ask(S, 'try', name=name, why=why, **_other(S, kind, what, marks, reaches, files)))
+    return Done(_ask(S, 'try', name=name, why=why, **_other(S, kind, what, marks, reaches, files)), S)
 
 
 def offered(S):
-    """The settings within the person's limits, and the numbers of the steps that lie beyond them."""
+    """The settings within the person's limits, and the numbers of the steps that lie beyond them. A history that
+    cannot be read whole, or that is another photograph's, offers nothing: it is refused, and says why."""
     got = _ask(S, 'begin')
     return got['offered'], got['beyond']
 
 
 def begin_from(S, version):
     """Go on from a kept version: later steps of this S stand on it, and the photograph stays as it stands."""
-    done = Done(_ask(S, 'branch', name=version))
+    done = Done(_ask(S, 'branch', name=version), S)
     S._on = done.lines[0]
     return done
 
@@ -223,9 +229,10 @@ def _edits(S):
 
 
 def _ask(S, what, /, **ask):
-    """One question to the model. `S` remembers what it has seen, and which name the history gave it."""
+    """One question to the model. `S` remembers which name the history gave it, the settings that it was handed
+    last (`_stands`, as they stood after line `_from`), and the last line that it was told of (`_seen`)."""
     author = getattr(S, 'author', None) or ''
-    ask = {'call': what, 'edits': _edits(S), 'on': getattr(S, '_on', 0), 'seen': getattr(S, '_seen', None),
+    ask = {'call': what, 'edits': _edits(S), 'on': getattr(S, '_on', 0), 'seen': getattr(S, '_seen', None), 'from': getattr(S, '_from', None),
            'by': {'kind': 'agent', 'name': '' if author == 'agent' else author}} | ask
     ask = {k: v for k, v in ask.items() if v is not None}
     run = subprocess.run([str(_program())], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8')
@@ -234,21 +241,34 @@ def _ask(S, what, /, **ask):
     except ValueError:
         raise RuntimeError(f'strehl-history ended with {run.returncode}: {run.stderr or run.stdout}') from None
     if 'refused' in got:
-        raise Refused(_plain(got['refused']))
-    if 'settings' in got and what != 'version':
-        S._seen, S._stands = got['last'], got['settings']
-    if what == 'report' and 'last' in got:
-        S._reported = got['last']
+        lies = f' It lies at {_box(S, got["box"])}.' if got.get('box') else ''
+        raise Refused(_plain(got['refused']) + ('.' if lies else '') + lies)
+    if 'settings' in got and what not in ('version', 'settings'):
+        S._from, S._stands = got['last'], got['settings']
+        if getattr(S, '_seen', None) is None:
+            S._seen = got['last']                   # it begins with what stands
+    noticed = [_plain(n) for n in got.get('noticed') or []]
+    if noticed and noticed != getattr(S, '_noticed', None):
+        S._noticed = noticed
+        if what != 'report':                        # which prints it
+            warnings.warn(f'the history of this photograph is not as it was written: {"; ".join(noticed)}. '
+                          'It is used as it stands', stacklevel=4)
     if (got.get('done') or {}).get('author'):
         S.author = got['done']['author']
     return got
 
 
 def _stands(S):
-    """The settings as this S last saw them: a step is a change of those."""
-    if getattr(S, '_stands', None) is None or getattr(S, '_reported', 0) > (getattr(S, '_seen', None) or 0):
+    """The settings as this S was last handed them: a step is a change of those."""
+    if getattr(S, '_stands', None) is None or (getattr(S, '_seen', None) or 0) > S._from:
         _ask(S, 'begin')
     return S._stands
+
+
+def _told(S, got):
+    """What others did up to here was said, so the next step may go over it."""
+    if S is not None and 'last' in got:
+        S._seen = max(got['last'], getattr(S, '_seen', None) or 0)
 
 
 # ---- places ----
@@ -272,6 +292,16 @@ def _place(S, where):
     return {'shape': {'kind': 'rectangle', 'min': lo.tolist(), 'max': hi.tolist()}}
 
 
+def _box(S, box):
+    """A box of the file as it lies, in pixels of the upright picture: x, y, width, height."""
+    a, b, c, d = box
+    for _ in range(int(getattr(S, 'turn', 0)) % 4):
+        a, b, c, d = b, 1 - c, d, 1 - a
+    wide, high = S.size
+    x, y = round(a * wide), round(b * high)
+    return f'({x}, {y}, {round(c * wide) - x}, {round(d * high) - y})'
+
+
 def _cells(mask):
     """Every cell that any of the mask lies in, as rows [y, first, end)."""
     if not mask.any():
@@ -292,25 +322,48 @@ def _cells(mask):
 # ---- what is handed back ----
 
 class Done:
-    """What came of it: .lines the numbers that were added, .took what an undo took back, .waits the steps that
-    have nothing left to act on, .unseen what others did meanwhile, .aside why the step is switched off, .settings
-    as they stand."""
+    """What came of it: .lines the numbers that were added, .took what an undo took back, .still what a later step
+    sets all the same, .waits the steps that have nothing left to act on, .unseen what others did meanwhile, .aside
+    why the step is switched off, .settings as they stand.
 
-    def __init__(self, got):
-        self.__dict__.update(got['done'], settings=got['settings'], found=got['found'])
-        self.aside = got['done'].get('aside')
+    What others did counts as seen once it was read here, or in S.history(). Until then a step of yours on the same
+    thing as the person's is set aside."""
+
+    def __init__(self, got, S=None):
+        done = got['done']
+        self._got, self._S = got, S
+        self.author, self.lines, self.took, self.waits, self.same = (
+            done[k] for k in ('author', 'lines', 'took', 'waits', 'same'))
+        self.still, self.settings, self.found = done.get('still', []), got['settings'], got['found']
+
+    @property
+    def unseen(self):
+        _told(self._S, self._got)
+        return self._got['done']['unseen']
+
+    @property
+    def aside(self):
+        said = self._got['done'].get('aside')
+        if said:
+            _told(self._S, self._got)
+        return said
 
     def __repr__(self):
         numbers = ', '.join(map(str, self.lines))
         said = [f'Line {numbers}, by {self.author}.' if self.lines else 'Nothing changed, so nothing was written.']
         if self.took:
             said.append(f'It took back {_list(self.took)}. undo(S, step={self.lines[0]}) brings that back.')
+        for s in self.still:
+            value = s['value'] if isinstance(s['value'], (int, float, str)) else 'as it was'
+            said.append(f'{s["at"].split("/")[-1]} stays {value}: step {s["step"]} by {s["by"]} sets it.')
         if self.aside:
-            said.append(f'It is switched off: {self.aside}.')
+            said.append(f'It is switched off: {_plain(self.aside)}.')
         if self.waits:
             said.append(f'On, with nothing left to act on: {_list(self.waits)}.')
         if self.unseen:
-            said.append(f'Others did something meanwhile: {_list(self.unseen)}. S.history() says what.')
+            more = len(self.unseen) - 6
+            said.append(f'Meanwhile: {_plain("; ".join(self._got["unseen"][:6]))}'
+                        + (f'; and {more} more, which S.history() lists.' if more > 0 else '.'))
         if self.found:
             said.append(f'Another Strehl changed the settings; that is step {self.found} now.')
         return ' '.join(said)
@@ -321,33 +374,47 @@ class Row:
     what it did, .why, .state (on, off, waits, open, dropped, refused, taken, lifted), .because who changed that
     and why, .all everything that is written."""
 
-    def __init__(self, line):
+    def __init__(self, line, S=None):
         self.all, self.n, self.at, self.act, self.says = line, line['n'], line['at'], line['do'], _plain(line['says'])
         self.by = {'person': 'the person', 'program': 'Strehl'}.get(line['by']['kind'], line['by']['name'])
         self.name, self.why, self.state = line.get('name', ''), line.get('why', ''), line['is']['state']
+        self.box = _box(S, line['box']) if S is not None and 'box' in line else None
+        if self.act == 'hold' and self.box:
+            self.says += f' at {self.box}'
+        if self.act == 'keep' and line.get('holds'):
+            off = line['off_now']
+            self.says += f': {_list(line["holds"])}' + (
+                f'; {_list(off)} {"is" if len(off) == 1 else "are"} off now' if off else '')
         why = _plain(line['is'].get('why', ''))
+        if self.state == 'refused':
+            why = f'before anything was drawn: {why}' + (f'. The place is {self.box}' if self.box else '')
         by = line['is'].get('by')
         who = {'person': 'the person', 'program': 'Strehl'}.get(by['kind'], by['name']) if by else ''
         at = f'at line {line["is"]["by_line"]}' if 'by_line' in line['is'] else ''
         self.because = (f'by {who} {at}: {why or "no reason given"}' if who else f'{at}{": " if at and why else ""}{why}')
 
     def __repr__(self):
-        colon = ':' if self.state in ('refused', 'waits') else ''
-        state = '' if self.state == 'on' else f' [{self.state}{colon} {self.because}]' if self.because else f' [{self.state}]'
+        colon = ':' if self.state == 'waits' else ''
+        # A try is dropped; a step was on, and was taken back.
+        word = 'taken back' if (self.act, self.state) == ('step', 'off') else self.state
+        state = '' if self.state == 'on' else f' [{word}{colon} {self.because}]' if self.because else f' [{word}]'
         tried = 'tried ' if self.act == 'try' else ''
         beyond = ' [beyond the limit]' if self.all.get('beyond_the_limit') else ''
-        return (f'{self.n:>4}  {_age(self.at):<12} {self.by:<14} {tried}{self.says}'
+        return (f'{self.n:>4}  {_when(self.at):<26} {self.by:<14} {tried}{self.says}'
                 + (f'. Why: {self.why}' if self.why and self.act != 'undo' else '')
                 + (f': {self.why}' if self.why and self.act == 'undo' else '') + state + beyond)
 
 
 class History(list):
     """The lines of a photograph's history, the oldest first. `.tries` are what was tried and not taken, the newest
-    last; `.versions` the kept ones."""
+    last; `.versions` the kept ones; `.stands` what is set now, a phrase each; `.noticed` what somebody did to the
+    file by hand."""
 
-    def __init__(self, got, everything=False):
-        super().__init__(Row(line) for line in got.get('lines', []))
+    def __init__(self, got, everything=False, S=None):
+        super().__init__(Row(line, S) for line in got.get('lines', []))
         self.everything, self.read_only, self.torn = everything, got.get('read_only'), got.get('torn', 0)
+        self.stands, self.on = [_plain(s) for s in got.get('stands', [])], got.get('steps_on', [])
+        self.noticed, self.new_here = [_plain(n) for n in got.get('noticed', [])], got.get('new_here', [])
 
     @property
     def tries(self):
@@ -358,13 +425,28 @@ class History(list):
         return [r.name for r in self if r.act == 'keep']
 
     def __repr__(self):
-        if not self:
+        if not self and not self.read_only:
             return 'No history yet: nobody has made a step here.'
-        shown = list(self) if self.everything else self[-40:]
-        lines = [f'{len(self) - len(shown)} earlier lines: S.history(everything=True)'] if len(shown) < len(self) else []
+        rows = [r for r in self if self.everything or r.act != 'saved']    # the book-keeping of the settings file
+        shown = rows if self.everything else rows[-40:]
+        lines = ['The oldest first, the newest last.']
+        if len(shown) < len(rows):
+            lines.append(f'{len(rows) - len(shown)} earlier lines: S.history(everything=True)')
         lines += map(repr, shown)
+        numbers = ', '.join(map(str, self.on[-30:]))
+        lines.append(f'Now on: {"step" if len(self.on) == 1 else "steps"} {"..., " if len(self.on) > 30 else ""}{numbers}.'
+                     if self.on else 'No step is on.')
+        lines.append(f'What stands{", as far as this can be read" if self.read_only else ""}: '
+                     + ('; '.join(self.stands) or "Strehl's own first settings") + '.')
+        if any('not cleared' in repr(r) for r in shown):
+            lines.append('Not cleared: this switch has a check still open, such as what it costs in time on every stack. '
+                         'It may serve this one photograph, marked, and is never a default.')
+        if self.new_here:
+            lines.append(f'Newer than this history, and neutral in all of it: {", ".join(self.new_here)}.')
         if self.torn:
             lines.append('A line that was cut short, as by a power cut, was left out.')
+        if self.noticed:
+            lines.append(f'Not as it was written: {"; ".join(self.noticed)}. It is used as it stands.')
         if self.read_only:
             lines.append(self.read_only)
         return '\n'.join(lines)
@@ -379,10 +461,20 @@ def _list(numbers):
     return ('step ' if len(numbers) == 1 else 'steps ') + ', '.join(map(str, numbers))
 
 
+def _when(at):
+    """The day, the time of day and the age: '14:05:09, 3 minutes ago'."""
+    try:
+        then, now = time.localtime(at), time.localtime()
+    except (OverflowError, ValueError, OSError):
+        return 'at no known time'
+    day = '' if then[:3] == now[:3] else time.strftime('%Y-%m-%d ', then)
+    return f'{day}{time.strftime("%H:%M:%S", then)}, {_age(at)}'
+
+
 def _age(when):
     s = max(0, time.time() - when)
     for n, word in ((86400, 'day'), (3600, 'hour'), (60, 'minute')):
         if s >= n:
             k = int(s // n)
             return f'{k} {word}{"s" if k != 1 else ""} ago'
-    return 'just now'
+    return f'{int(s)} s ago'

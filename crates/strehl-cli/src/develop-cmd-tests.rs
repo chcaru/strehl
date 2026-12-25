@@ -698,3 +698,24 @@ fn dates_parse_and_refuse() {
     assert!(parse_date_time("2026-12-20").is_err());
     assert!(parse_date_time("2026-12-20T04:00").is_err());
 }
+
+/// The marks of a master made by recipe stand beside the picture made from it.
+#[test]
+fn a_masters_marks_are_written_beside_the_picture() {
+    let (dir, _) = setup("marks");
+    let beside = |name: &str| dir.path(&format!("{name}.made.toml"));
+    develop(&dir, "plain.png", &[]);
+    assert!(!beside("plain.png").exists());
+    let made = "marks = [\"NOT CLEARED\"]\nowed = [\"glint_ring = layer: NOT CLEARED: a check\"]\n";
+    std::fs::write(beside("master.tiff"), made).unwrap();
+    develop(&dir, "marked.png", &[]);
+    let text = std::fs::read_to_string(beside("marked.png")).unwrap();
+    for words in [
+        "marks = [\"NOT CLEARED\"]",
+        "glint_ring = layer",
+        "picture = \"marked.png\"",
+        "developed_from = \"master.tiff\"",
+    ] {
+        assert!(text.contains(words), "{words} in {text}");
+    }
+}

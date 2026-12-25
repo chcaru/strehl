@@ -1,6 +1,7 @@
 //! One question to a history and its answer, as JSON: the door of the
 //! `strehl-history` program, and of whatever else is not written in Rust.
-use super::{Author, Done, Frozen, Hand, History, Other, Place, Say, Take, settings_from};
+use super::settings::all_settings;
+use super::{Author, Done, Frozen, Hand, History, Other, Place, Refusal, Say, Take, settings_from};
 use crate::{DevelopmentRecipe, GroundSpotsFile, KeyAreasFile, PlateFile, ReliefFile};
 use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
@@ -21,6 +22,8 @@ struct Ask {
     why: String,
     on: u64,
     seen: Option<u64>,
+    /// The line after which the settings stood that a step was made from.
+    from: Option<u64>,
     group: Option<u64>,
     took: Option<u64>,
     kind: String,
@@ -72,6 +75,18 @@ pub fn read_settings(edits: &Path) -> Result<Option<DevelopmentRecipe>> {
     Ok(Some(recipe))
 }
 
+/// Why something was refused, and where the held place lies that is in the way:
+/// its box in fractions of the file as it lies.
+pub fn history_refusal(error: &anyhow::Error) -> Value {
+    let mut said = json!({ "refused": format!("{error:#}") });
+    let hold = error.downcast_ref::<Refusal>().and_then(|r| r.hold);
+    if let Some((line, held)) = hold {
+        said["hold"] = json!(line);
+        said["box"] = json!(held);
+    }
+    said
+}
+
 /// Answer one question. `person` says that a person asks: without it nobody
 /// signs as one.
 pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
@@ -119,6 +134,7 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         why: ask.why.clone(),
         on: ask.on,
         seen: ask.seen,
+        from: ask.from,
         group: ask.group,
         took: ask.took,
     };
@@ -142,10 +158,19 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         since: ask.since.clone(),
         why: ask.why.clone(),
         on: ask.on,
+        seen: ask.seen,
     };
     let done: Done = match ask.call.as_str() {
-        "begin" | "settings" => Done {
+        // As far as the file can be read: `read_only` says whether that is all.
+        "settings" => {
+            return Ok(json!({
+                "settings": all_settings(&history.settings(ask.on)?)?, "last": history.last(),
+                "found": found, "read_only": history.read_only(), "noticed": history.noticed(),
+            }));
+        }
+        "begin" => Done {
             same: true,
+            unseen: history.others(&by, ask.on, ask.seen.unwrap_or(u64::MAX)),
             ..Done::default()
         },
         "report" => {
@@ -154,8 +179,11 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
             return Ok(report);
         }
         "version" => {
-            let settings = super::whole_settings(&history.version(&ask.name)?)?;
-            return Ok(json!({"settings": settings, "last": history.last(), "found": found}));
+            let settings = all_settings(&history.version(&ask.name)?)?;
+            return Ok(json!({
+                "settings": settings, "last": history.last(), "found": found,
+                "new_here": history.new_here(), "noticed": history.noticed(),
+            }));
         }
         "step" => {
             let settings = ask.settings.as_ref().context("a step needs its settings")?;
@@ -175,6 +203,7 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "branch" => history.branch(&by, &ask.name)?.1,
         "hold" => history.hold(&by, ask.place.clone(), &ask.steps, &say)?,
         "let go" => history.let_go(&by, &say)?,
+        "belongs" => history.belongs(&by, &ask.why)?,
         "limit" => history.limit(&by, &ask.only, ask.place.clone(), &say)?,
         other => bail!("no question is called \u{201c}{other}\u{201d}"),
     };
@@ -183,13 +212,19 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         _ => ask.on,
     };
     let (offered, beyond) = history.offered(on)?;
+    let unseen = done.unseen.iter().filter_map(|n| history.line(*n).ok());
+    let unseen: Vec<String> = unseen
+        .map(|l| format!("line {}, {}: {}", l.n, l.by.words(), l.words()))
+        .collect();
     Ok(json!({
         "done": done,
+        "unseen": unseen,
         "last": history.last(),
         "found": found,
         "read_only": history.read_only(),
-        "settings": super::whole_settings(&history.settings(on)?)?,
-        "offered": super::whole_settings(&offered)?,
+        "noticed": history.noticed(),
+        "settings": all_settings(&history.settings(on)?)?,
+        "offered": all_settings(&offered)?,
         "beyond": beyond,
     }))
 }
