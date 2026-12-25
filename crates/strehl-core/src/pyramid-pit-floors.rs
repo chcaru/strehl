@@ -361,6 +361,7 @@ pub struct Extremes {
     noise: SiteNoise,
     /// The least luma and its noise over the model's, the greatest and its.
     seen: Vec<[f32; 4]>,
+    planes: u32,
 }
 
 impl Extremes {
@@ -369,12 +370,14 @@ impl Extremes {
         Self {
             noise,
             seen: vec![[f32::INFINITY, 1.0, f32::NEG_INFINITY, 1.0]; sites],
+            planes: 0,
         }
     }
 
     /// A plane of the first read: its luma and the variance of that.
     pub fn see(&mut self, luma: &[f32], variance: &[f32]) {
         assert_eq!(self.seen.len(), luma.len());
+        self.planes += 1;
         let (plane, noise) = (luma.par_iter().zip(variance), self.noise);
         self.seen.par_iter_mut().zip(plane).for_each(|(e, (l, v))| {
             if *l < e[0] {
@@ -480,7 +483,8 @@ impl PitRead {
     /// before the second read's are made; its range is taken, not copied.
     /// `noise` saw every plane of the first read.
     ///
-    /// Panics where [`Self::refusal`] has a reason.
+    /// Panics where [`Self::refusal`] has a reason, and where `noise` did not see as
+    /// many planes as the merge holds.
     #[must_use]
     pub fn new(merge: BandMerge, plan: &FinishPlan, mode: PitMode, noise: Extremes) -> Self {
         let n = match mode {
@@ -497,6 +501,8 @@ impl PitRead {
         noise: Extremes,
         n: Numbers,
     ) -> Self {
+        let (noted, held) = (noise.planes, merge.frames());
+        assert_eq!(noted, held, "planes noted in the first read, and merged");
         let bands = merge.sizes.len() - 1;
         let cfg = MergeConfig { bands, ..merge.cfg };
         if let Some(why) = Self::refusal(cfg, merge.planes, merge.site_lift == Lift::On) {

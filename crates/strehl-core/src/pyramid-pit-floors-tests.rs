@@ -130,6 +130,14 @@ fn seen(stack: &[Made]) -> Extremes {
     noise
 }
 
+/// The range rule stands on every plane that was merged, or on none.
+#[test]
+#[should_panic(expected = "planes noted in the first read, and merged")]
+fn a_plane_that_was_not_noted_stops_the_second_read() {
+    let m = first(&stack()[1..]);
+    let _ = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, seen(stack()));
+}
+
 fn second(m: &BandMerge, stack: &[Made], wide: bool, n: Numbers, other: usize) -> PitRead {
     let mut read = PitRead::with_numbers(m.clone(), &m.finish_plan(), wide, seen(stack), n);
     for (j, p) in stack.iter().enumerate() {
@@ -370,7 +378,8 @@ fn todays_level_fades_out_with_the_best_factor() {
 #[test]
 fn only_a_plane_with_weight_vouches_for_a_place() {
     let (m, _) = merged();
-    let mut read = second(m, &[], false, Numbers::PAGE, 0);
+    let (plan, noise) = (m.finish_plan(), seen(stack()));
+    let mut read = PitRead::with_numbers(m.clone(), &plan, false, noise, Numbers::PAGE);
     let p = &stack()[SHARP];
     let (planes, luma, variance) = p.get();
     read.look(PlaneIn {

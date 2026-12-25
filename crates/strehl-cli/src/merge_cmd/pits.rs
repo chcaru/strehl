@@ -250,7 +250,9 @@ impl<S: PyramidFrameSource> Shots<'_, S> {
                 for (s, set) in sets.iter().enumerate() {
                     let fold = || -> Result<()> {
                         for (slot, (index, number)) in now.iter().zip(*set) {
-                            again.add(first_reads(slot, &slices(&slot.planes), *index, *number)?);
+                            let planes = slices(&slot.planes);
+                            let path = &self.paths[*index];
+                            again.add(first_reads(slot, &planes, *index, *number, path)?);
                         }
                         Ok(())
                     };
@@ -309,18 +311,45 @@ pub(super) fn write_mask(opts: &MergeOptions, out: &Path, mask: &[f32], w: usize
     Ok(())
 }
 
+/// The short exposures of the plane whose first shot is `path` that are not there
+/// (any more), by name.
+fn short_gone(path: &Path) -> Vec<String> {
+    let Some(short) = crate::highlight_fusion::companion_of(path) else {
+        return Vec::new();
+    };
+    let rungs = short.rungs.iter().flat_map(|r| &r.paths);
+    let gone = short.paths.iter().chain(rungs).filter(|p| !p.is_file());
+    gone.map(|p| {
+        p.file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    })
+    .collect()
+}
+
 /// `slot` as the second read takes it, when it is what the first read folded.
+/// `path` is the plane's first shot.
 pub(super) fn first_reads<'a>(
     slot: &'a FramePrep,
     planes: &'a [&'a [f32]],
     index: usize,
     first: u64,
+    path: &Path,
 ) -> Result<PlaneIn<'a>> {
     let plane = plane_in(slot, planes);
+    if slot.accepted && number(plane) == first {
+        return Ok(plane);
+    }
+    let gone = short_gone(path);
     ensure!(
-        slot.accepted && number(plane) == first,
+        gone.is_empty(),
+        "{PITS_ENV}=two-reads: a short exposure of plane {index} is missing now ({}), and the first \
+         read had it, so the two reads do not belong together. Nothing is written",
+        gone.join(", ")
+    );
+    anyhow::bail!(
         "{PITS_ENV}=two-reads: plane {index} came out otherwise when it was read again, so the two \
          reads do not belong together. Nothing is written"
-    );
-    Ok(plane)
+    )
 }
