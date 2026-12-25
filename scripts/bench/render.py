@@ -189,7 +189,7 @@ def held(what, need=START_GB):
     """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out. Inside another hold of the
     same thread, its own or one of `look` and `develop`, it goes on at once, and `need` is not asked. Another thread waits
     its turn. A program that you start inside a hold must take none: it would wait for this one, and for ever if this one
-    waits for it."""
+    waits for it. Nor wait inside a hold for threads of your own that hold too: neither ever goes on."""
     me = threading.get_ident()
     if me in pace._mine:
         yield

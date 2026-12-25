@@ -125,7 +125,8 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
         and for 27 GB of free memory; `need=` names another figure. Start no program inside a hold that takes one too: it
-        waits for its parent, and for ever if the parent waits for it.
+        waits for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own
+        that hold too: neither ever goes on.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
         does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
@@ -630,7 +631,8 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
         and for 27 GB of free memory; `need=` names another figure. Start no program inside a hold that takes one too: it
-        waits for its parent, and for ever if the parent waits for it.
+        waits for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own
+        that hold too: neither ever goes on.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...), one that acts after it a whole
         render. The refusal says which.

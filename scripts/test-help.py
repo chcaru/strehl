@@ -831,7 +831,7 @@ class Photograph(unittest.TestCase):
         self.says('look', 'Without it 900 for one side', "'whole', which it is without at=", 'some 700 places', 'shows three',
                   'in views of 1200 pixels, shadows two stops lighter, all-black views left out', 'refuses size=, stops=, as_=, outside=, blind= and quick=',
                   'Under a frame turned by other than quarter turns a place reads NOT TRUE', 'pixels at 8 of 255 or more with the ground as shot, now at 2 or less',
-                  'there is none', 'along(w.planes, line) does it', 'up to twelve places', 'A pixel is drawn as so many, and nothing is smoothed',
+                  'is not in the figure: look at the places named as ground', 'along(w.planes, line) does it', 'up to twelve places', 'A pixel is drawn as so many, and nothing is smoothed',
                   'The picture stays as it is', 'the eight that are known here', '128 without it', '.reveal() tells who was who')
         S, look = self.S, bench.look
         whole = bench.develop(S).whole()

@@ -84,8 +84,10 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         of them larger, and .score([(x, y, 'what it is'), ...]).
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
-        or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned, and
-        where a figure would hang on how it is drawn there is none; field(S, 'subject', points) draws it by hand.
+        or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned.
+        Where two ways to draw it give two answers there is no figure. A dim part wider than some 300 px of 9,504 is
+        taken for ground, enclosed or not, and is not in the figure: look at the places named as ground;
+        field(S, 'subject', points) draws it by hand.
     Costs: one or two places not seen before are a short run of Strehl each. The whole, or three places and more, is
         one full develop for each side, then kept: 0.4 GB for 60 million pixels. What the ground key took needs as
         much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set a large picture waits its turn.
@@ -679,7 +681,8 @@ def outline(S):
     It is what stands lighter than the ground, and what shows structure as an animal does: light that varies by a fifth
     within a 240th of the picture's long edge, 40 px of 9,504. The first drawing adds what that encloses, up to a 48th, 200
     px, for a dim cell of a wing belongs to the wing; ground that the animal encloses so closely goes with it. The second also
-    fills gaps of that width that lie open, as between a leg and the body. A figure that hangs on which of them is taken is none.
+    fills gaps of that width that lie open, as between a leg and the body. Where the two give two answers
+    there is no figure. A dim part wider than some 300 px of 9,504 is taken for ground by both, enclosed or not.
     What the frame cuts open is not enclosed: the first leaves it out. A mask named 'subject' stands as it is."""
     if 'subject' in S.state.get('masks', {}):
         mask, _ = subject(S)

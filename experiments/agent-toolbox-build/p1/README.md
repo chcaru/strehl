@@ -266,7 +266,8 @@ the outline lay two steps too far out, and a step was 8 px on a picture of 900. 
 | the made shell, `exposure` 0.7 | 29.88 %, 38 places | nothing said, 0 px; the ground's 84 places are named as ground | 0.8 % | 69 %, now 48 % |
 
 On the dragonfly the two drawings differ by 977 black pixels of 807,373, and no more than those can have been left out where
-the frame cuts it, as far as gaps of 200 px go; a dim part wider than that is not found by either (ARGUED). The figures use
+the frame cuts it, as far as gaps of 200 px go. A dim part wider than some 300 px of 9,504 is taken for ground by both
+drawings, enclosed or not, and is not in the figure: look at the places named as ground. The figures use
 the masters and settings of the table above, so the pictures are the same and only the outline moved. Tests hold the
 count to the drawn shell's own geometry: 0 of the ground, and a planted share to 0.1 points, whole and cut by the frame.
 
@@ -280,7 +281,14 @@ first line, and how to decide. `render.py` says who holds the lock too. Tests: `
 **The pages.** Sentences 1 to 7 of the review's table are mended, five of them in the code too: a place under a frame turned by
 other than quarter turns reads NOT TRUE; the hunt refuses arguments that it would drop; `develop` writes beside no master
 at all; a blind `offer` tells its names with the answer that chooses; a photograph opened by a path has notes of its own,
-under the file's name and a code of its path.
+under the file's name and a code of its path. A file that is moved, or whose folder is renamed, begins a new one, without its
+frame, masks and offers: they stay in the old folder.
+
+**The closing look** (the reviewer's figures, MEASURED there) found the outline right to 0.03 points on made animals near the
+frame's edges and cut by them, and to about half a point on a clear wing with cells up to 317 px. On the Cyphogastra under
+crossed light an outline that uses no code of the bench gives 0.188 %, against 0.190 % here. **Two blind spots stand:** wing
+cells of 475 px read 14.78 % where 56.85 % is true, and a dim band along a cut edge, 4.27 % true, gets no figure and no
+caveat. In both cases the places are named as ground. The pages now say it.
 
 **Sixteen faults planted one at a time in a copy**, five in the queue, six in the outline and five behind the pages: 15 caught at
 first. The one that passed, a hold of `render.py` that belongs to the whole program, showed that my test let the second thread
@@ -306,9 +314,18 @@ in them. But I wrote both, so they are kinds that the hunt was
 not built on, and not yet kinds *that somebody else chose*. A file by another hand meets the row's words: a dict
 `KINDS` of functions `(patch, strength, rng) -> (patch, size)`; the top of `hunt.py` says the rest.
 
-## Owed before a merge
+## Owed
 
-- Sentences 8 to 11 of the reader's table: `renders` does not count a debt against a master; two pictures without a name are
-  both called 'settings' in an offer; `field` hands out four arrays, and its `edge=` does nothing to an array; a whole in
-  `look` is reduced, and `stacks` gives an empty list in a fresh store.
-- A timing of a place and of a whole, by day.
+1. The outline's two blind spots mended, not only said: dim enclosed parts wider than some 300 px, and a dim band along a cut
+   edge. The reviewer's two cases become tests. This one bears on a number that a photographer reads.
+2. `stack` says when a hand-drawn outline was left behind by a move. A moved photograph whose `S.master` was set opens again;
+   now it does not open at all.
+3. A lock that stands after a daemon thread held it when its program ended, under `pace`. A `what` with a carriage return: its
+   lock is not given back, for the text is compared after its line ends were changed. Compare bytes.
+4. Sentences 8 to 11 of the reader's table: `renders` does not count a debt against a master; two pictures without a name are
+   both called 'settings' in an offer; `field` hands out four arrays, and its `edge=` does nothing to an array; a whole in
+   `look` is reduced, and `stacks` gives an empty list in a fresh store.
+5. The tests of the queue take tickets away with a bare `unlink`, which Windows refuses while a waiter reads the file. On a busy PC
+   `a_living_git_bash_script_is_never_removed` failed so once in this round: the test's fault, not the queue's. Let the tests
+   use `pace.away`, which tries again.
+6. A timing of a place and of a whole, by day.

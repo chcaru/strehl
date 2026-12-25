@@ -9,7 +9,8 @@ waits, which says so. Any other ticket is named to those who wait and never touc
 
 A hold belongs to the thread that took it. A hold inside it, in the same thread, goes on at once, and does not ask for memory
 of its own. Another thread waits its turn as another program does. A program started inside a hold waits too, for its parent:
-if the parent waits for it, neither ever goes on. So let a program that you start under a hold take none.
+if the parent waits for it, neither ever goes on. So let a program that you start under a hold take none. Nor wait inside a
+hold for threads of your own that hold too: neither ever goes on.
 """
 import contextlib
 import os

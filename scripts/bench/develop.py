@@ -77,8 +77,10 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         pixels, [y, x, 3], 0 to 65535.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
-        or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned, and
-        where a figure would hang on how it is drawn there is none; field(S, 'subject', points) draws it by hand.
+        or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned.
+        Where two ways to draw it give two answers there is no figure. A dim part wider than some 300 px of 9,504 is
+        taken for ground, enclosed or not, and is not in the figure: look at the places named as ground;
+        field(S, 'subject', points) draws it by hand.
     Costs:
         - nothing before somebody looks. With a function, name= makes the whole at once.
         - a file is one full develop. The first time for these settings a short run goes before it, and up to two full

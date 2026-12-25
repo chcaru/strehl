@@ -133,7 +133,8 @@ def stack(name, *, author=None, master=None):
     Changes: nothing of the photograph, and nothing is written beside a master. It keeps a folder of notes for each
         photograph, photographs/<name> in BENCH_STORE. Delete that, and its kept pictures, masks, hunts and offers
         are gone. Opened by a path, its name is the file's and a code of that path, so that two files called alike
-        never share a folder; a file that is moved begins a new one. It never asks.
+        never share a folder; a file that is moved, or whose folder is renamed, begins a new one, without its frame,
+        masks and offers: they stay in the old folder. Name it in stacks.json before you draw. It never asks.
     Group: Open a photograph
     Asked as: open, begin, start, photograph, folder, take over, crop, straighten, frame, which way is up, address,
         coordinates, yesterday, last night

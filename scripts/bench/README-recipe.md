@@ -28,8 +28,9 @@ What the driver does, so that you need not:
   when it is ended by force. A ticket of the bench carries a line `born <process> <when it began>`; one whose program
   is gone is removed by the next that waits, and any other ticket is named, with its age and its first line, and left alone.
   A hold belongs to its thread; another thread waits its turn. Start no program inside a hold that holds too: it waits
-  for its parent, and for ever if the parent waits for it. It asks for 27 GB of free memory. If that does not come while
-  it stands at the head, it goes to the back.
+  for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own that hold too:
+  neither ever goes on. It asks for 27 GB of free memory. If that does not come while it stands at the head, it goes to
+  the back.
 - **It stops** its own render under 10 GB of free memory or after 15 minutes.
 - **It never writes** into a capture folder, the owner's library or the installed program's folders. The
   render gets its own copy of the placement map and a fresh cache.
