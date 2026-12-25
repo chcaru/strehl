@@ -187,7 +187,7 @@ The review: `reviews/qf-pitfit.md`, "Step 3".
 
 | Asked | Answer |
 | --- | --- |
-| `whole.py looks` could only say DIFFERENT | It judges what is applied: the white point within 1 %, the black point within 0.0003 of the white point, contrast, the ground key and the knee on or off. Both tolerances are about one step of 255 and were fixed before a real pair. The other lines are printed for the reader. `looks-test.py`: the made pair with one short exposure is called the same (white 0.2 % apart; the older script said DIFFERENT); the pair with two bright plates is called different, for the ground key fell off; each judged part wrong by itself is named |
+| `whole.py looks` could only say DIFFERENT | It judges what is applied: the white point within 1 %, the black point within 0.0003 of the white point, contrast, the highlight shoulder, the body's placing (its bend within 1 %), the ground key and the knee on or off. Both tolerances are about one step of 255 and were fixed before a real pair. The other lines are printed for the reader. `looks-test.py`: the made pair with one short exposure is called the same (white 0.2 % apart; the older script said DIFFERENT); the pair with two bright plates is called different, for the ground key fell off; each judged part wrong by itself is named |
 | the sentence on the card's fold | corrected above, and narrowed: which pictures are open to the fault |
 | lines that tell the two noises apart | `form4.py` asks two more: no value over 1 DN off, and the mask within 0.0001 at 99 %. MEASURED with `strehl-s4.exe`: the form passes all three on both windows (farthest 0.1 DN on the scarab, 0.0 on the beetle; mask 0.00000). The wrong pair fails both new lines on both: farthest 49.3 and 7.4 DN, mask 0.00032 and 0.00035. Round 3's fold fails all three. The dragonfly was tried twice and not judged by the new lines: the replay ends itself at 5.7 GB there, for no script may take 6 |
 | `fold.json` names the camera of `--camera` | `pits.camera`; null where the window's own list has the noise, or `hand-noise` took another |
@@ -201,7 +201,10 @@ The fault of `member-plan.rs` itself is nowhere else: no lock is held across a p
   items of a loop on the same pool, a thread that waits in such a loop may begin the next group and wait for a slot that its own stack holds. Then the render does not end in an error: **it stands still.**
   Two ways lead there: the restoration's reference frames (up to four at once, with both folds) and the processor's preparation where a refused highlight group is rebuilt (up to four planes at once on small pictures, one on this camera's).
 - MEASURED on the shape alone (`nested-slots.rs`, 300 rounds a run): with 24 groups at once on 16 and on 32 threads, 1 of 3 runs did not end; without the slot none. **With four, eight or sixteen at once none did** (the engine has four at most by default), in 10 runs of 20 rounds and 3 of 300.
-  So it is possible (ARGUED) and was not seen at the engine's own numbers. A cure would be small: a thread that already holds a slot does not wait for another.
+  So it is possible (ARGUED) and was not seen at the engine's own numbers.
+- **The cure first named here, "a thread that already holds a slot does not wait for another", is not enough.** The independent reader ran the shape with it: with one slot, 2 of 5 runs still hung (the reader's measurement).
+  A thread that holds no slot can be in the middle of a piece of the holder's loop when it waits. The right small cure: **a thread of the pool never waits, only plain threads do**, as `load` in `highlight-fusion.rs` does (`may_wait`).
+  Its price is up to four groups in memory at once instead of two. It is a task of its own, not done here.
 - Held over a loop, and safe by reading: the glint layer (`glint-layer.rs`, `LAYER`; the planes' preparation reads another lock for that reason) and the companion's frames in `highlight-fusion.rs` (read by several, written only by the processor's fold).
   The table in `exact-assembly.rs` is built on plain threads for this very reason.
 
