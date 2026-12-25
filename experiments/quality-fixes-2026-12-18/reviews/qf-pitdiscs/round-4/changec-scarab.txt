@@ -1,0 +1,14 @@
+scarab blocks 461 of 2793 | glints 672
+today                              new weave on   0 glints (0.0 %), any weave 10.30 % of the halo | finest detail kept, alike: green 0.678 0.857  red 0.594 0.777  blue 0.611 0.804
+reviewed Q3                        new weave on 140 glints (20.8 %), any weave 6.77 % of the halo | finest detail kept, alike: green 0.693 0.858  red 0.605 0.795  blue 0.607 0.802
+ROUND 4                            new weave on   1 glints (0.1 %), any weave 1.44 % of the halo | finest detail kept, alike: green 0.653 0.848  red 0.569 0.785  blue 0.571 0.779
+C as reviewed (4 blurs, laid beside) new weave on 134 glints (19.9 %), any weave 6.61 % of the halo | finest detail kept, alike: green 0.693 0.858  red 0.605 0.795  blue 0.607 0.802
+no C at all                        new weave on  63 glints (9.4 %), any weave 7.49 % of the halo | finest detail kept, alike: green 0.695 0.858  red 0.608 0.796  blue 0.611 0.804
+mean of all planes everywhere      new weave on   1 glints (0.1 %), any weave 1.04 % of the halo | finest detail kept, alike: green 0.327 0.577  red 0.298 0.532  blue 0.303 0.546
+1 time                             new weave on   3 glints (0.4 %), any weave 2.41 % of the halo | finest detail kept, alike: green 0.667 0.855  red 0.587 0.794  blue 0.587 0.798
+3 times                            new weave on   1 glints (0.1 %), any weave 1.26 % of the halo | finest detail kept, alike: green 0.631 0.839  red 0.551 0.775  blue 0.548 0.765
+as reviewed but never more than is there new weave on  18 glints (2.7 %), any weave 4.45 % of the halo | finest detail kept, alike: green 0.691 0.858  red 0.604 0.795  blue 0.607 0.803
+one blur, once, never more         new weave on   3 glints (0.4 %), any weave 2.41 % of the halo | finest detail kept, alike: green 0.667 0.855  red 0.587 0.794  blue 0.587 0.798
+one blur, once, laid beside        new weave on   9 glints (1.3 %), any weave 1.93 % of the halo | finest detail kept, alike: green 0.671 0.854  red 0.590 0.792  blue 0.593 0.788
+one blur, twice, laid beside       new weave on 187 glints (27.8 %), any weave 9.75 % of the halo | finest detail kept, alike: green 0.652 0.842  red 0.574 0.771  blue 0.575 0.766
+MUST LOSE: half the differences    new weave on   3 glints (0.4 %), any weave 2.42 % of the halo | finest detail kept, alike: green 0.508 0.808  red 0.455 0.749  blue 0.461 0.749

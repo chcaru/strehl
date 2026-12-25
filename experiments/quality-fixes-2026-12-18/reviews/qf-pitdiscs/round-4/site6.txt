@@ -1,0 +1,10 @@
+scarab V over the model at the plane's luma, all planes: middle 1.0093 to 1.0098; most 6453; over 1.05 on 0.0094 of the samples; under 0.98 on 0.00000
+range equal True True
+  the site's own factor over the one that is kept, least: 1 50 99 %: [1. 1. 1.]; off by over a tenth on 0.0143 of the values; over twice off 0.0113
+  the site's own factor over the one that is kept, greatest: 1 50 99 %: [0.99 1.   1.03]; off by over a tenth on 0.0150 of the values; over twice off 0.0119
+  mask over 0.05 off on 0.0194 of the sites; light over 5 DN off on 0.0215 of the values, over 1 % and 5 DN on 0.0120 (the form itself moves 0.3065 by over 5 DN)
+beetle V over the model at the plane's luma, all planes: middle 1.0083 to 1.0093; most 11; over 1.05 on 0.0120 of the samples; under 0.98 on 0.00045
+range equal True True
+  the site's own factor over the one that is kept, least: 1 50 99 %: [1. 1. 1.]; off by over a tenth on 0.0015 of the values; over twice off 0.0010
+  the site's own factor over the one that is kept, greatest: 1 50 99 %: [1. 1. 1.]; off by over a tenth on 0.0026 of the values; over twice off 0.0017
+  mask over 0.05 off on 0.0025 of the sites; light over 5 DN off on 0.0020 of the values, over 1 % and 5 DN on 0.0005 (the form itself moves 0.1199 by over 5 DN)

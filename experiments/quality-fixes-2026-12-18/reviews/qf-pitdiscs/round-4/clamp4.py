@@ -1,0 +1,4 @@
+"""How much of each flat place is written by the last clamp, today and in round 4 (before the clamp the sum lies outside what any plane holds)."""
+import numpy as np, last5 as l; from orient import upright; s = l.St('scarab'); X, Y = 3584, 3916; r4, m, L = l.make(s); raw = l.total(L); lo, hi = upright(0, s.low), upright(0, s.high)
+for (x, y), (k, x0, y0, wd, hg) in {(3950, 3940): (142, 3942, 3928, 18, 22), (4484, 5320): (124, 4485, 5301, 15, 22), (4371, 4937): (131, 4362, 4926, 20, 18), (4290, 4640): (134, 4305, 4639, 10, 10), (4500, 4720): (126, 4471, 4720, 24, 31)}.items():
+    b = np.s_[y0 - Y:y0 - Y + hg, x0 - X:x0 - X + wd, 1]; f = lambda v: '%.0f %% at the least, %.0f %% at the greatest; farthest out %.0f DN' % (100 * (v[b] <= lo[b]).mean(), 100 * (v[b] >= hi[b]).mean(), max((lo[b] - v[b]).max(), (v[b] - hi[b]).max(), 0)); print(x, y, 'green: today', f(upright(0, s.sum0)), '| round 4', f(upright(0, raw)))

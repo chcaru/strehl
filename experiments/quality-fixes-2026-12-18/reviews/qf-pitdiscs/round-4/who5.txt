@@ -1,0 +1,30 @@
+scarab 182 planes (900, 1002) merge in 38 s
+plane 0 52 s
+plane 40 70 s
+plane 80 88 s
+plane 120 105 s
+plane 160 123 s
+
+3950,3940, sharp plane 142
+   2 px: share of planes within 6 of it: form 0.48, today 0.10 | form's planes 140:0.18 137:0.08 131:0.08 141:0.07 139:0.07 130:0.06 128:0.06 | today's 126:0.04 125:0.04 128:0.04 123:0.04 | detail summed: form -44, the sharp plane -32, rms apart 35.1 of 78.5 | light there (own, the picture's) 117 0
+   4 px: share of planes within 6 of it: form 0.57, today 0.37 | form's planes 138:0.14 139:0.12 137:0.10 140:0.09 141:0.06 122:0.05 123:0.05 | today's 138:0.08 139:0.07 137:0.06 140:0.05 | detail summed: form -161, the sharp plane -133, rms apart 39.8 of 249.9 | light there (own, the picture's) 124 106
+   8 px: share of planes within 6 of it: form 0.86, today 0.51 | form's planes 140:0.22 141:0.20 139:0.13 138:0.10 142:0.08 137:0.05 130:0.04 | today's 140:0.11 141:0.10 139:0.08 138:0.07 | detail summed: form -357, the sharp plane -344, rms apart 22.5 of 388.7 | light there (own, the picture's) 132 113
+  16 px: share of planes within 6 of it: form 0.76, today 0.56 | form's planes 146:0.19 131:0.15 140:0.09 138:0.09 139:0.08 143:0.08 141:0.07 | today's 131:0.24 130:0.15 146:0.10 143:0.07 | detail summed: form -730, the sharp plane -758, rms apart 45.0 of 830.9 | light there (own, the picture's) 364 296
+
+4500,4720, sharp plane 126
+   2 px: share of planes within 6 of it: form 0.83, today 0.16 | form's planes 128:0.30 127:0.23 129:0.10 130:0.05 126:0.04 111:0.04 119:0.03 | today's 128:0.04 127:0.03 98:0.03 129:0.03 | detail summed: form -55, the sharp plane -26, rms apart 115.3 of 222.8 | light there (own, the picture's) 101 0
+   4 px: share of planes within 6 of it: form 0.66, today 0.14 | form's planes 128:0.17 127:0.15 119:0.10 126:0.09 129:0.09 111:0.06 113:0.06 | today's 104:0.04 103:0.04 106:0.03 107:0.03 | detail summed: form -109, the sharp plane -88, rms apart 57.4 of 344.6 | light there (own, the picture's) 100 76
+   8 px: share of planes within 6 of it: form 0.82, today 0.41 | form's planes 127:0.13 126:0.10 128:0.10 129:0.09 125:0.07 119:0.07 124:0.07 | today's 119:0.05 126:0.05 107:0.05 127:0.05 | detail summed: form -229, the sharp plane -215, rms apart 35.0 of 300.5 | light there (own, the picture's) 104 83
+  16 px: share of planes within 6 of it: form 0.96, today 0.76 | form's planes 121:0.19 126:0.10 127:0.10 125:0.09 124:0.09 120:0.07 128:0.06 | today's 121:0.18 108:0.12 120:0.07 126:0.07 | detail summed: form -456, the sharp plane -463, rms apart 15.2 of 467.3 | light there (own, the picture's) 169 133
+
+4484,5320, sharp plane 124
+   2 px: share of planes within 6 of it: form 0.69, today 0.14 | form's planes 124:0.18 122:0.14 123:0.10 126:0.10 109:0.06 125:0.05 121:0.04 | today's 81:0.06 82:0.05 80:0.04 88:0.04 | detail summed: form -5, the sharp plane -3, rms apart 4.7 of 5.5 | light there (own, the picture's) 30 0
+   4 px: share of planes within 6 of it: form 1.00, today 0.42 | form's planes 124:0.19 123:0.19 122:0.17 125:0.14 126:0.13 121:0.09 127:0.07 | today's 124:0.07 123:0.05 125:0.05 126:0.04 | detail summed: form -15, the sharp plane -15, rms apart 0.5 of 18.7 | light there (own, the picture's) 33 45
+   8 px: share of planes within 6 of it: form 0.99, today 0.91 | form's planes 125:0.18 124:0.15 123:0.14 126:0.12 122:0.12 121:0.12 127:0.09 | today's 125:0.15 124:0.12 123:0.11 126:0.11 | detail summed: form -66, the sharp plane -65, rms apart 1.4 of 74.6 | light there (own, the picture's) 67 77
+  16 px: share of planes within 6 of it: form 0.75, today 0.75 | form's planes 125:0.15 115:0.14 123:0.11 124:0.11 126:0.09 114:0.08 122:0.08 | today's 125:0.15 115:0.13 123:0.11 124:0.11 | detail summed: form -34, the sharp plane -48, rms apart 28.7 of 81.2 | light there (own, the picture's) 132 137
+
+4290,4640, sharp plane 134
+   2 px: share of planes within 6 of it: form 0.88, today 0.00 | form's planes 133:0.43 134:0.24 132:0.14 131:0.04 114:0.03 | today's 99:0.06 101:0.06 100:0.06 97:0.05 | detail summed: form -27, the sharp plane -25, rms apart 10.6 of 36.9 | light there (own, the picture's) 120 0
+   4 px: share of planes within 6 of it: form 0.50, today 0.17 | form's planes 133:0.27 132:0.11 113:0.11 115:0.10 134:0.08 114:0.08 112:0.08 | today's 110:0.07 109:0.07 108:0.06 111:0.06 | detail summed: form -137, the sharp plane -78, rms apart 122.7 of 83.7 | light there (own, the picture's) 167 237
+   8 px: share of planes within 6 of it: form 0.62, today 0.31 | form's planes 133:0.25 115:0.15 131:0.13 114:0.13 132:0.10 113:0.06 134:0.05 | today's 115:0.15 133:0.12 114:0.10 110:0.09 | detail summed: form -380, the sharp plane -335, rms apart 117.8 of 345.6 | light there (own, the picture's) 318 348
+  16 px: share of planes within 6 of it: form 0.69, today 0.50 | form's planes 131:0.13 112:0.12 132:0.10 113:0.09 130:0.09 133:0.09 134:0.07 | today's 112:0.21 111:0.13 131:0.10 113:0.09 | detail summed: form -430, the sharp plane -542, rms apart 163.5 of 545.7 | light there (own, the picture's) 392 428

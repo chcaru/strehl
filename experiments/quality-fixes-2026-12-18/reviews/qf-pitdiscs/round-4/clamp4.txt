@@ -1,0 +1,5 @@
+3950 3940 green: today 95 % at the least, 0 % at the greatest; farthest out 395 DN | round 4 94 % at the least, 0 % at the greatest; farthest out 271 DN
+4484 5320 green: today 8 % at the least, 0 % at the greatest; farthest out 23 DN | round 4 7 % at the least, 0 % at the greatest; farthest out 17 DN
+4371 4937 green: today 92 % at the least, 0 % at the greatest; farthest out 872 DN | round 4 7 % at the least, 0 % at the greatest; farthest out 84 DN
+4290 4640 green: today 37 % at the least, 0 % at the greatest; farthest out 286 DN | round 4 23 % at the least, 0 % at the greatest; farthest out 153 DN
+4500 4720 green: today 98 % at the least, 0 % at the greatest; farthest out 1151 DN | round 4 69 % at the least, 0 % at the greatest; farthest out 695 DN

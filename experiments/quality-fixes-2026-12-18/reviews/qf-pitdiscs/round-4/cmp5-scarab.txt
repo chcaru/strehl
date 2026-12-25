@@ -1,0 +1,9 @@
+scarab today                against -today : 99 % within 0.0751 DN; over 2 DN 0, over 5 DN 0 of 5054400; farthest 0.2 
+scarab reviewed             against -q3    : 99 % within 0.0957 DN; over 2 DN 509, over 5 DN 86 of 5054400; farthest 20.9 | acts on 0.665
+      mask (900, 1002) (900, 1002) farthest 0.15701902 99 % 0.0012496114
+scarab round 4              against -q3-r4 : 99 % within 0.0969 DN; over 2 DN 322, over 5 DN 37 of 5054400; farthest 15.2 | acts on 0.665
+      mask (900, 1002) (900, 1002) farthest 0.019428551 99 % 0.001172483
+scarab MUST DIFFER: no A    against -q3-r4 : 99 % within 0.1929 DN; over 2 DN 7178, over 5 DN 2949 of 5054400; farthest 121.6 | acts on 0.665
+scarab no B                 against -q3-r4 : 99 % within 22.8326 DN; over 2 DN 186916, over 5 DN 117424 of 5054400; farthest 109430.3 | acts on 0.665
+scarab C once, not twice    against -q3-r4 : 99 % within 68.2522 DN; over 2 DN 589521, over 5 DN 327587 of 5054400; farthest 13365.3 | acts on 0.665
+scarab no D                 against -q3-r4 : 99 % within 62.5591 DN; over 2 DN 200741, over 5 DN 150260 of 5054400; farthest 38695.0 | acts on 0.666

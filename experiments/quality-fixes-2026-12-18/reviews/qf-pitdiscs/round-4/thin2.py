@@ -1,0 +1,13 @@
+"""What each picture keeps of the real thin things of thin.py: contrast of the ridge along the crest (same filter, same way, up to 1 px moved), over the sharp plane's."""
+import os, json, sys, numpy as np, cv2, last5 as l, weave as W, bench, pathlib, thin_k as t; from orient import upright, AT
+WI = os.environ['WIN']; T = json.load(open(l.H / f'out/{WI}-thin.json')); X, Y = AT[WI]; w = bench.Window(pathlib.Path('G:/strehl-work/tb3-window/store3') / WI).wide; REF = 'G:/strehl-work/qf-pitdiscs/ref/'
+P = {'today': np.load(REF + WI + '-today.npy'), 'reviewed': np.load(REF + WI + '-q3.npy'), 'round 4': np.load(REF + WI + '-q3-r4.npy')}
+if WI != 'dragonfly': s = l.St(WI); P['round 4, C once'] = upright(w, l.make(s, C=1.)[0]); P['round 4, no C'] = upright(w, l.make(s, C='none')[0]); P['MUST LOSE: mean of all at 2 px'] = upright(w, l.make(s, C='mean')[0])
+def con(v, o):
+    a = np.array(o['px']); y0, x0 = a.min(0) - 12; y1, x1 = a.max(0) + 13; c = np.ascontiguousarray(v[max(y0, 0):y1, max(x0, 0):x1, 1]).astype(np.float32); a = a - [max(y0, 0), max(x0, 0)]; r = o['sign'] * np.stack([cv2.filter2D(c, -1, k) for k in t.K]); k = np.array(o['way']); g = lambda dy, dx: np.median(r[k, np.clip(a[:, 0] + dy, 0, c.shape[0] - 1), np.clip(a[:, 1] + dx, 0, c.shape[1] - 1)]); return max(g(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+S = np.array([con(np.asarray(w.planes[o['plane']]), o) for o in T]); K = {n: np.array([con(v, o) for o in T]) / S for n, v in P.items()}; held = K['today'] >= .5
+print(WI, 'things', len(T), 'held by today at half or more:', held.sum()); q = lambda v: np.round(np.quantile(v, (.05, .25, .5, .75, .95)), 2)
+for n, v in K.items(): r = v[held] / K['today'][held]; print('%-32s of the sharp plane, 5 25 50 75 95 %%: %s | over today, held ones: %s | under 0.9 of today %d (%.1f %%), under 0.7 %d | lost by today (under .5), now at half or more: %d of %d' % (n, q(v), q(r), (r < .9).sum(), 100 * (r < .9).mean(), (r < .7).sum(), (v[~held] >= .5).sum(), (~held).sum()), flush=True)
+r = K['round 4'] / np.maximum(K['today'], .01); o_ = [i for i in np.argsort(np.where(held, r, 9))[:12]]
+for i in o_: a = np.median(np.array(T[i]['px']), 0).astype(int); print('  worst: %d,%d plane %d %s, %d px long, contrast in the plane %.0f DN on %.0f | today %.2f reviewed %.2f round 4 %.2f of it' % (X + a[1], Y + a[0], T[i]['plane'], 'bright' if T[i]['sign'] > 0 else 'dark', len(T[i]['px']), S[i], W.A[a[0], a[1]], *[K[n][i] for n in ('today', 'reviewed', 'round 4')]))
+np.savez(l.H / f'out/{WI}-thinkept.npz', **{n.replace(' ', '_').replace(',', '').replace(':', ''): v for n, v in K.items()}, S=S)

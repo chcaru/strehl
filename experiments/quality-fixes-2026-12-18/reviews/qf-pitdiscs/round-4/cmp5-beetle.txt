@@ -1,0 +1,9 @@
+beetle today                against -today : 99 % within 0.0298 DN; over 2 DN 0, over 5 DN 0 of 11904192; farthest 0.2 
+beetle reviewed             against -q3    : 99 % within 0.0371 DN; over 2 DN 715, over 5 DN 224 of 11904192; farthest 25.6 | acts on 0.407
+      mask (1296, 1296) (1296, 1296) farthest 0.13638341 99 % 0.00034507885
+beetle round 4              against -q3-r4 : 99 % within 0.0337 DN; over 2 DN 33, over 5 DN 6 of 11904192; farthest 11.3 | acts on 0.406
+      mask (1296, 1296) (1296, 1296) farthest 0.0072669387 99 % 0.00027507544
+beetle MUST DIFFER: no A    against -q3-r4 : 99 % within 0.0818 DN; over 2 DN 13723, over 5 DN 6228 of 11904192; farthest 98.7 | acts on 0.406
+beetle no B                 against -q3-r4 : 99 % within 0.1761 DN; over 2 DN 35866, over 5 DN 21993 of 11904192; farthest 34554.9 | acts on 0.406
+beetle C once, not twice    against -q3-r4 : 99 % within 21.8368 DN; over 2 DN 825778, over 5 DN 394382 of 11904192; farthest 3725.9 | acts on 0.406
+beetle no D                 against -q3-r4 : 99 % within 2.4343 DN; over 2 DN 127080, over 5 DN 91583 of 11904192; farthest 17152.3 | acts on 0.407
