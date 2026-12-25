@@ -337,6 +337,16 @@ def run(args):
         copied_from = source_catalog(args.catalog.resolve(), args.run, out)
         fixture, state, protected = audit.prepare_fixture(args.run.resolve(), copied_from, out)
         catalog = state / "Strehl" / "projects.json"
+        if args.second_run is not None:
+            # A photograph to go to: its own copy. The desktop makes the stacks from the two runs.
+            (out / "second").mkdir()
+            second = source_catalog(args.catalog.resolve(), args.second_run, out / "second")
+            _, _, more = audit.prepare_fixture(args.second_run.resolve(), second, out / "second")
+            protected |= more
+            book = json.loads(catalog.read_text(encoding="utf-8"))
+            book["runs"] += json.loads(
+                (out / "second/state/Strehl/projects.json").read_text(encoding="utf-8"))["runs"]
+            catalog.write_text(json.dumps(book, indent=2), encoding="utf-8")
         target = ["--open-run", str(fixture), "--route", args.route or "stack"]
         if args.clear_to_ground:
             target.append("--clear-to-ground")
@@ -356,6 +366,9 @@ def run(args):
         target += ["--capture-settings", str(args.capture_settings.resolve(strict=True))]
     if args.output_dir is not None:
         target += ["--output-dir", str(args.output_dir.resolve())]
+    if args.agent_session_out is not None:
+        target += [*(["--agent"] if args.window else []),
+                   "--agent-session-out", str(args.agent_session_out.resolve())]
     env["LOCALAPPDATA"] = str(state)
     env["XDG_STATE_HOME"] = str(state)
     trace_args = ["--input-script", str(script_path), "--frame-trace", str(trace_path)]
@@ -405,6 +418,10 @@ def main(argv=None):
     go.add_argument("--out", required=True, type=Path, help="fresh directory for the copy, trace and result")
     go.add_argument("--run", type=Path, help="saved render directory (copied; RAWs are not)")
     go.add_argument("--catalog", type=Path, help="catalog holding --run (read only)")
+    go.add_argument("--second-run", type=Path,
+                    help="another render of the same catalog (copied), to go to")
+    go.add_argument("--agent-session-out", type=Path,
+                    help="publish a session here, so that commands can be sent while the script plays")
     go.add_argument("--capture-fixture", type=capture_fixture,
                     help="plan, flight or glance, optionally with a +variant (plan+program)")
     go.add_argument("--capture-settings", type=Path, help="a scratch Capture settings file for the desktop")
