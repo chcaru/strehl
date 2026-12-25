@@ -2,6 +2,7 @@
 import numpy as np
 
 from .detail import band, expected, steady
+from .help import call
 
 REACH = 12                      # pixels round the place in which a plane's fine detail is measured
 SPREAD = 0.2                    # by how much noise alone spreads that measure, as a logarithm: 0.12, and room
@@ -77,8 +78,82 @@ def clamped_to(folded, planes, numbers):
     return out
 
 
+@call
+def written_by(a):
+    """Names who wrote each value of a merge: its weights, an average, or its last clamp.
+
+    When: It looks painted there. Did the merge find that light, or did its last clamp write it?
+    Changes: nothing. It never asks.
+    Group: See
+    Asked as: who wrote it, painted, flat fill, clamp, clamped, darkest plane, brightest plane, cut off, limited, moved by
+        the clamp, by how much, average of all
+    Arguments:
+        a (a merge that was folded): what `fold` gave, with nothing left out.
+    Example:
+        import numpy
+        m = made_stack()                                 # a small beetle that a program drew
+        w = window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        a = fold(w)
+        who = written_by(a)
+        low = who == 2                                   # what the lower clamp wrote
+        print(low.mean(), numpy.median(a.moved[low]))    # its share, and how far it moved those values, sensor steps
+        numpy.hstack([(who == k).astype(float) for k in range(4)])       # white where each of the four wrote
+    Gives: an array of the shape of a.light, the same as a.written_by, a number for each value: 0 the weights; 1 the
+        average of all planes, where at no size of detail planes were chosen; 2 the lower clamp, which wrote
+        the darkest plane's value; 3 the upper clamp, which wrote the brightest's. a.WRITERS holds these names.
+        a.moved is how far the clamp moved each value, in sensor steps: over 0 where it lifted, under 0 where it
+        lowered, 0 where it did nothing. a.clamped_to is the plane of the stack whose value it wrote, -1 where
+        it did nothing.
+    Costs: at the first asking, one more fold of the window, without the clamp; a.moved uses the same one.
+        a.clamped_to also reads every plane, once. It does not take this PC's lock, as `fold` does not.
+    Cannot: say that a value is wrong. In 800 x 800 pixels of a beetle the lower clamp wrote 47 % of all values, so
+        look at a.moved too, and compare with skin that is good. It is refused for a merge with a part left out,
+        and under any STREHL_HULL but input-range, where the clamp is not the merge's last step: fold(w, recipe)
+        without that switch can be asked. Where planes might be chosen and none had any weight it says 0, though the
+        light there is an average too: why(w, x, y) sees that, one pixel at a time.
+    Near: fold, why, window
+    """
+    return a.written_by
+
+
+@call
 def why(w, x, y):
-    """The story of the pixel (x, y), upright and full size, for `Window.why`."""
+    """Tells one pixel of the merge in words: its planes, their weights, and the last clamp.
+
+    When: This pixel is wrong. Which planes did the merge take it from, and did the clamp write it?
+    Changes: nothing. It never asks.
+    Group: See
+    Asked as: why is this pixel, explain, story of a pixel, which planes were used, which planes went into it, where does
+        this light come from, wrong plane, weights, share, who won, reason
+    Arguments:
+        w (a window): what `window` gave. It is told under the switches that the window was filled with.
+        x (pixels): across, in the full-size picture standing upright.
+        y (pixels): down, in the same picture.
+    Example:
+        import numpy
+        m = made_stack()                                 # a small beetle that a program drew
+        x, y = m.places['pit']                           # a pit beside a bright mirror
+        w = window(m.stack, at=(x, y), size=200, store=m.store)
+        told = why(w, x, y)                              # w.why(x, y) is the same
+        print(told)
+        numpy.hstack([w.planes[w.numbers.index(told.sharpest)], w.whole])       # the plane it names, and the merge
+    Gives: words, when it is printed. For each size of detail .took holds (size in pixels, the plane with the most
+        weight, its share of the weight, whether planes were chosen or all averaged). For each colour .writer
+        names who wrote the value, .moved how far the clamp moved it, in sensor steps, and .clamped_to the plane whose
+        value that is. .light is the merge there and .values[k] plane k's own light.
+        Sizes, weights and clamp are what the engine did. Only the sharp plane is a guess: .sharpest is the plane
+        with the most fine detail within 12 pixels, None where no plane is clearly sharp; .beside is another plane
+        with a hill of detail of its own, or None; .one_way is True where the detail runs one way only.
+    Costs: at the first asking of a window, two folds on the processor; every asking reads each plane once. For 131 planes
+        at size 800 it held 11 GB of memory. It does not take this PC's lock, as `fold` does not.
+    Cannot: know that the sharp plane is missing. Look at the plane it names before you trust the distances from it.
+        Nor tell what came after the merge: the glint layer, the restoration, the tone. A pixel outside the place is
+        refused; w.wide holds what was kept round it. A window that another build filled is refused: fold(w,
+        filled_by=w.build) opens it for a look.
+    Not yet:
+        recipe: fold(w, recipe, on='processor') has .winner[s] and .sure[s], and written_by names who wrote.
+    Near: window, fold, written_by, along, lost
+    """
     from . import NotTold, fold
     left, top = w.where(0, 0)
     i, j = int(round(y)) - top, int(round(x)) - left
@@ -113,7 +188,8 @@ class Why:
     pixels, and `sharpest` the plane of the stack with the most: None where none is clearly sharp.
     `beside` is another plane that is sharp there too, or holds the blurred rim of something bright.
     `took` lists (size in pixels, plane with the most weight or -1, its share, whether planes were chosen
-    there or all averaged). For each colour `writer` says who wrote the value, `moved` how many DN the
+    there or all averaged). `at` is the pixel, `numbers` the planes of the stack in the order of `values`;
+    `one_way` says that the detail of the sharpest plane runs one way only. For each colour `writer` says who wrote the value, `moved` how many DN the
     clamp moved it, and `clamped_to` the plane whose value that is, or None."""
 
     def __init__(self, w, a, at, ij, values, sharp, writer, moved):
@@ -125,6 +201,8 @@ class Why:
             chosen = a.chosen[k] if k < len(a.chosen) else None
             self.took.append((size, int(a.winner[k][ij]), float(a.sure[k][ij]),
                               None if chosen is None else bool(chosen[ij] >= 0.5)))
+        if writer is not None and not any(chosen and plane >= 0 for _, plane, _, chosen in self.took):
+            writer = [1 if c == 0 else c for c in writer]           # planes might be chosen, and none had any weight
         self.writer = None if writer is None else [a.WRITERS[c] for c in writer]
         self.moved = moved
         self.numbers = w.numbers

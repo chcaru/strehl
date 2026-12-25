@@ -88,7 +88,8 @@ every plane covers, gave up short exposures, did not correct the lens's colour, 
 the processor, the window says so when it is opened, in `print(w)`, in `w.refused` and in `w.why`. It reads
 what the engine says of the merge, not of the small pass before it. It cannot know what the check of a
 capture found (planes that moved, steps of the light), how far off the planes are placed (the engine does
-not measure it when it solves on what is in focus), or what a later step did. `w.worst` is None where the
+not measure it when it solves on what is in focus), or what a later step did, unless that step says that it
+was not applied, as the restoration does where too little is sharp. The window ends before the restoration. `w.worst` is None where the
 window is the whole picture: then nothing was cut off, and nothing is shown.
 
 **`w.why` and the sharp plane.** It compares how much the light changes within 12 pixels, in the direction in

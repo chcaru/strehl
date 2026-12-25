@@ -25,7 +25,8 @@ from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['window', 'fold', 'shelf', 'use', 'put', 'help', 'made_stack']
+__all__ = ['window', 'refused', 'why', 'written_by', 'along', 'lost', 'fold', 'shelf', 'use', 'put', 'help',
+           'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -101,21 +102,32 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         m = made_stack()                                 # a small beetle that a program drew
         x, y = m.places['pit']                           # a pit beside a bright mirror
         w = window(m.stack, at=(x, y), size=200, store=m.store)
-        print(w.worst)     # sensor steps from the whole render. Nothing is proved here: so small a stack is kept whole
+        print(w)           # with what was refused on the way
+        print(w.worst)     # sensor steps from the whole render. None here: so small a stack is kept whole
         k = w.numbers.index(m.sharp['pit'])              # the plane that is sharp there
         numpy.hstack([w.planes[k - 3], w.planes[k], w.planes[k + 3], w.whole])
-    Gives: a window: .planes[k], .noise, .variance[k], .whole, .numbers, .worst, .where(i, j), .wide.
-        help(w) says what each is. Light is in sensor steps above black, in the camera's own colours.
+    Gives: a window: .planes[k], .noise, .variance[k], .whole, .numbers, .worst, .where(i, j), .wide, .refused,
+        .why(x, y). help(w) says what each is.
+        .refused lists what the engine refused in the fill, in sentences, such as groups of four shots; each time
+        the window is opened they are printed too. An empty list says that none was seen; None, that nobody
+        wrote it down, as for a window that was filled without this call. help('refused') says what is looked for.
+        Light is in sensor steps above black, in the camera's own colours.
         Grain or noise? What is real stands at the same spot in planes[k] and planes[k + 1], where both are
         sharp: two shots do not share their noise. The root of variance[k] is how far noise alone strays.
     Costs: the first call for a place is one whole render of the stack, on the graphics card: about 32 GB of
         memory for 131 planes of a real stack, so see what is free first. The window then lies on disk, about
         7 GB for those planes at size 800, and ten places are 70 GB. Nobody deletes them: w.folder is where
-        this one lies. The same call finds it again at once.
-    Cannot: say in words why a place looks as it does: fold it with one part left out after another. A place
+        this one lies. The same call finds it again at once. If its files changed on disk it is refused, and the
+        next call fills it again.
+        It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
+        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
+        and for 27 GB of free memory; `need=` names another figure.
+    Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
+        another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
+        does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
         nearer to the picture's edge than half its size is refused: move it, or make it smaller. A stack of one
         shot a plane needs switches={'STREHL_PIXEL_SHIFT': 'off'}.
-    Near: fold, lost, look
+    Near: fold, why, along, lost, refused, look
     """
     program, store = _needs(program, store)
     stack = pathlib.Path(stack).resolve()
@@ -176,6 +188,39 @@ def _left_over(folder, form):
     return (f'{folder} is a window of {"an older" if form < FORM else "a newer"} form, {form}, and this bench '
             f'reads form {FORM}. window(...) fills a new one and leaves this: it still lies there with '
             f'{size:.1f} GB. Delete it if nobody needs it')
+
+
+@call
+def refused(w):
+    """Lists what the engine refused, or did another way than asked, when a window was filled.
+
+    When: May I trust this window? Did something go wrong on the way that nobody told me?
+    Changes: nothing. It never asks.
+    Group: See
+    Asked as: may I trust it, warnings, errors, went wrong, silently, fell back, fallback, groups refused, group of four
+        shots, planes not placed, unplaced, lost card, processor instead of card, not applied, log
+    Arguments:
+        w (a window): what `window` gave.
+    Example:
+        m = made_stack()                                 # a small beetle that a program drew
+        w = window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        print(refused(w))                                # one here: too little is sharp to restore the picture
+        w.whole
+    Gives: a list of sentences, the same as w.refused. An empty list: none of the things below was seen. None: nobody
+        wrote it down, as for a window that was filled without `window`.
+        It looks for: groups of four shots refused, and what became of them; planes that could not be placed,
+        or were not laid on each other; no crop that every plane covers; short exposures given up, or standing
+        as one shot; the card lost on the way; a merge on the processor; any step that says NOT APPLIED. The
+        restoration may be such a step: it comes after the merge, so the window's own light is the same without it.
+        It does not speak of the small merge that comes first, to measure the lens's colour.
+        print(w) and why(w, x, y) tell the same sentences, and `window` prints them whenever it opens the window.
+    Costs: nothing: it was read when the window was opened.
+    Cannot: know what the check of a capture found, such as planes that moved or steps of the light; nor how far
+        off the planes are placed; nor what a step after the merge did, unless it says NOT APPLIED; nor that a
+        switch has a name which the engine does not know. last-fill.log in the store is all that the engine said in the last fill.
+    Near: window, why, fold
+    """
+    return w.refused
 
 
 def _refused(said, groups):
@@ -273,9 +318,11 @@ class Window:
     """A place of a stack, opened. Rows and columns [i, j] of every array are the place's, upright. `numbers`
     says which plane of the stack planes[k] is; `sizes` the sizes of detail that the merge works in, in
     pixels; `recipe` the engine switches it was filled under; `worst` the largest distance between its merge
-    and the whole render's, in sensor steps (DN). `build` is the program that filled it, `program` the one that
-    folds it, `turn` the quarter turns that stand it upright, `folder` and `store` where it lies, `frames`
-    and `about` the engine's own notes."""
+    and the whole render's, in sensor steps (DN), None where nobody measured it or where `is_whole`: what was
+    kept is then the whole picture, nothing was cut off, and a distance of 0 would prove nothing. `refused`
+    lists what the engine refused in the fill, None where nobody wrote it down. `stack` is the folder of its
+    shots. `build` is the program that filled it, `program` the one that folds it, `turn` the quarter turns
+    that stand it upright, `folder` and `store` where it lies, `frames` and `about` the engine's own notes."""
 
     _note = None                    # the store's note that finds this window
     _told = None                    # the fold that `why` reads
@@ -365,8 +412,8 @@ class Window:
         return self._stand(_picture(self, flat))
 
     def why(self, x, y):
-        """Why the merge made the pixel at (x, y) of the upright picture what it is, in words. It folds
-        the place twice, once, and reads every plane."""
+        """Why the merge made the pixel at (x, y) of the upright picture what it is, in words: the same as
+        why(w, x, y), whose page is help('why')."""
         from .why import why
         return why(self, x, y)
 
@@ -571,8 +618,12 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
     Gives: a merge: .light, .chosen[s], and from the processor .winner[s] and .sure[s], for each size of detail
         w.sizes[s]. help(a) says what each is. It is the merge itself, before the glint layer, the
         restoration and the tone, so compare merges with each other, not with a finished picture.
+        What its last clamp did: .written_by, .moved and .clamped_to, see help('written_by').
     Costs: seconds, on the graphics card or on many cores. Nothing is kept.
         For a real stack it takes some 3.4 GB of memory.
+        It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
+        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
+        and for 27 GB of free memory; `need=` names another figure.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...), one that acts after it a whole
         render. The refusal says which.
@@ -585,7 +636,7 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         rule, placebo, weights, sum, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
-    Near: window, develop
+    Near: window, written_by, why, develop
     """
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
@@ -652,3 +703,4 @@ def _folded(w, d, on, said):
 # These need what is written above.
 from .along import along                                  # noqa: E402
 from .lost import lost                                    # noqa: E402
+from .why import why, written_by                          # noqa: E402

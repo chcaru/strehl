@@ -63,7 +63,7 @@ below under "What the review changed".
 | `planes.bin` cut to two thirds | Before: "failed to fill whole buffer" | PASS: "holds 93333333 bytes and should hold 140000000: 6 of 16 planes are cut off, from plane 10 on" |
 | One bit turned in a plane; the plane is read, `window` is called again | Before, the fill said "kept already" and left the damage | PASS: refused, filled again in the same folder, all planes sound, nothing left beside it |
 | A window tells of refused groups, unplaced planes, a fold on the processor | Three tests failed on the code before: it said nothing, and `w.worst` read 0.0 | PASS |
-| The same with the engine: the made beetle with no light in its border | the same beetle with 4 lit pixels there | PASS: "16 of 16 four-shot groups were refused and 16 rebuilt from where the shots landed", with the reason, aloud, in `print(w)` and in `w.why`; with the lit pixels "Nothing was refused". MEASURED |
+| The same with the engine: the made beetle with no light in its border | the same beetle with 4 lit pixels there | PASS: "16 of 16 four-shot groups were refused and 16 rebuilt from where the shots landed", with the reason, aloud, in `print(w)` and in `w.why`; with the lit pixels no group was. (The program of the merged tree also tells, there, that the restoration was not applied: too little of so small a picture is sharp.) MEASURED |
 | `lost`: nine made scenes with a known answer, eight to 80 noises each | Ten faults put into the code one after another, each caught | PASS |
 | `lost` against the made beetle's own truth | the drawn sharp plane | mirror 3 of 3, hair 2 of 2, pit 4 of 5, plain skin 4 of 4; the ground reads "in neither". No surface off by more than one plane |
 | `lost` on the Sternocera, a window and a finished master | see below | the pit is named; at 40 to 200 pixels a blurred shot agrees at -0.05 to 0.17, the sharp one at 0.82 to 0.95 |
@@ -136,7 +136,13 @@ number of planes: 1.6 for 3, 1.9 for 12, 2.3 for 131.
 | Made noise, 3 to 400 planes, 3,000 stacks each | 50 % at 131 planes (the review) | 0.1 % at 3 planes, 0 of 3,000 at 12, 40, 131 and 400 |
 | The 65 places with the planes 80 to 118 taken away, so that nothing sharp is left | not run | 33 of 65 still name a plane: what is left is the blurred light of glints |
 
-The last line is its limit: **where the sharp plane is missing from the stack, it can name a blurred one.**
+The last line is its limit: **where the sharp plane is missing from the stack, it can name a blurred one.** Sizes,
+weights and clamp are what the engine did; only the sharp plane is a guess, and the page says so.
+
+[The fourth look](review-a.md) found the round fit to merge. It proved the split by size at this pit in a second way: a
+faint pattern of 2 px laid into plane 83 came out at 0.65 of its strength, laid into plane 96 at 0.01. **That is one
+pit and not a general cause:** plane 83 leads the 2 px size at 311 of the 160,000 samples of the place. It also
+took back its own finding that `.clamped_to` misses a plane that is too dark: laid again at the pit, it is named.
 
 **3. A window read the wrong lines of the fill's log.** A real log says `alignment` and `gpu fold` twice, for
 the small pass that measures the lens's colour and then for the merge. The first was read. Now only what
@@ -153,13 +159,42 @@ of a colour correction not applied; for these a line of a real log was changed t
 - how well the planes are placed. 84 of 84 logs of real renders say "held-out err: NOT MEASURED", because the
   solve on what is in focus does not measure it. The bench does not call that a refusal. The sentence
   "could not certify itself" is told, but the pyramid merge never says it (by reading);
-- what a step after the merge did, such as a restoration that was skipped: a window ends at the merge;
+- what a step after the merge did, unless its line says NOT APPLIED. A restoration that was skipped says so and is told,
+  though the window ends before it. This line said the opposite until the help's tests ran on the made beetle;
 - anything of a window that was filled by hand, without `window(...)`: it says "not known".
 
 **Small ones.** `.moved` and `.clamped_to`; "a flat fill" is gone from the words; `lost` tells which planes
 could not be placed (`.unplaced`), and its page says that beside a glint a false "in the shots only" can
 turn to "in both" with the right planes. **39 faults** were put into a copy of the code one at a time, and a
 test caught each.
+
+## The pages of the help
+
+Step M0 came to main after this round, so the round's calls got their pages when main was merged in.
+
+| Page | Why it is a call |
+| --- | --- |
+| `along`, `lost` | they were calls |
+| `why(w, x, y)`, `written_by(a)`, `refused(w)` | new names for `w.why(x, y)`, `a.written_by` and `w.refused`, which stay. The help holds a page, a search and a line on the first screen for calls only, and these are what one looks for first |
+
+`window`'s page says what `.refused` gives, that it is None for a window filled before it existed, and that a switch
+which the engine does not know is passed on without a word (MEASURED: `STREHL_NONSENSE` in a fill is named nowhere).
+
+**The help's tests found a false sentence of mine.** Page, manual and this record said that `w.refused` cannot know
+what a step after the merge did. On the made beetle it tells that the restoration was not applied, which is such a step.
+The words were mended, not the code: a step that says NOT APPLIED is told, any other is not.
+
+`written_by` and `why` differ at one kind of pixel: planes might be chosen, and none had any weight. `why` calls it
+the average; `written_by`, which has no weights from the card, calls it the weights. Its page says so.
+
+| Check on the merged tree, with a program built from it | Result |
+| --- | --- |
+| `python -B scripts/test-help.py`, `BENCH_PROGRAM` set, under the lock | 38 tests, OK, none skipped. Five new ones hold the five pages against the engine; 15 of 15 new wishes lead to their call |
+| `python -B scripts/test-bench.py`, `test-bench-lost.py`, `test-shelf.py` | 22, 10 and 64 tests, OK |
+| 39 faults, one at a time in a copy | 39 caught |
+| `python scripts/shelf.py --check`; `python -I experiments/agent-toolbox-4/final/check.py .` | sound; every file ok |
+
+The pages are not yet read by another reader. The engine's own test suite was not run again after this merge.
 
 ## A finding about the product, not mended here
 
@@ -216,8 +251,9 @@ pixels, some of them true. It says where to look, and no more.
 | `lost(at='grid')`, a list for the whole picture | not built, and refused by name | It would decode every shot whole. The design's table of ports puts it at S4 |
 | "each depth at which the place is sharp" | `.sharp` | as written |
 | nothing | `.holes`, spots inside a place that the master lost | A place of 200 pixels round a lost pit reads "in both", because the skin round it is good |
-| `look(w.planes, along=)` | `along(planes, line)` in a file of its own | `look` is step P1's file. It can hand `along=` on in two lines. It is exported so that it can be used before that, and needs no page of its own once `look` has it |
+| `look(w.planes, along=)` | `along(planes, line)` in a file of its own | `look` is step P1's file. It can hand `along=` on in two lines. It is exported, with a page, so that it can be used before that |
 | `.written_by` | the same, folded again when first asked | The engine need not learn a new output |
+| `w.why(x, y)`, `.written_by` | also `why(w, x, y)`, `written_by(a)`, `refused(w)` | so that each has a page; see The pages of the help |
 | `w.why` "to your last layer" | to the merge's clamp, and it says that the rest is not told | The later steps come with S4 |
 
 New engine command: `strehl shots`, hidden. It is read by `lost` alone.
