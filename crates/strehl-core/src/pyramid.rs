@@ -77,12 +77,15 @@ use rayon::prelude::*;
 mod depth_guide;
 #[path = "pyramid-observer.rs"]
 mod observer;
+#[path = "pyramid-pit-floors.rs"]
+mod pit_floors;
 #[path = "pyramid-relative-evidence.rs"]
 mod relative_evidence;
 #[path = "pyramid-window.rs"]
 mod window;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
+pub use pit_floors::{Mended, PITS_ENV, PitRead, PlaneIn, pits_default};
 pub use relative_evidence::{
     COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, COARSE_EVIDENCE_FINEST_ENV,
     RelativeEvidence, coarse_evidence_default,
@@ -1572,6 +1575,7 @@ pub fn check_environment() -> Result<(), String> {
     ensemble_gate_from(var(ENSEMBLE_ENV))?;
     platform_weight_math_from(var(WEIGHT_MATH_ENV))?;
     relative_evidence::coarse_evidence_check()?;
+    pit_floors::pits_from(var(PITS_ENV))?;
     Ok(())
 }
 

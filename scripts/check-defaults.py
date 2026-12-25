@@ -5241,6 +5241,23 @@ REGISTRY: dict[str, Declared] = {
             "choose at the second finest size as well."
         ),
     ),
+    "STREHL_PYRAMID_PITS": Declared(
+        kind="control",
+        default="off",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid-pit-floors.rs pits_from() (PITS_ENV): unset or `off` is false; "
+            "`two-reads` is true; anything else is an error exit via pyramid::check_environment(). "
+            "Asked only by strehl window (window.rs run_window()); strehl stack and strehl session "
+            "refuse it (window.rs pits_only_here())."
+        ),
+        note=(
+            "An experiment (experiments/quality-fixes-2026-12-18/qf-pitfit.md): the fine sizes are "
+            "merged a second time by how well each plane fits the first picture. It needs "
+            "STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast and folds on the processor only."
+        ),
+    ),
     "STREHL_PYRAMID_SIGNIFICANCE": Declared(
         kind="control",
         default="off (0.0: the shipping merge, byte for byte)",

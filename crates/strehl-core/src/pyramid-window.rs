@@ -125,7 +125,7 @@ impl Watch {
 }
 
 /// The part of its weight a plane of evidence `e` keeps under `gains`.
-fn kept_share(gains: &[f32; SLOTS], greatest: f32, e: f32) -> f32 {
+pub(super) fn kept_share(gains: &[f32; SLOTS], greatest: f32, e: f32) -> f32 {
     let top = slots::top_node(greatest);
     let (n, share) = slots::split(e.max(slots::LEAST_EVIDENCE));
     (1.0 - share) * gains[slots::slot_of(n, top)] + share * gains[slots::slot_of(n + 1, top)]

@@ -137,6 +137,10 @@ fn values_are_checked_and_marked() {
     assert_eq!(from.marks("1"), ["NOT CLEARED", "NOT TIMED"]);
     assert_eq!(from.marks("2"), ["default"]);
     assert!(from.takes("3").is_err() && from.takes("0").is_err());
+    let pits = check("pits", "two-reads", Stage::Merge).unwrap();
+    assert_eq!(pits.name, strehl_core::pyramid::PITS_ENV);
+    assert_eq!(pits.marks("two-reads"), ["NOT CLEARED", "NOT TIMED"]);
+    assert_eq!(pits.marks("off"), ["default"]);
     assert_eq!(find("pixel_shift").unwrap().marks("remosaic"), ["default"]);
     let core = find("glint_layer_core").unwrap();
     assert_eq!(core.marks("8.0"), ["default"]);

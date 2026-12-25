@@ -655,6 +655,9 @@ const RENDER_ENV: &[&str] = &[
     "STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST",
     // The finest level it acts on, refused without it.
     "STREHL_PYRAMID_COARSE_EVIDENCE_FINEST",
+    // The second read of the fine sizes (2026-12-25), off by default; a whole
+    // render refuses it.
+    "STREHL_PYRAMID_PITS",
     // Per-capture lateral-CA refinement (2026-11-03), OFF by default: a
     // preview pass plus a refined render, so a different image.
     "STREHL_REFINE_CA",

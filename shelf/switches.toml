@@ -891,6 +891,18 @@ owed = ["a whole render with its memory, on a dragonfly and a close weevil too, 
 source = "experiments/quality-fixes-2026-12-18/reviews/qf-hazefine.md, verdict and changes 1 and 4"
 record = "experiments/quality-fixes-2026-12-18/qf-hazefine.md"
 
+[STREHL_PYRAMID_PITS]
+what = "Merges the fine sizes once more by how well each plane fits the first picture: mends flat pit floors. One kept place, on the processor."
+word = "pits"
+stage = "merge"
+values = ["off", "two-reads"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["a fold on the card, and with it any whole render", "its noise numbers from the engine's own model", "a subject that nothing was tuned on", "the owner's look", "all that the haze rule owes"]
+source = "experiments/quality-fixes-2026-12-18/reviews/qf-pitdiscs.md, round 3, verdict"
+record = "experiments/quality-fixes-2026-12-18/qf-pitfit.md"
+
 [STREHL_PYRAMID_ENSEMBLE]
 what = "Averages where no plane of the stack shows a signal."
 stage = "merge"

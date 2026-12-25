@@ -21,7 +21,7 @@ use super::*;
 use serde_json::{Value, json};
 use std::io::Write as _;
 use std::sync::Mutex;
-use strehl_core::pyramid::{EnsembleThresholds, Watch};
+use strehl_core::pyramid::{EnsembleThresholds, PITS_ENV, PitRead, PlaneIn, Watch, pits_default};
 
 /// The kept rectangle's corner is a multiple of this, in merge samples: eight
 /// sizes are seven halvings.
@@ -55,7 +55,7 @@ pub(crate) const QUIET: [&str; 9] = [
 
 /// The switches a kept window can be folded under: all that act between the
 /// placed planes and the merged ones.
-pub(crate) const FOLDABLE: [&str; 16] = [
+pub(crate) const FOLDABLE: [&str; 17] = [
     "STREHL_BAND_NOISE_SCALE",
     "STREHL_ENERGY_LOO",
     "STREHL_ENSEMBLE_N_REF",
@@ -68,6 +68,7 @@ pub(crate) const FOLDABLE: [&str; 16] = [
     strehl_core::pyramid::COARSE_EVIDENCE_FINEST_ENV,
     strehl_core::pyramid::ENSEMBLE_ENV,
     strehl_core::pyramid::MEAN_COARSE_ENV,
+    PITS_ENV,
     strehl_core::pyramid::POOLED_EVIDENCE_ENV,
     strehl_core::pyramid::POOLED_EVIDENCE_RATIO_ENV,
     strehl_core::pyramid::SIGNIFICANCE_ENV,
@@ -594,6 +595,22 @@ enum LeaveOut {
     Pieces,
 }
 
+/// The second read of `STREHL_PYRAMID_PITS`.
+#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum Pits {
+    #[value(skip)]
+    AsAsked,
+    /// Its sums in 64 bits.
+    #[value(name = "sums-64")]
+    Sums64,
+    /// Each plane let in by the evidence and the light of the plane
+    /// [`PLACEBO_ON`] on: it must mend nothing.
+    Placebo,
+}
+
+/// The step of the placebo that the review of the form ran in its replay.
+const PLACEBO_ON: usize = 24;
+
 /// Merge one place of a stack again, from a window `strehl stack --keep-window`
 /// kept. A bench instrument for finding faults in the merge: no promise is made
 /// about its speed, and nothing in the desktop uses it.
@@ -624,6 +641,9 @@ pub(crate) struct WindowArgs {
     /// Check only: leave out one thing the window carries over.
     #[arg(long, value_enum, hide = true)]
     leave_out: Option<LeaveOut>,
+    /// Check only: do the second read of STREHL_PYRAMID_PITS otherwise.
+    #[arg(long, value_enum, hide = true)]
+    pits_check: Option<Pits>,
     /// The folder the result is written to.
     #[arg(long)]
     out: PathBuf,
@@ -973,7 +993,7 @@ impl Kept {
     /// The fold of the whole render, over the kept planes: the same worker, the
     /// same pieces in the same order, the same finish but for the thresholds,
     /// which are the whole render's.
-    fn fold(&mut self, card: bool, winner: bool) -> Result<Folded> {
+    fn fold(&mut self, card: bool, winner: bool, pits: Option<Pits>) -> Result<Folded> {
         let g = self.geometry();
         let domain = PyramidDomain::whole(g);
         let planes = colour_carry::band_planes();
@@ -1043,9 +1063,15 @@ impl Kept {
         }
         merge.carry_thresholds(self.thresholds.clone());
         let plan = merge.finish_plan();
-        let light = match device.as_mut() {
-            Some(dev) => device_finish(dev, 0, &plan)?,
-            None => merge.finish(&mut Workspace::new(merge.sizes())),
+        let mut mended = None;
+        let light = match (device.as_mut(), pits) {
+            (Some(dev), _) => device_finish(dev, 0, &plan)?,
+            (None, Some(pits)) => {
+                let (light, told) = self.read_again(&merge, &plan, &mut prep, pits)?;
+                mended = Some(told);
+                light
+            }
+            (None, None) => merge.finish(&mut Workspace::new(merge.sizes())),
         };
         let seconds = started.elapsed().as_secs_f64();
         if winner && ruled {
@@ -1070,10 +1096,68 @@ impl Kept {
             blends: plan.blends,
             sizes: merge.sizes().to_vec(),
             watch,
+            mended,
             seconds,
             reading,
         })
     }
+
+    /// The kept planes once more, for the merge of `STREHL_PYRAMID_PITS`: `merge`
+    /// holds them all from the first read.
+    fn read_again(
+        &mut self,
+        merge: &BandMerge,
+        plan: &strehl_core::pyramid::FinishPlan,
+        prep: &mut FramePrep,
+        pits: Pits,
+    ) -> Result<(Vec<Vec<f32>>, Mended)> {
+        let started = Instant::now();
+        let mut again = PitRead::new(merge, plan, pits == Pits::Sums64);
+        let held = again.held_bytes();
+        let mut judge = (pits == Pits::Placebo).then(|| self.prep());
+        for f in 0..self.frames.len() {
+            self.read(f, prep)?;
+            if let Some(other) = judge.as_mut() {
+                self.read((f + PLACEBO_ON) % self.frames.len(), other)?;
+            }
+            let planes = slices(prep);
+            match &judge {
+                Some(other) => {
+                    again.add_judged_by(plane_in(prep, &planes), plane_in(other, &slices(other)));
+                }
+                None => again.add(plane_in(prep, &planes)),
+            }
+        }
+        let done = again.finish();
+        let told = Mended {
+            mask: done.mask,
+            held,
+            seconds: started.elapsed().as_secs_f64(),
+        };
+        Ok((done.light, told))
+    }
+}
+
+fn slices(p: &FramePrep) -> Vec<&[f32]> {
+    p.planes.iter().map(Vec::as_slice).collect()
+}
+
+fn plane_in<'a>(p: &'a FramePrep, planes: &'a [&'a [f32]]) -> PlaneIn<'a> {
+    PlaneIn {
+        planes,
+        luma: &p.luma,
+        variance: &p.var,
+        beta: (!p.beta.is_empty()).then_some(p.beta.as_slice()),
+    }
+}
+
+/// What the second read says of itself.
+struct Mended {
+    /// Where its fine sizes stand in the picture, 0 to 1.
+    mask: Vec<f32>,
+    /// Bytes it held beside the scratch of one plane.
+    held: usize,
+    seconds: f64,
 }
 
 struct Folded {
@@ -1083,6 +1167,7 @@ struct Folded {
     blends: Vec<Option<Vec<f32>>>,
     sizes: Vec<LevelSize>,
     watch: Option<Box<Watch>>,
+    mended: Option<Mended>,
     /// The fold with its reading, and the reading alone.
     seconds: f64,
     reading: f64,
@@ -1112,12 +1197,31 @@ impl Folded {
                 write(format!("share-{k}.f32"), &bytes(&share, f32::to_le_bytes))?;
             }
         }
-        Ok(json!({
+        let mut said = json!({
             "seconds": self.seconds,
             "seconds_reading": self.reading,
             "judged": self.blends.iter().map(Option::is_some).collect::<Vec<_>>(),
             "winner": self.watch.is_some(),
-        }))
+        });
+        if let Some(Mended {
+            mask,
+            held,
+            seconds,
+        }) = &self.mended
+        {
+            write(format!("pits-{name}.f32"), &bytes(mask, f32::to_le_bytes))?;
+            let share = |from: f32| {
+                let over = mask.iter().filter(|m| **m > 0.0 && **m >= from).count();
+                over as f64 / mask.len() as f64
+            };
+            said["pits"] = json!({
+                "acts": share(0.0),
+                "acts_wholly": share(0.99),
+                "held_bytes": held,
+                "seconds_second_read": seconds,
+            });
+        }
+        Ok(said)
     }
 }
 
@@ -1139,6 +1243,33 @@ fn another_build(head: &Value, running: Option<&str>, named: Option<&str>) -> Re
     Ok(another)
 }
 
+/// Stop a command that folds a whole stack (`folds`) and was asked for the second
+/// read of `STREHL_PYRAMID_PITS`, before it reads a shot: only [`run_window`] has it.
+pub(crate) fn pits_only_here(folds: bool) -> Result<()> {
+    ensure!(
+        !folds || !pits_default(),
+        "{PITS_ENV}=two-reads is not possible here: only `strehl window` reads a stack's planes \
+         twice so far. Fold one kept place with it, or unset it"
+    );
+    Ok(())
+}
+
+/// Why this window cannot be read twice as `STREHL_PYRAMID_PITS` asks: nothing is
+/// ignored in silence.
+fn pits_preflight(args: &WindowArgs, cfg: MergeConfig, planes: usize) -> Result<()> {
+    let why = if args.on != On::Processor {
+        Some("only the processor's fold has it so far: add --on processor")
+    } else if args.winner {
+        Some("--winner tells of the first read, and the picture would be the second's")
+    } else {
+        PitRead::refusal(cfg, planes, strehl_core::pyramid::site_lift_default())
+    };
+    match why {
+        Some(why) => bail!("{PITS_ENV}=two-reads is not possible here: {why}"),
+        None => Ok(()),
+    }
+}
+
 /// `strehl window`.
 pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
     let head = read_head(&args.kept)?;
@@ -1155,6 +1286,14 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         "--winner is written on the processor: use --on processor or --on both"
     );
     let mut kept = Kept::open(&args.kept, &head, args.leave_out)?;
+    let pits = pits_default().then(|| args.pits_check.unwrap_or(Pits::AsAsked));
+    if pits.is_some() {
+        pits_preflight(args, kept.cfg, kept.planes)?;
+    }
+    ensure!(
+        args.pits_check.is_none() || pits.is_some(),
+        "--pits-check needs --set {PITS_ENV}=two-reads"
+    );
     let _carry = colour_carry::for_kept(kept.planes)?;
     std::fs::create_dir_all(&args.out)?;
     let mut doc = json!({
@@ -1179,7 +1318,7 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         if args.on != On::Both && (args.on == On::Card) != card {
             continue;
         }
-        let folded = kept.fold(card, args.winner && !card)?;
+        let folded = kept.fold(card, args.winner && !card, pits)?;
         eprintln!(
             "folded          : {} planes on the {name} in {:.1} s, {:.1} s of it reading",
             kept.frames.len(),

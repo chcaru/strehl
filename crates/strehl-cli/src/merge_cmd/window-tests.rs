@@ -87,6 +87,47 @@ fn every_stage_is_a_switch_a_window_takes() {
     assert!(!FOLDABLE.iter().any(|n| QUIET.contains(n)));
 }
 
+/// The second read of the fine sizes says why it cannot be done, and what to do.
+#[test]
+fn the_second_read_is_refused_in_words() {
+    #[derive(clap::Parser)]
+    struct Line {
+        #[command(flatten)]
+        args: WindowArgs,
+    }
+    let args = |more: &[&str]| {
+        let line = ["window", "kept", "--out", "out"].iter().chain(more);
+        <Line as clap::Parser>::parse_from(line).args
+    };
+    let floor = MergeConfig {
+        relative_evidence: Some(strehl_core::pyramid::RelativeEvidence::with_floor()),
+        ..MergeConfig::default()
+    };
+    let here = ["--on", "processor"];
+    pits_preflight(&args(&here), floor, 12).unwrap();
+    for (line, cfg, planes, says) in [
+        (&[][..], floor, 12, "--on processor"),
+        (&["--on", "both"][..], floor, 12, "--on processor"),
+        (
+            &["--on", "processor", "--winner"][..],
+            floor,
+            12,
+            "--winner",
+        ),
+        (
+            &here[..],
+            MergeConfig::default(),
+            12,
+            "COARSE_EVIDENCE=relative-contrast",
+        ),
+        (&here[..], floor, 4, "four shots a plane"),
+    ] {
+        let why = pits_preflight(&args(line), cfg, planes).expect_err(says);
+        let why = why.to_string();
+        assert!(why.contains(says) && why.starts_with(PITS_ENV), "{why}");
+    }
+}
+
 /// Frame `j` of a made stack: texture in focus at a depth that runs across the
 /// picture, over a ground with a bright edge, whole numbers as a gather leaves.
 fn made(j: usize, w: usize, h: usize) -> Vec<Vec<f32>> {
@@ -313,7 +354,7 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     // The worst difference on the place asked for.
     let worst = |leave_out: Option<LeaveOut>| {
         let mut open = Kept::open(&kept, &head, leave_out).unwrap();
-        let folded = open.fold(false, true).unwrap();
+        let folded = open.fold(false, true, None).unwrap();
         let [dx, dy, fw, fh] = open.part;
         let mut worst = 0.0f32;
         for (a, b) in folded.light.iter().zip(&light) {
