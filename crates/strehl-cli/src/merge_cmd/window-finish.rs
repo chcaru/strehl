@@ -134,6 +134,9 @@ pub(in crate::merge_cmd) fn leave(shot: &Shot) {
 }
 
 /// The numbers of the whole picture and of the shot that finishing needs.
+///
+/// A record made by hand may say `null`, but may not leave out what would change the
+/// answer in silence: those fields are read by `Option::deserialize`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 struct Record {
     /// The window whose render measured this; `None` for numbers from elsewhere.
@@ -144,15 +147,19 @@ struct Record {
     /// What the render did besides, that a window cannot repeat.
     beyond: Option<String>,
     /// White balance, and the camera's matrix with where it was found.
+    #[serde(deserialize_with = "Option::deserialize")]
     gains: Option<[f32; 3]>,
+    #[serde(deserialize_with = "Option::deserialize")]
     matrix: Option<([[f32; 3]; 3], String)>,
     stops: f32,
     /// Where the shorter exposures clip, over the base's full scale.
+    #[serde(deserialize_with = "Option::deserialize")]
     ceiling: Option<f32>,
     ceilings: Vec<f32>,
     /// By colour, steps an electron and read noise in steps.
     noise: Option<[(f32, f32); 3]>,
     /// The subject's level in the glint layer; `None` where the render had no layer.
+    #[serde(deserialize_with = "Option::deserialize")]
     subject: Option<f32>,
     /// The restoration's kernels for red, green and blue, or that it did not run.
     restoration: Outcome,

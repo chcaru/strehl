@@ -871,6 +871,20 @@ fn a_finished_window_is_the_whole_renders_master() {
     std::fs::write(&file, changed.to_string()).unwrap();
     assert!(other("subject", &["--measured", &file.to_string_lossy()]) > 0);
 
+    // A record that lacks a number is refused by its name; one that says `null` is not.
+    let sound: Value = serde_json::from_str(&record).unwrap();
+    for name in ["gains", "matrix", "subject", "ceiling"] {
+        let mut lacks = sound.clone();
+        lacks.as_object_mut().unwrap().remove(name).unwrap();
+        std::fs::write(&file, lacks.to_string()).unwrap();
+        let handed = [&as_whole[..], &["--measured", &file.to_string_lossy()]].concat();
+        let said = finished(&stack, &format!("lacks-{name}"), &kept, &handed).expect_err(name);
+        assert!(said.contains(&format!("missing field `{name}`")), "{said}");
+        lacks[name] = Value::Null;
+        std::fs::write(&file, lacks.to_string()).unwrap();
+        finished(&stack, &format!("null-{name}"), &kept, &handed).unwrap();
+    }
+
     // Refused in words: a record changed on disk, one that is gone, a short array, a
     // switch of the measurement, and one of the layer without the finish.
     let short = stack.root.join("short.f32");
