@@ -1313,7 +1313,10 @@ fn upload_frames(
     if let Some(index) = up.copy.take() {
         lost::wait(device, Some(index), "GPU upload wait")?;
     }
-    if !up.mapped.load(std::sync::atomic::Ordering::Acquire) {
+    // The copy is done, but another thread's poll may have taken the callback
+    // that says so and not have run it yet: wait for that callback.
+    if group_check::settled(device, &up.mapped) != group_check::MAPPED {
+        lost::check("GPU upload")?;
         return Err("GPU upload buffer was not re-mapped".into());
     }
     // Mapped ranges start 8-byte aligned and span whole words: each
@@ -1344,7 +1347,8 @@ fn upload_frames(
     })?;
     lost::check("GPU upload")?;
     let size = (sources.len() * per) as u64;
-    up.mapped.store(false, std::sync::atomic::Ordering::Release);
+    up.mapped
+        .store(group_check::PENDING, std::sync::atomic::Ordering::Release);
     up.buffer.unmap();
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
         label: Some("fold-upload"),
@@ -1355,11 +1359,14 @@ fn upload_frames(
     up.buffer
         .slice(..)
         .map_async(wgpu::MapMode::Write, move |r| {
-            // A failed re-map (a lost device) leaves `mapped` false: the
-            // next upload returns an error instead of writing.
-            if r.is_ok() {
-                mapped.store(true, std::sync::atomic::Ordering::Release);
-            }
+            // After a failed re-map (a lost device) the next upload returns
+            // an error instead of writing.
+            let told = if r.is_ok() {
+                group_check::MAPPED
+            } else {
+                group_check::FAILED
+            };
+            mapped.store(told, std::sync::atomic::Ordering::Release);
         });
     up.copy = Some(index);
     Ok(())
@@ -1404,7 +1411,8 @@ struct UploadSlot {
     buffer: wgpu::Buffer,
     /// The copy out of it last submitted, after which it is re-mapped.
     copy: Option<wgpu::SubmissionIndex>,
-    mapped: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// What the last re-map's callback said (`group_check::MAPPED`).
+    mapped: std::sync::Arc<std::sync::atomic::AtomicU8>,
 }
 
 /// A frame uploaded by [`GpuFold::stage`]: where it lives and what the
@@ -2062,7 +2070,7 @@ impl GpuFold {
                     mapped_at_creation: true,
                 }),
                 copy: None,
-                mapped: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(group_check::MAPPED)),
             })
             .collect();
         self.comp_keys = [None, None];
@@ -2780,7 +2788,7 @@ impl GpuFold {
                     mapped_at_creation: true,
                 }),
                 copy: None,
-                mapped: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(group_check::MAPPED)),
             })
             .collect();
         self.rebind();
@@ -4349,7 +4357,9 @@ impl GpuFold {
                         mapped_at_creation: true,
                     }),
                     copy: None,
-                    mapped: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                    mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(
+                        group_check::MAPPED,
+                    )),
                 });
                 upload_frames(
                     &self.device,
@@ -4917,6 +4927,10 @@ impl GpuFold {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "upload-tests.rs"]
+mod upload_tests;
 
 #[cfg(test)]
 mod pinned_lift_tests {
