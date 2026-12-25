@@ -899,7 +899,7 @@ values = ["off", "two-reads"]
 default = "off"
 rung = "not-cleared"
 timed = false
-owed = ["a fold on the card", "a whole render of a real stack looked at", "its noise numbers from the engine's own model", "a subject that nothing was tuned on", "the owner's look", "all that the haze rule owes"]
+owed = ["a fold on the card", "a whole render of a real stack looked at", "an independent review of its last change (round 4)", "a subject that nothing was tuned on", "the owner's look", "all that the haze rule owes"]
 source = "experiments/quality-fixes-2026-12-18/reviews/qf-pitdiscs.md, round 3, verdict"
 record = "experiments/quality-fixes-2026-12-18/qf-pitfit.md"
 

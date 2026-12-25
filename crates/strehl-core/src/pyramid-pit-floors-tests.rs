@@ -121,8 +121,17 @@ fn first(stack: &[Made]) -> BandMerge {
     m
 }
 
+/// The planes' noise as [`plane`] made it: the model's, once over.
+fn seen(stack: &[Made]) -> Extremes {
+    let mut noise = Extremes::new(W * H, SiteNoise::BY_HAND);
+    for p in stack {
+        noise.see(&p.luma, &p.variance);
+    }
+    noise
+}
+
 fn second(m: &BandMerge, stack: &[Made], wide: bool, n: Numbers, other: usize) -> PitRead {
-    let mut read = PitRead::with_numbers(m.clone(), &m.finish_plan(), wide, None, n);
+    let mut read = PitRead::with_numbers(m.clone(), &m.finish_plan(), wide, seen(stack), n);
     for (j, p) in stack.iter().enumerate() {
         let (planes, luma, variance) = p.get();
         let of = |planes, luma, variance| PlaneIn {
@@ -182,7 +191,7 @@ fn merged() -> &'static (BandMerge, Vec<Vec<f32>>) {
 
 fn mended() -> &'static Mended {
     static MENDED: OnceLock<Mended> = OnceLock::new();
-    MENDED.get_or_init(|| second(&merged().0, stack(), false, Numbers::REVIEWED, 0).finish())
+    MENDED.get_or_init(|| second(&merged().0, stack(), false, Numbers::PAGE, 0).finish())
 }
 
 fn bits(planes: &[Vec<f32>]) -> Vec<Vec<u32>> {
@@ -256,7 +265,7 @@ fn what_it_cannot_follow_it_refuses() {
 #[test]
 fn the_levels_it_takes_over_are_todays() {
     let (m, light) = merged();
-    let mut read = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, None);
+    let mut read = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, seen(stack()));
     let mut again = vec![Vec::new(); 12];
     read.picture(None, |read, slots, mut sites| {
         read.clamp(slots, &mut sites);
@@ -279,22 +288,22 @@ fn letting_everybody_in_gives_todays_levels() {
         assert!(off.iter().all(|v| *v < 0.02), "{off:?}");
     }
     // The form itself is not today's: the figure can tell.
-    assert!(second(m, stack(), false, Numbers::REVIEWED, 0).from_today()[0] > 1.0);
+    assert!(second(m, stack(), false, Numbers::PAGE, 0).from_today()[0] > 1.0);
 }
 
-/// Given the planes' own noise, the range rule asks that: noise as the page has it
-/// gives the page's picture, and noise a thousandfold lets the form act nowhere.
+/// The range rule asks the model at each site's own light, times what the merge's
+/// noise was over it at the darkest and the brightest plane: at a thousandfold the
+/// form acts nowhere, and the read says that no plane has the model's noise.
 #[test]
-fn the_range_rule_can_ask_the_planes_own_noise() {
+fn the_range_rule_asks_the_noise_of_the_planes() {
     let (m, today) = merged();
-    let with = |variance: &dyn Fn(f32) -> f32| {
-        let mut noise = Extremes::new(W * H);
+    let with = |times: f32| {
+        let mut noise = Extremes::new(W * H, SiteNoise::BY_HAND);
         for p in stack() {
-            let (_, luma, _) = p.get();
-            let var: Vec<f32> = luma.iter().map(|l| variance(*l)).collect();
-            noise.see(luma, &var);
+            let variance: Vec<f32> = p.variance.iter().map(|v| times * v).collect();
+            noise.see(&p.luma, &variance);
         }
-        let mut read = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, Some(noise));
+        let mut read = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, noise);
         for p in stack() {
             let (planes, luma, variance) = p.get();
             read.add(PlaneIn {
@@ -304,16 +313,112 @@ fn the_range_rule_can_ask_the_planes_own_noise() {
                 beta: None,
             });
         }
-        read.finish()
+        (read.plain(), read.finish())
     };
     let share = |m: &[f32]| m.iter().sum::<f32>() / m.len() as f32;
-    let own = with(&|l| 0.5 * (1.8 + 0.4 * l.max(0.0)));
-    let [by_hand, own] = [&mended().mask, &own.mask].map(|m| share(m));
-    println!("mask, mean: {by_hand} by hand, {own} by the planes");
-    assert!(by_hand > 0.01 && (own - by_hand).abs() < 0.05 * by_hand);
-    let loud = with(&|l| 1e6 * (1.8 + 0.4 * l.max(0.0)));
+    let ((plain, least), own) = with(1.0);
+    assert!(plain == 1.0 && (least - 1.0).abs() < 1e-5);
+    assert!(share(&own.mask) > 0.01, "{}", share(&own.mask));
+    let ((plain, least), loud) = with(1e6);
+    assert!(plain == 0.0 && least > 9e5);
     assert!(share(&loud.mask) < 0.001);
     assert!(farthest(&loud.light, today) > 0.0);
+}
+
+/// The model's lines by colour: what the merge's own noise model says at a light,
+/// and half of green's for the luma.
+#[test]
+fn a_site_has_the_noise_of_its_colour() {
+    let levels = crate::noise::Levels {
+        black: 512.0,
+        white: 15360.0,
+    };
+    let plane = |gain_dn_per_e, read_noise_e| crate::noise::PlaneNoise {
+        gain_dn_per_e,
+        read_noise_e,
+        levels,
+    };
+    let planes = [
+        plane(0.3, 3.0),
+        plane(0.4, 3.3),
+        plane(0.5, 2.0),
+        plane(0.42, 3.4),
+    ];
+    let model = NoiseModel::new(planes, 100.0, crate::noise::Provenance::Profile);
+    let noise = SiteNoise::of(&model);
+    let near = |a: f32, b: f32| assert!((a / b - 1.0).abs() < 1e-5, "{a} {b}");
+    for v in [-5.0, 0.0, 80.0, 9000.0] {
+        near(noise.at(0, v), model.variance(CfaPlane::R, v));
+        near(noise.at(2, v), model.variance(CfaPlane::B, v));
+        near(noise.luma(v), model.green_luma_sigma(v).powi(2));
+    }
+}
+
+/// The floor fades: today's level stays where the best factor is 1e-12 or none,
+/// the form's stands from 1/1000 on, and between them each decade counts alike.
+#[test]
+fn todays_level_fades_out_with_the_best_factor() {
+    let stays = |best| Numbers::PAGE.todays_share(best);
+    assert_eq!([0.0, 1e-30, 1e-12].map(stays), [1.0; 3]);
+    assert_eq!([1e-3, 0.5, 1.0].map(stays), [0.0; 3]);
+    for (best, share) in [(1e-9, 2.0 / 3.0), (1e-6, 1.0 / 3.0), (1e-4, 1.0 / 9.0)] {
+        assert!((stays(best) - share).abs() < 1e-4, "{best}");
+    }
+}
+
+/// A plane without weight at a place does not vouch for it, however well it fits.
+#[test]
+fn only_a_plane_with_weight_vouches_for_a_place() {
+    let (m, _) = merged();
+    let mut read = second(m, &[], false, Numbers::PAGE, 0);
+    let p = &stack()[SHARP];
+    let (planes, luma, variance) = p.get();
+    read.look(PlaneIn {
+        planes: &planes,
+        luma,
+        variance,
+        beta: None,
+    });
+    read.factor[0].fill(0.5);
+    read.weight[0].fill(1.0);
+    read.weight[0][7] = 0.0;
+    read.take();
+    assert_eq!((read.best[0][6], read.best[0][7]), (0.5, 0.0));
+    assert_eq!(read.made(0, 4)[7], read.today[4].level(0)[7]);
+}
+
+/// The smooth part of a difference goes twice over, never past nothing and never
+/// where it has the other sign.
+#[test]
+fn a_smooth_difference_goes_and_a_fine_one_stays() {
+    let size = LevelSize {
+        width: 32,
+        height: 32,
+    };
+    let after = |f: &dyn Fn(usize, usize) -> f32| {
+        let mut level: Vec<f32> = (0..1024).map(|i| 5.0 + f(i % 32, i / 32)).collect();
+        let mut ws = Scratch {
+            two: vec![0.0; 1024 + 32],
+        };
+        Numbers::PAGE.fine_differences(&mut level, &[5.0; 1024], size, &mut ws);
+        level.iter().map(|v| v - 5.0).collect::<Vec<f32>>()
+    };
+    // The same everywhere: all of it goes, and no more.
+    assert!(after(&|_, _| -3.0).iter().all(|v| *v == 0.0));
+    // Turning its sign from sample to sample: smoothed there is nothing.
+    let comb = |x: usize, _: usize| if x.is_multiple_of(2) { 3.0 } else { -3.0 };
+    let held = after(&comb);
+    assert!((4..28).all(|x| (held[16 * 32 + x] - comb(x, 16)).abs() < 1e-4));
+    // One bright row beside nothing: beside it nothing is laid down.
+    let row = after(&|_, y| if y == 16 { 8.0 } else { 0.0 });
+    assert_eq!(row[14 * 32 + 9], 0.0);
+    assert_eq!(row[15 * 32 + 9], 0.0);
+    // Three eighths of the row lie in the row itself: twice that is taken.
+    assert!(
+        (row[16 * 32 + 9] - 2.0).abs() < 1e-4,
+        "{}",
+        row[16 * 32 + 9]
+    );
 }
 
 /// Today's merge writes the darkest plane over the whole floor, and half of its
@@ -328,7 +433,7 @@ fn a_made_pit_keeps_its_grain() {
         inside(PIT).filter(least).count() as f32 / 1296.0
     };
     let holds = |(strength, alike): (f64, f64)| (0.8..1.2).contains(&strength) && alike > 0.9;
-    let placebo = second(m, stack(), false, Numbers::REVIEWED, 5).finish();
+    let placebo = second(m, stack(), false, Numbers::PAGE, 5).finish();
     let [now, mend, other] = [today, &mended().light, &placebo.light]
         .map(|l| (written(l), against(&green(l), &truth, PIT)));
     println!("pit: today {now:.2?}, the form {mend:.2?}, the placebo {other:.2?}");
@@ -345,7 +450,7 @@ fn a_made_hair_stays_and_black_ground_does_not_move() {
     let (m, today) = merged();
     let everywhere = Numbers {
         range: (-2e9, -1e9),
-        ..Numbers::REVIEWED
+        ..Numbers::PAGE
     };
     let nothing_asked = Numbers {
         evidence: (1e-9, 1e-8),
@@ -379,7 +484,7 @@ fn a_made_hair_stays_and_black_ground_does_not_move() {
 
 #[test]
 fn sums_of_32_bits_are_enough() {
-    let wide = second(&merged().0, stack(), true, Numbers::REVIEWED, 0).finish();
+    let wide = second(&merged().0, stack(), true, Numbers::PAGE, 0).finish();
     let off = farthest(&wide.light, &mended().light);
     println!("32 bits against 64: {off} DN at most");
     assert!(off < 0.05, "{off}");

@@ -428,6 +428,12 @@ fn whole_is_window(name: &str, short: bool) -> String {
     );
     assert_eq!(differ, 0, "{most} DN");
     assert!(acts >= 0.001, "{acts}");
+    // The range rule stood on the camera's own noise at most places. At the others
+    // it stood on what a group rebuilt from shots that moved, or a short exposure
+    // fused in, costs over it: both routes took the same, or the light would differ.
+    let plain = told["processor"]["pits"]["noise_as_the_model"].as_f64();
+    println!("the model's own noise at {plain:?} of the darkest and brightest");
+    assert!((0.5..0.99).contains(&plain.unwrap()), "{plain:?}");
 
     // It can fail: today's merge of the same planes is another picture.
     let (today, _) = stack.fold("fold-today", &kept, &[HAZE]);

@@ -86,7 +86,7 @@ mod window;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
 pub use pit_floors::{
-    Extremes, Mended, PITS_ENV, PITS_NOISE_FROM_THE_ENGINE, PitMode, PitRead, PlaneIn, pits_default,
+    Extremes, Mended, PITS_ENV, PitMode, PitRead, PlaneIn, SiteNoise, pits_default,
 };
 pub use relative_evidence::{
     COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, COARSE_EVIDENCE_FINEST_ENV,

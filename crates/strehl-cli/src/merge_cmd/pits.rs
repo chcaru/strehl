@@ -7,7 +7,7 @@
 //! are refused, prepares every plane once more as that fold prepared it, and
 //! makes sure that it did: a plane that comes out otherwise stops the render.
 use super::*;
-use strehl_core::pyramid::{Extremes, FinishPlan, PITS_ENV, PITS_NOISE_FROM_THE_ENGINE, PitMode};
+use strehl_core::pyramid::{Extremes, FinishPlan, PITS_ENV, PitMode, SiteNoise};
 use strehl_core::pyramid::{
     Mended, PitRead, PlaneIn, SITE_LIFT_PLANES, pits_default, site_lift_default,
 };
@@ -110,23 +110,22 @@ pub(super) fn slices(planes: &[Vec<f32>]) -> Vec<&[f32]> {
 /// every bit that was folded.
 pub(super) struct Seen {
     planes: Vec<(usize, u64)>,
-    /// The noise of the darkest and the brightest plane, once the form asks it.
-    noise: Option<Extremes>,
+    /// The noise of the darkest and the brightest plane at each site.
+    noise: Extremes,
 }
 
 impl Seen {
-    pub(super) fn new(sites: usize) -> Self {
+    /// `noise` is the model the merge is given.
+    pub(super) fn new(sites: usize, noise: &NoiseModel) -> Self {
         Self {
             planes: Vec::new(),
-            noise: PITS_NOISE_FROM_THE_ENGINE.then(|| Extremes::new(sites)),
+            noise: Extremes::new(sites, SiteNoise::of(noise)),
         }
     }
 
     pub(super) fn note(&mut self, index: usize, plane: PlaneIn) {
         self.planes.push((index, number(plane)));
-        if let Some(noise) = self.noise.as_mut() {
-            noise.see(plane.luma, plane.variance);
-        }
+        self.noise.see(plane.luma, plane.variance);
     }
 }
 
@@ -196,9 +195,11 @@ impl<S: PyramidFrameSource> Shots<'_, S> {
         let mut again = PitRead::new(merge, plan, PitMode::Form, noise);
         eprintln!(
             "second read     : {} planes once more ({PITS_ENV}=two-reads, an experiment); {:.2} GB \
-             held beside the planes in work, the first read's sums are let go",
+             held beside the planes in work, the first read's sums are let go. {:.1} % of the \
+             darkest and brightest places have the noise of one plain exposure",
             seen.len(),
-            again.held_bytes() as f64 / 1e9
+            again.held_bytes() as f64 / 1e9,
+            100.0 * again.plain().0
         );
         // Two sets of slots: one is folded while the next planes are prepared.
         let half = (slots / 2).max(1);

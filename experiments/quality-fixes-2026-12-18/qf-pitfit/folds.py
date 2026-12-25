@@ -21,7 +21,10 @@ ARMS = dict(off=([], 'both'), relative=([HAZE + 'relative'], 'both'), today=(FLO
 ARMS['pits64'] = (ARMS['pits'][0], 'processor', '--pits-check', 'sums-64')
 ARMS['placebo'] = (ARMS['pits'][0], 'processor', '--pits-check', 'placebo')
 ARMS['noise'] = (ARMS['pits'][0], 'processor', '--pits-check', 'engine-noise')
+ARMS['hand'] = (ARMS['pits'][0], 'processor', '--pits-check', 'hand-noise')
 ARMS['neutral'] = (ARMS['pits'][0], 'processor', '--pits-check', 'neutral')
+# From round 4 on the form asks the camera's noise, which these windows' lists do not hold: whose it is. Programs before that do not know the word.
+CAMERA, OLDER = ['--camera', 'ILCE-7CR:100'], ('main', 'p1', 'p2', 'p3', 's1', 'c1', 's2')
 ENV = {'LOCALAPPDATA': str(G / 'local'), 'TEMP': str(G / 'tmp'), 'TMP': str(G / 'tmp'), 'STREHL_CACHE_DIR': str(G / 'cache'), 'STREHL_DECODE_THREADS': '4',
        'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'}
 
@@ -37,7 +40,7 @@ for job in sys.argv[1:]:
     at, d = G / 'judge/store' / w, G / 'folds' / ('%s-%s-%s' % (who, w, arm))
     shutil.rmtree(d, ignore_errors=True)
     line = [program, 'window', str(at), '--on', on[0] if on else usual, '--out', str(d), '--filled-by', json.load(open(at / 'window.json'))['build'],
-            *[q for s in sets for q in ('--set', s)], *more]
+            *[q for s in sets for q in ('--set', s)], *more, *(CAMERA if PITS + 'two-reads' in sets and arm != 'hand' and who not in OLDER else [])]
     seen = render.run(d.name, render.START_GB, line, env=ENV)
     a = json.load(open(d / 'fold.json')) if (d / 'fold.json').exists() else {}
     print(d.name, sha(pathlib.Path(program)), 'exit', seen['exit'], 'differ', (a.get('differ') or {}).get('values'), 'card', sha(d / 'light-card.f32'), 'processor',

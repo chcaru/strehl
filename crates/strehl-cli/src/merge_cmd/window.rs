@@ -23,7 +23,7 @@ use serde_json::{Value, json};
 use std::io::Write as _;
 use std::sync::Mutex;
 use strehl_core::pyramid::{EnsembleThresholds, PITS_ENV, PitRead, Watch, pits_default};
-use strehl_core::pyramid::{Extremes, PITS_NOISE_FROM_THE_ENGINE, PitMode};
+use strehl_core::pyramid::{Extremes, PitMode, SiteNoise};
 
 /// The kept rectangle's corner is a multiple of this, in merge samples: eight
 /// sizes are seven halvings.
@@ -195,6 +195,7 @@ pub(super) struct Pass<'a> {
     pub fit: Option<&'a align_cmd::CoverFit>,
     pub domain: PyramidDomain,
     pub levels: Levels,
+    pub noise: &'a NoiseModel,
     pub cfg: MergeConfig,
     pub per_chunk: usize,
     pub halves: bool,
@@ -270,6 +271,9 @@ pub(super) fn begin(pass: &Pass) -> Result<Option<Filling>> {
     let key = sha256(keyed.to_string().as_bytes());
     head["key"] = json!(key);
     head["place"] = json!(place);
+    // The camera's noise by colour, for the range rule of the second read. Outside
+    // the key: the shots named in it settle it.
+    head["noise"] = json!(SiteNoise::of(pass.noise).0);
     head["recipe"] = json!(merge_switches(&head));
     let kept = asked.store.join(&key[..24]);
     if kept.exists() {
@@ -613,9 +617,9 @@ enum Pits {
     /// Each plane let in by the evidence and the light of the plane
     /// [`PLACEBO_ON`] on: it must mend nothing.
     Placebo,
-    /// Its range rule by the noise the engine gave the planes ([`Extremes`]),
-    /// not by the numbers fitted by hand.
-    EngineNoise,
+    /// 1.8 + 0.4 v in place of the camera's noise model, as the reference arrays
+    /// of the form were made ([`SiteNoise::BY_HAND`]).
+    HandNoise,
     /// Every plane let in with a factor of 1: it must give today's levels back.
     Neutral,
 }
@@ -672,6 +676,10 @@ pub(crate) struct WindowArgs {
     /// Check only: do the second read of STREHL_PYRAMID_PITS otherwise.
     #[arg(long, value_enum, hide = true)]
     pits_check: Option<Pits>,
+    /// For the second read of a window that an older build filled, whose list does
+    /// not hold the noise of its camera: whose it is, and at which ISO.
+    #[arg(long, value_name = "MODEL:ISO", hide = true)]
+    camera: Option<String>,
     /// The folder the result is written to.
     #[arg(long)]
     out: PathBuf,
@@ -890,6 +898,32 @@ struct Kept {
     cfg: MergeConfig,
     halves: bool,
     thresholds: Vec<EnsembleThresholds>,
+    /// The noise of the camera by colour, if the window's list or the caller has it.
+    noise: Option<SiteNoise>,
+}
+
+/// The noise in a window's list, by colour.
+fn noise_in(head: &Value) -> Option<SiteNoise> {
+    let lines: [[f32; 2]; 3] = serde_json::from_value(head["noise"].clone()).ok()?;
+    Some(SiteNoise(lines))
+}
+
+/// The engine's own model of `MODEL:ISO`, for a window with these levels.
+fn noise_of(camera: &str, head: &Value) -> Result<SiteNoise> {
+    let of = |name: &str| head[name].as_f64().map(|v| v as f32);
+    let (model, iso) = camera
+        .rsplit_once(':')
+        .and_then(|(m, iso)| Some((m, iso.parse::<f32>().ok()?)))
+        .with_context(|| format!("--camera {camera:?} is not MODEL:ISO"))?;
+    let levels = of("black").zip(of("white"));
+    let (black, white) = levels.context("window.json lacks its levels")?;
+    let levels = Levels { black, white };
+    let model = strehl_core::profile::noise_model_for(model, Some(iso), levels);
+    ensure!(
+        model.provenance == strehl_core::noise::Provenance::Profile,
+        "--camera {camera}: the engine has no noise profile of that camera"
+    );
+    Ok(SiteNoise::of(&model))
 }
 
 impl Kept {
@@ -955,6 +989,7 @@ impl Kept {
             size,
             part: [cut, cut, size.0 - cut, size.1 - cut],
             planes: int(&head["planes"]).with_context(short)?,
+            noise: noise_in(head),
             frames,
             cfg,
             halves: head["halves"].as_bool().with_context(short)? && !one,
@@ -1049,8 +1084,12 @@ impl Kept {
         let mut watch = (winner && !ruled).then(|| Box::new(Watch::new(&worker.merge)));
         let mut prep = self.prep();
         let (mut merged, mut merged_alt) = (None, None);
-        let asks = pits.is_some_and(|p| p == Pits::EngineNoise || PITS_NOISE_FROM_THE_ENGINE);
-        let mut noise = asks.then(|| Extremes::new(g.pixels()));
+        let model = match pits {
+            Some(Pits::HandNoise) => Some(SiteNoise::BY_HAND),
+            Some(_) => Some(self.noise.context("a window without its camera's noise")?),
+            None => None,
+        };
+        let mut noise = model.map(|model| Extremes::new(g.pixels(), model));
         let started = Instant::now();
         let mut reading = 0.0;
         for f in 0..self.frames.len() {
@@ -1100,7 +1139,7 @@ impl Kept {
         let mut mended = None;
         let light = match (device.as_mut(), pits) {
             (Some(dev), _) => device_finish(dev, 0, &plan)?,
-            (None, Some(pits)) => {
+            (None, Some(pits)) if let Some(noise) = noise => {
                 // The first read's sums go before the second's are made.
                 drop(worker);
                 let nothing = BandMerge::new(1, 1, planes, MergeConfig::default());
@@ -1109,7 +1148,7 @@ impl Kept {
                 mended = Some(told);
                 light
             }
-            (None, None) => merge.finish(&mut Workspace::new(merge.sizes())),
+            (None, _) => merge.finish(&mut Workspace::new(merge.sizes())),
         };
         let seconds = started.elapsed().as_secs_f64();
         if winner && ruled {
@@ -1148,11 +1187,12 @@ impl Kept {
         plan: &strehl_core::pyramid::FinishPlan,
         prep: &mut FramePrep,
         pits: Pits,
-        noise: Option<Extremes>,
+        noise: Extremes,
     ) -> Result<(Vec<Vec<f32>>, Mended)> {
         let started = Instant::now();
         let mut again = PitRead::new(merge, plan, pits.mode(), noise);
         let held = again.held_bytes();
+        let plain = again.plain();
         let mut judge = (pits == Pits::Placebo).then(|| self.prep());
         for f in 0..self.frames.len() {
             self.read(f, prep)?;
@@ -1172,6 +1212,7 @@ impl Kept {
         let done = again.finish();
         let told = Mended {
             from_today,
+            plain,
             check: pits.check(),
             mask: done.mask,
             held,
@@ -1185,6 +1226,9 @@ impl Kept {
 struct Mended {
     /// By fine size, how far the new level lies from today's at most, in DN.
     from_today: [f32; 4],
+    /// The share of darkest and brightest planes that have the model's own noise,
+    /// and the least that one has over it.
+    plain: (f64, f32),
     /// The hidden check it is, or `None` for the form itself.
     check: Option<String>,
     /// Where its fine sizes stand in the picture, 0 to 1.
@@ -1239,6 +1283,7 @@ impl Folded {
         });
         if let Some(Mended {
             from_today,
+            plain,
             check,
             mask,
             held,
@@ -1253,6 +1298,8 @@ impl Folded {
             said["pits"] = json!({
                 "check": check,
                 "levels_from_today_dn": from_today,
+                "noise_as_the_model": plain.0,
+                "noise_over_the_model_least": plain.1,
                 "acts": share(0.0),
                 "acts_wholly": share(0.99),
                 "held_bytes": held,
@@ -1316,6 +1363,19 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
     let pits = pits_default().then(|| args.pits_check.unwrap_or(Pits::AsAsked));
     if pits.is_some() {
         pits_preflight(args, kept.cfg, kept.planes)?;
+        if let Some(camera) = &args.camera {
+            ensure!(
+                kept.noise.is_none(),
+                "--camera: this window names its camera's noise itself"
+            );
+            kept.noise = Some(noise_of(camera, &head)?);
+        }
+        ensure!(
+            kept.noise.is_some() || pits == Some(Pits::HandNoise),
+            "{PITS_ENV}=two-reads is not possible here: an older build filled this window, and its \
+             list does not hold the noise of its camera. Fill it again, or name the camera and its \
+             ISO, as in --camera ILCE-7CR:100"
+        );
     }
     ensure!(
         args.pits_check.is_none() || pits.is_some(),

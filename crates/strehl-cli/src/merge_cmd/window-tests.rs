@@ -389,6 +389,27 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     std::fs::remove_dir_all(kept.parent().unwrap()).unwrap();
 }
 
+/// The noise of a window's camera: kept in its list to the bit, or, for an older
+/// window, the engine's own model of the camera that the caller names.
+#[test]
+fn a_window_has_the_noise_of_its_camera() {
+    let levels = Levels {
+        black: 512.0,
+        white: 15360.0,
+    };
+    let model = strehl_core::profile::noise_model_for("ILCE-7CR", Some(100.0), levels);
+    let own = SiteNoise::of(&model);
+    let text = serde_json::to_vec(&json!({"noise": own.0})).unwrap();
+    assert_eq!(noise_in(&serde_json::from_slice(&text).unwrap()), Some(own));
+    let old = json!({"black": 512.0, "white": 15360.0});
+    assert_eq!(noise_in(&old), None);
+    assert_eq!(noise_of("ILCE-7CR:100", &old).unwrap(), own);
+    assert_ne!(noise_of("ILCE-7CR:400", &old).unwrap(), own);
+    for wrong in ["ILCE-7CR", "ILCE-7CR:low", "no such camera:100"] {
+        assert!(noise_of(wrong, &old).is_err(), "{wrong}");
+    }
+}
+
 /// A fold that ran a hidden check says which, so that a control is never taken for
 /// the form; the form's own fold names none.
 #[test]
@@ -403,6 +424,7 @@ fn a_fold_names_its_hidden_check() {
             watch: None,
             mended: Some(Mended {
                 from_today: [0.0; 4],
+                plain: (1.0, 1.0),
                 check: pits.check(),
                 mask: vec![0.0, 0.5, 1.0, 1.0],
                 held: 0,
@@ -416,7 +438,7 @@ fn a_fold_names_its_hidden_check() {
     assert_eq!(told(Pits::AsAsked), Value::Null);
     assert_eq!(told(Pits::Placebo), "placebo");
     assert_eq!(told(Pits::Sums64), "sums-64");
-    assert_eq!(told(Pits::EngineNoise), "engine-noise");
+    assert_eq!(told(Pits::HandNoise), "hand-noise");
     assert_eq!(told(Pits::Neutral), "neutral");
     std::fs::remove_dir_all(dir).unwrap();
 }
