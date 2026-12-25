@@ -1,0 +1,19 @@
+answers = "Lone bright or coloured dots that no other shot repeats."
+also = ["cosmic ray", "speck", "hot pixel"]
+kind = "tool"
+form = "recipe line"
+station = "stack"
+unsure = "Not timed: no default and no control."
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/quality-fixes-2026-12-18/qf-hotsites/scripts/strikes.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "nearly all of its marks were strikes"
+harmed = "it dented one bright scale"

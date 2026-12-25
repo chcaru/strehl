@@ -1,0 +1,55 @@
+// Replaces `level` of the fold (fold.wgsl): the vote of a plane at each size of detail.
+// The leading plane at 64 px, four places a word. Between places it is drawn as a straight line.
+var<private> NEAR: array<u32, @N@> = array<u32, @N@>(
+    @WORDS@);
+fn near_cell(x: u32, y: u32) -> f32 {
+    let i = min(y, @GH@u - 1u) * @GW@u + min(x, @GW@u - 1u);
+    return f32((NEAR[i / 4u] >> (8u * (i & 3u))) & 255u);
+}
+fn near_at(x: u32, y: u32, level: u32) -> f32 {
+    let fx = f32(x << level) * 0.03125;
+    let fy = f32(y << level) * 0.03125;
+    let x0 = u32(fx);
+    let y0 = u32(fy);
+    let tx = fx - f32(x0);
+    let ty = fy - f32(y0);
+    let a = near_cell(x0, y0);
+    let b = near_cell(x0, y0 + 1u);
+    let top = a + tx * (near_cell(x0 + 1u, y0) - a);
+    let low = b + tx * (near_cell(x0 + 1u, y0 + 1u) - b);
+    return top + ty * (low - top);
+}
+@compute @workgroup_size(256)
+fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.b.z) { return; }
+    let flags = p.b.w;
+    if ((flags & 4u) != 0u) {
+        work[p.b.y + i] = 0.0;
+        return;
+    }
+    let beta = p.f.x; let gate = p.f.y; let pw = p.f.z; let ratio = p.f.w;
+    let v = work[p.a.y + i];
+    let e = work[p.a.x + i];
+    let u = max(beta * max(v, 0.0), p.g.y);
+    var ev: f32;
+    if ((flags & 1u) != 0u) {
+        ev = div(e, u);
+    } else {
+        ev = ratio * work[p.b.x + i] + div(e, u);
+    }
+    work[p.a.w + i] = ev;
+    let eff = div(u * ev, p.g.x);
+    let fl = gate * beta * max(v, 0.0);
+    let excess = max(eff - fl, 0.0);
+    // p.d = (plane, level, width): a plane far from the leading one has no vote at the two finest sizes.
+    let far = p.d.y <= 1u && abs(f32(p.d.x) - near_at(i % p.d.z, i / p.d.z, p.d.y)) > @REACH@;
+    if (far) { work[p.b.y + i] = 0.0; } else { work[p.b.y + i] = select_weight(excess, fl, pw); }
+    if ((flags & 2u) != 0u) {
+        let z = div(e, max(beta * max(v, 0.0), p.g.y));
+        acc_st(p.c.x + i, max(acc_ld(p.c.x + i), z));
+        acc_st(p.c.y + i, acc_ld(p.c.y + i) + z);
+        acc_st(p.c.z + i, acc_ld(p.c.z + i) + work[p.a.z + i]);
+        acc_st(p.c.w + i, acc_ld(p.c.w + i) + e);
+    }
+}

@@ -1,0 +1,31 @@
+answers = "A crumb, a fibre or a scratch on the shell, covered with skin from beside it."
+also = ["clean", "spot", "retouch"]
+kind = "tool"
+form = "python"
+station = "picture"
+unsure = "It finds nothing by itself. A cut across the rim leaves a nick."
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/cyphogastra/code/clean.py"
+author = "own agent"
+first = "green scarab"
+
+[needs]
+places = ["strokes", "crumbs"]
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "carried"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+by = "another own agent"
