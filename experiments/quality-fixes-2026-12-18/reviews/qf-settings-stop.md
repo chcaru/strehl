@@ -137,6 +137,7 @@ window may ship as a stated limit only if no single Strehl can reach it, and not
 itself; a loss nobody can see must be named. **S4** a side file written before a refusal: work lost for good BLOCKS;
 put right by Read again or Undo, CAN WAIT. **S5** stuck with no way out inside or outside Strehl BLOCKS; a way out that
 the words do not give, CAN WAIT.
+
 **Verdict: one line still blocks, then fit to merge.** MEASURED with [`review-tests-2.rs`](qf-settings-stop/review-tests-2.rs)
 unless marked. The lane's and my earlier tests pass 3 of 3, the 635 neighbours 2 of 2. I started no desktop.
 - **BLOCKS (P8): "Retry saving" leaves a false line.** Press it while the file is locked, let go, move a slider: all is
@@ -152,9 +153,7 @@ unless marked. The lane's and my earlier tests pass 3 of 3, the 635 neighbours 2
 - **d. A side file before a refusal: CAN WAIT.** Read again shows the other's settings with my Relief; Undo brings all of mine back.
   Not in the record: side files have no last compare. Another window's Relief that landed during my save was lost in 541 and
   537 of 600 forced tries; the base has this too (DERIVED). Compare again in `SideSave::apply`.
-- **e. Not stuck for good: CAN WAIT.** Export works, the changes are offered again after a close, and the first edit after the file
-  is free saves. The words name the file and "another process", but not which, nor what to do.
-- **CAN WAIT:** Read again, then closing without Undo, loses the refused changes. A Relief file said to be "kept on disk as it
-  is" goes aside later without a word if anything was ever put aside there.
+- **e. Not stuck for good: CAN WAIT.** Export works, a close keeps the changes, the first edit once it is free saves. No word says what to do.
+- **CAN WAIT:** closing after Read again without Undo loses the refused changes; a Relief file "kept on disk as it is" may go aside unsaid.
 - **Owed before a package, in order:** round trip with a copy of the installed build; the four cases on the release build; the whole
   desktop test set; smoothness; the side files' compare; the queue's silent side files; the words.
