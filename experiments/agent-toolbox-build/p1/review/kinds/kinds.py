@@ -46,8 +46,8 @@ def fine_beside_form(a, s, rng):
 
 
 def comb_of_one_shot(a, s, rng):
-    """One of the four shots stood half a pixel aside: each second sample of green steps to and fro along edges."""
-    radius, much = (18, 26, 38)[s], (.45, .7, 1.)[s]
+    """One of the four shots stood about a pixel aside: each second sample of green steps to and fro along edges."""
+    radius, much = (18, 26, 38)[s], (.8, 1.1, 1.5)[s]
     y, x = np.mgrid[:a.shape[0], :a.shape[1]]
     sites = ((x + y) % 2 == rng.integers(2)) if rng.random() < .5 else (y % 2 == rng.integers(2))
     along = np.float32([[1, 0, much], [0, 1, 0]]) if rng.random() < .5 else np.float32([[1, 0, 0], [0, 1, much]])
