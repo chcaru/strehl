@@ -2112,26 +2112,29 @@ fn rel_add(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups
 }
 
 // The other half-stack's level, a copy of its region in work, joined to this
-// one's: a = (region, copy, n, terms). What would leave the other's window
-// goes through its tail, as raising it first would put it there.
+// one's: a = (region, copy, n, terms), b = (the first place copied, how many).
+// What would leave the other's window goes through its tail, as raising it
+// first would put it there.
 @compute @workgroup_size(256)
 fn rel_join(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
-    let i = gid(id, nwg);
+    let j = gid(id, nwg);
+    let m = p.b.y;
+    if (j >= m) { return; }
+    let i = p.b.x + j;
     let n = p.a.z;
-    if (i >= n) { return; }
     let at = p.a.x;
     let src = p.a.y;
     let terms = p.a.w;
     let had = max(rel[at + i], REL_LEAST);
-    let other = max(work[src + i], REL_LEAST);
+    let other = max(work[src + j], REL_LEAST);
     let greatest = max(had, other);
     rel_rise(at, n, terms, i, had, greatest);
     let theirs = rel_top(other);
     let top = rel_top(greatest);
     for (var term = 0u; term < terms; term = term + 1u) {
-        var tail = work[rel_sum(src, n, terms, REL_TAIL, term, i)];
+        var tail = work[rel_sum(src, m, terms, REL_TAIL, term, j)];
         for (var slot = 0u; slot < REL_LIVE; slot = slot + 1u) {
-            let o = work[rel_sum(src, n, terms, slot, term, i)];
+            let o = work[rel_sum(src, m, terms, slot, term, j)];
             if (rel_in_tail(rel_node_in(slot, theirs), top)) {
                 tail = tail + o;
             } else {

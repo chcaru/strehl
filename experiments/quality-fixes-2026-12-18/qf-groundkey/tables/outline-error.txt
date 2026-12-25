@@ -1,0 +1,35 @@
+dragonfly
+  drawn in by 0 px       lost 1.6540 % of the lit animal, worst square 4091
+  drawn in by 12 px      lost 1.6547 % of the lit animal, worst square 4091
+  drawn in by 24 px      lost 1.6670 % of the lit animal, worst square 4091
+  drawn in by 48 px      lost 1.6976 % of the lit animal, worst square 4091
+  depth, in by 16 px     lost 1.8650 % of the lit animal, worst square 4091
+                         2.74 % of this outline is outside mine ; 0.03 % of mine is outside it
+crossed
+  drawn in by 0 px       lost 0.1673 % of the lit animal, worst square 1707
+  drawn in by 12 px      lost 0.1371 % of the lit animal, worst square 1707
+  drawn in by 24 px      lost 0.1349 % of the lit animal, worst square 1707
+  drawn in by 48 px      lost 0.1419 % of the lit animal, worst square 1707
+  depth, in by 16 px     lost 0.7925 % of the lit animal, worst square 2952
+                         6.95 % of this outline is outside mine ; 0.04 % of mine is outside it
+sternocera
+  drawn in by 0 px       lost 0.0587 % of the lit animal, worst square 1241
+  drawn in by 12 px      lost 0.0585 % of the lit animal, worst square 1241
+  drawn in by 24 px      lost 0.0588 % of the lit animal, worst square 1241
+  drawn in by 48 px      lost 0.0592 % of the lit animal, worst square 1241
+  depth, in by 16 px     lost 0.0681 % of the lit animal, worst square 1241
+                         2.95 % of this outline is outside mine ; 0.06 % of mine is outside it
+  hand, in by 16 px      lost 0.0599 % of the lit animal, worst square 1241
+                         0.66 % of this outline is outside mine ; 0.64 % of mine is outside it
+scarab
+  drawn in by 0 px       lost 0.0184 % of the lit animal, worst square 488
+  drawn in by 12 px      lost 0.0089 % of the lit animal, worst square 463
+  drawn in by 24 px      lost 0.0083 % of the lit animal, worst square 463
+  drawn in by 48 px      lost 0.0068 % of the lit animal, worst square 303
+  depth, in by 16 px     lost 0.3453 % of the lit animal, worst square 3712
+                         10.02 % of this outline is outside mine ; 1.23 % of mine is outside it
+lanternfly
+  drawn in by 0 px       lost 0.0000 % of the lit animal, worst square 0
+  drawn in by 12 px      lost 0.0000 % of the lit animal, worst square 0
+  drawn in by 24 px      lost 0.0000 % of the lit animal, worst square 0
+  drawn in by 48 px      lost 0.0000 % of the lit animal, worst square 0

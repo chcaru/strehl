@@ -1,0 +1,1 @@
+dragonfly   lost 46.5237 % of the lit animal (14285482 px; as drawn 46.7655 %), left under 8 but not black 21.756 %, to 2 or less 61.717 %; worst 64 px square 4096 px at 5395,1327; animal 51.1 % of the frame, lit 99.8 % of it
