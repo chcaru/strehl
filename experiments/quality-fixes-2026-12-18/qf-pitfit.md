@@ -54,3 +54,16 @@ no haze rule, `relative`, `..._CONTRAST` and `..._FINEST=1` were never tried wit
 
 **Tests.** Unset is today, to the bit. With every number set so that it lets all planes in and acts everywhere, the second read gives today's levels again. A made pit is mended, a made hair stays, black ground stays.
 32 bits against 64.
+
+## 2. The line for the engine against the replay, fixed before any window was folded with the form
+
+The replay's arrays are the pit lane's (`G:\strehl-work\qf-pitdiscs\ref`). Its `today` stands 0.060, 0.159 and 0.095 DN from the engine's at 99 % of the values (beetle, scarab, dragonfly), and
+its own Q1 made in two ways differs by 0.23 and 0.50 DN at 99 % of the values that the form moves, by 38 DN at the farthest. Q3 cannot be held closer. So, 300 px and more inside the cut edges (684 on the dragonfly):
+
+- **A.** All values: 99 % within three times the replay's own distance at `today`: 0.18, 0.48, 0.29 DN.
+- **B.** Values that the form moves by over 0.5 DN: half within 0.02 DN, 99 % within 1.0 DN.
+- **C.** At most 1 value in 10,000 over 5 DN off.
+- **D.** The mask: 99 % within 0.05, its mean within 0.002.
+
+If one fails, the same form is built on the bench's own replay, which is the engine's to 0.001 DN, before anything is said of the engine. No number of the form is moved to pass.
+Inputs that must fail: today's picture, the placebo, and Q1, the form's nearest relative, where its array is still there.
