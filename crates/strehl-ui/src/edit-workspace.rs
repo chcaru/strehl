@@ -457,6 +457,7 @@ impl EditorState {
     pub fn flush(&mut self) -> anyhow::Result<()> {
         self.finish_history();
         let here = self.flush_here();
+        self.say_what_is_saved();
         self.wait_for_the_left()?;
         here
     }

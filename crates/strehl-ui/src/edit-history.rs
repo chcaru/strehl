@@ -119,6 +119,8 @@ enum Ask {
         unsaved: bool,
         answer: Sender<Left>,
     },
+    /// The program ends: say what the settings file holds.
+    SayWhatIsSaved(Sender<()>),
 }
 
 /// What became of a photograph that was left.
@@ -407,6 +409,11 @@ impl Worker {
                     unsaved,
                     answer,
                 }) => return self.leave(recipe, unsaved, &answer),
+                Ok(Ask::SayWhatIsSaved(answer)) => {
+                    self.say_what_is_saved();
+                    let _ = answer.send(());
+                    continue;
+                }
                 Ok(ask) => {
                     let went = self.answer(ask);
                     self.answered += 1;
@@ -473,6 +480,7 @@ impl Worker {
         } else {
             Ok(())
         };
+        self.say_what_is_saved();
         let refused = self.unheard.take();
         let _ = answer.send(Left {
             recipe,
@@ -484,7 +492,15 @@ impl Worker {
         }
     }
 
-    /// Write the settings and the line that says so, under the history's lock.
+    /// Without that line the next look still finds it out, unless a Strehl that
+    /// keeps no history was there first. So a fault here is none of the person's.
+    fn say_what_is_saved(&mut self) {
+        if let Some(history) = &mut self.history {
+            let _ = history.say_what_is_saved();
+        }
+    }
+
+    /// Write the settings under the history's lock, which remembers it.
     /// First what the writer is told, then what the history says.
     fn save_it(
         &mut self,
@@ -584,7 +600,10 @@ impl Worker {
         );
         let end = |h: &History| h.check(h.last()).map(str::to_owned);
         let before = self.history.as_ref().and_then(end);
-        self.history = History::open(&self.start.edits)?;
+        self.history = match &self.history {
+            Some(history) => history.read_again()?,
+            None => History::open(&self.start.edits)?,
+        };
         self.file = file;
         Ok(self
             .history
@@ -650,7 +669,9 @@ impl Worker {
         let seen = self.seen.clone();
         let (seen, seen_check) = seen.map_or((None, String::new()), |(n, c)| (Some(n), c));
         let done: Done = match ask {
-            Ask::Shown(_) | Ask::Back | Ask::Leave { .. } => return Ok(()),
+            Ask::Shown(_) | Ask::Back | Ask::Leave { .. } | Ask::SayWhatIsSaved(_) => {
+                return Ok(());
+            }
             Ask::Step {
                 mut after,
                 signer,
@@ -1186,6 +1207,15 @@ impl EditorState {
             }
         }
         failed.map_or(Ok(()), |why| Err(anyhow::anyhow!(why)))
+    }
+
+    /// The program ends, and the open photograph is saved.
+    pub(super) fn say_what_is_saved(&self) {
+        if let Some(open) = &self.history.open {
+            let (answer, said) = mpsc::channel();
+            let _ = open.ask.send(Ask::SayWhatIsSaved(answer));
+            let _ = said.recv_timeout(CLOSE_WAITS);
+        }
     }
 
     /// For the end of the program: the threads of photographs that were left.

@@ -67,7 +67,7 @@ setting, any timing.
 | `crates/strehl-ui/src/edit-history.rs` | the setting, the thread, what stands, the window's side |
 | `crates/strehl-ui/src/app-develop-history.rs` | the list of steps and what the history has to say |
 | `crates/strehl-ui/src/app-agent-history.rs` | an agent's command: signed, and told what came of it |
-| `scripts/test-history-file.py` | the second reader and writer, in plain Python |
+| `scripts/test-history-file.py` | the second reader and writer, in plain Python; `written-before.jsonl` here is its old file |
 | `scripts/check-history-smoothness.py` | the timing of rule 51, written and not run; its controls in `scripts/test-check-history-smoothness.py` |
 | `exercise.py`, `looks.py` (here) | a running desktop on a made photograph; its pictures |
 | `waits.py` (here) | does a frame stand still while another program holds the lock? |
@@ -208,7 +208,7 @@ with the setting off a drag is as it was. The plan:
 1. An agent's command runs as before, and what it changed is asked of the photograph's thread.
 2. Then the window goes back to what it showed. The step is shown when it stands, as one from the bench.
 3. So a hand that drags meanwhile makes the difference to what it saw, and signs nothing of the agent's.
-4. The request is kept, and each later frame looks whether its answer is there: done, or refused and why.
+4. The request is kept, and each later frame looks for its answer: done, or refused and why.
 5. After 10 s the agent is told that the file is busy. No frame waited with it.
 6. While one command waits, those that only read are answered. The others keep their order.
 7. An export waits in the same way until what stands is in the picture.
@@ -234,16 +234,60 @@ Three more tests hold what the going back could have broken: a refused command
 leaves nothing in the hand's next step, two commands keep their order and a region that one makes is
 selected when it stands, and edits that cannot be saved after leaving are kept.
 
+### B2: the file grows with the work
+
+**What a `saved` line is for.** A Strehl without a history writes only the settings file. To see what
+it changed, the next look has to know what lay there before. `saved` named those steps, after every
+save. The window saves after every edit, and each such line parted the ranges of the next one.
+
+**What replaces it.** The next step or undo says it, in one number: `pins: [[n, n]]`, the file held
+what stood after line `n`. A line `saved` is written when the photograph is left or the program ends,
+and when the window saves while a step of an agent's is not shown yet. And a range runs over lines that
+are no steps. So the form keeps its fields, and one of them says more: format 2, in part a's record.
+
+**If the program is stopped** before anything says what was saved: the next look compares the file with
+what stood after each of the last moves, back to the line that last spoke of it (64 at most). What
+matches was written from here. What does not is another Strehl's change, taken from where it changes
+least.
+
+**The line, fixed first:** 800 edits under 300 KB and under 1.2 lines an edit. MEASURED,
+`the_file_grows_with_the_work_and_not_with_its_square`, with the save after each edit:
+
+| 800 edits by | Lines | Bytes |
+| --- | --- | --- |
+| the person | 802 | 213,315 |
+| an agent through the bench, saved by the window | 803 | 210,411 |
+| both, one in ten taken back | 803 | 203,166 |
+
+Before: 1,601 lines and 3,521,526 bytes for the person's 800, by the same test on the code of before.
+In the suite the first two rows make 200 edits, since each edit reads the whole file.
+
+**A build of format 1 at such a file** (part a, and part b as it was merged first). It reads the old
+meaning: it takes the file for what the last `saved` line says, and would write the difference down as
+another hand's step. So each line that means more says `needs: 2`, which that build checks on every
+line, and it refuses: `a newer Strehl wrote line 2`. MEASURED with the program built before this change
+(`BENCH_HISTORY_BEFORE`, `ProgramOfBefore` in `scripts/test-history-file.py`): the history of 12 turns
+cut after each of its lines, with either state in the settings file that a stop could have left. It
+refuses 22 of 24 by name and adds nothing; the other two have one step and no word on the file, and it
+reads them right. **What fails it:** the same lines without `needs`: it takes the file for another
+hand's work, in silence. A window that has not looked at the file since others were there says `needs:
+2` without a number.
+
+**Both writers.** The plain Python of the cross test speaks of the settings file too, and each reads
+the other's (`test_a_move_speaks_of_the_settings_file`). `scripts/bench/history.py` asks the Rust
+program for all of this and changes nothing. `written-before.jsonl` is a file that part b wrote as it
+was merged first, in a running desktop on a made photograph: 45 lines with 91 ranges, read as before.
+
+**Known.** Three things have to come together: this desktop is stopped before it says what it saved,
+the installed one is opened next, and there a slider is put back to exactly what stood one step before.
+That is taken for an older save, and the step stands. After an orderly end it is found, as before.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
 
 - B1. Done in the second round.
-- B2. "The file grows with the square of the work. Each `saved` line names the steps in ranges, and
-  each such line parts the steps, so each is longer than the last." 100 edits make 79 KB, 800 make
-  3,438 KB, of which 3,251 KB are `saved` lines. "A person's own edits do it as well as an agent's.
-  Every step reads the whole file, so it feeds B1. In the running desktop 70 steps at a slower pace
-  gave 40 such lines, not 20." "The change: let a range run over lines that are no steps."
+- B2. Done in the second round.
 - B3. "A photograph that is merged again in its own place loses its history, and the window has no way
   back. It says to use the call `belongs`, which no button makes. Undo is the list of 64 from then on.
   For a person who renders again often, this is the usual case." "`copy_to` for a new render is not
@@ -291,6 +335,7 @@ export TEMP=<scratch>/tmp TMP=<scratch>/tmp            (make the folders)
 cargo build --locked -p strehl-edit --bin strehl-history
 cargo build --locked -p strehl-ui --bins
 BENCH_HISTORY=<strehl-history> python scripts/test-history-file.py
+   (and BENCH_HISTORY_BEFORE=<one of format 1>, built from main 8662729ab)
 cargo test --locked -p strehl-ui --bins -- edit_history
 python scripts/test-check-history-smoothness.py --program <strehl-history>
 python experiments/agent-toolbox-build/p2b/exercise.py <strehl-ui> <strehl-history> <fresh folder>

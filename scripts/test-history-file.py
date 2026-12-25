@@ -3,7 +3,8 @@ built strehl-history. The desktop and the bench use one model, in Rust. Here is 
 this test, written from the form of a line in experiments/agent-toolbox-build/p2a/README.md. So a change of the form
 that both sides of one model would share is found. Python and Rust add to one file in turn, and must agree on every
 setting, byte for byte in JSON text with sorted names: the settings file and its four side files in one, as the export
-reads them. `python scripts/test-history-file.py add <edits> <slider> <n>` is one of the programs of the last check.
+reads them. With BENCH_HISTORY_BEFORE naming a strehl-history of format 1, as part a and part b first had it, the
+last class shows that it refuses what it would read wrong. `python scripts/test-history-file.py add <edits> <slider> <n>` is one of the programs of the last check.
 """
 import copy
 import hashlib
@@ -104,6 +105,29 @@ def lay(lines):
     return whole | {what: [item for _, item in items] for what, items in lists.items() if items or what == 'regions'}
 
 
+def said(lines):
+    """The settings that the file beside the history held, by the last line that speaks of it."""
+    for line in reversed(lines):
+        pins, another = line.get('pins'), line['by'] == {'kind': 'program', 'name': 'a build without a history'}
+        if line['do'] == 'saved' or (line['do'] == 'step' and another):
+            inside = [one for one in lines if one['do'] == 'step' and any(a <= one['n'] <= b for a, b in pins or [])]
+            return lay([lines[0], *inside, *([line] if another else [])])
+        if line['do'] in ('step', 'undo') and pins:
+            return lay(lines[:pins[0][1] + 1])
+    return lay(lines[:1])
+
+
+def spoken(edits, lines):
+    """What a step or an undo has to say of the settings file, for whoever wrote it said nothing: format 2."""
+    there = bytes_of(json.loads(edits.read_text('utf-8')))
+    if there == bytes_of(said(lines)):
+        return {}
+    for n in reversed(range(len(lines))):
+        if bytes_of(lay(lines[:n + 1])) == there:
+            return {'needs': 2, 'pins': [[n, n]]}
+    raise AssertionError('another Strehl was there')
+
+
 def bytes_of(settings):
     return json.dumps(settings, sort_keys=True, separators=(',', ':')).encode('utf-8')
 
@@ -147,9 +171,9 @@ def add(path, do, by=None, made=None, **rest):
     return line['n']
 
 
-def slide(path, slider, value):
+def slide(path, slider, value, edits=None):
     def change(lines):
-        return {'changes': [{'at': f'/global/{slider}', 'was': lay(lines)['global'][slider], 'now': value}]}
+        return (spoken(edits, lines) if edits else {}) | {'changes': [{'at': f'/global/{slider}', 'was': lay(lines)['global'][slider], 'now': value}]}
     return add(path, 'step', kind='settings', marks=['toned'], made=change)
 
 
@@ -172,7 +196,7 @@ def rust_step(edits, person=False, **sliders):
     return rust(edits, 'step', person, settings=whole, **seen)
 
 
-class TwoWriters(unittest.TestCase):
+class Room(unittest.TestCase):
     def setUp(self):
         room = tempfile.TemporaryDirectory()
         self.addCleanup(room.cleanup)
@@ -180,15 +204,28 @@ class TwoWriters(unittest.TestCase):
         self.edits, self.path = self.folder / 'made.strehl-edits.json', self.folder / 'made.strehl-history.jsonl'
         self.edits.write_text(json.dumps(PLAIN | {'regions': [SHELL]}), 'utf-8')
 
-    def agree(self):
+    def agree(self, noticed=()):
         """Both read the same lines and give the same settings, to the byte."""
         lines = read(self.path.read_text('utf-8'))
         got = rust(self.edits, 'settings')
         self.assertEqual((got['last'], got['check'], got['noticed'], got['read_only']),
-                         (lines[-1]['n'], lines[-1]['check'], [], None))
+                         (lines[-1]['n'], lines[-1]['check'], list(noticed), None))
         self.assertEqual(bytes_of(lay(lines)), bytes_of(got['settings']))
         return lines
 
+    def turns(self, n=12):
+        """Rust and Python in turns; after each the settings file is written and nobody says so, as a window does."""
+        for i in range(n):
+            if i % 5 == 4:
+                rust(self.edits, 'undo', person=True)
+            elif i % 2:
+                slide(self.path, 'tint', i / 2, self.edits)
+            else:
+                rust_step(self.edits, person=True, contrast=1.0 + i)
+            self.edits.write_text(json.dumps(rust(self.edits, 'settings')['settings']), 'utf-8')
+
+
+class TwoWriters(Room):
     def test_in_turns(self):
         """Rust begins, then each adds what the other must read: sliders, a region's slider, a cover, an undo, an undo
         of an undo, a region taken away, an order."""
@@ -271,6 +308,30 @@ class TwoWriters(unittest.TestCase):
         add(self.path, 'step', kind='settings', changes=[{'at': '/global/clarity', 'was': 0.0, 'now': 5.0}])
         self.assertIn('line 2 sets something that this Strehl does not know', rust(self.edits, 'begin')['refused'])
 
+    def test_a_move_speaks_of_the_settings_file(self):
+        """Format 2: no line for a save. Each writer's next move says what the file held, and the other reads it."""
+        self.turns()
+        lines = self.agree()
+        self.assertEqual(len(lines), 13, 'a line for each move and none for a save')
+        self.assertEqual({line['do'] for line in lines[1:]}, {'step', 'undo'})
+        for i, line in enumerate(lines[2:], 2):
+            self.assertEqual((line['pins'], line['needs']), ([[i - 1, i - 1]], 2))
+            self.assertEqual(bytes_of(said(lines[:i + 1])), bytes_of(lay(lines[:i])))
+
+    def test_a_file_of_before(self):
+        """Lines as format 1 wrote them in a running desktop, with 'saved' lines and their many ranges: read, and
+        gone on with. The settings file is what the last such line says."""
+        old = pathlib.Path(__file__).parents[1] / 'experiments/agent-toolbox-build/p2b/written-before.jsonl'
+        self.path.write_bytes(old.read_bytes())
+        lines = read(old.read_text('utf-8'))
+        self.assertGreater(sum(len(line.get('pins', [])) for line in lines), 60)
+        self.edits.write_text(json.dumps(said(lines)), 'utf-8')
+        alone = ['result.tiff, the photograph it belongs to, is not beside it']
+        self.assertEqual(self.agree(alone), lines)
+        self.assertEqual(rust_step(self.edits, person=True, tint=3.25)['found'], None)
+        last = self.agree(alone)[-1]
+        self.assertEqual((last['do'], 'pins' in last, 'needs' in last), ('step', False, False))
+
     def test_both_at_once(self):
         """Two programs of each kind add at the same time, and no line is lost or doubled."""
         rust_step(self.edits, exposure=-0.25)
@@ -281,6 +342,53 @@ class TwoWriters(unittest.TestCase):
         self.assertEqual(len(lines), 2 + 4 * n)
         self.assertEqual(lay(lines)['global'] | {}, PLAIN['global'] | {
             'exposure': -0.25, 'contrast': n / 2, 'shadows': n / 2, 'tint': n / 2, 'whites': n / 2})
+
+
+@unittest.skipUnless(os.environ.get('BENCH_HISTORY_BEFORE'), 'BENCH_HISTORY_BEFORE names no program of format 1')
+class ProgramOfBefore(Room):
+    """A build of part a, or of part b as it was merged first, at a file of format 2."""
+
+    def older(self, call, **ask):
+        now = os.environ['BENCH_HISTORY']
+        os.environ['BENCH_HISTORY'] = os.environ['BENCH_HISTORY_BEFORE']
+        try:
+            return rust(self.edits, call, **ask)
+        finally:
+            os.environ['BENCH_HISTORY'] = now
+
+    def test_it_reads_right_or_refuses_by_name(self):
+        """The history cut after each of its lines, and in the file each state that a stop could have left there."""
+        self.turns()
+        whole = self.path.read_text('utf-8').splitlines(keepends=True)
+        lines, refused, right = read(''.join(whole)), 0, 0
+        for n in range(1, len(whole)):
+            for held in (n - 1, n):
+                text = ''.join(whole[:n + 1])
+                self.path.write_text(text, 'utf-8', newline='')
+                self.edits.write_text(json.dumps(lay(lines[:held + 1])), 'utf-8')
+                got = self.older('settings')
+                with self.subTest(lines=n, held=held):
+                    if any(line.get('needs', 1) > 1 for line in lines[1:n + 1]):
+                        self.assertIn('a newer Strehl wrote line 2', str(got.get('refused') or got['read_only']))
+                        self.assertIn('a newer Strehl wrote line 2', self.older('begin')['refused'])
+                        self.assertEqual(self.path.read_text('utf-8'), text, 'nothing was added')
+                        refused += 1
+                    else:
+                        self.assertEqual((got['found'], got['read_only']), (None, None))
+                        self.assertEqual(bytes_of(got['settings']), bytes_of(lay(lines[:n + 1])))
+                        right += 1
+        self.assertEqual((right, refused), (2, 22))
+        # What fails it: the same lines without the word. The old program takes the file for another hand's work.
+        body, texts = None, []
+        for line in lines:
+            line = {k: v for k, v in line.items() if k not in ('check', 'prev', 'needs')} | (
+                {'needs': 1} if line['n'] == 0 else {}) | ({'prev': body} if body else {})
+            one = json.dumps(line, separators=(',', ':'), ensure_ascii=False)[:-1]
+            body = check(one)
+            texts.append(f'{one},"check":"{body}"}}\n')
+        self.edits.write_text(json.dumps(lay(lines[:-1])), 'utf-8')
+        self.path.write_text(''.join(texts), 'utf-8', newline='')
+        self.assertIsNotNone(self.older('settings')['found'], 'a wrong state, in silence')
 
 
 if __name__ == '__main__':

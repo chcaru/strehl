@@ -287,6 +287,7 @@ impl History {
             stranger: None,
             noticed: Vec::new(),
             torn: 0,
+            file: OnDisk::Unknown,
         };
         let mut texts = Vec::new();
         // The line end of the file, not of the line: whoever writes after a

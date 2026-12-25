@@ -49,7 +49,13 @@ use settings::{LISTS, Settings, all_settings, names, needs, overlap};
 /// The format of the file. A line that only a later build understands names a
 /// higher one in `needs`, so that this one says so instead of guessing: see
 /// `needs` in `history-settings.rs` for a new setting.
-pub const HISTORY_FORMAT: u32 = 1;
+pub const HISTORY_FORMAT: u32 = 2;
+/// The format that a history begins with. A line that means more says so itself.
+const FIRST_FORMAT: u32 = 1;
+/// The format in which a range runs over lines that are no steps, and a step or an
+/// undo speaks of the settings file. An older build would take that file for
+/// another state of the photograph; so such a line needs this one.
+const SPOKEN: u32 = 2;
 const MAX_BYTES: u64 = 512 * 1024 * 1024;
 const MAX_LINE: usize = 16 * 1024 * 1024;
 /// Names that would read as another hand, or as all of one kind.
@@ -206,8 +212,10 @@ pub struct Line {
     /// `undo`: the lines it takes back. `hold`: the steps it holds.
     #[serde(default, skip_serializing_if = "none")]
     pub of: Vec<u64>,
-    /// `keep`: the steps that were on, as ranges, both ends in. A step that was
-    /// found on disk: the steps that lay under it there.
+    /// `keep`, `saved`: the steps that were on, as ranges, both ends in; a range
+    /// runs over lines that are no steps. A step that was found on disk: the
+    /// steps that lay under it there. Any other step, and an undo: one line,
+    /// `[[n, n]]`; the settings file held what stood after it when this was made.
     #[serde(default, skip_serializing_if = "none")]
     pub pins: Vec<[u64; 2]>,
     /// `keep`: a fingerprint of the settings those steps gave, of what differs
@@ -460,6 +468,19 @@ pub struct History {
     stranger: Option<String>,
     noticed: Vec<String>,
     torn: usize,
+    file: OnDisk,
+}
+
+/// What this program knows of the settings file.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum OnDisk {
+    /// It has not looked, or others were there since.
+    Unknown,
+    /// What the last line that speaks of it says.
+    AsSaid,
+    /// What stood after this line, and no line says so yet: the next step or undo
+    /// does.
+    After(u64),
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -515,7 +536,7 @@ impl History {
             return Ok(history);
         }
         let mut line = Line::new(&Author::strehl("begin"), "begin");
-        line.needs = Some(HISTORY_FORMAT);
+        line.needs = Some(FIRST_FORMAT);
         settings.validate()?;
         line.settings = Some(all_settings(settings)?);
         line.whose = Some(Whose::of(edits));
@@ -527,14 +548,19 @@ impl History {
             .open(&path)
             .with_context(|| format!("beginning {}", path.display()))?;
         let mut history = Self::read(edits, b"");
+        let mut mine = false;
         history.add(|now| {
             let lines = if now.lines.is_empty() {
+                mine = true;
                 vec![line]
             } else {
                 Vec::new()
             };
             Ok((lines, Ok(Done::default())))
         })?;
+        if mine {
+            history.file = OnDisk::AsSaid; // it began with what lies there
+        }
         Ok(history)
     }
 
@@ -555,11 +581,14 @@ impl History {
             .with_context(|| format!("opening {}", self.path.display()))?;
         locked(&file, File::try_lock)?;
         let bytes = whole(&mut file)?;
-        *self = Self::read(&self.edits, &bytes);
+        let mut now = Self::read(&self.edits, &bytes);
+        now.file = now.still_so(self);
+        *self = now;
         if let Some(why) = stop(self) {
             bail!("{why}");
         }
         let (mut lines, done) = make(self)?;
+        self.speak_of_the_file(&mut lines);
         if lines.is_empty() {
             return done;
         }
@@ -602,6 +631,9 @@ impl History {
                 self.stranger = None;
             }
             self.links.push(link(&line, b""));
+            if !line.pins.is_empty() && !line.is("keep") {
+                self.file = OnDisk::AsSaid; // by this line
+            }
             self.lines.push(line);
         }
         done
@@ -751,13 +783,33 @@ impl History {
         off
     }
 
-    /// The lines within the ranges of `line` that are there.
+    /// These steps as ranges. A line between them that is no step parts nothing,
+    /// so a long history of saves and undos is not told again in every line.
+    fn ranges(&self, steps: &[u64]) -> Vec<[u64; 2]> {
+        let mut out: Vec<[u64; 2]> = Vec::new();
+        for n in steps {
+            let after = |end: u64| {
+                let from = self.lines.partition_point(|l| l.n <= end);
+                let mut between = self.lines[from..].iter().take_while(|l| l.n < *n);
+                between.all(|l| !l.is("step") && !l.is("cut"))
+            };
+            match out.last_mut() {
+                Some([_, end]) if after(*end) => *end = *n,
+                _ => out.push([*n, *n]),
+            }
+        }
+        out
+    }
+
+    /// The steps within the ranges of `line`: those that are there, and those that
+    /// were cut out for good.
     fn pinned(&self, line: &Line) -> Vec<u64> {
         let mut steps = Vec::new();
         for [first, end] in &line.pins {
             let from = self.lines.partition_point(|l| l.n < *first);
-            let within = self.lines[from..].iter().map(|l| l.n);
-            steps.extend(within.take_while(|n| n <= end));
+            let within = self.lines[from..].iter().take_while(|l| l.n <= *end);
+            let steps_or_cut = within.filter(|l| l.is("step") || l.is("cut"));
+            steps.extend(steps_or_cut.map(|l| l.n));
         }
         steps
     }
@@ -1440,7 +1492,7 @@ impl History {
             line.on = say.on;
             let steps = h.steps_on(say.on);
             line.state = h.lay(&steps).0.print()?;
-            line.pins = ranges(&steps);
+            line.pins = h.ranges(&steps);
             Ok((
                 vec![line],
                 Ok(h.told(&by, say.on, (say.seen, &say.seen_check))?),
@@ -1623,21 +1675,113 @@ impl History {
     /// The same from a window that has not shown every step yet: `write` puts
     /// what these steps give in the settings file. It runs under the history's
     /// lock, so nobody meets the new file before the line that explains it.
+    ///
+    /// When all that stands is in the file, no line is added for it: the next step
+    /// says it, or [`Self::say_what_is_saved`]. A window saves after every edit.
     pub fn save_as(&mut self, steps: &[u64], write: impl FnOnce() -> Result<()>) -> Result<()> {
+        let mut file = OnDisk::AsSaid;
         self.add(|h| {
             write()?;
-            Ok((h.saved_line(steps), Ok(Done::default())))
+            let mut lines = Vec::new();
+            if steps == h.said() {
+            } else if steps == h.steps_on(0) {
+                file = OnDisk::After(h.last());
+            } else {
+                lines.push(h.holds(steps));
+            }
+            Ok((lines, Ok(Done::default())))
         })?;
+        self.file = file;
+        Ok(())
+    }
+
+    /// Whoever saved and goes away says which steps the settings file holds, if no
+    /// line says it yet.
+    pub fn say_what_is_saved(&mut self) -> Result<()> {
+        if matches!(self.file, OnDisk::After(_)) {
+            self.add(|h| {
+                let line = match h.file {
+                    OnDisk::After(_) => vec![h.holds(&h.on_disk())],
+                    _ => Vec::new(),
+                };
+                Ok((line, Ok(Done::default())))
+            })?;
+        }
         Ok(())
     }
 
     fn saved_line(&self, steps: &[u64]) -> Vec<Line> {
-        if steps == self.on_disk() {
+        if steps == self.said() {
             return Vec::new();
         }
+        vec![self.holds(steps)]
+    }
+
+    fn holds(&self, steps: &[u64]) -> Line {
         let mut line = Line::new(&Author::strehl("the settings file"), "saved");
-        line.pins = ranges(steps);
-        vec![line]
+        line.pins = self.ranges(steps);
+        line
+    }
+
+    /// The same history read again, after another program added to it.
+    pub fn read_again(&self) -> Result<Option<Self>> {
+        let mut now = Self::open(&self.edits)?;
+        if let Some(now) = &mut now {
+            now.file = now.still_so(self);
+        }
+        Ok(now)
+    }
+
+    /// The first of these lines that moves the photograph says what lay in the
+    /// settings file, if no line said it; and whatever an older build would read
+    /// otherwise says which build it needs.
+    fn speak_of_the_file(&self, lines: &mut [Line]) {
+        let mut moves = lines
+            .iter_mut()
+            .filter(|l| l.pins.is_empty() && (l.is("step") || l.is("undo")));
+        if let Some(line) = moves.next() {
+            let unsaid = match self.file {
+                OnDisk::AsSaid => false,
+                OnDisk::Unknown => self.said() != self.steps_on(0),
+                OnDisk::After(n) => {
+                    line.pins = vec![[n, n]];
+                    true
+                }
+            };
+            if unsaid {
+                line.needs = line.needs.max(Some(SPOKEN));
+            }
+        }
+        for line in lines {
+            let over = |[first, end]: &[u64; 2]| {
+                let within = self.lines.iter().filter(|l| (*first..=*end).contains(&l.n));
+                within.clone().any(|l| !l.is("step"))
+            };
+            if line.pins.iter().any(over) {
+                line.needs = line.needs.max(Some(SPOKEN));
+            }
+        }
+    }
+
+    /// What `before` knew holds as long as its line is there and no line that it
+    /// did not know speaks of the file.
+    fn still_so(&self, before: &Self) -> OnDisk {
+        let (last, check) = (before.last(), before.check(before.last()));
+        let word = self.last_word_on_the_file().map_or(0, |l| l.n);
+        if self.check(last) == check && word <= last {
+            before.file
+        } else {
+            OnDisk::Unknown
+        }
+    }
+
+    /// The last line that says what the settings file held.
+    fn last_word_on_the_file(&self) -> Option<&Line> {
+        self.lines.iter().rfind(|l| {
+            l.is("saved")
+                || (l.is("step") && l.by == Author::strehl(ANOTHER_BUILD))
+                || (!l.pins.is_empty() && (l.is("step") || l.is("undo")))
+        })
     }
 
     /// What Strehl set by itself when the photograph was opened, as the ground's
@@ -1677,14 +1821,39 @@ impl History {
 
     /// The steps whose settings the file held when it was last looked at.
     fn on_disk(&self) -> Vec<u64> {
-        let looked =
-            |l: &&Line| l.is("saved") || (l.is("step") && l.by == Author::strehl(ANOTHER_BUILD));
-        let Some(line) = self.lines.iter().rfind(looked) else {
+        match self.file {
+            OnDisk::After(n) => self.standing(0, n, &[]),
+            _ => self.said(),
+        }
+    }
+
+    /// The same by the lines alone.
+    fn said(&self) -> Vec<u64> {
+        let Some(line) = self.last_word_on_the_file() else {
             return Vec::new();
         };
+        let found = line.by == Author::strehl(ANOTHER_BUILD);
+        if !found && !line.is("saved") {
+            return self.standing(0, line.pins[0][1], &[]);
+        }
         let mut steps = self.pinned(line);
         steps.extend(line.is("step").then_some(line.n));
         steps
+    }
+
+    /// Settings that some build with this history saved, and nobody said so: it
+    /// was stopped. The line after which they stood, looked for back to where the
+    /// file was last spoken of.
+    fn saved_after(&self, settings: &DevelopmentRecipe) -> Result<Option<u64>> {
+        let spoken = self.last_word_on_the_file().map_or(0, |l| l.n);
+        let moves = self.lines.iter().rev().take_while(|l| l.n >= spoken);
+        for line in moves.filter(|l| l.is("step") || l.is("undo")).take(64) {
+            let stood = self.lay(&self.standing(0, line.n, &[])).0;
+            if stood.changes_to(settings, self.last() + 1)?.is_empty() {
+                return Ok(Some(line.n));
+            }
+        }
+        Ok(None)
     }
 
     /// Take in the settings that lie on disk. If they are not the ones that lay
@@ -1705,18 +1874,34 @@ impl History {
         if self.read_only().is_some() {
             return Ok(None);
         }
+        let mut file = OnDisk::AsSaid;
         let done = self.add(|h| {
             let settings = &read()?;
             let n = h.last() + 1;
-            let over = h.on_disk();
-            let changes = h.lay(&over).0.changes_to(settings, n)?;
+            let mut over = h.on_disk();
+            let mut changes = h.lay(&over).0.changes_to(settings, n)?;
             if changes.is_empty() {
+                if h.file != OnDisk::Unknown {
+                    file = h.file;
+                }
                 return Ok((Vec::new(), Ok(Done::default())));
             }
             let (now, _) = h.now(0);
-            if now.changes_to(settings, n)?.is_empty() {
-                // It was written from here, and nobody said so.
-                return Ok((h.saved_line(&h.steps_on(0)), Ok(Done::default())));
+            // It was written from here, and nobody said so.
+            let here = match now.changes_to(settings, n)?.as_slice() {
+                [] => Some(h.last()),
+                _ if h.file != OnDisk::Unknown => None, // it is known what lay there
+                _ => h.saved_after(settings)?,
+            };
+            if let Some(n) = here {
+                file = OnDisk::After(n);
+                return Ok((Vec::new(), Ok(Done::default())));
+            }
+            // Another build changed what it found: that was what stands now, if
+            // less is changed so, and else what was last said to be there.
+            let since = now.changes_to(settings, n)?;
+            if since.len() < changes.len() {
+                (over, changes) = (h.steps_on(0), since);
             }
             let mut next = now.clone();
             let mut line = Line::new(&Author::strehl(ANOTHER_BUILD), "step");
@@ -1724,7 +1909,7 @@ impl History {
             line.name = "changed in another Strehl, nobody knows by whom".into();
             line.needs = needs(&changes);
             line.changes = changes;
-            line.pins = ranges(&over);
+            line.pins = h.ranges(&over);
             for change in &mut line.changes {
                 change.was = now.at(&change.at);
                 next.apply(change);
@@ -1737,6 +1922,7 @@ impl History {
             };
             Ok((vec![line], Ok(done)))
         })?;
+        self.file = file;
         Ok(done.lines.first().copied())
     }
 
@@ -1906,17 +2092,6 @@ impl Settings {
             &self.recipe()?,
         )?)?))
     }
-}
-
-fn ranges(steps: &[u64]) -> Vec<[u64; 2]> {
-    let mut out: Vec<[u64; 2]> = Vec::new();
-    for n in steps {
-        match out.last_mut() {
-            Some([_, end]) if *end + 1 == *n => *end = *n,
-            _ => out.push([*n, *n]),
-        }
-    }
-    out
 }
 
 /// The SHA-256 of what was copied, and its bytes.
