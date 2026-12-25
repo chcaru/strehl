@@ -1,0 +1,31 @@
+s126: the long exposure alone has 5 faults; own colour clipped in the sixteen at 0 of them; the same sites by a pull without negative lobes 0, by the nearest sample 0, cubic but shifts not put right 4
+      over whole place: linear 0, nearest 0, cubic with shifts left 7
+   the shorter exposure as it is, linear pull under   78 over   23
+   the shorter exposure as it is    under  111 over   30 | 587 dark sites near a clip: off the long light by   112 rms, mean   +14; at 0: 11.9 %
+   clean light, linear pull         under    0 over    0
+   clean light                      under   34 over    0 | 587 dark sites near a clip: off the long light by    36 rms, mean    +9; at 0:  5.5 %
+   whole steps only                 under   36 over    0 | 587 dark sites near a clip: off the long light by    38 rms, mean    +8; at 0:  5.3 %
+   light noise only                 under   72 over    5 | 587 dark sites near a clip: off the long light by    74 rms, mean    +3; at 0:  9.0 %
+   read noise only                  under   75 over   24 | 587 dark sites near a clip: off the long light by    91 rms, mean   +19; at 0:  7.8 %
+   all three                        under  138 over   16 | 587 dark sites near a clip: off the long light by   115 rms, mean   +14; at 0: 13.6 %
+s95: the long exposure alone has 13 faults; own colour clipped in the sixteen at 1 of them; the same sites by a pull without negative lobes 0, by the nearest sample 1, cubic but shifts not put right 4
+      over whole place: linear 0, nearest 1, cubic with shifts left 4
+   the shorter exposure as it is, linear pull under  118 over   27
+   the shorter exposure as it is    under  217 over   39 | 1200 dark sites near a clip: off the long light by   114 rms, mean   +22; at 0: 14.3 %
+   clean light, linear pull         under    0 over    0
+   clean light                      under  109 over    0 | 1200 dark sites near a clip: off the long light by    49 rms, mean   +10; at 0:  8.9 %
+   whole steps only                 under  124 over    0 | 1200 dark sites near a clip: off the long light by    51 rms, mean   +11; at 0:  9.8 %
+   light noise only                 under  164 over    9 | 1200 dark sites near a clip: off the long light by    69 rms, mean   +10; at 0: 11.8 %
+   read noise only                  under  215 over   39 | 1200 dark sites near a clip: off the long light by    89 rms, mean   +14; at 0: 15.6 %
+   all three                        under  220 over   32 | 1200 dark sites near a clip: off the long light by   103 rms, mean   +19; at 0: 16.0 %
+b99: the long exposure alone has 1 faults; own colour clipped in the sixteen at 0 of them; the same sites by a pull without negative lobes 0, by the nearest sample 0, cubic but shifts not put right 0
+      over whole place: linear 0, nearest 0, cubic with shifts left 0
+   the shorter exposure as it is, linear pull under   30 over   16
+   the shorter exposure as it is    under   30 over   16 | 1 dark sites near a clip: off the long light by     8 rms, mean    +8; at 0:  0.0 %
+   clean light, linear pull         under   30 over    0
+   clean light                      under   30 over    0 | 1 dark sites near a clip: off the long light by     0 rms, mean    -0; at 0:  0.0 %
+   whole steps only                 under   31 over    0 | 1 dark sites near a clip: off the long light by     0 rms, mean    -0; at 0:  0.0 %
+   light noise only                 under   51 over    0 | 1 dark sites near a clip: off the long light by     1 rms, mean    +1; at 0:  0.0 %
+   read noise only                  under   29 over    0 | 1 dark sites near a clip: off the long light by     1 rms, mean    +1; at 0:  0.0 %
+   all three                        under   36 over    0 | 1 dark sites near a clip: off the long light by     1 rms, mean    -1; at 0:  0.0 %
+peak commit 0.77 GB

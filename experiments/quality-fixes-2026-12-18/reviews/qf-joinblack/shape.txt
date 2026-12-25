@@ -1,0 +1,16 @@
+sharp planes: the mend's. 311 glints; 50 and 90 % of area over the sharp plane's, same px (of the two together), middle
+   over half the sharp top today  n 311 area 0.00 0.97, same px 0.00, light within the sharp glint 0.45 of the sharp plane's, nothing over the level at 168
+   over half the sharp top mend   n 311 area 0.00 0.96, same px 0.00, light within the sharp glint 0.41 of the sharp plane's, nothing over the level at 201
+   over 3,000 DN           today  n 261 area 1.09 1.52, same px 0.71, light within the sharp glint 0.59 of the sharp plane's, nothing over the level at 1
+   over 3,000 DN           mend   n 261 area 0.89 0.97, same px 0.85, light within the sharp glint 0.57 of the sharp plane's, nothing over the level at 1
+   over 8,000 DN           today  n 231 area 0.27 0.85, same px 0.20, light within the sharp glint 0.43 of the sharp plane's, nothing over the level at 50
+   over 8,000 DN           mend   n 231 area 0.51 0.87, same px 0.50, light within the sharp glint 0.46 of the sharp plane's, nothing over the level at 35
+tiles against the plane as today joins it: near glints 1697, elsewhere 1511
+   today  fail near 680, elsewhere 214; alike, middle, near 0.763 elsewhere 0.958
+   mend   fail near 235, elsewhere 213; alike, middle, near 0.873 elsewhere 0.958
+   cured by the mend 479, new with it 33
+tiles against the plane as mend joins it: near glints 1697, elsewhere 1511
+   today  fail near 677, elsewhere 214; alike, middle, near 0.761 elsewhere 0.958
+   mend   fail near 232, elsewhere 213; alike, middle, near 0.874 elsewhere 0.958
+   cured by the mend 478, new with it 32
+peak 1.74 GB
