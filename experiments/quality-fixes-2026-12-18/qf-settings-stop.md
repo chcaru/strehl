@@ -87,7 +87,8 @@ changes are not saved: the settings file on disk cannot be read now: *reason*. .
 ## Routes, and how each was tested
 
 All in `app-unread-settings-tests.rs` and `app-unread-settings-ways-tests.rs`, except where named. VERIFIED: the 11 tests
-of the two files pass; the pass lines of the first five are as committed before the fix.
+of the two files pass; the pass lines of the first five are as committed before the fix. (One check inside the slider
+helper, that the slider had moved, was taken out before their first run: the stop may refuse the move.)
 
 | Route | Test |
 | --- | --- |
@@ -127,7 +128,7 @@ never on the base; alone it passed 40 of 40. That these are races of the tests u
 
 - No command for an agent to read again or put aside: putting a file aside is the person's action. An agent sees the
   words in the snapshot's `settings_unread`.
-- The control interface's `strehl develop` counterpart, the command line, was not touched.
+- The command line (`strehl develop`) was not touched.
 - The sliders are not greyed out: a drag springs back, and the reason stands in the notice.
 
 ## Owed
