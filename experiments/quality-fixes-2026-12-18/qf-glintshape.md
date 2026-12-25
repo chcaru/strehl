@@ -5,6 +5,9 @@ shape of the sharp shot, and passes most lines; it fails on faint hairs beside g
 the rims, and by a little on noise and on the dragonfly.** It is worth a second round. It is not ready
 for a builder.
 
+**Round 2 is in [qf-glintshape-round-2.md](qf-glintshape-round-2.md): after the glint layer the form
+does not beat switches that exist already, and it needs no weights and no hard end.**
+
 2026-12-25. All in replay on the three kept windows. No engine code was changed, nothing was folded by
 an engine for the form. Plan: `qf-glintshape/plan.md` (fixed first), line I added in `plan-line-i.md` at
 the root's word. Pictures are before the glint layer. Every figure is MEASURED here unless marked.

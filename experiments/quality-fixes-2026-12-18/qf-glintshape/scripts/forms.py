@@ -19,6 +19,17 @@ def peaks(G, j=2, h=.7, s=1., near=4, p=16, sharp=8, norm=True):
             top[k] = t.clamp(min=1e-6)
         return (G.up(F[q], j, k)[0].clamp(min=0) / top[k]).double() ** sharp
     return f
+def widened(G, a, b, lo=10., hi=30.):
+    """Shares `a` where the light stands far over the noise, `b` (wider through focus) where it is near it: light over sqrt(1.8 + 0.4 v), today's picture at 8 px, the injected model."""
+    if not hasattr(G, 'noisy'): x = g.smooth(g.smooth(G.light(G.level).clamp(min=0)[None]))[0]; G.noisy = ((hi - x / torch.sqrt(1.8 + .4 * x)) / (hi - lo)).clamp(0, 1)
+    K = {}
+    def f(q, k):
+        if k not in K:
+            t = G.noisy[None]
+            for _ in range(k): t = g.reduce(t)
+            K[k] = t[0].clamp(0, 1)
+        return a(q, k) * (1 - K[k]) + b(q, k) * K[k]
+    return f
 def lightest(G, p, j=3, h=.7, allow=.5, width=.15, near=4):
     """`p`, but a plane whose light at size j lies over that of the darkest named plane by more than `allow` in the logarithm counts less: foreign light only adds."""
     e = G.held[j]; m = e.amax(0).clamp(min=1 / 16); dark = torch.full(G.sh[j], 1e9)
@@ -91,11 +102,31 @@ def T1(G, s=.7, h=.7, j=3, allow=.25, h2=.5, j2=2, where='core', a=.5, reach=12,
             C[k] = b[0].double().clamp(0, 1)
         return torch.maximum(f(q, k), t(q, k) * C[k])
     return hard(G, r, a, 1), mask(G, G.core, reach)
-def T4(G, s=.7, h=.7, j=3, allow=.25, h2=.25, j2=2, near=4, ramp=(.4, .8), a=.5, reach=12, wide=(5, 8), far=4, wins=True, only=False, crest=False, least=0, soft=3, agree=None, **kw):
+def lines(G, far=1, ramp=(.3, .6), ped=40., h2=.1, long=4, aside=3, near=4, least=2, reachable=True):
+    """A second map of hairs, lit or dark: a thin line in one plane, by its contrast ACROSS it. At a sample of plane q the light (logarithm) along a short line (2 long + 1 samples, eight directions) against the light `aside` samples to either
+    side; the lesser of the two, where both have one sign. The edge of a blurred glint has one side only. Kept: the plane where that is greatest, if it is a top through focus (`near`), in or beside a glint's core at another plane, with held evidence h2 of the greatest at 8 px."""
+    key = (far, ped, h2, long, aside, near)
+    if getattr(G, 'linekey', None) != key:
+        R = long + aside + 1; yy, xx = torch.meshgrid(torch.arange(-R, R + 1.), torch.arange(-R, R + 1.), indexing='ij'); K = []
+        for a in np.arange(8) * np.pi / 8:
+            u, v = yy * np.sin(a) + xx * np.cos(a), -yy * np.cos(a) + xx * np.sin(a); on = (u.abs() <= long)
+            for off in (-aside, 0, aside): m = (1 - (v - off).abs()).clamp(min=0) * on; K.append(m / m.sum())
+        K = torch.stack(K)[:, None].float(); e = G.held[2]; m2 = e.amax(0).clamp(min=1 / 16); H = torch.zeros(G.sh[0]); Q = H.clone(); ring = {}
+        def of(q):
+            x = torch.log(G.g[0][q].clamp(min=0) + ped)[None, None]; x = torch.nn.functional.conv2d(torch.nn.functional.pad(x, (R,) * 4, mode='replicate'), K)[0]; a, c, b = x[0::3], x[1::3], x[2::3]; u, v = c - a, c - b
+            return torch.where(u * v > 0, torch.minimum(u.abs(), v.abs()), torch.zeros(())).amax(0)
+        for q in range(near, G.n - near):
+            for x in (q - near, q, q + near):
+                if x not in ring: ring[x] = of(x)
+            t = ring[q]; ok = (t > ring[q - near]) & (t > ring[q + near]) & ((q - G.at).abs() >= far); t = t * ok * ((G.up(e[q] / m2, 2, 0)[0] / h2 - .5) / .5).clamp(0, 1); k = t > H; H[k] = t[k]; Q[k] = q; ring.pop(q - near)
+        G.linemap, G.lineat, G.linekey = H, Q, key
+    H = ((G.linemap - ramp[0]) / (ramp[1] - ramp[0])).clamp(0, 1); return H * (torch.nn.functional.avg_pool2d((H > .3).float()[None, None], 3, 1, 1)[0, 0] * 9 > least), G.lineat
+def T4(G, s=.7, h=.7, j=3, allow=.25, h2=.25, j2=2, near=4, ramp=(.4, .8), a=.5, reach=12, wide=(5, 8), far=4, wins=True, only=False, line=None, rival=None, apart=8, broad=None, inplane=None, wherever=False, fine=None, crest=False, least=0, soft=3, agree=None, **kw):
     """R3 and a map of hairs. A hair in front of a glint: at its plane the light of its own px turns, a dip or a crest between the planes `near` before and after (in the logarithm, `ramp`), while the blur of a glint only comes or goes;
     and there is held evidence at that plane (h2 of the greatest at 8 px). At such a sample the hair's plane and the next ones are let in, and what is behind gives way."""
-    f0 = core(G, s, **kw); c, at = G.core, G.at; p = lightest(G, peaks(G, j, h, s, sharp=1, norm=False), j, h, allow); L = lambda q: torch.log(G.g[0][q].clamp(min=0) + 10); keep = {}
+    f0 = core(G, s, **kw); c, at = G.core, G.at; p = lightest(G, peaks(G, j, h, s, sharp=1, norm=False), j, h, allow); p = widened(G, p, lightest(G, peaks(G, j, h, broad, sharp=1, norm=False), j, h, allow)) if broad else p; L = lambda q: torch.log(G.g[0][q].clamp(min=0) + 10); keep = {}
     e = G.held[j2]; m = e.amax(0).clamp(min=1 / 16); H = torch.zeros(G.sh[0]); Q = H.clone()
+    if fine: p0 = p; p = lambda q, k: p0(q, k) * G.up((e[q] / m / fine[0]).clamp(max=1) ** fine[1], j2, k)[0].clamp(0, 1)      # among the named planes, those with evidence at 8 px too
     if agree:                                                # the plane that today's own 2 px size takes: where it is itself a dip, less of a dip is enough
         W0 = torch.zeros(G.sh[0]); T0 = W0 - 9
         for q in range(G.n): k = G.w[0][q] > W0; W0 = torch.maximum(W0, G.w[0][q]); T0[k] = q
@@ -106,9 +137,17 @@ def T4(G, s=.7, h=.7, j=3, allow=.25, h2=.25, j2=2, near=4, ramp=(.4, .8), a=.5,
         if crest: t = torch.maximum(t, torch.minimum(-u, -v))
         
         if agree: k = (T0 - q).abs() <= 1; t = torch.where(k, torch.maximum(t, ramp[0] + (ramp[1] - ramp[0]) * ((t - agree[0]) / (agree[1] - agree[0])).clamp(0, 1) * (t > agree[0])), t)
-        t = t * ((q - at).abs() >= far) * (t > ramp[0]); b = ((G.up(e[q] / m, j2, 0)[0] / h2 - .5) / .5).clamp(0, 1); t = t * b; k = t > H; H[k] = t[k]; Q[k] = q
+        t = t * ((q - at).abs() >= far) * (t > ramp[0])
+        if inplane: z = G.g[0][q].clamp(min=0); d = torch.log((torch.nn.functional.avg_pool2d(z[None, None], 9, 1, 4, count_include_pad=False)[0, 0] + 10) / (z + 10)); t = t * ((d - inplane[0]) / (inplane[1] - inplane[0])).clamp(0, 1)      # a hair is darker than what lies round it in its own plane; between two glints' discs the light dips too, but over their whole width
+        b = ((G.up(e[q] / m, j2, 0)[0] / h2 - .5) / .5).clamp(0, 1); t = t * b; k = t > H; H[k] = t[k]; Q[k] = q
     H = ((H - ramp[0]) / (ramp[1] - ramp[0])).clamp(0, 1); G.hair, G.hairat = H, Q; K = {}
     if least: H = H * (torch.nn.functional.avg_pool2d((H > .3).float()[None, None], 3, 1, 1)[0, 0] * 9 > least)
+    if line: H2, Q2 = lines(G, far, **line); k = H2 > H; H = torch.where(k, H2, H); Q = torch.where(k, Q2, Q); G.hair, G.hairat = H, Q
+    if rival:                                                 # on a glint's core, a plane `apart` or more from its own that is a top of held evidence at 8 px and has more of it there than the glint's own plane: a hair across it, lit or dark
+        own = torch.zeros(G.sh[0]); R2 = own.clone(); Q2 = own.clone()
+        for q in range(G.n): k = (at == q) & ((c > 0) | wherever); own[k] = G.up(e[q], j2, 0)[0][k]
+        for q in range(G.n): t = G.up(e[q] * (e[q] >= e[max(q - near, 0):q + near + 1].amax(0)), j2, 0)[0]; k = (t > R2) & ((at - q).abs()   >= apart) & ((c > 0) | wherever); R2[k] = t[k]; Q2[k] = q
+        r = ((R2 / own.clamp(min=1 / 16) - rival[0]) / (rival[1] - rival[0])).clamp(0, 1) * ((c > 0) | wherever); r = r * (torch.nn.functional.avg_pool2d((r > .3).float()[None, None], 3, 1, 1)[0, 0] * 9 > least); k = r > H; H = torch.where(k, r, H); Q = torch.where(k, Q2, Q); G.hair, G.hairat = H, Q
     if only: H = H * (c > 0)
     def down(x, k):
         x = x[None]

@@ -3,8 +3,8 @@ An expression makes (factor, mask) from G. Every plane is read once for all form
 import sys, importlib, numpy as np, torch, green as g, forms, bench; from forms import *
 B = importlib.import_module('bench.replay'); B.THREADS = 2; TT = torch.from_numpy; SIZES = range(8); D = [i for i in range(12) if i not in (0, 4, 5)]
 class Full:
-    def __init__(s, W, shift=0):
-        s.G = g.Green(W); s.W = W; s.D = s.G.D
+    def __init__(s, W, shift=0, light=False):
+        s.G = g.Green(W, light); s.W = W; s.D = s.G.D
         if W in ('nine', 'eighteen', 'cross'): from plant import planted as opened
         else: from common import window as opened
         s.w = opened(W); s.level = [TT(np.load(s.D / f'level{k}.npy')) for k in range(8)]; s.mean = [TT(np.load(s.D / f'mean{k}.npy')) for k in range(8)]
