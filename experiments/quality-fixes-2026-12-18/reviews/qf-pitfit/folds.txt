@@ -1,0 +1,7 @@
+off main aef2186f exit 0 peak GB 2.21 {'light-card.f32': '4cf6c546e007a128', 'light-processor.f32': '4cf6c546e007a128'}
+off p3 25cfcc7c exit 0 peak GB 2.13 {'light-card.f32': '4cf6c546e007a128', 'light-processor.f32': '4cf6c546e007a128'}
+floor main aef2186f exit 0 peak GB 2.33 {'light-card.f32': 'cc9cb51a995a6472', 'light-processor.f32': 'cc9cb51a995a6472'}
+floor p3 25cfcc7c exit 0 peak GB 2.23 {'light-card.f32': 'cc9cb51a995a6472', 'light-processor.f32': 'cc9cb51a995a6472'}
+floor-word-off p3 25cfcc7c exit 0 peak GB 2.28 {'light-card.f32': 'cc9cb51a995a6472', 'light-processor.f32': 'cc9cb51a995a6472'}
+pits p3 25cfcc7c exit 0 peak GB 2.37 {'light-processor.f32': 'fba3386c3d4f660e', 'pits-processor.f32': '08a20a5bbdf4e875'}
+pits-again p3 25cfcc7c exit 0 peak GB 2.26 {'light-processor.f32': 'fba3386c3d4f660e', 'pits-processor.f32': '08a20a5bbdf4e875'}

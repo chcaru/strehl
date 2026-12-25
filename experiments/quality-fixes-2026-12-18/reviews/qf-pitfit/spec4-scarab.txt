@@ -1,0 +1,12 @@
+scarab 182 planes (900, 1002) merge in 38 s
+plane 0 53 s
+plane 40 68 s
+plane 80 85 s
+plane 120 101 s
+plane 160 116 s
+spread by the merge over spread by hand, at the least light: [ 1.    1.    7.74 12.52]; at the greatest: [1.   1.   9.15 9.32] (1, 50, 99, 99.9 %)
+mask acts on 0.6655 by hand, 0.6632 by the merge's noise; means 0.4513 0.4526; mask differs by over 0.05 on 0.0652 of the sites
+some plane over 21,000 DN share 0.0072; the light differs by over 5 DN on 0.79920 of the values and over 1 % and 5 DN on 0.57938; the form moves 0.9607 by over 5 DN
+elsewhere share 0.9928; the light differs by over 5 DN on 0.03681 of the values and over 1 % and 5 DN on 0.02755; the form moves 0.2762 by over 5 DN
+the 1/1000 asked of planes that have a weight: the light differs by over 5 DN on 0.00089 of the values, by over 1 % and 5 DN on 0.00089; farthest 182; mask acts on 0.6655, mean 0.4506
+done

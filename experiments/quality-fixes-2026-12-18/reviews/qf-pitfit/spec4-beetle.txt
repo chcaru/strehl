@@ -1,0 +1,14 @@
+beetle 131 planes (1296, 1296) merge in 75 s
+plane 0 113 s
+plane 40 165 s
+plane 80 221 s
+plane 120 277 s
+spread by the merge over spread by hand, at the least light: [1.   1.   1.   2.84]; at the greatest: [1.   1.   2.84 2.85] (1, 50, 99, 99.9 %)
+mask acts on 0.4069 by hand, 0.4034 by the merge's noise; means 0.1864 0.1842; mask differs by over 0.05 on 0.0259 of the sites
+some plane over 21,000 DN share 0.0057; the light differs by over 5 DN on 0.52348 of the values and over 1 % and 5 DN on 0.16130; the form moves 0.9045 by over 5 DN
+elsewhere share 0.9943; the light differs by over 5 DN on 0.00588 of the values and over 1 % and 5 DN on 0.00255; the form moves 0.0890 by over 5 DN
+the 1/1000 asked of planes that have a weight: the light differs by over 5 DN on 0.00063 of the values, by over 1 % and 5 DN on 0.00063; farthest 155; mask acts on 0.4069, mean 0.1862
+sites where the merge's own noise at an extreme plane is over 1.1 of the hand's variance: 0.0280; within 16 sites of one: 0.2131
+   within 16 sites: light over 5 DN off on 0.03919 of the values, the mask over 0.05 off on 0.07455 of the sites
+   farther: light over 5 DN off on 0.00007 of the values, the mask over 0.05 off on 0.01182 of the sites
+done

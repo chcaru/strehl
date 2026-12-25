@@ -1,0 +1,10 @@
+beetle A line 0.18; a * marks a line that fails
+the engine against mine  A 0.0010 B 0.0000 0.0028 C 0.18 D 0.0000 +0.00001 farthest 25.6
+engine against mine over 2 DN: 687 values of 11904192; median light there 17 DN
+best-of-weighted         A 0.0608 B 0.0000 0.2484 C 6.34* D 0.0080 -0.00029 farthest 155.5
+evidence_2_to_7          A 0.1929* B 0.0000 0.4608 C 0.46 D 0.0441 +0.00156 farthest 26.7
+evidence_2_to_7.5        A 0.0933 B 0.0000 0.2339 C 0.19 D 0.0212 +0.00075 farthest 26.1
+nobody_0.9e-3            A 0.0032 B 0.0000 0.0179 C 0.66 D 0.0000 +0.00004 farthest 337.7
+noise_1.8_+_0.404_v      A 0.1811* B 0.0002 0.5958 C 3.14* D 0.0069 -0.00058 farthest 174.4
+noise_1.9_+_0.4_v        A 0.0471 B 0.0001 0.1021 C 0.26 D 0.0081 -0.00051 farthest 40.0
+own-noise                A 3.9418* B 0.0009 26.1328* C 88.58* D 0.0975 -0.00281* farthest 16880.4

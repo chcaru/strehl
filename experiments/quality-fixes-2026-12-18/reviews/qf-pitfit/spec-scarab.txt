@@ -1,0 +1,32 @@
+scarab 182 planes (900, 1002) merge in 48 s
+plane 0 70 s
+plane 40 189 s
+plane 80 285 s
+plane 120 359 s
+plane 160 429 s
+ 2 px: nobody let in 0.2611 of the samples; somebody let in, but none that has a weight 0.0290 (greatest factor of a weighted plane under 1e-3); no weight at all 0.23823
+ 4 px: nobody let in 0.2620 of the samples; somebody let in, but none that has a weight 0.0001 (greatest factor of a weighted plane under 1e-3); no weight at all 0.20626
+ 8 px: nobody let in 0.2127 of the samples; somebody let in, but none that has a weight 0.0000 (greatest factor of a weighted plane under 1e-3); no weight at all 0.18472
+16 px: nobody let in 0.1777 of the samples; somebody let in, but none that has a weight 0.0000 (greatest factor of a weighted plane under 1e-3); no weight at all 0.14742
+made page acts on 0.6655
+made key 8 px 0.6 acts on 0.6655
+made key 4 px 0.20 acts on 0.6655
+made keys 0.4 at 8, 16 px acts on 0.6655
+made power 8 acts on 0.6655
+made allowance 0.45 acts on 0.6655
+made allowance 0.4 acts on 0.6655
+made width 0.15 acts on 0.6654
+made pedestal 10 acts on 0.6655
+made excuse 0.4 acts on 0.6655
+made excused 1 size acts on 0.6655
+made light of 3 sizes acts on 0.6655
+made nobody 1e-4
+made evidence 2 to 6
+made range 5 to 12
+made range 6 to 11
+made grow 3
+made no nearer 0.6 to 1.1
+made noise 1.8 + 0.5 v
+made noise 1.8 + 0.44 v
+made 3 blurs
+made step 5 left out
