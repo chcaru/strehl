@@ -20,6 +20,9 @@ this is its text after one round of changes for both.
 **For the next builder:** put `@call` over `def`, the name into `__all__`, a page into the docstring, and take
 your line out of `planned.py`. Nothing else is wired by hand. The screen, the search, the refusal, the tour
 and the tests find it. The ten rules stand at the top of `help.py`.
+Then, in `scripts/test-help.py`: your call's name into the list whose `Gives:` is held to what comes out
+(`test_the_second_line_is_what_happens`), a question in `Binds` for each number and each promise of the page, and
+three wishes in strangers' words into `PHRASES`. And a reader against the code before it merges.
 
 ## The checks
 
@@ -27,9 +30,9 @@ and the tests find it. The ten rules stand at the top of `help.py`.
 
 | Check | Result |
 | --- | --- |
-| `python scripts/test-help.py`, with the engine on the card | PASS, 30 of 30 (MEASURED). Two to seven minutes, by what else runs |
-| the same without an engine | PASS, 30 tests, 11 of them skipped and said so; `Pages` alone takes seconds |
-| `python scripts/test-bench.py`, `python scripts/test-shelf.py` | PASS, 4 and 64 tests |
+| `python scripts/test-help.py`, with the engine on the card | PASS, 32 of 33 on the tree merged with main (MEASURED); one waits until the paragraph stands in `AGENTS.md`. Two to seven minutes, by what else runs |
+| the same without an engine | PASS, with 12 of the 33 skipped and said so; `Pages` alone takes seconds |
+| `test-bench.py`, `test-shelf.py`, `test-history.py` | PASS, 4, 64 and 27 tests; the last with that lane's own `strehl-history` |
 | in a copy without `shelf/`, and without the register of switches | PASS: those questions are skipped, the help works, and the first screen says what is missing |
 | the first call, typed as the first screen and as the paragraph have it, with their two names and nothing else set | PASS: a window of 800 px and a fold (MEASURED) |
 | an argument, an attribute, a public name, a line of a page, a guard | the test FAILS on each, as it must: see [the plants](#the-review-and-what-came-of-it) |
