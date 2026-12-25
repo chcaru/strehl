@@ -193,7 +193,7 @@ start line of free memory was the driver's 27 GB, and the guard would probably h
 - **It is the restoration filter's first run on this light.** No made stack runs the filter ("0 usable tiles"). Where the form is noisier the filter lifts the
   grain by the same factor as beside it. Look first at the rims of the scarab's glints, with the filter, and in the master, which is without it.
 - **The look is worked out again from each render's own light.** On the small made stack the form switched the ground key off and moved the white point from
-  0.572 to 0.563. `whole.py` prints the two logs' `tone`, `tone ground key`, `gamut`, `glint layer` and `detail` lines side by side, and judges black, white, contrast, the ground key
+  0.572 to 0.563. `whole.py` prints the two logs' `tone`, `tone ground key`, `gamut`, `glint layer` and `detail` lines side by side, and judges black, white, contrast, shoulder, body, the ground key
   and the knee. If it says DIFFERENT, the two masters are to be judged under one look, not the two pictures.
 
 ### What a whole picture must be looked at for

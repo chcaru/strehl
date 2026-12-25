@@ -1,7 +1,7 @@
 """ONE whole render on the processor by a chosen picture's recipe, with or without the form. ONLY ON THE ROOT'S WRITTEN WORD. The scarab goes first.
     python -B whole.py <strehl program> <scarab|beetle> <unset|form>         one render; when both are there, their looks side by side
     python -B whole.py <strehl program> <scarab|beetle> window               after `form`: its kept place folded again by `strehl window`, held against the whole render's light
-    python -B whole.py <strehl program> <scarab|beetle> looks                whether the two were given one look: black, white, contrast, ground key, knee; and the logs' lines, side by side
+    python -B whole.py <strehl program> <scarab|beetle> looks                whether the two were given one look: black, white, contrast, shoulder, body, ground key, knee; and the logs' lines, side by side
     python -B whole.py <strehl program> --check                             the recipes and the room only; no shot is read
 `form` is the recipe with one word more, `pits = "two-reads"`; the file is made here. It also keeps the place of the lane's window (`--keep-window`; that changes no byte of
 the picture), so that `window` can say whether the whole picture is the window's. At the place: 1 DN at most, the same fold without the form farther off than that, and the form at work.
@@ -63,11 +63,14 @@ def wait_for_room(which):
 
 
 def given(log):
-    """The look that a render's log says was applied: black, white and contrast; the ground key on or off; the gamut's knee on or off. The last line of a name counts: the preview's come first."""
+    """The look that a render's log says was applied: black, white and contrast; the highlight shoulder and the body's placing, if any; the ground key on or off; the gamut's knee on or off. The last line of a name counts: the preview's come first."""
     last = {x.partition(':')[0].strip(): x.partition(':')[2].strip() for x in log}
-    black, white, contrast = map(float, re.match(r'black (\S+), white (\S+) \(linear\), contrast (\S+)', last['tone']).groups())
+    tone = last['tone']
+    black, white, contrast = map(float, re.search(r'black (-?[\d.]+), white (-?[\d.]+)(?: \(linear\))?, contrast ([\d.]+)', tone).groups())
+    shoulder, body = re.search(r'highlight shoulder from ([\d.]+)', tone), re.search(r'body placed at ([\d.]+) with compression above it \(b (-?[\d.]+)', tone)
     key, knee = last.get('tone ground key'), last.get('gamut')
-    return dict(black=black, white=white, contrast=contrast, key='none' if key is None else 'off' if key.startswith('not applied') else 'on', knee='on' if knee and knee.startswith('knee on') else 'off')
+    return dict(black=black, white=white, contrast=contrast, shoulder=shoulder[1] if shoulder else 'none', body=tuple(map(float, body.groups())) if body else None,
+                key='none' if key is None else 'off' if key.startswith('not applied') else 'on', knee='on' if knee and knee.startswith('knee on') else 'off')
 
 
 def looks(program, which):
@@ -86,10 +89,12 @@ def looks(program, which):
             for x in [x for x in logs[arm] if x.partition(':')[0].strip() == name.strip()] or ['(no such line)']:
                 print('   %-5s | %s' % (arm, x))
     a, b = given(logs['unset']), given(logs['form'])
+    bent = a['body'] != b['body'] if None in (a['body'], b['body']) else a['body'][0] != b['body'][0] or abs(b['body'][1] - a['body'][1]) > WHITE * abs(a['body'][1])
     far = {'white point': abs(b['white'] / a['white'] - 1) > WHITE, 'black point': abs(b['black'] - a['black']) > BLACK * a['white'], 'contrast': a['contrast'] != b['contrast'],
+           'highlight shoulder': a['shoulder'] != b['shoulder'], 'body': bent,
            'ground key': a['key'] != b['key'], 'knee': a['knee'] != b['knee']}
-    print('judged: white %.5f and %.5f (%+.2f %%, allowed %.0f); black %.5f and %.5f (allowed %.5f); contrast %s and %s; ground key %s and %s; knee %s and %s. The other lines are for the reader.'
-          % (a['white'], b['white'], 100 * (b['white'] / a['white'] - 1), 100 * WHITE, a['black'], b['black'], BLACK * a['white'], a['contrast'], b['contrast'], a['key'], b['key'], a['knee'], b['knee']))
+    print('judged: white %.5f and %.5f (%+.2f %%, allowed %.0f); black %.5f and %.5f (allowed %.5f); contrast %s and %s; highlight shoulder %s and %s; body placed and bent %s and %s (the bend within %.0f %%); ground key %s and %s; knee %s and %s. The other lines are for the reader.'
+          % (a['white'], b['white'], 100 * (b['white'] / a['white'] - 1), 100 * WHITE, a['black'], b['black'], BLACK * a['white'], a['contrast'], b['contrast'], a['shoulder'], b['shoulder'], a['body'] or 'none', b['body'] or 'none', 100 * WHITE, a['key'], b['key'], a['knee'], b['knee']))
     other = [w for w, yes in far.items() if yes]
     print('THE TWO WERE GIVEN DIFFERENT LOOKS (%s): judge the two MASTERS under one look, not the two pictures.' % ', '.join(other) if other else 'the two were given one look: the pictures may be held against each other.')
 

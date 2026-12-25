@@ -43,5 +43,11 @@ assert said(short, log(True, '0.54560', '0.327', KEY % 28.4)).startswith(same)
 assert 'DIFFERENT LOOKS (ground key)' in said(log(False, '11.51244', '0.571', KEY % 33.4), log(True, '11.51244', '0.427', OFF))
 for part, wrong in {'white point': dict(white='0.55300'), 'black point': dict(black='-0.00020'), 'contrast': dict(contrast='0.60'), 'knee': dict(knee='on', limit='1.199')}.items():
     assert 'DIFFERENT LOOKS (%s)' % part in said(short, log(True, **(dict(white='0.54671', limit='0.330', key=KEY % 35.9) | wrong))), part
+SHOULDER, BODY = '0.55, highlight shoulder from 0.80', ', body placed at 0.1800 with compression above it (b %s; white before 0.54671; black on the ground, before 0.00000)'
+plain, bent = (log(False, '0.54671', '0.330', KEY % 35.9, contrast=SHOULDER + x) for x in ('', BODY % '1.2000'))
+for first, contrast, want in ((plain, SHOULDER, same), (short, SHOULDER, 'highlight shoulder'), (plain, '0.55, highlight shoulder from 0.75', 'highlight shoulder'),
+                              (bent, SHOULDER + BODY % '1.2060', same), (plain, SHOULDER + BODY % '1.2000', 'body'), (bent, SHOULDER + BODY % '1.3000', 'body')):
+    last = said(first, log(True, '0.54671', '0.330', KEY % 35.9, contrast=contrast))
+    assert last.startswith(same) if want == same else 'DIFFERENT LOOKS (%s)' % want in last, (contrast, last)
 assert said(short, log(True, '0.55200', '0.330', KEY % 35.9)).startswith(same)                                    # 0.97 %: inside
 print('looks: one pair the same, one different, and each part by itself: as they must be')
