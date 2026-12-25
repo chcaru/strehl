@@ -50,6 +50,11 @@ impl Default for Config {
     }
 }
 fn local_data() -> PathBuf {
+    // A test never reads the settings of whoever runs it: they can hold a lamp, a
+    // plug and the heating of a house. Nothing makes this folder.
+    if cfg!(test) {
+        return std::env::temp_dir().join(format!("strehl-ui-tests-{}", std::process::id()));
+    }
     std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from))
@@ -2076,6 +2081,49 @@ mod tests {
     /// (its config the default file) sweeps the default desktop's records
     /// unasked; a named `--capture-settings` sweeps its own; anything else
     /// sweeps nothing.
+    /// No test of the desktop reads the settings of whoever runs it: they can
+    /// hold a lamp, a plug and the heating of a house.
+    #[test]
+    fn no_test_reaches_the_real_settings_folder() {
+        let real = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+        let named = [
+            default_path(),
+            Config::default().receiver_config,
+            outbox::log_path(),
+        ];
+        for path in &named {
+            assert!(path.starts_with(std::env::temp_dir()), "{path:?}");
+            for folder in ["Strehl", "StrehlCaptureReceiver"] {
+                let real = real.as_ref().map(|r| r.join(folder));
+                assert!(real.is_none_or(|r| !path.starts_with(r)), "{path:?}");
+            }
+        }
+        // Nobody else asks for the folder: a new reader needs its own stop.
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let asks = |path: &Path| {
+            let text = std::fs::read_to_string(path).unwrap();
+            path.extension().is_some_and(|e| e == "rs")
+                && text.contains(concat!("var_os(\"LOCAL", "APPDATA\")"))
+        };
+        let mut readers: Vec<String> = std::fs::read_dir(source)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|path| path.is_file() && asks(path))
+            .map(|path| path.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        readers.sort();
+        // The last only asks so that it can refuse a catalog that lies there.
+        let known = [
+            "capture-client.rs",
+            "workspace-history.rs",
+            "catalog-subjects-tests.rs",
+        ];
+        assert!(
+            readers.iter().all(|r| known.contains(&r.as_str())),
+            "{readers:?}"
+        );
+    }
+
     #[test]
     fn a_receiver_sweeps_the_default_records_only_as_the_default_receiver() {
         let local = tempfile::tempdir().unwrap();
