@@ -209,11 +209,13 @@ with the setting off a drag is as it was. The plan:
 2. Then the window goes back to what it showed. The step is shown when it stands, as one from the bench.
 3. So a hand that drags meanwhile makes the difference to what it saw, and signs nothing of the agent's.
 4. The request is kept, and each later frame looks for its answer: done, or refused and why.
-5. After 10 s the agent is told that the file is busy. No frame waited with it.
+5. After 10 s the agent is told that the file is busy. No frame waited with it. What waits is named in
+   the snapshot (M7).
 6. While one command waits, those that only read are answered. The others keep their order.
 7. An export waits in the same way until what stands is in the picture.
 8. A photograph that is left is finished by its own thread: the steps, the save, the end.
-9. If that cannot save, the window is told, and keeps the edits as after any save that failed.
+9. If that cannot save, or an edit in it was refused (M5), the window is told, and keeps the edits as
+   after any save that failed.
 10. Opening the same photograph again waits for that thread in the loader. Only the end of the program
     waits itself, and then nothing is drawn.
 
@@ -377,6 +379,68 @@ foreign history file beside the photograph is left as it was.
 **By chance** `workspace_history::evidence_tests::a_run_reopens_with_its_stack_maps_...` failed once
 in this round, and not again: its scratch folder is named by the process and the time alone. It is not
 of this part, and was left.
+
+## The third round, first part: the second review's nine findings
+
+[review-2.md](review-2.md) has them, with probes. The nine probes failed on the merged code, each by
+what it asserts. They are tests now, in `app-edit-history-review-2-tests.rs` unless another file is
+named.
+
+| | What was wrong | What holds now | The test |
+| --- | --- | --- | --- |
+| **M1** | `record` and `tried` wrote a step of the kind `merge`, so an agent could name any file as the master | Kinds that a program acts upon have a call of their own (`OWN_DOOR`); every general call refuses them by name | `no_agent_records_a_merge`, `a_step_of_that_kind_in_other_words`, `test_no_general_call_writes_that_step` |
+| **M2** | Such a line, once in a file, was believed | A merge counts only as `merged_again` writes it: it goes on from the picture before, and an agent's has its frozen record that names this picture. Any other changes no picture, and is said | `history-merge-tests.rs` |
+| **M3** | Taking a merge back beside a `master.tiff` said that the old master is shown, and developed the new one | The step remembers the linear master too. If the old one is in the folder it is developed; if not, that is said and the export refused | `with_a_linear_master_in_the_folder`, `history-merge-tests.rs` |
+| **M4** | Back on the second of three unmarked masters nobody could export | A record without a mark is no mark. The person may export it, and an agent too, unless a limit forbids it | `the_second_of_three_unmarked_masters_can_be_exported`, `a_merge_without_a_mark_has_none` |
+| **M5** | An edit that had waited 20 s in vain was gone when the photograph was left | It is kept as after a save that failed, the message says so, and it is there at the next opening, as a step | `left_under_a_lock_that_outlasts_the_wait`, and `..._and_back_later` |
+| **M6** | An agent heard "Nothing was changed" of a step that was written a moment later | "The photograph was left before this was answered. The step may still be written" | `the_person_leaves_while_a_command_waits` |
+| **M7** | After "busy" nothing showed what was pending, so a second `undo` took two steps back | `history.waiting` in the snapshot names it; until it is done the same author's next command is refused, and says why | `a_command_that_was_told_busy_is_not_done_twice` |
+| **M8** | While an export waited, a look waited too, 9.6 s | The export waits in a place of its own; a look is answered under 2 s | `a_look_is_answered_while_an_export_waits` |
+| **M9** | A render by hand left a record for `master.tiff` only, and no search led to `merged_again` | `render.fold(..., keep_picture=True)` leaves one for each. The search leads to its page. The first screen has 45 lines, as before | `test_a_render_by_hand_is_known_too`, `test_the_calls_of_a_history_are_found_...` |
+
+The smoothness script now says itself that a regression is repeated once before it is believed.
+
+**Known.** A line that a hand writes into the file with a person's name and right checks passes for a
+person's: the file is its person's, and no lock. An edit that is kept (M5) comes back as what the window
+showed. So it may take back what another hand did meanwhile on the same slider.
+
+## Part c, the plan, written before any code
+
+1. **The step** has the kind `layer` and one change, `/layers/<n>`: name, the array's hash, before or
+   after the curve, strength, marks. So undo, switches, versions, limits and holds work as for a slider.
+2. **Its own call from the start:** `History::layer`, door `layer`, bench `layer(S, light, ...)`. It
+   reads the array, checks its size and values, and works out how far it reaches. No general call may
+   write one, nor a step of settings whose layers differ. A line written otherwise lays nothing.
+3. **The array** lies in `<photo>.strehl-history/` under its SHA-256, as frozen files do: tiles of 256,
+   only where the mask is above nothing, 16 bits a value, the mask beside them. About 0.36 GB for all.
+4. **Settings number 2,** only while a layer is on. The line says `needs: 3`, so each older history
+   program refuses by name. The command line of before refuses number 2.
+5. **Where it is drawn.** Before the curve: in the neighbourhood stage after the heals. That one stage
+   feeds export, tiles, previews, HDR, gain map, Relief (whose key takes the layers in). After it: on
+   the display value, in export, tiles, previews. HDR leaves that half out, and the export says so.
+6. **Does the black key see it?** The design leaves it open. Yes, as it sees a heal: the owner's ground
+   renders black, and a layer before the key cannot light it. One after the curve can.
+7. **Reading** is done by the photograph's thread and the loader, never by a frame, and outside the
+   history's lock. Until then the window shows what it showed.
+8. **An array that is gone or changed:** nothing is drawn for it, the window and the snapshot name step
+   and reason, and every export is refused until it is back or the step is off.
+9. **Marks leave with the picture.** The export itself writes the layers' marks into the file (XMP, and
+   the TIFF description), so no way out can forget them; the desktop and `strehl develop` write
+   `<picture>.made.toml` beside it. A mark that nobody declared leaves as "not declared".
+10. **Setting off:** the desktop refuses number 2 as today, neither exports nor saves. The bench's call
+    is refused without `STREHL_EDIT_HISTORY=on`.
+11. **An older desktop:** with the stop it refuses. Without it (the installed one) it exports without
+    the layers and writes number 1 over them. The history still has them: the next look here keeps them.
+
+| Test | What makes it fail |
+| --- | --- |
+| off, back, others stand, the same after closing; a forged line lays nothing | round 1's `record` |
+| each place in 5 against pixels laid by hand, also small; outside the mask the same bytes | a place without the hook |
+| a held place has not moved by a pixel | a reach from the box alone |
+| marks on each way out: window, control interface, batch, `strehl develop`, bench | an export of today |
+| array gone, changed, another size | drawing what is there |
+| format 1 and 2 programs, the command line and the desktop of before | number 1 |
+| no frame waits, the lock held, the array large | reading in the frame |
 
 ## Owed
 
