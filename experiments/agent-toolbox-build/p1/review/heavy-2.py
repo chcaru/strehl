@@ -14,10 +14,12 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[4] / 'scripts'))
-from bench import look as L, pace
+from bench import pace
+import importlib
+L = importlib.import_module("bench.look")
 from bench.develop import STARTING
 from bench.photograph import home
-from bench.picture import develop, look, stack
+from bench import develop, look, stack
 
 WORK = home() / 'review'
 WORK.mkdir(exist_ok=True)

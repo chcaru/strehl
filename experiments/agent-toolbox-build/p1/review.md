@@ -211,3 +211,21 @@ MEASURED on the made shell with [reader-probe.py](review/reader-probe.py) and [q
 *The waiter's words* give a name, no folder, no age and no way to know: not enough. "<path>, 3 hours old, says: <its first line>. Nothing tells whether its program lives. Ask that lane; if nobody of it works, remove this one file." `render` should also say who holds the lock, as `pace` does.
 
 **The merge.** Whole: 12 calls of main and 8 of the lane are the 20 of `__all__`, 16 on the first screen and 4 under "Other words"; 43 lines. `test-help` 51, `test-bench` 22, `test-bench-lost` 10, `test-bench-p1` 37, all pass, each ends with 0.
+
+## The closing look
+The lane's head 44ef6d616, merged here. **Verdict: fit to merge, with the three sentences A to C; they need no further look.**
+MEASURED with [outline-probe.py](review/outline-probe.py), [closing-probe.py](review/closing-probe.py) and `heavy-2.py count`, unless marked.
+
+**The outline.** Made animals, 1200 x 1800 px, truth inside the drawn shape. *Right to 0.03 points:* 4, 12 and 40 px from the left and the lower edge, cut by one edge or by four with dim spots inside, a smooth or rough animal at 2 and 3 times the ground's light. *A clear wing:* cells of 34, 44 and 60 px (317 px on a real frame) 28.07, 37.29 and 46.81 % for 28.34, 37.66 and 47.28 %. *Cut, dim at that edge:* 0.57 % for 1.34 %, with the caveat.
+**Two blind spots.** Cells of 90 px (475 px of 9,504): **14.78 % said, 56.85 % true**, no caveat, for both drawings leave them out. A round dim part of 100 px, wholly enclosed: nothing said, 1.56 % true. And a dim band along the cut edge, 4.27 % true: nothing said, so the caveat is missing too. The places are then named as ground. So the page's "where a figure would hang on how it is drawn there is none" is false. On a paler ground the engine found no ground: nothing goes black, nothing is said.
+**Cyphogastra, crossed light.** Bench 0.190 %, 31,311 pixels. An outline of my own that uses no code of the bench, the same limits and divisor: 0.188 %, 30,731 pixels. Both mean the same thing now, and agree. Dragonfly: 2.72 % and 2.65 %; there my own hangs on where it is cut (0.43 % at a higher cut).
+
+**The sentences.** 1, 3, 5 and 7 are true in the code: 1.5 degrees reads NOT TRUE for a place and for the whole, quarter turns stay true; the hunt refuses all six; `develop` refuses another photograph's folder too. **7 says too little:** after its folder was renamed a photograph opened by path has lost its hand-drawn outline in silence, and `stack` prints nothing of the old notes. The count then uses the reckoned outline. A name in `stacks.json` keeps them, but not where `S.master` was ever set: then the moved photograph does not open at all ("names 0 of the renders"), also with `master=`. *Can wait.*
+
+**The queue.** Never two together, in both modules; a living program's lock is left alone. "Waits for ever" is the right trade: two folds at once can take the PC down, a wait can be ended and says why, at once in `render`, after 20 s in `pace`. But only that line names it: the pages speak of programs, not of threads. After a clean end the thread rule leaves nothing: threads joined, an error in one, a hold ended in another thread or left open. Two locks stood under `pace`: a daemon thread that held when its program ended (named to waiters as gone; `render`'s watcher clears it), and, in both modules, a `what` with a carriage return, for the text is compared after its line ends were changed: compare bytes. *Both can wait.*
+
+- **A**, `look` and `develop`, in place of "The animal's outline is reckoned, .. there is none;": "The animal's outline is reckoned. Where two ways to draw it give two answers there is no figure. A dim part wider than some 300 px of 9,504 is taken for ground, enclosed or not, and is not in the figure: look at the places named as ground;"
+- **B**, `stack`: "a file that is moved, or whose folder is renamed, begins a new one, without its frame, masks and offers: they stay in the old folder. Name it in stacks.json before you draw."
+- **C**, `window`, `fold` and README: "Nor wait inside a hold for threads of your own that hold too: neither ever goes on."
+
+`test-help` 51, `test-bench` 22, `test-bench-lost` 10, `test-bench-p1` 48: all pass, exit code 0. `heavy-2.py` had two imports mended for the merged bench.
