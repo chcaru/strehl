@@ -38,7 +38,8 @@ viewer; commission a different viewer before relying on a different limit.
    **Amendment (2026-12-24, decided by the owner).** Storage as u16 CFA is not
    asked of a stack made from arrays that a program wrote, for that stack only:
    such planes have no sensor pattern and are not whole sensor counts. They
-   are kept as their own arrays and read plane by plane, so rule 2 stands.
+   are kept as their own arrays, read plane by plane, and never held in memory
+   together.
 
 ### Rule 2
 
@@ -89,10 +90,11 @@ viewer; commission a different viewer before relying on a different limit.
    **The rule applies to analysis scripts, not just to the merge** — any
    statistic evaluated "at the best frame" inherits argmax's defects.
 
-   **Amendment (2026-12-24, decided by the owner).** This binds the engine that
-   everybody gets. The recipe of one photograph may merge by the single
-   sharpest plane, marked. The noise figures above hold there too: they are the
-   price of such a merge, and a person sees them in the picture.
+   **Amendment (2026-12-24, decided by the owner).** The ban on such a merge
+   binds the engine that everybody gets. For analysis scripts and judges the
+   rule stands. The recipe of one photograph may merge by the single sharpest
+   plane, marked. The noise figures above hold there too: they are the price of
+   such a merge, and a person sees them in the picture.
 
 ### Rule 5
 
@@ -1092,8 +1094,9 @@ is the identity source referred to below.
     placement maps would reach other photographs; it renders only a photograph
     whose recipe names it; its built program stays in the house, since it
     holds a decoder under the LGPL. Both are marked where a person sees them,
-    *not timed* and *changed engine*. Neither is ever a default or a control:
-    there this rule stands as written. Reason: the cost falls on the one render
+    *not timed*, *not cleared* and *changed engine*. Neither is ever a default
+    or a control: there this rule stands as written. A line that a program puts
+    into new recipes by itself is a default. Reason: the cost falls on the one render
     that asked for it, and what one subject needs cannot wait until it is
     fast for every subject.
 
@@ -1123,8 +1126,8 @@ is the identity source referred to below.
     **Amendment (2026-12-24, decided by the owner).** A changed engine may fold a
     window that another engine filled, for a look and never as a cache hit.
     The look names both programs, and says that placement, decoding, noise and
-    the gate's thresholds are the filler's. A finished picture is always one
-    whole render by one program, with a cache of its own.
+    the gate's thresholds are the filler's. A master is always one whole render
+    by one program, with a cache of its own.
 
 ### Rule 53
 

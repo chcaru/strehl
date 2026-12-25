@@ -1,0 +1,29 @@
+beetle: 59340 bright px of the sharp plane (over 3,000 DN)
+   ENGINE today         light over the sharp plane's: 10, 50, 90 %: 0.43 0.75 0.99; under 0.8 at 0.584, over 1.25 at 0.007
+   ENGINE haze rule     light over the sharp plane's: 10, 50, 90 %: 0.58 0.90 1.05; under 0.8 at 0.292, over 1.25 at 0.017
+   ENGINE per-level     light over the sharp plane's: 10, 50, 90 %: 0.44 0.76 0.99; under 0.8 at 0.577, over 1.25 at 0.007
+   rule cf              light over the sharp plane's: 10, 50, 90 %: 0.59 0.91 1.05; under 0.8 at 0.289, over 1.25 at 0.018
+   cf from 1            light over the sharp plane's: 10, 50, 90 %: 0.62 0.93 1.05; under 0.8 at 0.238, over 1.25 at 0.016
+   cf 1, sure           light over the sharp plane's: 10, 50, 90 %: 0.62 0.93 1.05; under 0.8 at 0.238, over 1.25 at 0.016
+   form .03             light over the sharp plane's: 10, 50, 90 %: 0.62 0.93 1.05; under 0.8 at 0.237, over 1.25 at 0.016
+   form .1              light over the sharp plane's: 10, 50, 90 %: 0.62 0.93 1.04; under 0.8 at 0.233, over 1.25 at 0.014
+   form .03, no part 2  light over the sharp plane's: 10, 50, 90 %: 0.62 0.93 1.05; under 0.8 at 0.237, over 1.25 at 0.016
+   greatest change of the form: upright (5025, 3551): haze rule 114463, form 130477, plane A 144150, brightest near plane 98589
+   greatest change of the form: upright (4600, 4491): haze rule 39923, form 49233, plane A 51212, brightest near plane 34277
+   greatest change of the form: upright (4482, 4694): haze rule 11640, form 20891, plane A 22293, brightest near plane 16867
+   greatest change of the form: upright (4929, 3210): haze rule 58323, form 67242, plane A 67517, brightest near plane 39510
+   the form from two cuts: over 20 % apart at 2896 px in 62 groups; largest at upright [(4982, 3601, 4659), (5299, 3643, 4002), (5058, 3545, 2679), (5170, 3332, 2338)]
+scarab: 103174 bright px of the sharp plane (over 3,000 DN)
+   ENGINE today         light over the sharp plane's: 10, 50, 90 %: 0.31 0.63 1.05; under 0.8 at 0.672, over 1.25 at 0.045
+   ENGINE haze rule     light over the sharp plane's: 10, 50, 90 %: 0.39 0.80 1.15; under 0.8 at 0.502, over 1.25 at 0.068
+   ENGINE per-level     light over the sharp plane's: 10, 50, 90 %: 0.31 0.63 1.05; under 0.8 at 0.670, over 1.25 at 0.044
+   rule cf              light over the sharp plane's: 10, 50, 90 %: 0.39 0.80 1.15; under 0.8 at 0.499, over 1.25 at 0.070
+   cf from 1            light over the sharp plane's: 10, 50, 90 %: 0.40 0.82 1.10; under 0.8 at 0.476, over 1.25 at 0.053
+   cf 1, sure           light over the sharp plane's: 10, 50, 90 %: 0.40 0.82 1.10; under 0.8 at 0.476, over 1.25 at 0.053
+   form .03             light over the sharp plane's: 10, 50, 90 %: 0.40 0.82 1.10; under 0.8 at 0.474, over 1.25 at 0.052
+   form .1              light over the sharp plane's: 10, 50, 90 %: 0.40 0.83 1.09; under 0.8 at 0.467, over 1.25 at 0.050
+   form .03, no part 2  light over the sharp plane's: 10, 50, 90 %: 0.40 0.82 1.10; under 0.8 at 0.474, over 1.25 at 0.052
+   greatest change of the form: upright (3965, 5199): haze rule 98808, form 136743, plane A 171376, brightest near plane 108142
+   greatest change of the form: upright (4283, 4390): haze rule 9041, form 41676, plane A 38631, brightest near plane 62283
+   greatest change of the form: upright (3849, 5125): haze rule 172364, form 199952, plane A 262619, brightest near plane 97538
+   greatest change of the form: upright (4361, 4343): haze rule 100720, form 127146, plane A 186752, brightest near plane 81551

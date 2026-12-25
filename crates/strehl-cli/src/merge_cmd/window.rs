@@ -41,7 +41,7 @@ const AGAIN: &str = "Fill the window again: a fill takes the place of a damaged 
 const LISTED: usize = 4;
 
 /// Switches that say where things are or how fast to go. They change no sample.
-const QUIET: [&str; 9] = [
+pub(crate) const QUIET: [&str; 9] = [
     "STREHL_CACHE_DIR",
     "STREHL_WARPMAP",
     "STREHL_DECODE_THREADS",
@@ -55,7 +55,7 @@ const QUIET: [&str; 9] = [
 
 /// The switches a kept window can be folded under: all that act between the
 /// placed planes and the merged ones.
-const FOLDABLE: [&str; 15] = [
+pub(crate) const FOLDABLE: [&str; 15] = [
     "STREHL_BAND_NOISE_SCALE",
     "STREHL_ENERGY_LOO",
     "STREHL_ENSEMBLE_N_REF",

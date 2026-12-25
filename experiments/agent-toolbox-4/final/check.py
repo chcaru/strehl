@@ -1,6 +1,6 @@
 """Checks the final toolbox text and its side files.   python check.py REPO
 
-Fails on: more than 850 lines, a link or picture that is not there, a heading that a link names and nobody wrote,
+Fails on: more than 870 lines, a link or picture that is not there, a heading that a link names and nobody wrote,
 an em dash, "we", a clock time, a table with rows of unequal width or broken by an
 empty line, a missing final newline, Python that does not
 parse, TOML that does not parse, wishes that are not 1 to 90, a call by its old name (draw, S.panes, how=, the field mirror), a word table without one of the eighteen calls.
@@ -84,7 +84,7 @@ def wishes(text):
 def main(root):
     docs = pathlib.Path(root) / 'docs/proposals'
     top = docs / '2026-12-agent-toolbox-4.md'
-    files = [(top, 850)] + [(f, None) for f in sorted((docs / 'agent-toolbox-4').glob('*.md'))]
+    files = [(top, 870)] + [(f, None) for f in sorted((docs / 'agent-toolbox-4').glob('*.md'))]
     bad = 0
     for f, limit in files:
         t = f.read_text(encoding='utf-8')

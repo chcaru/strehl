@@ -11,20 +11,22 @@ pictures. **The rows below are made up**, to show the form.
 # the author writes this half
 answers  = "Mirrors and metal that turn pale or like plaster when they get bright."
 kind     = "tool"                      # or "study"
-form     = "python"                    # recipe line, rule, python, compiled, engine patch, page
+form     = "python"                    # recipe line, rule, python, compiled, engine patch, advice
 station  = "picture"                   # stage, stack, picture
 takes    = "the level of a part, and its hue"
 gives    = "a new level"
 unsure   = "It changes the order of lightness between hues, on purpose."
-fails_on = "small/matt-scales.npy"     # an input that shows its harm
+fails_on = "small/made-scales.npy"     # an input that shows its harm: a made one, or a crop its person chose to show
+also     = ["washed out", "chalky"]    # words that people typed when they looked for this
+licence  = "MIT OR Apache-2.0"
 
 # Strehl writes the rest by running it
 [from]   tool = ""   hash = "91c2..."   author = "own agent"   first = "Cyphogastra"
-[[ran]]  subject = "Cyphogastra"    ground = "black"  shots = 4  um_per_px = "none"  result = "carried"  chosen = true
-[[ran]]  subject = "green scarab"   result = "changed"    what = "ceiling 0.82 to 0.74"
-[[ran]]  subject = "weevil"         result = "taken out"  why = "matt scales went dull"
+[[ran]]  subject = "Cyphogastra"    mark = "7f3a"  ground = "black"  shots = 4  um_per_px = "none"  result = "carried"  chosen = true
+[[ran]]  subject = "green scarab"   mark = "c118"  result = "changed"    what = "ceiling 0.82 to 0.74"
+[[ran]]  subject = "weevil"         mark = "02be"  result = "taken out"  why = "matt scales went dull"
 [cost]   place = "0.2 s"   whole = "11 s"   word = "slow"   memory = "2.9 GB"
-[needs]  passes = 1   scale = false   parts = []
+[needs]  passes = ["plain"]   tools = []   scale = false   parts = []
 [state]  word = "helps some"   last_ran_on = "engine be80bd67"   test = "passes"
 ```
 
@@ -46,7 +48,7 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 - **No private name goes out.** An animal is named by its kind. The capture's folder never stands on a card.
 - **Two tools for one thing** may both stand there. The page puts them side by side. Nobody is asked to merge
   them.
-- **A page as a tool.** A look can be written down: what it needs, what carried over, what did not. One was
+- **Advice as a tool.** A look can be written down: what it needs, what carried over, what did not. One was
   passed from beetle to beetle this month, and it said where it failed. Its advice was wrong in one line, and
   the next agent wrote that down. That is the model.
 
@@ -59,12 +61,12 @@ fails_on = "small/matt-scales.npy"     # an input that shows its harm
 | Python over arrays | nothing | its code read; it says *slow* | a tool that makes pixels: a fast form, a screenful in a tenth of a second, with the slow one as its test. A tool that only looks: nothing more |
 | Compiled code | it builds from its own folder | its code read; its licence | as for Python |
 | Engine patch | nothing; the built engine that last ran it is kept beside it | the change as text only. **A built engine never leaves the house:** it holds a decoder under the LGPL | never. Better a switch, off |
-| Page | nothing | nothing | nothing |
+| Advice | nothing | read for words that speak to its reader | nothing |
 
 At the repository's door somebody reads the code for harm, the licence is one of the project's, no private path
-or name stands in it, and it carries its own small test. Nobody asks whether it is good. The card says that. The
-two doors were a reading of two of the owner's sentences, and he agreed on 2026-12-24. The numbers for *fast*
-are guesses (ARGUED).
+or name stands in it, and it carries its own small test, which nothing runs before the code is read. Nobody asks
+whether it is good. The card says that. The two doors were a reading of two of the owner's sentences, and he
+agreed on 2026-12-24. The numbers for *fast* are guesses (ARGUED).
 
 ## The first stock
 
@@ -85,7 +87,7 @@ records.
 | `mend` | A coloured or flat patch that the merge left | helps some: made dark blots where a better master had no fault | `D/sternocera/code/mend.py` |
 | `compare-parts` | "I like yours. How does it differ from mine?" | new: black beetle | `D/sternocera/code/tone_only.py` and others |
 | `peel-glow` | Bright rims that throw a glow on black ground | new: Cyphogastra | `D/cyphogastra/code/matte.py` |
-| `look-b-deep` | A page: black lacquer with living mirrors | carried once, with changes | `D/sternocera/look-b-deep.md` |
+| `look-b-deep` | Advice: black lacquer with living mirrors | carried once, with changes | `D/sternocera/look-b-deep.md` |
 | `glint-ring` | Square glints with teeth | helps some: eight stacks better, four of them past their glow limit. Not timed | an engine switch, off |
 | `square-count` | How many glints are square? | carried: eight stacks | a lane's script |
 | `strikes` | Lone bright dots that no other shot repeats | helps some: 60 of 61 were strikes; it dented one scale. Not timed | an engine switch, off |
@@ -131,10 +133,10 @@ strikes      helps some. Coloured dots from one shot. Another fault.
    tool, 60 lines at most, and [the file to search](commons.md#one-file-to-search). All 28 draft cards together
    are about 2,000 tokens (DERIVED), so an agent can read them all.
 2. A search says *nearest*, with the state first and the harm beside the gain. A tool whose *harm* fits the
-   words better than its answer does comes last, marked MADE THIS WORSE. In a first test "mirrors turn pale like
-   plaster" put the tool that did it in first place (MEASURED). Harms are searched on purpose: that raised the
-   hits from 14 to 16 of 21, and this rule to 17; putting *every* tool whose harm matches last dropped them to 6
-   (MEASURED on its author's own cards).
+   words better than its answer does comes last, marked MADE THIS WORSE, once that harm has crops or a second
+   person behind it. In a first test "mirrors turn pale like plaster" put the tool that did it in first place
+   (MEASURED). Harms are searched on purpose: that raised the hits from 14 to 16 of 21, and this rule to 17;
+   putting *every* tool whose harm matches last dropped them to 6 (MEASURED on its author's own cards).
 3. The search also finds every engine switch that changes pixels, from the register. They stand in the index.
    There are too many for the page, which names only `S.switches`.
 4. A tool that no recipe names for a long time is not deleted. It moves to the end of the page.
