@@ -5,7 +5,8 @@ writes it: `strehl_edit::history`, in Rust. This file asks that model through th
 (BENCH_HISTORY names it, or it lies beside BENCH_PROGRAM). So the desktop and the bench cannot disagree.
 
 For whoever builds a call that makes a step: `record(S, settings)` for Develop's own settings, `record(S,
-kind='layer', what={...}, marks=['drawn'], reaches=mask, files=[...])` for everything else, `tried(...)` for what
+kind='rule', what={...}, marks=['drawn'], reaches=mask, files=[...])` for everything else but a layer, which has its
+own call, `layer(...)`, `tried(...)` for what
 was only looked at. All three work on any `S` with `.settings_file`, `.folder`, `.author`, `.size` and `.turn`.
 Nothing here signs as a person: a person's hand is the desktop, or `strehl-history --person`.
 """
@@ -13,7 +14,9 @@ import contextlib
 import json
 import os
 import pathlib
+import shutil
 import subprocess
+import tempfile
 import time
 import warnings
 
@@ -196,6 +199,128 @@ def merged_again(S, *, name='', why=''):
     return Done(_ask(S, 'merged again', **_named(S, name, why)), S)
 
 
+TILE = 256
+
+
+def layer(S, light, *, name='', before=None, after=None, inside=None, at=(0, 0), strength=1.0, marks=(), why=''):
+    """Puts your own light into Develop as one step that can be switched off. It appears in the person's open window by
+    itself, and the photograph's file is not touched.
+
+    Arguments:
+        light (an array [y, x, 3]): the picture there, upright, as S.light has it. Work on S.light and hand the result
+            back. For a part give at=, its corner.
+        before='curve' (the default): on linear light, 1.0 the sensor's white, below the exposure, the colour and the
+            curve. The ground key sees it, so ground that you light there goes black again.
+        after='curve': on the finished picture, sRGB as shown, 0 to 1. It is not in an HDR file, for that has no such
+            values, and nothing takes the light off the ground under it.
+        inside (a mask as large as light, 0 to 1): how much of it shows. None: all of it, all over.
+        strength (0 to 1): over the mask.
+        marks (words): what you did to the light: chosen, toned, cut to black, mixed, moved, parted, added, drawn. Without
+            one it is 'not declared'. An export says them in the file and in a .made.toml beside it, and a limit of the
+            person's goes by them.
+        name, why: for the list, and for whoever comes next.
+    Example:
+        from bench.history import layer
+        skin = S.light.copy()
+        skin[mask] *= 0.6
+        layer(S, skin, name='deeper skin', inside=mask, marks=['toned'], why='the shell looked grey')
+    Gives: the step's line. undo(S, step=its number) takes it off.
+    Costs: its pixels are kept beside the photograph, some 6 bytes a pixel in tiles of 256 where the mask is: 0.36 GB for
+        a whole picture of 60 million.
+    Cannot: run code of yours again when an earlier step changes. The light is as you hand it over: over a heal that
+        comes later it stays what it was.
+    Needs STREHL_EDIT_HISTORY=on, here and in the desktop. A Strehl of before this refuses the photograph's settings by
+    their number and changes nothing."""
+    if callable(light):
+        raise TypeError('layer takes an array yet, no function. Run it yourself: layer(S, function(S.light), ...)')
+    if (before, after) not in ((None, None), ('curve', None), (None, 'curve')):
+        raise TypeError("a layer lies before='curve' or after='curve'")
+    light = np.asarray(light, np.float32)
+    if light.ndim != 3 or light.shape[2] != 3:
+        raise TypeError(f'light is [y, x, red green blue], not {light.shape}')
+    high, wide = light.shape[:2]
+    mask = np.ones((high, wide), np.float32) if inside is None else np.asarray(inside, np.float32)
+    if mask.shape != (high, wide):
+        raise ValueError(f'inside= is {mask.shape[1]} x {mask.shape[0]}, and light is {wide} x {high}')
+    if not (np.isfinite(mask).all() and mask.min() >= 0 and mask.max() <= 1):
+        raise ValueError('inside= goes from 0 to 1')
+    if not np.isfinite(light[mask > 0]).all():
+        raise ValueError('this light has a hole (nan or inf) inside its mask')
+    W, H = S.size
+    x, y = (int(v) for v in at)
+    if x < 0 or y < 0 or x + wide > W or y + high > H:
+        raise ValueError(f'light of {wide} x {high} at {x}, {y} is not inside the picture, {W} x {H}')
+    curve = 'after' if after else 'before'
+    folder = pathlib.Path(tempfile.mkdtemp(prefix='layer-'))
+    try:
+        file = folder / 'layer'
+        _write_layer(file, light, mask, (x, y), (W, H), int(getattr(S, 'turn', 0)) % 4, curve)
+        what = {'light': 'an array', 'at': [x, y, wide, high]}
+        got = _ask(S, 'layer', file=str(file), strength=float(strength), marks=list(marks), what=what, **_named(S, name, why))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    if _group and got['done']['lines']:
+        _group[-1][2].setdefault(_edits(S), got['done']['lines'][0])
+    if after:
+        _lit_ground(S, light, mask, (x, y))
+    return Done(got, S)
+
+
+def _write_layer(file, light, mask, at, size, turn, curve):
+    """The file that strehl_edit::layers reads: a line of text, one of JSON, then tiles of the picture as it lies."""
+    # As it lies: rot90 stands the file upright, and this turns the piece and its corner back.
+    x, y, w, h, W, H = *at, light.shape[1], light.shape[0], *size
+    for _ in range(turn):
+        x, y, w, h, W, H = H - y - h, x, h, w, H, W
+    light, mask = np.rot90(light, -turn), np.rot90(mask, -turn)
+    tiles, body = [], []
+    code = lambda v: np.rint(np.clip(v, 0, 1) * 65535).astype('<u2')
+    for ty in range(y // TILE, (y + h - 1) // TILE + 1):
+        for tx in range(x // TILE, (x + w - 1) // TILE + 1):
+            left, top_ = tx * TILE, ty * TILE
+            box = (min(H - top_, TILE), min(W - left, TILE))
+            x0, y0, x1, y1 = max(left, x), max(top_, y), min(left + TILE, x + w), min(top_ + TILE, y + h)
+            here, there = np.s_[y0 - y:y1 - y, x0 - x:x1 - x], np.s_[y0 - top_:y1 - top_, x0 - left:x1 - left]
+            m = np.zeros(box, np.float32)
+            m[there] = mask[here]
+            lit = code(m) > 0
+            if not lit.any():
+                continue
+            v = np.zeros((*box, 3), np.float32)
+            v[there] = light[here]
+            low, high = (float(v[lit].min()), float(v[lit].max())) if curve == 'before' else (0.0, 1.0)
+            v[~lit] = low
+            v = (v - low) / (high - low) if high > low else np.zeros_like(v)
+            masked = bool((code(m) < 65535).any())
+            tiles.append([tx, ty, low, high, masked])
+            body.append(code(np.sqrt(np.clip(v, 0, 1)) if curve == 'before' else v).tobytes())
+            if masked:
+                body.append(code(m).tobytes())
+    head = json.dumps({'size': [W, H], 'curve': curve, 'tiles': tiles})
+    with open(file, 'wb') as f:
+        f.write(b'STREHL-LAYER 1\n' + head.encode() + b'\n')
+        f.writelines(body)
+
+
+def _lit_ground(S, light, mask, at):
+    """After the curve nothing takes light off the ground, so it is measured, where that is cheap."""
+    ys, xs = np.nonzero(mask > 0)
+    if not hasattr(S, 'renders') or not len(ys):
+        return
+    x, y, w, h = int(xs.min()), int(ys.min()), int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1
+    if w * h > 8e6:
+        print('  whether this lights the black ground was not measured: it covers too much. Look at it with its shadows lifted')
+        return
+    from .develop import plain
+    under = plain(S).crop((x + at[0], y + at[1], w, h))
+    piece = np.s_[y:y + h, x:x + w]
+    new = (light[piece] * mask[piece][..., None]).max(2)
+    n = int(((under.max(2) == 0) & (new > 0.5 / 255)).sum())
+    if n:
+        print(f'  it lights {n} pixels of black ground, by up to {255 * float(new[under.max(2) == 0].max()):.0f} of 255. Take '
+              "them out of inside=, or lay it before='curve', where the ground key takes the light off again")
+
+
 def tried(S, what, *, name='', why='', kind='try', marks=(), reaches=None, files=()):
     """Something that was made and looked at, and changes nothing. `undo(S, step=its number, why=...)` says why it
     was dropped; `record(..., took=its number)` that it was taken."""
@@ -251,7 +376,7 @@ def _ask(S, what, /, **ask):
     """One question to the model. `S` remembers which name the history gave it, the settings that it was handed
     last (`_stands`, as they stood after line `_from`), and the last line that it was told of (`_seen`). A line is its
     number and its check: when lines are gone from the end, their numbers come again."""
-    if what in ('step', 'record') and getattr(S, '_seen', None) is None:
+    if what in ('step', 'record', 'layer') and getattr(S, '_seen', None) is None:
         _ask(S, 'begin')                            # a step says what its author had seen, always
     author = getattr(S, 'author', None) or ''
     seen, begun = getattr(S, '_seen', None) or (None, None), getattr(S, '_from', None) or (None, None)

@@ -218,7 +218,7 @@ class Pages(unittest.TestCase):
         for name in H._planned():
             self.assertNotRegex(runs, rf'\n  {name} ')
             self.assertIn(name, rest)
-            self.assertIn('NOT BUILT', said(name))
+            self.assertIn('Without one, by hand' if name in H.HISTORY else 'NOT BUILT', said(name))
             self.assertNotIn('nobody has written', said(name))
         with mock.patch.dict(H.CALLS, keep=H.CALLS['fold']):        # a call that comes leaves the line by itself
             self.assertNotIn('keep', said(None).partition('Not built yet:')[2].partition('Each')[0])

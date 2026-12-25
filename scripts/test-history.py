@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import warnings
 
 import numpy as np
@@ -205,7 +206,7 @@ class Checks(unittest.TestCase):
     def test_08_a_limit(self):
         S = self.photograph()
         h.record(S, {'contrast': 3})
-        layer = h.record(S, kind='layer', what={'own': 'code'})
+        layer = h.record(S, kind='rule', what={'own': 'code'})
         self.assertEqual(h.offered(S)[1], [])
         line = h.keep(S, only='toned').lines[0]
         self.assertEqual(h.offered(S)[1], layer.lines)
@@ -308,7 +309,7 @@ class Checks(unittest.TestCase):
     def test_11_a_number_without_its_check(self):
         """The bench gives both, for a step of either kind and on a fresh S. Whoever leaves one out is told."""
         S = self.photograph()
-        h.record(S, kind='layer', what={'x': 1}, marks=['drawn'], reaches=(1, 1, 9, 9))
+        h.record(S, kind='rule', what={'x': 1}, marks=['drawn'], reaches=(1, 1, 9, 9))
         now = h.record(S, {'contrast': 1})
         for half in ({'seen': 2}, {'seen': 0}, {'seen_check': now._got['check']}, {}):
             ask = {'call': 'step', 'edits': h._edits(S), 'settings': now.settings, 'by': {'kind': 'agent', 'name': 'a'}} | half
@@ -446,7 +447,7 @@ class Checks(unittest.TestCase):
         S = self.photograph()
         file = S.folder / 'mask.npy'
         file.write_bytes(b'one')
-        h.record(S, kind='layer', what={'mask': 'mask.npy'}, files=[file], marks=['drawn'])
+        h.record(S, kind='rule', what={'mask': 'mask.npy'}, files=[file], marks=['drawn'])
         file.write_bytes(b'two')
         kept = S.history()[-1].all['files'][0]
         self.assertEqual((S.folder / 'made.strehl-history' / kept['sha256']).read_bytes(), b'one')
@@ -554,6 +555,170 @@ class MergedAgain(unittest.TestCase):
         with self.assertRaisesRegex(h.Refused, 'is for already'):
             person(S, 'merged again')
         self.assertEqual(len(S.history()), 3)
+
+
+class Layers(unittest.TestCase):
+    """Part c: an array of one's own as a step."""
+
+    def setUp(self):
+        from bench import small
+        room = tempfile.TemporaryDirectory()
+        self.addCleanup(room.cleanup)
+        on = unittest.mock.patch.dict(os.environ, STREHL_EDIT_HISTORY='on')
+        on.start()
+        self.addCleanup(on.stop)
+        self.S = Photograph(room.name, 'agent 1')
+        # As the file lies: 900 across, 600 down.
+        self.master = self.S.folder / 'made.tiff'
+        self.lying = np.linspace(0, 1, 900 * 600 * 3, dtype=np.float32).reshape(600, 900, 3)
+        self.light = np.rot90(self.lying, 1)
+        small.write(self.master, self.light)
+
+    def kept(self, n):
+        """The file of a step's layer, read by other lines than those that wrote it: light and mask, upright."""
+        line = next(r for r in self.S.history() if r.n == n)
+        data = (self.S.folder / 'made.strehl-history' / line.all['files'][0]['sha256']).read_bytes()
+        first, head, body = data.split(b'\n', 2)
+        self.assertEqual(first, b'STREHL-LAYER 1')
+        head = json.loads(head)
+        W, H = head['size']
+        light, mask = np.zeros((H, W, 3)), np.zeros((H, W))
+        for x, y, low, top, masked in head['tiles']:
+            w, h_ = min(256, W - 256 * x), min(256, H - 256 * y)
+            at = np.s_[256 * y:256 * y + h_, 256 * x:256 * x + w]
+            q = np.frombuffer(body[:6 * w * h_], '<u2').reshape(h_, w, 3) / 65535
+            body = body[6 * w * h_:]
+            light[at] = low + (top - low) * q ** 2 if head['curve'] == 'before' else q
+            mask[at] = 1
+            if masked:
+                mask[at] = np.frombuffer(body[:2 * w * h_], '<u2').reshape(h_, w) / 65535
+                body = body[2 * w * h_:]
+        self.assertEqual(body, b'')
+        return np.rot90(light, 1), np.rot90(mask, 1), head
+
+    def test_the_light_lies_where_it_was_put(self):
+        S, (x, y) = self.S, (130, 300)
+        inside = np.zeros((280, 300), np.float32)
+        inside[40:240, 30:260] = 0.5
+        inside[60:200, 60:200] = 1
+        for turn in range(4):
+            S.turn, S.size = turn, (600, 900) if turn % 2 else (900, 600)
+            whole = np.rot90(self.lying, turn) * 3 - 0.2           # under 0 and over 1
+            with self.subTest(turn=turn):
+                piece = whole[y:y + 280, x:x + 300]
+                done = h.layer(S, piece, at=(x, y), inside=inside, marks=['toned'], why='too light')
+                light, mask, _ = self.kept(done.lines[0]) if turn == 1 else self.turned(done.lines[0], turn)
+                want = np.zeros(mask.shape)
+                want[y:y + 280, x:x + 300] = inside
+                np.testing.assert_allclose(mask, want, atol=1e-4)
+                np.testing.assert_allclose(light[want > 0], whole[want > 0], atol=2e-4)
+
+    def turned(self, n, turn):
+        light, mask, head = self.kept(n)
+        return np.rot90(light, turn - 1), np.rot90(mask, turn - 1), head
+
+    def test_it_is_a_step_with_its_marks(self):
+        S = self.S
+        done = h.layer(S, self.light * 0.5, after='curve', marks=['drawn'], name='a leg', strength=0.5)
+        self.assertEqual((done.settings['version'], [q['marks'] for q in done.settings['layers']]), (2, [['drawn']]))
+        self.assertIn('a layer, drawn, after the curve', S.history()[-1].says)
+        h.record(S, {'exposure': -0.5})
+        h.keep(S, only='toned')
+        settings, beyond = h.offered(S)
+        self.assertEqual((beyond, 'layers' in settings, settings['version']), (done.lines, False, 1))
+        h.undo(S, step=done.lines[0])
+        self.assertNotIn('layers', h._stands(S))
+        self.assertEqual(h._stands(S)['global']['exposure'], -0.5)
+
+    def test_what_is_refused(self):
+        S, text = self.S, None
+        h.record(S, {'exposure': -0.5})
+        text = S.file.read_bytes()
+        hole = self.light.copy()
+        hole[5, 5] = np.nan
+        for error, words, call in (
+                (TypeError, 'no function', lambda: h.layer(S, np.sqrt)),
+                (TypeError, 'red green blue', lambda: h.layer(S, self.light[..., 0])),
+                (ValueError, 'not inside the picture', lambda: h.layer(S, self.light, at=(1, 0))),
+                (ValueError, 'a hole', lambda: h.layer(S, hole)),
+                (ValueError, 'from 0 to 1', lambda: h.layer(S, self.light, inside=np.full((900, 600), 2.0))),
+                (TypeError, "after='curve'", lambda: h.layer(S, self.light, after='sharpening')),
+                (h.Refused, 'mask is empty', lambda: h.layer(S, self.light, inside=np.zeros((900, 600)))),
+                (h.Refused, 'no mark of a layer', lambda: h.layer(S, self.light, marks=['pretty']))):
+            with self.assertRaisesRegex(error, words):
+                call()
+        with unittest.mock.patch.dict(os.environ, STREHL_EDIT_HISTORY=''):
+            with self.assertRaisesRegex(h.Refused, 'behind a setting'):
+                h.layer(S, self.light)
+        with self.assertRaisesRegex(h.Refused, 'a call of its own'):
+            h.record(S, kind='layer', what={'x': 1})
+        self.assertEqual(S.file.read_bytes(), text)
+        hole[5, 5] = np.nan
+        out = np.ones((900, 600))
+        out[5, 5] = 0
+        h.layer(S, hole, inside=out)                                # a hole outside the mask is nobody's
+        self.assertEqual(S.history()[-1].all['marks'], ['not declared'])
+
+    @unittest.skipUnless(os.environ.get('BENCH_HISTORY_BEFORE'), 'BENCH_HISTORY_BEFORE names no older program')
+    def test_an_older_program_refuses_by_name_and_changes_nothing(self):
+        S = self.S
+        h.record(S, {'exposure': -0.5})
+        old = os.environ['BENCH_HISTORY_BEFORE'].split(os.pathsep)
+        step = {'global': {'exposure': 0.5}, 'version': 1}
+        for laid in (False, True):
+            if laid:
+                h.layer(S, self.light, marks=['toned'])
+            for program in old:
+                before = S.file.read_bytes(), S.settings_file.read_bytes()
+                got = [json.loads(subprocess.run([program], text=True, encoding='utf-8', capture_output=True, input=json.dumps(
+                    {'call': call, 'edits': h._edits(S), 'by': {'kind': 'agent', 'name': 'old'}, 'settings': step})).stdout)
+                    for call in ('begin', 'offered', 'step')]
+                with self.subTest(program=program, laid=laid):
+                    self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
+                    if laid:
+                        for answer in got:
+                            self.assertIn('a newer Strehl wrote line 2', json.dumps(answer))
+
+    @unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'BENCH_PROGRAM names no strehl')
+    def test_a_file_of_the_bench_says_the_marks(self):
+        """Every way that `develop` writes a file: plain, turned and cut, small, in HDR, and with code over it."""
+        import bench
+        room = tempfile.TemporaryDirectory()
+        self.addCleanup(room.cleanup)
+        home = pathlib.Path(room.name)
+        (home / 'stacks.json').write_text(json.dumps({'p': {
+            'renders': [str(self.S.folder)], 'turn': 1, 'settings': str(self.S.settings_file)}}), 'utf-8')
+        with unittest.mock.patch.dict(os.environ, BENCH_STORE=str(home)):
+            S = bench.stack('p', author='agent 1')
+            plain = bench.develop(S, out=home / 'plain.tiff')
+            red = np.zeros((200, 200, 3), np.float32) + (0.8, 0.1, 0.1)
+            h.layer(S, red, at=(100, 100), after='curve', marks=['drawn'], name='a leg')
+            h.layer(S, red[..., ::-1], at=(300, 500), marks=['added'])
+            S.settings_file.write_text(json.dumps(h.offered(S)[0]), 'utf-8')          # as an open desktop saves them
+            own = lambda p: p.picture * 0.5
+            ways = {'a.tiff': {}, 'a.png': {'size': 300}, 'a.jpg': {'frame': (50, 50, 300, 300)}, 'a.avif': {'hdr': True},
+                    'code.png': {}}
+            for name, ask in ways.items():
+                with self.subTest(name):
+                    of = own if name.startswith('code') else S
+                    more = {'after': 'curve'} if of is own else {}
+                    file = pathlib.Path(bench.develop(of, like=S, out=home / name, **more, **ask).file)
+                    self.assertIn(b'Marked by Strehl: drawn, added', file.read_bytes())
+                    beside = file.with_name(file.name + '.made.toml').read_text('utf-8')
+                    self.assertRegex(beside, r'layers = \["drawn", "added"\]')
+            a, b = (tifffile_read(home / name) for name in ('plain.tiff', 'a.tiff'))
+            np.testing.assert_allclose(b[200, 200] / 65535, (0.8, 0.1, 0.1), atol=2e-3)
+            self.assertFalse(np.array_equal(a[600, 400], b[600, 400]))
+            np.testing.assert_array_equal(a[800:, :], b[800:, :])
+            bench.develop(S, layers=False, out=home / 'without.tiff')
+            np.testing.assert_array_equal(tifffile_read(home / 'without.tiff'), a)
+            self.assertFalse((home / 'without.tiff.made.toml').exists())
+            self.assertFalse(plain.said.count('layer'))
+
+
+def tifffile_read(path):
+    import tifffile
+    return tifffile.imread(path)
 
 
 if __name__ == '__main__':
