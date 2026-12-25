@@ -7,6 +7,8 @@ use super::*;
 mod changed;
 #[path = "app-unread-settings-review-tests.rs"]
 mod review;
+#[path = "app-unread-settings-review-tests-2.rs"]
+mod second;
 #[path = "app-unread-settings-ways-tests.rs"]
 mod ways;
 

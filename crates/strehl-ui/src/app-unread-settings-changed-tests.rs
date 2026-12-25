@@ -380,3 +380,84 @@ fn a_photograph_that_is_away_is_not_without_settings() {
     std::fs::rename(&away, photo.path.parent().unwrap()).unwrap();
     assert_eq!(read(&photo.path).unwrap(), None, "none, and shown so");
 }
+
+/// A close that could save nowhere says so; the line goes once all is saved.
+#[cfg(windows)]
+#[test]
+fn the_line_of_a_close_that_could_not_save_goes() {
+    let photo = Photo::new();
+    let ctx = context();
+    let mut app = photo.open(&ctx);
+    let blocked = photo.dir.path().join("blocked");
+    std::fs::write(&blocked, b"not a folder").unwrap();
+    app.editor.recovery_root = Some(blocked.join("recovery"));
+    let hold = held_open(&photo.settings);
+    move_slider(&mut app, &ctx, 1.25);
+    app.close_after_presets = true;
+    app.handle_close(&ctx);
+    let line = app.editor.error.clone().unwrap();
+    assert!(line.starts_with("Edits could not be saved"), "{line}");
+    drop(hold);
+    move_slider(&mut app, &ctx, 1.5);
+    assert_eq!(on_disk(&photo), (1.5, 20.0));
+    assert_eq!(app.editor.error, None);
+}
+
+/// Another window's Relief renamed in while a save that changes Relief runs:
+/// the side files are compared again too, last right before their rename.
+#[test]
+fn a_side_file_that_lands_during_a_save_is_seldom_lost() {
+    let photo = Photo::new();
+    let relief = strehl_edit::relief_path(&photo.settings);
+    let other = photo.settings.with_extension("other");
+    let bytes = |value| serde_json::to_vec_pretty(&strehl_edit::ReliefFile::new(value)).unwrap();
+    let theirs = bytes(0.9);
+    let ctx = context();
+    let mut app = photo.open(&ctx);
+    let mut mine: Option<Vec<u8>> = None;
+    let mut span = std::time::Duration::from_millis(6);
+    let (mut refused, mut after, mut lost) = (0, 0, 0);
+    let rounds = 600;
+    for i in 0..rounds {
+        match &mine {
+            Some(bytes) => std::fs::write(&relief, bytes).unwrap(),
+            None => {
+                let _ = std::fs::remove_file(&relief);
+            }
+        }
+        let value = 0.1 + 0.001 * i as f32;
+        let mut next = app.editor.recipe.clone();
+        next.relief = value;
+        app.editor.replace(next).unwrap();
+        std::fs::write(&other, &theirs).unwrap();
+        let (from, to) = (other.clone(), relief.clone());
+        let wait = span.mul_f64(f64::from(i * 7 % rounds) / f64::from(rounds));
+        let start = std::time::Instant::now();
+        let writer = std::thread::spawn(move || {
+            while start.elapsed() < wait {
+                std::hint::spin_loop();
+            }
+            std::fs::rename(&from, &to).is_ok()
+        });
+        let saved = app.editor.flush();
+        span = start.elapsed();
+        let wrote = writer.join().unwrap();
+        let kept = std::fs::read(&relief).unwrap() == theirs;
+        match (wrote, &saved, kept) {
+            (true, Err(why), true) => {
+                refused += 1;
+                let why = why.to_string();
+                assert!(why.contains("by another program"), "{why}");
+            }
+            (true, Err(why), false) => panic!("refused, and yet written over: {why}"),
+            (true, Ok(()), true) => after += 1,
+            (true, Ok(()), false) => lost += 1,
+            (false, ..) => {}
+        }
+        if saved.is_ok() {
+            mine = Some(bytes(value));
+        }
+    }
+    println!("Relief of {rounds}: refused {refused}, came after {after}, LOST {lost}");
+    assert!(lost * 5 < rounds, "lost {lost} of {rounds}");
+}
