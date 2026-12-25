@@ -157,6 +157,7 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         seen_check: ask.seen_check.clone(),
         from: ask.from,
         from_check: ask.from_check.clone(),
+        shown: None,
         group: ask.group,
         took: ask.took,
     };
