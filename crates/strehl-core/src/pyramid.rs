@@ -84,7 +84,8 @@ mod window;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
 pub use relative_evidence::{
-    COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, RelativeEvidence, coarse_evidence_default,
+    COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, COARSE_EVIDENCE_FINEST_ENV,
+    RelativeEvidence, coarse_evidence_default,
 };
 pub use window::Watch;
 
@@ -3811,12 +3812,9 @@ impl BandMerge {
             chain,
             ..
         } = ws;
-        let floor = self
-            .relative
-            .as_ref()
-            .is_some_and(|r| r.on.contrast.is_some());
+        let on = self.relative.as_ref().map(|r| r.on);
         rayon::join(
-            || luma_pyr.build_shown(luma, ws_luma, |levels| chain.keep_light(levels, floor)),
+            || luma_pyr.build_shown(luma, ws_luma, |levels| chain.keep_light(levels, on)),
             || var_pyr.build_gaussian(variance, ws_var),
         );
         #[cfg(feature = "spatial-noise-floor")]
@@ -3983,9 +3981,13 @@ impl BandMerge {
                     }
                     // Level 1 is the only one whose reduced evidence is the
                     // finest level's alone: from there it goes on by itself.
-                    if k == 1 && self.relative.is_some() {
-                        ws.chain
-                            .start(&ws.ev_next[..px], &self.sizes, &mut ws.smooth_scratch);
+                    if let Some(relative) = self.relative.as_ref().filter(|_| k == 1) {
+                        ws.chain.start(
+                            &ws.ev_next[..px],
+                            relative.on.finest,
+                            &self.sizes,
+                            &mut ws.smooth_scratch,
+                        );
                     }
                     fused_pooled_level(
                         FusedLevel {
@@ -4334,7 +4336,7 @@ impl BandMerge {
         let Some(relative) = &mut self.relative else {
             return;
         };
-        if k < relative_evidence::FINEST {
+        if k < relative.on.finest {
             return;
         }
         let base = self.sizes.len() - 1;
@@ -6580,7 +6582,8 @@ mod environment_tests {
         assert_eq!(ensemble_gate_from(set("0")), Ok(false));
         assert_eq!(platform_weight_math_from(set("platform")), Ok(true));
         assert_eq!(platform_weight_math_from(set("portable")), Ok(false));
-        let coarse = relative_evidence::coarse_evidence_from;
+        let coarse =
+            |switch, contrast| relative_evidence::coarse_evidence_from(switch, contrast, unset());
         assert_eq!(coarse(unset(), unset()), Ok(None));
         assert_eq!(coarse(set("off"), unset()), Ok(None));
         let reviewed = RelativeEvidence::reviewed();
@@ -6609,6 +6612,31 @@ mod environment_tests {
         ] {
             let why = coarse(switch, set(numbers)).expect_err(numbers);
             assert!(why.starts_with(COARSE_EVIDENCE_CONTRAST_ENV), "{why}");
+        }
+        // The finest level the rule acts on: 1, or 2 as without it.
+        let from =
+            |switch, finest| relative_evidence::coarse_evidence_from(switch, unset(), set(finest));
+        assert_eq!(from(floor(), "2"), asked);
+        for (switch, on) in [
+            (floor(), RelativeEvidence::with_floor()),
+            (set("relative"), reviewed),
+        ] {
+            let one = RelativeEvidence { finest: 1, ..on };
+            assert_eq!(from(switch, " 1 "), Ok(Some(one)));
+            assert_eq!(one.levels(5), 1..=5);
+            assert_eq!(on.levels(5), 2..=5);
+        }
+        let both = relative_evidence::coarse_evidence_from(floor(), set("0.03,0.06"), set("1"));
+        assert_eq!(both, Ok(Some(RelativeEvidence { finest: 1, ..other })));
+        for (switch, finest) in [
+            (unset(), "1"),
+            (set("off"), "1"),
+            (floor(), "0"),
+            (floor(), "3"),
+            (floor(), ""),
+        ] {
+            let why = from(switch, finest).expect_err(finest);
+            assert!(why.starts_with(COARSE_EVIDENCE_FINEST_ENV), "{why}");
         }
         // A typo is an error naming the switch, not a default.
         for (err, name) in [

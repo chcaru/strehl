@@ -1,0 +1,10 @@
+beetle: 3634884 px of skin
+   today                    near 2.211 % | any 0.000 % | near: new against the rule 1.176 %, gone 0.657 %
+   rule of today            near 1.691 % | any 0.000 % | near: new against the rule 0.000 %, gone 0.000 %
+   NEW: from size 1         near 1.042 % | any 0.000 % | near: new against the rule 0.071 %, gone 0.720 %
+   plant: rule + 2 % haze   near 1.795 % | any 0.000 % | near: new against the rule 0.105 %, gone 0.000 %
+scarab: 3367840 px of skin
+   today                    near 1.250 % | any 0.000 % | near: new against the rule 0.889 %, gone 0.189 %
+   rule of today            near 0.551 % | any 0.000 % | near: new against the rule 0.000 %, gone 0.000 %
+   NEW: from size 1         near 0.442 % | any 0.000 % | near: new against the rule 0.076 %, gone 0.184 %
+   plant: rule + 2 % haze   near 0.640 % | any 0.000 % | near: new against the rule 0.089 %, gone 0.000 %
