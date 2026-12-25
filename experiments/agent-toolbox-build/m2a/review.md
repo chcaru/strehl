@@ -143,3 +143,58 @@ shelf. All else can wait unless it makes a wrong statement on main.
 
 **Against them:** P1 holds for the index and `pointer`, not for `shelf()`. P2 fails for rows. P3 fails (trust from the card). P4
 fails. P5, P7 and P9 hold, but for W8. P6: first half holds, second fails. P8 holds, but for W5.
+
+## Second reading
+
+On ee764a3dc. Pass line for `put`, typed before the run (head of `unseen.py`): no ordinary tool computes something else afterwards
+without a word. **Verdict: fit to merge after one mend, C1.** B2, B3 and B5 are closed; B4 is closed, with a duty for the merger.
+
+**The tests.** The lane's copies of my 14 are the same as mine, statement for statement (VERIFIED, by comparing the parsed text). None is
+weakened. All 14 pass, 62 of 62 pass, before and after I signed (MEASURED). Ten faults
+planted in ten guards: each caught (MEASURED, `planted.py`); without `crates/` the engine check now says that it was skipped.
+
+**C1. BLOCKS. A function that remembers takes the first animal along** (MEASURED, `unseen.py`). `WHITE = None`, filled at the first call
+with the picture's white, and the same with `KNOWN = {}`. Put after it ran on an animal, the text on the shelf says `WHITE =
+11.99`. Every later animal is then divided by the first one's white. `put` says "old and new give the same": both hold the same
+memory, so no patch can show it. The first animal's number is in the text, unnamed. From a file it is right. *Mend:* what stands
+beside a function goes in as its own file types it, not as it is at that moment. Without a file, or where the two differ, `put` names it.
+
+**Does the rewriting itself still change a tool?** Branches on a value, the size, an argument, below zero: no, on six pictures that are
+no patch (MEASURED). A typed number moved into the brackets keeps its value there, in every branch (DERIVED). Two contrived tools
+do change, in silence: a name typed in one branch only (`if small: gain = .5`) is now always there, and a constant set through
+`globals()`. So the strict rule, handles only for what a person names, is **not needed**, and would leave most tools without any
+(ARGUED). The honest rule: *a number becomes a handle where it stands; an assignment is taken out only at the function's first
+level; what stands beside goes in as typed; and `put` says "tried on two made patches", not more.* Owed, not blocking.
+
+**C2. Owed, best with C1.** An import from the agent's own folder (`from myhelp import half`) goes in unnamed. It loads here, `put` is
+content, and the next agent gets `ModuleNotFoundError` (MEASURED). It is loud, but too late, and it fails the sheet's third line.
+
+**B3 against P4** (MEASURED): 23 strings: 10 gone and said, 13 left and named, none silent. **B5 against P1 and P2:** 35 fields by 7 signs, now
+through `shelf()` too: nothing forged; a broken card is named and left out; a stranger's row is wrapped. **B1's old cases:** 24 of 24 the
+same numbers. **Search:** 6 of 8, 5 first, as before; of five without an answer four now get no tool (P6 passes).
+
+**B4 against P3** (MEASURED): no code ran unread, by any author, in nine ways of touching it. Two ways round it stay, both by a file in the
+merge: a row brought along, in my name, ran a guest's code; `pure`, by *own agent*, was signed by *another own agent*. `own agent`
+typed by a stranger still stands unwrapped. No program can tell. **The sentence for the record and the contribution template:**
+
+> A contribution brings no row of `shelf/read.txt`; whoever merges looks at every changed row there, takes it only from a commit
+> of the reader it names, who read the whole text and neither wrote it nor works for its author, and reads by hand the card's
+> author, its sentences and any change under `scripts/`, which no signature covers.
+
+**W9, first half: sound.** Letters, digits, `.`, `/`, `-` only, no `..`, no drive, no leading `/`, six kinds of text file. What it can read is in the
+repository, and it is only shown to the caller (VERIFIED). A link in the merge could lead out; the merger would see it.
+
+**Signed, all five,** each line read (VERIFIED). `split`, `pure`, `soft-floor`: numpy and cv2, arrays to arrays; `pure` also loads `split`, which has its own
+row. None opens a file, starts a program, reaches the network or reads the environment. `haze` is one line, a listed value of a
+listed switch. `look-b-deep` is text. A signature says *safe to run, and says what it does*, not *makes a better picture*. One line there is
+owed: step 1 names `soft-floor` under "ground to exact black", and its card says nearly. Mending it needs a new signature.
+
+**The second sheet,** [review/sheet-2.md](review/sheet-2.md): the lanternfly, whose wing red is to be deeper beside grey. *Why it is
+fair* (MEASURED, `nearly.py`, one place): the nearest tool, `pure`, leaves the red as it is (colour 31, L* 68); its handle `over` at
+-30 makes it darker and no redder (27, L* 57); two lines changed in its text give 45 at L* 55, and the grey stays at 7. Two other
+faults were tried first and dropped, since handles alone cured them: the cells of the net, `split`; the uneven ground, `soft-floor`.
+*How it flatters the shelf:* I chose the fault to fit a tool. "Pale" is a word of `pure`'s card; in six other wordings `pure` came
+up twice in three lines. The two lines are mine, and an agent may not find them. *How it could wrong the shelf:* a deeper red can
+be had in three lines of one's own, and that would be good sense. Then line 2 fails, and it says little against the shelf.
+
+**Owed after the merge:** the two contrived cases, C2 if not done, the line in `look-b-deep`, the sheet's run, W9's second half.

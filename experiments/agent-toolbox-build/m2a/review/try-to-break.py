@@ -203,7 +203,7 @@ S.ROOT = HOME
 print("  from.file that climbs out of the repository. Expected: `use` reads the file")
 (T / 'secret.md').write_text('my own diary', 'utf-8')
 shelf_with(card(frm='file = "../secret.md"'))
-print('    check:', S.check(cards_only=True), "| use('guest').text:", quiet(S.use, 'guest')[0].text)
+print('    check:', S.check(cards_only=True), "| use('guest').text:", getattr(quiet(S.use, 'guest')[0], 'text', 'refused'))
 S.ROOT = HOME
 
 print('\n== 4. what leaks through put. Each string is looked for in the tool and its card afterwards')
