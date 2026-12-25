@@ -1,0 +1,29 @@
+answers = "A few touches in, a soft mask of places like them out: eyes, foot pads, tufts, a kind of skin."
+also = ["select", "mask", "similar"]
+kind = "tool"
+form = "python"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-3/material/like.py"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+places = ["touches"]
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "carried"
+helped = "foot pads"
+by = "another own agent"
+
+[[ran]]
+subject = "green scarab"
+mark = "5a1c"
+result = "taken out"
+harmed = "dust could not be told from hairs and pits"
+why = "many touches did not cure it"
+by = "another own agent"

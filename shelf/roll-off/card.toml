@@ -1,0 +1,25 @@
+answers = "The brightest light ends hard, dead or in one colour: it fades to white and looks like light."
+also = ["clipped", "burnt out", "hard highlights"]
+kind = "tool"
+form = "python"
+station = "picture"
+unsure = "The look that held it turned rose mirrors pale like plaster. The fade alone did not, in two runs."
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-develop-2026-12-24/sternocera/code/grade.py"
+author = "own agent"
+first = "black jewel beetle"
+
+[[ran]]
+subject = "black jewel beetle"
+mark = "e4e6"
+result = "carried"
+helped = "highlights look like light"
+
+[[ran]]
+subject = "Cyphogastra"
+mark = "55e4"
+result = "changed"
+what = "kept, below pure"
+by = "another own agent"

@@ -551,13 +551,15 @@ fn kept_bits(m: &BandMerge) -> Vec<Vec<Vec<u32>>> {
 #[ignore = "needs a Vulkan GPU with f64"]
 fn relative_evidence_folds_and_finishes_bit_identically() {
     for (planes, lift) in [(12, true), (12, false), (4, true)] {
-        for coarsest in [None, Some(2), Some(3)] {
-            relative_evidence(planes, lift, coarsest, true, None);
+        for coarsest in [6, 2, 3] {
+            relative_evidence(planes, lift, 2..=coarsest, true, None);
         }
+        relative_evidence(planes, lift, 1..=6, true, None);
     }
     // Joined without the halves' own finishes, so not shared before: only then
     // does the join have to move the second half's nodes into its tail.
-    relative_evidence(12, true, None, false, None);
+    relative_evidence(12, true, 2..=6, false, None);
+    relative_evidence(12, true, 1..=6, false, None);
 }
 
 /// The same with a contrast floor. The growing frames are faint, up to about a
@@ -567,26 +569,37 @@ fn relative_evidence_folds_and_finishes_bit_identically() {
 #[ignore = "needs a Vulkan GPU with f64"]
 fn relative_evidence_with_a_contrast_floor_is_bit_identical() {
     let floor = Some(ContrastFloor::new(0.002, 0.006));
-    for (planes, lift, coarsest) in [(12, true, None), (12, false, Some(3)), (4, true, Some(2))] {
-        relative_evidence(planes, lift, coarsest, true, floor);
+    for (planes, lift, levels) in [
+        (12, true, 2..=6),
+        (12, false, 2..=3),
+        (4, true, 2..=2),
+        (12, true, 1..=6),
+        (12, false, 1..=1),
+        (4, true, 1..=6),
+    ] {
+        relative_evidence(planes, lift, levels, true, floor);
     }
-    relative_evidence(12, true, None, false, Some(ContrastFloor::new(0.001, 0.02)));
+    let floor = Some(ContrastFloor::new(0.001, 0.02));
+    relative_evidence(12, true, 2..=6, false, floor);
+    relative_evidence(12, true, 1..=6, false, floor);
 }
 
 fn relative_evidence(
     planes: usize,
     lift: bool,
-    coarsest: Option<usize>,
+    levels: std::ops::RangeInclusive<usize>,
     share: bool,
     contrast: Option<ContrastFloor>,
 ) {
     let (w, h, frames) = (321usize, 214usize, 18usize);
     let what =
-        format!("{planes} planes, lift {lift}, coarsest {coarsest:?}, share {share}, {contrast:?}");
+        format!("{planes} planes, lift {lift}, levels {levels:?}, share {share}, {contrast:?}");
     let cfg = MergeConfig {
         bands: 6,
         relative_evidence: Some(RelativeEvidence {
-            coarsest,
+            finest: *levels.start(),
+            // The base, of 6 bands, is the base however it is asked for.
+            coarsest: Some(*levels.end()).filter(|k| *k < 6),
             contrast,
             ..RelativeEvidence::reviewed()
         }),

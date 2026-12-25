@@ -1,0 +1,23 @@
+The haze rule from size 1: what would make it fail, written before any fold with it.
+
+The pass lines are the brief's. Old: relative-contrast from size 2. New: the same from size 1.
+Windows: the black jewel beetle and the green scarab, folded by the engine.
+
+P1  Unset, the folds are today's bytes: off, relative and relative-contrast, card and processor.
+P2  Card and processor give the same bits with the new switch: made stacks and both windows.
+P3  Foreign light over all skin (hold.py, "all"): new not higher than old, on either subject.
+P4  The ground (outline by grain, rings 0 to 20, 20 to 60, 60 to 150 px): mean within 0.1 DN of old.
+P5  Lost cells held (hold.py): new more than old, on both subjects.
+A line that fails is reported as failed, and the work stops there.
+
+Read beside them, without a line of their own: noise in the ten calmest cells, new over old; the
+flat green discs in the beetle's pits P1 and P2; places drawn by lot, blind.
+
+Controls. The old fold must give the review's own figures back (beetle 86 held, 1.36 % foreign;
+scarab 58, 0.70 %). 0.5 DN added to the new fold must read as 0.5 DN in every ring. A copy of the old
+fold must read as no change.
+
+My guesses. P1 and P2 hold. P3 holds: beetle near 0.6 %, scarab near 0.56 %, from the replay's part 1.
+P4 holds, under 0.05 DN, since the rule acts only where fine detail stands over the noise. P5 holds:
+near 132 and 121. Noise: a little more in a few cells, under 1.2 times. The discs do not change. The
+eye finds a difference in under half of the places by lot, and prefers the new one there.
