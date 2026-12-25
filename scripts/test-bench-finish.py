@@ -18,7 +18,8 @@ import bench
 
 F = sys.modules['bench.finish']
 SITES = [(x, y, c) for c in range(3) for y in (0, 1) for x in (0, 1)]
-GRID, RECT, EDGE = (60, 50), (0, 6, 40, 30), 8              # merge samples, lying: cut on three sides
+GRID, RECT, EDGE = (60, 50), (0, 6, 40, 30), 8              # merge samples, lying: cut on three sides. EDGE in pixels
+ANEW = 20                                                   # and where a merge folded anew is true from
 PLACE = (4, 24, 40, 22)                                     # pixels, lying
 
 
@@ -51,7 +52,7 @@ class FinishTests(unittest.TestCase):
         self.ran = [str(c) for c in cmd]
         out = Path(self.ran[self.ran.index('--out') + 1])
         out.mkdir()
-        told = {'file': 'finished.tiff', 'measured': 'the render that filled the window', 'true_from_border': EDGE}
+        told = {'file': 'finished.tiff', 'measured': 'the render that filled the window', 'true_from_border': EDGE if '--light' in self.ran else ANEW, 'left_out': EDGE}
         tifffile.imwrite(out / 'finished.tiff', self.made)
         if '--light' in self.ran:
             self.given = np.fromfile(self.ran[self.ran.index('--light') + 1], '<f4').reshape(self.whole.shape)
@@ -90,6 +91,17 @@ class FinishTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'cut edge'):
             bench.finish(self.window(0, (4, 14, 40, 22)))
         bench.finish(self.window(0, (0, 24, 40, 22)))               # the picture's own edge is no cut
+
+    def test_a_merge_folded_anew_is_trusted_less_near_a_cut_edge(self):
+        with mock.patch.object(F, '_aloud') as aloud:
+            w = self.window(1)
+            self.assertEqual(bench.finish(w, light=w.whole).edge, EDGE)
+            aloud.assert_not_called()
+            self.assertEqual(bench.finish(w).edge, ANEW)
+            self.assertIn('lies 12 pixels from a cut edge', aloud.call_args[0][0])
+            aloud.reset_mock()
+            bench.finish(self.window(1, (4, 32, 40, 20)))           # 20 from the nearest cut
+            aloud.assert_not_called()
 
     def test_a_merge_of_your_own_is_handed_over_as_the_engine_has_it(self):
         for turn in range(4):

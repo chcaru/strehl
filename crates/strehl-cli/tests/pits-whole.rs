@@ -846,8 +846,12 @@ fn a_finished_window_is_the_whole_renders_master() {
     assert_eq!(differ, 0, "{most}");
     assert_eq!(told["layer"], true);
     // The fold's own light is the whole's here too, for the window is the picture.
-    let (folded, _) = finished(&stack, "folded", &kept, &["--as-filled"]).unwrap();
+    let (folded, anew) = finished(&stack, "folded", &kept, &["--as-filled"]).unwrap();
     assert_eq!(apart(folded.iter(), whole.iter()).0, 0);
+    // What stands beyond a cut edge is missing further in where the merge is folded anew.
+    assert_eq!(told["true_from_border"], 256);
+    assert_eq!(anew["true_from_border"], 896);
+    assert_eq!([&told["left_out"], &anew["left_out"]], [256, 256]);
 
     // It can fail.
     let other = |name: &str, args: &[&str]| {

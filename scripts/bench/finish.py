@@ -18,22 +18,31 @@ class Finish:
     """A place carried to the finished picture. `light`: what a whole render's master holds there, [i, j, red green
     blue], linear, 1.0 the sensor's white. `merge`: the merge it was made from, in sensor steps, None where you gave it.
     It is a function too: look and develop take it as they take one of yours, and then the photograph's own light stands
-    round the place. `measured` says where the whole picture's numbers came from, `edge` how many pixels at a cut edge
-    are not to be trusted and are left out. `where` as for a window. `about` has the engine's notes, `said` its lines."""
+    round the place. `measured` says where the whole picture's numbers came from. `edge` says from how many pixels off a
+    cut edge on it is true: 256 where you gave the render's own merge, 896 where the merge was folded anew. The nearest
+    256 are left out. `where` as for a window. `about` has the engine's notes, `said` its lines."""
 
     merge = None
 
-    def __init__(self, w, about, said, lying, edge):
-        self._w, self.about, self.said, self.edge = w, about, said, edge
+    def __init__(self, w, about, said, lying):
+        self._w, self.about, self.said = w, about, said
+        self.edge, out = about['true_from_border'], about['left_out']
         self.measured = about['measured']
         x, y, wide, high = w._rect
         # Beside a cut edge the engine lacked what lies beyond it. The picture's own edge is no cut.
-        left, top = (edge if at else 0 for at in (x, y))
-        right, bottom = (n - (edge if at + n < all_ else 0) for at, n, all_ in ((x, wide, w._size[0]), (y, high, w._size[1])))
+        left, top = (out if at else 0 for at in (x, y))
+        right, bottom = (n - (out if at + n < all_ else 0) for at, n, all_ in ((x, wide, w._size[0]), (y, high, w._size[1])))
         px, py, pw, ph = w._place
         if px < x + left or py < y + top or px + pw > x + right or py + ph > y + bottom:
-            raise ValueError(f'this place lies within {edge} pixels of a cut edge of what was kept, and is not true there. '
+            raise ValueError(f'this place lies within {out} pixels of a cut edge of what was kept, and is not true there. '
                              'Open it again with a smaller size, or with its middle further in')
+        off = min([at - side for at, side, cut in ((px, x, x), (py, y, y)) if cut]
+                  + [end - at for at, end, all_ in ((px + pw, x + wide, w._size[0]), (py + ph, y + high, w._size[1])) if end < all_],
+                  default=self.edge)
+        if off < self.edge:
+            _aloud(f'this place lies {off} pixels from a cut edge of what was kept, and a merge folded anew is the whole '
+                   f'render\'s only from {self.edge} on. Nearer, the light from beyond the cut is missing: beside bright '
+                   'glints that was up to some thousands of 65535. Look for differences between two recipes, or give light=w.whole')
         self._at = _upright((x + left, y + top, right - left, bottom - top), w._size, w.turn)
         self._all = np.rot90(lying[top:bottom, left:right], w.turn)
         self.light = w._stand(lying)
@@ -149,7 +158,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         if not told['same_build']:
             _aloud(f'for a look only: another build filled this window, {w.build}')
         about = told['finished'] if light is not None else told[on]['finished']
-        a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']), about['true_from_border'])
+        a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']))
         if light is None:
             flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])
             a.merge = w._stand(_picture(w, flat))

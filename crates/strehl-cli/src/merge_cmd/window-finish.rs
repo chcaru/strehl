@@ -15,7 +15,8 @@ use crate::merge_cmd::optical_restore::Outcome;
 const FILE: &str = "finish.json";
 const LIST: &str = "finish.sha256";
 /// Merge samples from the window's border to where a finished sample is the whole
-/// render's: see `experiments/agent-toolbox-build/s1/window-finish.md`.
+/// render's, given that render's merge. Folded anew it is [`BORDER`]. See
+/// `experiments/agent-toolbox-build/s1/window-finish.md`.
 pub(super) const HALO: usize = 128;
 
 /// Switches that act after the fold and that a window can be finished under.
@@ -202,6 +203,8 @@ pub(super) struct Asked {
     /// The word for the result's own record: where the measurement comes from.
     measured: &'static str,
     alone: bool,
+    /// Merge samples from a cut edge to where the finish is true.
+    true_from: usize,
 }
 
 impl Asked {
@@ -259,6 +262,8 @@ impl Asked {
             },
             record,
             alone: args.alone,
+            // A merge folded anew lacks also what glows from beyond the cut: the fold's own edge.
+            true_from: if args.light.is_some() { HALO } else { BORDER },
         })
     }
 
@@ -401,7 +406,8 @@ impl Kept {
             "layer": layer && glint_layer::settings()?.is_some(),
             "restored": radii.is_some(),
             "kernel_radii": radii,
-            "true_from_border": 2 * HALO,
+            "true_from_border": 2 * asked.true_from,
+            "left_out": 2 * HALO,
             "seconds": started.elapsed().as_secs_f64(),
         });
         if asked.alone {
