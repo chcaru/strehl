@@ -52,9 +52,10 @@ def lost(where, at, *, size=200, stack=None, master=None, map=None, switches=Non
     Gives: an answer that prints itself. `.answer` is one of: in both, in the shots only, in neither,
         in the master only, not still. `.kept` is how much of the shot's fine detail the master has, 1
         for all; `.agree` how alike the two are, 1 for the same; `.control` the same for a blurred
-        shot. `.sharp` lists every plane at which the place is sharp: two may be two surfaces.
+        shot. `.sharp` lists every plane where its detail has a hill: two may be two surfaces, or one is the
+        blurred rim of a glint.
         `.unplaced` lists planes that could not be placed and were not looked at.
-        `.holes` lists the spots of 24 pixels that the master lost, (x, y, plane, share it has), the
+        `.holes` lists the spots of 24 pixels that the master may have lost, (x, y, plane, share it has), the
         worst first: a large place can read "in both" and still hold one.
         `.arrays` holds the shot, its neighbours and the master; `.save('file.png')` draws them.
     Costs: one shot of every plane is decoded, four at a time. No card, nothing kept on disk.
@@ -244,11 +245,11 @@ def _peaks(detail, seen):
 class Lost:
     """What `lost` found. Print it. `answer` is one of five: in both, in the shots only, in neither, in the
     master only, not still. `sharpest` is the plane with the most fine detail at the place, `sharp` lists every
-    plane at which it is sharp, `detail[plane]` is how much each has, its own noise taken off, and
-    `beside[plane]` how alike the planes beside the sharpest are to it, where they are sharp too.
+    plane where its detail has a hill: two may be two surfaces, or one is the blurred rim of a glint.
+    `detail[plane]` is how much each has, its own noise taken off, and `beside[plane]` how alike the planes beside the sharpest are to it, where they are sharp too.
     `kept` is how much of the sharpest shot's fine detail the master has, 1 for all; `agree` how alike the
     two are, 1 for the same; `control` the same for `blurred`, a plane that is out of focus there.
-    `holes` lists the spots of 24 pixels that the master lost, (x, y, plane, share it has). `unplaced`
+    `holes` lists the spots of 24 pixels that the master may have lost, (x, y, plane, share it has). `unplaced`
     lists the planes that could not be placed and were not looked at. `at` is the middle of the place,
     `files[plane]` the shot that was read. `arrays` has 'before', 'shot', 'after' and 'master', upright, on
     the master's grid."""

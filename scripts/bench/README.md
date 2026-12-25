@@ -45,7 +45,7 @@ export has other addresses: read yours off the full-size master.
 | `a.chosen[s]` | 1 where the merge chooses among planes, 0 where it averages them all |
 | `a.written_by` | who wrote each value, an index into `a.WRITERS`: the weights, the average of all, the lower clamp, the upper clamp. It folds once more, without the clamp |
 | `a.moved` | how far the clamp moved each value, in DN. Look at it before you blame a clamp, and compare with skin that is good: at one place of a beetle the lower one wrote half of all values, 46 DN at the median |
-| `a.clamped_to` | the plane whose value the clamp wrote, the darkest or the brightest there; -1 where no clamp acted |
+| `a.clamped_to` | the plane whose value the clamp wrote, the darkest or the brightest there, the first where several hold it; -1 where no clamp acted |
 | `w.sizes[s]` | size `s` in pixels: 2, 4, 8 ... 256 |
 | `w.wide` | the same window with its border, for looking further out |
 
@@ -63,11 +63,12 @@ them with each other, not with a finished picture.
 reason; so is one that changes how planes are placed, because that needs a new fill.
 
 **Stages that can be taken out**: `gate`, `clamp`, `lift`, `pooled` (evidence pooled over the
-neighbourhood), `haze` (the haze rule, if the recipe has it on), `noise` (each plane's own noise;
+neighbourhood; `lift` is then out too), `haze` (the haze rule, if the recipe has it on), `noise` (each plane's own noise;
 white noise stands in).
 
 **What it costs.** The first call for a place is one whole render of the stack; the window is then found
-again at once by program, stack, place, switches and map. A new build of the program fills again; a
+again at once by program, stack, place, switches and map. A new build of the program fills
+again, and so does any other switch, even one the engine does not know: a new render and a new folder. A
 window another build filled is refused, unless `fold(w, filled_by=w.build)` asks for it by name, for a
 look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
@@ -109,7 +110,7 @@ fill the bench names each one left in the store, with its size.
 **`lost` compares fine detail**, about 3 to 8 pixels across, in light bent so that noise is the same in the
 bright and the dark. Beside something very bright it can still take a blurred rim for detail: use
 `.save('file.png')` and look. Ask about a small place; a large one is judged by its strongest detail, and
-the spots that differ stand in `.holes`. It needs `tifffile` only for a finished master.
+the spots that the master may have lost stand in `.holes`. It needs `tifffile` only for a finished master.
 
 **What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
 stage after the merge; fill without a whole render.

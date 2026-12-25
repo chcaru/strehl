@@ -189,12 +189,25 @@ the average; `written_by`, which has no weights from the card, calls it the weig
 
 | Check on the merged tree, with a program built from it | Result |
 | --- | --- |
-| `python -B scripts/test-help.py`, `BENCH_PROGRAM` set, under the lock | 38 tests, OK, none skipped. Five new ones hold the five pages against the engine; 15 of 15 new wishes lead to their call |
+| `python -B scripts/test-help.py`, `BENCH_PROGRAM` set, under the lock | 41 tests, OK, none skipped. Eight new ones hold the pages against the engine and this record; 15 of 15 new wishes lead to their call |
 | `python -B scripts/test-bench.py`, `test-bench-lost.py`, `test-shelf.py` | 22, 10 and 64 tests, OK |
 | 39 faults, one at a time in a copy | 39 caught |
 | `python scripts/shelf.py --check`; `python -I experiments/agent-toolbox-4/final/check.py .` | sound; every file ok |
 
-The pages are not yet read by another reader. The engine's own test suite was not run again after this merge.
+**The pages were then read against the code by another reader** ("The pages, read" in [the review](review-a.md)): five
+sentences were false and eight promised too much. All thirteen are changed, in words only:
+
+- `fold` said that the haze switch did not mend filled pits. At one place of a real beetle it brought back the grain of
+  about half of the flat blocks (47 %), and not that of the pit that was looked at. With `pooled` left out, `lift` is out too;
+- `lost`: a plane in `.sharp` may be the blurred rim of a glint, and a spot in `.holes` is one that the master may have lost;
+- `.clamped_to` is the first plane that holds the value: 19 % of the clamped values at the reader's place are held by two
+  or more. `why` gives the top plane at each size, not the weights of all, and held about 13 GB, not 11;
+- `written_by`: its number hides who made the sum under a clamp, and `.moved` was never compared with a whole render;
+- a new build or any other switch is a new render and a new folder; an empty list of refusals is no proof that nothing was refused.
+
+The reader's own sentence stands in all but one place: for the first line of `why` it was too long for the first screen.
+The 13 GB, the 19 % and the half were measured on real stacks. The tests hold the pages to this record for the
+first and the last, and on the made beetle that `.clamped_to` is the first of several. The engine's own test suite was not run again after this merge.
 
 ## A finding about the product, not mended here
 
@@ -249,8 +262,8 @@ pixels, some of them true. It says where to look, and no more.
 | --- | --- | --- |
 | `lost(S, at, stops=)` with a stack `S` | `lost(window or folder, at)`; `stops=` belongs to `.save` | `S` comes with step P1 or S2. For a folder it needs `master=` and `map=` |
 | `lost(at='grid')`, a list for the whole picture | not built, and refused by name | It would decode every shot whole. The design's table of ports puts it at S4 |
-| "each depth at which the place is sharp" | `.sharp` | as written |
-| nothing | `.holes`, spots inside a place that the master lost | A place of 200 pixels round a lost pit reads "in both", because the skin round it is good |
+| "each depth at which the place is sharp" | `.sharp`, every plane where its detail has a hill | One of them may be the blurred rim of a glint |
+| nothing | `.holes`, spots inside a place that the master may have lost | A place of 200 pixels round a lost pit reads "in both", because the skin round it is good |
 | `look(w.planes, along=)` | `along(planes, line)` in a file of its own | `look` is step P1's file. It can hand `along=` on in two lines. It is exported, with a page, so that it can be used before that |
 | `.written_by` | the same, folded again when first asked | The engine need not learn a new output |
 | `w.why(x, y)`, `.written_by` | also `why(w, x, y)`, `written_by(a)`, `refused(w)` | so that each has a page; see The pages of the help |

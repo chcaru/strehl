@@ -64,8 +64,8 @@ def written(folded, plain):
 
 
 def clamped_to(folded, planes, numbers):
-    """The plane whose value the clamp wrote, [i, j, colour]: the darkest or the brightest there; -1
-    where no clamp acted."""
+    """The plane whose value the clamp wrote, [i, j, colour]: the darkest or the brightest there, the
+    first where several hold it; -1 where no clamp acted."""
     by = folded.written_by
     out = np.full(by.shape, -1, np.int32)
     low, high = np.full(by.shape, np.inf, np.float32), np.full(by.shape, -np.inf, np.float32)
@@ -97,20 +97,23 @@ def written_by(a):
         who = written_by(a)
         low = who == 2                                   # what the lower clamp wrote
         print(low.mean(), numpy.median(a.moved[low]))    # its share, and how far it moved those values, sensor steps
-        numpy.hstack([(who == k).astype(float) for k in range(4)])       # white where each of the four wrote
+        numpy.hstack([(who == k).astype(float) for k in range(4)])       # white where each of the four wrote,
+                                                         # a colour where it wrote only some colours
     Gives: an array of the shape of a.light, the same as a.written_by, a number for each value: 0 the weights; 1 the
         average of all planes, where at no size of detail planes were chosen; 2 the lower clamp, which wrote
         the darkest plane's value; 3 the upper clamp, which wrote the brightest's. a.WRITERS holds these names.
         a.moved is how far the clamp moved each value, in sensor steps: over 0 where it lifted, under 0 where it
-        lowered, 0 where it did nothing. a.clamped_to is the plane of the stack whose value it wrote, -1 where
-        it did nothing.
+        lowered, 0 where it did nothing. a.clamped_to is the plane of the stack whose value it wrote, the first
+        where several hold it, -1 where it did nothing. Where the clamp wrote, the number hides who made the sum
+        under it: a.chosen tells.
     Costs: at the first asking, one more fold of the window, without the clamp; a.moved uses the same one.
         a.clamped_to also reads every plane, once. It does not take this PC's lock, as `fold` does not.
     Cannot: say that a value is wrong. In 800 x 800 pixels of a beetle the lower clamp wrote 47 % of all values, so
         look at a.moved too, and compare with skin that is good. It is refused for a merge with a part left out,
         and under any STREHL_HULL but input-range, where the clamp is not the merge's last step: fold(w, recipe)
         without that switch can be asked. Where planes might be chosen and none had any weight it says 0, though the
-        light there is an average too: why(w, x, y) sees that, one pixel at a time.
+        light there is an average too: why(w, x, y) sees that, one pixel at a time. Nor was a.moved ever
+        compared with a whole render: w.worst compares after the clamp.
     Near: fold, why, window
     """
     return a.written_by
@@ -118,7 +121,7 @@ def written_by(a):
 
 @call
 def why(w, x, y):
-    """Tells one pixel of the merge in words: its planes, their weights, and the last clamp.
+    """Tells one pixel of the merge in words: the top plane at each size, and the last clamp.
 
     When: This pixel is wrong. Which planes did the merge take it from, and did the clamp write it?
     Changes: nothing. It never asks.
@@ -138,14 +141,15 @@ def why(w, x, y):
         print(told)
         numpy.hstack([w.planes[w.numbers.index(told.sharpest)], w.whole])       # the plane it names, and the merge
     Gives: words, when it is printed. For each size of detail .took holds (size in pixels, the plane with the most
-        weight, its share of the weight, whether planes were chosen or all averaged). For each colour .writer
-        names who wrote the value, .moved how far the clamp moved it, in sensor steps, and .clamped_to the plane whose
-        value that is. .light is the merge there and .values[k] plane k's own light.
+        weight or -1 where none had any, its share of the weight, whether planes were chosen or all averaged). For each
+        colour .writer names who wrote the value, .moved how far the clamp moved it, in sensor steps, and .clamped_to
+        the plane whose value that is, the first where several hold it, None where no clamp acted. .light is the merge
+        there and .values[k] plane k's own light.
         Sizes, weights and clamp are what the engine did. Only the sharp plane is a guess: .sharpest is the plane
         with the most fine detail within 12 pixels, None where no plane is clearly sharp; .beside is another plane
         with a hill of detail of its own, or None; .one_way is True where the detail runs one way only.
     Costs: at the first asking of a window, two folds on the processor; every asking reads each plane once. For 131 planes
-        at size 800 it held 11 GB of memory. It does not take this PC's lock, as `fold` does not.
+        at size 800 it held about 13 GB of memory. It does not take this PC's lock, as `fold` does not.
     Cannot: know that the sharp plane is missing. Look at the plane it names before you trust the distances from it.
         Nor tell what came after the merge: the glint layer, the restoration, the tone. A pixel outside the place is
         refused; w.wide holds what was kept round it. A window that another build filled is refused: fold(w,
@@ -189,8 +193,9 @@ class Why:
     `beside` is another plane that is sharp there too, or holds the blurred rim of something bright.
     `took` lists (size in pixels, plane with the most weight or -1, its share, whether planes were chosen
     there or all averaged). `at` is the pixel, `numbers` the planes of the stack in the order of `values`;
-    `one_way` says that the detail of the sharpest plane runs one way only. For each colour `writer` says who wrote the value, `moved` how many DN the
-    clamp moved it, and `clamped_to` the plane whose value that is, or None."""
+    `one_way` says that the detail of the sharpest plane runs one way only. For each colour `writer`
+    says who wrote the value, `moved` how many DN the clamp moved it, and `clamped_to` the plane whose value
+    that is, the first where several hold it, None where no clamp acted."""
 
     def __init__(self, w, a, at, ij, values, sharp, writer, moved):
         self.at, self.values, self.detail = at, values, sharp.detail

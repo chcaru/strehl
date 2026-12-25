@@ -117,8 +117,9 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     Costs: the first call for a place is one whole render of the stack, on the graphics card: about 32 GB of
         memory for 131 planes of a real stack, so see what is free first. The window then lies on disk, about
         7 GB for those planes at size 800, and ten places are 70 GB. Nobody deletes them: w.folder is where
-        this one lies. The same call finds it again at once. If its files changed on disk it is refused, and the
-        next call fills it again.
+        this one lies. The same call finds it again at once. A new build of the program, or any other switch,
+        even one the engine does not know, is a new render and a new folder. If its files
+        changed on disk it is refused, and the next call fills it again.
         It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
         and for 27 GB of free memory; `need=` names another figure.
@@ -358,7 +359,8 @@ class Window:
     def _told_of_the_fill(self):
         if self.refused is None:
             return ['What the engine refused when this window was filled is not known.']
-        return [f'In the fill, {told}.' for told in self.refused] or ['Nothing was refused in the fill.']
+        return [f'In the fill, {told}.' for told in self.refused] or [
+            "Nothing that help('refused') looks for was seen in the fill."]
 
     @property
     def wide(self):
@@ -573,7 +575,7 @@ class Folded:
     @property
     def clamped_to(self):
         """The plane of the stack whose value the clamp wrote, [i, j, colour]: the darkest there, or the
-        brightest; -1 where no clamp acted. The first asking reads every plane."""
+        brightest; the first where several hold it, -1 where no clamp acted. The first asking reads every plane."""
         if self._to is None:
             from .why import clamped_to
             self.written_by
@@ -600,9 +602,10 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         without (the name of a part): left out of this merge. 'clamp': no place may end darker than its
             darkest plane or brighter than its brightest. 'gate': where nothing is sharp, all planes are
             averaged. 'haze': blurred light of other planes veils no dark skin (if the recipe has it on).
-            On real beetles it did not mend pits whose floor was filled.
-            'pooled': sharpness judged over a neighbourhood (left out only with on='processor'). 'lift': the
-            four sites of a colour laid on one point. 'noise': each plane's own noise.
+            At one place of a real beetle it brought back the grain of about half of the flat blocks, and not
+            that of the pit that was looked at.
+            'pooled': sharpness judged over a neighbourhood (left out only with on='processor', and then 'lift'
+            is out too). 'lift': the four sites of a colour laid on one point. 'noise': each plane's own noise.
         on ('card', 'processor' or 'both'): where it is merged. Only the processor names the winner.
         filled_by (a build's name): folds a window that another build filled, for a look only.
         leave_out (a check's name): for the checks of the bench itself.

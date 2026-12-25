@@ -141,7 +141,7 @@ class BenchTests(unittest.TestCase):
     def test_a_window_tells_what_the_engine_refused(self):
         w, said = self.window()
         self.assertEqual((w.refused, said), ([], ''))
-        self.assertIn('Nothing was refused', repr(w))
+        self.assertIn("Nothing that help('refused') looks for was seen in the fill", repr(w))
         shutil.rmtree(self.root / 'store' / 'asked')
         shutil.rmtree(w.folder)
         reason = 'witness tiles disagree locally by 1.98 px'

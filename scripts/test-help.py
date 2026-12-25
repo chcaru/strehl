@@ -594,6 +594,11 @@ class Binds(unittest.TestCase):
         self.assertTrue(np.array_equal(to >= 0, who >= 2))
         k = np.searchsorted(w.numbers, np.maximum(to, w.numbers[0]))
         self.assertTrue(np.array_equal(np.take_along_axis(planes, k[None], 0)[0][who >= 2], a.light[who >= 2]))
+        holders = (planes == a.light).sum(0)[who >= 2]              # more than one may hold the value: the first is named
+        self.assertGreater((holders > 1).sum(), 0)
+        self.assertTrue(np.array_equal(k[who >= 2], (planes == a.light).argmax(0)[who >= 2]))
+        page = ' '.join(H.page('written_by').split())
+        self.assertIn('the first where several hold it, -1 where it did nothing', page)
         self.assertEqual(a.WRITERS, ('the weights', 'the average of all', 'the lower clamp', 'the upper clamp'))
         flat = bench.window(self.m.stack, at=self.m.places['ground'], size=60, store=self.m.store)
         b = bench.fold(flat)
@@ -633,6 +638,33 @@ class Binds(unittest.TestCase):
         self.assertIsNotNone(w.wide.why(x + 101, y).light)
         with self.assertRaisesRegex(TypeError, 'has no recipe= yet'):
             bench.why(w, x, y, recipe={})
+
+    def test_pooled_left_out_takes_the_lift_with_it(self):
+        self.assertIn("and then 'lift' is out too", ' '.join(H.page('fold').split()))
+        a = bench.fold(self.w, without='pooled', on='processor')
+        self.assertRegex(a.said, r'(?m)^site lift\s*: off')
+        self.assertNotRegex(bench.fold(self.w, on='processor').said, r'(?m)^site lift\s*: off')
+
+    def test_any_other_switch_is_a_new_render_and_a_new_folder(self):
+        self.assertIn('even one the engine does not know, is a new render and a new folder', ' '.join(H.page('window').split()))
+        m, log = self.m, self.m.store / 'last-fill.log'
+        before = log.stat().st_mtime_ns
+        again = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        self.assertEqual((again.folder, log.stat().st_mtime_ns), (self.w.folder, before))
+        other = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store, switches={'STREHL_NONSENSE': '2'})
+        self.assertNotEqual(log.stat().st_mtime_ns, before)
+        self.assertNotEqual(other.folder, self.w.folder)
+
+    RECORD = H.ROOT / 'experiments/agent-toolbox-build/s1/README.md'
+
+    @unittest.skipUnless(RECORD.is_file(), 'this copy lacks the record of step S1')
+    def test_what_real_stacks_showed_is_what_the_record_says(self):
+        # The made beetle cannot show these two. They were measured once; page and record must agree.
+        record = ' '.join(self.RECORD.read_text(encoding='utf-8').split())
+        for name, words in (('why', 'held about 13 GB'),
+                            ('fold', 'brought back the grain of about half of the flat blocks')):
+            self.assertIn(words, ' '.join(H.page(name).split()))
+            self.assertIn(words, record)
 
     def test_along_is_every_plane_under_one_line(self):
         w = self.w
