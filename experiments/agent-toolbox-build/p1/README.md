@@ -5,7 +5,11 @@ stood on disk before the calls did: [checks.md](checks.md).*
 
 **What an agent sees is now what the export holds.** `look` shows any place of any number of versions at full size,
 and each pixel is the pixel of the file that `develop(..., out=)` writes, with the agent's own code in it too. Where
-that is not so, the look says so and does not use the word *true*.
+that is not so, the look says so and does not use the word *true*. That word means one file: the full-size sRGB TIFF,
+no output sharpening. `preset='Web'` shows the smaller file that the desktop writes.
+
+*An independent review found it fit after changes. They are made, and stand under [The round after the
+review](#the-round-after-the-review). The table of checks is the state before that round.*
 
 ## What stands
 
@@ -13,7 +17,7 @@ that is not so, the look says so and does not use the word *true*.
 | --- | --- | --- |
 | `stack`, `stacks` | `photograph.py` | Opens a photograph by name: masters, person's settings, `S.frame`, `S.where`, `S.hunts` |
 | `look` | `look.py`, `place.py`, `hunt.py` | Places, the whole, 700 places, or the hunt; pictures, files, arrays and functions side by side |
-| `renders` | `renders.py` | Every master, what it was made from, and which to take |
+| `renders` | `renders.py` | Every master, what it was made from, and which to begin with |
 | `field` | `field.py` | Arrays out: master, depth, placement, picture; masks in, by points or as an array |
 | `develop` | `develop.py` | Strehl's own Develop as a call; keeps a picture by name; writes the file |
 | `offer`, `asks` | `offer.py` | Versions in one frame, and the person's answer on disk, word for word |
@@ -40,7 +44,7 @@ still works, and makes the whole picture for every function.
 Program: `strehl-p1.exe`, built `--release --locked` from this branch, SHA-256 `7d1e3c0f16ce5d9e...`. Masters: those
 of the lane for candidate 27, five subjects, 9504 x 6336 px, read only. The scarab with its person's own settings, the
 others with Strehl's plain ones. Command for each: `python checks.py <check>` with the environment that its head names;
-the small ones: `python scripts/test-bench-p1.py`, 21 tests, all pass. Everything in the table is MEASURED.
+the small ones: `python scripts/test-bench-p1.py`, then 21 tests, now 34, all pass. Everything in the table is MEASURED.
 
 | | Result | Figure |
 | --- | --- | --- |
@@ -74,7 +78,7 @@ whole develop for each change of the code.
 light than the line that I had set: 25 blocks that show 16 of 255 or more go black, and none that shows 32. At sixteen
 times 17 blocks of 32 or more go, and the look says so; at 32 times 674 (MEASURED). So the counter works, and its line is
 coarse: dim skin between 8 and 32 of 255 can go black and the look is silent. The line stays as it was set beforehand.
-Whether it should be 16 is a question for the review; at 16 the plain scarab still counts 0.
+The review measured what that silence hides, and a second line counts it now: see below.
 
 **Two runs were stopped by me and begun again,** 1c and the comparison of programs, to put all their develops under one
 ticket. In 1c the test *one pixel aside* first asked for more than 15 places and failed twice with 14 of 14: my line
@@ -84,14 +88,15 @@ in the script was wrong, not in checks.md. It now asks for the places that are n
 
 - **`renders` shows the three brightest places.** The three brightest told nothing apart on the scarab. Mine are the
   three, far from one another, where the masters differ most. `at=` takes others.
-- **`renders` recommends one.** The design has a table. Mine ends with *TAKE ring-floor-hits* and why: the master whose
-  switches hold the most of what is known to help. `STREHL_HOT_SITES` counts half, for it took real light for a bad
-  pixel 19 times in 104. It is a count of switches, not a judgement of the picture, and it says that.
+- **`renders` names one to begin with.** The design has a table. Mine ends with *Begin with ring-floor-hits*: the master
+  whose record names the most known cures. Among equals `STREHL_HOT_SITES` counts half, for it took real light for a
+  bad pixel 19 times in 104. It is a count of switches, it says *not measured*, and it names the ties.
 - **`stack` belongs to this step and to S2.** Mine opens masters. It has no history, no `undo`, no opening of a capture.
 - **`asks` is step M1's.** Without it nobody finds an offer again, so a small one is here: offers and their answers.
 - **`S.hunts` is new.** A hunt is scored by another process, or tomorrow.
 - **`develop(name=)` keeps a picture** although `keep` is step P2. An offer and a look need names.
 - **A frame with a quarter turn** lies on its side: `crop=(x, y, w, h), turn=90` gives a file h wide and w high.
+- **`look(preset=)` is new**, asked for by the root: the file that an export preset writes.
 - **`offer` packs JPEG at quality 95,** one file a picture. A telephone page is M1.
 - **Not built, and each says so with what to do instead:** `look(along=, through=)`, `develop(fit=, paper=)`,
   `offer(out='page.html', paint=, shoot=)`. `field` refuses planes, winners and weights and names `window` and
@@ -102,8 +107,12 @@ in the script was wrong, not in checks.md. It now asks for the places that are n
 **Margins of the shelf's tools** came as a word from the root after the first whole state: until then the margin was 128
 px for everybody. With a made step that reaches 400 px, at 4 places of the made shell (MEASURED): cut with 128 px, 2
 places differ from the whole and the look says NOT TRUE; with the 400 px that the step asks for, 0 differ. Two such
-tools one after another in one function need the sum; the look then says NOT TRUE until `margin=` holds it. The real
-tools of lane M2a were read, and not run.
+tools one after another in one function need the sum; the look then says NOT TRUE until `margin=` holds it.
+
+**With a signed tool of the real shelf**, since main is merged: `pure`, margin 416 px, alone and inside a function. At three
+places of the scarab, 400 px each, 0 values differ from the whole, and at two of them the tool changes 82,813 and
+31,385 of 480,000 values (MEASURED). The key of a kept picture follows the tool's `.hash`. Test:
+`a_signed_tool_of_the_shelf`.
 
 ## What it cannot do
 
@@ -113,8 +122,59 @@ tools of lane M2a were read, and not run.
 - Black where there is light is counted in blocks of 16 px. A bright hair of one pixel on black is not seen by it.
 - The depth map is laid on the picture by the scale that Strehl writes beside it. How well it fits at the edge of a
   picture was not measured.
-- JPEG and AVIF lose a little in packing, and an HDR file cannot be seen here.
+- An HDR file cannot be seen here, and an AVIF is not read back.
+- Skin that own code lays on a pale ground, so that it goes white or to paper, is not said. The detector knows black only.
 - No timing was made. The PC was shared.
+
+## The round after the review
+
+The independent review (`review.md` beside this file, once its branch is merged) said *fit after changes*. What changed, each
+with its test in `scripts/test-bench-p1.py`. The tests failed on the old code, but for two of row 6: there the code was right
+and no test watched it, so a planted fault shows that they bite. All 34 tests pass in a plain Windows shell (code page
+1252, no `PYTHONUTF8`). MEASURED.
+
+| | What | Test |
+| --- | --- | --- |
+| 1 | `renders` reads the engine's record in its three places (`marks`, a line of `owed`, a `[[switch]]` row); *cleared* only where none holds a debt. It says *begin with*, *not measured* and which others tie. A first sheet shows the first two where those two differ, by the strongest 3 x 3 px and not the mean, so that a dot counts; a dot that the ground key takes in both is left out, for on the scarab one of the three places was black beside black. Now two of the three show a dot that one master has and the other has not. `.files` holds every sheet; `stops=` | `renders_reads_the_record_of_the_engine`, `renders_measures_nothing_and_says_so` |
+| 2 | *True* means one file, and the first line of a look says which. Each place that was asked for is judged by itself, `.kinds` keeps the worst, and the written file warns. A whole made smaller reads *reduced, for the eye*; a JPEG or a file of somebody else's says what it is; Display P3 is turned into sRGB and named; AVIF is refused | `true_is_said_of_one_file_only` |
+| 2 | `look(preset='Web')`: the file of an export preset, written by the export's own code, then kept | `a_look_as_a_preset_is_the_file_of_that_preset` |
+| 3 | Dim light gone black is said by `look`, `develop`, `offer` and the hunt | `dim_skin_gone_black_is_said` |
+| 4 | An answer binds a name only alone or after a plain word of choice. One typed by the agent that asked is marked. No sign ends a program | `what_an_answer_means`, `who_typed_an_answer` |
+| 5 | The hunt: strong ones and chance in its first line, names that say what to look for, the clean picture beside each miss, every call drawn, the calls that hit, `zoom=2` or `4`, `h.enlarge(places)`. The key lies outside the folder that a hunter is handed | `the_hunt_teaches` |
+| 6 | The three plants that had passed are caught | `the_hunt_teaches`, `a_new_master_under_the_old_name_is_a_new_picture`, `a_place_read_off_a_reduced_file` |
+| 7 | A ticket whose program is gone is removed by the next that waits, which says so. A waiting job says once for whom | `a_dead_ticket_is_passed_over`, `a_number_that_was_given_out_again` |
+
+**Ten faults planted in a copy, one at a time** (the review's five and five of this round): 8 caught at first. The two that
+passed, a debt that stands only in `owed` and a hand-written ticket taken for a dead one, got their assertions, and
+are caught now.
+
+**The look as a preset.** On the scarab, `preset='Web'` made the same file, byte for byte, as the export command
+typed by hand with that preset (MEASURED). The bench then turns it upright. Without a person's own presets (`presets` in
+`stacks.json`, a copy) it takes the three that the desktop starts with, and a test holds them to
+`crates/strehl-ui/src/export-presets.rs`. Not built: HDR, for no sheet can show it; a preset that writes AVIF.
+
+**Dim light gone black.** Pixels at 8 of 255 or more with the ground as shot and at 2 or less in the picture, counted in
+places of 64 px, said from a quarter of a place on. The animal and the ground are told apart, for the key is there to
+take the ground: the animal is what shows structure, light that varies by a fifth within 40 px, with gaps up to 200 px
+closed. I looked at that mask on four masters, and it follows the outlines. With the usual key (MEASURED):
+
+| Master | Of the animal's lit pixels | Places of 64 px | Ground |
+| --- | --- | --- | --- |
+| dragonfly | 2.69 % | 200 | 305 places, said as ground |
+| Cyphogastra, crossed light | 0.19 % | 1 | nothing |
+| Cyphogastra by night, black jewel beetle, green scarab | nothing said | 0 | nothing |
+
+The review found 2.6 % and 176 places on the dragonfly's wings with a mask of its own. The other way round nothing is said:
+skin that own code turns to a pale ground.
+
+**The edge, for step P2, word for word:** *a layer before the curve is developed at the edge measured on the master below all
+layers, one number for each output space, written in the recipe; a new master gets a new number and says so.*
+
+**Not taken over from the review.** Its two better kind names belong to its own kinds. Mine were named in the same way, and its
+six stay out of `hunt.py`, so that they remain a set that the hunt was not built on. A call with an argument that is not
+built yet still answers *unexpected keyword*; the page says what to do instead. The first line for a newcomer
+belongs to `scripts/bench/__init__.py`, which another lane changes now. A lock left behind by a killed program is named to those
+who wait, and not removed: nobody can know what its engine still does.
 
 ## For the root
 
@@ -129,16 +189,18 @@ note], "settings": a copy of its person's, "turn": 1}}}`). One lies ready in thi
 
 **How the kinds were kept apart.** `hunt.py` was committed first (`9a4937082`) with the eight kinds of the design's
 own trial. The other eight were written after it, outside the repository, and were run once, on the made shell, to see
-that each changes a picture at all. `hunt.py` has not changed since. But I wrote both, so they are kinds that the hunt was
+that each changes a picture at all. The round after the review changed the names of the kinds in `hunt.py` and nothing else
+in them. But I wrote both, so they are kinds that the hunt was
 not built on, and not yet kinds *that somebody else chose*. A file by another hand meets the row's words: a dict
 `KINDS` of functions `(patch, strength, rng) -> (patch, size)`; the top of `hunt.py` says the rest.
 
 ## Owed before a merge
 
-- The independent review, and tasks A and B.
+- A second reading of the round after the review, if the root wants one.
 - The exports in `scripts/bench/__init__.py`, the lines for `stack`, `look`, `renders`, `field`, `develop`, `offer` out of
   lane M0's `planned.py`, and this package's tests beside `scripts/test-bench.py`. Tried in a copy that holds both
   lanes: the pages have no fault by M0's own check, and every example runs from its help.
-- `STREHL_COLOUR_LIMIT` in the register of switches of the recipe lane. It says how a picture is made, and belongs to no
-  recipe.
+- One run of `strehl-cli`'s own tests with the register's new entry. `STREHL_COLOUR_LIMIT` stands in `switches.toml` (after the
+  merge, not cleared, not timed, `fit = false`), in `check-defaults.py` and in the shelf's copy and index. A scan in Python by the
+  test's rule finds no name missing and none stale among 290 (MEASURED); the Rust test was not built here.
 - A timing of a place and of a whole, by day.

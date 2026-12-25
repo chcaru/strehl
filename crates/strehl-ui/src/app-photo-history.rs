@@ -345,6 +345,10 @@ impl StrehlApp {
             !self.photo_history_busy() && self.editor.exporting.is_none(),
             "Wait for the current export or version operation."
         );
+        // Before a version is saved: refused later, the asker has already been told "queued" and the window will not close.
+        if let Some(photo) = &self.editor.path {
+            strehl_cli::recipe_run::refuse_without_marks(photo)?;
+        }
         settings.validate()?;
         anyhow::ensure!(
             !path.exists(),

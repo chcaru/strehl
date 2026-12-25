@@ -1,0 +1,17 @@
+answers = "Sharp where I want it, the rest melting into its own blur."
+also = ["bokeh", "depth of field", "soft background"]
+kind = "tool"
+form = "rule"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+
+[from]
+file = "experiments/agent-toolbox-3/stack-space/programs/focus.wgsl"
+author = "own agent"
+first = "weevil"
+
+[[ran]]
+subject = "weevil"
+mark = "eaad"
+result = "carried"
+helped = "eyes sharp, back soft"

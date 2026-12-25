@@ -1,0 +1,2301 @@
+# The register of the engine's switches: every STREHL_* name that the engine reads. switches.rs reads it.
+#
+# what     one line: what it does
+# stage    before   placement, the four-shot check, plans: all that is settled before frames are merged
+#          merge    from the moment a frame is decoded to the merged planes
+#          after    restoration, tone, files
+#          machine  threads, memory, device, caches, instruments: changes no pixel
+# values   the words it takes; form (number, int, numbers, path, text) and range say what else it takes.
+#          form = "text": only the engine's own reader can check the value
+# default  what an unset switch does
+# shipped  other values that the desktop or the default route uses too
+# rung     default      on for everybody; its other values are comparison arms
+#          cleared      off, timed and cleared
+#          not-timed    off; its timings (rule 51) are the only thing owed
+#          not-cleared  off; some other check is owed, whether it has been timed or not
+#          refused      off; measured and refused as a default
+#          experiment   a knob or a control arm; it was never on the ladder
+#          machine      not on the ladder
+# timed    required for not-timed and not-cleared. Where nobody wrote it, a switch counts as NOT timed
+# owed     every check still open but the timings; those are added wherever timed is not true. A switch with an
+#          entry here is not-cleared: a test holds the two together
+# source   where the rung was read: record and line, ledger row, or code. Required for every switch that waits
+# fit      false: acts after the lens has been measured, so it cannot move a stored lens fit
+# record   where that is written; UNVERIFIED where no record was found
+#
+# scripts/check-defaults.py holds the evidence for each default. A test (switches.rs) fails when the sources name a
+# switch that is not here, and when this file holds one that the sources no longer name.
+
+# Placement
+
+[STREHL_ALIGN]
+what = "Registers the frames; off stacks them as shot."
+stage = "before"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "AGENTS rule 6; scripts/check-defaults.py"
+
+[STREHL_ALIGN_CAP]
+what = "Level above which alignment samples are capped and glints masked, as a share of full scale."
+stage = "before"
+form = "number"
+range = [0.0, 1.0]
+default = "8 x the outlined subject's median"
+rung = "experiment"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_ALIGN_CENSUS_PLANT]
+what = "Control: moves one frame in the placement census only (frame:dx:dy)."
+stage = "before"
+form = "text"
+default = "none"
+rung = "experiment"
+source = "align-infocus.rs 2431-2448: the census that chooses between two maps reads the planted one"
+record = "scripts/check-defaults.py"
+
+[STREHL_ALIGN_CHOICE]
+what = "Which of the two solved maps is used; census keeps the one that scores better."
+stage = "before"
+values = ["census", "infocus", "ladder"]
+default = "census"
+rung = "experiment"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_ALIGN_EDGES_OUT]
+what = "Writes the residual of every measured frame pair (strehl align only)."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "experiments/q2-rotation-2026-11-28"
+
+[STREHL_ALIGN_GLINTS]
+what = "Whether glints are masked out of the in-focus placement."
+stage = "before"
+values = ["mask", "keep"]
+default = "mask"
+rung = "experiment"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_ALIGN_INFOCUS]
+what = "Share of its best energy at which a cell counts as in focus."
+stage = "before"
+form = "number"
+range = [0.0, 1.0]
+default = "0.3"
+rung = "experiment"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_ALIGN_INFOCUS_FLOOR]
+what = "Multiple of the noise energy a cell must pass to count as content."
+stage = "before"
+form = "number"
+range = [0.0, 1000.0]
+default = "4"
+rung = "experiment"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_ALIGN_INFOCUS_MASK]
+what = "Reads each frame's in-focus mask where its band lies."
+stage = "before"
+values = ["shifted", "same"]
+default = "shifted"
+rung = "default"
+record = "experiments/opportunities-impl-2026-12-05"
+
+[STREHL_ALIGN_INFOCUS_PASSES]
+what = "Number of in-focus solves; a second one tied and cost 11.6 s."
+stage = "before"
+values = ["1", "2"]
+default = "1"
+rung = "refused"
+record = "experiments/opportunities-impl-2026-12-05"
+
+[STREHL_ALIGN_INFOCUS_REPORT]
+what = "Writes the in-focus solve's tiles and tracks to a folder."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_ALIGN_INFOCUS_ROTATION]
+what = "Whether the in-focus solve may turn a frame."
+stage = "before"
+values = ["zero", "free"]
+default = "zero"
+rung = "experiment"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_ALIGN_INFOCUS_STOP]
+what = "Stops the render after the placement has been solved."
+stage = "machine"
+values = ["on"]
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_ALIGN_ROTATION]
+what = "Holds the ordinary solve's rotation at zero or to a line in plane index (also drift=W)."
+stage = "before"
+values = ["free", "zero", "linear"]
+form = "text"
+default = "free"
+rung = "experiment"
+record = "experiments/q2-rotation-2026-11-28"
+
+[STREHL_ALIGN_SCALE]
+what = "Model of the scale in the in-focus solve."
+stage = "before"
+values = ["auto", "track", "poly"]
+default = "auto"
+rung = "experiment"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_ALIGN_TILES]
+what = "Solves the placement on in-focus tiles and keeps it when it beats the ordinary map."
+stage = "before"
+values = ["infocus", "ladder", "off"]
+default = "infocus"
+offered = ["ladder"]
+rung = "default"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_EDGE_JOURNAL]
+what = "Keeps measured frame pairs for later solves; the same numbers either way."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_FOLLOW_ALIGN_MB]
+what = "Memory for measuring frame pairs while a capture arrives."
+stage = "machine"
+form = "int"
+range = [0.0, 1048576.0]
+default = "10240"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_COVER]
+what = "Enlarges the picture to hide the empty rim that placement leaves."
+stage = "before"
+values = ["crop", "off"]
+default = "crop"
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_SMOOTH]
+what = "Strength of the smoothness of the placement from frame to frame."
+stage = "before"
+values = ["off"]
+form = "number"
+range = [0.0, 1000000.0]
+default = "built in"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_SMOOTH_HUBER]
+what = "Pixel error at which that smoothness stops pulling harder."
+stage = "before"
+values = ["off"]
+form = "number"
+range = [0.0, 1000.0]
+default = "built in"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_WARPMAP]
+what = "The file the placement is read from and written to. It decides pixels, so a recipe names its hash under [stack]."
+stage = "machine"
+form = "path"
+default = "beside the capture or in the cache"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_GUIDE_ALIGN]
+what = "Places each plane against the stack's guide frames."
+stage = "before"
+values = ["off", "on"]
+default = "off"
+offered = ["on"]
+rung = "not-cleared"
+timed = false
+owed = ["a render that shows a visible gain", "a second animal", "a processor fold", "its held-out error grew at long spans"]
+source = "experiments/n3-guide-align-2026-11-29/README.md 385-386, 396-403"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_GUIDE_FRAMES]
+what = "Names a guide record kept elsewhere."
+stage = "before"
+form = "path"
+default = "the stack's guide/guide.json"
+rung = "experiment"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_GUIDE_GRID]
+what = "Tile grid of the guide pairs (columns x rows)."
+stage = "before"
+form = "text"
+default = "24x16"
+rung = "experiment"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_GUIDE_PLACEBO]
+what = "Control: pairs guide frames with the wrong planes (offset:UNITS)."
+stage = "before"
+values = ["off"]
+form = "text"
+default = "off"
+rung = "experiment"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_GUIDE_PLANT]
+what = "Control: a known transform the guide pairs must read back; the solve never sees it."
+stage = "machine"
+form = "text"
+default = "none"
+rung = "machine"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_GUIDE_REPORT]
+what = "Writes the guide pairs' report (strehl align only)."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_GUIDE_SHARP]
+what = "How sharp a plane's tile must be to meet a guide frame."
+stage = "before"
+form = "number"
+range = [0.0, 1000.0]
+default = "0.5"
+rung = "experiment"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_GUIDE_SWEEP]
+what = "Which guide sweeps are used."
+stage = "before"
+values = ["both", "before", "after"]
+default = "both"
+rung = "experiment"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_GUIDE_WINDOW]
+what = "Focus distance within which a plane meets a guide frame, in lens units."
+stage = "before"
+form = "number"
+range = [0.0, 1000000.0]
+default = "600"
+rung = "experiment"
+record = "experiments/n3-guide-align-2026-11-29"
+
+[STREHL_LOCAL_PLACEMENT_FILE]
+what = "Per-frame source shifts from a file; only in a build with native-direct-planes."
+stage = "before"
+form = "path"
+default = "none"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_PLACEMENT_CHECK]
+what = "Measures after the render how well each frame lies on the result."
+stage = "machine"
+values = ["off", "on", "self"]
+default = "off"
+rung = "machine"
+record = "experiments/q6-placement-2026-11-28"
+
+[STREHL_PLACEMENT_CHECK_GLINTS]
+what = "Leaves glints out of that measurement."
+stage = "machine"
+values = ["keep", "exclude"]
+default = "keep"
+rung = "machine"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_PLACEMENT_CHECK_PLANT]
+what = "Control: a known shift that measurement must read back."
+stage = "machine"
+form = "text"
+default = "none"
+rung = "machine"
+record = "experiments/q6-placement-2026-11-28"
+
+[STREHL_REFINE_FRAMES]
+what = "Corrects each frame's placement against its neighbours; measured harmful."
+stage = "before"
+values = ["off", "on", "placebo"]
+default = "off"
+rung = "refused"
+record = "experiments/a7cr-fourshot-impl-2026-11-17"
+
+[STREHL_REFINE_FRAMES_DUMP]
+what = "Writes the frame pairs of that correction."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+# The four shots of a plane
+
+[STREHL_PIXEL_SHIFT]
+what = "Joins the four shots of a plane into one frame. The desktop sets remosaic for a four-shot stack; ungated and member1 are controls."
+stage = "before"
+values = ["off", "remosaic", "remosaic-ungated", "member1"]
+default = "off"
+rung = "default"
+shipped = ["remosaic"]
+record = "ledger row a7cr-full-potential-2026-11-14"
+
+[STREHL_PIXEL_SHIFT_ASSEMBLY]
+what = "Rebuilds the groups that fail the four-shot check from their shots' measured positions; gated leaves them as one shot."
+stage = "before"
+values = ["refused", "gated", "measured", "measured-unscaled", "negate"]
+default = "refused"
+offered = ["gated"]
+rung = "default"
+record = "experiments/n11-measured-assembly-2026-11-29"
+
+[STREHL_PIXEL_SHIFT_OFFSETS]
+what = "Which part of a group its shots' positions are measured on."
+stage = "before"
+values = ["windows-first", "witness", "windows"]
+default = "windows-first"
+rung = "default"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_PIXEL_SHIFT_RESIDUAL]
+what = "Takes the shots' measured movement out of a group before it is joined."
+stage = "before"
+values = ["compensate", "off", "negate"]
+default = "compensate"
+rung = "default"
+record = "ledger row a7cr-full-potential-2026-11-14"
+
+[STREHL_DEMOTED_MEMBERS]
+what = "Uses all four shots of a group that failed its check, each at its measured place."
+stage = "before"
+values = ["off", "fold", "negate"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["a processor fold", "its placebo through the harness", "a second animal"]
+source = "experiments/q26-demoted-members-2026-11-28/README.md 172-180; check-defaults.py 758"
+record = "experiments/q26-demoted-members-2026-11-28"
+
+[STREHL_DEMOTED_NOISE]
+what = "Judges a single-shot plane by its own noise, so it no longer wins plain ground."
+stage = "merge"
+values = ["off", "relative", "model", "placebo"]
+form = "text"
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["each kind of plane's noise floor measured, not assumed", "a second animal", "the owner's decision"]
+source = "experiments/q26-demoted-noise-2026-11-28/README.md 315-328; check-defaults.py 779"
+record = "experiments/q26-demoted-noise-2026-11-28"
+
+[STREHL_GROUP_CHECK_DEVICE]
+what = "Runs the four-shot check on the graphics card; the same bits."
+stage = "machine"
+values = ["auto", "off"]
+default = "auto"
+rung = "machine"
+record = "experiments/night-2026-12-07/q13.md"
+
+[STREHL_GROUP_CHECK_GAIN]
+what = "Lets each shot of a group differ in light by a factor before its place is judged."
+stage = "before"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "experiments/quality-fixes-2026-12-18/qf-gate.md"
+
+[STREHL_GROUP_CHECK_PROFILE]
+what = "Prints the times of the four-shot check on the card."
+stage = "machine"
+values = ["on"]
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_GROUP_CHECK_VERIFY]
+what = "Runs the four-shot check on the processor as well and compares."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_GROUP_JOURNAL]
+what = "Keeps the measured groups for later renders; the same numbers either way."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_FOLLOW_RETAKE_PLANES]
+what = "Rig test: reports these planes as needing a retake during a capture."
+stage = "machine"
+form = "text"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_FOLLOW_SMEAR]
+what = "Measures smeared shots while a capture arrives; changes no pixel."
+stage = "machine"
+values = ["auto", "on", "off"]
+default = "auto"
+rung = "machine"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_CAPTURE_CHECKS]
+what = "The library's stored smear records, read for the report."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+# Frames, sensor and noise, as the merge takes them in
+
+[STREHL_SITE_HITS]
+what = "Repairs a particle strike: one photosite bright in one shot of four, on much dimmer ground. Repaired as each frame is decoded."
+word = "strikes"
+stage = "merge"
+values = ["off", "reject"]
+default = "off"
+rung = "not-cleared"
+timed = true
+owed = ["on a first render whole groups are decoded for the reference tiles (+27 % on one stack)", "the keys of the single-shot plan and of the highlight plan are to take it in", "not timed: a first render on the processor fold, a single-shot stack, follow then a render"]
+source = "experiments/quality-fixes-2026-12-18/integration.md 46 (timed on both folds, folds equal), 47, 52"
+record = "experiments/quality-fixes-2026-12-18/qf-specks.md"
+
+[STREHL_HOT_SITES]
+what = "Finds hot photosites from the stack itself and takes their excess out as frames are decoded."
+stage = "merge"
+values = ["off", "stack"]
+default = "off"
+rung = "not-cleared"
+timed = true
+owed = ["coloured reflections on metal shells can read as hot", "the owner's look at a finished picture", "group measurements made before the repair are not shared (+13 % after follow)", "not timed: a first render on the processor fold, a single-shot stack"]
+source = "experiments/quality-fixes-2026-12-18/integration.md 46 (timed on both folds, folds equal), 52; experiments/quality-fixes-2026-12-18/reviews/qf-hotguard.md 6.6"
+record = "experiments/quality-fixes-2026-12-18/qf-hotguard.md"
+
+[STREHL_FILLED_SITES]
+what = "Tells the noise model which photosites the camera filled in."
+stage = "merge"
+values = ["off", "noise"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["no gain shown in a finished picture"]
+source = "experiments/frontier-impl-2026-12-10/p6.md; experiments/frontier-impl-2026-12-10/reviews/p6.md 7; check-defaults.py 6109"
+record = "experiments/frontier-impl-2026-12-10/p6.md"
+
+[STREHL_SELF_FLAT]
+what = "Measures the sensor's fixed pattern on the stack and divides it out."
+stage = "merge"
+values = ["off", "on", "placebo"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["a second animal", "an independent review"]
+source = "experiments/a7cr-fourshot-impl-2026-11-17/results.md 3, 29 (its times are of four switches together, not rule 51); milestone-ledger.md 708"
+record = "experiments/a7cr-fourshot-impl-2026-11-17"
+
+[STREHL_DEFECT]
+what = "Corrects known dust and hot photosites from a map of the camera body."
+stage = "merge"
+values = ["off", "on"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["the dust map's place for one mote is disputed", "a wrong place would stamp a mark"]
+source = "check-defaults.py 2863-2940; no timing found"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEFECT_ARM]
+what = "Which of the two that map corrects."
+stage = "merge"
+values = ["dust", "hot", "both", "none"]
+default = "dust"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEFECT_HOT_FLOOR]
+what = "Electrons above which a dark photosite counts as hot."
+stage = "merge"
+form = "number"
+range = [0.0, 100000.0]
+default = "8"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEFECT_MAP]
+what = "A defect map from a file; naming one turns the correction on."
+stage = "merge"
+form = "path"
+default = "the map built in"
+rung = "not-cleared"
+timed = false
+owed = ["the map named is one that nobody has reviewed", "the dust map's place for one mote is disputed", "a wrong place would stamp a mark"]
+source = "check-defaults.py 2941-2976: naming a map turns the correction on; no timing found"
+record = "scripts/check-defaults.py"
+
+[STREHL_FULLRES_GATHER]
+what = "Samples each frame at the size of the finished picture."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_GATHER_BANDS]
+what = "Samples a frame in bands; the same bytes as whole planes."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEMOSAIC]
+what = "How colour is filled in; the directional one was the default and was taken back."
+stage = "merge"
+values = ["malvar", "directional"]
+default = "malvar"
+rung = "refused"
+record = "scripts/check-defaults.py"
+
+[STREHL_FIX_CA]
+what = "Corrects the lens's sideways colour error by a named profile."
+stage = "merge"
+values = ["off"]
+form = "text"
+default = "matched to the lens"
+offered = ["off"]
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_REFINE_CA]
+what = "Measures what is left of that error on the stack and corrects it."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+offered = ["off"]
+rung = "default"
+record = "experiments/image-quality-2026-11-02"
+
+[STREHL_REUSE_CA_FROM]
+what = "Takes that measurement from an earlier render's log."
+stage = "merge"
+form = "path"
+default = "none"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_CA_COMPONENTS]
+what = "Corrects the colour error for each filter's light mix, not for each channel."
+stage = "merge"
+values = ["off", "on", "placebo"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["a second animal", "an independent review", "red noise rose 7 %"]
+source = "experiments/a7cr-fourshot-impl-2026-11-17/results.md 3, 30; milestone-ledger.md 708"
+record = "experiments/a7cr-fourshot-impl-2026-11-17"
+
+[STREHL_CA_PREVIEW_DUMP]
+what = "Writes the preview that error is measured on."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_CA_PREVIEW_GROUPS]
+what = "Measures that error on first shots only; refuted by its review."
+stage = "merge"
+values = ["member1"]
+default = "the render's own groups"
+rung = "refused"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_CA_PREVIEW_MEASURE]
+what = "What the measurement of that error reads."
+stage = "merge"
+values = ["band", "mosaic", "rgb"]
+default = "band for four-shot stacks, else mosaic"
+rung = "experiment"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_CARRY_RGB]
+what = "Carries measured full colour through the merge."
+stage = "merge"
+values = ["off", "on"]
+default = "on for four-shot stacks"
+rung = "default"
+shipped = ["on"]
+record = "ledger row a7cr-full-potential-2026-11-14"
+
+[STREHL_AXIAL_CA]
+what = "Takes red and blue from the planes where they are in focus."
+stage = "merge"
+values = ["off", "on", "unregistered", "placebo"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["a second animal", "its first version was no net gain on the one animal measured"]
+source = "experiments/a7cr-full-potential-2026-11-14/results.md 173, 280; check-defaults.py 134"
+record = "experiments/a7cr-full-potential-2026-11-14"
+
+[STREHL_AXIAL_DUMP]
+what = "Writes the planes before that correction."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DIRECT_CFA]
+what = "Samples the raw mosaic directly; only in a build with direct-cfa-gather."
+stage = "merge"
+values = ["off", "on"]
+default = "off"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_DIRECT_PLANES]
+what = "Hands samples straight to the merge; only in a build with native-direct-planes."
+stage = "merge"
+values = ["off", "rounded", "float"]
+default = "off"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_RESEARCH_LENS_MAP]
+what = "A research lens warp; only in a build with research-lens-warp."
+stage = "merge"
+form = "path"
+default = "none"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_COLOUR_MATRIX]
+what = "Which of the camera's colour matrices turns sensor colour into picture colour."
+stage = "after"
+values = ["daylight", "interpolate"]
+default = "daylight"
+rung = "not-cleared"
+timed = false
+owed = ["a colour target under the lamps in use"]
+source = "experiments/specular-subject-impl-2026-12-04/README.md 28, 616; check-defaults.py 2256; no timing found"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_FRAME_PARITY]
+what = "Merges a part of the frames only, as a control (even, odd or A-B)."
+stage = "merge"
+values = ["even", "odd"]
+form = "text"
+default = "every frame"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_ONLY_FRAME]
+what = "Renders one frame alone."
+stage = "merge"
+form = "int"
+range = [0.0, 100000.0]
+default = "none"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+# Highlights from short exposures
+
+[STREHL_HIGHLIGHT_FUSION]
+what = "Fills clipped places from a plane's short exposures."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "experiments/subject-highlights-detail-2026-11-23"
+
+[STREHL_HIGHLIGHT_LADDER]
+what = "Joins several short exposures of one plane, longest first."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "experiments/exposure-ladder-2026-12-04"
+
+[STREHL_HIGHLIGHT_SHIFT]
+what = "Uses a short exposure whose place cannot be tested, at its measured shift or at none."
+stage = "before"
+values = ["fallback", "refuse"]
+default = "fallback"
+offered = ["refuse"]
+rung = "default"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_HIGHLIGHT_HANDOVER]
+what = "Judges the step from long to short exposure on a window, not on one photosite."
+stage = "merge"
+values = ["window", "site"]
+default = "window"
+rung = "default"
+record = "experiments/fixes2-2026-12-09/handover.md"
+
+[STREHL_HIGHLIGHT_PINNED_HUE]
+what = "Keeps light that is clipped in every exposure white, not violet."
+stage = "merge"
+values = ["auto", "lift", "off"]
+default = "auto"
+rung = "default"
+record = "experiments/quality-fixes-2026-12-18/qf-pinned-auto.md"
+
+[STREHL_HIGHLIGHT_ROW_TERM]
+what = "Places short exposures row by row; no gain in the picture for 35 % more time."
+stage = "merge"
+values = ["off", "refused", "rows", "translation", "negate"]
+default = "off"
+rung = "refused"
+record = "experiments/software-round-2026-12-07/a23.md"
+
+[STREHL_HIGHLIGHT_CEILING]
+what = "Holds the white point down when a clipped plane had no short exposure."
+stage = "after"
+values = ["image", "guarded"]
+default = "image"
+rung = "not-cleared"
+timed = false
+owed = ["no stack at hand shows its case"]
+source = "experiments/specular-subject-impl-2026-12-04/README.md 29, 532; check-defaults.py 2294"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_HIGHLIGHT_RATIO_PLANT]
+what = "Control: a wrong exposure ratio that the measurement must correct."
+stage = "merge"
+form = "number"
+range = [0.0, 1000.0]
+default = "1"
+rung = "experiment"
+record = "experiments/subject-highlights-detail-2026-11-23"
+
+[STREHL_HIGHLIGHT_REBUILD_FIELDS]
+what = "Rebuilds a refused short group with placement fields; no difference found."
+stage = "merge"
+values = ["measure"]
+default = "whole-frame fits"
+rung = "experiment"
+record = "experiments/exposure-ladder-2026-12-04"
+
+[STREHL_HIGHLIGHT_LOADERS]
+what = "Threads that read short exposures."
+stage = "machine"
+form = "int"
+range = [1.0, 16.0]
+default = "3"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_HIGHLIGHT_LOAD_AHEAD]
+what = "How far ahead they read."
+stage = "machine"
+form = "int"
+range = [0.0, 64.0]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_HIGHLIGHT_WARM]
+what = "Threads that plan the short exposures; the same numbers."
+stage = "machine"
+values = ["pool", "one-thread"]
+default = "pool"
+rung = "machine"
+record = "experiments/fusion-perf-2026-11-29"
+
+[STREHL_HIGHLIGHT_PLAN_JOURNAL]
+what = "Keeps that plan for later renders; the same numbers."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "experiments/round-2026-12-08"
+
+[STREHL_HIGHLIGHT_REPORT]
+what = "Writes one line for each plane whose highlights were filled."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_HIGHLIGHT_ROW_TERM_TRACE]
+what = "Prints the row terms."
+stage = "machine"
+values = ["on"]
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+# The merge's weights
+
+[STREHL_MERGE]
+what = "Which merge makes the picture."
+stage = "merge"
+values = ["pyramid", "estimator"]
+default = "pyramid"
+rung = "default"
+record = "docs/research/SYNTHESIS.md"
+
+[STREHL_PYRAMID_COARSE_EVIDENCE]
+what = "The haze rule: a plane loses weight in broad light where another plane shows fine detail that it lacks."
+word = "haze"
+stage = "merge"
+values = ["off", "relative", "relative-contrast"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["a processor fold of a stack with short exposures", "the three switches together", "the owner's look", "the rule with the rank of short exposures"]
+source = "experiments/quality-fixes-2026-12-18/reviews/qf-hazefloor.md 9, 130, 239-253"
+record = "experiments/quality-fixes-2026-12-18/reviews/qf-hazefloor.md"
+
+[STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST]
+what = "The two contrasts between which that rule fades in; only with relative-contrast."
+stage = "merge"
+form = "numbers"
+count = 2
+range = [0.0, 1.0]
+default = "0.04,0.08 with relative-contrast"
+rung = "experiment"
+record = "experiments/quality-fixes-2026-12-18/qf-hazefloor.md"
+
+[STREHL_PYRAMID_ENSEMBLE]
+what = "Averages where no plane of the stack shows a signal."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "experiments/image-quality-2026-11-02"
+
+[STREHL_PYRAMID_ENSEMBLE_Q]
+what = "The two levels between which that averaging fades out."
+stage = "merge"
+form = "numbers"
+count = 2
+range = [0.0, 1.0]
+default = "0.99,0.999"
+rung = "experiment"
+record = "experiments/image-quality-2026-11-02"
+
+[STREHL_ENSEMBLE_N_REF]
+what = "Sets that averaging by the number of planes."
+stage = "merge"
+values = ["on", "off"]
+form = "number"
+range = [0.0, 100000.0]
+default = "17"
+rung = "default"
+shipped = ["on"]
+record = "experiments/opportunities-impl-2026-12-05"
+
+[STREHL_PYRAMID_POOLED_EVIDENCE]
+what = "Lets fine detail help to choose the plane in broader bands."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "experiments/image-quality-2026-11-02"
+
+[STREHL_PYRAMID_POOLED_RATIO]
+what = "How much more a finer band counts in that choice."
+stage = "merge"
+form = "number"
+range = [1.0, 1000.0]
+default = "2"
+rung = "experiment"
+record = "experiments/image-quality-2026-11-02"
+
+[STREHL_PYRAMID_MEAN_COARSE]
+what = "Averages the broadest bands; failed its registered limits."
+stage = "merge"
+form = "int"
+range = [0.0, 16.0]
+default = "0"
+rung = "refused"
+record = "scripts/check-defaults.py"
+
+[STREHL_PYRAMID_SIGNIFICANCE]
+what = "Adds a significance test to the choice; failed its criterion."
+stage = "merge"
+values = ["off", "on"]
+form = "number"
+range = [0.0, 1000.0]
+default = "off"
+rung = "refused"
+record = "scripts/check-defaults.py"
+
+[STREHL_BAND_NOISE_SCALE]
+what = "A noise factor for each band (processor fold only); raised the ground's noise."
+stage = "merge"
+values = ["off"]
+form = "text"
+default = "off"
+rung = "refused"
+record = "experiments/opportunities-impl-2026-12-05"
+
+[STREHL_ENERGY_LOO]
+what = "Leaves a pixel out of its own evidence (processor fold only); detail fell with the noise."
+stage = "merge"
+values = ["off", "on"]
+default = "off"
+rung = "refused"
+record = "experiments/opportunities-impl-2026-12-05"
+
+[STREHL_NOISE_UNIT_MIN]
+what = "Least noise unit; lower values dimmed narrow bright detail."
+stage = "merge"
+values = ["off", "on"]
+form = "number"
+range = [0.0, 1000.0]
+default = "1"
+rung = "refused"
+record = "experiments/opportunities-impl-2026-12-05"
+
+[STREHL_GATE_FLOOR]
+what = "Measures how placement changes each band's noise, per frame."
+stage = "merge"
+values = ["on", "white"]
+default = "on"
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_GATE_FLOOR_SCALE]
+what = "A factor for each band on that floor (comma list)."
+stage = "merge"
+form = "text"
+default = "none"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_SITE_LIFT]
+what = "Merges a colour's four sites together, which removes zipper edges."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "docs/proposals/2026-12-site-lift-fold-spec.md"
+
+[STREHL_GREEN_PAIR_LIFT]
+what = "The same for the two greens of a single-shot stack."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_HULL]
+what = "Holds the merged picture within the range of its frames."
+stage = "merge"
+values = ["input-range", "per-level", "unclamped"]
+default = "input-range"
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_WEIGHT_MATH]
+what = "Which logarithm the weights use; platform is the old one."
+stage = "merge"
+values = ["portable", "platform"]
+default = "portable"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_TEMPORAL_ENERGY]
+what = "Experimental smoothing of the evidence through focus; only in a build with temporal-energy."
+stage = "merge"
+values = ["off", "on", "shift"]
+default = "off"
+offered = ["on"]
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_SPATIAL_NOISE_FLOOR]
+what = "Experimental noise floor by place; only in a build with spatial-noise-floor."
+stage = "merge"
+values = ["off", "on", "shift", "smooth"]
+default = "off"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_FUSION]
+what = "Weights planes by a depth map instead of by each band's own choice."
+stage = "merge"
+values = ["off", "depth", "calibrated", "prior", "surface"]
+form = "text"
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["dark areas rise about 10 % and its gates failed on the green scarab", "processor fold only"]
+source = "experiments/specular-subject-impl-2026-12-04/README.md 23, 26; milestone-ledger.md 708; no timing found"
+record = "ledger rows a7cr-full-potential-2026-11-14 and specular-next-2026-12-05"
+
+[STREHL_FUSION_COARSE]
+what = "Whether that depth map also rules the broad bands."
+stage = "merge"
+values = ["guide", "election"]
+default = "guide"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_FUSION_PRIOR_CAP]
+what = "Widest window of that depth map, in planes."
+stage = "merge"
+form = "number"
+range = [1.0, 30.0]
+default = "6"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_FUSION_WIDTH]
+what = "Factor on that depth map's width."
+stage = "merge"
+form = "number"
+range = [0.0, 100.0]
+default = "1"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_FUSION_DUMP]
+what = "Writes that depth map."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+# The glint layer
+
+[STREHL_GLINT_LAYER]
+what = "Draws a glint from the planes where it is in focus."
+stage = "merge"
+values = ["depth", "off"]
+default = "depth"
+rung = "default"
+record = "experiments/round-2026-12-08/glint-ship.md"
+
+[STREHL_GLINT_LAYER_RING]
+what = "How the ring round a glint is filled; layer ends square glints and toothed dark rims."
+word = "glint_ring"
+stage = "merge"
+values = ["lowpass", "layer", "min"]
+default = "lowpass"
+rung = "not-cleared"
+timed = false
+owed = ["a test of the drawn ring and a test of the switch's words", "one whole stack on the processor's fold equal to the card's master"]
+source = "experiments/quality-fixes-2026-12-18/reviews/qf-glintring.md 8 (items 1 to 3)"
+record = "experiments/quality-fixes-2026-12-18/reviews/qf-glintring.md"
+
+[STREHL_GLINT_LAYER_RIM]
+what = "Keeps the measured colour at a glint's edge."
+stage = "merge"
+values = ["off", "measured"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["its review: not fit alone; with the ring, a switch only"]
+source = "experiments/quality-fixes-2026-12-18/reviews/qf-glintring.md 3-4; check-defaults.py 4186"
+record = "experiments/quality-fixes-2026-12-18/reviews/qf-glintring.md"
+
+[STREHL_GLINT_LAYER_BRIGHT]
+what = "Share of white a glint's core must reach."
+stage = "merge"
+form = "number"
+range = [0.0, 4.0]
+default = "0"
+rung = "experiment"
+record = "experiments/software-round-2026-12-07/gs3b.md"
+
+[STREHL_GLINT_LAYER_CONSERVE]
+what = "How much more light than the merge the layer may hold."
+stage = "merge"
+form = "number"
+range = [0.0, 8.0]
+default = "2"
+rung = "experiment"
+record = "experiments/software-round-2026-12-07/gs3b.md"
+
+[STREHL_GLINT_LAYER_CORE]
+what = "How far above its surroundings a glint's core must stand."
+stage = "merge"
+form = "number"
+range = [2.0, 64.0]
+default = "8"
+rung = "experiment"
+record = "experiments/night-2026-12-07/gs3.md"
+
+[STREHL_GLINT_LAYER_CORE_TEST]
+what = "Which picture must hold that core."
+stage = "merge"
+values = ["held", "election", "either"]
+default = "held"
+rung = "experiment"
+record = "experiments/software-round-2026-12-07/gs3b.md"
+
+[STREHL_GLINT_LAYER_POWER]
+what = "Power of the layer's weights."
+stage = "merge"
+form = "int"
+range = [1.0, 4.0]
+default = "4"
+rung = "experiment"
+record = "experiments/night-2026-12-07/gs3.md"
+
+[STREHL_GLINT_LAYER_RADIUS]
+what = "How far the layer reaches round a core, in plane pixels."
+stage = "merge"
+form = "int"
+range = [0.0, 16.0]
+default = "4"
+rung = "experiment"
+record = "experiments/night-2026-12-07/gs3.md"
+
+[STREHL_GLINT_LAYER_RESTORE]
+what = "How restoration treats a glint."
+stage = "merge"
+values = ["split", "on", "ring", "off"]
+default = "split"
+rung = "default"
+record = "experiments/round-2026-12-08/glint-ship.md"
+
+[STREHL_GLINT_LAYER_RING_SIGMA]
+what = "Width of the default ring's blur, in master pixels."
+stage = "merge"
+form = "number"
+range = [0.5, 8.0]
+default = "0.6"
+rung = "experiment"
+record = "experiments/software-round-2026-12-07/gs3b.md"
+
+[STREHL_GLINT_LAYER_SPLIT_CAP]
+what = "Level at which a glint is split into body and peak."
+stage = "merge"
+form = "number"
+range = [1.0, 64.0]
+default = "4"
+rung = "experiment"
+record = "experiments/software-round-2026-12-07/gs3c.md"
+
+[STREHL_GLINT_LAYER_WEIGHT]
+what = "What the layer weighs a plane by."
+stage = "merge"
+values = ["excess", "snr", "energy"]
+default = "excess"
+rung = "experiment"
+record = "experiments/software-round-2026-12-07/gs3b.md"
+
+[STREHL_GLINT_LAYER_CUT]
+what = "Does the layer's work only where it is read; the same bits."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "experiments/round-2026-12-08/glint-ship.md"
+
+[STREHL_GLINT_LAYER_DUMP]
+what = "Writes the layer's masks and planes."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+# Restoration, after the merge
+
+[STREHL_OPTICAL_RESTORE]
+what = "Restores the detail the lens blurred, as far as the noise allows."
+stage = "after"
+values = ["off", "on"]
+default = "on for four-shot stacks"
+rung = "default"
+shipped = ["on"]
+record = "ledger row a7cr-full-potential-2026-11-14"
+
+[STREHL_OPTICAL_RESTORE_CUTOFF]
+what = "Three given limits of detail, for red, green and blue."
+stage = "after"
+form = "numbers"
+count = 3
+range = [0.0, 10.0]
+default = "measured on the stack"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_OPTICAL_RESTORE_GATHER]
+what = "Counts the sampling's own blur in the restoration."
+stage = "after"
+values = ["off", "on"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["a second animal", "an independent review", "it raises grain together with detail"]
+source = "experiments/a7cr-fourshot-impl-2026-11-17/results.md 3, 31; check-defaults.py 332"
+record = "experiments/a7cr-fourshot-impl-2026-11-17"
+
+[STREHL_OPTICAL_RESTORE_SIGMA]
+what = "Fixed sharpness target, in pixels."
+stage = "after"
+form = "number"
+range = [0.3, 3.0]
+default = "chosen by the detail budget"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_OPTICAL_RESTORE_DUMP]
+what = "Writes the restoration's spectra."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DETAIL]
+what = "How much noise the restoration may raise for detail. The desktop's Detail control."
+stage = "after"
+values = ["safe", "crisp", "natural"]
+form = "number"
+range = [1.0, 6.0]
+default = "safe"
+rung = "default"
+shipped = ["crisp", "natural"]
+record = "experiments/subject-highlights-detail-2026-11-23"
+
+[STREHL_CHROMA_FILTER]
+what = "How colour noise is smoothed after the merge."
+stage = "after"
+values = ["smooth", "measured"]
+default = "smooth"
+rung = "not-cleared"
+timed = false
+owed = ["a second animal", "an independent review"]
+source = "experiments/a7cr-fourshot-impl-2026-11-17/results.md 3, 32; check-defaults.py 347"
+record = "experiments/a7cr-fourshot-impl-2026-11-17"
+
+[STREHL_RESTORE]
+what = "An older restoration with a gain cap; nobody has set it as a default."
+stage = "after"
+values = ["off"]
+form = "number"
+range = [1.0, 100.0]
+default = "off"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_RESTORE_SIGMA]
+what = "Noise factor of that older restoration, a control."
+stage = "after"
+form = "number"
+range = [0.0, 100.0]
+default = "1"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_RESTORE_BLEND]
+what = "How the loss from blending planes is estimated."
+stage = "after"
+values = ["measured", "one", "floor"]
+default = "measured"
+rung = "experiment"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_RESTORE_BLEND_PIN]
+what = "Fixed values for that loss."
+stage = "after"
+form = "text"
+default = "measured"
+rung = "experiment"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_RESTORE_CLIP]
+what = "Which tiles are too near white to measure the lens on."
+stage = "after"
+values = ["step", "fused", "base"]
+default = "step"
+rung = "default"
+record = "experiments/fixes2-2026-12-09/review.md"
+
+[STREHL_RESTORE_GLINTS]
+what = "Carries glints through the restoration unfiltered."
+stage = "after"
+values = ["carry", "guard"]
+default = "carry"
+offered = ["guard"]
+rung = "default"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_RESTORE_GLINTS_CAP]
+what = "Level above its surroundings at which a glint is carried."
+stage = "after"
+form = "number"
+range = [1.0, 64.0]
+default = "4"
+rung = "experiment"
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_RESTORE_MEMBER_FALLBACK]
+what = "Judges tiles on the merged picture when single shots leave too few."
+stage = "after"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_RESTORE_MIN_TILES]
+what = "Least number of tiles to measure the lens on."
+stage = "after"
+form = "int"
+range = [1.0, 8.0]
+default = "8"
+rung = "experiment"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_RESTORE_NOISE_GATE]
+what = "Keeps the restoration from sharpening noise."
+stage = "after"
+values = ["on", "off"]
+form = "number"
+range = [0.25, 16.0]
+default = "on"
+rung = "default"
+record = "experiments/fixes-2026-12-09/edges.md"
+
+[STREHL_RESTORE_NOISE_GATE_SIGMA]
+what = "Width of that gate's look round, in pixels."
+stage = "after"
+form = "number"
+range = [0.5, 8.0]
+default = "2"
+rung = "experiment"
+record = "experiments/fixes-2026-12-09/edges.md"
+
+[STREHL_RESTORE_SHORT_STAND_IN]
+what = "Restores a short stack on a stored value nobody screened; unsafe by its review."
+stage = "after"
+values = ["off", "on"]
+default = "off"
+rung = "refused"
+record = "experiments/frontier-impl-2026-12-10/restore-short.md"
+
+[STREHL_RESTORE_STEADY_CUTOFF]
+what = "Holds the restoration steady between renders; not to be turned on as built."
+stage = "after"
+values = ["off", "on"]
+default = "off"
+rung = "refused"
+record = "ledger row quality-fixes-qf-cutoff-2026-12-18"
+
+[STREHL_RESTORE_STORED_WHEN_SHORT]
+what = "Restores a short stack on a screened stored value of its lens."
+stage = "after"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_RESTORE_TILES]
+what = "Keeps tiles that hold a glint; broke the fit of a second animal."
+stage = "after"
+values = ["whole", "capped"]
+default = "whole"
+rung = "refused"
+record = "ledger row specular-subject-impl-2026-12-04"
+
+[STREHL_DEPTH_PEAK_FOCUS]
+what = "Finds the focus peak in focus distance, for coarse steps."
+stage = "after"
+values = ["off", "on"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["by itself it restores a coarse slab harder than its whole"]
+source = "experiments/frontier-impl-2026-12-10/reviews/restore-short-2.md 140-149; experiments/frontier-impl-2026-12-10/restore-short.md 473"
+record = "experiments/frontier-impl-2026-12-10/restore-short.md"
+
+[STREHL_RESTORE_CHECK]
+what = "Runs the restoration's filters on the processor too and compares."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_RESTORE_CUTOFF_CHECK]
+what = "Checks the lens limit in use and prints the result."
+stage = "machine"
+values = ["off", "on"]
+default = "off"
+rung = "machine"
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_RESTORE_DEVICE]
+what = "Runs the restoration's filters on the card; the same bits."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_RESTORE_GEAR_PROBE]
+what = "Writes each tile's spectra."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_RESTORE_PLAN_LOG]
+what = "Prints the restoration's tiles."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_RESTORE_SAY_WHY]
+what = "Says in plain words why a picture was not restored."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "experiments/frontier-impl-2026-12-10/restore-short.md"
+
+[STREHL_REFERENCE_CAPTURE]
+what = "Takes the restoration's samples during the merge; the same bits."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_REFERENCE_CHECK]
+what = "Gathers those samples again and compares."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_REFERENCE_PREDICT]
+what = "Which tiles are taken for that during the merge."
+stage = "after"
+values = ["cool", "confident"]
+default = "cool"
+rung = "experiment"
+record = "experiments/software-round-2026-12-07/perf.md"
+
+[STREHL_CAPTURE_CHECK]
+what = "Compares samples taken during the merge with those taken after it."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEPTH_MAP]
+what = "Writes the depth map beside the picture; the pixels stay."
+stage = "machine"
+values = ["off", "on"]
+default = "off"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEPTH_PASS]
+what = "Measures depth during the merge or before it; the same bytes."
+stage = "machine"
+values = ["fused", "prepass"]
+default = "fused"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEPTH_DEVICE]
+what = "Measures depth on the card; the same bits."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEPTH_CHECK]
+what = "Measures depth on the processor too and compares."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEPTH_PEAK_WIDTHS]
+what = "Writes the width of each focus peak."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+# Tone, ground and files
+
+[STREHL_GUIDE_TONE]
+what = "Takes broad light from the guide frames."
+stage = "after"
+values = ["off", "on", "before", "after", "far"]
+form = "text"
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["its gate failed: a soft haze round small bright features", "the owner's look"]
+source = "experiments/n4-guide-tone-2026-11-29/README.md 308-317, 325"
+record = "experiments/n4-guide-tone-2026-11-29"
+
+[STREHL_GUIDE_TONE_LEVEL]
+what = "Finest band taken from them."
+stage = "after"
+form = "int"
+range = [1.0, 7.0]
+default = "4"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_GUIDE_TONE_SOURCE]
+what = "The guide frames used for it."
+stage = "after"
+form = "path"
+default = "the stack's guide/guide.json"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_GUIDE_TONE_DEBUG]
+what = "Writes that correction's planes."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_TONE_GROUND]
+what = "Makes a dark ground exactly black on the toned picture."
+stage = "after"
+values = ["key", "off"]
+default = "key"
+rung = "default"
+fit = false
+record = "experiments/specular-subject-impl-2026-12-04/gt1-develop.md"
+
+[STREHL_GROUND_REGION]
+what = "How that ground is found."
+stage = "after"
+values = ["robust", "off"]
+default = "robust"
+rung = "default"
+fit = false
+record = "experiments/fixes-2026-12-09"
+
+[STREHL_TONE_BODY]
+what = "Lifts a dark body under bright glints."
+stage = "after"
+values = ["off", "on"]
+default = "off"
+rung = "not-cleared"
+timed = false
+fit = false
+owed = ["the owner's look", "it turned a black ground dark grey on one stack"]
+source = "experiments/q47-body-tone-2026-11-28/README.md 257-259; check-defaults.py 406"
+record = "experiments/q47-body-tone-2026-11-28"
+
+[STREHL_TONE_PIN]
+what = "Where the toned picture's white is pinned; step was taken back."
+stage = "after"
+values = ["base", "step"]
+default = "base"
+rung = "refused"
+fit = false
+record = "experiments/fixes2-2026-12-09/review.md"
+
+[STREHL_SUBJECT]
+what = "The animal's outline, for the toned picture's white."
+stage = "after"
+values = ["off"]
+form = "path"
+default = "the capture's own outline"
+rung = "experiment"
+record = "experiments/subject-highlights-detail-2026-11-23"
+
+[STREHL_COLOUR_LIMIT]
+what = "Gives the edge of pure colour, from which Develop folds colours in; say prints the measured one."
+stage = "after"
+values = ["say"]
+form = "text"
+default = "measured on the whole picture"
+rung = "not-cleared"
+timed = false
+fit = false
+owed = ["one look at a real picture with own code before the curve, by its person"]
+source = "experiments/agent-toolbox-build/p1/README.md, check 1c; for scripts/bench only, which gives one edge to a place and to the whole"
+record = "experiments/agent-toolbox-build/p1"
+
+[STREHL_GAMUT_KNEE]
+what = "Bends colours that no screen can show, instead of cutting them."
+stage = "after"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+fit = false
+record = "experiments/specular-subject-impl-2026-12-04"
+
+[STREHL_HIGHLIGHT_KNEE]
+what = "Fades colour out near white."
+stage = "after"
+values = ["off"]
+form = "number"
+range = [0.0, 1.0]
+default = "0.6"
+rung = "default"
+fit = false
+record = "scripts/check-defaults.py"
+
+[STREHL_AVIF_EXIF]
+what = "How an AVIF stores the camera's data."
+stage = "after"
+values = ["one-extent", "off"]
+default = "one-extent"
+rung = "default"
+fit = false
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_DITHER]
+what = "Adds a grain of one step to 8-bit files."
+stage = "after"
+values = ["off", "tpdf"]
+default = "off"
+rung = "refused"
+fit = false
+record = "experiments/fixes-2026-12-09"
+
+[STREHL_GAIN_MAP]
+what = "Allows one AVIF with both normal and HDR light."
+stage = "after"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+fit = false
+record = "experiments/frontier-impl-2026-12-10"
+
+[STREHL_HDR_GAMUT]
+what = "Keeps the hue of colours too strong for an HDR file."
+stage = "after"
+values = ["blend", "off"]
+default = "blend"
+rung = "default"
+fit = false
+record = "experiments/fixes-2026-12-09"
+
+[STREHL_LANCZOS_CLAMP]
+what = "Stops dark rims when a picture is made smaller with Lanczos."
+stage = "after"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+fit = false
+record = "experiments/fixes-2026-12-09"
+
+[STREHL_TIFF_COMPRESS]
+what = "Compresses the TIFF; the pixels stay."
+stage = "machine"
+values = ["off", "deflate"]
+default = "off"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+# The older estimator merge
+
+[STREHL_ACUITY]
+what = "Estimator: takes its acuity term."
+stage = "merge"
+values = ["on", "off"]
+default = "on"
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_EDGE_AWARE]
+what = "Estimator: how the window adapts at an edge."
+stage = "merge"
+values = ["acuity", "layer", "off"]
+default = "acuity"
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_EDGE_CONF]
+what = "Estimator: how sure an edge must be."
+stage = "merge"
+form = "number"
+range = [0.0, 1000000.0]
+default = "2"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_EDGE_FEATHER]
+what = "Estimator: softness of that edge."
+stage = "merge"
+form = "number"
+range = [0.0, 1000000.0]
+default = "built in"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_EDGE_TAU]
+what = "Estimator: depth step that counts as an edge, in planes."
+stage = "merge"
+form = "number"
+range = [0.0, 1000000.0]
+default = "from the picture"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_FIX_HALO]
+what = "Estimator: subtracts veiling light at an outline."
+stage = "merge"
+values = ["off", "on"]
+default = "off"
+rung = "refused"
+source = "SYNTHESIS.md 1837 (its author advises against it: the picture is measurably more wrong), 1862, 1914"
+record = "scripts/check-defaults.py"
+
+[STREHL_FIX_HALO_DELTA]
+what = "Estimator: the step that correction takes."
+stage = "merge"
+form = "int"
+range = [0.0, 65535.0]
+default = "built in"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_PHOTOMETRIC]
+what = "Estimator: evens the light between frames."
+stage = "merge"
+values = ["on", "off", "auto"]
+default = "on"
+rung = "default"
+record = "scripts/check-defaults.py"
+
+[STREHL_ROBUST_ELECTION]
+what = "Estimator: a robust choice of plane."
+stage = "merge"
+values = ["off", "soft", "hard", "ungated"]
+default = "off"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_SOFT_GATE]
+what = "Estimator: a soft edge to its noise gate."
+stage = "merge"
+values = ["off", "gaussian", "exponential"]
+default = "off"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_VEIL]
+what = "Estimator: removes a veil over the background."
+stage = "merge"
+values = ["off", "on"]
+default = "off"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_VEIL_DISPERSION]
+what = "Estimator: a diagnostic form of that removal."
+stage = "merge"
+values = ["0", "1"]
+default = "0"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_VEIL_FLOOR]
+what = "Estimator: least light left by it."
+stage = "merge"
+form = "number"
+range = [0.0, 1.0]
+default = "0.5"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_VEIL_MARGIN]
+what = "Estimator: how plain a veil must be."
+stage = "merge"
+form = "number"
+range = [0.0, 1000000.0]
+default = "3"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+[STREHL_WINDOW_RADIUS]
+what = "Estimator: radius of the focus measure, in pixels."
+stage = "merge"
+form = "int"
+range = [1.0, 1000.0]
+default = "13"
+rung = "experiment"
+record = "scripts/check-defaults.py"
+
+# The machine: threads, memory, device, caches, instruments
+
+[STREHL_ARCHIVE_FORMAT]
+what = "Format in which raw files are packed."
+stage = "machine"
+values = ["1", "2"]
+default = "2"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_ARCHIVE_VERIFY]
+what = "Whether every read of a packed file is hashed again."
+stage = "machine"
+values = ["recorded", "always"]
+default = "recorded"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_CACHE_DIR]
+what = "Where placement maps, journals and stored fits are kept. Stored lens fits can steer a short stack's restoration."
+stage = "machine"
+form = "path"
+default = "the user's own cache"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DECODE_PIN]
+what = "Gives each decoder thread a core of its own."
+stage = "machine"
+values = ["pinned", "off"]
+default = "pinned"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DECODE_THREADS]
+what = "Number of decoder threads."
+stage = "machine"
+form = "int"
+range = [1.0, 64.0]
+default = "4 to 16"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DEVICE_FINISH]
+what = "Finishes the merge on the card; the same bits."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_FINISH_CHECK]
+what = "Finishes it on the processor too and compares."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_FOCUS_EVIDENCE]
+what = "Writes a focus field after the picture."
+stage = "machine"
+values = ["off", "on", "placebo"]
+default = "off"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_FOCUS_EVIDENCE_MEMORY_GIB]
+what = "Memory for that field."
+stage = "machine"
+form = "number"
+range = [1.0, 4096.0]
+default = "16"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_FOLD_POOL_THREADS]
+what = "Threads that feed the card."
+stage = "machine"
+form = "int"
+range = [1.0, 256.0]
+default = "8"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_FOLD_TRACE]
+what = "Prints the times of the merge's steps."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_GPU_FOLD]
+what = "Merges on the card or on the processor; the same bits."
+stage = "machine"
+values = ["auto", "on", "off"]
+default = "auto"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_GPU_GATHER]
+what = "An older card route; only in a build with native-gpu-gather."
+stage = "machine"
+values = ["off", "on"]
+default = "off"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_GPU_LOSE_AT]
+what = "Test: drops the card at a frame."
+stage = "machine"
+form = "text"
+default = "none"
+rung = "machine"
+record = "experiments/frontier-impl-2026-12-10/x1.md"
+
+[STREHL_GPU_LOST]
+what = "What happens when the card is lost."
+stage = "machine"
+values = ["retry", "cpu", "fail"]
+default = "retry"
+rung = "machine"
+record = "experiments/frontier-impl-2026-12-10/x1.md"
+
+[STREHL_GPU_PREP]
+what = "Prepares frames on the card; the same bits."
+stage = "machine"
+values = ["on", "off"]
+default = "on"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_GPU_PROFILE]
+what = "Times every step on the card; any value turns it on."
+stage = "machine"
+values = ["on"]
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_GPU_ROOM_WAIT]
+what = "Seconds to wait for room on the card."
+stage = "machine"
+form = "int"
+range = [0.0, 86400.0]
+default = "30"
+rung = "machine"
+record = "experiments/frontier-impl-2026-12-10/x1.md"
+
+[STREHL_GPU_SYNC]
+what = "Waits after every step on the card; any value turns it on."
+stage = "machine"
+values = ["on"]
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_NO_WIDE_VECTORS]
+what = "Keeps to the plain processor code; the same bits; any value turns it on."
+stage = "machine"
+values = ["on"]
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_PROBE_FILL]
+what = "How the noise probe is filled; the same numbers."
+stage = "machine"
+values = ["parallel", "serial"]
+default = "parallel"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_PROBE_GATHER]
+what = "What the noise probe samples; the same floor."
+stage = "machine"
+values = ["green", "rgb"]
+default = "green"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_PYRAMID_LOOKAHEAD]
+what = "Frames prepared ahead."
+stage = "machine"
+form = "int"
+range = [1.0, 1024.0]
+default = "by memory"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_PYRAMID_WORKERS]
+what = "Workers of the merge."
+stage = "machine"
+form = "int"
+range = [1.0, 1024.0]
+default = "by memory"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_RAW_DECODER]
+what = "Which decoder reads the raw files; the same samples."
+stage = "machine"
+values = ["native", "rawler"]
+default = "native"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_READ_AHEAD_MB]
+what = "Megabytes read ahead."
+stage = "machine"
+form = "int"
+range = [1.0, 1048576.0]
+default = "3072"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_READ_MODE]
+what = "How files are read."
+stage = "machine"
+values = ["auto", "buffered", "unbuffered"]
+default = "auto"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_SONY_FOCUS_AUDIT]
+what = "Prints a check of the recorded focus distances."
+stage = "machine"
+values = ["0", "1"]
+default = "1"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_UI_PROGRESS]
+what = "Progress lines for the desktop."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_WARP_WRITEBACK]
+what = "How sampled rows are written; the same numbers."
+stage = "machine"
+values = ["parallel", "serial"]
+default = "parallel"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_BIMODAL_DUMP]
+what = "Writes a two-peak statistic through focus."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_CONFIDENCE_DEBUG]
+what = "Writes the candidates of the confidence measure."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_CONFIDENCE_MAP]
+what = "Writes the confidence map."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DUMP_ELECTION]
+what = "Writes which plane won."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DUMP_MERGE_STATE]
+what = "Writes the merge's inner state."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_DUMP_NEFF]
+what = "Writes how many planes count at each pixel."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_HALVES_DUMP]
+what = "Writes the two half stacks."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_LIGHTING_DUMP]
+what = "Multi-stack build: writes the lighting groups."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_LIGHTING_DUMP_GROUPS]
+what = "Multi-stack build: which of them are used."
+stage = "merge"
+form = "text"
+default = "none"
+rung = "experiment"
+source = "session-consumer.rs 1201-1207: the groups read back, or their first few, are the picture"
+record = "scripts/check-defaults.py"
+
+[STREHL_LIGHTING_FROM_DUMP]
+what = "Multi-stack build: reads them back."
+stage = "merge"
+form = "path"
+default = "none"
+rung = "experiment"
+source = "session-consumer.rs 1201-1207: the groups read back, or their first few, are the picture"
+record = "scripts/check-defaults.py"
+
+[STREHL_MEMBER_PLAN_CHECK]
+what = "Measures the single-shot plan on the processor too and compares."
+stage = "machine"
+values = ["0", "1"]
+default = "0"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+[STREHL_PYRAMID_WEIGHT_DUMP]
+what = "Writes the weights of the merge."
+stage = "machine"
+form = "path"
+default = "none"
+rung = "machine"
+record = "scripts/check-defaults.py"
+
+# Not switches
+
+# Names in the engine's sources that are no switches. A recipe can never name one.
+
+[not-switches]
+STREHL_BUILD_ID = "read by the build script and compiled in; no running program reads it from the environment"
+STREHL_PERF_OUT = "a word in a comment or a test; no program reads it"
+STREHL_UI_VIEW = "the first word of a progress line, not a variable"
+STREHL_ARCHIVE_PACKED = "read by tests or benches only"
+STREHL_ARCHIVE_RAW = "read by tests or benches only"
+STREHL_CAPTURES = "read by tests or benches only"
+STREHL_FOURSHOT_CAPTURES = "read by tests or benches only"
+STREHL_FREEZE_IDS = "read by tests or benches only"
+STREHL_FREEZE_REQUIRE = "read by tests or benches only"
+STREHL_D1_MASTER = "read by tests or benches only"
+STREHL_D1_OUT = "read by tests or benches only"
+STREHL_DETACHED_ANCHOR = "read by tests or benches only"
+STREHL_DETACHED_AS_LIGHTING = "read by tests or benches only"
+STREHL_DETACHED_LAYER = "read by tests or benches only"
+STREHL_DETACHED_OUT = "read by tests or benches only"
+STREHL_DETACHED_PLACED_OUT = "read by tests or benches only"
+STREHL_FUSION_BENCH = "read by tests or benches only"
+STREHL_FUSION_BENCH_DUMP = "read by tests or benches only"
+STREHL_FUSION_BENCH_PLANE = "read by tests or benches only"
+STREHL_FUSION_STRUCTURE = "read by tests or benches only"
+STREHL_GAINMAP_CHECK = "read by tests or benches only"
+STREHL_GAINMAP_FIXTURE = "read by tests or benches only"
+STREHL_GAINMAP_FIXTURE_BITS = "read by tests or benches only"
+STREHL_GAINMAP_FIXTURE_GAMMA = "read by tests or benches only"
+STREHL_GAINMAP_FIXTURE_OFFSET = "read by tests or benches only"
+STREHL_LENS_TEST_CHILD = "read by tests or benches only"
+STREHL_LIGHTING_DUMP_IN = "read by tests or benches only"
+STREHL_LIGHTING_DUMP_OUT = "read by tests or benches only"
+STREHL_M194B_ = "read by tests or benches only"
+STREHL_M194D_ADMISSION = "read by tests or benches only"
+STREHL_M194F_ = "read by tests or benches only"
+STREHL_M194G_BRIDGE_ = "read by tests or benches only"
+STREHL_PAIR_TRACE_DIR = "read by tests or benches only"
+STREHL_PLANECHECK_FIXTURES = "read by tests or benches only"
+STREHL_RAW_VERIFY_DIRS = "read by tests or benches only"
+STREHL_S4_FIXTURES = "read by tests or benches only"
+STREHL_SONY_FOCUS_RAW = "read by tests or benches only"
+STREHL_TEST_FILL_GB = "read by tests or benches only"
+STREHL_TEST_FILL_SECS = "read by tests or benches only"
+STREHL_TEST_FOCUS_REFUSAL = "read by tests or benches only"
+STREHL_TEST_TMP = "read by tests or benches only"
+STREHL_THUMB_TIMING = "read by tests or benches only"
+STREHL_TIMING_PLANE = "read by tests or benches only"
+
+# The options of `strehl stack`. A test holds this list against the command itself.
+#   place    where files lie: no pixel. The file made beside a picture keeps their names, not their folders
+#   machine  what is written or printed besides: no pixel
+#   look     the owner's own choices of tone and frame: no mark
+#   merge    changes the merge. Any value but those under plain is marked, and owed a check
+[options]
+out = { acts = "place" }
+linear-master = { acts = "place" }
+sensor-master = { acts = "place" }
+recipe = { acts = "place" }
+region-only-master = { acts = "place" }
+region-only-photo = { acts = "place" }
+index-map = { acts = "place" }
+n-eff-map = { acts = "place" }
+confidence-map = { acts = "place" }
+keep-window = { acts = "place" }
+window-store = { acts = "place" }
+recipe-check = { acts = "machine" }
+focus-evidence = { acts = "machine" }
+flat-roi = { acts = "machine" }
+detail-roi = { acts = "machine" }
+target-n-eff = { acts = "machine" }
+stats = { acts = "machine" }
+stats-placebo = { acts = "machine" }
+confidence-tail = { acts = "machine" }
+srgb = { acts = "look" }
+linear-srgb = { acts = "look" }
+demosaic = { acts = "look" }
+exposure = { acts = "look" }
+auto-exposure = { acts = "look" }
+detail = { acts = "look" }
+subject = { acts = "look" }
+cover = { acts = "look" }
+region-recipe = { acts = "merge", offered = ["any"] }
+merge = { acts = "merge", plain = ["pyramid"] }
+pyramid-bands = { acts = "merge", offered = ["any"] }
+pyramid-gate = { acts = "merge", offered = ["any"] }
+pyramid-exponent = { acts = "merge", offered = ["any"] }
+pyramid-sharpen = { acts = "merge", offered = ["any"] }
+pyramid-select = { acts = "merge", plain = ["soft", "soft-power", "softpower"] }
+pyramid-base = { acts = "merge", plain = ["weighted"] }
+limit = { acts = "merge", offered = ["any"] }
+binned = { acts = "merge", offered = ["any"] }
+fix-ca = { acts = "merge", offered = ["off"] }
+refine-ca = { acts = "merge", plain = ["on"], offered = ["off"] }
+reuse-ca-from = { acts = "merge", offered = ["any"] }
+gate = { acts = "merge" }
+focus = { acts = "merge" }
+photometric = { acts = "merge", plain = ["on"] }
+resampler = { acts = "merge", plain = ["catmull-rom"], offered = ["nearest", "bilinear", "clamped-catmull", "lanczos2", "lanczos3"] }
+sensor-master-placebo = { acts = "merge" }
