@@ -147,3 +147,59 @@ None of the seven blocks: each is a missing word beside a right line. In the ord
   the help of the call that writes it (S2) explains it.
 
 **Not judged:** check 12 with real builds, the seconds of a release build, a network or synchronised folder.
+
+## Second reading
+
+Read: 0f475dda0, merged here. Pass lines first (`review/pass-lines-2.md`). **Verdict: fit to merge after two small
+changes, A and B.** By my own line a wrong picture in silence stops, and each of them gives one.
+
+**What I ran** (MEASURED, my own builds). My 30 tests in the lane's file: 30 pass. The crate: 356 passed, 0 failed, 5
+ignored. My 11 new tests (`review/breaking-orders-2.rs`): 9 pass, 2 fail (A, B). `review/breaking-bench-2.py`: the
+bench, the first round's build, and a build with one slider more. `test-history.py`: 22 pass. Not run: clippy, a desktop.
+
+- **A. The newest line, spoilt after it was written, is lost in silence.** I took one quotation mark out of a person's
+  newest line, a hold, a limit or an undo. `history-read.rs` calls it cut short: open, nothing in `noticed`. The next
+  agent's step went into the held place and took the line's number. Only the foot of `S.history()` has a word, "as by
+  a power cut". A line whose line end is there was written whole. *Change:* where no good line follows, count as cut
+  short only what the file does **not** close with a line end. Tried in my copy: my test passes, and of the history's
+  tests only `a_damaged_line_costs_itself...` fails, which cuts a line in half and puts a line end behind it.
+- **B. Lines gone from the end, under an agent at work.** Three steps, the last two lines cut off, two steps by the
+  person under the old numbers, then the agent's next step with `seen` 3: it wrote the person's exposure back from 0.5
+  to 0 and whites from 4 to 0, and `unseen` was empty. *Change:* whoever gives `seen` or `from` gives that line's
+  check too, and the model refuses when another line stands there ("look again"). The desktop needs the same.
+
+**The questions.**
+
+1. *My tests.* None is weaker (VERIFIED by a diff). The one that changed now asks for more: noticed at once and later.
+2. *The seven.* All hold against orders the lane has not seen, but for A.
+   (5) 4,800 steps and undos by an agent, most of them changing an order: covers, regions, layers, treatments, switches,
+   made anew. 2,586 went through and the light at nine points of the held place never moved; 2,214 were held, and at
+   least 992 of those would have moved it. (3) With a limit, a hold, an undo or a region's own line spoilt in the middle, nothing is
+   offered and no step is taken; a version opens exactly or is refused. (4) Versions open both ways while the new slider
+   is neutral. A history *begun* by the newer build is shut to the older one, as its settings file is today.
+3. *The chain.* Changed: "line 4: changed by hand". Lost: "line 4 is gone". Spliced: one sentence, at the seam. Put in
+   under a number in use: shut, since two lines claim it, which is right. A lost limit is said, and work beyond it is
+   offered with that word: it follows from the ruling. **The end gone** does matter, but a power cut is not the way
+   there: every line is flushed before its author is answered (VERIFIED in the code; the drive's word is UNVERIFIED). A
+   hand, a restored copy or a synchronised folder is. The picture comes back from the settings file, as "changed in
+   another Strehl" (MEASURED); who did it, holds and limits do not. **No count on disk:** it is a second file that can
+   be wrong, and a restored folder takes it along. B closes the part that harms.
+4. *Whose.* Renamed or copied with its photograph: goes on, right. The same name in another folder, another picture:
+   refused, right. An export beside it: goes on. Photograph not there: goes on with a word. Rendered again in its
+   place: shut until a person says `belongs`; right to ask, and the edits are safe in the settings file, but "the
+   history of another photograph" is too sure: say "the photograph has changed since". The same comes after any program
+   writes a tag into the file. Begun before the photograph lay there: shut as "begun in another place", which is false.
+5. *The two new files.* They keep their promises but for A, and "None are made up" is true. 1,500 histories with my own
+   damage, checks made to fit: no panic. Against my line M3: `History::settings` gives a partial answer as a plain
+   `Ok`; the door says so beside it, and nothing else calls it today. **`S.steps()` says nothing** of a changed or
+   damaged file, and after it `offered(S)` keeps quiet too, since the word counts as given (MEASURED). Mend with A and B.
+6. *An older Strehl.* Nothing changed: the settings file is the same bytes, and only the history lies beside it. No
+   released build knows the file. The first round's histories are read and gone on with, with a word.
+7. *Cost.* `S.history()`: 112 ms at 1,000 lines, 894 ms at 10,000, 8 times (debug build, PC in use).
+
+**Owed after the merge, for part b:** a way out of a damaged history (nothing writes the `cut` line, so one bad line
+shuts it for good); a call for Strehl's own render in the same place, so that a person is not asked for each master;
+the two sentences of 4; every caller of `settings()` asks `read_only()`; the time of a save.
+
+**Part b can start from this model as it stands:** A and B change neither the file's form nor what a call means, and
+part b must hand over the check of the line it saw from its first day.
