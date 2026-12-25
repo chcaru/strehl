@@ -964,8 +964,14 @@ const XF_COMP: usize = (XF_NOISE as usize + 3).div_ceil(8);
 
 /// f64s in `xf`: two frame slots of twelve site pulls (8 each), the probe
 /// noise's level, sigma and f32-screen margin, then two frame slots of
-/// twelve companion pulls.
-const XF_LEN: u64 = ((XF_COMP + 2 * PULLS) * 8) as u64;
+/// twelve companion pulls, then two of [`EDGE_WORDS`].
+const XF_LEN: u64 = ((XF_COMP + 2 * PULLS) * 8 + 2 * EDGE_WORDS) as u64;
+
+/// What `hl_blend` reads the long exposure's own samples with
+/// ([`Companion::edge_long`]), per frame slot: its members' bases, the active
+/// origin, stride and buffer rows, the members' offsets and inverse gains, and
+/// the active size.
+const EDGE_WORDS: usize = 16;
 
 /// One accumulator arena's two banks (`fold.wgsl`'s `acc` and `acc_hi`): a
 /// second bank only when the totals exceed one binding, else a stand-in of
@@ -1119,6 +1125,11 @@ pub struct Companion<'a> {
     /// its colours' when none is), never lowered (`hl_pin_max`, `hl_blend`
     /// flag 8). `false` records exactly the dispatches of before.
     pub pinned_lift: bool,
+    /// `STREHL_HIGHLIGHT_EDGE=long` in the engine: a site takes the companion
+    /// by the brightest of the four photosites round it, and both exposures are
+    /// held by the frame's own samples there (`hl_blend` flag 32). The frame
+    /// must be a group. `false` records exactly the dispatches of before.
+    pub edge_long: bool,
 }
 
 /// Count tags [`GpuFold::fusion_counts`] can hold between reads.
@@ -1154,6 +1165,8 @@ struct StagedFusion {
     companion_pin: f32,
     tag: u32,
     pinned_lift: bool,
+    /// Where `xf` holds the frame's [`EDGE_WORDS`].
+    edge: Option<u32>,
 }
 
 /// The fusion's regions past the channel planes in `rgbw`: the two window
@@ -2852,6 +2865,9 @@ impl GpuFold {
         if c.tag as usize >= FUSION_TAGS {
             return bad("a count tag out of range");
         }
+        if c.edge_long && frame.group.is_none() {
+            return bad("the long exposure's own samples need its group");
+        }
         Ok(())
     }
 
@@ -2924,6 +2940,33 @@ impl GpuFold {
             ),
             None => (1, 8 | 8 << 4),
         };
+        let rows = frame.data.len() / frame.stride;
+        let edge = match frame.group.as_ref().filter(|_| c.edge_long) {
+            Some(g) => {
+                let at = (XF_COMP + 2 * PULLS) * 8 + slot * EDGE_WORDS;
+                let base = self.raw_base(slot);
+                let mut words = [0f64; EDGE_WORDS];
+                for j in 0..4 {
+                    words[j] = f64::from(base + (j as u64 * self.raw_samples) as u32);
+                    words[9 + j] = f64::from(g.inv[j]);
+                }
+                for (word, v) in words[4..9].iter_mut().zip([
+                    frame.active[0],
+                    frame.active[1],
+                    frame.stride,
+                    rows,
+                    offsets as usize,
+                ]) {
+                    *word = v as f64;
+                }
+                words[13] = c.active_size[0] as f64;
+                words[14] = c.active_size[1] as f64;
+                self.queue
+                    .write_buffer(&self.xf, (at * 8) as u64, bytemuck::cast_slice(&words));
+                Some(at as u32)
+            }
+            None => None,
+        };
         Ok(StagedFusion {
             comp_slot,
             group: match &f.group {
@@ -2933,7 +2976,7 @@ impl GpuFold {
             gain: f.gain,
             members,
             offsets,
-            rows: frame.data.len() / frame.stride,
+            rows,
             active_size: c.active_size,
             pad,
             widen: c.widen,
@@ -2946,6 +2989,7 @@ impl GpuFold {
             companion_pin: c.companion_pin,
             tag: c.tag,
             pinned_lift: c.pinned_lift,
+            edge,
         })
     }
 
@@ -3190,6 +3234,7 @@ impl GpuFold {
             let flags = u32::from(s >= SITES.len())
                 | if s == 1 { 2 } else { 0 }
                 | if s == 2 { 4 } else { 0 }
+                | f.edge.map_or(0, |at| 32 | (ci as u32) << 6 | at << 8)
                 | extra;
             Params {
                 a: [dst[s], l.rgb + (ci * fw * fh) as u32, fw as u32, fh as u32],

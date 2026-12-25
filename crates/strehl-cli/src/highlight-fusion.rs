@@ -67,6 +67,8 @@ pub(crate) mod plan_journal;
 use plan_journal::PlanJournal;
 #[path = "highlight-bounds.rs"]
 pub(crate) mod bounds;
+#[path = "highlight-edge.rs"]
+pub(crate) mod edge;
 
 /// `STREHL_HIGHLIGHT_FUSION`: `on` (the default) fuses a capture's highlight
 /// groups; `off` renders it as its base exposure alone.
@@ -3214,6 +3216,10 @@ pub(crate) struct Fusion {
     /// [`clipped_photosites`] of the companion (0 unless the setting is
     /// [`PinnedHue::Auto`]).
     clipped: usize,
+    /// [`edge::EDGE_ENV`] is `long` for this frame.
+    edge_long: bool,
+    /// Its samples of the long exposure (the CPU's blend; `None` when off).
+    long_tiles: Option<edge::LongTiles>,
 }
 
 /// The ramp's start and span, the pin, and the companion's pin, as the
@@ -3260,6 +3266,7 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
     // lateral-colour preview blends as off, so the refinement it measures,
     // and the reference tiles it predicts, are the off render's.
     let setting = pinned_hue()?;
+    let long = edge::long()?;
     let preview = crate::merge_cmd::ca_preview_active();
     // The fold has come this far in its pass: companions only earlier frames
     // used need not stay decoded ([`evict`]).
@@ -3274,6 +3281,13 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
             // The same choice for every `mode`: it takes no fold input.
             let pinned = frame_choice(setting, preview, f.clipped);
             let mut f = Fusion { pinned, ..f };
+            // A lone frame's colours come from its neighbours: it blends as off.
+            f.edge_long = long && !preview && i.group.is_some();
+            if let Some(bright) = f.bright_tiles.as_ref().filter(|_| f.edge_long) {
+                let base = Assembled::new(i.frame, i.group);
+                let lo = (f.black + RAMP_LO * f.full) as u16;
+                f.long_tiles = Some(edge::LongTiles::new(&base, bright, lo));
+            }
             if setting == PinnedHue::Auto {
                 f.record.auto = Some((pinned == PinnedHue::Lift, f.clipped));
             }
@@ -4123,6 +4137,8 @@ fn prepare(
         weights: None,
         pinned: PinnedHue::Off,
         clipped: l.clipped,
+        edge_long: false,
+        long_tiles: None,
     })
 }
 
@@ -4195,6 +4211,11 @@ impl Fusion {
     /// photosite's colours as [`Self::apply_planes`] does.
     pub(crate) fn pinned_lift(&self) -> bool {
         self.pinned == PinnedHue::Lift
+    }
+
+    /// [`edge::EDGE_ENV`] is `long` for this frame.
+    pub(crate) fn edge_long(&self) -> bool {
+        self.edge_long
     }
 
     /// The frame was staged on the device with counts under `tag`: its
@@ -4290,6 +4311,7 @@ impl Fusion {
             (!every).then_some(&rows[..]),
         );
         let dilated = &dilated;
+        let long_tiles = self.long_tiles.as_ref();
         let n = lw * lh;
         let mut weights = [vec![0f32; n], vec![0f32; n]];
         let mut counts: Counts = [0; 5];
@@ -4306,7 +4328,7 @@ impl Fusion {
                          value: &(dyn Fn(usize) -> Option<f32> + Sync),
                          lift: Option<LiftBlend<'_>>|
              -> Counts {
-                let (dx, dy, _) = sites[s];
+                let (dx, dy, ci) = sites[s];
                 let (ox, oy) = (dx as f64 * 0.5, dy as f64 * 0.5);
                 let t = pulls[s];
                 let rows = plane.par_chunks_mut(lw).enumerate();
@@ -4335,9 +4357,34 @@ impl Fusion {
                         if w <= 0.0 {
                             continue;
                         }
-                        let pinned = near >= CONTAINER_MAX_DN - 2;
+                        let mut pinned = near >= CONTAINER_MAX_DN - 2;
                         let fi = py * gw + px;
                         let v = value(fi);
+                        // `STREHL_HIGHLIGHT_EDGE=long`.
+                        if let Some(four) =
+                            long_tiles.and_then(|l| l.four(bright, ci, fx.floor(), fy.floor()))
+                        {
+                            let b = v.map(|v| match lift {
+                                None => k * v,
+                                Some((inv, m)) => k * pinned_lift(v, inv, m(fi), companion_pin),
+                            });
+                            let (value, w) = edge::held(*x, b, four, black, full);
+                            *x = value;
+                            pinned = four.raw >= CONTAINER_MAX_DN - 2;
+                            if w > 0.0 {
+                                c[0] += 1;
+                                c[1] += u64::from(w >= 1.0);
+                                c[4] += u64::from(v.is_some_and(|v| v >= companion_pin));
+                                if let Some(wr) = wrow.as_deref_mut() {
+                                    wr[lx] = w;
+                                }
+                            }
+                            if pinned {
+                                c[2] += 1;
+                                c[3] += u64::from(w < 1.0);
+                            }
+                            continue;
+                        }
                         if let Some(v) = v {
                             let keep = 1.0 - w;
                             let b = match lift {
