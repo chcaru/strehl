@@ -291,6 +291,13 @@ reach: its steps cannot be told from an agent's any more. The test
 `an_edit_that_meets_the_damage_can_be_taken_back`: two edits after the damage, two keys take them back,
 and the damaged file is not touched. Before, that list was empty.
 
+### The two small ones: the switch and the reason
+
+Pointing at a step gives its whole reason, and says what its switch will do: "Click: step 5 is taken
+back. Every other step stays." Pointing at the switch says the same; it lies over the row, and gave
+nothing before. The test, with a reason of 160 letters:
+`pointing_at_a_step_gives_the_whole_reason_and_what_the_switch_does`.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
@@ -302,10 +309,6 @@ and the damaged file is not touched. Before, that list was empty.
   For a person who renders again often, this is the usual case." "`copy_to` for a new render is not
   called either."
 - B4. Done in the second round.
-
-**The list.** "The switch does not say what it will do: the hover text tells the step, who and why, and
-speaks of the effect only for a step of the merge. And a long reason is cut in the row, so it is read
-only by hovering."
 
 **The installed build beside this one.** "Neither candidate 26 nor 27 has the stop for settings, so they
 write over the file without asking. If the installed one was opened first, its next edit writes its

@@ -232,3 +232,61 @@ fn a_test_reads_no_real_capture_settings() {
         assert!(settings.starts_with(photo.dir.path()), "{settings:?}");
     }
 }
+
+/// The row's reason is cut where the row ends. Pointing at the row gives it whole,
+/// and says what the switch will do; so does pointing at the switch.
+#[test]
+fn pointing_at_a_step_gives_the_whole_reason_and_what_the_switch_does() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    ctx.style_mut(|s| {
+        s.interaction.tooltip_delay = 0.0;
+        s.interaction.show_tooltips_only_when_still = false;
+    });
+    let why = "the legs were lost in the ground at the left, and so was the last of the hair \
+               on the wing cases, where the light falls off to the side of the stand";
+    let mut history = History::begin(&photo.settings, &made()).unwrap();
+    let mut after = history.settings(0).unwrap();
+    after.global.tint = 9.0;
+    let say = Say {
+        why: why.into(),
+        ..Say::default()
+    };
+    let by = Author::agent("night agent");
+    let step = history.step(&by, &after, &say).unwrap().lines[0];
+    let mut app = photo.open_with_history(&ctx);
+    let mut point = |at: egui::Pos2| {
+        let (mut texts, mut switch) = (Vec::new(), egui::Rect::NOTHING);
+        for _ in 0..4 {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(360.0, 600.0),
+                )),
+                events: vec![egui::Event::PointerMoved(at)],
+                ..Default::default()
+            };
+            let out = ctx.run(input, |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    switch = app.develop_history(ui)[0];
+                });
+            });
+            texts.clear();
+            for shape in &out.shapes {
+                if let egui::Shape::Text(text) = &shape.shape {
+                    texts.push(text.galley.job.text.clone());
+                }
+            }
+        }
+        (texts.join("|"), switch)
+    };
+    let (_, switch) = point(egui::pos2(350.0, 590.0));
+    let does = format!("Click: step {step} is taken back. Every other step stays.");
+    for at in [
+        switch.center(),
+        switch.right_center() + egui::vec2(90.0, 0.0),
+    ] {
+        let (said, _) = point(at);
+        assert!(said.contains(&format!("Why: {why}")), "{at}: {said}");
+        assert!(said.contains(&does), "{at}: {said}");
+    }
+}

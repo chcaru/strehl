@@ -43,6 +43,20 @@ fn line(
     painter.galley(at - egui::vec2(0.0, galley.size().y / 2.0), galley, color);
 }
 
+/// What a click on the switch does.
+fn switch_does(row: &Row) -> String {
+    let n = row.n;
+    let mut does = match row.on {
+        true => format!("Click: step {n} is taken back. Every other step stays"),
+        false => format!("Click: step {n} counts again. Every other step stays"),
+    };
+    if row.in_merge {
+        does.push_str(", and the picture changes when the stack is merged again");
+    }
+    does + "."
+}
+
+/// All that the row says, with nothing cut.
 fn hover(row: &Row) -> String {
     let mut said = vec![format!("Step {}, {}: {}", row.n, row.who, row.says)];
     if !row.why.is_empty() {
@@ -114,7 +128,11 @@ fn step_row(ui: &egui::Ui, pal: &StudioPalette, rect: Rect, row: &Row) -> (egui:
         if row.on { pal.ink_2 } else { pal.ink_3 },
     );
     whole.on_hover_ui(|ui| {
-        ui.label(hover(row));
+        ui.label(format!("{}\n\n{}", hover(row), switch_does(row)));
+    });
+    // The switch lies over the row, which hears nothing of a pointer there.
+    let hit = hit.on_hover_ui(|ui| {
+        ui.label(format!("{}\n\n{}", switch_does(row), hover(row)));
     });
     (hit, switch)
 }
