@@ -41,7 +41,7 @@ class FinishTests(unittest.TestCase):
         self.made = rng.uniform(2, 3, (h, w, 3)).astype(np.float32)
         self.shown = self.master.copy()
         self.shown[y + EDGE:y + h - EDGE, x:x + w - EDGE] = self.made[EDGE:h - EDGE, :w - EDGE]
-        self.ran, self.given = None, None
+        self.ran, self.given, self.refuses = None, None, None
         about = {'rect': RECT, 'grid': GRID, 'place': PLACE, 'sites': SITES, 'frames': [], 'thresholds': [1.0],
                  'recipe': {}, 'build': 'b', 'whole_sha256': bench._sha(self.whole.tobytes())}
         for patch in (mock.patch.object(F, '_run', self.answer), mock.patch.object(bench.Window, '_list', lambda _: about)):
@@ -51,6 +51,8 @@ class FinishTests(unittest.TestCase):
     def answer(self, cmd, env, log):
         self.ran = [str(c) for c in cmd]
         out = Path(self.ran[self.ran.index('--out') + 1])
+        if self.refuses:
+            raise RuntimeError(self.refuses)
         out.mkdir()
         told = {'file': 'finished.tiff', 'measured': 'the render that filled the window', 'true_from_border': EDGE if '--light' in self.ran else ANEW, 'left_out': EDGE,
                 'measured_from': 'a render'}
@@ -114,6 +116,17 @@ class FinishTests(unittest.TestCase):
         self.assertIn('come from a file handed in, which says: recovered by a fit to a master.', said)
         self.assertIn('come from the render that filled the window.', repr(bench.finish(self.window(1))))
 
+    def test_a_window_without_its_numbers_is_filled_by_the_next_call(self):
+        w = self.window(1)
+        self.refuses = 'KEPT holds no finish.json: Fill it again'
+        with self.assertRaisesRegex(RuntimeError, 'was not opened by window'):
+            bench.finish(w)
+        w._note = self.root / 'note.json'
+        w._note.write_text('{}')
+        with self.assertRaisesRegex(RuntimeError, 'now renders the whole stack once more'):
+            bench.finish(w)
+        self.assertFalse(w._note.exists())                          # so window(...) asks the engine
+
     def test_the_page_says_on_what_conditions_it_is_a_masters_light(self):
         page = ' '.join(bench.finish.__doc__.split())
         for words in ("the merge is that render's own (light=w.whole), and so are the numbers", 'recovered from a master by a fit',
@@ -144,6 +157,24 @@ class FinishTests(unittest.TestCase):
                      '--finish'):
             self.assertIn(word, words)
         self.assertEqual([f.name for f in self.root.iterdir() if f.name.startswith('finish-')], [])
+
+
+@unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'NOT RUN: BENCH_PROGRAM names no strehl')
+class EngineTests(unittest.TestCase):
+    """With the engine, on a stack that a program drew. It renders twice, on the graphics card."""
+
+    def test_a_lost_record_comes_back_by_the_way_the_refusal_names(self):
+        temp = tempfile.TemporaryDirectory(prefix='bench-finish-', dir=os.environ.get('STREHL_TEST_TMP'))
+        self.addCleanup(temp.cleanup)
+        m = bench.made_stack(Path(temp.name))
+        again = lambda: bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        w = again()
+        first = bench.finish(w)
+        self.assertEqual((first.edge, bench.finish(w, light=w.whole).edge), (896, 256))
+        (w.folder / 'finish.json').unlink()
+        with self.assertRaisesRegex(RuntimeError, 'now renders the whole stack once more'):
+            bench.finish(again())
+        np.testing.assert_array_equal(bench.finish(again()).light, first.light)
 
 
 if __name__ == '__main__':

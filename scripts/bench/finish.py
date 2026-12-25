@@ -97,6 +97,14 @@ def _lying(w, light):
     return np.array([all_[dy::2, dx::2, c] for dx, dy, c in sites], '<f4')
 
 
+def _how_to_fill(w):
+    """What gives a window its missing finish.json. `window` opens a kept window without the engine, so its note goes."""
+    if not w._note:
+        return 'This one was not opened by window(...), which fills one that has its numbers.'
+    return ('Fill the window again: the same call of window(...) now renders the whole stack once more, keeps the planes '
+            'that lie there, and writes the numbers beside them. help("window") says what that costs.')
+
+
 @call
 def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False, camera=None, filled_by=None):
     """Takes an opened place on to the finished picture: glint layer, restoration, colour.
@@ -138,7 +146,9 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         how many pixels off a cut edge it is true: 256 with light=w.whole, 896 for a merge folded anew. Nearer, it
         warns.
     Costs: a fold, and seconds more. It has the locks and the memory of `fold`: see its page.
-    Cannot: be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
+    Cannot: work without the numbers of the whole picture. Where a window has lost its finish.json, the refusal says so,
+        and the same call of `window` then renders the stack once more and writes it; or give measured=, or alone=True.
+        Be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
         picture, and look takes them from S. Repeat a render that did more between the merge and the
         master, such as a guide tone: it is refused.
     Not yet:
@@ -162,9 +172,12 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         try:
             said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
         except RuntimeError as why:
-            if 'Fill the window again' in str(why):
+            said = str(why)
+            if 'holds no finish.json' in said:
+                said += '\n' + _how_to_fill(w)
+            if 'Fill the window again' in said:
                 w._forget()
-            raise RuntimeError(_which(str(why))) from None
+            raise RuntimeError(_which(said)) from None
         import tifffile
         told = json.loads((out / 'fold/fold.json').read_text())
         if not told['same_build']:
