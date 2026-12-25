@@ -5,6 +5,8 @@ use super::*;
 
 /// The kind of such a step.
 pub const MERGE: &str = "merge";
+/// Its name, if nobody gives it another.
+const MERGED: &str = "merged again";
 
 /// The picture that the history stands on.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -83,6 +85,21 @@ impl Record {
     }
 }
 
+impl Line {
+    /// A new master, as the list names it: by the first of its recipe's numbers.
+    pub(super) fn merge_in_words(&self) -> String {
+        let recipe = self.what.as_ref().and_then(|w| w["recipe_sha256"].as_str());
+        let by = match recipe.and_then(|r| r.get(..8)) {
+            Some(short) => format!("a new master, made by the recipe {short}"),
+            None => "a new master; no recipe was beside it".to_owned(),
+        };
+        match self.name.as_str() {
+            "" | MERGED => format!("{MERGED}: {by}"),
+            name => format!("\u{201c}{name}\u{201d}: {by}"),
+        }
+    }
+}
+
 impl History {
     /// Is it another file that lies beside this, and nothing else is wrong?
     pub fn is_for_another_file(&self) -> bool {
@@ -134,7 +151,7 @@ impl History {
                 let mut line = h.other(&by, "step", &other)?;
                 h.tell(&mut line, say)?;
                 if line.name.is_empty() {
-                    line.name = "merged again".into();
+                    line.name = MERGED.into();
                 }
                 line.seen = Some(h.saw(say.seen, &say.seen_check)?);
                 line.needs = Some(SPOKEN);

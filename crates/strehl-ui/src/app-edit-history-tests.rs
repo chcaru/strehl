@@ -5,12 +5,12 @@
 use super::*;
 use strehl_edit::history::{self, Author, History, Say, Take, history_path};
 
+#[path = "app-edit-history-merge-tests.rs"]
+mod merge;
 #[path = "app-edit-history-review-tests.rs"]
 mod review;
 #[path = "app-edit-history-waits-tests.rs"]
 mod waits;
-#[path = "app-edit-history-merge-tests.rs"]
-mod merge;
 
 /// An agent's command as the window runs it, and frames until it is answered.
 fn command(

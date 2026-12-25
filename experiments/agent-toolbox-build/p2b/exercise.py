@@ -4,7 +4,7 @@ python exercise.py <strehl-ui.exe> <strehl-history.exe> <fresh folder>
 
 Everything lies in the fresh folder: settings, library, catalog, state. Nothing of the owner's is read.
 """
-import json, os, subprocess, sys, time
+import atexit, hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 import numpy as np, tifffile
 
@@ -58,6 +58,7 @@ class Desk:
     def __init__(self, on):
         Desk.n += 1
         self.pointer, self.env = OUT / f'session-{Desk.n}.json', env(on)
+        atexit.register(lambda: self.pointer.exists() and self.stop())       # also after a failure
         self.ctl('launch', '--open-run', RUN, '--catalog', OUT / 'projects.json', '--capture-settings', OUT / 'capture.json',
                  '--output-dir', OUT / 'library')
         end = time.time() + 60
@@ -178,3 +179,51 @@ before = bench('settings')['settings']['global']
 shot('undo-by-key', True, script=keys)
 after = bench('settings')['settings']['global']
 say('Ctrl+Z: contrast, tint before and after', ((before['contrast'], before['tint']), (after['contrast'], after['tint'])))
+
+# 5. Merged again in its place (part g). No merge is run: a brighter picture is put there, first without a record.
+master = RUN / 'result.tiff'
+picture = tifffile.imread(master)
+master.rename(RUN / 'the-first.tiff')
+tifffile.imwrite(master, (picture * .4).astype('u2'), photometric='rgb')
+shot('merged-again-notice', True)
+d = Desk(True)
+
+
+def export(name):
+    for _ in range(5):          # the window may open the photograph again in between: look afresh, ask again
+        got = d.do('export', author='night agent', file_name=name, format='png')
+        if 'Workspace changed' not in (got.get('error') or ''):
+            break
+    if got.get('error'):
+        return got['error']
+    end = time.time() + 60
+    while not list(RUN.glob(f'{name}*')) and time.time() < end:
+        time.sleep(.3)
+    time.sleep(1)
+    import PIL.Image
+    file = next(RUN.glob(f'{name}*'))
+    light = float(np.asarray(PIL.Image.open(file).convert('RGB')).max())
+    file.unlink()
+    return light
+
+
+say('another picture lies there, an export', export('refused'))
+recipe = 'made = true\n'
+(RUN / 'result.tiff.recipe.toml').write_bytes(recipe.encode())
+sha = [hashlib.sha256(b).hexdigest() for b in (master.read_bytes(), recipe.encode())]
+(RUN / 'result.tiff.made.toml').write_text(f'picture_sha256 = "{sha[0]}"\nrecipe_sha256 = "{sha[1]}"\n', encoding='utf-8')
+merge = bench('merged again', by={'kind': 'agent', 'name': 'bench agent'})['done']['lines'][0]
+time.sleep(4)
+h = d.snap()['history']
+say('the bench says it is the same one; the open window has', (len(h['steps']), h['steps'][-1]['says'], h['of_the_picture']))
+say('an export, its brightest', export('new'))
+say('taken back by an agent', d.do('switch_step', author='bench agent', step=merge, on=False).get('error') or 'done')
+say('an export at once, its brightest', export('old'))
+say('of the picture', d.snap()['history']['of_the_picture'])
+d.stop()
+shot('merged-again-taken-back', True)
+(RUN / 'the-first.tiff').unlink()
+d = Desk(True)
+say('the old master gone', d.snap()['history']['of_the_picture'])
+say('an export', export('gone'))
+d.stop()

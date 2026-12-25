@@ -16,6 +16,9 @@ impl Line {
                 let what = if !self.changes.is_empty() {
                     changes_in_words(&self.changes)
                 } else {
+                    if self.kind == MERGE {
+                        return self.merge_in_words();
+                    }
                     let what = self.what.as_ref().map(short).unwrap_or_default();
                     [self.kind.clone(), what].join(" ").trim().to_owned()
                 };

@@ -335,6 +335,14 @@ lost. Now the file that is shown is asked for its own record, and the merge step
 Before: the history was refused, undo was the list of 64, and an agent's export was refused (the
 review's r5). All masters and records here are made ones; **no merge was run**.
 
+**In a running desktop** (`exercise.py`, part 5; made pictures, the second 0.4 times as bright). The open
+window took the step in by itself. The brightest value of an agent's export was 57 on the new master and
+144 when the merge was taken back; with the old file gone the export was refused in the words above. An
+export asked at the moment when the window opens the photograph again may hear "Workspace changed": the
+agent looks afresh and asks again, as with every command. The two notices:
+
+![Merged again, and taken back](merged-again.png)
+
 **The row's sentence**, "After a restart a step of the merge comes back too (with S2)": yes, as a step
 with its recipe, and with its picture where the file is still there. **Not done:** a master that is gone
 is not made again from its frozen recipe, and nothing keeps the old master when a render writes over it.
@@ -348,6 +356,25 @@ Under a limit of the person's a merge counts as not declared, as every step does
 of that list, so an agent exports nothing until the person lifts the limit. With `master.tiff` in the folder the window reads that one; an earlier master is found among
 the pictures by the photograph's own file (`result.tiff` under another name), and is then read itself.
 What the person changed while the history was refused becomes one step, "changed in another Strehl".
+
+### The suites, and the setting off once more (MEASURED)
+
+| What | Result |
+| --- | --- |
+| the desktop, `cargo test --locked -p strehl-ui --bins` | 2,187 passed, 0 failed, 67 ignored |
+| the model, `cargo test --locked -p strehl-edit` | 391 passed, 0 failed, 5 ignored in all its programs |
+| clippy with `-D warnings` on both, `cargo fmt --check` | clean |
+| `test-history.py`, `test-history-file.py` with the programs of both formats | 29 and 8 passed |
+| `test-check-history-smoothness.py`, `test-check-smoothness.py`, `test-display-performance.py` | passed |
+| `exercise.py`, all five parts | ended 0 |
+
+**Setting off**, the reviewer's `desk.py off`, against the build before part b: after each of 13 commands
+the same settings; the same files, exports and names in the snapshot, byte for byte; a foreign history
+file beside the photograph is left as it was.
+
+**By chance** `workspace_history::evidence_tests::a_run_reopens_with_its_stack_maps_...` failed once in this
+round, and not again: its scratch folder is named by the process and the time alone. It is not of this
+part, and was left.
 
 ## Owed
 

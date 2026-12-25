@@ -468,8 +468,8 @@ impl History {
             Some(true) => {}
             Some(false) => {
                 self.stranger = Some(format!(
-                    "{}. Nothing is added to it and nothing is offered from it until a person says \
-                     that it is this photograph's, with the call \u{201c}belongs\u{201d}",
+                    "{}. Nothing is added to it and nothing is offered from it until somebody \
+                     says that it is the same photograph, merged again",
                     whose.stranger(&self.edits)
                 ));
             }

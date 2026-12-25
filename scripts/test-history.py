@@ -502,11 +502,13 @@ class MergedAgain(unittest.TestCase):
         a_master(S, 2, recipe='second = 2')
         with self.assertRaisesRegex(h.Refused, 'has changed since, as by a new render'):
             h.record(S, {'tint': 3.0})
+        with self.assertRaisesRegex(h.Refused, r'merged_again\(S\) says so'):
+            h.record(S, {'tint': 3.0})
         done = h.merged_again(S, why='the legs were soft')
         self.assertEqual((done.lines, done.settings['global']['exposure']), ([2], -0.5))
         last = S.history()[-1]
         self.assertEqual((last.n, last.act, last.state, last.why), (2, 'step', 'on', 'the legs were soft'))
-        self.assertIn('merged again', last.says)
+        self.assertEqual(last.says, f'merged again: a new master, made by the recipe {hashlib.sha256(b"second = 2").hexdigest()[:8]}')
         self.assertEqual(last.all['what']['recipe_sha256'], hashlib.sha256(b'second = 2').hexdigest())
         self.assertEqual(last.all['marks'], ['EXPERIMENT', 'NOT TIMED'])
         self.assertEqual({f['name'] for f in last.all['files']}, {'made.tiff.made.toml', 'made.tiff.recipe.toml'})

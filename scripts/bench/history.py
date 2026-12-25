@@ -263,6 +263,8 @@ def _ask(S, what, /, **ask):
     if 'refused' in got:
         lies = f' It lies at {_box(S, got["box"])}.' if got.get('box') else ''
         again = '. S.history() shows it' if got.get('look_again') else ''
+        if 'the same photograph, merged again' in got['refused'] and what != 'merged again':
+            again = '. merged_again(S) says so, if the render left its .made.toml beside the picture'
         raise Refused(_plain(got['refused']) + ('.' if lies else '') + lies + again)
     if 'settings' in got and what not in ('version', 'settings'):
         S._from, S._stands = _end(got), got['settings']
