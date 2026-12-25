@@ -440,8 +440,13 @@ fn pair(
     let other_line = (other > 0).then(|| {
         format!("exposure tiers  : {other} groups of another tier are recorded and not used")
     });
+    // Said in every case below but with the fusion off, which uses none.
+    let with_missing = |line: Option<String>| match (line, missing_line(all, base)) {
+        (Some(a), Some(b)) => Some(format!("{a}\n{b}")),
+        (a, b) => a.or(b),
+    };
     if highlights.is_empty() {
-        return Ok((HashMap::new(), other_line));
+        return Ok((HashMap::new(), with_missing(other_line)));
     }
     if !enabled()? {
         return Ok((
@@ -587,7 +592,53 @@ fn pair(
     if let Some(o) = other_line {
         line += &format!("\n{o}");
     }
-    Ok((out, Some(line)))
+    Ok((out, with_missing(Some(line))))
+}
+
+/// The names of the shots among `paths` that are not there (any more).
+pub(crate) fn not_there<'a>(paths: impl IntoIterator<Item = &'a PathBuf>) -> Vec<String> {
+    let gone = paths.into_iter().filter(|p| !p.is_file());
+    gone.map(|p| {
+        p.file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    })
+    .collect()
+}
+
+/// The recorded short exposures of stacked planes that cannot be used because a
+/// shot of theirs is not in the folder: said, for the rest of the stack goes on
+/// without them. Not one whose exposure was taken again and is whole.
+fn missing_line(all: &[RecordedGroup], base: &[RecordedGroup]) -> Option<String> {
+    const NAMED: usize = 8;
+    let short = || all.iter().filter(|g| g.tier == Tier::Highlight);
+    let stacked = |plane: u64| {
+        base.iter()
+            .any(|g| g.plane == plane && g.complete && g.files.len() == 4)
+    };
+    let again = |g: &RecordedGroup| {
+        short().any(|o| o.complete && o.plane == g.plane && o.shutter == g.shutter)
+    };
+    let lost: Vec<String> = short()
+        .filter(|g| !g.complete && stacked(g.plane) && !again(g))
+        .filter_map(|g| {
+            let gone = not_there(g.files.iter().map(|f| &f.path));
+            (!gone.is_empty()).then(|| format!("plane {} ({})", g.plane, gone.join(", ")))
+        })
+        .collect();
+    (!lost.is_empty()).then(|| {
+        let more = match lost.len().saturating_sub(NAMED) {
+            0 => String::new(),
+            n => format!(" and {n} more"),
+        };
+        format!(
+            "highlights      : {} recorded short exposures are left out, for shots of theirs are \
+             missing: {}{more}",
+            lost.len(),
+            lost[..lost.len().min(NAMED)].join(", ")
+        )
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -1190,7 +1241,11 @@ fn merge_ladder(
                 r.residual,
             )
             .map(|(m1, group, ..)| (m1, group))
-            .map_err(|e| format!("it could not be read: {e:#}")),
+            .map_err(|e| {
+                let why = format!("it could not be read: {e:#}");
+                note_unread(r.companion_plane, rung, &why);
+                why
+            }),
         })
         .collect();
     // The plan journal keeps each rung's pair measurement under the fused
@@ -4860,6 +4915,8 @@ pub(crate) fn device_counts(tags: &[u32], counts: &[[u64; 5]]) {
 struct Stats {
     fused: BTreeMap<u64, Record>,
     refused: BTreeMap<u64, String>,
+    /// The shorter exposures that could not be read, by plane and key.
+    unread: std::collections::BTreeSet<(u64, String)>,
     /// Each fused frame's seconds from its preparation's start to its
     /// staging (device) or blend (CPU), summed. Frames are prepared on the
     /// decoder threads concurrently, so this is not wall time and can exceed
@@ -4969,6 +5026,26 @@ fn note_refused(r: &CompanionRef, why: String) {
         }
         s.refused.insert(r.plane, why);
     }
+}
+
+/// A shorter exposure of `plane` that could not be read, once a render: the ladder
+/// ends before it, and the render's closing line names one example at most.
+fn note_unread(plane: u64, rung: &Rung, why: &str) {
+    let mut s = stats().lock().unwrap_or_else(|e| e.into_inner());
+    if s.unread.insert((plane, rung.key.clone())) {
+        eprintln!("{}", unread_words(plane, &not_there(&rung.paths), why));
+    }
+}
+
+fn unread_words(plane: u64, gone: &[String], why: &str) -> String {
+    let why = match gone {
+        [] => why.to_string(),
+        _ => format!("{} missing", gone.join(", ")),
+    };
+    format!(
+        "highlights      : plane {plane}: a shorter exposure is left out, and any shorter still: \
+         {why}"
+    )
 }
 
 /// Tell the desktop how many planes with a highlight companion used it
@@ -5516,6 +5593,64 @@ fn clear() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A recorded short exposure with a shot that is not there is named, unless its
+    /// exposure was taken again whole, its files are there, or its plane is not in
+    /// the stack; and an unread one is said with its missing shot or the reason.
+    #[test]
+    fn a_missing_short_exposure_is_named() {
+        let here = std::env::current_exe().unwrap();
+        let group = |plane: u64, tier: Tier, shutter: u64, there: bool| {
+            let file = |k: u64| crate::pixel_shift_cmd::BoundFile {
+                name: format!("p{plane}-{k}"),
+                path: if there || k > 1 {
+                    here.clone()
+                } else {
+                    here.with_file_name(format!("no-such-{plane}.raw"))
+                },
+                plane,
+                group_id: "g".into(),
+                member_index: k,
+                members: 4,
+                sha256: String::new(),
+                durable: there || k > 1,
+            };
+            RecordedGroup {
+                plane,
+                target: None,
+                group_id: "g".into(),
+                files: (1..=4).map(file).collect(),
+                complete: there,
+                tier,
+                shutter: Some(shutter),
+            }
+        };
+        let base: Vec<_> = (1..=20).map(|p| group(p, Tier::Base, 1, true)).collect();
+        let short = |plane, shutter, there| group(plane, Tier::Highlight, shutter, there);
+        let said = |more: Vec<RecordedGroup>| {
+            let all: Vec<_> = base.iter().cloned().chain(more).collect();
+            missing_line(&all, &base)
+        };
+        assert_eq!(said(vec![short(3, 2, true)]), None);
+        assert_eq!(said(vec![short(3, 2, false), short(3, 2, true)]), None);
+        assert_eq!(said(vec![short(99, 2, false)]), None);
+        // Another exposure of the plane does not stand for it.
+        let line = said(vec![short(3, 2, true), short(3, 5, false)]).unwrap();
+        assert!(
+            line.ends_with("1 recorded short exposures are left out, for shots of theirs are missing: plane 3 (no-such-3.raw)"),
+            "{line}"
+        );
+        let many = said((1..=10).map(|p| short(p, 2, false)).collect()).unwrap();
+        assert!(
+            many.contains(": 10 recorded") && many.ends_with("plane 8 (no-such-8.raw) and 2 more")
+        );
+
+        let gone = ["shot-7.raw".to_string()];
+        assert!(
+            unread_words(4, &gone, "a long reason").ends_with("shorter still: shot-7.raw missing")
+        );
+        assert!(unread_words(4, &[], "a long reason").ends_with("a long reason"));
+    }
 
     /// What a preview measured on base samples as they are is another
     /// record than the fold's on repaired ones; without a map no key changes.
