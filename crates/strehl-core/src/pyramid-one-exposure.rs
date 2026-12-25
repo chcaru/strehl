@@ -23,8 +23,8 @@ pub const ONE_EXPOSURE_ENV: &str = "STREHL_PYRAMID_ONE_EXPOSURE";
 /// On a flat made glint the fold keeps 0.83 of one plane's noise at 0 times, 1.42
 /// at 2, 0.11 at 4 and 0.075 at 6, as without the rule (0.076).
 pub(super) const TIMES: f32 = 6.0;
-/// A noise this much over the model's is a shorter exposure's, not rounding.
-const OVER: f32 = 1.001;
+/// A noise this much over the plane's own is a shorter exposure's, not rounding.
+const OVER: f32 = 1.02;
 
 /// The rule and the long exposure's injected noise model for the luma: its power
 /// at no light, and a DN of light.
@@ -46,6 +46,40 @@ impl OneExposure {
         }
     }
 
+    /// For a plane whose own noise is `over` times the model's: one rebuilt from
+    /// shots that moved. That noise is the plane's and stays with it. Rounded to a
+    /// hundredth or so, so that a fold that is told `over` and one that measures it
+    /// ([`Self::of_plane`]) weigh alike.
+    #[must_use]
+    pub fn times_over(&self, over: f32) -> Self {
+        const KEPT: u32 = f32::MANTISSA_DIGITS - 1 - 6;
+        let over = f32::from_bits((over.to_bits() + (1 << (KEPT - 1))) & !((1 << KEPT) - 1));
+        if !(over.is_finite() && over > 0.0) {
+            return *self;
+        }
+        Self {
+            dark: over * self.dark,
+            gain: over * self.gain,
+        }
+    }
+
+    /// For a plane given by its luma and its noise: a shorter exposure fills parts
+    /// of it only, so the least noise over the model's is the plane's own.
+    #[must_use]
+    pub fn of_plane(&self, luma: impl Fn(usize) -> f32 + Sync, variance: &[f32]) -> Self {
+        let over = variance
+            .par_iter()
+            .enumerate()
+            .map(|(i, v)| v / self.own(luma(i)))
+            .reduce(|| f32::INFINITY, f32::min);
+        self.times_over(over)
+    }
+
+    #[inline]
+    pub(super) fn own(&self, luma: f32) -> f32 {
+        self.dark + self.gain * luma.max(0.0)
+    }
+
     /// The numbers of a device's `one_exposure`: dark, gain, over.
     #[must_use]
     pub fn numbers(&self) -> [f32; 3] {
@@ -61,7 +95,7 @@ impl OneExposure {
     /// Of one sample's luma and noise: the long exposure's part, and the rest.
     #[inline]
     fn part(&self, luma: f32, variance: f32) -> (f32, f32) {
-        let own = self.dark + self.gain * luma.max(0.0);
+        let own = self.own(luma);
         if variance > OVER * own {
             let more = variance - own;
             (variance - more, more)
@@ -122,6 +156,7 @@ impl Parts {
         sizes: &[LevelSize],
         ws: &mut Workspace,
     ) -> &'a [f32] {
+        let rule = rule.of_plane(|i| luma[i], variance);
         self.long.resize(variance.len(), 0.0);
         self.more.resize(variance.len(), 0.0);
         self.on = self

@@ -2371,7 +2371,12 @@ impl GpuFold {
         }
         self.upload(l.var_lv[0], variance);
         let mut rec = Recorder { calls: Vec::new() };
-        self.record_fold(&mut rec, &scalars, None, false, None);
+        // The host's noise does not say what it is made of: measured, as the
+        // processor's fold measures it.
+        let one = self
+            .one_exposure
+            .map(|rule| rule.of_plane(|i| (planes[1][i] + planes[2][i]) * 0.5, variance));
+        self.record_fold(&mut rec, &scalars, None, false, None, one);
         self.submit(rec);
         merge.note_external_frame();
         self.folded_frames += 1;
@@ -2381,7 +2386,8 @@ impl GpuFold {
     /// The fold's dispatches for planes already at `plane_lv[c][0]`; with
     /// `noise`, the luma variance is computed here rather than uploaded, and
     /// then replaced at a frame's highlight-fused pixels (its `hl_variance`
-    /// parameters).
+    /// parameters). Without `noise`, `one` is the rule of one exposure's noise for
+    /// this frame.
     fn record_fold(
         &self,
         rec: &mut Recorder,
@@ -2389,6 +2395,7 @@ impl GpuFold {
         noise: Option<(GreenNoise, Option<Params>)>,
         keep_luma: bool,
         glint: Option<(DepthPlan, GlintPlan)>,
+        one: Option<strehl_core::pyramid::OneExposure>,
     ) {
         let l = &self.layout;
         let n0 = l.sizes[0].pixels();
@@ -2498,12 +2505,15 @@ impl GpuFold {
         if self.site_lift {
             rec.site_lift(l, false);
         }
-        // One exposure's noise: a frame with a shorter exposure in it (or one whose
-        // noise came from the host, which does not say) has it taken apart,
-        // before the luma is decomposed.
-        let parted = self
-            .one_exposure
-            .filter(|_| noise.is_none_or(|(_, patch)| patch.is_some()));
+        // One exposure's noise: a frame with a shorter exposure in it has it taken
+        // apart, before the luma is decomposed.
+        let parted = match noise {
+            None => one,
+            Some((nz, Some(_))) => self
+                .one_exposure
+                .map(|rule| rule.times_over(0.25 * (nz.gain[0] + nz.gain[1]) / rule.gain)),
+            Some((_, None)) => None,
+        };
         if let Some(rule) = parted {
             let [dark, gain, over] = rule.numbers();
             rec.push(
@@ -3943,6 +3953,7 @@ impl GpuFold {
             Some((noise, var_patch)),
             keep_luma,
             glint,
+            None,
         );
         for (region, unit) in l.null.iter().zip(null_units.unwrap_or(&[])) {
             let (Some(region), Some(unit)) = (region, unit) else {

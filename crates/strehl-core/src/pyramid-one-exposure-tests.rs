@@ -28,6 +28,18 @@ fn fold(
     light: impl Fn(usize, usize, usize) -> f32,
     short: impl Fn(usize, f32) -> bool,
 ) -> Vec<f32> {
+    fold_rebuilt(planes, rule, light, short, |_| 1.0)
+}
+
+/// [`fold`], with `over(plane)` times the model's noise: planes rebuilt from shots
+/// that moved.
+fn fold_rebuilt(
+    planes: usize,
+    rule: Option<OneExposure>,
+    light: impl Fn(usize, usize, usize) -> f32,
+    short: impl Fn(usize, f32) -> bool,
+    over: impl Fn(usize) -> f32,
+) -> Vec<f32> {
     let cfg = MergeConfig {
         one_exposure: rule,
         ..MergeConfig::default()
@@ -42,7 +54,7 @@ fn fold(
             let l = light(q, i % W, i / W);
             let [dark, gain] = NOISE.0[1];
             let k = if short(q, l) { K } else { 1.0 };
-            let power = |l: f32| k * k * (dark + gain * l.max(0.0) / k);
+            let power = |l: f32| over(q) * k * k * (dark + gain * l.max(0.0) / k);
             for s in &mut sites {
                 s[i] = l + power(l).sqrt() * gauss(&mut seed);
             }
@@ -98,7 +110,9 @@ fn a_glint_s_core_comes_from_its_sharp_plane() {
 #[test]
 fn flat_bright_light_is_still_averaged() {
     let spread = |rule| {
-        let v = fold(24, rule, |_, _, _| 60_000.0, |_, _| true);
+        // A dark rim: every plane holds some light of the long exposure.
+        let light = |_, x, _| if x < 4 { 100.0 } else { 60_000.0 };
+        let v = fold(24, rule, light, |_, l| l > CLIP);
         let mut s = 0f64;
         let mut n = 0f64;
         for y in 16..H - 16 {
@@ -121,6 +135,25 @@ fn flat_bright_light_is_still_averaged() {
 fn without_a_shorter_exposure_nothing_changes() {
     let of = |rule| fold(9, rule, |q, x, y| 0.05 * glint(q, x, y), |_, _| false);
     assert_eq!(of(None), of(rule()));
+}
+
+/// A plane rebuilt from shots that moved has more noise everywhere. That is its
+/// own and stays with it: without a shorter exposure the same bytes, and beside
+/// one the glint's core comes from the sharp plane all the same.
+#[test]
+fn a_rebuilt_plane_keeps_its_own_noise() {
+    let over = |q| if q % 2 == 0 { 1.27 } else { 1.0 };
+    let of = |rule| {
+        let light = |q, x, y| 0.05 * glint(q, x, y);
+        fold_rebuilt(9, rule, light, |_, _| false, over)
+    };
+    assert_eq!(of(None), of(rule()));
+    let top = fold_rebuilt(9, rule(), glint, |_, l| l > CLIP, over)[40 * W + 48];
+    assert!(top > 0.9 * glint(4, 48, 40), "{top}");
+    // Told and measured, the noise is the same to the bit.
+    let one = OneExposure::of(&NOISE);
+    let var: Vec<f32> = (0..999).map(|i| 1.27 * one.own(i as f32)).collect();
+    assert_eq!(one.of_plane(|i| i as f32, &var), one.times_over(1.27));
 }
 
 #[test]
