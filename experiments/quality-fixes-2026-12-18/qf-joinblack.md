@@ -285,3 +285,131 @@ The finished picture has a glint layer and a sharpening that a fold has not: hol
 - `STREHL_PYRAMID_ONE_EXPOSURE` together with the pit floors' second read: not looked at.
 - The admission maps' race.
 - An independent review, and the owner's look.
+
+# Round 3: round 2 in the finished picture
+
+Every picture below is `strehl window <kept window> --finish`, "a preview of this place": the fold, then the glint layer and the restoration, then Develop. Two kept windows, the green scarab (182 planes) and the dragonfly (151). No whole render was made.
+Names: **the rule** is `STREHL_PYRAMID_ONE_EXPOSURE=on` on planes as today joins them. **Round 2** is the rule and `STREHL_HIGHLIGHT_EDGE=colour`. **Layer** is today's glint layer. **Best** is the window lane's best arm of the scarab, the pits' second read and the wider glint patch.
+Places are upright master px. Smooth ground nearer than 500 px to a cut side was not judged. Scripts: `qf-joinblack/round3/`.
+
+**In short.** Glints that today tears are whole. **The rule alone does it: beside it, `colour` shows in few places.** Without the layer the rule keeps the dragonfly's ridge and hair, and its glints are, by eye, as good as today's; its three worst are small points that turn red or violet.
+
+## Step 0: the instrument
+
+MEASURED (`arms.py <subject> same`, `madebytes.py`): today, today without the layer and best on the scarab, and the first two on the dragonfly, are the window lane's own arrays, 0 values off. Card and processor finish the rule's arms alike on both subjects, 0 values off.
+The program with main merged in writes the bytes of round 2's on three made stacks.
+
+## Every second plane borrows its shorter exposure, on both subjects
+
+VERIFIED in the render logs and highlight reports: on the dragonfly 76 planes have their own shorter exposure and 75 take the one of the plane beside it; on the scarab 91 and 91. So the review's condition "the shorter exposure belongs to the same plane" holds for neither.
+MEASURED (`scatter.py`), the squared difference of the two exposures over what the noise model says, 1 if it is right: dragonfly own 0.69, **borrowed 1.59**; scarab own 0.45, **borrowed 1.34** (few sites: 40 and 80). A place moved by one photosite reads 3.6 and 4.5 on the dragonfly.
+At most 1.7 % of a plane is filled on the dragonfly, 5.3 % on the scarab.
+What it does to the glints: with the rule, the dragonfly's glints from planes of either kind keep 0.95 of the sharp shot's top at the middle, 0.86 and 0.84 at the lowest 5 %. No harm was found from the borrowing.
+
+## All arms
+
+MEASURED (`table.py`). Held against a single shot in focus at each glint, carried through the same restoration without a layer. "Top" is the brightest 3 x 3 px over the shot's. "Shape" is the distance of the roots within 12 px, 0 is alike. "Tiles" are the review's failing tiles near glints and elsewhere.
+
+**Green scarab, 311 glints**
+
+| Arm | top: middle, 5 %, under 0.7 at | light in 12 px | shape | tiles |
+| --- | --- | --- | --- | --- |
+| today | 1.00, 0.35, 36 | 0.97 | 0.202 | 286, 318 |
+| today, no layer | 0.44, 0.16, 214 | 0.76 | 0.405 | 717, 318 |
+| **the rule** | 1.01, 0.92, 0 | 0.98 | 0.189 | 176, 339 |
+| the rule, no layer | 0.91, 0.73, 8 | 0.92 | 0.113 | 185, 339 |
+| round 2 | 1.01, 0.92, 0 | 0.98 | 0.186 | 175, 339 |
+| round 2, no layer | 0.91, 0.72, 10 | 0.93 | 0.116 | 186, 338 |
+| best | 1.01, 0.92, 4 | 1.00 | 0.184 | 54, 61 |
+| best with round 2, the cure first | 1.01, 0.93, 2 | 1.00 | 0.181 | 45, 56 |
+| best with round 2, the rule first | 1.01, 0.93, 0 | 1.00 | 0.180 | 49, 72 |
+| must fail: cores cut to half | 0.74, 0.26, 109 | 0.92 | 0.212 | |
+
+**Dragonfly, 1,087 glints**
+
+| Arm | top: middle, 5 %, under 0.7 at | light in 12 px | shape | tiles |
+| --- | --- | --- | --- | --- |
+| today | 0.95, 0.81, 29 | 0.96 | 0.070 | 178, 1322 |
+| today, no layer | 0.94, 0.51, 90 | 0.95 | 0.058 | 213, 1323 |
+| **the rule** | 0.95, 0.84, 13 | 0.96 | 0.069 | not counted |
+| **the rule, no layer** | 0.94, 0.82, 20 | 0.96 | 0.057 | not counted |
+| round 2 | 0.95, 0.84, 13 | 0.96 | 0.069 | 123, 1288 |
+| round 2, no layer | 0.94, 0.81, 20 | 0.96 | 0.058 | 128, 1291 |
+| must fail: cores cut to half | 0.71, 0.57, 481 | 0.92 | 0.094 | |
+
+## By eye, sides hidden
+
+`pictures.py blind`: places where two pictures differ as shown, taken at random, at 3x and three displays, the sharp single shot beside them where there is one. The sides were changed at random and the answers were given before the key was opened. One viewer, the author. Every answer with its place is in `round3/answers.json`.
+
+| Pair | places that differ | looked at | first better | second better | alike |
+| --- | --- | --- | --- | --- | --- |
+| scarab: today, the rule | 111 | 24 | 0 | **13** | 11 |
+| scarab: the rule, round 2 | 118 | 12 | 0 | 2 | 10 |
+| scarab: the rule, the rule without the layer | 146 | 18 | 2 | 1 | 15 |
+| scarab: best, best with the rule first | 172 | 12 | 0 | 3 | 9 |
+| dragonfly: today, the rule | 99 | 18 | 1 | **6** | 11 |
+| dragonfly: today, the rule without the layer | 436 | 18 | 0 | 2 | 16 |
+
+The one place where today was preferred on the dragonfly (2798,3009) had no shot beside it. What was disliked there is the edge of the blue glint at 2833,3014, which the shot shows to be real and which today loses. So that vote does not stand against the rule.
+
+## Q1 to Q6
+
+- **Q1. Yes.** On the scarab 13 of 24 places are seen to be better and none worse, so about 60 of the 111 in this window (DERIVED: a random draw). They are glints that were torn, squared off or ringed. MEASURED: glints under 0.7 of the sharp shot's top fall from 36 to 0.
+  **The rule alone looks like round 2:** 10 of 12 places alike, 2 slightly cleaner at a glint's rim with `colour`. One switch is the better candidate.
+- **Q2. Yes, at both places.** Green light over the shot's at 4137,4517: today 0.16, the rule and round 2 0.98, best 1.00. At 3960,4561: 0.76, 0.98, 1.02. By eye the glint is whole and the rings are gone, with today's layer or none. The wider patch is not needed there. The first lies 553 px from a cut side, the second 376: its ground was not judged.
+- **Q3. Nearly as good without the layer.** Tops at 0.91 of the shot's in place of 1.01, 8 of 311 under 0.7, 124 dimmer than today by over a tenth; the shape is nearer to the shot (0.113 against 0.189). By eye 15 of 18 places are alike.
+  What the layer adds: those last tenths of the tops, and fuller small glints. What it costs: at 4869,4976 it wipes out a glint, 0.16 of the shot's light with it in every arm, 0.94 without. The best arm does the same there.
+- **Q4. It adds a little to the best arm.** The glints under 0.7 go from 4 to 0; 3 of 12 places are seen to be better, none worse. **The engine refuses the two together**, so this arm was laid from two folds outside it (`together.py`): what a true fold of both gives inside a pit is not known and stays owed.
+  Where both would act they want different light: 7.5 % of the px are moved by both over four noises, 21.4 % by the pits' second read, 8.2 % by the rule. With the rule first the failing tiles elsewhere are 72 against 56, so the second read should go first in the pits.
+- **Q5. The ridge and the hair are whole. The glints are as good as today's by eye, not one by one.** Fine detail over the shot's within 6 px: ridge 3155,4707 (plane 108) today 0.04, the rule without the layer 0.84; hair 1820,5552 (plane 54, 284 px from a side) 0.32 and 0.85. It is the layer that cuts them: today without it has 0.84 and 0.82. With the layer the rule does not mend them: 0.04 and 0.20.
+  Glints: 48 of 1,087 dimmer than today by over a tenth, 44 brighter; under 0.7 at 20 against 29. By eye 16 of 18 alike, 2 better, none worse. The glint at 3274,3108 that the layer wipes out (0.17) is back at 0.90.
+  **The three worst**, top over the shot's, without the layer against today: 1809,2686 0.44 against 0.87; 2661,3770 0.56 against 0.83; 2906,3739 0.50 against 0.77. They get smaller and lose colours: the first turns red, the second violet, the third deeper blue. 3002,3317 and 2969,3612 do the same (0.58 and 0.64). `pictures3/dragonfly-worst-glints.jpg`; columns: the shot, today, today without the layer, round 2, the same without the layer, the rule, the same without the layer.
+  Four more are poor in every arm (3000,3477; 3004,3535; 2902,3003; 2956,3745; tops 0.17 to 0.38): neither switch reaches what is lost there.
+- **Q6. Nothing broken was found.** The rule and today differ by more than four noises at 180 places, 3.0 % of the px. The twelve largest: **8 better, 0 worse, 4 neither.** Better: 2227,3786; 2118,4684; 3133,5389; 2273,5269; 2824,3109; 2197,4558; 2635,5151; 2949,4557. Neither: 2732,3238; 2460,3153; 2956,4769 (a square rim gone, a magenta fringe come); 2833,2538.
+  These were looked at with the sides known. `pictures3/dragonfly-twelve-1.jpg` and `-2.jpg`; columns: the shot, today, the rule.
+
+**One count goes the wrong way on the scarab:** single dark px in red, away from glints or near: today 172, round 2 201, the rule 218. On the dragonfly they fall (36, 32, 30). None was picked out by eye.
+
+## What follows
+
+- ARGUED: the rule alone is the candidate, and the join is left as it is. Rule 51 timings are then owed for one switch.
+- ARGUED: with the rule, the layer has far less to mend, and its known faults (cut lines, wiped glints) remain. The case for leaving it off is stronger on the dragonfly than on the scarab, where the last tenth of the tops goes. That is the owner's choice, on whole renders.
+- By the review of the finish tool the preview can miss a whole render of an older window by 1.1 % of a glint's light (DERIVED there). No conclusion here rests on less than a tenth.
+
+## Part 3: the race in the admission maps
+
+`drain_support` had the pattern of the upload race: it waited for the last copy, then asked the flag that its callback sets. **It costs the desktop's evidence maps, not a render.** The mend is f759490e2: wait for the callback's word, as the upload and the group check do.
+
+- The new test makes the order of events by a stranger's callback. Before the mend it ends with the code's own words, "GPU admission maps: a copy did not finish"; after it, it passes. A read back that truly failed is still an error (a second test).
+- Older and mended program write the same bytes on card and processor on three made stacks (`madebytes.py`). 60 and 60 short renders on the card in turn: 0 and 0 stopped, all the same bytes (`round2/race.py`).
+- **A fault of the new tests, found and mended:** they left a shared device behind, on which older tests of lost devices do not count. With them 6 of 40 runs of the crate's tests failed, without them 0 of 40; since 0b3344b33 0 of 40 both ways.
+- By rule 51 the wait must be measured with the other mends. No timing was taken.
+
+## Part 4: the review's five mends
+
+The mends began before round 2 was on the public main. Main was merged into the branch after them; it brought no change of code.
+
+| Mend | Commit | Before | After |
+| --- | --- | --- | --- |
+| 1. The rule went out where over half of a plane is clipped: a noise of three times the injected model's or more is no longer counted as a plane's own | b03be77ff | the test keeps 0.27 of a glint's top on a blown ground | passes; the review's probe 4 of 4, tops 0.99 with up to 62 % clipped |
+| 2. A test for the six of the rule | 59f3b632e | fails with 0 (1.13 of a plane's noise) and with 2 (1.46) | passes with 6 |
+| 3. The switches' texts | 2a70138cc | `probe-texts.py`: 3 gaps | sound; `test-shelf.py` 64 pass |
+| 4. The admission maps | f759490e2 | part 3 | part 3 |
+| 5. `long` or `colour` without the rule | b5861228d | the program before it says nothing with `colour` or `long` | a warning from the render and from `strehl window`, not a refusal: the two can still be told apart by eye |
+
+**Mend 1 on whole renders** (`round3/ground.py`, the review's made stack with 0.52 of the frame blown): before it, card and processor differed with the rule at 871,293 of 983,040 values, by up to 6.5 in the master's units, with `colour` too at 829,790. After it 0 and 0. Unset, 0 before and after.
+**The mends change nothing that was looked at** (`round3/mended.py`, program 0b3344b33 on the card): today, the rule with and without the layer, and round 2, on both subjects: 0 values off the arrays of this record.
+With the switches unset, or at `long`, the program writes the bytes of the one before on three made stacks, on card and processor (`madebytes.py`). The unit tests of the switches, the join's edge, the rule and the window pass, and 193 of the fold; `clippy` is clean in the three crates.
+
+## Owed after round 3
+
+- Rule 51 timings of the rule and of both races' mends.
+- A whole render of both subjects with the rule, with and without the layer.
+- A true fold of the rule with the pits' second read: the engine refuses it.
+- The beetle, and any subject whose planes all have their own shorter exposure.
+- A second viewer for the hidden sides, and the owner's look at the two sheets.
+
+## Limits not fully kept in round 3
+
+- The dragonfly's planes were joined with `colour` before the message came that asked for the rule alone first. Two of them passed 8.5 GB, were stopped and ran once more, by the written limits.
+- A run with the wrong shell held the card's lock for seconds, and `arms.py same` once held it with only a comparison running.

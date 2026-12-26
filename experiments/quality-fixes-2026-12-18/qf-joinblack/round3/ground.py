@@ -18,8 +18,7 @@ with render.held('made ground', 14):
     made2.ready(new, s)
     for program in (old, new):
         g = {(f, k): made2.render(program, s, f, **made2.SW[k]) for f in ('off', 'on') for k in ('unset', 'rule', 'colour+rule')}
-        blown = g['on', 'unset'][1][..., 1]
-        print(pathlib.Path(program).name, 'clipped share of the frame %.2f' % (blown > .8 * blown.max()).mean())
+        print(pathlib.Path(program).name, 'the light is 60000 DN outside an ellipse of 250 x 200 px in a frame of 640 x 512: %.2f of it blown' % (1 - 3.14159 * 250 * 200 / 640 / 512))
         for k in ('unset', 'rule', 'colour+rule'):
             a, b = g['off', k][1], g['on', k][1]
             print('  %-12s card against processor %s, %d of %d values apart, most %.3g; against unset %d values' % (
