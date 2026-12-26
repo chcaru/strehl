@@ -6,7 +6,158 @@ below, as they were written. All crops are previews of a place: kept windows, fi
 `STREHL_PYRAMID_PITS=two-reads` and `STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast`. "Ring 8" is
 `STREHL_GLINT_LAYER_RING=layer` with `STREHL_GLINT_LAYER_RADIUS=8`.
 
-## What changed in the picture
+## Round 2 (2026-12-25)
+
+The reviewer found faults that the guard of round 1 gave back
+(`../reviews/qf-glintlines.md`). Round 2 mends its points 2 to 5. Everything under "Round 1" below
+speaks of the first guard. The switch and its default are the same.
+
+### What changed in the picture
+
+Today's layer, with the guard as it is now against the guard of round 1:
+
+- **Dragonfly:** the hair, the ridge and the small glint stay. The false blob at 2398,4743 is gone.
+- **Scarab:** the ten named glints and the small glint beside the bristle stay.
+- **Beetle:** the line 5294,3247 keeps 0.85 of its fine structure. Round 1 kept 0.92, no guard 0.52.
+- At 36 places nobody had used, the guard returned no fault. At four of them it took a fault of the
+  layer's away: a glint drawn hollow, or with an outline.
+
+All crops are previews of a place. No whole render was made.
+
+### Guard, as it is now
+
+During the fold each site keeps six numbers. Of the shot that shows the most of a thin lit thing right
+there: how much, and its green. Of the shot that shows the most within two sites: how much, and its
+red, green and blue at this site.
+
+At the write a site on a line is spared as far as all of these hold:
+
+- the merge holds the first shot's green within 16 % (none at 32 %), and is nearer to it than the
+  layer is, by 20 % of that light or more;
+- in no colour has the merge more than one and a half times the light of the second shot (none at
+  twice);
+- the layer has no top within two sites that is brighter than the line and that the merge lacks. Such
+  a top is a glint, and the layer's work;
+- the thing stands alone. Of what is too thin for a square of 9 by 9 sites, nearly all is too thin for
+  one of 5 by 5 as well (all spared from 0.9, none up to 0.8, both meant over 3 by 3 sites, in the
+  merge). A glint out of focus lies on a wide glow and fails this.
+
+Two sites round a line are spared too, but only where the merge has no light that the second shot does
+not show there (12 %, none at 24 %), or is nearer to that shot than the layer is. After the edges are
+softened, whatever has over twice that shot's light goes again (none at three times).
+
+If the guard was asked for and has nothing to go on, the log says "NOTHING IS SPARED" and why.
+
+### The lines
+
+MEASURED (`fin.py`, `judge3.py`, `s2draw.py`, `sheet2.py`), today's layer unless it says otherwise.
+
+| Line | Asked | Found | |
+| --- | --- | --- | --- |
+| S2, dragonfly | at most 1 of 12 worse | 1 | met |
+| S2, scarab | at most 1 of 12 worse | 1 | met |
+| S2, beetle | at most 1 of 12 worse | 2, both slight | not met |
+| H, hair 1820,5552 | 0.9 | 0.99 | met |
+| H, ridge 3155,4707 | 0.9 | 1.00 | met |
+| H, beetle 5294,3247 | 0.9 | 0.85 | not met |
+| G, ten glints of the scarab | within 1 % | at most 0.2 % | met |
+| R, false red | does not come through | 1.00 of green, 3.0 before | met |
+| D, beetle 4925,3714 | cured, or why not | not cured, see below | met by the record |
+| B, blob 2398,4743 | gone or smaller | gone (0.00 of round 1's) | met |
+| O, off | main's bytes | @OFF@ | @OFFMET@ |
+| T | places named | see Limits | met |
+
+S2 is my own check. The line itself is the reviewer's to judge. "Worse" is any place where I liked the
+picture with the guard less, however slightly. The rule was written before I looked (`s2-rule.txt`).
+
+**The first draw failed.** The guard then had no stand-alone test. It was worse at 7 of 12 places on the
+dragonfly, four of them plain faults, and at 2 on the scarab and none on the beetle. Those 36 places
+were then used to find the cause. The figures above are from a second draw of 36 others. On that draw
+the guard is better at 12 places, worse at 4 and alike at 20.
+
+**Why H fell short.** The stand-alone test took the beetle from 0.92 to 0.85. The line there lies on
+some glow of its own: its share is 0.74 to 0.83 over half its length. Gentler settings keep more of it,
+but by the replay each brings a part of the first draw's faults back, up to 71 % of one (`r21.py`). I
+kept the strict one.
+
+Ring 8 with the guard, not a goal: hair 0.97, ridge 1.00, beetle 5294,3247 0.77. One of the ten glints
+loses 6.6 % of its light, the others at most 0.2 %.
+
+### The mends, and the probes that failed first
+
+All run on the made stack of the tests, in both forms of the layer. Each failed on the guard before it,
+the doubled line in one form only (ring 8).
+
+| Mend | Probe | Before | Now |
+| --- | --- | --- | --- |
+| 2, red and blue too | red on the line is 3 times any shot's | 3.0 comes back | 1.0, by the layer |
+| 3, the grown sites | a crumb of 2500 beside the line | 2500 comes back | 409, as without the guard |
+| 4, a doubled line | the layer's shot shows two lines | line 0.79 | 1.00 |
+| 5, say it | what the shots showed is lost | silence | "NOTHING IS SPARED", and why |
+| from the first draw | a wide glow that one shot shows | 2600 comes back | 233, as without the guard |
+
+The doubled lines are 2400 bright in the "before" figure and 2700 now, against 3000 for the line. At
+2900 the probe failed on the new guard too: see Limits.
+
+### Why the beetle's line 4925,3714 is not cured
+
+MEASURED (`dline.py`, `dline2.py`). In the finished picture today's layer draws this blue line double.
+In the planes, where the guard works, there is no double line:
+
+- Along the line the layer is 7 to 11 % from the merge in each colour, and it holds one line, as the
+  merge does. Green lies 0.12 px from red in the layer, 0.04 px in the merge; blue 0.49 and 0.37 px.
+- The layer is its shot (86): 0.14 to 0.18 from that shot's light. The merge is 0.20 to 0.24 from it.
+  So the shot vouches for the layer rather than for the merge.
+- The splitting comes later, from the restoration, which sharpens so small a shift of the colours.
+
+It can be spared only at the price of line G. If a merge that holds the shot's light is enough, though
+the layer holds it too, the line is spared to 0.92. But then one of the scarab's ten named glints falls
+to 0.92 of its light, and 10 to 16 % of all glint tops lose over 1 %, against 2 to 6 % (replay,
+`r18.py`). So it is left out.
+
+### What the planes hold at the blob, dragonfly 2398,4743
+
+MEASURED (`hair.py`). A glint near by moves over these sites as the focus moves: shots 43 to 55 show it
+there one after another, out of focus, each a few sites on. The merge has kept a piece of that track,
+9,490 where shot 46 has 11,496. Shot 63, the layer's, has the glint sharp and 5 sites away, and shows
+2,650 here. By the light of shot 46 alone the merge is right. The strongest shot within two sites (55)
+shows 2,703. The merge has 3.5 times that, so it is refused.
+
+### Tried and left out
+
+- Tolerance alone. The merge is 0.21 from its shot at the hair and 0.21 at the blob.
+- To ask for several sites in a row. It parts the two no better (`r6.py`).
+- To let the merge be darker beside a line without a look at the layer's tops. A glint's top beside a
+  vouched line then fell to 0.46 of its light (`r12.py`). That is why the third point above is there.
+- "The witness must be in focus". By the review it would keep a fault and lose half the hair. The
+  stand-alone test looks at what the merge holds instead.
+
+### Price
+
+- Six f32 a site in place of two: 361 MB on this camera, 241 MB more than round 1.
+- Card: eight passes a frame in place of five. Four are the opening, one is the strength, two spread
+  it, one keeps the shots. Processor: the same on the preparation threads.
+- At the write: three openings, five small filters, and the colours of the merge and the layer.
+- Off, none of it runs. No timing was taken.
+
+### Limits
+
+- A double line in the layer that is BRIGHTER than the line itself passes for a glint, and hides it.
+- Constants were picked in the replay at these places, which can judge nothing any more: dragonfly
+  1820,5552, 3155,4707, 3274,3108, 2398,4743, 2778,3551; beetle 5294,3247, 4925,3714, 3957,3594,
+  4504,4830; scarab 4869,4976, 4343,5208 and the ten glints of line G.
+- The 36 places of the first blind draw are spent too (`blind2-key-today.json`).
+- At scarab 4518,4580 a bead stays that is a little better without the guard (first draw).
+- Tops nobody named: 1.5 % of them on the dragonfly, 1.4 % on the beetle and 3.6 % on the scarab lose
+  over 1 % (replay). In round 1 it was 0.7, 0.4 and 0.8 %.
+- Three windows of three stacks. No whole stack, no time.
+
+## Round 1
+
+From here on the record is as it was written for the first guard. Its line S and its review are why
+there is a round 2.
+
+### What changed in the picture
 
 - **Dragonfly, today's layer with the guard:** the lit hair, the ridge and the lost small glint are
   back, as the layer-off picture has them. The grey patch on the ridge is gone. So is the blue box in
@@ -19,19 +170,19 @@ below, as they were written. All crops are previews of a place: kept windows, fi
 
 Look at `pictures/dragonfly-for-a-phone.png` and `pictures/scarab-for-a-phone.png` together.
 
-## Cause
+### Cause
 
 The layer's weights choose the shot of the brightest thing within about a cell and a half, for
 everything there. What is sharp in another shot is lost: a line, a fold, a small glint. A lit line is
 also taken for a glint itself, so the layer draws right over it. MEASURED; the figures are in the plan.
 
-## Guard
+### Guard
 
 Each site keeps the shot that shows the most of a thin lit thing there, and that shot's light. Where the
 merge holds that light and the layer does not show the thing, no glint grows, nothing is drawn, and the
 merge stays. Code: `merge_cmd/glint-spare.rs`, and `gl_open` and `gl_line` in `strehl-gpu`.
 
-## The lines
+### The lines
 
 Shares are of the layer-off picture unless it says otherwise.
 
@@ -120,7 +271,7 @@ line of this lane. `check-defaults.py` fails as it does on main. The shelf is so
 `strehl-gpu`: 11 passed. Of its tests that need the card, those of the fold, the window and the self
 test were run: 10 passed, 0 failed. Its other card tests were not run.
 
-## Limits
+### Limits
 
 - The guard's constants were picked in the replay on the H and G windows. H and G are not independent.
 - If the glint's haze over the line in the line's own shot is more than about a quarter of the line, the
@@ -130,7 +281,7 @@ test were run: 10 passed, 0 failed. Its other card tests were not run.
   arms their smooth ground says nothing (4869,4976 is one; the glint itself was judged).
 - S was judged by its author.
 
-## Owed
+### Owed
 
 - Rule 51 timings, and a whole render. No timing was taken.
 - The extra work, only when switched on. Card: five passes a frame (four for the opening, one that
@@ -139,7 +290,7 @@ test were run: 10 passed, 0 failed. Its other card tests were not run.
 - The green-gold scarab's place. A blind reading of line S: the blind sheets and keys are in
   `G:\strehl-work\qf-glintlines\work\s-*-blind.png` and `s-*-key.json`.
 
-## Plan, written before any code (2026-12-25)
+### Plan, written before any code (2026-12-25)
 
 **Cause** (MEASURED on the kept windows, the layer replayed in luma, `cause.py`, `fig.py`,
 `through.py`).
@@ -178,7 +329,7 @@ ring. Without the guard the line is lost; with it 0.80 stays, and the false ring
 **Will not be done:** no whole render, no timings, no new weights for the layer itself, no change to
 the core test, no default. The green-gold scarab's place is in no kept window: owed.
 
-## Amendment to the plan (2026-12-25, before any finished window was seen)
+### Amendment to the plan (2026-12-25, before any finished window was seen)
 
 A review found four more harms and added line H2. The cause covers them: what is sharp in another shot
 than the brightest thing near by is lost, be it a line, a fold or a small glint (replay, `v3.py`,

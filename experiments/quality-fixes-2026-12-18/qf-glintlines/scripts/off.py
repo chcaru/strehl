@@ -13,6 +13,6 @@ for ring in ({}, dict(STREHL_GLINT_LAYER_RING='layer', STREHL_GLINT_LAYER_RADIUS
         t = f"{'ring8' if ring else 'today'}-{'card' if fold == 'on' else 'processor'}"; s = ring | {'STREHL_GPU_FOLD': fold}
         b, card = go(f'{t}-base', 'base.exe', s); print(t, 'on the card' if card else 'on the processor', b, flush=True)
         for v in ({}, {'STREHL_GLINT_LAYER_SPARE': 'off'}, {'STREHL_GLINT_LAYER_SPARE': 'vouched'}):
-            m, c = go(f"{t}-mine-{v.get('STREHL_GLINT_LAYER_SPARE', 'unset')}", 'strehl.exe', s | v); same = m == b; want = v.get('STREHL_GLINT_LAYER_SPARE') != 'vouched'; bad += same != want or c != card
+            m, c = go(f"{t}-mine-{v.get('STREHL_GLINT_LAYER_SPARE', 'unset')}", sys.argv[2], s | v); same = m == b; want = v.get('STREHL_GLINT_LAYER_SPARE') != 'vouched'; bad += same != want or c != card
             print('   ', v or 'unset', 'same as base' if same else 'differs: '+' '.join(k for k in b if m.get(k) != b[k]), flush=True)
 raise SystemExit(bad)
