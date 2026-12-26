@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 import tifffile
 
+from . import closed
 from . import photograph as ph
 from .develop import Exported, Finished, Picture, _coded, _count, _strehl, develop, named, preset_words, presets
 from .field import Field, cut, lighter, subject
@@ -275,7 +276,7 @@ class Shown(Side):
         else:
             out = _averaged(a, k)
             file.parent.mkdir(parents=True, exist_ok=True)
-            np.save(file, out)
+            closed.keep(file, lambda f: np.save(f, out))
         x, y = self.picture.frame.rect[:2] if getattr(self.picture, 'at_home', False) else (0, 0)
         return out, (x, y, out.shape[1] * k, out.shape[0] * k), k
 
@@ -784,7 +785,7 @@ def gone_black(p):
                 return []
         maps = [blocks(shown), blocks(light), dim(shown, light, drawn[0], corner, drawn[1])]
         file.parent.mkdir(exist_ok=True)
-        np.savez_compressed(file, shown=maps[0], light=maps[1], dim=maps[2])
+        closed.keep(file, lambda f: np.savez_compressed(f, shown=maps[0], light=maps[1], dim=maps[2]))
     return _dark_words(*maps, corner, p, drawn)
 
 

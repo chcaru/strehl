@@ -248,9 +248,11 @@ class WhatLeaves(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.S, _ = quiet(bench.stack, 'made')
+        cls.S, _ = quiet(bench.stack, 'made', author='the asker')
         cls.dir = Path(STORE.name) / 'files'
         cls.dir.mkdir(exist_ok=True)
+        cls.pages = Path(STORE.name) / 'pages'                                            # no page goes where shots lie
+        cls.pages.mkdir(exist_ok=True)
 
     def disk(self):
         return sorted(str(p) for p in Path(STORE.name).rglob('*') if 'offers' in p.parts or p.suffix == '.html')
@@ -279,13 +281,13 @@ class WhatLeaves(unittest.TestCase):
         for name, words in files.items():
             for given in (self.dir / name, str(self.dir / name)):
                 with self.assertRaisesRegex(ValueError, words, msg=name):
-                    quiet(bench.offer, self.S, ['plain', given], ask='Which?', out=self.dir / 'no.html')
+                    quiet(bench.offer, self.S, ['plain', given], ask='Which?', out=self.pages / 'no.html')
                 with self.assertRaisesRegex(ValueError, words, msg=name):
-                    quiet(bench.ask, self.S, 'What is this?', shows=given, out=self.dir / 'no.html')
+                    quiet(bench.ask, self.S, 'What is this?', shows=given, out=self.pages / 'no.html')
         self.assertEqual(self.disk(), before)
         cv2.imwrite(str(self.dir / 'finished.png'), good)                               # and a finished one goes on
-        quiet(bench.offer, self.S, ['plain', self.dir / 'finished.png'], ask='Which?', out=self.dir / 'yes.html')
-        self.assertTrue((self.dir / 'yes.html').is_file())
+        quiet(bench.offer, self.S, ['plain', self.dir / 'finished.png'], ask='Which?', out=self.pages / 'yes.html')
+        self.assertTrue((self.pages / 'yes.html').is_file())
 
     def test_no_path_no_folder_no_number_no_position(self):                             # C2
         S = copy.copy(self.S)
@@ -299,13 +301,13 @@ class WhatLeaves(unittest.TestCase):
         for words, what in plants.items():
             for given in (dict(ask=f'Which? {words}'), dict(ask='Which?', paint=f'paint {words}')):
                 with self.assertRaisesRegex(ValueError, what, msg=words):
-                    quiet(bench.offer, S, ['plain', bench.develop(self.S, {'exposure': .3})], out=self.dir / 'no.html', **given)
+                    quiet(bench.offer, S, ['plain', bench.develop(self.S, {'exposure': .3})], out=self.pages / 'no.html', **given)
             with self.assertRaisesRegex(ValueError, what, msg=words):
-                quiet(bench.ask, S, f'Is it dirt? {words}', out=self.dir / 'no.html')
+                quiet(bench.ask, S, f'Is it dirt? {words}', out=self.pages / 'no.html')
             p = bench.develop(self.S, {'exposure': .3})
             p.name = words
             with self.assertRaisesRegex(ValueError, what, msg=words):
-                quiet(bench.offer, S, ['plain', p], ask='Which?', out=self.dir / 'no.html')
+                quiet(bench.offer, S, ['plain', p], ask='Which?', out=self.pages / 'no.html')
         self.assertEqual(self.disk(), before)
         for words in ('Turned by 8 degrees, or not?', 'At 2400 px, f/8 and 1/125 s: mix-2, or the 54 million pixel one?', 'B. or C, no. 3?'):
             page.check_words(S, question=words)                                         # and a question is not strangled
@@ -313,23 +315,23 @@ class WhatLeaves(unittest.TestCase):
         p = bench.develop(self.S, {'exposure': .3}, name='brighter')
         file = sys.modules['bench.develop'].Finished(self.dir / 'tagged.jpg', S)
         file.said += ' C:\\Users\\somebody'                                             # the note stays at home
-        quiet(bench.offer, S, ['plain', p, file], ask='Which one?', out=self.dir / 'clean.html')
-        text = (self.dir / 'clean.html').read_text(encoding='utf-8')
+        quiet(bench.offer, S, ['plain', p, file], ask='Which one?', out=self.pages / 'clean.html')
+        text = (self.pages / 'clean.html').read_text(encoding='utf-8')
         blobs = b''.join(base64.b64decode(m) for m in re.findall(r'base64,([A-Za-z0-9+/=]+)', text))
         for secret in ('somebody', '04471234', '48.85837', 'SerialNumber', 'Exif', str(self.S.folder), 'made_by', STORE.name):
             self.assertNotIn(secret, text)
             self.assertNotIn(secret.encode(), blobs)
         self.assertEqual(re.findall(r'<figcaption>(.*?)</figcaption>', text), ['A, plain', 'B, brighter', 'C'])       # a file's name stays at home
         self.assertNotIn('tagged', text)
-        row, said = quiet(bench.offer, S, ['plain', ('the warm one', self.dir / 'tagged.jpg')], ask='Which one?', out=self.dir / 'named.html')
-        self.assertIn('>B, the warm one<', (self.dir / 'named.html').read_text(encoding='utf-8'))        # unless a word is given
+        row, said = quiet(bench.offer, S, ['plain', ('the warm one', self.dir / 'tagged.jpg')], ask='Which one?', out=self.pages / 'named.html')
+        self.assertIn('>B, the warm one<', (self.pages / 'named.html').read_text(encoding='utf-8'))        # unless a word is given
         quiet(row.read, 'the warm one')
         self.assertEqual(row.chosen, 'the warm one')
         self.assertIn(b'04471234', (self.dir / 'tagged.jpg').read_bytes())              # it was there to be found
 
     def test_the_last_look_finds_what_got_past(self):                                   # C2, C3
-        quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': .4})], ask='Which one?', out=self.dir / 'good.html')
-        good = (self.dir / 'good.html').read_text(encoding='utf-8')
+        quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': .4})], ask='Which one?', out=self.pages / 'good.html')
+        good = (self.pages / 'good.html').read_text(encoding='utf-8')
         page.proof(good, self.S)
         for plant in ('<!-- C:\\Users\\somebody -->', '<img src="https://example.org/a.png">', '<script>fetch("x")</script>', '<link rel=x>',
                       '<p>04471234</p>', '<a href="data:application/octet-stream;base64,TVqQ">x</a>'):
@@ -341,20 +343,20 @@ class WhatLeaves(unittest.TestCase):
             page.proof(good.replace(jpeg, base64.b64encode((self.dir / 't.jpg').read_bytes()).decode()), self.S)
 
     def test_without_its_script_it_still_asks(self):                                    # E4
-        quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': .5}, name='bright')], ask='Which <one>?', out=self.dir / 'still.html')
-        text = re.sub(r'<script>.*</script>', '', (self.dir / 'still.html').read_text(encoding='utf-8'), flags=re.S)
+        quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': .5}, name='bright')], ask='Which <one>?', out=self.pages / 'still.html')
+        text = re.sub(r'<script>.*</script>', '', (self.pages / 'still.html').read_text(encoding='utf-8'), flags=re.S)
         self.assertIn('<h1>Which &lt;one&gt;?</h1>', text)
         self.assertEqual(re.findall(r'<figcaption>(.*?)</figcaption>', text), ['A, plain', 'B, bright'])
         self.assertIn('with one word: A or B', text)
 
     def test_a_page_is_never_written_over(self):
-        (self.dir / 'there.html').write_text('mine')
+        (self.pages / 'there.html').write_text('mine')
         before = self.disk()
         for out in ('there.html', 'page.txt', 'nowhere/page.html'):
             with self.assertRaises((FileExistsError, ValueError, FileNotFoundError)):
-                quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': .5})], ask='Which?', out=self.dir / out)
+                quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': .5})], ask='Which?', out=self.pages / out)
         with self.assertRaisesRegex(ValueError, 'no room|more than'):                    # E1: the room is looked at
-            quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': .5})], ask='Which?', out=self.dir / 'tiny.html', mb=.03)
+            quiet(bench.offer, self.S, ['plain', bench.develop(self.S, {'exposure': .5})], ask='Which?', out=self.pages / 'tiny.html', mb=.03)
         self.assertEqual(self.disk(), before)
 
 
@@ -560,7 +562,7 @@ class UnderAThumb(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.S, _ = quiet(bench.stack, 'made')
+        cls.S, _ = quiet(bench.stack, 'made', author='the asker')
         cls.dir = Path(tempfile.mkdtemp(dir=STORE.name))
         cls.play = sync_playwright().start()
         cls.edge = cls.play.chromium.launch_persistent_context(
