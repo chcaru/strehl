@@ -32,8 +32,8 @@ colours lie over the sensor's white before and after is now told apart.
 
 - From the processor `fold` always asked the engine for the winner, and the engine refuses that beside
   `STREHL_PYRAMID_PITS=two-reads`, a rule that only the processor has. So no `fold` could run it.
-- `finish(w, light=...)` refused what `fold` had given and took its bare array alone, so a finished place
-  could never say from which planes it was made. It takes both now.
+- `finish(w, light=...)` refused what `fold` had given and took its bare array alone, so a finished
+  place could never say from which planes it was made. It takes both now.
 - A function of an agent with a generator or a function inside gave a `TypeError` in `look` and
   `develop`.
 
@@ -77,11 +77,10 @@ and the engine's noise only decides whether there is drawing at all. A made glin
 in the tests.
 
 **A row of the review's picture for a telephone, made again with `sheet`** from three calls of `finish`.
-MEASURED: under "today" and "the cure" not one of the 100 x 100 pixels differs from
-[the review's picture](../../quality-fixes-2026-12-18/reviews/qf-lostdrawing/dragonfly-for-the-owner.png).
-The single shot differs by up to 24 of 255, for the review took plane 103 and this one plane 102; with
-plane 103 the reader found it equal too.
-Only the first row is shown here, without its foot.
+MEASURED: under "today" and "the cure" not one of the 100 x 100 pixels differs from [the review's
+picture](../../quality-fixes-2026-12-18/reviews/qf-lostdrawing/dragonfly-for-the-owner.png). The single
+shot differs by up to 24 of 255, for the review took plane 103 and this one plane 102; with plane 103
+the reader found it equal too. Only the first row is shown here, without its foot.
 
 ![The wing in one shot, today and with the cure, as developed and 2 stops brighter](sheet-redone.png)
 
@@ -223,17 +222,17 @@ program. The merge had lost nothing that it found; the writers held against file
 came meanwhile, captures, a full disk, and four programs at once. What it found besides is mended, with
 tests:
 
-- Two places opened at one size have one shape, so a fold of one was taken as the other's by `sheet`
-  and `finish`, and by `drawing`, `price`, `texture`, `foreign`, `blind` and `seam` too.
-  A fold knows its place now, and all of these refuse another. A bare array still knows nothing.
+- Two places opened at one size have one shape, so a fold of one was taken as the other's by `sheet` and
+  `finish`, and by `drawing`, `price`, `texture`, `foreign`, `blind` and `seam` too. A fold knows its
+  place now, and all of these refuse another. A bare array still knows nothing.
 - `.text` could be the text of another function that differed in name and remarks alone.
 - The foot did not say that a finished place had numbers handed in, a lens measured on that place alone,
   a window that another build filled, or one filled under other switches.
 - A kept picture was shown as it lay before the photograph was turned.
 - `questions` took `.htm` and named a page `.html`; its page did not name the lock file that `read`
   leaves.
-- The page `queue` said that `.white()` never waits. No test had caught a `sheet` that writes straight to
-  its name; one does now.
+- The page `queue` said that `.white()` never waits. No test had caught a `sheet` that writes straight
+  to its name; one does now.
 
 It looked at these mends once more and found the foot still wrong on two of the three kept windows: they
 were filled with a switch that names a file and changes no pixel, and for that path the whole line was
@@ -242,9 +241,10 @@ A last look: it would merge, once a fold from one fill of a place, finished in a
 its own. It does now, and the reader has read that line.
 
 **Main came in a second time**, at 47a538a85, with a rule of one's own in the merge. `finish` keeps both
-sides: main's marks of a rule, and this lane's refusal of another place, for which the merge itself goes to
-the check and not its bare light. The foot names a rule, without its hash. The reader found a wrong letter
-on the page of `fold`, and that a window filled with a map from a file did not say so; both are mended.
+sides: main's marks of a rule, and this lane's refusal of another place, for which the merge itself goes
+to the check and not its bare light. The foot names a rule, without its hash. The reader found a wrong
+letter on the page of `fold`, and that a window filled with a map from a file did not say so; both are
+mended.
 
 ## What is not built, and why
 
@@ -257,64 +257,78 @@ on the page of `fold`, and that a window filled with a map from a file did not s
 ## Run it again
 
 ```
-python scripts/test-bench-gaps.py                # 69 tests; without BENCH_PROGRAM three are skipped
+python scripts/test-bench-gaps.py                # 75 tests; without BENCH_PROGRAM four are skipped
 python scripts/test-help.py Pages                # every page against the code, and the searches
 ```
 
 With `BENCH_PROGRAM` the skipped ones fold, finish and develop a made beetle. MEASURED with the program
-of main at 3b8b01912, on the tree with the second merge: this file whole, 69; `test-bench-p1.py`, 68, with
-the tests of the queue; `test-bench-replay.py`, 18; `test-bench-finish.py`, 14, one skipped. That program
-is older than a rule in the merge, and knows no `--rule`.
+of main at 3b8b01912, on the tree with the second merge: this file whole, 69; `test-bench-p1.py`, 68,
+with the tests of the queue; `test-bench-replay.py`, 18; `test-bench-finish.py`, 14, one skipped. That
+program is older than a rule in the merge, and knows no `--rule`.
 
-With a program built from main at a616c27f8, which knows it, on the tree with main at 26a00323d: this file
-whole, 70; `test-bench-rule.py`, 9; `test-bench-p1.py`, 68; `test-bench-replay.py`, 18;
+With a program built from main at a616c27f8, which knows it, on the tree with main at 26a00323d: this
+file whole, 70; `test-bench-rule.py`, 9; `test-bench-p1.py`, 68; `test-bench-replay.py`, 18;
 `test-bench-finish.py`, 14, one skipped; `test-help.py`, whole and in one process, 63.
-`test-bench-p1.py` failed once before that, in `test_the_renderer_keeps_the_same_queue`: Windows would not
-let the test delete a ticket (WinError 32, held by another process). The waiting child reads the tickets,
-so that is the likely cause (ARGUED). Run again with nothing in the queue changed, it passed. That test is
-not of this lane and is left as it was.
+`test-bench-p1.py` failed once before that, in `test_the_renderer_keeps_the_same_queue`: Windows would
+not let the test delete a ticket (WinError 32, held by another process). The waiting child reads the
+tickets, so that is the likely cause (ARGUED). Run again with nothing in the queue changed, it passed.
+That test is not of this lane and is left as it was.
+
+With main's own two programs, built from 4abc586fd, on the last code: this file whole, 75;
+`test-bench-rule.py`, 9; `test-bench-p1.py`, 69; `test-bench-replay.py`, 18; `test-bench-finish.py`, 14,
+one skipped; `test-help.py`, whole and in one process, 64, with the examples of a photograph's history;
+`test-history.py`, 64, one skipped, for it wants a program from before the layers in
+`BENCH_HISTORY_BEFORE`.
 
 ## The layers of the desktop, and what is said of them
 
-Main came in a third time, at 4abc586fd, with layers in a photograph's settings and their marks and debts. Five
-places of this lane did not pass them on. Each is mended, with a test that fails without the mend for the
-second and the third.
+Main came in a third time, at 4abc586fd, with layers in a photograph's settings and their marks and
+debts. Five places of this lane did not pass them on. Each is mended, with a test that fails without the
+mend for the second and the third.
 
-- `sheet` kept back all that a finished file says of itself, for its name must not leave the house, and with it
-  the marks of its record. Now the foot says what was done to the light and what is still owed, also where the
-  picture's own words are kept back. Of a file without a record it says that nobody says.
-- A function that calls a finished place said nothing of the merge under it before it ran, and where its pixels
-  were kept it never ran again. It is asked now for every finished place and every merge by a rule that it takes
-  from around it, also through an object of one's own, three deep.
-- A finished place lay over the layers before the curve, and hid them, while the picture still said their marks.
-  The layers lie over it now, as they lie over the photograph's own master.
-- `questions` shows a finished file. The page now says its marks from the record beside it, or that nobody says.
+- `sheet` kept back all that a finished file says of itself, for its name must not leave the house, and
+  with it the marks of its record. Now the foot says what was done to the light and what is still owed,
+  also where the picture's own words are kept back. Of a file without a record it says that nobody says.
+- A function that calls a finished place said nothing of the merge under it before it ran, and where its
+  pixels were kept it never ran again. It is asked now for every finished place and every merge by a
+  rule that it takes from around it, also through an object of one's own, three deep. It errs on the
+  safe side: names are read as main reads them, so a finished place in a global called `light` marks a
+  function that only reads `p.light`.
+- A finished place lay over the layers before the curve, and hid them, while the picture still said
+  their marks. The layers lie over it now, as they lie over the photograph's own master.
+- `questions` shows a finished file. The page now says its marks from the record beside it, or that
+  nobody says.
 - `price` says of either side that it is a merge by a rule, or was developed with such a layer.
 
-`drawing` reads merges and no picture, and says nothing of a rule: `print(a)` does. `finish` refuses a picture
-as light. The reader found that a mark could still vanish where the words of the picture held it by chance, that a
-folder's name could stand in a debt, and that `price` put one mark in place of another; all three are mended and
-tested, and the marks of the master under a picture stand apart from its own. A picture that `questions` is given as an array says nothing, for an array cannot.
+`drawing` reads merges and no picture, and says nothing of a rule: `print(a)` does. `finish` refuses a
+picture as light. The reader found that a mark could still vanish where the words of the picture held it
+by chance, that a folder's name could stand in a debt, and that `price` put one mark in place of
+another; all three are mended and tested, and the marks of the master under a picture stand apart from
+its own. Left as it is: `questions` knows no photograph, so a folder's name in the debts of a file's
+record would stand on its page; and where a folder is called `drawn` or `light`, the marks are kept back
+and only counted; and a kept picture is asked for the marks of today's master, as main asks it. A
+picture that `questions` is given as an array says nothing, for an array cannot.
 
 ## A rule beside some planes
 
-MEASURED, by the author, with that program, on the dragonfly's kept window (1500 x 3400 pixels, 151 planes,
-filled by an older build, so for a look only). The engine takes the two together. With planes 90 to 115 and
-a rule that lets only planes 96 to 108 set the clamp, the merge equals, at every value, the merge of those
-26 planes without its clamp, clamped in numpy to planes 96 to 108. So the rule sees each plane under its own
-number in the stack, not its place among the 26. A rule that lets every plane changes no value, and the
-engine says so.
+MEASURED, by the author, with the program at a616c27f8, on the dragonfly's kept window (1500 x 3400
+pixels, 151 planes, filled by an older build, so for a look only). The engine takes the two together.
+With planes 90 to 115 and a rule that lets only planes 96 to 108 set the clamp, the merge equals, at
+every value, the merge of those 26 planes without its clamp, clamped in numpy to planes 96 to 108. So
+the rule sees each plane under its own number in the stack, not its place among the 26. A rule that lets
+every plane changes no value, and the engine says so.
 
 It is not the same merge as the rule alone: 60.8 % of the values differ. The rule only moves the clamp,
 while `planes=` also takes the other planes out of the sum. At one place with drawing (2960, 3570 in the
-upright picture) `drawing` counts 0.13 kept in today's merge, 0.47 with the rule alone, 0.96 with `planes=`
-and 0.95 with both. So the rule helped there by itself, and added nothing to `planes=`. One place of one
-animal: it says nothing about other places.
+upright picture) `drawing` counts 0.13 kept in today's merge, 0.47 with the rule alone, 0.96 with
+`planes=` and 0.95 with both. So the rule helped there by itself, and added nothing to `planes=`. One
+place of one animal: it says nothing about other places.
 
 A placebo counts round the planes that are merged: among 26, 30 on is 4 on (from the engine's source; a
-placebo of 30 ran on the dragonfly and was not held against one of 4). The page of `fold` says both things
-now, and `test_a_rule_beside_some_planes_goes_by_their_own_numbers` holds them on the made stack, where among
-five planes 6 on is 1 on.
+placebo of 30 ran on the dragonfly and was not held against one of 4). The page of `fold` says both
+things now, and `test_a_rule_beside_some_planes_goes_by_their_own_numbers` holds them on the made stack,
+where among five planes 6 on is 1 on.
 
-The page also said that the second read for flat pits, `STREHL_PYRAMID_PITS=two-reads`, wants the processor.
-Since main at 26a00323d it does not: on the same window it ran on the card, once the camera was named.
+The page also said that the second read for flat pits, `STREHL_PYRAMID_PITS=two-reads`, wants the
+processor. Since main at 26a00323d it does not: on the same window it ran on the card, once the camera
+was named.

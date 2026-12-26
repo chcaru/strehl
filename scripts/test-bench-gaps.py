@@ -204,8 +204,10 @@ class SomePlanesByTheEngine(unittest.TestCase):
         for place, says in ((bench.finish(w), "made from the window's own merge"), (b, 'handed in without a source'),
                             (a, 'made from a merge of planes 3 to 7 alone, 5 of the 16 that the window holds'),
                             (shot, 'handed in without a source, STREHL_GLINT_LAYER=off')):
-            words = importlib.import_module('bench.sheet')._of(place, None)[2]
-            self.assertTrue(words.startswith('a finished place') and words.endswith(says), words)
+            words = importlib.import_module('bench.sheet')._of(place, None)[2]()
+            self.assertTrue(words.startswith('a finished place') and says in words, words)
+            self.assertEqual('; its light: a merge handed in, not timed, not cleared' in words, bool(place.marks))
+        self.assertTrue(a.marks and shot.marks)
 
 
 SIDE, PLANES, SHARP = 240, 26, 12
@@ -761,6 +763,12 @@ class WhiteAndNumbers(unittest.TestCase):
         def reads(p):
             return p.light * merge.light.mean()
         self.assertEqual(develop.marks_of(bench.develop(reads, like=self.S)), ['a merge by a rule, bounds abababababab', 'not timed'])
+        class Answers(dict):                                        # settings of somebody's own, which answer to any name
+            __getattr__ = dict.get
+        its, other = Answers(warm=.9), types.SimpleNamespace(rule={'warm': .9})
+        def own(p):
+            return p.light * its.warm * other.rule['warm']
+        self.assertEqual(develop.marks_of(bench.develop(own, like=self.S)), [])
         said = self.words(a)
         self.assertIn('its light: a merge handed in, not timed, not cleared', said)
         self.assertNotIn('not declared', said)

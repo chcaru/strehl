@@ -209,12 +209,14 @@ def _wants_the_array(f):
 
 def _marks_under(what):
     """The marks of every finished place and of every merge by a rule that a function takes from around it."""
+    from . import Folded
+    from .finish import Finish
     from .overlay import _held
     from .rule import marks_of_light
-    for w in _held(what):
-        if hasattr(w, '_made_from'):
+    for w in _held(what):                           # by their kind: an object of somebody's own may answer to any name
+        if isinstance(w, Finish):
             yield from w.marks
-        elif isinstance(getattr(w, 'rule', None), dict):
+        elif isinstance(w, Folded) and getattr(w, 'rule', None):
             yield from marks_of_light(w, True)
 
 

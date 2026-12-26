@@ -130,7 +130,7 @@ def questions(out, asks=None, *, foot='', mb=6):
         out (a new .html file, or an old one): where the page goes. An old one without asks= opens its questions again.
         asks (a list): each a sentence, or (sentence, choices), or (sentence, choices, picture). The choices are a list of
             words to tap, [] for none; below them there is always room for his own words. The picture is a finished one: a .png,
-            .jpg or .tiff file, what sheet gave, or 8 bits [y, x, 3]. Under a file the page says what
+            .jpg or .tiff file, what sheet gave (itself: of its file the page would not know the foot), or 8 bits [y, x, 3]. Under a file the page says what
             was done to its light and what that owes, from the record that an export leaves beside it, or that nobody says.
         foot (words): said at the top, such as what happens without an answer.
         mb (million bytes): the most that the page may weigh.
