@@ -186,10 +186,10 @@ class FinishTests(unittest.TestCase):
         for before in ('', 'marks = ["NOT TIMED"]\n\n[[switch]]\nname = "A"\n'):
             note.write_text(before, 'utf-8')
             before or note.unlink()
-            for marks in (['first'], ['first', 'second'], ['first', 'second']):
+            for marks, all_ in ((['by a rule'],) * 2, (['a merge'], ['by a rule', 'a merge']), (['by a rule'], ['by a rule', 'a merge'])):
                 D._say_handed(picture, types.SimpleNamespace(marks=marks))
                 said = tomllib.loads(note.read_text('utf-8'))
-                self.assertEqual(said['handed'], marks)
+                self.assertEqual(said['handed'], all_)
                 self.assertEqual(said.get('switch'), [{'name': 'A'}] if before else None)
                 self.assertEqual('picture_sha256' in said, not before)
 

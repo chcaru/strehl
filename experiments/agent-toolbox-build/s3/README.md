@@ -288,18 +288,23 @@ beside the page; that is not mended here.
 
 ### Checks after these mends
 
-MEASURED, on the merged head with main's program of `e9fb5bd77` as the other:
+MEASURED, on the head that holds main's `44cb57f46` and these mends, slice 2 not in it:
 
 | Check | Result |
 | --- | --- |
-| strehl-gpu, library, what is about a rule | 16 passed |
-| strehl-gpu, `tests/rule.rs` on the card | 5 passed, and the table of steps above |
-| `test-bench-rule`, `test-bench-finish` with the program | 9 and 12 passed, one of the 12 skipped (it needs a joined window). Of the 9, the test of the mark failed in the first run by its own expectation, and passed alone once that was mended |
-| `test-bench-m1`, `-compose`, `test-shelf` without the program | 41, 67 and 64 passed, 21 and 3 of the first two skipped |
-| `off.py` on the made stack, no rule: whole render, fill, fold and finish, card and processor | the same bytes; the control another |
+| strehl-cli, library | 868 passed, 0 failed |
+| strehl-gpu, library and fifteen test programs on the card, one at a time | 72 passed, 0 failed; five of them are `tests/rule.rs`. They ran one merge earlier (main's `9429f3160`); the programs of this head are the same files byte for byte |
+| The bench's suites with the program | `test-bench-p1` 50, `-replay` 18, `-rule` 9, `-m1` 43 (1 skipped), `-finish` 14 (1), `-measure` 27, `-lost` 17, `-guards` 64, `test-studies` 55 (1), `test-bench` 24: all passed |
+| `test-shelf`, `test-bench-compose`, `test-help.py Pages` without it | 64, 67 (3 skipped) and 23 passed |
+| `off.py` against main's program of `e9fb5bd77`, no rule: the made stack (whole render, fill, fold and finish, card and processor), and the beetle's, scarab's and dragonfly's windows (fold, both, with the haze switch and without) | the same bytes; each control another |
 
 The test of the mark was run with one part taken out at a time: `develop` that does not write it,
-`finish` that does not know it, the master's record left behind. Each fails.
+`finish` that does not know it, the master's record left behind. Each fails. The test of the trial's
+largest try fails with its limit taken out.
 
-`off.py` was not run again on the three real windows for these mends, and the program that ran the
-bench's suites differs from the committed text by the order of two refusals about a name.
+**How a strip waits, after main's mend of the false "GPU device lost"** (by reading). A strip asks for
+no callback: it waits by the number of its own submission, through the same `lost::wait` as the fold. So
+there is no callback of a strip to lose. Where the 0.25 s of one look end just as another thread's wait
+empties the queue, that function now looks again, and no longer calls the card lost. The time of that
+second look is in the strip's own time, so it can make a strip look slow, never quick; three slow ones
+in a row stop a rule, and one does not.

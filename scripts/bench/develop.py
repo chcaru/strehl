@@ -298,7 +298,8 @@ def _say_handed(picture, code):
     """Beside a picture: that its light is a merge which was handed in, and by which rule."""
     if not code or not code.marks:
         return
-    note, line = _record(picture), f'handed = {json.dumps(code.marks)}\n'
+    told = _told_beside(picture, 'handed')           # a rule that was named there stays named
+    note, line = _record(picture), f'handed = {json.dumps(told + [m for m in code.marks if m not in told])}\n'
     there = note.read_text('utf-8') if note.is_file() else ''
     if not there:
         line += f'picture = {json.dumps(picture.name)}\npicture_sha256 = "{hashlib.sha256(picture.read_bytes()).hexdigest()}"\n'
