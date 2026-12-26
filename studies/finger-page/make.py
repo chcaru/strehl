@@ -13,7 +13,7 @@ import numpy as np                                                              
 G = kit.given(__file__, answer='', long=2000)
 said = pathlib.Path(G.answer).read_text('utf-8') if G.answer else ''
 P = kit.picture(G.master, G.turn, px=4800 if said else 2600)
-A = kit.animal(P)
+A = kit.animal(P, G.outline)
 matte, mirror, told = kit.second(P, A, G.master, G.crossed, G.turn)
 y0, y1, x0, x1 = kit.box(A)
 inside = A[y0:y1, x0:x1] > .9
@@ -42,8 +42,9 @@ def share(text):
         head, points = line.split(':')
         g, r = map(float, head.split())
         r *= k
-        if not 1 <= r <= 460:
+        if not 0 < r <= 460:
             kit.lacks('it needs an answer that this page wrote: a brush in it is no brush of the page')
+        r = max(r, 1)
         for q in points.split():
             x, y = ((float(a) - b) * k for a, b in zip(q.split(','), frame[2:]))
             i, j = np.mgrid[max(int(y - r), 0):max(min(int(y + r) + 2, m.shape[0]), 0), max(int(x - r), 0):max(min(int(x + r) + 2, 460), 0)]
@@ -55,7 +56,7 @@ def share(text):
 
 if said:
     m = cv2.resize(share(said), (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
-    files = [kit.save(G, 'answered.jpg', kit.u8(kit.decode(kit.encode(plain) * (1 - m) + kit.encode(matte) * m)))]
+    files = [kit.save(G, 'answered.jpg', kit.u8(plain * (1 - m) + matte * m))]
     kit.done(G, 'two captures mixed as a finger said', *files, matte_share=float(m.mean()), **told)
 else:
     def packed(v):

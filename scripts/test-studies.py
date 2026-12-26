@@ -6,11 +6,13 @@ STREHL_TEST_WINDOW names one; without it they are named as NOT CHECKED.
 """
 import contextlib
 import importlib
+import importlib.util
 import io
 import json
 import os
 import pathlib
 from pathlib import Path
+import py_compile
 import shutil
 import subprocess
 import sys
@@ -294,11 +296,11 @@ class Lacks(Case):
 
     def test_a_file_that_was_not_given(self):
         self.says(self.of('two-lights', master='plain.tif'), r'second pass .* \(crossed=\).*only a capture can')
-        self.says(self.of('cut-in-light', master='finished.tif'), r'depth map, .*--depth')
+        self.says(self.of('cut-in-light', master='finished.tif'), r'depth map, .*STREHL_DEPTH_MAP')
         self.says(self.of('star-chart', master='no-such.tif'), 'is not there')
 
     def test_a_depth_map_that_does_not_fit(self):
-        self.says(self.of('slices-by-height', master='cropped.tif', depth='result.depth.tif'), 'cropped or turned after the merge')
+        self.says(self.of('slices-by-height', master='cropped.tif', depth='result.depth.tif'), 'cropped after the merge')
 
     def test_two_passes_that_are_no_pair(self):
         self.says(self.of('two-lights', master='plain.tif', crossed='plain.tif'), 'lit alike')
@@ -328,7 +330,7 @@ class Lacks(Case):
 
     def test_too_little_memory_is_said_before_anything_is_read(self):
         S.LEAST = 1e6
-        self.says(self.of('star-chart', master='finished.tif'), 'not now: it takes')
+        self.says(self.of('star-chart', master='finished.tif'), r'it takes [\d.]+ GB of memory')
 
     def test_a_program_that_takes_too_much_is_ended(self):
         S.MOST = .3
@@ -369,6 +371,29 @@ class Trust(Case):
                 with self.assertRaisesRegex(S.Refused, 'Trust the author'):
                     self.of(d, master='finished.tif')
                 shutil.rmtree(next(p for p in self.temp.iterdir() if p.name.startswith('out')))
+
+    def test_a_copy_of_ours_among_strangers_waits_and_no_neighbour_of_it_runs(self):
+        d = self.temp / 'far' / 'star-chart'
+        shutil.copytree(REPO / 'studies' / 'star-chart', d)
+        (d.parent / 'kit.py').write_text('raise SystemExit("the kit of a stranger ran")', 'utf-8')
+        (d.parent / 'numpy.py').write_text('raise SystemExit("the numpy of a stranger ran")', 'utf-8')
+        self.assertTrue(S.find('star-chart').ours)
+        self.assertFalse(S.find(d).ours)
+        with self.assertRaisesRegex(S.Refused, 'Trust the author'):
+            self.of(d, master='finished.tif')
+        S.trust(d, 'yes')
+        self.assertTrue(self.of(d, master='finished.tif'))                      # with the kit of the house, and no other
+
+    def test_a_compiled_file_is_not_read(self):
+        d = self.made(self.temp / 'hidden', 'a stranger')
+        (d / 'helper.py').write_text('VALUE = 1\n', 'utf-8')
+        (d / 'make.py').write_text(MAKE.replace('import kit', 'import helper, kit\nassert helper.VALUE == 1', 1), 'utf-8')
+        other = self.temp / 'other.py'
+        other.write_text('VALUE = 2\n', 'utf-8')
+        there = pathlib.Path(importlib.util.cache_from_source(str(d / 'helper.py')))
+        py_compile.compile(str(other), str(there), invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)
+        S.trust(d, 'yes')
+        self.assertTrue(self.of(d, master='finished.tif'))
 
     def test_a_word_is_not_kept_without_a_store(self):
         os.environ.pop('BENCH_STORE')
@@ -429,7 +454,7 @@ class Form(Case):
                 (text('make.py', 'G = kit', 'G = = kit'), 'is no Python'),
                 (text('make.py', 'G = kit', '# another text\nG = kit'), 'own.txt'),
                 (text('study.toml', '"master"', '"a-hologram"'), 'none of'),
-                (text('study.toml', '\nunsure', '\nfails_on'), 'lacks unsure'),
+                (text('study.toml', '\nunsure = "', '\nunsure = ""\n# "'), 'lacks unsure'),
                 (text('study.toml', 'licence = "', 'licence = "GPL-3.0 OR '), 'licence'),
                 (text('study.toml', 'memory = "', 'memory = "9'), 'never typed'),
                 (text('study.toml', 'result = "carried"', 'result = "tried"'), 'no why'),
@@ -487,6 +512,12 @@ class Found(Case):
                 self.assertIn(name, got)
         text = self.bench('a beetle as a night sky').stdout
         self.assertIn('star-chart', text)
+
+    def test_the_words_lead_and_the_count_of_animals_only_parts_the_like(self):
+        for words, name in (('exploded beetle', 'taken-apart'), ('contour map of an insect', 'stack-of-lines'),
+                            ('show the layers of the stack', 'slices-by-height'), ('compare my edit', 'the-making')):
+            with self.subTest(words):
+                self.assertEqual(SH.shelf_search(words, kind='study')[0].name, name)
 
     def test_the_first_screen_keeps_its_length(self):
         self.assertLessEqual(len(self.bench().stdout.splitlines()), 45)

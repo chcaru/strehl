@@ -13,7 +13,8 @@ python scripts/studies.py silver-under-ink --master PICTURE
 ```
 
 What each of these files is: `python scripts/studies.py silver-under-ink`, which prints the card, and
-which animals it was made of so far.
+which animals it was made of so far. It needs a dark ground round the animal, or `--outline`. Was the
+camera level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
@@ -23,7 +24,8 @@ Numbers that you may change, each as `--name=value`:
 ## How it tests itself
 
 `silver covers percent of the animal` is what the plate holds in the end. Where each glint lies is
-captured. At which tilt it fires is dealt out by chance and says so: one picture cannot hold it.
+captured. At which tilt it fires is dealt out by chance, and the study says so: one photograph cannot
+tell it.
 
 ## Where it is weak
 

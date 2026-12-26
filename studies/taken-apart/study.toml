@@ -1,19 +1,41 @@
 answers = "The animal taken apart like a watch: every limb drawn out from the body, with a hairline back to its place."
-also = ["exploded view", "parts", "anatomy", "limbs", "diagram", "pinned", "tray"]
+also = ["exploded view", "exploded", "parts", "anatomy", "limbs", "diagram", "pinned", "watch"]
 kind = "study"
+station = "picture"
+unsure = "Without outlines only what sticks out can be parted: a rule cuts it where a limb is thin, and not at its joint."
+licence = "MIT OR Apache-2.0"
 shows = "The body in the middle; round it the legs, the feelers and the parts that somebody outlined, each at its own place, moved outward."
 leaves_as = "a still and a film"
-station = "picture"
-licence = "MIT OR Apache-2.0"
 rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
-unsure = "Without outlines only what sticks out can be parted: a rule cuts it where a limb is thin, and not at its joint."
 
 [from]
 file = "experiments/agent-toolbox-4/invent-agent.md"
 author = "own agent"
 first = "green scarab"
 
+[cost]
+memory = "1.69 GB"
+
 [needs]
 files = ["master"]
 helps = ["outline", "places"]
 dark_ground = true
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 1.69
+text = "949c384ec5d346e0"
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 1.32
+text = "949c384ec5d346e0"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "tried"
+why = "the frame cuts its legs, so a rule finds little to take apart"
+memory = 1.5
+text = "949c384ec5d346e0"

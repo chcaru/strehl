@@ -1,19 +1,46 @@
 answers = "The glints of a beetle as a chart of stars: each at its place, as large as it is bright, in its own colour."
 also = ["stars", "constellation", "astronomy", "map", "sky", "count"]
 kind = "study"
+station = "picture"
+unsure = "A pair of glints closer than the smallest star is one star."
+licence = "MIT OR Apache-2.0"
 shows = "A night sky with rings and a legend of brightness. Its stars are the glints, and nothing of the body is drawn."
 leaves_as = "a still and an SVG"
-station = "picture"
-licence = "MIT OR Apache-2.0"
-rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
-unsure = "A pair of glints closer than the smallest star is one star."
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
 
 [from]
 file = "experiments/agent-toolbox-4/compose.md"
 author = "own agent"
 first = "Cyphogastra"
 
+[cost]
+memory = "1.12 GB"
+
 [needs]
 files = ["master"]
 helps = ["outline"]
 dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 1.06
+text = "81edfdd4b24256c7"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 1.12
+text = "81edfdd4b24256c7"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 1.05
+text = "81edfdd4b24256c7"
+
+[[ran]]
+subject = "dragonfly"
+result = "carried"
+memory = 1.12
+text = "81edfdd4b24256c7"

@@ -12,13 +12,15 @@ python scripts/studies.py slices-by-height --master PICTURE --depth DEPTH
 ```
 
 What each of these files is: `python scripts/studies.py slices-by-height`, which prints the card, and
-which animals it was made of so far.
+which animals it was made of so far. It needs a dark ground round the animal, or `--outline`. Was the
+camera level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
 - `slices`: how many
 - `turned, tilt`: how the row is seen, in degrees
 - `apart`: the gap between two panes, in heights of the picture
+- `lens_at`: 'first' when the first plane is the one nearest to the lens
 
 ## How it tests itself
 

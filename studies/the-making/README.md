@@ -12,7 +12,7 @@ python scripts/studies.py the-making --versions first.tif second.tif third.tif
 ```
 
 What each of these files is: `python scripts/studies.py the-making`, which prints the card, and which
-animals it was made of so far.
+animals it was made of so far. It needs a dark ground round the animal, or `--outline`.
 
 Numbers that you may change, each as `--name=value`:
 

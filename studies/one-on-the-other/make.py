@@ -54,7 +54,7 @@ def bend(src, dst):
     return f
 
 
-A, B = kit.animal(P, G.outline), kit.animal(Q)
+A, B = kit.animal(P, G.outline), kit.animal(Q, None, 'the second animal')
 
 
 def trunk(points, shape):
@@ -106,4 +106,4 @@ page = np.zeros((H + 130, sheet.shape[1], 3), np.uint8)
 page[:H] = sheet
 file = kit.save(G, 'one-on-the-other.jpg', kit.words(page, text))
 kit.done(G, 'light from the photograph, moved by a computed bend; the grid is drawn', file, shared_places=len(a),
-         a_place_left_out_is_foretold_within_percent_of_the_body=float(100 * np.median(left or [np.nan]) / np.ptp(np.flatnonzero((B > .5).any(1)))))
+         a_place_left_out_is_foretold_within_percent_of_the_body=float(100 * np.median(left or [np.nan]) / kit.length(B)))

@@ -12,7 +12,8 @@
     python scripts/studies.py --trust FOLDER "what they said"       your person trusts the author of this one
 
 Files are named as the card names them (--master, --depth, --planes, --crossed, --places, ...), numbers as the study's README does.
-It ends with 0 when all went well, with 3 when the photograph lacks something, with 1 when it was refused or is not sound.
+It ends with 0 when all went well, with 3 when the photograph lacks something, with 4 when this PC has too little memory just now,
+with 1 when it was refused or is not sound.
 """
 import importlib
 import pathlib
@@ -58,10 +59,11 @@ def main(words):
     elif words[:1] and words[0].startswith('-'):
         print(__doc__)
         return 0 if words[0] in ('-h', '--help') else 2
-    elif len(words) > 1:
-        return 0 if S.studies(words[0], **named(words[1:])) else S.LACKS
+    elif len(words) > 1 and words[1:] not in (['--help'], ['-h']):
+        got = S.studies(words[0], **named(words[1:]))
+        return 0 if got else S.LATER if got.later else S.LACKS
     else:
-        S.studies(*words)
+        S.studies(*words[:1])
     return 0
 
 

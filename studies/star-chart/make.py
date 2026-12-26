@@ -7,7 +7,7 @@ import kit                                                                      
 import cv2                                                                              # noqa: E402
 import numpy as np                                                                      # noqa: E402
 
-G = kit.given(__file__, stars=2600, outline_shown=.0)
+G = kit.given(__file__, stars=2600, body=0.)
 P = kit.picture(G.master, G.turn, px=4800)
 A = kit.animal(P, G.outline)
 y0, y1, x0, x1 = kit.box(A)
@@ -43,6 +43,9 @@ size = lambda m: np.maximum(9 * 10 ** (-m / span), .8)
 for (x, y), m, c in zip(at[::-1], mag[::-1], colour[::-1]):
     cv2.circle(im, (int(x * 16), int(y * 16)), int(size(m) * 16), tuple(float(v) for v in c), -1, cv2.LINE_AA, 4)
 glow = kit.soft(im, 7) * .5
+if G.body > 0:                                                                 # the photograph itself, faintly, under its stars
+    M = np.float32([[f, 0, W / 2 - (a + b)[0] / 2 * f], [0, f, H / 2 - 40 - (a + b)[1] / 2 * f]])
+    page = np.maximum(page, kit.u8(np.clip(cv2.warpAffine(V * A[..., None], M, (W, H), flags=cv2.INTER_AREA) * min(G.body, 1), 0, 1)))
 page = np.maximum(page, kit.u8(np.clip(im + glow, 0, 1)))
 steps = range(int(np.ceil(span)) + 1)
 row = H - 120
@@ -51,7 +54,7 @@ for i, m in enumerate(steps):
 page = kit.words(page, [(90 + i * 66, row + 44, str(m), 20, kit.DIM, 'ms') for i, m in enumerate(steps)] + [
     (90 + len(steps) * 66 + 10, row + 8, 'steps of brightness: five are a hundredfold', 22, kit.DIM, 'ls'),
     (80, 80, f'{len(xs):,} glints of one animal, as stars', 40, kit.INK, 'ls'),
-    (W - 80, row + 8, 'light and place captured. the body is not drawn', 22, kit.DIM, 'rs')])
+    (W - 80, row + 8, 'light and place captured. ' + ('the body shines through' if G.body > 0 else 'the body is not drawn'), 22, kit.DIM, 'rs')])
 file = kit.save(G, 'star-chart.jpg', page)
 kit.new(G, 'star-chart.svg').write_text(
     f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" fill="#000"/>' + '\n'.join(

@@ -9,11 +9,12 @@ where they stretch, one of them grew differently.
 ## Make it of your photograph
 
 ```
-python scripts/studies.py one-on-the-other --master PICTURE --places a.json --other PICTURE2 --other-places b.json
+python scripts/studies.py one-on-the-other --master A --places a.json --other B --other-places b.json
 ```
 
 What each of these files is: `python scripts/studies.py one-on-the-other`, which prints the card, and
-which animals it was made of so far.
+which animals it was made of so far. It needs a dark ground round the animal, or `--outline`. Was the
+camera level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
@@ -21,9 +22,9 @@ Numbers that you may change, each as `--name=value`:
 
 ## How it tests itself
 
-Each named place is left out in turn, with those close by, and foretold from the rest: `a place left out
-is foretold within percent of the body`. A few per cent say that the bend is real between the places;
-much more says that a place was named wrongly in one of the two files.
+Each named place is left out in turn, with those close by, and predicted from the rest: `a place left
+out is foretold within percent of the body`. A few per cent say that the bend is real between the
+places; much more says that a place was named wrongly in one of the two files.
 
 ## Where it is weak
 

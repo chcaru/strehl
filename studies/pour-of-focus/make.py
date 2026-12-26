@@ -11,7 +11,7 @@ import numpy as np                                                              
 
 G = kit.given(__file__, x=0, y=0, from_x=0, from_y=0, side=800, blur=0., lens_at='last')
 W = kit.Planes(G.planes, G.turn, G.master, least=40)
-B, (i0, j0) = kit.block(W, G.side, (G.x, G.y) if G.x else None)
+B, (i0, j0) = kit.block(W, G.side, (G.x, G.y))
 K, H, V, _ = B.shape
 z, c = kit.focus(B)
 D = kit.dense(z, c)
@@ -26,7 +26,7 @@ Z = cv2.resize(kit.soft(D, 3), (V // q, H // q), interpolation=cv2.INTER_AREA)
 lit = cv2.resize(kit.soft(kit.level(W.whole[i0:i0 + H, j0:j0 + V]), 5), (V // q, H // q), interpolation=cv2.INTER_AREA)
 slow = 1 + 6 * np.exp(-lit / (2.5 * np.percentile(lit, 8) + .02 * lit.max()))    # it does not run over the ground
 x0, y0 = W.w.where(2 * i0, 2 * j0)
-if G.from_x:
+if G.from_x or G.from_y:
     s = (G.from_y - y0) // 2 // q, (G.from_x - x0) // 2 // q
     if not (0 <= s[0] < Z.shape[0] and 0 <= s[1] < Z.shape[1]):
         kit.lacks('the place to pour from does not lie in the square that was opened')

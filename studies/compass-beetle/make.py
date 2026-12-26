@@ -9,10 +9,10 @@ import cv2                                                                      
 import numpy as np                                                                      # noqa: E402
 from grooves import grooves, seen                                                       # noqa: E402
 
-G = kit.given(__file__, arcs=170, deepest=24.)
+G = kit.given(__file__, arcs=170, deepest=24., lens_at='last')
 P = kit.picture(G.master, G.turn, px=2400)
 A = kit.animal(P, G.outline)
-D = kit.height(*kit.depth(G.depth, G.turn, P), A, A.shape)
+D = kit.nearer(kit.height(*kit.depth(G.depth, G.turn, P), A, A.shape), G.lens_at)
 y0, y1, x0, x1 = kit.box(A, 0)
 V, A, D = P.light[y0:y1, x0:x1], A[y0:y1, x0:x1], D[y0:y1, x0:x1]
 mm = min(168 / V.shape[0], 118 / V.shape[1])                                   # a pixel on the paper: arcs reach far past the animal
@@ -33,7 +33,7 @@ if G.places:                                                                   #
             q.append(walk(line / P.step - (x0, y0), 14))
 else:                                                                          # without them: the strongest lights inside
     L = kit.soft(kit.level(V), 6) * (cv2.erode(solid, np.ones((41, 41), np.uint8)) > 0)
-    for _ in range(int(G.arcs * .3)):
+    for _ in range(G.arcs - len(q[0])):
         i, j = np.unravel_index(L.argmax(), L.shape)
         if L[i, j] <= 0:
             break
@@ -48,8 +48,6 @@ inside = cv2.erode(solid, np.ones((3, 3), np.uint8)).astype(np.float32)
 w = kit.soft(inside, r)
 z = (kit.soft(D * inside, r) / np.maximum(w, 1e-3))[tuple(np.clip(np.round(q[:, ::-1]).astype(int), 0, np.array(D.shape) - 1).T)]
 near, far = np.percentile(D[A > .9], [99.8, .2])
-if D[A > .9].mean() < (near + far) / 2 - .2 * (near - far):
-    near, far = far, near
 deep = 8 + G.deepest * np.clip((near - z) / (near - far), 0, 1)
 points = np.c_[(q[:, 0] - V.shape[1] / 2) * mm, (V.shape[0] / 2 - q[:, 1]) * mm, deep]
 lines = grooves(points)

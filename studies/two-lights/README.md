@@ -13,7 +13,8 @@ python scripts/studies.py two-lights --master PLAIN --crossed CROSSED
 ```
 
 What each of these files is: `python scripts/studies.py two-lights`, which prints the card, and which
-animals it was made of so far.
+animals it was made of so far. It needs a dark ground round the animal, or `--outline`. Was the camera
+level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 

@@ -7,10 +7,10 @@ import kit                                                                      
 import cv2                                                                              # noqa: E402
 import numpy as np                                                                      # noqa: E402
 
-G = kit.given(__file__, slices=7, turned=48., tilt=8., apart=.42)
+G = kit.given(__file__, slices=7, turned=48., tilt=8., apart=.42, lens_at='last')
 P = kit.picture(G.master, G.turn, px=2400)
 A = kit.animal(P, G.outline)
-D = kit.height(*kit.depth(G.depth, G.turn, P), A, A.shape)
+D = kit.nearer(kit.height(*kit.depth(G.depth, G.turn, P), A, A.shape), G.lens_at)
 y0, y1, x0, x1 = kit.box(A)
 V, A, D = P.light[y0:y1, x0:x1], A[y0:y1, x0:x1], D[y0:y1, x0:x1]
 low, high = np.percentile(D[A > .5], [1, 99])
@@ -50,11 +50,11 @@ for i in range(G.slices):
     rows.append((corner + corner[:1], kit.HAIR, 1))
     x, y = corner[3]
     shown += [(x + 8, y + 44, str(i + 1), 30, kit.INK, 'ls'),
-              (x + 8, y + 74, f'planes {max(cuts[i], low):.0f} to {min(cuts[i + 1], high):.0f}', 19, kit.DIM, 'ls')]
+              (x + 8, y + 74, f'planes {abs(max(cuts[i], low)):.0f} to {abs(min(cuts[i + 1], high)):.0f}', 19, kit.DIM, 'ls')]
     rows.append(([(x, y), (x, y + 46)], kit.HAIR, 1))
 page = kit.lines(kit.u8(np.clip(page, 0, 1)), rows)
 page = kit.words(page, shown + [(30, H - 22, 'one photograph, parted by the plane in which each place was sharp. the gaps are drawn, not measured',
                                  22, kit.DIM, 'ls')])
 file = kit.save(G, 'slices.jpg', page)
 kit.done(G, 'light from the photograph; moved, each slice onto a pane of its own; the gaps are drawn', file, slices=G.slices,
-         planes_from=float(low), planes_to=float(high))
+         planes_from=float(abs(low)), planes_to=float(abs(high)))

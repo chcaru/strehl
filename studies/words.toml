@@ -7,11 +7,11 @@ gives = "any merge of Strehl writes a master, and Develop exports a finished pic
 
 [depth]
 what = "its depth map, which lies beside the master as result.depth.tif"
-gives = "a merge writes it with --depth, on the same planes: render the photograph once more with that"
+gives = "the desktop and the bench ask every merge for it; from the command line, render once more with STREHL_DEPTH_MAP=on set"
 
 [planes]
-what = "a kept window: every plane of one place"
-gives = "window(folder, at=(x, y)) of the bench keeps one, while the shots are there"
+what = "the folder of a kept window: every plane of one place, from a stack with four shots a plane (pixel shift)"
+gives = "w = window(folder, at=(x, y)) of the bench keeps one while the shots are there, and w.folder names it"
 
 [crossed]
 what = "a second pass of the same pose under crossed light, merged"

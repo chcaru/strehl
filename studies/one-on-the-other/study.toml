@@ -1,19 +1,34 @@
 answers = "One animal in the shape of another, and the grid that says how the two bodies differ."
 also = ["morph", "shape", "growth", "compare", "transformation", "two species"]
 kind = "study"
+station = "picture"
+unsure = "One animal a kind is no measure of the kind. Between the named places the bend is a guess, the smoothest one."
+licence = "MIT OR Apache-2.0"
 shows = "The skin of one beetle on the outline of another; over it a grid that was square, bent by the difference."
 leaves_as = "a still"
-station = "picture"
-licence = "MIT OR Apache-2.0"
-rights = "The preview shows the owner's photograph of Cyphogastra and of the green scarab. The program is free, the picture is his."
-unsure = "One animal a kind is no measure of the kind. Between the named places the bend is a guess, the smoothest one."
+rights = "The preview shows the owner's photographs of Cyphogastra and the green scarab. The program is free, the picture is his."
 
 [from]
 file = "experiments/agent-toolbox-4/wild-form.md"
 author = "own agent"
 first = "Cyphogastra"
 
+[cost]
+memory = "0.86 GB"
+
 [needs]
 files = ["master", "places", "other", "other-places"]
 helps = ["outline"]
 dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.86
+text = "f8be99b7bddfa93a"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 0.82
+text = "f8be99b7bddfa93a"

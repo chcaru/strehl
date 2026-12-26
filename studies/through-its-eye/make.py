@@ -15,7 +15,7 @@ y0, y1, x0, x1 = kit.box(A, .08)
 V = P.light[y0:y1, x0:x1] * A[y0:y1, x0:x1, None]
 V = V * min(6., .8 / max(float(np.percentile(kit.level(V)[A[y0:y1, x0:x1] > .8], 96)), 1e-3))
 h, w = V.shape[:2]
-body = float(np.ptp(np.flatnonzero((A > .5).any(1)))) * .92
+body = kit.length(A)
 
 
 def eye(away_mm):
@@ -38,7 +38,7 @@ def eye(away_mm):
 H, views, text, x = 1000, [], [], 0
 for away in (12.5 * G.long_mm, 5 * G.long_mm, 2 * G.long_mm):
     im, n = eye(away)
-    views.append((kit.fit(im, h=H), f'{away / 10:.0f} cm away', f'{n:.0f} facets from end to end'))
+    views.append((kit.fit(im, h=H), f'{away / 10:.0f} cm away', f'{n:.0f} facets along the body'))
 views.append((kit.fit(kit.u8(np.clip(V, 0, 1)), h=H), 'the photograph', 'a person with a lens'))
 page = kit.strip([v[0] for v in views], 20)
 out = np.zeros((H + 200, page.shape[1], 3), np.uint8)
@@ -48,4 +48,4 @@ for im, a, b in views:
     x += im.shape[1] + 20
 text.append((10, H + 158, f'an eye whose facets lie {G.degrees:g} degrees apart, and an animal of {G.long_mm:g} mm. computed: sharpness only, the colours are a person\'s', 26, kit.DIM, 'ls'))
 file = kit.save(G, 'through-its-eye.jpg', kit.words(out, text))
-kit.done(G, f'computed from the photograph; {G.degrees:g} degrees between facets and {G.long_mm:g} mm of length were given, not measured here', file)
+kit.done(G, f'computed from the photograph; {G.degrees:g} degrees between facets and {G.long_mm:g} mm of length were given, not measured here', file, body_px=float(body))

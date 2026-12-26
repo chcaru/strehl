@@ -15,7 +15,9 @@ python scripts/studies.py bent-mirrors --planes WINDOW --master MASTER
 ```
 
 What each of these files is: `python scripts/studies.py bent-mirrors`, which prints the card, and which
-animals it was made of so far.
+animals it was made of so far. WINDOW is the folder of a kept window, of a stack with four shots a
+plane. Without a master of the merge the colours are borrowed from another camera, and `colours` says
+so. Was the camera level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 

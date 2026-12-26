@@ -14,13 +14,16 @@ python scripts/studies.py cut-in-light --master PICTURE --depth DEPTH
 ```
 
 What each of these files is: `python scripts/studies.py cut-in-light`, which prints the card, and which
-animals it was made of so far.
+animals it was made of so far. It needs a dark ground round the animal, or `--outline`. Was the camera
+level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
 - `points`: about how many grooves
 - `sheet_high`: the height of the sheet in mm
-- `deepest`: how far behind the sheet the farthest place hangs, in mm; set by eye
+- `deepest`: how deep the animal is behind the sheet, from its nearest place to its farthest, in mm, set
+  by eye; the nearest hangs 6 mm behind
+- `lens_at`: 'first' when the first plane is the one nearest to the lens
 - `film`: False leaves the film out
 
 ## How it tests itself
@@ -31,8 +34,9 @@ slope` must be near 0, or the test would pass anything.
 
 ## Where it is weak
 
-No sheet was ever cut. `grooves.svg` is for a drag engraver or a cutter, and every machine wants a trial
-first. The depth is stretched to `deepest`: the stack has no measured scale.
+The test cannot see an animal that is turned inside out: if the far parts come forward, `lens_at` is the
+other one. No sheet was ever cut. `grooves.svg` is for a drag engraver or a cutter, and every machine
+wants a trial first. The depth is stretched to `deepest`: the stack has no measured scale.
 
 ## Where it comes from
 

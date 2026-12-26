@@ -8,7 +8,7 @@ of every animal of a collection, one by one.
 ```
 python scripts/studies.py                                     all of them, a line each
 python scripts/studies.py "a beetle as a night sky"           the nearest, in your own words
-python scripts/studies.py star-chart                          its card: what one sees, what it needs, on whom it ran
+python scripts/studies.py star-chart   its card: what it shows and needs, on whom it ran
 python scripts/studies.py star-chart --master my-beetle.tif   made of your photograph
 ```
 
@@ -19,8 +19,9 @@ the files from a photograph that `stack(...)` opened. The search of the shelf fi
 
 ## Open on mine
 
-The files go in by their words, and `words.toml` says what each word is and how a photograph comes by
-it. The study writes into a new folder: `--out`, or one in `BENCH_STORE`. It never writes over a file.
+Each file goes in under its name, such as `--master`, and `words.toml` says what each name means and how
+a photograph comes by it. The study writes into a new folder: `--out`, or one in `BENCH_STORE`. It never
+writes over a file.
 
 - **It was made.** The call names the files, the line that has to stand under the picture (what was
   captured, what was computed, what was drawn), and what the program measured of itself.
@@ -28,13 +29,22 @@ it. The study writes into a new folder: `--out`, or one in `BENCH_STORE`. It nev
   A crossed pass can only be captured; a depth map is one more render away. That answer is a result too.
 
 **Memory.** The card says the most that its runs held. The call refuses when this PC has not that much
-and 8 GB more, and ends the program should it pass 6 GB. A program reads a master in strips, never
-whole.
+and 8 GB more, and ends the program should it pass 6 GB: "was not made" and the number 4 say that, and
+later it may work. A master is read in strips. A JPEG, a PNG or a packed TIFF has to be unpacked whole.
 
 **Trust.** A study is a program, and a stranger's program can do whatever you can. What this house wrote
 runs, as long as its text is the one in `own.txt`. Any other waits: read its `make.py`, ask your person
 "Trust the author?", and write down their answer in their own words: `python scripts/studies.py --trust
-FOLDER "what they said"`. It holds for that text on that PC.
+FOLDER "what they said"`. It holds for that text on that PC. A study from elsewhere runs as a copy of
+its own files alone, with this house's `kit.py`.
+
+**Which way up.** A finished picture is taken as it lies. A file of the merge (a master, its depth map,
+a kept window) lies as the sensor did: the study turns it once to the left, for a camera that lay on its
+side. For a level camera add `--turn 0`. A study that uses height also asks which end of the stack was
+nearest to the lens: the last plane, unless `--lens_at=first` says otherwise.
+
+**The ground.** Most studies look for the animal by themselves, and that needs a dark ground. On a light
+one give `--outline`: a picture of the same size that is white where the animal is.
 
 ## The studies
 
@@ -43,6 +53,30 @@ looked at the result and would keep it. *Tied to its animal* says that nobody ha
 second one.
 
 <!-- the table: python scripts/studies.py --write -->
+| Study | What it answers | It takes | Made of |
+| --- | --- | --- | --- |
+| [rooms](rooms/README.md) | Many pictures found inside one: small frames of one animal, hung like a room of paintings. | master | carries over: 4 subjects: green scarab, Cyphogastra, black jewel beetle, dragonfly |
+| [slices-by-height](slices-by-height/README.md) | The animal pulled apart into slices by height, like panes of glass one behind the other. | master, depth | carries over: 4 subjects: Cyphogastra, black jewel beetle, green scarab, dragonfly |
+| [star-chart](star-chart/README.md) | The glints of a beetle as a chart of stars: each at its place, as large as it is bright, in its own colour. | master | carries over: 4 subjects: Cyphogastra, green scarab, black jewel beetle, dragonfly |
+| [cut-in-light](cut-in-light/README.md) | The animal cut into a black sheet as thousands of grooves: under one lamp it hangs behind the sheet, at its depth. | master, depth | carries over: 3 subjects: Cyphogastra, black jewel beetle, green scarab |
+| [silver-under-ink](silver-under-ink/README.md) | A print that turns with the hand: silver under the glints, ink over all, and each glint fires at its own tilt. | master | carries over: 3 subjects: dragonfly, green scarab, black jewel beetle |
+| [stack-of-lines](stack-of-lines/README.md) | The whole stack as lines: each line is one position of the focus, filled with the photograph. | master, depth | carries over: 3 subjects: Cyphogastra, black jewel beetle, green scarab |
+| [through-its-eye](through-its-eye/README.md) | One animal as its own kind would see it: in the few hundred points of a compound eye. | master | carries over: 3 subjects: black jewel beetle, green scarab, Cyphogastra |
+| [compass-beetle](compass-beetle/README.md) | A beetle for one evening: a sheet of A4, a hand compass and a lamp, and it floats behind black acrylic. | master, depth | carries over: 2 subjects: Cyphogastra, green scarab |
+| [labelled-plate](labelled-plate/README.md) | A plate as in an old book: the animal large, its parts named at the sides, hairlines that never cross. | master, places | carries over: 2 subjects: Cyphogastra, green scarab |
+| [light-cut-open](light-cut-open/README.md) | The light itself, cut open from the side: every glint is a beam that narrows, crosses and spreads again. | planes | carries over: 2 subjects: green scarab, black jewel beetle |
+| [one-on-the-other](one-on-the-other/README.md) | One animal in the shape of another, and the grid that says how the two bodies differ. | master, places, other, other-places | carries over: 2 subjects: Cyphogastra, green scarab |
+| [portrait-of-the-lens](portrait-of-the-lens/README.md) | The lens draws itself: many glints out of focus, laid on each other, are a picture of its opening. | planes | carries over: 2 subjects: black jewel beetle, green scarab |
+| [pour-of-focus](pour-of-focus/README.md) | Sharpness poured over the animal like water: it starts at one place and runs over the skin to every limb. | planes | carries over: 2 subjects: green scarab, black jewel beetle |
+| [still-that-shivers](still-that-shivers/README.md) | A still that shivers: merges that are all as likely as the photograph, one after the other, and its error bars. | planes | carries over: 2 subjects: black jewel beetle, green scarab |
+| [taken-apart](taken-apart/README.md) | The animal taken apart like a watch: every limb drawn out from the body, with a hairline back to its place. | master | carries over: 2 subjects: green scarab, Cyphogastra |
+| [two-eyes](two-eyes/README.md) | Two views from inside one lens: a pair for crossed eyes, a red and cyan picture, a film that sways. | planes | carries over: 2 subjects: green scarab, black jewel beetle |
+| [bent-mirrors](bent-mirrors/README.md) | Each pit of a shell is a bent mirror: its glint is a line through focus, and then a line at right angles. | planes | tied to its animal: black jewel beetle |
+| [finger-page](finger-page/README.md) | A page that is answered with a finger: it paints which of two captured lights rules where. | master, crossed | tied to its animal: Cyphogastra |
+| [ink-and-varnish](ink-and-varnish/README.md) | Two plates for a print whose glints are real: the body in ink, the shine alone in clear varnish. | master, crossed | tied to its animal: Cyphogastra |
+| [the-making](the-making/README.md) | How the picture was made: its versions as panes of glass, one behind the other, each with what it changed. | versions | tied to its animal: Cyphogastra |
+| [two-lights](two-lights/README.md) | Turn the polariser after the capture: from mirror light alone, through the photograph, to matte light alone. | master, crossed | tied to its animal: Cyphogastra |
+
 <!-- the end of the table -->
 
 ## The form

@@ -662,7 +662,7 @@ def _near(things, words):
     for k, (total, gain, harm) in got.items():
         things[k].worse = harm > gain and k in shown
         things[k].accused = '' if harm <= gain or k in shown else 'by one' if k in who else 'by its card'
-        things[k].shared = shared.get(k, [])
+        things[k].shared, things[k].close = shared.get(k, []), total
         out.append((-total, k))
     out = [things[k] for _, k in sorted(out)]
     first = next((e for e in out if not e.worse and not e.accused), None)      # the words of a harm never put a tool first
@@ -686,8 +686,9 @@ def shelf_search(words, kind=None, n=3):
     """What `shelf(words)` prints, as a list: the nearest tools and studies, then those of them that did the harm, then the
     two nearest switches."""
     near = _near(_things(kind), words) if kind != 'switch' else []
-    if kind == 'study':                                    # of the nearest, those first that were made of the most animals
-        near = sorted(near[:n], key=lambda e: -e.carries) + near[n:]
+    if kind == 'study' and near:                           # of those about as near, first the one made of the most animals
+        top = max(e.close for e in near)
+        near.sort(key=lambda e: (e.worse, int(6 * (1 - e.close / max(top, 1e-9))), -e.carries))
     out = [e for e in near if not e.worse][:n] + [e for e in near[:n] if e.worse]
     if kind in (None, 'switch'):
         out += _near(switches(), words)[:n if kind else 2]

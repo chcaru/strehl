@@ -14,7 +14,9 @@ python scripts/studies.py still-that-shivers --planes WINDOW --master MASTER
 ```
 
 What each of these files is: `python scripts/studies.py still-that-shivers`, which prints the card, and
-which animals it was made of so far.
+which animals it was made of so far. WINDOW is the folder of a kept window, of a stack with four shots a
+plane. Without a master of the merge the colours are borrowed from another camera, and `colours` says
+so. Was the camera level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
@@ -32,7 +34,8 @@ engine's own at 99 % of the pixels. Over half a step the study refuses to speak.
 ## Where it is weak
 
 It knows the noise of the sensor and nothing else: no error of placement, and not that another draw
-might have chosen another plane. It takes the most memory of all studies.
+might have chosen another plane. It takes the most memory of all studies and by far the longest: each
+draw merges the whole window once.
 
 ## Where it comes from
 

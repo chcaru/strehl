@@ -9,7 +9,7 @@ import kit                                                                      
 import cv2                                                                              # noqa: E402
 import numpy as np                                                                      # noqa: E402
 
-G = kit.given(__file__, draws=8, x=0, y=0, side=260, zoom=4)
+G = kit.given(__file__, draws=6, x=0, y=0, side=260, zoom=4)
 W = kit.Planes(G.planes, G.turn, G.master, least=8)
 import bench.replay as _                                                                # noqa: E402,F401
 from bench import NotTold, Window                                                               # noqa: E402
@@ -55,7 +55,7 @@ lv = np.maximum(kit.soft(still[..., 1], 1), 1)
 share = 100 * error / lv
 n = min(G.side, *w.shape)
 H, V = w.shape
-if G.x:
+if G.x or G.y:
     x0, y0 = w.where(0, 0)
     i, j = int(np.clip(G.y - y0 - n / 2, 0, H - n)), int(np.clip(G.x - x0 - n / 2, 0, V - n))
 else:                                                                          # dark skin beside something bright: where it trembles

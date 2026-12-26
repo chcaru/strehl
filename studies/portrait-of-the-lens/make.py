@@ -11,7 +11,7 @@ import numpy as np                                                              
 
 G = kit.given(__file__, x=0, y=0, side=900, far=24, lens_at='last')
 W = kit.Planes(G.planes, G.turn, G.master, least=60)
-B, (i0, j0) = kit.block(W, G.side, (G.x, G.y) if G.x else None)
+B, (i0, j0) = kit.block(W, G.side, (G.x, G.y))
 if G.lens_at != 'last':
     B = B[::-1]
 K = len(B)
@@ -48,7 +48,7 @@ have = [j for j in js if all_[j] is not None]
 reach = int(min(-have[0], have[-1])) if have else 0
 if reach < 8:
     kit.lacks(f'it needs glints that are followed 8 planes to both sides of focus, and here it is {max(reach, 0)}')
-agree, lean = [], []
+agree, lean, grows = [], [], kit.disc(B)
 for j in (-reach, reach):
     p, q = (laid(j, some[o::2]) for o in (0, 1))
     if p is not None and q is not None:
@@ -93,5 +93,5 @@ def through():
 
 files.append(kit.film(G, 'through-focus', through()))
 kit.done(G, 'captured light, the middle of many glints; no lens was modelled', *files, glints=len(some), planes_each_side=reach,
-         halves_agree=float(np.mean(agree)) if agree else 0., disc_grows_pixels_a_plane=kit.disc(B),
+         halves_agree=float(np.mean(agree)) if agree else 0., disc_grows_pixels_a_plane=grows,
          leaning_before_and_behind=[round(float(v), 3) for v in lean])

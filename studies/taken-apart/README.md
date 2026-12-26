@@ -12,7 +12,8 @@ python scripts/studies.py taken-apart --master PICTURE
 ```
 
 What each of these files is: `python scripts/studies.py taken-apart`, which prints the card, and which
-animals it was made of so far.
+animals it was made of so far. It needs a dark ground round the animal, or `--outline`. Was the camera
+level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
@@ -29,7 +30,8 @@ twice. It is 0 by the way it is built, and measured all the same.
 
 With `--places` the parts are outlines of three corners or more that somebody typed, as {"left_wing":
 [[x, y], [x, y], [x, y]]}. Without them a rule parts what is thin from what is thick; it cuts near the
-body and knows no joint. What lies under another part is not there: a hole stays a hole.
+body and knows no joint. What lies under another part is not there: a hole stays a hole. `parts that
+found no free place` counts those that had to be laid over another.
 
 ## Where it comes from
 

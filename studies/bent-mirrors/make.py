@@ -11,7 +11,7 @@ import numpy as np                                                              
 
 G = kit.given(__file__, x=0, y=0, side=900, film=True)
 W = kit.Planes(G.planes, G.turn, G.master, least=40)
-B, (i0, j0) = kit.block(W, G.side, (G.x, G.y) if G.x else None)
+B, (i0, j0) = kit.block(W, G.side, (G.x, G.y))
 K, H, V, _ = B.shape
 r, R, span = kit.disc(B), 22, 14
 di, dj = np.mgrid[-R:R + 1, -R:R + 1].astype(np.float32)

@@ -29,7 +29,8 @@ import numpy as np                                                              
 cv2.setNumThreads(4)
 SCRIPTS = pathlib.Path(__file__).resolve().parents[1] / 'scripts'
 MOST, LEAST = 6., 8.                                  # GB: what a program may hold, and what must stay free on the PC
-LACKS = 3                                             # the number a program ends with when the photograph lacks something
+LACKS, LATER = 3, 4                                   # what a program ends with: the photograph lacks something, this PC lacks the memory
+NOTES = {}                                            # what this file found on the way and `done` has to say
 INK, DIM, HAIR, AMBER = (230, 226, 214), (150, 148, 142), (96, 95, 92), (232, 156, 44)
 # Camera to screen for a kept window without its master: fitted on one beetle, on the one camera this was made with.
 CAMERA = np.array([[2.0375e-4, -5.3227e-5, -3.242e-5], [-2.6789e-5, 1.3970e-4, -2.3916e-5], [-3.4526e-5, -9.4305e-5, 2.8784e-4]],
@@ -74,7 +75,10 @@ def given(file, words=None, **numbers):
         kind = {'type': type(value)} if not isinstance(value, bool) else {'type': lambda s: s.lower() in ('1', 'true', 'yes')}
         p.add_argument('--' + name.replace('_', '-'), default=value, help=f'{value!r} if nothing is said', **kind)
     G = p.parse_args(words)
+    if getattr(G, 'lens_at', 'last') not in ('first', 'last'):
+        p.error("--lens-at is first or last: which plane of the stack is the one nearest to the lens?")
     G.card, G.name = c, pathlib.Path(file).resolve().parent.name
+    NOTES['outline'] = 'outline' in vars(G)
     G.out = pathlib.Path(G.out)
     G.out.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=_guard, daemon=True).start()
@@ -94,9 +98,9 @@ def _guard():
     while True:
         held, free = _held()[0], psutil.virtual_memory().available / 2 ** 30
         if held > MOST or free < LEAST and held > 1:
-            print(f'LACKS: it needs more memory than this PC can give now: it held {held:.1f} GB, and {free:.1f} GB were free. '
+            print(f'LATER: it needs more memory than this PC can give now: it held {held:.1f} GB, and {free:.1f} GB were free. '
                   'A smaller window or a smaller side takes less', flush=True)
-            os._exit(LACKS)
+            os._exit(LATER)
         time.sleep(.25)
 
 
@@ -213,8 +217,9 @@ def _toned(light, whole):
     return v * (1 - np.exp(-n)) / np.maximum(n, 1e-6)
 
 
-def animal(P, outline=None):
+def animal(P, outline=None, what='the animal'):
     """Where the animal is, 0 to 1, for a picture on a dark ground; or `outline`, a file that is white there."""
+    way = ', or --outline' if NOTES.get('outline') and what == 'the animal' else ''
     h, w = P.light.shape[:2]
     if outline:
         a = np.asarray(_grey(outline), np.float32)
@@ -223,7 +228,7 @@ def animal(P, outline=None):
     rim = np.concatenate([v[:h // 60].ravel(), v[-(h // 60):].ravel(), v[:, :w // 60].ravel(), v[:, -(w // 60):].ravel()])
     dark = float(np.percentile(rim, 60))
     if dark > .2:
-        lacks('it needs a dark ground round the animal, or --outline: here the rim of the picture is light')
+        lacks(f'it needs a dark ground round {what}{way}: here the rim of the picture is light')
     from scipy import ndimage
     r = max(1., min(h, w) / 900)
     grain = soft(np.abs(v - soft(v, 2 * r)), 6 * r)                          # a haze on the ground has light and no detail
@@ -232,12 +237,12 @@ def animal(P, outline=None):
     m = ndimage.binary_fill_holes(m)
     lab, n = ndimage.label(m)
     if not n:
-        lacks('it needs an animal on a dark ground: nothing here is brighter than the rim of the picture')
+        lacks(f'it needs {what} on a dark ground{way}: nothing here is brighter than the rim of the picture')
     count = np.bincount(lab.ravel())[1:]
     keep = np.flatnonzero(count > .02 * count.max()) + 1                    # legs that a dark joint parts from the body stay
     m = np.isin(lab, keep)
     if not .02 < m.mean() < .92:
-        lacks(f'it needs an animal on a dark ground: what is brighter than the ground fills {100 * m.mean():.0f} % here')
+        lacks(f'it needs {what} on a dark ground{way}: what is brighter than the ground fills {100 * m.mean():.0f} % here')
     return soft(m, r)
 
 
@@ -312,8 +317,8 @@ def depth(file, turn, P=None):
     if P is not None:
         cell = P.size[0] / d.shape[1], P.size[1] / d.shape[0]
         if abs(cell[0] / cell[1] - 1) > .02 or abs(cell[0] - round(cell[0])) > .1:
-            lacks('its depth map does not lie on this picture: the picture was cropped or turned after the merge. It wants the '
-                  'master itself, or a finished picture of the whole frame')
+            lacks(f'its depth map does not lie on this picture. Either the picture was cropped after the merge: then it wants the master itself, '
+                  f'or a finished picture of the whole frame. Or the camera was held another way than turn={turn} says: turn=0 is a level one')
     return np.nan_to_num(d), np.nan_to_num(c)
 
 
@@ -343,6 +348,21 @@ def height(d, c, mask, shape, rough=1.6):
     return soft(D, .75 * shape[1] / d.shape[1])
 
 
+def nearer(D, lens_at):
+    """The plane of focus counted so that more is nearer to the lens. Plane 0 is the first of the stack; `lens_at` says which end is near."""
+    return D if lens_at == 'last' else -D
+
+
+def length(mask, thin=.35):
+    """(the length of the animal's body in pixels, however it lies): what is thin, as legs and feelers, does not count."""
+    s = 900 / max(mask.shape)
+    small = np.pad((cv2.resize(np.asarray(mask, np.float32), None, fx=s, fy=s, interpolation=cv2.INTER_AREA) > .5).astype(np.uint8), 2)
+    r = thin * float(cv2.distanceTransform(small, cv2.DIST_L2, 5).max())
+    thick = cv2.distanceTransform((cv2.distanceTransform(small, cv2.DIST_L2, 5) <= r).astype(np.uint8), cv2.DIST_L2, 5) <= r
+    ys, xs = np.nonzero(thick & (small > 0))
+    return max(cv2.minAreaRect(np.c_[xs, ys].astype(np.float32))[1]) / s
+
+
 def places(file, names, what='places'):
     """The named places of this animal. A name that is missing is said, and never guessed."""
     if not file or not pathlib.Path(file).is_file():
@@ -370,6 +390,7 @@ class Planes:
             lacks(f'it needs {least} planes at least, and this window holds {len(self.numbers)}')
         self.merge = self._half(self.w.whole)
         self.shape = self.merge.shape[:2]
+        NOTES['numbers'] = {'colours': "borrowed from another camera's: no master of the merge was given"}
         self.camera = self._fit(master, turn) if master else CAMERA
         self.whole = self.seen(self.merge)
 
@@ -378,7 +399,7 @@ class Planes:
 
     def _half(self, a):
         if a.ndim == 2:
-            lacks('it needs three colours at each pixel, and this stack has one shot a plane')
+            lacks('it needs three colours at each pixel, and this stack has one shot a plane. A capture with pixel shift, four shots a plane, has them')
         h, w = a.shape[0] // 2 * 2, a.shape[1] // 2 * 2
         return cv2.resize(np.asarray(a[:h, :w], np.float32), (w // 2, h // 2), interpolation=cv2.INTER_AREA)
 
@@ -406,16 +427,19 @@ class Planes:
             got = np.linalg.lstsq(A * w[:, None], B * w[:, None], rcond=None)[0].T.astype(np.float32)
             off = np.abs(A @ got.T - B).max(1) / np.maximum(lit, 1e-6)
             w = (lit > np.percentile(lit, 30)) / np.maximum(lit, 1e-6) / np.maximum(off / .1, 1)
+        NOTES['numbers'] = {'colours': 'fitted to this master'}
         return got
 
 
 def block(W, side=900, at=None, planes=None):
     """Every plane of one square of a window, at half size, as one array of half floats [plane, i, j, colour] in sensor steps, and
-    the square's corner (i, j). `at` is its middle in the full picture; without it, where the window holds the most glints."""
+    the square's corner (i, j). `at` is its middle in the full picture, a 0 in it the middle of the window; without it, or with two of
+    them, where the window holds the most glints."""
     h, w = W.shape
     H, V = min(side, h), min(side, w)
-    if at:
+    if at and any(at):
         x0, y0 = W.w.where(0, 0)
+        at = at[0] or x0 + w, at[1] or y0 + h
         i, j = int((at[1] - y0) / 2 - H / 2), int((at[0] - x0) / 2 - V / 2)
         if not (-H / 2 < i < h - H / 2 and -V / 2 < j < w - V / 2):
             lacks(f'the place {at[0]:.0f}, {at[1]:.0f} is not in this window, which begins at {x0}, {y0} and is {2 * w} x {2 * h} pixels')
@@ -605,7 +629,7 @@ def strip(images, gap=6):
 def done(G, marks, *files, **numbers):
     """The end: which files were made, what a line under them has to say, and the numbers that were measured on the way."""
     made = {'study': G.name, 'files': [pathlib.Path(f).name for f in files], 'marks': marks,
-            'numbers': {k: v.item() if hasattr(v, 'item') else v for k, v in numbers.items()} | {'memory_gb': round(_held()[1], 2)}}
+            'numbers': {k: v.item() if hasattr(v, 'item') else v for k, v in numbers.items()} | NOTES.get('numbers', {}) | {'memory_gb': round(_held()[1], 2)}}
     new(G, 'made.json').write_text(json.dumps(made, indent=1), 'utf-8')
     print(f"{G.name}: made {', '.join(made['files'])} in {G.out}")
     print(f'  marks: {marks}')

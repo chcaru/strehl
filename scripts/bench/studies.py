@@ -15,6 +15,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -29,7 +30,7 @@ from .shelf import Refused, shelf as _search
 SH = sys.modules[__package__ + '.shelf']                    # the module: the package gives its name to the call
 CARD, PROGRAM, PAGE, PREVIEW = 'study.toml', 'make.py', 'README.md', 'preview.jpg'
 OWN = 'own.txt'                                             # which text of which study is the house's own
-LACKS = 3                                                   # what a program ends with when the photograph lacks something
+LACKS, LATER = 3, 4                                         # what a program ends with when the photograph lacks something, or the PC memory
 ONE, ALL, SIDE = 200_000, 3_000_000, 1600                   # bytes of a preview, of all previews, and its longer side
 SOURCE = ('.py', '.html', '.js', '.css', '.wgsl', '.toml', '.md')
 MOST, LEAST = 6., 8.                                        # GB: what one program may hold, and what must stay free on this PC
@@ -87,13 +88,16 @@ class Study:
         """The library that makes it faster where it is there: never needed."""
         return str(self.card.get('cost', {}).get('faster', ''))
 
+    def parts(self):
+        """The files that run, or that a program of it reads. Compiled ones are left out, and never read either."""
+        return sorted(f for f in self.folder.rglob('*') if f.is_file() and '__pycache__' not in f.relative_to(self.folder).parts
+                      and f.relative_to(self.folder).as_posix() not in (CARD, PAGE, PREVIEW))
+
     @property
     def text(self):
         """All that runs, or that a program of it reads: every file but the card, the page and the preview, one after the other."""
-        files = sorted(f for f in self.folder.rglob('*') if f.is_file() and '__pycache__' not in f.relative_to(self.folder).parts
-                       and f.relative_to(self.folder).as_posix() not in (CARD, PAGE, PREVIEW))
         return ''.join(f'--- {f.relative_to(self.folder).as_posix()}\n{f.read_bytes().decode("utf-8", "backslashreplace")}'
-                       for f in files).replace('\r\n', '\n')
+                       for f in self.parts()).replace('\r\n', '\n')
 
     @property
     def mark(self):
@@ -103,7 +107,8 @@ class Study:
     @property
     def ours(self):
         """Is this very text the house's own, or has the person said that its author is trusted?"""
-        return (self.name, self.mark) in own() or (self.author, self.mark) in trusted()
+        here = self.folder.is_relative_to(SH.ROOT.resolve())            # a copy that lies elsewhere has other neighbours
+        return here and (self.name, self.mark) in own() or (self.author, self.mark) in trusted()
 
     @property
     def preview(self):
@@ -125,6 +130,9 @@ class Study:
         for w in self.helps:
             say('may take', about(w))
         say('places', ', '.join(c.get('needs', {}).get('places', [])))
+        say('ground', 'the animal alone on a dark ground' if c.get('needs', {}).get('dark_ground') else '')
+        say('turn', 'turn=1 stands a merge upright whose camera lay on its side, and is taken when nothing is said; turn=0 for a level camera'
+            if {'master', 'planes', 'depth'} & {*self.needs} else '')
         say('ran on', '; '.join(f"{r.get('subject')} ({r.get('result', 'tried')}{': ' + claim(r['why']) if r.get('why') else ''})"
                                 for r in self.entry.rows) or 'nobody has said')
         say('so', self.state)
@@ -133,7 +141,9 @@ class Study:
         say('faster', f'with {claim(self.faster)}; it does not need it' if self.faster else '')
         say('its rights', claim(c.get('rights', '')))
         say('see', f'{_near(self.preview)}, then {_near(self.folder / PAGE)}')
-        say('on yours', f"studies({_called(self)!r}, {', '.join(_named(w) + '=...' for w in self.needs)}), or studies({_called(self)!r}, on=S)")
+        more = ''.join(f', {_named(w)}=...' for w in self.needs if w not in ('master', 'depth'))      # a photograph has the others itself
+        say('on yours', f"studies({_called(self)!r}, {', '.join(_named(w) + '=...' for w in self.needs)})"
+            + (f", or studies({_called(self)!r}, on=S{more})" if {'master', 'planes'} & {*self.needs} else ''))
         if not self.ours:
             say('it waits', _untrusted(self))
         return '\n'.join(rows)
@@ -158,11 +168,11 @@ def _wrapped(key, body):
 
 class Made:
     """What came of a study on one photograph. `made`: True, or False when the photograph lacks something, and then `lacks` says
-    what. `folder` and `files`: what was made; `marks`: the line that has to stand under it; `numbers`: what was measured,
+    what; `later` when only this PC lacks the memory just now. `folder` and `files`: what was made; `marks`: the line that has to stand under it; `numbers`: what was measured,
     `memory_gb` among them, the most that its program held."""
 
-    def __init__(self, study, lacks='', folder=None, said=''):
-        self.study, self.lacks, self.folder, self.said = study, lacks, folder, said
+    def __init__(self, study, lacks='', folder=None, said='', later=False):
+        self.study, self.lacks, self.folder, self.said, self.later = study, lacks, folder, said, later
         note = folder / 'made.json' if folder else None
         note = json.loads(note.read_text('utf-8')) if note and note.is_file() else {}
         self.made, self.memory = not lacks, note.get('numbers', {}).get('memory_gb')
@@ -174,7 +184,7 @@ class Made:
 
     def __repr__(self):
         if self.lacks:
-            return f'{self.study} cannot be made of this photograph: {self.lacks}'
+            return f"{self.study} {'was not made' if self.later else 'cannot be made of this photograph'}: {self.lacks}"
         rows = [f'{self.study}, in {self.folder}: ' + ', '.join(f.name for f in self.files)]
         rows += [f'  has to stand under it: {self.marks}'] if self.marks else []
         return '\n'.join(rows + [f"  {k.replace('_', ' ')}: {v}" for k, v in self.numbers.items()])
@@ -333,6 +343,12 @@ def _watch(p, over, most):
         return
 
 
+# The house's own kit is there before the program is: `import kit` finds that one, whatever lies beside a study from elsewhere.
+START = ('import sys, runpy, importlib, os; root, names, file = sys.argv[1:4]; sys.path.insert(0, root); '
+         '[importlib.import_module(n) for n in names.split(",")]; sys.path[:2] = [os.path.dirname(file)]; sys.argv = sys.argv[3:]; '
+         'runpy.run_path(file, run_name="__main__")')
+
+
 def run(s, given, out=None):
     """The program of a study on the files given: a `Made`."""
     import psutil
@@ -346,33 +362,44 @@ def run(s, given, out=None):
     free = psutil.virtual_memory().available / 2 ** 30
     need = s.memory or 2.                                  # one that was never measured is taken for a middling one
     if free < need + LEAST:
-        return Made(s.name, f'not now: it takes {need:g} GB of memory, {free:.1f} GB are free on this PC, and {LEAST:g} stay free '
-                            'for the rest. Try it again later')
-    out, line = _place(s, out), [sys.executable, '-B', str(s.folder / PROGRAM)]
-    takes = {*map(_named, s.needs + s.helps)}
+        return Made(s.name, f'it takes {need:g} GB of memory, {free:.1f} GB are free on this PC, and {LEAST:g} stay free '
+                            'for the rest. Try it again later', later=True)
+    out, home = _place(s, out), s.folder
+    line, takes = [], {*map(_named, s.needs + s.helps)}
     for k, v in given.items():
         if not re.fullmatch(r'[A-Za-z]\w*', k):
             raise Refused(f'{k!r} is no name of an argument')
-        some = [str(pathlib.Path(f).resolve()) if k in takes else str(f) for f in (v if isinstance(v, (list, tuple)) else [v])]
+        some = [str(pathlib.Path(f).resolve()) if k in takes or isinstance(f, (str, pathlib.Path)) and f and pathlib.Path(f).is_file()
+                else str(f) for f in (v if isinstance(v, (list, tuple)) else [v])]
         name = '--' + k.replace('_', '-')
         line += [name, *some] if len(some) > 1 else [f'{name}={some[0]}']
     out.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, 'PYTHONIOENCODING': 'utf-8',
+    apart = None if home.is_relative_to(SH.ROOT.resolve()) else out / '.program'
+    if apart:                                               # from elsewhere only what the mark covers runs, with no neighbour of its folder
+        home = apart / s.name
+        for f in [*s.parts(), *(s.folder / n for n in (CARD, PAGE) if (s.folder / n).is_file())]:
+            to = home / f.relative_to(s.folder)
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, to)
+    env = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONPYCACHEPREFIX': str(out / '.none'),       # compiled files lying about are not read
            'PYTHONPATH': os.pathsep.join([str(_root()), *filter(None, [os.environ.get('PYTHONPATH')])])}
     for k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
         env.setdefault(k, '4')                             # each thread of these keeps memory, even one that waits
     over, most = [], [0.]
-    p = subprocess.Popen([*line, f'--out={out}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=out,
+    shared = ','.join(sorted(f.stem for f in _root().glob('*.py')))
+    p = subprocess.Popen([sys.executable, '-B', '-c', START, str(_root()), shared, str(home / PROGRAM), *line, f'--out={out}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=out,
                          stdin=subprocess.DEVNULL)
     threading.Thread(target=_watch, args=(p, over, most), daemon=True).start()
     said = p.communicate()[0].decode('utf-8', 'replace').replace('\r\n', '\n')
-    lack = [row[len('LACKS: '):] for row in said.splitlines() if row.startswith('LACKS: ')]
+    if apart:
+        shutil.rmtree(apart, ignore_errors=True)
+    lack, later = ([row[len(w):] for row in said.splitlines() if row.startswith(w)] for w in ('LACKS: ', 'LATER: '))
     if p.returncode and not any(out.iterdir()):
         out.rmdir()
     if p.returncode == LACKS and lack:
         return Made(s.name, ' '.join(lack))
-    if over:
-        return Made(s.name, over[0])
+    if over or p.returncode == LATER and later:
+        return Made(s.name, (over or later)[0], later=True)
     if p.returncode:
         raise Refused(f'{s.name} ended with {p.returncode}. The end of what it said:\n' + '\n'.join(said.strip().splitlines()[-6:]))
     _note(s, out, most[0])

@@ -13,13 +13,15 @@ python scripts/studies.py stack-of-lines --master PICTURE --depth DEPTH
 ```
 
 What each of these files is: `python scripts/studies.py stack-of-lines`, which prints the card, and
-which animals it was made of so far.
+which animals it was made of so far. It needs a dark ground round the animal, or `--outline`. Was the
+camera level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
 - `high`: the height that is worked at, in pixels
 - `lines_at_most`: a deeper stack gets a line for every second plane, or third
 - `tilt, turned, lift`: how the standing view is seen, and how high it stands
+- `lens_at`: 'first' when the first plane is the one nearest to the lens
 
 ## How it tests itself
 

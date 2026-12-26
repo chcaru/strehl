@@ -8,9 +8,10 @@ import kit                                                                      
 import cv2                                                                              # noqa: E402
 import numpy as np                                                                      # noqa: E402
 
-G = kit.given(__file__, frames=11, side=1000)
+G = kit.given(__file__, frames=11, side=0)
 P = kit.picture(G.master, G.turn, px=1500)
 V, s = kit.encode(P.light), P.step
+G.side = G.side or min(1000, .16 * max(P.size))
 found = []
 if G.places:
     for name, p in kit.places(G.places, []).items():
@@ -43,7 +44,8 @@ else:
         seen.append((100 * L[y:y + h, x:x + w].mean(), part))
         found.append((str(len(found) + 1), (x * s, y * s, w * s, h * s)))
 if len(found) < 3:
-    kit.lacks('fewer than three places of this picture stand by themselves')
+    kit.lacks(f'it needs three frames at least, and its file of places names {len(found)}' if G.places else
+              'fewer than three places of this picture stand by themselves: a smaller side= finds more')
 W, gap, rows, row = 2400, 56, [], []
 for f in found:                                                                # hung in rows of one height, each row as wide as the wall
     row.append(f)

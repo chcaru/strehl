@@ -10,7 +10,7 @@ import numpy as np                                                              
 
 G = kit.given(__file__, x=0, y=0, side=860, lens_at='last', film=True)
 W = kit.Planes(G.planes, G.turn, G.master, least=40)
-B, (i0, j0) = kit.block(W, G.side, (G.x, G.y) if G.x else None)
+B, (i0, j0) = kit.block(W, G.side, (G.x, G.y))
 K, H, V, _ = B.shape
 whole = W.merge[i0:i0 + H, j0:j0 + V]
 ground = np.percentile(B[::4, ::8, ::8].astype(np.float32).reshape(-1, 3), 3, axis=0)
@@ -19,7 +19,7 @@ up = 1 if G.lens_at == 'last' else -1                                          #
 shine = kit.level(np.maximum(W.seen(whole), 0))
 row = int(np.argmax(np.sort(shine[60:-60], 1)[:, -V // 20:].mean(1))) + 60      # the richest line, unless a place was named
 if G.y:
-    row = H // 2
+    row = int(np.clip((G.y - W.w.where(2 * i0, 2 * j0)[1]) / 2, 2, H - 3))
 photo = kit.toned(W.seen(whole - ground), kit.exposure(W.seen(whole), 97, 1.4))
 gain = kit.exposure(W.seen(B[::6, row].astype(np.float32) - ground), 97, 1.1)
 

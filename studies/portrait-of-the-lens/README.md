@@ -13,7 +13,9 @@ python scripts/studies.py portrait-of-the-lens --planes WINDOW --master MASTER
 ```
 
 What each of these files is: `python scripts/studies.py portrait-of-the-lens`, which prints the card,
-and which animals it was made of so far.
+and which animals it was made of so far. WINDOW is the folder of a kept window, of a stack with four
+shots a plane. Without a master of the merge the colours are borrowed from another camera, and `colours`
+says so. Was the camera level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
@@ -24,8 +26,8 @@ Numbers that you may change, each as `--name=value`:
 
 ## How it tests itself
 
-The glints are parted into two halves by turns, each half gives a portrait of its own, and `halves
-agree` says how alike they are. Near 1 it is the lens; far below it is chance.
+Every second glint goes into one half and the others into the second. Each half gives a portrait of its
+own, and `halves agree` says how alike they are. Near 1 it is the lens; far below it is chance.
 
 ## Where it is weak
 

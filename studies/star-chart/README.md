@@ -12,12 +12,13 @@ python scripts/studies.py star-chart --master PICTURE
 ```
 
 What each of these files is: `python scripts/studies.py star-chart`, which prints the card, and which
-animals it was made of so far.
+animals it was made of so far. It needs a dark ground round the animal, or `--outline`. Was the camera
+level, and not on its side? Then add `--turn 0`.
 
 Numbers that you may change, each as `--name=value`:
 
 - `stars`: how many are drawn at the most, the brightest first
-- `outline_shown`: from 0 to 1: how much of the photograph shines through
+- `body`: from 0 to 1: how much of the photograph shines through
 
 ## How it tests itself
 
@@ -27,7 +28,8 @@ A star must be a peak of light that stands out of what lies round it, so a broad
 ## Where it is weak
 
 A finished picture has its brightest lights held under white, so the largest stars are nearer to each
-other than the real glints were. A master of the merge does better. An animal of matt skin is refused.
+other than the real glints were. A master of the merge is brought under white in the same way before it
+is counted. An animal of matt skin is refused.
 
 ## Where it comes from
 

@@ -1,19 +1,29 @@
 answers = "A page that is answered with a finger: it paints which of two captured lights rules where."
 also = ["touch", "paint", "phone", "interactive", "html", "brush"]
 kind = "study"
-shows = "The photograph on a telephone. A finger rubs the shine away or back, and the page gives a short text that repaints the full picture."
-leaves_as = "a page"
 station = "picture"
-licence = "MIT OR Apache-2.0"
-rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
 unsure = "The answer is a rough mask of 460 pixels: it guides a mix, and is no retouch."
+licence = "MIT OR Apache-2.0"
+shows = "The photograph on a telephone. A finger rubs the shine away or back, and the page gives a short text that repaints a large picture."
+leaves_as = "a page"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
 
 [from]
 file = "experiments/agent-toolbox-4/invent-outputs.md"
 author = "own agent"
 first = "Cyphogastra"
 
+[cost]
+memory = "1.55 GB"
+
 [needs]
 files = ["master", "crossed"]
-helps = []
+helps = ["outline"]
+dark_ground = true
 passes = ["plain", "crossed"]
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 1.55
+text = "874ac263aafe7aba"

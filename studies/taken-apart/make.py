@@ -35,15 +35,17 @@ else:
     small = cv2.morphologyEx(small, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     deep = cv2.distanceTransform(np.pad(small, 1), cv2.DIST_L2, 5)[1:-1, 1:-1]
     r = float(deep.max()) * G.thick
-    core = cv2.distanceTransform((cv2.distanceTransform(1 - (deep > r).astype(np.uint8), cv2.DIST_L2, 5) > r * 1.12).astype(np.uint8), cv2.DIST_L2, 5) == 0
+    off = cv2.distanceTransform(1 - (deep > r).astype(np.uint8), cv2.DIST_L2, 5)      # the thick places, and round them as far as they are thick
+    core = off <= r * 1.12
     n, limbs, stats, _ = cv2.connectedComponentsWithStats((small.astype(bool) & ~core).astype(np.uint8))
     least = .0012 * small.sum()
-    kept = [k for k in range(1, n) if stats[k, 4] > least and max(stats[k, 2:4]) > r * .8]
+    rim = cv2.dilate(core.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    kept = [k for k in range(1, n) if stats[k, 4] > least and max(stats[k, 2:4]) > max(r * .8, 1.6 * (rim & (limbs == k)).sum())]      # longer than its cut
     if len(kept) < 2:
         kit.lacks('nothing thin sticks out of this animal that a rule could part from its body: give it outlines with places=')
     big = cv2.resize(limbs, (W, H), interpolation=cv2.INTER_NEAREST)
-    grown = cv2.dilate(big.astype(np.float32), np.ones((2 * q + 3,) * 2)).astype(np.int32)      # the hairs of a limb go with it
-    grown = np.where(big > 0, big, np.where(cv2.resize(core.astype(np.uint8), (W, H), interpolation=cv2.INTER_NEAREST) > 0, 0, grown))
+    grown = cv2.dilate(big.astype(np.float32), np.ones((4 * q + 3,) * 2)).astype(np.int32)      # the hairs of a limb go with it
+    grown = np.where(cv2.resize(off, (W, H), interpolation=cv2.INTER_LINEAR) <= r * 1.12, 0, np.where(big > 0, big, grown))
     for k in kept:
         label[grown == k] = len(names)
         names.append(f'{len(names)}')
@@ -82,7 +84,7 @@ def lay(p, move, mark):
     return bool((at & cv2.dilate(m, grow)).any()) if not mark else True
 
 
-body['move'] = np.zeros(2)
+body['move'], tight = np.zeros(2), 0
 lay(body, body['move'], True)
 for p in parts:
     way = p['centre'] - body['centre']
@@ -90,6 +92,8 @@ for p in parts:
     for far in np.arange(.03, .9, .012) * size:
         if not lay(p, way * far, False):
             break
+    else:
+        tight += 1                                                             # nowhere free: it lies over another part
     p['move'] = way * far
     lay(p, p['move'], True)
 every = [body, *parts]
@@ -139,4 +143,4 @@ def moving():
 files.append(kit.film(G, 'taken-apart', moving()))
 there = sum(p['area'] for p in every)
 kit.done(G, 'light from one photograph, its parts moved; ' + ('cut along typed outlines' if G.places else 'cut by a rule, not at the joints'),
-         *files, parts=len(every), lost_percent=float(100 * abs(1 - there / solid.sum())))
+         *files, parts=len(every), parts_that_found_no_free_place=tight, lost_percent=float(100 * abs(1 - there / solid.sum())))

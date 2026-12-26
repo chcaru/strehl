@@ -8,12 +8,12 @@ import kit                                                                      
 import cv2                                                                              # noqa: E402
 import numpy as np                                                                      # noqa: E402
 
-G = kit.given(__file__, high=4400, lines_at_most=140, tilt=50., turned=50., lift=1.0)
+G = kit.given(__file__, high=4400, lines_at_most=140, tilt=50., turned=50., lift=1.0, lens_at='last')
 P = kit.picture(G.master, G.turn, px=G.high)
 A = kit.animal(P, G.outline)
 d, c = kit.depth(G.depth, G.turn, P)
 y0, y1, x0, x1 = kit.box(A)
-D = kit.height(d, c, A, A.shape, rough=2.2)[y0:y1, x0:x1]
+D = kit.nearer(kit.height(d, c, A, A.shape, rough=2.2), G.lens_at)[y0:y1, x0:x1]
 V, A = P.light[y0:y1, x0:x1], A[y0:y1, x0:x1]
 D = kit.soft(D, 3)
 low, high = np.percentile(D[A > .8], [.5, 99.5])
@@ -64,17 +64,22 @@ files.append(kit.save(G, 'lines-standing.jpg', page(kit.trim(view * 1.5), 'the s
                                                     'lines and view are computed. the height is set by eye: no scale was measured')))
 
 # The middle of every line as one path, for a machine.
-from skimage import measure                                                            # noqa: E402
-S, F = 300 / D.shape[0], np.where(A > .4, D, np.nan)[::2, ::2]
+S, F, on = 300 / D.shape[0], D[::2, ::2], cv2.erode((A[::2, ::2] > .4).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+fy, fx = np.gradient(F)
 paths, metres = [], 0.
 for k in ks:
     d_ = ''
-    for q in measure.find_contours(F, k):
-        long = np.hypot(*np.diff(q, axis=0).T).sum() * 2 * S
-        if long > 2.5:
-            metres += long / 1000
-            d_ += 'M' + 'L'.join(f'{x * 2 * S:.2f} {y * 2 * S:.2f}' for y, x in measure.approximate_polygon(q, .15))
-    paths += [f'<path id="plane-{k * every}" d="{d_}"/>'] * bool(d_)
+    for q in cv2.findContours((F >= k).astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)[0]:
+        x, y = q[:, 0].T
+        a, b = fx[y, x], fy[y, x]
+        t = np.clip((k - F[y, x]) / np.maximum(a * a + b * b, 1e-6), -2 / np.maximum(np.hypot(a, b), 1e-3), 2 / np.maximum(np.hypot(a, b), 1e-3))
+        fine, keep = np.c_[x + t * a, y + t * b].astype(np.float32), on[y, x]             # from the pixel's edge onto the line itself
+        for some, ok in zip(np.split(fine, np.flatnonzero(np.diff(keep)) + 1), np.split(keep, np.flatnonzero(np.diff(keep)) + 1)):
+            long = np.hypot(*np.diff(some, axis=0).T).sum() * 2 * S
+            if ok[0] and long > 2.5:
+                metres += long / 1000
+                d_ += 'M' + 'L'.join(f'{u * 2 * S:.2f} {v * 2 * S:.2f}' for u, v in cv2.approxPolyDP(some[:, None], .15, False)[:, 0])
+    paths += [f'<path id="plane-{abs(k * every)}" d="{d_}"/>'] * bool(d_)
 w = D.shape[1] * S
 kit.new(G, 'lines.svg').write_text(
     f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}mm" height="300mm" viewBox="0 0 {w:.0f} 300"><rect width="{w:.0f}" '

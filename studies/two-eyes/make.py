@@ -11,7 +11,7 @@ import numpy as np                                                              
 
 G = kit.given(__file__, x=0, y=0, side=760, eye=.6, stronger=2., lens_at='last')
 W = kit.Planes(G.planes, G.turn, G.master, least=40)
-B, (i0, j0) = kit.block(W, G.side, (G.x, G.y) if G.x else None)
+B, (i0, j0) = kit.block(W, G.side, (G.x, G.y))
 if G.lens_at != 'last':
     B = B[::-1]
 K, H, V, _ = B.shape
@@ -45,6 +45,7 @@ def through():
 
 sides = through()
 front = float(np.percentile(D, 98))
+m = int(np.clip(.8 * r * G.stronger * (front - np.percentile(D, 1)) + 2, .02 * V, .16 * V))      # what lies past the rim was not kept: cut off
 
 
 def view(u, glints=True, amount=1.):
@@ -58,7 +59,6 @@ def view(u, glints=True, amount=1.):
         d = .5 * d + .5 * cv2.remap(D, J + a * (d - front), I, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     v = kit.encode(kit.toned(np.maximum(v, 0), tone))                          # moved as it is shown: a glint would ring in plain light
     v = cv2.remap(v, J + a * (d - front), I, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-    m = int(V * .04)
     return (np.clip(v[8:-8, m:-m], 0, 1) * 255 + .5).astype(np.uint8)
 
 

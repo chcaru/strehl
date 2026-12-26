@@ -9,10 +9,10 @@ import cv2                                                                      
 import numpy as np                                                                      # noqa: E402
 from grooves import LAMP, SWING, eye, glints, grooves, seen                             # noqa: E402
 
-G = kit.given(__file__, points=9000, sheet_high=270., deepest=36., film=True)
+G = kit.given(__file__, points=9000, sheet_high=270., deepest=36., film=True, lens_at='last')
 P = kit.picture(G.master, G.turn, px=2400)
 A = kit.animal(P, G.outline)
-D = kit.height(*kit.depth(G.depth, G.turn, P), A, A.shape)
+D = kit.nearer(kit.height(*kit.depth(G.depth, G.turn, P), A, A.shape), G.lens_at)
 y0, y1, x0, x1 = kit.box(A, 0)
 V, A, D = P.light[y0:y1, x0:x1], A[y0:y1, x0:x1], D[y0:y1, x0:x1]
 mm = (G.sheet_high - 40) / V.shape[0]                                          # a pixel on the sheet
@@ -50,8 +50,6 @@ for _ in range(4):                                                             #
 if len(q) < 300:
     kit.lacks('too little of the animal is bright enough to be drawn with glints')
 near, far = np.percentile(D[A > .9], [99.8, .2])
-if D[A > .9].mean() < np.median(D[A > .5]) - .3 * (near - far):
-    near, far = far, near
 deep = 6 + G.deepest * np.clip((near - D[q[:, 0], q[:, 1]]) / (near - far), 0, 1)
 points = np.c_[(q[:, 1] - V.shape[1] / 2) * mm, (V.shape[0] / 2 - q[:, 0]) * mm, deep]
 strong = np.array([.3, .6, 1.])[np.digitize(want[q[:, 0], q[:, 1]], [.28, .6])]
