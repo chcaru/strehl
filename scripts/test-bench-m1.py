@@ -360,6 +360,27 @@ class WhatLeaves(unittest.TestCase):
         self.assertEqual(self.disk(), before)
 
 
+class ADayInWords(unittest.TestCase):
+    """What page.check_words knows of a day with its year, and what it leaves alone. It needs no program."""
+
+    def test_a_day_is_known_however_it_is_written(self):
+        for day in ('24 December 2026', '24th December 2026', '24 december 2026', '24TH DEC 2026', 'the 24th of December 2026', '24. december 2026',
+                    '24 of December, 2026', '24th  December\n2026', 'December 24th, 2026', 'december 24 2026', 'Dec. 24th 2026', '1st may 2026',
+                    'December the 24th, 2026', 'Sept. 3rd, 2026', '2nd of June 2026', '24-Dec-2026', '24/dec/2026', '24.Dec.2026', '24_dec_2026',
+                    '24Dec2026', '2026 December 24', '2026-Dec-24', '24.12.2026', '24. 12. 2026', '24/12/2026', '24 Dec., 2026', '24th Sept., 2026', '2026-12-24', '2026-12-4',
+                    '2026/1/2', '2026. 12. 24'):
+            for words in (day, f'Taken on {day}; is it better?', f'({day})'):
+                with self.assertRaisesRegex(ValueError, 'holds a day', msg=words):
+                    page.check_words(None, question=words)
+
+    def test_a_question_with_numbers_in_it_is_none(self):
+        for words in ('Are 3 marks 2000 px apart better?', 'Is the 2nd of 3 better, at 2000 px?', 'may 3 of 2000 stay?', '24 decks, 2026 px wide',
+                      '1/2 or 3/4 of 2000 px?', '2000 x 1250 px', 'x 2000, y 1250', 'At 2000, may 3 stay?', 'a march of 12 to 2000 px',
+                      'the 31st one at 1900 px', '8 or 12 decimals, 2000 px', 'version 2026',
+                      '24 December', 'December 2026', '24/12/26'):                # and what the page says that it does not know
+            page.check_words(None, question=words)
+
+
 def grain(size, seed=0, lift=0):
     """Something with detail everywhere, as large as a real picture."""
     rng = np.random.default_rng(seed)

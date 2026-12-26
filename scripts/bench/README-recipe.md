@@ -90,6 +90,11 @@ switch and option with its mark, and the debts. No folder is written into it. `s
 and debts on to a file beside the finished picture; a master without such a file changes nothing there.
 The desktop cannot write marks yet and refuses to export a marked master.
 
+**Without a recipe** a bare `strehl stack` writes `<picture>.made.toml` too, but only when a switch of the shell or an
+option of the command carries a debt: the same marks and debts, and no recipe beside it. An ordinary render leaves no
+file, and neither does one that the desktop starts with what its own controls send. Both take away the old record of
+a picture that they write over.
+
 The marks: *default*, *timed and cleared*, *NOT CLEARED* (some check is open), *NOT TIMED* (nobody timed it),
 *REFUSED AS A DEFAULT*, *EXPERIMENT*. Whatever is not what an ordinary render uses is not cleared, options that
 change the merge included. A picture with *NOT CLEARED* in its file is for looking at, not for the library.

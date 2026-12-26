@@ -324,6 +324,9 @@ pub fn judge_on_subject(
     let mut weighted = stack.clone();
     if let Some(s) = weighted.witness.as_mut() {
         s.local_px = local_px;
+        // That was measured over the whole frame; the subject's own tiles
+        // are not said to be the border's fault by it.
+        s.inside = None;
     }
     crate::pixel_shift_cmd::demotion(&weighted, residual)
 }
@@ -507,6 +510,7 @@ mod tests {
                 parities: pixel_shift::covers_all_parities(&offsets),
             },
             witness: Some(WitnessSummary {
+                inside: None,
                 pair_shift: [[0.0; 2]; 2],
                 pair_members: [[0, 1], [2, 3]],
                 tile_ratio: 1.0,
