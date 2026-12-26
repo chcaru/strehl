@@ -7,11 +7,12 @@ shape is bent, only turned and made larger or smaller. The program chooses the s
 the angle of view by itself (see `Views`).
 
     python make.py --master PICTURE --out FOLDER [--outline MASK] [--turn N]
-                   [--what still,wide,film] [--sheet 1] [--nth N]
+                   [--what wide,still,film] [--sheet 1] [--nth N]
 
-It writes country.jpg (1080 x 1920), country-wide.jpg (the full turn and a half), country-film.mp4
-(the family w = (z^s - 1) / s, from s = 1, the photograph, to s = 0, the country), preview.jpg and
-made.json. Needs numpy, cv2, PIL and tifffile; ffmpeg as a program for the film.
+It writes country-wide.jpg (one whole turn, 8000 pixels), country-wide-phone.jpg (the same, smaller),
+country.jpg (1080 x 1920), country-film.mp4 (the family w = (z^s - 1) / s, from s = 1, the photograph,
+to s = 0, the country), preview.jpg and made.json. Needs numpy, cv2, PIL and tifffile; ffmpeg as a
+program for the film.
 """
 
 import os
@@ -27,9 +28,10 @@ cv2.setNumThreads(4)
 
 PHONE = (1080, 1920)  # width, height of the still
 UP = 2.5  # no point of the photograph is ever enlarged more than this
-WIDE = (10000, 1.5)  # width and turns of the large file
+WIDE = 8000  # width of the large file, one whole turn
+UP_WIDE = 2.0  # the same for the large file
 SUNK = 0.09  # the lowest part of a picture, which sinks into black
-MARK = 'one photograph of one animal. the map is computed, no small shape is bent.'
+MARK = 'PHOTOGRAPH CAPTURED, LAND COMPUTED'
 
 
 # ---------------------------------------------------------------- light and the pyramid
@@ -349,7 +351,26 @@ class Views:
             o.append((min(far[i, j] / rn / 2.2, 1), x, y, v['phi']))
             if o[-1][0] == 1:
                 break
-        return max(o, key=lambda q: q[0])[1:]
+        return max(o, key=lambda q: q[0])[1:3]
+
+    def ahead(self, x, y, phi):
+        """The view from (x, y) along phi, with the angle of view of the rule: for the film."""
+        W, H = PHONE
+        dx, dy = self.rim[0] - x, y - self.rim[1]
+        a, d = np.abs((np.arctan2(dx, dy) - phi + np.pi) % (2 * np.pi) - np.pi), np.hypot(dx, dy)
+        A = 1.8
+        for _ in range(4):
+            A = angle(d[a < A / 2].max() * np.exp(0.09 * H / W * A), W, H / W)
+        return dict(x=x, y=y, phi=phi, A=A, rn=W / (UP * A))
+
+    def valley(self, x, y):
+        """The bearing with the lowest skyline, or with none, over 12 degrees: there the turn is cut."""
+        dx, dy = self.rim[0] - x, y - self.rim[1]
+        top = np.zeros(360)
+        np.maximum.at(top, np.degrees(np.arctan2(dx, dy)).astype(int) % 360, np.hypot(dx, dy))
+        top = np.max([np.roll(top, k) for k in range(-6, 7)], axis=0)
+        low = np.flatnonzero(top <= top.min() * 1.02)
+        return np.radians(low[len(low) // 2] + 0.5)
 
 
 # ---------------------------------------------------------------- pictures
@@ -362,15 +383,25 @@ def sink(o, share):
     return o
 
 
-def write(path, o, q=93, mark=None, most=6e6):
+def letter(a, unit):
+    """The one line at the foot: Consolas if there is one, 20 units high, spaced 0.12 em, grey 110."""
+    size, H = round(20 * unit), a.shape[0]
+    try:
+        font = ImageFont.truetype('consola.ttf', size)
+    except OSError:
+        font = ImageFont.load_default(size)
+    im = Image.fromarray(a)
+    d, x = ImageDraw.Draw(im), 36 * unit
+    for c in MARK:
+        d.text((x, H - 36 * unit), c, font=font, anchor='ls', fill=(110,) * 3 if a.ndim == 3 else 110)
+        x += font.getlength(c) + 0.12 * size
+    return np.asarray(im)
+
+
+def write(path, o, q=93, unit=0, most=6e6):
     a = (enc(o) * 255 + 0.5).astype(np.uint8)
-    if mark:
-        im = Image.fromarray(a)
-        s = max(15, round(a.shape[1] / 64 if a.shape[1] < 3000 else a.shape[1] / 420))
-        ImageDraw.Draw(im).text(
-            (2 * s, a.shape[0] - 2.4 * s), mark, fill=(118, 118, 118), font=ImageFont.load_default(s)
-        )
-        a = np.asarray(im)
+    if unit:
+        a = letter(a, unit)
     while True:
         ok, b = cv2.imencode(
             '.jpg',
@@ -395,60 +426,58 @@ def write(path, o, q=93, mark=None, most=6e6):
 
 
 class Family:
-    """w = (z^s - 1) / s, z = 1 being the skyline straight ahead, so that the skyline hardly moves
-    and the ground comes up from below. s = 1 is the photograph (head up or tail up, whichever is
-    nearer), s = 0 the country. The camera only shifts, scales and turns a little, which bends
-    nothing. The plane is cut behind one's back; the cut is dark."""
+    """w = (z^s - 1) / s: s = 1 is the photograph, s = 0 the country. The plane has to be cut behind
+    one's back, and the cut is never seen: the camera first comes down on the photograph until the place
+    where one stands has gone under the lower edge, and only then does s move. From there on the lower
+    and the upper edge keep to the same two spots straight ahead. `widest` is the largest angle that a
+    frame has shown while s < 1; the cut is at pi. The camera shifts and scales: nothing is bent."""
 
     def __init__(self, P, V, v, W, H):
-        self.P, self.v, self.W, self.H = P, v, W, H
-        self.phi = phi = (v['phi'] + np.pi) % (2 * np.pi) - np.pi
-        x, y = V.rim
-        dx, dy = x - v['x'], v['y'] - y
-        self.lean = lean = (
-            phi - np.round(phi / np.pi) * np.pi
-        )  # the photograph stands straight at first
-        q = phi - lean
-        a, b = dx * np.sin(q) + dy * np.cos(q), dx * np.cos(q) - dy * np.sin(q)  # ahead, to the right
-        d = np.arange(200.0, 1.5 * P.h, 8)
-        body = cv2.morphologyEx(V.m, cv2.MORPH_OPEN, cv2.getStructuringElement(2, (61, 61)))
-        i = np.round((v['y'] - d * np.cos(phi)) / 4).astype(int)
-        j = np.round((v['x'] + d * np.sin(phi)) / 4).astype(int)
-        ok = (i >= 0) & (j >= 0) & (i < body.shape[0]) & (j < body.shape[1])
-        self.r0 = r0 = d[ok][body[i[ok], j[ok]] > 0].max()
-        f = 0.94 * min(W / (b.max() - b.min()), H / (a.max() - a.min()))
-        self.k = r0 * f, W / v['A']
-        self.sx = W / 2 + (r0 * np.sin(lean) - (b.max() + b.min()) / 2) * f, W / 2
-        self.sy = (
-            H / 2 - (r0 * np.cos(lean) - (a.max() + a.min()) / 2) * f,
-            H - np.log(r0 / v['rn']) * self.k[1],
-        )
+        self.P, self.v, self.W, self.H, self.widest = P, v, W, H, 0.0
+        self.r0 = r0 = v['rn'] * np.exp(0.7 * H / W * v['A'])
+        x0, x1, y0, y1 = V.rim[0].min(), V.rim[0].max(), V.rim[1].min(), V.rim[1].max()
+        f = min(0.94 * W / (x1 - x0), 0.82 * H / (y1 - y0))
+        c = (y0 + y1) / 2
+        # lower edge, upper edge and middle, in units of r0 from the place: at first, then at last
+        self.a = np.array([v['y'] - c - H / 2 / f, v['y'] - c + H / 2 / f, (x0 + x1) / 2 - v['x']]) / r0
+        self.b = np.array([v['rn'], v['rn'] * np.exp(H / W * v['A']), 0]) / r0
+        q = np.linspace(0, 1, 2001)
+        clear = self.a[0] + (self.b[0] - self.a[0]) * smooth(q) > 0.25 * self.b[0]
+        self.start = 0.45 * q[np.argmax(clear)]  # the share of the time at which the unfolding begins
 
-    def part(self, s, y0, n):
-        u, ss, P, v, r0 = 1 - s, 2, self.P, self.v, self.r0
-        k = np.exp(s * np.log(self.k[0]) + u * np.log(self.k[1]))
-        sx, sy = s * self.sx[0] + u * self.sx[1], s * self.sy[0] + u * self.sy[1]
-        b = ((np.arange(self.W * ss, dtype=np.float32) + 0.5) / ss - sx) / k
-        a = (sy - (np.arange(y0 * ss, (y0 + n) * ss, dtype=np.float32) + 0.5) / ss) / k
-        b, a = np.meshgrid(b.astype(np.float32), a.astype(np.float32))
-        c_, s_ = np.float32(np.cos(s * self.lean)), np.float32(np.sin(s * self.lean))
-        a, b = a * c_ + b * s_, b * c_ - a * s_
+    def at(self, t):
+        """t = 0 .. 1 of the unfolding: s and the three camera numbers."""
+        low, high, mid = self.a + (self.b - self.a) * smooth(t / 0.45)
+        s = 1 - smooth((t - self.start) / (1 - self.start))
         if s > 1e-4:
-            m, g = cv2.cartToPolar(1 + np.float32(s) * a, np.float32(s) * b)
-            g = np.where(g > np.pi, g - np.float32(2 * np.pi), g) / np.float32(s)
-            a = cv2.log(np.maximum(m, 1e-9)) / np.float32(s)
+            low, high = (np.sign(low) * abs(low) ** s - 1) / s, (np.sign(high) * abs(high) ** s - 1) / s
+        else:
+            s, low, high = 0.0, np.log(low), np.log(high)
+        k = self.H / (high - low)
+        return s, k, self.W / 2 - k * mid, self.H + k * low
+
+    def part(self, cam, y0, n):
+        (s, k, sx, sy), ss, P, v, r0 = cam, 2, self.P, self.v, self.r0
+        kind = np.float64 if s < 0.1 else np.float32
+        b = ((np.arange(self.W * ss) + 0.5) / ss - sx) / k
+        a = (sy - (np.arange(y0 * ss, (y0 + n) * ss) + 0.5) / ss) / k
+        b, a = np.meshgrid(b.astype(kind), a.astype(kind))
+        if s:
+            m, g = cv2.cartToPolar(1 + kind(s) * a, kind(s) * b)
+            g = np.where(g > np.pi, g - kind(2 * np.pi), g) / kind(s)
+            a = cv2.log(np.maximum(m, 1e-9)) / kind(s)
         else:
             g = b
         a = np.minimum(a, 3)
-        r = np.float32(r0) * cv2.exp(a)
-        S, C = np.sin(g + self.phi, dtype=np.float32), np.cos(g + self.phi, dtype=np.float32)
-        X, Y = np.float32(v['x']) + r * S, np.float32(v['y']) - r * C
-        on = (np.abs(g) < np.pi) & (a < 3) & (X > 0) & (X < P.w - 1) & (Y > 0) & (Y < P.h - 1)
-        o = np.zeros((n, self.W, 3), np.float32)
-        if not on.any():
-            return o
-        L = np.clip(np.floor(((1 - s) * a + np.log(r0 / k / ss)) / np.log(2) + 0.3), 0, 6)
+        r = r0 * np.exp(a)
+        X = (v['x'] + r * np.sin(g + v['phi'])).astype(np.float32)
+        Y = (v['y'] - r * np.cos(g + v['phi'])).astype(np.float32)
+        on = (a < 3) & (X > 0) & (X < P.w - 1) & (Y > 0) & (Y < P.h - 1)
+        if s < 1:
+            self.widest = max(self.widest, float(np.abs(g).max()))
+            on &= np.abs(g) < np.pi
         q = np.zeros(on.shape + (3,), np.float32)
+        L = np.clip(np.floor(((1 - s) * a + np.log(r0 / k / ss)) / np.log(2) + 0.3), 0, 6)
         for l in np.unique(L[on]):
             t = on & (L == l)
             ys, xs = np.flatnonzero(t.any(1)), np.flatnonzero(t.any(0))
@@ -458,16 +487,17 @@ class Family:
                 P.look(np.where(t, X[c], X[c][t].mean()), np.where(t, Y[c], Y[c][t].mean()), int(l))
                 * t[..., None]
             )
-        dark = np.clip((np.pi - np.abs(g)) / max(0.22 * min(1, u * 5), 1e-6), 0, 1)
-        q *= (dark * dark * (3 - 2 * dark))[..., None]
         return q.reshape(n, ss, self.W, ss, 3).mean((1, 3))
 
-    def frame(self, s, pool):
-        o = np.concatenate(
-            list(pool.map(lambda y: self.part(s, y, min(120, self.H - y)), range(0, self.H, 120)))
-        )
-        dark = sink(np.ones_like(o[:, :1]), SUNK)
-        return o * (1 + ease((1 - s) / 0.6) * (dark - 1))
+    def frame(self, t, pool):
+        cam = self.at(t)
+        o = pool.map(lambda y: self.part(cam, y, min(120, self.H - y)), range(0, self.H, 120))
+        return sink(np.concatenate(list(o)), SUNK)
+
+
+def smooth(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def ease(t):
@@ -475,24 +505,17 @@ def ease(t):
     return t * t * t * (t * (6 * t - 15) + 10)
 
 
-def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 9.0, 0.8, 19.0, 0.8, 4.5), most=5.9e6):
+def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 11.0, 0.6, 20.0, 0.6, 5.5), most=5.9e6):
     """Photograph, unfolding, a turn of the head in the country, folding back: a closed loop."""
     F = Family(P, V, v, W, H)
     n = int(times[1] * fps)
     raw = os.path.join(out, 'frames.raw')
     M = np.memmap(raw, np.uint8, 'w+', shape=(n + 1, H, W, 3))
-    im = Image.new('L', (W, H))
-    ImageDraw.Draw(im).text(
-        (34, H - 41),
-        'photograph captured, motion computed. no small shape is ever bent.',
-        fill=118,
-        font=ImageFont.load_default(17),
-    )
-    mark = np.asarray(im)[..., None]
+    mark = letter(np.zeros((H, W), np.uint8), W / 1080)[..., None]
     done = lambda o: np.maximum((enc(o) * 255 + 0.5).astype(np.uint8), mark)
     with ThreadPoolExecutor(5) as pool:
         for i in range(n + 1):
-            M[i] = done(F.frame(1 - ease(i / n), pool))
+            M[i] = done(F.frame(i / n, pool))
     N = int(round(W / v['A'] * 2 * np.pi))
     ring = sink(country(P, v['x'], v['y'], v['phi'], 2 * np.pi * (N + W) / N, v['rn'], N + W, H), SUNK)
     ring = np.pad(ring, ((0, 0), (8, 8), (0, 0)), mode='edge')
@@ -524,7 +547,7 @@ def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 9.0, 0.8, 19.0, 0.8, 
     exe, name = shutil.which('ffmpeg'), os.path.join(out, 'country-film.mp4')
     if not exe:
         print('no ffmpeg: frames.raw keeps the unfolding, %d frames of %d x %d' % (n + 1, W, H))
-        return F, M, None
+        return F, None
     rate = most * 8 / (len(order) / fps)
     for p in (1, 2):
         c = [
@@ -574,10 +597,10 @@ def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 9.0, 0.8, 19.0, 0.8, 
             e.stdin.write((M[i] if w == 'f' else turned(i)).tobytes())
         e.stdin.close()
         e.wait()
-    T = [M[int(n * t)] for t in (0, 0.3, 0.42, 0.5, 0.58, 0.7)] + [
+    T = [M[int(n * t)] for t in (0, 0.22, 0.4, 0.5, 0.58, 0.68)] + [
         M[n],
-        turned(path(0.3)),
-        turned(path(0.7)),
+        turned(path(0.35)),
+        turned(path(0.5)),
     ]
     T = np.hstack(
         [
@@ -594,7 +617,7 @@ def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 9.0, 0.8, 19.0, 0.8, 
     for f in ('frames.raw', 'pass-0.log', 'pass-0.log.mbtree'):
         if os.path.exists(os.path.join(out, f)):
             os.remove(os.path.join(out, f))
-    return F, None, name
+    return F, name
 
 
 # ---------------------------------------------------------------- the check: is a small shape bent?
@@ -642,7 +665,7 @@ def main():
     ap.add_argument('--outline')
     ap.add_argument('--turn', type=int, default=0)
     ap.add_argument('--out', required=True)
-    ap.add_argument('--what', default='still,wide,film')
+    ap.add_argument('--what', default='wide,still,film')
     ap.add_argument('--sheet', type=int, default=0, help='1: also the ten best places, small')
     ap.add_argument(
         '--nth', type=int, default=0, help='take the nth place of the ten instead of the best'
@@ -681,31 +704,28 @@ def main():
     view = P, v['x'], v['y'], v['phi'], v['A'], v['rn'], W, H
     land = country(*view)
     bent, spoilt = bend(P, v, land), bend(P, v, country(*view, 1.15), 1.15)
-    if 'still' in z.what:
-        a = write(at('country.jpg'), sink(land, SUNK), mark=MARK)
-        files.append('country.jpg')
-        cv2.imwrite(
-            at('preview.jpg'),
-            cv2.resize(a, (720, 1280), interpolation=cv2.INTER_AREA)[..., ::-1],
-            [1, 80],
-        )
+    x, y = V.round(v, WIDE / 2 / np.pi / UP_WIDE)
+    more = {}
     if 'wide' in z.what:
-        N, turns = WIDE
-        A = turns * 2 * np.pi
-        rn = N / A / 2
-        x, y, phi = V.round(v, rn)
+        rn = WIDE / 2 / np.pi / UP_WIDE
         rf = np.hypot(V.rim[0] - x, V.rim[1] - y).max()
-        h = int(np.log(rf / rn) * N / A * 1.12) // 2 * 2
-        write(
-            at('country-wide.jpg'),
-            sink(country(P, x, y, phi, A, rn, N, h), 0.07),
-            92,
-            mark=MARK,
-            most=6e7,
-        )
-        files.append('country-wide.jpg')
+        h = int(np.log(rf / rn) * WIDE / 2 / np.pi * 1.13) // 2 * 2
+        o = sink(country(P, x, y, V.valley(x, y) + np.pi, 2 * np.pi, rn, WIDE, h), 0.1)
+        write(at('country-wide.jpg'), o, 92, WIDE / 4000, 6e7)
+        small = lambda w: cv2.resize(o, (w, round(h * w / WIDE)), interpolation=cv2.INTER_AREA)
+        write(at('country-wide-phone.jpg'), small(5400), 92, 5400 / 4000)
+        write(at('preview.jpg'), small(1600), 86, 0, 195e3)
+        files += ['country-wide.jpg', 'country-wide-phone.jpg']
+    if 'still' in z.what:
+        write(at('country.jpg'), sink(land, SUNK), 93, 1)
+        files.append('country.jpg')
     if 'film' in z.what:
-        if film(P, V, v, z.out)[2]:
+        F, name = film(P, V, V.ahead(x, y, 0.0), z.out)
+        more = {
+            'film_widest_angle_degrees': round(float(np.degrees(F.widest)), 1),
+            'film_cut_at_degrees': 180,
+        }
+        if name:
             files.append('country-film.mp4')
     json.dump(
         {
@@ -720,6 +740,7 @@ def main():
                 'bend_of_a_map_spoilt_by_15_percent': spoilt,
                 'worth': v['why'],
                 'views_tried': V.tried,
+                **more,
             },
         },
         open(at('made.json'), 'w'),
