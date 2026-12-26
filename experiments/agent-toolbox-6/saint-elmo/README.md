@@ -1,13 +1,13 @@
 # Saint Elmo
 
-**What one sees.** The whole animal, sharp, hangs on black in a net of thin lines. Far away they are
-silver and evenly spaced. Near the animal they bend, crowd and run into the claws, and there each
-one takes the colour of the hair or claw on which it ends. Between the legs almost none arrive.
-Where the scarab's hind claws touch they close a ring, and in it there is no line at all.
+**What one sees.** A close view of the animal on black. Thin lines come in, bend, crowd and run into
+the claws, and there each one takes the colour of the hair or claw on which it ends. Between the
+legs it stays black. Where the scarab's hind claws touch they close a ring, and in it there is no
+line at all. A second picture shows the whole animal in its net.
 
-In the film the lines draw back until the frame is black, and come again. The dark that they leave
-is first a circle, then a soft shape with a lobe at each foot, and at last the animal. Then it lights
-from the claws inwards, while its colours run out along the lines.
+A film can be asked for with `--only film`: the lines draw back and come again, and the dark that
+they leave shrinks to the animal. It is not made by default and does not go to the owner: for 9 of
+its 15 seconds it is a potato-shaped hole.
 
 **How it is made.**
 
@@ -18,12 +18,18 @@ from the claws inwards, while its colours run out along the lines.
    crowding is not drawn: it is the strength of the field.
 4. The colour at the foot of a line is the hue of the skin just inside the edge there, with bright
    and coloured skin counting most. It fades to silver on the way out.
-5. Lines are laid on as light. Where they meet they add up, and keep their colour. No glow is added.
-6. The phone picture has 600 lines and the print 1,300, each traced anew for its size.
-7. In the film all lines stand at one height of the field at any moment.
+5. Lines are laid on as light and add up where they meet. No glow is added. The claws seem to glow
+   because the lines crowd there. Crowded lines are held under a fixed light, so that they keep
+   their colour.
+6. The close view is found by one rule. A frame of 3,375 x 6,000 pixels of the photograph stands
+   where it is nearest to a third animal, a third dark and the rest lines, with the most charge in
+   its middle.
+7. For the phone 1,000 lines are traced round the whole animal, and the frame shows its part of
+   them. The print has 1,500 and is traced anew at its own size. It gives one pixel for each pixel
+   of the photograph, which is all that the photograph has.
 
-**Captured and computed.** The animal is the finished photograph, only made smaller. The colours at
-the feet of the lines are measured on it. The lines, their light and the motion are computed.
+**Captured and computed.** The animal is the finished photograph, at its own size or smaller. The
+colours at the feet of the lines are measured on it. The lines and their light are computed.
 
 **The check.** Theory says that a mote which starts far away and drifts blindly touches each part of
 the outline with a chance equal to its share of the charge. 40,000 motes were sent, by a program
@@ -44,10 +50,10 @@ lines at the fur. An animal that is cut by the frame is refused.
 frame. A mask is not needed: the ground's own black keeps more hairs.
 
 **What is weak.** The field is that of a flat world: of an endlessly long bar with this outline, not
-of the round animal. A dust thread that touches the animal gets lines like a hair. Hairs darker than
-the threshold get none. At telephone size single hairs cannot be told apart; in the print they can.
-Lines are 23 pixels apart at the edge of the print, so its net looks closed when it is shown small:
-the phone file is a drawing of its own, not a small print. The film is almost black for a second.
+of the round animal. A dust thread that touches the animal gets lines like a hair, and hairs darker
+than the threshold get none. The whole animal reads as a page from a physics book; the close view is
+the stronger picture. The rainbow beetle has no closed ring, so its close view is 15 % dark and not a
+third.
 
 **What would make it better.** The field of the solid animal, from its depth. A page on which a
 finger is an earthed ball, and the nearest claw answers.

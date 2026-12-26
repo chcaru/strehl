@@ -2,13 +2,16 @@
 its outline. Every line ends on one point of the edge and carries the colour of the hair or claw there.
 
   python make.py --master P [--outline M] [--turn N] --out FOLDER
-                 [--only phone,print,film] [--look 0,6.5] [--check]
+                 [--only close,print,whole] [--check] [--look 0,6.5]
 
+close: the part of the animal with the most charge, for the phone. print: the same frame, 6,000 px
+tall, one pixel for one pixel of the photograph. whole: the whole animal, for the phone. film: only
+when it is asked for; --look writes single frames of it, at these seconds.
 P: .tif, .npy or .png, 8 or 16 bit, sRGB as displayed, on black, the animal whole in the frame. M: a
 picture, white where the animal is; without it the ground's own black is used, and that keeps more
-hairs. --look writes single frames of the film, at these seconds. --check sends blind motes at the
-animal and counts where they touch. Nothing is set by hand for one animal. numpy, cv2 and PIL (scipy
-and tifffile when they are there). ffmpeg as a program makes the film; without it the frames are left.
+hairs. --check sends blind motes at the animal and counts where they touch. Nothing is set by hand
+for one animal. numpy, cv2 and PIL (scipy and tifffile when they are there). ffmpeg as a program
+makes the film; without it the frames are left.
 """
 import os
 
@@ -22,12 +25,15 @@ PANELS = 5000  # straight pieces of the outline, each with its own charge
 SILVER = np.array([0.64, 0.70, 0.80])  # a line far away
 REACH = 0.75  # how far the colour of a hair goes out along its line, in animals
 LIGHT, LIFT, LEAST = 0.34, 1.35, 0.013  # light of a line: LIGHT x field ^ LIFT, never under LEAST
+FULL = 0.5  # the most light that crowded lines give together
 GROUND = 0.022  # skin is what is lighter than this share of white
 FPS = 30
 BT709 = "scale=out_color_matrix=bt709:out_range=tv,"
 BT709 += "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709"
-PHONE = (1080, 1920, 600, 0.72, 0.62, 0.58)  # wide, tall, lines, room for the animal, half width
-PRINT = (6000, 7500, 1300, 0.66, 0.70, 1.15)
+WHOLE = (1080, 1920, 600, 0.58)  # wide, tall, lines round the whole animal, half width of a line
+CLOSE = (1080, 1920, 1000, 0.58)
+PRINT = (3375, 6000, 1500, 1.1)
+DIM = 0.3  # a field under this is dark: 1 is the field of the whole charge one animal away
 LINE = "PHOTOGRAPH CAPTURED, FIELD COMPUTED"
 
 
@@ -212,7 +218,7 @@ class Field:
             k1, m, d = u(x)
             for a, b in zip(live, m):
                 E[a].append(b)
-            st = np.clip(0.22 * d, 0.5 / s.R, 0.035)
+            st = np.clip(0.12 * d, 0.5 / s.R, 0.01)
             k2 = u(x + st / 2 * k1)[0]
             k3 = u(x + st * 0.75 * k2)[0]
             x = x + st * (2 * k1 + 3 * k2 + 4 * k3) / 9
@@ -244,21 +250,64 @@ def foot_colour(a, s, P, n):
     return C
 
 
-class Plate:
-    """the picture at one size: the photograph, and the lines as light"""
+def whole(q, form):
+    """the whole animal in the middle: middle of the frame, and pixels for one of the photograph"""
+    w, h = np.ptp(q, axis=0)
+    return (q.min(0) + q.max(0)) / 2, min(form[0] * 0.72 / w, form[1] * 0.62 / h)
 
-    def __init__(p, a, s, q, form):
-        p.W, p.H, n, wide, tall, p.fine = form
-        x, y = np.ptp(q, axis=0)
-        p.k = min(p.W * wide / x, p.H * tall / y)  # pixels here for one pixel of the photograph
-        p.a, p.s = a, s
-        p.r = s.R * p.k
+
+def close(a, s):
+    """A frame as large as the print is in the photograph's own pixels, stood where it is nearest to a
+    third animal, a third dark that no line reaches, and the rest lines, with the most charge in its
+    middle (0.6 of its width and height)."""
+    w, h, d = PRINT[0] / s.R, PRINT[1] / s.R, 0.02
+    x = np.arange(-1.7, 1.7, d)
+    z = x + 1j * x[:, None]
+    dim = abs(s.slope(z.ravel())[0]).reshape(z.shape) < DIM
+    top = 65535.0 if a.dtype == np.uint16 else 255.0
+    skin = (np.asarray(a[::8, ::8, :3]).max(2) > top * GROUND).astype(np.uint8)
+    skin = cv2.morphologyEx(skin, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    u = np.round((s.c[0] + z.real * s.R) / 8).astype(int)
+    v = np.round((s.c[1] - z.imag * s.R) / 8).astype(int)
+    ok = (u >= 0) & (v >= 0) & (u < skin.shape[1]) & (v < skin.shape[0])
+    on = np.zeros(z.shape, bool)
+    on[ok] = skin[v[ok], u[ok]] > 0
+    edge = np.r_[x - d / 2, x[-1] + d / 2]
+    q = np.histogram2d(s.mid.imag, s.mid.real, bins=[edge, edge], weights=s.q)[0]
+
+    def share(v, part=1.0, mean=True):
+        n = (round(w * part / d), round(h * part / d))
+        return cv2.boxFilter(v.astype(float), -1, n, normalize=mean, borderType=cv2.BORDER_CONSTANT)
+
+    dark, body, tips = share(~on & dim), share(on), share(q, 0.6, False)
+    i = np.unravel_index((abs(dark - 1 / 3) + abs(body - 1 / 3) - tips).argmin(), z.shape)
+    num = {"dark": dark[i], "animal": body[i], "charge_in_the_middle": tips[i]}
+    num = {k: round(float(v), 3) for k, v in num.items()}
+    print("close view:", num, flush=True)
+    return s.c + np.array([z[i].real, -z[i].imag]) * s.R, num
+
+
+class Plate:
+    """the picture at one size: the photograph, and the lines as light. c: the middle of the frame in
+    the photograph; k: pixels here for one of its pixels"""
+
+    def __init__(p, a, s, form, c, k):
+        p.W, p.H, p.n, p.fine = form
+        p.k, p.a, p.s = k, a, s
+        p.r = s.R * k
+        p.ox, p.oy = (c - s.c) / s.R * [1, -1]
         w, h = p.W / 2 / p.r + 0.01, p.H / 2 / p.r + 0.01
-        p.P, p.E = s.lines(n, (-w, w, -h, h))
-        p.C = foot_colour(a, s, p.P, n)
-        c = p.C / np.maximum(p.C.max(1, keepdims=True), 1e-6)
+        x, y = s.z.real, s.z.imag
+        box = (min(x.min() - 0.05, p.ox - w), max(x.max() + 0.05, p.ox + w))
+        box += (min(y.min() - 0.05, p.oy - h), max(y.max() + 0.05, p.oy + h))
+        p.P, p.E = s.lines(p.n, box)
+        p.C = foot_colour(a, s, p.P, p.n)
+        c = (p.C / np.maximum(p.C.max(1, keepdims=True), 1e-6)) ** 1.2
         p.hue = c / (c @ [0.35, 0.45, 0.35])[:, None] * 0.75
-        p.each = 2 * (p.W + p.H) / n / 10  # wider apart, stronger
+        p.each = p.r / p.n  # wider apart, stronger
+
+    def on(p, z):
+        return p.W / 2 + (z.real - p.ox) * p.r - 0.5, p.H / 2 - (z.imag - p.oy) * p.r - 0.5
 
     def points(p, kind="still"):
         """the lines as points: where, and how much light of which colour"""
@@ -269,7 +318,9 @@ class Plate:
             m = max(2, int(d[-1] * p.r / step))
             t = (np.arange(m) + 0.5) / m * d[-1]
             f = np.interp(t, d, e)
-            b = np.clip(LIGHT * f**LIFT, LEAST, 2.5) * p.each * d[-1] * p.r / m
+            b = np.clip(LIGHT * f**LIFT, LEAST, 1.4) * p.each
+            b = np.minimum(b, FULL * 2 * np.pi * p.r / p.n / np.maximum(f, 1e-6))  # crowded, not burnt
+            b *= d[-1] * p.r / m
             w = np.exp(-((t / REACH) ** 1.5))[:, None]
             c = SILVER * (1 - w) + h * w
             if kind == "silver":
@@ -278,9 +329,10 @@ class Plate:
                 g = np.r_[0, np.cumsum((e[1:] + e[:-1]) / 2 * np.diff(d))]
                 c = np.stack([np.interp(t, d, g), f, np.ones(m)], 1)
             z = np.interp(t, d, z.real) + 1j * np.interp(t, d, z.imag)
-            x, y = p.W / 2 + z.real * p.r - 0.5, p.H / 2 - z.imag * p.r - 0.5
-            X.append(np.stack([x, y], 1).astype(np.float32))
-            L.append((c * b[:, None]).astype(np.float32))
+            x, y = p.on(z)
+            ok = (x > -4) & (x < p.W + 3) & (y > -4) & (y < p.H + 3)
+            X.append(np.stack([x, y], 1)[ok].astype(np.float32))
+            L.append((c * b[:, None])[ok].astype(np.float32))
         X, L = np.concatenate(X), np.concatenate(L)
         o = np.argsort(X[:, 1], kind="stable")
         p.X, p.L = X[o], L[o]
@@ -310,8 +362,8 @@ class Plate:
         g = lambda v, half: ((v - half) / k) / f
         u = (np.arange(2 * n) + 0.5) / 2 + y0
         v = (np.arange(2 * p.W) + 0.5) / 2
-        v = (g(v, p.W / 2) + (s.c[0] + 0.5) / f - 0.5).astype(np.float32)
-        u = (g(u, p.H / 2) + (s.c[1] + 0.5) / f - 0.5).astype(np.float32)
+        v = (g(v, p.W / 2) + (s.c[0] + p.ox * s.R + 0.5) / f - 0.5).astype(np.float32)
+        u = (g(u, p.H / 2) + (s.c[1] - p.oy * s.R + 0.5) / f - 0.5).astype(np.float32)
         r0, r1 = max(0, int(u[0]) - 3), min(a.shape[0] // f, int(u[-1]) + 5)
         c0, c1 = max(0, int(v[0]) - 3), min(a.shape[1] // f, int(v[-1]) + 5)
         if r1 - r0 < 2 or c1 - c0 < 2:
@@ -342,19 +394,22 @@ def tone(f):
 
 
 def sign(im):
+    """the line at the edge: 20 px at a width of 1080, letters 0.12 em apart, bottom left"""
     from PIL import Image, ImageDraw, ImageFont
 
-    size = round(im.shape[1] * 0.0135)
-    b = round(size * 3.6)
-    im[-b:] = 0
+    k = im.shape[1] / 1080
+    size, edge = round(20 * k), round(36 * k)
+    try:
+        font = ImageFont.truetype("consola.ttf", size)
+    except OSError:
+        font = ImageFont.load_default(size)
+    im[-round(76 * k) :] = 0
     p = Image.fromarray(im)
-    ImageDraw.Draw(p).text(
-        (im.shape[1] / 2, im.shape[0] - b / 2),
-        " ".join(LINE).replace("   ", "   "),
-        font=ImageFont.load_default(size),
-        fill=(110, 110, 110),
-        anchor="mm",
-    )
+    g = ImageDraw.Draw(p)
+    x = edge
+    for c in LINE:
+        g.text((x, im.shape[0] - edge), c, font=font, fill=(110, 110, 110), anchor="ls")
+        x += font.getlength(c) + 0.12 * size
     return np.array(p)
 
 
@@ -499,7 +554,7 @@ def main():
     g.add_argument("--outline")
     g.add_argument("--turn", type=int, default=0)
     g.add_argument("--out", required=True)
-    g.add_argument("--only", default="phone,print,film")
+    g.add_argument("--only", default="close,print,whole")
     g.add_argument("--look")
     g.add_argument("--check", action="store_true")
     o = g.parse_args()
@@ -519,23 +574,25 @@ def main():
     if o.check:
         num["check"] = check(q, s)
         print(json.dumps(num["check"], indent=1), flush=True)
-    p = Plate(a, s, q, PHONE) if {"phone", "film"} & set(only) else None
-    if "phone" in only:
-        Image.fromarray(p.still()).save(to("saint-elmo.jpg"), quality=95, subsampling=0)
-        files.append("saint-elmo.jpg")
+    c, num["close_view"] = close(a, s)
+    k = CLOSE[0] / PRINT[0]
+    for word, form, c, k, name in (
+        ("close", CLOSE, c, k, "saint-elmo.jpg"),
+        ("print", PRINT, c, 1.0, "saint-elmo-print.jpg"),
+        ("whole", WHOLE, *whole(q, WHOLE), "saint-elmo-whole.jpg"),
+    ):
+        if word in only:
+            v = Image.fromarray(Plate(a, s, form, c, k).still())
+            v.save(to(name), quality=95, subsampling=0)
+            files.append(name)
     if "film" in only:
-        f = Film(p)
+        f = Film(Plate(a, s, WHOLE, *whole(q, WHOLE)))
         if o.look:
             for t in map(float, o.look.split(",")):
                 files.append("look-%05.2f.jpg" % t)
                 Image.fromarray(f.frame(t)).save(to(files[-1]), quality=92)
         else:
             files += [os.path.basename(v) for v in f.write(to("saint-elmo-film.mp4"))]
-        del f
-    if "print" in only:
-        p = Plate(a, s, q, PRINT)
-        Image.fromarray(p.still()).save(to("saint-elmo-print.jpg"), quality=93, subsampling=0)
-        files.append("saint-elmo-print.jpg")
     with open(to("made.json"), "w") as v:
         json.dump({"files": files, "marks": LINE.capitalize(), "numbers": num}, v, indent=1)
 
