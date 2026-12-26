@@ -3,16 +3,20 @@
 **Begin with `python scripts/bench`, typed in the repository's folder:** every call on one screen, a page for
 each, and an answer to a wish in your own words. This page says how far a window is to be trusted.
 
-A prototype: names and calls may still change. Once in each shell, `BENCH_PROGRAM` names a strehl built from
-this source (`cargo build --locked --release -p strehl-cli --bin strehl` puts it in `target/release`; it needs NASM,
-and in a sparse checkout first `git sparse-checkout add third-party experiments/native-gpu-gather`), and
-`BENCH_STORE` a folder that exists, with about 7 GB of room a place. Nobody deletes windows.
+A prototype: names and calls may still change. Once in each shell, `BENCH_PROGRAM` names a strehl built
+from this source (`cargo build --locked --release -p strehl-cli --bin strehl` puts it in
+`target/release`; it needs NASM, and in a sparse checkout first `git sparse-checkout add third-party
+experiments/native-gpu-gather`), and `BENCH_STORE` a folder that exists, with about 7 GB of room a
+place. Nobody deletes windows.
 
-**For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then `look`, `develop`,
-`renders`, `field` and `offer`, each with its page. `offer(..., out='page.html')` makes one file that a telephone
-opens; `asks(S)[-1].read(text)` takes what comes back through the chat. Before a long capture: `peek`, and `ask`. They need numpy,
-opencv-python, tifffile and psutil in Python; `compose` needs fontTools and Pillow as well. On a PC with one queue for heavy jobs, `BENCH_LOCKS` names its
-folder. The rest of this page is about windows.
+**For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then
+`look`, `develop`, `renders`, `field` and `offer`, each with its page. `offer(..., out='page.html')`
+makes one file that a telephone opens; `asks(S)[-1].read(text)` takes what comes back through the chat.
+Before a long capture: `peek`, and `ask`. They need numpy, opencv-python, tifffile and psutil in Python;
+`compose` needs fontTools and Pillow as well.
+`BENCH_SHELF` names a folder that exists, for tools of your own: what an earlier session `put` there,
+`shelf` finds. On a PC with a queue for heavy jobs, `BENCH_LOCKS` names its folder:
+`python scripts/bench queue`. The rest of this page is about windows.
 
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own
@@ -95,16 +99,20 @@ look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
 the card or many cores.
 
-**The lock is yours to take.** No call about a window takes the PC's lock. `look`, `develop` and `offer` take it for a whole
-picture, if `BENCH_LOCKS` is set, and inside your own hold, in the same thread, they do not wait for it again. A program
-that you start inside a hold does wait, for you: let it take none. Nor wait inside a hold for threads of your own that
-hold too: neither ever goes on. On a shared machine put every
-call that folds into `render.held`, which writes the ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
-that is not kept yet. Put several folds into one hold, and you wait once:
+**The lock is yours to take.** Of the calls about a window only `window` waits for one by itself, when
+it has to render. Without `BENCH_LOCKS` the bench takes no lock at all and looks at no lock folder.
+Where `BENCH_LOCKS` is set, `look`, `develop`, `offer`, `compose`, `ask` and `field` wait for one by
+themselves when they make a file or a whole of a photograph of more than 8 million pixels, and inside
+your own hold, in the same thread, they do not wait again. Start no program inside a hold that takes one
+too, and wait there for no thread of your own that does. Where no other lock is free, or too little
+memory, it waits for you, and if you wait for it, neither ever goes on. On a shared machine, where
+`BENCH_LOCKS` names the lock's folder, put every call that folds into `render.held`, which writes the
+ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`. A `window` that has
+to render goes on at once inside it. Put several folds into one hold, and you wait once:
 
 ```python
 from bench import render
-with render.held('the pit, four ways'):              # waits for its turn, gives the lock back at the end
+with render.held('the pit, four ways'):              # waits for its turn, if BENCH_LOCKS is set
     folds = [fold(w, without=stage) for stage in (None, 'gate', 'pooled', 'clamp')]
 ```
 

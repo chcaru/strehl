@@ -58,13 +58,16 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         S (a photograph, a picture, a page of compose or a function): a page goes to out= and takes nothing else, as c.write
             does it. With a function Develop takes the light that it gives; see look.
         settings (a dict, or a Develop file): what differs from its person's own settings. Sliders by their names in
-            Develop, {'exposure': 0.5, 'shadows': 20}: exposure in stops, the others -100 to 100. Also 'relief' 0 to
-            1.25, and 'ground', 'black' or 'as shot'. A file is taken whole, in place of its person's.
+            Develop, {'exposure': 0.5, 'shadows': 20}: exposure in stops; contrast, highlights, shadows, whites, blacks,
+            vibrance, saturation, temperature and tint -100 to 100. Also 'relief' 0 to 1.25, and 'ground', 'black' or
+            'as shot'. A file is taken whole, in place of its person's.
         name (a word): keeps the picture under it, for look, offer and the next session.
         out (a new file): .tiff and .png with 16 bits, .jpg with 8, .avif with 10. Cut by S.frame.
-        layers (True or False): False leaves out the layers that a photograph's history has.
-        version (a kept name): that picture, instead of settings. 'plain' is the one without any change of yours, and
-            'theirs' the file of its person, if stacks.json names one.
+        layers (True or False): False leaves out the layers that a photograph's history has. A kept picture that a
+            function made has them in its pixels: if its settings hold layers, False is refused, and else it changes nothing.
+        version (a kept name): that picture, instead of settings; with out= its file. Of one that a function made only the
+            pixels were kept: its .settings are those that its light went through, and are not used again.
+            'plain' is the one without any change of yours, and 'theirs' the file of its person, if stacks.json names one.
         like (a photograph): whose settings a function goes through. Without it the one opened last.
         size (pixels): the long edge of the file. Without it full size; larger than that it never gets.
         hdr (True or False): an .avif for a bright screen.
@@ -79,7 +82,8 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         print(S.where(file, 10, 10))                     # a place of the file, in the master
         look([S, bright], at='whole')
     Gives: a picture, for look, offer and develop. .said is what made it; .file, where it was written; .whole(), its
-        pixels, [y, x, 3], 0 to 65535.
+        pixels, [y, x, 3], 0 to 65535, read from the disk: the file stays open while you hold them.
+        With a file it says how bright the animal came out: its middle, and its brightest tenth.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
         or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned.
@@ -88,9 +92,12 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         field(S, 'subject', points) draws it by hand.
     Costs:
         - nothing before somebody looks. With a function, name= makes the whole at once.
-        - a file is one full develop. The first time for these settings a short run goes before it, and up to two full
-          ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The
-          bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest without a name.
+        - a file is one full develop. The first time for these settings a short run goes before it, and one or two
+          full ones follow, to see how bright it came out and what the ground key took. They are kept: 0.4 GB each for
+          60 million pixels. The bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest
+          without a name.
+        - where BENCH_LOCKS is set, a file or a whole of a photograph of more than 8 million pixels waits its turn for
+          the card by itself: see the page `queue`.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
         A sheet in millimetres is compose's; size= takes pixels.
     Not yet:
@@ -115,6 +122,9 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
                                                 strength=strength))
     else:
         raise TypeError(f'develop takes a photograph, one of its pictures or a function, not {type(S).__name__}')
+    if not layers and isinstance(picture, Kept) and picture.settings.get('layers'):
+        raise ValueError(f'the layers are in the pixels of {picture.name}, and of a picture that a function made only those were kept: '
+                         'give its function once more, develop(function, settings, layers=False)')
     if not layers and picture.kind != 'the file as it is' and picture.settings.get('layers'):
         picture = Picture(picture.S, numbered({k: v for k, v in picture.settings.items() if k != 'layers'}),
                           picture.code, full=True)
@@ -140,8 +150,9 @@ def named(S, name):
             whole = S.folder / 'pictures' / note['key'] / 'whole.tiff'
             if not whole.is_file():
                 raise LookupError(f'the picture {name!r} came from code that is not running now, and its pixels are gone')
-            p = Finished(whole, S, name=name, whole=True)
-            p.said, p.kept_with = note['said'], note['settings']
+            p = Kept(whole, S, name=name, whole=True)
+            p.said, p.folder, p.turned = note['said'], whole.parent, note.get('turn', S.turn)
+            p.settings = note['settings']           # those that its light went through; they are in its pixels already
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
                 p.kind = 'not true'
             return p
@@ -303,9 +314,8 @@ def run_marks(owed):
 
 def marks_of(p):
     """The same of any picture: one that was made here, or a file whose record says it."""
-    settings = p.settings if isinstance(p, Picture) else p.kept_with
-    if settings is not None:
-        return _marks(settings)
+    if not as_it_is(p):
+        return _marks(p.settings)
     said = _said_beside(p)
     return list(dict.fromkeys(said.get('layers', []) + said.get('marks', [])))
 
@@ -319,8 +329,8 @@ def _said_beside(p):
 
 def _say_marks(picture, of):
     """The record of a picture that was not written by Strehl itself: of these settings, or of a finished file it was made from."""
-    if isinstance(of, Finished) and of.kept_with is not None:
-        of = of.kept_with
+    if isinstance(of, Kept):
+        of = of.settings
     if isinstance(of, Finished):
         said = _said_beside(of)
     else:
@@ -335,7 +345,7 @@ def _say_marks(picture, of):
 
 
 def _weight(S):
-    """Whether a whole picture of this size takes the PC's one lock: up to 8 million pixels it does not."""
+    """Whether a whole picture of this size takes a lock of the PC: up to 8 million pixels it does not."""
     return 'a whole picture' if S.lying[0] * S.lying[1] > 8e6 else None
 
 
@@ -650,11 +660,11 @@ class Picture:
         if self.code and self.judged() != 'true':
             print(f'  {self.code.name} reaches further than its margin of {self.code.margin} px: this file may have seams. '
                   'Take a larger margin=, or measure the whole once with p.once.')
-        from .look import gone_black
+        from .look import gone_black, how_bright
         with pace.held(_weight(self.S)):            # one turn for the file and for what is asked about it
             with closed.new(out) as part:           # it is there whole, or not at all
                 self._export(part, frame, extra)
-            lost = gone_black(self)
+            lost = [*how_bright(self), *gone_black(self)]
         w, h = frame.size
         k = min(1, size / max(w, h)) if size else 1
         left = [q.get('name') or f'the layer of step {q["id"]}' for q in self.settings.get('layers', []) if hdr and q['curve'] == 'after']
@@ -683,7 +693,8 @@ class Picture:
                              + ("Strehl's own with this person's settings" if name == 'plain' else "its person's picture"))
         self.S.may_keep('pictures', name)
         note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
-                'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'light': ph.fingerprint(self.S.master)}
+                'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'turn': self.S.turn,
+                'light': ph.fingerprint(self.S.master)}
         if self.code:
             self.whole()                            # another process cannot run this code again
         self.S.remember(pictures={name: note})
@@ -759,7 +770,6 @@ class Finished:
 
     _called = 'picture'
     kind, code = 'the file as it is', None
-    kept_with = None                                # the settings under a kept picture that code of another session made
 
     def __init__(self, path, S=None, name=None, corner=None, whole=False):
         self.path, self.S = pathlib.Path(path), S
@@ -816,6 +826,51 @@ class Finished:
 
     def __repr__(self):
         return f'<{self.name}: {self.said}>'
+
+
+class Kept(Finished):
+    """A picture that code made, kept under a name: its pixels lie on disk, and the code may be gone. Its file is an export of
+    these pixels by Strehl itself, as for code that acts after the curve."""
+
+    settings = {}                                   # those that its light went through; their layers say its marks
+
+    def write(self, out, *, hdr=False, **more):
+        if hdr:
+            raise ValueError(f'an HDR file is made from linear light, and of {self.name} only the finished pixels were kept: '
+                             'give its function once more, develop(function, settings, out=..., hdr=True), if it acts before the curve')
+        self._stands()
+        return Picture.write(self, out, **more)
+
+    def keep(self, name):
+        raise ValueError(f'this picture is kept already, under the name {self.name!r}')
+
+    def finished(self):
+        self._stands()
+        return Picture.finished(self)
+
+    def _stands(self):
+        if self.turned != self.S.turn:
+            raise ValueError(f'{self.name} was kept while the photograph stood another way up, S.turn = {self.turned}, and now it is '
+                             f'{self.S.turn}. Turn it back for this file, or make the picture anew')
+        if (self.wide, self.high) != tuple(self.S.size):
+            raise ValueError(f'{self.name} is {self.wide} x {self.high} pixels, and the photograph is {self.S.size[0]} x {self.S.size[1]}: '
+                             'it was made of a master of another size. Choose that master again, or make the picture anew')
+
+    def _known(self):
+        return True
+
+    def judged_true(self):
+        return self.kind == 'true'
+
+    def _export(self, out, frame, extra=()):
+        _strehl(self.S, self.path, out, {'version': 1, 'ground_key_seeded': True},
+                ph.Frame(_Stood(self.S), frame.turn, frame.crop, frame.margin).plate(), extra, heavy=_weight(self.S))
+        _say_marks(out, self.settings)              # its layers are in these pixels, and Strehl was not told of them
+
+
+def as_it_is(p):
+    """Whether a picture is somebody's own file, whose frame nobody changes. One that code made and that was kept is none."""
+    return isinstance(p, Finished) and not isinstance(p, Kept)
 
 
 class Exported(Finished):

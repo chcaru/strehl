@@ -247,17 +247,18 @@ def marks_of(what):
     Cannot: see a mark in the pixels. What was done to the light in another program, and not said, is not here.
     Near: layer, undo
     """
-    from .develop import Finished, Picture, run_marks
+    from .develop import Finished, Picture, as_it_is, run_marks
+    from .develop import Kept as KeptPicture
     from .renders import Row as Render
-    code = getattr(what, 'code', None) or getattr(what, 'kept_with', None) is not None
-    if isinstance(what, Finished) and what.kept_with is None:
+    code = getattr(what, 'code', None) or isinstance(what, KeptPicture)
+    if as_it_is(what):
         what = what.path
     if isinstance(what, (str, pathlib.Path)):
         return _marks_beside(pathlib.Path(what))
     S = what.S if isinstance(what, (Picture, Finished)) else what
     words, unknown = [], []
     if S is not what:
-        settings = what.settings if isinstance(what, Picture) else what.kept_with
+        settings = what.settings
         words += ['not declared'] if code else []
     else:
         file = pathlib.Path(_edits(S))

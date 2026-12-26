@@ -976,6 +976,25 @@ thread_local! {
     static PRIVATE_POOL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+/// Whether this thread may wait for what another thread of the engine holds
+/// or makes: a plain thread, or a decoder's own pool of one. A thread of a
+/// shared pool may not. While it waits for the pieces of one loop it may
+/// begin another item of the pool, so what it would wait for can lie under
+/// it on its own stack, or need the very piece that it left standing.
+pub(crate) fn thread_may_wait() -> bool {
+    rayon::current_thread_index().is_none() || PRIVATE_POOL.with(|p| p.get())
+}
+
+/// Run `f` as [`warm`] runs a decoder's work: this thread counts as a
+/// decoder's own pool of one meanwhile.
+#[cfg(test)]
+pub(crate) fn as_private_pool<T>(f: impl FnOnce() -> T) -> T {
+    PRIVATE_POOL.with(|p| p.set(true));
+    let out = f();
+    PRIVATE_POOL.with(|p| p.set(false));
+    out
+}
+
 fn load(r: &CompanionRef) -> Result<Arc<Loaded>> {
     let slot = {
         let mut cache = loaded_cache().lock().unwrap_or_else(|e| e.into_inner());
@@ -994,7 +1013,7 @@ fn load(r: &CompanionRef) -> Result<Arc<Loaded>> {
             }
         }
     };
-    let may_wait = rayon::current_thread_index().is_none() || PRIVATE_POOL.with(|p| p.get());
+    let may_wait = thread_may_wait();
     let decode_here = {
         let mut st = slot.state.lock().unwrap_or_else(|e| e.into_inner());
         loop {

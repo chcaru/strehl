@@ -159,7 +159,8 @@ against something. It never prints an all-clear.
   day with its year in full; seven figures in a row; a word of letters with five figures or more in it;
   some positions in figures; most web addresses; and the names in private.txt, where BENCH_SHELF names
   your shelf.
-- **Words that go through all the same:** "24th December 2026" and "24 december 2026";
+- **Words that go through all the same:** "24th December 2026" and "24 december 2026" (both refused since
+  [qf-smallbugs](../../quality-fixes-2026-12-18/qf-smallbugs.md));
   `pics/new/one.tif`; five or six bare figures; "51.477 N" and "51.47, -0.12"; an address with a rare
   ending. MEASURED on 107 ways of writing these things.
 - **Words, not known:** a day without its year, six bare figures, a person's name, a place in words, or

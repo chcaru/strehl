@@ -1142,6 +1142,12 @@ class Reckoned(unittest.TestCase):
         again = self.two()
         kept = self.bench.develop(again, version='mine')
         self.assertEqual(set(h.marks_of(kept)), {'mixed', 'not declared', 'NOT TIMED'})
+        with self.assertRaisesRegex(ValueError, 'the layers are in the pixels of mine'):
+            self.bench.develop(again, version='mine', layers=False)
+        _said(lambda: self.bench.develop(kept, out=self.home / 'kept.tiff'))
+        row, _ = _said(lambda: self.bench.offer(again, ['plain', 'mine'], 'Which one?', size=200))
+        for file in (self.home / 'kept.tiff', next(f for f in row.files if 'mine' in str(f))):
+            self.assertEqual(set(h.marks_of(file)), {'mixed', 'NOT TIMED'}, file)
         h.undo(S, step=done.lines[0])
         _said(lambda: h.layer(S, kept, after='curve', inside=(300, 400, 60, 60), marks=['toned'], name='mine'))
         layer_ = self.file()['layers'][-1]

@@ -239,15 +239,15 @@ def read_by(S, *what):
 
 def _of(picture):
     """What a picture says of its light: the marks of its layers, and that code made it which said nothing."""
-    from .develop import RUN_MARKS, marks_of
-    return [m for m in marks_of(picture) if m not in RUN_MARKS] + (['not declared'] if picture.code or getattr(picture, 'kept_with', None) is not None else [])
+    from .develop import RUN_MARKS, Kept, marks_of
+    return [m for m in marks_of(picture) if m not in RUN_MARKS] + (['not declared'] if picture.code or isinstance(picture, Kept) else [])
 
 
 # ---- the picture of another capture ----
 
 def of_picture(S, picture, settings, *, after, inside, detail, covers):
     """A picture of this photograph or of another pass, laid on what stands here."""
-    from .develop import Finished, Picture
+    from .develop import Finished, Picture, as_it_is
     from .history import Refused
     its_own(S)
     if detail not in ('mask', 'finer', 'below'):
@@ -279,7 +279,7 @@ def of_picture(S, picture, settings, *, after, inside, detail, covers):
         source, stands = Beneath(other, picture.settings), Beneath(S, settings)
         marks = list(dict.fromkeys(m for q, _ in source.over for m in q['marks']))
         said = f'master {ph.label(other.master, other)}, without its own settings, which lie after this place'
-    under_it = picture.kept_with or {} if isinstance(picture, Finished) else picture.settings
+    under_it = {} if as_it_is(picture) else picture.settings
     owed = [w for q in under_it.get('layers', []) if after or q['curve'] == 'before' for w in q.get('owed', [])]
     size = (picture.wide, picture.high) if isinstance(picture, Finished) else other.size
     light, shown = np.empty((h, w, 3), np.float32), mask[y:y + h, x:x + w].copy()
@@ -320,6 +320,6 @@ def of_picture(S, picture, settings, *, after, inside, detail, covers):
     if detail != 'mask':
         what['margin'] = passes.REACH
     others = [] if same else [(other.name, other.master)]
-    if isinstance(picture, Finished) and picture.kept_with is None:
+    if as_it_is(picture):
         others.append((picture.name, picture.path))
     return light, shown, (x, y), what, (list(dict.fromkeys(([] if same else ['mixed']) + marks)), others), owed

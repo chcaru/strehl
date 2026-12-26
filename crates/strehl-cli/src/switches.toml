@@ -1650,6 +1650,7 @@ what = "Makes a dark ground exactly black on the toned picture."
 stage = "after"
 values = ["key", "off"]
 default = "key"
+offered = ["off"]
 rung = "default"
 fit = false
 record = "experiments/specular-subject-impl-2026-12-04/gt1-develop.md"
@@ -1659,6 +1660,7 @@ what = "How that ground is found."
 stage = "after"
 values = ["robust", "off"]
 default = "robust"
+offered = ["off"]
 rung = "default"
 fit = false
 record = "experiments/fixes-2026-12-09"
@@ -2341,10 +2343,10 @@ subject = { acts = "look" }
 cover = { acts = "look" }
 region-recipe = { acts = "merge", offered = ["any"] }
 merge = { acts = "merge", plain = ["pyramid"] }
-pyramid-bands = { acts = "merge", offered = ["any"] }
-pyramid-gate = { acts = "merge", offered = ["any"] }
-pyramid-exponent = { acts = "merge", offered = ["any"] }
-pyramid-sharpen = { acts = "merge", offered = ["any"] }
+pyramid-bands = { acts = "merge", plain = ["7"], offered = ["any"] }
+pyramid-gate = { acts = "merge", plain = ["2", "2.0"], offered = ["any"] }
+pyramid-exponent = { acts = "merge", plain = ["4", "4.0"], offered = ["any"] }
+pyramid-sharpen = { acts = "merge", plain = ["1.4"], offered = ["any"] }
 pyramid-select = { acts = "merge", plain = ["soft", "soft-power", "softpower"] }
 pyramid-base = { acts = "merge", plain = ["weighted"] }
 limit = { acts = "merge", offered = ["any"] }

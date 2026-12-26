@@ -96,7 +96,7 @@ def _warned(said):
 
 
 @call
-def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, program=None, again=False):
+def window(stack, at=None, size=None, *, store=None, map=None, switches=None, turn=1, program=None, again=False):
     """Opens one place of a stack: every plane there, its noise, and what the merge made of it.
 
     When: This place looks painted, or too soft. Did the shots hold more than the picture shows?
@@ -106,19 +106,23 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     Group: See
     Asked as: why does it look like this, painted, flat, waxy, smeared, plastic, plasticky, patch, halo, artefact,
         fault, dirty, collar, soft, which plane, which frame, which frames saw it, walk through the planes,
+        open a kept window, a window that is kept already, a window folder on disk, window without the capture,
         through focus, placement, grain or noise, how much is real and how much is noise, speckle, texture
         lost, sharp in one plane, inspect, open a place, look closely, dark pit
     Arguments:
-        stack (a folder of shots): the capture, with the journal that the rig wrote beside it.
-        at (x, y in pixels): the middle of the place, in the full-size picture standing upright.
-        size (pixels): the side of the square that you will judge. More is kept round it.
+        stack (a folder of shots, or of a kept window): the capture, with the journal that the rig wrote beside it.
+            Or the folder of a window that was kept before, the one with window.json in it: it is only read, no
+            shot is needed, nothing is rendered, and what you fold goes into your store.
+        at (x, y in pixels): the middle of the place, in the full-size picture standing upright. A kept window
+            opens at its own place without it.
+        size (pixels): the side of the square that you will judge, 800 without it. More is kept round it.
         store (a folder): where windows are kept and found again. Without one, BENCH_STORE.
         map (a warp map file): places the planes as an earlier render did; without one the engine places
             them itself.
         switches (engine switches, {name: value}): added to what the desktop renders with. Names of STREHL_ alone;
             one that has the engine write a file must name a new one, outside every capture.
         turn (quarter turns to the left): stands the file upright. 1 for a camera on its side, 0 for one
-            held level.
+            held level. A window does not remember it: say it again when you open one by its folder.
         program (a built strehl): the engine. Without one, BENCH_PROGRAM.
         again (True or False): renders the stack once more though the window is kept, as when its finish.json is lost.
     Example:
@@ -146,12 +150,13 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         this one lies. A fill does not begin where the disk has less free than the shots take, or than 10 GB if they
         take more. The same call finds it again at once. A new build of the program, or any other switch,
         even one the engine does not know, is a new render and a new folder. If its files
-        changed on disk it is refused, and the next call fills it again.
+        changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
+        only, for the shots are not at hand: it never renders, and waits for nothing.
         A fill looks at the disk and at the memory first. For shots of 1 GB or more it asks for 27 GB of free memory, for
         less 2; the number in BENCH_NEED_GB takes the place of that. 27 is what every heavy job of the bench asks for; that
         it is always enough for the 32 of a large stack nobody has measured. A PC with less memory in all is refused at once.
         Where BENCH_LOCKS names the lock folder of this PC, it waits for its turn on the card and for the memory. Without
-        that name there is no turn to wait for: it looks once, and refuses where the memory is too short. A fill that has
+        that name it takes no lock, and there is no turn to wait for: it looks once, and refuses where the memory is too short. A fill that has
         begun is not ended when memory runs short. Inside your own `with render.held('what'):` it goes on at once. If you
         hold the lock by hand, take BENCH_LOCKS away for the call, or it waits for you for ever. A window that is kept needs
         none of this.
@@ -162,6 +167,18 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         shot a plane needs switches={'STREHL_PIXEL_SHIFT': 'off'}.
     Near: fold, why, along, lost, refused, look
     """
+    if (pathlib.Path(stack) / 'window.json').is_file():
+        given = [k + '=' for k, v in (('map', map), ('switches', switches), ('again', again)) if v]
+        if given:
+            raise ValueError(f'{stack} is a window that is kept already, and {", ".join(given)} would need a new fill: name '
+                             'the folder of the shots for that. fold(w, w.recipe | {name: value}) merges a kept window under one more switch')
+        if at is None and size:
+            raise ValueError('size= is a square round a place: give at=(x, y) too, or neither for all that this window shows')
+        return _from_disk(pathlib.Path(stack).resolve(), at, size, store, turn, program)
+    size = size or 800
+    if at is None:
+        raise TypeError("window: missing 'at'. Say x, y of the place, in the full-size picture standing upright. Only the "
+                        'folder of a kept window opens without it. Its page: help(window), or python scripts/bench window')
     program, store = _needs(program, store)
     stack = pathlib.Path(stack).resolve()
     x, y = (int(round(v)) for v in at)
@@ -243,6 +260,29 @@ def _fill(stack, program, store, place, turn, map, switches, files, size, note):
             log.replace(store / 'last-fill.log')
     _write(note, {'kept': kept.name, 'stack': str(stack), 'place': place})
     return _placed(Window(kept, program, store, turn), place, note)
+
+
+def _from_disk(folder, at, size, store, turn, program):
+    """A window that lies in a folder of its own, whoever filled it. The folder is read; folds go to `store`."""
+    size = size or 800
+    store, program = store or os.environ.get('BENCH_STORE'), program or os.environ.get('BENCH_PROGRAM')
+    if not store or not pathlib.Path(store).is_dir():
+        raise FileNotFoundError(f'the folder for what you fold ({store or "none given"}): store=... or BENCH_STORE')
+    _closed.folder(store)
+    w = Window(folder, program, store, turn)
+    if at is not None:
+        x, y = (int(round(v)) for v in at)
+        place, picture = [x - size // 2, y - size // 2, size, size], w._size[::-1] if w.turn % 2 else w._size
+        a, b, wide, high = _upright(w._rect, w._size, w.turn)
+        if not (a <= place[0] and b <= place[1] and x - size // 2 + size <= a + wide and y - size // 2 + size <= b + high):
+            raise ValueError(f'{size} pixels round {x}, {y} are not all in this window. It keeps x {a} to {a + wide} and '
+                             f'y {b} to {b + high}: move the place, or give a smaller size=')
+        w = Window(folder, program, store, turn, list(_upright(place, picture, -w.turn)))
+    for told in (*(w.refused or ()), *(f'in the fill the engine said WARNING: {t}' for t in w.warnings or ())):
+        _aloud(told)
+    if program and pathlib.Path(program).is_file() and not _sha(pathlib.Path(program).read_bytes()).startswith(w.build[:12]):
+        _aloud(f"another build filled this window: fold, finish and why want filled_by='{w.build[:12]}', for a look only")
+    return w
 
 
 def _write(path, what):
@@ -551,9 +591,10 @@ class Window:
 
     def _same(self, data, sha, what):
         if _sha(data) != sha:
+            again = ('The same call of window(...) fills it again' if self._note else
+                     'It was opened by its folder, so nothing fills it again: window(the folder of the shots, at=...) does')
             self._forget()
-            raise Damaged(f'{what} is not as it was kept: {self.folder} has changed on disk. '
-                          'The same call of window(...) fills it again')
+            raise Damaged(f'{what} is not as it was kept: {self.folder} has changed on disk. {again}')
 
     def _forget(self):
         """Take this window's note away, so that `window` asks the engine, which looks at every plane
@@ -711,14 +752,17 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         restoration and the tone, so compare merges with each other, not with a finished picture;
         finish(w, recipe) carries one on to the picture.
         What its last clamp did: .written_by, .moved and .clamped_to, see help('written_by').
+        A bare patch where the sharp plane has skin: look at the .light of without='clamp' there. A sum far under every
+        plane, or under 0, says that something bright beside it took too much away, and that the clamp only filled
+        the hole with the darkest plane. The haze switch is the first cure to try.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept.
         For a real stack it takes some 3.4 GB of memory.
-        It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
-        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
-        and for 27 GB of free memory; `need=` names another figure. Start no program inside a hold that takes one too: it
-        waits for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own
-        that hold too: neither ever goes on.
+        It takes no lock. On a PC with a lock folder, set BENCH_LOCKS to that and BENCH_HOME to one of your own, and put
+        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn, and for
+        27 GB of free memory; `need=` names another figure. Without BENCH_LOCKS it waits for nothing. Start no program
+        inside a hold that takes one too, and wait there for no thread of your own that does. Where no other lock is
+        free, or too little memory, it waits for you, and if you wait for it, neither ever goes on.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
         finish(w, recipe), or it needs a whole render. The refusal says which.
@@ -729,7 +773,10 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
             the engine's merge.
         inside, mask: replay(w, inside=mask), or fold twice and mix the two .light arrays with your mask.
         planes: only some planes, only these frames: find them in w.planes and w.numbers, and merge those in
-            numpy: numpy.mean([w.planes[k] for k in range(3, 7)], 0) is the plainest.
+            numpy: numpy.mean([w.planes[k] for k in range(3, 7)], 0) is the plainest. Laid into the merge with a soft
+            mask m, [i, j, 1], light = a.light * (1 - m) + those * m, it mends one torn glint; finish(w, light=light)
+            carries it on, and seam(light, m[..., 0], a.light) looks for a step at its edge: keep that edge under 3 px wide,
+            for of a softer one seam sees little, and read its .dropped.
         placebo, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.

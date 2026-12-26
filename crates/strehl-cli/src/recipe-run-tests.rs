@@ -374,6 +374,160 @@ fn every_picture_of_the_run_gets_the_record() {
     }
 }
 
+fn settings(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
+    let own = |(n, v): &(&str, &str)| (format!("STREHL_{n}"), v.to_string());
+    pairs.iter().map(own).collect()
+}
+
+fn options(words: &[&str]) -> Vec<Given> {
+    let command = ["strehl", "stack", "x", "--out", "x.tif"];
+    crate::stack_options(command.iter().chain(words).map(|w| w.into())).unwrap()
+}
+
+/// A bare command with a switch that is not cleared: its picture says so, so nothing exports it unmarked.
+#[test]
+fn a_bare_command_leaves_a_record_of_an_uncleared_switch() {
+    let b = Bench::new("bare");
+    let (master, out) = (b.dir.join("master.tiff"), b.dir.join("out.png"));
+    std::fs::write(&master, "a master").unwrap();
+    std::fs::write(&out, "a picture").unwrap();
+    let given = settings(&[
+        ("PYRAMID_COARSE_EVIDENCE", "relative-contrast"),
+        ("DEFECT_MAP", "D:/a/private/place/d.json"),
+        ("ALIGN_TILES", "infocus"),
+        ("DECODE_THREADS", "4"),
+        ("SELF_FLAT", "0"),
+        ("CACHE_DIR", "D:/a/private/place"),
+    ]);
+    let made = ByHand::note(&options(&["--gate", "3"]), given).expect("it has debts");
+    made.finish(&b.stack(), "me", &[&master, &out]).unwrap();
+    for (picture, bytes) in [(&master, "a master"), (&out, "a picture")] {
+        let text = std::fs::read_to_string(beside(picture, MADE)).unwrap();
+        let doc: DocumentMut = text.parse().unwrap();
+        assert_eq!(
+            doc["picture_sha256"].as_str(),
+            Some(&*sha(bytes.as_bytes()))
+        );
+        assert_eq!(doc["files"].as_str(), Some(&*identity(&b.stack()).unwrap()));
+        assert_eq!(
+            words(&doc, "marks"),
+            ["EXPERIMENT", "NOT CLEARED", "NOT TIMED"]
+        );
+        let owed = words(&doc, "owed");
+        assert_eq!(owed.len(), 3, "{owed:?}");
+        assert!(
+            owed.iter()
+                .any(|o| o.starts_with("haze = relative-contrast: NOT CLEARED"))
+        );
+        assert!(!text.contains("private/place"), "{text}");
+        assert!(
+            !text.contains("SELF_FLAT"),
+            "a nought is no setting: {text}"
+        );
+        assert!(text.contains("STREHL_DECODE_THREADS=4"), "{text}");
+        assert!(!beside(picture, ".recipe.toml").exists());
+    }
+    let said = format!("{:#}", refuse_without_marks(&master).unwrap_err());
+    assert!(said.contains("NOT CLEARED"), "{said}");
+}
+
+/// An ordinary render over a marked picture takes its record away, also one from before the desktop's rename. A record
+/// of these very pixels stays, and so does a file that is no record.
+#[test]
+fn an_ordinary_render_takes_away_the_record_of_the_picture_before() {
+    let b = Bench::new("stale");
+    let master = b.dir.join("master.tiff");
+    let marked = || {
+        std::fs::write(&master, "hazy").unwrap();
+        let given = settings(&[("PYRAMID_COARSE_EVIDENCE", "relative-contrast")]);
+        let made = ByHand::note(&options(&[]), given).unwrap();
+        made.finish(&b.stack(), "me", &[&master]).unwrap();
+    };
+    marked();
+    forget(&master).unwrap();
+    assert!(refuse_without_marks(&master).is_err(), "it is that picture");
+    std::fs::write(&master, "clean").unwrap();
+    assert!(refuse_without_marks(&master).is_err(), "the stale record");
+    forget(&master).unwrap();
+    refuse_without_marks(&master).unwrap();
+    assert!(master.is_file() && !beside(&master, MADE).exists());
+
+    marked();
+    let partial = beside(&before_the_rename(&master), MADE);
+    std::fs::rename(beside(&master, MADE), &partial).unwrap();
+    std::fs::write(&master, "clean").unwrap();
+    forget(&master).unwrap();
+    assert!(!partial.exists());
+
+    let own = beside(&master, MADE);
+    std::fs::write(&own, "somebody = \"else\"\n").unwrap();
+    forget(&master).unwrap();
+    assert!(own.is_file());
+}
+
+/// Nothing with a debt, no file: an ordinary render leaves what it left before.
+#[test]
+fn a_bare_command_without_a_debt_leaves_nothing() {
+    let none = |pairs: &[(&str, &str)], words: &[&str]| {
+        ByHand::note(&options(words), settings(pairs)).is_none()
+    };
+    assert!(none(&[], &[]));
+    assert!(none(
+        &[
+            ("PIXEL_SHIFT", "remosaic"),
+            ("DECODE_THREADS", "4"),
+            ("GPU_FOLD", "off"),
+            ("SELF_FLAT", ""),
+            ("SELF_FLAT", "0"),
+            ("CACHE_DIR", "D:/x"),
+        ],
+        &[
+            "--merge",
+            "pyramid",
+            "--srgb",
+            "--auto-exposure",
+            "--exposure=1"
+        ]
+    ));
+    // What the desktop's own controls send needs no record there. The desktop could not export the picture after it.
+    let sent = [
+        ("ALIGN_TILES", "ladder"),
+        ("HIGHLIGHT_SHIFT", "refuse"),
+        ("TONE_GROUND", "off"),
+        ("GROUND_REGION", "off"),
+        ("GUIDE_ALIGN", "on"),
+        ("PIXEL_SHIFT", "remosaic"),
+        ("PIXEL_SHIFT_ASSEMBLY", "gated"),
+        ("RESTORE_GLINTS", "guard"),
+        ("TEMPORAL_ENERGY", "on"),
+        ("TIFF_COMPRESS", "deflate"),
+        ("DEPTH_MAP", "on"),
+    ];
+    let asked = [
+        "--merge",
+        "pyramid",
+        "--limit=8",
+        "--binned",
+        "--pyramid-gate=3",
+        "--pyramid-bands=5",
+        "--pyramid-exponent=2",
+        "--pyramid-sharpen=1",
+        "--resampler=lanczos3",
+        "--fix-ca=off",
+        "--refine-ca=off",
+        "--cover=crop",
+        "--detail=crisp",
+    ];
+    let mut desktop = sent.to_vec();
+    desktop.push(("UI_PROGRESS", "1"));
+    assert!(none(&desktop, &asked));
+    // By hand each of them is a choice that somebody made, and is marked.
+    assert!(!none(&sent, &[]) && !none(&[], &asked));
+    // And the desktop's sign hides nothing that its controls do not send.
+    desktop.push(("HULL", "unclamped"));
+    assert!(!none(&desktop, &asked));
+}
+
 /// The first stage's records have no line `marks`, gave a refused switch no debt, let an option that changes the merge
 /// pass in silence and kept the census plant as the machine's. The second stage carried such a record on as unmarked.
 const FIRST_STAGE: &str = r#"format = 0

@@ -260,10 +260,15 @@ class Stack:
         if ' '.join(str(self.author).split()).casefold() in ('person', 'the person', 'its person', 'my person', 'strehl'):
             raise ValueError(f'{self.author!r} is how the bench speaks of somebody else: sign with a name of your own')
         self.folder = folder_of(name)
-        self.folder.mkdir(parents=True, exist_ok=True)
         self.renders = _masters(entry.get('renders', []))
         if not self.renders:
-            raise LookupError(f'{name}: no master among {entry.get("renders")}')
+            shots = [p for p in map(pathlib.Path, [*(entry.get('renders') or []), *filter(None, [entry.get('path')])])
+                     if p.is_dir() and any(q.name == 'events.jsonl' or re.search(r'\.(arw|dng)(\.straw)?$', q.name, re.I) for q in p.iterdir())]
+            raise LookupError(f'{name}: no master among {entry.get("renders") or "its files, for none is named"}' + (
+                '. There are shots that nobody has merged. peek(folder) looks at them before a long capture, and window(folder, '
+                'at=(x, y)) merges them and opens one place. ask and offer need a photograph that has a master: until there is '
+                'one, write your questions to your person yourself' if shots else ''))
+        self.folder.mkdir(parents=True, exist_ok=True)
         kept = self.state.get('master') or entry.get('master')
         self._master = self._find(kept) if kept else max(self.renders, key=lambda p: p.stat().st_mtime)
         self._begun = 'chosen before' if self.state.get('master') else 'named for it' if kept else 'the newest'

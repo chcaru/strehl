@@ -64,7 +64,61 @@ GUARDS = (                                      # section 11 of the design; a te
     ('What a person made', 'A version, saved settings, a finished file, the installed program. Never write over '
                            'it: new work gets a new name.'),
     ('The PC', 'A full disk, a frozen graphics card, a program pushed out of memory. Look at what is free first, '
-               'and follow the rules of this PC for sharing its card.'))
+               'and follow the rules of this PC for sharing its card. See python scripts/bench queue.'))
+
+
+QUEUE = (                                       # `python scripts/bench queue`: who waits for the card, and who does not
+    'A PC that several share may keep a folder for its lock and its queue. BENCH_LOCKS names that folder: ask whoever '
+    'keeps the PC, for the bench knows none by itself. BENCH_LANE is your name in the queue, and BENCH_HOME a folder of '
+    'your own, where a hold keeps its notes. WITHOUT BENCH_LOCKS THE BENCH TAKES NO LOCK AND LOOKS AT NO LOCK FOLDER: '
+    'look, develop and offer go on at once, whoever has the card, and so does render.held, below, which says so. A window that '
+    'has to render looks at the memory once, and refuses where it is too short.',
+    ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
+     'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
+     'look also three places and more, beside=, "grid" and "all". And a window that has to render. Each asks for 27 GB '
+     'of free memory; a window of few shots for 2, or for what BENCH_NEED_GB says.'),
+    ('Starts the engine and does NOT wait', 'renders, fold, finish, why, replay, by_size, '
+     'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the quick side of '
+     'look(quick=True), but not a photograph beside it, whose whole is made the first time; and the short first run for new '
+     'settings; every example (run ...) and the tour, but for a window that they render; a study, which takes no turn of its '
+     'own. If your PC wants a turn for these, take one hold round them:'),
+)
+HOLD = ('from bench import render                             # with BENCH_LOCKS it needs BENCH_HOME too',
+        "with render.held('what for', need=12):               # GB that must be free. It waits, prints, and gives back",
+        '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once',
+        '# 12 is for folds and places. With a window in it that has to render leave need= out: it is 27 then')
+HELD = ('Inside a hold look, develop, offer and window do not wait again. Start no program in it that takes a hold too: where no '
+        'other lock is free, or too little memory, it waits for you, and if you wait for it, neither ever goes on. The lock is a folder, gpu.lock, '
+        'and one job has it at a time. A PC that carries more says so in the file slots.txt of its lock folder, a number '
+        'from 1 to 9: with 3 there are also gpu2.lock and gpu3.lock, and the oldest three tickets may run, if there is '
+        'memory for them. Memory is looked at when a job may start, and what one that began just before will still take '
+        'nobody knows then: ask for no less than you need. With render.held a lane has two tickets in the queue at most, '
+        'or as many as there are locks. A job that asks for more memory than the PC has in all is refused at once. Work that needs no engine, such as lost(w, at, shots=False), texture and along, '
+        'needs no hold.')
+LEFT = ('A look, develop, offer or window that is ended by force leaves its lock, and those who wait are told THAT PROGRAM IS GONE '
+        'AND LEFT THE LOCK. Whoever keeps the PC then looks that no strehl which it started still runs, and deletes that one '
+        'folder, gpu.lock or the like. What render.held took is given back by itself, some ten seconds later.')
+
+
+DISK = (                                        # `python scripts/bench disk`: what may go
+    'All this lies in the folder that BENCH_STORE names, but for a window opened with store=, and for masters, which lie '
+    'where they were rendered: with render.py in BENCH_HOME.',
+    ('May go when no Python with the bench is open', 'made and all that begins with made-, for a program drew it; tmp, '
+     'known and dark. The next call makes again what it needs. All that begins with fill-, which a render that was ended by '
+     'force left, and the small files that end on .lock. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
+     'blind look, are gone then. Whole pictures go by themselves: when a new one is made and those of one photograph '
+     'take more than 12 GB together, or BENCH_KEEP_GB, the oldest without a name are dropped.'),
+    ('May go when nobody works with it', "a window's folder, w.folder, some 7 GB. Only the shots and one whole render "
+     'bring it back, and if an older program filled it, not the same one. A window can lie on the disk under two names, '
+     "and then deleting one frees nothing: (w.folder / 'planes.bin').stat().st_nlink counts them."),
+    ('Ask first, with the list', 'a master: only the shots, its placement map, the same program and the same switches '
+     'make it again, so look whether they are still there. The rest of photographs/<name>: masks, kept pictures, pages '
+     "of compose, and offers with the answers of its person. Whatever lies in another's folder."),
+    ('Never, for it frees nothing', 'stacks.json: it holds the names that somebody gave to photographs, with their masters '
+     'and settings, and nothing makes it again. asked: without it no window is found by its call, and the next call renders the whole stack. files: it tells '
+     'which part of a photograph a written file shows.'),
+    ('Never without a yes', 'shots.'),
+)
 
 
 def call(f):
@@ -91,9 +145,10 @@ def help(what=None, *, run=False):
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
-        what (a call, its name, a sentence, 'tour', 'guards', or a thing in your hand): nothing gives the one
-            screen; a sentence is a search; 'tour' runs every call on the made beetle; 'guards' says what cannot
-            be taken back; a window or a merge says what it holds.
+        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', or a thing in your hand): nothing
+            gives the one screen; a sentence is a search; 'tour' runs every call on the made beetle; 'guards' says what
+            cannot be taken back; 'queue' how to share a graphics card, 'disk' what may be
+            deleted; a window or a merge says what it holds.
         run (True or False): with a call, runs its example here and now.
     Example:
         help('this pit looks painted')
@@ -110,6 +165,10 @@ def help(what=None, *, run=False):
         return _tour()
     elif isinstance(what, str) and what == 'guards':
         text = guards()
+    elif isinstance(what, str) and what == 'queue':
+        text = queue()
+    elif isinstance(what, str) and what == 'disk':
+        text = disk()
     elif name in CALLS and (isinstance(what, str) or what is CALLS[name]):
         if run:
             _show(name, run_example(name))
@@ -164,13 +223,28 @@ def guards():
                       '', f'Why, and what is marked: {DESIGN}, section 11.'])
 
 
+def disk():
+    return '\n'.join(['WHAT OF THE BENCH MAY BE DELETED. The bench itself deletes no sound window, no master of yours and no shot.', '',
+                      *_wrap(DISK[0], 98), '',
+                      *(line for head, body in DISK[1:] for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
+
+
+def queue():
+    first, *rows = QUEUE
+    return '\n'.join(['WHO WAITS FOR THE GRAPHICS CARD.', *_wrap(first, 98), '',
+                      *(line for head, body in rows for line in _wrap(f'{head}: {body}', 98, '  - ', '    ')), '',
+                      *(f'      {line}' for line in HOLD), '', *_wrap(HELD, 98), '', *_wrap(LEFT, 98)])
+
+
 def _ready():
     """What stands behind the calls here, or the two names that a first call needs, said together."""
     program, store = (os.environ.get(n) for n in ('BENCH_PROGRAM', 'BENCH_STORE'))
+    own = os.environ.get('BENCH_SHELF')
+    own = f'Your own shelf: {own}' if own else 'BENCH_SHELF names a folder for tools of your own: see put.'
     if program and store:
-        return [f'The program that merges: {program}', f'Windows, pictures and notes are kept in {store}']
-    return _wrap(f'{SETUP} Missing here: {" and ".join(n for n, v in (("BENCH_PROGRAM", program), ("BENCH_STORE", store)) if not v)}.',
-                 98)
+        return [f'The program that merges: {program}', f'Windows, pictures and notes are kept in {store}', own]
+    lacks = ' and '.join(n for n, v in (('BENCH_PROGRAM', program), ('BENCH_STORE', store)) if not v)
+    return _wrap(f'{SETUP} Missing here: {lacks}. {own}', 98)
 
 
 def needs(program, store):
@@ -427,6 +501,12 @@ def _cards():
     yield ('what cannot be taken back', 'guards', 'Seven things that you ask for first, or never do.',
            'delete old shots clear out throw away free disk space compact publish post upload send mail online lamp '
            'plug camera default install overwrite', ' '.join(t for _, t in GUARDS))
+    yield ('a page', 'disk', 'What of the bench may be deleted, and what never.',
+           'disk is full, filling up, free space, delete files, clean up, tidy, which files may go, how many gigabytes, room',
+           ' '.join([DISK[0], *(' '.join(r) for r in DISK[1:])]))
+    yield ('a page', 'queue', 'Who waits for the graphics card, and how to take a turn.',
+           'wait my turn, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory',
+           ' '.join([QUEUE[0], *(' '.join(r) for r in QUEUE[1:]), HELD, LEFT]))
     for p in _planned().values():
         if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
             continue
@@ -491,7 +571,7 @@ def search(words):
         for _, _, name, sentence, *_ in words:
             out += _wrap(f'{name}: {sentence}', 98, '  ', '      ')
     if tools and not a_tool:
-        out += ['', "No tool on the shelf of shared ones shares two of these words. shelf('...') searches there alone."]
+        out += ['', "No tool on the shelf shares two of these words. shelf('...') shows those that share one, yours too."]
     elif tools:
         out += ['', 'On the shelf of shared tools:']
         for line in tools:

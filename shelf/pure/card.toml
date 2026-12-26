@@ -5,7 +5,7 @@ form = "python"
 station = "picture"
 takes = "the level of a part, and its hue"
 gives = "a lower level where the hue would pale"
-unsure = "It changes the order of lightness between hues, on purpose."
+unsure = "Pale grey up to white is not touched: dust, a pit's floor. It changes the order of lightness between hues, on purpose."
 fails_on = "made, harm(): scales with pale sparks, whose sparks sink further than the scales"
 licence = "MIT OR Apache-2.0"
 
