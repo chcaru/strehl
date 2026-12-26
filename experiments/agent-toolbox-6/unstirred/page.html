@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><title>The beetle, unstirred</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+p{position:absolute;left:18px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
+ font:400 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em}
+#hint{bottom:calc(38px + env(safe-area-inset-bottom));opacity:0;transition:opacity 1.6s}
+#mark{bottom:calc(16px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.18em;opacity:.34}
+</style></head><body><canvas id="c"></canvas><p id="hint">Stir. Then turn back.</p>
+<p id="mark">/*MARK*/</p>
+<script>
+"use strict";
+const K=/*CONFIG*/null, PICTURE="/*PICTURE*/";
+// K: w,h the picture; top,H,midx the animal's frame in it (lengths below are in H, origin at the frame's middle);
+// heart [x,y] and s the size of the body; law, tip; play the stirring it does by itself; fit the views.
+const Q=new URLSearchParams(location.search), N=512, RMAX=1.6, MOST=24, TAU=2*Math.PI;
+const {abs,min,max,hypot,sin,cos,exp,sqrt,sign,PI}=Math, clamp=(v,a,b)=>min(b,max(a,v));
+
+// The law: a ring turned in a thin layer of syrup between two walls (I1 inside, K1 outside), kept as a table.
+function i1e(x){let t=x/3.75; if(x<3.75){t*=t; return exp(-x)*x*(.5+t*(.87890594+t*(.51498869+t*(.15084934+t*(.02658733+t*(.00301532+t*.00032411))))))}
+ t=1/t; return (.39894228+t*(-.03988024+t*(-.00362018+t*(.00163801+t*(-.01031555+t*(.02282967+t*(-.02895312+t*(.01787654-t*.00420059))))))))/sqrt(x)}
+function k1e(x){if(x<=2){const t=x*x/4; return exp(x)*(Math.log(x/2)*i1e(x)*exp(x)+(1+t*(.15443144+t*(-.67278579+t*(-.18156897+t*(-.01919402+t*(-.00110404-t*.00004686))))))/x)}
+ const t=2/x; return (1.25331414+t*(.23498619+t*(-.0365562+t*(.01504268+t*(-.00780353+t*(.00325614-t*.00068245))))))/sqrt(x)}
+const A0=.02,DA=.01,BINS=64, RING=[];
+for(let b=0;b<BINS;b++){const a=A0+b*DA,o=new Float64Array(N),s=[];
+ for(let j=0;j<13;j++){const u=j/6-1;s.push([max(a+u*K.tip,1e-3),1-u*u])}
+ for(let i=0;i<N;i++){const r=max(i*RMAX/(N-1),1e-5);let v=0;for(const [q,w] of s){const lo=min(r,q),hi=max(r,q);v+=w*i1e(lo/K.law)*k1e(hi/K.law)*exp((lo-hi)/K.law)}o[i]=v/r}
+ const f=a*(N-1)/RMAX,i=f|0,g=o[i]+(o[i+1]-o[i])*(f-i);for(let i=0;i<N;i++)o[i]/=g;RING.push(o)}
+function lay(out,a,d){const f=clamp((a-A0)/DA,0,BINS-1.001),b=f|0,q=f-b,p0=RING[b],p1=RING[b+1];for(let i=0;i<N;i++)out[i]+=d*(p0[i]*(1-q)+p1[i]*q)}
+
+// A stir: a centre and the list of turnings made about it. Turning back takes them off again, last first.
+const stack=[]; let dirty=1;
+class Stir{constructor(x,y){this.x=x;this.y=y;this.A=0;this.a=.1;this.past=[];this.prof=new Float64Array(N);this.new=1}
+ turn(a,d){ // returns what is left over once it is home
+  dirty=1; if(!this.A||sign(d)==sign(this.A)){this.A+=d;this.far=max(this.far||0,abs(this.A));this.a+=(a-this.a)*min(1,abs(d)*2+(this.past.length?0:1));const l=this.past[this.past.length-1];
+    if(l&&abs(l[0]-a)<.004)l[1]+=d;else this.past.push([a,d]);lay(this.prof,a,d);this.new=1;return 0}
+  let left=d;while(this.past.length&&left){const l=this.past[this.past.length-1];
+    if(abs(l[1])>abs(left)+1e-9){l[1]+=left;lay(this.prof,l[0],left);this.A+=left;left=0}else{lay(this.prof,l[0],-l[1]);left+=l[1];this.A-=l[1];this.past.pop()}}
+  if(!this.past.length){this.A=0;this.prof.fill(0)}this.new=1;return left}
+ set(x,y,a,A){this.x=x;this.y=y;this.a=a;this.A=A;this.past=[[a,A]];this.prof.fill(0);lay(this.prof,a,A);this.new=dirty=1}}
+const top_=()=>stack[stack.length-1];
+function drop(){stack.pop();dirty=1;if(D&&!stack.length&&navigator.vibrate)navigator.vibrate(12)} // whole again: one tick in the hand
+
+// The finger.
+let D=null;
+const rot=u=>[-u[1],u[0]];
+function down(p){if(auto!=null&&hand)hand=[...view];auto=null;homing=0;hint(0);const t=top_();if(t&&t.settle)t.settle=0;
+ D={p0:p,p,mode:'wait',trail:[p],h:0,seen:0,S:0,dir:null,latch:null,dc:null}}
+function move(p){if(!D)return;const n=Math.ceil(hypot(p[0]-D.p[0],p[1]-D.p[1])/.012),q=D.p;for(let i=1;i<=n;i++)step([q[0]+(p[0]-q[0])*i/n,q[1]+(p[1]-q[1])*i/n])}
+function step(p){const L=D.trail[D.trail.length-1],l=hypot(p[0]-L[0],p[1]-L[1]);
+ if(l>.014){const dir=Math.atan2(p[1]-L[1],p[0]-L[0]);let dh=0;if(D.dir!=null){dh=dir-D.dir;dh-=TAU*Math.round(dh/TAU);D.h+=dh}D.dir=dir;D.S+=l;p.h=D.h;D.trail.push(p);if(D.trail.length>400)D.trail.shift()}
+ const from=D.p;D.p=p;
+ if(D.mode=='wait'){if(hypot(p[0]-D.p0[0],p[1]-D.p0[1])<.012)return;const t=top_();
+  if(t&&hypot(D.p0[0]-t.x,D.p0[1]-t.y)<max(1.6*t.a,.2)){D.mode='turn';D.dc=[t.x,t.y];D.guess=t;D.net=0}
+  else if(stack.length>=MOST){D.mode='turn';D.dc=[t.x,t.y]}
+  else{D.mode='open';const u=[p[0]-D.p0[0],p[1]-D.p0[1]],r=rot(u),to=[K.heart[0]-D.p0[0],K.heart[1]-D.p0[1]],d=hypot(...to);
+   D.k0=(r[0]*to[0]+r[1]*to[1]<0?-1:1)/clamp(d<.1?.2:d,.14,.3);D.st=new Stir(p[0],p[1]);stack.push(D.st)}}
+ if(D.mode=='open'){const u=[p[0]-D.p0[0],p[1]-D.p0[1]],c=hypot(...u);if(c<.004)return;
+  const k=(D.h+D.k0*.12)/(D.S+.12),s=k<0?-1:1,R=max(clamp(1/abs(k),.05,.45),c*.505),m=sqrt(max(0,R*R-c*c/4)),r=rot(u),A=s*2*Math.asin(min(1,c/2/R));
+  const o=abs(D.h)>1.3&&circle();
+  if(o){const [q,w]=swept(o,p);D.want=[o[0],o[1],q,w];
+   const b=stack[stack.length-2];if(b&&D.st.past.length&&sign(w)!=sign(b.A)&&near(b,o)){D.melt=b;D.want=null;D.dc=o;D.seen=D.h;D.mode='turn';return}}
+  else if(!D.want||abs(D.h)<=1.3)D.want=[D.p0[0]+u[0]/2+r[0]/c*m*s,D.p0[1]+u[1]/2+r[1]/c*m*s,R,A];
+  if(abs(D.h)>2.7||abs(A)>1.6&&abs(D.h)<1.3){D.st.set(...D.want);D.dc=[D.want[0],D.want[1]];D.want=null;D.mode='turn';D.seen=D.h}
+  return}
+ if(abs(D.h-D.seen)>(D.guess?1.7:TAU)){const o=circle();if(o){D.seen=D.h;D.dc=o;
+   if(D.guess&&!near(D.guess,o)&&stack.length<MOST){const [a,w]=swept(o,from),n=new Stir(o[0],o[1]);stack.push(n);D.gift={b:D.guess,n,a,w,back:-D.net}}D.guess=null}}
+ const x0=from[0]-D.dc[0],y0=from[1]-D.dc[1],x1=p[0]-D.dc[0],y1=p[1]-D.dc[1],r=hypot(x1,y1);
+ const d=(x0*y1-y0*x1)/max(.0025,(x0*x0+y0*y0+x1*x1+y1*y1)/2);if(d)turn(d,clamp(r,.03,.6))}
+function swept(o,p){let w=0,q=0,e=0;const T=D.trail.concat([p]);for(let i=0;i<T.length;i++){const x=T[i][0]-o[0],y=T[i][1]-o[1],g=Math.atan2(y,x);q+=hypot(x,y)/T.length;if(i){const d=g-e;w+=d-TAU*Math.round(d/TAU)}e=g}return[clamp(q,.03,.6),w]}
+function give(m){ // a drag that proves to be a new stir: take it back from the old one and give it to the new
+ const g=D.gift,k=min(1,m/max(abs(g.w),abs(g.back)));g.n.turn(g.a,g.w*k);g.b.turn(g.a,g.back*k);g.w*=1-k;g.back*=1-k;
+ if(k==1){D.gift=null;if(!g.b.A)stack.splice(stack.indexOf(g.b),1)}for(const q of stack)q.new=1}
+function circle(){ // the circle that the finger has drawn of late (least squares)
+ let n=0,x=0,y=0;const T=D.trail.filter(p=>abs(D.h-(p.h||0))<TAU);if(T.length<6)return null;for(const p of T){x+=p[0];y+=p[1];n++}x/=n;y/=n;
+ let uu=0,uv=0,vv=0,ur=0,vr=0;for(const p of T){const u=p[0]-x,v=p[1]-y,r=u*u+v*v;uu+=u*u;uv+=u*v;vv+=v*v;ur+=u*r;vr+=v*r}
+ const q=uu*vv-uv*uv;if(q<1e-10*n*n)return null;const c=[x+(ur*vv-vr*uv)/q/2,y+(vr*uu-ur*uv)/q/2];
+ return hypot(c[0]-x,c[1]-y)<.4?c:null}
+const near=(t,c)=>hypot(c[0]-t.x,c[1]-t.y)<max(.75*t.a,.1);
+function melt(m){ // a new stir that proves to be an old one turned back: hand its angle over to the old one
+ const s=D.st,b=D.melt,d=sign(s.A)*min(abs(s.A),m);s.turn(s.a,-d);b.turn(s.a,d);
+ if(!b.A){stack.splice(stack.indexOf(b),1);D.melt=null;if(!s.A)drop();D.latch=0}else if(!s.A){stack.splice(stack.indexOf(s),1);D.melt=null}for(const q of stack)q.new=1}
+function turn(d,a){let t=D.melt||top_();if(D.guess){D.net+=d;t.turn(a,d);if(!t.A){drop();D.latch=0;D.guess=null}return} // home is easy to hit: the finger slips there for a while before it stirs anew
+ if(D.latch!=null){D.latch+=d;if(abs(D.latch)<(t&&t.A*D.latch<0&&near(t,D.dc)?.35:1.5))return;D.latch=null}
+ if(t&&t.A&&sign(d)!=sign(t.A)&&(near(t,D.dc)||stack.length>=MOST)){t.turn(a,d);if(!t.A){if(D.melt)melt(99);else drop();D.latch=0}return}
+ if(!t||t.A&&!near(t,D.dc)&&stack.length<MOST){t=new Stir(D.dc[0],D.dc[1]);stack.push(t)}
+ t.turn(a,d)}
+function up(){if(!D)return;if(D.melt)melt(99);if(D.gift)give(99);if(D.want)D.st.set(...D.want);const t=top_();if(t&&abs(t.A)<(t.far>1?.4:.1))t.settle=1;D=null}
+
+// By itself: the same stirs, made and taken back, then left for a finger at any moment.
+let auto=null,homing=0,idle=0,view=[0,0,0],lean=0,away=0;
+const ease=u=>{u=clamp(u,0,1);const e=.3;return(u<e?u*u/2/e:u>1-e?1-e-(1-u)*(1-u)/2/e:u-e/2)/(1-e)};
+function amounts(t){return K.play.map(p=>TAU*p.turn*(ease((t-p.t0)/(p.t1-p.t0))-ease((t-p.u0)/(p.u1-p.u0))))}
+function playTo(t){const A=amounts(t);for(let i=0;i<A.length;i++){const p=K.play[i];
+  if(t>p.t0&&t<p.u1&&!stack[i]&&A[i])stack.push(new Stir(p.x,p.y));
+  const s=stack[i];if(s){const d=A[i]-s.A;if(abs(d)>1e-12)s.turn(p.a,d);if(t>=p.u1){s.turn(p.a,-s.A)}}}
+  while(stack.length&&!top_().A&&t>=K.play[stack.length-1].u1)drop();lean=leanAt(t)}
+function leanAt(t){const P=K.play,a=(t-P[0].t0)/(P[P.length-1].t1-P[0].t0),b=(t-P[P.length-1].u0)/(P[0].u1-P[P.length-1].u0);return ease(a)-ease(b)}
+function tick(dt){
+ if(D&&D.melt)melt(dt*7);if(D&&D.gift)give(dt*7);
+ if(D&&D.want){const k=1-exp(-dt/.05),s=D.st,w=D.want;if(!s.past.length)s.set(w[0],w[1],w[2],w[3]*k);else if(abs(s.A-w[3])>1e-5||abs(s.x-w[0])>1e-5||abs(s.y-w[1])>1e-5)s.set(s.x+(w[0]-s.x)*k,s.y+(w[1]-s.y)*k,s.a+(w[2]-s.a)*k,s.A+(w[3]-s.A)*k)}
+ if(D){idle=0;return} idle+=dt; const t=top_();
+ if(t&&t.settle){t.turn(t.a,-sign(t.A)*min(abs(t.A),dt*.6));if(!t.A)drop();return}
+ if(auto!=null){if(hand){away+=dt/2.5;dirty=1;if(away<1)return;hand=null}auto+=dt/K.slow;playTo(auto);if(auto>K.end){auto=null;idle=-1}return}
+ if(!stack.length){homing=0;if(lean>0){lean=max(0,lean-dt/4);dirty=1}if(idle>(hand?20:3)){auto=0;away=0;dirty=1}}
+ else if(idle>45){homing=min(1,homing+dt/3);const v=homing*min(max(2,stack.reduce((x,s)=>x+abs(s.A),0)/20),.12+abs(t.A)*1.1);t.turn(t.a,-sign(t.A)*min(abs(t.A),v*dt));if(!t.A){drop();homing=.2}}}
+
+// The glass.
+const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('still')});
+const say=s=>{document.getElementById('mark').textContent=s;console.error(s)};
+if(!gl)say('this page needs WebGL 2');
+const half=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
+const an=gl.getExtension('EXT_texture_filter_anisotropic');
+const VS=`#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`;
+const FS=`#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+uniform sampler2D pic,prof;uniform vec2 size,mid,c[${MOST}];uniform float px,share;uniform int n,spp,from;uniform vec3 fr;uniform vec2 tex;uniform float weigh;
+out vec4 o;const float S=${((N-1)/RMAX).toFixed(6)};
+void main(){vec2 p0=(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-.5*size);vec3 sum=vec3(0);
+ for(int k=0;k<spp;k++){vec2 j=fract(.5+float(k+from)*vec2(.7548776662,.5698402910))-.5;vec2 q=(p0+j)*px+mid;mat2 J=mat2(1.);
+  for(int i=n-1;i>=0;i--){vec2 d=q-c[i];float r=max(length(d),1e-6),f=r*S;if(f>=${(N-1).toFixed(1)})continue;int b=int(f);f-=float(b);
+   vec2 u=texelFetch(prof,ivec2(b,i),0).rg,v=texelFetch(prof,ivec2(b+1,i),0).rg;float e=v.x-u.x,g=3.*e-2.*u.y-v.y,h=u.y+v.y-2.*e;
+   float t=-(u.x+f*(u.y+f*(g+f*h))),dt=-(u.y+f*(2.*g+3.*f*h))*S,co=cos(t),si=sin(t);mat2 R=mat2(co,si,-si,co);vec2 w=R*d;q=c[i]+w;
+   J=(R+outerProduct(vec2(-w.y,w.x),d*(dt/r)))*J;}
+  vec2 uv=(q*fr.x+fr.yz)/tex;if(uv.x<=0.||uv.y<=0.||uv.x>=1.||uv.y>=1.)continue;J*=px*fr.x*share;
+  sum+=textureGrad(pic,uv,J[0]/tex,J[1]/tex).rgb;}
+ o=vec4(sum/float(spp),weigh);}`;
+const OUT=`#version 300 es
+precision highp float;uniform highp sampler2D t;out vec4 o;void main(){vec3 l=clamp(texelFetch(t,ivec2(gl_FragCoord.xy),0).rgb,0.,1.);
+ o=vec4(mix(12.92*l,1.055*pow(l,vec3(1./2.4))-.055,step(.0031308,l)),1);}`;
+function program(f){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))say(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))say(gl.getProgramInfoLog(p));return new Proxy({p},{get:(o,k)=>k in o?o[k]:o[k]=gl.getUniformLocation(p,k)})}
+const P1=program(FS),P2=program(OUT);gl.bindVertexArray(gl.createVertexArray());
+const pic=gl.createTexture(),prof=gl.createTexture(),acc=gl.createTexture(),fb=gl.createFramebuffer();
+gl.bindTexture(gl.TEXTURE_2D,prof);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RG32F,N,MOST);
+for(const t of [prof,acc]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST)}
+let W=0,H=0,scale=1,spp=Q.has('spp')?+Q.get('spp'):5,still=0,ready=0,hand=null,calm=1;
+function fitView(){const r=cv.clientWidth/cv.clientHeight,one=f=>max(2*f[3],2*f[2]/r),a=K.home,b=K.fit,l=hand?0:lean;
+ view=[a[0]+(b[0]-a[0])*l,a[1]+(b[1]-a[1])*l,one(a)+(max(one(a),one(b))-one(a))*l];
+ if(hand){const e=auto!=null?ease(away):0;view=view.map((v,i)=>hand[i]+(v-hand[i])*e)}}
+function resize(f){ // at rest every pixel of the glass, whatever the speed
+ const d=min(devicePixelRatio||1,3),m=min(1,sqrt(4.2e6/(cv.clientWidth*cv.clientHeight*d*d))),w=max(1,Math.round(cv.clientWidth*d*m*f)),h=max(1,Math.round(cv.clientHeight*d*m*f));
+ if(w!=W||h!=H){W=cv.width=w;H=cv.height=h;still=0;gl.bindTexture(gl.TEXTURE_2D,acc);gl.texImage2D(gl.TEXTURE_2D,0,half?gl.RGBA16F:gl.RGBA8,W,H,0,gl.RGBA,half?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,acc,0)}}
+const row=new Float32Array(2*N),cen=new Float32Array(2*MOST);
+function draw(){resize(calm>.3?1:scale);fitView();if(dirty)still=0;dirty=0;if(still>=40)return false;
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,prof);
+ stack.forEach((s,i)=>{cen[2*i]=s.x;cen[2*i+1]=s.y;if(s.new||s.row!=i){const p=s.prof;for(let k=0;k<N;k++){row[2*k]=p[k];row[2*k+1]=k&&k<N-1?(p[k+1]-p[k-1])/2:0}gl.texSubImage2D(gl.TEXTURE_2D,0,0,i,N,1,gl.RG,gl.FLOAT,row);s.new=0;s.row=i}});
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pic);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,W,H);gl.useProgram(P1.p);
+ if(still){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
+ gl.uniform1i(P1.pic,0);gl.uniform1i(P1.prof,1);gl.uniform2f(P1.size,W,H);gl.uniform2f(P1.mid,view[0],view[1]);gl.uniform1f(P1.px,view[2]/H);gl.uniform1i(P1.n,stack.length);gl.uniform2fv(P1.c,cen);
+ gl.uniform1i(P1.spp,spp);gl.uniform1i(P1.from,still*spp);gl.uniform1f(P1.share,still?.4:.95/sqrt(spp));gl.uniform1f(P1.weigh,1/(still+1));gl.uniform3f(P1.fr,K.H,K.midx,K.top+K.H/2);gl.uniform2f(P1.tex,K.w,K.h);
+ gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);still++;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(P2.p);gl.bindTexture(gl.TEXTURE_2D,acc);gl.uniform1i(P2.t,0);gl.drawArrays(gl.TRIANGLES,0,3);return true}
+
+// Fewer samples, then fewer pixels, on a slow machine; back again on a quick one.
+let last=0,slow=0,quick=0;
+function loop(now){requestAnimationFrame(loop);if(!ready)return;const dt=min(.1,(now-last)/1000||.016);last=now;tick(min(dt,.05));const moving=dirty;calm=moving?0:calm+dt;draw();
+ if(moving){if(dt>.024){slow++;quick=0}else{quick++;slow=max(0,slow-.25)}
+  if(slow>10){slow=0;if(spp>3)spp--;else if(scale>.62)scale*=.88}if(quick>240&&spp<8){quick=0;spp++}}}
+function hint(on){document.getElementById('hint').style.opacity=on?.8:0}
+
+const at=(x,y)=>[view[0]+(x/cv.clientWidth-.5)*view[2]*cv.clientWidth/cv.clientHeight,view[1]+(y/cv.clientHeight-.5)*view[2]];
+const F=new Map();let pinch=null;
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){ }F.set(e.pointerId,[e.clientX,e.clientY]);
+ if(F.size==1)down(at(e.clientX,e.clientY));else if(F.size==2){up();pinch=span()}});
+const span=()=>{const [a,b]=[...F.values()];return{d:hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,v:[...view]}};
+cv.addEventListener('pointermove',e=>{if(!F.has(e.pointerId))return;
+ if(F.size==1&&!pinch){for(const q of (e.getCoalescedEvents?e.getCoalescedEvents():[]).concat(e))move(at(q.clientX,q.clientY))}F.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch&&F.size==2){const n=span(),v=pinch.v;look(v,v[2]*pinch.d/n.d,pinch.x,pinch.y,n.x,n.y)}});
+function look(v,z,x0,y0,x1,y1){const w=cv.clientWidth,h=cv.clientHeight,r=w/h,one=max(2*K.home[3],2*K.home[2]/r);z=clamp(z,.12,one*1.5);
+ hand=[v[0]+(x0/w-.5)*v[2]*r-(x1/w-.5)*z*r,v[1]+(y0/h-.5)*v[2]-(y1/h-.5)*z,z];dirty=1;idle=0}
+for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{F.delete(e.pointerId);if(pinch){if(!F.size)pinch=null}else up()});
+cv.addEventListener('wheel',e=>{e.preventDefault();fitView();auto=null;look([...view],view[2]*exp(e.deltaY*.0015),e.clientX,e.clientY,e.clientX,e.clientY)},{passive:false});
+for(const n of ['contextmenu','gesturestart','touchmove','dblclick'])addEventListener(n,e=>e.preventDefault(),{passive:false});
+addEventListener('resize',()=>dirty=1);cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),300));
+
+const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pic);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,min(16,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+ if(Q.has('still')){test();return}
+ ready=1;hint(1);setTimeout(()=>hint(0),5200);requestAnimationFrame(loop)};im.src=PICTURE;
+
+// Test hooks, never used by a visitor: ?still&play=7.5 or ?still&do=[[cx,cy,r,turns,from],...] in frame heights.
+function test(){const T=[];if(Q.has('play'))playTo(+Q.get('play'));
+ for(const s of JSON.parse(Q.get('do')||'[]')){const [x,y,r,n,f=0]=s,m=Math.ceil(abs(n)*90);
+  for(let i=0;i<=m;i++){const t=TAU*(f+n*i/m),p=[x+r*cos(t),y+r*sin(t)];i?move(p):down(p);const k=D;tick(.016);D=k}up();
+  for(let i=0;i<60&&top_()&&top_().settle;i++)tick(.016);T.push(stack.map(s=>[s.x.toFixed(3),s.y.toFixed(3),s.a.toFixed(2),(s.A/TAU).toFixed(3)].join(' ')).join(' | ')||'home')}
+ if(Q.has('fuzz')){let z=+Q.get('fuzz');const R=()=>(z=(z*16807)%2147483647)/2147483647;for(let k=0;k<200;k++){let p=[R()*.8-.4,R()-.5],v=[0,0],w=R()*.6-.3;down(p);
+   for(let i=0,n=R()*200;i<n;i++){v=[v[0]*cos(w)-v[1]*sin(w)+(R()-.5)*.01,v[0]*sin(w)+v[1]*cos(w)+(R()-.5)*.01];p=[clamp(p[0]+v[0],-.5,.5),clamp(p[1]+v[1],-.6,.6)];move(p);tick(.016)}up();for(const s of stack)if(!isFinite(s.A+s.x+s.y+s.a+s.prof[99]))throw Error('not a number')}
+  T.push(stack.length+' stirs after 200 strokes')}
+ if(Q.has('leave')){let n=0;idle=46;while(stack.length&&n<1e5){tick(.016);n++}T.push((stack.length?'lost':'home')+' by itself in '+(n*.016).toFixed(0)+' s')}
+ if(Q.has('hand'))hand=JSON.parse(Q.get('hand'));for(let i=0;i<+(Q.get('draws')||32);i++)draw();console.error('STIRS '+T.join(' ;; ')+' error '+gl.getError());document.title='done'}
+</script></body></html>
