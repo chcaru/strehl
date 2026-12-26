@@ -13,7 +13,9 @@ ELSEWHERE = {                                       # what another call gives to
     'merged': 'window(...).whole gives it at one place', 'shots': 'no call hands them out yet; read a shot with rawpy',
     'sum': 'no call hands it out yet', 'glints': 'no call hands it out yet', 'restored': 'no call hands it out yet',
     'lens': 'no call hands it out yet', 'eye': 'no call hands it out yet',
-    'shine': 'it needs a second pass under crossed light, laid on the first', 'matte': 'it needs a second pass under crossed light',
+    'shine': "it needs a second pass under crossed light. S = stack(['harsh', 'crossed'], name='two lights') opens both as one and "
+             'S.passes[1].fit says how they lie; no call takes the one from the other yet',
+    'matte': "it is the picture of a second pass under crossed light: S.passes[1] of S = stack(['harsh', 'crossed'], name='two lights')",
     'body': 'name one part after another: field(S, "left claw", points)',
 }
 

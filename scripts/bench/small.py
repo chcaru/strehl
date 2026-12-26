@@ -39,6 +39,41 @@ def light(ground='black', soft=False):
     return np.maximum(a, -.02).astype(np.float32)
 
 
+def crossed():
+    """The same shell under a crossed polariser, moved a little: no glare, a mirror that is deep and dark, hairs that the harsh
+    light drowns; and fewer pits. It lies as `CROSSED_BY` says."""
+    r = np.random.default_rng(9)
+    y, x = np.mgrid[0:HIGH, 0:WIDE].astype(np.float32)
+    a = light()
+    low = np.minimum(a, .05)                        # what glares is gone
+    d = np.hypot((x - 380) / 60, (y - 420) / 130)
+    mirror = np.clip((1 - d) * 12, 0, 1)[..., None]
+    low = low * (1 - mirror) + mirror * np.array([.012, .004, .05], np.float32) * (1 + .1 * r.normal(size=(HIGH, WIDE, 1)).astype(np.float32))
+    px, py = FILLED                                 # a pit that this light fills: only the harsh one shows it
+    soft = np.exp(-(((x - px) ** 2 + (y - py) ** 2) / 900) ** 2)[..., None]
+    low = low * (1 - soft) + np.median(low[py - 40:py + 40, px - 40:px + 40], (0, 1)) * soft
+    for hx in HAIRS:
+        across = np.abs((x - hx) + .2 * (y - 640))
+        low += (np.clip(1.4 - across, 0, 1) * (np.abs(y - 640) < 60) * .06)[..., None]
+    (s, t), turn = CROSSED_BY
+    c, q = np.cos(np.radians(turn)), np.sin(np.radians(turn))
+    # The place of the other picture is where this one's lies: moved by s, t and turned about the middle.
+    M = np.array([[c, -q, WIDE / 2 + s - c * WIDE / 2 + q * HIGH / 2], [q, c, HIGH / 2 + t - q * WIDE / 2 - c * HIGH / 2]])
+    return cv2.warpAffine(low, M, (WIDE, HIGH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+
+
+CROSSED_BY = (3.3, -2.6), .12                       # pixels to the right and down, degrees
+HAIRS = (290, 302, 370)                             # x at y 640, on dark skin
+FILLED = (240, 560)
+
+
+def made_crossed(folder):
+    """The photograph that `stack('made crossed')` opens."""
+    if not (folder / 'master.tiff').is_file():
+        write(folder / 'master.tiff', crossed())
+    return {'renders': [str(folder)], 'turn': 1}
+
+
 def write(path, a, turn=1):
     """A linear master as Strehl writes one."""
     path.parent.mkdir(parents=True, exist_ok=True)

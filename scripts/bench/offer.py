@@ -127,7 +127,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
             file = folder / (f'{letter}.jpg' if blind or not safe else f'{letter}-{safe}.jpg')
             if isinstance(p, Finished):
                 _packed(p, file, size)
-                _say_marks(file, marks_of(p))
+                _say_marks(file, p)
                 print('\n    '.join([f'{file}: {p.said}', *gone_black(p)]))
             else:
                 p.write(file, size=size, quality=95)

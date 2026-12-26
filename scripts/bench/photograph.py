@@ -126,7 +126,7 @@ def stacks():
 
 
 @call
-def stack(name, *, author=None, master=None):
+def stack(which, *, name=None, author=None, master=None):
     """Opens a photograph by its name and prints what is there.
 
     When: I have a merged beetle and want to work on its picture.
@@ -139,8 +139,11 @@ def stack(name, *, author=None, master=None):
     Asked as: open, begin, start, photograph, folder, take over, crop, straighten, frame, which way is up, address,
         coordinates, yesterday, last night
     Arguments:
-        name (one of stacks(), or a path): the path of a master, or of a folder with masters. 'made' is a small
-            shell that a program drew; 'made with settings' is one with a settings file beside it.
+        which (one of stacks(), a path, or a list of them): the path of a master, or of a folder with masters. 'made' is a small
+            shell that a program drew; 'made with settings' is one with a settings file beside it, and 'made crossed'
+            the same shell under a crossed polariser. A list, as ['harsh', 'crossed'], is several captures of one
+            subject that did not move: S is the first in all, its settings too, and S.passes[1] the other, to be laid on it.
+        name (a word): for such a list, the name of the notes that the bench keeps of the pair.
         author (a name): signs masks, kept pictures, files and offers. Without it BENCH_AUTHOR, or else 'agent'.
         master (a render's name): the one to work on, as renders(S) prints it. It is remembered, as
             S.master = 'name' is: the next session begins with it.
@@ -158,6 +161,36 @@ def stack(name, *, author=None, master=None):
         of steps, only the pictures, masks, hunts and offers that were kept here.
     Near: renders, look, stacks
     """
+    if isinstance(which, (list, tuple)):
+        S = _several([str(w) for w in which], name, author)
+    elif name is not None:
+        raise TypeError("name= is for several captures: stack(['harsh', 'crossed'], name='two lights'). One has its own name")
+    else:
+        S = Stack(*_named(which), author)
+    if master:
+        S.master = master
+    _open[:] = [S]
+    print(S)
+    return S
+
+
+def _several(names, name, author):
+    if len(names) < 2 or len(set(names)) < len(names):
+        raise ValueError('several captures are two or more different ones: stack([\'harsh\', \'crossed\'], name=\'two lights\')')
+    each = [Stack(*_named(n), author) for n in names]
+    S = Stack(re.sub(r'[^\w -]+', '-', name or ' on '.join(q.name for q in reversed(each))), each[0].entry, author)
+    if S.name in [q.name for q in each] or S.name in read(home() / 'stacks.json', {}).get('stacks', {}):
+        raise ValueError(f'{S.name!r} is the name of one photograph already. Give the pair another with name=')
+    S.remember(**{k: v for k, v in each[0].state.items() if k in ('master', 'turn', 'frame')} | S.state)
+    S = Stack(S.name, S.entry, author)
+    S._passes = each
+    for other in each[1:]:
+        other._on = S
+    return S
+
+
+def _named(name):
+    """A photograph's name and its lines in stacks.json."""
     known = read(home() / 'stacks.json', {}).get('stacks', {})
     if str(name) in known:
         entry = known[str(name)]
@@ -170,16 +203,14 @@ def stack(name, *, author=None, master=None):
     elif name == 'made with settings':
         from .small import made_with_settings
         entry = made_with_settings(home() / 'made-with-settings', home() / 'made')
+    elif name == 'made crossed':
+        from .small import made_crossed
+        entry = made_crossed(home() / 'made-crossed')
     else:
         near = ', '.join(sorted(known)) or 'none yet'
         raise LookupError(f'no photograph called {name!r}. There are: {near}. A path to a master works too; '
                           f'or add it to {home() / "stacks.json"}.')
-    S = Stack(str(name), entry, author)
-    if master:
-        S.master = master
-    _open[:] = [S]
-    print(S)
-    return S
+    return str(name), entry
 
 
 def current():
@@ -194,6 +225,7 @@ class Stack:
     `lying`, width and height of the master's file as it lies; `description`, what Strehl wrote in that file."""
 
     _called = 'photograph'                             # help(S) calls it so
+    _passes = _on = None
 
     def __init__(self, name, entry, author=None):
         self.name, self.entry = name, entry
@@ -243,7 +275,21 @@ class Stack:
     def master(self, name):
         path = self._find(name)
         self.remember(master=str(path))
+        passes, on = self._passes, self._on
         self.__init__(self.name, self.entry, self.author)
+        self._passes, self._on = passes, on
+
+    @property
+    def passes(self):
+        """The captures of `stack(['harsh', 'crossed'])`: `S.passes[1]` is the other, a photograph of its own, with its own settings
+        and master. Of one capture alone it holds that one."""
+        return list(self._passes or [self])
+
+    @property
+    def fit(self):
+        """How another pass lies on the first, measured at its first use; None for a photograph that is laid on nothing."""
+        from .passes import fit
+        return fit(self._on, self) if self._on is not None else None
 
     @property
     def light(self):
@@ -360,6 +406,9 @@ class Stack:
             lines.append('  Which way is up was guessed; S.turn = 0, 1, 2 or 3 quarter turns to the left mends it.')
         lines.append('  Settings: ' + ("its person's own" if self.entry.get('settings') else
                                        "Strehl's plain ones; none of a person's are known here") + '.')
+        if len(self.passes) > 1:
+            lines.append(f'  Passes: {", ".join(q.name for q in self.passes[1:])} lies on it, S.passes[1] and on. '
+                         'S.passes[1].fit says how, measured at its first use.')
         f = self.frame
         if f:
             lines.append(f'  Frame: {f}')

@@ -331,7 +331,8 @@ def _by_hand(name):
 # them. name: (its file here, what people type who do not know the call)
 HISTORY = {
     'layer': ('history', 'effect, own light, own array, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, '
-                         'glow, background, dodge, burn, brush, even light, only this part, blend, mask, layer'),
+                         'glow, background, dodge, burn, brush, even light, only this part, blend, mask, layer, own code, own function, '
+                         'two lights mixed, mix two captures, crossed polariser, second pass'),
     'merged_again': ('history', 'merged again, merged the photograph again, merge again in its place, rendered again, new '
                                 'master, the history is refused, not the file that this history was written for')}
 
@@ -347,7 +348,7 @@ def _of_history(name):
 def _history_page(name):
     head, text = _of_history(name)
     first, _, rest = text.partition('\n\n')
-    return '\n'.join([head, '', *_wrap(first, 98), *(['', rest] if rest else []), '',
+    return '\n'.join([*_wrap(head, 98, '', ' ' * (len(name) + 1)), '', *_wrap(first, 98), *(['', rest] if rest else []), '',
                       *_wrap(f'For a photograph whose history is kept: from bench.{HISTORY[name][0]} import {name}. S is what '
                              'stack(...) opened.', 98), *(['', *_by_hand(name)] if name in _planned() else [])])
 
