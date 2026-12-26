@@ -17,6 +17,13 @@
 //! panic is contained here ([`contain`]), its default report replaced by one
 //! line, and the wait returns the error.
 //!
+//! One panic of a poll is no loss: a timed wait whose slice ends just as another
+//! thread's poll empties the queue meets wgpu's assertion [`QUEUE_EMPTIED`]. The
+//! wait looks again. That poll takes the mapping callbacks it had collected
+//! with it, unrun; [`emptied`] counts such polls, so that whoever waits for a
+//! callback in vain knows why and marks the device lost
+//! (`group_check::settled`).
+//!
 //! None of this runs while the device is well: the handlers are called only
 //! on an error, a slice that the device finishes inside returns exactly as
 //! an unbounded wait would, and the checks are an atomic load.
@@ -31,6 +38,25 @@ pub const LOST_PREFIX: &str = "GPU device lost";
 /// The longest a waiting thread sleeps in the driver before it looks at the
 /// flag again.
 pub(crate) const SLICE: Duration = Duration::from_millis(250);
+
+/// How wgpu 30's assertion in `Device::maintain` begins when a wait's time is up
+/// just as another thread's poll empties the queue. In other words, by another
+/// wgpu, it is a lost device like any panic of a poll.
+const QUEUE_EMPTIED: &str = "If the queue is empty, the current submission index";
+
+/// How many polls of this process ended with [`QUEUE_EMPTIED`].
+static EMPTIED: AtomicU64 = AtomicU64::new(0);
+
+/// The count of such polls so far: read before a mapping is asked for, it tells
+/// later whether one of them can have taken the mapping's callback along.
+pub(crate) fn emptied() -> u64 {
+    EMPTIED.load(Ordering::Acquire)
+}
+
+/// One more such poll.
+pub(crate) fn note_emptied() {
+    EMPTIED.fetch_add(1, Ordering::AcqRel);
+}
 
 /// The device was lost (or reported an error nobody captured): why, as the
 /// message every wait on it returns.
@@ -333,6 +359,16 @@ pub(crate) fn contain<R>(f: impl FnOnce() -> R) -> Result<R, String> {
     })
 }
 
+/// What a contained panic says on stderr: nothing where the wait goes on.
+fn contained_line(message: &str) -> Option<String> {
+    (!message.starts_with(QUEUE_EMPTIED)).then(|| {
+        format!(
+            "gpu device      : contained a device panic, the wait returns an error: {}",
+            one_line(message)
+        )
+    })
+}
+
 fn install_panic_filter() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
@@ -345,15 +381,9 @@ fn install_panic_filter() {
                     .map(String::as_str)
                     .or_else(|| info.payload().downcast_ref::<&str>().copied())
                     .unwrap_or("");
-                let first = message
-                    .lines()
-                    .map(str::trim)
-                    .filter(|l| !l.is_empty())
-                    .collect::<Vec<_>>()
-                    .join(" / ");
-                eprintln!(
-                    "gpu device      : contained a device panic, the wait returns an error: {first}"
-                );
+                if let Some(line) = contained_line(message) {
+                    eprintln!("{line}");
+                }
             } else {
                 previous(info);
             }
@@ -409,13 +439,23 @@ pub(crate) fn wait(
     index: Option<wgpu::SubmissionIndex>,
     what: &str,
 ) -> Result<(), String> {
+    wait_in_slices(device, index, what, SLICE)
+}
+
+/// [`wait`], in slices of another length (for its tests).
+fn wait_in_slices(
+    device: &wgpu::Device,
+    index: Option<wgpu::SubmissionIndex>,
+    what: &str,
+    slice: Duration,
+) -> Result<(), String> {
     let _waiting = WaitGuard::new();
     loop {
         check(what)?;
         let polled = contain(|| {
             device.poll(wgpu::PollType::Wait {
                 submission_index: index.clone(),
-                timeout: Some(SLICE),
+                timeout: Some(slice),
             })
         });
         match polled {
@@ -425,6 +465,9 @@ pub(crate) fn wait(
                 check(what)?;
                 return Err(format!("{what}: {e:?}"));
             }
+            // The slice ended, and another thread's poll emptied the queue before
+            // this one looked. The device is well: look again.
+            Err(panic) if panic.starts_with(QUEUE_EMPTIED) => note_emptied(),
             Err(panic) => {
                 mark_current(format!("wgpu panicked in its poll: {}", one_line(&panic)));
                 return check(what);
@@ -540,6 +583,126 @@ pub(crate) mod tests {
         assert!(device_lost().is_none());
         mark(fresh, "late".into(), false);
         assert!(device_lost().is_none());
+    }
+
+    /// Only the panic that is no loss goes without a word.
+    #[test]
+    fn a_wait_that_goes_on_says_nothing() {
+        let emptied =
+            format!("{QUEUE_EMPTIED} (8) should be at least the wait submission index (9)");
+        assert_eq!(contained_line(&emptied), None);
+        let lost = contained_line("Error in Device::poll\n  Parent device is lost").unwrap();
+        assert!(lost.ends_with("an error: Error in Device::poll / Parent device is lost"));
+    }
+
+    /// The process's device is let go, lost or well: the tests that move the flag by hand
+    /// count on there being none.
+    fn leave_no_device() {
+        mark_current("the test is over".into());
+        crate::reset_after_loss();
+    }
+
+    /// Rounds of one copy each on a well device: 32 threads wait for it in slices so
+    /// short that some end just as another empties the queue, four poll, and one runs
+    /// `beside` until those waits have ended.
+    fn rounds(long: Duration, beside: impl Fn(&wgpu::Device, &AtomicU64) + Sync) -> u32 {
+        let ctx = crate::context::shared().expect("a device");
+        let (device, queue) = (&ctx.device, &ctx.queue);
+        let size = 16 << 20;
+        let buffers = [(); 2].map(|()| {
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("wait-test"),
+                size,
+                usage: wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            })
+        });
+        let end = Instant::now() + long;
+        let mut rounds = 0;
+        while Instant::now() < end && device_lost().is_none() {
+            let mut encoder = device.create_command_encoder(&Default::default());
+            encoder.copy_buffer_to_buffer(&buffers[0], 0, &buffers[1], 0, size);
+            let index = queue.submit([encoder.finish()]);
+            let ended = AtomicU64::new(0);
+            let done = AtomicBool::new(false);
+            std::thread::scope(|s| {
+                for _ in 0..4 {
+                    s.spawn(|| {
+                        while !done.load(Ordering::Acquire) {
+                            let _ = poll_now(device, "the other thread");
+                        }
+                    });
+                }
+                for _ in 0..32 {
+                    let index = index.clone();
+                    let ended = &ended;
+                    s.spawn(move || {
+                        let slice = Duration::from_micros(5);
+                        let _ = wait_in_slices(device, Some(index), "the short wait", slice);
+                        ended.fetch_add(1, Ordering::AcqRel);
+                    });
+                }
+                beside(device, &ended);
+                while ended.load(Ordering::Acquire) < 32 {
+                    std::thread::yield_now();
+                }
+                done.store(true, Ordering::Release);
+            });
+            rounds += 1;
+        }
+        rounds
+    }
+
+    /// A wait that ends as another thread empties the queue is a wait that ended, not a
+    /// lost device.
+    #[test]
+    #[ignore = "needs a Vulkan GPU with f64"]
+    fn a_slice_that_ends_as_another_thread_empties_the_queue_is_no_loss() {
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        let before = emptied();
+        let rounds = rounds(Duration::from_secs(20), |_, _| ());
+        let lost = device_lost();
+        leave_no_device();
+        println!("{rounds} rounds, wgpu stopped {} polls", emptied() - before);
+        assert_eq!(lost, None);
+    }
+
+    /// The same moment with read-backs asked for beside it. Such a poll may take a
+    /// callback along (1 of 184,671 did, in a review): that one is a lost device, and no
+    /// read-back is left without an answer or with another error.
+    #[test]
+    #[ignore = "needs a Vulkan GPU with f64"]
+    fn a_read_back_beside_such_waits_is_told_or_the_device_is_lost() {
+        use crate::group_check::{FAILED, MAPPED, PENDING, settled};
+        use std::sync::atomic::AtomicU8;
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        let (before, count) = (emptied(), AtomicU64::new(0));
+        let rounds = rounds(Duration::from_secs(20), |device, ended| {
+            while ended.load(Ordering::Acquire) < 32 && device_lost().is_none() {
+                let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+                    label: Some("wait-test"),
+                    size: 256,
+                    usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+                    mapped_at_creation: false,
+                });
+                let state = Arc::new(AtomicU8::new(PENDING));
+                let told = state.clone();
+                let asked = emptied();
+                buffer.slice(..).map_async(wgpu::MapMode::Read, move |r| {
+                    told.store(if r.is_ok() { MAPPED } else { FAILED }, Ordering::Release);
+                });
+                let word = settled(device, &state, asked);
+                count.fetch_add(1, Ordering::AcqRel);
+                assert!(word == MAPPED || device_lost().is_some(), "it said {word}");
+            }
+        });
+        let lost = device_lost();
+        leave_no_device();
+        println!(
+            "{rounds} rounds, {count:?} read-backs, wgpu stopped {} polls, lost: {lost:?}",
+            emptied() - before
+        );
+        assert!(lost.is_none_or(|l| l.reason.starts_with("a mapping's callback never ran")));
     }
 
     /// The tests that move the process-wide flag run one at a time.

@@ -1,0 +1,29 @@
+answers = "What would one see if the beetle were a building, and one stood inside it while the sun crossed?"
+also = ["hall", "dome", "inside", "shafts of light", "seam", "noon", "architecture"]
+kind = "study"
+shows = "The eye flies through the back of a beetle into a dark hall, where each real pit lets down its own light."
+leaves_as = "cenotaph.mp4 (1080 x 1350, 20 s, a loop that begins and ends with the photograph), cenotaph.jpg (noon, 2,880 px wide), cenotaph-large.jpg (6,000 px)"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "The hall's height and the slit's width are invented. Some places taken for pits are crumbs or scratches; how many was not counted."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the black jewel beetle"
+
+[needs]
+files = ["master", "depth", "outline"]
+
+[cost]
+memory = "4 GB"
+faster = "torch"
+
+[[ran]]
+subject = "the black jewel beetle"
+result = "carried"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"

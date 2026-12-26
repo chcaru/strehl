@@ -1,0 +1,29 @@
+answers = "A page where a finger draws one stroke and every glint of the animal draws the same stroke, as wide as it is out of focus."
+also = ["brush", "stroke", "light painting", "silk", "bokeh", "calligraphy", "ribbons"]
+kind = "study"
+shows = "The skin, sharp. A finger draws, and hundreds of ribbons of light draw with it. Let go, and all run back into their points."
+leaves_as = "a page, one HTML file for a finger or a mouse"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photographs of the black jewel beetle and the dragonfly. The program is free, the pictures are his."
+unsure = "Speed on a real phone is not measured. The page needs about 120 MB of graphics memory. No number was set by hand for the second animal. The count in the title is of one window, listed earlier."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the black jewel beetle"
+
+[needs]
+files = ["planes", "master"]
+helps = ["depth"]
+
+[cost]
+memory = "1.1 GB"
+
+[[ran]]
+subject = "the black jewel beetle"
+result = "carried"
+
+[[ran]]
+subject = "the dragonfly"
+result = "carried"

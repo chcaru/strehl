@@ -1,0 +1,12 @@
+nomend-stress exit 101 test lost::tests::a_slice_that_ends_as_another_thread_empties_the_queue_is_no_loss ... 94 rounds, wgpu stopped 0 polls|test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 5.70s|
+bare-remap exit 101 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 4.33s|
+bare-maps exit 101 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 19 filtered out; finished in 9.36s|
+bare-faults exit 101 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 8.98s|
+now-remap exit 0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 4.32s|
+now-maps exit 0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 4.88s|
+now-faults exit 0 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 7.26s|
+late-1 exit 0 test lost::tests::a_read_back_beside_such_waits_is_told_or_the_device_is_lost ... review: dropped unrun 0, only late 0|3571 rounds, 26437 read-backs, wgpu stopped 14 polls, lost: None|test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 20.45s|
+late-2 exit 0 test lost::tests::a_read_back_beside_such_waits_is_told_or_the_device_is_lost ... review: dropped unrun 0, only late 0|3869 rounds, 27385 read-backs, wgpu stopped 2 polls, lost: None|test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 20.57s|
+late-3 exit 0 test lost::tests::a_read_back_beside_such_waits_is_told_or_the_device_is_lost ... review: dropped unrun 1, only late 0|3615 rounds, 24694 read-backs, wgpu stopped 13 polls, lost: Some(GpuLost { reason: "a mapping's callback never ran: wgpu stopped a poll as the queue emptied", graphics_error: false })|test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 20.17s|
+late-4 exit 0 test lost::tests::a_read_back_beside_such_waits_is_told_or_the_device_is_lost ... review: dropped unrun 0, only late 0|4140 rounds, 27778 read-backs, wgpu stopped 8 polls, lost: None|test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 20.38s|
+ended
