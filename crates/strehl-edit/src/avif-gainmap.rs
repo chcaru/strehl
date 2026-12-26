@@ -621,6 +621,7 @@ pub(crate) fn renditions(
         settings: &sdr_settings,
         extras: job.extras,
         layout: job.layout,
+        layers: job.layers,
         stages: job.stages,
         knee: sdr_knee,
         cancel: job.cancel,

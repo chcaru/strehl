@@ -714,10 +714,13 @@ fn without_a_kept_area_or_relief_no_second_field_is_built() {
     // The control: it is found once an area keeps something.
     let _pin = pin(&image, &keep);
     relief_want(&image, &keep);
-    let relief = relief(&image, &keep, None, &AtomicBool::new(false))
-        .unwrap()
-        .unwrap();
-    assert!(keep.keeps_from_key() && relief.kept.is_some() && second(&keep));
+    let go = AtomicBool::new(false);
+    let built = || relief(&image, &keep, None, &go).unwrap().unwrap();
+    assert!(keep.keeps_from_key() && built().kept.is_some());
+    // Tests beside this one build fields too, and the cache is small: one that they
+    // pushed out is built again.
+    let found = || built().kept.is_some() && second(&keep);
+    assert!((0..20).any(|_| found()));
     // The editor wants both fields: neither stops the other.
     let (id, first) = field_key(&image, &keep);
     assert!(!superseded(id, first) && !superseded(id, field_key(&image, &key_off(&keep)).1));

@@ -331,7 +331,8 @@ class Quick(Shown):
     """Your code on a small copy: for a first idea."""
 
     def kind(self, step=1):
-        return 'quick: from a small copy, not the export'
+        return 'quick: from a small copy, not the export' + (
+            ', and without the layers' if self.picture.settings.get('layers') else '')
 
     def whole(self, edge):
         p, S = self.picture, self.S
@@ -347,6 +348,7 @@ class Quick(Shown):
             lying = np.ascontiguousarray(np.rot90(out, -S.turn))
             tifffile.imwrite(master, lying, photometric='rgb', description=S.description, metadata=None, rowsperstrip=64)
             settings, limit = p.recipe(), p._known()['limit']
+            settings = {k: v for k, v in settings.items() if k != 'layers'} | {'version': 1}    # they are not of this size
             _strehl(S, master, done, settings, {'min': [0, 0], 'max': [1, 1], 'angle_deg': 0.0, 'turns': -S.turn % 4},
                     limit=limit or None)
             a = tifffile.imread(done)

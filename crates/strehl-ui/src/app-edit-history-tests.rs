@@ -5,10 +5,16 @@
 use super::*;
 use strehl_edit::history::{self, Author, History, Say, Take, history_path};
 
+#[path = "app-edit-history-layer-tests.rs"]
+mod layer;
 #[path = "app-edit-history-merge-tests.rs"]
 mod merge;
 #[path = "app-edit-history-review-tests.rs"]
 mod review;
+#[path = "app-edit-history-review-2-tests.rs"]
+mod review_2;
+#[path = "app-edit-history-review-3-tests.rs"]
+mod review_3;
 #[path = "app-edit-history-waits-tests.rs"]
 mod waits;
 
@@ -330,11 +336,14 @@ fn off_is_today() {
     assert_eq!((depths, none), ((2, 1), (0, 0)));
     assert_eq!(off.beside(), ["result.strehl-edits.json", "result.tiff"]);
     assert!(snapshot.get("history").is_none() && with.get("history").is_some());
-    // On: the same settings, to the byte, and one file more.
+    // On: the same settings, to the byte, and one file more. Its word to whoever lays a
+    // layer comes from a thread of its own, here into this folder: it is in no library.
     assert_eq!(off.files(), on.files());
     let mut more = off.beside();
     more.insert(1, "result.strehl-history.jsonl".into());
-    assert_eq!(on.beside(), more);
+    let mut there = on.beside();
+    there.retain(|name| name != strehl_edit::LIBRARY_KEEPS);
+    assert_eq!(there, more);
     // A history that the bench made is not opened, read or changed when off.
     on.agent(|r| r.global.tint = 9.0);
     let before = std::fs::read(on.history_file()).unwrap();
@@ -592,6 +601,7 @@ fn work_that_comes_in_later_is_signed_by_whoever_began_it() {
     let night = crate::edit_workspace::history::Signer {
         author: Author::agent("night agent"),
         why: String::new(),
+        command: "a preset".into(),
     };
     app.editor.history.signer = Some(night);
     app.editor.history.work_begins("preset");

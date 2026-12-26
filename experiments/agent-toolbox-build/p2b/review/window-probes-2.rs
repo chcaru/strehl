@@ -3,7 +3,7 @@
 //!
 //! #[path = "../../../experiments/agent-toolbox-build/p2b/review/window-probes-2.rs"]
 //! mod review_probes_2;
-use super::merge::{the_bench_says_so, worked_on_and_merged};
+use super::merge::the_bench_says_so;
 use super::review::open_on;
 use super::*;
 use crate::agent_interface::AgentCommand as C;
@@ -38,6 +38,21 @@ fn merged(photo: &Photo, light: u16, recipe: &str) {
     let beside = |ending: &str| format!("{}{ending}", photo.path.display());
     std::fs::write(beside(".made.toml"), made).unwrap();
     std::fs::write(beside(".recipe.toml"), recipe).unwrap();
+}
+
+/// A window with one edit of the person's, closed; then a new master. The probes were written on a folder without a
+/// `master.tiff`. The author's helper of this name lays one there since the third round, so this is the older one.
+fn worked_on_and_merged(photo: &Photo, ctx: &egui::Context, recipe: Option<&str>) {
+    picture(&photo.path, 9000);
+    let mut app = photo.open_with_history(ctx);
+    hand(&mut app, ctx, Exposure, -0.5);
+    app.editor.flush().unwrap();
+    drop(app);
+    std::fs::copy(&photo.path, photo.path.with_file_name("the-first.tiff")).unwrap();
+    match recipe {
+        Some(recipe) => merged(photo, 30000, recipe),
+        None => picture(&photo.path, 30000),
+    }
 }
 
 fn frames(

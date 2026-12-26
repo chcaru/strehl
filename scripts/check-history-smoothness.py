@@ -22,6 +22,8 @@ The verdict. Of each gesture four things are read: p95 and p99 of its repeats, t
 longest frame of the launch; and how many frames took over 33 ms. The median of the pairs counts, against
 LIMITS. First the arm without the history is run against itself: if that comes out beyond a limit too, the PC
 is not quiet enough and there is no verdict.
+A REGRESSION is believed when it comes twice. Repeat a bad verdict once: two equal builds on a PC that wanders by
+2 ms were called one in 18 of 300 made runs, each with the arm without the history steady.
 
 Run it on an idle PC only. RUN is only read. Every desktop gets its own copy, settings, results folder and
 state under --out. It does not start unless LOCALAPPDATA is a scratch folder.
@@ -315,7 +317,7 @@ def verdict(same, pairs):
         lines.append(f"No verdict: the same program run twice differs beyond the limit in {len(restless)} "
                      "readings, so this PC is not quiet enough")
         return 2, lines
-    lines.append("REGRESSION" if worse else "no regression")
+    lines.append("REGRESSION. Repeat it once before you believe it" if worse else "no regression")
     return int(bool(worse)), lines
 
 

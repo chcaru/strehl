@@ -141,7 +141,7 @@ def stack(name, *, author=None, master=None):
         coordinates, yesterday, last night
     Arguments:
         name (one of stacks(), or a path): the path of a master, or of a folder with masters. 'made' is a small
-            shell that a program drew.
+            shell that a program drew; 'made with settings' is one with a settings file beside it.
         author (a name): signs masks, kept pictures, files and offers. Without it BENCH_AUTHOR, or else 'agent'.
         master (a render's name): the one to work on, as renders(S) prints it. It is remembered, as
             S.master = 'name' is: the next session begins with it.
@@ -168,6 +168,9 @@ def stack(name, *, author=None, master=None):
     elif name == 'made':
         from .small import made
         entry = made(home() / 'made')
+    elif name == 'made with settings':
+        from .small import made_with_settings
+        entry = made_with_settings(home() / 'made-with-settings', home() / 'made')
     else:
         near = ', '.join(sorted(known)) or 'none yet'
         raise LookupError(f'no photograph called {name!r}. There are: {near}. A path to a master works too; '
