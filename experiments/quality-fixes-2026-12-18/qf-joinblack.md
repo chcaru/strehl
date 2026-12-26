@@ -292,7 +292,7 @@ Every picture below is `strehl window <kept window> --finish`, "a preview of thi
 Names: **the rule** is `STREHL_PYRAMID_ONE_EXPOSURE=on` on planes as today joins them. **Round 2** is the rule and `STREHL_HIGHLIGHT_EDGE=colour`. **Layer** is today's glint layer. **Best** is the window lane's best arm of the scarab, the pits' second read and the wider glint patch.
 Places are upright master px. Smooth ground nearer than 500 px to a cut side was not judged. Scripts: `qf-joinblack/round3/`.
 
-**In short.** Glints that today tears are whole. **The rule alone does it: beside it, `colour` shows in few places.** Without the layer the rule keeps the dragonfly's ridge and hair, and its glints are, by eye, as good as today's; its three worst are small points that turn red or violet.
+**In short.** Glints that today tears are whole. **The rule alone does it: beside it, `colour` shows in few places.** Without the layer the rule keeps the dragonfly's ridge and hair, and its glints are, by eye, as good as today's; its three worst are small points that turn red or violet. **But on the dragonfly it lays blue veils into nine dark gaps (Q6, found by the review), so it is no default.**
 
 ## Step 0: the instrument
 
@@ -305,6 +305,7 @@ VERIFIED in the render logs and highlight reports: on the dragonfly 76 planes ha
 MEASURED (`scatter.py`), the squared difference of the two exposures over what the noise model says, 1 if it is right: dragonfly own 0.69, **borrowed 1.59**; scarab own 0.45, **borrowed 1.34** (few sites: 40 and 80). A place moved by one photosite reads 3.6 and 4.5 on the dragonfly.
 At most 1.7 % of a plane is filled on the dragonfly, 5.3 % on the scarab.
 What it does to the glints: with the rule, the dragonfly's glints from planes of either kind keep 0.95 of the sharp shot's top at the middle, 0.86 and 0.84 at the lowest 5 %. No harm was found from the borrowing.
+**1.59 and 1.34 are not noise.** They compare the two exposures at one site, so they also hold shift and level. The review measured the noise alone (`reviews/qf-joinblack-round-3.md`, part 3), by planes two apart in smooth filled light of the dragonfly: **0.43 of the model's, own and borrowed alike.** So a plane that borrows is not noisier than one that does not.
 
 ## All arms
 
@@ -365,14 +366,16 @@ The one place where today was preferred on the dragonfly (2798,3009) had no shot
   Glints: 48 of 1,087 dimmer than today by over a tenth, 44 brighter; under 0.7 at 20 against 29. By eye 16 of 18 alike, 2 better, none worse. The glint at 3274,3108 that the layer wipes out (0.17) is back at 0.90.
   **The three worst**, top over the shot's, without the layer against today: 1809,2686 0.44 against 0.87; 2661,3770 0.56 against 0.83; 2906,3739 0.50 against 0.77. They get smaller and lose colours: the first turns red, the second violet, the third deeper blue. 3002,3317 and 2969,3612 do the same (0.58 and 0.64). `pictures3/dragonfly-worst-glints.jpg`; columns: the shot, today, today without the layer, round 2, the same without the layer, the rule, the same without the layer.
   Four more are poor in every arm (3000,3477; 3004,3535; 2902,3003; 2956,3745; tops 0.17 to 0.38): neither switch reaches what is lost there.
-- **Q6. Nothing broken was found.** The rule and today differ by more than four noises at 180 places, 3.0 % of the px. The twelve largest: **8 better, 0 worse, 4 neither.** Better: 2227,3786; 2118,4684; 3133,5389; 2273,5269; 2824,3109; 2197,4558; 2635,5151; 2949,4557. Neither: 2732,3238; 2460,3153; 2956,4769 (a square rim gone, a magenta fringe come); 2833,2538.
+- **Q6. Something is broken: the rule adds veils on the dragonfly.** This record first said that nothing was. The review found nine places where the rule lays the blur of a bright blue scale into a dark gap beside it (4,568 px; fifteen others go, 6,060 px): 2720,3514; 1670,1956; 2826,3564; 2824,3484; 2726,3584; 2722,2874; 1706,2590; 2690,2874; 2814,3428.
+  At a tenth, 2392,4741, grey-white scales turn into a flat purple patch that no plane has. They are there with the layer, without it and with `colour`. The scarab has none (`reviews/qf-joinblack-round-3.md`, part 2, and `round3/truth.py` beside it).
+  None of the twelve places looked at here is one of the ten, so this round did not see them. The rule and today differ by more than four noises at 180 places, 3.0 % of the px. The twelve largest: 8 better, 0 worse, 4 neither. Better: 2227,3786; 2118,4684; 3133,5389; 2273,5269; 2824,3109; 2197,4558; 2635,5151; 2949,4557. Neither: 2732,3238; 2460,3153; 2956,4769 (a square rim gone, a magenta fringe come); 2833,2538.
   These were looked at with the sides known. `pictures3/dragonfly-twelve-1.jpg` and `-2.jpg`; columns: the shot, today, the rule.
 
 **One count goes the wrong way on the scarab:** single dark px in red, away from glints or near: today 172, round 2 201, the rule 218. On the dragonfly they fall (36, 32, 30). None was picked out by eye.
 
 ## What follows
 
-- ARGUED: the rule alone is the candidate, and the join is left as it is. Rule 51 timings are then owed for one switch.
+- ARGUED: the rule alone is the better candidate of the two, and the join is left as it is. It is a candidate for one photograph's recipe, with its veil places looked at. The veils must go before any default. Rule 51 timings are then owed for one switch.
 - ARGUED: with the rule, the layer has far less to mend, and its known faults (cut lines, wiped glints) remain. The case for leaving it off is stronger on the dragonfly than on the scarab, where the last tenth of the tops goes. That is the owner's choice, on whole renders.
 - By the review of the finish tool the preview can miss a whole render of an older window by 1.1 % of a glint's light (DERIVED there). No conclusion here rests on less than a tenth.
 

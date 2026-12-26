@@ -915,7 +915,7 @@ source = "experiments/quality-fixes-2026-12-18/reviews/qf-pitdiscs.md, round 4"
 record = "experiments/quality-fixes-2026-12-18/qf-pitfit.md"
 
 [STREHL_PYRAMID_ONE_EXPOSURE]
-what = "Holds every plane's detail against the long exposure's noise: a glint's core comes from the plane where it is sharp, and keeps its top. What the shorter exposure adds to the noise is taken off that detail 6 times over, at every size: flat clipped light stays an average, and texture there that is fainter than about twice that noise is lost. The light round a glint changes too, out to about 64 px: there is less glow. Worse than off where the shorter exposure is twice as noisy as the camera's noise model says."
+what = "Holds every plane's detail against the long exposure's noise: a glint's core comes from the plane where it is sharp, and keeps its top. What the shorter exposure adds to the noise is taken off that detail 6 times over, at every size: flat clipped light stays an average, and texture there that is fainter than about twice that noise is lost. The light round a glint changes too, out to about 64 px: there is less glow. The blur of a bright area can be laid into a dark gap beside it, a veil that no sharp plane shows: seen at nine places of the dragonfly, up to 60 px wide, with and without the glint layer. Worse than off where the shorter exposure is twice as noisy as the camera's noise model says."
 stage = "merge"
 values = ["off", "on"]
 default = "off"
