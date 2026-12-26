@@ -1,0 +1,9 @@
+Two changes to rule.txt, made before any picture of this subject was looked at, from numbers and hashes alone.
+
+1. cure3 is cure: the two masters have the same bytes, in both captures. The glint layer's limit of 2 refuses no sample on
+   this subject, so a limit of 3 has nothing to let in. No pair with cure3 is shown. What is said of cure holds for it.
+2. A master carries two display numbers, black and white, measured on the whole picture. untied measures white 1.033 where
+   unset has 1.246, though the smooth light of the two is the same to 0.1 %. Develop reads that number, so untied as shown
+   is about 6 of 255 lighter all over, and its side would give itself away. So every arm is shown with the numbers of its
+   capture's unset. The shift itself is told as a price of the arm.
+The shots stand in a copy of unset, as before, and so have the same numbers.
