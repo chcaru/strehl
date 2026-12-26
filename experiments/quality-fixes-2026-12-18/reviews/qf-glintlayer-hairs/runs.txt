@@ -1,0 +1,24 @@
+scarab 300 lines; core share of the window 0.0505
+  lit  all                                        91 | a piece of 4 px or more cut: on   0, ring   0; won: on   2, ring   5 | in the core: off holds 13, on 17, ring 18; cut under half of off: on 0, ring 0
+  lit  on a core, 4 px or more                    18 | a piece of 4 px or more cut: on   0, ring   0; won: on   1, ring   2 | in the core: off holds 13, on 17, ring 18; cut under half of off: on 0, ring 0
+  lit  on a core, and runs on outside the mask     4 | a piece of 4 px or more cut: on   0, ring   0; won: on   0, ring   0 | in the core: off holds 4, on 4, ring 4; cut under half of off: on 0, ring 0
+  dark all                                       209 | a piece of 4 px or more cut: on   3, ring   2; won: on  81, ring  85 | in the core: off holds 58, on 124, ring 126; cut under half of off: on 1, ring 1
+  dark on a core, 4 px or more                   130 | a piece of 4 px or more cut: on   2, ring   1; won: on  73, ring  76 | in the core: off holds 58, on 124, ring 126; cut under half of off: on 1, ring 1
+  dark on a core, and runs on outside the mask    25 | a piece of 4 px or more cut: on   1, ring   0; won: on   4, ring   4 | in the core: off holds 22, on 25, ring 25; cut under half of off: on 0, ring 0
+  cut pieces, on (number: x,y of the piece, px, plane, glint, kind): 172:4112,5640,8px,139,g49,dw 98:4060,4582,7px,130,g119,dw 24:4896,4882,4px,109,g117,dr
+beetle 2080 lines; core share of the window 0.0357
+  lit  all                                       319 | a piece of 4 px or more cut: on   1, ring   1; won: on   2, ring  20 | in the core: off holds 126, on 126, ring 126; cut under half of off: on 0, ring 0
+  lit  on a core, 4 px or more                   127 | a piece of 4 px or more cut: on   1, ring   1; won: on   2, ring  11 | in the core: off holds 126, on 126, ring 126; cut under half of off: on 0, ring 0
+  lit  on a core, and runs on outside the mask    15 | a piece of 4 px or more cut: on   0, ring   0; won: on   1, ring   3 | in the core: off holds 15, on 15, ring 15; cut under half of off: on 0, ring 0
+  dark all                                      1761 | a piece of 4 px or more cut: on   1, ring   3; won: on  26, ring 101 | in the core: off holds 357, on 360, ring 359; cut under half of off: on 0, ring 1
+  dark on a core, 4 px or more                   361 | a piece of 4 px or more cut: on   1, ring   3; won: on  15, ring  32 | in the core: off holds 357, on 360, ring 359; cut under half of off: on 0, ring 1
+  dark on a core, and runs on outside the mask    70 | a piece of 4 px or more cut: on   0, ring   0; won: on   3, ring  10 | in the core: off holds 70, on 70, ring 70; cut under half of off: on 0, ring 0
+  cut pieces, on (number: x,y of the piece, px, plane, glint, kind): 670:4239,3625,7px,96,g89,bw 30:5554,3724,7px,69,g59,dw
+dragonfly 1465 lines; core share of the window 0.0183
+  lit  all                                       314 | a piece of 4 px or more cut: on   0, ring   1; won: on   3, ring   6 | in the core: off holds 15, on 17, ring 17; cut under half of off: on 1, ring 1
+  lit  on a core, 4 px or more                    19 | a piece of 4 px or more cut: on   0, ring   1; won: on   3, ring   3 | in the core: off holds 15, on 17, ring 17; cut under half of off: on 1, ring 1
+  lit  on a core, and runs on outside the mask     6 | a piece of 4 px or more cut: on   0, ring   0; won: on   1, ring   1 | in the core: off holds 5, on 6, ring 6; cut under half of off: on 0, ring 0
+  dark all                                      1151 | a piece of 4 px or more cut: on   1, ring   1; won: on  27, ring  50 | in the core: off holds 669, on 692, ring 695; cut under half of off: on 0, ring 0
+  dark on a core, 4 px or more                   696 | a piece of 4 px or more cut: on   1, ring   1; won: on  25, ring  41 | in the core: off holds 669, on 692, ring 695; cut under half of off: on 0, ring 0
+  dark on a core, and runs on outside the mask   353 | a piece of 4 px or more cut: on   1, ring   1; won: on   8, ring  21 | in the core: off holds 345, on 352, ring 353; cut under half of off: on 0, ring 0
+  cut pieces, on (number: x,y of the piece, px, plane, glint, kind): 1032:3242,2501,7px,99,g91,dr

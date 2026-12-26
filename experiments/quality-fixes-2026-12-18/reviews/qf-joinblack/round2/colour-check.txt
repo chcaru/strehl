@@ -1,0 +1,9 @@
+s126c my own form against the engine at the sites it may change: within 1 DN 0.9983, most 1.0 DN; the rule goes back to all colours (u > 0) at 4.12 % of them
+     failing sites of line C2: 29, of them where it went back to all colours 17, where one of the four is on its own ramp 0, only the long pull held between its four 12
+s95c my own form against the engine at the sites it may change: within 1 DN 0.9997, most 1.0 DN; the rule goes back to all colours (u > 0) at 16.48 % of them
+     failing sites of line C2: 70, of them where it went back to all colours 45, where one of the four is on its own ramp 0, only the long pull held between its four 25
+c4628c my own form against the engine at the sites it may change: within 1 DN 0.9992, most 1.0 DN; the rule goes back to all colours (u > 0) at 14.77 % of them
+     failing sites of line C2: 119, of them where it went back to all colours 100, where one of the four is on its own ramp 0, only the long pull held between its four 19
+t4263c my own form against the engine at the sites it may change: within 1 DN 0.9992, most 1.0 DN; the rule goes back to all colours (u > 0) at 3.79 % of them
+     failing sites of line C2: 45, of them where it went back to all colours 29, where one of the four is on its own ramp 0, only the long pull held between its four 16
+peak 1.51

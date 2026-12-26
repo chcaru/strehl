@@ -1,0 +1,12 @@
+{"w":4752,"h":3168,"subject":81.5,"white":14848,"frames":182}scarab mask over a half 0.163; px looked at 1325368
+planes read
+lines 300 bright 91
+scarab (2004, 1800, 3) fit on 95192 px; green off by 0.072 0.218 (50, 90 %); shift against the merge of the window 0.03 -0.00 px; on - off outside the mask: ['on 99 % 0.0000', 'ring 99 % 0.0000']
+beetle mask over a half 0.141; px looked at 2462012
+planes read
+lines 2080 bright 319
+beetle (2592, 2592, 3) fit on 92704 px; green off by 0.073 0.332 (50, 90 %); shift against the merge of the window -0.00 -0.00 px; on - off outside the mask: ['on 99 % 0.0000', 'ring 99 % 0.0000']
+dragonfly mask over a half 0.079; px looked at 2639103
+planes read
+lines 1465 bright 314
+dragonfly (4344, 2478, 3) fit on 762116 px; green off by 0.042 0.159 (50, 90 %); shift against the merge of the window -0.01 0.01 px; on - off outside the mask: ['on 99 % 0.0000', 'ring 99 % 0.0000']

@@ -1,0 +1,13 @@
+tiles against the plane as mend joins it: near glints 1697, elsewhere 1511
+   today  fail near 677, elsewhere 214; alike, middle, near 0.761 elsewhere 0.958
+   mend   fail near 232, elsewhere 213; alike, middle, near 0.874 elsewhere 0.958
+   two    fail near 146, elsewhere 212; alike, middle, near 0.951 elsewhere 0.958
+   round 2 against today: cured 551, new 18; against round 1: cured 89, new 2
+   new ones, upright: [(3812, 5619), (3836, 4155), (3860, 5691), (4004, 5619), (4052, 4515), (4076, 4875), (4100, 4155), (4148, 4707), (4148, 4395), (4172, 5043), (4268, 4803), (4292, 4683), (4316, 4683), (4340, 4947), (4460, 5595), (4460, 5331), (4484, 4395), (4508, 4299)]
+tiles against the plane as two joins it: near glints 1697, elsewhere 1511
+   today  fail near 678, elsewhere 214; alike, middle, near 0.761 elsewhere 0.958
+   mend   fail near 232, elsewhere 213; alike, middle, near 0.875 elsewhere 0.958
+   two    fail near 146, elsewhere 212; alike, middle, near 0.951 elsewhere 0.958
+   round 2 against today: cured 552, new 18; against round 1: cured 89, new 2
+   new ones, upright: [(3812, 5619), (3836, 4155), (3860, 5691), (4004, 5619), (4052, 4515), (4076, 4875), (4100, 4155), (4148, 4707), (4148, 4395), (4172, 5043), (4268, 4803), (4292, 4683), (4316, 4683), (4340, 4947), (4460, 5595), (4460, 5331), (4484, 4395), (4508, 4299)]
+peak 1.79 GB
