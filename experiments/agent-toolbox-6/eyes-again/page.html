@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><title>It has eyes again</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+p{position:absolute;left:18px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
+ font:400 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em}
+#hint{bottom:calc(38px + env(safe-area-inset-bottom));opacity:0;transition:opacity 1.4s}
+#mark{bottom:calc(16px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.16em;opacity:.34}
+</style></head><body><canvas id="c"></canvas><p id="hint">Bring a finger near.</p>
+<p id="mark">/*MARK*/</p>
+<script>
+"use strict";
+const K=/*CONFIG*/null, PICTURE="/*PICTURE*/";
+// K: w,h the picture; n powers of the net; facet its size; eyes: box and mask of the eye, C the two phases about x0,y0,
+// the dome (mid, M, lean, high), hull its outline, at its middle, R its half width; lead the eye it begins with.
+const Q=new URLSearchParams(location.search), E=K.eyes, NE=E.length;
+const {abs,min,max,hypot,exp,sqrt,PI}=Math, clamp=(v,a,b)=>min(b,max(a,v)), mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>{t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10)};
+const SPOT=+(Q.get('spot')||3.0);          // degrees from a facet's axis at which it is half dark
+
+// The dome: which way the facet at x,y points (right, down, towards the viewer).
+function normal(e,x,y){const u=x-e.mid[0],v=y-e.mid[1],a=e.M[0]*u+e.M[1]*v,b=e.M[1]*u+e.M[2]*v,r=sqrt(clamp(1-u*a-v*b,.02,1));
+ let sx=e.lean[0]-e.high*a/r,sy=e.lean[1]-e.high*b/r;const m=hypot(sx,sy),f=m>6?6/m:1;sx*=f;sy*=f;const q=sqrt(1+sx*sx+sy*sy);return[-sx/q,-sy/q,1/q]}
+function keep(e,p){ // the nearest place inside the outline
+ const H=e.inner;let best=1e9,at=p,out=false;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],dx=b[0]-a[0],dy=b[1]-a[1];
+  if((p[0]-a[0])*dy-(p[1]-a[1])*dx>0)out=true;const t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy),0,1),x=a[0]+t*dx,y=a[1]+t*dy,d=hypot(p[0]-x,p[1]-y);if(d<best){best=d;at=[x,y]}}
+ return out?at:p}
+for(const e of E){e.inner=e.hull;e.rest=normal(e,...e.at);e.q=[...e.at];e.dir=e.rest;
+ // the turn that brings straight-at-the-glass onto the way this eye's middle faces
+ const [x,y,z]=e.rest,k=1/(1+z);e.T=[[1-k*x*x,-k*x*y,x],[-k*x*y,1-k*y*y,y],[-x,-y,z]]}
+// Somebody stands at F (picture pixels), far before the glass by Z: find the facet whose axis meets them.
+function look(e,F,Z){let v=[F[0]-e.at[0],F[1]-e.at[1],Z];const m=hypot(...v);v=v.map(a=>a/m);const d=e.T.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+ let q=e.q;for(let i=0;i<14;i++){const n=normal(e,...q),a=normal(e,q[0]+2,q[1]),b=normal(e,q[0],q[1]+2),fx=n[0]-d[0],fy=n[1]-d[1],A=(a[0]-n[0])/2,B=(b[0]-n[0])/2,C=(a[1]-n[1])/2,D=(b[1]-n[1])/2,l=1e-7;
+   const p=A*A+C*C+l,r=A*B+C*D,s=B*B+D*D+l,g=A*fx+C*fy,h=B*fx+D*fy,t=p*s-r*r;let dx=-(s*g-r*h)/t,dy=-(p*h-r*g)/t;const w=hypot(dx,dy),c=min(1,40/(w+1e-9))*.8;q=keep(e,[q[0]+dx*c,q[1]+dy*c]);if(w<.05)break}
+ e.q=q;e.dir=normal(e,...q)}
+
+// Whom it looks at: a finger, or somebody who walks past.
+const WALK=[[0,-1.25,.1],[3.6,-.25,-.12],[5.4,-.2,-.1],[8.6,.42,.1],[10.4,.45,.05],[11.6,.38,-.2],[13.6,.36,-.18],[17,1.25,.12],[21,1.25,.1],[24.5,.3,-.05],[27,.26,0],[31,-1.25,.1],[34,-1.25,.1]];
+let clock=0,seen=0,idle=0,F=null,G=null,touched=false,walk=null,on=0,view=null,hand=null,back=0,light=0;
+function walker(t){t%=34;let i=0;while(i<WALK.length-2&&WALK[i+1][0]<=t)i++;const a=WALK[i],b=WALK[i+1],u=ease((t-a[0])/(b[0]-a[0]));
+ return[mix(a[1],b[1],u)+.012*Math.sin(t*1.7),mix(a[2],b[2],u)+.02*Math.sin(t*2.6)*(1-abs(2*u-1))]}
+function views(r){const L=E[K.lead],b=L.box,near={x:b[0]+b[2]/2,y:b[1]+b[3]/2,w:max(b[2]*1.1,b[3]*1.12*r)};
+ const m=K.head,s=K.span,all=max(s*1.16,s*.62*r),w=min(all,b[2]*4.6*max(1,r*.6)),q=w/all;       // the whole head, unless the eye would be lost in it
+ return[near,{x:mix(L.at[0],m[0],q),y:mix(L.at[1],m[1],q)+min(w/r*.09,s*.35),w}]}
+function step(dt){clock+=dt;idle=T.size?0:idle+dt;const r=cv.clientWidth/cv.clientHeight,[a,b]=views(r);
+ if(walk==null&&idle>(touched?11:3)){walk=touched?6.5:0}
+ if(walk!=null)walk+=dt;
+ if(walk!=null||touched){seen+=dt;on=min(1,on+dt/1.1)}
+ if(!hand)back=min(1,back+(seen>5.2?dt/8.5:0));
+ const u=ease(back),w=exp(mix(Math.log(a.w),Math.log(b.w),u)),v=(a.w-w)/(a.w-b.w+1e-9);const own={x:mix(a.x,b.x,v),y:mix(a.y,b.y,v),w};
+ if(hand&&idle>25){const k=1-exp(-dt/1.6);for(const n in own)hand[n]+=(own[n]-hand[n])*k;if(abs(hand.w-own.w)<own.w*.002)hand=null} // a close look finds its own way back
+ view=hand||own;
+ light=max(light,ease((back-.12)/.88));if(hand)light=min(1,light+dt/4);
+ if(walk!=null){const p=walker(walk);G=[view.x+p[0]*view.w/2,mix(view.y,E.reduce((y,e)=>y+e.at[1]/NE,0),u)+p[1]*view.w/2]}
+ else if(finger)G=place(finger);
+ if(G){const t=walk!=null&&touched?.45:.075,k=1-exp(-dt/t);F=F?[F[0]+(G[0]-F[0])*k,F[1]+(G[1]-F[1])*k]:[...G];const Z=view.w*mix(.62,1.5,clamp((view.w-a.w)/(b.w-a.w+1),0,1));for(const e of E)look(e,F,Z)}}
+const place=p=>[view.x+(p[0]/cv.clientWidth-.5)*view.w,view.y+(p[1]/cv.clientHeight-.5)*view.w*cv.clientHeight/cv.clientWidth];
+
+// The glass.
+const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:Q.has('t')});
+const say=s=>{document.getElementById('mark').textContent=s;console.error(s)};if(!gl)say('this page needs WebGL 2');
+const VS=`#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`;
+const FS=`#version 300 es
+precision highp float;precision highp int;
+uniform sampler2D pic,m0,m1;uniform vec2 size,mid,tex;uniform float px,light,spot,net,on;uniform float facet;
+uniform vec4 box[2],dome[2];uniform vec2 org[2],lean[2],at[2],C[${2*K.n}];uniform vec3 M[2],dir[2];uniform float R;
+out vec4 o;
+float rnd(ivec2 i,int k){uint h=uint(i.x*374761393+i.y*668265263+k*69069);h=(h^(h>>13))*1274126177u;h^=h>>16;return float(h&65535u)/65535.;}
+vec3 cubic(vec2 p){vec2 q=p-.5,f=fract(q);q=floor(q)+.5;vec2 a=f*(-.5+f*(1.-.5*f)),b=1.+f*f*(-2.5+1.5*f),c=f*(.5+f*(2.-1.5*f)),d=f*f*(-.5+.5*f),e=b+c,g=c/e;
+ vec2 x0=(q-1.)/tex,x1=(q+g)/tex,x2=(q+2.)/tex;
+ return max(vec3(0),(textureLod(pic,vec2(x1.x,x0.y),0.).rgb*e.x*a.y+textureLod(pic,vec2(x0.x,x1.y),0.).rgb*a.x*e.y+textureLod(pic,x1,0.).rgb*e.x*e.y+textureLod(pic,vec2(x2.x,x1.y),0.).rgb*d.x*e.y+textureLod(pic,vec2(x1.x,x2.y),0.).rgb*e.x*d.y)/(e.x*a.y+a.x*e.y+e.x*e.y+d.x*e.y+e.x*d.y));}
+vec3 axis(int k,vec2 p){vec2 u=p-dome[k].xy,w=vec2(M[k].x*u.x+M[k].y*u.y,M[k].y*u.x+M[k].z*u.y);float r=sqrt(clamp(1.-dot(u,w),.02,1.));vec2 s=lean[k]-dome[k].z*w/r;s*=min(1.,6./(length(s)+1e-9));return normalize(vec3(-s,1.));}
+vec2 phase(int k,vec2 p){vec2 z=(p-org[k])/${K.scale.toFixed(1)};float x=z.x,y=z.y;int i=k*${K.n};
+ return ${(()=>{let o=[],i=0;for(let t=0;t<=K.deg;t++)for(let a=t;a>=0;a--,i++)o.push(`C[i+${i}]`+'*x'.repeat(a)+'*y'.repeat(t-a));return o.join('+')})()};}
+float far(vec2 e){return dot(e,e)-e.x*e.y;}
+void main(){vec2 p=(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-.5*size)*px+mid,uv=p/tex;
+ vec2 dx=vec2(px/tex.x,0),dy=vec2(0,px/tex.y);vec3 c=px<.8?cubic(p):textureGrad(pic,uv,dx,dy).rgb;
+ vec2 rim=min(uv,1.-uv)*tex;c*=clamp(min(rim.x,rim.y)/60.,0.,1.);
+ float eye=0.,d=min(length(p-at[0]),length(p-at[1]));
+ for(int k=0;k<${NE};k++){vec2 b=(p-box[k].xy)/box[k].zw;if(b.x<=0.||b.y<=0.||b.x>=1.||b.y>=1.)continue;
+  float a=k==0?textureLod(m0,b,0.).r:textureLod(m1,b,0.).r;if(a<.004)continue;eye=a;
+  vec2 f=phase(k,p);mat2 J=mat2(phase(k,p+vec2(.5,0))-phase(k,p-vec2(.5,0)),phase(k,p+vec2(0,.5))-phase(k,p-vec2(0,.5)));
+  vec2 i0=floor(f),r=f-i0,c0=vec2(0),c1=vec2(1),c2=vec2(1,0),c3=vec2(0,1);
+  vec2 u0=far(r)<far(r-c1)?c0:c1,u1=far(r-c2)<far(r-c3)?c2:c3,u=far(r-u0)<far(r-u1)?u0:u1,g=r-u;ivec2 id=ivec2(i0+u);
+  vec2 m=p-inverse(J)*g;m=m-inverse(J)*(phase(k,m)-i0-u);                 // the middle of the facet that this point lies in
+  vec3 n=axis(k,m);n=normalize(n+(vec3(rnd(id,1),rnd(id,2),rnd(id,3))-.5)*.011);
+  float th=degrees(acos(clamp(dot(n,dir[k]),-1.,1.))),own=spot*(.84+.32*rnd(id,4))*on;
+  float h=2.*max(max(abs(g.x-.5*g.y),abs(g.y-.5*g.x)),.5*abs(g.x+g.y));    // 0 in its middle, 1 at its seam
+  float w=px*(length(vec2(J[0].x,J[1].x))+length(vec2(J[0].y,J[1].y))),show=clamp(1.7-w*2.,0.,1.);
+  float q=on>0.?1.-smoothstep(own-.8,own+.9,th):0.,edge=q*1.6-.2,D=mix(1.-smoothstep(edge-w*.7-.07,edge+w*.7+.07,h),q,smoothstep(.45,.9,w)); // a facet half in line is half full
+  float seam=smoothstep(.55,1.02,h),lens=1.-h*h;
+  vec3 low=textureLod(pic,uv,3.2).rgb,dust=max(c-low*1.12,0.);
+  c*=1.+net*show*a*(.15*lens-.3*seam);
+  vec3 black=low*vec3(.05,.03,.028)*(1.+net*show*(1.6*seam+.7*lens*lens))+dust*.8;  // what lies on the eye stays lit
+  c=mix(c,black,D*a);}
+ float fall=light*pow(1./(1.+pow(max(d-R*.7,0.)/(R*mix(.6,3.1,light)),2.)),1.5);
+ c*=mix(fall,1.,eye);
+ c=clamp(c,0.,1.);o=vec4(mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1);}`;
+const P=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))say(gl.getShaderInfoLog(h));gl.attachShader(P,h)}
+gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))say(gl.getProgramInfoLog(P));gl.useProgram(P);gl.bindVertexArray(gl.createVertexArray());
+const U=new Proxy({},{get:(o,k)=>k in o?o[k]:o[k]=gl.getUniformLocation(P,k)});
+gl.uniform1i(U.pic,0);gl.uniform1i(U.m0,1);gl.uniform1i(U.m1,2);gl.uniform2f(U.tex,K.w,K.h);gl.uniform1f(U.facet,K.facet);gl.uniform1f(U.R,K.span/8.5);
+const pad=f=>{const v=E.flatMap(f),n=v.length/NE;while(v.length<2*n)v.push(...v.slice(0,n));return v};
+gl.uniform4fv(U.box,pad(e=>e.box));gl.uniform4fv(U.dome,pad(e=>[...e.mid,e.high,0]));gl.uniform2fv(U.org,pad(e=>e.org));gl.uniform2fv(U.lean,pad(e=>e.lean));gl.uniform2fv(U.at,K.lamps.flat());gl.uniform2fv(U.C,pad(e=>e.C));gl.uniform3fv(U.M,pad(e=>e.M));
+let W=0,H=0,first=0,scale=1,slow=0;
+function draw(){const d=min(devicePixelRatio||1,3)*scale,w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(w!=W||h!=H){W=cv.width=w;H=cv.height=h;gl.viewport(0,0,W,H)}
+ const px=view.w/W;gl.uniform2f(U.size,W,H);gl.uniform2f(U.mid,view.x,view.y);gl.uniform1f(U.px,px);gl.uniform1f(U.light,light);gl.uniform1f(U.spot,SPOT);gl.uniform1f(U.on,Q.has('blank')?0:sqrt(on));
+ gl.uniform1f(U.net,clamp((K.facet/px-4)/8,0,1)*(Q.has('net')?+Q.get('net'):1));gl.uniform3fv(U.dir,pad(e=>e.dir));gl.drawArrays(gl.TRIANGLES,0,3)}
+let last=0;function loop(now){requestAnimationFrame(loop);const dt=min(.05,(now-last)/1000||.016);if(now-last>26&&last){if(++slow>40&&scale>.5){scale*=.8;slow=0}}else slow=max(0,slow-.5);last=now;step(dt);cv.style.opacity=ease(clock/1.1);draw()}
+
+// The finger: one is looked at, two come closer, and so does the wheel.
+let finger=null;const T=new Map();let pinch=null;const hint=v=>document.getElementById('hint').style.opacity=v?.8:0;
+function at(x,y){finger=[x,y];touched=true;idle=0;walk=null;hint(0)}
+const span=()=>{const [a,b]=[...T.values()];return{d:hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,v:{...view}}};
+function closer(v,w,x0,y0,x1,y1){const cw=cv.clientWidth,ch=cv.clientHeight;w=clamp(w,cw*min(devicePixelRatio||1,3)/9,views(cw/ch)[1].w*1.4);hand={x:v.x+(x0/cw-.5)*v.w-(x1/cw-.5)*w,y:v.y+(y0-ch/2)*v.w/cw-(y1-ch/2)*w/cw,w}}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){ }T.set(e.pointerId,[e.clientX,e.clientY]);if(T.size==2)pinch=span();else if(T.size==1)at(e.clientX,e.clientY)});
+cv.addEventListener('pointermove',e=>{if(T.has(e.pointerId))T.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&T.size==2){const n=span();closer(pinch.v,pinch.v.w*pinch.d/n.d,pinch.x,pinch.y,n.x,n.y)}if(!pinch)at(e.clientX,e.clientY)});
+for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{T.delete(e.pointerId);if(!T.size)pinch=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();closer({...view},view.w*exp(e.deltaY*.0015),e.clientX,e.clientY,e.clientX,e.clientY)},{passive:false});
+for(const n of ['contextmenu','gesturestart','touchmove','dblclick'])addEventListener(n,e=>e.preventDefault(),{passive:false});
+cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),300));
+
+const texture=(i,im,f)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,f,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
+const load=s=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.src=s});
+Promise.all([load(PICTURE),...E.map(e=>load(e.mask))]).then(([p,...m])=>{texture(0,p,gl.SRGB8_ALPHA8);m.forEach((i,k)=>texture(1+k,i,gl.RGBA8));if(NE<2)texture(2,m[0],gl.RGBA8);
+ // Test hooks, never used by a visitor: ?t=12 seconds of its own play, or ?t=2&x=.3&y=.5 with a finger held there, &wide for the whole head
+ if(Q.has('t')){if(Q.has('wide'))back=1;if(Q.has('x')){view=views(cv.clientWidth/cv.clientHeight)[back|0];at(Q.get('x')*cv.clientWidth,Q.get('y')*cv.clientHeight)}
+  for(let i=0;i<+Q.get('t')*60;i++){if(Q.has('x'))idle=0;step(1/60)}draw();document.getElementById('mark').dataset.q=1;console.error('EYES '+JSON.stringify(E.map(e=>({q:e.q.map(v=>+v.toFixed(1)),dir:e.dir.map(v=>+v.toFixed(3)),rest:e.rest.map(v=>+v.toFixed(3))})))+' error '+gl.getError());document.title='done';return}
+ setTimeout(()=>{if(!touched)hint(1)},900);setTimeout(()=>hint(0),6500);requestAnimationFrame(loop)});
+</script></body></html>
