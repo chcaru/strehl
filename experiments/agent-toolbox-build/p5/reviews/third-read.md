@@ -13,7 +13,7 @@ in the next round; it loses nothing.
 | Suite | Result |
 | --- | --- |
 | the 26 tests of the first two reads, unchanged | all pass |
-| `test-bench-compose.py`, with the program and `strehl-history`, on a card | 66 run, all pass, none skipped |
+| `test-bench-compose.py`, program, `strehl-history`, card | 66 run, all pass, none skipped |
 | `test-help.py Pages`, without the program | 21 run, all pass |
 
 `third-read-tests.py` lies in the folder whose tests `test_the_readers_tests` runs. If it is merged
