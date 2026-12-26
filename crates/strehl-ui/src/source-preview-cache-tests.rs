@@ -205,6 +205,7 @@ fn equal_recent_timestamps_cannot_reuse_orientation_or_jpeg_bytes() {
     bytes.extend(jpeg);
     let mut previous = None;
     let mut left = [6_u32, 1].to_vec();
+    let mut slow = 0;
     while let Some(orientation) = left.pop() {
         bytes[42..46].copy_from_slice(&orientation.to_le_bytes());
         std::fs::write(&path, &bytes).unwrap();
@@ -227,6 +228,8 @@ fn equal_recent_timestamps_cannot_reuse_orientation_or_jpeg_bytes() {
         let stamp = Stamp::new(&path, &metadata);
         if stamp.is_some() && modified.elapsed().unwrap() >= Duration::from_secs(2) {
             // A loaded PC took so long that this is recent no more: from the start.
+            slow += 1;
+            assert!(slow < 30, "a rewrite takes over 2 s, every time");
             (modified, previous, left) = (SystemTime::now(), None, vec![6, 1]);
             continue;
         }

@@ -53,6 +53,35 @@ fn an_injected_device_fault_is_an_error_and_the_next_check_recovers() {
     }
 }
 
+/// A callback that goes unrun with a poll that wgpu stopped, for the read-back and for
+/// the upload buffer: a lost device, which a render answers with a fresh one. On that
+/// the check is the CPU's bit for bit.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn a_callback_lost_with_a_poll_is_a_lost_device() {
+    let _turn = turn();
+    // Once a process, and its answer is kept: before any fault.
+    gc::self_test().expect("the device checks groups as the CPU does");
+    let (frames, case) = group();
+    let m = synthetic::views(&frames, case);
+    let noise = synthetic::noise();
+    let cpu = gc::check_bits(&gc::cpu_group_check(&m, 2, 2, 16, &noise));
+    for fault in [Fault::ReadBackUntold, Fault::UploadUntold] {
+        let failed = gc::with_fault(fault, || {
+            let first = gc::group_check(&m, 2, 2, 16, &noise);
+            first.and(gc::group_check(&m, 2, 2, 16, &noise))
+        });
+        let lost = strehl_gpu::device_lost();
+        gc::release_slots();
+        strehl_gpu::reset_after_loss();
+        let e = failed.expect_err("the callback never came");
+        assert!(e.starts_with(strehl_gpu::LOST_PREFIX), "{fault:?}: {e}");
+        assert!(lost.is_some_and(|l| !l.graphics_error), "{fault:?}: {e}");
+        let again = gc::group_check(&m, 2, 2, 16, &noise).expect("a fresh device");
+        assert_eq!(gc::check_bits(&again), cpu, "{fault:?}: on a fresh device");
+    }
+}
+
 /// A render lets its slots go when its checks end; the next check builds
 /// one again with the same result.
 #[test]
