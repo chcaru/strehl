@@ -4,7 +4,7 @@
   python -B whole.py <subject> <unset|cure> --dry        everything up to the start of the program; no shot is touched
 
 The two arms of a subject have one program, one placement map and one set of switches; `cure` adds the lines of CURE. The switches of a
-subject are those of its chosen master, and `unset` must make that master again. Stacks are named by label: no folder is printed."""
+subject are those of its chosen master, and `unset` must make that master again. `scarab cure3` is the cure with the glint layer's limit at 3. Stacks are named by label: no folder is printed."""
 import sys; sys.path.insert(0, r'C:\strehl-scratch\impl\root'); import memguard; memguard.limit(2.5)
 import hashlib, json, os, pathlib, shutil, subprocess, time, tomllib
 P = pathlib.Path('G:/strehl-work/qf-pitcard'); G = P / 'whole'
@@ -32,11 +32,11 @@ def sha(f):
     return h.hexdigest()
 
 
-subject, arm = sys.argv[1:3]; dry = '--dry' in sys.argv; assert arm in ('unset', 'cure')
+subject, arm = sys.argv[1:3]; dry = '--dry' in sys.argv; assert arm in ('unset', 'cure') or (subject, arm) == ('scarab', 'cure3')
 label, chosen, before, cure = SUBJECT[subject]
 stack, placed = json.loads(pathlib.Path('G:/strehl-work/tb3-window/stacks.json').read_text('utf-8'))[label]
 old = json.loads((before / 'run.json').read_text('utf-8'))
-switches = chosen | (cure if arm == 'cure' else {})
+switches = chosen | (cure if arm != 'unset' else {}) | (dict(STREHL_GLINT_LAYER_CONSERVE='3') if arm == 'cure3' else {})
 if old['set'] != chosen: sys.exit(f'NOT STARTED: the chosen master has other switches: {old["set"]}')
 if (got := sha(PROGRAM)) != SHA: sys.exit(f'NOT STARTED: another program, {got}')
 known = tomllib.loads((TREE / 'crates/strehl-cli/src/switches.toml').read_text('utf-8')); inside = PROGRAM.read_bytes()
@@ -74,4 +74,4 @@ seen = dict(subject=subject, arm=arm, set=switches, exit=done.returncode, master
             the_chosen_map=same_map, second_read_lines=len(read), exe_sha256=got, seconds_not_a_timing=round(time.time() - began))
 (out / 'run.json').write_text(json.dumps(seen, indent=1), 'utf-8'); print(json.dumps(seen))
 shutil.rmtree(work, ignore_errors=True)
-sys.exit(0 if done.returncode == 0 and master and len(read) == (2 if arm == 'cure' else 0) else 1)
+sys.exit(0 if done.returncode == 0 and master and len(read) == (0 if arm == 'unset' else 2) else 1)
