@@ -293,8 +293,9 @@ mod tests {
         for (i, pixel) in rgba.as_chunks::<4>().0.iter().enumerate() {
             assert_eq!(&pixel[..3], &rgb[i * 3..i * 3 + 3]);
             let (x, y) = ((i % 24) / 2, (i / 24) / 2);
-            let expected =
-                (2..10).contains(&x) && (2..9).contains(&y) && !(x.abs_diff(6) <= 2 && y.abs_diff(5) <= 2);
+            let expected = (2..10).contains(&x)
+                && (2..9).contains(&y)
+                && !(x.abs_diff(6) <= 2 && y.abs_diff(5) <= 2);
             assert_eq!(pixel[3], if expected { 65535 } else { 0 });
             assert_eq!(mask[i], if expected { 255 } else { 0 });
         }

@@ -115,14 +115,30 @@ pub(crate) mod tone_ground;
 #[path = "tone-subject.rs"]
 pub(crate) mod tone_subject;
 
-#[cfg(all(test, feature = "native-direct-planes", feature = "native-correction-variance", feature = "native-gpu-gather"))]
+#[cfg(all(
+    test,
+    feature = "native-direct-planes",
+    feature = "native-correction-variance",
+    feature = "native-gpu-gather"
+))]
 pub(crate) mod highlight_rendering {
-    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../experiments/highlight-rendering/image-out-bridge.rs"));
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../experiments/highlight-rendering/image-out-bridge.rs"
+    ));
 }
 
-#[cfg(all(test, feature = "native-direct-planes", feature = "native-correction-variance", feature = "native-gpu-gather"))]
+#[cfg(all(
+    test,
+    feature = "native-direct-planes",
+    feature = "native-correction-variance",
+    feature = "native-gpu-gather"
+))]
 pub(crate) mod opal_stage_observer {
-    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../experiments/opal-headroom/stage-observer.rs"));
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../experiments/opal-headroom/stage-observer.rs"
+    ));
 }
 
 fn writer(path: &Path) -> Result<TiffEncoder<BufWriter<File>>> {
@@ -281,8 +297,7 @@ const PCS_D50: [f64; 3] = [0.964_203, 1.0, 0.824_905];
 const WHITE_D65: [f64; 3] = [0.950_47, 1.0, 1.088_83];
 
 /// sRGB primaries as CIE xy chromaticities (IEC 61966-2-1).
-const SRGB_PRIMARIES_XY: [[f64; 2]; 3] =
-    [[0.6400, 0.3300], [0.3000, 0.6000], [0.1500, 0.0600]];
+const SRGB_PRIMARIES_XY: [[f64; 2]; 3] = [[0.6400, 0.3300], [0.3000, 0.6000], [0.1500, 0.0600]];
 
 /// Bradford cone response matrix, and its inverse.
 const BRADFORD: [[f64; 3]; 3] = [
@@ -702,13 +717,7 @@ pub fn write_rgb16_described(
         // Physical size, tags 282/283/296. Written through the crate's own
         // setter so all three move together: a resolution without a unit, or a
         // unit without a resolution, is the state this replaces.
-        img.resolution(
-            ResolutionUnit::Inch,
-            Rational {
-                n: PRINT_DPI,
-                d: 1,
-            },
-        );
+        img.resolution(ResolutionUnit::Inch, Rational { n: PRINT_DPI, d: 1 });
     }
     img.write_data(data)
         .with_context(|| format!("writing {}", path.display()))
@@ -1503,7 +1512,12 @@ fn gamut_map(v: [f32; 3]) -> [f32; 3] {
 /// highlight clip has its own explicit ceiling rather than reusing this clamp.
 #[inline]
 pub(crate) fn develop_pixel(lin: [f32; 3], dev: &Develop) -> [u16; 3] {
-    #[cfg(all(test, feature = "native-direct-planes", feature = "native-correction-variance", feature = "native-gpu-gather"))]
+    #[cfg(all(
+        test,
+        feature = "native-direct-planes",
+        feature = "native-correction-variance",
+        feature = "native-gpu-gather"
+    ))]
     if let Some(value) = highlight_rendering::override_pixel(lin, dev) {
         return value;
     }
@@ -1570,7 +1584,11 @@ pub(crate) fn develop_pixel(lin: [f32; 3], dev: &Develop) -> [u16; 3] {
     };
     let mut out = [0u16; 3];
     for c in 0..3 {
-        let x = if dev.srgb { color::srgb_encode(v[c]) } else { v[c] };
+        let x = if dev.srgb {
+            color::srgb_encode(v[c])
+        } else {
+            v[c]
+        };
         let x = match &dev.tone {
             Some(t) => s_curve(x, t.contrast),
             None => x,
@@ -1894,7 +1912,10 @@ fn resolve_tone(dev: &Develop, measure: impl FnOnce() -> Tone) -> Develop {
     #[cfg(all(test, feature = "native-direct-planes"))]
     if let Some(tone) = crate::merge_cmd::matched_source_tests::pinned_tone() {
         eprintln!("tone diagnostic : shared pinned {:?}", tone);
-        return Develop { tone: Some(tone), ..*dev };
+        return Develop {
+            tone: Some(tone),
+            ..*dev
+        };
     }
     let t = measure();
     eprintln!("{}", t.report());
@@ -1923,13 +1944,27 @@ pub fn write_demosaiced_with_master(
     linear_master: Option<&Path>,
     baked_recipe: Option<&strehl_edit::DevelopmentRecipe>,
 ) -> Result<()> {
-    write_demosaiced_with_master_coverage(path,width,height,mosaic,dev,linear_master,baked_recipe,None)
+    write_demosaiced_with_master_coverage(
+        path,
+        width,
+        height,
+        mosaic,
+        dev,
+        linear_master,
+        baked_recipe,
+        None,
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn write_demosaiced_with_master_coverage(
-    path: &Path, width: usize, height: usize, mosaic: &[f32], dev: &Develop,
-    linear_master: Option<&Path>, baked_recipe: Option<&strehl_edit::DevelopmentRecipe>,
+    path: &Path,
+    width: usize,
+    height: usize,
+    mosaic: &[f32],
+    dev: &Develop,
+    linear_master: Option<&Path>,
+    baked_recipe: Option<&strehl_edit::DevelopmentRecipe>,
     coverage: Option<&[bool]>,
 ) -> Result<()> {
     assert_eq!(mosaic.len(), width * height);
@@ -1938,9 +1973,14 @@ pub(crate) fn write_demosaiced_with_master_coverage(
         width,
         height,
     };
-    if let Some(mask)=coverage {
-        anyhow::ensure!(width.is_multiple_of(2) && height.is_multiple_of(2) && mask.len()==width/2*(height/2)
-            && mask.iter().any(|&v|v),"invalid union tone support");
+    if let Some(mask) = coverage {
+        anyhow::ensure!(
+            width.is_multiple_of(2)
+                && height.is_multiple_of(2)
+                && mask.len() == width / 2 * (height / 2)
+                && mask.iter().any(|&v| v),
+            "invalid union tone support"
+        );
     }
     let pins = tone_subject::Pins::new(dev.matrix.as_ref())?;
     let dev = &resolve_tone(dev, || match coverage {
@@ -1958,7 +1998,9 @@ pub(crate) fn write_demosaiced_with_master_coverage(
     });
     let dev = &with_gamut_knee_mosaic(dev, &m)?;
     if let Some(master) = linear_master {
-        let matrix = dev.matrix.context("scene-linear master requires a camera color matrix")?;
+        let matrix = dev
+            .matrix
+            .context("scene-linear master requires a camera color matrix")?;
         // This is one final merged image, never a volume of aligned source frames.
         // The SDR row path below is untouched. Persist negative/out-of-display-gamut
         // values and highlights above 1 before SDR tone/gamut/transfer/quantization.
@@ -1976,11 +2018,16 @@ pub(crate) fn write_demosaiced_with_master_coverage(
             (c.master.as_slice(), &mut c.wrote_master)
         })?;
         let image = strehl_edit::LinearImage {
-            width: width as u32, height: height as u32, pixels,
+            width: width as u32,
+            height: height as u32,
+            pixels,
             origin: strehl_edit::ImageOrigin::SceneLinear,
             baseline: dev.tone.map(|tone| strehl_edit::DisplayBaseline {
-                black: tone.body.map_or(tone.black, |c| c.base_black), white: tone.body.map_or(tone.white, |c| c.base_white), contrast: tone.contrast,
-                exposure_gain: dev.exposure_gain, shoulder: tone.shoulder,
+                black: tone.body.map_or(tone.black, |c| c.base_black),
+                white: tone.body.map_or(tone.white, |c| c.base_white),
+                contrast: tone.contrast,
+                exposure_gain: dev.exposure_gain,
+                shoulder: tone.shoulder,
             }),
             baked_recipe: baked_recipe.cloned(),
         };
@@ -1988,11 +2035,24 @@ pub(crate) fn write_demosaiced_with_master_coverage(
             std::fs::create_dir_all(parent)?;
         }
         strehl_edit::save_linear_tiff(master, &image)?;
-        eprintln!("linear master   : {} ({width} x {height}, RGB32-float, BT.709/D65, pre-tone)", master.display());
+        eprintln!(
+            "linear master   : {} ({width} x {height}, RGB32-float, BT.709/D65, pre-tone)",
+            master.display()
+        );
     }
-    #[cfg(all(test, feature = "native-direct-planes", feature = "native-correction-variance", feature = "native-gpu-gather"))]
+    #[cfg(all(
+        test,
+        feature = "native-direct-planes",
+        feature = "native-correction-variance",
+        feature = "native-gpu-gather"
+    ))]
     highlight_rendering::record_resolved(dev);
-    #[cfg(all(test, feature = "native-direct-planes", feature = "native-correction-variance", feature = "native-gpu-gather"))]
+    #[cfg(all(
+        test,
+        feature = "native-direct-planes",
+        feature = "native-correction-variance",
+        feature = "native-gpu-gather"
+    ))]
     opal_stage_observer::observe_mosaic(&m, dev)?;
     let mut rgb = vec![0u16; width * height * 3];
     rgb.par_chunks_mut(width * 3).enumerate().for_each_init(
@@ -2271,34 +2331,49 @@ mod tests {
     #[test]
     fn linear_master_is_observational_and_neutral_edit_matches_legacy_pixels() {
         use strehl_edit::{DevelopmentRecipe, load_tiff};
-        let dir=std::env::temp_dir().join(format!("strehl-linear-master-{}",std::process::id()));
+        let dir = std::env::temp_dir().join(format!("strehl-linear-master-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let off=dir.join("off.tiff");
-        let on=dir.join("on.tiff");
-        let master=dir.join("master.tiff");
-        let w=32;let h=24;
-        let mosaic:Vec<f32>=(0..w*h).map(|i|0.01+(i%w) as f32*0.08).collect();
-        let dev=Develop {
+        let off = dir.join("off.tiff");
+        let on = dir.join("on.tiff");
+        let master = dir.join("master.tiff");
+        let w = 32;
+        let h = 24;
+        let mosaic: Vec<f32> = (0..w * h).map(|i| 0.01 + (i % w) as f32 * 0.08).collect();
+        let dev = Develop {
             gamut_knee: None,
-            matrix:Some(color::camera_to_srgb(A7C2).unwrap()),
-            srgb:true,wants_tone:true,
-            tone:None,exposure_gain:1.0,
+            matrix: Some(color::camera_to_srgb(A7C2).unwrap()),
+            srgb: true,
+            wants_tone: true,
+            tone: None,
+            exposure_gain: 1.0,
         };
-        write_demosaiced(&off,w,h,&mosaic,&dev).unwrap();
-        write_demosaiced_with_master(&on,w,h,&mosaic,&dev,Some(&master),None).unwrap();
-        assert_eq!(std::fs::read(&off).unwrap(),std::fs::read(&on).unwrap(),
-            "optional master export changed the SDR artifact");
-        let image=load_tiff(&master).unwrap();
-        assert!(image.pixels.iter().any(|&v|v>1.0),"fixture never exercised pre-tone headroom");
+        write_demosaiced(&off, w, h, &mosaic, &dev).unwrap();
+        write_demosaiced_with_master(&on, w, h, &mosaic, &dev, Some(&master), None).unwrap();
+        assert_eq!(
+            std::fs::read(&off).unwrap(),
+            std::fs::read(&on).unwrap(),
+            "optional master export changed the SDR artifact"
+        );
+        let image = load_tiff(&master).unwrap();
+        assert!(
+            image.pixels.iter().any(|&v| v > 1.0),
+            "fixture never exercised pre-tone headroom"
+        );
         assert!(image.baseline.is_some());
-        let mut decoder=tiff::decoder::Decoder::new(std::io::BufReader::new(File::open(&on).unwrap())).unwrap();
-        let tiff::decoder::DecodingResult::U16(expected)=decoder.read_image().unwrap() else {panic!("wrong sample type")};
-        assert_eq!(image.render_sdr16(&DevelopmentRecipe::default()).unwrap(),expected,
-            "opening the master with neutral settings changes the baseline photograph");
-        let _=std::fs::remove_file(off);
-        let _=std::fs::remove_file(on);
-        let _=std::fs::remove_file(master);
-        let _=std::fs::remove_dir(dir);
+        let mut decoder =
+            tiff::decoder::Decoder::new(std::io::BufReader::new(File::open(&on).unwrap())).unwrap();
+        let tiff::decoder::DecodingResult::U16(expected) = decoder.read_image().unwrap() else {
+            panic!("wrong sample type")
+        };
+        assert_eq!(
+            image.render_sdr16(&DevelopmentRecipe::default()).unwrap(),
+            expected,
+            "opening the master with neutral settings changes the baseline photograph"
+        );
+        let _ = std::fs::remove_file(off);
+        let _ = std::fs::remove_file(on);
+        let _ = std::fs::remove_file(master);
+        let _ = std::fs::remove_dir(dir);
     }
 
     /// The A7C II's characterisation, MEASURED through `rawpy`/LibRaw in
@@ -2347,14 +2422,20 @@ mod tests {
         let dev = lin.develop(Some(m));
         assert!(dev.matrix.is_some());
         assert!(!dev.srgb);
-        assert_eq!(dev.caveat(), "linear sRGB (BT.709 primaries, D65, no transfer curve)");
+        assert_eq!(
+            dev.caveat(),
+            "linear sRGB (BT.709 primaries, D65, no transfer curve)"
+        );
 
         // The default must remain the byte-frozen measurement rendering, with
         // no matrix even when a characterisation is available.
         let cam = OutputSpace::CameraLinear;
         assert!(cam.is_measurement());
         let dev = cam.develop(Some(m));
-        assert!(dev.matrix.is_none(), "the default must not acquire a matrix");
+        assert!(
+            dev.matrix.is_none(),
+            "the default must not acquire a matrix"
+        );
         assert!(!dev.srgb);
 
         // The viewing render keeps both.
@@ -2363,7 +2444,11 @@ mod tests {
 
         // A body with no characterisation degrades to camera-native rather
         // than inventing a matrix, in every space.
-        for s in [OutputSpace::CameraLinear, OutputSpace::LinearSrgb, OutputSpace::Srgb] {
+        for s in [
+            OutputSpace::CameraLinear,
+            OutputSpace::LinearSrgb,
+            OutputSpace::Srgb,
+        ] {
             assert!(s.develop(None).matrix.is_none());
         }
     }
@@ -2372,9 +2457,18 @@ mod tests {
     /// error rather than a silent preference.
     #[test]
     fn asking_for_both_colour_flags_is_refused_rather_than_guessed() {
-        assert_eq!(OutputSpace::from_flags(false, false).unwrap(), OutputSpace::CameraLinear);
-        assert_eq!(OutputSpace::from_flags(true, false).unwrap(), OutputSpace::Srgb);
-        assert_eq!(OutputSpace::from_flags(false, true).unwrap(), OutputSpace::LinearSrgb);
+        assert_eq!(
+            OutputSpace::from_flags(false, false).unwrap(),
+            OutputSpace::CameraLinear
+        );
+        assert_eq!(
+            OutputSpace::from_flags(true, false).unwrap(),
+            OutputSpace::Srgb
+        );
+        assert_eq!(
+            OutputSpace::from_flags(false, true).unwrap(),
+            OutputSpace::LinearSrgb
+        );
         assert!(
             OutputSpace::from_flags(true, true).is_err(),
             "both flags together must not silently resolve to one of them"
@@ -2785,8 +2879,13 @@ mod tests {
     fn the_cosite_resample_reproduces_low_order_polynomials_exactly() {
         let (w, h) = (16usize, 12usize);
         for (name, f) in [
-            ("linear", (|x: f32, y: f32| 0.5 * x - 0.25 * y + 3.0) as fn(f32, f32) -> f32),
-            ("quadratic", |x: f32, y: f32| 0.1 * x * x + 0.05 * y * y - 0.2 * x * y),
+            (
+                "linear",
+                (|x: f32, y: f32| 0.5 * x - 0.25 * y + 3.0) as fn(f32, f32) -> f32,
+            ),
+            ("quadratic", |x: f32, y: f32| {
+                0.1 * x * x + 0.05 * y * y - 0.2 * x * y
+            }),
         ] {
             let src: Vec<f32> = (0..h)
                 .flat_map(|y| (0..w).map(move |x| f(x as f32, y as f32)))
@@ -2922,7 +3021,10 @@ mod tests {
             let mut prev = f32::NEG_INFINITY;
             for i in 0..=1000 {
                 let v = s_curve(i as f32 / 1000.0, strength);
-                assert!(v >= prev - 1e-6, "curve folded at {i} for strength {strength}");
+                assert!(
+                    v >= prev - 1e-6,
+                    "curve folded at {i} for strength {strength}"
+                );
                 prev = v;
             }
         }
@@ -3013,8 +3115,7 @@ mod tests {
         // The 99.9th percentile of the ramp must land on TONE_WHITE_TARGET in
         // linear light, i.e. on the sRGB encoding of 0.90 after the curve --
         // then unchanged by the S-curve only insofar as the curve maps it.
-        let want = (s_curve(color::srgb_encode(TONE_WHITE_TARGET), t.contrast)
-            * u16::MAX as f32)
+        let want = (s_curve(color::srgb_encode(TONE_WHITE_TARGET), t.contrast) * u16::MAX as f32)
             .round() as i32;
         let hi = lum[(0.999 * (lum.len() - 1) as f32) as usize];
         let got = develop_pixel([hi, hi, hi], &dev)[1] as i32;
@@ -3241,8 +3342,10 @@ mod tests {
         // `srgb: false` with `contrast: 0` keeps the comparison in linear light,
         // where an exposure is a straight multiply and a slope means what it says.
         let render = |g: f32| -> Vec<[u16; 3]> {
-            let gained: Vec<[f32; 3]> =
-                base.iter().map(|v| [v[0] * g, v[1] * g, v[2] * g]).collect();
+            let gained: Vec<[f32; 3]> = base
+                .iter()
+                .map(|v| [v[0] * g, v[1] * g, v[2] * g])
+                .collect();
             let mut lum: Vec<f32> = gained.iter().map(|&v| luma709(v)).collect();
             let measured = Tone::from_luminance(&mut lum);
             let dev = Develop {
@@ -3353,11 +3456,11 @@ mod tests {
     #[test]
     fn the_gamut_map_lands_inside_and_keeps_the_luminance() {
         let cases = [
-            [0.30f32, 0.60, -0.05],  // the common one: slightly negative blue
+            [0.30f32, 0.60, -0.05], // the common one: slightly negative blue
             [-0.20, 0.50, 0.40],
-            [0.10, 1.30, 0.20],      // out at the top instead
-            [1.40, 0.90, -0.30],     // out at both ends at once
-            [0.02, 0.02, -0.001],    // near black, a hair negative
+            [0.10, 1.30, 0.20],   // out at the top instead
+            [1.40, 0.90, -0.30],  // out at both ends at once
+            [0.02, 0.02, -0.001], // near black, a hair negative
         ];
         for v in cases {
             let out = gamut_map(v);
@@ -3658,7 +3761,10 @@ mod tests {
                 "must stay v2 for reader compatibility"
             );
             // Canonical D50 encoding in the header's PCS illuminant field.
-            assert_eq!(&p[68..80], &[0, 0, 0xF6, 0xD6, 0, 1, 0, 0, 0, 0, 0xD3, 0x2D]);
+            assert_eq!(
+                &p[68..80],
+                &[0, 0, 0xF6, 0xD6, 0, 1, 0, 0, 0, 0, 0xD3, 0x2D]
+            );
 
             // Every tag must lie inside the file and start 4-byte aligned.
             let n = u32::from_be_bytes(p[128..132].try_into().unwrap()) as usize;
@@ -3673,8 +3779,13 @@ mod tests {
                 assert!(off + len <= p.len(), "tag {sig:?} runs past the end");
                 sigs.push(std::str::from_utf8(sig).unwrap().to_string());
             }
-            for req in ["desc", "wtpt", "rXYZ", "gXYZ", "bXYZ", "rTRC", "gTRC", "bTRC", "cprt"] {
-                assert!(sigs.contains(&req.to_string()), "missing required tag {req}");
+            for req in [
+                "desc", "wtpt", "rXYZ", "gXYZ", "bXYZ", "rTRC", "gTRC", "bTRC", "cprt",
+            ] {
+                assert!(
+                    sigs.contains(&req.to_string()),
+                    "missing required tag {req}"
+                );
             }
             // Determinism: a clock-derived date would break every byte-freeze.
             assert_eq!(p, icc_srgb_v2(linear), "profile is not deterministic");
@@ -3691,7 +3802,10 @@ mod tests {
         let with = |space: OutputSpace, mat| icc_for(&space.develop(mat)).is_some();
 
         assert!(with(OutputSpace::Srgb, Some(m)), "sRGB must be labelled");
-        assert!(with(OutputSpace::LinearSrgb, Some(m)), "linear sRGB must be labelled");
+        assert!(
+            with(OutputSpace::LinearSrgb, Some(m)),
+            "linear sRGB must be labelled"
+        );
         assert!(
             !with(OutputSpace::CameraLinear, Some(m)),
             "camera-native must NOT claim to be sRGB, even when a matrix exists"

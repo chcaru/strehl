@@ -44,6 +44,9 @@ mod lost;
 #[path = "relative-evidence.rs"]
 mod relative_evidence;
 mod room;
+pub mod rule;
+#[path = "rule-fold.rs"]
+mod rule_fold;
 mod selftest;
 pub mod strict;
 mod window;
@@ -54,6 +57,7 @@ pub use lost::{
     provoke_validation_error_for_test,
 };
 pub use room::{CardMatch, Room, memory_room};
+pub use rule_fold::{Did, Handed, Upright};
 pub use selftest::{self_test, self_test_relative};
 
 const SHADER: &str = include_str!("fold.wgsl");
@@ -125,6 +129,12 @@ enum Kernel {
     RelJoin,
     RelResolve,
     OneExposure,
+    /// Of a rule only ([`rule::ENTRY_POINTS`]), as are the next three: a fold
+    /// without one has no pipeline for them.
+    RuleStart,
+    RuleHull,
+    RuleJoin,
+    RuleClamp,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -135,6 +145,11 @@ pub const CROP_WINDOWS_MAX: usize = 1024;
 impl Kernel {
     fn index(self) -> usize {
         self as usize
+    }
+
+    /// Whether it is a rule's, not the engine's.
+    fn is_rules(self) -> bool {
+        self.index() >= Kernel::RuleStart.index()
     }
 }
 
@@ -724,6 +739,8 @@ pub struct GpuFold {
     /// Per accumulator, the sums the rule of relative evidence keeps apart
     /// (`fold.wgsl`'s `rel`; a stand-in without the rule).
     relative: Vec<wgpu::Buffer>,
+    /// A rule for one kept window, when one was given ([`Self::add_rule`]).
+    rules: Option<rule_fold::Rules>,
     pub adapter: String,
     pub decorated_results: usize,
 }
@@ -771,9 +788,9 @@ impl Profile {
                 mapped_at_creation: false,
             }),
             period_ns: f64::from(queue.get_timestamp_period()),
-            totals: vec![(0, 0.0); strict::ENTRY_POINTS.len()],
+            totals: vec![(0, 0.0); strict::ENTRY_POINTS.len() + rule::ENTRY_POINTS.len()],
             span_ns: 0.0,
-            gaps: vec![0.0; strict::ENTRY_POINTS.len()],
+            gaps: vec![0.0; strict::ENTRY_POINTS.len() + rule::ENTRY_POINTS.len()],
         }
     }
 }
@@ -1913,6 +1930,7 @@ impl GpuFold {
             glint,
             glint_plan: None,
             relative: vec![relative],
+            rules: None,
             adapter: adapter_name,
             decorated_results,
         };
@@ -1940,7 +1958,11 @@ impl GpuFold {
         for (k, (n, ns)) in rows {
             out.push_str(&format!(
                 "  {:<14} {:>6} dispatches {:>9.2} ms {:>5.1}%, gaps before {:>7.2} ms\n",
-                strict::ENTRY_POINTS[k],
+                strict::ENTRY_POINTS
+                    .iter()
+                    .chain(&rule::ENTRY_POINTS)
+                    .nth(k)
+                    .unwrap_or(&""),
                 n,
                 ns * 1e-6,
                 100.0 * ns / total,
@@ -2037,6 +2059,15 @@ impl GpuFold {
                 )
             })
             .collect();
+        self.rebind_rules();
+    }
+
+    /// The pipeline and the bindings of `k` for the accumulator chosen.
+    fn kernel(&self, k: Kernel, slot: usize) -> (&wgpu::ComputePipeline, &wgpu::BindGroup) {
+        match self.rules.as_ref().filter(|_| k.is_rules()) {
+            Some(rules) => (rules.pipeline(k), rules.binds(self.target, slot)),
+            None => (&self.pipelines[k.index()], &self.bind[self.target][slot]),
+        }
     }
 
     /// The first sample of companion slot `slot` in the companion buffer:
@@ -2179,12 +2210,9 @@ impl GpuFold {
                 if *n == 0 {
                     continue;
                 }
-                pass.set_pipeline(&self.pipelines[k.index()]);
-                pass.set_bind_group(
-                    0,
-                    &self.bind[self.target][slot],
-                    &[(i as u64 * self.param_stride) as u32],
-                );
+                let (pipeline, bind) = self.kernel(*k, slot);
+                pass.set_pipeline(pipeline);
+                pass.set_bind_group(0, bind, &[(i as u64 * self.param_stride) as u32]);
                 let groups = n.div_ceil(WG);
                 let (x, y) = if groups <= 65535 {
                     (groups, 1)
@@ -2213,12 +2241,9 @@ impl GpuFold {
                 if *n == 0 {
                     continue;
                 }
-                pass.set_pipeline(&self.pipelines[k.index()]);
-                pass.set_bind_group(
-                    0,
-                    &self.bind[self.target][slot],
-                    &[(i as u64 * self.param_stride) as u32],
-                );
+                let (pipeline, bind) = self.kernel(*k, slot);
+                pass.set_pipeline(pipeline);
+                pass.set_bind_group(0, bind, &[(i as u64 * self.param_stride) as u32]);
                 let groups = n.div_ceil(WG);
                 let (x, y) = if groups <= 65535 {
                     (groups, 1)
@@ -2333,6 +2358,9 @@ impl GpuFold {
                 f32::NEG_INFINITY,
                 true,
             );
+        }
+        if let Some(rules) = &self.rules {
+            rules.start(&mut rec, &self.layout, self.target);
         }
         self.reset_relative();
         self.submit(rec);
@@ -2466,6 +2494,9 @@ impl GpuFold {
                     n0,
                 );
             }
+        }
+        if let Some(rules) = &self.rules {
+            rules.hull(rec, l, self.target);
         }
         // The glint layer ([`Self::enable_glint`]): the depth energies from
         // the kept luma, the cell weights over the blurs' dead scratch at
@@ -4627,7 +4658,7 @@ impl GpuFold {
                 );
             }
             if plan.clamp && !self.site_lift {
-                rec.clamp_hull(l, c);
+                self.record_clamp(&mut rec, c);
             }
         }
         // A lifted fold: every plane collapsed, the lift undone per colour,
@@ -4637,7 +4668,7 @@ impl GpuFold {
             rec.site_lift(l, true);
             if plan.clamp {
                 for c in 0..l.planes {
-                    rec.clamp_hull(l, c);
+                    self.record_clamp(&mut rec, c);
                 }
             }
         }
@@ -4713,7 +4744,20 @@ impl GpuFold {
                 done += n;
             }
         }
+        if let Some(rules) = &self.rules {
+            let mut rec = Recorder { calls: Vec::new() };
+            rules.join(&mut rec, &self.layout);
+            self.submit(rec);
+        }
         self.join_relative()
+    }
+
+    /// Plane `c`'s last clamp: to the hull, or to what a rule admitted of it.
+    fn record_clamp(&self, rec: &mut Recorder, c: usize) {
+        match &self.rules {
+            Some(rules) => rules.clamp(rec, &self.layout, self.target, c),
+            None => rec.clamp_hull(&self.layout, c),
+        }
     }
 
     /// Read `regions` of the work arena (offset, length in floats) back to

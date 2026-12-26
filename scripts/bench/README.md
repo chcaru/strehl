@@ -172,6 +172,35 @@ it refuses. **That is about the merge as it stands. Nobody has checked yours**: 
 planes' weights at the finest size is nearly a gigabyte at size 800, so for a real place a vote may give a
 function of `k` for each size in place of an array.
 
+**A rule of yours in the engine's own merge.** `replay` is numpy; `fold(w, rule=...)` puts a few lines of WGSL into
+the engine's merge of the window, on the graphics card:
+
+```python
+pit = """fn bounds(h: Here) -> vec2f {
+    let off = abs(h.plane - field(NEAR, h));         // how far this plane is from the leading one here
+    return vec2f(step(off, 4.0), 1.0);               // may it set the lowest value? and the highest?
+}"""
+a = fold(w, w.recipe | haze, rule=pit, fields={'near': near})      # near: a plane's number for each pixel
+b = fold(w, w.recipe | haze, rule=pit, fields={'near': near}, placebo=24)
+print(a)                                             # its mark: whose text, which arrays, how much it did
+```
+
+`bounds` is the one function that is built. It is asked once for every plane at every pixel and says by whose
+values the last clamp goes: 0.5 or more is a yes, less is a no, and so is what is no number. Where it lets no plane, the
+clamp goes by all, as without a rule; so no value ever leaves what the planes hold there. `h.plane`, `h.x`, `h.y`
+and `h.size` are all plain numbers (`f32`); `h.size` is 0 for `bounds`. `field(NEAR, h)` reads the array `near` at the pixel
+of `h`; to read beside it, change a copy: `var g = h; g.x += 3.0;`. Helpers, tables of up to 4 KB, `if` and `switch` are
+fine. Loops, `fma`, and anything that would be kept from one pixel to the next are refused, and so is a text that asks
+for more than 4000 steps a pixel: work that out in numpy and hand it in. A wrong text is refused with its line before
+any plane is read. The worst that a stranger's rule can do is a bad picture of this one window, and time on the card.
+
+**Hold a rule against its placebo.** With `placebo=24` the same text and the same arrays are asked about the plane 24 kept
+planes further on. At every pixel it lets as many planes as the rule itself, only the wrong ones. What it mends as well as
+the rule does is not the rule's doing.
+
+A merge by a rule is *not timed* and *not cleared*, and says so. It is for one photograph, and it is not carried on to
+the finished picture yet. The processor does not run it.
+
 **Measures**, each beside the same figure of the merge before your change. None says that a picture is good:
 
 | Call | What it says | What fools it |

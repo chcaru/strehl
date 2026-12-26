@@ -381,7 +381,16 @@ fn lookahead_preparation_folds_bit_identically_to_the_serial_fold() {
             .par_iter_mut()
             .zip(batch.par_iter())
             .try_for_each(|(slot, &index)| {
-                slot.prepare(domain, &source, index, levels, &noise, Some(&warps), None, None)
+                slot.prepare(
+                    domain,
+                    &source,
+                    index,
+                    levels,
+                    &noise,
+                    Some(&warps),
+                    None,
+                    None,
+                )
             })
             .unwrap();
         for (slot, &index) in slots.iter().zip(batch) {
@@ -395,8 +404,16 @@ fn lookahead_preparation_folds_bit_identically_to_the_serial_fold() {
     assert_eq!(serial_accepted.iter().filter(|a| !**a).count(), 1);
     assert_eq!(serial.beta_n, ahead.beta_n);
     assert_eq!(
-        serial.beta_sum.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
-        ahead.beta_sum.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+        serial
+            .beta_sum
+            .iter()
+            .map(|v| v.to_bits())
+            .collect::<Vec<_>>(),
+        ahead
+            .beta_sum
+            .iter()
+            .map(|v| v.to_bits())
+            .collect::<Vec<_>>()
     );
     let size = domain.analysis();
     let sizes = level_sizes(size.width, size.height, cfg.bands);
@@ -404,7 +421,10 @@ fn lookahead_preparation_folds_bit_identically_to_the_serial_fold() {
     let b = ahead.merge.finish(&mut Workspace::new(&sizes));
     assert_eq!(a.len(), b.len());
     for (pa, pb) in a.iter().zip(&b) {
-        assert!(pa.iter().any(|v| *v != 0.0), "merged plane must carry signal");
+        assert!(
+            pa.iter().any(|v| *v != 0.0),
+            "merged plane must carry signal"
+        );
         assert_eq!(
             pa.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
             pb.iter().map(|v| v.to_bits()).collect::<Vec<_>>()

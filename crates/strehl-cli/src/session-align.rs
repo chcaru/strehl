@@ -3,6 +3,7 @@
 //! Guide scales propose cross-pass searches. They never certify equal focus.
 //! Delivered placements come from one native-edge solve with explicit tracks.
 use crate::session_cache::{CachedSource, SourceCache};
+use crate::session_frame_photometry::{self as frame_photometry, EdgePhotometry, FramePhotometry};
 use crate::session_input::{ResolvedSession, SessionSpec, SourceIdentity, hex};
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
@@ -20,7 +21,6 @@ use strehl_core::align::{
     Resampler, Similarity, StageFit, align_pair, graph_stats, lift_box_decimated_similarity,
     refine_pair_observed, solve_global_in_tracks, tile_grid,
 };
-use crate::session_frame_photometry::{self as frame_photometry, EdgePhotometry, FramePhotometry};
 use strehl_core::align_global::{GlobalSearchConfig, global_similarity_candidates};
 use strehl_core::plane::{PlaneGeometry, QuadSource, green_luma};
 use strehl_core::warpmap::{FrameWarp, Provenance, StackIdentity, WarpMap};
@@ -995,7 +995,12 @@ const CONTRAST_SCALE_ONSET: f32 = 0.8;
 
 /// Robust bright-signal level of a guide: its 99th percentile on a sparse sample.
 fn signal_level(data: &[f32]) -> f32 {
-    let mut sample: Vec<f32> = data.iter().step_by(7).copied().filter(|v| v.is_finite()).collect();
+    let mut sample: Vec<f32> = data
+        .iter()
+        .step_by(7)
+        .copied()
+        .filter(|v| v.is_finite())
+        .collect();
     if sample.is_empty() {
         return 0.0;
     }
@@ -1018,7 +1023,11 @@ fn contrast_scales(session: &ResolvedSession, levels: &[f32]) -> Vec<f32> {
     pass_levels
         .iter()
         .map(|&level| {
-            let ratio = if brightest > 0.0 { level / brightest } else { 1.0 };
+            let ratio = if brightest > 0.0 {
+                level / brightest
+            } else {
+                1.0
+            };
             if ratio.is_finite() && ratio > 0.0 && ratio < CONTRAST_SCALE_ONSET {
                 ratio * ratio
             } else {
@@ -1546,7 +1555,11 @@ fn measure_guides(
                         *i,
                         *j,
                         *purpose,
-                        if identity_retry { IDENTITY_STAGE_GUIDE } else { "guide" },
+                        if identity_retry {
+                            IDENTITY_STAGE_GUIDE
+                        } else {
+                            "guide"
+                        },
                         &result,
                         inputs.geometry,
                         inputs.factor,
@@ -1763,12 +1776,18 @@ fn measure_native(
         .collect();
     let mut measured = Vec::with_capacity(pairs.len());
     let native_config = config.estimator(false);
-    let refine = |job: &(AlignEdge, PairPurpose, bool, Arc<NativePlane>, Arc<NativePlane>)| {
+    let refine = |job: &(
+        AlignEdge,
+        PairPurpose,
+        bool,
+        Arc<NativePlane>,
+        Arc<NativePlane>,
+    )| {
         let (edge, purpose, wide, a, b) = job;
-        let reference = PlaneRef::from_geometry(&a.data, a.geometry)
-            .expect("constructed native plane");
-        let moving = PlaneRef::from_geometry(&b.data, b.geometry)
-            .expect("constructed native plane");
+        let reference =
+            PlaneRef::from_geometry(&a.data, a.geometry).expect("constructed native plane");
+        let moving =
+            PlaneRef::from_geometry(&b.data, b.geometry).expect("constructed native plane");
         let cfg = inputs.pair_config(&native_config, edge.i, edge.j);
         let swap_above = if *wide {
             WIDE_ORIENTATION_SWAP_SCALE
@@ -1785,9 +1804,7 @@ fn measure_native(
                 cfg.fine_grid.1,
                 cfg.margin,
             ) {
-                Some(spots) => {
-                    refine_pair_observed(reference, moving, &spots, &cfg, edge.t, None)
-                }
+                Some(spots) => refine_pair_observed(reference, moving, &spots, &cfg, edge.t, None),
                 None => Err(AlignFailure::GridTooSmall),
             }
         };
@@ -1855,7 +1872,11 @@ fn measure_native(
         let (mut results, loaded) = pool.install(|| {
             rayon::join(
                 || jobs.par_iter().map(refine).collect::<Vec<_>>(),
-                || following.map(|batch| load(batch, sources, planes)).transpose(),
+                || {
+                    following
+                        .map(|batch| load(batch, sources, planes))
+                        .transpose()
+                },
             )
         });
         measured.append(&mut results);
@@ -2170,9 +2191,7 @@ pub fn align_session(
     let photometric_edges: Vec<EdgePhotometry> = guide_measurements
         .iter()
         .filter_map(|m| m.photometry)
-        .filter(|p| {
-            confirmed.contains(&(p.i, p.j)) && poses[p.i].is_some() && poses[p.j].is_some()
-        })
+        .filter(|p| confirmed.contains(&(p.i, p.j)) && poses[p.i].is_some() && poses[p.j].is_some())
         .collect();
     let photometry = frame_photometry::solve(session.len(), reference_frame, &photometric_edges);
     eprintln!(
@@ -2279,7 +2298,8 @@ pub fn align_session(
                     .iter()
                     .filter_map(|p| {
                         Some(
-                            (photometry.log_brightness[p.j]? - photometry.log_brightness[p.i]?
+                            (photometry.log_brightness[p.j]?
+                                - photometry.log_brightness[p.i]?
                                 - p.log_ratio)
                                 .abs(),
                         )
@@ -2513,13 +2533,17 @@ mod tests {
         .resolve_from(&dir)
         .unwrap();
         let identities = session.hash_sources(true).unwrap();
-        let cache_dir = std::env::temp_dir().join(format!("strehl-pair-trace-{}", std::process::id()));
+        let cache_dir =
+            std::env::temp_dir().join(format!("strehl-pair-trace-{}", std::process::id()));
         let mut cache = SourceCache::new(&cache_dir, &session, 2 << 30).unwrap();
         let config = SessionAlignConfig::default();
         let first = source(0, &session, &identities, &mut cache).unwrap();
         let geometry = first.geometry();
         drop(first);
-        let factor = geometry.width.max(geometry.height).div_ceil(config.guide_max_side);
+        let factor = geometry
+            .width
+            .max(geometry.height)
+            .div_ceil(config.guide_max_side);
         let inputs = PlaneInputs {
             session: &session,
             identities: &identities,
@@ -2537,16 +2561,27 @@ mod tests {
             cfg.min_contrast *= scale;
             let reference = PlaneRef::from_geometry(&a.data, a.geometry).unwrap();
             let moving = PlaneRef::from_geometry(&b.data, b.geometry).unwrap();
-            let spots =
-                tile_grid(reference, cfg.fine_tile, cfg.fine_grid.0, cfg.fine_grid.1, cfg.margin)
-                    .unwrap();
+            let spots = tile_grid(
+                reference,
+                cfg.fine_tile,
+                cfg.fine_grid.0,
+                cfg.fine_grid.1,
+                cfg.margin,
+            )
+            .unwrap();
             let mut seen = None;
             let mut observe = |t: &strehl_core::align::PairTrace| {
                 seen = Some(format!("{:?}", t.termination));
             };
             let result = strehl_core::align::align_pair_observed(
-                AlignFrame { plane: reference, pyramid: &a.pyramid },
-                AlignFrame { plane: moving, pyramid: &b.pyramid },
+                AlignFrame {
+                    plane: reference,
+                    pyramid: &a.pyramid,
+                },
+                AlignFrame {
+                    plane: moving,
+                    pyramid: &b.pyramid,
+                },
                 &spots,
                 &cfg,
                 Some(&mut observe),
@@ -2571,7 +2606,9 @@ mod tests {
         // Equal levels are untouched; a degenerate session does not divide by zero.
         assert_eq!(contrast_scales(&fixture.session, &[5.0; 6]), vec![1.0; 3]);
         assert_eq!(contrast_scales(&fixture.session, &[0.0; 6]), vec![1.0; 3]);
-        assert!((signal_level(&(0..1000).map(|v| v as f32).collect::<Vec<_>>()) - 987.0).abs() < 10.0);
+        assert!(
+            (signal_level(&(0..1000).map(|v| v as f32).collect::<Vec<_>>()) - 987.0).abs() < 10.0
+        );
     }
 
     #[test]
@@ -3139,5 +3176,8 @@ mod tests {
 #[test]
 fn cache_identity_ignores_line_endings() {
     assert_eq!(&*source_text(b"a\r\nb\n\rc"), b"a\nb\n\rc");
-    assert!(matches!(source_text(b"a\nb"), std::borrow::Cow::Borrowed(_)));
+    assert!(matches!(
+        source_text(b"a\nb"),
+        std::borrow::Cow::Borrowed(_)
+    ));
 }

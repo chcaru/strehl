@@ -380,7 +380,7 @@ fn a_window_folds_to_what_the_whole_fold_made_there() {
     // The worst difference on the place asked for.
     let worst = |leave_out: Option<LeaveOut>| {
         let mut open = Kept::open(&kept, &head, leave_out).unwrap();
-        let folded = open.fold(false, true, None).unwrap();
+        let folded = open.fold(false, true, None, None).unwrap();
         let [dx, dy, fw, fh] = open.part;
         let mut worst = 0.0f32;
         for (a, b) in folded.light.iter().zip(&light) {
@@ -448,6 +448,7 @@ fn a_fold_names_its_hidden_check() {
             sizes: Vec::new(),
             watch: None,
             halves: None,
+            did: None,
             mended: Some(Mended {
                 from_today: [0.0; 4],
                 plain: (1.0, 1.0),
