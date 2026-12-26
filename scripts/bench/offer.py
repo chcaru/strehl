@@ -390,11 +390,11 @@ class Row:
             entry['painted'] = {'on': ' and '.join(sorted({s.on for s in paint[1] if not s[0]})) or paint[0], 'strokes': len(paint[1])}
         if kind == 'offer' and not meant and ' '.join(said.split()).strip(' .!"\'').casefold() in ('none', 'none of them'):
             entry['none'] = True
-        entry = {'words': text, 'by': by or 'its person', 'taken_by': self.S.author, 'when': _now(),
-                 'chose': meant and meant['name'], 'letter': meant and meant['letter']} | entry
+        answer = {'words': text, 'by': by or 'its person', 'taken_by': self.S.author, 'when': _now(),
+                  'chose': meant and meant['name'], 'letter': meant and meant['letter']} | entry
         with closed.alone(self.folder / 'choice.json'):         # another may have answered since it was read
             note = self._all
-            note['answers'].append(entry)
+            note['answers'].append(answer)
             if note.get('blind') and (meant or entry.get('none')):
                 note['pictures'] = pictures         # it is decided: now it may be known who was who
             ph.write(self.folder / 'choice.json', note)
