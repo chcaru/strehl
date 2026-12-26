@@ -30,6 +30,7 @@ import numpy as np
 from . import closed as _closed, pace as _pace
 from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
+from .rule import command as _rule_command, long as _rule_long, refusal as _rule_refusal, told as _told_of_rule
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 from .studies import studies                    # and `bench.studies` too: the module is sys.modules['bench.studies']
 
@@ -75,13 +76,19 @@ def _environment(folder, switches):
     return env | switches | {'LOCALAPPDATA': env['LOCALAPPDATA']}
 
 
-def _run(cmd, env, log):
+def _run(cmd, env, log, tell=None):
+    """`tell` is asked twice a second for something to say about the log, until it gives None."""
     with open(log, 'w', encoding='utf-8') as f:
-        done = subprocess.run([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT)
+        with _pace.Started([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT) as p:
+            while (done := p.poll()) is None:
+                try:
+                    p.wait(.5 if tell else None)
+                except subprocess.TimeoutExpired:
+                    tell = tell(log)
     said = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
-    if done.returncode:
+    if done:
         from .pace import too_old
-        raise RuntimeError(f'{too_old(cmd[0], said)}{cmd[1]} ended with {done.returncode}; {log} says:\n{said[-3000:]}')
+        raise RuntimeError(f'{too_old(cmd[0], said)}{cmd[1]} ended with {done}; {log} says:\n{said[-3000:]}')
     return said
 
 
@@ -662,7 +669,8 @@ class Folded:
     none had any), and `sure[k]`, its share of the weight. `w.sizes[k]` is size k in pixels. After
     on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
     where another build filled the window: for a look only. `about` has the rest, `said` the
-    program's own lines, `warnings` what it warned of.
+    program's own lines, `warnings` what it warned of. `rule` is the mark of a rule, None without one:
+    its text, its arrays by their hashes, the placebo, and under 'did' what it did, in shares of 1.
 
     What the merge's last step, the clamp, did: `written_by`, `moved` and `clamped_to`. A value under
     every plane or over every plane is no fault by itself, and who wrote it proves none: in 800 x 800
@@ -672,6 +680,13 @@ class Folded:
     WRITERS = ('the weights', 'the average of all', 'the lower clamp', 'the upper clamp')
     _plain = _writers = _to = None
     _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
+    rule = None
+
+    def __repr__(self):
+        h, w = self.light.shape[:2]
+        lines = [f'A merge of {self.about["frames"]} planes, {w} x {h} pixels.']
+        lines += [] if self.same_build else ['For a look only: another build filled the window.']
+        return '\n'.join(lines + _told_of_rule(self.rule) + [f'WARNING: {t}' for t in self.warnings])
 
     def _open(self):
         """The same fold without its clamp. The first asking folds; then it is kept."""
@@ -704,7 +719,11 @@ class Folded:
     @property
     def clamped_to(self):
         """The plane of the stack whose value the clamp wrote, [i, j, colour]: the darkest there, or the
-        brightest; the first where several hold it, -1 where no clamp acted. The first asking reads every plane."""
+        brightest; the first where several hold it, -1 where no clamp acted. The first asking reads every plane.
+        Not told of a merge by a rule: it lets other planes set the bounds, and which they were is not kept."""
+        if self.rule:
+            raise NotTold('which plane the clamp went by is not known of a merge by a rule: the darkest of all planes may '
+                          'be one that the rule did not let set the bound')
         if self._to is None:
             from .why import clamped_to
             self.written_by
@@ -713,8 +732,9 @@ class Folded:
 
 
 @call
-def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=None):
-    """Merges an opened place again: other switches, or one part of the merge left out.
+def fold(w, recipe=None, *, without=None, rule=None, fields=None, placebo=None, on='card', filled_by=None,
+         leave_out=None):
+    """Merges an opened place again: other switches, a part left out, or a rule of yours in it.
 
     When: The shots hold it and the picture does not. Which part of the merge spoiled it, and what mends it?
     Changes: nothing. It is a try: neither the window, the photograph nor any file is touched. It never asks.
@@ -722,7 +742,8 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
     Asked as: merge again, another merge, try a switch, what if, which part of the merge did it, clamp, haze,
         veil, grey film, milky glow, dirty collar round a dark pit, bright edge, gate, flat fill, leave out,
         cause, test a setting, grain back, stack again, which plane won, winner, only some planes, only these
-        frames, front half of the frames, two wings overlap, only the front one, soft, placement or merge
+        frames, front half of the frames, two wings overlap, only the front one, soft, placement or merge, my own
+        rule, wgsl, shader, bounds, placebo
     Arguments:
         w (a window): what `window` gave.
         recipe (engine switches, {name: value}): the whole list. One that is not named stands at the engine's
@@ -735,6 +756,15 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
             that of the pit that was looked at.
             'pooled': sharpness judged over a neighbourhood (left out only with on='processor', and then 'lift'
             is out too). 'lift': the four sites of a colour laid on one point. 'noise': each plane's own noise.
+        rule (lines of WGSL, or a file that holds them): `fn bounds(h: Here) -> vec2f` says of each plane at each
+            pixel whether the last clamp may go by it: the first number for the lowest value that the merge may take there, the
+            second for the highest, 1 yes and 0 no. h.plane is the plane's number in the stack, h.x and h.y the
+            place in the upright picture. Where it lets no plane, all planes count, as without a rule. It has no
+            loop, and a text that is wrong is refused with its line before any plane is read. On the card only.
+        fields (arrays, {name: array}): what the rule reads, by field(NAME, h), the name in capitals. Each has a
+            number for every pixel of the place, or of w.wide; beyond it, its edge holds.
+        placebo (planes): shows the rule each plane under the number of the kept plane so many on, 24 say. What mends the place
+            as well then is not the right planes' doing.
         on ('card', 'processor' or 'both'): where it is merged. Only the processor names the winner.
         filled_by (a build's name): folds a window that another build filled, for a look only.
         leave_out (a check's name): for the checks of the bench itself.
@@ -746,7 +776,13 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         b = fold(w, without='clamp')                     # and without its last clamp
         c = fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})    # the haze switch on
         print(abs(b.light - a.light).max(), abs(c.light - a.light).max())       # how much each did, sensor steps
-        numpy.hstack([a.light, b.light, c.light])
+        near = numpy.full(w.shape, m.sharp['pit'])       # the plane that is sharp in the pit
+        rule = '''fn bounds(h: Here) -> vec2f {
+            return vec2f(step(abs(h.plane - field(NEAR, h)), 3.0), 1.0);
+        }'''                                            # only planes within 3 of it set the darkest value
+        d = fold(w, rule=rule, fields={'near': near})
+        print(d)                                         # its mark, and how much it did
+        numpy.hstack([a.light, b.light, c.light, d.light])
     Gives: a merge: .light, .chosen[s], and from the processor .winner[s] and .sure[s], for each size of detail
         w.sizes[s]. help(a) says what each is. It is the merge itself, before the glint layer, the
         restoration and the tone, so compare merges with each other, not with a finished picture;
@@ -756,8 +792,10 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         plane, or under 0, says that something bright beside it took too much away, and that the clamp only filled
         the hole with the darkest plane. The haze switch is the first cure to try.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
+        .rule is the mark of a rule: a merge by a rule is not timed and not cleared, and is for one photograph.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept.
-        For a real stack it takes some 3.4 GB of memory.
+        For a real stack it takes some 3.4 GB of memory. A rule takes more of the card's memory: 192 bytes for each 2 x 2
+        pixels that were kept, 0.3 GB for a place of 800, and 4 bytes a pixel for each array.
         It takes no lock. On a PC with a lock folder, set BENCH_LOCKS to that and BENCH_HOME to one of your own, and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn, and for
         27 GB of free memory; `need=` names another figure. Without BENCH_LOCKS it waits for nothing. Start no program
@@ -765,19 +803,21 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         free, or too little memory, it waits for you, and if you wait for it, neither ever goes on.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
-        finish(w, recipe), or it needs a whole render. The refusal says which.
+        finish(w, recipe), or it needs a whole render. The refusal says which. Nor carry a merge by a rule on to
+        the finished picture: finish(w, light=d) does, and each file that develop makes of that names the rule. A
+        rule only moves the clamp: how the planes are weighed it cannot change.
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
-        rule, weights, sum: replay(w, vote=...) merges in numpy with a function of yours, and refuses where it is not
-            the engine's merge.
+        vote, give, share, weights, sum: replay(w, vote=...) merges in numpy with a function of yours, and refuses where
+            it is not the engine's merge.
         inside, mask: replay(w, inside=mask), or fold twice and mix the two .light arrays with your mask.
         planes: only some planes, only these frames: find them in w.planes and w.numbers, and merge those in
             numpy: numpy.mean([w.planes[k] for k in range(3, 7)], 0) is the plainest. Laid into the merge with a soft
             mask m, [i, j, 1], light = a.light * (1 - m) + those * m, it mends one torn glint; finish(w, light=light)
             carries it on, and seam(light, m[..., 0], a.light) looks for a step at its edge: keep that edge under 3 px wide,
             for of a softer one seam sees little, and read its .dropped.
-        placebo, stop: read w.planes and write the merge in numpy.
+        stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
     Near: window, finish, replay, by_size, why, develop
@@ -792,11 +832,15 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         cmd += ['--without', without] if without else []
         cmd += ['--filled-by', filled_by] if filled_by else []
         cmd += ['--leave-out', leave_out] if leave_out else []
+        cmd += _rule_command(w, rule, fields, placebo, out / 'rule')
         try:
-            said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
+            said = _run(cmd, _environment(w.store, {}), out / 'log.txt', *([_rule_long] if rule is not None else []))
         except RuntimeError as why:
             if 'Fill the window again' in str(why):                 # the engine found it damaged
                 w._forget()
+            against = rule and _rule_refusal(str(why))
+            if against:
+                raise ValueError(against) from None
             raise RuntimeError(_which(str(why))) from None
         a = _folded(w, out / 'fold', on, said)
         a._planes, a._numbers = w.planes, w.numbers
@@ -812,7 +856,7 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
 def _folded(w, d, on, said):
     a = Folded()
     a.about, a.said, a.warnings = json.loads((d / 'fold.json').read_text()), said, _warned(said)
-    a.same_build = a.about['same_build']
+    a.same_build, a.rule = a.about['same_build'], a.about.get('rule')
     if not a.same_build:
         _aloud(f'for a look only: another build filled this window, {w.build}')
     wide, high = a.about['size']

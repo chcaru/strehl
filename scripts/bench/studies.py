@@ -26,7 +26,7 @@ import threading
 import time
 import tomllib
 
-from . import closed, loosen as _loose, render
+from . import closed, loosen as _loose, pace, render
 from .help import call
 from .shelf import Refused, shelf as _search
 
@@ -468,14 +468,10 @@ def _start(s, ours, out, line):
         env.setdefault(k, '4')                             # each thread of these keeps memory, even one that waits
     over, most = [], [0.]
     kits = ','.join(sorted(n[:-3] for n in ours if n.endswith('.py')))
-    p = subprocess.Popen([sys.executable, '-B', '-c', START, str(top), kits, str(top / s.name / PROGRAM), *line, f'--out={out}'],
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=out, stdin=subprocess.DEVNULL)
-    threading.Thread(target=_watch, args=(p, over, most), daemon=True).start()
-    try:
+    with pace.Started([sys.executable, '-B', '-c', START, str(top), kits, str(top / s.name / PROGRAM), *line, f'--out={out}'],
+                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=out, stdin=subprocess.DEVNULL) as p:
+        threading.Thread(target=_watch, args=(p, over, most), daemon=True).start()
         said = p.communicate()[0].decode('utf-8', 'replace').replace('\r\n', '\n')
-    finally:
-        if p.poll() is None:
-            render._end(p)
     return said, p.returncode, over, most
 
 

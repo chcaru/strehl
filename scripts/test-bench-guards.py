@@ -1203,9 +1203,11 @@ class Guards(unittest.TestCase):
             text = file.read_text('utf-8')
             self.assertIsNone(re.search(r'(?m)^\s*(?:import|from) +(?:urllib|http|socket|requests|ftplib|smtplib|webbrowser|serial|usb|'
                                         r'paramiko|asyncio)\b|os\.(?:system|startfile|popen|exec|spawn)', text), file.name)
-            starts[file.name] = len(re.findall(r'subprocess\.(?:run|Popen|call|check_\w+)\(', text))
+            starts[file.name] = len(re.findall(r'(?:subprocess\.(?:run|Popen|call|check_\w+)|\bStarted)\(', text))
         self.assertEqual({k: v for k, v in starts.items() if v},
-                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 1, 'render.py': 3, 'shelf.py': 1, 'studies.py': 1},
+                         # Two of pace.py are `Started` itself, on Windows and elsewhere, with what its caller gives. Its
+                         # callers count too: a job of `pace.run`, a render, a study.
+                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 3, 'render.py': 3, 'shelf.py': 1, 'studies.py': 1},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 
     def test_no_call_writes_into_the_source(self):

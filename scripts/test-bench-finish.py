@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import tomllib
 import types
 import unittest
 from unittest import mock
@@ -154,6 +155,52 @@ class FinishTests(unittest.TestCase):
             self.assertEqual(int((self.given != self.whole).sum()), 3 * PLACE[2] * PLACE[3])
             with self.assertRaisesRegex(ValueError, 'the merge of this place'):
                 bench.finish(w, light=np.zeros((3, 3, 3)))
+
+    def test_a_finished_place_says_whose_merge_it_was_made_of(self):
+        w = self.window(1)
+        rule = {'functions': ['bounds'], 'sha256': 'c0ffee' * 10, 'placebo': None, 'marks': ['not timed', 'not cleared']}
+        ruled = types.SimpleNamespace(light=w.whole + 1, rule=rule)
+        wrong = types.SimpleNamespace(light=w.whole + 1, rule=rule | {'placebo': 24})
+        handed = ['a merge handed in', 'not timed', 'not cleared']
+        for light, marks in (
+                (None, []), (w.whole, []), (types.SimpleNamespace(light=w.whole, rule=None), []),
+                (w.whole + 1, handed), (ruled.light, handed), (types.SimpleNamespace(light=w.whole + 1), handed),
+                (ruled, ['a merge by a rule, bounds c0ffeec0ffee', 'not timed', 'not cleared']),
+                (wrong, ['a merge by a rule, bounds c0ffeec0ffee, a placebo 24 planes on', 'not timed', 'not cleared']),
+                # A rule that changed nothing here is a rule all the same.
+                (types.SimpleNamespace(light=w.whole, rule=rule), ['a merge by a rule, bounds c0ffeec0ffee', 'not timed', 'not cleared'])):
+            a = bench.finish(w, light=light)
+            self.assertEqual(a.marks, marks)
+            self.assertEqual('not cleared' in repr(a), bool(marks))
+            # And the picture that it goes into is told, also by way of a function of one's own.
+            p = types.SimpleNamespace(at=(0, 0), light=np.rot90(self.master, 1).copy(),
+                                      _code=types.SimpleNamespace(S=types.SimpleNamespace(size=np.rot90(self.master, 1).shape[1::-1]),
+                                                                  marks=['mine']))
+            a(p), a(p)
+            self.assertEqual(p._code.marks, ['mine', *marks])
+
+    def test_the_mark_is_written_once(self):
+        picture, D = self.root / 'a.png', sys.modules['bench.develop']
+        picture.write_bytes(b'a picture')
+        note = self.root / 'a.png.made.toml'
+        for before in ('', 'marks = ["NOT TIMED"]\n\n[[switch]]\nname = "A"\n'):
+            note.write_text(before, 'utf-8')
+            before or note.unlink()
+            for marks, all_ in ((['by a rule'],) * 2, (['a merge'], ['by a rule', 'a merge']), (['by a rule'], ['by a rule', 'a merge'])):
+                D._say_handed(picture, types.SimpleNamespace(marks=marks))
+                said = tomllib.loads(note.read_text('utf-8'))
+                self.assertEqual(said['handed'], all_)
+                self.assertEqual(said.get('switch'), [{'name': 'A'}] if before else None)
+                self.assertEqual('picture_sha256' in said, not before)
+
+    def test_a_long_rule_is_told_while_it_runs(self):
+        from bench.rule import long
+        log, line = self.root / 'log.txt', "the rule's time : about {} s by its trial, 0.050 s for each of 200 planes, and more"
+        for said, more, aloud in (('reading', True, ''), (line.format(9), False, ''), (line.format(10), False, 'about 10 s')):
+            log.write_text(f'BY A RULE\n{said}\nlast')
+            with contextlib.redirect_stderr(io.StringIO()) as heard:
+                self.assertEqual(long(log), long if more else None)
+            self.assertEqual((aloud in heard.getvalue(), bool(heard.getvalue())), (True, bool(aloud)))
 
     def test_a_warning_of_the_engine_is_printed_and_kept(self):
         self.assertEqual(bench.finish(self.window(1)).warnings, [])
