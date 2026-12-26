@@ -947,9 +947,9 @@ class Reckoned(unittest.TestCase):
         h.undo(S, step=a)
         _said(lambda: h.layer(S, again=b))
         self.assertEqual([q['name'] for q in self.file()['layers']], ['b', 'c'])
-        from bench import laid
+        from bench import overlay
         x, y = 180, 430
-        got = laid.Beneath(S, h._stands(S))((x, y, 1, 1))
+        got = overlay.Beneath(S, h._stands(S))((x, y, 1, 1))
         np.testing.assert_allclose(got, S.light[y:y + 1, x:x + 1] * 2 + .005, atol=3e-5)
         # One that cannot be run again lies over it: nothing is touched, and the way is said.
         top = _said(lambda: h.layer(S, np.zeros((60, 60, 3)), at=(150, 400), marks=['drawn']))[0].lines[0]
@@ -1170,9 +1170,9 @@ class Reckoned(unittest.TestCase):
         done, _ = _said(lambda: h.layer(S, S2, before='curve', name='master', **where))
         made, _ = _said(lambda: self.bench.develop(S, out=out / 'b.avif', hdr=True))
         self.assertIn('X = 1', words(pathlib.Path(made.file))[1])
-        from bench import laid, passes
+        from bench import overlay, passes
         x, y = 200, 420
-        got = laid.Pixels(self.settings.with_name('master.strehl-history') / self.file()['layers'][-1]['sha256'], S).at((x, y, 20, 20))[0]
+        got = overlay.Pixels(self.settings.with_name('master.strehl-history') / self.file()['layers'][-1]['sha256'], S).at((x, y, 20, 20))[0]
         want = passes.laid(lambda r: S2.light[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], S2.size, S2.fit, (x, y, 20, 20))
         np.testing.assert_allclose(got, want, atol=2e-4)
 

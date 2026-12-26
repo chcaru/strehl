@@ -352,7 +352,7 @@ def _as_written(S, row, given):
         raise Refused(f'this session did not lay step {row.n}. Hand over {how}: layer(S, ..., again={row.n})')
     from .develop import _layers
     from .field import Field
-    from .laid import Pixels
+    from .overlay import Pixels
     layer_ = row.all['changes'][0]['now']
     mask = Pixels(_layers(S) / layer_['sha256'], S).at((0, 0, *S.size))[1]
     return _PLAIN | {'name': row.name, layer_['curve']: 'curve', 'strength': layer_['strength'], 'marks': tuple(what.get('marks', ())),
@@ -418,7 +418,7 @@ def _reckoned(S, asked, without=()):
         raise ValueError(f'strength= goes from 0 to 1, not {asked["strength"]}')
     if isinstance(light, (np.ndarray, list, tuple)):
         return _an_array(S, asked)
-    from . import laid
+    from . import overlay
     from .develop import Finished, Picture, numbered
     from .photograph import Stack
     if tuple(asked['at']) != (0, 0):
@@ -428,13 +428,13 @@ def _reckoned(S, asked, without=()):
     if isinstance(light, (Picture, Finished, Stack)):
         if asked['margin'] is not None or asked['handles']:
             raise TypeError('margin= and handles= go with a function')
-        light, mask, at, what, (own, passes), owed = laid.of_picture(
+        light, mask, at, what, (own, passes), owed = overlay.of_picture(
             S, light, settings, after=after, inside=inside, detail=asked['detail'], covers=asked['covers'])
         reads = 'nothing' if asked['detail'] == 'mask' else 'picture' if after else 'beneath'
     elif callable(light):
         if asked['detail'] != 'mask' or asked['covers'] is not True:
             raise TypeError('detail= and covers= go with a picture. A function decides both itself')
-        light, mask, at, what, (own, passes) = laid.of_function(
+        light, mask, at, what, (own, passes) = overlay.of_function(
             S, light, settings, after=after, inside=inside, margin=asked['margin'], handles=asked['handles'])
         reads, owed = 'picture' if after else 'beneath', []
         own = [*own, *([] if asked['marks'] else ['not declared'])]
