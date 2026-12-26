@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import types
 import unittest
 import unittest.mock
 import warnings
@@ -582,9 +583,9 @@ class Layers(unittest.TestCase):
         self.lying = np.linspace(0, 1, 900 * 600 * 3, dtype=np.float32).reshape(600, 900, 3)
         self.light = np.rot90(self.lying, 1)
         small.write(self.master, self.light)
-        # What a desktop leaves in a library once it was opened there with the history on.
+        # What the person's click leaves in a library: Develop, Versions, Allow layers.
         self.word = self.S.folder / 'strehl-keeps.json'
-        self.word.write_text('{"format": 1, "settings_number": 2}', 'utf-8')
+        self.word.write_text('{"format": 2, "settings_number": 3, "said_by": "a person"}', 'utf-8')
 
     def kept(self, n):
         """The file of a step's layer, read by other lines than those that wrote it: light and mask, upright."""
@@ -636,21 +637,30 @@ class Layers(unittest.TestCase):
         store = unittest.mock.patch.dict(os.environ)
         store.start()
         self.addCleanup(store.stop)
-        for text in (None, '{"format": 1, "settings_number": 1}', '{"form'):
+        # The third is what a desktop of the fourth round wrote by starting; the last three have a store above the library.
+        texts = (None, '{"format": 2, "settings_number": 1}', '{"format": 1, "settings_number": 2}', '{"form')
+        for text, above in [*((t, False) for t in texts), *((t, True) for t in texts[:3])]:
             os.environ.pop('BENCH_STORE', None)
+            if above:
+                os.environ['BENCH_STORE'] = str(S.folder.parent)
             self.word.unlink(missing_ok=True)
             if text:
                 self.word.write_text(text, 'utf-8')
-            with self.assertRaisesRegex(h.Refused, 'older Strehl that is installed.*Open this library once'):
+            with self.assertRaisesRegex(h.Refused, 'No person has said.*older one that is installed.*Ask the person.*Allow layers'):
                 h.layer(S, self.light, marks=['toned'])
             self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
             h.record(S, {'exposure': -0.5})                         # every other step goes on
-        self.word.unlink()
-        os.environ['BENCH_STORE'] = str(S.folder.parent)            # no desktop opens it
+        self.word.unlink(missing_ok=True)
+        os.environ['BENCH_STORE'] = str(S.folder.parent)            # no desktop opens what the bench drew there
+        sign = S.folder / 'made-by-the-bench.json'
+        sign.write_text('{}', 'utf-8')
         done = h.layer(S, self.light, marks=['toned'])
         h.undo(S, step=done.lines[0])
         del os.environ['BENCH_STORE']
-        self.word.write_text('{"settings_number": 3}', 'utf-8')
+        with self.assertRaises(h.Refused):                          # the sign alone, outside the store, is nothing
+            h.layer(S, self.light, marks=['toned'])
+        sign.unlink()
+        self.word.write_text('{"format": 2, "settings_number": 3}', 'utf-8')
         h.layer(S, self.light, marks=['toned'])
         # And the settings file has it already, with its number.
         now = json.loads(S.settings_file.read_text('utf-8'))
@@ -676,7 +686,8 @@ class Layers(unittest.TestCase):
         hole = self.light.copy()
         hole[5, 5] = np.nan
         for error, words, call in (
-                (TypeError, 'no function', lambda: h.layer(S, np.sqrt)),
+                (h.Refused, 'For any other hand over an array', lambda: h.layer(S, np.sqrt)),
+                (TypeError, 'lays something', lambda: h.layer(S)),
                 (TypeError, 'red green blue', lambda: h.layer(S, self.light[..., 0])),
                 (ValueError, 'not inside the picture', lambda: h.layer(S, self.light, at=(1, 0))),
                 (ValueError, 'a hole', lambda: h.layer(S, hole)),
@@ -725,6 +736,26 @@ class Layers(unittest.TestCase):
                     self.assertNotEqual(got.returncode, 0)
                     self.assertRegex(got.stderr, 'would not say so' if record else 'layers \\(a leg\\)')
 
+    def test_a_master_beside_settings_of_another_name_is_refused(self):
+        """The fourth review's O5: Develop opens master.tiff for result.tiff, whose settings have the layer."""
+        import layered
+        folder = self.S.folder / 'run'
+        folder.mkdir()
+        for name in ('master.tiff', 'result.tiff', 'other.tiff'):
+            shutil.copyfile(self.master, folder / name)
+        settings = folder / 'result.strehl-edits.json'
+        settings.write_text(json.dumps({'version': 1}), 'utf-8')
+        layered.refuse(folder / 'master.tiff')
+        settings.write_text(json.dumps({'version': 2, 'layers': [{'id': '4', 'name': 'a leg'}]}), 'utf-8')
+        for name in ('master.tiff', 'result.tiff'):
+            with self.subTest(name), self.assertRaisesRegex(SystemExit, 'result.strehl-edits.json, have layers .a leg.'):
+                layered.refuse(folder / name)
+        layered.refuse(folder / 'other.tiff')
+        run = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('crops.py')), str(folder), '--subject', 'master',
+                              '--out', str(folder / 'out')], capture_output=True, text=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse((folder / 'out').exists() and any((folder / 'out').iterdir()))
+
     @unittest.skipUnless(os.environ.get('BENCH_HISTORY_BEFORE'), 'BENCH_HISTORY_BEFORE names no older program')
     def test_an_older_program_refuses_by_name_and_changes_nothing(self):
         S = self.S
@@ -750,6 +781,34 @@ class Layers(unittest.TestCase):
                     else:                                           # the control: without a layer it adds a step
                         self.assertNotEqual(S.file.read_bytes(), before[0])
                         S.history()
+
+    def test_a_program_older_than_the_bench_is_named_with_the_way_to_a_new_one(self):
+        """An agent lost a run to the engine's bare "unexpected argument '--layers'". Made programs that lack it say what clap says."""
+        import bench
+        from bench import pace
+        def made(name, says, code):
+            script = self.S.folder / (name + '.py')
+            script.write_text(f'import sys\nprint({says!r})\nsys.exit({code})\n', 'utf-8')
+            program = self.S.folder / (name + ('.cmd' if os.name == 'nt' else ''))
+            program.write_text(f'@"{sys.executable}" "{script}"\n' if os.name == 'nt' else f'#!/bin/sh\nexec "{sys.executable}" "{script}"\n')
+            program.chmod(0o755)
+            return program
+        lacks = "error: unexpected argument '--layers' found\n\nUsage: strehl develop <MASTER>"
+        old, broken = made('strehl-old', lacks, 2), made('strehl-broken', 'error: the master is no TIFF', 1)
+        log = self.S.folder / 'log.txt'
+        for run in (pace.run, bench._run):
+            with self.assertRaises(RuntimeError) as why:
+                run([old, 'develop', 'x', '--layers', 'y'], dict(os.environ), log)
+            for word in (str(old), 'is older than this bench', "does not know --layers", '--release -p strehl-cli --bin strehl', 'BENCH_PROGRAM', 'NASM'):
+                self.assertIn(word, str(why.exception), run)
+            with self.assertRaises(RuntimeError) as why:            # every other failure keeps its own words
+                run([broken, 'develop', 'x'], dict(os.environ), log)
+            self.assertNotIn('older', str(why.exception))
+            self.assertIn('no TIFF', str(why.exception))
+        said = json.dumps({'refused': 'the question: unknown field `reads`, expected one of `call`, `edits`'})
+        with unittest.mock.patch.dict(os.environ, BENCH_HISTORY=str(made('strehl-history-old', said, 0))):
+            with self.assertRaisesRegex(h.Refused, 'strehl-history-old.* is older than this bench.*know reads.*-p strehl-edit --bin strehl-history.*BENCH_HISTORY'):
+                h.record(self.S, {'exposure': -0.5})
 
     @unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'BENCH_PROGRAM names no strehl')
     def test_a_file_of_the_bench_says_the_marks(self):
@@ -821,8 +880,10 @@ class Layers(unittest.TestCase):
         with unittest.mock.patch.dict(os.environ, BENCH_STORE=room.name):
             names = {}
             exec('from bench import *', names)                      # as AGENTS.md begins every script
-            exec(example, names)
-            self.assertEqual([r.state for r in h.Kept.history(names['S']) if r.act == 'step'], ['off'])
+            _, words = said(lambda: exec(example, names))
+            self.assertEqual([r.state for r in h.Kept.history(names['S']) if r.act == 'step'], ['on', 'off', 'on'])
+            self.assertNotIn('it lights', words)                    # its mix lets the ground alone
+            self.assertIn('stay black', words)
             S = bench.stack('made with settings', author='agent 1')
             ground = bench.develop(S).whole().max(2) == 0
             self.assertTrue(ground[840:864, 20:44].all())
@@ -848,6 +909,618 @@ class Layers(unittest.TestCase):
             small.settings_file, small.size = S.settings_file, S.size
             _, words = said(lambda: h.layer(small, np.full((24, 24, 3), 0.3, np.float32), at=(20, 840), marks=['drawn']))
             self.assertIn('was not measured: only a photograph that stack(name) opened', words)
+
+
+def _said(call):
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        got = call()
+    return got, out.getvalue()
+
+
+@unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'BENCH_PROGRAM names no strehl')
+class Reckoned(unittest.TestCase):
+    """Parts d and e: a layer that a function makes, and one of two captures in one."""
+
+    @classmethod
+    def setUpClass(cls):
+        import bench
+        cls.bench, cls.kept = bench, tempfile.TemporaryDirectory()     # drawn once, copied for each test
+        cls.addClassCleanup(cls.kept.cleanup)
+        with unittest.mock.patch.dict(os.environ, BENCH_STORE=cls.kept.name):
+            _said(lambda: (bench.stack('made with settings'), bench.stack('made crossed')))
+
+    def setUp(self):
+        room = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(room.cleanup)
+        self.home = pathlib.Path(room.name) / 'store'
+        shutil.copytree(self.kept.name, self.home)
+        on = unittest.mock.patch.dict(os.environ, STREHL_EDIT_HISTORY='on', BENCH_STORE=str(self.home))
+        on.start()
+        self.addCleanup(on.stop)
+        self.S = self.open('made with settings')
+        self.settings = self.S.settings_file
+
+    def open(self, *which, **more):
+        return _said(lambda: self.bench.stack(*which, author='agent 1', **more))[0]
+
+    def two(self):
+        return self.open(['made with settings', 'made crossed'], name='two lights')
+
+    def stands(self):
+        """All that lies beside the photograph, but for the lock that the model leaves."""
+        return {p.name: p.read_bytes() for p in self.settings.parent.rglob('*') if p.is_file() and not p.name.endswith('.lock')}
+
+    def file(self):
+        return json.loads(self.settings.read_text('utf-8'))
+
+    def owes(self, folder):
+        """A record beside a master, as a render with an untimed switch leaves it."""
+        master = self.home / folder / 'master.tiff'
+        sha = hashlib.sha256(master.read_bytes()).hexdigest()
+        master.with_name('master.tiff.made.toml').write_text(
+            f'picture_sha256 = "{sha}"\nmarks = ["NOT TIMED"]\nowed = ["X = 1: NOT TIMED: no timing of it"]\n', 'utf-8')
+
+    # ---- d: a function ----
+
+    def test_with_a_step_beneath_taken_out_it_is_as_if_that_had_never_been(self):
+        """The pass line of P2. The control is what a saved pile does: without again= the dust stays away."""
+        S, box = self.S, (100, 380, 160, 100)                       # round the pit at 180, 430
+
+        def dust(p):
+            return np.full_like(p.light, 0.02)
+
+        def deeper(p, k=0.5):
+            return p.light * k
+        never, _ = _said(lambda: h.layer(S, deeper, inside=box, marks=['toned']))
+        want = self.bench.develop(S).crop((60, 340, 240, 180))
+        h.undo(S, step=never.lines[0])
+        plain = self.bench.develop(S).crop((60, 340, 240, 180))
+        first, _ = _said(lambda: h.layer(S, dust, inside=(150, 400, 60, 60), marks=['drawn'], name='dust'))
+        over, _ = _said(lambda: h.layer(S, deeper, inside=box, marks=['toned'], name='deeper'))
+        n, m = first.lines[0], over.lines[0]
+        self.assertEqual(self.file()['layers'][1]['marks'], ['toned', 'drawn'])      # drawn light is in it
+        _, words = _said(lambda: h.undo(S, step=n))
+        self.assertRegex(words, rf'step {m} still shows what was there before step {n} changed.*again={m}')
+        self.assertIn(f'again={m}', repr(h.Kept.history(S)))
+        pile = self.bench.develop(S).crop((60, 340, 240, 180))
+        self.assertFalse(np.array_equal(pile, want))
+        self.assertLess(np.ptp(pile[70:110, 100:140].astype(int)), 3000)             # flat: no pit
+        done, words = _said(lambda: h.layer(S, again=m))
+        self.assertIn(f'stands in place of step {m}', words)
+        np.testing.assert_array_equal(self.bench.develop(S).crop((60, 340, 240, 180)), want)
+        self.assertFalse(np.array_equal(plain, want))
+        self.assertEqual([(q['name'], q['marks']) for q in self.file()['layers']], [('deeper', ['toned'])])
+        self.assertNotIn('still shows', repr(h.Kept.history(S)))
+        # And with the dust on again it is told again.
+        _, words = _said(lambda: h.undo(S, step=h.Kept.history(S)[-1].n))
+        self.assertTrue(done.lines)
+
+    def test_layers_over_one_another_are_run_again_in_their_order(self):
+        S = self.S
+        add = lambda k: lambda p: p.light + np.float32(k)
+        a, b, c = (_said(lambda: h.layer(S, f, inside=(150, 400, 60, 60), marks=['toned'], name=w))[0].lines[0]
+                   for w, f in (('a', add(.01)), ('b', lambda p: p.light * 2), ('c', add(.005))))
+        h.undo(S, step=a)
+        _said(lambda: h.layer(S, again=b))
+        self.assertEqual([q['name'] for q in self.file()['layers']], ['b', 'c'])
+        from bench import overlay
+        x, y = 180, 430
+        got = overlay.Beneath(S, h._stands(S))((x, y, 1, 1))
+        np.testing.assert_allclose(got, S.light[y:y + 1, x:x + 1] * 2 + .005, atol=3e-5)
+        # One that cannot be run again lies over it: nothing is touched, and the way is said.
+        top = _said(lambda: h.layer(S, np.zeros((60, 60, 3)), at=(150, 400), marks=['drawn']))[0].lines[0]
+        before = self.stands()
+        ids = [int(q['id']) for q in self.file()['layers']]
+        with self.assertRaisesRegex(h.Refused, rf'step {top} lies over step {ids[0]}.*it is an array.*undo\(S, step={top}\)'):
+            h.layer(S, again=ids[0])
+        self.assertEqual(self.stands(), before)
+
+    def in_a_library(self, S, says=3):
+        """The photograph as a render leaves it in a library: result.tiff with its tone, master.tiff with the linear light, the settings
+        of result.tiff, and above them a person's word. Opened by the master, as the bench opens it."""
+        run = self.home.parent / 'library' / 'run'
+        run.mkdir(parents=True)
+        shutil.copyfile(S.master, run / 'master.tiff')
+        import tifffile
+        tifffile.imwrite(run / 'result.tiff', np.full((*S.lying[::-1], 3), 20000, np.uint16), photometric='rgb')
+        self.settings = run / 'result.strehl-edits.json'
+        shutil.copyfile(S.settings_file, self.settings)
+        self.word = run.parent / 'strehl-keeps.json'
+        self.say(says)
+        return {'renders': [str(run / 'master.tiff')], 'turn': S.turn, 'settings': str(self.settings)}
+
+    def say(self, number):
+        self.word.write_text(json.dumps({'format': 2, 'settings_number': number, 'said_by': 'a person'}), 'utf-8')
+
+    def named(self, **stacks):
+        file = self.home / 'stacks.json'
+        known = json.loads(file.read_text('utf-8')) if file.is_file() else {}
+        file.write_text(json.dumps(known | {'stacks': known.get('stacks', {}) | stacks}), 'utf-8')
+
+    def on(self, S):
+        return [r.n for r in h.Kept.history(S, everything=True) if r.state == 'on']
+
+    def test_again_asks_the_library_before_it_takes_anything_off(self):
+        """The fifth review's R1: the word was taken back, the old layer went off, and neither the new one nor the old one came back."""
+        self.named(shell=self.in_a_library(self.S))
+        S, box = self.open('shell'), (150, 400, 60, 60)
+        n = _said(lambda: h.layer(S, lambda p: p.light * .5, inside=box, marks=['toned'], name='function'))[0].lines[0]
+        over = _said(lambda: h.layer(S, lambda p: p.light * .9, inside=box, marks=['toned'], name='over'))[0].lines[0]
+        before, on = self.stands(), self.on(S)
+        self.say(1)
+        with self.assertRaisesRegex(h.Refused, 'No person has said.*Allow layers'):
+            h.layer(S, again=n)
+        self.assertEqual((self.stands(), self.on(S)), (before, on))
+        self.assertEqual([q['name'] for q in self.file()['layers']], ['function', 'over'])
+        # And where the way back is refused all the same, the error says what is off, and how it comes back.
+        self.say(3)
+
+        def breaks(*_):
+            self.say(1)
+            raise ZeroDivisionError('half way')
+        with unittest.mock.patch.object(h, '_lay', breaks), self.assertRaises(h.Refused) as why:
+            h.layer(S, again=over)
+        self.assertEqual([q['name'] for q in self.file()['layers']], ['function'])
+        self.assertRegex(str(why.exception), rf'half way.*step {over} is off now.*undo\(S, step=(\d+)\).*No person has said')
+        self.say(3)
+        h.undo(S, step=int(re.search(r'undo\(S, step=(\d+)\)', str(why.exception))[1]))
+        self.assertEqual([q['name'] for q in self.file()['layers']], ['function', 'over'])
+
+    def test_a_word_for_layers_alone_does_not_take_one_with_debts_again(self):
+        S = self.two()
+        self.named(shell=self.in_a_library(S, says=2))
+        S = self.open(['shell', 'made crossed'], name='two in a library')
+        where = {'after': 'curve', 'inside': (150, 400, 60, 60)}
+        n = _said(lambda: h.layer(S, self.bench.develop(S.passes[1]), **where, name='mix'))[0].lines[0]
+        self.owes('made-crossed')
+        before = self.stands()
+        with self.assertRaisesRegex(h.Refused, 'No person has said.*says 2'):
+            h.layer(S, again=n)
+        self.assertEqual(self.stands(), before)
+
+    def test_a_function_and_a_mix_are_laid_as_a_library_holds_a_photograph(self):
+        """R2: the picture that Develop opens is master.tiff, and it was compared with result.tiff."""
+        self.named(shell=self.in_a_library(self.S))
+        S = self.open(['shell', 'made crossed'], name='two in a library')
+        where = {'inside': (150, 400, 60, 60)}
+        plain = self.bench.develop(S).crop((150, 400, 60, 60)).astype(float)
+        _said(lambda: h.layer(S, lambda p: p.picture * .5, after='curve', marks=['toned'], name='function', **where))
+        np.testing.assert_allclose(self.bench.develop(S).crop((150, 400, 60, 60)), plain / 2, atol=2)
+        _said(lambda: h.layer(S, self.bench.develop(S.passes[1]), after='curve', name='mix', **where))
+        self.assertEqual([(q['name'], q['marks']) for q in self.file()['layers']], [('function', ['toned']), ('mix', ['mixed'])])
+        # The light of any other picture beside those settings is refused still.
+        (self.settings.parent / 'other').mkdir()
+        other = self.settings.parent / 'other' / 'master.tiff'
+        shutil.copyfile(self.home / 'made-crossed' / 'master.tiff', other)
+        self.named(wrong={'renders': [str(other)], 'turn': S.turn, 'settings': str(self.settings)})
+        with self.assertRaisesRegex(h.Refused, 'belongs to master.tiff beside it'):
+            h.layer(self.open('wrong'), lambda p: p.light, marks=['toned'], **where)
+
+    def test_the_other_capture_has_its_history_while_it_is_a_pass(self):
+        """R3: two things had one name, and every question to its history ended in a TypeError."""
+        S = self.open(['made crossed', 'made with settings'], name='turned round')
+        other = S.passes[1]
+        done = h.record(other, {'exposure': -.3}, name='deeper')
+        self.assertEqual([r.name for r in other.history() if r.act == 'step'], ['deeper'])
+        self.assertEqual(list(h.marks_of(other)), ['toned'])            # its slider
+        self.assertEqual(h.undo(other).took, done.lines)
+        self.assertLess(other.fit.left, .1)
+        other.master = other.master.parent.name             # it is a pass still, with its fit
+        self.assertLess(other.fit.left, .1)
+
+    def test_a_mix_that_is_run_again_follows_the_other_captures_settings(self):
+        """R5: it laid the picture of then once more, and said nothing."""
+        S, box = self.two(), (170, 400, 40, 40)
+        where = {'after': 'curve', 'inside': (150, 380, 80, 80)}
+        edits = self.home / 'made-crossed' / 'master.strehl-edits.json'
+        self.assertFalse(edits.is_file())
+        S.passes[1].entry['settings'] = str(edits)
+        text = {k: v for k, v in self.file().items() if k != 'layers'} | {'version': 1}
+
+        def its(exposure):
+            edits.write_text(json.dumps(text | {'global': text['global'] | {'exposure': exposure}}), 'utf-8')
+            return self.bench.develop(S.passes[1])
+        level = lambda p: p.crop(box).astype(float).mean()
+        first = its(0.0)
+        n = _said(lambda: h.layer(S, first, **where, name='mix'))[0].lines[0]
+        was = level(self.bench.develop(S))
+        now = level(its(-1.5))
+        self.assertLess(now, .8 * was)
+        n = _said(lambda: h.layer(S, again=n))[0].lines[0]
+        self.assertAlmostEqual(level(self.bench.develop(S)) / now, 1, delta=.02)
+        # A picture that was kept under a name is that one for good.
+        _said(lambda: self.bench.develop(S.passes[1], name='dark'))
+        n = _said(lambda: h.layer(S, self.bench.develop(S.passes[1], version='dark'), again=n))[0].lines[0]
+        its(0.0)
+        _said(lambda: h.layer(S, again=n))
+        self.assertAlmostEqual(level(self.bench.develop(S)) / now, 1, delta=.02)
+
+    def test_light_of_another_capture_that_an_object_holds_is_marked(self):
+        """R6, as far as it is followed: what a namespace, a class of one's own or a list in one holds."""
+        S = self.two()
+        self.owes('made-crossed')
+
+        class Holds:
+            def __init__(self, other):
+                self.others = [other]
+
+            def __call__(self, p):
+                (x, y), (h_, w) = p.at, p.light.shape[:2]
+                return self.others[0].light[y:y + h_, x:x + w] * 1.0
+        inner = types.SimpleNamespace(f=Holds(S.passes[1]))
+        plain = types.SimpleNamespace(k=.5, room=pathlib.Path('.'))
+        for f, marks in ((inner.f, {'mixed', 'toned', 'NOT TIMED'}), (lambda p: inner.f(p), {'mixed', 'toned', 'NOT TIMED'}),
+                         (lambda p: p.light * plain.k, {'toned'})):
+            _said(lambda: h.layer(S, f, inside=(150, 400, 60, 60), marks=['toned']))
+            last = self.file()['layers'][-1]
+            self.assertEqual(set(last['marks'] + last.get('owed', [])[:1]), marks)
+            h.undo(S)
+
+    def test_a_long_handle_is_named_in_the_history_and_not_written_there(self):
+        """R9, and what hung on it: another session would have run the function with the description in place of the numbers."""
+        S, where = self.S, {'inside': (150, 400, 60, 60), 'marks': ['toned']}
+        f = lambda p, k, much: p.light * k[0] * much
+        n = _said(lambda: h.layer(S, f, handles={'k': [.5] * 100000, 'much': .9}, **where))[0].lines[0]
+        what = next(r for r in h.Kept.history(S) if r.n == n).all['what']
+        self.assertEqual((what['handles'], what['not_kept']), ({'k': 'list of 100000', 'much': .9}, ['k']))
+        S = self.open('made with settings')
+        with self.assertRaisesRegex(h.Refused, "handles= too: k was too long to keep"):
+            h.layer(S, f, again=n)
+        done = _said(lambda: h.layer(S, f, again=n, handles={'k': [.5]}))[0]                   # the other as it was
+        self.assertEqual(next(r for r in h.Kept.history(S) if r.n == done.lines[0]).all['what']['handles'], {'k': [.5], 'much': .9})
+
+    def test_a_merge_by_a_rule_stays_a_debt_through_a_layer_and_a_kept_name(self):
+        """What finish(w, light=fold(w, rule=...)) says of itself, as step S3 has it: a layer of it owes that, and every file says it."""
+        S, where = self.S, {'inside': (150, 400, 60, 60), 'marks': ['toned']}
+        rule = ['a merge by a rule, bounds c0ffee', 'not timed', 'not cleared']
+        owes = ['NOT TIMED', 'NOT CLEARED', rule[0]]
+
+        def ruled(p):
+            return p.light * .8
+        ruled.marks = rule
+        by_way = lambda p: (p._code.marks.extend(m for m in rule if m not in p._code.marks), p.light * .8)[1]     # as Finish says it
+        for f in (ruled, by_way):
+            n = _said(lambda: h.layer(S, f, **where))[0].lines[0]
+            last = self.file()['layers'][-1]
+            self.assertEqual((last['marks'], last['owed'], self.file()['version']), (['toned'], owes, 3))
+            self.assertEqual(set(h.marks_of(S)), {'toned', 'NOT TIMED', 'NOT CLEARED'})
+            h.undo(S, step=n)
+        # Kept under a name, over a drawn layer: the next session, the offer and the file say both.
+        _said(lambda: h.layer(S, np.full((40, 40, 3), .1), at=(200, 600), marks=['drawn']))
+        _said(lambda: self.bench.develop(ruled, name='ruled'))
+        S = self.open('made with settings')
+        kept = self.bench.develop(S, version='ruled')
+        self.assertEqual(set(h.marks_of(kept)), {'drawn', 'not declared', *rule})
+        _said(lambda: self.bench.develop(kept, out=self.home / 'kept.png'))
+        row, _ = _said(lambda: self.bench.offer(S, ['plain', kept, self.home / 'kept.png'], 'Which one?'))
+        for file in (self.home / 'kept.png', *(f for f in row.files if 'ruled' in str(f) or 'kept' in str(f))):
+            self.assertEqual(set(h.marks_of(file)), {'drawn', *rule}, file)
+        self.assertEqual(len(row.files), 3)
+        _said(lambda: h.layer(S, kept, after='curve', **where))
+        last = self.file()['layers'][-1]
+        self.assertEqual((set(last['marks']), last['owed']), ({'toned', 'drawn', 'not declared'}, owes))
+
+    def test_complex_numbers_are_no_light(self):
+        for light, more in ((lambda p: p.light * 1j, {'inside': (150, 400, 60, 60)}), (np.ones((9, 9, 3)) * 1j, {})):
+            with self.assertRaisesRegex(ValueError, 'complex numbers'):
+                h.layer(self.S, light, marks=['toned'], **more)
+
+    def test_another_session_hands_the_function_over_once_more(self):
+        S = self.S
+        twice = lambda p, k=2.0: p.light * k
+        n = _said(lambda: h.layer(S, twice, inside=(150, 400, 60, 60), handles={'k': 3.0}, marks=['toned'], name='k'))[0].lines[0]
+        S = self.open('made with settings')
+        with self.assertRaisesRegex(h.Refused, 'did not lay step.*its text stands in the line'):
+            h.layer(S, again=n)
+        done, _ = _said(lambda: h.layer(S, twice, again=n))
+        first, last = (next(r for r in h.Kept.history(S) if r.n == k).all for k in (n, done.lines[0]))
+        self.assertEqual([first['files'][0]['sha256'], first['what']['handles']], [last['files'][0]['sha256'], {'k': 3.0}])
+        self.assertIn('p.light * k', first['what']['text'])
+
+    def test_a_function_that_does_not_end_leaves_nothing_and_says_the_way(self):
+        S, bench = self.S, self.bench
+        shelf = pathlib.Path(self.home) / 'shelf' / 'strange'
+        shelf.mkdir(parents=True)
+        (shelf / 'tool.py').write_text('def strange(p):\n    raise SystemExit("it ran")\n', 'utf-8')
+
+        class Unread:                                               # what use() gives of a tool that nobody has read
+            runs, __name__ = False, 'strange'
+            entry = types.SimpleNamespace(name='strange', ours=False)
+
+            def __call__(self, p):
+                raise SystemExit('it ran')
+
+        def breaks(p):
+            raise ZeroDivisionError('half way')
+        far = lambda p: p.light * p.light.mean()
+        h.record(S, {'exposure': -0.25})
+        before = self.stands()
+        import bench.shelf as shelf_
+        with unittest.mock.patch.object(sys.modules['bench.shelf'], '_unread', lambda e: "read it with use('strange').text"):
+            for f, more, error, words in (
+                    (breaks, {}, ZeroDivisionError, 'half way'),
+                    (lambda p: p.light[2:], {}, ValueError, 'must give the shape'),
+                    (lambda p: p.light / 0, {}, ValueError, 'gave no number at x'),
+                    (far, {}, h.Refused, 'reaches further than its margin of 128 px.*margin=, or.*p.once'),
+                    (Unread(), {}, sys.modules['bench.shelf'].Refused, 'read it with'),
+                    (np.sqrt, {'inside': np.zeros((9, 9))}, ValueError, 'whole photograph'),
+                    (np.sqrt, {'inside': np.zeros((900, 600))}, ValueError, 'would change nothing'),
+                    (np.sqrt, {'at': (3, 4)}, TypeError, 'say where with inside='),
+                    (np.sqrt, {'detail': 'finer'}, TypeError, 'go with a picture'),
+                    (np.sqrt, {'strength': 2}, ValueError, 'from 0 to 1'),
+                    ('sepia', {}, TypeError, 'an array, a function or a picture')):
+                with self.subTest(words), np.errstate(all='ignore'):
+                    with self.assertRaisesRegex(error, words) as caught:
+                        _said(lambda: h.layer(S, f, **({'inside': (150, 400, 60, 60)} | more)))
+                    self.assertEqual(self.stands(), before)
+                    if error in (ZeroDivisionError,):
+                        self.assertIn('Nothing was laid', ' '.join(caught.exception.__notes__))
+        with self.assertRaisesRegex(h.Refused, 'S.history\\(\\) lists them'):
+            h.layer(S, again=99)
+        # A run again that fails puts back what stood.
+        n = _said(lambda: h.layer(S, lambda p: p.light * 2, inside=(150, 400, 60, 60)))[0].lines[0]
+        now = self.file()
+        with self.assertRaises(ZeroDivisionError):
+            _said(lambda: h.layer(S, breaks, again=n))
+        self.assertEqual(self.file(), now)
+
+    def test_the_settings_file_names_it_at_every_step_and_the_library_is_asked(self):
+        S = self.S
+        f = lambda p: p.picture * 0.5
+        done, words = _said(lambda: h.layer(S, f, after='curve', inside=(150, 400, 60, 60), marks=['toned'], name='half'))
+        names = lambda: [q['name'] for q in self.file().get('layers', [])]
+        self.assertEqual((names(), self.file()['version']), (['half'], 2))
+        back = h.undo(S, step=done.lines[0])
+        self.assertEqual((names(), self.file()['version']), ([], 1))
+        h.undo(S, step=back.lines[0])
+        self.assertEqual((names(), self.file()['version']), (['half'], 2))
+        # Its light is what the function gave: half of what is shown.
+        with_it = self.bench.develop(S).crop((160, 410, 30, 30)).astype(float)
+        without = self.bench.develop(S, layers=False).crop((160, 410, 30, 30)).astype(float)
+        np.testing.assert_allclose(with_it, without / 2, atol=2)
+        del os.environ['BENCH_STORE']
+        try:
+            before = self.stands()
+            with self.assertRaisesRegex(h.Refused, 'Ask the person'):
+                _said(lambda: h.layer(S, np.zeros((9, 9, 3)), marks=['drawn']))
+            self.assertEqual(self.stands(), before)
+        finally:
+            os.environ['BENCH_STORE'] = str(self.home)
+
+    def test_what_a_function_read_marks_it(self):
+        S = self.two()
+        self.owes('made-crossed')
+        where = {'inside': (150, 400, 60, 60)}
+        layer_ = lambda f, **more: (_said(lambda: h.layer(S, f, **where, **more)), self.file()['layers'][-1])[1]
+        self.assertEqual(layer_(lambda p: p.light)['marks'], ['mixed', 'not declared'][1:])
+        crossed = self.bench.develop(S.passes[1])
+
+        def other(p):
+            x, y = p.at
+            return crossed.crop((x, y, *p.picture.shape[1::-1])) / np.float32(65535)
+        got = layer_(other, after='curve', marks=['toned'])
+        self.assertEqual((got['marks'][0], sorted(got['marks']), got['owed'][0]), ('toned', ['mixed', 'not declared', 'toned'], 'NOT TIMED'))
+        self.assertEqual(self.file()['version'], 3)
+        self.assertIn('the pass made crossed: X = 1', got['owed'][1])
+        # The next one reads the picture that this is in, so it says so too.
+        got = layer_(lambda p: p.picture ** 1.1, after='curve', marks=['toned'])
+        self.assertEqual((sorted(got['marks']), got['owed'][0]), (['mixed', 'not declared', 'toned'], 'NOT TIMED'))
+
+    def test_one_call_says_the_marks_of_a_photograph_a_picture_and_a_file(self):
+        from bench.develop import Finished
+        S = self.two()
+        self.assertEqual((h.marks_of(S), h.marks_of(S).layers), ([], []))
+        self.owes('made-crossed')
+        crossed = self.bench.develop(S.passes[1])
+        self.assertEqual(h.marks_of(crossed), ['NOT TIMED'])
+        done, _ = _said(lambda: h.layer(S, crossed, after='curve', inside=(150, 400, 60, 60), name='the other light'))
+        h.record(S, kind='rule', what={'a': 1}, marks=['moved'], name='a leg')
+        said = h.marks_of(S)
+        self.assertEqual(set(said), {'mixed', 'moved', 'NOT TIMED'})
+        self.assertEqual((said.layers[0][0], said.not_in_hdr), ('the other light', ['the other light']))
+        self.assertIn('no timing of it', said.owed[0])
+        self.assertEqual(set(h.marks_of(self.bench.develop(S))), {'mixed', 'NOT TIMED'})
+        self.assertEqual(h.marks_of(self.bench.develop(S, layers=False)), [])
+        out = self.home / 'out.tiff'
+        _said(lambda: self.bench.develop(S, out=out))
+        for what in (out, str(out), Finished(out)):
+            got = h.marks_of(what)
+            self.assertEqual((set(got), got.unknown), ({'mixed', 'NOT TIMED'}, []), what)
+        # A picture that code made says so, in a later session too, and hands on what lies beneath it.
+        _said(lambda: self.bench.develop(lambda p: p.picture * .9, after='curve', name='mine', out=self.home / 'mine.jpg'))
+        self.assertEqual(set(h.marks_of(self.home / 'mine.jpg')), {'mixed', 'NOT TIMED'})
+        again = self.two()
+        kept = self.bench.develop(again, version='mine')
+        self.assertEqual(set(h.marks_of(kept)), {'mixed', 'not declared', 'NOT TIMED'})
+        with self.assertRaisesRegex(ValueError, 'the layers are in the pixels of mine'):
+            self.bench.develop(again, version='mine', layers=False)
+        _said(lambda: self.bench.develop(kept, out=self.home / 'kept.tiff'))
+        row, _ = _said(lambda: self.bench.offer(again, ['plain', 'mine'], 'Which one?', size=200))
+        for file in (self.home / 'kept.tiff', next(f for f in row.files if 'mine' in str(f))):
+            self.assertEqual(set(h.marks_of(file)), {'mixed', 'NOT TIMED'}, file)
+            self.assertIn('X = 1', pathlib.Path(f'{file}.made.toml').read_text('utf-8'))        # the debt in its own words
+        h.undo(S, step=done.lines[0])
+        _said(lambda: h.layer(S, kept, after='curve', inside=(300, 400, 60, 60), marks=['toned'], name='mine'))
+        layer_ = self.file()['layers'][-1]
+        self.assertEqual((set(layer_['marks']), layer_['owed'][0]), ({'toned', 'mixed', 'not declared'}, 'NOT TIMED'))
+        # What nobody says is not "no mark".
+        changed, note = self.home / 'changed.tiff', self.home / 'changed.tiff.made.toml'
+        changed.write_bytes(out.read_bytes() + b'0')
+        shutil.copyfile(out.with_name('out.tiff.made.toml'), note)
+        self.assertEqual((list(h.marks_of(changed)), len(h.marks_of(changed).unknown)), (['NOT CLEARED'], 1))
+        note.unlink()
+        self.assertEqual((list(h.marks_of(changed)), len(h.marks_of(changed).unknown)), ([], 1))
+        self.assertIn('nobody says', repr(h.marks_of(changed)))
+        with self.assertRaises(FileNotFoundError):
+            h.marks_of(self.home / 'not there.tiff')
+
+    def test_a_heal_under_a_function_stays(self):
+        S = self.S
+        x, y = 180, 430
+        lx, ly, _, _ = S.lies((x, y, 1, 1))
+        W, H = S.lying
+        h.record(S, {'heals': [{'center': [(lx + .5) / W, (ly + .5) / H], 'radius': [20 / W, 20 / H],
+                                'source_offset': [60 / W, 0.0]}]})
+        healed = self.bench.develop(S, h._stands(S) | {}).crop((x - 5, y - 5, 10, 10))
+        _, words = _said(lambda: h.layer(S, lambda p: p.light * 1.0, inside=(100, 380, 160, 100), marks=['toned']))
+        self.assertIn('a heal stays as it is', words)
+        self.assertEqual(self.bench.develop(S, h._stands(S)).crop((x - 5, y - 5, 10, 10)).tolist(), healed.tolist())
+
+    # ---- e: two captures ----
+
+    def test_the_other_capture_is_laid_where_it_belongs(self):
+        from bench import passes, small
+        S = self.two()
+        fit = S.passes[1].fit
+        (s, t), turn = small.CROSSED_BY
+        c, q = np.cos(np.radians(turn)), np.sin(np.radians(turn))
+        for x, y in ((40, 40), (560, 40), (40, 860), (560, 860), (300, 450)):
+            dx, dy = x - 300, y - 450
+            np.testing.assert_allclose(fit.to(x, y), (300 + s + c * dx - q * dy, 450 + t + q * dx + c * dy), atol=0.1)
+        self.assertLess(fit.left, 0.1)
+        for wrong in (np.ascontiguousarray(small.crossed()[:, ::-1]),
+                      np.abs(np.random.default_rng(1).normal(size=(900, 600, 3))).astype(np.float32) * .02):
+            with self.assertRaisesRegex(passes.NoFit, 'with structure agree.*lay them yourself'):
+                passes._measured(small.light(), wrong)
+        with self.assertRaisesRegex(ValueError, 'two or more'):
+            self.bench.stack(['made'], name='one')
+        with self.assertRaisesRegex(ValueError, 'Give the pair another'):
+            self.bench.stack(['made', 'made crossed'], name='made')
+
+    def test_the_hairs_that_the_mask_misses_are_in_it(self):
+        """The pass line of P2 for the mix. The mask gives the mirror to the crossed light and nothing else. By the mask alone
+        the hairs are missed, which only the crossed light shows; with 'finer' they are there, and no pit of the harsh one went."""
+        from bench import small
+        S = self.two()
+        crossed = self.bench.develop(S.passes[1])
+        y, x = np.mgrid[:900, :600]
+        mirror = (np.hypot((x - 380) / 64, (y - 420) / 134) < 1).astype(np.float32)
+        everywhere = np.zeros_like(mirror)
+        everywhere[270:720, 180:460] = 0.004
+        share = np.maximum(mirror, everywhere)
+        level = lambda a: a.astype(np.float64).mean(2)
+
+        def depth(picture):                                         # how much darker the pit is than the skin beside it
+            x, y = small.FILLED
+            a = level(picture.crop((x - 40, y - 40, 80, 80)))
+            r = np.hypot(*np.mgrid[-39.5:40, -39.5:40])
+            return a[(r > 22) & (r < 30)].mean() - a[r < 4].mean()
+
+        def line(picture):                                          # how much brighter the hairs are than beside them
+            a = level(picture.crop((280, 600, 100, 80)))
+            y = np.arange(80)
+            at = lambda off: np.mean([a[y, np.round(hx - .2 * (600 + y - 640) - 280 + off).astype(int).clip(0, 99)].mean()
+                                      for hx in small.HAIRS])
+            return at(0) - (at(-5) + at(5)) / 2
+
+        def tell(picture):
+            return depth(picture), line(picture), level(picture.crop((360, 400, 40, 40))).mean()
+        got = {'harsh': tell(self.bench.develop(S))}
+        for name, detail, inside in (('full', 'mask', np.maximum(mirror, everywhere > 0).astype(np.float32)), ('mask', 'mask', share),
+                                     ('finer', 'finer', share), ('below', 'below', share)):
+            done, words = _said(lambda: h.layer(S, crossed, after='curve', inside=inside, detail=detail, name=name))
+            got[name] = tell(self.bench.develop(S))
+            self.assertEqual(self.file()['layers'][0]['marks'], ['mixed'])
+            what = next(r for r in h.Kept.history(S) if r.n == done.lines[0]).all['what']
+            self.assertEqual([q['name'] for q in what['mixed_from']], ['made with settings', 'made crossed'])
+            self.assertLess(what['fit']['left'], 0.1)
+            h.undo(S, step=done.lines[0])
+        pit, _, shine = got['harsh']
+        hair, calm = got['full'][1:]
+        self.assertGreater(min(pit, hair), 1000, got)
+        self.assertLess(calm, .9 * shine, got)
+        self.assertLess(got['full'][0], .3 * pit, got)               # the crossed light alone has no such pit
+        for name in ('mask', 'finer', 'below'):
+            self.assertAlmostEqual(got[name][2] / calm, 1, delta=.05, msg=got)       # the mirror is the crossed one's in all
+            self.assertGreater(got[name][0], .8 * pit, got)
+        self.assertLess(got['mask'][1], .1 * hair, got)              # missed
+        self.assertLess(got['below'][1], .1 * hair, got)
+        self.assertGreater(got['finer'][1], .7 * hair, got)          # and there
+
+    def test_a_mix_says_both_halves(self):
+        self.owes('made-crossed')
+        S = self.two()
+        S2 = S.passes[1]
+        where = {'inside': (150, 380, 120, 100)}
+        _said(lambda: h.layer(S, np.full((60, 60, 3), .3), at=(170, 400), after='curve', marks=['moved']))
+        done, _ = _said(lambda: h.layer(S, self.bench.develop(S2), after='curve', detail='finer', name='crossed light', **where))
+        mine = self.file()['layers'][-1]
+        self.assertEqual((mine['marks'], mine['owed'][0], self.file()['version']), (['mixed', 'moved'], 'NOT TIMED', 3))
+        self.assertIn('mixed and moved, NOT TIMED', next(r for r in h.Kept.history(S) if r.n == done.lines[0]).says)
+        words = lambda f: (f.read_bytes(), f.with_name(f.name + '.made.toml').read_text('utf-8') if
+                           f.with_name(f.name + '.made.toml').is_file() else '')
+        out = self.home / 'out'
+        for name, more in (('a.tiff', {}), ('a.jpg', {'size': 300}), ('a.avif', {'hdr': True})):
+            made, said = _said(lambda: self.bench.develop(S, out=out / name, **more))
+            data, beside = words(pathlib.Path(made.file))
+            hdr = 'hdr' in more
+            with self.subTest(name):
+                self.assertEqual(b'mixed, NOT TIMED' in data, not hdr)
+                self.assertEqual('X = 1' in beside and 'marks = ["NOT TIMED"]' in beside, not hdr, beside)
+                self.assertEqual('left out' in said, hdr)
+                self.assertEqual('layers_left_out' in beside, hdr)
+        # Before the curve it takes the other's master, and HDR has it.
+        h.undo(S, step=done.lines[0])
+        done, _ = _said(lambda: h.layer(S, S2, before='curve', name='master', **where))
+        made, _ = _said(lambda: self.bench.develop(S, out=out / 'b.avif', hdr=True))
+        self.assertIn('X = 1', words(pathlib.Path(made.file))[1])
+        from bench import overlay, passes
+        x, y = 200, 420
+        got = overlay.Pixels(self.settings.with_name('master.strehl-history') / self.file()['layers'][-1]['sha256'], S).at((x, y, 20, 20))[0]
+        want = passes.laid(lambda r: S2.light[r[1]:r[1] + r[3], r[0]:r[0] + r[2]], S2.size, S2.fit, (x, y, 20, 20))
+        np.testing.assert_allclose(got, want, atol=2e-4)
+
+    def test_a_cover_holds_through_a_mix(self):
+        S = self.two()
+        crossed = self.bench.develop(S.passes[1])
+        look = lambda: self.bench.develop(S).crop((205, 425, 10, 10)) / 65535
+        bare = _said(lambda: h.layer(S, crossed, after='curve', inside=(150, 380, 120, 100)))[0]
+        under = look()
+        h.undo(S, step=bare.lines[0])
+        self.assertGreater(abs(under - .5).max(), .1)
+        _said(lambda: h.layer(S, np.full((20, 20, 3), .5), at=(200, 420), after='curve', marks=['drawn']))
+        for detail in ('mask', 'finer'):
+            done, words = _said(lambda: h.layer(S, crossed, after='curve', detail=detail, inside=(150, 380, 120, 100)))
+            self.assertRegex(words, 'a cover holds: 400 pixels.*covers=False')
+            np.testing.assert_allclose(look(), .5, atol=1e-3)
+            h.undo(S, step=done.lines[0])
+        _said(lambda: h.layer(S, crossed, after='curve', covers=False, inside=(150, 380, 120, 100)))
+        np.testing.assert_array_equal(look(), under)
+
+    def test_what_a_mix_refuses_says_the_way(self):
+        S = self.two()
+        alone = self.open('made with settings')
+        crossed = self.bench.develop(S.passes[1])
+        h.record(S, {'exposure': -0.25})
+        file = self.home / 'out' / 'c.tiff'
+        _said(lambda: self.bench.develop(S.passes[1], out=file))
+        from bench.develop import Finished
+        before = self.stands()
+        for on, light, more, words in (
+                (alone, crossed, {}, r"S = stack\(\['this', 'the other'\]"),
+                (S, crossed, {'detail': 'coarse'}, "'mask', 'finer' or 'below'"),
+                (S, crossed, {'margin': 3}, 'go with a function'),
+                (S, Finished(file), {}, 'is not a picture of this photograph'),
+                (S, Finished(file, S.passes[1]), {'after': None}, 'hand over S.passes'),
+                (S, np.zeros((9, 9, 3)), {'detail': 'finer'}, 'An array lies as it is')):
+            with self.subTest(words):
+                with self.assertRaisesRegex(Exception, words):
+                    _said(lambda: h.layer(on, light, **({'after': 'curve'} | more)))
+                self.assertEqual(self.stands(), before)
+
+    def test_the_ground_is_measured_in_both_places(self):
+        S = self.two()
+        ground = lambda: self.bench.develop(S).whole().max(2)
+        black = ground() == 0
+        far = (4, 830, 60, 50)
+        for light, more in ((lambda p: p.light + np.float32(.02), {'before': 'curve'}), (lambda p: p.picture + np.float32(.05), {'after': 'curve'}),
+                            (S.passes[1], {'before': 'curve'}), (self.bench.develop(S.passes[1]), {'after': 'curve'})):
+            done, words = _said(lambda: h.layer(S, light, inside=far, marks=['toned'], **more))
+            lit = int(((ground() > 128) & black).sum())
+            with self.subTest(str(more), lit=lit):
+                self.assertRegex(words, f'it lights {lit} pixels of ground' if lit else 'pixels of pure black there stay black')
+            h.undo(S, step=done.lines[0])
 
 
 def _beside(path):

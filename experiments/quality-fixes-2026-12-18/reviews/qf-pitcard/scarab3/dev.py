@@ -1,0 +1,8 @@
+"""One master through the owner's own Develop settings.   python -B dev.py <master.tiff> <name> n|b|web|webb     (b: 2 stops up; web: 2,546 px, his Web sharpening)"""
+import json, os, pathlib, subprocess, sys, time
+Q = pathlib.Path('G:/strehl-work/qf-review-pitcard/scarab3'); m, name, t = sys.argv[1:]; r = json.loads(pathlib.Path('G:/strehl-work/tb3-eye-and-hand/gs/owner-edits.json').read_text('utf-8')); r['global']['exposure'] += 2 if t.endswith('b') and t != 'web' else 0
+while pathlib.Path('C:/strehl-scratch/impl/locks/quiet.flag').exists(): time.sleep(5)
+rec = Q / ('recipe-%s.json' % t); rec.write_text(json.dumps(r)); env = {k: v for k, v in os.environ.items() if not k.upper().startswith(('STREHL_', 'RAYON_'))} | {'LOCALAPPDATA': str(Q / 'local'), 'APPDATA': str(Q / 'local'), 'TEMP': str(Q / 'tmp'), 'TMP': str(Q / 'tmp'), 'STREHL_CACHE_DIR': str(Q / 'local/cache'), 'RAYON_NUM_THREADS': '8'}
+web = ['--long-edge', '2546', '--resize-filter', 'mitchell', '--sharpen-amount', '0.5', '--sharpen-radius', '0.8', '--sharpen-threshold', '0.016'] if t.startswith('web') else []
+p = subprocess.run(['G:/strehl-work/help-run/bin/strehl-main-a616c27f8.exe', 'develop', m, '--recipe', str(rec), '--without-side-files', *([] if r.get('backdrop') else ['--seed-ground-key']), *web, '--out', str(Q / 'seen' / ('%s-%s.tiff' % (name, t)))], env=env, capture_output=True, text=True, creationflags=0x4000)
+print(name, t, 'exit', p.returncode, 'backdrop' if r.get('backdrop') else 'seeded', [l for l in (p.stdout + p.stderr).splitlines() if 'ground' in l][:2], p.stderr[-300:] if p.returncode else '', flush=True)

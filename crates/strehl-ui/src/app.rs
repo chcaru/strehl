@@ -471,9 +471,6 @@ impl StrehlApp {
         }
         app.editor.restore_recoveries();
         app.editor.history.library = Some(app.output.clone());
-        if app.editor.history.on {
-            crate::edit_workspace::history::say_what_is_kept(app.output.clone());
-        }
         if let Some(source) = launch.source {
             app.import(source);
         }

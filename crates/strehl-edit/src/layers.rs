@@ -21,8 +21,28 @@ use std::{
     time::SystemTime,
 };
 
+/// Which light a file holds. A layer after the curve is in SDR and in no HDR.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileLight {
+    Sdr,
+    Hdr,
+    /// One file for both screens: an SDR picture, and a gain map that makes the HDR
+    /// one of it.
+    Both,
+}
+
 /// The settings number of a photograph with a layer. An older Strehl refuses it.
 pub const SETTINGS_WITH_LAYERS: u32 = 2;
+/// The number with a layer that carries debts (part e). A build that knows 2 alone
+/// would export it and not say them.
+pub const SETTINGS_WITH_DEBTS: u32 = 3;
+/// What a render says of itself, on a picture and on all that is made of its light.
+pub const RUN_MARKS: [&str; 4] = [
+    "EXPERIMENT",
+    "NOT CLEARED",
+    "NOT TIMED",
+    "REFUSED AS A DEFAULT",
+];
 pub const MAX_LAYERS: usize = 64;
 const FIRST_LINE: &[u8] = b"STREHL-LAYER 1\n";
 /// A tile's side.
@@ -53,12 +73,27 @@ pub struct Layer {
     pub strength: f32,
     /// What was done to the light, in the words of `history::Mark`.
     pub marks: Vec<String>,
+    /// Of the renders whose light is in it, where that is not this photograph's own
+    /// master: their marks ([`RUN_MARKS`]) and, a line each, what is still to be
+    /// checked. With any of it the settings have number 3.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub owed: Vec<String>,
     #[serde(skip)]
     pub pixels: Held,
 }
 
 /// Heads the marks in an exported file's description.
 pub const MARKED: &str = "Marked by Strehl: ";
+
+/// The marks among a layer's debts. A line without any of them has a check open.
+pub fn run_marks(owed: &[String]) -> Vec<String> {
+    let known = owed.iter().filter(|w| RUN_MARKS.contains(&w.as_str()));
+    let known: Vec<String> = known.cloned().collect();
+    match known.is_empty() && !owed.is_empty() {
+        true => vec!["NOT CLEARED".into()],
+        false => known,
+    }
+}
 
 /// A description with the marks under it.
 pub fn with_marks(description: &str, marks: &[String]) -> String {
@@ -88,6 +123,7 @@ impl PartialEq for Layer {
                 l.curve,
                 strength,
                 l.marks.clone(),
+                l.owed.clone(),
             )
         };
         words(self) == words(other) && self.here().is_some() == other.here().is_some()
@@ -115,6 +151,10 @@ impl Layer {
         ensure!(
             !self.marks.is_empty() && self.marks.iter().all(|m| !m.is_empty() && m.len() <= 64),
             "a layer says what was done to the light"
+        );
+        ensure!(
+            self.owed.len() <= 256 && self.owed.iter().all(|w| !w.is_empty() && w.len() <= 4096),
+            "what a layer owes is too long"
         );
         Ok(())
     }
@@ -438,13 +478,19 @@ impl DevelopmentRecipe {
         }
     }
 
-    /// The same settings with their number: 2 with a layer, 1 without.
+    /// The number of these settings: 1 without a layer, 2 with one, 3 where one
+    /// carries debts.
+    pub fn number(&self) -> u32 {
+        match self.layers.as_slice() {
+            [] => 1,
+            layers if layers.iter().any(|l| !l.owed.is_empty()) => SETTINGS_WITH_DEBTS,
+            _ => SETTINGS_WITH_LAYERS,
+        }
+    }
+
+    /// The same settings with their number.
     pub fn numbered(mut self) -> Self {
-        self.version = if self.layers.is_empty() {
-            1
-        } else {
-            SETTINGS_WITH_LAYERS
-        };
+        self.version = self.number();
         self
     }
 
@@ -481,16 +527,33 @@ impl DevelopmentRecipe {
 
     /// What the layers did to the light of a picture, each word once. HDR has none of
     /// those after the curve.
-    pub fn layer_marks(&self, hdr: bool) -> Vec<String> {
-        let mut marks: Vec<String> = Vec::new();
+    pub fn layer_marks(&self, light: FileLight) -> Vec<String> {
+        self.of_the_layers(light, |l| &l.marks)
+    }
+
+    /// What the layers in a picture owe: the marks of the renders that their light
+    /// came from, and what is still to be checked of them.
+    pub fn layer_debts(&self, light: FileLight) -> Vec<String> {
+        self.of_the_layers(light, |l| &l.owed)
+    }
+
+    /// Both, as the picture itself says them: in words, without the lines.
+    pub fn layer_words(&self, light: FileLight) -> Vec<String> {
+        let mut all = self.layer_marks(light);
+        all.extend(run_marks(&self.layer_debts(light)));
+        all
+    }
+
+    fn of_the_layers(&self, light: FileLight, of: impl Fn(&Layer) -> &Vec<String>) -> Vec<String> {
         let layers = self.layers.iter();
-        let layers = layers.filter(|l| !hdr || l.curve == LayerPlace::Before);
-        for mark in layers.flat_map(|l| &l.marks) {
-            if !marks.contains(mark) {
-                marks.push(mark.clone());
+        let layers = layers.filter(|l| light != FileLight::Hdr || l.curve == LayerPlace::Before);
+        let mut all: Vec<String> = Vec::new();
+        for word in layers.flat_map(of) {
+            if !all.contains(word) {
+                all.push(word.clone());
             }
         }
-        marks
+        all
     }
 
     fn drawn(&self, curve: LayerPlace) -> impl Iterator<Item = (&Layer, &Arc<LayerPixels>)> {
@@ -503,27 +566,47 @@ impl DevelopmentRecipe {
         self.drawn(LayerPlace::Before).next().is_some()
     }
 
-    /// Those after the curve, by name: HDR has no place for them.
-    pub fn layers_left_out(&self, hdr: bool) -> Vec<String> {
-        let after = self.drawn(LayerPlace::After).filter(|_| hdr);
+    fn after_the_curve(&self) -> Vec<String> {
+        let after = self.drawn(LayerPlace::After);
         after.map(|(l, _)| l.called()).collect()
     }
 
-    /// The same in a sentence, for whoever exports.
-    pub fn left_out_in_words(&self, hdr: bool) -> Option<String> {
-        let left = self.layers_left_out(hdr);
-        let (one, them) = (
-            ("The layer", "is", "It lies"),
-            ("The layers", "are", "They lie"),
-        );
-        let (layer, is, lies) = if left.len() > 1 { them } else { one };
-        (!left.is_empty()).then(|| {
-            format!(
-                "{layer} of {} {is} left out of the HDR file. {lies} after the curve, and HDR has no \
-                 such values.",
-                left.join(" and ")
-            )
-        })
+    /// The layers that are nowhere in such a file, by name: those after the curve, for
+    /// HDR has no place for them.
+    pub fn layers_left_out(&self, light: FileLight) -> Vec<String> {
+        match light {
+            FileLight::Hdr => self.after_the_curve(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The layers that only the SDR picture of such a file has.
+    pub fn layers_only_in_sdr(&self, light: FileLight) -> Vec<String> {
+        match light {
+            FileLight::Both => self.after_the_curve(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Either in a sentence, for whoever exports.
+    pub fn left_out_in_words(&self, light: FileLight) -> Option<String> {
+        let after = match light {
+            FileLight::Sdr => return None,
+            _ => self.after_the_curve(),
+        };
+        let (layer, is, lies) = match after.len() {
+            0 => return None,
+            1 => ("The layer", "is", "It lies"),
+            _ => ("The layers", "are", "They lie"),
+        };
+        let where_it_is = match light {
+            FileLight::Both => "in the SDR picture of this file and not in its HDR one",
+            _ => "left out of the HDR file",
+        };
+        Some(format!(
+            "{layer} of {} {is} {where_it_is}. {lies} after the curve, and HDR has no such values.",
+            after.join(" and ")
+        ))
     }
 }
 

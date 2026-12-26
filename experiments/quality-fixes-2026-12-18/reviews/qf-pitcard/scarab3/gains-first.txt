@@ -1,0 +1,32 @@
+G:\strehl-work\qf-review-pitcard\scarab3\gains.py:40: RuntimeWarning: Mean of empty slice
+  for a in ('K2', 'C'): d = (g['K3'] - g[a])[k]; print('%s, %d px: K3 against %s: over 1 DN brighter %d, darker %d; over 2 DN brighter %d, darker %d; mean %.4f DN; largest %.1f and %.1f' % (n, k.sum(), a, (d > 1).sum(), (d < -1).sum(), (d > 2).sum(), (d < -2).sum(), d.mean(dtype='f8'), d.max(), d.min()))
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+K3 over K2: 94 places of 8 px or more, 82 of them in a window. By the sharp shot nearer/even/farther (61, 17, 4), by the ring's shot (57, 16, 9), must fail (21, 9, 52)
+  farther by both: 2 | over 1.5 times both shots and not before: 0 [] | brighter than every shot 0
+   4277,5312 652 px, scarab: 0.18 by shot 134, 1.29 by shot 127; light 836 to 1634, shots 1591 and 1552, brightest 3318
+   2818,1820 371 px, faults: 1.23 by shot 95, 1.17 by shot 91; light 147 to 169, shots 108 and 109, brightest 1139
+   3912,2218 87 px, faults: 0.97 by shot 93, 1.22 by shot 102; light 140 to 146, shots 348 and 119, brightest 1408
+   2762,2492 11 px, ground: 0.78 by shot 122, 1.19 by shot 124; light 284 to 275, shots 247 and 326, brightest 2302
+   4128,5554 242 px, scarab: 1.06 by shot 140, 1.17 by shot 139; light 290 to 303, shots 291 and 258, brightest 1884
+   3415,2034 159 px, faults: 0.79 by shot 109, 1.16 by shot 108; light 550 to 574, shots 617 and 539, brightest 1550
+   4306,5174 145 px, scarab: 1.12 by shot 134, 0.79 by shot 136; light 1062 to 1097, shots 894 and 1144, brightest 2933
+   3749,2007 27 px, faults: 1.12 by shot 98, 1.12 by shot 98; light 254 to 255, shots 249 and 249, brightest 478
+   3956,1842 333 px, faults: 0.87 by shot 47, 1.11 by shot 78; light 194 to 215, shots 409 and 62, brightest 544
+   3932,5036 49 px, scarab: 0.85 by shot 147, 1.11 by shot 146; light 711 to 729, shots 759 and 589, brightest 2745
+   3881,2222 21 px, faults: 1.10 by shot 114, 0.94 by shot 103; light 284 to 296, shots 215 and 344, brightest 2097
+   2538,2058 17 px, ground: 1.06 by shot 99, 1.08 by shot 98; light 120 to 122, shots 118 and 100, brightest 604
+   2952,1909 101 px, faults: 1.07 by shot 101, 1.07 by shot 101; light 160 to 168, shots 162 and 162, brightest 991
+   2004,4064 91 px, ground: 0.92 by shot 124, 1.06 by shot 121; light 867 to 858, shots 768 and 965, brightest 4380
+   2658,2222 190 px, ground: 1.06 by shot 107, 1.06 by shot 107; light 525 to 545, shots 519 and 519, brightest 4857
+   2666,2119 14 px, ground: 1.05 by shot 104, 1.05 by shot 104; light 141 to 141, shots 114 and 114, brightest 1481
+px changed 42203; places 94, in a window 82, outside 11
+places on the legs (y under 1500 or over 6700): []
+Traceback (most recent call last):
+  File "G:\strehl-work\qf-review-pitcard\scarab3\gains.py", line 40, in <module>
+    for a in ('K2', 'C'): d = (g['K3'] - g[a])[k]; print('%s, %d px: K3 against %s: over 1 DN brighter %d, darker %d; over 2 DN brighter %d, darker %d; mean %.4f DN; largest %.1f and %.1f' % (n, k.sum(), a, (d > 1).sum(), (d < -1).sum(), (d > 2).sum(), (d < -2).sum(), d.mean(dtype='f8'), d.max(), d.min()))
+                                                                                                                                                                                                                                                                                                 ^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\_methods.py", line 41, in _amax
+    return umr_maximum(a, axis, None, out, keepdims, initial, where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: zero-size array to reduction operation maximum which has no identity

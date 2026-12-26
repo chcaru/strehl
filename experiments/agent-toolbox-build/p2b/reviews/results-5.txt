@@ -1,0 +1,225 @@
+What the probes of the fifth round printed. The folder of the reviewer is written as <scratch>.
+
+## round-5-window-probes.rs
+
+running 6 tests
+test app::station_develop::tests::unread_settings::edit_history::review_probes_5::n1_numbers_written_by_hand ... n1: on false, 3, no debt: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on false, 2, with a debt: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 2; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on false, 1, with a layer: shows 0 layers; refused: not exported, this photograph's settings file could not be read: it holds something this Strehl does not know (unsupported development recipe version 1: with 1 layers). r; no file; the file stays
+n1: on false, 4, with a debt: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 4; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on false, 3, no layer: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on false, 3, a debt of its own words: shows 0 layers; refused: not exported, this photograph's settings file could not be read: it has layers (settings number 2), which this Strehl shows only with its edit history switched on (STREHL; no file; the file stays
+n1: on false, 3, a debt that is a word: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on false, 3, an empty debt: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on true, 3, no debt: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on true, 2, with a debt: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 2; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on true, 1, with a layer: shows 0 layers; refused: not exported, this photograph's settings file could not be read: it holds something this Strehl does not know (unsupported development recipe version 1: with 1 layers). r; no file; the file stays
+n1: on true, 4, with a debt: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 4; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on true, 3, no layer: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+recipe          : wrote <scratch>\tmp\.tmp3DzMiT\exports/a.png.made.toml
+n1: on true, 3, a debt of its own words: shows 1 layers; ALLOWED; layers = ["drawn"] ; marks = ["NOT CLEARED"] ; owed = ["look at the claw"]; the file is written: number 3, 1 layers
+n1: on true, 3, a debt that is a word: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+n1: on true, 3, an empty debt: shows 0 layers; refused: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as; no file; the file stays
+ok
+test app::station_develop::tests::unread_settings::edit_history::review_probes_5::n2_a_debt_without_a_history ... n2: [(1, "Strehl", "a layer, mixed, NOT TIMED, before the curve"), (2, "you", "exposure -0.5 (was 0.5)")]
+n2: the file: 3 ["NOT TIMED","the pass crossed: X = 1: NOT TIMED: no timing"]
+n2: needs of the lines ["1", "4", "null", "null"]
+recipe          : wrote <scratch>\tmp\.tmpL3elLN\exports/a.png.made.toml
+n2: layers = ["mixed"] ; marks = ["NOT TIMED"] ; owed = ["the pass crossed: X = 1: NOT TIMED: no timing"]
+ok
+test app::station_develop::tests::unread_settings::edit_history::review_probes_5::n3_two_layers_in_three_kinds_of_file ... ground key      : not seeded (0.00 s): the frame is too small for ground blocks
+recipe          : wrote <scratch>\tmp\.tmp7ZTIaW\exports/plain.avif.made.toml
+n3: plain: marks ["drawn", "mixed"], owed 2, left out [], only in SDR []
+    in the file Some("drawn, mixed, NOT TIMED")
+    beside it layers = ["drawn", "mixed"] ; marks = ["NOT TIMED"] ; owed = ["the pass crossed: X = 1: NOT TIMED: no timing"]
+recipe          : wrote <scratch>\tmp\.tmp7ZTIaW\exports/hdr.avif.made.toml
+n3: hdr: marks ["drawn"], owed 0, left out ["step 2"], only in SDR []
+    in the file Some("drawn")
+    beside it layers = ["drawn"] ; layers_left_out = ["step 2"]
+recipe          : wrote <scratch>\tmp\.tmp7ZTIaW\exports/both.both.made.toml
+
+thread 'app::station_develop::tests::unread_settings::edit_history::review_probes_5::n3_two_layers_in_three_kinds_of_file' (29468) panicked at crates\strehl-ui\src\round-5-window-probes.rs:159:70:
+range end index 3213 out of range for slice of length 3203
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test app::station_develop::tests::unread_settings::edit_history::review_probes_5::n5_a_nearer_word_says_no ... n5: the click Ok(()); allowed Some(false); the root's word true; note None
+ok
+test app::station_develop::tests::unread_settings::edit_history::review_probes_5::n6_an_open_window_writes_over_a_loss ... n6: saved Err("not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside."); the file: number 1, 0 layers, exposure 0.5; noticed []; error Some("Saving edits: not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.")
+n6: the word: Ok(())
+n6: opened again: 1 layers, noticed ["an older Strehl, or another program, wrote the settings without the layer of step 1. It stays on here. A picture that was exported there does not have it, and no layer is laid in this library until a person allows it again"]
+ok
+test app::station_develop::tests::unread_settings::edit_history::review_probes_5::n8_the_history_breaks_after_a_layer ... n8: a line in the middle: open false, why Some("This photograph's history cannot be read whole: one line is damaged. What was done there is not known, so nothing is add"); shows 0 layers; refused: Not exported, another program has laid a layer on this photograph, and this window does not show it yet. It looks once a second: ask again in a moment
+n8: a line in the middle: a slider then: saved Err("not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside."), the file has number 2 and 1 layers; refused: Not exported, another program has laid a layer on this photograph, and this window does not show it yet. It looks once a second: ask again in a moment
+n8: gone: open true, why None; shows 0 layers; refused: Not exported, another program has laid a layer on this photograph, and this window does not show it yet. It looks once a second: ask again in a moment
+n8: gone: a slider then: saved Err("not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside."), the file has number 2 and 1 layers; refused: Not exported, another program has laid a layer on this photograph, and this window does not show it yet. It looks once a second: ask again in a moment
+ok
+
+failures:
+
+failures:
+    app::station_develop::tests::unread_settings::edit_history::review_probes_5::n3_two_layers_in_three_kinds_of_file
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 2303 filtered out; finished in 26.93s
+
+## round-5-window-probes.rs, n3 again, a slip in the probe mended
+
+running 1 test
+test app::station_develop::tests::unread_settings::edit_history::review_probes_5::n3_two_layers_in_three_kinds_of_file ... ground key      : not seeded (0.00 s): the frame is too small for ground blocks
+recipe          : wrote <scratch>\tmp\.tmpAb7UIR\exports/plain.avif.made.toml
+n3: plain: marks ["drawn", "mixed"], owed 2, left out [], only in SDR []
+    in the file Some("drawn, mixed, NOT TIMED")
+    beside it layers = ["drawn", "mixed"] ; marks = ["NOT TIMED"] ; owed = ["the pass crossed: X = 1: NOT TIMED: no timing"]
+recipe          : wrote <scratch>\tmp\.tmpAb7UIR\exports/hdr.avif.made.toml
+n3: hdr: marks ["drawn"], owed 0, left out ["step 2"], only in SDR []
+    in the file Some("drawn")
+    beside it layers = ["drawn"] ; layers_left_out = ["step 2"]
+recipe          : wrote <scratch>\tmp\.tmpAb7UIR\exports/both.both.made.toml
+n3: both: marks ["drawn", "mixed"], owed 2, left out [], only in SDR ["step 2"]
+    in the file Some("drawn, mixed, NOT TIMED")
+    beside it layers = ["drawn", "mixed"] ; layers_only_in_sdr = ["step 2"] ; marks = ["NOT TIMED"] ; owed = ["the pass crossed: X = 1: NOT TIMED: no timing"]
+recipe          : wrote <scratch>\tmp\.tmpAb7UIR\exports/jpeg.jpeg.made.toml
+n3: jpeg: marks ["drawn", "mixed"], owed 2, left out [], only in SDR []
+    in the file Some("drawn, mixed, NOT TIMED")
+    beside it layers = ["drawn", "mixed"] ; marks = ["NOT TIMED"] ; owed = ["the pass crossed: X = 1: NOT TIMED: no timing"]
+recipe          : wrote <scratch>\tmp\.tmpAb7UIR\exports/tiff.tiff.made.toml
+n3: tiff: marks ["drawn", "mixed"], owed 2, left out [], only in SDR []
+    in the file Some("drawn, mixed, NOT TIMED")
+    beside it layers = ["drawn", "mixed"] ; marks = ["NOT TIMED"] ; owed = ["the pass crossed: X = 1: NOT TIMED: no timing"]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2308 filtered out; finished in 1.11s
+
+## round-5-desk.py c
+
+c. This build with the setting off has it open
+  before: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 3}}
+  whether it lights the black ground was not measured: only a photograph that stack(name) opened can be developed here. Look at it with its shadows lifted
+  settings: (2, 'a layer', 0.0)
+  its export: Not exported, this photograph's settings file changed after Strehl read it: it has layers (settings number 2), which this Strehl shows only with its edit history switched on (STREHL_EDIT_HISTORY=on). An export from here would be without them, and nobody would see it
+  it says: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+  a slider: done
+  it says: {'error': "Saving edits: not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.", 'status': 'Saved stack / sources unavailable'}
+  its export after that: Not exported, this photograph's settings file changed after Strehl read it: it has layers (settings number 2), which this Strehl shows only with its edit history switched on (STREHL_EDIT_HISTORY=on). An export from here would be without them, and nobody would see it
+  settings afterwards: (2, 'a layer', 0.0)
+
+## round-5-desk.py d e
+
+d. Number 3 before a desktop of round four, which knows number 2
+  whether it lights the black ground was not measured: only a photograph that stack(name) opened can be developed here. Look at it with its shadows lifted
+  laid: [3]
+  settings: (3, 'a layer', 0.0)
+  round four, its setting on: says: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+     the history: {'on': None, 'open': None, 'why_not': 'One of the files beside this photograph could not be used, so its history is left alone until that is mended'}
+     its export: The person may have set a limit in this photograph's history, and it cannot be read. Nothing was exported. One of the files beside this photograph could not be used, so its history is left alone until that is mended
+     a slider: not changed, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 2). result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.
+     then: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+     the settings file is untouched: True
+     the history is untouched: True
+     this build again: layers: 1
+     its export: {'middle': (219, 183, 71), 'in the file': True, 'beside it': 'TIMED"]\nowed = ["the pass crossed: X = 1: no timing of it"]\n', 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 3}}
+  whether it lights the black ground was not measured: only a photograph that stack(name) opened can be developed here. Look at it with its shadows lifted
+  laid: [3]
+  settings: (3, 'a layer', 0.0)
+  round four, its setting off: says: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+     the history: off
+     its export: not exported, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.
+     a slider: not changed, this photograph's settings file could not be read: a newer Strehl wrote it (settings number 3; this one reads number 1). result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.
+     then: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+     the settings file is untouched: True
+     the history is untouched: True
+     this build again: layers: 1
+     its export: {'middle': (219, 183, 71), 'in the file': True, 'beside it': 'TIMED"]\nowed = ["the pass crossed: X = 1: no timing of it"]\n', 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 3}}
+e. result.tiff and master.tiff, as a render leaves them
+  whether it lights the black ground was not measured: only a photograph that stack(name) opened can be developed here. Look at it with its shadows lifted
+  the window: {'layers_allowed': None, 'noticed': [], 'of_the_layers': []}
+     its steps: ['exposure 0.2 (was 0.0)', '“the other light”: a layer, mixed, NOT TIMED, after the curve, left out in HDR']
+     sdr: {'middle': (219, 183, 71), 'in the file': True, 'beside it': 'TIMED"]\nowed = ["the pass crossed: X = 1: no timing of it"]\n', 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 8}}
+        beside it: layers = ["mixed"] ; marks = ["NOT TIMED"] ; owed = ["the pass crossed: X = 1: no timing of it"]
+     hdr: {'middle': None, 'in the file': False, 'beside it': '0395136661"\nlayers_left_out = ["step 2, “the other light”"]\n', 'answer': {'result': {'layers_left_out': ['step 2, “the other light”'], 'note': 'The layer of step 2, “the other light” is left out of the HDR file. It lies after the curve, and HDR has no such values.', 'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'avif', 'hdr': True, 'quality': 100, 'speed': 10}, 'state': 'queued'}, 'revision': 9}}
+        beside it: layers_left_out = ["step 2, “the other light”"]
+     off: done
+     settings: (1, 'no layer', 0.0)
+     back, by an agent: done
+     the word taken back: back, by an agent: No person has said that layers may be laid in this library: strehl-keeps.json in <scratch>\r5-de-0808\e says 1. A Strehl that does not know them, as an older one that is installed, 
+     settings: (1, 'no layer', 0.0)
+
+## round-4-desk.py a
+
+a. The setting off, and before part b
+  refused in the build before: [('place_plate', True), ('switch_step', True)]
+  versions: 1
+  before: 24 commands the same: True
+  before: 7 files, 0 differ: []
+  before: a word of what is kept: []
+  this: 24 commands the same: True
+  this: 7 files, 0 differ: []
+  this: a word of what is kept: []
+  one slider 0.5 off: 24 commands the same: False
+  one slider 0.5 off: 7 files, 5 differ: ['run/made-avif.avif', 'run/made-jpeg.jpg', 'run/made-png.png', 'run/made-tiff.tiff', 'run/result.strehl-edits.json']
+  one slider 0.5 off: a word of what is kept: []
+  the setting on: 23 commands the same: False
+  the setting on: 2 files, 5 differ: ['run/made-avif.avif', 'run/made-jpeg.jpg', 'run/made-png.png', 'run/made-tiff.tiff', 'run/result.strehl-edits.json']
+  the setting on: a word of what is kept: []
+
+## round-4-desk.py b
+
+b. Opened once with the setting on, then an older desktop
+  nobody opened it: No person has said that layers may be laid in this library: there is no strehl-keeps.json in the photograph's folder or above it. A Strehl that does not know them, as an older one that is installed, would write over the layer or e
+  the word in the run's own folder: False
+  the older one has it open: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+  a layer now is refused: No person has said that layers may be laid in this library: there is no strehl-keeps.json in the photograph's folder or above it. A Strehl that does not know them, as an older one that is installed, would write over the layer or e
+  its export: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 3}}
+  a slider: done
+  it says: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+  settings afterwards: (1, 'no layer', 7.0)
+  opened again by the older one: its export: {'middle': (82, 76, 61), 'in the file': False, 'beside it': None, 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 3}}
+     says: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+  settings afterwards: (1, 'no layer', 7.0)
+
+## review/desk.py off
+
+--- off: The same work in the build that is replaced and in this one with the setting off.
+  replaced: files: {'result.strehl-edits.json': '43e4329949b95ec8'}
+  replaced: exports: {'made.png': 'f7aa0426b653b9db', 'made.tiff': '71b63a7df0e7ec60'}
+  replaced: refused: ['undo']
+  a foreign history file beside it is byte for byte as it was: True
+  this: files: {'result.strehl-edits.json': '43e4329949b95ec8'}
+  this: exports: {'made.png': 'f7aa0426b653b9db', 'made.tiff': '71b63a7df0e7ec60'}
+  this: refused: ['undo']
+  the same settings after each of the: 20 commands: True
+  the same files, byte for byte: True
+  the same exports, byte for byte: True
+  the same names in the snapshot: True
+
+## the four tests of a new master on the code before a3883dbc8, the first of three runs
+
+running 4 tests
+test app::station_develop::tests::unread_settings::edit_history::merge::the_person_says_what_the_bench_has_said_already ... ground key      : not seeded (0.00 s): the frame is too small for ground blocks
+
+thread 'app::station_develop::tests::unread_settings::edit_history::merge::the_person_says_what_the_bench_has_said_already' (71496) panicked at crates\strehl-ui\src\app-edit-history-merge-tests.rs:187:5:
+assertion `left == right` failed
+  left: Some("result.tiff is the picture that this history is for already")
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test app::station_develop::tests::unread_settings::edit_history::waits::a_window_that_heard_of_the_new_master_follows_the_word_on_it ... ground key      : not seeded (0.00 s): the frame is too small for ground blocks
+ok
+test app::station_develop::tests::unread_settings::edit_history::waits::a_window_that_was_blind_meanwhile_follows_the_word_on_a_new_master ... ground key      : not seeded (0.00 s): the frame is too small for ground blocks
+
+thread 'app::station_develop::tests::unread_settings::edit_history::waits::a_window_that_was_blind_meanwhile_follows_the_word_on_a_new_master' (68100) panicked at crates\strehl-ui\src\app-edit-history-waits-tests.rs:71:13:
+it never came (Some("result.tiff is not the file that this history was written for: it has changed since, as by a new render or by a tag that was written into it, or another photograph lies there under its name. Nothing is added to it and nothing is offered from it until somebody says that it is the same photograph, merged again"))
+FAILED
+test app::station_develop::tests::unread_settings::edit_history::waits::a_word_on_a_new_master_that_comes_during_the_opening_is_followed ... ground key      : not seeded (0.00 s): the frame is too small for ground blocks
+
+thread 'app::station_develop::tests::unread_settings::edit_history::waits::a_word_on_a_new_master_that_comes_during_the_opening_is_followed' (14168) panicked at crates\strehl-ui\src\app-edit-history-waits-tests.rs:385:9:
+it never followed: Some("result.tiff is not the file that this history was written for: it has changed since, as by a new render or by a tag that was written into it, or another photograph lies there under its name. Nothing is added to it and nothing is offered from it until somebody says that it is the same photograph, merged again")
+FAILED
+
+failures:
+
+failures:
+    app::station_develop::tests::unread_settings::edit_history::merge::the_person_says_what_the_bench_has_said_already
+    app::station_develop::tests::unread_settings::edit_history::waits::a_window_that_was_blind_meanwhile_follows_the_word_on_a_new_master
+    app::station_develop::tests::unread_settings::edit_history::waits::a_word_on_a_new_master_that_comes_during_the_opening_is_followed
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 2305 filtered out; finished in 133.92s

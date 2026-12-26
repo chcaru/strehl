@@ -292,8 +292,6 @@ fn what_cannot_be_saved_after_leaving_is_kept() {
 /// opened again on the old linear master, the export waits until that is shown, and
 /// it is the export from before the merge, byte for byte.
 #[test]
-#[ignore = "a fault of the desktop on a loaded PC: a merge's step that lands before the window hears \
-            of another file is never seen, see qf-testsgreen.md"]
 fn an_export_waits_for_the_master_that_was_asked_for() {
     let photo = Photo::new();
     super::merge::merged(&photo, 9000, None);
@@ -332,4 +330,60 @@ fn an_export_waits_for_the_master_that_was_asked_for() {
         old == before,
         "the export after the undo is another picture"
     );
+}
+
+/// The master changes, the thread sees it and closes, "merged again" is written, and only
+/// then does the window take a frame. It hears of a change that is older than the last
+/// word in the file, and has to follow that word all the same. `late`: how long it is
+/// blind. Without it the window hears first, and the word comes after.
+fn the_word_comes_before_the_frame(late: Option<Duration>) {
+    let photo = Photo::new();
+    super::merge::merged(&photo, 9000, None);
+    let mut desk = Desk::new(&photo);
+    hand(&mut desk.app, &desk.ctx, Exposure, -0.5);
+    desk.app.editor.flush().unwrap();
+    for _ in 0..50 {
+        desk.frame();
+    }
+    super::merge::kept_as(&photo, "the-first");
+    super::merge::merged(&photo, 30000, Some("second = 2"));
+    match late {
+        None => desk.until(|app| app.editor.history.why_not.is_some()),
+        Some(late) => std::thread::sleep(late),
+    }
+    super::merge::the_bench_says_so(&photo);
+    desk.until(|app| {
+        let history = &app.editor.history;
+        history.is_open() && history.stand().is_some_and(|s| s.rows.len() == 2)
+    });
+}
+
+#[test]
+fn a_window_that_heard_of_the_new_master_follows_the_word_on_it() {
+    the_word_comes_before_the_frame(None);
+}
+
+#[test]
+fn a_window_that_was_blind_meanwhile_follows_the_word_on_a_new_master() {
+    the_word_comes_before_the_frame(Some(Duration::from_secs(5)));
+}
+
+/// The same while the photograph is opened: it is read, the word is written, then a frame.
+#[test]
+fn a_word_on_a_new_master_that_comes_during_the_opening_is_followed() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    super::merge::worked_on_and_merged(&photo, &ctx, Some("second = 2"));
+    let mut app = photo.open(&ctx);
+    app.editor = Default::default();
+    app.editor.history.on = true;
+    app.editor.open(photo.path.clone());
+    std::thread::sleep(Duration::from_secs(5));
+    super::merge::the_bench_says_so(&photo);
+    let end = Instant::now() + Duration::from_secs(60);
+    while !app.editor.history.is_open() {
+        let why = &app.editor.history.why_not;
+        assert!(Instant::now() < end, "it never followed: {why:?}");
+        app.poll_editing(&ctx);
+        std::thread::sleep(Duration::from_millis(5));
+    }
 }

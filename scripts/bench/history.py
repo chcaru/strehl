@@ -11,6 +11,7 @@ was only looked at. All three work on any `S` with `.settings_file`, `.folder`, 
 Nothing here signs as a person: a person's hand is the desktop, or `strehl-history --person`.
 """
 import contextlib
+import copy
 import json
 import os
 import pathlib
@@ -59,8 +60,8 @@ def undo(S, *, step=None, author=None, since=None, why=''):
         since (a kept name, or a number): only what came after it.
         why (a sentence): what was wrong. The next one reads it in S.history().
     Example:
-        from bench.history import record
-        S = stack('made')
+        from bench.history import record, undo
+        S = stack('made with settings')
         record(S, {'exposure': -0.4}, name='deeper')
         record(S, {'contrast': 12}, name='harder')
         undo(S, step='deeper', why='the eyes went black')
@@ -97,8 +98,8 @@ def keep(S, name=None, *, hold=_NOTHING, only=None, inside=None, why=''):
         inside (a mask or a rectangle): the limit holds in this place only.
         why (a sentence): for whoever comes next.
     Example:
-        from bench.history import record
-        S = stack('made')
+        from bench.history import keep, record
+        S = stack('made with settings')
         record(S, {'exposure': -0.4}, name='deeper')
         keep(S, 'deep', why='the shell is black as lacquer')
         keep(S, hold=(300, 300, 200, 200), why='the pits are right')
@@ -203,88 +204,390 @@ def merged_again(S, *, name='', why=''):
     return Done(_ask(S, 'merged again', **_named(S, name, why)), S)
 
 
+class Said(list):
+    """What `marks_of` answers: the words, each once. `layers`: (name, its marks, what it owes) for each layer that
+    is on; `owed`: what still has to be checked, in sentences; `not_in_hdr`: names of layers that an HDR picture has not
+    got; `unknown`: what nobody says. An empty list with an empty `unknown` means that there is nothing to say."""
+
+    def __init__(self, words=(), layers=(), owed=(), not_in_hdr=(), unknown=()):
+        super().__init__(dict.fromkeys(words))
+        self.layers, self.owed = list(layers), list(dict.fromkeys(owed))
+        self.not_in_hdr, self.unknown = list(not_in_hdr), list(unknown)
+
+    def __repr__(self):
+        lines = [f'{", ".join(self) or "no mark"}']
+        lines += [f'  the layer {name}: {", ".join(marks)}' + (f'; owes {len(owed)}' if owed else '') for name, marks, owed in self.layers]
+        lines += [f'  owed: {w}' for w in self.owed]
+        if self.not_in_hdr:
+            lines.append(f'  not in an HDR picture: {", ".join(self.not_in_hdr)}')
+        return '\n'.join(lines + [f'  nobody says: {w}' for w in self.unknown])
+
+
+def marks_of(what):
+    """What was done to the light of a photograph, a picture or a file: its marks, and what it still owes. One answer, for
+    whoever shows it to somebody.
+
+    When: You put a photograph on a page, or send a picture on, and it must say that its light was drawn, mixed or added.
+    Changes: nothing, and it never asks.
+    Arguments:
+        what (a photograph, a picture of develop, or a file): a photograph is asked for its layers, its other steps that
+            are on, and its master. A picture for the layers that are in it, for code that made it, and for its master. A
+            file for the record that an export leaves beside it, <file>.made.toml, if that record is of these very pixels.
+    Example:
+        from bench.history import layer, marks_of
+        S = stack('made with settings')
+        layer(S, S.light[600:680, 280:360] * 0.6, at=(280, 600), marks=['toned'], name='deeper skin')
+        said = marks_of(S)
+        print(said)                                      # toned, and which layer it was
+        words = ', '.join(said) or 'no mark'             # for a page
+    Gives: a list of words, each once: marks as 'drawn' or 'mixed', and the debts of a render, as NOT TIMED. .layers has
+        (name, marks, what it owes) for each layer, .owed what still has to be checked, in sentences, .not_in_hdr the
+        layers that an HDR picture has not got, and .unknown what nobody says: a file without a record is not a file
+        without marks.
+    Costs: nothing for a picture. For a photograph one question to its history, and once the check sum of its master.
+    Cannot: see a mark in the pixels. What was done to the light in another program, and not said, is not here.
+    Near: layer, undo
+    """
+    from .develop import Finished, Picture, as_it_is, run_marks
+    from .develop import Kept as KeptPicture
+    from .develop import handed_in
+    from .renders import Row as Render
+    code = getattr(what, 'code', None) or isinstance(what, KeptPicture)
+    if as_it_is(what):
+        what = what.path
+    if isinstance(what, (str, pathlib.Path)):
+        return _marks_beside(pathlib.Path(what))
+    S = what.S if isinstance(what, (Picture, Finished)) else what
+    words, unknown = [], []
+    if S is not what:
+        settings = what.settings
+        words += ['not declared'] if code else []
+        words += handed_in(what)
+    else:
+        file = pathlib.Path(_edits(S))
+        settings = json.loads(file.read_text('utf-8')) if file.is_file() else {}
+        if file.with_name(file.name.removesuffix('.strehl-edits.json') + '.strehl-history.jsonl').is_file():
+            try:
+                words += [m for row in Kept.steps(S) for m in row.all.get('marks') or [] if row.all.get('kind') != 'layer']
+            except FileNotFoundError as why:
+                unknown.append(f'what its other steps did to the light: {why}')
+    layers = settings.get('layers', [])
+    words = [m for q in layers for m in q['marks']] + words
+    owed = [w for q in layers for w in q.get('owed', [])]
+    marks = run_marks(owed)
+    render = Render(S.master, S)
+    marks += [m for m in render.marks if m not in marks]
+    owed += render.owed
+    if render.why:
+        unknown.append(f'with what the master was made: {render.why}')
+    name = lambda q: q.get('name') or f'of step {q["id"]}'
+    return Said(words + marks, [(name(q), q['marks'], q.get('owed', [])) for q in layers], [w for w in owed if w not in marks],
+                [name(q) for q in layers if q['curve'] == 'after'], unknown)
+
+
+def _marks_beside(file):
+    """The same of a finished file."""
+    import hashlib
+    import tomllib
+    from .develop import run_marks
+    if not file.is_file():
+        raise FileNotFoundError(f'{file}: no such picture')
+    note = file.with_name(file.name + '.made.toml')
+    if not note.is_file():
+        return Said(unknown=['what was done to its light: no record lies beside it'])
+    try:
+        said = tomllib.loads(note.read_text('utf-8-sig'))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as why:
+        return Said(['NOT CLEARED'], unknown=[f'what was done to its light: its record does not read ({why})'])
+    if str(said.get('picture_sha256', '')).lower() != hashlib.sha256(file.read_bytes()).hexdigest():
+        return Said(['NOT CLEARED'], unknown=['what was done to its light: the record beside it is of other pixels'])
+    marks = [m for q in [said, *said.get('switch', [])] for m in q.get('marks', []) if m == m.upper()]
+    owed = said.get('owed', [])
+    return Said(said.get('layers', []) + said.get('handed', []) + (marks or run_marks(owed)), owed=owed,
+                not_in_hdr=said.get('layers_left_out', []) + said.get('layers_only_in_sdr', []))
+
+
 TILE = 256
 
 
-def layer(S, light, *, name='', before=None, after=None, inside=None, at=(0, 0), strength=1.0, marks=(), why=''):
-    """Puts your own light into Develop as one step that can be switched off. It appears in the person's open window by
-    itself, and the photograph's file is not touched.
+def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0, 0), strength=1.0, marks=(), why='',
+          margin=None, handles=None, detail='mask', covers=True, again=None):
+    """Puts your own light into Develop as one step that can be switched off: an array, what a function makes, or a picture of
+    another capture of the subject. It appears in the person's open window by itself, and the photograph's file is not touched.
 
     Arguments:
-        light (an array [y, x, 3]): the picture there, upright. For a part give at=, its corner. It has another base in
-            each of the two places.
+        light (an array, a function or a picture): what is to lie there.
+            An array [y, x, 3] is the picture there, upright. For a part give at=, its corner.
+            A function gets p, as in look(function), and gives light of the same shape: p.light before the curve, p.picture
+            after it, with the layers beneath laid in; p.mask, p.whole, p.at, p.once(name, f), any field by its name.
+            A picture is develop(S.passes[1]), the other capture of S = stack(['harsh', 'crossed'], name='two lights').
         before='curve' (the default): on linear light, 1.0 the sensor's white, below the exposure, the colour and the
-            curve. Work on a copy of S.light.
+            curve. Work on a copy of S.light. Of another capture it takes the master, without that one's settings.
         after='curve': on the finished picture, sRGB as shown, 0 to 1. Work on develop(S).whole() / 65535, or
             develop(S).crop((x, y, w, h)) / 65535 for a part; S.light is linear and wrong there. It is not in an HDR
             file, for that has no such values: an export says so.
-        inside (a mask as large as light, 0 to 1): how much of it shows. None: all of it, all over.
+        inside (a mask, 0 to 1): how much of it shows. None: all of it, all over. With an array it is as large as that.
+            With a function or a picture it is a mask of the whole photograph, or x, y, width, height; nothing outside it
+            changes.
+        at (x, y): the corner of an array.
         strength (0 to 1): over the mask.
         marks (words): what you did to the light: chosen, toned, cut to black, mixed, moved, parted, added, drawn. Without
             one it is 'not declared'. An export says them in the file and in a .made.toml beside it, and a limit of the
             person's goes by them.
         name, why: for the list, and for whoever comes next.
+        margin (pixels), handles ({name: number}): for a function, as in look. The handles come into it as arguments.
+        detail ('mask', 'finer' or 'below'): for a picture. 'mask': all of it goes where the mask lets it. 'finer': the
+            mask decides the broad light, and what is finer than 12 px comes from whichever of the two shows more of it,
+            but from the other capture at least as much as its broad light does: under a full mask no glitter of this one
+            lies on it, and no pit that only this one shows. To bring its hairs where the broad light stays as it is, let
+            inside= be a little above 0 there, but not on the ground, as the example does. 'below': the fine detail stays
+            that of the picture beneath.
+        covers (True or False): what was closed in the photograph, by a heal or by a drawn or added layer, stays closed
+            though the other capture shows what is under it. False lays it over them.
+        again (a step's number): runs the function or the mix of that step over what stands now, in its place, and after
+            it those that lie over it. handles= gives new numbers to those that it names. The other capture comes with the
+            settings that it has by now; a picture by a kept name, or one without its layers, stays that one. In another
+            session hand its function over once more: layer(S, f, again=8). Where the library has no word for a layer
+            any more it is refused before the old one is taken off.
+    What a function may do: it is your own program and runs in yours, with all that yours may read and write. The bench
+        hands it copies, and takes the array that it returns, nothing else. If it ends with an error, gives another shape,
+        or needs more round it than its margin, nothing is laid. A tool of the shelf runs once somebody has read its text,
+        and not before. Opening a photograph runs none of it: the pixels are kept, with the function's text in the
+        history. So when a step beneath it changes, the layer still shows what was; the call that changed it says so, the
+        window too, and again= mends it.
+    What it says of itself: 'mixed' for light of another capture, with both named. A mix, or a function that took a
+        picture or another capture from around it, straight or held by an object of yours, carries the marks of what it
+        read too, and what the render of that capture still owes, as NOT TIMED. Nobody knows of an array that a function
+        took from around it where it came from, nor what it reached through a module or opened inside itself with stack():
+        then neither 'mixed' nor NOT TIMED is said. Say it yourself: marks=['mixed'], and in why= what
+        marks_of(that capture).owed says. A place that finish(w, light=...) made of a merge of yours owes what that merge
+        owes: NOT TIMED, NOT CLEARED, and by which rule it was merged.
+    A map drawn from both captures: they do not lie on one another as they come. Lay the other one whole, read
+        develop(S).whole(), which has it on the grid of S, take it off again with undo, and draw the mask from the two.
     The black ground: a layer lights it in both places, and before the curve the ground key does not take it off again: a
         light of 0.02 on pure black came out at 86 of 255 before the curve and at 5 after it. So the call develops the
         place with and without the layer and says how many pixels of pure black it lights. It says too when it could not
-        measure that. Keep the ground out of inside=.
+        measure that. No word of it means that nothing in the layer's place was pure black before, so there was nothing to
+        compare: a ground at 1 of 255 can be lit and nobody says so. Keep the ground out of inside=.
     Example:
         import numpy as np
         from bench.history import layer, undo
-        S = stack('made with settings')
+        S = stack(['made with settings', 'made crossed'], name='two lights')
         W, H = S.size
         y, x = np.mgrid[:H, :W]
-        mask = np.hypot(x - W / 2, y - H / 2) < 60
-        skin = S.light.copy()
-        skin[mask] *= 0.6
-        done = layer(S, skin, name='deeper skin', inside=mask, marks=['toned'], why='the shell looked grey')
+        mirror = np.hypot((x - 380) / 64, (y - 420) / 134) < 1
+
+        def calm(p, ceiling):                            # a function: no light over a ceiling
+            return np.minimum(p.light, ceiling)
+        layer(S, calm, handles={'ceiling': 0.05}, inside=(290, 240, 20, 20), marks=['toned'], name='calm glint')
+        crossed = develop(S.passes[1])                   # the other capture, in its own settings
+        lit = develop(S).whole().max(2) > 0              # all but the ground, which is pure black and stays so
+        share = np.maximum(mirror, 0.004 * lit)          # its light in the mirror, and its hairs everywhere
+        done = layer(S, crossed, after='curve', inside=share, detail='finer', name='crossed light', why='the glare')
         undo(S, step=done.lines[0])
+        skin = S.light[600:680, 280:360] * 0.6           # an array: a copy of the light, darker
+        layer(S, skin, at=(280, 600), marks=['toned'], name='deeper skin')
+        develop(S)
     Gives: the step's line. undo(S, step=its number) takes it off. The settings file names the layer at once, so
         develop(S) shows it, and a desktop that is not open knows of it later.
     Costs: its pixels are kept beside the photograph, some 6 bytes a pixel in tiles of 256 where the mask is: 0.36 GB for
-        a whole picture of 60 million. Two small developments of its place, up to 8 million pixels, for the ground.
-    Cannot: run code of yours again when an earlier step changes. The light is as you hand it over: over a heal that
-        comes later it stays what it was.
+        a whole picture of 60 million. Two developments of its place for the ground; over 8 million pixels they are of the
+        whole picture and are kept. After the curve, or with detail=, the finished picture is made first. A second
+        capture is measured once against the first.
+    Cannot: run by itself when an earlier step changes, or when the other capture's settings do, and of these nobody
+        tells you: again= takes them in. Be made of a merge: two captures are mixed here in their pictures and not in
+        their planes.
     Needs a photograph with its settings file beside it, as every one that Develop has saved, and STREHL_EDIT_HISTORY=on,
-        here and in the desktop. The settings get number 2 with it. A Strehl that keeps that number says so in
-        strehl-keeps.json, in the library's root, when it opens the library with the history on. Where that file is not
-        there or says less, the call refuses: an older Strehl, as one that is installed, would write over the layer or
-        export without it, and say nothing. A photograph in BENCH_STORE is exempt, for no desktop opens it."""
-    if callable(light):
-        raise TypeError('layer takes an array yet, no function. Run it yourself: layer(S, function(S.light), ...)')
-    if (before, after) not in ((None, None), ('curve', None), (None, 'curve')):
-        raise TypeError("a layer lies before='curve' or after='curve'")
-    light = np.asarray(light, np.float32)
-    if light.ndim != 3 or light.shape[2] != 3:
-        raise TypeError(f'light is [y, x, red green blue], not {light.shape}')
-    high, wide = light.shape[:2]
-    mask = np.ones((high, wide), np.float32) if inside is None else np.asarray(inside, np.float32)
-    if mask.shape != (high, wide):
-        raise ValueError(f'inside= is {mask.shape[1]} x {mask.shape[0]}, and light is {wide} x {high}')
-    if not (np.isfinite(mask).all() and mask.min() >= 0 and mask.max() <= 1):
-        raise ValueError('inside= goes from 0 to 1')
-    if not np.isfinite(light[mask > 0]).all():
-        raise ValueError('this light has a hole (nan or inf) inside its mask')
-    W, H = S.size
-    x, y = (int(v) for v in at)
-    if x < 0 or y < 0 or x + wide > W or y + high > H:
-        raise ValueError(f'light of {wide} x {high} at {x}, {y} is not inside the picture, {W} x {H}')
-    curve = 'after' if after else 'before'
+        here and in the desktop. The settings get number 2 with it, or 3 if the layer owes something. An older Strehl,
+        as one that is installed, does not know such settings: it would write over the layer or export without it, and
+        say nothing. No program can find out whether one opens this library, so your person says it once: in the window,
+        Develop, Versions, Allow layers. Until then the call refuses, and you ask them. Only what the bench drew itself, in
+        BENCH_STORE, needs no word."""
+    asked = dict(light=light, name=name, before=before, after=after, inside=inside, at=at, strength=strength, marks=tuple(marks),
+                 why=why, margin=margin, handles=handles, detail=detail, covers=covers)
+    if again is not None:
+        return _again(S, int(again), {k: v for k, v in asked.items() if isinstance(v, np.ndarray) or v != _PLAIN[k]})
+    return _lay(S, asked, _reckoned(S, asked))
+
+
+_PLAIN = dict(light=None, name='', before=None, after=None, inside=None, at=(0, 0), strength=1.0, marks=(), why='', margin=None,
+              handles=None, detail='mask', covers=True)
+
+
+def _again(S, n, given):
+    """The function or picture of step `n` once more, over what stands now, in place of that step; and after it those that lie over
+    it there, for they saw it. All of it stands at the end, or none of it."""
+    rows = {r.n: r for r in Kept.history(S) if r.act == 'step' and r.all.get('kind') == 'layer' and r.state == 'on'}
+    if n not in rows:
+        raise Refused(f'step {n} is no layer that is on. S.history() lists them')
+    known = getattr(S, '_laid', {})
+    side = lambda r: r.all['changes'][0]['now']['curve']
+    reads = lambda r: (r.all.get('what') or {}).get('reads')
+
+    def over(low, high):                            # does the later one lie where the earlier one does?
+        m = (high.all.get('what') or {}).get('margin', 0) / min(S.size) + 1 / 512
+        a, b = low.all['box'], high.all['box']
+        return all(a[i] < b[i + 2] + m and b[i] - m < a[i + 2] for i in (0, 1))
+    redo = [n]
+    for later in sorted(m for m in rows if m > n and side(rows[m]) == side(rows[n])):
+        if any(over(rows[m], rows[later]) for m in redo):
+            if later not in known or reads(rows[later]) is None and isinstance(known[later]['light'], np.ndarray):
+                raise Refused(f'step {later} lies over step {n} and cannot be run again here: '
+                              + ('it is an array' if later in known else 'this session did not lay it') +
+                              f'. Take it off first with undo(S, step={later}), then layer(S, again={n}), and lay it again after that')
+            redo.append(later)
+    asks = {m: dict(known[m]) if m in known else _as_written(S, rows[m], given) for m in redo}
+    for ask in asks.values():
+        ask['light'] = _anew(ask['light'])
+    if asks[n]['handles'] and given.get('handles'):
+        given = given | {'handles': asks[n]['handles'] | given['handles']}
+    asks[n] |= given
+    off, new = [], []
+    S._quiet = True
+    try:
+        first = _reckoned(S, asks[n], without=redo)  # it may fail: nothing was touched yet
+        others = [(q.name, str(q.master)) for q in getattr(S, 'passes', [S])[1:]] if len(redo) > 1 else []      # what the later ones may owe since
+        _ask(S, 'may lay', owed=first[3].get('owed', []), passes=[*first[3].get('passes', []), *others])
+        for m in redo:
+            off.append(undo(S, step=m, why='run again over what stands now').lines[0])
+        for m in redo:
+            new.append(_lay(S, asks[m], first if m == n else _reckoned(S, asks[m])))
+    except BaseException as why:
+        left = []
+        for m, line in [*zip(redo, [d.lines[0] for d in new])][::-1] + [*zip(redo, off)][::-1]:
+            try:
+                undo(S, step=line, why='it could not be run again: all is as it was')
+            except Exception as no:                 # noqa: BLE001 - the others go back all the same
+                left.append((f'step {m} is off now, in every picture and export: undo(S, step={line}) brings it back' if line in off else
+                             f'step {line} lies there, in place of step {m}: undo(S, step={line}) takes it off') + f'. ({no})')
+        if left:
+            raise Refused(f'{type(why).__name__}: {why}. And not all is as it was: {" ".join(left)}') from why
+        raise
+    finally:
+        S._quiet = False
+    print('; '.join(f'  step {d.lines[0]} stands in place of step {m}' for m, d in zip(redo, new)).replace(';   ', '; '))
+    _tell(S, _ask(S, 'begin'))
+    return new[0]
+
+
+def _anew(light):
+    """A picture of develop as it would be made now: its photograph's settings may have changed since. One whose settings were
+    given whole, as those of a kept name, is that one for good."""
+    from .develop import Picture
+    if not isinstance(light, Picture) or light.whole_settings:
+        return light
+    code = light.code and copy.copy(light.code)
+    if code:
+        code.beneath, code.measured, code.marks = None, {}, list(code.marks)
+    return Picture(light.S, light.asked, code)
+
+
+def _as_written(S, row, given):
+    """What a step was asked for, from the history alone: another session laid it."""
+    what = row.all.get('what') or {}
+    if what.get('light') != 'a function' or not callable(given.get('light')):
+        how = (f'its function, {what.get("function")}: its text stands in the line' if what.get('light') == 'a function' else
+               'the whole call that laid it, with again=')
+        raise Refused(f'this session did not lay step {row.n}. Hand over {how}: layer(S, ..., again={row.n})')
+    short = [k for k in what.get('not_kept', []) if k not in (given.get('handles') or {})]
+    if short:
+        raise Refused(f'hand over handles= too: {" and ".join(short)} was too long to keep in the history of step {row.n}')
+    from .develop import _layers
+    from .field import Field
+    from .overlay import Pixels
+    layer_ = row.all['changes'][0]['now']
+    mask = Pixels(_layers(S) / layer_['sha256'], S).at((0, 0, *S.size))[1]
+    return _PLAIN | {'name': row.name, layer_['curve']: 'curve', 'strength': layer_['strength'], 'marks': tuple(what.get('marks', ())),
+                     'margin': what.get('margin'), 'handles': what.get('handles'), 'inside': Field.of(mask, S, 1), 'why': row.why}
+
+
+def _lay(S, asked, parts):
+    """Hands the pixels to the model as one step, and measures what they do to the black ground."""
+    light, mask, (x, y), more = parts
+    curve = 'after' if asked['after'] else 'before'
+    high, wide = mask.shape
     folder = pathlib.Path(tempfile.mkdtemp(prefix='layer-'))
     try:
         file = folder / 'layer'
-        _write_layer(file, light, mask, (x, y), (W, H), int(getattr(S, 'turn', 0)) % 4, curve)
-        what = {'light': 'an array', 'at': [x, y, wide, high]}
-        got = _ask(S, 'layer', file=str(file), strength=float(strength), marks=list(marks), what=what, **_named(S, name, why))
+        _write_layer(file, light, mask, (x, y), S.size, int(getattr(S, 'turn', 0)) % 4, curve)
+        what = more['what'] | {'at': [x, y, wide, high]}
+        got = _ask(S, 'layer', file=str(file), strength=float(asked['strength']), **more | {'what': what},
+                   **_named(S, asked['name'], asked['why']))
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     if _group and got['done']['lines']:
         _group[-1][2].setdefault(_edits(S), got['done']['lines'][0])
     done = Done(got, S)
-    ys, xs = np.nonzero(mask > 0)
+    if done.lines:
+        S.__dict__.setdefault('_laid', {})[done.lines[0]] = asked
+    ys, xs = np.nonzero(mask.any(1))[0], np.nonzero(mask.any(0))[0]
     if done.lines and not got['done'].get('aside'):
-        _lit_ground(S, got['settings'], done.lines[0], (x + int(xs.min()), y + int(ys.min()), int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1))
+        _lit_ground(S, got['settings'], done.lines[0], (x + int(xs[0]), y + int(ys[0]), int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1))
     return done
+
+
+def _an_array(S, asked):
+    """An array lies as it is handed over."""
+    if any(asked[k] != _PLAIN[k] for k in ('margin', 'handles', 'detail', 'covers')):
+        raise TypeError('margin= and handles= go with a function, detail= and covers= with a picture. An array lies as it is')
+    if np.iscomplexobj(asked['light']):
+        raise ValueError('these are complex numbers, and light has none. Take .real, or np.abs, of what you mean')
+    light = np.asarray(asked['light'], np.float32)
+    if light.ndim != 3 or light.shape[2] != 3:
+        raise TypeError(f'light is [y, x, red green blue], not {light.shape}')
+    high, wide = light.shape[:2]
+    mask = np.ones((high, wide), np.float32) if asked['inside'] is None else np.asarray(asked['inside'], np.float32)
+    if mask.shape != (high, wide):
+        raise ValueError(f'inside= is {" x ".join(map(str, mask.shape[::-1]))}, and light is {wide} x {high}. Both are of one size')
+    if not (np.isfinite(mask).all() and mask.min() >= 0 and mask.max() <= 1):
+        raise ValueError('inside= goes from 0 to 1')
+    if not np.isfinite(light[mask > 0]).all():
+        raise ValueError('this light has a hole (nan or inf) inside its mask. Fill it, or take it out of inside=')
+    W, H = S.size
+    x, y = (int(v) for v in asked['at'])
+    if x < 0 or y < 0 or x + wide > W or y + high > H:
+        raise ValueError(f'light of {wide} x {high} at {x}, {y} is not inside the picture, {W} x {H}: at= is its corner, x, y')
+    return light, mask, (x, y), {'marks': list(asked['marks']), 'what': {'light': 'an array'}}
+
+
+def _reckoned(S, asked, without=()):
+    """The light that is to be laid, with its mask, its corner, and what the model is to be told of it. Without the layers of
+    those steps, for the light of one that is run again."""
+    light, inside, after = asked['light'], asked['inside'], asked['after']
+    if (asked['before'], after) not in ((None, None), ('curve', None), (None, 'curve')):
+        raise TypeError("a layer lies before='curve' or after='curve'")
+    if light is None:
+        raise TypeError('layer lays something: an array, a function, or a picture of develop(...)')
+    if not 0 <= asked['strength'] <= 1:
+        raise ValueError(f'strength= goes from 0 to 1, not {asked["strength"]}')
+    if isinstance(light, (np.ndarray, list, tuple)):
+        return _an_array(S, asked)
+    from . import overlay
+    from .develop import Finished, Picture, numbered
+    from .photograph import Stack
+    if tuple(asked['at']) != (0, 0):
+        raise TypeError('at= is the corner of an array. A function or a picture lies where it belongs: say where with inside=')
+    settings = _stands(S)
+    settings = numbered(settings | {'layers': [q for q in settings.get('layers', []) if int(q['id']) not in without]})
+    if isinstance(light, (Picture, Finished, Stack)):
+        if asked['margin'] is not None or asked['handles']:
+            raise TypeError('margin= and handles= go with a function')
+        light, mask, at, what, (own, passes), owed = overlay.of_picture(
+            S, light, settings, after=after, inside=inside, detail=asked['detail'], covers=asked['covers'])
+        reads = 'nothing' if asked['detail'] == 'mask' else 'picture' if after else 'beneath'
+    elif callable(light):
+        if asked['detail'] != 'mask' or asked['covers'] is not True:
+            raise TypeError('detail= and covers= go with a picture. A function decides both itself')
+        light, mask, at, what, (own, passes), owed = overlay.of_function(
+            S, light, settings, after=after, inside=inside, margin=asked['margin'], handles=asked['handles'])
+        reads = 'picture' if after else 'beneath'
+        own = [*own, *([] if asked['marks'] else ['not declared'])]
+    else:
+        raise TypeError(f'layer takes an array, a function or a picture of develop(...), not {type(light).__name__}')
+    what['marks'] = list(asked['marks'])
+    marks = list(dict.fromkeys([*asked['marks'], *own]))
+    return light, mask, at, {'marks': marks, 'what': what, 'reads': reads, 'owed': owed,
+                             'passes': [[name, str(file)] for name, file in passes]}
 
 
 def _write_layer(file, light, mask, at, size, turn, curve):
@@ -327,16 +630,19 @@ def _lit_ground(S, settings, n, place):
     """How much pure black ground the layer of line `n` lights: its place is developed with it and without it."""
     x, y, w, h = place
     why = 'only a photograph that stack(name) opened can be developed here' if not hasattr(S, 'renders') else \
-        'it covers too much' if w * h > 8e6 else ''
+        ''
     if not why:
+        from .develop import numbered
         without = [q for q in settings['layers'] if q['id'] != str(n)]
-        without = {k: v for k, v in settings.items() if k != 'layers'} | (
-            {'layers': without} if without else {'version': 1})
+        without = numbered({k: v for k, v in settings.items() if k != 'layers'} | {'layers': without})
         W, H = S.size                               # what it does beside itself is seen too
         x0, y0 = max(0, x - 64), max(0, y - 64)
         place = (x0, y0, min(W, x + w + 64) - x0, min(H, y + h + 64) - y0)
         try:
             from .develop import Picture
+            if place[2] * place[3] > 8e6:           # the whole of each, which is kept: the next look at it is ready
+                for s in (without, settings):
+                    Picture(S, s, full=True).whole()
             was, now = (Picture(S, s, full=True).crop(place).max(2) for s in (without, settings))
         except Exception as error:                  # noqa: BLE001 - the step is laid, whatever this is
             why = f'{type(error).__name__}: {error}'
@@ -425,6 +731,9 @@ def _ask(S, what, /, **ask):
     except ValueError:
         raise RuntimeError(f'strehl-history ended with {run.returncode}: {run.stderr or run.stdout}') from None
     if 'refused' in got:
+        from .pace import too_old
+        if got['refused'].startswith(('the question', 'no question')) and too_old(_program(), got['refused']):
+            raise Refused(too_old(_program(), got['refused']))
         lies = f' It lies at {_box(S, got["box"])}.' if got.get('box') else ''
         again = '. S.history() shows it' if got.get('look_again') else ''
         if 'the same photograph, merged again' in got['refused'] and what != 'merged again':
@@ -441,7 +750,23 @@ def _ask(S, what, /, **ask):
                       'It is used as it stands', stacklevel=4)
     if (got.get('done') or {}).get('author'):
         S.author = got['done']['author']
+    if what != 'report' and not getattr(S, '_quiet', False):
+        _tell(S, got)
     return got
+
+
+def _tell(S, got):
+    """Say which layers show what is not so any more, once for each change."""
+    late = {n: tuple(of) for n, of in got.get('out_of_date') or []}
+    for n, of in late.items():
+        if getattr(S, '_late', {}).get(n) != of:
+            print(f'  {_late(n, of)}')
+    S._late = late
+
+
+def _late(n, of):
+    return (f'the layer of step {n} still shows what was there before {_list(of)} changed: it is pixels, and nothing runs again '
+            f'by itself. layer(S, again={n}) runs it over what stands now')
 
 
 def _stands(S):
@@ -612,6 +937,7 @@ class History(list):
         self.everything, self.read_only, self.torn = everything, got.get('read_only'), got.get('torn', 0)
         self.stands, self.on = [_plain(s) for s in got.get('stands', [])], got.get('steps_on', [])
         self.picture = got.get('picture')
+        self.late = [_late(n, of) for n, of in got.get('out_of_date') or []]
         self.noticed, self.new_here = [_plain(n) for n in got.get('noticed', [])], got.get('new_here', [])
 
     @property
@@ -641,6 +967,7 @@ class History(list):
                          'It may serve this one photograph, marked, and is never a default.')
         if self.picture:
             lines.append(f'{_plain(self.picture[0].upper() + self.picture[1:])}.')
+        lines += [f'{s[0].upper()}{s[1:]}.' for s in self.late]
         if self.new_here:
             lines.append(f'Newer than this history, and neutral in all of it: {", ".join(self.new_here)}.')
         if self.torn:

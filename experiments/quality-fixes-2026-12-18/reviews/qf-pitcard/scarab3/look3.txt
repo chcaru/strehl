@@ -1,0 +1,87 @@
+lookshot0 n exit 0 seeded ['ground key      : seeded on opening (0.53 s): background 48.1 % of the frame, pedestal 0.000459, threshold 0.000425'] 
+lookshot0 b exit 0 seeded ['ground key      : seeded on opening (0.64 s): background 48.1 % of the frame, pedestal 0.000459, threshold 0.000425'] 
+lookshot1 n exit 0 seeded ['ground key      : seeded on opening (2.04 s): background 48.1 % of the frame, pedestal 0.000459, threshold 0.000425'] 
+lookshot1 b exit 0 seeded ['ground key      : seeded on opening (1.67 s): background 48.1 % of the frame, pedestal 0.000459, threshold 0.000425'] 
+lookshot2 n exit 0 seeded ['ground key      : seeded on opening (0.78 s): background 48.1 % of the frame, pedestal 0.000459, threshold 0.000425'] 
+lookshot2 b exit 0 seeded ['ground key      : seeded on opening (0.51 s): background 48.1 % of the frame, pedestal 0.000459, threshold 0.000425'] 
+80 places
+1 3162 3633 the five
+1 3560 5666 the five
+1 3786 2437 the five
+2 2658 3344 the five
+2 3512 3254 the five
+2 5864 4134 new hole or light
+3 2254 4274 new hole or light
+3 1913 7940 new hole or light
+3 1969 3017 new hole or light
+4 3741 2198 new hole or light
+4 2818 1820 suspect
+4 3749 2007 suspect
+5 2038 2813 largest gain
+5 3869 5334 largest gain
+5 3239 3219 largest gain
+6 4259 2940 largest gain
+6 3795 2438 largest gain
+6 3394 2164 largest gain
+7 4011 2485 largest gain
+7 3185 1510 largest gain
+7 2718 2195 largest gain
+8 3784 4459 largest gain
+8 3207 2121 largest gain
+8 3392 2520 largest gain
+9 3705 2052 over its shot
+9 3957 4719 over its shot
+9 3435 2669 over its shot
+10 2104 3024 over its shot
+10 4306 5174 over its shot
+10 3563 1997 over its shot
+11 3912 2218 by lot
+11 3746 2198 by lot
+11 3932 5036 by lot
+12 2666 2119 by lot
+12 3397 2069 by lot
+12 4048 4596 by lot
+13 3284 2146 by lot
+13 2836 1943 by lot
+13 3205 1633 by lot
+14 4030 2182 by lot
+14 2753 2479 by lot
+14 3341 1849 by lot
+15 3840 4904 by lot
+15 2004 4064 by lot
+15 3415 2034 by lot
+16 3673 2080 by lot
+16 2825 1867 by lot
+16 3052 1772 by lot
+17 3508 5230 outside, largest
+17 2964 5056 outside, largest
+17 4024 3960 outside, largest
+18 3177 3361 outside, largest
+18 3244 3327 outside, largest
+18 3487 3634 outside, largest
+19 3489 4418 outside, largest
+19 3601 4575 outside, largest
+19 2195 4701 outside, by lot
+20 4389 3812 outside, by lot
+20 2381 5364 outside, by lot
+20 4627 5262 over C
+21 3971 5191 over C
+21 4452 5672 over C
+21 4667 5126 over C
+22 4567 5434 over C
+22 4149 5068 over C
+22 1751 3325 over C
+23 4596 972 over C
+23 1845 2476 over C
+23 4596 5281 over C
+24 1817 2903 over C
+24 1596 2934 over C
+24 4485 757 over C, farther
+25 790 3901 over C, farther
+25 4487 843 over C, farther
+25 4421 747 over C, farther
+26 5211 4912 over C, farther
+26 2035 1816 over C, farther
+26 4754 3017 over C, farther
+27 4754 1128 over C, farther
+27 4208 4471 over C, farther

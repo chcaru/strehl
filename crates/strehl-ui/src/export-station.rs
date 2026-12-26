@@ -1726,8 +1726,13 @@ pub(crate) fn run_batch(
                         context.date,
                         &progress.cancelled,
                     )?;
-                    let left_out = context.job.recipe().left_out_in_words(settings.hdr);
-                    done.left_out = done.left_out.take().or(left_out);
+                    let more = context.job.recipe().left_out_in_words(settings.light());
+                    done.left_out = match (done.left_out.take(), more) {
+                        (Some(said), Some(more)) if !said.contains(&more) => {
+                            Some(format!("{said} {more}"))
+                        }
+                        (said, more) => said.or(more),
+                    };
                     progress.set(index, BatchPhase::Recording);
                     context
                         .version
@@ -1750,6 +1755,14 @@ pub(crate) fn run_batch(
                     let size = [image.width, image.height];
                     context.job.recipe().refuse_without_layers(size)?;
                     let folder = strehl_edit::history::history_files_path(recipe);
+                    // Those that are not there yet: if this one fails, they go again.
+                    let mut sides = vec![
+                        strehl_edit::ground_spots_path(recipe),
+                        strehl_edit::relief_path(recipe),
+                        strehl_edit::plate_path(recipe),
+                        strehl_edit::key_areas_path(recipe),
+                    ];
+                    sides.retain(|side| !side.exists());
                     // The picture first: a name that is taken refuses before anything is made.
                     copy_new(master, &file.path, &progress.cancelled)?;
                     let mut out = std::fs::OpenOptions::new()
@@ -1775,24 +1788,26 @@ pub(crate) fn run_batch(
                         }
                         out.write_all(&context.recipe_json)?;
                         out.sync_all()?;
-                        Ok(())
+                        crate::edit_workspace::write_new_ground_spots(
+                            recipe,
+                            &context.ground_spots,
+                        )?;
+                        crate::edit_workspace::write_new_relief(recipe, context.relief)?;
+                        crate::edit_workspace::plate::write_new_plate(recipe, context.plate)?;
+                        crate::edit_workspace::key_areas::write_new_key_areas(
+                            recipe,
+                            &context.key_areas,
+                        )
                     })();
                     if written.is_err() {
                         drop(out);
-                        for path in made.iter().chain([recipe, &file.path]) {
+                        for path in made.iter().chain(&sides).chain([recipe, &file.path]) {
                             let _ = std::fs::remove_file(path);
                         }
                         // Only if it is empty: another archive's pixels stay.
                         let _ = std::fs::remove_dir(&folder);
                     }
                     written?;
-                    crate::edit_workspace::write_new_ground_spots(recipe, &context.ground_spots)?;
-                    crate::edit_workspace::write_new_relief(recipe, context.relief)?;
-                    crate::edit_workspace::plate::write_new_plate(recipe, context.plate)?;
-                    crate::edit_workspace::key_areas::write_new_key_areas(
-                        recipe,
-                        &context.key_areas,
-                    )?;
                     Ok(None)
                 }
             }

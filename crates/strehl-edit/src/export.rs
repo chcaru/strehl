@@ -119,10 +119,19 @@ pub fn png_with_marks(png: Vec<u8>, marks: &[String]) -> Result<Vec<u8>> {
 }
 
 impl ExportSettings {
+    /// What the file will hold.
+    pub fn light(&self) -> crate::FileLight {
+        match (self.hdr, self.gain_map) {
+            (false, _) => crate::FileLight::Sdr,
+            (true, false) => crate::FileLight::Hdr,
+            (true, true) => crate::FileLight::Both,
+        }
+    }
+
     /// The settings with the layers' marks in the file's description; `None`
     /// without a layer.
     fn marked(&self, recipe: &DevelopmentRecipe) -> Result<Option<Self>> {
-        let marks = recipe.layer_marks(self.hdr);
+        let marks = recipe.layer_words(self.light());
         if marks.is_empty() {
             return Ok(None);
         }
@@ -214,9 +223,15 @@ pub struct ExportReport {
     /// What the layers in it did to the light; the file says it too.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub marks: Vec<String>,
+    /// What the renders owe whose light those layers brought.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub owed: Vec<String>,
     /// Layers after the curve, which HDR has no place for.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layers_left_out: Vec<String>,
+    /// Those that the SDR picture of a file for both screens has, and its HDR one not.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub layers_only_in_sdr: Vec<String>,
 }
 
 pub(crate) fn check_cancel(cancel: &AtomicBool) -> Result<()> {
@@ -406,8 +421,10 @@ fn export_image_inner(
         scale_bar: staged.and_then(|s| s.scale_bar),
         metadata: written,
         gain_map,
-        marks: recipe.layer_marks(settings.hdr),
-        layers_left_out: recipe.layers_left_out(settings.hdr),
+        marks: recipe.layer_marks(settings.light()),
+        owed: recipe.layer_debts(settings.light()),
+        layers_left_out: recipe.layers_left_out(settings.light()),
+        layers_only_in_sdr: recipe.layers_only_in_sdr(settings.light()),
     })
 }
 

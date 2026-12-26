@@ -2,8 +2,8 @@
 //! `strehl-history` program, and of whatever else is not written in Rust.
 use super::settings::all_settings;
 use super::{
-    Author, Done, Frozen, GIVE_BOTH, Hand, History, LookAgain, NewLayer, Other, Place, Refusal,
-    Say, Take, settings_from,
+    Author, Done, Frozen, GIVE_BOTH, Hand, History, LookAgain, NewLayer, Other, Place, Reads,
+    Refusal, Say, Take, owed_by_passes, settings_from,
 };
 use crate::{DevelopmentRecipe, GroundSpotsFile, KeyAreasFile, PlateFile, ReliefFile};
 use anyhow::{Context, Result, bail, ensure};
@@ -40,6 +40,12 @@ struct Ask {
     /// `layer`: the file that its pixels lie in, and how much of it shows.
     file: PathBuf,
     strength: Option<f32>,
+    /// `layer`: what of the photograph it was reckoned from, and the pictures of
+    /// other captures whose light is in it, each with its name.
+    reads: Reads,
+    passes: Vec<(String, PathBuf)>,
+    /// `layer`: what the layers of those pictures owe already.
+    owed: Vec<String>,
     number: Option<u64>,
     steps: Vec<u64>,
     step_name: Option<String>,
@@ -127,13 +133,32 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
     let step = !person && matches!(ask.call.as_str(), "step" | "record" | "layer");
     // Settings with a layer are refused by every desktop where the history is off.
     ensure!(
-        ask.call != "layer" || std::env::var("STREHL_EDIT_HISTORY").is_ok_and(|v| v == "on"),
+        !matches!(ask.call.as_str(), "layer" | "may lay")
+            || std::env::var("STREHL_EDIT_HISTORY").is_ok_and(|v| v == "on"),
         "A layer needs the history that is still behind a setting: STREHL_EDIT_HISTORY=on, here and \
          where the desktop is started. Nothing was changed"
     );
-    if ask.call == "layer" {
+    let mut owed = Vec::new();
+    let mut asked_the_library = None;
+    // Asked before a layer is taken off for a new one in its place: neither that one nor
+    // the old one would come back where the library has no word for it.
+    let only_asks = ask.call == "may lay";
+    if ask.call == "layer" || only_asks {
+        owed = owed_by_passes(&ask.passes)?;
+        let more = ask.owed.iter().filter(|w| !owed.contains(w));
+        let more: Vec<String> = more.cloned().collect();
+        owed.extend(more);
+        let needs = match owed.is_empty() {
+            true => crate::SETTINGS_WITH_LAYERS,
+            false => crate::SETTINGS_WITH_DEBTS,
+        };
         let store = std::env::var_os("BENCH_STORE").map(PathBuf::from);
-        crate::refuse_unless_kept(&ask.edits, store.as_deref())?;
+        let ask_of = ask.edits.clone();
+        let may = move |stands: u32| {
+            crate::refuse_unless_kept(&ask_of, store.as_deref(), needs.max(stands))
+        };
+        may(0)?;
+        asked_the_library = Some(may);
     }
     ensure!(
         both(ask.seen, &ask.seen_check)
@@ -164,6 +189,16 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         }
         _ => None,
     };
+    // That look may have found that this library loses layers.
+    if let Some(may) = asked_the_library {
+        may(match only_asks {
+            true => history.settings(ask.on)?.version,
+            false => 0,
+        })?;
+    }
+    if only_asks {
+        return Ok(json!({"may": true}));
+    }
     let say = Say {
         name: ask.name.clone(),
         why: ask.why.clone(),
@@ -253,6 +288,8 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
                 strength: ask.strength.unwrap_or(1.0),
                 marks: ask.marks.clone(),
                 what: ask.what.clone(),
+                owed,
+                reads: ask.reads,
             };
             history.layer(&by, &new, &say)?
         }
@@ -292,5 +329,6 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "offered": all_settings(&offered)?,
         "beyond": beyond,
         "picture": history.master_in_words(),
+        "out_of_date": history.layers_out_of_date(on),
     }))
 }

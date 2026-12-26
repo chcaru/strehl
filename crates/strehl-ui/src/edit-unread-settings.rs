@@ -193,7 +193,7 @@ fn parse(bytes: &[u8]) -> SavedSettings {
     }
     // Whole JSON is not a broken file: it holds what this build does not know.
     let reads = match super::history::switched_on() {
-        true => strehl_edit::SETTINGS_WITH_LAYERS,
+        true => strehl_edit::SETTINGS_WITH_DEBTS,
         false => DevelopmentRecipe::default().version,
     };
     SavedSettings::Unread(match serde_json::from_slice::<serde_json::Value>(bytes) {

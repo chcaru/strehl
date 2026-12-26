@@ -1,0 +1,7 @@
+web (2546, 1697, 3) one web px is 3.73 px
+K3 against C: px over 2, 8, 20, 40 of 255: [475519, 80355, 21427, 5592] of 4320562
+   places over 20: 1964
+K3 against K2: px over 2, 8, 20, 40 of 255: [1745, 893, 423, 177] of 4320562
+   places over 20: 47
+K2 against C: px over 2, 8, 20, 40 of 255: [475486, 80329, 21341, 5509] of 4320562
+   places over 20: 1973

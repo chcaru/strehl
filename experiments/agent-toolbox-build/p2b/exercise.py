@@ -278,6 +278,13 @@ def look(name):
 
 
 say('before the layer, the middle and the marks', middle())
+say('may a layer be laid here', (d.snap()['history'].get('layers_allowed'), list(RUN.glob('strehl-keeps*'))))
+try:
+    bh.layer(S, gold, at=(450, 250), after='curve', inside=disc, marks=['drawn'])
+except bh.Refused as why:
+    say('without the word of a person', str(why)[:90])
+# What the person's click leaves (Develop, Versions, Allow layers); here this script is the person of a made photograph.
+(RUN / 'strehl-keeps.json').write_text('{"format": 2, "settings_number": 3, "said_by": "a person"}', 'utf-8')
 done = bh.layer(S, gold, at=(450, 250), after='curve', inside=disc, marks=['drawn'], name='a gold spot', why='to be seen')
 time.sleep(3)
 h = d.snap()['history']

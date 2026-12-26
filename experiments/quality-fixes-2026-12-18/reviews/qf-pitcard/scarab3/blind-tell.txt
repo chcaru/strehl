@@ -1,0 +1,69 @@
+ 1 K2/K3 2038,2813 largest      ground shot 114: K3     glint whole
+ 2 K2/K3 3869,5334 largest      scarab shot 146: K3     glint whole
+ 3 K2/K3 3239,3219 largest      faults shot 138: alike  same
+ 4 K2/K3 4259,2940 largest      faults shot 124: K3     glint whole
+ 5 K2/K3 3795,2438 largest      faults shot 118: K3     glint whole
+ 6 K2/K3 3394,2164 largest      faults shot 112: K3     three glints whole
+ 7 K2/K3 4011,2485 largest      faults shot 114: K3     glint whole
+ 8 K2/K3 3185,1510 largest      faults shot 78: K3     glint not frayed
+ 9 K2/K3 4306,5174 lot          scarab shot 134: alike  same
+10 K2/K3 3205,1633 lot          faults shot 86: K3     glint whole
+11 K2/K3 2971,3034 lot          faults shot 136: alike  both torn
+12 K2/K3 2475,3748 lot          ground shot 136: alike  same
+13 K2/K3 2295,3669 lot          ground shot 132: alike  same
+14 K2/K3 3317,1887 lot          faults shot 100: K3     no red edge
+15 K2/K3 2818,1820 lot          faults shot 94: K3     no stripe at the bottom
+16 K2/K3 3207,2121 lot          faults shot 112: K3     glint whole
+17 K2/K3 2845,3513 lot          ground shot 140: K3     no black specks
+18 K2/K3 3730,2866 lot          faults shot 132: alike  same
+19 K2/K3 2991,2176 lot          faults shot 112: K3     glint whole
+20 K2/K3 4048,4596 lot          scarab shot 142: alike  same
+21 K2/K3 3392,2520 lot          faults shot 124: K3     glint whole
+22 K2/K3 3932,5036 lot          scarab shot 146: alike  same
+23 K2/K3 2666,2119 lot          ground shot 104: alike  same
+24 K2/K3 3563,1997 lot          faults shot 102: K3     both glints whole
+25 K2/K3 3435,2669 lot          faults shot 130: K3     no notch
+26 K2/K3 2427,3270 lot          ground shot 132: alike  same
+27 K2/K3 2847,2236 lot          faults shot 112: alike  same
+28 K2/K3 3415,2034 lot          faults shot 106: alike  same
+29 C/K3 5047,5662 largest      scarab shot 134: K3     blue skin and grain
+30 C/K3 3832,5647 largest      scarab shot 144: K3     no holes, dark between
+31 C/K3 3772,4606 largest      scarab shot 144: K3     scales drawn
+32 C/K3 3183,2319 largest      faults shot 118: K3     hairs whole
+33 C/K3 2855,3878 largest      ground shot 142: K3     scale whole, violet line there
+34 C/K3 5032,5846 largest      scarab shot 135: K3     colour and grain of the skin
+35 C/K3 3440,3252 largest      faults shot 140: K3     less spread, no black specks
+36 C/K3 2387,4061 largest      ground shot 138: K3     less yellow stain, blue scale
+37 C/K3 2161,2995 lot          ground shot 121: K3     no yellow stain
+38 C/K3 4325,4227 lot          scarab shot 114: alike  the shot is out of focus here, no judge; B has more drawing
+39 C/K3 3339,2913 lot          faults shot 134: K3     no comb of lines
+40 C/K3 2204,3407 lot          ground shot 128: K3     faint dots there, a comb at the edge
+41 C/K3 2377,2542 lot          ground shot 116: K3     dots have their colour
+42 C/K3 2416,3503 lot          ground shot 134: K3     arc and pale scale there
+43 C/K3 2822,2534 lot          faults shot 124: K3     fewer lines by the glint
+44 C/K3 2689,4082 lot          ground shot 142: K3     arc there
+45 C/K3 2732,3857 lot          ground shot 140: alike  both ring the small glint
+46 C/K3 2882,3733 lot          ground shot 142: K3     no holes
+47 C/K3 3736,5244 lot          scarab shot 146: K3     skin drawn
+48 C/K3 3884,2119 lot          faults shot 100: K3     glint whole
+49 C/K3 4265,4539 anywhere lit scarab shot 134: K3     arc and green mark there
+50 C/K3 2977,1950 anywhere lit faults shot 102: alike  same
+51 C/K3 3835,4099 anywhere lit scarab shot 142: K3     a little more drawing
+52 C/K3 3985,3287 anywhere lit faults shot 136: K3     no ring
+53 C/K3 5204,5522 anywhere lit scarab shot 132: K3     grain there
+54 C/K3 3845,2560 anywhere lit faults shot 122: K3     pale scale's form, orange line
+55 C/K3 3089,2921 anywhere lit faults shot 136: K3     pale scale bright
+56 C/K3 4901,3138 anywhere lit faults shot 71: alike  same
+57 C/K3 2689,4082 again        ground shot 142: K3     arc there
+58 C/K3 3884,2119 again        faults shot 100: K3     glint whole
+59 K2/K3 3563,1997 again        faults shot 102: K3     glints whole
+60 C/K3 2416,3503 again        ground shot 134: K3     arc there
+61 K3/K3 2855,3878 same         ground shot 142: alike  same
+62 K3/K3 4901,3138 same         faults shot 71: alike  same
+C/K3 ALL {'K3': 24, 'alike': 4}
+C/K3 anywhere lit {'K3': 6, 'alike': 2}
+C/K3 largest {'K3': 8}
+C/K3 lot {'K3': 10, 'alike': 2}
+K2/K3 ALL {'K3': 16, 'alike': 12}
+K2/K3 largest {'K3': 7, 'alike': 1}
+K2/K3 lot {'alike': 11, 'K3': 9}

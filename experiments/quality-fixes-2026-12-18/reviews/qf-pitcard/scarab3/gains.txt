@@ -1,0 +1,53 @@
+K3 over K2: 94 places of 8 px or more, 82 of them in a window. By the sharp shot nearer/even/farther (61, 17, 4), by the ring's shot (57, 16, 9), must fail (21, 9, 52)
+  farther by both: 2 | over 1.5 times both shots and not before: 0 [] | brighter than every shot 0
+   4277,5312 652 px, scarab: 0.18 by shot 134, 1.29 by shot 127; light 836 to 1634, shots 1591 and 1552, brightest 3318
+   2818,1820 371 px, faults: 1.23 by shot 95, 1.17 by shot 91; light 147 to 169, shots 108 and 109, brightest 1139
+   3912,2218 87 px, faults: 0.97 by shot 93, 1.22 by shot 102; light 140 to 146, shots 348 and 119, brightest 1408
+   2762,2492 11 px, ground: 0.78 by shot 122, 1.19 by shot 124; light 284 to 275, shots 247 and 326, brightest 2302
+   4128,5554 242 px, scarab: 1.06 by shot 140, 1.17 by shot 139; light 290 to 303, shots 291 and 258, brightest 1884
+   3415,2034 159 px, faults: 0.79 by shot 109, 1.16 by shot 108; light 550 to 574, shots 617 and 539, brightest 1550
+   4306,5174 145 px, scarab: 1.12 by shot 134, 0.79 by shot 136; light 1062 to 1097, shots 894 and 1144, brightest 2933
+   3749,2007 27 px, faults: 1.12 by shot 98, 1.12 by shot 98; light 254 to 255, shots 249 and 249, brightest 478
+   3956,1842 333 px, faults: 0.87 by shot 47, 1.11 by shot 78; light 194 to 215, shots 409 and 62, brightest 544
+   3932,5036 49 px, scarab: 0.85 by shot 147, 1.11 by shot 146; light 711 to 729, shots 759 and 589, brightest 2745
+   3881,2222 21 px, faults: 1.10 by shot 114, 0.94 by shot 103; light 284 to 296, shots 215 and 344, brightest 2097
+   2538,2058 17 px, ground: 1.06 by shot 99, 1.08 by shot 98; light 120 to 122, shots 118 and 100, brightest 604
+   2952,1909 101 px, faults: 1.07 by shot 101, 1.07 by shot 101; light 160 to 168, shots 162 and 162, brightest 991
+   2004,4064 91 px, ground: 0.92 by shot 124, 1.06 by shot 121; light 867 to 858, shots 768 and 965, brightest 4380
+   2658,2222 190 px, ground: 1.06 by shot 107, 1.06 by shot 107; light 525 to 545, shots 519 and 519, brightest 4857
+   2666,2119 14 px, ground: 1.05 by shot 104, 1.05 by shot 104; light 141 to 141, shots 114 and 114, brightest 1481
+px changed 42203; places 94, in a window 82, outside 11
+places on the legs (y under 1500 or over 6700): []
+ground, under 10 DN, 20201481 px: K3 against K2: over 1 DN brighter 0, darker 0; over 2 DN brighter 0, darker 0; mean 0.0000 DN; largest 0.0 and 0.0
+ground, under 10 DN, 20201481 px: K3 against C: over 1 DN brighter 47863, darker 45861; over 2 DN brighter 5365, darker 6004; mean -0.0010 DN; largest 6.3 and -12.5
+dark, under 16 DN, 39299322 px: K3 against K2: over 1 DN brighter 0, darker 0; over 2 DN brighter 0, darker 0; mean 0.0000 DN; largest 0.0 and 0.0
+dark, under 16 DN, 39299322 px: K3 against C: over 1 DN brighter 81565, darker 79693; over 2 DN brighter 13800, darker 11826; mean -0.0007 DN; largest 127.7 and -16.2
+as shown, display n, ground: K3 against K2: over 2 of 255 brighter 0 px, darker 0
+as shown, display n, ground: K3 against C: over 2 of 255 brighter 0 px, darker 0
+as shown, display n, dark: K3 against K2: over 2 of 255 brighter 0 px, darker 0
+as shown, display n, dark: K3 against C: over 2 of 255 brighter 275 px, darker 0
+as shown, display b, ground: K3 against K2: over 2 of 255 brighter 0 px, darker 0
+as shown, display b, ground: K3 against C: over 2 of 255 brighter 223 px, darker 0
+as shown, display b, dark: K3 against K2: over 2 of 255 brighter 0 px, darker 0
+as shown, display b, dark: K3 against C: over 2 of 255 brighter 2518 px, darker 127
+green of C blurred, 1, 10, 50 % point of the picture: [ 4.06  6.99 12.52] DN
+K3 against C: 5176 places
+K3 over C, the 260 with the largest change: 5176 places of 8 px or more, 106 of them in a window. By the sharp shot nearer/even/farther (39, 49, 18), by the ring's shot (42, 50, 14), must fail (3, 11, 92)
+  farther by both: 12 | over 1.5 times both shots and not before: 0 [] | brighter than every shot 0
+   1817,2903 73 px, ground: 2.22 by shot 91, 0.93 by shot 99; light 62 to 71, shots 64 and 152, brightest 1622
+   1547,2926 110 px, ground: 1.45 by shot 66, 0.98 by shot 70; light 34 to 34, shots 32 and 28, brightest 63
+   4485,757 216 px, faults: 1.29 by shot 0, 1.29 by shot 0; light 39 to 39, shots 40 and 40, brightest 50
+   790,3901 119 px, ground: 1.24 by shot 69, 1.22 by shot 70; light 55 to 55, shots 57 and 56, brightest 67
+   4487,843 55 px, faults: 1.22 by shot 0, 1.22 by shot 0; light 54 to 54, shots 55 and 55, brightest 77
+   4421,747 132 px, faults: 1.21 by shot 0, 1.21 by shot 0; light 45 to 45, shots 45 and 45, brightest 49
+   4567,5434 340 px, scarab: 1.20 by shot 117, 1.20 by shot 117; light 53 to 59, shots 53 and 53, brightest 703
+   4596,972 978 px, faults: 1.20 by shot 8, 1.04 by shot 9; light 309 to 311, shots 310 and 312, brightest 520
+   4452,5672 398 px, scarab: 1.19 by shot 118, 0.96 by shot 119; light 59 to 64, shots 53 and 60, brightest 637
+   5211,4912 407 px, scarab: 1.12 by shot 121, 1.17 by shot 122; light 80 to 80, shots 81 and 81, brightest 97
+   2035,1816 48 px, ground: 1.16 by shot 47, 1.16 by shot 47; light 62 to 62, shots 61 and 61, brightest 71
+   1701,3464 886 px, ground: 0.45 by shot 87, 1.15 by shot 102; light 52 to 73, shots 82 and 62, brightest 391
+   4754,3017 148 px, faults: 1.15 by shot 73, 1.10 by shot 72; light 71 to 71, shots 73 and 73, brightest 108
+   4754,1128 43 px, faults: 1.14 by shot 13, 1.14 by shot 13; light 55 to 55, shots 51 and 51, brightest 71
+   1540,2876 98 px, ground: 1.14 by shot 71, 0.95 by shot 70; light 34 to 34, shots 33 and 32, brightest 105
+   4208,4471 76 px, scarab: 1.13 by shot 136, 1.13 by shot 136; light 172 to 185, shots 218 and 218, brightest 2323
+{'suspect': 2, 'largest gain': 12, 'over its shot': 6, 'by lot': 18, 'outside, largest': 8, 'outside, by lot': 3, 'over C': 12, 'over C, farther': 10}

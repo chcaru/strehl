@@ -13,7 +13,8 @@ are in [`qf-pitcard/`](qf-pitcard/). Labels as in AGENTS.md.
 - Blind, 72 fresh places, today's default against the card arm with the haze rule: better at 52, alike
   at 20, worse at none (7).
 - Pictures: the dragonfly's and the beetle's cure stand as proposed. The scarab's stands only WITH the
-  glint limit at 3, after one whole render counted the same way (10, 11).
+  glint limit at 3, after one whole render counted the same way (10, 11). Done: it may go to the owner
+  (13).
 - The limit of 3 must not go to the dragonfly: at 2837,3011 it lets in a false bright wedge (11).
 
 Conditions:
@@ -374,3 +375,121 @@ glint, so that a glint stays or goes whole.
 - The first glint count took the box's edge light off and called 44 glints half lost in crowded places.
   It is replaced; the numbers above are of the second form.
 - No timing was made. The seconds in section 8 are read from the logs of loaded runs.
+
+## 13. The scarab at limit 3, whole
+
+**Yes: the scarab's cure with the limit at 3 may go to the owner as the better picture than his chosen
+one, at full size with his Develop settings. At his Web size the gain is slight, and nothing false is
+seen there.**
+
+C is the chosen recipe, K2 the cure, K3 the cure with `STREHL_GLINT_LAYER_CONSERVE=3`. All three masters
+are the author's whole renders. The counts, the draws, the finishing and the blind look are mine
+([`scarab3/`](qf-pitcard/scarab3/)). The rules were fixed and hashed before a picture was opened. One
+rule changed after its first run and before any picture: no px of this ground is under 2 DN, so "ground"
+is under 10 DN ([rules](qf-pitcard/scarab3/rules.md)). The shots come from three kept windows of 182
+shots each.
+
+### Counts, whole picture (MEASURED)
+
+| | C | K2 | K3 |
+| --- | --- | --- | --- |
+| Glints of C under half their light, of 7,699 | - | 23 | **5** |
+| Torn glints: 3 holes or more | 85 of 7,699 | 53 of 8,155 | **42** of 8,154 |
+| Torn here and not in C | - | 9 | 3 |
+| Lost cells, three windows, 2,451 real cells | 73 | 12 back, 13 new | **29 back, 0 new** |
+| Too dark cells against C | - | 25 gone, 6 new | **35 gone, 0 new** |
+| Too light cells against C | - | 2 gone, 1 new | 2 gone, 1 new |
+
+- The author's 23 and 5 are confirmed. His cells were of the first window only; the other two agree with
+  him.
+- The old rule for torn glints failed its must-fail in section 12. The new one passes it: with 3 px
+  taken out of every tenth glint it calls 837 torn against 85.
+- The 3 newly torn, 5864,4134, 2254,4274 and 1913,7940, are single dark px in the grain of a leg or a
+  glint. K2 has them too. They are not seen as a tear at 3x.
+- The new "too light" cell, 1969,3017, is faint red skin, the same in K2. Nothing is wrong there by eye.
+- Two of the windows share a strip, about a tenth of each, so a few cells count twice.
+
+### The five
+
+![The five: shot, C, K2, K3](qf-pitcard/scarab3/five.png)
+
+**Three are false edge pieces, shown by the shots. Two look the same, but no shot is kept there.**
+
+| Place | Light of the lost px, C / K3 / sharp shot, DN | What it is |
+| --- | --- | --- |
+| 3786,2437 | 5,889 / 1,872 / 1,806 | A false bar beside the glint. The glint itself is whole only in K3 |
+| 2658,3344 | 4,861 / 1,466 / 1,213 | False bars in a green glint |
+| 3512,3254 | 4,299 / 1,928 / 692 | A frayed edge. Some of it is left in K3 |
+| 3162,3633 | 3,892 / 950 / no shot | ARGUED: a comb at a ridge's edge |
+| 3560,5666 | 3,939 / 1,137 / no shot | ARGUED: the torn end of a green glint |
+
+My rule asked for a peak in any shot within 12 of the sharp one. That does not decide it: the glint
+beside, out of focus, spreads over the same px in those shots and is brighter than C. The sharp shot
+decides.
+
+The one glint of K2 that K3 loses, 3741,2198, is also a false half: the sharp shot has 131 DN there, K2
+3,388 and K3 164.
+
+### What limit 3 adds
+
+**No like of the dragonfly's cyan wedge was found.** The limit changes 42,203 px in 94 places of 8 px or
+more. 82 of them have shots.
+
+| 82 places, K3 against K2 | Nearer | Even | Farther |
+| --- | --- | --- | --- |
+| By the shot sharpest at the place | 61 | 17 | 4 |
+| By the shot chosen from the ring round it | 57 | 16 | 9 |
+| Must fail, by the sharpest shot: the change doubled | 21 | 9 | 52 |
+
+- Farther by both: 2818,1820 (147 to 169 DN, the shot 108) and 3749,2007 (by 1 DN). By eye neither shows
+  a false light.
+- Over 1.5 times both shots: none. That count can hardly fail, so it is weak evidence.
+- Looked at: 38 places inside the windows (2 suspects, the 12 largest gains, 6 over their shot, 18 by
+  lot) and 11 outside, by eye alone. No false light and no new tear at any. At 3912,2218 the shot was
+  out of focus and judges nothing.
+- K3 against C, 22 places more, the largest gains over the shot among them: no false light.
+
+![Shot, C, K2, K3 at three places](qf-pitcard/scarab3/limit-3-gains.png)
+
+### Ground and legs
+
+- Limit 3 against 2: no px moves by over 1 DN where the blurred green is under 16 DN (39.3 million px),
+  and no changed place lies on the legs. The ghost of the leg does not come back.
+- K3 against C on the ground: the mean moves by 0.001 DN. At the owner's exposure no px moves by over 2
+  of 255; at two stops more, 223 of 20.2 million do.
+- In the dark px K3 is over C by 10 DN or more at 12 places, 112 px, on or beside the legs. The largest,
+  128 DN, is at 1853,7988. By eye the ones looked at are faint points that C holds weaker. K2 has the
+  same, so the limit is not the cause. UNVERIFIED: no shot is kept there. They are hardly seen at his
+  exposure.
+
+![Legs: C, K2, K3 at his exposure, then two stops up](qf-pitcard/scarab3/legs.png)
+
+### Blind
+
+His own settings, 90 px at 3x, the sharpest shot beside, sides by lot, both sets mixed. The answers were
+hashed before the key was opened (c428d5a9381d...).
+
+| | K3 nearer to the shot | Alike | Farther |
+| --- | --- | --- | --- |
+| K2 against K3, 28 places: 8 largest, 20 by lot | 16 | 12 | **0** |
+| C against K3, 28 places: 8 largest, 20 by lot | 24 | 4 | **0** |
+
+All six checks came out right: four pairs repeated with sides swapped, two of one picture twice. At one
+place marked alike, 4325,4227, the shot was out of focus and could not judge.
+
+### At his Web size
+
+At 2,546 px, K3 differs from C by over 20 of 255 at 21,427 of 4.3 million px, half a percent. K3 differs
+from K2 at 423. Ten places were looked at 4x: torn points are a little brighter and cleaner, no more.
+The case for the limit is the full-size picture.
+
+### What stays, and the limits of this part
+
+- Not cured: 42 torn glints, among them 2971,3034; small glints at 3337,4389; a yellow stain at
+  2387,4061, less than before; fine combs of lines beside some glints, as at 2204,3407.
+- Outside the windows there is no shot. Eleven changed places there, two of the five and the points on
+  the legs are judged by form alone.
+- The blind look was made by one reader who knows the kinds of fault.
+- His settings are his Develop recipe, without later hand work. The Web copy was made as a TIFF without
+  HDR; his real export is an HDR AVIF. UNVERIFIED there.
+- The limit stays for this one photograph. The dragonfly keeps 2 (section 11).

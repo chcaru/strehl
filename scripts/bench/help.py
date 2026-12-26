@@ -409,8 +409,15 @@ def _by_hand(name):
 # Calls for a photograph whose history is kept. That is off for everybody else, so the one screen does not name
 # them. name: (its file here, what people type who do not know the call)
 HISTORY = {
+    'undo': ('history', 'take back, revert, reverse, go back, restore, wrong step, mistake, drop a try, redo, bring back, agent did '
+                        'yesterday, nothing of mine, undo a step, take off the layer'),
+    'keep': ('history', 'save, name, version, snapshot, bookmark, protect, hold, lock, leave alone, do not touch, forbid, limit, '
+                        'come back to this, hold this place, hold a place, nobody may touch'),
+    'marks_of': ('history', 'marks, marked, what was done to the light, declared, honest, drawn or real, is it real, debts, owed, not '
+                            'timed, what does it owe, disclose, credit line, label a picture, caption'),
     'layer': ('history', 'effect, own light, own array, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, '
-                         'glow, background, dodge, burn, brush, even light, only this part, blend, mask, layer'),
+                         'glow, background, dodge, burn, brush, even light, only this part, blend, mask, layer, own code, own function, '
+                         'two lights mixed, mix two captures, crossed polariser, second pass'),
     'merged_again': ('history', 'merged again, merged the photograph again, merge again in its place, rendered again, new '
                                 'master, the history is refused, not the file that this history was written for')}
 
@@ -426,7 +433,7 @@ def _of_history(name):
 def _history_page(name):
     head, text = _of_history(name)
     first, _, rest = text.partition('\n\n')
-    return '\n'.join([head, '', *_wrap(first, 98), *(['', rest] if rest else []), '',
+    return '\n'.join([*_wrap(head, 98, '', ' ' * (len(name) + 1)), '', *_wrap(first, 98), *(['', rest] if rest else []), '',
                       *_wrap(f'For a photograph whose history is kept: from bench.{HISTORY[name][0]} import {name}. S is what '
                              'stack(...) opened.', 98), *(['', *_by_hand(name)] if name in _planned() else [])])
 

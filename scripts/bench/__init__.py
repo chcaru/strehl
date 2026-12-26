@@ -87,7 +87,8 @@ def _run(cmd, env, log, tell=None):
                     tell = tell(log)
     said = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
     if done:
-        raise RuntimeError(f'{cmd[1]} ended with {done}; {log} says:\n{said[-3000:]}')
+        from .pace import too_old
+        raise RuntimeError(f'{too_old(cmd[0], said)}{cmd[1]} ended with {done}; {log} says:\n{said[-3000:]}')
     return said
 
 
