@@ -35,9 +35,15 @@ get another word**, and only where the shots agree once the edge is left out.
 
 When the witness refuses a group, and a line that its shots read past the edge holds no light, the same
 witness runs once more on the picture without its outermost two (or four) photosites. If it then finds
-nothing, the border was the fault. If it still finds something, the shots moved. A line without light is
-64 samples in a row at or under the black level. A line that the sensor read has noise, however dark the
-scene.
+nothing, the border was the fault. If it still finds something, the shots moved.
+
+A line without light is 64 samples in a row, **all of one value** at or under the black level. The first
+form asked only for the level. The review showed why that is not enough: a dark ground may lie a little
+under the nominal black of 512. In noise drawn as the A7CR's (1.334 DN), a ground 1 DN under black was
+called "without light" in 40 of 40 groups, and one 0.75 DN under in 10 of 40. A group at the very limit
+could then get the false word and lose its retake. It was still rebuilt. A padded or a written border
+repeats one value, and in the same draws the longest run of one value was 13. The review advised this
+cure. **Nobody but its author has read the cure as built.**
 
 - A group that passes is not looked at. Nor is one whose border has light. Neither can change, nor cost
   more.
@@ -84,9 +90,9 @@ group.
 The one plane in the last row but one is the plane in which the moved patch cannot be seen: without the
 border main passes it.
 
-**The A7CR.** With light to the buffer's edge the second look never runs, and every number and word is
-main's. That its files have no line without light is the review's reading. It was not measured here on a
-real file.
+**The A7CR.** With light to the buffer's edge every number and word is main's. The first form of this
+record said that the second look never runs on that camera. That was too strong, see above. Where a real
+ground of it lies against the black level is UNVERIFIED: no real file was opened.
 
 **The advice to retake** was not run through a capture. The test `a_dark_border_is_not_called_motion`
 holds it: none for a border, one for a move behind a border, and the journal keeps the second look. Its

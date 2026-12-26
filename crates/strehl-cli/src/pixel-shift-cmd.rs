@@ -2270,17 +2270,19 @@ fn finish_measurement(
     (m, witness)
 }
 
-/// So many samples in a row at or under the black level make a line without
-/// light: a decoder pads its buffer with noughts, and a program may write a
-/// border of them, while a line that the sensor read has noise above the
-/// black level, however dark the scene. At even odds, one run in 2^64.
+/// So many samples in a row, all of one value at or under the black level,
+/// make a line without light: a decoder pads its buffer with noughts, and a
+/// program may write a border of one value, while a line that the sensor
+/// read has noise, however dark the scene. A dark ground may lie a little
+/// under the nominal black, so the level alone does not tell: in noise drawn
+/// as the A7CR's the longest run of one value was 13 (the review's draws).
 const NO_LIGHT_RUN: usize = 64;
 
 /// The witness of a refused group once more, a few photosites inside the
 /// picture on every side, so that no shot reads past the picture's edge:
 /// what the shots themselves disagree by. `None` when the witness refuses
 /// nothing, and when every line that the shots read past the edge has light
-/// (as on the A7CR), so no other group pays for it or can change by it.
+/// or noise, so no other group pays for it or can change by it.
 fn inside_dark_border(
     frames: [&strehl_raw::Frame; 4],
     noise: &strehl_core::noise::NoiseModel,
@@ -2326,17 +2328,19 @@ fn inside_dark_border(
 }
 
 /// Whether one of the `reach` lines past the picture's edge, on any side and
-/// in any shot, lies outside the buffer or holds [`NO_LIGHT_RUN`] samples
-/// without light in a row.
+/// in any shot, lies outside the buffer or holds [`NO_LIGHT_RUN`] samples of
+/// one value without light in a row.
 fn reads_no_light(frames: [&strehl_raw::Frame; 4], reach: usize) -> bool {
     let dark = |f: &strehl_raw::Frame, sites: &mut dyn Iterator<Item = (usize, usize)>| {
-        let mut run = 0;
+        let (mut run, mut last) = (0, None);
         for (x, y) in sites {
-            let v = f.data.get(y * f.stride + x);
+            let v = f.data.get(y * f.stride + x).copied();
             run = match v {
-                Some(v) if f32::from(*v) > f.levels.black => 0,
-                _ => run + 1,
+                Some(v) if f32::from(v) > f.levels.black => 0,
+                _ if run > 0 && v == last => run + 1,
+                _ => 1,
             };
+            last = v;
             if run >= NO_LIGHT_RUN {
                 return true;
             }
@@ -5232,6 +5236,47 @@ pub(crate) mod tests {
             [&night[0], &night[1], &night[2], &night[3]],
             2
         ));
+    }
+
+    /// A ground that the sensor read may lie a little under the nominal
+    /// black, with noise: that is no dead border, and the witness's words and
+    /// its advice stay. The same border with one value everywhere is one.
+    #[test]
+    fn noise_a_little_under_black_is_no_dead_border() {
+        let mut seed = 0x2545_F491_4F6C_DD1Du64;
+        let mut uniform = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            ((seed >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        };
+        for noisy in [true, false] {
+            let shifts = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+            let mut frames = exposed_group(shifts, 1.0, None);
+            for f in &mut frames {
+                let (a, stride) = (f.active, f.stride);
+                for (i, v) in f.data.iter_mut().enumerate() {
+                    let (x, y) = (i % stride, i / stride);
+                    let inside =
+                        (a.x..a.x + a.width).contains(&x) && (a.y..a.y + a.height).contains(&y);
+                    if inside {
+                        continue;
+                    }
+                    // The A7CR's read noise at ISO 100, 1 DN under black.
+                    let n =
+                        (-2.0 * uniform().ln()).sqrt() * (std::f64::consts::TAU * uniform()).cos();
+                    *v = (511.0 + if noisy { 1.334 * n } else { 0.0 }).round() as u16;
+                }
+            }
+            let m = measure(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                &synthetic_noise(),
+            );
+            let (reason, retake) = demotion(&m, ResidualMode::Compensate).expect("refused");
+            assert_eq!(m.witness.unwrap().inside.is_none(), noisy);
+            assert_eq!(reason != DARK_BORDER, noisy, "{reason}");
+            assert_eq!(retake, noisy);
+        }
     }
 
     /// A retake is suggested only for a fault of the exposures, never for a
