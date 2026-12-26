@@ -123,7 +123,7 @@ fn a_rule_is_refused_before_any_plane_is_read() {
         (with(&["--on", "processor"]), "the processor cannot"),
         (with(&["--on", "both"]), "the processor cannot"),
         (with(&["--without", "clamp"]), "no such clamp"),
-        (with(&["--finish"]), "not carried on"),
+        (with(&["--finish"]), "finish(w, light=a)"),
         (with(&["--leave-out", "corner"]), "--leave-out"),
         (with(&["--placebo", "0"]), "shows every plane as itself"),
         (with(&["--placebo", "10"]), "shows every plane as itself"),

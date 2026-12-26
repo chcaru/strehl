@@ -156,12 +156,12 @@ pub fn compile(source: &str) -> Result<(Vec<u32>, usize), String> {
 
 /// [`compile`] for a text from outside: an index of its own past the end of a
 /// table lands inside it.
-pub(crate) fn compile_restricted(source: &str) -> Result<(Vec<u32>, usize), String> {
+pub(crate) fn compile_restricted(module: &naga::Module) -> Result<(Vec<u32>, usize), String> {
     let restrict = BoundsCheckPolicies {
         index: BoundsCheckPolicy::Restrict,
         ..Default::default()
     };
-    compile_with(source, restrict)
+    compile_module(module, restrict)
 }
 
 fn compile_with(
@@ -169,8 +169,15 @@ fn compile_with(
     bounds_check_policies: BoundsCheckPolicies,
 ) -> Result<(Vec<u32>, usize), String> {
     let module = naga::front::wgsl::parse_str(source).map_err(|e| e.emit_to_string(source))?;
+    compile_module(&module, bounds_check_policies)
+}
+
+fn compile_module(
+    module: &naga::Module,
+    bounds_check_policies: BoundsCheckPolicies,
+) -> Result<(Vec<u32>, usize), String> {
     let info = Validator::new(ValidationFlags::all(), Capabilities::FLOAT64)
-        .validate(&module)
+        .validate(module)
         .map_err(|e| format!("shader validation: {e:?}"))?;
     let options = spv::Options {
         lang_version: (1, 0),
@@ -182,7 +189,7 @@ fn compile_with(
         bounds_check_policies,
         ..Default::default()
     };
-    let words = spv::write_vec(&module, &info, &options, None)
+    let words = spv::write_vec(module, &info, &options, None)
         .map_err(|e| format!("SPIR-V emission: {e:?}"))?;
     decorate(&words)
 }
