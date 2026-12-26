@@ -712,17 +712,20 @@ fn fit_level(
             // would make the fit, and so the render, differ run to run.
             .collect::<Vec<_>>()
             .into_iter()
-            .fold(([[0.0f64; 8]; 8], [0.0f64; 8], 0.0, 0.0), |mut a, b| {
-                for p in 0..8 {
-                    a.1[p] += b.1[p];
-                    for q in 0..8 {
-                        a.0[p][q] += b.0[p][q];
+            .fold(
+                ([[0.0f64; 8]; 8], [0.0f64; 8], 0.0, 0.0),
+                |mut a, b| {
+                    for p in 0..8 {
+                        a.1[p] += b.1[p];
+                        for q in 0..8 {
+                            a.0[p][q] += b.0[p][q];
+                        }
                     }
-                }
-                a.2 += b.2;
-                a.3 += b.3;
-                a
-            });
+                    a.2 += b.2;
+                    a.3 += b.3;
+                    a
+                },
+            );
         let mut m = ata;
         for p in 0..np {
             for q in 0..p {

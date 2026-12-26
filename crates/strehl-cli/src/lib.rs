@@ -17,39 +17,12 @@ pub use image_out::COMPRESS_ENV as TIFF_COMPRESS_ENV;
 /// memory 7.4 -> 8.1 GB. It changes addresses, never arithmetic.
 pub type EngineAllocator = mimalloc::MiMalloc;
 pub const ENGINE_ALLOCATOR: EngineAllocator = mimalloc::MiMalloc;
-#[path = "demoted-members.rs"]
-mod demoted_members;
-#[path = "demoted-noise.rs"]
-mod demoted_noise;
-#[path = "exposure-ratio.rs"]
-pub mod exposure_ratio;
-#[path = "filled-sites.rs"]
-pub mod filled_sites;
 #[path = "focus-pass.rs"]
 pub mod focus_pass;
-#[path = "follow-cmd.rs"]
-mod follow_cmd;
-#[path = "follow-smear.rs"]
-pub mod follow_smear;
-#[path = "guide-tone.rs"]
-mod guide_tone;
-#[path = "highlight-fusion.rs"]
-mod highlight_fusion;
-#[path = "hot-sites.rs"]
-pub mod hot_sites;
 #[cfg(feature = "research-lens-warp")]
 #[path = "lens-research.rs"]
 mod lens_research;
-#[path = "light-check.rs"]
-pub mod light_check;
-#[path = "measured-assembly.rs"]
-pub mod measured_assembly;
 mod merge_cmd;
-#[path = "pixel-shift-cmd.rs"]
-pub mod pixel_shift_cmd;
-pub mod recipe;
-#[path = "recipe-run.rs"]
-pub mod recipe_run;
 #[cfg(feature = "multi-stack")]
 #[path = "session-align.rs"]
 pub mod session_align;
@@ -59,19 +32,19 @@ pub mod session_cache;
 #[cfg(feature = "multi-stack")]
 #[path = "session-cmd.rs"]
 mod session_cmd;
-#[path = "session-discover.rs"]
-pub mod session_discover;
 #[cfg(feature = "multi-stack")]
 #[path = "session-focus.rs"]
 pub mod session_focus;
+#[path = "session-input.rs"]
+pub mod session_input;
+#[path = "session-discover.rs"]
+pub mod session_discover;
 #[cfg(feature = "multi-stack")]
 #[path = "session-frame-photometry.rs"]
 pub mod session_frame_photometry;
 #[cfg(feature = "multi-stack")]
 #[path = "session-geometry-check.rs"]
 pub mod session_geometry_check;
-#[path = "session-input.rs"]
-pub mod session_input;
 #[cfg(feature = "multi-stack")]
 #[path = "session-lighting-fusion.rs"]
 pub mod session_lighting_fusion;
@@ -92,8 +65,35 @@ pub mod session_reconstruction_sampling;
 mod session_reproducibility;
 #[path = "session-sampling.rs"]
 pub mod session_sampling;
+#[path = "follow-cmd.rs"]
+mod follow_cmd;
+#[path = "follow-smear.rs"]
+pub mod follow_smear;
+#[path = "exposure-ratio.rs"]
+pub mod exposure_ratio;
+#[path = "filled-sites.rs"]
+pub mod filled_sites;
 #[path = "site-hits.rs"]
 pub mod site_hits;
+#[path = "highlight-fusion.rs"]
+mod highlight_fusion;
+#[path = "light-check.rs"]
+pub mod light_check;
+#[path = "demoted-members.rs"]
+mod demoted_members;
+#[path = "demoted-noise.rs"]
+mod demoted_noise;
+#[path = "guide-tone.rs"]
+mod guide_tone;
+#[path = "measured-assembly.rs"]
+pub mod measured_assembly;
+#[path = "hot-sites.rs"]
+pub mod hot_sites;
+#[path = "pixel-shift-cmd.rs"]
+pub mod pixel_shift_cmd;
+pub mod recipe;
+#[path = "recipe-run.rs"]
+pub mod recipe_run;
 #[path = "sony-focus-cmd.rs"]
 mod sony_focus_cmd;
 #[path = "sony-focus-report.rs"]

@@ -1546,18 +1546,10 @@ fn write_fused(
     let planes = [r, g1, g2, b];
     let writer_domain = PyramidDomain::cropped(
         domain.full,
-        CropRect {
-            x: domain.x,
-            y: domain.y,
-            width: domain.width,
-            height: domain.height,
-        },
+        CropRect { x: domain.x, y: domain.y, width: domain.width, height: domain.height },
     )?;
     super::write_merged_observed_with_reconstruction(
-        Merged::Bands {
-            domain: writer_domain,
-            planes: &planes,
-        },
+        Merged::Bands { domain: writer_domain, planes: &planes },
         reference.levels,
         reference.wb,
         reference.matrix.as_ref(),
@@ -1774,7 +1766,8 @@ fn cached_alignment(
         // Another process may have published the same complete binding first.
         // Its file must pass every normal envelope check before it is accepted.
         let stored = crate::session_align::SessionAlignConfig {
-            memory_limit_bytes: stored_alignment_memory(&path).unwrap_or(config.memory_limit_bytes),
+            memory_limit_bytes: stored_alignment_memory(&path)
+                .unwrap_or(config.memory_limit_bytes),
             ..config.clone()
         };
         SessionAlignment::load(&path, session, identities, &stored, resampler)
@@ -1797,11 +1790,7 @@ fn detached_group(
     destination: &Path,
     config: &crate::session_align::SessionAlignConfig,
     resampler: Resampler,
-) -> Result<(
-    Value,
-    crate::session_lighting_fusion::GroupPlanes,
-    SamplingDomain,
-)> {
+) -> Result<(Value, crate::session_lighting_fusion::GroupPlanes, SamplingDomain)> {
     let declared = &session.passes[pass];
     let spec = crate::session_input::SessionSpec {
         passes: vec![crate::session_input::PassSpec {
@@ -1815,11 +1804,7 @@ fn detached_group(
     let sub_identities = identities[declared.global_range.clone()].to_vec();
     ensure!(
         sub.frames.len() == sub_identities.len()
-            && sub
-                .frames
-                .iter()
-                .zip(&sub_identities)
-                .all(|(f, i)| f.path == i.path),
+            && sub.frames.iter().zip(&sub_identities).all(|(f, i)| f.path == i.path),
         "detached pass '{}' changed since the session was hashed",
         declared.name
     );
@@ -1831,11 +1816,7 @@ fn detached_group(
         "its frames could not be aligned to each other"
     );
     let first = cache.load_or_decode(&sub.frames[0], &sub_identities[0])?;
-    let calibrations = vec![calibration(
-        &first,
-        &metadata[0],
-        config.memory_limit_bytes / 8,
-    )?];
+    let calibrations = vec![calibration(&first, &metadata[0], config.memory_limit_bytes / 8)?];
     let domain = domain(&sub, &alignment, &calibrations)?;
     let frame_gains: Vec<f32> = (0..sub.len())
         .map(|k| {
