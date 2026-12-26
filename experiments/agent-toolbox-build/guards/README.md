@@ -34,6 +34,11 @@ Two questions of the brief, answered:
   the scratch folder. And the history's program was started with the caller's own environment.
 - **Could a call write or delete outside `BENCH_STORE`?** Yes: see holes 1 to 5, and 17.
 
+MEASURED with the real engine on the made stack: two fills, an export and the examples of thirteen pages.
+Afterwards all 67 files of the shots had the same bytes and the same time of change, and the caller's
+`LOCALAPPDATA` was empty. So small a stack is kept whole, so both fills got one window there: that two places
+stay apart was shown with the made-up engine alone.
+
 ## The holes, each with its test
 
 The worst first. "Test" is the method in `scripts/test-bench-guards.py`, without `test_`.

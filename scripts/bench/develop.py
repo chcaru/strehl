@@ -46,8 +46,8 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         - name= keeps a picture under that name; the same name again means the new one, and there is no undo. A name
           that another author keeps is refused.
         - out= writes a new file, whole or not at all. An old file is never written over, and no file goes into a
-          folder that holds a master, into a capture, or into what Strehl's desktop keeps. A program that is ended by
-          force leaves a folder .part-... beside the place: delete it.
+          folder that holds a master, of this photograph or of another, nor into a capture or what Strehl's desktop
+          keeps. A program that is ended by force leaves a folder .part-... beside the place: delete it.
     Group: Change the picture
     Asked as: export, write, save, file, tiff, jpeg, png, avif, hdr, print, sliders, brightness, brighter, darker, far
         too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
