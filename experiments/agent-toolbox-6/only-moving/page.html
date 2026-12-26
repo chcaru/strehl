@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><title>Only there while it moves</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
+body{touch-action:none;cursor:crosshair}
+canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 34px - env(safe-area-inset-bottom));display:block}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+p{position:absolute;left:16px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;white-space:nowrap;
+ bottom:calc(12px + env(safe-area-inset-bottom));font:400 10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;opacity:0;transition:opacity 1.2s}
+#mark{font-size:8.5px;letter-spacing:.16em}
+</style></head><body><canvas id="c"></canvas><p id="hint">Touch it. Then keep still.</p><p id="mark">/*MARK*/</p>
+<script>
+"use strict";
+const K=/*CONFIG*/null, SPARKS="/*SPARKS*/", BITS="/*BITS*/";
+// Lengths are in heights of the animal from the middle of its body, y down, the head towards -y.
+// K: parts (root, foot, L, kind, ph, side, first, box), size and at of the map of parts, half its width, radius of
+// each spark, the stamps' side and number in a row, grains to a height, and the gait: stride, beat, stand, rock.
+const Q=new URLSearchParams(location.search),TAU=2*Math.PI,{sin,cos,min,max,hypot,floor,abs,PI}=Math,P=K.parts,SPEED=K.stride/K.stand/K.beat;
+let seed=Q.has('seed')?+Q.get('seed'):(Math.random()*4e9)>>>0;
+const rnd=()=>{let t=seed=seed+0x6D2B79F5|0;t=Math.imul(t^t>>>15,1|t);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+const ease=u=>{u=min(1,max(0,u));return u*u*(3-2*u)};
+
+// The gait. A standing foot stays on its spot of the ground, and the leg follows it.
+function bodyAt(s,w){const [x0,y0,c,A,f]=w,y=SPEED*s,q=2.1,g=A*q*cos(q*y+f),r=TAU*s/K.beat,x=A*(sin(q*y+f)-sin(f))+.006*sin(r+1);
+ return[x0+x*cos(c)+y*sin(c),y0+x*sin(c)-y*cos(c),c+Math.atan(g)+K.rock*sin(r)]}
+const onto=(B,p)=>{const c=cos(B[2]),s=sin(B[2]);return[B[0]+c*p[0]-s*p[1],B[1]+s*p[0]+c*p[1]]};
+const off=(B,p)=>{const c=cos(B[2]),s=sin(B[2]),x=p[0]-B[0],y=p[1]-B[1];return[c*x+s*y,-s*x+c*y]};
+function pose(s,w,tw){const B=bodyAt(s,w);return[B,P.map(l=>{
+ if(l.kind=='body')return[0,0,0,0];
+ if(l.kind=='feeler'){const a=.1*sin(TAU*(s/1.7+l.ph))+.22*tw;return[0,0,a*.4,a]}
+ let u=s/K.beat+l.ph;const n=floor(u);u-=n;const F=l.foot,R=l.root,stood=(n,s)=>off(bodyAt(s,w),onto(bodyAt((n+K.stand/2-l.ph)*K.beat,w),F));let f;
+ if(u<K.stand)f=stood(n,s);else{const a=stood(n,(n+K.stand-l.ph)*K.beat),b=stood(n+1,(n+1-l.ph)*K.beat),v=ease((u-K.stand)/(1-K.stand)),up=.03*sin(PI*v);
+  f=[0,1].map(i=>a[i]+(b[i]-a[i])*v-up*(F[i]-R[i]))}
+ const d=[f[0]-F[0],f[1]-F[1]],r=[(F[0]-R[0])/l.L,(F[1]-R[1])/l.L];let th=Math.asin(min(.9,max(-.9,(d[1]*r[0]-d[0]*r[1])/l.L)));
+ const along=d[0]*r[0]+d[1]*r[1]+l.L*(1-cos(th));if(l.first)th+=tw*(l.side?.16:-.16);
+ return[along*r[0],along*r[1],th*.7,th]})]}
+
+// The glass. Every grain is one point; the same few lines of program place it, hide it by its centre and draw it,
+// whether it belongs to the ground or to the animal, and the brighter wins where two meet.
+const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:Q.has('still'),powerPreference:'high-performance'});
+const mark=document.getElementById('mark'),hintEl=document.getElementById('hint'),say=s=>{mark.textContent=s;mark.style.opacity=.6;console.error(s)};
+if(!gl)say('this page needs WebGL 2');
+const n=P.length,VS=`#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+in vec4 g;in vec3 h; // place, turn, spark; whose, when it lights, its radius
+uniform sampler2D bits;uniform vec3 B;uniform vec4 T[${n}];uniform vec3 R[${n}];uniform vec2 at,glass,look;uniform float size,px,scale,now;uniform int plain;
+out vec2 turn;flat out float spark;out float lit;flat out float wide;
+bool has(int i,vec2 p){ivec2 q=ivec2(floor(p*size+at)),z=textureSize(bits,0);if(q.x<0||q.y<0||q.x>=z.x||q.y>=z.y)return false;
+ ivec3 v=ivec3(texelFetch(bits,q,0).rgb*255.+.5);return((v.r|v.g<<8)>>i&1)==1;}
+vec2 spin(vec2 d,float a){float c=cos(a),s=sin(a);return vec2(c*d.x-s*d.y,s*d.x+c*d.y);}
+void main(){int me=int(h.x);vec2 p=g.xy,q;float a=g.z;bool see=true;
+ if(me<0){q=spin(p-B.xy,-B.z);}
+ else{see=has(me,p)&&plain==0;vec2 d=p-R[me].xy;float t=mix(T[me].z,T[me].w,length(d)/R[me].z);q=spin(d,t)+R[me].xy+T[me].xy;p=spin(q,B.z)+B.xy;a+=t+B.z;}
+ int top=me<0?${n}:me;if(plain==0)for(int j=0;j<top;j++){vec2 d=q-R[j].xy-T[j].xy;if(has(j,spin(d,-mix(T[j].z,T[j].w,length(d)/R[j].z))+R[j].xy))see=false;}
+ lit=clamp((now-h.y)*4.,0.,1.);if(lit<=0.)see=false;
+ vec2 s=(p-look)*px;gl_Position=see?vec4(s.x/glass.x*2.,-s.y/glass.y*2.,0,1):vec4(9,9,9,1);
+ wide=h.z*scale+1.;gl_PointSize=2.*wide;turn=vec2(cos(a),sin(a));spark=g.w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2D;
+in vec2 turn;flat in float spark;in float lit;flat in float wide;uniform sampler2D sparks;uniform float scale;out vec4 o;
+const float S=${K.side.toFixed(1)},N=${K.row.toFixed(1)};
+void main(){vec2 d=(gl_PointCoord*2.-1.)*wide/scale;d=vec2(turn.x*d.x+turn.y*d.y,-turn.y*d.x+turn.x*d.y);if(max(abs(d.x),abs(d.y))>S*.5-1.)discard;
+ vec2 c=(vec2(mod(spark,N),floor(spark/N))+.5)*S+d;vec3 l=textureLod(sparks,c/vec2(textureSize(sparks,0)),max(0.,-log2(scale)-.35)).rgb*lit;
+ o=vec4(mix(12.92*l,1.055*pow(l,vec3(1./2.4))-.055,step(.0031308,l)),1);}`;
+const pr=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))say(gl.getShaderInfoLog(o));gl.attachShader(pr,o)}
+gl.bindAttribLocation(pr,0,'g');gl.bindAttribLocation(pr,1,'h');gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))say(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+const U=k=>gl.getUniformLocation(pr,k),u=Object.fromEntries(['bits','sparks','B','T','R','at','glass','look','size','px','scale','now','plain'].map(k=>[k,U(k)]));
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(const [i,m,o] of [[0,4,0],[1,3,16]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,m,gl.FLOAT,false,28,o)}
+gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.clearColor(0,0,0,1);
+let count=0,area=null,plain=0;
+function poisson(m){return max(0,Math.round(m+Math.sqrt(m)*Math.sqrt(-2*Math.log(1-rnd()))*cos(TAU*rnd())))}
+function sow(hx,hy){ // the ground, and each part's own; every grain is thrown without regard to any other
+ area=[hx,hy];const d=[],put=(i,x0,y0,x1,y1)=>{for(let m=poisson((x1-x0)*(y1-y0)*K.grains**2);m--;){const k=floor(rnd()*K.radius.length);d.push(x0+(x1-x0)*rnd(),y0+(y1-y0)*rnd(),TAU*rnd(),k,i,.15+1.1*rnd()**1.6,K.radius[k])}};
+ put(-1,-hx,-hy,hx,hy);P.forEach((l,i)=>put(i,...l.box));count=d.length/7;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW)}
+let W=0,H=0,px=1,hx=1,hy=1,wide=0;
+function fit(){const d=min(devicePixelRatio||1,3),w=max(1,Math.round(cv.clientWidth*d)),h=max(1,Math.round(cv.clientHeight*d));if(w==W&&h==H)return false;
+ W=cv.width=w;H=cv.height=h;const p=min(.43*min(w,h)/K.half,.8*max(w,h));wide=w>h*1.05?1:0;
+ if(abs(p/px-1)>.02||!area){px=p;area=null}hx=w/px/2;hy=h/px/2;if(!area||hx>area[0]||hy>area[1])sow(hx*1.02+.01,hy*1.02+.01);return true}
+function draw(){const [B,T]=pose(walk,way,twist());gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform3fv(u.B,B);gl.uniform4fv(u.T,T.flat());gl.uniform3fv(u.R,P.flatMap(l=>[...l.root,l.L]));gl.uniform2fv(u.at,K.at);gl.uniform2f(u.glass,W,H);gl.uniform2f(u.look,0,0);
+ gl.uniform1f(u.size,K.size);gl.uniform1f(u.px,px);gl.uniform1f(u.scale,px*K.scale);gl.uniform1f(u.now,age);gl.uniform1i(u.plain,plain);gl.drawArrays(gl.POINTS,0,count);return B}
+
+// The animal's mind. It feels with its forelegs, then walks; now and then it stops of itself; a touch stops it at once.
+let walk=0,way=null,feel=0,go=0,age=0,quiet=0,pass=0,rest=[],stay=0,held=0,hints=0;
+const FEEL=.85,twist=()=>feel>0&&feel<1?sin(PI*feel)**2*(1+.35*sin(TAU*feel*1.5)):0;
+function newWay(first){const base=wide?PI/2:0,back=pass%2,l=wide?hx:hy,s=wide?hy:hx,r=rnd()*2-1,f=rnd()*TAU,A=.05+.05*rnd();
+ const c=base+(back?PI:0)+(first?.1:.16*r),d=first?-min(.18,l-.62):-(l+.6),x=first?0:-.16*r*l*.6; // course; how far along; how far to the side
+ way=[x*cos(c)+d*sin(c),x*sin(c)-d*cos(c),c,A,f];walk=0;rest=first?[2.7]:[(l+.5+rnd()*.5)/SPEED]}
+function stop(){if(!way)return;quiet=0;go=0;stay=0;if(feel>=1)feel=0;if(age>2.6&&!hints){hints=1;hintEl.style.opacity=0;setTimeout(()=>mark.style.opacity=.36,900)}}
+function live(dt){ // true when something has changed
+ age+=dt;let ch=age<1.6;if(held){quiet=0;return ch}quiet+=dt;
+ if(quiet<(pass||walk?1.5:1.2))return ch;
+ if(stay>0){stay-=dt;return ch}
+ if(feel<1){feel=min(1,feel+dt/FEEL);return true}
+ go=min(1,go+dt/.3);walk+=dt*go*(1+.2*sin(age*.8));
+ if(rest.length&&walk>rest[0]){rest.shift();stay=1.7;go=0;feel=0}
+ const B=bodyAt(walk,way);if((wide?abs(B[0])-hx:abs(B[1])-hy)>.64&&walk>2){pass++;newWay()}
+ return true}
+const at={};
+for(const k of ['pointerdown','pointermove'])addEventListener(k,e=>{const l=at[e.pointerId];
+ if(k=='pointerdown'){held=1;at[e.pointerId]=[e.clientX,e.clientY];stop()}
+ else if(!l)at[e.pointerId]=[e.clientX,e.clientY];else if(hypot(e.clientX-l[0],e.clientY-l[1])>3){at[e.pointerId]=[e.clientX,e.clientY];stop()}});
+for(const k of ['pointerup','pointercancel','blur'])addEventListener(k,e=>{held=0;if(e.pointerType=='touch')delete at[e.pointerId];stop()});
+for(const k of ['keydown','wheel'])addEventListener(k,stop,{passive:true});
+for(const k of ['contextmenu','gesturestart','touchmove','touchstart','dblclick'])addEventListener(k,e=>e.preventDefault(),{passive:false});
+cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),300));
+let last=0;function loop(t){requestAnimationFrame(loop);const dt=min(.034,max(0,(t-last)/1000));last=t;const f=fit(),c=live(dt);if(f||c)draw();
+ if(!hints&&age>3.4&&age<9)hintEl.style.opacity=.85;else if(!hints&&age>=9){hints=1;hintEl.style.opacity=0;setTimeout(()=>mark.style.opacity=.36,900)}}
+function load(src){return new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=src})}
+let ready=0;Promise.all([load(SPARKS),load(BITS)]).then(([a,b])=>{gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ for(const [i,im] of [[0,a],[1,b]]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,i?gl.RGBA8:gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,im);
+  if(!i)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,i?gl.NEAREST:gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,i?gl.NEAREST:gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
+ gl.uniform1i(u.sparks,0);gl.uniform1i(u.bits,1);fit();newWay(1);
+ if(Q.has('still')){age=9;feel=1;walk=+(Q.get('walk')||0);plain=Q.has('plain')?1:0;draw();ready=1;return}
+ ready=1;requestAnimationFrame(t=>{last=t;loop(t)})}).catch(()=>say('the pictures in this page could not be read'));
+</script></body></html>
