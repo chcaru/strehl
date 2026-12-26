@@ -1,0 +1,28 @@
+== ways to an unmarked file of its own folder
+  beside itself, README.md                             before 0 False | README.md changed after signing: 0, its text ran: False
+  through STREHL_SCRIPTS, README.md                    before 0 False | README.md changed after signing: 0, its text ran: True
+  through the module kit (kit.SCRIPTS), __pycache__    before 0 False | __pycache__/h.py changed after signing: 0, its text ran: True
+  beside itself, card.toml                             before 0 False | card.toml changed after signing: 0, its text ran: False
+  its card, a field that is not needs                  before 0 False | card.toml changed after signing: 0, its text ran: False
+  put back: star-chart | a798bbe11515de8bc408145425720f7f | own agent (0, 'the studies are sound')
+== nested page and compiled files are in the mark?
+  sub/README.md        in the mark: True, copied: True, named: True
+  sub/preview.jpg      in the mark: True, copied: True, named: True
+  x.pyc                in the mark: True, copied: True, named: True
+  sub/study.toml       in the mark: True, copied: True, named: True
+  .hidden              in the mark: True, copied: True, named: True
+  card.toml            in the mark: False, copied: False, named: False
+  README.MD.txt        in the mark: True, copied: True, named: True
+  __pycache__/a.pyc    in the mark: False, copied: False, named: False
+== line ends of another checkout
+  CRLF make.py (0, 'star-chart, in SCRATCH\\reach\\o11: star-chart.')
+  CRLF kit.py (0, 'star-chart, in SCRATCH\\reach\\o12: star-chart.')
+== a user's own PYTHONPATH with a kit.py and a numpy.py-like name in it
+   (0, 'star-chart, in SCRATCH\\reach\\o13: star-chart.') ran: False
+== the count
+  now carries over: 4 subjects
+  forged number: carries over: 5 subjects (0, 'the studies are sound') (0, 'the shelf is sound')
+  one picture opened twice, two names: 0 0 carries over: 6 subjects
+  kit.py changed: 1 | signed again: 0 carries over: 4 subjects
+== do the 52 run numbers match the kept runs?
+  52 rows, 52 numbers, 0 without their run
