@@ -745,6 +745,23 @@ class Guards(unittest.TestCase):
         self.assertFalse(still, 'the program went on')
         self.assertEqual(list(self.mine.iterdir()), [])
 
+    def test_a_study_removes_no_folder_that_it_did_not_make(self):
+        """Where the photograph lacks something nothing is made, and an empty folder that the caller had stays his."""
+        d, a = self.study(), self.master()
+        (d / 'make.py').write_text(STUDY.replace("kit.new(G, 'size", "kit.lacks('a second light')\nkit.new(G, 'size"), 'utf-8')
+        ST.trust(d, 'yes')
+        his = self.mine / 'his'
+        his.mkdir()
+        for out in (his, self.mine / 'new', None):
+            with self.subTest(out):
+                got = ST.run(d, {'master': a}, out)
+                self.assertEqual((got.made, got.lacks), (False, 'a second light'))
+        self.assertEqual([p.name for p in self.mine.rglob('*')], ['his'])
+        self.assertEqual(list((self.store / 'studies').iterdir()), [])
+        with mock.patch.object(ST, '_start', side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            ST.run(d, {'master': a}, his)
+        self.assertEqual([p.name for p in self.mine.rglob('*')], ['his'])
+
     def test_no_row_of_a_study_is_lost(self):
         d, wait = self.study(), threading.Barrier(6)
 
