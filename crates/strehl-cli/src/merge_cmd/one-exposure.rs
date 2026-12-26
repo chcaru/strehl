@@ -1,4 +1,4 @@
-//! `STREHL_PYRAMID_ONE_EXPOSURE=on` or `bounded`: the fold holds every plane's detail against
+//! `STREHL_PYRAMID_ONE_EXPOSURE=on` or `untied`: the fold holds every plane's detail against
 //! the long exposure's noise (`strehl_core::pyramid::OneExposure`), as a render
 //! asks for it. An experiment, off by default. Here: which renders are refused,
 //! and what goes into the fold's configuration.
@@ -55,26 +55,19 @@ pub(super) fn without_the_rule(edge: Option<&str>, rule: bool) -> Option<String>
 /// so that what it measures, and what is kept of it, stays today's.
 pub(super) fn for_pass(cfg: MergeConfig, noise: &NoiseModel, preview: bool) -> MergeConfig {
     let form = one_exposure_default().filter(|_| !preview);
-    let on = form.is_some_and(|form| form != Form::Room);
     let edge = std::env::var(EDGE_ENV).ok();
-    if let Some(said) = without_the_rule(edge.as_deref(), on || preview) {
+    if let Some(said) = without_the_rule(edge.as_deref(), form.is_some() || preview) {
         eprintln!("one exposure    : {said}");
     }
-    if on {
+    if let Some(form) = form {
         eprintln!(
             "one exposure    : detail is held against the long exposure's noise{} ({ENV}, an \
              experiment)",
-            if form == Some(Form::Bounded) {
-                ", and bounded in filled light by what the finer sizes show"
+            if form == Form::Untied {
+                ", and strong planes do not tie"
             } else {
                 ""
             }
-        );
-    }
-    if form == Some(Form::Room) {
-        eprintln!(
-            "one exposure    : no rule, only more room under the weights' ceiling ({ENV}=room, an \
-             experiment)"
         );
     }
     MergeConfig {

@@ -11,7 +11,7 @@ import numpy as np
 
 old, new, *stacks = sys.argv[1:]
 LONG, COLOUR, ONE = {'STREHL_HIGHLIGHT_EDGE': 'long'}, {'STREHL_HIGHLIGHT_EDGE': 'colour'}, {'STREHL_PYRAMID_ONE_EXPOSURE': 'on'}
-ARMS = {'unset': {}, 'long': LONG, 'colour': COLOUR, 'one exposure': ONE, 'colour and one exposure': COLOUR | ONE, 'bounded': {'STREHL_PYRAMID_ONE_EXPOSURE': 'bounded'}, 'room': {'STREHL_PYRAMID_ONE_EXPOSURE': 'room'}}
+ARMS = {'unset': {}, 'long': LONG, 'colour': COLOUR, 'one exposure': ONE, 'colour and one exposure': COLOUR | ONE, 'untied': {'STREHL_PYRAMID_ONE_EXPOSURE': 'untied'}, 'colour and untied': COLOUR | {'STREHL_PYRAMID_ONE_EXPOSURE': 'untied'}}
 
 
 def render(program, stack, fold, switches={}):

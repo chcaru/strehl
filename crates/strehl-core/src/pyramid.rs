@@ -3847,7 +3847,7 @@ impl BandMerge {
         rayon::join(
             || luma_pyr.build_shown(luma, ws_luma, |levels| chain.keep_light(levels, on)),
             || {
-                let variance = match self.cfg.one_exposure.filter(OneExposure::rules) {
+                let variance = match self.cfg.one_exposure {
                     Some(rule) => parts.split(rule, luma, variance, &self.sizes, ws_var),
                     None => {
                         parts.clear();
@@ -4010,7 +4010,6 @@ impl BandMerge {
                     // general route below, in one sweep. See
                     // `fused_pooled_level`.
                     let reference = self.weight_reference(k);
-                    let bounded = self.cfg.one_exposure.is_some_and(|one| one.bounded());
                     let ensemble = (!self.zmax.is_empty()).then(|| EnsembleSums {
                         zmax: &mut self.zmax[k][..px],
                         zsum: &mut self.zsum[k][..px],
@@ -4047,7 +4046,6 @@ impl BandMerge {
                             levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
                             admission: self.cfg.admission,
                             reference,
-                            bounded,
                         },
                         sq,
                         vv,
@@ -6134,8 +6132,6 @@ struct FusedLevel {
     admission: AdmissionMode,
     /// [`SNR_REF`], or higher where the weights need room.
     reference: f32,
-    /// In filled light a size adds at most what the finer ones give.
-    bounded: bool,
 }
 
 /// One level's ensemble accumulators.
@@ -6190,25 +6186,12 @@ fn fused_pooled_level(
         None => sq[i],
         Some(more) => (sq[i] - ONE_EXPOSURE_TIMES * (s.beta * more[i].max(0.0))).max(0.0),
     };
-    // This size's own evidence, in units of the noise it is held against.
-    let own = |i: usize| {
-        let (v, full) = (vv[i], detail(i) / unit(vv[i]));
-        match more.map(|more| more[i]) {
-            Some(more) if s.bounded && !s.first && more > 0.0 => {
-                let (all, finer) = (v + more, s.ratio * ev_next[i]);
-                let held = full.min(finer.max(sq[i] / unit(all)));
-                let part = more / all;
-                (1.0 - part) * full + part * held
-            }
-            _ => full,
-        }
-    };
     let one = |i: usize, ev: &mut f32, w: &mut f32| {
-        let v = vv[i];
+        let (v, e) = (vv[i], detail(i));
         *ev = if s.first {
-            own(i)
+            e / unit(v)
         } else {
-            s.ratio * ev_next[i] + own(i)
+            s.ratio * ev_next[i] + e / unit(v)
         };
         let eff = unit(v) * *ev / s.levels;
         let floor = band_floor(s.gate, s.beta, v);
@@ -6251,7 +6234,7 @@ fn fused_pooled_level(
                     let i = c * CHUNK + j;
                     one(i, &mut evc[j], &mut wc[j]);
                     let e = sq[i];
-                    let z = own(i);
+                    let z = detail(i) / (s.beta * vv[i].max(0.0)).max(unit_min);
                     zmc[j] = zmc[j].max(z);
                     zsc[j] += z;
                     lsc[j] += lv[i];

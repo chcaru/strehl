@@ -1630,7 +1630,7 @@ impl GpuFold {
         if let Some(on) = cfg.relative_evidence {
             layout.add_relative(on, cfg.gate);
         }
-        if cfg.one_exposure.is_some_and(|one| one.rules()) {
+        if cfg.one_exposure.is_some() {
             layout.more_lv = layout
                 .sizes
                 .iter()
@@ -1903,10 +1903,7 @@ impl GpuFold {
             ensemble,
             hull,
             site_lift: merge.site_lift(),
-            one_exposure: merge
-                .config()
-                .one_exposure
-                .filter(strehl_core::pyramid::OneExposure::rules),
+            one_exposure: merge.config().one_exposure,
             frame: 0,
             folded_frames: 0,
             pending_reset: vec![true],
@@ -2613,12 +2610,7 @@ impl GpuFold {
             let flags = u32::from(k == 0)
                 | if self.ensemble { 2 } else { 0 }
                 | if sc.averaged { 4 } else { 0 }
-                | if parted.is_some() { 8 } else { 0 }
-                | if parted.is_some_and(|rule| rule.bounded()) {
-                    16
-                } else {
-                    0
-                };
+                | if parted.is_some() { 8 } else { 0 };
             let ens = if self.ensemble {
                 [l.zmax[k], l.zsum[k], l.lsum[k], l.esum[k]]
             } else {

@@ -30,7 +30,7 @@ def room():
 
 @contextlib.contextmanager
 def slot(what, need=14):
-    """One of the card's three slots, when this one ticket is among the three oldest. BATCH_TICKET: a ticket of a stopped run of this same job, to go on with in its place."""
+    """One of the card's three slots, when this one ticket is among the three oldest. BATCH_LONG: over five minutes, so not the third. BATCH_NEED: GB of memory to wait for, 14. BATCH_TICKET: a ticket of a stopped run of this same job, to go on with in its place."""
     root, got = pace.locks(), None
     queue = root / 'queue'
     old = os.environ.pop('BATCH_TICKET', '')
@@ -43,7 +43,7 @@ def slot(what, need=14):
     try:
         while not got:
             if pace.turns(queue)[:3].count(ticket.name) and not (root / 'quiet.flag').exists() and room() >= need:
-                for n in ('gpu.lock', 'gpu2.lock', 'gpu3.lock'):
+                for n in ('gpu.lock', 'gpu2.lock', 'gpu3.lock')[:2 if os.environ.get('BATCH_LONG') else 3]:
                     lock, ready = root / n, root / ('.%s-%d' % (pace.lane(), os.getpid()))
                     text = '%s %s pid %d %s\n%s\n' % (pace.lane(), what, os.getpid(), time.strftime('%Y-%m-%d %H:%M:%S'), pace.born())
                     if lock.exists():
@@ -68,7 +68,7 @@ name, out, jobs, *many = sys.argv[1:]
 lines = [x for x in pathlib.Path(jobs).read_text(encoding='utf-8').splitlines() if x.strip()]
 if not lines:
     sys.exit()
-with slot(name):
+with slot(name, int(os.environ.get('BATCH_NEED', 14))):
     running = []
     for line in lines + [None] * int((many or [2])[0]):
         while running and (line is None or len(running) == int((many or [2])[0])):

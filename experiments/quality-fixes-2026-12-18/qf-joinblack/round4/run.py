@@ -1,5 +1,5 @@
 """Runs a script of `qf-glintrule` on round 4's arms.
-    python -B run.py arms [subject ...]     every arm by the new program on the card, `bounded` and `room` on the processor too; off and `on` against the older program's arrays (must be 0), and must-differ
+    python -B run.py arms [subject ...]     every arm that the last program knows, on the card, `untied` on the processor too; off and `on` against the older program's arrays and `untied` against the reviewer's (must be 0), and must-differ. `bounded` and `room` came from the commit 40f743b20 and are gone
     python -B run.py develop|table|veils|lost|noise3 <subject>"""
 import os
 import pathlib
@@ -43,16 +43,22 @@ if what == 'arms':
                 os.link(f, to)
         with render.held('round4-' + name, 14):
             for a, (whose, sets) in ARMS[name].items():
-                v, told = finish(name, whose[name], sets, on='card')
-                np.save(OUT / name / (slug(a) + '.npy'), v)
                 if a.startswith(('bounded', 'room')):
+                    continue
+                v, told = finish(name, whose[name], sets, on='card')
+                to = OUT / name / (slug(a) + '.npy')
+                if a.startswith('untied'):
+                    to.unlink(missing_ok=True)                                  # never into a file that somebody linked
+                    np.save(to, v)
+                    t = np.load(THEIRS / name / (slug(a).replace('untied', 'roomy') + '.npy'), mmap_mode='r')
+                    print(name, a, "against the reviewer's arm: %d of %d values differ" % ((v != t).sum(), v.size), flush=True)
                     c, _ = finish(name, whose[name], sets, tag='processor')
                     print(name, a, 'card against processor: %d of %d values differ' % ((c != v).sum(), v.size), flush=True)
                 old = OLD / name / (slug(a) + '.npy')
                 if old.exists():
                     t = np.load(old)
                     print(name, a, 'against the program before round 4: %d of %d values differ' % ((v != t).sum(), t.size), flush=True)
-        for a, b in (('bounded', 'rule'), ('bounded, no layer', 'rule, no layer'), ('room', 'today'), ('rule', 'today')):
+        for a, b in (('untied', 'rule'), ('untied, no layer', 'rule, no layer'), ('untied', 'bounded'), ('rule', 'today')):
             print(name, 'must differ:', a, 'against', b, (arm(name, a) != arm(name, b)).sum(), flush=True)
 elif what == 'develop':
     run('places.py', 'develop', args[0])

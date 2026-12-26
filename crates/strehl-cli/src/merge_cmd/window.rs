@@ -1473,9 +1473,8 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         kept.camera = Some(camera.clone());
     }
     let edge = head["switches"][crate::highlight_fusion::edge::EDGE_ENV].as_str();
-    let rules =
-        one_exposure.is_some_and(|form| form != strehl_core::pyramid::OneExposureForm::Room);
-    if let Some(said) = one_exposure::without_the_rule(edge, rules || args.light.is_some()) {
+    let rule = one_exposure.is_some() || args.light.is_some();
+    if let Some(said) = one_exposure::without_the_rule(edge, rule) {
         eprintln!("{said}");
     }
     if let Some(form) = one_exposure {
