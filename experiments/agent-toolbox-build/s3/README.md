@@ -288,15 +288,15 @@ beside the page; that is not mended here.
 
 ### Checks after these mends
 
-MEASURED, on the head that holds main's `44cb57f46` and these mends, slice 2 not in it:
+MEASURED, on the head that holds main's `0ae8cc8cd` and these mends, slice 2 not in it:
 
 | Check | Result |
 | --- | --- |
-| strehl-cli, library | 868 passed, 0 failed |
-| strehl-gpu, library and fifteen test programs on the card, one at a time | 72 passed, 0 failed; five of them are `tests/rule.rs`. They ran one merge earlier (main's `9429f3160`); the programs of this head are the same files byte for byte |
-| The bench's suites with the program | `test-bench-p1` 50, `-replay` 18, `-rule` 9, `-m1` 43 (1 skipped), `-finish` 14 (1), `-measure` 27, `-lost` 17, `-guards` 64, `test-studies` 55 (1), `test-bench` 24: all passed |
-| `test-shelf`, `test-bench-compose`, `test-help.py Pages` without it | 64, 67 (3 skipped) and 23 passed |
-| `off.py` against main's program of `e9fb5bd77`, no rule: the made stack (whole render, fill, fold and finish, card and processor), and the beetle's, scarab's and dragonfly's windows (fold, both, with the haze switch and without) | the same bytes; each control another |
+| strehl-cli, library | 873 passed, 0 failed |
+| strehl-gpu, library and fifteen test programs on the card, one at a time | 74 passed, 0 failed; six of them are `tests/rule.rs` |
+| The bench's suites with the program | `test-bench-p1` 68, `-replay` 18, `-rule` 9, `-m1` 43 (1 skipped), `-finish` 14 (1 skipped), the whole `test-help.py` 62: all passed |
+| The suites without it | `test-bench` 27, `-guards` 64, `-compose` 67 (3 skipped), `-measure` 27, `-lost` 19, `test-shelf` 65, `test-studies` 55 (1 skipped), `test-help.py Pages` 26: all passed |
+| `off.py` against main's program of `0ae8cc8cd`, no rule: the made stack (whole render, fill, fold and finish, card and processor), and the beetle's, scarab's and dragonfly's windows (fold, both, with the haze switch and without) | the same bytes; each control another |
 
 The test of the mark was run with one part taken out at a time: `develop` that does not write it,
 `finish` that does not know it, the master's record left behind. Each fails. The test of the trial's
@@ -308,3 +308,19 @@ there is no callback of a strip to lose. Where the 0.25 s of one look end just a
 empties the queue, that function now looks again, and no longer calls the card lost. The time of that
 second look is in the strip's own time, so it can make a strip look slow, never quick; three slow ones
 in a row stop a rule, and one does not.
+
+**A rule beside the join of exposures** (`STREHL_PYRAMID_ONE_EXPOSURE`, `on` and `untied`; MEASURED in
+`tests/rule.rs`, in one fold, in halves and in pieces). They work together, and nothing is refused. The
+join weighs the planes; `bounds` moves the last clamp of what came of that. A rule that admits every
+plane gives the bytes of the join alone, and one by an array gives the join's merge without a clamp,
+clamped by hand to the planes that the array names. Nobody has looked at a picture made with both.
+
+**A rule and the guard of the glint layer** (`STREHL_GLINT_LAYER_SPARE`) never meet in one fold, and
+that is refused in words (MEASURED). The guard is a part of the glint layer, which works on a window
+only on the way to the finished picture. Without `--finish` the program refuses the switch, and with it
+the rule. What a fold gave by a rule can go on to `finish` with the guard on: then the layer and its
+guard gather their planes anew, as they do for any other light that is handed in. That is by reading; it
+was not tried.
+
+**A turn on the card.** `fold` takes none by itself, with a rule or without. On a PC that several share
+the caller holds one, `with render.held('what'):`, which is main's `pace.turn`.
