@@ -1280,12 +1280,16 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
     def test_the_place_is_kept_when_the_pc_goes_quiet_at_that_moment(self):
         quiet, enter = self.locks / 'quiet.flag', pace.enter
 
+        over = threading.Timer(1, lambda: quiet.unlink())
+
         def late(*given):
-            quiet.touch()
+            if not over.is_alive() and not over.finished.is_set():
+                quiet.touch()
+                over.start()
             return enter(*given)
         with mock.patch.object(pace, 'enter', late):
-            said, got = self.wait_with(1, lambda t: 30)
-        self.assertEqual((got, self.tickets, self.lock.exists()), ([], 1, False), said)
+            said, got = self.wait_with(6, lambda t: 30)
+        self.assertEqual((len(got), self.tickets, self.lock.exists()), (1, 1, False), said)
 
     def test_a_shortage_that_is_over_is_forgotten(self):
         lock = self.locks / 'gpu.lock'
