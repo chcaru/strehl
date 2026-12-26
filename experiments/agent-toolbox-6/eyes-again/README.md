@@ -1,11 +1,12 @@
 # It has eyes again
 
-**What one sees.** Black, and one amber eye as wide as the telephone, every facet clean, blank as in all
-dead insects. A finger comes near, and a dark spot is there, looking at it. It does not glide: facets
-fill and empty one by one, and it grows narrow as it nears the rim. Then the view draws back, and there
-are two eyes, both on the finger, and a head comes up out of the dark. Lift the finger and it goes on
-looking at where the finger was. Left alone for three seconds, it follows somebody who walks past. Two
-fingers, or the wheel, come closer.
+**What one sees.** One amber eye as wide as the telephone, every facet clean, blank as in all dead
+insects, and round it a head that is only just out of the dark. A finger comes near, and a dark spot is
+there, looking at it. It does not glide: facets fill and empty one by one, and it grows narrow as it
+nears the rim. Then the view draws back, the head comes up into the light, and there are two eyes, both
+on the finger. Lift the finger and it goes on looking at where the finger was. Left alone for three
+seconds, it follows somebody who walks past. Two fingers, or the wheel, come closer: the close view
+holds on to the nearer eye, and goes back by itself after six seconds without a finger.
 
 **How it is made.** `python make.py --master m.tiff --places places.json --depth d.tiff --out folder`
 writes one page. The spot is what biologists call the pseudopupil: in a living eye with pale walls, the
@@ -17,11 +18,13 @@ the rows that can be seen (lock-in, from every clear place outwards) and carried
 asks each facet for the angle between its own direction and the finger. Within 3 degrees it is dark; at
 the border it is half full. Dust and shine on the eye stay lit, for they lie on top.
 
-**Captured and computed.** The picture is captured. The dark spot and the thin seams between facets are
-computed; the seams show only close up. Two things are chosen, not measured: the 3 degrees, and where a
-facet's sight goes: straight out of the dome. One liberty: from above, both eyes face away to the sides,
-and a true viewer over the head would meet few of these facets. So the finger's direction is counted
-from the way each eye's visible middle faces. When a finger is too far aside, the spot waits at the rim.
+**Captured and computed.** The picture is captured. The dark spot is computed, and so are the thin seams
+between facets, which show only close up; the line on the page names the spot alone. At the start the
+head has a twentieth of its light at most. Two things are chosen, not measured: the 3 degrees, and where
+a facet's sight goes: straight out of the dome. One liberty: from above, both eyes face away to the
+sides, and a true viewer over the head would meet few of these facets. So the finger's direction is
+counted from the way each eye's visible middle faces. When a finger is too far aside, the spot waits at
+the rim.
 
 **The check, and its control** (author-run, in `made.json`). The net has to keep step with the grain of
 the photographed eye better than the same net turned by 17, 30 and 43 degrees. The same search on a
@@ -39,9 +42,9 @@ A net on a flat eye fits worse than one on the dome: the facets themselves say t
 cannot be seen, and the page is not worth making. It also needs an eye that is not hidden, and facets of
 four pixels or more. Jewel beetles, longhorns, mantids and grasshoppers should be good. The green scarab
 was tried. It has one pale eye that can be used, half under dust, and the page looks alive on it. But
-its net does no better than luck, so its facets are a guess, and the page says so at its edge. Its
-second eye is a narrow strip that is not found and stays blank. No number is set by
-hand; the places are given.
+its net does no better than luck, so its facets are a guess, and the page says so in its line: dark spot
+a guess. Its second eye is a narrow strip that is not found and stays blank. No number is set by hand;
+the places are given.
 
 **What the capture must record.** The finished picture at full size, the whole head on true black, and
 the depth. Without the depth the eye is taken to be as deep as it is wide.

@@ -7,9 +7,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 p{position:absolute;left:18px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
- font:400 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em}
+ font:400 11px/1 Consolas,ui-monospace,Menlo,monospace;letter-spacing:.12em}
 #hint{bottom:calc(38px + env(safe-area-inset-bottom));opacity:0;transition:opacity 1.4s}
-#mark{bottom:calc(16px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.16em;opacity:.34}
+#mark{bottom:calc(16px + env(safe-area-inset-bottom));color:rgb(110,110,110)}
 </style></head><body><canvas id="c"></canvas><p id="hint">Bring a finger near.</p>
 <p id="mark">/*MARK*/</p>
 <script>
@@ -52,7 +52,7 @@ function step(dt){clock+=dt;idle=T.size?0:idle+dt;const r=cv.clientWidth/cv.clie
  if(walk!=null||touched){seen+=dt;on=min(1,on+dt/1.1)}
  if(!hand)back=min(1,back+(seen>5.2?dt/8.5:0));
  const u=ease(back),w=exp(mix(Math.log(a.w),Math.log(b.w),u)),v=(a.w-w)/(a.w-b.w+1e-9);const own={x:mix(a.x,b.x,v),y:mix(a.y,b.y,v),w};
- if(hand&&idle>25){const k=1-exp(-dt/1.6);for(const n in own)hand[n]+=(own[n]-hand[n])*k;if(abs(hand.w-own.w)<own.w*.002)hand=null} // a close look finds its own way back
+ if(hand&&idle>6){const k=1-exp(-dt/1.6);for(const n in own)hand[n]+=(own[n]-hand[n])*k;if(abs(hand.w-own.w)<own.w*.002)hand=null} // a close look finds its own way back
  view=hand||own;
  light=max(light,ease((back-.12)/.88));if(hand)light=min(1,light+dt/4);
  if(walk!=null){const p=walker(walk);G=[view.x+p[0]*view.w/2,mix(view.y,E.reduce((y,e)=>y+e.at[1]/NE,0),u)+p[1]*view.w/2]}
@@ -67,7 +67,7 @@ const VS=`#version 300 es
 void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`;
 const FS=`#version 300 es
 precision highp float;precision highp int;
-uniform sampler2D pic,m0,m1;uniform vec2 size,mid,tex;uniform float px,light,spot,net,on;uniform float facet;
+uniform sampler2D pic,m0,m1;uniform vec2 size,mid,tex;uniform float px,dim,light,spot,net,on;uniform float facet;
 uniform vec4 box[2],dome[2];uniform vec2 org[2],lean[2],at[2],C[${2*K.n}];uniform vec3 M[2],dir[2];uniform float R;
 out vec4 o;
 float rnd(ivec2 i,int k){uint h=uint(i.x*374761393+i.y*668265263+k*69069);h=(h^(h>>13))*1274126177u;h^=h>>16;return float(h&65535u)/65535.;}
@@ -99,6 +99,7 @@ void main(){vec2 p=(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-.5*size)*px+mid,u
   vec3 black=low*vec3(.05,.03,.028)*(1.+net*show*(1.6*seam+.7*lens*lens))+dust*.8;  // what lies on the eye stays lit
   c=mix(c,black,D*a);}
  float fall=light*pow(1./(1.+pow(max(d-R*.7,0.)/(R*mix(.6,3.1,light)),2.)),1.5);
+ fall=max(fall,dim*exp(-pow(max(d-R*.8,0.)/(R*1.5),2.)));                 // from the first moment the head is just there
  c*=mix(fall,1.,eye);
  c=clamp(c,0.,1.);o=vec4(mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1);}`;
 const P=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))say(gl.getShaderInfoLog(h));gl.attachShader(P,h)}
@@ -109,7 +110,7 @@ const pad=f=>{const v=E.flatMap(f),n=v.length/NE;while(v.length<2*n)v.push(...v.
 gl.uniform4fv(U.box,pad(e=>e.box));gl.uniform4fv(U.dome,pad(e=>[...e.mid,e.high,0]));gl.uniform2fv(U.org,pad(e=>e.org));gl.uniform2fv(U.lean,pad(e=>e.lean));gl.uniform2fv(U.at,K.lamps.flat());gl.uniform2fv(U.C,pad(e=>e.C));gl.uniform3fv(U.M,pad(e=>e.M));
 let W=0,H=0,first=0,scale=1,slow=0;
 function draw(){const d=min(devicePixelRatio||1,3)*scale,w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(w!=W||h!=H){W=cv.width=w;H=cv.height=h;gl.viewport(0,0,W,H)}
- const px=view.w/W;gl.uniform2f(U.size,W,H);gl.uniform2f(U.mid,view.x,view.y);gl.uniform1f(U.px,px);gl.uniform1f(U.light,light);gl.uniform1f(U.spot,SPOT);gl.uniform1f(U.on,Q.has('blank')?0:sqrt(on));
+ const px=view.w/W;gl.uniform2f(U.size,W,H);gl.uniform2f(U.mid,view.x,view.y);gl.uniform1f(U.px,px);gl.uniform1f(U.light,light);gl.uniform1f(U.dim,+(Q.get('dim')||.05));gl.uniform1f(U.spot,SPOT);gl.uniform1f(U.on,Q.has('blank')?0:sqrt(on));
  gl.uniform1f(U.net,clamp((K.facet/px-4)/8,0,1)*(Q.has('net')?+Q.get('net'):1));gl.uniform3fv(U.dir,pad(e=>e.dir));gl.drawArrays(gl.TRIANGLES,0,3)}
 let last=0;function loop(now){requestAnimationFrame(loop);const dt=min(.05,(now-last)/1000||.016);if(now-last>26&&last){if(++slow>40&&scale>.5){scale*=.8;slow=0}}else slow=max(0,slow-.5);last=now;step(dt);cv.style.opacity=ease(clock/1.1);draw()}
 
@@ -117,11 +118,13 @@ let last=0;function loop(now){requestAnimationFrame(loop);const dt=min(.05,(now-
 let finger=null;const T=new Map();let pinch=null;const hint=v=>document.getElementById('hint').style.opacity=v?.8:0;
 function at(x,y){finger=[x,y];touched=true;idle=0;walk=null;hint(0)}
 const span=()=>{const [a,b]=[...T.values()];return{d:hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,v:{...view}}};
-function closer(v,w,x0,y0,x1,y1){const cw=cv.clientWidth,ch=cv.clientHeight;w=clamp(w,cw*min(devicePixelRatio||1,3)/9,views(cw/ch)[1].w*1.4);hand={x:v.x+(x0/cw-.5)*v.w-(x1/cw-.5)*w,y:v.y+(y0-ch/2)*v.w/cw-(y1-ch/2)*w/cw,w}}
-cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){ }T.set(e.pointerId,[e.clientX,e.clientY]);if(T.size==2)pinch=span();else if(T.size==1)at(e.clientX,e.clientY)});
+function closer(v,w,x0,y0,x1,y1){const cw=cv.clientWidth,ch=cv.clientHeight;w=clamp(w,cw*min(devicePixelRatio||1,3)/9,views(cw/ch)[1].w*1.4);hand={x:v.x+(x0/cw-.5)*v.w-(x1/cw-.5)*w,y:v.y+(y0-ch/2)*v.w/cw-(y1-ch/2)*w/cw,w};
+ const e=held,q=n=>max(n/2-1.15*e.R,.6*e.R),a=q(w),b=q(w*ch/cw);hand.x=clamp(hand.x,e.at[0]-a,e.at[0]+a);hand.y=clamp(hand.y,e.at[1]-b,e.at[1]+b)} // an eye stays in the frame
+let held=E[K.lead];const nearer=(x,y)=>{const p=place([x,y]);held=E.reduce((a,b)=>hypot(b.at[0]-p[0],b.at[1]-p[1])<hypot(a.at[0]-p[0],a.at[1]-p[1])?b:a)};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){ }T.set(e.pointerId,[e.clientX,e.clientY]);if(T.size==2){pinch=span();nearer(pinch.x,pinch.y)}else if(T.size==1)at(e.clientX,e.clientY)});
 cv.addEventListener('pointermove',e=>{if(T.has(e.pointerId))T.set(e.pointerId,[e.clientX,e.clientY]);if(pinch&&T.size==2){const n=span();closer(pinch.v,pinch.v.w*pinch.d/n.d,pinch.x,pinch.y,n.x,n.y)}if(!pinch)at(e.clientX,e.clientY)});
 for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{T.delete(e.pointerId);if(!T.size)pinch=null});
-cv.addEventListener('wheel',e=>{e.preventDefault();closer({...view},view.w*exp(e.deltaY*.0015),e.clientX,e.clientY,e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!hand||e.deltaY>0)nearer(e.clientX,e.clientY);closer({...view},view.w*exp(e.deltaY*.0015),e.clientX,e.clientY,e.clientX,e.clientY)},{passive:false});
 for(const n of ['contextmenu','gesturestart','touchmove','dblclick'])addEventListener(n,e=>e.preventDefault(),{passive:false});
 cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),300));
 

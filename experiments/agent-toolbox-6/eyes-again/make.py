@@ -18,8 +18,8 @@ import cv2, numpy as np
 from PIL import Image
 import facets as F
 cv2.setNumThreads(4); Image.MAX_IMAGE_PIXELS = None
-MARK = 'photograph captured, dark spot and facet seams computed'
-GUESS = 'photograph captured, dark spot computed, facets guessed'      # when the net does no better than luck
+MARK = 'photograph captured, dark spot computed'
+GUESS = 'photograph captured, dark spot a guess'      # when the net does no better than luck
 
 def lacks(what): print('LACKS: it needs ' + what); sys.exit(3)
 
