@@ -15,6 +15,8 @@ mod review;
 mod review_2;
 #[path = "app-edit-history-review-3-tests.rs"]
 mod review_3;
+#[path = "app-edit-history-review-4-tests.rs"]
+mod review_4;
 #[path = "app-edit-history-waits-tests.rs"]
 mod waits;
 
@@ -336,14 +338,11 @@ fn off_is_today() {
     assert_eq!((depths, none), ((2, 1), (0, 0)));
     assert_eq!(off.beside(), ["result.strehl-edits.json", "result.tiff"]);
     assert!(snapshot.get("history").is_none() && with.get("history").is_some());
-    // On: the same settings, to the byte, and one file more. Its word to whoever lays a
-    // layer comes from a thread of its own, here into this folder: it is in no library.
+    // On: the same settings, to the byte, and one file more. No word about layers.
     assert_eq!(off.files(), on.files());
     let mut more = off.beside();
     more.insert(1, "result.strehl-history.jsonl".into());
-    let mut there = on.beside();
-    there.retain(|name| name != strehl_edit::LIBRARY_KEEPS);
-    assert_eq!(there, more);
+    assert_eq!(on.beside(), more);
     // A history that the bench made is not opened, read or changed when off.
     on.agent(|r| r.global.tint = 9.0);
     let before = std::fs::read(on.history_file()).unwrap();

@@ -16,12 +16,17 @@ INSTEAD = ("Make it with develop(S, out=...) of scripts/bench, or export it from
 def refuse(picture):
     """Ends the script, in words, if this picture has layers in its settings or in its own light."""
     picture = Path(picture)
-    settings, record = picture.with_name(picture.stem + ENDS), picture.with_name(picture.name + '.made.toml')
-    if settings.is_file():
+    record = picture.with_name(picture.name + '.made.toml')
+    beside = [picture.with_name(picture.stem + ENDS)]
+    if picture.stem == 'master':                    # the linear master of whichever photograph lies beside it: Develop opens this one for it
+        beside = sorted(picture.parent.glob('*' + ENDS))
+    for settings in beside:
+        if not settings.is_file():
+            continue
         layers = json.loads(settings.read_text('utf-8')).get('layers')
         if layers:
             names = ', '.join(str(q.get('name') or f'the layer of step {q.get("id")}') for q in layers)
-            raise SystemExit(f'{picture}: its settings have layers ({names}), and this script reads the pixels under them, '
+            raise SystemExit(f'{picture}: its settings, {settings.name}, have layers ({names}), and this script reads the pixels under them, '
                              f'so what it writes would be without them. {INSTEAD}.')
     said = re.search(r'^layers = (\[.*\])', record.read_text('utf-8'), re.M) if record.is_file() else None
     if said and json.loads(said[1]):

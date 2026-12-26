@@ -6,7 +6,7 @@ use crate::export_presets::Library;
 use crate::export_station::*;
 use std::time::{Duration, Instant};
 use strehl_edit::history::{NewLayer, history_files_path};
-use strehl_edit::{Backdrop, BackdropKey, LIBRARY_KEEPS, LayerPixels, LayerPlace};
+use strehl_edit::{Backdrop, BackdropKey, LayerPixels, LayerPlace};
 
 const SIZE: [u32; 2] = [96, 64];
 
@@ -55,11 +55,12 @@ fn layer_of(photo: &Photo, curve: LayerPlace, light: f32, side: u32) -> NewLayer
         file,
         strength: 1.0,
         marks: vec!["drawn".into()],
-        what: Default::default(),
+        ..NewLayer::default()
     }
 }
 
 fn lay(photo: &Photo, curve: LayerPlace) -> u64 {
+    strehl_edit::allow_layers(photo.settings.parent().unwrap(), true).unwrap();
     let on_disk = history::read_settings(&photo.settings).unwrap().unwrap();
     let mut history = History::begin(&photo.settings, &on_disk).unwrap();
     let new = layer_of(photo, curve, 0.8, 24);
@@ -180,41 +181,6 @@ fn n2_an_open_window_saves_over_the_file_of_a_layer() {
     let _ = app.editor.flush();
     let text = std::fs::read_to_string(&photo.settings).unwrap();
     assert!(text.contains("8.0"), "it was written over: {text}");
-}
-
-/// The guard: with the setting on a desktop leaves word in its library that it keeps
-/// a layer, in the root and not beside each photograph. Off it leaves none.
-#[test]
-fn n2_a_desktop_says_in_its_library_what_it_keeps() {
-    let ctx = egui::Context::default();
-    for (on, inside) in [(false, true), (true, true), (true, false)] {
-        let (photo, library) = (Photo::new(), tempfile::tempdir().unwrap());
-        let root = if inside {
-            photo.dir.path()
-        } else {
-            library.path()
-        };
-        let mut app = photo.open(&ctx);
-        app.editor = Default::default();
-        app.editor.history.on = on;
-        app.editor.history.library = Some(root.to_owned());
-        app.editor.open(photo.path.clone());
-        settle(&mut app, &ctx);
-        let folder = photo.path.parent().unwrap();
-        let root = if inside { root } else { folder };
-        let word = root.join(LIBRARY_KEEPS);
-        frames(
-            &mut app,
-            &ctx,
-            Duration::from_secs(if on { 20 } else { 1 }),
-            |_| word.is_file(),
-        );
-        assert_eq!(word.is_file(), on);
-        if on {
-            strehl_edit::refuse_unless_kept(&photo.settings, None).unwrap();
-        }
-        assert!(folder == root || !folder.join(LIBRARY_KEEPS).exists());
-    }
 }
 
 /// N3: ground that is pure black, and light on it in both places. It is seen in both,

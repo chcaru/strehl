@@ -170,6 +170,26 @@ fn an_undo_says_plainly_that_the_old_master_is_gone() {
     );
 }
 
+/// The person says it by the button when the bench has said it already, and the window has
+/// not heard that yet. They are right: no refusal, and no second step.
+#[test]
+fn the_person_says_what_the_bench_has_said_already() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    worked_on_and_merged(&photo, &ctx, Some("second = 2"));
+    let mut app = open_on(&photo, &ctx);
+    assert!(app.editor.history.may_belong());
+    let step = the_bench_says_so(&photo);
+    app.editor.belongs_here();
+    // Whatever comes first: never again as another file.
+    comes_to(&mut app, &ctx, |app| {
+        app.editor.history.is_open() || app.editor.history.why_not.is_some()
+    });
+    assert_eq!(app.editor.history.why_not, None);
+    let rows = &app.editor.history.stand().unwrap().rows;
+    let merges: Vec<u64> = rows.iter().filter(|r| r.merge).map(|r| r.n).collect();
+    assert_eq!(merges, [step]);
+}
+
 /// Without a record nobody but the person can say it: by the button.
 #[test]
 fn the_person_says_by_a_button_that_it_is_the_same_photograph() {

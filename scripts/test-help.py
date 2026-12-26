@@ -375,7 +375,7 @@ class Pages(unittest.TestCase):
     def test_the_search_leads_there_and_says_when_nothing_fits(self):        # (e)
         def first(asked):
             text = said(asked)
-            return (re.findall(r'^  (\w+) \((?:a call|a page|not built yet|what cannot[^)]*)\):', text, re.M)[:3],
+            return (re.findall(r'^  (\w+) \((?:a call|a page|not built yet|for a photograph with a history|what cannot[^)]*)\):', text, re.M)[:3],
                     text.startswith('Nothing here fits'))
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
                 mock.patch.dict(os.environ, BENCH_STORE=t):
@@ -392,6 +392,9 @@ class Pages(unittest.TestCase):
         """The second review's M9: the way out of a refused history was in no answer."""
         for words in ('merged again', 'I merged the photograph again and the history is refused'):
             self.assertIn('  merged_again (for a photograph with a history)', H.search(words).splitlines()[2])
+        for words, name in (('undo a step', 'undo'), ('take back the wrong step', 'undo'), ('hold this place', 'keep'),
+                            ('save this version', 'keep'), ('is it drawn or real', 'marks_of'), ('what does this picture owe', 'marks_of')):
+            self.assertIn(f'  {name} (for a photograph with a history)', H.search(words).splitlines()[2], words)
         for name, (file, _) in H.HISTORY.items():
             self.assertNotIn(name + ' ', H.screen())
             self.assertIn(f'from bench.{file} import {name}', H._history_page(name))
@@ -413,6 +416,13 @@ class Pages(unittest.TestCase):
             importlib.import_module('bench.' + name)
         self.assertEqual(H.screen(), before)
         self.assertLessEqual(len(before.splitlines()), 45)
+        from bench import history
+        for name in ('undo', 'keep', 'marks_of'):                   # their pages all the same, by name and in the hand
+            self.assertNotIn(name, H.CALLS)
+            self.assertEqual(said(getattr(history, name)), said(name))
+            self.assertIn('Near:', said(name))
+        with self.assertRaisesRegex(TypeError, 'undo'):             # and they say what they take
+            history.undo()
 
     def test_the_search_finds_and_says_when_it_does_not(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
@@ -517,6 +527,21 @@ class Examples(unittest.TestCase):
                     picture = Path(H._ran(name)['picture'])
                     self.assertTrue(picture.is_file())
                     self.assertIn(str(picture), H.page(name))       # the page shows what the example drew
+
+    def test_the_example_of_every_call_of_a_history_runs(self):
+        beside = Path(PROGRAM or 'none').with_name('strehl-history' + ('.exe' if os.name == 'nt' else ''))
+        if not PROGRAM or not Path(os.environ.get('BENCH_HISTORY') or beside).is_file():
+            self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM and a built strehl-history in BENCH_HISTORY')
+        ran = []
+        for name in H.HISTORY:
+            text = re.search(r'\nExample:\n(.*?)\n\w[^\n]*:', H._of_history(name)[1], re.S)
+            if not text:                                        # merged_again needs a photograph that was merged twice
+                continue
+            with self.subTest(name), tempfile.TemporaryDirectory(dir=STORE.name, ignore_cleanup_errors=True) as t, \
+                    mock.patch.dict(os.environ, BENCH_STORE=t, STREHL_EDIT_HISTORY='on'), contextlib.redirect_stdout(io.StringIO()):
+                exec(inspect.cleandoc(text[1]), {n: getattr(bench, n) for n in bench.__all__})
+                ran.append(name)
+        self.assertEqual(ran, ['undo', 'keep', 'marks_of', 'layer'])
 
     def test_an_attribute_renamed_in_the_code_alone_fails(self):
         made = type(bench.made_stack())

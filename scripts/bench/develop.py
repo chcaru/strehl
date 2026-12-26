@@ -10,6 +10,8 @@ import re
 import shutil
 import tempfile
 import time
+import tomllib
+import types
 
 import cv2
 import numpy as np
@@ -125,7 +127,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         raise ValueError(f'the layers are in the pixels of {picture.name}, and of a picture that a function made only those were kept: '
                          'give its function once more, develop(function, settings, layers=False)')
     if not layers and picture.kind != 'the file as it is' and picture.settings.get('layers'):
-        picture = Picture(picture.S, {k: v for k, v in picture.settings.items() if k != 'layers'} | {'version': 1},
+        picture = Picture(picture.S, numbered({k: v for k, v in picture.settings.items() if k != 'layers'}),
                           picture.code, full=True)
     if name:
         picture.keep(name)
@@ -236,8 +238,14 @@ def _mixed(S, settings):
                             'The place of a crop is S.frame.')
     if 'version' in settings and 'layers' not in settings:
         full.pop('layers', None)                    # whole settings, as offered(S) gives them: a layer beyond the limit is off
-    full['version'] = 2 if full.get('layers') else 1
-    return full
+    return numbered(full)
+
+
+def numbered(settings):
+    """Settings with their number, as strehl_edit has it: 2 with a layer, 3 where one carries debts, 1 without any."""
+    layers = settings.get('layers')
+    return {k: v for k, v in settings.items() if k != 'layers' or v} | {
+        'version': 3 if any(q.get('owed') for q in layers or []) else 2 if layers else 1}
 
 
 # ---- running Strehl ----
@@ -288,15 +296,41 @@ def _goes(picture):
 
 
 def _marks(settings):
-    """What the layers in these settings did to the light, each word once."""
-    return list(dict.fromkeys(m for layer in settings.get('layers', []) for m in layer['marks']))
+    """What the layers in these settings did to the light, each word once; and the marks of the renders whose light they brought."""
+    layers = settings.get('layers', [])
+    return list(dict.fromkeys([m for q in layers for m in q['marks']] + run_marks(_owed(settings))))
+
+
+def _owed(settings):
+    return list(dict.fromkeys(w for q in settings.get('layers', []) for w in q.get('owed', [])))
+
+
+RUN_MARKS = ('EXPERIMENT', 'NOT CLEARED', 'NOT TIMED', 'REFUSED AS A DEFAULT')
+
+
+def run_marks(owed):
+    """The marks among a layer's debts. Debts without any of them have a check open."""
+    return [w for w in owed if w in RUN_MARKS] or (['NOT CLEARED'] if owed else [])
 
 
 def marks_of(p):
     """The same of any picture: one that was made here, or a file whose record says it. And what was handed in as its light."""
-    if p.kind != 'the file as it is' and isinstance(p, Picture):
-        return _marks(p.settings) + (p.code.marks if p.code else [])
-    return [m for what in ('layers', 'handed') for m in _told_beside(p.path, what)] if isinstance(p, Finished) else []
+    if not as_it_is(p):
+        return list(dict.fromkeys(_marks(p.settings) + handed_in(p)))
+    said = _said_beside(p)
+    return list(dict.fromkeys(said.get('layers', []) + said.get('marks', []) + _told_beside(p.path, 'handed')))
+
+
+def _said_beside(p):
+    """What the record beside a finished file says of its layers. One without layers says nothing here."""
+    note = _record(p.path) if isinstance(p, Finished) else None
+    said = tomllib.loads(note.read_text('utf-8')) if note and note.is_file() else {}
+    return {k: said[k] for k in ('layers', 'marks', 'owed') if k in said} if said.get('layers') else {}
+
+
+def handed_in(p):
+    """What a picture says of a merge that was handed in as its light, as `finish(w, light=...)` was: by which rule, and what it owes."""
+    return list(p.code.marks) if p.code else _told_beside(p.path, 'handed') if isinstance(p, Finished) else []
 
 
 def _told_beside(picture, what):
@@ -326,12 +360,23 @@ def _with_record(master, copy_):
         shutil.copyfile(_record(master), _record(copy_))
 
 
-def _say_marks(picture, marks):
-    """The record of a picture that was not written by Strehl itself."""
-    if marks:
+def _say_marks(picture, of):
+    """The record of a picture that was not written by Strehl itself: of these settings, or of a finished file it was made from."""
+    handed = _told_beside(of.path, 'handed') if isinstance(of, Finished) else []
+    if isinstance(of, Kept):
+        of = of.settings
+    if isinstance(of, Finished):
+        said = _said_beside(of)
+    else:
+        owed = _owed(of)
+        said = {'layers': [m for m in _marks(of) if m not in RUN_MARKS]}
+        if owed:
+            said |= {'marks': run_marks(owed), 'owed': [w for w in owed if w not in RUN_MARKS]}
+    if said.get('layers'):
         sha = hashlib.sha256(picture.read_bytes()).hexdigest()
-        _record(picture).write_text(f'picture = {json.dumps(picture.name)}\npicture_sha256 = "{sha}"\n'
-                                    f'layers = {json.dumps(marks)}\n', 'utf-8')
+        lines = {'picture': picture.name, 'picture_sha256': sha} | said
+        _record(picture).write_text(''.join(f'{k} = {json.dumps(v)}\n' for k, v in lines.items()), 'utf-8')
+    _say_handed(picture, types.SimpleNamespace(marks=handed))
 
 
 def _weight(S):
@@ -386,7 +431,8 @@ def _alive(path):
 class Picture:
     """One picture of a photograph, made only where it is looked at. `S`, the photograph; `settings`, all that Develop
     gets; `asked`, what of that was asked for here; `code`, your function, or None; `name`; `key`, a short name for all
-    that makes it; `folder`, where its pixels are kept; `kind`, what the last look at it was."""
+    that makes it; `folder`, where its pixels are kept; `kind`, what the last look at it was; `whole_settings`, whether they were
+    given whole, as those of a kept name are, and do not follow the photograph's own."""
 
     _called = 'picture'
     kind = 'true'
@@ -396,6 +442,7 @@ class Picture:
         if master and str(S.master) != master:
             self.S = S = ph.Stack(S.name, S.entry, S.author)
             S._master = S._find(master)
+        self.whole_settings = full                  # given whole: they do not follow the photograph's own
         self.asked = dict(settings) if isinstance(settings, dict) and not full else settings and not full and str(settings)
         self.settings = copy.deepcopy(settings) if full else _mixed(S, settings)
         self.name = code.name if code else 'plain' if settings is None else 'settings'
@@ -406,6 +453,11 @@ class Picture:
         self.folder = S.folder / 'pictures' / self.key
         if code and code.after:
             code._source = _Under(Picture(S, self.settings, full=True))
+        elif code and any(q['curve'] == 'before' for q in self.settings.get('layers', [])):
+            from .overlay import Beneath               # as layer(S, code) lays it: over the layers before the curve, not under them
+            code.beneath = Beneath(S, self.settings)
+            self.key = ph.digest(self.key, code.beneath.key)
+            self.folder = S.folder / 'pictures' / self.key
 
     # What Strehl works out by itself, from the whole picture and once for all: the ground key, and the edge of pure
     # colour. Both are read off the untouched master, for a place and for the whole alike.
@@ -422,13 +474,17 @@ class Picture:
         S = self.S
         plate = (frame or ph.Frame(S, crop=rect)).plate()
         known = self._known()
+        if known is not None and master is not None and self.code and self.code.beneath:
+            # Those before the curve are in this light already. At strength 0 they are not laid twice, and still say their marks.
+            known = known | {'settings': known['settings'] | {'layers': [
+                q | {'strength': 0.0} if q['curve'] == 'before' else q for q in known['settings']['layers']]}}
         if known is None:
             said = _strehl(S, S.master if master is None else master, out, self.settings, plate, extra, seed=True, heavy=heavy)
             with tifffile.TiffFile(out) as t:
                 text = t.pages[0].tags['ImageDescription'].value
             recipe, _ = json.JSONDecoder().raw_decode(text[text.index('recipe: ') + 8:])
             recipe |= {k: self.settings[k] for k in ('relief', 'ground_spots', 'key_areas', 'layers') if self.settings.get(k)}
-            recipe['version'] = 2 if recipe.get('layers') else 1
+            recipe = numbered(recipe)
             limits = dict(re.findall(r'^colour limit    : ([\w-]+)=\S+ \(([0-9a-f]{8})\)', said, re.M))
             self._resolved = {'settings': recipe, 'limit': limits}
             ph.write(self._note(), self._resolved)
@@ -563,7 +619,7 @@ class Picture:
             for y in range(0, H, 512):
                 out[y:y + 512] = _coded(self.code.run((0, y, W, min(512, H - y))))
             _tiff(file, out, icc)
-            _say_marks(file, _marks(self.settings))
+            _say_marks(file, self.settings)
 
     def finished(self):
         """The file that an export under S.frame holds, 16 bits, and the frame."""
@@ -586,7 +642,7 @@ class Picture:
                 a[y0 - y:y1 - y, x0 - x:x1 - x] = self.whole()[y0:y1, x0:x1]
                 with tifffile.TiffFile(self.folder / 'whole.tiff') as t:
                     _tiff(part, a, t.pages[0].tags['InterColorProfile'].value)
-                _say_marks(part, _marks(self.settings))
+                _say_marks(part, self if isinstance(self, Kept) else self.settings)
                 _say_handed(part, self.code)
             _moves(part, file)
         return file, frame
@@ -600,6 +656,7 @@ class Picture:
             self.whole()
             _strehl(self.S, self.folder / 'whole.tiff', out, {'version': 1, 'ground_key_seeded': True},
                     ph.Frame(_Stood(self.S), frame.turn, frame.crop, frame.margin).plate(), extra, heavy=_weight(self.S))
+            _say_marks(out, self.settings)          # its layers are in these pixels, and Strehl was not told of them
         else:
             self.recipe()
             master = ph.home() / 'tmp' / f'master-{os.getpid()}-{next(_count)}.tiff'
@@ -698,7 +755,7 @@ class Picture:
         if self.code:
             words.append(f'own code {self.code.name!r} {"after" if self.code.after else "before"} the curve, not declared')
             words += [f'its light: {", ".join(self.code.marks)}'] if self.code.marks else []
-        words += [f'layer {layer.get("name") or layer["id"]!r}: {" and ".join(layer["marks"])}'
+        words += [f'layer {layer.get("name") or layer["id"]!r}: {" and ".join(layer["marks"] + run_marks(layer.get("owed", [])))}'
                   for layer in self.settings.get('layers', [])]
         return '; '.join(words)
 
@@ -822,6 +879,8 @@ class Kept(Finished):
     """A picture that code made, kept under a name: its pixels lie on disk, and the code may be gone. Its file is an export of
     these pixels by Strehl itself, as for code that acts after the curve."""
 
+    settings = {}                                   # those that its light went through; their layers say its marks
+
     def write(self, out, *, hdr=False, **more):
         if hdr:
             raise ValueError(f'an HDR file is made from linear light, and of {self.name} only the finished pixels were kept: '
@@ -853,6 +912,7 @@ class Kept(Finished):
     def _export(self, out, frame, extra=()):
         _strehl(self.S, self.path, out, {'version': 1, 'ground_key_seeded': True},
                 ph.Frame(_Stood(self.S), frame.turn, frame.crop, frame.margin).plate(), extra, heavy=_weight(self.S))
+        _say_marks(out, self)                       # its layers are in these pixels, and Strehl was not told of them
 
 
 def as_it_is(p):

@@ -341,6 +341,19 @@ def turn(root, who, what, need, say, free_gb, patience, most=None, setting=''):
         drop(ticket, lock, got)
 
 
+def too_old(program, said):
+    """What to do, in words, where a program does not know what this bench asks of it; '' for every other failure."""
+    lacks = re.search(r"unexpected argument '(.+?)'|unrecognized subcommand '(.+?)'|unknown (?:field|variant) `(.+?)`|no question is called “(.+?)”", said)
+    if not lacks:
+        return ''
+    history = 'history' in pathlib.Path(str(program)).stem
+    name, package, binary = ('BENCH_HISTORY', 'strehl-edit', 'strehl-history') if history else ('BENCH_PROGRAM', 'strehl-cli', 'strehl')
+    return (f'{program} is older than this bench: it does not know {next(q for q in lacks.groups() if q)}. Build one from this source, '
+            f'cargo build --locked --release -p {package} --bin {binary}, which puts it in target/release (it needs NASM, and in a '
+            'sparse checkout first git sparse-checkout add third-party experiments/native-gpu-gather), and name it in '
+            f'{name}. Nothing was made. ')
+
+
 class Started:
     """A program, and all that it starts, for as long as the block runs: at its end none of them lives, however it ended.
 
@@ -452,7 +465,7 @@ def run(command, env, log, heavy=None):
     said = pathlib.Path(log).read_text('utf-8', errors='replace')
     run.last = {'seconds': round(time.time() - started, 1), 'peak_gb': round(peak / 2 ** 30, 2)}
     if stopped or p.returncode:
-        raise RuntimeError(f'{pathlib.Path(str(command[0])).name} {command[1]}: '
+        raise RuntimeError(too_old(command[0], '' if stopped else said) + f'{pathlib.Path(str(command[0])).name} {command[1]}: '
                            f'{stopped or "ended with " + str(p.returncode)}. It said:\n{said[-1500:]}')
     return said
 

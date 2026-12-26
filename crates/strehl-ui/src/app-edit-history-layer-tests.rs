@@ -20,12 +20,13 @@ fn of_a_file(photo: &Photo, curve: LayerPlace) -> NewLayer {
         file,
         strength: 1.0,
         marks: vec!["drawn".into()],
-        what: Default::default(),
+        ..NewLayer::default()
     }
 }
 
 /// The bench's hand lays it.
 fn lay(photo: &Photo, curve: LayerPlace) -> u64 {
+    strehl_edit::allow_layers(photo.settings.parent().unwrap(), true).unwrap();
     let on_disk = history::read_settings(&photo.settings).unwrap().unwrap();
     let mut history = History::begin(&photo.settings, &on_disk).unwrap();
     let say = Say {
@@ -398,4 +399,58 @@ fn no_frame_waits_for_the_pixels_of_a_large_layer() {
     println!("the longest frame {worst:?}, the reading {reading:?}");
     assert!(fresh.layers_not_shown().is_empty());
     assert!(worst * 3 < reading, "{worst:?} of {reading:?}");
+}
+
+/// Parts d and e: a layer that was reckoned over a step which went is named in the
+/// window, and what the light in it owes goes into the exported picture's record.
+#[test]
+fn the_window_says_what_is_out_of_date_and_an_export_what_is_owed() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    let first = lay(&photo, LayerPlace::Before);
+    until(&mut app, &ctx, |a| a.editor.recipe.layers.len() == 1);
+    let mut history = History::open(&photo.settings).unwrap().unwrap();
+    let line = "the pass crossed: X = 1: NOT TIMED: no timing";
+    let new = NewLayer {
+        reads: strehl_edit::history::Reads::Beneath,
+        owed: vec!["NOT TIMED".into(), line.into()],
+        ..of_a_file(&photo, LayerPlace::Before)
+    };
+    let done = history.layer(&Author::agent("bench agent"), &new, &Say::default());
+    let n = done.unwrap().lines[0];
+    until(&mut app, &ctx, |a| a.editor.recipe.layers.len() == 2);
+    let said = |app: &StrehlApp| {
+        app.editor
+            .history
+            .stand()
+            .unwrap()
+            .of_the_layers()
+            .join(" ")
+    };
+    assert_eq!(said(&app), "");
+    assert!(
+        row(&app, n).says.contains("NOT TIMED"),
+        "{}",
+        row(&app, n).says
+    );
+    app.editor.switch_step(&row(&app, first));
+    until(&mut app, &ctx, |a| a.editor.recipe.layers.len() == 1);
+    let late = said(&app);
+    assert!(
+        late.contains(&format!("again={n}")) && late.contains(&format!("step {first} changed")),
+        "{late}"
+    );
+    let path = photo.dir.path().join("exports/owes.png");
+    app.editor
+        .export_with_settings(path.clone(), png())
+        .unwrap();
+    until(&mut app, &ctx, |_| path.is_file() && says(&path).1);
+    let beside = std::fs::read_to_string(format!("{}.made.toml", path.display())).unwrap();
+    assert!(
+        beside.contains(line) && beside.contains("marks = [\"NOT TIMED\"]"),
+        "{beside}"
+    );
+    app.editor.switch_step(&row(&app, first));
+    until(&mut app, &ctx, |a| a.editor.recipe.layers.len() == 2);
+    assert_eq!(said(&app), "");
 }

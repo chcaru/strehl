@@ -17,8 +17,8 @@ use super::*;
 use std::sync::OnceLock;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use strehl_edit::history::{
-    Author, Done, History, LAYER, LookAgain, MERGE, Master, Say, Take, Whose, history_path,
-    read_settings,
+    Author, Done, History, IsItsPicture, LAYER, LookAgain, MERGE, Master, Say, Take, Whose,
+    history_path, read_settings,
 };
 
 /// The setting. It is read once, when the desktop starts, and is no control and
@@ -101,11 +101,15 @@ pub(crate) struct Stand {
     marks_of_the_picture: Vec<String>,
     /// It is gone: the picture is not what the steps say.
     pub picture_gone: bool,
+    /// The linear master that the steps were made on is not beside it, in words.
+    linear_gone: Option<String>,
     /// Layers whose pixels are not what their step says, and why: nothing is drawn
     /// for them, and nothing exported without them.
     pub layers_not_shown: Vec<(String, String)>,
     /// Layers of before the last merge.
     pub older_layers: Vec<u64>,
+    /// Layers that were reckoned over steps which went or came since.
+    pub layers_out_of_date: Vec<(u64, Vec<u64>)>,
 }
 
 impl Stand {
@@ -123,7 +127,15 @@ impl Stand {
                  the picture before."
             )
         });
-        gone.chain(old).collect()
+        let late = self.layers_out_of_date.iter().map(|(n, others)| {
+            let others: Vec<String> = others.iter().map(u64::to_string).collect();
+            format!(
+                "The layer of step {n} still shows the picture as it was before step {} changed. Run \
+                 it again in the toolbox with layer(S, again={n}), or switch it off.",
+                others.join(", ")
+            )
+        });
+        gone.chain(old).chain(late).collect()
     }
 }
 
@@ -238,8 +250,9 @@ enum Told {
     Note(String),
     /// The history can be used no more: undo is the list in memory again.
     ///
-    /// And whether that is only since another file lies under the photograph's name.
-    Closed(String, bool),
+    /// And, if that is only since another file lies under the photograph's name, what the
+    /// history's file was before it was read.
+    Closed(String, Option<Stat>),
 }
 
 /// What the opening found.
@@ -248,8 +261,8 @@ pub(crate) enum Opened {
     /// There is a history, and it is not used: why.
     Without(String),
     /// So too, since another file lies under the photograph's name: perhaps a new
-    /// master of the same.
-    AnotherFile(String),
+    /// master of the same. With the history's file as it was BEFORE this was read.
+    AnotherFile(String, Stat),
 }
 
 /// Which picture the loader takes.
@@ -259,19 +272,25 @@ pub(super) struct Picture {
     pub file: Option<PathBuf>,
     /// Which one it is, as the history knows it.
     asked: Option<Whose>,
-    /// The person said that this is the photograph, and that did not go.
-    refused: Option<String>,
+    /// The person said that this is the photograph, and that did not go: why, and the
+    /// history's file before it was asked.
+    refused: Option<(String, Stat)>,
 }
 
 /// Before the photograph is loaded: which master do the steps ask for? `belongs`:
 /// the person has just said that this is the same photograph, merged again.
 pub(super) fn picture_of(edits: &Path, belongs: bool) -> Picture {
     let mut picture = Picture::default();
+    let before = history_stat(edits);
     let Ok(Some(mut history)) = History::open(edits) else {
         return picture; // why is said when the settings are looked at
     };
     if belongs && let Err(error) = history.merged_again(&the_person(), &Say::default()) {
-        picture.refused = Some(format!("{error:#}"));
+        // Another hand said it first: then the person is right, and it is read anew.
+        match error.is::<IsItsPicture>().then(|| History::open(edits)) {
+            Some(Ok(Some(again))) => history = again,
+            _ => picture.refused = Some((format!("{error:#}"), before)),
+        }
     }
     if history.read_only().is_none() {
         picture.asked = history.shown_picture();
@@ -285,8 +304,8 @@ pub(super) fn picture_of(edits: &Path, belongs: bool) -> Picture {
 /// The history's file by its length and time: did somebody write to it?
 type Stat = Option<(u64, std::time::SystemTime)>;
 
-fn history_stat(photograph: &Path) -> Stat {
-    let file = std::fs::metadata(history_path(&recipe_path(photograph))).ok()?;
+fn history_stat(edits: &Path) -> Stat {
+    let file = std::fs::metadata(history_path(edits)).ok()?;
     Some((file.len(), file.modified().ok()?))
 }
 
@@ -315,8 +334,8 @@ pub(super) fn opening(
     recipe: &mut DevelopmentRecipe,
     picture: Picture,
 ) -> Opened {
-    if let Some(why) = picture.refused {
-        return Opened::AnotherFile(why);
+    if let Some((why, before)) = picture.refused {
+        return Opened::AnotherFile(why, before);
     }
     match look_in(edits, on_disk, seeded, recipe) {
         Ok(Opened::With(mut start)) => {
@@ -342,13 +361,14 @@ fn look_in(
         stand: None,
         picture: None,
     };
+    let before = history_stat(edits);
     let Some(mut history) = History::open(edits)? else {
         return Ok(Opened::With(Box::new(start)));
     };
     if let Some(why) = history.read_only() {
         let why = why.to_owned();
         return Ok(match history.is_for_another_file() {
-            true => Opened::AnotherFile(why),
+            true => Opened::AnotherFile(why, before),
             false => Opened::Without(why),
         });
     }
@@ -390,6 +410,7 @@ impl Stand {
         Ok(Self {
             layers_not_shown: settings.layers_not_shown(),
             older_layers: history.layers_of_an_earlier_master(),
+            layers_out_of_date: history.layers_out_of_date(0),
             settings,
             last: (last, history.check(last).unwrap_or_default().to_owned()),
             undo: history.next_undo(&me, 0),
@@ -401,6 +422,7 @@ impl Stand {
             of_the_picture: history.master_in_words(),
             marks_of_the_picture: history.marks_of_the_picture(),
             picture_gone: matches!(history.master(), Master::Gone(_)),
+            linear_gone: history.linear_gone().map(str::to_owned),
             steps,
         })
     }
@@ -471,8 +493,12 @@ struct Worker {
     shown: Vec<u64>,
     /// The last line that the window was shown, with its check.
     seen: Option<(u64, String)>,
-    /// The file's length and time when it was last read here.
-    file: Option<(u64, std::time::SystemTime)>,
+    /// The file's length and time when it was last read here; none to look once more.
+    file: Stat,
+    /// The same before it was last read, whoever asked. A window that hears of another
+    /// file under the photograph's name compares with this: what is written between the
+    /// reading and the hearing is news to it.
+    before: Stat,
     save: Saver,
     tell: Sender<(u64, Told)>,
     repaint: Repaint,
@@ -493,14 +519,15 @@ impl Worker {
         if let Some(stand) = self.start.stand.take() {
             self.shown.clone_from(&stand.steps);
             self.seen = Some(stand.last.clone());
+            self.before = history_stat(&self.start.edits);
             match History::open(&self.start.edits) {
                 Ok(history) => self.history = history,
                 Err(error) => {
-                    self.say(Told::Closed(format!("{error:#}"), false));
+                    self.say(Told::Closed(format!("{error:#}"), None));
                     return;
                 }
             }
-            self.file = self.stat();
+            self.file = self.before;
             // Somebody added since the loading: that is told, or never shown.
             let last = self.history.as_ref().map(History::last);
             if last != self.seen.as_ref().map(|s| s.0) {
@@ -677,17 +704,13 @@ impl Worker {
         heard
     }
 
-    fn stat(&self) -> Stat {
-        let file = std::fs::metadata(history_path(&self.start.edits)).ok()?;
-        Some((file.len(), file.modified().ok()?))
-    }
-
     fn stands(&self) -> Told {
         let Some(history) = &self.history else {
             return Told::Nothing;
         };
         if let Some(why) = history.read_only() {
-            return Told::Closed(why.to_owned(), history.is_for_another_file());
+            let another = history.is_for_another_file().then_some(self.before);
+            return Told::Closed(why.to_owned(), another);
         }
         match Stand::of(history) {
             Ok(mut stand) => {
@@ -699,7 +722,7 @@ impl Worker {
                 }
                 Told::Stands(Arc::new(stand))
             }
-            Err(error) => Told::Closed(format!("{error:#}"), false),
+            Err(error) => Told::Closed(format!("{error:#}"), None),
         }
     }
 
@@ -710,6 +733,7 @@ impl Worker {
         if error.is::<LookAgain>() {
             self.seen = None;
         }
+        self.before = history_stat(&self.start.edits);
         match History::open(&self.start.edits) {
             Ok(Some(history)) => {
                 self.history = Some(history);
@@ -719,14 +743,14 @@ impl Worker {
                 }
             }
             Ok(None) if self.history.is_none() => Told::Refused(None, why),
-            Ok(None) => Told::Closed(why, false),
-            Err(error) => Told::Closed(format!("{error:#}"), false),
+            Ok(None) => Told::Closed(why, None),
+            Err(error) => Told::Closed(format!("{error:#}"), None),
         }
     }
 
     /// Did another hand add to the file?
     fn look(&mut self) -> anyhow::Result<bool> {
-        let file = self.stat();
+        let file = history_stat(&self.start.edits);
         if file == self.file || (file.is_none() && self.history.is_none()) {
             return Ok(false);
         }
@@ -735,7 +759,8 @@ impl Worker {
             "The history file beside this photograph is gone"
         );
         let end = |h: &History| h.check(h.last()).map(str::to_owned);
-        let before = self.history.as_ref().and_then(end);
+        let stood = self.history.as_ref().and_then(end);
+        self.before = file;
         self.history = match &self.history {
             Some(history) => history.read_again()?,
             None => History::open(&self.start.edits)?,
@@ -744,7 +769,7 @@ impl Worker {
         Ok(self
             .history
             .as_ref()
-            .is_some_and(|h| h.read_only().is_some() || end(h) != before))
+            .is_some_and(|h| h.read_only().is_some() || end(h) != stood))
     }
 
     /// The history, begun if there is none, with Strehl's own step in it if the
@@ -931,6 +956,9 @@ struct Waits {
 pub(crate) struct HistoryLink {
     /// The folder that this desktop puts photographs in: the library's root.
     pub library: Option<PathBuf>,
+    /// Has a person said that layers may be laid there? `None`: the open photograph is
+    /// not in it, or no history is kept.
+    pub layers_allowed: Option<bool>,
     /// The setting, as it was when the desktop started.
     pub on: bool,
     open: Option<Open>,
@@ -1134,6 +1162,7 @@ impl HistoryLink {
             "last": stand.map(|s| s.last.0), "check": stand.map(|s| s.last.1.as_str()),
             "noticed": stand.map(|s| s.noticed.as_slice()).unwrap_or_default(),
             "of_the_layers": stand.map(Stand::of_the_layers).unwrap_or_default(),
+            "layers_allowed": self.layers_allowed,
             "of_the_picture": stand.and_then(|s| s.of_the_picture.as_deref()),
             "beyond_the_limit": stand.map(|s| s.beyond.as_slice()).unwrap_or_default(),
         })
@@ -1213,9 +1242,9 @@ impl HistoryLink {
                 self.why_not = Some(why);
                 return;
             }
-            Some(Opened::AnotherFile(why)) => {
+            Some(Opened::AnotherFile(why, before)) => {
                 self.why_not = Some(why);
-                self.stranger = Some((Instant::now(), history_stat(&path)));
+                self.stranger = Some((Instant::now(), before));
                 return;
             }
         };
@@ -1231,6 +1260,7 @@ impl HistoryLink {
             shown: Vec::new(),
             seen: None,
             file: None,
+            before: None,
             save,
             tell,
             repaint: Arc::clone(&repaint),
@@ -1265,15 +1295,6 @@ impl HistoryLink {
     }
 }
 
-/// Leave word in a library that this desktop keeps a layer (see `library-keeps.rs`),
-/// away from the window's thread. Where that cannot be written nobody lays one.
-pub(crate) fn say_what_is_kept(library: PathBuf) {
-    let say = move || drop(strehl_edit::say_what_is_kept(&library));
-    let _ = std::thread::Builder::new()
-        .name("strehl-library-keeps".into())
-        .spawn(say);
-}
-
 impl EditorState {
     /// For a desktop that starts: with the setting as it is now.
     pub fn started() -> Self {
@@ -1289,13 +1310,7 @@ impl EditorState {
             return;
         };
         let path = recipe_path(&photograph);
-        if self.history.on
-            && let Some(folder) = photograph.parent()
-        {
-            let library = self.history.library.as_ref();
-            let library = library.filter(|l| photograph.starts_with(l));
-            say_what_is_kept(library.map_or(folder, |l| l).to_owned());
-        }
+        self.look_whether_layers_are_allowed();
         let bases = Arc::clone(&self.spot_bases);
         let unread = Arc::clone(&self.unread_files);
         let save = move |recipe: &DevelopmentRecipe, ours: &dyn Fn(&str) -> bool| {
@@ -1307,6 +1322,93 @@ impl EditorState {
             self.history
                 .step(&recipe, "edits kept from a save that failed");
         }
+    }
+
+    /// The open photograph lies in this desktop's library: only there can its person
+    /// say anything of layers.
+    fn library_of_the_photograph(&self) -> Option<&Path> {
+        let library = self.history.library.as_deref()?;
+        let photograph = self.path.as_deref()?;
+        let whole = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.into());
+        whole(photograph)
+            .starts_with(whole(library))
+            .then_some(library)
+    }
+
+    pub(crate) fn look_whether_layers_are_allowed(&mut self) {
+        let edits = self.path.as_ref().map(|photograph| recipe_path(photograph));
+        let known = edits.filter(|_| self.history.on && self.library_of_the_photograph().is_some());
+        self.history.layers_allowed = known.map(|edits| {
+            strehl_edit::refuse_unless_kept(&edits, None, strehl_edit::SETTINGS_WITH_DEBTS).is_ok()
+        });
+    }
+
+    /// The person says that every Strehl which opens this library keeps layers, or
+    /// takes that back. No desktop says so by itself, and none says it for a library
+    /// that is not its own.
+    pub(crate) fn allow_layers(&mut self, allow: bool) -> anyhow::Result<()> {
+        let library = self.library_of_the_photograph().ok_or_else(|| {
+            anyhow::anyhow!(
+                "The open photograph is not in the library of this window, so nothing can be said \
+                 of layers for it here. Open the library that it is in, or a copy of the photograph \
+                 in a library for trials"
+            )
+        })?;
+        strehl_edit::allow_layers(library, allow)?;
+        self.look_whether_layers_are_allowed();
+        Ok(())
+    }
+
+    /// Another program has laid a layer that this window does not show yet, or cannot
+    /// show: an export from here would not have what the settings file says. In words
+    /// that end a sentence. One that is shown and not in the file is in the export.
+    pub(crate) fn lacks_a_layer_on_disk(&self) -> Option<String> {
+        let file = recipe_path(self.path.as_ref()?);
+        let bytes = std::fs::read(&file).ok()?;
+        // Cheap for the many without a layer: no such name is in them.
+        if !bytes.windows(8).any(|w| w == b"\"layers\"") {
+            return None;
+        }
+        {
+            let bases = self
+                .spot_bases
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            // The file that this session read or wrote: what is shown is newer.
+            if let Some(SpotsBasis::Read(known)) = bases.get(&file)
+                && *known == sha256_hex(&bytes)
+            {
+                return None;
+            }
+        }
+        let found: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
+        let of = |layer: &serde_json::Value| {
+            ["id", "sha256", "curve", "strength", "marks", "owed"].map(|k| {
+                let value = layer.get(k).cloned().unwrap_or_default();
+                value
+                    .as_f64()
+                    .map_or(value.to_string(), |n| format!("{n:.4}"))
+            })
+        };
+        let there: Vec<_> = found["layers"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(of)
+            .collect();
+        let here = serde_json::to_value(&self.recipe.layers).ok()?;
+        let here: Vec<_> = here.as_array().into_iter().flatten().map(of).collect();
+        let lacks = there.iter().any(|layer| !here.contains(layer));
+        lacks.then(|| match self.history.on {
+            true => "another program has laid a layer on this photograph, and this window does not \
+                     show it yet. It looks once a second: ask again in a moment"
+                .to_owned(),
+            false => format!(
+                "this photograph's settings file changed after Strehl read it: {}. An export from here \
+                 would be without them, and nobody would see it",
+                super::unread::LAYERS_WITHOUT_HISTORY
+            ),
+        })
     }
 
     /// Take in what the thread said.
@@ -1337,9 +1439,7 @@ impl EditorState {
             Told::Note(note) => self.history.note = Some(note),
             Told::Nothing => {}
             Told::Closed(why, another_file) => {
-                if another_file {
-                    self.history.stranger = Some((Instant::now(), history_stat(&open.path)));
-                }
+                self.history.stranger = another_file.map(|before| (Instant::now(), before));
                 self.history.open = None;
                 self.history.why_not = Some(why);
                 // The edits that met the damage are shown and saved. Without this
@@ -1365,6 +1465,11 @@ impl EditorState {
             .and_then(|o| o.told.try_recv().ok())
         {
             self.hear(told);
+            // A layer that was lost takes the library's word back.
+            let stand = self.history.stand();
+            if stand.is_some_and(|s| !s.noticed.is_empty()) {
+                self.look_whether_layers_are_allowed();
+            }
         }
         self.show_what_stands();
     }
@@ -1372,11 +1477,19 @@ impl EditorState {
     /// No export from here of a picture that carries marks: the record beside it
     /// says them. The master of an earlier merge is asked for its own, and the
     /// history is too: a render may have written over the record since. Nor of one
-    /// whose layer has no pixels: the asker hears it at once, not from the job.
+    /// whose layer has no pixels: the asker hears it at once, not from the job. Nor one
+    /// without a layer that the settings file has by now, or on another light than the
+    /// steps were made on.
     pub(crate) fn refuse_without_marks(&self) -> anyhow::Result<()> {
         let Some(photo) = &self.path else {
             return Ok(());
         };
+        if let Some(why) = self.lacks_a_layer_on_disk() {
+            anyhow::bail!("Not exported, {why}");
+        }
+        if let Some(why) = self.without_its_linear_master() {
+            anyhow::bail!("{why}");
+        }
         if let Some(loaded) = &self.loaded {
             let size = [loaded.image.width, loaded.image.height];
             self.recipe.refuse_without_layers(size)?;
@@ -1398,6 +1511,20 @@ impl EditorState {
             earlier.file_name().unwrap_or_default().to_string_lossy()
         );
         Ok(())
+    }
+
+    /// The steps were made on the light of a linear master that is gone: what is shown
+    /// is the photograph itself, which has its tone already.
+    pub(crate) fn without_its_linear_master(&self) -> Option<String> {
+        let gone = self.history.stand()?.linear_gone.as_ref()?;
+        let shown = &self.loaded.as_ref()?.source;
+        // One that was read while the master still lay there is right.
+        (Some(shown) == self.path.as_ref()).then(|| {
+            format!(
+                "Nothing was exported: {gone}, which has its tone already, under steps that were made \
+                 on linear light. Put that master.tiff back and open the photograph again"
+            )
+        })
     }
 
     /// The person says that this is the same photograph, merged again. The new
@@ -1425,7 +1552,8 @@ impl EditorState {
                     return;
                 }
                 *looked = Instant::now();
-                self.path.as_deref().map(history_stat) != Some(*stat)
+                let now = |path: &PathBuf| history_stat(&recipe_path(path));
+                self.path.as_ref().map(now) != Some(*stat)
             }
             _ => false,
         };

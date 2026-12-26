@@ -74,15 +74,19 @@ class Code:
         marks = getattr(f, 'marks', None)           # what a finished place says of the merge it was made of
         self.marks = list(marks) if isinstance(marks, (list, tuple)) else []
         self._source = None                         # the finished picture under it, when it runs after the curve
+        self.beneath = None                         # before it: the master with the layers of the history under it
+        self.measured = {}                          # what `once` gave to this function, by name
 
     def _values(self, rect):
         x, y, w, h = rect
         if self.after:
             return self._source(rect).astype(np.float32) / 65535
+        if self.beneath is not None:
+            return self.beneath(rect)
         return np.array(self.S.light[y:y + h, x:x + w], np.float32)
 
-    def run(self, rect, margin=None):
-        """What the code makes of an upright rectangle that lies within the picture."""
+    def made(self, rect, margin=None):
+        """What the code makes of an upright rectangle that lies within the picture, and what was there before."""
         m = self.margin if margin is None else margin
         x, y, w, h = rect
         W, H = self.S.size
@@ -90,7 +94,10 @@ class Code:
         grown = (x0, y0, x1 - x0, y1 - y0)
         before = self._values(grown)
         given = before.copy() if self.bare else Place(self, grown, before.copy())
-        out = np.asarray(self.f(given, **self.handles), np.float32)
+        out = np.asarray(self.f(given, **self.handles))
+        if np.iscomplexobj(out):
+            raise ValueError(f'{self.name} gave complex numbers, and light has none. Take .real, or np.abs, of what you mean')
+        out = out.astype(np.float32, copy=False)
         if out.shape != before.shape:
             raise ValueError(f'{self.name} got {before.shape} and gave {out.shape} back. It must give the shape '
                              'that it got, the margin too; the margin is cut off for you.')
@@ -99,7 +106,11 @@ class Code:
             raise ValueError(f'{self.name} gave no number at x {x0 + i}, y {y0 + j}. Is something divided by a light '
                              'of 0, or a root taken of a light below 0?')
         cut = np.s_[y - y0:y - y0 + h, x - x0:x - x0 + w]
-        out, before = out[cut], before[cut]
+        return out[cut], before[cut]
+
+    def run(self, rect, margin=None):
+        """The same as the picture gets it: inside its mask, at its strength."""
+        out, before = self.made(rect, margin)
         if self.inside is not None or self.strength != 1:
             from .field import cut as there
             share = np.float32(self.strength)
@@ -118,7 +129,7 @@ class Code:
         from .field import subject
         mask, _ = subject(self.S)
         key = ph.digest(ph.fingerprint(self.S.master), identity(f), name, STEP,
-                        np.asarray(mask).tobytes(), self.after and self._source.key,
+                        np.asarray(mask).tobytes(), self.after and self._source.key, *([self.beneath.key] if self.beneath else []),
                         identity(np.asarray(self.inside)) if self.inside is not None else None)
         file = self.S.folder / 'once' / f'{key}.npy'
         if file.is_file():
@@ -134,6 +145,7 @@ class Code:
             closed.keep(file, lambda f: np.save(f, value))
             shown = np.array2string(value, precision=5, threshold=6)
             print(f'  once: {name} = {shown}, over {len(light) / 1e6:.1f} million pixels, {words}')
+        self.measured[name] = value.tolist() if value.size <= 64 else f'an array of {value.shape}'
         return value[()]
 
     def _subject(self):
@@ -186,14 +198,19 @@ def _printed(what):
     return h if isinstance(h, str) else None
 
 
-def _asked(what, _seen=None):
+def _asked(what):
     """Every margin that a function, or anything it leans on, asks for."""
+    margins = (getattr(w, 'margin', None) for w in leans_on(what) if callable(w))
+    return [int(np.ceil(m)) for m in margins if isinstance(m, (int, float)) and not isinstance(m, bool)]
+
+
+def leans_on(what, _seen=None):
+    """A function and all that it takes from around it: what it calls, what its closures hold, lists and dicts of those."""
     seen = _seen if _seen is not None else {}
     if id(what) in seen or isinstance(what, (types.ModuleType, type, np.ndarray, str, bytes, int, float, type(None))):
-        return []
+        return
     seen[id(what)] = what
-    m = getattr(what, 'margin', None) if callable(what) else None
-    out = [int(np.ceil(m))] if isinstance(m, (int, float)) and not isinstance(m, bool) else []
+    yield what
     inner = []
     if isinstance(what, types.FunctionType):
         inner = [what.__globals__.get(n) for n in _names(what.__code__)]
@@ -209,7 +226,8 @@ def _asked(what, _seen=None):
         inner = list(what.values())
     elif isinstance(what, (list, tuple, set, frozenset)):
         inner = list(what)
-    return out + [v for w in inner for v in _asked(w, seen)]
+    for w in inner:
+        yield from leans_on(w, seen)
 
 
 def identity(what, _deep=0):
@@ -253,7 +271,7 @@ def _names(code):
     names = set(code.co_names)
     for c in code.co_consts:
         if isinstance(c, types.CodeType):
-            names |= _names(c)
+            names.update(_names(c))
     return sorted(names)
 
 

@@ -414,6 +414,7 @@ impl History {
             closed: None,
             stranger: None,
             noticed: Vec::new(),
+            linear_gone: None,
             by_hand: HashSet::new(),
             no_layers: HashSet::new(),
             torn: 0,
@@ -586,7 +587,10 @@ impl History {
                          says that it is the same photograph, merged again"
                     ));
                 }
-                Some(Err(gone)) => self.noticed.push(gone),
+                Some(Err(gone)) => {
+                    self.linear_gone = Some(gone.clone());
+                    self.noticed.push(gone);
+                }
                 None => {}
             },
             Some(false) => {
@@ -607,6 +611,12 @@ impl History {
     /// stops nothing: the file is its person's.
     pub fn noticed(&self) -> &[String] {
         &self.noticed
+    }
+
+    /// The linear master that this history was written on lies here no more: what a
+    /// window develops now has its tone already. In words.
+    pub fn linear_gone(&self) -> Option<&str> {
+        self.linear_gone.as_deref()
     }
 
     /// The settings that this Strehl has and the one that began the history did

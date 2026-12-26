@@ -39,7 +39,10 @@ const NEWER: [(&str, u32); 1] = [("/layers", 3)];
 pub(super) fn needs(changes: &[Change]) -> Option<u32> {
     let of = |c: &Change| {
         let named = NEWER.iter().filter(|(place, _)| c.at.starts_with(place));
-        named.map(|(_, format)| *format).max()
+        // A layer that carries debts says more than format 3 knows.
+        let owes = c.now.as_ref().is_some_and(|v| v.get("owed").is_some());
+        let owes = (c.at.starts_with("/layers") && owes).then_some(4);
+        named.map(|(_, format)| *format).max().max(owes)
     };
     changes.iter().filter_map(of).max()
 }
@@ -269,7 +272,7 @@ fn parsed(whole: &Value) -> Result<DevelopmentRecipe> {
     recipe.key_areas = areas.unwrap_or_default();
     // The number follows from what is in it; one that nobody here knows stays.
     match recipe.version {
-        1 | crate::SETTINGS_WITH_LAYERS => Ok(recipe.numbered()),
+        1..=crate::SETTINGS_WITH_DEBTS => Ok(recipe.numbered()),
         _ => Ok(recipe),
     }
 }

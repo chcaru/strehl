@@ -763,6 +763,27 @@ fn layers_are_drawn_and_their_marks_go_on() {
         let said = record(name).unwrap();
         assert!(said.contains("layers = [\"drawn\"]"), "{name}: {said}");
     }
+    // With debts of a render whose light it brought, the picture says those as well,
+    // and in HDR, which has no such layer, neither.
+    let mut owes: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&settings).unwrap()).unwrap();
+    owes["layers"][0]["owed"] = serde_json::json!(["NOT TIMED", "the pass b: X = 1: NOT TIMED: no"]);
+    owes["version"] = 3.into();
+    let debts = dir.path("debts.json");
+    std::fs::write(&debts, owes.to_string()).unwrap();
+    let folder = dir.text("master.strehl-history");
+    let ask = ["--recipe", &dir.text("debts.json"), "--layers", &folder];
+    let bytes = develop(&dir, "owes.png", &ask);
+    let words = b"Marked by Strehl: drawn, NOT TIMED";
+    assert!(bytes.windows(words.len()).any(|w| w == words));
+    let said = record("owes.png").unwrap();
+    assert!(said.contains("marks = [\"NOT TIMED\"]"), "{said}");
+    assert!(said.contains("owed = [\"the pass b: X = 1: NOT TIMED: no\"]"), "{said}");
+    let why = crate::recipe_run::refuse_picture_without_marks(&dir.path("owes.png"));
+    assert!(why.unwrap_err().to_string().contains("NOT TIMED"));
+    develop(&dir, "owes.avif", &[&ask[..], &["--hdr"]].concat());
+    let said = record("owes.avif").unwrap();
+    assert!(!said.contains("NOT TIMED") && said.contains("layers_left_out"), "{said}");
     // Its corner, as light: the display values 0.9, 0.1 and 0.5.
     let corner = &load_tiff(&dir.path("a.tiff")).unwrap().pixels[..3];
     let off = corner

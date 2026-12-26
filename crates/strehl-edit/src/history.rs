@@ -43,13 +43,14 @@ mod settings;
 mod tests;
 
 pub use door::{history_answer, history_refusal, read_settings};
-pub use layer::{LAYER, NewLayer};
+pub use layer::{LAYER, NewLayer, Reads};
 pub use merge::{MERGE, Master};
 pub use place::{GRID, Mark, Place};
 pub use read::Whose;
 pub use settings::{Change, same_settings, settings_from, whole_settings};
 
 use layer::Named;
+use merge::owed_by_passes;
 use place::{Reach, marks, reach};
 use read::{link, listed_words, sane, written};
 use report::listed;
@@ -58,7 +59,7 @@ use settings::{LISTS, Settings, all_settings, names, needs, overlap};
 /// The format of the file. A line that only a later build understands names a
 /// higher one in `needs`, so that this one says so instead of guessing: see
 /// `needs` in `history-settings.rs` for a new setting.
-pub const HISTORY_FORMAT: u32 = 3;
+pub const HISTORY_FORMAT: u32 = 4;
 /// The format that a history begins with. A line that means more says so itself.
 const FIRST_FORMAT: u32 = 1;
 /// The format in which a new master is a step, a range runs over lines that are no steps, and a step or an
@@ -459,6 +460,22 @@ const GIVE_BOTH: &str = "Give the number of the last line you saw and its check,
 #[derive(Debug)]
 pub struct LookAgain(String);
 
+/// Nothing is left to say: the picture beside a history is the one that it is for.
+#[derive(Debug)]
+pub struct IsItsPicture(pub(super) String);
+
+impl std::fmt::Display for IsItsPicture {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{} is the picture that this history is for already",
+            self.0
+        )
+    }
+}
+
+impl std::error::Error for IsItsPicture {}
+
 impl std::fmt::Display for LookAgain {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.0)
@@ -486,6 +503,7 @@ pub struct History {
     /// The same, since it is another photograph's.
     stranger: Option<String>,
     noticed: Vec<String>,
+    linear_gone: Option<String>,
     /// Lines that somebody changed or put in by hand.
     by_hand: HashSet<u64>,
     /// Lines that name a layer and were not written by its own call: they lay none.
@@ -1346,6 +1364,12 @@ impl History {
             )
         })?;
         if by.is_agent() {
+            // A layer that comes back is one more in this library.
+            let comes = |l: &crate::Layer| was.layers.iter().all(|w| w.id != l.id);
+            if take.on == 0 && now.layers.iter().any(comes) {
+                let store = std::env::var_os("BENCH_STORE").map(PathBuf::from);
+                crate::refuse_unless_kept(&self.edits, store.as_deref(), now.version)?;
+            }
             let silenced: Vec<u64> = waits
                 .iter()
                 .copied()
@@ -1956,10 +1980,15 @@ impl History {
             return Ok(None);
         }
         let mut file = OnDisk::AsSaid;
+        let (mut lost, mut print) = (Vec::new(), String::new());
         let done = self.add(|h| {
             let settings = &read()?;
             let n = h.last() + 1;
             let mut over = h.on_disk();
+            lost = h.lost_layers(settings)?;
+            if !lost.is_empty() {
+                print = hex(&Sha256::digest(serde_json::to_vec(settings)?));
+            }
             // A Strehl that knows no layers leaves them out. That is no hand's word on
             // them, so they stay.
             let mut changes = h.lay(&over).0.changes_but_layers(settings, n)?;
@@ -2006,6 +2035,7 @@ impl History {
             Ok((vec![line], Ok(done)))
         })?;
         self.file = file;
+        self.say_that_layers_were_lost(&lost, &print);
         Ok(done.lines.first().copied())
     }
 

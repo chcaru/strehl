@@ -15,6 +15,10 @@ review found it fit to merge behind its setting; what it asked for before that i
 
 Both pictures are of a made photograph with made steps; the times in the first are made too.
 
+**It may merge with the setting off, and must not be switched on yet.** Of the fifth review's findings
+R1, R2, R3 and R5 are met; S1, S2 (S3 with them) and S4 of its second read stand before ON, with the
+other [open conditions](#owed).
+
 ## The plan, written before any code
 
 1. **Where part a leaves it.** The model is one, in Rust (`strehl_edit::history`), and the bench asks
@@ -419,7 +423,8 @@ showed. So it may take back what another hand did meanwhile on the same slider.
    feeds export, tiles, previews, HDR, gain map, Relief (whose key takes the layers in). After it: on
    the display value, in export, tiles, previews. HDR leaves that half out, and the export says so.
 6. **Does the black key see it?** The design leaves it open. Yes, as it sees a heal: the owner's ground
-   renders black, and a layer before the key cannot light it. One after the curve can.
+   renders black. (I wrote here that a layer before the key cannot light the ground. That was wrong:
+   0.02 on pure black came out at 86 of 255. A layer lights it in both places, and the call says so.)
 7. **Reading** is done by the photograph's thread and the loader, never by a frame, and outside the
    history's lock. Until then the window shows what it showed.
 8. **An array that is gone or changed:** nothing is drawn for it, the window and the snapshot name step
@@ -488,8 +493,8 @@ the command line or the bench, until its file is back or the step is off.
 
 **A line that a hand wrote past the call** lays nothing and is named, if it is not written as the call
 writes it: the words of its light too are asked as the call asks them, since the fourth round. A line
-that says all that the call would have said, with its checks right, cannot be told from the call's. The settings of an agent, a preset
-or a reset neither take a layer out nor bring one in: only its step does.
+that says all that the call would have said, with its checks right, cannot be told from the call's. The
+settings of an agent, a preset or a reset neither take a layer out nor bring one in: only its step does.
 
 | Test | Where |
 | --- | --- |
@@ -559,12 +564,12 @@ with a layer after the curve, whose field is made anew when that layer is switch
 photograph with one; an undo. Memory: a layer of a whole picture of 60 MP holds about 0.48 GB with its
 mask, and it is held once for all who show it (DERIVED from the format, 8 bytes a pixel).
 
-**Known.** An export in HDR leaves out layers after the curve. Whoever exports is told, the record beside
-the file names them (`layers_left_out`), and the file has the marks only of what is in it. The window has no slider for a layer's strength.
-The tab "Layers" there counts the photograph's regions, as before; an agent's layer stands among the
-steps, under "Versions". The mark says what the maker declared; nobody checks the word against the
-pixels.
-Two layers of one place lie in the order in which they were laid, and that order cannot be changed.
+**Known.** An export in HDR leaves out layers after the curve. Whoever exports is told, the record
+beside the file names them (`layers_left_out`), and the file has the marks only of what is in it. The
+window has no slider for a layer's strength. The tab "Layers" there counts the photograph's regions, as
+before; an agent's layer stands among the steps, under "Versions". The mark says what the maker
+declared; nobody checks the word against the pixels. Two layers of one place lie in the order in which
+they were laid, and that order cannot be changed.
 
 ## The fourth round: the plan, written before any code
 
@@ -643,16 +648,338 @@ library still writes over a layer; the history has it, and this build shows it a
 | the first screen of the bench | 45 lines |
 | `strehl-cli --lib`, filters `recipe`, `develop`, `switches` | 59 passed in one run; see below |
 
-Of `strehl-cli` only those three filters ran, in a copy of the tree. One of `switches` failed there first:
-the history's program is in a crate of the engine, and `switches.toml` did not know the setting that part c
-reads in it. It is a line under `not-switches` now, in a commit after `0add1d1bb`; the three were run
-again with it. `check-defaults.py` knows the setting too, and says 0 undeclared.
+Of `strehl-cli` only those three filters ran, in a copy of the tree. One of `switches` failed there
+first: the history's program is in a crate of the engine, and `switches.toml` did not know the setting
+that part c reads in it. It is a line under `not-switches` now, in a commit after `0add1d1bb`; the three
+were run again with it. `check-defaults.py` knows the setting too, and says 0 undeclared.
 
 **A merge that is taken back has its own marks only if its record was kept** beside the kept copy, as
 `<the copy>.made.toml`. The page of `merged_again` says so. Without that record the picture is judged as
 every picture without one.
 
+## The fifth round: the plan, written before any code
+
+Parts d and e, on main 2b4da9a51 merged in (`1c4793df9`). The row P2 of the design says of them:
+"`layer` ... a second pass laid on the first, and a layer from it". Its pass lines: "Step 7 of 12 is
+taken out, and the picture is the same as if it had never been: with the dust step off, the dust shows
+again under the curve above it. A saved pile fails that." And: "The mix you like best is made again as
+one layer, and the hairs you missed are in it."
+
+| Slice | What it adds | Its test, and the input that fails it |
+| --- | --- | --- |
+| 1 | A layer carries the debts of renders whose light it brought | A pass with a record that says NOT TIMED. Before: nothing said it |
+| 2 | The history knows over which steps a layer was reckoned | The lower step is taken off. Before: nobody says that the layer still shows it |
+| 3 | Part d: `layer(S, function, ...)` and `layer(S, again=n)` | Dust, a function over it, dust off. Without `again=` the picture differs: that is the saved pile |
+| 4 | `stack([a, b])`, `S.passes`, a measured fit | A planted shift and turn, to 0.1 px; a mirrored picture and plain noise are refused |
+| 5 | Part e: `layer(S, picture, detail=...)` | Hairs in one capture only, a pit in the other only. By the mask alone one of the two is lost |
+| 6 | Pages, record, suites, the setting off | `desk.py off` against the build before part b |
+
+Two choices. Opening runs no code, and neither does an undo: it says what is out of date, and `again=`
+mends it. And `detail='finer'` acts only where `inside=` is above 0, so that `inside=` stays the edge of
+every step. The design's sentence, "fine detail comes from the capture that shows more of it", can be
+read wider than the mask.
+
+## Part d: a layer made by a function
+
+`layer(S, calm, inside=mirrors, handles={'ceiling': 0.8}, margin=90)` runs the function in the agent's
+own Python and keeps its pixels as an array layer. So the settings, the desktop, every export, an undo,
+a limit and a hold take it as they take an array, and opening a photograph runs no code.
+
+| Question | Answer |
+| --- | --- |
+| What it may read | `p`, as in `look(function)`: the light or the finished picture there, with the layers beneath laid in, fields, `p.once`. It is the agent's own program: what that may read and write, it may |
+| What it may write | The bench takes the array that it returns, and nothing else |
+| It fails half way | Nothing is laid, no file is left, the history has no line. The same for a wrong shape, a value that is no number, and a function that needs more round it than its margin |
+| A stranger's function | A tool of the shelf whose text nobody has read here is refused before it runs, in the shelf's own words. There is no question to a person yet: guard 5 of the design ("Trust the author") is not built |
+| What the history keeps | The function's text and fingerprint, handles, margin, the numbers of `p.once`, and the steps whose light it read |
+| A step beneath it changes | The layer still shows what was. The call that changed it says so, `S.history()` and the window too. `layer(S, again=n)` runs it over what stands now, and after it those that lie over it |
+| Marks | Those given, or *not declared*. With them the marks and debts of every layer that it read, and of a picture or another capture that it took from around it |
+
+**A heal stays.** A layer before the curve lies over the heals of Develop, and `p.light` is of before
+them. So the call leaves the healed places out of the mask and says how many pixels.
+
+**`look(function)` shows what `layer` lays.** Before this round it ran a function on the bare master and
+laid the older layers over it. Now both run it over the layers before the curve.
+
+## Part e: a second pass, and the mix as one layer
+
+`S = stack(['harsh', 'crossed'], name='two lights')` opens two captures as one: S is the first, its
+settings and history too, and `S.passes[1]` the other, with its own settings. How the other lies on the
+first is measured: phase correlation of the fine structure in blocks, one plain fit of a shift, a
+stretch and a turn, and one cubic resampling. It is written into the step with what it leaves over.
+Under six blocks that agree, or under half of those with structure, or over 0.5 px left, it is refused.
+
+`layer(S, develop(S.passes[1]), after='curve', inside=mask, detail='finer')` lays the mix as one step:
+
+- `'mask'`: the other picture where the mask lets it.
+- `'finer'`: the mask decides the broad light. The layers of 3 to 12 px and under 3 px come each from
+  the picture that shows more of it round the place, and from the other one at least as much as the mask
+  says. This is the rule of the mend of 2026-12-24 (`mend.py`), without its places drawn by hand.
+- `'below'`: the fine detail stays that of the picture beneath.
+- With `before='curve'` the other capture's master is laid, and its own settings are not.
+
+![five crops](mix-of-two-captures.jpg)
+
+One place of the made pair at native scale, 300 px wide: the harsh light, the crossed light, the two
+with `'mask'`, the two with `'finer'`, and at the right a function layer (light over 0.05 taken down).
+The mask is the mirror, and 0.004 on the rest of the animal. With `'mask'` the hairs are missed; with
+`'finer'` they are there and the pit at the left stays. Two costs are to be seen. The skin has more
+grain with `'finer'`, for the crossed picture is lighter and shows more contrast there. And the bright
+rim round the mirror is the crossed skin, for this mask is 4 px larger than the mirror: no call finds
+the edge.
+
+**A cover holds.** Under a heal, or a layer that was drawn or added, the other capture is not laid.
+`covers=False` lays it, and nothing else does.
+
+**Debts.** A mix marks itself *mixed* and names both captures with their masters' SHA-256. What the
+other render owes (`.made.toml` beside its master) goes into the layer: the settings have number 3 then,
+the line needs format 4, and the library's word must be 3 (*Allow layers* gives 3). A build that knows
+only number 2 would export such a layer and not say NOT TIMED, so it must not read it. A layer without
+debts keeps number 2 and format 3. A record that belongs to another picture counts as NOT CLEARED. An
+export says all of it in the picture, in its record and in the answer; in HDR a layer after the curve is
+left out, by name, and its debts with it.
+
+**Is the owner's favourite of 2026-12-24 possible with it?** Its main step is: one mask over shield and
+wing cases, `'finer'`, and a small share on head and legs. ARGUED, from its scripts; no real photograph
+was opened here. Still missing for that very picture:
+
+1. A mask for the colour of its own. There head and legs took 75 % of the crossed light and 35 % of its
+   colour. Here a hair brings its colour, and all else goes by one mask.
+2. The rule for lit bands, where the crossed picture might cut pits and lift less.
+3. The soft fit into the screen's colours at the end. Here a value over 1 is cut.
+4. The harsh half was a finished picture ("C finished": a light map, a tone, 1.27 % drawn). It comes in
+   as layers of its own, and nobody has laid those yet.
+5. The later repairs by hand: covers, one outline, the hem. They are layers with an array, each drawn
+   anew.
+6. Both captures with a settings file saved by Develop, in a library where a person has said
+   *Allow layers*.
+
+The fifth review found that before all of these came R2: no function and no mix was laid on a photograph
+as a library holds it. That is mended. It adds three:
+
+7. The map was drawn from both pictures on one grid: crossed light where its colour is purer over some
+   60 px, and on dark skin. No call hands out the other capture on the grid of S. The way by hand is on
+   the page of `layer`: lay it whole, read `develop(S)`, take it off.
+8. The crossed half was finished by scripts too: a mask, a light map, a tone.
+9. The fine detail had a floor of its own on head and legs, 85 %, beside the 75 % of the broad light.
+   Here one mask gives both.
+
+## The fourth review's open points, and two more
+
+### May a layer be laid in this library? (O3, the answer before the code)
+
+**What must be true.** Every copy of Strehl that opens the library, now or later, keeps the layers that
+its settings files name, or refuses them. One that does neither exports a picture without the layer,
+or writes number 1 over it, and nobody sees it.
+
+**Who can know that.** No program. A desktop that starts knows only of itself. An older one cannot be
+asked, and it reads no word that is left for it, for it does not know the file. So the word of round
+four, written by any desktop that started once, said something true about the wrong thing. Only a
+person knows which copies are installed and used here. So a person says it, once for each library.
+
+**How an older Strehl that comes later finds out.** It does not. What can be had is this. The next time
+this build opens the photograph, or the bench asks its history, a layer is on and the settings file has
+none. It says so by the layer's name, keeps the layer on, and takes the library's word back with the
+reason. Then no agent lays a further layer there, or brings one back by an undo or a redo, until the
+person allows it again. What was exported in between lacks the layer; nothing here can reach it, and the
+sentence says that.
+
+| Road that stood open | Now |
+| --- | --- |
+| a start with the setting on writes the word for good | nothing is written by a start or an opening; words of format 1, which such starts wrote, do not count |
+| a trial desktop with a scratch library writes into the photograph's own folder | only the root of the window's own library gets the word; for a photograph outside it there is no line in the window, and the call is refused |
+| `BENCH_STORE` above a library exempts it | exempt is only a folder with `made-by-the-bench.json`, which the bench writes beside what it drew itself, and only in the store |
+
+**Where it is said.** Develop, Versions, below the steps: *Allow layers*, or *No longer*. It is there
+with the setting on only. No command of the control interface does it, and an agent's call is told to
+ask. A program that means harm can write the file by hand; this stops a mistake and not an intruder. A
+real master that the bench rendered into its own store needs the word too: open that folder as the
+library of a window, once.
+
+![The line below the steps, before and after the person's click](allow-layers.png)
+
+### The others
+
+- **O1.** True is: an AVIF with a gain map holds an SDR picture, which has the layer, and an HDR one,
+  which has not. So the file carries the marks, and file record, answer and window say *in the SDR
+  picture of this file and not in its HDR one* (`layers_only_in_sdr`). A pure HDR file leaves it out, as
+  before.
+- **O2.** Before every export the settings file is read once more. If it names a layer that is not
+  shown, the export is refused with the reason: with the setting off, that this Strehl shows layers
+  only with `STREHL_EDIT_HISTORY=on`; with it on, that the window looks once a second. An agent's
+  export waits for that look by itself.
+- **O4.** `master.tiff` gone: every export is refused while the toned photograph is what is shown, the
+  person's too, and the words name the way out.
+- **O5.** A refused archive takes away all that it had made, also beside a side file of somebody else,
+  which stays. `deliver.py`, `crops.py` and `crop_set.py` refuse `master.tiff` for the settings of any
+  photograph beside it. The false sentence on the key is marked above. The page of `layer` says what
+  silence about the ground means.
+- **`undo` and `keep`** have their pages and search words, as `marks_of` below.
+
+| Point | What failed before (the reviewer's `results-4.txt`) | The test now |
+| --- | --- | --- |
+| O1 | `r8`: SDR half with the layer, no mark | `r8_*`, `every_file_says_the_marks`, `a_file_for_both_screens_names_the_layer_that_only_its_sdr_picture_has` |
+| O2 | `r2`, `r2b`: exported without it, no word | `r2_*`, `r2b_*`, `an_export_is_free_again_once_the_layer_is_gone` |
+| O3 | `round-4-guard.py`: store above the library, `LAID` | the same probe refuses all ten; `library_keeps::tests`, `a_start_leaves_no_word_and_a_click_only_in_this_library`, `a_layer_that_an_older_strehl_lost_is_noticed_and_the_word_goes`, `a_library_that_lost_a_layer_takes_no_more_from_an_agent`, `test_the_library_is_asked_before_a_layer_is_laid` |
+| O4 | `r9`: an agent's export allowed | `r9_*` |
+| O5 | `r10`: files stay; `deliver.py` went on | `r10_*`, `test_a_master_beside_settings_of_another_name_is_refused` |
+| `marks_of` | not there | `test_one_call_says_the_marks_of_a_photograph_a_picture_and_a_file` |
+
+### What was done to the light: one call, one answer (for `compose` and for everybody)
+
+`from bench.history import marks_of`. `marks_of(S)` for a photograph, `marks_of(p)` for a picture of
+`develop`, `marks_of('a.tiff')` for a finished file. It gives a list of words, each once: what the
+layers and the other steps that are on did to the light, and the debts, as NOT TIMED. `.layers` has them
+layer by layer, `.owed` in sentences, `.not_in_hdr` and `.unknown` say what an HDR picture lacks and
+what nobody says. A caller that puts a photograph on a page prints the list, and prints `.unknown` as
+unknown and not as "no mark". **For the author of `compose`:** ask the very picture that is laid on the
+page, not the photograph, for the two may differ.
+
+Found on the way: a lost layer was noticed only if a window had saved since the layer was laid. The step
+that lays a layer writes the settings file itself, and the look did not count that as a word on the
+file. The rule is now the plain one: a layer is on and the file has none, so another program wrote it.
+
+Found on the way: a picture that code made, kept with `name=` and opened in a later session, had lost
+the marks and debts of the layers beneath it. It has them now, with *not declared*.
+
+**The first screen was not the same in every session.** It had 45 lines in a new process and 48 once
+anything had loaded `history.py`: a layer, an answer to an offer, and in the whole of `test-help.py` an
+example. The fault was mine, of the first round: `undo` and `keep` stand there with `@call`, which put
+them on the screen whenever the file was loaded. (P5 has no part in it. P1 had met it in `offer.py` and
+taken the two out again by hand; that is gone now.) What belongs to a history has its page and its
+search words and is never listed on the screen, with the setting on or off.
+`test_the_first_screen_is_the_same_in_every_session` loads every file of the bench, in a new process and
+in the one that runs; it failed on the code before.
+
+**A program that is older than the bench** was answered with the engine's bare *unexpected argument
+'--layers'*. Every call that runs `strehl` or `strehl-history` now names the program, says that it is
+older than this bench and what it does not know, and gives the line that builds one
+(`test_a_program_older_than_the_bench_is_named_with_the_way_to_a_new_one`, with made programs that lack
+it; every other failure keeps its own words).
+
+### A merge while the window is open (found by the review of `qf-testsgreen`, its tenth condition)
+
+After *merged again* a photograph could stay without its history until somebody opened it again. The
+window kept the time stamp of the history's file from when it HEARD that another file lies there. What
+was written between the reading and the hearing was in that stamp, and so no news. Edits went to the
+settings file without a step meanwhile, and *This is the same photograph* was refused as well.
+
+- The thread takes the stamp before it reads and sends it with the answer, when the photograph is opened
+  and later. At worst the window reads once more than it needs to.
+- The person says what the history knows already: that is no refusal now, and makes no second step.
+- Tests: the reviewer's two, which got stuck in 3 of 3 runs on the code before, and the control, as
+  `a_window_that_was_blind_meanwhile_follows_the_word_on_a_new_master`,
+  `a_word_on_a_new_master_that_comes_during_the_opening_is_followed` and
+  `a_window_that_heard_of_the_new_master_follows_the_word_on_it`. For the button
+  `the_person_says_what_the_bench_has_said_already`; it was not run on the code before.
+
+**My own false word on it.** `an_export_waits_for_the_master_that_was_asked_for` failed once in the
+whole suite of this round and passed 3 of 3 alone, and I took that for the load of the PC. It was this
+fault.
+
+### The fifth review's points, and the merge with the practice branch
+
+A picture that code made and that was kept under a name is one class now, `Kept`, with `.settings`. The
+marks and debts are read from there. Strehl exports such a file, and code after the curve, from finished
+pixels and was not told of the layers in them. So their record was missing beside the file: for a kept
+picture since the merge, for running code since part e. Both write it now.
+
+| Point | What was wrong | Now, and the test that failed before |
+| --- | --- | --- |
+| kept, code | no `.made.toml` beside an export or an offer, though a layer with a debt lay beneath | `test_one_call_says_the_marks_of_a_photograph_a_picture_and_a_file` |
+| R1 | `again=` took the old layer off, then the new one and the way back were refused | the library is asked first, with the number that the new layer or the present settings need (a question of its own, *may lay*). If the way back fails all the same, the error names each step that is off and how it comes back. `test_again_asks_the_library_before_it_takes_anything_off`, `test_a_word_for_layers_alone_does_not_take_one_with_debts_again` |
+| R2 | `S.master` was compared with `result.tiff`, and Develop opens the `master.tiff` beside it | `test_a_function_and_a_mix_are_laid_as_a_library_holds_a_photograph` |
+| R3 | `_on` was two things: the photograph beneath a pass, and a line of the history | `test_the_other_capture_has_its_history_while_it_is_a_pass` |
+| R4 | `S.history()` stood in pages and refusals, and what `stack` opens had no such call | it has. `test_the_example_of_every_call_of_a_history_runs` runs the examples of `undo`, `keep`, `marks_of` and `layer` as they stand |
+| R5 | `again=` laid the other capture's picture of then | the code follows the page: the picture is made anew from the other capture's settings of now. A kept name, or a picture without its layers, stays that one. `test_a_mix_that_is_run_again_follows_the_other_captures_settings` |
+| R6 | light of another capture in an object was not marked *mixed* | objects are followed three deep. `test_light_of_another_capture_that_an_object_holds_is_marked`. The rest is owed, below |
+| R9 | a handle of a million numbers went into the history whole | over 2,000 signs it is named by its kind and its length. Found with it: another session ran the function with that name in place of the numbers; now it asks for them. `test_a_long_handle_is_named_in_the_history_and_not_written_there` |
+| R10 | complex numbers were laid by their real part | refused. `test_complex_numbers_are_no_light` |
+
+**The rule door (step S3) met this branch in the same places.** A picture says of a merge that was
+handed in by which rule it was made, not timed and not cleared. That stands beside the marks and debts
+of the layers now, in a kept picture, an offer and every file. A layer made of such a place owes the
+same (`test_a_merge_by_a_rule_stays_a_debt_through_a_layer_and_a_kept_name`).
+
+**Found on the way, and not of this branch:** an agent's function with a generator, a lambda or a `def`
+inside it ended in a TypeError in `look`, `develop` and `layer`. Mended
+(`test_a_function_with_a_function_inside_it_is_read`).
+
+**R5, why the code and not the page.** An agent runs `again=` because something beneath has changed. A
+mix that quietly keeps the old half would be the fault that `again=` is there to mend. With `again=`,
+`handles=` now changes the handles that it names and leaves the others.
+
+### The suites on the final code of the fifth round (MEASURED)
+
+On the code of 8d1c9aa23, with main 47a538a85 in it. Then main 26a00323d was merged (936150bf3), and on
+a new build of that these ran once more, with the same numbers: `strehl-edit`, clippy, `strehl-ui`,
+`strehl-cli --lib`, `test-shelf.py`, the whole `test-help.py` and `desk.py off`. The card was shared
+with other lanes in every run; **no run had it alone**, and none is a timing.
+
+| Suite | Result |
+| --- | --- |
+| `strehl-edit`, the library | 256 passed, 0 failed, 4 ignored |
+| clippy of `strehl-edit` and `strehl-ui`, all targets | clean |
+| `strehl-ui`, all | 2,236 passed, 0 failed, 67 ignored |
+| `strehl-cli --lib`, all | 873 passed, 0 failed, 39 ignored |
+| `test-history.py`, `test-history-file.py` | 64 and 8 passed |
+| `test-bench-compose.py`, `-guards.py`, `test-bench.py`, `test-shelf.py` | 67, 64, 27 and 65 passed |
+| `test-bench-m1.py`, `test-bench-p1.py`, `test-bench-rule.py` | 43, 69 and 9 passed |
+| `test-bench-finish.py`, `test-studies.py` | 14 and 55, one skipped in each |
+| `test-help.py`, the whole file in one process | 63 passed |
+| `desk.py off` against the build before part b | 13 commands: settings, files and exports byte for byte the same, and the snapshot's names |
+| `exercise.py` on a running desktop | through on an earlier build of this round, **not run again** |
+| the tests of a merge while a window is open, three times | 18 of 18 on an earlier build of this round |
+
+**The fourth review's `round-4-desk.py`** (parts a and b two builds earlier, part c one). Part a: with
+the setting off, 24 other commands and 7 files are the same as before part b. Part b: no layer is laid
+where only a desktop was started. Part c stops as it stands, for it counts on such a start. With the
+person's word written first it goes through: a window with the setting off refuses the export of the
+photograph that got a layer meanwhile, twice, names the setting, and its next save leaves the settings
+file alone.
+
+- `a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones` is an unstable test of main and not
+  of this branch. Each was run 20 times alone, by turns on one busy card: 2 of 20 failed on this branch
+  with main 26a00323d in it, and 3 of 20 on main 26a00323d by itself. Every failure is the same: 5 tiles
+  developed where 4 were expected. **Its cause is not known.**
+- `finds_what_an_old_put_aside_does_later` and `r1_accept_all_after_use_leaves_nothing_half_held` timed
+  out once in an earlier whole run. They passed 3 of 3 alone and in the later whole runs. ARGUED: load.
+
 ## Owed
+
+**Before the setting may be ON: what the second read of the fifth round found.** The faults are the
+reviewer's, MEASURED there on made photographs; none is mended here. Its text is "Second read of round
+5" in `review-p2b-round-5.md`, its probes are in `round-5b-files.py`.
+
+- S1. A function of an agent's that calls a place which a rule made, such as `lambda p: a(p) * .9`,
+  tells of that place only while it runs. Its picture, laid through a small mask on a photograph over 8
+  million pixels, gives a layer without NOT TIMED and without the rule, and so does the export. Shown
+  with that border put lower, not on 60 million pixels. The reviewer's mend: collect the marks when the
+  code is made, as its margin is, and ask again after the light is read.
+- S2. A function that reads a picture with an owing layer in it passes on *drawn* and not the debt. The
+  mend: `read_by` gives the debts back too.
+- S3. The same function over a picture that a rule made is refused, with words that help nobody. Nothing
+  is lost. It goes with S2.
+- S4. `again=` of a picture of the *same* photograph takes the old layer into itself, since R5's mend.
+  At full strength its old pixels stay whatever the photograph does. At half strength it changes with
+  every call. The mend: leave out the layers that are run again, or refuse.
+- Ctrl-C right after the undo of `again=` leaves the layer off, and nobody says so. Rare; the history
+  has the step.
+
+**On `main` too, and with the setting off:**
+
+- S5. Where the photograph's own render is NOT TIMED, a file of code *after* the curve gets no record.
+  Code before the curve and the plain picture have one.
+
+**Of the fifth review, not mended:**
+
+- R6, the rest. Light that a function reaches through a module, or opens inside itself with `stack()`,
+  is marked with neither *mixed* nor NOT TIMED. The page of `layer` says so and says what to do. Nobody
+  is told when the other capture's settings change after a mix was laid. Objects are followed three
+  deep; slots and what belongs to a class are not.
+- R7. *Allow layers* shows no sentence where a folder nearer to the photograph has a word that says no.
+- R8. Where a history is damaged after a layer was laid, the window refuses the export with "ask again
+  in a moment", and that moment does not come. *Read again* is the way out.
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
 
@@ -678,10 +1005,25 @@ it all back. This window does not notice: it looks at the history file and not a
 4. "A drag while an agent sends a command each second, with 10 and with 5,000 lines."
 5. "Close the window in the half second after a slider, and look at the file."
 
+**Of the fifth round**
+
+- A program that is stopped in the middle of `again=` leaves a layer off that was on. The history shows
+  the undo, and one more undo brings it back.
+- A layer that is refused as the first step of a photograph leaves its history begun, with no step in
+  it.
+- `develop` of the bench does not know that a `master.tiff` is gone; the desktop does.
+- The word is taken back once for each loss. The same old settings may lie there for weeks, and a person
+  who has looked into it and allows layers again is not overruled by them. Settings that are written
+  without the layer once more are a new loss.
+- A window that is open does not look at the settings file: it learns that an older Strehl wrote over a
+  layer when it opens the photograph again. What it exports meanwhile has the layer, for it shows it.
+- The word for a library holds until somebody takes it back. Another window learns of a change when it
+  opens the next photograph.
+- What a window does after `Allow layers` with a layer of a debt was tried on made photographs only.
+
 **Of part c**
 
 - The strength of a layer as a slider in the window; until then it is laid again with another strength.
-- A layer that is a function (part d); the second pass and the mix (part e).
 - The timing above. No large photograph was tried: the largest here has 6 MP.
 
 **Smaller**

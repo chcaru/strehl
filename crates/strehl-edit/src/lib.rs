@@ -105,10 +105,10 @@ pub use key_areas::{
     key_area_shares, key_areas_path, lost_key_choice_words,
 };
 pub use layers::{
-    Held, LAYER_TILE, Layer, LayerPixels, LayerPlace, MAX_LAYERS, SETTINGS_WITH_LAYERS, read_layer,
-    with_marks,
+    FileLight, Held, LAYER_TILE, Layer, LayerPixels, LayerPlace, MAX_LAYERS, RUN_MARKS,
+    SETTINGS_WITH_DEBTS, SETTINGS_WITH_LAYERS, read_layer, run_marks, with_marks,
 };
-pub use library_keeps::{LIBRARY_KEEPS, refuse_unless_kept, say_what_is_kept};
+pub use library_keeps::{LIBRARY_KEEPS, MADE_BY_THE_BENCH, allow_layers, refuse_unless_kept};
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;
 pub use plate::{
