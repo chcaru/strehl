@@ -1,0 +1,10 @@
+scarab    4763,5299 bare ground (the lane's)     today [ 1.92 10.69  5.02] DN, two reads [0.01 0.   0.19] | n: mean [0.   0.02 0.01] to [0.   0.02 0.01] of 255, 99 % 0 to 0, greatest change 0 | b: mean [0.02 0.1  0.05] to [0.02 0.09 0.05] of 255, 99 % 2 to 2, greatest change 1
+scarab    4817,5109 bare ground, drawn           today [ 1.95 10.62  4.33] DN, two reads [0.   0.   0.02] | n: mean [0. 0. 0.] to [0. 0. 0.] of 255, 99 % 0 to 0, greatest change 0 | b: mean [0. 0. 0.] to [0. 0. 0.] of 255, 99 % 0 to 0, greatest change 0
+scarab    4640,5380 by the leg                   today [ 4.3  14.62  4.27] DN, two reads [-0.03  0.23  0.07] | n: mean [0.44 0.79 0.28] to [0.44 0.8  0.28] of 255, 99 % 7 to 8, greatest change 4 | b: mean [1.46 2.69 1.19] to [1.46 2.71 1.22] of 255, 99 % 23 to 24, greatest change 11
+beetle    5198,3032 dark skin, the lane's +4.6   today [1.6  4.91 1.91] DN, two reads [2.3  5.52 2.57] | n: mean [0.03 0.03 0.03] to [0.04 0.28 0.31] of 255, 99 % 1 to 1, greatest change 2 | b: mean [0.15 0.35 0.35] to [0.55 1.26 1.47] of 255, 99 % 3 to 4, greatest change 9
+beetle    5310,2913 bare ground (the lane's)     today [0.51 3.41 1.66] DN, two reads [ 0.01 -0.    0.  ] | n: mean [0. 0. 0.] to [0. 0. 0.] of 255, 99 % 0 to 0, greatest change 0 | b: mean [0. 0. 0.] to [0. 0. 0.] of 255, 99 % 0 to 0, greatest change 0
+dragonfly 3330,5000 dark cell                    today [112.98 210.4   89.25] DN, two reads [1.38 2.58 1.4 ] | n: mean [21.42 22.12 25.15] to [21.65 22.34 25.54] of 255, 99 % 86 to 86, greatest change 6 | b: mean [56.09 57.59 64.67] to [56.66 58.13 65.57] of 255, 99 % 191 to 191, greatest change 12
+beetle dark px under 16 DN: 171516; display n: changed by over 2 of 255 0.12 %, over 5 0.00 %, 99.9 % within 3
+beetle dark px under 16 DN: 171516; display b: changed by over 2 of 255 4.83 %, over 5 0.70 %, 99.9 % within 10
+scarab dark px under 16 DN: 104878; display n: changed by over 2 of 255 0.15 %, over 5 0.00 %, 99.9 % within 3
+scarab dark px under 16 DN: 104878; display b: changed by over 2 of 255 1.28 %, over 5 0.39 %, 99.9 % within 10

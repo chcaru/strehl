@@ -719,3 +719,84 @@ fn a_masters_marks_are_written_beside_the_picture() {
         assert!(text.contains(words), "{words} in {text}");
     }
 }
+
+/// The settings of the desktop with a layer in them (number 2), and its pixels
+/// where the photograph keeps them.
+fn with_a_layer(dir: &Dir, strength: f32) -> PathBuf {
+    use sha2::{Digest, Sha256};
+    let after = strehl_edit::LayerPlace::After;
+    let light = |x: u32, y: u32| ([0.9, 0.1, 0.5], f32::from(x < 40 && y < 40));
+    let bytes = strehl_edit::LayerPixels::encode([384, 288], after, light).unwrap();
+    let sha: String = Sha256::digest(&bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let folder = dir.path("master.strehl-history");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join(&sha), &bytes).unwrap();
+    let mut settings = serde_json::to_value(DevelopmentRecipe::default()).unwrap();
+    settings["version"] = 2.into();
+    settings["layers"] = serde_json::json!([{"id": "1", "name": "a leg", "sha256": sha,
+        "curve": "after", "strength": strength, "marks": ["drawn"]}]);
+    std::fs::write(dir.path("master.strehl-edits.json"), settings.to_string()).unwrap();
+    folder.join(sha)
+}
+
+/// `develop` draws the layers of the settings and says their marks in the picture and
+/// beside it; without their pixels it stops; a marked picture keeps the marks when it
+/// is developed again.
+#[test]
+fn layers_are_drawn_and_their_marks_go_on() {
+    let (dir, _) = setup("layers");
+    let kept = with_a_layer(&dir, 1.0);
+    let settings = dir.text("master.strehl-edits.json");
+    let plain = develop(&dir, "plain.png", &[]);
+    let marked = |bytes: &[u8]| {
+        let words = b"Marked by Strehl: drawn";
+        bytes.windows(words.len()).any(|w| w == words)
+    };
+    let record = |name: &str| std::fs::read_to_string(dir.path(&format!("{name}.made.toml")));
+    assert!(!marked(&plain) && record("plain.png").is_err());
+    for name in ["a.png", "a.jpg", "a.tiff", "a.avif"] {
+        let bytes = develop(&dir, name, &["--recipe", &settings]);
+        assert!(marked(&bytes), "{name}");
+        let said = record(name).unwrap();
+        assert!(said.contains("layers = [\"drawn\"]"), "{name}: {said}");
+    }
+    // Its corner, as light: the display values 0.9, 0.1 and 0.5.
+    let corner = &load_tiff(&dir.path("a.tiff")).unwrap().pixels[..3];
+    let off = corner
+        .iter()
+        .zip([0.787, 0.01, 0.214])
+        .map(|(a, b)| (a - b).abs());
+    assert!(off.fold(0.0, f32::max) < 2e-3, "{corner:?}");
+    // A picture was deleted and its record was not: it says nothing of the next one.
+    std::fs::remove_file(dir.path("a.png")).unwrap();
+    assert_eq!(develop(&dir, "a.png", &[]), plain);
+    assert!(record("a.png").is_err());
+    // Developed again, by its own record.
+    let (input, out) = (dir.text("a.tiff"), dir.text("again.png"));
+    run(&parse(&[&input, "--out", &out]).unwrap()).unwrap();
+    assert!(marked(&std::fs::read(&out).unwrap()));
+    assert!(
+        record("again.png")
+            .unwrap()
+            .contains("layers = [\"drawn\"]")
+    );
+    let why = crate::recipe_run::refuse_picture_without_marks(&dir.path("a.tiff"));
+    assert!(why.unwrap_err().to_string().contains("drawn"));
+    // The pixels are elsewhere: they are named, or nothing is written.
+    let aside = dir.path("aside");
+    std::fs::create_dir_all(&aside).unwrap();
+    std::fs::rename(&kept, aside.join(kept.file_name().unwrap())).unwrap();
+    let (input, out) = (dir.text("master.tiff"), dir.text("b.png"));
+    let words = [input.as_str(), "--out", &out, "--recipe", &settings];
+    let why = format!("{:#}", run(&parse(&words).unwrap()).unwrap_err());
+    assert!(
+        why.contains("a leg") && !dir.path("b.png").exists(),
+        "{why}"
+    );
+    let aside = dir.text("aside");
+    develop(&dir, "b.png", &["--recipe", &settings, "--layers", &aside]);
+    assert!(record("b.png").is_ok());
+}

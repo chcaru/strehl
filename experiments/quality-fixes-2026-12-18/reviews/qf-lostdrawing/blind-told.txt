@@ -1,0 +1,63 @@
+ 1 dragonfly 2329,5289 lost     plane 57: pits   as 13
+ 2 dragonfly 3009,3529 lost     plane 103: pits   B the wing's drawing is gone
+ 3 dragonfly 2169,5249 lost     plane 53: pits   A lost the vein
+ 4 dragonfly 2769,3089 veil     plane 82: pits   the shot is unsharp here; A has more in it, unsure
+ 5 dragonfly 2849,3009 veil     plane 97: pits   both wrong; B nearer, with a black notch and green patches
+ 6 dragonfly 2799,2391 differ   plane 110: pits   B green veil, drawing gone
+ 7 dragonfly 3088,4248 differ   plane 106: alike  A a little purple
+ 8 dragonfly 2238,3860 differ   plane 66: pits   A has a grey blue patch; B a small green rest
+ 9 dragonfly 2805,3845 glint    plane 78: pits   A lost faint dots and half a thread
+10 dragonfly 2129,4671 glint    plane 58: pits   A smeared with purple and green
+11 dragonfly 2449,3849 not lost plane 72: alike  A has faint dark blobs at the foot
+12 dragonfly 2369,4249 dark     plane 67: alike  nothing
+13 dragonfly 2329,5289 again    plane 57: pits   both have a patch; A has the line and the ground, with a dark hole
+14 dragonfly 3009,3529 same     plane 103: alike  the same, both wrong
+15 beetle    3945,4633 lost     plane 112: alike  B a trace more
+16 beetle    4185,3433 lost     plane 98: pits   B lost the faint dots
+17 beetle    4065,3633 lost     plane 102: pits   A has a dim green veil when brightened; B lost the dots
+18 beetle    4945,3473 veil     plane 83: pits   A lost the dots; B a small green veil
+19 beetle    4345,3393 veil     plane 95: pits   B red dots; A a dim green veil
+20 beetle    4286,3606 differ   plane 100: pits   A lost the dots, a green shelf with an edge
+21 beetle    4611,3789 differ   plane 94: pits   A flat patch in the pit
+22 beetle    4251,3363 differ   plane 95: pits   A flat, with red dots
+23 beetle    4879,4616 glint    plane 99: alike  nothing
+24 beetle    4288,4104 glint    plane 104: today  A has a brighter smooth veil; B a weaker one
+25 beetle    4785,3553 not lost plane 88: pits   B loses the thread's end
+26 beetle    3625,3313 dark     plane 102: pits   faint lines
+27 beetle    4785,3553 again    plane 88: pits   as 25
+28 beetle    4185,3433 same     plane 98: alike  the same
+29 scarab    4297,4549 lost     plane 134: pits   A torn colours by the glint
+30 scarab    4137,5269 lost     plane 140: pits   A torn vein, a hard spot
+31 scarab    4177,4589 lost     plane 138: pits   B yellow veils; A a rest
+32 scarab    4337,4909 veil     plane 134: pits   A has flat grey and yellow patches with edges
+33 scarab    4177,4989 veil     plane 140: pits   B has a yellow veil
+34 scarab    4361,4703 differ   plane 130: pits   B torn
+35 scarab    4620,4518 differ   plane 126: pits   A has a flat yellow patch
+36 scarab    4175,4458 differ   plane 138: pits   A has a hard yellow patch; B a rest of it
+37 scarab    4183,5370 glint    plane 138: pits   B is flat, skin and vein gone
+38 scarab    4100,4904 glint    plane 140: pits   B weak yellow veil, vein gone
+39 scarab    4457,4589 not lost plane 128: pits   B a yellow veil on a hair, glint torn
+40 scarab    4817,5109 dark     plane 22: alike  black
+41 scarab    4337,4909 again    plane 134: pits   B flat patches
+42 scarab    4361,4703 same     plane 130: alike  the same
+beetle ALL {'pits': 9, 'alike': 2, 'today': 1}
+beetle dark {'pits': 1, 'alike': 0, 'today': 0}
+beetle differ {'pits': 3, 'alike': 0, 'today': 0}
+beetle glint {'pits': 0, 'alike': 1, 'today': 1}
+beetle lost {'pits': 2, 'alike': 1, 'today': 0}
+beetle not lost {'pits': 1, 'alike': 0, 'today': 0}
+beetle veil {'pits': 2, 'alike': 0, 'today': 0}
+dragonfly ALL {'pits': 9, 'alike': 3, 'today': 0}
+dragonfly dark {'pits': 0, 'alike': 1, 'today': 0}
+dragonfly differ {'pits': 2, 'alike': 1, 'today': 0}
+dragonfly glint {'pits': 2, 'alike': 0, 'today': 0}
+dragonfly lost {'pits': 3, 'alike': 0, 'today': 0}
+dragonfly not lost {'pits': 0, 'alike': 1, 'today': 0}
+dragonfly veil {'pits': 2, 'alike': 0, 'today': 0}
+scarab ALL {'pits': 11, 'alike': 1, 'today': 0}
+scarab dark {'pits': 0, 'alike': 1, 'today': 0}
+scarab differ {'pits': 3, 'alike': 0, 'today': 0}
+scarab glint {'pits': 2, 'alike': 0, 'today': 0}
+scarab lost {'pits': 3, 'alike': 0, 'today': 0}
+scarab not lost {'pits': 1, 'alike': 0, 'today': 0}
+scarab veil {'pits': 2, 'alike': 0, 'today': 0}

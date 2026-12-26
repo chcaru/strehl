@@ -378,17 +378,19 @@ def _refuse_value(name, s, value):
             name, value, ', '.join([*s.get('values', []), *([s['form']] if 'form' in s else [])])))
 
 
-def _made_by_hand(part, key, found):
-    """The file beside a master rendered by hand, in the words that the engine writes beside one rendered by recipe."""
+def _made_by_hand(picture, key, found):
+    """The file beside a picture rendered by hand, in the words that the engine writes beside one rendered by recipe.
+    The linear master and the photograph each have their own: a photograph that is merged again is known by it."""
     quote = json.dumps                          # a JSON text in ASCII is a TOML text too
     shown = lambda v: pathlib.PureWindowsPath(v).name if '/' in v or '\\' in v else v
     everything = sorted({m for f in found for m in f[2]})
+    part, name = picture.parent, picture.name
     lines = ['# What ran to make this picture, by hand and without a recipe. Written by scripts/bench/render.py; the marks',
-             "# are those of the register in the driver's checkout.", 'format = 0', 'picture = "master.tiff"',
-             'picture_sha256 = %s' % quote(sha(part / 'master.tiff')), 'program_sha256 = %s' % quote(key['program']),
+             "# are those of the register in the driver's checkout.", 'format = 0', 'picture = %s' % quote(name),
+             'picture_sha256 = %s' % quote(sha(picture)), 'program_sha256 = %s' % quote(key['program']),
              'files = %s' % quote(key['stack']), 'marks = %s' % quote(everything),
              'owed = %s' % quote(['%s = %s: %s: %s' % (n, shown(v), ', '.join(m), '; '.join(d)) for n, v, m, d in found])]
-    (part / 'master.tiff.made.toml').write_text('\n'.join(lines) + '\n', 'utf-8')
+    (part / (name + '.made.toml')).write_text('\n'.join(lines) + '\n', 'utf-8')
 
 
 def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture=False):
@@ -473,7 +475,8 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
                 shutil.copyfile(solved[0], part / 'warpmap.txt')
                 note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
         if good and not recipe:
-            _made_by_hand(part, key, found)
+            for name_ in ('master.tiff', *(['picture.tiff'] if keep_picture else [])):
+                _made_by_hand(part / name_, key, found)
         for name_, value, said, _ in found:
             note('%s: %s=%s is marked %s' % (label, name_, value, ', '.join(said)))
         if not keep_picture:
