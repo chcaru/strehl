@@ -1,0 +1,12 @@
+My own blind read of round 2, fixed 2026-12-26 before any picture of these places was looked at.
+Pictures: today's layer (T), the same with round 1's guard (R1), with round 2's guard (R2). Three windows, my own builds.
+Change of a pair: the root of the sum over the three colours of (root of light, one minus other) squared, meant over 7 x 7 px. Peaks, the greatest first, 60 px apart,
+256 px and more inside the cut edges, 60 px and more from every place in the author's spent.json, from both of his blind draws and from every place in my round 1 record.
+His unused list is allowed (nobody has seen it), not used as a list.
+Deck S (line S2): T against R2, the first 12 a window. Deck D: R1 against R2, the first 8 a window that are not within 60 px of deck S.
+Deck G (glint tops): T against R2, the 4 tops a window that lose the most light with R2, of those not within 60 px of a spent place or of the decks before.
+A top: the greatest green (gaussian 0.7) within 4 px in T, over 4 times the median of 31 x 31 px, where the layer changes the picture. Its light: the sum of green over 5 x 5 px.
+All 72 rows shuffled together. Seen: the two sharpest shots there, A and B (order by seed), three brightnesses. I do not know a row's window, deck or arm.
+Answer for A and B each: a FAULT that no shot shows, 0 none, 1 faint, 2 clear at this zoom, 3 gross; something REAL lost that a shot shows, the same scale; and which is nearer to the shots.
+Fault returned (line S2, as in round 1): fault of 2 or more with the guard, and at least one step less without it. At most 1 of 12 on every window.
+Also told: the stricter count, every place where I am nearer without the guard.
