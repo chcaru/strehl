@@ -158,7 +158,7 @@ class Pen:
     def words(self, text, at, *, size=8, face='serif', colour='ink', turn=0, align='left', source=None, name=None):
         """Words that begin at `at`, on the line that letters stand on. `size` in points, `face` one of serif, italic,
         narrow, narrow bold; `turn` in degrees, clockwise; `source` says where they come from."""
-        return self._add(name, {'mark': 'words', 'text': str(text), 'at': points([at])[0], 'size': number(size, 'size', 1, 500),
+        return self._add(name, {'mark': 'words', 'text': str(text), 'at': points([at])[0], 'size': self._page.type_size(size),
                                 'face': one_of(face, 'face', tuple(FACES)), 'colour': _colour(colour), 'turn': float(turn),
                                 'align': one_of(align, 'align', ('left', 'middle', 'right')), 'source': _source(source)})
 

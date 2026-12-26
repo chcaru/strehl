@@ -13,6 +13,7 @@ AIR = 1.5                                           # mm between a word and its 
 OUT = 6.0                                           # mm from a picture to the names that Strehl places beside it
 LINE = 1.24                                         # from one line of words to the next, in sizes of the type
 SMALLEST = 6                                        # points: smaller type is said, not refused
+KEPT = 1e8                                          # bytes of drawn pictures that a page keeps for its next drawing
 
 
 def worded(stands):
@@ -221,9 +222,9 @@ class Drawer:
         w, h = (max(1, round(v * self.k)) for v in q.box[2:])
         id_ = (id(q.source), q.rect, w, h)
         if id_ not in kept:
-            for old in list(kept)[:-5]:
-                kept.pop(old)
-            kept[id_] = draw.codes(draw.shrunk(q.source.a, q.rect, w, h))
+            while kept and sum(v.nbytes for v in kept.values()) > KEPT:
+                kept.pop(next(iter(kept)))
+            kept[id_] = draw.shrunk(q.source.a, q.rect, w, h)
         a = kept[id_]
         more = q.rect[2] / w
         if more < .995:
@@ -247,21 +248,22 @@ class Drawer:
         q = self.place
         if 'points' in m:
             return draw.filled((self.to(m['points']) - q.box[:2]) * self.k, (w, h))
-        return [(0, 0, self.over(m, w, h, 255))]
+        return self.over(m, w, h, 255)
 
     def over(self, m, w, h, most=1):
-        """A mask or values, at the dots of the picture that it hangs on."""
+        """A mask or values, at the dots of the picture that it hangs on, in strips (x, y, value)."""
         import cv2
         q = self.place
         a = np.load(self.page.folder / m['file']).astype(np.float32) / most
-        x, y = np.meshgrid((np.arange(w) + .5) / self.k + q.box[0], (np.arange(h) + .5) / self.k + q.box[1])
-        px, py = (x - q.box[0]) / q.each[0] + q.rect[0], (y - q.box[1]) / q.each[1] + q.rect[1]
         s = q.source
-        px, py = px / s.k + s.off[0], py / s.k + s.off[1]
-        if s.frame:
-            px, py = s.frame.master(px, py)
-        mx, my = ((px - m['at'][0]) / m['step'] - .5).astype(np.float32), ((py - m['at'][1]) / m['step'] - .5).astype(np.float32)
-        return cv2.remap(a, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        for top in range(0, h, draw.TILE):
+            px, py = np.meshgrid((np.arange(w) + .5) / self.k / q.each[0] + q.rect[0],
+                                 (np.arange(top, min(h, top + draw.TILE)) + .5) / self.k / q.each[1] + q.rect[1])
+            px, py = px / s.k + s.off[0], py / s.k + s.off[1]
+            if s.frame:
+                px, py = s.frame.master(px, py)
+            mx, my = ((px - m['at'][0]) / m['step'] - .5).astype(np.float32), ((py - m['at'][1]) / m['step'] - .5).astype(np.float32)
+            yield 0, top, cv2.remap(a, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
 
     def pen(self, marks, strength):
         for key, m in marks.items():
@@ -294,17 +296,28 @@ class Drawer:
         cover = np.zeros((h, w), np.float32)
         for x, y, c in self.cover(m if 'points' in m else m['mask'], w, h):
             cover[y:y + c.shape[0], x:x + c.shape[1]] = c
-        rgb = np.float32(self.rgb(m['colour']))
-        codes = np.empty((h, w, 3), np.uint16)
-        codes[:] = np.round(rgb * 65535)
+        ys, xs = np.flatnonzero(cover.any(1)), np.flatnonzero(cover.any(0))
+        if not len(ys):
+            self.told.append(f'{self.name!r}, {key}, lies nowhere on its picture')
+            return
+        y0, x0 = ys[0], xs[0]
+        cover = np.array(cover[y0:ys[-1] + 1, x0:xs[-1] + 1])           # only the part that is covered is kept
+        h1, w1 = cover.shape
+        codes = np.empty((h1, w1, 3), np.uint16)
+        codes[:] = np.round(np.float32(self.rgb(m['colour'])) * 65535)
         if 'values' in m:
-            v = np.nan_to_num(self.over(m['values'], w, h))
+            v = np.zeros((h1, w1), np.float32)
+            for _, y, part in self.over(m['values'], w, h):
+                a, b = max(y, y0), min(y + len(part), y0 + h1)
+                if a < b:
+                    v[a - y0:b - y0] = np.nan_to_num(part[a - y:b - y, x0:x0 + w1])
             inside = np.abs(v[cover > .5])
             most = float(inside.max()) if inside.size and inside.max() > 0 else 1.0
             codes[v < 0] = np.round(np.float32(self.rgb('blue')) * 65535)
             cover *= np.clip(np.abs(v) / most, 0, 1)
             self.told.append(f'{self.name!r}, {key}: full colour is {most:.4g}')
-        self.out.append(mk.Image(q.box, codes, cover, s, self.name, key))
+        box = (q.box[0] + x0 / self.k, q.box[1] + y0 / self.k, w1 / self.k, h1 / self.k)
+        self.out.append(mk.Image(box, codes, cover, s, self.name, key))
 
     def words(self, p, beside):
         size, face = p.get('size', 11), p.get('face', 'italic' if p.get('at') else 'serif')
@@ -381,7 +394,7 @@ class Drawer:
         f, em = faces.face('narrow', self.mine), size * faces.PT
         rows = []
         if any(s == 'seen' for _, _, s, _ in words):
-            rows.append((True, 'read off the picture by an agent; nobody has checked it'))
+            rows.append((True, 'an agent read these words from the picture; no person has checked them'))
         for kind, before in (('record', ''), ('given', 'given by ')):
             for t, s in ((t, s) for _, t, s, _ in words if str(s).startswith(kind + ':')):
                 rows.append((False, f'{textwrap.shorten(t, 32, placeholder=" ...")}: {before}{s.partition(": ")[2]}'))

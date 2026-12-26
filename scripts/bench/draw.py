@@ -10,49 +10,73 @@ from . import faces
 from .marks import Area, Image, Line, Words
 
 TILE = 256
+STRIP = 1024                                        # rows of a page that are drawn at a time
 
 
 def page(marks, size, k, ground, mine=None):
-    """All marks, one over the other, as codes from 0 to 1, [y, x, 3], at `k` pixels a mm. Laid over in sRGB codes, as a
-    browser and a reader of PDF do it, so that the three writers agree."""
+    """All marks, one over the other, as sRGB codes of 16 bits, [y, x, 3], at `k` pixels a mm."""
     w, h = (round(v * k) for v in size)
-    out = np.empty((h, w, 3), np.float32)
-    out[:] = ground
-    for m in marks:
-        if isinstance(m, Image):
-            x, y = round(m.box[0] * k), round(m.box[1] * k)
-            a = m.codes.astype(np.float32) / 65535
-            _over(out, a, x, y, None if m.cover is None and m.strength == 1 else
-                  (np.float32(1) if m.cover is None else m.cover.astype(np.float32)) * np.float32(m.strength))
-        elif isinstance(m, Line):
-            for x, y, cover in _stroke(m.points * k, m.width * k, m.dash and [v * k for v in m.dash], (w, h)):
-                _over(out, np.float32(m.rgb), x, y, cover * np.float32(m.strength))
-        elif isinstance(m, Area):
-            for x, y, cover in filled(m.points * k, (w, h)):
-                _over(out, np.float32(m.rgb), x, y, cover * np.float32(m.strength))
-        elif isinstance(m, Words) and m.line:
-            x, y = m.at[0] * k, m.at[1] * k
-            cover, (dx, dy) = faces.light(m.line, m.size, faces.face(m.face, mine), k, m.turn)
-            fx, fy = x - math.floor(x), y - math.floor(y)
-            shift = np.float32([[1, 0, fx], [0, 1, fy]])
-            cover = cv2.warpAffine(cover, shift, (cover.shape[1] + 1, cover.shape[0] + 1), flags=cv2.INTER_LINEAR) if fx or fy else cover
-            _over(out, np.float32(m.rgb), math.floor(x) + dx, math.floor(y) + dy, cover * np.float32(m.strength))
+    out = np.empty((h, w, 3), np.uint16)
+    for y in range(0, h, STRIP):
+        out[y:y + STRIP] = codes(_strip(marks, (w, min(STRIP, h - y)), y, k, ground, mine))
     return out
 
 
-def _over(out, a, x, y, cover):
-    """Lay `a` (a colour, or codes) on at x, y; what hangs over the edge is cut."""
-    h, w = a.shape[:2] if a.ndim == 3 else cover.shape[:2]
+def _strip(marks, size, top, k, ground, mine):
+    """The rows of a page from `top` on, codes from 0 to 1. Marks are laid over in sRGB codes, as a browser and a reader of PDF
+    do it, so that the three writers agree."""
+    w, h = size
+    out = np.empty((h, w, 3), np.float32)
+    out[:] = ground
+    down = np.array([0, top])
+    for m in marks:
+        if isinstance(m, Image):
+            _over(out, m.codes, round(m.box[0] * k), round(m.box[1] * k) - top, m.cover, m.strength)
+        elif isinstance(m, Line):
+            y = m.points[:, 1] * k - top
+            if y.max() + m.width * k + 2 > 0 and y.min() - m.width * k - 2 < h:
+                for x, y, cover in _stroke(m.points * k - down, m.width * k, m.dash and [v * k for v in m.dash], size):
+                    _over(out, m.rgb, x, y, cover, m.strength)
+        elif isinstance(m, Area):
+            for x, y, cover in filled(m.points * k - down, size):
+                _over(out, m.rgb, x, y, cover, m.strength)
+        elif isinstance(m, Words):
+            for x, y, cover in _typed(m, k, faces.face(m.face, mine), down, size):
+                _over(out, m.rgb, x, y, cover, m.strength)
+    return out
+
+
+def _typed(m, k, f, down, size):
+    """A line of type as (x, y, cover), a few letters at a time, large ones one by one. What is not on this strip is not drawn."""
+    px, c, s = m.size * faces.PT * k, math.cos(math.radians(m.turn)), math.sin(math.radians(m.turn))
+    letters, many = [one for one in m.line if one[0] != ' '], max(1, min(16, int(300 / px)))
+    for part in (letters[i:i + many] for i in range(0, len(letters), many)):
+        first, last = part[0][1], part[-1][1]
+        ends = np.array([(m.at[0] + a * c, m.at[1] + a * s) for a in (first, last)]) * k - down
+        if (ends.max(0) < -2 * px).any() or (ends.min(0) > np.array(size) + 2 * px).any():
+            continue
+        x, y = np.floor(ends[0]).astype(int)
+        cover, (dx, dy) = faces.light([(letter, a - first) for letter, a in part], m.size, f, k, m.turn, ends[0] - (x, y))
+        if cover is not None:
+            yield x + dx, y + dy, cover
+
+
+def _over(out, a, x, y, cover, strength=1.0):
+    """Lay `a`, a colour or the codes of a picture, on at x, y; what hangs over the edge is cut before it costs anything."""
+    picture = np.ndim(a) == 3
+    h, w = a.shape[:2] if picture else cover.shape
     x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, out.shape[1]), min(y + h, out.shape[0])
     if x0 >= x1 or y0 >= y1:
         return
-    here = out[y0:y1, x0:x1]
-    a = a[y0 - y:y1 - y, x0 - x:x1 - x] if a.ndim == 3 else a
-    if cover is None:
+    here, inside = out[y0:y1, x0:x1], np.s_[y0 - y:y1 - y, x0 - x:x1 - x]
+    a = a[inside] / np.float32(65535) if picture else np.float32(a)
+    if cover is None and strength == 1:
         here[:] = a
         return
-    c = cover[y0 - y:y1 - y, x0 - x:x1 - x, None] if cover.ndim == 2 else cover
-    here += (a - here) * c
+    if cover is not None:
+        c = cover[inside]
+        strength = (c * np.float32(strength / 255 if c.dtype == np.uint8 else strength))[..., None]
+    here += (a - here) * np.float32(strength)
 
 
 def _stroke(p, wide, dash, size):
@@ -131,12 +155,12 @@ def filled(p, size):
 
 
 def shrunk(a, rect, w, h):
-    """A place of a picture, `rect` in its pixels, as w x h pixels of light: each the average of what lies under it. What
+    """A place of a picture, `rect` in its pixels, as w x h pixels, sRGB codes of 16 bits: each has the average light of what lies under it. What
     lies outside the picture is black. Larger than it is, it is drawn with a smooth curve between its pixels."""
     from .look import _curve, _light
     x, y, cw, ch = rect
     H, W = a.shape[:2]
-    out = np.zeros((h, w, 3), np.float32)
+    out = np.zeros((h, w, 3), np.uint16)
     if cw / w < 1 or ch / h < 1:
         for j in range(0, h, 256):
             ys = (np.arange(j, min(j + 256, h)) + .5) * ch / h + y - .5
@@ -146,9 +170,9 @@ def shrunk(a, rect, w, h):
             x0, x1 = max(0, int(x) - 4), min(W, int(x + cw) + 6)
             xs = (np.arange(w) + .5) * cw / w + x - .5
             mx, my = np.meshgrid((xs - x0).astype(np.float32), (ys - y0).astype(np.float32))
-            out[j:j + 256] = cv2.remap(_light(np.ascontiguousarray(a[y0:y1, x0:x1])), mx, my, cv2.INTER_CUBIC,
-                                       borderMode=cv2.BORDER_CONSTANT)
-        return _curve(out).astype(np.float32)
+            lit = cv2.remap(_light(np.ascontiguousarray(a[y0:y1, x0:x1])), mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
+            out[j:j + 256] = codes(_curve(lit))
+        return out
     edge = np.clip(np.arange(w + 1) * cw / w + x, 0, W)
     x0, x1 = int(edge[0]), max(int(edge[0]) + 1, min(W, math.ceil(edge[-1])))
     left = np.minimum((edge - x0).astype(int), x1 - x0 - 1)
@@ -164,8 +188,8 @@ def shrunk(a, rect, w, h):
         line = np.tensordot(share.astype(np.float32), _light(np.ascontiguousarray(a[r0:r1, x0:x1])), 1)
         total = np.concatenate([np.zeros((1, 3)), np.cumsum(line, 0, dtype=np.float64)])
         at = total[left] + part * line[left]
-        out[j] = (at[1:] - at[:-1]) / under
-    return _curve(out).astype(np.float32)
+        out[j] = codes(_curve(((at[1:] - at[:-1]) / under).astype(np.float32)))
+    return out
 
 
 def codes(a, bits=16):
@@ -177,9 +201,10 @@ def codes(a, bits=16):
 
 
 def png(file, a, k):
-    """Codes as a PNG that says sRGB, and `k` pixels a mm: a program that prints it gets the page's size."""
-    done, data = cv2.imencode('.png', a[..., ::-1])
-    data = data.tobytes()
+    """Codes as a PNG that says sRGB, and `k` pixels a mm: a program that prints it gets the page's size. `a` is used up."""
+    data = memoryview(cv2.imencode('.png', cv2.cvtColor(a, cv2.COLOR_RGB2BGR, a))[1])
     chunk = lambda kind, what: struct.pack('>I', len(what)) + kind + what + struct.pack('>I', zlib.crc32(kind + what))
     dots = round(k * 1000)
-    file.write_bytes(data[:33] + chunk(b'sRGB', b'\0') + chunk(b'pHYs', struct.pack('>IIB', dots, dots, 1)) + data[33:])
+    with open(file, 'wb') as out:
+        for part in (data[:33], chunk(b'sRGB', b'\0'), chunk(b'pHYs', struct.pack('>IIB', dots, dots, 1)), data[33:]):
+            out.write(part)

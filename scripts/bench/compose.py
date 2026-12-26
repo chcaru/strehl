@@ -13,13 +13,15 @@ import time
 
 import numpy as np
 
-from . import draw, faces, laid
+from . import draw, faces, laid, pace, vector
 from . import marks as mk
 from . import photograph as ph
 from .help import call
 
 DPI = 300
 FORM = 1
+A_DOT = 40                                          # bytes of memory for each dot of a page, with all that is laid on it
+PICTURES = ('.tif', '.tiff', '.png', '.jpg', '.jpeg')
 FIELDS = {                                          # what a hand may change, on each kind of pane and of mark
     'words': ('at', 'box', 'text', 'size', 'source', 'colour', 'face', 'align', 'turn', 'z', 'strength'),
     'picture': ('at', 'box', 'size', 'z', 'strength'), 'pen': ('z', 'strength'), 'bar': ('box', 'length', 'colour', 'z'),
@@ -72,7 +74,9 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         look at: a pointer that ends where the picture is black, words on words, type under 6 points.
         A place on a pane that hangs on the photograph is the master's x, y. A word's source is 'seen' (you read it
         off the picture: a small ring), 'record: which', 'given: by whom', 'open' (an amber frame), or none, for a title.
-    Costs: a full develop for a photograph that nobody developed yet; then seconds. The file of a page is small; an array
+    Costs: a full develop for a photograph that nobody developed yet; then seconds, and at most 40 bytes of
+        memory for each dot of the page, beside the picture files themselves. A page that needs more than half of the free memory
+        is refused. The file of a page is small; an array
         laid on it is kept as a copy beside it.
     Cannot: draw what the camera saw: a pane lies over the photograph and changes no pixel of it. A name in fine type is
         believed: give each its source. For a file of the photograph alone take develop.
@@ -167,19 +171,27 @@ class Composition:
 
     # ---- what the code says ----
 
-    def pane(self, name, what=None, *, box=None, on=None, at=None, size=None, source=None, face=None, colour=None, align=None,
+    def pane(self, name, what=None, *, text=None, box=None, on=None, at=None, size=None, source=None, face=None, colour=None, align=None,
              turn=None, z=None, strength=None):
         """Lays one thing on the page. The same name again means that thing anew, and what a hand did to it stands.
 
-        `what`: the photograph itself, S, as it stands now; the name of a kept picture, or a file, which stay as they are; an
-        array; words; a function that gets a pen (`from bench.marks import Pen; help(Pen)`); or None, which takes it away.
-        `box` is left, top, width, height in mm; for words left and top, and a width folds them. `on` names the picture that it
-        hangs on, `at` a place there in the master's x, y: for words a pointer ends there, and without `box` Strehl
-        places the words beside the picture. A picture with `at` and `size` is a detail, `size` pixels of the master wide.
-        For words `size` is in points, `face` serif, italic, narrow or narrow bold, `source` where they come from. `z`
-        counts panes from the back; without it they lie in the order in which the code names them."""
+        What it is follows from `what` alone: the photograph itself, S, as it stands now; the name of a kept picture, or a file, which
+        stay as they are; an array; words; a function that gets a pen (`from bench.marks import Pen; help(Pen)`); or None, which
+        takes the pane away. `text=` instead of it is words whatever they say, also those that name a picture.
+            a picture    c.pane('beetle', S, box=(30, 6, 60, 90))            box: left, top, width, height in mm
+            a detail     c.pane('eye', S, at=(380, 420), size=300, box=(95, 6, 20, 20))
+                         at: its middle, the master's x, y; size: how many pixels of the master it is wide
+            words        c.pane('title', 'A beetle', box=(5, 5), size=24)    box: left, top, and a width folds them
+            a pointer    c.pane('eye?', 'eye', on='beetle', at=(380, 420), source='seen')
+                         on: the picture; at: where it ends. Without box Strehl places the words beside the picture
+            over a picture  c.pane('small', lambda g: g.picture(S, (32, 8, 15, 20)))
+        Of words `size` is in points, `face` serif, italic, narrow or narrow bold, `source` where they come from. `z` counts panes from
+        the back; without it they lie in the order in which the code names them."""
         name = str(name)
-        if what is None:
+        if text is not None:
+            if what is not None or not isinstance(text, str):
+                raise TypeError("text= is the words themselves, and stands instead of what: c.pane('eye?', text='eye', ...)")
+        elif what is None:
             if any(v is not None for v in (box, on, at, size, source, face, colour, align, turn, z, strength)):
                 raise TypeError(f'c.pane({name!r}, None, ...) takes the pane away. To change it say again what lies on it')
             with self._open() as d:
@@ -190,7 +202,7 @@ class Composition:
             return
         given = dict(box=box, on=on, at=at, size=size, source=source, face=face, colour=colour, align=align, turn=turn, z=z,
                      strength=strength)
-        code = self._what(what, given)
+        code = {'kind': 'words', 'text': text} if text is not None else self._what(name, what, given)
         if on is not None:
             self._picture(on, name)
         for k, v in given.items():
@@ -198,12 +210,12 @@ class Composition:
                 continue
             if k not in FIELDS[code['kind']]:
                 raise TypeError(f'{k}= is for {", ".join(n for n, f in FIELDS.items() if k in f)}; {name!r} is {_a(code["kind"])}')
-            code[k] = CHECKED[k](v)
+            code[k] = self.type_size(v) if k == 'size' and code['kind'] == 'words' else CHECKED[k](v)
         if code['kind'] == 'picture':
             if (at is None) != (size is None):
                 raise TypeError('a detail needs both: at=, its middle, and size=, how many pixels of the master it is wide')
-            if on is not None:
-                raise TypeError('a picture lies on the page, box=. To lay one over another draw it with a pen: g.picture(...)')
+            if box is not None and len(code['box']) < 3:
+                raise TypeError(f'{name!r} is a picture, and its box needs a width: (left, top, width, height) in mm')
         elif code['kind'] == 'words' and at is not None and on is None:
             raise TypeError('at= is a place on a picture, in the master\'s x, y: say which, on=. On the page words stand at box=')
         elif code['kind'] == 'words' and box is None and (at is None or on is None):
@@ -228,7 +240,7 @@ class Composition:
         self._said(str(name), {'kind': 'sources'} | {k: CHECKED[k](v) for k, v in dict(
             box=box, size=size, colour=colour, z=z).items() if v is not None})
 
-    def _what(self, what, given):
+    def _what(self, name, what, given):
         """What was handed to a pane, as the file keeps it."""
         if callable(what) and not isinstance(what, (np.ndarray, type)) and not hasattr(what, 'finished'):
             if given['on'] is not None:
@@ -238,15 +250,29 @@ class Composition:
             if not pen.marks:
                 raise ValueError(f'the function {getattr(what, "__name__", "")} drew nothing')
             return {'kind': 'pen', 'marks': pen.marks}
-        if isinstance(what, str) and not (given['at'] is not None and given['on'] is not None) and given['source'] is None \
-                and self._names_a_picture(what) or not isinstance(what, str):
+        if not isinstance(what, str) or self._names_a_picture(what):
+            for k in ('on', 'source', 'face', 'align', 'turn'):
+                if given[k] is not None:            # what fits only words, and what names a picture: nobody guesses which was meant
+                    raise TypeError(f'{_short(what)} is a picture, and {k}= goes with words. A picture, or a detail of one, lies on the page '
+                                    'without on=: box=, and for a detail at= and size=. If you mean the words, text='
+                                    + (repr(what) if isinstance(what, str) else "'...'"))
             return {'kind': 'picture', 'of': self.shown(what)}
+        if pathlib.PurePath(what).suffix.lower() in PICTURES and not re.search(r'\s', pathlib.PurePath(what).name):
+            raise LookupError(f'{_short(what)} is called as a picture is, and there is no such file. If you mean the words, text={what!r}')
         return {'kind': 'words', 'text': what}
 
     def _names_a_picture(self, what):
         if what in self.S.state.get('pictures', {}) or what == 'theirs' and self.S.entry.get('theirs'):
             return True
-        return pathlib.PurePath(what).suffix.lower() in ('.tif', '.tiff', '.png', '.jpg', '.jpeg') and pathlib.Path(what).is_file()
+        return pathlib.PurePath(what).suffix.lower() in PICTURES and pathlib.Path(what).is_file()
+
+    def type_size(self, v):
+        """A size of type in points, checked: none larger than the page."""
+        v, most = mk.number(v, 'size', 1), max(self.size) / faces.PT
+        if v > most:
+            raise ValueError(f'size={v:g}: of words it is points, and type of {v:g} points is larger than the page. Of a picture it is how '
+                             'many pixels of the master a detail is wide')
+        return v
 
     def shown(self, what):
         """A picture as the file keeps it: the live photograph, a kept name, a file by what is in it, or an array laid beside
@@ -289,14 +315,15 @@ class Composition:
                 raise ValueError(f'an array for a page is [y, x] or [y, x, 3], not {b.shape}')
             if b.dtype.kind == 'f':
                 from .look import _curve
-                b = b.astype(np.float32)
+                lo, hi, spoken = 0.0, 1.0, 'an array of linear light'
                 if b.ndim == 2:                     # no picture but a measurement: from its least to its most
                     lo, hi = float(np.nanmin(b)), float(np.nanmax(b))
-                    b = np.nan_to_num((b - lo) / max(hi - lo, 1e-12))
                     spoken = f'an array, black {lo:.4g}, white {hi:.4g}'
-                else:
-                    b, spoken = _curve(np.nan_to_num(b)), 'an array of linear light'
-                b = draw.codes(b)
+                out = np.empty(b.shape, np.uint16)
+                for i in range(0, len(b), 256):
+                    part = np.nan_to_num((b[i:i + 256].astype(np.float32) - np.float32(lo)) / np.float32(max(hi - lo, 1e-12)))
+                    out[i:i + 256] = draw.codes(part if b.ndim == 2 else _curve(part))
+                b = out
             else:
                 b, spoken = b.astype(np.uint16) * 257 if b.dtype == np.uint8 else b.astype(np.uint16), 'an array of codes'
             more = {'known': bool(known), 'said': spoken}
@@ -380,7 +407,7 @@ class Composition:
                 if v is None:
                     hand.pop(k, None)
                     continue
-                v = v if k == 'off' else CHECKED[k](v)
+                v = v if k == 'off' else self.type_size(v) if k == 'size' and kind == 'words' else CHECKED[k](v)
                 hand[k] = _by(by, v, code.get(k))
                 if k == 'text' and 'source' not in to:
                     hand['source'] = _by(by, f'given: {by}', code.get('source'))
@@ -462,6 +489,7 @@ class Composition:
         """All marks of the page, in mm, and what there is to say about them."""
         d = self._read()
         k = k or self.dpi / 25.4
+        self._room(k)
         light = sum(mk.rgb(d['code'].get('colour', 'black'))) > 1.5
         stands, out, told = self._stand(d), [], []
         places, behind, beside = {}, {}, laid.beside(self, self._stand(d, hand=False), k)
@@ -499,31 +527,54 @@ class Composition:
                 told.append(f'{a.pane!r} runs over the edge of the page')
         return out, list(dict.fromkeys(told))
 
+    def _room(self, k):
+        """Refuses a page that this PC has no memory for, before a dot of it is drawn."""
+        import psutil
+        w, h = (round(v * k) for v in self.size)
+        need, free = w * h * A_DOT, psutil.virtual_memory().available
+        if need > free / 2:
+            raise MemoryError(f'a page of {self.size[0]:g} x {self.size[1]:g} mm at {k * 25.4:.0f} dots an inch has {w} x {h} dots and takes '
+                              f'about {need / 1e9:.1f} GB. {free / 1e9:.1f} GB are free here. Take fewer dots, dpi=')
+
     # ---- what comes out ----
 
     def picture(self, dpi=None):
         """The page as it stands, [y, x, red green blue], sRGB codes of 16 bits."""
         k = (dpi or self.dpi) / 25.4
         out, self._told = self._lay(k)
-        ground = mk.rgb(self._setting('colour', 'black'))
-        return draw.codes(draw.page(out, self.size, k, ground, self._setting('faces', None)))
+        return draw.page(out, self.size, k, mk.rgb(self._setting('colour', 'black')), self._setting('faces', None))
 
-    def write(self, out, *, dpi=None):
-        """Writes the page as a new file, .png with 16 bits, which prints at its size in mm. An old file is never written over."""
+    def write(self, out, *, dpi=None, outlines=False):
+        """Writes the page as a new file that prints at its size in mm: .png, 16 bits; .svg or .pdf, where lines are lines, words
+        can be searched, and pictures have 8 bits and `dpi` dots an inch. `outlines=True` turns the words of these two into
+        shapes, for a program that does not read the type inside a file. An old file is never written over."""
         out = pathlib.Path(out).resolve()
-        if out.suffix.lower() not in ('.png',):
-            raise ValueError(f'a page is written as .png, not {out.suffix!r}')
+        kind = out.suffix.lower()
+        if kind not in ('.png', '.svg', '.pdf'):
+            raise ValueError(f'a page is written as .png, .svg or .pdf, not {out.suffix!r}')
+        if outlines and kind == '.png':
+            raise ValueError('outlines= is for .svg and .pdf: a .png holds dots')
         if out.exists():
             raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
         if any(out.parent == p.parent.resolve() for p in self.S.renders):
             raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
         out.parent.mkdir(parents=True, exist_ok=True)
-        k = (dpi or self.dpi) / 25.4
-        a = self.picture(dpi)
-        part = out.with_name(f'{out.name}.{os.getpid()}.part')
-        draw.png(part, a, k)
-        part.replace(out)
-        print(f'{out}: {self.size[0]:g} x {self.size[1]:g} mm, {a.shape[1]} x {a.shape[0]} pixels\n{self.said}')
+        part, about, dots = out.with_name(f'{out.name}.{os.getpid()}.part'), [], dpi or self.dpi
+        try:
+            if kind == '.png':
+                a = self.picture(dpi)
+                size = f'{a.shape[1]} x {a.shape[0]} pixels'
+                draw.png(part, a, dots / 25.4)
+            else:
+                marks, self._told = self._lay(dots / 25.4)
+                mine, ground = self._setting('faces', None), mk.rgb(self._setting('colour', 'black'))
+                {'.svg': vector.svg, '.pdf': vector.pdf}[kind](part, marks, self.size, ground, mine, self.name, outlines)
+                about = [f'  {line}' for line in vector.said(marks, mine, outlines)]
+                size = f'pictures at {dots:g} dots an inch, {part.stat().st_size / 1e6:.1f} MB'
+            part.replace(out)
+        finally:
+            part.unlink(missing_ok=True)
+        print('\n'.join([f'{out}: {self.size[0]:g} x {self.size[1]:g} mm, {size}', *about, self.said]))
         return out
 
     @property
@@ -579,7 +630,7 @@ def _alone(folder):
             except OSError:
                 continue
             if pid.isdigit() and not psutil.pid_exists(int(pid)) or old > 10 and not pid:
-                lock.unlink(missing_ok=True)
+                pace.away(lock)
             elif time.time() > end:
                 raise TimeoutError(f'{folder} is held by program {pid or "?"}, and has been for {old:.0f} s') from None
             else:
@@ -587,7 +638,13 @@ def _alone(folder):
     try:
         yield
     finally:
-        lock.unlink(missing_ok=True)
+        pace.away(lock)                             # Windows refuses while another program reads it, so it is tried again
+
+
+def _short(what):
+    if isinstance(what, (str, pathlib.Path)):
+        return repr(pathlib.PurePath(what).name)
+    return f'what you laid on it, {type(what).__name__},'
 
 
 def _by(who, is_, over):
