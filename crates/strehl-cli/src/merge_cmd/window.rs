@@ -748,6 +748,10 @@ pub(crate) struct WindowArgs {
     /// it then still does, it does not owe to the right planes.
     #[arg(long, value_name = "PLANES", requires = "rule")]
     placebo: Option<usize>,
+    /// The most minutes that the merge by the rule may take, from its trial on: 20 unless
+    /// another number is given, 180 at most. Then it ends and leaves nothing.
+    #[arg(long, value_name = "MINUTES", requires = "rule")]
+    rule_minutes: Option<f64>,
     /// Quarter turns to the left that stand the picture upright, for the rule's x and y.
     /// Without it, x and y are the file's own.
     #[arg(long, value_name = "TURNS", requires = "rule")]

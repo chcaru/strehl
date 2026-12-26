@@ -32,6 +32,9 @@ use naga::{Expression, Handle, Statement, TypeInner};
 
 use crate::{SHADER, strict};
 
+#[path = "rule-trial.rs"]
+mod trial;
+
 const KERNELS: &str = include_str!("rule.wgsl");
 /// The kernels of `rule.wgsl`, in the order of [`crate::Kernel`]'s last four.
 pub(crate) const ENTRY_POINTS: [&str; 4] = ["rule_start", "rule_hull", "rule_join", "rule_clamp"];
@@ -83,6 +86,9 @@ pub struct Rule {
     /// The work it asks for at a pixel at most, as [`MOST_WORK`] counts.
     pub work: u64,
     pub(crate) words: Vec<u32>,
+    /// The words that its trial runs, and the ways that they take through its branches; `None`
+    /// where it has none and is its own trial.
+    pub(crate) trial: Option<(Vec<u32>, u32)>,
 }
 
 /// The engine's own text that a rule is compiled with, for a record to name.
@@ -245,8 +251,22 @@ impl Rule {
         let (work, reads_plane) = walk.all(&functions)?;
 
         let whole = format!("{text}\n{HERE}{}{}{KERNELS}", names_of(arrays), head());
-        let (words, _) = strict::compile_restricted(&whole)
-            .map_err(|e| format!("the text does not compile with the engine's: {e}"))?;
+        let wrong = |e: String| format!("the text does not compile with the engine's: {e}");
+        let mut module =
+            naga::front::wgsl::parse_str(&whole).map_err(|e| wrong(e.emit_to_string(&whole)))?;
+        let (words, _) = strict::compile_restricted(&module).map_err(wrong)?;
+        let own: Vec<Function> = (module.functions.iter())
+            .map(|(f, _)| f)
+            .filter(|f| {
+                let span = module.functions.get_span(*f).to_range();
+                span.is_some_and(|s| s.start < text.len())
+            })
+            .collect();
+        let ways = trial::every_branch(&mut module, |f| own.contains(&f))?;
+        let trial = match ways {
+            Some(ways) => Some((strict::compile_restricted(&module).map_err(wrong)?.0, ways)),
+            None => None,
+        };
         Ok(Self {
             text: text.to_owned(),
             functions: functions.into_iter().map(|(name, _)| name).collect(),
@@ -254,6 +274,7 @@ impl Rule {
             reads_plane,
             work,
             words,
+            trial,
         })
     }
 }

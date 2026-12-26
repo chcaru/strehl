@@ -136,7 +136,7 @@ fn fold(
     let cfg = how.config();
     let new = || BandMerge::new(W, H, how.sites, cfg);
     let mut counter = [new(), new()];
-    let mut gpu = GpuFold::new(&counter[0]).expect("GPU fold");
+    let mut gpu = new_fold(&counter[0]).expect("GPU fold");
     if how.parts != Parts::One {
         gpu.add_second_accumulator().expect("another accumulator");
     }
@@ -191,6 +191,12 @@ fn fold(
     gpu.select_accumulator(0);
     let planes = gpu.finish_planes(&whole.finish_plan()).expect("the finish");
     (planes, gpu.rule_did().expect("the counts"))
+}
+
+/// A fold on the card, whose own clock times what a rule does in it.
+fn new_fold(merge: &BandMerge) -> Result<GpuFold, String> {
+    strehl_gpu::time_rules();
+    GpuFold::new(merge)
 }
 
 fn bits(v: &[Vec<f32>]) -> Vec<Vec<u32>> {
@@ -463,7 +469,7 @@ fn what_does_not_fit_the_fold_is_refused() {
     let rule = Rule::read(NEAR, &["near".into()]).unwrap();
     let with = |cfg: MergeConfig, arrays: &[Handed], sites: usize| {
         let merge = BandMerge::new(W, H, 12, cfg);
-        let mut gpu = GpuFold::new(&merge).expect("GPU fold");
+        let mut gpu = new_fold(&merge).expect("GPU fold");
         gpu.add_rule(&rule, arrays, upright(sites))
     };
     let clamped = MergeConfig::default();
@@ -509,7 +515,7 @@ fn a_rule_that_holds_the_card_is_stopped() {
         let rule = Rule::read(text, &[]).unwrap();
         let why = "holds the card too long";
         for limits in [(0.0, 9.0), (9.0, 0.0)] {
-            let mut gpu = GpuFold::new(&BandMerge::new(W, H, how.sites, how.config())).unwrap();
+            let mut gpu = new_fold(&BandMerge::new(W, H, how.sites, how.config())).unwrap();
             gpu.limit_a_rule(limits.0, limits.1);
             let said = gpu.add_rule(&rule, &[], upright(how.sites)).unwrap_err();
             assert!(said.contains(why) && said.contains("trial"), "{said}");
@@ -523,7 +529,7 @@ fn a_rule_that_holds_the_card_is_stopped() {
         let var = variance(how, &data, 0);
         for (slow, stops) in [(f64::INFINITY, false), (0.0, true)] {
             let mut merge = BandMerge::new(W, H, how.sites, how.config());
-            let mut gpu = GpuFold::new(&merge).expect("GPU fold");
+            let mut gpu = new_fold(&merge).expect("GPU fold");
             gpu.add_rule(&rule, &[], upright(how.sites)).unwrap();
             gpu.limit_a_rule(slow, 9.0);
             gpu.show_plane(40).unwrap();
@@ -614,7 +620,7 @@ fn what_a_step_costs() {
                 values: values.clone(),
             };
             let mut merge = BandMerge::new(w, h, sites, MergeConfig::default());
-            let mut gpu = GpuFold::new(&merge).expect("GPU fold");
+            let mut gpu = new_fold(&merge).expect("GPU fold");
             gpu.add_rule(&rule, &[one], up.clone()).expect("the rule");
             // The least of many: another program's work on the card only adds.
             let mut took = f64::INFINITY;
@@ -745,17 +751,21 @@ fn another_program_on_the_card() {
     wait(last);
 }
 
-const USES_THE_CARD: &str = "STREHL_TEST_USES_THE_CARD";
+const USES_THE_CARD: &str = "A_TEST_USES_THE_CARD";
 /// Seconds of each piece of the other program's.
 const OTHERS: f64 = 0.4;
 
 /// The other program at work, ended with this.
-struct Busy(std::process::Child);
+struct Busy {
+    program: std::process::Child,
+    /// Held open: a program that writes to nobody ends.
+    _said: std::io::BufReader<std::process::ChildStdout>,
+}
 
 impl Busy {
     fn new() -> Self {
         use std::io::BufRead;
-        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        let mut program = std::process::Command::new(std::env::current_exe().unwrap())
             .args([
                 "another_program_on_the_card",
                 "--exact",
@@ -766,20 +776,24 @@ impl Busy {
             .stdout(std::process::Stdio::piped())
             .spawn()
             .unwrap();
-        let said = std::io::BufReader::new(child.stdout.take().unwrap());
-        let ready = said
-            .lines()
-            .map_while(Result::ok)
-            .any(|l| l.contains("in use"));
-        assert!(ready, "the other program ended");
-        Self(child)
+        let mut said = std::io::BufReader::new(program.stdout.take().unwrap());
+        let mut line = String::new();
+        while !line.contains("in use") {
+            line.clear();
+            let read = said.read_line(&mut line).unwrap();
+            assert!(read > 0, "the other program ended");
+        }
+        Self {
+            program,
+            _said: said,
+        }
     }
 }
 
 impl Drop for Busy {
     fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
+        let _ = self.program.kill();
+        let _ = self.program.wait();
     }
 }
 
@@ -789,8 +803,9 @@ impl Drop for Busy {
 fn seconds_a_plane(rule: &Rule, planes: usize) -> Result<(f64, Vec<(f64, f64)>), String> {
     let n = 1024;
     let mut merge = BandMerge::new(n, n, 4, MergeConfig::default());
-    let mut gpu = GpuFold::new(&merge).expect("GPU fold");
+    let mut gpu = new_fold(&merge).expect("GPU fold");
     gpu.add_rule(rule, &[], upright(4))?;
+    assert!(gpu.rule_by_the_cards_clock());
     let plane: Vec<f32> = (0..n * n).map(|i| (i * 7919 % 1021) as f32).collect();
     let refs = vec![&plane[..]; 4];
     let var = vec![9.0f32; n * n];
@@ -820,24 +835,25 @@ fn dear(n: usize, around: &str) -> Rule {
 /// Another program holds the card for 0.4 s at a time. A rule that is done in an instant is
 /// not stopped for that; and one that takes its time is told by its own time, not by less.
 #[test]
-#[ignore = "needs a Vulkan GPU with f64; keeps the card busy for some seconds"]
+#[ignore = "needs a Vulkan GPU with f64; keeps the card busy for half a minute"]
 fn a_busy_card_neither_stops_a_good_rule_nor_hides_a_dear_one() {
     let least = |all: &[(f64, f64)]| all.iter().map(|s| s.0).fold(f64::INFINITY, f64::min);
     let dear = dear(60, "STEPS");
     let alone = least(&seconds_a_plane(&dear, 12).unwrap().1);
     let busy = Busy::new();
     let good = Rule::read("fn bounds(h: Here) -> vec2f { return vec2f(1.0); }", &[]).unwrap();
-    let said = seconds_a_plane(&good, 3);
+    let said = seconds_a_plane(&good, 2);
     println!("a good rule on a busy card: {said:.3?}");
     let said = said.expect("a good rule").1;
     assert!(
         said.iter().all(|s| s.1 > OTHERS),
         "the card was not busy, so nothing was tried"
     );
-    let all = seconds_a_plane(&dear, 3).expect("a quick rule still").1;
+    let all = seconds_a_plane(&dear, 2).expect("a quick rule still").1;
     println!("a dear one, alone {alone:.4} s: {all:.4?}");
     drop(busy);
-    assert!(least(&all) > 0.8 * alone);
+    assert!(all.iter().all(|s| s.1 > OTHERS), "the card was not busy");
+    assert!(least(&all) > 0.8 * alone && least(&all) < 3.0 * alone);
 }
 
 /// A text that is dear only from a plane on, or only at a place, that the trial does not

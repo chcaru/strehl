@@ -13,6 +13,7 @@
 //! same words compile the same kernels.
 use std::borrow::Cow;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use crate::{PROFILE_ENV, SHADER, WG, strict};
@@ -27,6 +28,8 @@ pub(crate) struct Context {
     pub adapter: String,
     pub decorated_results: usize,
     pub profiling: bool,
+    /// Whether the card tells when a pass began and ended ([`time_rules`]).
+    pub timed: bool,
     /// Adapter, driver and shader, as a file-name-safe key
     /// ([`self_test_key`]).
     pub key: String,
@@ -45,6 +48,14 @@ pub(crate) fn self_test_key() -> Option<String> {
 
 static SHARED: Mutex<Option<Context>> = Mutex::new(None);
 static CACHE_DIR: OnceLock<PathBuf> = OnceLock::new();
+static TIMED: AtomicBool = AtomicBool::new(false);
+
+/// Ask the card for its own clock, by which a rule's pieces are then timed: before the
+/// process's first fold, and only where a rule was given, so that a fold without one runs on
+/// the same device as ever.
+pub fn time_rules() {
+    TIMED.store(true, Ordering::Relaxed);
+}
 
 /// Keep compiled pipelines in `dir` (created when needed). Takes effect
 /// before the process's first fold; later calls are ignored.
@@ -146,7 +157,9 @@ fn build() -> Result<Context, String> {
     }
     let profiling = std::env::var_os(PROFILE_ENV).is_some()
         && adapter.features().contains(wgpu::Features::TIMESTAMP_QUERY);
-    if profiling {
+    let timed = (profiling || TIMED.load(Ordering::Relaxed))
+        && adapter.features().contains(wgpu::Features::TIMESTAMP_QUERY);
+    if timed {
         features |= wgpu::Features::TIMESTAMP_QUERY;
     }
     let cache_file = CACHE_DIR
@@ -284,6 +297,7 @@ fn build() -> Result<Context, String> {
         adapter: info.name,
         decorated_results,
         profiling,
+        timed,
         key,
         generation,
     })

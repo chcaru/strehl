@@ -52,14 +52,14 @@ mod rule_fold;
 mod selftest;
 pub mod strict;
 mod window;
-pub use context::{reset_after_loss, set_pipeline_cache_dir};
+pub use context::{reset_after_loss, set_pipeline_cache_dir, time_rules};
 pub use convolve::convolve;
 pub use lost::{
     GpuLost, LOST_PREFIX, device_lost, longest_device_wait, lose_device_for_test, lost_since,
     provoke_validation_error_for_test,
 };
 pub use room::{CardMatch, Room, memory_room};
-pub use rule_fold::{Did, Handed, Upright};
+pub use rule_fold::{Did, Handed, MINUTES as RULE_MINUTES, Upright};
 pub use selftest::{self_test, self_test_relative};
 
 const SHADER: &str = include_str!("fold.wgsl");
@@ -1730,6 +1730,7 @@ impl GpuFold {
             adapter: adapter_name,
             decorated_results,
             profiling,
+            timed: _,
             key: _,
             generation: _,
             pci_bus: _,
@@ -2279,7 +2280,7 @@ impl GpuFold {
         } else {
             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
                 label: Some("fold"),
-                timestamp_writes: None,
+                timestamp_writes: self.rules.as_ref().and_then(|r| r.stamps()),
             });
             for (i, (k, _, n)) in rec.calls.iter().enumerate() {
                 if *n == 0 {

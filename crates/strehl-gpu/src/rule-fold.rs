@@ -43,6 +43,9 @@ pub struct Did {
     pub planes: u64,
 }
 
+/// The minutes that a fold by a rule may take where its caller names no others.
+pub const MINUTES: f64 = 20.0;
+
 pub(super) struct Rules {
     pipelines: Vec<wgpu::ComputePipeline>,
     fields: wgpu::Buffer,
@@ -59,6 +62,45 @@ pub(super) struct Rules {
     /// Seconds for one plane, by the trial.
     each_plane: f64,
     hold: Hold,
+    clock: Option<Clock>,
+    /// Whether the piece that is sent next is timed by it.
+    timing: bool,
+    /// While the trial runs: its own kernel, with every branch of the text taken, and in how
+    /// many ways.
+    trial: Option<(wgpu::ComputePipeline, u32)>,
+}
+
+/// The card's own clock at the beginning and the end of one pass.
+struct Clock {
+    set: wgpu::QuerySet,
+    resolve: wgpu::Buffer,
+    readback: wgpu::Buffer,
+    /// Seconds in one of its ticks.
+    second: f64,
+}
+
+impl Clock {
+    fn new(device: &wgpu::Device, queue: &wgpu::Queue) -> Self {
+        let buffer = |label, usage| {
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some(label),
+                size: 16,
+                usage: usage | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            })
+        };
+        use wgpu::BufferUsages as B;
+        Self {
+            set: device.create_query_set(&wgpu::QuerySetDescriptor {
+                label: Some("rule-clock"),
+                ty: wgpu::QueryType::Timestamp,
+                count: 2,
+            }),
+            resolve: buffer("rule-clock", B::QUERY_RESOLVE | B::COPY_SRC),
+            readback: buffer("rule-clock-readback", B::MAP_READ),
+            second: f64::from(queue.get_timestamp_period()) * 1e-9,
+        }
+    }
 }
 
 /// From how many seconds on a piece of the text is slow, and the most for one plane by the
@@ -67,6 +109,8 @@ pub(super) struct Rules {
 pub(super) struct Limits {
     pub slow: f64,
     pub plane: f64,
+    /// Minutes from the trial on after which no more of the text is run.
+    pub minutes: f64,
 }
 
 impl Default for Limits {
@@ -74,6 +118,7 @@ impl Default for Limits {
         Self {
             slow: 0.25,
             plane: 4.0,
+            minutes: MINUTES,
         }
     }
 }
@@ -94,6 +139,8 @@ struct Hold {
     /// The slow pieces up to now without a quick one between, and this plane's seconds.
     slow_ones: u32,
     plane: f64,
+    /// When the trial began.
+    began: std::time::Instant,
     /// Why no more of the text is run.
     stopped: Option<String>,
 }
@@ -105,12 +152,9 @@ impl Hold {
     /// Samples times steps in one piece at most: 0.8 s at that rate.
     const MOST: u64 = 2_000_000_000;
     const SLOW_ONES: u32 = 3;
-    /// The trial leaves other programs' work out, and the fold can only guess at it ([`Self::own`]):
-    /// a rule of 0.009 s a plane was once over 4 s for one, behind two others. No piece is long, so
-    /// nobody is held up.
+    /// A plane of the fold may take so many times what the trial may find: on a card that
+    /// others use, their work comes between ours too, and the card's clock runs on.
     const BUSY: f64 = 15.0;
-    /// How often at most a piece without the caller's text is timed after a slow one.
-    const ASKED: usize = 3;
 
     fn of(work: u64, limits: Limits) -> Self {
         let most = (Self::MOST / work.max(1)).min(1 << 30) as usize;
@@ -120,23 +164,30 @@ impl Hold {
             limits,
             slow_ones: 0,
             plane: 0.0,
+            began: std::time::Instant::now(),
             stopped: None,
         }
     }
 
-    /// The seconds of a piece that are its own. Another program's work comes before a small piece
-    /// as before a large one: a rule of 0.001 s a plane waited 0.8 s for 10,317 samples. So after a
-    /// slow one `ask` times a piece of the engine's that does nothing, and the longest wait seen is
-    /// taken off. That can take too much off; how much one piece may do does not hang on a clock.
-    fn own<E>(slow: f64, seconds: f64, mut ask: impl FnMut() -> Result<f64, E>) -> Result<f64, E> {
-        let mut others = 0.0f64;
-        for _ in 0..Self::ASKED {
-            if seconds - others < slow / 2.0 || slow <= 0.0 {
-                break;
-            }
-            others = others.max(ask()?);
+    /// The seconds of a piece that are its own, of the `seconds` that this program waited for
+    /// it. By the card's clock, which starts when the piece does: a rule of 0.001 s a plane
+    /// waited 0.8 s for 10,317 samples. A card without one, or one that tells more than went by,
+    /// is not believed: then all of the wait counts. So a rule's time is never told too short.
+    fn own(seconds: f64, card: Option<f64>) -> f64 {
+        card.filter(|s| *s > 0.0 && *s <= seconds)
+            .unwrap_or(seconds)
+    }
+
+    /// So many seconds of the fold went by, with all that is done and waited for in it: planes
+    /// that are each let through can be three hours together.
+    fn since(&mut self, seconds: f64) {
+        if seconds > 60.0 * self.limits.minutes && self.stopped.is_none() {
+            self.stopped = Some(format!(
+                "the merge by this rule was not done after {} minutes, the most it was given. Give it \
+                 more minutes, or work it out in the array that you hand in",
+                self.limits.minutes
+            ));
         }
-        Ok((seconds - others).max(0.0))
     }
 
     /// A piece of `samples` took `seconds` of its own.
@@ -230,6 +281,20 @@ impl Kernel {
 }
 
 impl Rules {
+    /// The clock, where the piece sent now is timed by it.
+    fn running(&self) -> Option<&Clock> {
+        self.clock.as_ref().filter(|_| self.timing)
+    }
+
+    pub(super) fn stamps(&self) -> Option<wgpu::ComputePassTimestampWrites<'_>> {
+        self.running()
+            .map(|clock| wgpu::ComputePassTimestampWrites {
+                query_set: &clock.set,
+                beginning_of_pass_write_index: Some(0),
+                end_of_pass_write_index: Some(1),
+            })
+    }
+
     /// The least or the greatest of plane `c` in accumulator `target`.
     fn at(l: &Layout, target: usize, c: usize, greatest: bool) -> u32 {
         let n0 = l.sizes[0].pixels();
@@ -241,6 +306,9 @@ impl Rules {
     }
 
     pub(super) fn pipeline(&self, k: Kernel) -> &wgpu::ComputePipeline {
+        if let Some((trial, _)) = self.trial.as_ref().filter(|_| k.runs_a_rule()) {
+            return trial;
+        }
         &self.pipelines[k.index() - Kernel::RuleStart.index()]
     }
 
@@ -275,7 +343,12 @@ impl Rules {
                     Self::at(l, target, c, true),
                     n0 as u32,
                 ],
-                b: [l.sizes[0].width as u32, 8 * self.frames, 0, 0],
+                b: [
+                    l.sizes[0].width as u32,
+                    8 * self.frames,
+                    self.trial.as_ref().map_or(0, |t| t.1),
+                    0,
+                ],
                 c: c_,
                 d,
                 e,
@@ -420,12 +493,13 @@ impl GpuFold {
         // SAFETY: the words are naga's own output for a text that it validated
         // and that `rule` walked: no loop, no buffer but through `field`, which
         // clamps its index, and every other index checked
-        // (`strict::compile_restricted`). Altered only by decorations.
-        let module = unsafe {
+        // (`strict::compile_restricted`). Altered only by decorations, and for the trial by
+        // the side that is taken at each branch (`rule-trial.rs`), which was validated again.
+        let module = |words| unsafe {
             self.device
                 .create_shader_module_passthrough(wgpu::ShaderModuleDescriptorPassthrough {
                     label: Some("strehl-rule"),
-                    spirv: Some(Cow::Borrowed(&rule.words)),
+                    spirv: Some(Cow::Borrowed(words)),
                     entry_points: Cow::Owned(
                         rule::ENTRY_POINTS
                             .iter()
@@ -439,20 +513,23 @@ impl GpuFold {
                 })
         };
         // No pipeline cache: what is kept on disk is the engine's alone.
-        let pipelines = rule::ENTRY_POINTS
-            .iter()
-            .map(|name| {
-                self.device
-                    .create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-                        label: Some(name),
-                        layout: Some(&layout),
-                        module: &module,
-                        entry_point: Some(name),
-                        compilation_options: Default::default(),
-                        cache: None,
-                    })
-            })
+        let pipeline = |module: &wgpu::ShaderModule, name: &str| {
+            self.device
+                .create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                    label: Some(name),
+                    layout: Some(&layout),
+                    module,
+                    entry_point: Some(name),
+                    compilation_options: Default::default(),
+                    cache: None,
+                })
+        };
+        let words = module(&rule.words);
+        let pipelines = (rule::ENTRY_POINTS.iter())
+            .map(|name| pipeline(&words, name))
             .collect();
+        let asks = rule::ENTRY_POINTS[Kernel::RuleHull.index() - Kernel::RuleStart.index()];
+        let trial = (rule.trial.as_ref()).map(|(words, n)| (pipeline(&module(words), asks), *n));
         for (scope, what) in [
             (wrong, "was refused by the card"),
             (scope, "does not fit the card"),
@@ -473,6 +550,11 @@ impl GpuFold {
             frames: 0,
             each_plane: 0.0,
             hold: Hold::of(rule.work, self.rule_limits),
+            // Where every pass is timed already ([`super::PROFILE_ENV`]), it is not asked twice.
+            clock: (shared.timed && self.profile.is_none())
+                .then(|| Clock::new(&self.device, &self.queue)),
+            timing: false,
+            trial,
         });
         self.rebind();
         // The trial writes only what the first plane finds emptied or writes anew itself.
@@ -507,7 +589,7 @@ impl GpuFold {
                     let width = whole.b[0] as usize;
                     tried(width, n as usize / width, most, limits, |row, rows| {
                         let n = rows * width;
-                        self.timed((k, piece(&whole, row, n), n as u32), limits.slow)
+                        self.timed((k, piece(&whole, row, n), n as u32))
                     })?
                 }
             };
@@ -522,7 +604,7 @@ impl GpuFold {
             ));
         }
         let rules = self.rules.as_mut().ok_or("a rule")?;
-        (rules.shown, rules.frames) = (None, 0);
+        (rules.shown, rules.frames, rules.trial) = (None, 0, None);
         rules.each_plane = plane;
         Ok(())
     }
@@ -571,6 +653,9 @@ impl GpuFold {
     /// The number under which the rule is shown the plane folded next. Nothing
     /// in a fold without a rule.
     pub fn show_plane(&mut self, number: usize) -> Result<(), String> {
+        if let Some(rules) = &mut self.rules {
+            rules.hold.since(rules.hold.began.elapsed().as_secs_f64());
+        }
         self.rule_stopped()?;
         let Some(rules) = &mut self.rules else {
             return Ok(());
@@ -596,19 +681,32 @@ impl GpuFold {
         stopped.map_or(Ok(()), Err)
     }
 
-    /// From how many seconds on a piece of a rule's work is slow, and the most for a plane,
-    /// for a test of what happens then: before [`Self::add_rule`] for its trial, after it
-    /// for the fold.
-    #[doc(hidden)]
-    pub fn limit_a_rule(&mut self, slow: f64, plane: f64) {
-        self.rule_limits = Limits { slow, plane };
+    /// The minutes that the fold may take, from the trial of [`Self::add_rule`] on, in the
+    /// place of [`MINUTES`].
+    pub fn end_a_rule_after(&mut self, minutes: f64) {
+        self.rule_limits.minutes = minutes;
         if let Some(rules) = &mut self.rules {
             rules.hold.limits = self.rule_limits;
         }
     }
 
-    /// Seconds that the caller's text took on the plane folded last, each piece's wait
-    /// among them.
+    /// From how many seconds on a piece of a rule's work is slow, and the most for a plane,
+    /// for a test of what happens then: before [`Self::add_rule`] for its trial, after it
+    /// for the fold.
+    #[doc(hidden)]
+    pub fn limit_a_rule(&mut self, slow: f64, plane: f64) {
+        (self.rule_limits.slow, self.rule_limits.plane) = (slow, plane);
+        if let Some(rules) = &mut self.rules {
+            rules.hold.limits = self.rule_limits;
+        }
+    }
+
+    /// Whether the card's own clock times it, and not this program's.
+    pub fn rule_by_the_cards_clock(&self) -> bool {
+        self.rules.as_ref().is_some_and(|r| r.clock.is_some())
+    }
+
+    /// Seconds that the caller's text took on the plane folded last.
     #[doc(hidden)]
     pub fn rule_seconds(&self) -> f64 {
         self.rules.as_ref().map_or(0.0, |r| r.hold.plane)
@@ -639,19 +737,38 @@ impl GpuFold {
     }
 
     /// Sends one piece by itself and waits for it: its own seconds ([`Hold::own`]).
-    fn timed(&mut self, call: (Kernel, Params, u32), slow: f64) -> Result<f64, String> {
-        let mut one = |call| {
-            let began = std::time::Instant::now();
-            let calls = Recorder { calls: vec![call] };
-            let index = self.submit_part(calls, false, |_, _| {});
-            lost::wait(&self.device, Some(index), "a rule")?;
-            Ok(began.elapsed().as_secs_f64())
+    fn timed(&mut self, call: (Kernel, Params, u32)) -> Result<f64, String> {
+        let timing = |fold: &mut Self, on: bool| {
+            if let Some(rules) = &mut fold.rules {
+                rules.timing = on;
+            }
         };
-        let seconds = one(call)?;
-        // The rule's own start over no samples does nothing.
-        Hold::own(slow, seconds, || {
-            one((Kernel::RuleStart, Params::default(), 1))
-        })
+        timing(self, true);
+        let began = std::time::Instant::now();
+        let calls = Recorder { calls: vec![call] };
+        let index = self.submit_part(calls, false, |encoder, fold| {
+            if let Some(clock) = fold.rules.as_ref().and_then(|r| r.running()) {
+                encoder.resolve_query_set(&clock.set, 0..2, &clock.resolve, 0);
+                encoder.copy_buffer_to_buffer(&clock.resolve, 0, &clock.readback, 0, 16);
+            }
+        });
+        let clock = self.rules.as_ref().and_then(|r| r.running());
+        if let Some(clock) = clock {
+            clock.readback.map_async(wgpu::MapMode::Read, .., |_| ());
+        }
+        lost::wait(&self.device, Some(index), "a rule")?;
+        let seconds = began.elapsed().as_secs_f64();
+        let card = clock.and_then(|clock| {
+            let stamps = clock.readback.get_mapped_range(..).ok()?;
+            let stamps: &[u64] = bytemuck::cast_slice(&stamps[..]);
+            let ticks = stamps[1].checked_sub(stamps[0])?;
+            Some(ticks as f64 * clock.second)
+        });
+        if let Some(clock) = clock {
+            clock.readback.unmap();
+        }
+        timing(self, false);
+        Ok(Hold::own(seconds, card))
     }
 
     /// One kernel of the caller's text over `n` samples, once `before` is done.
@@ -670,11 +787,10 @@ impl GpuFold {
             let next = self.rules.as_ref().ok_or("a rule")?.hold.next;
             let samples = (next / width).max(1) * width;
             let samples = samples.min(n - row * width);
-            let slow = self.rules.as_ref().ok_or("a rule")?.hold.limits.slow;
-            let call = (k, piece(whole, row, samples), samples as u32);
-            let seconds = self.timed(call, slow)?;
+            let seconds = self.timed((k, piece(whole, row, samples), samples as u32))?;
             let hold = &mut self.rules.as_mut().ok_or("a rule")?.hold;
             hold.took(samples, seconds);
+            hold.since(hold.began.elapsed().as_secs_f64());
             self.rule_stopped()?;
             row += samples.div_ceil(width);
         }
@@ -826,23 +942,16 @@ mod tests {
         assert!(hold.stopped.unwrap().contains("holds the card too long"));
     }
 
-    /// What others do is taken off a slow piece, however long, and nothing where the card is idle.
     #[test]
     fn a_wait_for_others_is_not_the_rules_own() {
-        let slow = Limits::default().slow;
-        let own = |seconds, waits: &[f64]| {
-            let mut next = waits.iter().copied();
-            let own = Hold::own(slow, seconds, || next.next().ok_or("asked too often"));
-            (own.unwrap(), next.count())
-        };
-        // The one that was stopped falsely, with the wait seen at the third look only.
-        assert_eq!(own(0.81, &[0.0002, 0.0002, 0.9]), (0.0, 0));
-        // Seen at once: nobody asks again. A quick piece: nobody asks at all.
-        assert_eq!(own(0.81, &[0.75, 0.0]).1, 1);
-        assert_eq!(own(0.1, &[0.0]), (0.1, 1));
-        // A dear rule on an idle card, and one behind a short wait, stay dear.
-        assert!(own(0.81, &[0.0002; 3]).0 > 0.8);
-        assert!(own(0.81, &[0.3, 0.1, 0.2]).0 > 0.5);
+        // The one that was stopped falsely: 10,317 samples, 0.81 s, behind two others.
+        assert_eq!(Hold::own(0.81, Some(0.0002)), 0.0002);
+        // A dear one stays dear, behind others or not.
+        assert_eq!(Hold::own(1.6, Some(0.8)), 0.8);
+        // No clock, one that stood still, one that tells more than went by: all of it counts.
+        for card in [None, Some(0.0), Some(0.9)] {
+            assert_eq!(Hold::own(0.81, card), 0.81);
+        }
     }
 
     /// Every piece waits 0.1 s for others' work, at each of nine kernels of a plane.
@@ -875,9 +984,8 @@ mod tests {
             let n = hold.next.min(left);
             let took = n as f64 * work as f64 * rate;
             own += took;
-            let slow = hold.limits.slow;
-            let said = Hold::own(slow, took + wait(), || Ok::<_, String>(wait()));
-            hold.took(n, said.unwrap());
+            // The card's clock starts when the piece does, behind the others'.
+            hold.took(n, Hold::own(took + wait(), Some(took)));
             left -= n;
         }
         (own, hold.plane, hold.stopped.is_some())
@@ -909,12 +1017,21 @@ mod tests {
             for _ in 0..295 {
                 all += 0.2;
                 hold.took(1 << 10, 0.2);
+                hold.since(all);
             }
             if hold.stopped.is_some() {
                 break;
             }
         }
         assert!(hold.stopped.is_some(), "{:.0} minutes", all / 60.0);
+        // In the plane in which its minutes are over, and not before.
+        assert!((0.0..1.0).contains(&(all / 60.0 - MINUTES)), "{all}");
+        let mut hold = Hold::of(1, Limits::default());
+        hold.limits.minutes = 30.0;
+        hold.since(1799.0);
+        assert!(hold.stopped.is_none());
+        hold.since(1801.0);
+        assert!(hold.stopped.unwrap().contains("after 30 minutes"));
     }
 
     #[test]
