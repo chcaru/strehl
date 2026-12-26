@@ -613,7 +613,7 @@ class Composition:
         """Where a new file goes: checked, and its folder made."""
         out = pathlib.Path(out).resolve()
         if out.suffix.lower() not in kinds:
-            raise ValueError(f'this is written as {" or ".join(kinds)}, not {out.suffix!r}')
+            raise ValueError(f'a page is written as {", ".join(kinds[:-1])}{" or " if kinds[1:] else ""}{kinds[-1]} here, not {out.suffix!r}')
         if out.exists():
             raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
         if any(out.parent == p.parent.resolve() for p in self.S.renders):

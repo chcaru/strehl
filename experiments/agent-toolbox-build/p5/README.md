@@ -57,7 +57,7 @@ a place for each single letter, so no writer sets a line of type of its own.
 - **Which faces:** the page takes the PC's own (here Palatino Linotype and Bahnschrift) or files
   that it names. No type file is in this repository. The same plate in both sets:
 
-![The title and two names in the PC's faces, above, and in EB Garamond and Barlow Condensed](two-faces.jpg)
+![The PC's faces above, EB Garamond and Barlow Condensed below](two-faces.jpg)
 
 A page that is handed on as a PDF may carry letters of the PC's faces: their files say that a
 document may (VERIFIED in the files, field `fsType`). For a page of the web that is another question
