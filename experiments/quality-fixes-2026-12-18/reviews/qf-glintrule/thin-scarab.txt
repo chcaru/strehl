@@ -1,0 +1,12 @@
+scarab gain lit 1.02 dark 0.88
+scarab must fail: 12 of 12 made losses found, 18 spots in all
+scarab: against today, today, guard LOSES 0 (lit 0, dark 0; 0 px), WINS 0 (lit 0, dark 0; 0 px)
+scarab: against today, rule LOSES 2 (lit 1, dark 1; 79 px), WINS 99 (lit 25, dark 74; 7842 px)
+   lost: 5082,5511 lit 51 px, plane 142, side 301 | 3751,4082 dark 28 px, plane 133, side 166
+scarab: against today, rule, guard LOSES 2 (lit 1, dark 1; 79 px), WINS 98 (lit 24, dark 74; 7807 px)
+scarab: against today, rule, no layer LOSES 3 (lit 1, dark 2; 132 px), WINS 99 (lit 23, dark 76; 7681 px)
+   lost: 5082,5511 lit 51 px, plane 142, side 301 | 4251,5358 dark 53 px, plane 148, side 561 | 3751,4082 dark 28 px, plane 133, side 166
+scarab: against today, today, no layer LOSES 451 (lit 130, dark 321; 44204 px), WINS 25 (lit 2, dark 23; 872 px)
+scarab: against today, no layer, rule, no layer LOSES 36 (lit 6, dark 30; 1272 px), WINS 567 (lit 160, dark 407; 56577 px)
+   lost: 5082,5511 lit 51 px, plane 142, side 301 | 3808,5670 lit 35 px, plane 154, side 224 | 4212,4451 dark 72 px, plane 124, side 535 | 4204,4741 lit 25 px, plane 132, side 620 | 4248,4273 dark 69 px, plane 125, side 357 | 4389,4118 lit 26 px, plane 140, side 202 | 4058,4573 dark 47 px, plane 130, side 474 | 4251,5358 dark 53 px, plane 148, side 561 | 5096,5750 lit 32 px, plane 138, side 169 | 4622,5208 dark 35 px, plane 103, side 711 | 3903,4151 dark 50 px, plane 133, side 235 | 4301,5400 dark 32 px, plane 123, side 519 | 4140,4914 dark 53 px, plane 128, side 556 | 4580,4410 lit 26 px, plane 119, side 494 | 3974,4499 dark 40 px, plane 130, side 390 | 3748,5712 dark 41 px, plane 130, side 164
+peak GB 2.1
