@@ -782,6 +782,34 @@ class Layers(unittest.TestCase):
                         self.assertNotEqual(S.file.read_bytes(), before[0])
                         S.history()
 
+    def test_a_program_older_than_the_bench_is_named_with_the_way_to_a_new_one(self):
+        """An agent lost a run to the engine's bare "unexpected argument '--layers'". Made programs that lack it say what clap says."""
+        import bench
+        from bench import pace
+        def made(name, says, code):
+            script = self.S.folder / (name + '.py')
+            script.write_text(f'import sys\nprint({says!r})\nsys.exit({code})\n', 'utf-8')
+            program = self.S.folder / (name + ('.cmd' if os.name == 'nt' else ''))
+            program.write_text(f'@"{sys.executable}" "{script}"\n' if os.name == 'nt' else f'#!/bin/sh\nexec "{sys.executable}" "{script}"\n')
+            program.chmod(0o755)
+            return program
+        lacks = "error: unexpected argument '--layers' found\n\nUsage: strehl develop <MASTER>"
+        old, broken = made('strehl-old', lacks, 2), made('strehl-broken', 'error: the master is no TIFF', 1)
+        log = self.S.folder / 'log.txt'
+        for run in (pace.run, bench._run):
+            with self.assertRaises(RuntimeError) as why:
+                run([old, 'develop', 'x', '--layers', 'y'], dict(os.environ), log)
+            for word in (str(old), 'is older than this bench', "does not know --layers", '--release -p strehl-cli --bin strehl', 'BENCH_PROGRAM', 'NASM'):
+                self.assertIn(word, str(why.exception), run)
+            with self.assertRaises(RuntimeError) as why:            # every other failure keeps its own words
+                run([broken, 'develop', 'x'], dict(os.environ), log)
+            self.assertNotIn('older', str(why.exception))
+            self.assertIn('no TIFF', str(why.exception))
+        said = json.dumps({'refused': 'the question: unknown field `reads`, expected one of `call`, `edits`'})
+        with unittest.mock.patch.dict(os.environ, BENCH_HISTORY=str(made('strehl-history-old', said, 0))):
+            with self.assertRaisesRegex(h.Refused, 'strehl-history-old.* is older than this bench.*know reads.*-p strehl-edit --bin strehl-history.*BENCH_HISTORY'):
+                h.record(self.S, {'exposure': -0.5})
+
     @unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'BENCH_PROGRAM names no strehl')
     def test_a_file_of_the_bench_says_the_marks(self):
         """Every way that `develop` writes a file: plain, turned and cut, small, in HDR, and with code over it."""

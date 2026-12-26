@@ -77,7 +77,8 @@ def _run(cmd, env, log):
         done = subprocess.run([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT)
     said = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
     if done.returncode:
-        raise RuntimeError(f'{cmd[1]} ended with {done.returncode}; {log} says:\n{said[-3000:]}')
+        from .pace import too_old
+        raise RuntimeError(f'{too_old(cmd[0], said)}{cmd[1]} ended with {done.returncode}; {log} says:\n{said[-3000:]}')
     return said
 
 

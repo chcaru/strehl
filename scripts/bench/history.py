@@ -682,6 +682,9 @@ def _ask(S, what, /, **ask):
     except ValueError:
         raise RuntimeError(f'strehl-history ended with {run.returncode}: {run.stderr or run.stdout}') from None
     if 'refused' in got:
+        from .pace import too_old
+        if got['refused'].startswith(('the question', 'no question')) and too_old(_program(), got['refused']):
+            raise Refused(too_old(_program(), got['refused']))
         lies = f' It lies at {_box(S, got["box"])}.' if got.get('box') else ''
         again = '. S.history() shows it' if got.get('look_again') else ''
         if 'the same photograph, merged again' in got['refused'] and what != 'merged again':

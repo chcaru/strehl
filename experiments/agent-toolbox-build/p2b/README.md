@@ -827,6 +827,12 @@ the two out again by hand; that is gone now.) What belongs to a history has its 
 and is never listed on the screen, with the setting on or off. `test_the_first_screen_is_the_same_in_every_session`
 loads every file of the bench, in a new process and in the one that runs; it failed on the code before.
 
+**A program that is older than the bench** was answered with the engine's bare *unexpected argument
+'--layers'*. Every call that runs `strehl` or `strehl-history` now names the program, says that it is older
+than this bench and what it does not know, and gives the line that builds one
+(`test_a_program_older_than_the_bench_is_named_with_the_way_to_a_new_one`, with made programs that lack it;
+every other failure keeps its own words).
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
