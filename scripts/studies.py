@@ -70,5 +70,5 @@ def main(words):
 if __name__ == '__main__':
     try:
         sys.exit(main(sys.argv[1:]))
-    except S.Refused as why:
+    except (S.Refused, S.closed.Closed) as why:
         sys.exit(str(why))

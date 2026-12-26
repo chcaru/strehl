@@ -23,6 +23,11 @@ import time
 
 import psutil
 
+try:
+    from . import closed
+except ImportError:                                 # beside render.py, run as a script
+    import closed
+
 START_GB, STOP_GB, LIMIT_S, SHORT_S, SAY_S = 27.0, 10.0, 15 * 60, 90, 20
 BELOW_NORMAL = 0x4000 if os.name == 'nt' else 0
 _mine = []                                          # the threads of this program that hold the lock, by number
@@ -30,7 +35,7 @@ _naming = threading.Lock()
 
 
 def locks():
-    return pathlib.Path(os.environ['BENCH_LOCKS']) if os.environ.get('BENCH_LOCKS') else None
+    return closed.folder(os.environ['BENCH_LOCKS']) if os.environ.get('BENCH_LOCKS') else None
 
 
 def lane():
@@ -116,7 +121,16 @@ def _own(lock):
     return ''
 
 
-def _why(queue, lock, ticket, need):
+def never(what, need, setting=''):
+    """Refuse what this PC could not begin if it were empty: it would wait for ever. `setting` names another figure."""
+    whole = psutil.virtual_memory().total / 2 ** 30
+    if need > whole:
+        raise MemoryError(f'{what} asks for {need:.0f} GB of free memory to begin, and this PC has {whole:.0f} GB in all: it would wait '
+                          'for ever. Nothing was started. ' + (f'Name another figure in {setting}' if setting else
+                          'Do it on a larger PC; or, where nobody shares this one, take BENCH_LOCKS away: then nothing waits'))
+
+
+def _why(queue, lock, ticket, need, setting=''):
     """What a waiting job waits for, in one line."""
     try:
         holds = (lock / 'owner.txt').read_text('utf-8', errors='replace').split('\n')[0].strip()
@@ -125,7 +139,11 @@ def _why(queue, lock, ticket, need):
     left = ' THAT PROGRAM IS GONE AND LEFT THE LOCK: tell whoever keeps this PC' if gone(lock / 'owner.txt') else _own(lock)
     before = ahead(queue, ticket) if ticket else 'no ticket yet: this PC is kept quiet'
     return f'{before}.\n    ' + (f'now: {holds}.{left}' if holds else
-                            f'{available():.0f} GB of memory are free, {need:.0f} are needed')
+                            f'{available():.0f} GB of memory are free, {need:.0f} are needed{_or(setting)}')
+
+
+def _or(setting):
+    return f'; {setting} names another figure' if setting else ''
 
 
 def _say(line):
@@ -186,20 +204,21 @@ def drop(ticket, lock, text):
 
 
 @contextlib.contextmanager
-def held(what, need=START_GB):
+def held(what, need=START_GB, setting=''):
     """Hold the PC's one lock while the block runs. `what` says for what; None holds nothing. Start no program inside it that
-    holds too: it would wait for this one."""
+    holds too: it would wait for this one. `setting`: the name of the variable that changes `need`, for whoever waits."""
     root, me = locks(), threading.get_ident()
     if root is None or me in _mine or not what:
         yield
         return
+    never(what, need, setting)
     queue, lock, quiet = root / 'queue', root / 'gpu.lock', root / 'quiet.flag'
-    ticket, short, got, began, told = None, None, None, time.time(), False
+    ticket, short, got, began, told, back = None, None, None, time.time(), False, False
     try:
         while not got:
             if not told and time.time() - began > SAY_S:
                 told = True
-                print(f'  waiting for this PC\'s turn: {_why(queue, lock, ticket, need)}', flush=True)
+                print(f'  waiting for this PC\'s turn: {_why(queue, lock, ticket, need, setting)}', flush=True)
             if ticket and not ticket.exists():
                 print(f'  the queue: {ticket.name}, the ticket of this job, was taken away by somebody. It takes a new one',
                       flush=True)
@@ -215,6 +234,10 @@ def held(what, need=START_GB):
                 else:                               # the queue never waits on one that cannot start
                     short = short or time.time()
                     if time.time() - short > SHORT_S:
+                        if not back:
+                            print(f'  {what}: {available():.0f} GB of memory are free, {need:.0f} are needed{_or(setting)}. To the back '
+                                  'of the queue, and so on until they are there', flush=True)
+                        back = True
                         away(ticket)
                         ticket = short = None
                         time.sleep(20)
@@ -239,6 +262,13 @@ def too_old(program, said):
             f'cargo build --locked --release -p {package} --bin {binary}, which puts it in target/release (it needs NASM, and in a '
             'sparse checkout first git sparse-checkout add third-party experiments/native-gpu-gather), and name it in '
             f'{name}. Nothing was made. ')
+
+
+def look_first(need):
+    """Without a lock folder nobody waits, so look at the memory once and refuse what would push the PC over."""
+    if locks() is None and available() < need:
+        raise MemoryError(f'{available():.0f} GB of memory are free, and this asks for {need:.0f} to begin. Nothing was started. End what '
+                          'nobody needs, or name another figure in BENCH_NEED_GB')
 
 
 def run(command, env, log, heavy=None):

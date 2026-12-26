@@ -11,6 +11,7 @@ A file is read, and never written. What the photograph lacks is said by `lacks('
 number 3: the runner turns that into a sentence and not into an error.
 """
 import argparse
+import importlib.util
 import json
 import os
 import pathlib
@@ -80,6 +81,14 @@ def given(file, words=None, **numbers):
     G.card, G.name = c, pathlib.Path(file).resolve().parent.name
     NOTES['outline'] = 'outline' in vars(G)
     G.out = pathlib.Path(G.out)
+    if (SCRIPTS / 'bench/closed.py').is_file():             # a program that is started by hand asks too: no capture, no library
+        about = importlib.util.spec_from_file_location('closed', SCRIPTS / 'bench/closed.py')
+        closed = importlib.util.module_from_spec(about)
+        about.loader.exec_module(closed)
+        try:
+            closed.refuse(G.out)
+        except closed.Closed as why:
+            sys.exit(f'REFUSED: {why}')
     G.out.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=_guard, daemon=True).start()
     return G

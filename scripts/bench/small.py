@@ -9,6 +9,8 @@ import cv2
 import numpy as np
 import tifffile
 
+from . import closed
+
 WIDE, HIGH = 600, 900
 PLACES = {'pit': (180, 430), 'mirror': (380, 420), 'glint': (300, 250), 'hair': (90, 300), 'skin': (300, 640),
           'ground': (30, 860)}
@@ -79,8 +81,7 @@ def _sign(folder):
     """Say beside a photograph that the bench drew it. In BENCH_STORE a layer may be laid on such a one without its person's
     word, for it is in nobody's library (library-keeps.rs in strehl-edit)."""
     sign = folder / 'made-by-the-bench.json'
-    if not sign.is_file():
-        sign.write_text('{"made_by": "scripts/bench/small.py"}\n', 'utf-8')
+    closed.keep(sign, lambda f: f.write(b'{"made_by": "scripts/bench/small.py"}\n'))
 
 
 def write(path, a, turn=1):
@@ -102,21 +103,27 @@ def made_with_settings(folder, of):
     a desktop leaves with a photograph that it saved. A history of its steps can lie beside those."""
     import shutil
     settings = folder / 'master.strehl-edits.json'
-    if not settings.is_file():
-        folder.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    with closed.alone(settings):                    # the settings that somebody has changed since are not laid again
+        if settings.is_file():
+            return {'renders': [str(folder)], 'turn': 1, 'settings': str(settings)}
         made(of)
         shutil.copyfile(of / 'layer-on' / 'master.tiff', folder / 'master.tiff')
         sliders = ('exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'vibrance', 'saturation', 'temperature',
                    'tint')
-        settings.write_text(json.dumps({'version': 1, 'global': dict.fromkeys(sliders, 0.0), 'regions': [], 'hdr': {
-            'reference_white_nits': 203.0, 'peak_nits': 1000.0, 'quality': 90, 'speed': 6}}), 'utf-8')
+        text = json.dumps({'version': 1, 'global': dict.fromkeys(sliders, 0.0), 'regions': [], 'hdr': {
+            'reference_white_nits': 203.0, 'peak_nits': 1000.0, 'quality': 90, 'speed': 6}})
+        closed.keep(settings, lambda f: f.write(text.encode()))
     _sign(folder)
     return {'renders': [str(folder)], 'turn': 1, 'settings': str(settings)}
 
 
 def made(folder):
     """The photograph that `stack('made')` opens: three renders of one made shell, and where they came from."""
-    if not (folder / 'done').is_file():
+    folder.mkdir(parents=True, exist_ok=True)
+    with closed.alone(folder / 'done'):
+        if (folder / 'done').is_file():
+            return {'renders': [str(folder)], 'turn': 1, 'master': 'layer-on'}
         write(folder / 'layer-on' / 'master.tiff', light())
         write(folder / 'layer-off' / 'master.tiff', light(soft=True))
         write(folder / 'nobody-knows' / 'master.tiff', light(soft=True) * np.float32(1.02))
