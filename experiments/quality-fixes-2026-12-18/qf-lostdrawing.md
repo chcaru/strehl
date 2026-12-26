@@ -1,19 +1,21 @@
 # Fine drawing that the shots hold and the picture lacks
 
-> **Status, 2026-12-26: diagnosis done, author-run, not reviewed. No engine code.** The merge loses the
-> drawing, not the finish. Coarse sizes come from planes far out of focus, the sum falls below every
-> plane, and the last clamp writes the least value of all planes. `STREHL_PYRAMID_PITS=two-reads` with
-> the haze rule brings the dragonfly's wing back whole, and 60, 89 and 35 % of the lost squares of the
-> three subjects. Its price: the processor only, smooth green veils on the beetle, and 0.15 DN more on
-> the scarab's bare ground, over the line of 0.1; the haze rule alone does the same. What is left after
-> it is 2 to 8 % of the squares.
+> **Status, 2026-12-26: diagnosis done and reviewed ([review](reviews/qf-lostdrawing.md)); its five
+> mends are in. No engine code.** The merge loses the drawing, not the finish. Coarse sizes come from
+> planes far out of focus, the sum falls below every plane, and the last clamp writes the least value of
+> all planes. `STREHL_PYRAMID_PITS=two-reads` with the haze rule brings the dragonfly's wing back nearly
+> whole, and 60, 89 and 35 % of the lost squares of the three subjects. Its true price is new smooth
+> patches of light that no sharp shot has, on the dragonfly and the beetle; and it runs on the processor
+> only. The scarab's bare ground gains 0.15 DN, over the line of 0.1, and that does not show after
+> Develop. The extent, 5 to 6 % of the squares badly lost, stands for two subjects, in windows cut at a
+> fault. The scarab's loss is mostly another cause.
 
 Lane `impl/qf-lostdrawing`, from `ccbad0dfc`, row `qf-lostdrawing-2026-12-25`. No engine code was
 changed. The tool is `scripts/bench` on three kept windows: the dragonfly (151 planes), the beetle
 (131), the green scarab (182). Places are upright px of the full picture. Light is in sensor steps (DN)
 over black. Figures are MEASURED by the script named beside them, unless marked. The windows were filled
-by an older build, so every fold here is a look and no proof of that build. Author-run: nobody has
-reviewed this.
+by an older build, so every fold here is a look and no proof of that build. Figures marked *review* are
+the reviewer's, by its own measures and cells.
 
 ## 1. Merge or finish
 
@@ -108,6 +110,10 @@ The measure fails as it must: plane 102 blurred by 2 px reads 0.63 at 64 px, by 
 shares stand against an unfinished plane, so the restoration's sharpening flatters them. Crop:
 [wing](qf-lostdrawing/crops/wing.png).
 
+**Nearly whole, not whole.** The table is one square. Of 35 cells of 40 px round the wing that near
+planes alone can hold, two-reads brings 29 to 0.8 or more, and 3 stay under half. Today has 6 and 26,
+haze 22 and 8 (review, `wing.py`).
+
 **Over all squares with real drawing** (section 5; dragonfly 2,698, beetle 1,852, scarab 248), in this
 order. *Lost* is a slope under 0.5. *Back* is the share of today's lost squares.
 
@@ -126,6 +132,21 @@ order. *Lost* is a slope under 0.5. *Back* is the share of today's lost squares.
 sharp one (`falselight.py`; its made fault reads 80 to 98 %). Today's too dark squares are the
 least-value fill.
 
+**These two columns are a balance: they hide that new patches come where old ones go.** Counted apart,
+in cells of 40 px (review, `cost.py`; 3,075, 1,578 and 447 cells; its made fault makes 80 to 91 % of
+them too light):
+
+| New / gone, too light | Dragonfly | Beetle | Scarab |
+| --- | --- | --- | --- |
+| haze | 9 / 32 | 8 / 35 | 0 / 4 |
+| haze from size 1 | 12 / 32 | 1 / 42 | 0 / 5 |
+| **two-reads** | **18 / 33** | **8 / 35** | **0 / 5** |
+
+**The new light is the cure's true price, and the dragonfly has the most of it.** At 2869,3489 a green
+patch grows at the edge of the bright band, plain to see as developed; the haze rule alone does not make
+it. At 2329,5289 the vein is back, but a dark hole and a grey haze lie round an old false patch. This
+lane had named the beetle's veils only.
+
 **Newly lost squares:** two-reads none on any subject; haze 2, 0, 2; one exposure 6, 3, 5; per level and
 the bound none.
 
@@ -143,12 +164,14 @@ the bound none.
 - **The ground line (0.1 DN) holds on the beetle and fails by the letter on the scarab, for every arm.**
   With haze, two-reads and one exposure the scarab's bare ground gains 0.15 to 0.19 DN, nearly all of it
   blue (`ground2.py`: with haze red 0.01, green 0.00, blue 0.24, on a ground of 1.7, 10.3 and 5.7).
-  Two-reads adds nothing to what the haze rule does there. Whether 0.15 DN shows in a finished picture
-  was not looked at. The dragonfly's window has no ground.
+  Two-reads adds nothing to what the haze rule does there. **It does not show after Develop:** at
+  4763,5299 no px changes at all as developed, and none by more than 1 of 255 at 2 stops brighter
+  (review, `ground8.py`). The dragonfly's window has no ground.
 - **How the ground was found.** The rule of `arms.py` found none, for the windows are cut close.
   `ground.py` takes dark flat light nearer to the cut; both pieces were looked at and are bare ground.
   Small dark pieces inside the beetle gain up to 4.6 DN with haze and with two-reads (5198,3032). That
-  is dark skin, not ground, and this lane did not judge it.
+  is dark skin, not ground. As developed its mean gains up to 0.3 of 255, about 1 at 2
+  stops brighter (review).
 - **The dark flats line fails on the beetle by the letter**, for haze and for two-reads. What they add
   there is drawing and not grain (`flat.py`): of the 24 squares that gain over 1.2 times with two-reads,
   16 show what stands in two planes running, 8 are mixed, none is grain. A plane's own grain reads as
@@ -187,8 +210,14 @@ pass: that is the measure's error.
 | of these flat / showing another drawing | 8.9 / 0.7 % | 14.3 / 0.1 % | 9.7 / 2.8 % |
 
 *Another drawing* (`other.py`): as much fine structure as the plane, but not its own. Such a place is
-not flat, for example 2672,2264, where today shows two surfaces and nothing is missing by eye. The
-scarab has 31 lost squares, so its shares are rough.
+not flat, for example 2672,2264, where today shows two surfaces and nothing is missing by eye.
+
+**What these figures stand for.** They are shares of three windows that were cut where something was
+wrong, not shares of an animal or of a picture. For the dragonfly and the beetle the review's other
+cells and other rule agree: 4.3 and 5.9 % under a quarter. **For the scarab there is no one figure:**
+4.4 % by this lane's squares, 28 % by the review's, which take in the glints. Its loss lies beside
+glints and is mostly another cause: 5 % of its lost cells stand at the clamp, against 83 % on the
+dragonfly and 87 % on the beetle (review, `extent.py`).
 
 **Why they are lost** (`least.py`, rules fixed first). A: half or more of the px at the least of all
 planes. B: a fine size won by far planes. C: an average of many planes. D: none of these.
@@ -318,9 +347,17 @@ leave the bare ground within 0.1 DN of two-reads'; (4) beat a placebo, the same 
 One miss ends it. `patch.py` misses (2) today with the simpler depth.
 
 **Is it worth it? Not first.** Two-reads gives most of the gain and exists; the remainder is 2 to 8 % of
-the squares. The better next step is two-reads on the card, and a look at why it refuses the haze rule
-from size 1: the engine says that it stands on "that rule's own contrasts and finest size", so the one
-arm that would answer the green veils could not be folded.
+the squares. The better next step is two-reads on the card, with the haze rule from size 1 under it.
+
+**Why two-reads refuses the haze rule from size 1** (review, READ in the code). The refusal is right as
+the code stands. The second read works out the haze share at sizes 2 to 4 only. With the rule from size
+1, its size 1 would lack the share that the first read gave it, and the chain that carries the evidence
+down would start a size too early and never be stepped. Taking the refusal out alone would be wrong;
+lifting it needs about twenty lines. The reviewer ran the arm in a COPY, not in the engine, on the
+beetle: the green clouds go (4208,3504 from 54.1 to 38.5 DN, where the near planes have 39 to 45), new
+patches fall from 8 cells to 1, and as much drawing comes back. The dragonfly was not run. There the
+haze rule from size 1 makes slightly more new light than from size 2, so it may do nothing for the green
+patch at 2869,3489.
 
 ## 7. The toolbox, as met at this work
 
