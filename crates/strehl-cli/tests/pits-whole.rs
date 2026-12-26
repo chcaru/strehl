@@ -929,6 +929,33 @@ fn a_finished_window_is_the_whole_renders_master() {
     assert!(!well && said.contains("add --finish"), "{said}");
 }
 
+/// The join's other forms act before a window is kept, and the one-exposure rule in its
+/// fold: a finish says neither again, and is the master of a render that had them.
+#[test]
+fn a_finish_follows_the_join_and_the_one_exposure_rule() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("finish-join", w, h, Shots::FAR);
+    let rule = ("STREHL_PYRAMID_ONE_EXPOSURE", "on");
+    let mut masters = Vec::new();
+    for edge in ["off", "long", "colour"] {
+        let switches = [("STREHL_HIGHLIGHT_EDGE", edge), rule];
+        let (kept, _) = stack.render(edge, &format!("0,0,{w},{h}"), &switches);
+        let whole = master(&stack.root.join(edge).join("master.tiff"));
+        let light = kept.join("whole.f32").to_string_lossy().into_owned();
+        let name = |what: &str| format!("{edge}-{what}");
+        for args in [&["--as-filled"][..], &["--as-filled", "--light", &light]] {
+            let (mine, _) = finished(&stack, &name("same"), &kept, args).unwrap();
+            assert_eq!(apart(mine.iter(), whole.iter()).0, 0, "{edge}");
+        }
+        // It can fail: folded without the rule it is another picture.
+        let off = ["--as-filled", "--set", "STREHL_PYRAMID_ONE_EXPOSURE=off"];
+        let (today, _) = finished(&stack, &name("today"), &kept, &off).unwrap();
+        assert!(apart(today.iter(), whole.iter()).0 > 0, "{edge}");
+        masters.push(whole);
+    }
+    assert!(masters[0] != masters[1] && masters[1] != masters[2]);
+}
+
 /// A render that fills a window writes the same files as one that does not.
 #[test]
 fn keeping_a_window_changes_no_byte_of_the_render() {
