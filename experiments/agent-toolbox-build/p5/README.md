@@ -211,7 +211,7 @@ What is left, from the third reading: `every=` is believed, so rulings 50 µm ap
 give twice the truth. A small picture of a slide laid in a frame of the full size is read as a master. A
 master replaced by one of the same bytes in number, with the old time put back, keeps its scale. The error
 that a slide's fit states can be too small: 0.11 in 100 where 0.15 was true, with both end rulings 1.9
-pixels off. And the test with a bent slide is refused, but does not show by which bend it would pass.
+pixels off. And the test with a bent slide does not test the bend.
 
 ## Whose words, and what is written
 
