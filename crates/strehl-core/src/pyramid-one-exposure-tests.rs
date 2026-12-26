@@ -130,6 +130,34 @@ fn flat_bright_light_is_still_averaged() {
     );
 }
 
+/// What the number [`one_exposure::TIMES`] is for: light without detail that every
+/// plane holds from the shorter exposure comes out as an even mean of the planes,
+/// not as the noisiest of them. At 0 times, and at 2, each of
+/// these cases fails.
+#[test]
+fn light_without_detail_is_a_mean_of_the_planes() {
+    const PLANES: usize = 40;
+    for light in [60_000.0f32, 13_000.0, 100.0] {
+        // The rim keeps the long exposure; a dark place beside a clip is filled too.
+        let at = |_, x, _| if x < 30 { 300.0 } else { light };
+        let v = fold(PLANES, rule(), at, |_, l| l == light);
+        let one = (0.5 * K * K * (1.78 + 0.404 * light / K)).sqrt();
+        let (mut s, mut n) = (0f64, 0f64);
+        for y in 16..H - 16 {
+            for x in 44..W - 14 {
+                s += f64::from(v[y * W + x] - light).powi(2);
+                n += 1.0;
+            }
+        }
+        let spread = (s / n).sqrt() / f64::from(one);
+        let even = (PLANES as f64).sqrt().recip();
+        assert!(
+            spread < 1.5 * even,
+            "at {light} DN {spread:.2} of one plane's noise; an even mean has {even:.2}"
+        );
+    }
+}
+
 /// Most of every plane comes from the shorter exposure: a blown ground, or a small
 /// window on one large glint. The rule still acts beside it, and the noise that is
 /// a plane's own does not depend on how much of it is filled.
