@@ -326,3 +326,92 @@ fn a4b_the_marks_of_the_first_master_are_not_forgotten() {
     let said = app.editor.refuse_without_marks().map_err(|e| e.to_string());
     assert!(said.is_err(), "the marks of the first master are lost");
 }
+
+/// A version that was kept with a layer, brought back with the setting off.
+#[test]
+fn b2_off_a_kept_version_brings_no_layer() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let n = lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    assert_eq!(app.editor.recipe.layers.len(), 1);
+    app.save_edit_version("with the layer").unwrap();
+    versions(&mut app, &ctx);
+    let id = app.catalog.photo_versions[0].id.clone();
+    let row = app
+        .editor
+        .history
+        .stand()
+        .unwrap()
+        .rows
+        .iter()
+        .find(|r| r.n == n)
+        .unwrap()
+        .clone();
+    app.editor.switch_step(&row);
+    frames(&mut app, &ctx, Duration::from_secs(9), |a| {
+        a.editor.recipe.layers.is_empty()
+    });
+    quiet(&mut app, &ctx);
+    app.editor.flush().unwrap();
+    drop(app);
+    let before = std::fs::read_to_string(&photo.settings).unwrap();
+    assert!(before.contains("\"version\": 1"));
+    let mut app = photo.open(&ctx);
+    app.restore_edit_version(&id).unwrap();
+    versions(&mut app, &ctx);
+    let said = app.photo_history_snapshot()["status"].to_string();
+    assert!(
+        said.contains("Left out") && said.contains("which is off here"),
+        "{said}"
+    );
+    app.editor.changed = Some(Instant::now() - Duration::from_secs(1));
+    settle(&mut app, &ctx);
+    let _ = app.editor.flush();
+    let after = std::fs::read_to_string(&photo.settings).unwrap();
+    assert!(
+        !after.contains("\"version\": 2"),
+        "number 2 was written with the setting off"
+    );
+}
+
+/// With the setting on, a kept version with a layer that is off by now comes back.
+#[test]
+fn b3_on_a_kept_version_with_a_layer_is_restored_or_refused_in_words() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let n = lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    app.save_edit_version("with the layer").unwrap();
+    versions(&mut app, &ctx);
+    let id = app.catalog.photo_versions[0].id.clone();
+    let row = app
+        .editor
+        .history
+        .stand()
+        .unwrap()
+        .rows
+        .iter()
+        .find(|r| r.n == n)
+        .unwrap()
+        .clone();
+    app.editor.switch_step(&row);
+    frames(&mut app, &ctx, Duration::from_secs(9), |a| {
+        a.editor.recipe.layers.is_empty()
+    });
+    quiet(&mut app, &ctx);
+    app.restore_edit_version(&id).unwrap();
+    versions(&mut app, &ctx);
+    // Frames alone: `quiet` takes a refusal out of the window's hand.
+    frames(&mut app, &ctx, Duration::from_secs(3), |_| false);
+    let said = app.photo_history_snapshot()["status"].to_string();
+    assert_eq!(
+        (
+            app.editor.recipe.layers.len(),
+            version_error(&app).is_null()
+        ),
+        (0, true)
+    );
+    assert!(
+        said.contains("Left out") && said.contains("switch"),
+        "{said}"
+    );
+}
