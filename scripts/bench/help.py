@@ -501,7 +501,7 @@ def search(words):
         for _, _, name, sentence, *_ in words:
             out += _wrap(f'{name}: {sentence}', 98, '  ', '      ')
     if tools and not a_tool:
-        out += ['', "No tool on the shelf of shared ones shares two of these words. shelf('...') searches there alone."]
+        out += ['', "No tool on the shelf shares two of these words. shelf('...') shows those that share one, yours too."]
     elif tools:
         out += ['', 'On the shelf of shared tools:']
         for line in tools:
