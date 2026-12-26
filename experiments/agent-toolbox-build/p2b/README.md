@@ -819,6 +819,14 @@ the photograph, for the two may differ.
 Found on the way: a picture that code made, kept with `name=` and opened in a later session, had lost
 the marks and debts of the layers beneath it. It has them now, with *not declared*.
 
+**The first screen was not the same in every session.** It had 45 lines in a new process and 48 once
+anything had loaded `history.py`: a layer, an answer to an offer, and in the whole of `test-help.py` an
+example. The fault was mine, of the first round: `undo` and `keep` stand there with `@call`, which put them
+on the screen whenever the file was loaded. (P5 has no part in it. P1 had met it in `offer.py` and taken
+the two out again by hand; that is gone now.) What belongs to a history has its page and its search words
+and is never listed on the screen, with the setting on or off. `test_the_first_screen_is_the_same_in_every_session`
+loads every file of the bench, in a new process and in the one that runs; it failed on the code before.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
