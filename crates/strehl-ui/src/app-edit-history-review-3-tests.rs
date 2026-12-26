@@ -263,3 +263,66 @@ fn n3_a_layer_lights_black_ground_before_the_curve_too() {
         "before and after the curve: {lit:?}"
     );
 }
+
+/// M4: the second master has no mark, but a debt: something that is still to be
+/// checked. Its own record is not kept with it. From the third back to it.
+#[test]
+fn a4_a_debt_of_an_earlier_master_is_not_forgotten() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let record = "second = 2";
+    worked_on_and_merged(&photo, &ctx, Some(record));
+    let made = format!("{}.made.toml", photo.path.display());
+    let text = std::fs::read_to_string(&made).unwrap();
+    std::fs::write(
+        &made,
+        format!("{text}owed = [\"halo: look at the edge\"]\n"),
+    )
+    .unwrap();
+    // As it lies there the picture is refused.
+    strehl_cli::recipe_run::refuse_picture_without_marks(&photo.path).unwrap_err();
+    the_bench_says_so(&photo);
+    kept_as(&photo, "the-second");
+    merged(&photo, 50000, Some("third = 3"));
+    the_bench_says_so(&photo);
+    let mut app = photo.open_with_history(&ctx);
+    let last = last_row(&app);
+    app.editor.switch_step(&last);
+    assert!(frames(&mut app, &ctx, Duration::from_secs(20), |a| source(
+        a
+    ) == "the-second-linear.tiff"));
+    quiet(&mut app, &ctx);
+    let said = app.editor.refuse_without_marks().map_err(|e| e.to_string());
+    assert!(said.is_err(), "the debt of the second master is lost");
+}
+
+/// M4: the FIRST master was marked by its own render, before any merge was a step.
+/// Whoever keeps it keeps its record beside it, under the photograph's name for it.
+/// From the second back to the first.
+#[test]
+fn a4b_the_marks_of_the_first_master_are_not_forgotten() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    merged(&photo, 9000, Some("first = 1"));
+    let made = format!("{}.made.toml", photo.path.display());
+    let text = std::fs::read_to_string(&made).unwrap();
+    std::fs::write(&made, format!("{text}{}", super::merge::MARKED)).unwrap();
+    strehl_cli::recipe_run::refuse_picture_without_marks(&photo.path).unwrap_err();
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    app.editor.refuse_without_marks().unwrap_err();
+    app.editor.flush().unwrap();
+    drop(app);
+    kept_as(&photo, "the-first");
+    let beside = |name: &str| photo.path.with_file_name(name);
+    std::fs::copy(&made, beside("the-first.tiff.made.toml")).unwrap();
+    merged(&photo, 30000, Some("second = 2"));
+    the_bench_says_so(&photo);
+    let mut app = photo.open_with_history(&ctx);
+    let last = last_row(&app);
+    app.editor.switch_step(&last);
+    assert!(frames(&mut app, &ctx, Duration::from_secs(20), |a| source(
+        a
+    ) == "the-first-linear.tiff"));
+    quiet(&mut app, &ctx);
+    let said = app.editor.refuse_without_marks().map_err(|e| e.to_string());
+    assert!(said.is_err(), "the marks of the first master are lost");
+}

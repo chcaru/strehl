@@ -193,6 +193,10 @@ def merged_again(S, *, name='', why=''):
     any render by a recipe, and one by hand through render.fold(..., keep_picture=True). Copy that record along with
     the picture. Without it only the person says that it is the same photograph, in the desktop.
 
+    Before the new files go in, keep the old ones in the same folder under another name, and the old record with them:
+    the-first.tiff, the-first-linear.tiff and the-first.tiff.made.toml. The step keeps that record's marks and debts,
+    so the desktop still refuses to lose them when somebody goes back to that picture.
+
     undo(S, step=its number) goes back to the master before, if it is still in the folder under another name; the
     answer says so, or that it is gone. Beside a master.tiff it is the old master.tiff that has to be there, for the
     desktop develops that one. A file is known again by its length and by seventeen pieces of it, not by every byte."""
