@@ -34,6 +34,12 @@ EDGE = next((str(p) for p in (Path(os.environ.get(v, 'none')) / 'Microsoft/Edge/
                               for v in ('ProgramFiles(x86)', 'ProgramFiles')) if p.is_file()), None)
 
 
+def setUpModule():
+    """The faces of the sheets lie among the bench's files, and some tests here have a folder for those that goes with them."""
+    for word in ('narrow', 'narrow bold'):
+        importlib.import_module('bench.faces').face(word)
+
+
 class SomePlanes(unittest.TestCase):
     """fold(w, planes=...): what the engine is given, and what is said of it. The engine here is made up."""
     N = 16
@@ -162,23 +168,21 @@ class SomePlanesByTheEngine(unittest.TestCase):
         least, most = (f([w.planes[w.numbers.index(n)] for n in few.numbers], 0) for f in (np.min, np.max))
         self.assertTrue(((few.light >= least) & (few.light <= most)).all())
 
-    def test_a_finished_place_of_some_planes_names_them_on_a_sheet(self):
+    def test_a_finished_place_of_some_planes_names_them(self):
+        """What the foot of a sheet would say. The made stack has no photograph, so no sheet is drawn of it."""
         m = bench.made_stack()
         w = bench.window(m.stack, at=m.places['mirror'], size=300, store=m.store)
         few = bench.fold(w, planes=range(3, 8))
-        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as temp, contextlib.redirect_stdout(io.StringIO()), \
-                mock.patch.dict(os.environ, {'BENCH_STORE': temp}):
+        a, b = bench.finish(w, light=few), bench.finish(w, light=few.light)
+        self.assertTrue(np.array_equal(a.light, b.light))
+        shot = bench.finish(w, {'STREHL_GLINT_LAYER': 'off'}, light=w.planes[5])
+        with contextlib.redirect_stdout(io.StringIO()):
             bench.stack('made')
-            a, b = bench.finish(w, light=few), bench.finish(w, light=few.light)
-            self.assertTrue(np.array_equal(a.light, b.light))
-            s = bench.sheet(Path(temp) / 's.png', {'today': bench.finish(w), 'five': a, 'the same': b,
-                                                   'a shot': bench.finish(w, {'STREHL_GLINT_LAYER': 'off'}, light=w.planes[5])},
-                            [('The mirror', m.places['mirror'])])
-            self.assertTrue(np.array_equal(*(s.cuts['The mirror', 'as it is'][k] for k in ('five', 'the same'))))
-        foot = {line.split(': ')[0]: line for line in s.said}
-        for name, says in (('today', "made from the window's own merge."), ('five', 'made from a merge of planes 3 to 7 alone, 5 of the 16'),
-                           ('the same', 'handed in without a source.'), ('a shot', 'without a source, STREHL_GLINT_LAYER=off.')):
-            self.assertIn(says, foot[name])
+        for place, says in ((bench.finish(w), "made from the window's own merge"), (b, 'handed in without a source'),
+                            (a, 'made from a merge of planes 3 to 7 alone, 5 of the 16 that the window holds'),
+                            (shot, 'handed in without a source, STREHL_GLINT_LAYER=off')):
+            words = importlib.import_module('bench.sheet')._of(place, None)[2]
+            self.assertTrue(words.startswith('a finished place') and words.endswith(says), words)
 
 
 SIDE, PLANES, SHARP = 240, 26, 12
