@@ -1,8 +1,8 @@
 # Two chosen pictures, finished from the merges with the second read
 
 > **Status, 2026-12-26: done.** Both new pictures are made and lie beside the chosen ones, which are
-> untouched. They wait for > the owner's word. Section 1 was written and committed before any new
-> picture was made or looked at. One of its tests > was blind and was changed (section 3), and one of
+> untouched. They wait for the owner's word. Section 1 was written and committed before any new
+> picture was made or looked at. One of its tests was blind and was changed (section 3), and one of
 > its limits is not met at one place (section 5).
 
 Lane `impl/qf-curefinals`. The black jewel beetle (B-deep) and the green scarab (A2) are finished
@@ -124,14 +124,14 @@ Five things the scripts did by themselves on the new merge were wrong. They were
    things with an edge of their own: 4472,6891, a pale crook that was red in part and is whole now,
    and the specks at 1886,2444.
 5. **Found by the reader, not by the author:** a dark patch, about 95 px wide, on the red edge of the
-   right wing case (5940,6446). `showpiece.py` guesses from colour where the orange legs are and lays
-   them 0.75 stops down. There the guess flipped a whole piece, and the light with it by 1.6 stops.
-   Now the chosen picture's map holds. The one place where it does not is a leg joint, 4180,1335:
-   there the chosen picture has the dark patch itself, and the new one is right. `steps.py` then
-   looked in both pictures for smooth light that moves by over 0.35 stops where the merges' does not.
-   It finds the patch in the picture as it was. In the last ones it finds 3 places on the beetle and
-   27 on the scarab. The eleven looked at, the largest, are the joint, a pale crook and things that
-   the new merge mended.
+   right wing case (5940,6446). `showpiece.py` guesses from colour where the orange legs and feelers
+   are and lays them 0.75 stops down. There the guess flipped a whole piece, and the light with it by
+   1.6 stops. Now the chosen picture's map holds. The one place where it does not is a joint of one
+   feeler, 4180,1335: there the chosen picture has the dark patch itself, and the new one is right.
+   `steps.py` then looked in both pictures for smooth light that moves by over 0.35 stops where the
+   merges' does not. It finds the patch in the picture as it was. In the last ones it finds 3 places
+   on the beetle and 27 on the scarab. The eleven looked at, the largest, are the joint, a pale crook
+   and things that the new merge mended.
 
 The crumb finder also found an eleventh crumb on the scarab, 1667,4568. It is a pale group that the
 chosen picture shows whole, so it was left alone.

@@ -16,7 +16,7 @@ def limbs(F):
     import os; from where import D                                               # the threshold on colour may flip a whole piece on another merge, and the light with it by 1.6 stops: the chosen picture's map holds
     if os.environ['CURE'] == 'base': np.save(D + 'leg.npy', F['leg'])
     else:
-        old = np.load(D.replace('-new', '-base') + 'leg.npy'); J = np.s_[305:365, 1015:1075]; old[J] = np.minimum(old[J], F['leg'][J]); F['leg'] = old      # but at one leg joint, where the chosen map itself laid a dark patch
+        old = np.load(D.replace('-new', '-base') + 'leg.npy'); J = np.s_[305:365, 1015:1075]; old[J] = np.minimum(old[J], F['leg'][J]); F['leg'] = old      # but at one joint of a feeler, where the chosen map itself laid a dark patch
     s = np.zeros((h, w), np.uint8); cv2.fillPoly(s, [np.array(SHIELD, np.int32)], 1); F['shield'] = g(s.astype(np.float32), 8)
     return X, Y
 
