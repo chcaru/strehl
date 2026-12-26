@@ -1,0 +1,36 @@
+1 B better a little. A's glint has a green middle
+2 alike
+3 alike
+4 alike
+5 alike
+6 alike
+7 A better a little. B has a pink step at the glint
+8 alike, both have a magenta patch
+9 B better a little. A has blue specks
+10 A better. B FAULT: the glint is hollow, an outline
+11 B better a little. A has a dark ring round the green dot
+12 alike
+13 alike
+14 alike
+15 alike, both have a magenta patch
+16 alike
+17 alike
+18 B better a little. A has a drawn outline
+19 alike
+20 alike
+21 A better a little. B is flatter at the top glint
+22 A better a little. B has a double contour
+23 A better. B is paler and wider at the slope
+24 alike
+25 alike
+26 A better a little. B is flatter at the green glint
+27 alike, both have a dark square
+28 alike
+29 A better a little. B lacks the pink edge of the shots
+30 A better. B FAULT: the glint is hollow, an outline
+31 A better a little. B's glint is smaller and paler
+32 A better. B FAULT: the glint is hollow, a ring
+33 alike
+34 A better. B FAULT: a closed outline round the glint
+35 alike
+36 B better a little. It has the shot's orange edge
