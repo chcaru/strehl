@@ -13,8 +13,8 @@ BACK: fine structure 0.8 or more of the plane's (robust scale, 1 to 4 px) and li
 TWELVE PLACES a subject: six drawn by lot from the lost squares and six from all real squares, seed 2512, none within 96 px of another.
     python -B places.py <subject>      writes out/<subject>/squares.npz and places.json; prints counts only"""
 import json
+from common import *                                                            # first: it sets the thread limit before numpy
 import cv2
-from common import *
 
 Z, IN, FAR, GAP = 32, 512, 10, 96
 gb = lambda a, s: cv2.GaussianBlur(a, (0, 0), s, borderType=cv2.BORDER_REPLICATE)

@@ -46,7 +46,7 @@ def make(name, what):
         np.savez(f / (slug(what) + '.npz'), winner=np.array([small(v) for v in a.winner], np.int16), sure=np.array([small(v) for v in a.sure], np.float16),
                  chosen=np.array([small(v) if v is not None else np.ones_like(small(a.winner[0]), 'f4') for v in a.chosen], np.float16), light=a.light)
     else:
-        a = bench.finish(w, ARMS[what], on='processor' if what in ('pits', 'per level') else 'card', measured=numbers(name), camera='ILCE-7CR:100', filled_by=w.build)
+        a = bench.finish(w, ARMS[what], on='processor' if what in ('pits', 'pits from 1', 'per level') else 'card', measured=numbers(name), camera='ILCE-7CR:100', filled_by=w.build)
         np.save(f / (slug(what) + '.npy'), a.merge)
         np.save(f / (slug('finished ' + what) + '.npy'), a.light)
     print(name, what, 'done', flush=True)

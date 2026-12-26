@@ -5,11 +5,16 @@ upright picture. The kept windows were filled by an older build, so every fold h
 import contextlib
 import os
 import pathlib
+import re
+import shutil
+import subprocess
 import sys
 import threading
 import time
 
-import numpy as np
+for _v in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS'):                          # else every Python process reserves about 1.5 GB
+    os.environ.setdefault(_v, '4')
+import numpy as np                                                              # noqa: E402
 import psutil
 
 HERE = pathlib.Path(__file__).resolve()
@@ -21,7 +26,7 @@ os.environ.update(BENCH_STORE=str(G / 'store'), BENCH_HOME=str(G / 'home'), BENC
 os.environ.update({'STREHL_DECODE_THREADS': '4', 'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2'})
 sys.path.insert(0, str(HERE.parents[3] / 'scripts'))
 import bench                                                                    # noqa: E402
-from bench import render, replay as _                                           # noqa: E402,F401
+from bench import pace, render, replay as _                                           # noqa: E402,F401
 from bench.detail import blur                                                   # noqa: E402
 R = sys.modules['bench.replay']                                                 # the module: bench.replay is the call
 R.THREADS = 3
@@ -33,7 +38,7 @@ NOISE2, SLOPE = 1.7795560359954834, .40400001406669617                          
 HAZE = {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
 ARMS = {'today': {}, 'haze': HAZE, 'haze from 1': HAZE | {'STREHL_PYRAMID_COARSE_EVIDENCE_FINEST': '1'},
         'pits': HAZE | {'STREHL_PYRAMID_PITS': 'two-reads'}, 'one exposure': {'STREHL_PYRAMID_ONE_EXPOSURE': 'on'},
-        'per level': {'STREHL_HULL': 'per-level', 'STREHL_SITE_LIFT': 'off'}, 'no lift': {'STREHL_SITE_LIFT': 'off'}}
+        'pits from 1': HAZE | {'STREHL_PYRAMID_COARSE_EVIDENCE_FINEST': '1', 'STREHL_PYRAMID_PITS': 'two-reads'}, 'per level': {'STREHL_HULL': 'per-level', 'STREHL_SITE_LIFT': 'off'}, 'no lift': {'STREHL_SITE_LIFT': 'off'}}
 
 
 def _watch(most_gb):
@@ -44,21 +49,68 @@ def _watch(most_gb):
         while True:
             if me.memory_info().private > most_gb * 2 ** 30:
                 print('guard: over %g GB, ended' % most_gb, flush=True)
+                for m in mine:
+                    pace.drop(*m)
                 os._exit(9)
             if psutil.virtual_memory().available < 10 * 2 ** 30:
                 for child in me.children(recursive=True):
                     with contextlib.suppress(psutil.Error):
+                        if '_watch' in child.cmdline():                         # the bench's own helper: it gives the lock back if I die
+                            continue
                         print('guard: under 10 GB free, my child ended', flush=True)
                         child.kill()
+            with contextlib.suppress(psutil.Error):
+                if sum(c.memory_info().private for c in me.children(recursive=True)) > 8 * 2 ** 30:
+                    print('guard: my child over 8 GB, ended', flush=True)
+                    [c.kill() for c in me.children(recursive=True) if '_watch' not in c.cmdline()]
             time.sleep(.3)
     threading.Thread(target=look, daemon=True).start()
 
 
+mine = []
 _watch(6.5)
 
 
-def held(what, need=17):
-    return render.held(what, need=need)
+def room():
+    """GB that may still be promised and GB free, by the root's own script."""
+    t = subprocess.run(['pwsh', '-NoProfile', '-File', 'C:/strehl-scratch/impl/root/mem.ps1'], capture_output=True, text=True, timeout=60).stdout
+    return tuple(float(v) for v in re.findall(r'_gb=([\d.]+)', t)[:2]) or (0., 0.)
+
+
+@contextlib.contextmanager
+def held(what, need=12):
+    """The root's rule of this night: one queue, two slots, gpu.lock and gpu2.lock. The oldest or the second oldest ticket takes whichever
+    folder it can make, with `need` GB of room and free. Not for a job over 8 GB. Both are given back on every way out that Python sees."""
+    root = render.locks()
+    queue, ticket, got, slot, me = root / 'queue', None, None, None, threading.get_ident()
+    try:
+        while True:
+            if ticket is None or not ticket.exists():
+                ticket = pace.take(queue, 'qf-lostdrawing', what)
+            if ticket.name in pace.turns(queue)[:2] and not (root / 'quiet.flag').exists() and min(room()) >= need:
+                for name in ('gpu.lock', 'gpu2.lock'):
+                    ready = root / ('.qf-lostdrawing-%d-%d' % (os.getpid(), me))
+                    ready.mkdir(exist_ok=True)
+                    text = 'qf-lostdrawing %s pid %d %s\n%s\nthread %d\n' % (what, os.getpid(), time.strftime('%Y-%m-%d %H:%M:%S'), pace.born(), me)
+                    (ready / 'owner.txt').write_text(text, 'utf-8')
+                    try:
+                        ready.rename(root / name)
+                        got, slot = text, root / name
+                        break
+                    except OSError:
+                        shutil.rmtree(ready, ignore_errors=True)
+                if got:
+                    break
+            time.sleep(3)
+        print(time.strftime('%H:%M:%S'), what, 'has', slot.name, flush=True)
+        mine.append((ticket, slot, got))
+        pace._mine.append(me)
+        yield
+    finally:
+        if me in pace._mine:
+            pace._mine.remove(me)
+        mine.clear()
+        pace.drop(ticket, slot or root / 'none', got)
 
 
 def opened(name):
