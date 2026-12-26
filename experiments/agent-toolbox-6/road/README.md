@@ -22,11 +22,11 @@ wheels on a road of arches, in museums of science, are the same rule. The road i
 5. The pace follows from the law of energy, without push or brake: slow over a long radius or up high,
    quick over a short one or low down. No squash, no bounce, no dust.
 
-The solid line is the way of the middle, by the same rule for both. The thin line goes from the middle
-to the place that touches: on its own road it always hangs plumb.
+Three things are drawn beside the animal: the road, the ruled level line, and the white point in the
+animal. The view is as close as it can be with nothing cut off above or below.
 
-**Captured:** the photographs. **Computed:** the road and all motion. Legs are left out. Without another
-animal the film holds the first half only.
+**Captured:** the photographs. **Computed:** the road and all motion. Legs are left out, and the
+line under the picture says so. Without another animal the film holds the first half only.
 
 ## The check
 
@@ -36,8 +36,8 @@ made. In per cent of the length of the body (the slip: of the way):
 | On its own road, one turn | Rainbow beetle | Green scarab |
 | --- | --- | --- |
 | the middle leaves the ruled line by | under 0.001 % | under 0.001 % |
-| the touch lies beside the plumb line by at most | 0.05 % | 0.05 % |
-| edge used up and road used up, px | 1,745.16 and 1,745.16 | 1,922.03 and 1,922.03 |
+| the touch lies beside the plumb line under it by at most | 0.05 % | 0.05 % |
+| edge used up and road used up (a body is 770 long) | 1,745.16 and 1,745.16 | 1,922.03 and 1,922.03 |
 | slip over one turn | 0.00 % | 0.00 % |
 | **control: the other beetle on that road, up / down** | **34.8 % / 5.6 %** | **27.7 % / 23.1 %** |
 

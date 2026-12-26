@@ -5,27 +5,25 @@
 P: .tif, .npy or .png, 8 or 16 bit, sRGB as displayed, any size, on black. M: a picture, white where the animal is.
 P2, M2: another animal, for the second half: it is set on the same road, and lurches. Without an outline the animal is
 the largest thing that is brighter than the ground.
-Nothing is set by hand for one animal. numpy, cv2, scipy, tifffile. ffmpeg as a program makes the film; without it
+Nothing is set by hand for one animal. numpy, cv2, scipy, PIL, tifffile. ffmpeg as a program makes the film; without it
 the frames are left as pictures.
 """
 import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4"); os.environ.setdefault("OMP_NUM_THREADS", "4")
 import argparse, json, shutil, subprocess, sys
 import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter1d
 cv2.setNumThreads(4)
 
 FPS, W, H, SS = 60, 1080, 1350, 2    # SS: every frame is drawn twice as large, then made smaller
-LONG = 770                     # px of the film: the length of each body without its legs
-LEVEL = 640                    # row of the ruled line
-PACE = 265                     # px a second, the mean of every animal
+LONG = 770                     # units of the world: the length of each body without its legs; the view is then as close as the frame allows
+PACE = 265                     # units a second, the mean of every animal
 N = 3600                       # directions in which a body is measured
-ON = 900                       # px that an animal rolls on when it is out of the picture
-FADE = 4.5                     # seconds that the drawn way of a middle stays
+ON = 900                       # units that an animal rolls on when it is out of the picture
 LIMIT = 5.8e6                  # bytes of the film and of the small still
 INK = (205, 205, 205)
-OWN, NOT = "ITS OWN ROAD", "NOT ITS ROAD"
-EDGE = "PHOTOGRAPH CAPTURED, MOTION COMPUTED"
+EDGE = "PHOTOGRAPH CAPTURED, ROAD COMPUTED. LEGS LEFT OUT"
 TAU = 2 * np.pi
 
 
@@ -75,7 +73,7 @@ def spoke(b, c, n=N):
 
 class Animal:
     """A body without its legs, `long` pixels in length: its picture, its middle (the hub), its edge around the hub."""
-    def __init__(s, master, outline, turn, long, fine=SS):
+    def __init__(s, master, outline, turn, long):
         P = opened(master, turn)
         if P.ndim != 3 or P.dtype not in (np.uint8, np.uint16): lacks("a colour picture of 8 or 16 bits")
         full = np.iinfo(P.dtype).max; k = max(1, P.shape[0] // 1400)
@@ -107,8 +105,11 @@ class Animal:
         s.off, s.cut, f = abs(d), cut, long / size; s.r = r * f
         rr = np.hypot(x - hub[0], y - hub[1]) * f; s.k2 = float((rr ** 2).mean())
         s.x, s.y = road(s.r); s.P = s.x[-1]
-        # the picture: small bands of the master, averaged as light, as large as it will be drawn
-        q = P.shape[0] / 1400; g = f * fine; s.fine = fine; x0, x1, y0, y1 = x.min() - 6, x.max() + 7, y.min() - 6, y.max() + 7
+        s.source = P, full, hub, f, long, x, y
+
+    def paint(s, fine):
+        """The picture, `fine` px for one unit: small bands of the master, averaged as light."""
+        P, full, hub, f, long, x, y = s.source; q = P.shape[0] / 1400; g = f * fine; s.fine = fine; x0, x1, y0, y1 = x.min() - 6, x.max() + 7, y.min() - 6, y.max() + 7
         X0, X1, Y0, Y1 = (int(np.clip((v - 40) * q, 0, L)) for v, L in ((x0, P.shape[1]), (x1, P.shape[1]), (y0, P.shape[0]), (y1, P.shape[0])))
         k = max(1, int(q / g)); out = []
         for i in range(Y0, Y1 - k + 1, k * 64):
@@ -166,7 +167,7 @@ def clock(p, body, way):
     return t * (p[-1, 1] - p[0, 1]) / PACE / t[-1]
 
 
-def soft(x, a, b, s=170):
+def soft(x, a, b, s=100):
     """x, held between a and b, with round corners."""
     g = lambda v: s * np.logaddexp(0, v / s); return a + g(x - a) - g(x - b)
 
@@ -179,32 +180,45 @@ class Ride:
 
 
 # ---------------------------------------------------------------- drawing
-def draw(way, cam, on, words=None, w=W, h=H, level=LEVEL, z=SS, line=2.3, look=None):
-    """`on`: a list of (body, angle, x, height, touch x, touch y, trace). z: canvas px for one px of the film."""
-    S = 4; im = np.zeros((round(h * z), round(w * z), 3), np.uint8); ww = im.shape[1]; left = cam - w / 2
-    T = lambda x, y: np.round(np.stack([(np.asarray(x) - left) * z, (np.asarray(y) + level) * z], -1) * 2 ** S).astype(np.int32)
-    th = lambda k: max(1, round(line * k * z))
-    gap = way.P / 80; m = np.arange(np.floor(left / gap), (left + w) / gap + 1) * gap              # the ruled line: dots that repeat with the road
-    for x in m: a = T([x - 1.2, x + 1.2], [0, 0]); cv2.line(im, a[0], a[1], (120, 120, 120), th(.6), cv2.LINE_AA, S)
-    for body, f, x, y, X, Y, tr in on:
-        for q in range(len(tr) - 1): cv2.line(im, T(*tr[q][:2]), T(*tr[q + 1][:2]), [int(v * tr[q][2]) for v in INK], th(.75), cv2.LINE_AA, S)
-    on = [o for o in on if o[0]]
-    for body, f, x, y, X, Y, tr in on:
+def lettering(im):
+    """The one line that has to stand under the picture: 20 px at a width of 1080, spaced 0.12 em, bottom left."""
+    k = im.shape[1] / 1080; font = None
+    for name in ("consola.ttf", "DejaVuSansMono.ttf", "Menlo.ttc"):
+        try: font = ImageFont.truetype(name, 20 * k); break
+        except OSError: pass
+    font = font or ImageFont.load_default(20 * k); h = round(40 * k); strip = Image.new("L", (im.shape[1], h), 0); pen = ImageDraw.Draw(strip); x = 36 * k
+    for c in EDGE: pen.text((x, h - round(4 * k)), c, font=font, fill=110, anchor="ls"); x += font.getlength(c) + 2.4 * k
+    y = im.shape[0] - round(36 * k) - h + round(4 * k); v = im[y:y + h]; v[:] = np.maximum(v, np.asarray(strip)[..., None])
+
+
+def draw(way, cam, on, eye, to, more=1, words=True):
+    """`on`: a list of (body, angle, x, height of the hub). `eye`: px for one unit, row of the ruled line. `to`: width and height in px.
+    Drawn `more` times as large, then made smaller."""
+    S = 4; w, h = to; z = eye[0] * more; level = eye[1] / eye[0]; left = cam - w / eye[0] / 2; im = np.zeros((h * more, w * more, 3), np.uint8); ww = im.shape[1]; px = w / 1080 * more
+    if w > 1080: px *= .55                                                                        # a wall picture: finer lines
+    T = lambda x, y: np.round(np.stack([(np.asarray(x) - left) * z, (np.asarray(y) + level) * z], -1) * 2 ** S).astype(np.int32); th = lambda k: max(1, round(k * px))
+    a = T([left - 9, left + w / eye[0] + 9], [0, 0]); cv2.line(im, a[0], a[1], (150, 150, 150), th(1.5), cv2.LINE_AA, S)                      # the ruled line
+    for body, f, x, y in on:
         A = cv2.getRotationMatrix2D((0, 0), -np.degrees(f), z / body.fine); c = A[:, :2] @ body.hub; A[:, 2] = [(x - left) * z - c[0], (y + level) * z - c[1]]
         R = body.r.max() * z + 4; x0, x1 = int(max(0, (x - left) * z - R)), int(min(ww, (x - left) * z + R)); y0, y1 = int(max(0, (y + level) * z - R)), int(min(im.shape[0], (y + level) * z + R))
         if x1 <= x0: continue
-        A[:, 2] -= [x0, y0]; to = (x1 - x0, y1 - y0); pic, al = cv2.warpAffine(body.im, A, to, flags=cv2.INTER_CUBIC), cv2.warpAffine(body.al, A, to, flags=cv2.INTER_LINEAR)
+        A[:, 2] -= [x0, y0]; box = (x1 - x0, y1 - y0); pic, al = cv2.warpAffine(body.im, A, box, flags=cv2.INTER_CUBIC), cv2.warpAffine(body.al, A, box, flags=cv2.INTER_LINEAR)
         v = im[y0:y1, x0:x1]; al = al[..., None].astype(np.uint16); v[:] = ((v * (255 - al) + pic * al + 127) // 255).astype(np.uint8)
-    x = np.arange(left - 4, left + w + 4, .5); cv2.polylines(im, [T(x, np.interp(x % way.P, way.x, way.y) + line / 2)], False, INK, th(1), cv2.LINE_AA, S)
-    for body, f, x, y, X, Y, tr in on:                                                            # hub and touch
-        cv2.line(im, T(x, y), T(X, Y), (235, 235, 235), th(.5), cv2.LINE_AA, S)
-        cv2.circle(im, T(x, y), round(6.5 * z * line / 2.3 * 2 ** S), (0, 0, 0), -1, cv2.LINE_AA, S); cv2.circle(im, T(x, y), round(4 * z * line / 2.3 * 2 ** S), (255, 255, 255), -1, cv2.LINE_AA, S)
-    im = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA) if z == SS else im
-    for text, x, y, k, g in words or []:
-        if g > .01:
-            n = cv2.getTextSize(text, cv2.FONT_HERSHEY_PLAIN, k, max(1, round(k * .9)))[0][0]
-            cv2.putText(im, text, (round(x - n * (x > im.shape[1] / 2)), y), cv2.FONT_HERSHEY_PLAIN, k, [int(g * 255)] * 3, max(1, round(k * .9)), cv2.LINE_AA)
+    x = np.arange(left - 4, left + w / eye[0] + 4, .5); cv2.polylines(im, [T(x, np.interp(x % way.P, way.x, way.y) + 1.2 * px / z)], False, INK, th(2.5), cv2.LINE_AA, S)
+    for body, f, x, y in on:
+        for r, g in ((7.5, 0), (5, 255)): cv2.circle(im, T(x, y), round(r * px * 2 ** S), (g, g, g), -1, cv2.LINE_AA, S)
+    im = cv2.resize(im, to, interpolation=cv2.INTER_AREA) if more > 1 else im
+    if words: lettering(im)
     return im
+
+
+def closest(own, other):
+    """The closest view in which nothing leaves the frame above or below: px for one unit, and the row of the ruled line."""
+    up, down, wide, a = own.r.max(), own.y.max(), own.r.max(), np.arange(N) * TAU / N
+    if other:
+        wide = max(wide, other.r.max()); top = np.array([(-other.r * np.cos(a - f)).max() for f in a[::20]])
+        p = blind(other, own, 3)[0][::20]; up = max(up, (top[np.arange(len(p)) % len(top)] - p[:, 2]).max())
+    room = H - 24 - 80; k = min(room / (up + down), (W / 2 - 14) / wide); return k, 24 + up * k + (room - (up + down) * k) / 2
 
 
 def after(a, b, ahead=0.0):
@@ -230,25 +244,19 @@ def plan(own, other):
     def cam(t):
         c = C[0]
         for r, a, b in zip(rides, C, C[1:]):
-            x = np.interp(t, r.t, gaussian_filter1d(r.p[:, 1], N / 7, mode="nearest"), left=-1e5, right=1e6); c += soft(x, a, b) - a
+            x = np.interp(t, r.t, gaussian_filter1d(r.p[:, 1], N / 10, mode="nearest"), left=-1e5, right=1e6); c += soft(x, a, b) - a
         return c
     begin = int(np.interp(TAU, rides[0].p[:, 0], rides[0].t) * FPS)                              # it opens with the animal upright, as photographed
     return rides, cam, n, C, begin
 
 
-def scene(own, plan_, i):
+def scene(plan_, i):
     """What stands in frame i. Every ride is looked at now, one loop earlier and one later."""
-    rides, cam, n, C, begin = plan_; t = ((i + begin) % n) / FPS; T = n / FPS; D = C[-1] - C[0]; on = []; say = [0, 0]; c = cam(t) + (cam(t + T) - D - C[0]) + (cam(t - T) - C[0])
-    for j, r in enumerate(rides):
+    rides, cam, n, C, begin = plan_; t = ((i + begin) % n) / FPS; T = n / FPS; D = C[-1] - C[0]; on = []; c = cam(t) + (cam(t + T) - D - C[0]) + (cam(t - T) - C[0])
+    for r in rides:
         for k in (-1, 0, 1):
-            s = t + k * T
-            if r.t[0] <= s <= r.t[-1] + FADE:
-                f, x, y, X, Y = r.at(min(s, r.t[-1])); q = np.arange(0, FADE, 1 / 30); q = s - q; q = q[(q >= r.t[0]) & (q <= r.t[-1])]
-                tr = [(np.interp(v, r.t, r.p[:, 1]) - k * D, np.interp(v, r.t, r.p[:, 2]), .95 * (1 - ((s - v) / FADE) ** 2)) for v in q]
-                if len(q) and s <= r.t[-1]: tr = [(x - k * D, y, .95)] + tr
-                on.append((r.body if s <= r.t[-1] else None, f, x - k * D, y, X - k * D, Y, tr)); say[j] = max(say[j], (s <= r.t[-1]) * np.clip(1.1 - abs(x - k * D - c) / (W * .55), 0, 1))
-    a, b = (np.clip(v * 3, 0, 1) for v in say); a, b = (a * (say[0] >= say[1]), b * (say[1] > say[0])) if len(rides) > 1 else (a, 0)
-    return c, on, [(OWN, 60, H - 62, 1.7, .8 * a), (NOT, 60, H - 62, 1.7, .8 * b), (EDGE, W - 60, H - 62, .95, .36)]
+            if r.t[0] <= t + k * T <= r.t[-1]: f, x, y = r.at(t + k * T)[:3]; on.append((r.body, f, x - k * D, y))
+    return c, on
 
 
 # ---------------------------------------------------------------- film and still
@@ -256,8 +264,8 @@ def ffmpeg(*a, **k):
     return subprocess.Popen(["ffmpeg", "-y", "-v", "error", *map(str, a)], **k)
 
 
-def film(own, pl, out, sheet=None):
-    n = pl[2]; get = lambda i: draw(own, *scene(own, pl, i))
+def film(own, pl, eye, out, sheet=None):
+    n = pl[2]; get = lambda i: draw(own, *scene(pl, i), eye, (W, H), SS)
     if sheet: return [get(round(s * FPS)) for s in sheet]
     if not shutil.which("ffmpeg"):
         os.makedirs(out + "-frames", exist_ok=True)
@@ -277,14 +285,13 @@ def film(own, pl, out, sheet=None):
 
 
 def still(pair, way, out):
-    """Two roads of the length of two turns: above on its own, below the other animal. The whole way of each middle is drawn."""
-    w = round(2 * way.P); z = 6000 / w; rows = []
-    for j, b in enumerate(pair):
-        p = blind(b, way, 4.1 * way.P / b.P * (1 if b is pair[0] else 1.2), -2 * way.P)[0]; k = (p[:, 1] > -40) & (p[:, 1] < w + 40); tr = [(x, y, .95) for x, y in p[k][::6, 1:3]]
-        top = b.r.max() + max(0, -p[k, 2].min()) + 45; h = round(top + way.y.max() + 60); poses = []
-        for x in (np.array([1, 3, 5]) / 6 * w): i = np.argmax(p[:, 1] >= x); poses.append((b, *p[i], tr if not poses else []))
-        rows.append(draw(way, w / 2, poses, [(NOT if j else OWN, round(40 * z), round((h - 22) * z), 1.7 * z, .8)] + ([(EDGE, round((w - 40) * z), round((h - 22) * z), .95 * z, .4)] if b is pair[-1] else []), w, h, top, z))
-    im = np.vstack(rows); cv2.imwrite(out + "-still.jpg", im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])
+    """A wall picture: two roads of the length of two turns, above the animal on its own, below the other one."""
+    z = 3000 / way.P; lines = []
+    for b in pair:
+        p = blind(b, way, 4.1 * way.P / b.P * (1 if b is pair[0] else 1.2), -2 * way.P)[0]; k = (p[:, 1] > 0) & (p[:, 1] < 2 * way.P); b.paint(z)
+        top = b.r.max() + max(0, -p[k, 2].min()) + 40; h = top + way.y.max() + (50 if b is not pair[-1] else 90 * 6000 / 1080 / z); poses = [(b, *p[np.argmax(p[:, 1] >= x)][:3]) for x in np.array([1, 3, 5]) / 3 * way.P]
+        lines.append(draw(way, way.P, poses, (z, top * z), (6000, round(h * z)), words=b is pair[-1]))                 # one line of words is enough
+    cv2.imwrite(out + "-still.jpg", np.vstack(lines)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])
 
 
 # ---------------------------------------------------------------- the check
@@ -311,11 +318,15 @@ if __name__ == "__main__":
     A.add_argument("--out", required=True); A.add_argument("--only", default="film,still"); A.add_argument("--look")
     o = A.parse_args(); os.makedirs(o.out, exist_ok=True); to = os.path.join(o.out, "road")
     own = Animal(o.master, o.outline, o.turn, LONG); other = Animal(o.other, o.other_outline, 0, LONG) if o.other else None
-    found = numbers(own, other); print(json.dumps(found, indent=1), flush=True); pl = plan(own, other); print("seconds", round(pl[2] / FPS, 2), "roads", pl[3], flush=True)
+    found = numbers(own, other); print(json.dumps(found, indent=1), flush=True); pl = plan(own, other); eye = closest(own, other)
+    print("seconds", round(pl[2] / FPS, 2), "body in px", round(LONG * eye[0]), "ruled line at", round(eye[1]), flush=True)
+    if "still" in o.only and not o.look:                                                          # for the phone: upright, the tail in its own place
+        k = (H - 180) / (own.r.max() + own.r[0]); own.paint(k * SS)
+        cv2.imwrite(to + "-still-phone.jpg", draw(own, own.P, [(own, TAU, own.P, 0)], (k, 60 + own.r.max() * k), (W, H), SS)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 95])
+    for b in (own, other): b and b.paint(eye[0] * SS)
     if o.look:
-        t = film(own, pl, to, [float(v) for v in o.look.split(",")]); cv2.imwrite(to + "-look.jpg", np.vstack([np.hstack(t[i:i + 4]) for i in range(0, len(t) // 4 * 4, 4)])[..., ::-1]); sys.exit()
-    if "film" in o.only: film(own, pl, to)
-    if "still" in o.only:
-        z = 6000 / round(2 * own.P); way = own; pair = [Animal(o.master, o.outline, o.turn, LONG, z)] + ([Animal(o.other, o.other_outline, 0, LONG, z)] if other else []); still(pair, way, to)
-    files = sorted(f for f in os.listdir(o.out) if f in ("road.mp4", "road-still.jpg", "road-frames"))
-    json.dump({"files": files, "marks": "photograph captured, motion computed", "numbers": found}, open(os.path.join(o.out, "made.json"), "w"), indent=1); print(*files, sep="\n")
+        t = film(own, pl, eye, to, [float(v) for v in o.look.split(",")]); cv2.imwrite(to + "-look.jpg", np.vstack([np.hstack(t[i:i + 4]) for i in range(0, len(t) // 4 * 4, 4)])[..., ::-1]); sys.exit()
+    if "film" in o.only: film(own, pl, eye, to)
+    if "still" in o.only: still([b for b in (own, other) if b], own, to)
+    files = sorted(f for f in os.listdir(o.out) if f in ("road.mp4", "road-still.jpg", "road-still-phone.jpg", "road-frames"))
+    json.dump({"files": files, "marks": "photograph captured, road computed. legs left out", "numbers": found}, open(os.path.join(o.out, "made.json"), "w"), indent=1); print(*files, sep="\n")
