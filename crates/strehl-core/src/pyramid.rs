@@ -89,7 +89,8 @@ pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
 pub use one_exposure::{ONE_EXPOSURE_ENV, OneExposure, one_exposure_default};
 pub use pit_floors::{
-    Extremes, Mended, PITS_ENV, PitMode, PitRead, PlaneIn, SiteNoise, pits_default,
+    Extremes, FirstRead, Mended, PITS_ENV, PitMode, PitRead, PitSums, PitWeighing, PlaneIn,
+    SiteNoise, pits_default,
 };
 pub use relative_evidence::{
     COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, COARSE_EVIDENCE_FINEST_ENV,
@@ -4931,7 +4932,10 @@ impl BandMerge {
             if let Some(rows) = self.dztile.get(k) {
                 write(
                     "ztile.f32",
-                    &rows.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>(),
+                    &rows
+                        .iter()
+                        .flat_map(|v| v.to_le_bytes())
+                        .collect::<Vec<u8>>(),
                 );
             }
             let px = sz.pixels();
@@ -9428,7 +9432,8 @@ mod tests {
             }
             merge.finish(&mut Workspace::new(&sizes))[0].clone()
         };
-        let fold = |pooled: bool, base: BaseBand, exponent: f32| fold_ratio(pooled, base, exponent, 1.0);
+        let fold =
+            |pooled: bool, base: BaseBand, exponent: f32| fold_ratio(pooled, base, exponent, 1.0);
         // Dark ground 3..14 px from a bar, away from the depth seam and borders.
         let ground = |j: usize| {
             let (x, y) = (j % w, j / w);
@@ -9474,8 +9479,14 @@ mod tests {
         let sharper = fold(true, BaseBand::WeightedFromCoarsest, DEFAULT_EXPONENT);
         let (g2, e2) = (glow(&sharper), 1000.0 - bars(&sharper));
         // Measured: glow 2.0 -> 0.94 DN, bar error 33 -> 8.6 DN.
-        assert!(g2 <= g1, "glow at the default exponent: {g1} at 2, {g2} at {DEFAULT_EXPONENT}");
-        assert!(e2 < 0.5 * e1, "bar level error: {e1} at 2, {e2} at {DEFAULT_EXPONENT}");
+        assert!(
+            g2 <= g1,
+            "glow at the default exponent: {g1} at 2, {g2} at {DEFAULT_EXPONENT}"
+        );
+        assert!(
+            e2 < 0.5 * e1,
+            "bar level error: {e1} at 2, {e2} at {DEFAULT_EXPONENT}"
+        );
     }
 
     #[test]
@@ -9483,7 +9494,10 @@ mod tests {
         for ratio in [1.0f32, 1.5, 2.0, 4.0] {
             for k in 0..8 {
                 let direct: f32 = (0..=k).map(|j| ratio.powi((k - j) as i32)).sum();
-                assert!((pooled_levels(ratio, k) - direct).abs() <= 1e-4 * direct, "ratio {ratio} k {k}");
+                assert!(
+                    (pooled_levels(ratio, k) - direct).abs() <= 1e-4 * direct,
+                    "ratio {ratio} k {k}"
+                );
             }
         }
     }
@@ -9560,7 +9574,9 @@ mod tests {
             let r = &rows[pos * per..(pos + 1) * per];
             z[*label as usize] = r.iter().sum::<f32>() / per as f32;
         }
-        let blend = m.ensemble_blend_level(k).expect("the gate judges this level");
+        let blend = m
+            .ensemble_blend_level(k)
+            .expect("the gate judges this level");
         let sz = m.sizes[k];
         let (mut sel, mut hit) = (0usize, 0usize);
         // The interior: the pyramid's edges carry boundary energy.
@@ -9620,14 +9636,23 @@ mod tests {
         assert_eq!(m.dlabel[0], 20, "the absorbed order is not the stack's");
         let (z, share) = q26_read(&m, 0, &planted);
         let zp = planted.iter().map(|&i| z[i]).sum::<f32>() / 4.0;
-        let za = (0..n).filter(|i| !planted.contains(i)).map(|i| z[i]).sum::<f32>() / 36.0;
+        let za = (0..n)
+            .filter(|i| !planted.contains(i))
+            .map(|i| z[i])
+            .sum::<f32>()
+            / 36.0;
         assert!(
             (zp / za - 2.0).abs() < 0.2,
             "planted frames' noise in model units {zp}, the others' {za}"
         );
-        eprintln!("q26 dump: planted z {zp:.3}, others {za:.3}, planted share of winners {share:.3}");
+        eprintln!(
+            "q26 dump: planted z {zp:.3}, others {za:.3}, planted share of winners {share:.3}"
+        );
         // Measured when written: 4 of 40 frames hold most of the winners.
-        assert!(share > 0.5, "planted frames win {share} of selected coefficients");
+        assert!(
+            share > 0.5,
+            "planted frames win {share} of selected coefficients"
+        );
 
         // The failing input's null: every frame alike. The same four frames
         // then win about their share, 4 / 40.
@@ -9637,7 +9662,10 @@ mod tests {
         assert!(null < 0.2, "a null names the planted frames: {null}");
         let spread = z0.iter().cloned().fold(0.0f32, f32::max)
             / z0.iter().cloned().fold(f32::INFINITY, f32::min);
-        assert!(spread < 1.3, "null frames' noise in model units spread {spread}");
+        assert!(
+            spread < 1.3,
+            "null frames' noise in model units spread {spread}"
+        );
 
         // The model change: each frame gated at its own noise (the assembled
         // planes' model at half the variance). The planted frames stop
@@ -9645,10 +9673,16 @@ mod tests {
         let own = real(&planted);
         let (z1, fixed) = q26_read(&fold(&mixed, &own), 0, &planted);
         eprintln!("q26 dump: own-noise share {fixed:.3}");
-        assert!(fixed < 0.2, "frames at their own noise still name the planted ones: {fixed}");
+        assert!(
+            fixed < 0.2,
+            "frames at their own noise still name the planted ones: {fixed}"
+        );
         let spread = z1.iter().cloned().fold(0.0f32, f32::max)
             / z1.iter().cloned().fold(f32::INFINITY, f32::min);
-        assert!(spread < 1.3, "own-noise frames' noise in model units spread {spread}");
+        assert!(
+            spread < 1.3,
+            "own-noise frames' noise in model units spread {spread}"
+        );
     }
 
     #[test]
@@ -9656,7 +9690,12 @@ mod tests {
         let (w, h, n, sigma) = (96usize, 96usize, 12usize, 8.0f32);
         let mut st = 5u64;
         let frames: Vec<Vec<f32>> = (0..n)
-            .map(|_| ens_noise(w, h, sigma, &mut st).iter().map(|v| 300.0 + v).collect())
+            .map(|_| {
+                ens_noise(w, h, sigma, &mut st)
+                    .iter()
+                    .map(|v| 300.0 + v)
+                    .collect()
+            })
             .collect();
         let model = vec![sigma; n];
         let sizes = level_sizes(w, h, 3);

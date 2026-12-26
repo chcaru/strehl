@@ -37,7 +37,7 @@ floor of the contrast rule is still asked for.
 ## 3. How the card does it: notes to build from
 
 The first read is the card's fold as it is. Its accumulators are free once their sums have
-been read, and the second read lives there. Only its scratch is new.
+been read, and the second read lives there, its scratch too. It asks for no new card memory.
 
 After the first read, the halves joined:
 
@@ -67,8 +67,51 @@ Where things lie in the accumulator:
 | `lo[0]`, `lo[1]`, `hi[0]`, `hi[1]` | the least luma, its noise, the greatest, its noise |
 | `usum[k][0]`, k 1 to 5 | today's green by size |
 | `usum[k][1]`, k 0 and 1 | the same, brought from the next size |
+| `lo[2..5]`, `lo[6..9]`, `lo[10]` | of the plane in hand: weight, share kept, factor |
+| `hi[2..4]`, `hi[5..9]`, `hi[10]`, `hi[11]` | its keys, its misfits, its green at 0 and 1 |
 
 What has to be the same to the bit, and how: the weight times its share times its factor runs
 in f64 in that order; its power of two is found from the exponents of the three f32 and one
 comparison, because the shader has no bit cast of an f64; `2^k` is a product of exact powers.
 The extremes are gathered in the second read and not in the first: the planes are the same.
+
+## 4. Where it stands
+
+**UNVERIFIED: nothing of the card's code has been compiled or run.** The build waited for the
+builders' lock until the lane was called in. Read by its author only, and `rustfmt` is clean.
+
+- Written: the card in `strehl window` and in `strehl stack`. In a stack each plane gets a
+  number of every bit on the card in both reads, and a plane whose two numbers differ stops the
+  render. It needs the card's own preparation of the planes and its own finish; else it refuses.
+- Written, not run: `crates/strehl-gpu/tests/pit-floors.rs`, two card tests in
+  `crates/strehl-cli/tests/pits-whole.rs`, and this lane's `mine.py` and `twelve.py`.
+- No line of section 1 has been judged. No picture with the haze rule from size 1 in the form
+  exists yet.
+
+The cost of the second read, DERIVED: every shot is read, decoded and placed twice. About 62
+more dispatches a plane in the second read, not counted by a run, and one a plane in both reads
+of a stack for its number. On the processor about 3.5 GB between the reads and 4.6 GB at the
+finish for a whole picture. Eight kernels more are built when the program starts, form or not,
+and one for the number.
+
+## 5. The blue of the scarab's ground
+
+MEASURED on the diagnosis lane's folds (`blue.py`) and by a numpy merge of a piece round the
+ground (`byplane.py`), one place, 4798,5299.
+
+| | red | green | blue |
+| --- | --- | --- | --- |
+| Today, DN | 1.72 | 10.31 | 5.70 |
+| Today without the last clamp, DN | -3.54 | -6.92 | 5.63 |
+| Pixels that the clamp holds at the least of all planes | 98 % | 100 % | 5 % |
+| The haze rule's change, DN | +0.010 | 0.000 | +0.242 |
+| The reviewed form's change, DN | +0.009 | 0.000 | +0.241 |
+
+- The change is the haze rule's and not the second read's: both give the same.
+- In the piece it comes from the two coarsest sizes only: blue -0.32 DN at 128 px and +0.43 DN
+  at the base, 256 px. Finer sizes give 0.000.
+- There the rule raises planes 112 to 114 from 3 to 5 % of the weight each to 9 to 12 %. Their
+  blue at the base is 0.6 to 1.0 DN over the mean of all planes.
+- Red and green move in the sum as well (red -0.54, green -1.40 DN), but the clamp holds both
+  at the least, so nothing shows. Blue is the only colour that is free there.
+- ARGUED, not tried: a haze rule that leaves the base alone would change this.

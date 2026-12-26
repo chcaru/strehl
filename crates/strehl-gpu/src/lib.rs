@@ -41,6 +41,8 @@ mod convolve;
 #[path = "group-check.rs"]
 pub mod group_check;
 mod lost;
+#[path = "pit-floors.rs"]
+mod pit_floors;
 #[path = "relative-evidence.rs"]
 mod relative_evidence;
 mod room;
@@ -125,6 +127,15 @@ enum Kernel {
     RelJoin,
     RelResolve,
     OneExposure,
+    PitSeen,
+    PitPut,
+    PitMisfit,
+    PitKey,
+    PitUpH,
+    PitUpV,
+    PitJudge,
+    PitTake,
+    PitNumber,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -724,6 +735,10 @@ pub struct GpuFold {
     /// Per accumulator, the sums the rule of relative evidence keeps apart
     /// (`fold.wgsl`'s `rel`; a stand-in without the rule).
     relative: Vec<wgpu::Buffer>,
+    /// The second read of a stack, while its planes are folded.
+    pits: Option<pit_floors::Pits>,
+    /// Which plane's number is taken next ([`GpuFold::number_planes`]).
+    numbers: Option<pit_floors::Numbers>,
     pub adapter: String,
     pub decorated_results: usize,
 }
@@ -1913,6 +1928,8 @@ impl GpuFold {
             glint,
             glint_plan: None,
             relative: vec![relative],
+            pits: None,
+            numbers: None,
             adapter: adapter_name,
             decorated_results,
         };
@@ -2391,7 +2408,9 @@ impl GpuFold {
             .map(|rule| rule.of_plane(|i| (planes[1][i] + planes[2][i]) * 0.5, variance));
         self.record_fold(&mut rec, &scalars, None, false, None, one);
         self.submit(rec);
-        merge.note_external_frame();
+        if self.pits.is_none() {
+            merge.note_external_frame();
+        }
         self.folded_frames += 1;
         lost::after_frame(&self.device, self.folded_frames);
     }
@@ -2454,6 +2473,10 @@ impl GpuFold {
         // The bench's window: the planes and the variance as the fold takes
         // them, before anything below works in place.
         rec.window(l);
+        self.record_number(rec);
+        if let Some(pits) = &self.pits {
+            return self.record_second_read(rec, scalars, pits);
+        }
         // Hull of the raw inputs.
         if self.hull {
             for c in 0..l.planes {
@@ -4005,6 +4028,8 @@ impl GpuFold {
             glint,
             None,
         );
+        // The second read adds nothing to the null: the first has it whole.
+        let null_units = null_units.filter(|_| self.pits.is_none());
         for (region, unit) in l.null.iter().zip(null_units.unwrap_or(&[])) {
             let (Some(region), Some(unit)) = (region, unit) else {
                 continue;
@@ -4111,7 +4136,9 @@ impl GpuFold {
             self.site_lift,
             "the merge's site lift changed"
         );
-        merge.note_external_frame();
+        if self.pits.is_none() {
+            merge.note_external_frame();
+        }
         self.folded_frames += 1;
         lost::after_frame(&self.device, self.folded_frames);
         Ok(pending)
@@ -4561,50 +4588,13 @@ impl GpuFold {
     /// default route: soft-power with the mean fallback and an input-range
     /// hull or none, which is what the fold itself requires.
     pub fn finish_planes(&mut self, plan: &FinishPlan) -> Result<Vec<Vec<f32>>, String> {
+        self.upload_blends(plan)?;
         let l = &self.layout;
         let nl = l.sizes.len();
-        if plan.blends.len() != nl {
-            return Err("GPU finish: blend maps for another level count".into());
-        }
-        if plan.clamp != self.hull {
-            return Err("GPU finish: the hull differs from the fold's".into());
-        }
-        if plan.site_lift != self.site_lift {
-            return Err("GPU finish: the site lift differs from the fold's".into());
-        }
-        for (k, blend) in plan.blends.iter().enumerate() {
-            if let Some(b) = blend {
-                if b.len() != l.sizes[k].pixels() {
-                    return Err("GPU finish: a blend map of the wrong size".into());
-                }
-                // The fold's variance pyramid is free once it has finished.
-                self.queue.write_buffer(
-                    &self.work,
-                    u64::from(l.var_lv[k]) * 4,
-                    bytemuck::cast_slice(b),
-                );
-            }
-        }
         let mut rec = Recorder { calls: Vec::new() };
         for c in 0..l.planes {
             let lv = &l.plane_lv[c];
-            for (k, size) in l.sizes.iter().enumerate() {
-                let i = k * l.planes + c;
-                let to = [lv[k], l.var_lv[k], plan.blends[k].is_some() as u32];
-                if rec.relative_resolve(l, k, c, to, plan.inv_n) {
-                    continue;
-                }
-                rec.push(
-                    Kernel::Resolve,
-                    Params {
-                        a: [l.num[i], l.den[k], l.usum[i], size.pixels() as u32],
-                        b: [lv[k], l.var_lv[k], plan.blends[k].is_some() as u32, 0],
-                        f: [plan.inv_n, 0.0, 0.0, 0.0],
-                        ..Default::default()
-                    },
-                    size.pixels(),
-                );
-            }
+            self.record_resolve(&mut rec, plan, c);
             for k in (0..nl - 1).rev() {
                 let (s, d) = (l.sizes[k + 1], l.sizes[k]);
                 rec.push(
@@ -4646,6 +4636,57 @@ impl GpuFold {
             .collect();
         self.submit(rec);
         self.read_work(&regions)
+    }
+
+    /// The checks of a [`FinishPlan`], and its blend maps into the work arena.
+    fn upload_blends(&self, plan: &FinishPlan) -> Result<(), String> {
+        let l = &self.layout;
+        if plan.blends.len() != l.sizes.len() {
+            return Err("GPU finish: blend maps for another level count".into());
+        }
+        if plan.clamp != self.hull {
+            return Err("GPU finish: the hull differs from the fold's".into());
+        }
+        if plan.site_lift != self.site_lift {
+            return Err("GPU finish: the site lift differs from the fold's".into());
+        }
+        for (k, blend) in plan.blends.iter().enumerate() {
+            if let Some(b) = blend {
+                if b.len() != l.sizes[k].pixels() {
+                    return Err("GPU finish: a blend map of the wrong size".into());
+                }
+                // The fold's variance pyramid is free once it has finished.
+                self.queue.write_buffer(
+                    &self.work,
+                    u64::from(l.var_lv[k]) * 4,
+                    bytemuck::cast_slice(b),
+                );
+            }
+        }
+        Ok(())
+    }
+
+    /// Plane `c`'s merged levels into its pyramid.
+    fn record_resolve(&self, rec: &mut Recorder, plan: &FinishPlan, c: usize) {
+        let l = &self.layout;
+        let lv = &l.plane_lv[c];
+        for (k, size) in l.sizes.iter().enumerate() {
+            let i = k * l.planes + c;
+            let to = [lv[k], l.var_lv[k], plan.blends[k].is_some() as u32];
+            if rec.relative_resolve(l, k, c, to, plan.inv_n) {
+                continue;
+            }
+            rec.push(
+                Kernel::Resolve,
+                Params {
+                    a: [l.num[i], l.den[k], l.usum[i], size.pixels() as u32],
+                    b: [lv[k], l.var_lv[k], plan.blends[k].is_some() as u32, 0],
+                    f: [plan.inv_n, 0.0, 0.0, 0.0],
+                    ..Default::default()
+                },
+                size.pixels(),
+            );
+        }
     }
 
     /// `merge.absorb(&other)` for the totals the device holds: the second

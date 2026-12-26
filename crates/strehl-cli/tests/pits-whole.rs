@@ -706,7 +706,8 @@ fn a_window_inside_the_picture_makes_the_same_light_at_its_place() {
 }
 
 /// What the second read was not looked at with stops the program before a shot is
-/// read; the card's fold, asked for or left to the program, is not passed over.
+/// read; the card's fold that cannot have it, asked for or left to the program, is not
+/// passed over.
 #[test]
 fn a_render_it_cannot_follow_is_not_begun() {
     let stack = Stack::made("refused", SMALL.0, SMALL.1, Shots::PLAIN);
@@ -715,8 +716,16 @@ fn a_render_it_cannot_follow_is_not_begun() {
     let to = |name: &str| stack.root.join(name).to_string_lossy().into_owned();
     let (out, more) = (to("out.tiff"), to("map.tiff"));
     let cases: [(&[(&str, &str)], &[&str], &str); 6] = [
-        (&[("STREHL_GPU_FOLD", "auto")], &[], "STREHL_GPU_FOLD=off"),
-        (&[("STREHL_GPU_FOLD", "on")], &[], "STREHL_GPU_FOLD=off"),
+        (
+            &[("STREHL_GPU_FOLD", "auto"), ("STREHL_GPU_PREP", "off")],
+            &[],
+            "STREHL_GPU_FOLD=off",
+        ),
+        (
+            &[("STREHL_GPU_FOLD", "on"), ("STREHL_DEVICE_FINISH", "off")],
+            &[],
+            "STREHL_GPU_FOLD=off",
+        ),
         (&[(HAZE.0, "off")], &[], "relative-contrast"),
         (&[], &["--confidence-map", &more], "--confidence-map"),
         (&[("STREHL_PLACEMENT_CHECK", "on")], &[], "PLACEMENT_CHECK"),
@@ -1123,6 +1132,70 @@ fn spared_lines_are_the_same_from_the_card_and_the_processor() {
         println!("{} {}", lines.1, card.2);
         assert!(processor == card, "{}", lines.1);
     }
+}
+
+/// The card's whole render with the form is the processor's, to the bit: its light, its
+/// mask, its master and its picture, with and without shorter exposures. A shot changed
+/// between the reads stops it.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn the_cards_two_reads_are_the_processors() {
+    let (w, h) = SMALL;
+    let place = format!("0,0,{w},{h}");
+    for (name, shots) in [
+        ("plain", Shots::PLAIN),
+        ("short", Shots::SHORT),
+        ("bright", Shots::BRIGHT),
+    ] {
+        let short = shots.short;
+        let stack = Stack::made(&format!("two-{name}"), w, h, shots);
+        for from in ["2", "1"] {
+            let level = (HAZE_FROM, from);
+            let of = |on: &str, form: &[(&str, &str)]| {
+                let out = format!("{name}-{from}-{on}-{}", form.len());
+                let switches = [form, &[level, ("STREHL_GPU_FOLD", on)][..]].concat();
+                let (kept, said) = stack.render(&out, &place, &switches);
+                let card = said.contains("accumulated on the device");
+                assert_eq!(card, on == "on", "{said}");
+                if !form.is_empty() {
+                    let read = PLANES - usize::from(short);
+                    let same = format!("all {read} planes came out as in the first read");
+                    assert_eq!(said.matches(&same).count(), 1, "{said}");
+                    assert_eq!(said.contains("planes once more, on the card"), card);
+                }
+                let read = |file: &str| std::fs::read(stack.root.join(&out).join(file));
+                let mut all = vec![std::fs::read(kept.join("whole.f32")).unwrap()];
+                all.extend([read("master.tiff").unwrap(), read("photo.tiff").unwrap()]);
+                all.extend(read("master.pits-mask.tiff"));
+                all.extend(read("master.pits.json"));
+                all
+            };
+            let (processor, card) = (of("off", &[PITS]), of("on", &[PITS]));
+            assert_eq!(processor.len(), 5);
+            for (part, (a, b)) in processor.iter().zip(&card).enumerate() {
+                println!("{name}, haze from {from}, part {part}: {} bytes", a.len());
+                assert!(a == b, "{name} {from}: part {part} differs");
+            }
+            // It can fail: without the form the light is another, on both alike.
+            let (plain, too) = (of("off", &[]), of("on", &[]));
+            assert!(plain == too && plain[0] != card[0]);
+        }
+    }
+}
+
+const HAZE_FROM: &str = "STREHL_PYRAMID_COARSE_EVIDENCE_FINEST";
+
+/// A short exposure that goes between the card's two reads stops it by the plane's
+/// number, and it says which.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn a_short_exposure_that_goes_between_the_cards_reads_is_named() {
+    let stack = Stack::made("gone-card", SMALL.0, SMALL.1, Shots::BRIGHT);
+    let name = thirtieth(THIRD);
+    let on = [PITS, ("STREHL_GPU_FOLD", "on")];
+    let (well, said) = render_without(&stack, &on, &name, Some("folded          :"));
+    let words = format!("a short exposure of plane {THIRD} is missing now ({name})");
+    assert!(!well && said.contains(&words), "{said}");
 }
 
 const LINES: (&str, &str) = ("STREHL_GLINT_LAYER_SPARE", "vouched");

@@ -133,6 +133,17 @@ impl Numbers {
         taken: SMOOTH_TAKEN,
     };
 
+    fn of(mode: PitMode) -> Self {
+        match mode {
+            PitMode::Neutral => Self::neutral(),
+            PitMode::Once => Self {
+                taken: 1.0,
+                ..Self::PAGE
+            },
+            _ => Self::PAGE,
+        }
+    }
+
     /// Every plane let in with a factor of 1.
     fn neutral() -> Self {
         Self {
@@ -450,6 +461,55 @@ pub struct PitRead {
     factor: Vec<Vec<f32>>,
 }
 
+/// What an executor read back of the first read it folded, by channel and level:
+/// today's merged levels and the mean of all planes; the planes' range by channel;
+/// and the greatest evidence at 8 px.
+pub struct FirstRead {
+    pub today: Vec<Vec<Vec<f32>>>,
+    pub mean: Vec<Vec<Vec<f32>>>,
+    pub lo: Vec<Vec<f32>>,
+    pub hi: Vec<Vec<f32>>,
+    pub greatest: Vec<f32>,
+}
+
+impl FirstRead {
+    /// The level [`Self::greatest`] is of.
+    pub const GREATEST_AT: usize = *KEYS.start();
+}
+
+/// What a plane of the second read is weighed with ([`PitRead::for_executor`]).
+#[derive(Clone, Copy)]
+pub struct PitWeighing<'a> {
+    /// By fine level, the levels whose held evidence it asks for and the share of the
+    /// greatest from which a plane is let in whole; under it, squared so many times.
+    pub keys: [&'static [(usize, f32)]; FINE],
+    pub key_squarings: u32,
+    pub pedestal: f32,
+    pub allowance: f32,
+    pub width: f32,
+    pub excuse: f32,
+    /// Green's noise variance without light, and the part light is multiplied by.
+    pub noise: [f32; 2],
+    /// Today's green by size, the first empty; and brought from the next size to the
+    /// first levels, those that excuse a darker plane.
+    pub now: &'a [Vec<f32>],
+    pub now_above: &'a [Vec<f32>],
+}
+
+/// The second read's sums of one fine level, over a power of two of each place's own.
+pub struct PitSums {
+    pub num: Vec<Vec<f32>>,
+    pub den: Vec<f32>,
+    /// That power; [`Self::NONE`] where no plane has a weight.
+    pub top: Vec<f32>,
+    /// The greatest factor of any plane with a weight.
+    pub best: Vec<f32>,
+}
+
+impl PitSums {
+    pub const NONE: f32 = -1.0e9;
+}
+
 /// What the second read made.
 pub struct Mended {
     /// The merged planes, clamped to the planes' range as ever.
@@ -532,15 +592,151 @@ impl PitRead {
     /// many planes as the merge holds.
     #[must_use]
     pub fn new(merge: BandMerge, plan: &FinishPlan, mode: PitMode, noise: Extremes) -> Self {
-        let n = match mode {
-            PitMode::Neutral => Numbers::neutral(),
-            PitMode::Once => Numbers {
-                taken: 1.0,
-                ..Numbers::PAGE
-            },
-            _ => Numbers::PAGE,
+        Self::with_numbers(merge, plan, mode == PitMode::Wide, noise, Numbers::of(mode))
+    }
+
+    /// [`Self::new`] where an executor folded the first read and will take the planes
+    /// of the second: `merge` is counted and holds no sums it needs, `first` is what
+    /// the executor read back. Then [`Self::for_executor`] says what it weighs with,
+    /// and [`Self::take_sums`] takes what it summed; [`Self::add`] is not for it.
+    ///
+    /// Panics as [`Self::new`], and on [`PitMode::Wide`]: an executor sums in 32 bits.
+    #[must_use]
+    pub fn from_executor(
+        merge: &BandMerge,
+        plan: &FinishPlan,
+        mode: PitMode,
+        noise: SiteNoise,
+        first: FirstRead,
+    ) -> Self {
+        assert!(mode != PitMode::Wide, "an executor sums in 32 bits");
+        let bands = merge.sizes.len() - 1;
+        let cfg = MergeConfig { bands, ..merge.cfg };
+        if let Some(why) = Self::refusal(cfg, merge.planes, merge.site_lift == Lift::On) {
+            panic!("the second read: {why}");
+        }
+        let sizes = merge.sizes.clone();
+        let FirstRead {
+            today,
+            mean,
+            lo,
+            hi,
+            greatest,
+        } = first;
+        let by_channel = |of: Vec<Vec<Vec<f32>>>| -> Vec<Pyramid> {
+            assert_eq!(of.len(), merge.planes, "channels");
+            let one = |data: Vec<Vec<f32>>| {
+                let right = data
+                    .iter()
+                    .map(Vec::len)
+                    .eq(sizes.iter().map(LevelSize::pixels));
+                assert!(right, "a channel's levels");
+                Pyramid {
+                    sizes: sizes.clone(),
+                    data,
+                }
+            };
+            of.into_iter().map(one).collect()
         };
-        Self::with_numbers(merge, plan, mode == PitMode::Wide, noise, n)
+        let one = [LevelSize {
+            width: 1,
+            height: 1,
+        }];
+        let mut read = Self {
+            n: Numbers::of(mode),
+            cfg,
+            gain: merge.gain.clone(),
+            contrast: None,
+            rule: cfg.relative_evidence.expect("the refusal asks for it"),
+            today: by_channel(today),
+            mean: by_channel(mean),
+            lo,
+            hi,
+            chosen: plan.blends[..FINE].to_vec(),
+            most: vec![greatest],
+            most_at_1: Vec::new(),
+            now: Vec::new(),
+            now_above: Vec::new(),
+            noise,
+            times: Vec::new(),
+            out: Vec::new(),
+            by_clamp: Vec::new(),
+            sums: Sums::Narrow(Vec::new()),
+            best: Vec::new(),
+            // The planes' own scratch is the executor's.
+            ws: FrameWorkspace::new(&one, 1),
+            scratch: Scratch {
+                two: vec![0.0; sizes[0].pixels() + sizes[0].width],
+            },
+            weight: Vec::new(),
+            factor: Vec::new(),
+            sizes,
+        };
+        let mut now = Vec::new();
+        read.picture(None, &SITE_LIFT_SLOTS[1..2], |read, slots, mut sites| {
+            read.clamp(slots, &mut sites);
+            now = mean_of(sites.each_ref().map(Vec::as_slice));
+        });
+        read.note_green(now);
+        read
+    }
+
+    /// What an executor weighs the second read's planes with.
+    #[must_use]
+    pub fn for_executor(&self) -> PitWeighing<'_> {
+        PitWeighing {
+            keys: self.n.keys,
+            key_squarings: self.n.key_squarings,
+            pedestal: self.n.pedestal,
+            allowance: self.n.allowance,
+            width: self.n.width,
+            excuse: self.n.excuse,
+            noise: self.noise.0[1],
+            now: &self.now,
+            now_above: &self.now_above,
+        }
+    }
+
+    /// What an executor made of the second read: its sums by fine level, and by site
+    /// the noise over the model's at the darkest and the brightest plane.
+    pub fn take_sums(&mut self, sums: Vec<PitSums>, times: Vec<[f32; 2]>) {
+        assert_eq!(sums.len(), FINE, "fine levels");
+        assert_eq!(times.len(), self.sizes[0].pixels(), "sites");
+        let mut levels = Vec::with_capacity(FINE);
+        for (k, of) in sums.into_iter().enumerate() {
+            let n = self.sizes[k].pixels();
+            let right = of.num.len() == SITE_LIFT_PLANES && of.num.iter().all(|v| v.len() == n);
+            assert!(right && of.den.len() == n && of.top.len() == n && of.best.len() == n);
+            let top = of.top.par_iter();
+            levels.push(Level {
+                num: of.num,
+                den: of.den,
+                top: top
+                    .map(|e| {
+                        if *e > PitSums::NONE {
+                            *e as i32
+                        } else {
+                            NONE_YET
+                        }
+                    })
+                    .collect(),
+                term: Vec::new(),
+                shift: Vec::new(),
+            });
+            self.best.push(of.best);
+        }
+        self.sums = Sums::Narrow(levels);
+        self.times = times;
+        self.out = vec![f32::NEG_INFINITY; self.sizes[0].pixels()];
+        self.by_clamp = vec![0; self.sizes[0].pixels()];
+        let mut out = std::mem::take(&mut self.out);
+        self.picture(None, &SITE_LIFT_SLOTS, |read, slots, sites| {
+            read.widen(&mut out, slots, &sites);
+            if slots == SITE_LIFT_SLOTS[1] {
+                read.note_far_under(4, &sites);
+            }
+        });
+        self.out = out;
     }
 
     fn with_numbers(
@@ -650,7 +846,7 @@ impl PitRead {
         let mut out = std::mem::take(&mut self.out);
         let green = SITE_LIFT_SLOTS[1];
         let mut now = Vec::new();
-        self.picture(None, |read, slots, mut sites| {
+        self.picture(None, &SITE_LIFT_SLOTS, |read, slots, mut sites| {
             read.widen(&mut out, slots, &sites);
             if slots == green {
                 read.note_far_under(4, &sites);
@@ -659,6 +855,11 @@ impl PitRead {
             }
         });
         self.out = out;
+        self.note_green(now);
+    }
+
+    /// Today's green, clamped, by size and brought to the levels that excuse.
+    fn note_green(&mut self, now: Vec<f32>) {
         self.now = self.by_size(now);
         self.now[0] = Vec::new();
         self.now_above = (0..self.n.excused)
@@ -926,16 +1127,17 @@ impl PitRead {
     }
 
     /// The sum of all sizes before the clamp, colour by colour: `each` gets the
-    /// colour's slots and its four sites. With `mask` (one level for each fine
+    /// colour's slots and its four sites, for the colours `of`. With `mask` (one level for each fine
     /// size) the mix of step 6, without it today's levels as they are.
     fn picture(
         &mut self,
         mask: Option<&[Vec<f32>]>,
+        of: &[[usize; 4]],
         mut each: impl FnMut(&mut Self, [usize; 4], [Vec<f32>; 4]),
     ) {
         let mut ws = Workspace::new(&self.sizes);
         let size = self.sizes[0];
-        for slots in SITE_LIFT_SLOTS {
+        for &slots in of {
             let mut sites = slots.map(|c| {
                 let mut levels = self.today[c].clone();
                 if let Some(mask) = mask {
@@ -1021,6 +1223,27 @@ impl PitRead {
         (plain as f64 / (2 * self.times.len()) as f64, least)
     }
 
+    /// Every bit it summed, for a test: by fine level the sums, the weights' sum, their
+    /// powers of two and the best factors, then the noise at the darkest and the
+    /// brightest plane. Empty in 64 bits.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn summed(&self) -> Vec<Vec<u32>> {
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
+        let Sums::Narrow(levels) = &self.sums else {
+            return Vec::new();
+        };
+        let mut all = Vec::new();
+        for (level, best) in levels.iter().zip(&self.best) {
+            all.extend(level.num.iter().map(|v| bits(v)));
+            all.push(bits(&level.den));
+            all.push(level.top.iter().map(|e| e.cast_unsigned()).collect());
+            all.push(bits(best));
+        }
+        all.push(self.times.iter().flatten().map(|x| x.to_bits()).collect());
+        all
+    }
+
     /// By fine level, how far the levels made here lie from today's at most, in
     /// DN: next to nothing under [`PitMode::Neutral`].
     #[must_use]
@@ -1060,7 +1283,7 @@ impl PitRead {
         // 3. Today stays where the form's sum comes no nearer to the range.
         let mut out = vec![f32::NEG_INFINITY; m.len()];
         let levels = self.mask_levels(&m);
-        self.picture(Some(&levels), |read, slots, sites| {
+        self.picture(Some(&levels), &SITE_LIFT_SLOTS, |read, slots, sites| {
             read.widen(&mut out, slots, &sites);
         });
         let mut stays = vec![0.0; m.len()];
@@ -1074,7 +1297,7 @@ impl PitRead {
             .for_each(|(m, stays)| *m *= 1.0 - stays);
         let levels = self.mask_levels(&m);
         let mut light = vec![Vec::new(); SITE_LIFT_PLANES];
-        self.picture(Some(&levels), |read, slots, mut sites| {
+        self.picture(Some(&levels), &SITE_LIFT_SLOTS, |read, slots, mut sites| {
             if slots == SITE_LIFT_SLOTS[1] {
                 read.note_far_under(0, &sites);
             }
