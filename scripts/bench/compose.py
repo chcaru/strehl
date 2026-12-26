@@ -44,7 +44,7 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
     When: I want a plate: the beetle with the names of its parts, a size bar, two details, and room for my own words.
     Changes: nothing of the photograph. It keeps the page as a file, photographs/<name>/pages/<page>/page.json in
         BENCH_STORE; delete that folder, and the page is gone. What your hand moved, retyped or took away stays so when
-        the code runs again. It never asks.
+        the code runs again, and c.undo(by=...) takes back one hand's last change. It never asks.
     Group: Change the picture
     Asked as: plate, label, labels, name the parts, legend, scale bar, size, how big, how large, millimetres, pointer, arrow,
         arrows, text, title, caption, write on it, draw, outline, poster, book, page, layout, print, inset, detail beside it,
@@ -70,7 +70,7 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         file = c.write(tempfile.mkdtemp() + '/plate.png')
         c.picture()
     Gives: a composition: .pane(name, what, ...), .hand(name, by=...), .bar(...), .sources(...), .write(file), .by_hand(file),
-        .read(text), .said, .at(pane, x, y), .where(mm, mm). help(c) says what each is. c alone prints what is on it, what a hand changed, and what to
+        .read(text), .undo(by=...), .said, .at(pane, x, y), .where(mm, mm). help(c) says what each is. c alone prints what is on it, what a hand changed, and what to
         look at: a pointer that ends where the picture is black, words on words, type under 6 points.
         .by_hand writes one .html: its person drags, retypes and takes away with a mouse, and .read lays in the lines that they
         copy there.
@@ -376,8 +376,42 @@ class Composition:
         `box=` moves words or a picture, `at=` moves where a pointer ends, `text=` retypes, `off=True` takes away. Each of these
         with None (or off=False) lets go, and the code's own word holds again. `mark=` names one mark of a pane that a pen
         drew, as c.marks(name) lists them. `new=True` adds words of the hand's own. A word that a hand retypes is *given* by it."""
-        with self._open() as d:
+        with self._open() as d, _noted(d, by):
             self._hand(d, name, by, mark, off, new, to)
+
+    def undo(self, *, by, step=None):
+        """Takes back the last thing that one hand did on this page, and nothing of anybody else's: `by` as in c.hand. Again, and it takes
+        the one before. All that one c.read laid in goes at once. `step=`, a number that c.steps lists, takes that one, or
+        brings it back if it was taken. What somebody else has changed since stays as they left it, and it says so. What the
+        code said is changed in the code."""
+        by = ' '.join(str(by).split())
+        with self._open() as d:
+            log = d.get('log', [])
+            mine = [s for s in log if s['by'] == by and (s['n'] == step if step is not None else not s.get('undone'))]
+            if not mine:
+                others = ', '.join(dict.fromkeys(s['by'] for s in log if not s.get('undone'))) or 'nobody'
+                raise LookupError(f'{by} did {"no step " + str(step) if step is not None else "nothing on this page that still stands"}. Changes that '
+                                  f'stand are by: {others}')
+            s = mine[-1]
+            was, now = ('after', 'before') if not s.get('undone') else ('before', 'after')
+            left = []
+            for c in s['changes']:
+                here = _at(d, c['where'])
+                if here == c[was]:
+                    _put(d, c['where'], c[now])
+                    continue
+                later = next((o for t in log if t['n'] > s['n'] and not t.get('undone') for o in t['changes'] if o['where'] == c['where']), None)
+                if later is not None and later['before'] == c[was]:
+                    later['before'] = c[now]        # so that an undo of the later one does not bring this one back
+                left.append(f'{c["where"][0]!r}' + (f', changed since by {here["by"]}' if isinstance(here, dict) and 'by' in here else ', changed since'))
+            s['undone'] = not s.get('undone')
+        print(f'{"Taken back" if s["undone"] else "Brought back"}: {s["n"]}, {_step(s)}' + (f'. It stays as it is: {"; ".join(left)}' if left else '') + '.')
+
+    @property
+    def steps(self):
+        """What hands did on this page, in order, each with its number for c.undo."""
+        return [f'{s["n"]}  {s["by"]}, {s["when"]}: {_step(s)}' + (' (taken back)' if s.get('undone') else '')
+                for s in self._read().get('log', [])]
 
     def _hand(self, d, name, by, mark, off, new, to):
         by = ' '.join(str(by).split())
@@ -600,7 +634,7 @@ class Composition:
         """Lays in what a hand changed on the page of c.by_hand: `text` is what its button copied. All of it or nothing. What it
         changed stands from then on, as with c.hand."""
         rows = byhand.parse(text, self.name)
-        with self._open() as d:
+        with self._open() as d, _noted(d, by):
             for pane, mark, what, v in rows:
                 if what == 'new':
                     self._hand(d, pane, by, None, None, pane not in d['panes'], {'text': v[2], 'box': v[:2]})
@@ -635,6 +669,10 @@ class Composition:
         for name, p in on.items():
             if p['kind'] == 'picture':
                 out.append(f'  {name!r} shows {self._source(p["of"]).said}.')
+                cut = '' if p.get('size') else self._source(p['of']).cut
+                if cut:
+                    out.append(f'  What {name!r} shows runs out of its frame {cut}. What lies beyond no picture says: leave it open on the page, or '
+                               'name a record.')
         out += [f'  {line}' for line in _hands(d, stands)]
         gone = [f'{n!r}' + (', as its code said' if 'taken away by the code' in p['off'] else '') for n, p in stands.items()
                 if p.get('off') and not p['off'].startswith('taken away by') or p.get('off') == 'taken away by the code']
@@ -683,6 +721,69 @@ def _alone(folder):
         yield
     finally:
         pace.away(lock)                             # Windows refuses while another program reads it, so it is tried again
+
+
+@contextlib.contextmanager
+def _noted(d, by):
+    """Writes down what the block does to the hands' parts, as one step: field by field, what stood there and what stands now."""
+    before = _fields(d)
+    yield
+    after = _fields(d)
+    changes = [{'where': list(k), 'before': before.get(k), 'after': after.get(k)} for k in dict.fromkeys([*before, *after])
+               if before.get(k) != after.get(k)]
+    if changes:
+        log = d.setdefault('log', [])
+        log.append({'n': len(log) + 1, 'by': ' '.join(str(by).split()), 'when': time.strftime('%Y-%m-%d %H:%M'), 'changes': changes})
+
+
+def _fields(d):
+    out = {}
+    for name, p in d['panes'].items():
+        for k, v in p['hand'].items():
+            if k != 'marks':
+                out[name, None, k] = dict(v)
+                continue
+            for mark, change in v.items():
+                out |= {(name, mark, f): dict(w) if isinstance(w, dict) else w for f, w in change.items()}
+    return out
+
+
+def _at(d, where):
+    name, mark, k = where
+    hand = d['panes'].get(name, {}).get('hand', {})
+    return (hand if mark is None else hand.get('marks', {}).get(mark, {})).get(k)
+
+
+def _put(d, where, v):
+    name, mark, k = where
+    p = d['panes'].setdefault(name, {'code': None, 'hand': {}})
+    hand = p['hand'] if mark is None else p['hand'].setdefault('marks', {}).setdefault(mark, {})
+    if v is None:
+        hand.pop(k, None)
+    else:
+        hand[k] = v
+    if mark is not None and not hand:
+        p['hand']['marks'].pop(mark)
+    if not p['hand'].get('marks', True):
+        p['hand'].pop('marks')
+    if p['code'] is None and not p['hand']:         # words of a hand's own, and the hand took them back
+        d['panes'].pop(name)
+
+
+def _step(s):
+    """What one step did, in a few words."""
+    out = {}
+    for c in s['changes']:
+        name, mark, k = c['where']
+        if k in ('over', 'kind') or k == 'source' and any(o['where'] == [name, mark, 'text'] for o in s['changes']):
+            continue
+        word = {'box': 'moved', 'at': 'its end moved', 'points': 'moved', 'off': 'taken away'}.get(k, f'its {k} changed')
+        if c['after'] is None:
+            word = f'let go of its {k}'
+        elif k == 'text':
+            word = f'now {textwrap.shorten(c["after"]["is"], 40, placeholder=" ...")!r}'
+        out.setdefault(repr(name) + (f', {mark}' if mark else ''), []).append(word)
+    return '; '.join(f'{n} {", ".join(w)}' for n, w in out.items())
 
 
 def _short(what):

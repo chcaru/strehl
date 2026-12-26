@@ -326,7 +326,10 @@ class Stack:
     @property
     def scale(self):
         """Micrometres a pixel of the master, and how that is known; None where nobody knows. `S.scale = 4.1` keeps one here, as
-        does dict(um_per_px=4.1, slide='stage micrometre') or dict(magnification=2, pitch_um=3.76). `scale` in stacks.json is
+        does dict(um_per_px=4.1, slide='stage micrometre') or dict(magnification=2, pitch_um=3.76). From a photograph T of a slide,
+        taken with the lens as it stood for this animal, it is measured: dict(slide='stage micrometre', of=T, line=((x, y), (x,
+        y)), every=100) finds the rulings, 100 µm apart, that a line crosses; dict(slide=..., between=((x, y), (x, y)), um=1000)
+        takes two that you read. `scale` in stacks.json is
         a copy of the one that Strehl keeps for the subject, in its own form; where the two differ, it says so."""
         from . import scale
         return scale.of(self)

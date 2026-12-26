@@ -14,6 +14,7 @@ AIR = 1.5                                           # mm between a word and its 
 OUT = 6.0                                           # mm from a picture to the names that Strehl places beside it
 LINE = 1.24                                         # from one line of words to the next, in sizes of the type
 SMALLEST = 6                                        # points: smaller type is said, not refused
+EMPTY = 5 * 257                                     # codes: no brighter is black
 KEPT = 1e8                                          # bytes of drawn pictures that a page keeps for its next drawing
 
 
@@ -73,6 +74,18 @@ class Source:
                 f'{of["name"]!r}, which stays as it was kept' if of['of'] == 'kept' else f'the file {p.path.name}' + (
                     '' if p.frame else ", and nobody knows its frame: its places are its own x, y, and not the master's")
         self.high, self.wide = self.a.shape[:2]
+        self._cut = None
+
+    @property
+    def cut(self):
+        """Where what the picture shows runs out of its frame, in words: 'on the left and above'; '' where the picture ends in black
+        all round, or where its ground is no black at all, for then nothing tells."""
+        if self._cut is None:
+            sides = {'on the left': self.a[:, 0], 'above': self.a[0], 'on the right': self.a[:, -1], 'below': self.a[-1]}
+            lit = {n: float((np.asarray(v).max(-1) > EMPTY).mean()) for n, v in sides.items()}
+            hit = [n for n, v in lit.items() if v > .01]
+            self._cut = '' if min(lit.values()) > .5 else ' and '.join([', '.join(hit[:-1]), hit[-1]] if len(hit) > 1 else hit)
+        return self._cut
 
     def to(self, x, y):
         """The middle of the master's pixel x, y, in this picture."""
@@ -390,7 +403,7 @@ class Drawer:
             return
         r = max(2, round(.35 / q.each[0]))
         near = np.asarray(q.source.a[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1])
-        if near.max() <= 5 * 257:
+        if near.max() <= EMPTY:
             self.told.append(f'the pointer of {self.name!r} ends where the picture is black')
 
     def bar(self, p):

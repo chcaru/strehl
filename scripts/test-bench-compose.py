@@ -279,6 +279,65 @@ class Kinds(Page):
                 c.pane('x', given.pop('what', None), box=(1, 1), **given)
 
 
+class Undo(Hands):
+    """Each hand takes back its own, and nobody else's."""
+
+    def test_each_hand_takes_back_its_own(self):
+        c = self.code()
+        c.hand('shield', box=(5, 100), by='its person')
+        c.hand('suture', text='Naht', by='an agent')
+        c.hand('tibia', off=True, by='its person')
+        file = c.picture(100)
+        _, said = quiet(c.undo, by='its person')
+        self.assertEqual((self.stands(c), said), ((True, True, False), "Taken back: 3, 'tibia' taken away.\n"))
+        quiet(c.undo, by='its person')
+        self.assertEqual(self.stands(c), (False, True, False))
+        with self.assertRaisesRegex(LookupError, 'stand are by: an agent'):
+            c.undo(by='its person')
+        self.assertEqual(self.stands(self.code()), (False, True, False))                # the code runs again
+        self.assertEqual([s.endswith('(taken back)') for s in c.steps], [True, False, True])
+        quiet(c.undo, by='its person', step=1)
+        quiet(c.undo, by='its person', step=3)
+        self.assertTrue(np.array_equal(c.picture(100), file))                           # brought back
+
+    def test_what_another_hand_changed_since_stays(self):
+        c = self.code()
+        c.hand('suture', text='Naht', by='an agent')
+        c.hand('suture', text='sutura', by='its person')
+        text = lambda: self.told(c)[0]['suture'].text
+        _, said = quiet(c.undo, by='an agent')
+        self.assertEqual(text(), 'sutura')
+        self.assertIn("It stays as it is: 'suture', changed since by its person", said)
+        quiet(c.undo, by='its person')
+        self.assertEqual(text(), 'suture')                                              # and not 'Naht', which was taken back
+
+    def test_one_reading_is_one_step(self):
+        c = self.code()
+        c.pane('lines', lambda g: g.line([(4, 4), (20, 4)]))
+        before = c.picture(100)
+        quiet(c.read, f'strehl page 1 "{self.name}"\n"shield" box 5 100\n"tibia" off\n"mine" new 5 5 "a word"\n"lines" mark "line 1" points 4 9 20 9\nend 4')
+        self.assertFalse(np.array_equal(c.picture(100), before))
+        self.assertEqual(len(c.steps), 1)
+        quiet(c.undo, by='its person')
+        self.assertTrue(np.array_equal(c.picture(100), before))
+        self.assertNotIn('mine', c._read()['panes'])
+        quiet(c.undo, by='its person', step=1)
+        self.assertEqual(self.told(c)[0]['mine'].text, 'a word')
+
+    def test_what_the_frame_cuts_is_said(self):
+        whole = np.zeros((900, 600, 3), np.uint16)
+        whole[200:700, 100:500] = 20000
+        c = self.page()
+        c.pane('it', whole, box=(5, 5, 60, 90))
+        self.assertNotIn('runs out of its frame', c.said)
+        c.pane('it', np.ascontiguousarray(whole[:, 200:]), box=(5, 5, 60, 90))
+        self.assertIn("'it' shows runs out of its frame on the left. What lies beyond no picture says", c.said)
+        c.pane('it', np.ascontiguousarray(whole[300:, 200:]), box=(5, 5, 60, 90))
+        self.assertIn('on the left and above', c.said)
+        c.pane('it', np.full((90, 60, 3), 30000, np.uint16), box=(5, 5, 60, 90))        # pale paper: nothing tells
+        self.assertNotIn('runs out of its frame', c.said)
+
+
 class Programs(Page):
     def test_two_programs_lose_nothing(self):
         self.page()
@@ -398,6 +457,61 @@ class Bars(Page):
             self.assertLess(abs(long / (said / 100 * ruling) - 1), .01, (um, text))
             self.S.scale = um * 1.03                                                    # a scale that is 3 in 100 wrong fails it
             self.assertGreater(abs(self.bar(c)[0] / (said / 100 * ruling) - 1), .01)
+
+    def drawn(self, um, tilt=0.0, dark=True, noise=.01, bend=0.0, gone=None):
+        """A photograph of a drawn slide: rulings every 100 micrometres, every fifth one longer, turned by `tilt` degrees; uneven light
+        and noise. [y, x], linear light."""
+        y, x = np.mgrid[:700, :1100].astype(np.float64) + .5
+        t = np.radians(tilt)
+        s = (x - 550) * np.cos(t) + (y - 350) * np.sin(t)
+        s = s + bend * (s / 550) ** 3
+        n = np.round(s * um / 100)
+        ruling = np.clip(3.2 - np.abs(s - n * 100 / um), 0, 1) * (np.abs((y - 350) * np.cos(t) - (x - 550) * np.sin(t)) < np.where(n % 5 == 0, 260, 180))
+        if gone is not None:
+            ruling *= n != gone
+        a = (.5 + .2 * x / 1100) * (1 - .8 * ruling) if dark else .02 + .7 * ruling
+        return (a + np.random.default_rng(4).normal(0, noise, a.shape)).astype(np.float32)
+
+    def test_a_scale_is_measured_on_a_slide(self):
+        S = self.S
+        for um in (1.31, 4.17, 9.3):
+            for tilt, dark in ((0, True), (0, False), (4, True), (-7, True), (13, False)):
+                a, tell = self.drawn(um, tilt, dark), (um, tilt, dark)
+                S.scale = dict(slide='a drawn slide', of=a, line=((120, 352), (1000, 340)), every=100)
+                self.assertLess(abs(S.scale.um / um - 1), .003, tell)
+                self.assertLess(abs(S.scale.um / um - 1), S.scale.error + .001, tell)
+                self.assertIn('measured on a drawn slide, good to', S.scale.how)
+        self.assertGreater(abs(1 / np.cos(np.radians(7)) - 1), .005)                    # what the turn alone would have cost
+        S.scale = dict(slide='a drawn slide', between=((100, 350), (100 + 5000 / 4.17, 350)), um=5000)
+        self.assertAlmostEqual(S.scale.um, 4.17, places=6)
+        self.assertAlmostEqual(S.scale.error, 2 / (5000 / 4.17), places=6)
+
+    def test_a_slide_that_cannot_be_read_gives_no_scale(self):
+        S, line = self.S, ((60, 350), (1040, 350))
+        for given, word in ((dict(of=self.drawn(4.17, gone=3), line=line, every=100), 'even distances'),
+                            (dict(of=self.drawn(4.17, bend=25), line=line, every=100), 'even distances'),
+                            (dict(of=self.drawn(60.), line=((500, 350), (600, 350)), every=2500), 'even|rulings were found'),
+                            (dict(of=np.full((700, 1100), .5, np.float32), line=line, every=100), 'rulings were found'),
+                            (dict(of=self.drawn(4.17, 20), line=line, every=100), 'not square'),
+                            (dict(of=self.drawn(4.17), line=((-5, 350), (900, 350)), every=100), 'leaves the picture'),
+                            (dict(of=self.drawn(4.17), line=line), 'every='), (dict(between=((1, 1), (9, 9)), um=100), 'no measurement'),
+                            (dict(between=((1, 1), (900, 9))), 'um=')):
+            with self.assertRaisesRegex((ValueError, TypeError), word, msg=word):
+                S.scale = dict(slide='a drawn slide', **given)
+        self.assertIsNone(S.scale)
+
+    def test_a_bar_from_the_slide_to_the_page(self):
+        """The whole way: a photograph of a slide, its scale, and a bar over that slide on a page, within 1 in 100 of the rulings there."""
+        a = self.drawn(4.17, 3)
+        self.S.scale = dict(slide='a drawn slide', of=a, line=((60, 350), (1040, 350)), every=100)
+        c = self.page()
+        c.pane('slide', np.repeat(a[..., None], 3, 2), box=(5, 5, 110, 70))
+        c.bar(on='slide', box=(5, 110), length=2)
+        long, text = self.bar(c)
+        each = c.box('slide')[2] / 1100                                                 # mm of the page for a pixel of the slide
+        self.assertEqual(text, '2 mm')
+        self.assertLess(abs(long / (20 * 100 / 4.17 * each) - 1), .01)
+        self.assertIn('measured on a drawn slide', c.said)
 
     def test_a_bar_follows_a_picture_that_a_hand_makes_larger(self):
         c = self.page()
@@ -1040,6 +1154,26 @@ class Live(Page):
         self.assertTrue(np.array_equal(part(after, 'pinned'), part(before, 'pinned')))
         (home / 'edits.json').write_text(json.dumps({'version': 1}))                    # and its undo
         self.assertTrue(np.array_equal(part(quiet(c.picture)[0], 'live'), part(before, 'live')))
+
+    def test_an_undo_in_the_history_reaches_the_page(self):
+        """The real thing: a step and its undo by the program that keeps the photograph's history."""
+        from bench import history
+        try:
+            history._program()
+        except FileNotFoundError:
+            self.skipTest('BENCH_HISTORY names no strehl-history')
+        home, S = Path(HOME.name), self.S
+        (home / 'own.json').write_text(json.dumps({'version': 1}))
+        S.entry['settings'] = 'own.json'
+        self.addCleanup(S.entry.pop, 'settings', None)
+        c = self.page()
+        c.pane('live', S, box=(5, 5, 50, 80))
+        before = quiet(c.picture)[0]
+        quiet(history.record, S, {'exposure': -1.0}, name='deeper')
+        after = quiet(c.picture)[0]
+        self.assertGreater(LOOK._light(before).mean(), 1.5 * LOOK._light(after).mean())
+        quiet(history.undo, S, step='deeper')
+        self.assertTrue(np.array_equal(quiet(c.picture)[0], before))
 
     def test_a_place_under_a_frame_that_is_turned(self):
         S = self.S
