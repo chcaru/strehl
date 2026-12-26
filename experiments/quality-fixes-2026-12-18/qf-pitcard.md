@@ -417,10 +417,8 @@ in. The second read makes the bare glint 7 to 26 % weaker. The layer refuses a s
 twice as bright as the merge ("by light conservation"), and so more samples are refused, in part of a
 glint: it tears. The logs count 703 refused core samples against 421 on the scarab, 60 against 11 on
 the beetle, 133 against 537 on the dragonfly. That this refusal is what tears them is DERIVED from
-these figures; `STREHL_GLINT_LAYER_CONSERVE` sets the limit, and no render with another one was made.
-It is the first thing for the next round: ask the layer's question of the first read's merge, or let
-it have the glint whole or not at all. `qf-pitcard/whole-glints.png` shows the four, first picture
-left.
+these figures, and since MEASURED in section 11: with another limit they are whole.
+`qf-pitcard/whole-glints.png` shows the four, first picture left.
 
 **The three places that were left open, and the rim** (`whole-places.py`, first picture / cure,
 MEASURED):
@@ -443,8 +441,8 @@ most, whole veins and skin that are grey film today; the beetle gains in many sm
 in none that was found; the scarab gains little and pays with its glints.
 
 **What this changes in section 7.** Dragonfly and beetle stay as proposed. For the scarab the cure is
-not proposed until the broken glints are mended: 4 cells back and 222 by the loose count, against 8
-glints.
+not proposed as it stands: 4 cells back and 222 by the loose count, against 8 glints. Section 11 mends
+the glints and changes that.
 
 ## 10. Postscript: two more windows of the scarab
 
@@ -468,3 +466,55 @@ and +19.6/-46.0 % for the sharpening by hand. No single glint or edge is worse t
 So the scarab gains more here than in its first window, where 13 % of the lost cells came back. The
 rims do not show the broken glints of section 9: they are drawn on the bare merge, and three by lot do
 not meet eight in 7,279.
+
+## 11. The torn glints: the glint layer's limit
+
+`glint-limit.py`, on the kept window `faults-1`, which holds four of the eight glints. The merge is
+folded anew on the card and finished with that window's own numbers. The arms and the arm that is
+asked, a limit of 3, were fixed before the first fold. Another build filled the window, so this is a
+look, not that render's pixels; but at the glints its light is the whole masters' own: a peak of
+67,823 and 6,261 DN at 3171,1985 in both.
+
+**The limit is the cause.** Light of each glint (green, 15 x 15 px) against the brightest single shot,
+and its peak in DN, MEASURED:
+
+| Glint | Chosen recipe | The cure | The cure, limit 3 | The shot's peak |
+| --- | --- | --- | --- | --- |
+| 3171,1985 | 100 %, 67,823 | 36 %, 6,261 | 100 %, 67,823 | 71,382 |
+| 3210,2121 | 98 %, 85,902 | 47 %, 25,967 | 101 %, 91,775 | 101,914 |
+| 3512,2251 | 100 %, 77,818 | 42 %, 16,303 | 99 %, 77,818 | 82,484 |
+| 4259,2941 | 69 %, 92,317 | 35 %, 35,914 | 101 %, 167,131 | 194,535 |
+
+| Over the window | Chosen recipe | The cure | The cure, limit 3 |
+| --- | --- | --- | --- |
+| Core samples refused | 338 | 539 | 25 |
+| Of 473 glints 448 px inside, under half of the brightest shot | 23 | 26 | 13 |
+| Under 0.8 of the chosen recipe's light | | 11 | 0 |
+| Torn px, new / mended, against the chosen recipe | | 66 / 43 | 25 / 94 |
+
+A limit of 4 and none at all differ from 3 by 12 glints under half, not 13, and 2 torn px more. By eye
+the limit of 3 gives the shot's own glint at all four; at 3210,2121 and 4259,2941 the chosen recipe
+has a double, smeared glint too, and that mends as well (`qf-pitcard/glint-limit.png`).
+
+**What it costs in this window: nothing that was found.** The limit is there so that the layer adds no
+light that the merge does not hold.
+
+- No glint lies over 1.25 of the brightest shot, in any arm. This is a weak test: the layer is a mean
+  of shots and could hardly pass it.
+- So every place was asked that the limit of 3 changes: 42 of 8 px or more, 0.75 % of the px. Against
+  the sharp shot there **31 are nearer than in the cure, 11 even, none farther**. Against the chosen
+  recipe 27 are nearer, 15 even, none farther. The cure at the old limit is farther than the chosen
+  recipe at 20 and nearer at 6. With the light doubled 39 of 42 are farther, as they must be. The
+  sharp shot is chosen by fine detail, and the layer weighs shots by it too, so the test leans a
+  little to the layer; the eye agrees.
+
+**Not known.** 164 of the whole cure's 703 refused samples lie outside these folds, and so do four of
+the eight glints (2991,3499, 2181,3221, 2756,1855, 4275,5312). The case the limit was built against
+was not met here: where it is right to refuse is not measured. Beetle and dragonfly were not asked
+with a limit of 3.
+
+**The proposal for the scarab changes**: the cure WITH `STREHL_GLINT_LAYER_CONSERVE=3`, in place of
+"not until mended". It wants one whole render first, looked at by the same counts, at the four other
+glints and wherever the limit changes a px. As a default for everybody the limit is not proposed; by
+these 27 places today's 2 is too low for this scarab even without the second read, and that is a
+finding for the glint lane.
