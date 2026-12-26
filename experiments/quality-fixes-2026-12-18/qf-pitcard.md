@@ -345,9 +345,9 @@ loaded to 54 to 84 %.
 
 | Subject | Seconds, unset / cure | Greatest private memory, GB | Working set, GB | Card, MB |
 | --- | --- | --- | --- | --- |
-| Dragonfly | 120.6 / 208.4 | 30.14 / 35.23 | 13.65 / 18.49 | |
+| Dragonfly | 120.6 / 208.4 | 30.14 / 35.23 | 13.65 / 18.49 | 8,734 / 9,624 |
 | Beetle | 91.4 / 206.4 | 31.22 / 39.79 | 15.30 / 20.48 | 9,624 / 12,294 |
-| Scarab | 103.8 / 138.4 | 31.20 / 34.84 | 13.07 / 18.08 | |
+| Scarab | 103.8 / 138.4 | 31.20 / 34.84 | 13.07 / 18.08 | 9,624 / 9,624 |
 
 - The second read holds 5.11 GB on the host at its end, by the engine's own count, and the working set
   rises by about 5 GB on all three. The earlier 4.6 GB was too low.
@@ -357,6 +357,9 @@ loaded to 54 to 84 %.
 - The other 2.3 GB is host memory. The beetle's working set lies 2.2 to 2.4 GB over the scarab's in
   both arms. ARGUED: it is the beetle's two short exposures a plane, decoded ahead. In the first
   picture they do not show, because the greatest commit falls at another moment there.
+- The dragonfly's cure holds 0.87 GB more on the card than its first picture: the haze rule again. The
+  scarab's pair, where both have that rule from size 2, holds the same: the second read itself adds
+  none.
 - **The beetle's cure needs a start line of 42 GB of commit room, not 38.** The derived 33 to 36 GB
   was wrong.
 
@@ -397,13 +400,27 @@ picture with light added gives nearly all.
 | Beetle | 4,091 | 0 | 2 | 354 / 286 |
 | Scarab | 7,279 | 8 | 2 | 393 / 551 |
 
-At 3177,1989 a clean glint falls from 95,147 to 8,054 DN at its peak and keeps 36 % of its light, in
-yellow pieces with black specks. 3737,2189, 3497,2269 and 2737,1869 are the same. Others mend:
-2849,5785, 3434,3265. The mask of the pits is 0 at 3177,1989, so the second read did not act there
-itself. ARGUED: the glint layer, which comes after the merge, refuses more glints "by light
-conservation" on the new light. Its log counts 703 such core samples against 421 on the scarab, 60
-against 11 on the beetle and 133 against 537 on the dragonfly. Not traced further. It is the first
-thing for the next round.
+At 3177,1989 a clean glint falls from 95,147 to 8,054 DN at its peak and keeps 36 % of its light (in
+the picture's own colours, the table below in the camera's), in yellow pieces with black specks.
+3737,2189, 3497,2269 and 2737,1869 are the same. Others mend: 2849,5785, 3434,3265. **Why, MEASURED**
+on the kept window `faults-1`, which holds these glints (`whole-glint-cause.py`; green, DN):
+
+| Glint | Light in the bare merge, haze / second read | Peak in the bare merge | Peak in the whole, first picture / cure |
+| --- | --- | --- | --- |
+| 3171,1985 | 1,324 / 978 | 4,785 / 4,356 | 67,823 / 6,261 |
+| 3210,2121 | 2,516 / 2,152 | 10,688 / 9,468 | 85,901 / 25,967 |
+| 3512,2251 | 986 / 739 | 6,594 / 6,717 | 77,818 / 16,303 |
+| 4259,2941 | 3,664 / 3,415 | 37,168 / 35,531 | 92,339 / 35,914 |
+
+The bare merge is dull at such a glint in both; the glint layer, which comes after it, puts the light
+in. The second read makes the bare glint 7 to 26 % weaker. The layer refuses a sample where it is over
+twice as bright as the merge ("by light conservation"), and so more samples are refused, in part of a
+glint: it tears. The logs count 703 refused core samples against 421 on the scarab, 60 against 11 on
+the beetle, 133 against 537 on the dragonfly. That this refusal is what tears them is DERIVED from
+these figures; `STREHL_GLINT_LAYER_CONSERVE` sets the limit, and no render with another one was made.
+It is the first thing for the next round: ask the layer's question of the first read's merge, or let
+it have the glint whole or not at all. `qf-pitcard/whole-glints.png` shows the four, first picture
+left.
 
 **The three places that were left open, and the rim** (`whole-places.py`, first picture / cure,
 MEASURED):
@@ -428,3 +445,26 @@ in none that was found; the scarab gains little and pays with its glints.
 **What this changes in section 7.** Dragonfly and beetle stay as proposed. For the scarab the cure is
 not proposed until the broken glints are mended: 4 cells back and 222 by the loose count, against 8
 glints.
+
+## 10. Postscript: two more windows of the scarab
+
+Two windows of 182 planes each, both of the same scarab, filled by main's program: `ground`, round
+1700,2960, and `faults-1`, round 3913,1840. Lines 5 to 7 by the same scripts and rules, bare merges on
+the card. "Haze" and the two arms are over today's default. MEASURED:
+
+| Line | `ground`: haze / the form / from 1 | `faults-1`: haze / the form / from 1 | |
+| --- | --- | --- | --- |
+| 5, bare ground under 8 DN, worst ring | -0.041 / -0.045 / -0.045 DN | none in it | Passes |
+| 5, darkest flat light under 16 DN, worst ring | +0.196 / +0.243 / +0.215 DN | -0.030 / -0.031 / -0.058 DN | `ground` misses 0.1 by the haze rule; the second read adds 0.047 |
+| 6, flat dark places, over today's | 1.00 / 1.01 / 1.01 | 1.00 / 1.00 / 1.00 | Passes; no square over 1.2 |
+| 7, mean of the four, bright rim, today +1.6 and +2.4 % | +2.0 / +0.5 / +0.5 % | +2.4 / +2.2 / +2.1 % | Passes; better than today |
+| 7, dark rim, today -3.9 and -3.5 % | -0.6 / -0.3 / -0.3 % | -1.7 / -0.8 / -0.8 % | Passes; better than today |
+| Lost squares of 32 px back | 12 / 51 / 53 % of 110 | 3 / 37 / 44 % of 62 | Newly lost: 1 and 0 |
+
+The controls failed as they must: +0.200 DN in the ring, 40 of 40 squares called grain, +12.7/-50.5
+and +19.6/-46.0 % for the sharpening by hand. No single glint or edge is worse than today by over 0.5
+% with either arm.
+
+So the scarab gains more here than in its first window, where 13 % of the lost cells came back. The
+rims do not show the broken glints of section 9: they are drawn on the bare merge, and three by lot do
+not meet eight in 7,279.
