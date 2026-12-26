@@ -117,8 +117,8 @@ failure without the guard and the pass with it.
 `pits-whole`: 14 of 14, card tests included; one shows that a window finished with the switch is the
 whole made render with it, to the bit. Clippy with `-D warnings` stops on older findings; none names a
 line of this lane. `check-defaults.py` fails as it does on main. The shelf is sound.
-`strehl-gpu`: 11 passed. Of its tests that need the card, those of the fold, the window and the self test were run:
-10 passed, 0 failed. Its other card tests were not run.
+`strehl-gpu`: 11 passed. Of its tests that need the card, those of the fold, the window and the self
+test were run: 10 passed, 0 failed. Its other card tests were not run.
 
 ## Limits
 
