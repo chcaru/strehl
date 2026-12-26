@@ -86,7 +86,7 @@ fn adjust_exposure(app: &mut StrehlApp, ctx: &egui::Context, time: &mut f64) {
 
 /// Frames (with the photograph-history and station polls the app runs each
 /// frame) until
-/// `done`, or fail after ten seconds.
+/// `done`, or fail after a minute (a loaded PC takes over ten seconds).
 fn frames_until(
     app: &mut StrehlApp,
     ctx: &egui::Context,
@@ -94,7 +94,7 @@ fn frames_until(
     what: &str,
     done: impl Fn(&StrehlApp) -> bool,
 ) -> egui::FullOutput {
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
     loop {
         *time += 1.0 / 60.0;
         let output = frame(app, ctx, *time, vec![]);

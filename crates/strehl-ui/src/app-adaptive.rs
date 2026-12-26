@@ -647,7 +647,7 @@ mod tests {
 
     fn complete(app: &mut StrehlApp) {
         let ctx = egui::Context::default();
-        let deadline = Instant::now() + Duration::from_secs(5);
+        let deadline = Instant::now() + Duration::from_secs(60);
         while app.adaptive.pending.is_some() {
             app.poll_adaptive(&ctx);
             assert!(

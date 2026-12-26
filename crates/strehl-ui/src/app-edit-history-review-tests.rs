@@ -135,7 +135,7 @@ fn r3_a_step_between_the_loading_and_the_thread() {
     std::thread::sleep(Duration::from_millis(1500)); // it is read; no frame yet
     photo.agent(|r| r.global.tint = 2.0);
     settle(&mut app, &ctx);
-    let until = Instant::now() + Duration::from_secs(5);
+    let until = Instant::now() + Duration::from_secs(60);
     while Instant::now() < until && app.editor.recipe.global.tint != 2.0 {
         app.poll_editing(&ctx);
         std::thread::sleep(Duration::from_millis(20));

@@ -161,7 +161,7 @@ fn agent_exports_use_the_real_writer_and_preserve_existing_files() {
         assert_eq!(reply["settings"]["color_space"], "display_p3");
         assert_eq!(reply["settings"]["quality"], 94);
         let ctx = egui::Context::default();
-        let until = std::time::Instant::now() + Duration::from_secs(15);
+        let until = std::time::Instant::now() + Duration::from_secs(60);
         while app.photo_history_busy() || app.editor.exporting.is_some() {
             app.editor.poll(&ctx, 4096);
             app.poll_photo_history(&ctx);

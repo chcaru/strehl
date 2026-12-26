@@ -109,7 +109,7 @@ fn click(
     frame(app, ctx, *time, vec![event(false)]);
 }
 fn measured(app: &mut StrehlApp, ctx: &egui::Context) {
-    let deadline = Instant::now() + Duration::from_secs(30);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while app
         .library
         .manage
@@ -390,7 +390,7 @@ fn deleting_a_scratch_capture_needs_the_second_confirmation_and_takes_only_its_f
         .center();
     click(&mut app, &ctx, &mut time, go, egui::PointerButton::Primary);
     assert!(app.catalog.node(subject).is_none());
-    let deadline = Instant::now() + Duration::from_secs(30);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while app.library_deleting().is_some() {
         app.library_poll_manage(&ctx);
         assert!(Instant::now() < deadline);

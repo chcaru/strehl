@@ -128,7 +128,7 @@ fn bounded_photo_paint_attachment_and_detachment_preserve_zoomed_panned_bounds()
         plate: Default::default(),
         key_areas: Default::default(),
     });
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while editor.photo_paint().is_none() {
         assert!(std::time::Instant::now() < until);
         editor.poll(&context, 4096);

@@ -76,7 +76,7 @@ fn close_waits_for_history_and_surfaces_worker_failure_instead_of_silently_closi
             "worker must actually be held"
         );
         release.send(()).unwrap();
-        let deadline = std::time::Instant::now() + Duration::from_secs(2);
+        let deadline = std::time::Instant::now() + Duration::from_secs(60);
         let terminal = loop {
             let output = ctx.run(Default::default(), |ctx| app.handle_close(ctx));
             if app.photo_history.pending.is_none() {

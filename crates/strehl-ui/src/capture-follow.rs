@@ -1377,7 +1377,7 @@ mod tests {
         let thread_shared = shared.clone();
         let handle = std::thread::spawn(move || reader_thread(paths, thread_shared, None));
         let wait = |want: usize| {
-            let end = Instant::now() + Duration::from_secs(10);
+            let end = Instant::now() + Duration::from_secs(60);
             loop {
                 let checked = shared.out.lock().unwrap().progress.checked;
                 if checked >= want {

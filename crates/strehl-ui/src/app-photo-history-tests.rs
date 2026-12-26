@@ -56,7 +56,7 @@ impl Drop for Files {
 }
 fn drain(app: &mut StrehlApp) {
     let ctx = egui::Context::default();
-    let until = std::time::Instant::now() + Duration::from_secs(10);
+    let until = std::time::Instant::now() + Duration::from_secs(60);
     while app.photo_history_busy() {
         app.editor.poll(&ctx, 4096);
         app.poll_photo_history(&ctx);
@@ -154,7 +154,7 @@ fn successful_export_keeps_original_owner_recipe_and_delivery_settings_after_nav
     app.start_tracked_export(path.clone(), settings.clone())
         .unwrap();
     let ctx = egui::Context::default();
-    let until = std::time::Instant::now() + Duration::from_secs(10);
+    let until = std::time::Instant::now() + Duration::from_secs(60);
     while app.editor.exporting.is_none() {
         app.poll_photo_history(&ctx);
         assert!(

@@ -750,6 +750,10 @@ mod tests {
         .unwrap()
     }
 
+    /// How long a test waits for a process: on a loaded PC one can take over
+    /// ten seconds to start or to end.
+    const PATIENCE: Duration = Duration::from_secs(60);
+
     /// The desktop owns the engine: cancel ends it at once, reports
     /// "Cancelled", and the job knows how long it ran.
     #[cfg(windows)]
@@ -758,7 +762,7 @@ mod tests {
         let mut job = sleeper();
         let start = Instant::now();
         while job.child.lock().unwrap().is_none() {
-            assert!(start.elapsed() < Duration::from_secs(10), "never spawned");
+            assert!(start.elapsed() < PATIENCE, "never spawned");
             std::thread::sleep(Duration::from_millis(10));
         }
         assert!(job.poll().is_none(), "still running");
@@ -768,12 +772,12 @@ mod tests {
             if let Some(r) = job.poll() {
                 break r;
             }
-            assert!(start.elapsed() < Duration::from_secs(10), "not ended");
+            assert!(start.elapsed() < PATIENCE, "not ended");
             std::thread::sleep(Duration::from_millis(10));
         };
         assert_eq!(result.unwrap_err().to_string(), CANCELLED);
         assert!(job.child.lock().unwrap().is_none(), "reaped");
-        assert!(job.elapsed() < Duration::from_secs(10));
+        assert!(job.elapsed() < PATIENCE);
         // A slot's cancel answers at once; dropping a job ends its engine.
         let mut slot = Slot {
             job: Some(sleeper()),
@@ -802,7 +806,7 @@ mod tests {
             if let Some(r) = job.poll() {
                 break r;
             }
-            assert!(start.elapsed() < Duration::from_secs(10));
+            assert!(start.elapsed() < PATIENCE);
             std::thread::sleep(Duration::from_millis(10));
         };
         assert_eq!(

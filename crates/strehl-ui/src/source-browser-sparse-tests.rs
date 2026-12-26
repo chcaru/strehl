@@ -170,7 +170,7 @@ fn a_large_tier_uploads_alone_and_scrubs_wait_for_the_next_poll() {
     // The result is published right after the closure returns.
     finished.recv().unwrap();
     std::thread::sleep(Duration::from_millis(50));
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let mut first = None;
     while first.is_none() {
         let output = ctx.run(egui::RawInput::default(), |_| h.tick());

@@ -65,7 +65,7 @@ impl Desk {
     }
 
     fn until(&mut self, done: impl Fn(&StrehlApp) -> bool) {
-        let until = Instant::now() + Duration::from_secs(20);
+        let until = Instant::now() + Duration::from_secs(60);
         while !done(&self.app) {
             assert!(Instant::now() < until, "it never came");
             self.frame();

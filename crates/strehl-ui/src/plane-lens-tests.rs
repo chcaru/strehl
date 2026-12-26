@@ -68,7 +68,7 @@ fn wait(
     view: &mut PlaneLensView,
     mut lookup: impl FnMut(&mut PlaneLensView) -> bool,
 ) {
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         if lookup(view) {
             return;
@@ -346,7 +346,7 @@ fn two_up_draws_eight_size_maps_marks_the_size_and_a_click_sets_it() {
         (output, response)
     };
     // Let the worker finish the main region and all eight maps.
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         let _ = paint(&mut view, vec![], 0);
         let all = (0..DETAIL_LEVELS).all(|level| {

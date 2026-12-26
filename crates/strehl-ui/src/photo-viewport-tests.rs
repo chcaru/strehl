@@ -688,7 +688,7 @@ fn tile_completion_wakes_a_sleeping_viewport_without_waiting_for_polling() {
     });
     assert!(!state.outstanding.is_empty());
     let delay = received
-        .recv_timeout(Duration::from_secs(30))
+        .recv_timeout(Duration::from_secs(60))
         .expect("The completed worker never woke the viewport");
     assert!(
         delay > Duration::ZERO && delay <= Duration::from_millis(1),

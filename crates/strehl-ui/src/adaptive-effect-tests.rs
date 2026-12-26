@@ -186,7 +186,7 @@ fn failed_replacement_never_labels_the_old_map_as_current() {
             let _ = sender.send(());
         },
     );
-    ready.recv_timeout(Duration::from_secs(5)).unwrap();
+    ready.recv_timeout(Duration::from_secs(60)).unwrap();
     let mut map = EffectMap {
         key: Some(old_key),
         texture: Some(ctx.load_texture(

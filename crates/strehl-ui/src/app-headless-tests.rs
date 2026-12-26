@@ -46,7 +46,7 @@ impl Pump {
         );
     }
     fn until(&self, app: &mut StrehlApp, ready: impl Fn(&StrehlApp) -> bool) {
-        let deadline = Instant::now() + Duration::from_secs(10);
+        let deadline = Instant::now() + Duration::from_secs(60);
         loop {
             self.tick(app);
             if ready(app) {

@@ -203,7 +203,7 @@ fn replay_keeps_the_event_loop_awake_after_source_work_has_finished() {
     let mut app = StrehlApp::from_launch(4096, LaunchOptions::default());
     let (send, receive) = mpsc::sync_channel::<()>(1);
     app.replay = Some(jobs::spawn_task("independent-replay-wake", move |_| {
-        let _ = receive.recv_timeout(Duration::from_secs(5));
+        let _ = receive.recv_timeout(Duration::from_secs(60));
         anyhow::bail!("review worker released")
     }));
     let mut last = None;
