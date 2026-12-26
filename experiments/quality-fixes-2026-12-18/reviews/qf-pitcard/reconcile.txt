@@ -1,0 +1,5 @@
+60 cells share, of them the near planes hold 35
+today, merge     lane: share 0.35, likeness 0.64 | mine: kept 0.10 | 35 cells: at 0.8 or more 6, under half 26, middle 0.21
+today, finished  lane: share 0.37, likeness 0.64 | mine: kept 0.11 | 35 cells: at 0.8 or more 8, under half 21, middle 0.24
+card, merge      lane: share 0.93, likeness 0.95 | mine: kept 0.90 | 35 cells: at 0.8 or more 29, under half 3, middle 0.99
+card, finished   lane: share 1.03, likeness 0.95 | mine: kept 1.04 | 35 cells: at 0.8 or more 31, under half 3, middle 1.15

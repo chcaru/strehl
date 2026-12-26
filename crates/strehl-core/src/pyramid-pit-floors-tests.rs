@@ -111,7 +111,11 @@ fn config() -> MergeConfig {
 }
 
 fn first(stack: &[Made]) -> BandMerge {
-    let mut m = BandMerge::new(W, H, 12, config());
+    first_with(stack, config())
+}
+
+fn first_with(stack: &[Made], cfg: MergeConfig) -> BandMerge {
+    let mut m = BandMerge::new(W, H, 12, cfg);
     let mut ws = FrameWorkspace::new(&m.sizes.clone(), 12);
     for p in stack {
         let (planes, luma, variance) = p.get();
@@ -237,7 +241,6 @@ fn what_it_cannot_follow_it_refuses() {
     for on in [
         None,
         Some(RelativeEvidence::reviewed()),
-        Some(RelativeEvidence { finest: 1, ..floor }),
         Some(RelativeEvidence {
             contrast: Some(ContrastFloor::new(0.03, 0.06)),
             ..floor
@@ -246,6 +249,9 @@ fn what_it_cannot_follow_it_refuses() {
         let why = no(with(on), 12, true).expect("refused");
         assert!(why.contains(COARSE_EVIDENCE_ENV), "{why}");
     }
+    // The haze rule may act from 4 px on: the keys stay those of 8 px and up.
+    let from_1 = with(Some(RelativeEvidence { finest: 1, ..floor }));
+    assert_eq!(no(from_1, 12, true), None);
     let hull = |hull| MergeConfig { hull, ..config() };
     let gateless = MergeConfig {
         ensemble: false,
@@ -275,7 +281,7 @@ fn the_levels_it_takes_over_are_todays() {
     let (m, light) = merged();
     let mut read = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, seen(stack()));
     let mut again = vec![Vec::new(); 12];
-    read.picture(None, |read, slots, mut sites| {
+    read.picture(None, &SITE_LIFT_SLOTS, |read, slots, mut sites| {
         read.clamp(slots, &mut sites);
         for (c, site) in slots.into_iter().zip(sites) {
             again[c] = site;
@@ -295,8 +301,34 @@ fn letting_everybody_in_gives_todays_levels() {
         println!("everybody let in, {wide}: {off:?} DN off today's levels");
         assert!(off.iter().all(|v| *v < 0.02), "{off:?}");
     }
+    // And under the haze rule from level 1 on, whose shares the weights at 4 px
+    // then have too; without them that level alone is off.
+    let floor = RelativeEvidence::with_floor();
+    let from_1 = MergeConfig {
+        relative_evidence: Some(RelativeEvidence { finest: 1, ..floor }),
+        ..config()
+    };
+    let one = first_with(stack(), from_1);
+    let off = second(&one, stack(), false, Numbers::neutral(), 0).from_today();
+    println!("everybody let in, haze from level 1: {off:?}");
+    assert!(off.iter().all(|v| *v < 0.02), "{off:?}");
+    let other = second(m, stack(), false, Numbers::neutral(), 0);
+    let apart = (0..12).map(|c| farthest_level(&other.made(1, c), one_level(&one, c)));
+    assert!(apart.fold(0.0, f32::max) > 1.0, "level 1 is the rule's");
     // The form itself is not today's: the figure can tell.
     assert!(second(m, stack(), false, Numbers::PAGE, 0).from_today()[0] > 1.0);
+}
+
+/// Level 1 of channel `c` as a finished merge has it.
+fn one_level(m: &BandMerge, c: usize) -> Vec<f32> {
+    m.resolved(&m.finish_plan()).0[c].level(1).to_vec()
+}
+
+fn farthest_level(a: &[f32], b: Vec<f32>) -> f32 {
+    a.iter()
+        .zip(&b)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f32::max)
 }
 
 /// The range rule asks the model at each site's own light, times what the merge's

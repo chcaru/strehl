@@ -77,7 +77,8 @@ impl Ruled {
             ),
             (
                 two_reads,
-                "STREHL_PYRAMID_PITS=two-reads runs on the processor, where a rule cannot",
+                "the second read of STREHL_PYRAMID_PITS=two-reads clamps to the range of all planes, and \
+                 a rule was never tried beside it",
             ),
             (
                 args.finish,

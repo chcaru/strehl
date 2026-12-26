@@ -1206,7 +1206,9 @@ impl Kept {
             Some(_) => Some(self.noise.context("a window without its camera's noise")?),
             None => None,
         };
-        let mut noise = model.map(|model| Extremes::new(g.pixels(), model));
+        // On the card the second read gathers them itself.
+        let of_host = model.filter(|_| !card);
+        let mut noise = of_host.map(|model| Extremes::new(g.pixels(), model));
         let started = Instant::now();
         let mut reading = 0.0;
         for f in 0..self.frames.len() {
@@ -1271,6 +1273,12 @@ impl Kept {
         let sizes = merge.sizes().to_vec();
         let mut mended = None;
         let light = match (device.as_mut(), pits) {
+            (Some(dev), Some(pits)) if let Some(model) = model => {
+                let first = (&mut merge, &plan);
+                let (light, told) = self.read_again_on(dev, first, &mut prep, pits, model)?;
+                mended = Some(told);
+                light
+            }
             (Some(dev), _) => device_finish(dev, 0, &plan)?,
             (None, Some(pits)) if let Some(noise) = noise => {
                 // The first read's sums go before the second's are made.
@@ -1336,8 +1344,6 @@ impl Kept {
     ) -> Result<(Vec<Vec<f32>>, Mended)> {
         let started = Instant::now();
         let mut again = PitRead::new(merge, plan, pits.mode(), noise);
-        let held = again.held_bytes();
-        let plain = again.plain();
         let mut judge = (pits == Pits::Placebo).then(|| self.prep());
         for f in 0..self.frames.len() {
             self.read(f, prep)?;
@@ -1353,6 +1359,31 @@ impl Kept {
                 None => again.add(plane_in(prep, &planes)),
             }
         }
+        Ok(self.told(again, pits, started))
+    }
+
+    /// [`Self::read_again`] on the card that folded the first read and holds it in its
+    /// first accumulator.
+    fn read_again_on(
+        &mut self,
+        device: &mut FinishDevice,
+        (merge, plan): (&mut BandMerge, &strehl_core::pyramid::FinishPlan),
+        prep: &mut FramePrep,
+        pits: Pits,
+        noise: SiteNoise,
+    ) -> Result<(Vec<Vec<f32>>, Mended)> {
+        let started = Instant::now();
+        let mut again = super::pits::OnCard::begin(device, merge, plan, pits.mode(), noise)?;
+        for f in 0..self.frames.len() {
+            self.read(f, prep)?;
+            again.add(prep);
+        }
+        Ok(self.told(again.end()?, pits, started))
+    }
+
+    /// The second read, finished, and what it says of itself.
+    fn told(&self, again: PitRead, pits: Pits, started: Instant) -> (Vec<Vec<f32>>, Mended) {
+        let (held, plain) = (again.held_bytes(), again.plain());
         let from_today = again.from_today();
         let done = again.finish();
         let told = Mended {
@@ -1366,7 +1397,7 @@ impl Kept {
             held,
             seconds: started.elapsed().as_secs_f64(),
         };
-        Ok((done.light, told))
+        (done.light, told)
     }
 }
 
@@ -1497,8 +1528,9 @@ fn another_build(head: &Value, running: Option<&str>, named: Option<&str>) -> Re
 /// Why this window cannot be read twice as `STREHL_PYRAMID_PITS` asks: nothing is
 /// ignored in silence.
 fn pits_preflight(args: &WindowArgs, cfg: MergeConfig, planes: usize) -> Result<()> {
-    let why = if args.on != On::Processor {
-        Some("only the processor's fold has it so far: add --on processor")
+    let of_host = matches!(args.pits_check, Some(Pits::Sums64 | Pits::Placebo));
+    let why = if args.on != On::Processor && of_host {
+        Some("only the processor has this check: add --on processor")
     } else if args.winner {
         Some("--winner tells of the first read, and the picture would be the second's")
     } else {
@@ -1657,6 +1689,20 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         let of = card.light.iter().map(Vec::len).sum::<usize>();
         eprintln!("card, processor : {differ} of {of} values differ, by {most} DN at most");
         doc["differ"] = json!({"values": differ, "of": of, "most_dn": most, "first": first});
+        if let (Some(a), Some(b)) = (&card.mended, &processor.mended) {
+            let values = a.mask.iter().zip(&b.mask);
+            let mask = values.filter(|(a, b)| a.to_bits() != b.to_bits()).count();
+            let bits = a.by_clamp.iter().zip(&b.by_clamp);
+            let by_clamp = bits.filter(|(a, b)| a != b).count();
+            let told = a.from_today == b.from_today && a.plain == b.plain && a.written == b.written;
+            eprintln!(
+                "card, processor : of the second read's {} sites {mask} differ in the mask and \
+                 {by_clamp} in the clamp's notes; what it says of itself is {}",
+                a.mask.len(),
+                if told { "the same" } else { "OTHERWISE" }
+            );
+            doc["differ"]["pits"] = json!({"mask": mask, "by_clamp": by_clamp, "told": told});
+        }
     }
     std::fs::write(args.out.join("fold.json"), serde_json::to_vec_pretty(&doc)?)?;
     if let Some(check) = pits.and_then(Pits::check) {
