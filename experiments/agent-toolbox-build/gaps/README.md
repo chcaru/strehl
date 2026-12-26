@@ -221,7 +221,7 @@ more, all mended:
 **The reader's third look**, at the merge, the foot of `sheet` and `finish(w, light=...)`. It ran no
 program. The merge had lost nothing that it found; the writers held against files that were there or
 came meanwhile, captures, a full disk, and four programs at once. What it found besides is mended, with
-tests by the author, who alone has read these last lines:
+tests:
 
 - Two places opened at one size have one shape, so a fold of one was taken as the other's by `sheet`
   and `finish`, and by `drawing`, `price`, `texture`, `foreign`, `blind` and `seam` too.
@@ -238,6 +238,8 @@ tests by the author, who alone has read these last lines:
 It looked at these mends once more and found the foot still wrong on two of the three kept windows: they
 were filled with a switch that names a file and changes no pixel, and for that path the whole line was
 kept off. Such switches are left out now, and the fill's own stand last.
+A last look: it would merge, once a fold from one fill of a place, finished in another fill of it, names
+its own. It does now; that line only its author has read.
 
 ## What is not built, and why
 

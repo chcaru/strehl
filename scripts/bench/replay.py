@@ -10,7 +10,7 @@ import functools
 
 import numpy as np
 
-from . import _whose
+from . import _filled_with, _whose
 from .help import call
 
 F = np.float32
@@ -493,6 +493,7 @@ class Replayed:
 
     def __init__(self, w, m, levels, total, light, sizes, weights=None, chosen=None, soft=None):
         self._w, self._m, self._levels, self._sizes, self._place_of = w, m, levels, sizes, _whose(w)
+        self._filled = _filled_with(w)
         self._given = weights or {}, chosen or {}, soft
         self.total, self.light = total, light
         self.low, self.high = m.shown(w, m.low), m.shown(w, m.high)

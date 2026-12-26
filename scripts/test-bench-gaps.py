@@ -827,6 +827,12 @@ class Sheets(unittest.TestCase):
         words = F._made_from(w, {'STREHL_GLINT_LAYER_RADIUS': '8'}, a)
         self.assertRegex(words, '^a merge of all 2 planes, STREHL_GLINT_LAYER_RADIUS=8, in a window filled under [^,]*, [^,]*$')
         self.assertIn('filled under', a._source)
+        plain = types.SimpleNamespace(recipe={}, about={'switches': dict(R)})      # the same place, filled plainly
+        self.assertRegex(F._made_from(plain, None, a), 'relative-contrast, and finished in a window filled plainly$')
+        a._filled = ''
+        self.assertRegex(F._made_from(w, None, a), '^a merge of all 2 planes, and finished in a window filled under .*relative-contrast$')
+        with mock.patch.object(sys.modules['bench.closed'], '_register', dict):     # a checkout without the engine's source
+            self.assertNotIn('a/b.json', bench._filled_with(w))
         del w.about['switches']['STREHL_RESTORE_GLINTS']
         self.assertIn('STREHL_RESTORE_GLINTS=not set', bench._filled_with(w))
 

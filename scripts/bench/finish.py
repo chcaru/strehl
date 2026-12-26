@@ -112,8 +112,11 @@ def _how_to_fill(w):
 def _made_from(w, recipe, light, measured=None, alone=False, same_build=True):
     """What a finished place was made from, in words: its light, the switches, and what else makes it no whole render's."""
     source = getattr(light, '_merged', getattr(light, '_source', None))
+    here = _filled_with(w)
+    its = getattr(light, '_filled', here)                   # the same place may have been filled twice, and the merge be of the other
     return (("the window's own merge" if light is None else f'a {source}' if source else 'light that was handed in without a source')
-            + _other(w, recipe, named=light is not None) + _filled_with(w)
+            + _other(w, recipe, named=light is not None) + its
+            + ('' if its == here else ', and finished in ' + (here[len(', in '):] or 'a window filled plainly'))
             + (', with the whole picture\'s numbers from a file that was handed in' if measured else '')
             + (", with the lens's blur measured on this place alone" if alone else '')
             + ('' if same_build else ', for a look only: another build filled the window'))

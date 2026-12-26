@@ -888,7 +888,8 @@ def _filled_with(w):
     given = (getattr(w, 'about', None) or {}).get('switches') or {}
     known = _closed._register()
     names = {k for k in {*given, *RENDER} if given.get(k) != RENDER.get(k) and known.get(k, {}).get('stage') != 'machine'} if given else set()
-    said = {k: given.get(k, 'not set') for k in names - {*PACE, 'STREHL_CACHE_DIR', 'STREHL_WARPMAP'}} | w.recipe
+    said = {k: given.get(k, 'not set') for k in names - {*PACE, 'STREHL_CACHE_DIR', 'STREHL_WARPMAP'}}
+    said = {k: v for k, v in said.items() if not re.search(r'[\\/]', v)} | w.recipe       # a path, where the list of switches is not there
     return f', in a window filled under {", ".join(f"{k}={said[k]}" for k in sorted(said))}' if said else ''
 
 
