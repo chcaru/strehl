@@ -11,10 +11,10 @@ const ROW: f32 = 44.0;
 const BELONGS: &str = "Same photograph, merged again";
 pub(super) const ALLOW: &str = "Allow layers";
 const FORBID: &str = "No longer";
-const LAYERS_ALLOWED: &str = "Agents may lay layers in this library.";
-const LAYERS_NOT_ALLOWED: &str = "Agents may not lay layers in this library. Allow it only if every \
-     Strehl that opens it keeps them: an older one writes over a layer, or exports without it, and \
-     does not say so.";
+const LAYERS_ALLOWED: &str = "An agent may lay its own light over photographs of this library.";
+const LAYERS_NOT_ALLOWED: &str = "An agent may not lay its own light over photographs of this library. \
+     Allow such layers only if every Strehl that opens the library keeps them: an older one writes \
+     over them, or exports without them, and does not say so.";
 
 /// The day where it is not today, and the time of day.
 fn when(at: u64) -> String {

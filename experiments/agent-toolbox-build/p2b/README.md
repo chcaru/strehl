@@ -853,6 +853,16 @@ it all back. This window does not notice: it looks at the history file and not a
 4. "A drag while an agent sends a command each second, with 10 and with 5,000 lines."
 5. "Close the window in the half second after a slider, and look at the file."
 
+**Of the fifth round**
+
+- A program that is stopped in the middle of `again=` leaves a layer off that was on. The history shows
+  the undo, and one more undo brings it back.
+- A layer that is refused as the first step of a photograph leaves its history begun, with no step in it.
+- `develop` of the bench does not know that a `master.tiff` is gone; the desktop does.
+- The word for a library holds until somebody takes it back. Another window learns of a change when it
+  opens the next photograph.
+- What a window does after `Allow layers` with a layer of a debt was tried on made photographs only.
+
 **Of part c**
 
 - The strength of a layer as a slider in the window; until then it is laid again with another strength.
