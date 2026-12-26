@@ -1,0 +1,9 @@
+waiting for the gpu lock
+scarab | today | card: 0 of 10821600 values apart from the judged array, most 0
+scarab | rule | card: 0 of 10821600 values apart from the judged array, most 0
+scarab | rule | processor: 0 of 10821600 values apart from the judged array, most 0
+scarab | rule, no layer | card: 0 of 10821600 values apart from the judged array, most 0
+scarab | rule, no layer | processor: 0 of 10821600 values apart from the judged array, most 0
+dragonfly | today | card: 0 of 32293296 values apart from the judged array, most 0
+dragonfly | rule | card: 0 of 32293296 values apart from the judged array, most 0
+dragonfly | rule, no layer | card: 0 of 32293296 values apart from the judged array, most 0
