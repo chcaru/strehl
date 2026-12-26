@@ -33,7 +33,7 @@ if what == 'folds':
             np.save(P(a), t.light), np.save(P(a, 'merge'), t.merge)
             print(a, 'done', t.light.shape, [s.strip()[:230] for s in t.said.splitlines() if 'core samples' in s], flush=True)
     sys.exit()
-BACK = np.linalg.inv(np.load('G:/strehl-work/qf-review-joinblack/r4/matrix-scarab.npy')) if name == 'faults-1' else sys.exit('no matrix')
+BACK = np.linalg.inv(np.load(G / 'matrix/matrix-scarab.npy')) if name == 'faults-1' else sys.exit('no matrix')
 w = opened(name).wide
 x0, y0, W, H = corner(w)
 x0, y0 = x0 + 256, y0 + 256

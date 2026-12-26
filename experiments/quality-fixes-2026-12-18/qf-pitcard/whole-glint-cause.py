@@ -5,7 +5,7 @@ from common import *
 from folds import folder, slug
 f, w = folder('faults-1'), opened('faults-1').wide
 x0, y0, W, H = corner(w)
-BACK = np.linalg.inv(np.load('G:/strehl-work/qf-review-joinblack/r4/matrix-scarab.npy'))
+BACK = np.linalg.inv(np.load(G / 'matrix/matrix-scarab.npy'))
 pic = {a: np.load(f / (slug(a) + '.npy'), mmap_mode='r') for a in ('haze', 'pits')}
 A = {a: np.rot90(tifffile.memmap(G / 'whole' / ('scarab-' + a) / 'master.tiff', mode='r')) for a in ('unset', 'cure')}
 for x, y in ((3171, 1985), (3210, 2121), (3512, 2251), (2756, 1855), (2991, 3499), (3732, 2196), (4259, 2941)):

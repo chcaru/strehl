@@ -11,7 +11,7 @@ if what == 'lay':
     w = opened('faults-1').wide
     x0, y0, W, H = corner(w)
     cure, three = (np.load(f / ('glint-%s-light.npy' % a), mmap_mode='r') for a in ('cure', 'cure-3'))
-    M = np.load('G:/strehl-work/qf-review-joinblack/r4/matrix-scarab.npy')
+    M = np.load(G / 'matrix/matrix-scarab.npy')
     for arm in ('cure3', 'shot'):
         t = G / 'whole' / ('scarab-' + arm)
         t.mkdir(exist_ok=True)

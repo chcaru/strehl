@@ -8,7 +8,7 @@ import tifffile
 from common import *
 from scipy import ndimage as nd
 name = sys.argv[1]
-BACK = np.linalg.inv(np.load('G:/strehl-work/qf-review-joinblack/r4/matrix-%s.npy' % name))
+BACK = np.linalg.inv(np.load(G / 'matrix' / ('matrix-%s.npy' % name)))
 A = {a: np.rot90(tifffile.memmap(G / 'whole' / ('%s-%s' % (name, os.environ.get('CURE_ARM', 'cure') if a == 'cure' else a)) / 'master.tiff', mode='r')) for a in ('unset', 'cure')}
 light = lambda a, x, y, h: (np.asarray(A[a][y - h:y + h, x - h:x + h], 'f8') @ BACK).astype('f4')
 w = opened(name).wide

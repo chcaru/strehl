@@ -596,3 +596,28 @@ Counts of eight cells show a direction and no share.
 - The new torn pixels of the count lie on the bright skin of the legs, near 1885,7856 and 2257,8394.
   By eye nothing is torn there, and the cure shows the same with either limit.
 - The review supports the limit at 3 from windows. It has not seen this whole render.
+
+## 14. The landing on main 0ae8cc8cd
+
+MEASURED on the merged tree, author-run.
+
+- **One fault of the merge, found by reading and mended.** The join of exposures gave the weights'
+  kernel a fourth number: what the weights are measured from. The second read calls the same kernel
+  and left that number at 0. No text conflicted and it would have compiled; it would have divided by
+  nothing. The second read now hands over the same number as the first.
+- The strict tests pass: 0 numbers apart between card and processor in every case. The review's own
+  test (`crates/strehl-gpu/tests/pit-review.rs`) passes too: 0 sums, 0 light, mask and notes apart.
+- **Off = main's bytes.** One made stack with short exposures, whole renders by this program and by
+  one built from 0ae8cc8cd, card and processor: the linear master is the same file, and the photograph
+  has the same pixels. That holds with nothing set, with the two recipes, with the haze rule, with the
+  glint guard (it spares nothing on this stack), and with the join at `on` and at `untied`. The
+  photograph's file differs in one tag alone, the program's own name.
+- **Both asked for, the second read and the join's rule: refused, as before, at `on` and at `untied`.**
+  Nothing is rendered. `strehl stack` says "STREHL_PYRAMID_ONE_EXPOSURE is not possible here: the
+  second read of STREHL_PYRAMID_PITS weighs with every plane's own noise". `strehl window` says the
+  same from the other side. The words are main's and stay: the form was never tried on the join's
+  weights.
+- The second read beside the glint guard: card and processor make the same file.
+- The suites, all without a failure: `strehl-cli`'s library 871 tests, `pits-whole` 12 and its 3 on the
+  card, `strehl-core` 1,236, `strehl-gpu` on the card 50 and the 4 strict ones. Not run: the probes, the
+  timings, the screen census and the test for a card without room. Clippy names no line of this lane.
