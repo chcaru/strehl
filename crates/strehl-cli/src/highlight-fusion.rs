@@ -705,6 +705,29 @@ fn spare_buffer() -> Option<Vec<u16>> {
         .pop()
 }
 
+/// At the end of a pass's fold, while the pass is open: what lets go the
+/// companions it kept decoded, and the spare buffers. A stack of so few
+/// companions that all are kept keeps them, for its render after its preview
+/// ([`LOADED_KEPT`]). One that is asked for again is decoded again, to the
+/// same samples.
+pub(crate) fn idle() -> impl FnOnce() + Send + 'static {
+    let few = pass()
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .is_some_and(|p| p.uses.len() <= LOADED_KEPT);
+    move || {
+        if !few {
+            let kept =
+                std::mem::take(&mut *loaded_cache().lock().unwrap_or_else(|e| e.into_inner()));
+            drop(kept);
+        }
+        // After the companions, whose buffers come here.
+        let spare = std::mem::take(&mut *spare_buffers().lock().unwrap_or_else(|e| e.into_inner()));
+        drop(spare);
+    }
+}
+
 fn recycle_buffer(data: Vec<u16>) {
     let mut spare = spare_buffers().lock().unwrap_or_else(|e| e.into_inner());
     if spare.len() < SPARE_KEPT && RUNS.load(std::sync::atomic::Ordering::SeqCst) > 0 {
@@ -908,6 +931,17 @@ fn loaded_cache() -> &'static Mutex<Vec<Arc<Slot>>> {
 /// short stack's render pass finds the companions its preview pass decoded
 /// ([`Run`]).
 const LOADED_KEPT: usize = 8;
+
+/// How many companions a pass keeps decoded, where the frames within reach
+/// need `needed` and the stack has `all`. A stack of few keeps all of them
+/// from its preview for its render. A longer one would keep the preview's
+/// last ones, half a gigabyte each at 61 MP, for the whole of the render.
+fn kept_in_pass(needed: usize, all: usize) -> usize {
+    match all {
+        0..=LOADED_KEPT => (needed + 2).max(LOADED_KEPT),
+        _ => needed + 2,
+    }
+}
 
 /// The render's companions in plane order, for loading the next one while
 /// the fold uses this one.
@@ -4789,7 +4823,7 @@ pub(crate) fn begin_pass(
         }
         cap = cap.max(count.len());
     }
-    let cap = (cap + 2).max(LOADED_KEPT);
+    let cap = kept_in_pass(cap, first.len());
     FOLD_AT.store(0, std::sync::atomic::Ordering::Relaxed);
     abandoned()
         .lock()
@@ -5851,6 +5885,13 @@ mod tests {
             g2.gain_dn_per_e,
             g2.read_noise_e * g2.gain_dn_per_e,
         ]
+    }
+
+    #[test]
+    fn a_long_stack_keeps_only_the_companions_in_reach() {
+        assert_eq!(kept_in_pass(4, 8), 8, "a short stack keeps them all");
+        assert_eq!(kept_in_pass(4, 9), 6);
+        assert_eq!(kept_in_pass(7, 150), 9, "never fewer than the reach needs");
     }
 
     /// A pass whose companions are only named (for the shift-wait tests).
