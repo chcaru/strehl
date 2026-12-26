@@ -116,16 +116,20 @@ class FinishTests(unittest.TestCase):
         self.assertIn('come from a file handed in, which says: recovered by a fit to a master.', said)
         self.assertIn('come from the render that filled the window.', repr(bench.finish(self.window(1))))
 
-    def test_a_window_without_its_numbers_is_filled_by_the_next_call(self):
+    def test_a_window_without_its_numbers_is_filled_again_only_when_that_is_asked_for(self):
         w = self.window(1)
         self.refuses = 'KEPT holds no finish.json: Fill it again'
         with self.assertRaisesRegex(RuntimeError, 'was not opened by window'):
             bench.finish(w)
         w._note = self.root / 'note.json'
         w._note.write_text('{}')
-        with self.assertRaisesRegex(RuntimeError, 'now renders the whole stack once more'):
+        with self.assertRaisesRegex(RuntimeError, 'window\\(\\.\\.\\., again=True\\) renders the whole stack once more'):
             bench.finish(w)
-        self.assertFalse(w._note.exists())                          # so window(...) asks the engine
+        self.assertTrue(w._note.exists())                           # so window(...) opens it, and renders nothing
+        self.refuses = 'plane 3 is not as it was kept. Fill the window again: a fill takes the place of a damaged one'
+        with self.assertRaisesRegex(RuntimeError, 'plane 3'):
+            bench.finish(w)
+        self.assertFalse(w._note.exists())                          # a damaged one is filled by the next call
 
     def test_the_page_says_on_what_conditions_it_is_a_masters_light(self):
         page = ' '.join(bench.finish.__doc__.split())
@@ -167,14 +171,20 @@ class EngineTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix='bench-finish-', dir=os.environ.get('STREHL_TEST_TMP'))
         self.addCleanup(temp.cleanup)
         m = bench.made_stack(Path(temp.name))
-        again = lambda: bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
-        w = again()
+        opened = lambda **more: bench.window(m.stack, at=m.places['pit'], size=200, store=m.store, **more)
+        w = opened()
         first = bench.finish(w)
         self.assertEqual((first.edge, bench.finish(w, light=w.whole).edge), (896, 256))
-        (w.folder / 'finish.json').unlink()
-        with self.assertRaisesRegex(RuntimeError, 'now renders the whole stack once more'):
-            bench.finish(again())
-        np.testing.assert_array_equal(bench.finish(again()).light, first.light)
+        fills = lambda: (m.store / 'last-fill.log').stat().st_mtime_ns
+        filled, mine = fills(), Path(temp.name) / 'mine.json'
+        (w.folder / 'finish.json').rename(mine)
+        for _ in range(2):
+            with self.assertRaisesRegex(RuntimeError, 'again=True'):
+                bench.finish(opened())
+            np.testing.assert_array_equal(bench.finish(opened(), measured=mine).light, first.light)
+        self.assertEqual(fills(), filled)                           # nobody asked for a render, and none was made
+        np.testing.assert_array_equal(bench.finish(opened(again=True)).light, first.light)
+        self.assertGreater(fills(), filled)
 
 
 if __name__ == '__main__':

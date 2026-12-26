@@ -98,11 +98,12 @@ def _lying(w, light):
 
 
 def _how_to_fill(w):
-    """What gives a window its missing finish.json. `window` opens a kept window without the engine, so its note goes."""
+    """What gives a window its missing finish.json. Only when asked for: it is a whole render."""
     if not w._note:
         return 'This one was not opened by window(...), which fills one that has its numbers.'
-    return ('Fill the window again: the same call of window(...) now renders the whole stack once more, keeps the planes '
-            'that lie there, and writes the numbers beside them. help("window") says what that costs.')
+    return ('The same call as window(..., again=True) renders the whole stack once more, keeps the planes that lie '
+            'there, and writes the numbers beside them. help("window") says what that costs. Without again=True nothing '
+            'is rendered.')
 
 
 @call
@@ -148,7 +149,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
     Costs: a fold, and seconds more, with the locks of `fold`: see its page. On the card it took 6.3 GB of commit at
         its peak, for windows of 151 planes, 4344 x 2478 pixels, and 182 planes, 2004 x 1800. A wider place takes more.
     Cannot: work without the numbers of the whole picture. Where a window has lost its finish.json, the refusal says so,
-        and the same call of `window` then renders the stack once more and writes it; or give measured=.
+        and the same call of `window` with again=True renders the stack once more and writes it; or give measured=.
         Be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
         picture, and look takes them from S. Repeat a render that did more between the merge and the
         master, such as a guide tone: it is refused.
@@ -176,10 +177,10 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
         except RuntimeError as why:
             said = str(why)
-            if 'holds no finish.json' in said:
-                said += '\n' + _how_to_fill(w)
-            if 'Fill the window again' in said:
+            if 'Fill the window again' in said:                     # the engine found it damaged
                 w._forget()
+            if 'holds no finish.json' in said:                      # its planes are sound, so its note stays
+                said += '\n' + _how_to_fill(w)
             raise RuntimeError(_which(said)) from None
         import tifffile
         told = json.loads((out / 'fold/fold.json').read_text())
