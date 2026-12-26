@@ -807,10 +807,10 @@ impl StrehlApp {
                     recipe.plate = self.editor.recipe.plate;
                 }
                 // Nor layers: each is a step, and goes and comes back by its switch.
-                if recipe.layers.is_empty() {
-                    recipe.layers.clone_from(&self.editor.recipe.layers);
-                    recipe = recipe.numbered();
-                }
+                // Also one that is handed over with them is not taken: with the
+                // setting off it would be settings number 2.
+                recipe.layers.clone_from(&self.editor.recipe.layers);
+                recipe = recipe.numbered();
                 // Nor key areas; `set_key_area` sets them.
                 recipe.key_areas.clone_from(&self.editor.recipe.key_areas);
                 self.editor.replace(recipe)?;

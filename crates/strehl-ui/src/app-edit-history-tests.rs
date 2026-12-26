@@ -13,6 +13,8 @@ mod merge;
 mod review;
 #[path = "app-edit-history-review-2-tests.rs"]
 mod review_2;
+#[path = "app-edit-history-review-3-tests.rs"]
+mod review_3;
 #[path = "app-edit-history-waits-tests.rs"]
 mod waits;
 
