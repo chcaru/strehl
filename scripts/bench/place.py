@@ -70,6 +70,8 @@ class Code:
         self.name = getattr(f, '__name__', type(f).__name__)
         self.key = ph.digest(identity(f), after, self.margin, identity(self.handles), self.strength,
                              identity(np.asarray(inside)) if inside is not None else None)
+        marks = getattr(f, 'marks', None)           # what a finished place says of the merge it was made of
+        self.marks = list(marks) if isinstance(marks, (list, tuple)) else []
         self._source = None                         # the finished picture under it, when it runs after the curve
 
     def _values(self, rect):

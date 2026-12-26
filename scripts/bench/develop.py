@@ -280,12 +280,34 @@ def _marks(settings):
 
 
 def marks_of(p):
-    """The same of any picture: one that was made here, or a file whose record says it."""
+    """The same of any picture: one that was made here, or a file whose record says it. And what was handed in as its light."""
     if p.kind != 'the file as it is' and isinstance(p, Picture):
-        return _marks(p.settings)
-    note = _record(p.path) if isinstance(p, Finished) else None
-    said = re.search(r'^layers = (\[.*\])', note.read_text('utf-8'), re.M) if note and note.is_file() else None
+        return _marks(p.settings) + (p.code.marks if p.code else [])
+    return [m for what in ('layers', 'handed') for m in _told_beside(p.path, what)] if isinstance(p, Finished) else []
+
+
+def _told_beside(picture, what):
+    note = _record(picture)
+    said = re.search(rf'^{what} = (\[.*\])', note.read_text('utf-8'), re.M) if note.is_file() else None
     return json.loads(said[1]) if said else []
+
+
+def _say_handed(picture, code):
+    """Beside a picture: that its light is a merge which was handed in, and by which rule."""
+    if not code or not code.marks:
+        return
+    note, line = _record(picture), f'handed = {json.dumps(code.marks)}\n'
+    if not note.is_file():
+        line += f'picture = {json.dumps(picture.name)}\npicture_sha256 = "{hashlib.sha256(picture.read_bytes()).hexdigest()}"\n'
+    # In front: what Strehl wrote may end in a table, and a line after it would be a part of that.
+    note.write_text(line + (note.read_text('utf-8') if note.is_file() else ''), 'utf-8')
+
+
+def _with_record(master, copy_):
+    """A master's copy, with the record beside it: the marks of its own render are in there, and Develop reads them."""
+    shutil.copyfile(master, copy_)
+    if _record(master).is_file():
+        shutil.copyfile(_record(master), _record(copy_))
 
 
 def _say_marks(picture, marks):
@@ -464,15 +486,19 @@ class Picture:
                 master = ph.home() / 'tmp' / f'master-{os.getpid()}-{next(_count)}.tiff'
                 with pace.held(_weight(self.S)):
                     try:
-                        shutil.copyfile(self.S.master, master)
+                        _with_record(self.S.master, master)
                         self._light(master)
                         self._run(part, master=master, heavy=_weight(self.S))
                     finally:
                         master.unlink(missing_ok=True)
+                        _record(master).unlink(missing_ok=True)
             else:
                 self._run(part, heavy=_weight(self.S))
+            _say_handed(part, code)
             _moves(part, file)
             _tidy(self.S, self)
+        elif self.code:                             # made before: its code did not run now, and its record knows
+            self.code.marks += [m for m in _told_beside(file, 'handed') if m not in self.code.marks]
         return ph.opened(file)
 
     def judged(self, rect=None):
@@ -545,6 +571,7 @@ class Picture:
                 with tifffile.TiffFile(self.folder / 'whole.tiff') as t:
                     _tiff(part, a, t.pages[0].tags['InterColorProfile'].value)
                 _say_marks(part, _marks(self.settings))
+                _say_handed(part, self.code)
             _moves(part, file)
         return file, frame
 
@@ -562,11 +589,13 @@ class Picture:
             master = ph.home() / 'tmp' / f'master-{os.getpid()}-{next(_count)}.tiff'
             with pace.held(_weight(self.S)):
                 try:
-                    shutil.copyfile(self.S.master, master)
+                    _with_record(self.S.master, master)
                     self._light(master)
                     self._run(out, master=master, frame=frame, extra=extra, heavy=_weight(self.S))
                 finally:
                     master.unlink(missing_ok=True)
+                    _record(master).unlink(missing_ok=True)
+        _say_handed(out, code)
 
     def write(self, out, *, size=None, hdr=False, quality=None, frame=None):
         """What develop(..., out=) does."""
@@ -628,10 +657,10 @@ class Picture:
         if name in ('plain', 'theirs') and (name == 'theirs' or self.key != plain(self.S).key):
             raise ValueError(f'the name {name!r} is taken: it always means '
                              + ("Strehl's own with this person's settings" if name == 'plain' else "its person's picture"))
-        note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
-                'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'light': ph.fingerprint(self.S.master)}
         if self.code:
             self.whole()                            # another process cannot run this code again
+        note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
+                'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'light': ph.fingerprint(self.S.master)}
         self.S.remember(pictures=self.S.state.get('pictures', {}) | {name: note})
         self.name = name
 
@@ -644,6 +673,7 @@ class Picture:
                  if isinstance(self.asked, dict) else f'settings {pathlib.Path(self.asked).name}']
         if self.code:
             words.append(f'own code {self.code.name!r} {"after" if self.code.after else "before"} the curve, not declared')
+            words += [f'its light: {", ".join(self.code.marks)}'] if self.code.marks else []
         words += [f'layer {layer.get("name") or layer["id"]!r}: {" and ".join(layer["marks"])}'
                   for layer in self.settings.get('layers', [])]
         return '; '.join(words)
@@ -716,7 +746,8 @@ class Finished:
         self.high, self.wide = self.array.shape[:2]
         note = ph.read(ph.home() / 'files' / (ph.fingerprint(self.path) + '.json'))
         self.said = note['made_by'] if note else '; '.join([f'the file {self.path.name}', *(
-            f'light of its layers: {m}' for m in marks_of(self))])
+            f'light of its layers: {m}' for m in _told_beside(self.path, 'layers')), *(
+            f'its light: {m}' for m in _told_beside(self.path, 'handed'))])
         self.frame, self.scale = None, 1.0
         if S is not None:
             if note and note['stack'] == S.name:

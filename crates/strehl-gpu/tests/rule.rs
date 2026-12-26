@@ -5,7 +5,7 @@
 //! `cargo test -p strehl-gpu --test rule -- --ignored`.
 use strehl_core::evidence_slots::ContrastFloor;
 use strehl_core::pyramid::{BandMerge, Hull, MergeConfig, RelativeEvidence};
-use strehl_gpu::rule::Rule;
+use strehl_gpu::rule::{MOST_WORK, Rule};
 use strehl_gpu::{Did, GpuFold, Handed, Upright};
 
 const W: usize = 257;
@@ -86,6 +86,25 @@ struct Fold {
     hull: Hull,
 }
 
+impl Fold {
+    fn config(self) -> MergeConfig {
+        MergeConfig {
+            bands: 5,
+            hull: self.hull,
+            relative_evidence: self.haze.then(|| RelativeEvidence {
+                contrast: Some(ContrastFloor::new(0.002, 0.006)),
+                ..RelativeEvidence::reviewed()
+            }),
+            ..Default::default()
+        }
+    }
+}
+
+fn variance(data: &[Vec<f32>]) -> Vec<f32> {
+    let luma = data[1].iter().zip(&data[2]).map(|(a, b)| 0.5 * (a + b));
+    luma.map(|l| 0.3 * l + 7.0).collect()
+}
+
 /// The finished planes, and what the rule says it did. `shown` is the number under
 /// which the rule is shown plane `f`.
 fn fold(
@@ -93,15 +112,7 @@ fn fold(
     rule: Option<(&Rule, &[Handed])>,
     shown: impl Fn(usize) -> usize,
 ) -> (Vec<Vec<f32>>, Option<Did>) {
-    let cfg = MergeConfig {
-        bands: 5,
-        hull: how.hull,
-        relative_evidence: how.haze.then(|| RelativeEvidence {
-            contrast: Some(ContrastFloor::new(0.002, 0.006)),
-            ..RelativeEvidence::reviewed()
-        }),
-        ..Default::default()
-    };
+    let cfg = how.config();
     let new = || BandMerge::new(W, H, how.sites, cfg);
     let mut counter = [new(), new()];
     let mut gpu = GpuFold::new(&counter[0]).expect("GPU fold");
@@ -123,8 +134,7 @@ fn fold(
     let mut whole: Option<BandMerge> = None;
     for f in 0..PLANES {
         let data = frame(how.sites, f);
-        let luma = data[1].iter().zip(&data[2]).map(|(a, b)| 0.5 * (a + b));
-        let var: Vec<f32> = luma.map(|l| 0.3 * l + 7.0).collect();
+        let var = variance(&data);
         let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
         let at = match how.parts {
             Parts::One => 0,
@@ -418,36 +428,84 @@ fn what_does_not_fit_the_fold_is_refused() {
     );
 }
 
-/// The card's time a plane with rules at the most work that one may ask for, as a
-/// ratio to no rule: printed, not judged, for other programs share the card. On a
-/// grid of a real window, 1296 x 1296 of twelve sites.
+/// A rule that is slow on its trial is refused before any plane is in; one whose pieces are
+/// slow later is stopped after three of them, and nothing comes of its fold. The card is
+/// not made slow for this: the limits are taken down to nothing, so that the lightest rule
+/// there is comes under them.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn a_rule_that_holds_the_card_is_stopped() {
+    let how = EVERY[1];
+    {
+        let text = "fn bounds(h: Here) -> vec2f { return vec2f(1.0); }";
+        let rule = Rule::read(text, &[]).unwrap();
+        let why = "holds the card too long";
+        for limits in [(0.0, 9.0), (9.0, 0.0)] {
+            let mut gpu = GpuFold::new(&BandMerge::new(W, H, how.sites, how.config())).unwrap();
+            gpu.limit_a_rule(limits.0, limits.1);
+            let said = gpu.add_rule(&rule, &[], upright(how.sites)).unwrap_err();
+            assert!(said.contains(why) && said.contains("trial"), "{said}");
+            // Nothing of it is left: the fold is one without a rule.
+            assert_eq!(gpu.rule_did(), Ok(None));
+            gpu.limit_a_rule(9.0, 9.0);
+            assert_eq!(gpu.add_rule(&rule, &[], upright(how.sites)), Ok(()));
+        }
+        let data = frame(how.sites, 0);
+        let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+        let var = variance(&data);
+        for (slow, stops) in [(f64::INFINITY, false), (0.0, true)] {
+            let mut merge = BandMerge::new(W, H, how.sites, how.config());
+            let mut gpu = GpuFold::new(&merge).expect("GPU fold");
+            gpu.add_rule(&rule, &[], upright(how.sites)).unwrap();
+            gpu.limit_a_rule(slow, 9.0);
+            gpu.show_plane(40).unwrap();
+            gpu.add_frame(&mut merge, &refs, &var, Some(&[0.41, 0.093, 0.021]));
+            let next = gpu.show_plane(42);
+            assert_eq!(next.is_err(), stops, "{text}");
+            if stops {
+                assert!(next.unwrap_err().contains(why));
+                assert!(gpu.rule_did().unwrap_err().contains(why));
+                let plan = merge.finish_plan();
+                assert!(gpu.finish_planes(&plan).unwrap_err().contains(why));
+            }
+        }
+    }
+}
+
+/// What a step of each kind takes on the card, for the numbers in `Hold`: printed, not
+/// judged, for other programs share the card. On a small grid, 256 x 256 of twelve sites,
+/// from a sixteenth of the most work upwards, and no further once a plane takes 0.02 s:
+/// the count must hold for the time, so what is dear for its count is seen while it is
+/// small.
 #[test]
 #[ignore = "needs a Vulkan GPU with f64; prints a ratio"]
-fn what_the_most_work_costs() {
-    let (w, h, sites) = (1296usize, 1296usize, 12usize);
-    let steps = |line: &str| {
-        // As many as fit under the most.
-        let text = |n: usize| {
-            let steps = format!("{line}\n").repeat(n);
-            format!(
-                "fn bounds(h: Here) -> vec2f {{\nvar a = field(ONE, h);\n{steps}return vec2f(a);\n}}"
-            )
-        };
-        let mut n = 4096;
-        while n > 0 && Rule::read(&text(n), &["one".into()]).is_err() {
-            n = n * 7 / 8;
-        }
-        (n, Rule::read(&text(n), &["one".into()]).unwrap())
+fn what_a_step_costs() {
+    let (w, h, sites) = (256usize, 256usize, 12usize);
+    let numbers = |n: usize| {
+        (0..n)
+            .map(|i| format!("{i}.5"))
+            .collect::<Vec<_>>()
+            .join(", ")
     };
-    let near = Rule::read(NEAR, &["near".into()]).unwrap();
-    let far = "a += field(ONE, Here(0.0, a * 7919.0 % 2592.0, a * 104729.0 % 2592.0, 0.0));";
+    let table = format!("const T = array<f32, 64>({});\n", numbers(64));
+    let far = "a += field(ONE, Here(0.0, a * 7919.0 % 512.0, a * 104729.0 % 512.0, 0.0));";
     let kinds = [
-        ("no rule", None),
-        ("the design's example", Some((1, near))),
-        ("products and sums", Some(steps("a = a * 1.0001 + 0.5;"))),
-        ("powers", Some(steps("a = pow(a, 1.01);"))),
-        ("reads far apart", Some(steps(far))),
-        ("divisions", Some(steps("a = 1.0 / (a + 0.7);"))),
+        ("products and sums", "", "", "a = a * 1.0001 + 0.5;"),
+        ("powers", "", "", "a = pow(a, 1.01);"),
+        ("divisions", "", "", "a = 1.0 / (a + 0.7);"),
+        ("reads far apart", "", "", far),
+        (
+            "a table of 64",
+            &table,
+            "",
+            "a = T[i32(a * 977.0) & 63] / 64.0;",
+        ),
+        (
+            "a variable of 32",
+            "",
+            "var v: array<f32, 32>;",
+            "v[i32(a * 977.0) & 31] = a; a += v[i32(a * 331.0) & 31];",
+        ),
     ];
     let planes: Vec<Vec<f32>> = (0..sites)
         .map(|c| {
@@ -458,48 +516,60 @@ fn what_the_most_work_costs() {
         .collect();
     let refs: Vec<&[f32]> = planes.iter().map(Vec::as_slice).collect();
     let var = vec![9.0f32; w * h];
-    let place = [0, 0, 2 * w as u32, 2 * h as u32];
     let up: Vec<Upright> = (0..sites)
         .map(|_| Upright {
             x: [0.0, 2.0, 0.0],
             y: [0.0, 0.0, 2.0],
         })
         .collect();
-    let mut first = 0.0;
-    for (name, rule) in kinds {
-        let mut merge = BandMerge::new(w, h, sites, MergeConfig::default());
-        let mut gpu = GpuFold::new(&merge).expect("GPU fold");
-        let (n, work) = rule.as_ref().map_or((0, 0), |(n, r)| (*n, r.work));
-        if let Some((_, rule)) = &rule {
-            let one = Handed {
-                place,
-                // No two pixels go on to the same place: else every read is a near one.
-                values: (0..4 * (w * h) as u32)
-                    .map(|i| (i.wrapping_mul(2_654_435_761) >> 8) as f32 / 16_777_216.0)
-                    .collect(),
+    // No two pixels go on to the same place: else every read is a near one.
+    let values: Vec<f32> = (0..4 * (w * h) as u32)
+        .map(|i| (i.wrapping_mul(2_654_435_761) >> 8) as f32 / 16_777_216.0)
+        .collect();
+    let mut nothing = 0.0;
+    for (name, before, first, line) in kinds {
+        let read = |n: usize| {
+            let steps = format!("{line}\n").repeat(n);
+            let head = "fn bounds(h: Here) -> vec2f {\nvar a = field(ONE, h);\n";
+            let text = format!("{before}{head}{first}\n{steps}return vec2f(a);\n}}");
+            Rule::read(&text, &["one".into()])
+        };
+        let [none, one] = [0, 1].map(|n| read(n).unwrap().work);
+        for share in [0, 16, 8, 4, 2, 1] {
+            let n = match share {
+                0 => 0,
+                _ => ((MOST_WORK / share - none) / (one - none)) as usize,
             };
-            gpu.add_rule(rule, &[one], up.clone()).expect("the rule");
-        }
-        let mut each = Vec::new();
-        for f in 0..12 {
-            gpu.show_plane(f).expect("few planes");
-            gpu.wait_idle();
-            let t = std::time::Instant::now();
-            gpu.add_frame(&mut merge, &refs, &var, Some(&[0.41]));
-            gpu.wait_idle();
-            each.push(t.elapsed().as_secs_f64() * 1e3);
-        }
-        each.sort_by(f64::total_cmp);
-        let ms = each[each.len() / 2];
-        if rule.is_none() {
-            first = ms;
-        }
-        println!(
-            "{name:<22} {n:>5} lines {work:>5} steps: {ms:>8.1} ms a plane, {:.2} of no rule",
-            ms / first
-        );
-        if let Some(report) = gpu.profile_report() {
-            println!("{report}");
+            let rule = read(n).unwrap();
+            let one = Handed {
+                place: [0, 0, 2 * w as u32, 2 * h as u32],
+                values: values.clone(),
+            };
+            let mut merge = BandMerge::new(w, h, sites, MergeConfig::default());
+            let mut gpu = GpuFold::new(&merge).expect("GPU fold");
+            gpu.add_rule(&rule, &[one], up.clone()).expect("the rule");
+            // The least of many: another program's work on the card only adds.
+            let mut took = f64::INFINITY;
+            for f in 0..40 {
+                gpu.show_plane(f).expect("a quick rule");
+                gpu.add_frame(&mut merge, &refs, &var, Some(&[0.41]));
+                took = took.min(gpu.rule_seconds());
+            }
+            if share == 0 {
+                nothing = took;
+                continue;
+            }
+            let samples = (w * h * sites) as f64;
+            let rate = (took - nothing).max(0.0) / samples / rule.work as f64;
+            println!(
+                "{name:<18} {n:>5} lines {:>5} steps: {:>6.2} ms a plane, {rate:.1e} s a step",
+                rule.work,
+                took * 1e3
+            );
+            if took > 0.02 {
+                println!("{name:<18} no further");
+                break;
+            }
         }
     }
 }

@@ -58,6 +58,16 @@ def refusal(said):
     return said
 
 
+def marks_of_light(given, whole):
+    """What a finished place, and a file made of it, must say of the merge that was handed in: a list of words. `given` is a
+    merge, which knows its rule, or an array, which knows nothing; `whole` is True where it is the whole render's own merge."""
+    mark = getattr(given, 'rule', None)
+    if mark:
+        placebo = f', a placebo {mark["placebo"]} planes on' if mark['placebo'] is not None else ''
+        return [f'a merge by a rule, {" and ".join(mark["functions"])} {mark["sha256"][:12]}{placebo}', *mark['marks']]
+    return [] if whole else ['a merge handed in', 'not timed', 'not cleared']
+
+
 def told(mark):
     """The mark of a rule in words, a list of lines; empty without one."""
     if not mark:

@@ -34,7 +34,7 @@ fn the_rule_of_the_design_is_taken_as_it_is_written_there() {
     let rule = Rule::read(NEAR, &near()).expect("the design's own example");
     assert_eq!(rule.functions, ["bounds"]);
     assert!(rule.reads_plane);
-    assert!((5..60).contains(&rule.work), "{} steps", rule.work);
+    assert!((64..120).contains(&rule.work), "{} steps", rule.work);
     // Words of its own, with a table, a branch and a helper; the plane read by way of
     // a copy; no array; a comment in a comment.
     let own = "/* a /* nested */ note */
@@ -105,6 +105,16 @@ fn a_wrong_text_is_refused_with_its_line() {
         1,
         "not built yet",
     );
+}
+
+#[test]
+fn a_struct_of_its_own_is_not_asked_for_the_plane() {
+    let own = "struct Mine { plane: f32, x: f32, y: f32, size: f32 }\n";
+    let text = format!(
+        "{own}{}",
+        inside("let m = Mine(h.x, 2.0, 3.0, 4.0); if m.plane > 3.0 { return vec2f(0.0); }")
+    );
+    assert!(!Rule::read(&text, &[]).expect("its own words").reads_plane);
 }
 
 #[test]
@@ -242,6 +252,152 @@ fn every_rule_ends_and_asks_for_no_more_than_the_most() {
         0,
         "bytes at most",
     );
+}
+
+/// A review's rule, to the letter: it held the card until Windows reset the graphics
+/// driver. It is only read here, and nothing dear is ever run to see what it does.
+const LOST_THE_CARD: &str = "alias A = array<f32, 1024>;
+fn bounds(h: Here) -> vec2f {
+let k = u32(h.x) % 1024u; var s = h.y;
+var t0: A; t0[k] = s; s += t0[(k + 7u) % 1024u];
+var t1: A; t1[k] = s; s += t1[(k + 7u) % 1024u];
+var t2: A; t2[k] = s; s += t2[(k + 7u) % 1024u];
+var t3: A; t3[k] = s; s += t3[(k + 7u) % 1024u];
+var t4: A; t4[k] = s; s += t4[(k + 7u) % 1024u];
+var t5: A; t5[k] = s; s += t5[(k + 7u) % 1024u];
+var t6: A; t6[k] = s; s += t6[(k + 7u) % 1024u];
+var t7: A; t7[k] = s; s += t7[(k + 7u) % 1024u];
+if s > 1e9 { return vec2f(0.0); }
+return vec2f(1.0);
+}
+";
+
+#[test]
+fn the_variables_of_a_rule_have_few_bytes_in_any_shape() {
+    refused(LOST_THE_CARD, &[], 1, "256 bytes at most");
+    // The same with tables that are each small enough: the sum is not.
+    let small = LOST_THE_CARD.replace("1024", "64");
+    refused(&small, &[], 2, "more than 1024 bytes");
+    // In a struct, and spread over helpers that each have little.
+    let whole = "struct S { a: array<f32, 64>, b: array<f32, 64>, c: array<f32, 64>, d: vec4f,\n\
+                 e: array<f32, 64> }\n";
+    let text = format!("{whole}{}", inside("var s: S; s.a[1] = h.x;"));
+    refused(&text, &[], 3, "more than 1024 bytes");
+    let mut spread = String::new();
+    for i in 0..5 {
+        spread += &format!(
+            "fn f{i}(x: f32) -> f32 {{ var t: array<f32, 60>; t[1] = x; return t[2]; }}\n"
+        );
+    }
+    let all = "let y = f0(h.x) + f1(h.x) + f2(h.x) + f3(h.x)";
+    refused(
+        &format!("{spread}{}", inside(&format!("{all} + f4(h.x);"))),
+        &[],
+        5,
+        "more than 1024",
+    );
+    let four = spread.lines().take(4).collect::<Vec<_>>().join("\n");
+    assert!(Rule::read(&format!("{four}\n{}", inside(&format!("{all};"))), &[]).is_ok());
+}
+
+/// A table of nothing is written out by the compiler while it reads: its length is
+/// looked at before.
+#[test]
+fn the_length_of_a_table_is_read_before_the_compiler_reads_it() {
+    let most = "256 bytes at most";
+    for (length, why) in [
+        ("100000000", most),
+        ("4294967295u", most),
+        ("65", most),
+        ("99999999999999999999", "as a number"),
+        ("0x5F5E100", "as a number"),
+        ("100000 * 1000", "as a number"),
+        ("N", "as a number"),
+    ] {
+        let began = std::time::Instant::now();
+        let text = format!(
+            "const N = 100000000;\n{}",
+            inside(&format!("let a = -array<f32, {length}>();"))
+        );
+        if length == "100000 * 1000" {
+            refused(&text, &[], 3, most);
+        } else {
+            refused(&text, &[], 3, why);
+        }
+        refused(
+            &format!("alias A = array<vec2f, {length}>;\n{}", inside("")),
+            &[],
+            1,
+            "",
+        );
+        // 0.39 GB took far longer than this, and nothing here is that large.
+        assert!(began.elapsed().as_secs() < 5, "{length}");
+    }
+    // Not in one another either, by any name.
+    for inner in ["array<f32, 64>", "A", "S"] {
+        let text = format!(
+            "alias A = array<f32, 64>;\nstruct S {{ a: f32 }}\n{}",
+            inside(&format!("var a: array<{inner}, 64>;"))
+        );
+        refused(&text, &[], 4, "holds numbers");
+    }
+    // Nor structs in structs: thirty lines of these would be 2^30 numbers.
+    let mut nest = String::from("struct S0 { a: f32, b: array<vec2f, 8>, c: mat2x2f, }\n");
+    assert!(Rule::read(&format!("{nest}{}", inside("var s: S0; s.a = h.x;")), &[]).is_ok());
+    for i in 1..30 {
+        nest += &format!("struct S{i} {{ a: S{0}, b: S{0} }}\n", i - 1);
+    }
+    let text = format!("{nest}{}", inside("let a = -S29();"));
+    refused(&text, &[], 2, "no other struct");
+    refused(
+        &format!("alias F = f32; struct S {{ a: F }}\n{}", inside("")),
+        &[],
+        1,
+        "by its own",
+    );
+    for name in ["mat9", "vec3i", "f32", "arrays"] {
+        let text = format!("struct {name} {{ a: f32 }}\n{}", inside(""));
+        refused(&text, &[], 1, "");
+    }
+    for right in ["f32, 8", "vec4<f32>, 8u", "vec2f,8", "bool , 3"] {
+        let text = inside(&format!("var a: array<{right}>;"));
+        assert!(Rule::read(&text, &[]).is_ok(), "{right}");
+    }
+}
+
+/// The dear rule's smaller kin: a table is as many steps as it has numbers, through the
+/// thread's own memory, each time it is read.
+#[test]
+fn a_table_counts_with_all_its_numbers_each_time() {
+    let table = |name: &str, n: usize| {
+        let numbers: Vec<_> = (0..n).map(|i| format!("{i}.5")).collect();
+        format!("const {name} = array<f32, {n}>({});\n", numbers.join(", "))
+    };
+    let read = |tables: usize, n: usize, times: usize| {
+        let all: String = (0..tables).map(|t| table(&format!("T{t}"), n)).collect();
+        let reads: String = (0..tables * times)
+            .map(|i| format!("a += T{}[(i + {i}) % {n}];\n", i % tables))
+            .collect();
+        format!(
+            "{all}{}",
+            inside(&format!("let i = i32(h.x); var a = 0.0;\n{reads}"))
+        )
+    };
+    let work = |text: &str| Rule::read(text, &[]).unwrap().work;
+    let (one, two) = (work(&read(1, 64, 1)), work(&read(1, 64, 2)));
+    assert!(two - one >= 5 * 64, "{one} {two}");
+    refused(&read(8, 64, 2), &[], 0, "are the most");
+    // A table moved as a whole counts whole too.
+    let moved = "var a: array<f32, 32>; var b: array<f32, 32>;\n";
+    let [none, some] = [0, 10].map(|n| {
+        let text = format!("{moved}{}", "a = b; b = a;\n".repeat(n));
+        work(&inside(&text))
+    });
+    assert!(some - none >= 10 * 2 * 2 * 32, "{none} {some}");
+}
+
+#[test]
+fn a_text_as_long_as_it_likes_is_refused_and_not_the_end() {
     refused(&"// \n".repeat(20_000), &[], 0, "are the most");
     // Deeper than the compiler goes: a refusal, not the end of the program.
     let nest = format!("let a = {}1.0{};", "(".repeat(5000), ")".repeat(5000));

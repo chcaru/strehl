@@ -9,6 +9,7 @@ import os
 import pathlib
 import sys
 import tempfile
+import tomllib
 import unittest
 
 import numpy as np
@@ -173,6 +174,51 @@ class Rules(unittest.TestCase):
         self.assertGreater((a.written_by == 2).mean(), (bench.fold(self.w, HAZE).written_by == 2).mean())
         with self.assertRaisesRegex(bench.NotTold, 'by a rule'):
             a.clamped_to
+
+    def test_the_mark_goes_on_through_finish_and_develop_to_the_file(self):
+        from bench import small
+        w, folder = self.w, pathlib.Path(self.temp.name, 'photograph')
+        wide, high = w._size if w.turn % 2 == 0 else w._size[::-1]
+        ramp = np.linspace(.02, .6, wide, dtype=np.float32) * np.linspace(.5, 1, high, dtype=np.float32)[:, None]
+        master = small.write(folder / 'master.tiff', np.repeat(ramp[..., None], 3, 2), turn=w.turn)
+        S = bench.stack(master)
+        S.turn = w.turn
+        a = bench.fold(w, w.recipe, rule=NEAR, fields={'near': self.near})
+        rule = [f'a merge by a rule, bounds {a.rule["sha256"][:12]}', 'not timed', 'not cleared']
+        handed = ['a merge handed in', 'not timed', 'not cleared']
+        out = pathlib.Path(self.temp.name, 'files')
+
+        def beside(p):
+            file = pathlib.Path(p.file)
+            note = file.with_name(file.name + '.made.toml')
+            if not note.is_file():
+                return None
+            said = tomllib.loads(note.read_text('utf-8'))
+            self.assertEqual(said['picture_sha256'], bench._sha(file.read_bytes()))
+            return said
+        ruled, bare, own = bench.finish(w, light=a), bench.finish(w, light=a.light), bench.finish(w, light=w.whole)
+        self.assertEqual((ruled.marks, bare.marks, own.marks), (rule, handed, []))
+        for name, f, marks in (('rule', ruled, rule), ('bare', bare, handed), ('own', own, None)):
+            for end in ('.png', '.tiff'):
+                p = bench.develop(f, like=S, out=out / (name + end))
+                said = beside(p)
+                self.assertEqual(said and said['handed'], marks)
+                self.assertEqual('its light: ' in p.said, marks is not None)
+        # By way of a function that calls it, and of a picture that was made before.
+        def mine(p, f=ruled):
+            return f(p) * np.float32(1.01)
+        first = bench.develop(mine, like=S)
+        first.whole()
+        again = bench.develop(mine, like=S)
+        again.whole()
+        self.assertIn(rule[0], again.said)
+        file, _ = again.finished()
+        self.assertEqual(tomllib.loads(file.with_name(file.name + '.made.toml').read_text('utf-8'))['handed'], rule)
+        # What the master's own record says goes on too, and neither hides the other.
+        master.with_name('master.tiff.made.toml').write_text('marks = ["NOT TIMED"]\nowed = []\n', 'utf-8')
+        said = beside(bench.develop(mine, like=S, out=out / 'both.png', settings={'exposure': .2}))
+        self.assertEqual(said['handed'], rule)
+        self.assertIn('NOT TIMED', said['marks'])            # beside it the engine's own word on a master that was changed
 
 
 if __name__ == '__main__':

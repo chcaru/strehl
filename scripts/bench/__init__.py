@@ -693,7 +693,8 @@ def fold(w, recipe=None, *, without=None, rule=None, fields=None, placebo=None, 
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
         finish(w, recipe), or it needs a whole render. The refusal says which. Nor carry a merge by a rule on to
-        the finished picture. A rule only moves the clamp: how the planes are weighed it cannot change.
+        the finished picture: finish(w, light=d) does, and each file that develop makes of that names the rule. A
+        rule only moves the clamp: how the planes are weighed it cannot change.
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.

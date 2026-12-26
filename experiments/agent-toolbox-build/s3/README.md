@@ -49,9 +49,11 @@ the engine's lines. Refused, each with the line of the caller's own file: what d
 function of another form than `bounds`; a function that nobody calls (a mistyped name); an array that is
 named and not handed in, or handed in and not read; `@`, a variable outside a function, a barrier; a
 name that the engine's own lines use, for WGSL lets a text give `max` another meaning; a loop; `fma`; a
-table over 4 KB; more than 4000 steps at a pixel. It cannot call itself: WGSL forbids that. So every
-rule ends (DERIVED). `field` keeps its index inside the array, and every other index is checked by the
-compiler's own means.
+table over 256 bytes, or variables over 1024 bytes together; a table whose length is not a written
+number; a struct in a struct; more than 4000 steps at a pixel. It cannot call itself: WGSL forbids that.
+So every rule ends (DERIVED). How long it may take is another matter, see "How long a rule may hold the
+card". `field` keeps its index inside the array, and every other index is checked by the compiler's own
+means.
 
 The processor does not run a rule and says so. It cannot run WGSL, and a second version written by hand
 would be a second text that nobody checks. A card that is lost stops the fold; it is never folded
@@ -128,12 +130,9 @@ the plane's own texture (`pits.py`, 48 px round each place, MEASURED).
 - With `bounds`: 192 bytes of the card's memory for each 2 x 2 pixels kept: 0.17 GB on the scarab, 0.32
   GB on the beetle, 0.52 GB on the dragonfly. Each array: 4 bytes a pixel, 14 to 43 MB, sent once
   (DERIVED).
-- On the card, a rule at the cap of 4000 steps a pixel took at the worst 3.2 times the time that a plane
-  takes without one: 142 reads that each go to another far place. Products, powers and divisions up to
-  the cap: 1.0 to 1.5 times. The design's own example: 1.0 to 1.2 (MEASURED twice by
-  `what_the_most_work_costs`, medians of 12 planes of 1296 x 1296 x 12 sites, on one card, on a PC at
-  work). A ratio, not a timing. An earlier form of that test read one place again and again and showed
-  only 1.6 for the reads: the arrays must hold uneven numbers.
+- On the card: see "How long a rule may hold the card". The first form of this record gave ratios of a
+  plane's time at the cap (3.2 at the worst, by 142 reads). They were right for the rules that were
+  tried, and said nothing of tables, which were not.
 
 ### No rule: the same bytes
 
@@ -172,11 +171,12 @@ changes no line of it.
 | `test-bench-finish`, `-m1`, `-measure`, `-lost`, `test-shelf` | 10, 40, 27, 17 and 64 passed; one of each of the first two skipped |
 | `test-bench-p1` | 47 passed, 1 failed: `test_the_renderer_keeps_the_same_queue` |
 
-MEASURED. The one failure waits up to 30 seconds for a watcher, on a PC that was full of builds. Alone
-it passed 4 of 4 times, and nothing that it tests was changed in this step. So the busy PC is the likely
-cause (ARGUED). Not run: the tools that fill the card or time it (`room`, `screen-census`, `timing`),
-and what needs a capture folder. The two new refusals at the door (a name of the text's own in an
-array's place, a place past the largest number) were each seen to fail with the check taken out.
+MEASURED. The one failure was put down to the busy PC in the first form of this record. That was half of
+it. The renderer's watcher asked every program of the PC for its parent before it asked when the program
+began: 13 s for some 520 programs, 2 s the other way round (MEASURED). It is mended since, and the test
+takes 11 to 13 s of its 30. Not run: the tools that fill the card or time it (`room`, `screen-census`,
+`timing`), and what needs a capture folder. The two new refusals at the door (a name of the text's own
+in an array's place, a place past the largest number) were each seen to fail with the check taken out.
 
 ### Words of the design that S3 changes
 
@@ -192,3 +192,91 @@ array's place, a place past the largest number) were each seen to fail with the 
 
 `vote`, `give`, `share`; `planes`, `weights` and `sum` handed in; a rule through `finish`; `why` and
 `clamped_to` of a merge by a rule; whole stacks.
+
+## How long a rule may hold the card
+
+The reviewer of slice 1 sent a rule through the door that held the card until Windows reset the graphics
+driver. A reset ends every program's work on the card. The rule had eight tables of 4 KB in one
+function, and the door had counted them as 120 steps. Two things were wrong. The count: an index that is
+worked out sends the whole table through a thread's own memory, and the door took it for one step. And
+the thought: a count of steps bounds the work, not the time. From four such tables to eight the time
+rose some 45 times (the reviewer's figures), so no count of that kind would have told.
+
+**What is there now, in this order.**
+
+1. *A cap on all local bytes together.* One table has 256 bytes at the most, and all variables of all
+   functions 1024, structs and helpers counted with them, called or not. So no rule comes near the 32 KB
+   at which the time was seen to jump. The reviewer's text, to the letter, is refused by its bytes, and
+   so is the same text with tables of 64 numbers (`rule-tests.rs`; they are read there and never run).
+   The count of steps was mended too: a table counts with all its numbers each time it is read, four
+   times over for the thread's own memory, and a read of a handed-in array counts 64. The most is 4000
+   as before.
+2. *A trial before any plane is read* (`tried` in `rule-fold.rs`). The text is asked about some 1000
+   samples at the top, in the middle and at the bottom of the grid, then about four times as many, but
+   only as long as the last took under 0.06 s. Of up to six tries at a place the least counts, for
+   another program's work only adds. If the rate means more than 4 s for one plane, or one try takes
+   0.25 s, the rule is refused.
+3. *The plane in strips.* The kernel that runs the text is cut into pieces of whole rows, each sent by
+   itself, waited for and timed (`Hold`). The first has 65,536 samples. The next is twice as large only
+   where the last took under 0.06 s, and an eighth where one took 0.25 s or more. Three slow ones in a
+   row, or more than 4 s for one plane, and the fold ends with a message. One slow piece does not end
+   it: another program may have had the card. The place that a sample is told of is the same to the bit
+   (test).
+
+**Why that is enough** (DERIVED, from the numbers below and the reviewer's run). Windows waits 2 s. The
+slowest that was seen is the reviewer's rule, some 4e-10 s for each number that went through a thread's
+own memory. At that rate the first tile of the trial takes under 2 ms at the most steps, the first piece
+0.1 s, and the largest piece there can be 0.8 s even if no clock were read. With the clock no piece is
+over 0.26 s (test, over six rates and four rules). A branch that is dear only on some planes or at some
+pixels can pass the trial. It is counted in full by part 1, and part 3 is timed on every plane.
+
+What that does not promise. A text 20 times slower for each step than the slowest seen would hold the
+card for 2 s in its first piece. The trial would refuse it, unless it is so slow only at places that the
+trial did not ask about. The clock is the program's own, so the time that other programs hold the card
+is in it: on a very busy card a good rule can be refused, and the message says how long it took.
+
+**The length of a table is read before the compiler reads it.** `-array<f32, 100000000>()` was refused
+only after the compiler had written it out in 0.39 GB. Now the words are looked at first: a table holds
+plain numbers or vectors, its length is a number that is written out, and a struct holds no other
+struct, for thirty lines of those would be 2^30 numbers.
+
+**What it costs.** A merge by a rule waits for the card several times a plane. It is untimed as before.
+A merge without a rule goes the old way: one test of an empty option for each frame (DERIVED).
+
+**What a step takes, at small sizes** (`what_a_step_costs`, 786,432 samples a plane, from a sixteenth of
+the most steps upwards and no further once a plane takes 0.02 s; the least of 40 planes on a PC at work,
+MEASURED):
+
+| What the text does | Milliseconds a plane, from a sixteenth of the most steps to the most |
+| --- | --- |
+| Products and sums | 2.3, 2.5, 2.4, 4.5, 4.3 |
+| Powers | 6.1, 3.8, 4.3, 4.2, 3.9 |
+| Divisions | 3.9, 4.1, 4.6, 4.2, 4.2 |
+| Reads of an array, each far from the last | 4.1, 2.7, 2.8, 2.7, 2.9 |
+| A table of 64 numbers | 2.5, 2.4, 2.3, 2.9, 2.5 |
+| A variable of 32 numbers, written and read | 2.5, 2.6, 3.0, 3.4, 4.0 |
+
+Most of each figure is the sending and the waiting, some 2.3 to 4 ms. Even with that counted in, at the
+most steps no kind of step took over 1.5e-12 s. So a rule of the most steps needs about 0.12 s for a
+plane of the largest window that was kept, 1296 x 1296 samples of twelve sites, and no piece of it over
+5 ms (DERIVED). None of the rules that the door now lets in comes near a limit here: the clock is there
+for what nobody thought of.
+
+The refusals are seen on the card with the limits taken down to nothing, so that the lightest rule comes
+under them (`a_rule_that_holds_the_card_is_stopped`): the trial refuses it and leaves a fold without a
+rule, and a fold that has begun says why in `show_plane`, `rule_did` and the finish. The card was never
+made slow on purpose.
+
+### The mark goes on to the file
+
+A light that a rule had made went through `finish` and `develop` to a file, and nothing beside the file
+said so. Now `finish(w, light=a)` takes the merge itself, which knows its rule. Its `.marks` are then
+the rule's name and hash, "not timed" and "not cleared", and with a placebo that it is one. A bare array
+cannot say how it was made: "a merge handed in, not timed, not cleared". Where the merge is the whole
+render's own to the bit there is no mark. `develop` writes them in `<file>.made.toml`, line `handed`,
+for every kind of file, and also where a function of the caller's own calls the finished place. What the
+master's own record said used to be lost on this way too; it now goes along (tests:
+`test-bench-finish.py`, and from a fold with a rule to the file in `test-bench-rule.py`).
+
+Not covered: a caller who copies the pixels of `.light` into a function by hand. Such a picture says
+"own code, not declared" and no more.

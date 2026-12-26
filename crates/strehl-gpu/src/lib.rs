@@ -739,6 +739,8 @@ pub struct GpuFold {
     /// Per accumulator, the sums the rule of relative evidence keeps apart
     /// (`fold.wgsl`'s `rel`; a stand-in without the rule).
     relative: Vec<wgpu::Buffer>,
+    /// How long a rule may hold the card: one is tried and timed ([`Self::add_rule`]).
+    rule_limits: rule_fold::Limits,
     /// A rule for one kept window, when one was given ([`Self::add_rule`]).
     rules: Option<rule_fold::Rules>,
     pub adapter: String,
@@ -1930,6 +1932,7 @@ impl GpuFold {
             glint,
             glint_plan: None,
             relative: vec![relative],
+            rule_limits: Default::default(),
             rules: None,
             adapter: adapter_name,
             decorated_results,
@@ -2182,6 +2185,20 @@ impl GpuFold {
         rec: Recorder,
         after: impl FnOnce(&mut wgpu::CommandEncoder, &Self),
     ) -> wgpu::SubmissionIndex {
+        if self.rules.is_some() && rec.calls.iter().any(|c| c.0.runs_a_rule()) {
+            return self.submit_a_rule(rec, after);
+        }
+        self.submit_part(rec, true, after)
+    }
+
+    /// [`Self::submit_with`] in one command buffer; `last` where no other part of the
+    /// same frame follows.
+    fn submit_part(
+        &mut self,
+        rec: Recorder,
+        last: bool,
+        after: impl FnOnce(&mut wgpu::CommandEncoder, &Self),
+    ) -> wgpu::SubmissionIndex {
         assert!(rec.calls.len() <= MAX_CALLS, "too many dispatches");
         let slot = self.frame % self.params.len();
         let mut bytes = vec![0u8; self.param_stride as usize * rec.calls.len()];
@@ -2259,10 +2276,11 @@ impl GpuFold {
         // next frame may then overwrite the work arena's words.
         let support_copy = match self.support.as_mut() {
             Some(support)
-                if rec
-                    .calls
-                    .iter()
-                    .any(|(k, p, _)| *k == Kernel::Accum && p.e[1] != 0) =>
+                if last
+                    && rec
+                        .calls
+                        .iter()
+                        .any(|(k, p, _)| *k == Kernel::Accum && p.e[1] != 0) =>
             {
                 let bytes = (self.layout.sizes.len() * SUPPORT_WORDS * 4) as u64;
                 let device = &self.device;
@@ -2335,7 +2353,7 @@ impl GpuFold {
             // Errors (a lost device) surface at the fold's next wait.
             let _ = lost::wait(&self.device, None, "GPU fold wait");
         }
-        self.frame += 1;
+        self.frame += usize::from(last);
         index
     }
 
@@ -4592,6 +4610,7 @@ impl GpuFold {
     /// default route: soft-power with the mean fallback and an input-range
     /// hull or none, which is what the fold itself requires.
     pub fn finish_planes(&mut self, plan: &FinishPlan) -> Result<Vec<Vec<f32>>, String> {
+        self.rule_stopped()?;
         let l = &self.layout;
         let nl = l.sizes.len();
         if plan.blends.len() != nl {

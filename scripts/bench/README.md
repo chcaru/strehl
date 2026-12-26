@@ -185,21 +185,30 @@ b = fold(w, w.recipe | haze, rule=pit, fields={'near': near}, placebo=24)
 print(a)                                             # its mark: whose text, which arrays, how much it did
 ```
 
-`bounds` is the one function that is built. It is asked once for every plane at every pixel and says by whose
-values the last clamp goes: 0.5 or more is a yes, less is a no, and so is what is no number. Where it lets no plane, the
-clamp goes by all, as without a rule; so no value ever leaves what the planes hold there. `h.plane`, `h.x`, `h.y`
-and `h.size` are all plain numbers (`f32`); `h.size` is 0 for `bounds`. `field(NEAR, h)` reads the array `near` at the pixel
-of `h`; to read beside it, change a copy: `var g = h; g.x += 3.0;`. Helpers, tables of up to 4 KB, `if` and `switch` are
-fine. Loops, `fma`, and anything that would be kept from one pixel to the next are refused, and so is a text that asks
-for more than 4000 steps a pixel: work that out in numpy and hand it in. A wrong text is refused with its line before
-any plane is read. The worst that a stranger's rule can do is a bad picture of this one window, and time on the card.
+`bounds` is the one function that is built. It is asked once for every plane at every pixel and says by whose values the last
+clamp goes: 0.5 or more is a yes, less is a no, and so is what is no number. Where it lets no plane, the clamp goes by all, as
+without a rule; so no value ever leaves what the planes hold there. `h.plane`, `h.x`, `h.y` and `h.size` are all plain numbers
+(`f32`); `h.size` is 0 for `bounds`. `field(NEAR, h)` reads the array `near` at the pixel of `h`; to read beside it, change a
+copy: `var g = h; g.x += 3.0;`. Helpers, tables of up to 64 numbers, `if` and `switch` are fine. Loops, `fma`, and anything
+that would be kept from one pixel to the next are refused, and so is a text that asks for more than 4000 steps a pixel: work
+that out in numpy and hand it in. A read of an array counts 64 steps, and a table counts with all its numbers each time it is
+read. A table's length is written as a number, all variables together have 1024 bytes at the most, and a struct holds no other
+struct. A wrong text is refused with its line before any plane is read.
+
+Windows resets the graphics driver when one piece of work holds the card for two seconds, and ends every program's work on it,
+a person's render too. So your text is first tried on a few rows, and refused if a plane would take more than 4 s at that
+rate. Then it is sent in small pieces, each waited for, and the next is larger only where the last was quick. Three slow ones
+in a row, or more than 4 s for one plane, and the merge stops and says so. The worst that a stranger's rule can do is a bad
+picture of this one window, and time on the card.
 
 **Hold a rule against its placebo.** With `placebo=24` the same text and the same arrays are asked about the plane 24 kept
 planes further on. At every pixel it lets as many planes as the rule itself, only the wrong ones. What it mends as well as
 the rule does is not the rule's doing.
 
-A merge by a rule is *not timed* and *not cleared*, and says so. It is for one photograph, and it is not carried on to
-the finished picture yet. The processor does not run it.
+A merge by a rule is *not timed* and *not cleared*, and says so. It is for one photograph. The processor does not run it.
+`finish(w, light=a)` carries it on to the finished picture: give it the merge, not its `.light`. Then `.marks` names the rule,
+and every file that `develop` makes of it has a record beside it, `<file>.made.toml`, whose line `handed` says the same. Of a
+bare array nobody knows how it was made, so it is marked "a merge handed in, not timed, not cleared".
 
 **Measures**, each beside the same figure of the merge before your change. None says that a picture is good:
 

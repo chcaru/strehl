@@ -56,6 +56,149 @@ pub(super) struct Rules {
     /// The number of the plane folded next.
     shown: Option<f32>,
     frames: u32,
+    hold: Hold,
+}
+
+/// From how many seconds on a piece of the text is slow, and the most for one plane.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Limits {
+    pub slow: f64,
+    pub plane: f64,
+}
+
+impl Default for Limits {
+    fn default() -> Self {
+        Self {
+            slow: 0.25,
+            plane: 4.0,
+        }
+    }
+}
+
+/// How long the caller's text may hold the card.
+///
+/// Windows resets the graphics driver, and ends every program's work on the card, when
+/// one piece of work holds it for two seconds. The steps that `rule` counts are no time:
+/// a step that goes through a thread's own memory was seen to take 400 times as long as
+/// one that adds two numbers. So the kernel that runs the caller's text is cut into
+/// pieces of whole rows. Each is sent by itself and waited for, and a piece is larger
+/// than the one before only where that one was quick.
+struct Hold {
+    /// Samples in the next piece, and at most.
+    next: usize,
+    most: usize,
+    limits: Limits,
+    /// The slow pieces up to now without a quick one between, and this plane's seconds.
+    slow_ones: u32,
+    plane: f64,
+    /// Why no more of the text is run.
+    stopped: Option<String>,
+}
+
+impl Hold {
+    /// Samples of the first piece. At the most work, all of it in a thread's own memory
+    /// at the slowest rate seen (4e-10 s a number), it takes 0.1 s.
+    const FIRST: usize = 1 << 16;
+    /// Samples times steps in one piece at most: 0.8 s at that rate.
+    const MOST: u64 = 2_000_000_000;
+    const SLOW_ONES: u32 = 3;
+
+    fn of(work: u64, limits: Limits) -> Self {
+        let most = (Self::MOST / work.max(1)).min(1 << 30) as usize;
+        Self {
+            next: Self::FIRST.min(most),
+            most,
+            limits,
+            slow_ones: 0,
+            plane: 0.0,
+            stopped: None,
+        }
+    }
+
+    /// A piece of `samples` took `seconds`, on a card that others use too.
+    fn took(&mut self, samples: usize, seconds: f64) {
+        self.plane += seconds;
+        if seconds >= self.limits.slow {
+            self.slow_ones += 1;
+            self.next = (samples / 8).max(1);
+        } else {
+            self.slow_ones = 0;
+            if seconds < self.limits.slow / 4.0 {
+                self.next = (2 * samples).clamp(self.next, 2 * self.next).min(self.most);
+            }
+        }
+        if self.slow_ones >= Self::SLOW_ONES {
+            self.stopped = Some(format!(
+                "the rule holds the card too long: {samples} samples took {seconds:.2} s, after two \
+                 larger pieces that were slow too. Work it out in the array that you hand in"
+            ));
+        } else if self.plane > self.limits.plane {
+            self.stopped = Some(format!(
+                "the rule holds the card too long: over {:.0} s for one plane. Work it out in the \
+                 array that you hand in",
+                self.limits.plane
+            ));
+        }
+    }
+}
+
+/// The trial before the first plane, on a few rows here and there: seconds of `rows` rows,
+/// of which a plane has `of`, at three places. Another program's work only adds, so of up
+/// to six tries the least counts; a dear place is one of the three, and the greatest
+/// counts. It begins with some 1000 samples and takes four times as many only after quick
+/// ones, to the whole at most. Gives the seconds for the whole.
+fn tried(
+    width: usize,
+    of: usize,
+    limits: Limits,
+    mut ask: impl FnMut(usize, usize) -> Result<f64, String>,
+) -> Result<f64, String> {
+    let mut rows = 1024usize.div_ceil(width).min(of);
+    loop {
+        let mut longest = 0.0f64;
+        for place in 0..3 {
+            let row = (of - rows) * place / 2;
+            let mut least = ask(row, rows)?;
+            for _ in 0..5 {
+                if (limits.slow / 16.0..limits.slow).contains(&least) {
+                    least = least.min(ask(row, rows)?);
+                }
+            }
+            longest = longest.max(least);
+            if longest >= limits.slow {
+                return Err(format!(
+                    "the rule holds the card too long: on a trial {} samples took {longest:.2} s. Work \
+                     it out in the array that you hand in",
+                    rows * width
+                ));
+            }
+        }
+        if rows == of || longest >= limits.slow / 4.0 {
+            return Ok(longest * of as f64 / rows as f64);
+        }
+        rows = (4 * rows).min(of);
+    }
+}
+
+/// `n` samples from row `row` on of a kernel that runs the caller's text. The numbers of
+/// `upright` are halves and the rows whole, so the place told is the same to the bit.
+fn piece(whole: &Params, row: usize, n: usize) -> Params {
+    let off = row as u32 * whole.b[0];
+    let mut p = *whole;
+    for at in &mut p.a[..3] {
+        *at += off;
+    }
+    p.a[3] = n as u32;
+    p.f[0] += p.f[2] * row as f32;
+    p.g[0] += p.g[2] * row as f32;
+    p
+}
+
+impl Kernel {
+    /// Whether it runs the caller's text.
+    pub(super) fn runs_a_rule(self) -> bool {
+        self == Kernel::RuleHull
+    }
 }
 
 impl Rules {
@@ -300,9 +443,60 @@ impl GpuFold {
             fields_at,
             shown: None,
             frames: 0,
+            hold: Hold::of(rule.work, self.rule_limits),
         });
         self.rebind();
+        // The trial writes only what the first plane finds emptied or writes anew itself.
         self.pending_reset.fill(true);
+        if let Err(why) = self.try_the_rule() {
+            self.rules = None;
+            return Err(why);
+        }
+        Ok(())
+    }
+
+    /// The caller's text on a few rows of every kernel that runs it, before any plane is
+    /// in: refused where a whole plane would take too long at that rate.
+    fn try_the_rule(&mut self) -> Result<(), String> {
+        let mut rec = Recorder { calls: Vec::new() };
+        let rules = self.rules.as_mut().ok_or("a rule")?;
+        // Counted under a tag that no plane has.
+        (rules.shown, rules.frames) = (Some(0.0), CLAMPED - 1);
+        let rules = self.rules.as_ref().ok_or("a rule")?;
+        rules.hull(&mut rec, &self.layout, 0);
+        let mut plane = 0.0;
+        let limits = self.rule_limits;
+        // Every plane of sites is asked the same: one stands for all.
+        let alike = |a: &(Kernel, Params, u32), b: &(Kernel, Params, u32)| a.0 == b.0 && a.2 == b.2;
+        let mut done: Vec<((Kernel, Params, u32), f64)> = Vec::new();
+        for call in rec.calls {
+            let seconds = match done.iter().find(|d| alike(&d.0, &call)) {
+                Some(d) => d.1,
+                None => {
+                    let (k, whole, n) = call;
+                    let width = whole.b[0] as usize;
+                    tried(width, n as usize / width, limits, |row, rows| {
+                        let calls =
+                            vec![(k, piece(&whole, row, rows * width), (rows * width) as u32)];
+                        let began = std::time::Instant::now();
+                        let index = self.submit_part(Recorder { calls }, false, |_, _| {});
+                        lost::wait(&self.device, Some(index), "a rule's trial")?;
+                        Ok(began.elapsed().as_secs_f64())
+                    })?
+                }
+            };
+            done.push((call, seconds));
+            plane += seconds;
+        }
+        if plane > limits.plane {
+            return Err(format!(
+                "the rule holds the card too long: at the rate of a trial about {plane:.1} s for each \
+                 plane, and {} s are the most. Work it out in the array that you hand in",
+                limits.plane
+            ));
+        }
+        let rules = self.rules.as_mut().ok_or("a rule")?;
+        (rules.shown, rules.frames) = (None, 0);
         Ok(())
     }
 
@@ -344,21 +538,104 @@ impl GpuFold {
     /// The number under which the rule is shown the plane folded next. Nothing
     /// in a fold without a rule.
     pub fn show_plane(&mut self, number: usize) -> Result<(), String> {
+        self.rule_stopped()?;
         let Some(rules) = &mut self.rules else {
             return Ok(());
         };
+        rules.hold.plane = 0.0;
         if rules.shown.is_some() {
             rules.frames += 1;
         }
-        if rules.frames >= CLAMPED {
-            return Err(format!("a rule is counted over {CLAMPED} planes at most"));
+        if rules.frames >= CLAMPED - 1 {
+            return Err(format!(
+                "a rule is counted over {} planes at most",
+                CLAMPED - 1
+            ));
         }
         rules.shown = Some(number as f32);
         Ok(())
     }
 
+    /// Why the caller's text is no longer run: it held the card too long, or the card
+    /// is lost. The fold is of no use then.
+    pub(super) fn rule_stopped(&self) -> Result<(), String> {
+        let stopped = self.rules.as_ref().and_then(|r| r.hold.stopped.clone());
+        stopped.map_or(Ok(()), Err)
+    }
+
+    /// From how many seconds on a piece of a rule's work is slow, and the most for a plane,
+    /// for a test of what happens then: before [`Self::add_rule`] for its trial, after it
+    /// for the fold.
+    #[doc(hidden)]
+    pub fn limit_a_rule(&mut self, slow: f64, plane: f64) {
+        self.rule_limits = Limits { slow, plane };
+        if let Some(rules) = &mut self.rules {
+            rules.hold.limits = self.rule_limits;
+        }
+    }
+
+    /// Seconds that the caller's text took on the plane folded last, each piece's wait
+    /// among them.
+    #[doc(hidden)]
+    pub fn rule_seconds(&self) -> f64 {
+        self.rules.as_ref().map_or(0.0, |r| r.hold.plane)
+    }
+
+    /// `submit_with` for a frame that a rule is asked about: the caller's text in pieces
+    /// ([`Hold`]), and between them the engine's own work as it always is.
+    pub(super) fn submit_a_rule(
+        &mut self,
+        rec: Recorder,
+        after: impl FnOnce(&mut wgpu::CommandEncoder, &Self),
+    ) -> wgpu::SubmissionIndex {
+        let mut ours = Vec::new();
+        for (k, p, n) in rec.calls {
+            if !k.runs_a_rule() {
+                ours.push((k, p, n));
+                continue;
+            }
+            let calls = std::mem::take(&mut ours);
+            let before = self.submit_part(Recorder { calls }, false, |_, _| {});
+            if let Err(e) = self.ask(k, &p, n as usize, before)
+                && let Some(rules) = &mut self.rules
+            {
+                rules.hold.stopped.get_or_insert(e);
+            }
+        }
+        self.submit_part(Recorder { calls: ours }, true, after)
+    }
+
+    /// One kernel of the caller's text over `n` samples, once `before` is done.
+    fn ask(
+        &mut self,
+        k: Kernel,
+        whole: &Params,
+        n: usize,
+        before: wgpu::SubmissionIndex,
+    ) -> Result<(), String> {
+        self.rule_stopped()?;
+        lost::wait(&self.device, Some(before), "the fold before a rule")?;
+        let width = whole.b[0] as usize;
+        let mut row = 0;
+        while row * width < n {
+            let next = self.rules.as_ref().ok_or("a rule")?.hold.next;
+            let samples = (next / width).max(1) * width;
+            let samples = samples.min(n - row * width);
+            let calls = vec![(k, piece(whole, row, samples), samples as u32)];
+            let began = std::time::Instant::now();
+            let index = self.submit_part(Recorder { calls }, false, |_, _| {});
+            lost::wait(&self.device, Some(index), "a rule")?;
+            let hold = &mut self.rules.as_mut().ok_or("a rule")?.hold;
+            hold.took(samples, began.elapsed().as_secs_f64());
+            self.rule_stopped()?;
+            row += samples.div_ceil(width);
+        }
+        Ok(())
+    }
+
     /// What the rule did in this fold, after its finish. Waits for the device.
     pub fn rule_did(&mut self) -> Result<Option<Did>, String> {
+        self.rule_stopped()?;
         let Some(rules) = &self.rules else {
             return Ok(None);
         };
@@ -373,5 +650,136 @@ impl GpuFold {
             of: (self.layout.planes * self.layout.sizes[0].pixels()) as u64,
             planes: u64::from(planes),
         }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The time that `samples` samples of `work` steps take at `rate` seconds a step.
+    fn pieces(work: u64, rate: f64, samples: usize) -> (Vec<(usize, f64)>, Option<String>) {
+        let mut hold = Hold::of(work, Limits::default());
+        let (mut left, mut all) = (samples, Vec::new());
+        while left > 0 && hold.stopped.is_none() {
+            let n = hold.next.min(left);
+            let took = n as f64 * work as f64 * rate;
+            hold.took(n, took);
+            all.push((n, took));
+            left -= n;
+        }
+        (all, hold.stopped)
+    }
+
+    #[test]
+    fn no_piece_holds_the_card_for_long_at_any_rate() {
+        // A plane of twelve sites of 1296 x 1296, from an addition's rate on this card to
+        // 100 times the slowest seen.
+        let samples = 12 * 1296 * 1296;
+        let mut stopped = 0;
+        for work in [1, 40, 700, rule::MOST_WORK] {
+            for rate in [1e-12, 1e-11, 1e-10, 4e-10, 4e-9, 4e-8] {
+                let (all, why) = pieces(work, rate, samples);
+                let first = Hold::FIRST as f64 * work as f64 * rate;
+                let longest = all.iter().map(|p| p.1).fold(0.0, f64::max);
+                // Only a first piece can be slow by itself; every other follows a quick one.
+                assert!(
+                    longest <= first.max(Limits::default().slow),
+                    "{work} {rate}: {longest}"
+                );
+                if rate <= 4e-10 {
+                    assert!(longest < 0.26, "{work} {rate}: {longest}");
+                }
+                stopped += usize::from(why.is_some());
+                assert_eq!(
+                    why.is_none(),
+                    all.iter().map(|p| p.0).sum::<usize>() == samples
+                );
+                // A rule at an addition's rate is soon asked in few pieces.
+                assert!(rate > 1e-12 || all.len() < 60, "{work}: {}", all.len());
+            }
+        }
+        assert!(stopped > 3, "{stopped}");
+    }
+
+    /// A trial of a plane of 1296 x 1296 samples at a second for each `rate` samples; a dear
+    /// place costs `more` times that from row 500 on. The seconds told, and all it took.
+    fn trial(rate: f64, more: f64, busy: impl Fn(usize) -> f64) -> (Result<f64, String>, f64) {
+        let (mut all, mut n) = (0.0, 0);
+        let said = tried(1296, 1296, Limits::default(), |row, rows| {
+            let dear = (row + rows).saturating_sub(row.max(500)) as f64;
+            let took = 1296.0 / rate * (rows as f64 - dear + more * dear) + busy(n);
+            n += 1;
+            all += took;
+            Ok(took)
+        });
+        (said, all)
+    }
+
+    #[test]
+    fn a_trial_tells_a_dear_rule_from_a_busy_card() {
+        let samples = 1296.0 * 1296.0;
+        let quiet = |_| 0.0;
+        let (said, _) = trial(1e10, 1.0, quiet);
+        assert!((said.unwrap() / (samples / 1e10) - 1.0).abs() < 1e-6);
+        // Other work of 0.1 s before five tries of six, and a wait of 1 ms at each.
+        let (said, _) = trial(1e10, 1.0, |n| if n % 6 == 5 { 0.001 } else { 0.1 });
+        assert!(said.unwrap() < 0.01);
+        // The rate of the review's rule, 5000 numbers a sample at 4e-10 s: 3 s for one
+        // plane of sites, 40 for twelve. A place that is dear only in the lower half: seen.
+        for (more, least) in [(1.0, 3.0), (50.0, 100.0)] {
+            let (said, all) = trial(5e5, more, quiet);
+            assert!(said.is_err() || said.unwrap() > least);
+            assert!(all < 5.0, "{all}");
+        }
+        // Slower still: it ends with the first few rows.
+        assert!(trial(1e3, 1.0, quiet).0.unwrap_err().contains("on a trial"));
+    }
+
+    #[test]
+    fn three_slow_pieces_stop_a_rule_and_one_does_not() {
+        let mut hold = Hold::of(rule::MOST_WORK, Limits::default());
+        hold.took(1 << 16, 0.3);
+        assert_eq!(hold.next, 1 << 13);
+        // Another program had the card for a while.
+        hold.took(1 << 13, 0.01);
+        hold.took(1 << 13, 0.3);
+        hold.took(1 << 10, 0.3);
+        assert!(hold.stopped.is_none());
+        hold.took(1 << 7, 0.3);
+        assert!(hold.stopped.unwrap().contains("holds the card too long"));
+    }
+
+    #[test]
+    fn pieces_tell_every_sample_its_place_once() {
+        let (width, rows) = (37usize, 90usize);
+        let whole = Params {
+            a: [100, 9000, 40_000, (width * rows) as u32],
+            b: [width as u32, 16, 0, 0],
+            f: [256.5, -8.0, 16.0, 48.0],
+            g: [799.5, 16.0, -8.0, 16.0],
+            ..Default::default()
+        };
+        let mut seen = 0;
+        for (row, n) in [(0, 40 * width), (40, 1), (41, 49 * width)] {
+            let p = piece(&whole, row, if n == 1 { width } else { n });
+            for i in 0..p.a[3] as usize {
+                let at = row * width + i;
+                let place = |v: &[f32; 4], i: usize| {
+                    v[0] + v[1] * (i % width) as f32 + v[2] * (i / width) as f32
+                };
+                assert_eq!(place(&p.f, i), place(&whole.f, at));
+                assert_eq!(place(&p.g, i), place(&whole.g, at));
+                for (a, b) in p.a[..3].iter().zip(&whole.a) {
+                    assert_eq!(*a as usize + i, *b as usize + at);
+                }
+                seen += 1;
+            }
+            assert_eq!(
+                (p.f[3], p.g[3], p.b[0], p.b[1]),
+                (48.0, 16.0, width as u32, 16)
+            );
+        }
+        assert_eq!(seen, width * rows);
     }
 }

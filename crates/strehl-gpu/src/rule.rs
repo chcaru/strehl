@@ -21,8 +21,10 @@
 //! other word of the engine is unknown to it, and a message names the line that
 //! was typed. Then it is walked: no loop, no buffer, no shared memory, and no
 //! more than [`MOST_WORK`] steps on all its paths together, so that every rule
-//! ends. Only then is it compiled in front of the engine's own lines. A rule can
-//! make a bad picture of its window; it reaches no file and no other memory.
+//! ends. Steps are no time: how long the card is held at a stretch is bounded where
+//! the rule runs (`tried` and `Hold` in `rule-fold.rs`). Only then is it compiled in
+//! front of the engine's own lines. A rule can make a bad picture of its window; it
+//! reaches no file and no other memory.
 use std::collections::{BTreeMap, BTreeSet};
 
 use naga::valid::{Capabilities, ValidationFlags, Validator};
@@ -52,11 +54,20 @@ pub const MOST_TEXT: usize = 64 << 10;
 /// The most arrays that can be handed in.
 pub const MOST_ARRAYS: usize = 8;
 /// The most work a rule may ask for at one pixel of one plane: every step of
-/// every branch counted once for each number it makes, a root, a power or a
-/// sine as 16, a division as 4 and a read of an array as 8.
+/// every branch counted once for each number it makes or moves, a root, a power or a
+/// sine as 16, a division as 4 and a read of an array as [`READ`].
 pub const MOST_WORK: u64 = 4000;
 /// The largest table a rule may write down, in bytes.
-const MOST_TABLE: u32 = 4096;
+const MOST_TABLE: u32 = 256;
+/// The most bytes of all variables of all its functions together. Each thread of the card
+/// holds them, set to nothing for every pixel: from 16 KB to 32 KB the time of a plane was
+/// seen to rise some 45 times.
+const MOST_OWN: u64 = 1024;
+/// What a read of a handed-in array counts: 142 far ones took as long as 17,000 steps.
+const READ: u64 = 64;
+/// What a number counts that goes through a thread's own memory. An index that is
+/// worked out sends the whole table there, once for each time it is read.
+const OWN: u64 = 4;
 
 /// A rule that was read and may run.
 #[derive(Clone, Debug)]
@@ -287,6 +298,62 @@ fn names_allowed(arrays: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+const NUMBERS: [&str; 13] = [
+    "f32", "i32", "u32", "bool", "vec2f", "vec3f", "vec4f", "vec2i", "vec3i", "vec4i", "vec2u",
+    "vec3u", "vec4u",
+];
+const VECTORS: [&str; 3] = ["vec2", "vec3", "vec4"];
+
+/// Whether a word is, or may be, a type of WGSL's own; no name of the text's is one.
+fn is_type(word: &str) -> bool {
+    NUMBERS.contains(&word)
+        || VECTORS.contains(&word)
+        || ["array", "mat"].iter().any(|t| word.starts_with(t))
+}
+
+/// The words after `array<`: plain numbers or a few of them together, and a length that
+/// is written as a number and keeps the table within [`MOST_TABLE`].
+fn table_allowed(read: &[Token<'_>]) -> Result<(), String> {
+    let text = |i: usize| read.get(i).map_or("", |t| t.text);
+    let after = if NUMBERS.contains(&text(0)) {
+        1
+    } else if VECTORS.contains(&text(0))
+        && text(1) == "<"
+        && NUMBERS.contains(&text(2))
+        && text(3) == ">"
+    {
+        4
+    } else {
+        return Err("a table of a rule holds numbers, or vectors of them: array<f32, 8>".into());
+    };
+    let length = text(after + 1).trim_end_matches(['u', 'i']);
+    match length.parse::<u32>() {
+        _ if text(after) != "," => Ok(()), // of no length: the compiler says so
+        Ok(n) if n <= MOST_TABLE / 4 => Ok(()),
+        Ok(_) => Err(format!(
+            "a table of a rule has {MOST_TABLE} bytes at most: hand it in as an array"
+        )),
+        Err(_) => Err("write the length of a table as a number: array<f32, 8>".into()),
+    }
+}
+
+/// The words after `struct`: its members are numbers, vectors, matrices and tables, by
+/// their own names. One in another could double at every line.
+fn struct_allowed(read: &[Token<'_>]) -> Result<(), String> {
+    let members = read.iter().take_while(|t| t.text != "}");
+    for (i, _) in members.enumerate().filter(|(_, t)| t.text == ":") {
+        let of = read.get(i + 1).map_or("", |t| t.text);
+        if !is_type(of) {
+            return Err(
+                "a struct of a rule holds numbers, vectors and tables, each by its own \
+                        name and no other struct"
+                    .into(),
+            );
+        }
+    }
+    Ok(())
+}
+
 /// What can be told from the words alone.
 fn words_allowed(text: &str, read: &[Token<'_>], arrays: &[String]) -> Result<(), String> {
     let refuse = |t: &Token<'_>, why: &str| Err(at_line(text, t.at, why));
@@ -311,6 +378,13 @@ fn words_allowed(text: &str, read: &[Token<'_>], arrays: &[String]) -> Result<()
             "enable" | "requires" | "diagnostic" | "override" => {
                 return refuse(t, &format!("a rule has no `{}`", t.text));
             }
+            // Before the compiler reads it: a table of nothing is written out in full there,
+            // as long as it says it is.
+            "array" if next.is_some_and(|n| n.text == "<") => {
+                if let Err(why) = table_allowed(&read[i + 2..]) {
+                    return refuse(t, &why);
+                }
+            }
             "var" if deep == 0 || next.is_some_and(|n| n.text == "<") => {
                 return refuse(
                     t,
@@ -321,6 +395,11 @@ fn words_allowed(text: &str, read: &[Token<'_>], arrays: &[String]) -> Result<()
                 let Some(name) = next.filter(|n| n.is_word()) else {
                     continue;
                 };
+                if t.text == "struct"
+                    && let Err(why) = struct_allowed(&read[i + 1..])
+                {
+                    return refuse(t, &why);
+                }
                 if let Some(f) = FUNCTIONS.iter().find(|f| f.0 == name.text && !f.1) {
                     return refuse(name, &format!("`{}` is not built yet; `bounds` is", f.0));
                 }
@@ -331,6 +410,12 @@ fn words_allowed(text: &str, read: &[Token<'_>], arrays: &[String]) -> Result<()
                             "the engine has a word `{}`: call yours something else",
                             name.text
                         ),
+                    );
+                }
+                if is_type(name.text) {
+                    return refuse(
+                        name,
+                        "that is a kind of number in WGSL: call yours something else",
                     );
                 }
                 if words.iter().any(|w| w == name.text) {
@@ -481,48 +566,101 @@ impl Walk<'_> {
                 ));
             }
         }
+        // Of every function, called or not, and in any shape: tables, structs and numbers.
+        let mut own = 0u64;
+        for (f, made) in self.module.functions.iter() {
+            own = own.saturating_add(self.own(made));
+            if own > MOST_OWN {
+                return Err(at_line(
+                    self.text,
+                    self.at(f).unwrap_or_default(),
+                    &format!(
+                        "with this function the variables of the rule have more than {MOST_OWN} \
+                         bytes, the most that they may have together: work it out in the array that \
+                         you hand in"
+                    ),
+                ));
+            }
+        }
         let mut done = BTreeMap::new();
+        let mut asked: BTreeMap<Function, BTreeSet<&str>> = BTreeMap::new();
         let mut reads = false;
         // Callees come before their callers in a module that was read.
         for (f, made) in self.module.functions.iter() {
-            let mut work = 0u64;
+            let mut work;
+            let mut asks = BTreeSet::new();
             if self.at(f).is_some() {
-                for (e, _) in made.expressions.iter() {
+                // Each is filled with nothing before the function begins.
+                work = OWN * self.own(made).div_ceil(4);
+                for (e, expression) in made.expressions.iter() {
                     work = work.saturating_add(self.expression(f, e)?);
-                    reads |= self.asks_plane(f, e);
+                    asks.extend(self.asks_for(f, e));
+                    if let Expression::CallResult(called) = expression {
+                        asks.extend(asked.get(called).into_iter().flatten().copied());
+                    }
                 }
-                work = work.saturating_add(self.block(&made.body, &done)?);
+                reads |= asks.contains("plane");
+                work = work.saturating_add(self.block(f, &made.body, &done)?);
             } else {
-                work = 8;
+                work = READ;
             }
             done.insert(f, work);
+            asked.insert(f, asks);
         }
-        let work = functions
-            .iter()
-            .map(|(_, f)| done[f])
-            .fold(0, u64::saturating_add);
+        let each = functions.iter().map(|(_, f)| done[f]);
+        let work = each.clone().fold(0, u64::saturating_add);
         if work > MOST_WORK {
-            return Err(format!(
-                "the rule asks for up to {work} steps at every pixel of every plane, and {MOST_WORK} \
-                 are the most: work it out in the array that you hand in"
+            let most = functions.iter().max_by_key(|(_, f)| done[f]);
+            return Err(at_line(
+                self.text,
+                most.and_then(|(_, f)| self.at(*f)).unwrap_or_default(),
+                &format!(
+                    "the rule asks for up to {work} steps at every pixel of every plane, and \
+                     {MOST_WORK} are the most: work it out in the array that you hand in"
+                ),
             ));
         }
         Ok((work, reads))
     }
 
-    fn asks_plane(&self, f: Function, e: Handle<Expression>) -> bool {
-        let Expression::AccessIndex { base, index: 0 } = self.module.functions[f].expressions[e]
+    /// The member of `Here` that an expression reads, if it reads one.
+    fn asks_for(&self, f: Function, e: Handle<Expression>) -> Option<&str> {
+        let Expression::AccessIndex { base, index } = self.module.functions[f].expressions[e]
         else {
-            return false;
+            return None;
         };
         let types = &self.module.types;
-        let of = |ty: &TypeInner| -> bool {
-            matches!(ty, TypeInner::Struct { members, .. }
-                if members.first().and_then(|m| m.name.as_deref()) == Some("plane"))
+        // By the type itself: a struct of the text's own may have the same members.
+        let (here, made) = types
+            .iter()
+            .find(|(_, t)| t.name.as_deref() == Some("Here"))?;
+        let points = |t: &TypeInner| matches!(t, TypeInner::Pointer { base, .. } if *base == here);
+        let of_here = match &self.info[f][base].ty {
+            naga::proc::TypeResolution::Handle(t) => *t == here || points(&types[*t].inner),
+            naga::proc::TypeResolution::Value(t) => points(t),
         };
-        match self.info[f][base].ty.inner_with(types) {
-            TypeInner::Pointer { base, .. } => of(&types[*base].inner),
-            other => of(other),
+        match &made.inner {
+            TypeInner::Struct { members, .. } if of_here => {
+                members.get(index as usize)?.name.as_deref()
+            }
+            _ => None,
+        }
+    }
+
+    /// The bytes of a function's variables.
+    fn own(&self, made: &naga::Function) -> u64 {
+        let bytes = made.local_variables.iter().map(|(_, v)| {
+            let inner = &self.module.types[v.ty].inner;
+            u64::from(inner.try_size(self.module.to_ctx()).unwrap_or(u32::MAX))
+        });
+        bytes.fold(0, u64::saturating_add)
+    }
+
+    /// How many numbers a value has; a pointer is one.
+    fn numbers(&self, of: &TypeInner) -> u64 {
+        match of {
+            TypeInner::Pointer { .. } | TypeInner::ValuePointer { .. } => 1,
+            other => u64::from(other.try_size(self.module.to_ctx()).unwrap_or(4)).div_ceil(4),
         }
     }
 
@@ -531,16 +669,17 @@ impl Walk<'_> {
         use naga::{BinaryOperator as B, MathFunction as M};
         let made = &self.module.functions[f];
         let inner = self.info[f][e].ty.inner_with(&self.module.types);
-        let numbers = match inner {
-            TypeInner::Pointer { .. } | TypeInner::ValuePointer { .. } => 1,
-            other => u64::from(other.try_size(self.module.to_ctx()).unwrap_or(4)).div_ceil(4),
-        };
+        let numbers = self.numbers(inner);
         let each = match made.expressions[e] {
-            Expression::Literal(_)
-            | Expression::Constant(_)
-            | Expression::FunctionArgument(_)
-            | Expression::LocalVariable(_)
-            | Expression::CallResult(_) => return Ok(0),
+            Expression::Literal(_) | Expression::LocalVariable(_) => return Ok(0),
+            // An index that is worked out: into a variable, or into a value, which goes
+            // through the thread's own memory to be read so.
+            Expression::Access { base, .. } => {
+                return Ok(match self.info[f][base].ty.inner_with(&self.module.types) {
+                    TypeInner::Pointer { .. } | TypeInner::ValuePointer { .. } => 4 * OWN,
+                    whole => OWN * self.numbers(whole).max(4),
+                });
+            }
             Expression::Math {
                 fun: M::Abs | M::Min | M::Max | M::Clamp | M::Saturate | M::Floor | M::Ceil,
                 ..
@@ -561,9 +700,11 @@ impl Walk<'_> {
                 op: B::Divide | B::Modulo,
                 ..
             } => 4,
-            Expression::ZeroValue(_)
+            Expression::Constant(_)
+            | Expression::FunctionArgument(_)
+            | Expression::CallResult(_)
+            | Expression::ZeroValue(_)
             | Expression::Compose { .. }
-            | Expression::Access { .. }
             | Expression::AccessIndex { .. }
             | Expression::Splat { .. }
             | Expression::Swizzle { .. }
@@ -594,21 +735,30 @@ impl Walk<'_> {
     }
 
     /// The work of the calls and the stores of `block`, every branch counted.
-    fn block(&self, block: &naga::Block, done: &BTreeMap<Function, u64>) -> Result<u64, String> {
+    fn block(
+        &self,
+        f: Function,
+        block: &naga::Block,
+        done: &BTreeMap<Function, u64>,
+    ) -> Result<u64, String> {
         let mut work = 0u64;
+        let moved =
+            |e: Handle<Expression>| self.numbers(self.info[f][e].ty.inner_with(&self.module.types));
         for (statement, span) in block.span_iter() {
             let at = span.to_range().map_or(self.text.len(), |s| s.start);
             work = work.saturating_add(match statement {
                 Statement::Emit(_) => 0,
-                Statement::Break | Statement::Return { .. } | Statement::Store { .. } => 1,
-                Statement::Block(b) => self.block(b, done)?,
+                Statement::Break => 1,
+                Statement::Return { value } => 1 + value.map_or(0, moved),
+                Statement::Store { value, .. } => moved(*value),
+                Statement::Block(b) => self.block(f, b, done)?,
                 Statement::If { accept, reject, .. } => self
-                    .block(accept, done)?
-                    .saturating_add(self.block(reject, done)?),
+                    .block(f, accept, done)?
+                    .saturating_add(self.block(f, reject, done)?),
                 Statement::Switch { cases, .. } => {
                     let mut all = 1u64;
                     for case in cases {
-                        all = all.saturating_add(self.block(&case.body, done)?);
+                        all = all.saturating_add(self.block(f, &case.body, done)?);
                     }
                     all
                 }

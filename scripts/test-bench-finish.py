@@ -155,6 +155,29 @@ class FinishTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'the merge of this place'):
                 bench.finish(w, light=np.zeros((3, 3, 3)))
 
+    def test_a_finished_place_says_whose_merge_it_was_made_of(self):
+        w = self.window(1)
+        rule = {'functions': ['bounds'], 'sha256': 'c0ffee' * 10, 'placebo': None, 'marks': ['not timed', 'not cleared']}
+        ruled = types.SimpleNamespace(light=w.whole + 1, rule=rule)
+        wrong = types.SimpleNamespace(light=w.whole + 1, rule=rule | {'placebo': 24})
+        handed = ['a merge handed in', 'not timed', 'not cleared']
+        for light, marks in (
+                (None, []), (w.whole, []), (types.SimpleNamespace(light=w.whole, rule=None), []),
+                (w.whole + 1, handed), (ruled.light, handed), (types.SimpleNamespace(light=w.whole + 1), handed),
+                (ruled, ['a merge by a rule, bounds c0ffeec0ffee', 'not timed', 'not cleared']),
+                (wrong, ['a merge by a rule, bounds c0ffeec0ffee, a placebo 24 planes on', 'not timed', 'not cleared']),
+                # A rule that changed nothing here is a rule all the same.
+                (types.SimpleNamespace(light=w.whole, rule=rule), ['a merge by a rule, bounds c0ffeec0ffee', 'not timed', 'not cleared'])):
+            a = bench.finish(w, light=light)
+            self.assertEqual(a.marks, marks)
+            self.assertEqual('not cleared' in repr(a), bool(marks))
+            # And the picture that it goes into is told, also by way of a function of one's own.
+            p = types.SimpleNamespace(at=(0, 0), light=np.rot90(self.master, 1).copy(),
+                                      _code=types.SimpleNamespace(S=types.SimpleNamespace(size=np.rot90(self.master, 1).shape[1::-1]),
+                                                                  marks=['mine']))
+            a(p), a(p)
+            self.assertEqual(p._code.marks, ['mine', *marks])
+
     def test_a_warning_of_the_engine_is_printed_and_kept(self):
         self.assertEqual(bench.finish(self.window(1)).warnings, [])
         self.says, heard = 'reading\nWARNING: this dims a glint\ndone\n', io.StringIO()
