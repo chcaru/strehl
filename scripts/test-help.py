@@ -349,7 +349,7 @@ class Pages(unittest.TestCase):
     def test_the_page_of_window_says_what_it_spends(self):                   # (c)
         costs = ' '.join(H.parts('window')['Costs'].split())
         memory = int(re.search(r'about (\d+) GB of memory', costs)[1])
-        for word in ('Nobody deletes them', 'w.folder', '7 GB', 'graphics card', 'A NEW PLACE READS THE WHOLE STACK ONCE'):
+        for word in ('Nobody deletes them', 'w.folder', '8 GB', 'graphics card', 'A NEW PLACE READS THE WHOLE STACK ONCE'):
             self.assertIn(word, costs)
         from bench import whole                                             # the page and what is foretold say the same
         for (short, twice), (gb, *_) in whole.MEASURED.items():

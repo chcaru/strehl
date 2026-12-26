@@ -19,7 +19,8 @@ let a program that you start under a hold take none, and wait inside a hold for 
 Memory is looked at when a job may start. What a job that began just before will still take, nobody knows then.
 
 A WHOLE JOB has the program read every shot of a stack: a new window, a whole render. Two at once are more than a PC of 64 GB has.
-It takes a ticket with a third line, `whole ...`, says what it expects, and raises a sign: the file `quiet.flag`. While that
+It says what it expects, takes a ticket in a folder of its own, `whole`, and raises a sign: the file `quiet.flag`. Its ticket does
+not lie in `queue`, for every ticket there keeps a later one back, and a whole job may wait long for memory. While the sign
 stands no small job starts. Those that run end; then the whole job takes every lock there is. The sign is older than the
 bench: whoever keeps the PC raises it by hand or by a script, and nobody else takes that one down. The bench's own says so in its
 first line, and has the line `born`. A whole job that could not have its memory lowers the sign for a while, or nobody would work.
@@ -29,6 +30,7 @@ all that such a job started ends with it (`Started`), and the lock says that in 
 """
 import contextlib
 import ctypes
+import functools
 import json
 import os
 import pathlib
@@ -36,6 +38,7 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 
@@ -191,19 +194,39 @@ def _left(file):
     return True
 
 
+@contextlib.contextmanager
+def _gate(root):
+    """One program at a time takes away what is left, and hands the sign on. False where somebody has been at it for long."""
+    (root / 'whole').mkdir(exist_ok=True)           # not in `queue`: there are scripts that take the first file there for a ticket
+    with contextlib.ExitStack() as at:
+        try:
+            at.enter_context(closed.alone(root / 'whole' / '.sweep', 10))
+            got = True
+        except OSError:                             # TimeoutError too
+            got = False
+        yield got
+
+
+def _over(file):
+    """Whether this is the sign of a whole job whose ticket is gone: it could not take its sign down when it left."""
+    said = _read(file) or ''
+    ticket = re.search(r'^ticket (.+)$', said, re.M) if file.name == 'quiet.flag' and said.startswith(FLAG) else None
+    return bool(ticket) and not (file.parent / 'whole' / ticket[1]).exists()
+
+
 def sweep(root, say):
     """Takes away the locks and the sign that killed jobs of the bench left, and says so. One program at a time does it, and
     looks again when it is its turn: else a slow one would take away what somebody has made there meanwhile."""
-    for file in (*root.glob('gpu*.lock/owner.txt'), *root.glob('.*/owner.txt'), *root.glob('.sign-*'), root / 'quiet.flag'):
-        if not _left(file):
+    for file in (*root.glob('gpu*.lock/owner.txt'), *root.glob('.*/owner.txt'), *root.glob('.sign-*'), *root.glob('.gone-*'), root / 'quiet.flag'):
+        if not _left(file) and not _over(file):
             continue
-        with closed.alone(root / 'queue' / '.sweep'):
-            if not _left(file):
-                continue
-            words, sign = (_read(file) or '').split('\n')[0].strip(), file.name == 'quiet.flag'
-            away(file) if file.parent == root else give_back(file.parent)
+        with _gate(root) as mine:
+            text, why = _read(file), 'program is gone' if gone(file) else 'job is over'
+            if not mine or not (_left(file) or _over(file)) or not (_take_away(file, text) if file.parent == root else give_back(file.parent, text)):
+                continue                            # the next look comes in a second
+            sign = file.name == 'quiet.flag'
             if sign or file.parent.name.startswith('gpu'):
-                say(f'  the queue: {file.name if sign else file.parent.name} was taken over, for its program is gone: {words}')
+                say(f'  the queue: {file.name if sign else file.parent.name} was taken over, for its {why}: {text.splitlines()[0]}')
 
 
 def turns(queue, say=print):
@@ -339,28 +362,63 @@ def away(file):
             time.sleep(.05)
 
 
-def give_back(lock):
-    """In one stroke, so that a program ended in the middle leaves no lock of which nobody can tell whose it was. Windows refuses
-    while another waiter reads in it, so it is tried again."""
-    aside = lock.with_name(f'.gone-{os.getpid()}-{threading.get_ident()}')
-    for _ in range(40):
+def _sure(file):
+    """What stands in a file. Looks again where nobody could read it at that moment."""
+    for _ in range(20):
+        text = _read(file)
+        with contextlib.suppress(OSError):
+            if text != '' or not file.stat().st_size:
+                break
+        time.sleep(.05)
+    return text
+
+
+def _take_away(what, text, inside=''):
+    """Take away a file, or a folder whose file `inside` tells, if that says `text` and nothing else: whether it did. In one stroke, so
+    that a program ended in the middle leaves nothing of which nobody can tell whose it was. What came there at the last moment is
+    looked at once more and put back. Windows refuses while somebody reads in it, so it is tried again."""
+    aside = what.with_name(f'.gone-{os.getpid()}-{threading.get_ident()}')
+    told = lambda at: _sure(at / inside if inside else at)
+    for _ in range(100):
+        if told(what) != text:
+            return False
         try:
-            lock.rename(aside)
-            return shutil.rmtree(aside, ignore_errors=True)
+            what.rename(aside)
         except FileNotFoundError:
-            return None
+            return False
         except OSError:
             time.sleep(.05)
-    away(lock / 'owner.txt')
+            continue
+        same = told(aside) == text
+        if not same:
+            with contextlib.suppress(OSError):
+                if inside or os.name == 'nt':
+                    aside.rename(what)
+                else:
+                    os.link(aside, what)
+        shutil.rmtree(aside, ignore_errors=True) if aside.is_dir() else away(aside)
+        return same
+    return False
+
+
+def give_back(lock, text=None):
+    """Take a lock away, if it still says `text`: whether it did."""
+    text = _sure(lock / 'owner.txt') if text is None else text
+    if _take_away(lock, text, 'owner.txt'):
+        return True
+    if text is None or _read(lock / 'owner.txt') != text:
+        return False
+    away(lock / 'owner.txt')                        # somebody reads in it without an end
     with contextlib.suppress(OSError):
         lock.rmdir()
+    return True
 
 
 def drop(ticket, lock, text):
     """Give back one's own ticket, and the lock if it is still one's own: somebody may have taken it away by hand, and
     another program have it now. `text` is what `enter` gave."""
-    if text and _read(lock / 'owner.txt') == text:
-        give_back(lock)
+    if text:
+        give_back(lock, text)
     if ticket:
         away(ticket)
 
@@ -442,13 +500,50 @@ def turn(root, who, what, need, say, free_gb, patience, most=None, setting=''):
 
 # ---- a job that reads a whole stack ----
 
+def guard(root):
+    """Start a watcher outside this process tree, one for each lock folder: render.py `_watch`. A program in between starts it and
+    ends at once, so that it lives on when somebody ends this one with all that it started. If this program is ended by force it
+    ends what that had started and gives back what it held. Others would do so too, but only on this code: a lane on an older one,
+    a script and whoever keeps the PC would wait for a dead job's sign."""
+    if str(root) in guard.done:
+        return
+    me = psutil.Process()
+    apart = {'creationflags': 0x8 | 0x200} if os.name == 'nt' else {'start_new_session': True}
+    subprocess.run([sys.executable, '-I', '-S', '-c', f'import subprocess, sys; n = subprocess.DEVNULL; '
+                    f'subprocess.Popen(sys.argv[1:], stdin=n, stdout=n, stderr=n, close_fds=True, **{apart!r})', sys.executable, '-B',
+                    str(pathlib.Path(__file__).resolve().with_name('render.py')), '_watch', str(me.pid), repr(me.create_time())],
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **apart)
+    guard.done.add(str(root))
+
+
+guard.done = set()
+
+
 class Inside(RuntimeError):
     """A whole job was asked for inside a small one's turn."""
 
 
-def wholes(queue, say=print):
-    """The tickets of the whole jobs, in turn."""
-    return [n for n in turns(queue, say) if re.search(r'^whole ', _read(queue / n) or '', re.M)]
+def wholes(root, say=print):
+    """The tickets of the whole jobs, in turn: [(name, what its third line says)]. A file there that is not whole is none."""
+    out, queue = [], root / 'whole'
+    for name in turns(queue, say) if queue.is_dir() else ():
+        said = (_read(queue / name) or '').split('\n')
+        with contextlib.suppress(ValueError, KeyError, TypeError, IndexError):
+            told = json.loads(said[2])
+            float(told['room']), float(told['free']), float(told['after'])
+            if written_by(queue / name):
+                out.append((name, told))
+    return out
+
+
+def _next(root, say=print, more=0.):
+    """The name of the whole job whose turn it is: the oldest that could have its memory, if `more` GB came free. One that asks for
+    more than there is keeps back none of its kind. While one has let the small jobs go it is nobody's turn: else three of them
+    would hand the sign round, and no small job would ever start."""
+    line = wholes(root, say)
+    if any(told['after'] > time.time() for _, told in line):
+        return None
+    return next((name for name, told in line if not _short(told['room'], told['free'], more)), None)
 
 
 def _sign(ticket):
@@ -468,48 +563,46 @@ def _raise(flag, sign):
     ready.unlink(missing_ok=True)
 
 
-def _lower(root, sign, to=''):
-    """Take one's own sign down, or hand it to the whole job that comes next. Another's stays."""
+def _pass_on(root, sign, say, on=True):
+    """Take one's own sign down, or hand it to the whole job that comes next, if `on`. Another's stays. Under `_gate`, and when one's own
+    ticket is gone: so nobody hands it to a job that is just leaving."""
     flag = root / 'quiet.flag'
-    for _ in range(20):                             # '' may say that nobody could read it at that moment
-        with contextlib.suppress(OSError):
-            if _read(flag) != '' or not flag.stat().st_size:
-                break
-        time.sleep(.05)
-    if not sign or _read(flag) != sign:
-        return
-    if not to:
-        return away(flag)
-    ready = flag.with_name(f'.sign-{os.getpid()}-{threading.get_ident()}')
-    ready.write_text(to, 'utf-8')
-    for _ in range(100):
-        with contextlib.suppress(PermissionError):
-            return ready.replace(flag)
-        time.sleep(.05)
-    ready.unlink(missing_ok=True)
-    away(flag)
+    if sign and _take_away(flag, sign):
+        after = _next(root, say) if on else None
+        to = after and _sign(root / 'whole' / after)
+        if to:
+            _raise(flag, to)
 
 
-def _all_locks(root, who, what):
-    """Every lock of this PC, or none: [(text, lock)]."""
-    got = []
+def _all_locks(root, who, what, got):
+    """Every lock of this PC, or none: puts (text, lock) of each into `got`, so that whoever is stopped in the middle gives them back."""
     for lock in doors(root):
         one = enter(root, who, what, lock)
         if not one:
-            break
+            return False
         got.append(one)
-    if len(got) == len(doors(root)) and {lock for _, lock in got} == set(root.glob('gpu*.lock')):
-        return got
-    for text, lock in got:
-        drop(None, lock, text)
-    return []
+    return {lock for _, lock in got} == set(root.glob('gpu*.lock'))
 
 
-def _lacks(cost, more=0.):
+def _each(*steps):
+    """Every step, though somebody presses Ctrl+C in one: that one is taken again, and he is heard at the end."""
+    wrong = None
+    for step in steps:
+        for _ in range(3):
+            try:
+                step()
+                break
+            except BaseException as why:
+                wrong = wrong or why
+    if wrong:
+        raise wrong
+
+
+def _short(asks_room, asks_free, more=0.):
     """What of its memory is not there, in words, if `more` GB came free; '' if all is."""
     (now, _), free = room(), available()
     return ' and '.join([f'{has:.0f} GB {what}, {need:.0f} are needed' for has, need, what in (
-        (now, cost.room, 'can still be promised to programs'), (free, cost.free, 'of memory are free')) if has + more < need])
+        (now, asks_room, 'can still be promised to programs'), (free, asks_free, 'of memory are free')) if has + more < need])
 
 
 @contextlib.contextmanager
@@ -526,7 +619,7 @@ def whole(what, cost, setting='', say=_say, who=None, ready=None):
         raise Inside(f'{what} has the program read a whole stack, and wants the PC to itself. This thread holds the turn of a small job. '
                      "Nothing was started. Do it before that `with`, or take the turn for both: with render.whole('what for', the folder "
                      'of the shots):')
-    lacks, most = _lacks(cost), room()[1]
+    lacks, most = _short(cost.room, cost.free), room()[1]
     if cost.room > most or cost.free > psutil.virtual_memory().total / 2 ** 30:
         whole_ = psutil.virtual_memory().total / 2 ** 30
         raise MemoryError(f'{what} asks for {cost.free:.0f} GB of free memory to begin, and for {cost.room:.0f} GB that it may use. This PC has '
@@ -543,9 +636,18 @@ def whole(what, cost, setting='', say=_say, who=None, ready=None):
 
 @contextlib.contextmanager
 def _whole_turn(root, who, what, cost, say, setting, ready):
-    queue, flag, me = line_of(root), root / 'quiet.flag', threading.get_ident()
-    more = 'whole ' + json.dumps({'private': cost.private, 'room': cost.room, 'free': cost.free, 'minutes': cost.minutes}) + '\n'
-    ticket, sign, got, raised, aside, steady, began, told, turned = None, '', [], None, 0, 0, time.time(), False, True
+    line_of(root)
+    queue, flag, me = root / 'whole', root / 'quiet.flag', threading.get_ident()
+    queue.mkdir(exist_ok=True)
+    guard(root)
+    ticket, sign, got, raised, after, steady, began, told, turned = None, '', [], None, 0, 0, time.time(), False, True
+
+    def leave(on=True):
+        """The ticket and the sign, in one stroke for all who look by `_gate`."""
+        with _gate(root):
+            if ticket:
+                away(ticket)
+            _pass_on(root, sign, say, on)
     try:
         while True:
             if ready and ready():
@@ -554,36 +656,35 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
             sweep(root, say)
             if ticket and not ticket.exists():
                 say(f'  the queue: {ticket.name}, the ticket of this job, was taken away by somebody. It takes a new one')
-                _lower(root, sign)
+                leave()
                 ticket = None
             if ticket is None:
-                ticket = take(queue, who, what, more)
+                ticket = take(queue, who, what, json.dumps({'private': cost.private, 'room': cost.room, 'free': cost.free,
+                                                            'minutes': cost.minutes, 'after': after}) + '\n')
                 sign, raised = _sign(ticket), None
             stands, now, taken = _read(flag), time.time(), list(root.glob('gpu*.lock'))
-            first = wholes(queue, say)[:1] == [ticket.name]
-            lacks = _lacks(cost, GIVES_GB * len(taken))
+            back = GIVES_GB * len(taken)
+            lacks = _short(cost.room, cost.free, back)
             if stands and stands == sign:
                 raised = raised or now
                 steady = 0 if taken or lacks else steady + 1
-                if not first or now < aside:
-                    _lower(root, sign)
-                    raised = None
-                elif steady >= STEADY:
-                    got = _all_locks(root, who, what)
-                    if got and _read(flag) == sign:             # whoever keeps the PC may have raised his in between
+                if steady >= STEADY:
+                    if _all_locks(root, who, what, got) and _read(flag) == sign:       # whoever keeps the PC may have raised his in between
                         break
-                    for text, lock in got:
-                        drop(None, lock, text)
-                    got = []
+                    while got:
+                        drop(None, *got[-1][::-1])
+                        got.pop()
                 elif now - raised > SETTLE_S:
                     names = ', '.join(sorted(lock.name for lock in taken))
                     say(f'  {what}: {names + " did not come free" if taken else lacks + _or(setting)}. No small job started for '
                         f'{_span(SETTLE_S)}. They may go now, and it tries again in {_span(BACK_S)}')
-                    _lower(root, sign)
-                    raised, aside = None, now + BACK_S
+                    after = now + BACK_S
+                    leave(on=False)
+                    ticket = None                               # a new one, behind the others of its kind
+                    continue
             else:
                 raised, steady = None, 0
-                if stands is None and first and now >= aside and not lacks:
+                if stands is None and _next(root, say, back) == ticket.name:
                     _raise(flag, sign)
                     continue
             if not told and now - began >= SAY_S:
@@ -595,18 +696,11 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
             _whole.append(me)
         yield turned
     finally:
-        if got and me in _whole:
+        if me in _whole:
             _whole.remove(me)
             _mine.remove(me)
-        try:
-            for text, lock in got:
-                drop(None, lock, text)
-            if ticket and sign and _read(flag) == sign:
-                after = [n for n in wholes(queue, say) if n != ticket.name]
-                _lower(root, sign, _sign(queue / after[0]) if after else '')
-        finally:                                    # also when somebody presses Ctrl+C twice
-            if ticket:
-                away(ticket)
+        # The sign goes on while the locks are still held, so that nobody slips in between.
+        _each(leave, *(functools.partial(drop, None, lock, text) for text, lock in got))
 
 
 def _span(s):
@@ -615,16 +709,19 @@ def _span(s):
 
 def _why_whole(root, ticket, sign, cost, setting):
     """What a whole job waits for, in words."""
-    before = [n for n in wholes(root / 'queue') if n < ticket.name]
     taken, stands = sorted(root.glob('gpu*.lock')), _read(root / 'quiet.flag')
+    before = [n for n, _ in wholes(root) if n < ticket.name] if _next(root) not in (None, ticket.name) else []
+    lacks = _short(cost.room, cost.free, 0 if stands == sign else GIVES_GB * len(taken))
     if before:
         out = [f'{len(before)} of its kind before it']
     elif stands is not None and stands != sign:
         out = [f'this PC is kept quiet: {_flag_says(root)}']
+    elif stands is None and lacks:
+        out = [f'{lacks}{_or(setting)}. Small jobs go on until it could have that']
     elif taken:
         out = ['small jobs end first, and no new one starts']
     else:
-        out = [_lacks(cost) + _or(setting) if _lacks(cost) else 'it is its turn in a moment']
+        out = [lacks + _or(setting) if lacks else 'it is its turn in a moment']
     for lock in taken:
         words = (_read(lock / 'owner.txt') or '').split('\n')[0].strip()
         out.append(f'{lock.name}: {words or "nobody wrote who holds it. If that stays so, tell whoever keeps this PC"}')
@@ -638,27 +735,22 @@ def standing(root):
     out.append(f'{free:.0f} GB of memory are free, and {now:.0f} of {most:.0f} GB can still be promised to programs')
     if (root / 'quiet.flag').exists():
         out.append(f'No small job starts: {_flag_says(root)}')
-    runs = {}
+    runs = {}                                       # by the program: a whole job wrote its locks one after the other
     for lock in sorted(root.glob('gpu*.lock')):
-        runs.setdefault((_read(lock / 'owner.txt') or '').strip(), []).append(lock)
-    held_by = {written_by(at[0] / 'owner.txt'): at for at in runs.values()}
-    for text, at in runs.items():
-        words = text.split('\n')[0] or 'nobody wrote who holds it'
+        runs.setdefault(written_by(lock / 'owner.txt') or lock.name, []).append(lock)
+    for who, at in runs.items():
+        words = (_read(at[0] / 'owner.txt') or '').split('\n')[0].strip() or 'nobody wrote who holds it'
         dead = '. ITS PROGRAM IS GONE' if gone(at[0] / 'owner.txt') else ''
         out.append(f'runs: {words} ({", ".join(lock.name for lock in at)}){dead}')
-    small = 0
-    for t in sorted(queue.glob('*.txt')) if queue.is_dir() else ():
-        said = _read(t) or ''
-        row = re.search(r'^whole (.*)$', said, re.M)
-        if not row:
-            small += written_by(t) is None or written_by(t) not in held_by
-            continue
-        with contextlib.suppress(ValueError, KeyError):
-            c = json.loads(row[1])
-            at = held_by.get(written_by(t), ())
-            state = 'runs now' if len(at) and len(at) == len(doors(root)) else 'waits' + (', but ITS PROGRAM IS GONE' if gone(t) else '')
-            out.append(f'a whole job {state}: {said.splitlines()[0]}. It expects {c["private"]:.0f} GB and {c["minutes"]} minutes, and starts with '
-                       f'{c["free"]:.0f} GB free and {c["room"]:.0f} to be promised')
+    small = sum(written_by(t) not in runs for t in queue.glob('*.txt'))
+    for t in sorted((root / 'whole').glob('*.txt')):
+        said = (_read(t) or '').split('\n')
+        with contextlib.suppress(ValueError, KeyError, IndexError, TypeError):
+            c = json.loads(said[2])
+            state = 'runs now' if len(runs.get(written_by(t), ())) >= len(doors(root)) else 'waits' + (', but ITS PROGRAM IS GONE' if gone(t) else '')
+            wait = f'. It lets the small jobs go for {_span(c["after"] - time.time())} more' if c['after'] > time.time() else ''
+            out.append(f'a whole job {state}: {said[0]}. It expects {c["private"]:.0f} GB and {c["minutes"]} minutes, and starts with '
+                       f'{c["free"]:.0f} GB free and {c["room"]:.0f} to be promised{wait}')
     out.append(f'{small} small job{"s wait" if small != 1 else " waits"}')
     return out
 

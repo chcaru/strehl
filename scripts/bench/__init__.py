@@ -155,26 +155,27 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         Grain or noise? What is real stands at the same spot in planes[k] and planes[k + 1], where both are
         sharp: two shots do not share their noise. The root of variance[k] is how far noise alone strays.
     Costs: A NEW PLACE READS THE WHOLE STACK ONCE, as a whole render does, on the graphics card. It says so before it
-        starts, with what it expects. The most that was seen, for 131 to 182 planes of 60 million pixels: about 33 GB of
+        starts, with what it expects. The most that was seen, for 131 to 182 planes of 60 million pixels: about 34 GB of
         memory for a capture with shorter exposures too, 24 without them, 40 and 30 where STREHL_PYRAMID_PITS=two-reads
         has every shot read twice; one to four minutes. A place inside a window that is kept costs none of that: open the
         folder of the window. Ask for one place that is large enough, not for two.
         The window then lies on disk: about 30 bytes, times the planes, times (size / 2 + 1000) squared. For 131 planes
-        that is 7 GB at size 800, for 182 it is 11, 17 at 1600 and 21 at 2000; less at an edge of the picture. Nobody deletes them: w.folder is
+        that is 8 GB at size 800, for 182 it is 11, 17 at 1600 and 21 at 2000; less at an edge of the picture. Nobody deletes them: w.folder is
         where this one lies. A fill does not begin where the disk has less room than that and 3 GB more.
         The same call finds it again at once. A new build of the program, or any other switch,
         even one the engine does not know, is a new render and a new folder. If its files
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand: it never renders, and waits for nothing.
         A fill looks at the disk and at the memory first. It wants the memory above and 1 GB more to be left that this PC can
-        promise to programs, and 19 to 30 GB of it to be free now. The number in BENCH_NEED_GB takes the place of both. A PC that
-        never has so much is refused at once. A fill is ended when less than 10 GB are free.
+        promise to programs, and 19 to 32 GB of it to be free now. The number in BENCH_NEED_GB takes the place of both. A PC that
+        never has so much is refused at once. A fill is ended when less than 10 GB are free, or after 15 minutes.
         Where BENCH_LOCKS names the lock folder of this PC, it waits until it has the PC to itself: one such job at a time,
-        and no small one beside it. Two of you who ask for the same place get one fill. Without that name it takes no lock,
-        and there is no turn to wait for: it looks at the memory once, and refuses where that is too short. Inside your own
-        `with render.held('what'):` it refuses, for that is a small job's turn: open the window before it, or use
-        `with render.whole('what', the folder of the shots):`. If you hold the lock by hand, take BENCH_LOCKS away for
-        the call, or it waits for you for ever. See python scripts/bench queue. A window that is kept needs none of this,
+        and no small one beside it. The wait has no end of its own. Two of you who ask for the same place at the same time get one fill, if
+        the store, the program, the size, the switches, the map and the turn are the same too. Without that name it takes no lock,
+        and there is no turn to wait for: it looks at the memory once, and refuses where that is too short. With that name, inside your
+        own `with render.held('what'):`, it refuses, for that is a small job's turn: open the window before it, or use
+        `with render.whole('what', the folder of the shots):`. If you hold a lock by hand, give it back
+        before the call, or it waits for you for ever. See python scripts/bench queue. A window that is kept needs none of this,
         and shots of less than 1 GB in all, as the made stack's, are a small job that asks for 2 GB and says nothing.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
@@ -265,9 +266,10 @@ class _Watch:
                     if p.name().lower() == self.name:
                         m = p.memory_info()
                         self.private = max(self.private, getattr(m, 'peak_pagefile', m.rss))
-        if self.lowest < _pace.STOP_GB:
-            raise RuntimeError(f'the fill was ended: under {_pace.STOP_GB:.0f} GB of memory were free. No window is kept. End what nobody '
-                               'needs, and call again')
+        why = (f'under {_pace.STOP_GB:.0f} GB of memory were free' if self.lowest < _pace.STOP_GB else
+               f'it took longer than {_pace.LIMIT_S / 60:.0f} minutes' if time.time() - self.began > _pace.LIMIT_S else '')
+        if why:                                             # it keeps everybody else from the PC
+            raise RuntimeError(f'the fill was ended: {why}. No window is kept. See what else runs, and call again')
         return self
 
     def seen(self):
@@ -284,6 +286,7 @@ def _disk_for(store, need):
 
 def _fill(stack, program, store, place, turn, map, switches, need, note, watch=None):
     _disk_for(store, need)
+    halves = set(store.glob('*.part-*'))                 # of others, who fill now
     work = pathlib.Path(tempfile.mkdtemp(prefix='fill-', dir=store))
     log = store / f'{work.name}.log'                    # one of its own: two fills at once would read each other's
     try:
@@ -306,7 +309,13 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
             form = _form(old)
             if form is not None and form != FORM:
                 _aloud(_left_over(old.parent, form))
-    except RuntimeError as why:
+    except BaseException as why:
+        for half in set(store.glob('*.part-*')) - halves:   # an engine that was ended by force takes its half window not away
+            pid = half.name.rsplit('-', 1)[1]
+            if pid.isdigit() and not psutil.pid_exists(int(pid)):
+                shutil.rmtree(half, ignore_errors=True)
+        if not isinstance(why, RuntimeError):
+            raise
         raise RuntimeError(str(why).replace(str(log), str(store / 'last-fill.log'))) from None
     finally:
         shutil.rmtree(work, ignore_errors=True)

@@ -1210,8 +1210,9 @@ class Guards(unittest.TestCase):
             starts[file.name] = len(re.findall(r'(?:subprocess\.(?:run|Popen|call|check_\w+)|\bStarted)\(', text))
         self.assertEqual({k: v for k, v in starts.items() if v},
                          # Two of pace.py are `Started` itself, on Windows and elsewhere, with what its caller gives. Its
-                         # callers count too: a job of `pace.run`, a render, a study.
-                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 3, 'render.py': 3, 'shelf.py': 1, 'studies.py': 1},
+                         # callers count too: a job of `pace.run`, a render, a study. Two more are the watcher of a hold, which
+                         # is this Python with render.py, and the program in between that starts it.
+                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 5, 'render.py': 2, 'shelf.py': 1, 'studies.py': 1},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 
     def test_no_call_writes_into_the_source(self):

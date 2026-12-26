@@ -172,6 +172,13 @@ def refuse_closed(stack):
 
 # ---- a heavy job in its turn ----
 
+def _holds(pid, began):
+    """Whether a process has a ticket, a lock or the sign."""
+    root = locks()
+    return root is not None and any(pace.written_by(file) == (pid, began) for file in (
+        *root.glob('gpu*.lock/owner.txt'), *root.glob('queue/*.txt'), *root.glob('whole/*.txt'), root / 'quiet.flag'))
+
+
 def _drop(pid, began):
     """Give back what a process that has ended left: the lock and the tickets whose line of `born` names it. A number in a
     name is not enough: a Git Bash script may call itself by the same one."""
@@ -180,26 +187,17 @@ def _drop(pid, began):
         return
     for lock in locks().glob('gpu*.lock'):
         if ours(lock / 'owner.txt'):
-            pace.give_back(lock)
-    for ticket in (locks() / 'queue').glob('*.txt'):
+            pace.give_back(lock, pace._sure(lock / 'owner.txt'))
+    for ticket in (*(locks() / 'queue').glob('*.txt'), *(locks() / 'whole').glob('*.txt')):
         if ours(ticket):
             pace.away(ticket)
     if ours(locks() / 'quiet.flag'):            # the sign of a whole job; the keeper's own has no line of `born`
-        pace.away(locks() / 'quiet.flag')
+        pace._take_away(locks() / 'quiet.flag', pace._sure(locks() / 'quiet.flag'))
 
 
 def _guard():
     """Start a watcher outside this process tree. It gives lock and ticket back if this process is ended by force."""
-    if _guard.done:
-        return
-    me = psutil.Process()
-    subprocess.Popen([sys.executable, '-B', str(pathlib.Path(__file__).resolve()), '_watch', str(me.pid),
-                      repr(me.create_time())], creationflags=0x8 | 0x200, close_fds=True, stdin=subprocess.DEVNULL,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    _guard.done = True
-
-
-_guard.done = False
+    pace.guard(locks())
 
 
 def _watch(pid, born):
@@ -209,6 +207,8 @@ def _watch(pid, born):
         while abs(process.create_time() - born) < 1 and process.is_running():
             children.update({c.pid: c.create_time() for c in process.children(recursive=True)})
             time.sleep(1)
+    if not _holds(pid, born):                   # it ended in its own way: what it started may be meant to go on
+        return
     for orphan in psutil.process_iter():        # one started within the last second; Windows keeps its parent's number
         with contextlib.suppress(psutil.Error):
             # First when it began: its parent costs a list of all programs each time, a quarter of a minute for 500.
@@ -268,7 +268,6 @@ def whole(what, stack, switches=None, say=None):
     who = None
     if locks() is not None:
         home().mkdir(parents=True, exist_ok=True)
-        _guard()
         who = lane()
     if threading.get_ident() not in pace._whole:
         say('%s: the whole stack is read once: %s' % (what, reads.words(cost)))

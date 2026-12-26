@@ -96,7 +96,7 @@ again at once by program, stack, place, switches and map. A new build of the pro
 again, and so does any other switch, even one the engine does not know: a new render and a new folder. A
 window another build filled is refused, unless `fold(w, filled_by=w.build)` asks for it by name, for a
 look only: `a.same_build` is then False. Give `store=` a disk
-with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
+with room: a window of 800 pixels is some eight gigabytes for 131 planes. Whole renders and folds take
 the card or many cores.
 
 **The lock is yours to take.** Of the calls about a window only `window` waits by itself, when the place

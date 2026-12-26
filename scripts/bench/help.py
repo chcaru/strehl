@@ -75,9 +75,10 @@ QUEUE = (                                       # `python scripts/bench queue`: 
     'or a whole render looks at the memory once, and refuses where it is too short.',
     ('Wants the PC to itself', 'window for a new place, and a whole render by render.fold: they have the program read EVERY SHOT '
      'of a stack. The most that was seen is 24 to 40 GB of memory, for one to four minutes, and two at once run a PC of 64 GB out of memory. Each says before it starts '
-     'what it expects. One runs at a time. When one comes no small job starts any more; those that run end, then it '
-     'runs, and the small ones go on after it. So keep a hold of your own short. It waits for its memory too. If that is not there after '
-     'twelve minutes, it lets the small jobs go for a quarter of an hour and tries again. Shots of less than 1 GB in all are a small job.'),
+     'what it expects. One runs at a time. When one comes, and its memory is in reach, no small job starts any more; those that run end, then it '
+     'runs, and the small ones go on after the last whole job that waits. Several one after the other keep them out for all that time. So keep a hold of your own short. '
+     'While its memory is not in reach the small ones go on. If it does not get it after all in '
+     'twelve minutes, it lets them go for a quarter of an hour and tries again. In that time no other whole job stops them either. The wait has no end of its own. Shots of less than 1 GB in all are a small job.'),
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
      'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
      'look also three places and more, beside=, "grid" and "all". Each asks for 27 GB of free memory; a new window of a '
@@ -94,7 +95,7 @@ HOLD = ('from bench import render                             # with BENCH_LOCKS
         '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once',
         "with render.whole('what for', the_shots):            # a new window or two, or a program of yours that reads all",
         '    w = window(the_shots, at=(3100, 4700))           # and what you fold of them, in one turn')
-HELD = ('Inside a hold look, develop and offer do not wait again. A new window refuses inside held, and goes on inside whole. Start no program in it that takes a hold too: where no '
+HELD = ('Inside a hold look, develop and offer do not wait again. Where BENCH_LOCKS is set, a new window and render.fold refuse inside held, and go on inside whole. For a second read of every shot give render.whole the switches= too. Start no program in it that takes a hold too: where no '
         'other lock is free, or too little memory, it waits for you, and if you wait for it, neither ever goes on. The lock is a folder, gpu.lock, '
         'and one job has it at a time. A PC that carries more says so in the file slots.txt of its lock folder, a number '
         'from 1 to 9: with 3 there are also gpu2.lock and gpu3.lock, and the oldest three tickets may run, if there is '
@@ -102,8 +103,8 @@ HELD = ('Inside a hold look, develop and offer do not wait again. A new window r
         'nobody knows then: ask for no less than you need. With render.held a lane has two tickets in the queue at most, '
         'or as many as there are locks. A job that asks for more memory than the PC has in all is refused at once. Work that needs no engine, such as lost(w, at, shots=False), texture and along, '
         'needs no hold.')
-LEFT = ('What a job of the bench leaves that is ended by force, its ticket, its locks and its sign, is taken away by the next one that '
-        'waits, which says so. That holds on Windows, where all that such a job started ends with it. A lock that does not say that of itself, as '
+LEFT = ('What a job of the bench leaves that is ended by force, its ticket, its locks and its sign, is taken away within seconds by a watcher that every whole job and every render starts, or by the next one that '
+        'waits and is on this code, which says so. That holds on Windows, where all that such a job started ends with it. A lock that does not say that of itself, as '
         'one made by hand, by an older bench or elsewhere, stays: those who wait are told THAT PROGRAM IS GONE AND LEFT THE '
         'LOCK. Whoever keeps the PC then looks that no strehl which it started still runs, and deletes that one folder, gpu.lock or the like.',
         'The sign of a whole job is the file quiet.flag in the lock folder. While it stands no small job starts. Whoever keeps '
@@ -116,7 +117,8 @@ DISK = (                                        # `python scripts/bench disk`: w
     'where they were rendered: with render.py in BENCH_HOME.',
     ('May go when no Python with the bench is open', 'made and all that begins with made-, for a program drew it; tmp, '
      'known and dark. The next call makes again what it needs. All that begins with fill-, which a render that was ended by '
-     'force left, and the small files that end on .lock. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
+     'force left, and the small files that end on .lock. A folder with .part- in its name is half a window: the number at its end is the program that '
+     'wrote it, and it may go when that is gone. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
      'blind look, are gone then. Whole pictures go by themselves: when a new one is made and those of one photograph '
      'take more than 12 GB together, or BENCH_KEEP_GB, the oldest without a name are dropped.'),
     ('May go when nobody works with it', "a window's folder, w.folder, some 7 GB. Only the shots and one whole render "
@@ -244,7 +246,9 @@ def _now():
     """Who waits and runs at this moment, where this PC has a lock folder."""
     from . import pace
     root = pace.locks()
-    if root is None or not root.is_dir():
+    if root is None:
+        return ['', 'NOW: BENCH_LOCKS is not set, so nobody can be listed here.', '']
+    if not root.is_dir():
         return []
     return ['', 'NOW:', *(line for said in pace.standing(root) for line in _wrap(said, 98, '  - ', '    ')), '']
 

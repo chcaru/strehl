@@ -11,8 +11,8 @@ import pathlib
 # The most that was MEASURED on 2026-12-24 and 26: 131 to 182 planes of four shots of 60 million pixels, on one PC with a card.
 # One run each, so another may take more. The count of planes made no difference that could be seen.
 # (planes with a shorter exposure too, every shot read twice): (GB of its own, GB of it in use at once, minutes)
-MEASURED = {(False, False): (24., 8., '1 to 2'), (True, False): (33., 16., '1.5 to 3'),
-            (False, True): (30., 13., '2 to 3'), (True, True): (40., 19., '2 to 4')}
+MEASURED = {(False, False): (24., 8., '1 to 2'), (True, False): (34., 16., '1.5 to 3'),
+            (False, True): (30., 13., '2 to 3'), (True, True): (40., 21., '2 to 4')}
 LEFT = 10., 1.                              # GB of free memory under which a job is ended, and what is asked over the rest
 HEAVY = 1e9                                 # bytes of shots. A stack of less is a small job, as the made stack is
 SHOTS = ('.arw', '.straw')
