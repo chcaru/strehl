@@ -256,4 +256,9 @@ python scripts/test-bench-gaps.py                # 68 tests; without BENCH_PROGR
 python scripts/test-help.py Pages                # every page against the code, and the searches
 ```
 
-With `BENCH_PROGRAM` the skipped ones fold, finish and develop a made beetle.
+With `BENCH_PROGRAM` the skipped ones fold, finish and develop a made beetle. MEASURED with the program
+of main at 3b8b01912, on the merged tree with all mends: this file whole, 68; `test-help.py` whole and in
+one process, 63; `test-bench-replay.py`, 18; `test-bench-finish.py`, 11, one skipped; and the examples of
+`window`, `fold`, `finish`, `drawing`, `price`, `sheet`, `questions`, `develop`, `blind`, `seam` and
+`replay`. Of `test-bench-p1.py` all but the tests of the queue passed so; those need a process that holds
+no turn itself, and pass in one.
