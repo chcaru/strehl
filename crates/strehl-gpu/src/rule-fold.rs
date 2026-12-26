@@ -172,7 +172,8 @@ impl Hold {
     /// The seconds of a piece that are its own, of the `seconds` that this program waited for
     /// it. By the card's clock, which starts when the piece does: a rule of 0.001 s a plane
     /// waited 0.8 s for 10,317 samples. A card without one, or one that tells more than went by,
-    /// is not believed: then all of the wait counts. So a rule's time is never told too short.
+    /// is not believed: then all of the wait counts. That the clock waits for the piece, so that no
+    /// time is told too short, is what `the_cards_clock_waits_for_the_piece` is for.
     fn own(seconds: f64, card: Option<f64>) -> f64 {
         card.filter(|s| *s > 0.0 && *s <= seconds)
             .unwrap_or(seconds)
