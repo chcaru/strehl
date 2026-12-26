@@ -97,10 +97,10 @@ master and the settings that the review used. MEASURED:
 | as developed, mean of 255; greatest change | 0.01 before and after; 0 | 0.01 before and after; 0 |
 | 2 stops brighter, mean; greatest change | 0.06 before, 0.05 after; 1 | 0.05 before and after; 1 |
 
-The means of the review are those of its three colours together. Its lane had 0.15 DN for the ground as a
-whole. The two ways to 2 stops are not one: the review moved the exposure before the curve, `price`
-lightens the picture after it. So `price` gives the review's answer there: over the line of 0.1 DN in
-the merge, and not to be seen.
+The means of the review are those of its three colours together. Its lane had 0.15 DN for the ground
+as a whole. The two ways to 2 stops are not one: the review moved the exposure before the curve,
+`price` lightens the picture after it. So `price` gives the review's answer there: over the line of
+0.1 DN in the merge, and not to be seen.
 
 Left to find the ground by itself, `price` takes 209,844 px, up to the animal's edge. There blue gains
 0.16 DN in the worst ring. After Develop 0.17 % of these pixels change by over 2 of 255, the most by 5;
@@ -167,21 +167,21 @@ findings are mended.
 
 - The four gravest and the other fourteen are mended, or said on their page where that was the remedy.
 - Trying to get round them gave nine more holes. The worst: an answer to question 2 glued to answer 1;
-  one value that is no number blacked out a whole row of a sheet; two animals of two sizes were refused
-  on one sheet. All nine are mended and were probed again.
+  one value that is no number blacked out a whole row of a sheet; two animals of two sizes were
+  refused on one sheet. All nine are mended and were probed again.
 - Left as it is, and printed: "1: yes, 2 no" on one line is kept as answer 1. A bare name of a file, a
   folder or a person in one's own titles is taken, as the page says.
-- The seven breaks are all caught. Of 13 breaks of the new code 11 were caught; one of the other two is no
-  hole, for `drawing` asks the same inside `price`. That `.white()` asks for 254.5 and not for 250 of 255
-  stays unproved.
-- The row of the sheet, made by the reader with plane 103: the single shot, today and the cure equal the
-  review's picture in every pixel as developed.
+- The seven breaks are all caught. Of 13 breaks of the new code 11 were caught; one of the other two
+  is no hole, for `drawing` asks the same inside `price`. That `.white()` asks for 254.5 and not for
+  250 of 255 stays unproved.
+- The row of the sheet, made by the reader with plane 103: the single shot, today and the cure equal
+  the review's picture in every pixel as developed.
 - `price` with the photograph gave the figures above; `.white()` of the plain dragonfly is 0.9962.
-- Not checked by it: the table of the scarab's ground, the 20 against 142 cells, the made discs, memory and
-  time, the examples through the engine.
-- Last, two on `sheet`: every finished place read alike on the foot, whatever light it was made from, and the
-  foot was one long grey paragraph. Both are mended with tests, by the author alone: a finished place names
-  its light and its switches, and each column has a line of its own.
+- Not checked by it: the table of the scarab's ground, the 20 against 142 cells, the made discs,
+  memory and time, the examples through the engine.
+- Last, two on `sheet`: every finished place read alike on the foot, whatever light it was made from,
+  and the foot was one long grey paragraph. Both are mended with tests, by the author alone: a
+  finished place names its light and its switches, and each column has a line of its own.
 
 Not mended, only said: the page of questions does not know the bare name of a folder, for no
 photograph is given to it.
@@ -214,5 +214,5 @@ python scripts/test-help.py Pages                # every page against the code, 
 ```
 
 With `BENCH_PROGRAM` the skipped ones fold and develop a made beetle. Those two and the examples of
-`window`, `fold`, `drawing`, `price`, `sheet`, `questions` and `develop` ran with the program of main after
-the mends, at 27063370d.
+`window`, `fold`, `drawing`, `price`, `sheet`, `questions` and `develop` ran with the program of main
+after the mends, at 27063370d.
