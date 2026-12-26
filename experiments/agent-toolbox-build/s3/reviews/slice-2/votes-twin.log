@@ -1,0 +1,6 @@
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+twin, no rule: 99 % within 0.0010 DN, all within 0.0022
+twin, the vote: 99 % within 0.0015 DN, all within 0.0083
+twin, control: array 2 px off: 99 % within 27.0078 DN, all within 260.7610
+twin, control: no vote: 99 % within 114.6013 DN, all within 408.0989

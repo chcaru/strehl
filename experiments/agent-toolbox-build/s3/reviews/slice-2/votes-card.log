@@ -1,0 +1,96 @@
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: no rule, main and v3 | ('96148b0fe4ba', '96148b0fe4ba')
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: a vote of 1, return 1.0; | 96148b0fe4ba
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: a vote of 1, return 3.0 + h.weight + h.size; | 96148b0fe4ba
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: a vote of 1, return select(1.0, 0.0, h.plane == 41.0); | 96148b0fe4ba
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: control, one plane at one size at 0.99 | 05d62e24f199
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: planes (2, 3) silenced = never there | ('d02c0ad3da4c', 'd02c0ad3da4c', 0.16666666666666666)
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok       controls: all in; not kept from the bounds; let in at 16 px alone | ('96148b0fe4ba', 'ed45944730ae', 'a483d775ffbb')
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: planes (6, 7, 8, 9) silenced = never there | ('8e89246e3739', '8e89246e3739', 0.3333333333333333)
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok       controls: all in; not kept from the bounds; let in at 16 px alone | ('96148b0fe4ba', 'ced80d7d24a4', 'f06d82b2350f')
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: side by side by h.x | line at column 500 of 1000: the left fold to the bit up to column 257, the right one from 640 on
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    plain: side by side by an array | line at column 500 of 1000: the left fold to the bit up to column 257, the right one from 640 on
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+       plain : one power of two for all planes the same bytes (no haze switch: must be the same)
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: no rule, main and v3 | ('087f7fde756a', '087f7fde756a')
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: a vote of 1, return 1.0; | 087f7fde756a
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: a vote of 1, return 3.0 + h.weight + h.size; | 087f7fde756a
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: a vote of 1, return select(1.0, 0.0, h.plane == 41.0); | 087f7fde756a
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: control, one plane at one size at 0.99 | ec58277d271c
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: planes (2, 3) silenced = never there | ('fb468bafc557', 'fb468bafc557', 0.16666666666666666)
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok       controls: all in; not kept from the bounds; let in at 16 px alone | ('087f7fde756a', '00c6d09ae9b0', '18b9a63388c5')
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: planes (6, 7, 8, 9) silenced = never there | ('6702626ad29f', '6702626ad29f', 0.3333333333333333)
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok       controls: all in; not kept from the bounds; let in at 16 px alone | ('087f7fde756a', '110f1fb6d605', '3e2b150e3b8a')
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: side by side by h.x | line at column 500 of 1000: the left fold to the bit up to column 257, the right one from 640 on
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze: side by side by an array | line at column 500 of 1000: the left fold to the bit up to column 257, the right one from 640 on
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+       haze : one power of two for all planes other bytes (no haze switch: must be the same)
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: no rule, main and v3 | ('678370e5d448', '678370e5d448')
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: a vote of 1, return 1.0; | 678370e5d448
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: a vote of 1, return 3.0 + h.weight + h.size; | 678370e5d448
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: a vote of 1, return select(1.0, 0.0, h.plane == 41.0); | 678370e5d448
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: control, one plane at one size at 0.99 | 3dc5de165765
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: planes (2, 3) silenced = never there | ('1c76dedcffb7', '1c76dedcffb7', 0.16666666666666666)
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok       controls: all in; not kept from the bounds; let in at 16 px alone | ('678370e5d448', '36ed6faa31ef', 'ff4713426d37')
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: planes (6, 7, 8, 9) silenced = never there | ('b367db51e590', 'b367db51e590', 0.3333333333333333)
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok       controls: all in; not kept from the bounds; let in at 16 px alone | ('678370e5d448', '7bc4b1210f23', '15e19f48d42f')
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: side by side by h.x | line at column 500 of 1000: the left fold to the bit up to column 257, the right one from 640 on
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+ok    haze, join untied: side by side by an array | line at column 500 of 1000: the left fold to the bit up to column 257, the right one from 640 on
+bench: for a look only: another build filled this window, bbf88f261158694844a75848f1172e3335c67419123291eeb330c4f0867b2af4
+       haze, join untied : one power of two for all planes other bytes (no haze switch: must be the same)

@@ -1,0 +1,22 @@
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+ok    scarab, defaults: main, v3, v3 with a vote of 1 | ('bf2d36ca50bb', 'bf2d36ca50bb', 'bf2d36ca50bb')
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: the engine says WARNING: they made no plane's weight less
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+ok    scarab, haze: main, v3, v3 with a vote of 1 | ('6ee270d53dba', '6ee270d53dba', '6ee270d53dba')
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+    at 4 px, planes with a weight and a detail under 2: 7.69e-03 of all weights
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+    at 8 px, planes with a weight and a detail under 2: 2.38e-02 of all weights
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+    at 16 px, planes with a weight and a detail under 2: 4.74e-03 of all weights
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+    at 32 px, planes with a weight and a detail under 2: 7.49e-04 of all weights
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+    at 64 px, planes with a weight and a detail under 2: 7.56e-05 of all weights
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+    at 128 px, planes with a weight and a detail under 2: 3.48e-06 of all weights
