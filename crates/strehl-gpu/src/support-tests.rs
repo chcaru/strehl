@@ -8,6 +8,27 @@ use strehl_core::pyramid::{BandMerge, MergeConfig};
 
 const SIZE: (usize, usize) = (64, 48);
 
+/// One at a time with the tests that mark a device as lost, and no device of this
+/// process is left behind: those tests count on there being none.
+struct Alone(#[allow(dead_code)] std::sync::MutexGuard<'static, ()>);
+
+impl Alone {
+    fn new() -> Self {
+        Self(
+            lost::tests::SERIAL
+                .lock()
+                .unwrap_or_else(|e| e.into_inner()),
+        )
+    }
+}
+
+impl Drop for Alone {
+    fn drop(&mut self) {
+        lost::mark_current("the test is over".into());
+        reset_after_loss();
+    }
+}
+
 /// A fold of one frame whose admission maps are on their way back.
 fn folded() -> GpuFold {
     let cfg = MergeConfig {
@@ -39,10 +60,7 @@ fn folded() -> GpuFold {
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn admission_maps_wait_for_a_callback_that_another_thread_holds() {
-    // Other tests mark a device as lost for a moment.
-    let _serial = lost::tests::SERIAL
-        .lock()
-        .unwrap_or_else(|e| e.into_inner());
+    let _alone = Alone::new();
     // First, for its polls run every callback of the device that is ready.
     let expected = folded().collect_support(true).expect("maps");
     let mut gpu = folded();
@@ -86,9 +104,7 @@ fn admission_maps_wait_for_a_callback_that_another_thread_holds() {
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn a_failed_read_back_is_still_an_error() {
-    let _serial = lost::tests::SERIAL
-        .lock()
-        .unwrap_or_else(|e| e.into_inner());
+    let _alone = Alone::new();
     let mut gpu = folded();
     let device = gpu.device.clone();
     lost::wait(&device, None, "support test").unwrap();
