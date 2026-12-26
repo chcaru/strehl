@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<title>{{TITLE}}</title>
+<style>
+*{box-sizing:border-box;border-radius:0}
+html,body{margin:0;height:100%;background:#0d0e0f;color:#dad7d0;font:15px/1.4 system-ui,sans-serif;overflow:hidden}
+#all{display:flex;height:100%}
+#desk{flex:1;min-width:0;position:relative;overflow:hidden;background:#1d1f21;touch-action:none;cursor:grab}
+#desk.pan{cursor:grabbing}
+#desk>svg{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-select:none}
+#side{width:330px;flex:none;border-left:1px solid #35383b;display:flex;flex-direction:column}
+#side>*{border-bottom:1px solid #35383b;padding:10px 12px;margin:0}
+h1{font-size:16px;font-weight:600}
+#how{color:#a9a69f;font-size:14px}
+#one{min-height:176px}
+#one b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#one p{margin:4px 0 8px;color:#a9a69f;font-size:14px}
+textarea{display:block;width:100%;border:1px solid #5c5f62;background:#17191b;color:#dad7d0;padding:7px;font:15px/1.35 system-ui,sans-serif;resize:none}
+.row{display:flex;gap:0;margin-top:8px;border:1px solid #35383b}
+button{flex:1;min-height:36px;border:0;border-right:1px solid #35383b;background:#17191b;color:#dad7d0;font:600 14px system-ui,sans-serif;padding:4px 8px;cursor:pointer}
+button:last-child{border-right:0}
+button:hover{background:#26292c}
+button:focus-visible,textarea:focus-visible{outline:2px solid #d79a2b;outline-offset:-2px}
+button.go{background:#d79a2b;color:#0d0e0f}
+button:disabled{color:#5c5f62;background:#17191b;cursor:default}
+#list{flex:1;overflow:auto;padding:0}
+#list div{display:flex;border-bottom:1px solid #26292c;font-size:14px}
+#list span{flex:1;padding:7px 12px;overflow:hidden;text-overflow:ellipsis}
+#list button{flex:none;border-left:1px solid #26292c;font-weight:400;min-height:30px}
+#list p{padding:10px 12px;margin:0;color:#a9a69f;font-size:14px}
+#text{font:12px/1.4 ui-monospace,monospace;height:92px;white-space:pre;overflow:auto}
+.hit{fill:transparent;cursor:move}
+.hit:hover,.chosen{stroke:#68a4e8;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.grip{fill:#68a4e8;stroke:#0d0e0f;stroke-width:1;vector-effect:non-scaling-stroke;cursor:crosshair}
+text{pointer-events:none}
+</style>
+</head>
+<body>
+<div id="all">
+<div id="desk" tabindex="0" aria-label="The page">{{PAGE}}</div>
+<div id="side">
+<h1>{{NAME}}</h1>
+<p id="how">Drag words to move them. Click them to retype them or take them away. Drag the blue square at the end of a pointer to another place. The wheel makes the page larger, and dragging beside the words moves it.</p>
+<div id="one"></div>
+<div style="padding-top:0"><div class="row"><button id="add">New words</button><button id="undo" disabled>Undo</button></div></div>
+<div id="list"></div>
+<div>
+<textarea id="text" readonly spellcheck="false" aria-label="What you changed, as text"></textarea>
+<div class="row"><button id="copy" class="go" disabled>Copy my changes</button></div>
+<p id="after" style="margin:8px 0 0;color:#a9a69f;font-size:14px">Paste them to whoever keeps this page. Nothing leaves this file by itself.</p>
+</div>
+</div>
+</div>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);
+const desk = $('desk'), svg = desk.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
+const make = (tag, set, into) => { const e = document.createElementNS(NS, tag); for (const k in set) if (set[k] != null) e.setAttribute(k, set[k]); (into || svg).append(e); return e; };
+const PT = 25.4 / 72, LINE = 1.24, AIR = 1.5;
+/* Every thing that a hand may touch. `first` is how it stood when this file was written; `now` is how it stands. */
+const things = D.things.map((t, i) => ({ id: i, t, first: t.state, now: structuredClone(t.state), group: null, drawn: null }));
+let chosen = null, past = [], scale = 1, left = 0, top_ = 0, made = 0;
+
+/* ---- drawing: a thing stays as it was drawn in the file until a hand changes it ---- */
+const ruler = make('text', { visibility: 'hidden', 'xml:space': 'preserve' });
+function wide(text, t) {
+  if (!text) return 0;
+  ruler.setAttribute('class', t.face); ruler.setAttribute('font-size', 100);        /* small type is rounded by some browsers */
+  ruler.textContent = text;
+  return ruler.getComputedTextLength() * t.size * PT / 100;
+}
+function lines(text, t) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    let now = '';
+    line.split(' ').forEach((w, i) => {
+      const more = i ? now + ' ' + w : w;
+      if (t.fold && now && wide(more, t) > t.fold) { out.push(now); now = w; } else now = more;
+    });
+    out.push(now);
+  }
+  return out;
+}
+const touched = x => !x.first || JSON.stringify(x.first) !== JSON.stringify(x.now);
+function box(x) {                                            /* of words: left, top, right, bottom in mm */
+  const t = x.t, em = t.size * PT, ls = lines(x.now.text, t), w = Math.max(...ls.map(l => wide(l, t)), em / 2);
+  const l = x.now.x - (t.align === 'right' ? w : t.align === 'middle' ? w / 2 : 0);
+  return [l, x.now.y, l + w, x.now.y + .72 * em + (ls.length - 1) * LINE * em + .2 * em, ls];
+}
+function rim(x) {                                            /* the box that a hand takes hold of */
+  if (x.t.kind === 'words') { const b = box(x), g = .25 * x.t.size * PT; return [b[0] - g, b[1] - g, b[2] + g, b[3] + g]; }
+  if (x.now.points) { const xs = x.now.points.map(p => p[0]), ys = x.now.points.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+  const b = x.t.box; return [b[0] + x.now.x - x.first.x, b[1] + x.now.y - x.first.y, b[2] + x.now.x - x.first.x, b[3] + x.now.y - x.first.y];
+}
+function own(x) { return x.t.mark == null ? [...svg.querySelectorAll('g[data-pane]')].filter(g => g.dataset.pane === x.t.pane)
+  : [...svg.querySelectorAll('[data-mark]')].filter(e => e.dataset.mark === x.t.mark && e.parentNode.dataset.pane === x.t.pane); }
+function pointer(x, g, b) {
+  const t = x.t, e = x.now.end, em = t.size * PT, level = x.now.y + .48 * em;
+  if (!e || e[0] >= b[0] && e[0] <= b[2] && e[1] >= b[1] && e[1] <= b[3]) return;
+  const side = e[0] < (b[0] + b[2]) / 2, from = side ? b[0] - AIR : b[2] + AIR, run = (e[0] < from) === side ? Math.abs(e[0] - from) : 0;
+  const drop = Math.abs(e[1] - level), bend = e[0] + (side ? 1 : -1) * Math.min(drop, run);
+  const d = 'M' + from + ' ' + level + (drop > .02 && Math.abs(bend - from) > .05 ? 'L' + bend + ' ' + level : '') + 'L' + e[0] + ' ' + e[1];
+  const ink = x.now.open ? D.amber : D.ink, r = .35, sq = r => `M${e[0] - r} ${e[1] - r}h${2 * r}v${2 * r}h${-2 * r}z`;
+  make('path', { d, fill: 'none', stroke: D.ground, 'stroke-width': .42, 'stroke-opacity': .7, 'stroke-linejoin': 'round' }, g);
+  make('path', { d: sq(1.6 * r), fill: D.ground, 'fill-opacity': .7 }, g);
+  make('path', { d, fill: 'none', stroke: ink, 'stroke-width': .12, 'stroke-linejoin': 'round' }, g);
+  make('path', { d: sq(r), fill: ink }, g);
+}
+function draw(x) {
+  if (x.drawn) { x.drawn.remove(); x.drawn = null; }
+  const mine = touched(x);
+  x.own = x.own || own(x);
+  for (const e of x.own) { e.style.display = mine && !(x.t.kind === 'block') || x.now.off ? 'none' : ''; }
+  if (x.t.kind === 'block' && !x.now.off) for (const e of x.own) e.setAttribute('transform', `translate(${x.now.x - x.first.x} ${x.now.y - x.first.y})`);
+  if (!mine || x.now.off || x.t.kind === 'block') return;
+  const g = x.drawn = make('g', {}), t = x.t;
+  svg.insertBefore(g, hits);
+  if (t.kind === 'words') {
+    const b = box(x), em = t.size * PT, ink = x.now.open ? D.amber : t.rgb;
+    pointer(x, g, x.now.open ? [b[0] - .35 * em, b[1], b[2] + .35 * em, b[3]] : b);
+    const spin = t.turn ? make('g', { transform: `rotate(${t.turn} ${x.now.x} ${x.now.y + .72 * em})` }, g) : g;
+    b[4].forEach((l, i) => {
+      const e = make('text', { class: t.face, 'font-size': em, fill: ink, 'fill-opacity': t.strength, 'xml:space': 'preserve',
+        x: x.now.x - (t.align === 'right' ? wide(l, t) : t.align === 'middle' ? wide(l, t) / 2 : 0), y: x.now.y + (.72 + i * LINE) * em }, spin);
+      e.textContent = l;
+    });
+    if (x.now.ring) make('circle', { cx: b[2] + .2 * em, cy: b[3] - .72 * em, r: .1 * em, fill: 'none', stroke: ink, 'stroke-width': .07 }, spin);
+    if (x.now.open) make('rect', { x: b[0] - .35 * em, y: b[1] - .35 * em, width: b[2] - b[0] + .7 * em, height: b[3] - b[1] + .7 * em, fill: 'none', stroke: D.amber, 'stroke-width': .12 }, spin);
+  } else {
+    const d = 'M' + x.now.points.map(p => p.join(' ')).join('L') + (t.closed || t.kind === 'area' ? 'Z' : '');
+    make('path', t.kind === 'area' ? { d, fill: t.rgb, 'fill-opacity': t.strength, 'fill-rule': 'evenodd' }
+      : { d, fill: 'none', stroke: t.rgb, 'stroke-width': t.width, 'stroke-opacity': t.strength, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': t.dash }, g);
+  }
+}
+
+/* ---- what a hand takes hold of ---- */
+const hits = make('g', {});
+function grips() {
+  hits.replaceChildren();
+  const near = v => v / scale;
+  for (const x of things) {
+    if (x.now.off) continue;
+    const r = rim(x), m = near(4), w = Math.max(r[2] - r[0], near(9)), h = Math.max(r[3] - r[1], near(9)), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+    const line = x.t.kind === 'line' && !x.t.closed;
+    const turn = x.t.turn ? `rotate(${x.t.turn} ${x.now.x} ${x.now.y + .72 * x.t.size * PT})` : null;
+    const e = x.now.points ? make('path', { d: 'M' + x.now.points.map(p => p.join(' ')).join('L') + (line ? '' : 'Z'), fill: 'none', 'stroke-width': near(12), stroke: 'transparent', 'pointer-events': x.t.kind === 'area' ? 'all' : 'stroke', cursor: 'move' }, hits)
+      : make('rect', { class: 'hit' + (x === chosen ? ' chosen' : ''), x: cx - w / 2 - m, y: cy - h / 2 - m, width: w + 2 * m, height: h + 2 * m, transform: turn }, hits);
+    e.dataset.id = x.id; e.dataset.part = 'all';
+    e.setAttribute('aria-label', x.now.text || x.t.pane);
+  }
+  for (const x of things) {
+    if (x.now.off) continue;
+    const s = near(x === chosen ? 7 : 5), ends = x.t.kind === 'words' ? (x.now.end ? [x.now.end] : []) : x === chosen && x.now.points && x.now.points.length <= 80 ? x.now.points : [];
+    ends.forEach((p, i) => { const e = make('rect', { class: 'grip', x: p[0] - s, y: p[1] - s, width: 2 * s, height: 2 * s, 'fill-opacity': x === chosen ? 1 : .55 }, hits); e.dataset.id = x.id; e.dataset.part = i; });
+  }
+}
+function view() { svg.style.transform = `translate(${left}px,${top_}px) scale(${scale})`; grips(); }
+function fit() {
+  const w = desk.clientWidth, h = desk.clientHeight, m = 18;
+  scale = Math.min((w - 2 * m) / D.size[0], (h - 2 * m) / D.size[1]); left = (w - scale * D.size[0]) / 2; top_ = (h - scale * D.size[1]) / 2; view();
+}
+svg.setAttribute('width', D.size[0]); svg.setAttribute('height', D.size[1]);
+const at = e => { const r = desk.getBoundingClientRect(); return [(e.clientX - r.left - left) / scale, (e.clientY - r.top - top_) / scale]; };
+
+/* ---- changes ---- */
+function keep() { past.push(things.map(x => [x, structuredClone(x.now)])); if (past.length > 200) past.shift(); }
+function changed() { things.forEach(draw); grips(); one(); told(); save(); }
+const n2 = v => +v.toFixed(2), n1 = v => +v.toFixed(1);
+const place = (x, p) => x.t.back ? [n1(x.t.back[0] * p[0] + x.t.back[1] * p[1] + x.t.back[2]), n1(x.t.back[3] * p[0] + x.t.back[4] * p[1] + x.t.back[5])] : [n2(p[0]), n2(p[1])];
+function said() {                                            /* one line for each change, the names and texts as JSON */
+  const out = [];
+  for (const x of things) {
+    const a = x.first, b = x.now, who = JSON.stringify(x.t.pane) + (x.t.mark != null ? ' mark ' + JSON.stringify(x.t.mark) : '');
+    if (!a) { if (!b.off && b.text.trim()) out.push([x, `${who} new ${n2(b.x)} ${n2(b.y)} ${JSON.stringify(b.text)}`, `“${b.text}” is new`]); continue; }
+    if (b.off) { out.push([x, `${who} off`, `${name(x)} taken away`]); continue; }
+    if (a.text !== b.text) out.push([x, `${who} text ${JSON.stringify(b.text)}`, `“${a.text}” is now “${b.text}”`]);
+    if (a.x !== b.x || a.y !== b.y) {
+      if (x.t.mark != null) out.push([x, `${who} at ${place(x, [b.x, b.y + .72 * x.t.size * PT]).join(' ')}`, `${name(x)} moved`]);
+      else out.push([x, `${who} box ${[n2(b.x), n2(b.y), ...(x.t.rest || [])].join(' ')}`, `${name(x)} moved`]);
+    }
+    if (JSON.stringify(a.end) !== JSON.stringify(b.end)) out.push([x, `${who} at ${place(x, b.end).join(' ')}`, `the end of ${name(x)} moved`]);
+    if (JSON.stringify(a.points) !== JSON.stringify(b.points)) out.push([x, `${who} points ${b.points.map(p => place(x, p).join(' ')).join(' ')}`, `${name(x)} moved`]);
+  }
+  return out;
+}
+const name = x => x.t.kind === 'words' ? `“${x.now.text}”` : x.t.mark != null ? `${x.t.pane}, ${x.t.mark}` : x.t.said || x.t.pane;
+function told() {
+  const s = said(), list = $('list');
+  list.replaceChildren();
+  if (!s.length) { const p = document.createElement('p'); p.textContent = 'Nothing is changed yet.'; list.append(p); }
+  for (const [x, , words] of s) {
+    const row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('button');
+    a.textContent = words; b.textContent = 'Back'; b.title = 'As it was';
+    b.onclick = () => { keep(); if (x.first) x.now = structuredClone(x.first); else x.now.off = true; changed(); };
+    row.append(a, b); list.append(row);
+  }
+  $('text').value = s.length ? [`strehl page 1 ${JSON.stringify(D.name)}`, ...s.map(r => r[1]), `end ${s.length}`].join('\n') : '';
+  $('copy').disabled = !s.length; $('undo').disabled = !past.length;
+}
+function one() {
+  const o = $('one'), x = chosen;
+  o.replaceChildren();
+  const add = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; o.append(e); return e; };
+  if (!x || x.now.off) { add('b', 'Nothing is chosen'); add('p', 'Click words on the page.'); return; }
+  if (x.now.text != null) {
+    add('b', x.first ? 'These words' : 'New words');
+    const t = add('textarea'); t.id = 'words'; t.rows = 3; t.value = x.now.text; t.setAttribute('aria-label', 'The words');
+    let begun = false;
+    t.oninput = () => { if (!begun) { keep(); begun = true; } x.now.text = t.value; const same = x.first && t.value === x.first.text;
+      x.now.ring = same ? x.first.ring : false; x.now.open = same ? x.first.open : false; draw(x); grips(); told(); save(); };
+  } else { add('b', name(x)); add('p', x.now.points ? 'Drag it, or one of its points.' : 'Drag it to another place.'); }
+  if (x.t.off !== false) {
+    const row = add('div'), b = document.createElement('button'); row.className = 'row'; b.id = 'away'; b.textContent = 'Take away'; b.onclick = away; row.append(b);
+  }
+}
+function choose(x) { chosen = x; grips(); one(); }
+function away() { if (!chosen) return; keep(); chosen.now.off = true; chosen = null; changed(); }
+function move(x, part, was, dx, dy) {
+  if (part === 'all') {
+    if (was.points) x.now.points = was.points.map(p => [p[0] + dx, p[1] + dy]); else { x.now.x = was.x + dx; x.now.y = was.y + dy; }
+  } else if (x.t.kind === 'words') x.now.end = [was.end[0] + dx, was.end[1] + dy];
+  else x.now.points = was.points.map((p, i) => i === +part ? [p[0] + dx, p[1] + dy] : p);
+}
+
+/* ---- the mouse, a finger, the keys ---- */
+let hold = null;
+desk.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  const hit = e.target.closest('[data-id]');
+  desk.setPointerCapture(e.pointerId);
+  if (hit) { const x = things[hit.dataset.id]; hold = { x, part: hit.dataset.part, from: at(e), was: structuredClone(x.now), begun: false }; choose(x); }
+  else { hold = { pan: [e.clientX - left, e.clientY - top_], from: [e.clientX, e.clientY] }; desk.classList.add('pan'); }
+});
+desk.addEventListener('pointermove', e => {
+  if (!hold) return;
+  if (hold.pan) { left = e.clientX - hold.pan[0]; top_ = e.clientY - hold.pan[1]; view(); return; }
+  const p = at(e), dx = p[0] - hold.from[0], dy = p[1] - hold.from[1];
+  if (!hold.begun && Math.hypot(dx, dy) * scale < 3) return;                                  /* a click is no move */
+  if (!hold.begun) { hold.begun = true; keep(); }
+  move(hold.x, hold.part, hold.was, dx, dy); draw(hold.x); grips();
+});
+const drop = e => {
+  if (!hold) return;
+  desk.classList.remove('pan');
+  if (hold.pan && Math.hypot(e.clientX - hold.from[0], e.clientY - hold.from[1]) < 3) choose(null);
+  if (hold.begun) changed(); else if (hold.x && hold.x.now.text != null) setTimeout(() => { const t = $('words'); if (t) { t.focus(); t.select(); } }, 0);
+  hold = null;
+};
+desk.addEventListener('pointerup', drop); desk.addEventListener('pointercancel', drop);
+desk.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = desk.getBoundingClientRect(), k = Math.min(Math.max(scale * Math.exp(-e.deltaY / 500), .2), 60) / scale, x = e.clientX - r.left, y = e.clientY - r.top;
+  left = x - (x - left) * k; top_ = y - (y - top_) * k; scale *= k; view();
+}, { passive: false });
+addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.target.id !== 'words') { e.preventDefault(); undo(); return; }
+  if (e.target.tagName === 'TEXTAREA') { if (e.key === 'Escape') desk.focus(); return; }
+  if (e.key === 'Escape') choose(null);
+  if (!chosen) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (chosen.t.off !== false) away(); }
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (step) { e.preventDefault(); keep(); const s = e.shiftKey ? 2 : .25; move(chosen, 'all', structuredClone(chosen.now), step[0] * s, step[1] * s); changed(); }
+});
+function undo() {
+  const p = past.pop();
+  if (!p) return;
+  for (const x of things) { const was = p.find(q => q[0] === x); if (was) x.now = was[1]; else x.now.off = true; }
+  if (chosen && chosen.now.off) chosen = null;
+  changed();
+}
+$('undo').onclick = undo;
+$('add').onclick = () => {
+  keep();
+  const r = desk.getBoundingClientRect(), c = [(r.width / 2 - left) / scale, (r.height / 2 - top_) / scale];
+  while (things.some(x => x.t.pane === 'words ' + (made + 1)) || D.taken.includes('words ' + (made + 1))) made++;
+  const x = { id: things.length, t: { pane: 'words ' + ++made, kind: 'words', size: 11, face: 'page-serif', rgb: D.ink, align: 'left', turn: 0, strength: 1 }, first: null,
+    now: { text: 'new words', x: Math.min(Math.max(c[0], 2), D.size[0] - 30), y: Math.min(Math.max(c[1], 2), D.size[1] - 8), end: null, ring: false, open: false, off: false }, drawn: null };
+  things.push(x); chosen = x; changed();
+  const t = $('words'); t.focus(); t.select();
+};
+$('copy').onclick = () => {
+  const t = $('text'); t.focus(); t.select();
+  let done = false;
+  try { done = document.execCommand('copy'); } catch (e) { done = false; }
+  $('after').textContent = done ? 'Copied. Paste it to whoever keeps this page.' : 'Press Ctrl+C now: the text is marked. Then paste it to whoever keeps this page.';
+};
+
+/* ---- it is still there when the file is opened again ---- */
+const KEY = 'strehl-page-' + D.key;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(things.map(x => [x.first ? null : x.t, x.now]))); } catch (e) { /* a browser may forbid it */ } }
+try {
+  const kept = JSON.parse(localStorage.getItem(KEY) || '[]');
+  kept.forEach(([t, now], i) => { if (t) things.push({ id: things.length, t, first: null, now, drawn: null }); else if (things[i]) things[i].now = now; });
+} catch (e) { /* then it begins as it was written */ }
+addEventListener('resize', fit);
+fit(); changed();
+document.fonts.ready.then(changed);
+</script>
+</body>
+</html>

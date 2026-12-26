@@ -63,6 +63,41 @@ A page that is handed on as a PDF may carry letters of the PC's faces: their fil
 document may (VERIFIED in the files, field `fsType`). For a page of the web that is another question
 (UNVERIFIED): take faces with an open licence there, or `outlines=True`.
 
+## The page by hand
+
+`c.by_hand('plate.html')` writes one file. Its person opens it from disk in a browser. No program
+runs beside it, and the file may load nothing from anywhere (its own rule, `default-src 'none'`).
+
+![The page by hand in a browser](by-hand.jpg)
+
+| With a mouse | What it does |
+| --- | --- |
+| drag words | they move, and a pointer's line follows |
+| drag the blue square at a pointer's end | it points at another place |
+| click words, type | they are retyped, and count as given by their person |
+| drag a line or an area that a pen drew, or one of its points | it moves |
+| Take away, New words, Undo, Back | |
+
+A button copies the changes as text, one line each:
+
+```text
+strehl page 1 "plate"
+"Scutellum" box 24.37 104.2
+"Suture" at 3236.4 5012.8
+"Elytron" text "Wing case"
+"Claws" off
+end 4
+```
+
+`c.read(text)` lays them in with the same rules as `c.hand`. It takes all of them or none: a line
+that was changed on the way, a text that was cut off, or the text of another page is refused, and
+the file stays as it was. Round quotes and the marks of a chat that quotes are taken. A pointer's
+end travels as the master's x, y, so it stays right when the code has moved the picture meanwhile.
+
+Not there yet: a hand cannot move or resize a picture on this page, change a size or a colour, or
+move a mask. `c.hand` can do the first two. Tried with a scripted mouse in Edge alone. **A person
+who has never seen it is still owed**; the pass line asks for one.
+
 ## Memory
 
 A page takes at most 40 bytes for each of its dots, beside the picture files that lie on it. It is
@@ -96,6 +131,9 @@ page, each time the page is drawn. A round length is chosen by the desktop's own
 | PDFium and Edge draw the PDF and the SVG as the PNG is | a title moved by half a millimetre |
 | the picture inside the PDF is the PNG's, code for code | |
 | a file or a kept name is never taken for words | slice 1's code |
+| with a scripted mouse: moved at both ends, retyped, taken away; read; the code runs again; all stand | the test above, without the hand's part |
+| the window shows what the page becomes | the page as it was before the hand |
+| a text changed on the way leaves the file as it was | ten such texts |
 | a page takes no more than 40 bytes a dot | slice 1's code, on four pages of five |
 | a smaller picture keeps its light | an average of codes |
 | lines and areas cover what they should | |

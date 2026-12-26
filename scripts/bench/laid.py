@@ -2,6 +2,7 @@
 import math
 import pathlib
 import textwrap
+from typing import NamedTuple
 
 import numpy as np
 
@@ -81,10 +82,9 @@ class Source:
         return (x - self.off[0]) * self.k, (y - self.off[1]) * self.k
 
     def back(self, x, y):
+        """A place in this picture as the master's x, y, 0 at the edge of its first pixel."""
         x, y = x / self.k + self.off[0], y / self.k + self.off[1]
-        if self.frame:
-            x, y = self.frame.master(x, y)
-        return math.floor(x), math.floor(y)
+        return self.frame.master(x, y) if self.frame else (x, y)
 
 
 class Place:
@@ -114,6 +114,16 @@ class Place:
         return self.box[0] + (px - self.rect[0]) * self.each[0], self.box[1] + (py - self.rect[1]) * self.each[1]
 
     def back(self, x, y):
+        """The master's pixel at a place of the page."""
+        return tuple(math.floor(v) for v in self._back(x, y))
+
+    def affine(self):
+        """Six numbers that lead from mm of the page to what `mm` takes: x = a X + b Y + c, y = d X + e Y + f."""
+        o, a, b = (np.subtract(self._back(*p), .5) for p in ((0, 0), (100, 0), (0, 100)))
+        a, b = (a - o) / 100, (b - o) / 100
+        return [float(v) for v in (a[0], b[0], o[0], a[1], b[1], o[1])]
+
+    def _back(self, x, y):
         return self.source.back((x - self.box[0]) / self.each[0] + self.rect[0], (y - self.box[1]) / self.each[1] + self.rect[1])
 
     @property
@@ -124,7 +134,7 @@ class Place:
 
 # ---- names beside a picture --------------------------------------------------------------------------------
 
-def beside(page, stands, k):
+def beside(page, stands):
     """Where the words go that nobody gave a place: level with what they name, at the nearer side of the picture, one below
     the other. They are placed as the code alone says, so that nothing else jumps when a hand moves one."""
     out, sides, mine = {}, {}, page._setting('faces', None)
@@ -166,6 +176,31 @@ def box_round(w):
 
 def touch(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+class Begin(NamedTuple):
+    text: str                                       # folded
+    x: float                                        # where its first line begins, on the line that letters stand on
+    y: float
+    align: str
+    size: float
+    face: str
+
+
+def begins(page, p, beside, place):
+    """Where the words of a pane stand: at their box, beside their picture, or on their place."""
+    size, face, em = p.get('size', 11), p.get('face', 'italic' if p.get('at') else 'serif'), p.get('size', 11) * faces.PT
+    if p.get('box'):
+        x, top, *more = p['box']
+        text = '\n'.join(faces.folded(p['text'], size, faces.face(face, page._setting('faces', None)), more[0] if more else None))
+        return Begin(text, x, top + .72 * em, p.get('align', 'left'), size, face)
+    x, y, align = beside or (*place.mm(*p['at']), 'left')
+    return Begin(p['text'], x, y + .24 * em, align, size, face)
+
+
+def under(q):
+    """Where a bar stands that nobody gave a place: below its picture."""
+    return q.box[0], q.box[1] + q.box[3] + 6
 
 
 class Drawer:
@@ -320,19 +355,9 @@ class Drawer:
         self.out.append(mk.Image(box, codes, cover, s, self.name, key))
 
     def words(self, p, beside):
-        size, face = p.get('size', 11), p.get('face', 'italic' if p.get('at') else 'serif')
-        em, colour, source = size * faces.PT, p.get('colour', 'ink'), p.get('source')
-        f, align = faces.face(face, self.mine), p.get('align', 'left')
-        if source == 'open':
-            colour = 'amber'
-        if p.get('box'):
-            x, top, *more = p['box']
-            text = '\n'.join(faces.folded(p['text'], size, f, more[0] if more else None))
-            y = top + .72 * em
-        else:
-            text = p['text']
-            x, y, align = beside or (*self.place.mm(*p['at']), 'left')
-            y += .24 * em
+        text, x, y, align, size, face = begins(self.page, p, beside, self.place)
+        em, source = size * faces.PT, p.get('source')
+        colour = 'amber' if source == 'open' else p.get('colour', 'ink')
         box = self.type(text, x, y, size, face, colour, align, p.get('strength', 1), p.get('turn', 0), source, 'words')
         if not p.get('at') or not self.place:
             return
@@ -370,7 +395,7 @@ class Drawer:
 
     def bar(self, p):
         q, s = self.place, self.page.S.scale
-        x, y, *_ = p.get('box') or (q.box[0], q.box[1] + q.box[3] + 6)
+        x, y, *_ = p.get('box') or under(q)
         a_pixel, colour = q.a_pixel, p.get('colour', 'ink')
         if s:
             um = p['length'] * 1000 if p.get('length') else scale.round_length(.2 * q.box[2] / a_pixel * s.um)

@@ -13,7 +13,7 @@ import time
 
 import numpy as np
 
-from . import draw, faces, laid, pace, vector
+from . import byhand, draw, faces, laid, pace, vector
 from . import marks as mk
 from . import photograph as ph
 from .help import call
@@ -69,9 +69,11 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         c.hand('mirror', text='violet mirror', by='its person')              # and this stands when the block runs again
         file = c.write(tempfile.mkdtemp() + '/plate.png')
         c.picture()
-    Gives: a composition: .pane(name, what, ...), .hand(name, by=...), .bar(...), .sources(...), .write(file), .said, .at(pane,
-        x, y), .where(mm, mm). help(c) says what each is. c alone prints what is on it, what a hand changed, and what to
+    Gives: a composition: .pane(name, what, ...), .hand(name, by=...), .bar(...), .sources(...), .write(file), .by_hand(file),
+        .read(text), .said, .at(pane, x, y), .where(mm, mm). help(c) says what each is. c alone prints what is on it, what a hand changed, and what to
         look at: a pointer that ends where the picture is black, words on words, type under 6 points.
+        .by_hand writes one .html: its person drags, retypes and takes away with a mouse, and .read lays in the lines that they
+        copy there.
         A place on a pane that hangs on the photograph is the master's x, y. A word's source is 'seen' (you read it
         off the picture: a small ring), 'record: which', 'given: by whom', 'open' (an amber frame), or none, for a title.
     Costs: a full develop for a photograph that nobody developed yet; then seconds, and at most 40 bytes of
@@ -374,49 +376,52 @@ class Composition:
         `box=` moves words or a picture, `at=` moves where a pointer ends, `text=` retypes, `off=True` takes away. Each of these
         with None (or off=False) lets go, and the code's own word holds again. `mark=` names one mark of a pane that a pen
         drew, as c.marks(name) lists them. `new=True` adds words of the hand's own. A word that a hand retypes is *given* by it."""
+        with self._open() as d:
+            self._hand(d, name, by, mark, off, new, to)
+
+    def _hand(self, d, name, by, mark, off, new, to):
         by = ' '.join(str(by).split())
         if not by:
             raise ValueError("by= says whose hand it is: 'its person', or a name")
-        with self._open() as d:
-            if new:
-                if name in d['panes']:
-                    raise ValueError(f'there is a pane called {name!r} already')
-                if 'text' not in to or 'box' not in to:
-                    raise TypeError('new=True adds words: text= and box=(left, top)')
-                d['panes'][name] = {'code': None, 'hand': {'kind': _by(by, 'words', None)}}
-            if name not in d['panes']:
-                raise LookupError(f'no pane is called {name!r}. There are: {", ".join(d["panes"]) or "none yet"}')
-            p = d['panes'][name]
-            code, hand = p['code'] or {}, p['hand']
-            kind = code.get('kind') or hand['kind']['is']
-            if mark is not None:
-                if mark not in code.get('marks', {}):
-                    raise LookupError(f'{name!r} has no mark called {mark!r}. It has: {", ".join(code.get("marks", {})) or "none"}')
-                code = code['marks'][mark]
-                known, kind, over = MARKS[code['mark']], code['mark'], _shape(code)
-                hand = hand.setdefault('marks', {}).setdefault(mark, {'over': over})
-                hand['over'] = over
-            else:
-                known = FIELDS[kind]
-            wrong = [k for k in to if k not in known]
-            if wrong:
-                raise TypeError(f'a hand cannot change {wrong[0]}= of {name!r}, which is {_a(kind)}. It can: {", ".join(known)}, off')
-            if off is not None:
-                to['off'] = True if off else None
-            for k, v in to.items():
-                if v is None:
-                    hand.pop(k, None)
-                    continue
-                v = v if k == 'off' else self.type_size(v) if k == 'size' and kind == 'words' else CHECKED[k](v)
-                hand[k] = _by(by, v, code.get(k))
-                if k == 'text' and 'source' not in to:
-                    hand['source'] = _by(by, f'given: {by}', code.get('source'))
-            if to.get('text', 0) is None and (hand.get('source') or {}).get('is', '').startswith('given: '):
-                hand.pop('source')
-            if mark is not None and set(hand) <= {'over'}:
-                p['hand']['marks'].pop(mark)
-                if not p['hand']['marks']:
-                    p['hand'].pop('marks')
+        if new:
+            if name in d['panes']:
+                raise ValueError(f'there is a pane called {name!r} already')
+            if 'text' not in to or 'box' not in to:
+                raise TypeError('new=True adds words: text= and box=(left, top)')
+            d['panes'][name] = {'code': None, 'hand': {'kind': _by(by, 'words', None)}}
+        if name not in d['panes']:
+            raise LookupError(f'no pane is called {name!r}. There are: {", ".join(d["panes"]) or "none yet"}')
+        p = d['panes'][name]
+        code, hand = p['code'] or {}, p['hand']
+        kind = code.get('kind') or hand['kind']['is']
+        if mark is not None:
+            if mark not in code.get('marks', {}):
+                raise LookupError(f'{name!r} has no mark called {mark!r}. It has: {", ".join(code.get("marks", {})) or "none"}')
+            code = code['marks'][mark]
+            known, kind, over = MARKS[code['mark']], code['mark'], _shape(code)
+            hand = hand.setdefault('marks', {}).setdefault(mark, {'over': over})
+            hand['over'] = over
+        else:
+            known = FIELDS[kind]
+        wrong = [k for k in to if k not in known]
+        if wrong:
+            raise TypeError(f'a hand cannot change {wrong[0]}= of {name!r}, which is {_a(kind)}. It can: {", ".join(known)}, off')
+        if off is not None:
+            to['off'] = True if off else None
+        for k, v in to.items():
+            if v is None:
+                hand.pop(k, None)
+                continue
+            v = v if k == 'off' else self.type_size(v) if k == 'size' and kind == 'words' else CHECKED[k](v)
+            hand[k] = _by(by, v, code.get(k))
+            if k == 'text' and 'source' not in to:
+                hand['source'] = _by(by, f'given: {by}', code.get('source'))
+        if to.get('text', 0) is None and (hand.get('source') or {}).get('is', '').startswith('given: '):
+            hand.pop('source')
+        if mark is not None and set(hand) <= {'over'}:
+            p['hand']['marks'].pop(mark)
+            if not p['hand']['marks']:
+                p['hand'].pop('marks')
 
     def marks(self, name):
         """The marks that a pen drew on a pane, by name, as they stand: a hand's changes are in them."""
@@ -492,7 +497,7 @@ class Composition:
         self._room(k)
         light = sum(mk.rgb(d['code'].get('colour', 'black'))) > 1.5
         stands, out, told = self._stand(d), [], []
-        places, behind, beside = {}, {}, laid.beside(self, self._stand(d, hand=False), k)
+        places, behind, beside = {}, {}, laid.beside(self, self._stand(d, hand=False))
         for name, p in stands.items():
             if p.get('kind') == 'picture' and not p.get('off'):
                 places[name] = self._place(p)
@@ -548,17 +553,10 @@ class Composition:
         """Writes the page as a new file that prints at its size in mm: .png, 16 bits; .svg or .pdf, where lines are lines, words
         can be searched, and pictures have 8 bits and `dpi` dots an inch. `outlines=True` turns the words of these two into
         shapes, for a program that does not read the type inside a file. An old file is never written over."""
-        out = pathlib.Path(out).resolve()
+        out = self._new(out, ('.png', '.svg', '.pdf'))
         kind = out.suffix.lower()
-        if kind not in ('.png', '.svg', '.pdf'):
-            raise ValueError(f'a page is written as .png, .svg or .pdf, not {out.suffix!r}')
         if outlines and kind == '.png':
             raise ValueError('outlines= is for .svg and .pdf: a .png holds dots')
-        if out.exists():
-            raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
-        if any(out.parent == p.parent.resolve() for p in self.S.renders):
-            raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
-        out.parent.mkdir(parents=True, exist_ok=True)
         part, about, dots = out.with_name(f'{out.name}.{os.getpid()}.part'), [], dpi or self.dpi
         try:
             if kind == '.png':
@@ -568,13 +566,59 @@ class Composition:
             else:
                 marks, self._told = self._lay(dots / 25.4)
                 mine, ground = self._setting('faces', None), mk.rgb(self._setting('colour', 'black'))
-                {'.svg': vector.svg, '.pdf': vector.pdf}[kind](part, marks, self.size, ground, mine, self.name, outlines)
+                if kind == '.svg':
+                    with open(part, 'w', encoding='utf-8', newline='\n') as file:
+                        vector.svg(file, marks, self.size, ground, mine, self.name, outlines)
+                else:
+                    vector.pdf(part, marks, self.size, ground, mine, self.name, outlines)
                 about = [f'  {line}' for line in vector.said(marks, mine, outlines)]
                 size = f'pictures at {dots:g} dots an inch, {part.stat().st_size / 1e6:.1f} MB'
             part.replace(out)
         finally:
             part.unlink(missing_ok=True)
         print('\n'.join([f'{out}: {self.size[0]:g} x {self.size[1]:g} mm, {size}', *about, self.said]))
+        return out
+
+    def by_hand(self, out, *, dpi=200):
+        """Writes the page as one .html for its person: opened from disk in a browser it needs no program and no network. A mouse
+        drags words, a line, an area, or either end of a pointer; words are retyped, taken away or added; and a button copies
+        what changed as a few lines of text. Give them to c.read. The file holds the photograph: it stays on this PC, unless
+        somebody sends it."""
+        out = self._new(out, ('.html',))
+        part = out.with_name(f'{out.name}.{os.getpid()}.part')
+        try:
+            many = byhand.write(self, part, dpi)
+            size = part.stat().st_size / 1e6
+            part.replace(out)
+        finally:
+            part.unlink(missing_ok=True)
+        print(f'{out}: {size:.1f} MB, {many} things that a hand can move. Its person opens it, changes the page, presses "Copy my '
+              "changes\" and pastes what it copied. Then c.read(text).")
+        return out
+
+    def read(self, text, by='its person'):
+        """Lays in what a hand changed on the page of c.by_hand: `text` is what its button copied. All of it or nothing. What it
+        changed stands from then on, as with c.hand."""
+        rows = byhand.parse(text, self.name)
+        with self._open() as d:
+            for pane, mark, what, v in rows:
+                if what == 'new':
+                    self._hand(d, pane, by, None, None, pane not in d['panes'], {'text': v[2], 'box': v[:2]})
+                else:
+                    self._hand(d, pane, by, mark, v if what == 'off' else None, False, {} if what == 'off' else {what: v})
+        many = len(rows)
+        print(f'{many} {"change" if many == 1 else "changes"} by {by} laid in.\n{self.said}')
+
+    def _new(self, out, kinds):
+        """Where a new file goes: checked, and its folder made."""
+        out = pathlib.Path(out).resolve()
+        if out.suffix.lower() not in kinds:
+            raise ValueError(f'this is written as {" or ".join(kinds)}, not {out.suffix!r}')
+        if out.exists():
+            raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
+        if any(out.parent == p.parent.resolve() for p in self.S.renders):
+            raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
+        out.parent.mkdir(parents=True, exist_ok=True)
         return out
 
     @property

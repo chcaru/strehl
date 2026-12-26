@@ -112,6 +112,10 @@ def _png(m):
     return cv2.imencode('.png', a)[1].tobytes()
 
 
+def _jpeg(m):
+    return cv2.imencode('.jpg', _eight(m.codes)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
+
+
 def _joined(p):
     """The points of a line, and whether it comes back to where it began."""
     closed = len(p) > 2 and bool((p[0] == p[-1]).all())
@@ -120,48 +124,56 @@ def _joined(p):
 
 # ---- SVG ------------------------------------------------------------------------------------------------
 
-def svg(file, marks, size, ground, mine, name, outlines=False):
-    """The page as SVG, its units mm. A group for each pane, which carries the pane's name."""
+def called(word):
+    """What a face is called inside the file."""
+    return 'page-' + word.replace(' ', '-')
+
+
+def svg(out, marks, size, ground, mine, name, outlines=False, hand=''):
+    """The page as SVG into an open file, its units mm. A group for each pane, which carries the pane's name. `hand`, letters that
+    a hand may type: then each face goes in with all of them, each mark with its name, and photographs are packed as JPEG."""
     asked, shapes = _faces(marks, mine, outlines)
+    if hand:
+        asked = {w: {*hand, *asked.get(w, ())} for w in {*asked, 'serif'}}
     rgb = lambda c: '#' + ''.join(f'{round(v * 255):02x}' for v in c)
     faint = lambda m, what: f' {what}="{n(m.strength)}"' if m.strength < 1 else ''
     path = lambda p, end: 'M' + 'L'.join(f'{n(x)} {n(y)}' for x, y in p) + end
-    called = lambda word: 'page-' + word.replace(' ', '-')
-    with open(file, 'w', encoding='utf-8', newline='\n') as out:
-        out.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{n(size[0])}mm" height="{n(size[1])}mm" '
-                  f'viewBox="0 0 {n(size[0])} {n(size[1])}">\n<title>{escape(name)}</title>\n<style>\n')
-        for word, letters in asked.items():
-            if word not in shapes:
-                data = _cut(faces.face(word, mine).file, ''.join(sorted(letters)))[1]
-                out.write(f'@font-face{{font-family:"{called(word)}";src:url(data:font/ttf;base64,{base64.b64encode(data).decode()})}}\n'
-                          f'.{called(word)}{{font-family:"{called(word)}";{FACE}}}\n')
-        out.write(f'</style>\n<rect width="{n(size[0])}" height="{n(size[1])}" fill="{rgb(ground)}"/>\n')
-        now = None
-        for m in marks:
-            if m.pane != now:
-                out.write(('</g>\n' if now is not None else '') + f'<g data-pane={quoteattr(m.pane)}>\n')
-                now = m.pane
-            if isinstance(m, Image):
-                x, y, w, h = map(n, m.box)
-                out.write(f'<image x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none"{faint(m, "opacity")} '
-                          f'href="data:image/png;base64,{base64.b64encode(_png(m)).decode()}"/>\n')
-            elif isinstance(m, Line):
-                p, closed = _joined(m.points)
-                dash = f' stroke-dasharray="{" ".join(map(n, m.dash))}"' if m.dash else ''
-                out.write(f'<path d="{path(p, "Z" if closed else "")}" fill="none" stroke="{rgb(m.rgb)}" stroke-width="{n(m.width)}" '
-                          f'stroke-linecap="round" stroke-linejoin="round"{dash}{faint(m, "stroke-opacity")}/>\n')
-            elif isinstance(m, Area):
-                out.write(f'<path d="{path(m.points, "Z")}" fill="{rgb(m.rgb)}" fill-rule="evenodd"{faint(m, "fill-opacity")}/>\n')
-            elif m.text.strip() and m.face in shapes:
-                d = ''.join(c[0] + ' '.join(map(n, c[1:])) for c in shape(m, faces.face(m.face, mine)))
-                out.write(f'<path aria-label={quoteattr(m.text)} d="{d}" fill="{rgb(m.rgb)}"{faint(m, "fill-opacity")}/>\n')
-            elif m.text.strip():
-                turn = f' rotate({n(m.turn)})' if m.turn else ''
-                out.write(f'<text class="{called(m.face)}" transform="translate({n(m.at[0])} {n(m.at[1])}){turn}" '
-                          f'font-size="{n(m.size * faces.PT)}" fill="{rgb(m.rgb)}"{faint(m, "fill-opacity")} '
-                          f'text-rendering="geometricPrecision" xml:space="preserve" x="{" ".join(n(x) for _, x in m.line)}">'
-                          f'{escape(m.text)}</text>\n')
-        out.write(('</g>\n' if now is not None else '') + '</svg>\n')
+    out.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{n(size[0])}mm" height="{n(size[1])}mm" '
+              f'viewBox="0 0 {n(size[0])} {n(size[1])}">\n<title>{escape(name)}</title>\n<style>\n')
+    for word in sorted(asked):
+        if word not in shapes and faces.face(word, mine).may:
+            data = _cut(faces.face(word, mine).file, ''.join(sorted(asked[word])))[1]
+            out.write(f'@font-face{{font-family:"{called(word)}";src:url(data:font/ttf;base64,{base64.b64encode(data).decode()})}}\n'
+                      f'.{called(word)}{{font-family:"{called(word)}";{FACE}}}\n')
+    out.write(f'</style>\n<rect width="{n(size[0])}" height="{n(size[1])}" fill="{rgb(ground)}"/>\n')
+    now = None
+    for m in marks:
+        if m.pane != now:
+            out.write(('</g>\n' if now is not None else '') + f'<g data-pane={quoteattr(m.pane)}>\n')
+            now = m.pane
+        its = f' data-mark={quoteattr(m.key)}' if hand else ''
+        if isinstance(m, Image):
+            x, y, w, h = map(n, m.box)
+            kind, data = ('jpeg', _jpeg(m)) if hand and m.cover is None else ('png', _png(m))
+            out.write(f'<image{its} x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none"{faint(m, "opacity")} '
+                      f'href="data:image/{kind};base64,{base64.b64encode(data).decode()}"/>\n')
+        elif isinstance(m, Line):
+            p, closed = _joined(m.points)
+            dash = f' stroke-dasharray="{" ".join(map(n, m.dash))}"' if m.dash else ''
+            out.write(f'<path{its} d="{path(p, "Z" if closed else "")}" fill="none" stroke="{rgb(m.rgb)}" stroke-width="{n(m.width)}" '
+                      f'stroke-linecap="round" stroke-linejoin="round"{dash}{faint(m, "stroke-opacity")}/>\n')
+        elif isinstance(m, Area):
+            out.write(f'<path{its} d="{path(m.points, "Z")}" fill="{rgb(m.rgb)}" fill-rule="evenodd"{faint(m, "fill-opacity")}/>\n')
+        elif m.text.strip() and m.face in shapes:
+            d = ''.join(c[0] + ' '.join(map(n, c[1:])) for c in shape(m, faces.face(m.face, mine)))
+            out.write(f'<path{its} aria-label={quoteattr(m.text)} d="{d}" fill="{rgb(m.rgb)}"{faint(m, "fill-opacity")}/>\n')
+        elif m.text.strip():
+            turn = f' rotate({n(m.turn)})' if m.turn else ''
+            out.write(f'<text{its} class="{called(m.face)}" transform="translate({n(m.at[0])} {n(m.at[1])}){turn}" '
+                      f'font-size="{n(m.size * faces.PT)}" fill="{rgb(m.rgb)}"{faint(m, "fill-opacity")} '
+                      f'text-rendering="geometricPrecision" xml:space="preserve" x="{" ".join(n(x) for _, x in m.line)}">'
+                      f'{escape(m.text)}</text>\n')
+    out.write(('</g>\n' if now is not None else '') + '</svg>\n')
 
 
 # ---- PDF ------------------------------------------------------------------------------------------------

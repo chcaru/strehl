@@ -4,10 +4,12 @@ Run: python scripts/test-bench-compose.py. No capture, some 60 MB among the temp
 BENCH_PROGRAM, a strehl built from this source; without it those tests are skipped and say so.
 """
 import contextlib
+import importlib.util
 import io
 import json
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -28,6 +30,9 @@ from bench import compose as compose_call                                       
 M = sys.modules['bench.compose']
 LOOK = sys.modules['bench.look']
 PROGRAM = os.environ.get('BENCH_PROGRAM')
+EDGE = next((p for p in (Path(os.environ.get(v, 'C:/')) / 'Microsoft/Edge/Application/msedge.exe'
+                         for v in ('ProgramFiles(x86)', 'ProgramFiles')) if p.is_file()), None)
+QUIET = ('--headless=new', '--disable-gpu', '--no-first-run', '--disable-sync', '--disable-background-networking', '--disable-extensions')
 CORNER = (-20, -30)                                 # where the finished picture begins in the master
 DOTS = {'red': ((150, 200), (1, 0, 0)), 'green': ((420, 610), (0, 1, 0)), 'blue': ((330, 330), (0, 0, 1))}
 
@@ -80,8 +85,8 @@ class Page(unittest.TestCase):
         return (np.sum(xs * w) / w.sum() + .5) / k, (np.sum(ys * w) / w.sum() + .5) / k
 
 
-class HandAndCode(Page):
-    """The pass line: moved, retyped, taken away; the code runs again; all three stand."""
+class Hands(Page):
+    """A page with three pointers, and what three changes of a hand make of it."""
 
     def code(self, more=False, tibia=(480, 640)):
         with self.page() as c:
@@ -109,6 +114,10 @@ class HandAndCode(Page):
         c.hand('shield', box=(5, 100), by='its person')
         c.hand('suture', text='Naht', by='its person')
         c.hand('tibia', off=True, by='its person')
+
+
+class HandAndCode(Hands):
+    """The pass line: moved, retyped, taken away; the code runs again; all three stand."""
 
     def test_all_three_stand_when_the_code_runs_again(self):
         c = self.code()
@@ -632,13 +641,11 @@ class Writers(Page):
         self.assertGreater(len(list(root.iter(s + 'path'))), 6)
         text = file.read_text('utf-8')
         self.assertEqual(text.count('http'), 1)                                         # nothing is fetched from anywhere
-        edge = next((p for p in (Path(os.environ.get(v, 'C:/')) / 'Microsoft/Edge/Application/msedge.exe'
-                                 for v in ('ProgramFiles(x86)', 'ProgramFiles')) if p.is_file()), None)
-        if edge is None:
+        if EDGE is None:
             self.skipTest('no Edge here: the SVG was read, and not looked at')
         import cv2
         shot = Path(HOME.name) / f'{self.name}-shot.png'
-        subprocess.run([edge, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text', '--no-first-run',
+        subprocess.run([EDGE, *QUIET, '--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text',
                         f'--user-data-dir={HOME.name}/edge', '--force-device-scale-factor=3.125', '--window-size=480,480',
                         f'--screenshot={shot}', file.as_uri()], capture_output=True, timeout=120)
         drawn = cv2.imdecode(np.fromfile(shot, np.uint8), cv2.IMREAD_COLOR)[..., ::-1]
@@ -693,6 +700,234 @@ class Writers(Page):
                 c.write(Path(HOME.name) / file, **more)
 
 
+class Browser:
+    """Edge without a window and with a profile of its own, and a mouse and keys that the page cannot tell from a hand's."""
+
+    def __init__(self, file):
+        import time
+        import urllib.request
+        import websocket
+        self.home = tempfile.mkdtemp(prefix='edge-', dir=HOME.name)
+        self.run = subprocess.Popen([EDGE, *QUIET, '--remote-debugging-port=0', '--remote-allow-origins=*', '--window-size=1500,950',
+                                     f'--user-data-dir={self.home}', file.as_uri()], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        port, end, self.many = Path(self.home) / 'DevToolsActivePort', time.time() + 40, 0
+        while True:
+            with contextlib.suppress(OSError, ValueError, StopIteration):
+                number = port.read_text().split()[0]
+                pages = json.load(urllib.request.urlopen(f'http://127.0.0.1:{number}/json', timeout=5))
+                where = next(p['webSocketDebuggerUrl'] for p in pages if p['type'] == 'page' and p['url'].startswith('file:'))
+                break
+            if time.time() > end:
+                self.close()
+                raise TimeoutError('Edge did not answer')
+            time.sleep(.1)
+        self.line = websocket.create_connection(where, timeout=30)
+        while self.js("document.readyState + (typeof things)") != 'completeobject':
+            time.sleep(.05)
+        self.js('document.fonts.ready.then(() => 1)')
+
+    def say(self, method, **given):
+        self.many += 1
+        self.line.send(json.dumps({'id': self.many, 'method': method, 'params': given}))
+        while True:
+            got = json.loads(self.line.recv())
+            if got.get('id') == self.many:
+                return got['result']
+
+    def js(self, what):
+        got = self.say('Runtime.evaluate', expression=what, returnByValue=True, awaitPromise=True)
+        if 'exceptionDetails' in got:
+            raise RuntimeError(got['exceptionDetails'])
+        return got['result'].get('value')
+
+    def mouse(self, kind, x, y, **more):
+        self.say('Input.dispatchMouseEvent', type=kind, x=x, y=y, **{'button': 'left', 'clickCount': 1} | more)
+
+    def seen(self, x, y):
+        """Where a place of the page, in mm, is in the window."""
+        return self.js(f"(() => {{ const r = desk.getBoundingClientRect(); return [r.left + left + {x} * scale, r.top + top_ + {y} * scale]; }})()")
+
+    def drag(self, a, b):
+        (x0, y0), (x1, y1) = self.seen(*a), self.seen(*b)
+        self.mouse('mousePressed', x0, y0)
+        for i in range(1, 6):
+            self.mouse('mouseMoved', x0 + (x1 - x0) * i / 5, y0 + (y1 - y0) * i / 5)
+        self.mouse('mouseReleased', x1, y1)
+
+    def click(self, a, window=False):
+        x, y = a if window else self.seen(*a)
+        self.mouse('mousePressed', x, y)
+        self.mouse('mouseReleased', x, y)
+        self.js('new Promise(f => setTimeout(f, 30))')
+
+    def press(self, what):
+        """A button, by what stands on it."""
+        self.click(self.js(f"(() => {{ const r = [...document.querySelectorAll('button')].find(b => b.textContent === {json.dumps(what)}).getBoundingClientRect();"
+                           " return [r.left + r.width / 2, r.top + r.height / 2]; })()"), window=True)
+
+    def key(self, key, held=0):
+        for kind in ('keyDown', 'keyUp'):
+            self.say('Input.dispatchKeyEvent', type=kind, key=key, code=key, modifiers=held,
+                     windowsVirtualKeyCode={'Delete': 46, 'Escape': 27, 'ArrowRight': 39, 'z': 90}[key])
+
+    def close(self):
+        with contextlib.suppress(Exception):
+            self.say('Browser.close')
+        with contextlib.suppress(Exception):
+            self.line.close()
+        try:
+            self.run.wait(20)
+        except subprocess.TimeoutExpired:
+            self.run.kill()
+
+
+class ByHand(Hands):
+    """The same with a mouse, on the page that a person opens; and what its button copies."""
+
+    def opened(self, c):
+        if EDGE is None:
+            self.skipTest('no Edge here: the page by hand was not tried')
+        if not importlib.util.find_spec('websocket'):
+            self.skipTest('websocket-client is not here: the page by hand was not tried')
+        file, _ = quiet(c.by_hand, Path(HOME.name) / f'{self.name}-{len(list(Path(HOME.name).glob(self.name + "-*")))}.html')
+        b = Browser(file)
+        self.addCleanup(b.close)
+        return b
+
+    def middle(self, c, name):
+        w = self.told(c)[0][name]
+        x0, y0, x1, y1 = M.laid.box_round(w)
+        return (x0 + x1) / 2, (y0 + y1) / 2
+
+    def ends(self, c):
+        return {m.pane: m.points.mean(0) for m in c._lay()[0] if m.key == 'end'}
+
+    def test_a_mouse_moves_retypes_and_removes_and_all_three_stand(self):
+        c = self.code()
+        b = self.opened(c)
+        self.assertEqual(b.js("$('text').value"), '')
+        ends, words = self.ends(c), {n: m.at for n, m in self.told(c)[0].items()}
+        b.drag(self.middle(c, 'shield'), np.add(self.middle(c, 'shield'), (-6, 12)))
+        b.drag(ends['shield'], c.at('beetle', 420, 200))                                # and its other end
+        b.click(self.middle(c, 'suture'))
+        b.say('Input.insertText', text='Naht "quer" & <schräg>')                        # the words are marked, so typing goes over them
+        b.click(self.middle(c, 'tibia'))
+        b.press('Take away')
+        text = b.js("$('text').value")
+        self.assertEqual(text.count('\n'), 5)
+        b.press('Copy my changes')
+        self.assertIn('C', b.js("$('after').textContent"))
+        quiet(c.read, text)
+        now, told = self.ends(c), self.told(c)[0]
+        np.testing.assert_allclose(np.subtract(told['shield'].at, words['shield']), (-6, 12), atol=.08)
+        np.testing.assert_allclose(now['shield'], c.at('beetle', 420, 200), atol=.08)
+        self.assertEqual((told['suture'].text, 'tibia' in told), ('Naht "quer" & <schräg>', False))
+        by_hand = c.picture(100)
+        self.assertTrue(np.array_equal(self.code().picture(100), by_hand))              # the code runs again
+        self.assertIn("'Naht \"quer\" & <schräg>' (by its person)", c.said)
+        quiet(c.read, text)                                                             # the same text twice does no harm
+        self.assertTrue(np.array_equal(c.picture(100), by_hand))
+        again = self.opened(c)                                                          # the next page begins where this one ended
+        self.assertEqual(again.js("things.filter(x => x.t.kind === 'words').map(x => x.now.text)"), ['shield', 'Naht "quer" & <schräg>'])
+
+    def test_what_the_window_shows_is_what_the_page_becomes(self):
+        import base64
+        import cv2
+        c = self.code()
+        c.pane('open', 'who is it?', box=(4, 4), source='open')
+        c.pane('folded', 'words that are folded because the box that they stand in is narrow', box=(4, 20, 20), size=9)
+        b = self.opened(c)
+        before = c.picture(100)
+        b.drag(self.middle(c, 'shield'), np.add(self.middle(c, 'shield'), (3, 9)))
+        b.drag(self.ends(c)['suture'], c.at('beetle', 220, 600))
+        b.drag((8, 6), (12, 10))
+        b.drag((10, 22), (10, 60))
+        b.js("choose(null); hits.style.display = 'none'")
+        r = b.js("(() => { const r = desk.getBoundingClientRect(); return [r.left + left, r.top + top_, scale]; })()")
+        shot = b.say('Page.captureScreenshot', format='png', clip=dict(x=r[0], y=r[1], width=120 * r[2], height=130 * r[2], scale=300 / 25.4 / r[2]))
+        seen = cv2.imdecode(np.frombuffer(base64.b64decode(shot['data']), np.uint8), 1)[..., ::-1]
+        quiet(c.read, b.js("$('text').value"))
+        size = seen.shape[1], seen.shape[0]
+        ours = cv2.resize((c.picture(300) / 257.).astype(np.float32), size, interpolation=cv2.INTER_AREA)
+        other = cv2.resize((before / 257.).astype(np.float32), size)
+        off = Writers.off(self, ours, seen)
+        self.assertLess(off, .006)                                                      # the window lies half a dot beside the file
+        self.assertGreater(Writers.off(self, other, seen), .015)                        # the page before the hand fails it
+
+    def test_a_drawing_by_hand(self):
+        c = self.page()
+        c.pane('beetle', 'theirs', box=(30, 10, 60, 100))
+        c.pane('ring', lambda g: g.line([(200, 300), (300, 300), (300, 450)], .4, name='edge'), on='beetle')
+        c.pane('free', lambda g: [g.area([(100, 20), (112, 20), (112, 40)], strength=1), g.words('a word', (100, 60)), g.line([(100, 80), (112, 80)])])
+        b = self.opened(c)
+        b.drag(c.at('beetle', 250, 300), np.add(c.at('beetle', 250, 300), (0, 5)))      # the whole line
+        b.drag(np.add(c.at('beetle', 300, 450), (0, 5)), np.add(c.at('beetle', 300, 450), (7, 5)))      # and then its last point
+        b.drag((109, 24), (109, 30))
+        b.drag((103, 59), (103, 69))
+        b.click((106, 80))
+        b.key('Delete')
+        quiet(c.read, b.js("$('text').value"))
+        now = c.marks('ring')['edge']['points']
+        down = 5 / laid_pixel(c, 'beetle')
+        np.testing.assert_allclose(now, [(200, 300 + down), (300, 300 + down), (300 + down * 7 / 5, 450 + down)], atol=1)
+        free = c.marks('free')
+        np.testing.assert_allclose(free['area 1']['points'], [(100, 26), (112, 26), (112, 46)], atol=.08)
+        np.testing.assert_allclose(free['words 1']['at'], (100, 70), atol=.08)
+        self.assertTrue(free['line 1']['off'])
+
+    def test_undo_new_words_and_a_page_opened_again(self):
+        c = self.code()
+        c.bar(on='beetle')
+        b = self.opened(c)
+        b.drag(self.middle(c, 'shield'), np.add(self.middle(c, 'shield'), (0, 12)))
+        b.key('z', 2)
+        self.assertEqual(b.js("$('text').value"), '')
+        b.press('New words')
+        b.say('Input.insertText', text='from above')
+        b.js('desk.focus()')
+        b.key('ArrowRight')
+        x, y = c.box('beetle')[0] + 2, c.box('beetle')[1] + c.box('beetle')[3] + 6
+        b.drag((x, y), (x - 10, y + 2))                                                 # the size bar
+        text = b.js("$('text').value")
+        self.assertEqual(text.count('\n'), 3)
+        b.say('Page.reload')
+        b.js('new Promise(f => setTimeout(f, 600))')
+        self.assertEqual(b.js("$('text').value"), text)                                 # what was not copied yet is not lost
+        quiet(c.read, text)
+        self.assertEqual(self.told(c)[0]['words 1'].text, 'from above')
+        bar = next(m for m in c._lay()[0] if m.pane == 'bar' and isinstance(m, M.mk.Line))
+        np.testing.assert_allclose(bar.points[0], (x - 12, y + 2), atol=.08)
+
+    def test_a_text_that_was_changed_on_the_way(self):
+        c = self.code()
+        good = f'strehl page 1 "{self.name}"\n"shield" box 5 100\n"suture" text "Naht"\n"tibia" off\nend 3'
+        as_it_was = c.file.read_text('utf-8')
+        for bad, word in ((good.replace('\nend 3', ''), 'cut off'), (good.replace('"tibia" off\n', ''), 'says 3 changes and holds 2'),
+                          (good.replace('box 5 100', 'box 5'), 'changed on the way'), (good.replace('"tibia"', '"tibla"'), 'no pane is called'),
+                          (good.replace(self.name, 'another'), 'belong to the page'), ('move the shield, please', 'not the lines'),
+                          (good + '\n' + good, 'two texts'), (good.replace('page 1', 'page 2'), 'first form'),
+                          (good.replace('"tibia" off', '"tibia" size 90'), 'changed on the way'),
+                          (good.replace('"tibia" off', '"beetle" text "x"'), 'cannot change')):
+            with self.assertRaises((ValueError, LookupError, TypeError)) as why:
+                quiet(c.read, bad)
+            self.assertIn(word, str(why.exception))
+            self.assertEqual(c.file.read_text('utf-8'), as_it_was, bad)                 # all of it, or nothing
+        chat = 'Here you are:\n> ' + good.replace('"', '”').replace('\n', '\r\n> \r\n>  ') + '\nThanks!'
+        quiet(c.read, chat)                                                             # as a chat quotes it, with round quotes
+        self.assertEqual(self.stands(c), (True, True, True))
+
+    def test_the_file_reaches_nowhere(self):
+        c = self.code()
+        file, _ = quiet(c.by_hand, Path(HOME.name) / f'{self.name}.html')
+        text = file.read_text('utf-8')
+        self.assertIn("default-src 'none'", text)
+        self.assertEqual(set(re.findall(r'https?://[^"\']*', text)), {'http://www.w3.org/2000/svg'})
+        for word in (Path(HOME.name).name, 'theirs.png', 'Users'):
+            self.assertNotIn(word, text)
+        with self.assertRaisesRegex(ValueError, '.html'):
+            c.by_hand('plate.htm')
+
+
 @unittest.skipUnless(PROGRAM, 'BENCH_PROGRAM names no strehl: the live photograph is not looked at')
 class Live(Page):
     def test_a_live_pane_follows_the_photograph_and_a_pinned_one_stays(self):
@@ -722,11 +957,23 @@ class Live(Page):
         c.pane('live', S, box=(5, 5, 100, 80))
         x, y = small.PLACES['glint']
         a, k = quiet(c.picture)[0], c.dpi / 25.4
-        mx, my = c.at('live', x, y)
-        near = a[round(my * k) - 6:round(my * k) + 7, round(mx * k) - 6:round(mx * k) + 7].astype(int).sum(2)
-        top = np.unravel_index(near.argmax(), near.shape)
-        self.assertLessEqual(max(abs(top[0] - 6), abs(top[1] - 6)), 2)
-        self.assertEqual(c.where(mx, my), ('live', x, y))
+
+        def middle(a, r):                           # of the light that stands above what is round it
+            w = LOOK._light(a).sum(2) if a.dtype == np.uint16 else a.sum(2)
+            w = np.clip(w - .5 * w.max(), 0, None)
+            ys, xs = np.indices(w.shape)
+            return np.array([(xs * w).sum(), (ys * w).sum()]) / w.sum() - r
+        true = np.array([x, y]) + middle(small.light()[y - 6:y + 7, x - 6:x + 7], 6)
+        mx, my = c.at('live', *true)
+        px, py = int(mx * k), int(my * k)
+        seen = middle(a[py - 15:py + 16, px - 15:px + 16], 15) + (px + .5, py + .5)
+        self.assertLess(np.hypot(*(seen - np.multiply((mx, my), k))), .6 * k * laid_pixel(c, 'live'))   # a pixel of the master off fails it
+        self.assertEqual(c.where(*c.at('live', x, y)), ('live', x, y))
+        print('off by', seen - np.multiply((mx, my), k), 'dots; a pixel of the master is', k * laid_pixel(c, 'live'))
+
+
+def laid_pixel(c, name):
+    return c._place(c._picture(name, name)).a_pixel
 
 
 if __name__ == '__main__':
