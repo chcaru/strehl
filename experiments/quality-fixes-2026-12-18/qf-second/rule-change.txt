@@ -7,3 +7,10 @@ Two changes to rule.txt, made before any picture of this subject was looked at, 
    is about 6 of 255 lighter all over, and its side would give itself away. So every arm is shown with the numbers of its
    capture's unset. The shift itself is told as a price of the arm.
 The shots stand in a copy of unset, as before, and so have the same numbers.
+
+Added after the first run of places.py, from numbers alone, still before any picture:
+3. No cell of this animal is flat: where the light is 5 to 60 DN the least shared drawing of any cell is 1.4 (harsh) and 1.5
+   (crossed) times the noise, where the bare ground reads 0.35. "Flat dark" is therefore a dark cell with under 3 times the
+   noise, the limit under which the bench's `drawing` counts no drawing. Grain there is told twice: the whole spread, and what
+   is left of it once the part that follows the two sharpest shots is taken away.
+4. Commit 7bdcf5bab says that it holds the places and does not: the draw had stopped on a slip in a print line.

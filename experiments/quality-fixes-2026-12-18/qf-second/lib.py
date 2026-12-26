@@ -9,7 +9,7 @@ import numpy as np, cv2, tifffile
 sys.path.insert(0, str(TREE / 'scripts')); cv2.setNumThreads(4)
 WHOLE = pathlib.Path('G:/strehl-work/qf-pitcard/whole'); C27 = pathlib.Path('G:/strehl-work/qf-c27/masters'); OWN = pathlib.Path('G:/strehl-work/agent-develop-cyphogastra')
 CHOSEN = {'harsh': C27 / 'cyphogastra-night/ring-floor-hits', 'crossed': C27 / 'cyphogastra-crossed/ring-floor-hits'}; NAME = {'harsh': 'second', 'crossed': 'second-crossed'}
-ARMS = {'harsh': ('unset', 'cure', 'cure3', 'guard', 'cure-guard', 'untied'), 'crossed': ('unset', 'cure', 'cure3')}
+ARMS = {'harsh': ('unset', 'cure', 'guard', 'cure-guard', 'untied'), 'crossed': ('unset', 'cure')}
 PAIRS = {'harsh': [('unset', a) for a in ('cure', 'guard', 'cure-guard', 'untied')] + [('cure', 'cure-guard')], 'crossed': [('unset', 'cure')]}        # cure3 is cure, byte for byte (rule-change.txt)
 SWITCHES = dict(STREHL_GLINT_LAYER_RING='layer', STREHL_PYRAMID_COARSE_EVIDENCE='relative-contrast', STREHL_SITE_HITS='reject')
 CENTRES = [(3230, 2200), (3230, 4900), (3230, 7600)]; SIZE = 1600; DN = 14848.; H, W = 9504, 6336
@@ -18,6 +18,7 @@ have = lambda c: [a for a in ARMS[c] if (where(c, a) / 'master.tiff').is_file() 
 _m = {}
 def master(c, a):
     """The linear master, upright, 1.0 = 14,848 DN."""
+    if (ME / 'up' / f'{c}-{a}.npy').exists(): return np.load(ME / 'up' / f'{c}-{a}.npy', mmap_mode='r')
     if (c, a) not in _m: _m[c, a] = np.rot90(tifffile.memmap(where(c, a) / 'master.tiff', mode='r'))
     return _m[c, a]
 def part(c, a, y0, y1, x0=0, x1=W): return np.ascontiguousarray(master(c, a)[y0:y1, x0:x1], 'f4') * DN
