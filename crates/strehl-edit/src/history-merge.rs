@@ -207,11 +207,9 @@ impl History {
                     .as_ref()
                     .is_none_or(|w| (w.bytes, &w.print) != (now.bytes, &now.print));
                 let linear = was.as_ref().and_then(|w| w.linear.as_ref());
-                ensure!(
-                    picture || linear.is_some_and(|l| Some(l) != now.linear.as_ref()),
-                    "{} is the picture that this history is for already",
-                    now.name
-                );
+                if !picture && linear.is_none_or(|l| Some(l) == now.linear.as_ref()) {
+                    return Err(super::IsItsPicture(now.name).into());
+                }
                 ensure!(
                     picture || by.kind == Hand::Person,
                     "{} is the picture that this history is for already, and only the linear master \

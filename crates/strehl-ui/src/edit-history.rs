@@ -17,8 +17,8 @@ use super::*;
 use std::sync::OnceLock;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use strehl_edit::history::{
-    Author, Done, History, LAYER, LookAgain, MERGE, Master, Say, Take, Whose, history_path,
-    read_settings,
+    Author, Done, History, IsItsPicture, LAYER, LookAgain, MERGE, Master, Say, Take, Whose,
+    history_path, read_settings,
 };
 
 /// The setting. It is read once, when the desktop starts, and is no control and
@@ -250,8 +250,9 @@ enum Told {
     Note(String),
     /// The history can be used no more: undo is the list in memory again.
     ///
-    /// And whether that is only since another file lies under the photograph's name.
-    Closed(String, bool),
+    /// And, if that is only since another file lies under the photograph's name, what the
+    /// history's file was before it was read.
+    Closed(String, Option<Stat>),
 }
 
 /// What the opening found.
@@ -260,8 +261,8 @@ pub(crate) enum Opened {
     /// There is a history, and it is not used: why.
     Without(String),
     /// So too, since another file lies under the photograph's name: perhaps a new
-    /// master of the same.
-    AnotherFile(String),
+    /// master of the same. With the history's file as it was BEFORE this was read.
+    AnotherFile(String, Stat),
 }
 
 /// Which picture the loader takes.
@@ -271,19 +272,25 @@ pub(super) struct Picture {
     pub file: Option<PathBuf>,
     /// Which one it is, as the history knows it.
     asked: Option<Whose>,
-    /// The person said that this is the photograph, and that did not go.
-    refused: Option<String>,
+    /// The person said that this is the photograph, and that did not go: why, and the
+    /// history's file before it was asked.
+    refused: Option<(String, Stat)>,
 }
 
 /// Before the photograph is loaded: which master do the steps ask for? `belongs`:
 /// the person has just said that this is the same photograph, merged again.
 pub(super) fn picture_of(edits: &Path, belongs: bool) -> Picture {
     let mut picture = Picture::default();
+    let before = history_stat(edits);
     let Ok(Some(mut history)) = History::open(edits) else {
         return picture; // why is said when the settings are looked at
     };
     if belongs && let Err(error) = history.merged_again(&the_person(), &Say::default()) {
-        picture.refused = Some(format!("{error:#}"));
+        // Another hand said it first: then the person is right, and it is read anew.
+        match error.is::<IsItsPicture>().then(|| History::open(edits)) {
+            Some(Ok(Some(again))) => history = again,
+            _ => picture.refused = Some((format!("{error:#}"), before)),
+        }
     }
     if history.read_only().is_none() {
         picture.asked = history.shown_picture();
@@ -297,8 +304,8 @@ pub(super) fn picture_of(edits: &Path, belongs: bool) -> Picture {
 /// The history's file by its length and time: did somebody write to it?
 type Stat = Option<(u64, std::time::SystemTime)>;
 
-fn history_stat(photograph: &Path) -> Stat {
-    let file = std::fs::metadata(history_path(&recipe_path(photograph))).ok()?;
+fn history_stat(edits: &Path) -> Stat {
+    let file = std::fs::metadata(history_path(edits)).ok()?;
     Some((file.len(), file.modified().ok()?))
 }
 
@@ -327,8 +334,8 @@ pub(super) fn opening(
     recipe: &mut DevelopmentRecipe,
     picture: Picture,
 ) -> Opened {
-    if let Some(why) = picture.refused {
-        return Opened::AnotherFile(why);
+    if let Some((why, before)) = picture.refused {
+        return Opened::AnotherFile(why, before);
     }
     match look_in(edits, on_disk, seeded, recipe) {
         Ok(Opened::With(mut start)) => {
@@ -354,13 +361,14 @@ fn look_in(
         stand: None,
         picture: None,
     };
+    let before = history_stat(edits);
     let Some(mut history) = History::open(edits)? else {
         return Ok(Opened::With(Box::new(start)));
     };
     if let Some(why) = history.read_only() {
         let why = why.to_owned();
         return Ok(match history.is_for_another_file() {
-            true => Opened::AnotherFile(why),
+            true => Opened::AnotherFile(why, before),
             false => Opened::Without(why),
         });
     }
@@ -485,8 +493,12 @@ struct Worker {
     shown: Vec<u64>,
     /// The last line that the window was shown, with its check.
     seen: Option<(u64, String)>,
-    /// The file's length and time when it was last read here.
-    file: Option<(u64, std::time::SystemTime)>,
+    /// The file's length and time when it was last read here; none to look once more.
+    file: Stat,
+    /// The same before it was last read, whoever asked. A window that hears of another
+    /// file under the photograph's name compares with this: what is written between the
+    /// reading and the hearing is news to it.
+    before: Stat,
     save: Saver,
     tell: Sender<(u64, Told)>,
     repaint: Repaint,
@@ -507,14 +519,15 @@ impl Worker {
         if let Some(stand) = self.start.stand.take() {
             self.shown.clone_from(&stand.steps);
             self.seen = Some(stand.last.clone());
+            self.before = history_stat(&self.start.edits);
             match History::open(&self.start.edits) {
                 Ok(history) => self.history = history,
                 Err(error) => {
-                    self.say(Told::Closed(format!("{error:#}"), false));
+                    self.say(Told::Closed(format!("{error:#}"), None));
                     return;
                 }
             }
-            self.file = self.stat();
+            self.file = self.before;
             // Somebody added since the loading: that is told, or never shown.
             let last = self.history.as_ref().map(History::last);
             if last != self.seen.as_ref().map(|s| s.0) {
@@ -691,17 +704,13 @@ impl Worker {
         heard
     }
 
-    fn stat(&self) -> Stat {
-        let file = std::fs::metadata(history_path(&self.start.edits)).ok()?;
-        Some((file.len(), file.modified().ok()?))
-    }
-
     fn stands(&self) -> Told {
         let Some(history) = &self.history else {
             return Told::Nothing;
         };
         if let Some(why) = history.read_only() {
-            return Told::Closed(why.to_owned(), history.is_for_another_file());
+            let another = history.is_for_another_file().then_some(self.before);
+            return Told::Closed(why.to_owned(), another);
         }
         match Stand::of(history) {
             Ok(mut stand) => {
@@ -713,7 +722,7 @@ impl Worker {
                 }
                 Told::Stands(Arc::new(stand))
             }
-            Err(error) => Told::Closed(format!("{error:#}"), false),
+            Err(error) => Told::Closed(format!("{error:#}"), None),
         }
     }
 
@@ -724,6 +733,7 @@ impl Worker {
         if error.is::<LookAgain>() {
             self.seen = None;
         }
+        self.before = history_stat(&self.start.edits);
         match History::open(&self.start.edits) {
             Ok(Some(history)) => {
                 self.history = Some(history);
@@ -733,14 +743,14 @@ impl Worker {
                 }
             }
             Ok(None) if self.history.is_none() => Told::Refused(None, why),
-            Ok(None) => Told::Closed(why, false),
-            Err(error) => Told::Closed(format!("{error:#}"), false),
+            Ok(None) => Told::Closed(why, None),
+            Err(error) => Told::Closed(format!("{error:#}"), None),
         }
     }
 
     /// Did another hand add to the file?
     fn look(&mut self) -> anyhow::Result<bool> {
-        let file = self.stat();
+        let file = history_stat(&self.start.edits);
         if file == self.file || (file.is_none() && self.history.is_none()) {
             return Ok(false);
         }
@@ -749,7 +759,8 @@ impl Worker {
             "The history file beside this photograph is gone"
         );
         let end = |h: &History| h.check(h.last()).map(str::to_owned);
-        let before = self.history.as_ref().and_then(end);
+        let stood = self.history.as_ref().and_then(end);
+        self.before = file;
         self.history = match &self.history {
             Some(history) => history.read_again()?,
             None => History::open(&self.start.edits)?,
@@ -758,7 +769,7 @@ impl Worker {
         Ok(self
             .history
             .as_ref()
-            .is_some_and(|h| h.read_only().is_some() || end(h) != before))
+            .is_some_and(|h| h.read_only().is_some() || end(h) != stood))
     }
 
     /// The history, begun if there is none, with Strehl's own step in it if the
@@ -1231,9 +1242,9 @@ impl HistoryLink {
                 self.why_not = Some(why);
                 return;
             }
-            Some(Opened::AnotherFile(why)) => {
+            Some(Opened::AnotherFile(why, before)) => {
                 self.why_not = Some(why);
-                self.stranger = Some((Instant::now(), history_stat(&path)));
+                self.stranger = Some((Instant::now(), before));
                 return;
             }
         };
@@ -1249,6 +1260,7 @@ impl HistoryLink {
             shown: Vec::new(),
             seen: None,
             file: None,
+            before: None,
             save,
             tell,
             repaint: Arc::clone(&repaint),
@@ -1427,9 +1439,7 @@ impl EditorState {
             Told::Note(note) => self.history.note = Some(note),
             Told::Nothing => {}
             Told::Closed(why, another_file) => {
-                if another_file {
-                    self.history.stranger = Some((Instant::now(), history_stat(&open.path)));
-                }
+                self.history.stranger = another_file.map(|before| (Instant::now(), before));
                 self.history.open = None;
                 self.history.why_not = Some(why);
                 // The edits that met the damage are shown and saved. Without this
@@ -1542,7 +1552,8 @@ impl EditorState {
                     return;
                 }
                 *looked = Instant::now();
-                self.path.as_deref().map(history_stat) != Some(*stat)
+                let now = |path: &PathBuf| history_stat(&recipe_path(path));
+                self.path.as_ref().map(now) != Some(*stat)
             }
             _ => false,
         };

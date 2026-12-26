@@ -460,6 +460,22 @@ const GIVE_BOTH: &str = "Give the number of the last line you saw and its check,
 #[derive(Debug)]
 pub struct LookAgain(String);
 
+/// Nothing is left to say: the picture beside a history is the one that it is for.
+#[derive(Debug)]
+pub struct IsItsPicture(pub(super) String);
+
+impl std::fmt::Display for IsItsPicture {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{} is the picture that this history is for already",
+            self.0
+        )
+    }
+}
+
+impl std::error::Error for IsItsPicture {}
+
 impl std::fmt::Display for LookAgain {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.0)
