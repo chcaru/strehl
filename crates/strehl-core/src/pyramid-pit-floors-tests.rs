@@ -281,7 +281,7 @@ fn the_levels_it_takes_over_are_todays() {
     let (m, light) = merged();
     let mut read = PitRead::new(m.clone(), &m.finish_plan(), PitMode::Form, seen(stack()));
     let mut again = vec![Vec::new(); 12];
-    read.picture(None, |read, slots, mut sites| {
+    read.picture(None, &SITE_LIFT_SLOTS, |read, slots, mut sites| {
         read.clamp(slots, &mut sites);
         for (c, site) in slots.into_iter().zip(sites) {
             again[c] = site;

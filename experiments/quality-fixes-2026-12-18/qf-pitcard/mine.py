@@ -48,9 +48,12 @@ def make(name, what):
 if __name__ == '__main__':
     script, name, *rest = sys.argv[1:]
     if script == 'folds':
-        bring(name)
-        with common.held('folds of ' + name):
-            for what in rest:
+        names = name.split('+')
+        for name in names:
+            bring(name)
+        owed = [(name, what) for name in names for what in rest if not (folds.folder(name) / (folds.slug(what) + '.npy')).exists()]
+        with common.held('folds of ' + ', '.join(names)) if owed else common.contextlib.nullcontext():
+            for name, what in owed:
                 try:
                     make(name, what)
                 except Exception as why:                                        # the next arm still runs

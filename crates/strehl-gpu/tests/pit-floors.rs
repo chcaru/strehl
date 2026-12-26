@@ -234,6 +234,15 @@ fn the_cards_second_read_is_the_processors() {
             "{name}: {} of {values} sums differ {each:?}",
             differ(&a, &b)
         );
+        let pairs = a.iter().zip(&b).flat_map(|(a, b)| a.iter().zip(b));
+        let mut apart = pairs.filter(|(a, b)| a != b);
+        if let Some((a, b)) = apart.next() {
+            let of = |v: u32| (v, f32::from_bits(v));
+            println!("{name}: the first apart {:?} {:?}", of(*a), of(*b));
+            let normal = |v: u32| f32::from_bits(v).is_normal();
+            let normal = apart.filter(|(a, b)| normal(**a) || normal(**b)).count();
+            println!("{name}: {normal} of the others are ordinary numbers");
+        }
         assert_eq!(processor.from_today(), card.from_today(), "{name}");
         // What must fail the comparison does.
         if banks.is_none() {

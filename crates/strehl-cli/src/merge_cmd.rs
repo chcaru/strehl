@@ -12111,7 +12111,8 @@ fn run_pyramid_prepared_with_sensor(
     if seen.is_some() && device.is_some() {
         // It prepares the planes of the second read as it did those of the first.
         if merged.is_none() && folded_total > 0 {
-            merged = Some(std::mem::replace(&mut worker.merge, no_merge(&worker.merge)));
+            let nothing = no_merge(&worker.merge);
+            merged = Some(std::mem::replace(&mut worker.merge, nothing));
             merged_alt = worker.alt.take();
         }
         second_reader = Some(worker);

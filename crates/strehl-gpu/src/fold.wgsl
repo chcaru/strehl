@@ -2602,7 +2602,11 @@ fn pit_take(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
     if (p.a.y != PIT_NONE) { kept = acc_ld(p.a.y + i); }
     let factor = acc_ld(p.a.z + i);
     let weight = f64(w) * f64(kept);
-    if (weight > f64(0.0)) { acc_st(p.c.w + i, max(acc_ld(p.c.w + i), factor)); }
+    // The greater by its bits: `max` flushes a subnormal factor, the processor keeps it.
+    if (weight > f64(0.0)
+        && (bitcast<u32>(factor) & 0x7fffffffu) > (bitcast<u32>(acc_ld(p.c.w + i)) & 0x7fffffffu)) {
+        acc_st(p.c.w + i, factor);
+    }
     let v = weight * f64(factor);
     var term = 0.0;
     var shift = 1.0;

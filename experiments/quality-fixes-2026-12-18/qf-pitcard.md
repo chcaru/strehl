@@ -1,6 +1,6 @@
 # The second read for the pits, on the graphics card
 
-Lane `qf-pitcard`, from main 6d9ba040a. Status: in work. Own checks are author-run.
+Lane `qf-pitcard`, from main 6d9ba040a. Status: line 1 not yet passed. Own checks are author-run.
 
 `STREHL_PYRAMID_PITS=two-reads` reads the stack twice and merges its fine sizes again by how
 well a plane fits the picture of the first read ([its record](qf-pitfit.md), [the whole
@@ -77,22 +77,131 @@ The extremes are gathered in the second read and not in the first: the planes ar
 
 ## 4. Where it stands
 
-**UNVERIFIED: nothing of the card's code has been compiled or run.** The build waited for the
-builders' lock until the lane was called in. Read by its author only, and `rustfmt` is clean.
+All own checks are author-run. The windows are the three kept ones, 20.2, 20.2 and 10.8 million
+values. "The form" is `two-reads` with the haze rule from size 2, as reviewed; "from 1" is the
+same with the rule from size 1.
 
-- Written: the card in `strehl window` and in `strehl stack`. In a stack each plane gets a
-  number of every bit on the card in both reads, and a plane whose two numbers differ stops the
-  render. It needs the card's own preparation of the planes and its own finish; else it refuses.
-- Written, not run: `crates/strehl-gpu/tests/pit-floors.rs`, two card tests in
-  `crates/strehl-cli/tests/pits-whole.rs`, and this lane's `mine.py` and `twelve.py`.
-- No line of section 1 has been judged. No picture with the haze rule from size 1 in the form
-  exists yet.
+**Line 1, card = processor.** MEASURED (`mine.py same`, `strehl window --on both`):
+
+| | The form | From 1 |
+| --- | --- | --- |
+| Beetle | 0 values of the light, 0 of the mask, 0 notes differ | the same |
+| Scarab | 0, 0, 0 | the same |
+| Dragonfly | not run | not run |
+
+- Whole made stacks through `strehl stack`, plain, with a short exposure and far too bright, haze
+  from 2 and from 1: the card's files are the processor's (`the_cards_two_reads_are_the_processors`,
+  passed). A short exposure that goes between the card's two reads is named (passed).
+- **The strict test of the second read's sums failed on its first run**
+  (`the_cards_second_read_is_the_processors`): 226 of 1,886,373 numbers. All sums and their powers
+  of two were equal. Only the greatest factor of a place differed, at sizes 0 and 1. ARGUED: the
+  shader's `max` flushes a factor under 1.2e-38 to zero. The picture asks only whether that number
+  is over a far greater floor, which is why no file and no window showed it. The shader now
+  compares the bits; the processor is untouched. **The mended shader has been
+  built, and no test of it has run: the card's queue was long.** All the windows and made stacks here
+  were folded with the shader before it.
+- The comparison can fail: one key a millionth off gives 8,763 numbers, one bit of one plane 227
+  (against those 226).
+
+**Line 2, off = main's program.** MEASURED, card and processor, the same bytes: the beetle and the
+scarab without the haze rule, with it, and with it from size 1. Dragonfly: not run.
+
+**Line 3, the wing at 2960,3570**, share and likeness after the finish: today 0.38 and 0.62, the
+form 1.05 and 0.92, from 1 1.05 and 0.92. Met by both.
+
+**Line 4, the twelve places.** Ten lie in the arrays that exist; 3950,3940 and 3889,5698 were not
+judged. From 1 against the form: nine within 0.03, one worse. That is 4276,4444, strength 0.97 to
+0.92 (0.054), likeness the same. **Missed by from 1, by a hair.**
+
+**Line 5, black ground.** After Develop in 8 bits the bare ground does not move: greatest change
+0 of 255 on both subjects, also at 2 stops brighter. In DN, by the worst ring of the darkest
+pieces, **missed by both**: beetle 0.71 (the form) and 0.75 (from 1), nearly all of it dark skin
+at 5198,3032, and the bare ground there 0.04; scarab 0.17 and 0.18, innermost 0.15 in blue
+(section 5). The dragonfly's window has no black ground. Its dark place at 3330,5000 rises by 2.6
+and 3.3 DN in green, 6 and 7 of 255 at most.
+
+**Line 6, flat dark places**, fine structure over today's in the middle: dragonfly 1.00 and 1.00,
+scarab 1.00 and 1.00, beetle **1.33 and 1.45, missed by both**. Of the beetle's squares over 1.2,
+16 and 19 are drawing that stands in two planes, 8 and 10 are mixed, none is grain. The haze rule
+alone gives 1.31.
+
+**Line 7, rims**, mean of three glints and an edge, bright and dark: beetle 0.0/-0.5 for both,
+dragonfly +0.5/-0.4 and +0.5/-0.3, scarab **+3.9/-1.4 and +3.4/-1.6, missed by both**, from the
+glint at 4320,4863 (+13.8 and +12.3 %). One dragonfly glint, 3089,4084, is over as well (+1.8 and
++2.0 %).
+
+**Line 8, the beetle's veils.** From 1 clears both, by number and by eye: too light over 19.1 % of
+the place at 4208,3504 and 9.6 % at 4336,3152 with the form, 0.0 % at both from 1. The light there
+is 42.9 and 50.6 DN, the sharp plane's 43.9 and 49.7.
+
+![The beetle's veils](qf-pitcard/beetle-veils.png)
+
+*4208,3504 above, 4336,3152 below, 96 px, shown 3 times. The sharp plane, today, haze, haze from 1,
+the form, from 1.*
+
+**The review's lines**, smooth light in cells of the window, against today:
+
+| | New, form | New, from 1 | Most allowed | Gone, form | Gone, from 1 | Newly lost, from 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dragonfly | 18 | **20** | 18 | 33 | 33 | 0 |
+| Beetle | 8 | 1 | 8 | 35 | 42 | 0 |
+| Scarab | 0 | 0 | 0 | 5 | 5 | 0 |
+
+Too dark, new: 1, 0 and 2 cells with the form, 1, 0 and 5 from 1. Lost cells that come back:
+dragonfly 68 and 71 %, beetle 90 and 90 %, scarab 13 and 15 %.
+
+**The hunt's places**, too light % / too dark % of a place:
+
+| | Today | Form | From 1 |
+| --- | --- | --- | --- |
+| Dragonfly 2628,2984 | 37.5/7.2 | 9.3/2.8 | 5.7/3.6 |
+| 2843,3018 | 0/80.9 | 2.5/29.3 | 3.2/29.1 |
+| 2828,3200 | 1.4/85.5 | 10.2/59.0 | 10.5/59.2 |
+| 2778,3037 | 0.4/61.0 | 15.8/11.6 | 17.6/11.8 |
+| Fails: 2212,4552 | 14.2/21.2 | 4.2/0.9 | 5.0/1.0 |
+| Fails: 3163,5371 | 23.9/6.4 | 5.1/0.2 | 5.4/0.0 |
+| Fails: 2797,3015 | 1.8/36.7 | 17.0/8.1 | 19.0/8.2 |
+| Green 2869,3489 | 0/94.6 | 3.1/64.8 | 3.1/66.2 |
+| Hole 2329,5289 | 1.0/88.9 | 7.8/50.3 | 7.9/51.8 |
+| 3130,3520 | 0/28.8 | 1.0/0 | 1.3/0 |
+| Beetle red 3603,3811 | 0.9/35.3 | 0/5.5 | 0/6.4 |
+| Beetle fog 3759,3168 | 92.4/0 | 58.4/0 | 51.1/0 |
+| Beetle 4288,4104 | 0/7.2 | 0/0.1 | 0/0 |
+| Scarab violet 5025,5356 | 37.6/33.5 | 0/0 | 0/0 |
+| Scarab hair 4989,5615 | 0/13.7 | 0/0 | 0/0 |
+| Scarab 4137,4517 | 6.3/19.2 | 3.0/7.0 | 3.1/7.9 |
+
+- By eye the balls at 2212,4552 and 3163,5371 stay in every arm. From 1 makes the one at 3163,5371
+  a little brighter than the form does. The false red patch at 2797,3015 and 2778,3037 comes with
+  the haze rule, and the form makes it smaller.
+- At 2874,3578 the sharp plane is the wrong one for the rule. By eye both arms bring back the vein
+  and its red points, which today and the haze rule lack.
+- The beetle's fog at 3759,3168 stays: a green cloud that the sharp plane does not have.
+- The hole at 2329,5289 is there in every arm. The form makes it smaller.
+- 1824,3471 lies too near the cut edge of these folds and was not judged.
+
+**What that says of the haze rule from size 1.** It clears the beetle's two veils and most of its
+new light. It costs nothing in the rims or the wing. On the dragonfly it gives two cells of new
+light more than the form, so it misses that line, and it misses line 4 at one place. By the lines
+as they stand it is not passed. It stays an arm that has to be asked for.
+
+**The review's warning about the bare lifted refusal** was met before it came: the first read keeps
+the greatest evidence at size 1, the second weighs a plane there with the rule's share, and the
+chain of evidence starts and steps from size 1. `letting_everybody_in_gives_todays_levels` holds it
+to within 0.02 DN of that merge's own levels, and shows that without the share at size 1 the levels
+lie over 1 DN apart. MEASURED (`same40.py`):
+the card's fold of the beetle from 1 is the reviewer's own copy of that form to 0.066 DN at worst
+and 0.004 DN for 99.9 % of its 4.3 million px. His copy was written apart from this code.
+
+**Not done.** **The dragonfly's lines 1 and 2, and the strict test after the mend.** So line 1 is not
+passed, and the switch register, the shelf and `check-defaults.py` say "on the processor only" as they
+did; the texts for the card stand in b3f3e3e76. The suites of the three crates and clippy have not run
+to an end. The 62 dispatches a plane were not counted by a run. No timings.
 
 The cost of the second read, DERIVED: every shot is read, decoded and placed twice. About 62
-more dispatches a plane in the second read, not counted by a run, and one a plane in both reads
-of a stack for its number. On the processor about 3.5 GB between the reads and 4.6 GB at the
-finish for a whole picture. Eight kernels more are built when the program starts, form or not,
-and one for the number.
+more dispatches a plane in the second read, and one a plane in both reads of a stack for its
+number. No new card memory. On the processor about 3.5 GB between the reads and 4.6 GB at the
+finish for a whole picture. Nine kernels more are built when the program starts, form or not.
 
 ## 5. The blue of the scarab's ground
 
@@ -114,4 +223,7 @@ ground (`byplane.py`), one place, 4798,5299.
   blue at the base is 0.6 to 1.0 DN over the mean of all planes.
 - Red and green move in the sum as well (red -0.54, green -1.40 DN), but the clamp holds both
   at the least, so nothing shows. Blue is the only colour that is free there.
-- ARGUED, not tried: a haze rule that leaves the base alone would change this.
+- **The next arm, ARGUED and not built: a haze rule that leaves the base alone.** The base has
+  no detail to choose by, so its choice of planes 112 to 114 buys no drawing. With the base as
+  today's, blue would move by about -0.3 DN here instead of +0.1 in this piece, so 128 px has to
+  be looked at with it. It wants its own lines: the haze over pits must stay gone.
