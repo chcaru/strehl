@@ -32,12 +32,6 @@ PLANNED = [
              'with a soft mask, with the grain of the place. Keep the mask, write a new file, and prove the rest: '
              'numpy.array_equal(after[mask == 0], before[mask == 0])',
              'lay.py, that the next row names, lies on main too: experiments/agent-toolbox-4/synthetic/lay.py')),
-    Planned('compose', 'Change the picture', 'P5 to P7',
-            'Lays pictures, words, lines and drawings on a page: a plate, a separation, a film.',
-            'plate, label, labels, name the parts, legend, scale bar, size, how big, how large, millimetres, '
-            'pointer, arrow, text, title, caption, write on it, draw, outline, poster, book, pdf, page, exploded, animation, a film through the focus, film, movie, video, turn, '
-            'rotate, spin, interactive, telephone, web', ('`compose`', '`S.scale`'),
-            ('the scripts that the next row names lie on main too: experiments/agent-toolbox-4/compose/',)),
     Planned('keep', 'Keep', 'P2',
             'Gives a version a name, holds a place against later steps, or sets a limit.',
             'save, name, version, snapshot, bookmark, protect, hold, lock, leave alone, do not touch, forbid, limit',

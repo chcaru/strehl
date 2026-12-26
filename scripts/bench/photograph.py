@@ -321,6 +321,21 @@ class Stack:
             x, y = x * frame.size[0] / size[0], y * frame.size[1] / size[1]
         return tuple(int(np.floor(v)) for v in frame.master(x + .5, y + .5))
 
+    # ---- how large ----
+
+    @property
+    def scale(self):
+        """Micrometres a pixel of the master, and how that is known; None where nobody knows. `S.scale = 4.1` keeps one here, as
+        does dict(um_per_px=4.1, slide='stage micrometre') or dict(magnification=2, pitch_um=3.76). `scale` in stacks.json is
+        a copy of the one that Strehl keeps for the subject, in its own form; where the two differ, it says so."""
+        from . import scale
+        return scale.of(self)
+
+    @scale.setter
+    def scale(self, what):
+        from .scale import Scale
+        self.remember(scale=None if what is None else Scale.of(what, self.author).note())
+
     # ---- its person's settings ----
 
     @property

@@ -27,7 +27,7 @@ from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'peek', 'ask', 'offer', 'asks',
+__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'peek', 'ask', 'offer', 'asks',
            'window', 'refused', 'why',
            'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
            'shelf', 'use', 'put', 'help', 'made_stack']
@@ -216,7 +216,7 @@ def refused(w):
 
     When: May I trust this window? Did something go wrong on the way that nobody told me?
     Changes: nothing. It never asks.
-    Group: See
+    Group: Beside the calls
     Asked as: may I trust it, warnings, errors, went wrong, silently, fell back, fallback, groups refused, group of four
         shots, planes not placed, unplaced, lost card, processor instead of card, not applied, log
     Arguments:
@@ -740,6 +740,7 @@ from .renders import renders                                                    
 from .finish import finish                                                      # noqa: E402
 from .field import field                                                        # noqa: E402
 from .develop import develop                                                    # noqa: E402
+from .compose import compose                                                    # noqa: E402
 from .offer import asks, offer
 from .ask import ask
 from .peek import peek                                                  # noqa: E402
