@@ -1,0 +1,22 @@
+beetle: 1600 cells inside, REAL 1554 (97 %), strong at any depth 1578; taken-out control passes 127 (7.9 %)
+  pair, 1.5 px   kept, middle 0.53 | under a quarter 0.0 %, under half 25.2 %, under 0.8 99.5 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 24.9 %
+  pair, 3.0 px   kept, middle 0.18 | under a quarter 85.6 %, under half 99.1 %, under 0.8 99.9 % | alike, middle 0.58 | all strong: under a quarter 84.7 %, under half 98.3 %
+  today          kept, middle 0.96 | under a quarter 5.9 %, under half 13.3 %, under 0.8 31.3 % | alike, middle 0.98 | all strong: under a quarter 6.6 %, under half 14.4 %
+  next cell      kept, middle -0.00 | under a quarter 95.0 %, under half 97.6 %, under 0.8 99.0 % | alike, middle -0.00 | all strong: under a quarter 94.7 %, under half 97.3 %
+  pits           kept, middle 1.00 | under a quarter 0.0 %, under half 0.3 %, under 0.8 4.1 % | alike, middle 0.99 | all strong: under a quarter 0.5 %, under half 0.8 % | of the lost, back over 0.8 and alike 0.8: 90 %; newly lost 0
+  form1          kept, middle 1.00 | under a quarter 0.0 %, under half 0.3 %, under 0.8 3.9 % | alike, middle 0.99 | all strong: under a quarter 0.5 %, under half 0.8 % | of the lost, back over 0.8 and alike 0.8: 90 %; newly lost 0
+  at the least of all planes at 0.9 of a cell: 87 % of the lost, 7 % of the rest
+  peak GB 0.45
+beetle today        of 1578 cells: too light 3.1 % (new 0, gone 0), too dark 7.4 % (new 0, gone 0)
+beetle haze         of 1578 cells: too light 1.4 % (new 8, gone 35), too dark 1.8 % (new 0, gone 88)
+beetle haze from 1  of 1578 cells: too light 0.5 % (new 1, gone 42), too dark 1.4 % (new 0, gone 95)
+beetle pits         of 1578 cells: too light 1.4 % (new 8, gone 35), too dark 0.4 % (new 0, gone 110)
+beetle form1        of 1578 cells: too light 0.5 % (new 1, gone 42), too dark 0.4 % (new 0, gone 110)
+beetle must fail    of 1578 cells: too light 80.2 % (new 1216, gone 0), too dark 5.8 % (new 0, gone 26)
+beetle    haze                 of 1578 cells nearer 670 (42.5 %), farther 15 (1.0 %); middle distance 0.21, today 0.42
+beetle    haze from 1          of 1578 cells nearer 782 (49.6 %), farther 12 (0.8 %); middle distance 0.17, today 0.42
+beetle    pits                 of 1578 cells nearer 816 (51.7 %), farther 16 (1.0 %); middle distance 0.19, today 0.42
+beetle    one exposure         of 1578 cells nearer 106 (6.7 %), farther 3 (0.2 %); middle distance 0.41, today 0.42
+beetle    null                 of 1578 cells nearer 0 (0.0 %), farther 0 (0.0 %); middle distance 0.46, today 0.42
+beetle    two reads on size 1  of 1578 cells nearer 854 (54.1 %), farther 14 (0.9 %); middle distance 0.16, today 0.42
+  farthest by two reads: 4705,4473:0.42(0.23) 3785,3513:0.41(0.57) 4665,4433:0.39(0.24) 4705,4433:0.38(0.34) 4705,4553:0.37(0.40) 4665,4473:0.34(0.20) 4665,4513:0.28(0.43) 4225,3473:0.27(0.48) 4665,4393:0.26(0.22) 4705,4393:0.24(0.27) 4705,4513:0.22(0.42) 4705,4353:0.20(0.35) 3785,3553:0.19(0.41) 4625,4433:0.17(0.16)

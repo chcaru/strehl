@@ -80,6 +80,8 @@ impl LinearImage {
         };
         let mut rgba_linear = vec![0.0; size[1] as usize * linear_row];
         let prepared = recipe.prepare();
+        let small = [self.width, self.height].map(|n| n.div_ceil(region.stride));
+        let over = crate::layers::Layers::new(recipe, crate::LayerPlace::After, small);
         let knee = self.srgb_knee();
         let dither = crate::finish_switches::dither_on();
         let source_row = |y: u32| {
@@ -224,6 +226,7 @@ impl LinearImage {
                                 }
                             }
                         };
+                        let display = over.over_display(display, uv, crate::OutputColorSpace::Srgb);
                         ensure!(
                             display.iter().all(|v| v.is_finite()),
                             "Non-finite SDR display sample"

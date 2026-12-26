@@ -2076,11 +2076,6 @@ fn finished_captures(
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// Session-hold round 3 (the review's R2): every way a receiver is
-    /// started, and the hold records it sweeps. Only the default receiver
-    /// (its config the default file) sweeps the default desktop's records
-    /// unasked; a named `--capture-settings` sweeps its own; anything else
-    /// sweeps nothing.
     /// No test of the desktop reads the settings of whoever runs it: they can
     /// hold a lamp, a plug and the heating of a house.
     #[test]
@@ -2128,6 +2123,11 @@ mod tests {
         );
     }
 
+    /// Session-hold round 3 (the review's R2): every way a receiver is
+    /// started, and the hold records it sweeps. Only the default receiver
+    /// (its config the default file) sweeps the default desktop's records
+    /// unasked; a named `--capture-settings` sweeps its own; anything else
+    /// sweeps nothing.
     #[test]
     fn a_receiver_sweeps_the_default_records_only_as_the_default_receiver() {
         let local = tempfile::tempdir().unwrap();

@@ -226,6 +226,9 @@ impl StrehlApp {
                 &[],
             );
         }
+        for said in stand.map(|s| s.of_the_layers()).unwrap_or_default() {
+            style::notice_line(ui, &pal, Mark::Warn, &said, &[]);
+        }
         let noticed = self.editor.history.stand().map(|s| s.noticed.join("; "));
         if let Some(noticed) = noticed.filter(|n| !n.is_empty()) {
             let said = format!("This photograph's history is not as it was written: {noticed}.");
