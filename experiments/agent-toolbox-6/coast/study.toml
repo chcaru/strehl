@@ -1,0 +1,29 @@
+answers = "One photograph, one formula: the edge of the animal is a row of whole animals, and on their edges they stand again."
+also = ["fractal", "julia set", "endless zoom", "coast", "loop film", "recursion"]
+kind = "study"
+shows = "A dive into the edge of the animal. The edge is a row of the same animal, four times over, back to the start."
+leaves_as = "a film that closes, 1080 x 1350, 35 s, under 6 MB; two stills: the row, 9,000 px, the animal, 6,000 px"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the rainbow beetle. The program is free, the picture is his."
+unsure = "The last beetle of the dive is unbent, which the formula does not do. Numba is an optional faster path."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the rainbow beetle"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+
+[cost]
+memory = "1.3 GB"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"

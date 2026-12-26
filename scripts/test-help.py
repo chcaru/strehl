@@ -8,6 +8,7 @@ busy, and 400 MB in STREHL_TEST_TMP.
 """
 import contextlib
 import hashlib
+import importlib
 import inspect
 import io
 import json
@@ -127,7 +128,15 @@ PHRASES = (
         'several questions at once and there is no master yet': 'questions', 'put four questions to him': 'questions',
         'picture for whatsapp': 'sheet', 'compare three versions side by side for his mobile': 'sheet',
         'exclude the back planes': 'fold', 'merge just the front planes': 'fold', 'which light value is white after develop': 'develop'},
-     ('is there milk in the fridge', 'how tall is the Eiffel tower')))
+     ('is there milk in the fridge', 'how tall is the Eiffel tower')),
+    ("the practitioners', who had only the pages", {
+        'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
+        'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
+        'disk is filling up, which files may I delete': 'disk', 'delete kept windows and free disk space': 'disk',
+        'take the card lock, wait my turn for the graphics card': 'queue', 'is the graphics card free': 'queue',
+        'who changed what since yesterday': 'undo', 'take it all back to how it was': 'undo',
+        'can I start the long capture, trial shots of a new beetle': 'peek',
+        'which master do I work on and how was each made': 'renders'}, ()))
 
 
 HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
@@ -211,10 +220,10 @@ class Pages(unittest.TestCase):
 
     def test_an_argument_renamed_in_the_code_alone_fails(self):
         text = inspect.getsource(bench.window.__wrapped__)
-        self.assertEqual(text.count('size=800,'), 1)
+        self.assertEqual(text.count('size=None,'), 1)
         names = dict(vars(bench))
         with mock.patch.dict(H.CALLS):
-            exec(text.replace('size=800,', 'side=800,'), names)     # its page still says size
+            exec(text.replace('size=None,', 'side=None,'), names)     # its page still says size
             found = H.faults('window')
             self.assertIn('window: argument side is not on its page', found)
             self.assertIn('window: its page has an argument size that the code lacks', found)
@@ -241,11 +250,55 @@ class Pages(unittest.TestCase):
         with mock.patch.dict(H.CALLS, keep=H.CALLS['fold']):        # a call that comes leaves the line by itself
             self.assertNotIn('keep', said(None).partition('Not built yet:')[2].partition('Each')[0])
 
+    def test_a_sentence_for_several_names_is_whole_for_each(self):
+        got = H.listed('rule, weights: write it yourself, for no\n    call does it.\nstop: read it.')
+        self.assertEqual([got[k][1] for k in ('rule', 'weights', 'stop')], ['write it yourself, for no call does it.'] * 2 + ['read it.'])
+
     def test_the_guards_are_those_of_the_design(self):
         text = (H.ROOT / H.DESIGN).read_text(encoding='utf-8')
         names = re.findall(r'^\| \*\*\d\. (.*?)\*\* \|', text.partition('**Seven guards')[2], re.M)[:7]
         self.assertEqual([g[0] for g in H.GUARDS], names)
         self.assertIn('The rig', said('guards'))
+
+    def test_the_pages_on_the_queue_and_the_disk(self):
+        text = said('queue')
+        code = '\n'.join(H.HOLD)
+        self.assertIn(H.HOLD[1], text)
+        compile(code, 'the hold', 'exec')
+        from bench import pace, render
+        need = float(re.search(r'asks for (\d+) GB', ' '.join(text.split()))[1])
+        self.assertEqual((pace.START_GB, inspect.signature(pace.held).parameters['need'].default), (need, need))
+        self.assertIn('need', inspect.signature(render.held).parameters)
+        self.assertIsNone(sys.modules['bench.develop']._weight(mock.Mock(lying=(4000, 2000))))
+        self.assertTrue(sys.modules['bench.develop']._weight(mock.Mock(lying=(4001, 2000))))
+        for name in ('BENCH_LOCKS', 'BENCH_LANE', 'BENCH_HOME'):
+            self.assertIn(name, text)
+        for name in [p.name for p in pace.doors(Path('none'))] + ['slots.txt', 'gpu3.lock', 'which says so']:
+            self.assertIn(name, ' '.join(text.split()))
+        text = said('disk')
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            self.assertEqual(sys.modules['bench.look']._looks(None)[0], Path(t) / 'looks')
+        self.assertIn("deleting one frees nothing", ' '.join(text.split()))
+        self.assertIn('sharing its card. See python scripts/bench queue', ' '.join(said('guards').split()))
+
+    def test_a_folder_of_shots_alone_is_no_photograph_and_the_refusal_says_what_is(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            shots, empty = Path(t, 'shots'), Path(t, 'empty')
+            shots.mkdir()
+            empty.mkdir()
+            (shots / 'one.ARW').write_bytes(b'')
+            with self.assertRaisesRegex(LookupError, r'nobody has merged. peek\(folder\)'):
+                bench.stack(shots)
+            with self.assertRaises(LookupError) as why:
+                bench.stack(empty)
+            self.assertNotIn('peek', str(why.exception))
+            self.assertFalse(Path(t, 'photographs').exists())       # a refusal leaves nothing behind
+
+    def test_a_master_that_nobody_cleared_is_looked_up_in_the_list_of_switches(self):
+        told = sys.modules['bench.renders']._register
+        self.assertIn('is not cleared; read ', told({'STREHL_GLINT_LAYER_RING': 'layer'})[0])
+        self.assertEqual(told({'STREHL_GLINT_LAYER_RING': 'lowpass', 'STREHL_GLINT_LAYER_DUMP': 'x', 'STREHL_NONE': '1'}),
+                         ['  Nobody says whether STREHL_NONE was cleared.'])
 
     def test_a_refusal_names_the_argument_that_would_work(self):
         for call, words in ((lambda: bench.window('x', at=(1, 1), side=3), ['no side=', 'It has size=']),
@@ -266,11 +319,14 @@ class Pages(unittest.TestCase):
             screen = said(None)
             with self.assertRaises(FileNotFoundError) as why:
                 bench.window('x', at=(500, 500))
-            for text in (screen, str(why.exception)):
+            self.assertIn('BENCH_SHELF names a folder for tools of your own: see put.', ' '.join(screen.split()))
+            for text in (screen.replace('BENCH_SHELF', ''), str(why.exception)):    # no first call needs that one
                 self.assertEqual(set(re.findall(r'BENCH_\w+', text)), {'BENCH_PROGRAM', 'BENCH_STORE'})
                 self.assertIn('BENCH_STORE a folder that exists, with about 7 GB of room for each place', ' '.join(text.split()))
             os.environ['BENCH_STORE'] = tempfile.gettempdir()
             self.assertIn('Missing here: BENCH_PROGRAM.', ' '.join(said(None).split()))
+            os.environ |= {'BENCH_PROGRAM': 'a program', 'BENCH_SHELF': 'my tools'}
+            self.assertIn('Your own shelf: my tools\n', said(None))
 
     @unittest.skipUnless((H.ROOT / H.REGISTER).is_file(), 'this copy lacks the register of switches')
     def test_the_refusal_of_a_switch_says_which_kind_it_is(self):            # (b)
@@ -336,7 +392,7 @@ class Pages(unittest.TestCase):
     def test_the_search_leads_there_and_says_when_nothing_fits(self):        # (e)
         def first(asked):
             text = said(asked)
-            return (re.findall(r'^  (\w+) \((?:a call|not built yet|what cannot[^)]*)\):', text, re.M)[:3],
+            return (re.findall(r'^  (\w+) \((?:a call|a page|not built yet|what cannot[^)]*)\):', text, re.M)[:3],
                     text.startswith('Nothing here fits'))
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
                 mock.patch.dict(os.environ, BENCH_STORE=t):
@@ -357,6 +413,23 @@ class Pages(unittest.TestCase):
             self.assertNotIn(name + ' ', H.screen())
             self.assertIn(f'from bench.{file} import {name}', H._history_page(name))
             self.assertLessEqual(max(map(len, H._history_page(name).splitlines())), 120)
+
+    def test_the_first_screen_is_the_same_in_every_session(self):
+        """It had 45 lines in a new process and 48 once a layer, an offer or a look had loaded the history."""
+        import pkgutil
+        every = [m.name for m in pkgutil.iter_modules(bench.__path__) if m.name != '__main__']
+        load = ('import sys, importlib; sys.path.insert(0, "scripts"); import bench; H = importlib.import_module("bench.help"); '
+                'first = H.screen(); [importlib.import_module("bench." + n) for n in %r]; '
+                'sys.exit(first != H.screen() or len(first.splitlines()) > 45)' % every)
+        for on in ('off', 'on'):
+            env = {**os.environ, 'STREHL_EDIT_HISTORY': on, 'PYTHONIOENCODING': 'utf-8'}
+            self.assertEqual(subprocess.run([sys.executable, '-c', load], cwd=H.ROOT, env=env).returncode, 0, on)
+        # And in this very process, whatever the tests before this one have loaded.
+        before = H.screen()
+        for name in every:
+            importlib.import_module('bench.' + name)
+        self.assertEqual(H.screen(), before)
+        self.assertLessEqual(len(before.splitlines()), 45)
 
     def test_the_search_finds_and_says_when_it_does_not(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
@@ -517,7 +590,11 @@ class Binds(unittest.TestCase):
         paragraph = H.ROOT / 'experiments/agent-toolbox-build/m0/measure/paragraph.txt'
         if paragraph.is_file():
             texts.append(paragraph.read_text(encoding='utf-8'))
-        worth = {'BENCH_PROGRAM': PROGRAM, 'BENCH_STORE': self.temp.name}
+        named = lambda text: list(dict.fromkeys(re.findall(r'BENCH_(?:PROGRAM|STORE|SHELF)', text)))
+        self.assertEqual(named(texts[0]), ['BENCH_PROGRAM', 'BENCH_STORE', 'BENCH_SHELF'])
+        self.assertEqual(named((H.ROOT / 'scripts/bench/README.md').read_text(encoding='utf-8')), named(texts[0]))
+        worth = {'BENCH_PROGRAM': PROGRAM, 'BENCH_STORE': self.temp.name, 'BENCH_SHELF': self.enterContext(
+            tempfile.TemporaryDirectory(dir=self.temp.name))}
         for text in texts:
             env = {k: v for k, v in os.environ.items() if not k.startswith('BENCH_')}
             env |= {name: worth[name] for name in re.findall(r'BENCH_\w+', text)}
@@ -1063,7 +1140,7 @@ class Photograph(unittest.TestCase):
     def test_what_develop_writes(self):
         self.says('develop', 'no file goes into a folder that holds a master, of this photograph or of another', 'now at 2 or less',
                   '.tiff and .png with 16 bits, .jpg with 8', 'An old file is never written over',
-                  'larger than that it never gets', 'a short run goes before it, and up to two full ones follow', 'With a function, name= makes the whole at once',
+                  'larger than that it never gets', 'a short run goes before it, and one or two full ones follow', 'With a function, name= makes the whole at once',
                   'False leaves out the layers', 'exposure in stops', 'keeps 12 GB')
         import cv2
         S, develop, out = self.S, bench.develop, self.temp / 'out'
@@ -1089,6 +1166,37 @@ class Photograph(unittest.TestCase):
         dark, light = (develop(S, {'exposure': e, 'ground': 'as shot'}).whole().mean() for e in (0, 1))
         self.assertGreater(light, 1.2 * dark)
         self.assertIn("'BENCH_KEEP_GB', 12", inspect.getsource(sys.modules['bench.develop']))
+
+    def test_a_picture_that_code_made_is_written_by_its_kept_name(self):
+        S, develop, out = self.S, bench.develop, self.temp / 'kept'
+        self.quiet(develop, lambda p: p.light * [1, .5, 1], name='less green')
+        kept = develop(S, version='less green')
+        read = lambda f: __import__('cv2').imdecode(np.fromfile(f, np.uint8), -1)[..., ::-1]
+        self.assertTrue(np.array_equal(read(self.quiet(develop, S, version='less green', out=out / 'a.tiff').file), kept.whole()))
+        self.assertEqual(read(self.quiet(develop, S, version='less green', out=out / 'a.jpg', size=300).file).shape, (300, 200, 3))
+        self.assertTrue(np.array_equal(read(self.quiet(develop, S, version='less green', out=out / 'b.png', frame=(100, 200, 50, 40)).file),
+                                       kept.whole()[200:240, 100:150]))
+        with self.assertRaisesRegex(ValueError, 'linear light'):
+            develop(S, version='less green', out=out / 'a.avif', hdr=True)
+        with self.assertRaisesRegex(ValueError, "kept already, under the name 'less green'"):
+            develop(S, version='less green', name='other')
+        S.frame = dict(crop=(100, 200, 240, 300), margin=0)                     # and it goes to a person under the frame of the others
+        self.addCleanup(setattr, S, 'frame', None)
+        row = self.quiet(bench.offer, S, ['less green'], ask='Which?')
+        self.assertEqual({read(f).shape for f in row.files}, {(300, 240, 3)})
+        S.frame, stood = None, S.turn
+        S.turn = (stood + 2) % 4
+        try:
+            with self.assertRaisesRegex(ValueError, 'another way up'):
+                develop(S, version='less green', out=out / 'c.png')
+        finally:
+            S.turn = stood
+
+    def test_the_number_of_a_question_is_not_given_out_twice(self):
+        bench.develop(self.S, {'exposure': .6}, name='bright')
+        first = self.quiet(bench.offer, self.S, ['bright'], ask='Which?', size=100)
+        shutil.rmtree(first.folder)
+        self.assertEqual(self.quiet(bench.offer, self.S, ['bright'], ask='Which now?', size=100).number, first.number + 1)
 
     def test_what_offer_and_asks_keep(self):
         self.says('offer', 'Their names are told with the answer that chooses', 'Two to eight in all', 'one JPEG for each picture', 'Only a letter or a name that stands alone chooses',

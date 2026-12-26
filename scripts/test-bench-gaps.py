@@ -4,6 +4,7 @@ with truth known and faults put in on purpose. Run: python scripts/test-bench-ga
 No engine is needed. With BENCH_PROGRAM, a strehl built from this source, the made beetle is folded as well: that takes
 the graphics card, so follow the rules of your PC for sharing it.
 """
+import concurrent.futures
 import contextlib
 import hashlib
 import importlib
@@ -702,6 +703,17 @@ class ManyQuestions(unittest.TestCase):
                               capture_output=True, encoding='utf-8', timeout=90).stdout
         q.read(re.search('GAVE(.*?)END', said, re.S)[1])
         self.assertEqual(q.answers, {1: 'no. but only the left', 3: 'the head'})      # the second tap took b back
+
+    def test_two_who_answer_at_once_lose_nothing_and_a_failed_page_leaves_nothing(self):
+        q = self.ask(['One?', 'Two?'])
+        both = [bench.questions(q.file) for _ in range(8)]
+        with contextlib.redirect_stdout(io.StringIO()), concurrent.futures.ThreadPoolExecutor(8) as pool:
+            list(pool.map(lambda v: v[1].read(f'1: answer {v[0]}'), enumerate(both)))
+        self.assertEqual(len(bench.questions(q.file)._said), 8)
+        there = sorted(p.name for p in self.root.iterdir())
+        with mock.patch.object(Path, 'write_text', side_effect=OSError('the disk is full')), self.assertRaises(OSError):
+            self.ask(['One?'], name='full.html')
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), there)
 
     def test_what_must_not_leave_the_house_does_not(self):
         import tifffile

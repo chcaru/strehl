@@ -18,12 +18,13 @@ import pathlib
 import re
 import sys
 import tempfile
+import threading
 import time
 
 import numpy as np
 import tifffile
 
-from . import _upright
+from . import _upright, closed
 from .help import call
 
 MASTER = 'Strehl scene-linear master'
@@ -36,23 +37,45 @@ for _stream in (sys.stdout, sys.stderr):            # a plain Windows shell know
 
 
 def home():
-    h = pathlib.Path(os.environ.get('BENCH_STORE') or pathlib.Path(tempfile.gettempdir()) / 'strehl-bench')
+    h = closed.folder(os.environ.get('BENCH_STORE') or pathlib.Path(tempfile.gettempdir()) / 'strehl-bench')
     h.mkdir(parents=True, exist_ok=True)
     return h
 
 
 def read(path, otherwise=None):
     path = pathlib.Path(path)
-    return json.loads(path.read_text('utf-8')) if path.is_file() else otherwise
+    return json.loads(closed.patiently(lambda: path.read_text('utf-8'))) if path.is_file() else otherwise
 
 
 def write(path, what):
     """Whole or not at all: a file that is half there is worse than none."""
     path = pathlib.Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_name(f'{path.name}.{os.getpid()}.part')
-    part.write_text(json.dumps(what, indent=1, ensure_ascii=False), 'utf-8')
-    part.replace(path)
+    closed.folder(path.parent).mkdir(parents=True, exist_ok=True)
+    part = path.with_name(f'{path.name}.{os.getpid()}-{threading.get_ident()}.part')
+    try:
+        part.write_text(json.dumps(what, indent=1, ensure_ascii=False), 'utf-8')
+        closed.patiently(lambda: part.replace(path))
+    finally:
+        part.unlink(missing_ok=True)
+
+
+# Names that mean something else to Windows than a folder.
+_DEVICES = re.compile(r'(?:con|prn|aux|nul|com\d|lpt\d)(?:\..*)?', re.I)
+
+
+def folder_of(name):
+    """The folder of a photograph's notes. Its name comes out of stacks.json, and the bench writes and deletes in it: so it must
+    lie in the store, and belong to one photograph alone."""
+    name = str(name)
+    if not name or name.strip(' .') != name or re.search(r'[\\/:*?"<>|\x00-\x1f]', name) or _DEVICES.fullmatch(name):
+        raise ValueError(f'the name {name!r} cannot name a folder: letters, figures, - and _ can. Change it in '
+                         f'{home() / "stacks.json"}')
+    root = home() / 'photographs'
+    for other in root.iterdir() if root.is_dir() else ():
+        if other.name != name and other.name.casefold() == name.casefold():
+            raise ValueError(f'{name!r} and {other.name!r} differ in capitals alone, and Windows has the same folder for both. '
+                             'Give one of them another name')
+    return closed.folder(root / name)                   # a folder of the store may be a link to anywhere
 
 
 def digest(*what):
@@ -134,8 +157,9 @@ def stack(name, *, author=None, master=None):
     Changes: nothing of the photograph, and nothing is written beside a master. It keeps a folder of notes for each
         photograph, photographs/<name> in BENCH_STORE. Delete that, and its kept pictures, masks, hunts and offers
         are gone. Opened by a path, its name is the file's and a code of that path, so that two files called alike
-        never share a folder; a file that is moved, or whose folder is renamed, begins a new one, without its frame,
-        masks and offers: they stay in the old folder. Name it in stacks.json before you draw. It never asks.
+        never share a folder. A name in stacks.json that cannot be a folder's, or that differs from another's in capitals
+        alone, is refused, and so is a store inside a capture. A file that is moved, or whose folder is renamed, begins
+        a new one, without its frame, masks and offers: they stay in the old folder. Name it in stacks.json before you draw. It never asks.
     Group: Open a photograph
     Asked as: open, begin, start, photograph, folder, take over, crop, straighten, frame, which way is up, address,
         coordinates, yesterday, last night
@@ -155,7 +179,9 @@ def stack(name, *, author=None, master=None):
         what each is. A place is x, y in the upright, full-size master; an array is a[y, x]. It prints the names of
         the pictures that were kept, and how many offers are open.
     Costs: reading some small files. 'made' is drawn at its first call.
-    Cannot: open a capture that was never merged: window(folder, at=(x, y)) opens a place of one. It knows no history
+    Cannot: tell you that another agent set S.frame, S.turn, S.scale or S.master anew: they carry no name, the last one
+        counts for everybody, and no call brings the one before it back. renders(S) says which master it is.
+        Open a capture that was never merged: window(folder, at=(x, y)) opens a place of one. It knows no history
         of steps, only the pictures, masks, hunts and offers that were kept here.
     Near: renders, look, stacks
     """
@@ -201,11 +227,16 @@ class Stack:
         self.author = author or os.environ.get('BENCH_AUTHOR') or 'agent'
         if ' '.join(str(self.author).split()).casefold() in ('person', 'the person', 'its person', 'my person', 'strehl'):
             raise ValueError(f'{self.author!r} is how the bench speaks of somebody else: sign with a name of your own')
-        self.folder = home() / 'photographs' / name
-        self.folder.mkdir(parents=True, exist_ok=True)
+        self.folder = folder_of(name)
         self.renders = _masters(entry.get('renders', []))
         if not self.renders:
-            raise LookupError(f'{name}: no master among {entry.get("renders")}')
+            shots = [p for p in map(pathlib.Path, [*(entry.get('renders') or []), *filter(None, [entry.get('path')])])
+                     if p.is_dir() and any(q.name == 'events.jsonl' or re.search(r'\.(arw|dng)(\.straw)?$', q.name, re.I) for q in p.iterdir())]
+            raise LookupError(f'{name}: no master among {entry.get("renders") or "its files, for none is named"}' + (
+                '. There are shots that nobody has merged. peek(folder) looks at them before a long capture, and window(folder, '
+                'at=(x, y)) merges them and opens one place. ask and offer need a photograph that has a master: until there is '
+                'one, write your questions to your person yourself' if shots else ''))
+        self.folder.mkdir(parents=True, exist_ok=True)
         kept = self.state.get('master') or entry.get('master')
         self._master = self._find(kept) if kept else max(self.renders, key=lambda p: p.stat().st_mtime)
         self._begun = 'chosen before' if self.state.get('master') else 'named for it' if kept else 'the newest'
@@ -222,8 +253,20 @@ class Stack:
         return read(self.folder / 'state.json', {})
 
     def remember(self, **what):
-        """Keep something in `state`."""
-        write(self.folder / 'state.json', self.state | what)
+        """Keep something in `state`. A dict goes in beside what others keep under the same word; anything else takes its place."""
+        with closed.alone(self.folder / 'state.json'):
+            now = self.state
+            for kind in ('pictures', 'masks'):
+                for name in what.get(kind, {}):
+                    self.may_keep(kind, name)
+            write(self.folder / 'state.json', now | {
+                k: now.get(k, {}) | v if k in ('pictures', 'masks') else v for k, v in what.items()})
+
+    def may_keep(self, kind, name):
+        """Refuse a name of 'pictures' or 'masks' that somebody else keeps: his would be gone, and no call brings it back."""
+        whose = self.state.get(kind, {}).get(name, {}).get('author')
+        if whose not in (None, self.author):
+            raise ValueError(f'{name!r} was kept by {whose}, and you sign as {self.author}. Nothing was kept: take another name')
 
     # ---- which master ----
 

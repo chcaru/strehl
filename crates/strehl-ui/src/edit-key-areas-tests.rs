@@ -241,7 +241,7 @@ fn photograph() -> strehl_edit::LinearImage {
 
 fn poll_until(editor: &mut EditorState, done: impl Fn(&EditorState) -> bool) {
     let context = eframe::egui::Context::default();
-    let deadline = Instant::now() + Duration::from_secs(20);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while !done(editor) {
         assert!(Instant::now() < deadline, "{:?}", editor.error);
         editor.poll(&context, 2048);

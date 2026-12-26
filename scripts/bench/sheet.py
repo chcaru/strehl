@@ -4,7 +4,7 @@ import re
 
 import numpy as np
 
-from . import draw, faces
+from . import closed, draw, faces
 from . import page as leaf
 from .help import call
 from .look import _curve, _shown, _side, save
@@ -218,6 +218,7 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         raise ValueError(f'a sheet is a .png, so that its pixels stay: {file.name}')
     if file.exists():
         raise FileExistsError(f'{file} is there already: take a new name')
+    closed.refuse(file)
     if not file.parent.is_dir():
         raise FileNotFoundError(f'{file.parent}: no such folder')
     rows = [(rows,) if isinstance(rows, str) else tuple(r) for r in rows]
@@ -319,7 +320,6 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         page.y += 6
     page.y += 14
     codes = ((draw.page(page.marks, (wide / K, page.y / K), K, (0., 0., 0.)).astype(np.uint32) + 128) // 257).astype(np.uint8)
-    with open(file, 'xb'):
-        pass                                        # nobody else takes the name meanwhile
-    save(file, codes)
+    with closed.new(file) as part:
+        save(part, codes)
     return Sheet(file, codes, ([foot] if foot else []) + own, cuts, kept_back)

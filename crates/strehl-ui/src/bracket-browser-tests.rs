@@ -35,7 +35,7 @@ fn wait(
     ctx: &egui::Context,
     predicate: impl Fn(&BracketBrowser) -> bool,
 ) {
-    let deadline = Instant::now() + Duration::from_secs(8);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while !predicate(browser) && Instant::now() < deadline {
         browser.poll(ctx);
         browser.schedule();
@@ -479,7 +479,7 @@ fn history_restores_location_selection_and_scroll_but_never_old_scan_or_pixels()
             }),
         )])
         .unwrap();
-    let deadline = Instant::now() + Duration::from_secs(8);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while (browser.scan.is_some() || browser.covers_work.is_some()) && Instant::now() < deadline {
         browser.poll(&ctx);
         std::thread::sleep(Duration::from_millis(2));

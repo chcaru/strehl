@@ -12,7 +12,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
@@ -282,6 +284,38 @@ class BenchTests(unittest.TestCase):
             self.assertIn('is damaged and is filled again', said)
             self.assertEqual(len(w.planes), 3)
 
+    def test_a_kept_window_opens_by_its_folder(self):
+        kept, mine = self.root / 'somebody' / 'pit', self.root / 'mine'
+        shutil.copytree(self.made, kept)
+        mine.mkdir()
+        before = sorted((p, p.stat().st_mtime_ns) for p in kept.parent.rglob('*'))
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            w = bench.window(kept, turn=0, store=mine, program=self.root / 'program')
+        self.assertEqual((self.runs, w.where(0, 0), w.shape), ([], (8, 8), (16, 16)))      # no render, its own place
+        self.assertIn(f"filled_by='{BUILD[:12]}'", said.getvalue())
+        self.assertTrue(np.array_equal(bench.fold(w, filled_by=BUILD).light, w.whole))
+        with contextlib.redirect_stderr(io.StringIO()):
+            for turn in range(4):                                   # another place of it, whichever way is up
+                wide = bench.window(kept, turn=turn, store=mine).wide
+                x, y = wide.where(0, 0)
+                there = bench.window(kept, at=(x + 12, y + 20), size=8, turn=turn, store=mine)
+                self.assertEqual((there.where(0, 0), there.shape), ((x + 8, y + 16), (8, 8)))
+                self.assertTrue(np.array_equal(there.whole, wide.whole[16:24, 8:16]))
+        self.assertEqual(sorted((p, p.stat().st_mtime_ns) for p in kept.parent.rglob('*')), before)
+        with self.assertRaisesRegex(ValueError, 'keeps x 0 to 32 and y 0 to 32'):
+            bench.window(kept, at=(30, 16), size=8, turn=0, store=mine)
+        with self.assertRaisesRegex(ValueError, 'switches= would need a new fill'):
+            bench.window(kept, turn=0, store=mine, switches={'STREHL_HULL': 'off'})
+        with self.assertRaisesRegex(ValueError, 'give at='):
+            bench.window(kept, size=8, turn=0, store=mine)
+        with open(kept / 'planes.bin', 'r+b') as f:
+            f.write(b'\xff\xff')
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(bench.Damaged, 'nothing fills it again'):
+            bench.window(kept, turn=0, store=mine).planes[0]
+        with self.assertRaisesRegex(TypeError, "missing 'at'"):
+            bench.window(self.root / 'stack', store=mine, program=self.root / 'program')
+
     def test_planes_cut_short_are_named_and_filled_again(self):
         w, _ = self.window()
         file = w.folder / 'planes.bin'
@@ -543,6 +577,32 @@ class BenchTests(unittest.TestCase):
             said, most = started('24')
             self.assertEqual(said, ['24', '24'])
             self.assertGreater(most, 400, 'this measure cannot see what the setting saves')
+
+
+class Told(unittest.TestCase):
+    """What a refusal and a finished picture say, without the engine."""
+
+    def bright(self, level, doubt=''):
+        look = importlib.import_module('bench.look')
+        a = np.zeros((400, 400, 3), np.uint16)                      # black ground, and an animal in the midst
+        a[100:300, 100:300] = level * 257
+        a[100:140, 100:300] = 200 * 257                             # a fifth of it is bright
+        mask = (a.max(2) > 0).astype(np.float32).view(importlib.import_module('bench.field').Field)
+        mask.step, mask.at = 1, (0, 0)
+        with mock.patch.object(look, 'outline', lambda S: (mask, mask, doubt)):
+            return ''.join(look.how_bright(types.SimpleNamespace(whole=lambda: a, S=None)))
+
+    def test_a_picture_that_came_out_black_is_told(self):
+        self.assertIn('half of it at 2 of 255 or darker, the brightest tenth at 200', self.bright(2))
+        self.assertIn('AS GOOD AS BLACK', self.bright(2))
+        self.assertIn('half of it at 60 of 255', self.bright(60))
+        self.assertNotIn('BLACK', self.bright(60))
+        self.assertEqual(self.bright(2, 'no ground was found'), '')
+
+    def test_a_kept_word_is_refused_with_a_way_on(self):
+        S = types.SimpleNamespace(state={})
+        with self.assertRaisesRegex(ValueError, "keeps for itself.*'my body'"):
+            bench.field(S, 'body', [(0, 0), (9, 0), (9, 9)])
 
 
 if __name__ == '__main__':

@@ -1,0 +1,94 @@
+### where is the animal sharpest
+No call fits "where is the animal sharpest", but a tool or a study of the shelf comes near, below.
+It is written down in SCRATCH\store\help-found-nothing.txt, for whoever
+Nearest call, by a single word:
+  nearest 3 of 57 by the words animal, sharpest. None is certain.
+  study | slices-by-height | by own agent | The animal pulled apart into slices by height, like
+  study | pour-of-focus | by own agent | Sharpness poured over the animal like water: it starts at
+  study | one-on-the-other | by own agent | One animal in the shape of another, and the grid that
+  nearest 2 of the switches of the engine:
+  -- studies.py
+nearest 5 of 21 by the words animal, sharpest. None is certain.
+study | slices-by-height | by own agent | The 
+study | pour-of-focus | by own agent | Shar
+study | one-on-the-other | by own agent | One 
+study | rooms | by own agent | Many
+### a plate with names
+Nearest to "a plate with names":
+  compose (a call): Lays pictures, words with their sources, lines and drawings on a page in
+  nearest 3 of 57 by the words names, plate. 0 of the 1 tools can run here. None is certain.
+  study | labelled-plate | by own agent | A plate as in an old book: the animal large, its parts
+  tool | pointers | by own agent | Hairlines from a part to its name, that never cross and never
+  study | ink-and-varnish | by own agent | Two plates for a print whose glints are real: the body
+  nearest 2 of the switches of the engine:
+  studies('labelled-plate') prints its card; studies('labelled-plate', on=S) opens it on your
+  -- studies.py
+nearest 4 of 21 by the words names, plate. None is certain.
+study | labelled-plate | by own agent | A pl
+study | ink-and-varnish | by own agent | Two 
+study | rooms | by own agent | Many
+study | one-on-the-other | by own agent | One 
+### which hairs stand up tallest
+Nearest to "which hairs stand up tallest":
+  -- studies.py
+nearest 1 of 21 by the words hairs, stand, tallest. None is certain.
+study | cut-in-light | by own agent | The 
+  expected: slices-by-height
+### stereo pair to look at with a viewer
+Nearest to "stereo pair to look at with a viewer":
+  nearest 2 of 57 by the words pair, stereo, viewer. None is certain.
+  study | two-eyes | by own agent | Two views from inside one lens: a pair for crossed eyes, a red
+  study | star-chart | by own agent | The glints of a beetle as a chart of stars: each at its
+  nearest 2 of the switches of the engine:
+  studies('two-eyes') prints its card; studies('two-eyes', on=S) opens it on your photograph
+  -- studies.py
+nearest 2 of 21 by the words pair, stereo, viewer. None is certain.
+study | two-eyes | by own agent | Two 
+study | star-chart | by own agent | The 
+  expected: two-eyes
+### how many frames does each part of the animal need
+Nearest to "how many frames does each part of the animal need":
+  nearest 3 of 57 by the words animal, each, frames, many, need, part. None is certain.
+  study | rooms | by own agent | Many pictures found inside one: small frames of one animal, hung
+  study | star-chart | by own agent | The glints of a beetle as a chart of stars: each at its
+  study | portrait-of-the-lens | by own agent | The lens draws itself: many glints out of focus,
+  nearest 2 of the switches of the engine:
+  studies('rooms') prints its card; studies('rooms', on=S) opens it on your photograph
+  -- studies.py
+nearest 5 of 21 by the words animal, each, frames, many, need, part. None is certain.
+study | rooms | by own agent | Many
+study | star-chart | by own agent | The 
+study | taken-apart | by own agent | The 
+study | labelled-plate | by own agent | A pl
+  expected: stack-of-lines or pour-of-focus
+### show every limb laid out separately
+Nearest to "show every limb laid out separately":
+  nearest 3 of 57 by the words every, laid, limb, separately, show. 0 of the 1 tools can run here.
+  study | taken-apart | by own agent | The animal taken apart like a watch: every limb drawn out
+  study | pour-of-focus | by own agent | Sharpness poured over the animal like water: it starts at
+  tool | lay | by own agent | A torn, bent or badly posed part, laid anew along its joints. Also:
+  nearest 2 of the switches of the engine:
+      of a real stack looked at; a subject that nothing was tuned on; a review of the work; the
+  studies('taken-apart') prints its card; studies('taken-apart', on=S) opens it on your photograph
+  -- studies.py
+nearest 5 of 21 by the words every, laid, limb, separately, show. None is certain.
+study | taken-apart | by own agent | The 
+study | pour-of-focus | by own agent | Shar
+study | portrait-of-the-lens | by own agent | The 
+study | through-its-eye | by own agent | One 
+  expected: taken-apart
+### show the shell with and without its mirror shine
+Nearest to "show the shell with and without its mirror shine":
+  nearest 3 of 57 by the words mirror, shell, shine, show, without. 1 of the 2 tools can run here:
+  study | two-lights | by own agent | Turn the polariser after the capture: from mirror light
+  tool | pure | by own agent | Mirrors and metal that turn pale, washed out or like plaster when
+  tool | look-b-deep | by own agent | Advice: a dark, shiny animal as black lacquer with living
+  nearest 2 of the switches of the engine:
+  studies('two-lights') prints its card; studies('two-lights', on=S) opens it on your photograph
+  -- studies.py
+nearest 5 of 21 by the words mirror, shell, shine, show, without. None is certain.
+study | two-lights | by own agent | Turn
+study | bent-mirrors | by own agent | Each
+study | rooms | by own agent | Many
+study | through-its-eye | by own agent | One 
+  expected: two-lights

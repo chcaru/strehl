@@ -5,7 +5,6 @@ four masters, what may be deleted. The doors that stand before every page of the
 import base64
 import html
 import json
-import os
 import pathlib
 import re
 import secrets
@@ -13,7 +12,7 @@ import secrets
 import cv2
 import numpy as np
 
-from . import page as leaf
+from . import closed, page as leaf, photograph as ph
 from .help import call
 
 FORM = pathlib.Path(__file__).with_name('questions.html')
@@ -76,11 +75,10 @@ class Questions:
         if strange or not found:
             raise ValueError((f'there is no question {strange[0]}' if strange else 'no line of this names a question, as "2: yes" does')
                              + f'. There are {len(self.asked)}. Nothing was kept')
-        note = json.loads(self.file.read_text('utf-8'))
-        note['answers'].append({'by': by, 'words': found, 'text': str(text)})
-        part = self.file.with_name(f'{self.file.name}.{os.getpid()}.part')
-        part.write_text(json.dumps(note, indent=1, ensure_ascii=False), 'utf-8')
-        part.replace(self.file)
+        with closed.alone(self.file):                   # another may have answered since it was read
+            note = ph.read(self.file)
+            note['answers'].append({'by': by, 'words': found, 'text': str(text)})
+            ph.write(self.file, note)
         self._said = note['answers']
         print('Taken as: ' + '; '.join(f'{n}: {words}' for n, words in found.items()))
         return self
@@ -180,9 +178,9 @@ def questions(out, asks=None, *, foot='', mb=6):
     leaf.proof(page)
     if len(page.encode()) > mb * 1e6:
         raise ValueError(f'the page would be {len(page) / 1e6:.1f} MB, more than mb={mb}')
-    with open(out, 'x', encoding='utf-8', newline='\n') as f:
-        f.write(page)
-    with open(out.with_suffix('.json'), 'x', encoding='utf-8') as f:
-        json.dump({'format': 1, 'kind': 'questions', 'mark': mark, 'asked': noted, 'answers': []}, f, indent=1, ensure_ascii=False)
+    with closed.new(out) as part:                       # the two come together, or neither
+        part.write_text(page, 'utf-8', newline='\n')
+        part.with_suffix('.json').write_text(json.dumps({'format': 1, 'kind': 'questions', 'mark': mark, 'asked': noted, 'answers': []},
+                                                        indent=1, ensure_ascii=False), 'utf-8')
     print(f'{out}: a page of {len(page.encode()) / 1e6:.2f} MB. Nobody has it yet: sending it is your person\'s word')
     return Questions(out.with_suffix('.json'))

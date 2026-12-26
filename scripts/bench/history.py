@@ -413,7 +413,13 @@ def _ask(S, what, /, **ask):
     ask = {'call': what, 'edits': _edits(S), 'on': getattr(S, '_on', 0), 'seen': seen[0], 'seen_check': seen[1],
            'from': begun[0], 'from_check': begun[1], 'by': {'kind': 'agent', 'name': '' if author == 'agent' else author}} | ask
     ask = {k: v for k, v in ask.items() if v is not None}
-    run = subprocess.run([str(_program())], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8')
+    from . import _environment, closed
+    if closed.captured(ask['edits']):
+        raise closed.Closed(f'the settings of {S.name} lie in a capture, and the history would be written beside them. Captures are only '
+                            'read: name a copy of the settings in stacks.json, elsewhere')
+    on = {k: v for k, v in os.environ.items() if k == 'STREHL_EDIT_HISTORY'}        # the one switch that the history asks for
+    run = subprocess.run([str(_program())], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8',
+                         env=_environment(pathlib.Path(S.folder), on))
     try:
         got = json.loads(run.stdout)
     except ValueError:

@@ -3409,6 +3409,12 @@ pub(crate) fn take_member_buffer() -> Option<Vec<u16>> {
     member_buffers().lock().unwrap().pop()
 }
 
+/// Every buffer the pool holds: a fold that has decoded its last group lets
+/// them go. A later group makes new ones.
+pub(crate) fn take_spare_members() -> Vec<Vec<u16>> {
+    std::mem::take(&mut *member_buffers().lock().unwrap())
+}
+
 /// Return a group's member buffers to the pool once nothing reads them.
 pub(crate) fn recycle_members(members: [strehl_raw::Frame; 3]) {
     let mut pool = member_buffers().lock().unwrap();
@@ -3443,6 +3449,21 @@ impl WarpScratch {
             columns: None,
             valid_rows: None,
             fusion: None,
+        }
+    }
+}
+
+impl WarpScratch {
+    /// Room for one site's whole plane, for a gather that writes whole
+    /// planes. The banded gather never needs it, so a scratch may come
+    /// without (`Default`), and every resampler but Catmull-Rom then wrote
+    /// into nothing: the member-1 plan panicked. A scratch that has the room
+    /// is left as it is.
+    fn whole_planes(&mut self, geom: PlaneGeometry) {
+        let px = geom.pixels();
+        sized(&mut self.dst, px);
+        if self.cover.len() != px {
+            self.cover = vec![false; px];
         }
     }
 }
@@ -3557,6 +3578,8 @@ pub fn warp_frame_in_place_plane(
     let black = frame.levels.black;
     let black_dn = black.round().clamp(0.0, u16::MAX as f32) as u16;
     let (stride, ax, ay) = (frame.stride, frame.active.x, frame.active.y);
+    sized(&mut scratch.src, geom.pixels());
+    scratch.whole_planes(geom);
     let mut covered_total = 0usize;
     // Lateral-CA profile. Resolved through the GEAR GUARD, not the bare
     // environment switch: `profile_for_capture_env` returns a profile only when
@@ -4111,7 +4134,8 @@ where
         && banded_gather_enabled()?;
     anyhow::ensure!(
         banded || scratch.measured.is_none(),
-        "pixel-shift assembly is implemented on the default banded Catmull-Rom gather only"
+        "four-shot groups are put together with the default resampler only: leave --resampler at \
+         catmull-rom (and STREHL_GATHER_BANDS and the demosaic as they are)"
     );
     anyhow::ensure!(
         banded || !scratch.carry_rgb,
@@ -4128,6 +4152,7 @@ where
         return warp_fullres_banded::<GREEN_ONLY, F>(frame, t, geom, scratch, sink, ca, writeback);
     }
 
+    scratch.whole_planes(geom);
     let (fw, fh) = (2 * gw, 2 * gh);
     let black = frame.levels.black;
     let (stride, ax, ay) = (frame.stride, frame.active.x, frame.active.y);
@@ -5855,6 +5880,45 @@ mod tests {
         assert_eq!(parse_resampler("lanczos2").unwrap(), Resampler::Lanczos2);
     }
 
+    /// A scratch without buffers (`WarpScratch::default()`: the member-1
+    /// plan's and a window's) gives what a scratch with them gives, on both
+    /// gathers, with every resampler. The whole-plane routes wrote into empty
+    /// buffers, and a stack with another resampler than the default panicked.
+    #[test]
+    fn a_scratch_without_buffers_gathers_with_every_resampler() {
+        use strehl_core::plane::QuadSource as _;
+        let [source, ..] = crate::pixel_shift_cmd::tests::synthetic_group(
+            [(0, 0), (1, 0), (1, 1), (0, 1)],
+            [1.0; 4],
+        );
+        let geom = source.geometry();
+        let t = Similarity {
+            b: strehl_core::align::Cx::new(0.37, -0.21),
+            ..Similarity::IDENTITY
+        };
+        type Gather = fn(
+            &mut strehl_raw::Frame,
+            Similarity,
+            PlaneGeometry,
+            Resampler,
+            &mut WarpScratch,
+        ) -> Result<f64>;
+        let routes: [Gather; 2] = [warp_frame_in_place_fullres, warp_frame_in_place_plane];
+        for name in strehl_core::warpmap::RESAMPLER_NAMES {
+            for (k, gather) in routes.iter().enumerate() {
+                let warped = |mut scratch: WarpScratch| {
+                    let mut f = source.clone();
+                    let r = parse_resampler(name).unwrap();
+                    let covered = gather(&mut f, t, geom, r, &mut scratch).unwrap();
+                    (f.data, covered)
+                };
+                let with = warped(WarpScratch::new(geom));
+                assert!(with.0 != source.data, "{name} {k}: nothing was gathered");
+                assert!(warped(WarpScratch::default()) == with, "{name}, route {k}");
+            }
+        }
+    }
+
     /// An unknown name must **refuse and say what is valid**, never fall back.
     /// A silent fall back would render a kernel nobody asked for and make every
     /// A/B run through the flag unfalsifiable — the failure M118's D4 records
@@ -5951,11 +6015,13 @@ mod tests {
     /// `STREHL_SMOOTH` an hour before this test was written, which is exactly
     /// how an unkeyed input gets in.
     ///
-    /// Serialised with the other env-mutating test in this module by running
-    /// both under one `#[test]`, since Rust runs tests in threads that share
-    /// one environment.
+    /// In a process of its own: these are the environment of every test
+    /// beside it, and a solve there would take them.
     #[test]
     fn the_solve_environment_keys_the_cache() {
+        if !crate::test_alone::alone("align_cmd::tests::the_solve_environment_keys_the_cache") {
+            return;
+        }
         let spans = DEFAULT_SPANS.to_vec();
         for var in SOLVE_ENV {
             // SAFETY: single-threaded within this test; see the doc comment.

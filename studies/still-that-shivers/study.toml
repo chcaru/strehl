@@ -1,0 +1,36 @@
+answers = "A still that shivers: merges that are all as likely as the photograph, one after the other, and its error bars."
+also = ["noise", "error bars", "uncertainty", "sure detail", "how sure", "grain", "likely"]
+kind = "study"
+station = "stack"
+unsure = "It knows the noise of the sensor alone, no error of placement and none of the merge's choice."
+licence = "MIT OR Apache-2.0"
+shows = "Skin that trembles where the noise of the sensor could have made it otherwise, and stands still where it could not."
+leaves_as = "a film and a still"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-stars.md"
+author = "own agent"
+first = "black jewel beetle"
+
+[cost]
+memory = "4.29 GB"
+
+[needs]
+files = ["planes"]
+helps = ["master"]
+planes = 8
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 4.29
+run = "6c6e8b557e7da06c"
+text = "100453165b16c8065de8f05b9e77b511"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 2.82
+run = "0e387d6b9c8ceeff"
+text = "100453165b16c8065de8f05b9e77b511"

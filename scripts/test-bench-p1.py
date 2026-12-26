@@ -855,6 +855,72 @@ class Pictures(unittest.TestCase):
             bench.field(self.S, 'winner')
 
 
+class Written(unittest.TestCase):
+    def test_many_who_write_one_file_at_once(self):
+        from bench import photograph as ph
+        with tempfile.TemporaryDirectory(dir=STORE.name) as t:
+            file, gate, wrong = Path(t, 'last.json'), threading.Barrier(8), []
+            ph.write(file, 0)
+
+            def caller(k):
+                gate.wait()
+                try:
+                    for n in range(40):
+                        ph.write(file, 1000 * k + n)
+                        ph.read(file)
+                except OSError as error:
+                    wrong.append(error)
+            callers = [threading.Thread(target=caller, args=(k,)) for k in range(8)]
+            [c.start() for c in callers]
+            [c.join() for c in callers]
+            self.assertEqual(wrong, [])
+            self.assertEqual((ph.read(file) % 1000, [p.name for p in Path(t).iterdir()]), (39, ['last.json']))
+
+    def test_a_file_that_somebody_holds_for_a_moment(self):
+        from bench import photograph as ph
+        with tempfile.TemporaryDirectory(dir=STORE.name) as t:
+            file = Path(t, 'last.json')
+            ph.write(file, 1)
+            reads = open(file)
+            timer = threading.Timer(.4, reads.close)
+            timer.start()
+            ph.write(file, 2)
+            timer.join()
+            self.assertEqual(ph.read(file), 2)
+
+
+class KeptPicture(unittest.TestCase):
+    def test_why_a_kept_picture_no_longer_fits(self):
+        kept = object.__new__(sys.modules['bench.develop'].Kept)
+        kept.name, kept.turned, kept.wide, kept.high = 'lacquer', 1, 100, 80
+        kept.S = mock.Mock(turn=1, size=(120, 80))
+        with self.assertRaisesRegex(ValueError, 'lacquer is 100 x 80 pixels, and the photograph is 120 x 80: it was made of a master'):
+            kept._stands()
+        kept.S = mock.Mock(turn=0, size=(80, 100))
+        with self.assertRaisesRegex(ValueError, 'stood another way up, S.turn = 1, and now it is 0'):
+            kept._stands()
+        kept.S = mock.Mock(turn=1, size=(100, 80))
+        kept._stands()
+
+    def test_the_settings_of_a_picture_that_code_made(self):
+        develop, layers = sys.modules['bench.develop'], [{'id': 3, 'marks': ['lifted'], 'curve': 'before'}]
+        with tempfile.TemporaryDirectory(dir=STORE.name) as t:
+            whole = Path(t, 'pictures', 'k', 'whole.tiff')
+            whole.parent.mkdir(parents=True)
+            develop._tiff(whole, np.full((30, 40, 3), 900, np.uint16), None)
+            for some in ({}, {'layers': layers}):
+                S = mock.Mock(folder=Path(t), size=(40, 30), turn=0, spec=['folder', 'size', 'turn', 'state', 'name', 'frame'])
+                S.state = {'pictures': {'lacquer': {'code': True, 'key': 'k', 'said': 'own code', 'settings': {'version': 1} | some}}}
+                kept = develop.named(S, 'lacquer')
+                self.assertEqual(kept.settings, {'version': 1} | some)
+                if some:
+                    with self.assertRaisesRegex(ValueError, 'the layers are in the pixels of lacquer'):
+                        develop.develop(S, version='lacquer', layers=False)
+                else:
+                    self.assertIsInstance(develop.develop(S, version='lacquer', layers=False), develop.Kept)
+                del kept                            # its file is open while it lives
+
+
 class Turns(unittest.TestCase):
     """The PC's queue: a program that was killed must not stop everybody, and no living one may lose its turn."""
 
@@ -1070,16 +1136,19 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
     def test_a_lock_that_is_no_longer_ones_own_is_left_alone(self):
         for module in ('pace', 'render'):
             with self.subTest(module):
-                code = self.CHILD.replace('sleep(120)', 'sleep(3)').replace('import pace', f'import {module} as pace')
-                first = self.start('first', code)
+                go = self.locks / f'{module}-may-end'                               # it ends when told, not by a clock
+                code = self.CHILD.replace('time.sleep(120)', f'while not __import__("os").path.exists({str(go)!r}): time.sleep(.05)')
+                first = self.start('first', code.replace('import pace', f'import {module} as pace'))
                 self.assertTrue(self.until(lambda: 'held\n' in first.said))
                 for name in self.names():
                     (self.queue / name).unlink()
                 shutil.rmtree(self.lock)                                                # by hand
                 other = self.start('other')
-                self.assertTrue(self.until(lambda: 'held\n' in other.said, 3))
+                self.assertTrue(self.until(lambda: 'held\n' in other.said))
                 theirs = (self.lock / 'owner.txt').read_text()
-                first.wait()
+                self.assertIsNone(first.poll())
+                go.touch()
+                self.assertEqual(first.wait(), 0)
                 self.assertEqual((self.lock / 'owner.txt').read_text(), theirs)
                 other.kill()
                 other.wait()
@@ -1144,6 +1213,210 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
         waits.wait()
         self.assertTrue(self.until(lambda: not self.lock.exists() and not self.names('renders')))   # its watcher gives back
         self.assertEqual(self.names(), [twin])
+
+    def test_without_a_lock_folder_the_renderer_takes_no_lock_and_says_so(self):
+        from bench import render
+        with mock.patch.dict(os.environ), mock.patch.object(render.held, 'told', False, create=True):
+            for name in ('BENCH_LOCKS', 'BENCH_HOME'):
+                os.environ.pop(name, None)
+            self.assertIsNone(render.locks())                                       # and no folder of anybody's PC
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                for _ in range(2):
+                    with render.held('a job', need=10 ** 6):
+                        pass
+            self.assertEqual(out.getvalue().count('BENCH_LOCKS names no lock folder, so no lock is taken'), 1)
+            os.environ |= {'BENCH_LOCKS': str(self.locks), 'BENCH_HOME': str(self.locks)}
+            with self.assertRaisesRegex(render.Refused, 'take BENCH_LOCKS away: then nothing waits'), render.held('a job', need=10 ** 6):
+                self.fail('held')                                                   # and what it says is so: see above
+
+    def test_a_lock_folder_that_is_not_there(self):
+        from bench import render
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks / 'none'), BENCH_HOME=str(self.locks)):
+            for module in (pace, render):
+                with self.assertRaisesRegex(FileNotFoundError, 'BENCH_LOCKS names .*none, and there is no such folder'):
+                    with module.held('a job', need=0):
+                        self.fail('held')
+        self.assertFalse((self.locks / 'none').exists())
+        self.queue.rmdir()                                                          # a new lock folder has no queue yet
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks)), pace.held('a job', need=0):
+            self.assertTrue(self.lock.is_dir() and self.names())
+
+    def test_as_many_run_at_once_as_the_pc_says(self):
+        for module in ('pace', 'render'):
+            with self.subTest(module):
+                (self.locks / 'slots.txt').write_text('3\n')
+                code = self.CHILD.replace('import pace', f'import {module} as pace')
+                jobs = []
+                for lane in ('one', 'two', 'three', 'four'):
+                    jobs.append(self.start(lane, code))
+                    self.assertTrue(self.until(lambda: self.names(lane)))
+                    time.sleep(1.1)                                                 # a ticket's name counts in seconds
+                self.assertTrue(self.until(lambda: all('held\n' in j.said for j in jobs[:3])))
+                self.assertEqual(sorted(p.name for p in self.locks.glob('*.lock')), ['gpu.lock', 'gpu2.lock', 'gpu3.lock'])
+                self.assertTrue(self.until(lambda: ''.join(jobs[3].said).count('now: ') == 3))
+                self.assertNotIn('held\n', jobs[3].said)
+                jobs[1].kill()
+                jobs[1].wait()
+                if module == 'pace':                                                # the renderer's watcher does this itself
+                    lock = next(p for p in self.locks.glob('*.lock') if f'born {jobs[1].pid} ' in (p / 'owner.txt').read_text())
+                    shutil.rmtree(lock)
+                self.assertTrue(self.until(lambda: 'held\n' in jobs[3].said))
+                for j in jobs:
+                    j.kill()
+                    j.wait()
+                self.assertTrue(module == 'pace' or self.until(lambda: not list(self.locks.glob('*.lock')) and not self.names()))
+                for p in (*self.locks.glob('*.lock'), *self.queue.glob('*.txt')):
+                    shutil.rmtree(p) if p.is_dir() else p.unlink()
+
+    def test_how_many_slots(self):
+        for text, n, sound in ((None, 1, True), (b'3', 3, True), ('\ufeff2 since today'.encode(), 2, True), ('4\r\n'.encode('utf-16'), 4, True),
+                               (b'', 1, False), (b'many', 1, False), (b'0', 1, False), (b'99', 9, False), (b'\xff\xfe3', 1, False)):
+            if text is not None:
+                (self.locks / 'slots.txt').write_bytes(text)
+            self.assertEqual([p.name for p in pace.doors(self.locks)], ['gpu.lock', *(f'gpu{k}.lock' for k in range(2, n + 1))])
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks)), contextlib.redirect_stdout(out), pace.held('a job', need=0):
+                pass
+            self.assertEqual('begins with no number from 1 to 9' in out.getvalue(), not sound, text)
+
+    def wait_with(self, seconds, memory, *, locks=1, module=pace, lane='big', **named):
+        """A job that waits while `memory(seconds since it began)` GB are free; what it printed, and whether it got in."""
+        (self.locks / 'slots.txt').write_text(str(locks))
+        began, sleep, out, got = time.time(), time.sleep, io.StringIO(), []
+
+        def short_sleep(s):
+            if time.time() - began > seconds:
+                raise KeyboardInterrupt
+            sleep(min(s, .05))
+        self.tickets, take = 0, pace.take
+
+        def counted(*given):
+            self.tickets += 1
+            return take(*given)
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks), BENCH_LANE=lane, BENCH_HOME=str(self.locks)), \
+                mock.patch.object(module, 'available', lambda: memory(time.time() - began)), mock.patch.object(pace, 'SHORT_S', 1), \
+                mock.patch.object(pace, 'SAY_S', 0), mock.patch.object(pace.time, 'sleep', short_sleep), \
+                mock.patch.object(pace, 'take', counted), contextlib.redirect_stdout(out), \
+                contextlib.suppress(KeyboardInterrupt):
+            with module.held('a job', **{'need': 20} | named):
+                got.append(time.time() - began)
+        return out.getvalue(), got
+
+    def test_a_big_job_keeps_its_place_while_others_have_the_memory(self):
+        from bench import render
+        with mock.patch.object(render, '_guard'):
+            for module in (pace, render):
+                with self.subTest(module.__name__):
+                    lock = self.locks / 'gpu.lock'
+                    lock.mkdir()
+                    (lock / 'owner.txt').write_text('somebody a render\n')
+                    said, got = self.wait_with(3, lambda t: 5, locks=2, module=module)
+                    self.assertEqual(('To the back' in said, got, self.tickets), (False, [], 1), said)
+                    shutil.rmtree(lock)
+                    said, got = self.wait_with(3, lambda t: 5, locks=2, module=module)
+                    self.assertIn('5 GB of memory are free, 20 are needed. To the back of the queue', said)     # nobody runs: it blocks no one
+
+    def test_the_lock_of_a_dead_job_keeps_no_hungry_one_in_its_place(self):
+        lock = self.locks / 'gpu.lock'
+        lock.mkdir()
+        (lock / 'owner.txt').write_text(f'killed a render\nborn {self.dead()} 17.5\n')
+        said, got = self.wait_with(4, lambda t: 5, locks=2)
+        self.assertIn('To the back', said)                                     # else nobody behind it ever goes
+        self.assertIn('THAT PROGRAM IS GONE AND LEFT THE LOCK', said)
+
+    def test_a_job_behind_a_hungry_one_is_told_that_it_is_not_its_turn(self):
+        for k in (1, 2):
+            (self.queue / f'2000010{k}T000000Z-other-7.txt').write_text('other a render\n')
+        said, _ = self.wait_with(.5, lambda t: 30, locks=2)
+        self.assertIn('a lock is free, but only the oldest 2 tickets may run, and this is not one of them', said)
+        self.assertNotIn('GB of memory are free', said)
+
+    def test_the_place_is_kept_when_the_pc_goes_quiet_at_that_moment(self):
+        quiet, enter = self.locks / 'quiet.flag', pace.enter
+
+        over = threading.Timer(1, lambda: quiet.unlink())
+
+        def late(*given):
+            if not over.is_alive() and not over.finished.is_set():
+                quiet.touch()
+                over.start()
+            return enter(*given)
+        with mock.patch.object(pace, 'enter', late):
+            said, got = self.wait_with(6, lambda t: 30)
+        self.assertEqual((len(got), self.tickets, self.lock.exists()), (1, 1, False), said)
+
+    def test_a_shortage_that_is_over_is_forgotten(self):
+        lock = self.locks / 'gpu.lock'
+
+        def memory(t):                                                              # short, then another runs, then short again
+            if .5 < t < 2 and not lock.exists():
+                lock.mkdir()
+                (lock / 'owner.txt').write_text('somebody a render\n')
+            return 5 if t < 2.7 else 30
+        away = threading.Timer(2.1, lambda: shutil.rmtree(lock, ignore_errors=True))
+        away.start()
+        self.addCleanup(away.join)
+        said, got = self.wait_with(6, memory)
+        self.assertEqual(('To the back' in said, len(got), self.tickets), (False, 1, 1), said)
+
+    def test_what_a_waiter_says_of_the_locks(self):
+        lock = self.locks / 'gpu.lock'
+        lock.mkdir()
+        said, _ = self.wait_with(.5, lambda t: 30)
+        self.assertIn('gpu.lock is held, and nobody wrote who holds it', said)
+        self.assertNotIn('GB of memory are free', said)
+        (lock / 'owner.txt').write_text('somebody a render\n')
+        (self.locks / 'gpu3.lock').mkdir()                                          # there were three slots before
+        (self.locks / 'gpu3.lock/owner.txt').write_text('another a fold\n')
+        said, _ = self.wait_with(.5, lambda t: 30)
+        self.assertIn('now: somebody a render', said)
+        self.assertIn('now: another a fold', said)
+        shutil.rmtree(lock)
+        shutil.rmtree(self.locks / 'gpu3.lock')
+        (self.locks / 'quiet.flag').touch()
+        self.assertIn('this PC is kept quiet', self.wait_with(.5, lambda t: 30)[0])
+
+    def test_neither_goes_on_is_said_only_where_it_is_so(self):
+        (self.locks / 'slots.txt').write_text('2')
+        ours, other = self.locks / 'gpu.lock', self.locks / 'gpu2.lock'
+        for lock, text in ((ours, f'me outer\n{pace.born()}\n'), (other, 'a stranger a render\n')):
+            lock.mkdir()
+            (lock / 'owner.txt').write_text(text)
+        said, _ = self.wait_with(.5, lambda t: 30, locks=2)
+        self.assertIn('ANOTHER THREAD OF THIS PROGRAM HOLDS IT', said)
+        self.assertNotIn('neither ever goes on', said)                              # the stranger's lock comes free
+        (other / 'owner.txt').write_text(f'me too\n{pace.born()}\n')
+        self.assertIn('neither ever goes on', self.wait_with(.5, lambda t: 30, locks=2)[0])
+
+    def test_the_renderer_refuses_before_it_waits_and_says_why_a_lane_waits(self):
+        from bench import render
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks), BENCH_LANE='me'), mock.patch.object(render, '_guard'):
+            os.environ.pop('BENCH_HOME', None)
+            with self.assertRaisesRegex(render.Refused, 'BENCH_HOME is not set'), render.held('a job', need=0):
+                self.fail('held')                                                   # though the lock is free
+            os.environ['BENCH_HOME'] = str(self.locks / 'new')
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), render.held('a job', need=0):
+                self.assertTrue((self.locks / 'new').is_dir())
+            self.assertEqual(out.getvalue(), '')                                    # who need not wait is told nothing
+        for k in (1, 2):
+            (self.queue / f'2000010{k}T000000Z-big-7.txt').write_text('big a render\n')
+        (self.queue / '20000103T000000Z-not-big-7.txt').write_text('a lane of another name\n')
+        with mock.patch.object(render, '_guard'):
+            said, got = self.wait_with(1, lambda t: 30, module=render)
+        self.assertEqual((said.count('takes no ticket yet, for big has 2 there'), got, len(self.names('-big-'))), (1, [], 3), said)
+
+    def test_a_lane_with_a_slash_in_its_name(self):
+        self.assertEqual(len(self.wait_with(3, lambda t: 30, lane='impl/a lane')[1]), 1)
+
+    def test_the_toolbox_names_no_folder_of_one_pc(self):
+        root = Path(__file__).resolve().parents[1]
+        files = [p for top in ('scripts/bench', 'shelf') for p in (root / top).rglob('*')
+                 if p.suffix in ('.py', '.md', '.toml', '.txt', '.html')]
+        self.assertGreater(len(files), 20)
+        for p in files:
+            self.assertNotRegex(p.read_text('utf-8'), r'(?i)strehl-(scratch|work|out)\b|[a-z]:[\\/]+(users|dev|strehl)', p)
 
 
 if __name__ == '__main__':

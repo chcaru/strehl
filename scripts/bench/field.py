@@ -3,6 +3,7 @@ import cv2
 import numpy as np
 import tifffile
 
+from . import closed
 from . import photograph as ph
 from .help import call
 
@@ -43,7 +44,7 @@ def field(S, name, points=None, *, edge=6, joints=None):
     Changes:
         - an array handed out changes nothing. It never asks.
         - points round a part keep a mask under that name, a small file in BENCH_STORE. The same name again puts a
-          new one in its place, and there is no undo.
+          new one in its place, and there is no undo. A name that another author keeps is refused.
     Group: Take and give
     Asked as: array, raw numbers, depth, depth map, height, mask, outline, part, name a part, select, selection,
         measurement, numpy, own program, external program, use numbers elsewhere
@@ -73,7 +74,10 @@ def field(S, name, points=None, *, edge=6, joints=None):
     """
     masks = S.state.get('masks', {})
     if points is not None:
-        if name in ('master', 'depth', 'placement', 'picture') or name in ELSEWHERE:
+        if name in ELSEWHERE:
+            raise ValueError(f'{name!r} is a word that the bench keeps for itself, so no mask can have it: {ELSEWHERE[name]}. '
+                             f'Any other name will do: field(S, {"my " + name!r}, points).')
+        if name in ('master', 'depth', 'placement', 'picture'):
             raise NotImplementedError(f'{name} is handed out, and not yet taken back in. To try your own light on '
                                       'the picture: look(your_function, at=place).')
         return _mask(S, name, points, edge, joints)
@@ -135,11 +139,11 @@ def _mask(S, name, points, edge, joints):
         a = np.where(a < 1 / 512, 0, a)
     if not a.any():
         raise ValueError(f'the mask {name!r} is empty: are its points inside {W} x {H}?')
+    S.may_keep('masks', name)
     file = S.folder / 'masks' / f'{ph.digest(a.tobytes())}.npy'
     file.parent.mkdir(exist_ok=True)
-    np.save(file, np.rot90(a, -S.turn).astype(np.float32))
-    S.remember(masks=S.state.get('masks', {}) | {name: {
-        'file': f'masks/{file.name}', 'step': step, 'author': S.author, 'joints': joints}})
+    closed.keep(file, lambda f: np.save(f, np.rot90(a, -S.turn).astype(np.float32)))
+    S.remember(masks={name: {'file': f'masks/{file.name}', 'step': step, 'author': S.author, 'joints': joints}})
     return field(S, name)
 
 

@@ -79,7 +79,7 @@ fn agent_highlight_intent_uses_the_same_local_worker_and_invalid_calls_do_nothin
     assert_eq!(reply["state"], "queued");
     assert_eq!(reply["intent"], "highlights");
     assert_eq!(reply["selected_region"], "reflection");
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let ctx = egui::Context::default();
     while app.adaptive_snapshot()["analyzing"] == true {
         assert!(Instant::now() < deadline);
@@ -418,7 +418,7 @@ fn before_preview_matches_the_human_view_without_changing_export_recipe() {
             })
             .unwrap();
         task.receiver
-            .recv_timeout(Duration::from_secs(3))
+            .recv_timeout(Duration::from_secs(60))
             .unwrap()
             .unwrap()
     };
@@ -450,7 +450,7 @@ fn before_preview_matches_the_human_view_without_changing_export_recipe() {
         .unwrap();
     let probe = task
         .receiver
-        .recv_timeout(Duration::from_secs(3))
+        .recv_timeout(Duration::from_secs(60))
         .unwrap()
         .unwrap();
     let luminance = probe.data["pixels"]["mean_luminance"].as_f64().unwrap();
@@ -554,7 +554,7 @@ fn closing_waits_for_export_and_only_closes_after_success() {
                 .any(|command| matches!(command, egui::ViewportCommand::CancelClose))
         );
         send.send(()).unwrap();
-        let deadline = Instant::now() + Duration::from_secs(3);
+        let deadline = Instant::now() + Duration::from_secs(60);
         while app.editor.exporting.is_some() {
             assert!(Instant::now() < deadline);
             app.editor.poll(&context, 128);

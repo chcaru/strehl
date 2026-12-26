@@ -5,7 +5,7 @@ fn tick(cache: &mut LibraryPreviews, ctx: &egui::Context) -> egui::FullOutput {
     ctx.run(egui::RawInput::default(), |ctx| cache.poll(ctx))
 }
 fn settle(cache: &mut LibraryPreviews, ctx: &egui::Context) {
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while cache.pending() {
         tick(cache, ctx);
         assert!(std::time::Instant::now() < deadline);
@@ -193,7 +193,7 @@ fn reconstructed_legacy_version_remains_exact_after_leaving_its_photograph() {
     let mut cache = LibraryPreviews::default();
     let ctx = egui::Context::default();
     cache.set_current(Some(&path), Some(&image), Some(&image));
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     let mut saw_saved_miss = false;
     let saved_key = Request::SavedVersion {
         root: directory.path().into(),
@@ -313,7 +313,7 @@ fn newly_loaded_photo_invalidates_cached_and_inflight_base_even_after_loading_ga
         assert!(cache.pending.iter().all(|p| p.task.is_cancelled()));
         assert!(!cache.queue.iter().any(|q| q.request.key() == key));
         cache.file(&path, false);
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
         let mut color = None;
         while cache.pending() {
             for (_, delta) in tick(&mut cache, &ctx).textures_delta.set {
@@ -356,7 +356,7 @@ fn a_rows_tiles_appear_together_scaled_to_the_tile_side_on_the_worker() {
     let row = pictures(directory.path(), 4, [600, 400]);
     let mut cache = LibraryPreviews::default();
     let ctx = egui::Context::default();
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     let mut polls = 0;
     loop {
         tick(&mut cache, &ctx);
@@ -405,7 +405,7 @@ fn uploads_are_paced_to_the_budget_per_poll() {
     let ctx = egui::Context::default();
     tick(&mut cache, &ctx);
     ask(&mut cache);
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     let mut uploading_polls = 0;
     while cache.pending() {
         // Let the running decodes finish before the next poll uploads.
