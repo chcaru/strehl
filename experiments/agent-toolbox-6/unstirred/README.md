@@ -4,7 +4,7 @@
 a liquid: legs, eyes and bands wind up into marbled threads. The finger turns the other way, and the
 animal comes back whole, not a pit missing. Stir in two places and the second has to be undone first.
 Left alone for three seconds the page stirs itself into a small galaxy, holds, and takes it all back;
-a finger may cut in at any moment. A ruin that somebody leaves lies there for 45 seconds and then
+a finger may cut in at any moment. A ruin that somebody leaves lies there for 8 seconds and then
 finds its own way home, backwards through what was done. Two fingers, or the wheel, come closer.
 
 **How it is made.** `python make.py --master finished.tiff --outline outline.png --out folder` writes
