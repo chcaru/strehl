@@ -12,7 +12,8 @@ still to print large: from three metres an animal, from ten centimetres a life o
 so that lamp and shade count alike. Lumps, pits and tufts are taken out. Short strokes in 36 directions
 are joined into gently bent chains. Each chain is smoothed and walked again: a line must be brighter
 than BOTH its sides along its whole way. Marks that run beside others of the same direction count as
-surer. Seams, the rim, and lines that follow the sensor's rows are left out. `film.py` heals every mark
+surer. Seams, the rim, and lines that follow the sensor's rows are meant to be left out; on the rainbow
+beetle a piece of the wing seam near the tail still got in. `film.py` heals every mark
 from its sides for the clean sky, then gives each its own pixels back behind a short flare.
 
 **Captured and computed.** Every pixel of every mark is the photograph's own. One curve lifts all of
@@ -45,6 +46,10 @@ jewel beetle, 60 to 200 pixels long: of the clear ones 66 in 75 were found, of t
 Folds of the flanks get in and help to draw the outline. Many short broad marks are unsure. Fibres that
 lie on the shell get in; they touched it too. Tufts leave a few bristles. The healed sky is not clean
 where no mark was found.
+
+**What a reader said.** The sky is full of scratches from the first frame, so the first meteor is not
+noticed, and the last picture is thin at phone size. It would be better to begin with the marks alone and
+let the beetle light up under them. The number on the picture is too exact: about 2,000 would be honest.
 
 **What would make it better.** A second photograph with the lamp on another side: the two sets of marks
 together would be the whole life. A finder that also reads the depth could tell a groove from a ridge.

@@ -1,7 +1,7 @@
 # In nine places at once
 
 **What one sees.** One beetle on black. Its hairs begin to glow and throw fine fringes. It flares and
-melts into coloured glitter. The glitter gathers, and forty-nine of the same beetle stand there, woven
+melts into coloured glitter. Out of it, by a dissolve, come forty-nine of the same beetle, woven
 through each other. They melt. Twenty-five. They melt. Nine, each whole and clear of the others. They
 melt. One, and it is the photograph. The film closes on itself. The still is one instant, 2/7 of the
 period: the copies lie on each other and interfere, and some heads come out bright and some dark. No
@@ -54,6 +54,9 @@ animal cut off by the frame (the cut is copied too) and on a grey ground. Withou
 the largest bright thing.
 
 **What the capture must record:** the whole animal on true black. Depth and scale are not needed.
+
+**What a reader said:** the forty-nine and the twenty-five look like wallpaper, and each crowd comes by a
+dissolve in which both pictures show. From the first melting straight to the nine would be better.
 
 **What is weak:** at 25 and 49 each beetle is small on a phone. The video blurs the fastest glitter.
 Without a graphics card a film should take hours (an estimate, not run). **Better:** a page where the
