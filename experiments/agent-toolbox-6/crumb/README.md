@@ -1,13 +1,13 @@
 # Any crumb of it
 
-**What one sees.** A nearly black sheet of glass with dust on it, glinting a little. A finger is laid on
-it, and a coin of light falls on the dust. Over the glass stands the whole beetle, soft and grained
+**What one sees.** A nearly black sheet of glass with dust on it, glinting a little. A finger is laid
+on it, and a coin of light falls on the dust. Over the glass stands the whole beetle, soft and grained
 like frost. The finger moves to a far corner: the same whole beetle. The finger rests: the grain
 settles to silk, the coin opens, legs get hairs, the wing cases get pits, and in the end the glass is
 gone and the photograph is there on black. A tap breaks the plate. It parts into eleven pieces, and
-over each of them, large or small, hangs a whole beetle. A piece that is held comes forward: the
-smaller the piece, the softer its beetle. A piece that is tapped breaks again. Left alone, the glass
-mends. Untouched, the page does all this by itself.
+over each of them, large or small, hangs a whole beetle. A piece that is held comes forward and the
+others go dark: the smaller the piece, the softer its beetle. A piece that is tapped breaks again. Left
+alone, the glass mends. Untouched, the page does all this by itself.
 
 **How it is made.** `python make.py --master finished.tiff --out folder` writes one page. The picture is
 given a random phase at every pixel and transformed (Fourier); that is the plate, and its brightness is
@@ -27,13 +27,13 @@ computed; nobody made a plate. Set by taste: the light on the dust, the brightne
 real crumb gives a dimmer one), a slightly deeper tone over the pieces, the fall and the mending of
 the glass. The dust has the animal's mean colour, which is true of the sum, not drawn on.
 
-**The check, and its control** (author-run, in `made.json`; first number the green scarab, second the
-rainbow beetle; one plate of 1,024 x 1,024, the smallest coin, six places away from the middle).
-- Inside the body, the crumb's picture against the photograph, both blurred: likeness of 0.84 and 0.75
-  at the worst place. Control, a plate without the dust: 0.23 and 0.50 at its best place, and only 6
+**The check, and its control** (author-run, in `made.json`; first number the rainbow beetle, second
+the green scarab; one plate of 1,024 x 1,024, the smallest coin, six places away from the middle).
+- Inside the body, the crumb's picture against the photograph, both blurred: likeness of 0.75 and 0.84
+  at the worst place. Control, a plate without the dust: 0.50 and 0.23 at its best place, and only 6
   hundredths of the light gets through there, against 98 with dust.
 - 256 looks against the formula: 7 hundredths of grain left, both. Control, the formula for a coin 1.6
-  times as wide: 12 and 14.
+  times as wide: 14 and 12.
 - The page's own sum on the graphics card against numpy: 2 hundredths apart (green scarab only).
   Control, the same picture one grid step to the side: 6.
 - The whole plate gives the photograph back to 5 parts in a hundred million.

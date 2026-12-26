@@ -5,13 +5,13 @@ shows = "A finger lays a coin of light on dark dust and the whole beetle stands 
 leaves_as = "a page, one HTML file for a finger or a mouse; with film.py also a film of 22 s"
 station = "picture"
 licence = "MIT OR Apache-2.0"
-rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+rights = "The preview shows the owner's photograph of the rainbow beetle. The program is free, the picture is his."
 unsure = "Speed on a real phone is not measured. No number was set by hand for the second animal. film.py needs playwright, Edge and ffmpeg."
 
 [from]
 file = "experiments/agent-toolbox-6/README.md"
 author = "own agent"
-first = "the green scarab"
+first = "the rainbow beetle"
 
 [needs]
 files = ["master"]
@@ -21,9 +21,9 @@ helps = ["outline"]
 memory = "0.6 GB"
 
 [[ran]]
-subject = "the green scarab"
+subject = "the rainbow beetle"
 result = "carried"
 
 [[ran]]
-subject = "the rainbow beetle"
+subject = "the green scarab"
 result = "carried"

@@ -8,7 +8,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;touch-actio
 p{position:fixed;left:24px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
  font:400 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;transition:opacity 1.2s}
 #say{bottom:calc(46px + env(safe-area-inset-bottom));opacity:.86}
-#mark{bottom:calc(24px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.16em;opacity:.4}
+#mark{bottom:calc(24px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.16em;opacity:.43}
 img{position:fixed;inset:0;width:100%;height:100%;object-fit:contain}
 </style></head><body><canvas id="c"></canvas><p id="say">Hold anywhere. Tap to break it.</p>
 <p id="mark">/*MARK*/</p>
@@ -236,7 +236,7 @@ function draw(){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.
  const zoom=B?1-ZOOM*B.b:1,all=B?B.g:[{poly:plate(),mid:[0,0],d:[0,0],a:0,lit:0}];
  for(const s of all){const at=[...s.d,Math.sin(s.a),Math.cos(s.a)],v={at,mid:s.mid,zoom,scr};
   gl.disable(gl.BLEND);verts(s.poly.flat());
-  const flash=B&&s.born>=0?.056*s.lit*(.06+.94*Math.exp(-(B.t-s.born)*1.5)):0,low=B?(s==B.foc?1+1.4*B.f:1-.8*B.f):1;
+  const flash=B&&s.born>=0?.056*s.lit*(.06+.94*Math.exp(-(B.t-s.born)*1.5)):0,low=B?(s==B.foc?1+1.4*B.f:1-B.f):1;
   use('glass',{...g,open,...v,coin:B?0:L.on,own:flash*low,dim:(1-open*L.on)*(1-.45*L.on)*low});gl.drawArrays(gl.TRIANGLE_FAN,0,s.poly.length);
   verts(rim(s.poly,1.1*DP/S));use('line',{...v,k:(B?mix(.2,.4,B.b)+.5*Math.exp(-(B.t-B.hit)*5)*(B.back<0?1:0):.2*(1-open*L.on))*low});gl.drawArrays(gl.TRIANGLES,0,s.poly.length*6)}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
@@ -246,7 +246,7 @@ function draw(){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.
   const f=s==B.foc?ez(B.f):0,a=s.a,c=Math.cos(a),n=Math.sin(a),d=[s.ctr[0]-s.mid[0],s.ctr[1]-s.mid[1]];
   const m=[(d[0]*c-d[1]*n+s.mid[0]+s.d[0])*zoom,(d[0]*n+d[1]*c+s.mid[1]+s.d[1])*zoom],k=mix(s.fit*zoom,pose.k,f);
   use('small',{mid:[mix(m[0],pose.mid[0],f),mix(m[1],pose.mid[1],f)],size:[NX*k,NY*k],scr,rot:[Math.cos(a*(1-f)),Math.sin(a*(1-f))],s:s.o.t[0],
-   w:.9*Math.exp(-(B.t-s.born)*1.3)+.06,k:s.lit*.88*(s==B.foc?1:1-.93*B.f)});gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
+   w:.9*Math.exp(-(B.t-s.born)*1.3)+.06,k:s.lit*.88*(s==B.foc?1:1-B.f)});gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}
 // ---- a finger
 const at=e=>[(e.clientX*DP-W/2)/S,(e.clientY*DP-H/2)/S];
 function down(x,y){hush();hand={x,y,x0:x,y0:y,t:0,r:CRUMB,v:0,rest:0,new:1,piece:null};
