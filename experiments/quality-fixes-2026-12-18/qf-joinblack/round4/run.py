@@ -1,6 +1,6 @@
 """Runs a script of `qf-glintrule` on round 4's arms.
     python -B run.py arms [subject ...]     every arm by the new program on the card, `bounded` and `room` on the processor too; off and `on` against the older program's arrays (must be 0), and must-differ
-    python -B run.py develop|table|veils|lost <subject>"""
+    python -B run.py develop|table|veils|lost|noise3 <subject>"""
 import os
 import pathlib
 import sys
@@ -12,11 +12,12 @@ from fin import *                                                               
 what, *args = sys.argv[1:] if pathlib.Path(sys.argv[0]).name == 'run.py' else ['']
 edits = {
     'places.py': [("TONES = {'as developed': 0., 'dark': -2.5, 'bright': 2.}", "TONES = {'as developed': 0.}")],
-    'veils.py': [("RULES = ('rule', 'rule, guard', 'rule, no layer')", "RULES = tuple(a for a in NAMES if a != 'today')"), ("SHOWN = ('today', 'today, guard', *RULES, REF)", "SHOWN = ('today', *RULES, REF)"),
+    'veils.py': [("RULES = ('rule', 'rule, guard', 'rule, no layer')", "RULES = ('bounded', 'bounded, no layer', 'room')"), ("SHOWN = ('today', 'today, guard', *RULES, REF)", "SHOWN = tuple(NAMES) + (REF,)"),
                  ("                n['veils taken away'] += 1\n", "                n['veils taken away'] += 1\n                gone.append((x + X0, y + Y0, size, {b: '%+.0f' % u for b, u in over.items()}))\n"),
                  ("        worst[a], wrong = [], []\n", "        worst[a], wrong, gone = [], [], []\n"),
                  ("        if judged:\n", "        for p in gone:\n            print('   veil taken away at %d,%d, %d px; lighter than the sharp plane: %s' % p)\n        if judged:\n"),
                  ("exec(open(__import__('pathlib').Path(__file__).with_name('places.py'), encoding='utf-8').read()", "exec(edited('places.py')")],
+    'noise3.py': [("((('today', 'rule', 'rule, no layer'), 1.), (('today, twice the noise',), 2.))", "((('today', 'rule', 'bounded', 'bounded, no layer', 'room'), 1.),)")],
     'table.py': [], 'shots.py': [], 'lost.py': [("('today', 'today, guard', 'rule', 'rule, guard', 'rule, no layer')", "tuple(NAMES)"), ("('rule', 'rule, guard')", "('rule', 'bounded')")]}
 
 

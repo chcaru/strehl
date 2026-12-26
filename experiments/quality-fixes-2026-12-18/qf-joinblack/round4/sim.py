@@ -73,6 +73,9 @@ def gains(beta):
     return list(beta) + _V[len(beta):]
 
 
+FREE = {}
+
+
 class Fields:
     """What a rule may read at one size: e the detail's energy, own the plane's own noise there, more what a shorter exposure adds, beta."""
 
@@ -109,6 +112,15 @@ def even(f, k, n, s):
     part = f.more / (f.own + f.more)
     o = (1 - part) * f.own + part * np.maximum(smooth(f.own), f.own)
     return (2 * n if k else 0) + np.maximum(f.e - TIMES * f.beta * f.more, 0) / (f.beta * o)
+
+
+def finest(t):
+    """The first idea with the finest size alone (the review of `qf-glintrule`): a filled sample keeps today's noise from size 1 on, but for the share of its place where the finest detail is over t times its true noise."""
+    def go(f, k, n, s):
+        s['g'] = (f.e > t * f.beta * (f.own + f.more)).astype('f4') if k == 0 else down(s['g'])
+        full = lambda g: np.maximum(f.e - g * TIMES * f.beta * f.more, 0) / (f.beta * (f.own + (1 - g) * f.more))
+        return full(1) if k == 0 else 2 * n + full(s['g'])
+    return go
 
 
 def room(go, times, start=2, stop=BANDS):
@@ -182,6 +194,8 @@ def fold(name, arms, picture=True, look=None):
                     b = blend(u, h['thresholds'][k], fr)
                     y = b * y + (1 - b) * mean
                 x = y if x is None else cv2.pyrUp(x, dstsize=y.shape[::-1]) + y
+            if c == len(t[0]['num']) // 2:
+                FREE[a] = x - lo[c]                                               # green before the hull, over the least of the planes
             planes_.append(np.clip(x, lo[c], hi[c]).astype('f4'))
         out[a] = np.stack(planes_, -1), [u['won'] for u in t]
     return out

@@ -915,15 +915,15 @@ source = "experiments/quality-fixes-2026-12-18/reviews/qf-pitdiscs.md, round 4"
 record = "experiments/quality-fixes-2026-12-18/qf-pitfit.md"
 
 [STREHL_PYRAMID_ONE_EXPOSURE]
-what = "Holds every plane's detail against the long exposure's noise: a glint's core comes from the plane where it is sharp, and keeps its top. What the shorter exposure adds to the noise is taken off that detail 6 times over, at every size: flat clipped light stays an average, and texture there that is fainter than about twice that noise is lost. The light round a glint changes too, out to about 64 px: there is less glow. The blur of a bright area can be laid into a dark gap beside it, a veil that no sharp plane shows: seen at nine places of the dragonfly, up to 60 px wide, with and without the glint layer. Worse than off where the shorter exposure is twice as noisy as the camera's noise model says."
+what = "`on` holds every plane's detail against the long exposure's noise: a glint's core comes from the plane where it is sharp, and keeps its top. What the shorter exposure adds to the noise is taken off that detail 6 times over, at every size: flat clipped light stays an average, and texture there that is fainter than about twice that noise is lost. The light round a glint changes too, out to about 64 px: there is less glow. The blur of a bright area can be laid into a dark gap beside it, a veil that no sharp plane shows: seen at nine places of the dragonfly, up to 60 px wide, with and without the glint layer. Worse than off where the shorter exposure is twice as noisy as the camera's noise model says. `bounded` is this with two mends: strong planes no longer tie and are averaged, and in light filled from the shorter exposure a size counts at most twice what the finer sizes of the same plane show. Those nine veils go, one more that `on` lays too stays, across a dark seam; a purple patch and a beetle's turquoise haze go. It costs: of fifteen veils of today's merge that `on` takes away on the dragonfly eight come partly back, a few glints more are dim without the glint layer, and fine lines beside bright light stay lost, as with `on`. `room` is the first of the two mends alone, without the rule: it changes hardly a pixel of three stacks, and cures nothing."
 stage = "merge"
-values = ["off", "on"]
+values = ["off", "on", "bounded", "room"]
 default = "off"
 rung = "not-cleared"
 timed = false
 owed = ["rule 51 timings", "a whole render of a real stack looked at", "a subject that nothing was tuned on", "a review of the work", "the owner's look"]
 source = "experiments/quality-fixes-2026-12-18/qf-joinblack.md, round 2"
-record = "experiments/quality-fixes-2026-12-18/qf-joinblack.md"
+record = "experiments/quality-fixes-2026-12-18/qf-joinblack/round4/README.md"
 
 [STREHL_PYRAMID_ENSEMBLE]
 what = "Averages where no plane of the stack shows a signal."

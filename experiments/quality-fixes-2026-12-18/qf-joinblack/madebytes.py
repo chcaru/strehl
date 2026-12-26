@@ -29,7 +29,7 @@ def render(program, stack, fold, switches={}):
         both = [pathlib.Path(d, n).read_bytes() for n in ('photo.tiff', 'master.tiff')]
         both[0] = both[0].replace(build, b'')                                      # the picture carries the program's own name
         import tifffile
-        return [hashlib.sha256(b).hexdigest()[:16] for b in both], tifffile.imread(d + '/master.tiff').astype(np.float64), card[:1]
+        return [hashlib.sha256(b).hexdigest()[:16] for b in both], tifffile.imread(d + '/master.tiff').astype(np.float64), card[:1], tifffile.imread(d + '/photo.tiff')
 
 
 bad = 0
@@ -42,8 +42,9 @@ for stack in map(pathlib.Path, stacks):
             words = 'differs from unset at %d values' % (b[1] != light[fold, 'unset']).sum()
             if arm in ('unset', 'long', 'one exposure', 'colour and one exposure'):
                 a = render(old, stack, fold, switches)
-                bad += a[0] != b[0]
-                words += '; the older program\'s bytes: ' + ('EQUAL' if a[0] == b[0] else 'DIFFERENT')
+                apart = (a[1] != b[1]).sum(), (a[3] != b[3]).sum()
+                bad += any(apart)
+                words += '; the older program\'s bytes: ' + ('EQUAL' if a[0] == b[0] else 'DIFFERENT') + '; values that differ, the light %d, the picture %d' % apart
             print(stack.name, 'fold', fold, arm, *b[0], words, b[2], flush=True)
     for arm in ARMS:
         d = abs(light['off', arm] - light['auto', arm])

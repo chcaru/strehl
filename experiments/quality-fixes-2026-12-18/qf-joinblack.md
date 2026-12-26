@@ -416,3 +416,7 @@ With the switches unset, or at `long`, the program writes the bytes of the one b
 
 - The dragonfly's planes were joined with `colour` before the message came that asked for the rule alone first. Two of them passed 8.5 GB, were stopped and ran once more, by the written limits.
 - A run with the wrong shell held the card's lock for seconds, and `arms.py same` once held it with only a comparison running.
+
+## Round 4: the veils
+
+Two new values of `STREHL_PYRAMID_ONE_EXPOSURE`, `bounded` and `room`. `bounded` cures the nine veils, the purple patch at 2392,4741 and the beetle's haze at 5062,3605. It misses four of the lines fixed before it (V, V2, L, G), so it is no default. The record is [qf-joinblack/round4/README.md](qf-joinblack/round4/README.md).
