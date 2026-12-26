@@ -99,13 +99,14 @@ look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
 the card or many cores.
 
-**The lock is yours to take.** No call about a window takes a lock. `look`, `develop` and `offer` take
-it for a whole picture, if `BENCH_LOCKS` is set, and inside your own hold, in the same thread, they do
-not wait for it again. A program that you start inside a hold does wait, for you: let it take none. Nor
-wait inside a hold for threads of your own that hold too: neither ever goes on. On a shared machine,
-where `BENCH_LOCKS` names the lock's folder, put every call that folds into `render.held`, which writes
-the ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`, and a `window`
-that is not kept yet. Put several folds into one hold, and you wait once:
+**The lock is yours to take.** No call about a window takes a lock. Where `BENCH_LOCKS` is set, `look`,
+`develop`, `offer`, `ask` and `field` wait for one by themselves when they make a file or a whole of a
+photograph of more than 8 million pixels, and inside your own hold, in the same thread, they do not wait
+again. Start no program inside a hold that takes one too, and wait there for no thread of your own that
+does. Where no other lock is free it waits for you, and if you wait for it, neither ever goes on. On a
+shared machine, where `BENCH_LOCKS` names the lock's folder, put every call that folds into
+`render.held`, which writes the ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or
+`clamped_to`, and a `window` that is not kept yet. Put several folds into one hold, and you wait once:
 
 ```python
 from bench import render

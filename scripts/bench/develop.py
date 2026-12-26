@@ -61,8 +61,8 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         name (a word): keeps the picture under it, for look, offer and the next session.
         out (a new file): .tiff and .png with 16 bits, .jpg with 8, .avif with 10. Cut by S.frame.
         layers (True or False): False leaves out the layers that a photograph's history has.
-        version (a kept name): that picture, instead of settings; with out= its file, also of one that a function made. 'plain' is the one without any change of yours, and
-            'theirs' the file of its person, if stacks.json names one.
+        version (a kept name): that picture, instead of settings; with out= its file, also of one that a function made.
+            'plain' is the one without any change of yours, and 'theirs' the file of its person, if stacks.json names one.
         like (a photograph): whose settings a function goes through. Without it the one opened last.
         size (pixels): the long edge of the file. Without it full size; larger than that it never gets.
         hdr (True or False): an .avif for a bright screen.
@@ -88,9 +88,11 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     Costs:
         - nothing before somebody looks. With a function, name= makes the whole at once.
         - a file is one full develop. The first time for these settings a short run goes before it, and one or two
-          full ones follow, to see how bright it came out and what the ground key took. They are kept: 0.4 GB each for 60 million pixels. The
-          bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest without a name.
-        - where BENCH_LOCKS is set a file or a whole waits its turn for the card by itself: see the page `queue`.
+          full ones follow, to see how bright it came out and what the ground key took. They are kept: 0.4 GB each for
+          60 million pixels. The bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest
+          without a name.
+        - where BENCH_LOCKS is set, a file or a whole of a photograph of more than 8 million pixels waits its turn for
+          the card by itself: see the page `queue`.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
         A sheet in millimetres is compose's; size= takes pixels.
     Not yet:
@@ -786,9 +788,12 @@ class Kept(Finished):
         return Picture.finished(self)
 
     def _stands(self):
-        if self.turned != self.S.turn or (self.wide, self.high) != tuple(self.S.size):
+        if self.turned != self.S.turn:
             raise ValueError(f'{self.name} was kept while the photograph stood another way up, S.turn = {self.turned}, and now it is '
                              f'{self.S.turn}. Turn it back for this file, or make the picture anew')
+        if (self.wide, self.high) != tuple(self.S.size):
+            raise ValueError(f'{self.name} is {self.wide} x {self.high} pixels, and the photograph is {self.S.size[0]} x {self.S.size[1]}: '
+                             'it was made of a master of another size. Choose that master again, or make the picture anew')
 
     def _known(self):
         return True

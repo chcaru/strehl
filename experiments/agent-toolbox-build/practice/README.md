@@ -92,6 +92,8 @@ after. Of twelve searches after their diaries 5 led to the right page before, an
 - The toolbox names no folder of one PC any more. `render.held` had one written in for the lock. Now
   `BENCH_LOCKS` alone names the lock's folder, for all calls. Without it no lock is taken, and
   `render.held` says so. A PC that carries several jobs at once writes how many into `slots.txt` there.
+- One test waited three seconds for a program to start, and failed on a busy PC. It waits for the event
+  now, and still fails where a lock is given back that is no longer one's own.
 
 ## What the reader said
 
@@ -103,8 +105,15 @@ faults. The worst: a blurred plane that one names in `lost` also read "the merge
 which is older: a changed picture's scratch copy is gone if `tmp` is deleted while the session
 lives. The page `disk` now says when `tmp` may go. The same reader read them once more, with the two
 mends that came from practitioner 4 (rows 14 and 15) and this record, and named 18 points more. All
-were taken, and nobody has read those last words again. What needs the engine is tested by the
-author only.
+were taken.
+
+A second agent who wrote nothing then read every sentence that had changed since, the pages `queue`
+and `disk` whole, and the code of the queue, which it tried with some thousand holds. No two jobs
+met in one slot. It named eleven faults of the code and fourteen of the words. The worst: where
+several jobs may run, a big job lost its place again and again to small ones. All were taken but two
+of form. Three jobs that start in the same second still count the same free memory; the page says so.
+The renderer and `look` now go one way to a lock, so that they cannot differ. What needs the engine
+is tested by the author only.
 
 ## What is open
 
@@ -118,7 +127,7 @@ author only.
   lane works on it.
 - **`BENCH_SHELF` does not stand in `AGENTS.md`.** The first screen and the README of the bench name it
   now. A session that reads neither does not find a tool that an earlier one put there.
-- **Older scripts name folders of one PC as their defaults:** `gallery.ps1`, `gallery-ab.ps1`,
+- **Older scripts name folders of one PC, most as their defaults:** `check-defaults.py`, `gallery.ps1`, `gallery-ab.ps1`,
   `finalpass.ps1`, `render_all.ps1`, `render_table.ps1`, `trend.py`, `hotpixels.py`, `halo_rank.py`,
   `crop_set.py`, `check-potency.py` and `measure-refusal-flags.ps1`. They are no part of the toolbox.
 - **`t.used`** counts light far above white, which nobody sees: it said "4.5 % moved" of a tool that
