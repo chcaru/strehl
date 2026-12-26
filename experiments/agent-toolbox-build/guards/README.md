@@ -34,24 +34,26 @@ Two questions of the brief, answered:
   the scratch folder. And the history's program was started with the caller's own environment.
 - **Could a call write or delete outside `BENCH_STORE`?** Yes: see holes 1 to 5, and 17.
 
-MEASURED with the real engine on the made stack: two fills, an export and the examples of thirteen pages.
-Afterwards all 67 files of the shots had the same bytes and the same time of change, and the caller's
-`LOCALAPPDATA` was empty. Both fills came back with one folder and each with its own place in it. That two
-folders stay apart was shown with the made-up engine alone.
+MEASURED with the real engine on the made stack: two fills, an export and the examples of thirteen
+pages. Afterwards all 67 files of the shots had the same bytes and the same time of change, and the
+caller's `LOCALAPPDATA` was empty. Both fills came back with one folder and each with its own place
+in it. That two folders stay apart was shown with the made-up engine alone.
 
 The older suites with the engine, in parts, because a whole run was not wanted while others waited:
 
 - `test-help.py`: the tests of the changed pages only. They pass.
-- `test-bench-m1.py`: the four classes that need the engine pass, each in a process of its own under a limit
-  of 2.5 GB. In one process under that limit two tests ran out of memory.
+- `test-bench-m1.py`: the four classes that need the engine pass, each in a process of its own under
+  a limit of 2.5 GB. In one process under that limit two tests ran out of memory.
 - `test-bench-finish.py`: passes, one test skipped.
-- `test-bench-p1.py`: 47 of 48 pass. `test_a_lock_that_is_no_longer_ones_own_is_left_alone` gives another
-  program three seconds to start, and the PC was at full load. Alone, in turns, five times each, it failed
-  once on the old bench and twice on this one. That is too few to say that the rate is the same. The code
-  of the lock was not changed.
+- `test-bench-p1.py`: 47 of 48 pass. `test_a_lock_that_is_no_longer_ones_own_is_left_alone` does
+  not: it gives another program three seconds to start and take the lock, and the PC was at full
+  load. Run alone it failed 5 times of 10 here and once of 7 on the old bench. So the start itself
+  was timed, 12 times each, in turns: median 2.4 s here and 2.4 s before with `pace`, 3.4 s and 3.5
+  s with `render`. This change does not slow it; the three seconds are too few on a busy PC. The
+  code of the lock was not changed.
 
-These runs found a fault of this lane, now mended: `Row.read` no longer said that a page of the first form
-does not tell whether he painted.
+These runs found a fault of this lane, now mended: `Row.read` no longer said that a page of the
+first form does not tell whether he painted.
 
 ## The holes, each with its test
 
@@ -79,14 +81,16 @@ The worst first. "Test" is the method in `scripts/test-bench-guards.py`, without
 
 ## What changes for a caller
 
-- **A tool that lies on somebody's own shelf from before this change stops running** until its file is
-  put again. The refusal says how. One test of `test-shelf.py` laid such a folder by hand and expected
-  it to run: it now expects the refusal first. Everybody's shelf is as it was.
-- **No page and no picture goes into a folder where a shot lies, and a kept name belongs to who signed it.**
-  `test-bench-m1.py` did both: its pages have a folder of their own now, and its classes sign with one name.
+- **A tool that lies on somebody's own shelf from before this change stops running** until its file
+  is put again. The refusal says how. One test of `test-shelf.py` laid such a folder by hand and
+  expected it to run: it now expects the refusal first. Everybody's shelf is as it was.
+- **No page and no picture goes into a folder where a shot lies, and a kept name belongs to who
+  signed it.** `test-bench-m1.py` did both: its pages have a folder of their own now, and its
+  classes sign with one name.
 - The made stack is written anew once, for its folder is named by a hash of `made.py`, and that file
   changed. Windows of the old one stay where they are.
-- Beside `state.json` and `choice.json` lies an empty `.lock` file. It holds nothing and may be deleted.
+- Beside `state.json` and `choice.json` lies an empty `.lock` file. It holds nothing and may be
+  deleted.
 - A program ended by force during an export leaves a folder `.part-...` beside the place.
 
 ## What is still open
