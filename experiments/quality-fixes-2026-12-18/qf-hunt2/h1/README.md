@@ -27,8 +27,8 @@ Limits D 8 and F 8 unless said.
 | Lower limits (D 5, F 5, lightness .15), places | 45 | 153 | 59 |
 | Clean control at the lower limits, places | not run | 33 | 0 |
 
-The middle F over the odd px is 0.11, 0.06 and 0.39 in the merges and 0.14 or less in the clean controls. So
-the table that turns a shot into the master's colours costs little.
+The middle F over the odd px is 0.11, 0.06 and 0.39 in the merges and 0.14 or less in the clean controls.
+So the table that turns a shot into the master's colours costs little.
 
 At the lower limits the beetle and the scarab are judged at the light of the chosen picture. So the
 measure is blind to green on green animals and to single px.
@@ -38,7 +38,7 @@ measure is blind to green on green animals and to single px.
 | List | Fault | The animal's own | Cannot tell |
 | --- | --- | --- | --- |
 | Dragonfly window, F 4, twenty worst | 16 | 0 | 4 |
-| Beetle window, lower limits, red, twenty worst | 16 (9 of them also as chosen) | 2 | 2 |
+| Beetle window, lower limits, red, twenty worst | 14 to 16 (7 to 9 of them also as chosen) | 2 | 2 to 4 |
 | Beetle window, F 4, all four that lie inside | 0 | 0 | 4 |
 | Scarab window, F 3, all six that lie inside | 2 | 2 | 2 |
 | Beetle as chosen, cut-outs, twenty worst | 18 | 0 | 2 |
@@ -63,7 +63,11 @@ D alone says nothing of false or true on these animals. Its lists for whole mast
   dragonfly's false red px the merge has 5.1 times the least red of all planes, and 1.00 times the least
   green and the least blue (middle). 72 % and 66 % of them lie within 5 % of that floor, against 16 % of
   any px as light. Against the sharp shot the merge keeps 0.54 of red, 0.19 of green and 0.23 of blue.
-  The beetle's: 48 % and 23 % on the floor, 0.78, 0.41 and 0.53.
+  True red px of the dragonfly lie there in 18 % and 17 %.
+- **On the beetle the cause is shown for green only.** Green lies on the floor in 48 % of the false red px,
+  against 29 % of any px as light. Blue does not: 23 % against 27 %. Against the sharp shot the merge keeps
+  0.78 of red, 0.41 of green and 0.53 of blue. So blue is lost there too, but the floor does not explain it.
+  The first text of this file gave 48 % and 23 % without the figures to hold them against.
 - **The stage: the fold and its clamp to the range of the shots.** It is there without the glint layer:
   69 one-coloured red points in the window with it and without. ARGUED: the cyan glow of other planes
   pulls green and blue under the true value, the clamp stops them at the least plane, and red has no
@@ -72,7 +76,7 @@ D alone says nothing of false or true on these animals. Its lists for whole mast
   for it needs a fold: the same window with the clamp off.
 - **The new merge rule does not cure it** on the dragonfly: 46 places of false red against 43 today.
 - **How wide.** Dragonfly window: 512 false px of 6.96 million lit ones, 0.006 to 0.007 % after the hit
-  rate. Beetle window: 1,207 of 5.25 million, 0.008 to 0.018 %. Small in area, but it sits on hairs and
+  rate. Beetle window: 1,207 of 5.25 million, 0.007 to 0.018 %. Small in area, but it sits on hairs and
   at glints. Points in red alone: 69 in the merge of the dragonfly's window, 13 in its sharp shots; 181
   in the whole picture. The other three: 2, 3, 8.
 - **Nearest records.** Q51 (five red dots beside the glow, unverified: this answers what such dots can
