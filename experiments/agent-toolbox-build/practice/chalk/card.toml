@@ -1,0 +1,15 @@
+answers = "White dust and pale crumbs on dark legs and skin, that make the animal look dirty or chalky."
+also = ["dusty", "dirty", "white specks", "dirt", "plaster", "grey pits"]
+kind = "tool"
+form = "python"
+station = "picture"
+takes = "linear light, before the curve"
+gives = "the same light, with grey crumbs lowered towards the skin beside them"
+unsure = "It cannot tell dust from a pale hair, an eye or a grey part: give it a mask."
+fails_on = "made, harm(): a pale eye or a thick white hair goes down like a crumb"
+licence = "MIT OR Apache-2.0"
+
+[from]
+main = "chalk"
+author = "practitioner-3"
+hash = "2bbe4a9c572694a9"

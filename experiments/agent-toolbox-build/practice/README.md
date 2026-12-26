@@ -1,0 +1,111 @@
+# The toolbox in practice: five first uses
+
+*Five agents got the paragraph of `AGENTS.md` that opens the toolbox, one task each in an owner's words
+([tasks.md](tasks.md)), kept windows and finished masters, and nothing else: no hint which call to use.
+Each kept a diary. This page ranks what they met and says what was mended. All of it is author-run, but
+for the reading of the changed pages.*
+
+**In short.** Each found the right calls within minutes, mostly by the owner's own words, and each
+came to an answer that its evidence bears. What cost them most was not a wrong page. It was a door
+that no page showed: how to open a window that is kept already. After that came three answers that
+were true and sent one the wrong way.
+
+## The tasks
+
+Minutes are since the start, as each agent wrote them. Most of the waiting was for the graphics card,
+which some twenty other jobs wanted too. They are no timings.
+
+| Task | Done | First right result | Picture |
+| --- | --- | --- | --- |
+| [1](diary-1.md): a torn gold glint, why, and mend it | yes | why at 5, mended at 16, finished at 38 | [before, after](result-1.jpg) |
+| [2](diary-2.md): where the dragonfly loses most, at three places | yes | where at 16, why at 39 | [shots, picture, cure](result-2.jpg) |
+| [3](diary-3.md): pale metal, and one small tool of its own | yes | tool put and found at 4, fault known at 38, cure seen at 81 | [as it is, two tools](result-3.jpg) |
+| [4](diary-4.md): three versions, one darker, all taken back | yes | a page at 45 that was far too dark; a right one at 87; all taken back at 112 | [A, B, B darker](result-4.jpg) |
+| [5](diary-5.md): which master, may the capture begin, what may go | yes | how made at 2, which at 11, disk at 21, capture at 37 | [four masters, one shot](result-5.jpg) |
+
+What the owner would have from it:
+
+- **The torn glint can be made whole from the shots.** Plane 140 holds the gold drop. The merge has a
+  hole there, filled with the darkest plane. The mean of planes 139 to 141, laid in with a soft mask,
+  brings it back, and nothing is drawn.
+- **The dragonfly need not be shot again** for the three places. One cause at all three: beside
+  something very bright the sum falls too low, and the last clamp lifts it to the darkest plane. With
+  the haze rule 105 weak cells of 1,770 become 27, for slightly more stray light (0.69 to 0.82 %).
+- **The scarab's metal does not go pale.** The grey, matt floors of the pits do. The tool on the shelf
+  for pale metal does nothing there. The agent's own tool of 16 lines, [chalk](chalk/chalk.py), takes
+  the floors down by 2 to 3 stops and leaves the metal. Nobody has judged it yet.
+- **Of the four dragonfly masters `both` is the one to work on**, but at two places `off` keeps a ridge
+  and a hair that the glint layer flattens.
+
+Tasks 1 and 2 met the same fault by different ways. It is known: `qf-pitdiscs.md` in
+`experiments/quality-fixes-2026-12-18`. These are two more animals, or places, to try its cure on.
+
+## What they met, the worst first
+
+*Misleads: a true or false sentence that sends one wrong. Silent: nothing says it.*
+
+| | What | Who | Kind | Now |
+| --- | --- | --- | --- | --- |
+| 1 | No page says how to open a kept window by its folder. Three to five searches each, then the source | 1, 2, 3 | silent | mended: `window(folder)` |
+| 2 | `lost` said "IN BOTH ... a new light" over bare skin, for a glint beside it had the most detail | 2 | misleads | mended: words, and `plane=` |
+| 3 | Three versions came out nearly black, and no line of `offer` or `develop` said so | 4 | silent | mended: a line on each picture |
+| 4 | `peek` missed a dark foot, and asked three times about ends "0.1 stops off the ground" that are plain to see | 5 | wrong | its page says so; the call is as it was |
+| 5 | `renders`: a tie went to the newer file unsaid; "Nobody says whether that was cleared", though the list of switches does | 5 | misleads | mended |
+| 6 | No page says what of the toolbox's files may be deleted | 5 | silent | mended: page `disk` |
+| 7 | Which calls wait for the card, and which start the engine without waiting | all | silent | mended: page `queue` |
+| 8 | "torn glint" led nowhere; `texture` as a search of a whole window stood on no page | 1, 2 | silent | mended: words, and both pages |
+| 9 | `field(S, 'body', points)`: "body is handed out", which it is not | 3 | wrong | mended |
+| 10 | `put` of a function left its `small()` and `harm()` behind without a word | 3 | misleads | mended: it says so |
+| 11 | `replay`, `by_size`: memory "at size 800", though it follows what the window kept | 1, 2 | misleads | mended |
+| 12 | `ask` wants a photograph with a master, and takes one question | 5 | missing | its pages and the refusal say so |
+| 13 | `undo`, `keep` and the history are written in `history.py`, and no page leads there | 4 | missing | open, see below |
+| 14 | `develop(S, version=..., out=...)` refused a picture that a function had made: "is a file already" | 4 | wrong | mended |
+| 15 | A deleted question gave its number to the next one, so an old page could answer the new question | 4 | wrong | mended |
+| 16 | A hit on `pure` did not say that it leaves grey alone | 3 | silent | mended on its card |
+
+## What was mended
+
+On the branch `impl/tb-practice`, in `scripts/bench`, no code of the engine. Each test below failed on
+the code before and passes after, but for the search words.
+
+- `window(folder of a kept window)` opens it. It reads, writes nothing there, needs no shot, and refuses
+  what it cannot do.
+- `lost(..., plane=)` reckons from the plane that you name. On the dragonfly it turns the wrong "IN
+  BOTH" at 3144, 3436 into "IN THE SHOTS ONLY", with 0.24 of the detail kept (MEASURED).
+- `develop`, `look` at a whole and `offer` say how bright the animal came out: "half of it at 2 of
+  255 or darker". Under 5 they say that this is as good as black. That figure is a choice (ARGUED).
+- `renders` reads the list of switches and tells how it breaks a tie.
+- `field`, `put` and `stack` refuse, or warn, with a way on.
+- A picture that a function made and that was kept under a name is written to a file by that name.
+- The number of a question is never given out twice.
+- Two pages, `python scripts/bench queue` and `python scripts/bench disk`. The first screen is as
+  long as it was, 45 lines.
+
+## What the reader said
+
+An agent who wrote nothing read each changed page against the code and ran what needs no engine. It
+called the pages of `texture`, `by_size`, `why`, `undo`, `help`, `field`, `put` and the guards true. On
+the others it found some twenty sentences that were not so, or so only sometimes, and nine faults. The
+worst: a blurred plane that one names in `lost` also read "the merge lost it", and `how_bright` counted
+the ground as the animal where no ground was found. All were mended but one, which is older: a changed
+picture's scratch copy is gone if `tmp` is deleted while the session lives. The page `disk` now says
+when `tmp` may go. Nobody has read the pages again after that round, nor the two mends that came from
+practitioner 4 at the end (rows 14 and 15).
+
+## What is open
+
+- **Several questions on one page, before there is a master.** Practitioner 5 wrote the page by hand.
+- **Many planes beside the merge.** Practitioners 1, 2 and 5 wrote such a sheet by hand.
+- **The numbers of a function are kept nowhere.** A kept picture says "own code 'lacquer'" and not with
+  what values, so the next session cannot make it again. Who made a picture, and when, stands in the
+  notes and is never printed.
+- **The history.** `history.py` holds `undo` and `keep` and wants the program `strehl-history`. Another
+  lane works on it.
+- **`BENCH_SHELF` stands neither in `AGENTS.md` nor on the first screen.** A new session that is not
+  told of it does not find a tool that an earlier one put there.
+- **The bench knows one lock, and `render.held` has the lock folder of one PC written into it.**
+- **`t.used`** counts light far above white, which nobody sees: it said "4.5 % moved" of a tool that
+  changed nothing in the finished picture.
+- **`white=` of `pure`:** no call gives the light that the curve shows as white. By hand it was 8 lines.
+- **`peek`:** the end of a leg is compared with the ground at its tip, and the outline runs some pixels
+  outside the skin. That is what seems to make the "0.1 stops" (ARGUED).
