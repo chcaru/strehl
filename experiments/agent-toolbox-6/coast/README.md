@@ -35,17 +35,19 @@ the bays is slow. On the green scarab the points give 99.9 % and 91 %, and with 
 stays at all. The last frame of the film is the first: mean difference under 0.01 of 255.
 
 **On the next beetle.** Any animal that is whole in the frame, on black. Legs that reach out give a
-coast with hands. A stout one with drawn-in legs should give a row of domes. Leave long hairs out
-of the outline. An animal that is cut by the frame grows a row along the cut, which is wrong. A black
-one works, but its row is quiet.
+coast with hands. A stout one with drawn-in legs should give a row of domes. Leave long hairs out of
+the outline. When the frame cuts the animal the program runs on, and says so when it starts and in
+`made.json`: the frame cuts the animal: a false row will grow along the cut. A black one works, but
+its row is quiet.
 
 **What the capture must record.** The finished picture on true black, with room round it. An outline
 helps; without one the ground's own black is used.
 
 **What is weak.** In deep bays between legs few copies stand, and wide ones there are faded out.
 Copies are squeezed at the head and stretched at the foot. The dive into each stop is the same length
-whatever is there. Without numba the film takes hours; both paths gave the same nine test
-frames, to 1 of 255.
+whatever is there. Without numba the film takes hours; both paths gave the same nine test frames, to 1
+of 255. The film is packed with its whole pictures where the dive is fastest: at a rest one would show
+as a jump of fine detail.
 
 **What would make it better.** More points in the formula and a longer dive. A page on which a finger
 chooses the way in. A light that fades where the outline is unsure, instead of a hard one.

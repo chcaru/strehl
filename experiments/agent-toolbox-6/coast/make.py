@@ -38,7 +38,8 @@ SECONDS = (8.0, 8.0, 8.0, 11.0)  # each generation; the last also unbends its be
 CALM = 0.96  # how much the dive slows where a beetle stands: 1 is a full stop
 SPAN = 0.77  # how much of the way from one copy to the next the frame is wide, at a rest
 LIMIT = 5.9e6  # bytes of the film
-LINE = "PHOTOGRAPH CAPTURED, COAST COMPUTED"
+LINE = "PHOTOGRAPH CAPTURED, COAST COMPUTED."
+CUT = "The frame cuts the animal: a false row will grow along the cut."
 
 
 def lacks(what):
@@ -647,19 +648,30 @@ class Dive:
         return picture(d.s, c, a, W, H, S, b)
 
 
-def sign(im, line, size):
+def sign(im, line):
+    """the words, bottom left, on ground that is softly darkened under them"""
     from PIL import Image, ImageDraw, ImageFont
 
+    h, w = im.shape[:2]
+    k = (w if w <= h else h * W / H) / W  # size of the letters against a film 1080 px wide
+    size, edge = 34 * k, 36 * k
+    try:
+        f = ImageFont.truetype("consola.ttf", round(size))
+    except OSError:
+        f = ImageFont.load_default(round(size))
+    step = [f.getlength(c) + 0.06 * size for c in line]
+    top = h - edge - 0.8 * size  # of the capitals
+    y0 = max(0, int(top - 80 * k))
+    down = smooth(np.arange(y0, h), top - 78 * k, top - 10 * k)[:, None]
+    along = 1 - smooth(np.arange(w), edge + sum(step) + 20 * k, edge + sum(step) + 260 * k)[None]
+    im = im.copy()
+    im[y0:] = (im[y0:] * (1 - 0.88 * down * along)[..., None] + 0.5).astype(np.uint8)
     p = Image.fromarray(im)
     g = ImageDraw.Draw(p)
-    f = ImageFont.load_default(size)
-    g.text(
-        (im.shape[1] / 2, im.shape[0] - 1.6 * size),
-        " ".join(line).replace("   ", "   "),
-        font=f,
-        fill=(96, 96, 96),
-        anchor="mm",
-    )
+    x = edge
+    for c, a in zip(line, step):
+        g.text((x, h - edge), c, font=f, fill=(170, 170, 170), anchor="ls")
+        x += a
     return np.array(p)
 
 
@@ -707,7 +719,7 @@ def film(d, out, part, line):
         p = os.path.join(fr, "%05d.png" % i)
         if os.path.exists(p):
             continue
-        im = sign(d.frame(i / FPS), line, 13)
+        im = sign(d.frame(i / FPS), line)
         q = p[:-4] + ".tmp.png"
         cv2.imwrite(q, im[..., ::-1])
         os.replace(q, p)
@@ -722,6 +734,8 @@ def film(d, out, part, line):
         return "frames"
     dst = os.path.join(out, "coast.mp4")
     rate = int(LIMIT * 8 / d.long * 0.985)
+    # a fresh picture in the stream shows as a jump of fine detail: put it where the dive is fastest
+    keys = ",".join(["0"] + ["%.3f" % (sum(SECONDS[:j]) + SECONDS[j] * 0.45) for j in range(d.n)])
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         for k in (1, 2):
             subprocess.run(
@@ -738,6 +752,13 @@ def film(d, out, part, line):
                     "libx264",
                     "-preset",
                     "slower",
+                    "-g",
+                    "9999",
+                    "-force_key_frames",
+                    keys,
+                    "-x264-params",
+                    "scenecut=0:bframes=0:ipratio=1.0:qcomp=0.6:rc-lookahead=90:trellis=0:psy-rd=0.6,0"
+                    + ":no-dct-decimate=1:no-fast-pskip=1:deadzone-inter=8:deadzone-intra=11",
                     "-b:v",
                     str(rate),
                     "-pass",
@@ -795,11 +816,14 @@ def main():
         "numba": nb is not None,
         "cut_by_the_frame": bool(m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any()),
     }
+    if num["cut_by_the_frame"]:
+        num["note"] = CUT
+        print(CUT)
     print(num, flush=True)
     if o.look:
         for t in o.look.split(","):
             n = "look-%06.2f.png" % float(t)
-            cv2.imwrite(os.path.join(o.out, n), d.frame(float(t), 2)[..., ::-1])
+            cv2.imwrite(os.path.join(o.out, n), sign(d.frame(float(t), 2), LINE)[..., ::-1])
             files.append(n)
     else:
         if o.check:
@@ -808,11 +832,11 @@ def main():
         if "still" in o.only:
             k = 6000 / H
             im = picture(s, d.mid, d.a0 / k, round(W * k), 6000, 2)
-            cv2.imwrite(os.path.join(o.out, "coast-still.jpg"), sign(im, LINE, 34)[..., ::-1], [1, 92])
+            cv2.imwrite(os.path.join(o.out, "coast-still.jpg"), sign(im, LINE)[..., ::-1], [1, 92])
             files.append("coast-still.jpg")
         if "row" in o.only:
             a = d.a[1] * W / 9000 * 4.6 / SPAN  # 4.6 beetles of the first coast, side by side
-            im = sign(picture(s, d.c[1], a, 9000, 3200, 2), LINE, 34)
+            im = sign(picture(s, d.c[1], a, 9000, 3200, 2), LINE)
             cv2.imwrite(os.path.join(o.out, "coast-row.jpg"), im[..., ::-1], [1, 92])
             files.append("coast-row.jpg")
         if "film" in o.only:
