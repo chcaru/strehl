@@ -13,16 +13,31 @@
 //! Only the noise that the fold weighs with is changed, never a sample. Off,
 //! nothing is allocated or computed and every byte is what it was. An experiment,
 //! never a default.
+//!
+//! `untied` (round 4) is the rule with [`ROOM`]. Under the rule the evidence of a
+//! filled plane grows past the weights' ceiling ([`WEIGHT_LN_MAX`]), where planes tie
+//! and are averaged, blurred ones too: a veil in a dark gap. With room they do not tie.
+//! It moves the weights of every stack, so it changes one without a shorter exposure
+//! too, which the rule alone does not.
 
 use super::*;
 
-/// See the module; `on`, or `off` as without it.
+/// See the module; `on` or `untied`, or `off` as without it.
 pub const ONE_EXPOSURE_ENV: &str = "STREHL_PYRAMID_ONE_EXPOSURE";
 
 /// How often a shorter exposure's extra noise power is taken off a plane's detail.
 /// On a flat made glint the fold keeps 0.83 of one plane's noise at 0 times, 1.42
 /// at 2, 0.11 at 4 and 0.075 at 6, as without the rule (0.076).
 pub(super) const TIMES: f32 = 6.0;
+/// How much higher the reference is that the weights are measured from, at the
+/// sizes from [`ROOM_FROM`] on: planes tie at an evidence of 1.3e8 and not of 5.6e6
+/// where the exponent is 8. The most seen there at the traced places of three real
+/// stacks is 2.7e7. At the other end planes tie below 3.7 times their noise power,
+/// and not below 2.1.
+pub(super) const ROOM: f32 = 24.0;
+/// The first size with [`ROOM`]: the two finest ones came to no more than half of the
+/// ceiling.
+pub(super) const ROOM_FROM: usize = 2;
 /// A noise this much over the plane's own is a shorter exposure's, not rounding.
 const OVER: f32 = 1.02;
 /// A noise this many times the model's or more is never a plane's own: a plane
@@ -38,12 +53,22 @@ fn rounded(over: f32) -> f32 {
     f32::from_bits((over.to_bits() + (1 << (KEPT - 1))) & !((1 << KEPT) - 1))
 }
 
+/// What [`ONE_EXPOSURE_ENV`] asks for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Form {
+    /// The rule of rounds 2 and 3.
+    On,
+    /// The rule with [`ROOM`]: strong planes do not tie.
+    Untied,
+}
+
 /// The rule and the long exposure's injected noise model for the luma: its power
 /// at no light, and a DN of light.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct OneExposure {
     pub dark: f32,
     pub gain: f32,
+    pub form: Form,
 }
 
 impl OneExposure {
@@ -55,6 +80,21 @@ impl OneExposure {
         Self {
             dark: 0.5 * dark,
             gain: 0.5 * gain,
+            form: Form::On,
+        }
+    }
+
+    #[must_use]
+    pub fn with(self, form: Form) -> Self {
+        Self { form, ..self }
+    }
+
+    /// The reference of size `k`'s weights over [`SNR_REF`].
+    pub(super) fn room(&self, k: usize) -> f32 {
+        if self.form == Form::Untied && k >= ROOM_FROM {
+            ROOM
+        } else {
+            1.0
         }
     }
 
@@ -71,6 +111,7 @@ impl OneExposure {
         Self {
             dark: over * self.dark,
             gain: over * self.gain,
+            form: self.form,
         }
     }
 
@@ -139,23 +180,25 @@ impl OneExposure {
     }
 }
 
-/// Whether [`ONE_EXPOSURE_ENV`] asks for the rule. Panics on a value it refuses,
-/// which the program has reported before ([`check_environment`]).
+/// What [`ONE_EXPOSURE_ENV`] asks for. Panics on a value it refuses, which the
+/// program has reported before ([`check_environment`]).
 #[must_use]
-pub fn one_exposure_default() -> bool {
-    static CACHED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+pub fn one_exposure_default() -> Option<Form> {
+    static CACHED: std::sync::OnceLock<Option<Form>> = std::sync::OnceLock::new();
     *CACHED.get_or_init(|| {
         one_exposure_from(std::env::var(ONE_EXPOSURE_ENV)).unwrap_or_else(|e| panic!("{e}"))
     })
 }
 
-pub(super) fn one_exposure_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
-    match &var {
-        Err(std::env::VarError::NotPresent) => Ok(false),
-        Ok(raw) if raw.trim() == "off" => Ok(false),
-        Ok(raw) if raw.trim() == "on" => Ok(true),
+pub(super) fn one_exposure_from(
+    var: Result<String, std::env::VarError>,
+) -> Result<Option<Form>, String> {
+    match var.as_deref().map(str::trim) {
+        Err(std::env::VarError::NotPresent) | Ok("off") => Ok(None),
+        Ok("on") => Ok(Some(Form::On)),
+        Ok("untied") => Ok(Some(Form::Untied)),
         _ => Err(format!(
-            "{ONE_EXPOSURE_ENV}={:?} is not on or off",
+            "{ONE_EXPOSURE_ENV}={:?} is not on, untied or off",
             var.as_deref().unwrap_or("(not Unicode)")
         )),
     }

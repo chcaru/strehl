@@ -1,0 +1,14 @@
+scarab gain lit 1.02 dark 0.88
+scarab must fail: 12 of 12 made losses found, 18 spots in all
+scarab: against today, roomy LOSES 2 (lit 1, dark 1; 79 px), WINS 99 (lit 25, dark 74; 7844 px)
+   lost: 5082,5511 lit 51 px, plane 142, side 301 | 3751,4082 dark 28 px, plane 133, side 166
+scarab: against rule, roomy LOSES 0 (lit 0, dark 0; 0 px), WINS 0 (lit 0, dark 0; 0 px)
+   lost: 
+scarab: against bounded, roomy LOSES 0 (lit 0, dark 0; 0 px), WINS 0 (lit 0, dark 0; 0 px)
+   lost: 
+scarab: against today, roomy, no layer LOSES 3 (lit 1, dark 2; 132 px), WINS 99 (lit 23, dark 76; 7681 px)
+   lost: 5082,5511 lit 51 px, plane 142, side 301 | 4251,5358 dark 53 px, plane 148, side 561 | 3751,4082 dark 28 px, plane 133, side 166
+scarab: against rule, no layer, roomy, no layer LOSES 0 (lit 0, dark 0; 0 px), WINS 0 (lit 0, dark 0; 0 px)
+   lost: 
+scarab: against bounded, no layer, roomy, no layer LOSES 0 (lit 0, dark 0; 0 px), WINS 0 (lit 0, dark 0; 0 px)
+   lost: 

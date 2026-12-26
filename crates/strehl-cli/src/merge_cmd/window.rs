@@ -41,6 +41,23 @@ const LIST: &str = "window.sha256";
 #[path = "window-finish.rs"]
 mod finish;
 pub(super) use finish::{Shot, handed_subject, leave, note_subject, noting};
+#[cfg(feature = "gpu")]
+#[path = "window-rule.rs"]
+mod rule;
+#[cfg(feature = "gpu")]
+use rule::Ruled;
+#[cfg(not(feature = "gpu"))]
+enum Ruled {}
+#[cfg(not(feature = "gpu"))]
+impl Ruled {
+    fn read(args: &WindowArgs, _: &Value) -> Result<Option<Self>> {
+        ensure!(
+            args.rule.is_none(),
+            "--rule needs a program built with the graphics card's fold"
+        );
+        Ok(None)
+    }
+}
 
 const AGAIN: &str = "Fill the window again: a fill takes the place of a damaged one";
 /// Samples of a kept plane that are not whole numbers are listed one by one
@@ -713,6 +730,28 @@ pub(crate) struct WindowArgs {
     /// Finish this array, in the order of `light-*.f32`, in place of a fold.
     #[arg(long, value_name = "FILE", requires = "finish")]
     light: Option<PathBuf>,
+    /// Fold by a rule: a file with a few lines of WGSL, `fn bounds(h: Here) -> vec2f`,
+    /// that says for each plane and pixel whether it may set the lowest value the merge
+    /// may take there, and the highest (1 yes, 0 no). `h` has plane, x, y in the upright
+    /// picture and size. On the card only, for one photograph; the result is marked.
+    #[arg(long, value_name = "FILE")]
+    rule: Option<PathBuf>,
+    /// An array that the rule reads, by `field(NAME, h)` with its name in capitals:
+    /// 32-bit floats, row by row upright, one for each pixel that was kept, or that
+    /// `--field-place` names. Outside it the value at its edge holds.
+    #[arg(long = "field", value_name = "NAME=FILE", requires = "rule")]
+    field: Vec<String>,
+    /// Where arrays lie that do not cover all that was kept, in the upright picture.
+    #[arg(long, value_name = "X,Y,W,H", requires = "rule")]
+    field_place: Option<String>,
+    /// Show the rule each plane under the number of the kept plane so many on: what
+    /// it then still does, it does not owe to the right planes.
+    #[arg(long, value_name = "PLANES", requires = "rule")]
+    placebo: Option<usize>,
+    /// Quarter turns to the left that stand the picture upright, for the rule's x and y.
+    /// Without it, x and y are the file's own.
+    #[arg(long, value_name = "TURNS", requires = "rule")]
+    turn: Option<usize>,
     /// The folder the result is written to.
     #[arg(long)]
     out: PathBuf,
@@ -1117,7 +1156,15 @@ impl Kept {
     /// The fold of the whole render, over the kept planes: the same worker, the
     /// same pieces in the same order, the same finish but for the thresholds,
     /// which are the whole render's.
-    fn fold(&mut self, card: bool, winner: bool, pits: Option<Pits>) -> Result<Folded> {
+    ///
+    /// With `by_rule`, a rule of the caller's has its say in the merge on the card.
+    fn fold(
+        &mut self,
+        card: bool,
+        winner: bool,
+        pits: Option<Pits>,
+        by_rule: Option<&Ruled>,
+    ) -> Result<Folded> {
         let g = self.geometry();
         let domain = PyramidDomain::whole(g);
         let planes = colour_carry::band_planes();
@@ -1132,10 +1179,19 @@ impl Kept {
             let line = worker
                 .try_gpu(Some("the kept planes are already placed"))
                 .map_err(|why| anyhow::anyhow!("the card cannot fold this window: {why}"))?;
+            let line = match by_rule {
+                // Said of the engine's own fold, and no processor runs a rule.
+                Some(_) => line.replace("; bit-identical to the CPU fold", ""),
+                None => line,
+            };
             eprintln!("gpu fold        : {line}");
             #[cfg(feature = "gpu")]
             if let Some(gpu) = worker.gpu.as_mut().filter(|_| chunks > 1) {
                 gpu.add_second_accumulator().map_err(anyhow::Error::msg)?;
+            }
+            #[cfg(feature = "gpu")]
+            if let (Some(rule), Some(gpu)) = (by_rule, worker.gpu.as_mut()) {
+                rule.enter(gpu)?;
             }
             worker.device_finish = Some(false);
         }
@@ -1163,6 +1219,11 @@ impl Kept {
             let Plane { index, chunk, .. } = self.frames[f];
             if let Some(w) = watch.as_mut() {
                 w.next_plane(index);
+            }
+            #[cfg(feature = "gpu")]
+            if let (Some(rule), Some(gpu)) = (by_rule, worker.gpu.as_mut()) {
+                gpu.show_plane(rule.shown(f, &self.frames))
+                    .map_err(anyhow::Error::msg)?;
             }
             worker.swap_half();
             worker.merge.watch(watch.take());
@@ -1222,6 +1283,16 @@ impl Kept {
             }
             (None, _) => merge.finish(&mut Workspace::new(merge.sizes())),
         };
+        #[cfg(feature = "gpu")]
+        let did = match (by_rule, device.as_mut()) {
+            (Some(rule), Some(gpu)) => {
+                let told = gpu.rule_did().map_err(anyhow::Error::msg)?;
+                Some(rule.mark(&told.context("a fold that forgot its rule")?))
+            }
+            _ => None,
+        };
+        #[cfg(not(feature = "gpu"))]
+        let did = None;
         let seconds = started.elapsed().as_secs_f64();
         if winner && ruled {
             watch = Some(Box::new(Watch::new(&merge)));
@@ -1247,6 +1318,7 @@ impl Kept {
             watch,
             mended,
             halves,
+            did,
             seconds,
             reading,
         })
@@ -1331,6 +1403,8 @@ struct Folded {
     mended: Option<Mended>,
     /// The two half-stacks, finished by themselves, when they are wanted.
     halves: Option<[Vec<Vec<f32>>; 2]>,
+    /// The mark of a rule: its text, what was handed in and what it did.
+    did: Option<Value>,
     /// The fold with its reading, and the reading alone.
     seconds: f64,
     reading: f64,
@@ -1451,6 +1525,7 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         !(args.winner && args.on == On::Card),
         "--winner is written on the processor: use --on processor or --on both"
     );
+    let ruled = Ruled::read(args, &head)?;
     let mut kept = Kept::open(&args.kept, &head, args.leave_out)?;
     let finish = match args.finish {
         true => Some(finish::Asked::read(args, &head)?),
@@ -1461,7 +1536,7 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
     if let Some(camera) = args
         .camera
         .as_ref()
-        .filter(|_| pits.is_some() || one_exposure || args.finish)
+        .filter(|_| pits.is_some() || one_exposure.is_some() || args.finish)
     {
         ensure!(
             kept.noise.is_none(),
@@ -1473,19 +1548,20 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         kept.camera = Some(camera.clone());
     }
     let edge = head["switches"][crate::highlight_fusion::edge::EDGE_ENV].as_str();
-    if let Some(said) = one_exposure::without_the_rule(edge, one_exposure || args.light.is_some()) {
+    let rule = one_exposure.is_some() || args.light.is_some();
+    if let Some(said) = one_exposure::without_the_rule(edge, rule) {
         eprintln!("{said}");
     }
-    if one_exposure {
+    if let Some(form) = one_exposure {
         let noise = kept.noise.with_context(|| {
             format!(
-                "{}=on is not possible here: an older build filled this window, and its list does \
+                "{} is not possible here: an older build filled this window, and its list does \
                  not hold the noise of its camera. Name the camera and its ISO, as in --camera \
                  ILCE-7CR:100",
                 strehl_core::pyramid::ONE_EXPOSURE_ENV
             )
         })?;
-        kept.cfg.one_exposure = Some(strehl_core::pyramid::OneExposure::of(&noise));
+        kept.cfg.one_exposure = Some(strehl_core::pyramid::OneExposure::of(&noise).with(form));
     }
     kept.want_halves = finish.as_ref().is_some_and(finish::Asked::alone);
     if pits.is_some() {
@@ -1541,7 +1617,7 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         if args.on != On::Both && (args.on == On::Card) != card {
             continue;
         }
-        let mut folded = kept.fold(card, args.winner && !card, pits)?;
+        let mut folded = kept.fold(card, args.winner && !card, pits, ruled.as_ref())?;
         eprintln!(
             "folded          : {} planes on the {name} in {:.1} s, {:.1} s of it reading",
             kept.frames.len(),
@@ -1549,6 +1625,9 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
             folded.reading
         );
         doc[name] = folded.write(&args.out, name)?;
+        if let Some(rule) = folded.did.take() {
+            doc["rule"] = rule;
+        }
         if let Some(asked) = &finish {
             let levels = levels.context("window.json lacks its levels")?;
             let halves = folded.halves.take();

@@ -12,6 +12,7 @@ import numpy as np
 
 from . import _aloud, _environment, _filled_with, _other, _picture, _program, _run, _same_place, _upright, _warned, _which, _whose
 from .help import call
+from .rule import marks_of_light
 
 
 class Finish:
@@ -21,10 +22,12 @@ class Finish:
     as they take one of yours, and then the photograph's own light stands round the place. `measured` says where the
     whole picture's numbers came from. `edge` says from how many pixels off a cut edge on it is true: 256 where you
     gave the render's own merge, 896 where the merge was folded anew. The nearest 256 are left out. `where` as for a
-    window. `about` has the engine's notes, `said` its lines, `warnings` what it warned of."""
+    window. `about` has the engine's notes, `said` its lines, `warnings` what it warned of. `marks` says what a merge that you
+    gave is: by which rule, or only that it was handed in; [] for the engine's own. develop writes them beside the file."""
 
     merge = None
     _made_from = 'light that nobody named'                # in words, for the foot of a sheet
+    marks = ()
 
     def __init__(self, w, about, said, lying):
         self._w, self.about, self.said, self.warnings = w, about, said, _warned(said)
@@ -58,6 +61,8 @@ class Finish:
 
     def __call__(self, p):
         """The photograph's light at p, with this place laid into it."""
+        if self.marks:                              # a function of yours may have called this one
+            p._code.marks += [m for m in self.marks if m not in p._code.marks]
         size = tuple(p._code.S.size)
         mine = tuple(self._w._size[::-1] if self._w.turn % 2 else self._w._size)
         if size != mine:
@@ -75,15 +80,17 @@ class Finish:
         # A file says itself how its numbers were found, such as by a fit: no whole render's bits then.
         says = f', which says: {self.about["measured_from"]}' if self.measured == 'a file handed in' else ''
         return (f'{w} x {h} pixels at {self.where(0, 0)}, finished; the whole picture\'s numbers come from '
-                f'{self.measured}{says}. '
+                f'{self.measured}{says}. {self.marks and "Of " + ", ".join(self.marks) + ". " or ""}'
                 'look([S, this], at=...) shows it as the photograph would')
 
 
 def _lying(w, light):
     """Upright light of the place, or of all that was kept, as the engine takes it: site planes over the window. What
     lies round the place is the whole render's merge."""
+    if isinstance(light, Finish):
+        raise ValueError('light= is a merge, in sensor steps, and this place is finished already')
     _same_place(w, light)
-    light = np.asarray(light.light if hasattr(light, '_source') else light, np.float32)     # or what fold or replay gave
+    light = np.asarray(getattr(light, 'light', light), np.float32)     # or what fold or replay gave
     sites, all_of_it = w.about['sites'], w._rect[2:][::-1 if w.turn % 2 == 0 else 1]
     if len(sites) != 12:
         raise ValueError('light= needs a stack of four shots a plane: this one is of single shots')
@@ -137,7 +144,9 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             restoration's own filter. One of these two that is not named stands as the window was filled under.
         light (a merge of your own): finished in place of the engine's: what fold or replay gave, or an array. In sensor
             steps, the shape of w's place, or of w.wide's. Round a place it is the whole render's merge. Then the
-            recipe takes only switches that act after the merge.
+            recipe takes only switches that act after the merge. Give the merge itself, not its .light: it knows its place, so
+            that of another one is refused, and .marks names its rule. Of an array .marks says that it was handed in, not timed,
+            not cleared. develop writes that beside the file.
         on ('card' or 'processor'): where the merge and the restoration's filter are worked out.
         measured (a file): the whole picture's numbers, for a window that holds none of its own, or to try others.
         alone (True or False): measures the lens's blur anew, on this window alone. A switch of that measurement
@@ -184,8 +193,11 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         cmd += ['--as-filled'] if recipe is None else []
         for name, value in (recipe or {}).items():
             cmd += ['--set', f'{name}={value}']
+        marks = []
         if light is not None:
-            _lying(w, light).tofile(out / 'light.f32')
+            lying = _lying(w, light)
+            marks = marks_of_light(light, lying.tobytes() == (w.folder / 'whole.f32').read_bytes())
+            lying.tofile(out / 'light.f32')
             cmd += ['--light', out / 'light.f32']
         cmd += ['--measured', pathlib.Path(measured).resolve()] if measured else []
         cmd += ['--alone'] if alone else []
@@ -207,6 +219,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         about = told['finished'] if light is not None else told[on]['finished']
         a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']))
         a._made_from = _made_from(w, recipe, light, measured, alone, told['same_build'])
+        a.marks = marks
         if light is None:
             flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])
             a.merge = w._stand(_picture(w, flat))

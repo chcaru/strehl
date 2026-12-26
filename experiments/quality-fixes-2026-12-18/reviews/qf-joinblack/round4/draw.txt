@@ -1,0 +1,14 @@
+1684 places are spent, whatever their subject
+dragonfly 3 against 4 182 places, 61 unspent and inside, 12 drawn
+dragonfly today against 4 68 places, 21 unspent and inside, 8 drawn
+dragonfly glint 1087 places, 555 unspent and inside, 8 drawn
+dragonfly anywhere 312 places, 250 unspent and inside, 4 drawn
+beetle 3 against 4 36 places, 6 unspent and inside, 3 drawn
+beetle today against 4 43 places, 13 unspent and inside, 6 drawn
+beetle glint 497 places, 195 unspent and inside, 8 drawn
+beetle anywhere 157 places, 106 unspent and inside, 4 drawn
+scarab 3 against 4 240 places, 88 unspent and inside, 12 drawn
+scarab today against 4 160 places, 64 unspent and inside, 8 drawn
+scarab glint 311 places, 114 unspent and inside, 8 drawn
+scarab anywhere 284 places, 140 unspent and inside, 4 drawn
+85 places

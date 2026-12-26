@@ -93,7 +93,7 @@ def _of(what, w):
         return side, SEEN, _may_leave(f'{plain}; made from {getattr(what, "_made_from", "light that nobody named")}', plain)
     full = side.picture.said
     # A sheet leaves the house: no name of a file or of a master's folder, no day.
-    words = re.sub('(^|; )settings [^;]*', r'\1settings from a file', re.sub('^master [^;]*', 'a master', full))
+    words = re.sub('(^|; )settings [^;]*', r'\1settings from a file', re.sub('^master [^;]*', 'a master', re.sub(r' [0-9a-f]{12}(?=[,;]|$)', '', full)))
     try:
         if words.startswith('the file '):
             raise ValueError

@@ -1,4 +1,5 @@
 """The guard in numpy on the site luma: how much of the merge's line each arm keeps, and what the glints lose."""
+import os; os.environ.setdefault('OPENBLAS_NUM_THREADS', '4'); os.environ.setdefault('OMP_NUM_THREADS', '4')
 from gl import *
 hat = lambda x, r=2: x-cv2.morphologyEx(x.astype(F), cv2.MORPH_OPEN, np.ones((2*r+1,)*2, np.uint8), borderType=cv2.BORDER_REPLICATE)
 def pits():

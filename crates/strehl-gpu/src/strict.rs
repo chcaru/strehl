@@ -8,6 +8,7 @@
 use std::collections::BTreeSet;
 
 use naga::back::spv;
+use naga::proc::{BoundsCheckPolicies, BoundsCheckPolicy};
 use naga::valid::{Capabilities, ValidationFlags, Validator};
 use spirv::{Decoration, Op};
 
@@ -150,6 +151,23 @@ fn decorate(words: &[u32]) -> Result<(Vec<u32>, usize), String> {
 /// Compile `source` to decorated SPIR-V; returns the words and the number of
 /// decorated arithmetic results.
 pub fn compile(source: &str) -> Result<(Vec<u32>, usize), String> {
+    compile_with(source, BoundsCheckPolicies::default())
+}
+
+/// [`compile`] for a text from outside: an index of its own past the end of a
+/// table lands inside it.
+pub(crate) fn compile_restricted(source: &str) -> Result<(Vec<u32>, usize), String> {
+    let restrict = BoundsCheckPolicies {
+        index: BoundsCheckPolicy::Restrict,
+        ..Default::default()
+    };
+    compile_with(source, restrict)
+}
+
+fn compile_with(
+    source: &str,
+    bounds_check_policies: BoundsCheckPolicies,
+) -> Result<(Vec<u32>, usize), String> {
     let module = naga::front::wgsl::parse_str(source).map_err(|e| e.emit_to_string(source))?;
     let info = Validator::new(ValidationFlags::all(), Capabilities::FLOAT64)
         .validate(&module)
@@ -161,6 +179,7 @@ pub fn compile(source: &str) -> Result<(Vec<u32>, usize), String> {
                 .into_iter()
                 .collect(),
         ),
+        bounds_check_policies,
         ..Default::default()
     };
     let words = spv::write_vec(&module, &info, &options, None)
@@ -215,6 +234,7 @@ pub const ENTRY_POINTS: &[&str] = &[
     "gl_var",
     "gl_open",
     "gl_line",
+    "gl_keep",
     "tile_max",
     "hl_pin_max",
     "hl_apart",

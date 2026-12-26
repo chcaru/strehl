@@ -1,0 +1,14 @@
+Line S2, my own blind check. Fixed 2026-12-25, before any picture of round 2 was made.
+Arm: today's layer, without and with the guard of round 2.
+Places: the change of the guard is the greatest of the three colours of |root(with) - root(without)|, meant over 9 x 9 px. Its peaks, the greatest
+first, none nearer than 60 px to one before. A peak counts when it is 256 px or more inside the window's cut edges and 60 px or more from every
+place named or drawn before (round 1's record and draws, the review's named, fresh and blind places, and the places used for tuning in round 2).
+Of these, the 1st, 3rd, 5th ... to twelve a window are mine. The 2nd, 4th, 6th ... are left unseen for the reviewer.
+Seen: two real shots (the sharpest there by band energy, and the second at least 3 planes away), A and B in an order drawn by a seed (22611), three brightnesses.
+Judged before the key is opened: A better / B better / alike, and for the worse one whether it holds a FAULT that no shot shows
+(crumb, ring, false colour, doubled or cut thing). A fault returned: the picture with the guard is worse, or holds a fault the other has not.
+Line: at most 1 of 12 on every window.
+Second draw, written before the guard of the second draw was built: the first draw failed on the dragonfly (7 of 12
+worse, by this rule) and its 36 places were then used to find why; they are spent. The guard got the stand-alone test.
+Same rule, same line, seed 22612. The places of the first draw and those left for the reviewer then are left out as well,
+so that what was left stays unseen. If this draw fails, the line is not met and that is the report.

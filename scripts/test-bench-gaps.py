@@ -803,6 +803,14 @@ class Sheets(unittest.TestCase):
             for a in (fold(far), fold(other)):
                 with self.subTest(name), self.assertRaisesRegex(ValueError, 'another window|two windows'):
                     call(a)
+        F, mark = importlib.import_module('bench.finish'), {'functions': ['bounds'], 'sha256': '1234567890' * 7, 'placebo': None, 'marks': ['not timed', 'not cleared']}
+        w.store, w.program = self.root, None                        # and by the call itself, also where a rule made the merge
+        for rule in (None, mark):
+            a = fold(far)
+            a.rule = rule
+            with self.subTest(rule=rule), mock.patch.object(F, '_program', str), mock.patch.object(F, '_run', side_effect=AssertionError('it ran')), \
+                    self.assertRaisesRegex(ValueError, 'another window'):
+                bench.finish(w, light=a)
         old = fold(w)
         self.sheet(columns={'a': old}, w=w)
         w.turn = 2                                                  # the same window, turned after the fold
@@ -835,6 +843,20 @@ class Sheets(unittest.TestCase):
             self.assertNotIn('a/b.json', bench._filled_with(w))
         del w.about['switches']['STREHL_RESTORE_GLINTS']
         self.assertIn('STREHL_RESTORE_GLINTS=not set', bench._filled_with(w))
+
+    def test_the_foot_says_that_a_rule_made_a_merge(self):
+        w = types.SimpleNamespace(recipe={}, numbers=[1, 2], planes=[], program=None, folder=self.root, store=self.root, about={}, turn=0)
+        mark = {'functions': ['bounds'], 'sha256': '1234567890' * 7, 'placebo': 24, 'marks': ['not timed', 'not cleared']}
+        def folded(*_):
+            a = bench.Folded()
+            a.rule = mark
+            return a
+        with mock.patch.multiple(bench, _run=mock.Mock(return_value=''), _folded=folded, _rule_command=lambda *_: [], _program=str):
+            a = bench.fold(w, rule='fn bounds() {}', placebo=24)
+        says = 'by a rule of its own (bounds, a placebo 24 planes on), not timed, not cleared'
+        self.assertIn(says, a._source)
+        self.assertIn(says, importlib.import_module('bench.finish')._made_from(w, None, a))
+        self.assertNotIn('1234567', a._source)                      # a foot refuses figures as long as a serial number
 
     def test_a_sheet_is_there_whole_or_not_at_all(self):
         def ends(file, codes):
@@ -969,6 +991,8 @@ class Sheets(unittest.TestCase):
         given.light, given.numbers, given._of = self.a, [3, 4], 16
         with self.assertRaisesRegex(ValueError, 'four shots'):      # it is taken as light, and only this window is not
             finish._lying(mock.Mock(about={'sites': []}, _rect=[0, 0, 9, 9], turn=0), given)
+        with self.assertRaisesRegex(ValueError, 'finished already'):
+            finish._lying(w, object.__new__(finish.Finish))
         columns = self.stubbed([(900, 900), (900, 900)], at=(0, 0, 900, 900))
         for what, source in zip(columns.values(), ('light that was handed in without a source', 'the window\'s own merge, STREHL_A=C:' + '/somebody/a.txt')):
             what._made_from = source

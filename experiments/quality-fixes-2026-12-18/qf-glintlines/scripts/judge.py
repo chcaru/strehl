@@ -1,4 +1,5 @@
 """judge.py: lines H and G on the finished windows. judge.py s <subject> <arm>: line S's places, counted and the twelve largest kept."""
+import os; os.environ.setdefault('OPENBLAS_NUM_THREADS', '4'); os.environ.setdefault('OMP_NUM_THREADS', '4')
 from gl import *
 from scipy import ndimage as nd
 FIN = ME/'fin'

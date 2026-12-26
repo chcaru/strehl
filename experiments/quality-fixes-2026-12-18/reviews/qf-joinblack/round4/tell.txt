@@ -1,0 +1,145 @@
+  1 scarab    3963,4240 plane 140 today against 4 layer 1 | best rule                             worst today                            | C has black upright lines beside the yellow band; B slightly streaked in the hole
+  2 dragonfly 2069,3086 plane 73 anywhere        layer 0 | best alike                            worst -                                | all three look alike
+  3 dragonfly 2827,3324 plane 77 3 against 4     layer 0 | best rule, no layer & bounded, no layer worst today                            | B has a dark ring round the top highlight and a pale square block below
+  4 beetle    4769,4200 plane 97 today against 4 layer 0 | best rule, no layer & bounded, no layer worst today                            | small: A's central highlight is dimmer and less white
+  5 scarab    4218,4817 plane 138 today against 4 layer 1 | best bounded & rule                   worst today                            | B has an olive patch right of the yellow hook and blocks at top right
+  6 beetle    4969,3581 plane 51 anywhere        layer 0 | best alike                            worst -                                | all three look alike; R is out of focus here
+  7 dragonfly 2866,2137 plane 114 glint           layer 1 | best alike                            worst -                                | all three look alike
+  8 beetle    4540,4257 plane 102 glint           layer 0 | best alike                            worst -                                | all three look alike
+  9 dragonfly 2987,4973 plane 70 3 against 4     layer 0 | best rule, no layer                   worst today                            | C has stripes and a square end at the highlight; B more purple haze above it
+ 10 scarab    4290,4908 plane 134 3 against 4     layer 1 | best rule & bounded                   worst today                            | B has comb lines left of the central yellow highlight and beside lower left one
+ 11 scarab    3903,5054 plane 146 3 against 4     layer 1 | best rule                             worst today                            | C has dark comb lines round the yellow and a ring at lower left
+ 12 dragonfly 2069,3086 plane 73 again           layer 0 | best alike                            worst -                                | all three look alike
+ 13 dragonfly 2904,5265 plane 70 today against 4 layer 0 | best rule, no layer                   worst today                            | C has dark and green bands along the bright stem; B a pink haze
+ 14 scarab    3897,5422 plane 144 3 against 4     layer 0 | best today                            worst bounded, no layer                | small: C smears below the central highlight; B keeps its pale pink core
+ 15 dragonfly 2866,2137 plane 114 blurred         layer 1 | best bounded & rule                   worst today                            | C is blurred all over, points and lines lost | blurred C, said C
+ 16 dragonfly 2113,4118 plane 61 3 against 4     layer 1 | best alike                            worst -                                | all three look alike
+ 17 scarab    4439,4517 plane 130 today against 4 layer 0 | best today                            worst bounded, no layer                | A and B have black upright lines through the yellow highlight; C is whole
+ 18 beetle    4400,4091 plane 102 today against 4 layer 0 | best bounded, no layer & rule, no layer worst today                            | C has broken blocks right of the central highlight and blurred blue points upper right
+ 19 scarab    4259,5353 plane 136 3 against 4     layer 0 | best rule, no layer & bounded, no layer worst today                            | C's yellow highlight is hollow, dim and cut; checker pattern at top right
+ 20 dragonfly 2654,2934 plane 64 again           layer 1 | best bounded                          worst today                            | A has a green patch lower left and a flat blue block; C a faint ring
+ 21 beetle    4216,4043 plane 105 today against 4 layer 1 | best rule & bounded                   worst today                            | small: B has a blue haze round the middle of the bright line
+ 22 scarab    3894,5209 plane 144 3 against 4     layer 0 | best rule, no layer & bounded, no layer worst today                            | A's yellow highlight is eaten at its left edge; streaks at the top
+ 23 scarab    3968,5546 plane 142 3 against 4     layer 0 | best today                            worst rule, no layer                   | C and A streak the pale central patch; B keeps it, but has faint comb right
+ 24 dragonfly 3069,5208 plane 70 anywhere        layer 1 | best alike                            worst -                                | all three look alike
+ 25 beetle    5049,3878 plane 86 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 26 beetle    3928,3387 plane 101 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 27 dragonfly 2306,5140 plane 59 3 against 4     layer 0 | best alike                            worst -                                | all alike; all share the purple rim and grey patch at right
+ 28 scarab    4681,5016 plane 113 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 29 scarab    4930,4850 plane 114 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 30 dragonfly 3049,3627 plane 103 glint           layer 0 | best bounded, no layer & rule, no layer worst today                            | B has grey square blocks round the central and top highlights
+ 31 dragonfly 3135,5312 plane 70 3 against 4     layer 1 | best bounded & rule                   worst today                            | C has a greenish smear above and left of the top highlight
+ 32 dragonfly 2306,5140 plane 59 again           layer 0 | best alike                            worst -                                | all alike; all share the purple rim and grey patch at right
+ 33 scarab    4629,4329 plane 115 3 against 4     layer 0 | best bounded, no layer & rule, no layer worst today                            | B has olive veils left and right and a cut right edge on the yellow
+ 34 dragonfly 2775,3502 plane 80 3 against 4     layer 0 | best alike                            worst -                                | nearly alike; only tiny differences in the dark wedge at left
+ 35 dragonfly 2737,2430 plane 87 anywhere        layer 0 | best bounded, no layer                worst today                            | A has upright comb lines in the blue at lower left; C a trace
+ 36 beetle    5021,4502 plane 96 anywhere        layer 1 | best alike                            worst -                                | all three look alike
+ 37 dragonfly 2886,5068 plane 69 today against 4 layer 0 | best rule, no layer & bounded, no layer worst today                            | A's round highlight is cut into square blocks with a grey ring
+ 38 scarab    4163,4366 plane 138 today against 4 layer 0 | best rule, no layer & bounded, no layer worst today                            | B smears under the yellow at right, with comb lines at lower left
+ 39 beetle    4278,3076 plane 93 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 40 scarab    4669,4216 plane 113 anywhere        layer 0 | best alike                            worst -                                | all three look alike
+ 41 dragonfly 2654,2934 plane 64 3 against 4     layer 1 | best bounded                          worst today                            | B has a green patch lower left and a flat blue block; A a faint ring
+ 42 scarab    4730,4529 plane 110 anywhere        layer 1 | best alike                            worst -                                | all three look alike
+ 43 dragonfly 2069,3086 plane 73 blurred         layer 0 | best rule, no layer & bounded, no layer worst today                            | A is blurred all over, points lost | blurred A, said A
+ 44 dragonfly 2775,2928 plane 101 3 against 4     layer 1 | best rule                             worst today                            | C's blue light at upper left is broken; hard blue patch at lower left
+ 45 dragonfly 2993,3032 plane 104 glint           layer 0 | best rule, no layer & bounded, no layer worst today                            | A's pink highlight has a ragged, stepped right edge and lost inner line
+ 46 scarab    3894,5209 plane 144 blurred         layer 0 | best rule, no layer & bounded, no layer worst today                            | C is blurred all over; A and B both nibbled at the yellow's left edge | blurred C, said C
+ 47 scarab    4526,4369 plane 122 3 against 4     layer 1 | best bounded & rule                   worst today                            | B has green haze at right, dimmed middle highlights and a square cut edge
+ 48 dragonfly 2567,3163 plane 79 anywhere        layer 1 | best rule & bounded                   worst today                            | A loses small green points at upper left and dims the left dot
+ 49 scarab    4442,4885 plane 130 3 against 4     layer 0 | best rule, no layer                   worst today                            | B has a wide yellow stepped veil around the centre highlight; C's glow is tightest
+ 50 scarab    4835,4371 plane 103 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 51 scarab    4983,5168 plane 116 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 52 beetle    4601,4588 plane 106 3 against 4     layer 0 | best rule, no layer                   worst today                            | C loses teal light beside the ridge, green patch right; A slightly too dark there
+ 53 dragonfly 2648,5247 plane 66 today against 4 layer 1 | best bounded                          worst today                            | red spot right of centre smears furthest into the dark in B, least in A
+ 54 scarab    3997,5125 plane 146 3 against 4     layer 1 | best rule & bounded                   worst today                            | C has a wider yellow glow with lines above and right of the highlight
+ 55 scarab    4123,5374 plane 140 3 against 4     layer 1 | best bounded & rule                   worst today                            | A has a brown gridded veil above right of highlight, dark red specks at left
+ 56 scarab    4360,4346 plane 130 today against 4 layer 0 | best rule, no layer                   worst today                            | C's highlight is broken and dim at left, veil at right; A glows slightly at right
+ 57 scarab    4177,4551 plane 138 today against 4 layer 0 | best rule, no layer                   worst today                            | B has a large yellow stepped veil right of centre; C glows slightly wider than A
+ 58 beetle    4936,4651 plane 99 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 59 dragonfly 2784,3839 plane 77 3 against 4     layer 0 | best bounded, no layer                worst today                            | C has pale haze above the centre blob; B has a purple rim at its right
+ 60 beetle    4311,3813 plane 100 3 against 4     layer 1 | best rule & bounded                   worst today                            | B loses the bright dots and light at the top edge, above centre
+ 61 dragonfly 3024,2903 plane 105 3 against 4     layer 1 | best alike                            worst -                                | all three look alike
+ 62 scarab    4064,4434 plane 140 anywhere        layer 1 | best rule & bounded                   worst today                            | C has streaky yellow glow around both highlights, cut edge at the right end
+ 63 scarab    4307,4460 plane 133 again           layer 1 | best rule & bounded                   worst today                            | C's yellow highlight at the left edge has a wider, blocky glow
+ 64 beetle    4016,3921 plane 104 today against 4 layer 1 | best rule & bounded                   worst today                            | C has a blocky square rim around the centre highlight
+ 65 dragonfly 2524,2105 plane 92 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 66 dragonfly 2150,4633 plane 59 3 against 4     layer 1 | best bounded                          worst today                            | B has a white and green veil bottom left; A a purple block there
+ 67 scarab    5011,4467 plane 113 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 68 dragonfly 3231,3804 plane 106 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 69 dragonfly 2111,2483 plane 81 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 70 dragonfly 3276,5218 plane 79 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 71 dragonfly 2387,4919 plane 61 today against 4 layer 1 | best bounded & rule                   worst today                            | C has a grey stepped veil right of centre and a cut, blocky highlight edge
+ 72 beetle    4658,3626 plane 93 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 73 scarab    4480,5607 plane 119 3 against 4     layer 1 | best rule                             worst bounded                          | small: B's glow bulges into the dark right of centre; C has a faint streak
+ 74 beetle    5112,3128 plane 71 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 75 scarab    4580,5365 plane 116 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 76 beetle    4130,3829 plane 104 3 against 4     layer 1 | best rule                             worst today                            | A loses light and texture around the centre blob, flat green; B is fullest
+ 77 scarab    4123,5374 plane 140 blurred         layer 1 | best rule & today                     worst bounded                          | C is blurred everywhere, highlight dim and soft | blurred C, said C
+ 78 dragonfly 3457,2862 plane 107 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 79 scarab    4307,4460 plane 133 glint           layer 1 | best bounded & rule                   worst today                            | C's yellow highlight at the left edge has a wider, blocky glow
+ 80 beetle    4130,3829 plane 104 blurred         layer 1 | best bounded & today                  worst rule                             | B is blurred everywhere, all fine points lost | blurred B, said B
+ 81 beetle    3696,4020 plane 109 today against 4 layer 1 | best bounded                          worst today                            | B has a hard blocky rim around the centre glints; A a square corner lower right
+ 82 dragonfly 3152,5127 plane 74 today against 4 layer 1 | best bounded & rule                   worst today                            | small: hair tip at centre is dimmer and greyer in A
+ 83 scarab    3901,4784 plane 146 anywhere        layer 0 | best rule, no layer & bounded, no layer worst today                            | small: C has slightly more streaky glow around the yellow highlights at left edge
+ 84 scarab    4915,4641 plane 114 glint           layer 0 | best alike                            worst -                                | all three look alike
+ 85 scarab    3912,4924 plane 144 today against 4 layer 1 | best rule & bounded                   worst today                            | C has a dark gridded patch at top right above the yellow highlight
+ 86 beetle    4154,3598 plane 101 anywhere        layer 1 | best alike                            worst -                                | all three alike; all lose the teal texture R shows
+ 87 dragonfly 2645,3703 plane 73 today against 4 layer 0 | best rule, no layer & bounded, no layer worst today                            | B has a square halo on lower left glint and loses most of the pale patches
+ 88 beetle    4268,4144 plane 104 today against 4 layer 0 | best rule, no layer & bounded, no layer worst today                            | B's bright ridge above centre is eaten, blue light at right broken up
+ 89 dragonfly 2818,3605 plane 78 today against 4 layer 1 | best bounded & today                  worst rule                             | A has a large teal veil and torn dark patch right of the edge
+ 90 beetle    4268,4144 plane 104 again           layer 0 | best rule, no layer & bounded, no layer worst today                            | C's bright ridge above centre is eaten, light at right broken up
+ 91 dragonfly 2670,3044 plane 84 today against 4 layer 0 | best rule, no layer                   worst today                            | C has hollow, outlined highlights and dark holes at left; B a dark notch there
+ 92 dragonfly 2646,2822 plane 80 3 against 4     layer 0 | best today                            worst -                                | B alone keeps the bright dashes at bottom right; A and C alike
+ 93 dragonfly 2646,2822 plane 80 again           layer 0 | best today                            worst -                                | C alone keeps the bright dashes at bottom right; A and B alike
+ 94 beetle    4456,3786 plane 98 glint           layer 1 | best alike                            worst -                                | all three look alike
+ 95 scarab    4115,5564 plane 140 today against 4 layer 1 | best bounded                          worst today                            | C has a square yellow halo around a dimmer highlight; B's right rim slightly stepped
+ 96 beetle    4908,4373 plane 96 anywhere        layer 0 | best alike                            worst -                                | all three look alike
+ 97 scarab    3901,4784 plane 146 blurred         layer 0 | best today & bounded, no layer        worst rule, no layer                   | B is blurred everywhere, highlight dim and soft | blurred B, said B
+round 3 against today    ALL       both       3 against 4     better 20, alike 4, worse 3
+round 3 against today    ALL       both       anywhere        better 4, alike 8, worse 0
+round 3 against today    ALL       both       every kind      better 47, alike 33, worse 5
+round 3 against today    ALL       both       glint           better 3, alike 21, worse 0
+round 3 against today    ALL       both       today against 4 better 20, alike 0, worse 2
+round 3 against today    ALL       no layer   every kind      better 22, alike 16, worse 4
+round 3 against today    ALL       with layer every kind      better 25, alike 17, worse 1
+round 3 against today    beetle    both       every kind      better 9, alike 12, worse 0
+round 3 against today    beetle    no layer   every kind      better 4, alike 6, worse 0
+round 3 against today    beetle    with layer every kind      better 5, alike 6, worse 0
+round 3 against today    dragonfly both       every kind      better 18, alike 12, worse 2
+round 3 against today    dragonfly no layer   every kind      better 10, alike 5, worse 1
+round 3 against today    dragonfly with layer every kind      better 8, alike 7, worse 1
+round 3 against today    scarab    both       every kind      better 20, alike 9, worse 3
+round 3 against today    scarab    no layer   every kind      better 8, alike 5, worse 3
+round 3 against today    scarab    with layer every kind      better 12, alike 4, worse 0
+round 4 against round 3  ALL       both       3 against 4     better 4, alike 15, worse 8
+round 4 against round 3  ALL       both       anywhere        better 1, alike 11, worse 0
+round 4 against round 3  ALL       both       every kind      better 9, alike 62, worse 14
+round 4 against round 3  ALL       both       glint           better 0, alike 24, worse 0
+round 4 against round 3  ALL       both       today against 4 better 4, alike 12, worse 6
+round 4 against round 3  ALL       no layer   every kind      better 3, alike 30, worse 9
+round 4 against round 3  ALL       with layer every kind      better 6, alike 32, worse 5
+round 4 against round 3  beetle    both       every kind      better 1, alike 18, worse 2
+round 4 against round 3  beetle    no layer   every kind      better 0, alike 9, worse 1
+round 4 against round 3  beetle    with layer every kind      better 1, alike 9, worse 1
+round 4 against round 3  dragonfly both       every kind      better 6, alike 22, worse 4
+round 4 against round 3  dragonfly no layer   every kind      better 2, alike 11, worse 3
+round 4 against round 3  dragonfly with layer every kind      better 4, alike 11, worse 1
+round 4 against round 3  scarab    both       every kind      better 2, alike 22, worse 8
+round 4 against round 3  scarab    no layer   every kind      better 1, alike 10, worse 5
+round 4 against round 3  scarab    with layer every kind      better 1, alike 12, worse 3
+round 4 against today    ALL       both       3 against 4     better 19, alike 4, worse 4
+round 4 against today    ALL       both       anywhere        better 4, alike 8, worse 0
+round 4 against today    ALL       both       every kind      better 46, alike 34, worse 5
+round 4 against today    ALL       both       glint           better 3, alike 21, worse 0
+round 4 against today    ALL       both       today against 4 better 20, alike 1, worse 1
+round 4 against today    ALL       no layer   every kind      better 22, alike 16, worse 4
+round 4 against today    ALL       with layer every kind      better 24, alike 18, worse 1
+round 4 against today    beetle    both       every kind      better 9, alike 12, worse 0
+round 4 against today    beetle    no layer   every kind      better 4, alike 6, worse 0
+round 4 against today    beetle    with layer every kind      better 5, alike 6, worse 0
+round 4 against today    dragonfly both       every kind      better 18, alike 13, worse 1
+round 4 against today    dragonfly no layer   every kind      better 10, alike 5, worse 1
+round 4 against today    dragonfly with layer every kind      better 8, alike 8, worse 0
+round 4 against today    scarab    both       every kind      better 19, alike 9, worse 4
+round 4 against today    scarab    no layer   every kind      better 8, alike 5, worse 3
+round 4 against today    scarab    with layer every kind      better 11, alike 4, worse 1

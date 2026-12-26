@@ -33,7 +33,10 @@ What the driver does, so that you need not:
   and if you wait for it, neither ever goes on. A render asks for 27 GB of free memory, and `run` for
   what you name. If that does not come while it is its turn and nobody else has a lock, it goes to the
   back. Without `BENCH_LOCKS` it takes no lock, says so, and waits for nothing, memory neither.
-- **It stops** its own render under 10 GB of free memory or after 15 minutes.
+- **It stops** its own render under 10 GB of free memory or after 15 minutes. A stop ends the program and all that
+  the program started, before the lock is given back. So does the program's own end: nothing works on without a turn.
+  The runs of `look`, `develop`, `window` and `fold` end in the same way, also when your own program is ended by force;
+  but nothing stops those of `window` and `fold` for memory or time.
 - **It never writes** into a capture folder, the owner's library or the installed program's folders. The
   render gets its own copy of the placement map and a fresh cache.
 - **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>-<settings>\`, named by

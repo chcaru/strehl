@@ -1,0 +1,16 @@
+dragonfly gain lit 1.15 dark 1.04
+dragonfly must fail: 12 of 12 made losses found, 22 spots in all
+dragonfly: against today, rule LOSES 10 (lit 5, dark 5; 356 px), WINS 154 (lit 53, dark 101; 11074 px)
+   lost: 2781,3205 dark 40 px, plane 103, side 1232 | 1771,5054 dark 69 px, plane 39, side 235 | 2728,3462 lit 35 px, plane 53, side 1192 | 1752,3463 lit 37 px, plane 49, side 216 | 2701,3207 dark 28 px, plane 46, side 1165 | 2649,3112 lit 30 px, plane 90, side 1113 | 3229,5552 lit 30 px, plane 49, side 367 | 2811,3107 lit 29 px, plane 44, side 1202 | 1800,5573 dark 30 px, plane 41, side 264 | 224
+dragonfly: against today, bounded LOSES 3 (lit 1, dark 2; 92 px), WINS 127 (lit 49, dark 78; 8606 px)
+   lost: 1753,3462 lit 38 px, plane 50, side 217 | 2702,3208 dark 27 px, plane 47, side 1166 | 1764,5056 dark 27 px, plane 47, side 228
+dragonfly: against rule, bounded LOSES 19 (lit 6, dark 13; 789 px), WINS 3 (lit 1, dark 2; 116 px)
+   lost: 2830,3122 lit 80 px, plane 83, side 1183 | 2821,3019 dark 102 px, plane 78, side 1192 | 2838,3116 dark 63 px, plane 78, side 1175 | 2824,3123 dark 62 px, plane 82, side 1189 | 2840,3024 dark 53 px, plane 77, side 1173 | 2827,3026 lit 36 px, plane 84, side 1186 | 2705,3434 dark 51 px, plane 79, side 1169 | 1712,5147 dark 27 px, plane 46, side 176 | 2774,3248 dark 29 px, plane 74, side 1238
+dragonfly: against today, bounded, no layer LOSES 13 (lit 1, dark 12; 454 px), WINS 129 (lit 50, dark 79; 8575 px)
+   lost: 2691,2478 dark 62 px, plane 92, side 902 | 1752,3463 lit 37 px, plane 49, side 216 | 2244,3705 dark 51 px, plane 71, side 708 | 3116,5427 dark 44 px, plane 72, side 492 | 3118,5402 dark 40 px, plane 68, side 517 | 2702,3208 dark 27 px, plane 47, side 1166 | 2960,3608 dark 31 px, plane 102, side 1053 | 2967,3618 dark 26 px, plane 97, side 1046 | 2958,3197 dark 27 px, plane 97, side 1055 | 
+dragonfly: against rule, no layer, bounded, no layer LOSES 22 (lit 5, dark 17; 840 px), WINS 4 (lit 1, dark 3; 112 px)
+   lost: 2821,3019 dark 88 px, plane 78, side 1192 | 2825,3125 dark 47 px, plane 83, side 1188 | 1715,5144 dark 54 px, plane 43, side 179 | 2829,3129 lit 37 px, plane 83, side 1184 | 1795,5578 dark 45 px, plane 52, side 259 | 2838,3115 dark 41 px, plane 78, side 1175 | 1825,5566 dark 34 px, plane 52, side 289 | 2114,4689 dark 29 px, plane 61, side 578 | 3119,5402 dark 39 px, plane 68, side 517 | 2
+dragonfly: against today, no layer, bounded, no layer LOSES 8 (lit 3, dark 5; 289 px), WINS 216 (lit 79, dark 137; 15357 px)
+   lost: 3133,3769 lit 42 px, plane 93, side 880 | 1949,4571 lit 34 px, plane 41, side 413 | 1755,3462 lit 53 px, plane 48, side 219 | 2947,4818 dark 40 px, plane 60, side 1066 | 2702,3208 dark 27 px, plane 47, side 1166 | 1944,4596 dark 35 px, plane 47, side 408 | 2955,4757 dark 27 px, plane 59, side 1058 | 2247,5261 dark 31 px, plane 70, side 658
+dragonfly: against today, room LOSES 0 (lit 0, dark 0; 0 px), WINS 0 (lit 0, dark 0; 0 px)
+   lost: 

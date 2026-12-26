@@ -1,4 +1,5 @@
 """Line O, the photographs' pixels and what in the files differs."""
+import os; os.environ.setdefault('OPENBLAS_NUM_THREADS', '4'); os.environ.setdefault('OMP_NUM_THREADS', '4')
 import pathlib, re, numpy as np, tifffile
 O = pathlib.Path('G:/strehl-work/qf-glintlines/off')
 for b in sorted(O.glob('*-base')):

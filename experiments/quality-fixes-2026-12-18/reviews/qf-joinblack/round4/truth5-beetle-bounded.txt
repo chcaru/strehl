@@ -1,0 +1,15 @@
+4344,4118   200 px plane 104 side 1033 | off the sharp plane: today 42, rule 37, bounded 9 | lighter: -30 +25 -1 |
+4488,4932   118 px plane 110 side 219 | off the sharp plane: today 72, rule 15, bounded 28 | lighter: -51 -11 -19 |
+4476,4924    58 px plane 110 side 227 | off the sharp plane: today 63, rule 12, bounded 39 | lighter: -42 -6 -24 |
+4584,4908    51 px plane 109 side 243 | off the sharp plane: today 62, rule 5, bounded 29 | lighter: -44 -1 -18 |
+4804,5018    47 px plane 107 side 133 | off the sharp plane: today 15, rule 15, bounded 44 | lighter: +9 +9 -16 |
+4586,4616    44 px plane 106 side 535 | off the sharp plane: today 53, rule 9, bounded 32 | lighter: -37 -4 -21 |
+4568,5020    40 px plane 110 side 131 | off the sharp plane: today 65, rule 15, bounded 43 | lighter: -46 -11 -30 |
+4612,4628    40 px plane 105 side 523 | off the sharp plane: today 53, rule 7, bounded 22 | lighter: -36 -5 -15 |
+5062,3604    39 px plane 83 side 601 | off the sharp plane: today 24, rule 38, bounded 4 | lighter: -16 +23 +1 |
+4446,4710    33 px plane 109 side 441 | off the sharp plane: today 62, rule 6, bounded 29 | lighter: -42 -3 -19 |
+4548,4698    33 px plane 106 side 453 | off the sharp plane: today 35, rule 28, bounded 8 | lighter: -24 +16 +1 |
+4600,4620    32 px plane 106 side 531 | off the sharp plane: today 54, rule 8, bounded 26 | lighter: -38 -5 -19 |
+beetle 27 patches; made veils found as added: 10 of 10
+   rule {'alike': 13, 'nearer': 12, 'farther': 2}
+   bounded {'alike': 10, 'nearer': 15, 'farther': 2}

@@ -1,0 +1,434 @@
+{
+ "1": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4993,
+  "y": 4600,
+  "shots": [
+   116,
+   116
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "2": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2725,
+  "y": 3182,
+  "shots": [
+   81,
+   81
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "3": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2723,
+  "y": 3078,
+  "shots": [
+   83,
+   83
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "4": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 4112,
+  "y": 4190,
+  "shots": [
+   108,
+   107
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "5": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 4203,
+  "y": 3770,
+  "shots": [
+   101,
+   100
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "6": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 3473,
+  "y": 3800,
+  "shots": [
+   108,
+   108
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "7": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 3883,
+  "y": 4554,
+  "shots": [
+   144,
+   144
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "8": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4389,
+  "y": 4269,
+  "shots": [
+   130,
+   130
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "9": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 4567,
+  "y": 4341,
+  "shots": [
+   104,
+   103
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "10": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4487,
+  "y": 5580,
+  "shots": [
+   119,
+   119
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "11": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 4276,
+  "y": 3618,
+  "shots": [
+   99,
+   100
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "12": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2376,
+  "y": 4913,
+  "shots": [
+   61,
+   61
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "13": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2750,
+  "y": 3309,
+  "shots": [
+   78,
+   89
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "14": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 3336,
+  "y": 4584,
+  "shots": [
+   113,
+   113
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "15": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 3236,
+  "y": 5014,
+  "shots": [
+   78,
+   78
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "16": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 5021,
+  "y": 3665,
+  "shots": [
+   83,
+   84
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "17": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 3394,
+  "y": 3985,
+  "shots": [
+   110,
+   109
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "18": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4322,
+  "y": 4970,
+  "shots": [
+   134,
+   134
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "19": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4518,
+  "y": 4579,
+  "shots": [
+   124,
+   124
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "20": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2805,
+  "y": 3622,
+  "shots": [
+   80,
+   84
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "21": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4870,
+  "y": 4975,
+  "shots": [
+   91,
+   107
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "22": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2762,
+  "y": 3469,
+  "shots": [
+   78,
+   83
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "23": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4118,
+  "y": 5561,
+  "shots": [
+   140,
+   140
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "24": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4178,
+  "y": 4671,
+  "shots": [
+   139,
+   139
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "25": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4714,
+  "y": 4877,
+  "shots": [
+   113,
+   112
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "26": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 4051,
+  "y": 3869,
+  "shots": [
+   105,
+   104
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "27": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2809,
+  "y": 3697,
+  "shots": [
+   80,
+   80
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "28": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 1817,
+  "y": 5550,
+  "shots": [
+   53,
+   47
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "29": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 4346,
+  "y": 4101,
+  "shots": [
+   104,
+   103
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "30": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 4446,
+  "y": 4596,
+  "shots": [
+   107,
+   107
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "31": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 3155,
+  "y": 4705,
+  "shots": [
+   108,
+   108
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "32": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2957,
+  "y": 3204,
+  "shots": [
+   106,
+   108
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "33": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 4526,
+  "y": 5500,
+  "shots": [
+   116,
+   117
+  ],
+  "A": "r2",
+  "B": "today"
+ },
+ "34": {
+  "window": "scarab",
+  "deck": "L",
+  "x": 3899,
+  "y": 5012,
+  "shots": [
+   146,
+   146
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "35": {
+  "window": "dragonfly",
+  "deck": "L",
+  "x": 2701,
+  "y": 2463,
+  "shots": [
+   85,
+   87
+  ],
+  "A": "today",
+  "B": "r2"
+ },
+ "36": {
+  "window": "beetle",
+  "deck": "L",
+  "x": 4803,
+  "y": 4659,
+  "shots": [
+   102,
+   102
+  ],
+  "A": "today",
+  "B": "r2"
+ }
+}
