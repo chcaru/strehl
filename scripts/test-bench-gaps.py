@@ -136,6 +136,9 @@ class SomePlanes(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'per-level.*STREHL_PYRAMID_COARSE_EVIDENCE'):
                 bench.fold(self.w, {'STREHL_HULL': 'per-level', 'STREHL_PYRAMID_COARSE_EVIDENCE': haze}, on='processor')
         self.assertEqual(self.given, [])
+        for out in ('haze', 'clamp'):                               # which leaves one of the two out
+            bench.fold(self.w, {'STREHL_HULL': 'per-level', 'STREHL_PYRAMID_COARSE_EVIDENCE': haze}, without=out)
+        self.assertEqual(len(self.given), 2)
 
     def test_planes_that_the_window_lacks_are_refused(self):
         for planes, says in ((range(8, 12), '10, 11 not in this window. It holds 4 to 9'), ([], 'names none')):
@@ -416,10 +419,13 @@ class Prices(unittest.TestCase):
             setattr(look, name, stub)
         lifted = self.good.copy()
         lifted[:, 160:] += 5
+        lifted[150, 200] += 30                                      # one pixel more: how rare it is and where is told with it
         p = bench.price(self.w, self.good, lifted, S=S, finished=(Side(self.good), Side(lifted)))
         self.assertAlmostEqual(p.developed[0]['ground after'] - p.developed[0]['ground before'], 5, delta=.6)
         self.assertGreater(p.developed[2]['ground after'], 3 * p.developed[0]['ground after'])
         self.assertIn('After Develop: the ground 2', repr(p))
+        self.assertIn('the most, 35, at 200, 150', repr(p))
+        self.assertAlmostEqual(p.developed[0]['ground changed'], 1, 2)
         with self.assertRaisesRegex(ValueError, 'the finished places are wanted'):
             bench.price(self.w, self.good, lifted, S=S)
 
@@ -583,7 +589,7 @@ class WhiteAndNumbers(unittest.TestCase):
         self.assertNotIn('layer-on', ' '.join(s.said))
         sheet = importlib.import_module('bench.sheet')              # a folder called Strehl is in every picture's words
         with mock.patch.object(sheet, '_names', lambda S: {'Strehl', 'plain', 'settings', 'brighter-ones'}):
-            for name, kept in (('brighter-one', True), ('brighter-ones', False)):
+            for name, kept in (('brighter-one', True), ('brighter-ones', False), ('Brighter-Ones', False)):
                 p = bench.develop(tagged, like=self.S, handles={'tag': name})
                 self.assertEqual('own code' in sheet._of(p, None)[2], kept)
 

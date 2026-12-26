@@ -270,6 +270,8 @@ class Price:
             out = {'changed': float((moved > 2).mean())}
             if self._black.any():
                 g = self._black
+                i, j = np.unravel_index(np.where(g, moved, -1).argmax(), g.shape)
+                out |= {'ground most at': (int(self._corner[0] + j), int(self._corner[1] + i))}
                 out |= {'ground before': float(p[g].mean()), 'ground after': float(q[g].mean()), 'ground most': int(moved[g].max()),
                         'ground changed': float((moved[g] > 2).mean())}
             self.developed[stops] = out
@@ -298,8 +300,8 @@ class Price:
                        + (f'OVER the line of {LINE:g} DN.' if g['most'] > LINE else f'Within the line of {LINE:g} DN.'))
         for stops, d in (self.developed or {}).items():
             says = 'After Develop' if not stops else 'And 2 stops brighter'
-            out.append((f'  {says}: the ground {d["ground before"]:.2f} to {d["ground after"]:.2f} of 255, no pixel of it by more than '
-                        f'{d["ground most"]}; ' if 'ground most' in d else f'  {says}: ')
+            out.append((f'  {says}: the ground {d["ground before"]:.2f} to {d["ground after"]:.2f} of 255, {100 * d["ground changed"]:.2f} % of it '
+                        f'by over 2, the most, {d["ground most"]}, at {d["ground most at"][0]}, {d["ground most at"][1]}; ' if 'ground most' in d else f'  {says}: ')
                        + f'{100 * d["changed"]:.2f} % of the whole place changed by over 2 of 255.')
         if self.developed is None:
             out.append('  Whether it shows after Develop was not asked: give S= and finished places.')

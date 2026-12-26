@@ -684,8 +684,8 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         Two switches bind others, and the engine refuses with the reason. STREHL_PYRAMID_PITS=two-reads, which mends flat pit
         floors, wants on='processor', four shots a plane, the haze switch STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast
         beside it at its own finest size (not STREHL_PYRAMID_COARSE_EVIDENCE_FINEST=1), and the site lift, the gate and the
-        clamp as they stand by default. It is refused beside STREHL_PYRAMID_ONE_EXPOSURE or STREHL_PYRAMID_MEAN_COARSE, and in a
-        very small place. Its merge has no .winner, which would be the first read's, and no .written_by, .moved or .clamped_to.
+        clamp as they stand by default. It is refused beside STREHL_PYRAMID_ONE_EXPOSURE, STREHL_PYRAMID_MEAN_COARSE or
+        STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST, and in a very small place. Its merge has no .winner, which would be the first read's, and no .written_by, .moved or .clamped_to.
         STREHL_HULL=per-level, a clamp at each size, wants on='processor' and no haze switch. It turns the site lift off
         by itself, so hold it against a merge with STREHL_SITE_LIFT=off, not against today's.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
@@ -714,7 +714,7 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
     chosen = _chosen_planes(w, planes)
     asked = w.recipe if recipe is None else recipe
     hull, haze = asked.get('STREHL_HULL', 'input-range').strip(), asked.get('STREHL_PYRAMID_COARSE_EVIDENCE', '').strip()
-    if hull == 'per-level' and haze.startswith('relative'):
+    if hull == 'per-level' and haze.startswith('relative') and without not in ('haze', 'clamp'):
         raise ValueError(f'STREHL_HULL=per-level and the haze switch, STREHL_PYRAMID_COARSE_EVIDENCE={haze}, do not go together: the engine '
                          'stops at it. Take one of them out of the recipe')
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
