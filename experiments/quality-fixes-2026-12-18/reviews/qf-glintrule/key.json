@@ -1,0 +1,828 @@
+[
+{
+"n": 1,
+"subject": "dragonfly",
+"x": 2677,
+"y": 2626,
+"kind": "line, won",
+"plane": 84,
+"order": [
+"today",
+"rule, no layer",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 2,
+"subject": "dragonfly",
+"x": 3172,
+"y": 3131,
+"kind": "4 against 5",
+"plane": 108,
+"order": [
+"today",
+"rule, no layer",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 3,
+"subject": "dragonfly",
+"x": 1778,
+"y": 3456,
+"kind": "patch",
+"plane": 66,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 4,
+"subject": "dragonfly",
+"x": 2720,
+"y": 3514,
+"kind": "veil",
+"plane": 79,
+"order": [
+"rule, no layer",
+"rule, guard",
+"today"
+],
+"bad": ""
+},
+{
+"n": 5,
+"subject": "dragonfly",
+"x": 2814,
+"y": 3428,
+"kind": "veil",
+"plane": 100,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 6,
+"subject": "dragonfly",
+"x": 2701,
+"y": 3207,
+"kind": "line, lost",
+"plane": 83,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 7,
+"subject": "dragonfly",
+"x": 3525,
+"y": 5381,
+"kind": "glint",
+"plane": 87,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 8,
+"subject": "dragonfly",
+"x": 2702,
+"y": 3284,
+"kind": "patch",
+"plane": 80,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 9,
+"subject": "dragonfly",
+"x": 2967,
+"y": 3618,
+"kind": "line, lost",
+"plane": 103,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 10,
+"subject": "dragonfly",
+"x": 2701,
+"y": 4814,
+"kind": "4 against 5",
+"plane": 69,
+"order": [
+"rule, no layer",
+"rule, guard",
+"today"
+],
+"bad": ""
+},
+{
+"n": 11,
+"subject": "dragonfly",
+"x": 2261,
+"y": 5258,
+"kind": "glint",
+"plane": 59,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 12,
+"subject": "dragonfly",
+"x": 2690,
+"y": 2874,
+"kind": "veil",
+"plane": 81,
+"order": [
+"rule, no layer",
+"rule, guard",
+"today"
+],
+"bad": ""
+},
+{
+"n": 13,
+"subject": "dragonfly",
+"x": 2175,
+"y": 4575,
+"kind": "line, won",
+"plane": 63,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 14,
+"subject": "dragonfly",
+"x": 2744,
+"y": 2820,
+"kind": "patch",
+"plane": 100,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 15,
+"subject": "dragonfly",
+"x": 2406,
+"y": 4710,
+"kind": "4 against 5",
+"plane": 62,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 16,
+"subject": "dragonfly",
+"x": 3611,
+"y": 4566,
+"kind": "glint",
+"plane": 99,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 17,
+"subject": "dragonfly",
+"x": 3603,
+"y": 5165,
+"kind": "glint",
+"plane": 89,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 18,
+"subject": "dragonfly",
+"x": 2940,
+"y": 4558,
+"kind": "patch",
+"plane": 75,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 19,
+"subject": "dragonfly",
+"x": 2826,
+"y": 3564,
+"kind": "veil",
+"plane": 81,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 20,
+"subject": "dragonfly",
+"x": 2185,
+"y": 5686,
+"kind": "4 against 5",
+"plane": 54,
+"order": [
+"today",
+"rule, no layer",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 21,
+"subject": "dragonfly",
+"x": 2690,
+"y": 2874,
+"kind": "again",
+"plane": 81,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 22,
+"subject": "dragonfly",
+"x": 2744,
+"y": 2820,
+"kind": "blurred",
+"plane": 100,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": "B"
+},
+{
+"n": 23,
+"subject": "beetle",
+"x": 4675,
+"y": 4842,
+"kind": "line, won",
+"plane": 107,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 24,
+"subject": "beetle",
+"x": 4773,
+"y": 4535,
+"kind": "4 against 5",
+"plane": 103,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 25,
+"subject": "beetle",
+"x": 4586,
+"y": 4911,
+"kind": "line, won",
+"plane": 109,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 26,
+"subject": "beetle",
+"x": 4184,
+"y": 3832,
+"kind": "patch",
+"plane": 103,
+"order": [
+"rule, no layer",
+"rule, guard",
+"today"
+],
+"bad": ""
+},
+{
+"n": 27,
+"subject": "beetle",
+"x": 4559,
+"y": 4527,
+"kind": "glint",
+"plane": 107,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 28,
+"subject": "beetle",
+"x": 5169,
+"y": 4213,
+"kind": "glint",
+"plane": 89,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 29,
+"subject": "beetle",
+"x": 4267,
+"y": 3609,
+"kind": "line, lost",
+"plane": 100,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 30,
+"subject": "beetle",
+"x": 4612,
+"y": 4628,
+"kind": "patch",
+"plane": 105,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 31,
+"subject": "beetle",
+"x": 3290,
+"y": 4296,
+"kind": "4 against 5",
+"plane": 111,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 32,
+"subject": "beetle",
+"x": 5039,
+"y": 4988,
+"kind": "4 against 5",
+"plane": 102,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 33,
+"subject": "beetle",
+"x": 4599,
+"y": 4793,
+"kind": "line, won",
+"plane": 107,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 34,
+"subject": "beetle",
+"x": 4588,
+"y": 4375,
+"kind": "4 against 5",
+"plane": 103,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 35,
+"subject": "beetle",
+"x": 4212,
+"y": 4517,
+"kind": "glint",
+"plane": 109,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 36,
+"subject": "beetle",
+"x": 5403,
+"y": 3047,
+"kind": "glint",
+"plane": 18,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 37,
+"subject": "beetle",
+"x": 4344,
+"y": 4118,
+"kind": "veil",
+"plane": 104,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 38,
+"subject": "beetle",
+"x": 4510,
+"y": 4714,
+"kind": "patch",
+"plane": 108,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 39,
+"subject": "beetle",
+"x": 4488,
+"y": 4932,
+"kind": "patch",
+"plane": 110,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 40,
+"subject": "beetle",
+"x": 4559,
+"y": 4527,
+"kind": "again",
+"plane": 107,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 41,
+"subject": "beetle",
+"x": 4612,
+"y": 4628,
+"kind": "blurred",
+"plane": 105,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": "B"
+},
+{
+"n": 42,
+"subject": "scarab",
+"x": 4446,
+"y": 4665,
+"kind": "glint",
+"plane": 130,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 43,
+"subject": "scarab",
+"x": 5082,
+"y": 5511,
+"kind": "line, lost",
+"plane": 134,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 44,
+"subject": "scarab",
+"x": 4136,
+"y": 4516,
+"kind": "patch",
+"plane": 139,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 45,
+"subject": "scarab",
+"x": 4351,
+"y": 4271,
+"kind": "4 against 5",
+"plane": 130,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 46,
+"subject": "scarab",
+"x": 4238,
+"y": 4630,
+"kind": "glint",
+"plane": 136,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 47,
+"subject": "scarab",
+"x": 3806,
+"y": 5670,
+"kind": "patch",
+"plane": 143,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 48,
+"subject": "scarab",
+"x": 3869,
+"y": 5338,
+"kind": "line, won",
+"plane": 145,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 49,
+"subject": "scarab",
+"x": 4642,
+"y": 5180,
+"kind": "patch",
+"plane": 115,
+"order": [
+"rule, no layer",
+"rule, guard",
+"today"
+],
+"bad": ""
+},
+{
+"n": 50,
+"subject": "scarab",
+"x": 4478,
+"y": 4108,
+"kind": "4 against 5",
+"plane": 124,
+"order": [
+"rule, guard",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 51,
+"subject": "scarab",
+"x": 3972,
+"y": 4120,
+"kind": "line, won",
+"plane": 140,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 52,
+"subject": "scarab",
+"x": 4472,
+"y": 5343,
+"kind": "4 against 5",
+"plane": 122,
+"order": [
+"rule, no layer",
+"rule, guard",
+"today"
+],
+"bad": ""
+},
+{
+"n": 53,
+"subject": "scarab",
+"x": 3806,
+"y": 5378,
+"kind": "glint",
+"plane": 147,
+"order": [
+"rule, guard",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"n": 54,
+"subject": "scarab",
+"x": 4347,
+"y": 4744,
+"kind": "4 against 5",
+"plane": 134,
+"order": [
+"today",
+"rule, no layer",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 55,
+"subject": "scarab",
+"x": 3904,
+"y": 5706,
+"kind": "patch",
+"plane": 143,
+"order": [
+"rule, no layer",
+"rule, guard",
+"today"
+],
+"bad": ""
+},
+{
+"n": 56,
+"subject": "scarab",
+"x": 3751,
+"y": 4082,
+"kind": "line, lost",
+"plane": 144,
+"order": [
+"today",
+"rule, guard",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"n": 57,
+"subject": "scarab",
+"x": 4210,
+"y": 5387,
+"kind": "glint",
+"plane": 136,
+"order": [
+"rule, no layer",
+"today",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 58,
+"subject": "scarab",
+"x": 4210,
+"y": 5387,
+"kind": "again",
+"plane": 136,
+"order": [
+"today",
+"rule, no layer",
+"rule, guard"
+],
+"bad": ""
+},
+{
+"n": 59,
+"subject": "scarab",
+"x": 4238,
+"y": 4630,
+"kind": "blurred",
+"plane": 136,
+"order": [
+"today",
+"rule, no layer",
+"rule, guard"
+],
+"bad": "B"
+}
+]

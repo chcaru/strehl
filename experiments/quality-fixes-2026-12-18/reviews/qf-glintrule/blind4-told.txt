@@ -1,0 +1,119 @@
+ 1 dragonfly 2677,2626 line, won   best rule, no layer & rule, guard   worst today                      | In A the small bright glint at the edge is smeared and dimmed and the lower blue area is flat; B and C keep both. 
+ 2 dragonfly 3172,3131 4 against 5 best alike                          worst -                          | All three alike. 
+ 3 dragonfly 1778,3456 patch       best rule, no layer & rule, guard   worst today                      | B has an orange haze over the dark gap and a torn, blotchy orange glint; A and C keep its shape. 
+ 4 dragonfly 2720,3514 veil        best today                          worst rule, no layer & rule, guard | A and B lay a large rounded teal veil over the dark part; C keeps it dark as in the reference. 
+ 5 dragonfly 2814,3428 veil        best today                          worst rule, no layer & rule, guard | Slight: the dark stem runs through more whole in B, while A and C break it with a blue blob and a yellow spot; all three have false patches. 
+ 6 dragonfly 2701,3207 line, lost  best rule, guard & rule, no layer   worst today                      | A cuts the soft blue flare down to a thin line and lays a blue haze patch over the dark part below. 
+ 7 dragonfly 3525,5381 glint       best alike                          worst -                          | All three alike. 
+ 8 dragonfly 2702,3284 patch       best rule, guard & rule, no layer   worst today                      | A has a wide blue haze over the dark gap and over the edge of the speckled body. 
+ 9 dragonfly 2967,3618 line, lost  best rule, no layer                 worst rule, guard & today        | Slight: all three lose the hairs and texture around; A and B show the glint in a block cut in square steps, C has a clean line but with a false red glow. 
+10 dragonfly 2701,4814 4 against 5 best alike                          worst -                          | All three alike. 
+11 dragonfly 2261,5258 glint       best rule, guard & rule, no layer   worst today                      | A has a purple haze ring at the left of the glint and cuts off its right side; B and C keep the glint nearer to its shape. 
+12 dragonfly 2690,2874 veil        best today                          worst rule, no layer & rule, guard | C keeps the dark wedge whole, though it loses the bead line at lower right; A and B fill the wedge with a green patch, a false curved edge and stepped bars. 
+13 dragonfly 2175,4575 line, won   best rule, no layer & rule, guard   worst today                      | B tears the big glint into pieces with flat grey patches around it. 
+14 dragonfly 2744,2820 patch       best today                          worst rule, guard & rule, no layer | B keeps the dark branch joined to the stem; A and C lose the joint and show stray pale pieces. 
+15 dragonfly 2406,4710 4 against 5 best rule, guard & today            worst rule, no layer             | Slight: C has the widest pink glow around the glint plus a purple stain below; A has the purple stain and B a banded haze at the left. 
+16 dragonfly 3611,4566 glint       best alike                          worst -                          | All three alike. 
+17 dragonfly 3603,5165 glint       best alike                          worst -                          | All three alike. 
+18 dragonfly 2940,4558 patch       best rule, guard                    worst today                      | A keeps the grain of the bright body; B has a smooth patch in its middle; C is smeared, with a red glow and a false outline. 
+19 dragonfly 2826,3564 veil        best today                          worst rule, guard & rule, no layer | B and C have a large teal blob over the dark part beside the edge; A keeps it clean. 
+20 dragonfly 2185,5686 4 against 5 best alike                          worst -                          | All three alike; each loses some fine lines at lower right. 
+21 dragonfly 2690,2874 again       best today                          worst rule, guard & rule, no layer | C keeps the dark wedge whole, though it loses the bead line at lower right; A and B fill the wedge with a green patch, a false curved edge and stepped bars. 
+22 dragonfly 2744,2820 blurred     best today & rule, no layer         worst rule, guard                | B is blurred all over and the dark branch is lost. | blurred B, said B
+23 beetle    4675,4842 line, won   best rule, no layer & rule, guard   worst today                      | B loses the pale line and the texture in the middle and dims the upper glint row. 
+24 beetle    4773,4535 4 against 5 best alike                          worst -                          | All three alike. 
+25 beetle    4586,4911 line, won   best rule, guard & rule, no layer   worst today                      | A loses or dims many of the small glints at the left and the edge in the middle. 
+26 beetle    4184,3832 patch       best rule, no layer & rule, guard   worst today                      | C has flat green patches where the reference has texture. 
+27 beetle    4559,4527 glint       best rule, guard & rule, no layer   worst today                      | Slight: B cuts the soft glow of the left flare off with a hard edge. 
+28 beetle    5169,4213 glint       best alike                          worst -                          | All three alike. 
+29 beetle    4267,3609 line, lost  best rule, guard                    worst rule, no layer & today     | Slight: C fades out softly at the right end; B cuts it off straight and A has a dark notch and a false pointed tail. 
+30 beetle    4612,4628 patch       best rule, guard & rule, no layer   worst today                      | A has flat patches in place of the fine texture and frays the end of the blue hair. 
+31 beetle    3290,4296 4 against 5 best alike                          worst -                          | All three alike. 
+32 beetle    5039,4988 4 against 5 best rule, guard & rule, no layer   worst today                      | Slight: C cuts the glow at the right of the beads in square steps. 
+33 beetle    4599,4793 line, won   best rule, guard & rule, no layer   worst today                      | B loses the small glints in the middle and at the right and puts a soft smudge there. 
+34 beetle    4588,4375 4 against 5 best alike                          worst -                          | All three alike. 
+35 beetle    4212,4517 glint       best alike                          worst -                          | All three alike; each has the same faint false patch right of the glint. 
+36 beetle    5403,3047 glint       best alike                          worst -                          | All three alike. 
+37 beetle    4344,4118 veil        best rule, guard & rule, no layer   worst today                      | B has flat empty patches where the reference has fine glints, and a smeared patch at the left. 
+38 beetle    4510,4714 patch       best rule, guard & rule, no layer   worst today                      | A has large flat patches where the reference has texture. 
+39 beetle    4488,4932 patch       best rule, no layer & rule, guard   worst today                      | B has flat teal patches in place of most of the texture between the glints. 
+40 beetle    4559,4527 again       best rule, guard & rule, no layer   worst today                      | Slight: A cuts the soft glow of the left flare off with a hard edge. 
+41 beetle    4612,4628 blurred     best today & rule, no layer         worst rule, guard                | B is blurred all over; A and C keep the fine glints, though both have flat patches. | blurred B, said B
+42 scarab    4446,4665 glint       best rule, guard & rule, no layer   worst today                      | Slight: A has a ragged dark-speckled rim around the main glint. 
+43 scarab    5082,5511 line, lost  best rule, guard & rule, no layer   worst today                      | C smears the green glints into a flat, dim band without grain. 
+44 scarab    4136,4516 patch       best rule, guard & rule, no layer   worst today                      | B has lost the middle glint and left a flat patch with stray coloured dots. 
+45 scarab    4351,4271 4 against 5 best rule, guard & rule, no layer   worst today                      | C tears the lower half of the big glint into pieces and has a blotchy haze above. 
+46 scarab    4238,4630 glint       best rule, guard & rule, no layer   worst today                      | C has a greenish haze with a grid of stripes around the glint and a larger false yellow blotch at upper left. 
+47 scarab    3806,5670 patch       best rule, guard & rule, no layer   worst today                      | B swells and dims the glints into soft blobs. 
+48 scarab    3869,5338 line, won   best rule, guard & rule, no layer   worst today                      | A tears the middle glint into dim square pieces. 
+49 scarab    4642,5180 patch       best rule, no layer & rule, guard   worst today                      | C tears and thins the long glint and leaves dark holes in it. 
+50 scarab    4478,4108 4 against 5 best alike                          worst -                          | All three alike. 
+51 scarab    3972,4120 line, won   best rule, guard & rule, no layer   worst today                      | A tears and dims the middle glint. 
+52 scarab    4472,5343 4 against 5 best alike                          worst -                          | Nearly alike: A has a slightly ragged left edge on the glint and C very faint stripes at the right; no one is clearly better. 
+53 scarab    3806,5378 glint       best rule, guard & rule, no layer   worst today                      | Slight: C has a dark dotted patch beside the upper left glint and a little more haze around the glints. 
+54 scarab    4347,4744 4 against 5 best rule, guard                    worst today                      | A has a dark dotted grid at the left of the glint and a dotted haze at the right; B dims the green left end; C is whole. 
+55 scarab    3904,5706 patch       best rule, no layer & rule, guard   worst today                      | C has false rings around the glints, dims some of them and lays a haze between them. 
+56 scarab    3751,4082 line, lost  best rule, guard & rule, no layer   worst today                      | A tears and dims the lower part of the yellow glint. 
+57 scarab    4210,5387 glint       best rule, guard                    worst today                      | B cuts the glint in square steps; A loses most of the small lower glint; C keeps both best. 
+58 scarab    4210,5387 again       best rule, guard                    worst today                      | A cuts the glint in square steps; B loses most of the small lower glint; C keeps both best. 
+59 scarab    4238,4630 blurred     best today & rule, guard            worst rule, no layer             | B is blurred all over; A and C are sharp, with the same faint striped haze around the glint. | blurred B, said B
+beetle    rule, guard    against today        4 against 5  better 1, alike 3, worse 0
+beetle    rule, guard    against today        ALL          better 11, alike 6, worse 0
+beetle    rule, guard    against today        glint        better 1, alike 3, worse 0
+beetle    rule, guard    against today        line, lost   better 1, alike 0, worse 0
+beetle    rule, guard    against today        line, won    better 3, alike 0, worse 0
+beetle    rule, guard    against today        patch        better 4, alike 0, worse 0
+beetle    rule, guard    against today        veil         better 1, alike 0, worse 0
+beetle    rule, no layer against rule, guard  4 against 5  better 0, alike 4, worse 0
+beetle    rule, no layer against rule, guard  ALL          better 0, alike 16, worse 1
+beetle    rule, no layer against rule, guard  glint        better 0, alike 4, worse 0
+beetle    rule, no layer against rule, guard  line, lost   better 0, alike 0, worse 1
+beetle    rule, no layer against rule, guard  line, won    better 0, alike 3, worse 0
+beetle    rule, no layer against rule, guard  patch        better 0, alike 4, worse 0
+beetle    rule, no layer against rule, guard  veil         better 0, alike 1, worse 0
+beetle    rule, no layer against today        4 against 5  better 1, alike 3, worse 0
+beetle    rule, no layer against today        ALL          better 10, alike 7, worse 0
+beetle    rule, no layer against today        glint        better 1, alike 3, worse 0
+beetle    rule, no layer against today        line, lost   better 0, alike 1, worse 0
+beetle    rule, no layer against today        line, won    better 3, alike 0, worse 0
+beetle    rule, no layer against today        patch        better 4, alike 0, worse 0
+beetle    rule, no layer against today        veil         better 1, alike 0, worse 0
+dragonfly rule, guard    against today        4 against 5  better 0, alike 4, worse 0
+dragonfly rule, guard    against today        ALL          better 7, alike 8, worse 5
+dragonfly rule, guard    against today        glint        better 1, alike 3, worse 0
+dragonfly rule, guard    against today        line, lost   better 1, alike 1, worse 0
+dragonfly rule, guard    against today        line, won    better 2, alike 0, worse 0
+dragonfly rule, guard    against today        patch        better 3, alike 0, worse 1
+dragonfly rule, guard    against today        veil         better 0, alike 0, worse 4
+dragonfly rule, no layer against rule, guard  4 against 5  better 0, alike 3, worse 1
+dragonfly rule, no layer against rule, guard  ALL          better 1, alike 17, worse 2
+dragonfly rule, no layer against rule, guard  glint        better 0, alike 4, worse 0
+dragonfly rule, no layer against rule, guard  line, lost   better 1, alike 1, worse 0
+dragonfly rule, no layer against rule, guard  line, won    better 0, alike 2, worse 0
+dragonfly rule, no layer against rule, guard  patch        better 0, alike 3, worse 1
+dragonfly rule, no layer against rule, guard  veil         better 0, alike 4, worse 0
+dragonfly rule, no layer against today        4 against 5  better 0, alike 3, worse 1
+dragonfly rule, no layer against today        ALL          better 8, alike 6, worse 6
+dragonfly rule, no layer against today        glint        better 1, alike 3, worse 0
+dragonfly rule, no layer against today        line, lost   better 2, alike 0, worse 0
+dragonfly rule, no layer against today        line, won    better 2, alike 0, worse 0
+dragonfly rule, no layer against today        patch        better 3, alike 0, worse 1
+dragonfly rule, no layer against today        veil         better 0, alike 0, worse 4
+scarab    rule, guard    against today        4 against 5  better 2, alike 2, worse 0
+scarab    rule, guard    against today        ALL          better 14, alike 2, worse 0
+scarab    rule, guard    against today        glint        better 4, alike 0, worse 0
+scarab    rule, guard    against today        line, lost   better 2, alike 0, worse 0
+scarab    rule, guard    against today        line, won    better 2, alike 0, worse 0
+scarab    rule, guard    against today        patch        better 4, alike 0, worse 0
+scarab    rule, no layer against rule, guard  4 against 5  better 0, alike 3, worse 1
+scarab    rule, no layer against rule, guard  ALL          better 0, alike 14, worse 2
+scarab    rule, no layer against rule, guard  glint        better 0, alike 3, worse 1
+scarab    rule, no layer against rule, guard  line, lost   better 0, alike 2, worse 0
+scarab    rule, no layer against rule, guard  line, won    better 0, alike 2, worse 0
+scarab    rule, no layer against rule, guard  patch        better 0, alike 4, worse 0
+scarab    rule, no layer against today        4 against 5  better 2, alike 2, worse 0
+scarab    rule, no layer against today        ALL          better 14, alike 2, worse 0
+scarab    rule, no layer against today        glint        better 4, alike 0, worse 0
+scarab    rule, no layer against today        line, lost   better 2, alike 0, worse 0
+scarab    rule, no layer against today        line, won    better 2, alike 0, worse 0
+scarab    rule, no layer against today        patch        better 4, alike 0, worse 0
