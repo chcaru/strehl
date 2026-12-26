@@ -262,8 +262,9 @@ python scripts/test-help.py Pages                # every page against the code, 
 ```
 
 With `BENCH_PROGRAM` the skipped ones fold, finish and develop a made beetle. MEASURED with the program
-of main at 3b8b01912, on the merged tree with all mends: this file whole, 68; `test-help.py` whole and in
-one process, 63; `test-bench-replay.py`, 18; `test-bench-finish.py`, 11, one skipped; and the examples of
-`window`, `fold`, `finish`, `drawing`, `price`, `sheet`, `questions`, `develop`, `blind`, `seam` and
-`replay`. Of `test-bench-p1.py` all but the tests of the queue passed so; those need a process that holds
-no turn itself, and pass in one.
+of main at 3b8b01912, on the tree with the second merge: this file whole, 69; `test-bench-p1.py`, 68, with
+the tests of the queue; `test-bench-replay.py`, 18; `test-bench-finish.py`, 14, one skipped. That program
+is older than a rule in the merge, and knows no `--rule`. So of `test-help.py`, whole and in one process,
+61 of 63 passed, and the two that run the example of `fold` did not; before the second merge all 63 did.
+All nine of `test-bench-rule.py` end there for the same reason. NOT RUN on any engine: a rule beside
+`planes=`.
