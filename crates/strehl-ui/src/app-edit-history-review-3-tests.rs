@@ -216,3 +216,50 @@ fn n2_a_desktop_says_in_its_library_what_it_keeps() {
         assert!(folder == root || !folder.join(LIBRARY_KEEPS).exists());
     }
 }
+
+/// N3: ground that is pure black, and light on it in both places. It is seen in both,
+/// and more before the curve than after it: the ground key does not take it off.
+#[test]
+fn n3_a_layer_lights_black_ground_before_the_curve_too() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    image::ImageBuffer::<image::Rgb<u16>, Vec<u16>>::from_fn(96, 64, |x, _| {
+        image::Rgb(if x < 60 { [300; 3] } else { [30000; 3] })
+    })
+    .save(&photo.path)
+    .unwrap();
+    let mut app = photo.open_with_history(&ctx);
+    let mut recipe = app.editor.recipe.clone();
+    recipe.backdrop = Some(Backdrop {
+        threshold: 0.01,
+        softness: 1.0,
+        key: BackdropKey::Ground,
+        enabled: true,
+        pedestal: 0.0,
+    });
+    app.editor.replace(recipe).unwrap();
+    quiet(&mut app, &ctx);
+    app.editor.flush().unwrap();
+    drop(app);
+    let ground = || {
+        let app = photo.open_with_history(&ctx);
+        let loaded = app.editor.loaded.as_ref().unwrap();
+        loaded.image.render_sdr8(&app.editor.recipe).unwrap()[(10 * 96 + 10) * 3]
+    };
+    assert_eq!(ground(), 0);
+    let lit = [LayerPlace::Before, LayerPlace::After].map(|curve| {
+        let new = layer_of(&photo, curve, 0.02, 24);
+        let done = photo.history().layer(&agent_r(), &new, &Say::default());
+        let now = ground();
+        let take = Take {
+            number: Some(done.unwrap().lines[0]),
+            ..Take::default()
+        };
+        photo.history().undo(&agent_r(), &take).unwrap();
+        now
+    });
+    assert_eq!(ground(), 0);
+    assert!(
+        lit[0] > 40 && lit[1] == 5,
+        "before and after the curve: {lit:?}"
+    );
+}

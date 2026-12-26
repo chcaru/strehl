@@ -3,13 +3,17 @@ strehl-history. Every photograph is a made one in a scratch folder. `python scri
 <name> <slider> <n>` is one of the two programs of check 10, `made <folder>` writes the history of check 13, and `read <folder>` prints `S.history()` of
 it."""
 import concurrent.futures
+import contextlib
 import hashlib
+import inspect
+import io
 import json
 import os
 import pathlib
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 import unittest.mock
 import warnings
@@ -763,6 +767,52 @@ class Layers(unittest.TestCase):
             self.assertEqual((page.count('Not all of these is captured light: drawn, added.') > 0, 'bare' in page), (True, False))
             quick = bench.look(lambda p: p.light * 0.5, 'whole', quick=True)
             self.assertIn('without the layers', repr(quick) + str(getattr(quick, 'said', '')))
+
+    @unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'BENCH_PROGRAM names no strehl')
+    def test_the_page_runs_as_written_and_the_ground_is_measured(self):
+        """The example of the page, word for word; then light on the black ground in both places."""
+        import bench
+        room = tempfile.TemporaryDirectory()
+        self.addCleanup(room.cleanup)
+        page = inspect.getdoc(h.layer)
+        example = textwrap.dedent(page[page.index('Example:') + len('Example:'):page.index('Gives:')])
+
+        def said(call):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                got = call()
+            return got, out.getvalue()
+
+        with unittest.mock.patch.dict(os.environ, BENCH_STORE=room.name):
+            names = {}
+            exec('from bench import *', names)                      # as AGENTS.md begins every script
+            exec(example, names)
+            self.assertEqual([r.state for r in h.Kept.history(names['S']) if r.act == 'step'], ['off'])
+            S = bench.stack('made with settings', author='agent 1')
+            ground = bench.develop(S).whole().max(2) == 0
+            self.assertTrue(ground[840:864, 20:44].all())
+            lit = {}
+            for where in ('before', 'after'):
+                for light, strength in ((0.02, 1), (0.3, 0.5), (1e-6, 1)):
+                    done, words = said(lambda: h.layer(S, np.full((24, 24, 3), light, np.float32), at=(20, 840), marks=['drawn'],
+                                                       strength=strength, **{where: 'curve'}))
+                    # The whole finished picture says the same: before the curve it lights a rim round itself too.
+                    now = bench.develop(S).whole().max(2)[ground]
+                    count = int((now > 0.5 / 255 * 65535).sum())
+                    lit[where, light] = now.max() / 257
+                    with self.subTest(where=where, light=light):
+                        if count:
+                            self.assertRegex(words, rf'lights {count} pixels of ground that was pure black, up to {now.max() / 257:.0f} of 255')
+                        else:
+                            self.assertRegex(words, r'measured: the \d+ pixels of pure black there stay black')
+                    h.undo(S, step=done.lines[0])
+            self.assertGreater(lit['before', 0.02], lit['after', 0.02])
+            self.assertGreater(lit['after', 0.02], 4)
+            # Where it cannot be measured, that is said, and why.
+            small = Photograph(S.settings_file.parent, 'agent 2')
+            small.settings_file, small.size = S.settings_file, S.size
+            _, words = said(lambda: h.layer(small, np.full((24, 24, 3), 0.3, np.float32), at=(20, 840), marks=['drawn']))
+            self.assertIn('was not measured: only a photograph that stack(name) opened', words)
 
 
 def _beside(path):
