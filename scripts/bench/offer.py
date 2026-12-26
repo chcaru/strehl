@@ -17,7 +17,7 @@ from . import page as leaf
 from . import painted
 from . import photograph as ph
 from .help import call
-from .look import gone_black, seal, unseal
+from .look import gone_black, how_bright, seal, unseal
 
 LETTERS = 'ABCDEFGH'
 
@@ -28,8 +28,9 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
 
     When: I cannot decide this for him. Which one does he like?
     Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE, with one JPEG for each picture and a file
-        of answers; delete the folder, and the question is gone. out= writes one page more, never over a file nor into a
-        capture; if the offer fails, no page stays. Nothing is sent to anybody. It never asks: it is the question.
+        of answers; delete the folder, and the question is gone. The file last.json beside it is written anew: it holds
+        the number of the last question, and while it stands no number is given out twice. out= writes one page more,
+        never over a file nor into a capture; if the offer fails, no page stays. Nothing is sent to anybody. It never asks: it is the question.
     Group: Keep
     Asked as: choose, choice, pick, prefer, favourite, which is best, which is better, decide, ask my person, which do
         you like, vote, options, show him, blind test, versions, two versions, answer, feedback, approve, page,
@@ -66,7 +67,10 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         and row.painted the same in the frame; row.mask_on('B') is what he painted while B lay under his finger. A painting that the
         chat has spoiled is called damaged and gives no mask, and one that did not come at all is asked for; the letter
         beside it still chooses. .page is the page's path.
-    Costs: a file for each picture, which costs what a file of develop costs. A page weighs up to mb=.
+        Of each file it says how bright the animal came out, but for a finished one that was turned or made smaller. Read these lines before you send the page: a version that you
+        judged on a view of your own can come out black.
+    Costs: a file for each picture, which costs what a file of develop costs, and waits its turn as that does. A page
+        weighs up to mb=.
     Cannot: put a capture, a master or a program on a page: it refuses by what a file holds, and writes nothing.
         Pictures are drawn anew, so nothing goes along that a file carries beside them. Your words it reads, and
         refuses what it knows: a path from a drive, a server or a home folder; a folder's name with figures in it, if
@@ -82,7 +86,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         shoot: sketches from a few planes. Offer finished pictures.
     Near: asks, ask, develop, look
     """
-    from .develop import Finished, Picture, _say_marks, develop, marks_of, named
+    from .develop import Finished, Picture, _say_marks, as_it_is, develop, marks_of, named
     from .develop import plain as usual_of
     if not str(ask).strip():
         raise ValueError('ask= is the question that your person answers')
@@ -112,7 +116,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         raise ValueError(f'{len(sides)} pictures: a person chooses between two and {len(LETTERS)}')
     frame = S.frame or ph.Frame(S)
     for p in sides:
-        if isinstance(p, Finished) and (p.wide, p.high) != tuple(frame.size):
+        if as_it_is(p) and (p.wide, p.high) != tuple(frame.size):
             raise ValueError(f'{p.name} is {p.wide} x {p.high} and the frame here is {frame.size[0]} x {frame.size[1]}. A choice '
                              'between two frames is a choice of frame. Set S.frame to its frame, or leave it out.')
     if blind:
@@ -127,10 +131,10 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         for letter, p in zip(LETTERS, sides):
             safe = re.sub(r'[^\w-]+', '-', leaf.label(p) or '').strip('-')
             file = folder / (f'{letter}.jpg' if blind or not safe else f'{letter}-{safe}.jpg')
-            if isinstance(p, Finished):
+            if as_it_is(p):
                 _packed(p, file, size)
                 _say_marks(file, marks_of(p))
-                print('\n    '.join([f'{file}: {p.said}', *gone_black(p)]))
+                print('\n    '.join([f'{file}: {p.said}', *how_bright(p), *gone_black(p)]))
             else:
                 p.write(file, size=size, quality=95)
             notes.append({'letter': letter, 'name': p.name, 'file': file.name, 'key': p.key, 'made_by': p.said})
@@ -191,12 +195,14 @@ def _places(frame, at):
 
 def _new(S):
     """A new folder for a question, under the next number."""
-    root = S.folder / 'offers'
+    root = closed.folder(S.folder / 'offers')
     root.mkdir(exist_ok=True)
     n = 1 + max((int(d.name) for d in root.iterdir() if d.name.isdigit()), default=0)
+    n = max(n, 1 + ph.read(root / 'last.json', 0))      # no number twice: an old page may still be answered
     while True:
         try:
             (root / f'{n:04d}').mkdir()
+            ph.write(root / 'last.json', n)
             return root / f'{n:04d}'
         except FileExistsError:
             n += 1

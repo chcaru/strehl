@@ -1,0 +1,6 @@
+4578,5054   351 px plane 109 side 97 | off the sharp plane: today 23, rule, no layer 23, roomy, no layer 43 | lighter: -17 -16 +27 | ADDED by roomy, no layer
+4344,4118   201 px plane 104 side 1033 | off the sharp plane: today 42, rule, no layer 37, roomy, no layer 37 | lighter: -30 +25 +25 | ADDED by rule, no layer ADDED by roomy, no layer
+4598,5046    66 px plane 109 side 105 | off the sharp plane: today 60, rule, no layer 60, roomy, no layer 9 | lighter: -47 -45 -6 |
+beetle 28 patches; made veils found as added: 10 of 10
+   rule, no layer {'alike': 14, 'ADDED': 1, 'ADDED px': 201, 'nearer': 12, 'farther': 2}
+   roomy, no layer {'alike': 12, 'farther': 3, 'ADDED': 2, 'ADDED px': 552, 'nearer': 13}

@@ -164,7 +164,7 @@ impl StackArgs {
             strehl_core::pyramid::COARSE_EVIDENCE_ENV
         );
         ensure!(
-            !strehl_core::pyramid::one_exposure_default(),
+            strehl_core::pyramid::one_exposure_default().is_none(),
             "{} is not possible here: session fusion does not fold with it",
             strehl_core::pyramid::ONE_EXPOSURE_ENV
         );
