@@ -1,0 +1,29 @@
+answers = "The one road on which a beetle rolls like a wheel with its middle dead level, and what another beetle does on that road."
+also = ["road", "rolling", "wheel", "outline", "funny", "loop film"]
+kind = "study"
+shows = "Odd hills in one white line. The beetle rolls over them head over tail, and its middle stays on a ruled line. The next one lurches."
+leaves_as = "a film that closes, 1080 x 1350, 60 frames a second, 17 to 22 s, under 6 MB; and a still, 6,000 px wide"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photographs of the rainbow beetle and the green scarab. The program is free, the pictures are his."
+unsure = "Legs and feelers are left out. Both beetles are drawn in one length: their true sizes were not at hand."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the rainbow beetle"
+
+[needs]
+files = ["master"]
+helps = ["outline", "other"]
+
+[cost]
+memory = "0.6 GB"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
