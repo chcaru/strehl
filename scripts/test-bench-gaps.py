@@ -157,6 +157,27 @@ class SomePlanes(unittest.TestCase):
 
 @unittest.skipUnless(PROGRAM, 'NOT RUN: BENCH_PROGRAM names no strehl')
 class SomePlanesByTheEngine(unittest.TestCase):
+    def test_a_rule_beside_some_planes_goes_by_their_own_numbers(self):
+        m = bench.made_stack()
+        w = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
+        k = m.sharp['pit']
+        some, near = range(k - 2, k + 3), (k, k + 1)
+        rule = f'fn bounds(h: Here) -> vec2f {{ let on = step({near[0]}.0, h.plane) * step(h.plane, {near[1]}.0); return vec2f(on, on); }}'
+        try:
+            both = bench.fold(w, planes=some, rule=rule)
+        except RuntimeError as why:
+            if "unexpected argument '--rule'" in str(why):
+                self.skipTest('this program is older than a rule in the merge')
+            raise
+        its = np.array([w.planes[w.numbers.index(n)] for n in near])
+        free = bench.fold(w, planes=some, without='clamp').light
+        self.assertTrue(np.array_equal(both.light, np.minimum(np.maximum(free, its.min(0)), its.max(0))))
+        self.assertEqual((both.numbers, both.rule['functions']), (list(some), ['bounds']))
+        self.assertFalse(np.array_equal(both.light, bench.fold(w, planes=some).light))
+        one, round_ = (bench.fold(w, planes=some, rule=rule, placebo=n).light for n in (1, 6))        # five planes: 6 on is 1 on
+        self.assertTrue(np.array_equal(one, round_))
+        self.assertFalse(np.array_equal(one, both.light))
+
     def test_one_plane_alone_is_that_plane_and_all_of_them_are_the_merge(self):
         m = bench.made_stack()
         w = bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
@@ -843,6 +864,7 @@ class Sheets(unittest.TestCase):
             self.assertNotIn('a/b.json', bench._filled_with(w))
         w.about['switches'] |= {'STREHL_DEFECT_MAP': 'C:/a/map.tiff'}                 # a file that changes pixels
         self.assertIn('STREHL_DEFECT_MAP=a file', bench._filled_with(w))
+        self.assertIn(', STREHL_DEFECT_MAP=a file', bench._other(w, {'STREHL_DEFECT_MAP': 'maps/secret.tiff'}))
         del w.about['switches']['STREHL_RESTORE_GLINTS']
         self.assertIn('STREHL_RESTORE_GLINTS=not set', bench._filled_with(w))
 

@@ -780,10 +780,11 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
             second for the highest, 1 yes and 0 no. h.plane is the plane's number in the stack, h.x and h.y the
             place in the upright picture. Where it lets no plane, all planes count, as without a rule. It has no
             loop, and a text that is wrong is refused with its line before any plane is read. On the card only.
+            Beside planes= it is shown those planes alone, each under its own number in the stack.
         fields (arrays, {name: array}): what the rule reads, by field(NAME, h), the name in capitals. Each has a
             number for every pixel of the place, or of w.wide; beyond it, its edge holds.
         placebo (planes): shows the rule each plane under the number of the kept plane so many on, 24 say. What mends the place
-            as well then is not the right planes' doing.
+            as well then is not the right planes' doing. It counts round the planes that are merged: among 26, 30 on is 4 on.
         on ('card', 'processor' or 'both'): where it is merged. Only the processor names the winner.
         camera (a name and an ISO): of a window that an older build filled, as in 'ILCE-7CR:100'. Only two switches need it,
             and say so: STREHL_PYRAMID_PITS and STREHL_PYRAMID_ONE_EXPOSURE. A window that knows its camera refuses it.
@@ -923,6 +924,10 @@ def _same_place(w, a):
                          + f'. The one here begins at {w.where(0, 0)}: fold that place of it')
 
 
+def _no_path(value):
+    return 'a file' if re.search(r'[\\/]', str(value)) else value        # these words may leave the house on the foot of a sheet
+
+
 def _filled_with(w):
     """In words, the switches that somebody filled a window with, of its merge or not. What changes no pixel, and what the bench
     itself sets, is left out."""
@@ -930,14 +935,14 @@ def _filled_with(w):
     known = _closed._register()
     names = {k for k in {*given, *RENDER} if given.get(k) != RENDER.get(k) and known.get(k, {}).get('stage') != 'machine'} if given else set()
     said = {k: given.get(k, 'not set') for k in names - {*PACE, 'STREHL_CACHE_DIR', 'STREHL_WARPMAP'}}
-    said = {k: 'a file' if re.search(r'[\\/]', v) else v for k, v in (said | w.recipe).items()}      # no path stands on a foot
-    return f', in a window filled under {", ".join(f"{k}={said[k]}" for k in sorted(said))}' if said else ''
+    said |= w.recipe
+    return f', in a window filled under {", ".join(f"{k}={_no_path(said[k])}" for k in sorted(said))}' if said else ''
 
 
 def _other(w, recipe, named=False):
     """In words, the switches of a recipe that differ from those the window was filled under; `named`: of those it names."""
     now = w.recipe if recipe is None else recipe
-    return ''.join(f', {k}={now.get(k, "as the engine has it")}' for k in sorted({*now} if named else {*now, *w.recipe}) if now.get(k) != w.recipe.get(k))
+    return ''.join(f', {k}={_no_path(now.get(k, "as the engine has it"))}' for k in sorted({*now} if named else {*now, *w.recipe}) if now.get(k) != w.recipe.get(k))
 
 
 def _chosen_planes(w, planes):

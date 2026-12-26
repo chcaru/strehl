@@ -264,7 +264,29 @@ python scripts/test-help.py Pages                # every page against the code, 
 With `BENCH_PROGRAM` the skipped ones fold, finish and develop a made beetle. MEASURED with the program
 of main at 3b8b01912, on the tree with the second merge: this file whole, 69; `test-bench-p1.py`, 68, with
 the tests of the queue; `test-bench-replay.py`, 18; `test-bench-finish.py`, 14, one skipped. That program
-is older than a rule in the merge, and knows no `--rule`. So of `test-help.py`, whole and in one process,
-61 of 63 passed, and the two that run the example of `fold` did not; before the second merge all 63 did.
-All nine of `test-bench-rule.py` end there for the same reason. NOT RUN on any engine: a rule beside
-`planes=`.
+is older than a rule in the merge, and knows no `--rule`.
+
+With a program built from main at a616c27f8, which knows it, on the tree with main at 26a00323d: this file
+whole, 70; `test-bench-rule.py`, 9; `test-bench-p1.py`, 68; `test-bench-replay.py`, 18;
+`test-bench-finish.py`, 14, one skipped; `test-help.py`, whole and in one process, 63.
+`test-bench-p1.py` failed once before that, in `test_the_renderer_keeps_the_same_queue`: Windows would not
+let the test delete a ticket (WinError 32, held by another process). The waiting child reads the tickets,
+so that is the likely cause (ARGUED). Run again with nothing in the queue changed, it passed. That test is
+not of this lane and is left as it was.
+
+## A rule beside some planes
+
+MEASURED, by the author, with that program, on the dragonfly's kept window (1500 x 3400 pixels, 151 planes,
+filled by an older build, so for a look only). The engine takes the two together. With planes 90 to 115 and
+a rule that lets only planes 96 to 108 set the clamp, the merge equals, at every value, the merge of those
+26 planes without its clamp, clamped in numpy to planes 96 to 108. So the rule sees each plane under its own
+number in the stack, not its place among the 26. A rule that lets every plane changes no value, and the
+engine says so.
+
+It is not the same merge as the rule alone: 60.8 % of the values differ. The rule only moves the clamp,
+while `planes=` also takes the other planes out of the sum. At one place with drawing (2960, 3570 in the
+upright picture) `drawing` counts 0.96 kept with `planes=`, 0.95 with both and 0.47 with the rule alone.
+One place of one animal: it says which of the two did the work there, and nothing about other places.
+
+A placebo counts round the planes that are merged: among 26, 30 on is 4 on. The page of `fold` says both
+things now, and `test_a_rule_beside_some_planes_goes_by_their_own_numbers` holds them on the made stack.
