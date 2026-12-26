@@ -5299,12 +5299,12 @@ REGISTRY: dict[str, Declared] = {
             "`two-reads` is true; anything else is an error exit via pyramid::check_environment(). "
             "Asked by strehl window (window.rs run_window()) and strehl stack (merge_cmd/pits.rs "
             "follows()); strehl session refuses it (pits.rs not_here()), and so does a stack "
-            "whose fold is not the processor's (pits.rs preflight_card())."
+            "whose card does not prepare the planes or hold the sums (pits.rs preflight_card())."
         ),
         note=(
             "An experiment (experiments/quality-fixes-2026-12-18/qf-pitfit.md): the fine sizes are "
             "merged a second time by how well each plane fits the first picture. It needs "
-            "STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast and folds on the processor only."
+            "STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast. On either fold every shot is read twice."
         ),
     ),
     "STREHL_PYRAMID_SIGNIFICANCE": Declared(

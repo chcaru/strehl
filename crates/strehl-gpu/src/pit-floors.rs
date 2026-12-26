@@ -207,8 +207,9 @@ impl GpuFold {
         let at = (numbers.word(read, 0) as u32, 2 * numbers.planes);
         let words = self.read_buffer(&self.stats, &[at])?;
         let bits = |v: f32| u64::from(v.to_bits());
-        let pairs = words[0].chunks_exact(2);
-        Ok(pairs.map(|w| bits(w[0]) << 32 | bits(w[1])).collect())
+        let (pairs, _) = words[0].as_chunks::<2>();
+        let whole = |[high, low]: &[f32; 2]| bits(*high) << 32 | bits(*low);
+        Ok(pairs.iter().map(whole).collect())
     }
 
     /// What the second read needs of the first, which the selected accumulator holds
@@ -413,11 +414,11 @@ impl GpuFold {
                 for (k, to) in at.own.into_iter().enumerate() {
                     rec.pit_put(lv[k], to, n(k));
                 }
-                for k in 1..=LAST_LIGHT {
+                for (k, &own) in lv.iter().enumerate().take(LAST_LIGHT + 1).skip(1) {
                     rec.push(
                         Kernel::PitMisfit,
                         Params {
-                            a: [lv[k], at.now[k - 1], at.misfit[k - 1], n(k) as u32],
+                            a: [own, at.now[k - 1], at.misfit[k - 1], n(k) as u32],
                             f: [pits.pedestal, pits.allowance, pits.width, 0.0],
                             ..Default::default()
                         },

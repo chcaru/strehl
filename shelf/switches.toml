@@ -903,14 +903,14 @@ source = "experiments/quality-fixes-2026-12-18/reviews/qf-hazefine.md, verdict a
 record = "experiments/quality-fixes-2026-12-18/qf-hazefine.md"
 
 [STREHL_PYRAMID_PITS]
-what = "Merges the fine sizes once more by how well each plane fits the first picture: mends flat pit floors. On the processor only."
+what = "Merges the fine sizes once more by how well each plane fits the first picture: mends flat pit floors, and fine drawing that the last clamp wipes. Every shot is read twice."
 word = "pits"
 stage = "merge"
 values = ["off", "two-reads"]
 default = "off"
 rung = "not-cleared"
 timed = false
-owed = ["a fold on the card", "a whole render of a real stack looked at", "a subject that nothing was tuned on", "the owner's look", "all that the haze rule owes"]
+owed = ["rule 51 timings", "a whole render of a real stack looked at", "a subject that nothing was tuned on", "the owner's look", "all that the haze rule owes"]
 source = "experiments/quality-fixes-2026-12-18/reviews/qf-pitdiscs.md, round 4"
 record = "experiments/quality-fixes-2026-12-18/qf-pitfit.md"
 

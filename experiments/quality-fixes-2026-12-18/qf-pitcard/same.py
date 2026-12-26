@@ -15,7 +15,7 @@ root = G / 'same' / name
 def fold(program, what):
     """The window's folder of numbers, folded on both by `program`."""
     to = root / (program.stem + '-' + what.replace(' ', '-'))
-    if (to / 'fold.json').exists() and (to / 'said.txt').exists():
+    if (to / 'said.txt').exists() and (to / 'light-card.f32').exists():
         return to
     shutil.rmtree(to, ignore_errors=True)
     line = [str(program), 'window', str(w.folder), '--on', 'both', '--out', str(to), '--filled-by', w.build]

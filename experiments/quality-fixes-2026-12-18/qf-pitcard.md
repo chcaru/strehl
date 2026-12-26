@@ -1,6 +1,7 @@
 # The second read for the pits, on the graphics card
 
-Lane `qf-pitcard`, from main 6d9ba040a. Status: line 1 not yet passed. Own checks are author-run.
+Lane `qf-pitcard`, from main 6d9ba040a. Status: lines 1 and 2 passed; for the others see
+section 4. Own checks are author-run.
 
 `STREHL_PYRAMID_PITS=two-reads` reads the stack twice and merges its fine sizes again by how
 well a plane fits the picture of the first read ([its record](qf-pitfit.md), [the whole
@@ -77,9 +78,9 @@ The extremes are gathered in the second read and not in the first: the planes ar
 
 ## 4. Where it stands
 
-All own checks are author-run. The windows are the three kept ones, 20.2, 20.2 and 10.8 million
-values. "The form" is `two-reads` with the haze rule from size 2, as reviewed; "from 1" is the
-same with the rule from size 1.
+All own checks are author-run. The windows are the three kept ones: 32.3 (dragonfly), 20.2 (beetle)
+and 10.8 (scarab) million values. "The form" is `two-reads` with the haze rule from size 2, as
+reviewed; "from 1" is the same with the rule from size 1.
 
 **Line 1, card = processor.** MEASURED (`mine.py same`, `strehl window --on both`):
 
@@ -87,24 +88,37 @@ same with the rule from size 1.
 | --- | --- | --- |
 | Beetle | 0 values of the light, 0 of the mask, 0 notes differ | the same |
 | Scarab | 0, 0, 0 | the same |
-| Dragonfly | not run | not run |
+| Dragonfly | 0, 0, 0 | the same |
 
 - Whole made stacks through `strehl stack`, plain, with a short exposure and far too bright, haze
   from 2 and from 1: the card's files are the processor's (`the_cards_two_reads_are_the_processors`,
   passed). A short exposure that goes between the card's two reads is named (passed).
 - **The strict test of the second read's sums failed on its first run**
   (`the_cards_second_read_is_the_processors`): 226 of 1,886,373 numbers. All sums and their powers
-  of two were equal. Only the greatest factor of a place differed, at sizes 0 and 1. ARGUED: the
-  shader's `max` flushes a factor under 1.2e-38 to zero. The picture asks only whether that number
-  is over a far greater floor, which is why no file and no window showed it. The shader now
-  compares the bits; the processor is untouched. **The mended shader has been
-  built, and no test of it has run: the card's queue was long.** All the windows and made stacks here
-  were folded with the shader before it.
-- The comparison can fail: one key a millionth off gives 8,763 numbers, one bit of one plane 227
-  (against those 226).
+  of two were equal. Only the greatest factor of a place differed, 166 times at 1 px and 60 at 2 px.
+- MEASURED, the cause: the shader's `max` flushes a number under 1.2e-38, a subnormal, to zero. The
+  test was built once more with the shader as it was. The processor holds a subnormal at exactly 166
+  and 60 places; at all 226 the card had 0. The first is 0x14237 (1.2e-40) against 0. The shader now
+  takes the greater by its bits, and all numbers agree.
+- **It never changed a pixel, and could not.** The greatest factor is read in one place only
+  (`todays_share`). At 1e-12 or less today's level stays whole, bit for bit, whether the number is a
+  subnormal or 0. A subnormal lies 26 powers of ten under that. The plane's own factor, which does
+  weigh, goes into the sums in f64, and the sums were equal before the mend.
+- Comparing bits is right because a factor is never negative and never NaN: for such numbers the
+  order of the bits is the order of the values. The sign bit is left out, so -0 counts as 0.
+- After the mend the strict test passes whole: four made cases (planes far too bright or not, haze
+  from 2 and from 1, the sums in one binding or in two), 0 of 1,886,373 numbers in each.
+- The comparison can fail, in every case where it is asked: one key a millionth off gives 8,537 to
+  11,916 numbers, one bit of one plane 1,016 to 1,141. At first the plant was the lowest bit of a
+  plane with little weight; in the bright stack that was rounded away and gave 0. It is now the
+  eleventh bit of the sharpest plane at a lit place.
+- The table is of the mended shader. The beetle and the scarab had been folded before the mend too:
+  the same bytes. The beetle's two haze arms, which run no kernel of this lane, were not folded again.
+- The whole made stacks passed again with the mended shader. After that only two loops of the host
+  code were written otherwise, for clippy; the strict test ran on that form, the windows did not.
 
-**Line 2, off = main's program.** MEASURED, card and processor, the same bytes: the beetle and the
-scarab without the haze rule, with it, and with it from size 1. Dragonfly: not run.
+**Line 2, off = main's program.** MEASURED, card and processor, the same bytes: the three
+windows without the haze rule, with it, and with it from size 1.
 
 **Line 3, the wing at 2960,3570**, share and likeness after the finish: today 0.38 and 0.62, the
 form 1.05 and 0.92, from 1 1.05 and 0.92. Met by both.
@@ -193,16 +207,33 @@ lie over 1 DN apart. MEASURED (`same40.py`):
 the card's fold of the beetle from 1 is the reviewer's own copy of that form to 0.066 DN at worst
 and 0.004 DN for 99.9 % of its 4.3 million px. His copy was written apart from this code.
 
-**Not done.** **The dragonfly's lines 1 and 2, and the strict test after the mend.** So line 1 is not
-passed, and the switch register, the shelf and `check-defaults.py` say "on the processor only" as they
-did; the texts for the card stand in b3f3e3e76. Of the suites only the core's
-pit tests ran: 16 passed, 0 failed. The rest of strehl-core, strehl-gpu and strehl-cli, and clippy,
-have not run to an end. The 62 dispatches a plane were not counted by a run. No timings.
+**Suites**, the counts as they are:
 
-The cost of the second read, DERIVED: every shot is read, decoded and placed twice. About 62
-more dispatches a plane in the second read, and one a plane in both reads of a stack for its
-number. No new card memory. On the processor about 3.5 GB between the reads and 4.6 GB at the
-finish for a whole picture. Nine kernels more are built when the program starts, form or not.
+| Suite | Passed | Failed | |
+| --- | --- | --- | --- |
+| strehl-core, whole | 1,234 | 0 | 13 ignored |
+| strehl-gpu with the card | 46 | 0 | without the timings, the probes, the census of every input and the test that fills the card |
+| strehl-cli library | 840 | 13 | 39 ignored; the 13 are those known on main |
+
+- One library test wavers: `a_desktop_choice_keeps_its_cutoff_unless_a_recipe_is_in_force` failed in
+  one of five whole runs and passed alone five times. This lane does not touch its file. ARGUED: it
+  shares a pretended switch with a test that runs beside it.
+- A library test still said that the card must be refused. It now says what is refused there: the
+  two checks that only the processor has.
+- Clippy has no warning on a line of this lane, and none in strehl-gpu. An example of strehl-cli,
+  `native-cfa-develop`, does not compile; it is not this lane's.
+
+**Not done.** The scarab's 3950,3940 and 3889,5698 and the dragonfly's 1824,3471: they need folds of
+the whole windows (`wholes.py`), and the card's queue did not reach them. The first lies 24 px from the
+window's edge, too near for the measure; the last 288 px from it, so that light from beyond is
+missing there. No timings.
+
+**The cost of the second read.** Every shot is read, decoded and placed twice. MEASURED by the
+device's own count (`every_plane_takes_as_many_dispatches`, base at 256 px): 480 dispatches a plane
+in the first read, 313 in the second, the same for every plane, 61 of them of the new kernels. In
+`strehl stack` one more a plane in each read, for its number. Nothing is listed, sorted or uploaded
+by site. No new card memory. DERIVED: on the processor about 3.5 GB between the reads and 4.6 GB at
+the finish for a whole picture. Nine kernels more are built when the program starts, form or not.
 
 ## 5. The blue of the scarab's ground
 
@@ -228,3 +259,57 @@ ground (`byplane.py`), one place, 4798,5299.
   no detail to choose by, so its choice of planes 112 to 114 buys no drawing. With the base as
   today's, blue would move by about -0.3 DN here instead of +0.1 in this piece, so 128 px has to
   be looked at with it. It wants its own lines: the haze over pits must stay gone.
+
+## 6. Whose the missed lines are
+
+`two-reads` cannot run without the haze rule: it takes that rule's greatest evidence as its keys and
+refuses a merge without it. So the haze rule's own figures decide. MEASURED with the same scripts:
+
+| Line | Today | Haze alone | The form | Haze alone, from 1 | From 1 | Whose |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5, beetle, worst ring, DN | 0 | 0.70 | 0.71 | 0.74 | 0.75 | the haze rule's |
+| 5, its dark skin 5198,3032, DN | 0 | 4.53 | 4.56 | 4.79 | 4.83 | the haze rule's |
+| 5, scarab, blue at 4798,5299, DN | 0 | 0.24 | 0.24 | | | the haze rule's |
+| 6, beetle, fine structure over today's | 1 | 1.31 | 1.33 | 1.36 | 1.45 | the haze rule's, a little of from 1's own |
+| 7, scarab, glint 4320,4863, bright rim, % | 0 | +27.6 | +13.8 | +20.7 | +12.3 | the haze rule's; the second read halves it |
+| 7, scarab, mean of the four, % | 0 | +7.9/-5.2 | +3.9/-1.4 | +5.7/-1.6 | +3.4/-1.6 | the same |
+| 7, dragonfly, glint 3089,4084, % | 0 | +1.8 | +1.8 | +1.9 | +2.0 | the haze rule's |
+
+None of the three lines is missed by the second read's own doing. By the mean of a
+subject's four rims it is as good as the haze rule alone or better on all three. One glint is worse
+with it from size 1: the scarab's 4454,4786, +0.1 % with haze alone, +1.3 % with the second read.
+The missed lines belong to the haze rule's lane.
+
+## 7. Which arm for which subject
+
+Neither is a default. Both have to be asked for.
+
+| Subject | Arm | What it brings over today | What it costs there |
+| --- | --- | --- | --- |
+| Dragonfly | The form | The wing's share 0.38 to 1.05; 68 % of the lost cells; 33 patches of false light gone | 18 new patches; the false red at 2797,3015; its dark place at 3330,5000 +2.6 DN |
+| Dragonfly, from 1 | Not chosen | 71 % of the lost cells, the rest the same | 20 new patches, two over the line; dark place +3.3 DN |
+| Beetle | From 1 | 90 % of the lost cells; 42 patches gone; both green veils gone | 1 new patch; dark skin at 5198,3032 +4.8 DN, 2 of 255 after Develop |
+| Beetle, the form | Not chosen | 90 %; 35 gone | 8 new patches, the two veils among them |
+| Scarab | The form | Violet and hair clean; 75 dark cells gone; 13 % of the lost cells | 2 new dark cells; the glint's rim +13.8 % |
+| Scarab, from 1 | Even, not chosen | 15 % of the lost cells; 71 dark cells gone; rim +12.3 % | 5 new dark cells; 4276,4444 weaker by 0.054 |
+
+Both cost a second reading of every shot.
+
+## 8. What stays in both arms, for the next round
+
+What each plane shows at the place itself (`nexts.py`, green unless said; "detail" is that of 1 to 4 px
+over the plane's noise, over 9 px). What the planes show is MEASURED, why it stays is ARGUED.
+
+- **Ball, dragonfly 2212,4552.** The floor is 111 DN and dark in planes 52 to 68, with detail of 2.4.
+  A glint's disc covers it in planes 16 to 28, 3,000 to 5,300 DN, and the disc's own edge has detail
+  of 7 to 12. The disc looks sharper than the floor, so it is let in: 530 DN.
+- **Ball, dragonfly 3163,5371.** The same: a floor of 150 DN in planes 56 to 76 with detail of 2, a
+  disc of up to 4,900 DN in planes 20 to 32 with detail of 4 to 10. The form gives 670 DN, from 1 1,175.
+- **False red, dragonfly 2797,3015.** At the sharp plane red is 131 and green 300 DN. Planes 36 to 68
+  bring red of 510 to 700, planes 120 on as much and more. Green ends at the least of all planes,
+  where the last clamp holds it. Red ends at 256, inside its range, where no clamp reaches. So the
+  two colours part and the place turns red. The haze rule alone gives 388.
+- **Fog, beetle 3759,3168.** The dark floor, 11 to 24 DN, stands in planes 84 to 108; planes 0 to 40 lie
+  at 150 to 430 DN. Where the cloud is brightest, 3790,3136, no plane has detail over 1: there is
+  nothing to choose by, and the merge gives 84 DN. At the place itself plane 100 has detail of 2.2
+  and from 1 halves the fog there, 35 to 17 DN.

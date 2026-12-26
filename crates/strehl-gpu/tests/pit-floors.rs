@@ -167,9 +167,11 @@ fn on_card(
         .expect("begin");
     for (j, p) in stack.iter().enumerate() {
         let mut planes = p.planes.clone();
-        if flip && j == 5 {
-            let v = &mut planes[7][120 * W + 80];
-            *v = f32::from_bits(v.to_bits() ^ 1);
+        // The sharpest plane, in the lit part. The lowest bit of a plane with little weight
+        // may be rounded away.
+        if flip && j == 6 {
+            let v = &mut planes[7][120 * W + 200];
+            *v = f32::from_bits(v.to_bits() ^ (1 << 10));
         }
         let planes: Vec<&[f32]> = planes.iter().map(Vec::as_slice).collect();
         card.add_frame(&mut merge, &planes, &p.variance, Some(&BETA));
@@ -234,14 +236,21 @@ fn the_cards_second_read_is_the_processors() {
             "{name}: {} of {values} sums differ {each:?}",
             differ(&a, &b)
         );
+        // The best factors are the last of a size's 15 regions. Those that the processor
+        // holds under the least ordinary number, which `max` in a shader makes zero.
+        let small = |v: &u32| *v != 0 && f32::from_bits(*v).is_subnormal();
+        let best = a.iter().skip(14).step_by(15);
+        let of: Vec<usize> = best
+            .map(|v| v.iter().filter(|v| small(v)).count())
+            .collect();
+        println!("{name}: best factors that are subnormal, by size {of:?}");
         let pairs = a.iter().zip(&b).flat_map(|(a, b)| a.iter().zip(b));
-        let mut apart = pairs.filter(|(a, b)| a != b);
-        if let Some((a, b)) = apart.next() {
-            let of = |v: u32| (v, f32::from_bits(v));
-            println!("{name}: the first apart {:?} {:?}", of(*a), of(*b));
-            let normal = |v: u32| f32::from_bits(v).is_normal();
-            let normal = apart.filter(|(a, b)| normal(**a) || normal(**b)).count();
-            println!("{name}: {normal} of the others are ordinary numbers");
+        let apart: Vec<_> = pairs.filter(|(a, b)| a != b).collect();
+        if let Some((a, b)) = apart.first() {
+            let lost = apart.iter().filter(|(a, b)| small(a) && **b == 0).count();
+            println!(
+                "{name}: the first apart {a:#x} {b:#x}; the card has 0 for a subnormal at {lost}"
+            );
         }
         assert_eq!(processor.from_today(), card.from_today(), "{name}");
         // What must fail the comparison does.
@@ -295,4 +304,63 @@ fn the_fold_after_a_second_read_is_as_ever() {
     };
     let (after, ..) = fold(&mut card);
     assert_eq!(differ(&bits(&before), &bits(&after)), 0);
+}
+
+/// How many dispatches a plane takes in each read. A plane more is as many again, so
+/// nothing is done by site. It counts under `STREHL_GPU_PROFILE=1`, without it nothing.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64, and STREHL_GPU_PROFILE=1"]
+fn every_plane_takes_as_many_dispatches() {
+    // As many sizes as a picture has: the base at 256 px.
+    let (w, h) = (1332, 1068);
+    let cfg = MergeConfig {
+        bands: 8,
+        ..config(2)
+    };
+    let light = |j: usize| (0..w * h).map(move |i| 100.0 + 10.0 * draw(j, i));
+    let planes: Vec<Plane> = (0..4)
+        .map(|j| {
+            Plane::of(
+                (0..12).map(|c| light(12 * j + c).collect()).collect(),
+                |_| 1.0,
+            )
+        })
+        .collect();
+    let mut m = BandMerge::new_device_finish(w, h, 12, cfg, false);
+    let mut card = GpuFold::new(&m).expect("GPU fold");
+    let count = |card: &GpuFold| -> usize {
+        let report = card.profile_report().expect("STREHL_GPU_PROFILE=1");
+        let of = |line: &str| {
+            line.split_once(" dispatches")?
+                .0
+                .split_whitespace()
+                .last()?
+                .parse::<usize>()
+                .ok()
+        };
+        report.lines().filter_map(of).sum()
+    };
+    let add = |card: &mut GpuFold, m: &mut BandMerge| -> Vec<usize> {
+        let mut before = count(card);
+        let mut each = Vec::new();
+        for p in &planes {
+            card.add_frame(m, &p.refs(), &p.variance, Some(&BETA));
+            let now = count(card);
+            each.push(now - before);
+            before = now;
+        }
+        each
+    };
+    let first = add(&mut card, &mut m);
+    card.finish_chunk_partial(&mut m).expect("read back");
+    let plan = m.finish_plan();
+    let held = card.first_read(&plan).expect("the first read");
+    let read = PitRead::from_executor(&m, &plan, PitMode::Form, SiteNoise::BY_HAND, held);
+    card.begin_second_read(read.for_executor()).expect("begin");
+    let second = add(&mut card, &mut m);
+    println!("dispatches a plane: first read {first:?}, second read {second:?}");
+    println!("{}", card.profile_report().unwrap_or_default());
+    // The first plane of a read also resets what the fold holds.
+    assert!(first[1..].iter().all(|n| *n == first[1]), "{first:?}");
+    assert!(second[1..].iter().all(|n| *n == second[1]), "{second:?}");
 }
