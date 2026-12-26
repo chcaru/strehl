@@ -19,6 +19,7 @@ from .place import STEP, Code, small
 PAGE = 1500                                         # a larger sheet is shrunk by most who open it, and then it lies
 BAR, GAP, FOOT = 26, 6, 34
 BLOCK, LIT, BLACK = 16, 32, 2                       # black where there is light: blocks of 16 px, codes of 255
+NEAR_BLACK = 4                                      # of 255: a person sees no form there on most screens
 DARK, PLACE = 8, 64                                 # dim light gone black: pixels, counted in places of 64 px
 TRUE = 'the full-size sRGB TIFF, no output sharpening'      # the one file that the word *true* speaks of
 SENSOR = 15871.0                                    # counts above black at the sensor's white, 14 bits
@@ -82,6 +83,7 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         file say what they are instead. stops= lightens the sheet only. .files, .arrays[place][side], the pixels,
         .said, .kinds, the worst of each side's places. The hunt gives .files, .enlarge(places), which draws some
         of them larger, and .score([(x, y, 'what it is'), ...]).
+        Of a whole it says how bright the animal came out: its middle, and its brightest tenth.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
         or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned.
@@ -90,7 +92,8 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         field(S, 'subject', points) draws it by hand.
     Costs: one or two places not seen before are a short run of Strehl each. The whole, or three places and more, is
         one full develop for each side, then kept: 0.4 GB for 60 million pixels. What the ground key took needs as
-        much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set a large picture waits its turn.
+        much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set a large picture waits its
+        turn by itself; one or two places do not, though they run on the card too: see the page `queue`.
     Cannot: show HDR or an AVIF. For the shots behind a place take window. preset= shows places and the whole, no
         grid and no hunt. A clean hunt proves no clean picture.
     Not yet:
@@ -758,7 +761,22 @@ def _dark(values, s, rect):
 
 
 def _dark_whole(s):
-    return gone_black(s.picture) if s.picture is not None and not isinstance(s, Quick) else []
+    return [*how_bright(s.picture), *gone_black(s.picture)] if s.picture is not None and not isinstance(s, Quick) else []
+
+
+def how_bright(p):
+    """How bright the animal came out in a whole picture, in one line: its middle, and where its brightest tenth begins.
+    Read at every eighth pixel, by the brightest of the three colours, as `gone_black` does."""
+    v = np.asarray(p.whole()[::8, ::8]).max(2)
+    corner = p.frame.rect[:2] if getattr(p, 'at_home', False) else (0, 0)
+    if isinstance(p, Finished) and not p.at_home:           # turned or made smaller: the outline does not lie on it
+        return []
+    on = v[cut_to(outline(p.S)[0], corner, 8, v.shape) > .5]
+    if on.size < 100:
+        return []
+    half, top = (int(np.percentile(on, q) / 257 + .5) for q in (50, 90))
+    return [f'how bright the animal is: half of it at {half} of 255 or darker, the brightest tenth at {top} or lighter'
+            + ('. HALF OF IT IS AS GOOD AS BLACK: look before you show it' if half <= NEAR_BLACK else '')]
 
 
 def gone_black(p):

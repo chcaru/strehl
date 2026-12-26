@@ -16,7 +16,7 @@ from . import page as leaf
 from . import painted
 from . import photograph as ph
 from .help import call
-from .look import gone_black, seal, unseal
+from .look import gone_black, how_bright, seal, unseal
 
 LETTERS = 'ABCDEFGH'
 
@@ -65,7 +65,10 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         and row.painted the same in the frame; row.mask_on('B') is what he painted while B lay under his finger. A painting that the
         chat has spoiled is called damaged and gives no mask, and one that did not come at all is asked for; the letter
         beside it still chooses. .page is the page's path.
-    Costs: a file for each picture, which costs what a file of develop costs. A page weighs up to mb=.
+        Of each file it says how bright the animal came out. Read these lines before you send the page: a version that you
+        judged on a view of your own can come out black.
+    Costs: a file for each picture, which costs what a file of develop costs, and waits its turn as that does. A page
+        weighs up to mb=.
     Cannot: put a capture, a master or a program on a page: it refuses by what a file holds, and writes nothing.
         Pictures are drawn anew, so nothing goes along that a file carries beside them. Your words it reads, and
         refuses what it knows: a path from a drive, a server or a home folder; a folder's name with figures in it, if
@@ -127,7 +130,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
             file = folder / (f'{letter}.jpg' if blind or not safe else f'{letter}-{safe}.jpg')
             if isinstance(p, Finished):
                 _packed(p, file, size)
-                print('\n    '.join([f'{file}: {p.said}', *gone_black(p)]))
+                print('\n    '.join([f'{file}: {p.said}', *how_bright(p), *gone_black(p)]))
             else:
                 p.write(file, size=size, quality=95)
             notes.append({'letter': letter, 'name': p.name, 'file': file.name, 'key': p.key, 'made_by': p.said})

@@ -127,7 +127,7 @@ def why(w, x, y, recipe=None, *, filled_by=None):
     Changes: nothing. It never asks.
     Group: See
     Asked as: why is this pixel, explain, story of a pixel, which planes were used, which planes went into it, where does
-        this light come from, wrong plane, weights, share, who won, reason
+        this light come from, wrong plane, weights, share, who won, reason, why is a glint torn, why is there a hole
     Arguments:
         w (a window): what `window` gave.
         x (pixels): across, in the full-size picture standing upright.

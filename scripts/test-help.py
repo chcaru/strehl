@@ -112,7 +112,15 @@ PHRASES = (
         'let a judge choose without knowing': 'blind',
         'what will this merge look like after the restoration': 'finish',
         'try a switch of the glint layer at one place': 'finish'},
-     ('water the plants', 'how old is the moon')))
+     ('water the plants', 'how old is the moon')),
+    ("the practitioners', who had only the pages", {
+        'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
+        'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
+        'disk is filling up, which files may I delete': 'disk', 'delete kept windows and free disk space': 'disk',
+        'take the card lock, wait my turn for the graphics card': 'queue', 'is the graphics card free': 'queue',
+        'who changed what since yesterday': 'undo', 'take it all back to how it was': 'undo',
+        'can I start the long capture, trial shots of a new beetle': 'peek',
+        'which master do I work on and how was each made': 'renders'}, ()))
 
 
 HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
@@ -231,6 +239,43 @@ class Pages(unittest.TestCase):
         self.assertEqual([g[0] for g in H.GUARDS], names)
         self.assertIn('The rig', said('guards'))
 
+    def test_the_pages_on_the_queue_and_the_disk(self):
+        text = said('queue')
+        code = '\n'.join(H.HOLD)
+        self.assertIn(H.HOLD[1], text)
+        compile(code, 'the hold', 'exec')
+        from bench import pace, render
+        need = float(re.search(r'asks for (\d+) GB', ' '.join(text.split()))[1])
+        self.assertEqual((pace.START_GB, inspect.signature(pace.held).parameters['need'].default), (need, need))
+        self.assertIn('need', inspect.signature(render.held).parameters)
+        self.assertIsNone(sys.modules['bench.develop']._weight(mock.Mock(lying=(4000, 2000))))
+        self.assertTrue(sys.modules['bench.develop']._weight(mock.Mock(lying=(4001, 2000))))
+        for name in ('BENCH_LOCKS', 'BENCH_LANE', 'BENCH_HOME'):
+            self.assertIn(name, text)
+        text = said('disk')
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            self.assertEqual(sys.modules['bench.look']._looks(None)[0], Path(t) / 'looks')
+        self.assertIn("deleting one frees nothing", ' '.join(text.split()))
+        self.assertIn('sharing its card. See python scripts/bench queue', ' '.join(said('guards').split()))
+
+    def test_a_folder_of_shots_alone_is_no_photograph_and_the_refusal_says_what_is(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            shots, empty = Path(t, 'shots'), Path(t, 'empty')
+            shots.mkdir()
+            empty.mkdir()
+            (shots / 'one.ARW').write_bytes(b'')
+            with self.assertRaisesRegex(LookupError, r'nobody has merged. peek\(folder\)'):
+                bench.stack(shots)
+            with self.assertRaises(LookupError) as why:
+                bench.stack(empty)
+            self.assertNotIn('peek', str(why.exception))
+            self.assertFalse(Path(t, 'photographs').exists())       # a refusal leaves nothing behind
+
+    def test_a_master_that_nobody_cleared_is_looked_up_in_the_list_of_switches(self):
+        told = sys.modules['bench.renders']._register
+        self.assertIn('is not cleared; read ', told({'STREHL_GLINT_LAYER_RING': 'layer'})[0])
+        self.assertEqual(told({'STREHL_GLINT_LAYER_RING': 'lowpass', 'STREHL_GLINT_LAYER_DUMP': 'x', 'STREHL_NONE': '1'}), [])
+
     def test_a_refusal_names_the_argument_that_would_work(self):
         for call, words in ((lambda: bench.window('x', at=(1, 1), side=3), ['no side=', 'It has size=']),
                             (lambda: bench.fold(1, mask=2), ['no mask= yet', 'with your mask']),
@@ -320,7 +365,7 @@ class Pages(unittest.TestCase):
     def test_the_search_leads_there_and_says_when_nothing_fits(self):        # (e)
         def first(asked):
             text = said(asked)
-            return (re.findall(r'^  (\w+) \((?:a call|not built yet|what cannot[^)]*)\):', text, re.M)[:3],
+            return (re.findall(r'^  (\w+) \((?:a call|a page|not built yet|what cannot[^)]*)\):', text, re.M)[:3],
                     text.startswith('Nothing here fits'))
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
                 mock.patch.dict(os.environ, BENCH_STORE=t):

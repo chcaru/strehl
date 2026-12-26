@@ -22,7 +22,7 @@ RIM = 48                        # pixels read round the place, for the blurs and
 
 
 @call
-def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, switches=None, turn=None,
+def lost(where, at, *, size=200, plane=None, shots=True, stack=None, master=None, map=None, switches=None, turn=None,
          program=None):
     """Lays the sharpest shot beside the master at one place: caught, or lost later?
 
@@ -32,14 +32,17 @@ def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, 
     Group: See
     Asked as: sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing
         detail, gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera,
-        shoot it again
+        shoot it again, torn glint, broken glint, a hole in a glint, a piece missing, not in the picture, loses most
     Arguments:
         where (a window or a stack's folder): with a window, the master is the merge that it kept.
             A window of single shots needs master= and the shots.
         at (x, y in pixels of the upright, full-size picture): the middle of the place.
         size (pixels a side): the place that is compared. Small enough to hold one surface.
+        plane (a plane of the stack): reckons the answer from this one, as a window's .numbers count them. Without it from the
+            plane with the most fine detail, which beside something bright may be the blurred rim of a glint: look at
+            the drawing, find the plane that shows the skin, and name it.
         shots (yes or no): False asks the window alone, where the shots are not at hand: its placed planes
-            stand in for them, and no engine runs. It takes at, size and master= only.
+            stand in for them, and no engine runs. It takes at, size, plane= and master= only.
         stack (a folder): the shots, for a window that was opened by its folder.
         master (a float TIFF as it lies on disk): needed for a folder. With a window it takes the
             place of the merge, so that the restoration is judged too.
@@ -72,8 +75,9 @@ def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, 
         so; with shots=False it cannot, for a window does not know them. A flat surface has no detail to lose
         and reads "in neither". With shots=False it cannot see what was lost before the merge, where the shots
         were put together and laid on each other: the answers then speak of the placed planes, and print says
-        so. A list for the whole picture, at='grid', is not built: call it for each place that you doubt. Why
-        the merge lost it, w.why(x, y) tells.
+        so. Search the whole picture, for at='grid' is not built: t = texture(w, w.whole, cell=48) judges every cell
+        of a window in one call, and [t.where(i, j) for i, j in numpy.argwhere(t.weak)] are the places to ask about.
+        Why the merge lost it, w.why(x, y) tells.
     Not yet:
         stops: `.save('file.png', stops=5)` lifts the four sides alike.
     Near: window, why, along, fold, look
@@ -123,7 +127,8 @@ def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, 
         light = wide.whole[cut] if master is None else _of_file(
             whole, {'place': _upright(place, full, -turn), 'grid': w.about['grid']}, turn)
         planes, left = _of_window(wide, cut, inner)
-        found = _judge([p[..., 1] for p in planes], light[..., 1], inner=inner, same_unit=master is None, left=left)
+        found = _judge([p[..., 1] for p in planes], light[..., 1], inner=inner, same_unit=master is None, left=left,
+                       named=_named(plane, w.numbers))
         about = {'shots': [], 'wb': None, 'refused': None}
         return Lost(found, w.numbers, [p[inner] for p in planes], light[inner], about, (x, y), master is None)
     work = pathlib.Path(tempfile.mkdtemp(prefix='shots-', dir=w.store if w else None))
@@ -144,9 +149,18 @@ def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, 
         light = wide.whole[cut]
     shots = [_laid(s, data, about, turn) for s in about['shots']]
     noise = np.mean(np.array(about['noise'])[[1, 3]], 0)
-    found = _judge([s[..., 1] for s in shots], light[..., 1], *noise, inner, master is None)
+    found = _judge([s[..., 1] for s in shots], light[..., 1], *noise, inner, master is None,
+                   named=_named(plane, [s['plane'] for s in about['shots']]))
     return Lost(found, [s['plane'] for s in about['shots']], [s[inner] for s in shots], light[inner], about, (x, y),
                 master is None)
+
+
+def _named(plane, numbers):
+    if plane is None:
+        return None
+    if plane not in numbers:
+        raise ValueError(f'plane {plane} was not looked at: there are {min(numbers)} to {max(numbers)}')
+    return numbers.index(plane)
 
 
 def _opened(master):
@@ -205,11 +219,12 @@ def _tent(a):
     return a
 
 
-def _judge(shots, master, dark=1.8, slope=0.4, inner=np.s_[:, :], same_unit=True, left=None):
+def _judge(shots, master, dark=1.8, slope=0.4, inner=np.s_[:, :], same_unit=True, left=None,
+           named=None):
     """The answer from arrays alone. `shots`: green of each plane's shot on the master's grid; `master`:
     its green; `dark` and `slope`: the noise variance of a green site at black, and for each count more;
     `inner`: the place in these arrays, whose rim serves the blurs. `left`: the noise in `band` of each, where they
-    are placed planes and went through no mosaic; without it they are shots."""
+    are placed planes and went through no mosaic; without it they are shots. `named`: the one to reckon from."""
     fine = lambda a: band(steady(a, dark, slope))[inner]
     d = np.array([fine(s) for s in shots])
     d -= d.mean(axis=(1, 2), keepdims=True)
@@ -219,7 +234,8 @@ def _judge(shots, master, dark=1.8, slope=0.4, inner=np.s_[:, :], same_unit=True
     m = np.asarray(master, np.float64)
     if not placed:                                      # it went through no mosaic; put its green through the same loss
         m = green(np.where(np.indices(m.shape).sum(0) % 2 == 1, m, 0))
-    best = int(np.argmax(detail))
+    most = int(np.argmax(detail))
+    best = most if named is None else named
     if not same_unit:                                   # a finished master has a brightness of its own
         m = m * float(np.median(blur(np.asarray(shots[best], np.float64), 4.0) / np.maximum(blur(m, 4.0), 1e-9)))
     m = fine(m)
@@ -241,24 +257,26 @@ def _judge(shots, master, dark=1.8, slope=0.4, inner=np.s_[:, :], same_unit=True
         answer = 'not still'
     elif kept >= KEPT and agree[best] >= ALIKE:
         answer = 'in both'
+    elif named is not None and best != most and agree[best] < ALIKE <= agree[most]:
+        answer = 'in the shots only'                    # what the master shows there is the other plane's
     elif agree[best] < ALIKE and power > 0.5 * detail[best]:
         answer = 'in the master only'
     else:
         answer = 'in the shots only'
-    return dict(answer=answer, holes=_holes(d, m, left), best=best, kept=kept, agree=agree[best],
+    return dict(answer=answer, holes=_holes(d, m, left, named=named), best=best, most=most, kept=kept, agree=agree[best],
                 control=agree[control], blurred=control, beside=beside, detail=detail, sharp=_peaks(detail, seen))
 
 
-def _holes(d, m, left, side=24):
+def _holes(d, m, left, side=24, named=None):
     """The spots of `side` pixels whose detail a shot has and the master has not: (row, column, shot,
-    the share that the master has), the worst first, none beside another."""
+    the share that the master has), the worst first, none beside another. Only the shot `named` is asked, if one is."""
     found = []
     for i in range(0, m.shape[0] - side + 1, side // 4):
         for j in range(0, m.shape[1] - side + 1, side // 4):
             spot = np.s_[i:i + side, j:j + side]
             here = d[(slice(None), *spot)]
             detail = (here ** 2).mean(axis=(1, 2)) - left
-            k = int(np.argmax(detail))
+            k = int(np.argmax(detail)) if named is None else named
             kept = float((here[k] * m[spot]).mean() / max(detail[k], 1e-12))
             # Clear detail only, well over the noise.
             if detail[k] > 2 * left[k] and kept < HOLE:
@@ -285,7 +303,8 @@ def _peaks(detail, seen):
 class Lost:
     """What `lost` found. Print it. `answer` is one of five: in both, in the shots only, in neither, in the
     master only, not still. `read` is what was looked at, the shots or the placed planes. `sharpest` is the
-    plane with the most fine detail at the place, `sharp` lists every plane where its detail has a hill: two
+    plane with the most fine detail at the place, or the one that you named, `most` the one with the most, `sharp` lists
+    every plane where its detail has a hill: two
     may be two surfaces, or one is the blurred rim of a glint. `detail[plane]` is how much each has, its own
     noise taken off, and `beside[plane]` how alike the planes beside the sharpest are to it, where they are
     sharp too. `kept` is how much of the sharpest shot's fine detail the master has, 1 for all; `agree` how
@@ -299,6 +318,7 @@ class Lost:
         self.answer, self.kept, self.agree, self.control = (found[k] for k in ('answer', 'kept', 'agree', 'control'))
         self.sharpest, self.blurred = planes[found['best']], planes[found['blurred']]
         self.sharp = [planes[k] for k in found['sharp']]
+        self.most = planes[found['most']]
         self.detail = dict(zip(planes, np.sqrt(np.maximum(found['detail'], 0)).tolist()))
         self.beside = {planes[k]: v for k, v in found['beside'].items()}
         size = master.shape[0]
@@ -328,14 +348,17 @@ class Lost:
         return save_png(picture(self.light, stops, 1.0), file)
 
     def __str__(self):
-        n = {'in both': 'The detail was caught, and the master has it. What you miss was not in the light: a '
-                        'new light, or the curve.',
+        named = self.sharpest != self.most
+        n = {'in both': f'The master has the strongest detail of plane {self.sharpest}. A bare patch can hide beside that: if you see '
+                        'one, ask about it alone, with a smaller size=' + ('' if named else ', and name the plane that shows its skin, '
+                        'plane=, for this one may be a blurred glint') + '. Else what you miss was not in the light: a new light, or the curve.',
              'in the shots only': 'The detail was caught and the merge or a later step lost it: w.why(x, y), '
                                   'then fold.',
              'in neither': 'No shot shows detail over its noise here: a flat surface, too little light, or no '
-                           'plane in focus. A new shot, if there should be any.',
+                           'plane in focus. A new shot, if there should be any.' if not named else
+                           'The plane that you named shows no detail over its noise here.',
              'in the master only': 'The master shows detail that no shot has: the merge made it. Another render, '
-                                   'or fold.',
+                                   'or fold.' if not named else 'The master shows detail that the plane which you named has not.',
              'not still': 'Shots beside each other differ though both are sharp: something moved, or was laid '
                           'wrongly. Take one plane.'}[self.answer]
         if self.answer == 'in both' and self.holes:
@@ -343,7 +366,8 @@ class Lost:
         if not self.sharp:
             told = f'  no plane has detail over its noise; plane {self.sharpest} has the most\n'
         else:
-            told = f'  the most fine detail is in plane {self.sharpest}, and the answer is reckoned from it\n'
+            told = (f'  the most fine detail is in plane {self.sharpest}, and the answer is reckoned from it\n' if self.sharpest == self.most
+                    else f'  the answer is reckoned from plane {self.sharpest}, which you named; the most fine detail is in plane {self.most}\n')
             other = [str(k) for k in self.sharp if k != self.sharpest]
             many = len(other) > 1
             if other:

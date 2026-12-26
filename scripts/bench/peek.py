@@ -65,7 +65,8 @@ def peek(what, *, shots=7, turn=None, program=None):
         print(p.edges, p.lost_ends, p.pairs)             # sides that cut it, ends that melt, left against right
         p
     Gives: an answer that prints its questions; `.questions` lists them, (sentence, (x, y)), in pixels of the upright
-        picture, ready for ask(S, sentence, at=(x, y)). No question is no leave to shoot: it says what it cannot see.
+        picture, ready for ask(S, sentence, at=(x, y)) once S has a master; before the first merge
+        of an animal write them to your person yourself. No question is no leave to shoot: it says what it cannot see.
         `.edges`: the runs where a side cuts the animal, (side, first pixel, last pixel). `.lost_ends`: some of the
         parts that fade away and end without an edge in any shot, what goes on weakly beyond the outline, and rims
         with less than half a stop of light against the ground, (x, y, length, stops). `.pairs`: each part with its
@@ -76,12 +77,15 @@ def peek(what, *, shots=7, turn=None, program=None):
         says that the depth goes on. `.picture` is the shots laid together, small, with the findings drawn; `.arrays`
         holds outline, light and detail; `.save('file.png')` draws it.
     Costs: the engine reads each shot once. For that long they lie among the temporary files, 120 MB for a shot of 60 million
-        pixels; nothing is kept. No card.
+        pixels; nothing is kept. No card, though the engine runs, some seconds on small shots. shots=16 costs little more
+        than 7 and asks about other places too.
     Cannot: know what you meant to cut, or whether a leg was ever there: that is why it asks. Name a leg or an
         antenna: it says where. Find every part that melts. A reviewer darkened 15 parts of three beetles that it was
         tuned on: it asked about 14 that faded evenly, 12 that faded over the outer half and 10 whose outer half was
         gone at once. The version before, not yet tuned on all three, found 4, 2 and 3 of 14: expect less than the
-        first figures on an animal new to it. No question proves nothing: follow every leg in `.picture`. Tell a leg
+        first figures on an animal new to it. No question proves nothing: follow every leg in `.picture`, and
+        in one made lighter, `numpy.clip((p.picture - 12.) * 6, 0, 255)`, for a dark foot can hardly be seen in it.
+        Its "stands only 0.1 stops off the ground" was wrong of three ends that are plain to see. Tell a leg
         that ends dark from one that melts: with the outer half at a third of its light it asked about 10 of 15. Tell
         two parts that touch apart: of 13 legs turned against another part it asked for a partner that was there in 5.
         Find a partner on an animal seen from the side, or bent. Find a missing part without a middle line: of a

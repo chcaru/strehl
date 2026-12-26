@@ -53,8 +53,9 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     Arguments:
         S (a photograph, a picture or a function): with a function Develop takes the light that it gives; see look.
         settings (a dict, or a Develop file): what differs from its person's own settings. Sliders by their names in
-            Develop, {'exposure': 0.5, 'shadows': 20}: exposure in stops, the others -100 to 100. Also 'relief' 0 to
-            1.25, and 'ground', 'black' or 'as shot'. A file is taken whole, in place of its person's.
+            Develop, {'exposure': 0.5, 'shadows': 20}: exposure in stops; contrast, highlights, shadows, whites, blacks,
+            vibrance, saturation, temperature and tint -100 to 100. Also 'relief' 0 to 1.25, and 'ground', 'black' or
+            'as shot'. A file is taken whole, in place of its person's.
         name (a word): keeps the picture under it, for look, offer and the next session.
         out (a new file): .tiff and .png with 16 bits, .jpg with 8, .avif with 10. Cut by S.frame.
         layers (True or False): taken, and changes nothing yet, for no layer can be kept yet.
@@ -75,6 +76,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         look([S, bright], at='whole')
     Gives: a picture, for look, offer and develop. .said is what made it; .file, where it was written; .whole(), its
         pixels, [y, x, 3], 0 to 65535.
+        With a file it says how bright the animal came out: its middle, and its brightest tenth.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
         or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned.
@@ -86,6 +88,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         - a file is one full develop. The first time for these settings a short run goes before it, and up to two full
           ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The
           bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest without a name.
+        - where BENCH_LOCKS is set a file or a whole waits its turn for the card by itself: see the page `queue`.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
     Not yet:
         fit: moving the sliders towards another picture. Set them by eye, with look(picture, beside=other).
@@ -537,10 +540,10 @@ class Picture:
         if self.code and self.judged() != 'true':
             print(f'  {self.code.name} reaches further than its margin of {self.code.margin} px: this file may have seams. '
                   'Take a larger margin=, or measure the whole once with p.once.')
-        from .look import gone_black
+        from .look import gone_black, how_bright
         with pace.held(_weight(self.S)):            # one turn for the file and for what is asked about it
             self._export(out, frame, extra)
-            lost = gone_black(self)
+            lost = [*how_bright(self), *gone_black(self)]
         w, h = frame.size
         k = min(1, size / max(w, h)) if size else 1
         ph.write(ph.home() / 'files' / (ph.fingerprint(out) + '.json'), {

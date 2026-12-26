@@ -466,6 +466,15 @@ class Shelf(unittest.TestCase):
         with self.assertRaisesRegex(S.Refused, 'BENCH_SHELF'):
             S.put(skin, 'A dark shell that should look deeper.')
 
+    def test_put_says_when_a_function_left_its_test_behind(self):
+        f = self.temp / 'dusty.py'
+        f.write_text('import numpy\ndef dusty(light, by=.5):\n    return light * by\n'
+                     'def small():\n    assert dusty(numpy.ones((9, 9, 3)))[0, 0, 0] == .5\n', 'utf-8')
+        spec = importlib.util.spec_from_file_location('dusty', f)
+        spec.loader.exec_module(m := importlib.util.module_from_spec(spec))
+        self.assertIn('small() stayed behind', said(S.put, m.dusty, 'White dust on dark legs.')[1])
+        self.assertNotIn('stayed behind', said(S.put, f, 'White dust on dark legs.', name='dusty-file')[1])
+
     def test_put_takes_switches_and_a_page_too(self):
         t = said(S.put, {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative'}, 'The older haze rule.', name='old-haze')[0]
         self.assertEqual(dict(said(S.use, 'old-haze')[0]), {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative'})

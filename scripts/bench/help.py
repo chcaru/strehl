@@ -64,7 +64,39 @@ GUARDS = (                                      # section 11 of the design; a te
     ('What a person made', 'A version, saved settings, a finished file, the installed program. Never write over '
                            'it: new work gets a new name.'),
     ('The PC', 'A full disk, a frozen graphics card, a program pushed out of memory. Look at what is free first, '
-               'and follow the rules of this PC for sharing its card.'))
+               'and follow the rules of this PC for sharing its card. See python scripts/bench queue.'))
+
+
+QUEUE = (                                       # `python scripts/bench queue`: who waits for the card, and who does not
+    'A PC that several share may have a folder with one lock and a queue. BENCH_LOCKS names it, BENCH_LANE is your name in '
+    'the queue, and BENCH_HOME a folder of your own, where a hold keeps its notes. Without BENCH_LOCKS look, develop and offer '
+    'wait for nobody, and render.held, below, takes the folder of the PC that it was written on.',
+    ('Waits its turn by itself', 'a WHOLE picture of more than 8 million pixels, whoever makes it: look, develop, offer. It asks '
+                                 'for 27 GB of free memory.'),
+    ('Starts the engine and does NOT wait', 'window that has to render, fold, finish, why, replay, by_size, written_by and the like, '
+     'which fold; peek, and lost with the shots; one or two single places in look and develop; every example (run ...) and the '
+     'tour. If your PC wants a turn for these, take one hold round them:'),
+)
+HOLD = ('from bench import render                             # it needs BENCH_HOME',
+        "with render.held('what for', need=12):               # GB that must be free. It waits, prints, and gives back",
+        '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once')
+HELD = ('Inside a hold look, develop and offer do not wait again. Start no program in it that takes a hold too: it would wait for '
+        'you for ever. The lock is one folder, gpu.lock: of a second slot that a PC may have the bench does not know. Work that '
+        'needs no engine, such as lost(w, at, shots=False), texture and along, needs no hold.')
+
+
+DISK = (                                        # `python scripts/bench disk`: what may go
+    ('May go when no call runs', 'made-..., the drawn beetle; tmp; in photographs/<name>, looks. The next call makes again what it '
+                                 'needs. Whole pictures without a name drop out by themselves over 12 GB for each photograph, or '
+                                 'BENCH_KEEP_GB.'),
+    ('May go when nobody works with it', "a window's folder, w.folder, some 7 GB. Only the shots and one whole render bring it back, and "
+     'if an older program filled it, not the same one. A window can lie on the disk under two names, and then deleting one '
+     "frees nothing: (w.folder / 'planes.bin').stat().st_nlink counts them."),
+    ('Ask first, with the list', 'a master: only the shots, its placement map and the same program make it again, so look whether '
+                                 'they are still there. The rest of photographs/<name>: masks, kept pictures, and offers with the '
+                                 "answers of its person. Whatever lies in another's folder."),
+    ('Never without a yes', 'shots.'),
+)
 
 
 def call(f):
@@ -89,9 +121,10 @@ def help(what=None, *, run=False):
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
-        what (a call, its name, a sentence, 'tour', 'guards', or a thing in your hand): nothing gives the one
-            screen; a sentence is a search; 'tour' runs every call on the made beetle; 'guards' says what cannot
-            be taken back; a window or a merge says what it holds.
+        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', or a thing in your hand): nothing
+            gives the one screen; a sentence is a search; 'tour' runs every call on the made beetle; 'guards' says what
+            cannot be taken back; 'queue' how to share a graphics card, 'disk' what may be
+            deleted; a window or a merge says what it holds.
         run (True or False): with a call, runs its example here and now.
     Example:
         help('this pit looks painted')
@@ -108,6 +141,10 @@ def help(what=None, *, run=False):
         return _tour()
     elif isinstance(what, str) and what == 'guards':
         text = guards()
+    elif isinstance(what, str) and what == 'queue':
+        text = queue()
+    elif isinstance(what, str) and what == 'disk':
+        text = disk()
     elif name in CALLS and (isinstance(what, str) or what is CALLS[name]):
         if run:
             _show(name, run_example(name))
@@ -154,6 +191,18 @@ def guards():
                       *(line for k, (name, text) in enumerate(GUARDS, 1)
                         for line in _wrap(f'{name}. {text}', 98, f'  {k}. ', '     ')),
                       '', f'Why, and what is marked: {DESIGN}, section 11.'])
+
+
+def disk():
+    return '\n'.join(['WHAT OF THE BENCH MAY BE DELETED. The bench itself deletes no sound window, no master and no shot.', '',
+                      *(line for head, body in DISK for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
+
+
+def queue():
+    first, *rows = QUEUE
+    return '\n'.join(['WHO WAITS FOR THE GRAPHICS CARD.', *_wrap(first, 98), '',
+                      *(line for head, body in rows for line in _wrap(f'{head}: {body}', 98, '  - ', '    ')), '',
+                      *(f'      {line}' for line in HOLD), '', *_wrap(HELD, 98)])
 
 
 def _ready():
@@ -386,6 +435,12 @@ def _cards():
     yield ('what cannot be taken back', 'guards', 'Seven things that you ask for first, or never do.',
            'delete old shots clear out throw away free disk space compact publish post upload send mail online lamp '
            'plug camera default install overwrite', ' '.join(t for _, t in GUARDS))
+    yield ('a page', 'disk', 'What of the bench may be deleted, and what never.',
+           'disk is full, filling up, free space, delete files, clean up, tidy, which files may go, how many gigabytes, room',
+           ' '.join(' '.join(r) for r in DISK))
+    yield ('a page', 'queue', 'Who waits for the graphics card, and how to take a turn.',
+           'wait my turn, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory',
+           ' '.join([QUEUE[0], *(' '.join(r) for r in QUEUE[1:]), HELD]))
     for p in _planned().values():
         yield 'not built yet', p.name, p.sentence, f'{p.asked}, {p.sentence}', ''
     for row in _table('words.md', 'Words with one meaning'):
