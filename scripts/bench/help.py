@@ -68,7 +68,8 @@ GUARDS = (                                      # section 11 of the design; a te
 
 
 def call(f):
-    """Make `f` one of the calls: it has a page, and says what it takes when it is refused."""
+    """Make `f` one of the calls: it has a page, and says what it takes when it is refused. One of a history (HISTORY, below)
+    is not listed with the others: its file is loaded in the middle of a session, and the one screen is the same in all."""
     @functools.wraps(f)
     def checked(*given, **named):
         try:
@@ -76,7 +77,8 @@ def call(f):
         except TypeError as why:
             raise TypeError(_refusal(f, named, why)) from None
         return f(*given, **named)
-    CALLS[f.__name__] = checked
+    if f.__module__ != f'{__package__}.history':
+        CALLS[f.__name__] = checked
     return checked
 
 
@@ -113,6 +115,8 @@ def help(what=None, *, run=False):
             _show(name, run_example(name))
             return
         text = page(name)
+    elif name in HISTORY and getattr(what, '__module__', '') == f'{__package__}.{HISTORY[name][0]}':
+        text = _history_page(name)
     elif isinstance(what, str):
         text = (_history_page(what) if what in HISTORY else
                 _planned_page(what) if what in _planned() else search(what))

@@ -467,13 +467,8 @@ class Row:
 
 
 def _history():
-    """The door to the history. `undo` and `keep` stand in the same file; whoever has not asked for them does not get them
-    on the screen because an answer was written down."""
-    from .help import CALLS
-    had = set(CALLS)
+    """The door to the history."""
     from . import history
-    for name in set(CALLS) - had:
-        del CALLS[name]
     return history
 
 
