@@ -19,10 +19,11 @@ name, what = sys.argv[1:3]
 MINE, REVIEW = pathlib.Path(os.environ['PITCARD']), pathlib.Path(os.environ['REVIEW'])
 sys.path.insert(0, str(REVIEW))
 import lib                                                                      # noqa: E402
-OUT, M = MINE / 'review-whole', lib.matrix(name)
+ARM = os.environ.get('CURE_ARM', 'cure')                                        # `cure3`: the scarab's cure with the glint limit at 3
+OUT, M = MINE / ('review-whole' + ARM[4:]), lib.matrix(name)
 BACK = np.linalg.inv(M.astype('f8')).astype('f4')
 WINDOW = {'dragonfly': ('today', 'reviewed'), 'beetle': ('haze', 'pits-from-1'), 'scarab': ('haze', 'reviewed')}[name]
-master = {a: np.rot90(tifffile.memmap(MINE / 'whole' / ('%s-%s' % (name, a)) / 'master.tiff', mode='r')) for a in ('unset', 'cure')}
+master = {a: np.rot90(tifffile.memmap(MINE / 'whole' / ('%s-%s' % (name, ARM if a == 'cure' else a)) / 'master.tiff', mode='r')) for a in ('unset', 'cure')}
 camera = lambda v: np.ascontiguousarray(v, dtype='f4') @ BACK
 x0, y0, WW, HH = lib.frame(name)
 inner = np.s_[y0 + 256:y0 + HH - 256, x0 + 256:x0 + WW - 256]

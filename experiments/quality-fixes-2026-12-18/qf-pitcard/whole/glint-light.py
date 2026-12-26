@@ -3,9 +3,10 @@ LOST: the cure has under half of it; WON: over twice. Must fail: the cure with e
 import sys; sys.path.insert(0, r'C:\strehl-scratch\impl\root'); import memguard; memguard.limit(3)
 import numpy as np, tifffile, cv2, json
 P='G:/strehl-work/qf-pitcard/'
+import os; ARMS=(os.environ.get('FIRST_ARM','unset'),os.environ.get('CURE_ARM','cure'))
 for s in sys.argv[1:]:
     g=[]
-    for a in ('unset','cure'):
+    for a in ARMS:
         v=np.rot90(tifffile.memmap(P+f'whole/{s}-{a}/master.tiff',mode='r')); o=np.empty(v.shape[:2],np.float32)
         for y in range(0,len(v),512): o[y:y+512]=v[y:y+512,:,1]*14848
         g.append(o)

@@ -1,7 +1,8 @@
 # The second read for the pits, on the graphics card
 
 Lane `qf-pitcard`, from main 6d9ba040a. Status: lines 1 and 2 passed; for the others see
-section 4. Own checks are author-run.
+section 4. Own checks are author-run. Reviewed ([the review](reviews/qf-pitcard.md)): may merge, off by
+default. What is open before anybody gets it: section 12.
 
 `STREHL_PYRAMID_PITS=two-reads` reads the stack twice and merges its fine sizes again by how
 well a plane fits the picture of the first read ([its record](qf-pitfit.md), [the whole
@@ -122,7 +123,18 @@ reviewed; "from 1" is the same with the rule from size 1.
 windows without the haze rule, with it, and with it from size 1.
 
 **Line 3, the wing at 2960,3570**, share and likeness after the finish: today 0.38 and 0.62, the
-form 1.05 and 0.92, from 1 1.05 and 0.92. Met by both.
+form 1.05 and 0.92, from 1 1.05 and 0.92. Met by both. **This share is no measure of drawing kept**: it
+is taken after the finish, which sharpens, and it counts all fine structure, grain and false drawing too.
+For the owner the review's one table stands in its place. It counts only the true drawing, what two
+neighbouring sharp planes share (MEASURED by the reviewer, `reconcile.py`):
+
+| The wing | Today | The form |
+| --- | --- | --- |
+| Drawing kept at 2960,3570, in the merge | 0.10 | 0.90 |
+| The same, after the finish | 0.11 | 1.04 |
+| Of the wing's 35 cells with drawing, kept at 0.8 or more, in the merge | 6 | 29 |
+
+In one line: today's picture keeps a tenth of the wing's fine drawing, the cure nine tenths.
 
 **Line 4, the twelve places.** Ten lie in the arrays that exist; 3950,3940 and 3889,5698 were not
 judged. From 1 against the form: nine within 0.03, one worse. That is 4276,4444, strength 0.97 to
@@ -288,11 +300,11 @@ Neither is a default. Both have to be asked for.
 
 | Subject | Arm | What it brings over today | What it costs there |
 | --- | --- | --- | --- |
-| Dragonfly | The form | The wing's share 0.38 to 1.05; 68 % of the lost cells; 33 patches of false light gone | 18 new patches; the false red at 2797,3015; its dark place at 3330,5000 +2.6 DN |
+| Dragonfly | The form | The wing keeps 0.90 of its drawing, today's 0.10; 68 % of 231 lost cells | False light moves and does not shrink: 33 patches gone, 18 new in the merge, 40 and 34 in the finished picture (section 9); the false red at 2797,3015; its dark place at 3330,5000 +2.6 DN |
 | Dragonfly, from 1 | Not chosen | 71 % of the lost cells, the rest the same | 20 new patches, two over the line; dark place +3.3 DN |
-| Beetle | From 1 | 90 % of the lost cells; 42 patches gone; both green veils gone | 1 new patch; dark skin at 5198,3032 +4.8 DN, 2 of 255 after Develop |
+| Beetle | From 1 | 90 % of 207 lost cells; 42 patches gone; both green veils gone | 1 new patch; dark skin at 5198,3032 +4.8 DN, 2 of 255 after Develop |
 | Beetle, the form | Not chosen | 90 %; 35 gone | 8 new patches, the two veils among them |
-| Scarab | The form | Violet and hair clean; 75 dark cells gone; 13 % of the lost cells | 2 new dark cells; the glint's rim +13.8 % |
+| Scarab | The form | Violet and hair clean; 75 dark cells gone; 13 % of 142 lost cells | 2 new dark cells; the glint's rim +13.8 % |
 | Scarab, from 1 | Even, not chosen | 15 % of the lost cells; 71 dark cells gone; rim +12.3 % | 5 new dark cells; 4276,4444 weaker by 0.054 |
 
 Both cost a second reading of every shot.
@@ -374,9 +386,10 @@ MEASURED:
 | Scarab | 342 | 8 | 4 | 2 | 0 / 0 | 0 / 7 |
 
 The finished windows give the same within one cell for the dragonfly. Section 4 counted on the merge
-before the restoration: there 18 new and 33 gone. On the finished light the dragonfly's gain in false
-light is thus small, 40 gone against 34 new; its gain is drawing and dark places. The scarab's two
-newly lost cells, 4257,5309 and 4297,5309, look better in the cure to the eye.
+before the restoration: there 18 new and 33 gone. **On the finished light the dragonfly's false light
+is no real gain, 40 gone against 34 new**; its gain is drawing and dark places. The beetle's 15 of 19
+and the scarab's 4 of 8 show a direction and are too few for a percentage. The scarab's two newly lost
+cells, 4257,5309 and 4297,5309, look better in the cure to the eye.
 
 **The whole picture, without the shots.** Cells of 40 px over 20 DN; "light added" is over a quarter
 more. A cell that changed is not yet a gain, so the last column says what the shots say of those in
@@ -419,6 +432,11 @@ glint: it tears. The logs count 703 refused core samples against 421 on the scar
 the beetle, 133 against 537 on the dragonfly. That this refusal is what tears them is DERIVED from
 these figures, and since MEASURED in section 11: with another limit they are whole.
 `qf-pitcard/whole-glints.png` shows the four, first picture left.
+
+The review counted again with a narrower rule, the light of the glint's own patch and not of a box
+(`reviews/qf-pitcard/glints.py`): **23 of the scarab's 7,699 glints lose over half their light** in
+the cure, 3 of the dragonfly's 1,783, none of the beetle's 3,294. That is the figure to quote; the
+four named here are among the 23.
 
 **The three places that were left open, and the rim** (`whole-places.py`, first picture / cure,
 MEASURED):
@@ -510,11 +528,37 @@ light that the merge does not hold.
 
 **Not known.** 164 of the whole cure's 703 refused samples lie outside this window, and four of the
 eight glints outside its folds (2991,3499, 2181,3221, 2756,1855, 4275,5312). The case the limit was
-built against was not met here: where it is right to refuse is not measured. Beetle and dragonfly were
-not asked with a limit of 3.
+built against was not met here: where it is right to refuse is not measured. Beetle and dragonfly were not asked here; the review asked them (section 12).
 
 **The proposal for the scarab changes**: the cure WITH `STREHL_GLINT_LAYER_CONSERVE=3`, in place of
 "not until mended". It wants one whole render first, looked at by the same counts, at the four other
 glints and wherever the limit changes a px. As a default for everybody the limit is not proposed; by
 these 27 places today's 2 is too low for this scarab even without the second read, and that is a
 finding for the glint lane.
+
+## 12. After the review
+
+**The limit of 3 is for the scarab alone.** The review confirms the cause by the code and asked where
+the limit was built against ghosts. On the scarab's dark ground nothing comes back. On the dragonfly
+it lets in a false bright cyan wedge at 2837,3011, which 2 rightly refuses: **never 3 there**. The
+beetle stays at 2, 3 changes nothing that can be seen. A better remedy, ARGUED by both: ask the limit
+of the first read's merge, or once for a whole glint.
+
+**The floor of time was derived before the renders.** At 0.20 s a plane, the main fold's own time by
+another lane, a second read needs at least the first column. The logs of one loaded run each are no
+timings:
+
+| | Floor, s | Second read in the log, s |
+| --- | --- | --- |
+| Beetle, from 1 | 26 | 32 |
+| Dragonfly, the form | 30 | 42 |
+| Scarab, the form | 36 | 38 |
+
+**Open, before the form ships or reaches the desktop:**
+
+1. Rule 51 asks that a pure result is computed once a run. It is NOT met: every shot is read, decoded
+   and placed twice. The owner accepts that by name, or the shots are kept.
+2. The beetle's `from 1` is timed on a quiet PC. Its FIRST read took 138 s against 55 s in the unset
+   arm, by the PC's load or by the haze rule from size 1; one run cannot say which.
+3. The strict test runs on another maker's card before the form is offered there: a card that flushes
+   subnormal numbers could get a wrong power of two (`pit_exponent`).
