@@ -27,10 +27,11 @@ import tomllib
 import psutil
 
 try:
-    from . import closed, pace
+    from . import closed, pace, whole as reads
 except ImportError:                                 # run as a script, from this folder
     import closed
     import pace
+    import whole as reads
 
 START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
 TICKETS = 2             # of one lane in the queue, or as many as there are slots
@@ -183,6 +184,8 @@ def _drop(pid, began):
     for ticket in (locks() / 'queue').glob('*.txt'):
         if ours(ticket):
             pace.away(ticket)
+    if ours(locks() / 'quiet.flag'):            # the sign of a whole job; the keeper's own has no line of `born`
+        pace.away(locks() / 'quiet.flag')
 
 
 def _guard():
@@ -248,6 +251,33 @@ def held(what, need=START_GB):
 
 
 held.told = False
+
+
+@contextlib.contextmanager
+def whole(what, stack, switches=None, say=None):
+    """Hold the whole PC for a job of your own that has the program read every shot of a stack: `stack` is the folder of its shots,
+    `switches` what the job sets, or a whole recipe as a dict. Says what it will take, then waits until no other job runs and the
+    memory is there. Without BENCH_LOCKS it looks at the memory once. What the bench does inside it, in the same thread, goes on at once.
+    Gives what it expects: .planes, .private in GB, .minutes. Below 1 GB of shots it is a small hold, `held`."""
+    cost, light = reads.foretell(stack, switches), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
+    if light:
+        with held(what, 2.):
+            yield cost
+        return
+    say = say or (note if os.environ.get('BENCH_HOME') else lambda line: print(line, flush=True))
+    who = None
+    if locks() is not None:
+        home().mkdir(parents=True, exist_ok=True)
+        _guard()
+        who = lane()
+    if threading.get_ident() not in pace._whole:
+        say('%s: the whole stack is read once: %s' % (what, reads.words(cost)))
+    with contextlib.ExitStack() as turn:
+        try:
+            turn.enter_context(pace.whole(what, cost, 'BENCH_NEED_GB', say, who))
+        except (MemoryError, pace.Inside) as why:
+            raise Refused(str(why)) from None
+        yield cost
 
 
 def watched(command, env, log, cwd=None):
@@ -417,9 +447,10 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, AttributeError) as e:
             raise Refused('%s cannot be read as a recipe: %s' % (recipe, e)) from None
         refuse_arguments(asked if isinstance(asked, list) else (), recipe)
-        settled = [machine]
+        settled, settings_of = [machine], tomllib.loads(asked_by.decode('utf-8-sig'))
     else:
         found = marks(switches or {})
+        settings_of = switches or {}
         asked, settled = ARGUMENTS, [machine, DESKTOP | (switches or {}), ARGUMENTS]
         asked_by = json.dumps(settled, sort_keys=True).encode()
     how = hashlib.sha256(asked_by).hexdigest()
@@ -463,7 +494,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
             if check.returncode:
                 raise Refused(check.stderr.decode('utf-8', 'replace').strip())
-        with held('%s %s' % (label, name)):
+        with whole('%s %s' % (label, name), folder, settings_of, note):
             if old := made():                   # another call made it while this one waited
                 return old
             before = listing(folder)

@@ -1,0 +1,489 @@
+"""Jobs that have the program read a whole stack: one at a time on this PC, and never beside a small one.
+
+Run: python scripts/test-bench-whole.py. No strehl, no graphics card, no capture and no real lock folder: a made-up engine
+stands in, slowed, and each test has locks of its own. The lines (a) to (g), and what each must catch, were written before the
+code: experiments/agent-toolbox-build/whole-jobs/README.md.
+"""
+import ast
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import textwrap
+import threading
+import time
+import types
+import unittest
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+TEMP = tempfile.TemporaryDirectory(prefix='bench-whole-', ignore_cleanup_errors=True)
+for name in ('BENCH_LOCKS', 'BENCH_HOME', 'BENCH_LANE', 'BENCH_SHELF', 'BENCH_NEED_GB'):
+    os.environ.pop(name, None)
+os.environ['BENCH_STORE'] = TEMP.name
+import bench                                                                                       # noqa: E402
+from bench import pace, render, whole                                                              # noqa: E402
+H = sys.modules['bench.help']
+
+ENGINE = next(ast.literal_eval(n.value) for n in ast.parse((HERE / 'test-bench-guards.py').read_text('utf-8')).body
+              if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'ENGINE')
+for was, now in (("'rect': [0, 0, n, n], 'grid': [2 * n, 2 * n]", "'rect': [place[0] // 2, place[1] // 2, n, n], 'grid': [400, 400]"),
+                 ("'at': [0, 0], 'size'", "'at': json.loads((pathlib.Path(words[1]) / 'window.json').read_text())['rect'][:2], 'size'")):
+    assert ENGINE.count(was) == 1
+    ENGINE = ENGINE.replace(was, now)           # a picture of 800 pixels, so that there are places enough
+# Before the made-up engine does its work it writes down who else runs, and holds a file for as long as it lives.
+BESIDE = r'''
+import atexit, os, pathlib, sys, time
+import psutil
+_here = pathlib.Path(__file__).resolve().parent
+_alive = lambda: sorted(p.name for p in _here.glob('running-*') if psutil.pid_exists(int(p.name.split('-')[2])))
+_mine = _here / ('running-%s-%d' % (sys.argv[1], os.getpid()))
+_mine.write_text('')
+atexit.register(lambda: _mine.unlink())
+_began = time.time()
+if sys.argv[1] == 'stack':
+    time.sleep(.4)
+    (_here / ('stack-%d.txt' % os.getpid())).write_text('%r %s' % (_began, ' '.join(n for n in _alive() if n != _mine.name)))
+'''
+HEAD = f'''
+import sys, os, time, pathlib, threading
+sys.path.insert(0, {str(HERE)!r})
+import bench
+from bench import pace, render, whole
+pace.SAY_S, pace.STEADY = 1, 1
+pace.available = render.available = lambda: 64.
+pace.room = lambda: (200., 200.)
+bench.HEAVY = whole.HEAVY = 10
+engine = pathlib.Path(os.environ['BENCH_PROGRAM']).parent
+def small(what, seconds):
+    with pace.held(what, need=0):
+        mine = engine / f'running-small-{{os.getpid()}}-{{time.time_ns()}}'
+        mine.write_text('')
+        with open(engine / 'small.txt', 'a') as f:
+            f.write(repr(time.time()) + chr(10))
+        time.sleep(seconds)
+        mine.unlink()
+'''
+# A small job that waits and looks twenty times a second and not once: no lock comes free unseen by all of them.
+EAGER = 'import types\npace.time = types.SimpleNamespace(**vars(time) | {"sleep": lambda s: time.sleep(min(s, .05))})\n'
+WINDOW = 'w = bench.window(sys.argv[1], at=(int(sys.argv[2]), 8), size=16, turn=0)\nprint("kept", w.folder.name)'
+
+
+class Whole(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='w-', dir=TEMP.name, ignore_cleanup_errors=True)
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.store, self.engine, self.locks, self.shots = (self.root / n for n in ('store', 'engine', 'locks', 'shots'))
+        for folder in (self.store, self.engine, self.locks / 'queue', self.shots):
+            folder.mkdir(parents=True)
+        (self.locks / 'slots.txt').write_text('3')
+        (self.engine / 'engine.py').write_text(BESIDE + ENGINE, 'utf-8')
+        self.program = self.engine / ('strehl.cmd' if os.name == 'nt' else 'strehl')
+        self.program.write_text(f'@"{sys.executable}" -B "%~dp0engine.py" %*\r\n' if os.name == 'nt' else
+                                f'#!/bin/sh\nexec "{sys.executable}" -B "$(dirname "$0")/engine.py" "$@"\n')
+        self.program.chmod(0o755)
+        for k in range(2):
+            (self.shots / f'made-{k}.ARW').write_bytes(b'a shot of a stack that takes a while')
+        self.env = {'BENCH_STORE': str(self.store), 'BENCH_PROGRAM': str(self.program), 'LOCALAPPDATA': str(self.root),
+                    'BENCH_LOCKS': str(self.locks), 'BENCH_HOME': str(self.root / 'home')}
+        for patch in (mock.patch.dict(os.environ, self.env), *(mock.patch.object(*p) for p in (
+                (bench, 'HEAVY', 10), (whole, 'HEAVY', 10), (pace, 'STEADY', 1), (pace, 'SAY_S', 0), (render, '_guard', lambda: None),
+                (pace, 'available', lambda: 64.), (render, 'available', lambda: 64.), (pace, 'room', lambda: (200., 200.))))):
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.flag, self.kids = self.locks / 'quiet.flag', []
+        self.addCleanup(self.end)
+
+    def end(self):
+        for p in self.kids:
+            p.kill()
+            p.wait()
+            p.stdout.close()
+
+    def child(self, text, *words, **env):
+        env = os.environ | {'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'} | env
+        p = subprocess.Popen([sys.executable, '-B', '-c', HEAD + textwrap.dedent(text), *map(str, words)], env=env, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True)
+        p.said = []
+        p.reader = threading.Thread(target=lambda: p.said.extend(iter(p.stdout.readline, '')), daemon=True)
+        p.reader.start()
+        self.kids.append(p)
+        return p
+
+    def done(self, *kids, seconds=90):
+        for p in kids:
+            p.wait(seconds)
+            p.reader.join(5)
+            self.assertEqual(p.returncode, 0, ''.join(p.said))
+
+    def until(self, f, seconds=45):
+        end = time.time() + seconds
+        while time.time() < end:
+            if got := f():
+                return got
+            time.sleep(.02)
+        self.fail('it did not come')
+
+    def stacks(self):
+        """[(when it began, who ran beside it)] of the whole jobs that ran."""
+        return sorted((float(row[0]), row[1:]) for p in self.engine.glob('stack-*.txt') for row in [p.read_text().split()])
+
+    def left(self):
+        """What lies in the lock folder, but for the file by which one program at a time sweeps."""
+        return sorted(p.relative_to(self.locks).as_posix() for p in self.locks.rglob('*') if p.name != '.sweep.lock')
+
+    def alone(self):
+        for _, beside in self.stacks():
+            self.assertEqual(beside, [])
+
+    def wait_for(self, call, seconds):
+        """What a call printed that is stopped after so long, and what it gave, or None."""
+        out, began, sleep, got = io.StringIO(), time.time(), time.sleep, None
+
+        def nap(s):
+            if time.time() - began > seconds:
+                raise KeyboardInterrupt
+            sleep(min(s, .05))
+        with mock.patch.object(pace.time, 'sleep', nap), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), \
+                contextlib.suppress(KeyboardInterrupt):
+            got = call()
+        return out.getvalue(), got
+
+    def window(self, x=8, **named):
+        return bench.window(self.shots, at=(x, 8), size=16, turn=0, **named)
+
+    # ---- the lines ---------------------------------------------------------------------------------------------
+
+    def test_a_two_ask_at_one_moment(self):
+        for k in range(12):
+            same, go = k % 2, self.root / f'go-{k}'
+            (self.engine / 'slow').write_text('.3')
+            before, x = len(self.stacks()), 8 + 32 * k
+            two = [self.child(f'while not os.path.exists({str(go)!r}): time.sleep(.005)\n' + WINDOW, self.shots, x + (0 if same else 16 * j))
+                   for j in range(2)]
+            time.sleep(.2)
+            go.touch()
+            self.done(*two)
+            for j, p in enumerate(two):
+                self.assertIn(f'kept kept-{x - 8 + (0 if same else 16 * j)}-0\n', p.said)
+            self.assertEqual(len(self.stacks()) - before, 1 if same else 2, [p.said for p in two])
+        self.alone()
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])
+
+    def test_b_and_c_a_stream_of_small_jobs(self):
+        """It gets in within one small job's length, beside none, and none starts while it waits or runs."""
+        stop, long = self.root / 'stop', 2.5
+        stream = [self.child(EAGER + f'time.sleep({k} * .4)\nwhile not os.path.exists({str(stop)!r}): small("small", {long})') for k in range(5)]
+        # Two more wait behind the three that run: they would start as soon as one of these ends.
+        self.until(lambda: len(list(self.engine.glob('running-small-*'))) == 3 and len(list((self.locks / 'queue').glob('*.txt'))) == 5)
+        (self.engine / 'slow').write_text('1.5')
+        w = self.child('print("asks", time.time(), flush=True)\n' + WINDOW, self.shots, 8)
+        self.until(self.flag.exists)
+        up = self.flag.stat().st_mtime
+        began = self.until(self.stacks)[0][0]
+        self.done(w)
+        over = time.time()
+        self.assertLess(began - up, long + 3.5)                                 # the looks are a second apart
+        starts = lambda: [float(t) for t in (self.engine / 'small.txt').read_text().split()]
+        self.until(lambda: max(starts()) > over - 1)                            # and they go on after it
+        kept = [t for t in starts() if up + .3 < t < began + 1.5]
+        self.assertEqual(kept, [], (up, began))
+        stop.touch()
+        self.done(*stream)
+        self.alone()
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])
+
+    def test_c_none_starts_between_two_whole_jobs(self):
+        (self.engine / 'slow').write_text('1')
+        first = self.child(WINDOW, self.shots, 8)
+        self.until(lambda: list(self.engine.glob('running-stack-*')))
+        second = self.child(WINDOW, self.shots, 24)
+        self.until(lambda: len(pace.wholes(self.locks / 'queue')) == 2)
+        small, gaps = self.child(EAGER + 'small("small", .1)'), 0
+        while len(self.stacks()) < 2:                                           # the sign goes from one to the other
+            gaps += not self.flag.exists()
+            time.sleep(.005)
+        self.done(first, second, small)
+        self.assertLessEqual(gaps, 1)                                           # one look may fall into the stroke that writes it over
+        self.assertGreater(float((self.engine / 'small.txt').read_text()), self.stacks()[1][0] + 1)
+        self.alone()
+
+    def test_d_six_of_24_are_ended_by_force(self):
+        (self.engine / 'slow').write_text('1.5')
+        kids = [self.child('small("small", 1)') for _ in range(9)]
+        kids += [self.child(WINDOW, self.shots, 8 + 16 * k) for k in range(4)]
+        kids += [self.child('small("small", 1)') for _ in range(11)]
+        dead = [self.until(lambda: self.small_holder(kids))]
+        dead[0].kill()
+        reader = lambda: next((p for p in kids[9:13] if p.poll() is None and any(f'born {p.pid} ' in (pace._read(f) or '') for f in
+                              self.locks.glob('gpu*.lock/owner.txt')) and list(self.engine.glob('running-stack-*'))), None)
+        dead.append(self.until(reader, 90))
+        dead[1].kill()
+        waits = [p for p in kids if p not in dead and p.poll() is None]
+        dead += waits[:1] + waits[-3:]
+        for p in dead[2:]:
+            p.kill()
+        self.assertEqual(len(set(dead)), 6)
+        self.done(*[p for p in kids if p not in dead], seconds=180)
+        last = self.child(WINDOW, self.shots, 200)
+        self.done(last)
+        self.assertIn('kept kept-192-0\n', last.said)
+        self.alone()
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])
+        self.assertIn('was taken over, for its program is gone', ''.join(''.join(p.said) for p in kids))
+
+    def small_holder(self, kids):
+        for file in self.locks.glob('gpu*.lock/owner.txt'):
+            who = pace.written_by(file)
+            for p in kids[:9]:
+                if who and p.pid == who[0] and p.poll() is None:
+                    return p
+
+    def test_e_too_little_memory(self):
+        for name, value, words in (('available', lambda: 14., '14 GB of memory are free, 27 are needed'),
+                                   ('room', lambda: (20., 90.), '20 GB can still be promised to programs, 34 are needed')):
+            with self.subTest(name), mock.patch.object(pace, name, value):
+                said, got = self.wait_for(self.window, 1)
+                self.assertIsNone(got)
+                self.assertIn(words + '; BENCH_NEED_GB names another figure', said)
+                self.assertFalse(self.flag.exists())                            # nobody could give it so much back: they go on
+                os.environ['BENCH_NEED_GB'] = '12'
+                self.assertIsNotNone(self.wait_for(self.window, 20)[1])
+                del os.environ['BENCH_NEED_GB']
+                for p in self.store.glob('asked/*'):
+                    p.unlink()
+        pc = types.SimpleNamespace(total=16 * 2 ** 30, available=14 * 2 ** 30)
+        ran = len(self.stacks())
+        for patch in (mock.patch.object(pace.psutil, 'virtual_memory', lambda: pc), mock.patch.object(pace, 'room', lambda: (30., 30.))):
+            with patch, mock.patch.object(pace.time, 'sleep', side_effect=AssertionError('it waits')), \
+                    self.assertRaisesRegex(MemoryError, 'Nothing was started.*BENCH_NEED_GB'):
+                self.wait_for(self.window, 1)
+        self.assertEqual((len(self.stacks()), self.left()), (ran, ['queue', 'slots.txt']))
+
+    def test_e_what_the_memory_cannot_carry_does_not_stop_the_others(self):
+        """The small jobs could give enough back, but do not: after a while they go again."""
+        other = self.locks / 'gpu.lock'
+        other.mkdir()
+        (other / 'owner.txt').write_text('a lane that never ends\n')
+        with mock.patch.object(pace, 'SETTLE_S', 1), mock.patch.object(pace, 'BACK_S', 60):
+            said, _ = self.wait_for(self.window, 3)
+            self.assertIn('gpu.lock did not come free', said)
+            self.assertEqual(self.left(), ['gpu.lock', 'gpu.lock/owner.txt', 'queue', 'slots.txt'])
+            began, seen = time.time(), []
+
+            def look():
+                seen.append((time.time() - began, self.flag.exists()))
+                return 64.
+            with mock.patch.object(pace, 'available', look):
+                self.wait_for(self.window, 4)
+            self.assertTrue(any(up for t, up in seen if t < 1))
+            self.assertFalse(any(up for t, up in seen if t > 2.5))
+
+    def test_f_the_keepers_sign(self):
+        self.flag.write_text('raised by the waiter of the keeper\n')
+        said, got = self.wait_for(self.window, 1.5)
+        self.assertIsNone(got)
+        self.assertIn('this PC is kept quiet: quiet.flag lies in its lock folder, and says: raised by the waiter', said)
+        self.assertEqual(self.flag.read_text(), 'raised by the waiter of the keeper\n')
+        for text in ('', 'raised by a whole job of the bench: a text that somebody copied\n'):
+            self.flag.write_text(text)
+            self.assertIsNone(self.wait_for(self.window, 1)[1])
+            self.assertEqual(self.flag.read_text(), text)
+        self.assertEqual(self.stacks(), [])
+        threading.Timer(1, self.flag.unlink).start()
+        said, got = self.wait_for(self.window, 30)
+        self.assertIsNotNone(got, said)
+
+    def test_f_the_keeper_writes_over_the_sign_at_that_moment(self):
+        """His script looks for the file and then writes it: the bench may have raised its own in between."""
+        real = pace._all_locks
+
+        def late(*given):
+            got = real(*given)
+            self.flag.write_text('of the keeper')
+            return got
+        with mock.patch.object(pace, '_all_locks', late):
+            self.assertIsNone(self.wait_for(self.window, 2)[1])
+        self.assertEqual((self.flag.read_text(), self.stacks(), list(self.locks.glob('gpu*'))), ('of the keeper', [], []))
+
+    def test_g_without_a_lock_folder(self):
+        del os.environ['BENCH_LOCKS']
+        before = self.left()
+        said, got = self.wait_for(self.window, 30)
+        self.assertIsNotNone(got)
+        self.assertRegex(said, 'this place is new, so the whole stack is read once: .*33 GB of memory and 1.5 to 3 minutes.*The window '
+                               'will lie in .*store, about 0 GB')
+        self.assertLess(said.index('this place is new'), len(said))
+        self.assertEqual((self.left(), [p.name for p in self.root.rglob('*.lock') if p.is_dir()]), (before, []))
+        said, _ = self.wait_for(self.window, 30)
+        self.assertNotIn('is new', said)                                        # it is kept now
+        with mock.patch.object(pace, 'available', lambda: 11.), self.assertRaisesRegex(MemoryError, '11 GB of memory are free, 27'):
+            self.wait_for(lambda: self.window(24), 5)
+
+    def test_f_the_keeper_takes_his_sign_down_while_many_look_at_it(self):
+        """On Windows a file that a program reads as Python does can be deleted by nobody at that moment."""
+        stop = threading.Event()
+
+        def look():
+            while not stop.is_set():
+                pace._read(self.flag)
+        many = [threading.Thread(target=look) for _ in range(4)]
+        for t in many:
+            t.start()
+        try:
+            for _ in range(300):
+                self.flag.write_text('kept quiet')
+                self.flag.unlink()
+        finally:
+            stop.set()
+            for t in many:
+                t.join()
+
+    # ---- beside the lines --------------------------------------------------------------------------------------
+
+    def test_the_cost_is_said_before_the_wait_and_the_start(self):
+        self.flag.write_text('kept quiet')
+        self.assertIn('this place is new', self.wait_for(self.window, .5)[0])
+        self.assertEqual(self.stacks(), [])
+
+    def test_inside_a_small_hold_it_refuses_and_inside_a_whole_one_it_goes_on(self):
+        with pace.held('folds', need=0), self.assertRaisesRegex(pace.Inside, 'render.whole'):
+            self.window()
+        self.assertEqual(self.stacks(), [])
+
+        def two():
+            with render.whole('two windows', self.shots) as cost:
+                self.assertEqual(len(list(self.locks.glob('gpu*.lock'))), 3)
+                self.assertIsNone(cost.planes)
+                return self.window(8), self.window(24)
+        said, got = self.wait_for(two, 40)
+        self.assertEqual(len(got), 2)
+        self.assertIn('two windows: the whole stack is read once', said)
+        self.assertEqual((self.left(), pace._mine, pace._whole), (['queue', 'slots.txt'], [], []))
+
+    def test_a_whole_render_has_the_pc_to_itself(self):
+        """By hand and by a recipe. The engine is not asked: what matters is what is held when it would start."""
+        seen = []
+
+        def watched(command, env, log, cwd=None):
+            seen.append((sorted(p.name for p in self.locks.glob('gpu*')), pace._read(self.flag).split(':')[0]))
+            Path(command[command.index('--linear-master') + 1]).write_bytes(b'a master')
+            return {'exit': 0, 'stopped': '', 'command': []}
+        recipe = self.root / 'r.toml'
+        recipe.write_text('[engine]\narguments = []\n[merge]\npits = "two-reads"\n')
+        with mock.patch.object(render, 'watched', watched), mock.patch.object(
+                render.subprocess, 'run', lambda *_, **__: types.SimpleNamespace(returncode=0)):
+            by_hand, _ = self.wait_for(lambda: render.fold(self.shots, program=self.program), 20)
+            by_recipe, _ = self.wait_for(lambda: render.fold(self.shots, recipe, self.program), 20)
+        self.assertEqual(seen, [(['gpu.lock', 'gpu2.lock', 'gpu3.lock'], pace.FLAG)] * 2)
+        self.assertIn('up to 33 GB', by_hand)
+        self.assertRegex(by_recipe, 'every shot twice. That took up to 40 GB')
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])
+
+    def test_an_error_inside_is_the_callers_own(self):
+        with self.assertRaisesRegex(MemoryError, 'of the caller'), contextlib.redirect_stdout(io.StringIO()):
+            with render.whole('a job', self.shots):
+                raise MemoryError('of the caller')
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])
+
+    def test_what_a_dead_job_of_another_kind_left_stays(self):
+        """Nothing ends with a script that made its lock by hand: its strehl may still run."""
+        gone = subprocess.Popen([sys.executable, '-c', ''])
+        gone.wait()
+        lock = self.locks / 'gpu2.lock'
+        lock.mkdir()
+        for more, stays in (('', True), (pace.ENDS + '\n', False)):
+            (lock / 'owner.txt').write_text(f'a job\nborn {gone.pid} 17.5\n{more}')
+            with contextlib.redirect_stdout(io.StringIO()):
+                pace.sweep(self.locks, print)
+            self.assertEqual(lock.exists(), stays)
+
+    @unittest.skipUnless(os.name == 'nt', 'elsewhere nothing says that it ends with its program')
+    def test_a_lock_is_not_taken_over_while_something_that_it_started_lives(self):
+        parent = subprocess.Popen([sys.executable, '-c', 'import subprocess, sys, time\nsys.path.insert(0, sys.argv[1])\nfrom bench import '
+                                   'pace\nprint(pace.born(), flush=True)\np = subprocess.Popen([sys.executable, "-c", "import time; '
+                                   'time.sleep(60)"])\nprint(p.pid, flush=True)\ntime.sleep(60)', str(HERE)], stdout=subprocess.PIPE, text=True)
+        born, child = parent.stdout.readline(), int(parent.stdout.readline())
+        lock = self.locks / 'gpu.lock'
+        lock.mkdir()
+        (lock / 'owner.txt').write_text(f'a job\n{born}{pace.ENDS}\n')
+        parent.kill()
+        parent.wait()
+        parent.stdout.close()
+        with contextlib.redirect_stdout(io.StringIO()):
+            pace.sweep(self.locks, print)
+            self.assertTrue(lock.exists())
+            pace.psutil.Process(child).kill()
+            self.until(lambda: not pace.psutil.pid_exists(child))
+            pace.sweep(self.locks, print)
+        self.assertFalse(lock.exists())
+
+    def test_the_watcher_of_the_renderer_takes_the_sign_down(self):
+        self.flag.write_text('raised by a whole job\nborn 7 17.5\n')
+        render._drop(8, 17.5)
+        self.assertTrue(self.flag.exists())
+        render._drop(7, 17.5)
+        self.assertFalse(self.flag.exists())
+
+    def test_a_fill_ends_before_the_pc_runs_short(self):
+        (self.engine / 'slow').write_text('30')
+        reading = lambda: list(self.engine.glob('running-stack-*'))
+
+        def free():
+            return 5. if reading() else 64.
+        with mock.patch.object(pace, 'available', free), self.assertRaisesRegex(RuntimeError, 'under 10 GB of memory were free'):
+            self.wait_for(self.window, 40)
+        self.assertEqual([p.name for p in self.store.glob('fill-*')], [])
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])
+
+    def test_a_disk_that_is_full_stops_nobody(self):
+        with mock.patch.object(bench.shutil, 'disk_usage', lambda *_: types.SimpleNamespace(free=2e9)), \
+                mock.patch.object(pace, 'take', side_effect=AssertionError('it waits')), self.assertRaisesRegex(OSError, 'too little room'):
+            self.wait_for(self.window, 5)
+
+    def test_what_is_foretold(self):
+        def journal(*tiers):
+            rows = [{'event': 'capture_buffered', 'data': {'tier': t, 'response': {'files': [{'plane': k // 2, 'name': 'n'}]}}}
+                    for k, t in enumerate(tiers)]
+            (self.shots / 'events.jsonl').write_text('\n'.join(map(json.dumps, rows)) + '\n{"event": "files", "da')
+            return whole.foretell(self.shots, {})
+        self.assertEqual(journal('base', 'highlight', 'base')[:4], (2, True, False, 33.))
+        self.assertEqual(journal('base', 'base', None, None)[:4], (2, False, False, 24.))
+        for said in ({'STREHL_PYRAMID_PITS': 'two-reads'}, {'merge': {'pits': 'two-reads'}}):
+            self.assertEqual(whole.foretell(self.shots, said).private, 30.)
+        self.assertFalse(whole.foretell(self.shots, {'STREHL_PYRAMID_PITS': 'off', 'merge': {'pits': 'off'}}).twice)
+        self.assertIn('2 planes, every shot twice. That took up to 30 GB of memory', whole.words(whole.foretell(self.shots, {'pits': 'two-reads'})))
+        (self.shots / 'events.jsonl').unlink()
+        self.assertEqual(whole.foretell(self.shots)[:4], (None, None, False, 33.))      # not known: the larger
+        # Twelve windows that lay on this PC: size, planes, GB. Foretold a little too large, never too small.
+        for size, planes, gb in ((2000, 182, 21.6), (1600, 181, 17.0), (800, 182, 9.8), (800, 131, 6.5)):
+            self.assertTrue(-.25 < whole.window_gb(size, planes) - gb < 1.6, (size, planes, whole.window_gb(size, planes)))
+
+    def test_who_waits_and_runs_now(self):
+        (self.engine / 'slow').write_text('6')
+        runs = self.child(WINDOW, self.shots, 8, BENCH_LANE='one')
+        self.until(lambda: list(self.engine.glob('running-stack-*')))
+        waits = self.child(WINDOW, self.shots, 24, BENCH_LANE='two')
+        self.until(lambda: len(pace.wholes(self.locks / 'queue')) == 2)
+        files = self.left()
+        page = ' '.join(H.queue().split())
+        self.assertIn('NOW:', page)
+        self.assertRegex(page, r'No small job starts: raised by a whole job of the bench: one a window at 8, 8')
+        self.assertRegex(page, r'a whole job runs now: one a window at 8, 8\. It expects 33 GB and 1\.5 to 3 minutes, and starts with 27 GB free '
+                               r'and 34 to be promised')
+        self.assertRegex(page, r'a whole job waits: two a window at 24, 8')
+        self.assertIn('0 small jobs wait', page)
+        self.assertEqual(self.left(), files)
+        self.done(runs, waits)
+        del os.environ['BENCH_LOCKS']
+        self.assertNotIn('NOW:', H.queue())
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

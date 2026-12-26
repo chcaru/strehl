@@ -179,7 +179,8 @@ class Guards(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         for what, name, value in ((closed, 'areas', lambda: [self.library]), (LOOK, 'gone_black', lambda p: []),
-                                  (OFFER, 'gone_black', lambda p: []), (render, 'available', lambda: 64), (D.pace, 'available', lambda: 64)):
+                                  (OFFER, 'gone_black', lambda p: []), (render, 'available', lambda: 64), (D.pace, 'available', lambda: 64),
+                                  (D.pace, 'room', lambda: (200., 200.))):
             patch = mock.patch.object(what, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -1113,10 +1114,11 @@ class Guards(unittest.TestCase):
             naps.append(s)
             if len(naps) > 3:
                 raise KeyboardInterrupt
-        for name, limit in (('SAY_S', -1), ('SHORT_S', -1)):    # the first line, and the line of who goes to the back
-            naps.clear()
+        sign = Path(os.environ['BENCH_LOCKS']) / 'quiet.flag'
+        for name, limit, free in (('SAY_S', -1, lambda: 14), ('SETTLE_S', -1, lambda: 14 if sign.exists() else 64)):
+            naps.clear()                                        # the first line, and the line of who lets the others go
             with self.subTest(name), contextlib.redirect_stdout(out), mock.patch.object(bench, 'HEAVY', 10), mock.patch.object(
-                    D.pace, name, limit), mock.patch.object(D.pace, 'available', lambda: 14), mock.patch('time.sleep', nap):
+                    D.pace, name, limit), mock.patch.object(D.pace, 'available', free), mock.patch('time.sleep', nap):
                 with self.assertRaises(KeyboardInterrupt):
                     bench.window(self.shots, at=(16, 16), size=16, turn=0)
             self.assertRegex(out.getvalue(), '14 GB of memory are free, 27 are needed; BENCH_NEED_GB')

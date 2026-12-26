@@ -99,16 +99,18 @@ look only: `a.same_build` is then False. Give `store=` a disk
 with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
 the card or many cores.
 
-**The lock is yours to take.** Of the calls about a window only `window` waits for one by itself, when
-it has to render. Without `BENCH_LOCKS` the bench takes no lock at all and looks at no lock folder.
-Where `BENCH_LOCKS` is set, `look`, `develop`, `offer`, `compose`, `ask` and `field` wait for one by
-themselves when they make a file or a whole of a photograph of more than 8 million pixels, and inside
-your own hold, in the same thread, they do not wait again. Start no program inside a hold that takes one
-too, and wait there for no thread of your own that does. Where no other lock is free, or too little
-memory, it waits for you, and if you wait for it, neither ever goes on. On a shared machine, where
-`BENCH_LOCKS` names the lock's folder, put every call that folds into `render.held`, which writes the
-ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`. A `window` that has
-to render goes on at once inside it. Put several folds into one hold, and you wait once:
+**The lock is yours to take.** Of the calls about a window only `window` waits by itself, when the place
+is new: it reads the whole stack then, and waits until it has the PC to itself. Without `BENCH_LOCKS`
+the bench takes no lock at all and looks at no lock folder. Where `BENCH_LOCKS` is set, `look`,
+`develop`, `offer`, `compose`, `ask` and `field` wait for one by themselves when they make a file or a
+whole of a photograph of more than 8 million pixels, and inside your own hold, in the same thread, they
+do not wait again. Start no program inside a hold that takes one too, and wait there for no thread of
+your own that does. Where no other lock is free, or too little memory, it waits for you, and if you wait
+for it, neither ever goes on. On a shared machine, where `BENCH_LOCKS` names the lock's folder, put
+every call that folds into `render.held`, which writes the ticket: `fold`, `w.why`, the first asking of
+`written_by`, `moved` or `clamped_to`. A `window` for a new place refuses inside it: open it before, or
+take `render.whole(what, the folder of the shots)` for both. `python scripts/bench queue` says who waits
+and runs now. Put several folds into one hold, and you wait once:
 
 ```python
 from bench import render

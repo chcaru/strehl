@@ -30,13 +30,17 @@ What the driver does, so that you need not:
   other ticket is named, with its age and its first line, and left alone. A hold belongs to its thread;
   another thread waits its turn. Start no program inside a hold that takes one too, and wait there for
   no thread of your own that does. Where no other lock is free, or too little memory, it waits for you,
-  and if you wait for it, neither ever goes on. A render asks for 27 GB of free memory, and `run` for
-  what you name. If that does not come while it is its turn and nobody else has a lock, it goes to the
-  back. Without `BENCH_LOCKS` it takes no lock, says so, and waits for nothing, memory neither.
+  and if you wait for it, neither ever goes on. `run` asks for the memory that you name. If that does
+  not come while it is its turn and nobody else has a lock, it goes to the back. Without `BENCH_LOCKS`
+  `run` takes no lock, says so, and waits for nothing, memory neither.
+- **A render has the PC to itself.** It reads the whole stack: 24 to 40 GB of memory. It says what it
+  expects, waits until no other job runs and the memory is there, and no small job starts meanwhile.
+  Without `BENCH_LOCKS` it looks at the memory once and refuses where that is too short. A job of your
+  own that reads a whole stack does the same under `with render.whole(what, folder):`.
 - **It stops** its own render under 10 GB of free memory or after 15 minutes. A stop ends the program and all that
   the program started, before the lock is given back. So does the program's own end: nothing works on without a turn.
   The runs of `look`, `develop`, `window` and `fold` end in the same way, also when your own program is ended by force;
-  but nothing stops those of `window` and `fold` for memory or time.
+  but nothing stops those of `fold` for memory or time, and those of `window` only when less than 10 GB are free.
 - **It never writes** into a capture folder, the owner's library or the installed program's folders. The
   render gets its own copy of the placement map and a fresh cache.
 - **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>-<settings>\`, named by

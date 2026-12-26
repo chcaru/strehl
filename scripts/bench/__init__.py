@@ -21,13 +21,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import numpy as np
+import psutil
 
-from . import closed as _closed, pace as _pace
+from . import closed as _closed, pace as _pace, whole as _reads
 from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .rule import command as _rule_command, long as _rule_long, refusal as _rule_refusal, told as _told_of_rule
@@ -152,22 +154,28 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         Light is in sensor steps above black, in the camera's own colours.
         Grain or noise? What is real stands at the same spot in planes[k] and planes[k + 1], where both are
         sharp: two shots do not share their noise. The root of variance[k] is how far noise alone strays.
-    Costs: the first call for a place is one whole render of the stack, on the graphics card: about 32 GB of
-        memory for 131 planes of a real stack, so see what is free first. The window then lies on disk, about
-        7 GB for those planes at size 800, and ten places are 70 GB. Nobody deletes them: w.folder is where
-        this one lies. A fill does not begin where the disk has less free than the shots take, or than 10 GB if they
-        take more. The same call finds it again at once. A new build of the program, or any other switch,
+    Costs: A NEW PLACE READS THE WHOLE STACK ONCE, as a whole render does, on the graphics card. It says so before it
+        starts, with what it expects. The most that was seen, for 131 to 182 planes of 60 million pixels: about 33 GB of
+        memory for a capture with shorter exposures too, 24 without them, 40 and 30 where STREHL_PYRAMID_PITS=two-reads
+        has every shot read twice; one to four minutes. A place inside a window that is kept costs none of that: open the
+        folder of the window. Ask for one place that is large enough, not for two.
+        The window then lies on disk: about 30 bytes, times the planes, times (size / 2 + 1000) squared. For 131 planes
+        that is 7 GB at size 800, for 182 it is 11, 17 at 1600 and 21 at 2000; less at an edge of the picture. Nobody deletes them: w.folder is
+        where this one lies. A fill does not begin where the disk has less room than that and 3 GB more.
+        The same call finds it again at once. A new build of the program, or any other switch,
         even one the engine does not know, is a new render and a new folder. If its files
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand: it never renders, and waits for nothing.
-        A fill looks at the disk and at the memory first. For shots of 1 GB or more it asks for 27 GB of free memory, for
-        less 2; the number in BENCH_NEED_GB takes the place of that. 27 is what every heavy job of the bench asks for; that
-        it is always enough for the 32 of a large stack nobody has measured. A PC with less memory in all is refused at once.
-        Where BENCH_LOCKS names the lock folder of this PC, it waits for its turn on the card and for the memory. Without
-        that name it takes no lock, and there is no turn to wait for: it looks once, and refuses where the memory is too short. A fill that has
-        begun is not ended when memory runs short. Inside your own `with render.held('what'):` it goes on at once. If you
-        hold the lock by hand, take BENCH_LOCKS away for the call, or it waits for you for ever. A window that is kept needs
-        none of this.
+        A fill looks at the disk and at the memory first. It wants the memory above and 1 GB more to be left that this PC can
+        promise to programs, and 19 to 30 GB of it to be free now. The number in BENCH_NEED_GB takes the place of both. A PC that
+        never has so much is refused at once. A fill is ended when less than 10 GB are free.
+        Where BENCH_LOCKS names the lock folder of this PC, it waits until it has the PC to itself: one such job at a time,
+        and no small one beside it. Two of you who ask for the same place get one fill. Without that name it takes no lock,
+        and there is no turn to wait for: it looks at the memory once, and refuses where that is too short. Inside your own
+        `with render.held('what'):` it refuses, for that is a small job's turn: open the window before it, or use
+        `with render.whole('what', the folder of the shots):`. If you hold the lock by hand, take BENCH_LOCKS away for
+        the call, or it waits for you for ever. See python scripts/bench queue. A window that is kept needs none of this,
+        and shots of less than 1 GB in all, as the made stack's, are a small job that asks for 2 GB and says nothing.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
         does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
@@ -211,34 +219,71 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         return None
     if w := kept_one():
         return w
-    need = _memory(sum(f[1] for f in files))
-    _pace.look_first(need)
-    with _pace.held(f'a window at {x}, {y}', need, 'BENCH_NEED_GB'):    # its first fold, which measures it, comes in the same turn
-        return kept_one() or _fill(stack, program, store, place, turn, map, switches, files, size, note)
+    shots, what = sum(f[1] for f in files), f'a window at {x}, {y}'
+    fill = lambda disk, watch=None: _fill(stack, program, store, place, turn, map, switches, disk, note, watch)
+    if shots <= HEAVY:
+        need = _reads.asked() or 2.
+        _pace.look_first(need)
+        with _pace.held(what, need, 'BENCH_NEED_GB'):       # its first fold, which measures it, comes in the same turn
+            return kept_one() or fill(min(shots, 10e9 * max(1, (size / 800) ** 2)))
+    cost = _reads.foretell(stack, switches)
+    disk = _reads.window_gb(size, cost.planes or _reads.shots(stack)) * 1e9
+    room = disk + 3e9                                       # beside it lie the picture and its master for that long
+    _aloud(f'this place is new, so the whole stack is read once: {_reads.words(cost)}. The window will lie in {store}, about '
+           f'{disk / 1e9:.0f} GB')
+    _disk_for(store, room)                                  # before it stops everybody else, and again when its turn has come
+    began = _changed(note)
+    with _pace.whole(what, cost, 'BENCH_NEED_GB', ready=lambda: _changed(note) != began) as turned:
+        if turned:
+            return kept_one() or fill(room, _Watch(program))
+    with _pace.held(what, 2., 'BENCH_NEED_GB'):             # somebody else kept it while this one waited
+        w = kept_one()
+    return w or window(stack, at, size, store=store, map=map, switches=switches, turn=turn, program=program, again=again)
 
 
-HEAVY = 1e9         # bytes of shots. A stack of less is a small one, as the made stack is
+HEAVY = _reads.HEAVY
 
 
-def _memory(shots):
-    # GB of free memory that a fill wants to begin: what BENCH_NEED_GB says, or what every job on the card asks for
-    said = os.environ.get('BENCH_NEED_GB')
-    if not said:
-        return _pace.START_GB if shots > HEAVY else 2.0
+def _changed(file):
     try:
-        need = float(said)
-    except ValueError:
-        need = 0
-    if not 0 < need < float('inf'):
-        raise ValueError(f'BENCH_NEED_GB is {said!r}, and that is no number of GB: 20 or 12.5 is one. Nothing was started')
-    return need
+        return file.stat().st_mtime_ns
+    except OSError:
+        return None
 
 
-def _fill(stack, program, store, place, turn, map, switches, files, size, note):
-    need, free = min(sum(f[1] for f in files), 10e9 * max(1, (size / 800) ** 2)), shutil.disk_usage(store).free
+class _Watch:
+    """Looks at a fill while it runs, as `tell` of `_run`: the most memory that it held, and an end to it before the PC runs short."""
+
+    def __init__(self, program):
+        self.name, self.private, self.lowest, self.began = pathlib.Path(program).name.lower(), 0, _pace.available(), time.time()
+
+    def __call__(self, log):
+        self.lowest = min(self.lowest, _pace.available())
+        with contextlib.suppress(psutil.Error):
+            for p in psutil.Process().children():
+                with contextlib.suppress(psutil.Error):
+                    if p.name().lower() == self.name:
+                        m = p.memory_info()
+                        self.private = max(self.private, getattr(m, 'peak_pagefile', m.rss))
+        if self.lowest < _pace.STOP_GB:
+            raise RuntimeError(f'the fill was ended: under {_pace.STOP_GB:.0f} GB of memory were free. No window is kept. End what nobody '
+                               'needs, and call again')
+        return self
+
+    def seen(self):
+        return {'seconds': round(time.time() - self.began), 'private_gb': round(self.private / 2 ** 30, 1),
+                'lowest_free_gb': round(self.lowest, 1)}
+
+
+def _disk_for(store, need):
+    free = shutil.disk_usage(store).free
     if free < need:
         raise OSError(f'{store} has too little room: {free / 1e9:.1f} GB are free, and this place may take {need / 1e9:.1f}. '
                       'Nothing was started. Delete windows that nobody needs, or name another store')
+
+
+def _fill(stack, program, store, place, turn, map, switches, need, note, watch=None):
+    _disk_for(store, need)
     work = pathlib.Path(tempfile.mkdtemp(prefix='fill-', dir=store))
     log = store / f'{work.name}.log'                    # one of its own: two fills at once would read each other's
     try:
@@ -250,12 +295,13 @@ def _fill(stack, program, store, place, turn, map, switches, files, size, note):
                      '--out', work / 'photo.tiff', '--linear-master', work / 'master.tiff',
                      '--keep-window', ','.join(str(v) for v in place + [turn % 4]),
                      '--window-store', store],
-                    _environment(work, switches | PACE | paths), log)
+                    _environment(work, switches | PACE | paths), log, *([watch] if watch else []))
         line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
         record = work / 'photo.four-shot-groups.json'
         groups = json.loads(record.read_text(encoding='utf-8'))['groups'] if record.is_file() else []
-        _write(kept / 'fill.json', {'refused': _refused(said, groups), 'warnings': _warned(said)})
+        _write(kept / 'fill.json', {'refused': _refused(said, groups), 'warnings': _warned(said)}
+               | ({'took': watch.seen()} if watch else {}))
         for old in sorted(store.glob('*/window.json')):
             form = _form(old)
             if form is not None and form != FORM:
