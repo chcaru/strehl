@@ -178,7 +178,7 @@ function of `k` for each size in place of an array.
 a = fold(w)
 d = drawing(w, a);  print(d);  d.save('map.png')     # where the planes hold drawing that the merge lost
 b = fold(w, planes=range(90, 116))                   # these planes alone: is it back? then far planes spoiled it
-print(drawing(w, b).back(d))                         # lost before, back, newly lost
+print(drawing(w, b).at(x, y))                        # read it there: what is sharp in other planes is lost now
 c = fold(w, w.recipe | {name: value})                # a cure for the whole stack
 print(price(w, a, c))                                # and what that costs elsewhere, each cost apart
 sheet('for-the-phone.png', {'today': a, 'the cure': c}, [('The wing', (x, y))], w=w)

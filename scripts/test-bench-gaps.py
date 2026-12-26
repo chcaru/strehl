@@ -572,7 +572,7 @@ class Sheets(unittest.TestCase):
 
     def test_the_foot_names_every_column_and_what_the_pictures_are(self):
         s = self.sheet(foot='Chosen by lot.')
-        for words in ('Chosen by lot.', 'today: ', 'the cure: ', 'a shot: ', '100 x 100 pixels, drawn 4 times larger', 'before the finish'):
+        for words in ('Chosen by lot.', 'without a source, and so named by whoever made this sheet: today, the cure, a shot.', '100 x 100 pixels, drawn 4 times larger', 'before the finish'):
             self.assertIn(words, ' '.join(s.said))
         self.assertIn('1224 x', repr(s))
 

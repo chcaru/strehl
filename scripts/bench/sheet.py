@@ -12,6 +12,7 @@ WIDE, GAP = 1224, 12                                # pixels: what a telephone s
 K = 1 / faces.PT                                    # pixels a millimetre of the writer, so that a type of 20 points is 20 pixels
 INK, DIM, TITLE = (.92, .92, .92), (.66, .66, .66), (.96, .82, .43)
 HOW = {'as it is': 0, '2 stops brighter': 2, '2 stops darker': -2}
+ARRAY = 'an array of light'                         # which cannot say what it is
 MERGE, SEEN = 'a merge, before the glint layer, the restoration and the tone', 'as Strehl develops it'
 
 
@@ -49,7 +50,7 @@ def _of(what, w):
             raise ValueError('a merge or a plane does not know its place: give the window that it is of, w=')
         if a.shape != (*w.shape, 3):
             raise ValueError(f'an array of {a.shape} is not the light of this window\'s place, {(*w.shape, 3)}')
-        return _Bare(a, w, None), MERGE, repr(what).split(':')[0].rstrip('.') if hasattr(what, 'chosen') else 'light of the window'
+        return _Bare(a, w, None), MERGE, repr(what).split(':')[0].rstrip('.') if hasattr(what, 'chosen') else ARRAY
     side = _side(what, {}, False)
     if side.picture is None:
         raise ValueError(f'{side.name} is no picture and no light of a window: a sheet takes what finish, develop, fold or stack gave, a kept '
@@ -174,7 +175,7 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     tile = (wide - GAP * (len(cols) - 1)) // len(cols)
     times = max(1, round(tile / size))
     side = tile // times
-    ready, kinds, said = {}, {}, []
+    ready, kinds, said, bare = {}, {}, [], []
     for c in cols:
         told = {}
         for what in c.sides:
@@ -183,7 +184,12 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
             _, kind, words = ready[id(what)]
             kinds.setdefault(kind, c.name)
             told[words] = None
-        said.append(f'{c.name}: {"; ".join(told)}.')
+        if list(told) == [ARRAY]:
+            bare.append(c.name)
+        else:
+            said.append(f'{c.name}: {"; ".join(told)}.')
+    if bare:
+        said.append(f'Light that was handed in without a source, and so named by whoever made this sheet: {", ".join(bare)}.')
     if len(kinds) > 1:
         (a, p), (b, q) = list(kinds.items())[:2]
         raise ValueError(f'the column {p!r} is {a}, and {q!r} is {b}: they are not of one display. Carry both to the picture with finish, or '
