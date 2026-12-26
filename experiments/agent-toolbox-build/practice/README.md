@@ -81,6 +81,8 @@ after. Of twelve searches after their diaries 5 led to the right page before, an
   (MEASURED). A blurred plane reads so too: the eye must choose the plane.
 - `develop`, `look` at a whole and `offer` say how bright the animal came out: "half of it at 2 of
   255 or darker". Under 5 they say that this is as good as black. That figure is a choice (ARGUED).
+  Of the black beetle's plain picture, which misled practitioner 4, it now says "half of it at 1 of
+  255 or darker" (MEASURED).
 - `renders` reads the list of switches and tells how it breaks a tie.
 - `field`, `put` and `stack` refuse, or warn, with a way on.
 - A picture that a function made and that was kept under a name is written to a file by that name.
