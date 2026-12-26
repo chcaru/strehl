@@ -558,6 +558,11 @@ class Guards(unittest.TestCase):
         for out in (self.library / 'new.jpg', self.library / 'exports' / 'new.jpg', link(self.root / 'lib', self.library) / 'new.jpg'):
             with self.subTest(str(out)), self.assertRaisesRegex(ValueError, 'closed'):
                 quiet(bench.develop, S_, out=out)
+        rig = self.root / 'StrehlCaptures' / 'a day'           # where the receiver lays them, also while a folder is still empty
+        rig.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, 'captures of the rig'):
+            quiet(bench.develop, S_, out=Path(str(rig).swapcase() if os.name == 'nt' else rig) / 'new.jpg')
+        self.assertEqual(list(rig.iterdir()), [])
         self.untouched()
 
     def test_no_page_goes_into_the_library_or_behind_a_colon(self):
