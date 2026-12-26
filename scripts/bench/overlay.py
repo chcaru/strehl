@@ -128,6 +128,9 @@ def its_own(S):
     edits = pathlib.Path(_edits(S))
     stem = edits.name.removesuffix('.strehl-edits.json')
     beside = [p for p in (edits.with_name(stem + e) for e in ('.tiff', '.tif')) if p.is_file()]
+    linear = edits.with_name('master.tiff')         # a render leaves it beside its result.tiff, and Develop opens it for that one
+    if beside and linear.is_file():
+        beside = [linear]
     if beside and all(ph.fingerprint(p) != ph.fingerprint(S.master) for p in beside):
         raise Refused(f'S.master is {ph.label(S.master, S)}, and the history belongs to {beside[0].name} beside it: light of the one '
                       f'would lie on the other. Set S.master to that render, or open it with stack(path)')

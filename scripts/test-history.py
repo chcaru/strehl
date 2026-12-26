@@ -1016,6 +1016,46 @@ class Reckoned(unittest.TestCase):
             h.layer(S, again=ids[0])
         self.assertEqual(self.stands(), before)
 
+    def in_a_library(self, S, says=3):
+        """The photograph as a render leaves it in a library: result.tiff with its tone, master.tiff with the linear light, the settings
+        of result.tiff, and above them a person's word. Opened by the master, as the bench opens it."""
+        run = self.home.parent / 'library' / 'run'
+        run.mkdir(parents=True)
+        shutil.copyfile(S.master, run / 'master.tiff')
+        import tifffile
+        tifffile.imwrite(run / 'result.tiff', np.full((*S.lying[::-1], 3), 20000, np.uint16), photometric='rgb')
+        self.settings = run / 'result.strehl-edits.json'
+        shutil.copyfile(S.settings_file, self.settings)
+        self.word = run.parent / 'strehl-keeps.json'
+        self.say(says)
+        return {'renders': [str(run / 'master.tiff')], 'turn': S.turn, 'settings': str(self.settings)}
+
+    def say(self, number):
+        self.word.write_text(json.dumps({'format': 2, 'settings_number': number, 'said_by': 'a person'}), 'utf-8')
+
+    def named(self, **stacks):
+        file = self.home / 'stacks.json'
+        known = json.loads(file.read_text('utf-8')) if file.is_file() else {}
+        file.write_text(json.dumps(known | {'stacks': known.get('stacks', {}) | stacks}), 'utf-8')
+
+    def test_a_function_and_a_mix_are_laid_as_a_library_holds_a_photograph(self):
+        """R2: the picture that Develop opens is master.tiff, and it was compared with result.tiff."""
+        self.named(shell=self.in_a_library(self.S))
+        S = self.open(['shell', 'made crossed'], name='two in a library')
+        where = {'inside': (150, 400, 60, 60)}
+        plain = self.bench.develop(S).crop((150, 400, 60, 60)).astype(float)
+        _said(lambda: h.layer(S, lambda p: p.picture * .5, after='curve', marks=['toned'], name='function', **where))
+        np.testing.assert_allclose(self.bench.develop(S).crop((150, 400, 60, 60)), plain / 2, atol=2)
+        _said(lambda: h.layer(S, self.bench.develop(S.passes[1]), after='curve', name='mix', **where))
+        self.assertEqual([(q['name'], q['marks']) for q in self.file()['layers']], [('function', ['toned']), ('mix', ['mixed'])])
+        # The light of any other picture beside those settings is refused still.
+        (self.settings.parent / 'other').mkdir()
+        other = self.settings.parent / 'other' / 'master.tiff'
+        shutil.copyfile(self.home / 'made-crossed' / 'master.tiff', other)
+        self.named(wrong={'renders': [str(other)], 'turn': S.turn, 'settings': str(self.settings)})
+        with self.assertRaisesRegex(h.Refused, 'belongs to master.tiff beside it'):
+            h.layer(self.open('wrong'), lambda p: p.light, marks=['toned'], **where)
+
     def test_another_session_hands_the_function_over_once_more(self):
         S = self.S
         twice = lambda p, k=2.0: p.light * k
