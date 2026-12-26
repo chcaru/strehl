@@ -1,0 +1,21 @@
+glints of C, light in K2: 7699, middle 1.000, 1 % point 0.86, under half 23, over twice 6
+glints of C, light in K3: 7699, middle 1.000, 1 % point 0.92, under half 5, over twice 26
+     3788,2440 20 px light 0.32 peak 10305 to 4704
+     2659,3347 9 px light 0.32 peak 9060 to 3294
+     3514,3256 10 px light 0.45 peak 6479 to 2961
+     3561,5668 9 px light 0.30 peak 5862 to 1861
+     3164,3634 9 px light 0.26 peak 5810 to 2256
+glints of K2, light in K3: 8155, middle 1.000, 1 % point 1.00, under half 1, over twice 35
+     3741,2198 12 px light 0.04 peak 5390 to 295
+glints of K2, light in C: 8155, middle 1.000, 1 % point 0.51, under half 76, over twice 16
+glints of K3, light in C: 8154, middle 1.000, 1 % point 0.47, under half 97, over twice 0
+glints of K3, light in K2: 8154, middle 1.000, 1 % point 1.00, under half 39, over twice 0
+torn, C: 85 of 7699 patches with 3 holes or more; 10 or more: 13; holes in all 1014
+torn, K2: 53 of 8155 patches with 3 holes or more; 10 or more: 10; holes in all 814
+torn, K3: 42 of 8154 patches with 3 holes or more; 10 or more: 10; holes in all 755
+torn, must fail: 837 of 7699 patches with 3 holes or more; 10 or more: 14; holes in all 3302
+torn in K2 and not in C: 9 [[2755, 1854], [3209, 2121], [3741, 2198], [3747, 2198], [3514, 2252], [4013, 2487], [5864, 4134], [2254, 4274], [1913, 7940]]
+torn in K3 and not in C: 3 [[5864, 4134], [2254, 4274], [1913, 7940]]
+torn in C and not in K3: 46 [[2884, 1571], [3055, 1773], [3282, 1832], [3577, 1984], [4030, 2183], [3396, 2200], [3392, 2520], [2560, 2641], [2046, 2805], [3153, 3000], [3456, 3225], [3437, 3256], [3516, 3250], [2770, 3279], [2826, 3321], [2445, 3345], [2528, 3491], [2617, 3503], [3333, 3541], [2848, 3515], [2228, 3670], [2358, 3701], [3189, 3774], [3567, 3782]]
+torn in K3 and not in K2: 0 []
+torn in K2 and not in K3: 11 [[3054, 1771], [2755, 1854], [3576, 1982], [3209, 2121], [3741, 2198], [3747, 2198], [3514, 2252], [4013, 2487], [3392, 2521], [3783, 4459], [4137, 4516]]

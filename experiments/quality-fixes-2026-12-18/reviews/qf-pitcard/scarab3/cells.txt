@@ -1,0 +1,63 @@
+scarab: 500 cells inside, REAL 342 (68 %), strong at any depth 447; taken-out control passes 95 (19.0 %)
+  pair, 1.5 px   kept, middle 0.56 | under a quarter 0.0 %, under half 16.1 %, under 0.8 99.1 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 12.3 %
+  pair, 3.0 px   kept, middle 0.21 | under a quarter 71.3 %, under half 99.1 %, under 0.8 100.0 % | alike, middle 0.59 | all strong: under a quarter 57.5 %, under half 89.0 %
+  today          kept, middle 0.96 | under a quarter 0.6 %, under half 2.3 %, under 0.8 6.4 % | alike, middle 0.99 | all strong: under a quarter 6.3 %, under half 8.5 %
+  next cell      kept, middle 0.00 | under a quarter 94.7 %, under half 98.0 %, under 0.8 98.5 % | alike, middle 0.00 | all strong: under a quarter 90.2 %, under half 94.9 %
+  K2             kept, middle 0.97 | under a quarter 0.3 %, under half 1.5 %, under 0.8 2.3 % | alike, middle 0.99 | all strong: under a quarter 6.0 %, under half 6.9 % | of the lost, back over 0.8 and alike 0.8: 50 %; newly lost 2
+  K3             kept, middle 0.97 | under a quarter 0.3 %, under half 0.3 %, under 0.8 1.2 % | alike, middle 0.99 | all strong: under a quarter 6.0 %, under half 6.0 % | of the lost, back over 0.8 and alike 0.8: 75 %; newly lost 0
+  peak GB 0.33
+  LOST scarab: real 342, lost in C 8, back in K2 4, newly lost 2 at [(4257, 5309), (4297, 5309)]
+  LOST scarab: real 342, lost in C 8, back in K3 6, newly lost 0 at []
+  still lost in K3 1
+scarab today        of 447 cells: too light 0.0 % (new 0, gone 0), too dark 7.2 % (new 0, gone 0)
+scarab K2           of 447 cells: too light 0.0 % (new 0, gone 0), too dark 5.6 % (new 0, gone 7)
+scarab K3           of 447 cells: too light 0.0 % (new 0, gone 0), too dark 5.1 % (new 0, gone 9)
+scarab must fail    of 447 cells: too light 92.8 % (new 415, gone 0), too dark 6.0 % (new 0, gone 5)
+  too light, K2 against today: new 0, gone 0; new at []
+  too dark, K2 against today: new 0, gone 7; new at []
+  too light, K3 against today: new 0, gone 0; new at []
+  too dark, K3 against today: new 0, gone 9; new at []
+  too light, K3 against K2: new 0, gone 0; new at []
+  too dark, K3 against K2: new 0, gone 2; new at []
+300be2a2eb35247acef07706: 1892 cells inside, REAL 899 (48 %), strong at any depth 1047; taken-out control passes 334 (17.7 %)
+  pair, 1.5 px   kept, middle 0.55 | under a quarter 0.0 %, under half 20.9 %, under 0.8 99.6 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 18.5 %
+  pair, 3.0 px   kept, middle 0.19 | under a quarter 74.2 %, under half 99.2 %, under 0.8 100.0 % | alike, middle 0.58 | all strong: under a quarter 66.6 %, under half 94.2 %
+  today          kept, middle 0.96 | under a quarter 1.2 %, under half 3.7 %, under 0.8 13.1 % | alike, middle 0.98 | all strong: under a quarter 3.3 %, under half 6.4 %
+  next cell      kept, middle 0.00 | under a quarter 94.9 %, under half 98.1 %, under 0.8 98.7 % | alike, middle 0.00 | all strong: under a quarter 94.0 %, under half 97.6 %
+  K2             kept, middle 0.97 | under a quarter 0.2 %, under half 2.6 %, under 0.8 7.2 % | alike, middle 0.99 | all strong: under a quarter 2.5 %, under half 5.1 % | of the lost, back over 0.8 and alike 0.8: 15 %; newly lost 2
+  K3             kept, middle 0.97 | under a quarter 0.2 %, under half 2.1 %, under 0.8 6.7 % | alike, middle 0.99 | all strong: under a quarter 2.5 %, under half 4.7 % | of the lost, back over 0.8 and alike 0.8: 21 %; newly lost 0
+  peak GB 0.52
+  LOST ground: real 899, lost in C 33, back in K2 5, newly lost 2 at [(2409, 2897), (2169, 3217)]
+  LOST ground: real 899, lost in C 33, back in K3 7, newly lost 0 at []
+  still lost in K3 19
+300be2a2eb35247acef07706 today        of 1047 cells: too light 0.1 % (new 0, gone 0), too dark 2.4 % (new 0, gone 0)
+300be2a2eb35247acef07706 K2           of 1047 cells: too light 0.1 % (new 1, gone 1), too dark 1.9 % (new 1, gone 6)
+300be2a2eb35247acef07706 K3           of 1047 cells: too light 0.1 % (new 1, gone 1), too dark 1.6 % (new 0, gone 8)
+300be2a2eb35247acef07706 must fail    of 1047 cells: too light 95.2 % (new 996, gone 0), too dark 1.7 % (new 0, gone 7)
+  too light, K2 against today: new 1, gone 1; new at [(1969, 3017)]
+  too dark, K2 against today: new 1, gone 6; new at [(2169, 3217)]
+  too light, K3 against today: new 1, gone 1; new at [(1969, 3017)]
+  too dark, K3 against today: new 0, gone 8; new at []
+  too light, K3 against K2: new 0, gone 0; new at []
+  too dark, K3 against K2: new 0, gone 3; new at []
+0d51e8906c6fe35784abf9c0: 1886 cells inside, REAL 1210 (64 %), strong at any depth 1365; taken-out control passes 586 (31.1 %)
+  pair, 1.5 px   kept, middle 0.54 | under a quarter 0.0 %, under half 21.6 %, under 0.8 99.8 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 19.4 %
+  pair, 3.0 px   kept, middle 0.18 | under a quarter 82.6 %, under half 99.7 %, under 0.8 99.9 % | alike, middle 0.57 | all strong: under a quarter 76.9 %, under half 97.3 %
+  today          kept, middle 0.95 | under a quarter 0.7 %, under half 2.6 %, under 0.8 9.9 % | alike, middle 0.98 | all strong: under a quarter 2.2 %, under half 4.2 %
+  next cell      kept, middle -0.00 | under a quarter 94.7 %, under half 97.5 %, under 0.8 98.7 % | alike, middle -0.00 | all strong: under a quarter 94.1 %, under half 96.9 %
+  K2             kept, middle 0.96 | under a quarter 0.9 %, under half 2.6 %, under 0.8 7.6 % | alike, middle 0.99 | all strong: under a quarter 2.5 %, under half 4.3 % | of the lost, back over 0.8 and alike 0.8: 9 %; newly lost 9
+  K3             kept, middle 0.96 | under a quarter 0.2 %, under half 0.8 %, under 0.8 5.4 % | alike, middle 0.99 | all strong: under a quarter 1.8 %, under half 2.5 % | of the lost, back over 0.8 and alike 0.8: 50 %; newly lost 0
+  peak GB 0.52
+  LOST faults: real 1210, lost in C 32, back in K2 3, newly lost 9 at [(3193, 1497), (3353, 1857), (3153, 1977), (3193, 2137), (3273, 2137), (3753, 2217), (3513, 2257), (3993, 2497), (3473, 2657)]
+  LOST faults: real 1210, lost in C 32, back in K3 16, newly lost 0 at []
+  still lost in K3 10
+0d51e8906c6fe35784abf9c0 today        of 1365 cells: too light 0.5 % (new 0, gone 0), too dark 2.6 % (new 0, gone 0)
+0d51e8906c6fe35784abf9c0 K2           of 1365 cells: too light 0.4 % (new 0, gone 1), too dark 2.1 % (new 5, gone 12)
+0d51e8906c6fe35784abf9c0 K3           of 1365 cells: too light 0.4 % (new 0, gone 1), too dark 1.2 % (new 0, gone 18)
+0d51e8906c6fe35784abf9c0 must fail    of 1365 cells: too light 96.9 % (new 1316, gone 0), too dark 1.8 % (new 0, gone 11)
+  too light, K2 against today: new 0, gone 1; new at []
+  too dark, K2 against today: new 5, gone 12; new at [(3193, 1497), (3353, 1857), (3513, 2257), (3793, 2417), (3793, 2457)]
+  too light, K3 against today: new 0, gone 1; new at []
+  too dark, K3 against today: new 0, gone 18; new at []
+  too light, K3 against K2: new 0, gone 0; new at []
+  too dark, K3 against K2: new 0, gone 11; new at []

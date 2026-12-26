@@ -1,0 +1,50 @@
+
+3788,2440, 20 px, green of the camera, DN
+  C         mean  5889 peak  8399, round it peak 23757
+  K2        mean  2811 peak  4336, round it peak 19469
+  K3        mean  1872 peak  3655, round it peak 134842
+  shot 118   mean  1806 peak  3808, round it peak 132089
+  shots within 12: highest peak 23180 by shot 129 (2.76 of C), highest mean 11266 by shot 130 (1.91 of C)
+
+2659,3347, 9 px, green of the camera, DN
+  C         mean  4861 peak  7638, round it peak 36279
+  K2        mean  1466 peak  2603, round it peak 37892
+  K3        mean  1466 peak  2603, round it peak 37892
+  shot 136   mean  1213 peak  2178, round it peak 119574
+  shots within 12: highest peak 16056 by shot 126 (2.10 of C), highest mean 11041 by shot 146 (2.27 of C)
+
+3514,3256, 10 px, green of the camera, DN
+  C         mean  4299 peak  5352, round it peak 13636
+  K2        mean  1928 peak  2500, round it peak 19479
+  K3        mean  1928 peak  2500, round it peak 19479
+  shot 140   mean   692 peak   797, round it peak 88595
+  shots within 12: highest peak 11914 by shot 129 (2.23 of C), highest mean 9894 by shot 128 (2.30 of C)
+
+3561,5668, 9 px, green of the camera, DN
+  C         mean  3939 peak  4792, round it peak 21286
+  K2        mean  1137 peak  1343, round it peak 53393
+  K3        mean  1137 peak  1343, round it peak 53393
+  no kept shot
+
+3164,3634, 9 px, green of the camera, DN
+  C         mean  3892 peak  4921, round it peak 16147
+  K2        mean   950 peak  1734, round it peak 20597
+  K3        mean   950 peak  1734, round it peak 20597
+  no kept shot
+
+3741,2198, 12 px, green of the camera, DN
+  C         mean   225 peak   343, round it peak 58920
+  K2        mean  3388 peak  4291, round it peak 14647
+  K3        mean   164 peak   281, round it peak 58920
+  shot 106   mean   131 peak   239, round it peak 72377
+  shots within 12: highest peak 12021 by shot 116 (35.04 of C), highest mean 7764 by shot 117 (34.48 of C)
+
+in the dark, K3 over C by 10 DN: 112 px in 12 places
+  1853,7988 31 px, largest 128 DN; C 233 K2 360 K3 360; window none
+  1855,8008 17 px, largest 128 DN; C 11 K2 138 K3 138; window none
+  1844,7973 10 px, largest 77 DN; C 14 K2 91 K3 91; window none
+  1834,7930 18 px, largest 69 DN; C 42 K2 110 K3 110; window none
+  3432,8691 3 px, largest 33 DN; C 21 K2 55 K3 55; window none
+  4118,7922 11 px, largest 26 DN; C 11 K2 37 K3 37; window none
+  1811,7661 3 px, largest 20 DN; C 17 K2 36 K3 36; window none
+  3466,8679 14 px, largest 15 DN; C 43 K2 58 K3 58; window none
