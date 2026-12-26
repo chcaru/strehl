@@ -25,6 +25,7 @@ SS = float(os.environ.get("SS", 1.0))  # all is drawn this much larger than the 
 CW, CH = int(W * SS), int(H * SS)
 THIN = 0.2  # a limb is what is thinner than this share of the body's half width
 SEAM = 0.16  # half of the band at the seam that keeps the grain of one side, as a share of the body's half width
+FADE = 0.1  # where an edge of the film cuts the body, it goes into black over this share of the height
 NODES = 40  # points along the middle line of a limb
 REST, GO, HOLD = 1.3, 2.8, 1.2  # seconds: at rest, from rest to half-way, at half-way
 LAG = 0.5  # how much later the last foot moves than the head
@@ -790,6 +791,19 @@ def frame_of(s):
     return (CW - w) / 2, best[1], w, h
 
 
+def fade_of(s):
+    """How bright each row of the film is: the same at every moment and on both sides, so the loop and the even moment stay."""
+    n = H - FOOT
+    far = np.arange(n, dtype=np.float32) / (FADE * H)
+    a, b = int(s.win[1]), int(s.win[1] + s.win[3])
+    f = np.ones(n, np.float32)
+    if a > 0 and s.B[a].any():  # the upper edge cuts the body
+        f *= smooth(far)
+    if b < CH and s.B[b].any():  # the lower edge does
+        f *= smooth(far[::-1])
+    return f[:, None, None]
+
+
 def close(s, T, away):
     """One moment of the film, near."""
     if not hasattr(s, "tau"):
@@ -798,6 +812,7 @@ def close(s, T, away):
         s.win = frame_of(s)
         s.z = NEAR * FINE / SS
         s.src = reader(s, max(1, int(s.per / s.z)))
+        s.fade = fade_of(s)
     z = s.z
     w, h = int(W * FINE), int((H - FOOT) * FINE)
     ox, oy = round((CW * z - w) / 2), round(s.win[1] * z)
@@ -827,7 +842,7 @@ def close(s, T, away):
     im = v * (A[..., :3] + t * D * A[..., 3:]) + (1 - v) * (B[..., :3] - (1 - t) * D * B[..., 3:])
     out = np.zeros((H, W, 3), np.uint8)
     out[: H - FOOT] = (
-        np.clip(cv2.resize(im, (W, H - FOOT), interpolation=cv2.INTER_AREA), 0, 1) * 255 + 0.5
+        np.clip(cv2.resize(im, (W, H - FOOT), interpolation=cv2.INTER_AREA), 0, 1) * s.fade * 255 + 0.5
     )
     return out
 

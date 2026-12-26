@@ -24,6 +24,8 @@ it was set, where the lamp stood. So each beetle has its own gesture, and nobody
    there an exact mirror image looks like a blot of ink. On a limb the hands change along its length.
 5. The film stands 1.75 times nearer than the whole animal, at the height where most motion is in sight.
    The same rule chose the scarab's hind legs and the rainbow beetle's head.
+   An edge of the frame that cuts the body lets it go into black over a tenth of the height. The fade
+   is the same at every moment and on both sides.
 
 `--check` runs the check, `--look 0,a.5,.5` draws moments. A small copy: set `SS=.75`.
 
