@@ -14,6 +14,7 @@ import numpy as np
 
 from . import closed, page as leaf, photograph as ph
 from .help import call
+from .sheet import its_light
 
 FORM = pathlib.Path(__file__).with_name('questions.html')
 WIDE = 1224                                         # pixels: a picture is made no wider than this
@@ -129,7 +130,8 @@ def questions(out, asks=None, *, foot='', mb=6):
         out (a new .html file, or an old one): where the page goes. An old one without asks= opens its questions again.
         asks (a list): each a sentence, or (sentence, choices), or (sentence, choices, picture). The choices are a list of
             words to tap, [] for none; below them there is always room for his own words. The picture is a finished one: a .png,
-            .jpg or .tiff file, what sheet gave, or 8 bits [y, x, 3].
+            .jpg or .tiff file, what sheet gave, or 8 bits [y, x, 3]. Under a file the page says what
+            was done to its light and what that owes, from the record that an export leaves beside it, or that nobody says.
         foot (words): said at the top, such as what happens without an answer.
         mb (million bytes): the most that the page may weigh.
     Example:
@@ -173,6 +175,8 @@ def questions(out, asks=None, *, foot='', mb=6):
         row = [f'<section><h2>{n}. {said}</h2>']
         if picture is not None:
             row.append(f'<img alt="the picture of question {n}" src="data:image/jpeg;base64,{base64.b64encode(leaf._jpeg(_picture(picture), 90, True)).decode()}">')
+            if isinstance(picture, (str, pathlib.Path)):
+                row.append(f'<p>Of this picture, {html.escape(its_light(picture) or "its light: no mark")}.</p>')
         row += [f'<label><input type="radio" name="q{n}" value="{html.escape(c)}">{html.escape(c)}</label>' for c in choices]
         rows.append('\n'.join([*row, f'<textarea id="w{n}" aria-label="your own words on question {n}" placeholder="In your own words"></textarea></section>']))
         noted.append({'question': sentence, 'choices': choices})

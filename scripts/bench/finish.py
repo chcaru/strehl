@@ -72,7 +72,9 @@ class Finish:
         (px, py), (x, y, w, h) = p.at, self._at
         x0, y0, x1, y1 = max(px, x), max(py, y), min(px + out.shape[1], x + w), min(py + out.shape[0], y + h)
         if x0 < x1 and y0 < y1:
-            out[y0 - py:y1 - py, x0 - px:x1 - px] = self._all[y0 - y:y1 - y, x0 - x:x1 - x]
+            its, beneath = self._all[y0 - y:y1 - y, x0 - x:x1 - x], getattr(p._code, 'beneath', None)
+            # The layers before the curve lie over the master, and so over what stands here in its place.
+            out[y0 - py:y1 - py, x0 - px:x1 - px] = its if beneath is None else beneath.over_it(its.copy(), (int(x0), int(y0), int(x1 - x0), int(y1 - y0)))
         return out
 
     def __repr__(self):
@@ -89,6 +91,8 @@ def _lying(w, light):
     lies round the place is the whole render's merge."""
     if isinstance(light, Finish):
         raise ValueError('light= is a merge, in sensor steps, and this place is finished already')
+    if getattr(light, '_called', '') in ('picture', 'photograph'):
+        raise ValueError(f'light= is a merge, in sensor steps, and this is a {light._called}, which is finished already')
     _same_place(w, light)
     light = np.asarray(getattr(light, 'light', light), np.float32)     # or what fold or replay gave
     sites, all_of_it = w.about['sites'], w._rect[2:][::-1 if w.turn % 2 == 0 else 1]
@@ -168,7 +172,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         master by a fit, as for three windows that an older build filled, today's recipe came within 23, 213 and 11
         of 65535 at the places judged there. That is a preview made of kept shots, not that render's pixels.
         look([S, a], at=(x, y)) shows it beside the photograph S as Develop draws both, and develop(a, name=...)
-        keeps it. S must be of the same size and placing. .measured says whose numbers were used, and .edge from
+        keeps it. Layers of S before the curve lie over it as over the photograph. S must be of the same size and placing. .measured says whose numbers were used, and .edge from
         how many pixels off a cut edge it is true: 256 with light=w.whole, 896 for a merge folded anew. Nearer, it
         warns.
         .warnings lists what the engine warned of on the way, in its own words, and they are printed too.

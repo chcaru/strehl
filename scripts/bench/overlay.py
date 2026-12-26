@@ -66,7 +66,10 @@ class Beneath:
 
     def __call__(self, rect):
         x, y, w, h = rect
-        v = np.array(self.S.light[y:y + h, x:x + w], np.float32)
+        return self.over_it(np.array(self.S.light[y:y + h, x:x + w], np.float32), rect)
+
+    def over_it(self, v, rect):
+        """These layers over other light of the same rectangle, as a finished place is."""
         for q, its in self.over:
             light, mask = its.at(rect)
             a = (mask * np.float32(q['strength']))[..., None]

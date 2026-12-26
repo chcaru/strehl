@@ -274,6 +274,28 @@ let the test delete a ticket (WinError 32, held by another process). The waiting
 so that is the likely cause (ARGUED). Run again with nothing in the queue changed, it passed. That test is
 not of this lane and is left as it was.
 
+## The layers of the desktop, and what is said of them
+
+Main came in a third time, at 4abc586fd, with layers in a photograph's settings and their marks and debts. Five
+places of this lane did not pass them on. Each is mended, with a test that fails without the mend for the
+second and the third.
+
+- `sheet` kept back all that a finished file says of itself, for its name must not leave the house, and with it
+  the marks of its record. Now the foot says what was done to the light and what is still owed, also where the
+  picture's own words are kept back. Of a file without a record it says that nobody says.
+- A function that calls a finished place said nothing of the merge under it before it ran, and where its pixels
+  were kept it never ran again. It is asked now for every finished place and every merge by a rule that it takes
+  from around it, also through an object of one's own, three deep.
+- A finished place lay over the layers before the curve, and hid them, while the picture still said their marks.
+  The layers lie over it now, as they lie over the photograph's own master.
+- `questions` shows a finished file. The page now says its marks from the record beside it, or that nobody says.
+- `price` says of either side that it is a merge by a rule, or was developed with such a layer.
+
+`drawing` reads merges and no picture, and says nothing of a rule: `print(a)` does. `finish` refuses a picture
+as light. The reader found that a mark could still vanish where the words of the picture held it by chance, that a
+folder's name could stand in a debt, and that `price` put one mark in place of another; all three are mended and
+tested, and the marks of the master under a picture stand apart from its own. A picture that `questions` is given as an array says nothing, for an array cannot.
+
 ## A rule beside some planes
 
 MEASURED, by the author, with that program, on the dragonfly's kept window (1500 x 3400 pixels, 151 planes,

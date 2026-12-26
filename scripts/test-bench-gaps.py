@@ -467,6 +467,14 @@ class Prices(unittest.TestCase):
         lifted[150, 200] += 30                                      # one pixel more: how rare it is and where is told with it
         p = bench.price(self.w, self.good, lifted, S=S, finished=(Side(self.good), Side(lifted)))
         self.assertAlmostEqual(p.developed[0]['ground after'] - p.developed[0]['ground before'], 5, delta=.6)
+        self.assertNotIn('Of what was given', repr(p))
+        with mock.patch.object(importlib.import_module('bench.sheet'), 'its_light', side_effect=['', 'its light: drawn']):
+            q = bench.price(self.w, self.good, lifted, S=S, finished=(Side(self.good), Side(lifted)))
+        self.assertIn('Of what was given as after: as developed, its light: drawn.', repr(q))
+        ruled = types.SimpleNamespace(light=lifted, rule={'functions': ['bounds'], 'sha256': 'ab' * 32, 'placebo': None, 'marks': ['not timed', 'not cleared']})
+        with mock.patch.object(importlib.import_module('bench.sheet'), 'its_light', side_effect=['', 'its light: drawn']):
+            q = bench.price(self.w, self.good, ruled, S=S, finished=(Side(self.good), Side(lifted)))
+        self.assertRegex(repr(q), 'as after: its light: a merge by a rule, bounds .*, not timed, not cleared; as developed, its light: drawn')
         self.assertGreater(p.developed[2]['ground after'], 3 * p.developed[0]['ground after'])
         self.assertIn('After Develop: the ground 2', repr(p))
         self.assertIn('the most, 35, at 200, 150', repr(p))
@@ -667,7 +675,109 @@ class WhiteAndNumbers(unittest.TestCase):
         with mock.patch.object(sheet, '_names', lambda S: {'Strehl', 'plain', 'settings', 'brighter-ones'}):
             for name, kept in (('brighter-one', True), ('brighter-ones', False), ('Brighter-Ones', False)):
                 p = bench.develop(tagged, like=self.S, handles={'tag': name})
-                self.assertEqual('own code' in sheet._of(p, None)[2], kept)
+                self.assertEqual('own code' in sheet._of(p, None)[2](), kept)
+
+    DRAWN = {'id': 4, 'name': 'deeper skin', 'sha256': '0' * 64, 'curve': 'before', 'strength': 1.0, 'marks': ['drawn'],
+             'owed': ['NOT TIMED', 'nobody looked at the claws']}
+
+    def words(self, what):
+        kind, words = importlib.import_module('bench.sheet')._of(what, None)[1:]
+        return words()
+
+    def test_the_foot_tells_what_a_layer_did_to_the_light_and_what_it_owes(self):
+        develop = importlib.import_module('bench.develop')
+        p = develop.Picture(self.S, develop.numbered(bench.develop(self.S).settings | {'layers': [self.DRAWN]}), full=True)
+        said = self.words(p)
+        self.assertIn('drawn and NOT TIMED; its light: drawn, NOT TIMED; it still owes: nobody looked at the claws', said)
+        p.settings['layers'][0]['owed'][1] = 'look at C:' + '/somebody/claw.png'
+        said = self.words(p)
+        self.assertRegex(said, r'it still owes, in words that are kept back \(1\)$')
+        self.assertIn('somebody', said.full)
+        p.settings['layers'][0] |= {'name': 'of 2026-12-03'}        # the picture's words are kept back, its marks are not
+        said = self.words(p)
+        self.assertIn('kept off this sheet; its light: drawn, NOT TIMED; it still owes', said)
+        p.settings['layers'][0]['owed'][1] = 'compare with layer-on'                 # the folder of the master
+        said = self.words(p)
+        self.assertNotIn('layer-on', said)
+        self.assertIn('layer-on', said.full)
+
+    def test_the_masters_own_marks_are_named_apart_and_no_name_hides_them(self):
+        develop, renders = importlib.import_module('bench.develop'), importlib.import_module('bench.renders')
+        def experiment(p):
+            return p.light
+        its = mock.Mock(marks=['EXPERIMENT', 'NOT TIMED'], owed=['a look at it'], why=None)
+        with mock.patch.object(renders, 'Row', lambda *_: its):
+            said = self.words(bench.develop(experiment, like=self.S))
+            self.assertIn('its light: not declared; its master: EXPERIMENT, NOT TIMED; it still owes: a look at it', said)
+            p = develop.Picture(self.S, develop.numbered(bench.develop(self.S).settings | {'layers': [self.DRAWN]}), full=True)
+            self.assertIn('its light: drawn, NOT TIMED; its master: EXPERIMENT, NOT TIMED', self.words(p))
+        history = importlib.import_module('bench.history')          # a step of the photograph that is no layer
+        with mock.patch.object(history, 'marks_of', lambda _: history.Said(['added'], unknown=['with what the master was made: x'])):
+            said = self.words(self.S)
+        self.assertRegex(said, 'its light: added$')
+
+    def test_the_foot_and_the_page_tell_what_the_record_of_a_file_says(self):
+        import cv2
+        root = Path(self.S.folder).parent
+        file, bare = root / 'sent.png', root / 'bare.png'
+        for f in (file, bare):
+            cv2.imwrite(str(f), np.full((900, 900, 3), 90, np.uint8))
+        (root / 'sent.png.made.toml').write_text(f'handed = ["a merge by a rule, bounds {"ab12" * 3}", "not timed"]\npicture = "sent.png"\n'
+                                                 f'picture_sha256 = "{sha(file.read_bytes())}"\nlayers = ["mixed"]\nowed = ["the claws"]\n', 'utf-8')
+        s = bench.sheet(root / 'files.png', {'sent': str(file), 'bare': str(bare)}, [('Its back', (300, 450))])
+        foot = ' '.join(s.said)
+        self.assertIn('its light: mixed, a merge by a rule, bounds, not timed, NOT CLEARED; it still owes: the claws.', foot)
+        self.assertIn('nobody says what was done to its light: no record lies beside it.', foot)
+        with contextlib.redirect_stdout(io.StringIO()):
+            q = bench.questions(root / 'q.html', [('Better?', [], str(file)), ('Or this?', [], str(bare))])
+        page = q.page.read_text('utf-8')
+        self.assertEqual(page.count('Of this picture'), 2)
+        self.assertIn('Of this picture, nobody says what was done to its light', page)
+        self.assertIn('Of this picture, its light: mixed, a merge by a rule, bounds, not timed, NOT CLEARED; it still owes: the claws.', page)
+
+    def finished(self, light, at, marks=()):
+        F = importlib.import_module('bench.finish').Finish
+        a = object.__new__(F)
+        a._all, a._at, a.marks, a.edge, a._made_from = light, at, marks, 1, 'a merge somebody made'
+        a._w = types.SimpleNamespace(turn=0, _size=tuple(self.S.size))
+        return a
+
+    def test_a_finished_place_says_its_marks_also_through_a_function_that_calls_it(self):
+        develop = importlib.import_module('bench.develop')
+        a = self.finished(np.full((40, 40, 3), .3, np.float32), (100, 100, 40, 40), ['a merge handed in', 'not timed', 'not cleared'])
+        def deeper(p, of=None):
+            return a(p) * .9
+        def given(p, of=None):
+            return of(p) * .9
+        class Holds:
+            __name__, of = 'holds', None
+            def __init__(self, of): self.of = of
+            def __call__(self, p): return self.of(p) * .9
+        for what in (bench.develop(deeper, like=self.S), bench.develop(given, like=self.S, handles={'of': a}), bench.develop(Holds(a), like=self.S)):
+            self.assertEqual(develop.marks_of(what), list(a.marks))     # before it ran: kept pixels are not made again
+            self.assertIn('not timed', self.words(what))
+        merge = bench.Folded()
+        merge.light, merge.rule = np.ones((9, 9, 3), np.float32), {'functions': ['bounds'], 'sha256': 'ab' * 32, 'placebo': None, 'marks': ['not timed']}
+        def reads(p):
+            return p.light * merge.light.mean()
+        self.assertEqual(develop.marks_of(bench.develop(reads, like=self.S)), ['a merge by a rule, bounds abababababab', 'not timed'])
+        said = self.words(a)
+        self.assertIn('its light: a merge handed in, not timed, not cleared', said)
+        self.assertNotIn('not declared', said)
+
+    def test_a_finished_place_lies_under_the_layers_and_not_over_them(self):
+        O = importlib.import_module('bench.overlay')
+        a = self.finished(np.full((40, 40, 3), .2, np.float32), (100, 100, 40, 40))
+        layer = types.SimpleNamespace(at=lambda r: (np.full((r[3], r[2], 3), .6, np.float32), np.full((r[3], r[2]), .5, np.float32)))
+        beneath = object.__new__(O.Beneath)
+        beneath.S, beneath.over = self.S, [({'strength': 1.0}, layer)]
+        rect = (90, 90, 60, 60)
+        code = types.SimpleNamespace(S=self.S, marks=[], beneath=beneath)
+        out = a(types.SimpleNamespace(light=beneath(rect), at=(90, 90), _code=code))
+        self.assertTrue(np.allclose(out[10:50, 10:50], .4))         # half the layer over the finished light
+        self.assertTrue(np.array_equal(out[:10], beneath(rect)[:10]))
+        code.beneath = None
+        self.assertTrue(np.allclose(a(types.SimpleNamespace(light=beneath(rect), at=(90, 90), _code=code))[10:50, 10:50], .2))
 
     @unittest.skipUnless(PROGRAM, 'NOT RUN: BENCH_PROGRAM names no strehl')
     def test_the_white_of_strehls_own_curve(self):
@@ -1017,6 +1127,10 @@ class Sheets(unittest.TestCase):
             finish._lying(mock.Mock(about={'sites': []}, _rect=[0, 0, 9, 9], turn=0), given)
         with self.assertRaisesRegex(ValueError, 'finished already'):
             finish._lying(w, object.__new__(finish.Finish))
+        develop = importlib.import_module('bench.develop')
+        for made in (develop.Picture, develop.Kept, develop.Finished, sys.modules['bench.photograph'].Stack):
+            with self.assertRaisesRegex(ValueError, 'picture|photograph'):
+                finish._lying(w, object.__new__(made))
         columns = self.stubbed([(900, 900), (900, 900)], at=(0, 0, 900, 900))
         for what, source in zip(columns.values(), ('light that was handed in without a source', 'the window\'s own merge, STREHL_A=C:' + '/somebody/a.txt')):
             what._made_from = source

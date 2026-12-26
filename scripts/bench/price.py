@@ -11,6 +11,7 @@ from . import _same_place
 from .detail import save_png
 from .drawing import CELL, Drawing, _apart, _blur, _drawn, _in_cells, _mean, _numbers, _off_the_cut, _under, _white
 from .help import call
+from .rule import marks_of_light
 
 SMOOTH = 4.0                    # pixels: the blur under which smooth light is judged
 OVER, UNDER, STEP = 1.25, .75, 10.0         # over the greatest of the near planes, under their least, and so many DN more
@@ -73,6 +74,7 @@ class Price:
     its edge, and after Develop where a photograph was given. `glints`: a list of dicts, one a glint: x, y, before, after, plane
     (tops, DN), bright, dark (how much wider its rims are, in % of the light there; None where no plane is sharp round it).
     `dimmed` those over a tenth lower. `drawing`: (lost before, back, newly lost) in cells. `worst`: {what: [(x, y, how much), ...]}.
+    `marks`: {'before': words, 'after': words}, what was done to the light of each, by a rule or a layer, and what that owes.
     `map`: the merge in grey with green on new or more light, red on new or more dark, blue on light and dark that went, amber where nobody knows."""
 
     def __init__(self, w, before, after, S, finished, ground, cell):
@@ -90,7 +92,10 @@ class Price:
         d = _drawn(w, cell)
         self.judged = d.strong & d.inside
         self.plane = one.plane
-        self.worst = {}
+        self.worst, self.marks = {}, {}
+        for name, v in (('before', before), ('after', after)):      # a merge by a rule, or a place that was finished from one
+            its = getattr(v, 'marks', None) or (marks_of_light(v, True) if getattr(v, 'rule', None) else [])
+            self.marks[name] = 'its light: ' + ', '.join(its) if its else ''
         self._smooth(a, b, d, _near(w, cell))
         self._glints(a[..., 1], b[..., 1], _near(w, cell))
         self.ground = self._ground(a, b, d, ground)
@@ -254,6 +259,7 @@ class Price:
     def _develop(self, S, finished):
         """What of it shows: 8 bits after Develop, as they are and 2 stops brighter."""
         from .look import _shown, _side
+        from .sheet import its_light
         h, wide = self._w.shape
         rect = (*self._corner, wide, h)
         seen = []
@@ -264,6 +270,9 @@ class Price:
             codes = side.picture.crop(rect)
             if codes.shape[:2] != (h, wide):
                 raise ValueError(f'the photograph has no {wide} x {h} pixels at {self._corner}: is S the same picture, upright?')
+            name = ('before', 'after')[len(seen)]
+            its = its_light(side.picture, hasattr(f, '_at'))
+            self.marks[name] = '; '.join(w for w in (self.marks[name], its and f'as developed, {its}') if w)
             seen.append([_shown(codes, side, stops, None, (0, 1)).astype(np.int16) for stops in (0, 2)])
         self.developed = {}
         for k, stops in enumerate((0, 2)):
@@ -305,6 +314,7 @@ class Price:
             out.append((f'  {says}: the ground {d["ground before"]:.2f} to {d["ground after"]:.2f} of 255, {100 * d["ground changed"]:.2f} % of it '
                         f'by over 2, the most, {d["ground most"]}, at {d["ground most at"][0]}, {d["ground most at"][1]}; ' if 'ground most' in d else f'  {says}: ')
                        + f'{100 * d["changed"]:.2f} % of the whole place changed by over 2 of 255.')
+        out += [f'Of what was given as {name}: {words}.' for name, words in self.marks.items() if words]
         if self.developed is None:
             out.append('  Whether it shows after Develop was not asked: give S= and finished places.')
         n = int(self.judged.sum())
@@ -366,7 +376,8 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         print(p)
         p.map
     Gives: lines to read, each cost apart, and at last the places to look at. New and gone are never summed: a balance
-        hides that a fault comes where another goes.
+        hides that a fault comes where another goes. Where one is a merge by a rule, or was developed with a layer that was
+        drawn or mixed, a line says so: .marks.
         Black ground: the darkest flat light, under 16 DN, in pieces of 2,000 px or more, where nothing is drawn; its
         change in rings from its edge, the worst ring told. The line is 0.1 DN more light in any colour, a choice.
         Smooth light: blurred by 4 px, in cells where a plane is sharp, held against the ten planes round it. New light is

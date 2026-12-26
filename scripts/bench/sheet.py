@@ -16,6 +16,7 @@ K = 1 / faces.PT                                    # pixels a millimetre of the
 INK, DIM, TITLE = (.92, .92, .92), (.66, .66, .66), (.96, .82, .43)
 HOW = {'as it is': 0, '2 stops brighter': 2, '2 stops darker': -2}
 ARRAY = 'an array of light'                         # which cannot say what it is
+KEPT_OFF = ', whose own words are kept off this sheet'
 MERGE, SEEN = 'a merge, before the glint layer, the restoration and the tone', 'as Strehl develops it'
 
 
@@ -63,17 +64,67 @@ def _names(S):
     return {n for p in paths for n in (*p.parent.parts, p.stem) if len(n) > 4 and n != 'master'}
 
 
-def _may_leave(words, instead):
+def _named(words, S):
+    """Whether words hold the name of a folder that a photograph lies in, or of its master."""
+    return S is not None and any(re.search(rf'(?<![\w-]){re.escape(part)}(?![\w-])', words, re.I) for part in _names(S))
+
+
+def _may_leave(words, instead, S=None):
     """The words, or others where these hold what must not leave the house: the value of a switch may be a path."""
     try:
-        leaf.check_words(None, words=words)
+        leaf.check_words(S, words=words)
+        if _named(words, S):
+            raise ValueError
         return words
     except ValueError:
-        return Told(f'{instead}, whose own words are kept off this sheet', words)
+        return Told(instead, words)
+
+
+def its_light(what, placed=False):
+    """What was done to the light of a picture, a photograph or a file, and what it still owes, in words that may leave the house; ''
+    for nothing. `placed`: a finished place, which lies over the photograph's own master, so that one's marks are not its. The figures of
+    a hash look like a serial number: they stay in the picture's record."""
+    from . import history
+    from .develop import Finished, Picture, _owed, as_it_is, develop, marks_of
+    from .photograph import Stack
+    from .renders import Row
+    S, unknown, own = getattr(what, 'S', None), [], []
+    if isinstance(what, Stack):                     # its picture has its layers; its history knows of its other steps too
+        S, its, what = what, history.marks_of(what), develop(what)
+        marks, unknown = list(its), [w for w in its.unknown if not w.startswith('with what the master')]
+    elif isinstance(what, (str, pathlib.Path)) or isinstance(what, Finished) and as_it_is(what):
+        its = history.marks_of(what)
+        marks, unknown = list(its), its.unknown
+    elif isinstance(what, (Picture, Finished)):
+        its = history.marks_of(what)
+        marks = marks_of(what) if placed else list(its)
+    else:
+        return ''
+    owed = _owed(what.settings) if placed else its.owed
+    if not placed and isinstance(what, (Picture, Finished)) and not as_it_is(what):
+        own, lay = Row(S.master, S).marks, marks_of(what)       # a layer and the master under it may owe the same: each says so
+        marks = [m for m in marks if m in lay or m not in own]
+    marks = [re.sub(' [0-9a-f]{12}(?=,|$)', '', m) for m in marks]
+    out, full = [], []
+    for name, words in (('its light', marks), ('its master', own), ('it still owes', [w for w in owed if w not in marks + own]), ('nobody says', unknown)):
+        if words:
+            here = name + (' ' if words is unknown else ': ') + (', ' if name.startswith('its') else '; ').join(dict.fromkeys(words))
+            out.append(_may_leave(here, f'{name}, in words that are kept back ({len(words)})', S))
+            full.append(getattr(out[-1], 'full', here))
+    said = '; '.join(out)
+    return Told(said, '; '.join(full)) if any(isinstance(w, Told) for w in out) else said
+
+
+def _with_light(words, more):
+    if not more:
+        return words
+    both = f'{words}; {more}'
+    return Told(both, f'{getattr(words, "full", words)}; {getattr(more, "full", more)}') if isinstance(words, Told) or isinstance(more, Told) else both
 
 
 def _of(what, w):
-    """What stands in a column, ready to be cut: (the thing, its kind, what the foot says of it)."""
+    """What stands in a column, ready to be cut: (the thing, its kind, what gives the words of the foot for it). The words come after
+    the pictures: a function of yours may call a finished place, and the marks of that are known once it ran."""
     # A photograph has .light too, its whole master: it is a picture here, not a merge.
     bare = not callable(what) and getattr(what, '_called', '') != 'photograph'
     a = what if isinstance(what, np.ndarray) else getattr(what, 'light', None) if bare else None
@@ -83,29 +134,34 @@ def _of(what, w):
         if a.shape != (*w.shape, 3):
             raise ValueError(f'an array of {a.shape} is not the light of this window\'s place, {(*w.shape, 3)}')
         _same_place(w, what)
-        return _Bare(a, w, None), MERGE, _may_leave('a ' + what._source, 'a merge') if hasattr(what, '_source') else ARRAY
+        return _Bare(a, w, None), MERGE, lambda: _may_leave('a ' + what._source, 'a merge' + KEPT_OFF) if hasattr(what, '_source') else ARRAY
     side = _side(what, {}, False)
     if side.picture is None:
         raise ValueError(f'{side.name} is no picture and no light of a window: a sheet takes what finish, develop, fold or stack gave, a kept '
                          'name, a file, or a plane of the window w=')
     if hasattr(what, 'edge') and hasattr(what, '_at'):
         plain = 'a finished place from kept shots, a preview and no whole render'
-        return side, SEEN, _may_leave(f'{plain}; made from {getattr(what, "_made_from", "light that nobody named")}', plain)
-    full = side.picture.said
+        words = _may_leave(f'{plain}; made from {getattr(what, "_made_from", "light that nobody named")}', plain + KEPT_OFF)
+        return side, SEEN, lambda: _with_light(words, its_light(side.picture, True))
+    return side, SEEN, lambda: _words(side.picture, what if getattr(what, '_called', '') == 'photograph' else side.picture)
+
+
+def _words(picture, light):
+    full = picture.said
     # A sheet leaves the house: no name of a file or of a master's folder, no day.
     words = re.sub('(^|; )settings [^;]*', r'\1settings from a file', re.sub('^master [^;]*', 'a master', re.sub(r' [0-9a-f]{12}(?=[,;]|$)', '', full)))
     try:
         if words.startswith('the file '):
             raise ValueError
-        S = getattr(side.picture, 'S', None)
+        S = getattr(picture, 'S', None)
         leaf.check_words(S, column=words)
         # A name may come in with a function: its own, or a tag that it was given. The bench's own words are no names.
         given = ' '.join(' '.join(v) for v in re.findall(r"own code (.*?) (?:before|after) the curve|layer ('[^']*'|\"[^\"]*\")", words))
-        if given and S is not None and any(re.search(rf'(?<![\w-]){re.escape(part)}(?![\w-])', given, re.I) for part in _names(S)):
+        if given and _named(given, S):
             raise ValueError
     except ValueError:
-        words = 'a finished picture, whose own words are kept off this sheet'
-    return side, SEEN, words if words == full else Told(words, full)
+        words = 'a finished picture' + KEPT_OFF
+    return _with_light(words if words == full else Told(words, full), its_light(light))
 
 
 def _cut(thing, of, rect):
@@ -198,7 +254,8 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     Gives: a sheet: .file, .said, what its foot says, and .cuts, the pixels shown. Each place is drawn so many whole times
         larger, nothing smoothed, at the same x, y in every column; frames of unequal size are refused. The foot has a
         line for each column: its source, and for a finished place that it is a preview and no whole render, and from what
-        light and switches it was made. Developed pictures are shown as they are; brighter lightens the picture after Develop, as look(stops=2) does. Merges are shown in the camera's own
+        light and switches it was made. It says too what was done to the light, drawn, mixed or NOT TIMED, and what is still to be checked: of a
+        layer, of a merge that was handed in, and of a file whose record lies beside it. Developed pictures are shown as they are; brighter lightens the picture after Develop, as look(stops=2) does. Merges are shown in the camera's own
         colours, and one white for the whole row: the brightest hundredth of its brightest column burns out.
         Many planes beside the merge, for your own eyes: columns={f'plane {n}': w.planes[w.numbers.index(n)] for n in
         (90, 96, 102, 108)} | {'the merge': a}, with w=w and wide=2400. Several masters beside one shot: each master as
@@ -245,23 +302,12 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         raise ValueError(f'size={size}: a place is 1 to {tile} px here, the width of one of {len(cols)} columns. Take fewer columns, or more wide=')
     times = max(1, round(tile / size))
     side = tile // times
-    ready, kinds, said, bare, kept_back = {}, {}, [], [], {}
+    ready, kinds = {}, {}
     for c in cols:
-        told = {}
         for what in c.sides:
             if id(what) not in ready:
                 ready[id(what)] = _of(what, w)
-            _, kind, words = ready[id(what)]
-            kinds.setdefault(kind, c.name)
-            if isinstance(words, Told):
-                kept_back[c.name] = '; '.join(dict.fromkeys([*filter(None, [kept_back.get(c.name)]), words.full]))
-            told[words] = None
-        if list(told) == [ARRAY]:
-            bare.append(c.name)
-        else:
-            said.append(f'{c.name}: {"; ".join(told)}.')
-    if bare:
-        said.append(f'Light that was handed in without a source, and so named by whoever made this sheet: {", ".join(bare)}.')
+            kinds.setdefault(ready[id(what)][1], c.name)
     if len(kinds) > 1:
         (a, p), (b, q) = list(kinds.items())[:2]
         raise ValueError(f'the column {p!r} is {a}, and {q!r} is {b}: they are not of one display. Carry both to the picture with finish, or '
@@ -310,6 +356,21 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
             page.y = low + 6
             page.pictures([(k * (tile + GAP), t if whole else t.repeat(times, 0).repeat(times, 1)) for k, t in enumerate(tiles)])
         page.y += 26
+    said, bare, kept_back = [], [], {}
+    says = {key: words() for key, (_, _, words) in ready.items()}
+    for c in cols:
+        told = {}
+        for what in c.sides:
+            words = says[id(what)]
+            if isinstance(words, Told):
+                kept_back[c.name] = '; '.join(dict.fromkeys([*filter(None, [kept_back.get(c.name)]), words.full]))
+            told[words] = None
+        if list(told) == [ARRAY]:
+            bare.append(c.name)
+        else:
+            said.append(f'{c.name}: {"; ".join(told)}.')
+    if bare:
+        said.append(f'Light that was handed in without a source, and so named by whoever made this sheet: {", ".join(bare)}.')
     small = any(h != 'full size' for r in rows for h in (r[2:] or ['as it is']))
     own = ([f'Each small picture is {side} x {side} pixels, drawn {times} times larger.'] if small else []) + [
         ] + (["All columns of a row show the same place in the same light. Merges and planes before the finish, in the camera's own colours: "

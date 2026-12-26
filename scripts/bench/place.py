@@ -73,6 +73,8 @@ class Code:
                              identity(np.asarray(inside)) if inside is not None else None)
         marks = getattr(f, 'marks', None)           # what a finished place says of the merge it was made of
         self.marks = list(marks) if isinstance(marks, (list, tuple)) else []
+        # A function that calls such a place says so before it runs: where its pixels are kept it does not run again.
+        self.marks += [m for m in dict.fromkeys(_marks_under([f, self.handles])) if m not in self.marks]
         self._source = None                         # the finished picture under it, when it runs after the curve
         self.beneath = None                         # before it: the master with the layers of the history under it
         self.measured = {}                          # what `once` gave to this function, by name
@@ -203,6 +205,17 @@ def _wants_the_array(f):
         return next(iter(inspect.signature(f).parameters), 'p') != 'p'
     except (TypeError, ValueError):
         return False
+
+
+def _marks_under(what):
+    """The marks of every finished place and of every merge by a rule that a function takes from around it."""
+    from .overlay import _held
+    from .rule import marks_of_light
+    for w in _held(what):
+        if hasattr(w, '_made_from'):
+            yield from w.marks
+        elif isinstance(getattr(w, 'rule', None), dict):
+            yield from marks_of_light(w, True)
 
 
 def _printed(what):
