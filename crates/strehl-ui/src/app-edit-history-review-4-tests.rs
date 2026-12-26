@@ -305,7 +305,7 @@ fn r8_a_gain_map_file_has_the_drawn_light() {
     let go = std::sync::atomic::AtomicBool::new(false);
     let report = job.export_with(&path, &settings, None, None, &go).unwrap();
     let bytes = std::fs::read(&path).unwrap();
-    let in_file = bytes.windows(15).any(|w| w == b"Marked by Strehl"[..15]);
+    let in_file = bytes.windows(15).any(|w| *w == b"Marked by Strehl"[..15]);
     let note = std::fs::read_to_string(format!("{}.made.toml", path.display())).unwrap_or_default();
     println!(
         "r8: the SDR half has the layer: {moved}; marks {:?}, left out {:?}, in the file {in_file}\n{note}",
@@ -337,6 +337,10 @@ fn r9_the_linear_master_is_gone() {
         export.is_err(),
         "an agent exports another kind of picture under the same steps"
     );
+    // The person neither, and both hear the way out.
+    let why = app.editor.refuse_without_marks().unwrap_err().to_string();
+    assert!(why.contains("Put that master.tiff back"), "{why}");
+    assert_eq!(export.unwrap_err(), why);
 }
 
 /// N9: the window is open when another program writes master.tiff anew. The next thing that is asked: an export.

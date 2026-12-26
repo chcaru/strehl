@@ -1119,12 +1119,13 @@ class Reckoned(unittest.TestCase):
         layer_ = self.file()['layers'][-1]
         self.assertEqual((set(layer_['marks']), layer_['owed'][0]), ({'toned', 'mixed', 'not declared'}, 'NOT TIMED'))
         # What nobody says is not "no mark".
-        note = out.with_name('out.tiff.made.toml')
-        out.write_bytes(out.read_bytes() + b'0')
-        self.assertEqual((list(h.marks_of(out)), len(h.marks_of(out).unknown)), (['NOT CLEARED'], 1))
+        changed, note = self.home / 'changed.tiff', self.home / 'changed.tiff.made.toml'
+        changed.write_bytes(out.read_bytes() + b'0')
+        shutil.copyfile(out.with_name('out.tiff.made.toml'), note)
+        self.assertEqual((list(h.marks_of(changed)), len(h.marks_of(changed).unknown)), (['NOT CLEARED'], 1))
         note.unlink()
-        self.assertEqual((list(h.marks_of(out)), len(h.marks_of(out).unknown)), ([], 1))
-        self.assertIn('nobody says', repr(h.marks_of(out)))
+        self.assertEqual((list(h.marks_of(changed)), len(h.marks_of(changed).unknown)), ([], 1))
+        self.assertIn('nobody says', repr(h.marks_of(changed)))
         with self.assertRaises(FileNotFoundError):
             h.marks_of(self.home / 'not there.tiff')
 

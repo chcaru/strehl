@@ -797,6 +797,15 @@ library of a window, once.
   silence about the ground means.
 - **`undo` and `keep`** have their pages and search words, as `marks_of` below.
 
+| Point | What failed before (the reviewer's `results-4.txt`) | The test now |
+| --- | --- | --- |
+| O1 | `r8`: SDR half with the layer, no mark | `r8_*`, `every_file_says_the_marks`, `a_file_for_both_screens_names_the_layer_that_only_its_sdr_picture_has` |
+| O2 | `r2`, `r2b`: exported without it, no word | `r2_*`, `r2b_*`, `an_export_is_free_again_once_the_layer_is_gone` |
+| O3 | `round-4-guard.py`: store above the library, `LAID` | the same probe refuses all ten; `library_keeps::tests`, `a_start_leaves_no_word_and_a_click_only_in_this_library`, `a_layer_that_an_older_strehl_lost_is_noticed_and_the_word_goes`, `test_the_library_is_asked_before_a_layer_is_laid` |
+| O4 | `r9`: an agent's export allowed | `r9_*` |
+| O5 | `r10`: files stay; `deliver.py` went on | `r10_*`, `test_a_master_beside_settings_of_another_name_is_refused` |
+| `marks_of` | not there | `test_one_call_says_the_marks_of_a_photograph_a_picture_and_a_file` |
+
 ### What was done to the light: one call, one answer (for `compose` and for everybody)
 
 `from bench.history import marks_of`. `marks_of(S)` for a photograph, `marks_of(p)` for a picture of

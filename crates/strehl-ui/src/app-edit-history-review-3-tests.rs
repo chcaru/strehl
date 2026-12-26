@@ -127,6 +127,61 @@ fn b1_off_nobody_writes_settings_number_2() {
     app.editor.refuse_unread_settings("not exported").unwrap();
 }
 
+/// N2: a layer that no window has seen, then a desktop with the setting off. It stops
+/// at the settings' number, which the call wrote.
+#[test]
+fn n2_a_layer_that_no_window_saved_stops_a_desktop_without_the_setting() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    app.editor.flush().unwrap();
+    drop(app);
+    assert_eq!(number_in(&photo), 1);
+    lay(&photo, LayerPlace::After);
+    assert_eq!(number_in(&photo), 2);
+    let app = photo.open(&ctx);
+    let why = app.editor.refuse_unread_settings("not exported");
+    let why = why.unwrap_err().to_string();
+    assert!(why.contains("settings number 2"), "{why}");
+}
+
+/// An open window is not stopped by the file that such a step wrote, also when a hand
+/// is at a slider meanwhile, and its save keeps the layer.
+#[test]
+fn n2_an_open_window_saves_over_the_file_of_a_layer() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    app.editor.flush().unwrap();
+    app.handle_develop_intents(vec![station::DevelopIntent::Adjust(Contrast, 9.0)], 1.0);
+    lay(&photo, LayerPlace::After);
+    app.editor.commit_edit();
+    quiet(&mut app, &ctx);
+    app.editor.flush().unwrap();
+    let text = std::fs::read_to_string(&photo.settings).unwrap();
+    assert!(
+        text.contains("drawn") && text.contains("\"contrast\": 9.0"),
+        "{text}"
+    );
+    assert_eq!((number_in(&photo), &app.editor.error), (2, &None));
+    // Another program's file in its place still stops it.
+    std::fs::write(&photo.settings, text.replace("9.0", "8.0")).unwrap();
+    hand(&mut app, &ctx, Contrast, 3.0);
+    let _ = app.editor.flush();
+    let text = std::fs::read_to_string(&photo.settings).unwrap();
+    assert!(text.contains("8.0"), "it was written over: {text}");
+    // Also when the layer is switched off in between, which writes into that file.
+    let row = last_layer(&app);
+    app.editor.switch_step(&row);
+    frames(&mut app, &ctx, Duration::from_secs(9), |a| {
+        a.editor.recipe.layers.is_empty()
+    });
+    hand(&mut app, &ctx, Contrast, 2.0);
+    let _ = app.editor.flush();
+    let text = std::fs::read_to_string(&photo.settings).unwrap();
+    assert!(text.contains("8.0"), "it was written over: {text}");
+}
+
 /// N3: ground that is pure black, and light on it in both places. It is seen in both,
 /// and more before the curve than after it: the ground key does not take it off.
 #[test]

@@ -366,7 +366,8 @@ fn every_file_says_the_marks() {
         Held::Here(Arc::new(LayerPixels::parse(bytes.unwrap()).unwrap()))
     };
     recipe.layers[0].marks = vec!["drawn".into(), "added".into()];
-    // One before the curve is in every file; HDR has no place for the other.
+    // One before the curve is in every file; a pure HDR one has no place for the other. The
+    // SDR picture of a file with a gain map has it, and most programs show that one.
     let mut before = recipe.layers[0].clone();
     before.id = "2".into();
     before.curve = LayerPlace::Before;
@@ -401,7 +402,8 @@ fn every_file_says_the_marks() {
         };
         let path = dir.path().join(name);
         let report = export_image(&path, &image, &recipe, &settings, &go).unwrap();
-        let (marks, said) = match hdr {
+        let only_hdr = hdr && !gain_map;
+        let (marks, said) = match only_hdr {
             true => (&["toned"][..], "Marked by Strehl: toned"),
             false => (
                 &["drawn", "added", "toned"][..],
@@ -409,13 +411,20 @@ fn every_file_says_the_marks() {
             ),
         };
         assert_eq!(report.marks, marks);
-        assert_eq!(report.layers_left_out.len(), usize::from(hdr), "{name}");
+        assert_eq!(
+            report.layers_left_out.len(),
+            usize::from(only_hdr),
+            "{name}"
+        );
         assert_eq!(recipe.left_out_in_words(settings.light()).is_some(), hdr);
-        assert!(report.layers_only_in_sdr.is_empty());
+        assert_eq!(
+            report.layers_only_in_sdr.len(),
+            usize::from(hdr && gain_map)
+        );
         let bytes = bytes_of(&path);
         assert!(holds(&bytes, said), "{name}");
         assert!(
-            !hdr || !holds(&bytes, "drawn"),
+            !only_hdr || !holds(&bytes, "drawn"),
             "{name} names what is not in it"
         );
         if embed {
