@@ -329,8 +329,10 @@ class Stack:
         """Micrometres a pixel of the master, and how that is known; None where nobody knows. `S.scale = 4.1` keeps one here, as
         does dict(um_per_px=4.1, slide='stage micrometre') or dict(magnification=2, pitch_um=3.76). From a photograph T of a slide,
         taken with the lens as it stood for this animal, it is measured: dict(slide='stage micrometre', of=T, line=((x, y), (x,
-        y)), every=100) finds the rulings, 100 µm apart, that a line crosses. Two that you read, dict(slide=..., between=((x, y), (x,
-        y)), um=1000), or any other number that you type, are called given, never measured. A scale is said of one master: another one,
+        y)), every=100) finds the rulings, 100 µm apart, that a line crosses. That
+        they are 100 µm apart is believed. Its error is what the spread of the rulings tells, and can be too small: with the first and
+        the last ruling of a drawn slide 1.9 px off it said 0.11 in 100, and 0.15 was true. Two that you read,
+        dict(slide=..., between=((x, y), (x, y)), um=1000), or any other number that you type, are called given, never measured. A scale is said of one master: another one,
         also of this photograph, has none until you say it again. `scale` in stacks.json is a copy, of the day it was made, of the one
         that Strehl keeps for the subject, and names its master, "master": as renders(S) prints it."""
         from . import scale

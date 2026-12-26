@@ -318,6 +318,30 @@ class Kinds(Page):
 class Undo(Hands):
     """Each hand takes back its own, and nobody else's."""
 
+    def test_two_hands_on_one_mark_in_every_order(self):
+        """After any order of undoing and bringing back, the mark is what the changes that stand make of it, and the code can draw on."""
+        import itertools
+        line = lambda g: g.line([(10, 10), (50, 10)], name=self.called)
+        for self.called in ('a', None):
+            mark = self.called or 'line 1'
+            for n, order in enumerate(itertools.product((1, 2), repeat=4)):
+                c = compose_call(self.S, f'{self.name}-{mark}-{n}'.replace(' ', '-'), page=(120, 130))
+                c.pane('pen', line)
+                c.hand('pen', mark=mark, points=[(10, 12), (50, 12)], by='A')
+                c.hand('pen', mark=mark, colour='blue', by='B')
+                stands = {1: True, 2: True}
+                for step in order:
+                    quiet(c.undo, by='AB'[step - 1], step=step)
+                    stands[step] = not stands[step]
+                    c.pane('pen', line)                                                 # the code runs again
+                    m, change = c.marks('pen')[mark], c._read()['panes']['pen']['hand'].get('marks', {}).get(mark, {})
+                    self.assertEqual((m['points'][0][1], m.get('colour')), (12 if stands[1] else 10, 'blue' if stands[2] else 'amber'), order)
+                    self.assertEqual('over' in change, any(stands.values()), order)
+                    said = '; '.join(w for w, k in (('its points moved by A', 1), ('its colour changed by B', 2)) if stands[k])
+                    self.assertEqual([w for w in ('its points moved by A', 'its colour changed by B') if w in c.said], said.split('; ') if said else [])
+                c.pane('pen', lambda g: g.line([(10, 30), (50, 30)], name='z'))
+                self.assertEqual(list(c.marks('pen')), ['z'])
+
     def test_each_hand_takes_back_its_own(self):
         c = self.code()
         c.hand('shield', box=(5, 100), by='its person')

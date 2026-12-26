@@ -14,7 +14,7 @@ record that the bench can read: that frame waits for a person. No scale was meas
 so the plate has no bar and says that.*
 
 A page of 366 mm cannot be read on a telephone. `plate-scarab.py ... telephone` makes another of 70 x
-172 mm: seven names in place of twelve, larger type, two details. Shown 400 pixels wide:
+172 mm: seven names in place of twelve, larger type, two details, and that species and place are open. Shown 400 pixels wide:
 
 ![The green scarab on a page for a telephone](plate-scarab-telephone.jpg)
 
@@ -43,7 +43,8 @@ code has said something else since.
 ## An undo for each hand
 
 `c.undo(by='its person')` takes back the last thing that this hand did on the page, and again the one
-before. All that one `c.read` laid in is one step. Nobody's undo touches another's change: if somebody
+before. Two hands may change one mark of a drawing, and each takes back its own part, in any order. All
+that one `c.read` laid in is one step. Nobody's undo touches another's change: if somebody
 has changed the same thing since, it stays as they left it, and the page says so. `c.steps` lists what
 every hand did, and an undone step's number brings it back. What the code said is changed in the code.
 
@@ -206,6 +207,12 @@ labelled array whose pixels are not what the label says. The rule that closes th
 - A slide's master must be as large as the animal's. That the lens stood the same for both nobody can
   check here.
 
+What is left, from the third reading: `every=` is believed, so rulings 50 µm apart that somebody calls 100
+give twice the truth. A small picture of a slide laid in a frame of the full size is read as a master. A
+master replaced by one of the same bytes in number, with the old time put back, keeps its scale. The error
+that a slide's fit states can be too small: 0.11 in 100 where 0.15 was true, with both end rulings 1.9
+pixels off. And the test with a bent slide is refused, but does not show by which bend it would pass.
+
 ## Whose words, and what is written
 
 - **A source belongs to the words that it was said of.** Whoever retypes a word, in a call, by hand
@@ -240,7 +247,8 @@ labelled array whose pixels are not what the label says. The rule that closes th
 | a bar counts what lies under it, on fifteen kinds of picture | slice 3's code |
 | a scale is said of one master | the code before the second reading |
 | a place far outside is refused, and a line to it ends | the same; it never finished |
-| what its readers found: 26 tests of [theirs](reviews/), as they wrote them | slice 1 failed 18, slice 3 failed 18, the mended code 4 |
+| two hands on one mark: every order of four undos and returns | the code of the third reading stopped with an error |
+| what its readers found: 28 tests of [theirs](reviews/), as they wrote them | slice 1 failed 18, slice 3 failed 18, the mended code 4, and the next one 2 |
 | a smaller picture keeps its light | an average of codes |
 | lines and areas cover what they should | |
 

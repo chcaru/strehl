@@ -38,8 +38,8 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         compare, beside, side by side, next to each other, difference, what changed, what moved, nothing else changed,
         shadows, too dark to see, hunt, check, inspect finished picture, missed faults, own code, try a function
     Arguments:
-        what (a photograph, a picture, a kept name, a file, an array, a function, or a list of them): a photograph is
-            its plain picture. A function gets p and gives light back in the shape of p.light: linear, [y, x, red
+        what (a photograph, a picture, a kept name, a file, an array, a page of compose, a function, or a list of them): a
+            photograph is its plain picture. A page is shown whole, and takes no other argument. A function gets p and gives light back in the shape of p.light: linear, [y, x, red
             green blue], 1.0 the sensor's white. from bench.place import Place; help(Place) lists all that p has.
         at (x, y in pixels, or a list): a place in the upright master, or 'whole', which it is without at=. 'grid'
             judges some 700 places spread evenly over the subject and shows three. 'all' is the hunt: the finished

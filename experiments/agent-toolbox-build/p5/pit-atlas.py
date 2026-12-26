@@ -3,7 +3,7 @@
     python experiments/agent-toolbox-build/p5/pit-atlas.py a-new-file.png [a-folder-of-faces]
 
 No picture lies on this page. Each star is a pit that a rule found in the chosen picture: where it lies, how large it shines there
-and in which colour are the picture's. The lines follow a rule too: from each of the brightest to the nearest that is brighter still.
+and in which colour are the picture's. The lines follow a rule too: from a strong one to the nearest that is stronger still, where there is room between them and it is near.
 Places are the master's x, y, laid flat, with no lens between. stacks.json knows `black-jewel-beetle`, as for plate-jewel.py.
 """
 import importlib.util
@@ -67,6 +67,8 @@ def atlas(S, name='atlas', faces=None):
             g.line([mm(900, y), mm(5700, y)], .07, 'hair', strength=.45, name=f'y {y}')
             g.words(f'{y:,}', (LEFT - 1, mm(0, y)[1] + .9), size=7, face='narrow', colour='dim', align='right', name=f'number y {y}')
 
+    joined = []
+
     def lines(g):
         for i, (x, y, *_) in enumerate(bright[1:], 1):
             j = min(range(i), key=lambda j: np.hypot(bright[j][0] - x, bright[j][1] - y))
@@ -76,6 +78,7 @@ def atlas(S, name='atlas', faces=None):
             ra, rb = bright[i][2] * EACH + .7, bright[j][2] * EACH + .7
             if ra + rb < far < 40:
                 g.line([a + u * ra, b - u * rb], .16, '#7fa8dc', strength=.9, name=f'from star {i + 1}')
+                joined.append(i)
 
     def stars(g):
         turn = np.linspace(0, 2 * np.pi, 22, endpoint=False)
@@ -91,8 +94,8 @@ def atlas(S, name='atlas', faces=None):
         c.pane('stars', stars)
         c.pane('title', 'The sky of a black jewel beetle', box=(LEFT, 12), size=27, face='italic')
         c.pane('what', f'Each star is one of {len(found)} pits in the shield behind the beetle\'s head, drawn where it lies, in the colour in which it '
-               f'shines. From each of the {len(bright)} strongest, by size and light, a line runs to the nearest that is stronger still. A program found the pits; it '
-               'leaves out the rim, and misses some.', box=(LEFT, 25, 225), size=10, face='narrow', source='record: found in the photograph by pit-atlas.py')
+               f'shines. The {len(joined)} lines join strong ones, by size and light, to the nearest that is stronger still. A program found the pits: it '
+               'leaves out the rim, misses some, and took a few bits of gloss for pits.', box=(LEFT, 25, 225), size=10, face='narrow', source='record: found in the photograph by pit-atlas.py')
         c.pane('north', 'towards the head', box=(LEFT + 126, 34), size=9, face='narrow', colour='dim')
         c.pane('foot', "The numbers along the edge count pixels of the photograph, for no scale has been measured for this animal. The dashed line is "
                "the shield's edge as an agent saw it; no person has checked it.", box=(LEFT, 226, 225), size=8, face='narrow', colour='dim')

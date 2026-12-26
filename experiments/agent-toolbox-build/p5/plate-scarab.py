@@ -18,8 +18,8 @@ NAMES = {'Head': (3330, 1420), 'Compound eye': (2620, 1590), 'Pronotum': (4030, 
          'Elytron': (4300, 3500), 'Suture': (3230, 5300), 'Front leg': (1920, 1790), 'Middle leg': (690, 3900),
          'Hind leg': (1330, 5600), 'Hind tarsus': (2060, 7950), 'Claws': (3480, 8830), 'Pygidium': (3310, 6530)}
 DETAILS = [('Wing case', (3800, 3650), 800), ('Eye', (2640, 1640), 800), ('Hind leg', (4420, 6780), 1100)]
-LABEL = ('One picture, joined from 182 steps of focus so that the whole beetle is sharp. The colours are those '
-         'that the camera recorded. Ten specks of dirt were painted over with the skin beside them: 0.14 % of the picture.')
+LABEL = ('One picture, joined from 182 steps of focus so that the whole beetle is sharp. Tone and colour were '
+         'set once for all of it. Ten specks of dirt were painted over with the skin beside them: 0.14 % of the beetle.')
 RECORD = 'record: the notes on how this picture was developed, version A2'
 SIZE = 'No scale has been measured for this animal, so the plate does not say how large it is.'
 SIDE = (300, 52)                                    # where the details stand, and how wide they are
@@ -67,6 +67,7 @@ def telephone(S, name='the green scarab, small', faces=None):
     with compose(S, name, page=(70, 172), faces=faces, dpi=450) as c:
         c.pane('beetle', 'theirs', box=(3, 10.5, 64, 87.4))
         c.pane('title', 'Green scarab', box=(3, 3), size=17, face='italic')
+        c.pane('species', 'Species, place: not known yet', box=(39.5, 4.6), size=7, face='narrow', source='open')
         for word, (at, box) in beside.items():
             c.pane(word, word, on='beetle', at=at, box=box, source='seen', size=9.5)
         for k, (word, at, size) in enumerate(DETAILS[:2], 1):

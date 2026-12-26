@@ -434,6 +434,8 @@ class Composition:
             was, now = ('after', 'before') if not s.get('undone') else ('before', 'after')
             left = []
             for c in s['changes']:
+                if c['where'][2] == 'over':         # nobody's change: what the mark was, for all who changed it. See below
+                    continue
                 here = _at(d, c['where'])
                 if here == c[was]:
                     _put(d, c['where'], c[now])
@@ -442,6 +444,14 @@ class Composition:
                 if later is not None and later['before'] == c[was]:
                     later['before'] = c[now]        # so that an undo of the later one does not bring this one back
                 left.append(f'{c["where"][0]!r}' + (f', changed since by {here["by"]}' if isinstance(here, dict) and 'by' in here else ', changed since'))
+            for name, mark in {(c['where'][0], c['where'][1]) for c in s['changes'] if c['where'][1] is not None}:
+                where = [name, mark, 'over']
+                mine = next((c for c in s['changes'] if c['where'] == where), None)
+                if not set(d['panes'].get(name, {}).get('hand', {}).get('marks', {}).get(mark, {})) - {'over'}:
+                    _put(d, where, None)            # nobody's change of it is left
+                elif _at(d, where) is None or mine and mine[now] and _at(d, where) == mine[was]:
+                    _put(d, where, mine and mine[now] or next(v for t in reversed(log) for c in t['changes'] if c['where'] == where
+                                                             for v in (c['after'], c['before']) if v))
             s['undone'] = not s.get('undone')
         print(f'{"Taken back" if s["undone"] else "Brought back"}: {s["n"]}, {_step(s)}' + (f'. It stays as it is: {"; ".join(left)}' if left else '') + '.')
 
@@ -935,7 +945,7 @@ def _marked(marks, hands):
     one with only a number does if it is still what it was, or another of the same shape is."""
     out, aside, taken = dict(marks), {}, set()
     for key, change in hands.items():
-        same = lambda n: n in marks and n not in taken and (marks[n].get('named') and n == key or _shape(marks[n]) == change['over'])
+        same = lambda n: n in marks and n not in taken and (marks[n].get('named') and n == key or _shape(marks[n]) == change.get('over'))
         hit = key if same(key) else next((n for n in marks if same(n)), None)
         if hit is None:
             aside[key] = change
@@ -969,10 +979,14 @@ def _hands(d, stands):
             said.append(f'{word} by {v["by"]}' + (f' (the code has since said {code.get(k)!r})' if moved else ''))
         for key, change in p['hand'].get('marks', {}).items():
             lost = key in now.get('aside', {})
-            words = ', '.join('taken away' if k == 'off' else f'retyped {v["is"]!r}' if k == 'text' else what.get(k, f'its {k} changed')
-                              for k, v in change.items() if k not in ('over', 'source'))
-            by = next(v['by'] for k, v in change.items() if k != 'over')
-            (aside if lost else said).append(f'{name!r}, {key}: {words}, by {by}' if lost else f'{key}: {words} by {by}')
+            each = {}                               # what each hand did to it
+            for k, v in change.items():
+                if k == 'over' or k == 'source' and 'text' in change:
+                    continue
+                each.setdefault(v['by'], []).append('taken away' if k == 'off' else f'retyped {v["is"]!r}' if k == 'text' else
+                                                    what.get(k, f'its {k} changed'))
+            words = ', '.join(f'{", ".join(w)} by {by}' for by, w in each.items())
+            (aside if lost else said).append((f'{name!r}, ' if lost else '') + f'{key}: {words}')
         if said:
             why = 'no code and no words of a hand say what it is' if not now else '' if 'off' in p['hand'] else \
                 'the code no longer names this pane' if now.get('off') == 'not named by the last run' else 'the code took it away' if now.get('off') else \

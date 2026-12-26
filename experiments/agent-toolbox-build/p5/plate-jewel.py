@@ -62,9 +62,11 @@ def plate(S, name='plate', faces=None):
         c.pane('title', 'Black jewel\nbeetle', box=(12, 16), size=27, face='italic')
         c.pane('species', 'Species, place, collector, size', box=(13, 42), size=9, face='narrow', source='open')
         c.pane('made', 'The beetle is larger than the photograph and runs out of it on all four sides. An amber line marks where. What lies '
-               'beyond is not guessed here.', box=(x, 122, 44), size=9, face='narrow', source='seen')
-        c.pane('no scale', scarab.SIZE, box=(x, 141, 44), size=7, face='narrow', colour='dim')
-        c.sources(box=(x, 149, 44))
+               'beyond is not guessed here.', box=(x, 118, 44), size=9, face='narrow', source='seen')
+        c.pane('cleaned', 'Dust was painted over with shell from near by and scraps were cut away, on 0.66 % of the beetle.', box=(x, 135, 44),
+               size=9, face='narrow', source='record: the notes on how this picture was developed, version B-deep')
+        c.pane('no scale', scarab.SIZE, box=(x, 150, 44), size=7, face='narrow', colour='dim')
+        c.sources(box=(x, 157, 44))
     return c
 
 

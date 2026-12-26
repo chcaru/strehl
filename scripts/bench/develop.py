@@ -51,7 +51,8 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
         ground
     Arguments:
-        S (a photograph, a picture or a function): with a function Develop takes the light that it gives; see look.
+        S (a photograph, a picture, a page of compose or a function): a page goes to out= and takes nothing else, as c.write
+            does it. With a function Develop takes the light that it gives; see look.
         settings (a dict, or a Develop file): what differs from its person's own settings. Sliders by their names in
             Develop, {'exposure': 0.5, 'shadows': 20}: exposure in stops, the others -100 to 100. Also 'relief' 0 to
             1.25, and 'ground', 'black' or 'as shot'. A file is taken whole, in place of its person's.
@@ -87,10 +88,10 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
           ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The
           bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest without a name.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
+        A sheet in millimetres is compose's; size= takes pixels.
     Not yet:
         fit: moving the sliders towards another picture. Set them by eye, with look(picture, beside=other).
-        paper: a page in millimetres. size= takes pixels: millimetres / 25.4 * dots an inch.
-    Near: look, offer, renders
+    Near: look, offer, compose, renders
     """
     del layers
     if version is not None:
