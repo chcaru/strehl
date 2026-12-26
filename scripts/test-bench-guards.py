@@ -1205,7 +1205,9 @@ class Guards(unittest.TestCase):
                                         r'paramiko|asyncio)\b|os\.(?:system|startfile|popen|exec|spawn)', text), file.name)
             starts[file.name] = len(re.findall(r'subprocess\.(?:run|Popen|call|check_\w+)\(', text))
         self.assertEqual({k: v for k, v in starts.items() if v},
-                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 1, 'render.py': 3, 'shelf.py': 1, 'studies.py': 1},
+                         # The two of pace.py are one start (`Started`, on Windows and elsewhere) with what its caller gives: a
+                         # job of `pace.run`, a render, a study.
+                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 2, 'render.py': 2, 'shelf.py': 1},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 
     def test_no_call_writes_into_the_source(self):
