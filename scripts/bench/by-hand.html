@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>{{TITLE}}</title>
 <style>
@@ -34,9 +35,40 @@ button:disabled{color:#5c5f62;background:#17191b;cursor:default}
 #list p{padding:10px 12px;margin:0;color:#a9a69f;font-size:14px}
 #text{font:12px/1.4 ui-monospace,monospace;height:92px;white-space:pre;overflow:auto}
 .hit{fill:transparent;cursor:move}
-.hit:hover,.chosen{stroke:#68a4e8;stroke-width:1.2;vector-effect:non-scaling-stroke}
-.grip{fill:#68a4e8;stroke:#0d0e0f;stroke-width:1;vector-effect:non-scaling-stroke;cursor:crosshair}
+.hit:hover,.chosen{stroke:#68a4e8}
+.grip{fill:#68a4e8;stroke:#0d0e0f;cursor:crosshair}
 text{pointer-events:none}
+.stem{stroke:#68a4e8;pointer-events:none}
+.ring{fill:#68a4e8;fill-opacity:.3;stroke:#68a4e8;cursor:crosshair}
+#whole{display:none}
+.finger #whole{display:block}
+.finger button{min-height:46px;font-size:15px}
+.finger textarea{font-size:16px}
+/* A telephone: what to do above, the page in the middle, what a finger needs below. */
+@media (max-width:800px){
+#all{flex-direction:column}
+#side{display:contents}
+#side>*{border:0;border-top:1px solid #35383b;padding:8px 10px}
+#side>h1{display:none}
+#side>#how{order:0;border:0;color:#dad7d0;font-size:16px;line-height:1.3;padding:max(8px,env(safe-area-inset-top)) 10px 8px}
+#desk{order:1;flex:1;min-height:90px}
+#side>#one{order:2;min-height:0;height:84px;display:flex;gap:8px;align-items:center}
+#one b,#one p{margin:0;font-weight:400;color:#a9a69f}
+#one p{display:none}
+#one textarea{flex:1;height:66px}
+#one .row{margin:0;flex:none;width:104px;border:1px solid #35383b}
+#one .row button{height:64px}
+#side>#more{order:3;padding:0}
+#more .row{margin:0;border:0}
+#side>#list{order:4;display:none;flex:none;max-height:30%}
+#side>#send{order:5;padding:0 0 env(safe-area-inset-bottom)}
+#send .row{margin:0;border:0}
+#send #text,#send #after{display:none}
+.sheet #send #text{display:block;height:88px;margin:8px 10px;width:calc(100% - 20px);font-size:16px;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.sheet #send #after{display:block;padding:6px 10px 8px}
+.sheet #side>#list{display:block}
+}
+@media (min-width:801px) and (max-height:560px){#side{overflow:auto}#side>*{flex:none;padding:6px 10px}#side>h1,#one b{display:none}#one{min-height:0}#one textarea{height:44px}#how{line-height:1.25}#list p{padding:2px 0}}
 </style>
 </head>
 <body>
@@ -44,11 +76,11 @@ text{pointer-events:none}
 <div id="desk" tabindex="0" aria-label="The page">{{PAGE}}</div>
 <div id="side">
 <h1>{{NAME}}</h1>
-<p id="how">Drag words to move them. Click them to retype them or take them away. Drag the blue square at the end of a pointer to another place. The wheel makes the page larger, and dragging beside the words moves it.</p>
+<p id="how">This page needs JavaScript to be changed. If you only see a picture, open the file in a browser.</p>
 <div id="one"></div>
-<div style="padding-top:0"><div class="row"><button id="add">New words</button><button id="undo" disabled>Undo</button></div></div>
+<div id="more" style="padding-top:0"><div class="row"><button id="whole">Whole page</button><button id="add">New words</button><button id="undo" disabled>Undo</button></div></div>
 <div id="list"></div>
-<div>
+<div id="send">
 <textarea id="text" readonly spellcheck="false" aria-label="What you changed, as text"></textarea>
 <div class="row"><button id="copy" class="go" disabled>Copy my changes</button></div>
 <p id="after" style="margin:8px 0 0;color:#a9a69f;font-size:14px">Paste them to whoever keeps this page. Nothing leaves this file by itself.</p>
@@ -62,6 +94,13 @@ const D = JSON.parse(document.getElementById('data').textContent), $ = id => doc
 const desk = $('desk'), svg = desk.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
 const make = (tag, set, into) => { const e = document.createElementNS(NS, tag); for (const k in set) if (set[k] != null) e.setAttribute(k, set[k]); (into || svg).append(e); return e; };
 const PT = 25.4 / 72, LINE = 1.24, AIR = 1.5;
+let finger = matchMedia('(pointer: coarse)').matches;                              /* and it changes with what touches the page */
+function hows() {
+  document.body.classList.toggle('finger', finger);
+  $('how').textContent = finger ? 'Tap a word on the page. Then drag it, or drag the blue ring at the end of its line. Below you can retype it or take it away. Two fingers make the page larger.'
+    : 'Drag words to move them. Click them to retype them or take them away. Drag the blue square at the end of a pointer to another place. The wheel makes the page larger, and dragging beside the words moves it.';
+}
+hows();
 /* Every thing that a hand may touch. `first` is how it stood when this file was written; `now` is how it stands. */
 const things = D.things.map((t, i) => ({ id: i, t, first: t.state, now: structuredClone(t.state), group: null, drawn: null }));
 let chosen = null, past = [], scale = 1, left = 0, top_ = 0, made = 0;
@@ -149,22 +188,44 @@ function grips() {
     const line = x.t.kind === 'line' && !x.t.closed;
     const turn = x.t.turn ? `rotate(${x.t.turn} ${x.now.x} ${x.now.y + .72 * x.t.size * PT})` : null;
     const e = x.now.points ? make('path', { d: 'M' + x.now.points.map(p => p.join(' ')).join('L') + (line ? '' : 'Z'), fill: 'none', 'stroke-width': near(12), stroke: 'transparent', 'pointer-events': x.t.kind === 'area' ? 'all' : 'stroke', cursor: 'move' }, hits)
-      : make('rect', { class: 'hit' + (x === chosen ? ' chosen' : ''), x: cx - w / 2 - m, y: cy - h / 2 - m, width: w + 2 * m, height: h + 2 * m, transform: turn }, hits);
+      : make('rect', { class: 'hit' + (x === chosen ? ' chosen' : ''), 'stroke-width': near(1.5), x: cx - w / 2 - m, y: cy - h / 2 - m, width: w + 2 * m, height: h + 2 * m, transform: turn }, hits);
     e.dataset.id = x.id; e.dataset.part = 'all';
     e.setAttribute('aria-label', x.now.text || x.t.pane);
   }
   for (const x of things) {
     if (x.now.off) continue;
-    const s = near(x === chosen ? 7 : 5), ends = x.t.kind === 'words' ? (x.now.end ? [x.now.end] : []) : x === chosen && x.now.points && x.now.points.length <= 80 ? x.now.points : [];
-    ends.forEach((p, i) => { const e = make('rect', { class: 'grip', x: p[0] - s, y: p[1] - s, width: 2 * s, height: 2 * s, 'fill-opacity': x === chosen ? 1 : .55 }, hits); e.dataset.id = x.id; e.dataset.part = i; });
+    const s = near(x === chosen ? 7 : finger ? 3 : 5), ends = x.t.kind === 'words' ? (x.now.end ? [x.now.end] : []) : x === chosen && x.now.points && x.now.points.length <= 80 ? x.now.points : [];
+    ends.forEach((p, i) => { const e = make('rect', { class: 'grip', 'stroke-width': near(1.5), x: p[0] - s, y: p[1] - s, width: 2 * s, height: 2 * s, 'fill-opacity': x === chosen ? 1 : .55 }, hits); e.dataset.id = x.id; e.dataset.part = i;
+      if (!finger || x !== chosen) return;                                             /* a finger hides what it touches: the ring stands beside the end */
+      const q = ring(x, i);
+      make('path', { class: 'stem', 'stroke-width': near(2), d: `M${p[0]} ${p[1]}L${q[0]} ${q[1]}` }, hits);
+      const c = make('circle', { class: 'ring', cx: q[0], cy: q[1], r: near(20), 'stroke-width': near(3) }, hits); c.dataset.id = x.id; c.dataset.part = i; });
   }
 }
+function ring(x, i) {                                        /* below the end; above it where the words or the edge are in the way */
+  const p = x.t.kind === 'words' ? x.now.end : x.now.points[i], far = 52 / scale, low = (p[1] + far) * scale + top_ > desk.clientHeight - 24;
+  const r = x.t.kind === 'words' ? rim(x) : null, on = q => r && q > r[1] - 22 / scale && q < r[3] + 22 / scale && p[0] > r[0] - 22 / scale && p[0] < r[2] + 22 / scale;
+  return [p[0], low || on(p[1] + far) ? p[1] - far : p[1] + far];
+}
 function view() { svg.style.transform = `translate(${left}px,${top_}px) scale(${scale})`; grips(); }
+let whole = true;                                            /* whether all of the page is shown */
 function fit() {
+  whole = true;
   const w = desk.clientWidth, h = desk.clientHeight, m = 18;
   scale = Math.min((w - 2 * m) / D.size[0], (h - 2 * m) / D.size[1]); left = (w - scale * D.size[0]) / 2; top_ = (h - scale * D.size[1]) / 2; view();
 }
 svg.setAttribute('width', D.size[0]); svg.setAttribute('height', D.size[1]);
+function show(x) {                                           /* words and the end of their line, large enough to read */
+  if (!finger) return;
+  const r = rim(x), e = x.now.end, em = (x.t.size || 8) * PT, w = desk.clientWidth, h = desk.clientHeight;
+  const a = [Math.min(r[0], e ? e[0] : r[0]), Math.min(r[1], e ? e[1] : r[1]), Math.max(r[2], e ? e[0] : r[2]), Math.max(r[3], e ? e[1] : r[3])];
+  const k = Math.max(Math.min((w - 100) / (a[2] - a[0]), (h - 130) / (a[3] - a[1]), 20 / em), scale);
+  const inside = k === scale && a[0] * k + left > 8 && a[2] * k + left < w - 8 && a[1] * k + top_ > 8 && a[3] * k + top_ < h - 60;
+  if (inside) return;
+  scale = k; whole = false;
+  left = (a[2] - a[0]) * k < w - 20 ? w / 2 - (a[0] + a[2]) / 2 * k : w / 2 - (r[0] + r[2]) / 2 * k;
+  top_ = h / 2 - 20 - (a[1] + a[3]) / 2 * k; view();
+}
 const at = e => { const r = desk.getBoundingClientRect(); return [(e.clientX - r.left - left) / scale, (e.clientY - r.top - top_) / scale]; };
 
 /* ---- changes ---- */
@@ -206,11 +267,12 @@ function one() {
   const o = $('one'), x = chosen;
   o.replaceChildren();
   const add = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; o.append(e); return e; };
-  if (!x || x.now.off) { add('b', 'Nothing is chosen'); add('p', 'Click words on the page.'); return; }
+  if (!x || x.now.off) { add('b', finger ? 'Nothing is chosen yet.' : 'Nothing is chosen'); add('p', 'Click words on the page.'); return; }
   if (x.now.text != null) {
-    add('b', x.first ? 'These words' : 'New words');
+    if (innerWidth > 800) add('b', x.first ? 'These words' : 'New words');
     const t = add('textarea'); t.id = 'words'; t.rows = 3; t.value = x.now.text; t.setAttribute('aria-label', 'The words');
     let begun = false;
+    t.onfocus = () => setTimeout(() => show(x), 350);
     t.oninput = () => { if (!begun) { keep(); begun = true; } x.now.text = t.value; const same = x.first && t.value === x.first.text;
       x.now.ring = same ? x.first.ring : false; x.now.open = same ? x.first.open : false; draw(x); grips(); told(); save(); };
   } else { add('b', name(x)); add('p', x.now.points ? 'Drag it, or one of its points.' : 'Drag it to another place.'); }
@@ -228,34 +290,98 @@ function move(x, part, was, dx, dy) {
 }
 
 /* ---- the mouse, a finger, the keys ---- */
-let hold = null;
+let hold = null, touches = new Map(), pinch = null;
+function apart(p, r) { return Math.hypot(Math.max(r[0] - p[0], 0, p[0] - r[2]), Math.max(r[1] - p[1], 0, p[1] - r[3])) * scale; }
+function along(p, q, closed) {                               /* how far a place is from a line, in dots of the window */
+  let most = Infinity;
+  for (let i = 0; i + 1 < q.length + (closed ? 1 : 0); i++) {
+    const a = q[i], b = q[(i + 1) % q.length], x = b[0] - a[0], y = b[1] - a[1], s = Math.min(Math.max(((p[0] - a[0]) * x + (p[1] - a[1]) * y) / Math.max(x * x + y * y, 1e-9), 0), 1);
+    most = Math.min(most, Math.hypot(p[0] - a[0] - s * x, p[1] - a[1] - s * y) * scale);
+  }
+  return most;
+}
+function nearest(p) {                                        /* what a finger means: the nearest thing, within its own width */
+  let best = null, least = 24;
+  for (const x of things) {
+    if (x.now.off) continue;
+    let d = x.now.points ? along(p, x.now.points, x.t.kind === 'area' || x.t.closed) + 2 : apart(p, rim(x)) + (x.t.kind === 'block' ? 3 : 0);
+    if (x.now.end) d = Math.min(d, Math.hypot(p[0] - x.now.end[0], p[1] - x.now.end[1]) * scale + 1);
+    if (d < least) { least = d; best = x; }
+  }
+  return best;
+}
+function grasped(p) {                                        /* the part of the chosen thing that a finger takes hold of */
+  const x = chosen;
+  if (!x || x.now.off) return null;
+  const ends = x.t.kind === 'words' ? (x.now.end ? [x.now.end] : []) : x.now.points && x.now.points.length <= 80 ? x.now.points : [];
+  let best = null, least = 30;
+  ends.forEach((q, i) => { const r = ring(x, i), d = Math.min(Math.hypot(p[0] - r[0], p[1] - r[1]), Math.hypot(p[0] - q[0], p[1] - q[1]) + 6 / scale) * scale; if (d < least) { least = d; best = i; } });
+  if (best !== null) return best;
+  return (x.now.points ? along(p, x.now.points, x.t.kind === 'area' || x.t.closed) : apart(p, rim(x))) < 24 ? 'all' : null;
+}
 desk.addEventListener('pointerdown', e => {
   if (e.button) return;
-  const hit = e.target.closest('[data-id]');
+  const soft = e.pointerType === 'touch' || e.pointerType === 'pen';
+  if (soft !== finger) { finger = soft; hows(); grips(); one(); }
+  if (document.activeElement && document.activeElement !== desk) document.activeElement.blur();
   desk.setPointerCapture(e.pointerId);
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touches.size === 2) {                                  /* a second finger: whatever the first one began is taken back */
+    if (hold && hold.begun) { hold.x.now = hold.was; past.pop(); draw(hold.x); grips(); }
+    hold = null;
+    const [a, b] = [...touches.values()];
+    pinch = { far: Math.hypot(a[0] - b[0], a[1] - b[1]), mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], scale, left, top: top_ };
+    return;
+  }
+  if (touches.size > 2) return;
+  if (document.body.classList.contains('sheet') && innerWidth <= 800) { document.body.classList.remove('sheet'); resized(); }
+  const away_ = { pan: [e.clientX - left, e.clientY - top_], from: [e.clientX, e.clientY], soft };
+  if (soft) {                                                /* a finger moves only what was tapped before; else it moves the page */
+    const part = grasped(at(e));
+    hold = part === null ? away_ : { x: chosen, part, from: at(e), was: structuredClone(chosen.now), begun: false, soft };
+    return;
+  }
+  const hit = e.target.closest('[data-id]');
   if (hit) { const x = things[hit.dataset.id]; hold = { x, part: hit.dataset.part, from: at(e), was: structuredClone(x.now), begun: false }; choose(x); }
-  else { hold = { pan: [e.clientX - left, e.clientY - top_], from: [e.clientX, e.clientY] }; desk.classList.add('pan'); }
+  else { hold = away_; desk.classList.add('pan'); }
 });
 desk.addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && touches.size === 2) {
+    const [a, b] = [...touches.values()], r = desk.getBoundingClientRect(), k = Math.min(Math.max(pinch.scale * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(pinch.far, 1), .2), 60);
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    left = mid[0] - r.left - (pinch.mid[0] - r.left - pinch.left) * k / pinch.scale; top_ = mid[1] - r.top - (pinch.mid[1] - r.top - pinch.top) * k / pinch.scale;
+    scale = k; whole = false; view(); return;
+  }
   if (!hold) return;
-  if (hold.pan) { left = e.clientX - hold.pan[0]; top_ = e.clientY - hold.pan[1]; view(); return; }
+  const slack = hold.soft ? 8 : 3;
+  if (hold.pan) {
+    if (!hold.begun && Math.hypot(e.clientX - hold.from[0], e.clientY - hold.from[1]) < slack) return;
+    hold.begun = true; whole = false; left = e.clientX - hold.pan[0]; top_ = e.clientY - hold.pan[1]; view(); return;
+  }
   const p = at(e), dx = p[0] - hold.from[0], dy = p[1] - hold.from[1];
-  if (!hold.begun && Math.hypot(dx, dy) * scale < 3) return;                                  /* a click is no move */
+  if (!hold.begun && Math.hypot(dx, dy) * scale < slack) return;                              /* a click is no move */
   if (!hold.begun) { hold.begun = true; keep(); }
   move(hold.x, hold.part, hold.was, dx, dy); draw(hold.x); grips();
 });
 const drop = e => {
+  touches.delete(e.pointerId);
+  if (pinch) { if (!touches.size) pinch = null; return; }
   if (!hold) return;
-  desk.classList.remove('pan');
-  if (hold.pan && Math.hypot(e.clientX - hold.from[0], e.clientY - hold.from[1]) < 3) choose(null);
-  if (hold.begun) changed(); else if (hold.x && hold.x.now.text != null) setTimeout(() => { const t = $('words'); if (t) { t.focus(); t.select(); } }, 0);
+  const h = hold;
   hold = null;
+  desk.classList.remove('pan');
+  if (e.type === 'pointercancel') { if (h.x && h.begun) { h.x.now = h.was; past.pop(); draw(h.x); grips(); } return; }
+  if (h.begun) { if (h.x) changed(); return; }
+  if (h.soft) { const x = nearest(at(e)); choose(x); if (x) show(x); return; }
+  if (h.pan) choose(null);
+  else if (h.x.now.text != null) setTimeout(() => { const t = $('words'); if (t) { t.focus(); t.select(); } }, 0);
 };
 desk.addEventListener('pointerup', drop); desk.addEventListener('pointercancel', drop);
 desk.addEventListener('wheel', e => {
   e.preventDefault();
   const r = desk.getBoundingClientRect(), k = Math.min(Math.max(scale * Math.exp(-e.deltaY / 500), .2), 60) / scale, x = e.clientX - r.left, y = e.clientY - r.top;
-  left = x - (x - left) * k; top_ = y - (y - top_) * k; scale *= k; view();
+  left = x - (x - left) * k; top_ = y - (y - top_) * k; scale *= k; whole = false; view();
 }, { passive: false });
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.target.id !== 'words') { e.preventDefault(); undo(); return; }
@@ -274,6 +400,7 @@ function undo() {
   changed();
 }
 $('undo').onclick = undo;
+$('whole').onclick = fit;
 $('add').onclick = () => {
   keep();
   const r = desk.getBoundingClientRect(), c = [(r.width / 2 - left) / scale, (r.height / 2 - top_) / scale];
@@ -281,13 +408,18 @@ $('add').onclick = () => {
   const x = { id: things.length, t: { pane: 'words ' + ++made, kind: 'words', size: 11, face: 'page-serif', rgb: D.ink, align: 'left', turn: 0, strength: 1 }, first: null,
     now: { text: 'new words', x: Math.min(Math.max(c[0], 2), D.size[0] - 30), y: Math.min(Math.max(c[1], 2), D.size[1] - 8), end: null, ring: false, open: false, off: false }, drawn: null };
   things.push(x); chosen = x; changed();
+  show(x);
   const t = $('words'); t.focus(); t.select();
 };
 $('copy').onclick = () => {
-  const t = $('text'); t.focus(); t.select();
+  document.body.classList.add('sheet');                      /* the text is shown as well: a browser may say that it copied, and not have done so */
+  const t = $('text'); t.focus({ preventScroll: true }); t.select(); t.setSelectionRange(0, t.value.length);
   let done = false;
   try { done = document.execCommand('copy'); } catch (e) { done = false; }
-  $('after').textContent = done ? 'Copied. Paste it to whoever keeps this page.' : 'Press Ctrl+C now: the text is marked. Then paste it to whoever keeps this page.';
+  $('after').textContent = done ? 'Copied. Paste it to whoever keeps this page.' + (finger ? ' If nothing comes: hold a finger on the text above, Select all, Copy.' : '')
+    : finger ? 'This browser does not copy by a button. Hold a finger on the text above, Select all, Copy. Then paste it to whoever keeps this page.'
+    : 'Press Ctrl+C now: the text is marked. Then paste it to whoever keeps this page.';
+  resized();
 };
 
 /* ---- it is still there when the file is opened again ---- */
@@ -297,8 +429,14 @@ try {
   const kept = JSON.parse(localStorage.getItem(KEY) || '[]');
   kept.forEach(([t, now], i) => { if (t) things.push({ id: things.length, t, first: null, now, drawn: null }); else if (things[i]) things[i].now = now; });
 } catch (e) { /* then it begins as it was written */ }
-addEventListener('resize', fit);
-fit(); changed();
+function resized() {                                         /* the keys of a telephone cover half of it: the rest is what there is */
+  const v = window.visualViewport;
+  if (v && finger) { $('all').style.height = v.height + 'px'; $('all').style.transform = v.offsetTop ? `translateY(${v.offsetTop}px)` : ''; }
+  if (whole) fit(); else if (chosen && !chosen.now.off) { view(); show(chosen); } else view();
+}
+addEventListener('resize', resized);
+if (window.visualViewport) { visualViewport.addEventListener('resize', resized); visualViewport.addEventListener('scroll', resized); }
+fit(); changed(); resized();
 document.fonts.ready.then(changed);
 </script>
 </body>

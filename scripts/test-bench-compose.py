@@ -765,13 +765,41 @@ class Browser:
 
     def press(self, what):
         """A button, by what stands on it."""
-        self.click(self.js(f"(() => {{ const r = [...document.querySelectorAll('button')].find(b => b.textContent === {json.dumps(what)}).getBoundingClientRect();"
-                           " return [r.left + r.width / 2, r.top + r.height / 2]; })()"), window=True)
+        self.click(self.button(what)[:2], window=True)
 
     def key(self, key, held=0):
         for kind in ('keyDown', 'keyUp'):
             self.say('Input.dispatchKeyEvent', type=kind, key=key, code=key, modifiers=held,
                      windowsVirtualKeyCode={'Delete': 46, 'Escape': 27, 'ArrowRight': 39, 'z': 90}[key])
+
+    def telephone(self, wide=390, high=844):
+        """From now on the window is a telephone's, and what touches it is a finger."""
+        import time
+        self.say('Emulation.setDeviceMetricsOverride', width=wide, height=high, deviceScaleFactor=3, mobile=True)
+        self.say('Emulation.setTouchEmulationEnabled', enabled=True, maxTouchPoints=5)
+        self.say('Page.reload')
+        time.sleep(.5)
+        while self.js("document.readyState + (typeof things)") != 'completeobject':
+            time.sleep(.05)
+
+    def fingers(self, *paths, steps=6):
+        """Each path is where one finger begins and ends, in the window. One that stays is a tap."""
+        a = np.array(paths, float)
+        many = steps if (a[:, 0] != a[:, 1]).any() else 0
+        for i in range(many + 1):
+            now = a[:, 0] + (a[:, 1] - a[:, 0]) * i / max(many, 1)
+            self.say('Input.dispatchTouchEvent', type='touchMove' if i else 'touchStart',
+                     touchPoints=[{'x': float(x), 'y': float(y), 'id': n} for n, (x, y) in enumerate(now)])
+        self.say('Input.dispatchTouchEvent', type='touchEnd', touchPoints=[])
+        self.js('new Promise(f => setTimeout(f, 30))')
+
+    def tap(self, *at):
+        self.fingers((at, at))
+
+    def button(self, what):
+        """Where a button is and how large: middle x, y, width, height."""
+        return self.js(f"(() => {{ const r = [...document.querySelectorAll('button')].find(b => b.textContent === {json.dumps(what)}).getBoundingClientRect();"
+                       " return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; })()")
 
     def close(self):
         with contextlib.suppress(Exception):
@@ -900,6 +928,67 @@ class ByHand(Hands):
         self.assertEqual(self.told(c)[0]['words 1'].text, 'from above')
         bar = next(m for m in c._lay()[0] if m.pane == 'bar' and isinstance(m, M.mk.Line))
         np.testing.assert_allclose(bar.points[0], (x - 12, y + 2), atol=.08)
+
+    def test_a_telephone(self):
+        """The same three changes with fingers on 390 x 844 points; none of them needs a mouse, a hover or a permission."""
+        c = self.code()
+        b = self.opened(c)
+        b.telephone(844, 390)                                                           # on its side: nothing lies on anything else
+        b.tap(*b.seen(*self.ends(c)['suture']))
+        parts = b.js("['how', 'one', 'more', 'list', 'send'].map(n => { const r = $(n).getBoundingClientRect(); return [r.top, r.bottom, $(n).scrollHeight - $(n).clientHeight]; })")
+        self.assertTrue(all(q[0] >= p[1] - .5 for p, q in zip(parts, parts[1:])) and parts[2][1] < 390 and not any(p[2] for p in parts), parts)
+        b.telephone()
+        self.assertEqual(b.js('[finger, innerWidth]'), [True, 390])
+        self.assertIn('Tap a word on the page.', b.js("$('how').textContent"))
+        self.assertTrue(b.js("(() => { const r = $('how').getBoundingClientRect(); return r.top >= 0 && r.bottom < 140 && document.documentElement.scrollHeight <= innerHeight; })()"))
+        words, ends = {n: m.at for n, m in self.told(c)[0].items()}, self.ends(c)
+
+        def middle(name):
+            return b.js(f"(() => {{ const r = rim(things.find(x => x.t.pane === {json.dumps(name)})); return [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]; }})()")
+        x, y = b.seen(*middle('shield'))
+        b.fingers(((x, y), (x - 40, y + 40)))                                           # not chosen yet: a finger moves the page only
+        self.assertEqual(b.js("$('text').value"), '')
+        b.tap(*b.button('Whole page')[:2])
+        b.tap(*(np.add(b.seen(*middle('shield')), (3, 9))))                             # a finger is not exact
+        self.assertEqual(b.js('chosen.t.pane'), 'shield')
+        self.assertGreater(b.js("chosen.t.size * PT * scale"), 11)                      # and now the words can be read
+        self.assertGreaterEqual(b.js("2 * document.querySelector('.ring').getAttribute('r') * scale"), 40)
+        k, at = b.js('scale'), b.seen(*b.js('ring(chosen, 0)'))
+        self.assertGreater(np.hypot(*np.subtract(at, b.seen(*ends['shield']))), 40)     # beside the end, which no finger hides
+        b.fingers((at, np.add(at, (30, 40))))
+        at = b.seen(*middle('shield'))
+        b.fingers((at, np.add(at, (-10, 50))))
+        b.tap(*b.seen(*middle('suture')))
+        self.assertEqual(b.js('chosen.t.pane'), 'suture')
+        b.js("$('words').focus(); $('words').select()")
+        b.say('Emulation.setDeviceMetricsOverride', width=390, height=480, deviceScaleFactor=3, mobile=True)       # its keys come up
+        b.js('new Promise(f => setTimeout(f, 500))')
+        self.assertTrue(b.js("(() => { const r = $('words').getBoundingClientRect(), q = document.querySelector('.chosen').getBoundingClientRect(), d = desk.getBoundingClientRect();"
+                             " return r.bottom <= innerHeight && q.top >= d.top && q.bottom <= d.bottom; })()"))
+        b.say('Input.insertText', text='Naht')
+        b.say('Emulation.setDeviceMetricsOverride', width=390, height=844, deviceScaleFactor=3, mobile=True)
+        b.js("document.activeElement.blur(); new Promise(f => setTimeout(f, 100))")
+        b.tap(*b.button('Whole page')[:2])
+        b.tap(*b.seen(*ends['tibia']))                                                  # by the end of its line
+        self.assertEqual(b.js('chosen.t.pane'), 'tibia')
+        for name in ('Take away', 'Whole page', 'New words', 'Undo', 'Copy my changes'):
+            self.assertGreaterEqual(min(b.button(name)[2:]), 44, name)
+        b.tap(*b.button('Take away')[:2])
+        before = b.js('scale')
+        b.fingers(((150, 300), (100, 300)), ((250, 300), (300, 300)))                   # two fingers
+        self.assertAlmostEqual(b.js('scale') / before, 2, delta=.05)
+        b.js("document.execCommand = () => false")                                      # a browser that refuses to copy
+        b.tap(*b.button('Copy my changes')[:2])
+        self.assertIn('Hold a finger on the text above', b.js("$('after').textContent"))
+        self.assertTrue(b.js("(() => { const t = $('text'), r = t.getBoundingClientRect(); return r.height > 60 && r.bottom < innerHeight && t.selectionEnd === t.value.length"
+                             " && getComputedStyle(t).userSelect === 'text'; })()"))
+        quiet(c.read, b.js("$('text').value"))
+        now, told = self.ends(c), self.told(c)[0]
+        np.testing.assert_allclose(now['shield'], ends['shield'] + np.divide((30, 40), k), atol=.1)
+        np.testing.assert_allclose(np.subtract(told['shield'].at, words['shield']), np.divide((-10, 50), k), atol=.1)
+        self.assertEqual((told['suture'].text, 'tibia' in told), ('Naht', False))
+        by_hand = c.picture(100)
+        self.assertTrue(np.array_equal(self.code().picture(100), by_hand))
 
     def test_a_text_that_was_changed_on_the_way(self):
         c = self.code()

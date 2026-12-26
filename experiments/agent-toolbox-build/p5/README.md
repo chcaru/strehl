@@ -94,9 +94,17 @@ that was changed on the way, a text that was cut off, or the text of another pag
 the file stays as it was. Round quotes and the marks of a chat that quotes are taken. A pointer's
 end travels as the master's x, y, so it stays right when the code has moved the picture meanwhile.
 
+On a telephone the same file is laid out for a finger. A tap chooses the nearest word and makes it
+large enough to read; only what was tapped can then be dragged, any other movement moves the page.
+The end of a pointer has a ring beside it, because a finger hides what it touches. If the browser
+refuses to copy, the text stands there to be marked by hand.
+
+![Three states on a telephone: the page, a word that was tapped, the text that comes back](by-hand-telephone.jpg)
+
 Not there yet: a hand cannot move or resize a picture on this page, change a size or a colour, or
-move a mask. `c.hand` can do the first two. Tried with a scripted mouse in Edge alone. **A person
-who has never seen it is still owed**; the pass line asks for one.
+move a mask. `c.hand` can do the first two. Tried with a scripted mouse and scripted fingers in Edge
+alone, at the size of a telephone and not on one. **A person who has never seen it is still owed**;
+the pass line asks for one.
 
 ## Memory
 
