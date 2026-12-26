@@ -131,5 +131,5 @@ let ready=0;Promise.all([load(SPARKS),load(BITS)]).then(([a,b])=>{gl.pixelStorei
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
  gl.uniform1i(u.sparks,0);gl.uniform1i(u.bits,1);fit();newWay(1);
  if(Q.has('still')){age=9;feel=1;walk=+(Q.get('walk')||0);plain=Q.has('plain')?1:0;draw();ready=1;return}
- ready=1;requestAnimationFrame(t=>{last=t;loop(t)})}).catch(()=>say('the pictures in this page could not be read'));
+ age=1.6;draw();ready=1;requestAnimationFrame(t=>{last=t;loop(t)})}).catch(()=>say('the pictures in this page could not be read'));
 </script></body></html>

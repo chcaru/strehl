@@ -127,7 +127,7 @@ let W=0,H=0,first=0,scale=1,slow=0;
 function draw(){const d=min(devicePixelRatio||1,3)*scale,w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(w!=W||h!=H){W=cv.width=w;H=cv.height=h;gl.viewport(0,0,W,H)}
  const px=view.w/W;gl.uniform2f(U.size,W,H);gl.uniform2f(U.mid,view.x,view.y);gl.uniform1f(U.px,px);gl.uniform1f(U.light,light);gl.uniform1f(U.dim,+(Q.get('dim')||.05));gl.uniform1f(U.spot,SPOT);gl.uniform1f(U.on,Q.has('blank')?0:sqrt(on));
  gl.uniform1f(U.net,clamp((K.facet/px-4)/8,0,1)*(Q.has('net')?+Q.get('net'):1));gl.uniform3fv(U.dir,pad(e=>e.dir));gl.drawArrays(gl.TRIANGLES,0,3)}
-let last=0;function loop(now){requestAnimationFrame(loop);const dt=min(.05,(now-last)/1000||.016);if(now-last>26&&last){if(++slow>40&&scale>.5){scale*=.8;slow=0}}else slow=max(0,slow-.5);last=now;step(dt);cv.style.opacity=ease(clock/1.1);draw()}
+let last=0;function loop(now){requestAnimationFrame(loop);const dt=min(.05,(now-last)/1000||.016);if(now-last>26&&last){if(++slow>40&&scale>.5){scale*=.8;slow=0}}else slow=max(0,slow-.5);last=now;step(dt);draw()}
 
 // The finger: one is looked at, two come closer, and so does the wheel.
 let finger=null;const T=new Map();let pinch=null;

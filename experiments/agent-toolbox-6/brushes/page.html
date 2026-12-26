@@ -58,7 +58,7 @@ const SHAPES={hook:turnTo(.62,t=>1.2+.35*t+2.7*late(t,.5,1.05)),        // as a 
  lash:turnTo(.7,t=>2.5-1.5*late(t,-.2,.5)+2.4*late(t,.42,1.1))};
 const TURNS=['comma','lash','hook','flick'];
 
-let pen=new Track(),old=null,D=null,auto=null,back=null,idle=0,turn=0,light=0,dirty=1,view={z:1,x:0,y:0},went=0;
+let pen=new Track(),old=null,D=null,auto=null,back=null,idle=0,turn=0,light=1,dirty=1,view={z:1,x:0,y:0},went=0;
 function begin(){old=pen.S?pen:null;if(old)old.cut=old.u;pen=new Track();pen.o=old?old.o:0;pen.cut0=pen.o;back=null;auto=null;dirty=1}
 function letGo(){back={t:0,T:1.1+1.25*min(pen.S,LONG),u:pen.u,o:pen.o}}
 function lay(name){pen.lean=.85;const f=SHAPES[name];for(let i=1;i<=400;i++){const p=f(i/400),q=f(0);pen.add(p[0]-q[0],p[1]-q[1])}pen.o=1}
