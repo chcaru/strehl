@@ -1,0 +1,16 @@
+top 1.5 to 3 clips, 0.00 px out of place: rim {'today': '0.510', 'round 1': '0.053', 'own clip': '0.047', 'colour': '0.047'} | colour by direction [0.047] | made glints over 0.08: 8 %
+top 1.5 to 3 clips, 0.25 px out of place: rim {'today': '0.509', 'round 1': '0.053', 'own clip': '0.087', 'colour': '0.066'} | colour by direction [0.066, 0.066, 0.066, 0.066] | made glints over 0.08: 12 %
+top 1.5 to 3 clips, 0.50 px out of place: rim {'today': '0.515', 'round 1': '0.053', 'own clip': '0.152', 'colour': '0.061'} | colour by direction [0.063, 0.062, 0.06, 0.06] | made glints over 0.08: 10 %
+top 1.5 to 3 clips, 0.75 px out of place: rim {'today': '0.525', 'round 1': '0.053', 'own clip': '0.211', 'colour': '0.062'} | colour by direction [0.061, 0.062, 0.062, 0.064] | made glints over 0.08: 12 %
+top 1.5 to 3 clips, 1.00 px out of place: rim {'today': '0.540', 'round 1': '0.055', 'own clip': '0.251', 'colour': '0.079'} | colour by direction [0.074, 0.082, 0.076, 0.085] | made glints over 0.08: 38 %
+top 3 to 6 clips, 0.00 px out of place: rim {'today': '0.506', 'round 1': '0.072', 'own clip': '0.071', 'colour': '0.070'} | colour by direction [0.07] | made glints over 0.08: 21 %
+top 3 to 6 clips, 0.25 px out of place: rim {'today': '0.508', 'round 1': '0.072', 'own clip': '0.110', 'colour': '0.083'} | colour by direction [0.082, 0.082, 0.083, 0.084] | made glints over 0.08: 29 %
+top 3 to 6 clips, 0.50 px out of place: rim {'today': '0.514', 'round 1': '0.072', 'own clip': '0.185', 'colour': '0.078'} | colour by direction [0.077, 0.078, 0.077, 0.078] | made glints over 0.08: 25 %
+top 3 to 6 clips, 0.75 px out of place: rim {'today': '0.524', 'round 1': '0.073', 'own clip': '0.268', 'colour': '0.091'} | colour by direction [0.086, 0.081, 0.094, 0.101] | made glints over 0.08: 46 %
+top 3 to 6 clips, 1.00 px out of place: rim {'today': '0.542', 'round 1': '0.076', 'own clip': '0.349', 'colour': '0.147'} | colour by direction [0.133, 0.127, 0.156, 0.169] | made glints over 0.08: 85 %
+top 4 to 12 clips, 0.00 px out of place: rim {'today': '0.505', 'round 1': '0.085', 'own clip': '0.087', 'colour': '0.085'} | colour by direction [0.085] | made glints over 0.08: 42 %
+top 4 to 12 clips, 0.25 px out of place: rim {'today': '0.506', 'round 1': '0.085', 'own clip': '0.122', 'colour': '0.094'} | colour by direction [0.096, 0.093, 0.093, 0.092] | made glints over 0.08: 48 %
+top 4 to 12 clips, 0.50 px out of place: rim {'today': '0.513', 'round 1': '0.086', 'own clip': '0.201', 'colour': '0.091'} | colour by direction [0.09, 0.09, 0.092, 0.09] | made glints over 0.08: 43 %
+top 4 to 12 clips, 0.75 px out of place: rim {'today': '0.525', 'round 1': '0.088', 'own clip': '0.296', 'colour': '0.114'} | colour by direction [0.102, 0.1, 0.127, 0.127] | made glints over 0.08: 68 %
+top 4 to 12 clips, 1.00 px out of place: rim {'today': '0.541', 'round 1': '0.090', 'own clip': '0.407', 'colour': '0.201'} | colour by direction [0.159, 0.181, 0.234, 0.229] | made glints over 0.08: 99 %
+peak 1.48

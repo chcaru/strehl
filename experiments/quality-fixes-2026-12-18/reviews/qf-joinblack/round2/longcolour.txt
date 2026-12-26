@@ -1,0 +1,8 @@
+sites within 8 px of bright light: 211157
+   R long against colour, both with the rule: over 5 % at 4.08 %, over 10 % at 0.91 %, over 25 % at 0.018 %; today against colour over 25 % at 57.86 %
+   G long against colour, both with the rule: over 5 % at 0.01 %, over 10 % at 0.00 %, over 25 % at 0.000 %; today against colour over 25 % at 61.56 %
+   B long against colour, both with the rule: over 5 % at 15.99 %, over 10 % at 8.34 %, over 25 % at 1.837 %; today against colour over 25 % at 36.21 %
+   today         fine colour noise by green near bright light: red 0.1050 blue 0.1816 (rms, log), over 0.1: red 17.53 % blue 30.15 %
+   long + rule   fine colour noise by green near bright light: red 0.0951 blue 0.1607 (rms, log), over 0.1: red 24.25 % blue 41.27 %
+   colour + rule fine colour noise by green near bright light: red 0.0921 blue 0.1462 (rms, log), over 0.1: red 22.91 % blue 38.93 %
+peak 1.82
