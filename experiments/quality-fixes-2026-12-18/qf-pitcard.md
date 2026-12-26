@@ -500,7 +500,7 @@ has a double, smeared glint too, and that mends as well (`qf-pitcard/glint-limit
 light that the merge does not hold.
 
 - No glint lies over 1.25 of the brightest shot, in any arm. This is a weak test: the layer is a mean
-  of shots and could hardly pass it.
+  of shots and could hardly fail it.
 - So every place was asked that the limit of 3 changes: 42 of 8 px or more, 0.75 % of the px. Against
   the sharp shot there **31 are nearer than in the cure, 11 even, none farther**. Against the chosen
   recipe 27 are nearer, 15 even, none farther. The cure at the old limit is farther than the chosen
@@ -508,10 +508,10 @@ light that the merge does not hold.
   sharp shot is chosen by fine detail, and the layer weighs shots by it too, so the test leans a
   little to the layer; the eye agrees.
 
-**Not known.** 164 of the whole cure's 703 refused samples lie outside these folds, and so do four of
-the eight glints (2991,3499, 2181,3221, 2756,1855, 4275,5312). The case the limit was built against
-was not met here: where it is right to refuse is not measured. Beetle and dragonfly were not asked
-with a limit of 3.
+**Not known.** 164 of the whole cure's 703 refused samples lie outside this window, and four of the
+eight glints outside its folds (2991,3499, 2181,3221, 2756,1855, 4275,5312). The case the limit was
+built against was not met here: where it is right to refuse is not measured. Beetle and dragonfly were
+not asked with a limit of 3.
 
 **The proposal for the scarab changes**: the cure WITH `STREHL_GLINT_LAYER_CONSERVE=3`, in place of
 "not until mended". It wants one whole render first, looked at by the same counts, at the four other
