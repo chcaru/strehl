@@ -1754,9 +1754,8 @@ pub struct GroupMeasurement {
     pub check: GroupCheck,
     /// `None` when the offsets do not cover the lattice (no witness is run).
     pub witness: Option<WitnessSummary>,
-    /// Member 1's margins around its active area: left, top, right, bottom.
-    /// The buffer's own, or up to the first line without light that a shifted
-    /// shot reads ([`lit_margins`]).
+    /// Member 1's buffer margins around its active area: left, top, right,
+    /// bottom.
     pub margins: [usize; 4],
     /// Whether members 2-4 have member 1's black and white levels.
     pub levels_agree: bool,
@@ -2222,7 +2221,13 @@ fn finish_measurement(
             local_tiles: w.tile_local_px.iter().filter(|v| v.is_finite()).count(),
         }
     });
-    let margins = lit_margins(frames, &c);
+    let a = first.active;
+    let margins = [
+        a.x,
+        a.y,
+        first.stride - a.x - a.width,
+        first.buffer_height - a.y - a.height,
+    ];
     let levels_agree = frames[1..].iter().all(|f| f.levels == first.levels);
     (
         GroupMeasurement {
@@ -2233,57 +2238,6 @@ fn finish_measurement(
         },
         witness,
     )
-}
-
-/// Member 1's room round its active area: left, top, right, bottom. A line of
-/// photosites that a shifted shot reads ends the room where it holds no light
-/// in one of the shots: a decoder pads its buffer with noughts, and a file
-/// written by a program may too, while a line that the sensor read has noise
-/// above the black level somewhere, however dark the scene. Only the lines
-/// that the shots reach are looked at, so with light there the numbers are
-/// the buffer's own, and a group whose shots do not make a pattern is not
-/// looked at: nothing assembles it at these offsets.
-fn lit_margins(frames: [&strehl_raw::Frame; 4], c: &GroupCheck) -> [usize; 4] {
-    let first = frames[0];
-    let a = first.active;
-    let room = [
-        a.x,
-        a.y,
-        first.stride - a.x - a.width,
-        first.buffer_height - a.y - a.height,
-    ];
-    if !c.parities {
-        return room;
-    }
-    // The `d`-th line outside the picture on this side, from 1.
-    let dark = |f: &strehl_raw::Frame, side: usize, d: usize| {
-        let a = f.active;
-        let (rows, columns) = (a.y..a.y + a.height, a.x..a.x + a.width);
-        let no_light = |y: usize, x: usize| {
-            let v = f.data.get(y * f.stride + x);
-            v.is_some_and(|v| f32::from(*v) <= f.levels.black)
-        };
-        match side {
-            0 => rows.clone().all(|y| no_light(y, a.x - d)),
-            1 => columns.clone().all(|x| no_light(a.y - d, x)),
-            2 => rows.clone().all(|y| no_light(y, columns.end - 1 + d)),
-            _ => columns.clone().all(|x| no_light(rows.end - 1 + d, x)),
-        }
-    };
-    let reach = |side: usize| {
-        let far = c.offsets.iter().map(|&(x, y)| match side {
-            0 => -x,
-            1 => -y,
-            2 => x,
-            _ => y,
-        });
-        far.max().unwrap_or(0).max(0) as usize
-    };
-    std::array::from_fn(|side| {
-        (1..=reach(side).min(room[side]))
-            .find(|&d| frames.iter().any(|f| dark(f, side, d)))
-            .map_or(room[side], |d| d - 1)
-    })
 }
 
 /// p99 of the finite tile values (`NaN` when there are none).
@@ -2486,10 +2440,6 @@ fn demotion_in(
             "offsets unmeasurable (too little scene structure)".into(),
             false,
         ))
-    } else if margins.iter().any(|m| *m < reach) {
-        // Before the light and the witness: both read those photosites too,
-        // and would call it motion and ask for the same shots again.
-        Some(("shifted photosites leave the sensor buffer".into(), false))
     } else if let Some(g) = light_change(c).filter(|_| gain_term) {
         Some((
             format!(
@@ -2523,6 +2473,8 @@ fn demotion_in(
         // it), so the same disagreement gets the same verdict at any
         // exposure.
         Some((local_reason(local), true))
+    } else if margins.iter().any(|m| *m < reach) {
+        Some(("shifted photosites leave the sensor buffer".into(), false))
     } else if !m.levels_agree {
         Some(("members disagree in black or white level".into(), true))
     } else {
@@ -5039,68 +4991,6 @@ pub(crate) mod tests {
                 .unwrap()
                 .contains("leave the sensor buffer")
         );
-    }
-
-    /// The room round the picture is counted in light. With noughts, or the
-    /// bare black level, from the picture's edge on, the shots leave the
-    /// light, and no retake mends that; before, the witness called it motion.
-    /// One lit line is enough for a shift of one, and a dark line on a side
-    /// that no shot reads is nothing: then the measurement is the one made
-    /// with light everywhere, bit for bit.
-    #[test]
-    fn a_border_without_light_is_no_room() {
-        let noise = synthetic_noise();
-        let r = ResidualMode::Compensate;
-        // `lit`: the lines that keep their light: left, top, right, bottom.
-        let with_border = |shifts, lit: [usize; 4], value: u16| {
-            let mut frames = synthetic_group(shifts, [1.0, 1.004, 0.997, 1.0]);
-            for f in &mut frames {
-                let a = f.active;
-                let (x0, x1) = (a.x - lit[0], a.x + a.width + lit[2]);
-                let (y0, y1) = (a.y - lit[1], a.y + a.height + lit[3]);
-                for (i, v) in f.data.iter_mut().enumerate() {
-                    let (x, y) = (i % f.stride, i / f.stride);
-                    if !(x0..x1).contains(&x) || !(y0..y1).contains(&y) {
-                        *v = value;
-                    }
-                }
-            }
-            measure([&frames[0], &frames[1], &frames[2], &frames[3]], &noise)
-        };
-        let right_down = [(0, 0), (1, 0), (1, 1), (0, 1)];
-        let left_up = [(0, 0), (-1, 0), (-1, -1), (0, -1)];
-        let whole = [8, 6, 8, 6];
-        for (shifts, unread, gone) in [
-            (right_down, [0, 0, 1, 1], [8, 6, 0, 0]),
-            (left_up, [1, 1, 0, 0], [0, 0, 8, 6]),
-        ] {
-            let good = with_border(shifts, whole, 0);
-            assert_eq!((good.margins, judge(&good, r)), (whole, None));
-            for value in [0, 512] {
-                let dark = with_border(shifts, [0; 4], value);
-                let said = judge(&dark, r).unwrap_or_default();
-                assert!(said.contains("leave the sensor"), "{shifts:?}: {said}");
-                assert!(!retake_helps(&dark, r), "the same shots would fail again");
-                assert_eq!(dark.margins, gone, "{shifts:?}");
-                let one = with_border(shifts, [1; 4], value);
-                assert_eq!((one.margins, judge(&one, r)), (whole, None));
-                let other = with_border(shifts, unread, value);
-                assert_eq!((other.margins, judge(&other, r)), (whole, None));
-            }
-        }
-        // A scene without light is no border without light: its lines have noise.
-        let mut night = synthetic_group(right_down, [1.0, 1.004, 0.997, 1.0]);
-        for f in &mut night {
-            for (i, v) in f.data.iter_mut().enumerate() {
-                *v = 511 + ((i % f.stride + i / f.stride) % 3) as u16;
-            }
-        }
-        let shifts = GroupCheck {
-            offsets: right_down,
-            ..with_border(right_down, whole, 0).check
-        };
-        let [a, b, c, d] = &night;
-        assert_eq!(lit_margins([a, b, c, d], &shifts), whole);
     }
 
     /// A retake is suggested only for a fault of the exposures, never for a
