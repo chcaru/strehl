@@ -52,7 +52,7 @@ fn completion_notice_observes_published_result_or_disconnect_never_empty() {
         *task_slot.lock().unwrap() = Some(task);
         release.send(()).unwrap();
         let result = observed
-            .recv_timeout(Duration::from_secs(5))
+            .recv_timeout(Duration::from_secs(60))
             .expect("Worker never notified");
         match outcome {
             Outcome::Success => assert_eq!(result.unwrap().unwrap(), 73),

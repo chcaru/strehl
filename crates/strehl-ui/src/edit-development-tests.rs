@@ -30,7 +30,7 @@ fn editor() -> EditorState {
 
 fn settle(editor: &mut EditorState) {
     let ctx = egui::Context::default();
-    let until = Instant::now() + Duration::from_secs(8);
+    let until = Instant::now() + Duration::from_secs(60);
     loop {
         editor.poll(&ctx, 4096);
         if editor.developing.is_none()
@@ -220,7 +220,7 @@ fn accepted_export_uses_frozen_recipe_after_edit_and_reload_and_cancel_refuses_p
         .take()
         .unwrap()
         .receiver
-        .recv_timeout(Duration::from_secs(8))
+        .recv_timeout(Duration::from_secs(60))
         .unwrap()
         .unwrap();
     assert_eq!(

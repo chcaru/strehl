@@ -8,6 +8,7 @@ busy, and 400 MB in STREHL_TEST_TMP.
 """
 import contextlib
 import hashlib
+import importlib
 import inspect
 import io
 import json
@@ -344,6 +345,23 @@ class Pages(unittest.TestCase):
             self.assertNotIn(name + ' ', H.screen())
             self.assertIn(f'from bench.{file} import {name}', H._history_page(name))
             self.assertLessEqual(max(map(len, H._history_page(name).splitlines())), 120)
+
+    def test_the_first_screen_is_the_same_in_every_session(self):
+        """It had 45 lines in a new process and 48 once a layer, an offer or a look had loaded the history."""
+        import pkgutil
+        every = [m.name for m in pkgutil.iter_modules(bench.__path__) if m.name != '__main__']
+        load = ('import sys, importlib; sys.path.insert(0, "scripts"); import bench; H = importlib.import_module("bench.help"); '
+                'first = H.screen(); [importlib.import_module("bench." + n) for n in %r]; '
+                'sys.exit(first != H.screen() or len(first.splitlines()) > 45)' % every)
+        for on in ('off', 'on'):
+            env = {**os.environ, 'STREHL_EDIT_HISTORY': on, 'PYTHONIOENCODING': 'utf-8'}
+            self.assertEqual(subprocess.run([sys.executable, '-c', load], cwd=H.ROOT, env=env).returncode, 0, on)
+        # And in this very process, whatever the tests before this one have loaded.
+        before = H.screen()
+        for name in every:
+            importlib.import_module('bench.' + name)
+        self.assertEqual(H.screen(), before)
+        self.assertLessEqual(len(before.splitlines()), 45)
 
     def test_the_search_finds_and_says_when_it_does_not(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \

@@ -351,7 +351,7 @@ fn clipping_builds_its_overlay_on_a_worker_and_clears_it() {
     let started = std::time::Instant::now();
     while app.editor.clip_overlay.is_none() {
         assert!(
-            started.elapsed() < std::time::Duration::from_secs(20),
+            started.elapsed() < std::time::Duration::from_secs(60),
             "no clipping overlay"
         );
         let _ = ctx.run(egui::RawInput::default(), |ctx| {

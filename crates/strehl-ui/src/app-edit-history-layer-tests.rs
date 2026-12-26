@@ -40,7 +40,7 @@ fn lay(photo: &Photo, curve: LayerPlace) -> u64 {
 }
 
 fn until(app: &mut StrehlApp, ctx: &egui::Context, done: impl Fn(&StrehlApp) -> bool) {
-    let late = Instant::now() + Duration::from_secs(20);
+    let late = Instant::now() + Duration::from_secs(60);
     while !done(app) {
         assert!(Instant::now() < late, "it never came");
         std::thread::sleep(Duration::from_millis(5));

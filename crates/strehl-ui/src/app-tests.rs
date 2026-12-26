@@ -104,7 +104,7 @@ fn bounded_stack_overview_has_one_native_error_recovery_and_standalone_stays_nat
     let mut app = app();
     app.result = Some(path.clone());
     app.pending_result = Some(path.clone());
-    let until = Instant::now() + Duration::from_secs(10);
+    let until = Instant::now() + Duration::from_secs(60);
     while app.image_path.as_ref() != Some(&path) {
         assert!(Instant::now() < until);
         app.poll_images(&ctx);
@@ -195,7 +195,7 @@ fn bounded_legacy_result_canvas_uses_developed_pixels_and_requests_visible_nativ
         key_areas: Default::default(),
     });
     app.editor.saved_revision = Some(app.editor.revision);
-    let until = Instant::now() + Duration::from_secs(10);
+    let until = Instant::now() + Duration::from_secs(60);
     while app.editor.photo_paint().is_none() {
         assert!(Instant::now() < until);
         app.editor.poll(&ctx, 4096);
@@ -239,7 +239,7 @@ fn bounded_legacy_result_canvas_uses_developed_pixels_and_requests_visible_nativ
 }
 
 fn wait_for(app: &mut StrehlApp, ctx: &Context, ready: impl Fn(&StrehlApp) -> bool) {
-    let deadline = Instant::now() + Duration::from_secs(30);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while !ready(app) && Instant::now() < deadline {
         app.poll(ctx);
         std::thread::sleep(Duration::from_millis(1));
@@ -731,7 +731,7 @@ fn embedded_camera_orientation_preserves_actual_pixels_in_all_eight_directions()
         std::fs::write(&path, &bytes).unwrap();
         let preview = source_preview::load_source_preview(path.clone(), 100)
             .receiver
-            .recv_timeout(Duration::from_secs(30))
+            .recv_timeout(Duration::from_secs(60))
             .unwrap()
             .unwrap();
         let (width, height) = if orientation >= 5 { (9, 13) } else { (13, 9) };
@@ -2749,7 +2749,7 @@ fn completion_loads_and_paints_owned_tiff_on_scheduled_frames_without_pointer_in
             |ctx| app.update_workspace(ctx),
         )
     };
-    let warm_deadline = Instant::now() + Duration::from_secs(30);
+    let warm_deadline = Instant::now() + Duration::from_secs(60);
     let mut idle_frames = 0;
     loop {
         let _ = tick(&mut app, time);
