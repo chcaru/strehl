@@ -1,0 +1,29 @@
+answers = "A page with a dark plate of dust: light on any crumb of it shows the whole animal, and so does every broken piece."
+also = ["hologram", "dust", "speckle", "shards", "laser", "plate", "break"]
+kind = "study"
+shows = "A finger lays a coin of light on dark dust and the whole beetle stands above it; struck, the plate breaks into whole beetles."
+leaves_as = "a page, one HTML file for a finger or a mouse; with film.py also a film of 22 s"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+unsure = "Speed on a real phone is not measured. No number was set by hand for the second animal. film.py needs playwright, Edge and ffmpeg."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the green scarab"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+
+[cost]
+memory = "0.6 GB"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
