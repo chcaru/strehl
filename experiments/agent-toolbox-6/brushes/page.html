@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><title>One stroke, nine hundred brushes</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+p{position:absolute;left:18px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
+ font:400 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.24em}
+#hint{bottom:calc(38px + env(safe-area-inset-bottom));opacity:0;transition:opacity 1.4s}
+#mark{bottom:calc(16px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.18em;opacity:.34}
+</style></head><body><canvas id="c"></canvas><p id="hint">Draw one stroke. Let go.</p>
+<p id="mark">/*MARK*/</p>
+<script>
+"use strict";
+const K=/*CONFIG*/null, PICTURE="/*PICTURE*/", SKIN="/*SKIN*/", SHEETS=["/*SHEETS*/"];
+// K: w,h one layer; n layers, side*side of them on each sheet; gain of the light; power of the sum.
+// Lengths are in widths of the window, from its middle. A stroke runs through all layers once, from its first point to its last.
+const Q=new URLSearchParams(location.search), {min,max,hypot,sin,cos,exp,sqrt,tanh,ceil,round,PI}=Math, clamp=(v,a,b)=>min(b,max(a,v));
+const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)}, softer=u=>{u=clamp(u,0,1);return u*u*u*(u*(6*u-15)+10)};
+const LONG=1.25, REACH=.44, MOST=512;      // the longest stroke, how far a stroke may go from its glint, most samples
+
+// A track: where the pen has been, with the way it has gone.
+class Track{constructor(){this.x=[0];this.y=[0];this.s=[0];this.u=1;this.o=0;this.lean=0;this.mx=this.my=0}
+ get S(){return this.s[this.s.length-1]}
+ add(x,y){const n=this.s.length-1,d=hypot(x-this.x[n],y-this.y[n]);if(d<.0015)return;this.x.push(x);this.y.push(y);this.s.push(this.s[n]+d)}
+ get span(){return min(this.S,LONG)*this.u}
+ put(out,n,jit){ // adds the n places of the pen, evenly along the last LONG of the way, drawn back by u
+  const b=this.S*this.u,a=max(0,this.S-LONG)*this.u;let i=0;const s=this.s;this.mx=this.my=0;if(s.length<2)return;
+  let ax=0,ay=0;for(let k=a>0?-1:0;k<n;k++){const w=k<0?a:a+(b-a)*(k+jit)/n;while(i<s.length-2&&s[i+1]<w)i++;
+   const f=clamp((w-s[i])/(s[i+1]-s[i]),0,1),x=this.x[i]+(this.x[i+1]-this.x[i])*f,y=this.y[i]+(this.y[i+1]-this.y[i])*f,r=hypot(x,y),q=r>1e-6?REACH*tanh(r/REACH)/r:1;
+   if(k<0){ax=.85*x*q;ay=.85*y*q;continue} // a stroke past its longest lets go of its first points, but not of its glint
+   const X=x*q-ax,Y=y*q-ay;out[4*k]+=X;out[4*k+1]+=Y;this.mx+=X/n;this.my+=Y/n}}}
+
+// The strokes it makes by itself, 0..1.
+const turnTo=(L,f)=>{const X=[0],Y=[0],N=300;for(let i=0;i<N;i++){const a=f((i+.5)/N);X.push(X[i]+cos(a)*L/N);Y.push(Y[i]+sin(a)*L/N)}return t=>{const v=clamp(t,0,1)*N,i=min(N-1,v|0);return[X[i]+(X[i+1]-X[i])*(v-i),Y[i]+(Y[i+1]-Y[i])*(v-i)]}};
+const SHAPES={spiral:t=>{const a=7.5*t-.6,r=.024+.117*t;return[r*cos(a)-.024*cos(.6),r*sin(a)+.024*sin(.6)]},
+ wave:t=>[.06*sin(7.2*t),.3*t],
+ fern:turnTo(.86,t=>{const v=2*t-1;return -.5+5.2*v*Math.abs(v)}),
+ ring:t=>[.105*(cos(2*PI*t+2.4)-cos(2.4)),.105*(sin(2*PI*t+2.4)-sin(2.4))]};
+const TURNS=['fern','wave','spiral','ring'];
+
+let pen=new Track(),old=null,D=null,auto=null,back=null,idle=0,turn=0,light=0,dirty=1,view={z:1,x:0,y:0},went=0;
+function begin(){old=pen.S?pen:null;if(old)old.cut=old.u;pen=new Track();pen.o=old?old.o:0;pen.cut0=pen.o;back=null;auto=null;dirty=1}
+function letGo(){back={t:0,T:1.1+1.25*min(pen.S,LONG),u:pen.u,o:pen.o}}
+function lay(name){pen.lean=.85;const f=SHAPES[name];for(let i=1;i<=400;i++){const p=f(i/400),q=f(0);pen.add(p[0]-q[0],p[1]-q[1])}pen.o=1}
+function tick(dt){
+ if(light<1){light=min(1,light+dt/.7);dirty=1}
+ if(old){old.u=max(0,old.u-dt/.4*old.cut);dirty=1;if(!old.u)old=null}
+ if(D){idle=0;const k=1-exp(-dt/.045);D.x+=(D.tx-D.x)*k;D.y+=(D.ty-D.y)*k;const n=pen.S;pen.add(D.x,D.y);if(pen.S>n)dirty=1;if(pen.o<1){pen.o=min(1,pen.o+dt/.8);dirty=1}return}
+ if(auto){auto.t+=dt;const f=SHAPES[auto.f],v=auto.t/auto.T,e=softer(.5*v+.5*smooth(v)),a=f(0),p=f(e);pen.add(p[0]-a[0],p[1]-a[1]);pen.o=min(1,pen.o+dt/1.6);dirty=1;if(v>=1){auto=null;back={t:-1.3,T:3.4,u:1,o:1}}return}
+ if(back){back.t+=dt;if(back.t>0){const e=softer(back.t/back.T);pen.u=back.u*(1-e);pen.o=back.o*(1-smooth(e*1.02));dirty=1;if(back.t>=back.T){pen=new Track();back=null;idle=0;if(!went){went=1;hint(1);setTimeout(()=>hint(0),5000)}}}return}
+ idle+=dt;if(idle>(view.z>1.02?20:3)){if(view.z>1.02||view.x||view.y){view.z=max(1,view.z*exp(-dt*1.2));const m=exp(-dt*2.4);view.x*=m;view.y*=m;if(view.z<=1.001){view={z:1,x:0,y:0}}dirty=1;return}
+  begin();pen.lean=.85;auto={f:TURNS[turn++%TURNS.length],t:0,T:5.2};dirty=1}}
+
+const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('still')});
+const say=s=>{document.getElementById('mark').textContent=s;console.error(s)};
+if(!gl)say('this page needs WebGL 2');
+let half=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');gl.getExtension('OES_texture_half_float_linear');
+const VS=`#version 300 es
+void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}`;
+// The light: each sample is one moment of the exposure, the pen at xy and the lens at layer z. Thin bright light wins over haze.
+const FS=`#version 300 es
+precision highp float;precision highp int;precision highp sampler3D;precision highp sampler2D;
+uniform sampler3D vol;uniform sampler2D way,skin;uniform vec3 fr;uniform vec2 size;uniform float tall,open,weigh;uniform int n;out vec4 o;
+void main(){vec2 c=(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-.5*size)*fr.z+fr.xy;vec3 s=vec3(0);
+ for(int i=0;i<n;i++){vec4 w=texelFetch(way,ivec2(i,0),0);vec2 u=c-w.xy;u=vec2(u.x+.5,u.y*tall+.5);
+  if(u.x<=0.||u.y<=0.||u.x>=1.||u.y>=1.)continue;float z=w.z;if(open<1.)z=mix(textureLod(skin,u,0.).r,z,open);
+  vec3 e=textureLod(vol,vec3(u,z*${((K.n-1)/K.n).toFixed(6)}+${(.5/K.n).toFixed(6)}),0.).rgb;e*=e;e*=e;s+=w.w*e*e;}
+ o=vec4(sqrt(sqrt(s/float(n))),weigh);}`;
+const OUT=`#version 300 es
+precision highp float;precision highp sampler2D;uniform sampler2D sum,pic;uniform vec3 fr;uniform vec2 size;uniform float tall,rest,gain,light;out vec4 o;
+void main(){vec2 g=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y);vec2 u=(g-.5*size)*fr.z+fr.xy;u=vec2(u.x+.5,u.y*tall+.5);
+ vec3 a=gain*texture(sum,gl_FragCoord.xy/size).rgb;a*=sqrt(a);float m=dot(a,vec3(.33));a=a*.55+.02*m*m;a=a/(1.+a)*(1.+a*.14);vec3 b=u.x<=0.||u.y<=0.||u.x>=1.||u.y>=1.?vec3(0):texture(pic,u).rgb;
+ vec3 l=clamp(mix(a,b,rest)*light,0.,1.);l=mix(12.92*l,1.055*pow(l,vec3(1./2.4))-.055,step(.0031308,l));
+ float d=fract(52.9829189*fract(dot(g,vec2(.06711056,.00583715))))-.5;o=vec4(l+d/255.*step(.004,l)*(1.-rest),1);}`;
+function program(f){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))say(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))say(gl.getProgramInfoLog(p));return new Proxy({p},{get:(o,k)=>k in o?o[k]:o[k]=gl.getUniformLocation(p,k)})}
+const P1=program(FS),P2=program(OUT);gl.bindVertexArray(gl.createVertexArray());
+const tex=(unit,kind,near)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(kind,t);const f=near?gl.NEAREST:gl.LINEAR;gl.texParameteri(kind,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(kind,gl.TEXTURE_MAG_FILTER,f);
+ for(const w of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])if(kind==gl.TEXTURE_3D||w!=gl.TEXTURE_WRAP_R)gl.texParameteri(kind,w,gl.CLAMP_TO_EDGE);return t};
+const vol=tex(0,gl.TEXTURE_3D),way=tex(1,gl.TEXTURE_2D,1),skin=tex(2,gl.TEXTURE_2D),pic=tex(3,gl.TEXTURE_2D),sum=tex(4,gl.TEXTURE_2D),fb=gl.createFramebuffer();
+gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.activeTexture(gl.TEXTURE1);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,MOST,1);
+let W=0,H=0,w=0,h=0,fine=Q.has('fine')?+Q.get('fine'):1.15,most=Q.has('n')?+Q.get('n'):176,still=0,ready=0,odd=false;
+const home=()=>{const a=cv.clientWidth,b=cv.clientHeight*K.w/K.h,lo=min(a,b),hi=max(a,b);return Math.pow(lo,.6)*Math.pow(hi,.4)}; // width of the window on the glass
+const wide=()=>home()*view.z;
+function resize(){const d=min(devicePixelRatio||1,3),m=min(1,sqrt(4.2e6/(cv.clientWidth*cv.clientHeight*d*d))),a=max(1,round(cv.clientWidth*d*m)),b=max(1,round(cv.clientHeight*d*m));
+ if(a!=W||b!=H){W=cv.width=a;H=cv.height=b;dirty=1}
+ const k=min(1,fine*K.w/(wide()*W/cv.clientWidth)*sqrt(view.z)),p=max(1,round(W*k)),q=max(1,round(H*k));
+ if(p!=w||q!=h){w=p;h=q;still=0;gl.activeTexture(gl.TEXTURE4);gl.texImage2D(gl.TEXTURE_2D,0,half?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,half?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,sum,0);
+  if(half&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE){half=null;w=0;resize()}}}
+const row=new Float32Array(4*MOST);
+function draw(){resize();if(dirty)still=0;dirty=0;if(still>=32)return false;
+ const L=pen.span+(old?old.span:0),o=max(pen.o,old?old.o*old.u:0),rest=(1-smooth(L/.09))*(1-smooth(o/.45)),open=1-(1-smooth(L/.4))*(1-.8*smooth(o));
+ const pw=wide()*W/cv.clientWidth;let lx=0,ly=0;
+ if(rest<1){const n=clamp(ceil(L*K.w/1.15),28,most),jit=still?(.5+still*.618034)%1:(odd=!odd)?.27:.77;
+  row.fill(0,0,4*n);pen.put(row,n,jit);if(old)old.put(row,n,jit);for(let k=0;k<n;k++){const t=(k+jit)/n;row[4*k+2]=t;row[4*k+3]=smooth(min(t,1-t)/.16)**2}
+  lx=pen.mx*pen.lean+(old?old.mx*old.lean:0);ly=pen.my*pen.lean+(old?old.my*old.lean:0); // by itself the eye goes along with the stroke
+  gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,n,1,gl.RGBA,gl.FLOAT,row,0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);gl.useProgram(P1.p);if(still){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}
+  gl.uniform1i(P1.vol,0);gl.uniform1i(P1.way,1);gl.uniform1i(P1.skin,2);gl.uniform3f(P1.fr,view.x+lx,view.y+ly,W/w/pw);gl.uniform2f(P1.size,w,h);gl.uniform1f(P1.tall,K.w/K.h);
+  gl.uniform1f(P1.open,open);gl.uniform1i(P1.n,n);gl.uniform1f(P1.weigh,1/(still+1));gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);still++}else still=99;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.useProgram(P2.p);gl.uniform1i(P2.sum,4);gl.uniform1i(P2.pic,3);gl.uniform3f(P2.fr,view.x+lx,view.y+ly,1/pw);gl.uniform2f(P2.size,W,H);
+ gl.uniform1f(P2.tall,K.w/K.h);gl.uniform1f(P2.rest,rest);gl.uniform1f(P2.gain,K.gain);gl.uniform1f(P2.light,smooth(light));gl.drawArrays(gl.TRIANGLES,0,3);return true}
+
+// Fewer samples, then fewer pixels, on a slow machine; back again on a quick one.
+let last=0,slow=0,quick=0;
+function loop(now){requestAnimationFrame(loop);if(!ready)return;const dt=min(.1,(now-last)/1000||.016);last=now;tick(dt);const moving=dirty;draw();
+ if(moving&&still<3){if(dt>.024){slow+=dt>.06?4:1;quick=0}else{quick++;slow=max(0,slow-.25)}
+  if(slow>8){slow=0;if(most>90)most=round(most*.82);else if(fine>.75)fine*=.88}if(quick>240&&most<420){quick=0;most=round(most*1.15)}}}
+function hint(on){document.getElementById('hint').style.opacity=on?.8:0}
+
+// The finger. One draws, two come closer.
+const F=new Map();let pinch=null;
+const at=(x,y)=>[(x-cv.clientWidth/2)/wide(),(y-cv.clientHeight/2)/wide()];
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!ready||e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){ }F.set(e.pointerId,[e.clientX,e.clientY]);
+ if(F.size==1){begin();hint(0);went=1;light=max(light,.999);const p=at(e.clientX,e.clientY);D={x0:p[0],y0:p[1],x:0,y:0,tx:0,ty:0}}
+ else if(F.size==2){up();const [a,b]=[...F.values()];pinch={d:hypot(a[0]-b[0],a[1]-b[1]),m:at((a[0]+b[0])/2,(a[1]+b[1])/2),v:{...view}}}});
+cv.addEventListener('pointermove',e=>{if(!F.has(e.pointerId))return;F.set(e.pointerId,[e.clientX,e.clientY]);
+ if(D){const p=at(e.clientX,e.clientY);D.tx=p[0]-D.x0;D.ty=p[1]-D.y0}
+ else if(pinch&&F.size==2){const [a,b]=[...F.values()],v=pinch.v,z=clamp(v.z*hypot(a[0]-b[0],a[1]-b[1])/pinch.d,1,5);view.z=z;const p=at((a[0]+b[0])/2,(a[1]+b[1])/2);
+  hold(v.x+pinch.m[0]-p[0],v.y+pinch.m[1]-p[1])}});
+function hold(x,y){view.x=clamp(x,-.5,.5);view.y=clamp(y,-.5*K.h/K.w,.5*K.h/K.w);dirty=1;idle=0}
+function up(){if(!D)return;D=null;letGo()}
+for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{F.delete(e.pointerId);if(!F.size)pinch=null;up()});
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=at(e.clientX,e.clientY),x=view.x+p[0],y=view.y+p[1];view.z=clamp(view.z*exp(-e.deltaY*.0015),1,5);const q=at(e.clientX,e.clientY);hold(x-q[0],y-q[1])},{passive:false});
+for(const n of ['contextmenu','gesturestart','touchmove','dblclick'])addEventListener(n,e=>e.preventDefault(),{passive:false});
+addEventListener('resize',()=>dirty=1);cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),300));
+
+const load=src=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=src});
+(async()=>{const T=Q.has('time')?performance.now():0;
+ const z=Uint8Array.from(atob(SKIN),c=>c.charCodeAt(0));gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,64,64,0,gl.RED,gl.UNSIGNED_BYTE,z);
+ const first=load(PICTURE).then(m=>{gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,m);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)});
+ gl.activeTexture(gl.TEXTURE0);let a=K.w,b=K.h,big=gl.getParameter(gl.MAX_3D_TEXTURE_SIZE);while(max(a,b)>big){a>>=1;b>>=1}
+ while(gl.getError());gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,a,b,K.n,0,gl.RGBA,gl.UNSIGNED_BYTE,null);if(gl.getError()){a>>=1;b>>=1;gl.texImage3D(gl.TEXTURE_3D,0,gl.RGBA8,a,b,K.n,0,gl.RGBA,gl.UNSIGNED_BYTE,null)} // half the size where memory is short
+ const t=document.createElement('canvas');t.width=a;t.height=b;const x=t.getContext('2d',{alpha:false,willReadFrequently:true}),m=K.side*K.side; // one layer at a time, so that no phone has to hold a large canvas
+ for(let i=0;i<SHEETS.length;i++){const s=await load(SHEETS[i]);SHEETS[i]='';for(let j=0;j<m;j++){x.drawImage(s,(j%K.side)*K.w,Math.floor(j/K.side)*K.h,K.w,K.h,0,0,a,b);gl.activeTexture(gl.TEXTURE0);gl.texSubImage3D(gl.TEXTURE_3D,0,0,0,i*m+j,a,b,1,gl.RGBA,gl.UNSIGNED_BYTE,t)}}
+ await first;if(T)console.error('LOADED '+round(performance.now()-T)+' ms');
+ if(Q.has('still')){test();return}
+ begin();lay('spiral');back={t:-1.5,T:3,u:1,o:1};ready=1;last=performance.now();requestAnimationFrame(loop)})().catch(e=>say('the pictures did not load '+e));
+
+// Test hooks, never used by a visitor: ?still&do=fern&u=1, ?still&at=7.5 (seconds of the page by itself), ?still&draws=32.
+function test(){light=1;if(Q.has('do')){lay(Q.get('do'));pen.u=+(Q.get('u')||1);pen.o=+(Q.get('o')||pen.u)}
+ if(Q.has('at')){begin();lay('spiral');light=0;back={t:-1.5,T:3,u:1,o:1};for(let i=0;i<+Q.get('at')*60;i++)tick(1/60)}
+ if(Q.has('zoom')){view.z=+Q.get('zoom')}for(let i=0;i<+(Q.get('draws')||32);i++)draw();console.error('DREW '+[W,H,w,h,most].join(' ')+' error '+gl.getError());document.title='done'}
+</script></body></html>
