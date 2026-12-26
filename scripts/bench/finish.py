@@ -81,7 +81,7 @@ class Finish:
 def _lying(w, light):
     """Upright light of the place, or of all that was kept, as the engine takes it: site planes over the window. What
     lies round the place is the whole render's merge."""
-    light = np.asarray(light, np.float32)
+    light = np.asarray(light.light if hasattr(light, '_source') else light, np.float32)     # or what fold or replay gave
     sites, all_of_it = w.about['sites'], w._rect[2:][::-1 if w.turn % 2 == 0 else 1]
     if len(sites) != 12:
         raise ValueError('light= needs a stack of four shots a plane: this one is of single shots')
@@ -128,7 +128,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         w (a window): what `window` gave.
         recipe (engine switches, {name: value}): as in `fold`, and also those of the glint layer and of the
             restoration's own filter. One of these two that is not named stands as the window was filled under.
-        light (a merge of your own): finished in place of the engine's, such as replay(w, vote=...).light. In sensor
+        light (a merge of your own): finished in place of the engine's: what fold or replay gave, or an array. In sensor
             steps, the shape of w's place, or of w.wide's. Round a place it is the whole render's merge. Then the
             recipe takes only switches that act after the merge.
         on ('card' or 'processor'): where the merge and the restoration's filter are worked out.

@@ -162,6 +162,24 @@ class SomePlanesByTheEngine(unittest.TestCase):
         least, most = (f([w.planes[w.numbers.index(n)] for n in few.numbers], 0) for f in (np.min, np.max))
         self.assertTrue(((few.light >= least) & (few.light <= most)).all())
 
+    def test_a_finished_place_of_some_planes_names_them_on_a_sheet(self):
+        m = bench.made_stack()
+        w = bench.window(m.stack, at=m.places['mirror'], size=300, store=m.store)
+        few = bench.fold(w, planes=range(3, 8))
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as temp, contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.dict(os.environ, {'BENCH_STORE': temp}):
+            bench.stack('made')
+            a, b = bench.finish(w, light=few), bench.finish(w, light=few.light)
+            self.assertTrue(np.array_equal(a.light, b.light))
+            s = bench.sheet(Path(temp) / 's.png', {'today': bench.finish(w), 'five': a, 'the same': b,
+                                                   'a shot': bench.finish(w, {'STREHL_GLINT_LAYER': 'off'}, light=w.planes[5])},
+                            [('The mirror', m.places['mirror'])])
+            self.assertTrue(np.array_equal(*(s.cuts['The mirror', 'as it is'][k] for k in ('five', 'the same'))))
+        foot = {line.split(': ')[0]: line for line in s.said}
+        for name, says in (('today', "made from the window's own merge."), ('five', 'made from a merge of planes 3 to 7 alone, 5 of the 16'),
+                           ('the same', 'handed in without a source.'), ('a shot', 'without a source, STREHL_GLINT_LAYER=off.')):
+            self.assertIn(says, foot[name])
+
 
 SIDE, PLANES, SHARP = 240, 26, 12
 VARIANCE = lambda light: 1.8 + .4 * np.maximum(light, 0)
@@ -821,6 +839,10 @@ class Sheets(unittest.TestCase):
                                     ({'STREHL_A': '1'}, None, 'STREHL_B=as the engine has it'), (None, merge, 'a merge of planes 3 to 7 alone'),
                                     ({'STREHL_GLINT_LAYER': 'off'}, self.a, 'light that was handed in without a source, STREHL_GLINT_LAYER=off')):
             self.assertIn(says, finish._made_from(w, recipe, light))
+        given = bench.Folded()
+        given.light, given.numbers, given._of = self.a, [3, 4], 16
+        with self.assertRaisesRegex(ValueError, 'four shots'):      # it is taken as light, and only this window is not
+            finish._lying(mock.Mock(about={'sites': []}, _rect=[0, 0, 9, 9], turn=0), given)
         columns = self.stubbed([(900, 900), (900, 900)], at=(0, 0, 900, 900))
         for what, source in zip(columns.values(), ('light that was handed in without a source', 'the window\'s own merge, STREHL_A=C:' + '/somebody/a.txt')):
             what._made_from = source

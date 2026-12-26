@@ -28,10 +28,12 @@ darker exposure shows that light, so it did move. But a plain picture is white t
 and "4.5 % moved" sounds like something to see. The count stays, and the part of it whose three
 colours lie over the sensor's white before and after is now told apart.
 
-**Two faults of the bench that came up on the way.** Both have a test that failed before.
+**Three faults of the bench that came up on the way.** Each has a test that failed before.
 
 - From the processor `fold` always asked the engine for the winner, and the engine refuses that beside
   `STREHL_PYRAMID_PITS=two-reads`, a rule that only the processor has. So no `fold` could run it.
+- `finish(w, light=...)` refused what `fold` had given and took its bare array alone, so a finished place
+  could never say from which planes it was made. It takes both now.
 - A function of an agent with a generator or a function inside gave a `TypeError` in `look` and
   `develop`.
 
@@ -209,7 +211,7 @@ older program's fold to the bit.
 ## Run it again
 
 ```
-python scripts/test-bench-gaps.py                # 60 tests; without BENCH_PROGRAM two are skipped
+python scripts/test-bench-gaps.py                # 61 tests; without BENCH_PROGRAM three are skipped
 python scripts/test-help.py Pages                # every page against the code, and the searches
 ```
 
