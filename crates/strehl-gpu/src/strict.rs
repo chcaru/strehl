@@ -242,4 +242,13 @@ pub const ENTRY_POINTS: &[&str] = &[
     "rel_join",
     "rel_resolve",
     "one_exposure",
+    "pit_seen",
+    "pit_put",
+    "pit_misfit",
+    "pit_key",
+    "pit_up_h",
+    "pit_up_v",
+    "pit_judge",
+    "pit_take",
+    "pit_number",
 ];

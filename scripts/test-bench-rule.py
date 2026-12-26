@@ -150,7 +150,7 @@ class Rules(unittest.TestCase):
                 (lambda: bench.fold(self.w, fields=fields), 'only a rule reads that'),
                 (lambda: bench.fold(self.w, placebo=3), 'only a rule reads that'),
                 (lambda: bench.fold(self.w, {'STREHL_PYRAMID_PITS': 'two-reads', **HAZE}, rule=EMPTY),
-                 'where a rule cannot')):
+                 'a rule was never tried beside it')):
             with self.assertRaisesRegex(ValueError, says) as caught:
                 call()
             self.assertNotIn(self.temp.name, str(caught.exception))

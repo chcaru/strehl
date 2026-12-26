@@ -1,0 +1,21 @@
+ground at 256,1664: 5320 px changed, 13 places of 8 px or more; dark ground 2366434 px, gains over 2 DN at 0; brighter 3929 px, darker 1391
+  ghosts 0 (must fail: 0 of 13) | brighter than the sharp plane 0, than the plane the surroundings choose 0 | by the sharp plane: nearer 8, even 5, farther 0; by the surroundings: nearer 8, even 5, farther 0; must fail: nearer 1, even 2, farther 10
+   2539,2059 17 px: rms ratio 1.06 by plane 99, 1.08 by plane 98 of the surroundings; light at 2 120, at 3 122, planes 118 and 100, brightest 604
+   2006,4062 91 px: rms ratio 0.92 by plane 124, 1.06 by plane 121 of the surroundings; light at 2 867, at 3 858, planes 768 and 965, brightest 4380
+   2659,2223 190 px: rms ratio 1.06 by plane 107, 1.06 by plane 107 of the surroundings; light at 2 525, at 3 545, planes 519 and 519, brightest 4857
+   2667,2120 14 px: rms ratio 1.05 by plane 104, 1.05 by plane 104 of the surroundings; light at 2 141, at 3 141, planes 114 and 114, brightest 1481
+   2476,3749 33 px: rms ratio 0.94 by plane 134, 0.94 by plane 136 of the surroundings; light at 2 916, at 3 882, planes 481 and 469, brightest 8040
+   2431,3271 216 px: rms ratio 0.86 by plane 132, 0.86 by plane 132 of the surroundings; light at 2 3408, at 3 3482, planes 3463 and 3463, brightest 4701
+   2307,2806 13 px: rms ratio 0.83 by plane 124, 0.86 by plane 122 of the surroundings; light at 2 201, at 3 194, planes 187 and 166, brightest 3053
+   2293,3669 251 px: rms ratio 0.81 by plane 132, 0.81 by plane 132 of the surroundings; light at 2 2834, at 3 2902, planes 3097 and 3097, brightest 5895
+   2105,3026 321 px: rms ratio 0.72 by plane 120, 0.72 by plane 122 of the surroundings; light at 2 3626, at 3 4438, planes 4333 and 4322, brightest 8399
+   2396,2884 743 px: rms ratio 0.37 by plane 129, 0.70 by plane 126 of the surroundings; light at 2 1845, at 3 2652, planes 2620 and 2582, brightest 5243
+   2183,3224 773 px: rms ratio 0.13 by plane 126, 0.33 by plane 124 of the surroundings; light at 2 1365, at 3 2889, planes 2854 and 2847, brightest 6544
+   2153,3779 608 px: rms ratio 0.23 by plane 129, 0.27 by plane 130 of the surroundings; light at 2 1471, at 3 3624, planes 3592 and 3563, brightest 7648
+dragonfly at 1536,1576: 1662 px changed, 2 places of 8 px or more; dark ground 0 px, gains over 2 DN at 0; brighter 1091 px, darker 571
+  ghosts 0 (must fail: 0 of 2) | brighter than the sharp plane 0, than the plane the surroundings choose 0 | by the sharp plane: nearer 0, even 1, farther 1; by the surroundings: nearer 0, even 1, farther 1; must fail: nearer 1, even 0, farther 1
+   2837,3011 668 px: rms ratio 1.69 by plane 97, 1.76 by plane 103 of the surroundings; light at 2 3788, at 3 5235, planes 4992 and 3644, brightest 9356
+   2833,3097 60 px: rms ratio 0.94 by plane 81, 1.06 by plane 102 of the surroundings; light at 2 9022, at 3 9627, planes 21585 and 3034, brightest 22411
+beetle at 3072,2560: 34 px changed, 1 places of 8 px or more; dark ground 402150 px, gains over 2 DN at 0; brighter 34 px, darker 0
+  ghosts 0 (must fail: 0 of 1) | brighter than the sharp plane 0, than the plane the surroundings choose 0 | by the sharp plane: nearer 0, even 0, farther 1; by the surroundings: nearer 0, even 0, farther 1; must fail: nearer 0, even 0, farther 1
+   3539,3014 34 px: rms ratio 1.39 by plane 99, 1.39 by plane 99 of the surroundings; light at 2 22, at 3 23, planes 20 and 20, brightest 464

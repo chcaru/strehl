@@ -2442,3 +2442,245 @@ fn rel_resolve(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgr
     }
     work[p.b.x + i] = o;
 }
+
+// ---------------------------------------------------------------------------
+// The second read of STREHL_PYRAMID_PITS (pyramid-pit-floors.rs, operand for
+// operand; `pit-floors.rs` says where everything lies). The first read's
+// accumulator holds its regions, so an offset is an accumulator's unless it is
+// said to be in work; PIT_NONE is none.
+// ---------------------------------------------------------------------------
+const PIT_NONE: u32 = 0xffffffffu;
+const PIT_NO_TOP: f32 = -1.0e9;
+
+// A value of a region of the accumulator, or of work.
+fn pit_ld(in_acc: bool, o: u32) -> f32 {
+    if (in_acc) { return acc_ld(o); }
+    return work[o];
+}
+
+// v * 2^k, exact while the result is an ordinary f64, for |k| up to 480.
+fn pit_scaled(v: f64, k: i32) -> f64 {
+    let q = k / 4;
+    let s = pow2(q);
+    return v * s * s * s * pow2(k - 3 * q);
+}
+
+// The exponent of a finite f32 over 0, subnormals too.
+fn pit_exponent(x: f32) -> i32 {
+    let e = i32((bitcast<u32>(x) >> 23u) & 0xffu);
+    if (e != 0) { return e - 127; }
+    return i32((bitcast<u32>(x * 16777216.0) >> 23u) & 0xffu) - 151;
+}
+
+// `Extremes::see`: the least and the greatest luma so far, and the noise there
+// over the model's. a = (luma in work, variance in work, n, 0), b = (least, its
+// times, greatest, its times), f = the green model (dark, gain).
+@compute @workgroup_size(256)
+fn pit_seen(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.z) { return; }
+    let l = work[p.a.x + i];
+    let least = l < acc_ld(p.b.x + i);
+    let most = l > acc_ld(p.b.z + i);
+    if (!least && !most) { return; }
+    let times = div(work[p.a.y + i], 0.5 * (p.f.x + p.f.y * max(l, 0.0)));
+    if (least) {
+        acc_st(p.b.x + i, l);
+        acc_st(p.b.y + i, times);
+    }
+    if (most) {
+        acc_st(p.b.z + i, l);
+        acc_st(p.b.w + i, times);
+    }
+}
+
+// a = (src in work, dst, n).
+@compute @workgroup_size(256)
+fn pit_put(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.z) { return; }
+    acc_st(p.a.y + i, work[p.a.x + i]);
+}
+
+fn pit_light(v: f32, pedestal: f32) -> f32 { return max(v, 0.0) + pedestal; }
+
+// How badly a plane's light fits the first read's picture at one size:
+// a = (the plane's green in work, the picture's, dst, n),
+// f = (pedestal, allowance, width).
+@compute @workgroup_size(256)
+fn pit_misfit(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.w) { return; }
+    let own = pit_light(work[p.a.x + i], p.f.x);
+    let now = pit_light(acc_ld(p.a.y + i), p.f.x);
+    let a = pln(div(own, now));
+    let over = div(max(a - p.f.y, 0.0), p.f.z);
+    acc_st(p.a.z + i, over * over);
+}
+
+// What the haze rule holds of a plane at one level: a = (evidence, light, luma
+// variance, all in work, n), b = (the level's greatest evidences in rel, the key's
+// dst or PIT_NONE, the kept share's dst or PIT_NONE, 0), c = the noise floor and
+// the logarithm's lower bound as bits, f = `rel_add`'s, g = the rule (r0, k, ramp
+// start, ramp width).
+@compute @workgroup_size(256)
+fn pit_key(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.w) { return; }
+    let unit = max(p.f.x * max(work[p.a.z + i], 0.0), p.f.y);
+    let held = rel_floor(work[p.a.x + i], unit, work[p.a.y + i], p.f.z, p.f.w);
+    let greatest = max(rel[p.b.x + i], REL_LEAST);
+    if (p.b.y != PIT_NONE) { acc_st(p.b.y + i, div(held, greatest)); }
+    if (p.b.z == PIT_NONE) { return; }
+    var kept = 1.0;
+    let ramp = clamp(div(div(greatest, bitcast<f32>(p.c.x)) - p.g.z, p.g.w), 0.0, 1.0);
+    let power = p.g.y * ramp;
+    if (power > 0.0) {
+        let top = rel_top(greatest);
+        let e = max(held, REL_LEAST);
+        let node = bitcast<u32>(e) >> REL_SHIFT;
+        let share = div(e - rel_node(node), rel_node(node + 1u) - rel_node(node));
+        var gains = vec2(0.0, 0.0);
+        for (var above = 0u; above < 2u; above = above + 1u) {
+            var ratio = REL_TAIL_RATIO;
+            if (!rel_in_tail(node + above, top)) {
+                let slot = (node + above) % REL_LIVE;
+                ratio = div(rel_node(rel_node_in(slot, top)), greatest);
+            }
+            gains[above] = rel_gain(ratio, power, p.g.x, bitcast<f32>(p.c.y));
+        }
+        kept = (1.0 - share) * gains.x + share * gains.y;
+    }
+    acc_st(p.b.z + i, kept);
+}
+
+fn pit_tap(in_acc: bool, src: u32, sw: u32, row: u32, x: u32) -> f32 {
+    let c = x / 2u;
+    let base = src + row * sw;
+    let right = pit_ld(in_acc, base + clampi(i32(c) + 1, sw));
+    if (x % 2u == 0u) {
+        return 0.125 * pit_ld(in_acc, base + clampi(i32(c) - 1, sw))
+            + 0.75 * pit_ld(in_acc, base + c)
+            + 0.125 * right;
+    }
+    return 0.5 * (pit_ld(in_acc, base + c) + right);
+}
+
+// `expand`, horizontal: a = (src, sw, sh, scratch), b = (dw, the source is an
+// accumulator's).
+@compute @workgroup_size(256)
+fn pit_up_h(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let dw = p.b.x;
+    if (i >= dw * p.a.z) { return; }
+    work[p.a.w + i] = pit_tap(p.b.y != 0u, p.a.x, p.a.y, i / dw, i % dw);
+}
+
+// `expand`, vertical, written: a = (scratch, dw, sh, dst in work), b.x = dh.
+@compute @workgroup_size(256)
+fn pit_up_v(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let dw = p.a.y; let sh = p.a.z;
+    if (i >= dw * p.b.x) { return; }
+    let x = i % dw; let y = i / dw;
+    let c = y / 2u;
+    let s = p.a.x;
+    let below = work[s + clampi(i32(c) + 1, sh) * dw + x];
+    var e: f32;
+    if (y % 2u == 0u) {
+        e = 0.125 * work[s + clampi(i32(c) - 1, sh) * dw + x]
+            + 0.75 * work[s + c * dw + x]
+            + 0.125 * below;
+    } else {
+        e = 0.5 * (work[s + c * dw + x] + below);
+    }
+    work[p.a.w + i] = e;
+}
+
+// `PitRead::judge` at one level: a = (key, key or PIT_NONE, misfit, misfit, brought
+// to this level in work), b = (the plane's green here, the picture's brought from
+// the next size, or PIT_NONE where nothing excuses, the factor's dst, n),
+// c.x = squarings of a key, f = (the keys' shares, pedestal, excuse).
+@compute @workgroup_size(256)
+fn pit_judge(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.b.w) { return; }
+    var factor = 1.0;
+    for (var k = 0u; k < 2u; k = k + 1u) {
+        if (p.a[k] == PIT_NONE) { continue; }
+        var x = min(div(max(work[p.a[k] + i], 0.0), p.f[k]), 1.0);
+        for (var s = 0u; s < p.c.x; s = s + 1u) { x = x * x; }
+        factor = factor * x;
+    }
+    var fit = 0.0;
+    fit = fit + max(work[p.a.z + i], 0.0);
+    fit = fit + max(work[p.a.w + i], 0.0);
+    if (p.b.y != PIT_NONE && fit > 0.0) {
+        let darker = -pln(div(pit_light(acc_ld(p.b.x + i), p.f.z), acc_ld(p.b.y + i) + p.f.z));
+        fit = fit * (1.0 - clamp(div(darker, p.f.w), 0.0, 1.0));
+    }
+    acc_st(p.b.z + i, factor * pexp(-min(fit, 60.0)));
+}
+
+// `PitRead::take` at one level: a = (weight, kept share or PIT_NONE, factor, n),
+// b = (first colour plane at this level in work, stride, planes, stride of the
+// sums), c = (first sum, sum of the weights, their power of two, best factor).
+@compute @workgroup_size(256)
+fn pit_take(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.w) { return; }
+    let w = acc_ld(p.a.x + i);
+    var kept = 1.0;
+    if (p.a.y != PIT_NONE) { kept = acc_ld(p.a.y + i); }
+    let factor = acc_ld(p.a.z + i);
+    let weight = f64(w) * f64(kept);
+    // The greater by its bits: `max` flushes a subnormal factor, the processor keeps it.
+    if (weight > f64(0.0)
+        && (bitcast<u32>(factor) & 0x7fffffffu) > (bitcast<u32>(acc_ld(p.c.w + i)) & 0x7fffffffu)) {
+        acc_st(p.c.w + i, factor);
+    }
+    let v = weight * f64(factor);
+    var term = 0.0;
+    var shift = 1.0;
+    if (v > f64(0.0)) {
+        var e = pit_exponent(w) + pit_exponent(kept) + pit_exponent(factor);
+        let m = pit_scaled(v, -e);
+        e = e + i32(m >= f64(2.0)) + i32(m >= f64(4.0)) + i32(m >= f64(8.0));
+        var top = acc_ld(p.c.z + i);
+        if (f32(e) > top) {
+            shift = 0.0;
+            if (top > PIT_NO_TOP && i32(top) - e > -160) {
+                shift = f32(pit_scaled(f64(1.0), i32(top) - e));
+            }
+            top = f32(e);
+            acc_st(p.c.z + i, top);
+        }
+        term = f32(pit_scaled(v, -i32(top)));
+    }
+    acc_st(p.c.y + i, acc_ld(p.c.y + i) * shift + term);
+    for (var c = 0u; c < p.b.z; c = c + 1u) {
+        let o = p.c.x + c * p.b.w + i;
+        acc_st(o, acc_ld(o) * shift + term * work[p.b.x + c * p.b.y + i]);
+    }
+}
+
+// A number of every bit of a plane as the fold takes it, so that a second read can
+// be told from another plane: two sums of a mix of each site's values and its place,
+// which no order of adding changes. a = (first colour plane in work, stride, planes,
+// luma variance), b = (n, first of the two words of `stats`).
+@compute @workgroup_size(256)
+fn pit_number(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.b.x) { return; }
+    var h = vec2(0x811c9dc5u ^ (i * 0x9e3779b1u), 0x2f0b4c47u + i * 0x85ebca77u);
+    for (var c = 0u; c <= p.a.z; c = c + 1u) {
+        var v = bitcast<u32>(work[p.a.w + i]);
+        if (c < p.a.z) { v = bitcast<u32>(work[p.a.x + c * p.a.y + i]); }
+        h = (h ^ vec2(v, v)) * vec2(0xcc9e2d51u, 0x9e3779b1u);
+        h = (h << vec2(13u, 17u)) | (h >> vec2(19u, 15u));
+    }
+    h = (h ^ (h >> vec2(16u, 15u))) * vec2(0x85ebca6bu, 0xc2b2ae35u);
+    h = h ^ (h >> vec2(13u, 16u));
+    atomicAdd(&stats[p.b.y], h.x);
+    atomicAdd(&stats[p.b.y + 1u], h.y);
+}

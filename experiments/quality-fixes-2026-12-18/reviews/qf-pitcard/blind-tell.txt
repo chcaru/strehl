@@ -1,0 +1,102 @@
+ 1 dragonfly 2689,3609 lost     plane 77: card   grain there, no flat disc
+ 2 dragonfly 2969,4729 lost     plane 72: card   fewer patches
+ 3 dragonfly 2809,2689 lost     plane 105: card   colour nearer, still poor in both
+ 4 dragonfly 2969,3129 lost     plane 104: card   scratches there
+ 5 dragonfly 2609,5129 lost     plane 64: card   hair end sharp
+ 6 dragonfly 2649,3449 lost     plane 75: card   wing grain there
+ 7 dragonfly 2609,3089 veil     plane 78: card   speck cloud and vein there, green haze comes with it
+ 8 dragonfly 3129,4689 veil     plane 76: card   hair whole
+ 9 dragonfly 2369,4769 veil     plane 61: alike  both hazed
+10 dragonfly 2849,3449 veil     plane 54: card   wing detail there, but a green blob comes with it
+11 dragonfly 2464,4782 differ   plane 61: card   no purple haze, vein whole
+12 dragonfly 3062,3036 differ   plane 105: card   less red cast
+13 dragonfly 2260,3709 differ   plane 68: card   less blocky
+14 dragonfly 3188,3538 differ   plane 104: card   line and colour there
+15 dragonfly 2641,3816 differ   plane 72: card   vein whole
+16 dragonfly 2848,5110 differ   plane 42: card   wing grain there, no blocky disc
+17 dragonfly 2751,3392 glint    plane 78: card   dark gap true, hairs there
+18 dragonfly 2744,3288 glint    plane 80: card   dark corner clean, no blue haze
+19 dragonfly 3105,4083 glint    plane 106: alike  same
+20 dragonfly 3249,4089 not lost plane 106: alike  same
+21 dragonfly 3009,5209 not lost plane 70: alike  same
+22 dragonfly 2809,4849 not lost plane 68: alike  same
+23 dragonfly 3489,5129 dark     plane 147: alike  black
+24 dragonfly 3449,4249 dark     plane 104: alike  same
+25 dragonfly 2609,5129 again    plane 64: card   hair end sharp
+26 dragonfly 3449,4249 again    plane 104: alike  same
+27 dragonfly 3489,5129 same     plane 147: alike  black
+28 beetle    5145,4433 lost     plane 91: alike  same
+29 beetle    4505,3073 lost     plane 88: card   no hard step round the glint
+30 beetle    5105,3593 lost     plane 82: card   fine grain there
+31 beetle    3705,3713 lost     plane 106: card   line there
+32 beetle    3585,4073 lost     plane 108: card   faint light there
+33 beetle    4345,3913 lost     plane 100: card   grain and true colour
+34 beetle    4385,3233 veil     plane 93: card   grain there
+35 beetle    3785,3513 veil     plane 103: card   vein there
+36 beetle    4576,4502 differ   plane 104: card   haze gone, grain there
+37 beetle    4083,3887 differ   plane 104: card   grain there
+38 beetle    4462,4607 differ   plane 106: card   bristles there
+39 beetle    4298,3760 differ   plane 100: card   specks and mark there
+40 beetle    3602,3528 differ   plane 104: card   no hole by the glint
+41 beetle    3947,3286 differ   plane 99: card   grain there
+42 beetle    3764,4250 glint    plane 110: alike  same
+43 beetle    4971,4490 glint    plane 96: alike  same
+44 beetle    4179,3803 glint    plane 102: card   grain there
+45 beetle    4065,4033 not lost plane 105: alike  same
+46 beetle    4705,3273 not lost plane 86: card   grain at the top right
+47 beetle    4625,4153 not lost plane 100: alike  same
+48 beetle    4985,3113 dark     plane 77: alike  too dark
+49 beetle    3785,3153 dark     plane 99: card   less fog, fog in both
+50 beetle    3624,3825 differ   plane 106: card   less red false colour
+51 beetle    5116,3446 differ   plane 78: card   edge of the leg there
+52 beetle    4625,4153 again    plane 100: alike  same
+53 beetle    4462,4607 again    plane 106: card   bristles by the edge there
+54 beetle    3785,3153 same     plane 99: alike  same fog in both
+55 scarab    4617,5269 lost     plane 114: alike  both lost the faint dots
+56 scarab    4337,5069 lost     plane 134: card   pale scale there
+57 scarab    4457,5349 lost     plane 122: alike  same
+58 scarab    4537,4749 lost     plane 122: card   glint whole, seam there
+59 scarab    4577,5029 lost     plane 120: card   small spot whole
+60 scarab    4697,4909 lost     plane 112: card   faint marks there
+61 scarab    4537,4909 veil     plane 124: card   green scales there
+62 scarab    4310,5196 differ   plane 134: card   blue seam there
+63 scarab    4328,5298 differ   plane 132: card   pale scale there, no checks
+64 scarab    4555,5171 differ   plane 121: card   green scale there
+65 scarab    4642,4792 differ   plane 116: card   detail in the dull band, no flat patch
+66 scarab    4445,4430 differ   plane 128: card   glint whole
+67 scarab    4084,4732 differ   plane 140: card   small scales there
+68 scarab    4248,5126 glint    plane 136: card   no yellow patches
+69 scarab    4777,4749 not lost plane 106: alike  same
+70 scarab    4457,5069 not lost plane 126: alike  same
+71 scarab    4777,4629 not lost plane 107: alike  same
+72 scarab    4737,5269 dark     plane 2: alike  black
+73 scarab    4817,5389 dark     plane 44: alike  black
+74 scarab    4556,5369 differ   plane 117: card   faint marks by the rim
+75 scarab    4226,4780 differ   plane 136: card   thread there, no yellow disc
+76 scarab    4415,5239 differ   plane 128: card   brown texture there
+77 scarab    4478,4837 differ   plane 126: card   blue seam there
+78 scarab    4102,5120 differ   plane 142: card   no smear, no hole
+79 scarab    4737,5269 again    plane 2: alike  black
+80 scarab    4457,5069 again    plane 126: alike  same
+81 scarab    4457,5349 same     plane 122: alike  same
+beetle ALL {'card': 18, 'alike': 6, 'today': 0}
+beetle dark {'card': 1, 'alike': 1, 'today': 0}
+beetle differ {'card': 8, 'alike': 0, 'today': 0}
+beetle glint {'card': 1, 'alike': 2, 'today': 0}
+beetle lost {'card': 5, 'alike': 1, 'today': 0}
+beetle not lost {'card': 1, 'alike': 2, 'today': 0}
+beetle veil {'card': 2, 'alike': 0, 'today': 0}
+dragonfly ALL {'card': 17, 'alike': 7, 'today': 0}
+dragonfly dark {'card': 0, 'alike': 2, 'today': 0}
+dragonfly differ {'card': 6, 'alike': 0, 'today': 0}
+dragonfly glint {'card': 2, 'alike': 1, 'today': 0}
+dragonfly lost {'card': 6, 'alike': 0, 'today': 0}
+dragonfly not lost {'card': 0, 'alike': 3, 'today': 0}
+dragonfly veil {'card': 3, 'alike': 1, 'today': 0}
+scarab ALL {'card': 17, 'alike': 7, 'today': 0}
+scarab dark {'card': 0, 'alike': 2, 'today': 0}
+scarab differ {'card': 11, 'alike': 0, 'today': 0}
+scarab glint {'card': 1, 'alike': 0, 'today': 0}
+scarab lost {'card': 4, 'alike': 2, 'today': 0}
+scarab not lost {'card': 0, 'alike': 3, 'today': 0}
+scarab veil {'card': 1, 'alike': 0, 'today': 0}

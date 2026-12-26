@@ -5237,6 +5237,9 @@ struct BandWorker {
     luma_tap: LumaTap,
     /// What was folded, for a render that reads its shots a second time.
     seen: Option<pits::Seen>,
+    /// The second read of such a render is under way on the card.
+    #[cfg_attr(not(feature = "gpu"), allow(dead_code))]
+    again: bool,
 }
 
 /// Under GPU preparation with the depth measured during the fold: each
@@ -5650,6 +5653,11 @@ fn take_finish_device(worker: &mut BandWorker) -> Option<FinishDevice> {
     }
     let _ = worker;
     None
+}
+
+/// An empty merge to stand where `merge` is taken away.
+fn no_merge(merge: &BandMerge) -> BandMerge {
+    BandMerge::new(1, 1, merge.planes(), MergeConfig::default())
 }
 
 /// `merge`'s planes, finished on the device from accumulator `acc` with the
@@ -6998,6 +7006,7 @@ impl BandWorker {
             #[cfg(feature = "gpu")]
             luma_tap: LumaTap::default(),
             seen: None,
+            again: false,
         }
     }
 
@@ -7073,6 +7082,7 @@ impl BandWorker {
             #[cfg(feature = "gpu")]
             luma_tap: LumaTap::default(),
             seen: None,
+            again: false,
         }
     }
 
@@ -7632,10 +7642,14 @@ impl BandWorker {
             .map(|(beta, var)| self.merge.note_external_null_frame(&beta, var));
         let frame_beta = (!self.beta.is_empty()).then_some(self.beta.as_slice());
         gpu.tag_support(index);
+        if let Some(seen) = self.seen.as_mut() {
+            gpu.number_next(usize::from(self.again), index);
+            seen.note_on_card(index, frame_beta.unwrap_or_default());
+        }
         let merge = &mut self.merge;
         let luma_tap = &mut self.luma_tap;
         let added = fold_trace::time(fold_trace::Step::Add, || {
-            if depth_guide::tap_active() {
+            if depth_guide::tap_active() && !self.again {
                 // The depth measurement taken during the fold reads this
                 // frame's luma, copied before the fold decomposes it; with
                 // the device's energies, the restoration's predicted
@@ -7682,7 +7696,7 @@ impl BandWorker {
             .as_mut()
             .expect("GPU preparation without a GPU fold");
         // `--keep-window`: this plane's rectangle, as the device folded it.
-        if window::rect().is_some() {
+        if window::rect().is_some() && !self.again {
             let cut = gpu.read_window().map_err(anyhow::Error::msg)?;
             window::keep(index, &cut, &self.beta)?;
         }
@@ -11538,7 +11552,14 @@ fn run_pyramid_prepared_with_sensor(
         gpu_prep_refusal(warps, defect_plan.is_some(), levels)?,
     )?;
     eprintln!("gpu fold        : {gpu_line}");
-    worker.seen = pits::follows().then(|| pits::Seen::new(domain.analysis().pixels(), &noise));
+    if pits::follows() {
+        let sites = domain.analysis().pixels();
+        worker.seen = Some(pits::Seen::new(sites, &noise, worker.gpu_active()));
+        #[cfg(feature = "gpu")]
+        if let Some(gpu) = worker.gpu.as_mut() {
+            gpu.number_planes(paths.len());
+        }
+    }
     {
         use strehl_core::pyramid as p;
         let lift = match worker.merge.planes() {
@@ -11695,6 +11716,9 @@ fn run_pyramid_prepared_with_sensor(
     {
         eprintln!("device finish   : off -- {e}");
         worker.device_finish = None;
+    }
+    if worker.seen.is_some() && worker.gpu_active() {
+        pits::card_can(worker.gpu_prep, worker.device_finish.is_some(), finish_checked)?;
     }
     let mut merged: Option<BandMerge> = None;
     let mut merged_alt: Option<BandMerge> = None;
@@ -12116,7 +12140,16 @@ fn run_pyramid_prepared_with_sensor(
     let g = domain.analysis();
     // `STREHL_FINISH_CHECK=1`: the CPU's finish of every total, read back.
     let mut check_full: Option<BandMerge> = worker.check_merged.take();
-    if merged.is_none() && folded_total > 0 {
+    let mut second_reader = None;
+    if seen.is_some() && device.is_some() {
+        // It prepares the planes of the second read as it did those of the first.
+        if merged.is_none() && folded_total > 0 {
+            let nothing = no_merge(&worker.merge);
+            merged = Some(std::mem::replace(&mut worker.merge, nothing));
+            merged_alt = worker.alt.take();
+        }
+        second_reader = Some(worker);
+    } else if merged.is_none() && folded_total > 0 {
         let BandWorker {
             merge: whole, alt, ..
         } = worker;
@@ -12321,10 +12354,30 @@ fn run_pyramid_prepared_with_sensor(
     // What a window being filled keeps of the merge, before that is let go.
     let mut gate = None;
     let (mut planes, ensemble_report) = match device.as_mut() {
+        Some(_) if let (Some(seen), Some(reader)) = (seen.as_ref(), second_reader.take()) => {
+            gate = window::rect().map(|_| merge.gate_thresholds());
+            let plan = merge.finish_plan();
+            let nothing = no_merge(&merge);
+            let first = std::mem::replace(&mut merge, nothing);
+            let shots = pits::Shots {
+                source,
+                paths,
+                domain,
+                cfg,
+                levels,
+                noise: &noise,
+                warps,
+                defect,
+            };
+            let dev = device.take().expect("matched above");
+            let mended = shots.read_again_on_card((reader, dev), first, &plan, seen, &pool)?;
+            pits::write_mask(opts, path, &mended, g.width)?;
+            (mended.light, plan.report)
+        }
         None if let Some(seen) = seen => {
             gate = window::rect().map(|_| merge.gate_thresholds());
             let plan = merge.finish_plan();
-            let nothing = BandMerge::new(1, 1, merge.planes(), MergeConfig::default());
+            let nothing = no_merge(&merge);
             let first = std::mem::replace(&mut merge, nothing);
             let shots = pits::Shots {
                 source,
@@ -12341,6 +12394,7 @@ fn run_pyramid_prepared_with_sensor(
             (mended.light, plan.report)
         }
         Some(dev) => {
+            ensure!(seen.is_none(), "the second read has no reader on the card");
             let plan = merge.finish_plan();
             let planes = device_finish(dev, 0, &plan)?;
             if let Some(host) = check_full.take() {

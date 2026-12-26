@@ -1,0 +1,8 @@
+scarab window at 3584 3916 1800 2004 fold (2004, 1800, 3)
+scarab 3950,3940 unset  plane 140: strength 0.99, likeness 1.00, slope kept 0.98, light 121 DN against 139; pair shares 1.00
+scarab 3950,3940 cure   plane 140: strength 0.99, likeness 1.00, slope kept 0.98, light 126 DN against 139; pair shares 1.00
+scarab 3889,5698 unset  plane 142: strength 0.96, likeness 0.99, slope kept 0.93, light 612 DN against 384; pair shares 1.00
+scarab 3889,5698 cure   plane 142: strength 0.96, likeness 0.99, slope kept 0.94, light 466 DN against 384; pair shares 1.00
+dragonfly window at 1536 1576 2478 4344 fold (4344, 2478, 3)
+dragonfly 1824,3471 unset  plane 66: strength 1.19, likeness 0.81, slope kept 1.06, light 446 DN against 158; pair shares 0.99
+dragonfly 1824,3471 cure   plane 66: strength 1.09, likeness 0.98, slope kept 1.12, light 200 DN against 158; pair shares 0.99
