@@ -8,18 +8,21 @@ import contextlib
 import os
 import pathlib
 import re
+import shutil
 import textwrap
 import time
 
 import numpy as np
 
-from . import draw, faces, laid, pace, vector
+from . import byhand, draw, faces, laid, vector
 from . import marks as mk
 from . import photograph as ph
 from .help import call
 
 DPI = 300
 FORM = 1
+WAIT = 20                                           # seconds for another program to let go of a page
+FAR = 4                                             # a picture's box may be so many times as large as its page
 A_DOT = 40                                          # bytes of memory for each dot of a page, with all that is laid on it
 PICTURES = ('.tif', '.tiff', '.png', '.jpg', '.jpeg')
 FIELDS = {                                          # what a hand may change, on each kind of pane and of mark
@@ -44,7 +47,7 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
     When: I want a plate: the beetle with the names of its parts, a size bar, two details, and room for my own words.
     Changes: nothing of the photograph. It keeps the page as a file, photographs/<name>/pages/<page>/page.json in
         BENCH_STORE; delete that folder, and the page is gone. What your hand moved, retyped or took away stays so when
-        the code runs again. It never asks.
+        the code runs again, and c.undo(by=...) takes back one hand's last change. It never asks.
     Group: Change the picture
     Asked as: plate, label, labels, name the parts, legend, scale bar, size, how big, how large, millimetres, pointer, arrow,
         arrows, text, title, caption, write on it, draw, outline, poster, book, page, layout, print, inset, detail beside it,
@@ -69,9 +72,12 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         c.hand('mirror', text='violet mirror', by='its person')              # and this stands when the block runs again
         file = c.write(tempfile.mkdtemp() + '/plate.png')
         c.picture()
-    Gives: a composition: .pane(name, what, ...), .hand(name, by=...), .bar(...), .sources(...), .write(file), .said, .at(pane,
-        x, y), .where(mm, mm). help(c) says what each is. c alone prints what is on it, what a hand changed, and what to
-        look at: a pointer that ends where the picture is black, words on words, type under 6 points.
+    Gives: a composition: .pane(name, what, ...), .hand(name, by=...), .bar(...), .sources(...), .write(file), .by_hand(file),
+        .read(text), .undo(by=...), .said, .at(pane, x, y), .where(mm, mm). help(c) says what each is. c alone
+        prints what is on it, what a hand changed, and what to look at: a pointer that ends where the picture
+        is black, words on words, type under 6 points.
+        .by_hand writes one .html: its person drags, retypes and takes away with a mouse or a finger, and .read
+        lays in the lines that they copy there.
         A place on a pane that hangs on the photograph is the master's x, y. A word's source is 'seen' (you read it
         off the picture: a small ring), 'record: which', 'given: by whom', 'open' (an amber frame), or none, for a title.
     Costs: a full develop for a photograph that nobody developed yet; then seconds, and at most 40 bytes of
@@ -79,7 +85,9 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         is refused. The file of a page is small; an array
         laid on it is kept as a copy beside it.
     Cannot: draw what the camera saw: a pane lies over the photograph and changes no pixel of it. A name in fine type is
-        believed: give each its source. For a file of the photograph alone take develop.
+        believed: give each its source. A bar holds for the photograph and for what was made of it here. Of a
+        file or an array of which no record says how it lies in the master it counts the pixels, and gives no
+        millimetres. For a file of the photograph alone take develop.
     Not yet:
         steps: the photograph's own steps as panes, pulled apart. Lay kept pictures side by side, one pane each.
     Near: develop, field, offer
@@ -108,21 +116,33 @@ class Composition:
 
     @contextlib.contextmanager
     def _open(self):
-        """The page's file, to be changed. One program at a time; what is read is what stands on disk now."""
+        """The page's file, to be changed. One program at a time; what is read is what stands on disk now. A change after which a pane
+        could not be drawn is refused, and nothing of it is written."""
         with _alone(self.folder):
             d = self._read()
+            before = self._wrong(d)
             yield d
+            for name, why in self._wrong(d).items():
+                if name not in before:
+                    raise ValueError(f'{name!r}: {why}. Nothing was changed')
             ph.write(self.file, d)
         self._told = None
 
     def _read(self):
-        d = ph.read(self.file)
+        try:
+            d = ph.read(self.file)
+        except ValueError as e:
+            raise ValueError(f'{self.file} cannot be read: {e}. It is left as it is. Mend it, or put it elsewhere and run the code again') from None
         if d is None:
             return {'form': FORM, 'what': 'a page of the Strehl bench', 'name': self.name, 'photograph': self.S.name,
                     'code': {'named': []}, 'hand': {}, 'panes': {}}
         if d.get('form') != FORM:
             raise ValueError(f'{self.file} is of form {d.get("form")}, and this bench reads form {FORM}. It is left as it is.')
         return d
+
+    def _wrong(self, d):
+        """The panes that cannot be drawn as they stand, and why."""
+        return {n: why for n, p in self._stand(d).items() if (why := _amiss(p))}
 
     def _begin(self, page, colour, faces_, dpi):
         if page is not None:
@@ -211,6 +231,7 @@ class Composition:
             if k not in FIELDS[code['kind']]:
                 raise TypeError(f'{k}= is for {", ".join(n for n, f in FIELDS.items() if k in f)}; {name!r} is {_a(code["kind"])}')
             code[k] = self.type_size(v) if k == 'size' and code['kind'] == 'words' else CHECKED[k](v)
+        self._fits(code)
         if code['kind'] == 'picture':
             if (at is None) != (size is None):
                 raise TypeError('a detail needs both: at=, its middle, and size=, how many pixels of the master it is wide')
@@ -228,6 +249,9 @@ class Composition:
         picture lies on the page, each time it is drawn. Without a scale it counts pixels of the master, and says so.
         `length` in mm of the subject; without it a round one, near a fifth of the picture."""
         self._picture(on, name)
+        source = self._source(self._picture(on, name)['of']) if length is not None else None
+        if source and not source.sure:
+            raise ValueError(f'a bar of {length:g} mm cannot be drawn on {on!r}: {laid.strange(source)}. Without length= it counts its pixels')
         if length is not None and self.S.scale is None:
             raise ValueError(f'nobody knows how large a pixel of {self.S.name} is, so a bar of {length:g} mm cannot be drawn. Without '
                              'length= it counts pixels. S.scale = micrometres a pixel, once you know')
@@ -310,7 +334,11 @@ class Composition:
         step = getattr(a, 'step', None) if getattr(a, 'S', None) is not None else None
         step, at = step or W / b.shape[1], getattr(a, 'at', None) or (0, 0)
         if kind == 'picture':
-            known = getattr(a, 'S', None) is not None or abs(H / b.shape[0] - step) < .02 * step
+            named = getattr(getattr(a, 'S', None), 'name', None) == self.S.name            # and none that was cut out of one that knew its place
+            sure = named and all(abs(whole - n * step) <= step + 1 for whole, n in ((W, b.shape[1]), (H, b.shape[0])))
+            if not named:
+                step, at = W / b.shape[1], (0, 0)
+            known = sure or abs(H / b.shape[0] - W / b.shape[1]) < .02 * W / b.shape[1] and not named
             if b.ndim not in (2, 3) or b.ndim == 3 and b.shape[2] != 3:
                 raise ValueError(f'an array for a page is [y, x] or [y, x, 3], not {b.shape}')
             if b.dtype.kind == 'f':
@@ -326,7 +354,7 @@ class Composition:
                 b = out
             else:
                 b, spoken = b.astype(np.uint16) * 257 if b.dtype == np.uint8 else b.astype(np.uint16), 'an array of codes'
-            more = {'known': bool(known), 'said': spoken}
+            more = {'known': bool(known), 'sure': bool(sure), 'said': spoken}
         else:
             if b.ndim != 2 or getattr(a, 'S', None) is None and abs(H / b.shape[0] - step) > .02 * step:
                 raise ValueError(f'a mask, or values, cover the whole picture: {b.shape[1]} x {b.shape[0]} has not the shape of {W} x {H}')
@@ -360,7 +388,13 @@ class Composition:
             if old and p.get('seal') != _seal(old):             # somebody typed into the code's own part: a hand's word
                 for k, v in old.items():
                     if k in FIELDS.get(code['kind'], ()) and code.get(k) != v and k not in p['hand']:
-                        p['hand'][k] = _by('whoever edited the file', v, code.get(k))
+                        p['hand'][k] = _by('whoever edited the file', v, code.get(k)) | ({'of': old.get('text')} if k == 'source' else {})
+                for key, m in old.get('marks', {}).items():
+                    now = code.get('marks', {}).get(key, {})
+                    for k in MARKS[m['mark']] if m['mark'] == now.get('mark') else ():
+                        if k in m and m[k] != now.get(k) and k not in p['hand'].get('marks', {}).get(key, {}):
+                            change = p['hand'].setdefault('marks', {}).setdefault(key, {'over': _shape(now)})
+                            change[k] = _by('whoever edited the file', m[k], now.get(k)) | ({'of': m.get('text')} if k == 'source' else {})
             p['code'], p['seal'] = code, _seal(code)
             if name not in named:
                 named.append(name)
@@ -373,50 +407,90 @@ class Composition:
         """A hand's change to one pane, and nothing the code says later goes over it. `by` is whose hand it is: 'its person', or a name.
         `box=` moves words or a picture, `at=` moves where a pointer ends, `text=` retypes, `off=True` takes away. Each of these
         with None (or off=False) lets go, and the code's own word holds again. `mark=` names one mark of a pane that a pen
-        drew, as c.marks(name) lists them. `new=True` adds words of the hand's own. A word that a hand retypes is *given* by it."""
+        drew, as c.marks(name) lists them. `new=True` adds words of the hand's own. A word that a hand retypes is *given* by it, unless
+        it says a `source=` of its own; what the old word came from is never said of the new one."""
+        with self._open() as d, _noted(d, by):
+            self._hand(d, name, by, mark, off, new, to)
+
+    def undo(self, *, by, step=None):
+        """Takes back the last thing that one hand did on this page, and nothing of anybody else's: `by` as in c.hand. Again, and it takes
+        the one before. All that one c.read laid in goes at once. `step=`, a number that c.steps lists, takes that one, or
+        brings it back if it was taken. What somebody else has changed since stays as they left it, and it says so. What the
+        code said is changed in the code."""
         by = ' '.join(str(by).split())
+        with self._open() as d:
+            log = d.get('log', [])
+            mine = [s for s in log if s['by'] == by and (s['n'] == step if step is not None else not s.get('undone'))]
+            if not mine:
+                others = ', '.join(dict.fromkeys(s['by'] for s in log if not s.get('undone'))) or 'nobody'
+                raise LookupError(f'{by} did {"no step " + str(step) if step is not None else "nothing on this page that still stands"}. Changes that '
+                                  f'stand are by: {others}')
+            s = mine[-1]
+            was, now = ('after', 'before') if not s.get('undone') else ('before', 'after')
+            left = []
+            for c in s['changes']:
+                here = _at(d, c['where'])
+                if here == c[was]:
+                    _put(d, c['where'], c[now])
+                    continue
+                later = next((o for t in log if t['n'] > s['n'] and not t.get('undone') for o in t['changes'] if o['where'] == c['where']), None)
+                if later is not None and later['before'] == c[was]:
+                    later['before'] = c[now]        # so that an undo of the later one does not bring this one back
+                left.append(f'{c["where"][0]!r}' + (f', changed since by {here["by"]}' if isinstance(here, dict) and 'by' in here else ', changed since'))
+            s['undone'] = not s.get('undone')
+        print(f'{"Taken back" if s["undone"] else "Brought back"}: {s["n"]}, {_step(s)}' + (f'. It stays as it is: {"; ".join(left)}' if left else '') + '.')
+
+    @property
+    def steps(self):
+        """What hands did on this page, in order, each with its number for c.undo."""
+        return [f'{s["n"]}  {s["by"]}, {s["when"]}: {_step(s)}' + (' (taken back)' if s.get('undone') else '')
+                for s in self._read().get('log', [])]
+
+    def _hand(self, d, name, by, mark, off, new, to):
+        by = ' '.join(str(by or '').split())
         if not by:
             raise ValueError("by= says whose hand it is: 'its person', or a name")
-        with self._open() as d:
-            if new:
-                if name in d['panes']:
-                    raise ValueError(f'there is a pane called {name!r} already')
-                if 'text' not in to or 'box' not in to:
-                    raise TypeError('new=True adds words: text= and box=(left, top)')
-                d['panes'][name] = {'code': None, 'hand': {'kind': _by(by, 'words', None)}}
-            if name not in d['panes']:
-                raise LookupError(f'no pane is called {name!r}. There are: {", ".join(d["panes"]) or "none yet"}')
-            p = d['panes'][name]
-            code, hand = p['code'] or {}, p['hand']
-            kind = code.get('kind') or hand['kind']['is']
-            if mark is not None:
-                if mark not in code.get('marks', {}):
-                    raise LookupError(f'{name!r} has no mark called {mark!r}. It has: {", ".join(code.get("marks", {})) or "none"}')
-                code = code['marks'][mark]
-                known, kind, over = MARKS[code['mark']], code['mark'], _shape(code)
-                hand = hand.setdefault('marks', {}).setdefault(mark, {'over': over})
-                hand['over'] = over
-            else:
-                known = FIELDS[kind]
-            wrong = [k for k in to if k not in known]
-            if wrong:
-                raise TypeError(f'a hand cannot change {wrong[0]}= of {name!r}, which is {_a(kind)}. It can: {", ".join(known)}, off')
-            if off is not None:
-                to['off'] = True if off else None
-            for k, v in to.items():
-                if v is None:
-                    hand.pop(k, None)
-                    continue
-                v = v if k == 'off' else self.type_size(v) if k == 'size' and kind == 'words' else CHECKED[k](v)
-                hand[k] = _by(by, v, code.get(k))
-                if k == 'text' and 'source' not in to:
-                    hand['source'] = _by(by, f'given: {by}', code.get('source'))
-            if to.get('text', 0) is None and (hand.get('source') or {}).get('is', '').startswith('given: '):
-                hand.pop('source')
-            if mark is not None and set(hand) <= {'over'}:
-                p['hand']['marks'].pop(mark)
-                if not p['hand']['marks']:
-                    p['hand'].pop('marks')
+        if new:
+            if name in d['panes']:
+                raise ValueError(f'there is a pane called {name!r} already')
+            if 'text' not in to or 'box' not in to:
+                raise TypeError('new=True adds words: text= and box=(left, top)')
+            d['panes'][name] = {'code': None, 'hand': {'kind': _by(by, 'words', None)}}
+        if name not in d['panes']:
+            raise LookupError(f'no pane is called {name!r}. There are: {", ".join(d["panes"]) or "none yet"}')
+        p = d['panes'][name]
+        code, hand = p['code'] or {}, p['hand']
+        kind = code.get('kind') or hand['kind']['is']
+        if mark is not None:
+            if mark not in code.get('marks', {}):
+                raise LookupError(f'{name!r} has no mark called {mark!r}. It has: {", ".join(code.get("marks", {})) or "none"}')
+            code = code['marks'][mark]
+            known, kind, over = MARKS[code['mark']], code['mark'], _shape(code)
+            hand = hand.setdefault('marks', {}).setdefault(mark, {'over': over})
+            hand['over'] = over
+        else:
+            known = FIELDS[kind]
+        wrong = [k for k in to if k not in known]
+        if wrong:
+            raise TypeError(f'a hand cannot change {wrong[0]}= of {name!r}, which is {_a(kind)}. It can: {", ".join(known)}, off')
+        if off is not None:
+            to['off'] = True if off else None
+        for k, v in to.items():
+            if v is None:
+                hand.pop(k, None)
+                continue
+            v = v if k == 'off' else self.type_size(v) if k == 'size' and kind == 'words' else CHECKED[k](v)
+            if k == 'box' and kind == 'picture' and len(v) == 2:            # it is moved, and stays as large as it is
+                now = (hand.get('box') or {}).get('is') or code.get('box') or [0, 0, *self.size]
+                v = [*v, *now[2:]]
+            self._fits({k: v, 'kind': kind})
+            hand[k] = _by(by, v, code.get(k))
+        if to.get('source') is not None:            # it is said of the words that stand now, and of no others
+            hand['source']['of'] = hand['text']['is'] if 'text' in hand else code.get('text')
+        if mark is not None and set(hand) <= {'over'}:
+            p['hand']['marks'].pop(mark)
+            if not p['hand']['marks']:
+                p['hand'].pop('marks')
 
     def marks(self, name):
         """The marks that a pen drew on a pane, by name, as they stand: a hand's changes are in them."""
@@ -441,11 +515,20 @@ class Composition:
                         it.setdefault('kind', v['is'])
                     else:
                         it[k] = f'taken away by {v["by"]}' if k == 'off' else v['is']
-            elif 'kind' not in it:
+            if 'kind' not in it:                    # a hand's part that somebody left in the file without its pane
                 continue
+            if it.get('kind') == 'words':
+                it['source'] = _sourced(p['code'] or {}, p['hand'] if hand else {})
             it['order'] = (it.get('z', named.get(name, len(named) + i)), named.get(name, len(named) + i))
             out[name] = it
         return dict(sorted(out.items(), key=lambda kv: kv[1]['order']))
+
+    def _fits(self, p):
+        """Refuses a picture's box that is far larger than the page: it was typed in pixels."""
+        w, h = [*(p.get('box') or [])[2:], 0, 0][:2]
+        if p['kind'] == 'picture' and (w > FAR * self.size[0] or h > FAR * self.size[1]):
+            raise ValueError(f'box= is in millimetres of the page, and the page is {self.size[0]:g} x {self.size[1]:g} mm: a picture of '
+                             f'{w:g}{f" x {h:g}" if h else ""} mm is more than {FAR} times as large. Pixels of the master go to at= and size=')
 
     def _picture(self, on, whose):
         """The picture that something hangs on, or a refusal in words."""
@@ -492,7 +575,10 @@ class Composition:
         self._room(k)
         light = sum(mk.rgb(d['code'].get('colour', 'black'))) > 1.5
         stands, out, told = self._stand(d), [], []
-        places, behind, beside = {}, {}, laid.beside(self, self._stand(d, hand=False), k)
+        for name, p in stands.items():
+            if _amiss(p) and not p.get('off'):
+                raise ValueError(f'{name!r} cannot be drawn: {_amiss(p)}. It stands so in {self.file}')
+        places, behind, beside = {}, {}, laid.beside(self, self._stand(d, hand=False))
         for name, p in stands.items():
             if p.get('kind') == 'picture' and not p.get('off'):
                 places[name] = self._place(p)
@@ -517,6 +603,9 @@ class Composition:
                 it.sources(p, stands)
             else:
                 it.words(p, beside.get(name))
+        shown = {n: p for n, p in stands.items() if not p.get('off')}
+        if any(s == 'seen' for _, _, s, _ in laid.worded(shown)) and not any(p['kind'] == 'sources' for p in shown.values()):
+            told.append("nothing on the page says what the small ring beside a word means. c.sources(box=...) lists where the words come from")
         words = [m for m in out if isinstance(m, mk.Words) and m.line]
         for i, a in enumerate(words):
             for b in words[i + 1:]:
@@ -548,33 +637,74 @@ class Composition:
         """Writes the page as a new file that prints at its size in mm: .png, 16 bits; .svg or .pdf, where lines are lines, words
         can be searched, and pictures have 8 bits and `dpi` dots an inch. `outlines=True` turns the words of these two into
         shapes, for a program that does not read the type inside a file. An old file is never written over."""
-        out = pathlib.Path(out).resolve()
+        out = self._new(out, ('.png', '.svg', '.pdf'))
         kind = out.suffix.lower()
-        if kind not in ('.png', '.svg', '.pdf'):
-            raise ValueError(f'a page is written as .png, .svg or .pdf, not {out.suffix!r}')
         if outlines and kind == '.png':
             raise ValueError('outlines= is for .svg and .pdf: a .png holds dots')
-        if out.exists():
-            raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
-        if any(out.parent == p.parent.resolve() for p in self.S.renders):
-            raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
-        out.parent.mkdir(parents=True, exist_ok=True)
         part, about, dots = out.with_name(f'{out.name}.{os.getpid()}.part'), [], dpi or self.dpi
         try:
             if kind == '.png':
                 a = self.picture(dpi)
                 size = f'{a.shape[1]} x {a.shape[0]} pixels'
                 draw.png(part, a, dots / 25.4)
+                del a
             else:
                 marks, self._told = self._lay(dots / 25.4)
                 mine, ground = self._setting('faces', None), mk.rgb(self._setting('colour', 'black'))
-                {'.svg': vector.svg, '.pdf': vector.pdf}[kind](part, marks, self.size, ground, mine, self.name, outlines)
+                if kind == '.svg':
+                    with open(part, 'w', encoding='utf-8', newline='\n') as file:
+                        vector.svg(file, marks, self.size, ground, mine, self.name, outlines)
+                else:
+                    vector.pdf(part, marks, self.size, ground, mine, self.name, outlines)
                 about = [f'  {line}' for line in vector.said(marks, mine, outlines)]
                 size = f'pictures at {dots:g} dots an inch, {part.stat().st_size / 1e6:.1f} MB'
-            part.replace(out)
+            _put_down(part, out)
         finally:
             part.unlink(missing_ok=True)
         print('\n'.join([f'{out}: {self.size[0]:g} x {self.size[1]:g} mm, {size}', *about, self.said]))
+        return out
+
+    def by_hand(self, out, *, dpi=200):
+        """Writes the page as one .html for its person: opened from disk in a browser it needs no program and no network. A mouse
+        or a finger drags words, a line, an area, or either end of a pointer; words are retyped, taken away or added; and a button copies
+        what changed as a few lines of text. Give them to c.read. The file holds the photograph: it stays on this PC, unless
+        somebody sends it."""
+        out = self._new(out, ('.html',))
+        part = out.with_name(f'{out.name}.{os.getpid()}.part')
+        try:
+            many = byhand.write(self, part, dpi)
+            size = part.stat().st_size / 1e6
+            _put_down(part, out)
+        finally:
+            part.unlink(missing_ok=True)
+        print(f'{out}: {size:.1f} MB, {many} things that a hand can move. Its person opens it, changes the page, presses "Copy my '
+              "changes\" and pastes what it copied. Then c.read(text).")
+        return out
+
+    def read(self, text, by='its person'):
+        """Lays in what a hand changed on the page of c.by_hand: `text` is what its button copied. All of it or nothing. What it
+        changed stands from then on, as with c.hand."""
+        rows = byhand.parse(text, self.name)
+        with self._open() as d, _noted(d, by):
+            for pane, mark, what, v in rows:
+                if what == 'new':
+                    self._hand(d, pane, by, None, None, pane not in d['panes'], {'text': v[2], 'box': v[:2]})
+                else:
+                    self._hand(d, pane, by, mark, v if what == 'off' else None, False, {} if what == 'off' else {what: v})
+        many = len(rows)
+        print(f'{many} {"change" if many == 1 else "changes"} by {by} laid in.\n{self.said}')
+
+    def _new(self, out, kinds):
+        """Where a new file goes: checked, and its folder made."""
+        out = pathlib.Path(out).resolve()
+        if out.suffix.lower() not in kinds:
+            raise ValueError(f'a page is written as {", ".join(kinds[:-1])}{" or " if kinds[1:] else ""}{kinds[-1]} here, not {out.suffix!r}')
+        if out.exists():
+            raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
+        if any(out.parent == p.parent.resolve() for p in self.S.renders) or out.parent.is_dir() and any(
+                p.suffix.lower() in ('.tif', '.tiff') and ph.is_master(p) for p in out.parent.iterdir()):
+            raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
+        out.parent.mkdir(parents=True, exist_ok=True)
         return out
 
     @property
@@ -591,15 +721,23 @@ class Composition:
         for name, p in on.items():
             if p['kind'] == 'picture':
                 out.append(f'  {name!r} shows {self._source(p["of"]).said}.')
+                cut = '' if p.get('size') else self._source(p['of']).cut
+                if cut:
+                    out.append(f'  What {name!r} shows runs out of its frame {cut}. What lies beyond no picture says: leave it open on the page, or '
+                               'name a record.')
         out += [f'  {line}' for line in _hands(d, stands)]
         gone = [f'{n!r}' + (', as its code said' if 'taken away by the code' in p['off'] else '') for n, p in stands.items()
                 if p.get('off') and not p['off'].startswith('taken away by') or p.get('off') == 'taken away by the code']
         if gone:
             out.append(f'  Switched off, and still in the file: {", ".join(gone)}.')
         out += [f'  {line}' for line in _spoken(laid.worded(on))]
-        if any(p['kind'] == 'bar' for p in on.values()):
-            s = self.S.scale
-            out.append(f'  The bar: {s.said}.' if s else '  The bar counts pixels: nobody knows how large one is. S.scale = micrometres a pixel.')
+        for name, p in on.items():
+            if p['kind'] != 'bar' or p['on'] not in on:
+                continue
+            s, source = self.S.scale, self._source(on[p['on']]['of'])
+            out.append(f'  {name!r} counts pixels of {source.what}, as {laid.strange(source)}.' if not source.sure else
+                       f'  {name!r}: {s.said}.' if s else
+                       f'  {name!r} counts pixels: nobody knows how large one is. S.scale = micrometres a pixel.')
         if self._told is None:
             self._told = self._lay()[1]
         out += [f'  Look: {t}.' for t in self._told]
@@ -614,31 +752,154 @@ class Composition:
 
 @contextlib.contextmanager
 def _alone(folder):
-    """One program at a time in a page's folder. A lock whose program is gone is taken over."""
-    import psutil
+    """One program at a time in a page's folder. The PC itself holds the lock, and lets go when its program ends, however it ends. One
+    that cannot be had within `WAIT` seconds ends in words."""
     folder.mkdir(parents=True, exist_ok=True)
-    lock, end = folder / 'page.lock', time.time() + 20
+    lock, end, handle = folder / 'page.lock', time.monotonic() + WAIT, None
     while True:
         try:
-            handle = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(handle, str(os.getpid()).encode())
-            os.close(handle)
+            handle = os.open(lock, os.O_CREAT | os.O_RDWR)
+            _hold(handle)
             break
-        except (FileExistsError, PermissionError):
-            try:
-                pid, old = lock.read_text(), time.time() - lock.stat().st_mtime
-            except OSError:
-                continue
-            if pid.isdigit() and not psutil.pid_exists(int(pid)) or old > 10 and not pid:
-                pace.away(lock)
-            elif time.time() > end:
-                raise TimeoutError(f'{folder} is held by program {pid or "?"}, and has been for {old:.0f} s') from None
-            else:
-                time.sleep(.02)
+        except OSError as e:
+            who = ''
+            if handle is not None:
+                who = os.read(handle, 20).decode('ascii', 'replace').strip('\0 ')
+                os.close(handle)
+                handle = None
+            if time.monotonic() > end:
+                raise TimeoutError(f'{lock} could not be had for {WAIT} s: ' + (f'program {who} holds it' if who else f'{type(e).__name__}, {e.strerror}')
+                                   + '. Nothing was changed') from None
+            time.sleep(.02)
     try:
+        os.write(handle, f'{os.getpid():<20}'.encode())
         yield
     finally:
-        pace.away(lock)                             # Windows refuses while another program reads it, so it is tried again
+        os.close(handle)
+        if os.name == 'nt':                         # it refuses while another program has it open, and that is as it should be
+            with contextlib.suppress(OSError):
+                lock.unlink()
+
+
+def _hold(handle):
+    """The lock itself, or OSError where another has it. It lies on a byte that nobody writes, so that everybody can read whose it is."""
+    if os.name == 'nt':
+        import msvcrt
+        os.lseek(handle, 4096, os.SEEK_SET)
+        try:
+            msvcrt.locking(handle, msvcrt.LK_NBLCK, 1)
+        finally:
+            os.lseek(handle, 0, os.SEEK_SET)
+    else:
+        import fcntl
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def _put_down(part, out):
+    """A finished file gets its name, unless a file of that name came while it was made: that one stays."""
+    came = FileExistsError(f'{out} came while the page was drawn, and it stays. Nothing was written: take a new name')
+    try:
+        os.link(part, out)
+    except FileExistsError:
+        raise came from None
+    except OSError:                                 # a disk without links: it is written as a file that must be new
+        try:
+            with open(out, 'xb') as new, open(part, 'rb') as made:
+                shutil.copyfileobj(made, new, 1 << 20)
+        except FileExistsError:
+            raise came from None
+
+
+def _amiss(p):
+    """Why a pane cannot be drawn, in words, or ''."""
+    kind, box = p.get('kind'), p.get('box')
+    if kind == 'picture':
+        if (p.get('at') is None) != (p.get('size') is None):
+            return 'a detail needs both: at=, its middle, and size=, how many pixels of the master it is wide'
+        if box and (len(box) < 3 or min(box[2:]) <= 0):
+            return 'it is a picture, and its box needs a width: (left, top, width, height) in mm'
+    elif kind == 'words':
+        if p.get('at') is not None and p.get('on') is None:
+            return 'at= is a place on a picture, and these words hang on none'
+        if not box and p.get('at') is None:
+            return 'these words have no place: box=(left, top) in mm'
+    elif kind == 'pen':
+        for key, m in p['marks'].items():
+            if m['mark'] == 'picture' and not m.get('off') and _amiss(m | {'kind': 'picture'}):
+                return f'{key}: {_amiss(m | {"kind": "picture"})}'
+    return ''
+
+
+def _sourced(code, hand):
+    """Where the words that stand come from. A source belongs to the words that it was said of, and to no others."""
+    text = hand['text']['is'] if 'text' in hand else code.get('text')
+    said = hand.get('source')
+    if said and said.get('of', text) == text:
+        return said['is']
+    return code.get('source') if text == code.get('text') else f'given: {hand["text"]["by"]}'
+
+
+@contextlib.contextmanager
+def _noted(d, by):
+    """Writes down what the block does to the hands' parts, as one step: field by field, what stood there and what stands now."""
+    before = _fields(d)
+    yield
+    after = _fields(d)
+    changes = [{'where': list(k), 'before': before.get(k), 'after': after.get(k)} for k in dict.fromkeys([*before, *after])
+               if before.get(k) != after.get(k)]
+    if changes:
+        log = d.setdefault('log', [])
+        log.append({'n': len(log) + 1, 'by': ' '.join(str(by).split()), 'when': time.strftime('%Y-%m-%d %H:%M'), 'changes': changes})
+
+
+def _fields(d):
+    out = {}
+    for name, p in d['panes'].items():
+        for k, v in p['hand'].items():
+            if k != 'marks':
+                out[name, None, k] = dict(v)
+                continue
+            for mark, change in v.items():
+                out |= {(name, mark, f): dict(w) if isinstance(w, dict) else w for f, w in change.items()}
+    return out
+
+
+def _at(d, where):
+    name, mark, k = where
+    hand = d['panes'].get(name, {}).get('hand', {})
+    return (hand if mark is None else hand.get('marks', {}).get(mark, {})).get(k)
+
+
+def _put(d, where, v):
+    name, mark, k = where
+    p = d['panes'].setdefault(name, {'code': None, 'hand': {}})
+    hand = p['hand'] if mark is None else p['hand'].setdefault('marks', {}).setdefault(mark, {})
+    if v is None:
+        hand.pop(k, None)
+    else:
+        hand[k] = v
+    if mark is not None and not hand:
+        p['hand']['marks'].pop(mark)
+    if not p['hand'].get('marks', True):
+        p['hand'].pop('marks')
+    if p['code'] is None and not p['hand']:         # words of a hand's own, and the hand took them back
+        d['panes'].pop(name)
+
+
+def _step(s):
+    """What one step did, in a few words."""
+    out = {}
+    for c in s['changes']:
+        name, mark, k = c['where']
+        if k in ('over', 'kind') or k == 'source' and any(o['where'] == [name, mark, 'text'] for o in s['changes']):
+            continue
+        word = {'box': 'moved', 'at': 'its end moved', 'points': 'moved', 'off': 'taken away'}.get(k, f'its {k} changed')
+        if c['after'] is None:
+            word = f'let go of its {k}'
+        elif k == 'text':
+            word = f'now {textwrap.shorten(c["after"]["is"], 40, placeholder=" ...")!r}'
+        out.setdefault(repr(name) + (f', {mark}' if mark else ''), []).append(word)
+    return '; '.join(f'{n} {", ".join(w)}' for n, w in out.items())
 
 
 def _short(what):
@@ -672,6 +933,8 @@ def _marked(marks, hands):
             continue
         taken.add(hit)
         out[hit] = marks[hit] | {k: v['is'] for k, v in change.items() if k != 'over'}
+        if out[hit]['mark'] == 'words':
+            out[hit]['source'] = _sourced(marks[hit], change)
     return out, aside
 
 
@@ -682,9 +945,12 @@ def _hands(d, stands):
             'colour': 'its colour changed', 'face': 'its type changed', 'length': 'its length changed'}
     for name, p in d['panes'].items():
         said = []
-        code = p['code'] or {}
+        code, now = p['code'] or {}, stands.get(name, {})
         for k, v in p['hand'].items():
             if k in ('marks', 'kind'):
+                continue
+            if k == 'source' and v.get('of', now.get('text')) != now.get('text'):
+                said.append(f'its source, {v["is"]!r} by {v["by"]}, was said of {v["of"]!r} and is not said of these words')
                 continue
             if k == 'source' and 'text' in p['hand']:
                 continue
@@ -693,13 +959,16 @@ def _hands(d, stands):
             moved = p['code'] is not None and k != 'off' and code.get(k) != v['over']
             said.append(f'{word} by {v["by"]}' + (f' (the code has since said {code.get(k)!r})' if moved else ''))
         for key, change in p['hand'].get('marks', {}).items():
-            lost = key in stands[name].get('aside', {})
+            lost = key in now.get('aside', {})
             words = ', '.join('taken away' if k == 'off' else f'retyped {v["is"]!r}' if k == 'text' else what.get(k, f'its {k} changed')
                               for k, v in change.items() if k not in ('over', 'source'))
             by = next(v['by'] for k, v in change.items() if k != 'over')
             (aside if lost else said).append(f'{name!r}, {key}: {words}, by {by}' if lost else f'{key}: {words} by {by}')
         if said:
-            out.append(f'A hand: {name!r} {"; ".join(said)}. It stands.')
+            why = 'no code and no words of a hand say what it is' if not now else '' if 'off' in p['hand'] else \
+                'the code no longer names this pane' if now.get('off') == 'not named by the last run' else 'the code took it away' if now.get('off') else \
+                f'it hangs on {now["on"]!r}, which is not on the page' if now.get('on') and stands.get(now['on'], {'off': True}).get('off') else ''
+            out.append(f'A hand: {name!r} {"; ".join(said)}. ' + (f'It is kept, and not drawn: {why}.' if why else 'It stands.'))
     if aside:
         out.append('Set aside, for the code no longer draws what the hand changed: ' + '; '.join(aside)
                    + '. Give a mark a name=, and a hand\'s change stays with it.')
@@ -713,7 +982,8 @@ def _spoken(words):
     out = []
     for word, hit in (('Read off the picture by an agent, and checked by nobody', lambda s, hung: s == 'seen'),
                       ('Open, until somebody says', lambda s, hung: s == 'open'),
-                      ('On the picture, and they say no source', lambda s, hung: s is None and hung)):
+                      ('On the picture, and they say no source', lambda s, hung: s is None and hung),
+                      ('They say no source, which only a title or a heading needs not', lambda s, hung: s is None and not hung)):
         w = [x for x in words if hit(x[2], x[3])]
         if w:
             out.append(f'{word}: {few(w)}.')

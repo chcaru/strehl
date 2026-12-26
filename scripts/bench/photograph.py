@@ -7,7 +7,8 @@ Where things lie. BENCH_STORE is a folder of your own (without it, one among the
 
 `renders` are masters or folders that hold some; `settings` is the person's own Develop file for the photograph
 (a copy); `presets` a copy of the person's export presets; `theirs` the picture its person already made; `master` the
-one to begin with. Everything a call keeps
+one to begin with; `scale` a copy of the scale that Strehl keeps for the subject, as it was on the day of the copy: nobody
+tells the bench when that changes. Everything a call keeps
 goes to BENCH_STORE/photographs/<name>/. Nothing is ever written beside a master.
 """
 import hashlib
@@ -150,7 +151,7 @@ def stack(name, *, author=None, master=None):
         x, y = S.where('frame', 100, 100)                # a place of the finished picture, in the master
         S.frame = None                                   # the whole again
         S
-    Gives: a photograph: .master, .renders, .size, .turn, .frame, .settings, .where(file, x, y), .hunts. help(S) says
+    Gives: a photograph: .master, .renders, .size, .turn, .frame, .settings, .scale, .where(file, x, y), .hunts. help(S) says
         what each is. A place is x, y in the upright, full-size master; an array is a[y, x]. It prints the names of
         the pictures that were kept, and how many offers are open.
     Costs: reading some small files. 'made' is drawn at its first call.
@@ -326,8 +327,12 @@ class Stack:
     @property
     def scale(self):
         """Micrometres a pixel of the master, and how that is known; None where nobody knows. `S.scale = 4.1` keeps one here, as
-        does dict(um_per_px=4.1, slide='stage micrometre') or dict(magnification=2, pitch_um=3.76). `scale` in stacks.json is
-        a copy of the one that Strehl keeps for the subject, in its own form; where the two differ, it says so."""
+        does dict(um_per_px=4.1, slide='stage micrometre') or dict(magnification=2, pitch_um=3.76). From a photograph T of a slide,
+        taken with the lens as it stood for this animal, it is measured: dict(slide='stage micrometre', of=T, line=((x, y), (x,
+        y)), every=100) finds the rulings, 100 µm apart, that a line crosses; dict(slide=..., between=((x, y), (x, y)), um=1000)
+        takes two that you read. `scale` in stacks.json is
+        a copy, of the day it was made, of the one that Strehl keeps for the subject; where that and one kept here differ, it says so.
+        A number that you type is called given, never measured."""
         from . import scale
         return scale.of(self)
 

@@ -165,6 +165,7 @@ class Pen:
     def picture(self, what, box, *, at=None, size=None, name=None):
         """A picture in `box`, left, top, width, height in mm of the page: the photograph, a kept name, a file or an array;
         with `at=` and `size=` one place of it, `size` pixels of the master wide."""
+        self._page._fits({'kind': 'picture', 'box': _box(box, 3)})
         return self._add(name, {'mark': 'picture', 'of': self._page.shown(what), 'box': _box(box, 3),
                                 'at': at and points([at])[0], 'size': size and number(size, 'size', 1)})
 

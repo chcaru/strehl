@@ -57,31 +57,98 @@ a place for each single letter, so no writer sets a line of type of its own.
 - **Which faces:** the page takes the PC's own (here Palatino Linotype and Bahnschrift) or files
   that it names. No type file is in this repository. The same plate in both sets:
 
-![The title and two names in the PC's faces, above, and in EB Garamond and Barlow Condensed](two-faces.jpg)
+![The PC's faces above, EB Garamond and Barlow Condensed below](two-faces.jpg)
 
 A page that is handed on as a PDF may carry letters of the PC's faces: their files say that a
 document may (VERIFIED in the files, field `fsType`). For a page of the web that is another question
 (UNVERIFIED): take faces with an open licence there, or `outlines=True`.
 
+## The page by hand
+
+`c.by_hand('plate.html')` writes one file. Its person opens it from disk in a browser. No program
+runs beside it, and the file may load nothing from anywhere (its own rule, `default-src 'none'`).
+
+![The page by hand in a browser](by-hand.jpg)
+
+| With a mouse | What it does |
+| --- | --- |
+| drag words | they move, and a pointer's line follows |
+| drag the blue square at a pointer's end | it points at another place |
+| click words, type | they are retyped, and count as given by their person |
+| drag a line or an area that a pen drew, or one of its points | it moves |
+| Take away, New words, Undo, Back | |
+
+A button copies the changes as text, one line each:
+
+```text
+strehl page 1 "plate"
+"Scutellum" box 24.37 104.2
+"Suture" at 3236.4 5012.8
+"Elytron" text "Wing case"
+"Claws" off
+end 4
+```
+
+`c.read(text)` lays them in with the same rules as `c.hand`. It takes all of them or none: a line
+that was changed on the way, a text that was cut off, or the text of another page is refused, and
+the file stays as it was. Round quotes and the marks of a chat that quotes are taken. A pointer's
+end travels as the master's x, y, so it stays right when the code has moved the picture meanwhile.
+
+On a telephone the same file is laid out for a finger. A tap chooses the nearest word and makes it
+large enough to read; only what was tapped can then be dragged, any other movement moves the page.
+The end of a pointer has a ring beside it, because a finger hides what it touches. If the browser
+refuses to copy, the text stands there to be marked by hand.
+
+![Three states on a telephone: the page, a word that was tapped, the text that comes back](by-hand-telephone.jpg)
+
+Not there yet: a hand cannot move or resize a picture on this page, change a size or a colour, or
+move a mask. `c.hand` can do the first two. Tried with a scripted mouse and scripted fingers in Edge
+alone, at the size of a telephone and not on one. **A person who has never seen it is still owed**;
+the pass line asks for one.
+
 ## Memory
 
 A page takes at most 40 bytes for each of its dots, beside the picture files that lie on it. It is
-drawn in strips, and type letter by letter, only where the page is. MEASURED by the author, the
-highest private memory of the whole program, read from outside: the scarab plate (4,323 x 3,898
-dots, with a picture of 6,698 x 9,143) 995 MB for each of the three files, 1.2 GB before; a line of
-18 letters in 144 points on a page of 15 million dots, at most 40 bytes a dot, 158 before. A page
-that needs more than half of the free memory is refused before it is drawn.
+drawn in strips, type letter by letter, and the dots of a picture are made only when a strip asks
+for them: nothing is made of what hangs over the edge, and ten pictures cost what one does. A box
+more than four times as large as the page was typed in pixels, and is refused in words. MEASURED by
+the author on A4 at 300 dots an inch, over the same page with one word on it: ten details of the
+whole page 2.5 bytes a dot, one picture under ten masks and maps 8.4, light changed under all of it
+4.0, SVG and PDF 2.7. A page that needs more than half of the free memory is refused before it is
+drawn.
 
 ## The scale
 
 Strehl keeps one scale for each subject, `ScaleCalibration` in `catalog-subjects.rs`: micrometres a
 pixel, *measured* on a slide or *entered* as a magnification and a pixel pitch (VERIFIED). `S.scale`
-speaks that form and those two words. `scale` in `stacks.json` is a copy of the subject's; `S.scale
-=` keeps one in the bench. If both are there and differ by more than 1 in 100, the page prints both.
-The bench does not read the desktop's catalogue itself.
+speaks that form. `scale` in `stacks.json` is a copy of the subject's, as it was on the day of the
+copy; `S.scale =` keeps one in the bench. If both are there and differ by more than 1 in 100, the
+page prints both. The bench does not read the desktop's catalogue itself, so it cannot tell when
+that changes.
+
+| What the page says of a number | When |
+| --- | --- |
+| measured on ..., over 11 rulings 100 µm apart, good to ... | the bench fitted them on a photograph of the slide |
+| measured on ..., between two places ... apart | somebody read two places there, and the bench divided |
+| measured on ..., as Strehl keeps it | it is the subject's own, and names a slide |
+| entered, not measured | a magnification and a pixel pitch |
+| given by ... | somebody typed it, with or without a slide's name |
 
 A bar is never typed: its length comes from the scale and from how large the picture lies on the
-page, each time the page is drawn. A round length is chosen by the desktop's own rule.
+page, each time the page is drawn. **It gives a length only where a record says how the pixels lie
+in the master:** the photograph, a kept picture, a file that `develop` wrote, an array that knows
+its place. On any other file or array it counts that file's own pixels and says so, also where the
+size happens to fit, for every uncropped picture of a camera has the same size.
+
+## Whose words, and what is written
+
+- **A source belongs to the words that it was said of.** Whoever retypes a word, in a call, by hand
+  or in the file, does not take the old word's record along: the new one is *given* by them.
+- **Nothing that could not be drawn gets into `page.json`.** Each change is looked at as a whole
+  before the file is written. If a pane would have no place or no width, all of it is refused.
+- **A file that comes while a page is drawn stays**, and the page is not written.
+- **The lock of a page is the PC's own.** It ends with its program, however that ends. Who cannot
+  have it within 20 seconds is told so.
 
 ## The checks
 
@@ -92,11 +159,16 @@ page, each time the page is drawn. A round length is chosen by the desktop's own
 | moved, retyped, taken away; the code runs again; all three stand | the same file without its `hand` parts: none of the three stands |
 | a place of the master is where the page draws it, on the figure and on a detail | an address read off the finished file misses by more than three dots |
 | a bar over a drawn slide is right within 1 in 100, at three scales | a scale that is 3 in 100 wrong |
-| three programs write one page at the same time, and nothing is lost | it did, on one run: Windows refuses to remove a lock that another reads |
+| three programs write one page at the same time, and nothing is lost | it did, on one run of slice 1 |
 | PDFium and Edge draw the PDF and the SVG as the PNG is | a title moved by half a millimetre |
 | the picture inside the PDF is the PNG's, code for code | |
 | a file or a kept name is never taken for words | slice 1's code |
+| with a scripted mouse: moved at both ends, retyped, taken away; read; the code runs again; all stand | the test above, without the hand's part |
+| the window shows what the page becomes | the page as it was before the hand |
+| a text changed on the way leaves the file as it was | ten such texts |
 | a page takes no more than 40 bytes a dot | slice 1's code, on four pages of five |
+| a bar counts what lies under it, on eight kinds of picture | slice 3's code, on five of them |
+| what its readers found: 22 tests of [theirs](reviews/), as they wrote them | slice 1 failed 18, slice 3 failed 18 |
 | a smaller picture keeps its light | an average of codes |
 | lines and areas cover what they should | |
 
