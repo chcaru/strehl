@@ -13,10 +13,10 @@ beetle" is the black jewel beetle.
 **In short.**
 
 - **Five of the merge's six faults look like one fault with five faces.** Beside a bright thing at
-  another depth, the coarse sizes of detail come from shots far out of focus. Their sum is too light (balls of light,
-  fog) or too dark (holes, things turned red or violet). Where it is too dark, the last clamp writes
-  the darkest shot. That they share one root was put to three tests that could have refuted it. None
-  did. It is not proved. The sixth, a net of 2 px, has a cause of its own.
+  another depth, the coarse sizes of detail come from shots far out of focus. Their sum is too light
+  (balls of light, fog) or too dark (holes, things turned red or violet). Where it is too dark, the
+  last clamp writes the darkest shot. That they share one root was put to three tests that could
+  have refuted it. None did. It is not proved. The sixth, a net of 2 px, has a cause of its own.
 - **A switch that exists takes most of it away.** `STREHL_PYRAMID_PITS=two-reads` with the haze rule
   leaves 7 to 35 % of today's faulty px, and nearly none of the net. It has a price (below).
 - **The four-shot capture and its assembly are clean.** No zipper, no colour slip, no doubled hair was
@@ -158,8 +158,8 @@ rule. Share of today's faulty px that is left, in %, and in brackets the px of n
 | Net, scarab, % of lit px, today 0.43 | 0.23 | 0.03 | **-0.01** |
 
 - **Two reads is best or near it in every row.** By eye it is not whole: a pale leaf stays at
-  2212,4552, a dim ball at 3163,5371, half the fog. New with it: a dull red stain at 2797,3015, red veins at
-  2874,3578, and a black notch at 2836,3009 that a step after the merge makes.
+  2212,4552, a dim ball at 3163,5371, half the fog. New with it: a dull red stain at 2797,3015, red
+  veins at 2874,3578, and a black notch at 2836,3009 that a step after the merge makes.
 - **One exposure cures the net but paints new cyan slabs on the dragonfly** (2819,3105; 2715,3508).
 - **Do not just take the clamp away.** That gives 5 times the red and 11 to 32 times the holes. The cure
   must keep the sizes of one place in shots that agree.
@@ -182,8 +182,9 @@ Known faults, wider than recorded: the glint layer's boxes are 12 of the dragonf
 
 The verifier: [page](qf-hunt2/verify/README.md), [blind answers](qf-hunt2/verify/blind-answers.csv).
 Phone sheets by the verifier: [the finished beetle](qf-hunt2/verify/sheet-1-finished-picture.jpg),
-[the merged dragonfly](qf-hunt2/verify/sheet-2-merged-dragonfly.jpg). The hunters:
-[false colour](qf-hunt2/h1/README.md), [ground and outline](qf-hunt2/h2/results.md),
-[steps and grids](qf-hunt2/h3/results.md), [four shots](qf-hunt2/h4/results.md),
-[depth steps](qf-hunt2/h5/measure.md) (the measure; its finds are 2, 3 and 11 here). Where a hunter's page and the verifier's differ, the verifier's
-holds. The loader that all of them used: `qf-hunt2/scripts/mat.py`.
+[the merged dragonfly](qf-hunt2/verify/sheet-2-merged-dragonfly.jpg). The hunters: [false
+colour](qf-hunt2/h1/README.md), [ground and outline](qf-hunt2/h2/results.md), [steps and
+grids](qf-hunt2/h3/results.md), [four shots](qf-hunt2/h4/results.md), [depth
+steps](qf-hunt2/h5/measure.md) (the measure; its finds are 2, 3 and 11 here). Where a hunter's page
+and the verifier's differ, the verifier's holds. The loader that all of them used:
+`qf-hunt2/scripts/mat.py`.
