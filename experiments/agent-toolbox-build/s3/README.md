@@ -146,7 +146,15 @@ compared by SHA-256 (MEASURED):
 | The made window, of either one's fill: fold and finish | the same, 9 files | the same, 9 files |
 | Beetle, scarab and dragonfly windows, engine defaults: fold | the same, 9 files each | the same, 9 files each |
 | The same three, haze switch on: fold | the same, 9 files each | the same, 9 files each |
-| Control: the haze switch on in one of the two | another, as it must be, for all three | not run |
+| Control: the haze switch on in one of the two | another, as it must be: the three windows and the whole render | not run |
+
+This step's program is of commit `6250cdd46` (SHA-256 `4242e10b...`), the other of `fdcdeafa3`
+(`3882aced...`).
+
+A TIFF is held by its samples and all its tags but the name of the build that wrote it. The first form
+of the script hashed the whole file. It said "the same" only because both programs were built at one
+commit, and "another" for the next build. The new form does not see the name; it sees one bit of one
+sample, and another tag (MEASURED on made files).
 
 The made stack is too small to be restored, so the restoration is not in these comparisons. This step
 changes no line of it.
@@ -161,11 +169,14 @@ changes no line of it.
 | strehl-gpu, `tests/rule.rs` | 5 passed |
 | strehl-cli, library | 842 passed, 13 failed: the 13 that are known to fail on main |
 | `test-help`, `test-bench`, `test-bench-replay`, `test-bench-rule` | 55, 23, 18 and 8 passed |
-| The other bench tests | OPENPY |
+| `test-bench-finish`, `-m1`, `-measure`, `-lost`, `test-shelf` | 10, 40, 27, 17 and 64 passed; one of each of the first two skipped |
+| `test-bench-p1` | 47 passed, 1 failed: `test_the_renderer_keeps_the_same_queue` |
 
-MEASURED. Not run: the tools that fill the card or time it (`room`, `screen-census`, `timing`), and what needs a capture
-folder. The two new refusals at the door (a name of the text's own in an array's place, a place past the largest
-number) were each seen to fail with the check taken out.
+MEASURED. The one failure waits up to 30 seconds for a watcher, on a PC that was full of builds. Alone
+it passed 4 of 4 times, and nothing that it tests was changed in this step. So the busy PC is the likely
+cause (ARGUED). Not run: the tools that fill the card or time it (`room`, `screen-census`, `timing`),
+and what needs a capture folder. The two new refusals at the door (a name of the text's own in an
+array's place, a place past the largest number) were each seen to fail with the check taken out.
 
 ### Words of the design that S3 changes
 
