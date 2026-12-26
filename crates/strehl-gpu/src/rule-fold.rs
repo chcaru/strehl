@@ -71,7 +71,7 @@ pub(super) struct Rules {
 }
 
 /// The card's own clock at the beginning and the end of one pass.
-struct Clock {
+pub(super) struct Clock {
     set: wgpu::QuerySet,
     resolve: wgpu::Buffer,
     readback: wgpu::Buffer,
@@ -282,17 +282,8 @@ impl Kernel {
 
 impl Rules {
     /// The clock, where the piece sent now is timed by it.
-    fn running(&self) -> Option<&Clock> {
+    pub(super) fn running(&self) -> Option<&Clock> {
         self.clock.as_ref().filter(|_| self.timing)
-    }
-
-    pub(super) fn stamps(&self) -> Option<wgpu::ComputePassTimestampWrites<'_>> {
-        self.running()
-            .map(|clock| wgpu::ComputePassTimestampWrites {
-                query_set: &clock.set,
-                beginning_of_pass_write_index: Some(0),
-                end_of_pass_write_index: Some(1),
-            })
     }
 
     /// The least or the greatest of plane `c` in accumulator `target`.
@@ -736,6 +727,37 @@ impl GpuFold {
         self.submit_part(Recorder { calls: ours }, true, after)
     }
 
+    /// Each call in a pass of its own, and the clock read where the first and the second begin.
+    ///
+    /// The end of the first pass is no end: read there, the clock told of 0.001 ms for a piece of
+    /// 14 ms, and behind a second dispatch in the same pass it told no more. The next pass waits
+    /// for the buffers of the first before it begins.
+    pub(super) fn record_by_the_clock(
+        &self,
+        clock: &Clock,
+        encoder: &mut wgpu::CommandEncoder,
+        rec: &Recorder,
+        slot: usize,
+    ) {
+        for (i, (k, _, n)) in rec.calls.iter().enumerate() {
+            let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                label: Some("rule-timed"),
+                timestamp_writes: Some(wgpu::ComputePassTimestampWrites {
+                    query_set: &clock.set,
+                    beginning_of_pass_write_index: Some(i as u32),
+                    end_of_pass_write_index: None,
+                }),
+            });
+            let (pipeline, bind) = self.kernel(*k, slot);
+            pass.set_pipeline(pipeline);
+            pass.set_bind_group(0, bind, &[(i as u64 * self.param_stride) as u32]);
+            // A piece has 2^30 samples at most, and one row of groups 2^24.
+            let groups = n.div_ceil(WG);
+            let rows = groups.div_ceil(65535);
+            pass.dispatch_workgroups(if rows == 1 { groups } else { 65535 }, rows, 1);
+        }
+    }
+
     /// Sends one piece by itself and waits for it: its own seconds ([`Hold::own`]).
     fn timed(&mut self, call: (Kernel, Params, u32)) -> Result<f64, String> {
         let timing = |fold: &mut Self, on: bool| {
@@ -744,8 +766,12 @@ impl GpuFold {
             }
         };
         timing(self, true);
+        // The rule's start over nothing, for the clock to be read before it.
+        let nothing = (Kernel::RuleStart, Params::default(), 1);
+        let calls = Recorder {
+            calls: vec![call, nothing],
+        };
         let began = std::time::Instant::now();
-        let calls = Recorder { calls: vec![call] };
         let index = self.submit_part(calls, false, |encoder, fold| {
             if let Some(clock) = fold.rules.as_ref().and_then(|r| r.running()) {
                 encoder.resolve_query_set(&clock.set, 0..2, &clock.resolve, 0);
@@ -989,6 +1015,59 @@ mod tests {
             left -= n;
         }
         (own, hold.plane, hold.stopped.is_some())
+    }
+
+    /// The card's clock tells of a piece all the time that it takes. No text that the door lets
+    /// in is long enough to see that, so this one has a loop and goes round the door: some 5 ms
+    /// for a piece of 65,536 samples, four of them a plane.
+    #[test]
+    #[ignore = "needs a Vulkan GPU with f64"]
+    fn the_cards_clock_waits_for_the_piece() {
+        use strehl_core::pyramid::{BandMerge, MergeConfig};
+        crate::time_rules();
+        let long = |steps: u32| {
+            let text = format!(
+                "fn bounds(h: Here) -> vec2f {{ var a = h.x; for (var i = 0u; i < {steps}u; i++) \
+                 {{ a = sin(a) + 0.5; }} return vec2f(a); }}"
+            );
+            let whole = format!("{text}\n{}", rule::engine_text());
+            let module = naga::front::wgsl::parse_str(&whole).unwrap();
+            let words = crate::strict::compile_restricted(&module).unwrap().0;
+            rule::Rule {
+                text,
+                functions: vec!["bounds"],
+                arrays: Vec::new(),
+                reads_plane: false,
+                // As much as makes a piece of no more than the first one's samples.
+                work: Hold::MOST / Hold::FIRST as u64,
+                words,
+                trial: None,
+            }
+        };
+        let n = 256;
+        let mut merge = BandMerge::new(n, n, 4, MergeConfig::default());
+        let mut gpu = GpuFold::new(&merge).unwrap();
+        let place = Upright {
+            x: [0.0, 1.0, 0.0],
+            y: [0.0, 0.0, 1.0],
+        };
+        gpu.add_rule(&long(400_000), &[], vec![place; 4]).unwrap();
+        assert!(gpu.rule_by_the_cards_clock());
+        let plane = vec![9.0f32; n * n];
+        let refs = vec![&plane[..]; 4];
+        let mut best = (0.0, f64::INFINITY);
+        for f in 0..5 {
+            gpu.show_plane(f).unwrap();
+            let began = std::time::Instant::now();
+            gpu.add_frame(&mut merge, &refs, &plane, Some(&[0.41]));
+            let wall = began.elapsed().as_secs_f64();
+            if wall < best.1 {
+                best = (gpu.rule_seconds(), wall);
+            }
+        }
+        println!("{:.4} s by the card, {:.4} s went by", best.0, best.1);
+        assert!(best.1 > 0.008, "too quick to tell");
+        assert!(best.0 > 0.6 * best.1 && best.0 <= best.1);
     }
 
     /// The review's numbers: at the slowest rate seen a rule of 32 s a plane was booked at 13 to

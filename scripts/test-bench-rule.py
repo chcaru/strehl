@@ -152,6 +152,7 @@ class Rules(unittest.TestCase):
                 (lambda: bench.fold(self.w, minutes=3), 'only a rule reads that'),
                 (lambda: fold(fields=fields, minutes=0), 'minutes: 0: more than none, and 180 at most'),
                 (lambda: fold(fields=fields, minutes=181), 'more than none, and 180 at most'),
+                (lambda: fold(fields=fields, minutes=1e-8), 'by its trial it takes about .* for .* planes, and minutes= gives'),
                 (lambda: bench.fold(self.w, {'STREHL_PYRAMID_PITS': 'two-reads', **HAZE}, rule=EMPTY),
                  'a rule was never tried beside it')):
             with self.assertRaisesRegex(ValueError, says) as caught:
@@ -159,9 +160,9 @@ class Rules(unittest.TestCase):
             self.assertNotIn(self.temp.name, str(caught.exception))
         with self.assertRaisesRegex(RuntimeError, r'finish\(w, w.recipe \| \{.*\}, light=a\)'):
             bench.fold(self.w, {'STREHL_GLINT_LAYER_SPARE': 'vouched'}, rule=EMPTY)
-        # So few minutes that they are over with the first plane: the merge ends and says so.
-        with self.assertRaisesRegex(RuntimeError, 'not done after 0.00001 minutes, the most it was given'):
-            fold(fields=fields, minutes=1e-5)
+        # A twentieth of a second, over with the first planes: the merge ends and says so.
+        with self.assertRaisesRegex(RuntimeError, 'not done after 0.001 minutes, the most it was given'):
+            fold(fields=fields, minutes=1e-3)
         with self.assertRaisesRegex(FileNotFoundError, 'neither a file nor lines'):
             fold('no-such-rule.wgsl')
         with self.assertRaisesRegex(TypeError, 'withuot'):

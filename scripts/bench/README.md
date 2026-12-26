@@ -219,16 +219,16 @@ that out in numpy and hand it in. A read of an array counts 64 steps, and a tabl
 read. A table's length is written as a number, all variables together have 1024 bytes at the most, and a struct holds no other
 struct. A wrong text is refused with its line before any plane is read.
 
-Windows resets the graphics driver when one piece of work holds the card for two seconds, and ends every program's work on it,
-a person's render too. So your text is first tried on a few rows, and refused if a plane would take more than 4 s at that
-rate. The trial takes every branch of the text, whatever your arrays and planes would lead to: `if h.plane > 100` hides nothing
-from it, and a branch that no pixel of yours ever takes counts too. A text with over 31 `else if` after one another, cases of
-one `switch`, or branches inside branches, is refused for that. Then the rule is sent in small pieces, each waited for, and the
-next is larger only where the last was quick. Three slow ones in a row, or more than 60 s for one plane, and the merge stops
-and says so. The time is read from the card's own clock, so a wait for
-other programs is not held against your rule. It counts for the whole: a merge with a rule ends 20 minutes after its trial
-began, done or not; `minutes=` gives it another end, 180 at most. The worst that a stranger's rule can do is a bad picture of
-this one window, and that much time on the card.
+Windows resets the graphics driver when one piece of work holds the card for two seconds, and ends every program's work on
+it, a person's render too. So your text is first tried on a few rows, and refused if a plane would take more than 4 s at that
+rate. The trial takes every branch of the text, whatever your arrays and planes would lead to: `if h.plane > 100` hides
+nothing from it, and a branch that no pixel of yours ever takes counts too. A text with over 31 `else if` after one another,
+cases of one `switch`, or branches inside branches, is refused for that. Then the rule is sent in small pieces, each waited
+for, and the next is larger only where the last was quick. Three slow ones in a row, or more than 60 s for one plane, and the
+merge stops and says so. The time is read from the card's own clock, so a wait for other programs is not held against your
+rule. The whole has an end too, waits counted: 20 minutes after its trial began, a merge with a rule stops, done or not;
+`minutes=` gives it another end, 180 at most. The worst that a stranger's rule can do is a bad picture of this one window, and that much time on
+the card.
 
 **Hold a rule against its placebo.** With `placebo=24` the same text and the same arrays are asked about the plane 24 kept
 planes further on. At every pixel it lets as many planes as the rule itself, only the wrong ones. What it mends as well as

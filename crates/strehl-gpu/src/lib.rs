@@ -2277,10 +2277,12 @@ impl GpuFold {
                     u64::from(q) * 8,
                 );
             }
+        } else if let Some(clock) = self.rules.as_ref().and_then(|r| r.running()) {
+            self.record_by_the_clock(clock, &mut encoder, &rec, slot);
         } else {
             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
                 label: Some("fold"),
-                timestamp_writes: self.rules.as_ref().and_then(|r| r.stamps()),
+                timestamp_writes: None,
             });
             for (i, (k, _, n)) in rec.calls.iter().enumerate() {
                 if *n == 0 {
