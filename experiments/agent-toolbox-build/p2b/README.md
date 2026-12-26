@@ -597,6 +597,40 @@ Each gets its probe as a test that fails first, and a commit of its own.
   `deliver.py`, `crops.py` and `crop_set.py` refuse a photograph with a layer.
 - The reviewer's `c1` and `c2` come in as they are. Then `main`, the suites, the hand-back.
 
+### What was built
+
+Each finding has a commit that begins with its number. "Before" is the reviewer's own probe on the code
+of the third round, run again here (MEASURED: 11 of its 20 passed, 9 failed). The tests of the desktop
+are in `app-edit-history-review-3-tests.rs`, those of the model in `history-layer-tests.rs`.
+
+| Finding | Before | Now | Its test |
+| --- | --- | --- | --- |
+| N1 | `b1` failed: number 2 was written | the file keeps every byte | `b1` |
+| N2 | `develop` and a desktop knew nothing of the layer | the file names it in the same step; a desktop with the setting off stops; an open window saves over it | `n2_*`, `the_settings_file_names_a_layer_in_the_same_step`, `test-history.py` |
+| N3 | nothing said before the curve, and a wrong advice | both places measured in the finished picture, with the strength | `n3_*`, `test_the_page_runs_as_written_and_the_ground_is_measured` |
+| N4 | `a4`, `a4b` failed: marks and debts lost | the export is refused for both | `a4`, `a4b` |
+| N5 | a line by hand laid light marked `captured` | not laid, and named | `a_layer_that_was_put_into_the_file_is_not_laid` |
+| N6 | gone at the second look, in silence | named at every look, with the word | `a_layer_of_the_settings_whose_word_is_not_known_is_named` |
+| N7 | `b2` wrote number 2, `b3` said nothing | no layer comes; the status names it | `b2`, `b3` |
+| N8 | `c4`: nobody told, and the file had the mark | answer, status, record and bench name it; the mark is not in the file | `c4`, `every_file_says_the_marks` |
+| N9 | `a3`: developed under the old steps, unsaid | the history stops until the person says that it is the same | `a3` |
+| N10 | `c3`: a folder stayed | nothing stays | `c3` |
+| `preview`, older scripts | no marks | `preview` says them, the scripts refuse | `s4_*`, `test_the_older_scripts_refuse_a_picture_with_a_layer` |
+
+**The guard, as built.** `library-keeps.rs`. The desktop writes `strehl-keeps.json` with the setting on:
+at its start into its output folder, and at the opening of a photograph into that folder if the
+photograph lies in it, else into the photograph's own folder. The nearest word above the photograph
+counts. A file that does not read says nothing, so the call refuses. A photograph in `BENCH_STORE` is
+exempt while no word lies above it that says less.
+
+**What the guard cannot do.** The word says that one desktop that keeps the number has opened the
+library, and not that no older one ever will. An older one that is started afterwards on the same
+library still writes over a layer; the history has it, and this build shows it again.
+
+**A merge that is taken back has its own marks only if its record was kept** beside the kept copy, as
+`<the copy>.made.toml`. The page of `merged_again` says so. Without that record the picture is judged as
+every picture without one.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
