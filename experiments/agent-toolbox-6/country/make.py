@@ -384,17 +384,18 @@ def sink(o, share):
 
 
 def letter(a, unit):
-    """The one line at the foot: Consolas if there is one, 20 units high, spaced 0.12 em, grey 110."""
-    size, H = round(20 * unit), a.shape[0]
+    """The one line at the foot, readable on a telephone: Consolas if there is one, 34 units high, grey 170."""
+    size, H = round(34 * unit), a.shape[0]
     try:
         font = ImageFont.truetype("consola.ttf", size)
     except OSError:
         font = ImageFont.load_default(size)
     im = Image.fromarray(a)
+    low = 12 if a.shape[1] > a.shape[0] else 36  # a wide picture has only a thin black strip
     d, x = ImageDraw.Draw(im), 36 * unit
     for c in MARK:
-        d.text((x, H - 36 * unit), c, font=font, anchor="ls", fill=(110,) * 3 if a.ndim == 3 else 110)
-        x += font.getlength(c) + 0.12 * size
+        d.text((x, H - low * unit), c, font=font, anchor="ls", fill=(170,) * 3 if a.ndim == 3 else 170)
+        x += font.getlength(c) + 0.06 * size
     return np.asarray(im)
 
 
@@ -717,9 +718,9 @@ def main():
         rf = np.hypot(V.rim[0] - x, V.rim[1] - y).max()
         h = int(np.log(rf / rn) * WIDE / 2 / np.pi * 1.13) // 2 * 2
         o = sink(country(P, x, y, V.valley(x, y) + np.pi, 2 * np.pi, rn, WIDE, h), 0.1)
-        write(at("country-wide.jpg"), o, 92, WIDE / 4000, 6e7)
+        write(at("country-wide.jpg"), o, 92, WIDE / 2600, 6e7)
         small = lambda w: cv2.resize(o, (w, round(h * w / WIDE)), interpolation=cv2.INTER_AREA)
-        write(at("country-wide-phone.jpg"), small(5400), 92, 5400 / 4000)
+        write(at("country-wide-phone.jpg"), small(5400), 92, 5400 / 2600)
         write(at("preview.jpg"), small(1600), 86, 0, 195e3)
         files += ["country-wide.jpg", "country-wide-phone.jpg"]
     if "still" in z.what:
