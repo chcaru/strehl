@@ -82,6 +82,12 @@ where a photograph was left. Every line that means more says `"needs":2`, and a 
 there by name (`a newer Strehl wrote line n`). A history still begins with `"needs":1`. Files of format 1 read as they
 did. Why, and the checks: `../p2b/README.md`, B2.
 
+**Format 3, since part c.** A step of the kind `layer` has one change, `/layers/<its own number>`, whose value names
+the frozen file by its SHA-256, the side of the curve, the strength and the marks. Only such a line says `"needs":3`;
+without a layer the file is as in format 2. It is written by its own call, and one that was put there past that call
+lays nothing. While one is on, the photograph's settings have the number 2. Why, and the checks: `../p2b/README.md`,
+part c.
+
 - **A step says what it changed, not what the settings were.** `changes` name a place in the settings, what stood
   there and what stands there now. A region goes by its id; a heal, a dot and a treatment get a key in the
   history. Any other kind has `what`, the names of its frozen files, its marks and its reach.

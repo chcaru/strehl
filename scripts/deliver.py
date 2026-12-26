@@ -49,9 +49,14 @@ import os
 import pathlib
 import sys
 
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
+
 import numpy as np
 import tifffile
 from PIL import Image, ImageCms
+
+import layered
 
 CROP = 1000          # px, 1:1
 NCROPS = 3
@@ -123,6 +128,7 @@ def main():
                 stem = stem[:-len(suf)]
         stem = stem.split("--")[0]
 
+        layered.refuse(m)
         a = tifffile.imread(m)
         assert a.ndim == 3 and a.shape[2] >= 3, "%s is not RGB" % m
         a8 = to8(a[..., :3])

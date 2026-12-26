@@ -1,0 +1,9 @@
+scarab: 6336 x 9504 upright (given), 1 render. It begins with 'unset-gs', the newest, 2 days old.
+  Settings: its person's own.
+scarab 36 crops, 0 values apart
+dragonfly: 6336 x 9504 upright (given), 1 render. It begins with 'unset-dfly', the newest, 2 days old.
+  Settings: Strehl's plain ones; none of a person's are known here.
+dragonfly 36 crops, 18 values apart
+beetle: 6336 x 9504 upright (given), 1 render. It begins with 'be-off', the newest, 1 day old.
+  Settings: Strehl's plain ones; none of a person's are known here.
+beetle 24 crops, 0 values apart

@@ -5,7 +5,8 @@ writes it: `strehl_edit::history`, in Rust. This file asks that model through th
 (BENCH_HISTORY names it, or it lies beside BENCH_PROGRAM). So the desktop and the bench cannot disagree.
 
 For whoever builds a call that makes a step: `record(S, settings)` for Develop's own settings, `record(S,
-kind='layer', what={...}, marks=['drawn'], reaches=mask, files=[...])` for everything else, `tried(...)` for what
+kind='rule', what={...}, marks=['drawn'], reaches=mask, files=[...])` for everything else but a layer, which has its
+own call, `layer(...)`, `tried(...)` for what
 was only looked at. All three work on any `S` with `.settings_file`, `.folder`, `.author`, `.size` and `.turn`.
 Nothing here signs as a person: a person's hand is the desktop, or `strehl-history --person`.
 """
@@ -13,7 +14,9 @@ import contextlib
 import json
 import os
 import pathlib
+import shutil
 import subprocess
+import tempfile
 import time
 import warnings
 
@@ -186,11 +189,166 @@ def record(S, settings=None, *, name='', why='', kind=None, what=None, marks=(),
 
 def merged_again(S, *, name='', why=''):
     """This photograph was merged again in its own place: the new master is a step, and every earlier step stands. The
-    step names the picture and its recipe by what is in them, from the .made.toml and .recipe.toml that a render by a
-    recipe leaves beside its picture. Without that record only the person says that it is the same photograph, in
-    the desktop. undo(S, step=its number) goes back to the master before, if that file is still in the folder under
-    another name; the answer says so, or that it is gone."""
+    step names the picture and its recipe by the .made.toml and .recipe.toml that a render leaves beside its picture:
+    any render by a recipe, and one by hand through render.fold(..., keep_picture=True). Copy that record along with
+    the picture. Without it only the person says that it is the same photograph, in the desktop.
+
+    Before the new files go in, keep the old ones in the same folder under another name, and the old record with them:
+    the-first.tiff, the-first-linear.tiff and the-first.tiff.made.toml. The step keeps that record's marks and debts,
+    so the desktop still refuses to lose them when somebody goes back to that picture.
+
+    undo(S, step=its number) goes back to the master before, if it is still in the folder under another name; the
+    answer says so, or that it is gone. Beside a master.tiff it is the old master.tiff that has to be there, for the
+    desktop develops that one. A file is known again by its length and by seventeen pieces of it, not by every byte."""
     return Done(_ask(S, 'merged again', **_named(S, name, why)), S)
+
+
+TILE = 256
+
+
+def layer(S, light, *, name='', before=None, after=None, inside=None, at=(0, 0), strength=1.0, marks=(), why=''):
+    """Puts your own light into Develop as one step that can be switched off. It appears in the person's open window by
+    itself, and the photograph's file is not touched.
+
+    Arguments:
+        light (an array [y, x, 3]): the picture there, upright. For a part give at=, its corner. It has another base in
+            each of the two places.
+        before='curve' (the default): on linear light, 1.0 the sensor's white, below the exposure, the colour and the
+            curve. Work on a copy of S.light.
+        after='curve': on the finished picture, sRGB as shown, 0 to 1. Work on develop(S).whole() / 65535, or
+            develop(S).crop((x, y, w, h)) / 65535 for a part; S.light is linear and wrong there. It is not in an HDR
+            file, for that has no such values: an export says so.
+        inside (a mask as large as light, 0 to 1): how much of it shows. None: all of it, all over.
+        strength (0 to 1): over the mask.
+        marks (words): what you did to the light: chosen, toned, cut to black, mixed, moved, parted, added, drawn. Without
+            one it is 'not declared'. An export says them in the file and in a .made.toml beside it, and a limit of the
+            person's goes by them.
+        name, why: for the list, and for whoever comes next.
+    The black ground: a layer lights it in both places, and before the curve the ground key does not take it off again: a
+        light of 0.02 on pure black came out at 86 of 255 before the curve and at 5 after it. So the call develops the
+        place with and without the layer and says how many pixels of pure black it lights. It says too when it could not
+        measure that. Keep the ground out of inside=.
+    Example:
+        import numpy as np
+        from bench.history import layer, undo
+        S = stack('made with settings')
+        W, H = S.size
+        y, x = np.mgrid[:H, :W]
+        mask = np.hypot(x - W / 2, y - H / 2) < 60
+        skin = S.light.copy()
+        skin[mask] *= 0.6
+        done = layer(S, skin, name='deeper skin', inside=mask, marks=['toned'], why='the shell looked grey')
+        undo(S, step=done.lines[0])
+    Gives: the step's line. undo(S, step=its number) takes it off. The settings file names the layer at once, so
+        develop(S) shows it, and a desktop that is not open knows of it later.
+    Costs: its pixels are kept beside the photograph, some 6 bytes a pixel in tiles of 256 where the mask is: 0.36 GB for
+        a whole picture of 60 million. Two small developments of its place, up to 8 million pixels, for the ground.
+    Cannot: run code of yours again when an earlier step changes. The light is as you hand it over: over a heal that
+        comes later it stays what it was.
+    Needs a photograph with its settings file beside it, as every one that Develop has saved, and STREHL_EDIT_HISTORY=on,
+        here and in the desktop. The settings get number 2 with it. A Strehl that keeps that number says so in
+        strehl-keeps.json, in the library's root, when it opens the library with the history on. Where that file is not
+        there or says less, the call refuses: an older Strehl, as one that is installed, would write over the layer or
+        export without it, and say nothing. A photograph in BENCH_STORE is exempt, for no desktop opens it."""
+    if callable(light):
+        raise TypeError('layer takes an array yet, no function. Run it yourself: layer(S, function(S.light), ...)')
+    if (before, after) not in ((None, None), ('curve', None), (None, 'curve')):
+        raise TypeError("a layer lies before='curve' or after='curve'")
+    light = np.asarray(light, np.float32)
+    if light.ndim != 3 or light.shape[2] != 3:
+        raise TypeError(f'light is [y, x, red green blue], not {light.shape}')
+    high, wide = light.shape[:2]
+    mask = np.ones((high, wide), np.float32) if inside is None else np.asarray(inside, np.float32)
+    if mask.shape != (high, wide):
+        raise ValueError(f'inside= is {mask.shape[1]} x {mask.shape[0]}, and light is {wide} x {high}')
+    if not (np.isfinite(mask).all() and mask.min() >= 0 and mask.max() <= 1):
+        raise ValueError('inside= goes from 0 to 1')
+    if not np.isfinite(light[mask > 0]).all():
+        raise ValueError('this light has a hole (nan or inf) inside its mask')
+    W, H = S.size
+    x, y = (int(v) for v in at)
+    if x < 0 or y < 0 or x + wide > W or y + high > H:
+        raise ValueError(f'light of {wide} x {high} at {x}, {y} is not inside the picture, {W} x {H}')
+    curve = 'after' if after else 'before'
+    folder = pathlib.Path(tempfile.mkdtemp(prefix='layer-'))
+    try:
+        file = folder / 'layer'
+        _write_layer(file, light, mask, (x, y), (W, H), int(getattr(S, 'turn', 0)) % 4, curve)
+        what = {'light': 'an array', 'at': [x, y, wide, high]}
+        got = _ask(S, 'layer', file=str(file), strength=float(strength), marks=list(marks), what=what, **_named(S, name, why))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    if _group and got['done']['lines']:
+        _group[-1][2].setdefault(_edits(S), got['done']['lines'][0])
+    done = Done(got, S)
+    ys, xs = np.nonzero(mask > 0)
+    if done.lines and not got['done'].get('aside'):
+        _lit_ground(S, got['settings'], done.lines[0], (x + int(xs.min()), y + int(ys.min()), int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1))
+    return done
+
+
+def _write_layer(file, light, mask, at, size, turn, curve):
+    """The file that strehl_edit::layers reads: a line of text, one of JSON, then tiles of the picture as it lies."""
+    # As it lies: rot90 stands the file upright, and this turns the piece and its corner back.
+    x, y, w, h, W, H = *at, light.shape[1], light.shape[0], *size
+    for _ in range(turn):
+        x, y, w, h, W, H = H - y - h, x, h, w, H, W
+    light, mask = np.rot90(light, -turn), np.rot90(mask, -turn)
+    tiles, body = [], []
+    code = lambda v: np.rint(np.clip(v, 0, 1) * 65535).astype('<u2')
+    for ty in range(y // TILE, (y + h - 1) // TILE + 1):
+        for tx in range(x // TILE, (x + w - 1) // TILE + 1):
+            left, top_ = tx * TILE, ty * TILE
+            box = (min(H - top_, TILE), min(W - left, TILE))
+            x0, y0, x1, y1 = max(left, x), max(top_, y), min(left + TILE, x + w), min(top_ + TILE, y + h)
+            here, there = np.s_[y0 - y:y1 - y, x0 - x:x1 - x], np.s_[y0 - top_:y1 - top_, x0 - left:x1 - left]
+            m = np.zeros(box, np.float32)
+            m[there] = mask[here]
+            lit = code(m) > 0
+            if not lit.any():
+                continue
+            v = np.zeros((*box, 3), np.float32)
+            v[there] = light[here]
+            low, high = (float(v[lit].min()), float(v[lit].max())) if curve == 'before' else (0.0, 1.0)
+            v[~lit] = low
+            v = (v - low) / (high - low) if high > low else np.zeros_like(v)
+            masked = bool((code(m) < 65535).any())
+            tiles.append([tx, ty, low, high, masked])
+            body.append(code(np.sqrt(np.clip(v, 0, 1)) if curve == 'before' else v).tobytes())
+            if masked:
+                body.append(code(m).tobytes())
+    head = json.dumps({'size': [W, H], 'curve': curve, 'tiles': tiles})
+    with open(file, 'wb') as f:
+        f.write(b'STREHL-LAYER 1\n' + head.encode() + b'\n')
+        f.writelines(body)
+
+
+def _lit_ground(S, settings, n, place):
+    """How much pure black ground the layer of line `n` lights: its place is developed with it and without it."""
+    x, y, w, h = place
+    why = 'only a photograph that stack(name) opened can be developed here' if not hasattr(S, 'renders') else \
+        'it covers too much' if w * h > 8e6 else ''
+    if not why:
+        without = [q for q in settings['layers'] if q['id'] != str(n)]
+        without = {k: v for k, v in settings.items() if k != 'layers'} | (
+            {'layers': without} if without else {'version': 1})
+        W, H = S.size                               # what it does beside itself is seen too
+        x0, y0 = max(0, x - 64), max(0, y - 64)
+        place = (x0, y0, min(W, x + w + 64) - x0, min(H, y + h + 64) - y0)
+        try:
+            from .develop import Picture
+            was, now = (Picture(S, s, full=True).crop(place).max(2) for s in (without, settings))
+        except Exception as error:                  # noqa: BLE001 - the step is laid, whatever this is
+            why = f'{type(error).__name__}: {error}'
+    if why:
+        print(f'  whether it lights the black ground was not measured: {why}. Look at it with its shadows lifted')
+        return
+    lit = (was == 0) & (now > 0.5 / 255 * 65535)
+    if lit.any():
+        print(f'  it lights {int(lit.sum())} pixels of ground that was pure black, up to {now[lit].max() / 257:.0f} of 255. '
+              f'The ground must be pure black: undo(S, step={n}), and take them out of inside=')
+    elif (was == 0).any():
+        print(f'  measured: the {int((was == 0).sum())} pixels of pure black there stay black')
 
 
 def tried(S, what, *, name='', why='', kind='try', marks=(), reaches=None, files=()):
@@ -248,7 +406,7 @@ def _ask(S, what, /, **ask):
     """One question to the model. `S` remembers which name the history gave it, the settings that it was handed
     last (`_stands`, as they stood after line `_from`), and the last line that it was told of (`_seen`). A line is its
     number and its check: when lines are gone from the end, their numbers come again."""
-    if what in ('step', 'record') and getattr(S, '_seen', None) is None:
+    if what in ('step', 'record', 'layer') and getattr(S, '_seen', None) is None:
         _ask(S, 'begin')                            # a step says what its author had seen, always
     author = getattr(S, 'author', None) or ''
     seen, begun = getattr(S, '_seen', None) or (None, None), getattr(S, '_from', None) or (None, None)

@@ -47,11 +47,17 @@ import argparse
 import json
 import sys
 from pathlib import Path
+import os
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import numpy as np
 import tifffile
 from PIL import Image, ImageDraw
 from scipy import ndimage
+
+import layered
 
 # 100% crop size, in output pixels. Big enough to judge a halo's full extent
 # and small enough that several fit on a screen side by side.
@@ -125,6 +131,7 @@ def read_linear(path: Path) -> np.ndarray:
     Asserts the on-disk dtype. A silent 8-bit downconversion here would make
     every noise number below meaningless, and would look like a quality result.
     """
+    layered.refuse(path)
     arr = tifffile.imread(str(path))
     if arr.dtype != np.uint16:
         raise SystemExit(

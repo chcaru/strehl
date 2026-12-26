@@ -203,6 +203,11 @@ impl LinearImage {
         preview
     }
 
+    fn layers_after(&self, recipe: &DevelopmentRecipe) -> crate::layers::Layers {
+        let size = [self.width, self.height];
+        crate::layers::Layers::new(recipe, crate::LayerPlace::After, size)
+    }
+
     pub fn render_sdr8(&self, recipe: &DevelopmentRecipe) -> Result<Vec<u8>> {
         self.render_sdr(recipe, |v| (v * 255.0 + 0.5) as u8)
     }
@@ -227,9 +232,11 @@ impl LinearImage {
             None => (self, recipe.clone()),
         };
         let prepared = recipe.prepare();
+        let over = self.layers_after(&recipe);
         let mut result = vec![T::default(); image.pixels.len()];
         result.par_chunks_mut(3).enumerate().for_each(|(i, out)| {
             let rgb = image.display_at(i, &prepared, &knee);
+            let rgb = over.over_display(rgb, image.raw_uv(i).1, crate::OutputColorSpace::Srgb);
             for c in 0..3 {
                 out[c] = code(rgb[c]);
             }
@@ -268,6 +275,7 @@ impl LinearImage {
         let width = (rw as f32 / scale.max(1.0)).round().max(1.0) as u32;
         let height = (rh as f32 / scale.max(1.0)).round().max(1.0) as u32;
         let prepared = recipe.prepare();
+        let over = self.layers_after(recipe);
         let knee = self.srgb_knee();
         let dither = crate::finish_switches::dither_on();
         let mut rgb = vec![0u8; (width * height * 3) as usize];
@@ -310,6 +318,7 @@ impl LinearImage {
                         } else {
                             self.display_sample(raw.map(|v| v * g), uv, &prepared, &knee)
                         };
+                        let c = over.over_display(c, uv, crate::OutputColorSpace::Srgb);
                         for ch in 0..3 {
                             p[ch] = crate::dither::code8(c[ch], x, y, dither);
                         }
@@ -331,6 +340,7 @@ impl LinearImage {
                         let raw = [staged[i], staged[i + 1], staged[i + 2]];
                         let (_, uv) = self.raw_uv((y * self.width + x) as usize);
                         let c = self.display_sample(raw, uv, &prepared, &knee);
+                        let c = over.over_display(c, uv, crate::OutputColorSpace::Srgb);
                         for ch in 0..3 {
                             p[ch] = crate::dither::code8(c[ch], x, y, dither);
                         }
@@ -341,7 +351,9 @@ impl LinearImage {
         rgb.par_chunks_mut(3).enumerate().for_each(|(i, p)| {
             let x = x0 + ((i % width as usize) as u32 * rw / width);
             let y = y0 + ((i / width as usize) as u32 * rh / height);
-            let c = self.display_at((y * self.width + x) as usize, &prepared, &knee);
+            let i = (y * self.width + x) as usize;
+            let c = self.display_at(i, &prepared, &knee);
+            let c = over.over_display(c, self.raw_uv(i).1, crate::OutputColorSpace::Srgb);
             for ch in 0..3 {
                 p[ch] = crate::dither::code8(c[ch], x, y, dither);
             }
@@ -550,6 +562,19 @@ pub(crate) fn srgb_decode(v: f32) -> f32 {
     } else {
         ((v + 0.055) / 1.055).powf(2.4)
     }
+}
+
+/// Width and height of a picture file, without its pixels.
+pub(crate) fn picture_size(path: &Path) -> Result<[u32; 2]> {
+    let end = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or_default();
+    let (w, h) = match end.to_ascii_lowercase().as_str() {
+        "tif" | "tiff" => Decoder::new(BufReader::new(File::open(path)?))?.dimensions()?,
+        _ => image::image_dimensions(path)?,
+    };
+    Ok([w, h])
 }
 
 pub fn load_tiff(path: &Path) -> Result<LinearImage> {
