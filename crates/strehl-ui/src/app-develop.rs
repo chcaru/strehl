@@ -2199,7 +2199,8 @@ impl StrehlApp {
                                 files(written),
                                 crate::display_path::display_path(&folder)
                             ),
-                        } + &off_note;
+                        } + &off_note
+                            + &done.left_out.map_or_else(String::new, |w| format!(". {w}"));
                         self.shell.notices.push(
                             crate::notices::Severity::Done,
                             crate::notices::Source::Export,

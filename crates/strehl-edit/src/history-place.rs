@@ -134,7 +134,7 @@ impl Cells {
     }
 
     /// `by` cells further on every side.
-    fn wider(&self, by: usize) -> Self {
+    pub(super) fn wider(&self, by: usize) -> Self {
         let mut out = self.clone();
         for y in 0..GRID {
             for x in 0..GRID {

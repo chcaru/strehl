@@ -12,7 +12,8 @@ place. Nobody deletes windows.
 **For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then
 `look`, `develop`, `renders`, `field` and `offer`, each with its page. `offer(..., out='page.html')`
 makes one file that a telephone opens; `asks(S)[-1].read(text)` takes what comes back through the chat.
-Before a long capture: `peek`, and `ask`. They need numpy, opencv-python, tifffile and psutil in Python.
+Before a long capture: `peek`, and `ask`. They need numpy, opencv-python, tifffile and psutil in Python;
+`compose` needs fontTools and Pillow as well.
 On a PC with a queue for heavy jobs, `BENCH_LOCKS` names its folder: `python scripts/bench queue`.
 `BENCH_SHELF` names a folder that exists, for tools of your own: what an earlier session `put` there,
 `shelf` finds. The rest of this page is about windows.

@@ -288,36 +288,45 @@ fn what_cannot_be_saved_after_leaving_is_kept() {
 }
 
 /// An agent takes the last merge back and exports at once: the photograph is
-/// opened again on the old master, and the export waits until that is shown.
+/// opened again on the old linear master, the export waits until that is shown, and
+/// it is the export from before the merge, byte for byte.
 #[test]
 fn an_export_waits_for_the_master_that_was_asked_for() {
-    let (photo, ctx) = (Photo::new(), egui::Context::default());
-    super::merge::worked_on_and_merged(&photo, &ctx, Some("second = 2"));
-    let step = super::merge::the_bench_says_so(&photo);
+    let photo = Photo::new();
+    super::merge::merged(&photo, 9000, None);
     let mut desk = Desk::new(&photo);
+    hand(&mut desk.app, &desk.ctx, Exposure, -0.5);
     let folder = photo.path.parent().unwrap().to_path_buf();
-    let export = |name: &str| C::Export {
-        file_name: name.into(),
-        format: "tiff".into(),
-        color_space: None,
-        hdr: None,
-        quality: None,
-        speed: None,
-        gain_map: None,
-    };
     let exported = |desk: &mut Desk, name: &str| {
-        let reply = desk.send(export(name));
-        let reply = desk.answer(reply);
-        assert_eq!(reply.error, None);
+        let reply = desk.send(C::Export {
+            file_name: name.into(),
+            format: "tiff".into(),
+            color_space: None,
+            hdr: None,
+            quality: None,
+            speed: None,
+            gain_map: None,
+        });
+        assert_eq!(desk.answer(reply).error, None);
         let file = folder.join(name);
         desk.until(|app| app.editor.exporting.is_none() && file.is_file());
-        let picture = image::open(&file).unwrap().into_rgb16();
-        u64::from(picture.get_pixel(48, 32)[1])
+        std::fs::read(&file).unwrap()
     };
+    let before = exported(&mut desk, "before.tiff");
+    super::merge::kept_as(&photo, "the-first");
+    super::merge::merged(&photo, 30000, Some("second = 2"));
+    let step = super::merge::the_bench_says_so(&photo);
+    desk.until(|app| {
+        let rows = app.editor.history.stand().map(|s| s.rows.len());
+        rows == Some(2) && !app.editor.history.is_behind() && app.editor.loaded.is_some()
+    });
     let new = exported(&mut desk, "new.tiff");
+    assert!(new != before);
     let off = desk.send(C::SwitchStep { step, on: false });
-    let off = desk.answer(off);
-    assert_eq!(off.error, None);
+    assert_eq!(desk.answer(off).error, None);
     let old = exported(&mut desk, "old.tiff");
-    assert!(old * 3 < new * 2, "{old} is the new master's light, {new}");
+    assert!(
+        old == before,
+        "the export after the undo is another picture"
+    );
 }

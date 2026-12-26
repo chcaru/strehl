@@ -96,7 +96,7 @@ class Scratch(unittest.TestCase):
         self.assertIn("outside, 5000 lines: WORSE scrub, frame_time, p95: +5.00 ms (the same arm twice: +0.00; "
                       "limit 1)", said)
         for way in smooth.WAYS:
-            self.assertIn(f"{way}, 10 lines: REGRESSION", said)
+            self.assertIn(f"{way}, 10 lines: REGRESSION. Repeat it once before you believe it", said)
         self.assertEqual(len(commands), 3 * 2 * (1 + 2 * 1 + 2 * 2))
         for command in commands:
             for name in ("--capture-settings", "--output-dir"):
