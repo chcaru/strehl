@@ -1109,6 +1109,33 @@ class Reckoned(unittest.TestCase):
         other.master = other.master.parent.name             # it is a pass still, with its fit
         self.assertLess(other.fit.left, .1)
 
+    def test_a_mix_that_is_run_again_follows_the_other_captures_settings(self):
+        """R5: it laid the picture of then once more, and said nothing."""
+        S, box = self.two(), (170, 400, 40, 40)
+        where = {'after': 'curve', 'inside': (150, 380, 80, 80)}
+        edits = self.home / 'made-crossed' / 'master.strehl-edits.json'
+        self.assertFalse(edits.is_file())
+        S.passes[1].entry['settings'] = str(edits)
+        text = {k: v for k, v in self.file().items() if k != 'layers'} | {'version': 1}
+
+        def its(exposure):
+            edits.write_text(json.dumps(text | {'global': text['global'] | {'exposure': exposure}}), 'utf-8')
+            return self.bench.develop(S.passes[1])
+        level = lambda p: p.crop(box).astype(float).mean()
+        first = its(0.0)
+        n = _said(lambda: h.layer(S, first, **where, name='mix'))[0].lines[0]
+        was = level(self.bench.develop(S))
+        now = level(its(-1.5))
+        self.assertLess(now, .8 * was)
+        n = _said(lambda: h.layer(S, again=n))[0].lines[0]
+        self.assertAlmostEqual(level(self.bench.develop(S)) / now, 1, delta=.02)
+        # A picture that was kept under a name is that one for good.
+        _said(lambda: self.bench.develop(S.passes[1], name='dark'))
+        n = _said(lambda: h.layer(S, self.bench.develop(S.passes[1], version='dark'), again=n))[0].lines[0]
+        its(0.0)
+        _said(lambda: h.layer(S, again=n))
+        self.assertAlmostEqual(level(self.bench.develop(S)) / now, 1, delta=.02)
+
     def test_another_session_hands_the_function_over_once_more(self):
         S = self.S
         twice = lambda p, k=2.0: p.light * k

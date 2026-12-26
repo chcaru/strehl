@@ -396,7 +396,8 @@ def _alive(path):
 class Picture:
     """One picture of a photograph, made only where it is looked at. `S`, the photograph; `settings`, all that Develop
     gets; `asked`, what of that was asked for here; `code`, your function, or None; `name`; `key`, a short name for all
-    that makes it; `folder`, where its pixels are kept; `kind`, what the last look at it was."""
+    that makes it; `folder`, where its pixels are kept; `kind`, what the last look at it was; `whole_settings`, whether they were
+    given whole, as those of a kept name are, and do not follow the photograph's own."""
 
     _called = 'picture'
     kind = 'true'
@@ -406,6 +407,7 @@ class Picture:
         if master and str(S.master) != master:
             self.S = S = ph.Stack(S.name, S.entry, S.author)
             S._master = S._find(master)
+        self.whole_settings = full                  # given whole: they do not follow the photograph's own
         self.asked = dict(settings) if isinstance(settings, dict) and not full else settings and not full and str(settings)
         self.settings = copy.deepcopy(settings) if full else _mixed(S, settings)
         self.name = code.name if code else 'plain' if settings is None else 'settings'

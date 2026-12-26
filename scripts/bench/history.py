@@ -11,6 +11,7 @@ was only looked at. All three work on any `S` with `.settings_file`, `.folder`, 
 Nothing here signs as a person: a person's hand is the desktop, or `strehl-history --person`.
 """
 import contextlib
+import copy
 import json
 import os
 import pathlib
@@ -342,7 +343,10 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
         covers (True or False): what was closed in the photograph, by a heal or by a drawn or added layer, stays closed
             though the other capture shows what is under it. False lays it over them.
         again (a step's number): runs the function or the mix of that step over what stands now, in its place, and after
-            it those that lie over it. In another session hand its function over once more: layer(S, f, again=8).
+            it those that lie over it. handles= gives new numbers to those that it names. The other capture comes with the
+            settings that it has by now; a picture by a kept name, or one without its layers, stays that one. In another
+            session hand its function over once more: layer(S, f, again=8). Where the library has no word for a layer
+            any more it is refused before the old one is taken off.
     What a function may do: it is your own program and runs in yours, with all that yours may read and write. The bench
         hands it copies, and takes the array that it returns, nothing else. If it ends with an error, gives another shape,
         or needs more round it than its margin, nothing is laid. A tool of the shelf runs once somebody has read its text,
@@ -350,9 +354,13 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
         history. So when a step beneath it changes, the layer still shows what was; the call that changed it says so, the
         window too, and again= mends it.
     What it says of itself: 'mixed' for light of another capture, with both named. A mix, or a function that took a
-        picture or another capture from around it, carries the marks of what it read too, and what the render of that
-        capture still owes, as NOT TIMED. Of an array that a function took from around it nobody knows where it came from:
-        say it in marks=.
+        picture or another capture from around it, straight or held by an object of yours, carries the marks of what it
+        read too, and what the render of that capture still owes, as NOT TIMED. Nobody knows of an array that a function
+        took from around it where it came from, nor what it reached through a module or opened inside itself with stack():
+        then neither 'mixed' nor NOT TIMED is said. Say it yourself: marks=['mixed'], and in why= what
+        marks_of(that capture).owed says.
+    A map drawn from both captures: they do not lie on one another as they come. Lay the other one whole, read
+        develop(S).whole(), which has it on the grid of S, take it off again with undo, and draw the mask from the two.
     The black ground: a layer lights it in both places, and before the curve the ground key does not take it off again: a
         light of 0.02 on pure black came out at 86 of 255 before the curve and at 5 after it. So the call develops the
         place with and without the layer and says how many pixels of pure black it lights. It says too when it could not
@@ -383,8 +391,8 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
         a whole picture of 60 million. Two developments of its place for the ground; over 8 million pixels they are of the
         whole picture and are kept. After the curve, or with detail=, the finished picture is made first. A second
         capture is measured once against the first.
-    Cannot: run by itself when an earlier step changes, or follow the other capture's settings when they change: again=
-        does. Be made of a merge: two captures are mixed here in their pictures and not in their planes.
+    Cannot: run by itself when an earlier step changes, or when the other capture's settings do, and of these nobody tells
+        you: again= takes them in. Be made of a merge: two captures are mixed here in their pictures and not in their planes.
     Needs a photograph with its settings file beside it, as every one that Develop has saved, and STREHL_EDIT_HISTORY=on,
         here and in the desktop. The settings get number 2 with it, or 3 if the layer owes something. An older Strehl,
         as one that is installed, does not know such settings: it would write over the layer or export without it, and
@@ -425,6 +433,10 @@ def _again(S, n, given):
                               f'. Take it off first with undo(S, step={later}), then layer(S, again={n}), and lay it again after that')
             redo.append(later)
     asks = {m: dict(known[m]) if m in known else _as_written(S, rows[m], given) for m in redo}
+    for ask in asks.values():
+        ask['light'] = _anew(ask['light'])
+    if asks[n]['handles'] and given.get('handles'):
+        given = given | {'handles': asks[n]['handles'] | given['handles']}
     asks[n] |= given
     off, new = [], []
     S._quiet = True
@@ -452,6 +464,18 @@ def _again(S, n, given):
     print('; '.join(f'  step {d.lines[0]} stands in place of step {m}' for m, d in zip(redo, new)).replace(';   ', '; '))
     _tell(S, _ask(S, 'begin'))
     return new[0]
+
+
+def _anew(light):
+    """A picture of develop as it would be made now: its photograph's settings may have changed since. One whose settings were
+    given whole, as those of a kept name, is that one for good."""
+    from .develop import Picture
+    if not isinstance(light, Picture) or light.whole_settings:
+        return light
+    code = light.code and copy.copy(light.code)
+    if code:
+        code.beneath, code.measured = None, {}
+    return Picture(light.S, light.asked, code)
 
 
 def _as_written(S, row, given):
