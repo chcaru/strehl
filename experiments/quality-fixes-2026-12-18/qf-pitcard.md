@@ -597,27 +597,43 @@ Counts of eight cells show a direction and no share.
   By eye nothing is torn there, and the cure shows the same with either limit.
 - The review supports the limit at 3 from windows. It has not seen this whole render.
 
-## 14. The landing on main 0ae8cc8cd
+## 14. The landing on main 47a538a85
 
-MEASURED on the merged tree, author-run.
+MEASURED on the merged tree, author-run. Main moved twice more while this was tested; the figures are of
+the last merge.
 
 - **One fault of the merge, found by reading and mended.** The join of exposures gave the weights'
   kernel a fourth number: what the weights are measured from. The second read calls the same kernel
   and left that number at 0. No text conflicted and it would have compiled; it would have divided by
   nothing. The second read now hands over the same number as the first.
+- **The cure is the reviewed one, byte for byte.** The review's own program (built from 7d682b68a,
+  before the merges) and the merged one, card and processor, every pair the same: linear master,
+  photograph, mask and the clamp's notes of a made stack with short exposures (the form, from 1, from 1
+  with the glint limit at 3, and the form without the other switches of the recipe); light, mask,
+  notes of the dragonfly's kept window round the wing, and the same window finished (the form, from 1).
+  The 126 entries of the window's `fold.json` were compared one by one for the form, on the merge before
+  the last: only the program's name and the seconds differ.
 - The strict tests pass: 0 numbers apart between card and processor in every case. The review's own
   test (`crates/strehl-gpu/tests/pit-review.rs`) passes too: 0 sums, 0 light, mask and notes apart.
 - **Off = main's bytes.** One made stack with short exposures, whole renders by this program and by
-  one built from 0ae8cc8cd, card and processor: the linear master is the same file, and the photograph
+  one built from 47a538a85, card and processor: the linear master is the same file, and the photograph
   has the same pixels. That holds with nothing set, with the two recipes, with the haze rule, with the
   glint guard (it spares nothing on this stack), and with the join at `on` and at `untied`. The
   photograph's file differs in one tag alone, the program's own name.
-- **Both asked for, the second read and the join's rule: refused, as before, at `on` and at `untied`.**
-  Nothing is rendered. `strehl stack` says "STREHL_PYRAMID_ONE_EXPOSURE is not possible here: the
-  second read of STREHL_PYRAMID_PITS weighs with every plane's own noise". `strehl window` says the
-  same from the other side. The words are main's and stay: the form was never tried on the join's
-  weights.
+- **The second read and the join's rule, both asked for: refused, as before, at `on` and at
+  `untied`.** Nothing is rendered. `strehl stack` says "STREHL_PYRAMID_ONE_EXPOSURE is not possible
+  here: the second read of STREHL_PYRAMID_PITS weighs with every plane's own noise". `strehl window`
+  says the same from the other side. The words are main's and stay: the form was never tried on the
+  join's weights.
+- **The second read and a rule for one window (`--rule`), both asked for: refused.** A rule's
+  `bounds` moves the last clamp of one merge. The second read takes the first one's range of all planes
+  and clamps by itself, so the rule would move the first clamp and the second would undo it (DERIVED).
+  Main refused it already, with a reason that is no longer true (that the form runs on the processor
+  only). Now `strehl window` says "--rule is not possible here: the second read of
+  STREHL_PYRAMID_PITS=two-reads clamps to the range of all planes, and a rule was never tried beside
+  it", and the fold on the card refuses it by itself. A test for each.
 - The second read beside the glint guard: card and processor make the same file.
-- The suites, all without a failure: `strehl-cli`'s library 871 tests, `pits-whole` 12 and its 3 on the
-  card, `strehl-core` 1,236, `strehl-gpu` on the card 50 and the 4 strict ones. Not run: the probes, the
-  timings, the screen census and the test for a card without room. Clippy names no line of this lane.
+- The suites, all without a failure: `strehl-cli`'s library 873 tests, `pits-whole` 13 and its 3 on the
+  card, `strehl-core` 1,236, `strehl-gpu` on the card 73 and the 5 of the second read,
+  `scripts/test-bench-rule.py` 9. Not run: the probes, the timings, the screen census and the test for a
+  card without room. Clippy names no line of this lane.
