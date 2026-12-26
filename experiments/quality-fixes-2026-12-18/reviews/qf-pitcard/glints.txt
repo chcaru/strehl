@@ -1,0 +1,66 @@
+dragonfly (9504, 6336, 3) float32
+greatest 42.70975 43.026146
+cure over first: 1783 glints, middle ratio 1.000, 1 % point 0.78, under half 3, over twice 24, torn 0
+    x,y 2748,2825  9 px  light 0.46  peak 5315 to 2315 
+    x,y 2832,6872  18 px  light 0.47  peak 4997 to 2346 
+    x,y 2868,6843  11 px  light 0.47  peak 5457 to 3140 
+first over cure: 1784 glints, middle ratio 0.999, 1 % point 0.23, under half 79, over twice 0, torn 9
+    x,y 1186,2054  33 px  light 0.08  peak 26089 to 4582 
+    x,y 1680,1006  12 px  light 0.08  peak 7025 to 1229 
+    x,y 1530,3190  15 px  light 0.11  peak 6092 to 559 
+    x,y 1579,3140  9 px  light 0.14  peak 39713 to 1254 
+    x,y 1109,1891  13 px  light 0.15  peak 6782 to 876 
+    x,y 2869,5084  14 px  light 0.18  peak 18295 to 1199 
+    x,y 1640,1102  76 px  light 0.18  peak 25128 to 7917 
+    x,y 2829,2997  248 px  light 0.19  peak 16098 to 5474 
+    x,y 2756,2922  93 px  light 0.19  peak 9732 to 5464 
+    x,y 1770,534  42 px  light 0.19  peak 21373 to 4885 
+    x,y 1502,2635  9 px  light 0.20  peak 6203 to 1065 
+    x,y 1777,317  96 px  light 0.20  peak 75113 to 8055 
+    x,y 1775,494  52 px  light 0.20  peak 13353 to 4804 
+    x,y 1783,263  12 px  light 0.22  peak 12111 to 1114 
+must fail: 1783 glints, middle ratio 1.000, 1 % point 0.33, under half 188, over twice 0, torn 0
+beetle (9504, 6336, 3) float32
+greatest 58.280228 59.2492
+cure over first: 3294 glints, middle ratio 1.000, 1 % point 0.98, under half 0, over twice 3, torn 0
+first over cure: 3357 glints, middle ratio 1.000, 1 % point 0.66, under half 6, over twice 0, torn 1
+    x,y 1698,7402  36 px  light 0.37  peak 63675 to 22051 torn
+    x,y 4243,3800  12 px  light 0.40  peak 7137 to 2346 
+    x,y 1818,5692  9 px  light 0.41  peak 10991 to 5159 
+    x,y 1541,5014  42 px  light 0.44  peak 70131 to 28342 
+    x,y 2436,5756  34 px  light 0.47  peak 58219 to 32998 
+    x,y 2721,3940  10 px  light 0.48  peak 10017 to 3522 
+must fail: 3294 glints, middle ratio 1.000, 1 % point 0.33, under half 353, over twice 0, torn 0
+scarab (9504, 6336, 3) float32
+greatest 43.45505 43.45505
+cure over first: 7699 glints, middle ratio 1.000, 1 % point 0.86, under half 23, over twice 6, torn 9
+    x,y 3169,1982  44 px  light 0.18  peak 95147 to 8054 
+    x,y 2752,1851  41 px  light 0.23  peak 84948 to 12906 torn
+    x,y 3162,3633  9 px  light 0.26  peak 18116 to 2256 
+    x,y 3560,5666  9 px  light 0.30  peak 28118 to 1861 
+    x,y 3510,2249  31 px  light 0.32  peak 105319 to 21571 
+    x,y 2658,3344  9 px  light 0.32  peak 41550 to 3294 
+    x,y 3505,5229  63 px  light 0.34  peak 178739 to 34094 torn
+    x,y 3744,2194  57 px  light 0.35  peak 80116 to 19949 
+    x,y 2824,1867  32 px  light 0.40  peak 108422 to 34058 
+    x,y 3548,2013  33 px  light 0.40  peak 59408 to 19243 
+    x,y 3211,1906  27 px  light 0.40  peak 27251 to 6813 
+    x,y 3051,1768  53 px  light 0.41  peak 36002 to 5893 
+    x,y 4273,5310  51 px  light 0.43  peak 163538 to 39827 
+    x,y 3202,2117  90 px  light 0.44  peak 117307 to 36381 
+first over cure: 8155 glints, middle ratio 1.000, 1 % point 0.51, under half 76, over twice 16, torn 9
+    x,y 3740,2195  12 px  light 0.06  peak 15861 to 371 
+    x,y 3285,3831  10 px  light 0.25  peak 8892 to 1532 
+    x,y 3950,4732  9 px  light 0.25  peak 9828 to 3349 
+    x,y 2994,3949  60 px  light 0.27  peak 121993 to 8424 torn
+    x,y 3627,4588  11 px  light 0.28  peak 7520 to 1807 
+    x,y 3292,4498  27 px  light 0.30  peak 4763 to 2418 
+    x,y 3508,3704  17 px  light 0.30  peak 6605 to 1895 
+    x,y 3572,5085  12 px  light 0.31  peak 7804 to 1827 
+    x,y 2665,2180  10 px  light 0.31  peak 15174 to 4386 
+    x,y 2882,2202  27 px  light 0.32  peak 76751 to 16759 
+    x,y 3564,4072  13 px  light 0.33  peak 4539 to 1746 
+    x,y 3515,3705  14 px  light 0.34  peak 11219 to 2483 
+    x,y 3245,4052  9 px  light 0.35  peak 14920 to 6044 
+    x,y 3182,3776  10 px  light 0.35  peak 6782 to 2867 
+must fail: 7699 glints, middle ratio 1.000, 1 % point 0.33, under half 757, over twice 0, torn 0

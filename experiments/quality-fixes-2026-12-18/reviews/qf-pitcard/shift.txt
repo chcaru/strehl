@@ -1,0 +1,6 @@
+dragonfly whole against window 992 squares; shift middle 0.000 -0.000 px, 95 % under 0.000 px; likeness middle 1.0000
+dragonfly must fail, 0.5 px 756 squares; shift middle -0.505 0.003 px, 95 % under 0.844 px; likeness middle 0.9178
+beetle whole against window 508 squares; shift middle -0.000 -0.000 px, 95 % under 0.038 px; likeness middle 0.9999
+beetle must fail, 0.5 px 412 squares; shift middle -0.525 -0.001 px, 95 % under 0.873 px; likeness middle 0.9106
+scarab whole against window 124 squares; shift middle -0.001 0.000 px, 95 % under 0.044 px; likeness middle 0.9998
+scarab must fail, 0.5 px 117 squares; shift middle -0.341 0.003 px, 95 % under 0.870 px; likeness middle 0.9178
