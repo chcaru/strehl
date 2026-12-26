@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from . import closed
+from . import _same_place, closed
 from .detail import picture, save_png
 from .help import call
 
@@ -140,6 +140,8 @@ def blind(w, pictures, *, rows=12, size=128, kinds=None, seen=(), out=None, lot=
     """
     if len(pictures) != 2:
         raise ValueError(f'two pictures, by name; there are {len(pictures)}')
+    for p in pictures.values():
+        _same_place(w, p)
     names = list(pictures)
     light = [np.asarray(getattr(p, 'light', p), np.float32) for p in pictures.values()]
     if any(p.shape[:2] != w.shape for p in light) or light[0].shape != light[1].shape:

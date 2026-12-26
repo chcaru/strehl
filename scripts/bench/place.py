@@ -73,9 +73,24 @@ class Code:
                              identity(np.asarray(inside)) if inside is not None else None)
         marks = getattr(f, 'marks', None)           # what a finished place says of the merge it was made of
         self.marks = list(marks) if isinstance(marks, (list, tuple)) else []
+        # A function that calls such a place says so before it runs: where its pixels are kept it does not run again.
+        self.marks += [m for m in dict.fromkeys(_marks_under([f, self.handles])) if m not in self.marks]
         self._source = None                         # the finished picture under it, when it runs after the curve
         self.beneath = None                         # before it: the master with the layers of the history under it
         self.measured = {}                          # what `once` gave to this function, by name
+
+    @property
+    def numbers(self):
+        """What the function ran with, in words: its handles and what it takes by default, and how strongly it was laid in."""
+        try:
+            its = [p for p in inspect.signature(self.f).parameters.values()][1:]
+        except (TypeError, ValueError):
+            its = []
+        given = {p.name: p.default for p in its if p.default is not p.empty} | self.handles
+        words = [f'{k} {v:g}' if isinstance(v, (int, float, np.number)) and not isinstance(v, bool) else
+                 f'{k} {v!r}' if v is None or isinstance(v, (bool, str)) and len(repr(v)) < 40 else
+                 f'{k} {type(v).__name__}{list(np.shape(v)) if np.ndim(v) else ""}' for k, v in given.items()]
+        return ', '.join(words + [f'strength {self.strength:g}'] * (self.strength != 1) + ['inside a mask'] * (self.inside is not None))
 
     def _values(self, rect):
         x, y, w, h = rect
@@ -190,6 +205,19 @@ def _wants_the_array(f):
         return next(iter(inspect.signature(f).parameters), 'p') != 'p'
     except (TypeError, ValueError):
         return False
+
+
+def _marks_under(what):
+    """The marks of every finished place and of every merge by a rule that a function takes from around it."""
+    from . import Folded
+    from .finish import Finish
+    from .overlay import _held
+    from .rule import marks_of_light
+    for w in _held(what):                           # by their kind: an object of somebody's own may answer to any name
+        if isinstance(w, Finish):
+            yield from w.marks
+        elif isinstance(w, Folded) and getattr(w, 'rule', None):
+            yield from marks_of_light(w, True)
 
 
 def _printed(what):

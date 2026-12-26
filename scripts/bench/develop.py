@@ -2,6 +2,7 @@
 import atexit
 import copy
 import hashlib
+import inspect
 import itertools
 import json
 import os
@@ -54,7 +55,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     Group: Change the picture
     Asked as: export, write, save, file, tiff, jpeg, png, avif, hdr, print, sliders, brightness, brighter, darker, far
         too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
-        ground
+        ground, which light is white, value that counts as white
     Arguments:
         S (a photograph, a picture, a page of compose or a function): a page goes to out= and takes nothing else, as c.write
             does it. With a function Develop takes the light that it gives; see look.
@@ -84,6 +85,10 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         look([S, bright], at='whole')
     Gives: a picture, for look, offer and develop. .said is what made it; .file, where it was written; .whole(), its
         pixels, [y, x, 3], 0 to 65535, read from the disk: the file stays open while you hold them.
+        .white() is the light that its settings show as white, as `pure` of the shelf wants it in white=; a finished file and a
+        kept picture that a function made have no .white().
+        Of a function .said names the numbers that it ran with. A kept one has its text beside it, and
+        develop(S, version=name).text reads it in another session.
         With a file it says how bright the animal came out: its middle, and its brightest tenth.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
@@ -154,6 +159,8 @@ def named(S, name):
             p = Kept(whole, S, name=name, whole=True)
             p.said, p.folder, p.turned = note['said'], whole.parent, note.get('turn', S.turn)
             p.settings = note['settings']           # those that its light went through; they are in its pixels already
+            text = whole.with_name(note.get('text') or 'none')
+            p.text = text.read_text('utf-8') if text.is_file() else None
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
                 p.kind = 'not true'
             return p
@@ -436,6 +443,7 @@ class Picture:
 
     _called = 'picture'
     kind = 'true'
+    text = None                                     # of a kept picture that a function made: see `named`
 
     def __init__(self, S, settings=None, code=None, *, master=None, full=False):
         self.S, self.code = S, code
@@ -727,6 +735,36 @@ class Picture:
         """Whether its pixels are those of the export, all over."""
         return not self.code or self.judged() == 'true'
 
+    def white(self):
+        """The least grey light, 1.0 the sensor's white, that these settings show as white, 254.5 of 255 or more: what a tool such as
+        `pure` wants as white=. None where light up to 64 is still darker, and then it says how light that comes out. A stair of
+        grey is laid into the middle of a copy of the master, and Strehl develops it: a run or two of Develop, or the
+        whole picture where a setting carries light from far away, as Relief does."""
+        many, side, step = 9, 48, 1 / 8                 # blocks a row, their side in pixels, stops from one to the next
+        (W, H), wide = self.S.size, many * side
+        if min(W, H) < wide:
+            raise ValueError(f'the stair of grey is {wide} pixels wide, and the picture {W} x {H}')
+        left, top = (W - wide) // 2, (H - wide) // 2
+        order = np.arange(many * many).reshape(many, many)
+        order[1::2] = order[1::2, ::-1]                 # to and fro, so that no block has a much brighter one beside it
+        light = np.float32(2.) ** (order * step - 4)
+
+        def stair(p):
+            out = p.light if hasattr(p, 'light') else p
+            y, x = (np.clip((np.arange(n) + at - start) // side, 0, many - 1) for n, at, start in (
+                (out.shape[0], p.at[1], top), (out.shape[1], p.at[0], left)))
+            return np.repeat(light[np.ix_(y, x)][..., None], 3, 2)
+
+        a = Picture(self.S, self.settings, Code(self.S, stair), full=True).crop((left, top, wide, wide)).min(-1)
+        a = a.reshape(many, side, many, side)[:, 16:32, :, 16:32].mean((1, 3))[np.unravel_index(np.argsort(order.ravel()), order.shape)].ravel()
+        over = np.flatnonzero(a >= 254.5 * 257)
+        if not len(over):
+            print(f'  no grey light up to {light.max():g} is white here: the brightest comes out at {a.max() / 257:.1f} of 255')
+            return None
+        k = int(over[0])
+        part = (254.5 * 257 - a[k - 1]) / (a[k] - a[k - 1]) if k else 1
+        return round(float(2. ** ((k - 1 + part) * step - 4)), 4)
+
     def as_preset(self, name):
         """The file that an export with this preset writes, made once and kept: see `look(..., preset=)`."""
         return Exported(self, name)
@@ -742,6 +780,11 @@ class Picture:
         note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
                 'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'turn': self.S.turn,
                 'light': ph.fingerprint(self.S.master)}
+        text = self.code and _text_of(self.code.f)
+        if text:                                    # another process cannot run this code again, but it can read it
+            text = f'# {self.said}\n{text}'.encode()            # two functions may differ in name and words alone, and share a key
+            note['text'] = f'code-{ph.digest(text.decode())}.txt'
+            closed.keep(self.folder / note['text'], lambda f: f.write(text))
         self.S.remember(pictures={name: note})
         self.name = name
 
@@ -753,7 +796,8 @@ class Picture:
         words = [f'master {ph.label(S.master, S)}', own if not self.asked else f'{own}, {_short(self.asked)}'
                  if isinstance(self.asked, dict) else f'settings {pathlib.Path(self.asked).name}']
         if self.code:
-            words.append(f'own code {self.code.name!r} {"after" if self.code.after else "before"} the curve, not declared')
+            with_ = f' ({self.code.numbers})' if self.code.numbers else ''
+            words.append(f'own code {self.code.name!r}{with_} {"after" if self.code.after else "before"} the curve, not declared')
             words += [f'its light: {", ".join(self.code.marks)}'] if self.code.marks else []
         words += [f'layer {layer.get("name") or layer["id"]!r}: {" and ".join(layer["marks"] + run_marks(layer.get("owed", [])))}'
                   for layer in self.settings.get('layers', [])]
@@ -761,6 +805,16 @@ class Picture:
 
     def __repr__(self):
         return f'<{self.S.name}, {self.name}: {self.said}>'
+
+
+def _text_of(f):
+    """The text of a function, or of the file of a tool from the shelf; '' where nothing holds it, as for one typed at a prompt."""
+    if isinstance(getattr(f, 'text', None), str):
+        return f.text
+    try:
+        return inspect.getsource(f if inspect.isroutine(f) else type(f))
+    except (TypeError, OSError):
+        return ''
 
 
 def presets(S):
@@ -815,7 +869,7 @@ class Finished:
     `finished` as for any picture; `write` and `keep` are refused, for it is a file already."""
 
     _called = 'picture'
-    kind, code = 'the file as it is', None
+    kind, code, text = 'the file as it is', None, None
 
     def __init__(self, path, S=None, name=None, corner=None, whole=False):
         self.path, self.S = pathlib.Path(path), S
@@ -887,6 +941,14 @@ class Kept(Finished):
                              'give its function once more, develop(function, settings, out=..., hdr=True), if it acts before the curve')
         self._stands()
         return Picture.write(self, out, **more)
+
+    def crop(self, rect):
+        self._stands()
+        return super().crop(rect)
+
+    def whole(self):
+        self._stands()
+        return super().whole()
 
     def keep(self, name):
         raise ValueError(f'this picture is kept already, under the name {self.name!r}')

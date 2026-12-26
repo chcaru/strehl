@@ -117,6 +117,18 @@ PHRASES = (
         'what will this merge look like after the restoration': 'finish',
         'try a switch of the glint layer at one place': 'finish'},
      ('water the plants', 'how old is the moon')),
+    ("the gaps lane's, for the calls that agents had written by hand", {
+        'fold only planes 90 to 115': 'fold', 'do the far away planes spoil it': 'fold',
+        'where did the hairs go in the merge': 'drawing lost', 'a map of the detail that the merge lost': 'drawing',
+        'how much of the picture did the merge lose': 'drawing',
+        'what does my cure cost elsewhere': 'price', 'what got worse with the new merge': 'price',
+        'is the black ground still black': 'price', 'did I dim the glints': 'price',
+        'a picture for his phone with before and after': 'sheet', 'several places in one picture with titles': 'sheet',
+        'single shot, today and the cure side by side': 'sheet',
+        'several questions at once and there is no master yet': 'questions', 'put four questions to him': 'questions',
+        'picture for whatsapp': 'sheet', 'compare three versions side by side for his mobile': 'sheet',
+        'exclude the back planes': 'fold', 'merge just the front planes': 'fold', 'which light value is white after develop': 'develop'},
+     ('is there milk in the fridge', 'how tall is the Eiffel tower')),
     ("the practitioners', who had only the pages", {
         'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
         'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
@@ -130,7 +142,8 @@ PHRASES = (
 HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
-    ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'))]
+    ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
+    ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'))]
 
 
 def said(what, **more):
@@ -236,6 +249,10 @@ class Pages(unittest.TestCase):
             self.assertNotIn('nobody has written', said(name))
         with mock.patch.dict(H.CALLS, keep=H.CALLS['fold']):        # a call that comes leaves the line by itself
             self.assertNotIn('keep', said(None).partition('Not built yet:')[2].partition('Each')[0])
+
+    def test_a_sentence_for_several_names_is_whole_for_each(self):
+        got = H.listed('rule, weights: write it yourself, for no\n    call does it.\nstop: read it.')
+        self.assertEqual([got[k][1] for k in ('rule', 'weights', 'stop')], ['write it yourself, for no call does it.'] * 2 + ['read it.'])
 
     def test_the_guards_are_those_of_the_design(self):
         text = (H.ROOT / H.DESIGN).read_text(encoding='utf-8')

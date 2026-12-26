@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Questions</title>
+<style>
+body { margin: 0 auto; max-width: 760px; padding: 16px; background: #111; color: #e6e0d4; font: 18px/1.45 system-ui, sans-serif; }
+section { border-top: 1px solid #55534e; padding: 18px 0; }
+h2 { font-size: 20px; margin: 0 0 10px; font-weight: 600; }
+img { display: block; width: 100%; margin: 10px 0; }
+label { display: block; padding: 12px; margin: 6px 0; border: 1px solid #55534e; }
+label:has(input:checked) { border-color: #ed991f; }
+input { accent-color: #ed991f; margin-right: 10px; }
+textarea { box-sizing: border-box; width: 100%; min-height: 64px; padding: 10px; background: #1c1b19; color: inherit; border: 1px solid #55534e; border-radius: 0; font: inherit; }
+button { width: 100%; padding: 16px; background: #ed991f; color: #111; border: 0; border-radius: 0; font: inherit; font-weight: 600; }
+p { color: #9e9b94; }
+</style>
+<p>{{FOOT}}</p>
+{{QUESTIONS}}
+<section>
+<p>Copy this into the chat. What you leave out stays open.</p>
+<textarea id="text" readonly rows="6"></textarea>
+<button id="copy">Copy</button>
+</section>
+<script>
+'use strict';
+const D = {{DATA}}, $ = id => document.getElementById(id);
+function answer() {
+  const out = ['Questions ' + D.mark];
+  for (let n = 1; n <= D.many; n++) {
+    const one = document.querySelector('input[name="q' + n + '"]:checked'), own = $('w' + n).value.trim().replace(/\s+/g, ' ');
+    if (one || own) out.push(n + ': ' + [one && one.value, own].filter(Boolean).join('. '));
+  }
+  return out.join('\n');
+}
+const show = () => { $('text').value = answer(); };
+// A choice that is tapped again is taken back: what is left out stays open.
+const tapped = {};
+document.addEventListener('click', e => {
+  const c = e.target;
+  if (c.type !== 'radio') return;
+  if (tapped[c.name] === c) { c.checked = false; tapped[c.name] = null; } else tapped[c.name] = c;
+  show();
+});
+document.addEventListener('input', e => { if (e.target.id !== 'text') show(); });
+$('copy').addEventListener('click', async () => {
+  const t = $('text');
+  let done = false;
+  try { await navigator.clipboard.writeText(t.value); done = true; } catch (_) {}
+  if (!done) { t.focus(); t.select(); try { done = document.execCommand('copy'); } catch (_) {} }
+  $('copy').textContent = done ? 'Copied. Paste it into the chat' : 'Hold the text, choose all, and copy';
+});
+show();
+</script>
+</html>

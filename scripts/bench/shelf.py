@@ -1428,6 +1428,7 @@ def did(light, out):
         return f"on {_count(light)} pixels it gave {', '.join(type(o).__name__ + ' ' + str(getattr(o, 'shape', '')) for o in some)}"
     step = max(1, int((light.shape[0] * light.shape[1] / 1e6) ** .5))
     a, b = (np.asarray(v[::step, ::step], np.float64) for v in (light, out))
+    low = [v.min(-1).ravel() if v.ndim > 2 else v.ravel() for v in (a, b)]
     a, b = (v.mean(-1).ravel() if v.ndim > 2 else v.ravel() for v in (a, b))
     moved = np.abs(b - a) > np.maximum(np.abs(a) * .01, 1e-5)
     lit = moved & (a > 1e-5) & (b > 1e-5)
@@ -1435,7 +1436,11 @@ def did(light, out):
     if lit.any():
         s = np.log2(b[lit] / a[lit])
         words += f', in the middle by {np.median(s):+.2f} stops, from {s.min():+.1f} to {s.max():+.1f}'
-    return words + f'; {100 * ((a > 1e-5) & (b <= 1e-7)).mean():.1f} % went to black'
+    words += f'; {100 * ((a > 1e-5) & (b <= 1e-7)).mean():.1f} % went to black'
+    # Light over the sensor's white counts as moved, and rightly: a darker exposure shows it. But a plain picture is white there
+    # before and after, so a tool said "4.5 % moved" where nobody saw a difference.
+    burnt = (moved & (low[0] >= 1) & (low[1] >= 1)).mean()
+    return words + (f'; {100 * burnt:.1f} % moved over the white of the sensor, which a plain picture shows white before and after' if burnt else '')
 
 
 def _count(light):

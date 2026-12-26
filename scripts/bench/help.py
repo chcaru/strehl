@@ -78,7 +78,8 @@ QUEUE = (                                       # `python scripts/bench queue`: 
      'look also three places and more, beside=, "grid" and "all". And a window that has to render. Each asks for 27 GB '
      'of free memory; a window of few shots for 2, or for what BENCH_NEED_GB says.'),
     ('Starts the engine and does NOT wait', 'renders, fold, finish, why, replay, by_size, '
-     'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the quick side of '
+     'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the places that sheet '
+     'and price develop, and .white() of a picture, but where the whole has to be made for them, as for Relief, it waits; the quick side of '
      'look(quick=True), but not a photograph beside it, whose whole is made the first time; and the short first run for new '
      'settings; every example (run ...) and the tour, but for a window that they render; a study, which takes no turn of its '
      'own. If your PC wants a turn for these, take one hold round them:'),
@@ -206,9 +207,9 @@ def screen():
         rest = [n for n in _planned() if n not in kept]
         out.append(f'Not built yet: {", ".join(rest)}. By hand: {SHELL} {(rest or kept)[0]}'
                    + (f'. With a kept history: {", ".join(kept)}' if kept else ''))
-    sign = f""" Sign what you do: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
+    sign = f""" Sign: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
     out += _wrap(f'Other words, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
-                 + (sign if 'stack' in CALLS else ''), 98)
+                 + (sign if 'stack' in CALLS else ''), 104)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
         out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')
     out += [('What you do to a photograph can be taken back. ' if 'undo' in CALLS else
@@ -306,10 +307,10 @@ def listed(text):
     for line in textwrap.dedent('\n' + text).strip('\n').splitlines():
         new = re.match(r'([\w, ]+?)(?: \((.*?)\))?: (.*)', line)
         if new and not line.startswith(' '):
-            for last in new[1].split(', '):
-                out[last] = [new[2] or '', new[3]]
+            last = [new[2] or '', new[3]]                   # one for all the names of the line, whose sentence goes on
+            out |= dict.fromkeys(new[1].split(', '), last)
         elif last:
-            out[last][1] += ' ' + line.strip()
+            last[1] += ' ' + line.strip()
     return {k: tuple(v) for k, v in out.items()}
 
 

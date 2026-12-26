@@ -180,6 +180,22 @@ it refuses. **That is about the merge as it stands. Nobody has checked yours**: 
 planes' weights at the finest size is nearly a gigabyte at size 800, so for a real place a vote may give a
 function of `k` for each size in place of an array.
 
+**From "it looks soft there" to an answer.** Four calls, in this order:
+
+```python
+a = fold(w)
+d = drawing(w, a);  print(d);  d.save('map.png')     # where the planes hold drawing that the merge lost
+b = fold(w, planes=range(90, 116))                   # these planes alone: is it back? then far planes spoiled it
+print(drawing(w, b).at(x, y))                        # read it there: what is sharp in other planes is lost now
+c = fold(w, w.recipe | {name: value})                # a cure for the whole stack
+print(price(w, a, c))                                # and what that costs elsewhere, each cost apart
+sheet('for-the-phone.png', {'today': a, 'the cure': c}, [('The wing', (x, y))], w=w)
+```
+
+`drawing` weighs detail by the root of the light there, as the review of the lost drawing did. In a cell with a glint the
+glint weighs most: such a cell is lost where the glint is torn, whatever became of the hair beside it. `price` never sums new
+faults and mended ones: a cure that takes 33 veils away and brings 18 has a balance that looks good and 18 new veils.
+
 **A rule of yours in the engine's own merge.** `replay` is numpy; `fold(w, rule=...)` puts a few lines of WGSL into
 the engine's merge of the window, on the graphics card:
 

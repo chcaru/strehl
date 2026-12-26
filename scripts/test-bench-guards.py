@@ -256,6 +256,8 @@ class Guards(unittest.TestCase):
                     ('develop', lambda: bench.develop(S_, out=folder / 'mine.jpg')),
                     ('a sheet', lambda: bench.along([a[:9], a[:9]], [(1, 1), (5, 5)]).save(folder / 'mine.png')),
                     ('a page', lambda: bench.ask(S_, 'Is it dirt?', out=folder / 'mine.html')),
+                    ('a page of questions', lambda: bench.questions(folder / 'mine.html', ['Is it dirt?'])),
+                    ('a sheet for a telephone', lambda: bench.sheet(folder / 'mine.png', {'one': a}, [('A place', (100, 100))], w=w)),
                     ('a blind sheet', lambda: bench.blind(w, {'a': a, 'b': a + 1}, rows=1, size=32, out=folder)),
                     ('a shelf', lambda: self.on_a_shelf(folder))):
                 with self.subTest(f'{said}, {how}'):

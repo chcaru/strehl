@@ -10,7 +10,7 @@ import tempfile
 
 import numpy as np
 
-from . import _aloud, _environment, _picture, _program, _run, _upright, _warned, _which
+from . import _aloud, _environment, _filled_with, _other, _picture, _program, _run, _same_place, _upright, _warned, _which, _whose
 from .help import call
 from .rule import marks_of_light
 
@@ -26,10 +26,12 @@ class Finish:
     gave is: by which rule, or only that it was handed in; [] for the engine's own. develop writes them beside the file."""
 
     merge = None
+    _made_from = 'light that nobody named'                # in words, for the foot of a sheet
     marks = ()
 
     def __init__(self, w, about, said, lying):
         self._w, self.about, self.said, self.warnings = w, about, said, _warned(said)
+        self._place_of = _whose(w)
         self.edge, out = about['true_from_border'], about['left_out']
         self.measured = about['measured']
         x, y, wide, high = w._rect
@@ -70,7 +72,9 @@ class Finish:
         (px, py), (x, y, w, h) = p.at, self._at
         x0, y0, x1, y1 = max(px, x), max(py, y), min(px + out.shape[1], x + w), min(py + out.shape[0], y + h)
         if x0 < x1 and y0 < y1:
-            out[y0 - py:y1 - py, x0 - px:x1 - px] = self._all[y0 - y:y1 - y, x0 - x:x1 - x]
+            its, beneath = self._all[y0 - y:y1 - y, x0 - x:x1 - x], getattr(p._code, 'beneath', None)
+            # The layers before the curve lie over the master, and so over what stands here in its place.
+            out[y0 - py:y1 - py, x0 - px:x1 - px] = its if beneath is None else beneath.over_it(its.copy(), (int(x0), int(y0), int(x1 - x0), int(y1 - y0)))
         return out
 
     def __repr__(self):
@@ -85,7 +89,12 @@ class Finish:
 def _lying(w, light):
     """Upright light of the place, or of all that was kept, as the engine takes it: site planes over the window. What
     lies round the place is the whole render's merge."""
-    light = np.asarray(light, np.float32)
+    if isinstance(light, Finish):
+        raise ValueError('light= is a merge, in sensor steps, and this place is finished already')
+    if getattr(light, '_called', '') in ('picture', 'photograph'):
+        raise ValueError(f'light= is a merge, in sensor steps, and this is a {light._called}, which is finished already')
+    _same_place(w, light)
+    light = np.asarray(getattr(light, 'light', light), np.float32)     # or what fold or replay gave
     sites, all_of_it = w.about['sites'], w._rect[2:][::-1 if w.turn % 2 == 0 else 1]
     if len(sites) != 12:
         raise ValueError('light= needs a stack of four shots a plane: this one is of single shots')
@@ -111,6 +120,19 @@ def _how_to_fill(w):
             'is rendered.')
 
 
+def _made_from(w, recipe, light, measured=None, alone=False, same_build=True):
+    """What a finished place was made from, in words: its light, the switches, and what else makes it no whole render's."""
+    source = getattr(light, '_merged', getattr(light, '_source', None))
+    here = _filled_with(w)
+    its = getattr(light, '_filled', here)                   # the same place may have been filled twice, and the merge be of the other
+    return (("the window's own merge" if light is None else f'a {source}' if source else 'light that was handed in without a source')
+            + _other(w, recipe, named=light is not None) + its
+            + ('' if its == here else ', and finished in ' + (here[len(', in '):] or 'a window filled plainly'))
+            + (', with the whole picture\'s numbers from a file that was handed in' if measured else '')
+            + (", with the lens's blur measured on this place alone" if alone else '')
+            + ('' if same_build else ', for a look only: another build filled the window'))
+
+
 @call
 def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False, camera=None, filled_by=None):
     """Takes an opened place on to the finished picture: glint layer, restoration, colour.
@@ -124,11 +146,11 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         w (a window): what `window` gave.
         recipe (engine switches, {name: value}): as in `fold`, and also those of the glint layer and of the
             restoration's own filter. One of these two that is not named stands as the window was filled under.
-        light (a merge of your own): finished in place of the engine's, such as fold(w, rule=...) or
-            replay(w, vote=...).light. In sensor steps, the shape of w's place, or of w.wide's. Round a place it is the
-            whole render's merge. Then the recipe takes only switches that act after the merge. Give the merge itself,
-            not its .light, and .marks names its rule; of an array it says that it was handed in, not timed, not
-            cleared. develop writes that beside the file.
+        light (a merge of your own): finished in place of the engine's: what fold or replay gave, or an array. In sensor
+            steps, the shape of w's place, or of w.wide's. Round a place it is the whole render's merge. Then the
+            recipe takes only switches that act after the merge. Give the merge itself, not its .light: it knows its place, so
+            that of another one is refused, and .marks names its rule. Of an array .marks says that it was handed in, not timed,
+            not cleared. develop writes that beside the file.
         on ('card' or 'processor'): where the merge and the restoration's filter are worked out.
         measured (a file): the whole picture's numbers, for a window that holds none of its own, or to try others.
         alone (True or False): measures the lens's blur anew, on this window alone. A switch of that measurement
@@ -143,14 +165,14 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         b = finish(w, w.recipe | {'STREHL_GLINT_LAYER_RADIUS': '8'})
         print(abs(b.light - a.light).max() * 65535)      # how much the switch did, of 65535
         numpy.hstack([a.light, b.light]) * 4000
-    Gives: a finished place: .light is the linear light there, .merge what it was made from. It is a whole render's
+    Gives: a finished place: .light is the linear light there, .merge what it was made from, None where you gave light=. It is a whole render's
         master to the bit on two conditions: the merge is that render's own (light=w.whole), and so are the numbers
         (.measured names the render that filled the window). Folded anew by the same recipe it was within 0.3 of
         65535 on stacks that a program drew, from .edge pixels off a cut edge on. With numbers recovered from a
         master by a fit, as for three windows that an older build filled, today's recipe came within 23, 213 and 11
         of 65535 at the places judged there. That is a preview made of kept shots, not that render's pixels.
         look([S, a], at=(x, y)) shows it beside the photograph S as Develop draws both, and develop(a, name=...)
-        keeps it. S must be of the same size and placing. .measured says whose numbers were used, and .edge from
+        keeps it. Layers of S before the curve lie over it as over the photograph. S must be of the same size and placing. .measured says whose numbers were used, and .edge from
         how many pixels off a cut edge it is true: 256 with light=w.whole, 896 for a merge folded anew. Nearer, it
         warns.
         .warnings lists what the engine warned of on the way, in its own words, and they are printed too.
@@ -177,7 +199,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             cmd += ['--set', f'{name}={value}']
         marks = []
         if light is not None:
-            lying = _lying(w, getattr(light, 'light', light))
+            lying = _lying(w, light)
             marks = marks_of_light(light, lying.tobytes() == (w.folder / 'whole.f32').read_bytes())
             lying.tofile(out / 'light.f32')
             cmd += ['--light', out / 'light.f32']
@@ -200,6 +222,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             _aloud(f'for a look only: another build filled this window, {w.build}')
         about = told['finished'] if light is not None else told[on]['finished']
         a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']))
+        a._made_from = _made_from(w, recipe, light, measured, alone, told['same_build'])
         a.marks = marks
         if light is None:
             flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])
