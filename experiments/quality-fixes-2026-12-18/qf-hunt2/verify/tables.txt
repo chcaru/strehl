@@ -355,3 +355,481 @@ h5-4 (3759, 3168) peak at (3764, 3160) sharp 99 (depth of field 4) | merge [ 34.
 h5-4 (3546, 3873) peak at (3550, 3872) sharp 108 (depth of field 4) | merge [ 38. 132.  42.] sharp shot [ 5. 14.  6.] | planes that hold 0.9 of it: 65 of 131, the nearest -44 away, the median -76
 
 The net's width was stopped by hand after two pictures.
+
+## arms-netplaces.txt
+today         (4288, 5317)  705 less  42  (4214, 4915)   18 less   0  (4486, 5342)  141 less   9  (4077, 4535)   16 less  28
+haze          (4288, 5317)  145 less  10  (4214, 4915)   14 less   0  (4486, 5342)  416 less  11  (4077, 4535)  206 less  16
+haze-from-1   (4288, 5317)  191 less   0  (4214, 4915)   11 less   0  (4486, 5342)  478 less  13  (4077, 4535)  119 less   9
+pits          (4288, 5317)    0 less  30  (4214, 4915)    5 less   0  (4486, 5342)    2 less   2  (4077, 4535)    1 less   1
+one-exposure  (4288, 5317)   41 less   4  (4214, 4915)    0 less   0  (4486, 5342)    3 less   4  (4077, 4535)    0 less   7
+per-level     (4288, 5317)  544 less 113  (4214, 4915)   43 less  40  (4486, 5342)  160 less  17  (4077, 4535)  331 less 390
+
+## arms-new.txt
+beetle pits [(6, 'red', 4964, 3568)]
+scarab pits [(140, 'extra', 3968, 5197), (112, 'extra', 4085, 4599), (88, 'extra', 4639, 4542), (40, 'missing', 3973, 4527), (11, 'red', 4478, 4835), (8, 'red', 4632, 4583), (5, 'red', 4642, 5190)]
+dragonfly pits [(320, 'extra', 2334, 5282), (184, 'extra', 2811, 3107), (100, 'extra', 2400, 4752), (74, 'red', 2872, 3442), (64, 'red', 2874, 3578), (61, 'red', 2894, 3609)]
+dragonfly haze [(248, 'extra', 2811, 3107), (56, 'extra', 2979, 4767), (40, 'extra', 2841, 2565), (28, 'red', 1933, 4040), (27, 'red', 2779, 3001), (26, 'red', 2970, 4551)]
+dragonfly one-exposure [(768, 'extra', 2819, 3105), (484, 'extra', 2715, 3508), (320, 'extra', 2827, 3014), (160, 'missing', 2749, 2781), (24, 'missing', 2746, 2976), (51, 'red', 2744, 2666), (26, 'red', 2701, 3579), (18, 'red', 2760, 3111)]
+scarab one-exposure [(120, 'extra', 5125, 5329), (116, 'extra', 3968, 5197), (112, 'extra', 4085, 4599), (17, 'red', 4285, 4671), (6, 'red', 4642, 5190), (4, 'red', 3888, 4172)]
+
+## arms-root-beetle.txt
+beetle winners are numbers -1 to 130 | planes 0 to 130
+red         5445 px: free sum below every plane in one colour 64.9 % (R 1 G 56 B 51), above every plane 0.0 %, by 29 DN in the middle
+   others as light:  below every plane in one colour 33.2 % (R 22 G 32 B 28), above every plane 0.0 %, by -15 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.17 0.16 0.11 0.19 0.20 0.12 0.11 0.14 | others 0.02 0.06 0.09 0.10 0.09 0.04 0.01 0.12 | 16 to 64 px together: 0.17 against 0.08
+violet      5294 px: free sum below every plane in one colour 58.9 % (R 18 G 57 B 31), above every plane 0.0 %, by 31 DN in the middle
+   others as light:  below every plane in one colour 31.0 % (R 22 G 29 B 26), above every plane 0.1 %, by -33 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.03 0.09 0.28 0.35 0.25 0.02 0.01 0.05 | others 0.02 0.06 0.08 0.11 0.14 0.07 0.00 0.14 | 16 to 64 px together: 0.21 against 0.11
+missing     3920 px: free sum below every plane in one colour 51.2 % (R 36 G 46 B 44), above every plane 0.0 %, by 34 DN in the middle
+   others as light:  below every plane in one colour 22.6 % (R 16 G 20 B 18), above every plane 0.1 %, by -330 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.01 0.01 0.13 0.58 0.71 0.16 0.05 0.16 | others 0.01 0.04 0.08 0.21 0.37 0.22 0.00 0.25 | 16 to 64 px together: 0.48 against 0.26
+extra       6256 px: free sum below every plane in one colour 2.9 % (R 2 G 3 B 2), above every plane 0.1 %, by -26 DN in the middle
+   others as light:  below every plane in one colour 32.0 % (R 21 G 30 B 27), above every plane 0.0 %, by -20 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.58 0.75 0.87 0.83 0.21 0.00 0.00 0.00 | others 0.02 0.07 0.10 0.12 0.14 0.07 0.01 0.14 | 16 to 64 px together: 0.35 against 0.11
+
+## arms-root-dragonfly.txt
+dragonfly winners are numbers -1 to 150 | planes 0 to 150
+red        25070 px: free sum below every plane in one colour 70.4 % (R 25 G 65 B 64), above every plane 0.0 %, by 122 DN in the middle
+   others as light:  below every plane in one colour 20.2 % (R 14 G 19 B 16), above every plane 0.2 %, by -77 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.29 0.41 0.52 0.56 0.57 0.55 0.52 0.64 | others 0.07 0.09 0.10 0.10 0.12 0.13 0.11 0.25 | 16 to 64 px together: 0.56 against 0.12
+violet      4477 px: free sum below every plane in one colour 62.8 % (R 40 G 59 B 34), above every plane 0.0 %, by 57 DN in the middle
+   others as light:  below every plane in one colour 21.5 % (R 15 G 20 B 17), above every plane 0.2 %, by -81 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.18 0.21 0.31 0.51 0.61 0.54 0.33 0.24 | others 0.07 0.09 0.10 0.11 0.12 0.13 0.11 0.24 | 16 to 64 px together: 0.55 against 0.12
+missing    36416 px: free sum below every plane in one colour 76.5 % (R 62 G 74 B 72), above every plane 0.0 %, by 1273 DN in the middle
+   others as light:  below every plane in one colour 19.1 % (R 14 G 17 B 16), above every plane 0.3 %, by -341 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.31 0.47 0.66 0.71 0.70 0.53 0.46 0.42 | others 0.06 0.08 0.11 0.13 0.15 0.14 0.10 0.18 | 16 to 64 px together: 0.65 against 0.14
+extra      10168 px: free sum below every plane in one colour 2.1 % (R 1 G 1 B 1), above every plane 0.0 %, by -109 DN in the middle
+   others as light:  below every plane in one colour 26.3 % (R 16 G 25 B 19), above every plane 0.1 %, by -6 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.41 0.56 0.54 0.71 0.69 0.56 0.17 0.24 | others 0.09 0.10 0.08 0.08 0.10 0.13 0.11 0.29 | 16 to 64 px together: 0.65 against 0.10
+
+## arms-root-scarab.txt
+scarab winners are numbers -1 to 181 | planes 0 to 181
+red         1213 px: free sum below every plane in one colour 59.3 % (R 29 G 48 B 46), above every plane 0.2 %, by 24 DN in the middle
+   others as light:  below every plane in one colour 18.9 % (R 15 G 17 B 9), above every plane 0.1 %, by -122 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.13 0.39 0.40 0.58 0.57 0.49 0.40 0.42 | others 0.12 0.18 0.20 0.21 0.29 0.32 0.17 0.30 | 16 to 64 px together: 0.55 against 0.28
+violet     25342 px: free sum below every plane in one colour 74.2 % (R 66 G 68 B 40), above every plane 0.0 %, by 142 DN in the middle
+   others as light:  below every plane in one colour 19.5 % (R 14 G 16 B 10), above every plane 0.1 %, by -45 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.06 0.21 0.37 0.41 0.45 0.45 0.12 0.21 | others 0.06 0.08 0.08 0.09 0.16 0.19 0.06 0.19 | 16 to 64 px together: 0.44 against 0.15
+missing    31568 px: free sum below every plane in one colour 68.7 % (R 64 G 65 B 58), above every plane 0.0 %, by 540 DN in the middle
+   others as light:  below every plane in one colour 11.5 % (R 7 G 8 B 7), above every plane 0.2 %, by -102 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.04 0.16 0.31 0.48 0.57 0.56 0.10 0.15 | others 0.02 0.05 0.06 0.11 0.17 0.21 0.07 0.22 | 16 to 64 px together: 0.53 against 0.16
+extra        132 px: free sum below every plane in one colour 0.0 % (R 0 G 0 B 0), above every plane 0.0 %, by -72 DN in the middle
+   others as light:  below every plane in one colour 12.8 % (R 8 G 8 B 7), above every plane 0.1 %, by -63 DN in the middle
+   winner over two depths of field off, sizes 2 to 256 px: false 0.00 0.00 0.12 0.52 0.61 0.58 0.52 0.30 | others 0.01 0.02 0.02 0.04 0.12 0.16 0.05 0.19 | 16 to 64 px together: 0.57 against 0.11
+
+## arms-rows.txt
+arms-h1-1.jpg (310, 1164, 3) 65013
+arms-h2-2.jpg (342, 1292, 3) 42549
+arms-h5-1.jpg (278, 1036, 3) 53675
+arms-h5-2.jpg (278, 1036, 3) 45185
+arms-h5-4.jpg (382, 1452, 3) 100611
+arms-net.jpg (342, 1292, 3) 73399
+in all 380432
+
+## arms-table-beetle.txt
+
+== beetle today
+  red      patches   184, px    5445, 0.126 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  violet   patches   280, px    4660, 0.108 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  extra    patches    16, px    6228, 0.144 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  missing  patches    26, px    3884, 0.090 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  net      px 1969 less 2015 by chance = -0.001 % of the lit | taken away 0 less 0, added 0 less 0
+  net, fin px 2896 less 8022 by chance = -0.121 % of the lit | taken away 0 less 0, added 0 less 0
+    h1-1 (3603, 3811) red px 298 (today 298); in today's red px R G B [235. 168.  78.]
+    h1-1 (4914, 2962) red px 339 (today 339); in today's red px R G B [128.  85.  37.]
+    h1-1 (4904, 3229) red px 368 (today 368); in today's red px R G B [99. 93. 40.]
+    h5-4 (3759, 3168) extra 20 codes over 3760 px, missing 1 codes over 0 px
+    h5-4 (3546, 3873) extra 18 codes over 1088 px, missing 3 codes over 0 px
+
+== beetle haze
+  red      patches    59, px    2600, 0.060 % of the window | taken away: 134 patches, 1634 px | added: 10 patches, 95 px
+  violet   patches    88, px    1379, 0.032 % of the window | taken away: 194 patches, 2677 px | added: 6 patches, 54 px
+  extra    patches    11, px     684, 0.016 % of the window | taken away: 6 patches, 5664 px | added: 1 patches, 28 px
+  missing  patches     7, px     512, 0.012 % of the window | taken away: 19 patches, 3332 px | added: 0 patches, 0 px
+  net      px 1646 less 1776 by chance = -0.003 % of the lit | taken away 500 less 373, added 184 less 136
+  net, fin px 2801 less 4469 by chance = -0.039 % of the lit | taken away 456 less 1575, added 275 less 233
+    h1-1 (3603, 3811) red px 177 (today 298); in today's red px R G B [271. 364. 126.]
+    h1-1 (4914, 2962) red px 243 (today 339); in today's red px R G B [143. 111.  38.]
+    h1-1 (4904, 3229) red px 229 (today 368); in today's red px R G B [106. 108.  43.]
+    h5-4 (3759, 3168) extra 12 codes over 0 px, missing 0 codes over 0 px
+    h5-4 (3546, 3873) extra 9 codes over 0 px, missing 2 codes over 0 px
+
+== beetle haze-from-1
+  red      patches    57, px    2209, 0.051 % of the window | taken away: 140 patches, 1690 px | added: 10 patches, 102 px
+  violet   patches    84, px    1257, 0.029 % of the window | taken away: 208 patches, 2908 px | added: 16 patches, 127 px
+  extra    patches    12, px     740, 0.017 % of the window | taken away: 6 patches, 5664 px | added: 2 patches, 52 px
+  missing  patches     7, px     488, 0.011 % of the window | taken away: 19 patches, 3332 px | added: 0 patches, 0 px
+  net      px 1710 less 1371 by chance = 0.008 % of the lit | taken away 545 less 453, added 190 less 137
+  net, fin px 2730 less 3872 by chance = -0.027 % of the lit | taken away 575 less 2405, added 271 less 246
+    h1-1 (3603, 3811) red px 156 (today 298); in today's red px R G B [271. 325. 120.]
+    h1-1 (4914, 2962) red px 221 (today 339); in today's red px R G B [146. 131.  38.]
+    h1-1 (4904, 3229) red px 128 (today 368); in today's red px R G B [100. 129.  61.]
+    h5-4 (3759, 3168) extra 12 codes over 0 px, missing 1 codes over 0 px
+    h5-4 (3546, 3873) extra 8 codes over 0 px, missing 1 codes over 0 px
+
+== beetle pits
+  red      patches    12, px     400, 0.009 % of the window | taken away: 175 patches, 3501 px | added: 1 patches, 6 px
+  violet   patches    22, px     375, 0.009 % of the window | taken away: 262 patches, 3930 px | added: 5 patches, 160 px
+  extra    patches     9, px     828, 0.019 % of the window | taken away: 7 patches, 5692 px | added: 0 patches, 0 px
+  missing  patches     6, px     396, 0.009 % of the window | taken away: 20 patches, 3364 px | added: 0 patches, 0 px
+  net      px 668 less 1026 by chance = -0.008 % of the lit | taken away 1140 less 1194, added 134 less 367
+  net, fin px 2215 less 2580 by chance = -0.009 % of the lit | taken away 822 less 3939, added 429 less 395
+    h1-1 (3603, 3811) red px 28 (today 298); in today's red px R G B [299. 615. 179.]
+    h1-1 (4914, 2962) red px 24 (today 339); in today's red px R G B [154. 295.  93.]
+    h1-1 (4904, 3229) red px 0 (today 368); in today's red px R G B [111. 201.  78.]
+    h5-4 (3759, 3168) extra 12 codes over 0 px, missing 0 codes over 0 px
+    h5-4 (3546, 3873) extra 9 codes over 0 px, missing 1 codes over 0 px
+
+== beetle one-exposure
+  red      patches   152, px    4471, 0.103 % of the window | taken away: 45 patches, 510 px | added: 15 patches, 117 px
+  violet   patches   207, px    3264, 0.075 % of the window | taken away: 100 patches, 1240 px | added: 33 patches, 220 px
+  extra    patches    15, px    6556, 0.152 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  missing  patches     7, px     464, 0.011 % of the window | taken away: 19 patches, 3332 px | added: 0 patches, 0 px
+  net      px 1006 less 652 by chance = 0.008 % of the lit | taken away 895 less 1144, added 159 less 161
+  net, fin px 2590 less 4550 by chance = -0.046 % of the lit | taken away 500 less 1577, added 262 less 272
+    h1-1 (3603, 3811) red px 182 (today 298); in today's red px R G B [268. 328. 116.]
+    h1-1 (4914, 2962) red px 326 (today 339); in today's red px R G B [133.  87.  37.]
+    h1-1 (4904, 3229) red px 357 (today 368); in today's red px R G B [100.  92.  40.]
+    h5-4 (3759, 3168) extra 20 codes over 3740 px, missing 1 codes over 0 px
+    h5-4 (3546, 3873) extra 18 codes over 1088 px, missing 3 codes over 0 px
+
+== beetle per-level
+  red      patches    80, px    3778, 0.087 % of the window | taken away: 103 patches, 1189 px | added: 2 patches, 9 px
+  violet   patches   158, px    2912, 0.067 % of the window | taken away: 138 patches, 1264 px | added: 12 patches, 49 px
+  extra    patches    16, px    6320, 0.146 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  missing  patches    23, px    3504, 0.081 % of the window | taken away: 2 patches, 56 px | added: 0 patches, 0 px
+  net      px 8255 less 5611 by chance = 0.062 % of the lit | taken away 182 less 153, added 4936 less 2185
+  net, fin px 17542 less 18035 by chance = -0.012 % of the lit | taken away 164 less 618, added 12351 less 5250
+    h1-1 (3603, 3811) red px 299 (today 298); in today's red px R G B [236. 151.  77.]
+    h1-1 (4914, 2962) red px 303 (today 339); in today's red px R G B [130.  93.  38.]
+    h1-1 (4904, 3229) red px 326 (today 368); in today's red px R G B [99. 97. 41.]
+    h5-4 (3759, 3168) extra 20 codes over 3780 px, missing 0 codes over 0 px
+    h5-4 (3546, 3873) extra 18 codes over 1092 px, missing 3 codes over 0 px
+
+== beetle no-clamp
+  red      patches   726, px   29912, 0.691 % of the window | taken away: 2 patches, 11 px | added: 556 patches, 13717 px
+  violet   patches  1462, px   44369, 1.026 % of the window | taken away: 52 patches, 423 px | added: 1227 patches, 29704 px
+  extra    patches    16, px    6208, 0.143 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  missing  patches    86, px  123096, 2.845 % of the window | taken away: 0 patches, 0 px | added: 66 patches, 37176 px
+  net      px 5668 less 3013 by chance = 0.065 % of the lit | taken away 123 less 118, added 2021 less 657
+    h1-1 (3603, 3811) red px 366 (today 298); in today's red px R G B [235. 168.  78.]
+    h1-1 (4914, 2962) red px 415 (today 339); in today's red px R G B [128.  78.  -8.]
+    h1-1 (4904, 3229) red px 699 (today 368); in today's red px R G B [99. 82. 28.]
+    h5-4 (3759, 3168) extra 20 codes over 3756 px, missing 2 codes over 0 px
+    h5-4 (3546, 3873) extra 18 codes over 1088 px, missing 4 codes over 0 px
+
+== beetle CHECK: plane beyond focus
+  red      patches    58, px     560, 0.013 % of the window | taken away: 179 patches, 4950 px | added: 51 patches, 443 px
+  violet   patches  1637, px   14226, 0.329 % of the window | taken away: 208 patches, 2731 px | added: 1579 patches, 13694 px
+  extra    patches   126, px   45728, 1.057 % of the window | taken away: 13 patches, 6004 px | added: 122 patches, 45196 px
+  missing  patches    10, px     428, 0.010 % of the window | taken away: 25 patches, 3840 px | added: 9 patches, 376 px
+  net      px 99 less 98 by chance = 0.000 % of the lit | taken away 1874 less 1977, added 60 less 58
+    h1-1 (3603, 3811) red px 0 (today 298); in today's red px R G B [ 504. 2257.  515.]
+    h1-1 (4914, 2962) red px 0 (today 339); in today's red px R G B [203. 390. 156.]
+    h1-1 (4904, 3229) red px 0 (today 368); in today's red px R G B [133. 248. 103.]
+    h5-4 (3759, 3168) extra 2 codes over 0 px, missing 3 codes over 0 px
+    h5-4 (3546, 3873) extra 4 codes over 0 px, missing 3 codes over 0 px
+
+## arms-table-dragonfly.txt
+
+== dragonfly today
+  red      patches   482, px   25070, 0.333 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  violet   patches   234, px    4027, 0.053 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  extra    patches    30, px   10116, 0.134 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  missing  patches    82, px   36284, 0.482 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  net      px 1419 less 1397 by chance = 0.000 % of the lit | taken away 0 less 0, added 0 less 0
+  net, fin px 3038 less 4131 by chance = -0.015 % of the lit | taken away 0 less 0, added 0 less 0
+    h1-1 (2778, 3037) red px 344 (today 344); in today's red px R G B [1126. 1064.  490.]
+    h1-1 (2812, 3236) red px 64 (today 64); in today's red px R G B [2530. 1196.  504.]
+    h1-1 (2780, 2924) red px 146 (today 146); in today's red px R G B [1516.  618.  309.]
+    h1-1 (2870, 3056) red px 124 (today 124); in today's red px R G B [101. 240. 110.]
+    h5-1 (2628, 2984) extra 46 codes over 1000 px, missing 42 codes over 120 px
+    h5-1 (1824, 3471) extra 46 codes over 1756 px, missing 18 codes over 0 px
+    h5-1 (2212, 4552) extra 15 codes over 36 px, missing 69 codes over 1076 px
+    h5-1 (2712, 3636) extra 0 codes over 0 px, missing 33 codes over 56 px
+    h5-1 (3163, 5371) extra 31 codes over 720 px, missing 47 codes over 292 px
+    h5-2 (2828, 3200) extra -3 codes over 0 px, missing 97 codes over 1776 px
+    h5-2 (2843, 3018) extra -6 codes over 0 px, missing 68 codes over 1928 px
+    h5-2 (2800, 3280) extra 0 codes over 0 px, missing 55 codes over 1580 px
+    h5-2 (2839, 3122) extra 10 codes over 0 px, missing 85 codes over 2228 px
+    h5-2 (2766, 3722) extra 0 codes over 0 px, missing 62 codes over 1756 px
+
+== dragonfly haze
+  red      patches   192, px   10717, 0.142 % of the window | taken away: 328 patches, 12200 px | added: 45 patches, 425 px
+  violet   patches   120, px    1900, 0.025 % of the window | taken away: 126 patches, 1903 px | added: 19 patches, 135 px
+  extra    patches    20, px    3504, 0.047 % of the window | taken away: 16 patches, 5996 px | added: 6 patches, 420 px
+  missing  patches    62, px   13764, 0.183 % of the window | taken away: 27 patches, 7168 px | added: 1 patches, 24 px
+  net      px 1354 less 1297 by chance = 0.001 % of the lit | taken away 325 less 213, added 287 less 183
+  net, fin px 2569 less 3001 by chance = -0.006 % of the lit | taken away 640 less 1015, added 256 less 206
+    h1-1 (2778, 3037) red px 236 (today 344); in today's red px R G B [2186. 3574. 1683.]
+    h1-1 (2812, 3236) red px 70 (today 64); in today's red px R G B [2897. 1356.  584.]
+    h1-1 (2780, 2924) red px 351 (today 146); in today's red px R G B [3596. 3165. 1859.]
+    h1-1 (2870, 3056) red px 8 (today 124); in today's red px R G B [171. 633. 286.]
+    h5-1 (2628, 2984) extra 0 codes over 0 px, missing 25 codes over 0 px
+    h5-1 (1824, 3471) extra 29 codes over 436 px, missing 20 codes over 0 px
+    h5-1 (2212, 4552) extra 11 codes over 0 px, missing 35 codes over 112 px
+    h5-1 (2712, 3636) extra 0 codes over 0 px, missing 16 codes over 0 px
+    h5-1 (3163, 5371) extra 23 codes over 184 px, missing 32 codes over 112 px
+    h5-2 (2828, 3200) extra 13 codes over 36 px, missing 83 codes over 780 px
+    h5-2 (2843, 3018) extra 10 codes over 0 px, missing 35 codes over 168 px
+    h5-2 (2800, 3280) extra 5 codes over 0 px, missing 53 codes over 488 px
+    h5-2 (2839, 3122) extra 26 codes over 248 px, missing 48 codes over 600 px
+    h5-2 (2766, 3722) extra 1 codes over 0 px, missing 43 codes over 296 px
+
+== dragonfly haze-from-1
+  red      patches   187, px    9959, 0.132 % of the window | taken away: 336 patches, 12598 px | added: 50 patches, 750 px
+  violet   patches   124, px    2017, 0.027 % of the window | taken away: 136 patches, 2030 px | added: 26 patches, 256 px
+  extra    patches    21, px    3652, 0.048 % of the window | taken away: 14 patches, 5848 px | added: 5 patches, 600 px
+  missing  patches    63, px   13732, 0.182 % of the window | taken away: 28 patches, 7280 px | added: 3 patches, 124 px
+  net      px 1431 less 1170 by chance = 0.003 % of the lit | taken away 312 less 266, added 365 less 152
+  net, fin px 2666 less 3030 by chance = -0.005 % of the lit | taken away 532 less 1163, added 350 less 302
+    h1-1 (2778, 3037) red px 235 (today 344); in today's red px R G B [2401. 3712. 1731.]
+    h1-1 (2812, 3236) red px 110 (today 64); in today's red px R G B [4318. 1446.  661.]
+    h1-1 (2780, 2924) red px 158 (today 146); in today's red px R G B [4528. 4348. 2541.]
+    h1-1 (2870, 3056) red px 10 (today 124); in today's red px R G B [170. 632. 285.]
+    h5-1 (2628, 2984) extra 1 codes over 0 px, missing 22 codes over 0 px
+    h5-1 (1824, 3471) extra 21 codes over 276 px, missing 19 codes over 0 px
+    h5-1 (2212, 4552) extra 15 codes over 56 px, missing 29 codes over 40 px
+    h5-1 (2712, 3636) extra 0 codes over 0 px, missing 16 codes over 0 px
+    h5-1 (3163, 5371) extra 25 codes over 184 px, missing 41 codes over 216 px
+    h5-2 (2828, 3200) extra 13 codes over 36 px, missing 86 codes over 772 px
+    h5-2 (2843, 3018) extra 13 codes over 4 px, missing 36 codes over 204 px
+    h5-2 (2800, 3280) extra 6 codes over 0 px, missing 53 codes over 420 px
+    h5-2 (2839, 3122) extra 33 codes over 364 px, missing 50 codes over 624 px
+    h5-2 (2766, 3722) extra 0 codes over 0 px, missing 45 codes over 340 px
+
+== dragonfly pits
+  red      patches   153, px    8729, 0.116 % of the window | taken away: 360 patches, 13100 px | added: 44 patches, 687 px
+  violet   patches    64, px    1323, 0.018 % of the window | taken away: 188 patches, 2603 px | added: 18 patches, 145 px
+  extra    patches    17, px    2176, 0.029 % of the window | taken away: 19 patches, 8200 px | added: 6 patches, 672 px
+  missing  patches    40, px    9616, 0.128 % of the window | taken away: 45 patches, 14576 px | added: 2 patches, 152 px
+  net      px 692 less 801 by chance = -0.001 % of the lit | taken away 870 less 784, added 194 less 276
+  net, fin px 1974 less 2377 by chance = -0.005 % of the lit | taken away 1053 less 1531, added 317 less 280
+    h1-1 (2778, 3037) red px 161 (today 344); in today's red px R G B [2319. 3633. 1708.]
+    h1-1 (2812, 3236) red px 0 (today 64); in today's red px R G B [1250. 1231.  509.]
+    h1-1 (2780, 2924) red px 31 (today 146); in today's red px R G B [4556. 4416. 2503.]
+    h1-1 (2870, 3056) red px 5 (today 124); in today's red px R G B [171. 639. 288.]
+    h5-1 (2628, 2984) extra 4 codes over 0 px, missing 12 codes over 0 px
+    h5-1 (1824, 3471) extra 9 codes over 0 px, missing 18 codes over 0 px
+    h5-1 (2212, 4552) extra 7 codes over 0 px, missing 6 codes over 0 px
+    h5-1 (2712, 3636) extra 0 codes over 0 px, missing 15 codes over 0 px
+    h5-1 (3163, 5371) extra 11 codes over 0 px, missing 20 codes over 0 px
+    h5-2 (2828, 3200) extra 13 codes over 28 px, missing 88 codes over 792 px
+    h5-2 (2843, 3018) extra 6 codes over 0 px, missing 34 codes over 156 px
+    h5-2 (2800, 3280) extra 5 codes over 0 px, missing 52 codes over 392 px
+    h5-2 (2839, 3122) extra 21 codes over 184 px, missing 50 codes over 484 px
+    h5-2 (2766, 3722) extra 0 codes over 0 px, missing 31 codes over 40 px
+
+== dragonfly one-exposure
+  red      patches   447, px   23714, 0.315 % of the window | taken away: 61 patches, 1125 px | added: 38 patches, 317 px
+  violet   patches   176, px    3136, 0.042 % of the window | taken away: 94 patches, 966 px | added: 44 patches, 577 px
+  extra    patches    32, px    7740, 0.103 % of the window | taken away: 9 patches, 2952 px | added: 10 patches, 2684 px
+  missing  patches    49, px   16940, 0.225 % of the window | taken away: 36 patches, 11844 px | added: 3 patches, 212 px
+  net      px 1465 less 1171 by chance = 0.004 % of the lit | taken away 572 less 438, added 553 less 420
+  net, fin px 4122 less 4456 by chance = -0.004 % of the lit | taken away 579 less 488, added 1022 less 732
+    h1-1 (2778, 3037) red px 326 (today 344); in today's red px R G B [1488. 1089.  499.]
+    h1-1 (2812, 3236) red px 68 (today 64); in today's red px R G B [2979. 1318.  562.]
+    h1-1 (2780, 2924) red px 161 (today 146); in today's red px R G B [1612.  616.  300.]
+    h1-1 (2870, 3056) red px 126 (today 124); in today's red px R G B [101. 240. 110.]
+    h5-1 (2628, 2984) extra 0 codes over 0 px, missing 17 codes over 0 px
+    h5-1 (1824, 3471) extra 41 codes over 896 px, missing 26 codes over 12 px
+    h5-1 (2212, 4552) extra 9 codes over 0 px, missing 12 codes over 0 px
+    h5-1 (2712, 3636) extra 16 codes over 36 px, missing 16 codes over 0 px
+    h5-1 (3163, 5371) extra 20 codes over 176 px, missing 10 codes over 0 px
+    h5-2 (2828, 3200) extra 19 codes over 168 px, missing 90 codes over 1104 px
+    h5-2 (2843, 3018) extra 39 codes over 320 px, missing 57 codes over 1024 px
+    h5-2 (2800, 3280) extra 5 codes over 0 px, missing 52 codes over 316 px
+    h5-2 (2839, 3122) extra 62 codes over 768 px, missing 64 codes over 1440 px
+    h5-2 (2766, 3722) extra 0 codes over 0 px, missing 33 codes over 56 px
+
+== dragonfly per-level
+  red      patches   160, px   12213, 0.162 % of the window | taken away: 329 patches, 10435 px | added: 10 patches, 300 px
+  violet   patches   138, px    2159, 0.029 % of the window | taken away: 105 patches, 1664 px | added: 6 patches, 36 px
+  extra    patches    36, px   11432, 0.152 % of the window | taken away: 0 patches, 0 px | added: 6 patches, 332 px
+  missing  patches    78, px   30300, 0.402 % of the window | taken away: 8 patches, 1000 px | added: 0 patches, 0 px
+  net      px 30860 less 10440 by chance = 0.271 % of the lit | taken away 69 less 106, added 26119 less 6560
+  net, fin px 36353 less 17514 by chance = 0.250 % of the lit | taken away 86 less 353, added 27249 less 9897
+    h1-1 (2778, 3037) red px 67 (today 344); in today's red px R G B [1188. 2108.  951.]
+    h1-1 (2812, 3236) red px 60 (today 64); in today's red px R G B [2646. 1414.  563.]
+    h1-1 (2780, 2924) red px 38 (today 146); in today's red px R G B [1555. 1401.  741.]
+    h1-1 (2870, 3056) red px 38 (today 124); in today's red px R G B [120. 400. 172.]
+    h5-1 (2628, 2984) extra 47 codes over 1124 px, missing 40 codes over 100 px
+    h5-1 (1824, 3471) extra 46 codes over 1876 px, missing 18 codes over 0 px
+    h5-1 (2212, 4552) extra 18 codes over 152 px, missing 68 codes over 1052 px
+    h5-1 (2712, 3636) extra 0 codes over 0 px, missing 32 codes over 52 px
+    h5-1 (3163, 5371) extra 31 codes over 720 px, missing 47 codes over 288 px
+    h5-2 (2828, 3200) extra 8 codes over 0 px, missing 91 codes over 1600 px
+    h5-2 (2843, 3018) extra 2 codes over 0 px, missing 58 codes over 1236 px
+    h5-2 (2800, 3280) extra 0 codes over 0 px, missing 53 codes over 1424 px
+    h5-2 (2839, 3122) extra 17 codes over 64 px, missing 68 codes over 1272 px
+    h5-2 (2766, 3722) extra 0 codes over 0 px, missing 61 codes over 1640 px
+
+== dragonfly no-clamp
+  red      patches   950, px  132047, 1.753 % of the window | taken away: 16 patches, 479 px | added: 706 patches, 22478 px
+  violet   patches  1346, px   52107, 0.692 % of the window | taken away: 52 patches, 458 px | added: 1184 patches, 32794 px
+  extra    patches    28, px    9432, 0.125 % of the window | taken away: 2 patches, 108 px | added: 0 patches, 0 px
+  missing  patches    95, px  404900, 5.375 % of the window | taken away: 0 patches, 0 px | added: 66 patches, 27928 px
+  net      px 8813 less 5416 by chance = 0.046 % of the lit | taken away 52 less 76, added 4217 less 2266
+    h1-1 (2778, 3037) red px 851 (today 344); in today's red px R G B [1126.  148.   55.]
+    h1-1 (2812, 3236) red px 1143 (today 64); in today's red px R G B [2530.  752.  282.]
+    h1-1 (2780, 2924) red px 267 (today 146); in today's red px R G B [1516. -755. -353.]
+    h1-1 (2870, 3056) red px 101 (today 124); in today's red px R G B [  -53. -1983. -1052.]
+    h5-1 (2628, 2984) extra 46 codes over 860 px, missing 153 codes over 1756 px
+    h5-1 (1824, 3471) extra 46 codes over 1652 px, missing 25 codes over 0 px
+    h5-1 (2212, 4552) extra 9 codes over 0 px, missing 141 codes over 1580 px
+    h5-1 (2712, 3636) extra 0 codes over 0 px, missing 108 codes over 4172 px
+    h5-1 (3163, 5371) extra 30 codes over 676 px, missing 47 codes over 464 px
+    h5-2 (2828, 3200) extra -3 codes over 0 px, missing 197 codes over 5500 px
+    h5-2 (2843, 3018) extra -32 codes over 0 px, missing 122 codes over 6400 px
+    h5-2 (2800, 3280) extra 0 codes over 0 px, missing 177 codes over 4380 px
+    h5-2 (2839, 3122) extra -8 codes over 0 px, missing 163 codes over 6224 px
+    h5-2 (2766, 3722) extra 0 codes over 0 px, missing 114 codes over 3600 px
+
+== dragonfly lift
+  red      patches   177, px   12882, 0.171 % of the window | taken away: 370 patches, 11910 px | added: 72 patches, 4701 px
+  violet   patches   105, px    1743, 0.023 % of the window | taken away: 136 patches, 1913 px | added: 10 patches, 124 px
+  extra    patches    96, px   90644, 1.203 % of the window | taken away: 0 patches, 0 px | added: 66 patches, 71976 px
+  missing  patches    52, px   10216, 0.136 % of the window | taken away: 34 patches, 5540 px | added: 0 patches, 0 px
+  net      px 7807 less 1928 by chance = 0.078 % of the lit | taken away 158 less 157, added 5687 less 549
+    h1-1 (2778, 3037) red px 193 (today 344); in today's red px R G B [1211. 3070. 1492.]
+    h1-1 (2812, 3236) red px 0 (today 64); in today's red px R G B [2919. 4938. 2132.]
+    h1-1 (2780, 2924) red px 219 (today 146); in today's red px R G B [2358. 2949. 1637.]
+    h1-1 (2870, 3056) red px 0 (today 124); in today's red px R G B [194. 924. 434.]
+    h5-1 (2628, 2984) extra 59 codes over 2964 px, missing 15 codes over 0 px
+    h5-1 (1824, 3471) extra 46 codes over 1780 px, missing 18 codes over 0 px
+    h5-1 (2212, 4552) extra 54 codes over 716 px, missing 45 codes over 524 px
+    h5-1 (2712, 3636) extra 45 codes over 1236 px, missing 27 codes over 4 px
+    h5-1 (3163, 5371) extra 31 codes over 724 px, missing 47 codes over 288 px
+    h5-2 (2828, 3200) extra 58 codes over 1340 px, missing 48 codes over 296 px
+    h5-2 (2843, 3018) extra 38 codes over 1904 px, missing 32 codes over 88 px
+    h5-2 (2800, 3280) extra 38 codes over 740 px, missing 33 codes over 80 px
+    h5-2 (2839, 3122) extra 47 codes over 1280 px, missing 31 codes over 48 px
+    h5-2 (2766, 3722) extra 27 codes over 168 px, missing 61 codes over 1404 px
+
+== dragonfly CHECK: plane beyond focus
+  red      patches     8, px     138, 0.002 % of the window | taken away: 479 patches, 24489 px | added: 5 patches, 31 px
+  violet   patches  2992, px   20681, 0.275 % of the window | taken away: 181 patches, 3231 px | added: 2939 patches, 20046 px
+  extra    patches    61, px    9672, 0.128 % of the window | taken away: 22 patches, 8492 px | added: 53 patches, 8936 px
+  missing  patches     8, px     552, 0.007 % of the window | taken away: 75 patches, 29196 px | added: 2 patches, 132 px
+  net      px 1342 less 1652 by chance = -0.004 % of the lit | taken away 1034 less 922, added 1029 less 1370
+    h1-1 (2778, 3037) red px 0 (today 344); in today's red px R G B [1374. 3825. 1824.]
+    h1-1 (2812, 3236) red px 0 (today 64); in today's red px R G B [2340. 2556. 1024.]
+    h1-1 (2780, 2924) red px 0 (today 146); in today's red px R G B [1928. 3052. 1897.]
+    h1-1 (2870, 3056) red px 0 (today 124); in today's red px R G B [ 314. 1824.  830.]
+    h5-1 (2628, 2984) extra 34 codes over 84 px, missing 6 codes over 0 px
+    h5-1 (1824, 3471) extra 2 codes over 0 px, missing 49 codes over 96 px
+    h5-1 (2212, 4552) extra 16 codes over 80 px, missing 18 codes over 0 px
+    h5-1 (2712, 3636) extra 19 codes over 116 px, missing 1 codes over 0 px
+    h5-1 (3163, 5371) extra 6 codes over 0 px, missing 10 codes over 0 px
+    h5-2 (2828, 3200) extra 68 codes over 664 px, missing 13 codes over 0 px
+    h5-2 (2843, 3018) extra 19 codes over 104 px, missing 10 codes over 0 px
+    h5-2 (2800, 3280) extra 23 codes over 84 px, missing 20 codes over 0 px
+    h5-2 (2839, 3122) extra 28 codes over 48 px, missing 32 codes over 4 px
+    h5-2 (2766, 3722) extra 14 codes over 40 px, missing 6 codes over 0 px
+
+## arms-table-scarab.txt
+
+== scarab today
+  red      patches    49, px    1213, 0.063 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  violet   patches   927, px   24332, 1.266 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  extra    patches     2, px      88, 0.005 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  missing  patches   115, px   31336, 1.631 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  net      px 10490 less 5224 by chance = 0.274 % of the lit | taken away 0 less 0, added 0 less 0
+  net, fin px 16377 less 8169 by chance = 0.427 % of the lit | taken away 0 less 0, added 0 less 0
+    h2-2 (5025, 5356) px under half of the shot's green 193 (today 193); there green is 0.45 of the shot's, blue 1.05
+    h2-2 (5021, 5496) px under half of the shot's green 263 (today 263); there green is 0.29 of the shot's, blue 0.56
+    h2-2 (4989, 5615) px under half of the shot's green 435 (today 435); there green is 0.22 of the shot's, blue 0.39
+    h2-2 (4992, 5437) px under half of the shot's green 434 (today 434); there green is 0.34 of the shot's, blue 0.80
+
+== scarab haze
+  red      patches    14, px     249, 0.013 % of the window | taken away: 38 patches, 916 px | added: 2 patches, 11 px
+  violet   patches   801, px   22324, 1.162 % of the window | taken away: 192 patches, 2951 px | added: 99 patches, 1051 px
+  extra    patches     7, px     220, 0.011 % of the window | taken away: 0 patches, 0 px | added: 5 patches, 176 px
+  missing  patches    68, px    7476, 0.389 % of the window | taken away: 55 patches, 8492 px | added: 1 patches, 24 px
+  net      px 8940 less 5345 by chance = 0.187 % of the lit | taken away 2064 less 613, added 1701 less 362
+  net, fin px 10459 less 6031 by chance = 0.230 % of the lit | taken away 5658 less 1141, added 1910 less 430
+    h2-2 (5025, 5356) px under half of the shot's green 8 (today 193); there green is 0.81 of the shot's, blue 0.89
+    h2-2 (5021, 5496) px under half of the shot's green 198 (today 263); there green is 0.35 of the shot's, blue 0.40
+    h2-2 (4989, 5615) px under half of the shot's green 27 (today 435); there green is 0.97 of the shot's, blue 0.98
+    h2-2 (4992, 5437) px under half of the shot's green 90 (today 434); there green is 0.75 of the shot's, blue 0.92
+
+== scarab haze-from-1
+  red      patches    14, px     288, 0.015 % of the window | taken away: 37 patches, 835 px | added: 1 patches, 5 px
+  violet   patches   809, px   26646, 1.387 % of the window | taken away: 225 patches, 3467 px | added: 142 patches, 1789 px
+  extra    patches     6, px     292, 0.015 % of the window | taken away: 1 patches, 24 px | added: 5 patches, 268 px
+  missing  patches    75, px    7912, 0.412 % of the window | taken away: 50 patches, 9732 px | added: 5 patches, 140 px
+  net      px 9401 less 6411 by chance = 0.156 % of the lit | taken away 2239 less 537, added 1744 less 821
+  net, fin px 10146 less 6419 by chance = 0.194 % of the lit | taken away 6249 less 1241, added 1708 less 403
+    h2-2 (5025, 5356) px under half of the shot's green 9 (today 193); there green is 0.87 of the shot's, blue 0.93
+    h2-2 (5021, 5496) px under half of the shot's green 195 (today 263); there green is 0.35 of the shot's, blue 0.41
+    h2-2 (4989, 5615) px under half of the shot's green 6 (today 435); there green is 0.99 of the shot's, blue 1.00
+    h2-2 (4992, 5437) px under half of the shot's green 89 (today 434); there green is 0.75 of the shot's, blue 0.92
+
+== scarab pits
+  red      patches    13, px     202, 0.011 % of the window | taken away: 41 patches, 964 px | added: 3 patches, 24 px
+  violet   patches   611, px   22740, 1.183 % of the window | taken away: 368 patches, 5310 px | added: 111 patches, 1153 px
+  extra    patches    11, px     668, 0.035 % of the window | taken away: 1 patches, 24 px | added: 10 patches, 612 px
+  missing  patches    35, px    3876, 0.202 % of the window | taken away: 85 patches, 21968 px | added: 2 patches, 60 px
+  net      px 1525 less 2408 by chance = -0.046 % of the lit | taken away 6980 less 2310, added 174 less 393
+  net, fin px 4270 less 3712 by chance = 0.029 % of the lit | taken away 9864 less 2559, added 372 less 299
+    h2-2 (5025, 5356) px under half of the shot's green 8 (today 193); there green is 0.81 of the shot's, blue 0.90
+    h2-2 (5021, 5496) px under half of the shot's green 192 (today 263); there green is 0.36 of the shot's, blue 0.41
+    h2-2 (4989, 5615) px under half of the shot's green 5 (today 435); there green is 1.00 of the shot's, blue 1.00
+    h2-2 (4992, 5437) px under half of the shot's green 82 (today 434); there green is 0.76 of the shot's, blue 0.92
+
+== scarab one-exposure
+  red      patches    15, px     230, 0.012 % of the window | taken away: 38 patches, 899 px | added: 3 patches, 27 px
+  violet   patches  1068, px   44165, 2.298 % of the window | taken away: 133 patches, 1239 px | added: 378 patches, 6560 px
+  extra    patches    19, px    1212, 0.063 % of the window | taken away: 0 patches, 0 px | added: 17 patches, 1160 px
+  missing  patches    24, px    2592, 0.135 % of the window | taken away: 93 patches, 23632 px | added: 2 patches, 48 px
+  net      px 7274 less 5037 by chance = 0.116 % of the lit | taken away 3452 less 1099, added 1699 less 1515
+  net, fin px 4443 less 4668 by chance = -0.012 % of the lit | taken away 8497 less 1963, added 435 less 589
+    h2-2 (5025, 5356) px under half of the shot's green 190 (today 193); there green is 0.45 of the shot's, blue 1.11
+    h2-2 (5021, 5496) px under half of the shot's green 262 (today 263); there green is 0.29 of the shot's, blue 0.69
+    h2-2 (4989, 5615) px under half of the shot's green 435 (today 435); there green is 0.22 of the shot's, blue 0.42
+    h2-2 (4992, 5437) px under half of the shot's green 414 (today 434); there green is 0.36 of the shot's, blue 0.88
+
+== scarab per-level
+  red      patches    43, px    1110, 0.058 % of the window | taken away: 6 patches, 37 px | added: 1 patches, 4 px
+  violet   patches   726, px   19277, 1.003 % of the window | taken away: 223 patches, 3173 px | added: 8 patches, 38 px
+  extra    patches     2, px      88, 0.005 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  missing  patches   112, px   30416, 1.583 % of the window | taken away: 3 patches, 96 px | added: 1 patches, 32 px
+  net      px 65966 less 44914 by chance = 1.095 % of the lit | taken away 140 less 77, added 33807 less 20169
+  net, fin px 86382 less 50541 by chance = 1.865 % of the lit | taken away 180 less 128, added 34521 less 20792
+    h2-2 (5025, 5356) px under half of the shot's green 47 (today 193); there green is 0.62 of the shot's, blue 1.05
+    h2-2 (5021, 5496) px under half of the shot's green 229 (today 263); there green is 0.30 of the shot's, blue 0.57
+    h2-2 (4989, 5615) px under half of the shot's green 86 (today 435); there green is 0.66 of the shot's, blue 0.64
+    h2-2 (4992, 5437) px under half of the shot's green 173 (today 434); there green is 0.56 of the shot's, blue 0.81
+
+== scarab no-clamp
+  red      patches   271, px   14265, 0.742 % of the window | taken away: 11 patches, 178 px | added: 235 patches, 10124 px
+  violet   patches  1539, px  112585, 5.859 % of the window | taken away: 57 patches, 694 px | added: 683 patches, 23798 px
+  extra    patches     2, px      88, 0.005 % of the window | taken away: 0 patches, 0 px | added: 0 patches, 0 px
+  missing  patches   138, px  122628, 6.381 % of the window | taken away: 0 patches, 0 px | added: 47 patches, 8472 px
+  net      px 53014 less 12137 by chance = 2.132 % of the lit | taken away 49 less 82, added 20397 less 2552
+    h2-2 (5025, 5356) px under half of the shot's green 2133 (today 193); there green is -1.15 of the shot's, blue 1.05
+    h2-2 (5021, 5496) px under half of the shot's green 1538 (today 263); there green is -2.27 of the shot's, blue 0.56
+    h2-2 (4989, 5615) px under half of the shot's green 524 (today 435); there green is -2.94 of the shot's, blue 0.15
+    h2-2 (4992, 5437) px under half of the shot's green 533 (today 434); there green is -0.57 of the shot's, blue 0.80
+
+== scarab CHECK: plane beyond focus
+  red      patches     6, px      43, 0.002 % of the window | taken away: 49 patches, 1213 px | added: 6 patches, 43 px
+  violet   patches  1053, px   34459, 1.793 % of the window | taken away: 398 patches, 5547 px | added: 636 patches, 9146 px
+  extra    patches    31, px    2428, 0.126 % of the window | taken away: 1 patches, 64 px | added: 30 patches, 2364 px
+  missing  patches     8, px     644, 0.034 % of the window | taken away: 107 patches, 28908 px | added: 0 patches, 0 px
+  net      px 3198 less 3675 by chance = -0.025 % of the lit | taken away 6216 less 2702, added 780 less 1505
+    h2-2 (5025, 5356) px under half of the shot's green 29 (today 193); there green is 0.86 of the shot's, blue 0.90
+    h2-2 (5021, 5496) px under half of the shot's green 57 (today 263); there green is 0.72 of the shot's, blue 0.74
+    h2-2 (4989, 5615) px under half of the shot's green 201 (today 435); there green is 0.53 of the shot's, blue 0.58
+    h2-2 (4992, 5437) px under half of the shot's green 225 (today 434); there green is 0.75 of the shot's, blue 0.86
+
+## armfit.txt
+beetle kept merge (2592, 2592, 3) corner (3072, 2560) | today (2080, 2080, 3) float32
+   turn 0, offset x 256 y 256, alike 1.00000 | difference: middle 0.000, 99 % under 1.805, greatest 28.2 DN | one px off: middle 2.37 | haze: middle 0.571, 99 % 389.3
+   so it covers x 3328 to 5408, y 2816 to 4896
+scarab kept merge (2004, 1800, 3) corner (3584, 3916) | today (1492, 1288, 3) float32
+   turn 0, offset x 256 y 256, alike 1.00000 | difference: middle 0.000, 99 % under 2.667, greatest 6.3 DN | one px off: middle 4.25 | haze: middle 0.357, 99 % 784.9
+   so it covers x 3840 to 5128, y 4172 to 5664
+dragonfly kept merge (4344, 2478, 3) corner (1536, 1576) | today (3832, 1966, 3) float32
+   turn 0, offset x 256 y 256, alike 1.00000 | difference: middle 0.000, 99 % under 4.834, greatest 177.3 DN | one px off: middle 4.84 | haze: middle 0.944, 99 % 301.8
+   so it covers x 1792 to 3758, y 1832 to 5664

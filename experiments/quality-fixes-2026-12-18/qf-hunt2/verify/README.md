@@ -5,8 +5,8 @@ code is one step of 255. Every figure here is MEASURED by scripts in this folder
 otherwise; raw output: [tables.txt](tables.txt). Nobody has read the scripts yet.
 
 **In short.** The sixteen numbers are thirteen faults. Ten stand, three stand in part (h1-3, h2-3, h4-2)
-and none falls whole. The merge's own faults seem to have one root (ARGUED; the parts are measured
-below): beside bright things at other depths, the sizes of detail come from different shots, and their
+and none falls whole. The merge's own faults seem to have one root (not refuted by three tests, last
+section): beside bright things at other depths, the sizes of detail come from different shots, and their
 sum is too light (balls, fog) or too dark (holes, red, violet). Where it is too dark the clamp writes
 the darkest shot's value. The clamp hides part of the fault. It is not the cause.
 
@@ -51,8 +51,9 @@ glints.
 too.** `engine.py violet`: where the merge has under half of the shot's green, green lies on the floor
 in 88 to 100 % of the px and red in 78 to 100 %; blue mostly stays above. At 4990,5857, the hair not
 explained, it is 95 % of green (the hunter counted violet px only, not all lost ones). With the haze
-rule green is back to 0.86 of the shot or more at three of six places, to 0.68 at 4992,5437, and only to
-0.35 and 0.42 at 5021,5496 and 4990,5857: a cure in part. `qf-hazerule.md` has the cure in one line.
+rule green is back to 0.86 of the shot or more at three of six places and to 0.68 at 4992,5437; at
+5021,5496 and 4990,5857 it stays at 0.35 and 0.42 by this measure, but at the first of them the eye sees
+no violet left (last section). `qf-hazerule.md` has the cure in one line.
 
 **h5-1, balls and slabs of blurred light: STANDS at four of five. The cause holds there.** `engine.py
 veil`, `places.py`: 15 to 46 codes more than ANY shot within a depth of field. The nearest shot that
@@ -121,11 +122,11 @@ colours that focus apart. At full size I did not see it (0 of 3 named blind).
 
 ## What an engine round should know
 
-`engine.py noclamp`, on the green scarab, the one stack with a fold kept without the clamp (haze rule):
-where the merge lies on the darkest shot, the free sum is lower still in 93 to 98 % of the px, by 26 DN
-of red and 50 of green in the middle, and under nought in 46 %. So taking the clamp away makes holes,
-red and violet worse. The cure must keep the sizes of one place in shots that agree. That the same holds
-on the dragonfly and the beetle is ARGUED: no such fold is kept.
+`engine.py noclamp`, on the green scarab (haze rule): where the merge lies on the darkest shot, the free
+sum lies 26 DN of red and 50 of green lower in the middle, and under nought in 46 %. That it is lower at
+all is no finding: the clamp's own rule makes it so. Taking the clamp away makes holes, red and violet
+worse, on all three subjects (last section). The cure must keep the sizes of one place in shots that
+agree.
 
 ## By how much a person would mind them
 
@@ -148,3 +149,49 @@ rows, one for each find: `h1-1-red`, `h1-2-scraps`, `h1-2-bite`, `h2-1-torn`, `h
   that run and before the figures above. The box gap of 4 px was added after its noise control.
 - "Within a depth of field" uses 4, 9 and 7 planes (hunter 5's widths), and cells of 16 px.
 - The net's width was measured on the scarab only; the other pictures were stopped for time.
+
+## The faults under the engine's other switches
+
+Another lane's folds of the same windows, 256 px smaller on each side, which `armfit.py` proves (its
+`today` is the kept merge, middle difference 0.00 DN). The rules, and what would refute the root, were
+committed before the run (`arms.py`). *Pits* is `STREHL_PYRAMID_PITS=two-reads` with the haze rule.
+Measured on the merge, the net on the finished picture. D dragonfly, B beetle, S scarab.
+
+| % of today's px left / px in new places | haze | haze from 1 | pits | one exposure | per level |
+| --- | --- | --- | --- | --- | --- |
+| h1-1 red, D | 43 / 425 | 40 / 750 | **35** / 687 | 95 / 317 | 49 / 300 |
+| h1-1 red, B | 48 / 95 | 41 / 102 | **7** / 6 | 82 / 117 | 69 / 9 |
+| h5-1 extra light, D | 35 / 420 | 36 / 600 | **22** / 672 | 77 / 2,684 | 113 / 332 |
+| h5-4 extra light, B | **11** / 28 | 12 / 52 | 13 / 0 | 105 / 0 | 101 / 0 |
+| h5-2 holes, D | 38 / 24 | 38 / 124 | **27** / 152 | 47 / 212 | 84 / 0 |
+| h5-2 holes, B | 13 / 0 | 13 / 0 | **10** / 0 | 12 / 0 | 90 / 0 |
+| h3-1 net, S, % of lit px (today 0.43) | 0.23 | 0.19 | 0.03 | **-0.01** | 1.87 |
+
+| Named places, in the order of the list | today | haze | haze from 1 | pits | one exposure |
+| --- | --- | --- | --- | --- | --- |
+| h1-1 D, red px | 344 64 146 124 | 236 70 351 8 | 235 110 158 10 | 161 0 31 5 | 326 68 161 126 |
+| h1-1 B, red px | 298 339 368 | 177 243 229 | 156 221 128 | 28 24 0 | 182 326 357 |
+| h2-2 S, px under half | 193 263 435 434 | 8 198 27 90 | 9 195 6 89 | 8 192 5 82 | 190 262 435 414 |
+| h5-1 D, codes extra | 46 46 15 31 | 0 29 11 23 | 1 21 15 25 | 4 9 7 11 | 0 41 9 20 |
+| h5-4 B, codes extra | 20 18 | 12 9 | 12 8 | 12 9 | 20 18 |
+| h5-2 D, missing | 97 68 55 85 62 | 83 35 53 48 43 | 86 36 53 50 45 | 88 34 52 50 31 | 90 57 52 64 33 |
+
+- **Pits is best or level on all but the net, where it is close.** No clamp: 5 times the red, 11 (D) and
+  32 (B) times the holes, the balls as today. `lift` is not the fold without the site lift, as said, but
+  that lane's numpy try: 9 times the extra light. Per level lays a net on D too (0.25 %).
+- **One root: not refuted, not proved.** (1) The free sum is under every plane in a colour in 70 % (D)
+  and 65 % (B) of the red px and 77 and 51 % of the holes; of others as light 19 to 33 %; of the balls 2
+  to 3 %. (2) At 16 to 64 px the winner is over two depths of field off in 56 % of the red, 65 % of the
+  holes and 65 % of the balls on D (others 10 to 14 %); on B in 17, 48 and 35 % (8 to 26 %). (3) The
+  haze rule takes away both signs, 52 to 89 %. Weakest: B's red, where five in six px have near winners.
+  One exposure alone takes 88 % of B's holes: there the exposure counts too.
+- **Where the eye disagrees.** Pits "cures" 2212,4552; 3163,5371 and both fogs by the 12 codes, but a
+  small pale leaf, a dim ball and half the fog are still seen. The facets of h5-2 look whole, though
+  2828,3200 still reads 88. At 5021,5496 the violet is gone. New with haze and pits: a dull red stain at
+  2797,3015; veins that come back red at 2874,3578 (pits). A black notch at 2836,3009 is in the finished
+  pits picture and not in its merge.
+- One exposure paints new cyan slabs on D (2819,3105; 2715,3508) and leaves the violet. Haze moves the
+  net: 4486,5342 goes from 132 to 405 px.
+- The violet rule over a whole window failed its check (a wrong plane reads more than today): not used.
+  4990,5857; 5007,5785 and 1650,3896 lie outside. Crops: `arms-h1-1`, `-h2-2`, `-h5-1`, `-h5-2`,
+  `-h5-4`, `-net`.
