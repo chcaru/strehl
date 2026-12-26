@@ -1,0 +1,74 @@
+dragonfly: 6336 x 9504 upright (given), 1 render. It begins with 'unset-dfly', the newest, 2 days old.
+  Settings: Strehl's plain ones; none of a person's are known here.
+1778,3456  2276 px, sharp plane 66, off it: today 63, rule 16, rule no layer 16, round 2 16 | lighter than it: today +27, rule no layer -7 | nearer shot says nearer
+VEIL ADDED at 1670,1956, 1058 px, +31 over the sharp plane, 134 px from a cut side
+1670,1956  1058 px, sharp plane 72, off it: today 15, rule 55, rule no layer 55, round 2 55 | lighter than it: today -9, rule no layer +31 | farther 
+VEIL ADDED at 2720,3514, 1038 px, +32 over the sharp plane, 1184 px from a cut side
+2720,3514  1038 px, sharp plane 79, off it: today 8, rule 51, rule no layer 51, round 2 51 | lighter than it: today -5, rule no layer +32 | farther 
+2634,2978   976 px, sharp plane 81, off it: today 72, rule 8, rule no layer 8, round 2 8 | lighter than it: today +53, rule no layer +2 | nearer 
+VEIL ADDED at 2826,3564, 853 px, +33 over the sharp plane, 1187 px from a cut side
+2826,3564   853 px, sharp plane 81, off it: today 5, rule 57, rule no layer 57, round 2 57 | lighter than it: today -1, rule no layer +33 | farther 
+2698,3392   705 px, sharp plane 80, off it: today 68, rule 7, rule no layer 7, round 2 7 | lighter than it: today +43, rule no layer -2 | nearer 
+2828,3106   690 px, sharp plane 80, off it: today 110, rule 22, rule no layer 35, round 2 26 | lighter than it: today -71, rule no layer +2 | nearer shot says nearer
+2702,3284   637 px, sharp plane 80, off it: today 50, rule 10, rule no layer 10, round 2 11 | lighter than it: today +35, rule no layer +1 | nearer 
+2824,3200   584 px, sharp plane 80, off it: today 59, rule 13, rule no layer 14, round 2 13 | lighter than it: today -37, rule no layer +1 | nearer shot says nearer
+VEIL ADDED at 2824,3484, 570 px, +30 over the sharp plane, 1189 px from a cut side
+2824,3484   570 px, sharp plane 82, off it: today 17, rule 51, rule no layer 51, round 2 52 | lighter than it: today -4, rule no layer +30 | farther 
+VEIL ADDED at 2726,3584, 560 px, +45 over the sharp plane, 1190 px from a cut side
+2726,3584   560 px, sharp plane 79, off it: today 4, rule 62, rule no layer 62, round 2 61 | lighter than it: today -2, rule no layer +45 | farther 
+2832,3014   523 px, sharp plane 100, off it: today 92, rule 63, rule no layer 61, round 2 63 | lighter than it: today -58, rule no layer +19 | nearer shot says nearer
+2700,3238   484 px, sharp plane 81, off it: today 57, rule 6, rule no layer 6, round 2 6 | lighter than it: today +36, rule no layer -4 | nearer 
+2782,3714   452 px, sharp plane 79, off it: today 66, rule 11, rule no layer 12, round 2 12 | lighter than it: today -24, rule no layer +0 | nearer shot says nearer
+2658,3040   446 px, sharp plane 81, off it: today 66, rule 9, rule no layer 10, round 2 7 | lighter than it: today -47, rule no layer -3 | nearer 
+VEIL ADDED at 2722,2874, 328 px, +26 over the sharp plane, 1186 px from a cut side
+2722,2874   328 px, sharp plane 82, off it: today 11, rule 39, rule no layer 39, round 2 42 | lighter than it: today -3, rule no layer +26 | farther shot says farther
+2780,3262   277 px, sharp plane 82, off it: today 46, rule 33, rule no layer 33, round 2 33 | lighter than it: today -52, rule no layer +0 | nearer 
+2714,2674   240 px, sharp plane 84, off it: today 57, rule 9, rule no layer 9, round 2 9 | lighter than it: today +31, rule no layer -6 | nearer 
+2760,3052   227 px, sharp plane 80, off it: today 76, rule 20, rule no layer 20, round 2 21 | lighter than it: today -41, rule no layer -12 | nearer 
+2704,2744   204 px, sharp plane 81, off it: today 55, rule 6, rule no layer 7, round 2 7 | lighter than it: today -38, rule no layer -1 | nearer shot says nearer
+2724,3470   182 px, sharp plane 78, off it: today 34, rule 27, rule no layer 27, round 2 26 | lighter than it: today +16, rule no layer -22 | alike 
+2960,4558   173 px, sharp plane 74, off it: today 45, rule 28, rule no layer 28, round 2 27 | lighter than it: today -3, rule no layer -12 | nearer shot says nearer
+2828,3332   161 px, sharp plane 82, off it: today 48, rule 20, rule no layer 20, round 2 20 | lighter than it: today +4, rule no layer -8 | nearer 
+1800,5572   153 px, sharp plane 49, off it: today 94, rule 27, rule no layer 29, round 2 26 | lighter than it: today -56, rule no layer -8 | nearer shot says nearer
+2662,2746   152 px, sharp plane 81, off it: today 58, rule 12, rule no layer 12, round 2 12 | lighter than it: today -43, rule no layer -3 | nearer shot says nearer
+2706,3446   143 px, sharp plane 79, off it: today 31, rule 16, rule no layer 16, round 2 16 | lighter than it: today -19, rule no layer +11 | nearer 
+2122,4670   138 px, sharp plane 57, off it: today 42, rule 23, rule no layer 24, round 2 23 | lighter than it: today +42, rule no layer +8 | nearer shot says nearer
+1820,5560   134 px, sharp plane 52, off it: today 81, rule 42, rule no layer 58, round 2 41 | lighter than it: today -53, rule no layer -32 | nearer shot says nearer
+1810,4140   132 px, sharp plane 59, off it: today 33, rule 22, rule no layer 23, round 2 22 | lighter than it: today +22, rule no layer -7 | nearer shot says nearer
+2736,3620   126 px, sharp plane 82, off it: today 67, rule 26, rule no layer 26, round 2 31 | lighter than it: today -40, rule no layer -20 | nearer shot says nearer
+2750,2798   124 px, sharp plane 80, off it: today 54, rule 13, rule no layer 13, round 2 16 | lighter than it: today +36, rule no layer +4 | nearer 
+2822,3302   123 px, sharp plane 81, off it: today 54, rule 17, rule no layer 17, round 2 15 | lighter than it: today -30, rule no layer -10 | nearer 
+2218,3774   123 px, sharp plane 67, off it: today 47, rule 27, rule no layer 27, round 2 27 | lighter than it: today -16, rule no layer -12 | nearer shot says nearer
+2196,3788   122 px, sharp plane 66, off it: today 59, rule 30, rule no layer 30, round 2 29 | lighter than it: today -16, rule no layer -8 | nearer shot says nearer
+2638,5158   121 px, sharp plane 64, off it: today 31, rule 19, rule no layer 20, round 2 19 | lighter than it: today +6, rule no layer +0 | nearer shot says nearer
+1666,4422   114 px, sharp plane 54, off it: today 45, rule 29, rule no layer 31, round 2 30 | lighter than it: today -23, rule no layer -19 | nearer 
+2676,3144   112 px, sharp plane 80, off it: today 48, rule 10, rule no layer 10, round 2 10 | lighter than it: today +32, rule no layer -5 | nearer 
+2940,4558   108 px, sharp plane 75, off it: today 69, rule 22, rule no layer 21, round 2 21 | lighter than it: today +24, rule no layer -2 | nearer shot says nearer
+1722,2610   106 px, sharp plane 67, off it: today 81, rule 19, rule no layer 19, round 2 19 | lighter than it: today -52, rule no layer -9 | nearer 
+2396,4744   104 px, sharp plane 61, off it: today 11, rule 54, rule no layer 58, round 2 55 | lighter than it: today +2, rule no layer -12 | farther shot says farther
+2196,4564   101 px, sharp plane 62, off it: today 72, rule 30, rule no layer 40, round 2 43 | lighter than it: today -65, rule no layer -32 | nearer shot says nearer
+1662,2626   100 px, sharp plane 65, off it: today 49, rule 15, rule no layer 15, round 2 15 | lighter than it: today -26, rule no layer +11 | nearer 
+2744,2820    98 px, sharp plane 100, off it: today 50, rule 93, rule no layer 93, round 2 93 | lighter than it: today -26, rule no layer -57 | farther 
+2740,2952    96 px, sharp plane 83, off it: today 24, rule 43, rule no layer 43, round 2 43 | lighter than it: today +18, rule no layer -25 | farther 
+2712,2696    94 px, sharp plane 83, off it: today 42, rule 10, rule no layer 10, round 2 9 | lighter than it: today +17, rule no layer -6 | nearer shot says nearer
+1674,1902    83 px, sharp plane 72, off it: today 14, rule 38, rule no layer 38, round 2 36 | lighter than it: today -7, rule no layer +21 | farther 
+VEIL ADDED at 1706,2590, 75 px, +36 over the sharp plane, 170 px from a cut side
+1706,2590    75 px, sharp plane 54, off it: today 11, rule 60, rule no layer 60, round 2 48 | lighter than it: today +4, rule no layer +36 | farther 
+1668,2004    73 px, sharp plane 68, off it: today 21, rule 41, rule no layer 41, round 2 42 | lighter than it: today -8, rule no layer +23 | farther 
+1762,3488    73 px, sharp plane 66, off it: today 19, rule 32, rule no layer 33, round 2 29 | lighter than it: today +9, rule no layer -13 | farther shot says nearer
+2724,3608    62 px, sharp plane 79, off it: today 15, rule 35, rule no layer 35, round 2 33 | lighter than it: today -9, rule no layer +18 | farther 
+2960,4752    62 px, sharp plane 68, off it: today 35, rule 39, rule no layer 45, round 2 41 | lighter than it: today -16, rule no layer -20 | farther shot says alike
+2776,3206    57 px, sharp plane 99, off it: today 45, rule 88, rule no layer 89, round 2 85 | lighter than it: today +14, rule no layer +48 | farther shot says nearer
+VEIL ADDED at 2690,2874, 55 px, +38 over the sharp plane, 1154 px from a cut side
+2690,2874    55 px, sharp plane 81, off it: today 6, rule 63, rule no layer 63, round 2 62 | lighter than it: today -0, rule no layer +38 | farther shot says alike
+2780,3836    54 px, sharp plane 77, off it: today 15, rule 26, rule no layer 25, round 2 26 | lighter than it: today -2, rule no layer -4 | farther shot says nearer
+2768,3706    50 px, sharp plane 79, off it: today 25, rule 43, rule no layer 43, round 2 43 | lighter than it: today -9, rule no layer -13 | farther 
+1742,2060    39 px, sharp plane 75, off it: today 9, rule 8, rule no layer 53, round 2 9 | lighter than it: today -3, rule no layer -30 | farther shot says farther
+2634,5126    36 px, sharp plane 65, off it: today 18, rule 26, rule no layer 27, round 2 25 | lighter than it: today +9, rule no layer -5 | farther shot says alike
+2740,2832    32 px, sharp plane 100, off it: today 33, rule 88, rule no layer 88, round 2 88 | lighter than it: today -23, rule no layer -62 | farther shot says farther
+VEIL ADDED at 2814,3428, 31 px, +35 over the sharp plane, 1199 px from a cut side
+2814,3428    31 px, sharp plane 100, off it: today 17, rule 59, rule no layer 59, round 2 48 | lighter than it: today -1, rule no layer +35 | farther shot says nearer
+1698,2570    30 px, sharp plane 43, off it: today 20, rule 35, rule no layer 35, round 2 25 | lighter than it: today -12, rule no layer +21 | farther 
+dragonfly patches {'nearer': 70, 'farther': 24, 'alike': 8} px {'nearer': 13276, 'farther': 5517, 'alike': 627}
+veils {'rule taken away': 15, 'rule taken away px': 6060, 'rule, no layer taken away': 15, 'rule, no layer taken away px': 6060, 'round 2 taken away': 15, 'round 2 taken away px': 6060, 'rule added': 11, 'rule added px': 5131, 'rule, no layer added': 9, 'rule, no layer added px': 4568, 'round 2 added': 11, 'round 2 added px': 5131, 'today, no layer added': 1, 'today, no layer added px': 104}
+planes against shots Counter({('nearer', 'nearer'): 34, ('farther', 'farther'): 4, ('farther', 'nearer'): 4, ('alike', 'nearer'): 3, ('farther', 'alike'): 3, ('alike', 'alike'): 1, ('alike', 'farther'): 1})

@@ -1,0 +1,8 @@
+share of a plane that the shorter exposure fills: middle 0.003, most 0.053 (plane 143); what most of a plane has over the model: 1.0000 to 1.0000
+filled in at least one plane: 8.8 % of the sites
+     0 to   0 sites from the nearest filled one:   79805 sites, green changed at 89.8 %, by over 1 % of the light at 86.18 %, over 5 % at 79.149 %, most 183103 DN
+     1 to   4 sites from the nearest filled one:   94849 sites, green changed at 62.1 %, by over 1 % of the light at 57.29 %, over 5 % at 45.390 %, most 4140 DN
+     4 to  16 sites from the nearest filled one:  290071 sites, green changed at 34.1 %, by over 1 % of the light at 23.12 %, over 5 % at 10.143 %, most 2393 DN
+    16 to  64 sites from the nearest filled one:  234935 sites, green changed at 53.6 %, by over 1 % of the light at 20.54 %, over 5 % at 0.548 %, most 73 DN
+    64 to 999 sites from the nearest filled one:  202140 sites, green changed at 45.7 %, by over 1 % of the light at 3.06 %, over 5 % at 0.000 %, most 5 DN
+peak 1.58

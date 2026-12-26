@@ -463,7 +463,8 @@ fn smooth_v(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
 
 // One level's evidence, weight and ensemble sums (fused_pooled_level).
 // a = (sq, vv, lv, ev), b = (ev_next, weight, n, flags: 1 first, 2 ensemble,
-// 4 averaged), c = (zmax, zsum, lsum, esum), f = (beta, gate, p, ratio),
+// 4 averaged, 8 a shorter exposure's extra noise at d.x, taken off g.z times),
+// c = (zmax, zsum, lsum, esum), f = (beta, gate, p, ratio),
 // g.x = levels, g.y = the noise unit's floor (noise_unit_min).
 @compute @workgroup_size(256)
 fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
@@ -476,7 +477,11 @@ fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) 
     }
     let beta = p.f.x; let gate = p.f.y; let pw = p.f.z; let ratio = p.f.w;
     let v = work[p.a.y + i];
-    let e = work[p.a.x + i];
+    let energy = work[p.a.x + i];
+    var e = energy;
+    if ((flags & 8u) != 0u) {
+        e = max(energy - p.g.z * (beta * max(work[p.d.x + i], 0.0)), 0.0);
+    }
     let u = max(beta * max(v, 0.0), p.g.y);
     var ev: f32;
     if ((flags & 1u) != 0u) {
@@ -494,8 +499,23 @@ fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) 
         acc_st(p.c.x + i, max(acc_ld(p.c.x + i), z));
         acc_st(p.c.y + i, acc_ld(p.c.y + i) + z);
         acc_st(p.c.z + i, acc_ld(p.c.z + i) + work[p.a.z + i]);
-        acc_st(p.c.w + i, acc_ld(p.c.w + i) + e);
+        acc_st(p.c.w + i, acc_ld(p.c.w + i) + energy);
     }
+}
+
+// STREHL_PYRAMID_ONE_EXPOSURE (`one_exposure::OneExposure::part`): the long
+// exposure's part of a frame's noise in place, and what a shorter one adds.
+// a = (luma, variance, more, n), f = (dark, gain, over).
+@compute @workgroup_size(256)
+fn one_exposure(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.w) { return; }
+    let own = p.f.x + p.f.y * max(work[p.a.x + i], 0.0);
+    let v = work[p.a.y + i];
+    var more = 0.0;
+    if (v > p.f.z * own) { more = v - own; }
+    work[p.a.z + i] = more;
+    if (more > 0.0) { work[p.a.y + i] = v - more; }
 }
 
 // The desktop's per-plane admission map of a level's weights: bit j of
@@ -1680,6 +1700,47 @@ fn hl_cell(v: f64, n: u32, pad: u32) -> u32 {
     return u32(i32(clamp(floor(v), lo, hi)) + i32(pad));
 }
 
+// STREHL_HIGHLIGHT_EDGE=long (flag 32, the frame's words in `xf` from `o`): the
+// least and the most of the frame's own samples of colour `c` at the four
+// photosites round a pull, black taken off, and their brightest raw code, of all
+// colours and of its own, as `highlight_fusion::edge::LongTiles::four`.
+fn hl_four(o: u32, c: i32, q: vec2<f64>, black: f32) -> vec4<f32> {
+    let ax = i32(xf[o + 4u]); let ay = i32(xf[o + 5u]);
+    let stride = i32(xf[o + 6u]); let rows = i32(xf[o + 7u]);
+    let offsets = u32(xf[o + 8u]);
+    let w = i32(xf[o + 13u]); let h = i32(xf[o + 14u]);
+    let x0 = i32(floor(q.x)); let y0 = i32(floor(q.y));
+    var low = 1.0e30; var high = -1.0e30; var m = 0u; var own = 0u;
+    for (var t = 0; t < 4; t = t + 1) {
+        let x = clamp(x0 + (t & 1), 0, w - 1);
+        let y = clamp(y0 + (t >> 1u), 0, h - 1);
+        var v = 0.0;
+        for (var j = 0u; j < 4u; j = j + 1u) {
+            let e = (offsets >> (8u * j)) & 255u;
+            let mx = x + i32(e & 15u) - 8;
+            let my = y + i32(e >> 4u) - 8;
+            let bx = clamp(ax + mx, 0, stride - 1);
+            let by = clamp(ay + my, 0, rows - 1);
+            let s = sensel(u32(xf[o + j]), u32(by * stride + bx));
+            m = max(m, s);
+            if ((mx & 1) + (my & 1) == c) {
+                v = v + (f32(s) - black) * f32(xf[o + 9u + j]);
+                own = max(own, s);
+            }
+        }
+        if (c == 1) { v = v * 0.5; }
+        low = min(low, v);
+        high = max(high, v);
+    }
+    return vec4(low, high, f32(m), f32(own));
+}
+
+// `highlight_fusion::ramp` of a raw code, with a blend's parameters.
+fn hl_ramp(raw: f32) -> f32 {
+    let u = clamp(div(div(raw - p.f.x, p.f.w) - p.g.x, p.g.y), 0.0, 1.0);
+    return u * u * (3.0 - 2.0 * u);
+}
+
 var<workgroup> hl_counts: array<atomic<u32>, 5>;
 
 // Blend the companion into one gathered site's level-0 plane where the base
@@ -1692,7 +1753,12 @@ var<workgroup> hl_counts: array<atomic<u32>, 5>;
 // companion pull, flags: 1 carried, 2 writes w1, 4 writes w2, stats word),
 // d = (wide, narrow, padded width, pad), e = (w, h, w1 plane, w2 plane),
 // f = (black, inverse gain, ratio, full), g = (ramp lo, ramp span, pin,
-// companion pin).
+// companion pin). Flag 32 (`hl_four`; the colour at flags >> 6, its words at
+// flags >> 8, 23 bits): the weight from
+// the four photosites round the pull, and both exposures held by the frame's own
+// samples there, as `highlight_fusion::edge::held`. With the top bit
+// (STREHL_HIGHLIGHT_EDGE=colour) by the brightest in the site's own colour, and
+// by all four as far as `hl_apart` found the exposures to disagree.
 @compute @workgroup_size(256)
 fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>,
             @builtin(local_invocation_index) t: u32) {
@@ -1705,19 +1771,28 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
         let q = hl_at(p.c.x, px, py);
         var wt = 0.0;
         var pinned = false;
+        var pins = false;
         if (abs(q.x) <= f64(1e300) && abs(q.y) <= f64(1e300)) {
             let pad = p.d.w;
             let cell = hl_cell(q.y, p.e.y, pad) * p.d.z + hl_cell(q.x, p.e.x, pad);
             let m = rgbw[p.d.x + cell];
+            pins = m >= p.g.z;
             let u = clamp(div(div(m - p.f.x, p.f.w) - p.g.x, p.g.y), 0.0, 1.0);
             wt = u * u * (3.0 - 2.0 * u);
             pinned = rgbw[p.d.y + cell] >= p.g.z;
         }
         var covered = false;
+            var four = vec4(0.0);
+        let edge = wt > 0.0 && (p.c.z & 32u) != 0u;
+        if (edge) {
+            four = hl_four((p.c.z >> 8u) & 0x7fffffu, i32((p.c.z >> 6u) & 3u), q, p.f.x);
+        }
         if (wt > 0.0) {
             let fw = p.a.z; let fh = p.a.w;
             let c = hl_at(p.c.y, px, py);
             var v = 0.0;
+            var held_short = 0.0;
+            var at_pin = false;
             let inside = c.x >= f64(1.5) && c.y >= f64(1.5)
                 && c.x <= f64(fw) - f64(2.5) && c.y <= f64(fh) - f64(2.5);
             if (inside) {
@@ -1769,10 +1844,39 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
                         vb = max(v, level * p.f.y);
                     }
                 }
-                work[at] = work[at] * keep + (p.f.z * vb) * wt;
-                atomicAdd(&hl_counts[0], 1u);
-                if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
-                if (v >= p.g.w) { atomicAdd(&hl_counts[4], 1u); }
+                if (edge) {
+                    held_short = p.f.z * vb;
+                } else {
+                    work[at] = work[at] * keep + (p.f.z * vb) * wt;
+                    atomicAdd(&hl_counts[0], 1u);
+                    if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
+                }
+                at_pin = v >= p.g.w;
+                if (at_pin && !edge) { atomicAdd(&hl_counts[4], 1u); }
+            }
+            if (edge) {
+                let at = p.a.x + i;
+                let low = max(four.x, 0.0);
+                let high = max(four.y, 0.0);
+                var held_long = min(max(work[at], low), high);
+                wt = hl_ramp(four.z);
+                if ((p.c.z & 0x80000000u) != 0u) {
+                    let own = hl_ramp(four.w);
+                    wt = own + (wt - own) * rgbw[p.e.w + 4u * lw * p.b.w + i];
+                    pinned = four.w >= p.g.z;
+                } else {
+                    pinned = four.z >= p.g.z;
+                }
+                covered = covered && wt > 0.0;
+                if (covered) {
+                    held_short = max(held_short, low);
+                    if (wt < 1.0 || (pins && !pinned)) { held_short = min(held_short, high); }
+                    held_long = held_long * (1.0 - wt) + held_short * wt;
+                    atomicAdd(&hl_counts[0], 1u);
+                    if (wt >= 1.0) { atomicAdd(&hl_counts[1], 1u); }
+                    if (at_pin) { atomicAdd(&hl_counts[4], 1u); }
+                }
+                work[at] = held_long;
             }
             if (pinned) {
                 atomicAdd(&hl_counts[2], 1u);
@@ -1788,6 +1892,68 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
         let n = atomicLoad(&hl_counts[t]);
         if (n != 0u) { atomicAdd(&stats[p.c.w + t], n); }
     }
+}
+
+// STREHL_HIGHLIGHT_EDGE=colour, before any plane of a photosite is blended: how
+// far the two exposures tell a different light of this plane's colour
+// (`highlight_fusion::edge::apart`, operand for operand), stored (flag 16, the
+// photosite's first colour) or kept as the largest so far in the fourth plane
+// after w2 (e.w + 4n), which `hl_blend` reads with the top bit. Parameters as
+// `hl_blend`'s but g.zw: this colour's noise power a DN of light, and at none.
+@compute @workgroup_size(256)
+fn hl_apart(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let lw = p.b.z;
+    if (i >= lw * p.b.w) { return; }
+    let at = p.e.w + 4u * lw * p.b.w + i;
+    if ((p.c.z & 16u) != 0u) { rgbw[at] = 0.0; }
+    let px = p.b.x + i % lw; let py = p.b.y + i / lw;
+    let q = hl_at(p.c.x, px, py);
+    if (!(abs(q.x) <= f64(1e300) && abs(q.y) <= f64(1e300))) { return; }
+    let pad = p.d.w;
+    let cell = hl_cell(q.y, p.e.y, pad) * p.d.z + hl_cell(q.x, p.e.x, pad);
+    if (!(hl_ramp(rgbw[p.d.x + cell]) > 0.0)) { return; }
+    let four = hl_four((p.c.z >> 8u) & 0x7fffffu, i32((p.c.z >> 6u) & 3u), q, p.f.x);
+    if (hl_ramp(four.w) >= 0.5) { return; }
+    let fw = p.a.z; let fh = p.a.w;
+    let c = hl_at(p.c.y, px, py);
+    let inside = c.x >= f64(1.5) && c.y >= f64(1.5)
+        && c.x <= f64(fw) - f64(2.5) && c.y <= f64(fh) - f64(2.5);
+    if (!inside && (p.c.z & 1u) == 0u) { return; }
+    var v = 0.0;
+    if (inside) {
+        let x0 = min(u32(c.x), fw - 3u);
+        let y0 = min(u32(c.y), fh - 3u);
+        let wx = cr_weights(f32(c.x - f64(x0)));
+        let wy = cr_weights(f32(c.y - f64(y0)));
+        let base = p.a.y + (y0 - 1u) * fw + x0 - 1u;
+        var acc = 0.0;
+        for (var dy = 0u; dy < 4u; dy = dy + 1u) {
+            let row = base + dy * fw;
+            var r = 0.0;
+            r = r + rgbw[row] * wx[0];
+            r = r + rgbw[row + 1u] * wx[1];
+            r = r + rgbw[row + 2u] * wx[2];
+            r = r + rgbw[row + 3u] * wx[3];
+            acc = acc + r * wy[dy];
+        }
+        if ((p.c.z & 1u) != 0u) {
+            v = max(f32(quantize(acc * p.f.y + p.f.x)) - p.f.x, 0.0);
+        } else {
+            v = acc * p.f.y;
+        }
+    }
+    let low = max(four.x, 0.0);
+    let high = max(four.y, 0.0);
+    let l = min(max(work[p.a.x + i], low), high);
+    let k = p.f.z;
+    let s = max(k * v, low);
+    let top = max(max(l, s), 1.0);
+    let d = abs(l - s);
+    let power = k * k * (p.g.z * div(top, k) + p.g.w);
+    let noises = clamp(div(div(d * d, power) - 6.25, 6.0), 0.0, 1.0);
+    let light = clamp(div(div(d, top) - 0.15, 0.15), 0.0, 1.0);
+    rgbw[at] = max(rgbw[at], min(noises, light));
 }
 
 // STREHL_HIGHLIGHT_PINNED_HUE=lift: the companion's sample of one plane at
@@ -1974,6 +2140,52 @@ fn gl_var(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups)
     }
     rgbw[p.a.w + c] = s * 0.015625;
 }
+
+// The glint layer's lines (the engine's `glint_spare`): one pass of a 5 x 5 opening
+// along one axis, the least or the greatest of five samples, cut off at the picture's
+// edge. A sample that is not a number counts for nothing.
+// a = (src, w, h, dst in rgbw), b = (down the columns, greatest, src in rgbw, 0).
+@compute @workgroup_size(256)
+fn gl_open(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let w = p.a.y; let h = p.a.z;
+    if (i >= w * h) { return; }
+    let down = p.b.x != 0u;
+    let at = select(i % w, i / w, down);
+    let last = select(w, h, down) - 1u;
+    let step = select(1u, w, down);
+    let from_ = select(at - 2u, 0u, at < 2u);
+    let to = min(at + 2u, last);
+    let start = p.a.x + i - at * step;
+    let greatest = p.b.y != 0u;
+    var m = select(1.0e30, -1.0e30, greatest);
+    for (var k = from_; k <= to; k = k + 1u) {
+        let o = start + k * step;
+        var v = 0.0;
+        if (p.b.z != 0u) { v = rgbw[o]; } else { v = work[o]; }
+        if (greatest) { if (v > m) { m = v; } } else { if (v < m) { m = v; } }
+    }
+    rgbw[p.a.w + i] = m;
+}
+
+// One level-0 pixel per invocation: what this shot shows of a thin lit thing, and its
+// light, kept where no shot before showed more (`glint_spare::strength`).
+// a = (opening in rgbw, luma in work, variance in work, w * h),
+// b = (dst in glint, 0, 0, 0), f = (floor squared, share).
+@compute @workgroup_size(256)
+fn gl_line(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.w) { return; }
+    let y = work[p.a.y + i];
+    let top = y - rgbw[p.a.x + i];
+    if (!(top > 0.0) || !(top >= p.f.y * y)) { return; }
+    let s = top - div(p.f.x * work[p.a.z + i], top);
+    if (s > glint[p.b.x + i]) {
+        glint[p.b.x + i] = s;
+        glint[p.b.x + p.a.w + i] = y;
+    }
+}
+
 // Lane gate-windows (windows-first): the member-1 plan's near-clip maxima
 // (`GpuFold::member_plan_submit`). One tile per invocation: the largest
 // sample of four level-0 planes (work) over the tile's core widened by the

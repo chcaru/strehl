@@ -1,0 +1,64 @@
+scarab: 6336 x 9504 upright (given), 1 render. It begins with 'unset-gs', the newest, 2 days old.
+  Settings: its person's own.
+scarab (4137, 4517) as-developed shot px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) as-developed today px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) as-developed best px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) as-developed round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) as-developed best with round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) dark shot px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) dark today px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) dark best px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) dark round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) dark best with round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) bright shot px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) bright today px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) bright best px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) bright round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4137, 4517) bright best with round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) as-developed shot px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) as-developed today px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) as-developed best px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) as-developed round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) as-developed best with round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) dark shot px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) dark today px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) dark best px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) dark round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) dark best with round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) bright shot px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) bright today px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) bright best px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) bright round 2 px values apart 0 of 124848, most 0 of 255
+scarab (4595, 4212) bright best with round 2 px values apart 0 of 124848, most 0 of 255
+dragonfly: 6336 x 9504 upright (given), 1 render. It begins with 'unset-dfly', the newest, 2 days old.
+  Settings: Strehl's plain ones; none of a person's are known here.
+dragonfly (1820, 5552) as-developed shot px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) as-developed today px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) as-developed today, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) as-developed round 2 px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) as-developed round 2, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) dark shot px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) dark today px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) dark today, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) dark round 2 px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) dark round 2, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) bright shot px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) bright today px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) bright today, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) bright round 2 px values apart 0 of 218700, most 0 of 255
+dragonfly (1820, 5552) bright round 2, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) as-developed shot px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) as-developed today px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) as-developed today, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) as-developed round 2 px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) as-developed round 2, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) dark shot px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) dark today px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) dark today, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) dark round 2 px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) dark round 2, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) bright shot px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) bright today px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) bright today, no layer px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) bright round 2 px values apart 0 of 218700, most 0 of 255
+dragonfly (3155, 4707) bright round 2, no layer px values apart 0 of 218700, most 0 of 255

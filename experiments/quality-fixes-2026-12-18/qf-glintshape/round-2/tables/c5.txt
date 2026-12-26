@@ -1,0 +1,41 @@
+today      on the glint [0.97 0.85  nan 0.99  nan 0.79 0.91 0.93 0.94 0.97 0.82  nan] | held 9; least over today of those that today holds 1.00, under 0.9: 0 | mean 0.91
+j1         on the glint [0.96 0.96  nan 0.96  nan 0.96 0.56 0.73 0.45 0.55 0.13  nan] | held 7; least over today of those that today holds 0.16, under 0.9: 5 | mean 0.70
+j2         on the glint [0.96 0.96  nan 0.95  nan 0.92 0.56 0.71 0.45 0.55 0.13  nan] | held 7; least over today of those that today holds 0.16, under 0.9: 5 | mean 0.69
+j3         on the glint [0.96 0.96  nan 0.96  nan 0.96 0.56 0.74 0.49 0.55 0.14  nan] | held 7; least over today of those that today holds 0.17, under 0.9: 5 | mean 0.70
+scarab glints 672 | today: torn rims 4.946 % of 435371 px
+  j1           J new weave on   7 glints (1.0 %), 0.319 % of the halo | K torn rims 5.267 %
+  j2           J new weave on   7 glints (1.0 %), 0.298 % of the halo | K torn rims 5.251 %
+  j3           J new weave on   7 glints (1.0 %), 0.301 % of the halo | K torn rims 5.227 %
+    A thirteen: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06] greatest 4.48 FAIL | at a third of the own plane's top: [0.26 0.   0.05 0.42 0.29 0.07 0.99 0.93 0.29 0.7  0.93 0.11 0.19]
+scarab    j1             all 559 glints: area over own 0.95 1.12 1.39, over 1.5: 0.06 | top over today: least 0.91, middle 2.31, under 0.9: 0 [] | top over own plane, middle 0.96
+    A thirteen: [1.18 1.19 1.05 1.47 1.14 1.18 1.06 1.28 1.02 1.48 0.97 0.9  1.2 ] greatest 1.48 PASS | at a third of the own plane's top: [1.11 1.37 1.   1.28 0.97 1.1  0.98 1.17 1.02 1.19 1.06 0.99 1.08]
+scarab    j2             all 559 glints: area over own 0.96 1.13 1.41, over 1.5: 0.07 | top over today: least 0.88, middle 2.37, under 0.9: 2 [(3864, 4187, 0.88), (5086, 4938, 0.89)] | top over own plane, middle 0.95
+    A thirteen: [1.18 1.3  1.05 1.47 1.17 1.21 1.07 1.32 0.97 1.33 0.86 0.88 1.19] greatest 1.47 PASS | at a third of the own plane's top: [1.11 1.33 1.   1.28 0.89 1.13 1.05 1.17 0.98 1.15 1.05 0.97 1.08]
+scarab    j3             all 559 glints: area over own 0.95 1.13 1.52, over 1.5: 0.11 | top over today: least 0.63, middle 2.30, under 0.9: 6 [(3864, 4187, 0.87), (4120, 4541, 0.87), (4708, 4911, 0.86), (5086, 4938, 0.88), (3921, 4993, 0.89), (3832, 5535, 0.63)] | top over own plane, middle 0.95
+    A thirteen: [1.18 1.3  1.05 1.57 1.14 1.21 1.19 2.74 1.02 1.37 0.95 0.88 1.1 ] greatest 2.74 FAIL | at a third of the own plane's top: [1.11 1.33 1.   1.25 0.86 1.14 0.96 1.13 1.02 1.15 1.08 0.97 1.07]
+scarab 559 glints; the plane beside its own: 2 edges
+  j1            3 straight edges; by place on the 8 px grid [0 1 0 0 0 2 0 0]
+  j2            4 straight edges; by place on the 8 px grid [0 1 0 1 0 2 0 0]
+  j3            5 straight edges; by place on the 8 px grid [0 1 0 1 0 2 0 1]
+  today      of the sharp plane 5 25 50 75 95 %: [-0.41  0.    0.4   0.72  0.94] | of today: [1. 1. 1.] | under .9 0.0 %, under .7 0.0 % (0), under half 0 | lost today, held now 0 of 279
+  round 4    of the sharp plane 5 25 50 75 95 %: [-0.33  0.04  0.49  0.8   0.95] | of today: [0.95 0.99 1.01] | under .9 2.5 %, under .7 0.0 % (0), under half 0 | lost today, held now 41 of 279
+  j1         of the sharp plane 5 25 50 75 95 %: [-0.28  0.05  0.84  0.93  1.01] | of today: [0.79 1.   1.11] | under .9 9.0 %, under .7 2.0 % (4), under half 0 | lost today, held now 125 of 279
+  j2         of the sharp plane 5 25 50 75 95 %: [-0.27  0.05  0.83  0.93  1.01] | of today: [0.81 1.   1.11] | under .9 8.5 %, under .7 1.5 % (3), under half 0 | lost today, held now 124 of 279
+  j3         of the sharp plane 5 25 50 75 95 %: [-0.27  0.05  0.82  0.92  1.  ] | of today: [0.79 1.   1.09] | under .9 9.0 %, under .7 1.5 % (3), under half 0 | lost today, held now 122 of 279
+    j1 worst: 4164,4596 plane 146 dark 19 px, 1510 DN | today 0.90, round 4 0.90, j1 0.55
+    j1 worst: 3841,4683 plane 146 dark 43 px, 1052 DN | today 0.93, round 4 0.92, j1 0.59
+    j1 worst: 4211,4634 plane 148 dark 17 px, 1761 DN | today 0.83, round 4 0.80, j1 0.54
+    j1 worst: 5104,5004 plane 125 dark 51 px, 1078 DN | today 0.78, round 4 0.77, j1 0.51
+    j1 worst: 4472,5355 plane 123 bright 24 px, 668 DN | today 0.92, round 4 0.93, j1 0.67
+    j1 worst: 3753,4367 plane 145 bright 26 px, 906 DN | today 0.92, round 4 0.89, j1 0.68
+    j1 worst: 3742,5364 plane 135 dark 130 px, 358 DN | today 0.50, round 4 0.41, j1 0.39
+    j1 worst: 3633,5326 plane 138 dark 118 px, 207 DN | today 0.64, round 4 0.51, j1 0.49
+    j2 worst: 4164,4596 plane 146 dark 19 px, 1510 DN | today 0.90, round 4 0.90, j2 0.55
+    j2 worst: 3841,4683 plane 146 dark 43 px, 1052 DN | today 0.93, round 4 0.92, j2 0.59
+    j2 worst: 4211,4634 plane 148 dark 17 px, 1761 DN | today 0.83, round 4 0.80, j2 0.54
+    j2 worst: 4472,5355 plane 123 bright 24 px, 668 DN | today 0.92, round 4 0.93, j2 0.66
+    j2 worst: 3753,4367 plane 145 bright 26 px, 906 DN | today 0.92, round 4 0.89, j2 0.68
+    j2 worst: 3742,5364 plane 135 dark 130 px, 358 DN | today 0.50, round 4 0.41, j2 0.39
+    j2 worst: 3633,5326 plane 138 dark 118 px, 207 DN | today 0.64, round 4 0.51, j2 0.49
+    j2 worst: 3903,5706 plane 133 dark 26 px, 1944 DN | today 0.72, round 4 0.66, j2 0.55
+all told

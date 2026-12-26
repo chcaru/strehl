@@ -1,0 +1,10 @@
+window 2004 1800 lit middle 177
+sharp plane as today joins it: 311 glints
+   the fold of today  area over the sharp plane's, 5 50 90 99 %: [0.82, 1.65, 11.07, 38.07]; over 1.5 at 51.1 %, under 0.5 at 0.6 % | top over the sharp top [0.17, 0.45, 0.97]
+   the fold of mend   area over the sharp plane's, 5 50 90 99 %: [0.96, 2.32, 7.33, 16.43]; over 1.5 at 65.3 %, under 0.5 at 0.3 % | top over the sharp top [0.22, 0.37, 0.97]
+sharp plane as mend joins it: 311 glints
+   the fold of today  area over the sharp plane's, 5 50 90 99 %: [0.82, 1.67, 11.13, 38.07]; over 1.5 at 51.1 %, under 0.5 at 0.6 % | top over the sharp top [0.17, 0.45, 0.97]
+   the fold of mend   area over the sharp plane's, 5 50 90 99 %: [0.96, 2.32, 7.33, 16.43]; over 1.5 at 65.3 %, under 0.5 at 0.3 % | top over the sharp top [0.22, 0.37, 0.97]
+today  specks inside 200 px:  R dark    49 bright     5 G dark    53 bright    13 B dark    10 bright    10
+mend   specks inside 200 px:  R dark    51 bright     2 G dark    60 bright     4 B dark     3 bright     5
+peak 1.82 GB

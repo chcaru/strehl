@@ -1,0 +1,32 @@
+s126 ratio 81.09, shift of the short one against the long 0.224 0.105 px, windows with a clip 2414
+   green by distance from a clipped photosite, only where the long green holds: sites, long, short (not floored, no steps), today, mend; short/long; middle of short/long
+    1.5 to  2.5 px    52:    4644    4621    4621    4660  0.995  0.996
+    2.5 to  3.5 px   126:    3511    3491    3488    3502  0.994  1.005
+    3.5 to  4.5 px   226:    2295    2303    2303    2295  1.003  0.997
+    4.5 to  6.0 px   249:    1529    1548    1545    1530  1.013  1.019
+    6.0 to  9.0 px   725:     932     946     934     933  1.016  1.008
+    9.0 to 20.0 px  3582:     284     296     284     284  1.040  1.053
+   colour 0, 1241 photosites within 9 px of a clip: chi2 as it is 1.11; level alone 0.983 gives 1.10; shift alone +0.002 -0.017 gives 1.10; all: shift +0.010 -0.026 blur 0.38 level 0.981 gives 1.09
+   colour 1, 924 photosites within 9 px of a clip: chi2 as it is 0.44; level alone 0.999 gives 0.44; shift alone +0.018 +0.001 gives 0.43; all: shift +0.016 -0.001 blur 0.37 level 0.997 gives 0.43
+   colour 2, 1824 photosites within 9 px of a clip: chi2 as it is 1.39; level alone 0.957 gives 1.37; shift alone +0.052 -0.012 gives 1.38; all: shift +0.054 -0.015 blur 0.38 level 0.960 gives 1.36
+s95 ratio 79.54, shift of the short one against the long -0.442 0.031 px, windows with a clip 2410
+   green by distance from a clipped photosite, only where the long green holds: sites, long, short (not floored, no steps), today, mend; short/long; middle of short/long
+    1.5 to  2.5 px    70:    1931    1949    1949    1934  1.009  0.999
+    2.5 to  3.5 px   166:    1427    1477    1477    1447  1.035  1.022
+    3.5 to  4.5 px   334:     775     826     819     781  1.065  1.051
+    4.5 to  6.0 px   406:     394     416     409     394  1.055  1.039
+    6.0 to  9.0 px  1300:     199     202     199     199  1.014  1.012
+    9.0 to 20.0 px  6447:     193     199     193     193  1.031  1.061
+   colour 0, 2347 photosites within 9 px of a clip: chi2 as it is 1.04; level alone 0.954 gives 1.02; shift alone -0.113 -0.065 gives 1.00; all: shift -0.105 -0.069 blur 0.43 level 0.960 gives 0.93
+   colour 1, 1660 photosites within 9 px of a clip: chi2 as it is 0.46; level alone 0.946 gives 0.45; shift alone -0.112 +0.073 gives 0.45; all: shift -0.137 -0.065 blur 0.46 level 0.921 gives 0.44
+   colour 2, 2646 photosites within 9 px of a clip: chi2 as it is 0.78; level alone 0.969 gives 0.78; shift alone -0.274 -0.086 gives 0.73; all: shift -0.275 -0.086 blur -0.06 level 0.986 gives 0.73
+b99 ratio 19.61, shift of the short one against the long 0.128 -0.557 px, windows with a clip 9118
+   green by distance from a clipped photosite, only where the long green holds: sites, long, short (not floored, no steps), today, mend; short/long; middle of short/long
+    2.5 to  3.5 px   103:    9024    9674    9674    9036  1.072  1.042
+    3.5 to  4.5 px   162:    7110    7631    7626    7114  1.073  1.055
+    4.5 to  6.0 px   134:    5345    5657    5563    5349  1.058  1.034
+    6.0 to  9.0 px   279:    3218    3421    3232    3218  1.063  1.067
+    9.0 to 20.0 px   640:    1207    1300    1207    1207  1.077  1.085
+   colour 0, 3516 photosites within 9 px of a clip: chi2 as it is 5.22; level alone 0.958 gives 4.34; shift alone +0.231 +0.903 gives 2.40; all: shift +0.176 +0.818 blur 1.49 level 0.986 gives 1.46
+   colour 1, 342 photosites within 9 px of a clip: chi2 as it is 6.66; level alone 1.039 gives 6.05; shift alone -0.251 +0.646 gives 3.72; all: shift +0.173 +0.512 blur 1.57 level 1.019 gives 0.90
+   colour 2, 1354 photosites within 9 px of a clip: chi2 as it is 13.55; level alone 0.975 gives 13.16; shift alone +0.217 +0.817 gives 6.41; all: shift +0.257 +0.733 blur 1.55 level 0.997 gives 3.43

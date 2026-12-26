@@ -1,0 +1,24 @@
+s126: none of the four at the pin                     1841 sites; light 10, 50, 90 % [102, 631, 3788]
+     today                    off the long pull: mean    +10 rms    217 DN; over 4 noises of the long one  65.0 %; over a quarter of the light  33.9 %
+     mend                     off the long pull: mean     -0 rms     53 DN; over 4 noises of the long one   3.5 %; over a quarter of the light   1.2 %
+     mend, by the own colour  off the long pull: mean     +0 rms      6 DN; over 4 noises of the long one   0.6 %; over a quarter of the light   0.7 %
+s126: one of the four at the pin, in another colour    245 sites; light 10, 50, 90 % [739, 1449, 3975]
+     today                    off the long pull: mean    +80 rms    759 DN; over 4 noises of the long one  73.1 %; over a quarter of the light  18.0 %
+     mend                     off the long pull: mean    +98 rms    749 DN; over 4 noises of the long one  68.6 %; over a quarter of the light  14.3 %
+     mend, by the own colour  off the long pull: mean     -2 rms     23 DN; over 4 noises of the long one   0.8 %; over a quarter of the light   0.0 %
+s95: none of the four at the pin                     2561 sites; light 10, 50, 90 % [46, 269, 1804]
+     today                    off the long pull: mean    +34 rms    256 DN; over 4 noises of the long one  72.4 %; over a quarter of the light  54.8 %
+     mend                     off the long pull: mean     -2 rms     67 DN; over 4 noises of the long one   2.5 %; over a quarter of the light   1.9 %
+     mend, by the own colour  off the long pull: mean     +0 rms      9 DN; over 4 noises of the long one   1.0 %; over a quarter of the light   1.0 %
+s95: one of the four at the pin, in another colour    117 sites; light 10, 50, 90 % [582, 1172, 5355]
+     today                    off the long pull: mean    +61 rms    761 DN; over 4 noises of the long one  82.9 %; over a quarter of the light  37.6 %
+     mend                     off the long pull: mean    +73 rms    757 DN; over 4 noises of the long one  80.3 %; over a quarter of the light  35.0 %
+     mend, by the own colour  off the long pull: mean    -11 rms     89 DN; over 4 noises of the long one   1.7 %; over a quarter of the light   0.0 %
+b99: none of the four at the pin                     1636 sites; light 10, 50, 90 % [1043, 2694, 6340]
+     today                    off the long pull: mean   +217 rms    601 DN; over 4 noises of the long one  68.8 %; over a quarter of the light  16.3 %
+     mend                     off the long pull: mean     -2 rms    143 DN; over 4 noises of the long one  12.0 %; over a quarter of the light   0.1 %
+     mend, by the own colour  off the long pull: mean     -0 rms      3 DN; over 4 noises of the long one   0.0 %; over a quarter of the light   0.0 %
+b99: one of the four at the pin, in another colour   2810 sites; light 10, 50, 90 % [2629, 5134, 8479]
+     today                    off the long pull: mean   -221 rms    580 DN; over 4 noises of the long one  73.6 %; over a quarter of the light   1.4 %
+     mend                     off the long pull: mean   -137 rms    470 DN; over 4 noises of the long one  68.8 %; over a quarter of the light   0.7 %
+     mend, by the own colour  off the long pull: mean     -0 rms      4 DN; over 4 noises of the long one   0.0 %; over a quarter of the light   0.0 %

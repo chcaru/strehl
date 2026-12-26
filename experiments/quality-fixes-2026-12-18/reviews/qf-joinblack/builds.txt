@@ -1,0 +1,42 @@
+r1 photosites with a code from 15360 to 16380: 273; at 16381 or over: 860
+   today        line A under  298 over  91; beside bright ones over  99 | own colour held at 11117 sites: off by over 4 noises  4939, by over a quarter  921
+   last         line A under    0 over   0; beside bright ones over   7 | own colour held at 11117 sites: off by over 4 noises  1146, by over a quarter   72
+   before       line A under    0 over   0; beside bright ones over   0 | own colour held at 11117 sites: off by over 4 noises  1135, by over a quarter   70
+   white level  line A under    0 over   7; beside bright ones over   3 | own colour held at 11117 sites: off by over 4 noises  1198, by over a quarter   93
+   own clip     line A under    0 over   0; beside bright ones over   0 | own colour held at 11117 sites: off by over 4 noises     1, by over a quarter    0
+   own + white  line A under    0 over   0; beside bright ones over   0 | own colour held at 11117 sites: off by over 4 noises     1, by over a quarter    0
+r2 photosites with a code from 15360 to 16380: 102; at 16381 or over: 173
+   today        line A under  107 over  42; beside bright ones over  57 | own colour held at  2940 sites: off by over 4 noises  1226, by over a quarter  119
+   last         line A under    0 over   3; beside bright ones over   1 | own colour held at  2940 sites: off by over 4 noises   279, by over a quarter    8
+   before       line A under    0 over   0; beside bright ones over   0 | own colour held at  2940 sites: off by over 4 noises   273, by over a quarter    6
+   white level  line A under    0 over   9; beside bright ones over   0 | own colour held at  2940 sites: off by over 4 noises   306, by over a quarter    9
+   own clip     line A under    0 over   1; beside bright ones over   0 | own colour held at  2940 sites: off by over 4 noises     0, by over a quarter    0
+   own + white  line A under    0 over   1; beside bright ones over   0 | own colour held at  2940 sites: off by over 4 noises     0, by over a quarter    0
+s126 photosites with a code from 15360 to 16380: 25; at 16381 or over: 203
+   today        line A under  111 over  30; beside bright ones over   3 | own colour held at  2086 sites: off by over 4 noises  1376, by over a quarter  669
+   last         line A under    0 over   0; beside bright ones over   0 | own colour held at  2086 sites: off by over 4 noises   232, by over a quarter   57
+   before       line A under    0 over   0; beside bright ones over   0 | own colour held at  2086 sites: off by over 4 noises   232, by over a quarter   57
+   white level  line A under    0 over   1; beside bright ones over   0 | own colour held at  2086 sites: off by over 4 noises   233, by over a quarter   57
+   own clip     line A under    0 over   0; beside bright ones over   0 | own colour held at  2086 sites: off by over 4 noises    13, by over a quarter   12
+   own + white  line A under    0 over   0; beside bright ones over   0 | own colour held at  2086 sites: off by over 4 noises    13, by over a quarter   12
+s95 photosites with a code from 15360 to 16380: 8; at 16381 or over: 45
+   today        line A under  217 over  39; beside bright ones over  14 | own colour held at  2678 sites: off by over 4 noises  1951, by over a quarter 1447
+   last         line A under    0 over   0; beside bright ones over   3 | own colour held at  2678 sites: off by over 4 noises   157, by over a quarter   89
+   before       line A under    0 over   0; beside bright ones over   0 | own colour held at  2678 sites: off by over 4 noises   156, by over a quarter   87
+   white level  line A under    0 over   0; beside bright ones over   0 | own colour held at  2678 sites: off by over 4 noises   156, by over a quarter   87
+   own clip     line A under    0 over   0; beside bright ones over   0 | own colour held at  2678 sites: off by over 4 noises    27, by over a quarter   26
+   own + white  line A under    0 over   0; beside bright ones over   0 | own colour held at  2678 sites: off by over 4 noises    27, by over a quarter   26
+b99 photosites with a code from 15360 to 16380: 136; at 16381 or over: 3861
+   today        line A under   30 over  16; beside bright ones over   0 | own colour held at  4446 sites: off by over 4 noises  3193, by over a quarter  306
+   last         line A under    0 over   0; beside bright ones over   0 | own colour held at  4446 sites: off by over 4 noises  2128, by over a quarter   21
+   before       line A under    0 over   0; beside bright ones over   0 | own colour held at  4446 sites: off by over 4 noises  2128, by over a quarter   21
+   white level  line A under    0 over   0; beside bright ones over   0 | own colour held at  4446 sites: off by over 4 noises  2141, by over a quarter   23
+   own clip     line A under    0 over   0; beside bright ones over   0 | own colour held at  4446 sites: off by over 4 noises     0, by over a quarter    0
+   own + white  line A under    0 over   0; beside bright ones over   0 | own colour held at  4446 sites: off by over 4 noises     0, by over a quarter    0
+all five
+   today        [763, 218, 173, 12685, 3462, 23267]
+   last         [0, 3, 11, 3942, 247, 23267]
+   before       [0, 0, 0, 3924, 241, 23267]
+   white level  [0, 17, 3, 4034, 269, 23267]
+   own clip     [0, 1, 0, 41, 38, 23267]
+   own + white  [0, 1, 0, 41, 38, 23267]

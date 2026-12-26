@@ -29,7 +29,7 @@ from .shelf import put, shelf, use              # from now on `bench.shelf` is t
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'peek', 'ask', 'offer', 'asks',
            'window', 'refused', 'why',
-           'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'replay', 'blind',
+           'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
            'shelf', 'use', 'put', 'help', 'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
@@ -78,8 +78,18 @@ def _run(cmd, env, log):
     return said
 
 
+def _warned(said):
+    """What the engine warned of in its lines `said`, each once and in its own words, printed too. It writes WARNING:
+    at a line's start or after the name of a step, and goes on in lines that are indented."""
+    found = re.findall(r'^ *(?:\S.{0,15}?\s*: )?WARNING *: *(.*(?:\n {8,}(?!.*WARNING)\S.*)*)', said, re.M)
+    out = list(dict.fromkeys(' '.join(told.split()) for told in found))
+    for told in out:
+        _aloud(f'the engine says WARNING: {told}')
+    return out
+
+
 @call
-def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, program=None):
+def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, program=None, again=False):
     """Opens one place of a stack: every plane there, its noise, and what the merge made of it.
 
     When: This place looks painted, or too soft. Did the shots hold more than the picture shows?
@@ -101,6 +111,7 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         turn (quarter turns to the left): stands the file upright. 1 for a camera on its side, 0 for one
             held level.
         program (a built strehl): the engine. Without one, BENCH_PROGRAM.
+        again (True or False): renders the stack once more though the window is kept, as when its finish.json is lost.
     Example:
         import numpy
         m = made_stack()                                 # a small beetle that a program drew
@@ -111,7 +122,9 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         k = w.numbers.index(m.sharp['pit'])              # the plane that is sharp there
         numpy.hstack([w.planes[k - 3], w.planes[k], w.planes[k + 3], w.whole])
     Gives: a window: .planes[k], .noise, .variance[k], .whole, .numbers, .worst, .where(i, j), .wide, .refused,
-        .why(x, y). help(w) says what each is.
+        .warnings, .why(x, y). help(w) says what each is.
+        .warnings lists what the engine warned of in the fill, in its own words; they are printed too, each time the
+        window is opened, and None says that nobody wrote them down.
         .refused lists what the engine refused in the fill, in sentences, such as groups of four shots; each time
         the window is opened they are printed too. An empty list says that none was seen; None, that nobody
         wrote it down, as for a window that was filled without this call. help('refused') says what is looked for.
@@ -148,11 +161,11 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     asked = json.dumps([_sha(program.read_bytes()), str(stack), files, place, turn, switches,
                         _sha(pathlib.Path(map).read_bytes()) if map else None])
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
-    if note.is_file():
+    if note.is_file() and not again:
         kept = store / json.loads(note.read_text())['kept']
         if kept.is_dir():
             try:
-                return _placed(Window(kept, program, store, turn), place, note)
+                return _placed(Window(kept, program, store, turn), place, note, opened=True)
             except Damaged as why:
                 _aloud(f'the kept window is damaged and is filled again: {why}')
     work = pathlib.Path(tempfile.mkdtemp(prefix='fill-', dir=store))
@@ -170,7 +183,7 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
         record = work / 'photo.four-shot-groups.json'
         groups = json.loads(record.read_text(encoding='utf-8'))['groups'] if record.is_file() else []
-        (kept / 'fill.json').write_text(json.dumps({'refused': _refused(said, groups)}))
+        (kept / 'fill.json').write_text(json.dumps({'refused': _refused(said, groups), 'warnings': _warned(said)}))
         for old in sorted(store.glob('*/window.json')):
             form = _form(old)
             if form is not None and form != FORM:
@@ -291,7 +304,7 @@ def _refused(said, groups):
     return out
 
 
-def _placed(w, place, note):
+def _placed(w, place, note, opened=False):
     """`w` at an upright place: two places near each other share what was kept. How far its fold is
     from the whole render there is measured once and written in the note. A window that is the whole
     picture has nothing cut off, so an even fold says nothing about windows: `worst` is None then."""
@@ -308,6 +321,9 @@ def _placed(w, place, note):
         w.worst = None
     for told in w.refused or ():
         _aloud(told)
+    if opened:                                                      # a fill has just printed them
+        for told in w.warnings or ():
+            _aloud(f'in the fill the engine said WARNING: {told}')
     if w.worst is not None and not w.worst <= 1:
         _aloud(f'this window is up to {w.worst:.1f} DN from the whole render at the place')
     return w
@@ -327,8 +343,8 @@ class Window:
     pixels; `recipe` the engine switches it was filled under; `worst` the largest distance between its merge
     and the whole render's, in sensor steps (DN), None where nobody measured it or where `is_whole`: what was
     kept is then the whole picture, nothing was cut off, and a distance of 0 would prove nothing. `refused`
-    lists what the engine refused in the fill, None where nobody wrote it down. `stack` is the folder of its
-    shots. `build` is the program that filled it, `program` the one that folds it, `turn` the quarter turns
+    lists what the engine refused in the fill, None where nobody wrote it down; `warnings` what it warned of.
+    `stack` is the folder of its shots. `build` is the program that filled it, `program` the one that folds it, `turn` the quarter turns
     that stand it upright, `folder` and `store` where it lies, `frames` and `about` the engine's own notes."""
 
     _note = None                    # the store's note that finds this window
@@ -352,7 +368,8 @@ class Window:
         self.is_whole = self._rect == [0, 0, *self._size]           # nothing was cut off
         # What the engine refused on the way, in sentences. None: nobody has written it down.
         fill = self.folder / 'fill.json'
-        self.refused = json.loads(fill.read_text())['refused'] if fill.is_file() else None
+        fill = json.loads(fill.read_text()) if fill.is_file() else {}
+        self.refused, self.warnings = fill.get('refused'), fill.get('warnings')
 
     def __repr__(self):
         h, w = self.shape
@@ -363,10 +380,11 @@ class Window:
         return '\n'.join(lines + self._told_of_the_fill())
 
     def _told_of_the_fill(self):
+        warned = [f'In the fill the engine warned: {told}' for told in self.warnings or ()]
         if self.refused is None:
-            return ['What the engine refused when this window was filled is not known.']
-        return [f'In the fill, {told}.' for told in self.refused] or [
-            "Nothing that help('refused') looks for was seen in the fill."]
+            return ['What the engine refused when this window was filled is not known.'] + warned
+        return ([f'In the fill, {told}.' for told in self.refused] or [
+            "Nothing that help('refused') looks for was seen in the fill."]) + warned
 
     @property
     def wide(self):
@@ -539,7 +557,7 @@ class Folded:
     none had any), and `sure[k]`, its share of the weight. `w.sizes[k]` is size k in pixels. After
     on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
     where another build filled the window: for a look only. `about` has the rest, `said` the
-    program's own lines.
+    program's own lines, `warnings` what it warned of.
 
     What the merge's last step, the clamp, did: `written_by`, `moved` and `clamped_to`. A value under
     every plane or over every plane is no fault by itself, and who wrote it proves none: in 800 x 800
@@ -626,8 +644,10 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         numpy.hstack([a.light, b.light, c.light])
     Gives: a merge: .light, .chosen[s], and from the processor .winner[s] and .sure[s], for each size of detail
         w.sizes[s]. help(a) says what each is. It is the merge itself, before the glint layer, the
-        restoration and the tone, so compare merges with each other, not with a finished picture.
+        restoration and the tone, so compare merges with each other, not with a finished picture;
+        finish(w, recipe) carries one on to the picture.
         What its last clamp did: .written_by, .moved and .clamped_to, see help('written_by').
+        .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept.
         For a real stack it takes some 3.4 GB of memory.
         It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
@@ -636,8 +656,8 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         waits for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own
         that hold too: neither ever goes on.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
-        switch that acts before the merge needs a new window(switches=...), one that acts after it a whole
-        render. The refusal says which.
+        switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
+        finish(w, recipe), or it needs a whole render. The refusal says which.
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
@@ -649,7 +669,7 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         placebo, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
-    Near: window, replay, by_size, why, develop
+    Near: window, finish, replay, by_size, why, develop
     """
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
@@ -680,7 +700,7 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
 
 def _folded(w, d, on, said):
     a = Folded()
-    a.about, a.said = json.loads((d / 'fold.json').read_text()), said
+    a.about, a.said, a.warnings = json.loads((d / 'fold.json').read_text()), said, _warned(said)
     a.same_build = a.about['same_build']
     if not a.same_build:
         _aloud(f'for a look only: another build filled this window, {w.build}')
@@ -717,6 +737,7 @@ def _folded(w, d, on, said):
 from .photograph import stack, stacks                                           # noqa: E402
 from .look import look                                                          # noqa: E402
 from .renders import renders                                                    # noqa: E402
+from .finish import finish                                                      # noqa: E402
 from .field import field                                                        # noqa: E402
 from .develop import develop                                                    # noqa: E402
 from .offer import asks, offer

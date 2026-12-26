@@ -1,0 +1,22 @@
+beetle: 6336 x 9504 upright (given), 1 render. It begins with 'be-off', the newest, 1 day old.
+  Settings: Strehl's plain ones; none of a person's are known here.
+VEIL ADDED at 4344,4118, 201 px, +25 over the sharp plane, 1033 px from a cut side
+4344,4118   201 px, sharp plane 104, off it: today 42, guard 42, rule 37, rule guard 37, found by 37 | lighter than it: today -30, found by +25 | alike shot says nearer
+4474,4718   194 px, sharp plane 108, off it: today 37, guard 37, rule 20, rule guard 20, found by 20 | lighter than it: today -28, found by +12 | nearer shot says nearer
+4488,4932   118 px, sharp plane 110, off it: today 72, guard 72, rule 15, rule guard 15, found by 15 | lighter than it: today -51, found by -11 | nearer shot says nearer
+4130,3832    75 px, sharp plane 104, off it: today 55, guard 55, rule 16, rule guard 16, found by 16 | lighter than it: today -38, found by +3 | nearer 
+4476,4924    58 px, sharp plane 110, off it: today 63, guard 63, rule 12, rule guard 12, found by 12 | lighter than it: today -42, found by -6 | nearer shot says nearer
+4584,4908    51 px, sharp plane 109, off it: today 62, guard 62, rule 5, rule guard 5, found by 5 | lighter than it: today -44, found by -1 | nearer shot says nearer
+4586,4616    44 px, sharp plane 106, off it: today 53, guard 53, rule 9, rule guard 9, found by 9 | lighter than it: today -37, found by -4 | nearer shot says nearer
+4612,4628    40 px, sharp plane 105, off it: today 53, guard 53, rule 7, rule guard 7, found by 7 | lighter than it: today -36, found by -5 | nearer shot says nearer
+4568,5020    40 px, sharp plane 110, off it: today 65, guard 65, rule 15, rule guard 15, found by 15 | lighter than it: today -46, found by -11 | nearer 
+5062,3604    39 px, sharp plane 83, off it: today 24, guard 24, rule 38, rule guard 38, found by 38 | lighter than it: today -16, found by +23 | farther 
+4914,4974    34 px, sharp plane 104, off it: today 57, guard 57, rule 12, rule guard 12, found by 12 | lighter than it: today -42, found by +6 | nearer 
+4446,4710    33 px, sharp plane 109, off it: today 62, guard 62, rule 6, rule guard 6, found by 6 | lighter than it: today -42, found by -3 | nearer shot says nearer
+4548,4698    33 px, sharp plane 106, off it: today 35, guard 35, rule 28, rule guard 28, found by 28 | lighter than it: today -24, found by +16 | alike shot says nearer
+4510,4714    32 px, sharp plane 108, off it: today 43, guard 43, rule 10, rule guard 10, found by 10 | lighter than it: today -30, found by +4 | nearer 
+4600,4620    32 px, sharp plane 106, off it: today 54, guard 55, rule 8, rule guard 8, found by 8 | lighter than it: today -38, found by -5 | nearer shot says nearer
+4184,3832    28 px, sharp plane 103, off it: today 45, guard 48, rule 108, rule guard 108, found by 108 | lighter than it: today +32, found by +69 | farther shot says farther
+beetle patches {'alike': 2, 'nearer': 12, 'farther': 2} px {'alike': 234, 'nearer': 751, 'farther': 67}
+veils {'rule added': 1, 'rule added px': 201, 'rule, guard added': 1, 'rule, guard added px': 201, 'rule, no layer added': 1, 'rule, no layer added px': 201}
+planes against shots Counter({('nearer', 'nearer'): 8, ('alike', 'nearer'): 2, ('farther', 'farther'): 1})

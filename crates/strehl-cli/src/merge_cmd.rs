@@ -94,11 +94,15 @@ mod fusion_calibrated;
 pub(crate) mod gatefloor;
 #[path = "merge_cmd/glint-layer.rs"]
 mod glint_layer;
+#[path = "merge_cmd/glint-spare.rs"]
+mod glint_spare;
 #[path = "merge_cmd/gpu-lost.rs"]
 pub(crate) mod gpu_lost;
 pub(crate) mod halo;
 #[path = "merge_cmd/member-plan.rs"]
 mod member_plan;
+#[path = "merge_cmd/one-exposure.rs"]
+mod one_exposure;
 #[path = "merge_cmd/optical-restore.rs"]
 mod optical_restore;
 /// `stack --detail` (plan D2).
@@ -3207,6 +3211,7 @@ pub fn run(opts: &MergeOptions) -> Result<()> {
         );
     }
     coarse_evidence::preflight(opts, opts.pyramid.bands)?;
+    one_exposure::preflight(opts)?;
     match opts.backend {
         MergeBackend::Pyramid => run_pyramid(opts),
         MergeBackend::Estimator => run_estimator(opts),
@@ -7470,6 +7475,8 @@ impl BandWorker {
                                 reach,
                                 tag,
                                 pinned_lift: f.pinned_lift(),
+                                edge_long: f.edge_long(),
+                                edge_apart: f.edge_apart(),
                             }),
                         )
                     })
@@ -8216,6 +8223,22 @@ fn glint_layer_add(
             glint_layer::add(&refs, var, &e0);
         }
     });
+}
+
+/// What this render does between its fold and its master that a kept window cannot
+/// repeat (`strehl window --finish`).
+fn finish_beyond_a_window(opts: &MergeOptions) -> Result<Option<&'static str>> {
+    Ok(if !opts.demosaic {
+        Some("a picture of half size, without --demosaic")
+    } else if crate::guide_tone::mode()? != crate::guide_tone::Mode::Off {
+        Some("guide tone (STREHL_GUIDE_TONE)")
+    } else if strehl_core::restore::gain_cap_from_env().is_some() {
+        Some("the gather's restoration (STREHL_RESTORE)")
+    } else if optical_restore::chroma_measured()? {
+        Some("the measured chroma filter (STREHL_CHROMA_FILTER=measured)")
+    } else {
+        None
+    })
 }
 
 /// `STREHL_FRAME_PARITY` (experiment-only): whether frame `index` is folded.
@@ -11027,8 +11050,9 @@ fn run_pyramid_prepared_with_sensor(
         align_cmd::direct_cfa::validate_domain(paths, alignment.as_ref().map(|(map, _, _)| map), domain.rect)?;
     }
     coarse_evidence::preflight(opts, sizes.len() - 1)?;
-    #[cfg_attr(not(feature = "temporal-energy"), allow(unused_mut))]
+    one_exposure::preflight(opts)?;
     let mut cfg = coarse_evidence::for_pass(opts.pyramid, ca_refine::preview_active());
+    cfg = one_exposure::for_pass(cfg, &noise, ca_refine::preview_active());
     #[cfg(feature = "temporal-energy")]
     let temporal_mode = temporal_cpu::environment_mode()?;
     // A lateral-CA preview skips frames, and the temporal guide pairs each
@@ -11582,6 +11606,7 @@ fn run_pyramid_prepared_with_sensor(
                         glint_layer::W_MAX,
                         glint_layer::weight_mode().unwrap_or(glint_layer::WEIGHT_EXCESS),
                         glint_layer::noise_factor(),
+                        glint_layer::lines(),
                     ),
                     (false, _) => Err("the depth energies are measured on the CPU".to_string()),
                     (true, None) => Err("no device".to_string()),
@@ -11962,6 +11987,10 @@ fn run_pyramid_prepared_with_sensor(
             .glint_totals()
             .map_err(|e| anyhow::anyhow!("glint layer: {e}"))?;
         glint_layer::set_totals(num, den, frames);
+        if glint_layer::lines().is_some() {
+            let lines = gpu.glint_lines();
+            glint_layer::set_lines(lines.map_err(|e| anyhow::anyhow!("glint layer: {e}"))?);
+        }
         glint_layer::trace("the device's totals read back", t);
     }
     // The lateral-colour preview's fold is done; the main pass reads every
@@ -12562,6 +12591,14 @@ fn run_pyramid_prepared_with_sensor(
         opts.linear_master.as_deref(),
         repairs.applied_recipe(),
     )?;
+    window::leave(&window::Shot {
+        wb,
+        matrix: xyz_to_cam.as_ref(),
+        exposure,
+        space: opts.space,
+        beyond: finish_beyond_a_window(opts)?,
+        noise: &noise,
+    });
     #[cfg(feature = "temporal-energy")]
     if temporal_active {
         temporal_cpu::write_receipt(

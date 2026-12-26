@@ -1,0 +1,14 @@
+author's tests with TIMES 6
+test pyramid::one_exposure_tests::the_switch_is_off_unless_on_and_refuses_anything_else ... ok
+test pyramid::one_exposure_tests::a_glint_s_core_comes_from_its_sharp_plane ... ok
+test pyramid::one_exposure_tests::without_a_shorter_exposure_nothing_changes ... ok
+test pyramid::one_exposure_tests::a_rebuilt_plane_keeps_its_own_noise ... ok
+test pyramid::one_exposure_tests::flat_bright_light_is_still_averaged ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1026 filtered out; finished in 0.18s
+author's tests with TIMES 0
+test pyramid::one_exposure_tests::the_switch_is_off_unless_on_and_refuses_anything_else ... ok
+test pyramid::one_exposure_tests::a_glint_s_core_comes_from_its_sharp_plane ... ok
+test pyramid::one_exposure_tests::without_a_shorter_exposure_nothing_changes ... ok
+test pyramid::one_exposure_tests::a_rebuilt_plane_keeps_its_own_noise ... ok
+test pyramid::one_exposure_tests::flat_bright_light_is_still_averaged ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1026 filtered out; finished in 0.18s

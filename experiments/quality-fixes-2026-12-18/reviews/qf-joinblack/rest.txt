@@ -1,0 +1,9 @@
+dimmer by over 10 %: 64 of 311; over the sharp top, middle: today 0.55, mend 0.29; sharp top, middle 76762 DN
+brighter by over 10 %: 90 of 311; over the sharp top, middle: today 0.23, mend 0.31; sharp top, middle 44931 DN
+glints nearer to the sharp top (by the log): with the mend 123, today 84
+the five dimmest over today, upright: [(4263, 5029, 103557, 87419, 25016), (4100, 4904, 106963, 78800, 24301), (4595, 4212, 73888, 52107, 16458), (3983, 4508, 85989, 64121, 20453), (3835, 5157, 92786, 51051, 16782)]
+dark tiles beside glints (middle under 300 DN)  996 judged; fail today 362, with the mend 194
+others beside glints                            701 judged; fail today 315, with the mend 38
+dark tiles elsewhere                           1388 judged; fail today 211, with the mend 210
+scarab, plane 126: tiles of 16 px kept a second time by the processor's blend about 7.4 % of the plane, 0.05 GB
+peak 1.92

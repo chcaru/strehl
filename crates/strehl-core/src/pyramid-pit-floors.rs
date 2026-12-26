@@ -493,6 +493,11 @@ impl PitRead {
         if let Some(why) = BandMerge::relative_evidence_refusal(cfg, planes, cfg.bands) {
             return Some(why);
         }
+        if cfg.one_exposure.is_some() {
+            return Some(
+                "its second read weighs with every plane's own noise (STREHL_PYRAMID_ONE_EXPOSURE)",
+            );
+        }
         if planes != SITE_LIFT_PLANES {
             return Some("it was only tried on stacks of four shots a plane");
         }
@@ -751,6 +756,7 @@ impl PitRead {
                 },
                 sq,
                 variance,
+                None,
                 lv,
                 &ws.ev_next[..px],
                 &mut ws.ev[..px],

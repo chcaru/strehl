@@ -87,6 +87,30 @@ fn every_stage_is_a_switch_a_window_takes() {
     assert!(!FOLDABLE.iter().any(|n| QUIET.contains(n)));
 }
 
+/// What acts after the merge is named as that, stands in the register, and is no
+/// switch of a fold.
+#[test]
+fn a_switch_after_the_merge_is_sent_to_the_finish() {
+    for (names, says) in [
+        (&finish::AFTER[..], "--finish."),
+        (&finish::MEASURES, "--alone."),
+    ] {
+        for name in names {
+            assert!(crate::switches::find(name).is_some(), "{name}");
+            assert!(
+                !FOLDABLE.contains(name) && why_not(name).ends_with(says),
+                "{name}"
+            );
+        }
+    }
+    let head = json!({"switches": {"STREHL_GLINT_LAYER_RING": "layer", "STREHL_DETAIL": "crisp",
+        "STREHL_HULL": "input-range"}});
+    let kept = |of: &[&str]| merge_switches(&head, of).into_keys().collect::<Vec<_>>();
+    assert_eq!(kept(&FOLDABLE), ["STREHL_HULL"]);
+    assert_eq!(kept(&finish::AFTER), ["STREHL_GLINT_LAYER_RING"]);
+    assert_eq!(kept(&finish::MEASURES), ["STREHL_DETAIL"]);
+}
+
 /// The second read of the fine sizes says why it cannot be done, and what to do.
 #[test]
 fn the_second_read_is_refused_in_words() {
@@ -403,8 +427,9 @@ fn a_window_has_the_noise_of_its_camera() {
     assert_eq!(noise_in(&serde_json::from_slice(&text).unwrap()), Some(own));
     let old = json!({"black": 512.0, "white": 15360.0});
     assert_eq!(noise_in(&old), None);
-    assert_eq!(noise_of("ILCE-7CR:100", &old).unwrap(), own);
-    assert_ne!(noise_of("ILCE-7CR:400", &old).unwrap(), own);
+    let named = |camera| SiteNoise::of(&noise_of(camera, &old).unwrap());
+    assert_eq!(named("ILCE-7CR:100"), own);
+    assert_ne!(named("ILCE-7CR:400"), own);
     for wrong in ["ILCE-7CR", "ILCE-7CR:low", "no such camera:100"] {
         assert!(noise_of(wrong, &old).is_err(), "{wrong}");
     }
@@ -422,6 +447,7 @@ fn a_fold_names_its_hidden_check() {
             blends: Vec::new(),
             sizes: Vec::new(),
             watch: None,
+            halves: None,
             mended: Some(Mended {
                 from_today: [0.0; 4],
                 plain: (1.0, 1.0),

@@ -1,0 +1,13 @@
+scarab blown px 153
+   flat to 8 % 0 too few
+   flat to 15 % 0 too few
+   all blown 47 too few
+   dark ground, 100 to 400 DN   270009 px, rule off | own: rms 1.967, middle 0.764, grain alone rms 1.066, middle 0.697 | borrowed: rms 1.854, middle 0.778, grain alone rms 1.097, middle 0.706
+   dark ground, 100 to 400 DN   270009 px, rule on  | own: rms 0.806, middle 0.593, grain alone rms 0.752, middle 0.577 | borrowed: rms 0.827, middle 0.602, grain alone rms 0.769, middle 0.585
+dragonfly blown px 23607
+   flat to 8 % 3 too few
+   flat to 15 % 13 too few
+   all blown                     14433 px, rule off | own: rms 2.299, middle 1.531, grain alone rms 1.930, middle 1.290 | borrowed: rms 2.292, middle 1.528, grain alone rms 1.930, middle 1.291
+   all blown                     14433 px, rule on  | own: rms 2.291, middle 1.539, grain alone rms 1.932, middle 1.299 | borrowed: rms 2.287, middle 1.533, grain alone rms 1.930, middle 1.298
+   dark ground, 100 to 400 DN   1159801 px, rule off | own: rms 0.838, middle 0.604, grain alone rms 0.738, middle 0.586 | borrowed: rms 0.847, middle 0.604, grain alone rms 0.733, middle 0.585
+   dark ground, 100 to 400 DN   1159801 px, rule on  | own: rms 0.800, middle 0.604, grain alone rms 0.736, middle 0.588 | borrowed: rms 0.800, middle 0.603, grain alone rms 0.731, middle 0.586

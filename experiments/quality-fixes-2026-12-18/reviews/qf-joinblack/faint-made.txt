@@ -1,0 +1,183 @@
+the shorter exposure is where the join thinks
+   white  peak 1.02 to 1.5 of the clip:
+      today    top  -3.4 ( 6.3) crown  -4.4 ( 4.6) light  +0.5 area  +2.6, dark colours    0 DN,  0.0 % over 200
+      mend     top  -3.7 ( 6.6) crown  -4.7 ( 5.0) light  +1.7 area  +1.9, dark colours    0 DN,  0.0 % over 200
+      before   top  -4.0 ( 6.8) crown  -4.9 ( 5.2) light  +1.6 area  +1.9, dark colours    0 DN,  0.0 % over 200
+      own clip top  -4.1 ( 7.0) crown  -5.0 ( 5.4) light  +1.7 area  +3.7, dark colours    0 DN,  0.0 % over 200
+      long     top  -9.7 ( 6.9) crown -10.0 ( 5.8) light  -1.2 area  +0.4, dark colours    0 DN,  0.0 % over 200
+   blue   peak 1.02 to 1.5 of the clip:
+      today    top  -3.8 ( 6.6) crown  -4.9 ( 5.2) light  +0.1 area  +2.1, dark colours  nan DN,  nan % over 200
+      mend     top  -4.0 ( 6.9) crown  -5.1 ( 5.5) light  +1.5 area  +1.4, dark colours  nan DN,  nan % over 200
+      before   top  -4.1 ( 6.8) crown  -5.3 ( 5.4) light  +1.4 area  +1.4, dark colours  nan DN,  nan % over 200
+      own clip top  -4.0 ( 6.9) crown  -5.1 ( 5.5) light  +1.5 area  +1.4, dark colours  nan DN,  nan % over 200
+      long     top  -9.8 ( 7.2) crown -10.2 ( 6.1) light  -1.3 area  -0.7, dark colours  nan DN,  nan % over 200
+   red    peak 1.02 to 1.5 of the clip:
+      today    top  -3.8 ( 6.7) crown  -4.8 ( 5.1) light  +0.5 area  +3.4, dark colours  nan DN,  nan % over 200
+      mend     top  -4.1 ( 7.0) crown  -5.0 ( 5.4) light  +1.7 area  +3.7, dark colours  nan DN,  nan % over 200
+      before   top  -4.2 ( 7.0) crown  -5.1 ( 5.5) light  +1.7 area  +3.7, dark colours  nan DN,  nan % over 200
+      own clip top  -4.1 ( 7.0) crown  -5.0 ( 5.4) light  +1.7 area  +3.7, dark colours  nan DN,  nan % over 200
+      long     top  -9.7 ( 6.9) crown -10.0 ( 5.8) light  -1.2 area  +0.4, dark colours  nan DN,  nan % over 200
+   green  peak 1.02 to 1.5 of the clip:
+      today    top  -3.0 ( 6.2) crown  -4.0 ( 5.1) light  +0.7 area  +1.4, dark colours  nan DN,  nan % over 200
+      mend     top  -3.0 ( 6.3) crown  -4.0 ( 5.2) light  +2.0 area  +1.4, dark colours  nan DN,  nan % over 200
+      before   top  -3.3 ( 6.3) crown  -4.2 ( 5.2) light  +1.9 area  +1.4, dark colours  nan DN,  nan % over 200
+      own clip top  -3.0 ( 6.3) crown  -4.0 ( 5.2) light  +2.0 area  +1.4, dark colours  nan DN,  nan % over 200
+      long     top  -9.4 ( 6.9) crown  -9.7 ( 5.8) light  -1.1 area  +0.6, dark colours  nan DN,  nan % over 200
+   gold   peak 1.02 to 1.5 of the clip:
+      today    top  -3.8 ( 6.7) crown  -4.8 ( 5.1) light  +0.5 area  +3.4, dark colours  nan DN,  nan % over 200
+      mend     top  -4.1 ( 7.0) crown  -5.0 ( 5.4) light  +1.7 area  +3.7, dark colours  nan DN,  nan % over 200
+      before   top  -4.2 ( 7.0) crown  -5.1 ( 5.5) light  +1.7 area  +3.7, dark colours  nan DN,  nan % over 200
+      own clip top  -4.1 ( 7.0) crown  -5.0 ( 5.4) light  +1.7 area  +3.7, dark colours  nan DN,  nan % over 200
+      long     top  -9.7 ( 6.9) crown -10.0 ( 5.8) light  -1.2 area  +0.4, dark colours  nan DN,  nan % over 200
+   white  peak 1.5 to 3    of the clip:
+      today    top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +0.5 area  +2.6, dark colours    0 DN,  0.0 % over 200
+      mend     top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +1.7 area  +2.6, dark colours    0 DN,  0.0 % over 200
+      before   top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +1.7 area  +2.6, dark colours    0 DN,  0.0 % over 200
+      own clip top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +2.0 area  +2.6, dark colours    0 DN,  0.0 % over 200
+      long     top -39.3 (11.5) crown -38.2 (11.3) light -17.7 area -44.9, dark colours    0 DN,  0.0 % over 200
+   blue   peak 1.5 to 3    of the clip:
+      today    top  -3.4 ( 6.0) crown  -4.5 ( 5.0) light  +0.1 area  +1.9, dark colours   90 DN,  3.7 % over 200
+      mend     top  -3.4 ( 6.0) crown  -4.5 ( 5.0) light  +1.8 area  +1.9, dark colours   52 DN,  2.1 % over 200
+      before   top  -3.4 ( 6.0) crown  -4.5 ( 5.0) light  +1.8 area  +1.9, dark colours   52 DN,  2.1 % over 200
+      own clip top  -3.4 ( 6.0) crown  -4.5 ( 5.0) light  +1.8 area  +1.9, dark colours   22 DN,  0.2 % over 200
+      long     top -39.4 (11.4) crown -38.3 (11.2) light -17.4 area -43.8, dark colours   21 DN,  0.1 % over 200
+   red    peak 1.5 to 3    of the clip:
+      today    top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +0.5 area  +2.6, dark colours   89 DN,  3.6 % over 200
+      mend     top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +2.0 area  +2.6, dark colours   51 DN,  2.1 % over 200
+      before   top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +2.0 area  +2.6, dark colours   51 DN,  2.1 % over 200
+      own clip top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +2.0 area  +2.6, dark colours   22 DN,  0.2 % over 200
+      long     top -39.3 (11.5) crown -38.2 (11.3) light -17.7 area -44.9, dark colours   22 DN,  0.2 % over 200
+   green  peak 1.5 to 3    of the clip:
+      today    top  -2.7 ( 5.6) crown  -3.7 ( 4.7) light  +0.5 area  +1.7, dark colours  102 DN,  5.6 % over 200
+      mend     top  -2.7 ( 5.6) crown  -3.7 ( 4.7) light  +2.1 area  +1.7, dark colours   60 DN,  3.0 % over 200
+      before   top  -2.7 ( 5.6) crown  -3.7 ( 4.7) light  +2.1 area  +1.7, dark colours   60 DN,  3.0 % over 200
+      own clip top  -2.7 ( 5.6) crown  -3.7 ( 4.7) light  +2.1 area  +1.7, dark colours   24 DN,  0.3 % over 200
+      long     top -39.3 (11.4) crown -38.1 (11.4) light -17.4 area -42.9, dark colours   24 DN,  0.3 % over 200
+   gold   peak 1.5 to 3    of the clip:
+      today    top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +0.5 area  +2.6, dark colours  127 DN,  9.1 % over 200
+      mend     top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +2.0 area  +2.6, dark colours   92 DN,  5.5 % over 200
+      before   top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +2.0 area  +2.6, dark colours   92 DN,  5.5 % over 200
+      own clip top  -3.3 ( 5.6) crown  -4.2 ( 4.2) light  +2.0 area  +2.6, dark colours   59 DN,  2.0 % over 200
+      long     top -39.3 (11.5) crown -38.2 (11.3) light -17.7 area -44.9, dark colours   58 DN,  2.0 % over 200
+   white  peak 0.7 to 1.0  of the clip:
+      today    top  -4.0 ( 6.1) crown  -5.1 ( 4.6) light  +0.9 area  +0.9, dark colours    0 DN,  0.0 % over 200
+      mend     top  -4.6 ( 5.8) crown  -5.4 ( 4.5) light  +1.1 area  +0.3, dark colours    0 DN,  0.0 % over 200
+      before   top  -4.8 ( 5.6) crown  -5.4 ( 4.4) light  +1.1 area  +0.3, dark colours    0 DN,  0.0 % over 200
+      own clip top  -4.7 ( 5.8) crown  -5.5 ( 4.6) light  +1.0 area  +0.3, dark colours    0 DN,  0.0 % over 200
+      long     top  -4.1 ( 6.3) crown  -5.4 ( 4.9) light  +1.0 area  +0.1, dark colours    0 DN,  0.0 % over 200
+   blue   peak 0.7 to 1.0  of the clip:
+      today    top  -4.7 ( 6.7) crown  -5.9 ( 5.2) light  +0.5 area  +0.3, dark colours  nan DN,  nan % over 200
+      mend     top  -5.1 ( 6.4) crown  -6.0 ( 5.1) light  +0.7 area  -0.4, dark colours  nan DN,  nan % over 200
+      before   top  -5.2 ( 6.2) crown  -6.1 ( 5.0) light  +0.7 area  -0.4, dark colours  nan DN,  nan % over 200
+      own clip top  -5.1 ( 6.4) crown  -6.0 ( 5.1) light  +0.7 area  -0.4, dark colours  nan DN,  nan % over 200
+      long     top  -4.9 ( 6.6) crown  -6.2 ( 5.1) light  +0.6 area  -0.4, dark colours  nan DN,  nan % over 200
+   red    peak 0.7 to 1.0  of the clip:
+      today    top  -4.1 ( 6.2) crown  -5.3 ( 4.8) light  +0.9 area  +0.9, dark colours  nan DN,  nan % over 200
+      mend     top  -4.7 ( 5.8) crown  -5.5 ( 4.6) light  +1.0 area  +0.3, dark colours  nan DN,  nan % over 200
+      before   top  -4.8 ( 5.7) crown  -5.5 ( 4.6) light  +1.0 area  +0.3, dark colours  nan DN,  nan % over 200
+      own clip top  -4.7 ( 5.8) crown  -5.5 ( 4.6) light  +1.0 area  +0.3, dark colours  nan DN,  nan % over 200
+      long     top  -4.1 ( 6.3) crown  -5.4 ( 4.9) light  +1.0 area  +0.1, dark colours  nan DN,  nan % over 200
+   green  peak 0.7 to 1.0  of the clip:
+      today    top  -3.9 ( 6.0) crown  -5.1 ( 4.5) light  +0.9 area  +1.3, dark colours  nan DN,  nan % over 200
+      mend     top  -4.3 ( 5.8) crown  -5.2 ( 4.4) light  +1.1 area  +0.8, dark colours  nan DN,  nan % over 200
+      before   top  -4.4 ( 5.7) crown  -5.2 ( 4.4) light  +1.1 area  +0.8, dark colours  nan DN,  nan % over 200
+      own clip top  -4.3 ( 5.8) crown  -5.2 ( 4.4) light  +1.1 area  +0.8, dark colours  nan DN,  nan % over 200
+      long     top  -4.2 ( 6.2) crown  -5.4 ( 4.7) light  +0.9 area  +0.5, dark colours  nan DN,  nan % over 200
+   gold   peak 0.7 to 1.0  of the clip:
+      today    top  -4.1 ( 6.2) crown  -5.3 ( 4.8) light  +0.9 area  +0.9, dark colours  nan DN,  nan % over 200
+      mend     top  -4.7 ( 5.8) crown  -5.5 ( 4.6) light  +1.0 area  +0.3, dark colours  nan DN,  nan % over 200
+      before   top  -4.8 ( 5.7) crown  -5.5 ( 4.6) light  +1.0 area  +0.3, dark colours  nan DN,  nan % over 200
+      own clip top  -4.7 ( 5.8) crown  -5.5 ( 4.6) light  +1.0 area  +0.3, dark colours  nan DN,  nan % over 200
+      long     top  -4.1 ( 6.3) crown  -5.4 ( 4.9) light  +1.0 area  +0.1, dark colours  nan DN,  nan % over 200
+the shorter exposure lies 0.5 px from where the join thinks
+   white  peak 1.02 to 1.5 of the clip:
+      today    top  -2.3 ( 7.2) crown -11.0 ( 9.4) light  -0.4 area  +1.5, dark colours    0 DN,  0.0 % over 200
+      mend     top  -2.5 ( 7.5) crown -11.1 ( 9.5) light  -1.4 area  -6.2, dark colours    0 DN,  0.0 % over 200
+      before   top  -2.7 ( 7.6) crown -11.1 ( 9.5) light  -1.4 area  -6.2, dark colours    0 DN,  0.0 % over 200
+      own clip top  -2.7 ( 7.7) crown -11.1 ( 9.3) light  -1.6 area  -7.2, dark colours    0 DN,  0.0 % over 200
+      long     top  -9.7 ( 6.9) crown -10.0 ( 5.8) light  -1.2 area  +0.4, dark colours    0 DN,  0.0 % over 200
+   blue   peak 1.02 to 1.5 of the clip:
+      today    top  -2.2 ( 7.2) crown -11.8 ( 9.8) light  -0.8 area  +4.6, dark colours  nan DN,  nan % over 200
+      mend     top  -2.3 ( 7.4) crown -11.8 ( 9.8) light  -1.6 area  -5.5, dark colours  nan DN,  nan % over 200
+      before   top  -2.7 ( 7.3) crown -12.0 ( 9.8) light  -1.7 area  -5.5, dark colours  nan DN,  nan % over 200
+      own clip top  -2.3 ( 7.4) crown -11.8 ( 9.8) light  -1.6 area  -5.5, dark colours  nan DN,  nan % over 200
+      long     top  -9.8 ( 7.2) crown -10.2 ( 6.1) light  -1.3 area  -0.7, dark colours  nan DN,  nan % over 200
+   red    peak 1.02 to 1.5 of the clip:
+      today    top  -2.5 ( 7.5) crown -11.0 ( 9.3) light  -0.4 area  +1.9, dark colours  nan DN,  nan % over 200
+      mend     top  -2.7 ( 7.7) crown -11.1 ( 9.3) light  -1.6 area  -7.2, dark colours  nan DN,  nan % over 200
+      before   top  -2.8 ( 7.6) crown -11.2 ( 9.3) light  -1.6 area  -7.2, dark colours  nan DN,  nan % over 200
+      own clip top  -2.7 ( 7.7) crown -11.1 ( 9.3) light  -1.6 area  -7.2, dark colours  nan DN,  nan % over 200
+      long     top  -9.7 ( 6.9) crown -10.0 ( 5.8) light  -1.2 area  +0.4, dark colours  nan DN,  nan % over 200
+   green  peak 1.02 to 1.5 of the clip:
+      today    top  -1.7 ( 7.0) crown -10.7 ( 9.9) light  -0.3 area  +1.7, dark colours  nan DN,  nan % over 200
+      mend     top  -1.7 ( 7.1) crown -10.7 (10.0) light  -1.2 area  -4.8, dark colours  nan DN,  nan % over 200
+      before   top  -2.0 ( 7.1) crown -10.8 ( 9.9) light  -1.2 area  -4.8, dark colours  nan DN,  nan % over 200
+      own clip top  -1.7 ( 7.1) crown -10.7 (10.0) light  -1.2 area  -4.8, dark colours  nan DN,  nan % over 200
+      long     top  -9.4 ( 6.9) crown  -9.7 ( 5.8) light  -1.1 area  +0.6, dark colours  nan DN,  nan % over 200
+   gold   peak 1.02 to 1.5 of the clip:
+      today    top  -2.5 ( 7.5) crown -11.0 ( 9.3) light  -0.4 area  +1.9, dark colours  nan DN,  nan % over 200
+      mend     top  -2.7 ( 7.7) crown -11.1 ( 9.3) light  -1.6 area  -7.2, dark colours  nan DN,  nan % over 200
+      before   top  -2.8 ( 7.6) crown -11.2 ( 9.3) light  -1.6 area  -7.2, dark colours  nan DN,  nan % over 200
+      own clip top  -2.7 ( 7.7) crown -11.1 ( 9.3) light  -1.6 area  -7.2, dark colours  nan DN,  nan % over 200
+      long     top  -9.7 ( 6.9) crown -10.0 ( 5.8) light  -1.2 area  +0.4, dark colours  nan DN,  nan % over 200
+   white  peak 1.5 to 3    of the clip:
+      today    top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.5 area  +1.0, dark colours    0 DN,  0.0 % over 200
+      mend     top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.9 area  +0.6, dark colours    0 DN,  0.0 % over 200
+      before   top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.9 area  +0.6, dark colours    0 DN,  0.0 % over 200
+      own clip top  -1.7 ( 6.6) crown -10.6 ( 9.6) light  -0.8 area  +0.5, dark colours    0 DN,  0.0 % over 200
+      long     top -39.3 (11.5) crown -38.2 (11.3) light -17.7 area -44.9, dark colours    0 DN,  0.0 % over 200
+   blue   peak 1.5 to 3    of the clip:
+      today    top  -1.4 ( 6.2) crown -11.3 (10.0) light  -0.9 area  +2.9, dark colours  129 DN,  9.5 % over 200
+      mend     top  -1.4 ( 6.2) crown -11.3 (10.0) light  -1.1 area  +2.5, dark colours   96 DN,  6.5 % over 200
+      before   top  -1.4 ( 6.2) crown -11.3 (10.0) light  -1.1 area  +2.5, dark colours   96 DN,  6.5 % over 200
+      own clip top  -1.4 ( 6.2) crown -11.3 (10.0) light  -1.1 area  +2.5, dark colours   22 DN,  0.2 % over 200
+      long     top -39.4 (11.4) crown -38.3 (11.2) light -17.4 area -43.8, dark colours   21 DN,  0.1 % over 200
+   red    peak 1.5 to 3    of the clip:
+      today    top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.5 area  +1.0, dark colours  129 DN,  9.4 % over 200
+      mend     top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.8 area  +0.5, dark colours   96 DN,  6.4 % over 200
+      before   top  -1.7 ( 6.6) crown -10.6 ( 9.6) light  -0.8 area  +0.5, dark colours   96 DN,  6.4 % over 200
+      own clip top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.8 area  +0.5, dark colours   22 DN,  0.2 % over 200
+      long     top -39.3 (11.5) crown -38.2 (11.3) light -17.7 area -44.9, dark colours   22 DN,  0.2 % over 200
+   green  peak 1.5 to 3    of the clip:
+      today    top  -0.8 ( 6.4) crown -10.3 (10.2) light  -0.4 area  +2.4, dark colours  144 DN, 11.1 % over 200
+      mend     top  -0.8 ( 6.4) crown -10.3 (10.2) light  -0.6 area  +2.4, dark colours  108 DN,  7.1 % over 200
+      before   top  -0.8 ( 6.4) crown -10.3 (10.2) light  -0.6 area  +2.4, dark colours  108 DN,  7.1 % over 200
+      own clip top  -0.8 ( 6.4) crown -10.3 (10.2) light  -0.6 area  +2.4, dark colours   24 DN,  0.3 % over 200
+      long     top -39.3 (11.4) crown -38.1 (11.4) light -17.4 area -42.9, dark colours   24 DN,  0.3 % over 200
+   gold   peak 1.5 to 3    of the clip:
+      today    top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.5 area  +1.0, dark colours  278 DN, 19.3 % over 200
+      mend     top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.8 area  +0.5, dark colours  241 DN, 11.3 % over 200
+      before   top  -1.7 ( 6.6) crown -10.6 ( 9.6) light  -0.8 area  +0.5, dark colours  241 DN, 11.3 % over 200
+      own clip top  -1.5 ( 6.7) crown -10.5 ( 9.5) light  -0.8 area  +0.5, dark colours   59 DN,  2.0 % over 200
+      long     top -39.3 (11.5) crown -38.2 (11.3) light -17.7 area -44.9, dark colours   58 DN,  2.0 % over 200
+   white  peak 0.7 to 1.0  of the clip:
+      today    top  -3.8 ( 6.2) crown  -6.7 ( 7.0) light  +0.7 area  +1.0, dark colours    0 DN,  0.0 % over 200
+      mend     top  -4.3 ( 6.0) crown  -7.0 ( 6.9) light  +0.7 area  -0.7, dark colours    0 DN,  0.0 % over 200
+      before   top  -4.5 ( 5.8) crown  -7.0 ( 6.9) light  +0.7 area  -0.7, dark colours    0 DN,  0.0 % over 200
+      own clip top  -4.5 ( 6.1) crown  -7.0 ( 6.9) light  +0.7 area  -0.5, dark colours    0 DN,  0.0 % over 200
+      long     top  -4.1 ( 6.3) crown  -5.4 ( 4.9) light  +1.0 area  +0.1, dark colours    0 DN,  0.0 % over 200
+   blue   peak 0.7 to 1.0  of the clip:
+      today    top  -4.7 ( 6.7) crown  -7.4 ( 8.0) light  +0.3 area  -0.6, dark colours  nan DN,  nan % over 200
+      mend     top  -5.0 ( 6.4) crown  -7.5 ( 7.9) light  +0.3 area  -1.7, dark colours  nan DN,  nan % over 200
+      before   top  -5.2 ( 6.2) crown  -7.6 ( 7.9) light  +0.3 area  -1.7, dark colours  nan DN,  nan % over 200
+      own clip top  -5.0 ( 6.4) crown  -7.5 ( 7.9) light  +0.3 area  -1.7, dark colours  nan DN,  nan % over 200
+      long     top  -4.9 ( 6.6) crown  -6.2 ( 5.1) light  +0.6 area  -0.4, dark colours  nan DN,  nan % over 200
+   red    peak 0.7 to 1.0  of the clip:
+      today    top  -3.9 ( 6.4) crown  -6.7 ( 7.0) light  +0.7 area  +0.9, dark colours  nan DN,  nan % over 200
+      mend     top  -4.5 ( 6.1) crown  -7.0 ( 6.9) light  +0.7 area  -0.5, dark colours  nan DN,  nan % over 200
+      before   top  -4.7 ( 5.9) crown  -7.0 ( 6.9) light  +0.7 area  -0.5, dark colours  nan DN,  nan % over 200
+      own clip top  -4.5 ( 6.1) crown  -7.0 ( 6.9) light  +0.7 area  -0.5, dark colours  nan DN,  nan % over 200
+      long     top  -4.1 ( 6.3) crown  -5.4 ( 4.9) light  +1.0 area  +0.1, dark colours  nan DN,  nan % over 200
+   green  peak 0.7 to 1.0  of the clip:
+      today    top  -4.0 ( 6.1) crown  -6.7 ( 7.3) light  +0.7 area  +1.5, dark colours  nan DN,  nan % over 200
+      mend     top  -4.3 ( 6.0) crown  -6.8 ( 7.2) light  +0.7 area  +0.3, dark colours  nan DN,  nan % over 200
+      before   top  -4.4 ( 5.9) crown  -6.8 ( 7.2) light  +0.7 area  +0.3, dark colours  nan DN,  nan % over 200
+      own clip top  -4.3 ( 6.0) crown  -6.8 ( 7.2) light  +0.7 area  +0.3, dark colours  nan DN,  nan % over 200
+      long     top  -4.2 ( 6.2) crown  -5.4 ( 4.7) light  +0.9 area  +0.5, dark colours  nan DN,  nan % over 200
+   gold   peak 0.7 to 1.0  of the clip:
+      today    top  -3.9 ( 6.4) crown  -6.7 ( 7.0) light  +0.7 area  +0.9, dark colours  nan DN,  nan % over 200
+      mend     top  -4.5 ( 6.1) crown  -7.0 ( 6.9) light  +0.7 area  -0.5, dark colours  nan DN,  nan % over 200
+      before   top  -4.7 ( 5.9) crown  -7.0 ( 6.9) light  +0.7 area  -0.5, dark colours  nan DN,  nan % over 200
+      own clip top  -4.5 ( 6.1) crown  -7.0 ( 6.9) light  +0.7 area  -0.5, dark colours  nan DN,  nan % over 200
+      long     top  -4.1 ( 6.3) crown  -5.4 ( 4.9) light  +1.0 area  +0.1, dark colours  nan DN,  nan % over 200
+peak commit 1.48 GB

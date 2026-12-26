@@ -1,0 +1,10 @@
+clipped ground 0.52 of the frame; one unit 14801 DN
+12 glint tops over 25,000 DN inside
+off_unset       tops against the card's with the rule: middle 0.76, least 0.18, under 0.9 at 7
+off_rule        tops against the card's with the rule: middle 0.83, least 0.18, under 0.9 at 7
+off_colour+rule tops against the card's with the rule: middle 0.63, least 0.20, under 0.9 at 8
+on_unset        tops against the card's with the rule: middle 0.76, least 0.18, under 0.9 at 7
+on_rule         tops against the card's with the rule: middle 1.00, least 1.00, under 0.9 at 0
+on_colour+rule  tops against the card's with the rule: middle 1.00, least 1.00, under 0.9 at 0
+rule card and processor apart, inside the ground's edge: over 1 % of the light at 41.9 %, over 10 % at 20.68 %
+colour+rule card and processor apart, inside the ground's edge: over 1 % of the light at 28.4 %, over 10 % at 11.28 %

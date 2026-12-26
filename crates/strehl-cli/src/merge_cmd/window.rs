@@ -37,6 +37,11 @@ const LEAST: usize = 900;
 const FORM: u32 = 3;
 /// Holds the SHA-256 of `window.json`, the list of planes, noise and thresholds.
 const LIST: &str = "window.sha256";
+
+#[path = "window-finish.rs"]
+mod finish;
+pub(super) use finish::{Shot, handed_subject, leave, note_subject, noting};
+
 const AGAIN: &str = "Fill the window again: a fill takes the place of a damaged one";
 /// Samples of a kept plane that are not whole numbers are listed one by one
 /// while they are at most one in this many; past it the plane is kept as f32.
@@ -57,7 +62,7 @@ pub(crate) const QUIET: [&str; 9] = [
 
 /// The switches a kept window can be folded under: all that act between the
 /// placed planes and the merged ones.
-pub(crate) const FOLDABLE: [&str; 17] = [
+pub(crate) const FOLDABLE: [&str; 18] = [
     "STREHL_BAND_NOISE_SCALE",
     "STREHL_ENERGY_LOO",
     "STREHL_ENSEMBLE_N_REF",
@@ -70,6 +75,7 @@ pub(crate) const FOLDABLE: [&str; 17] = [
     strehl_core::pyramid::COARSE_EVIDENCE_FINEST_ENV,
     strehl_core::pyramid::ENSEMBLE_ENV,
     strehl_core::pyramid::MEAN_COARSE_ENV,
+    strehl_core::pyramid::ONE_EXPOSURE_ENV,
     PITS_ENV,
     strehl_core::pyramid::POOLED_EVIDENCE_ENV,
     strehl_core::pyramid::POOLED_EVIDENCE_RATIO_ENV,
@@ -179,6 +185,7 @@ pub(super) struct Filling;
 
 impl Drop for Filling {
     fn drop(&mut self) {
+        finish::forget();
         if let Some(fill) = locked(&FILL).take() {
             let part = fill.part.clone();
             drop(fill);
@@ -274,12 +281,13 @@ pub(super) fn begin(pass: &Pass) -> Result<Option<Filling>> {
     // The camera's noise by colour, for the range rule of the second read. Outside
     // the key: the shots named in it settle it.
     head["noise"] = json!(SiteNoise::of(pass.noise).0);
-    head["recipe"] = json!(merge_switches(&head));
+    head["recipe"] = json!(merge_switches(&head, &FOLDABLE));
     let kept = asked.store.join(&key[..24]);
     if kept.exists() {
         let Err(why) = check(&kept) else {
             eprintln!("kept window     : {} (kept already)", kept.display());
-            return Ok(None);
+            finish::filled(&kept, &key);
+            return Ok(Some(Filling));
         };
         // Not on the line that names the folder: a script reads that one.
         eprintln!("NOTE            : the kept window is damaged and is filled again: {why:#}");
@@ -347,7 +355,13 @@ pub(super) fn seal(
     width: usize,
 ) -> Result<()> {
     match locked(&FILL).take() {
-        Some(fill) => fill.seal(&gate(), planes, width),
+        Some(fill) => {
+            let kept = fill.kept.clone();
+            let key = fill.head["key"].as_str().unwrap_or_default().to_owned();
+            fill.seal(&gate(), planes, width)?;
+            finish::filled(&kept, &key);
+            Ok(())
+        }
         None => Ok(()),
     }
 }
@@ -679,10 +693,26 @@ pub(crate) struct WindowArgs {
     /// Check only: do the second read of STREHL_PYRAMID_PITS otherwise.
     #[arg(long, value_enum, hide = true)]
     pits_check: Option<Pits>,
-    /// For the second read of a window that an older build filled, whose list does
-    /// not hold the noise of its camera: whose it is, and at which ISO.
+    /// For the second read or the finish of a window that an older build filled, whose
+    /// list does not hold the noise of its camera: whose it is, and at which ISO.
     #[arg(long, value_name = "MODEL:ISO", hide = true)]
     camera: Option<String>,
+    /// Carry the window on to the finished picture: the glint layer, the restoration
+    /// and the linear master, by the whole render's own steps. `--set` then also takes
+    /// their switches; one that is not set stands as the window's render had it.
+    #[arg(long)]
+    finish: bool,
+    /// The numbers of the whole picture that finishing needs, from this file and not
+    /// from the window's own `finish.json`.
+    #[arg(long, value_name = "FILE", requires = "finish")]
+    measured: Option<PathBuf>,
+    /// Measure the restoration and the subject's level on this window alone, and write
+    /// them as `finish.json` into the result's folder. Not what a whole render measures.
+    #[arg(long, requires = "finish")]
+    alone: bool,
+    /// Finish this array, in the order of `light-*.f32`, in place of a fold.
+    #[arg(long, value_name = "FILE", requires = "finish")]
+    light: Option<PathBuf>,
     /// The folder the result is written to.
     #[arg(long)]
     out: PathBuf,
@@ -693,11 +723,11 @@ const INHERITED: &str = "STREHL_CACHE_DIR";
 
 type Recipe = std::collections::BTreeMap<String, String>;
 
-/// Of the switches a window was filled under, those a fold of it takes.
-fn merge_switches(head: &Value) -> Recipe {
+/// Of the switches a window was filled under, those named in `of`.
+fn merge_switches(head: &Value, of: &[&str]) -> Recipe {
     let filled = head["switches"].as_object().into_iter().flatten();
     filled
-        .filter(|(n, _)| FOLDABLE.contains(&n.as_str()))
+        .filter(|(n, _)| of.contains(&n.as_str()))
         .map(|(n, v)| (n.clone(), v.as_str().unwrap_or_default().to_owned()))
         .collect()
 }
@@ -712,18 +742,31 @@ static RECIPE: Mutex<Option<Value>> = Mutex::new(None);
 pub(crate) unsafe fn set_recipe(args: &WindowArgs) -> Result<()> {
     let head = read_head(&args.kept)?;
     let mut recipe = Recipe::new();
+    let after: &[&str] = if args.finish { &finish::AFTER } else { &[] };
     if args.as_filled {
-        recipe = merge_switches(&head);
+        recipe = merge_switches(&head, &FOLDABLE);
+    }
+    // What acts after the merge stands as the render had it, unless it is set here.
+    if args.finish {
+        recipe.extend(merge_switches(&head, after));
+        if args.alone {
+            recipe.extend(merge_switches(&head, &finish::MEASURES));
+        }
     }
     for pair in &args.set {
         let (name, value) = pair
             .split_once('=')
             .with_context(|| format!("--set {pair:?} is not NAME=VALUE"))?;
+        let measures = args.alone && finish::MEASURES.contains(&name);
         ensure!(
-            FOLDABLE.contains(&name),
+            FOLDABLE.contains(&name) || after.contains(&name) || measures,
             "--set {name}: a kept window cannot be folded under it. {}\n  it takes: {}",
             why_not(name),
-            FOLDABLE.join(", ")
+            [&FOLDABLE, after].concat().join(", ")
+        );
+        ensure!(
+            args.light.is_none() || !FOLDABLE.contains(&name),
+            "--set {name}: --light brings the merged planes, so nothing is folded under it"
         );
         recipe.insert(name.to_owned(), value.to_owned());
     }
@@ -734,6 +777,9 @@ pub(crate) unsafe fn set_recipe(args: &WindowArgs) -> Result<()> {
             recipe.remove(strehl_core::pyramid::COARSE_EVIDENCE_FINEST_ENV);
         }
         recipe.insert(name.to_owned(), off.to_owned());
+    }
+    if args.finish && args.on == On::Processor {
+        recipe.insert(optical_restore::RESTORE_DEVICE_ENV.into(), "off".into());
     }
     let mut dropped = Vec::new();
     for (name, _) in strehl_switches() {
@@ -771,11 +817,15 @@ fn why_not(name: &str) -> &'static str {
         strehl_core::pyramid::WEIGHT_MATH_ENV => {
             "The platform's own arithmetic is a check of the fold, not a stage of it."
         }
+        n if finish::AFTER.contains(&n) => "It acts after the merge: add --finish.",
+        n if finish::MEASURES.contains(&n) => {
+            "It acts in the restoration's measurement: add --finish --alone."
+        }
         n if !n.starts_with("STREHL_") => "It is not a STREHL_* switch.",
         _ => {
             "It is unknown here, or acts before the merge (placing, decoding, the short \
-             exposures) or after it (the glint layer, the restoration, tone); render the whole \
-             picture for it."
+             exposures) or after it (tone; and, without --finish, the glint layer and the \
+             restoration); render the whole picture for it."
         }
     }
 }
@@ -903,8 +953,11 @@ struct Kept {
     thresholds: Vec<EnsembleThresholds>,
     /// The noise of the camera by colour, if the window's list or the caller has it.
     noise: Option<SiteNoise>,
-    /// The camera and ISO that the caller named for it (`--camera`).
+    /// The camera and ISO that the caller named for it (`--camera`), and its model.
     camera: Option<String>,
+    model: Option<NoiseModel>,
+    /// The fold also finishes its half-stacks (`--finish --alone`).
+    want_halves: bool,
 }
 
 /// The noise in a window's list, by colour.
@@ -914,7 +967,7 @@ fn noise_in(head: &Value) -> Option<SiteNoise> {
 }
 
 /// The engine's own model of `MODEL:ISO`, for a window with these levels.
-fn noise_of(camera: &str, head: &Value) -> Result<SiteNoise> {
+fn noise_of(camera: &str, head: &Value) -> Result<NoiseModel> {
     let of = |name: &str| head[name].as_f64().map(|v| v as f32);
     let (model, iso) = camera
         .rsplit_once(':')
@@ -928,7 +981,7 @@ fn noise_of(camera: &str, head: &Value) -> Result<SiteNoise> {
         model.provenance == strehl_core::noise::Provenance::Profile,
         "--camera {camera}: the engine has no noise profile of that camera"
     );
-    Ok(SiteNoise::of(&model))
+    Ok(model)
 }
 
 impl Kept {
@@ -996,6 +1049,8 @@ impl Kept {
             planes: int(&head["planes"]).with_context(short)?,
             noise: noise_in(head),
             camera: None,
+            model: None,
+            want_halves: false,
             frames,
             cfg,
             halves: head["halves"].as_bool().with_context(short)? && !one,
@@ -1126,15 +1181,26 @@ impl Kept {
         }
         let mut device = take_finish_device(&mut worker);
         let mut merge = merged.context("this window keeps no planes")?;
+        let mut halves = None;
         if let Some(mut odd) = merged_alt {
             match device.as_mut() {
                 Some(dev) => {
+                    let plans = self
+                        .want_halves
+                        .then(|| (merge.finish_plan(), odd.finish_plan()));
                     device_share_evidence(dev)?;
+                    if let Some((a, b)) = &plans {
+                        halves = Some([device_finish(dev, 0, a)?, device_finish(dev, 1, b)?]);
+                    }
                     device_absorb(dev)?;
                     merge.absorb_device_finish(&odd);
                 }
                 None => {
                     merge.share_relative_evidence(&mut odd);
+                    if self.want_halves {
+                        let mut ws = Workspace::new(merge.sizes());
+                        halves = Some([merge.finish(&mut ws), odd.finish(&mut ws)]);
+                    }
                     merge.absorb(&odd);
                 }
             }
@@ -1180,6 +1246,7 @@ impl Kept {
             sizes,
             watch,
             mended,
+            halves,
             seconds,
             reading,
         })
@@ -1262,6 +1329,8 @@ struct Folded {
     sizes: Vec<LevelSize>,
     watch: Option<Box<Watch>>,
     mended: Option<Mended>,
+    /// The two half-stacks, finished by themselves, when they are wanted.
+    halves: Option<[Vec<Vec<f32>>; 2]>,
     /// The fold with its reading, and the reading alone.
     seconds: f64,
     reading: f64,
@@ -1383,17 +1452,44 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         "--winner is written on the processor: use --on processor or --on both"
     );
     let mut kept = Kept::open(&args.kept, &head, args.leave_out)?;
+    let finish = match args.finish {
+        true => Some(finish::Asked::read(args, &head)?),
+        false => None,
+    };
     let pits = pits_default().then(|| args.pits_check.unwrap_or(Pits::AsAsked));
+    let one_exposure = strehl_core::pyramid::one_exposure_default();
+    if let Some(camera) = args
+        .camera
+        .as_ref()
+        .filter(|_| pits.is_some() || one_exposure || args.finish)
+    {
+        ensure!(
+            kept.noise.is_none(),
+            "--camera: this window names its camera's noise itself"
+        );
+        let model = noise_of(camera, &head)?;
+        kept.noise = Some(SiteNoise::of(&model));
+        kept.model = Some(model);
+        kept.camera = Some(camera.clone());
+    }
+    let edge = head["switches"][crate::highlight_fusion::edge::EDGE_ENV].as_str();
+    if let Some(said) = one_exposure::without_the_rule(edge, one_exposure || args.light.is_some()) {
+        eprintln!("{said}");
+    }
+    if one_exposure {
+        let noise = kept.noise.with_context(|| {
+            format!(
+                "{}=on is not possible here: an older build filled this window, and its list does \
+                 not hold the noise of its camera. Name the camera and its ISO, as in --camera \
+                 ILCE-7CR:100",
+                strehl_core::pyramid::ONE_EXPOSURE_ENV
+            )
+        })?;
+        kept.cfg.one_exposure = Some(strehl_core::pyramid::OneExposure::of(&noise));
+    }
+    kept.want_halves = finish.as_ref().is_some_and(finish::Asked::alone);
     if pits.is_some() {
         pits_preflight(args, kept.cfg, kept.planes)?;
-        if let Some(camera) = &args.camera {
-            ensure!(
-                kept.noise.is_none(),
-                "--camera: this window names its camera's noise itself"
-            );
-            kept.noise = Some(noise_of(camera, &head)?);
-            kept.camera = Some(camera.clone());
-        }
         ensure!(
             kept.noise.is_some() || pits == Some(Pits::HandNoise),
             "{PITS_ENV}=two-reads is not possible here: an older build filled this window, and its \
@@ -1424,12 +1520,28 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         "frames": kept.frames.len(),
         "carried_thresholds": !kept.thresholds.is_empty(),
     });
+    let number = |name: &str| head[name].as_f64().map(|v| v as f32);
+    let levels = number("black").zip(number("white"));
+    let levels = levels.map(|(black, white)| Levels { black, white });
+    if let Some((file, asked)) = args.light.as_ref().zip(finish.as_ref()) {
+        let levels = levels.context("window.json lacks its levels")?;
+        let light = finish::light_of(file, &kept)?;
+        // Marked: nobody here knows how this light was made.
+        doc["handed_in"] = json!({"file": file, "sha256": sha256(&std::fs::read(file)?)});
+        doc["finished"] = kept.finish(asked, &light, None, levels, &args.out, "handed-in")?;
+        std::fs::write(args.out.join("fold.json"), serde_json::to_vec_pretty(&doc)?)?;
+        eprintln!(
+            "HANDED IN       : {} was finished, and nothing folded",
+            file.display()
+        );
+        return Ok(());
+    }
     let mut both = Vec::new();
     for (name, card) in [("card", true), ("processor", false)] {
         if args.on != On::Both && (args.on == On::Card) != card {
             continue;
         }
-        let folded = kept.fold(card, args.winner && !card, pits)?;
+        let mut folded = kept.fold(card, args.winner && !card, pits)?;
         eprintln!(
             "folded          : {} planes on the {name} in {:.1} s, {:.1} s of it reading",
             kept.frames.len(),
@@ -1437,6 +1549,12 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
             folded.reading
         );
         doc[name] = folded.write(&args.out, name)?;
+        if let Some(asked) = &finish {
+            let levels = levels.context("window.json lacks its levels")?;
+            let halves = folded.halves.take();
+            doc[name]["finished"] =
+                kept.finish(asked, &folded.light, halves, levels, &args.out, name)?;
+        }
         doc["levels"] = folded
             .sizes
             .iter()

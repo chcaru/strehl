@@ -1,0 +1,30 @@
+scarab m1 acts on 0.521 of the sites, wholly on 0.369
+scarab m2 acts on 0.616 of the sites, wholly on 0.472
+scarab m3 acts on 0.597 of the sites, wholly on 0.491
+scarab    today          all 559 glints: area over own 0.91 2.54 4.57, over 1.5: 0.72 | top over today: least 1.00, middle 1.00, under 0.9: 0 [] | top over own plane, middle 0.39
+    A thirteen: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06] greatest 4.48 FAIL | at a third of the own plane's top: [0.26 0.   0.05 0.42 0.29 0.07 0.99 0.93 0.29 0.7  0.93 0.11 0.19]
+scarab    m1             all 559 glints: area over own 0.88 1.04 1.25, over 1.5: 0.03 | top over today: least 0.92, middle 2.49, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.08 1.3  1.06 1.03 1.04 1.29 1.02 1.33 0.87 0.85 1.03] greatest 1.33 PASS | at a third of the own plane's top: [1.04 1.15 1.08 1.32 1.11 1.07 1.04 1.17 1.02 1.22 1.03 0.97 1.03]
+scarab    m2             all 559 glints: area over own 0.88 1.03 1.25, over 1.5: 0.03 | top over today: least 0.92, middle 2.49, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.08 1.3  1.06 1.03 1.04 1.29 1.02 1.33 0.87 0.85 1.03] greatest 1.33 PASS | at a third of the own plane's top: [1.04 1.15 1.08 1.32 1.11 1.07 1.04 1.17 1.02 1.22 1.03 0.97 1.03]
+scarab    m3             all 559 glints: area over own 0.88 1.03 1.25, over 1.5: 0.03 | top over today: least 0.92, middle 2.49, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.08 1.3  1.06 1.03 1.04 1.29 1.02 1.33 0.87 0.85 1.03] greatest 1.33 PASS | at a third of the own plane's top: [1.04 1.15 1.08 1.32 1.11 1.07 1.04 1.17 1.02 1.22 1.03 0.97 1.03]
+scarab 559 glints; the plane beside its own: 2 edges
+  today        92 straight edges; by place on the 8 px grid [ 8 17  7 15  7 16  5 17]
+  m1           33 straight edges; by place on the 8 px grid [2 6 3 3 6 3 3 7]
+  m2           33 straight edges; by place on the 8 px grid [2 6 4 4 5 3 3 6]
+  m3           35 straight edges; by place on the 8 px grid [2 7 4 4 5 4 3 6]
+  today                  carried by 433 of 672 glints (64 %); over 4 % of the light in 10.30 % of the halo px, 99 % 0.105
+  m1                     carried by 474 of 672 glints (71 %); over 4 % of the light in 8.95 % of the halo px, 99 % 0.088
+      new: 2.82 % of the halo px, on 221 of 672 glints
+  m2                     carried by 473 of 672 glints (70 %); over 4 % of the light in 8.88 % of the halo px, 99 % 0.088
+      new: 2.80 % of the halo px, on 218 of 672 glints
+  m3                     carried by 473 of 672 glints (70 %); over 4 % of the light in 8.88 % of the halo px, 99 % 0.088
+      new: 2.80 % of the halo px, on 218 of 672 glints
+scarab    where m1 acts            753138 px (0.447 of the window) | sum under all planes: today 0.363, m1 0.055, m2 0.016, m3 0.016 | as stillout counts it, over all px there: today 0.353, m1 0.053, m2 0.016, m3 0.016 | written by the clamp: today 0.501, m1 0.185, m2 0.111, m3 0.109, round 4 0.311
+scarab    where m2 acts            958757 px (0.569 of the window) | sum under all planes: today 0.388, m1 0.138, m2 0.038, m3 0.037 | as stillout counts it, over all px there: today 0.370, m1 0.132, m2 0.036, m3 0.035 | written by the clamp: today 0.528, m1 0.276, m2 0.157, m3 0.152, round 4 0.302
+scarab    where m3 acts            955567 px (0.567 of the window) | sum under all planes: today 0.386, m1 0.136, m2 0.036, m3 0.035 | as stillout counts it, over all px there: today 0.369, m1 0.130, m2 0.035, m3 0.033 | written by the clamp: today 0.526, m1 0.273, m2 0.155, m3 0.149, round 4 0.302
+scarab    where round 4 acts       807595 px (0.479 of the window) | sum under all planes: today 0.490, m1 0.204, m2 0.081, m3 0.080 | as stillout counts it, over all px there: today 0.460, m1 0.192, m2 0.076, m3 0.075 | written by the clamp: today 0.639, m1 0.362, m2 0.223, m3 0.217, round 4 0.321
+scarab    the window              1307522 px (0.776 of the window) | sum under all planes: today 0.311, m1 0.128, m2 0.051, m3 0.051 | as stillout counts it, over all px there: today 0.241, m1 0.099, m2 0.040, m3 0.040 | written by the clamp: today 0.450, m1 0.265, m2 0.176, m3 0.172, round 4 0.256
+scarab    3950,3940                   576 px (0.000 of the window) | sum under all planes: today 0.833, m1 0.194, m2 0.000, m3 0.000 | as stillout counts it, over all px there: today nan, m1 nan, m2 nan, m3 nan | written by the clamp: today 0.939, m1 0.384, m2 0.043, m3 0.043, round 4 0.913
+scarab    4500,4720                   556 px (0.000 of the window) | sum under all planes: today 0.442, m1 0.106, m2 0.108, m3 0.108 | as stillout counts it, over all px there: today 0.420, m1 0.101, m2 0.102, m3 0.102 | written by the clamp: today 0.462, m1 0.192, m2 0.196, m3 0.196, round 4 0.466

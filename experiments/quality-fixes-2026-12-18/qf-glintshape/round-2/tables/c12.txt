@@ -1,0 +1,259 @@
+=== scarab
+scarab    where p4 acts            807662 px (0.479 of the window) | sum under all planes: today 0.490, p4 0.133, P 0.010 | as stillout counts it, over all px there: today 0.460, p4 0.125, P 0.010 | written by the clamp: today 0.639, p4 0.321, P 0.077, round 4 0.321
+scarab    where P acts            1030488 px (0.612 of the window) | sum under all planes: today 0.394, p4 0.118, P 0.009 | as stillout counts it, over all px there: today 0.370, p4 0.111, P 0.008 | written by the clamp: today 0.539, p4 0.294, P 0.070, round 4 0.294
+scarab    where round 4 acts       807595 px (0.479 of the window) | sum under all planes: today 0.490, p4 0.133, P 0.010 | as stillout counts it, over all px there: today 0.460, p4 0.125, P 0.010 | written by the clamp: today 0.639, p4 0.321, P 0.077, round 4 0.321
+scarab    the window              1307522 px (0.776 of the window) | sum under all planes: today 0.311, p4 0.093, P 0.007 | as stillout counts it, over all px there: today 0.241, p4 0.072, P 0.006 | written by the clamp: today 0.450, p4 0.256, P 0.077, round 4 0.256
+scarab    3950,3940                   576 px (0.000 of the window) | sum under all planes: today 0.833, p4 0.528, P 0.000 | as stillout counts it, over all px there: today nan, p4 nan, P nan | written by the clamp: today 0.939, p4 0.915, P 0.007, round 4 0.913
+scarab    4500,4720                   556 px (0.000 of the window) | sum under all planes: today 0.442, p4 0.410, P 0.067 | as stillout counts it, over all px there: today 0.420, p4 0.389, P 0.062 | written by the clamp: today 0.462, p4 0.466, P 0.142, round 4 0.466
+scarab 478 thin lines, held by today 199
+  today      of the sharp plane 5 25 50 75 95 %: [-0.41  0.    0.4   0.72  0.94] | of today: [1. 1. 1.] | under .9 0.0 %, under .7 0.0 % (0), under half 0 | lost today, held now 0 of 279
+  round 4    of the sharp plane 5 25 50 75 95 %: [-0.33  0.04  0.49  0.8   0.95] | of today: [0.95 0.99 1.01] | under .9 2.5 %, under .7 0.0 % (0), under half 0 | lost today, held now 41 of 279
+  p4         of the sharp plane 5 25 50 75 95 %: [-0.33  0.04  0.49  0.8   0.95] | of today: [0.95 0.99 1.01] | under .9 2.5 %, under .7 0.0 % (0), under half 0 | lost today, held now 41 of 279
+  P          of the sharp plane 5 25 50 75 95 %: [-0.27  0.05  0.85  0.94  1.02] | of today: [0.81 1.01 1.11] | under .9 7.0 %, under .7 1.5 % (3), under half 0 | lost today, held now 124 of 279
+  T          of the sharp plane 5 25 50 75 95 %: [-0.35  0.01  0.71  0.9   0.98] | of today: [0.9  1.   1.01] | under .9 5.5 %, under .7 2.0 % (4), under half 1 | lost today, held now 99 of 279
+  R          of the sharp plane 5 25 50 75 95 %: [-0.34  0.05  0.86  0.92  0.98] | of today: [0.86 0.99 1.08] | under .9 8.0 %, under .7 2.0 % (4), under half 0 | lost today, held now 124 of 279
+  PL         of the sharp plane 5 25 50 75 95 %: [-0.28  0.05  0.87  0.93  0.99] | of today: [0.79 1.01 1.11] | under .9 8.0 %, under .7 2.0 % (4), under half 0 | lost today, held now 126 of 279
+    p4 worst: 3964,5620 plane 135 dark 53 px, 246 DN | today 0.64, round 4 0.49, p4 0.49
+    p4 worst: 3633,5326 plane 138 dark 118 px, 207 DN | today 0.64, round 4 0.51, p4 0.51
+    p4 worst: 3742,5364 plane 135 dark 130 px, 358 DN | today 0.50, round 4 0.41, p4 0.41
+    p4 worst: 3751,4007 plane 137 dark 48 px, 2021 DN | today 0.59, round 4 0.51, p4 0.51
+    p4 worst: 4513,4169 plane 122 bright 24 px, 1094 DN | today 0.99, round 4 0.89, p4 0.89
+    p4 worst: 3903,5706 plane 133 dark 26 px, 1944 DN | today 0.72, round 4 0.66, p4 0.66
+    p4 worst: 3805,5483 plane 139 dark 33 px, 2128 DN | today 0.94, round 4 0.87, p4 0.87
+    p4 worst: 5110,5246 plane 130 bright 28 px, 1026 DN | today 0.93, round 4 0.87, p4 0.87
+    P worst: 4164,4596 plane 146 dark 19 px, 1510 DN | today 0.90, round 4 0.90, P 0.54
+    P worst: 3841,4683 plane 146 dark 43 px, 1052 DN | today 0.93, round 4 0.92, P 0.57
+    P worst: 4211,4634 plane 148 dark 17 px, 1761 DN | today 0.83, round 4 0.80, P 0.54
+    P worst: 3753,4367 plane 145 bright 26 px, 906 DN | today 0.92, round 4 0.89, P 0.68
+    P worst: 3633,5326 plane 138 dark 118 px, 207 DN | today 0.64, round 4 0.51, P 0.48
+    P worst: 3780,4190 plane 126 dark 32 px, 343 DN | today 0.72, round 4 0.71, P 0.54
+    P worst: 4472,5355 plane 123 bright 24 px, 668 DN | today 0.92, round 4 0.93, P 0.70
+    P worst: 3903,5706 plane 133 dark 26 px, 1944 DN | today 0.72, round 4 0.66, P 0.55
+    T worst: 3911,4843 plane 132 dark 58 px, 1060 DN | today 0.54, round 4 0.51, T 0.21
+    T worst: 4164,4596 plane 146 dark 19 px, 1510 DN | today 0.90, round 4 0.90, T 0.54
+    T worst: 3744,5266 plane 138 dark 123 px, 177 DN | today 0.59, round 4 0.61, T 0.38
+    T worst: 4211,4634 plane 148 dark 17 px, 1761 DN | today 0.83, round 4 0.80, T 0.54
+    T worst: 3655,4117 plane 139 dark 32 px, 2104 DN | today 0.82, round 4 0.80, T 0.61
+    T worst: 3751,4007 plane 137 dark 48 px, 2021 DN | today 0.59, round 4 0.51, T 0.48
+    T worst: 3903,5706 plane 133 dark 26 px, 1944 DN | today 0.72, round 4 0.66, T 0.62
+    T worst: 3780,4190 plane 126 dark 32 px, 343 DN | today 0.72, round 4 0.71, T 0.62
+    R worst: 4164,4596 plane 146 dark 19 px, 1510 DN | today 0.90, round 4 0.90, R 0.58
+    R worst: 4211,4634 plane 148 dark 17 px, 1761 DN | today 0.83, round 4 0.80, R 0.55
+    R worst: 3751,4007 plane 137 dark 48 px, 2021 DN | today 0.59, round 4 0.51, R 0.40
+    R worst: 3655,4117 plane 139 dark 32 px, 2104 DN | today 0.82, round 4 0.80, R 0.57
+    R worst: 3911,4843 plane 132 dark 58 px, 1060 DN | today 0.54, round 4 0.51, R 0.41
+    R worst: 3903,5706 plane 133 dark 26 px, 1944 DN | today 0.72, round 4 0.66, R 0.56
+    R worst: 3744,5266 plane 138 dark 123 px, 177 DN | today 0.59, round 4 0.61, R 0.47
+    R worst: 3964,5620 plane 135 dark 53 px, 246 DN | today 0.64, round 4 0.49, R 0.52
+    PL worst: 4164,4596 plane 146 dark 19 px, 1510 DN | today 0.90, round 4 0.90, PL 0.58
+    PL worst: 3841,4683 plane 146 dark 43 px, 1052 DN | today 0.93, round 4 0.92, PL 0.61
+    PL worst: 4211,4634 plane 148 dark 17 px, 1761 DN | today 0.83, round 4 0.80, PL 0.55
+    PL worst: 3655,4117 plane 139 dark 32 px, 2104 DN | today 0.82, round 4 0.80, PL 0.57
+    PL worst: 3753,4367 plane 145 bright 26 px, 906 DN | today 0.92, round 4 0.89, PL 0.69
+    PL worst: 3911,4843 plane 132 dark 58 px, 1060 DN | today 0.54, round 4 0.51, PL 0.41
+    PL worst: 3903,5706 plane 133 dark 26 px, 1944 DN | today 0.72, round 4 0.66, PL 0.55
+    PL worst: 3633,5326 plane 138 dark 118 px, 207 DN | today 0.64, round 4 0.51, PL 0.50
+== evaluate
+today: 1315 blocks judged, 229 fail, 196 flat; foreign light 0.542 0.631 %; ground 348 px; 871 cells of 48
+v-p4       flat blocks mended 0.59, blocks that pass today and now fail 6 (0.55 %) | ground worst ring 0.012 DN | foreign 0.402 0.493 % | kept grain over 0.1: up 279 down 4 | changed by over 0.5 DN 52.3 %, over 5 DN 30.6 %
+v-P        flat blocks mended 0.84, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.023 DN | foreign 0.264 0.344 % | kept grain over 0.1: up 456 down 9 | changed by over 0.5 DN 64.1 %, over 5 DN 42.3 %
+v-PL       flat blocks mended 0.83, blocks that pass today and now fail 14 (1.29 %) | ground worst ring 0.023 DN | foreign 0.256 0.336 % | kept grain over 0.1: up 463 down 8 | changed by over 0.5 DN 64.1 %, over 5 DN 42.2 %
+v-T        flat blocks mended 0.47, blocks that pass today and now fail 18 (1.66 %) | ground worst ring 0.000 DN | foreign 0.289 0.340 % | kept grain over 0.1: up 332 down 5 | changed by over 0.5 DN 12.8 %, over 5 DN 10.2 %
+v-R        flat blocks mended 0.83, blocks that pass today and now fail 12 (1.10 %) | ground worst ring 0.012 DN | foreign 0.214 0.255 % | kept grain over 0.1: up 439 down 10 | changed by over 0.5 DN 64.4 %, over 5 DN 39.7 %
+== ground
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== clumps
+scarab cells of clumps 1151
+  today    foreign 0.542 %, confirmed 0.107 %
+  p4       foreign 0.402 %, confirmed 0.051 % | new px 6117, of them confirmed 867 (0.14); there over the sharp plane at the median: today 0.92, now 1.41; the not confirmed: today 0.56, now 0.99 | px confirmed today and gone now 2745
+  P        foreign 0.264 %, confirmed 0.022 % | new px 5572, of them confirmed 500 (0.09); there over the sharp plane at the median: today 0.88, now 1.64; the not confirmed: today 0.25, now 0.47 | px confirmed today and gone now 3353
+  PL       foreign 0.256 %, confirmed 0.021 % | new px 5349, of them confirmed 464 (0.09); there over the sharp plane at the median: today 0.89, now 1.66; the not confirmed: today 0.27, now 0.46 | px confirmed today and gone now 3353
+  T        foreign 0.289 %, confirmed 0.046 % | new px 14, of them confirmed 0 (0.00); there over the sharp plane at the median: today 0.00, now 0.00; the not confirmed: today 0.72, now 0.81 | px confirmed today and gone now 2050
+  R        foreign 0.214 %, confirmed 0.027 % | new px 3323, of them confirmed 420 (0.13); there over the sharp plane at the median: today 0.91, now 1.51; the not confirmed: today 0.54, now 0.99 | px confirmed today and gone now 3107
+== straight
+scarab today   straight edges that the sharp plane has not: 665, longest [((3957, 4198), 'column', 36), ((4354, 4341), 'row', 33), ((4395, 4866), 'column', 31), ((4527, 4401), 'row', 29), ((4225, 4718), 'row', 29), ((3719, 4879), 'column', 29)]
+scarab p4      straight edges that the sharp plane has not: 557, longest [((3963, 4525), 'row', 30), ((3974, 4063), 'row', 29), ((4300, 4855), 'row', 29), ((4099, 4863), 'row', 28), ((3730, 5195), 'row', 28), ((3684, 5700), 'column', 28)]
+scarab P       straight edges that the sharp plane has not: 545, longest [((3737, 3992), 'column', 30), ((3684, 5698), 'column', 30), ((4171, 5218), 'column', 29), ((4384, 4117), 'row', 28), ((3717, 5183), 'column', 27), ((4382, 5436), 'column', 27)]
+scarab PL      straight edges that the sharp plane has not: 596, longest [((4383, 4117), 'row', 29), ((4171, 5218), 'column', 29), ((4143, 4124), 'row', 28), ((3992, 4077), 'row', 27), ((4382, 5436), 'column', 27), ((3906, 5155), 'row', 26)]
+scarab T       straight edges that the sharp plane has not: 556, longest [((3668, 4922), 'column', 27), ((4382, 5436), 'column', 27), ((4386, 4117), 'row', 26), ((3906, 5155), 'row', 26), ((4069, 5099), 'column', 26), ((3996, 5736), 'column', 26)]
+scarab R       straight edges that the sharp plane has not: 620, longest [((4142, 4124), 'row', 29), ((4385, 4117), 'row', 28), ((4384, 4110), 'column', 27), ((5053, 5123), 'column', 27), ((3906, 5155), 'row', 26), ((3718, 4160), 'column', 26)]
+== rims
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== thin things
+340 thin things, today holds 269
+   p4       of those: under 0.9 of today 0.007 (2), under half 0; least 0.85 | of the 71 that today lacks, now held 30
+   P        of those: under 0.9 of today 0.097 (26), under half 1; least 0.16 | of the 71 that today lacks, now held 31
+   PL       of those: under 0.9 of today 0.100 (27), under half 1; least 0.20 | of the 71 that today lacks, now held 31
+   T        of those: under 0.9 of today 0.007 (2), under half 0; least 0.80 | of the 71 that today lacks, now held 1
+   R        of those: under 0.9 of today 0.048 (13), under half 1; least 0.33 | of the 71 that today lacks, now held 31
+== ring12
+scarab ground under 12 DN: 321404 px
+  v-p4     worst colour by ring [ 0.001 -0.001 -0.002 -0.002 -0.001 -0.001] worst 0.002 PASS | red [-0. -0. -0. -0.] green [-0. -0. -0. -0.] blue [ 0. -0. -0. -0.]
+  v-P      worst colour by ring [ 0.072  0.027  0.016  0.011  0.004 -0.005] worst 0.072 PASS | red [0.01 0.   0.   0.  ] green [0. 0. 0. 0.] blue [0.07 0.03 0.02 0.01]
+  v-PL     worst colour by ring [ 0.072  0.027  0.016  0.011  0.004 -0.005] worst 0.072 PASS | red [0.01 0.   0.   0.  ] green [0. 0. 0. 0.] blue [0.07 0.03 0.02 0.01]
+== rims
+scarab rims of glints: 435371 px
+  my-rule   torn px 4.946 % of the rims, 21533
+  v-p4      torn px 3.930 % of the rims, 17110
+  v-P       torn px 5.457 % of the rims, 23760
+  v-PL      torn px 6.196 % of the rims, 26975
+scarab seed 0
+scarab seed 1
+  in cores                                    9211 sites | N1 planes that count, middle and 10 %: today 2.18 1.09, form 2.13 2.13 | N2 noise over today: middle 1.006, 1 in 20 1.450; over one plane's own: middle 0.561
+  acts, outside cores                       408997 sites | N1 planes that count, middle and 10 %: today 3.78 2.18, form 3.56 2.36 | N2 noise over today: middle 0.796, 1 in 20 1.185; over one plane's own: middle 0.474
+  and the darkest tenth there                40900 sites | N1 planes that count, middle and 10 %: today 3.94 2.66, form 4.46 3.71 | N2 noise over today: middle 0.561, 1 in 20 0.882; over one plane's own: middle 0.418
+  and light near noise (under 30 spreads)   250049 sites | N1 planes that count, middle and 10 %: today 3.97 2.76, form 3.86 2.86 | N2 noise over today: middle 0.751, 1 in 20 1.110; over one plane's own: middle 0.453
+=== beetle
+beetle    where p4 acts            477925 px (0.120 of the window) | sum under all planes: today 0.379, p4 0.069, P 0.009 | as stillout counts it, over all px there: today 0.231, p4 0.042, P 0.005 | written by the clamp: today 0.565, p4 0.290, P 0.123, round 4 0.290
+beetle    where P acts            1040834 px (0.262 of the window) | sum under all planes: today 0.179, p4 0.036, P 0.004 | as stillout counts it, over all px there: today 0.113, p4 0.023, P 0.003 | written by the clamp: today 0.333, p4 0.207, P 0.071, round 4 0.207
+beetle    where round 4 acts       477945 px (0.120 of the window) | sum under all planes: today 0.379, p4 0.069, P 0.009 | as stillout counts it, over all px there: today 0.231, p4 0.042, P 0.005 | written by the clamp: today 0.565, p4 0.290, P 0.123, round 4 0.290
+beetle    the window              1646020 px (0.415 of the window) | sum under all planes: today 0.113, p4 0.023, P 0.003 | as stillout counts it, over all px there: today 0.047, p4 0.009, P 0.001 | written by the clamp: today 0.250, p4 0.171, P 0.080, round 4 0.171
+beetle 698 thin lines, held by today 365
+  today      of the sharp plane 5 25 50 75 95 %: [-0.15  0.07  0.53  0.81  0.98] | of today: [1. 1. 1.] | under .9 0.0 %, under .7 0.0 % (0), under half 0 | lost today, held now 0 of 333
+  round 4    of the sharp plane 5 25 50 75 95 %: [-0.15  0.08  0.68  0.89  1.  ] | of today: [0.97 1.   1.05] | under .9 1.1 %, under .7 0.3 % (1), under half 0 | lost today, held now 45 of 333
+  p4         of the sharp plane 5 25 50 75 95 %: [-0.15  0.08  0.68  0.89  1.  ] | of today: [0.97 1.   1.05] | under .9 1.1 %, under .7 0.3 % (1), under half 0 | lost today, held now 45 of 333
+  P          of the sharp plane 5 25 50 75 95 %: [-0.19  0.1   0.82  0.93  1.02] | of today: [0.93 1.02 1.13] | under .9 3.3 %, under .7 0.3 % (1), under half 0 | lost today, held now 48 of 333
+  T          of the sharp plane 5 25 50 75 95 %: [-0.15  0.08  0.65  0.9   1.02] | of today: [0.98 1.   1.  ] | under .9 0.8 %, under .7 0.0 % (0), under half 0 | lost today, held now 36 of 333
+  R          of the sharp plane 5 25 50 75 95 %: [-0.17  0.09  0.74  0.93  1.02] | of today: [0.93 1.01 1.08] | under .9 2.7 %, under .7 0.3 % (1), under half 0 | lost today, held now 48 of 333
+  PL         of the sharp plane 5 25 50 75 95 %: [-0.19  0.09  0.8   0.93  1.02] | of today: [0.92 1.01 1.13] | under .9 3.3 %, under .7 0.3 % (1), under half 0 | lost today, held now 50 of 333
+    p4 worst: 4961,5096 plane 95 dark 27 px, 509 DN | today 0.86, round 4 0.59, p4 0.59
+    p4 worst: 5000,5061 plane 101 bright 25 px, 1584 DN | today 0.66, round 4 0.49, p4 0.49
+    p4 worst: 4233,2831 plane 84 dark 21 px, 314 DN | today 0.67, round 4 0.51, p4 0.51
+    p4 worst: 4633,4684 plane 106 dark 64 px, 731 DN | today 1.02, round 4 0.92, p4 0.92
+    p4 worst: 3361,4955 plane 114 dark 41 px, 340 DN | today 1.02, round 4 0.92, p4 0.92
+    p4 worst: 5068,3608 plane 81 bright 21 px, 1273 DN | today 0.97, round 4 0.89, p4 0.89
+    p4 worst: 4414,4692 plane 109 dark 21 px, 1735 DN | today 0.88, round 4 0.81, p4 0.81
+    p4 worst: 3963,2717 plane 91 dark 41 px, 1427 DN | today 0.95, round 4 0.89, p4 0.89
+    P worst: 4233,2831 plane 84 dark 21 px, 314 DN | today 0.67, round 4 0.51, P 0.44
+    P worst: 4359,4077 plane 103 dark 78 px, 997 DN | today 0.89, round 4 1.02, P 0.63
+    P worst: 4919,2953 plane 75 dark 32 px, 225 DN | today 0.79, round 4 0.97, P 0.61
+    P worst: 5068,3608 plane 81 bright 21 px, 1273 DN | today 0.97, round 4 0.89, P 0.76
+    P worst: 4261,4056 plane 104 dark 98 px, 445 DN | today 0.88, round 4 0.93, P 0.69
+    P worst: 4961,5096 plane 95 dark 27 px, 509 DN | today 0.86, round 4 0.59, P 0.70
+    P worst: 4633,4684 plane 106 dark 64 px, 731 DN | today 1.02, round 4 0.92, P 0.85
+    P worst: 4676,4820 plane 107 dark 49 px, 999 DN | today 1.17, round 4 1.18, P 0.97
+    T worst: 4233,2831 plane 84 dark 21 px, 314 DN | today 0.67, round 4 0.51, T 0.51
+    T worst: 5592,4836 plane 89 dark 127 px, 524 DN | today 1.01, round 4 1.01, T 0.82
+    T worst: 5000,5061 plane 101 bright 25 px, 1584 DN | today 0.66, round 4 0.49, T 0.58
+    T worst: 3897,3580 plane 100 dark 107 px, 1101 DN | today 0.94, round 4 1.10, T 0.86
+    T worst: 3240,2854 plane 97 dark 52 px, 2271 DN | today 0.80, round 4 0.83, T 0.74
+    T worst: 4496,3933 plane 98 dark 46 px, 422 DN | today 1.04, round 4 1.01, T 0.97
+    T worst: 5438,3850 plane 77 dark 25 px, 349 DN | today 0.85, round 4 0.95, T 0.80
+    T worst: 3759,4049 plane 108 dark 83 px, 505 DN | today 0.99, round 4 0.99, T 0.94
+    R worst: 4961,5096 plane 95 dark 27 px, 509 DN | today 0.86, round 4 0.59, R 0.59
+    R worst: 4233,2831 plane 84 dark 21 px, 314 DN | today 0.67, round 4 0.51, R 0.48
+    R worst: 5000,5061 plane 101 bright 25 px, 1584 DN | today 0.66, round 4 0.49, R 0.48
+    R worst: 5592,4836 plane 89 dark 127 px, 524 DN | today 1.01, round 4 1.01, R 0.81
+    R worst: 3998,3914 plane 104 dark 41 px, 619 DN | today 0.92, round 4 0.91, R 0.80
+    R worst: 4633,4684 plane 106 dark 64 px, 731 DN | today 1.02, round 4 0.92, R 0.90
+    R worst: 4002,3909 plane 104 bright 30 px, 1931 DN | today 0.90, round 4 0.92, R 0.80
+    R worst: 4489,4578 plane 106 bright 33 px, 785 DN | today 0.87, round 4 0.86, R 0.77
+    PL worst: 4233,2831 plane 84 dark 21 px, 314 DN | today 0.67, round 4 0.51, PL 0.46
+    PL worst: 4359,4077 plane 103 dark 78 px, 997 DN | today 0.89, round 4 1.02, PL 0.63
+    PL worst: 5068,3608 plane 81 bright 21 px, 1273 DN | today 0.97, round 4 0.89, PL 0.76
+    PL worst: 4261,4056 plane 104 dark 98 px, 445 DN | today 0.88, round 4 0.93, PL 0.69
+    PL worst: 4919,2953 plane 75 dark 32 px, 225 DN | today 0.79, round 4 0.97, PL 0.63
+    PL worst: 4961,5096 plane 95 dark 27 px, 509 DN | today 0.86, round 4 0.59, PL 0.70
+    PL worst: 5000,5061 plane 101 bright 25 px, 1584 DN | today 0.66, round 4 0.49, PL 0.54
+    PL worst: 4676,4820 plane 107 dark 49 px, 999 DN | today 1.17, round 4 1.18, PL 0.97
+== evaluate
+today: 4558 blocks judged, 296 fail, 228 flat; foreign light 2.224 2.071 %; ground 262622 px; 2095 cells of 48
+v-p4       P1 0.99 0.99 P2 0.94 0.98 | flat blocks mended 0.81, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.004 DN | foreign 2.207 2.053 % | kept grain over 0.1: up 172 down 2 | changed by over 0.5 DN 43.3 %, over 5 DN 11.3 %
+v-P        P1 1.00 0.99 P2 0.83 0.99 | flat blocks mended 0.82, blocks that pass today and now fail 2 (0.05 %) | ground worst ring 0.010 DN | foreign 2.120 1.951 % | kept grain over 0.1: up 148 down 3 | changed by over 0.5 DN 53.2 %, over 5 DN 16.9 %
+v-PL       P1 1.00 0.99 P2 0.83 0.99 | flat blocks mended 0.81, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.010 DN | foreign 2.118 1.948 % | kept grain over 0.1: up 160 down 3 | changed by over 0.5 DN 53.1 %, over 5 DN 16.6 %
+v-T        P1 0.41 0.68 P2 0.24 0.60 | flat blocks mended 0.07, blocks that pass today and now fail 3 (0.07 %) | ground worst ring 0.000 DN | foreign 2.221 2.067 % | kept grain over 0.1: up 31 down 0 | changed by over 0.5 DN 6.1 %, over 5 DN 2.9 %
+v-R        P1 0.98 0.99 P2 0.93 1.00 | flat blocks mended 0.82, blocks that pass today and now fail 4 (0.09 %) | ground worst ring 0.204 DN | foreign 2.132 1.978 % | kept grain over 0.1: up 186 down 7 | changed by over 0.5 DN 53.3 %, over 5 DN 15.0 %
+== ground
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== clumps
+beetle cells of clumps 1252
+  today    foreign 2.224 %, confirmed 1.990 %
+  p4       foreign 2.207 %, confirmed 1.963 % | new px 2327, of them confirmed 513 (0.22); there over the sharp plane at the median: today 0.99, now 1.53; the not confirmed: today 0.55, now 0.95 | px confirmed today and gone now 2176
+  P        foreign 2.120 %, confirmed 1.883 % | new px 3422, of them confirmed 896 (0.26); there over the sharp plane at the median: today 0.87, now 1.54; the not confirmed: today 0.46, now 0.93 | px confirmed today and gone now 7494
+  PL       foreign 2.118 %, confirmed 1.883 % | new px 3413, of them confirmed 893 (0.26); there over the sharp plane at the median: today 0.87, now 1.54; the not confirmed: today 0.46, now 0.92 | px confirmed today and gone now 7538
+  T        foreign 2.221 %, confirmed 1.988 % | new px 6, of them confirmed 0 (0.00); there over the sharp plane at the median: today 0.00, now 0.00; the not confirmed: today 0.73, now 0.98 | px confirmed today and gone now 89
+  R        foreign 2.132 %, confirmed 1.905 % | new px 2538, of them confirmed 728 (0.29); there over the sharp plane at the median: today 0.89, now 1.70; the not confirmed: today 0.56, now 0.95 | px confirmed today and gone now 5956
+== straight
+beetle today   straight edges that the sharp plane has not: 1809, longest [((3675, 3917), 'column', 35), ((4525, 4898), 'column', 35), ((4345, 4079), 'row', 33), ((3560, 3556), 'column', 33), ((5100, 4005), 'row', 32), ((5406, 3853), 'column', 32)]
+beetle p4      straight edges that the sharp plane has not: 1811, longest [((4524, 4898), 'column', 36), ((3675, 3917), 'column', 35), ((5406, 3853), 'column', 32), ((5101, 4005), 'row', 31), ((3376, 4453), 'column', 31), ((4120, 4172), 'row', 29)]
+beetle P       straight edges that the sharp plane has not: 1678, longest [((4524, 4899), 'column', 37), ((3675, 3917), 'column', 35), ((4120, 4172), 'row', 29), ((4047, 4773), 'row', 29), ((4339, 3255), 'column', 29), ((3376, 4455), 'column', 29)]
+beetle PL      straight edges that the sharp plane has not: 1703, longest [((4524, 4899), 'column', 37), ((3675, 3917), 'column', 35), ((3361, 4978), 'column', 33), ((3376, 4454), 'column', 30), ((4120, 4172), 'row', 29), ((4339, 3255), 'column', 29)]
+beetle T       straight edges that the sharp plane has not: 1660, longest [((3675, 3917), 'column', 35), ((4525, 4898), 'column', 35), ((3560, 3555), 'column', 34), ((4345, 4079), 'row', 33), ((3361, 4978), 'column', 33), ((5100, 4005), 'row', 32)]
+beetle R       straight edges that the sharp plane has not: 1744, longest [((5479, 3369), 'column', 40), ((4524, 4898), 'column', 37), ((3675, 3917), 'column', 35), ((3361, 4978), 'column', 33), ((5406, 3853), 'column', 32), ((5101, 4005), 'row', 31)]
+== rims
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== thin things
+34 thin things, today holds 17
+   p4       of those: under 0.9 of today 0.000 (0), under half 0; least 0.95 | of the 17 that today lacks, now held 1
+   P        of those: under 0.9 of today 0.000 (0), under half 0; least 0.94 | of the 17 that today lacks, now held 1
+   PL       of those: under 0.9 of today 0.059 (1), under half 0; least 0.86 | of the 17 that today lacks, now held 1
+   T        of those: under 0.9 of today 0.059 (1), under half 0; least 0.87 | of the 17 that today lacks, now held 0
+   R        of those: under 0.9 of today 0.294 (5), under half 0; least 0.62 | of the 17 that today lacks, now held 1
+== pits
+P1 today 0.41/0.68 round 4 0.99/0.99 p4 0.99/0.99 P 1.00/0.99 PL 1.00/0.99 T 0.41/0.68 R 0.98/0.99 (strength/likeness)
+P2 today 0.24/0.60 round 4 0.94/0.98 p4 0.94/0.98 P 0.83/0.99 PL 0.83/0.99 T 0.24/0.60 R 0.93/1.00 (strength/likeness)
+== ring12
+beetle ground under 12 DN: 237115 px
+  v-p4     worst colour by ring [ 0.006  0.006 -0.002 -0.003 -0.004 -0.003] worst 0.006 PASS | red [ 0.01  0.   -0.   -0.  ] green [ 0.  0. -0. -0.] blue [ 0.    0.01 -0.   -0.  ]
+  v-P      worst colour by ring [ 0.05   0.014 -0.008 -0.006 -0.006 -0.007] worst 0.050 PASS | red [ 0.02 -0.   -0.01 -0.01] green [ 0.04 -0.01 -0.01 -0.01] blue [0.05 0.01 0.   0.  ]
+  v-PL     worst colour by ring [ 0.05   0.014 -0.008 -0.006 -0.006 -0.007] worst 0.050 PASS | red [ 0.02 -0.   -0.01 -0.01] green [ 0.04 -0.01 -0.01 -0.01] blue [0.05 0.01 0.   0.  ]
+== rims
+beetle rims of glints: 224777 px
+  my-rule   torn px 2.938 % of the rims, 6603
+  v-p4      torn px 2.297 % of the rims, 5164
+  v-P       torn px 1.667 % of the rims, 3746
+  v-PL      torn px 1.802 % of the rims, 4051
+beetle seed 0
+beetle seed 1
+  in cores                                    7440 sites | N1 planes that count, middle and 10 %: today 2.05 1.17, form 2.13 2.13 | N2 noise over today: middle 0.844, 1 in 20 1.127; over one plane's own: middle 0.587
+  acts, outside cores                       367711 sites | N1 planes that count, middle and 10 %: today 1.84 1.16, form 2.81 2.13 | N2 noise over today: middle 0.724, 1 in 20 0.910; over one plane's own: middle 0.544
+  and the darkest tenth there                36772 sites | N1 planes that count, middle and 10 %: today 1.93 1.16, form 3.73 3.61 | N2 noise over today: middle 0.629, 1 in 20 0.775; over one plane's own: middle 0.483
+  and light near noise (under 30 spreads)   246335 sites | N1 planes that count, middle and 10 %: today 1.84 1.18, form 3.27 2.13 | N2 noise over today: middle 0.695, 1 in 20 0.846; over one plane's own: middle 0.525
+=== dragonfly
+dragonfly where p4 acts            536522 px (0.162 of the window) | sum under all planes: today 0.458, p4 0.216, P 0.129 | as stillout counts it, over all px there: today 0.453, p4 0.213, P 0.127 | written by the clamp: today 0.627, p4 0.407, P 0.245, round 4 0.407
+dragonfly where P acts            1368847 px (0.414 of the window) | sum under all planes: today 0.198, p4 0.102, P 0.055 | as stillout counts it, over all px there: today 0.196, p4 0.100, P 0.054 | written by the clamp: today 0.355, p4 0.268, P 0.132, round 4 0.268
+dragonfly where round 4 acts       536590 px (0.162 of the window) | sum under all planes: today 0.458, p4 0.216, P 0.129 | as stillout counts it, over all px there: today 0.453, p4 0.213, P 0.127 | written by the clamp: today 0.627, p4 0.407, P 0.245, round 4 0.407
+dragonfly the window              3165197 px (0.958 of the window) | sum under all planes: today 0.096, p4 0.054, P 0.032 | as stillout counts it, over all px there: today 0.092, p4 0.052, P 0.031 | written by the clamp: today 0.239, p4 0.201, P 0.142, round 4 0.201
+== evaluate
+today: 9054 blocks judged, 238 fail, 206 flat; foreign light 0.960 1.044 %; ground 0 px; 1250 cells of 48
+v-p4       flat blocks mended 0.54, blocks that pass today and now fail 3 (0.03 %) | ground worst ring 0.000 DN | foreign 1.072 1.178 % | kept grain over 0.1: up 56 down 1 | changed by over 0.5 DN 57.2 %, over 5 DN 13.2 %
+v-P        flat blocks mended 0.68, blocks that pass today and now fail 6 (0.07 %) | ground worst ring 0.000 DN | foreign 0.961 1.057 % | kept grain over 0.1: up 90 down 17 | changed by over 0.5 DN 66.1 %, over 5 DN 21.9 %
+v-PL       flat blocks mended 0.68, blocks that pass today and now fail 6 (0.07 %) | ground worst ring 0.000 DN | foreign 0.944 1.039 % | kept grain over 0.1: up 97 down 15 | changed by over 0.5 DN 66.2 %, over 5 DN 21.9 %
+v-T        flat blocks mended 0.02, blocks that pass today and now fail 2 (0.02 %) | ground worst ring 0.000 DN | foreign 0.925 1.006 % | kept grain over 0.1: up 27 down 2 | changed by over 0.5 DN 5.7 %, over 5 DN 2.6 %
+v-R        flat blocks mended 0.58, blocks that pass today and now fail 6 (0.07 %) | ground worst ring 0.000 DN | foreign 0.968 1.062 % | kept grain over 0.1: up 84 down 15 | changed by over 0.5 DN 66.8 %, over 5 DN 18.9 %
+== ground
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== clumps
+dragonfly cells of clumps 1021
+  today    foreign 0.960 %, confirmed 0.277 %
+  p4       foreign 1.072 %, confirmed 0.321 % | new px 7009, of them confirmed 2386 (0.34); there over the sharp plane at the median: today 0.93, now 1.34; the not confirmed: today 0.64, now 1.00 | px confirmed today and gone now 975
+  P        foreign 0.961 %, confirmed 0.193 % | new px 10838, of them confirmed 2027 (0.19); there over the sharp plane at the median: today 0.92, now 1.32; the not confirmed: today 0.55, now 0.93 | px confirmed today and gone now 4848
+  PL       foreign 0.944 %, confirmed 0.191 % | new px 10436, of them confirmed 2007 (0.19); there over the sharp plane at the median: today 0.92, now 1.32; the not confirmed: today 0.56, now 0.94 | px confirmed today and gone now 4865
+  T        foreign 0.925 %, confirmed 0.266 % | new px 6, of them confirmed 0 (0.00); there over the sharp plane at the median: today 0.00, now 0.00; the not confirmed: today 0.90, now 0.95 | px confirmed today and gone now 361
+  R        foreign 0.968 %, confirmed 0.293 % | new px 6755, of them confirmed 2332 (0.35); there over the sharp plane at the median: today 0.93, now 1.34; the not confirmed: today 0.64, now 0.99 | px confirmed today and gone now 1851
+== straight
+dragonfly today   straight edges that the sharp plane has not: 528, longest [((2756, 3045), 'column', 36), ((2708, 3826), 'row', 35), ((2891, 2890), 'row', 32), ((2690, 4091), 'row', 31), ((2456, 2536), 'column', 31), ((2595, 4216), 'column', 31)]
+dragonfly p4      straight edges that the sharp plane has not: 532, longest [((2709, 3826), 'row', 34), ((2454, 2558), 'column', 32), ((2595, 4215), 'column', 32), ((2756, 3045), 'column', 30), ((2456, 2536), 'column', 29), ((2892, 2890), 'row', 28)]
+dragonfly P       straight edges that the sharp plane has not: 530, longest [((2454, 2556), 'column', 35), ((2709, 3826), 'row', 33), ((2595, 4215), 'column', 32), ((2456, 2536), 'column', 30), ((2892, 2890), 'row', 28), ((2430, 2855), 'column', 28)]
+dragonfly PL      straight edges that the sharp plane has not: 529, longest [((2454, 2556), 'column', 35), ((2709, 3826), 'row', 33), ((2595, 4215), 'column', 32), ((2456, 2536), 'column', 30), ((2675, 2592), 'column', 30), ((2892, 2890), 'row', 28)]
+dragonfly T       straight edges that the sharp plane has not: 518, longest [((2756, 3045), 'column', 36), ((2708, 3826), 'row', 35), ((2891, 2890), 'row', 32), ((2690, 4091), 'row', 31), ((2456, 2536), 'column', 31), ((2595, 4216), 'column', 31)]
+dragonfly R       straight edges that the sharp plane has not: 521, longest [((2709, 3826), 'row', 34), ((2595, 4215), 'column', 32), ((2456, 2535), 'column', 31), ((3207, 4879), 'column', 30), ((2892, 2890), 'row', 29), ((2454, 2563), 'column', 28)]
+== rims
+   NOT DONE: AttributeError 'NoneType' object has no attribute 'origin'
+== thin things
+== ring12
+dragonfly ground under 12 DN: 0 px
+  v-p4     worst colour by ring [0. 0. 0. 0. 0. 0.] worst 0.000 PASS | red [0. 0. 0. 0.] green [0. 0. 0. 0.] blue [0. 0. 0. 0.]
+  v-P      worst colour by ring [0. 0. 0. 0. 0. 0.] worst 0.000 PASS | red [0. 0. 0. 0.] green [0. 0. 0. 0.] blue [0. 0. 0. 0.]
+  v-PL     worst colour by ring [0. 0. 0. 0. 0. 0.] worst 0.000 PASS | red [0. 0. 0. 0.] green [0. 0. 0. 0.] blue [0. 0. 0. 0.]
+== rims
+dragonfly rims of glints: 130278 px
+  my-rule   torn px 1.347 % of the rims, 1755
+  v-p4      torn px 1.164 % of the rims, 1516
+  v-P       torn px 0.769 % of the rims, 1002
+  v-PL      torn px 0.914 % of the rims, 1191
+scarab    P     acts on 1003224 px, darkest tenth 100323 px under 84 DN: grain over today median 0.577, 1 in 20 0.88  PASS | DN: today 1.24, arm 0.75, one sharp plane 1.66 | all it repairs: 0.863, 1.27 | the clamp writes 24 %
+scarab    loud  acts on 1003224 px, darkest tenth 100323 px under 84 DN: grain over today median 1.461, 1 in 20 2.29  FAIL | DN: today 1.24, arm 1.95, one sharp plane 1.66 | all it repairs: 2.104, 2.99
+beetle    P     acts on 1370908 px, darkest tenth 137091 px under 28 DN: grain over today median 0.588, 1 in 20 0.78  PASS | DN: today 0.84, arm 0.48, one sharp plane 0.98 | all it repairs: 0.769, 0.96 | the clamp writes 21 %
+beetle    loud  acts on 1370908 px, darkest tenth 137091 px under 28 DN: grain over today median 1.407, 1 in 20 1.83  FAIL | DN: today 0.84, arm 1.23, one sharp plane 0.98 | all it repairs: 1.752, 2.22
+all told

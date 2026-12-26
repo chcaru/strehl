@@ -1,0 +1,44 @@
+ 1 5080,5020 glint          shot 1 | best alike                            worst -                    | alike
+ 2 4169,5322 today, rule    shot 0 | best alike                            worst -                    | alike
+ 3 4679,4676 rule, no layer shot 1 | best rule, no layer                   worst today & rule         | AB have magenta and dark odd pixels along the glint's lower left edge; C is whole
+ 4 4804,4681 glint          shot 1 | best alike                            worst -                    | alike
+ 5 4135,5130 rule, no layer shot 1 | best rule & rule, no layer            worst today                | C glint torn at the left tip, green tip lost to yellow, core dim, yellow haze patches around
+ 6 4779,4416 rule, no layer shot 1 | best today & rule                     worst rule, no layer       | A orange core slightly dim and flat; small difference
+ 7 4999,4423 glint          shot 1 | best alike                            worst -                    | alike
+ 8 4418,4841 today, rule    shot 0 | best rule, no layer & rule            worst today                | B dark striped ring and yellow-green haze round the right glint
+ 9 4197,4820 rule, no layer shot 1 | best rule, no layer                   worst today                | B start of the lower arm smeared green with ragged dark pixels; a dark dot in all three
+10 4665,4775 rule, no layer shot 0 | best alike                            worst -                    | alike
+11 4196,5246 today, rule    shot 0 | best rule, no layer & rule            worst today                | C glints at the right torn by dark pixels, cores dull; the middle itself is alike
+12 3983,4508 glint          shot 1 | best rule & rule, no layer            worst today                | A glints torn: black pixels, squared edges, right-hand glint broken up and dim
+13 4310,5042 today, rule    shot 1 | best rule & today                     worst rule, no layer       | C bright core replaced by a ring of dark and white pixels; AB have one small blue pixel
+14 5042,4543 glint          shot 1 | best alike                            worst -                    | alike
+15 4204,5161 today, rule    shot 1 | best rule, no layer                   worst today                | B lower lobe torn and dim, dark gap too wide, yellow haze wedge above right
+16 4279,4620 rule, no layer shot 0 | best alike                            worst -                    | alike
+17 4639,5187 today, rule    shot 1 | best rule, no layer                   worst today                | C glint torn, dark pixels, right side cut off in steps, cores dim; B loses fine sparkle
+18 4840,4460 rule, no layer shot 1 | best alike                            worst -                    | alike
+19 4502,4715 today, rule    shot 1 | best rule, no layer                   worst today                | B glint torn by dark pixels, core nearly gone, black and white specks; A has a white-violet edge
+20 4206,4616 today, rule    shot 1 | best rule & rule, no layer            worst today                | B strong yellow-brown blotches and a striped haze; the hair is lost in all three
+21 4275,4926 today, rule    shot 1 | best rule, no layer & rule            worst today                | B dotted pattern and haze beside the glints in the ground; glints themselves alike
+22 4203,5001 today, rule    shot 1 | best rule, no layer                   worst today                | B white-blue sliver on the glint's left edge plus streaks in the ground; A has the sliver too
+23 3976,5052 glint          shot 1 | best rule, no layer                   worst today                | A left tip torn into a hook, green core cut and dim; C edge slightly swollen
+24 3890,5426 glint          shot 1 | best rule, no layer                   worst today & rule         | BC orange foot of the glint turns pale pink with odd pixels; small difference
+25 4158,4747 rule, no layer shot 1 | best rule, no layer                   worst today                | C dotted grid haze above and right of the glint, sparkles violet instead of white; B also violet
+26 4288,5170 rule, no layer shot 0 | best rule                             worst today                | A glint edge ragged and swollen at right, dark specks; C has a pinkish gap at the left tip
+27 4517,4393 glint          shot 1 | best rule, no layer                   worst today                | B glints squared at right, haze above, inner sparkle flat; C also flatter than A
+28 4632,4541 rule, no layer shot 1 | best today                            worst rule, no layer       | A chain of small glints left of the big one is lost to a flat green patch; C partly
+29 4417,4443 rule, no layer shot 1 | best rule, no layer                   worst today                | A glint torn, upper right eaten away, blue and red odd pixels; C slightly swollen and flat
+30 4419,4946 rule, no layer shot 1 | best rule, no layer                   worst today                | C contour lines in the ground round the glint, flat inside; B a little flat
+31 4100,4416 today, rule    shot 0 | best rule & rule, no layer            worst today                | B yellow glint above torn by dark cracks; the middle turquoise glint nearly alike
+32 4544,4897 today, rule    shot 1 | best rule, no layer                   worst today                | B left edge ragged with pink pixels, striped haze around; C has pink pixels too
+rule against rule, no layer        glint           {'alike': 5, 'rule, no layer': 3}
+rule against rule, no layer        today, rule     {'alike': 6, 'rule': 1, 'rule, no layer': 5}
+rule against rule, no layer        rule, no layer  {'alike': 4, 'rule': 3, 'rule, no layer': 5}
+today against rule                 glint           {'alike': 5, 'rule': 3}
+today against rule                 today, rule     {'alike': 2, 'rule': 10}
+today against rule                 rule, no layer  {'alike': 5, 'rule': 6, 'today': 1}
+today against rule, no layer       glint           {'alike': 4, 'rule, no layer': 4}
+today against rule, no layer       today, rule     {'alike': 1, 'rule, no layer': 10, 'today': 1}
+today against rule, no layer       rule, no layer  {'alike': 3, 'rule, no layer': 7, 'today': 2}
+ALL today against rule {'alike': 12, 'rule': 19, 'today': 1}
+ALL rule against rule, no layer {'alike': 15, 'rule': 4, 'rule, no layer': 13}
+ALL today against rule, no layer {'alike': 8, 'rule, no layer': 21, 'today': 3}

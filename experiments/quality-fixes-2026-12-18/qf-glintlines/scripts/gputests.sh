@@ -1,0 +1,2 @@
+cd /c/strehl-scratch/impl/wt/qf-glintlines/crates/strehl-gpu; S=G:/strehl-work/qf-glintlines; export LOCALAPPDATA=$S/local TEMP=$S/tmp TMP=$S/tmp STREHL_CAPTURES=$S/none STREHL_FOURSHOT_CAPTURES=$S/none
+for e in $(grep -o 'Executable.*exe' $S/log/t4.txt | grep -o 'release[\\/]deps[\\/][^ )]*exe' | tr '\\' /); do echo "== $e"; /g/strehl-work/qf-glintring/target/$e --test-threads 1 2>&1 | tail -30; done

@@ -213,9 +213,13 @@ pub const ENTRY_POINTS: &[&str] = &[
     "gl_cells",
     "gl_accum",
     "gl_var",
+    "gl_open",
+    "gl_line",
     "tile_max",
     "hl_pin_max",
+    "hl_apart",
     "rel_add",
     "rel_join",
     "rel_resolve",
+    "one_exposure",
 ];

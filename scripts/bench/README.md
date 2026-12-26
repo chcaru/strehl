@@ -64,6 +64,21 @@ render: `w.worst` is the largest distance, and over 1 DN it says so.
 white balance): before the glint layer, the restoration, the colour smoothing and the tone. Compare
 them with each other, not with a finished picture.
 
+**A place as the photograph will show it.** `a = finish(w, recipe)` merges the place again and takes the merge on to
+the linear master by the engine's own steps: glint layer, restoration, colour. `finish(w, light=mine)` does it with a
+merge of yours, such as `replay(w, vote=...).light`. `look([S, a], at=(x, y))` then shows it beside the photograph,
+both through the same Develop, and `develop(a, name='...')` keeps it. The numbers that only the whole picture tells,
+such as how blurred the lens drew it, come from the render that filled the window; it leaves them there in
+`finish.json`. A window that an older build filled has none: hand a file over with `measured=`. Where a window's
+`finish.json` was lost, the same call of `window` with `again=True` renders the whole stack once more and writes it.
+`alone=True` takes the rest from that file and measures only the blur anew, on the window alone, which is no whole
+render's measure. The place is
+the whole render's master to the bit on two conditions: that render's own merge (`light=w.whole`) and its own numbers.
+Then it holds from 256 px off a cut edge on. A merge folded anew was within 0.3 of 65535 of it on made stacks, from
+896 px on (`.edge` says which; nearer, it warns). With numbers recovered by a fit, as for the three windows of an
+older build, it is a preview: within 23, 213 and 11 of 65535 at the places judged there. How that was found, and what
+it is not good for: `experiments/agent-toolbox-build/s1/window-finish.md`.
+
 **The recipe** is the whole list of the merge's switches that differ from the engine's defaults;
 `w.recipe` is the list the window was filled under. Nothing is taken from your shell. A switch that a window cannot honour is refused with the
 reason; so is one that changes how planes are placed, because that needs a new fill.
@@ -101,6 +116,9 @@ capture found (planes that moved, steps of the light), how far off the planes ar
 not measure it when it solves on what is in focus), or what a later step did, unless that step says that it
 was not applied, as the restoration does where too little is sharp. The window ends before the restoration. `w.worst` is None where the
 window is the whole picture: then nothing was cut off, and nothing is shown.
+
+**What the engine warns of** is printed by the bench and kept, in the engine's words, in `.warnings` of what `window`,
+`fold` and `finish` return. For a window it is what was said in the fill.
 
 **`w.why` and the sharp plane.** It compares how much the light changes within 12 pixels, in the direction in
 which it changes least, over each plane's own noise. The rim of something bright changes one way only, so

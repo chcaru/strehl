@@ -5,6 +5,11 @@ can take the place of the glint layer. As an addition beside the layer: no.** Th
 trick of thirteen glints, and I rebuilt it from its page alone. But the lane judged it before the glint
 layer, which is on by default and which does most of the same work.
 
+**Corrected the same day** in [qf-glintlayer-hairs.md](qf-glintlayer-hairs.md): the second of the three
+points below is wrong as written, and so are the counts of made hairs in answer 3. They come from a
+measure that takes a swollen glint for a kept hair. In the engine's own masters the default layer cuts
+no real hair through that I found, and blunts one. The first and third points stand.
+
 Three things would sink it:
 
 1. **Switches that exist come very near to it in the finished picture.** Round 4 of the pit cure, with
@@ -115,10 +120,11 @@ The form loses 4 and 2 of the scarab's that today holds, 1 and 2 of the beetle's
 on a glint it holds 19 of 23 (today 6). Many of the dark ones are gaps between glints and not hairs; I
 did not sort them.
 
-**Made hairs right across a glint,** the lane's twelve, of which today's merge holds nine: my form holds
-six: the four dark ones that can be measured, at 0.70 to 1.00, and two of the five lit ones, at 0.54 and
-0.57. The lane told this line on an earlier number set (reach 12, `far` 4), not on the form it hands in;
-the result is much the same. **But the shipped layer is the worse loser:**
+**(These counts are withdrawn, see the correction at the top.) Made hairs right across a glint,** the
+lane's twelve, of which today's merge holds nine: my form holds six: the four dark ones that can be
+measured, at 0.70 to 1.00, and two of the five lit ones, at 0.54 and 0.57. The lane told this line on an
+earlier number set (reach 12, `far` 4), not on the form it hands in; the result is much the same. **But
+the shipped layer is the worse loser:**
 
 | Held at half or more | Merge alone | + layer | + ring | + ring, radius 8 |
 | --- | --- | --- | --- | --- |
