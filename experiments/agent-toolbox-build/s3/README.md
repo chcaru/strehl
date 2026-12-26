@@ -280,3 +280,21 @@ master's own record said used to be lost on this way too; it now goes along (tes
 
 Not covered: a caller who copies the pixels of `.light` into a function by hand. Such a picture says
 "own code, not declared" and no more.
+
+### Checks after these mends
+
+MEASURED, on the merged head with main's program of `e9fb5bd77` as the other:
+
+| Check | Result |
+| --- | --- |
+| strehl-gpu, library, what is about a rule | 16 passed |
+| strehl-gpu, `tests/rule.rs` on the card | 5 passed, and the table of steps above |
+| `test-bench-rule`, `test-bench-finish` with the program | 9 and 12 passed, one of the 12 skipped (it needs a joined window) |
+| `test-bench-m1`, `-compose`, `test-shelf` without the program | 41, 67 and 64 passed, 21 and 3 of the first two skipped |
+| `off.py` on the made stack, no rule: whole render, fill, fold and finish, card and processor | the same bytes; the control another |
+
+The test of the mark was run with one part taken out at a time: `develop` that does not write it,
+`finish` that does not know it, the master's record left behind. Each fails.
+
+`off.py` was not run again on the three real windows for these mends, and the program that ran the
+bench's suites differs from the committed text by the order of two refusals about a name.
