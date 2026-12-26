@@ -1,0 +1,23 @@
+waiting for the gpu lock
+processor main ('f58f75baee4e', '853451d67a2f', 'b85a52f31143')
+processor unset ('f58f75baee4e', '853451d67a2f', 'b85a52f31143')
+processor colour ('32dcbfd93330', '8be540c45c6a', 'b85a52f31143')
+processor long ('0fc061c28336', 'a5ff3dbc1216', 'b85a52f31143')
+processor rule ('44934bcaa530', 'ecee724222a9', 'b85a52f31143')
+processor long+rule ('df2997a4a496', 'f16130313b5a', 'b85a52f31143')
+processor colour+rule ('bfd441a0d93d', '6cd71c544e0f', 'b85a52f31143')
+card main ('f58f75baee4e', '853451d67a2f', 'b85a52f31143')
+card unset ('f58f75baee4e', '853451d67a2f', 'b85a52f31143')
+card colour ('32dcbfd93330', '8be540c45c6a', 'b85a52f31143')
+card long ('0fc061c28336', 'a5ff3dbc1216', 'b85a52f31143')
+card rule ('44934bcaa530', 'ecee724222a9', 'b85a52f31143')
+card long+rule ('df2997a4a496', 'f16130313b5a', 'b85a52f31143')
+card colour+rule ('bfd441a0d93d', '6cd71c544e0f', 'b85a52f31143')
+off unset against main's: picture, master, depth [True, True, True]
+on unset against main's: picture, master, depth [True, True, True]
+unset        card against processor: ALL FILES EQUAL, 0 values apart; against unset 0 of 983040
+colour       card against processor: ALL FILES EQUAL, 0 values apart; against unset 811705 of 983040
+long         card against processor: ALL FILES EQUAL, 0 values apart; against unset 805062 of 983040
+rule         card against processor: ALL FILES EQUAL, 0 values apart; against unset 842716 of 983040
+long+rule    card against processor: ALL FILES EQUAL, 0 values apart; against unset 829703 of 983040
+colour+rule  card against processor: ALL FILES EQUAL, 0 values apart; against unset 829609 of 983040

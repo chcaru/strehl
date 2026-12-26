@@ -1,0 +1,5 @@
+waiting for the gpu lock
+ground share of the frame that is clipped 0.00
+unset        card against processor: 0 of 983040 values apart, most 0 of a top of 151; the rule changes 0 values on the processor, 0 on the card
+rule         card against processor: 0 of 983040 values apart, most 0 of a top of 151; the rule changes 879533 values on the processor, 879533 on the card
+colour+rule  card against processor: 0 of 983040 values apart, most 0 of a top of 151; the rule changes 880283 values on the processor, 880283 on the card

@@ -1,0 +1,35 @@
+scarab 311 glints, core 7 px at the middle
+  today            kept 1.00 at the middle, lowest twentieth 0.30, under 0.7:  39 | colour off by 41, over 25 at 243 | gone red 9
+  today, guard     kept 1.00 at the middle, lowest twentieth 0.30, under 0.7:  38 | colour off by 40, over 25 at 239 | gone red 9
+  rule             kept 1.01 at the middle, lowest twentieth 0.91, under 0.7:   1 | colour off by 43, over 25 at 256 | gone red 8
+  rule, guard      kept 1.00 at the middle, lowest twentieth 0.90, under 0.7:   0 | colour off by 39, over 25 at 236 | gone red 6
+  rule, no layer   kept 0.91 at the middle, lowest twentieth 0.68, under 0.7:  24 | colour off by 2, over 25 at 0 | gone red 0
+  today, no layer  kept 0.33 at the middle, lowest twentieth 0.08, under 0.7: 220 | colour off by 11, over 25 at 109 | gone red 29
+  made: half       kept 0.50 at the middle, lowest twentieth 0.15, under 0.7: 311 | colour off by 41, over 25 at 243 | gone red 9
+  made: red        kept 1.00 at the middle, lowest twentieth 0.30, under 0.7:  39 | colour off by 55, over 25 at 305 | gone red 277
+dragonfly 1087 glints, core 9 px at the middle
+  today            kept 0.95 at the middle, lowest twentieth 0.80, under 0.7:  34 | colour off by 6, over 25 at 52 | gone red 7
+  today, guard     kept 0.95 at the middle, lowest twentieth 0.81, under 0.7:  28 | colour off by 5, over 25 at 34 | gone red 6
+  rule             kept 0.95 at the middle, lowest twentieth 0.84, under 0.7:  18 | colour off by 6, over 25 at 48 | gone red 6
+  rule, guard      kept 0.95 at the middle, lowest twentieth 0.86, under 0.7:  13 | colour off by 5, over 25 at 29 | gone red 5
+  rule, no layer   kept 0.94 at the middle, lowest twentieth 0.81, under 0.7:  21 | colour off by 2, over 25 at 10 | gone red 8
+  today, no layer  kept 0.93 at the middle, lowest twentieth 0.47, under 0.7:  97 | colour off by 2, over 25 at 26 | gone red 9
+  made: half       kept 0.48 at the middle, lowest twentieth 0.40, under 0.7: 1087 | colour off by 6, over 25 at 52 | gone red 7
+  made: red        kept 0.95 at the middle, lowest twentieth 0.80, under 0.7:  34 | colour off by 38, over 25 at 895 | gone red 776
+beetle 497 glints, core 8 px at the middle
+  today            kept 0.97 at the middle, lowest twentieth 0.80, under 0.7:  14 | colour off by 31, over 25 at 288 | gone red 0
+  today, guard     kept 0.97 at the middle, lowest twentieth 0.82, under 0.7:  12 | colour off by 28, over 25 at 269 | gone red 0
+  rule             kept 0.97 at the middle, lowest twentieth 0.83, under 0.7:   6 | colour off by 31, over 25 at 290 | gone red 0
+  rule, guard      kept 0.97 at the middle, lowest twentieth 0.85, under 0.7:   4 | colour off by 27, over 25 at 265 | gone red 0
+  rule, no layer   kept 0.95 at the middle, lowest twentieth 0.86, under 0.7:   2 | colour off by 1, over 25 at 1 | gone red 0
+  today, no layer  kept 0.93 at the middle, lowest twentieth 0.35, under 0.7:  88 | colour off by 2, over 25 at 5 | gone red 0
+  made: half       kept 0.48 at the middle, lowest twentieth 0.40, under 0.7: 497 | colour off by 31, over 25 at 288 | gone red 0
+  made: red        kept 0.97 at the middle, lowest twentieth 0.80, under 0.7:  14 | colour off by 39, over 25 at 381 | gone red 86
+dragonfly hair 1820,5552, moved 1,1: today 0.30, today, guard 0.36, rule 0.39, rule, guard 0.52, rule, no layer 0.74, today, no layer 0.36
+dragonfly ridge 3155,4707, moved 0,0: today 0.06, today, guard 0.91, rule 0.06, rule, guard 0.91, rule, no layer 0.91, today, no layer 0.91
+dragonfly gold glint 3332,4087, moved 0,0: today 0.87, today, guard 0.78, rule 0.87, rule, guard 0.78, rule, no layer 0.78, today, no layer 0.78
+beetle lit edge 5294,3247, moved 0,0: today 0.92, today, guard 0.84, rule 0.92, rule, guard 0.82, rule, no layer 0.73, today, no layer 0.74
+beetle lit edge 2 4671,3003, moved 0,0: today 0.70, today, guard 0.97, rule 0.70, rule, guard 0.97, rule, no layer 0.97, today, no layer 0.97
+beetle blue line 4925,3714, moved 0,-1: today 1.02, today, guard 1.02, rule 1.02, rule, guard 1.02, rule, no layer 0.91, today, no layer 0.85
+dragonfly red without the layer and not with it: 3 [(1761, 2964), (3002, 3317), (3020, 3316)]
+peak GB 1.7

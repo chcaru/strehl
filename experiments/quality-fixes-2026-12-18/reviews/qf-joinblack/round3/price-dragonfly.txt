@@ -1,0 +1,22 @@
+dragonfly 1087 glints
+  today            top over the shot: middle 0.95, under 0.7 at 29 | colour of the core off the shot by over a stop in red or blue against green at 33, middle 0.15 stops | size over the shot, middle 1.00, under a half at 8
+  today, no layer  top over the shot: middle 0.94, under 0.7 at 90 | colour of the core off the shot by over a stop in red or blue against green at 14, middle 0.07 stops | size over the shot, middle 1.03, under a half at 8
+  rule             top over the shot: middle 0.95, under 0.7 at 13 | colour of the core off the shot by over a stop in red or blue against green at 34, middle 0.15 stops | size over the shot, middle 1.01, under a half at 6
+  rule, no layer   top over the shot: middle 0.94, under 0.7 at 20 | colour of the core off the shot by over a stop in red or blue against green at 7, middle 0.06 stops | size over the shot, middle 1.02, under a half at 5
+without the layer against today: dimmer by over a tenth 47 brighter 45
+   the dimmer ones: of the shot today 0.94, without 0.80 (middles); today over the shot by over a tenth at 0
+   2368,2820 plane 75 edge 832 | top [-0.27 -0.27 -0.04 -0.04] | colour off, stops [12. 12. 12. 12.] | size [1593 1593 1568 1568] of 7457 px | level 244 of 65535
+   3000,3477 plane 105 edge 1013 | top [0.17 0.17 0.17 0.17] | colour off, stops [1.6 1.6 1.6 1.6] | size [5953 5950 6293 6289] of 25 px | level 7028 of 65535
+   3004,3535 plane 104 edge 1009 | top [0.23 0.23 0.23 0.23] | colour off, stops [0.2 0.2 0.2 0.2] | size [7922 7919 7921 7917] of 19 px | level 4978 of 65535
+   2902,3003 plane 103 edge 1111 | top [0.3  0.3  0.31 0.31] | colour off, stops [1.4 1.4 1.3 1.3] | size [29 29 29 29] of 38 px | level 6559 of 65535
+   2956,3745 plane 106 edge 1057 | top [0.38 0.38 0.36 0.36] | colour off, stops [0.4 0.4 0.4 0.4] | size [2796 2757 2990 2946] of 42 px | level 4978 of 65535
+   1809,2686 plane 69 edge 273 | top [0.87 0.46 0.87 0.44] | colour off, stops [0.3 1.  0.3 0.9] | size [11 10 11 10] of 9 px | level 5578 of 65535
+   2906,3739 plane 104 edge 1107 | top [0.76 0.5  0.78 0.5 ] | colour off, stops [0.3 0.7 0.2 0.7] | size [39 38 40 38] of 60 px | level 17322 of 65535
+   2890,2877 plane 101 edge 1123 | top [0.51 0.51 0.5  0.5 ] | colour off, stops [1.1 1.1 1.1 1.1] | size [50 50 48 48] of 115 px | level 7917 of 65535
+   2661,3770 plane 74 edge 1125 | top [0.83 0.42 0.83 0.56] | colour off, stops [0.2 0.7 0.2 0.5] | size [11  8 11  8] of 11 px | level 5790 of 65535
+   2695,2490 plane 91 edge 914 | top [0.78 0.3  0.78 0.56] | colour off, stops [0.1 0.1 0.2 0.4] | size [ 72 106  73  69] of 50 px | level 73196 of 65535
+   3002,3317 plane 105 edge 1011 | top [0.96 0.57 0.96 0.57] | colour off, stops [0.5 1.  0.5 1. ] | size [15 11 15 11] of 18 px | level 6403 of 65535
+   3056,3414 plane 104 edge 957 | top [0.56 0.56 0.58 0.57] | colour off, stops [0.8 0.8 0.8 0.8] | size [17 17 17 17] of 177 px | level 6800 of 65535
+   3020,3316 plane 107 edge 993 | top [0.95 0.57 0.95 0.58] | colour off, stops [0.2 0.7 0.2 0.7] | size [15  9 15  9] of 14 px | level 5135 of 65535
+   2872,2840 plane 84 edge 1141 | top [0.65 0.61 0.65 0.61] | colour off, stops [0.7 1.  0.7 1. ] | size [9 9 9 9] of 10 px | level 11350 of 65535
+dimmer and larger than the middle glint: [(2695, 2490, 0.78, 0.56), (2906, 3739, 0.76, 0.5), (2969, 3612, 0.95, 0.63), (3023, 3678, 0.94, 0.83), (3049, 3627, 0.94, 0.74), (3138, 3351, 0.98, 0.87)]

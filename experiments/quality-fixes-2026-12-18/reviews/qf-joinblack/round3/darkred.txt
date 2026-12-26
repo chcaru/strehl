@@ -1,0 +1,21 @@
+today            red 172, green 4, blue 24 | red ones: value under 0 at 68, neighbours, middle 6428 of 65535, green there over red neighbours, middle 5.9; within 12 px of a glint of the list 35
+      as shown, red under its least neighbour by over 20 of 255: as developed 24, darker 8, brighter 17; by over 60: 1, 0, 2
+today, no layer  red 260, green 8, blue 16 | red ones: value under 0 at 100, neighbours, middle 6792 of 65535, green there over red neighbours, middle 4.5; within 12 px of a glint of the list 92
+      as shown, red under its least neighbour by over 20 of 255: as developed 54, darker 19, brighter 22; by over 60: 9, 0, 4
+rule             red 218, green 4, blue 43 | red ones: value under 0 at 97, neighbours, middle 5837 of 65535, green there over red neighbours, middle 7.9; within 12 px of a glint of the list 46
+      as shown, red under its least neighbour by over 20 of 255: as developed 12, darker 1, brighter 19; by over 60: 0, 0, 1
+rule, no layer   red 259, green 1, blue 24 | red ones: value under 0 at 113, neighbours, middle 5567 of 65535, green there over red neighbours, middle 7.0; within 12 px of a glint of the list 69
+      as shown, red under its least neighbour by over 20 of 255: as developed 14, darker 1, brighter 16; by over 60: 0, 0, 0
+round 2          red 201, green 0, blue 27 | red ones: value under 0 at 91, neighbours, middle 5985 of 65535, green there over red neighbours, middle 8.7; within 12 px of a glint of the list 43
+      as shown, red under its least neighbour by over 20 of 255: as developed 11, darker 0, brighter 14; by over 60: 0, 0, 0
+today and rule : both 64 gone 108 new 154
+today and round 2 : both 55 gone 117 new 146
+today, no layer and rule, no layer : both 72 gone 188 new 187
+scarab: 6336 x 9504 upright (given), 1 render. It begins with 'unset-gs', the newest, 2 days old.
+  Settings: its person's own.
+(np.int64(5085), np.int64(5108)) edge 298 red/green/blue there, today [ 2563.  9083. -4165.] rule [   60.  9943. -5111.] no layer [   59.  9943. -5111.] nearest glint [5102 5110]
+(np.int64(5101), np.int64(5402)) edge 282 red/green/blue there, today [ 9436. 26335. -4061.] rule [ -1632.  22390. -10174.] no layer [ -1632.  22390. -10174.] nearest glint [5114 5366]
+(np.int64(5104), np.int64(5358)) edge 279 red/green/blue there, today [16280. 39297. -3463.] rule [ -2351.  25313. -10080.] no layer [ -2357.  25314. -10093.] nearest glint [5114 5366]
+(np.int64(5100), np.int64(5298)) edge 283 red/green/blue there, today [ 3648. 30703. -6985.] rule [   93. 28112. -7543.] no layer [   93. 28112. -7543.] nearest glint [5107 5279]
+(np.int64(4470), np.int64(5610)) edge 309 red/green/blue there, today [ 1624. 20685.  -298.] rule [ 1186. 20738.  -376.] no layer [ -3970.  23505. -13233.] nearest glint [4473 5610]
+(np.int64(5108), np.int64(5535)) edge 275 red/green/blue there, today [11242. 33322. -2794.] rule [ -7136.  74271. -11062.] no layer [ -7136.  74271. -11062.] nearest glint [5086 5505]

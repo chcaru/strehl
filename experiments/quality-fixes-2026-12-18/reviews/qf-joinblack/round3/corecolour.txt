@@ -1,0 +1,8 @@
+scarab: 6336 x 9504 upright (given), 1 render. It begins with 'unset-gs', the newest, 2 days old.
+scarab     as-developed  today           70 cores: off the shot by 31 of 255 at the middle, over 25 at 52, over 50 at 0; middle of red, green, blue -3 -0 -30
+scarab     as-developed  rule            70 cores: off the shot by 32 of 255 at the middle, over 25 at 53, over 50 at 2; middle of red, green, blue -4 -0 -32
+scarab     as-developed  rule, no layer  70 cores: off the shot by 3 of 255 at the middle, over 25 at 2, over 50 at 0; middle of red, green, blue -0 -0 -1
+dragonfly: 6336 x 9504 upright (given), 1 render. It begins with 'unset-dfly', the newest, 2 days old.
+dragonfly  as-developed  today           70 cores: off the shot by 9 of 255 at the middle, over 25 at 6, over 50 at 2; middle of red, green, blue -5 -3 -5
+dragonfly  as-developed  rule            70 cores: off the shot by 9 of 255 at the middle, over 25 at 6, over 50 at 2; middle of red, green, blue -5 -3 -5
+dragonfly  as-developed  rule, no layer  70 cores: off the shot by 5 of 255 at the middle, over 25 at 3, over 50 at 1; middle of red, green, blue -2 -4 -3

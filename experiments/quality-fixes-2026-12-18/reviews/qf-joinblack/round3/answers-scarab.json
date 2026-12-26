@@ -1,0 +1,194 @@
+[
+ {
+  "n": 1,
+  "best": "",
+  "worst": "",
+  "why": "alike"
+ },
+ {
+  "n": 2,
+  "best": "",
+  "worst": "",
+  "why": "alike"
+ },
+ {
+  "n": 3,
+  "best": "C",
+  "worst": "AB",
+  "why": "AB have magenta and dark odd pixels along the glint's lower left edge; C is whole"
+ },
+ {
+  "n": 4,
+  "best": "",
+  "worst": "",
+  "why": "alike"
+ },
+ {
+  "n": 5,
+  "best": "AB",
+  "worst": "C",
+  "why": "C glint torn at the left tip, green tip lost to yellow, core dim, yellow haze patches around"
+ },
+ {
+  "n": 6,
+  "best": "BC",
+  "worst": "A",
+  "why": "A orange core slightly dim and flat; small difference"
+ },
+ {
+  "n": 7,
+  "best": "",
+  "worst": "",
+  "why": "alike"
+ },
+ {
+  "n": 8,
+  "best": "AC",
+  "worst": "B",
+  "why": "B dark striped ring and yellow-green haze round the right glint"
+ },
+ {
+  "n": 9,
+  "best": "C",
+  "worst": "B",
+  "why": "B start of the lower arm smeared green with ragged dark pixels; a dark dot in all three"
+ },
+ {
+  "n": 10,
+  "best": "",
+  "worst": "",
+  "why": "alike"
+ },
+ {
+  "n": 11,
+  "best": "AB",
+  "worst": "C",
+  "why": "C glints at the right torn by dark pixels, cores dull; the middle itself is alike"
+ },
+ {
+  "n": 12,
+  "best": "BC",
+  "worst": "A",
+  "why": "A glints torn: black pixels, squared edges, right-hand glint broken up and dim"
+ },
+ {
+  "n": 13,
+  "best": "AB",
+  "worst": "C",
+  "why": "C bright core replaced by a ring of dark and white pixels; AB have one small blue pixel"
+ },
+ {
+  "n": 14,
+  "best": "",
+  "worst": "",
+  "why": "alike"
+ },
+ {
+  "n": 15,
+  "best": "C",
+  "worst": "B",
+  "why": "B lower lobe torn and dim, dark gap too wide, yellow haze wedge above right"
+ },
+ {
+  "n": 16,
+  "best": "",
+  "worst": "",
+  "why": "alike"
+ },
+ {
+  "n": 17,
+  "best": "A",
+  "worst": "C",
+  "why": "C glint torn, dark pixels, right side cut off in steps, cores dim; B loses fine sparkle"
+ },
+ {
+  "n": 18,
+  "best": "",
+  "worst": "",
+  "why": "alike"
+ },
+ {
+  "n": 19,
+  "best": "C",
+  "worst": "B",
+  "why": "B glint torn by dark pixels, core nearly gone, black and white specks; A has a white-violet edge"
+ },
+ {
+  "n": 20,
+  "best": "AC",
+  "worst": "B",
+  "why": "B strong yellow-brown blotches and a striped haze; the hair is lost in all three"
+ },
+ {
+  "n": 21,
+  "best": "AC",
+  "worst": "B",
+  "why": "B dotted pattern and haze beside the glints in the ground; glints themselves alike"
+ },
+ {
+  "n": 22,
+  "best": "C",
+  "worst": "B",
+  "why": "B white-blue sliver on the glint's left edge plus streaks in the ground; A has the sliver too"
+ },
+ {
+  "n": 23,
+  "best": "B",
+  "worst": "A",
+  "why": "A left tip torn into a hook, green core cut and dim; C edge slightly swollen"
+ },
+ {
+  "n": 24,
+  "best": "A",
+  "worst": "BC",
+  "why": "BC orange foot of the glint turns pale pink with odd pixels; small difference"
+ },
+ {
+  "n": 25,
+  "best": "A",
+  "worst": "C",
+  "why": "C dotted grid haze above and right of the glint, sparkles violet instead of white; B also violet"
+ },
+ {
+  "n": 26,
+  "best": "B",
+  "worst": "A",
+  "why": "A glint edge ragged and swollen at right, dark specks; C has a pinkish gap at the left tip"
+ },
+ {
+  "n": 27,
+  "best": "A",
+  "worst": "B",
+  "why": "B glints squared at right, haze above, inner sparkle flat; C also flatter than A"
+ },
+ {
+  "n": 28,
+  "best": "B",
+  "worst": "A",
+  "why": "A chain of small glints left of the big one is lost to a flat green patch; C partly"
+ },
+ {
+  "n": 29,
+  "best": "B",
+  "worst": "A",
+  "why": "A glint torn, upper right eaten away, blue and red odd pixels; C slightly swollen and flat"
+ },
+ {
+  "n": 30,
+  "best": "A",
+  "worst": "C",
+  "why": "C contour lines in the ground round the glint, flat inside; B a little flat"
+ },
+ {
+  "n": 31,
+  "best": "AC",
+  "worst": "B",
+  "why": "B yellow glint above torn by dark cracks; the middle turquoise glint nearly alike"
+ },
+ {
+  "n": 32,
+  "best": "A",
+  "worst": "B",
+  "why": "B left edge ragged with pink pixels, striped haze around; C has pink pixels too"
+ }
+]

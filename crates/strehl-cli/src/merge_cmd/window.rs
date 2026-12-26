@@ -1472,6 +1472,10 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         kept.model = Some(model);
         kept.camera = Some(camera.clone());
     }
+    let edge = head["switches"][crate::highlight_fusion::edge::EDGE_ENV].as_str();
+    if let Some(said) = one_exposure::without_the_rule(edge, one_exposure || args.light.is_some()) {
+        eprintln!("{said}");
+    }
     if one_exposure {
         let noise = kept.noise.with_context(|| {
             format!(

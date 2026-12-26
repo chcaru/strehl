@@ -1,0 +1,52 @@
+scarab: 6336 x 9504 upright (given), 1 render. It begins with 'unset-gs', the newest, 2 days old.
+  Settings: its person's own.
+5106,5542   491 px, sharp plane 135, off it: today 101, rule 92, rule no layer 92, round 2 92 | lighter than it: today -7, rule no layer -21 | nearer 
+3718,5372   322 px, sharp plane 147, off it: today 68, rule 36, rule no layer 38, round 2 38 | lighter than it: today +34, rule no layer -11 | nearer 
+3850,5648   320 px, sharp plane 144, off it: today 73, rule 30, rule no layer 31, round 2 32 | lighter than it: today +46, rule no layer -9 | nearer shot says nearer
+3878,4568   289 px, sharp plane 144, off it: today 70, rule 52, rule no layer 62, round 2 55 | lighter than it: today -69, rule no layer -16 | alike shot says nearer
+4386,4900   274 px, sharp plane 131, off it: today 84, rule 56, rule no layer 64, round 2 55 | lighter than it: today -76, rule no layer -17 | nearer shot says nearer
+5098,5122   259 px, sharp plane 129, off it: today 62, rule 31, rule no layer 31, round 2 31 | lighter than it: today +18, rule no layer -10 | nearer shot says nearer
+3852,4252   222 px, sharp plane 144, off it: today 72, rule 35, rule no layer 34, round 2 37 | lighter than it: today +22, rule no layer -3 | nearer 
+3838,5630   204 px, sharp plane 144, off it: today 69, rule 31, rule no layer 34, round 2 33 | lighter than it: today +39, rule no layer -8 | nearer shot says nearer
+3704,5416   190 px, sharp plane 146, off it: today 58, rule 11, rule no layer 11, round 2 11 | lighter than it: today +28, rule no layer -4 | nearer 
+5124,5718   182 px, sharp plane 135, off it: today 72, rule 63, rule no layer 63, round 2 64 | lighter than it: today -57, rule no layer -18 | nearer shot says nearer
+3710,4650   177 px, sharp plane 147, off it: today 53, rule 24, rule no layer 24, round 2 24 | lighter than it: today +12, rule no layer -8 | nearer 
+3726,5442   156 px, sharp plane 146, off it: today 64, rule 22, rule no layer 22, round 2 22 | lighter than it: today +34, rule no layer -11 | nearer 
+4358,4278   154 px, sharp plane 131, off it: today 82, rule 59, rule no layer 66, round 2 61 | lighter than it: today -64, rule no layer -12 | nearer shot says nearer
+4010,4318   153 px, sharp plane 141, off it: today 72, rule 53, rule no layer 64, round 2 55 | lighter than it: today -55, rule no layer -7 | alike shot says nearer
+4332,4668   153 px, sharp plane 133, off it: today 76, rule 57, rule no layer 64, round 2 57 | lighter than it: today -62, rule no layer -10 | nearer shot says nearer
+4036,5344   148 px, sharp plane 143, off it: today 56, rule 35, rule no layer 36, round 2 37 | lighter than it: today +26, rule no layer -17 | nearer shot says nearer
+3720,4328   147 px, sharp plane 146, off it: today 45, rule 17, rule no layer 18, round 2 18 | lighter than it: today +7, rule no layer -8 | nearer 
+3728,5082   138 px, sharp plane 148, off it: today 74, rule 53, rule no layer 59, round 2 55 | lighter than it: today -65, rule no layer -10 | nearer 
+4136,4516   138 px, sharp plane 139, off it: today 92, rule 48, rule no layer 56, round 2 54 | lighter than it: today -77, rule no layer -14 | nearer shot says nearer
+3942,4648   129 px, sharp plane 144, off it: today 54, rule 24, rule no layer 24, round 2 24 | lighter than it: today +25, rule no layer -7 | nearer shot says nearer
+4226,5220   120 px, sharp plane 138, off it: today 85, rule 43, rule no layer 54, round 2 43 | lighter than it: today -79, rule no layer -20 | nearer shot says nearer
+5104,5380   118 px, sharp plane 133, off it: today 92, rule 88, rule no layer 88, round 2 90 | lighter than it: today +3, rule no layer -13 | alike shot says nearer
+3792,4528   114 px, sharp plane 146, off it: today 70, rule 43, rule no layer 52, round 2 43 | lighter than it: today -62, rule no layer -8 | nearer shot says nearer
+3868,5336   104 px, sharp plane 145, off it: today 69, rule 54, rule no layer 60, round 2 56 | lighter than it: today -46, rule no layer -6 | nearer shot says nearer
+3898,5668   102 px, sharp plane 144, off it: today 78, rule 32, rule no layer 34, round 2 34 | lighter than it: today +40, rule no layer -0 | nearer 
+4358,4340    95 px, sharp plane 131, off it: today 69, rule 44, rule no layer 57, round 2 46 | lighter than it: today -53, rule no layer -12 | nearer shot says nearer
+5078,5510    94 px, sharp plane 134, off it: today 66, rule 44, rule no layer 44, round 2 45 | lighter than it: today +25, rule no layer -10 | nearer shot says nearer
+3806,5670    93 px, sharp plane 143, off it: today 74, rule 29, rule no layer 31, round 2 31 | lighter than it: today +42, rule no layer -4 | nearer 
+3760,4910    93 px, sharp plane 147, off it: today 66, rule 49, rule no layer 58, round 2 49 | lighter than it: today -49, rule no layer -10 | alike 
+4642,5180    91 px, sharp plane 115, off it: today 65, rule 47, rule no layer 55, round 2 48 | lighter than it: today -51, rule no layer -14 | nearer shot says nearer
+5102,5670    88 px, sharp plane 136, off it: today 125, rule 104, rule no layer 104, round 2 105 | lighter than it: today -31, rule no layer -24 | nearer shot says nearer
+3904,5706    88 px, sharp plane 143, off it: today 58, rule 33, rule no layer 34, round 2 34 | lighter than it: today +26, rule no layer -13 | nearer shot says nearer
+3880,4060    82 px, sharp plane 142, off it: today 60, rule 52, rule no layer 58, round 2 53 | lighter than it: today -43, rule no layer -10 | alike 
+5144,5576    75 px, sharp plane 134, off it: today 71, rule 54, rule no layer 54, round 2 54 | lighter than it: today -53, rule no layer -22 | nearer 
+4488,4046    73 px, sharp plane 123, off it: today 59, rule 35, rule no layer 41, round 2 36 | lighter than it: today -51, rule no layer -9 | nearer 
+3792,4842    71 px, sharp plane 147, off it: today 67, rule 49, rule no layer 57, round 2 49 | lighter than it: today -55, rule no layer -13 | nearer shot says nearer
+4024,5330    69 px, sharp plane 143, off it: today 76, rule 38, rule no layer 38, round 2 38 | lighter than it: today +28, rule no layer -9 | nearer shot says nearer
+3908,4842    65 px, sharp plane 145, off it: today 35, rule 27, rule no layer 27, round 2 27 | lighter than it: today -2, rule no layer -25 | alike shot says farther
+4254,5354    61 px, sharp plane 135, off it: today 70, rule 22, rule no layer 27, round 2 26 | lighter than it: today +28, rule no layer -13 | nearer shot says nearer
+4318,4662    59 px, sharp plane 132, off it: today 55, rule 43, rule no layer 48, round 2 41 | lighter than it: today +19, rule no layer -38 | alike shot says farther
+3714,4686    55 px, sharp plane 148, off it: today 75, rule 36, rule no layer 42, round 2 42 | lighter than it: today +36, rule no layer -5 | nearer 
+3786,4456    55 px, sharp plane 145, off it: today 65, rule 30, rule no layer 33, round 2 38 | lighter than it: today -52, rule no layer -8 | nearer 
+4020,5214    53 px, sharp plane 144, off it: today 55, rule 27, rule no layer 34, round 2 30 | lighter than it: today +27, rule no layer -12 | nearer shot says nearer
+4302,4528    52 px, sharp plane 134, off it: today 51, rule 56, rule no layer 59, round 2 55 | lighter than it: today -34, rule no layer -47 | alike shot says farther
+5092,5760    52 px, sharp plane 136, off it: today 69, rule 42, rule no layer 42, round 2 42 | lighter than it: today +32, rule no layer -8 | nearer 
+4334,5200    50 px, sharp plane 133, off it: today 29, rule 32, rule no layer 59, round 2 32 | lighter than it: today -15, rule no layer -49 | farther shot says farther
+4142,5222    45 px, sharp plane 140, off it: today 29, rule 27, rule no layer 39, round 2 30 | lighter than it: today -0, rule no layer -32 | farther shot says farther
+scarab patches {'nearer': 65, 'alike': 17, 'farther': 2} px {'nearer': 6414, 'alike': 1253, 'farther': 95}
+veils {'rule taken away': 25, 'rule taken away px': 2334, 'rule, no layer taken away': 25, 'rule, no layer taken away px': 2334, 'round 2 taken away': 25, 'round 2 taken away px': 2334, 'today, no layer added': 2, 'today, no layer added px': 192}
+planes against shots Counter({('nearer', 'nearer'): 39, ('alike', 'nearer'): 10, ('alike', 'farther'): 3, ('farther', 'farther'): 2})

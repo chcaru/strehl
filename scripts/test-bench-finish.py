@@ -1,6 +1,8 @@
 """The bench's `finish` without the engine: where a finished place lies, and what is handed over. That the engine's own
 work is the whole render's is tested in crates/strehl-cli/tests/pits-whole.rs. Run: python scripts/test-bench-finish.py
 """
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -41,7 +43,7 @@ class FinishTests(unittest.TestCase):
         self.made = rng.uniform(2, 3, (h, w, 3)).astype(np.float32)
         self.shown = self.master.copy()
         self.shown[y + EDGE:y + h - EDGE, x:x + w - EDGE] = self.made[EDGE:h - EDGE, :w - EDGE]
-        self.ran, self.given, self.refuses = None, None, None
+        self.ran, self.given, self.refuses, self.says = None, None, None, 'said'
         about = {'rect': RECT, 'grid': GRID, 'place': PLACE, 'sites': SITES, 'frames': [], 'thresholds': [1.0],
                  'recipe': {}, 'build': 'b', 'whole_sha256': bench._sha(self.whole.tobytes())}
         for patch in (mock.patch.object(F, '_run', self.answer), mock.patch.object(bench.Window, '_list', lambda _: about)):
@@ -68,7 +70,7 @@ class FinishTests(unittest.TestCase):
             self.whole.tofile(out / f'light-{on}.f32')
             told = {on: {'finished': told}}
         (out / 'fold.json').write_text(json.dumps(told | {'same_build': True}))
-        return 'said'
+        return self.says
 
     def window(self, turn, place=PLACE):
         """A window as `bench.window` gives it, of 12 site planes."""
@@ -116,16 +118,20 @@ class FinishTests(unittest.TestCase):
         self.assertIn('come from a file handed in, which says: recovered by a fit to a master.', said)
         self.assertIn('come from the render that filled the window.', repr(bench.finish(self.window(1))))
 
-    def test_a_window_without_its_numbers_is_filled_by_the_next_call(self):
+    def test_a_window_without_its_numbers_is_filled_again_only_when_that_is_asked_for(self):
         w = self.window(1)
         self.refuses = 'KEPT holds no finish.json: Fill it again'
         with self.assertRaisesRegex(RuntimeError, 'was not opened by window'):
             bench.finish(w)
         w._note = self.root / 'note.json'
         w._note.write_text('{}')
-        with self.assertRaisesRegex(RuntimeError, 'now renders the whole stack once more'):
+        with self.assertRaisesRegex(RuntimeError, 'window\\(\\.\\.\\., again=True\\) renders the whole stack once more'):
             bench.finish(w)
-        self.assertFalse(w._note.exists())                          # so window(...) asks the engine
+        self.assertTrue(w._note.exists())                           # so window(...) opens it, and renders nothing
+        self.refuses = 'plane 3 is not as it was kept. Fill the window again: a fill takes the place of a damaged one'
+        with self.assertRaisesRegex(RuntimeError, 'plane 3'):
+            bench.finish(w)
+        self.assertFalse(w._note.exists())                          # a damaged one is filled by the next call
 
     def test_the_page_says_on_what_conditions_it_is_a_masters_light(self):
         page = ' '.join(bench.finish.__doc__.split())
@@ -145,6 +151,13 @@ class FinishTests(unittest.TestCase):
             self.assertEqual(int((self.given != self.whole).sum()), 3 * PLACE[2] * PLACE[3])
             with self.assertRaisesRegex(ValueError, 'the merge of this place'):
                 bench.finish(w, light=np.zeros((3, 3, 3)))
+
+    def test_a_warning_of_the_engine_is_printed_and_kept(self):
+        self.assertEqual(bench.finish(self.window(1)).warnings, [])
+        self.says, heard = 'reading\nWARNING: this dims a glint\ndone\n', io.StringIO()
+        with contextlib.redirect_stderr(heard):
+            self.assertEqual(bench.finish(self.window(1)).warnings, ['this dims a glint'])
+        self.assertIn('WARNING: this dims a glint', heard.getvalue())
 
     def test_what_is_asked_reaches_the_engine(self):
         w = self.window(1)
@@ -167,14 +180,36 @@ class EngineTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix='bench-finish-', dir=os.environ.get('STREHL_TEST_TMP'))
         self.addCleanup(temp.cleanup)
         m = bench.made_stack(Path(temp.name))
-        again = lambda: bench.window(m.stack, at=m.places['pit'], size=200, store=m.store)
-        w = again()
+        opened = lambda **more: bench.window(m.stack, at=m.places['pit'], size=200, store=m.store, **more)
+        w = opened()
         first = bench.finish(w)
         self.assertEqual((first.edge, bench.finish(w, light=w.whole).edge), (896, 256))
-        (w.folder / 'finish.json').unlink()
-        with self.assertRaisesRegex(RuntimeError, 'now renders the whole stack once more'):
-            bench.finish(again())
-        np.testing.assert_array_equal(bench.finish(again()).light, first.light)
+        fills = lambda: (m.store / 'last-fill.log').stat().st_mtime_ns
+        filled, mine = fills(), Path(temp.name) / 'mine.json'
+        (w.folder / 'finish.json').rename(mine)
+        for _ in range(2):
+            with self.assertRaisesRegex(RuntimeError, 'again=True'):
+                bench.finish(opened())
+            np.testing.assert_array_equal(bench.finish(opened(), measured=mine).light, first.light)
+        self.assertEqual(fills(), filled)                           # nobody asked for a render, and none was made
+        np.testing.assert_array_equal(bench.finish(opened(again=True)).light, first.light)
+        self.assertGreater(fills(), filled)
+
+    @unittest.skipUnless(os.environ.get('BENCH_JOINED'), 'NOT RUN: BENCH_JOINED names no joined window')
+    def test_a_join_without_its_rule_warns_through_fold_and_finish(self):
+        """BENCH_JOINED: a kept window of a real stack that STREHL_HIGHLIGHT_EDGE=long joined, `;`, a finish.json for it."""
+        folder, measured = map(Path, os.environ['BENCH_JOINED'].split(';'))
+        temp = tempfile.TemporaryDirectory(prefix='bench-joined-', dir=os.environ.get('STREHL_TEST_TMP'))
+        self.addCleanup(temp.cleanup)
+        x, y = bench.Window(folder)._rect[:2]
+        w = bench.Window(folder, os.environ['BENCH_PROGRAM'], temp.name, 1, [x + 300, y + 300, 200, 200])
+        given = {'measured': measured, 'camera': 'ILCE-7CR:100', 'filled_by': w.build}
+        for call, warns in ((lambda: bench.fold(w, {}, filled_by=w.build), 1), (lambda: bench.finish(w, {}, **given), 1),
+                            (lambda: bench.finish(w, {'STREHL_PYRAMID_ONE_EXPOSURE': 'on'}, **given), 0)):
+            with contextlib.redirect_stderr(io.StringIO()) as heard:
+                a = call()
+            self.assertEqual((len(a.warnings), heard.getvalue().count('WARNING')), (warns, warns), heard.getvalue())
+            self.assertTrue(all('STREHL_HIGHLIGHT_EDGE=long without STREHL_PYRAMID_ONE_EXPOSURE=on' in t for t in a.warnings))
 
 
 if __name__ == '__main__':

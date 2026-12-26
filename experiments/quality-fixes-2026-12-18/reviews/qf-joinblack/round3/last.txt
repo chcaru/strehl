@@ -1,0 +1,5 @@
+waiting for the gpu lock
+rule off exit 0 ['WARNING: STREHL_HIGHLIGHT_EDGE=colour without STREHL_PYRAMID_ONE_EXPOSURE=on dims the core of one glint in five; set both']
+rule on exit 0 []
+drain 0
+drain 0

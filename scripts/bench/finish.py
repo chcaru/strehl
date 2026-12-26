@@ -10,7 +10,7 @@ import tempfile
 
 import numpy as np
 
-from . import _aloud, _environment, _picture, _program, _run, _upright, _which
+from . import _aloud, _environment, _picture, _program, _run, _upright, _warned, _which
 from .help import call
 
 
@@ -21,12 +21,12 @@ class Finish:
     as they take one of yours, and then the photograph's own light stands round the place. `measured` says where the
     whole picture's numbers came from. `edge` says from how many pixels off a cut edge on it is true: 256 where you
     gave the render's own merge, 896 where the merge was folded anew. The nearest 256 are left out. `where` as for a
-    window. `about` has the engine's notes, `said` its lines."""
+    window. `about` has the engine's notes, `said` its lines, `warnings` what it warned of."""
 
     merge = None
 
     def __init__(self, w, about, said, lying):
-        self._w, self.about, self.said = w, about, said
+        self._w, self.about, self.said, self.warnings = w, about, said, _warned(said)
         self.edge, out = about['true_from_border'], about['left_out']
         self.measured = about['measured']
         x, y, wide, high = w._rect
@@ -98,11 +98,12 @@ def _lying(w, light):
 
 
 def _how_to_fill(w):
-    """What gives a window its missing finish.json. `window` opens a kept window without the engine, so its note goes."""
+    """What gives a window its missing finish.json. Only when asked for: it is a whole render."""
     if not w._note:
         return 'This one was not opened by window(...), which fills one that has its numbers.'
-    return ('Fill the window again: the same call of window(...) now renders the whole stack once more, keeps the planes '
-            'that lie there, and writes the numbers beside them. help("window") says what that costs.')
+    return ('The same call as window(..., again=True) renders the whole stack once more, keeps the planes that lie '
+            'there, and writes the numbers beside them. help("window") says what that costs. Without again=True nothing '
+            'is rendered.')
 
 
 @call
@@ -145,10 +146,11 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         keeps it. S must be of the same size and placing. .measured says whose numbers were used, and .edge from
         how many pixels off a cut edge it is true: 256 with light=w.whole, 896 for a merge folded anew. Nearer, it
         warns.
+        .warnings lists what the engine warned of on the way, in its own words, and they are printed too.
     Costs: a fold, and seconds more, with the locks of `fold`: see its page. On the card it took 6.3 GB of commit at
         its peak, for windows of 151 planes, 4344 x 2478 pixels, and 182 planes, 2004 x 1800. A wider place takes more.
     Cannot: work without the numbers of the whole picture. Where a window has lost its finish.json, the refusal says so,
-        and the same call of `window` then renders the stack once more and writes it; or give measured=.
+        and the same call of `window` with again=True renders the stack once more and writes it; or give measured=.
         Be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
         picture, and look takes them from S. Repeat a render that did more between the merge and the
         master, such as a guide tone: it is refused.
@@ -176,10 +178,10 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
         except RuntimeError as why:
             said = str(why)
-            if 'holds no finish.json' in said:
-                said += '\n' + _how_to_fill(w)
-            if 'Fill the window again' in said:
+            if 'Fill the window again' in said:                     # the engine found it damaged
                 w._forget()
+            if 'holds no finish.json' in said:                      # its planes are sound, so its note stays
+                said += '\n' + _how_to_fill(w)
             raise RuntimeError(_which(said)) from None
         import tifffile
         told = json.loads((out / 'fold/fold.json').read_text())

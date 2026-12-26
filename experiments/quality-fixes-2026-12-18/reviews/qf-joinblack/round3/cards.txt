@@ -1,0 +1,39 @@
+drain 0
+gpu lib 0
+gpu ignored 0
+gpu-convolve.exe 0
+gpu-convolve.exe ignored 0
+gpu-convolve_lost.exe 0
+gpu-convolve_lost.exe ignored 0
+gpu-fold.exe 0
+gpu-fold.exe ignored 0
+gpu-fold_lost.exe 0
+gpu-fold_lost.exe ignored 0
+gpu-graphics_error.exe 0
+gpu-graphics_error.exe ignored 0
+gpu-group_check.exe 0
+gpu-group_check.exe ignored 0
+gpu-group_check_faults.exe 0
+gpu-group_check_faults.exe ignored 0
+gpu-group_check_lost.exe 0
+gpu-group_check_lost.exe ignored 0
+gpu-probe_noise.exe 0
+gpu-probe_noise.exe ignored 0
+gpu-probe_sums.exe 0
+gpu-probe_sums.exe ignored 0
+gpu-relative_evidence_fuzz.exe 0
+gpu-relative_evidence_fuzz.exe ignored 0
+gpu-room.exe 0
+gpu-room.exe ignored 0
+gpu-screen_census.exe 0
+gpu-screen_census.exe ignored 0
+gpu-self_test.exe 0
+gpu-self_test.exe ignored 0
+gpu-support.exe 0
+gpu-support.exe ignored 0
+gpu-timing.exe 0
+gpu-timing.exe ignored 0
+gpu-window.exe 0
+gpu-window.exe ignored 0
+race tests failed 0 of 40
+whole library, all tests at once, failed 0 of 10

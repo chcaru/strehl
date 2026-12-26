@@ -1,0 +1,8 @@
+dragonfly blown own 15 pairs, 216245 px: power over the model's, by the middle: 0.43 (pairs 0.36 to 1.44), by the mean 0.44; with 1.6 added 2.09
+dragonfly under the ramp own 15 pairs, 469953 px: power over the model's, by the middle: 0.55 (pairs 0.41 to 2.19), by the mean 0.86; with 1.6 added 2.30
+dragonfly blown borrowed 15 pairs, 216488 px: power over the model's, by the middle: 0.43 (pairs 0.36 to 1.44), by the mean 0.44; with 1.6 added 2.08
+dragonfly under the ramp borrowed 15 pairs, 470508 px: power over the model's, by the middle: 0.57 (pairs 0.40 to 1.92), by the mean 1.15; with 1.6 added 2.32
+scarab under the ramp own 18 pairs, 1638365 px: power over the model's, by the middle: 0.79 (pairs 0.38 to 10.22), by the mean 1.23; with 1.6 added 2.59
+scarab under the ramp borrowed 18 pairs, 1637373 px: power over the model's, by the middle: 0.71 (pairs 0.38 to 15.40), by the mean 1.04; with 1.6 added 2.43
+scarab blown own 7 pairs, 3297 px: power over the model's, by the middle: 0.74 (pairs 0.30 to 8.46), by the mean 1.55; with 1.6 added 3.92
+scarab blown borrowed 7 pairs, 3299 px: power over the model's, by the middle: 0.76 (pairs 0.30 to 8.51), by the mean 1.55; with 1.6 added 2.17

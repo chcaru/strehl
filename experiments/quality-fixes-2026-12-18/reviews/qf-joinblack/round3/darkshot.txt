@@ -1,0 +1,1 @@
+dark red pixels in the 80 px round each of the 311 glints (places overlap, counted each time): {'single shot': 373, 'today': 207, 'rule': 252, 'rule, no layer': 301}
