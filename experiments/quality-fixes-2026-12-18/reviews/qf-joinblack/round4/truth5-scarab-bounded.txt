@@ -1,0 +1,11 @@
+5098,5122   263 px plane 129 side 285 | off the sharp plane: today 48, rule 13, bounded 25 | lighter: +20 -9 -2 |
+5144,5576    75 px plane 134 side 239 | off the sharp plane: today 69, rule 13, bounded 31 | lighter: -43 -12 -23 |
+5128,5670    51 px plane 135 side 249 | off the sharp plane: today 52, rule 6, bounded 22 | lighter: -22 -0 -8 |
+4318,4662    47 px plane 132 side 734 | off the sharp plane: today 46, rule 25, bounded 9 | lighter: +21 -23 -6 |
+3700,5534    46 px plane 145 side 116 | off the sharp plane: today 82, rule 11, bounded 32 | lighter: -65 -3 -23 |
+3764,5300    42 px plane 145 side 180 | off the sharp plane: today 44, rule 3, bounded 23 | lighter: +28 -0 +13 | BACK
+4018,5214    31 px plane 143 side 434 | off the sharp plane: today 64, rule 19, bounded 20 | lighter: +40 +11 +12 | BACK
+5130,5630    27 px plane 135 side 253 | off the sharp plane: today 52, rule 9, bounded 23 | lighter: -39 -2 -17 |
+scarab 95 patches; made veils found as added: 10 of 10
+   rule {'nearer': 83, 'TAKEN': 33, 'TAKEN px': 2846, 'alike': 10, 'farther': 2}
+   bounded {'nearer': 83, 'TAKEN': 31, 'TAKEN px': 2773, 'alike': 10, 'farther': 2, 'BACK': 2}

@@ -1,0 +1,16 @@
+beetle gain lit 1.27 dark 1.10
+beetle must fail: 11 of 12 made losses found, 19 spots in all
+beetle: against today, rule LOSES 0 (lit 0, dark 0; 0 px), WINS 56 (lit 16, dark 40; 2507 px)
+   lost: 
+beetle: against today, bounded LOSES 0 (lit 0, dark 0; 0 px), WINS 32 (lit 7, dark 25; 1261 px)
+   lost: 
+beetle: against rule, bounded LOSES 2 (lit 1, dark 1; 86 px), WINS 0 (lit 0, dark 0; 0 px)
+   lost: 4464,4923 dark 60 px, plane 110, side 228 | 4430,4709 lit 26 px, plane 108, side 442
+beetle: against today, bounded, no layer LOSES 2 (lit 1, dark 1; 52 px), WINS 34 (lit 7, dark 27; 1374 px)
+   lost: 4267,3609 lit 24 px, plane 100, side 1049 | 5264,3653 dark 28 px, plane 78, side 399
+beetle: against rule, no layer, bounded, no layer LOSES 2 (lit 1, dark 1; 86 px), WINS 0 (lit 0, dark 0; 0 px)
+   lost: 4464,4923 dark 60 px, plane 110, side 228 | 4430,4709 lit 26 px, plane 108, side 442
+beetle: against today, no layer, bounded, no layer LOSES 0 (lit 0, dark 0; 0 px), WINS 43 (lit 7, dark 36; 1614 px)
+   lost: 
+beetle: against today, room LOSES 0 (lit 0, dark 0; 0 px), WINS 0 (lit 0, dark 0; 0 px)
+   lost: 

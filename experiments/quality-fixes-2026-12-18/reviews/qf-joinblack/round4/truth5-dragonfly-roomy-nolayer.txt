@@ -1,0 +1,30 @@
+2720,3548  2494 px plane 79 side 1184 | off the sharp plane: today 26, rule, no layer 41, roomy, no layer 28 | lighter: -10 +21 -25 |
+1670,1956  1133 px plane 72 side 134 | off the sharp plane: today 19, rule, no layer 54, roomy, no layer 19 | lighter: -15 +25 -15 | ADDED by rule, no layer
+2826,3566   886 px plane 81 side 1187 | off the sharp plane: today 17, rule, no layer 55, roomy, no layer 16 | lighter: -6 +28 -7 | ADDED by rule, no layer
+2824,3484   594 px plane 82 side 1189 | off the sharp plane: today 27, rule, no layer 51, roomy, no layer 25 | lighter: -9 +25 -10 |
+2752,2810   583 px plane 101 side 1216 | off the sharp plane: today 55, rule, no layer 81, roomy, no layer 93 | lighter: -53 -76 -82 |
+1578,1618   575 px plane 72 side 42 | off the sharp plane: today 15, rule, no layer 15, roomy, no layer 55 | lighter: -5 -5 +28 | ADDED by roomy, no layer
+2722,2870   386 px plane 82 side 1186 | off the sharp plane: today 19, rule, no layer 43, roomy, no layer 16 | lighter: -8 +20 -11 |
+1578,2766   284 px plane 29 side 42 | off the sharp plane: today 130, rule, no layer 130, roomy, no layer 52 | lighter: -100 -100 -59 |
+1602,1618   280 px plane 132 side 42 | off the sharp plane: today 209, rule, no layer 209, roomy, no layer 132 | lighter: -149 -149 -100 |
+1578,3110   265 px plane 62 side 42 | off the sharp plane: today 66, rule, no layer 66, roomy, no layer 21 | lighter: +36 +36 -13 |
+1578,2804   154 px plane 64 side 42 | off the sharp plane: today 77, rule, no layer 77, roomy, no layer 50 | lighter: -63 -63 -35 |
+1578,1938   115 px plane 70 side 42 | off the sharp plane: today 39, rule, no layer 39, roomy, no layer 24 | lighter: +6 +6 -20 |
+1594,4910   113 px plane 52 side 58 | off the sharp plane: today 53, rule, no layer 53, roomy, no layer 17 | lighter: +14 +14 +0 |
+1578,4068   113 px plane 55 side 42 | off the sharp plane: today 57, rule, no layer 57, roomy, no layer 13 | lighter: +38 +38 +3 |
+1672,1902   111 px plane 73 side 136 | off the sharp plane: today 22, rule, no layer 37, roomy, no layer 22 | lighter: -15 +10 -16 |
+1578,2642    85 px plane 64 side 42 | off the sharp plane: today 45, rule, no layer 45, roomy, no layer 29 | lighter: +13 +13 -19 |
+1706,2590    80 px plane 54 side 170 | off the sharp plane: today 29, rule, no layer 64, roomy, no layer 30 | lighter: -5 +27 -2 | ADDED by rule, no layer
+1668,2004    77 px plane 68 side 132 | off the sharp plane: today 19, rule, no layer 37, roomy, no layer 18 | lighter: -14 +15 -16 |
+2690,2874    63 px plane 81 side 1154 | off the sharp plane: today 27, rule, no layer 57, roomy, no layer 27 | lighter: -9 +29 -9 | ADDED by rule, no layer
+1578,3154    62 px plane 64 side 42 | off the sharp plane: today 84, rule, no layer 84, roomy, no layer 20 | lighter: -45 -45 -12 |
+2776,3206    57 px plane 99 side 1237 | off the sharp plane: today 48, rule, no layer 92, roomy, no layer 91 | lighter: +6 +40 +39 | ADDED by rule, no layer ADDED by roomy, no layer
+1578,4098    54 px plane 56 side 42 | off the sharp plane: today 42, rule, no layer 42, roomy, no layer 18 | lighter: -24 -24 -5 |
+2756,3650    50 px plane 77 side 1220 | off the sharp plane: today 67, rule, no layer 46, roomy, no layer 66 | lighter: -42 -21 -42 |
+1578,4098    38 px plane 56 side 42 | off the sharp plane: today 64, rule, no layer 64, roomy, no layer 45 | lighter: -45 -45 -14 |
+1620,2710    35 px plane 69 side 84 | off the sharp plane: today 104, rule, no layer 104, roomy, no layer 46 | lighter: -50 -50 -26 |
+2814,3428    31 px plane 100 side 1199 | off the sharp plane: today 31, rule, no layer 64, roomy, no layer 39 | lighter: -10 +26 +14 | ADDED by rule, no layer
+1682,5814    30 px plane 48 side 105 | off the sharp plane: today 19, rule, no layer 19, roomy, no layer 63 | lighter: -3 -3 -33 |
+dragonfly 135 patches; made veils found as added: 10 of 10
+   rule, no layer {'farther': 25, 'nearer': 49, 'TAKEN': 10, 'TAKEN px': 5918, 'ADDED': 6, 'ADDED px': 2250, 'alike': 60}
+   roomy, no layer {'alike': 53, 'nearer': 63, 'TAKEN': 12, 'TAKEN px': 6296, 'farther': 18, 'ADDED': 2, 'ADDED px': 632}

@@ -1,0 +1,64 @@
+1. ORDER: twelve planes, a clipped glint and bright texture sharp in plane 5
+   off      most that an order changes 0.0039 DN of a top of 35835
+   on       most that an order changes 0.0078 DN of a top of 91577
+   bounded  most that an order changes 0.0078 DN of a top of 68178
+   room     most that an order changes 0.0039 DN of a top of 35835
+2. NO SHORTER EXPOSURE: 24 planes, texture sharp in planes 11 to 13, a tenth of it in the others; period in px, height in noises of one plane; share kept, distance from the truth in noises
+   period  6 height 0.15  | off 0.288 0.484 | on 0.288 0.484 (0 px, most 0.00 noises) | bounded 0.288 0.484 (21350 px, most 0.01 noises) | room 0.288 0.484 (21350 px, most 0.01 noises)
+   period  6 height 0.25  | off 0.281 0.529 | on 0.281 0.529 (0 px, most 0.00 noises) | bounded 0.281 0.529 (20869 px, most 0.01 noises) | room 0.281 0.529 (20869 px, most 0.01 noises)
+   period  6 height 0.4   | off 0.305 0.644 | on 0.305 0.644 (0 px, most 0.00 noises) | bounded 0.305 0.644 (17526 px, most 0.02 noises) | room 0.305 0.644 (17526 px, most 0.02 noises)
+   period  6 height 0.6   | off 0.453 0.894 | on 0.453 0.894 (0 px, most 0.00 noises) | bounded 0.453 0.894 (19350 px, most 0.03 noises) | room 0.453 0.894 (19350 px, most 0.03 noises)
+   period  6 height 1     | off 1.103 1.311 | on 1.103 1.311 (0 px, most 0.00 noises) | bounded 1.103 1.311 (25814 px, most 0.08 noises) | room 1.103 1.311 (25814 px, most 0.08 noises)
+   period  6 height 1.5   | off 1.207 1.077 | on 1.207 1.077 (0 px, most 0.00 noises) | bounded 1.207 1.077 (18347 px, most 0.00 noises) | room 1.207 1.077 (18347 px, most 0.00 noises)
+   period  6 height 3     | off 1.093 0.864 | on 1.093 0.864 (0 px, most 0.00 noises) | bounded 1.093 0.864 (13607 px, most 0.00 noises) | room 1.093 0.864 (13607 px, most 0.00 noises)
+   period  6 height 20    | off 1.003 0.598 | on 1.003 0.598 (0 px, most 0.00 noises) | bounded 1.003 0.598 (15701 px, most 0.00 noises) | room 1.003 0.598 (15701 px, most 0.00 noises)
+   period  6 height 300   | off 1.000 0.644 | on 1.000 0.644 (0 px, most 0.00 noises) | bounded 1.000 0.644 (22275 px, most 0.00 noises) | room 1.000 0.644 (22275 px, most 0.00 noises)
+   period 12 height 0.15  | off 0.236 0.475 | on 0.236 0.475 (0 px, most 0.00 noises) | bounded 0.236 0.475 (18139 px, most 0.03 noises) | room 0.236 0.475 (18139 px, most 0.03 noises)
+   period 12 height 0.25  | off 0.290 0.504 | on 0.290 0.504 (0 px, most 0.00 noises) | bounded 0.290 0.504 (21246 px, most 0.08 noises) | room 0.290 0.504 (21246 px, most 0.08 noises)
+   period 12 height 0.4   | off 0.512 0.543 | on 0.512 0.543 (0 px, most 0.00 noises) | bounded 0.512 0.543 (32098 px, most 0.11 noises) | room 0.512 0.543 (32098 px, most 0.11 noises)
+   period 12 height 0.6   | off 0.807 0.535 | on 0.807 0.535 (0 px, most 0.00 noises) | bounded 0.807 0.535 (48249 px, most 0.06 noises) | room 0.807 0.535 (48249 px, most 0.06 noises)
+   period 12 height 1     | off 0.795 0.645 | on 0.795 0.645 (0 px, most 0.00 noises) | bounded 0.795 0.645 (21593 px, most 0.00 noises) | room 0.795 0.645 (21593 px, most 0.00 noises)
+   period 12 height 1.5   | off 0.870 0.950 | on 0.870 0.950 (0 px, most 0.00 noises) | bounded 0.870 0.950 (17381 px, most 0.00 noises) | room 0.870 0.950 (17381 px, most 0.00 noises)
+   period 12 height 3     | off 1.077 1.179 | on 1.077 1.179 (0 px, most 0.00 noises) | bounded 1.077 1.179 (17460 px, most 0.00 noises) | room 1.077 1.179 (17460 px, most 0.00 noises)
+   period 12 height 20    | off 1.004 0.641 | on 1.004 0.641 (0 px, most 0.00 noises) | bounded 1.004 0.641 (47970 px, most 0.00 noises) | room 1.004 0.641 (47970 px, most 0.00 noises)
+   period 12 height 300   | off 1.000 0.639 | on 1.000 0.639 (0 px, most 0.00 noises) | bounded 1.000 0.639 (48868 px, most 0.00 noises) | room 1.000 0.639 (48868 px, most 0.00 noises)
+   period 24 height 0.15  | off 0.255 0.472 | on 0.255 0.472 (0 px, most 0.00 noises) | bounded 0.255 0.472 (66716 px, most 0.03 noises) | room 0.255 0.472 (66716 px, most 0.03 noises)
+   period 24 height 0.25  | off 0.370 0.490 | on 0.370 0.490 (0 px, most 0.00 noises) | bounded 0.370 0.490 (93911 px, most 0.08 noises) | room 0.370 0.490 (93911 px, most 0.08 noises)
+   period 24 height 0.4   | off 0.741 0.482 | on 0.741 0.482 (0 px, most 0.00 noises) | bounded 0.741 0.482 (107317 px, most 0.07 noises) | room 0.741 0.482 (107317 px, most 0.07 noises)
+   period 24 height 0.6   | off 0.840 0.493 | on 0.840 0.493 (0 px, most 0.00 noises) | bounded 0.840 0.493 (92311 px, most 0.13 noises) | room 0.840 0.493 (92311 px, most 0.13 noises)
+   period 24 height 1     | off 0.974 0.482 | on 0.974 0.482 (0 px, most 0.00 noises) | bounded 0.974 0.482 (74230 px, most 0.00 noises) | room 0.974 0.482 (74230 px, most 0.00 noises)
+   period 24 height 1.5   | off 0.964 0.482 | on 0.964 0.482 (0 px, most 0.00 noises) | bounded 0.964 0.482 (59891 px, most 0.00 noises) | room 0.964 0.482 (59891 px, most 0.00 noises)
+   period 24 height 3     | off 0.928 0.587 | on 0.928 0.587 (0 px, most 0.00 noises) | bounded 0.928 0.587 (50806 px, most 0.00 noises) | room 0.928 0.587 (50806 px, most 0.00 noises)
+   period 24 height 20    | off 1.009 0.998 | on 1.009 0.998 (0 px, most 0.00 noises) | bounded 1.009 0.998 (50888 px, most 0.00 noises) | room 1.009 0.998 (50888 px, most 0.00 noises)
+   period 24 height 300   | off 1.000 0.650 | on 1.000 0.650 (0 px, most 0.00 noises) | bounded 1.000 0.650 (65256 px, most 0.00 noises) | room 1.000 0.650 (65256 px, most 0.00 noises)
+3. GLOW: 24 planes, a round smooth light of width s px that is sharp in plane 12 and wider and lower elsewhere (blur 0.35 s a plane); its top and its error, as shares of the true top; the mean of 6 seeds
+   grain 0    top  20000 width  1.5 | off 0.703 off 0.340 | on 0.952 off 0.073 | bounded 0.856 off 0.170 | room 0.703 off 0.340
+   grain 0    top  20000 width    3 | off 0.674 off 0.344 | on 0.955 off 0.085 | bounded 0.756 off 0.279 | room 0.674 off 0.344
+   grain 0    top  20000 width    6 | off 0.669 off 0.347 | on 0.922 off 0.093 | bounded 0.670 off 0.346 | room 0.669 off 0.347
+   grain 0    top  20000 width   12 | off 0.678 off 0.342 | on 0.940 off 0.086 | bounded 0.680 off 0.340 | room 0.678 off 0.342
+   grain 0    top  20000 width   20 | off 0.678 off 0.341 | on 0.944 off 0.089 | bounded 0.678 off 0.340 | room 0.678 off 0.341
+   grain 0    top  60000 width  1.5 | off 0.208 off 0.821 | on 0.955 off 0.063 | bounded 0.878 off 0.132 | room 0.208 off 0.821
+   grain 0    top  60000 width    3 | off 0.259 off 0.737 | on 0.954 off 0.066 | bounded 0.647 off 0.360 | room 0.259 off 0.737
+   grain 0    top  60000 width    6 | off 0.323 off 0.684 | on 0.948 off 0.084 | bounded 0.496 off 0.525 | room 0.323 off 0.684
+   grain 0    top  60000 width   12 | off 0.410 off 0.618 | on 0.934 off 0.077 | bounded 0.576 off 0.437 | room 0.410 off 0.618
+   grain 0    top  60000 width   20 | off 0.394 off 0.605 | on 0.947 off 0.068 | bounded 0.750 off 0.249 | room 0.394 off 0.605
+   grain 0    top 400000 width  1.5 | off 0.957 off 0.056 | on 0.957 off 0.055 | bounded 0.970 off 0.042 | room 0.957 off 0.056
+   grain 0    top 400000 width    3 | off 0.954 off 0.055 | on 0.954 off 0.055 | bounded 0.969 off 0.039 | room 0.954 off 0.055
+   grain 0    top 400000 width    6 | off 0.947 off 0.063 | on 0.946 off 0.064 | bounded 0.949 off 0.062 | room 0.947 off 0.063
+   grain 0    top 400000 width   12 | off 0.945 off 0.069 | on 0.936 off 0.072 | bounded 0.937 off 0.071 | room 0.945 off 0.069
+   grain 0    top 400000 width   20 | off 0.948 off 0.070 | on 0.946 off 0.060 | bounded 0.946 off 0.060 | room 0.948 off 0.070
+   grain 0.03 top  20000 width  1.5 | off 0.703 off 0.345 | on 0.952 off 0.075 | bounded 0.857 off 0.172 | room 0.703 off 0.345
+   grain 0.03 top  20000 width    3 | off 0.674 off 0.349 | on 0.956 off 0.089 | bounded 0.756 off 0.280 | room 0.674 off 0.349
+   grain 0.03 top  20000 width    6 | off 0.669 off 0.361 | on 0.922 off 0.108 | bounded 0.670 off 0.360 | room 0.669 off 0.361
+   grain 0.03 top  20000 width   12 | off 0.678 off 0.357 | on 0.940 off 0.093 | bounded 0.680 off 0.356 | room 0.678 off 0.357
+   grain 0.03 top  20000 width   20 | off 0.678 off 0.386 | on 0.944 off 0.096 | bounded 0.678 off 0.361 | room 0.678 off 0.386
+   grain 0.03 top  60000 width  1.5 | off 0.208 off 0.826 | on 0.955 off 0.065 | bounded 0.879 off 0.133 | room 0.208 off 0.826
+   grain 0.03 top  60000 width    3 | off 0.261 off 0.738 | on 0.954 off 0.067 | bounded 0.648 off 0.360 | room 0.261 off 0.738
+   grain 0.03 top  60000 width    6 | off 0.325 off 0.682 | on 0.947 off 0.095 | bounded 0.497 off 0.525 | room 0.325 off 0.682
+   grain 0.03 top  60000 width   12 | off 0.416 off 0.619 | on 0.934 off 0.098 | bounded 0.576 off 0.456 | room 0.416 off 0.619
+   grain 0.03 top  60000 width   20 | off 0.395 off 0.628 | on 0.947 off 0.086 | bounded 0.750 off 0.268 | room 0.395 off 0.628
+   grain 0.03 top 400000 width  1.5 | off 0.957 off 0.057 | on 0.957 off 0.057 | bounded 0.971 off 0.043 | room 0.957 off 0.057
+   grain 0.03 top 400000 width    3 | off 0.954 off 0.055 | on 0.954 off 0.056 | bounded 0.970 off 0.041 | room 0.954 off 0.055
+   grain 0.03 top 400000 width    6 | off 0.948 off 0.064 | on 0.947 off 0.065 | bounded 0.950 off 0.061 | room 0.948 off 0.064
+   grain 0.03 top 400000 width   12 | off 0.945 off 0.071 | on 0.944 off 0.072 | bounded 0.946 off 0.070 | room 0.945 off 0.071
+   grain 0.03 top 400000 width   20 | off 0.950 off 0.067 | on 0.949 off 0.082 | bounded 0.950 off 0.081 | room 0.950 off 0.067
