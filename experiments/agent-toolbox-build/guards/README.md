@@ -46,9 +46,10 @@ Second round, MEASURED the same way: `window` twice, `fold`, `why`, `finish`, `l
 says of the black ground was not measured: a line, a layer in the settings, and an undo. On the two
 merged as they were it was refused.
 
-**The bench as it was (`2b4da9a51`) passed the same check** for `window`, `fold`, `why`, `finish`, `lost`,
-`peek`, `stack`, `renders`, `offer` and `Row.read`: called in the ordinary way, with `BENCH_STORE` elsewhere,
-it wrote nothing beside the shots. Hole 1 needed a caller who named a place in the capture.
+**The bench as it was (`2b4da9a51`) passed the same check** for `window`, `fold`, `why`, `finish`,
+`lost`, `peek`, `stack`, `renders`, `offer` and `Row.read`: called in the ordinary way, with
+`BENCH_STORE` elsewhere, it wrote nothing beside the shots. Hole 1 needed a caller who named a place
+in the capture.
 
 The older suites with the engine, first round, in parts, because a whole run was not wanted while
 others waited:
