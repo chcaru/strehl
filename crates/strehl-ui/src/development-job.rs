@@ -89,7 +89,7 @@ impl DevelopmentJob {
             cancelled,
             self.coverage.as_ref().map(|mask| mask.values.as_ref()),
         )?;
-        strehl_cli::recipe_run::say_layers(path, &report.marks)?;
+        strehl_cli::recipe_run::say_layers(path, &report.marks, &report.layers_left_out)?;
         Ok(report)
     }
 
@@ -115,7 +115,7 @@ impl DevelopmentJob {
             &extras,
             cancelled,
         )?;
-        strehl_cli::recipe_run::say_layers(path, &report.marks)?;
+        strehl_cli::recipe_run::say_layers(path, &report.marks, &report.layers_left_out)?;
         Ok(report)
     }
 

@@ -10,6 +10,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -742,9 +743,12 @@ class Layers(unittest.TestCase):
                     of = own if name.startswith('code') else S
                     more = {'after': 'curve'} if of is own else {}
                     file = pathlib.Path(bench.develop(of, like=S, out=home / name, **more, **ask).file)
-                    self.assertIn(b'Marked by Strehl: drawn, added', file.read_bytes())
+                    # HDR has no place for one after the curve: it is named, and its mark is not that file's.
+                    marks = ['added'] if ask.get('hdr') else ['drawn', 'added']
+                    self.assertIn(f'Marked by Strehl: {", ".join(marks)}'.encode(), file.read_bytes())
                     beside = file.with_name(file.name + '.made.toml').read_text('utf-8')
-                    self.assertRegex(beside, r'layers = \["drawn", "added"\]')
+                    self.assertIn(f'layers = {json.dumps(marks)}', beside)
+                    self.assertEqual(bool(re.search('^layers_left_out = .*a leg', beside, re.M)), bool(ask.get('hdr')))
             a, b = (tifffile_read(home / name) for name in ('plain.tiff', 'a.tiff'))
             np.testing.assert_allclose(b[200, 200] / 65535, (0.8, 0.1, 0.1), atol=2e-3)
             self.assertFalse(np.array_equal(a[600, 400], b[600, 400]))

@@ -479,10 +479,13 @@ impl DevelopmentRecipe {
         Ok(())
     }
 
-    /// What the layers did to the light, each word once.
-    pub fn layer_marks(&self) -> Vec<String> {
+    /// What the layers did to the light of a picture, each word once. HDR has none of
+    /// those after the curve.
+    pub fn layer_marks(&self, hdr: bool) -> Vec<String> {
         let mut marks: Vec<String> = Vec::new();
-        for mark in self.layers.iter().flat_map(|l| &l.marks) {
+        let layers = self.layers.iter();
+        let layers = layers.filter(|l| !hdr || l.curve == LayerPlace::Before);
+        for mark in layers.flat_map(|l| &l.marks) {
             if !marks.contains(mark) {
                 marks.push(mark.clone());
             }
@@ -501,10 +504,26 @@ impl DevelopmentRecipe {
     }
 
     /// Those after the curve, by name: HDR has no place for them.
-    pub(crate) fn layers_after(&self) -> Vec<String> {
-        self.drawn(LayerPlace::After)
-            .map(|(l, _)| l.called())
-            .collect()
+    pub fn layers_left_out(&self, hdr: bool) -> Vec<String> {
+        let after = self.drawn(LayerPlace::After).filter(|_| hdr);
+        after.map(|(l, _)| l.called()).collect()
+    }
+
+    /// The same in a sentence, for whoever exports.
+    pub fn left_out_in_words(&self, hdr: bool) -> Option<String> {
+        let left = self.layers_left_out(hdr);
+        let (one, them) = (
+            ("The layer", "is", "It lies"),
+            ("The layers", "are", "They lie"),
+        );
+        let (layer, is, lies) = if left.len() > 1 { them } else { one };
+        (!left.is_empty()).then(|| {
+            format!(
+                "{layer} of {} {is} left out of the HDR file. {lies} after the curve, and HDR has no \
+                 such values.",
+                left.join(" and ")
+            )
+        })
     }
 }
 

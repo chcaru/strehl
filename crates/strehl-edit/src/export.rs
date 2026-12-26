@@ -103,7 +103,7 @@ impl ExportSettings {
     /// The settings with the layers' marks in the file's description; `None`
     /// without a layer.
     fn marked(&self, recipe: &DevelopmentRecipe) -> Result<Option<Self>> {
-        let marks = recipe.layer_marks();
+        let marks = recipe.layer_marks(self.hdr);
         if marks.is_empty() {
             return Ok(None);
         }
@@ -387,11 +387,8 @@ fn export_image_inner(
         scale_bar: staged.and_then(|s| s.scale_bar),
         metadata: written,
         gain_map,
-        marks: recipe.layer_marks(),
-        layers_left_out: match settings.hdr {
-            true => recipe.layers_after(),
-            false => Vec::new(),
-        },
+        marks: recipe.layer_marks(settings.hdr),
+        layers_left_out: recipe.layers_left_out(settings.hdr),
     })
 }
 

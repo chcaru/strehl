@@ -1676,6 +1676,8 @@ impl BatchProgress {
 /// What a finished batch wrote.
 #[derive(Debug, Default)]
 pub(crate) struct BatchDone {
+    /// Layers that an HDR file among them does not have, in words.
+    pub left_out: Option<String>,
     pub written: Vec<(BatchFile, Option<crate::workspace_history::PhotoExport>)>,
     pub failed: Vec<(PathBuf, String)>,
     pub cancelled: bool,
@@ -1724,6 +1726,8 @@ pub(crate) fn run_batch(
                         context.date,
                         &progress.cancelled,
                     )?;
+                    let left_out = context.job.recipe().left_out_in_words(settings.hdr);
+                    done.left_out = done.left_out.take().or(left_out);
                     progress.set(index, BatchPhase::Recording);
                     context
                         .version

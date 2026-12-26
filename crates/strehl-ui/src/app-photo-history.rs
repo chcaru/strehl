@@ -29,7 +29,8 @@ enum Prepared {
         settings: ExportSettings,
         job: crate::development_job::DevelopmentJob,
     },
-    Recorded(PhotoExport),
+    /// And the layers that are not in it, in words.
+    Recorded(PhotoExport, Option<String>),
     Opened,
 }
 struct Pending {
@@ -71,6 +72,7 @@ struct Delivery {
     version: PhotoVersion,
     path: PathBuf,
     settings: ExportSettings,
+    left_out: Option<String>,
 }
 struct NameDraft {
     path: PathBuf,
@@ -626,18 +628,24 @@ impl StrehlApp {
                         );
                         self.catalog.save()?;
                         self.photo_history.dirty = false;
+                        let left_out = job.recipe().left_out_in_words(settings.hdr);
                         self.editor
                             .export_job(path.clone(), settings.clone(), job)?;
                         self.photo_history.delivery = Some(Delivery {
                             version,
                             path,
                             settings,
+                            left_out,
                         });
                     }
-                    Prepared::Recorded(record) => {
+                    Prepared::Recorded(record, left_out) => {
                         self.catalog.add_photo_export(record)?;
                         self.photo_history.dirty = true;
-                        self.photo_history.status = Some("Export recorded.".into());
+                        let status = "Export recorded.".to_owned();
+                        self.photo_history.status = Some(match left_out {
+                            Some(words) => format!("{status} {words}"),
+                            None => status,
+                        });
                     }
                     Prepared::Opened => {}
                 }
@@ -660,12 +668,13 @@ impl StrehlApp {
                     durable: true,
                     guard: None,
                     task: jobs::spawn_task("strehl-record-export", move |cancelled| {
-                        Ok(Prepared::Recorded(photographs::record_export(
+                        let record = photographs::record_export(
                             &delivery.version,
                             delivery.path,
                             delivery.settings,
                             &cancelled,
-                        )?))
+                        )?;
+                        Ok(Prepared::Recorded(record, delivery.left_out))
                     }),
                 });
             }

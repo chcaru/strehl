@@ -1030,10 +1030,17 @@ impl StrehlApp {
                     .as_ref()
                     .map(|l| l.ticked().map(|p| p.name.clone()).collect())
                     .unwrap_or_default();
+                let hdr = self.export_pane.station.library.as_ref().is_some_and(|l| {
+                    l.ticked().any(|p| {
+                        matches!(&p.output, crate::export_presets::PresetOutput::Image(i)
+                            if i.settings.hdr)
+                    })
+                });
                 self.start_export_batch(None)?;
-                return Ok(
-                    json!({"state":"queued","operation":"export_ticked_presets","presets":names}),
-                );
+                let mut answer =
+                    json!({"state":"queued","operation":"export_ticked_presets","presets":names});
+                self.say_what_is_left_out(&mut answer, hdr);
+                return Ok(answer);
             }
             Export {
                 file_name,
@@ -1096,8 +1103,11 @@ impl StrehlApp {
                         strehl_edit::ExportFormat::Jpeg => "jpg",
                     });
                 }
+                let hdr = settings.hdr;
                 self.start_tracked_export(target, settings)?;
-                return Ok(json!({"state":"queued","operation":"export","settings":resolved}));
+                let mut answer = json!({"state":"queued","operation":"export","settings":resolved});
+                self.say_what_is_left_out(&mut answer, hdr);
+                return Ok(answer);
             }
             // An agent's own last step on the photograph, never a hand's.
             Undo {} if self.editor.history.is_open() && self.editor.history.signer.is_some() => {
@@ -1715,6 +1725,17 @@ impl StrehlApp {
             self.result.as_ref()?.with_file_name("confidence.tiff"),
             size,
         ))
+    }
+}
+
+impl StrehlApp {
+    /// Tell whoever asked for an HDR file which layers it does not have.
+    fn say_what_is_left_out(&self, answer: &mut Value, hdr: bool) {
+        let recipe = &self.editor.recipe;
+        if let Some(words) = recipe.left_out_in_words(hdr) {
+            answer["layers_left_out"] = json!(recipe.layers_left_out(hdr));
+            answer["note"] = words.into();
+        }
     }
 }
 

@@ -415,3 +415,47 @@ fn b3_on_a_kept_version_with_a_layer_is_restored_or_refused_in_words() {
         "{said}"
     );
 }
+
+/// An HDR picture leaves out a layer after the curve: neither the file nor the note
+/// beside it says that it is drawn, and whoever exports is told that it is not there.
+#[test]
+fn c4_an_hdr_picture_does_not_say_what_it_leaves_out() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    merged(&photo, 9000, None); // an HDR picture needs the linear master
+    lay(&photo, LayerPlace::After);
+    let mut app = photo.open_with_history(&ctx);
+    app.set_export_directory(photo.dir.path().join("exports"))
+        .unwrap();
+    let export = C::Export {
+        file_name: "hdr".into(),
+        format: "avif".into(),
+        color_space: None,
+        hdr: Some(true),
+        quality: Some(90),
+        speed: Some(10),
+        gain_map: None,
+    };
+    let answer = command(&mut app, &ctx, "agent r", None, export);
+    let until = Instant::now() + Duration::from_secs(60);
+    while (app.photo_history_busy() || app.editor.exporting.is_some()) && Instant::now() < until {
+        app.poll_photo_history(&ctx);
+        app.poll_editing(&ctx);
+        std::thread::sleep(Duration::from_millis(3));
+    }
+    let path = photo.dir.path().join("exports/hdr.avif");
+    let marks = path.is_file().then(|| says(&path));
+    let note = std::fs::read_to_string(format!("{}.made.toml", path.display()));
+    let told = format!(
+        "{answer:?} {} {:?} {:?}",
+        app.status, app.editor.error, app.editor.history.note
+    );
+    assert!(told.contains("left out"), "nobody is told: {told}");
+    assert_eq!(
+        marks,
+        Some((false, false)),
+        "it says a mark of what is not in it"
+    );
+    assert!(note.unwrap().contains("layers_left_out = ["));
+    let status = app.photo_history_snapshot()["status"].to_string();
+    assert!(status.contains("left out"), "{status}");
+}
