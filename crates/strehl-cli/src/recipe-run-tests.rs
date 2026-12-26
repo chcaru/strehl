@@ -431,6 +431,40 @@ fn a_bare_command_leaves_a_record_of_an_uncleared_switch() {
     assert!(said.contains("NOT CLEARED"), "{said}");
 }
 
+/// An ordinary render over a marked picture takes its record away, also one from before the desktop's rename. A record
+/// of these very pixels stays, and so does a file that is no record.
+#[test]
+fn an_ordinary_render_takes_away_the_record_of_the_picture_before() {
+    let b = Bench::new("stale");
+    let master = b.dir.join("master.tiff");
+    let marked = || {
+        std::fs::write(&master, "hazy").unwrap();
+        let given = settings(&[("PYRAMID_COARSE_EVIDENCE", "relative-contrast")]);
+        let made = ByHand::note(&options(&[]), given).unwrap();
+        made.finish(&b.stack(), "me", &[&master]).unwrap();
+    };
+    marked();
+    forget(&master).unwrap();
+    assert!(refuse_without_marks(&master).is_err(), "it is that picture");
+    std::fs::write(&master, "clean").unwrap();
+    assert!(refuse_without_marks(&master).is_err(), "the stale record");
+    forget(&master).unwrap();
+    refuse_without_marks(&master).unwrap();
+    assert!(master.is_file() && !beside(&master, MADE).exists());
+
+    marked();
+    let partial = beside(&before_the_rename(&master), MADE);
+    std::fs::rename(beside(&master, MADE), &partial).unwrap();
+    std::fs::write(&master, "clean").unwrap();
+    forget(&master).unwrap();
+    assert!(!partial.exists());
+
+    let own = beside(&master, MADE);
+    std::fs::write(&own, "somebody = \"else\"\n").unwrap();
+    forget(&master).unwrap();
+    assert!(own.is_file());
+}
+
 /// Nothing with a debt, no file: an ordinary render leaves what it left before.
 #[test]
 fn a_bare_command_without_a_debt_leaves_nothing() {

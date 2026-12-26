@@ -613,6 +613,32 @@ fn write_beside(picture: &Path, ending: &str, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
+/// How every record begins, also one of the bench's `render.py`.
+const BEGINS: &str = "# What ran to make this picture";
+
+/// An ordinary render has written this picture. A record that still lies there names the picture that was there before,
+/// and would mark this one: it is taken away. One that names these very pixels stays, and so does a file of any other
+/// kind.
+pub fn forget(picture: &Path) -> Result<()> {
+    for file in [picture.to_path_buf(), before_the_rename(picture)] {
+        let record = beside(&file, MADE);
+        let Ok(text) = std::fs::read_to_string(&record) else {
+            continue;
+        };
+        let named = text.parse::<DocumentMut>().ok();
+        let named = named.and_then(|d| Some(d.get("picture_sha256")?.as_str()?.to_string()));
+        if !text.starts_with(BEGINS) || !picture.is_file() || named == Some(sha_file(picture)?) {
+            continue;
+        }
+        std::fs::remove_file(&record).with_context(|| format!("removing {}", record.display()))?;
+        eprintln!(
+            "by hand         : took away {}, which was of the picture before this one",
+            record.display()
+        );
+    }
+    Ok(())
+}
+
 /// The marks that a picture can carry.
 const MARKS: [&str; 4] = [
     "EXPERIMENT",

@@ -293,6 +293,26 @@ fn the_desktops_own_words_are_accepted() {
     }
 }
 
+/// The numbers that count as the ordinary value of an option are what the merge has without the option.
+#[test]
+fn a_default_that_is_spelled_out_is_the_default() {
+    let d = strehl_core::pyramid::MergeConfig::default();
+    for (name, value) in [
+        ("pyramid-bands", d.bands as f32),
+        ("pyramid-gate", d.gate),
+        ("pyramid-exponent", d.exponent),
+        ("pyramid-sharpen", d.sharpen_per_octave),
+    ] {
+        let o = option(name).unwrap();
+        assert!(!o.plain.is_empty(), "{name}");
+        for v in &o.plain {
+            assert_eq!(v.parse::<f32>().unwrap(), value, "{name}={v}");
+        }
+        assert!(o.marks(&[value.to_string()]).is_empty(), "{name}={value}");
+        assert!(!o.marks(&["3".into()]).is_empty(), "{name}=3");
+    }
+}
+
 /// `[options]` names every option of `strehl stack`, and nothing else.
 #[test]
 fn every_option_of_the_command_is_registered() {

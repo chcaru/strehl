@@ -1361,6 +1361,16 @@ where
         }
         _ => None,
     };
+    // The pictures of an ordinary render: the record of one that lay there before is not theirs.
+    let plain = match &parsed {
+        Command::Stack {
+            recipe: None,
+            out,
+            linear_master,
+            ..
+        } if repaired.is_none() && by_hand.is_none() => [linear_master.clone(), out.clone()],
+        _ => [None, None],
+    };
     let recipe = match &parsed {
         Command::Stack {
             recipe: Some(file),
@@ -1909,6 +1919,9 @@ where
         let program = pixel_shift_cmd::build_identity();
         let program = program.context("the running program could not be read")?;
         made.finish(&stack, program, &pictures)?;
+    }
+    for picture in plain.iter().flatten() {
+        recipe_run::forget(picture)?;
     }
     Ok(())
 }
