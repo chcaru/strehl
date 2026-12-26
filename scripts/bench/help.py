@@ -75,7 +75,7 @@ QUEUE = (                                       # `python scripts/bench queue`: 
     'has to render looks at the memory once, and refuses where it is too short.',
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
      'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
-     'look also three places and more, beside=, "grid" and "all". And a window that has to render. They ask for 27 GB '
+     'look also three places and more, beside=, "grid" and "all". And a window that has to render. Each asks for 27 GB '
      'of free memory; a window of few shots for 2, or for what BENCH_NEED_GB says.'),
     ('Starts the engine and does NOT wait', 'renders, fold, finish, why, replay, by_size, '
      'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the quick side of '
