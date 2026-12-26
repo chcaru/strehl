@@ -15,6 +15,10 @@ review found it fit to merge behind its setting; what it asked for before that i
 
 Both pictures are of a made photograph with made steps; the times in the first are made too.
 
+**It may merge with the setting off, and must not be switched on yet.** Of the fifth review's findings
+R1, R2, R3 and R5 are met; S1, S2 (S3 with them) and S4 of its second read stand before ON, with the
+other [open conditions](#owed).
+
 ## The plan, written before any code
 
 1. **Where part a leaves it.** The model is one, in Rust (`strehl_edit::history`), and the bench asks
@@ -907,7 +911,9 @@ mix that quietly keeps the old half would be the fault that `again=` is there to
 
 ### The suites on the final code of the fifth round (MEASURED)
 
-All on the code of 8d1c9aa23, with main 47a538a85 in it, and on one build of it. The card was shared
+On the code of 8d1c9aa23, with main 47a538a85 in it. Then main 26a00323d was merged (936150bf3), and on
+a new build of that these ran once more, with the same numbers: `strehl-edit`, clippy, `strehl-ui`,
+`strehl-cli --lib`, `test-shelf.py`, the whole `test-help.py` and `desk.py off`. The card was shared
 with other lanes in every run; **no run had it alone**, and none is a timing.
 
 | Suite | Result |
@@ -932,20 +938,45 @@ person's word written first it goes through: a window with the setting off refus
 photograph that got a layer meanwhile, twice, names the setting, and its next save leaves the settings
 file alone.
 
-- `a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones` fails now and then: 2 of 10 alone on
-  the build of 282b8f73f, with 5 tiles developed where 4 were expected. It passed in the last whole run.
-  This branch changes nothing in that file or its tests. It was not run on main alone.
-  **Its cause is not known.**
+- `a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones` is an unstable test of main and not
+  of this branch. Each was run 20 times alone, by turns on one busy card: 2 of 20 failed on this branch
+  with main 26a00323d in it, and 3 of 20 on main 26a00323d by itself. Every failure is the same: 5 tiles
+  developed where 4 were expected. **Its cause is not known.**
 - `finds_what_an_old_put_aside_does_later` and `r1_accept_all_after_use_leaves_nothing_half_held` timed
   out once in an earlier whole run. They passed 3 of 3 alone and in the later whole runs. ARGUED: load.
 
 ## Owed
 
+**Before the setting may be ON: what the second read of the fifth round found.** The faults are the
+reviewer's, MEASURED there on made photographs; none is mended here. Its text is "Second read of round
+5" in `review-p2b-round-5.md`, its probes are in `round-5b-files.py`.
+
+- S1. A function of an agent's that calls a place which a rule made, such as `lambda p: a(p) * .9`,
+  tells of that place only while it runs. Its picture, laid through a small mask on a photograph over 8
+  million pixels, gives a layer without NOT TIMED and without the rule, and so does the export. Shown
+  with that border put lower, not on 60 million pixels. The reviewer's mend: collect the marks when the
+  code is made, as its margin is, and ask again after the light is read.
+- S2. A function that reads a picture with an owing layer in it passes on *drawn* and not the debt. The
+  mend: `read_by` gives the debts back too.
+- S3. The same function over a picture that a rule made is refused, with words that help nobody. Nothing
+  is lost. It goes with S2.
+- S4. `again=` of a picture of the *same* photograph takes the old layer into itself, since R5's mend.
+  At full strength its old pixels stay whatever the photograph does. At half strength it changes with
+  every call. The mend: leave out the layers that are run again, or refuse.
+- Ctrl-C right after the undo of `again=` leaves the layer off, and nobody says so. Rare; the history
+  has the step.
+
+**On `main` too, and with the setting off:**
+
+- S5. Where the photograph's own render is NOT TIMED, a file of code *after* the curve gets no record.
+  Code before the curve and the plain picture have one.
+
 **Of the fifth review, not mended:**
 
 - R6, the rest. Light that a function reaches through a module, or opens inside itself with `stack()`,
   is marked with neither *mixed* nor NOT TIMED. The page of `layer` says so and says what to do. Nobody
-  is told when the other capture's settings change after a mix was laid.
+  is told when the other capture's settings change after a mix was laid. Objects are followed three
+  deep; slots and what belongs to a class are not.
 - R7. *Allow layers* shows no sentence where a folder nearer to the photograph has a word that says no.
 - R8. Where a history is damaged after a layer was laid, the window refuses the export with "ask again
   in a moment", and that moment does not come. *Read again* is the way out.
