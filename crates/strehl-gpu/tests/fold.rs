@@ -2,7 +2,8 @@
 //! so it is ignored by default: `cargo test -p strehl-gpu -- --ignored`.
 use strehl_core::evidence_slots::{ContrastFloor, NODES_PER_OCTAVE, SLOTS, node_under};
 use strehl_core::pyramid::{
-    BandMerge, FrameWorkspace, MergeConfig, RelativeEvidence, Workspace, level_sizes,
+    BandMerge, FrameWorkspace, MergeConfig, OneExposure, OneExposureForm, RelativeEvidence,
+    Workspace, level_sizes,
 };
 use strehl_gpu::GpuFold;
 
@@ -295,6 +296,86 @@ fn twelve_planes(planes: usize, bank_limit: Option<u64>, lift: bool) {
         bits(&gpu_merge.finish(&mut ws)),
         "{planes} planes, lift {lift}: collapsed output differs"
     );
+}
+
+/// The rule of one exposure (`STREHL_PYRAMID_ONE_EXPOSURE`), `on` and `untied`: every
+/// total and the collapsed planes are the CPU's. In a patch of each frame a shorter
+/// exposure's noise stands, and the coarse detail is strong enough that planes tie at
+/// the weights' ceiling under `on`: so each form gives another picture than the one
+/// before it, or the test would not reach the rule or its room.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn one_exposure_folds_bit_identically() {
+    for (planes, lift) in [(12, true), (12, false), (4, true)] {
+        let forms = [
+            None,
+            Some(OneExposureForm::On),
+            Some(OneExposureForm::Untied),
+        ];
+        let [off, on, untied] = forms.map(|form| one_exposure(planes, lift, form));
+        assert!(off != on, "{planes} planes: the rule changed nothing");
+        assert!(on != untied, "{planes} planes: no planes tied");
+    }
+}
+
+fn one_exposure(planes: usize, lift: bool, form: Option<OneExposureForm>) -> Vec<Vec<u32>> {
+    let what = format!("{planes} planes, lift {lift}, {form:?}");
+    let (w, h, frames) = (321usize, 214usize, 5usize);
+    let (dark, gain) = (7.0f32, 0.3f32);
+    let cfg = MergeConfig {
+        bands: 6,
+        one_exposure: form.map(|form| OneExposure { dark, gain, form }),
+        ..Default::default()
+    };
+    let sizes = level_sizes(w, h, cfg.bands);
+    let mut rng = Rng(0x0E0E_0024_F00D_CAFE);
+    let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
+    let mut cpu = BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let mut device = BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let mut gpu = GpuFold::new(&device).expect("GPU fold");
+    let mut fws = FrameWorkspace::new(&sizes, planes);
+    for f in 0..frames {
+        let mut data = frame_of(planes, w, h, f, &mut rng);
+        // Coarse detail of thousands of DN in the right half, half as strong or less
+        // in the later frames.
+        let strong = 14_000.0 / (1.0 + f as f32);
+        for v in &mut data {
+            for (i, v) in v.iter_mut().enumerate() {
+                let (x, y) = ((i % w) as f32, (i / w) as f32);
+                if x > w as f32 / 2.0 {
+                    *v += (strong * (1.0 + (x * 0.31).sin() * (y * 0.27).cos())).round();
+                }
+            }
+        }
+        let luma: Vec<f32> = data[1]
+            .iter()
+            .zip(&data[2])
+            .map(|(a, b)| 0.5 * (a + b))
+            .collect();
+        let var: Vec<f32> = luma
+            .iter()
+            .enumerate()
+            .map(|(i, l)| {
+                let (x, y) = (i % w, i / w);
+                let short = x > 200 && x < 260 && y > 40 + 10 * f && y < 120 + 10 * f;
+                (gain * l.max(0.0) + dark) * if short { 40.0 } else { 1.0 }
+            })
+            .collect();
+        let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+        fws.next_frame();
+        cpu.add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);
+        gpu.add_frame(&mut device, &refs, &var, Some(&beta));
+    }
+    gpu.finish_chunk(&mut device).expect("read the chunk back");
+    assert_same(&mut cpu, &mut device, &what);
+    let mut ws = Workspace::new(&sizes);
+    let out = bits(&cpu.finish(&mut ws));
+    assert_eq!(
+        out,
+        bits(&device.finish(&mut ws)),
+        "{what}: collapsed output differs"
+    );
+    out
 }
 
 /// Two half-stacks (`STREHL_OPTICAL_RESTORE`): frames alternate between two

@@ -416,3 +416,12 @@ With the switches unset, or at `long`, the program writes the bytes of the one b
 
 - The dragonfly's planes were joined with `colour` before the message came that asked for the rule alone first. Two of them passed 8.5 GB, were stopped and ran once more, by the written limits.
 - A run with the wrong shell held the card's lock for seconds, and `arms.py same` once held it with only a comparison running.
+
+## Round 4: the veils
+
+One new value of `STREHL_PYRAMID_ONE_EXPOSURE`, `untied`: this rule with room at the top of the weight
+scale, so that strong planes do not tie. It cures the nine veils of the dragonfly, leaves the scarab and
+the beetle as `on` has them, and changes a stack without a shorter exposure a little. Two other values,
+`bounded` and `room`, were built, measured and taken out again: `bounded` cured a purple patch too, and
+was worse than `on` at new places. No default. The record is
+[qf-joinblack/round4/README.md](qf-joinblack/round4/README.md).

@@ -1,0 +1,21 @@
+5098,5122   259 px plane 129 side 285 | off the sharp plane: today 47, rule, no layer 13, bounded, no layer 29 | lighter: +20 -9 +3 |
+3942,4648   129 px plane 144 side 358 | off the sharp plane: today 48, rule, no layer 9, bounded, no layer 26 | lighter: +27 -5 +16 | BACK
+4322,5270   103 px plane 131 side 649 | off the sharp plane: today 11, rule, no layer 17, bounded, no layer 51 | lighter: -5 -20 +22 |
+5144,5576    75 px plane 134 side 239 | off the sharp plane: today 69, rule, no layer 13, bounded, no layer 31 | lighter: -43 -12 -23 |
+4318,4662    59 px plane 132 side 734 | off the sharp plane: today 44, rule, no layer 46, bounded, no layer 13 | lighter: +20 -37 -12 |
+3764,5302    55 px plane 145 side 180 | off the sharp plane: today 43, rule, no layer 3, bounded, no layer 34 | lighter: +27 -1 +20 | BACK
+5128,5670    51 px plane 135 side 249 | off the sharp plane: today 52, rule, no layer 6, bounded, no layer 22 | lighter: -22 -0 -8 |
+4340,4910    50 px plane 134 side 756 | off the sharp plane: today 81, rule, no layer 15, bounded, no layer 30 | lighter: -67 -5 -21 |
+4334,5200    50 px plane 133 side 719 | off the sharp plane: today 14, rule, no layer 67, bounded, no layer 48 | lighter: -15 -49 -35 |
+3700,5534    46 px plane 145 side 116 | off the sharp plane: today 82, rule, no layer 13, bounded, no layer 48 | lighter: -65 -6 -38 |
+4142,5222    45 px plane 140 side 558 | off the sharp plane: today 8, rule, no layer 49, bounded, no layer 31 | lighter: +3 -28 -17 |
+4458,4614    39 px plane 130 side 698 | off the sharp plane: today 74, rule, no layer 31, bounded, no layer 9 | lighter: -50 -24 -6 |
+3970,5546    37 px plane 142 side 373 | off the sharp plane: today 11, rule, no layer 27, bounded, no layer 51 | lighter: +0 -20 -27 |
+3934,4616    37 px plane 144 side 350 | off the sharp plane: today 73, rule, no layer 16, bounded, no layer 42 | lighter: +45 -2 +19 | BACK
+3726,4260    36 px plane 146 side 142 | off the sharp plane: today 18, rule, no layer 15, bounded, no layer 71 | lighter: +7 +4 +47 | ADDED by bounded, no layer
+5118,5110    31 px plane 128 side 265 | off the sharp plane: today 25, rule, no layer 10, bounded, no layer 41 | lighter: -10 -8 -31 |
+4450,4614    29 px plane 129 side 698 | off the sharp plane: today 25, rule, no layer 41, bounded, no layer 53 | lighter: -11 +11 +20 |
+5130,5630    27 px plane 135 side 253 | off the sharp plane: today 52, rule, no layer 9, bounded, no layer 23 | lighter: -39 -2 -17 |
+scarab 108 patches; made veils found as added: 10 of 10
+   rule, no layer {'nearer': 86, 'TAKEN': 27, 'TAKEN px': 2595, 'alike': 15, 'farther': 7}
+   bounded, no layer {'nearer': 86, 'TAKEN': 24, 'TAKEN px': 2374, 'alike': 12, 'BACK': 3, 'farther': 10, 'ADDED': 1, 'ADDED px': 36}

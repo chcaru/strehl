@@ -87,7 +87,9 @@ mod relative_evidence;
 mod window;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
-pub use one_exposure::{ONE_EXPOSURE_ENV, OneExposure, one_exposure_default};
+pub use one_exposure::{
+    Form as OneExposureForm, ONE_EXPOSURE_ENV, OneExposure, one_exposure_default,
+};
 pub use pit_floors::{
     Extremes, Mended, PITS_ENV, PitMode, PitRead, PlaneIn, SiteNoise, pits_default,
 };
@@ -3169,8 +3171,15 @@ impl BandMerge {
                 p: self.cfg.exponent_at(k, nb),
                 ratio: self.cfg.pooled_evidence_ratio,
                 levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
+                reference: self.weight_reference(k),
             })
             .collect()
+    }
+
+    /// What level `k`'s weights are measured from: [`SNR_REF`], and higher with a rule
+    /// that needs the room ([`one_exposure::ROOM`]).
+    fn weight_reference(&self, k: usize) -> f32 {
+        SNR_REF * self.cfg.one_exposure.map_or(1.0, |one| one.room(k))
     }
 
     pub fn config(&self) -> MergeConfig {
@@ -4000,6 +4009,7 @@ impl BandMerge {
                     // The default route: every per-coefficient step of the
                     // general route below, in one sweep. See
                     // `fused_pooled_level`.
+                    let reference = self.weight_reference(k);
                     let ensemble = (!self.zmax.is_empty()).then(|| EnsembleSums {
                         zmax: &mut self.zmax[k][..px],
                         zsum: &mut self.zsum[k][..px],
@@ -4035,6 +4045,7 @@ impl BandMerge {
                             ratio: self.cfg.pooled_evidence_ratio,
                             levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
                             admission: self.cfg.admission,
+                            reference,
                         },
                         sq,
                         vv,
@@ -6049,6 +6060,8 @@ pub struct LevelScalars {
     pub p: f32,
     pub ratio: f32,
     pub levels: f32,
+    /// What the level's weights are measured from.
+    pub reference: f32,
 }
 
 /// See [`BandMerge::totals_mut`].
@@ -6117,6 +6130,8 @@ struct FusedLevel {
     ratio: f32,
     levels: f32,
     admission: AdmissionMode,
+    /// [`SNR_REF`], or higher where the weights need room.
+    reference: f32,
 }
 
 /// One level's ensemble accumulators.
@@ -6183,7 +6198,7 @@ fn fused_pooled_level(
         *w = match s.admission {
             AdmissionMode::HardFloor => {
                 let excess = (eff - floor).max(0.0);
-                select_weight(excess, floor, s.p, s.r_floor)
+                select_weight_from(excess, floor, s.p, s.r_floor, s.reference)
             }
             AdmissionMode::FloorPedestalV1 => {
                 assert!(v.is_finite(), "FloorPedestalV1: invalid variance");
@@ -6450,13 +6465,20 @@ fn significance_floor(gate: f32) -> f32 {
 /// construction.
 #[inline]
 fn select_weight(excess: f32, floor: f32, p: f32, r_floor: f32) -> f32 {
+    select_weight_from(excess, floor, p, r_floor, SNR_REF)
+}
+
+/// [`select_weight`] measured from another reference than [`SNR_REF`]: the planes'
+/// weights keep their ratios, and stand elsewhere between the two ends of the range.
+#[inline]
+fn select_weight_from(excess: f32, floor: f32, p: f32, r_floor: f32, reference: f32) -> f32 {
     if excess <= 0.0 {
         return 0.0;
     }
     // `floor` is zero only where the noise model says this pixel has no noise
     // at all, which cannot happen physically but can happen at a clamped black
     // pixel. Treat it as "one DN^2" rather than dividing by zero.
-    let mut r = excess / floor.max(1.0) / SNR_REF;
+    let mut r = excess / floor.max(1.0) / reference;
     if r_floor > 0.0 {
         // Branch rather than always calling `hypot`: with the fix disabled the
         // arithmetic must be untouched, so the null arm is byte-exact by
