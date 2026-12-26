@@ -375,8 +375,11 @@ class Shelf(unittest.TestCase):
         (d / 'card.toml').write_text('answers = "My own."\n', 'utf-8')
         (d / 'pure.py').write_text('def pure(light):\n    return light * 0\n', 'utf-8')
         t, text = said(S.use, 'pure')
-        self.assertEqual(t(np.ones(3)).sum(), 0)
         self.assertIn('your own', text)
+        with self.assertRaisesRegex(S.Refused, 'neither put nor use'):  # a folder that somebody laid there may be a gift
+            t(np.ones(3))
+        S._save(d / S.MADE_HERE, S._made_here(d))                       # as put writes it
+        self.assertEqual(said(S.use, 'pure')[0](np.ones(3)).sum(), 0)
         self.assertEqual(S.check(), [])                                 # and the repository's index does not know it
 
     # --- put -------------------------------------------------------------------------------------

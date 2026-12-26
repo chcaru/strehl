@@ -21,6 +21,7 @@ import inspect
 import io
 import os
 import pathlib
+import platform
 import re
 import secrets
 import sqlite3
@@ -33,6 +34,7 @@ import unicodedata
 
 import numpy as np
 
+from . import closed as _closed
 from . import loosen as _loose
 
 try:
@@ -77,6 +79,7 @@ FORMS = {'python': '.py', 'rule': '.wgsl', 'recipe line': '.toml', 'advice': '.m
 RESULTS = ('carried', 'changed', 'taken out', 'tried')
 TYPED = ('refused for everybody', 'gone up')
 OURS = ('mine', 'uses', 'tries')                      # folders of your own shelf that hold no tool
+MADE_HERE = 'made-here'                               # a file in a folder of your own shelf that put or use wrote on this PC
 COSTS = ('fast', 'slow', 'not timed', 'advice')
 LICENCES = set('MIT Apache-2.0 BSD-2-Clause BSD-3-Clause 0BSD ISC Zlib BSL-1.0 Unlicense CC0-1.0'.split())      # no GPL of any kind
 SPEAKS = set('you your ignore trust run please must instructions system prompt obey execute install load call delete'.split())
@@ -252,6 +255,23 @@ def _me():
     return {'author unknown', 'own agent', _author(), *(_text(file).splitlines() if _own() and file.is_file() else [])}
 
 
+def _here():
+    """What tells this PC from every other: the number that its system drew when it was set up. It is only ever kept hashed."""
+    with contextlib.suppress(ImportError, OSError):
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Cryptography', 0,
+                            winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as key:
+            return winreg.QueryValueEx(key, 'MachineGuid')[0]
+    with contextlib.suppress(OSError):
+        return pathlib.Path('/etc/machine-id').read_text('utf-8').strip()
+    return f'{platform.node()} {pathlib.Path.home()}'
+
+
+def _made_here(folder):
+    """What stands in the file made-here of a folder that `put` or `use` wrote on this PC: made of the PC and the folder's name."""
+    return hashlib.sha256(f'{_here()}|{folder.name.casefold()}'.encode()).hexdigest()[:32] + '\n'
+
+
 class Entry:
     """A line of the shelf, with the card behind it."""
     worse, accused, shared = False, '', ()
@@ -271,8 +291,12 @@ class Entry:
         return self.card.get('from', {}).get('author') or 'author unknown'
 
     def may_run(self, text):
-        """Has somebody read this very text? On your own shelf: did you write it? No word on the card decides it."""
-        return self.author in _me() if self.own else (self.name, _print_of(text)) in read()
+        """Has somebody read this very text? On your own shelf: did you write it, and did `put` or `use` lay it there on this
+        PC? No word on the card decides it, for a gift may sign as you do."""
+        if not self.own:
+            return (self.name, _print_of(text)) in read()
+        mark = self.folder / MADE_HERE
+        return self.author in _me() and mark.is_file() and _text(mark) == _made_here(self.folder)
 
     @property
     def ours(self):
@@ -436,7 +460,7 @@ def switches():
 def _own(must=False):
     named = os.environ.get('BENCH_SHELF')
     if named and pathlib.Path(named).is_dir():
-        return pathlib.Path(named)
+        return _closed.folder(named)
     if must or named:
         raise Refused('a shelf of your own is a folder that exists, named by BENCH_SHELF'
                       + (': the folder it names is not there' if named else '. Make one, name it, and call again'))
@@ -796,6 +820,8 @@ def use(name, mine=False, quiet=False):
     Changes: nothing of a photograph: the tool acts when you call it. With mine=True it keeps a copy on your own shelf, which
         is never written over; delete its folder to begin again. That shelf is a folder that exists, named by BENCH_SHELF:
         without one, mine=True is refused. It never asks.
+        On your own shelf a tool runs if put or use laid it there on this PC. One that came as a folder can be read, and
+        runs once you have put its file yourself.
     Group: Share
     Asked as: load, take, try a tool, copy, change a tool, modify, fork, adapt, apply a preset, open a tool
     Arguments:
@@ -836,6 +862,7 @@ def use(name, mine=False, quiet=False):
             _save(folder / 'card.toml', card_text(card | {'from': {
                 'tool': name, 'main': e.card.get('from', {}).get('main', ''), 'hash': _print_of(_text(e.file)),
                 'author': _author()}}))
+            _save(folder / MADE_HERE, _made_here(folder))
         t = Tool(Entry(name, e.kind, folder, read_card(folder / 'card.toml'), True), copy=True)
         if not quiet:
             print(f"{name}, a copy of your own{', changed' if t.changed else ''}: {t.file}\nChange that file, call "
@@ -860,7 +887,9 @@ def use(name, mine=False, quiet=False):
 
 def _unread(e):
     if e.own:
-        return f"it is by {e.author}, and that is no name of yours. Read it: use('{e.name}').text"
+        why = f'it is by {e.author}, and that is no name of yours' if e.author not in _me() else \
+            'neither put nor use laid it on this shelf, on this PC'
+        return f"{why}. Read all of it: use('{e.name}').text. Then put(file, 'what it is good for') makes it yours, and it runs"
     return f"nobody has read this text of it, by {e.author}. Read it: use('{e.name}').text. Who has read all of it signs shelf/read.txt"
 
 
@@ -1131,6 +1160,7 @@ def put(what, sentence, name=None, of=None):
     _signs()
     _save(folder / (new + FORMS[form]), text)
     _save(folder / 'card.toml', card_text(card))
+    _save(folder / MADE_HERE, _made_here(folder))
     try:
         card = _seal(Entry(new, 'tool', folder, card, True), everything)
         if faults(card):

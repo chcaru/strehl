@@ -1,0 +1,188 @@
+"""Where the bench writes nothing, and how it writes a new file: whole, or not at all, and never over another. No call lives here.
+
+Three kinds of place are closed: a capture folder, whoever's it is; the library and the captures of Strehl's desktop; the
+installed program with its settings. A path is judged by where it leads and not by how it is spelt: a link, a path that climbs,
+other capitals and the long form of Windows lead to the same folder. `render.py` asks here too, so all doors say the same.
+"""
+import contextlib
+import functools
+import os
+import pathlib
+import re
+import shutil
+import tempfile
+import time
+import tomllib
+
+# What cameras call a shot. One of these, or the journal of a capture, makes a folder a capture.
+SHOTS = tuple('.arw .straw .dng .cr2 .cr3 .nef .nrw .raf .orf .rw2 .pef .srw .iiq .3fr .fff .x3f'.split())
+JOURNAL = 'events.jsonl'
+# The one switch of a path that is only read, among those that change no pixel.
+READ_ONLY = ('STREHL_CAPTURE_CHECKS',)
+REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
+_fine = set()                                       # folders that were judged in this process
+
+
+class Closed(ValueError):
+    """Nothing is written there."""
+
+
+def areas():
+    """The desktop's own folders. Under a scratch LOCALAPPDATA the real ones stay closed."""
+    home = pathlib.Path.home()
+    local = {str(home / 'AppData/Local'), os.environ.get('LOCALAPPDATA') or str(home / 'AppData/Local')}
+    return [home / 'Pictures/Strehl', pathlib.Path('D:/StrehlCaptures'),
+            *(pathlib.Path(at, name) for at in sorted(local) for name in ('strehl', 'StrehlCaptureReceiver', 'Programs/Strehl'))]
+
+
+def is_capture(folder):
+    try:
+        with os.scandir(folder) as there:
+            return any(p.name.lower() == JOURNAL or p.name.lower().endswith(SHOTS) and p.is_file() for p in there)
+    except OSError:
+        return False
+
+
+def refuse(path):
+    """Refuse a path in a closed place. Gives back where the path leads."""
+    real = pathlib.Path(os.path.realpath(path))
+    if os.name == 'nt' and any(':' in part for part in real.parts[1:]):
+        raise Closed(f'{path} names a place behind a colon, which Windows hides inside another file. Take a plain name')
+    for area in areas():
+        if real.is_relative_to(os.path.realpath(area)) or _by_another_road(real, area):
+            raise Closed(f'{path} lies in {area}, which is closed: it is the desktop\'s own. Write to a folder of your own')
+    home = pathlib.Path(os.path.realpath(pathlib.Path.home()))      # one lost shot beside it does not close all that lies below
+    for folder in (real, *real.parents):
+        if (folder in (real, real.parent) or folder not in (home, *home.parents)) and is_capture(folder):
+            raise Closed(f'{path} lies in the capture folder {folder}. Captures are only read; write to a folder of your own')
+    return real
+
+
+def folder(path):
+    """A folder of the caller's own, refused as `refuse` does. Judged once in each process: the store is asked for at every turn."""
+    path = pathlib.Path(path)
+    at = os.path.abspath(path)
+    if at not in _fine:
+        refuse(path)
+        _fine.add(at)
+    return path
+
+
+@functools.lru_cache(1)
+def _register():
+    try:
+        return tomllib.loads(REGISTER.read_text('utf-8'))
+    except OSError:
+        return {}
+
+
+def _by_another_road(real, area):
+    """The same folder over the network, as //localhost/c$/..., which no spelling tells."""
+    if not real.drive.startswith('\\\\') or not area.is_dir():
+        return False
+    for folder in (real, *real.parents):
+        with contextlib.suppress(OSError):
+            if os.path.samefile(folder, area):
+                return True
+    return False
+
+
+def switches(given):
+    """Refuse a switch that would have the engine write where nobody meant. `given`: {name: value}, laid over what the bench sets
+    itself. The engine is started with them as its environment, so another name than a switch's would be taken too: LOCALAPPDATA
+    leads it to the settings of a person."""
+    for name, value in (given or {}).items():
+        if not re.fullmatch('STREHL_[A-Z0-9_]+', str(name)):
+            raise Closed(f'{name!r} is no switch of the engine: the name of one is STREHL_ and capitals')
+        if not isinstance(value, str):
+            raise TypeError(f'{name}={value!r}: the value of a switch is a text, as {str(value)!r}')
+        if name == 'STREHL_WARPMAP':
+            raise Closed('STREHL_WARPMAP names a file that the engine may write into. Give the map as map=, or in stacks.json: '
+                         'then it gets a copy')
+        if name == 'STREHL_CACHE_DIR':
+            raise Closed('STREHL_CACHE_DIR is not taken: the engine gets an empty folder of its own, so that nothing of anybody '
+                         'plays a part')
+        about = _register().get(name)               # one that it does not know is taken for a file where it looks like one
+        if (about.get('form') == 'path' and about.get('stage') == 'machine' and name not in READ_ONLY if about else
+                re.search(r'[\\/]', value)):
+            at = refuse(value)
+            if at.is_file() or at.is_dir() and any(at.iterdir()):
+                raise Closed(f'{name}: {value} is there already, and the engine would write over it. Name a new one')
+
+
+def patiently(do):
+    """Windows refuses a file for the moment in which another program reads it or gives it its name. After two seconds the
+    refusal counts."""
+    for _ in range(100):
+        try:
+            return do()
+        except PermissionError:
+            time.sleep(.02)
+    return do()
+
+
+@contextlib.contextmanager
+def new(out):
+    """A new file: gives a path of the same name in an empty folder beside it. What was written there gets its place at the end, in
+    one stroke, with what the engine wrote beside it; where a file of that name has come meanwhile, FileExistsError. A block that
+    ends badly leaves nothing; a program that is ended by force leaves a folder `.part-...`, and no file under the name."""
+    out = pathlib.Path(out)
+    room = pathlib.Path(tempfile.mkdtemp(prefix='.part-', dir=out.parent))
+    try:
+        yield room / out.name
+        put = []
+        try:
+            for file in sorted(room.iterdir(), key=lambda p: p.name == out.name):       # the file itself comes last
+                _named(file, out.with_name(file.name))
+                put.append(out.with_name(file.name))
+        except OSError:
+            for file in put:
+                file.unlink(missing_ok=True)
+            raise
+    finally:
+        shutil.rmtree(room, ignore_errors=True)
+
+
+def _named(file, name):
+    """Give a file its name, if nobody has it."""
+    if os.name == 'nt':
+        try:
+            os.rename(file, name)                       # Windows refuses where one is
+        except FileExistsError:
+            raise FileExistsError(f'{name} is there already. Take a new name: nothing is written over') from None
+    else:
+        try:
+            os.link(file, name)
+        except FileExistsError:
+            raise FileExistsError(f'{name} is there already. Take a new name: nothing is written over') from None
+        os.unlink(file)
+
+
+@contextlib.contextmanager
+def alone(file, seconds=60):
+    """One writer at a time, of all programs and threads: what is read inside is still true when it is written. The lock is a file
+    beside `file` that stays; it falls with the program that holds it. Never one inside another of the same file."""
+    with open(pathlib.Path(file).with_name(pathlib.Path(file).name + '.lock'), 'a+b') as f:
+        until = time.monotonic() + seconds
+        while not _locked(f, True):
+            if time.monotonic() > until:
+                raise TimeoutError(f'{file} is held by another program for {seconds} seconds. Nothing was written; try again')
+            time.sleep(.02)
+        try:
+            yield
+        finally:
+            _locked(f, False)
+
+
+def _locked(f, on):
+    try:
+        if os.name == 'nt':
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK if on else msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, (fcntl.LOCK_EX | fcntl.LOCK_NB) if on else fcntl.LOCK_UN)
+        return True
+    except OSError:
+        return False

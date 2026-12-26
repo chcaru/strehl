@@ -7,6 +7,7 @@ import csv
 import importlib.util
 import json
 import pathlib
+import re
 import secrets
 import textwrap
 import time
@@ -213,7 +214,7 @@ def begin(side, S, plant=0, kinds=None, over=None, beside=(), zoom=1):
     masks = [] if over is None else list(over) if isinstance(over, (list, tuple)) else [over]
     files = _views(shown, frame, folder, masks, zoom=zoom)
     for name, other in others:
-        _views(other, frame, folder, masks, f'-{name}', only=files, zoom=zoom)
+        _views(other, frame, folder, masks, '-' + re.sub(r'[^\w. -]+', '-', name), only=files, zoom=zoom)
     _key(folder).parent.mkdir(exist_ok=True)       # not in the folder that a hunter is handed
     seal(_key(folder), {'faults': key, 'frame': frame and frame.note(), 'file': str(file), 'stack': S.name if S else None,
                          'size': [shown.shape[1], shown.shape[0]], 'views': len(files), 'picture': side.name, 'zoom': zoom,

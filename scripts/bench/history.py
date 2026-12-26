@@ -255,7 +255,9 @@ def _ask(S, what, /, **ask):
     ask = {'call': what, 'edits': _edits(S), 'on': getattr(S, '_on', 0), 'seen': seen[0], 'seen_check': seen[1],
            'from': begun[0], 'from_check': begun[1], 'by': {'kind': 'agent', 'name': '' if author == 'agent' else author}} | ask
     ask = {k: v for k, v in ask.items() if v is not None}
-    run = subprocess.run([str(_program())], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8')
+    from . import _environment
+    run = subprocess.run([str(_program())], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8',
+                         env=_environment(pathlib.Path(S.folder), {}))
     try:
         got = json.loads(run.stdout)
     except ValueError:

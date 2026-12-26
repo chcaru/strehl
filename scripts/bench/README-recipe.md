@@ -39,7 +39,8 @@ What the driver does, so that you need not:
   switches, exit code, host load, peak memory, the master's hash) and what ran. The same call again returns
   the render it has. A failed render is kept beside it.
 - **It marks a render by hand.** `--set` takes only switches of the register and their values. The marks and
-  debts stand in `master.tiff.made.toml`, as they do for a recipe.
+  debts stand in `master.tiff.made.toml`, as they do for a recipe. A switch that has the engine write a file must
+  name a new one, outside every capture; `STREHL_WARPMAP` and `STREHL_CACHE_DIR` are refused, for the driver sets them.
 - **It keeps no render whose capture changed** while it was read. A recipe that cannot be read is a refusal.
 - **It strips your shell.** No `STREHL_*` or `RAYON_*` setting of yours reaches a render.
 

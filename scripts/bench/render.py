@@ -25,8 +25,9 @@ import tomllib
 import psutil
 
 try:
-    from . import pace
+    from . import closed, pace
 except ImportError:                                 # run as a script, from this folder
+    import closed
     import pace
 
 START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
@@ -55,7 +56,7 @@ class Refused(Exception):
 def home():
     if 'BENCH_HOME' not in os.environ:
         raise Refused('BENCH_HOME is not set. Name a folder of your own with room for masters (about 1 GB each).')
-    return pathlib.Path(os.environ['BENCH_HOME'])
+    return _open(closed.folder, os.environ['BENCH_HOME'])
 
 
 def lane():
@@ -98,28 +99,17 @@ def sha(path):
 
 # ---- where nothing may be written ----
 
-def is_capture(folder):
+def _open(ask, *given):
+    """A refusal of closed.py, as this file says it."""
     try:
-        names = [p.name.lower() for p in folder.iterdir()]
-    except OSError:
-        return False
-    return 'events.jsonl' in names or any(n.endswith(('.arw', '.arw.straw')) for n in names)
+        return ask(*given)
+    except closed.Closed as why:
+        raise Refused(str(why)) from None
 
 
 def refuse_place(path):
-    """Refuse a path inside a capture folder, the owner's library or the installed program's own folders."""
-    real = pathlib.Path(os.path.realpath(path))
-    local = os.environ.get('LOCALAPPDATA', '')
-    kept = [pathlib.Path.home() / 'Pictures' / 'Strehl', 'D:/StrehlCaptures']
-    kept += [pathlib.Path(local, n) for n in ('strehl', 'StrehlCaptureReceiver', 'Programs/Strehl') if local]
-    for area in kept:
-        if real.is_relative_to(os.path.realpath(area)):
-            raise Refused('%s lies in %s, which is the owner\'s. Write to a folder of your own.' % (path, area))
-    for folder in (real, *real.parents):
-        if is_capture(folder):
-            raise Refused('%s lies in the capture folder %s. Captures are only read; write to a folder of your own.'
-                          % (path, folder))
-    return real
+    """Refuse a path inside a capture folder, the owner's library or the installed program's own folders: see closed.py."""
+    return _open(closed.refuse, path)
 
 
 def refuse_closed(stack):
@@ -400,6 +390,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         raise Refused('name the program: --program EXE, or BENCH_PROGRAM.')
     if recipe and switches:
         raise Refused('a recipe decides every switch. Write the change into a copy of the recipe.')
+    _open(closed.switches, switches)
     label, folder, mapped = find(stack)
     refuse_closed(folder)
     out = refuse_place(out or home() / 'renders')

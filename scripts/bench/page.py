@@ -10,11 +10,12 @@ import html
 import json
 import pathlib
 import re
+import unicodedata
 
 import cv2
 import numpy as np
 
-from . import loosen
+from . import closed, loosen
 from . import photograph as ph
 
 HERE = pathlib.Path(__file__).with_name('page.html')
@@ -65,7 +66,15 @@ IN_WORDS = [
     ('a position', r"""(?i)\b\d{1,3}(?:\.\d+)?\s*(?:deg(?:rees?)?\b\.?|°)[\s\d.'"]*(?:min(?:utes?)?\b\.?)?[\s\d.'"]*(?:sec(?:onds?)?\b\.?)?\s*"""
                    r"""(?:north|south|east|west|[nsew])\b"""),
     ('an address', r"""(?i)\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|edu|gov|info|io|app|dev|eu|uk|us|de|fr|ch|at|it|es|nl)\b(?:/\S*)?"""),
+    ('an address', r"""(?i)\b[a-z][a-z\d+.-]{1,9}://\S+|\b[\w-]{2,}\.[a-z]{2,6}/\w\S*|\b\d{1,3}(?:\.\d{1,3}){3}\b"""),
+    ('a path', r"""(?<![:\w/])//[\w.-]+/[\w$.-]\S*|%\w+%[\\/]\S*|\$(?:\w+|\{\w+\}|env:\w+)[\\/]\S*"""),
+    ('a telephone number', r"""\+\d[\d\s().-]{7,}\d"""),
 ]
+
+
+def _bare(text):
+    """A text as a reader sees it: wide letters made narrow, and signs without a width taken out, that would part a path or a day."""
+    return ''.join(c for c in unicodedata.normalize('NFKC', str(text)) if unicodedata.category(c) != 'Cf')
 
 
 def _serial(text):
@@ -96,8 +105,9 @@ def check_words(S, **words):
     """Refuse words that tell a path, a folder, a day, a serial number, a position in figures, an address, or a name that
     private.txt holds. A person's name or a place in words is not known here."""
     for where, text in words.items():
-        more = [(what, m.group(0)) for what, p in IN_WORDS for m in re.finditer(p, str(text))] + _serial(str(text))
-        for what, found in [*told(text, S), *more][:1]:
+        bare = _bare(text)
+        more = [(what, m.group(0)) for what, p in IN_WORDS for m in re.finditer(p, bare)] + _serial(bare)
+        for what, found in [*told(text, S), *told(bare, S), *more][:1]:
             raise ValueError(f'{where.replace("_", " ")} holds {what}, "{found}", and a page leaves the house. Nothing was '
                              'written: say it in other words')
 
@@ -281,6 +291,7 @@ def place_for(out):
         raise FileNotFoundError(f'{out.parent} is not there: name a folder that is')
     if out.exists():
         raise FileExistsError(f'{out} is there already. Take a new name')
+    closed.refuse(out)
     if any(p.suffix.lower() in ('.tif', '.tiff') and ph.is_master(p) for p in out.parent.iterdir()):
         raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own')
     return out
