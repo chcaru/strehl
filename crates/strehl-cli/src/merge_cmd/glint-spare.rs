@@ -8,12 +8,17 @@
 //! the glint's own faults, rings and crumbs that no shot shows, so its fine structure
 //! alone says nothing.
 //!
-//! * **During the fold** each pixel keeps two numbers ([`Seen`]): the most that any
-//!   shot shows of a thin lit thing there ([`strength`]), and that shot's light.
-//! * **At the write** ([`guard`]) a pixel is spared as far as the merge and the
-//!   shot both show it better than the layer does nearby, and the merge holds that
-//!   shot's light. No glint of the layer's grows from there, its mask is lowered
-//!   there, and the merge stays.
+//! * **During the fold** each pixel keeps six numbers ([`Seen`]). Of the shot that shows
+//!   the most of a thin lit thing right there: how much ([`strength`]), and its green.
+//!   Of the shot that shows the most within two pixels: how much, and its red, green and
+//!   blue at this pixel.
+//! * **At the write** ([`guard`]) a pixel is spared as far as the merge holds the first
+//!   shot's light and the layer does not, unless the layer has a top beside it that is
+//!   brighter than the line and that the merge has not: that is a glint, and the layer's
+//!   work. Two pixels round a line are spared as well, but
+//!   only where the merge shows no light, in any colour, that the second shot does not
+//!   show there, or is nearer to that shot than the layer is. No glint of the layer's
+//!   grows from a spared pixel, its mask is lowered there, and the merge stays.
 //!
 //! No sharpness picks a pixel of the picture: the numbers are a witness, and the mask
 //! is lowered by ramps. The noise is the fold's own model of it.
@@ -25,18 +30,48 @@ const REACH: usize = 2;
 pub(super) const FLOOR: f32 = 25.0;
 /// The least share of the shot's light that must stand above the ground.
 pub(super) const SHARE: f32 = 0.5;
-/// How much more of the line than the layer the merge and the shot must show, as a
-/// share of theirs, for the merge to stay whole.
+/// How much farther than the merge the layer must be from the shot's light, as a share
+/// of that light, for the merge to stay whole.
 const MORE: f32 = 0.2;
-/// How far from the shot's light the merge may be and stay whole; at twice this the
-/// shot vouches for nothing.
-const HOLDS: f32 = 0.12;
+/// How far from the shot's light the merge may be on a line and stay whole; at twice
+/// this the shot vouches for nothing.
+const HOLDS: f32 = 0.16;
+/// The same beside a line, for light the merge has and the shot near does not.
+const BESIDE: f32 = 0.12;
+/// The same on the line itself. It is wide because the shot near may be another one
+/// than the line's own, a little out of focus here.
+const ON: f32 = 0.5;
+/// The same once more for every spared pixel, after the edges are softened: what is
+/// over twice the light of the shot near begins to go, from three times none is spared.
+const EDGE: f32 = 1.0;
+/// How bright a top of the layer's within [`REACH`] of a line may be that the merge has
+/// not, as a share of the line: whole up to the first, nothing is spared from the second.
+const TOPS: [f32; 2] = [1.0, 1.2];
 
-/// What each pixel keeps: the greatest [`strength`], and the light of its shot.
+/// What each pixel keeps of the shots.
 #[derive(Default)]
 pub(super) struct Seen {
+    /// The greatest [`strength`] at the pixel, and that shot's green.
     pub best: Vec<f32>,
     pub light: Vec<f32>,
+    /// The greatest within [`REACH`], and that shot's red, green and blue here.
+    pub near: Vec<f32>,
+    pub colour: [Vec<f32>; 3],
+}
+
+/// What one shot shows of thin lit things: at each pixel, and the most within
+/// [`REACH`] of it.
+pub(super) struct Shown {
+    here: Vec<f32>,
+    near: Vec<f32>,
+}
+
+/// The line of the log when lines were to be spared and no shot vouches for any.
+pub(super) fn nothing(why: &str) -> String {
+    format!(
+        "glint layer     : NOTHING IS SPARED: {}=vouched was asked for, but {why}",
+        glint_layer::SPARE_ENV
+    )
 }
 
 /// One pass of the opening along one axis, the least or the greatest of the samples
@@ -97,53 +132,137 @@ pub(super) fn strength(luma: &[f32], var: &[f32], w: usize, h: usize) -> Vec<f32
     s
 }
 
-/// [`strength`] of a frame from its planes.
-pub(super) fn of_frame(planes: &[Vec<f32>], var: &[f32], w: usize, h: usize) -> Vec<f32> {
-    let luma: Vec<f32> = planes[1]
-        .par_iter()
-        .zip(&planes[2])
-        .map(|(a, b)| 0.5 * (a + b))
-        .collect();
-    strength(&luma, var, w, h)
+impl Shown {
+    pub fn new(here: Vec<f32>, w: usize, h: usize) -> Self {
+        let near = pass(&pass(&here, w, h, false, true), w, h, true, true);
+        Self { here, near }
+    }
+
+    /// Of a frame from its planes and its luma's noise variance.
+    pub fn of_frame(planes: &[Vec<f32>], var: &[f32], w: usize, h: usize) -> Self {
+        let luma: Vec<f32> = planes[1]
+            .par_iter()
+            .zip(&planes[2])
+            .map(|(a, b)| 0.5 * (a + b))
+            .collect();
+        Self::new(strength(&luma, var, w, h), w, h)
+    }
+}
+
+/// Red, green and blue of pixel `i`: the means of the planes that carry each.
+fn colour_at<P: AsRef<[f32]>>(planes: &[P], i: usize) -> [f32; 3] {
+    let of = |p: usize| planes[p].as_ref()[i];
+    [
+        0.25 * (((of(0) + of(6)) + of(8)) + of(10)),
+        0.5 * (of(1) + of(2)),
+        0.25 * (((of(3) + of(5)) + of(7)) + of(9)),
+    ]
+}
+
+/// [`colour_at`] of every pixel.
+pub(super) fn colours(planes: &[Vec<f32>]) -> Vec<[f32; 3]> {
+    (0..planes[0].len())
+        .into_par_iter()
+        .map(|i| colour_at(planes, i))
+        .collect()
 }
 
 impl Seen {
-    /// A frame's [`strength`] and its greens: kept where no frame before showed more.
-    pub fn add(&mut self, strength: &[f32], g1: &[f32], g2: &[f32]) {
-        self.best.resize(strength.len(), 0.0);
-        self.light.resize(strength.len(), 0.0);
-        self.best
-            .par_iter_mut()
-            .zip(&mut self.light)
+    /// A frame's lines and its planes: kept where no frame before showed more
+    /// (`gl_keep` on the device).
+    pub fn add<P: AsRef<[f32]> + Sync>(&mut self, s: &Shown, planes: &[P]) {
+        let n = s.here.len();
+        let [r, g, b] = &mut self.colour;
+        for v in [&mut self.best, &mut self.light, &mut self.near, r, g, b] {
+            v.resize(n, 0.0);
+        }
+        let own = self.best.par_iter_mut().zip(&mut self.light);
+        let near = self.near.par_iter_mut().zip(r).zip(g).zip(b);
+        own.zip(near)
             .enumerate()
-            .for_each(|(i, (best, light))| {
-                if strength[i] > *best {
-                    *best = strength[i];
-                    *light = 0.5 * (g1[i] + g2[i]);
+            .for_each(|(i, ((best, light), (((near, r), g), b)))| {
+                if s.here[i] > *best {
+                    *best = s.here[i];
+                    *light = 0.5 * (planes[1].as_ref()[i] + planes[2].as_ref()[i]);
+                }
+                if s.near[i] > *near {
+                    let c = colour_at(planes, i);
+                    // A pixel the shot does not reach is not a number.
+                    if c.iter().all(|v| *v > -1.0e30) {
+                        *near = s.near[i];
+                        [*r, *g, *b] = c;
+                    }
                 }
             });
     }
 }
 
-/// How far each pixel is spared, 0 to 1, from the merge's green `ye` and the
-/// layer's `yg`.
-pub(super) fn guard(seen: &Seen, ye: &[f32], yg: &[f32], w: usize, h: usize) -> Vec<f32> {
-    let held = thin(ye, w, h);
-    let drawn = glint_layer::max_filter(&thin(yg, w, h), w, h, REACH);
+/// 1 up to `at`, falling to 0 at twice that.
+fn within(off: f32, at: f32) -> f32 {
+    (2.0 - off / at).clamp(0.0, 1.0)
+}
+
+/// How far each pixel is spared, 0 to 1, from the colours of the merge and the layer.
+pub(super) fn guard(
+    seen: &Seen,
+    merge: &[[f32; 3]],
+    layer: &[[f32; 3]],
+    w: usize,
+    h: usize,
+) -> Vec<f32> {
+    let green = |of: &[[f32; 3]]| of.par_iter().map(|v| v[1]).collect::<Vec<_>>();
+    let held = thin(&green(merge), w, h);
+    let mut tops = thin(&green(layer), w, h);
+    tops.par_iter_mut()
+        .zip(&held)
+        .for_each(|(t, m)| *t = (*t - m.max(0.0)).max(0.0));
+    let tops = glint_layer::max_filter(&tops, w, h, REACH);
+    // Of the shot near: how far the merge and the layer are from its light, in the
+    // colour that is farthest, and how much light the merge has over it.
+    let against = |i: usize| {
+        let (mut m, mut l, mut over) = (0f32, 0f32, f32::NEG_INFINITY);
+        for c in 0..3 {
+            let light = seen.colour[c][i];
+            let unit = light.max(0.25 * seen.colour[1][i]).max(1.0e-6);
+            m = m.max((merge[i][c] - light).abs() / unit);
+            l = l.max((layer[i][c] - light).abs() / unit);
+            over = over.max((merge[i][c] - light) / unit);
+        }
+        (m, l, over)
+    };
+    let nearer = |m: f32, l: f32| ((l - m) / MORE).clamp(0.0, 1.0);
     let line: Vec<f32> = (0..w * h)
         .into_par_iter()
         .map(|i| {
-            let (t, light) = (held[i].min(seen.best[i]), seen.light[i]);
-            if !(t > 0.0 && light > 0.0) {
+            let light = seen.light[i];
+            if !(held[i] > 0.0 && seen.best[i] > 0.0 && light > 0.0) {
                 return 0.0;
             }
-            let more = ((t - drawn[i]) / (MORE * t)).clamp(0.0, 1.0);
-            let off = (ye[i] - light).abs() / light;
-            more * (2.0 - off / HOLDS).clamp(0.0, 1.0)
+            let off = |v: f32| (v - light).abs() / light;
+            let (m, l) = (off(merge[i][1]), off(layer[i][1]));
+            let share = tops[i] / held[i].min(seen.best[i]);
+            let free = ((TOPS[1] - share) / (TOPS[1] - TOPS[0])).clamp(0.0, 1.0);
+            within(m, HOLDS) * nearer(m, l) * within(against(i).2, ON) * free
         })
         .collect();
-    let grown = glint_layer::max_filter(&line, w, h, REACH);
-    glint_layer::box_filter(&grown, w, h, 1)
+    let mut grown = glint_layer::max_filter(&line, w, h, REACH);
+    grown.par_iter_mut().enumerate().for_each(|(i, g)| {
+        if !(held[i].is_finite() && seen.near[i] > 0.0) {
+            *g = 0.0;
+        } else if *g > 0.0 {
+            let (m, l, over) = against(i);
+            *g *= nearer(m, l).max(within(over, BESIDE)).max(line[i]);
+        }
+    });
+    let mut soft = glint_layer::box_filter(&grown, w, h, 1);
+    soft.par_iter_mut().enumerate().for_each(|(i, g)| {
+        *g *= if held[i].is_finite() && seen.near[i] > 0.0 {
+            within(against(i).2, EDGE)
+        } else {
+            0.0
+        };
+    });
+    soft
 }
 
 #[cfg(test)]
@@ -187,21 +306,51 @@ mod tests {
         (5.5..6.5).contains(&away(i, RINGED))
     }
 
+    /// What is wrong in the made stack, besides the ring.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    enum Wrong {
+        Nothing,
+        /// The merge's red on the line is three times what any shot shows.
+        Red,
+        /// The merge has a bright crumb beside the line that no shot shows.
+        Crumb,
+        /// The glint's shot shows two lines, one at each side of the line's place.
+        Doubled,
+        /// What the shots showed of lines is lost before the write.
+        Forgotten,
+    }
+
+    const CRUMB: std::ops::Range<usize> = LINE + 2..LINE + 4;
+
+    fn drawn(lines: bool, ring: glint_layer::Ring, radius: usize) -> [f32; 3] {
+        picture(lines, ring, radius, Wrong::Nothing).0
+    }
+
     /// A lit line beside a glint, each sharp in a shot of its own, over a dark body.
     /// In the line's shot the glint's haze over it is 8 % of its light, as it is 6 % at
     /// the ridge this was made for. A haze of a quarter of the line hides it from
     /// [`guard`]: the merge then no longer holds that shot's light.
     /// The merge holds both sharp, and a false ring round a second glint. The least
     /// share of the line's light that is left and of the small glint's, and the most
-    /// of the ring's.
-    fn drawn(lines: bool, ring: glint_layer::Ring, radius: usize) -> [f32; 3] {
+    /// of the ring's. Then the most of the line's red over its green, and the most of
+    /// the crumb's light.
+    fn picture(
+        lines: bool,
+        ring: glint_layer::Ring,
+        radius: usize,
+        wrong: Wrong,
+    ) -> ([f32; 3], f32, f32) {
         let n = W * H;
         glint_layer::tests::start(W, H, lines, ring, radius);
         let of = |f: fn(usize) -> f32| (0..n).map(f).collect::<Vec<_>>();
         for k in 0..SHOTS {
             let at = |sharp: usize| 0.4 + 0.9 * k.abs_diff(sharp) as f64;
             let g = axial_colour::blur(&of(glints), W, H, at(NEAR));
-            let l = axial_colour::blur(&of(line), W, H, at(FAR));
+            let mut l = axial_colour::blur(&of(line), W, H, at(FAR));
+            if wrong == Wrong::Doubled && k == NEAR {
+                let two = |i: usize| i / W < 60 && [LINE - 2, LINE + 3].contains(&(i % W));
+                l = (0..n).map(|i| if two(i) { 2700.0 } else { 0.0 }).collect();
+            }
             let shot: Vec<f32> = (0..n).map(|i| 100.0 + g[i] + l[i]).collect();
             let var: Vec<f32> = shot.iter().map(|v| 4.0 + 0.4 * v).collect();
             let [e0, _] = depth_guide::energies(&shot, W, H);
@@ -213,7 +362,19 @@ mod tests {
         let merge: Vec<f32> = (0..n)
             .map(|i| 100.0 + g[i] + l[i] + if on_ring(i) { 1500.0 } else { 0.0 })
             .collect();
-        let raw = vec![merge.clone(); colour_carry::PLANES];
+        let mut raw = vec![merge.clone(); colour_carry::PLANES];
+        let crumb = |i: usize| CRUMB.contains(&(i % W)) && (30..34).contains(&(i / W));
+        for i in 0..n {
+            if wrong == Wrong::Red && (LINE..LINE + 2).contains(&(i % W)) && i / W < 60 {
+                [0, 6, 8, 10].iter().for_each(|p| raw[*p][i] *= 3.0);
+            }
+            if wrong == Wrong::Crumb && crumb(i) {
+                raw.iter_mut().for_each(|p| p[i] = 2500.0);
+            }
+        }
+        if wrong == Wrong::Forgotten {
+            glint_layer::tests::forget_lines();
+        }
         glint_layer::prepare(&raw, W, H).unwrap();
         let rgb = colour_carry::interleave(&raw, W, H);
         let mut out = rgb.clone();
@@ -237,7 +398,79 @@ mod tests {
             .filter(|i| i % W == SMALL.0 + 1 && i / W == SMALL.1 + 1)
             .map(share)
             .fold(f32::INFINITY, f32::min);
-        [left, small, ring]
+        let at = |i: usize, c: usize| out[(2 * (i / W) * 2 * W + 2 * (i % W)) * 3 + c];
+        let red = (0..n)
+            .filter(|i| i % W == LINE && (26..=38).contains(&(i / W)))
+            .map(|i| at(i, 0) / at(i, 1))
+            .fold(0.0, f32::max);
+        let lump = (0..n).filter(|i| crumb(*i)).map(|i| at(i, 1));
+        ([left, small, ring], red, lump.fold(0.0, f32::max))
+    }
+
+    /// Runs `check` on the made stack with `wrong` in it, without the guard and with
+    /// it, in both forms of the layer.
+    fn both(me: &str, wrong: Wrong, check: impl Fn(&str, [([f32; 3], f32, f32); 2])) {
+        use glint_layer::Ring;
+        if !glint_layer::tests::alone(&format!("glint_spare::tests::{me}")) {
+            return;
+        }
+        for (ring, radius) in [(Ring::LowPass, 4), (Ring::Layer, 8)] {
+            let p = [false, true].map(|lines| picture(lines, ring, radius, wrong));
+            println!("{wrong:?} {ring:?}: {p:?}");
+            check(&format!("{ring:?}: {p:?}"), p);
+        }
+    }
+
+    /// A red that no shot shows does not come back with the line's green.
+    #[test]
+    fn a_false_red_on_a_line_does_not_come_back() {
+        both(
+            "a_false_red_on_a_line_does_not_come_back",
+            Wrong::Red,
+            |say, [off, on]| assert!(on.1 <= off.1.max(1.0) + 0.05, "{say}"),
+        );
+    }
+
+    /// Nor does a crumb beside it.
+    #[test]
+    fn a_crumb_beside_a_line_does_not_come_back() {
+        both(
+            "a_crumb_beside_a_line_does_not_come_back",
+            Wrong::Crumb,
+            |say, [off, on]| assert!(on.2 <= 1.1 * off.2, "{say}"),
+        );
+    }
+
+    /// Two lines in the layer beside the line's place are not the line.
+    #[test]
+    fn a_line_that_the_layer_draws_twice_comes_back_once() {
+        both(
+            "a_line_that_the_layer_draws_twice_comes_back_once",
+            Wrong::Doubled,
+            |say, [off, on]| {
+                assert!(off.0[0] < 0.6, "no harm: {say}");
+                assert!(on.0[0] >= 0.8, "{say}");
+            },
+        );
+    }
+
+    /// Asked for with nothing kept, the guard says so, and the layer is drawn as
+    /// without it.
+    #[test]
+    fn with_nothing_to_go_on_it_says_so() {
+        use glint_layer::Ring;
+        let me = "glint_spare::tests::with_nothing_to_go_on_it_says_so";
+        if let Some(said) = glint_layer::tests::said_alone(me) {
+            assert_eq!(said.matches("NOTHING IS SPARED").count(), 1, "{said}");
+            assert!(
+                said.contains(&format!("none of the {SHOTS} shots")),
+                "{said}"
+            );
+            return;
+        }
+        let plain = picture(false, Ring::LowPass, 4, Wrong::Nothing);
+        assert_eq!(picture(true, Ring::LowPass, 4, Wrong::Forgotten), plain);
+        assert_ne!(picture(true, Ring::LowPass, 4, Wrong::Nothing), plain);
     }
 
     /// Without the guard the layer blurs the line away; with it the line stays, and

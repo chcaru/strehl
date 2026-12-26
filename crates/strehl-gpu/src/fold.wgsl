@@ -2168,21 +2168,52 @@ fn gl_open(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups
     rgbw[p.a.w + i] = m;
 }
 
-// One level-0 pixel per invocation: what this shot shows of a thin lit thing, and its
-// light, kept where no shot before showed more (`glint_spare::strength`).
+// One level-0 pixel per invocation: what this shot shows of a thin lit thing
+// (`glint_spare::strength`).
 // a = (opening in rgbw, luma in work, variance in work, w * h),
-// b = (dst in glint, 0, 0, 0), f = (floor squared, share).
+// b = (dst in rgbw, 0, 0, 0), f = (floor squared, share).
 @compute @workgroup_size(256)
 fn gl_line(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let i = gid(id, nwg);
     if (i >= p.a.w) { return; }
     let y = work[p.a.y + i];
     let top = y - rgbw[p.a.x + i];
-    if (!(top > 0.0) || !(top >= p.f.y * y)) { return; }
-    let s = top - div(p.f.x * work[p.a.z + i], top);
-    if (s > glint[p.b.x + i]) {
-        glint[p.b.x + i] = s;
-        glint[p.b.x + p.a.w + i] = y;
+    var s = 0.0;
+    if (top > 0.0 && top >= p.f.y * y) {
+        s = top - div(p.f.x * work[p.a.z + i], top);
+        if (!(s > 0.0)) { s = 0.0; }
+    }
+    rgbw[p.b.x + i] = s;
+}
+
+// One level-0 pixel per invocation: the lines are kept (`glint_spare::Seen::add`). The
+// shot that shows the most here leaves its strength and its green; the one that shows
+// the most within the opening's reach leaves its strength and its three colours here.
+// a = (strength in rgbw, the greatest within reach in rgbw, luma in work, w * h),
+// b = (dst in glint, plane 0 in work, plane stride, 0).
+@compute @workgroup_size(256)
+fn gl_keep(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let n = p.a.w;
+    if (i >= n) { return; }
+    let d = p.b.x + i;
+    let y = work[p.a.z + i];
+    let s = rgbw[p.a.x + i];
+    if (s > glint[d]) {
+        glint[d] = s;
+        glint[d + n] = y;
+    }
+    let near = rgbw[p.a.y + i];
+    if (near > glint[d + 2u * n]) {
+        let q = p.b.y + i; let t = p.b.z;
+        let r = 0.25 * (((work[q] + work[q + 6u * t]) + work[q + 8u * t]) + work[q + 10u * t]);
+        let b = 0.25 * (((work[q + 3u * t] + work[q + 5u * t]) + work[q + 7u * t]) + work[q + 9u * t]);
+        if (r > -1.0e30 && y > -1.0e30 && b > -1.0e30) {
+            glint[d + 2u * n] = near;
+            glint[d + 3u * n] = r;
+            glint[d + 4u * n] = y;
+            glint[d + 5u * n] = b;
+        }
     }
 }
 

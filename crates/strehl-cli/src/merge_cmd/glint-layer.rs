@@ -250,6 +250,15 @@ fn word_env(name: &str) -> Result<Option<String>> {
     }
 }
 
+/// Whether lit lines are to be spared ([`SPARE_ENV`]).
+fn spare() -> Result<bool> {
+    match word_env(SPARE_ENV)?.as_deref() {
+        None | Some("off") => Ok(false),
+        Some("vouched") => Ok(true),
+        Some(other) => anyhow::bail!("{SPARE_ENV}={other:?} is not off or vouched"),
+    }
+}
+
 /// The layer's settings when [`ENV`] (or the default) asks for it; `None`
 /// when off.
 pub(super) fn settings() -> Result<Option<Settings>> {
@@ -325,11 +334,7 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         Some("measured") => true,
         Some(other) => anyhow::bail!("{RIM_ENV}={other:?} is not off or measured"),
     };
-    let lines = match word_env(SPARE_ENV)?.as_deref() {
-        None | Some("off") => false,
-        Some("vouched") => true,
-        Some(other) => anyhow::bail!("{SPARE_ENV}={other:?} is not off or vouched"),
-    };
+    let lines = spare()?;
     let split = if split {
         let k = parse_env::<f32>(SPLIT_CAP_ENV)?.unwrap_or(optical_restore::BODY_CAP);
         ensure!(
@@ -420,6 +425,9 @@ fn params() -> std::sync::MutexGuard<'static, Option<Params>> {
 pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result<Option<Guard>> {
     reset();
     let Some(settings) = settings()? else {
+        if spare()? {
+            eprintln!("{}", glint_spare::nothing("the glint layer is off"));
+        }
         return Ok(None);
     };
     if ca_refine::preview_active() {
@@ -440,6 +448,12 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
         // layer and says nothing; asked for, it says why not.
         if settings.asked || depth_guide::tap_active() {
             eprintln!("glint layer     : off -- {why} ({ENV})");
+        }
+        if settings.lines {
+            eprintln!(
+                "{}",
+                glint_spare::nothing(&format!("there is no glint layer: {why}"))
+            );
         }
         return Ok(None);
     }
@@ -705,8 +719,8 @@ pub(super) fn add(planes: &[&[f32]], var: &[f32], e0: &[f32]) {
             .zip(planes[2])
             .map(|(a, b)| 0.5 * (a + b))
             .collect();
-        let s = glint_spare::strength(&luma, var, w, h);
-        l.seen.add(&s, planes[1], planes[2]);
+        let s = glint_spare::Shown::new(glint_spare::strength(&luma, var, w, h), w, h);
+        l.seen.add(&s, planes);
     }
     l.frames += 1;
 }
@@ -723,9 +737,8 @@ pub(super) struct FrameCells {
     /// such a sample, with the same bits as adding it (a sum that starts at
     /// +0 and adds products never holds -0, and `n + (+-0) = n`).
     skip: Vec<bool>,
-    /// What the frame shows of thin lit things ([`glint_spare::strength`]), when
-    /// lines are spared.
-    lines: Option<Vec<f32>>,
+    /// What the frame shows of thin lit things, when lines are spared.
+    lines: Option<glint_spare::Shown>,
 }
 
 /// Whether frames' preparations make their [`FrameCells`] (reads only
@@ -764,7 +777,9 @@ pub(super) fn frame_cells(index: usize, planes: &[Vec<f32>], var: &[f32]) -> Opt
         noise_factor(),
     );
     let skip = skip_cells(&cells, planes, w, cw, ch);
-    let lines = p.lines.then(|| glint_spare::of_frame(planes, var, w, h));
+    let lines = p
+        .lines
+        .then(|| glint_spare::Shown::of_frame(planes, var, w, h));
     Some(FrameCells { cells, skip, lines })
 }
 
@@ -859,7 +874,7 @@ pub(super) fn add_cells(planes: &[&[f32]], f: &FrameCells) {
             },
         );
     if let Some(s) = &f.lines {
-        l.seen.add(s, planes[1], planes[2]);
+        l.seen.add(s, planes);
     }
     l.frames += 1;
 }
@@ -885,9 +900,14 @@ pub(super) fn set_totals(num: Vec<Vec<f32>>, den: Vec<f32>, frames: usize) {
 }
 
 /// The device's lines ([`SPARE_ENV`]).
-pub(super) fn set_lines([best, light]: [Vec<f32>; 2]) {
+pub(super) fn set_lines([best, light, near, r, g, b]: [Vec<f32>; 6]) {
     if let Some(l) = layer().as_mut() {
-        l.seen = glint_spare::Seen { best, light };
+        l.seen = glint_spare::Seen {
+            best,
+            light,
+            near,
+            colour: [r, g, b],
+        };
     }
 }
 
@@ -1267,8 +1287,19 @@ pub(super) fn layered(
     }
     // What the merge holds as one shot shows it, and the layer does not, is no glint
     // of the layer's: nothing grows from it, and nothing is drawn over it.
-    let spared =
-        (s.lines && r.seen.best.len() == n).then(|| glint_spare::guard(&r.seen, &ye, &yg, gw, gh));
+    let witness = r.seen.near.len() == n && r.seen.near.iter().any(|v| *v > 0.0);
+    if s.lines && !witness {
+        // Asked for, and the picture would be the plain layer's without a word.
+        let why = format!(
+            "none of the {} shots left a word on what it shows",
+            r.frames
+        );
+        eprintln!("{}", glint_spare::nothing(&why));
+    }
+    let spared = (s.lines && witness).then(|| {
+        let (merge, drawn) = (glint_spare::colours(raw), glint_spare::colours(&r.g));
+        glint_spare::guard(&r.seen, &merge, &drawn, gw, gh)
+    });
     if let Some(spared) = &spared {
         core.par_iter_mut()
             .zip(spared)
@@ -1820,9 +1851,14 @@ pub(super) mod tests {
     /// test that sets it runs in a process of its own. True there; elsewhere it runs
     /// the test `name` (its path under `merge_cmd`) in such a process and fails with it.
     pub(in crate::merge_cmd) fn alone(name: &str) -> bool {
+        said_alone(name).is_none()
+    }
+
+    /// [`alone`], with what the process said; nothing in that process itself.
+    pub(in crate::merge_cmd) fn said_alone(name: &str) -> Option<String> {
         const ALONE: &str = "GLINT_TEST_ALONE";
         if std::env::var_os(ALONE).is_some_and(|v| v == name) {
-            return true;
+            return None;
         }
         let out = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", &format!("merge_cmd::{name}")])
@@ -1837,7 +1873,12 @@ pub(super) mod tests {
             out.status.success() && said.contains("1 passed; 0 failed"),
             "{name} failed in its own process"
         );
-        false
+        Some(format!("{said}{why}"))
+    }
+
+    /// Forget what the shots left of the lines, as a render that kept nothing.
+    pub(in crate::merge_cmd) fn forget_lines() {
+        layer().as_mut().expect("a layer").seen = glint_spare::Seen::default();
     }
 
     /// A layer of today's settings that takes `w` by `h` frames ([`add`]).
@@ -2824,7 +2865,7 @@ pub(super) mod tests {
             let cells = cell_weights(&e0, Some(&vc), cw, ch, power, mode, kv);
             let skip = skip_cells(&cells, &planes, w, cw, ch);
             let refs: Vec<&[f32]> = planes.iter().map(Vec::as_slice).collect();
-            let lines = Some(glint_spare::of_frame(&planes, &var, w, h));
+            let lines = Some(glint_spare::Shown::of_frame(&planes, &var, w, h));
             add_cells(&refs, &FrameCells { cells, skip, lines });
             for (e, p) in election.iter_mut().zip(&planes) {
                 for (a, b) in e.iter_mut().zip(p) {
@@ -2888,10 +2929,19 @@ pub(super) mod tests {
             assert!(differ(&on_device, &off) > 100, "the rim is reached");
         }
         assert_eq!(bits(&host.den), bits(&den), "the weights' sum");
-        let [best, light] = gpu.glint_lines().expect("the device's lines");
+        let [best, light, near, r, g, b] = gpu.glint_lines().expect("the device's lines");
         assert!(best.iter().any(|v| *v > 0.0) && best.contains(&0.0));
         assert_eq!(bits(&host.seen.best), bits(&best), "the lines");
         assert_eq!(bits(&host.seen.light), bits(&light), "their light");
+        assert_eq!(bits(&host.seen.near), bits(&near), "the lines near");
+        for (a, (b, what)) in host
+            .seen
+            .colour
+            .iter()
+            .zip([(r, "red"), (g, "green"), (b, "blue")])
+        {
+            assert_eq!(bits(a), bits(&b), "{what}");
+        }
         for (p, (a, b)) in host.num.iter().zip(&num).enumerate() {
             assert_eq!(bits(a), bits(b), "plane {p}");
         }
