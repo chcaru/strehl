@@ -1,0 +1,44 @@
+ 1 2884,2217 glint          shot 1 | best alike                            worst -                    | alike
+ 2 3003,2904 today, rule    shot 1 | best alike                            worst -                    | alike
+ 3 2596,4818 rule, no layer shot 1 | best alike                            worst -                    | alike
+ 4 2648,4053 rule, no layer shot 1 | best alike                            worst -                    | alike
+ 5 2498,2038 glint          shot 1 | best alike                            worst -                    | alike
+ 6 1881,4771 glint          shot 1 | best rule, no layer                   worst rule & today         | AB glint end blotched with small coloured pixels when brightened; small difference
+ 7 2070,3700 rule, no layer shot 1 | best alike                            worst -                    | alike
+ 8 2751,3927 today, rule    shot 1 | best alike                            worst -                    | alike
+ 9 3081,3199 rule, no layer shot 1 | best alike                            worst -                    | alike
+10 2878,5074 today, rule    shot 1 | best rule, no layer                   worst today                | A glint cut into a hard-edged block with a flat grey ring; B squared at right
+11 3053,1989 glint          shot 1 | best alike                            worst -                    | alike
+12 3025,3082 today, rule    shot 1 | best rule, no layer                   worst today                | A pink glint narrowed, reddish halo, blue pixels in the white glint; C has the blue pixels too
+13 2111,4117 rule, no layer shot 1 | best alike                            worst -                    | alike
+14 3471,3507 glint          shot 1 | best alike                            worst -                    | alike
+15 2239,3287 today, rule    shot 1 | best rule, no layer                   worst today & rule         | BC pale core of the cyan glint turns flat saturated cyan; small difference
+16 2046,4861 rule, no layer shot 1 | best today & rule                     worst rule, no layer       | C red rim and inner lines smeared to flat pink
+17 2431,2394 today, rule    shot 1 | best alike                            worst -                    | alike
+18 2719,4697 rule, no layer shot 1 | best alike                            worst -                    | alike
+19 2463,2505 rule, no layer shot 1 | best alike                            worst -                    | alike
+20 2282,5399 rule, no layer shot 0 | best alike                            worst -                    | alike
+21 3127,4476 glint          shot 1 | best alike                            worst -                    | alike
+22 3085,3457 today, rule    shot 1 | best rule, no layer                   worst today & rule         | BC glint swollen and squared, stepped edges with a grey border; A has a red rim
+23 2392,4741 today, rule    shot 1 | best today                            worst rule & rule, no layer | AB grey-white scales below the glint replaced by a flat purple patch with a grid; C keeps most
+24 3364,4601 rule, no layer shot 1 | best alike                            worst -                    | alike
+25 3235,4108 today, rule    shot 1 | best alike                            worst -                    | alike
+26 3148,2689 rule, no layer shot 1 | best alike                            worst -                    | alike
+27 3276,3434 rule, no layer shot 1 | best alike                            worst -                    | alike
+28 2346,4912 today, rule    shot 0 | best alike                            worst -                    | alike
+29 2620,3273 today, rule    shot 0 | best today                            worst rule & rule, no layer | BC faint ring round the small dot; seen mainly when brightened
+30 2971,5055 glint          shot 1 | best alike                            worst -                    | alike
+31 2256,3726 today, rule    shot 1 | best rule                             worst today                | A vertical seam and stepped edge in the red glint; C red washed to salmon, detail flat
+32 2806,3520 glint          shot 1 | best today                            worst rule & rule, no layer | BC blocky pale strip along the edge at right; violet edge line weak in all three; small difference
+rule against rule, no layer        glint           {'alike': 7, 'rule, no layer': 1}
+rule against rule, no layer        today, rule     {'alike': 7, 'rule': 1, 'rule, no layer': 4}
+rule against rule, no layer        rule, no layer  {'alike': 11, 'rule': 1}
+today against rule                 glint           {'alike': 7, 'today': 1}
+today against rule                 today, rule     {'alike': 7, 'rule': 3, 'today': 2}
+today against rule                 rule, no layer  {'alike': 12}
+today against rule, no layer       glint           {'alike': 6, 'rule, no layer': 1, 'today': 1}
+today against rule, no layer       today, rule     {'alike': 5, 'rule, no layer': 5, 'today': 2}
+today against rule, no layer       rule, no layer  {'alike': 11, 'today': 1}
+ALL today against rule {'alike': 26, 'rule': 3, 'today': 3}
+ALL rule against rule, no layer {'alike': 25, 'rule': 2, 'rule, no layer': 5}
+ALL today against rule, no layer {'alike': 22, 'rule, no layer': 6, 'today': 4}
