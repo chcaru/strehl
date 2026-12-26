@@ -154,6 +154,8 @@ class Rules(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, says) as caught:
                 call()
             self.assertNotIn(self.temp.name, str(caught.exception))
+        with self.assertRaisesRegex(RuntimeError, r'finish\(w, w.recipe \| \{.*\}, light=a\)'):
+            bench.fold(self.w, {'STREHL_GLINT_LAYER_SPARE': 'vouched'}, rule=EMPTY)
         with self.assertRaisesRegex(FileNotFoundError, 'neither a file nor lines'):
             fold('no-such-rule.wgsl')
         with self.assertRaisesRegex(TypeError, 'withuot'):

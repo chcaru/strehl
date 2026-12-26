@@ -88,6 +88,8 @@ struct Fold {
     hull: Hull,
     /// The join of a long and a short exposure.
     join: Option<OneExposureForm>,
+    /// A shorter exposure's noise in a patch of each plane.
+    short: bool,
 }
 
 impl Fold {
@@ -112,13 +114,13 @@ impl Fold {
 const DARK: f32 = 7.0;
 const GAIN: f32 = 0.3;
 
-/// The noise of plane `f`. For the join a shorter exposure's stands in a patch that
-/// moves with the plane.
+/// The noise of plane `f`. A shorter exposure's stands in a patch that moves with the
+/// plane, where `how` asks for one.
 fn variance(how: Fold, data: &[Vec<f32>], f: usize) -> Vec<f32> {
     let luma = data[1].iter().zip(&data[2]).map(|(a, b)| 0.5 * (a + b));
     let short = |i: usize| {
         let (x, y) = (i % W, i / W);
-        how.join.is_some() && (60..200).contains(&x) && (20 + 8 * f..90 + 8 * f).contains(&y)
+        how.short && (60..200).contains(&x) && (20 + 8 * f..90 + 8 * f).contains(&y)
     };
     let one = |(i, l): (usize, f32)| (GAIN * l + DARK) * if short(i) { 40.0 } else { 1.0 };
     luma.enumerate().map(one).collect()
@@ -254,6 +256,7 @@ const EVERY: [Fold; 8] = {
         parts: Parts::One,
         hull: Hull::InputRange,
         join: None,
+        short: false,
     };
     [
         one,
@@ -323,6 +326,8 @@ fn bounds_beside_the_join_of_exposures() {
     let every = Rule::read("fn bounds(h: Here) -> vec2f { return vec2f(1.0); }", &[]).unwrap();
     let whole = [array(ALL, lead)];
     for how in [EVERY[0], EVERY[3], EVERY[5]] {
+        // The same noise without a join, or a fold that forgot the join would pass.
+        let how = Fold { short: true, ..how };
         let mut before = fold(how, None, number).0;
         for form in [OneExposureForm::On, OneExposureForm::Untied] {
             let how = Fold {

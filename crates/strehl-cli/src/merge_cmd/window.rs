@@ -799,8 +799,14 @@ pub(crate) unsafe fn set_recipe(args: &WindowArgs) -> Result<()> {
         let measures = args.alone && finish::MEASURES.contains(&name);
         ensure!(
             FOLDABLE.contains(&name) || after.contains(&name) || measures,
-            "--set {name}: a kept window cannot be folded under it. {}\n  it takes: {}",
+            "--set {name}: a kept window cannot be folded under it. {}{}\n  it takes: {}",
             why_not(name),
+            if args.rule.is_some() && finish::AFTER.contains(&name) {
+                " Not beside --rule: fold by the rule first, without this switch, and finish what \
+                 came of it under the switch with --light, finish(w, ..., light=a) in the toolbox."
+            } else {
+                ""
+            },
             [&FOLDABLE, after].concat().join(", ")
         );
         ensure!(

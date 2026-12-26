@@ -82,7 +82,8 @@ impl Ruled {
             ),
             (
                 args.finish,
-                "a merge by a rule is not carried on to the finished picture yet",
+                "a fold by a rule ends at the merged planes. Finish them in a second run, without the \
+                 rule: --finish --light, or finish(w, light=a) in the toolbox",
             ),
             (
                 args.leave_out.is_some(),

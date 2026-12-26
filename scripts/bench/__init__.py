@@ -849,7 +849,9 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
         switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
         finish(w, recipe), or it needs a whole render. The refusal says which. Nor carry a merge by a rule on to
         the finished picture: finish(w, light=e) does, and each file that develop makes of that names the rule. A
-        rule only moves the clamp: how the planes are weighed it cannot change.
+        rule only moves the clamp: how the planes are weighed it cannot change. The switch for the join of a long
+        and a short exposure (STREHL_PYRAMID_ONE_EXPOSURE) works beside a rule, but nobody has looked at a picture
+        made with both: look at yours before you trust it.
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
