@@ -750,6 +750,16 @@ was opened here. Still missing for that very picture:
 6. Both captures with a settings file saved by Develop, in a library where a person has said
    *Allow layers*.
 
+The fifth review found that before all of these came R2: no function and no mix was laid on a photograph
+as a library holds it. That is mended. It adds three:
+
+7. The map was drawn from both pictures on one grid: crossed light where its colour is purer over some
+   60 px, and on dark skin. No call hands out the other capture on the grid of S. The way by hand is on
+   the page of `layer`: lay it whole, read `develop(S)`, take it off.
+8. The crossed half was finished by scripts too: a mask, a light map, a tone.
+9. The fine detail had a floor of its own on head and legs, 85 %, beside the 75 % of the broad light.
+   Here one mask gives both.
+
 ## The fourth review's open points, and two more
 
 ### May a layer be laid in this library? (O3, the answer before the code)
@@ -863,6 +873,29 @@ settings file without a step meanwhile, and *This is the same photograph* was re
 whole suite of this round and passed 3 of 3 alone, and I took that for the load of the PC. It was this
 fault.
 
+### The fifth review's points, and the merge with the practice branch
+
+A picture that code made and that was kept under a name is one class now, `Kept`, with `.settings`. The
+marks and debts are read from there. Strehl exports such a file, and code after the curve, from finished
+pixels and was not told of the layers in them. So their record was missing beside the file: for a kept
+picture since the merge, for running code since part e. Both write it now.
+
+| Point | What was wrong | Now, and the test that failed before |
+| --- | --- | --- |
+| kept, code | no `.made.toml` beside an export or an offer, though a layer with a debt lay beneath | `test_one_call_says_the_marks_of_a_photograph_a_picture_and_a_file` |
+| R1 | `again=` took the old layer off, then the new one and the way back were refused | the library is asked first, with the number that the new layer or the present settings need (a question of its own, *may lay*). If the way back fails all the same, the error names each step that is off and how it comes back. `test_again_asks_the_library_before_it_takes_anything_off`, `test_a_word_for_layers_alone_does_not_take_one_with_debts_again` |
+| R2 | `S.master` was compared with `result.tiff`, and Develop opens the `master.tiff` beside it | `test_a_function_and_a_mix_are_laid_as_a_library_holds_a_photograph` |
+| R3 | `_on` was two things: the photograph beneath a pass, and a line of the history | `test_the_other_capture_has_its_history_while_it_is_a_pass` |
+| R4 | `S.history()` stood in pages and refusals, and what `stack` opens had no such call | it has. `test_the_example_of_every_call_of_a_history_runs` runs the examples of `undo`, `keep`, `marks_of` and `layer` as they stand |
+| R5 | `again=` laid the other capture's picture of then | the code follows the page: the picture is made anew from the other capture's settings of now. A kept name, or a picture without its layers, stays that one. `test_a_mix_that_is_run_again_follows_the_other_captures_settings` |
+| R6 | light of another capture in an object was not marked *mixed* | objects are followed three deep. `test_light_of_another_capture_that_an_object_holds_is_marked`. The rest is owed, below |
+| R9 | a handle of a million numbers went into the history whole | over 2,000 signs it is named by its kind and its length. Found with it: another session ran the function with that name in place of the numbers; now it asks for them. `test_a_long_handle_is_named_in_the_history_and_not_written_there` |
+| R10 | complex numbers were laid by their real part | refused. `test_complex_numbers_are_no_light` |
+
+**R5, why the code and not the page.** An agent runs `again=` because something beneath has changed. A
+mix that quietly keeps the old half would be the fault that `again=` is there to mend. With `again=`,
+`handles=` now changes the handles that it names and leaves the others.
+
 ### The suites on the final code of the fifth round (MEASURED)
 
 All on one tree with main 9429f3160 in it, and on one build of it. The card was shared with other lanes
@@ -903,6 +936,15 @@ file alone.
   out once in an earlier whole run. They passed 3 of 3 alone and in the later whole runs. ARGUED: load.
 
 ## Owed
+
+**Of the fifth review, not mended:**
+
+- R6, the rest. Light that a function reaches through a module, or opens inside itself with `stack()`,
+  is marked with neither *mixed* nor NOT TIMED. The page of `layer` says so and says what to do. Nobody
+  is told when the other capture's settings change after a mix was laid.
+- R7. *Allow layers* shows no sentence where a folder nearer to the photograph has a word that says no.
+- R8. Where a history is damaged after a layer was laid, the window refuses the export with "ask again
+  in a moment", and that moment does not come. *Read again* is the way out.
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
 
