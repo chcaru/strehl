@@ -13,6 +13,7 @@ hairs. --check sends blind motes at the animal and counts where they touch. Noth
 for one animal. numpy, cv2 and PIL (scipy and tifffile when they are there). ffmpeg as a program
 makes the film; without it the frames are left.
 """
+
 import os
 
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
