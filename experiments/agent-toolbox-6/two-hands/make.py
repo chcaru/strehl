@@ -17,14 +17,17 @@ from scipy.sparse.csgraph import dijkstra
 cv2.setNumThreads(4)
 
 FPS, W, H = 30, 1080, 1350
-SS = float(os.environ.get("SS", 1.5))   # all is drawn this much larger than the film and then made small
+SS = float(os.environ.get("SS", 1.0))   # all is drawn this much larger than the film and then made small
 CW, CH = int(W * SS), int(H * SS)
 THIN = .2                       # a limb is what is thinner than this share of the body's half width
+SEAM = .16                      # half of the band at the seam that keeps the grain of one side, as a share of the body's half width
 NODES = 40                      # points along the middle line of a limb
 REST, GO, HOLD = 1.3, 2.8, 1.2  # seconds: at rest, from rest to half-way, at half-way
 LAG = .5                        # how much later the last foot moves than the head
 LIMIT = 5.8e6
-WORDS, FIRST, HALF, OTHER = "PHOTOGRAPH CAPTURED, MOTION COMPUTED", "THE PHOTOGRAPH", "BOTH SIDES ALIKE. IT NEVER LIVED", "ITS MIRROR IMAGE"
+MARK, HALF, FOOT = "PHOTOGRAPH CAPTURED, MOTION COMPUTED", "IT NEVER LIVED", 72     # the words, and the height of the black foot they stand on
+NEAR = 1.75                     # how much nearer the film stands than a picture of the whole animal
+FINE = 1.25                     # the film is drawn this much larger and then made small
 
 
 def lacks(what):
@@ -93,7 +96,7 @@ def axis_of(B):
 
 class Animal:
     def __init__(s, P, M):
-        s.P, s.full = P, float(np.iinfo(P.dtype).max); B, _ = body_of(M); ang, ax, s.cover = axis_of(B); s.turned = ang
+        s.win, s.P, s.full = None, P, float(np.iinfo(P.dtype).max); B, _ = body_of(M); ang, ax, s.cover = axis_of(B); s.turned = ang
         h, w = M.shape; R = np.vstack([cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1), [0, 0, 1]])          # outline -> stood upright
         ys, xs = np.nonzero(M); q = R[:2] @ np.stack([xs, ys, np.ones(len(xs))]); wide = 2 * abs(q[0] - ax).max(); y0, y1 = q[1].min(), q[1].max()
         s.z = z = min(.93 * CW / wide, .885 * CH / (y1 - y0)); mid = (y0 + y1) / 2
@@ -116,9 +119,9 @@ class Animal:
         left[:, CW // 2 - 1:CW // 2 + 1] &= out[:, CW // 2 - 1:CW // 2 + 1]; g = np.arange(CW // 2 - int(px(90)), CW // 2 + int(px(90)))       # two feet that touch are parted where they are thinnest
         if (left & out)[:, CW // 2].any(): x = g[np.argmin((left & out)[:, g].sum(0) + .02 * np.abs(g - CW / 2))]; left[:, x:x + 2] &= ~out[:, x:x + 2]
         n, lab = cv2.connectedComponents(left.astype(np.uint8), connectivity=8); lab = lab.astype(np.int32); top, low = ndi.maximum(far, lab, np.arange(n)), ndi.minimum(far, lab, np.arange(n))
-        limbs = []
+        limbs, crumbs = [], []
         for i in range(1, n):
-            if low[i] > px(12): continue                                # a crumb of a foot: it goes with the nearest limb
+            if low[i] > px(12): crumbs.append(lab == i); continue
             if top[i] > 1.5 * r: limbs.append(lab == i)
             else: s.B[lab == i] = 1
         s.limbs = [s.midline(L, far) for L in limbs]
@@ -129,6 +132,9 @@ class Animal:
             C = np.array([[np.hypot(*(s.limbs[a]["p"][0] - m(z))) + .5 * np.hypot(*(s.limbs[a]["p"] - m2(z)).T).mean() for z in Z] for a in A])
             for a, z in zip(*linear_sum_assignment(C)):
                 if C[a, z] < 6 * r: s.pairs.append(s.pair(s.limbs[A[a]], s.limbs[Z[z]]))
+        for c in crumbs:                                                    # a crumb of a foot goes with the nearest limb that is rooted on its side
+            y, x = (v.mean() for v in np.nonzero(c)); near = [(np.hypot(l["p"][:, 0] - x, l["p"][:, 1] - y).min(), i) for i, l in enumerate(s.limbs) if (l["p"][0, 0] < CW / 2) == (x < CW / 2)]
+            if near: l = s.limbs[min(near)[1]]; l["m"] = l["m"] | c
         used = {id(x) for p in s.pairs for x in p["who"]}; s.lone = [l for l in s.limbs if id(l) not in used]
         for l in s.lone:                                                    # its partner is nothing: it stands still, draws back to its root on one side and grows on the other
             none = {"m": np.zeros_like(l["m"]), "p": np.c_[CW - 1 - l["p"][:, 0], l["p"][:, 1]], "w": l["w"]}; left = l["p"][0, 0] < CW / 2; s.pairs.append(s.pair(*((l, none) if left else (none, l)), 1 if left else -1))
@@ -176,7 +182,7 @@ class Animal:
         def poles(a):
             v = np.diff(a, axis=0); return np.unwrap(np.arctan2(v[:, 1], v[:, 0])), np.hypot(*v.T)
         (tp, lp), (tq, lq) = poles(p), poles(q); tq += 2 * np.pi * np.round((tp - tq).mean() / 2 / np.pi)
-        return {"who": (l, z), "lone": lone, "p": p, "q": q, "tp": tp, "tq": tq, "lp": lp, "lq": lq, "wide": max(l["w"].max(), z["w"].max())}
+        return {"who": (l, z), "lone": lone, "first": lone > 0 or (lone == 0 and lq.sum() > lp.sum()), "p": p, "q": q, "tp": tp, "tq": tq, "lp": lp, "lq": lq, "wide": max(l["w"].max(), z["w"].max())}
 
     # -------------------------------------------------------- the way from left to right
     def flow(s):
@@ -227,14 +233,15 @@ class Animal:
             C, N = w @ c, w @ n; out.append([big(C * F[:, 0] - N * F[:, 1] + w @ ox), big(N * F[:, 0] + C * F[:, 1] + w @ oy)])
         return x0, y0, out, along, near
 
-    def layers(s, T, y=None):
+    def layers(s, T, away=True):
         """All parts of the photograph at the time T(place along the limb, height) and of its mirror image: maps into the photograph.
         [the photograph's, the mirror image's]; each (x0, y0, map x, map y, the part's own share of the picture)."""
         ty = T(0, np.arange(CH) / CH).astype(np.float32)[:, None]; out = []
         for sgn in (0, 1):                                        # the mirror image at T is the photograph at 1 - T, turned over
             f = (1 - ty) if sgn else ty; one = [(0, 0, s.X - 2 * f * s.v[..., 0], s.Y - 2 * f * s.v[..., 1], None)]; out.append(one)
-        when = np.repeat(ty, CW, 1); own = s.tau.copy() if hasattr(s, "tau") else np.full_like(when, .5); dist = np.full_like(when, 1e9)
+        when = np.repeat(ty, CW, 1); own = np.where(s.mid, .95 if away else .12 + .3 * s.tau2, s.tau) if hasattr(s, "tau") else np.full_like(when, .5); dist = np.full_like(when, 1e9)
         for k in s.pairs:
+            if s.win and (max(k["p"][:, 1].max(), k["q"][:, 1].max()) + px(60) < s.win[1] or min(k["p"][:, 1].min(), k["q"][:, 1].min()) - px(60) > s.win[1] + s.win[3]): continue       # out of the frame
             t = T(np.linspace(0, 1, NODES), k["p"][0, 1] / CH)
             for sgn in (0, 1):
                 x0, y0, (a, b), u, d = s.limb_maps(k, 1 - t if sgn else t)
@@ -242,7 +249,7 @@ class Animal:
                 for m, g in ((a, -2 * f), (b, 2 - 2 * f)):
                     for i, base in ((0, s.X), (1, s.Y)): m[i] = j * m[i] + (1 - j) * (base[c] + g * v[..., i])
                 # along a limb the hands change from the root to the tip on the one side, from the tip to the root on the other
-                z = np.interp(u, np.linspace(0, 1, NODES), t).astype(np.float32); h = .1 + .8 * (1 - u if k["lone"] > 0 else u); xx = x0
+                z = np.interp(u, np.linspace(0, 1, NODES), t).astype(np.float32); h = .1 + .8 * (1 - u if k["first"] else u); xx = x0
                 if sgn: z, h, d, xx = z[:, ::-1], 1 - h[:, ::-1], d[:, ::-1], CW - x0 - u.shape[1]
                 box = np.s_[y0:y0 + u.shape[0], xx:xx + u.shape[1]]; n = (d < dist[box]) & (s.on[box] < .5) & (d < (2 * k["wide"] + px(16)) ** 2); when[box][n], own[box][n], dist[box][n] = z[n], h[n], d[n]
                 out[sgn].append((x0, y0, *a, k["who"][0]["o"])); w = b[0].shape[1]
@@ -268,12 +275,14 @@ class Animal:
         A = s.draw(s.layers(even(.5))[0][0]); d = cv2.GaussianBlur(np.abs(A[..., :3] - A[:, ::-1, :3]).max(2), (0, 0), px(1.5)); h = CW // 2; d = d / (cv2.GaussianBlur(d, (0, 0), size) + .01)
         rng = np.random.default_rng(4); gy, gx = np.mgrid[0:int(CH / size), 0:int(h / size)]; p = (np.stack([gy + rng.uniform(.15, .85, gx.shape), gx + rng.uniform(.15, .85, gx.shape)], 2).reshape(-1, 2) * size).astype(int)
         mark = np.zeros((CH, h), np.int32); mark[np.minimum(p[:, 0], CH - 1), np.minimum(p[:, 1], h - 1)] = np.arange(1, len(p) + 1)
-        own = ndi.watershed_ift(np.clip(255 - 90 * d[:, :h], 1, 255).astype(np.uint8), mark); v = np.r_[0, rng.permutation(len(p)) / (len(p) - 1.0)]; half = v[own].astype(np.float32); return np.hstack([half, 1 - half[:, ::-1]])
+        own = ndi.watershed_ift(np.clip(255 - 90 * d[:, :h], 1, 255).astype(np.uint8), mark); mark_own = own; v = np.r_[0, rng.permutation(len(p)) / (len(p) - 1.0)]; half = v[own].astype(np.float32); own = np.hstack([half, 1 - half[:, ::-1]])
+        # close to the seam a picture that meets its own mirror image looks like a blot of ink. There all grain is from one side
+        band = SEAM * cv2.distanceTransform(s.B, cv2.DIST_L2, 5).max(); near = np.r_[False, h - p[:, 1] < band][mark_own]; s.mid = np.hstack([near, near[:, ::-1]]); return own
 
-    def frame(s, T, size=13, low=9):
+    def frame(s, T, away=True, low=9):
         """One moment. Broad light mixes; fine grain is never mixed: it changes hands, each grain at its own moment."""
-        if not hasattr(s, "tau"): s.tau = s.grains(px(size))
-        (la, lb), t, own = s.layers(T); A, B = s.draw(la), mirror(s.draw(lb)); g = s.g
+        if not hasattr(s, "tau"): s.tau = s.grains(px(13)); s.tau2 = np.where(s.X < CW / 2, s.tau, 1 - s.tau).astype(np.float32)
+        (la, lb), t, own = s.layers(T, away); A, B = s.draw(la), mirror(s.draw(lb)); g = s.g
         w = cv2.GaussianBlur(smooth((own * (1 - 2 * g) + g - t) / (2 * g) + .5).astype(np.float32), (0, 0), px(.9))[..., None]
         def broad(a):
             a = cv2.resize(a, None, fx=1 / 3, fy=1 / 3, interpolation=cv2.INTER_AREA); a = cv2.GaussianBlur(a, (0, 0), px(low) / 3); return a[..., :3] / (a[..., 3:] + .02)
@@ -296,42 +305,74 @@ def small(im):
     return (np.clip(cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA), 0, 1) * 255 + .5).astype(np.uint8)
 
 
+# ---------------------------------------------------------------- a part of the animal, drawn from the photograph itself
+def reader(s, n):
+    """The photograph made n times smaller, and the way from the canvas to it."""
+    if n == 1: return s.P, s.G
+    h, w = s.P.shape[0] // n, s.P.shape[1] // n; a = np.zeros((h, w, 3), np.uint16)
+    for y in range(0, h, 64): b = np.asarray(s.P[y * n:(y + 64) * n, :w * n, :3], np.float32)[:min(64, h - y) * n]; a[y:y + 64] = b.reshape(-1, n, w, n, 3).mean((1, 3)) * (65535 / s.full)
+    return a, np.array([[1 / n, 0, (1 / n - 1) / 2], [0, 1 / n, (1 / n - 1) / 2], [0, 0, 1]]) @ s.G
+
+
+def near(s, layer, src, z, ox, oy, w, h):
+    """Colour times share, and share, of one hand: w x h pixels, z of them to one of the canvas, from the corner ox, oy (in those pixels)."""
+    P, G = src; full = float(np.iinfo(P.dtype).max)
+    def up(a, x0, y0, X0, Y0, X1, Y1):                              # a map of the canvas, read at these pixels
+        m = np.float32([[1 / z, 0, (ox + X0 + .5) / z - .5 - x0], [0, 1 / z, (oy + Y0 + .5) / z - .5 - y0]])
+        return cv2.warpAffine(np.ascontiguousarray(a), m, (X1 - X0, Y1 - Y0), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    def photo(mx, my):
+        gx = G[0, 0] * mx + G[0, 1] * my + G[0, 2]; gy = G[1, 0] * mx + G[1, 1] * my + G[1, 2]; a, b = int(max(gx.min() - 3, 0)), int(max(gy.min() - 3, 0)); c, d = int(min(gx.max() + 4, P.shape[1])), int(min(gy.max() + 4, P.shape[0]))
+        if c <= a + 4 or d <= b + 4: return np.zeros((*mx.shape, 3), np.float32)
+        return cv2.remap(np.ascontiguousarray(P[b:d, a:c, :3]), (gx - a).astype(np.float32), (gy - b).astype(np.float32), cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_CONSTANT).astype(np.float32) / full
+    share = lambda a, mx, my: np.clip(cv2.remap(a, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT), 0, 1)[..., None]
+    if not hasattr(s, "soft"): s.soft = cv2.GaussianBlur(s.M.astype(np.float32), (0, 0), px(.8))
+    A = np.zeros((h, w, 4), np.float32)
+    for x0, y0, mx, my, o in layer[1:]:
+        a, b = max(0, int(y0 * z) - oy), min(h, int((y0 + mx.shape[0]) * z) - oy); l, r = max(0, int(x0 * z) - ox), min(w, int((x0 + mx.shape[1]) * z) - ox)
+        if b <= a or r <= l: continue
+        X, Y = up(mx, x0, y0, l, a, r, b), up(my, x0, y0, l, a, r, b); k = share(o, X, Y)
+        if k.max() > 0: A[a:b, l:r, :3] += photo(X, Y) * k; A[a:b, l:r, 3:] += k * share(s.soft, X, Y)
+    X, Y = up(layer[0][2], 0, 0, 0, 0, w, h), up(layer[0][3], 0, 0, 0, 0, w, h); k = share(s.a, X, Y); A *= 1 - k; A[..., :3] += photo(X, Y) * share(s.c, X, Y); A[..., 3:] += k; return A, up
+
+
+def frame_of(s):
+    """Where the film looks: NEAR times nearer, on the axis, at the height where most of the motion is in sight."""
+    w = CW / NEAR; h = w * (H - FOOT) / W; ys = np.nonzero(s.M.any(1))[0]; lo, hi = ys[0] - .08 * h, ys[-1] + .08 * h - h; best = (-1, lo)
+    for y in np.linspace(lo, max(lo, hi), 60):
+        seen = sum(float((np.hypot(*(k["p"] - k["q"]).T) * ((m[:, 1] > y + .07 * h) & (m[:, 1] < y + .93 * h) & (np.abs(m[:, 0] - CW / 2) < .48 * w)) * (k["lp"].sum() + k["lq"].sum())).sum()) for k in s.pairs for m in [(k["p"] + k["q"]) / 2])
+        if seen > best[0] * 1.001: best = (seen, y)
+    return (CW - w) / 2, best[1], w, h
+
+
+def close(s, T, away):
+    """One moment of the film, near."""
+    if not hasattr(s, "tau"): s.frame(even(.5))
+    if not s.win: s.win = frame_of(s); s.z = NEAR * FINE / SS; s.src = reader(s, max(1, int(s.per / s.z)))
+    z = s.z; w, h = int(W * FINE), int((H - FOOT) * FINE); ox, oy = round((CW * z - w) / 2), round(s.win[1] * z); (la, lb), t, own = s.layers(T, away); A, up = near(s, la, s.src, z, ox, oy, w, h); B = mirror(near(s, lb, s.src, z, ox, oy, w, h)[0]); g = s.g
+    v = up(cv2.GaussianBlur(smooth((own * (1 - 2 * g) + g - t) / (2 * g) + .5).astype(np.float32), (0, 0), px(.7)), 0, 0, 0, 0, w, h)[..., None]; t = up(t, 0, 0, 0, 0, w, h)[..., None]
+    def broad(a): a = cv2.resize(a, None, fx=1 / 6, fy=1 / 6, interpolation=cv2.INTER_AREA); a = cv2.GaussianBlur(a, (0, 0), px(9) * z / 6); return a[..., :3] / (a[..., 3:] + .02)
+    D = cv2.resize(broad(B) - broad(A), (w, h), interpolation=cv2.INTER_LINEAR); im = v * (A[..., :3] + t * D * A[..., 3:]) + (1 - v) * (B[..., :3] - (1 - t) * D * B[..., 3:])
+    out = np.zeros((H, W, 3), np.uint8); out[:H - FOOT] = np.clip(cv2.resize(im, (W, H - FOOT), interpolation=cv2.INTER_AREA), 0, 1) * 255 + .5; return out
+
+
 # ---------------------------------------------------------------- the film
-def words(text, size=.36, space=2.2, grow=4):
-    """Thin capitals, set wide."""
-    f, k = cv2.FONT_HERSHEY_SIMPLEX, size * grow; w = [cv2.getTextSize(c, f, k, 1)[0][0] for c in text]; a = np.zeros((int(26 * k) + 30, int(sum(w) + len(text) * space * grow) + 20), np.uint8); x = 6
-    for c, n in zip(text, w): cv2.putText(a, c, (x, a.shape[0] - 16), f, k, 255, 4, cv2.LINE_AA); x += n + int(space * grow)
-    return cv2.resize(a, None, fx=1 / grow, fy=1 / grow, interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-
-
-def lay(im, a, x, y, k):
-    x, y = int(x - a.shape[1] / 2), int(y - a.shape[0] / 2); b = im[y:y + a.shape[0], x:x + a.shape[1]]; b[:] = np.maximum(b, (a[..., None] * 255 * k).astype(np.uint8))
-
-
-def scale(im, where, say):
-    """A ruled line: left the photograph, right its mirror image, in the middle the animal between them."""
-    y, r, c = 1291, 150, W // 2; im[y, c - r:c + r + 1] = 62
-    for x in (-r, 0, r): im[y - 5:y + 6, c + x] = 105
-    x = c - r + 2 * r * where; i = int(np.floor(x)); f = x - i
-    for j, v in ((i - 1, 1 - f), (i, 1.0), (i + 1, 1.0), (i + 2, f)): im[y - 8:y + 9, j] = np.maximum(im[y - 8:y + 9, j], int(205 * v))
-    for text, k in say:
-        if k > 0: lay(im, SAY[text], c, y + 23, .8 * k)
-    lay(im, SAY[WORDS], c, H - 12, .36); return im
+def write(im, text, size, grey, right=False, margin=36, up=26):
+    """Plain capitals of one width, set a little wide, at the lower edge."""
+    from PIL import Image, ImageDraw, ImageFont
+    for name in ("consola.ttf", "DejaVuSansMono.ttf", "Menlo.ttc", None):
+        try: f = ImageFont.truetype(name, size) if name else ImageFont.load_default(size); break
+        except OSError: pass
+    step = f.getlength("M") + .12 * size; wide = int(step * len(text)) + 2; a = Image.new("L", (wide, int(size * 1.4)), 0); d = ImageDraw.Draw(a)
+    for i, c in enumerate(text): d.text((i * step, 0), c, font=f, fill=255)
+    a = np.asarray(a, np.float32)[..., None] / 255; h, w = im.shape[:2]; x = w - margin - wide + int(.12 * size) if right else margin; y = h - up - a.shape[0] + int(.25 * size); b = im[y:y + a.shape[0], x:x + wide]; b[:] = (b * (1 - a) + grey * a + .5).astype(np.uint8); return im
 
 
 def timeline():
-    """Every frame of the film: (key of the drawing, turned over?, place on the line, what is said)."""
-    n = round(GO * FPS); out = []; rest, hold = round(REST * FPS), round(HOLD * FPS)
-    e = lambda p: float(smooth(np.clip(p * (1 + LAG) - LAG * .45, 0, 1)))
-    fade = lambda j, m: float(smooth(min((j + 1) / 8, (m - j) / 8, 1)))
-    legs = [("a", 0, 0, .5), ("b", 1, .5, 1), ("a", 1, 1, .5), ("b", 0, .5, 0)]
-    stand = [(("a", 0), 0, 0, rest, FIRST), (("a", n), 0, .5, hold, HALF), (("a", 0), 1, 1, rest, OTHER), (("a", n), 0, .5, hold, HALF)]
-    for (key, over, x, m, text), (name, turned, x0, x1) in zip(stand, legs):
-        for j in range(m): out.append((key, over, x, [(text, fade(j, m))]))
-        for j in range(1, n):
-            out.append(((name, j), turned, x0 + (x1 - x0) * e(j / n), []))
-    k = rest // 2; out = out[k:] + out[:k]                           # it opens at rest
-    return [(key, over, x, [(FIRST, 1.0)] if key == ("a", 0) and not over and (i < rest - k - 8 or i >= len(out) - k and i > len(out) - k + 7) else say) for i, (key, over, x, say) in enumerate(out)]
+    """Every frame of the film: (key of the drawing, turned over?, how plainly the words stand there)."""
+    n = round(GO * FPS); rest, hold = round(REST * FPS), round(HOLD * FPS); out = []; fade = lambda j, m: float(smooth(min((j + 1) / 8, (m - j) / 8, 1)))
+    for (key, over, m), (name, turned) in zip([(("a", 0), 0, rest), (("a", n), 0, hold), (("a", 0), 1, rest), (("a", n), 1, hold)], [("a", 0), ("b", 1), ("a", 1), ("b", 0)]):
+        out += [(key, over, fade(j, m) * (key[1] == n)) for j in range(m)] + [((name, j), turned, 0.) for j in range(1, n)]
+    k = rest // 2; return out[k:] + out[:k]                          # it opens at rest
 
 
 def ffmpeg(*a, **k):
@@ -340,20 +381,16 @@ def ffmpeg(*a, **k):
 
 def film(s, to, every=1):
     n = round(GO * FPS); line = timeline(); store = {}; folder = to + "-frames"; os.makedirs(folder, exist_ok=True)
-    for i in range(1, n + 1):                                       # each moment is drawn once; its mirror image is only turned over
-        for name in "ab":
-            if i % every: continue
-            if name == "b" and i == n: continue
-            store[name, i] = f"{folder}/{name}{i:03d}.png"; cv2.imwrite(store[name, i], small(s.frame(ordered(i / n, name == "a")))[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
-    store["a", 0] = f"{folder}/a000.png"; cv2.imwrite(store["a", 0], small(s.frame(even(0)))[..., ::-1])
-    pipe = None
+    for name, i in [("a", 0)] + [(name, i) for i in range(1, n + 1) for name in "ab" if i % every == 0 and (name, i) != ("b", n)]:       # each moment is drawn once; its mirror image is only turned over
+        store[name, i] = f"{folder}/{name}{i:03d}.png"; cv2.imwrite(store[name, i], close(s, ordered(i / n, name == "a") if i else even(0), name == "a")[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    pipe = None; last = None; m = 0
     if shutil.which("ffmpeg"):
-        raw = to + "-raw.mkv"; pipe = ffmpeg("-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", FPS / every, "-i", "-", "-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", 4, "-threads", 4, raw, stdin=subprocess.PIPE)
-    last = None; m = 0
-    for (name, i), over, x, say in line[::every]:
-        i = min(range(0, n + 1, every), key=lambda v: abs(v - i)) if every > 1 else i; key = store.get((name, i)) or store["a", n if i else 0]
+        raw = to + "-raw.mkv"; pipe = ffmpeg("-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", FPS, "-i", "-", "-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", 4, "-threads", 4, raw, stdin=subprocess.PIPE)
+    for (name, i), over, say in line:
+        key = store.get((name, i)) or store[min((k for k in store if k[0] == name), key=lambda k: abs(k[1] - i))]
         if last is None or last[0] != key: last = key, cv2.imread(key)
-        im = scale((last[1][:, ::-1] if over else last[1]).copy(), x, say)
+        im = write((last[1][:, ::-1] if over else last[1]).copy(), MARK, 20, 110)
+        if say > 0: write(im, HALF, 20, 215 * say, right=True)
         if pipe: pipe.stdin.write(im.tobytes())
         else: cv2.imwrite(f"{folder}/film-{m:04d}.png", im)
         m += 1
@@ -375,26 +412,11 @@ def encode(raw, to, seconds):
 
 # ---------------------------------------------------------------- the still: the animal half-way, at the photograph's own size
 def still(s, to):
-    s.frame(even(.5)); (la, _), _, own = s.layers(even(.5)); D = s.D; z = s.per; w, h = int(CW * z) // 2 * 2, int(CH * z); out = np.zeros((h, w, 3), np.uint8)
-    wide = smooth((own - .5) / .16 + .5).astype(np.float32); wide = cv2.GaussianBlur(wide, (0, 0), px(.7)); step = 384
-    def up(a, x0, y0, X0, Y0, X1, Y1):                              # a map of the canvas, read at the pixels of the still
-        m = np.float32([[1 / z, 0, (X0 + .5) / z - .5 - x0], [0, 1 / z, (Y0 + .5) / z - .5 - y0]])
-        return cv2.warpAffine(np.ascontiguousarray(a), m, (X1 - X0, Y1 - Y0), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
-    def photo(mx, my):
-        gx = s.G[0, 0] * mx + s.G[0, 1] * my + s.G[0, 2]; gy = s.G[1, 0] * mx + s.G[1, 1] * my + s.G[1, 2]; a, b = int(max(gx.min() - 3, 0)), int(max(gy.min() - 3, 0)); c, d = int(min(gx.max() + 4, s.P.shape[1])), int(min(gy.max() + 4, s.P.shape[0]))
-        if c <= a + 4 or d <= b + 4: return np.zeros((*mx.shape, 3), np.float32)
-        return cv2.remap(np.ascontiguousarray(s.P[b:d, a:c, :3]), (gx - a).astype(np.float32), (gy - b).astype(np.float32), cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_CONSTANT).astype(np.float32) / s.full
-    share = lambda a, mx, my: np.clip(cv2.remap(a, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT), 0, 1)[..., None]
-    for y in range(0, h, step):
-        y1 = min(y + step, h); A = np.zeros((y1 - y, w, 3), np.float32); al = np.zeros((y1 - y, w, 1), np.float32)
-        for x0, y0, mx, my, o in la[1:]:
-            a, b = max(y, int(y0 * z)), min(y1, int((y0 + mx.shape[0]) * z)); l, r = max(int(x0 * z), 0), min(int((x0 + mx.shape[1]) * z), w)
-            if b <= a: continue
-            X, Y = up(mx, x0, y0, l, a, r, b), up(my, x0, y0, l, a, r, b); k = share(o, X, Y)
-            if k.max() > 0: A[a - y:b - y, l:r] += photo(X, Y) * k; al[a - y:b - y, l:r] += k * share(s.soft, X, Y)
-        X, Y = up(la[0][2], 0, 0, 0, y, w, y1), up(la[0][3], 0, 0, 0, y, w, y1); k = share(s.a, X, Y); A = photo(X, Y) * share(s.c, X, Y) + (1 - k) * A; al = k + (1 - k) * al
-        A += .5 * up(D, 0, 0, 0, y, w, y1) * al; v = up(wide, 0, 0, 0, y, w, y1)[..., None]; out[y:y1] = np.clip(v * A + (1 - v) * A[:, ::-1], 0, 1) * 255 + .5
-    t = words("HALF-WAY FROM THE PHOTOGRAPH TO ITS MIRROR IMAGE.  PHOTOGRAPH CAPTURED, FORM COMPUTED", .36 * w / 1500, 2.2 * w / 1500, 2); lay(out, t, w / 2, h - .012 * h, .45)
+    s.win = None; s.frame(even(.5)); (la, _), _, own = s.layers(even(.5)); z = s.per; w, h = int(CW * z) // 2 * 2, int(CH * z); out = np.zeros((h, w, 3), np.uint8); src = reader(s, 1)
+    wide = cv2.GaussianBlur(smooth((own - .5) / .16 + .5).astype(np.float32), (0, 0), px(.7))
+    for y in range(0, h, 384):
+        n = min(384, h - y); A, up = near(s, la, src, z, 0, y, w, n); A = A[..., :3] + .5 * up(s.D, 0, 0, 0, 0, w, n) * A[..., 3:]; v = up(wide, 0, 0, 0, 0, w, n)[..., None]; out[y:y + n] = np.clip(v * A + (1 - v) * A[:, ::-1], 0, 1) * 255 + .5
+    k = w / 1080 / 1.6; write(out, "PHOTOGRAPH CAPTURED, FORM COMPUTED", int(20 * k), 110, margin=int(36 * k), up=int(30 * k))
     cv2.cvtColor(out, cv2.COLOR_RGB2BGR, dst=out); cv2.imwrite(to + "-still-full.jpg", out, [cv2.IMWRITE_JPEG_QUALITY, 93]); k = 3000 / w; im = cv2.resize(out, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     for q in range(93, 60, -3):
         cv2.imwrite(to + "-still.jpg", im, [cv2.IMWRITE_JPEG_QUALITY, q])
@@ -403,16 +425,14 @@ def still(s, to):
 
 # ---------------------------------------------------------------- the check
 def check(s):
-    b = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype(int); differ = lambda p, q: round(100 * float((np.abs(b(p) - b(q)).max(2) > 2)[s.M > 0].mean()), 3); f = {t: s.frame(even(t)) for t in (0, .5, 1, .1)}; out = {}
-    out["half-way against its own mirror image"] = differ(f[.5], mirror(f[.5])); out["CONTROL the photograph against its mirror image"] = differ(s.I, s.J)
+    b = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype(int); f = {t: s.frame(even(t), t < .9) for t in (0, .5, 1, .1)}; out = {}; every = s.M > 0; clear = every & (cv2.dilate(s.mid.astype(np.uint8), np.ones((9, 9))) == 0); differ = lambda p, q, m=every: round(100 * float((np.abs(b(p) - b(q)).max(2) > 2)[m].mean()), 3)
+    out["half-way against its own mirror image, beside the seam"] = differ(f[.5], mirror(f[.5]), clear); out["the same, all of the animal"] = differ(f[.5], mirror(f[.5])); out["CONTROL the photograph against its mirror image"] = differ(s.I, s.J)
     out["the first frame against the photograph"] = differ(f[0], s.I); out["the last frame against the mirror image"] = differ(f[1], s.J); out["CONTROL a tenth of the way against the photograph"] = differ(f[.1], s.I)
     skin = cv2.distanceTransform(s.B, cv2.DIST_L2, 5) > s.r; g = lambda a: float((cv2.Laplacian(cv2.GaussianBlur(a, (0, 0), px(1.2)).max(2), cv2.CV_32F)[skin] ** 2).mean()); (la, lb), _, _ = s.layers(even(.5)); mixed = (s.draw(la)[..., :3] + mirror(s.draw(lb))[..., :3]) / 2
     out["fine grain half-way, share of the photograph's"] = round(g(f[.5]) / g(s.I), 3); out["CONTROL the same when the two are only mixed"] = round(g(mixed) / g(s.I), 3)
     for k, v in out.items(): print(f"{k:55s} {v}")
     return out
 
-
-SAY = {t: words(t) for t in (WORDS, FIRST, HALF, OTHER)}
 
 if __name__ == "__main__":
     A = argparse.ArgumentParser(); A.add_argument("--master", required=True); A.add_argument("--outline"); A.add_argument("--turn", type=int, default=0)
@@ -429,7 +449,7 @@ if __name__ == "__main__":
         for l in s.lone: cv2.polylines(v, [l["p"].astype(int)], False, (0, 0, 255), 3)
         cv2.imwrite(to + "-parts.jpg", cv2.resize(v, (W, H), interpolation=cv2.INTER_AREA))
         im = []
-        for t in o.look.split(","): im.append(small(s.frame(ordered(float(t[1:]), t[0] == "a") if t[0] in "ab" else even(float(t))))); cv2.imwrite(f"{to}-{t}.png", im[-1][..., ::-1]); print(t, "%.1fs" % (time.time() - t0))
+        for t in o.look.split(","): im.append(close(s, ordered(float(t[1:]), t[0] == "a") if t[0] in "ab" else even(float(t)), t[0] != "b")); cv2.imwrite(f"{to}-{t}.png", im[-1][..., ::-1]); print(t, "%.1fs" % (time.time() - t0))
         cv2.imwrite(to + "-look.jpg", np.hstack(im)[..., ::-1])
         sys.exit()
     numbers = {"turned by degrees": round(s.turned, 2), "pairs of limbs": len(s.pairs) - len(s.lone), "limbs without a partner": len(s.lone), "body covered by its mirror image": round(s.cover, 4), "farthest swing of a tip, share of the height": round(max([float(np.hypot(*(k["p"][-1] - k["q"][-1]))) for k in s.pairs] + [0.]) / CH, 3)}
