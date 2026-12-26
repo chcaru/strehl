@@ -144,7 +144,7 @@ def by_size(w, at=None, size=None, *, plane=None, first=4, recipe=None, on='card
         that it holds none; over 1 it is too strong, under 0 upside down; a foreign pattern on top is not
         told.
     Costs: as `replay`, whose page has the figures: memory for all that the window kept, and two folds at the first asking of
-        a window; then seconds. The folds do not take this PC's lock, as `fold` does not.
+        a window; then seconds. The folds take no lock, as `fold` does not.
     Cannot: say which plane is right: name one that you have looked at, plane=. Near the edge of a piece a
         large size takes its light from far outside it: size 256 px reaches some 500 px. It tells the merge
         only, not the glint layer or the restoration. It is made in numpy, and refused where that is not the

@@ -68,22 +68,24 @@ GUARDS = (                                      # section 11 of the design; a te
 
 
 QUEUE = (                                       # `python scripts/bench queue`: who waits for the card, and who does not
-    'A PC that several share may have a folder with one lock and a queue. BENCH_LOCKS names it, BENCH_LANE is your name in '
-    'the queue, and BENCH_HOME a folder of your own, where a hold keeps its notes. Without BENCH_LOCKS look, develop and offer '
-    'wait for nobody, and render.held, below, takes the folder of the PC that it was written on.',
+    'A PC that several share may keep a folder for its lock and its queue. BENCH_LOCKS names that folder: ask whoever keeps the '
+    'PC, for the bench knows none by itself. BENCH_LANE is your name in the queue, and BENCH_HOME a folder of your own, where a '
+    'hold keeps its notes. Without BENCH_LOCKS no lock is taken and nobody waits: look, develop and offer go on at once, and so '
+    'does render.held, below, which says so.',
     ('Waits its turn by itself', 'a WHOLE picture of more than 8 million pixels, whoever makes it: look, develop, offer, field(S, "picture"). It asks '
                                  'for 27 GB of free memory.'),
     ('Starts the engine and does NOT wait', 'window that has to render, renders, fold, finish, why, replay, by_size, written_by and the like, '
      'which fold; peek, and lost with the shots; one or two single places in look and develop; every example (run ...) and the '
      'tour. If your PC wants a turn for these, take one hold round them:'),
 )
-HOLD = ('from bench import render                             # it needs BENCH_HOME',
+HOLD = ('from bench import render                             # with BENCH_LOCKS it needs BENCH_HOME too',
         "with render.held('what for', need=12):               # GB that must be free. It waits, prints, and gives back",
         '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once',
         '# 12 is for folds and places. For a window that has to render leave need= out: it is 27 then')
 HELD = ('Inside a hold look, develop and offer do not wait again. Start no program in it that takes a hold too: it would wait for '
-        'you for ever. The lock is one folder, gpu.lock: of a second slot that a PC may have the bench does not know. Work that '
-        'needs no engine, such as lost(w, at, shots=False), texture and along, needs no hold.')
+        'you for ever. The lock is a folder, gpu.lock, and one job has it at a time. A PC that carries more says so in the file '
+        'slots.txt of its lock folder, a number from 1 to 9: with 3 there are also gpu2.lock and gpu3.lock, and the oldest '
+        'three tickets may run. Work that needs no engine, such as lost(w, at, shots=False), texture and along, needs no hold.')
 
 
 DISK = (                                        # `python scripts/bench disk`: what may go
@@ -209,10 +211,12 @@ def queue():
 def _ready():
     """What stands behind the calls here, or the two names that a first call needs, said together."""
     program, store = (os.environ.get(n) for n in ('BENCH_PROGRAM', 'BENCH_STORE'))
+    own = os.environ.get('BENCH_SHELF')
+    own = f'Your own shelf: {own}' if own else 'BENCH_SHELF names a folder for tools of your own: see put.'
     if program and store:
-        return [f'The program that merges: {program}', f'Windows, pictures and notes are kept in {store}']
-    return _wrap(f'{SETUP} Missing here: {" and ".join(n for n, v in (("BENCH_PROGRAM", program), ("BENCH_STORE", store)) if not v)}.',
-                 98)
+        return [f'The program that merges: {program}', f'Windows, pictures and notes are kept in {store}', own]
+    lacks = ' and '.join(n for n, v in (('BENCH_PROGRAM', program), ('BENCH_STORE', store)) if not v)
+    return _wrap(f'{SETUP} Missing here: {lacks}. {own}', 98)
 
 
 def needs(program, store):

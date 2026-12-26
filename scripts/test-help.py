@@ -255,6 +255,8 @@ class Pages(unittest.TestCase):
         self.assertTrue(sys.modules['bench.develop']._weight(mock.Mock(lying=(4001, 2000))))
         for name in ('BENCH_LOCKS', 'BENCH_LANE', 'BENCH_HOME'):
             self.assertIn(name, text)
+        for name in [p.name for p in pace.doors(Path('none'))] + ['slots.txt', 'gpu3.lock', 'which says so']:
+            self.assertIn(name, ' '.join(text.split()))
         text = said('disk')
         with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, BENCH_STORE=t):
             self.assertEqual(sys.modules['bench.look']._looks(None)[0], Path(t) / 'looks')

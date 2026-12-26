@@ -107,7 +107,7 @@ def written_by(a):
         where several hold it, -1 where it did nothing. Where the clamp wrote, the number hides who made the sum
         under it: a.chosen tells.
     Costs: at the first asking, one more fold of the window, without the clamp; a.moved uses the same one.
-        a.clamped_to also reads every plane, once. It does not take this PC's lock, as `fold` does not.
+        a.clamped_to also reads every plane, once. It takes no lock, as `fold` does not.
     Cannot: say that a value is wrong. In 800 x 800 pixels of a beetle the lower clamp wrote 47 % of all values, so
         look at a.moved too, and compare with skin that is good. It is refused for a merge with a part left out,
         and under any STREHL_HULL but input-range, where the clamp is not the merge's last step: fold(w, recipe)
@@ -155,7 +155,7 @@ def why(w, x, y, recipe=None, *, filled_by=None):
         .recipe is the switches it is told under. Where they are not those of the fill, print says which differ.
     Costs: at the first asking of a window, two folds on the processor, and again whenever the recipe is
         another than the last; every asking reads each plane once. For 131 planes at size 800 it held about
-        13 GB of memory. It does not take this PC's lock, as `fold` does not.
+        13 GB of memory. It takes no lock, as `fold` does not.
     Cannot: know that the sharp plane is missing. Look at the plane it names before you trust the distances from it.
         Nor tell what came after the merge: the glint layer, the restoration, the tone. A pixel outside the place is
         refused; w.wide holds what was kept round it. A window that another build filled is refused without

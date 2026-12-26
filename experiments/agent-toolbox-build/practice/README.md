@@ -89,6 +89,9 @@ after. Of twelve searches after their diaries 5 led to the right page before, an
 - The number of a question is not given out twice while the photograph's folder of notes stands.
 - Two pages, `python scripts/bench queue` and `python scripts/bench disk`. The first screen is as
   long as it was, 45 lines.
+- The toolbox names no folder of one PC any more. `render.held` had one written in for the lock. Now
+  `BENCH_LOCKS` alone names the lock's folder, for all calls. Without it no lock is taken, and
+  `render.held` says so. A PC that carries several jobs at once writes how many into `slots.txt` there.
 
 ## What the reader said
 
@@ -113,9 +116,11 @@ author only.
   notes and is never printed.
 - **The history.** `history.py` holds `undo` and `keep` and wants the program `strehl-history`. Another
   lane works on it.
-- **`BENCH_SHELF` stands neither in `AGENTS.md` nor on the first screen.** A new session that is not
-  told of it does not find a tool that an earlier one put there.
-- **The bench knows one lock, and `render.held` has the lock folder of one PC written into it.**
+- **`BENCH_SHELF` does not stand in `AGENTS.md`.** The first screen and the README of the bench name it
+  now. A session that reads neither does not find a tool that an earlier one put there.
+- **Older scripts name folders of one PC as their defaults:** `gallery.ps1`, `gallery-ab.ps1`,
+  `finalpass.ps1`, `render_all.ps1`, `render_table.ps1`, `trend.py`, `hotpixels.py`, `halo_rank.py`,
+  `crop_set.py`, `check-potency.py` and `measure-refusal-flags.ps1`. They are no part of the toolbox.
 - **`t.used`** counts light far above white, which nobody sees: it said "4.5 % moved" of a tool that
   changed next to nothing in the finished picture.
 - **`white=` of `pure`:** no call gives the light that the curve shows as white. By hand it was 8 lines.

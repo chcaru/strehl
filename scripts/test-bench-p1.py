@@ -1145,6 +1145,72 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
         self.assertTrue(self.until(lambda: not self.lock.exists() and not self.names('renders')))   # its watcher gives back
         self.assertEqual(self.names(), [twin])
 
+    def test_without_a_lock_folder_the_renderer_takes_no_lock_and_says_so(self):
+        from bench import render
+        with mock.patch.dict(os.environ), mock.patch.object(render.held, 'told', False, create=True):
+            for name in ('BENCH_LOCKS', 'BENCH_HOME'):
+                os.environ.pop(name, None)
+            self.assertIsNone(render.locks())                                       # and no folder of anybody's PC
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                for _ in range(2):
+                    with render.held('a job', need=10 ** 6):
+                        pass
+            self.assertEqual(out.getvalue().count('BENCH_LOCKS names no lock folder, so no lock is taken'), 1)
+
+    def test_a_lock_folder_that_is_not_there(self):
+        from bench import render
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks / 'none'), BENCH_HOME=str(self.locks)):
+            for module in (pace, render):
+                with self.assertRaisesRegex(FileNotFoundError, 'BENCH_LOCKS names .*none, and there is no such folder'):
+                    with module.held('a job', need=0):
+                        self.fail('held')
+        self.assertFalse((self.locks / 'none').exists())
+        self.queue.rmdir()                                                          # a new lock folder has no queue yet
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.locks)), pace.held('a job', need=0):
+            self.assertTrue(self.lock.is_dir() and self.names())
+
+    def test_as_many_run_at_once_as_the_pc_says(self):
+        for module in ('pace', 'render'):
+            with self.subTest(module):
+                (self.locks / 'slots.txt').write_text('3\n')
+                code = self.CHILD.replace('import pace', f'import {module} as pace')
+                jobs = []
+                for lane in ('one', 'two', 'three', 'four'):
+                    jobs.append(self.start(lane, code))
+                    self.assertTrue(self.until(lambda: self.names(lane)))
+                    time.sleep(1.1)                                                 # a ticket's name counts in seconds
+                self.assertTrue(self.until(lambda: all('held\n' in j.said for j in jobs[:3])))
+                self.assertEqual(sorted(p.name for p in self.locks.glob('*.lock')), ['gpu.lock', 'gpu2.lock', 'gpu3.lock'])
+                self.assertTrue(self.until(lambda: ''.join(jobs[3].said).count('now: ') == 3))
+                self.assertNotIn('held\n', jobs[3].said)
+                jobs[1].kill()
+                jobs[1].wait()
+                if module == 'pace':                                                # the renderer's watcher does this itself
+                    lock = next(p for p in self.locks.glob('*.lock') if f'born {jobs[1].pid} ' in (p / 'owner.txt').read_text())
+                    shutil.rmtree(lock)
+                self.assertTrue(self.until(lambda: 'held\n' in jobs[3].said))
+                for j in jobs:
+                    j.kill()
+                    j.wait()
+                self.assertTrue(module == 'pace' or self.until(lambda: not list(self.locks.glob('*.lock')) and not self.names()))
+                for p in (*self.locks.glob('*.lock'), *self.queue.glob('*.txt')):
+                    shutil.rmtree(p) if p.is_dir() else p.unlink()
+
+    def test_how_many_slots(self):
+        for text, n in ((None, 1), ('3', 3), ('\ufeff2 since today', 2), ('', 1), ('many', 1), ('0', 1), ('99', 9)):
+            if text is not None:
+                (self.locks / 'slots.txt').write_text(text, 'utf-8')
+            self.assertEqual([p.name for p in pace.doors(self.locks)], ['gpu.lock', *(f'gpu{k}.lock' for k in range(2, n + 1))])
+
+    def test_the_toolbox_names_no_folder_of_one_pc(self):
+        root = Path(__file__).resolve().parents[1]
+        files = [p for top in ('scripts/bench', 'shelf') for p in (root / top).rglob('*')
+                 if p.suffix in ('.py', '.md', '.toml', '.txt', '.html')]
+        self.assertGreater(len(files), 20)
+        for p in files:
+            self.assertNotRegex(p.read_text('utf-8'), r'(?i)strehl-(scratch|work|out)\b|[a-z]:[\\/]+(users|dev|strehl)', p)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

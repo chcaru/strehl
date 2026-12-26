@@ -242,7 +242,7 @@ def _strehl(S, master, out, settings, plate, extra=(), limit=None, seed=False, h
 
 
 def _weight(S):
-    """Whether a whole picture of this size takes the PC's one lock: up to 8 million pixels it does not."""
+    """Whether a whole picture of this size takes a lock of the PC: up to 8 million pixels it does not."""
     return 'a whole picture' if S.lying[0] * S.lying[1] > 8e6 else None
 
 

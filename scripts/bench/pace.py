@@ -1,7 +1,11 @@
-"""One heavy job at a time, on a PC that several agents share.
+"""One heavy job at a time, or as many as the PC allows, on a PC that several agents share.
 
 A PC with that custom names its lock folder in BENCH_LOCKS. Then a heavy job takes a ticket, waits its turn, needs
 memory to start and is ended when memory runs short. Without BENCH_LOCKS nothing waits.
+
+The lock is a folder that a job makes, `gpu.lock`. Where the PC carries more jobs at once, whoever keeps it writes their number,
+1 to 9, into `slots.txt` in the lock folder: with 3 there are also `gpu2.lock` and `gpu3.lock`, and the oldest three tickets
+may run, each on whichever it can make. It is read anew at every look, so a waiting job follows a change.
 
 A ticket is a file `queue/<UTC time>-<lane>-<number>.txt`. The bench writes two lines: who and what for, and
 `born <number of the process> <when it began>`. A ticket with that line whose program is gone is removed by the next that
@@ -35,6 +39,32 @@ def locks():
 
 def lane():
     return os.environ.get('BENCH_LANE') or 'bench'
+
+
+def doors(root):
+    """The locks of this PC, one for each job that may run at once: `gpu.lock`, `gpu2.lock` and so on."""
+    try:
+        n = int((root / 'slots.txt').read_text('utf-8-sig').split()[0])
+    except (OSError, ValueError, IndexError):
+        n = 1
+    return [root / f'gpu{k if k > 1 else ""}.lock' for k in range(1, min(max(n, 1), 9) + 1)]
+
+
+
+def free(root, ticket, line):
+    """Whether it is this ticket's turn: a lock is free, and no more tickets stand before it than may run beside it."""
+    locks_ = doors(root)
+    return ticket.name in line[:len(locks_)] and not all(lock.exists() for lock in locks_)
+
+
+def line_of(root):
+    """The folder of tickets, made if the lock folder has none yet."""
+    if not root.is_dir():
+        raise FileNotFoundError(f'BENCH_LOCKS names {root}, and there is no such folder. Name the one that this PC keeps for its '
+                                'lock, or take the name away: then nothing waits')
+    queue = root / 'queue'
+    queue.mkdir(exist_ok=True)
+    return queue
 
 
 def available():
@@ -116,16 +146,20 @@ def _own(lock):
     return ''
 
 
-def _why(queue, lock, ticket, need):
+def _why(queue, locks_, ticket, need):
     """What a waiting job waits for, in one line."""
-    try:
-        holds = (lock / 'owner.txt').read_text('utf-8', errors='replace').split('\n')[0].strip()
-    except OSError:
-        holds = ''
-    left = ' THAT PROGRAM IS GONE AND LEFT THE LOCK: tell whoever keeps this PC' if gone(lock / 'owner.txt') else _own(lock)
+    now = []
+    for lock in locks_:
+        try:
+            holds = (lock / 'owner.txt').read_text('utf-8', errors='replace').split('\n')[0].strip()
+        except OSError:
+            continue
+        left = ' THAT PROGRAM IS GONE AND LEFT THE LOCK: tell whoever keeps this PC' if gone(lock / 'owner.txt') else _own(lock)
+        now.append(f'now: {holds}.{left}')
     before = ahead(queue, ticket) if ticket else 'no ticket yet: this PC is kept quiet'
-    return f'{before}.\n    ' + (f'now: {holds}.{left}' if holds else
-                            f'{available():.0f} GB of memory are free, {need:.0f} are needed')
+    if len(now) < len(locks_):
+        now.append(f'{available():.0f} GB of memory are free, {need:.0f} are needed')
+    return f'{before}.\n    ' + '\n    '.join(now)
 
 
 def _say(line):
@@ -147,17 +181,17 @@ def take(queue, who, what):
 
 
 def enter(root, who, what):
-    """Take the free lock, whole or not at all. Gives back the text that says who holds it, or None."""
+    """Take a free lock, whole or not at all. Gives back the text that says who holds it, and the lock; or None."""
     ready = root / f'.{who}-{os.getpid()}-{threading.get_ident()}'
     ready.mkdir(exist_ok=True)
     text = f'{who} {what} pid {os.getpid()} {time.strftime("%Y-%m-%d %H:%M:%S")}\n{born()}\nthread {threading.get_ident()}\n'
     (ready / 'owner.txt').write_text(text, 'utf-8')
-    try:
-        ready.rename(root / 'gpu.lock')
-    except OSError:
-        shutil.rmtree(ready, ignore_errors=True)
-        return None
-    return text
+    for lock in doors(root):
+        with contextlib.suppress(OSError):
+            ready.rename(lock)
+            return text, lock
+    shutil.rmtree(ready, ignore_errors=True)
+    return None
 
 
 def away(file):
@@ -187,19 +221,19 @@ def drop(ticket, lock, text):
 
 @contextlib.contextmanager
 def held(what, need=START_GB):
-    """Hold the PC's one lock while the block runs. `what` says for what; None holds nothing. Start no program inside it that
-    holds too: it would wait for this one."""
+    """Hold the PC's lock, or one of its locks, while the block runs. `what` says for what; None holds nothing. Start no
+    program inside it that holds too: it would wait for this one."""
     root, me = locks(), threading.get_ident()
     if root is None or me in _mine or not what:
         yield
         return
-    queue, lock, quiet = root / 'queue', root / 'gpu.lock', root / 'quiet.flag'
-    ticket, short, got, began, told = None, None, None, time.time(), False
+    queue, quiet = line_of(root), root / 'quiet.flag'
+    ticket, short, got, lock, began, told = None, None, None, None, time.time(), False
     try:
         while not got:
             if not told and time.time() - began > SAY_S:
                 told = True
-                print(f'  waiting for this PC\'s turn: {_why(queue, lock, ticket, need)}', flush=True)
+                print(f'  waiting for this PC\'s turn: {_why(queue, doors(root), ticket, need)}', flush=True)
             if ticket and not ticket.exists():
                 print(f'  the queue: {ticket.name}, the ticket of this job, was taken away by somebody. It takes a new one',
                       flush=True)
@@ -207,9 +241,9 @@ def held(what, need=START_GB):
             if ticket is None:
                 if not quiet.exists():
                     ticket = take(queue, lane(), what)
-            elif turns(queue, _say)[:1] == [ticket.name] and not lock.exists() and not quiet.exists():
+            elif free(root, ticket, turns(queue, _say)) and not quiet.exists():
                 if available() >= need:
-                    got = enter(root, lane(), what)
+                    got, lock = enter(root, lane(), what) or (None, None)
                     if got:
                         break
                 else:                               # the queue never waits on one that cannot start

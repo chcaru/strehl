@@ -694,7 +694,7 @@ def replay(w, recipe=None, *, vote=None, choose=None, last=None, inside=None, on
         5.6 some 2 stay until another window or recipe is asked for, and as long as you hold what it gave. Over 8
         GB, or where less than 10 GB would stay free, it refuses. vote is called once with arrays of all
         planes: a copy of size 0 alone is 0.9 GB for those 131, so give a function of k for a large place. The two
-        folds do not take this PC's lock, as `fold` does not.
+        folds take no lock, as `fold` does not.
     Cannot: prove your change. The distance is of the merge as it stands: no engine holds yours, so nothing
         checks it but your eye and the measures. It says nothing of the glint layer and the restoration,
         which come later. What helps here goes into a build of the engine, and window(program=...) or a
