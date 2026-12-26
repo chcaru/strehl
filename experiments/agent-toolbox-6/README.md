@@ -23,7 +23,7 @@ spoils others.
 | --- | --- | --- | --- |
 | [coast](coast/) | The animal's edge is a row of the same animal, and the edge of each of those is too; four dives in, the photograph again. | scarab | A page on which a finger chooses the way in; a softer light where the outline is unsure |
 | [country](country/) | The beetle's back lies down round one pit as a night country, with the head on the skyline. | dark beetle, scarab (stills) | A second stack close up at the standing place |
-| [falls-through](falls-through/) | The photograph stands in the dark and light runs out over a table: a second beetle. The lens is invented, from the picture's brightness. | scarab | A page where the finger is the lamp |
+| [falls-through](falls-through/) | The photograph stands in the dark and light runs out over a table: a second beetle. The lens is invented, from a rough depth map and the picture's brightness. | scarab | A page where the finger is the lamp |
 | [eyes-again](eyes-again/) | A blank dead eye gets a dark spot, and it looks at the finger. | no: only one eye of the scarab is found | One photograph of a living one from the front |
 | [crumb](crumb/) | A plate of dust. A coin of light on any part of it shows the whole beetle; broken, each splinter has one. | scarab | The depth map in the plate, so that each piece sees from its own side |
 | [unstirred](unstirred/) | A finger stirs the beetle into threads like honey. Turned back the same number of times, it is whole. | scarab | A single fingertip with its own wake |
@@ -50,11 +50,13 @@ the crowds look like wallpaper.
 ## What nobody has checked
 
 The maker of each piece ran its checks. A second agent then ran coast, crumb, two-hands and road again
-on the green scarab and got the same results. It ran falls-through, saint-elmo, only-moving and unstirred
-on other inputs, where unstirred rightly refused, and read four more without running them: country,
-cenotaph, brushes and eyes-again. It did not run the last three of the table. Films were looked at as
-single frames, never running. No real telephone and no real finger was used: touch was sent by a program,
-in a browser at a telephone's size. What is said here of beauty is one agent's judgement.
+on the green scarab and got the same results. That was before the last changes, which moved the road's
+edge a little; those are checked by their makers only. It ran falls-through, saint-elmo, only-moving
+and unstirred on other inputs, where unstirred rightly refused, and read four more without running
+them: country, cenotaph, brushes and eyes-again. It did not run the last three of the table. Films
+were looked at as single frames, never running. No real telephone and no real finger was used: touch
+was sent by a program, in a browser at a telephone's size. What is said here of beauty is one agent's
+judgement.
 
 ## The ten best ideas that were not built
 

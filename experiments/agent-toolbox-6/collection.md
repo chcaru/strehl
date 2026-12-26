@@ -28,9 +28,9 @@ These need only the finished picture: the whole animal, on true black.
 
 - **Pits or bright points: the hall inside.** Its back is the roof of a hall and each pit is a window.
   Need: the back sharp to the rim, about 6,000 pixels of width, 200 pits or more, and the depth map.
-- **Pits and strong colour: a light on the table.** Need: the finished picture. The lens in it is
-  invented, from the picture's brightness. Guess: true fine relief from two or three lamp directions
-  would make it the animal's own.
+- **Pits and strong colour: a light on the table.** Need: the finished picture. The depth map
+  gives the lens its broad form. The lens is invented, from that rough map and from brightness. Guess:
+  true fine relief from two or three lamp directions would make it the animal's own.
 - **Scattered glints: one stroke.** A page: one stroke, and every glint draws it.
   Need: the planes of one place kept, not only the merged picture, with about twenty planes before the
   skin and twenty behind it.

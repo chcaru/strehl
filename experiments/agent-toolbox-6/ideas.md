@@ -51,8 +51,8 @@ out over the table: a river of blue between bands of green, gold and red, and ea
 A lamp goes past behind it. The pool of light swings from left to right, shrinks back into the foot, and
 there is only a beetle again.
 **Why it is new.** It asks what the sun would throw on a table if this shell were glass with the same
-dents. The rays are exact, but the lens is invented: it is drawn from the brightness of the picture and
-is not the animal's surface. Not found in one search.
+dents. The rays are exact, but the lens is invented: it is drawn from a rough depth map and the
+brightness of the picture, and is not the animal's surface. Not found in one search.
 **It needs.** The finished picture. The fine relief is made from light and dark, since the depth map is
 too coarse for pits.
 **It fails when.** The skin is smooth, or somebody takes it for a filter. A shell is not glass, and the
