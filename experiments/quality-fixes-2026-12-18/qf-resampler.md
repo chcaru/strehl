@@ -33,11 +33,20 @@ catmull-rom".
 **Test.** `a_scratch_without_buffers_gathers_with_every_resampler`: an empty work space gives what a
 full one gives, for all six names and both roads. Before the mend it ended with the words of the crash.
 
-**Not mended, for a lane if anybody wants it.**
+**Not mended, to do next.**
 
-- The refusal comes when the first plane is folded, after the alignment. To say it at the start one must
-  know that some group will be put together. Where all fall back to one shot, a picture comes out today.
-- The desktop could grey out the choice for a four-shot stack.
+- **Refuse before the alignment.** Now the refusal comes when the first plane is folded, after minutes
+  of work on a real stack (DERIVED). With four shots to be put together, colour carried and another
+  resampler no picture can come, so the engine can say it at the start. The first form of this record
+  said that a picture comes where all groups fall back to one shot. **That was wrong** (MEASURED by the
+  review): 8 slipped groups with "Rebuild refused groups" off are refused too, with words about
+  `STREHL_CARRY_RGB`. Only `member1` gives a picture, and the desktop never sends it.
+- **Grey the choice out in the desktop** for a four-shot stack. The function that draws the list, in
+  `controls.rs`, knows `four_shot`.
+- **One name for one thing.** The desktop's failure sheet shows the engine's line, which names
+  `--resampler`. The desktop calls the control "Sampling".
+- **One road still writes into an empty work space:** `direct-cfa-gather.rs`, which only a research
+  build has (READ by the review).
 - Four shots with another resampler: the banded road would need each kernel, on the card too. No gain is
   known.
 
