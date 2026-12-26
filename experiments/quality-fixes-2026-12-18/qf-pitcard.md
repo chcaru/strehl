@@ -38,7 +38,8 @@ floor of the contrast rule is still asked for.
 ## 3. How the card does it: notes to build from
 
 The first read is the card's fold as it is. Its accumulators are free once their sums have
-been read, and the second read lives there, its scratch too. It asks for no new card memory.
+been read, and the second read lives there, its scratch too. It asks for no new card memory of its
+own; the haze rule from size 1, which arm "from 1" adds, does (section 9).
 
 After the first read, the halves joined:
 
@@ -226,13 +227,14 @@ and 0.004 DN for 99.9 % of its 4.3 million px. His copy was written apart from t
 **Not done.** The scarab's 3950,3940 and 3889,5698 and the dragonfly's 1824,3471: they need folds of
 the whole windows (`wholes.py`), and the card's queue did not reach them. The first lies 24 px from the
 window's edge, too near for the measure; the last 288 px from it, so that light from beyond is
-missing there. No timings.
+missing there. No timings. All three were judged since, on the whole renders: section 9.
 
 **The cost of the second read.** Every shot is read, decoded and placed twice. MEASURED by the
 device's own count (`every_plane_takes_as_many_dispatches`, base at 256 px): 480 dispatches a plane
 in the first read, 313 in the second, the same for every plane, 61 of them of the new kernels. In
 `strehl stack` one more a plane in each read, for its number. Nothing is listed, sorted or uploaded
-by site. No new card memory. DERIVED: on the processor about 3.5 GB between the reads and 4.6 GB at
+by site. The second read takes no new card memory; the haze rule from size 1 does, 2.67 GB for a whole
+picture (section 9). DERIVED: on the processor about 3.5 GB between the reads and 4.6 GB at
 the finish for a whole picture. Nine kernels more are built when the program starts, form or not.
 
 ## 5. The blue of the scarab's ground
@@ -313,3 +315,116 @@ over the plane's noise, over 9 px). What the planes show is MEASURED, why it sta
   at 150 to 430 DN. Where the cloud is brightest, 3790,3136, no plane has detail over 1: there is
   nothing to choose by, and the merge gives 84 DN. At the place itself plane 100 has detail of 2.2
   and from 1 halves the fog there, 35 to 17 DN.
+
+## 9. The six whole renders
+
+One pair a subject, both by this lane's program on the card, started by the root's waiter. The first
+picture of a pair is not the same thing for every subject, and the figures of sections 4, 6 and 7 are
+over today's default WITHOUT the haze rule. They do not describe the beetle's and the scarab's pair.
+
+| Subject | First picture (`unset`) | The cure | So the pair shows |
+| --- | --- | --- | --- |
+| Dragonfly | Today's default | Haze rule and second read | The whole step from today |
+| Beetle | The chosen recipe, haze rule on | The same, second read, haze from size 1 | The second read, and haze at 4 px |
+| Scarab | The chosen recipe, haze rule on | The same, second read | The second read alone |
+
+**The program without the switch makes the chosen masters again.** MEASURED on three whole real
+stacks, 512 MB of read-ahead and four decoders. Program `3b821beb8b277fcd`, SHA-256 of `master.tiff`:
+
+| Subject | Chosen master and `unset`, equal in every byte | The cure |
+| --- | --- | --- |
+| Dragonfly | `754588422a1482eb` | `5753f45916978f94` |
+| Beetle | `2880e8cc607410f4` | `ddae31f69ef85a83` |
+| Scarab | `83008e04edfc50a1` | `ba9d51898e0de5ca` |
+
+In each cure the engine's own check says that every plane of the second read came out as in the first
+(182, 131 and 151 planes).
+
+**Memory.** MEASURED by the waiter, one run each. The seconds are NOT timings by rule 51: the PC was
+loaded to 54 to 84 %.
+
+| Subject | Seconds, unset / cure | Greatest private memory, GB | Working set, GB | Card, MB |
+| --- | --- | --- | --- | --- |
+| Dragonfly | 120.6 / 208.4 | 30.14 / 35.23 | 13.65 / 18.49 | |
+| Beetle | 91.4 / 206.4 | 31.22 / 39.79 | 15.30 / 20.48 | 9,624 / 12,294 |
+| Scarab | 103.8 / 138.4 | 31.20 / 34.84 | 13.07 / 18.08 | |
+
+- The second read holds 5.11 GB on the host at its end, by the engine's own count, and the working set
+  rises by about 5 GB on all three. The earlier 4.6 GB was too low.
+- The beetle's cure took 8.57 GB more than its first picture, the scarab's 3.64. Of the 4.9 GB between
+  them **2.67 GB is card memory**: the haze rule from size 1 keeps 1,762 MB of evidence for each of
+  two accumulators, not 441 (VERIFIED in the logs). Card memory counts in the PC's commit as well.
+- The other 2.3 GB is host memory. The beetle's working set lies 2.2 to 2.4 GB over the scarab's in
+  both arms. ARGUED: it is the beetle's two short exposures a plane, decoded ahead. In the first
+  picture they do not show, because the greatest commit falls at another moment there.
+- **The beetle's cure needs a start line of 42 GB of commit room, not 38.** The derived 33 to 36 GB
+  was wrong.
+
+**Counted between the two pictures of a pair**, on the finished light of the whole masters, by the
+shots of the kept window (`whole-counts.py`; the rules of the review's `extent.py` and `cost.py`).
+MEASURED:
+
+| Subject | Real cells | Lost in the first picture | Back | Newly lost | Too light, new / gone | Too dark, new / gone |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dragonfly | 2,722 | 177 | 139 | 0 | 34 / 40 | 0 / 152 |
+| Beetle | 1,554 | 19 | 15 | 0 | 0 / 16 | 1 / 24 |
+| Scarab | 342 | 8 | 4 | 2 | 0 / 0 | 0 / 7 |
+
+The finished windows give the same within one cell for the dragonfly. Section 4 counted on the merge
+before the restoration: there 18 new and 33 gone. On the finished light the dragonfly's gain in false
+light is thus small, 40 gone against 34 new; its gain is drawing and dark places. The scarab's two
+newly lost cells, 4257,5309 and 4297,5309, look better in the cure to the eye.
+
+**The whole picture, without the shots.** Cells of 40 px over 20 DN; "light added" is over a quarter
+more. A cell that changed is not yet a gain, so the last column says what the shots say of those in
+the window.
+
+| Subject | Lit cells | Light added / taken | Drawing back / gone | In the window, by the shots |
+| --- | --- | --- | --- | --- |
+| Dragonfly | 25,605 | 1,837 / 699 | 1,094 / 10 | Of 429 with light added 25 are new false light, 142 were too dark. Of 172 back, 149 are real |
+| Beetle | 19,733 | 216 / 54 | 155 / 0 | Of 42 none is false, 18 were too dark. Of 28 back, 18 are real |
+| Scarab | 11,337 | 520 / 26 | 222 / 14 | Of 41 none is false, 7 were too dark. Of 4 back, 4 are real; the one gone is real |
+
+Controls: a picture against itself gives none (dragonfly 15 of 4,239, from colours under 0); the
+picture with light added gives nearly all.
+
+**A new price, on the scarab, outside the window: glints that break up.** `glint-light.py` and
+`torn-glints.py`, MEASURED:
+
+| Subject | Glints | Lose over half their light | Win over twice | Torn px, new / mended |
+| --- | --- | --- | --- | --- |
+| Dragonfly | 2,453 | 2, one of them a ball that is rightly gone | 72 | 551 / 2,205 |
+| Beetle | 4,091 | 0 | 2 | 354 / 286 |
+| Scarab | 7,279 | 8 | 2 | 393 / 551 |
+
+At 3177,1989 a clean glint falls from 95,147 to 8,054 DN at its peak and keeps 36 % of its light, in
+yellow pieces with black specks. 3737,2189, 3497,2269 and 2737,1869 are the same. Others mend:
+2849,5785, 3434,3265. The mask of the pits is 0 at 3177,1989, so the second read did not act there
+itself. ARGUED: the glint layer, which comes after the merge, refuses more glints "by light
+conservation" on the new light. Its log counts 703 such core samples against 421 on the scarab, 60
+against 11 on the beetle and 133 against 537 on the dragonfly. Not traced further. It is the first
+thing for the next round.
+
+**The three places that were left open, and the rim** (`whole-places.py`, first picture / cure,
+MEASURED):
+
+- Scarab 3950,3940: strength 1.17 / 1.24, likeness 0.94 / 0.97. Holds.
+- Scarab 3889,5698: 0.90 / 0.91, likeness 0.97 / 0.98. Holds.
+- Dragonfly 1824,3471: 95 % of the place too light in today's, 14 % in the cure. Mended.
+- Scarab glint 4320,4863: a bright rim of 0.1 % / 0.3 % on the finished light. The +27.6 % and +13.8 %
+  of section 6 are of the bare merge. ARGUED: the glint layer covers the rim. That line of the table
+  is no price in the finished picture. The mean over four glints measured here is +0.6 / +0.8 %.
+- Scarab 4500,4720, beside a glint: strength 0.43 / 0.24, likeness 0.98 / 0.88. Worse in the cure.
+- Dragonfly 2797,3015: too light 4 % / 20 %, too dark 59 % / 24 %. The false light is a price in the
+  whole picture too, blue and red.
+- Beetle 3759,3168: too light 59 % / 52 %. The fog stays. Its dark skin at 5198,3032 does not change
+  in this pair: 12 and 13 DN of green.
+
+The look of each pair is one Develop recipe on both masters (`whole/develop-pair.py`), without the
+hand work of the chosen pictures. By eye at native px, author-run and in review: the dragonfly gains
+most, whole veins and skin that are grey film today; the beetle gains in many small places and loses
+in none that was found; the scarab gains little and pays with its glints.
+
+**What this changes in section 7.** Dragonfly and beetle stay as proposed. For the scarab the cure is
+not proposed until the broken glints are mended: 4 cells back and 222 by the loose count, against 8
+glints.

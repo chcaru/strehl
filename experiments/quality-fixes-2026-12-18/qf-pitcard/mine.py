@@ -19,6 +19,8 @@ import common                                                                   
 os.environ.update(BENCH_STORE=str(MINE / 'store'), BENCH_HOME=str(MINE / 'home'), BENCH_LANE='qf-pitcard', LOCALAPPDATA=str(MINE / 'local'),
                   TEMP=str(MINE / 'tmp'), TMP=str(MINE / 'tmp'))
 common.G = MINE
+if os.environ.get('PITKEPT'):                                                    # other kept windows, by the names of their folders there
+    common.KEPT = pathlib.Path(os.environ['PITKEPT'])
 exec(inspect.getsource(common.held).replace('qf-lostdrawing', 'qf-pitcard'), common.__dict__)   # the lock in this lane's name
 import numpy as np                                                              # noqa: E402
 import folds                                                                    # noqa: E402
@@ -39,6 +41,10 @@ def bring(name, whats=('today', 'haze', 'haze from 1', 'no clamp', 'pits', 'fini
 def make(name, what):
     on = 'processor' if what.endswith(ON) else 'card'
     w, f, arm = folds.inner(name), folds.folder(name), what.removesuffix(ON)
+    if name not in folds.LEVEL:                                                 # no numbers for a finish: the merge alone
+        np.save(f / (folds.slug(what) + '.npy'), common.bench.fold(w, common.ARMS[arm], on=on, filled_by=w.build).light)
+        print(name, what, 'folded', flush=True)
+        return
     a = common.bench.finish(w, common.ARMS[arm], on=on, measured=folds.numbers(name), camera='ILCE-7CR:100', filled_by=w.build)
     np.save(f / (folds.slug(what) + '.npy'), a.merge)
     np.save(f / (folds.slug('finished ' + what) + '.npy'), a.light)
