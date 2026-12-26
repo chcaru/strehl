@@ -128,10 +128,22 @@ fn the_second_read_is_refused_in_words() {
         ..MergeConfig::default()
     };
     let here = ["--on", "processor"];
-    pits_preflight(&args(&here), floor, 12).unwrap();
+    for line in [&here[..], &[], &["--on", "both"]] {
+        pits_preflight(&args(line), floor, 12).unwrap();
+    }
     for (line, cfg, planes, says) in [
-        (&[][..], floor, 12, "--on processor"),
-        (&["--on", "both"][..], floor, 12, "--on processor"),
+        (
+            &["--pits-check", "sums-64"][..],
+            floor,
+            12,
+            "--on processor",
+        ),
+        (
+            &["--on", "both", "--pits-check", "placebo"][..],
+            floor,
+            12,
+            "--on processor",
+        ),
         (
             &["--on", "processor", "--winner"][..],
             floor,

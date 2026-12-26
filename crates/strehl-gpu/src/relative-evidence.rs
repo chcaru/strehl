@@ -148,8 +148,52 @@ impl Recorder {
         let Some(r) = &l.relative else {
             return;
         };
-        for (k, &to) in (r.finest..).zip(&r.light) {
+        self.relative_light_to(l, r.finest + r.light.len() - 1);
+    }
+
+    /// [`Self::relative_light`] up to level `last` only.
+    pub(super) fn relative_light_to(&mut self, l: &Layout, last: usize) {
+        let Some(r) = &l.relative else {
+            return;
+        };
+        for (k, &to) in (r.finest..=last).zip(&r.light) {
             self.relative_copy(l.luma_lv[k], l.sizes[k], to);
+        }
+    }
+
+    /// For the second read: what the rule holds of the plane at level `k`, over the
+    /// greatest, into `key`, and the share of its weight that the rule leaves it into
+    /// `share`; none of a place that is `u32::MAX`. Then its evidence at the next level
+    /// up to `last`. Nothing under the rule's finest level.
+    pub(super) fn relative_held(
+        &mut self,
+        l: &Layout,
+        k: usize,
+        beta: f32,
+        [key, share]: [u32; 2],
+        last: usize,
+    ) {
+        let Some((r, at)) = l.relative.as_ref().and_then(|r| Some((r, r.at(k)?))) else {
+            return;
+        };
+        let contrast = r.on.contrast.expect("the second read asks for the floor");
+        let [least, full] = contrast.numbers();
+        let unit_min = strehl_core::pyramid::noise_unit_min();
+        let n = l.sizes[k].pixels();
+        self.push(
+            Kernel::PitKey,
+            Params {
+                a: [r.evidence(k), r.light[k - r.finest], l.var_lv[k], n as u32],
+                b: [at, key, share, 0],
+                c: [r.floor.to_bits(), WEIGHT_LN_MIN.to_bits(), 0, 0],
+                f: [beta, unit_min, least, full],
+                g: r.on.rule.numbers(),
+                ..Default::default()
+            },
+            n,
+        );
+        if k < last {
+            self.reduce(l.scratch, r.evidence(k), l.sizes[k], r.evidence(k + 1));
         }
     }
 

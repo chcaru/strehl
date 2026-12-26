@@ -91,7 +91,8 @@ pub use one_exposure::{
     Form as OneExposureForm, ONE_EXPOSURE_ENV, OneExposure, one_exposure_default,
 };
 pub use pit_floors::{
-    Extremes, Mended, PITS_ENV, PitMode, PitRead, PlaneIn, SiteNoise, pits_default,
+    Extremes, FirstRead, Mended, PITS_ENV, PitMode, PitRead, PitSums, PitWeighing, PlaneIn,
+    SiteNoise, pits_default,
 };
 pub use relative_evidence::{
     COARSE_EVIDENCE_CONTRAST_ENV, COARSE_EVIDENCE_ENV, COARSE_EVIDENCE_FINEST_ENV,
