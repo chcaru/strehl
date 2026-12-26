@@ -131,7 +131,7 @@ All on the mended tests. The engine's sources are main's (e9fb5bd77) in every pr
 | strehl-ui, before its limits were raised | 6fd003734 | 5 | 1 to 5 failed in each |
 | strehl-ui | 667597cfd | 5 | 3, 1, 2, 0 and 0 failed of 2,218 (68 ignored) |
 | strehl-ui, beside a build and a card run | b9d695974 | 2 | 4 and 5 failed of 2,218 |
-| strehl-ui, the head | 8135223a6 | 0 | not yet run when this was written |
+| strehl-ui, the head | 8135223a6 | 5 | 5 of them clean: 2,218 passed, 0 failed, 68 ignored |
 
 After those commits only test code of strehl-ui changed (and one example), so the first five rows hold
 for the head (VERIFIED with `git diff --stat`).
@@ -143,7 +143,7 @@ The graphics driver was reset once by another lane's probe. No suite above was r
 Two runs of the gentler wait test were; they are not counted.
 
 **The desktop's suite is not yet a sure sign on a loaded PC.** With a build and a card run beside it,
-runs of the program before last still failed 4 and 5 tests. Those with a cause (the made runs, the
+runs of b9d695974 still failed 4 and 5 tests. Those with a cause (the made runs, the
 guide frames) are mended since. These were seen once or twice, under that load only, and are NOT
 mended:
 
