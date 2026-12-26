@@ -133,7 +133,7 @@ def named(S, name):
             if not whole.is_file():
                 raise LookupError(f'the picture {name!r} came from code that is not running now, and its pixels are gone')
             p = Kept(whole, S, name=name, whole=True)
-            p.said = note['said']
+            p.said, p.folder, p.turned = note['said'], whole.parent, note.get('turn', S.turn)
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
                 p.kind = 'not true'
             return p
@@ -568,7 +568,7 @@ class Picture:
             raise ValueError(f'the name {name!r} is taken: it always means '
                              + ("Strehl's own with this person's settings" if name == 'plain' else "its person's picture"))
         note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
-                'author': self.S.author, 'code': bool(self.code), 'when': time.time()}
+                'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'turn': self.S.turn}
         if self.code:
             self.whole()                            # another process cannot run this code again
         self.S.remember(pictures=self.S.state.get('pictures', {}) | {name: note})
@@ -706,8 +706,21 @@ class Kept(Finished):
     def write(self, out, *, hdr=False, **more):
         if hdr:
             raise ValueError(f'an HDR file is made from linear light, and of {self.name} only the finished pixels were kept: '
-                             'give its function once more, develop(function, settings, out=..., hdr=True)')
+                             'give its function once more, develop(function, settings, out=..., hdr=True), if it acts before the curve')
+        self._stands()
         return Picture.write(self, out, **more)
+
+    def keep(self, name):
+        raise ValueError(f'this picture is kept already, under the name {self.name!r}')
+
+    def finished(self):
+        self._stands()
+        return Picture.finished(self)
+
+    def _stands(self):
+        if self.turned != self.S.turn or (self.wide, self.high) != tuple(self.S.size):
+            raise ValueError(f'{self.name} was kept while the photograph stood another way up, S.turn = {self.turned}, and now it is '
+                             f'{self.S.turn}. Turn it back for this file, or make the picture anew')
 
     def _known(self):
         return True
@@ -718,6 +731,11 @@ class Kept(Finished):
     def _export(self, out, frame, extra=()):
         _strehl(self.S, self.path, out, {'version': 1, 'ground_key_seeded': True},
                 ph.Frame(_Stood(self.S), frame.turn, frame.crop, frame.margin).plate(), extra, heavy=_weight(self.S))
+
+
+def as_it_is(p):
+    """Whether a picture is somebody's own file, whose frame nobody changes. One that code made and that was kept is none."""
+    return isinstance(p, Finished) and not isinstance(p, Kept)
 
 
 class Exported(Finished):

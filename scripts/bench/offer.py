@@ -27,7 +27,8 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
 
     When: I cannot decide this for him. Which one does he like?
     Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE, with one JPEG for each picture and a file
-        of answers; delete the folder, and the question is gone; its number is not given out again. out= writes one page more, never over a file. Nothing
+        of answers; delete the folder, and the question is gone; its number is not given out again
+        while the photograph's own folder of notes stands. out= writes one page more, never over a file. Nothing
         is sent to anybody. It never asks: it is the question.
     Group: Keep
     Asked as: choose, choice, pick, prefer, favourite, which is best, which is better, decide, ask my person, which do
@@ -83,7 +84,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         shoot: sketches from a few planes. Offer finished pictures.
     Near: asks, ask, develop, look
     """
-    from .develop import Finished, Picture, develop, named
+    from .develop import Finished, Picture, as_it_is, develop, named
     from .develop import plain as usual_of
     if not str(ask).strip():
         raise ValueError('ask= is the question that your person answers')
@@ -113,7 +114,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         raise ValueError(f'{len(sides)} pictures: a person chooses between two and {len(LETTERS)}')
     frame = S.frame or ph.Frame(S)
     for p in sides:
-        if isinstance(p, Finished) and (p.wide, p.high) != tuple(frame.size):
+        if as_it_is(p) and (p.wide, p.high) != tuple(frame.size):
             raise ValueError(f'{p.name} is {p.wide} x {p.high} and the frame here is {frame.size[0]} x {frame.size[1]}. A choice '
                              'between two frames is a choice of frame. Set S.frame to its frame, or leave it out.')
     if blind:
@@ -128,7 +129,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         for letter, p in zip(LETTERS, sides):
             safe = re.sub(r'[^\w-]+', '-', leaf.label(p) or '').strip('-')
             file = folder / (f'{letter}.jpg' if blind or not safe else f'{letter}-{safe}.jpg')
-            if isinstance(p, Finished):
+            if as_it_is(p):
                 _packed(p, file, size)
                 print('\n    '.join([f'{file}: {p.said}', *how_bright(p), *gone_black(p)]))
             else:
@@ -191,7 +192,7 @@ def _new(S):
     root = S.folder / 'offers'
     root.mkdir(exist_ok=True)
     n = 1 + max((int(d.name) for d in root.iterdir() if d.name.isdigit()), default=0)
-    n = max(n, 1 + S.state.get('asked', 0))             # a number is never given out twice: an old page may still be answered
+    n = max(n, 1 + S.state.get('asked', 0))             # no number twice: an old page may still be answered
     while True:
         try:
             (root / f'{n:04d}').mkdir()

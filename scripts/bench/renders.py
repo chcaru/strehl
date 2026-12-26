@@ -181,10 +181,11 @@ def _register(made_with):
         return []
     word = {'not-cleared': 'not cleared', 'refused': 'refused as a default', 'experiment': 'an experiment', 'not-timed': 'not timed'}
     rows = [(i, known.get(i[0], {})) for i in made_with.items()]
-    return [f'  The list of switches says today: {CURES[i][0] if i in CURES else i[0]} is {word[r["rung"]]}'
+    called = lambda i: CURES[i][0] if i in CURES else i[0]
+    return [f'  The list of switches says today: {called(i)} is {word[r["rung"]]}'
             + (f'; read {r["record"]}' if r.get('record') else '') + '.'
             for i, r in rows if r.get('rung') in word and i[1] != str(r.get('default'))] + [
-            f'  Nobody says whether {CURES[i][0]} was cleared.' for i, r in rows if i in CURES and not r]
+            f'  Nobody says whether {called(i)} was cleared.' for i, r in rows if not r]
 
 
 class Renders:

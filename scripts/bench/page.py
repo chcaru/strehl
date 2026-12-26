@@ -140,8 +140,8 @@ def _parts(data):
 
 def pixels(p):
     """A picture under the frame, sRGB, 8 bits, [y, x, red green blue]."""
-    from .develop import Finished, _image
-    a = p.whole() if isinstance(p, Finished) else _image(p.finished()[0])
+    from .develop import _image, as_it_is
+    a = p.whole() if as_it_is(p) else _image(p.finished()[0])
     out = np.empty(a.shape, np.uint8)
     for i in range(0, len(a), 512):
         out[i:i + 512] = (a[i:i + 512].astype(np.uint32) + 128) // 257

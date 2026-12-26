@@ -277,7 +277,8 @@ class Pages(unittest.TestCase):
     def test_a_master_that_nobody_cleared_is_looked_up_in_the_list_of_switches(self):
         told = sys.modules['bench.renders']._register
         self.assertIn('is not cleared; read ', told({'STREHL_GLINT_LAYER_RING': 'layer'})[0])
-        self.assertEqual(told({'STREHL_GLINT_LAYER_RING': 'lowpass', 'STREHL_GLINT_LAYER_DUMP': 'x', 'STREHL_NONE': '1'}), [])
+        self.assertEqual(told({'STREHL_GLINT_LAYER_RING': 'lowpass', 'STREHL_GLINT_LAYER_DUMP': 'x', 'STREHL_NONE': '1'}),
+                         ['  Nobody says whether STREHL_NONE was cleared.'])
 
     def test_a_refusal_names_the_argument_that_would_work(self):
         for call, words in ((lambda: bench.window('x', at=(1, 1), side=3), ['no side=', 'It has size=']),
@@ -1124,6 +1125,19 @@ class Photograph(unittest.TestCase):
                                        kept.whole()[200:240, 100:150]))
         with self.assertRaisesRegex(ValueError, 'linear light'):
             develop(S, version='less green', out=out / 'a.avif', hdr=True)
+        with self.assertRaisesRegex(ValueError, "kept already, under the name 'less green'"):
+            develop(S, version='less green', name='other')
+        S.frame = dict(crop=(100, 200, 240, 300), margin=0)                     # and it goes to a person under the frame of the others
+        self.addCleanup(setattr, S, 'frame', None)
+        row = self.quiet(bench.offer, S, ['less green'], ask='Which?')
+        self.assertEqual({read(f).shape for f in row.files}, {(300, 240, 3)})
+        S.frame, stood = None, S.turn
+        S.turn = (stood + 2) % 4
+        try:
+            with self.assertRaisesRegex(ValueError, 'another way up'):
+                develop(S, version='less green', out=out / 'c.png')
+        finally:
+            S.turn = stood
 
     def test_the_number_of_a_question_is_not_given_out_twice(self):
         bench.develop(self.S, {'exposure': .6}, name='bright')
