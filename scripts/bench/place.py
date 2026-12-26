@@ -72,6 +72,19 @@ class Code:
                              identity(np.asarray(inside)) if inside is not None else None)
         self._source = None                         # the finished picture under it, when it runs after the curve
 
+    @property
+    def numbers(self):
+        """What the function ran with, in words: its handles and what it takes by default, and how strongly it was laid in."""
+        try:
+            its = [p for p in inspect.signature(self.f).parameters.values()][1:]
+        except (TypeError, ValueError):
+            its = []
+        given = {p.name: p.default for p in its if p.default is not p.empty} | self.handles
+        words = [f'{k} {v:g}' if isinstance(v, (int, float, np.number)) and not isinstance(v, bool) else
+                 f'{k} {v!r}' if v is None or isinstance(v, (bool, str)) and len(repr(v)) < 40 else
+                 f'{k} {type(v).__name__}{list(np.shape(v)) if np.ndim(v) else ""}' for k, v in given.items()]
+        return ', '.join(words + [f'strength {self.strength:g}'] * (self.strength != 1) + ['inside a mask'] * (self.inside is not None))
+
     def _values(self, rect):
         x, y, w, h = rect
         if self.after:
@@ -250,7 +263,7 @@ def _names(code):
     names = set(code.co_names)
     for c in code.co_consts:
         if isinstance(c, types.CodeType):
-            names |= _names(c)
+            names |= set(_names(c))
     return sorted(names)
 
 

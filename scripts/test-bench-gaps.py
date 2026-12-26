@@ -14,6 +14,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
@@ -65,6 +66,7 @@ class SomePlanes(unittest.TestCase):
         """An engine that averages the planes of the folder that it is given, or takes their least with a clamp."""
         given = bench.Window(cmd[2], turn=0)                        # it reads as a sound window, or raises
         self.given.append((given.folder, given.numbers))
+        self.asked = [str(c) for c in cmd]
         out = Path(cmd[cmd.index('--out') + 1])
         out.mkdir()
         all_ = np.array([given._read(k)[:4] for k in range(len(given.numbers))])
@@ -97,6 +99,30 @@ class SomePlanes(unittest.TestCase):
         self.assertTrue((a.written_by[a.moved < 0] == 3).all() and (a.moved < 0).any())
         self.assertEqual([n for _, n in self.given], [[5, 8], [5, 8]])
         self.assertEqual(set(np.unique(a.clamped_to)) - {-1}, {5, 8})
+
+    def test_the_camera_is_handed_on_and_two_reads_do_not_ask_for_a_winner(self):
+        """The engine refuses --winner beside two reads: from the processor no call could ask for them."""
+        def answer(cmd, env, log, real=self.answer):
+            said = real(cmd, env, log)
+            out = Path(cmd[cmd.index('--out') + 1])
+            (out / 'light-card.f32').rename(out / 'light-processor.f32')
+            for k in range(2):
+                (out / f'chosen-card-{k}.f32').rename(out / f'chosen-processor-{k}.f32')
+                if '--winner' in cmd:
+                    np.zeros((self.N >> k) ** 2, '<i4').tofile(out / f'winner-{k}.i32')
+                    np.ones((self.N >> k) ** 2, '<f4').tofile(out / f'share-{k}.f32')
+            told = json.loads((out / 'fold.json').read_text())
+            (out / 'fold.json').write_text(json.dumps(told | {'processor': told['card']}))
+            return said
+        bench._run = answer
+        a = bench.fold(self.w, on='processor')
+        self.assertEqual(('--winner' in self.asked, '--camera' in self.asked, len(a.winner)), (True, False, 2))
+        b = bench.fold(self.w, {'STREHL_PYRAMID_PITS': 'two-reads'}, on='processor', camera='ILCE-7CR:100')
+        self.assertNotIn('--winner', self.asked)
+        self.assertEqual(self.asked[self.asked.index('--camera') + 1], 'ILCE-7CR:100')
+        self.assertFalse(hasattr(b, 'winner'))
+        self.assertLess(b.moved.min(), 0)                           # its clamp is asked of the same camera
+        self.assertIn('--camera', self.asked)
 
     def test_planes_that_the_window_lacks_are_refused(self):
         for planes, says in ((range(8, 12), '10, 11 not in this window. It holds 4 to 9'), ([], 'names none')):
@@ -242,6 +268,19 @@ class Drawings(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 bench.drawing(self.w, self.sharp).save(file)
 
+    def test_a_torn_glint_is_lost_though_its_noise_is_that_of_the_short_shots(self):
+        """The green scarab: past the clip the noise is 40 times more. Weighed by it, 142 lost cells were 20."""
+        class Short(Made):
+            def _both(self, k):
+                light, noise = super()._both(k)
+                return light, noise * np.where(light[..., 1] > 1500, 80, 1)
+        w = Short(skin=animal())
+        torn = w.planes[SHARP].copy()
+        torn[114:127, 104:117] = 200
+        d = bench.drawing(w, torn)
+        self.assertEqual([v[:2] for v in d.worst], [(100, 140)] if d.lost[3, 2] else [(100, 100)])
+        self.assertFalse(bench.drawing(w, w.planes[SHARP]).lost.any())
+
 
 def animal():
     """Skin with three glints on the left, bare black ground of 3 DN on the right."""
@@ -313,6 +352,8 @@ class Prices(unittest.TestCase):
         self.assertAlmostEqual(p.ground['most'], .3, 2)
         self.assertIn('blue +0.30 DN', repr(p))
         self.assertIn('OVER the line', repr(p))
+        v[:, 170:, 2] -= .6                                         # darker is no fault of a black ground
+        self.assertNotIn('ground', self.named(v).worst)
         v = self.good.copy()
         v[:, 168:176] += .3                                         # near the animal alone: the ring there has it, the mean hides it
         p = self.named(v)
@@ -371,6 +412,129 @@ class Prices(unittest.TestCase):
         m = self.named(v).map
         self.assertEqual(m.shape, (SIDE, SIDE, 3))
         self.assertEqual((m[90, 10].argmax(), m[210, 90].argmax()), (1, 0))
+
+
+class Uses(unittest.TestCase):
+    def test_what_moved_over_white_is_counted_and_told_apart(self):
+        """t.used said "4.5 % moved" of a tool that changed nothing that anybody could see."""
+        did = sys.modules['bench.shelf'].did
+        light = np.full((100, 100, 3), .2)
+        light[:10] = 4
+        out = light.copy()
+        out[:10] = 2                                                # over white before and after
+        self.assertIn('10.0 % moved, in the middle by -1.00 stops', did(light, out))
+        self.assertIn('; 10.0 % moved over the white of the sensor', did(light, out))
+        out[:10] = .9                                               # and this one shows
+        self.assertNotIn('white', did(light, out))
+        light[:10, :, 2] = .5                                       # a glint that is white in two colours only shows its blue
+        out[:10] = [2, 2, .25]
+        self.assertNotIn('white', did(light, out))
+
+
+def lacquer(p, depth=.4, radius=3, *, tint=None):
+    return p.light * depth
+
+
+class WhiteAndNumbers(unittest.TestCase):
+    """What a picture says of the function that made it, and the light that it shows as white."""
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='bench-gaps-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True)
+        self.addCleanup(temp.cleanup)
+        env = {'BENCH_STORE': temp.name, 'BENCH_HOME': temp.name}
+        if not PROGRAM:
+            (Path(temp.name) / 'no-program').write_bytes(b'none')
+            env['BENCH_PROGRAM'] = str(Path(temp.name) / 'no-program')
+        patch = mock.patch.dict(os.environ, env)
+        patch.start()
+        self.addCleanup(patch.stop)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.S = bench.stack('made')
+
+    def shown_by(self, curve):
+        """Develop made up: this curve and nothing else."""
+        def crop(picture, rect):
+            return np.round(np.clip(curve(picture.code.run(rect)), 0, 1) * 65535).astype(np.uint16)
+        with mock.patch.object(sys.modules['bench.develop'].Picture, 'crop', crop), contextlib.redirect_stdout(io.StringIO()) as said:
+            return bench.develop(self.S).white(), said.getvalue()
+
+    def test_a_function_with_a_function_or_a_generator_inside_is_taken(self):
+        def soft(p):
+            return p.light * max(k / 2 for k in range(3))
+        self.assertIn("own code 'soft' before", bench.develop(soft, like=self.S).said)
+
+    def test_the_white_of_a_known_curve(self):
+        for white in (.5, 1, 13.44):
+            self.assertAlmostEqual(self.shown_by(lambda v, w=white: v / w * 254.5 / 255)[0] / white, 1, 2)
+        got, said = self.shown_by(lambda v: .8 * v / (v + 1))       # a curve that never gets there
+        self.assertIsNone(got)
+        self.assertIn('no grey light up to 64 is white here', said)
+
+    def test_a_picture_names_the_numbers_of_its_function(self):
+        for more, says in (({}, 'depth 0.4, radius 3, tint None'), ({'handles': {'depth': .25}, 'strength': .5}, 'depth 0.25, radius 3, tint None, strength 0.5')):
+            self.assertIn(f"own code 'lacquer' ({says}) before the curve", bench.develop(lacquer, like=self.S, **more).said)
+
+    def test_another_session_reads_the_text_and_the_numbers_of_a_kept_one(self):
+        develop = sys.modules['bench.develop']
+        def whole(picture):
+            picture.folder.mkdir(parents=True, exist_ok=True)
+            import tifffile
+            tifffile.imwrite(picture.folder / 'whole.tiff', np.zeros((9, 6, 3), np.uint16))
+        with mock.patch.object(develop.Picture, 'whole', whole), contextlib.redirect_stdout(io.StringIO()):
+            bench.develop(lacquer, like=self.S, handles={'depth': .25}, name='deep')
+            kept = develop.named(self.S, 'deep')
+        self.assertIn('depth 0.25', kept.said)
+        self.assertIn('depth 0.25', kept.text.splitlines()[0])
+        self.assertIn('return p.light * depth', kept.text)
+
+    @unittest.skipUnless(PROGRAM, 'NOT RUN: BENCH_PROGRAM names no strehl')
+    def test_the_white_of_strehls_own_curve(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            plain, bright = bench.develop(self.S).white(), bench.develop(self.S, {'exposure': 1}).white()
+        self.assertAlmostEqual(plain / bright, 2, 1)                # a stop more, and half the light is white
+
+
+class ManyQuestions(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='bench-gaps-', dir=os.environ.get('STREHL_TEST_TMP'))
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def ask(self, asks, name='q.html', **more):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return bench.questions(self.root / name, asks, **more)
+
+    def test_the_page_has_them_all_and_the_answers_are_kept(self):
+        q = self.ask([('May it begin?', ['yes', 'no & wait']), ('Is it whole?', [], np.full((9, 16, 3), 90, np.uint8)), 'Its name?'], foot='Else I wait.')
+        page = q.page.read_text('utf-8')
+        for words in ('1. May it begin?', 'value="no &amp; wait"', '2. Is it whole?', 'data:image/jpeg', '3. Its name?', 'Else I wait.'):
+            self.assertIn(words, page)
+        self.assertEqual((q.open, q.answers), ([1, 2, 3], {}))
+        mark = json.loads(q.file.read_text('utf-8'))['mark']
+        q.read(f'Questions {mark}\n1: yes. but slowly\n3: Barnaby')
+        q.read('2) it is', by='somebody')
+        again = bench.questions(q.file)
+        self.assertEqual((again.answers, again.open), ({1: 'yes. but slowly', 2: 'it is', 3: 'Barnaby'}, []))
+        self.assertIn('Barnaby', repr(again))
+
+    def test_a_text_of_another_page_or_without_a_number_is_refused(self):
+        q = self.ask(['One?'])
+        for text, says in (('Questions 00000000\n1: yes', 'another page'), ('yes', 'no line of this names'), ('2: yes', 'no question 2')):
+            with self.assertRaisesRegex(ValueError, says):
+                q.read(text)
+        self.assertEqual(bench.questions(q.file).answers, {})
+
+    def test_what_must_not_leave_the_house_does_not(self):
+        import tifffile
+        tifffile.imwrite(self.root / 'light.tif', np.zeros((9, 9, 3), np.float32))
+        for asks, more in ((['Is C:' + '/somebody/pictures/one.tiff the one?'], {}), ([('Which?', ['the one of 2026-12-03'])], {}),
+                           (['Which?'], {'foot': 'see www.' + 'example.com'}), ([('Which?', [], self.root / 'light.tif')], {}),
+                           ([('Which?', [], np.zeros((9, 9), np.float32))], {}), ([], {}), ([('Which?', 'yes')], {})):
+            with self.assertRaises(ValueError):
+                self.ask(asks, **more)
+        self.assertEqual([p.name for p in self.root.iterdir()], ['light.tif'])
+        self.ask(['One?'])
+        with self.assertRaises(FileExistsError):
+            self.ask(['Two?'])
 
 
 class Sheets(unittest.TestCase):

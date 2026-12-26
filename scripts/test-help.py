@@ -123,7 +123,8 @@ PHRASES = (
         'what does my cure cost elsewhere': 'price', 'what got worse with the new merge': 'price',
         'is the black ground still black': 'price', 'did I dim the glints': 'price',
         'a picture for his phone with before and after': 'sheet', 'several places in one picture with titles': 'sheet',
-        'single shot, today and the cure side by side': 'sheet'},
+        'single shot, today and the cure side by side': 'sheet',
+        'several questions at once and there is no master yet': 'questions'},
      ('is there milk in the fridge', 'how tall is the Eiffel tower')))
 
 
@@ -131,7 +132,7 @@ HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
     ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
-    ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'))]
+    ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'))]
 
 
 def said(what, **more):

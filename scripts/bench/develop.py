@@ -2,6 +2,7 @@
 import atexit
 import copy
 import hashlib
+import inspect
 import itertools
 import json
 import os
@@ -76,7 +77,10 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         print(S.where(file, 10, 10))                     # a place of the file, in the master
         look([S, bright], at='whole')
     Gives: a picture, for look, offer and develop. .said is what made it; .file, where it was written; .whole(), its
-        pixels, [y, x, 3], 0 to 65535.
+        pixels, [y, x, 3], 0 to 65535. .white() is the light that its settings show as white, as `pure` of the
+        shelf wants it in white=.
+        Of a function .said names the numbers that it ran with. A kept one has its text beside it, and
+        develop(S, version=name).text reads it in another session.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
         or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned.
@@ -139,6 +143,8 @@ def named(S, name):
                 raise LookupError(f'the picture {name!r} came from code that is not running now, and its pixels are gone')
             p = Finished(whole, S, name=name, whole=True)
             p.said = note['said']
+            text = whole.with_name('code.txt')
+            p.text = text.read_text('utf-8') if text.is_file() else None
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
                 p.kind = 'not true'
             return p
@@ -619,6 +625,35 @@ class Picture:
         """Whether its pixels are those of the export, all over."""
         return not self.code or self.judged() == 'true'
 
+    def white(self):
+        """The least grey light, 1.0 the sensor's white, that these settings show as white, 254.5 of 255 or more: what a tool such as
+        `pure` wants as white=. None where light up to 64 is still darker, and then it says how light that comes out. A stair of
+        grey is laid into the middle of a copy of the master, and Strehl develops it: a run or two of Develop."""
+        many, side, step = 9, 48, 1 / 8                 # blocks a row, their side in pixels, stops from one to the next
+        (W, H), wide = self.S.size, many * side
+        if min(W, H) < wide:
+            raise ValueError(f'the stair of grey is {wide} pixels wide, and the picture {W} x {H}')
+        left, top = (W - wide) // 2, (H - wide) // 2
+        order = np.arange(many * many).reshape(many, many)
+        order[1::2] = order[1::2, ::-1]                 # to and fro, so that no block has a much brighter one beside it
+        light = np.float32(2.) ** (order * step - 4)
+
+        def stair(p):
+            out = p.light if hasattr(p, 'light') else p
+            y, x = (np.clip((np.arange(n) + at - start) // side, 0, many - 1) for n, at, start in (
+                (out.shape[0], p.at[1], top), (out.shape[1], p.at[0], left)))
+            return np.repeat(light[np.ix_(y, x)][..., None], 3, 2)
+
+        a = Picture(self.S, self.settings, Code(self.S, stair), full=True).crop((left, top, wide, wide)).min(-1)
+        a = a.reshape(many, side, many, side)[:, 16:32, :, 16:32].mean((1, 3))[np.unravel_index(np.argsort(order.ravel()), order.shape)].ravel()
+        over = np.flatnonzero(a >= 254.5 * 257)
+        if not len(over):
+            print(f'  no grey light up to {light.max():g} is white here: the brightest comes out at {a.max() / 257:.1f} of 255')
+            return None
+        k = int(over[0])
+        part = (254.5 * 257 - a[k - 1]) / (a[k] - a[k - 1]) if k else 1
+        return round(float(2. ** ((k - 1 + part) * step - 4)), 4)
+
     def as_preset(self, name):
         """The file that an export with this preset writes, made once and kept: see `look(..., preset=)`."""
         return Exported(self, name)
@@ -631,7 +666,10 @@ class Picture:
         note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
                 'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'light': ph.fingerprint(self.S.master)}
         if self.code:
-            self.whole()                            # another process cannot run this code again
+            self.whole()                            # another process cannot run this code again, but it can read it
+            text = _text_of(self.code.f)
+            if text:
+                (self.folder / 'code.txt').write_text(f'# {self.said}\n{text}', 'utf-8')
         self.S.remember(pictures=self.S.state.get('pictures', {}) | {name: note})
         self.name = name
 
@@ -643,13 +681,24 @@ class Picture:
         words = [f'master {ph.label(S.master, S)}', own if not self.asked else f'{own}, {_short(self.asked)}'
                  if isinstance(self.asked, dict) else f'settings {pathlib.Path(self.asked).name}']
         if self.code:
-            words.append(f'own code {self.code.name!r} {"after" if self.code.after else "before"} the curve, not declared')
+            with_ = f' ({self.code.numbers})' if self.code.numbers else ''
+            words.append(f'own code {self.code.name!r}{with_} {"after" if self.code.after else "before"} the curve, not declared')
         words += [f'layer {layer.get("name") or layer["id"]!r}: {" and ".join(layer["marks"])}'
                   for layer in self.settings.get('layers', [])]
         return '; '.join(words)
 
     def __repr__(self):
         return f'<{self.S.name}, {self.name}: {self.said}>'
+
+
+def _text_of(f):
+    """The text of a function, or of the file of a tool from the shelf; '' where nothing holds it, as for one typed at a prompt."""
+    if isinstance(getattr(f, 'text', None), str):
+        return f.text
+    try:
+        return inspect.getsource(f if inspect.isroutine(f) else type(f))
+    except (TypeError, OSError):
+        return ''
 
 
 def presets(S):

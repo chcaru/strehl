@@ -30,7 +30,7 @@ from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks',
+__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
            'written_by', 'along', 'lost', 'by_size', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
            'shelf', 'use', 'put', 'help', 'made_stack']
@@ -129,7 +129,8 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         .warnings lists what the engine warned of in the fill, in its own words; they are printed too, each time the
         window is opened, and None says that nobody wrote them down.
         .refused lists what the engine refused in the fill, in sentences, such as groups of four shots; each time
-        the window is opened they are printed too. An empty list says that none was seen; None, that nobody
+        the window is opened they are printed too. There stands as well that no crop is covered by every plane, which the
+        engine only warns of: at such an edge fewer planes were merged. An empty list says that none was seen; None, that nobody
         wrote it down, as for a window that was filled without this call. help('refused') says what is looked for.
         Light is in sensor steps above black, in the camera's own colours.
         Grain or noise? What is real stands at the same spot in planes[k] and planes[k + 1], where both are
@@ -619,7 +620,7 @@ class Folded:
 
 
 @call
-def fold(w, recipe=None, *, planes=None, without=None, on='card', filled_by=None, leave_out=None):
+def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, filled_by=None, leave_out=None):
     """Merges an opened place again: other switches, or one part of the merge left out.
 
     When: The shots hold it and the picture does not. Which part of the merge spoiled it, and what mends it?
@@ -645,6 +646,8 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', filled_by=None
             'pooled': sharpness judged over a neighbourhood (left out only with on='processor', and then 'lift'
             is out too). 'lift': the four sites of a colour laid on one point. 'noise': each plane's own noise.
         on ('card', 'processor' or 'both'): where it is merged. Only the processor names the winner.
+        camera (a name and an ISO): of a window that an older build filled, as in 'ILCE-7CR:100'. Only two switches need it,
+            and say so: STREHL_PYRAMID_PITS and STREHL_PYRAMID_ONE_EXPOSURE.
         filled_by (a build's name): folds a window that another build filled, for a look only.
         leave_out (a check's name): for the checks of the bench itself.
     Example:
@@ -669,6 +672,11 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', filled_by=None
         round the sharp one: if the drawing is back, planes far away spoiled it; drawing(w, a) counts it. Each plane
         keeps its place, its noise and the limits of the noise gate as the whole stack measured them, so this is no
         render of a stack that was shot with fewer planes.
+        Two switches bind others, and the engine refuses with the reason. STREHL_PYRAMID_PITS=two-reads, which mends flat pit
+        floors, wants on='processor', four shots a plane, the haze switch STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast
+        beside it at its own finest size (not STREHL_PYRAMID_COARSE_EVIDENCE_FINEST=1), and the site lift, the gate and the
+        clamp as they stand by default; it goes with no other of these two rules. Its merge has no .winner: that would be
+        the first read's. STREHL_HULL=per-level, a clamp at each size, wants on='processor' and STREHL_SITE_LIFT=off.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept. With planes= the copy lies in w.store while
         it is folded: 26 planes of a wide window took 2 GB there.
@@ -700,7 +708,10 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', filled_by=None
         cmd += ['--as-filled'] if recipe is None else []
         for name, value in (recipe or {}).items():
             cmd += ['--set', f'{name}={value}']
-        cmd += ['--winner'] if on != 'card' else []
+        # The engine names the winner of the first read, and refuses where the picture is the second's.
+        twice = (w.recipe if recipe is None else recipe).get('STREHL_PYRAMID_PITS', '').strip() == 'two-reads'
+        cmd += ['--winner'] if on != 'card' and not twice else []
+        cmd += ['--camera', camera] if camera else []
         cmd += ['--without', without] if without else []
         cmd += ['--filled-by', filled_by] if filled_by else []
         cmd += ['--leave-out', leave_out] if leave_out else []
@@ -717,7 +728,7 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', filled_by=None
         a._of = len(w.numbers)
         a._hull = (w.recipe if recipe is None else recipe).get('STREHL_HULL', 'input-range').strip()
         if not without and not leave_out:
-            a._plain = lambda: fold(w, recipe, planes=planes, without='clamp', on='processor' if on == 'processor' else 'card',
+            a._plain = lambda: fold(w, recipe, planes=planes, without='clamp', on='processor' if on == 'processor' else 'card', camera=camera,
                                     filled_by=filled_by)
         return a
     finally:
@@ -793,7 +804,7 @@ def _folded(w, d, on, said):
     a.light = w._stand(_picture(w, flat), corner)
     a.chosen = [level(f'chosen-{first}-{{}}.f32', k, '<f4') if judged else None
                 for k, judged in enumerate(a.about[first]['judged'])]
-    if on != 'card':
+    if on != 'card' and (d / 'winner-0.i32').is_file():
         every = range(len(a.about['levels']))
         a.winner = [level('winner-{}.i32', k, '<i4') for k in every]
         a.sure = [level('share-{}.f32', k, '<f4') for k in every]
@@ -813,6 +824,7 @@ from .sheet import sheet                                                      # 
 from .compose import compose                                                    # noqa: E402
 from .offer import asks, offer
 from .ask import ask
+from .questions import questions
 from .peek import peek                                                  # noqa: E402
 from .along import along                                  # noqa: E402
 from .blind import blind                                  # noqa: E402

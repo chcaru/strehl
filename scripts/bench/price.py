@@ -114,7 +114,8 @@ class Price:
         veil = np.zeros((c, c), bool)
         veil[c // 4:c - c // 4, c // 4:c - c // 4] = True
         for name, v in (('before', a), ('after', b), ('veiled', None)):
-            over, under, much = np.zeros((ny * c, nx * c), bool), np.zeros((ny * c, nx * c), bool), np.zeros((ny, nx), np.float32)
+            over, under = np.zeros((ny * c, nx * c), bool), np.zeros((ny * c, nx * c), bool)
+            much = [np.zeros((ny, nx), np.float32) for _ in range(2)]                  # how far over, how far under, the mean of a cell
             for q in range(3):
                 smooth = _blur((a if v is None else v)[..., q], SMOOTH)[:ny * c, :nx * c]
                 if v is None:
@@ -123,11 +124,10 @@ class Price:
                 with np.errstate(invalid='ignore'):
                     over |= smooth > high * OVER + STEP
                     under |= smooth < low * UNDER - STEP
-                    out = np.maximum(smooth - high, 0) - np.maximum(low - smooth, 0)
-                worst = _mean(np.where(np.isfinite(out), out, 0), c)
-                much = np.where(np.abs(worst) > np.abs(much), worst, much)
-            outside[name] = _mean(over, c) > PART, _mean(under, c) > PART, much
-        (o, u, was), (O, U, now) = outside['before'], outside['after']
+                    out = [_mean(np.where(np.isfinite(high), np.maximum(d, 0), 0), c) for d in (smooth - high, low - smooth)]
+                much = [np.maximum(m, v) for m, v in zip(much, out)]
+            outside[name] = _mean(over, c) > PART, _mean(under, c) > PART, much[0], -much[1]
+        (o, u, wide, deep), (O, U, high, low) = outside['before'], outside['after']
         self.new_light, self.light_gone = self.judged & O & ~o, self.judged & o & ~O
         self.new_dark, self.dark_gone = self.judged & U & ~u, self.judged & u & ~U
         self.sees = float(outside['veiled'][0][self.judged].mean()) if self.judged.any() else float('nan')
@@ -139,10 +139,10 @@ class Price:
             change = _mean(r - p, c)
             step = np.where(np.abs(change) > np.abs(step), change, step)
         self.unknown = d.inside & ~d.strong & (_mean(moved, c) > PART)
-        self._name('new light', self.new_light, now)
-        self._name('light gone', self.light_gone, was)
-        self._name('new dark', self.new_dark, now)
-        self._name('dark gone', self.dark_gone, was)
+        self._name('new light', self.new_light, high)
+        self._name('light gone', self.light_gone, wide)
+        self._name('new dark', self.new_dark, low)
+        self._name('dark gone', self.dark_gone, deep)
         self._name('changed where no plane is sharp', self.unknown, step)
 
     def _glints(self, a, b, near):
@@ -217,12 +217,15 @@ class Price:
             ring = g & (far > lo) & (far <= hi)
             if ring.sum() > 300 or not rings and hi == RINGS[-1]:
                 rings.append(((b[ring] - a[ring]).mean(0), lo, hi))
-        change, lo, hi = max(rings or [((b[g] - a[g]).mean(0), 0, RINGS[-1])], key=lambda r: np.abs(r[0]).max())
+        rings = rings or [((b[g] - a[g]).mean(0), 0, RINGS[-1])]
+        change, lo, hi = max(rings, key=lambda r: r[0].max())           # the ring that gained most; if none did, that changed most
+        if change.max() <= LINE:
+            change, lo, hi = max(rings, key=lambda r: np.abs(r[0]).max())
         i, j = np.unravel_index(far.argmax(), far.shape)
         out = {'pixels': int(g.sum()), 'at': (int(self._corner[0] + j), int(self._corner[1] + i)), 'light': a[g].mean(0).round(2).tolist(),
-               'change': change.round(3).tolist(), 'ring': (lo, None if hi == RINGS[-1] else hi), 'most': round(float(np.abs(change).max()), 3)}
+               'change': change.round(3).tolist(), 'ring': (lo, None if hi == RINGS[-1] else hi), 'most': round(float(change.max()), 3)}
         if out['most'] > LINE:
-            self.worst['ground'] = [(*out['at'], out['most'] if change[np.abs(change).argmax()] > 0 else -out['most'])]
+            self.worst['ground'] = [(*out['at'], out['most'])]
         return out
 
     @staticmethod
@@ -349,7 +352,7 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
     Gives: lines to read, each cost apart, and at last the places to look at. New and gone are never summed: a balance
         hides that a fault comes where another goes.
         Black ground: the darkest flat light, under 16 DN, in pieces of 2,000 px or more, where nothing is drawn; its
-        change in rings from its edge, the worst ring told. The line is 0.1 DN, a choice.
+        change in rings from its edge, the worst ring told. The line is 0.1 DN more light in any colour, a choice.
         Smooth light: blurred by 4 px, in cells where a plane is sharp, held against the ten planes round it. New light is
         over the greatest of them by a quarter and 10 DN, new dark as far under the least, in 15 % of a cell. Each time
         a veil is laid in on purpose, and the line says in how many cells it is seen.

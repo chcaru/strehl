@@ -17,6 +17,7 @@ FINE, WIDE = 0.8, 2.5           # the band: a blur of the one less a blur of the
 OVER, ALIKE = 3.0, 0.7          # drawing: its shared part over so many times the noise; the two planes so much alike
 FAR, FALLS = 10, 0.5            # and so many planes before and behind it has less than this of it
 LOST, BACK = 0.5, 0.8           # kept under this is lost; kept and alike of this or more is back
+FLOOR = 4.5                     # DN added to the light under whose root drawing is weighed, or black ground would weigh most
 LEAST = 0.9                     # a cell stands at the least of all planes with this share of its pixels
 EDGE = 500                      # pixels from a cut edge within which a merge folded anew is not judged
 
@@ -68,23 +69,25 @@ class _Drawn:
         if n < 2:
             raise ValueError('drawing is what two planes share, and this window holds one')
         full = np.zeros(w.shape, np.float32)
-        self.first, self.second, self.noise = full, full.copy(), full + 1           # the pair's bands, and its noise variance
+        # The pair's bands, its smooth light, by which each pixel weighs less where light is bright, and its noise variance. The two
+        # are not one: in a glint past the clip the noise is that of the short shots, 40 times more, and a torn glint would weigh nothing.
+        self.first, self.second, self.weight, self.noise = full, full.copy(), full + 1, full + 1
         self.least, best = np.full(w.shape, np.inf, np.float32), np.full(shape, -np.inf, np.float32)
         shared, alike, last = np.zeros((n - 1, *shape), np.float32), np.zeros((n - 1, *shape), np.float32), None
         for k in range(n):
             light, spread = w._both(k)
             green = light[..., 1] if light.ndim == 3 else _light_of(w, light)       # which refuses one colour a pixel
             np.minimum(self.least, green, out=self.least)
-            now = _band(green), _blur(spread, 3.)
+            now = _band(green), _blur(green, 3.), spread
             if last is not None:
-                noise = np.maximum((now[1] + last[1]) / 2, 1e-3)
-                e = _mean(now[0] * last[0] / noise, c)
+                weight = np.maximum((now[1] + last[1]) / 2, 0) + FLOOR
+                e = _mean(now[0] * last[0] / weight, c)
                 shared[k - 1] = e
-                alike[k - 1] = e / np.sqrt(np.maximum(_mean(now[0] ** 2 / noise, c) * _mean(last[0] ** 2 / noise, c), 1e-12))
+                alike[k - 1] = e / np.sqrt(np.maximum(_mean(now[0] ** 2 / weight, c) * _mean(last[0] ** 2 / weight, c), 1e-12))
                 better = e > best
                 best[better] = e[better]
                 here = better.repeat(c, 0).repeat(c, 1)
-                for to, v in ((self.first, last[0]), (self.second, now[0]), (self.noise, noise)):
+                for to, v in ((self.first, last[0]), (self.second, now[0]), (self.weight, weight), (self.noise, (spread + last[2]) / 2)):
                     np.copyto(to[:here.shape[0], :here.shape[1]], v[:here.shape[0], :here.shape[1]], where=here)
             last = now
         self.pair = q = shared.argmax(0)
@@ -94,7 +97,7 @@ class _Drawn:
         def beside(d):
             there = (q + d >= 0) & (q + d < n - 1)
             return np.where(there, np.sqrt(np.maximum(shared[np.clip(q + d, 0, n - 2), i, j], 0)), 0) < FALLS * top
-        self.top = top / _white()                       # in spreads of the noise
+        self.top = top / (_white() * np.sqrt(np.maximum(_mean(self.noise / self.weight, c), 1e-9)))         # in spreads of the noise
         self.strong = (self.top > OVER) & (alike[q, i, j] >= ALIKE)
         self.real = self.strong & beside(-FAR) & beside(FAR)
         self.inside = _off_the_cut(w, c)
@@ -107,11 +110,11 @@ def _drawn(w, c):
     return kept['drawn', c]
 
 
-def _held(b, first, second, noise, c):
+def _held(b, first, second, weight, c):
     """How much of what two planes share a picture's band holds, and how alike it is to their mean."""
     both = (first + second) / 2
-    mine, own = _in_cells(b * both / noise, c).sum(-1), _in_cells(first * second / noise, c).sum(-1)
-    size = _in_cells(b * b / noise, c).sum(-1) * _in_cells(both * both / noise, c).sum(-1)
+    mine, own = _in_cells(b * both / weight, c).sum(-1), _in_cells(first * second / weight, c).sum(-1)
+    size = _in_cells(b * b / weight, c).sum(-1) * _in_cells(both * both / weight, c).sum(-1)
     return mine / np.maximum(own, 1e-9), mine / np.sqrt(np.maximum(size, 1e-12))
 
 
@@ -150,7 +153,7 @@ class Drawing:
         self.cell, self._w, self._corner = cell, w, w.where(0, 0)
         self._light = _light_of(w, a)
         self._found = d = _drawn(w, cell)
-        self.kept, self.alike = _held(_band(self._light), d.first, d.second, d.noise, cell)
+        self.kept, self.alike = _held(_band(self._light), d.first, d.second, d.weight, cell)
         self.least = _mean((self._light <= d.least).astype(np.float32), cell)
         self.plane = np.array(w.numbers)[d.pair]
         self.judged, self.real = d.inside, d.real & d.inside
@@ -179,12 +182,12 @@ class Drawing:
         rim = 24                                        # for the blurs
         top, left = max(i - r - rim, 0), max(j - r - rim, 0)
         cut, inner = np.s_[top:i + r + rim, left:j + r + rim], np.s_[i - r - top:i + r - top, j - r - left:j + r - left]
-        first, second, noise = None, None, 0
+        first, second, weight = None, None, FLOOR
         for q in (k, k + 1):
-            light, spread = w._both(q)
+            light = w.planes[q]
             first, second = second, _band(light[cut][..., 1])[inner]
-            noise = noise + _blur(spread[cut], 3.)[inner] / 2
-        kept, alike = _held(_band(self._light[cut])[inner], first, second, np.maximum(noise, 1e-3), 2 * r)
+            weight = weight + np.maximum(_blur(light[cut][..., 1], 3.)[inner], 0) / 2
+        kept, alike = _held(_band(self._light[cut])[inner], first, second, weight, 2 * r)
         mine = self._light[cut][inner]
         return {'kept': round(float(kept[0, 0]), 2), 'alike': round(float(alike[0, 0]), 2),
                 'least': round(float((mine <= self._found.least[cut][inner]).mean()), 2), 'plane': w.numbers[k],
@@ -267,7 +270,8 @@ def drawing(w, a, cell=CELL):
     Cannot: say that a lost cell is a fault: plain dark skin and black ground stand at the least by nature, and most drawing
         at the least is not lost. Look at .worst. It sees no drawing that is sharp in more than some 20 planes, nor
         two surfaces in one cell. It is fooled by the rim of a disc of light that grows by 1 to 2 px a plane, and so
-        sweeps through a cell: that passes for drawing. Beside a glint the sharpest planes may be the glint's: .plane names them. Cells within
+        sweeps through a cell: that passes for drawing. In a cell with a
+        glint the glint weighs most, and .plane is its plane: such a cell is lost where the glint is torn, hairs or no hairs. Cells within
         500 px of a cut edge are not judged, for a merge folded anew is not true there. It judges green alone. A picture
         after the restoration is sharpened: its .kept flatters it. A window of single shots is refused.
         texture holds a picture against one plane, noise and all, where you want its strength.

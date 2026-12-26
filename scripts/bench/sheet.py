@@ -128,7 +128,7 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     Example:
         import tempfile
         m = made_stack()                                 # a small beetle that a program drew
-        w = window(m.stack, at=m.places['mirror'], size=400, store=m.store)
+        w = window(m.stack, at=m.places['mirror'], size=600, store=m.store)
         x, y = m.places['mirror']
         shot = w.planes[w.numbers.index(m.sharp['mirror'])]
         s = sheet(tempfile.mkdtemp() + '/mirror.png',
@@ -142,6 +142,9 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         every column and says what a finished place is: a preview, no whole render. Developed pictures are shown as they
         are; brighter lightens the picture after Develop, as look(stops=2) does. Merges are shown in the camera's own
         colours, and one white for the whole row: the brightest hundredth of its brightest column burns out.
+        Many planes beside the merge, for your own eyes: columns={f'plane {n}': w.planes[w.numbers.index(n)] for n in
+        (90, 96, 102, 108)} | {'the merge': a}, with w=w and wide=2400. Several masters beside one shot: each master as
+        a photograph or a finished file, the shot through finish.
     Costs: for each finished or developed picture and place not seen before, a short run of Strehl's Develop. Merges and
         planes cost nothing.
     Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Mix developed pictures with
