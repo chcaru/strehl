@@ -32,7 +32,8 @@ SUBJECTS = 'dragonfly', 'beetle', 'scarab'
 NOISE2, SLOPE = 1.7795560359954834, .40400001406669617                          # the injected model: variance of one photosite
 HAZE = {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
 ARMS = {'today': {}, 'haze': HAZE, 'haze from 1': HAZE | {'STREHL_PYRAMID_COARSE_EVIDENCE_FINEST': '1'},
-        'pits': HAZE | {'STREHL_PYRAMID_PITS': 'two-reads'}, 'one exposure': {'STREHL_PYRAMID_ONE_EXPOSURE': 'on'}}
+        'pits': HAZE | {'STREHL_PYRAMID_PITS': 'two-reads'}, 'one exposure': {'STREHL_PYRAMID_ONE_EXPOSURE': 'on'},
+        'per level': {'STREHL_HULL': 'per-level', 'STREHL_SITE_LIFT': 'off'}, 'no lift': {'STREHL_SITE_LIFT': 'off'}}
 
 
 def _watch(most_gb):
