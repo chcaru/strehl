@@ -75,3 +75,20 @@ each of A and B and six of C by rank; if a test has fewer, the others fill up.
 
 If time allows, **G**, on the windows alone: cells at the outline where the best single shot has structure and
 the merge holds under a third of its amplitude.
+
+## Changes, made after the first twenty places of the three chosen pictures had been looked at
+
+The text above stands as it was; the first round's hits are counted in the results under "first round".
+
+- **Test A has two more conditions.** It had flagged two things that are no faults. (1) The jewel beetle's picture
+  fades out on purpose towards its lower edge, so its middle tone says nothing there. Now the expected code is
+  multiplied by what the picture gives to the lit structure within 130 px over what the middle tone gives it.
+  (2) The 4 px beside a bright rim: glow of the rim, not a thing of its own. Now a black cell counts only if it is
+  at least half as light as the lightest cell within 14 px. A cut hair passes, for it is itself the lightest.
+- What this can hide: a faint hair that lies within 14 px of a bright rim.
+- **B and C are as they were.**
+- **G was run late, and split in two.** The count of lost amplitude (`hairs.py`) also takes a rim that is blurred
+  in the shot and thin in the merge, so its number is not used. Looking at its worst twelve showed hairs that
+  had turned violet. They got a measure of their own, written after they were seen (`violet.py`, `pair.py`): a px
+  is violet if its green is under half of the smaller of its red and blue. Its controls: a shot two planes on,
+  against the sharp shot; and the same count the other way round between two masters.
