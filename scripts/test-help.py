@@ -555,7 +555,11 @@ class Binds(unittest.TestCase):
         paragraph = H.ROOT / 'experiments/agent-toolbox-build/m0/measure/paragraph.txt'
         if paragraph.is_file():
             texts.append(paragraph.read_text(encoding='utf-8'))
-        worth = {'BENCH_PROGRAM': PROGRAM, 'BENCH_STORE': self.temp.name}
+        named = lambda text: list(dict.fromkeys(re.findall(r'BENCH_(?:PROGRAM|STORE|SHELF)', text)))
+        self.assertEqual(named(texts[0]), ['BENCH_PROGRAM', 'BENCH_STORE', 'BENCH_SHELF'])
+        self.assertEqual(named((H.ROOT / 'scripts/bench/README.md').read_text(encoding='utf-8')), named(texts[0]))
+        worth = {'BENCH_PROGRAM': PROGRAM, 'BENCH_STORE': self.temp.name, 'BENCH_SHELF': self.enterContext(
+            tempfile.TemporaryDirectory(dir=self.temp.name))}
         for text in texts:
             env = {k: v for k, v in os.environ.items() if not k.startswith('BENCH_')}
             env |= {name: worth[name] for name in re.findall(r'BENCH_\w+', text)}

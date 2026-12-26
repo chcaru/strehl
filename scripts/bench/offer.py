@@ -27,9 +27,9 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
 
     When: I cannot decide this for him. Which one does he like?
     Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE, with one JPEG for each picture and a file
-        of answers; delete the folder, and the question is gone; its number is not given out again
-        while the photograph's own folder of notes stands. out= writes one page more, never over a file. Nothing
-        is sent to anybody. It never asks: it is the question.
+        of answers; delete the folder, and the question is gone. The file last.json beside it is written anew: it holds
+        the number of the last question, and while it stands no number is given out twice. out= writes one page more,
+        never over a file. Nothing is sent to anybody. It never asks: it is the question.
     Group: Keep
     Asked as: choose, choice, pick, prefer, favourite, which is best, which is better, decide, ask my person, which do
         you like, vote, options, show him, blind test, versions, two versions, answer, feedback, approve, page,
@@ -193,11 +193,11 @@ def _new(S):
     root = S.folder / 'offers'
     root.mkdir(exist_ok=True)
     n = 1 + max((int(d.name) for d in root.iterdir() if d.name.isdigit()), default=0)
-    n = max(n, 1 + S.state.get('asked', 0))             # no number twice: an old page may still be answered
+    n = max(n, 1 + ph.read(root / 'last.json', 0))      # no number twice: an old page may still be answered
     while True:
         try:
             (root / f'{n:04d}').mkdir()
-            S.remember(asked=n)
+            ph.write(root / 'last.json', n)
             return root / f'{n:04d}'
         except FileExistsError:
             n += 1

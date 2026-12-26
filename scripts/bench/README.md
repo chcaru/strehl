@@ -14,9 +14,9 @@ place. Nobody deletes windows.
 makes one file that a telephone opens; `asks(S)[-1].read(text)` takes what comes back through the chat.
 Before a long capture: `peek`, and `ask`. They need numpy, opencv-python, tifffile and psutil in Python;
 `compose` needs fontTools and Pillow as well.
-On a PC with a queue for heavy jobs, `BENCH_LOCKS` names its folder: `python scripts/bench queue`.
 `BENCH_SHELF` names a folder that exists, for tools of your own: what an earlier session `put` there,
-`shelf` finds. The rest of this page is about windows.
+`shelf` finds. On a PC with a queue for heavy jobs, `BENCH_LOCKS` names its folder:
+`python scripts/bench queue`. The rest of this page is about windows.
 
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own

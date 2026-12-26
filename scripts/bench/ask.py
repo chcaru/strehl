@@ -13,8 +13,10 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
 
     When: The shots cannot settle it. Is the white fluff its own, or dirt? Can the claw be shot again?
     Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE with the request; delete the folder, and the
-        request is gone. out= writes one page more, never over a file. Nothing is sent to anybody. It never asks for
-        permission: it is the question. It moves no camera, lamp, plug or stage: a hand does that, or nobody.
+        request is gone. The file last.json beside it is written anew: it holds the number of the last question, and
+        while it stands no number is given out twice. out= writes one page more, never over a file. Nothing is sent to
+        anybody. It never asks for permission: it is the question. It moves no camera, lamp, plug or stage: a hand does
+        that, or nobody.
     Group: The stage
     Asked as: shoot again, reshoot, retake, new shot, another light, crossed pass, white card, brush, request, question, question
         of fact, take off the pin, unpin, put away, still missing, mend on the stage, is it dirt

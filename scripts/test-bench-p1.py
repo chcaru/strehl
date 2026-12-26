@@ -868,6 +868,24 @@ class KeptPicture(unittest.TestCase):
         kept.S = mock.Mock(turn=1, size=(100, 80))
         kept._stands()
 
+    def test_the_settings_of_a_picture_that_code_made(self):
+        develop, layers = sys.modules['bench.develop'], [{'id': 3, 'marks': ['lifted'], 'curve': 'before'}]
+        with tempfile.TemporaryDirectory(dir=STORE.name) as t:
+            whole = Path(t, 'pictures', 'k', 'whole.tiff')
+            whole.parent.mkdir(parents=True)
+            develop._tiff(whole, np.full((30, 40, 3), 900, np.uint16), None)
+            for some in ({}, {'layers': layers}):
+                S = mock.Mock(folder=Path(t), size=(40, 30), turn=0, spec=['folder', 'size', 'turn', 'state', 'name', 'frame'])
+                S.state = {'pictures': {'lacquer': {'code': True, 'key': 'k', 'said': 'own code', 'settings': {'version': 1} | some}}}
+                kept = develop.named(S, 'lacquer')
+                self.assertEqual(kept.settings, {'version': 1} | some)
+                if some:
+                    with self.assertRaisesRegex(ValueError, 'the layers are in the pixels of lacquer'):
+                        develop.develop(S, version='lacquer', layers=False)
+                else:
+                    self.assertIsInstance(develop.develop(S, version='lacquer', layers=False), develop.Kept)
+                del kept                            # its file is open while it lives
+
 
 class Turns(unittest.TestCase):
     """The PC's queue: a program that was killed must not stop everybody, and no living one may lose its turn."""

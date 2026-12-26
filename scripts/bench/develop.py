@@ -60,8 +60,10 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
             'as shot'. A file is taken whole, in place of its person's.
         name (a word): keeps the picture under it, for look, offer and the next session.
         out (a new file): .tiff and .png with 16 bits, .jpg with 8, .avif with 10. Cut by S.frame.
-        layers (True or False): False leaves out the layers that a photograph's history has.
-        version (a kept name): that picture, instead of settings; with out= its file, also of one that a function made.
+        layers (True or False): False leaves out the layers that a photograph's history has. A kept picture that a
+            function made has them in its pixels: with False it is refused.
+        version (a kept name): that picture, instead of settings; with out= its file. Of one that a function made only the
+            pixels were kept: its .settings are those that its light went through, and are not used again.
             'plain' is the one without any change of yours, and 'theirs' the file of its person, if stacks.json names one.
         like (a photograph): whose settings a function goes through. Without it the one opened last.
         size (pixels): the long edge of the file. Without it full size; larger than that it never gets.
@@ -117,6 +119,9 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
                                                 strength=strength))
     else:
         raise TypeError(f'develop takes a photograph, one of its pictures or a function, not {type(S).__name__}')
+    if not layers and isinstance(picture, Kept) and picture.settings.get('layers'):
+        raise ValueError(f'the layers are in the pixels of {picture.name}, and of a picture that a function made only those were kept: '
+                         'give its function once more, develop(function, settings, layers=False)')
     if not layers and picture.kind != 'the file as it is' and picture.settings.get('layers'):
         picture = Picture(picture.S, {k: v for k, v in picture.settings.items() if k != 'layers'} | {'version': 1},
                           picture.code, full=True)
@@ -144,6 +149,7 @@ def named(S, name):
                 raise LookupError(f'the picture {name!r} came from code that is not running now, and its pixels are gone')
             p = Kept(whole, S, name=name, whole=True)
             p.said, p.folder, p.turned = note['said'], whole.parent, note.get('turn', S.turn)
+            p.settings = note['settings']           # those that its light went through; they are in its pixels already
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
                 p.kind = 'not true'
             return p
