@@ -1,0 +1,177 @@
+# The calls that agents had to write by hand
+
+Lane `tb-gaps`. Agents used the bench in earnest and wrote by hand what a call should have given. The
+wishes stand in [the record of the lost drawing](../../quality-fixes-2026-12-18/qf-lostdrawing.md),
+in [its review](../../quality-fixes-2026-12-18/reviews/qf-lostdrawing.md) and in the record of the
+practice squad. Labels: MEASURED, VERIFIED (read in the code), DERIVED, ARGUED, UNVERIFIED. What is
+measured here was run by its author, unless the section on the reader says otherwise. Python only: no
+code of the engine was changed.
+
+## What is built
+
+| Wish | Call | In one line |
+| --- | --- | --- |
+| A fold of a chosen range of planes | `fold(w, planes=range(90, 116))` | The engine folds a copy that holds these planes alone; the answer names them |
+| Where the drawing went | `drawing(w, a)` | A map and counts of cells whose drawing the merge lost, and of cells at the least of all planes |
+| The price of an arm | `price(w, a, b)` | Ground, new light, light gone, dark, glints, rims and drawing, each apart, with the worst places |
+| Rows for a telephone | `sheet(file, columns, rows)` | Titled rows of true pixels, one display across a row, 1,224 px wide; its foot names every source |
+| Several questions before a master exists | `questions(file, [...])` | One page with choices, pictures and room for own words; the answers are kept beside it |
+| Many planes beside the merge | `sheet` with planes as columns | On its page as one line to type |
+| A function's numbers kept with its picture | `develop` | `.said` names the numbers; a kept picture has its text beside it, `.text` |
+| The light for `white=` of `pure` | `develop(S, settings).white()` | A stair of grey is developed, and the least light that comes out white is read off |
+| `t.used` counts light over white | `did` in `shelf.py` | Decided below |
+| What two rules refuse | the page of `fold` | Read in the code of the engine |
+| The coverage warning; `camera=` for older windows | the page of `window`; `fold(..., camera=)` | |
+
+**Is it a bug that `t.used` counts light over white?** No, and the sentence misled all the same. A
+darker exposure shows that light, so it did move. But a plain picture is white there before and after,
+and "4.5 % moved" sounds like something to see. The count stays, and the part of it whose three
+colours lie over the sensor's white before and after is now told apart.
+
+**Two faults of the bench that came up on the way.** Both have a test that failed before.
+
+- From the processor `fold` always asked the engine for the winner, and the engine refuses that beside
+  `STREHL_PYRAMID_PITS=two-reads`, a rule that only the processor has. So no `fold` could run it.
+- A function of an agent with a generator or a function inside gave a `TypeError` in `look` and
+  `develop`.
+
+## The figures beside the record's
+
+MEASURED on the three kept windows of four-shot stacks, on the folds that the lane of the lost
+drawing had kept; cells of 40 px, those 500 px or more inside the cut. The grids of the two lie 3 px
+apart, so the cells are nearly the same ones.
+
+| Drawing lost, of the cells that count | The review | `drawing` |
+| --- | --- | --- |
+| dragonfly, today | 8.5 % of 2,722 | 8.7 % of 2,739 |
+| dragonfly, haze rule; two reads | 2.5 %; 1.3 % | 2.9 %; 1.5 % |
+| dragonfly, of the lost at the least of all planes | 83 % | 80 % |
+| green scarab, today | 41.5 % of 342 | 42.7 % of 344 |
+| green scarab, of the lost at the least | 5 % | 5 % |
+| beetle, today | 13.3 % of 1,554 | 13.9 % of 1,566 |
+
+| The wing at the dragonfly's 2960, 3570 | The review: kept, light, at the least | `drawing(w, a).at(2960, 3570)` |
+| --- | --- | --- |
+| all 151 planes | 0.10, 190 DN, 100 % | 0.13, 190 DN, 100 % |
+| planes 90 to 115 | 0.97, 211 DN, 28 % | 0.96, 211 DN, 28 % |
+| haze rule | 0.73, 215 DN, 40 % | 0.72, 215 DN, 40 % |
+| two reads | 0.90, 260 DN, 0 % | 0.89, 260 DN, 0 % |
+| all planes, no last clamp | 0.96, -1,889 DN, 100 % | 0.94, -1,889 DN, 100 % |
+
+| Two reads against today, cells | The review: light new, gone; dark new, gone | `price` |
+| --- | --- | --- |
+| dragonfly | 18, 33; 1, 202 | 20, 31; 1, 203 |
+| beetle | 8, 35; 0, 110 | 8, 37; 0, 105 |
+| green scarab | 0, 5; 2, 75 | 1, 7; 2, 83 |
+
+**The two controls on the dragonfly.** Grain of the camera's own strength added to today's merge: 0 of
+238 lost cells came back. Plane 150 alone, far from all that is sharp there: 0 of 238.
+
+**A first form failed on the green scarab** and is worth knowing. It weighed each pixel by the noise
+that the engine reckons with. Past the clip that is the noise of the short shots, some 40 times
+more, so a torn glint weighed nothing: 20 cells were lost where the review has 142. It passed every
+made test and the dragonfly. Now each pixel weighs by the root of the light there, as in the review,
+and the engine's noise only decides whether there is drawing at all. A made glint with such noise is
+in the tests.
+
+**A row of the review's picture for a telephone, made again with `sheet`** from three calls of `finish`.
+MEASURED: under "today" and "the cure" not one of the 100 x 100 pixels differs from
+[the review's picture](../../quality-fixes-2026-12-18/reviews/qf-lostdrawing/dragonfly-for-the-owner.png).
+The single shot differs by up to 24 of 255, for the review took plane 103 and this one plane 102.
+Only the first row is shown here, without its foot.
+
+![The wing in one shot, today and with the cure, as developed and 2 stops brighter](sheet-redone.png)
+
+`price` with the photograph and those finished places ran on the same pair: 238 cells lost before, 149
+of them back, none newly lost; 17.6 % of the place changed by over 2 of 255 after Develop, 29.3 % at 2
+stops brighter. The dragonfly has no black ground, so what `price` says of a ground after Develop is
+tested on made light only.
+
+**Many planes beside the merge, in one line**, before the finish: planes 90, 96, 102 and 108, today's
+merge, and two reads.
+
+![Four planes, the merge and the cure side by side](planes-beside-the-merge.jpg)
+
+**The map of `price`** for two reads against today, at a quarter of its size: blue is false light and
+false dark that went, green new light, red new dark.
+
+![The dragonfly's wing in grey with coloured cells](price-dragonfly.jpg)
+
+**Which program made what.** The folds were made by the program that filled the windows, or by one a
+little newer; the finish, Develop and the made beetle's examples ran with the program of main at
+3b8b01912. On a window that another build filled that is a look, no comparison of builds.
+
+## What each cannot do
+
+It stands on each page under "Cannot". The four that matter most:
+
+- `drawing` calls the rim of a disc of light that grows by 1 to 2 px a plane "drawing". MEASURED on
+  made discs: 23 of 32 such cells pass at 2 px a plane, 0 of 16 at 0.3.
+- In a cell with a glint the glint weighs most. A cell can be lost for its glint while the hair beside
+  it is whole.
+- Neither call can compare merges whose planes were laid otherwise: a shift of one pixel reads as loss.
+- `price` says nothing of a cell where no plane is sharp but that its light changed. It looks for rims
+  round glints, not along other hard edges.
+
+## What the reader found
+
+A fresh reader, who had written none of it, read every page against the code, tried to fool each call
+and redid figures of the record. Eighteen findings, the gravest first; "mended" means with a test that
+failed before, where a test can say it.
+
+| What it found | What was done |
+| --- | --- |
+| "1: yes", and on the next line "but only the left side", was kept as a plain yes; "3:30 works" was an answer to question 3 | Mended. A line without a number belongs to the answer above it, and `read` prints what it took |
+| Light that is no number passed as sound, and even as a cure | Mended: `drawing` and `price` refuse it and name the place |
+| A veil that stood there before and grew was not told | Mended: `.more_light`, `.more_dark` and a line of their own |
+| "Most drawing at the least is not lost" on the page of `drawing` is false on all three subjects | Struck out |
+| Under two reads `.written_by`, `.moved` and `.clamped_to` were promised, and always failed | Mended: refused with the reason; the page says so |
+| The page of `fold` was wrong on what the two rules bind; a clamp at each size beside the haze rule made the engine panic | Page written anew; that pair is refused before the engine starts |
+| `sheet` refused a photograph as a column, which its page offers, and its refusal sent one the wrong way | Mended |
+| A sheet leaves the house and had none of the doors of the other pages | Mended: a path, a day or an address in its words is refused; the names of a file and of a master's folder are kept off its foot |
+| "The same place in the same light" was asserted of developed pictures and never checked | Frames of unequal size are refused; the foot says that exposures were not checked |
+| `.least` counts light under the least plane too | Said on the page |
+| After a shift of one pixel `drawing` and `price` tell of losses everywhere | Said under "Cannot" of both |
+| `price` says nothing of grain, which is what fewer planes cost | Said under "Cannot", with the calls that do |
+| Searches that missed: "picture for whatsapp", "exclude the back planes", "which light is white" and others | Words added; six of them are now in the test |
+| `questions`: a bare string became four questions; a fourth part was dropped; a tapped choice could not be taken back | Mended |
+| `sheet`: two rows of one title, too many columns, letters without a shape, a word that ran off | Each is refused with the reason |
+| `.white()` is not there on a finished file or on a kept picture of a function | Said on the page |
+| Seven of 18 breaks put into a copy of the code passed the tests unseen | A test for each; all seven are now caught, and four breaks of the new code too |
+
+**Its verdict:** the four calls and `fold(planes=)` measure what they claim and may stay, once the
+findings are mended. It read the state before the mends and did not read them: they are checked by
+their author's tests alone. It did not check `price` with a photograph, `.white()` on a real one, the
+examples through the engine, or the figures of memory and time.
+
+Not mended, only said: the page of questions does not know the bare name of a folder, for no
+photograph is given to it.
+
+**The wing, redone by the reader** with the record and the pages in hand:
+
+| Merge | The record | The reader |
+| --- | --- | --- |
+| all planes | kept 0.10, 190 DN, 100 % at the least | 0.13, 190 DN, 100 % |
+| planes 90 to 115, folded anew | 0.97, 211 DN, 28 % | 0.96, 211 DN, 28 % |
+| haze rule; two reads; no last clamp | 0.73; 0.90; 0.96 | 0.72; 0.89; 0.94 |
+
+Held against plane 102, as the record did it, the last four read 0.97, 0.73, 0.90 and 0.95. The fold was
+made with the program of main on a window that an older one filled, so it is a look; it equals the
+older program's fold to the bit.
+
+## What is not built, and why
+
+- **The winner of a fold with two reads.** The engine tells of the first read only.
+- **`finish(w, light=...)` still says `.merge` None.** `price` then asks for the two merges and takes
+  the finished places as `finished=`.
+- **`price` does not judge a rim along an edge that is no glint.** The lane that looked at that had a
+  measure of its own, for one kind of edge.
+
+## Run it again
+
+```
+python scripts/test-bench-gaps.py                # 55 tests; without BENCH_PROGRAM two are skipped
+python scripts/test-help.py Pages                # every page against the code, and the searches
+```
+
+With `BENCH_PROGRAM` the skipped ones fold and develop a made beetle.
