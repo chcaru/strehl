@@ -346,6 +346,34 @@ class Undo(Hands):
         quiet(c.undo, by='its person', step=1)
         self.assertEqual(self.told(c)[0]['mine'].text, 'a word')
 
+    def test_the_calls_for_a_picture_take_a_page(self):
+        c, folder = self.code(), Path(HOME.name)
+        sheet = quiet(bench.look, c)[0]
+        self.assertTrue(sheet.files[0].is_file())
+        file = quiet(bench.develop, c, out=folder / f'{self.name}.svg')[0]
+        self.assertIn('<svg', file.read_text('utf-8')[:300])
+        with self.assertRaisesRegex(TypeError, 'develop.c, out=.'):
+            bench.develop(c)
+
+    def test_a_drawing_that_is_no_plate(self):
+        """The pen alone: no picture, no pointer. A hand takes a line, recolours a ring and writes a word; the code runs again."""
+        def code():
+            with self.page() as c:
+                c.pane('sky', lambda g: [g.area([(10 * i, 20), (10 * i + 4, 20), (10 * i + 2, 25)], 'blue', 1, name=f'star {i}') for i in range(1, 6)])
+                c.pane('lines', lambda g: [g.line([(10 * i, 30), (10 * i + 8, 60)], name=f'line {i}') for i in range(1, 6)])
+            return c
+        c = code()
+        first = c.picture(100)
+        c.hand('lines', mark='line 3', off=True, by='its person')
+        c.hand('sky', mark='star 2', colour='amber', by='its person')
+        c.hand('swan', new=True, text='The Swan', box=(50, 80), by='its person')
+        hers = c.picture(100)
+        self.assertFalse(np.array_equal(first, hers))
+        self.assertTrue(np.array_equal(code().picture(100), hers))
+        for _ in range(3):
+            quiet(c.undo, by='its person')
+        self.assertTrue(np.array_equal(c.picture(100), first))
+
     def test_words_under_a_picture_are_said(self):
         c = self.page()
         c.pane('w', 'suture', box=(20, 20))

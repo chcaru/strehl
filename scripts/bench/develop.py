@@ -97,6 +97,10 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         if settings is not None:
             raise TypeError('develop takes settings or version=, not both')
         picture = named(S, version)
+    elif getattr(S, '_called', '') == 'composition':
+        if not out or any(v is not None and v is not False for v in (settings, name, like, size, quality, frame, after, inside)) or hdr:
+            raise TypeError('a page is written by develop(c, out=), as c.write(out) does it, which also takes dpi= and outlines=')
+        return S.write(out)
     elif isinstance(S, (Picture, Finished)):
         picture = S
     elif isinstance(S, ph.Stack):

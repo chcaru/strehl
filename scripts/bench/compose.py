@@ -76,6 +76,7 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         .read(text), .undo(by=...), .said, .at(pane, x, y), .where(mm, mm). help(c) says what each is. c alone
         prints what is on it, what a hand changed, and what to look at: a pointer that ends where the picture
         is black, words on words, type under 6 points.
+        look(c) shows the page, and develop(c, out=) writes it as .write does.
         .by_hand writes one .html: its person drags, retypes and takes away with a mouse or a finger, and .read
         lays in the lines that they copy there.
         A place on a pane that hangs on the photograph is the master's x, y. A word's source is 'seen' (you read it

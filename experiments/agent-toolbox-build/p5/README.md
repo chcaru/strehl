@@ -60,6 +60,20 @@ cases end is in no record, so the plate does not say it. Black skin at an edge c
 black ground: under the body the line was closed over gaps of up to 1,200 pixels, and it ends short of
 the outline.
 
+## A drawing that is neither plate nor separation
+
+![The pits of the black jewel beetle's shield, drawn as stars](pit-atlas.jpg)
+
+*Drawn with the pen alone by [`pit-atlas.py`](pit-atlas.py): 126 pits of the pronotum as a chart of the
+sky. No picture lies on the page. Place, width and hue of each star come from the chosen picture; the
+lines follow a rule.*
+
+A hand took one line away, gave the edge another colour and wrote a name. The code ran again and all
+three stood; three times `c.undo`, and the page was the first one again, dot for dot (MEASURED by the
+author). The pits were found by a rule and looked at once, laid over the picture: nearly all of the 126
+sit on a pit, a few on two that touch or on a glossy bit of the edge, and some small ones are missed.
+On another beetle with pits the rule needs its own thresholds and its own outline.
+
 ## What a pane is
 
 A pane's kind follows from what is laid on it, and from nothing else. In slice 1 the call looked at
@@ -209,5 +223,5 @@ size happens to fit, for every uncropped picture of a camera has the same size.
 
 ## Not here
 
-`S.steps()` on a page and the view from the side (P6); time lines, films and pages that answer (P7);
+`offer(c)`: two versions of a page before a person. `offer` takes versions of the photograph in one frame. `S.steps()` on a page and the view from the side (P6); time lines, films and pages that answer (P7);
 the same by hand inside the desktop, which needs Rust.
