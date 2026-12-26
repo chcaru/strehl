@@ -419,4 +419,9 @@ With the switches unset, or at `long`, the program writes the bytes of the one b
 
 ## Round 4: the veils
 
-Two new values of `STREHL_PYRAMID_ONE_EXPOSURE`, `bounded` and `room`. `bounded` cures the nine veils, the purple patch at 2392,4741 and the beetle's haze at 5062,3605. It misses four of the lines fixed before it (V, V2, L, G), so it is no default. The record is [qf-joinblack/round4/README.md](qf-joinblack/round4/README.md).
+One new value of `STREHL_PYRAMID_ONE_EXPOSURE`, `untied`: this rule with room at the top of the weight
+scale, so that strong planes do not tie. It cures the nine veils of the dragonfly, leaves the scarab and
+the beetle as `on` has them, and changes a stack without a shorter exposure a little. Two other values,
+`bounded` and `room`, were built, measured and taken out again: `bounded` cured a purple patch too, and
+was worse than `on` at new places. No default. The record is
+[qf-joinblack/round4/README.md](qf-joinblack/round4/README.md).
