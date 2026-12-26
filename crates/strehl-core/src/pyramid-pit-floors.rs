@@ -426,6 +426,8 @@ pub struct PitRead {
     chosen: Vec<Option<Vec<f32>>>,
     /// The greatest evidence at the levels [`KEYS`].
     most: Vec<Vec<f32>>,
+    /// The same at level 1, where the haze rule acts there too; else empty.
+    most_at_1: Vec<f32>,
     /// Today's green, clamped, by size from level 0 on (0 is empty).
     now: Vec<Vec<f32>>,
     /// The same, brought from the next size to the levels that excuse.
@@ -484,10 +486,15 @@ impl PitRead {
     /// Why a merge cannot be followed by the second read, or `None`.
     #[must_use]
     pub fn refusal(cfg: MergeConfig, planes: usize, lifted: bool) -> Option<&'static str> {
-        if cfg.relative_evidence != Some(RelativeEvidence::with_floor()) {
+        // The rule may act from level 1 or 2 on: the keys ask for levels 2 to 4.
+        let from_2 = |on| RelativeEvidence {
+            finest: *KEYS.start(),
+            ..on
+        };
+        if cfg.relative_evidence.map(from_2) != Some(RelativeEvidence::with_floor()) {
             return Some(
                 "it stands on the haze rule: set STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast \
-                 beside it, with that rule's own contrasts and finest size",
+                 beside it, with that rule's own contrasts",
             );
         }
         if let Some(why) = BandMerge::relative_evidence_refusal(cfg, planes, cfg.bands) {
@@ -563,6 +570,10 @@ impl PitRead {
         let kept = relative.expect("the rule keeps its slots");
         let rule = kept.on;
         let mut greatest = kept.into_greatest();
+        let most_at_1 = match rule.finest {
+            1 => std::mem::take(&mut greatest[0]),
+            _ => Vec::new(),
+        };
         let times = noise.seen.par_iter().map(|e| [e[1], e[3]]).collect();
         let noise = noise.noise;
         let zeros = |k: usize| vec![0.0f32; sizes[k].pixels()];
@@ -580,6 +591,7 @@ impl PitRead {
             most: KEYS
                 .map(|k| std::mem::take(&mut greatest[k - rule.finest]))
                 .collect(),
+            most_at_1,
             now: Vec::new(),
             now_above: Vec::new(),
             noise,
@@ -619,6 +631,7 @@ impl PitRead {
             + of(&self.lo)
             + of(&self.hi)
             + of(&self.most)
+            + self.most_at_1.len()
             + of(&self.now)
             + of(&self.now_above)
             + of(&self.best)
@@ -764,7 +777,7 @@ impl PitRead {
                 None,
             );
             let weight = &ws.weight[..px];
-            if !KEYS.contains(&k) {
+            if k < self.rule.finest {
                 let out = self.weight[k].par_iter_mut().zip(weight);
                 out.for_each(|(o, w)| *o = f64::from(*w));
                 continue;
@@ -776,7 +789,10 @@ impl PitRead {
                 unit_min: noise_unit_min(),
             };
             let evidence = ws.chain.at(size);
-            let most = &self.most[k - KEYS.start()];
+            let most = match k.checked_sub(*KEYS.start()) {
+                Some(i) => &self.most[i],
+                None => &self.most_at_1,
+            };
             let mut held = vec![0.0f32; px];
             put(&mut held, |j| own.held_against(self.contrast, evidence, j));
             if k < FINE {
@@ -792,10 +808,12 @@ impl PitRead {
                         *o = f64::from(weight[j]) * f64::from(share);
                     });
             }
-            held.par_iter_mut()
-                .zip(most)
-                .for_each(|(held, most)| *held /= most);
-            keyed.push(held);
+            if KEYS.contains(&k) {
+                held.par_iter_mut()
+                    .zip(most)
+                    .for_each(|(held, most)| *held /= most);
+                keyed.push(held);
+            }
             if k < *KEYS.end() {
                 ws.chain.step(k, &self.sizes, &mut ws.smooth_scratch);
             }
