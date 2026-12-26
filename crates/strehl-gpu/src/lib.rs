@@ -2659,7 +2659,7 @@ impl GpuFold {
                         sc.levels,
                         strehl_core::pyramid::noise_unit_min(),
                         parted.map_or(0.0, |rule| rule.times()),
-                        0.0,
+                        sc.reference,
                     ],
                     ..Default::default()
                 },

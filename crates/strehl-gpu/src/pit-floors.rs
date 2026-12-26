@@ -457,7 +457,7 @@ impl GpuFold {
                         a: [l.sq, l.var_lv[k], l.luma_lv[k], l.ev_a],
                         b: [l.ev_b, l.weight, n(k) as u32, u32::from(k == 0)],
                         f: [sc.beta, sc.gate, sc.p, sc.ratio],
-                        g: [sc.levels, noise_unit_min(), 0.0, 0.0],
+                        g: [sc.levels, noise_unit_min(), 0.0, sc.reference],
                         ..Default::default()
                     },
                     n(k),

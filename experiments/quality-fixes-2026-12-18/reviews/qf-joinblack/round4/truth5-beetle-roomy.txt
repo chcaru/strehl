@@ -1,0 +1,5 @@
+4578,5054   351 px plane 109 side 97 | off the sharp plane: today 23, rule 23, roomy 43 | lighter: -17 -16 +27 | ADDED by roomy
+4598,5046    66 px plane 109 side 105 | off the sharp plane: today 60, rule 60, roomy 9 | lighter: -47 -45 -6 |
+beetle 28 patches; made veils found as added: 10 of 10
+   rule {'alike': 14, 'nearer': 12, 'farther': 2}
+   roomy {'alike': 12, 'farther': 3, 'ADDED': 1, 'ADDED px': 351, 'nearer': 13}

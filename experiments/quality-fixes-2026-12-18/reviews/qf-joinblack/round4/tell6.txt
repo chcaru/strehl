@@ -1,0 +1,60 @@
+  1 scarab    4177,4551 today against 4 layer 0 | best rule, no layer & roomy, no layer   worst bounded, no layer                  | C has a wider yellow glow right of the central highlight
+  2 scarab    3894,5209 again           layer 0 | best rule, no layer & roomy, no layer   worst bounded, no layer                  | C: lower right side of the yellow band is dim green haze, band eaten
+  3 scarab    4439,4517 today against 4 layer 0 | best roomy, no layer                    worst rule, no layer & bounded, no layer | A has the least yellow veil below right of the highlight; small difference
+  4 dragonfly 3135,5312 3 against 4     layer 1 | best roomy                              worst bounded                            | B's pale patch at centre is fullest; C has greenish light in the gap above
+  5 dragonfly 2306,5140 3 against 4     layer 0 | best roomy, no layer                    worst bounded, no layer                  | B has more lilac haze among the hairs and right rim; C is cleanest
+  6 scarab    4259,5353 3 against 4     layer 0 | best bounded, no layer                  worst -                                  | Nearly alike; A has slightly less glow above and right of the ball
+  7 scarab    4360,4346 today against 4 layer 0 | best rule, no layer                     worst bounded, no layer                  | C has a striped yellow halo at the right end of the bar
+  8 dragonfly 2987,4973 3 against 4     layer 0 | best rule, no layer & roomy, no layer   worst bounded, no layer                  | B has a violet glow above the bright bar at centre
+  9 scarab    3894,5209 blurred         layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | C is blurred everywhere, small lights dim and lost | blurred C, said C
+ 10 dragonfly 2648,5247 today against 4 layer 1 | best bounded                            worst roomy                              | B has magenta glow above the red spot at right centre; A least
+ 11 dragonfly 2670,3044 today against 4 layer 0 | best roomy, no layer                    worst bounded, no layer                  | B has dark notches eaten at left edge; A has a small step top right
+ 12 dragonfly 2775,2928 3 against 4     layer 1 | best rule                               worst bounded                            | B's pink glint is fullest at left; C has jagged cyan patches at left edge
+ 13 beetle    4130,3829 3 against 4     layer 1 | best rule & roomy                       worst bounded                            | C's bright blob left of centre is smaller and eaten on its left
+ 14 scarab    4163,4366 today against 4 layer 0 | best rule, no layer                     worst bounded, no layer                  | B has more orange and green haze around the yellow bar's ends
+ 15 dragonfly 2654,2934 3 against 4     layer 1 | best roomy                              worst rule                               | C has a coloured ring in the dark at upper left and green patches below
+ 16 dragonfly 2904,5265 today against 4 layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | B has pink and green glow both sides of the white upright bar
+ 17 dragonfly 2113,4118 3 against 4     layer 1 | best alike                              worst -                                  | All three look alike
+ 18 beetle    4601,4588 3 against 4     layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | B is too dark with purple rim left of the diagonal; bright area eaten
+ 19 dragonfly 2784,3839 3 against 4     layer 0 | best rule, no layer & roomy, no layer   worst bounded, no layer                  | C: pink streak left of the oval eaten dark, white haze round the oval
+ 20 scarab    4177,4551 blurred         layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | C is blurred everywhere, highlight dim and soft | blurred C, said C
+ 21 beetle    4601,4588 again           layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | C is too dark with purple rim left of the diagonal; bright area eaten
+ 22 scarab    3894,5209 3 against 4     layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | C: lower right side of the yellow band is dim green haze, band eaten
+ 23 scarab    4526,4369 3 against 4     layer 1 | best roomy & rule                       worst bounded                            | B's middle yellow triangle is notched and hazy at its right; small difference
+ 24 scarab    4442,4885 3 against 4     layer 0 | best rule, no layer & roomy, no layer   worst bounded, no layer                  | C has a wide yellow-green halo right of the highlight
+ 25 beetle    4400,4091 today against 4 layer 0 | best alike                              worst -                                  | All three look alike
+ 26 dragonfly 2775,3502 blurred         layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | C is blurred everywhere, fine lines lost | blurred C, said C
+ 27 dragonfly 2775,3502 3 against 4     layer 0 | best alike                              worst -                                  | Practically alike; only tiny differences in the dark wedge at left
+ 28 dragonfly 2987,4973 again           layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | B has a violet glow above the bright bar at centre
+ 29 scarab    3963,4240 today against 4 layer 1 | best roomy                              worst bounded                            | B has the widest yellow-green glow right of the band; C is tightest
+ 30 dragonfly 3135,5312 blurred         layer 1 | best bounded & roomy                    worst rule                               | B is blurred everywhere, lines and hairs lost | blurred B, said B
+ 31 dragonfly 2827,3324 3 against 4     layer 0 | best rule, no layer & roomy, no layer   worst bounded, no layer                  | C has yellow-green smears below the red spot and a lilac haze upper right
+ 32 dragonfly 2818,3605 today against 4 layer 1 | best roomy                              worst rule                               | B has large cyan and brown patches in the dark right; C small pale patch
+ 33 scarab    4526,4369 again           layer 1 | best rule & roomy                       worst bounded                            | C's middle yellow triangle is notched and hazy at its right; small difference
+ 34 dragonfly 3024,2903 3 against 4     layer 1 | best rule & roomy                       worst bounded                            | B has slightly more magenta glow left of the pink leg; small difference
+ 35 dragonfly 2150,4633 blurred         layer 1 | best bounded & rule                     worst roomy                              | A is blurred everywhere, points and lines lost | blurred A, said A
+ 36 scarab    3897,5422 3 against 4     layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | B has more orange haze below the yellow glint; small difference
+ 37 scarab    4629,4329 3 against 4     layer 0 | best roomy, no layer & rule, no layer   worst bounded, no layer                  | C has a wider yellow halo right of the band and dimmer patch at left edge
+ 38 scarab    3968,5546 3 against 4     layer 0 | best rule, no layer & roomy, no layer   worst bounded, no layer                  | A has a yellow veil over the white patch and larger glow round lower blob
+ 39 beetle    4400,4091 again           layer 0 | best alike                              worst -                                  | All three look alike
+ 40 dragonfly 2646,2822 3 against 4     layer 0 | best roomy, no layer & bounded, no layer worst rule, no layer                     | B has greenish fringe and haze at the lower left corner of the blue
+ 41 dragonfly 2150,4633 3 against 4     layer 1 | best bounded                            worst roomy & rule                       | Lower left patch is whitish in B as in R; violet in A and C
+ 42 beetle    4311,3813 3 against 4     layer 1 | best bounded                            worst roomy & rule                       | A keeps the darker teal gap right of centre; B and C fill it
+round 4 against round 3      ALL        better 7, alike 4 (and 53 alike by the numbers), worse 21
+round 4 against round 3      beetle     better 1, alike 1 (and 17 alike by the numbers), worse 2
+round 4 against round 3      dragonfly  better 5, alike 2 (and 16 alike by the numbers), worse 9
+round 4 against round 3      no layer   better 2, alike 3 (and 22 alike by the numbers), worse 15
+round 4 against round 3      scarab     better 1, alike 1 (and 20 alike by the numbers), worse 10
+round 4 against round 3      with layer better 5, alike 1 (and 31 alike by the numbers), worse 6
+rule + room against round 3  ALL        better 8, alike 20 (and 53 alike by the numbers), worse 4
+rule + room against round 3  beetle     better 0, alike 4 (and 17 alike by the numbers), worse 0
+rule + room against round 3  dragonfly  better 6, alike 8 (and 16 alike by the numbers), worse 2
+rule + room against round 3  no layer   better 4, alike 14 (and 22 alike by the numbers), worse 2
+rule + room against round 3  scarab     better 2, alike 8 (and 20 alike by the numbers), worse 2
+rule + room against round 3  with layer better 4, alike 6 (and 31 alike by the numbers), worse 2
+rule + room against round 4  ALL        better 24, alike 4 (and 53 alike by the numbers), worse 4
+rule + room against round 4  beetle     better 2, alike 1 (and 17 alike by the numbers), worse 1
+rule + room against round 4  dragonfly  better 11, alike 3 (and 16 alike by the numbers), worse 2
+rule + room against round 4  no layer   better 16, alike 3 (and 22 alike by the numbers), worse 1
+rule + room against round 4  scarab     better 11, alike 0 (and 20 alike by the numbers), worse 1
+rule + room against round 4  with layer better 8, alike 1 (and 31 alike by the numbers), worse 3

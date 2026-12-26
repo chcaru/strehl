@@ -967,6 +967,7 @@ impl PitRead {
                     ratio: self.cfg.pooled_evidence_ratio,
                     levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
                     admission: self.cfg.admission,
+                    reference: SNR_REF,
                 },
                 sq,
                 variance,

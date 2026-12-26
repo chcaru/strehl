@@ -1,6 +1,7 @@
 //! The fold with one exposure's noise ([`OneExposure`]): off, the same bytes; on,
 //! a glint's core keeps the sharp plane's top and flat bright light is averaged.
 use super::*;
+use one_exposure::Form;
 
 const W: usize = 96;
 const H: usize = 80;
@@ -40,6 +41,18 @@ fn fold_rebuilt(
     short: impl Fn(usize, f32) -> bool,
     over: impl Fn(usize) -> f32,
 ) -> Vec<f32> {
+    let order: Vec<usize> = (0..planes).collect();
+    fold_ordered(&order, rule, light, short, over)
+}
+
+/// [`fold_rebuilt`], with the same planes folded in another order.
+fn fold_ordered(
+    order: &[usize],
+    rule: Option<OneExposure>,
+    light: impl Fn(usize, usize, usize) -> f32,
+    short: impl Fn(usize, f32) -> bool,
+    over: impl Fn(usize) -> f32,
+) -> Vec<f32> {
     let cfg = MergeConfig {
         one_exposure: rule,
         ..MergeConfig::default()
@@ -47,7 +60,8 @@ fn fold_rebuilt(
     let mut merge = BandMerge::new(W, H, 4, cfg);
     let mut ws = FrameWorkspace::new(merge.sizes(), 4);
     let mut seed = 77;
-    for q in 0..planes {
+    let mut made = Vec::new();
+    for q in 0..order.len() {
         let mut sites = vec![vec![0f32; W * H]; 4];
         let mut var = vec![0f32; W * H];
         for i in 0..W * H {
@@ -61,6 +75,10 @@ fn fold_rebuilt(
             // As the engine: the model at the light that was measured.
             var[i] = 0.5 * power(0.5 * (sites[1][i] + sites[2][i]));
         }
+        made.push((sites, var));
+    }
+    for &q in order {
+        let (sites, var) = &made[q];
         let refs: Vec<&[f32]> = sites.iter().map(Vec::as_slice).collect();
         let luma: Vec<f32> = sites[1]
             .iter()
@@ -68,7 +86,7 @@ fn fold_rebuilt(
             .map(|(a, b)| 0.5 * (a + b))
             .collect();
         ws.next_frame();
-        merge.add_frame_with_gain(&refs, &luma, &var, None, &mut ws);
+        merge.add_frame_with_gain(&refs, &luma, var, None, &mut ws);
     }
     let out = merge.finish(&mut Workspace::new(merge.sizes()));
     out[1]
@@ -86,7 +104,11 @@ fn glint(q: usize, x: usize, y: usize) -> f32 {
 }
 
 fn rule() -> Option<OneExposure> {
-    Some(OneExposure::of(&NOISE))
+    with(Form::On)
+}
+
+fn with(form: Form) -> Option<OneExposure> {
+    Some(OneExposure::of(&NOISE).with(form))
 }
 
 /// The sharp plane is clipped in its core and has the shorter exposure's noise; a
@@ -97,12 +119,15 @@ fn a_glint_s_core_comes_from_its_sharp_plane() {
     let at = 40 * W + 48;
     let sharp = glint(4, 48, 40);
     let top = |rule| fold(9, rule, glint, |_, l| l > CLIP)[at];
-    let (without, with) = (top(None), top(rule()));
+    let without = top(None);
     assert!(
         without < 0.7 * sharp,
         "without the rule {without} of {sharp}"
     );
-    assert!(with > 0.9 * sharp, "with the rule {with} of {sharp}");
+    for form in [Form::On, Form::Untied] {
+        let top = top(with(form));
+        assert!(top > 0.9 * sharp, "with the rule {form:?} {top} of {sharp}");
+    }
 }
 
 /// Bright light without detail is averaged, as without the rule: the extra noise
@@ -123,11 +148,14 @@ fn flat_bright_light_is_still_averaged() {
         }
         (s / n).sqrt()
     };
-    let (without, with) = (spread(None), spread(rule()));
-    assert!(
-        with < 1.1 * without,
-        "{with} DN with the rule, {without} without"
-    );
+    let without = spread(None);
+    for form in [Form::On, Form::Untied] {
+        let with = spread(with(form));
+        assert!(
+            with < 1.1 * without,
+            "{with} DN with the rule {form:?}, {without} without"
+        );
+    }
 }
 
 /// What the number [`one_exposure::TIMES`] is for: light without detail that every
@@ -137,10 +165,13 @@ fn flat_bright_light_is_still_averaged() {
 #[test]
 fn light_without_detail_is_a_mean_of_the_planes() {
     const PLANES: usize = 40;
-    for light in [60_000.0f32, 13_000.0, 100.0] {
+    for (light, form) in [60_000.0f32, 13_000.0, 100.0]
+        .into_iter()
+        .flat_map(|l| [(l, Form::On), (l, Form::Untied)])
+    {
         // The rim keeps the long exposure; a dark place beside a clip is filled too.
         let at = |_, x, _| if x < 30 { 300.0 } else { light };
-        let v = fold(PLANES, rule(), at, |_, l| l == light);
+        let v = fold(PLANES, with(form), at, |_, l| l == light);
         let one = (0.5 * K * K * (1.78 + 0.404 * light / K)).sqrt();
         let (mut s, mut n) = (0f64, 0f64);
         for y in 16..H - 16 {
@@ -153,7 +184,7 @@ fn light_without_detail_is_a_mean_of_the_planes() {
         let even = (PLANES as f64).sqrt().recip();
         assert!(
             spread < 1.5 * even,
-            "at {light} DN {spread:.2} of one plane's noise; an even mean has {even:.2}"
+            "at {light} DN {form:?} {spread:.2} of one plane's noise; an even mean has {even:.2}"
         );
     }
 }
@@ -199,11 +230,90 @@ fn a_blown_ground_does_not_put_the_rule_out() {
     assert_eq!(one.of_plane(|_| 60_000.0, &var), one);
 }
 
-/// A stack without a shorter exposure folds to the same bytes.
+/// A stack without a shorter exposure folds to the same bytes with `on`. With `untied`
+/// it does not: the room moves its weights too. The most that it changes stays under
+/// a third of one plane's noise.
 #[test]
-fn without_a_shorter_exposure_nothing_changes() {
+fn without_a_shorter_exposure_only_the_room_changes_a_little() {
     let of = |rule| fold(9, rule, |q, x, y| 0.05 * glint(q, x, y), |_, _| false);
-    assert_eq!(of(None), of(rule()));
+    let none = of(None);
+    assert_eq!(none, of(rule()));
+    let most = |a: &[f32], b: &[f32]| {
+        let noise = |v: f32| (0.5 * (1.78 + 0.404 * v.max(0.0))).sqrt();
+        a.iter()
+            .zip(b)
+            .map(|(&a, &b)| (a - b).abs() / noise(b))
+            .fold(0.0f32, f32::max)
+    };
+    let room = most(&of(with(Form::Untied)), &none);
+    assert!(room > 0.0 && room < 0.33, "{room} of one plane's noise");
+}
+
+/// The order of the planes changes no more with `untied` than rounding does.
+#[test]
+fn untied_the_order_of_the_planes_changes_nothing() {
+    const PLANES: usize = 12;
+    let of = |order: fn(usize) -> usize| {
+        let order: Vec<usize> = (0..PLANES).map(order).collect();
+        let rule = with(Form::Untied);
+        fold_ordered(&order, rule, glint, |_, l| l > CLIP, |_| 1.0)
+    };
+    let first = of(|q| q);
+    // Backwards, from the middle, and every fifth.
+    let orders: [fn(usize) -> usize; 3] =
+        [|q| PLANES - 1 - q, |q| (q + 6) % PLANES, |q| 5 * q % PLANES];
+    for order in orders {
+        for (a, b) in of(order).iter().zip(&first) {
+            assert!((a - b).abs() < 0.1, "{a} and {b} DN");
+        }
+    }
+}
+
+/// One place of one size: the evidence and the weight of a plane there, with what its
+/// finer sizes show, its detail's energy, its noise and what a shorter exposure adds.
+fn place(form: Form, k: usize, finer: f32, energy: f32, noise: f32, more: Option<f32>) -> [f32; 2] {
+    let one = OneExposure::of(&NOISE).with(form);
+    let (mut ev, mut w) = ([0f32], [0f32]);
+    let more = more.map(|more| [more]);
+    fused_pooled_level(
+        FusedLevel {
+            first: k == 0,
+            beta: 1.0,
+            gate: 2.0,
+            p: 8.0,
+            r_floor: 0.0,
+            ratio: 2.0,
+            levels: pooled_levels(2.0, k),
+            admission: AdmissionMode::HardFloor,
+            reference: SNR_REF * one.room(k),
+        },
+        &[energy],
+        &[noise],
+        more.as_ref().map(|more| &more[..]),
+        &[0.0],
+        &[finer],
+        &mut ev,
+        &mut w,
+        None,
+    );
+    [ev[0], w[0]]
+}
+
+/// Three real planes' evidence at a veil of the dragonfly, ten million and more: with
+/// the rule alone their weights are one and the same, and a blurred plane counts as
+/// much as the sharp one. That is the input that must fail. With room they differ as
+/// their evidence does, to the eighth power.
+#[test]
+fn strong_planes_do_not_tie_with_room() {
+    let weights =
+        |form, k| [1.0e7f32, 2.0e7, 2.7e7].map(|e| place(form, k, 0.0, 7.0 * e, 1.0, None)[1]);
+    let [a, b, c] = weights(Form::On, 2);
+    assert!(a == b && b == c, "{a} {b} {c}");
+    let [a, b, c] = weights(Form::Untied, 2);
+    assert!((b / a / 256.0 - 1.0).abs() < 0.01, "{a} {b}");
+    assert!((c / b / 1.35f32.powi(8) - 1.0).abs() < 0.01, "{b} {c}");
+    // The two finest sizes keep the reference that they had.
+    assert_eq!(weights(Form::Untied, 1), weights(Form::On, 1));
 }
 
 /// A plane rebuilt from shots that moved has more noise everywhere. That is its
@@ -235,7 +345,10 @@ fn a_rebuilt_plane_keeps_its_own_noise() {
 fn the_switch_is_off_unless_on_and_refuses_anything_else() {
     use std::env::VarError::NotPresent;
     let of = |v: &str| one_exposure::one_exposure_from(Ok(v.into()));
-    assert_eq!(one_exposure::one_exposure_from(Err(NotPresent)), Ok(false));
-    assert_eq!((of("off"), of(" on ")), (Ok(false), Ok(true)));
+    assert_eq!(one_exposure::one_exposure_from(Err(NotPresent)), Ok(None));
+    assert_eq!((of("off"), of(" on ")), (Ok(None), Ok(Some(Form::On))));
+    assert_eq!(of("untied"), Ok(Some(Form::Untied)));
+    // Two values of round 4 that went again.
+    assert!(of("bounded").is_err() && of("room").is_err());
     assert!(of("yes").is_err());
 }

@@ -1,0 +1,29 @@
+5064,5878   449 px plane 138 side 41 | off the sharp plane: today 47, rule, no layer 47, roomy, no layer 16 | lighter: -23 -23 -11 |
+3626,4230   382 px plane 135 side 42 | off the sharp plane: today 123, rule, no layer 123, roomy, no layer 29 | lighter: -84 -84 -22 |
+5114,5868   349 px plane 136 side 51 | off the sharp plane: today 70, rule, no layer 70, roomy, no layer 9 | lighter: -45 -45 -6 |
+3730,3958   313 px plane 143 side 42 | off the sharp plane: today 17, rule, no layer 17, roomy, no layer 39 | lighter: -11 -11 +17 |
+4346,3958   303 px plane 129 side 42 | off the sharp plane: today 9, rule, no layer 9, roomy, no layer 64 | lighter: +5 +5 +42 | ADDED by roomy, no layer
+3626,5578   193 px plane 146 side 42 | off the sharp plane: today 23, rule, no layer 23, roomy, no layer 79 | lighter: +12 +12 +55 | ADDED by roomy, no layer
+4208,3980   154 px plane 135 side 64 | off the sharp plane: today 57, rule, no layer 57, roomy, no layer 12 | lighter: -41 -41 +5 |
+3682,5404   133 px plane 146 side 98 | off the sharp plane: today 61, rule, no layer 61, roomy, no layer 10 | lighter: +41 +39 -8 |
+3674,5570   127 px plane 146 side 90 | off the sharp plane: today 62, rule, no layer 62, roomy, no layer 16 | lighter: +33 +33 -5 |
+4022,3960   115 px plane 139 side 44 | off the sharp plane: today 67, rule, no layer 67, roomy, no layer 17 | lighter: -55 -55 -6 |
+5092,5878   111 px plane 138 side 41 | off the sharp plane: today 63, rule, no layer 63, roomy, no layer 12 | lighter: -48 -48 -4 |
+3692,4966    74 px plane 147 side 108 | off the sharp plane: today 75, rule, no layer 70, roomy, no layer 11 | lighter: -58 -54 -5 |
+3668,5534    66 px plane 146 side 84 | off the sharp plane: today 53, rule, no layer 53, roomy, no layer 10 | lighter: +35 +35 -3 |
+3734,4022    66 px plane 144 side 106 | off the sharp plane: today 70, rule, no layer 61, roomy, no layer 22 | lighter: +43 +27 +2 |
+5102,5842    65 px plane 136 side 77 | off the sharp plane: today 64, rule, no layer 64, roomy, no layer 9 | lighter: -44 -44 -5 |
+3626,3972    59 px plane 144 side 42 | off the sharp plane: today 33, rule, no layer 33, roomy, no layer 13 | lighter: -10 -10 -5 |
+4144,3982    51 px plane 136 side 66 | off the sharp plane: today 46, rule, no layer 46, roomy, no layer 12 | lighter: +24 +24 -7 |
+3680,5544    50 px plane 146 side 96 | off the sharp plane: today 58, rule, no layer 58, roomy, no layer 19 | lighter: -42 -42 +1 |
+3664,5436    43 px plane 146 side 80 | off the sharp plane: today 75, rule, no layer 75, roomy, no layer 21 | lighter: +29 +29 +2 |
+3642,5234    42 px plane 148 side 58 | off the sharp plane: today 58, rule, no layer 58, roomy, no layer 14 | lighter: -51 -51 -4 |
+3750,5878    39 px plane 143 side 41 | off the sharp plane: today 58, rule, no layer 58, roomy, no layer 14 | lighter: -43 -43 -0 |
+4100,3958    36 px plane 136 side 42 | off the sharp plane: today 2, rule, no layer 2, roomy, no layer 38 | lighter: +1 +1 +22 |
+3626,4788    30 px plane 147 side 42 | off the sharp plane: today 100, rule, no layer 100, roomy, no layer 40 | lighter: -71 -71 -31 |
+3654,4754    30 px plane 148 side 70 | off the sharp plane: today 55, rule, no layer 55, roomy, no layer 16 | lighter: +36 +36 -6 |
+4198,3976    28 px plane 135 side 60 | off the sharp plane: today 40, rule, no layer 40, roomy, no layer 21 | lighter: +11 +11 -15 |
+4172,4014    25 px plane 137 side 98 | off the sharp plane: today 76, rule, no layer 76, roomy, no layer 15 | lighter: -48 -48 -1 |
+scarab 123 patches; made veils found as added: 10 of 10
+   rule, no layer {'nearer': 78, 'alike': 39, 'TAKEN': 27, 'TAKEN px': 2498, 'farther': 4}
+   roomy, no layer {'nearer': 100, 'alike': 13, 'TAKEN': 33, 'TAKEN px': 2963, 'farther': 8, 'ADDED': 2, 'ADDED px': 496}

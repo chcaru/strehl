@@ -5279,14 +5279,15 @@ REGISTRY: dict[str, Declared] = {
         verified="code",
         backend="pyramid",
         evidence=(
-            "strehl-core pyramid-one-exposure.rs one_exposure_from() (ONE_EXPOSURE_ENV): unset or `off` is false; `on` is "
-            "true; anything else is an error exit via pyramid::check_environment(). Asked by strehl window (window.rs "
+            "strehl-core pyramid-one-exposure.rs one_exposure_from() (ONE_EXPOSURE_ENV): unset or `off` is no form; `on` and "
+            "`untied` are theirs; anything else is an error exit via pyramid::check_environment(). Asked by strehl window (window.rs "
             "run_window()) and strehl stack (merge_cmd/one-exposure.rs preflight() and for_pass()); strehl session refuses "
             "it (session-cmd.rs), and so does a stack with STREHL_PYRAMID_PITS, a depth guide or temporal energy."
         ),
         note=(
             "An experiment (experiments/quality-fixes-2026-12-18/qf-joinblack.md, round 2): a plane's detail is held "
-            "against the long exposure's noise, and a shorter exposure's extra noise is taken off it 6 times over."
+            "against the long exposure's noise, and a shorter exposure's extra noise is taken off it 6 times over. "
+            "`untied` (round 4) is that rule with room at the top of the weight scale, so that strong planes do not tie."
         ),
     ),
     "STREHL_PYRAMID_PITS": Declared(
