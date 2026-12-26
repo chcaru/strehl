@@ -1,0 +1,36 @@
+answers = "A plate as in an old book: the animal large, its parts named at the sides, hairlines that never cross."
+also = ["labels", "names", "scientific plate", "poster", "engraving", "callout", "legend"]
+kind = "study"
+station = "picture"
+unsure = "It writes the names that it is given, and does not know whether they are right."
+licence = "MIT OR Apache-2.0"
+shows = "The whole animal on black with its names left and right, each on a hairline that ends on the part."
+leaves_as = "a still"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/compose.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "0.82 GB"
+
+[needs]
+files = ["master", "places"]
+helps = ["outline"]
+dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.49
+run = "48b9d7c3e209519f"
+text = "c2234ae15dcb1634fc986c6ccd705749"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 0.82
+run = "06fa6e6295e33d0a"
+text = "c2234ae15dcb1634fc986c6ccd705749"

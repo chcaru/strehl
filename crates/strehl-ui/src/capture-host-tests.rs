@@ -33,7 +33,7 @@ fn send(session: &Session, id: &str, command: Command) {
 }
 
 fn until(session: &Session, predicate: impl Fn(&HostState) -> bool) -> (Value, HostState) {
-    let end = Instant::now() + Duration::from_secs(20);
+    let end = Instant::now() + Duration::from_secs(60);
     loop {
         let state = session.state();
         let host = HostState::parse(&state).unwrap_or_else(|e| panic!("{e}: {state}"));

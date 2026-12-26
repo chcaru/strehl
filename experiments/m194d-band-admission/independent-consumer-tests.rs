@@ -329,16 +329,18 @@ fn digest(bytes: &[u8]) -> String {
 
 #[test]
 fn independent_candidate_layout_and_source_power() {
-    let dir = match std::env::var("STREHL_M194D_INDEPENDENT_OUTPUT") {
-        Ok(value) => PathBuf::from(value),
-        Err(_) => Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../experiments/m194d-band-admission/independent-work")
-            .join(format!(
-                "{}-{}",
+    // Without a harness: outside the repository, and gone when the test passes.
+    let harness = std::env::var("STREHL_M194D_INDEPENDENT_OUTPUT").ok();
+    let dir = harness.as_ref().map_or_else(
+        || {
+            std::env::temp_dir().join(format!(
+                "strehl-m194d-independent-{}-{}",
                 std::process::id(),
                 align_cmd::fullres_gather_enabled()
-            )),
-    };
+            ))
+        },
+        PathBuf::from,
+    );
     fs::create_dir_all(&dir).unwrap();
     let mode = AdmissionMode::FloorPedestalV1;
     let mut equalities = 0;
@@ -438,4 +440,7 @@ fn independent_candidate_layout_and_source_power() {
         "M194D_INDEPENDENT_CONSUMER_SUMMARY {}",
         serde_json::json!({"dir":dir,"layout_equalities":equalities,"observer_equalities":4,"live_controls":live,"tiffs":20,"stats_flags_used":false})
     );
+    if harness.is_none() {
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

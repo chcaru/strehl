@@ -1,0 +1,43 @@
+answers = "One animal as its own kind would see it: in the few hundred points of a compound eye."
+also = ["compound eye", "insect vision", "another beetle", "would see", "facets", "mosaic", "bee"]
+kind = "study"
+station = "picture"
+unsure = "It shows sharpness alone: the colours are a person's, and an insect sees ultraviolet."
+licence = "MIT OR Apache-2.0"
+shows = "The same animal nearer and nearer, each time in the hexagons that an eye of that sharpness has, beside what a person sees."
+leaves_as = "a still"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-form.md"
+author = "own agent"
+first = "black jewel beetle"
+
+[cost]
+memory = "0.82 GB"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+dark_ground = true
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 0.42
+run = "000621005ff9e9f1"
+text = "2fe006608809bca823a6c7abeb72e8c0"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 0.82
+run = "910f34a28d01b0b9"
+text = "2fe006608809bca823a6c7abeb72e8c0"
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.47
+run = "502dce75734652b3"
+text = "2fe006608809bca823a6c7abeb72e8c0"

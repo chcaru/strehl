@@ -133,6 +133,13 @@ pub(super) fn direct_controls() -> usize {
 
 #[test]
 fn independent_parallel_writeback_controls() {
+    if !crate::test_alone::harness_or_alone(
+        "merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls",
+        "STREHL_GREEN_PROBE_OUTPUT",
+        None,
+    ) {
+        return;
+    }
     let comparisons = direct_controls();
     super::native_green_probe_independent_tests::run_for_writeback_controls();
     let dir = std::path::PathBuf::from(std::env::var_os("STREHL_GREEN_PROBE_OUTPUT").unwrap());

@@ -6,7 +6,7 @@ Tools that were made for one animal and may serve another. **Made from the cards
 `use(name)` to load one, `use(name, mine=True)` for a copy to change, `put(it, 'one sentence')` for what the next
 animal may need. Without Strehl search `index.txt`, which also holds each switch of the engine that changes pixels.
 What is *loose* runs, once somebody has read that text of it (`read.txt`). Of the others the code can be read:
-`use(name).text`.
+`use(name).text`. Whole finished things, each with its program, are the studies: `studies()`, in `studies/`.
 
 **Loose: for a picture**
 

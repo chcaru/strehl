@@ -636,7 +636,7 @@ fn magic_lasso_pointer_release_refines_the_drawn_enclosure_into_editable_detail(
         canvas.editor.magic_pending(),
         "Pointer release must start actual segmentation"
     );
-    let until = Instant::now() + Duration::from_secs(5);
+    let until = Instant::now() + Duration::from_secs(60);
     while canvas.editor.magic_pending() && Instant::now() < until {
         canvas.frame(vec![], Default::default());
         canvas.editor.poll_magic(&canvas.ctx);

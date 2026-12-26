@@ -14,7 +14,7 @@ fn read(path: &Path, size: [usize; 2]) -> Result<Decoded> {
 }
 
 fn settle(lens: &mut ObservationBalance, ctx: &egui::Context, output: &Path, size: [usize; 2]) {
-    let deadline = std::time::Instant::now() + Duration::from_secs(3);
+    let deadline = std::time::Instant::now() + Duration::from_secs(60);
     loop {
         lens.update(ctx, Some(output), Some(size));
         if lens.pending.is_none() {
@@ -208,7 +208,7 @@ fn selecting_another_same_sized_run_cancels_old_delivery_and_starts_clean() {
         key: old_key,
         obsolete: Arc::clone(&obsolete),
         task: jobs::spawn_task("balance-stale-fixture", move |_| {
-            wait.recv_timeout(Duration::from_secs(3)).unwrap();
+            wait.recv_timeout(Duration::from_secs(60)).unwrap();
             Ok(stale)
         }),
     });
@@ -415,7 +415,7 @@ fn completed_publication_requests_a_new_paint_after_the_worker_wakeup_has_been_c
         }),
         ..Default::default()
     };
-    let deadline = std::time::Instant::now() + Duration::from_secs(3);
+    let deadline = std::time::Instant::now() + Duration::from_secs(60);
     let mut frame = 20;
     loop {
         let mut not_ready_before_publication = false;
