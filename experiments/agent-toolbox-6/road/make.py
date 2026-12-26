@@ -16,6 +16,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "4")
 import argparse, json, shutil, subprocess, sys
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
+from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 
 cv2.setNumThreads(4)
@@ -27,7 +28,11 @@ N = 3600  # directions in which a body is measured
 ON = 900  # units that an animal rolls on when it is out of the picture
 LIMIT = 5.8e6  # bytes of the film and of the small still
 INK = (205, 205, 205)
-EDGE = "PHOTOGRAPH CAPTURED, ROAD COMPUTED. LEGS LEFT OUT"
+WORDS = "PHOTOGRAPHS CAPTURED, ROAD AND ROLLING COMPUTED."
+ONE, TWO = "LEGS LEFT OUT.", "LEGS LEFT OUT. BOTH BEETLES AT ONE LENGTH."
+FOOT = 122  # px at the foot of the frame that are kept for the words
+CUT = "The frame cuts this animal: there the wheel has a flat side that is the frame's and not the animal's."
+LEG = "The frame cuts a leg or a feeler of this animal; those are left out, so the wheel is still its own."
 TAU = 2 * np.pi
 
 
@@ -103,6 +108,31 @@ def spoke(b, c, n=N):
     return gaussian_filter1d(r, n / 900 + 0.3, mode="wrap")
 
 
+def without_stubs(r, b, whole, c, ax):
+    """Where a leg was taken off, on the flanks, the edge runs on from its two sides: no stub is left. It only ever goes in."""
+    ring = cv2.dilate(b, cv2.getStructuringElement(2, (13, 13))) & whole & (1 - b)
+    y, x = np.nonzero(cv2.morphologyEx(ring, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)))
+    off = np.zeros(len(r), bool)
+    off[(np.arctan2(x - c[0], y - c[1]) % TAU / TAU * len(r)).astype(int) % len(r)] = True
+    a = np.arange(len(r)) * TAU / len(r)
+    along = abs(np.sin(a) * ax[0] + np.cos(a) * ax[1])
+
+    def wider(m, degrees):
+        w = round(len(r) * degrees / 360)
+        return np.convolve(np.r_[m[-w:], m, m[:w]], np.ones(2 * w + 1), "valid") > 0
+
+    # wide in the middle of the flank, narrow at the shoulders; head and tail stay as they are
+    off = (wider(off & (along < 0.6), 5) | wider(off, 1.6)) & (along < 0.91)
+    if off.all() or not off.any():
+        return r
+    n, i = len(r), np.arange(len(r))
+    keep = np.nonzero(~off)[0][:: max(1, len(r) // 720)]
+    line = PchipInterpolator(np.r_[keep - n, keep, keep + n], np.tile(r[keep], 3))(i)
+    soft = gaussian_filter1d(np.where(off, np.minimum(r, line), r), n / 500, mode="wrap")
+    near = np.clip(gaussian_filter1d(off.astype(float), n / 300, mode="wrap") * 2, 0, 1)
+    return r + (soft - r) * near
+
+
 class Animal:
     """A body without its legs, `long` pixels in length: its picture, its middle (the hub), its edge around the hub."""
 
@@ -123,7 +153,8 @@ class Animal:
             lacks("one whole animal on a true black ground, or its outline")
         M = largest(M)
         rows, cols = np.nonzero(M)
-        cut = sum(int(v) for v in (M[0].sum(), M[-1].sum(), M[:, 0].sum(), M[:, -1].sum()))
+        cut = M[0].any() or M[-1].any() or M[:, 0].any() or M[:, -1].any()
+        tall, broad = M.shape
         e = 9 if outline else 21
         M = cv2.morphologyEx(
             cv2.copyMakeBorder(M, e, e, e, e, cv2.BORDER_CONSTANT),
@@ -160,17 +191,19 @@ class Animal:
         c = np.array([x.mean(), y.mean()])
         u = (x - c[0]) * ax[0] + (y - c[1]) * ax[1]
         size = np.ptp(u) + 1
+        flat = x.min() < 43 or y.min() < 43 or x.max() > 36 + broad or y.max() > 36 + tall
         # the hub: the point of the long axis nearest to the middle of the body at which nothing of it cuts the road
         for d in sorted(np.arange(-0.3, 0.3, 0.01), key=abs):
             hub = c + ax * d * size
             if overlap(spoke(b, hub, N // 4)) < -0.002 * size:
                 continue
-            r = spoke(b, hub)
+            r = without_stubs(spoke(b, hub), b, M, hub, ax)
             if overlap(r) > -0.0004 * size:
                 break
         else:
             lacks("a body whose road it can pass; this one is too long and thin")
-        s.off, s.cut, f = abs(d), cut, long / size
+        s.off, f = abs(d), long / size
+        s.note = CUT if cut and flat else LEG if cut else None
         s.r = r * f
         rr = np.hypot(x - hub[0], y - hub[1]) * f
         s.k2 = float((rr**2).mean())
@@ -311,30 +344,35 @@ class Ride:
 
 
 # ---------------------------------------------------------------- drawing
-def lettering(im):
-    """The one line that has to stand under the picture: 20 px at a width of 1080, spaced 0.12 em, bottom left."""
-    k = im.shape[1] / 1080
+def lettering(im, second):
+    """What is invented stands in the picture: two lines, bottom left, 32 px at a width of 1080, spaced 0.06 em."""
+    h, w = im.shape[:2]
+    k = w / 1080 if h >= w else h / 1350
     font = None
     for name in ("consola.ttf", "DejaVuSansMono.ttf", "Menlo.ttc"):
         try:
-            font = ImageFont.truetype(name, 20 * k)
+            font = ImageFont.truetype(name, 32 * k)
             break
         except OSError:
             pass
-    font = font or ImageFont.load_default(20 * k)
-    h = round(40 * k)
-    strip = Image.new("L", (im.shape[1], h), 0)
+    font = font or ImageFont.load_default(32 * k)
+    deep = round(FOOT * k)
+    foot = im[h - deep :]
+    dark = np.clip(
+        np.arange(deep) / (16 * k), 0, 1
+    )  # the ground under the words fades to black, without an edge
+    foot[:] = (foot * (1 - dark * dark * (3 - 2 * dark))[:, None, None]).astype(np.uint8)
+    strip = Image.new("L", (w, deep), 0)
     pen = ImageDraw.Draw(strip)
-    x = 36 * k
-    for c in EDGE:
-        pen.text((x, h - round(4 * k)), c, font=font, fill=110, anchor="ls")
-        x += font.getlength(c) + 2.4 * k
-    y = im.shape[0] - round(36 * k) - h + round(4 * k)
-    v = im[y : y + h]
-    v[:] = np.maximum(v, np.asarray(strip)[..., None])
+    for text, up in ((WORDS, 80), (second, 36)):
+        x = 36 * k
+        for c in text:
+            pen.text((x, deep - up * k), c, font=font, fill=170, anchor="ls")
+            x += font.getlength(c) + 0.06 * 32 * k
+    foot[:] = np.maximum(foot, np.asarray(strip)[..., None])
 
 
-def draw(way, cam, on, eye, to, more=1, words=True):
+def draw(way, cam, on, eye, to, more=1, words=None):
     """`on`: a list of (body, angle, x, height of the hub). `eye`: px for one unit, row of the ruled line. `to`: width and height in px.
     Drawn `more` times as large, then made smaller."""
     S = 4
@@ -386,7 +424,7 @@ def draw(way, cam, on, eye, to, more=1, words=True):
             cv2.circle(im, T(x, y), round(r * px * 2**S), (g, g, g), -1, cv2.LINE_AA, S)
     im = cv2.resize(im, to, interpolation=cv2.INTER_AREA) if more > 1 else im
     if words:
-        lettering(im)
+        lettering(im, words)
     return im
 
 
@@ -398,7 +436,7 @@ def closest(own, other):
         top = np.array([(-other.r * np.cos(a - f)).max() for f in a[::20]])
         p = blind(other, own, 3)[0][::20]
         up = max(up, (top[np.arange(len(p)) % len(top)] - p[:, 2]).max())
-    room = H - 24 - 80
+    room = H - 24 - FOOT
     k = min(room / (up + down), (W / 2 - 14) / wide)
     return k, 24 + up * k + (room - (up + down) * k) / 2
 
@@ -475,7 +513,7 @@ def ffmpeg(*a, **k):
 
 def film(own, pl, eye, out, sheet=None):
     n = pl[2]
-    get = lambda i: draw(own, *scene(pl, i), eye, (W, H), SS)
+    get = lambda i: draw(own, *scene(pl, i), eye, (W, H), SS, TWO if len(pl[0]) > 1 else ONE)
     if sheet:
         return [get(round(s * FPS)) for s in sheet]
     if not shutil.which("ffmpeg"):
@@ -547,18 +585,19 @@ def film(own, pl, eye, out, sheet=None):
 def still(pair, way, out):
     """A wall picture: two roads of the length of two turns, above the animal on its own, below the other one."""
     z = 3000 / way.P
-    lines = []
+    rows = []
     for b in pair:
         p = blind(b, way, 4.1 * way.P / b.P * (1 if b is pair[0] else 1.2), -2 * way.P)[0]
         k = (p[:, 1] > 0) & (p[:, 1] < 2 * way.P)
         b.paint(z)
         top = b.r.max() + max(0, -p[k, 2].min()) + 40
-        h = top + way.y.max() + (50 if b is not pair[-1] else 90 * 6000 / 1080 / z)
         poses = [(b, *p[np.argmax(p[:, 1] >= x)][:3]) for x in np.array([1, 3, 5]) / 3 * way.P]
-        lines.append(
-            draw(way, way.P, poses, (z, top * z), (6000, round(h * z)), words=b is pair[-1])
-        )  # one line of words is enough
-    cv2.imwrite(out + "-still.jpg", np.vstack(lines)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])
+        rows.append(draw(way, way.P, poses, (z, top * z), (6000, round((top + way.y.max() + 50) * z))))
+    tall = sum(len(r) for r in rows)
+    foot = max(FOOT * tall / (1350 - FOOT), 0) if tall < 6000 else FOOT * 6000 / 1080
+    im = np.vstack(rows + [np.zeros((round(foot), 6000, 3), np.uint8)])
+    lettering(im, TWO if len(pair) > 1 else ONE)
+    cv2.imwrite(out + "-still.jpg", im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])
 
 
 # ---------------------------------------------------------------- the check
@@ -623,6 +662,11 @@ if __name__ == "__main__":
     to = os.path.join(o.out, "road")
     own = Animal(o.master, o.outline, o.turn, LONG)
     other = Animal(o.other, o.other_outline, 0, LONG) if o.other else None
+    notes = [
+        f"{who}: {b.note}" for who, b in (("the animal", own), ("the other", other)) if b and b.note
+    ]
+    for note in notes:
+        print(note, flush=True)
     found = numbers(own, other)
     print(json.dumps(found, indent=1), flush=True)
     pl = plan(own, other)
@@ -637,11 +681,13 @@ if __name__ == "__main__":
         flush=True,
     )
     if "still" in o.only and not o.look:  # for the phone: upright, the tail in its own place
-        k = (H - 180) / (own.r.max() + own.r[0])
+        k = (H - 70 - FOOT) / (own.r.max() + own.r[0])
         own.paint(k * SS)
         cv2.imwrite(
             to + "-still-phone.jpg",
-            draw(own, own.P, [(own, TAU, own.P, 0)], (k, 60 + own.r.max() * k), (W, H), SS)[..., ::-1],
+            draw(own, own.P, [(own, TAU, own.P, 0)], (k, 60 + own.r.max() * k), (W, H), SS, ONE)[
+                ..., ::-1
+            ],
             [cv2.IMWRITE_JPEG_QUALITY, 95],
         )
     for b in (own, other):
@@ -665,7 +711,8 @@ if __name__ == "__main__":
     json.dump(
         {
             "files": files,
-            "marks": "photograph captured, road computed. legs left out",
+            "marks": f"{WORDS} {TWO if other else ONE}",
+            "notes": notes,
             "numbers": found,
         },
         open(os.path.join(o.out, "made.json"), "w"),
