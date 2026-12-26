@@ -1,6 +1,10 @@
 """Runs a script of `qf-glintrule` on round 4's arms.
     python -B run.py arms [subject ...]     every arm that the last program knows, on the card, `untied` on the processor too; off and `on` against the older program's arrays and `untied` against the reviewer's (must be 0), and must-differ. `bounded` and `room` came from the commit 40f743b20 and are gone
     python -B run.py develop|table|veils|lost|noise3 <subject>"""
+import sys
+sys.path.insert(0, r'C:\strehl-scratch\impl\root')
+import memguard
+memguard.limit(2.5)
 import os
 import pathlib
 import sys

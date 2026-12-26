@@ -1,4 +1,8 @@
 """Round 4's arms for the scripts of `qf-glintrule` (its fin.py with other folders and arms). See run.py."""
+import sys
+sys.path.insert(0, r'C:\strehl-scratch\impl\root')
+import memguard
+memguard.limit(2.5)
 import pathlib as _p
 
 _at = [p for p in (_p.Path(__file__).resolve().parents[2] / 'qf-glintrule', _p.Path('C:/strehl-scratch/impl/wt/qf-glintrule/experiments/quality-fixes-2026-12-18/qf-glintrule')) if (p / 'fin.py').exists()][0]

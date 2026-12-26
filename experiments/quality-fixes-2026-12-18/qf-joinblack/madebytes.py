@@ -1,5 +1,10 @@
 """Whole renders of the made stacks (kept by tests/pits-whole.rs under PITS_WHOLE_KEEP=1): with the switch unset, the same bytes as an older program's, on the processor and on the card; the same with `long` (an older program that has it); then each new arm (ARMS), and how far the card's light is from the processor's.
-    python -B madebytes.py <old program> <new program> <folder of a made stack> ..."""
+    python -B madebytes.py <old program> <new program> <folder of a made stack> ...
+MADE_ARMS: only these arms, `unset` first, `|` between. MADE_AGAINST: those that must be the older program's."""
+import sys
+sys.path.insert(0, r'C:\strehl-scratch\impl\root')
+import memguard
+memguard.limit(2.5)
 import hashlib
 import os
 import pathlib
@@ -32,6 +37,9 @@ def render(program, stack, fold, switches={}):
         return [hashlib.sha256(b).hexdigest()[:16] for b in both], tifffile.imread(d + '/master.tiff').astype(np.float64), card[:1], tifffile.imread(d + '/photo.tiff')
 
 
+if os.environ.get('MADE_ARMS'):
+    ARMS = {a: ARMS[a] for a in os.environ['MADE_ARMS'].split('|')}
+AGAINST = (os.environ.get('MADE_AGAINST') or 'unset|long|one exposure|colour and one exposure').split('|')
 bad = 0
 for stack in map(pathlib.Path, stacks):
     light = {}
@@ -40,7 +48,7 @@ for stack in map(pathlib.Path, stacks):
             b = render(new, stack, fold, switches)
             light[fold, arm] = b[1]
             words = 'differs from unset at %d values' % (b[1] != light[fold, 'unset']).sum()
-            if arm in ('unset', 'long', 'one exposure', 'colour and one exposure'):
+            if arm in AGAINST:
                 a = render(old, stack, fold, switches)
                 apart = (a[1] != b[1]).sum(), (a[3] != b[3]).sum()
                 bad += any(apart)
