@@ -1,7 +1,9 @@
 # Two chosen pictures, finished from the merges with the second read
 
-> **Status, 2026-12-26: started.** Section 1 was written and committed before any new picture was made
-> or looked at.
+> **Status, 2026-12-26: done.** Both new pictures are made and lie beside the chosen ones, which are
+> untouched. They wait for > the owner's word. Section 1 was written and committed before any new
+> picture was made or looked at. One of its tests > was blind and was changed (section 3), and one of
+> its limits is not met at one place (section 5).
 
 Lane `impl/qf-curefinals`. The black jewel beetle (B-deep) and the green scarab (A2) are finished
 again from new merges: the beetle's arm "from 1" and the scarab's cure with the glint limit at 3
@@ -104,7 +106,7 @@ All of this section to section 6 is the author's own run, MEASURED unless a line
 - The one new fill: a ragged green patch, about 16 px, at 2590,4091. Only the new merge has it,
   between two old fills.
 
-Four things the scripts did by themselves on the new merge were wrong. They were seen and put right:
+Five things the scripts did by themselves on the new merge were wrong. They were seen and put right:
 
 1. A fill looks for its own source near by. On the new merge 9 of 31 took another one, and two of
    these left a blot (2625,6819) and a green line (5136,7947). Now every fill takes the source of the
@@ -121,6 +123,15 @@ Four things the scripts did by themselves on the new merge were wrong. They were
    held to the chosen one grown by 2 px (`ceiling.py`). Two places on the scarab are free of it, for
    things with an edge of their own: 4472,6891, a pale crook that was red in part and is whole now,
    and the specks at 1886,2444.
+5. **Found by the reader, not by the author:** a dark patch, about 95 px wide, on the red edge of the
+   right wing case (5940,6446). `showpiece.py` guesses from colour where the orange legs are and lays
+   them 0.75 stops down. There the guess flipped a whole piece, and the light with it by 1.6 stops.
+   Now the chosen picture's map holds. The one place where it does not is a leg joint, 4180,1335:
+   there the chosen picture has the dark patch itself, and the new one is right. `steps.py` then
+   looked in both pictures for smooth light that moves by over 0.35 stops where the merges' does not.
+   It finds the patch in the picture as it was. In the last ones it finds 3 places on the beetle and
+   27 on the scarab. The eleven looked at, the largest, are the joint, a pale crook and things that
+   the new merge mended.
 
 The crumb finder also found an eleventh crumb on the scarab, 1667,4568. It is a pale group that the
 chosen picture shows whole, so it was left alone.
@@ -148,6 +159,9 @@ looked at again on the last pictures).
   1969,3017 2818,1820 2971,3034, and the other 11.
 - **Worse: 1853,7988,** the edge of a leg. Two specks that the new merge brings back stand in a small
   violet halo, about 15 px wide. The halo is in the merge, not in the finish. It was left.
+- **Worse, found by the reader:** scarab 440,4395, a violet haze about 100 px long beside the blue
+  band of a foot; beetle 5274,3954, a grey-green blot in a pit is a pink one now, both wrong. Both are
+  in the new merge.
 - Not cured, only less: 2387,4061 (a false pale piece), 2971,3034 and 3889,5698 (doubled edges at
   bright glints).
 
@@ -157,7 +171,7 @@ looked at again on the last pictures).
 
 | | all | over 1 of 255 | over 8 of 255 | over 24 px from the animal | pieces over 60 px |
 | --- | --- | --- | --- | --- | --- |
-| beetle | 10,112 | 721 | 117 | 1 | 0 |
+| beetle | 10,109 | 721 | 117 | 1 | 0 |
 | scarab | 8,592 | 2,649 | 473 | 0 | 5 |
 
 The ground passes for the animal's outline moving by 2 px, but the line's hard form, no px brighter,
@@ -179,3 +193,39 @@ own). By eye: **shown whole, one beside the other, nobody would see a difference
 size one sees that a few red and magenta flecks in the beetle's pits are gone, and that the scarab's
 grain is a little finer. The middle colour distance on the animal is 0.4 (beetle) and 0.7 (scarab);
 over 5 lie 3 % and 16 % of its px. The gain is for large prints and for zooming in.
+
+## 7. A reader who did not write the scripts (line 5)
+
+Its counts, not the author's. 40 pairs a picture, left and right by lot, the rule and the verdicts
+saved before the key was opened. Its two trials passed: a patch laid 12 px off was seen, and a pair of
+twins was called the same.
+
+| | new better | same | chosen better |
+| --- | --- | --- | --- |
+| beetle, all 40 | 24 | 16 | 0 |
+| scarab, all 40 | 29 | 11 | 0 |
+| of these, by lot on the animal and its outline (12 each), beetle | 3 | 9 | 0 |
+| the same, scarab | 4 | 8 | 0 |
+
+- 28 of the 40 places lean to where a change was known or likely. The last two rows are the fair
+  sample.
+- Likeness of the fine structure to the single shots, in the px that changed: beetle 0.69 before and
+  0.84 now, scarab 0.58 and 0.72. It rose at 26 of 27 and at 26 of 26 shots.
+- It then hunted for faults with open eyes and found the dark patch of section 3. The patch was mended
+  after the blind count. The reader looked again: gone, no new step or edge. The blind count was not
+  made again.
+- Worse in the new pictures, by its word: the beetle's pink blot (5274,3954) and one small hair by the
+  head, softer and fatter (3038,1478); the scarab's violet haze (440,4395).
+- At Web size, fitted on a screen: no difference to be seen, in either picture.
+- Its last word: both new pictures should replace the chosen ones.
+
+## 8. Files
+
+- Pictures: `finals-2026-12-26-second-read` on the work drive, two TIFFs and two JPGs under the names
+  of the chosen ones.
+- Sheets, made by the reader: [the beetle](qf-curefinals/beetle-sheet.jpg), [the
+  scarab](qf-curefinals/scarab-sheet.jpg).
+- Scripts: `qf-curefinals/`; only those that differ from [qf-refinish](qf-refinish.md)'s are kept in
+  `beetle/` and `scarab/`.
+- The second beetle was no part of this: no merge of it with the second read exists. It would take one
+  whole render on the card, a review of that merge, and then the same finish with the same questions.
