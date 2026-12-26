@@ -55,6 +55,8 @@ the wheel gets a flat side that is the frame's and not the animal's, and so does
 **What the capture must record:** the whole animal on true black, square from above. The scale in
 micrometres to a pixel would let two animals meet in their true sizes.
 
-**What is weak:** a beetle without legs is less of a beetle. The lurching animal jumps a little in pace
-where it falls from one touch to the next, for the blow there is not computed.
+**What is weak:** a beetle without legs is less of a beetle. The lurching animal jumps a little in
+pace where it falls from one touch to the next, for the blow there is not computed. The packed film
+still pulses: every 250 frames fine detail rises by 8 to 17 % for one frame, and by about 20 % where
+it closes.
 **What would make it better:** road and wheel cut from black acrylic, to roll by hand.

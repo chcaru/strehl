@@ -50,7 +50,8 @@ helps where the ground is not black.
 **What is weak.** A real hologram shows the animal from another side at each place; this one is made of
 a flat picture and does not. Pits smaller than a piece can carry mix to one paler colour. A finger
 hides most of the smallest coin. On a slow phone the page draws fewer looks, then fewer pixels.
-It needs about 150 MB of graphics memory at the size of a telephone, and says so where that fails. An
+At the size of a telephone it holds 111 MB of graphics memory at rest and 161 at its most, when a finger
+is held for six seconds (165 for the scarab). Where that fails it says that it needs about 150. An
 animal that the frame cuts is not refused: the program says that it will end in a straight edge.
 
 **What would make it better.** The depth map put into the plate, so that each crumb sees the animal

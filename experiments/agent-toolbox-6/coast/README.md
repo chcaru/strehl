@@ -47,7 +47,8 @@ helps; without one the ground's own black is used.
 Copies are squeezed at the head and stretched at the foot. The dive into each stop is the same length
 whatever is there. Without numba the film takes hours; both paths gave the same nine test frames, to 1
 of 255. The film is packed with its whole pictures where the dive is fastest: at a rest one would show
-as a jump of fine detail.
+as a jump of fine detail. By the mean Laplacian, against the frames around it, the largest jumps left
+are 6.7 % at 19.6 s (rainbow beetle) and 7.4 % at 11.6 s (scarab), measured by a second agent.
 
 **What would make it better.** More points in the formula and a longer dive. A page on which a finger
 chooses the way in. A light that fades where the outline is unsure, instead of a hard one.

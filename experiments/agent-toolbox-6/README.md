@@ -50,13 +50,25 @@ the crowds look like wallpaper.
 ## What nobody has checked
 
 The maker of each piece ran its checks. A second agent then ran coast, crumb, two-hands and road again
-on the green scarab and got the same results. That was before the last changes, which moved the road's
-edge a little; those are checked by their makers only. It ran falls-through, saint-elmo, only-moving
-and unstirred on other inputs, where unstirred rightly refused, and read four more without running
-them: country, cenotaph, brushes and eyes-again. It did not run the last three of the table. Films
-were looked at as single frames, never running. No real telephone and no real finger was used: touch
-was sent by a program, in a browser at a telephone's size. What is said here of beauty is one agent's
-judgement.
+on the green scarab and got the same results. It ran falls-through, saint-elmo, only-moving and
+unstirred on other inputs, where unstirred rightly refused, and read four more without running them:
+country, cenotaph, brushes and eyes-again. It did not run the last three of the table. After the last
+changes it looked again: at the words in the pieces, at frames of the films, at the pages, and at what
+five programs do with an animal that the frame cuts. It found nothing false in the pieces, and three
+numbers in these notes that are now put right. It again did not run country, cenotaph, brushes and
+eyes-again. Films were looked at as single frames, never running. No real telephone and no real finger
+was used: touch was sent by a program, in a browser at a telephone's size. What is said here of beauty
+is one agent's judgement.
+
+## To move the first one into `studies/`
+
+None of these has passed the check that `studies/` asks for. A second agent's first steps, for coast:
+
+- Read the finished picture through `kit.picture`, so that a merge's own file is bright and upright.
+- Write `cost.faster = "numba"` in its card.
+- Run it through the bench on both beetles, and write the rows with `--ran`.
+- Make the preview about 20 KB.
+- Have a person sign it with `--own`.
 
 ## The ten best ideas that were not built
 

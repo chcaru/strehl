@@ -6,7 +6,7 @@ leaves_as = "a page, one HTML file for a finger or a mouse; with film.py also a 
 station = "picture"
 licence = "MIT OR Apache-2.0"
 rights = "The preview shows the owner's photograph of the rainbow beetle. The program is free, the picture is his."
-unsure = "Speed on a real phone is not measured. The page needs about 150 MB of graphics memory. No number was set by hand for the second animal. film.py needs playwright, Edge and ffmpeg."
+unsure = "Speed on a real phone is not measured. The page holds up to 165 MB of graphics memory. No number was set by hand for the second animal. film.py needs playwright, Edge and ffmpeg."
 
 [from]
 file = "experiments/agent-toolbox-6/README.md"

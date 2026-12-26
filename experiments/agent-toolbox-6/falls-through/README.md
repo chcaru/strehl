@@ -39,11 +39,15 @@ MEASURED, author-run, white light, the lamp straight behind:
 | light on the table, summed back from the pixels, over light sent | 1.000 | 1.000 |
 | unevenness of the patch: the lens, and a flat pane as control | 150 and 0.37 % | 161 and 0.32 % |
 | the flat pane's light over the sine of the lamp's height | 1.000 | 1.000 |
-| light that moves elsewhere without the depth map (small copy) | 30 % | 30 % |
-| the same without the fine relief from brightness | 10 % | 9 % |
+| light that moves elsewhere without the depth map | 30 to 31 % | 33 to 34 % |
+| the same without the relief from brightness; after a blur of 3 px | 17 to 18 %; 5 to 7 % | 16 to 17 %; 5 to 6 % |
+| control: nothing left out, only other rays | 1.4 to 1.8 % | 1.4 to 1.7 % |
 
-**The control proves the sum of the rays and says nothing about the shape of the lens.** An outside
-reader left the depth map out: the control passed the same, and the light had quite another form.
+The last three rows come from `moved.py`: the light is worked out whole and with one part left out,
+and half the sum of the differences over the table is set against the whole light. It is done on a
+quarter-size picture, the animal 700 pixels high, at two stands of the lamp; a second agent found the
+same numbers.
+**The flat pane proves the sum of the rays and says nothing about the shape of the lens.**
 
 ## On the next beetle
 

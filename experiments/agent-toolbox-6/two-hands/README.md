@@ -48,7 +48,10 @@ MEASURED, author-run, on the whole animal, share of its pixels that differ by mo
 | control: the same if the two were only mixed | 50 % | 52 % |
 
 The grain measure can be fooled by hard borders between grains. The crops were looked at for that.
-Films as packed: fine detail changes from frame to frame by at most 3.1 %, where the film closes 1.2 %.
+Films as packed, fine detail from one frame to the next. By a gentle measure (the mean difference from
+a copy blurred by 1.2 px) it changes by at most 3.1 %, and by 1.2 % where the film closes. By a
+stricter one (the mean Laplacian, a second agent's) it jumps twice, where a whole picture stands in
+the stream: 7.0 % at 8.3 s and 9.0 % at 15.4 s on the rainbow beetle, 6.6 and 7.0 % on the scarab.
 
 ## On the next beetle
 
