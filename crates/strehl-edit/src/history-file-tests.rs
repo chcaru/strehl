@@ -7,7 +7,7 @@ fn slide(history: &mut History, by: &Author, to: impl Fn(&mut Recipe) + 'static)
 }
 
 /// Lines written as the model writes them, one on the other, whoever made them.
-fn chained(lines: &[Line]) -> String {
+pub(super) fn chained(lines: &[Line]) -> String {
     let (mut prev, mut text) = (String::new(), String::new());
     for line in lines {
         let mut line = line.clone();
@@ -87,7 +87,7 @@ fn an_undo_is_a_word_and_every_answer_says_what_was_not_seen() {
         ..Say::default()
     };
     let other = Other {
-        kind: "layer".into(),
+        kind: "rule".into(),
         reaches: Some(Place::Cells(vec![[1, 1, 2]])),
         ..Other::default()
     };
@@ -348,7 +348,7 @@ fn a_history_knows_its_photograph() {
     let file = photo.dir.path().join("mask.bin");
     std::fs::write(&file, b"a mask").unwrap();
     let layer = Other {
-        kind: "layer".into(),
+        kind: "rule".into(),
         files: vec![history.freeze(&file).unwrap()],
         ..Other::default()
     };
@@ -934,7 +934,7 @@ fn a_number_that_was_used_again_is_refused() {
     let check = history.check(n).unwrap().to_owned();
     let short = photo.text().lines().take(2).collect::<Vec<_>>().join("\n") + "\n";
     let layer = Other {
-        kind: "layer".into(),
+        kind: "rule".into(),
         ..Other::default()
     };
     for (used, says) in [
@@ -1039,7 +1039,7 @@ fn a_number_that_was_used_again_is_refused() {
         "settings": all_settings(&worked_on()).unwrap()});
     assert!(history_answer(&ask, false).is_err());
     ask["call"] = "record".into();
-    ask["kind"] = "layer".into();
+    ask["kind"] = "rule".into();
     assert!(history_answer(&ask, false).is_err());
     // Nor does it begin a history where there is none.
     let new = Photo::new();

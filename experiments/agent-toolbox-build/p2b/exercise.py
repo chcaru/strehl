@@ -227,3 +227,80 @@ d = Desk(True)
 say('the old master gone', d.snap()['history']['of_the_picture'])
 say('an export', export('gone'))
 d.stop()
+
+# 6. A layer (part c), laid by an agent through the bench's own call, on a photograph of its own.
+os.environ.update(BENCH_HISTORY=str(HISTORY), STREHL_EDIT_HISTORY='on')
+sys.path.insert(0, str(WT / 'scripts'))
+from bench import history as bh                                                             # noqa: E402
+
+for p in RUN.glob('result*'):
+    p.unlink() if p.is_file() else __import__('shutil').rmtree(p)
+(RUN / 'master.tiff').unlink(missing_ok=True)
+tifffile.imwrite(master, picture, photometric='rgb')
+
+
+class Photograph(bh.Kept):
+    settings_file, folder, author, size, turn = EDITS, RUN, 'agent c', (1200, 800), 0
+
+
+d = Desk(True)
+S = Photograph()
+y, x = np.mgrid[:300, :300].astype('f4')
+disc = np.clip(140 - np.hypot(x - 150, y - 150), 0, 1)
+gold = np.zeros((300, 300, 3), 'f4') + (.95, .7, .1)
+plain = export('plain')
+
+
+def middle():
+    """The colour in the middle of the picture as an export of the open window has it, and what the file says."""
+    got = d.do('export', author='night agent', file_name='c', format='png')
+    if got.get('error'):
+        return got['error']
+    end = time.time() + 60
+    while not list(RUN.glob('c*.png')) and time.time() < end:
+        time.sleep(.3)
+    time.sleep(1)
+    import PIL.Image
+    file = next(RUN.glob('c*.png'), None)
+    if file is None:
+        return 'no file came'
+    beside = file.with_name(file.name + '.made.toml')
+    said = b'Marked by Strehl: drawn' in file.read_bytes(), 'layers = ["drawn"]' in (beside.read_text() if beside.exists() else '')
+    colour = PIL.Image.open(file).convert('RGB').getpixel((600, 400))
+    file.unlink(), beside.unlink(missing_ok=True)
+    return colour, said
+
+
+def look(name):
+    d.stop()
+    shot(name, True)
+    return Desk(True)
+
+
+say('before the layer, the middle and the marks', middle())
+done = bh.layer(S, gold, at=(450, 250), after='curve', inside=disc, marks=['drawn'], name='a gold spot', why='to be seen')
+time.sleep(3)
+h = d.snap()['history']
+say('the open window has it by itself', (h['steps'][-1]['says'], h['steps'][-1]['by'], h['of_the_layers']))
+say('the settings number', d.snap()['development']['version'])
+say('with it, the middle and the marks', middle())
+d = look('layer-on')
+n = done.lines[0]
+say('off', d.do('switch_step', author='agent c', step=n, on=False).get('error') or 'done')
+time.sleep(1)
+say('off, the middle and the marks', middle())
+say('on', d.do('switch_step', author='agent c', step=n, on=True).get('error') or 'done')
+time.sleep(1)
+say('on, the middle and the marks', middle())
+kept = next((RUN / 'result.strehl-history').iterdir())
+kept.rename(RUN / 'aside')
+d = look('layer-gone')
+say('its pixels gone', d.snap()['history']['of_the_layers'])
+say('an export', middle())
+(RUN / 'aside').rename(kept)
+d.stop()
+d = Desk(True)
+say('taken back from outside', bh.undo(S, step=n))
+time.sleep(3)
+say('the open window', (d.snap()['development'].get('layers'), middle()))
+d.stop()

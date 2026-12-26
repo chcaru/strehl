@@ -7,7 +7,8 @@ Where things lie. BENCH_STORE is a folder of your own (without it, one among the
 
 `renders` are masters or folders that hold some; `settings` is the person's own Develop file for the photograph
 (a copy); `presets` a copy of the person's export presets; `theirs` the picture its person already made; `master` the
-one to begin with. Everything a call keeps
+one to begin with; `scale` a copy of the scale that Strehl keeps for the subject, as it was on the day of the copy, with
+"master", the render that it was read for: nobody tells the bench when that changes. Everything a call keeps
 goes to BENCH_STORE/photographs/<name>/. Nothing is ever written beside a master.
 """
 import hashlib
@@ -140,7 +141,7 @@ def stack(name, *, author=None, master=None):
         coordinates, yesterday, last night
     Arguments:
         name (one of stacks(), or a path): the path of a master, or of a folder with masters. 'made' is a small
-            shell that a program drew.
+            shell that a program drew; 'made with settings' is one with a settings file beside it.
         author (a name): signs masks, kept pictures, files and offers. Without it BENCH_AUTHOR, or else 'agent'.
         master (a render's name): the one to work on, as renders(S) prints it. It is remembered, as
             S.master = 'name' is: the next session begins with it.
@@ -150,7 +151,7 @@ def stack(name, *, author=None, master=None):
         x, y = S.where('frame', 100, 100)                # a place of the finished picture, in the master
         S.frame = None                                   # the whole again
         S
-    Gives: a photograph: .master, .renders, .size, .turn, .frame, .settings, .where(file, x, y), .hunts. help(S) says
+    Gives: a photograph: .master, .renders, .size, .turn, .frame, .settings, .scale, .where(file, x, y), .hunts. help(S) says
         what each is. A place is x, y in the upright, full-size master; an array is a[y, x]. It prints the names of
         the pictures that were kept, and how many offers are open.
     Costs: reading some small files. 'made' is drawn at its first call.
@@ -167,6 +168,9 @@ def stack(name, *, author=None, master=None):
     elif name == 'made':
         from .small import made
         entry = made(home() / 'made')
+    elif name == 'made with settings':
+        from .small import made_with_settings
+        entry = made_with_settings(home() / 'made-with-settings', home() / 'made')
     else:
         near = ', '.join(sorted(known)) or 'none yet'
         raise LookupError(f'no photograph called {name!r}. There are: {near}. A path to a master works too; '
@@ -320,6 +324,27 @@ class Stack:
         if size:
             x, y = x * frame.size[0] / size[0], y * frame.size[1] / size[1]
         return tuple(int(np.floor(v)) for v in frame.master(x + .5, y + .5))
+
+    # ---- how large ----
+
+    @property
+    def scale(self):
+        """Micrometres a pixel of the master, and how that is known; None where nobody knows. `S.scale = 4.1` keeps one here, as
+        does dict(um_per_px=4.1, slide='stage micrometre') or dict(magnification=2, pitch_um=3.76). From a photograph T of a slide,
+        taken with the lens as it stood for this animal, it is measured: dict(slide='stage micrometre', of=T, line=((x, y), (x,
+        y)), every=100) finds the rulings, 100 µm apart, that a line crosses. That
+        they are 100 µm apart is believed. Its error is what the spread of the rulings tells, and can be too small: with the first and
+        the last ruling of a drawn slide 1.9 px off it said 0.11 in 100, and 0.15 was true. Two that you read,
+        dict(slide=..., between=((x, y), (x, y)), um=1000), or any other number that you type, are called given, never measured. A scale is said of one master: another one,
+        also of this photograph, has none until you say it again. `scale` in stacks.json is a copy, of the day it was made, of the one
+        that Strehl keeps for the subject, and names its master, "master": as renders(S) prints it."""
+        from . import scale
+        return scale.of(self)
+
+    @scale.setter
+    def scale(self, what):
+        from .scale import Scale
+        self.remember(scale=None if what is None else Scale.of(what, self.author, S=self).note())
 
     # ---- its person's settings ----
 

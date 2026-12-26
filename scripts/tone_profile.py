@@ -26,6 +26,10 @@ usage: python tone_profile.py <dir-of-jpegs> [--json out.json]
 import json
 import sys
 from pathlib import Path
+import os
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import numpy as np
 from PIL import Image

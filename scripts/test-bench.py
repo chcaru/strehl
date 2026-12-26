@@ -9,9 +9,13 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import numpy as np
 
@@ -509,6 +513,36 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(Path(file).read_bytes()[:8], b'\x89PNG\r\n\x1a\n')
         with self.assertRaises(FileExistsError):
             cut.save(self.root / 'cut.png')
+
+    def test_a_tool_that_waits_reserves_little(self):
+        # Seen from outside: numpy and scipy each reserve for as many threads as they are told of, 1.5 GB for 32.
+        import psutil
+        names = ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS')
+        code = ("import os, sys; sys.path.insert(0, sys.argv[1]); import bench, bench.render, scipy.ndimage; "
+                "print(*map(os.environ.get, sys.argv[2:]), flush=True); sys.stdin.readline()")
+
+        def started(threads):
+            env = {k: v for k, v in os.environ.items() if k not in names}
+            env |= dict.fromkeys(names, threads) if threads else {}
+            child = subprocess.Popen([sys.executable, '-B', '-c', code, str(Path(__file__).resolve().parent), *names],
+                                     env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            try:
+                said = child.stdout.readline().split()
+                held = psutil.Process(child.pid).memory_info()
+            finally:
+                child.communicate('\n')
+            return said, getattr(held, 'private', held.rss) / 2**20
+
+        said, held = started(None)
+        self.assertLess(held, 400)
+        self.assertEqual(said, ['4', '4'])
+        said, least = started('1')
+        self.assertEqual(said, ['1', '1'], "the caller's own number stands")
+        self.assertLess(least, held)
+        if os.name == 'nt' and (os.cpu_count() or 1) >= 24:
+            said, most = started('24')
+            self.assertEqual(said, ['24', '24'])
+            self.assertGreater(most, 400, 'this measure cannot see what the setting saves')
 
 
 if __name__ == '__main__':

@@ -663,6 +663,12 @@ fn deliver_terminal(
 /// The run's edit recipe in its new folder: what the engine is sent, and the
 /// photograph's own edits with their side files.
 fn save_run_recipe(directory: &Path, recipe: &strehl_edit::DevelopmentRecipe) -> Result<()> {
+    // A layer is light over the picture that it was made for. It stays with that one.
+    let recipe = &strehl_edit::DevelopmentRecipe {
+        layers: Vec::new(),
+        ..recipe.clone()
+    }
+    .numbered();
     let bytes = serde_json::to_vec_pretty(recipe)?;
     for name in ["region-recipe.json", "result.strehl-edits.json"] {
         let mut file = OpenOptions::new()

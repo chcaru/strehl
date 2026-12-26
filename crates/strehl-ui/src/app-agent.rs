@@ -31,6 +31,8 @@ pub(super) struct AgentState {
     /// those that came after it.
     pub(super) waits: Option<signed::Waiting>,
     pub(super) held: VecDeque<IncomingRequest>,
+    /// An export that waits for what stands to be shown.
+    pub(super) export: Option<IncomingRequest>,
     pub(super) export_since: Option<Instant>,
     suggestions: Vec<(String, String, Option<Region>)>,
     error: Option<String>,
@@ -213,7 +215,7 @@ impl StrehlApp {
             if signed {
                 match self.export_when_shown(incoming) {
                     Some(now) => incoming = now,
-                    None => break,
+                    None => continue, // whoever only looks is answered meanwhile
                 }
                 let (author, why) = (
                     incoming.request.author.clone(),
@@ -804,6 +806,11 @@ impl StrehlApp {
                 if recipe.crop == self.editor.recipe.crop {
                     recipe.plate = self.editor.recipe.plate;
                 }
+                // Nor layers: each is a step, and goes and comes back by its switch.
+                // Also one that is handed over with them is not taken: with the
+                // setting off it would be settings number 2.
+                recipe.layers.clone_from(&self.editor.recipe.layers);
+                recipe = recipe.numbered();
                 // Nor key areas; `set_key_area` sets them.
                 recipe.key_areas.clone_from(&self.editor.recipe.key_areas);
                 self.editor.replace(recipe)?;
@@ -1023,10 +1030,17 @@ impl StrehlApp {
                     .as_ref()
                     .map(|l| l.ticked().map(|p| p.name.clone()).collect())
                     .unwrap_or_default();
+                let hdr = self.export_pane.station.library.as_ref().is_some_and(|l| {
+                    l.ticked().any(|p| {
+                        matches!(&p.output, crate::export_presets::PresetOutput::Image(i)
+                            if i.settings.hdr)
+                    })
+                });
                 self.start_export_batch(None)?;
-                return Ok(
-                    json!({"state":"queued","operation":"export_ticked_presets","presets":names}),
-                );
+                let mut answer =
+                    json!({"state":"queued","operation":"export_ticked_presets","presets":names});
+                self.say_what_is_left_out(&mut answer, hdr);
+                return Ok(answer);
             }
             Export {
                 file_name,
@@ -1089,8 +1103,11 @@ impl StrehlApp {
                         strehl_edit::ExportFormat::Jpeg => "jpg",
                     });
                 }
+                let hdr = settings.hdr;
                 self.start_tracked_export(target, settings)?;
-                return Ok(json!({"state":"queued","operation":"export","settings":resolved}));
+                let mut answer = json!({"state":"queued","operation":"export","settings":resolved});
+                self.say_what_is_left_out(&mut answer, hdr);
+                return Ok(answer);
             }
             // An agent's own last step on the photograph, never a hand's.
             Undo {} if self.editor.history.is_open() && self.editor.history.signer.is_some() => {
@@ -1428,7 +1445,10 @@ impl StrehlApp {
         Ok(())
     }
 
-    fn agent_read_task(&self, command: AgentCommand) -> anyhow::Result<Task<AgentReply>> {
+    pub(super) fn agent_read_task(
+        &self,
+        command: AgentCommand,
+    ) -> anyhow::Result<Task<AgentReply>> {
         command.validate().map_err(anyhow::Error::msg)?;
         let revision = self.agent.revision;
         match command {
@@ -1523,12 +1543,19 @@ impl StrehlApp {
                             .unwrap_or([[0.0, 0.0], [1.0, 1.0]]);
                         let (width, height, rgb) =
                             image.render_region_sdr8(&recipe, bounds[0], bounds[1], max_side)?;
-                        png_reply(
+                        // What the layers did to the light goes with the picture, as with an export.
+                        let marks = recipe.layer_marks(false);
+                        let mut said = json!({"domain":"final","region":region,"origin":image.origin,"display":"SDR","before_preview":before});
+                        if !marks.is_empty() {
+                            said["layers"] = json!(marks);
+                        }
+                        marked_png_reply(
                             revision,
                             image::RgbImage::from_raw(width, height, rgb)
                                 .unwrap()
                                 .into(),
-                            json!({"domain":"final","region":region,"origin":image.origin,"display":"SDR","before_preview":before}),
+                            said,
+                            &marks,
                         )
                     }))
                 }
@@ -1711,6 +1738,17 @@ impl StrehlApp {
     }
 }
 
+impl StrehlApp {
+    /// Tell whoever asked for an HDR file which layers it does not have.
+    fn say_what_is_left_out(&self, answer: &mut Value, hdr: bool) {
+        let recipe = &self.editor.recipe;
+        if let Some(words) = recipe.left_out_in_words(hdr) {
+            answer["layers_left_out"] = json!(recipe.layers_left_out(hdr));
+            answer["note"] = words.into();
+        }
+    }
+}
+
 fn agent_photo_view(active: bool, mapping: Option<(egui::Rect, egui::Rect)>) -> Value {
     let Some((photo, visible)) = mapping.filter(|_| active) else {
         return Value::Null;
@@ -1735,9 +1773,19 @@ fn png_reply(
     image: image::DynamicImage,
     metadata: Value,
 ) -> anyhow::Result<AgentReply> {
+    marked_png_reply(revision, image, metadata, &[])
+}
+
+fn marked_png_reply(
+    revision: u64,
+    image: image::DynamicImage,
+    metadata: Value,
+    marks: &[String],
+) -> anyhow::Result<AgentReply> {
     let mut bytes = std::io::Cursor::new(Vec::new());
     image.write_to(&mut bytes, image::ImageFormat::Png)?;
-    let image = AgentImage::png(bytes.get_ref()).map_err(anyhow::Error::msg)?;
+    let bytes = strehl_edit::png_with_marks(bytes.into_inner(), marks)?;
+    let image = AgentImage::png(&bytes).map_err(anyhow::Error::msg)?;
     Ok(AgentReply::image(
         json!({"revision":revision,"preview":metadata}),
         image,
