@@ -180,7 +180,7 @@ def stack(which, *, name=None, author=None, master=None):
         S
     Gives: a photograph: .master, .renders, .size, .turn, .frame, .settings, .scale, .where(file, x, y), .hunts. help(S) says
         what each is. A place is x, y in the upright, full-size master; an array is a[y, x]. It prints the names of
-        the pictures that were kept, and how many offers are open.
+        the pictures that were kept, and how many offers are open. .history() is there where a history is kept.
     Costs: reading some small files. 'made' is drawn at its first call.
     Cannot: tell you that another agent set S.frame, S.turn, S.scale or S.master anew: they carry no name, the last one
         counts for everybody, and no call brings the one before it back. renders(S) says which master it is.
@@ -212,7 +212,7 @@ def _several(names, name, author):
     S = Stack(S.name, S.entry, author)
     S._passes = each
     for other in each[1:]:
-        other._on = S
+        other._lies_on = S
     return S
 
 
@@ -252,7 +252,7 @@ class Stack:
     `lying`, width and height of the master's file as it lies; `description`, what Strehl wrote in that file."""
 
     _called = 'photograph'                             # help(S) calls it so
-    _passes = _on = None
+    _passes = _lies_on = None                         # `_on` is the history's: the version that S goes on from
 
     def __init__(self, name, entry, author=None):
         self.name, self.entry = name, entry
@@ -319,9 +319,15 @@ class Stack:
     def master(self, name):
         path = self._find(name)
         self.remember(master=str(path))
-        passes, on = self._passes, self._on
+        passes, on = self._passes, self._lies_on
         self.__init__(self.name, self.entry, self.author)
-        self._passes, self._on = passes, on
+        self._passes, self._lies_on = passes, on
+
+    def history(self, everything=False):
+        """Who did what to its settings and why, what was tried and dropped, what is held, and what stands now: the last 40 lines, or
+        all with True. Only where its history is kept, with STREHL_EDIT_HISTORY=on."""
+        from .history import Kept
+        return Kept.history(self, everything)
 
     @property
     def passes(self):
@@ -333,7 +339,7 @@ class Stack:
     def fit(self):
         """How another pass lies on the first, measured at its first use; None for a photograph that is laid on nothing."""
         from .passes import fit
-        return fit(self._on, self) if self._on is not None else None
+        return fit(self._lies_on, self) if self._lies_on is not None else None
 
     @property
     def light(self):

@@ -1038,6 +1038,9 @@ class Reckoned(unittest.TestCase):
         known = json.loads(file.read_text('utf-8')) if file.is_file() else {}
         file.write_text(json.dumps(known | {'stacks': known.get('stacks', {}) | stacks}), 'utf-8')
 
+    def on(self, S):
+        return [r.n for r in h.Kept.history(S, everything=True) if r.state == 'on']
+
     def test_a_function_and_a_mix_are_laid_as_a_library_holds_a_photograph(self):
         """R2: the picture that Develop opens is master.tiff, and it was compared with result.tiff."""
         self.named(shell=self.in_a_library(self.S))
@@ -1055,6 +1058,18 @@ class Reckoned(unittest.TestCase):
         self.named(wrong={'renders': [str(other)], 'turn': S.turn, 'settings': str(self.settings)})
         with self.assertRaisesRegex(h.Refused, 'belongs to master.tiff beside it'):
             h.layer(self.open('wrong'), lambda p: p.light, marks=['toned'], **where)
+
+    def test_the_other_capture_has_its_history_while_it_is_a_pass(self):
+        """R3: two things had one name, and every question to its history ended in a TypeError."""
+        S = self.open(['made crossed', 'made with settings'], name='turned round')
+        other = S.passes[1]
+        done = h.record(other, {'exposure': -.3}, name='deeper')
+        self.assertEqual([r.name for r in other.history() if r.act == 'step'], ['deeper'])
+        self.assertEqual(list(h.marks_of(other)), ['toned'])            # its slider
+        self.assertEqual(h.undo(other).took, done.lines)
+        self.assertLess(other.fit.left, .1)
+        other.master = other.master.parent.name             # it is a pass still, with its fit
+        self.assertLess(other.fit.left, .1)
 
     def test_another_session_hands_the_function_over_once_more(self):
         S = self.S

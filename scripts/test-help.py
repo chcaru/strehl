@@ -528,6 +528,21 @@ class Examples(unittest.TestCase):
                     self.assertTrue(picture.is_file())
                     self.assertIn(str(picture), H.page(name))       # the page shows what the example drew
 
+    def test_the_example_of_every_call_of_a_history_runs(self):
+        beside = Path(PROGRAM or 'none').with_name('strehl-history' + ('.exe' if os.name == 'nt' else ''))
+        if not PROGRAM or not Path(os.environ.get('BENCH_HISTORY') or beside).is_file():
+            self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM and a built strehl-history in BENCH_HISTORY')
+        ran = []
+        for name in H.HISTORY:
+            text = re.search(r'\nExample:\n(.*?)\n\w[^\n]*:', H._of_history(name)[1], re.S)
+            if not text:                                        # merged_again needs a photograph that was merged twice
+                continue
+            with self.subTest(name), tempfile.TemporaryDirectory(dir=STORE.name, ignore_cleanup_errors=True) as t, \
+                    mock.patch.dict(os.environ, BENCH_STORE=t, STREHL_EDIT_HISTORY='on'), contextlib.redirect_stdout(io.StringIO()):
+                exec(inspect.cleandoc(text[1]), {n: getattr(bench, n) for n in bench.__all__})
+                ran.append(name)
+        self.assertEqual(ran, ['undo', 'keep', 'marks_of', 'layer'])
+
     def test_an_attribute_renamed_in_the_code_alone_fails(self):
         made = type(bench.made_stack())
         places = made.places
