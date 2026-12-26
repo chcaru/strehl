@@ -440,7 +440,7 @@ fn what_the_most_work_costs() {
         (n, Rule::read(&text(n), &["one".into()]).unwrap())
     };
     let near = Rule::read(NEAR, &["near".into()]).unwrap();
-    let far = "a += field(ONE, Here(0.0, a * 7919.0 % 2592.0, h.y * 31.0 % 2592.0, 0.0));";
+    let far = "a += field(ONE, Here(0.0, a * 7919.0 % 2592.0, a * 104729.0 % 2592.0, 0.0));";
     let kinds = [
         ("no rule", None),
         ("the design's example", Some((1, near))),
@@ -473,7 +473,10 @@ fn what_the_most_work_costs() {
         if let Some((_, rule)) = &rule {
             let one = Handed {
                 place,
-                values: vec![1.0; 4 * w * h],
+                // No two pixels go on to the same place: else every read is a near one.
+                values: (0..4 * (w * h) as u32)
+                    .map(|i| (i.wrapping_mul(2_654_435_761) >> 8) as f32 / 16_777_216.0)
+                    .collect(),
             };
             gpu.add_rule(rule, &[one], up.clone()).expect("the rule");
         }

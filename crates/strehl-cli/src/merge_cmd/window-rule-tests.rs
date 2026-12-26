@@ -133,6 +133,7 @@ fn a_rule_is_refused_before_any_plane_is_read() {
         ),
         (of("300,500,50,50"), "not an array"),
         (of("400,500,60,50"), "reaches past what was kept"),
+        (of("4294967290,500,60,50"), "reaches past what was kept"),
         (of("300,500,60"), "is not X,Y,W,H"),
         (read(&["--rule", &rule]), "no array was handed in"),
         (read(&["--rule", &rule, "--field", "near"]), "NAME=FILE"),

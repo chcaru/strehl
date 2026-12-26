@@ -33,8 +33,12 @@ def sha(file):
 
 def run(program, words, more, out):
     env = bench._environment(HOME, bench.RENDER | bench.PACE | more)
-    pace.run([program, *words], env, out / 'log.txt')
-    return {p.name: sha(p) for p in sorted(out.rglob('*')) if p.suffix in ('.f32', '.tiff', '.bin')}
+    said = ''
+    try:
+        pace.run([program, *words], env, out / 'log.txt')
+    except RuntimeError as why:                     # what a program refuses, both must refuse in the same words
+        said = str(why).strip().splitlines()[-1]
+    return said, {p.name: sha(p) for p in sorted(out.rglob('*')) if p.suffix in ('.f32', '.tiff', '.bin')}
 
 
 def held(what, words, more=None, control=None):
@@ -47,10 +51,12 @@ def held(what, words, more=None, control=None):
             got.append(run(program, [str(a).replace('OUT', str(out)) for a in (*words, *extra)], more or {}, out))
         finally:
             shutil.rmtree(out)
-    same = bool(got[0]) and got[0] == got[1]
+    (said, files), (said_too, mine_too) = got
+    same = bool(files) and files == mine_too and said == said_too
     wrong += same == bool(control)
-    print(f'{what:<52} {len(got[0])} files, {"the same" if same else "ANOTHER"}'
-          f'{" (a control: it must be another)" if control else ""}  {next(iter(got[1].values()))[:12]}', flush=True)
+    print(f'{what:<52} {len(files)} files, {"the same" if same else "ANOTHER"}'
+          f'{" (a control: it must be another)" if control else ""}  {next(iter(mine_too.values()), "")[:12]}  {said_too}',
+          flush=True)
 
 
 made = bench.made_stack()
@@ -69,7 +75,7 @@ with pace.held('s3 off bytes, made stack', 20):
         w = bench.window(made.stack, at=(x, y), size=300, store=store, program=program)
         for on in ('card', 'processor'):
             held(f'made window of {whose} fill, fold and finish, {on}',
-                 ('window', w.folder, '--as-filled', '--on', on, '--filled-by', w.build, '--finish', '--alone', '--out', 'OUT/f'))
+                 ('window', w.folder, '--as-filled', '--on', on, '--filled-by', w.build, '--finish', '--out', 'OUT/f'))
 for folder in sorted(p for p in kept[0].glob('*') if (p / 'window.json').is_file()) if kept else []:
     build = bench.Window(folder, mine, store).build
     with pace.held(f's3 off bytes, {folder.name}', 20):

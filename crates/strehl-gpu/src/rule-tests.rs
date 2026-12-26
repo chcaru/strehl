@@ -129,6 +129,19 @@ fn an_array_is_read_by_its_name_or_not_at_all() {
     ] {
         assert!(Rule::read(NEAR, &[bad.to_owned()]).is_err(), "{bad:?}");
     }
+    // A name of the text's own in its place, and `field(NEAR, h)` would read another array.
+    for (own, line) in [
+        ("let NEAR = 1u;", 2),
+        ("var NEAR = 1u;", 2),
+        ("\nlet NEAR: u32 = 1u;", 3),
+        ("const NEAR = 1u;", 2),
+    ] {
+        let text = inside(&format!("{own}\nlet a = field(NEAR, h);"));
+        refused(&text, &near(), line, "the name of an array");
+    }
+    let given = "fn of(NEAR: u32, h: Here) -> f32 { return field(NEAR, h); }\n";
+    let text = format!("{given}{}", inside("let a = of(1u, h);"));
+    refused(&text, &near(), 1, "the name of an array");
     refused(NEAR, &["near".into(), "near".into()], 0, "twice");
     let nine: Vec<String> = (0..9).map(|i| format!("a{i}")).collect();
     refused(NEAR, &nine, 0, "8 are the most");

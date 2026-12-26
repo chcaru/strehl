@@ -104,7 +104,10 @@ impl Ruled {
         let place = args.field_place.as_deref().map(place_of).transpose()?;
         if let Some([x, y, w, h]) = place {
             let [kx, ky, kw, kh] = kept;
-            let inside = x >= kx && y >= ky && x + w <= kx + kw && y + h <= ky + kh;
+            let within = |at: u32, long: u32, from: u32, most: u32| {
+                at >= from && u64::from(at) + u64::from(long) <= u64::from(from) + u64::from(most)
+            };
+            let inside = within(x, w, kx, kw) && within(y, h, ky, kh);
             ensure!(
                 inside,
                 "--field-place {x},{y},{w},{h} reaches past what was kept, {kx},{ky},{kw},{kh} in the \

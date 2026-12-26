@@ -355,6 +355,17 @@ fn words_allowed(text: &str, read: &[Token<'_>], arrays: &[String]) -> Result<()
                     );
                 }
             }
+            // Else `field(NEAR, h)` could mean a number of the text's own.
+            word if words.iter().any(|w| w == word) => {
+                let before = i.checked_sub(1).map_or("", |i| read[i].text);
+                if matches!(before, "let" | "var" | "const") || next.is_some_and(|n| n.text == ":")
+                {
+                    return refuse(
+                        t,
+                        &format!("`{word}` is the name of an array that was handed in"),
+                    );
+                }
+            }
             _ => {}
         }
     }
