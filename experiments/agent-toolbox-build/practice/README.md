@@ -108,12 +108,15 @@ mends that came from practitioner 4 (rows 14 and 15) and this record, and named 
 were taken.
 
 A second agent who wrote nothing then read every sentence that had changed since, the pages `queue`
-and `disk` whole, and the code of the queue, which it tried with some thousand holds. No two jobs
+and `disk` whole, and the code of the queue, which it tried with over a thousand holds. No two jobs
 met in one slot. It named eleven faults of the code and fourteen of the words. The worst: where
 several jobs may run, a big job lost its place again and again to small ones. All were taken but two
-of form. Three jobs that start in the same second still count the same free memory; the page says so.
-The renderer and `look` now go one way to a lock, so that they cannot differ. What needs the engine
-is tested by the author only.
+of form and one of the code, which the page now tells: jobs that start in the same second count the
+same free memory. It read the answer once more and named four faults of the code and seven of the
+words. The worst: a lock left by a killed job, and two jobs short of memory, stopped the whole
+queue. Those were taken too, and nobody else has read these last words. The renderer and `look` now
+go one way to a lock, so that they cannot differ. What needs the engine is tested by the author
+only.
 
 ## What is open
 
@@ -127,9 +130,10 @@ is tested by the author only.
   lane works on it.
 - **`BENCH_SHELF` does not stand in `AGENTS.md`.** The first screen and the README of the bench name it
   now. A session that reads neither does not find a tool that an earlier one put there.
-- **Older scripts name folders of one PC, most as their defaults:** `check-defaults.py`, `gallery.ps1`, `gallery-ab.ps1`,
-  `finalpass.ps1`, `render_all.ps1`, `render_table.ps1`, `trend.py`, `hotpixels.py`, `halo_rank.py`,
-  `crop_set.py`, `check-potency.py` and `measure-refusal-flags.ps1`. They are no part of the toolbox.
+- **Older scripts name folders of one PC, most as their defaults:** `check-defaults.py`,
+  `gallery.ps1`, `gallery-ab.ps1`, `finalpass.ps1`, `render_all.ps1`, `render_table.ps1`,
+  `trend.py`, `hotpixels.py`, `halo_rank.py`, `crop_set.py`, `check-potency.py` and
+  `measure-refusal-flags.ps1`. They are no part of the toolbox.
 - **`t.used`** counts light far above white, which nobody sees: it said "4.5 % moved" of a tool that
   changed next to nothing in the finished picture.
 - **`white=` of `pure`:** no call gives the light that the curve shows as white. By hand it was 8 lines.

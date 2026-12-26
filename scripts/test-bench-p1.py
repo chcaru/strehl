@@ -1262,6 +1262,31 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
                     said, got = self.wait_with(3, lambda t: 5, locks=2, module=module)
                     self.assertIn('goes to the back: 5.0 GB are free, 20 are needed', said)     # nobody runs: it blocks no one
 
+    def test_the_lock_of_a_dead_job_keeps_no_hungry_one_in_its_place(self):
+        lock = self.locks / 'gpu.lock'
+        lock.mkdir()
+        (lock / 'owner.txt').write_text(f'killed a render\nborn {self.dead()} 17.5\n')
+        said, got = self.wait_with(4, lambda t: 5, locks=2)
+        self.assertIn('goes to the back', said)                                     # else nobody behind it ever goes
+        self.assertIn('THAT PROGRAM IS GONE AND LEFT THE LOCK', said)
+
+    def test_a_job_behind_a_hungry_one_is_told_that_it_is_not_its_turn(self):
+        for k in (1, 2):
+            (self.queue / f'2000010{k}T000000Z-other-7.txt').write_text('other a render\n')
+        said, _ = self.wait_with(.5, lambda t: 30, locks=2)
+        self.assertIn('a lock is free, but only the oldest 2 tickets may run, and this is not one of them', said)
+        self.assertNotIn('GB of memory are free', said)
+
+    def test_the_place_is_kept_when_the_pc_goes_quiet_at_that_moment(self):
+        quiet, enter = self.locks / 'quiet.flag', pace.enter
+
+        def late(*given):
+            quiet.touch()
+            return enter(*given)
+        with mock.patch.object(pace, 'enter', late):
+            said, got = self.wait_with(1, lambda t: 30)
+        self.assertEqual((got, self.tickets, self.lock.exists()), ([], 1, False), said)
+
     def test_a_shortage_that_is_over_is_forgotten(self):
         lock = self.locks / 'gpu.lock'
 

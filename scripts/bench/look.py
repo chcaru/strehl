@@ -93,8 +93,9 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         field(S, 'subject', points) draws it by hand.
     Costs: one or two places not seen before are a short run of Strehl each. The whole, or three places and more, is
         one full develop for each side, then kept: 0.4 GB for 60 million pixels. What the ground key took needs as
-        much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set, all but one or two places
-        of a large photograph wait their turn by themselves. Those two run on the card too: see the page `queue`.
+        much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set, a whole, a preset, beside=
+        and three places or more of a large photograph wait their turn by themselves. One or two places and quick=True
+        do not, though they run on the card too: see the page `queue`.
     Cannot: show HDR or an AVIF. For the shots behind a place take window. preset= shows places and the whole, no
         grid and no hunt. A clean hunt proves no clean picture.
     Not yet:

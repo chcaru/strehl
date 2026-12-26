@@ -73,7 +73,7 @@ QUEUE = (                                       # `python scripts/bench queue`: 
     'your own, where a hold keeps its notes. Without BENCH_LOCKS no lock is taken and nobody waits: look, develop and '
     'offer go on at once, and so does render.held, below, which says so.',
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
-     'any file, any whole picture and any preset, by look, develop, offer, ask with shows=, or field(S, "picture"). In '
+     'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
      'look also three places and more, beside=, "grid" and "all". It asks for 27 GB of free memory.'),
     ('Starts the engine and does NOT wait', 'window that has to render, renders, fold, finish, why, replay, by_size, '
      'written_by and the like, which fold; peek, and lost with the shots; one or two places in look, look(quick=True), '
@@ -85,7 +85,7 @@ HOLD = ('from bench import render                             # with BENCH_LOCKS
         '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once',
         '# 12 is for folds and places. For a window that has to render leave need= out: it is 27 then')
 HELD = ('Inside a hold look, develop and offer do not wait again. Start no program in it that takes a hold too: where no '
-        'other lock is free it waits for you, and if you wait for it, neither ever goes on. The lock is a folder, gpu.lock, '
+        'other lock is free, or too little memory, it waits for you, and if you wait for it, neither ever goes on. The lock is a folder, gpu.lock, '
         'and one job has it at a time. A PC that carries more says so in the file slots.txt of its lock folder, a number '
         'from 1 to 9: with 3 there are also gpu2.lock and gpu3.lock, and the oldest three tickets may run, if there is '
         'memory for them. Memory is looked at when a job may start, and what one that began just before will still take '
@@ -95,18 +95,18 @@ HELD = ('Inside a hold look, develop and offer do not wait again. Start no progr
 
 
 DISK = (                                        # `python scripts/bench disk`: what may go
-    ('May go when no Python with the bench is open', 'made and made-..., the drawn beetle; tmp, known and dark. The next '
-     'call makes again what it needs. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
-     'blind look, are gone then. Whole pictures go by themselves: when a new one is made and all of a photograph have '
-     'more than 12 GB, or BENCH_KEEP_GB, the oldest without a name are dropped.'),
+    ('May go when no Python with the bench is open', 'made and all that begins with made-, for a program drew it; tmp, '
+     'known and dark. The next call makes again what it needs. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
+     'blind look, are gone then. Whole pictures go by themselves: when a new one is made and those of one photograph '
+     'take more than 12 GB together, or BENCH_KEEP_GB, the oldest without a name are dropped.'),
     ('May go when nobody works with it', "a window's folder, w.folder, some 7 GB. Only the shots and one whole render "
      'bring it back, and if an older program filled it, not the same one. A window can lie on the disk under two names, '
      "and then deleting one frees nothing: (w.folder / 'planes.bin').stat().st_nlink counts them."),
     ('Ask first, with the list', 'a master: only the shots, its placement map, the same program and the same switches '
      'make it again, so look whether they are still there. The rest of photographs/<name>: masks, kept pictures, pages '
      "of compose, and offers with the answers of its person. Whatever lies in another's folder."),
-    ('Small, and best left', 'stacks.json: it names every photograph, its masters and its settings, and nothing makes it '
-     'again. asked: without it no window is found by its call, and the next call renders the whole stack. files: it tells '
+    ('Never, for it frees nothing', 'stacks.json: it holds the names that somebody gave to photographs, with their masters '
+     'and settings, and nothing makes it again. asked: without it no window is found by its call, and the next call renders the whole stack. files: it tells '
      'which part of a photograph a written file shows.'),
     ('Never without a yes', 'shots.'),
 )

@@ -185,8 +185,8 @@ def held(what, need=START_GB):
     lock: it says so once, and goes on at once, whatever `need` says. Waits its turn with a ticket; gives both back on
     every way out. Inside another hold of the same thread, its own or one of `look` and `develop`, it goes on at once,
     and `need` is not asked. Another thread waits its turn. Start no program inside a hold that takes one too, and wait
-    there for no thread of your own that does. Where no other lock is free it waits for you, and if you wait for it,
-    neither ever goes on."""
+    there for no thread of your own that does. Where no other lock is free, or too little memory, it waits for you, and
+    if you wait for it, neither ever goes on."""
     me = threading.get_ident()
     if me in pace._mine:
         yield

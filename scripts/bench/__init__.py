@@ -146,10 +146,10 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand.
         It takes no lock. On a PC with a lock folder, set BENCH_LOCKS to that and BENCH_HOME to one of your own, and put
-        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
-        and for 27 GB of free memory; `need=` names another figure. Without BENCH_LOCKS it waits for nothing. Start no
-        program inside a hold that takes one too, and wait there for no thread of your own that does. Where no other
-        lock is free it waits for you, and if you wait for it, neither ever goes on.
+        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn, and for
+        27 GB of free memory; `need=` names another figure. Without BENCH_LOCKS it waits for nothing. Start no program
+        inside a hold that takes one too, and wait there for no thread of your own that does. Where no other lock is
+        free, or too little memory, it waits for you, and if you wait for it, neither ever goes on.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
         does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
@@ -697,10 +697,10 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
     Costs: seconds, on the graphics card or on many cores. Nothing is kept.
         For a real stack it takes some 3.4 GB of memory.
         It takes no lock. On a PC with a lock folder, set BENCH_LOCKS to that and BENCH_HOME to one of your own, and put
-        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
-        and for 27 GB of free memory; `need=` names another figure. Without BENCH_LOCKS it waits for nothing. Start no
-        program inside a hold that takes one too, and wait there for no thread of your own that does. Where no other
-        lock is free it waits for you, and if you wait for it, neither ever goes on.
+        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn, and for
+        27 GB of free memory; `need=` names another figure. Without BENCH_LOCKS it waits for nothing. Start no program
+        inside a hold that takes one too, and wait there for no thread of your own that does. Where no other lock is
+        free, or too little memory, it waits for you, and if you wait for it, neither ever goes on.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
         finish(w, recipe), or it needs a whole render. The refusal says which.

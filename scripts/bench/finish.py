@@ -147,8 +147,9 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         how many pixels off a cut edge it is true: 256 with light=w.whole, 896 for a merge folded anew. Nearer, it
         warns.
         .warnings lists what the engine warned of on the way, in its own words, and they are printed too.
-    Costs: a fold, and seconds more. It takes no lock, as `fold` does not: see its page. On the card it took 6.3 GB of commit at
-        its peak, for windows of 151 planes, 4344 x 2478 pixels, and 182 planes, 2004 x 1800. A wider place takes more.
+    Costs: a fold, and seconds more. It takes no lock, as `fold` does not: see its page. On the card it took 6.3 GB of
+        commit at its peak, for windows of 151 planes, 4344 x 2478 pixels, and 182 planes, 2004 x 1800. A wider place
+        takes more.
     Cannot: work without the numbers of the whole picture. Where a window has lost its finish.json, the refusal says so,
         and the same call of `window` with again=True renders the stack once more and writes it; or give measured=.
         Be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole

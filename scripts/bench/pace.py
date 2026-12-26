@@ -13,8 +13,8 @@ waits, which says so. Any other ticket is named to those who wait and never touc
 
 A hold belongs to the thread that took it. A hold inside it, in the same thread, goes on at once, and does not ask for memory
 of its own. Another thread waits its turn as another program does, and so does a program started inside a hold. Where no
-other lock is free it waits for its parent, and if the parent waits for it, neither ever goes on. So let a program that you
-start under a hold take none, and wait inside a hold for no thread of your own that holds too.
+other lock is free, or too little memory, it waits for its parent, and if the parent waits for it, neither ever goes on. So
+let a program that you start under a hold take none, and wait inside a hold for no thread of your own that holds too.
 
 Memory is looked at when a job may start. What a job that began just before will still take, nobody knows then.
 """
@@ -182,7 +182,10 @@ def _why(root, ticket, need, free_gb):
     if (root / 'quiet.flag').exists():
         out.append('this PC is kept quiet: quiet.flag lies in its lock folder')
     elif len(taken) < len(doors(root)):
-        out.append(f'{free_gb:.0f} GB of memory are free, {need:.0f} are needed')
+        n, line = len(doors(root)), sorted(p.name for p in (root / 'queue').glob('*.txt'))
+        out.append(f'{free_gb:.0f} GB of memory are free, {need:.0f} are needed' if ticket and ticket.name in line[:n] else
+                   f'a lock is free, but only the oldest {n} tickets may run, and this is not one of them' if n > 1 else
+                   'the lock is free, but only the oldest ticket may run, and this is not that one')
     before = ahead(root / 'queue', ticket) if ticket else 'no ticket yet'
     return f'{before}.\n    ' + '\n    '.join(out)
 
@@ -248,7 +251,7 @@ def drop(ticket, lock, text):
 def held(what, need=START_GB):
     """Hold the PC's lock, or one of its locks, while the block runs. `what` says for what; None holds nothing. Start no
     program inside a hold that takes one too, and wait there for no thread of your own that does. Where no other lock is
-    free it waits for you, and if you wait for it, neither ever goes on."""
+    free, or too little memory, it waits for you, and if you wait for it, neither ever goes on."""
     root = locks()
     if root is None or threading.get_ident() in _mine or not what:
         yield
@@ -288,11 +291,11 @@ def turn(root, who, what, need, say, free_gb, patience, most=None):
                 got, lock = enter(root, who, what) or (None, None)
                 if got and not quiet.exists():      # the flag may have gone up in between
                     break
-                if got:
-                    drop(ticket, lock, got)
-                    ticket = got = lock = None
-            elif any(root.glob('gpu*.lock')):       # another job has the memory: this one keeps its place
-                short = None
+                if got:                             # the lock only: the place in the queue is kept
+                    drop(None, lock, got)
+                    got = lock = None
+            elif any(not gone(d / 'owner.txt') for d in root.glob('gpu*.lock')):    # another job has the memory:
+                short = None                        # this one keeps its place
             else:                                   # the queue never waits on one that cannot start
                 short = short or time.time()
                 if time.time() - short > SHORT_S:
