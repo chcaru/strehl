@@ -52,7 +52,7 @@ def renders(S, *, at=None, zoom=3, stops=0):
         four large ones, without a word until it is done. What was read and made is kept.
     Cannot: say which is best. It counts what the switches are known to cure, by the record beside each master, and
         judges nothing by the pixels: a spoilt master with a good record would stand first, and of two that tie the
-        newer file does. Nor does it know what a switch spoils. Open the sheets. A
+        newer file may. Nor does it know what a switch spoils. Open the sheets. A
         master without a record reads MADE HOW: UNKNOWN; nothing is guessed. To look closer, use look.
     Near: look, stack, develop
     """
@@ -183,7 +183,8 @@ def _register(made_with):
     rows = [(i, known.get(i[0], {})) for i in made_with.items()]
     return [f'  The list of switches says today: {CURES[i][0] if i in CURES else i[0]} is {word[r["rung"]]}'
             + (f'; read {r["record"]}' if r.get('record') else '') + '.'
-            for i, r in rows if r.get('rung') in word and i[1] != str(r.get('default'))]
+            for i, r in rows if r.get('rung') in word and i[1] != str(r.get('default'))] + [
+            f'  Nobody says whether {CURES[i][0]} was cleared.' for i, r in rows if i in CURES and not r]
 
 
 class Renders:
@@ -213,7 +214,7 @@ class Renders:
             lines.append('  None says how it was made, so none stands first. The sheet must tell.')
         else:
             holds = f'its record names {len(best.cures)} of {len(CURES)} known cures' if best.cures else 'no record names a cure'
-            newest = ' A tie goes to the newer file, which says nothing of the picture.' if self.ties else ''
+            newest = ' A tie goes to the cure that counts for more, then to the newer file, which says nothing of the picture.' if self.ties else ''
             rest = ', '.join(r.name for r in self.ties)
             rest = f'; {rest} {"tie" if len(self.ties) > 1 else "ties"} with it' if rest else \
                 f'; the next, {self.second.name}, has {len(self.second.cures)}' if self.second else ''

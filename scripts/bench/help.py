@@ -71,23 +71,24 @@ QUEUE = (                                       # `python scripts/bench queue`: 
     'A PC that several share may have a folder with one lock and a queue. BENCH_LOCKS names it, BENCH_LANE is your name in '
     'the queue, and BENCH_HOME a folder of your own, where a hold keeps its notes. Without BENCH_LOCKS look, develop and offer '
     'wait for nobody, and render.held, below, takes the folder of the PC that it was written on.',
-    ('Waits its turn by itself', 'a WHOLE picture of more than 8 million pixels, whoever makes it: look, develop, offer. It asks '
+    ('Waits its turn by itself', 'a WHOLE picture of more than 8 million pixels, whoever makes it: look, develop, offer, field(S, "picture"). It asks '
                                  'for 27 GB of free memory.'),
-    ('Starts the engine and does NOT wait', 'window that has to render, fold, finish, why, replay, by_size, written_by and the like, '
+    ('Starts the engine and does NOT wait', 'window that has to render, renders, fold, finish, why, replay, by_size, written_by and the like, '
      'which fold; peek, and lost with the shots; one or two single places in look and develop; every example (run ...) and the '
      'tour. If your PC wants a turn for these, take one hold round them:'),
 )
 HOLD = ('from bench import render                             # it needs BENCH_HOME',
         "with render.held('what for', need=12):               # GB that must be free. It waits, prints, and gives back",
-        '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once')
+        '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once',
+        '# 12 is for folds and places. For a window that has to render leave need= out: it is 27 then')
 HELD = ('Inside a hold look, develop and offer do not wait again. Start no program in it that takes a hold too: it would wait for '
         'you for ever. The lock is one folder, gpu.lock: of a second slot that a PC may have the bench does not know. Work that '
         'needs no engine, such as lost(w, at, shots=False), texture and along, needs no hold.')
 
 
 DISK = (                                        # `python scripts/bench disk`: what may go
-    ('May go when no call runs', 'made-..., the drawn beetle; tmp; in photographs/<name>, looks. The next call makes again what it '
-                                 'needs. Whole pictures without a name drop out by themselves over 12 GB for each photograph, or '
+    ('May go when no Python with the bench is open', 'made-..., the drawn beetle, and tmp. The next call makes again what it needs. In '
+                                 'photographs/<name>, looks: the sheets that you were shown, and who was who in a blind look, are gone then. Whole pictures without a name drop out by themselves over 12 GB for each photograph, or '
                                  'BENCH_KEEP_GB.'),
     ('May go when nobody works with it', "a window's folder, w.folder, some 7 GB. Only the shots and one whole render bring it back, and "
      'if an older program filled it, not the same one. A window can lie on the disk under two names, and then deleting one '

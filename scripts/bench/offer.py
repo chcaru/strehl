@@ -65,7 +65,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         and row.painted the same in the frame; row.mask_on('B') is what he painted while B lay under his finger. A painting that the
         chat has spoiled is called damaged and gives no mask, and one that did not come at all is asked for; the letter
         beside it still chooses. .page is the page's path.
-        Of each file it says how bright the animal came out. Read these lines before you send the page: a version that you
+        Of each file it says how bright the animal came out, but for a finished one that was turned or made smaller. Read these lines before you send the page: a version that you
         judged on a view of your own can come out black.
     Costs: a file for each picture, which costs what a file of develop costs, and waits its turn as that does. A page
         weighs up to mb=.

@@ -1034,9 +1034,9 @@ def put(what, sentence, name=None, of=None):
     Gives: the tool as it stands on your shelf. Its typed numbers became handles, and the first animal's places and files are
         asked for by name, if old and new give the same on small made patches. If not, its code goes in as you typed it, and
         a line says so. Paths and private names in its words are taken out. Each thing taken out or left in is printed, and
-        the nearest tools: is yours new, a use, or a change of one of those? Its card.toml is yours to fill in by hand: also
-        (a list of other words for the fault), unsure, fails_on. shelf(...) finds it by these too, in any session that has
-        the same BENCH_SHELF.
+        the nearest tools: is yours new, a use, or a change of one of those? Its card.toml is yours to fill in by hand: also, a
+        list of other words for the fault, by which shelf(...) finds it too, and unsure and fails_on, which warn. Any session
+        with the same BENCH_SHELF finds it.
     Costs: one small folder, some ten runs on a patch of 96 pixels, and its own small() twice.
     Cannot: send it to anybody. Cannot take a file of yours along that the program imports: it refuses. Cannot know a private
         name that nobody told it: write such names, a line each, into private.txt on your own shelf. When you took a tool and

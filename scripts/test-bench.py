@@ -307,6 +307,12 @@ class BenchTests(unittest.TestCase):
             bench.window(kept, at=(30, 16), size=8, turn=0, store=mine)
         with self.assertRaisesRegex(ValueError, 'switches= would need a new fill'):
             bench.window(kept, turn=0, store=mine, switches={'STREHL_HULL': 'off'})
+        with self.assertRaisesRegex(ValueError, 'give at='):
+            bench.window(kept, size=8, turn=0, store=mine)
+        with open(kept / 'planes.bin', 'r+b') as f:
+            f.write(b'\xff\xff')
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(bench.Damaged, 'nothing fills it again'):
+            bench.window(kept, turn=0, store=mine).planes[0]
         with self.assertRaisesRegex(TypeError, "missing 'at'"):
             bench.window(self.root / 'stack', store=mine, program=self.root / 'program')
 
@@ -576,21 +582,22 @@ class BenchTests(unittest.TestCase):
 class Told(unittest.TestCase):
     """What a refusal and a finished picture say, without the engine."""
 
-    def bright(self, level):
+    def bright(self, level, doubt=''):
         look = importlib.import_module('bench.look')
         a = np.zeros((400, 400, 3), np.uint16)                      # black ground, and an animal in the midst
         a[100:300, 100:300] = level * 257
         a[100:140, 100:300] = 200 * 257                             # a fifth of it is bright
         mask = (a.max(2) > 0).astype(np.float32).view(importlib.import_module('bench.field').Field)
         mask.step, mask.at = 1, (0, 0)
-        with mock.patch.object(look, 'outline', lambda S: (mask, mask, '')):
-            return look.how_bright(types.SimpleNamespace(whole=lambda: a, S=None))[0]
+        with mock.patch.object(look, 'outline', lambda S: (mask, mask, doubt)):
+            return ''.join(look.how_bright(types.SimpleNamespace(whole=lambda: a, S=None)))
 
     def test_a_picture_that_came_out_black_is_told(self):
         self.assertIn('half of it at 2 of 255 or darker, the brightest tenth at 200', self.bright(2))
         self.assertIn('AS GOOD AS BLACK', self.bright(2))
         self.assertIn('half of it at 60 of 255', self.bright(60))
         self.assertNotIn('BLACK', self.bright(60))
+        self.assertEqual(self.bright(2, 'no ground was found'), '')
 
     def test_a_kept_word_is_refused_with_a_way_on(self):
         S = types.SimpleNamespace(state={})

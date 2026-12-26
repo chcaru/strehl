@@ -92,7 +92,7 @@ def _warned(said):
 
 
 @call
-def window(stack, at=None, size=800, *, store=None, map=None, switches=None, turn=1, program=None, again=False):
+def window(stack, at=None, size=None, *, store=None, map=None, switches=None, turn=1, program=None, again=False):
     """Opens one place of a stack: every plane there, its noise, and what the merge made of it.
 
     When: This place looks painted, or too soft. Did the shots hold more than the picture shows?
@@ -110,13 +110,13 @@ def window(stack, at=None, size=800, *, store=None, map=None, switches=None, tur
             shot is needed, nothing is rendered, and what you fold goes into your store.
         at (x, y in pixels): the middle of the place, in the full-size picture standing upright. A kept window
             opens at its own place without it.
-        size (pixels): the side of the square that you will judge. More is kept round it.
+        size (pixels): the side of the square that you will judge, 800 without it. More is kept round it.
         store (a folder): where windows are kept and found again. Without one, BENCH_STORE.
         map (a warp map file): places the planes as an earlier render did; without one the engine places
             them itself.
         switches (engine switches, {name: value}): added to what the desktop renders with.
         turn (quarter turns to the left): stands the file upright. 1 for a camera on its side, 0 for one
-            held level.
+            held level. A window does not remember it: say it again when you open one by its folder.
         program (a built strehl): the engine. Without one, BENCH_PROGRAM.
         again (True or False): renders the stack once more though the window is kept, as when its finish.json is lost.
     Example:
@@ -143,7 +143,8 @@ def window(stack, at=None, size=800, *, store=None, map=None, switches=None, tur
         7 GB for those planes at size 800, and ten places are 70 GB. Nobody deletes them: w.folder is where
         this one lies. The same call finds it again at once. A new build of the program, or any other switch,
         even one the engine does not know, is a new render and a new folder. If its files
-        changed on disk it is refused, and the next call fills it again.
+        changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
+        only, for the shots are not at hand.
         It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
         and for 27 GB of free memory; `need=` names another figure. Start no program inside a hold that takes one too: it
@@ -160,8 +161,11 @@ def window(stack, at=None, size=800, *, store=None, map=None, switches=None, tur
         given = [k + '=' for k, v in (('map', map), ('switches', switches), ('again', again)) if v]
         if given:
             raise ValueError(f'{stack} is a window that is kept already, and {", ".join(given)} would need a new fill: name '
-                             'the folder of the shots for that. fold(w, switches) merges a kept window under other switches')
+                             'the folder of the shots for that. fold(w, w.recipe | {name: value}) merges a kept window under one more switch')
+        if at is None and size:
+            raise ValueError('size= is a square round a place: give at=(x, y) too, or neither for all that this window shows')
         return _from_disk(pathlib.Path(stack).resolve(), at, size, store, turn, program)
+    size = size or 800
     if at is None:
         raise TypeError("window: missing 'at'. Say x, y of the place, in the full-size picture standing upright. Only the "
                         'folder of a kept window opens without it. Its page: help(window), or python scripts/bench window')
@@ -213,6 +217,7 @@ def window(stack, at=None, size=800, *, store=None, map=None, switches=None, tur
 
 def _from_disk(folder, at, size, store, turn, program):
     """A window that lies in a folder of its own, whoever filled it. The folder is read; folds go to `store`."""
+    size = size or 800
     store, program = store or os.environ.get('BENCH_STORE'), program or os.environ.get('BENCH_PROGRAM')
     if not store or not pathlib.Path(store).is_dir():
         raise FileNotFoundError(f'the folder for what you fold ({store or "none given"}): store=... or BENCH_STORE')
@@ -524,9 +529,10 @@ class Window:
 
     def _same(self, data, sha, what):
         if _sha(data) != sha:
+            again = ('The same call of window(...) fills it again' if self._note else
+                     'It was opened by its folder, so nothing fills it again: window(the folder of the shots, at=...) does')
             self._forget()
-            raise Damaged(f'{what} is not as it was kept: {self.folder} has changed on disk. '
-                          'The same call of window(...) fills it again')
+            raise Damaged(f'{what} is not as it was kept: {self.folder} has changed on disk. {again}')
 
     def _forget(self):
         """Take this window's note away, so that `window` asks the engine, which looks at every plane
@@ -707,7 +713,8 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         planes: only some planes, only these frames: find them in w.planes and w.numbers, and merge those in
             numpy: numpy.mean([w.planes[k] for k in range(3, 7)], 0) is the plainest. Laid into the merge with a soft
             mask m, [i, j, 1], light = a.light * (1 - m) + those * m, it mends one torn glint; finish(w, light=light)
-            carries it on, and seam(light, m[..., 0], a.light) looks for a step at its edge.
+            carries it on, and seam(light, m[..., 0], a.light) looks for a step at its edge: keep that edge under 3 px wide,
+            for of a softer one seam sees little, and read its .dropped.
         placebo, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.

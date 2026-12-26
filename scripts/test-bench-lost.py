@@ -200,6 +200,13 @@ class FromThePlanes(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'plane 99 was not looked at: there are 4 to 6'):
             lost._named(99, [4, 5, 6])
 
+    def test_a_named_plane_on_flat_ground_is_told_without_figures_from_nothing(self):
+        flat = np.full((N, N), 2000.)
+        planes = planes_of(flat)
+        for k in range(PLANES):
+            found = judge_placed(planes, flat, named=k)
+            self.assertTrue(all(abs(v) < 2 for v in found['beside'].values()), found['beside'])
+
     def test_noise_alone_is_no_detail(self):
         for seed in range(40):
             flat = np.full((N, N), 60.0 + 100 * seed)

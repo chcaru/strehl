@@ -83,7 +83,8 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         file say what they are instead. stops= lightens the sheet only. .files, .arrays[place][side], the pixels,
         .said, .kinds, the worst of each side's places. The hunt gives .files, .enlarge(places), which draws some
         of them larger, and .score([(x, y, 'what it is'), ...]).
-        Of a whole it says how bright the animal came out: its middle, and its brightest tenth.
+        Of a whole it says how bright the animal came out: its middle, and its brightest tenth. Where nothing tells the
+        animal from the ground it says nothing of that.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
         or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned.
@@ -771,7 +772,10 @@ def how_bright(p):
     corner = p.frame.rect[:2] if getattr(p, 'at_home', False) else (0, 0)
     if isinstance(p, Finished) and not p.at_home:           # turned or made smaller: the outline does not lie on it
         return []
-    on = v[cut_to(outline(p.S)[0], corner, 8, v.shape) > .5]
+    animal, _, doubt = outline(p.S)
+    if doubt:                                               # the ground would be counted as the animal
+        return []
+    on = v[cut_to(animal, corner, 8, v.shape) > .5]
     if on.size < 100:
         return []
     half, top = (int(np.percentile(on, q) / 257 + .5) for q in (50, 90))

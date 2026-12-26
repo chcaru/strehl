@@ -206,10 +206,10 @@ class Pages(unittest.TestCase):
 
     def test_an_argument_renamed_in_the_code_alone_fails(self):
         text = inspect.getsource(bench.window.__wrapped__)
-        self.assertEqual(text.count('size=800,'), 1)
+        self.assertEqual(text.count('size=None,'), 1)
         names = dict(vars(bench))
         with mock.patch.dict(H.CALLS):
-            exec(text.replace('size=800,', 'side=800,'), names)     # its page still says size
+            exec(text.replace('size=None,', 'side=None,'), names)     # its page still says size
             found = H.faults('window')
             self.assertIn('window: argument side is not on its page', found)
             self.assertIn('window: its page has an argument size that the code lacks', found)

@@ -85,8 +85,8 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         field(S, 'subject', points) draws it by hand.
     Costs:
         - nothing before somebody looks. With a function, name= makes the whole at once.
-        - a file is one full develop. The first time for these settings a short run goes before it, and up to two full
-          ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The
+        - a file is one full develop. The first time for these settings a short run goes before it, and one or two
+          full ones follow, to see how bright it came out and what the ground key took. They are kept: 0.4 GB each for 60 million pixels. The
           bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest without a name.
         - where BENCH_LOCKS is set a file or a whole waits its turn for the card by itself: see the page `queue`.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).

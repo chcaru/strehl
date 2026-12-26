@@ -39,8 +39,9 @@ def lost(where, at, *, size=200, plane=None, shots=True, stack=None, master=None
         at (x, y in pixels of the upright, full-size picture): the middle of the place.
         size (pixels a side): the place that is compared. Small enough to hold one surface.
         plane (a plane of the stack): reckons the answer from this one, as a window's .numbers count them. Without it from the
-            plane with the most fine detail, which beside something bright may be the blurred rim of a glint: look at
-            the drawing, find the plane that shows the skin, and name it.
+            plane with the most fine detail, which beside something bright may be the blurred rim of a glint: go through
+            w.planes, or along(...), find the plane that shows the skin, and name it. A blurred plane that you name
+            reads IN THE SHOTS ONLY as well: that a plane is the sharp one, your eye must say.
         shots (yes or no): False asks the window alone, where the shots are not at hand: its placed planes
             stand in for them, and no engine runs. It takes at, size, plane= and master= only.
         stack (a folder): the shots, for a window that was opened by its folder.
@@ -75,8 +76,8 @@ def lost(where, at, *, size=200, plane=None, shots=True, stack=None, master=None
         so; with shots=False it cannot, for a window does not know them. A flat surface has no detail to lose
         and reads "in neither". With shots=False it cannot see what was lost before the merge, where the shots
         were put together and laid on each other: the answers then speak of the placed planes, and print says
-        so. Search the whole picture, for at='grid' is not built: t = texture(w, w.whole, cell=48) judges every cell
-        of a window in one call, and [t.where(i, j) for i, j in numpy.argwhere(t.weak)] are the places to ask about.
+        so. Search the whole picture, for at='grid' is not built: t = texture(w, w.whole, cell=48) goes over a window
+        in one call, and [t.where(i, j) for i, j in numpy.argwhere(t.weak & t.sure)] are the places to ask about.
         Why the merge lost it, w.why(x, y) tells.
     Not yet:
         stops: `.save('file.png', stops=5)` lifts the four sides alike.
@@ -249,7 +250,7 @@ def _judge(shots, master, dark=1.8, slope=0.4, inner=np.s_[:, :], same_unit=True
     control = min(far, key=lambda k: detail[k])
     kept = float((d[best] * m).mean() / max(detail[best], 1e-12))
     beside = {k: like(d[best], d[k], detail[best], detail[k]) for k in (best - 1, best + 1)
-              if 0 <= k < len(d) and detail[k] > 0.5 * detail[best]}
+              if 0 <= k < len(d) and detail[k] > 0.5 * detail[best] > 0}
     if not seen(best):
         # The master's own noise is at most that of one shot: detail beyond it was made.
         answer = 'in the master only' if power > 3 * left[best] else 'in neither'
@@ -353,18 +354,21 @@ class Lost:
                         'one, ask about it alone, with a smaller size=' + ('' if named else ', and name the plane that shows its skin, '
                         'plane=, for this one may be a blurred glint') + '. Else what you miss was not in the light: a new light, or the curve.',
              'in the shots only': 'The detail was caught and the merge or a later step lost it: w.why(x, y), '
-                                  'then fold.',
+                                  'then fold.' if not named else f'The master does not show the detail of plane {self.sharpest}. If that '
+                                  'plane is the sharp one there, the merge or a later step lost it: w.why(x, y), then fold. If it '
+                                  'is a blurred one, this says nothing.',
              'in neither': 'No shot shows detail over its noise here: a flat surface, too little light, or no '
                            'plane in focus. A new shot, if there should be any.' if not named else
                            'The plane that you named shows no detail over its noise here.',
              'in the master only': 'The master shows detail that no shot has: the merge made it. Another render, '
                                    'or fold.' if not named else 'The master shows detail that the plane which you named has not.',
              'not still': 'Shots beside each other differ though both are sharp: something moved, or was laid '
-                          'wrongly. Take one plane.'}[self.answer]
+                          'wrongly. Take one plane.' if not named else f'Plane {self.sharpest} and one beside it differ. If '
+                          'both are sharp, something moved, or was laid wrongly. If they are blurred, this says nothing.'}[self.answer]
         if self.answer == 'in both' and self.holes:
             n = 'Most of the detail was caught, and the master has it. Look at the spots below: there it may not.'
         if not self.sharp:
-            told = f'  no plane has detail over its noise; plane {self.sharpest} has the most\n'
+            told = f'  no plane has detail over its noise; plane {self.most} has the most\n'
         else:
             told = (f'  the most fine detail is in plane {self.sharpest}, and the answer is reckoned from it\n' if self.sharpest == self.most
                     else f'  the answer is reckoned from plane {self.sharpest}, which you named; the most fine detail is in plane {self.most}\n')

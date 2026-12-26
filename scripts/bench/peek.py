@@ -77,8 +77,8 @@ def peek(what, *, shots=7, turn=None, program=None):
         says that the depth goes on. `.picture` is the shots laid together, small, with the findings drawn; `.arrays`
         holds outline, light and detail; `.save('file.png')` draws it.
     Costs: the engine reads each shot once. For that long they lie among the temporary files, 120 MB for a shot of 60 million
-        pixels; nothing is kept. No card, though the engine runs, some seconds on small shots. shots=16 costs little more
-        than 7 and asks about other places too.
+        pixels; nothing is kept. No card, though the engine runs, some seconds on small shots. shots=16 asks about other places
+        than 7 does, for about twice the reading and twice the room among the temporary files.
     Cannot: know what you meant to cut, or whether a leg was ever there: that is why it asks. Name a leg or an
         antenna: it says where. Find every part that melts. A reviewer darkened 15 parts of three beetles that it was
         tuned on: it asked about 14 that faded evenly, 12 that faded over the outer half and 10 whose outer half was

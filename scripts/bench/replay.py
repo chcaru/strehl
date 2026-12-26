@@ -690,10 +690,10 @@ def replay(w, recipe=None, *, vote=None, choose=None, last=None, inside=None, on
         use prints it. Where it is over 0.02 DN at 99 % of the values, or over 0.5 DN at any, it refuses.
     Costs: memory for all that the window KEPT, border and all, and not for the size= that you opened: by the bench's own
         reckoning 3.3 GB for 182 planes of 2,004 x 1,800 pixels, 5.6 for 131 of 2,592 x 2,592, and 9.3 for 151 of
-        4,344 x 2,478, which is refused. More with functions of yours. About
-        2 GB stay until another window or recipe is asked for, and as long as you hold what it gave. Over 8
+        4,344 x 2,478, which is refused. More with functions of yours. Of the
+        5.6 some 2 stay until another window or recipe is asked for, and as long as you hold what it gave. Over 8
         GB, or where less than 10 GB would stay free, it refuses. vote is called once with arrays of all
-        planes: a copy of size 0 alone is 0.9 GB there, so give a function of k for a large place. The two
+        planes: a copy of size 0 alone is 0.9 GB for those 131, so give a function of k for a large place. The two
         folds do not take this PC's lock, as `fold` does not.
     Cannot: prove your change. The distance is of the merge as it stands: no engine holds yours, so nothing
         checks it but your eye and the measures. It says nothing of the glint layer and the restoration,

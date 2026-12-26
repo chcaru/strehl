@@ -100,7 +100,7 @@ def _lying(w, light):
 def _how_to_fill(w):
     """What gives a window its missing finish.json. Only when asked for: it is a whole render."""
     if not w._note:
-        return 'This one was not opened by window(...), which fills one that has its numbers.'
+        return 'This one was opened by its folder. window(the folder of the shots, at=...) fills one that has its numbers.'
     return ('The same call as window(..., again=True) renders the whole stack once more, keeps the planes that lie '
             'there, and writes the numbers beside them. help("window") says what that costs. Without again=True nothing '
             'is rendered.')
