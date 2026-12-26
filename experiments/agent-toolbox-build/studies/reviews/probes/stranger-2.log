@@ -1,0 +1,38 @@
+$ studies.py labelled-plate --master SCRATCH\stranger\moth.tif
+  ended 3: labelled-plate cannot be made of this photograph: it needs a file of places that somebody named on this animal: places.json (places=). How it comes by it: who looks at it writes one: {"left_eye": [1200, 3400], "shield": [[1500, 900], [2100, 1300]]}, in pixels of the upright picture
+
+$ studies.py labelled-plate --master SCRATCH\stranger\moth.tif --places SCRATCH\stranger\places.json --title A mo
+  ended 0: labelled-plate, in SCRATCH\stranger\plate: plate.jpg
+  has to stand under it: photograph with drawn lines; the names are those of its file of places
+  names: 3
+  lines that cross: 0
+  names beside the animal: 0
+  memory gb: 0.47
+
+$ studies.py labelled-plate --master SCRATCH\stranger\moth.tif --places SCRATCH\stranger\wrong.json
+  ended 3: labelled-plate cannot be made of this photograph: it needs two named places at least, and its file of places has 1
+
+$ studies.py slices-by-height --master SCRATCH\stranger\moth.tif --depth SCRATCH\stranger\moth.depth.tif --out SCRATCH
+  ended 0: slices-by-height, in SCRATCH\stranger\slices: slices.jpg
+  has to stand under it: light from the photograph; moved, each slice onto a pane of its own; the gaps are drawn
+  slices: 7
+  planes from: 27.25181402206421
+  planes to: 59.314815521240234
+  memory gb: 0.61
+
+$ studies.py slices-by-height --master SCRATCH\stranger\moth.tif --depth SCRATCH\stranger\moth.depth.tif --turn 0
+  ended 3: slices-by-height cannot be made of this photograph: its depth map does not lie on this picture. Either the picture was cropped after the merge: then it wants the master itself, or a finished picture of the whole frame. Or the camera was held another way than turn=0 says: turn=0 is a level one
+
+$ studies.py pour-of-focus --planes SCRATCH\stranger
+  ended 3: pour-of-focus cannot be made of this photograph: it needs a kept window, every plane of one place: window(...) of the bench makes one
+
+$ studies.py star-chart --master SCRATCH\stranger\moth.tif --starz 5
+  ended 1: star-chart ended with 2. The end of what it said:
+usage: make.py [-h] --master MASTER [--outline OUTLINE] [--turn TURN] --out
+               OUT [--stars STARS] [--body BODY]
+make.py: error: unrecognized arguments: --starz=5
+
+$ studies.py star-char --master SCRATCH\stranger\moth.tif
+  ended 1: no study is called 'star-char'. star-chart is. studies('in your own words') searches, studies() lists them
+
+exit 0

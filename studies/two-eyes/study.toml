@@ -1,0 +1,36 @@
+answers = "Two views from inside one lens: a pair for crossed eyes, a red and cyan picture, a film that sways."
+also = ["stereo", "anaglyph", "three dimensions", "coloured glasses", "left and right", "parallax", "wiggle"]
+kind = "study"
+station = "stack"
+unsure = "Only the glints differ as they did in the lens; the skin is moved by a depth map, and tears at steep edges."
+licence = "MIT OR Apache-2.0"
+shows = "The place in true depth, for crossed eyes or red and cyan glasses, and its glints twinkling from one side to the other."
+leaves_as = "stills and a film"
+rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-eyes.md"
+author = "own agent"
+first = "green scarab"
+
+[cost]
+memory = "3.03 GB"
+
+[needs]
+files = ["planes"]
+helps = ["master"]
+planes = 40
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 3.03
+run = "31396e263e1e9ed4"
+text = "dc6042a24ea2798bf7b6e9e49fbd161d"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 2.32
+run = "3f3c11b369111bad"
+text = "dc6042a24ea2798bf7b6e9e49fbd161d"
