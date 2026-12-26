@@ -90,16 +90,16 @@ def atlas(S, name='atlas', faces=None):
         c.pane('lines', lines)
         c.pane('stars', stars)
         c.pane('title', 'The sky of a black jewel beetle', box=(LEFT, 12), size=27, face='italic')
-        c.pane('what', f'{len(found)} pits of the shield behind its head, each at half the width of its light and in its own hue. A rule found '
-               f'them; it leaves out the rim, and misses some. From each of the {len(bright)} strongest a line runs to the nearest that is '
-               'stronger.', box=(LEFT, 25, 225), size=10, face='narrow', source='record: pit-atlas.py, a rule over the chosen picture "B, deep"')
+        c.pane('what', f'Each star is one of {len(found)} pits in the shield behind the beetle\'s head, drawn where it lies, in the colour in which it '
+               f'shines. From each of the {len(bright)} strongest, by size and light, a line runs to the nearest that is stronger still. A program found the pits; it '
+               'leaves out the rim, and misses some.', box=(LEFT, 25, 225), size=10, face='narrow', source='record: found in the photograph by pit-atlas.py')
         c.pane('north', 'towards the head', box=(LEFT + 126, 34), size=9, face='narrow', colour='dim')
-        c.pane('foot', "The numbers are pixels of the photograph. The dashed line, the shield's edge, was read off the picture by an agent.",
-               box=(LEFT, 226, 200), size=8, face='narrow', colour='dim')
+        c.pane('foot', "The numbers along the edge count pixels of the photograph, for no scale has been measured for this animal. The dashed line is "
+               "the shield's edge as an agent saw it; no person has checked it.", box=(LEFT, 226, 225), size=8, face='narrow', colour='dim')
     return c
 
 
 if __name__ == '__main__':
     S = stack('black-jewel-beetle', author='plate agent')
-    c = atlas(S, 'atlas in garamond', scarab.garamond(sys.argv[2])) if len(sys.argv) > 2 else atlas(S)
+    c = atlas(S, 'the sky of a beetle', scarab.garamond(sys.argv[2])) if len(sys.argv) > 2 else atlas(S)
     c.write(sys.argv[1])

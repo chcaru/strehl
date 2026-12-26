@@ -10,8 +10,13 @@ author.
 *The green scarab's chosen picture on a page of 366 x 330 mm, made by
 [`plate-scarab.py`](plate-scarab.py). The names of the parts were read off the picture by an agent
 and nobody has checked them, so each carries a small ring. Species, place and collector stand in no
-record that the bench can read: that frame waits for a person. The stack holds no scale, so the bar
-counts pixels and says so.*
+record that the bench can read: that frame waits for a person. No scale was measured for this animal,
+so the plate has no bar and says that.*
+
+A page of 366 mm cannot be read on a telephone. `plate-scarab.py ... telephone` makes another of 70 x
+172 mm: seven names in place of twelve, larger type, two details. Shown 400 pixels wide:
+
+![The green scarab on a page for a telephone](plate-scarab-telephone.jpg)
 
 ## How a hand's change and the code's next run both stand
 
@@ -44,7 +49,8 @@ every hand did, and an undone step's number brings it back. What the code said i
 
 **An undo in the photograph's own history** reaches the page as well. A pane that shows the
 photograph asks the history what its steps come to; a step that was taken back is not in it. Where
-the program `strehl-history` is not named, the pane follows the settings file alone and says that.
+the program `strehl-history` is not named, the pane follows the settings file alone and says that. The
+first run of this on the card failed: the page looked for the history under one of its two names only.
 
 ## An animal that the frame cuts
 
@@ -120,7 +126,7 @@ runs beside it, and the file may load nothing from anywhere (its own rule, `defa
 A button copies the changes as text, one line each:
 
 ```text
-strehl page 1 "plate"
+strehl page 1 "the green scarab"
 "Scutellum" box 24.37 104.2
 "Suture" at 3236.4 5012.8
 "Elytron" text "Wing case"
@@ -161,30 +167,44 @@ drawn.
 Strehl keeps one scale for each subject, `ScaleCalibration` in `catalog-subjects.rs`: micrometres a
 pixel, *measured* on a slide or *entered* as a magnification and a pixel pitch (VERIFIED). `S.scale`
 speaks that form. `scale` in `stacks.json` is a copy of the subject's, as it was on the day of the
-copy; `S.scale =` keeps one in the bench. If both are there and differ by more than 1 in 100, the
+copy, and names the render that it was read for, `"master": "..."`; without that name it is not used.
+`S.scale =` keeps one in the bench. If both are there and differ by more than 1 in 100, the
 page prints both. The bench does not read the desktop's catalogue itself, so it cannot tell when
 that changes.
 
 | What the page says of a number | When |
 | --- | --- |
-| measured on ..., over 11 rulings 100 µm apart, good to ... | the bench fitted them on a photograph of the slide |
-| measured on ..., between two places ... apart | somebody read two places there, and the bench divided |
+| measured on ..., over 11 rulings 100 µm apart, good to ... | the bench fitted them on the master of a photograph of the slide |
 | measured on ..., as Strehl keeps it | it is the subject's own, and names a slide |
 | entered, not measured | a magnification and a pixel pitch |
-| given by ... | somebody typed it, with or without a slide's name |
+| given by ... | somebody typed it, or read two places, or the rulings were read from an array that is not a master |
 
 A slide is measured so, with the lens as it stood for the animal:
 `S.scale = dict(slide='stage micrometre', of=T, line=((x, y), (x, y)), every=100)`. The line crosses the
 rulings of T, the photograph of the slide; all of them are fitted, and a line that is not square to them
 is allowed for, up to 15 degrees. MEASURED on drawn slides at three scales and four angles: within 3 in
-1,000 of the truth. Rulings at uneven distances, a missing one, or fewer than five are refused.
+1,000 of the truth. Rulings at uneven distances, a missing one, fewer than five, or fainter ones between
+those that were counted are refused.
 **No photograph of a real slide was tried.**
 
 A bar is never typed: its length comes from the scale and from how large the picture lies on the
-page, each time the page is drawn. **It gives a length only where a record says how the pixels lie
-in the master:** the photograph, a kept picture, a file that `develop` wrote, an array that knows
-its place. On any other file or array it counts that file's own pixels and says so, also where the
-size happens to fit, for every uncropped picture of a camera has the same size.
+page, each time the page is drawn.
+
+**A scale is a claim about one master.** The second reader found four ways to a bar that was wrong by
+two without a word: a slide read from a smaller copy, a person's picture made smaller, one that was a
+cut made larger, and another master of the same photograph. Three more were found here on the way: a
+scale from a slide that was merged at another size, a scale handed over from another photograph, and a
+labelled array whose pixels are not what the label says. The rule that closes them:
+
+- The scale keeps the SHA-256 of its master and the size. No other master gets a length from it.
+- A picture has a length only if it is known to show that master, at a known step: the photograph
+  itself, a kept picture, a file with the note that `develop` left beside it, or an array that *is* the
+  master. For an array a grid of its pixels is compared, since a label can be wrong.
+- Everything else counts pixels and says why: a person's own file, a map, a cut of an array, a picture
+  that somebody's code made. Files that `develop` wrote before this change count pixels too, for their
+  notes do not name the master.
+- A slide's master must be as large as the animal's. That the lens stood the same for both nobody can
+  check here.
 
 ## Whose words, and what is written
 
@@ -210,14 +230,17 @@ size happens to fit, for every uncropped picture of a camera has the same size.
 | the picture inside the PDF is the PNG's, code for code | |
 | a file or a kept name is never taken for words | slice 1's code |
 | with a scripted mouse: moved at both ends, retyped, taken away; read; the code runs again; all stand | the test above, without the hand's part |
-| the window shows what the page becomes | the page as it was before the hand |
+| the window shows what the page becomes: a small box round each thing, after the two pictures are laid on each other | a short name 1 mm off; the end of a pointer 20 pixels off |
+| a pointer never runs through its own words | the first page for a telephone |
 | a text changed on the way leaves the file as it was | ten such texts |
 | a scale from a slide, within 3 in 1,000 | a bent slide, a missing ruling, an empty one: each is refused |
 | each hand's undo takes back its own | a change that another hand laid over it stays |
 | an undo in the history reaches the page (needs the card and `strehl-history`) | the page with the step in it is another |
 | a page takes no more than 40 bytes a dot | slice 1's code, on four pages of five |
-| a bar counts what lies under it, on eight kinds of picture | slice 3's code, on five of them |
-| what its readers found: 22 tests of [theirs](reviews/), as they wrote them | slice 1 failed 18, slice 3 failed 18 |
+| a bar counts what lies under it, on fifteen kinds of picture | slice 3's code |
+| a scale is said of one master | the code before the second reading |
+| a place far outside is refused, and a line to it ends | the same; it never finished |
+| what its readers found: 26 tests of [theirs](reviews/), as they wrote them | slice 1 failed 18, slice 3 failed 18, the mended code 4 |
 | a smaller picture keeps its light | an average of codes |
 | lines and areas cover what they should | |
 

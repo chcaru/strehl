@@ -143,7 +143,9 @@ function pointer(x, g, b) {
   if (!e || e[0] >= b[0] && e[0] <= b[2] && e[1] >= b[1] && e[1] <= b[3]) return;
   const side = e[0] < (b[0] + b[2]) / 2, from = side ? b[0] - AIR : b[2] + AIR, run = (e[0] < from) === side ? Math.abs(e[0] - from) : 0;
   const drop = Math.abs(e[1] - level), bend = e[0] + (side ? 1 : -1) * Math.min(drop, run);
-  const d = 'M' + from + ' ' + level + (drop > .02 && Math.abs(bend - from) > .05 ? 'L' + bend + ' ' + level : '') + 'L' + e[0] + ' ' + e[1];
+  const above = e[1] < b[1], straight = e[0] >= b[0] && e[0] <= b[2];           /* right above or below its words: never through them */
+  const d = straight ? 'M' + e[0] + ' ' + (above ? b[1] - .5 * AIR : b[3] + .05 * em + .5 * AIR) + 'L' + e[0] + ' ' + e[1]
+    : 'M' + from + ' ' + level + (drop > .02 && Math.abs(bend - from) > .05 ? 'L' + bend + ' ' + level : '') + 'L' + e[0] + ' ' + e[1];
   const ink = x.now.open ? D.amber : D.ink, r = .35, sq = r => `M${e[0] - r} ${e[1] - r}h${2 * r}v${2 * r}h${-2 * r}z`;
   make('path', { d, fill: 'none', stroke: D.ground, 'stroke-width': .42, 'stroke-opacity': .7, 'stroke-linejoin': 'round' }, g);
   make('path', { d: sq(1.6 * r), fill: D.ground, 'fill-opacity': .7 }, g);
@@ -161,14 +163,14 @@ function draw(x) {
   svg.insertBefore(g, hits);
   if (t.kind === 'words') {
     const b = box(x), em = t.size * PT, ink = x.now.open ? D.amber : t.rgb;
-    pointer(x, g, x.now.open ? [b[0] - .35 * em, b[1], b[2] + .35 * em, b[3]] : b);
+    pointer(x, g, x.now.open ? [b[0] - .35 * em, b[1] - .35 * em, b[2] + .35 * em, b[3] + .35 * em] : b);
     const spin = t.turn ? make('g', { transform: `rotate(${t.turn} ${x.now.x} ${x.now.y + .72 * em})` }, g) : g;
     b[4].forEach((l, i) => {
       const e = make('text', { class: t.face, 'font-size': em, fill: ink, 'fill-opacity': t.strength, 'xml:space': 'preserve',
         x: x.now.x - (t.align === 'right' ? wide(l, t) : t.align === 'middle' ? wide(l, t) / 2 : 0), y: x.now.y + (.72 + i * LINE) * em }, spin);
       e.textContent = l;
     });
-    if (x.now.ring) make('circle', { cx: b[2] + .2 * em, cy: b[3] - .72 * em, r: .1 * em, fill: 'none', stroke: ink, 'stroke-width': .07 }, spin);
+    if (x.now.ring) make('circle', { cx: b[2] + .22 * em, cy: b[3] - .72 * em, r: .12 * em, fill: 'none', stroke: ink, 'stroke-width': .28 * .12 * em }, spin);
     if (x.now.open) make('rect', { x: b[0] - .35 * em, y: b[1] - .35 * em, width: b[2] - b[0] + .7 * em, height: b[3] - b[1] + .7 * em, fill: 'none', stroke: D.amber, 'stroke-width': .12 }, spin);
   } else {
     const d = 'M' + x.now.points.map(p => p.join(' ')).join('L') + (t.closed || t.kind === 'area' ? 'Z' : '');

@@ -14,7 +14,7 @@ import time
 
 import numpy as np
 
-from . import byhand, draw, faces, laid, vector
+from . import byhand, draw, faces, laid, scale, vector
 from . import marks as mk
 from . import photograph as ph
 from .help import call
@@ -35,7 +35,8 @@ MARKS = {'line': ('points', 'width', 'colour', 'strength'), 'area': ('points', '
 CHECKED = {
     'at': lambda v: mk.points([v])[0], 'box': mk.box, 'text': str, 'size': lambda v: mk.number(v, 'size', 1), 'source': mk.source,
     'colour': mk.colour, 'tint': mk.colour, 'face': lambda v: mk.one_of(v, 'face', tuple(faces.FACES)),
-    'align': lambda v: mk.one_of(v, 'align', ('left', 'middle', 'right')), 'turn': float, 'z': float,
+    'align': lambda v: mk.one_of(v, 'align', ('left', 'middle', 'right')), 'turn': lambda v: mk.number(v, 'turn', -3600, 3600),
+    'z': lambda v: mk.number(v, 'z', -1e6, 1e6),
     'strength': lambda v: mk.number(v, 'strength', 0, 1), 'points': lambda v: mk.points(v, 2), 'gain': lambda v: mk.number(v, 'gain', 0),
     'width': lambda v: mk.number(v, 'width', .01, 50), 'length': lambda v: mk.number(v, 'length', 1e-6)}
 
@@ -87,8 +88,9 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         laid on it is kept as a copy beside it.
     Cannot: draw what the camera saw: a pane lies over the photograph and changes no pixel of it. A name in fine type is
         believed: give each its source. A bar holds for the photograph and for what was made of it here. Of a
-        file or an array of which no record says how it lies in the master it counts the pixels, and gives no
-        millimetres. For a file of the photograph alone take develop.
+        file that develop did not write, of an array that is not the master itself, or of a picture that code of
+        yours made, nobody can say how many pixels of which master it shows: there a bar counts pixels, and
+        gives no millimetres. For a file of the photograph alone take develop.
     Not yet:
         steps: the photograph's own steps as panes, pulled apart. Lay kept pictures side by side, one pane each.
     Near: develop, field, offer
@@ -251,11 +253,9 @@ class Composition:
         `length` in mm of the subject; without it a round one, near a fifth of the picture."""
         self._picture(on, name)
         source = self._source(self._picture(on, name)['of']) if length is not None else None
-        if source and not source.sure:
-            raise ValueError(f'a bar of {length:g} mm cannot be drawn on {on!r}: {laid.strange(source)}. Without length= it counts its pixels')
-        if length is not None and self.S.scale is None:
-            raise ValueError(f'nobody knows how large a pixel of {self.S.name} is, so a bar of {length:g} mm cannot be drawn. Without '
-                             'length= it counts pixels. S.scale = micrometres a pixel, once you know')
+        if source and not (source.sure and scale.of(self.S, source.master)):
+            raise ValueError(f'a bar of {length:g} mm cannot be drawn on {on!r}: {laid.strange(source, self.S)}. Without length= it counts '
+                             'pixels')
         self._said(str(name), {'kind': 'bar', 'on': on} | {k: CHECKED[k](v) for k, v in dict(
             box=box, length=length, colour=colour, z=z).items() if v is not None})
 
@@ -282,8 +282,11 @@ class Composition:
                                     'without on=: box=, and for a detail at= and size=. If you mean the words, text='
                                     + (repr(what) if isinstance(what, str) else "'...'"))
             return {'kind': 'picture', 'of': self.shown(what)}
-        if pathlib.PurePath(what).suffix.lower() in PICTURES and not re.search(r'\s', pathlib.PurePath(what).name):
+        if pathlib.PurePath(what).suffix.lower() in PICTURES:
             raise LookupError(f'{_short(what)} is called as a picture is, and there is no such file. If you mean the words, text={what!r}')
+        if given['box'] is not None and len(given['box']) > 3:
+            raise LookupError(f'no picture is called {_short(what)}, and a box of four numbers is a picture\'s. If you mean the words, text={what!r}, '
+                              'and their box is left, top and a width that folds them')
         return {'kind': 'words', 'text': what}
 
     def _names_a_picture(self, what):
@@ -335,11 +338,12 @@ class Composition:
         step = getattr(a, 'step', None) if getattr(a, 'S', None) is not None else None
         step, at = step or W / b.shape[1], getattr(a, 'at', None) or (0, 0)
         if kind == 'picture':
-            named = getattr(getattr(a, 'S', None), 'name', None) == self.S.name            # and none that was cut out of one that knew its place
-            sure = named and all(abs(whole - n * step) <= step + 1 for whole, n in ((W, b.shape[1]), (H, b.shape[0])))
-            if not named:
+            whole = getattr(getattr(a, 'S', None), 'name', None) == self.S.name and all(      # and no part of an array that knew its place
+                abs(whole - n * step) <= step + 1 for whole, n in ((W, b.shape[1]), (H, b.shape[0])))
+            if not whole:
                 step, at = W / b.shape[1], (0, 0)
-            known = sure or abs(H / b.shape[0] - W / b.shape[1]) < .02 * W / b.shape[1] and not named
+            known = whole or abs(H / b.shape[0] - W / b.shape[1]) < .02 * W / b.shape[1] and getattr(a, 'S', None) is None
+            master = ph.fingerprint(self.S.master) if scale.is_master(b, self.S) else None
             if b.ndim not in (2, 3) or b.ndim == 3 and b.shape[2] != 3:
                 raise ValueError(f'an array for a page is [y, x] or [y, x, 3], not {b.shape}')
             if b.dtype.kind == 'f':
@@ -355,7 +359,7 @@ class Composition:
                 b = out
             else:
                 b, spoken = b.astype(np.uint16) * 257 if b.dtype == np.uint8 else b.astype(np.uint16), 'an array of codes'
-            more = {'known': bool(known), 'sure': bool(sure), 'said': spoken}
+            more = {'known': bool(known), 'master': master, 'said': spoken}
         else:
             if b.ndim != 2 or getattr(a, 'S', None) is None and abs(H / b.shape[0] - step) > .02 * step:
                 raise ValueError(f'a mask, or values, cover the whole picture: {b.shape[1]} x {b.shape[0]} has not the shape of {W} x {H}')
@@ -739,10 +743,10 @@ class Composition:
         for name, p in on.items():
             if p['kind'] != 'bar' or p['on'] not in on:
                 continue
-            s, source = self.S.scale, self._source(on[p['on']]['of'])
-            out.append(f'  {name!r} counts pixels of {source.what}, as {laid.strange(source)}.' if not source.sure else
-                       f'  {name!r}: {s.said}.' if s else
-                       f'  {name!r} counts pixels: nobody knows how large one is. S.scale = micrometres a pixel.')
+            source = self._source(on[p['on']]['of'])
+            s = scale.of(self.S, source.master) if source.sure else None
+            out.append(f'  {name!r}: {s.said}.' if s else f'  {name!r} counts pixels of {"the master" if source.sure else source.what}: '
+                       f'{laid.strange(source, self.S)}.')
         if self._told is None:
             self._told = self._lay()[1]
         out += [f'  Look: {t}.' for t in self._told]

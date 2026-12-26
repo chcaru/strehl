@@ -67,6 +67,30 @@ def photograph():
     return quiet(bench.stack, 'shell', author='the code')[0]
 
 
+def master_of(a, name, turn=1, more=(), **entry):
+    """A photograph whose master is this light, upright. `more`, further masters of it, as (name, light)."""
+    home = Path(HOME.name)
+    photograph()
+    a = a if a.ndim == 3 else np.repeat(a[..., None], 3, 2)
+    for file, light in (('master', a), *more):
+        small.write(home / name / f'{file}.tiff', light.astype(np.float32), turn)
+    known = json.loads((home / 'stacks.json').read_text())
+    known['stacks'][name] = {'renders': [str(home / name)], 'turn': turn, 'master': 'master'} | entry
+    (home / 'stacks.json').write_text(json.dumps(known))
+    return quiet(bench.stack, name, author='the code')[0]
+
+
+def written(S, name, a, frame=None, **more):
+    """A file with the note that develop(..., out=) leaves beside it."""
+    import cv2
+    ph, file = bench.photograph, Path(HOME.name) / f'{name}.png'
+    cv2.imwrite(str(file), a)
+    ph.write(ph.home() / 'files' / (ph.fingerprint(file) + '.json'), {
+        'stack': S.name, 'frame': (frame or ph.Frame(S)).note(), 'size': [a.shape[1], a.shape[0]], 'made_by': 'a test', 'true': False,
+        'light': ph.fingerprint(S.master), 'code': False} | more)
+    return str(file)
+
+
 class Page(unittest.TestCase):
     many = 0
 
@@ -76,8 +100,8 @@ class Page(unittest.TestCase):
         Page.many += 1
         self.name = f'page-{Page.many}'
 
-    def page(self, **more):
-        return compose_call(self.S, self.name, **{'page': (120, 130)} | more)
+    def page(self, S=None, **more):
+        return compose_call(S or self.S, self.name, **{'page': (120, 130)} | more)
 
     def dot(self, a, rgb, k):
         """The middle, in mm, of what is of one pure colour on a page."""
@@ -242,10 +266,21 @@ class HandAndCode(Hands):
                         (lambda: c.pane('x', 'x', on='beetle', at=(9, 9), size=1500), 'larger than the page'),
                         (lambda: c.hand('suture', size=1500, by='p'), 'larger than the page'),
                         (lambda: c.pane('x', lambda g: g.words('x', (9, 9), size=1500)), 'larger than the page'),
-                        (lambda: compose_call('shell', 'x'), 'takes a photograph'), (lambda: c.bar(on='beetle', length=2), 'nobody knows')):
+                        (lambda: compose_call('shell', 'x'), 'takes a photograph'), (lambda: c.bar(on='beetle', length=2), 'no record says of which master')):
             with self.assertRaises((ValueError, TypeError, LookupError)) as why:
                 f()
             self.assertIn(word, str(why.exception))
+
+
+class Beside(Page):
+    def test_the_history_is_looked_for_where_strehl_keeps_it(self):
+        for edits, want in (('a.b.strehl-edits.json', 'a.b.strehl-history.jsonl'), ('own.json', 'own.history'), ('a.b.json', 'a.b.history')):
+            self.assertEqual(laid.history_of(Path(HOME.name) / edits).name, want)
+        source = Path(bench.__file__).parents[2] / 'crates/strehl-edit/src/history.rs'
+        if source.is_file():                        # the two names come from there
+            said = source.read_text('utf-8')
+            self.assertIn('format!("{stem}.strehl-history.jsonl")', said)
+            self.assertIn('edits.with_extension("history")', said)
 
 
 class Kinds(Page):
@@ -497,10 +532,11 @@ class Bars(Page):
         return float(line.points[1][0] - line.points[0][0]), text
 
     def test_a_bar_is_as_long_as_what_it_measures(self):
-        for um, box in ((4.17, (5, 5, 60, 90)), (2.31, (5, 5, 97, 80)), (12.6, (5, 5, 33, 90))):
-            c = self.page()
-            c.pane('slide', Field.of(self.slide(um), self.S), box=box)
-            self.S.scale = dict(um_per_px=um, slide='a drawn slide')
+        for n, (um, box) in enumerate(((4.17, (5, 5, 60, 90)), (2.31, (5, 5, 97, 80)), (12.6, (5, 5, 33, 90)))):
+            S = master_of(self.slide(um), f'ruler-{n}')
+            c = self.page(S)
+            c.pane('slide', bench.field(S, 'master'), box=box)
+            S.scale = dict(um_per_px=um, slide='a drawn slide')
             c.bar(on='slide', box=(5, 110))
             long, text = self.bar(c)
             number, unit = text.split()
@@ -514,7 +550,7 @@ class Bars(Page):
             ruling = (middles[-1] - middles[0]) / (len(middles) - 1) / k                # mm of the page for 100 micrometres
             self.assertEqual(len(middles), int(600 * um / 100) - 1)
             self.assertLess(abs(long / (said / 100 * ruling) - 1), .01, (um, text))
-            self.S.scale = um * 1.03                                                    # a scale that is 3 in 100 wrong fails it
+            S.scale = um * 1.03                                                         # a scale that is 3 in 100 wrong fails it
             self.assertGreater(abs(self.bar(c)[0] / (said / 100 * ruling) - 1), .01)
 
     def drawn(self, um, tilt=0.0, dark=True, noise=.01, bend=0.0, gone=None):
@@ -539,8 +575,16 @@ class Bars(Page):
                 S.scale = dict(slide='a drawn slide', of=a, line=((120, 352), (1000, 340)), every=100)
                 self.assertLess(abs(S.scale.um / um - 1), .003, tell)
                 self.assertLess(abs(S.scale.um / um - 1), S.scale.error + .001, tell)
-                self.assertRegex(S.scale.how, r'^measured on a drawn slide, over \d+ rulings 100 µm apart, good to')
+                self.assertRegex(S.scale.how, '^given by the code, who names a drawn slide')         # an array says not of what it is
         self.assertGreater(abs(1 / np.cos(np.radians(7)) - 1), .005)                    # what the turn alone would have cost
+        T = master_of(self.drawn(4.17, 4), 'a-slide', turn=0)
+        for of in (T, bench.field(T, 'master')):
+            T.scale = dict(slide='a drawn slide', of=of, line=((120, 352), (1000, 340)), every=100)
+            self.assertLess(abs(T.scale.um / 4.17 - 1), .003)
+            self.assertRegex(T.scale.how, r'^measured on a drawn slide, over \d+ rulings 100 µm apart, good to')
+        T.scale = dict(slide='a drawn slide', of=Field.of(T.light[::2, ::2], T, 2), line=((60, 176), (500, 170)), every=100)
+        self.assertTrue(T.scale.how.startswith('given'))
+        self.assertLess(abs(T.scale.um / 4.17 - 1), .005)                               # its step is counted all the same
         S.scale = dict(slide='a drawn slide', between=((100, 350), (100 + 5000 / 4.17, 350)), um=5000)
         self.assertAlmostEqual(S.scale.um, 4.17, places=6)
         self.assertAlmostEqual(S.scale.error, 2 / (5000 / 4.17), places=6)
@@ -549,7 +593,7 @@ class Bars(Page):
         S, line = self.S, ((60, 350), (1040, 350))
         for given, word in ((dict(of=self.drawn(4.17, gone=3), line=line, every=100), 'even distances'),
                             (dict(of=self.drawn(4.17, bend=25), line=line, every=100), 'even distances'),
-                            (dict(of=self.drawn(60.), line=((500, 350), (600, 350)), every=2500), 'even|rulings were found'),
+                            (dict(of=self.drawn(60.), line=((500, 350), (600, 350)), every=2500), 'even|fainter|rulings were found'),
                             (dict(of=np.full((700, 1100), .5, np.float32), line=line, every=100), 'rulings were found'),
                             (dict(of=self.drawn(4.17, 20), line=line, every=100), 'not square'),
                             (dict(of=self.drawn(4.17), line=((-5, 350), (900, 350)), every=100), 'leaves the picture'),
@@ -561,43 +605,95 @@ class Bars(Page):
 
     def test_a_bar_from_the_slide_to_the_page(self):
         """The whole way: a photograph of a slide, its scale, and a bar over that slide on a page, within 1 in 100 of the rulings there."""
-        a = Field.of(self.slide(4.17), self.S)
-        self.S.scale = dict(slide='a drawn slide', of=a, line=((8, 450), (592, 450)), every=100)
-        c = self.page()
-        c.pane('slide', a, box=(5, 5, 70, 105))
+        S = master_of(self.slide(4.17), 'the-slide')
+        S.scale = dict(slide='a drawn slide', of=S, line=((8, 450), (592, 450)), every=100)
+        c = self.page(S)
+        c.pane('slide', bench.field(S, 'master'), box=(5, 5, 70, 105))
         c.bar(on='slide', box=(5, 115), length=1)
         long, text = self.bar(c)
         self.assertEqual(text, '1 mm')
         self.assertLess(abs(long / (10 * 100 / 4.17 * c.box('slide')[2] / 600) - 1), .01)
         self.assertIn('measured on a drawn slide', c.said)
+        self.S.scale = dict(slide='a drawn slide', of=S, line=((8, 450), (592, 450)), every=100)       # for an animal of the same size
+        self.assertTrue(self.S.scale.how.startswith('measured on a drawn slide'))
 
     def test_a_bar_counts_what_lies_under_it(self):
-        """Whatever is on the pane, a bar says no length that its own pixels do not have: `of` is how many of them one master's pixel is."""
-        S, a = self.S, self.slide(4)
+        """Whatever is on the pane, a bar says no length that its own pixels do not have: `um` is how large one of them is, or None where
+        nobody can prove it."""
+        a = self.slide(4)
+        S = master_of(a, 'under-a-bar', more=[('half', a[::2, ::2].copy())], theirs=str(Path(HOME.name) / 'as-large.png'))
         S.scale = 4
-        small = Path(HOME.name) / 'as-large-as-the-master.png'
-        bench.draw.png(small, np.zeros((900, 600, 3), np.uint16), 10)
-        whole = Field.of(a, S)
-        for what, um in ((whole, 4), (Field.of(a[::2, ::2], S, 2), 8), ('theirs', 4), (a, None), (a[::2, ::2], None), (whole[::2, ::2], None),
-                         (whole[100:400, 50:250], None), (str(small), None)):
-            c = self.page()
-            c.pane('it', what, box=(5, 5, 60, 90))
-            c.bar(on='it')
-            long, text = self.bar(c)
-            said = text.split()[1]
-            self.assertEqual(said == 'px', um is None, text)
-            pixels = long / (c.box('it')[2] / c._source(c._stand(c._read())['it']['of']).wide)
-            number = float(text.split()[0]) * {'mm': 1000, 'µm': 1, 'px': 1}[said]
-            self.assertAlmostEqual(pixels * (um or 1) / number, 1, delta=.005)
-            if um is None:
-                self.assertIn('counts pixels of', c.said)
-                with self.assertRaisesRegex(ValueError, 'no record says how'):
-                    c.bar(on='it', length=.1)
+        codes, Frame = np.zeros((900, 600, 3), np.uint8), bench.photograph.Frame
+        codes[100:800, 50:500] = 90
+        bench.draw.png(Path(HOME.name) / 'as-large.png', codes.astype(np.uint16) * 257, 10)
+        whole = bench.field(S, 'master')
+        relabelled = whole[100:550, 50:350].repeat(2, 0).repeat(2, 1).view(Field)
+        relabelled.S, relabelled.step, relabelled.at = S, 1, (0, 0)                     # a cut made larger, that calls itself the master
+        for tell, what, um in (
+                ('the master', whole, 4), ('its half', Field.of(a[::2, ::2], S, 2), None), ('no label', a[::2, ::2], None),
+                ('a half that keeps its label', whole[::2, ::2], None), ('a cut', whole[100:400, 50:250], None), ('a cut as large', relabelled, None),
+                ('theirs', 'theirs', None), ('a file as large', str(Path(HOME.name) / 'as-large.png'), None),
+                ('a file from here', written(S, 'here', codes + 1), 4), ('made smaller here', written(S, 'smaller', codes[::2, ::2] + 2), 8),
+                ('a crop from here', written(S, 'crop', codes[100:400, 50:250] + 3, Frame(S, crop=(50, 100, 200, 300))), 4),
+                ('from the half master', written(S, 'half', codes[::2, ::2] + 4, Frame(S, crop=(0, 0, 300, 450)),
+                                                 light=bench.photograph.fingerprint(S._find('half'))), None),
+                ('of another photograph', written(S, 'other', codes + 5, stack='shell'), None),
+                ('by code of somebody', written(S, 'code', codes + 6, code=True), None),
+                ('of an older bench', written(S, 'old', codes + 7, light=None), None)):
+            with self.subTest(tell):
+                c = self.page(S)
+                c.pane('it', what, box=(5, 5, 60, 90))
+                c.bar(on='it')
+                long, text = self.bar(c)
+                said = text.split()[1]
+                self.assertEqual(said == 'px', um is None, text)
+                pixels = long / (c.box('it')[2] / c._source(c._stand(c._read())['it']['of']).wide)
+                number = float(text.split()[0]) * {'mm': 1000, 'µm': 1, 'px': 1}[said]
+                if um or tell != 'from the half master':                                # there it counts the half master's own
+                    self.assertAlmostEqual(pixels * (um or 1) / number, 1, delta=.005)
+                if um is None:
+                    self.assertIn('counts pixels of', c.said)
+                    with self.assertRaisesRegex(ValueError, 'no record says of which master|said of another master'):
+                        c.bar(on='it', length=.1)
 
+    def test_a_scale_is_said_of_one_master(self):
+        a = self.slide(4)
+        S = master_of(a, 'two-masters', more=[('half', a[::2, ::2].copy())])
+        S.scale = 4
+        before = S.scale
+        S.master = 'half'
+        self.assertIsNone(S.scale)
+        c = self.page(S)
+        c.pane('it', bench.field(S, 'master'), box=(5, 5, 60, 90))
+        c.bar(on='it')
+        self.assertTrue(self.bar(c)[1].endswith('px'))
+        self.assertIn('was said of another master of 900 x 600 pixels', c.said)
+        with self.assertRaisesRegex(ValueError, 'a pixel of the two is not the same'):
+            S.scale = before
+        with self.assertRaisesRegex(ValueError, 'a pixel of the two is not the same'):  # a slide merged at another size
+            S.scale = dict(slide='a drawn slide', of=self.S, line=((8, 450), (592, 450)), every=100)
+        S.master = 'master'
+        self.assertEqual(S.scale.um, 4)
+        self.S.scale = before                                                           # as large, and another photograph
+        self.assertTrue(self.S.scale.how.startswith('given by the code'))
+        S.scale = None
+        for named, um in ((None, None), ('half', None), ('nobody', None), ('master', 4)):
+            S.entry['scale'] = {'um_per_px': 4, 'source': {'kind': 'measured', 'slide': 'a drawn slide'}} | ({'master': named} if named else {})
+            self.assertEqual(S.scale and S.scale.um, um, named)
+            self.assertIn({None: 'does not say of which master', 'half': 'is of another master', 'nobody': 'does not say of which',
+                           'master': ''}[named], scale.why(S))
+
+    def test_fainter_rulings_between_are_not_passed_over(self):
+        fine = 1 - self.drawn(4.17 * 2, noise=0) / self.drawn(4.17 * 2, noise=0).max(0)     # a ruling every 50 micrometres
+        coarse = self.drawn(4.17)
+        for deep in (.2, .5):                                                           # not counted as rulings, and counted as such
+            with self.assertRaisesRegex(ValueError, 'fainter'):
+                self.S.scale = dict(slide='a drawn slide', of=coarse * (1 - deep * fine), line=((60, 350), (1040, 350)), every=100)
     def test_a_bar_follows_a_picture_that_a_hand_makes_larger(self):
-        c = self.page()
-        c.pane('beetle', 'theirs', box=(5, 5, 40, 60))
-        self.S.scale = 5
+        S = master_of(self.slide(5), 'larger')
+        c = self.page(S)
+        c.pane('beetle', bench.field(S, 'master'), box=(5, 5, 40, 60))
+        S.scale = 5
         c.bar(on='beetle', length=1)
         one = self.bar(c)
         c.hand('beetle', box=(5, 5, 80, 120), by='its person')
@@ -606,13 +702,16 @@ class Bars(Page):
         self.assertAlmostEqual(two[0] / one[0], 2, delta=.01)
 
     def test_without_a_scale_it_counts_pixels(self):
-        c = self.page()
-        c.pane('beetle', 'theirs', box=(5, 5, 60, 90))
+        S = master_of(self.slide(5), 'no-scale')
+        c = self.page(S)
+        c.pane('beetle', bench.field(S, 'master'), box=(5, 5, 60, 90))
         c.bar(on='beetle')
         long, text = self.bar(c)
         self.assertEqual(text, '100 px')
         self.assertAlmostEqual(long, c.at('beetle', 200, 0)[0] - c.at('beetle', 100, 0)[0], places=6)
         self.assertIn('nobody knows how large one is', c.said)
+        with self.assertRaisesRegex(ValueError, 'nobody knows how large one is'):
+            c.bar(on='beetle', length=2)
 
     def test_one_scale_and_what_it_says_of_itself(self):
         S = self.S
@@ -621,7 +720,8 @@ class Bars(Page):
         self.assertEqual(S.scale.how, 'given by the code, and nobody said how it is known')
         S.scale = dict(magnification=2, pitch_um=3.76)
         self.assertEqual((S.scale.um, 'entered, not measured: 2 times' in S.scale.how), (1.88, True))
-        S.entry['scale'] = {'um_per_px': 1.88, 'source': {'kind': 'measured', 'slide': 'stage micrometre'}}         # as Strehl writes it
+        S.entry['scale'] = {'um_per_px': 1.88, 'source': {'kind': 'measured', 'slide': 'stage micrometre'},         # as Strehl writes it,
+                            'master': S.master.stem}                                    # and the master that it was read for
         self.addCleanup(S.entry.pop, 'scale')
         self.assertIsNone(S.scale.also)
         S.scale = 2.0
@@ -697,6 +797,23 @@ class Pixels(Page):
         self.assertAlmostEqual(self.drawn(A([(5.01, 5.02), (5.31, 5.02), (5.31, 5.32), (5.01, 5.32)])), .09, delta=.006)
         self.assertAlmostEqual(self.drawn(A([(-20, -20), (20, -20), (20, 20), (-20, 20)])), 400, delta=1.5)        # over the edge
 
+    def test_a_place_far_outside_is_refused_and_a_long_line_ends(self):
+        c = self.page()
+        c.pane('it', 'theirs', box=(5, 5, 60, 90))
+        for far in (1e12, 1e7, float('inf'), float('nan')):
+            for f in (lambda: c.pane('w', 'w', on='it', at=(far, 3), source='seen'), lambda: c.pane('w', 'w', box=(far, 3)),
+                      lambda: c.pane('pen', lambda g: g.line([(1, 1), (far, 5)]), on='it'), lambda: c.pane('z', 'z', box=(1, 1), z=far),
+                      lambda: c.pane('pen', lambda g: g.words('w', (3, far)))):
+                with self.assertRaises(ValueError, msg=str(far)):
+                    f()
+        c.pane('w', 'w', on='it', at=(100, 100), source='seen')
+        with self.assertRaises(ValueError):
+            c.hand('w', at=(1e12, 100), by='p')
+        self.assertEqual(set(c._stand(c._read())), {'it', 'w'})
+        near = self.drawn(M.mk.Line(np.array([(5., 20.), (60., 20.)]), .5, (1, 1, 1), 1, None, 'p', 'k'))
+        far = self.drawn(M.mk.Line(np.array([(5., 20.), (1e12, 20.)]), .5, (1, 1, 1), 1, None, 'p', 'k'))      # one that got in all the same
+        self.assertAlmostEqual(near, far, delta=.01)
+
     def test_type_stands_where_it_was_set(self):
         f = faces.face('serif')
         line, wide = faces.run('HHHH', 40, f)
@@ -709,6 +826,20 @@ class Pixels(Page):
             self.assertTrue(20 <= along[0] < 21.5 and 20 + wide - 1.5 < along[1] <= 20 + wide + .2, (turn, along, wide))
             self.assertAlmostEqual(across[1], 20, delta=.15)                            # they stand on the line
             self.assertAlmostEqual(20 - across[0], .7 * 40 * faces.PT, delta=1)
+
+    def test_a_pointer_never_runs_through_its_own_words(self):
+        c = self.page()
+        c.pane('it', 'theirs', box=(5, 5, 60, 90))
+        x, y = c.at('it', 300, 450)
+        for n, (dx, dy) in enumerate((a, b) for a in (-30, -12, -6, -1, 4, 20) for b in (-25, -9, 6, 25)):
+            for source in ('seen', 'open'):
+                c.pane('w', 'femur and so on', on='it', at=(300, 450), box=(x + dx, y + dy), source=source)
+                marks = [m for m in c._lay()[0] if m.pane == 'w']
+                x0, y0, x1, y1 = laid.box_round(next(m for m in marks if isinstance(m, M.mk.Words)))
+                line = next(m.points for m in marks if m.key == 'line')
+                for p, q in zip(line[:-1], line[1:]):
+                    on = p + np.linspace(0, 1, 200)[:, None] * (q - p)
+                    self.assertFalse(((on > (x0, y0)) & (on < (x1, y1))).all(1).any(), (dx, dy, source))
 
     def test_strips_leave_no_seam(self):
         c = self.page()
@@ -1099,22 +1230,45 @@ class ByHand(Hands):
         c.pane('open', 'who is it?', box=(4, 4), source='open')
         c.pane('folded', 'words that are folded because the box that they stand in is narrow', box=(4, 20, 20), size=9)
         b = self.opened(c)
-        before = c.picture(100)
         b.drag(self.middle(c, 'shield'), np.add(self.middle(c, 'shield'), (3, 9)))
         b.drag(self.ends(c)['suture'], c.at('beetle', 220, 600))
         b.drag((8, 6), (12, 10))
         b.drag((10, 22), (10, 60))
+        b.drag(self.middle(c, 'tibia'), np.add(c.at('beetle', 480, 640), (0, 14)))      # its line now comes from right above it
         b.js("choose(null); hits.style.display = 'none'")
         r = b.js("(() => { const r = desk.getBoundingClientRect(); return [r.left + left, r.top + top_, scale]; })()")
         shot = b.say('Page.captureScreenshot', format='png', clip=dict(x=r[0], y=r[1], width=120 * r[2], height=130 * r[2], scale=300 / 25.4 / r[2]))
         seen = cv2.imdecode(np.frombuffer(base64.b64decode(shot['data']), np.uint8), 1)[..., ::-1]
         quiet(c.read, b.js("$('text').value"))
-        size = seen.shape[1], seen.shape[0]
-        ours = cv2.resize((c.picture(300) / 257.).astype(np.float32), size, interpolation=cv2.INTER_AREA)
-        other = cv2.resize((before / 257.).astype(np.float32), size)
-        off = Writers.off(self, ours, seen)
-        self.assertLess(off, .006)                                                      # the window lies half a dot beside the file
-        self.assertGreater(Writers.off(self, other, seen), .015)                        # the page before the hand fails it
+        self.assertLess(max(self.apart(c, seen).values()), .02)
+        for tell, wrong in (('a short name 1 mm off', lambda: c.hand('open', box=(9, 8), by='p')),
+                            ('the end of a pointer 20 pixels off', lambda: c.hand('suture', at=(240, 600), by='p'))):
+            wrong()
+            self.assertGreater(max(self.apart(c, seen).values()), .05, tell)
+            quiet(c.undo, by='p')
+        self.assertLess(max(self.apart(c, seen).values()), .02)
+
+    def apart(self, c, seen):
+        """For each thing that a hand can move: how much of a small box round it another program shows otherwise. The two pictures are laid on
+        each other first, by the whole page, for the window may begin a part of a dot beside the file."""
+        import cv2
+        k = seen.shape[1] / c.size[0]
+        ours = cv2.resize((c.picture(300) / 257.).astype(np.float32), seen.shape[1::-1], interpolation=cv2.INTER_AREA)
+        soft = [cv2.GaussianBlur(np.asarray(v, np.float32), (0, 0), 1) for v in (ours, seen)]
+        (x, y), _ = cv2.phaseCorrelate(*(v.mean(2) for v in soft))
+        self.assertLess(np.hypot(x, y), 1.5)                                            # more than that is no part of a dot
+        soft[0] = cv2.warpAffine(soft[0], np.float32([[1, 0, x], [0, 1, y]]), seen.shape[1::-1], borderMode=cv2.BORDER_REPLICATE)
+        differs, out = np.abs(soft[0] - soft[1]).max(2) > 64, {}
+        for m in c._lay()[0]:
+            if m.key == 'end':
+                box = (*(m.points.min(0) - 1), *(m.points.max(0) + 1))
+            elif isinstance(m, M.mk.Words):
+                box = np.add(M.laid.box_round(m), (-.5, -.5, .5, .5))
+            else:
+                continue
+            x0, y0, x1, y1 = (max(0, round(float(v) * k)) for v in box)
+            out[m.pane, m.key] = float(differs[y0:y1, x0:x1].mean())
+        return out
 
     def test_a_drawing_by_hand(self):
         c = self.page()

@@ -7,8 +7,8 @@ Where things lie. BENCH_STORE is a folder of your own (without it, one among the
 
 `renders` are masters or folders that hold some; `settings` is the person's own Develop file for the photograph
 (a copy); `presets` a copy of the person's export presets; `theirs` the picture its person already made; `master` the
-one to begin with; `scale` a copy of the scale that Strehl keeps for the subject, as it was on the day of the copy: nobody
-tells the bench when that changes. Everything a call keeps
+one to begin with; `scale` a copy of the scale that Strehl keeps for the subject, as it was on the day of the copy, with
+"master", the render that it was read for: nobody tells the bench when that changes. Everything a call keeps
 goes to BENCH_STORE/photographs/<name>/. Nothing is ever written beside a master.
 """
 import hashlib
@@ -329,17 +329,17 @@ class Stack:
         """Micrometres a pixel of the master, and how that is known; None where nobody knows. `S.scale = 4.1` keeps one here, as
         does dict(um_per_px=4.1, slide='stage micrometre') or dict(magnification=2, pitch_um=3.76). From a photograph T of a slide,
         taken with the lens as it stood for this animal, it is measured: dict(slide='stage micrometre', of=T, line=((x, y), (x,
-        y)), every=100) finds the rulings, 100 µm apart, that a line crosses; dict(slide=..., between=((x, y), (x, y)), um=1000)
-        takes two that you read. `scale` in stacks.json is
-        a copy, of the day it was made, of the one that Strehl keeps for the subject; where that and one kept here differ, it says so.
-        A number that you type is called given, never measured."""
+        y)), every=100) finds the rulings, 100 µm apart, that a line crosses. Two that you read, dict(slide=..., between=((x, y), (x,
+        y)), um=1000), or any other number that you type, are called given, never measured. A scale is said of one master: another one,
+        also of this photograph, has none until you say it again. `scale` in stacks.json is a copy, of the day it was made, of the one
+        that Strehl keeps for the subject, and names its master, "master": as renders(S) prints it."""
         from . import scale
         return scale.of(self)
 
     @scale.setter
     def scale(self, what):
         from .scale import Scale
-        self.remember(scale=None if what is None else Scale.of(what, self.author).note())
+        self.remember(scale=None if what is None else Scale.of(what, self.author, S=self).note())
 
     # ---- its person's settings ----
 

@@ -58,15 +58,18 @@ def plate(S, name='plate', faces=None):
             top = 23 + (k - 1) * 50
             c.pane(f'detail {k}', 'theirs', at=at, size=size, box=(x, top, w, w))
             c.pane(f'square {k}', scarab.square(k, at, size), on='beetle')
-            c.pane(f'head {k}', f'{k}  {word.upper()}', box=(x, top - 5), size=9, face='narrow bold')
+            c.pane(f'head {k}', f'{k}  {word.upper()}', box=(x, top - 5), size=9, face='narrow bold', source='seen')
         c.pane('title', 'Black jewel\nbeetle', box=(12, 16), size=27, face='italic')
         c.pane('species', 'Species, place, collector, size', box=(13, 42), size=9, face='narrow', source='open')
-        c.sources(box=(x, 290, 46))
+        c.pane('made', 'The beetle is larger than the photograph and runs out of it on all four sides. An amber line marks where. What lies '
+               'beyond is not guessed here.', box=(x, 122, 44), size=9, face='narrow', source='seen')
+        c.pane('no scale', scarab.SIZE, box=(x, 141, 44), size=7, face='narrow', colour='dim')
+        c.sources(box=(x, 149, 44))
     return c
 
 
 if __name__ == '__main__':
     S = stack('black-jewel-beetle', author='plate agent')
-    c = plate(S, 'plate in garamond', scarab.garamond(sys.argv[2])) if len(sys.argv) > 2 else plate(S)
+    c = plate(S, 'the black jewel beetle', scarab.garamond(sys.argv[2])) if len(sys.argv) > 2 else plate(S)
     c.write(sys.argv[1])
     print(c.said)

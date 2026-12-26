@@ -93,6 +93,8 @@ def points(what, least=1):
     out = np.asarray(what, np.float64)
     if out.ndim != 2 or out.shape[1] != 2 or len(out) < least or not np.isfinite(out).all():
         raise ValueError(f'a list of {least} or more x, y is wanted, [(x, y), ...]')
+    if np.abs(out).max() > 1e6:
+        raise ValueError(f'a place at {np.abs(out).max():.3g} lies far outside every picture and every page')
     return [[float(x), float(y)] for x, y in out]
 
 
@@ -192,6 +194,8 @@ def _box(what, least=2):
     box = [float(v) for v in what]
     if not least <= len(box) <= 4 or not np.isfinite(box).all() or any(v <= 0 for v in box[2:]):
         raise ValueError(f'box={tuple(what)}: left, top, width, height in mm' + ('' if least > 2 else '; for words left and top do'))
+    if np.abs(box).max() > 1e5:
+        raise ValueError(f'box={tuple(what)} lies far outside every page: it is in millimetres')
     return box
 
 
