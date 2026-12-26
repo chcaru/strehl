@@ -59,7 +59,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         name (a word): keeps the picture under it, for look, offer and the next session.
         out (a new file): .tiff and .png with 16 bits, .jpg with 8, .avif with 10. Cut by S.frame.
         layers (True or False): taken, and changes nothing yet, for no layer can be kept yet.
-        version (a kept name): that picture, instead of settings. 'plain' is the one without any change of yours, and
+        version (a kept name): that picture, instead of settings; with out= its file, also of one that a function made. 'plain' is the one without any change of yours, and
             'theirs' the file of its person, if stacks.json names one.
         like (a photograph): whose settings a function goes through. Without it the one opened last.
         size (pixels): the long edge of the file. Without it full size; larger than that it never gets.
@@ -75,7 +75,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         print(S.where(file, 10, 10))                     # a place of the file, in the master
         look([S, bright], at='whole')
     Gives: a picture, for look, offer and develop. .said is what made it; .file, where it was written; .whole(), its
-        pixels, [y, x, 3], 0 to 65535.
+        pixels, [y, x, 3], 0 to 65535, read from the disk: the file stays open while you hold them.
         With a file it says how bright the animal came out: its middle, and its brightest tenth.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
@@ -132,7 +132,7 @@ def named(S, name):
             whole = S.folder / 'pictures' / note['key'] / 'whole.tiff'
             if not whole.is_file():
                 raise LookupError(f'the picture {name!r} came from code that is not running now, and its pixels are gone')
-            p = Finished(whole, S, name=name, whole=True)
+            p = Kept(whole, S, name=name, whole=True)
             p.said = note['said']
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
                 p.kind = 'not true'
@@ -697,6 +697,27 @@ class Finished:
 
     def __repr__(self):
         return f'<{self.name}: {self.said}>'
+
+
+class Kept(Finished):
+    """A picture that code made, kept under a name: its pixels lie on disk, and the code may be gone. Its file is an export of
+    these pixels by Strehl itself, as for code that acts after the curve."""
+
+    def write(self, out, *, hdr=False, **more):
+        if hdr:
+            raise ValueError(f'an HDR file is made from linear light, and of {self.name} only the finished pixels were kept: '
+                             'give its function once more, develop(function, settings, out=..., hdr=True)')
+        return Picture.write(self, out, **more)
+
+    def _known(self):
+        return True
+
+    def judged_true(self):
+        return self.kind == 'true'
+
+    def _export(self, out, frame, extra=()):
+        _strehl(self.S, self.path, out, {'version': 1, 'ground_key_seeded': True},
+                ph.Frame(_Stood(self.S), frame.turn, frame.crop, frame.margin).plate(), extra, heavy=_weight(self.S))
 
 
 class Exported(Finished):

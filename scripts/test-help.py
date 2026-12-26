@@ -1086,7 +1086,7 @@ class Photograph(unittest.TestCase):
     def test_what_develop_writes(self):
         self.says('develop', 'no file goes into a folder that holds a master, of this photograph or of another', 'now at 2 or less',
                   '.tiff and .png with 16 bits, .jpg with 8', 'An old file is never written over',
-                  'larger than that it never gets', 'a short run goes before it, and up to two full ones follow', 'With a function, name= makes the whole at once',
+                  'larger than that it never gets', 'a short run goes before it, and one or two full ones follow', 'With a function, name= makes the whole at once',
                   'changes nothing yet', 'exposure in stops', 'keeps 12 GB')
         import cv2
         S, develop, out = self.S, bench.develop, self.temp / 'out'
@@ -1112,6 +1112,24 @@ class Photograph(unittest.TestCase):
         dark, light = (develop(S, {'exposure': e, 'ground': 'as shot'}).whole().mean() for e in (0, 1))
         self.assertGreater(light, 1.2 * dark)
         self.assertIn("'BENCH_KEEP_GB', 12", inspect.getsource(sys.modules['bench.develop']))
+
+    def test_a_picture_that_code_made_is_written_by_its_kept_name(self):
+        S, develop, out = self.S, bench.develop, self.temp / 'kept'
+        self.quiet(develop, lambda p: p.light * [1, .5, 1], name='less green')
+        kept = develop(S, version='less green')
+        read = lambda f: __import__('cv2').imdecode(np.fromfile(f, np.uint8), -1)[..., ::-1]
+        self.assertTrue(np.array_equal(read(self.quiet(develop, S, version='less green', out=out / 'a.tiff').file), kept.whole()))
+        self.assertEqual(read(self.quiet(develop, S, version='less green', out=out / 'a.jpg', size=300).file).shape, (300, 200, 3))
+        self.assertTrue(np.array_equal(read(self.quiet(develop, S, version='less green', out=out / 'b.png', frame=(100, 200, 50, 40)).file),
+                                       kept.whole()[200:240, 100:150]))
+        with self.assertRaisesRegex(ValueError, 'linear light'):
+            develop(S, version='less green', out=out / 'a.avif', hdr=True)
+
+    def test_the_number_of_a_question_is_not_given_out_twice(self):
+        bench.develop(self.S, {'exposure': .6}, name='bright')
+        first = self.quiet(bench.offer, self.S, ['bright'], ask='Which?', size=100)
+        shutil.rmtree(first.folder)
+        self.assertEqual(self.quiet(bench.offer, self.S, ['bright'], ask='Which now?', size=100).number, first.number + 1)
 
     def test_what_offer_and_asks_keep(self):
         self.says('offer', 'Their names are told with the answer that chooses', 'Two to eight in all', 'one JPEG for each picture', 'Only a letter or a name that stands alone chooses',

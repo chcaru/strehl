@@ -27,7 +27,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
 
     When: I cannot decide this for him. Which one does he like?
     Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE, with one JPEG for each picture and a file
-        of answers; delete the folder, and the question is gone. out= writes one page more, never over a file. Nothing
+        of answers; delete the folder, and the question is gone; its number is not given out again. out= writes one page more, never over a file. Nothing
         is sent to anybody. It never asks: it is the question.
     Group: Keep
     Asked as: choose, choice, pick, prefer, favourite, which is best, which is better, decide, ask my person, which do
@@ -191,9 +191,11 @@ def _new(S):
     root = S.folder / 'offers'
     root.mkdir(exist_ok=True)
     n = 1 + max((int(d.name) for d in root.iterdir() if d.name.isdigit()), default=0)
+    n = max(n, 1 + S.state.get('asked', 0))             # a number is never given out twice: an old page may still be answered
     while True:
         try:
             (root / f'{n:04d}').mkdir()
+            S.remember(asked=n)
             return root / f'{n:04d}'
         except FileExistsError:
             n += 1
