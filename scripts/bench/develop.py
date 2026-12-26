@@ -52,7 +52,8 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
         ground
     Arguments:
-        S (a photograph, a picture or a function): with a function Develop takes the light that it gives; see look.
+        S (a photograph, a picture, a page of compose or a function): a page goes to out= and takes nothing else, as c.write
+            does it. With a function Develop takes the light that it gives; see look.
         settings (a dict, or a Develop file): what differs from its person's own settings. Sliders by their names in
             Develop, {'exposure': 0.5, 'shadows': 20}: exposure in stops, the others -100 to 100. Also 'relief' 0 to
             1.25, and 'ground', 'black' or 'as shot'. A file is taken whole, in place of its person's.
@@ -88,15 +89,19 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
           ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The
           bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest without a name.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
+        A sheet in millimetres is compose's; size= takes pixels.
     Not yet:
         fit: moving the sliders towards another picture. Set them by eye, with look(picture, beside=other).
-        paper: a page in millimetres. size= takes pixels: millimetres / 25.4 * dots an inch.
-    Near: look, offer, renders
+    Near: look, offer, compose, renders
     """
     if version is not None:
         if settings is not None:
             raise TypeError('develop takes settings or version=, not both')
         picture = named(S, version)
+    elif getattr(S, '_called', '') == 'composition':
+        if not out or any(v is not None and v is not False for v in (settings, name, like, size, quality, frame, after, inside)) or hdr:
+            raise TypeError('a page is written by develop(c, out=), as c.write(out) does it, which also takes dpi= and outlines=')
+        return S.write(out)
     elif isinstance(S, (Picture, Finished)):
         picture = S
     elif isinstance(S, ph.Stack):
@@ -604,6 +609,7 @@ class Picture:
         ph.write(ph.home() / 'files' / (ph.fingerprint(out) + '.json'), {
             'stack': self.S.name, 'frame': frame.note(), 'size': [round(w * k), round(h * k)], 'made_by': said,
             'true': k == 1 and not hdr and out.suffix.lower() in ('.tif', '.tiff', '.png') and self.judged_true(),
+            'light': ph.fingerprint(self.S.master), 'code': bool(self.code),        # of which master, for a scale is said of one
             'picture': self.name, 'key': self.key, 'author': self.S.author, 'when': time.strftime('%Y-%m-%d %H:%M')})
         self.file = out
         print('\n    '.join([f'{out}: {round(w * k)} x {round(h * k)}, {said}', *lost]))
@@ -623,7 +629,7 @@ class Picture:
             raise ValueError(f'the name {name!r} is taken: it always means '
                              + ("Strehl's own with this person's settings" if name == 'plain' else "its person's picture"))
         note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
-                'author': self.S.author, 'code': bool(self.code), 'when': time.time()}
+                'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'light': ph.fingerprint(self.S.master)}
         if self.code:
             self.whole()                            # another process cannot run this code again
         self.S.remember(pictures=self.S.state.get('pictures', {}) | {name: note})
