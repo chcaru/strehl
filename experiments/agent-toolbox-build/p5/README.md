@@ -1,16 +1,17 @@
 # Build step P5: `compose`, flat
 
-Lane `tb-build-p5`. The design is [section 8](../../../docs/proposals/2026-12-agent-toolbox-4.md) and
-[compositions](../../../docs/proposals/agent-toolbox-4/compositions.md). Labels: MEASURED, VERIFIED
-(read in the code), DERIVED, ARGUED, UNVERIFIED. What is measured here was run by its author.
+Lane `tb-build-p5`. The design is [section 8](../../../docs/proposals/2026-12-agent-toolbox-4.md)
+and [compositions](../../../docs/proposals/agent-toolbox-4/compositions.md). Labels: MEASURED,
+VERIFIED (read in the code), DERIVED, ARGUED, UNVERIFIED. What is measured here was run by its
+author.
 
 ![The green scarab as a plate](plate-scarab.jpg)
 
 *The green scarab's chosen picture on a page of 366 x 330 mm, made by
-[`plate-scarab.py`](plate-scarab.py). The names of the parts were read off the picture by an agent and
-nobody has checked them, so each carries a small ring. Species, place and collector stand in no record
-that the bench can read: that frame waits for a person. The stack holds no scale, so the bar counts
-pixels and says so.*
+[`plate-scarab.py`](plate-scarab.py). The names of the parts were read off the picture by an agent
+and nobody has checked them, so each carries a small ring. Species, place and collector stand in no
+record that the bench can read: that frame waits for a person. The stack holds no scale, so the bar
+counts pixels and says so.*
 
 ## How a hand's change and the code's next run both stand
 
@@ -21,29 +22,66 @@ A page is one file, `page.json`. Each pane has two parts in it:
 | `code` | the agent's code | the whole of what the code said last |
 | `hand` | a hand | only the fields that it changed, each with who did it and what the code said then |
 
-What is drawn is `code` with `hand` laid over it. The code's run never writes `hand`, and a hand never
-writes `code`. So nothing has to be merged, and the page can say of each change whether the code has
-said something else since.
+What is drawn is `code` with `hand` laid over it. The code's run never writes `hand`, and a hand
+never writes `code`. So nothing has to be merged, and the page can say of each change whether the
+code has said something else since.
 
 - **Letting go:** `c.hand('suture', text=None, by=...)`, and the code's own word holds again.
-- **A mark that a pen drew** has a name or a number. With a name a hand's change stays with it. With a
-  number it goes with the mark that still has the old shape, wherever that stands now. If none has,
-  the change is set aside, kept in the file and said aloud. It is never laid on another line.
-- **Somebody with a text editor** who types into `code` is taken for a hand at the next run, and a pane
-  that was cut out of the file stays away.
+- **A mark that a pen drew** has a name or a number. With a name a hand's change stays with it. With
+  a number it goes with the mark that still has the old shape, wherever that stands now. If none
+  has, the change is set aside, kept in the file and said aloud. It is never laid on another line.
+- **Somebody with a text editor** who types into `code` is taken for a hand at the next run, and a
+  pane that was cut out of the file stays away.
 - **A page can be opened to add one thing.** What a script does not name stays. Inside `with
   compose(...) as c:` the block is the whole page: what it does not name is switched off and listed.
+
+## What a pane is
+
+A pane's kind follows from what is laid on it, and from nothing else. In slice 1 the call looked at
+the other arguments too: a file given with `on=` and `at=` was taken for words, so `size=1500`,
+which was meant as pixels of a detail, became type of 1,500 points, and the program asked for tens
+of GB. The reader of slice 1 found it. Now a file or a kept name is always a picture; with an
+argument that goes with words it is refused, and the refusal says how each of the two is typed.
+Words that are also a picture's name go in with `text=`.
+
+## Three writers, one page
+
+`c.write` takes `.png`, `.svg` and `.pdf`. All three get the same list of marks in millimetres, with
+a place for each single letter, so no writer sets a line of type of its own.
+
+- **The code is ours**; `fontTools` (MIT) reads the faces and cuts them to the letters that are
+  used.
+- **Pictures** lie in the two without loss, at 8 bits. The PNG has 16.
+- **Words** can be searched. A face whose maker does not let it lie in a file goes in as shapes, and
+  the call says so. `outlines=True` asks for shapes, for a program that ignores the type in an SVG.
+- **Which faces:** the page takes the PC's own (here Palatino Linotype and Bahnschrift) or files
+  that it names. No type file is in this repository. The same plate in both sets:
+
+![The title and two names in the PC's faces, above, and in EB Garamond and Barlow Condensed](two-faces.jpg)
+
+A page that is handed on as a PDF may carry letters of the PC's faces: their files say that a
+document may (VERIFIED in the files, field `fsType`). For a page of the web that is another question
+(UNVERIFIED): take faces with an open licence there, or `outlines=True`.
+
+## Memory
+
+A page takes at most 40 bytes for each of its dots, beside the picture files that lie on it. It is
+drawn in strips, and type letter by letter, only where the page is. MEASURED by the author, the
+highest private memory of the whole program, read from outside: the scarab plate (4,323 x 3,898
+dots, with a picture of 6,698 x 9,143) 995 MB for each of the three files, 1.2 GB before; a line of
+18 letters in 144 points on a page of 15 million dots, at most 40 bytes a dot, 158 before. A page
+that needs more than half of the free memory is refused before it is drawn.
 
 ## The scale
 
 Strehl keeps one scale for each subject, `ScaleCalibration` in `catalog-subjects.rs`: micrometres a
 pixel, *measured* on a slide or *entered* as a magnification and a pixel pitch (VERIFIED). `S.scale`
-speaks that form and those two words. `scale` in `stacks.json` is a copy of the subject's; `S.scale =`
-keeps one in the bench. If both are there and differ by more than 1 in 100, the page prints both. The
-bench does not read the desktop's catalogue itself.
+speaks that form and those two words. `scale` in `stacks.json` is a copy of the subject's; `S.scale
+=` keeps one in the bench. If both are there and differ by more than 1 in 100, the page prints both.
+The bench does not read the desktop's catalogue itself.
 
-A bar is never typed: its length comes from the scale and from how large the picture lies on the page,
-each time the page is drawn. A round length is chosen by the desktop's own rule.
+A bar is never typed: its length comes from the scale and from how large the picture lies on the
+page, each time the page is drawn. A round length is chosen by the desktop's own rule.
 
 ## The checks
 
@@ -54,7 +92,11 @@ each time the page is drawn. A round length is chosen by the desktop's own rule.
 | moved, retyped, taken away; the code runs again; all three stand | the same file without its `hand` parts: none of the three stands |
 | a place of the master is where the page draws it, on the figure and on a detail | an address read off the finished file misses by more than three dots |
 | a bar over a drawn slide is right within 1 in 100, at three scales | a scale that is 3 in 100 wrong |
-| three programs write one page at the same time, and nothing is lost | |
+| three programs write one page at the same time, and nothing is lost | it did, on one run: Windows refuses to remove a lock that another reads |
+| PDFium and Edge draw the PDF and the SVG as the PNG is | a title moved by half a millimetre |
+| the picture inside the PDF is the PNG's, code for code | |
+| a file or a kept name is never taken for words | slice 1's code |
+| a page takes no more than 40 bytes a dot | slice 1's code, on four pages of five |
 | a smaller picture keeps its light | an average of codes |
 | lines and areas cover what they should | |
 

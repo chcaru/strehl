@@ -226,10 +226,45 @@ class HandAndCode(Page):
                         (lambda: c.pane('x', 'x', on='nobody', at=(1, 1)), 'Pictures: beetle'), (lambda: c.pane('x', 'x', at=(1, 1)), 'say which'),
                         (lambda: c.pane('x', 'theirs', at=(1, 1), box=(1, 1, 9, 9)), 'needs both'),
                         (lambda: c.pane('x', self.S.master, box=(1, 1, 9, 9)), 'is a master'), (lambda: c.pane('gone', None), 'no pane'),
+                        (lambda: c.pane('x', 'x', on='beetle', at=(9, 9), size=1500), 'larger than the page'),
+                        (lambda: c.hand('suture', size=1500, by='p'), 'larger than the page'),
+                        (lambda: c.pane('x', lambda g: g.words('x', (9, 9), size=1500)), 'larger than the page'),
                         (lambda: compose_call('shell', 'x'), 'takes a photograph'), (lambda: c.bar(on='beetle', length=2), 'nobody knows')):
             with self.assertRaises((ValueError, TypeError, LookupError)) as why:
                 f()
             self.assertIn(word, str(why.exception))
+
+
+class Kinds(Page):
+    """What a pane is follows from what is laid on it, and never from which other arguments happen to be there."""
+
+    def test_a_picture_is_never_taken_for_words(self):
+        c = self.page()
+        c.pane('beetle', 'theirs', box=(30, 10, 60, 100))
+        file = str(Path(HOME.name) / 'theirs.png')
+        places = dict(on='beetle', at=(300, 300), size=300, box=(1, 1, 9, 9))
+        for what in (file, 'theirs', Path(file)):
+            for given in (places, dict(on='beetle', at=(300, 300)), dict(on='beetle', at=(300, 300), size=12)):
+                with self.assertRaises((TypeError, ValueError)) as why:
+                    c.pane('detail', what, **given)
+                self.assertIn('without on=', str(why.exception))
+        for given, word in ((dict(box=(4, 4)), 'width'), (dict(box=(4, 4, 20, 20), source='seen'), 'text='), (dict(box=(4, 4, 20), face='serif'), 'text=')):
+            with self.assertRaisesRegex((TypeError, ValueError), word):
+                c.pane('detail', 'theirs', **given)
+        with self.assertRaisesRegex(LookupError, 'no such file'):
+            c.pane('detail', file.replace('theirs', 'thiers'), on='beetle', at=(300, 300), size=300)
+        self.assertEqual(list(c._read()['panes']), ['beetle'])                          # a refusal leaves nothing behind
+        c.pane('detail', file, at=(300, 300), size=300, box=(92, 10, 24, 24))
+        self.assertEqual([m.pane for m in c._lay()[0]], ['beetle', 'detail'])
+
+    def test_words_that_are_also_a_name(self):
+        c = self.page()
+        c.pane('beetle', 'theirs', box=(30, 10, 60, 100))
+        c.pane('whose', text='theirs', on='beetle', at=(300, 300), source='seen')
+        self.assertEqual([m.text for m in c._lay()[0] if isinstance(m, M.mk.Words)], ['theirs'])
+        for given in (dict(what='a', text='b'), dict(text=4)):
+            with self.assertRaises(TypeError):
+                c.pane('x', given.pop('what', None), box=(1, 1), **given)
 
 
 class Programs(Page):
@@ -404,7 +439,7 @@ class Pixels(Page):
     """The marks as pixels: how much of the page each covers."""
 
     def drawn(self, mark, size=(60, 40), k=12):
-        return draw.page([mark], size, k, (0, 0, 0))[..., 0].sum() / k ** 2
+        return draw.page([mark], size, k, (0, 0, 0))[..., 0].sum(dtype=np.float64) / 65535 / k ** 2
 
     def test_lines_and_areas_cover_what_they_should(self):
         L = lambda p, w, dash=None: M.mk.Line(np.array(p, float), w, (1, 1, 1), 1, dash, 'p', 'k')
@@ -424,7 +459,7 @@ class Pixels(Page):
         line, wide = faces.run('HHHH', 40, f)
         for turn in (0, 90):
             w = M.mk.Words((20, 20), 'HHHH', line, wide, 40, 'serif', (1, 1, 1), 1, turn, 'p', 'k')
-            a = draw.page([w], (80, 80), 12, (0, 0, 0))[..., 0] > .5
+            a = draw.page([w], (80, 80), 12, (0, 0, 0))[..., 0] > 32767
             ys, xs = np.nonzero(a)
             x0, x1, y0, y1 = (v / 12 for v in (xs.min(), xs.max() + 1, ys.min(), ys.max() + 1))
             along, across = ((x0, x1), (y0, y1)) if not turn else ((y0, y1), (40 - x1, 40 - x0))
@@ -432,17 +467,82 @@ class Pixels(Page):
             self.assertAlmostEqual(across[1], 20, delta=.15)                            # they stand on the line
             self.assertAlmostEqual(20 - across[0], .7 * 40 * faces.PT, delta=1)
 
+    def test_strips_leave_no_seam(self):
+        c = self.page()
+        c.pane('beetle', 'theirs', box=(30, 10, 60, 100))
+        c.pane('large', 'Seam', box=(5, 5), size=150, face='serif', turn=20, strength=.5)
+        c.pane('small', 'a line of type that stands where two strips meet', box=(5, 43), size=30)
+        c.pane('lines', lambda g: [g.line([(3, 3), (110, 125)], 3, 'blue', dash=(9, 5)), g.area([(5, 60), (110, 20), (60, 120)], strength=.4)])
+        kept = draw.STRIP
+        try:
+            draw.STRIP = 5000
+            whole = c.picture()
+            for draw.STRIP in (1024, 333):
+                self.assertLessEqual(np.abs(c.picture().astype(int) - whole).max(), 16)       # of 65535
+        finally:
+            draw.STRIP = kept
+
+    def most(self, work, dpi=300):
+        """Bytes of private memory for each dot of a page of 330 x 330 mm that a program of its own draws, at its highest, read from
+        outside; what the program holds before it draws is taken off."""
+        import psutil
+        import time
+        head = ("import sys; sys.path.insert(0, sys.argv[1]); from bench import *; import numpy as np\n"
+                "S = stack('shell'); c = compose(S, sys.argv[2], page=(330, 330)); a = np.full((900, 600), .5, np.float32)\n")
+        high = []
+        for i, script in enumerate((head, head + work)):
+            file = Path(HOME.name) / f'{self.name}-{len(list(Path(HOME.name).glob(self.name + "-*")))}.png'
+            run = subprocess.Popen([sys.executable, '-c', script, str(Path(__file__).parent), self.name, str(file)], stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.PIPE)
+            its, most = psutil.Process(run.pid), 0
+            while run.poll() is None:
+                with contextlib.suppress(psutil.Error):
+                    m = its.memory_info()
+                    most = max(most, getattr(m, 'peak_pagefile', m.rss))
+                time.sleep(.01)
+            self.assertEqual(run.communicate()[1][-400:], b'')
+            self.assertEqual(file.is_file(), bool(i))
+            high.append(most)
+        out = (high[1] - high[0]) / round(330 / 25.4 * dpi) ** 2
+        self.assertGreater(out, 6)                  # it was drawn, and it was measured
+        return out
+
+    BOUND = 40                                      # bytes for each dot, as the page of compose says
+
+    def test_the_memory_of_a_plate(self):
+        self.assertLess(self.most(
+            "c.pane('a', 'theirs', box=(1, 1, 215, 320)); c.pane('b', 'theirs', at=(300, 400), size=300, box=(220, 1, 100, 150))\n"
+            "for i in range(10): c.pane(f'pointer {i}', 'a part', on='a', at=(300, 200 + 50 * i), source='seen')\n"
+            "c.pane('title', 'A title of one line', box=(5, 5), size=48)\n"
+            "c.write(sys.argv[3])\n"), self.BOUND)
+
+    def test_the_memory_of_large_type(self):
+        """A line of type is no dearer for its size: it is drawn letter by letter, and only where the page is."""
+        for size, turn in ((144, 0), (900, 0), (900, 30)):
+            self.assertLess(self.most(f"c.pane('large', 'The largest type there is', box=(5, 100), size={size}, turn={turn}); c.write(sys.argv[3])\n"),
+                            self.BOUND, (size, turn))
+
+    def test_the_memory_of_many_masks(self):
+        self.assertLess(self.most(
+            "c.pane('a', 'theirs', box=(1, 1, 215, 320)); part = np.zeros((900, 600), np.float32); part[300:340, 200:260] = 1\n"
+            "for i in range(12): c.pane(f'mask {i}', lambda g: g.area(part, strength=.1), on='a')\n"
+            "c.pane('all', lambda g: g.area(a, values=a), on='a'); c.write(sys.argv[3])\n"), self.BOUND)
+
+    def test_a_page_too_large_for_this_pc(self):
+        with self.assertRaisesRegex(MemoryError, 'fewer dots'):
+            self.page(page=(4000, 4000), dpi=2400).picture()
+
     def test_a_smaller_picture_keeps_its_light(self):
         r = np.random.default_rng(1)
         a = r.integers(0, 65536, (377, 251, 3)).astype(np.uint16)
         light = lambda v: float(LOOK._light(v).mean(dtype=np.float64))
-        self.assertAlmostEqual(light(draw.codes(draw.shrunk(a, (0., 0., 251., 377.), 70, 97))), light(a), places=4)
+        self.assertAlmostEqual(light(draw.shrunk(a, (0., 0., 251., 377.), 70, 97)), light(a), places=4)
         self.assertGreater(abs(light(np.full((1, 1, 3), round(a.mean()), np.uint16)) - light(a)), .02)      # an average of codes fails it
         flat = draw.shrunk(np.full((90, 80, 3), 9000, np.uint16), (3.3, 4.1, 61.7, 70.2), 20, 23)
-        self.assertLess(np.abs(flat - 9000 / 65535).max(), 1e-4)
-        np.testing.assert_allclose(draw.shrunk(a, (10., 20., 50., 60.), 50, 60), a[20:80, 10:60] / 65535, atol=1e-4)
+        self.assertLess(np.abs(flat - 9000.).max(), 7)
+        np.testing.assert_allclose(draw.shrunk(a, (10., 20., 50., 60.), 50, 60).astype(int), a[20:80, 10:60], atol=7)
         over = draw.shrunk(np.full((50, 50, 3), 65535, np.uint16), (-50., 0., 100., 50.), 20, 10)
-        self.assertEqual((float(over[:, :10].max()), round(float(over[:, 10:].min()), 4)), (0, 1))
+        self.assertEqual((int(over[:, :10].max()), int(over[:, 10:].min())), (0, 65535))
 
     def test_the_file(self):
         c = self.page(dpi=100)
@@ -463,6 +563,134 @@ class Pixels(Page):
         with self.assertRaisesRegex(ValueError, 'beside a master'):
             c.write(self.S.master.parent / 'plate.png')
         self.assertFalse((self.S.master.parent / 'plate.png').exists())
+
+
+class Writers(Page):
+    """The same page as SVG and as PDF, read back by programs that have nothing to do with this one."""
+
+    def full(self, shift=0.0):
+        c = self.page(page=(127, 127))              # 1500 dots each way, whole
+        c.pane('beetle', 'theirs', box=(20, 10, 60, 90))
+        c.pane('eye', 'Käfer & <eye>', on='beetle', at=(300, 200), source='seen')
+        c.pane('open', 'species', box=(90, 90), size=9, face='narrow', source='open')
+        c.pane('title', 'Shell', box=(90 + shift, 100), size=24)
+        c.pane('bold', 'NUMBER 1', box=(90, 115), size=10, face='narrow bold', strength=.6)
+
+        def draws(g):
+            g.line([(300, 500), (450, 640), (300, 780)], .8, 'blue', dash=(3, 2), strength=.8)
+            g.line([(100, 500), (200, 640)], .3, ends='arrow')
+            g.area([(200, 300), (420, 300), (200, 420), (420, 420)], 'amber', .5)              # it lies over itself
+            g.words('turned', (500, 700), size=14, face='italic', turn=-90)
+            g.behind([(120, 600), (250, 600), (250, 760), (120, 760)], gain=.3)
+        c.pane('drawing', draws, on='beetle')
+        return c
+
+    def out(self, c, kind, **more):
+        return quiet(c.write, Path(HOME.name) / f'{self.name}-{len(list(Path(HOME.name).glob(self.name + "-*")))}.{kind}', **more)[0]
+
+    def off(self, a, b):
+        """How much of the page two programs draw otherwise: the edges of letters and lines differ by a part of a dot."""
+        import cv2
+        a, b = (cv2.GaussianBlur(v.astype(np.float32), (0, 0), 1.5) for v in (a, b))
+        return float((np.abs(a - b).max(2) > 24).mean())
+
+    def pdf_page(self, file):
+        import pypdfium2
+        d = pypdfium2.PdfDocument(file)
+        self.addCleanup(d.close)
+        self.assertEqual(len(d), 1)
+        return d[0]
+
+    def test_a_pdf_is_the_page(self):
+        c = self.full()
+        page = self.pdf_page(self.out(c, 'pdf'))
+        np.testing.assert_allclose(page.get_size(), [360, 360], atol=.01)
+        drawn = page.render(scale=300 / 72).to_numpy()[..., 2::-1]
+        ours = c.picture(300) / 257.
+        self.assertEqual(drawn.shape, ours.shape)
+        self.assertLess(self.off(ours, drawn), .0005)
+        self.assertGreater(self.off(self.full(shift=.5).picture(300) / 257., drawn), .001)      # half a millimetre fails it
+        text = page.get_textpage().get_text_range()
+        for word in ('Käfer & <eye>', 'species', 'Shell', 'NUMBER 1', 'turned'):
+            self.assertIn(word, text)
+        found = page.get_textpage().search('Shell').get_next()
+        self.assertEqual(found[1], 5)
+        kinds = [o.type for o in page.get_objects()]
+        self.assertEqual((kinds.count(3), kinds.count(1)), (1, 5))                      # one picture, five lines of type
+        self.assertGreater(kinds.count(2), 6)                                           # and lines that are lines
+
+    def test_an_svg_is_the_page(self):
+        import xml.etree.ElementTree as ET
+        c = self.full()
+        file = self.out(c, 'svg')
+        root = ET.parse(file).getroot()
+        s = '{http://www.w3.org/2000/svg}'
+        self.assertEqual((root.get('width'), root.get('viewBox')), ('127mm', '0 0 127 127'))
+        self.assertEqual({e.text for e in root.iter(s + 'text')}, {'Käfer & <eye>', 'species', 'Shell', 'NUMBER 1', 'turned'})
+        self.assertEqual((len(list(root.iter(s + 'image'))), {g.get('data-pane') for g in root.iter(s + 'g')}),
+                         (1, {'beetle', 'eye', 'open', 'title', 'bold', 'drawing'}))
+        self.assertGreater(len(list(root.iter(s + 'path'))), 6)
+        text = file.read_text('utf-8')
+        self.assertEqual(text.count('http'), 1)                                         # nothing is fetched from anywhere
+        edge = next((p for p in (Path(os.environ.get(v, 'C:/')) / 'Microsoft/Edge/Application/msedge.exe'
+                                 for v in ('ProgramFiles(x86)', 'ProgramFiles')) if p.is_file()), None)
+        if edge is None:
+            self.skipTest('no Edge here: the SVG was read, and not looked at')
+        import cv2
+        shot = Path(HOME.name) / f'{self.name}-shot.png'
+        subprocess.run([edge, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb', '--disable-lcd-text', '--no-first-run',
+                        f'--user-data-dir={HOME.name}/edge', '--force-device-scale-factor=3.125', '--window-size=480,480',
+                        f'--screenshot={shot}', file.as_uri()], capture_output=True, timeout=120)
+        drawn = cv2.imdecode(np.fromfile(shot, np.uint8), cv2.IMREAD_COLOR)[..., ::-1]
+        ours = c.picture(300) / 257.
+        self.assertEqual(drawn.shape, ours.shape)
+        self.assertLess(self.off(ours, drawn), .0015)                                   # Edge draws its letters a little stronger
+        self.assertGreater(self.off(self.full(shift=.5).picture(300) / 257., drawn), .003)
+
+    def test_the_picture_in_them_has_lost_nothing(self):
+        c = self.page(page=(127, 127))
+        c.pane('beetle', 'theirs', box=(20, 10, 60, 90))
+        ours = np.round(c.picture() / 257.).astype(np.uint8)
+        page = self.pdf_page(self.out(c, 'pdf'))
+        image = next(o for o in page.get_objects() if o.type == 3)
+        inside = image.get_bitmap(render=False).to_numpy()[..., ::-1]
+        x, y, w, h = (round(v * 300 / 25.4) for v in c.box('beetle'))
+        self.assertTrue(np.array_equal(inside, ours[y:y + h, x:x + w]))
+
+    def test_words_as_shapes(self):
+        c = self.full()
+        ours = c.picture(300) / 257.
+        for outlines, may in ((True, True), (False, False)):
+            fonts = [faces.face(w) for w in faces.FACES]
+            kept = [f.may for f in fonts]
+            try:
+                for f in fonts:
+                    f.may = may
+                file, said = quiet(c.write, Path(HOME.name) / f'{self.name}-{outlines}.pdf', outlines=outlines)
+                page = self.pdf_page(file)
+                self.assertIn('are shapes, ' + ('as asked' if outlines else 'for their makers do not let'), said)
+                self.assertNotIn('can be searched', said)
+                self.assertNotIn('FontFile2', file.read_bytes().decode('latin-1'))
+                self.assertEqual(page.get_textpage().get_text_range(), '')
+                self.assertLess(self.off(ours, page.render(scale=300 / 72).to_numpy()[..., 2::-1]), .0005)
+                svg = self.out(c, 'svg', outlines=outlines).read_text('utf-8')
+                self.assertEqual(('<text' in svg, '@font-face' in svg, 'aria-label="Shell"' in svg), (False, False, True))
+            finally:
+                for f, v in zip(fonts, kept):
+                    f.may = v
+
+    def test_what_a_file_does_not_tell(self):
+        c = self.full()
+        for kind in ('svg', 'pdf'):
+            one, two = self.out(c, kind), self.out(c, kind)
+            self.assertEqual(one.read_bytes(), two.read_bytes())                        # no clock in it
+            for word in (Path(HOME.name).name, 'theirs.png', 'CreationDate', 'Users'):
+                self.assertNotIn(word.encode(), one.read_bytes())
+            with self.assertRaises(FileExistsError):
+                c.write(one)
+        for file, more, word in (('x.docx', {}, 'png, .svg or .pdf'), ('x.png', {'outlines': True}, 'holds dots')):
+            with self.assertRaisesRegex(ValueError, word):
+                c.write(Path(HOME.name) / file, **more)
 
 
 @unittest.skipUnless(PROGRAM, 'BENCH_PROGRAM names no strehl: the live photograph is not looked at')

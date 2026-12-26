@@ -69,7 +69,7 @@ class Face:
         self.italic = bool(t['OS/2'].fsSelection & 1)
         self.weight = t['OS/2'].usWeightClass
         kind = t['OS/2'].fsType
-        self.may = 'glyf' in t and not kind & 0x0200 and kind & 0x000F != 2
+        self.may = 'glyf' in t and not kind & 0x0300 and kind & 0x000F != 2
         self._wide = t['hmtx'].metrics
         self._pairs = {}
         for table in (t['kern'].kernTables if 'kern' in t else ()):
@@ -136,39 +136,42 @@ def folded(text, size, f, wide=None):
     return out
 
 
-MORE = 4                                            # a letter is drawn so many times larger, then averaged
-
-
-@functools.lru_cache(256)
+@functools.lru_cache(64)
 def _letters(file, px):
     from PIL import ImageFont
-    return ImageFont.truetype(file, px * MORE, layout_engine=ImageFont.Layout.BASIC)
+    return ImageFont.truetype(file, px, layout_engine=ImageFont.Layout.BASIC)
 
 
-def light(line, size, f, k, turn=0.0):
-    """A line of type at `k` pixels a mm: (how much of each pixel it covers, 0 to 1, and the x, y in pixels of the first
-    one from the beginning of the line). `line` is what `run` gave; `turn` in degrees, clockwise."""
+def light(line, size, f, k, turn=0.0, off=(0, 0)):
+    """Letters at `k` pixels a mm: (how much of each pixel they cover, 0 to 255, and the x, y in pixels of the first one from the
+    beginning of the line), no larger than their ink; (None, (0, 0)) if they have none. `line` is a few letters of what `run`
+    gave; `turn` in degrees, clockwise; `off`, how far into its pixel the line begins."""
     from PIL import Image, ImageDraw
     import cv2
     px = size * PT * k
-    wide = max((x for _, x in line), default=0) * k + 2 * px
-    pad = int(np.ceil(px)) + 2
-    w, h = int(np.ceil(wide)) + 2 * pad, 2 * pad + int(np.ceil(px))
-    base = pad + int(np.ceil(px * .75))
-    image = Image.new('L', (w * MORE, h * MORE))
-    pen, letters = ImageDraw.Draw(image), _letters(f.file, px)
+    m = 4 if px < 150 else 2 if px < 600 else 1     # drawn so many times larger, then averaged
+    letters = _letters(f.file, px * m)
+    boxes = np.array([np.add(letters.getbbox(c, anchor='ls'), (x * k * m, 0) * 2) for c, x in line])
+    boxes = boxes[(boxes[:, 2] > boxes[:, 0]) & (boxes[:, 3] > boxes[:, 1])]
+    if not len(boxes):
+        return None, (0, 0)
+    fx, fy = (0, 0) if turn else off
+    x0, y0 = (int(np.floor((v + o * m) / m)) - 1 for v, o in zip(boxes[:, :2].min(0), (fx, fy)))
+    x1, y1 = (int(np.ceil((v + o * m) / m)) + 1 for v, o in zip(boxes[:, 2:].max(0), (fx, fy)))
+    image = Image.new('L', ((x1 - x0) * m, (y1 - y0) * m))
+    pen = ImageDraw.Draw(image)
     for letter, x in line:
-        if letter != ' ':
-            pen.text(((pad + x * k) * MORE, base * MORE), letter, 255, font=letters, anchor='ls')
-    a = np.asarray(image, np.float32) / 255
+        pen.text(((x * k + fx - x0) * m, (fy - y0) * m), letter, 255, font=letters, anchor='ls')
+    a = np.asarray(image)
     if not turn:
-        return cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA), (-pad, -base)
+        return (cv2.resize(a, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA) if m > 1 else a), (x0, y0)
     t = np.radians(turn)
     c, s = np.cos(t), np.sin(t)
-    corners = np.array([(x * c - y * s, x * s + y * c) for x in (-pad, w - pad) for y in (-base, h - base)])
-    x0, y0 = np.floor(corners.min(0)).astype(int) - 1
-    x1, y1 = np.ceil(corners.max(0)).astype(int) + 1
-    m = MORE                                        # from a point of the turned sheet back to the straight one
-    back = np.array([[c, s, m * (pad + c * x0 + s * y0)], [-s, c, m * (base - s * x0 + c * y0)]], np.float32)
-    turned = cv2.warpAffine(a, back, ((x1 - x0) * m, (y1 - y0) * m), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
-    return cv2.resize(turned, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA), (x0, y0)
+    corners = np.array([(x * c - y * s, x * s + y * c) for x in (x0, x1) for y in (y0, y1)]) + off
+    u0, v0 = np.floor(corners.min(0)).astype(int) - 1
+    u1, v1 = np.ceil(corners.max(0)).astype(int) + 1
+    ox, oy, half = u0 - off[0], v0 - off[1], .5
+    back = np.array([[c, s, m * (c * ox + s * oy - x0) + half * (c + s) - half],      # from a point of the turned sheet to the
+                     [-s, c, m * (c * oy - s * ox - y0) + half * (c - s) - half]])    # straight one, middle of a dot to middle
+    turned = cv2.warpAffine(a, back, ((u1 - u0) * m, (v1 - v0) * m), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    return (cv2.resize(turned, (u1 - u0, v1 - v0), interpolation=cv2.INTER_AREA) if m > 1 else turned), (u0, v0)

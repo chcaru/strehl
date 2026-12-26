@@ -1,10 +1,14 @@
 """The green scarab as a plate, 366 x 330 mm, from its chosen picture "A2".
 
-    python experiments/agent-toolbox-build/p5/plate-scarab.py a-new-file.png
+    python experiments/agent-toolbox-build/p5/plate-scarab.py a-new-file.png [a-folder-of-faces]
+
+The ending says what is written: .png, .svg or .pdf. The folder, if one is named, holds EB Garamond and Barlow Condensed (both
+under the SIL Open Font License); without it the page takes the PC's own faces.
 
 BENCH_STORE names a folder whose stacks.json knows `green-scarab`: its master, and under `theirs` the chosen picture with its
 corner in the master. Places were read off the picture by an agent; nobody has checked the names of the parts.
 """
+from pathlib import Path
 import sys
 
 sys.path.insert(0, 'scripts')
@@ -30,8 +34,8 @@ def square(k, at, size):
     return draw
 
 
-def plate(S):
-    with compose(S, 'plate', page=(366, 330)) as c:
+def plate(S, name='plate', faces=None):
+    with compose(S, name, page=(366, 330), faces=faces) as c:
         c.pane('beetle', 'theirs', box=(44, 16, 212.4, 290))
         for name, at in NAMES.items():
             c.pane(name, name, on='beetle', at=at, source='seen', size=12)
@@ -52,5 +56,15 @@ def plate(S):
     return c
 
 
+def garamond(folder):
+    f = Path(folder)
+    return {'serif': (f / 'ebgaramond-EBGaramond_wght.ttf', {'wght': 400}),
+            'italic': (f / 'ebgaramond-EBGaramond-Italic_wght.ttf', {'wght': 400}),
+            'narrow': f / 'barlowcondensed-BarlowCondensed-Regular.ttf',
+            'narrow bold': f / 'barlowcondensed-BarlowCondensed-Medium.ttf'}
+
+
 if __name__ == '__main__':
-    plate(stack('green-scarab', author='plate agent')).write(sys.argv[1])
+    S = stack('green-scarab', author='plate agent')
+    c = plate(S, 'plate in garamond', garamond(sys.argv[2])) if len(sys.argv) > 2 else plate(S)
+    c.write(sys.argv[1])
