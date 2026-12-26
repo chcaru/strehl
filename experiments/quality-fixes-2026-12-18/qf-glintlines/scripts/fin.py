@@ -1,0 +1,27 @@
+"""The arms of lane qf-glintlines, finished on kept windows. fin.py <dragonfly|scarab|beetle> [arm ...]; every arm without and with the guard."""
+import json, os, pathlib, sys
+import numpy as np
+ME = pathlib.Path('G:/strehl-work/qf-glintlines'); B = pathlib.Path('G:/strehl-work/tb3-window'); H = ME/'store'/'home'; H.mkdir(parents=True, exist_ok=True); P = str(ME/'bin/strehl.exe')
+os.environ.update(BENCH_STORE=str(H), BENCH_PROGRAM=P, BENCH_AUTHOR='qf-glintlines', TEMP=str(ME/'tmp'), TMP=str(ME/'tmp'), LOCALAPPDATA=str(ME/'local'), STREHL_DECODE_THREADS='4', STREHL_READ_AHEAD_MB='2048', STREHL_PYRAMID_WORKERS='2')
+sys.path.insert(0, 'C:/strehl-scratch/impl/wt/qf-glintlines/scripts')
+import bench
+from bench import finish
+GUARD = {'STREHL_GLINT_LAYER_SPARE': 'vouched'}
+RING = {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_RADIUS': '8'}
+PITS = {'STREHL_PYRAMID_PITS': 'two-reads', 'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
+ARMS = {'today': {}, 'ring-8': RING, 'pits-ring-8': PITS | RING}
+SUB = {'dragonfly': ('6aaa06c6b26f', 114.7), 'scarab': ('6aaa06c6b26f', 81.5), 'beetle': ('083262495d74', 49.2)}
+class All(bench.finish.__wrapped__.__globals__['Finish']):
+    def __init__(self, w, about, said, lying, edge): super().__init__(w, about, said, lying, 0)
+bench.finish.__wrapped__.__globals__['Finish'] = All
+def window(n): w = bench.Window(B/'store3'/n, P, H, 1); return bench.Window(B/'store3'/n, P, H, 1, w._rect)
+def record(n):
+    d = B/'fin/w1'/n; r = json.loads((d/'it0.record.json').read_text()); r['restoration'] = json.loads((d/'kernels.json').read_text()); r['subject'] = SUB[n][1]
+    f = ME/'work'/f'{n}-finish.json'; f.write_text(json.dumps(r)); return f
+def run(w, n, sets, **k): return finish(w, sets, on='processor', measured=record(n), camera='ILCE-7CR:100', filled_by=SUB[n][0], **k)
+if __name__ == '__main__':
+    n = sys.argv[1]; out = ME/'fin'/n; out.mkdir(parents=True, exist_ok=True); w = window(n); (out/'origin.json').write_text(json.dumps(w.where(0, 0)))
+    want = sys.argv[2:] or [a+g for a in ARMS for g in ('', '+guard')]+['layer-off']
+    for a in want:
+        s = {'STREHL_GLINT_LAYER': 'off'} if a == 'layer-off' else ARMS[a.removesuffix('+guard')] | (GUARD if a.endswith('+guard') else {})
+        f = run(w, n, s); np.save(out/f'{a}.npy', f.light.astype(np.float32)); np.save(out/f'{a}.merge.npy', f.merge.astype(np.float32)); (out/f'{a}.json').write_text(json.dumps(f.about | {'recipe': s}, indent=1, default=str)); print(n, a, f.light.shape, flush=True)

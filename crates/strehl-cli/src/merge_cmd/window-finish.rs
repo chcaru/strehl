@@ -19,10 +19,11 @@ const LIST: &str = "finish.sha256";
 pub(super) const HALO: usize = 128;
 
 /// Switches that act after the fold and that a window can be finished under.
-pub(super) const AFTER: [&str; 16] = [
+pub(super) const AFTER: [&str; 17] = [
     glint_layer::ENV,
     glint_layer::RING_ENV,
     glint_layer::RIM_ENV,
+    glint_layer::SPARE_ENV,
     glint_layer::BRIGHT_ENV,
     glint_layer::CONSERVE_ENV,
     glint_layer::CORE_ENV,

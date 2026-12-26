@@ -1,0 +1,2 @@
+cd /c/strehl-scratch/impl/wt/qf-glintlines/crates/strehl-gpu; S=G:/strehl-work/qf-glintlines; export LOCALAPPDATA=$S/local TEMP=$S/tmp TMP=$S/tmp STREHL_CAPTURES=$S/none STREHL_FOURSHOT_CAPTURES=$S/none; T=/g/strehl-work/qf-glintring/target/release/deps
+for e in fold-1d42becb9f8eb80d window-430a7ba01805999c self_test-855d46c3976dafcb; do echo "== $e"; $T/$e.exe --ignored --test-threads 1 2>&1 | grep "^test \|panicked"; done

@@ -94,6 +94,8 @@ mod fusion_calibrated;
 pub(crate) mod gatefloor;
 #[path = "merge_cmd/glint-layer.rs"]
 mod glint_layer;
+#[path = "merge_cmd/glint-spare.rs"]
+mod glint_spare;
 #[path = "merge_cmd/gpu-lost.rs"]
 pub(crate) mod gpu_lost;
 pub(crate) mod halo;
@@ -11604,6 +11606,7 @@ fn run_pyramid_prepared_with_sensor(
                         glint_layer::W_MAX,
                         glint_layer::weight_mode().unwrap_or(glint_layer::WEIGHT_EXCESS),
                         glint_layer::noise_factor(),
+                        glint_layer::lines(),
                     ),
                     (false, _) => Err("the depth energies are measured on the CPU".to_string()),
                     (true, None) => Err("no device".to_string()),
@@ -11984,6 +11987,10 @@ fn run_pyramid_prepared_with_sensor(
             .glint_totals()
             .map_err(|e| anyhow::anyhow!("glint layer: {e}"))?;
         glint_layer::set_totals(num, den, frames);
+        if glint_layer::lines().is_some() {
+            let lines = gpu.glint_lines();
+            glint_layer::set_lines(lines.map_err(|e| anyhow::anyhow!("glint layer: {e}"))?);
+        }
         glint_layer::trace("the device's totals read back", t);
     }
     // The lateral-colour preview's fold is done; the main pass reads every
