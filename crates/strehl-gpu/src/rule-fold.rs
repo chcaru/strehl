@@ -866,6 +866,57 @@ mod tests {
         assert!(hold.plane < 61.0, "{}", hold.plane);
     }
 
+    /// The seconds of a plane and those that were booked, where before each piece another
+    /// program's of `wait()` seconds has to end.
+    fn behind_others(work: u64, rate: f64, mut wait: impl FnMut() -> f64) -> (f64, f64, bool) {
+        let mut hold = Hold::of(work, Limits::default());
+        let (mut left, mut own) = (12 * 1296 * 1296, 0.0);
+        while left > 0 && hold.stopped.is_none() {
+            let n = hold.next.min(left);
+            let took = n as f64 * work as f64 * rate;
+            own += took;
+            let slow = hold.limits.slow;
+            let said = Hold::own(slow, took + wait(), || Ok::<_, String>(wait()));
+            hold.took(n, said.unwrap());
+            left -= n;
+        }
+        (own, hold.plane, hold.stopped.is_some())
+    }
+
+    /// The review's numbers: at the slowest rate seen a rule of 32 s a plane was booked at 13 to
+    /// 26 s behind others' pieces of up to a second.
+    #[test]
+    fn a_rules_own_time_is_never_booked_as_waiting() {
+        let mut n = 0u32;
+        let mut wait = || {
+            n = n.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            f64::from(n >> 8) / f64::from(1u32 << 24)
+        };
+        for rate in [1.5e-12, 1e-10, 4e-10] {
+            let (own, booked, stopped) = behind_others(rule::MOST_WORK, rate, &mut wait);
+            println!("{own:.2} s of its own, booked {booked:.2}, stopped {stopped}");
+            assert!(booked > 0.99 * own, "{booked} of {own}");
+        }
+    }
+
+    /// 182 planes of 59 s each: none is over the most for a plane, and all are three hours.
+    #[test]
+    fn a_fold_by_a_rule_ends_for_time() {
+        let mut hold = Hold::of(rule::MOST_WORK, Limits::default());
+        let mut all = 0.0;
+        for _ in 0..182 {
+            hold.plane = 0.0;
+            for _ in 0..295 {
+                all += 0.2;
+                hold.took(1 << 10, 0.2);
+            }
+            if hold.stopped.is_some() {
+                break;
+            }
+        }
+        assert!(hold.stopped.is_some(), "{:.0} minutes", all / 60.0);
+    }
+
     #[test]
     fn pieces_tell_every_sample_its_place_once() {
         let (width, rows) = (37usize, 90usize);

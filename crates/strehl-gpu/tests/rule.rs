@@ -641,3 +641,226 @@ fn what_a_step_costs() {
         }
     }
 }
+
+/// Not a test: the other program of the tests on a busy card, in a process of its own. It
+/// holds the card for some [`OTHERS`] seconds at a time until its caller ends it, or for
+/// two minutes. Without [`USES_THE_CARD`] it does nothing.
+#[test]
+#[ignore = "the other program of the busy card's tests"]
+fn another_program_on_the_card() {
+    if std::env::var_os(USES_THE_CARD).is_none() {
+        return;
+    }
+    let mut asked = wgpu::InstanceDescriptor::new_without_display_handle();
+    asked.backends = wgpu::Backends::VULKAN;
+    let adapter = pollster::block_on(wgpu::Instance::new(asked).request_adapter(
+        &wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            ..Default::default()
+        },
+    ))
+    .expect("the card");
+    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
+    let text = "override STEPS: u32;
+        @group(0) @binding(0) var<storage, read_write> v: array<f32, 65536>;
+        @compute @workgroup_size(256) fn go(@builtin(global_invocation_id) id: vec3u) {
+            var a = v[id.x];
+            for (var i = 0u; i < STEPS; i++) { a = sin(a) + 0.5; }
+            v[id.x] = a;
+        }";
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: None,
+        source: wgpu::ShaderSource::Wgsl(text.into()),
+    });
+    let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+        label: None,
+        size: 4 * 65536,
+        usage: wgpu::BufferUsages::STORAGE,
+        mapped_at_creation: false,
+    });
+    // Sends one dispatch of so many steps: what is cut into several, the card shares out.
+    let of = |steps: f64| {
+        let go = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: None,
+            layout: None,
+            module: &module,
+            entry_point: None,
+            compilation_options: wgpu::PipelineCompilationOptions {
+                constants: &[("STEPS", steps)],
+                ..Default::default()
+            },
+            cache: None,
+        });
+        let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: None,
+            layout: &go.get_bind_group_layout(0),
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: buffer.as_entire_binding(),
+            }],
+        });
+        let (device, queue) = (&device, &queue);
+        move || {
+            let mut encoder = device.create_command_encoder(&Default::default());
+            {
+                let mut pass = encoder.begin_compute_pass(&Default::default());
+                pass.set_pipeline(&go);
+                pass.set_bind_group(0, &bind, &[]);
+                pass.dispatch_workgroups(256, 1, 1);
+            }
+            queue.submit([encoder.finish()])
+        }
+    };
+    let wait = |index| {
+        let asked = wgpu::PollType::Wait {
+            submission_index: Some(index),
+            timeout: None,
+        };
+        device.poll(asked).expect("the card");
+    };
+    let began = std::time::Instant::now();
+    // Twice as long each time, to a quarter of what is wanted at most, and then once more.
+    let mut steps = 1e5;
+    loop {
+        let send = of(steps);
+        wait(send());
+        let one = std::time::Instant::now();
+        wait(send());
+        let took = one.elapsed().as_secs_f64();
+        if took > OTHERS / 4.0 {
+            steps = (steps * OTHERS / took).floor();
+            break;
+        }
+        steps *= 2.0;
+    }
+    let send = of(steps);
+    // Always one more behind the one at work.
+    let mut last = send();
+    println!("the card is in use");
+    while began.elapsed().as_secs() < 120 {
+        let next = send();
+        wait(last);
+        last = next;
+    }
+    wait(last);
+}
+
+const USES_THE_CARD: &str = "STREHL_TEST_USES_THE_CARD";
+/// Seconds of each piece of the other program's.
+const OTHERS: f64 = 0.4;
+
+/// The other program at work, ended with this.
+struct Busy(std::process::Child);
+
+impl Busy {
+    fn new() -> Self {
+        use std::io::BufRead;
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "another_program_on_the_card",
+                "--exact",
+                "--ignored",
+                "--nocapture",
+            ])
+            .env(USES_THE_CARD, "1")
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let said = std::io::BufReader::new(child.stdout.take().unwrap());
+        let ready = said
+            .lines()
+            .map_while(Result::ok)
+            .any(|l| l.contains("in use"));
+        assert!(ready, "the other program ended");
+        Self(child)
+    }
+}
+
+impl Drop for Busy {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+/// A fold of four sites of 1024 x 1024, so that a dear text takes longer than the way to
+/// the card and back, by `rule`; it is given `planes` planes. The seconds of its trial, and
+/// for each plane those that the rule is said to take and those that went by.
+fn seconds_a_plane(rule: &Rule, planes: usize) -> Result<(f64, Vec<(f64, f64)>), String> {
+    let n = 1024;
+    let mut merge = BandMerge::new(n, n, 4, MergeConfig::default());
+    let mut gpu = GpuFold::new(&merge).expect("GPU fold");
+    gpu.add_rule(rule, &[], upright(4))?;
+    let plane: Vec<f32> = (0..n * n).map(|i| (i * 7919 % 1021) as f32).collect();
+    let refs = vec![&plane[..]; 4];
+    let var = vec![9.0f32; n * n];
+    let one = |f| {
+        gpu.show_plane(f)?;
+        let began = std::time::Instant::now();
+        gpu.add_frame(&mut merge, &refs, &var, Some(&[0.41]));
+        let took = (gpu.rule_seconds(), began.elapsed().as_secs_f64());
+        gpu.show_plane(f)?;
+        Ok(took)
+    };
+    let all: Result<Vec<_>, String> = (0..planes).map(one).collect();
+    Ok((gpu.rule_seconds_a_plane(), all?))
+}
+
+/// `bounds` with `n` steps through its own memory in a row, in `around` where it says `STEPS`.
+fn dear(n: usize, around: &str) -> Rule {
+    let steps =
+        "v[i32(a * 977.0) & 31] = a; a = fract(a * 1.7 + v[i32(a * 331.0) & 31]);\n".repeat(n);
+    let text = format!(
+        "fn bounds(h: Here) -> vec2f {{\nvar a = h.x; var v: array<f32, 32>;\n{}\nreturn vec2f(a);\n}}",
+        around.replace("STEPS", &steps)
+    );
+    Rule::read(&text, &[]).unwrap()
+}
+
+/// Another program holds the card for 0.4 s at a time. A rule that is done in an instant is
+/// not stopped for that; and one that takes its time is told by its own time, not by less.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64; keeps the card busy for some seconds"]
+fn a_busy_card_neither_stops_a_good_rule_nor_hides_a_dear_one() {
+    let least = |all: &[(f64, f64)]| all.iter().map(|s| s.0).fold(f64::INFINITY, f64::min);
+    let dear = dear(60, "STEPS");
+    let alone = least(&seconds_a_plane(&dear, 12).unwrap().1);
+    let busy = Busy::new();
+    let good = Rule::read("fn bounds(h: Here) -> vec2f { return vec2f(1.0); }", &[]).unwrap();
+    let said = seconds_a_plane(&good, 3);
+    println!("a good rule on a busy card: {said:.3?}");
+    let said = said.expect("a good rule").1;
+    assert!(
+        said.iter().all(|s| s.1 > OTHERS),
+        "the card was not busy, so nothing was tried"
+    );
+    let all = seconds_a_plane(&dear, 3).expect("a quick rule still").1;
+    println!("a dear one, alone {alone:.4} s: {all:.4?}");
+    drop(busy);
+    assert!(least(&all) > 0.8 * alone);
+}
+
+/// A text that is dear only from a plane on, or only at a place, that the trial does not
+/// come to: its trial finds it as dear as the text that is dear everywhere.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn the_trial_meets_what_is_dear_on_some_planes_only() {
+    let trial = |rule: &Rule| {
+        let one = |_| seconds_a_plane(rule, 0).unwrap().0;
+        (0..5).map(one).fold(f64::INFINITY, f64::min)
+    };
+    let everywhere = trial(&dear(60, "STEPS"));
+    let nothing = trial(&dear(0, "STEPS"));
+    println!("everywhere {everywhere:.4} s a plane, nowhere {nothing:.4}");
+    assert!(everywhere > 1.5 * nothing);
+    for around in [
+        "if h.plane > 100.0 { STEPS }",
+        "if h.y == 401.0 && h.plane > 3.0 { STEPS }",
+        "if h.plane < 90.0 { return vec2f(1.0); }\nSTEPS",
+        "switch i32(h.plane) { case 41, 42: { STEPS } case 7: { a = 3.0; } default: { a = 2.0; } }",
+    ] {
+        let here = trial(&dear(60, around));
+        println!("{here:.4} s a plane: {around}");
+        assert!(here - nothing > 0.6 * (everywhere - nothing), "{around}");
+    }
+}
