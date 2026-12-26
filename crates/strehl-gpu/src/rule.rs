@@ -223,6 +223,13 @@ impl Rule {
             module: &module,
             info: &info,
         };
+        // The words said so already: here the compiler's own account of it.
+        if !(module.global_variables.is_empty()
+            && module.entry_points.is_empty()
+            && module.overrides.is_empty())
+        {
+            return Err("a rule has functions, tables and names only".into());
+        }
         let functions = walk.functions(&read)?;
         let (work, reads_plane) = walk.all(&functions)?;
 

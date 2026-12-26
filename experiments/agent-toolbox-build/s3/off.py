@@ -33,7 +33,7 @@ def sha(file):
 
 def run(program, words, more, out):
     env = bench._environment(HOME, bench.RENDER | bench.PACE | more)
-    pace.run([program, *words], env, out / 'log.txt', heavy='off bytes: ' + str(words[0]))
+    pace.run([program, *words], env, out / 'log.txt')
     return {p.name: sha(p) for p in sorted(out.rglob('*')) if p.suffix in ('.f32', '.tiff', '.bin')}
 
 
@@ -56,24 +56,26 @@ def held(what, words, more=None, control=None):
 made = bench.made_stack()
 x, y = made.places['pit']
 place = f'{x - 150},{y - 150},300,300,1'
-for fold in ('auto', 'off'):
-    how = {'STREHL_GPU_FOLD': fold}
-    where = 'card' if fold == 'auto' else 'processor'
-    whole = ('stack', made.stack, '--merge', 'pyramid', '--srgb', '--out', 'OUT/photo.tiff', '--linear-master', 'OUT/m.tiff')
-    held(f'made stack, whole render and fill, {where}', (*whole, '--keep-window', place, '--window-store', 'OUT/store'), how)
 store = HOME / 'store'
 store.mkdir(exist_ok=True)
-for program in (theirs, mine):
-    w = bench.window(made.stack, at=(x, y), size=300, store=store, program=program)
-    for on in ('card', 'processor'):
-        # A window of the other's fill, so that both read the same files.
-        words = ('window', w.folder, '--as-filled', '--on', on, '--filled-by', w.build, '--finish', '--alone', '--out', 'OUT/f')
-        held(f'made window, fold and finish, {on}', words)
+with pace.held('s3 off bytes, made stack', 20):
+    for fold in ('auto', 'off'):
+        where = 'card' if fold == 'auto' else 'processor'
+        whole = ('stack', made.stack, '--merge', 'pyramid', '--srgb', '--out', 'OUT/photo.tiff', '--linear-master', 'OUT/m.tiff')
+        held(f'made stack, whole render and fill, {where}', (*whole, '--keep-window', place, '--window-store', 'OUT/store'),
+             {'STREHL_GPU_FOLD': fold})
+    # A window of each one's fill, so that both read the same files.
+    for whose, program in (('their', theirs), ('my', mine)):
+        w = bench.window(made.stack, at=(x, y), size=300, store=store, program=program)
+        for on in ('card', 'processor'):
+            held(f'made window of {whose} fill, fold and finish, {on}',
+                 ('window', w.folder, '--as-filled', '--on', on, '--filled-by', w.build, '--finish', '--alone', '--out', 'OUT/f'))
 for folder in sorted(p for p in kept[0].glob('*') if (p / 'window.json').is_file()) if kept else []:
     build = bench.Window(folder, mine, store).build
-    for sets in ([], ['--set', HAZE]):
-        words = ('window', folder, '--on', 'both', '--filled-by', build, *sets, '--out', 'OUT/f')
-        held(f'{folder.name}, fold, {"haze switch" if sets else "defaults"}, both', words)
-    held(f'{folder.name}, fold, card', ('window', folder, '--filled-by', build, '--out', 'OUT/f'), control=['--set', HAZE])
+    with pace.held(f's3 off bytes, {folder.name}', 20):
+        for sets in ([], ['--set', HAZE]):
+            held(f'{folder.name}, fold, {"haze switch" if sets else "defaults"}, both',
+                 ('window', folder, '--on', 'both', '--filled-by', build, *sets, '--out', 'OUT/f'))
+        held(f'{folder.name}, fold, card', ('window', folder, '--filled-by', build, '--out', 'OUT/f'), control=['--set', HAZE])
 print('ALL AS THEY SHOULD BE' if not wrong else f'{wrong} WRONG')
 sys.exit(bool(wrong))

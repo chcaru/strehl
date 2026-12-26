@@ -25,7 +25,7 @@ import numpy as np
 
 from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
-from .rule import command as rule_command, refusal as rule_refusal, told as told_of_rule
+from .rule import command as _rule_command, refusal as _rule_refusal, told as _told_of_rule
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'peek', 'ask', 'offer', 'asks',
@@ -575,7 +575,7 @@ class Folded:
         h, w = self.light.shape[:2]
         lines = [f'A merge of {self.about["frames"]} planes, {w} x {h} pixels.']
         lines += [] if self.same_build else ['For a look only: another build filled the window.']
-        return '\n'.join(lines + told_of_rule(self.rule) + [f'WARNING: {t}' for t in self.warnings])
+        return '\n'.join(lines + _told_of_rule(self.rule) + [f'WARNING: {t}' for t in self.warnings])
 
     def _open(self):
         """The same fold without its clamp. The first asking folds; then it is kept."""
@@ -714,13 +714,13 @@ def fold(w, recipe=None, *, without=None, rule=None, fields=None, placebo=None, 
         cmd += ['--without', without] if without else []
         cmd += ['--filled-by', filled_by] if filled_by else []
         cmd += ['--leave-out', leave_out] if leave_out else []
-        cmd += rule_command(w, rule, fields, placebo, out / 'rule')
+        cmd += _rule_command(w, rule, fields, placebo, out / 'rule')
         try:
             said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
         except RuntimeError as why:
             if 'Fill the window again' in str(why):                 # the engine found it damaged
                 w._forget()
-            against = rule and rule_refusal(str(why))
+            against = rule and _rule_refusal(str(why))
             if against:
                 raise ValueError(against) from None
             raise RuntimeError(_which(str(why))) from None

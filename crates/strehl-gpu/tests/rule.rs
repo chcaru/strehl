@@ -69,11 +69,20 @@ fn array(place: [u32; 4], value: impl Fn(usize, usize) -> f32) -> Handed {
 /// All that the grid covers, upright: 380 x 514 pixels.
 const ALL: [u32; 4] = [256, 158, 380, 514];
 
+/// How the planes are laid together: in one, as two half-stacks, or in three pieces
+/// of which the later ones are added to the first.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Parts {
+    One,
+    Halves,
+    Pieces,
+}
+
 #[derive(Clone, Copy)]
 struct Fold {
     sites: usize,
     haze: bool,
-    halves: bool,
+    parts: Parts,
     hull: Hull,
 }
 
@@ -96,41 +105,60 @@ fn fold(
     let new = || BandMerge::new(W, H, how.sites, cfg);
     let mut counter = [new(), new()];
     let mut gpu = GpuFold::new(&counter[0]).expect("GPU fold");
-    if how.halves {
-        gpu.add_second_accumulator().expect("two halves");
+    if how.parts != Parts::One {
+        gpu.add_second_accumulator().expect("another accumulator");
     }
     if let Some((rule, arrays)) = rule {
         gpu.add_rule(rule, arrays, upright(how.sites))
             .expect("the rule");
     }
+    let part = |gpu: &mut GpuFold, at: usize, counter: &BandMerge| {
+        let mut m = BandMerge::new_device_finish(W, H, how.sites, cfg, false);
+        gpu.select_accumulator(at);
+        gpu.finish_chunk_partial(&mut m).expect("read back");
+        m.absorb_external_remainder(counter, &gpu.null_levels(), true);
+        m
+    };
+    let piece = PLANES / 3;
+    let mut whole: Option<BandMerge> = None;
     for f in 0..PLANES {
         let data = frame(how.sites, f);
         let luma = data[1].iter().zip(&data[2]).map(|(a, b)| 0.5 * (a + b));
         let var: Vec<f32> = luma.map(|l| 0.3 * l + 7.0).collect();
         let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
-        let half = if how.halves { f % 2 } else { 0 };
-        gpu.select_accumulator(half);
+        let at = match how.parts {
+            Parts::One => 0,
+            Parts::Halves => f % 2,
+            Parts::Pieces => usize::from(f >= piece),
+        };
+        gpu.select_accumulator(at);
         gpu.show_plane(shown(f)).expect("few planes");
-        gpu.add_frame(&mut counter[half], &refs, &var, Some(&[0.41, 0.093, 0.021]));
+        gpu.add_frame(&mut counter[at], &refs, &var, Some(&[0.41, 0.093, 0.021]));
+        // As the program ends a piece: the first stays, a later one is added to it.
+        if how.parts == Parts::Pieces && (f + 1) % piece == 0 {
+            let m = part(&mut gpu, at, &counter[at]);
+            counter[at] = new();
+            match whole.as_mut() {
+                None => whole = Some(m),
+                Some(whole) => {
+                    whole.absorb_device_finish(&m);
+                    gpu.absorb_second_accumulator().expect("one more piece");
+                }
+            }
+        }
     }
-    let mut parts: Vec<BandMerge> = Vec::new();
-    for (half, counter) in counter.iter().enumerate().take(gpu.accumulators()) {
-        let mut m = BandMerge::new_device_finish(W, H, how.sites, cfg, false);
-        gpu.select_accumulator(half);
-        gpu.finish_chunk_partial(&mut m).expect("read back");
-        m.absorb_external_remainder(counter, &gpu.null_levels(), true);
-        parts.push(m);
-    }
+    let whole = whole.unwrap_or_else(|| {
+        let mut even = part(&mut gpu, 0, &counter[0]);
+        if how.parts == Parts::Halves {
+            let odd = part(&mut gpu, 1, &counter[1]);
+            gpu.share_relative_evidence().expect("one evidence");
+            gpu.absorb_second_accumulator().expect("both halves");
+            even.absorb_device_finish(&odd);
+        }
+        even
+    });
     gpu.select_accumulator(0);
-    if how.halves {
-        gpu.share_relative_evidence().expect("one evidence");
-        gpu.absorb_second_accumulator().expect("both halves");
-        let odd = parts.pop().expect("two halves");
-        parts[0].absorb_device_finish(&odd);
-    }
-    let planes = gpu
-        .finish_planes(&parts[0].finish_plan())
-        .expect("the finish");
+    let planes = gpu.finish_planes(&whole.finish_plan()).expect("the finish");
     (planes, gpu.rule_did().expect("the counts"))
 }
 
@@ -190,29 +218,38 @@ fn by_hand(
     (out, did)
 }
 
-const EVERY: [Fold; 6] = {
+const EVERY: [Fold; 8] = {
     let one = Fold {
         sites: 12,
         haze: false,
-        halves: false,
+        parts: Parts::One,
         hull: Hull::InputRange,
     };
     [
         one,
         Fold { haze: true, ..one },
         Fold {
-            halves: true,
+            parts: Parts::Halves,
             ..one
         },
         Fold {
             haze: true,
-            halves: true,
+            parts: Parts::Halves,
+            ..one
+        },
+        Fold {
+            parts: Parts::Pieces,
+            ..one
+        },
+        Fold {
+            haze: true,
+            parts: Parts::Pieces,
             ..one
         },
         Fold {
             sites: 4,
             haze: true,
-            halves: true,
+            parts: Parts::Halves,
             ..one
         },
         Fold { sites: 4, ..one },
@@ -220,10 +257,7 @@ const EVERY: [Fold; 6] = {
 };
 
 fn what(how: Fold) -> String {
-    format!(
-        "{} sites, haze {}, halves {}",
-        how.sites, how.haze, how.halves
-    )
+    format!("{} sites, haze {}, {:?}", how.sites, how.haze, how.parts)
 }
 
 #[test]
