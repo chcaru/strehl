@@ -369,29 +369,7 @@ impl Plan {
         picture: &Path,
         picture_sha: &str,
     ) -> Result<String> {
-        let list = |words: &mut dyn Iterator<Item = String>| value(words.collect::<Array>());
-        let pairs = |p: &[(String, String)]| {
-            list(&mut p.iter().map(|(n, v)| {
-                let shown = match switches::find(n) {
-                    Some(s) => s.shown(v),
-                    None if v.contains(['/', '\\']) => "(a path)".into(),
-                    None => v.clone(),
-                };
-                format!("{n}={shown}")
-            }))
-        };
-        let mut doc = DocumentMut::new();
-        doc["format"] = value(FORMAT);
-        doc["picture"] = value(
-            picture
-                .file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .as_ref(),
-        );
-        doc["picture_sha256"] = value(picture_sha);
-        doc["program_sha256"] = value(&self.program);
-        doc["build"] = value(env!("STREHL_BUILD_ID"));
+        let mut doc = head(picture, picture_sha, &self.program);
         doc["recipe"] = value(
             self.path
                 .file_name()
@@ -402,70 +380,16 @@ impl Plan {
         doc["recipe_sha256"] = value(sha(&self.bytes));
         doc["stack"] = value(&self.recipe.label);
         doc["files"] = value(&self.files);
-        if let Some((_, map)) = environment.iter().find(|(n, _)| n == WARPMAP)
-            && Path::new(map).is_file()
-        {
-            doc["placement_sha256"] = value(sha_file(Path::new(map))?);
-        }
-        // No folder is written: this file travels with the picture.
-        let words = ["stack".to_string(), "(the stack)".to_string()];
-        doc["command"] = list(
-            &mut words
-                .into_iter()
-                .chain(self.options.iter().map(switches::option_word)),
-        );
-
-        let mut rows = ArrayOfTables::new();
-        let mut owed: Vec<String> = Vec::new();
-        let mut all_marks: Vec<&str> = Vec::new();
-        for given in &self.options {
-            let marks = switches::option_marks(given);
-            if !marks.is_empty() {
-                owed.push(debt_line(
-                    &switches::option_word(given),
-                    &marks,
-                    &[switches::OPTION_DEBT.into()],
-                ));
-                all_marks.extend(marks);
-            }
-        }
-        for s in &switches::register().switches {
-            let Some((_, setting)) = environment.iter().find(|(n, _)| *n == s.name) else {
-                continue;
-            };
-            if s.stage == Stage::Machine {
-                continue;
-            }
-            let mut row = Table::new();
-            row["name"] = value(&s.name);
-            row["value"] = value(s.shown(setting));
-            row["marks"] = list(&mut s.marks(setting).iter().map(|m| m.to_string()));
-            row["stage"] = value(s.stage.words());
-            let from = self.sets.iter().find(|x| x.switch.name == s.name);
-            row["from"] = value(match from {
-                Some(x) if x.line.value == *setting => "the recipe",
+        let from = |s: &Switch, setting: &str| {
+            let set = self.sets.iter().find(|x| x.switch.name == s.name);
+            let who = match set {
+                Some(x) if x.line.value == setting => "the recipe",
                 Some(_) => "the command, over the recipe",
                 None => "the command",
-            });
-            if let Some(why) = from.and_then(|x| x.line.why.as_ref()) {
-                row["why"] = value(why);
-            }
-            let debts = s.debts(setting);
-            if !debts.is_empty() {
-                row["owed"] = list(&mut debts.iter().cloned());
-                owed.push(debt_line(
-                    &format!("{} = {}", s.word, s.shown(setting)),
-                    &s.marks(setting),
-                    &debts,
-                ));
-                all_marks.extend(s.marks(setting));
-            }
-            rows.push(row);
-        }
-        all_marks.sort_unstable();
-        all_marks.dedup();
-        doc["marks"] = list(&mut all_marks.iter().map(|m| m.to_string()));
-        doc["owed"] = list(&mut owed.into_iter());
+            };
+            (who, set.and_then(|x| x.line.why.clone()))
+        };
+        let rows = what_ran(&mut doc, &environment, &self.options, &from)?;
         doc["ignored_inherited"] = pairs(&self.ignored);
         doc["machine"] = pairs(&self.kept);
         doc["not_understood"] = list(&mut self.kept_unknown.iter().cloned());
@@ -478,17 +402,183 @@ impl Plan {
             "not_understood",
             "warnings",
         ] {
-            if let Some(a) = doc[key].as_array_mut()
-                && !a.is_empty()
-            {
-                a.iter_mut().for_each(|v| v.decor_mut().set_prefix("\n  "));
-                a.set_trailing_comma(true);
-                a.set_trailing("\n");
-            }
+            one_a_line(&mut doc, key);
         }
         Ok(format!(
             "# What ran to make this picture. Written by strehl; the recipe lies beside it.\n{doc}"
         ))
+    }
+}
+
+fn list(words: &mut dyn Iterator<Item = String>) -> Item {
+    value(words.collect::<Array>())
+}
+
+fn pairs(p: &[(String, String)]) -> Item {
+    list(&mut p.iter().map(|(n, v)| {
+        let shown = match switches::find(n) {
+            Some(s) => s.shown(v),
+            None if v.contains(['/', '\\']) => "(a path)".into(),
+            None => v.clone(),
+        };
+        format!("{n}={shown}")
+    }))
+}
+
+fn one_a_line(doc: &mut DocumentMut, key: &str) {
+    if let Some(a) = doc[key].as_array_mut()
+        && !a.is_empty()
+    {
+        a.iter_mut().for_each(|v| v.decor_mut().set_prefix("\n  "));
+        a.set_trailing_comma(true);
+        a.set_trailing("\n");
+    }
+}
+
+/// The first lines of a record: which picture, and which program made it.
+fn head(picture: &Path, picture_sha: &str, program: &str) -> DocumentMut {
+    let mut doc = DocumentMut::new();
+    doc["format"] = value(FORMAT);
+    doc["picture"] = value(name_of(picture));
+    doc["picture_sha256"] = value(picture_sha);
+    doc["program_sha256"] = value(program);
+    doc["build"] = value(env!("STREHL_BUILD_ID"));
+    doc
+}
+
+/// Who set a switch to this value, and the reason that stands with it.
+type SetBy<'a> = &'a dyn Fn(&Switch, &str) -> (&'static str, Option<String>);
+
+/// Write into a record what a render was given: the placement, the command, the marks and the debts. The rows of its
+/// switches are returned, for they stand last. `from` says of a switch who set it, and why.
+fn what_ran(
+    doc: &mut DocumentMut,
+    environment: &[(String, String)],
+    options: &[Given],
+    from: SetBy,
+) -> Result<ArrayOfTables> {
+    if let Some((_, map)) = environment.iter().find(|(n, _)| n == WARPMAP)
+        && Path::new(map).is_file()
+    {
+        doc["placement_sha256"] = value(sha_file(Path::new(map))?);
+    }
+    // No folder is written: this file travels with the picture.
+    let words = ["stack".to_string(), "(the stack)".to_string()];
+    doc["command"] = list(
+        &mut words
+            .into_iter()
+            .chain(options.iter().map(switches::option_word)),
+    );
+    let mut rows = ArrayOfTables::new();
+    let mut owed: Vec<String> = Vec::new();
+    let mut all_marks: Vec<&str> = Vec::new();
+    for given in options {
+        let marks = switches::option_marks(given);
+        if !marks.is_empty() {
+            owed.push(debt_line(
+                &switches::option_word(given),
+                &marks,
+                &[switches::OPTION_DEBT.into()],
+            ));
+            all_marks.extend(marks);
+        }
+    }
+    for s in &switches::register().switches {
+        let Some((_, setting)) = environment.iter().find(|(n, _)| *n == s.name) else {
+            continue;
+        };
+        if s.stage == Stage::Machine {
+            continue;
+        }
+        let mut row = Table::new();
+        row["name"] = value(&s.name);
+        row["value"] = value(s.shown(setting));
+        row["marks"] = list(&mut s.marks(setting).iter().map(|m| m.to_string()));
+        row["stage"] = value(s.stage.words());
+        let (who, why) = from(s, setting);
+        row["from"] = value(who);
+        if let Some(why) = why {
+            row["why"] = value(why);
+        }
+        let debts = s.debts(setting);
+        if !debts.is_empty() {
+            row["owed"] = list(&mut debts.iter().cloned());
+            owed.push(debt_line(
+                &format!("{} = {}", s.word, s.shown(setting)),
+                &s.marks(setting),
+                &debts,
+            ));
+            all_marks.extend(s.marks(setting));
+        }
+        rows.push(row);
+    }
+    all_marks.sort_unstable();
+    all_marks.dedup();
+    doc["marks"] = list(&mut all_marks.iter().map(|m| m.to_string()));
+    doc["owed"] = list(&mut owed.into_iter());
+    Ok(rows)
+}
+
+/// Set by the desktop for every render that it starts, and by programs that read its progress lines.
+const FROM_THE_DESKTOP: &str = "STREHL_UI_PROGRESS";
+
+/// A `strehl stack` without a recipe that was given something with a debt. The record beside its picture is the only
+/// place where that can stand: without one the desktop would export the picture unmarked.
+#[derive(Debug)]
+pub struct ByHand {
+    options: Vec<Given>,
+    environment: Vec<(String, String)>,
+}
+
+impl ByHand {
+    /// None where nothing has a debt: such a render leaves no file beside its picture, as ever. What the desktop's
+    /// own controls send is no reason for a record in a render that the desktop starts, and is one anywhere else.
+    pub fn note(options: &[Given], environment: Vec<(String, String)>) -> Option<Self> {
+        let desktop = environment
+            .iter()
+            .any(|(n, v)| n == FROM_THE_DESKTOP && v.trim() == "1");
+        // An empty setting, and a nought for a switch that is off anyway, set nothing.
+        let environment: Vec<(String, String)> = environment
+            .into_iter()
+            .filter(|(n, v)| {
+                !v.trim().is_empty() && !switches::find(n).is_some_and(|s| s.is_off(v))
+            })
+            .collect();
+        let switch = environment.iter().any(|(n, v)| {
+            switches::find(n)
+                .is_some_and(|s| !s.debts(v).is_empty() && !(desktop && s.is_offered(v)))
+        });
+        let option = options.iter().any(|g| {
+            let sent = switches::option(&g.0).is_some_and(|o| o.is_offered(&g.1));
+            !switches::option_marks(g).is_empty() && !(desktop && sent)
+        });
+        (switch || option).then(|| ByHand {
+            options: options.to_vec(),
+            environment,
+        })
+    }
+
+    /// Write the record beside each picture.
+    pub fn finish(&self, stack: &Path, program: &str, pictures: &[&Path]) -> Result<()> {
+        for picture in pictures {
+            let mut doc = head(picture, &sha_file(picture)?, program);
+            doc["files"] = value(identity(stack)?);
+            let from = |_: &Switch, _: &str| ("the command", None);
+            let rows = what_ran(&mut doc, &self.environment, &self.options, &from)?;
+            let machine = |n: &str| switches::find(n).is_some_and(|s| s.stage == Stage::Machine);
+            let mut kept = self.environment.clone();
+            kept.retain(|(n, _)| machine(n));
+            kept.sort();
+            doc["machine"] = pairs(&kept);
+            doc["switch"] = Item::ArrayOfTables(rows);
+            one_a_line(&mut doc, "owed");
+            one_a_line(&mut doc, "machine");
+            let text = format!(
+                "# What ran to make this picture, by hand and without a recipe. Written by strehl.\n{doc}"
+            );
+            write_beside(picture, MADE, text.as_bytes())?;
+        }
+        Ok(())
     }
 }
 
@@ -616,8 +706,9 @@ pub const DEVELOPED: &str = "developed";
 pub const REPAIRED: &str = "repaired";
 
 impl Carried {
-    /// The record beside this master; none for a master made without a recipe. A desktop render ends by renaming its
-    /// files, so a record may have stayed under the name before that: it is read too, and neither hides the other.
+    /// The record beside this master; none for a master made without a recipe and without a debt. A desktop render ends
+    /// by renaming its files, so a record may have stayed under the name before that: it is read too, and neither hides
+    /// the other.
     pub fn read(master: &Path) -> Result<Option<Self>> {
         let mut found: Option<Carried> = None;
         for file in [master.to_path_buf(), before_the_rename(master)] {

@@ -1341,6 +1341,26 @@ where
         }
         _ => None,
     };
+    // Without a recipe the shell's settings and the options are all there is: read before the options reach the
+    // environment, written beside the pictures at the end.
+    let by_hand = match &parsed {
+        Command::Stack {
+            recipe: None,
+            dir,
+            out,
+            linear_master,
+            ..
+        } if repaired.is_none() => {
+            recipe_run::ByHand::note(&given, switches::environment()).map(|made| {
+                eprintln!(
+                    "by hand         : a setting or option of this command is not cleared or not timed; the marks go \
+                     into a file beside the picture"
+                );
+                (made, dir.clone(), [linear_master.clone(), out.clone()])
+            })
+        }
+        _ => None,
+    };
     let recipe = match &parsed {
         Command::Stack {
             recipe: Some(file),
@@ -1884,6 +1904,11 @@ where
         for picture in pictures.iter().flatten() {
             record.finish(picture, recipe_run::REPAIRED, &given)?;
         }
+    } else if let Some((made, stack, pictures)) = by_hand {
+        let pictures: Vec<&Path> = pictures.iter().flatten().map(PathBuf::as_path).collect();
+        let program = pixel_shift_cmd::build_identity();
+        let program = program.context("the running program could not be read")?;
+        made.finish(&stack, program, &pictures)?;
     }
     Ok(())
 }

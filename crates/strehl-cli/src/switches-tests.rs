@@ -283,10 +283,13 @@ fn the_desktops_own_words_are_accepted() {
         ("TEMPORAL_ENERGY", "on"),
         ("TEMPORAL_ENERGY", "off"),
     ] {
-        find(&format!("STREHL_{name}"))
-            .unwrap()
-            .takes(value)
-            .unwrap();
+        let s = find(&format!("STREHL_{name}")).unwrap();
+        s.takes(value).unwrap();
+        // Else a render of the desktop would be marked, and could not be exported from there.
+        assert!(
+            s.is_offered(value) || s.debts(value).is_empty(),
+            "{name}={value}"
+        );
     }
 }
 
