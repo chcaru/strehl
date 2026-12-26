@@ -560,6 +560,18 @@ class WhiteAndNumbers(unittest.TestCase):
         self.assertIn('depth 0.25', kept.text.splitlines()[0])
         self.assertIn('return p.light * depth', kept.text)
 
+    def test_a_photograph_is_a_column_of_a_sheet_and_its_master_is_not_named(self):
+        crop = lambda picture, rect: np.full((rect[3], rect[2], 3), 30000, np.uint16)
+        with mock.patch.object(sys.modules['bench.develop'].Picture, 'crop', crop), contextlib.redirect_stdout(io.StringIO()):
+            bright = bench.develop(self.S, {'exposure': .7})
+            s = bench.sheet(Path(self.S.folder).parent / 's.png', {'as shot': self.S, 'brighter': bright}, [('Its back', (300, 450))])
+        self.assertEqual(s.codes.shape[1], 1224)
+        foot = ' '.join(s.said)
+        self.assertIn('as shot: a master', foot)
+        self.assertIn('exposure +0.7', foot)
+        self.assertNotIn('layer-on', foot)                          # the name of the master's folder
+        self.assertIn('layer-on', s.kept_back['brighter'])
+
     @unittest.skipUnless(PROGRAM, 'NOT RUN: BENCH_PROGRAM names no strehl')
     def test_the_white_of_strehls_own_curve(self):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -757,7 +769,7 @@ class Sheets(unittest.TestCase):
             self.sheet(self.stubbed([(900, 900)], at=(100, 100, 200, 200)))
 
     def test_the_foot_keeps_back_what_would_tell_a_file_or_a_folder(self):
-        for told in ('the file somebodys-beetle.png', 'master of 2026-12-03'):
+        for told in ('the file somebodys-beetle.png', "master x; own code 'of 2026-12-03'"):
             s = self.sheet(self.stubbed([(900, 900)], said=told), name=f'{len(told)}.png')
             self.assertNotIn(told, ' '.join(s.said))
             self.assertIn('picture 1: a finished picture', ' '.join(s.said))

@@ -273,8 +273,9 @@ def drawing(w, a, cell=CELL):
         behind it is under a half, which the edge of blurred light is not. .kept is a slope: grain added to a merge
         does not raise it, nor does a plane far away: both read 0 % back in the test, as in the review that the
         measure comes from.
-        At the least of all planes the last clamp wrote the darkest plane's value: the sum lay below every plane. Then
-        fold(w, planes=...) with the planes round the sharp one shows whether planes far away did it.
+        At the least of all planes, or under it, a merge with its clamp has the darkest plane's value: the sum lay below every
+        plane. Then fold(w, planes=...) with the planes round the sharp one shows whether planes far away did it. Ask that
+        merge with .at(x, y) at the place itself: elsewhere it lacks the planes that are sharp, and counts as lost.
     Costs: every plane is read once at the first asking of a window and size of cell; then seconds. No card. 151
         planes of 4,344 x 2,478 pixels took under 2.5 GB of memory.
     Cannot: say that a lost cell is a fault: plain dark skin and black ground stand at the least by nature. Look at

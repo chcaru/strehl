@@ -1,5 +1,6 @@
 """sheet: titled rows of small pictures for a telephone, the same place in every column, one display for a row."""
 import pathlib
+import re
 
 import numpy as np
 
@@ -18,8 +19,13 @@ ARRAY = 'an array of light'                         # which cannot say what it i
 MERGE, SEEN = 'a merge, before the glint layer, the restoration and the tone', 'as Strehl develops it'
 
 
-class Hidden(str):
-    """What a picture says of itself and a sheet must not."""
+class Told(str):
+    """What a sheet says of a picture; `full`, what the picture says of itself, with names that must not leave the house."""
+
+    def __new__(cls, words, full):
+        self = super().__new__(cls, words)
+        self.full = full
+        return self
 
 
 class _Column:
@@ -50,7 +56,9 @@ class _Bare:
 
 def _of(what, w):
     """What stands in a column, ready to be cut: (the thing, its kind, what the foot says of it)."""
-    a = what if isinstance(what, np.ndarray) else getattr(what, 'light', None) if not callable(what) else None
+    # A photograph has .light too, its whole master: it is a picture here, not a merge.
+    bare = not callable(what) and getattr(what, '_called', '') != 'photograph'
+    a = what if isinstance(what, np.ndarray) else getattr(what, 'light', None) if bare else None
     if isinstance(a, np.ndarray) and a.ndim == 3 and a.dtype.kind == 'f' and getattr(a, 'S', None) is None:
         if w is None:
             raise ValueError('a merge or a plane does not know its place: give the window that it is of, w=')
@@ -63,14 +71,16 @@ def _of(what, w):
                          'name, a file, or a plane of the window w=')
     if hasattr(what, 'edge') and hasattr(what, '_at'):
         return side, SEEN, 'a finished place from kept shots, a preview and no whole render'
-    words = side.picture.said
-    try:                                            # a sheet leaves the house: no name of a file, no folder, no day
+    full = side.picture.said
+    # A sheet leaves the house: no name of a file or of a master's folder, no day.
+    words = re.sub('(^|; )settings [^;]*', r'\1settings from a file', re.sub('^master [^;]*', 'a master', full))
+    try:
         if words.startswith('the file '):
             raise ValueError
         leaf.check_words(getattr(side.picture, 'S', None), column=words)
     except ValueError:
-        return side, SEEN, Hidden(words)
-    return side, SEEN, words
+        words = 'a finished picture, whose own words are kept off this sheet'
+    return side, SEEN, words if words == full else Told(words, full)
 
 
 def _cut(thing, of, rect):
@@ -172,7 +182,8 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         planes cost nothing.
     Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Know that two pictures of one
         size were turned, cut or exposed otherwise. Show a name of a file, a folder, a day or an address: it refuses them in your
-        words, as every page does, and keeps them off its foot (.kept_back has them). Mix developed pictures with
+        words, as every page does, and keeps them and a master's name off its foot (.kept_back has them).
+        Mix developed pictures with
         bare merges: they are not of one display, and it refuses. Take a plane to the finished picture: finish(w,
         {'STREHL_GLINT_LAYER': 'off'}, light=w.planes[k]) does, and drawing(w, a).at(x, y)['plane'] says which is sharp there.
         Zoom, or take an answer: offer(..., out=) writes a page for that. A page in millimetres is compose's.
@@ -216,9 +227,8 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
                 ready[id(what)] = _of(what, w)
             _, kind, words = ready[id(what)]
             kinds.setdefault(kind, c.name)
-            if isinstance(words, Hidden):
-                kept_back[c.name] = str(words)
-                words = 'a finished picture, whose own words are kept off this sheet'
+            if isinstance(words, Told):
+                kept_back[c.name] = '; '.join(dict.fromkeys([*filter(None, [kept_back.get(c.name)]), words.full]))
             told[words] = None
         if list(told) == [ARRAY]:
             bare.append(c.name)
