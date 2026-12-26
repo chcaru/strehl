@@ -239,7 +239,12 @@ It looked at these mends once more and found the foot still wrong on two of the 
 were filled with a switch that names a file and changes no pixel, and for that path the whole line was
 kept off. Such switches are left out now, and the fill's own stand last.
 A last look: it would merge, once a fold from one fill of a place, finished in another fill of it, names
-its own. It does now; that line only its author has read.
+its own. It does now, and the reader has read that line.
+
+**Main came in a second time**, at 47a538a85, with a rule of one's own in the merge. `finish` keeps both
+sides: main's marks of a rule, and this lane's refusal of another place, for which the merge itself goes to
+the check and not its bare light. The foot names a rule, without its hash. The reader found a wrong letter
+on the page of `fold`, and that a window filled with a map from a file did not say so; both are mended.
 
 ## What is not built, and why
 
@@ -252,7 +257,7 @@ its own. It does now; that line only its author has read.
 ## Run it again
 
 ```
-python scripts/test-bench-gaps.py                # 68 tests; without BENCH_PROGRAM three are skipped
+python scripts/test-bench-gaps.py                # 69 tests; without BENCH_PROGRAM three are skipped
 python scripts/test-help.py Pages                # every page against the code, and the searches
 ```
 

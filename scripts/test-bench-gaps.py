@@ -841,6 +841,8 @@ class Sheets(unittest.TestCase):
         self.assertRegex(F._made_from(w, None, a), '^a merge of all 2 planes, and finished in a window filled under .*relative-contrast$')
         with mock.patch.object(sys.modules['bench.closed'], '_register', dict):     # a checkout without the engine's source
             self.assertNotIn('a/b.json', bench._filled_with(w))
+        w.about['switches'] |= {'STREHL_DEFECT_MAP': 'C:/a/map.tiff'}                 # a file that changes pixels
+        self.assertIn('STREHL_DEFECT_MAP=a file', bench._filled_with(w))
         del w.about['switches']['STREHL_RESTORE_GLINTS']
         self.assertIn('STREHL_RESTORE_GLINTS=not set', bench._filled_with(w))
 

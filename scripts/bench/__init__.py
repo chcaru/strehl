@@ -846,7 +846,7 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
         switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
         finish(w, recipe), or it needs a whole render. The refusal says which. Nor carry a merge by a rule on to
-        the finished picture: finish(w, light=d) does, and each file that develop makes of that names the rule. A
+        the finished picture: finish(w, light=e) does, and each file that develop makes of that names the rule. A
         rule only moves the clamp: how the planes are weighed it cannot change.
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
@@ -930,7 +930,7 @@ def _filled_with(w):
     known = _closed._register()
     names = {k for k in {*given, *RENDER} if given.get(k) != RENDER.get(k) and known.get(k, {}).get('stage') != 'machine'} if given else set()
     said = {k: given.get(k, 'not set') for k in names - {*PACE, 'STREHL_CACHE_DIR', 'STREHL_WARPMAP'}}
-    said = {k: v for k, v in said.items() if not re.search(r'[\\/]', v)} | w.recipe       # a path, where the list of switches is not there
+    said = {k: 'a file' if re.search(r'[\\/]', v) else v for k, v in (said | w.recipe).items()}      # no path stands on a foot
     return f', in a window filled under {", ".join(f"{k}={said[k]}" for k in sorted(said))}' if said else ''
 
 
