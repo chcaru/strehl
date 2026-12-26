@@ -894,15 +894,18 @@ class Stops(unittest.TestCase):
         from bench import render
         yield 'pace', pace, lambda c: pace.run(c, dict(os.environ), self.folder / 'log')
         yield 'render', render, lambda c: render.watched(c, dict(os.environ), self.folder / 'log')
+        yield 'fold', None, lambda c: bench._run(c, dict(os.environ), self.folder / 'log')
 
     def each(self, wait):
         for name, module, run in self.runs():
+            if not module and wait == 'for ever':
+                continue                            # nothing stops the program of a window or a fold for memory
             for how, first in (('its child', self.LAST), ("a dead program's child", self.LOST)):
                 with self.subTest(name, how=how):
                     self.told.unlink(missing_ok=True)
                     # Memory runs short in the moment that the child lives.
                     short = lambda: 0. if wait == 'for ever' and self.told.exists() else 99.
-                    with mock.patch.object(module, 'available', short):
+                    with mock.patch.object(module or pace, 'available', short):
                         try:
                             said = run(self.program(first, wait))
                             said = said['stopped'] if isinstance(said, dict) else ''

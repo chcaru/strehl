@@ -79,19 +79,15 @@ def _environment(folder, switches):
 def _run(cmd, env, log, tell=None):
     """`tell` is asked twice a second for something to say about the log, until it gives None."""
     with open(log, 'w', encoding='utf-8') as f:
-        with subprocess.Popen([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT) as done:
-            try:
-                while done.returncode is None:
-                    try:
-                        done.wait(.5 if tell else None)
-                    except subprocess.TimeoutExpired:
-                        tell = tell(log)
-            except BaseException:
-                done.kill()
-                raise
+        with _pace.Started([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT) as p:
+            while (done := p.poll()) is None:
+                try:
+                    p.wait(.5 if tell else None)
+                except subprocess.TimeoutExpired:
+                    tell = tell(log)
     said = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
-    if done.returncode:
-        raise RuntimeError(f'{cmd[1]} ended with {done.returncode}; {log} says:\n{said[-3000:]}')
+    if done:
+        raise RuntimeError(f'{cmd[1]} ended with {done}; {log} says:\n{said[-3000:]}')
     return said
 
 
