@@ -1,16 +1,17 @@
-//! `STREHL_PYRAMID_ONE_EXPOSURE=on`: the fold holds every plane's detail against
+//! `STREHL_PYRAMID_ONE_EXPOSURE=on` or `untied`: the fold holds every plane's detail against
 //! the long exposure's noise (`strehl_core::pyramid::OneExposure`), as a render
 //! asks for it. An experiment, off by default. Here: which renders are refused,
 //! and what goes into the fold's configuration.
 use super::*;
 use crate::highlight_fusion::edge::EDGE_ENV;
 use strehl_core::pyramid::{
-    ONE_EXPOSURE_ENV as ENV, OneExposure, PITS_ENV, SiteNoise, one_exposure_default, pits_default,
+    ONE_EXPOSURE_ENV as ENV, OneExposure, OneExposureForm as Form, PITS_ENV, SiteNoise,
+    one_exposure_default, pits_default,
 };
 
 /// Stop a render that cannot fold with the rule. Nothing is ignored in silence.
 pub(super) fn preflight(opts: &MergeOptions) -> Result<()> {
-    if !one_exposure_default() {
+    if one_exposure_default().is_none() {
         return Ok(());
     }
     let repairs = region_repair::Repairs::load(opts.region_recipe.as_deref())?;
@@ -32,7 +33,7 @@ pub(super) fn preflight(opts: &MergeOptions) -> Result<()> {
         BandMerge::one_exposure_refusal(opts.pyramid).map(String::from)
     };
     match why {
-        Some(why) => anyhow::bail!("{ENV}=on is not possible here: {why}"),
+        Some(why) => anyhow::bail!("{ENV} is not possible here: {why}"),
         None => Ok(()),
     }
 }
@@ -53,18 +54,24 @@ pub(super) fn without_the_rule(edge: Option<&str>, rule: bool) -> Option<String>
 /// This pass's configuration. The lateral-colour preview folds without the rule,
 /// so that what it measures, and what is kept of it, stays today's.
 pub(super) fn for_pass(cfg: MergeConfig, noise: &NoiseModel, preview: bool) -> MergeConfig {
-    let on = one_exposure_default() && !preview;
+    let form = one_exposure_default().filter(|_| !preview);
     let edge = std::env::var(EDGE_ENV).ok();
-    if let Some(said) = without_the_rule(edge.as_deref(), on || preview) {
+    if let Some(said) = without_the_rule(edge.as_deref(), form.is_some() || preview) {
         eprintln!("one exposure    : {said}");
     }
-    if on {
+    if let Some(form) = form {
         eprintln!(
-            "one exposure    : detail is held against the long exposure's noise ({ENV}, an experiment)"
+            "one exposure    : detail is held against the long exposure's noise{} ({ENV}, an \
+             experiment)",
+            if form == Form::Untied {
+                ", and strong planes do not tie"
+            } else {
+                ""
+            }
         );
     }
     MergeConfig {
-        one_exposure: on.then(|| OneExposure::of(&SiteNoise::of(noise))),
+        one_exposure: form.map(|form| OneExposure::of(&SiteNoise::of(noise)).with(form)),
         ..cfg
     }
 }

@@ -1,0 +1,38 @@
+2718,3538  2061 px plane 79 side 1182 | off the sharp plane: today 18, rule 45, bounded 17 | lighter: -10 +25 -16 |
+1670,1956  1087 px plane 72 side 134 | off the sharp plane: today 18, rule 55, bounded 18 | lighter: -15 +26 -14 | ADDED by rule
+2826,3564   872 px plane 82 side 1187 | off the sharp plane: today 17, rule 55, bounded 17 | lighter: -7 +27 -7 | ADDED by rule
+2828,3106   754 px plane 80 side 1185 | off the sharp plane: today 108, rule 57, bounded 72 | lighter: -86 -10 -70 |
+2702,3284   651 px plane 80 side 1166 | off the sharp plane: today 55, rule 19, bounded 34 | lighter: +25 -9 +10 |
+2834,3014   625 px plane 99 side 1179 | off the sharp plane: today 107, rule 65, bounded 99 | lighter: -78 +10 -74 |
+2824,3484   584 px plane 82 side 1189 | off the sharp plane: today 27, rule 51, bounded 26 | lighter: -8 +26 -8 | ADDED by rule
+2782,3714   475 px plane 79 side 1231 | off the sharp plane: today 69, rule 18, bounded 31 | lighter: -30 -5 -11 |
+2722,2872   365 px plane 82 side 1186 | off the sharp plane: today 18, rule 43, bounded 16 | lighter: -8 +20 -10 |
+2704,3448   234 px plane 79 side 1168 | off the sharp plane: today 28, rule 23, bounded 37 | lighter: -20 +6 -27 |
+2196,3792   174 px plane 66 side 660 | off the sharp plane: today 46, rule 28, bounded 44 | lighter: -19 -13 -32 |
+2122,4670   113 px plane 57 side 586 | off the sharp plane: today 40, rule 23, bounded 19 | lighter: +44 +2 +26 | BACK
+2676,3144   112 px plane 80 side 1140 | off the sharp plane: today 47, rule 19, bounded 40 | lighter: +27 -10 +23 | BACK
+2940,4558   109 px plane 75 side 1073 | off the sharp plane: today 50, rule 15, bounded 27 | lighter: +19 -7 +4 |
+1770,5056   106 px plane 52 side 234 | off the sharp plane: today 87, rule 29, bounded 62 | lighter: -70 -10 -59 |
+2744,2820    98 px plane 100 side 1208 | off the sharp plane: today 54, rule 92, bounded 78 | lighter: -46 -78 -68 |
+1804,2478    98 px plane 69 side 268 | off the sharp plane: today 47, rule 23, bounded 38 | lighter: -7 -17 +4 |
+1706,2588    96 px plane 54 side 170 | off the sharp plane: today 30, rule 65, bounded 29 | lighter: -4 +27 -3 | ADDED by rule
+2130,4052    94 px plane 62 side 594 | off the sharp plane: today 73, rule 29, bounded 46 | lighter: +40 -7 +18 | BACK
+2394,4744    87 px plane 61 side 858 | off the sharp plane: today 12, rule 56, bounded 31 | lighter: +2 -16 +13 |
+1674,1902    86 px plane 72 side 138 | off the sharp plane: today 12, rule 41, bounded 13 | lighter: -10 +17 -10 |
+2750,3738    79 px plane 79 side 1214 | off the sharp plane: today 53, rule 23, bounded 55 | lighter: -30 -8 -43 |
+1668,2004    73 px plane 68 side 132 | off the sharp plane: today 20, rule 37, bounded 19 | lighter: -15 +15 -6 |
+2690,2874    64 px plane 81 side 1154 | off the sharp plane: today 27, rule 57, bounded 27 | lighter: -9 +29 -9 | ADDED by rule
+2780,3836    63 px plane 78 side 1233 | off the sharp plane: today 17, rule 27, bounded 15 | lighter: -2 -6 -5 |
+2742,2898    59 px plane 82 side 1206 | off the sharp plane: today 74, rule 39, bounded 53 | lighter: -65 -33 -61 |
+2776,3206    58 px plane 99 side 1237 | off the sharp plane: today 47, rule 91, bounded 82 | lighter: +5 +39 +29 | ADDED by rule ADDED by bounded
+2756,3650    57 px plane 77 side 1220 | off the sharp plane: today 66, rule 46, bounded 67 | lighter: -40 -19 -41 |
+2768,3706    50 px plane 79 side 1232 | off the sharp plane: today 26, rule 48, bounded 34 | lighter: -13 -17 -17 |
+2640,3064    50 px plane 79 side 1104 | off the sharp plane: today 25, rule 18, bounded 35 | lighter: +14 -10 -21 |
+2818,3724    49 px plane 81 side 1195 | off the sharp plane: today 56, rule 8, bounded 44 | lighter: +25 -4 +16 | BACK
+2650,3070    40 px plane 80 side 1114 | off the sharp plane: today 46, rule 28, bounded 41 | lighter: -30 -9 -33 |
+2712,3368    31 px plane 82 side 1176 | off the sharp plane: today 71, rule 46, bounded 62 | lighter: -64 -27 -52 |
+2814,3428    31 px plane 100 side 1199 | off the sharp plane: today 31, rule 64, bounded 43 | lighter: -10 +26 +13 | ADDED by rule
+1772,3514    28 px plane 67 side 236 | off the sharp plane: today 56, rule 10, bounded 23 | lighter: +26 -1 -5 |
+dragonfly 108 patches; made veils found as added: 0 of 10
+   rule {'nearer': 54, 'TAKEN': 11, 'TAKEN px': 5203, 'farther': 27, 'ADDED': 7, 'ADDED px': 2792, 'alike': 27}
+   bounded {'nearer': 50, 'TAKEN': 7, 'TAKEN px': 4835, 'alike': 43, 'farther': 15, 'BACK': 4, 'ADDED': 1, 'ADDED px': 58}

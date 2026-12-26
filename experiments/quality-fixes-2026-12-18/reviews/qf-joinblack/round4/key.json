@@ -1,0 +1,1481 @@
+[
+{
+"subject": "scarab",
+"x": 3963,
+"y": 4240,
+"kind": "today against 4",
+"layer": 1,
+"plane": 140,
+"n": 1,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2069,
+"y": 3086,
+"kind": "anywhere",
+"layer": 0,
+"plane": 73,
+"n": 2,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2827,
+"y": 3324,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 77,
+"n": 3,
+"order": [
+"rule, no layer",
+"today",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4769,
+"y": 4200,
+"kind": "today against 4",
+"layer": 0,
+"plane": 97,
+"n": 4,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4218,
+"y": 4817,
+"kind": "today against 4",
+"layer": 1,
+"plane": 138,
+"n": 5,
+"order": [
+"bounded",
+"today",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4969,
+"y": 3581,
+"kind": "anywhere",
+"layer": 0,
+"plane": 51,
+"n": 6,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2866,
+"y": 2137,
+"kind": "glint",
+"layer": 1,
+"plane": 114,
+"n": 7,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4540,
+"y": 4257,
+"kind": "glint",
+"layer": 0,
+"plane": 102,
+"n": 8,
+"order": [
+"rule, no layer",
+"today",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2987,
+"y": 4973,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 70,
+"n": 9,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4290,
+"y": 4908,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 134,
+"n": 10,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3903,
+"y": 5054,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 146,
+"n": 11,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2069,
+"y": 3086,
+"kind": "again",
+"layer": 0,
+"plane": 73,
+"of": [
+2069,
+3086
+],
+"n": 12,
+"order": [
+"bounded, no layer",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2904,
+"y": 5265,
+"kind": "today against 4",
+"layer": 0,
+"plane": 70,
+"n": 13,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3897,
+"y": 5422,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 144,
+"n": 14,
+"order": [
+"rule, no layer",
+"today",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2866,
+"y": 2137,
+"kind": "blurred",
+"layer": 1,
+"plane": 114,
+"n": 15,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": "C"
+},
+{
+"subject": "dragonfly",
+"x": 2113,
+"y": 4118,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 61,
+"n": 16,
+"order": [
+"bounded",
+"today",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4439,
+"y": 4517,
+"kind": "today against 4",
+"layer": 0,
+"plane": 130,
+"n": 17,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4400,
+"y": 4091,
+"kind": "today against 4",
+"layer": 0,
+"plane": 102,
+"n": 18,
+"order": [
+"bounded, no layer",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4259,
+"y": 5353,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 136,
+"n": 19,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2654,
+"y": 2934,
+"kind": "again",
+"layer": 1,
+"plane": 64,
+"of": [
+2654,
+2934
+],
+"n": 20,
+"order": [
+"today",
+"bounded",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4216,
+"y": 4043,
+"kind": "today against 4",
+"layer": 1,
+"plane": 105,
+"n": 21,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3894,
+"y": 5209,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 144,
+"n": 22,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3968,
+"y": 5546,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 142,
+"n": 23,
+"order": [
+"bounded, no layer",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 3069,
+"y": 5208,
+"kind": "anywhere",
+"layer": 1,
+"plane": 70,
+"n": 24,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 5049,
+"y": 3878,
+"kind": "glint",
+"layer": 0,
+"plane": 86,
+"n": 25,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 3928,
+"y": 3387,
+"kind": "glint",
+"layer": 1,
+"plane": 101,
+"n": 26,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2306,
+"y": 5140,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 59,
+"n": 27,
+"order": [
+"rule, no layer",
+"today",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4681,
+"y": 5016,
+"kind": "glint",
+"layer": 1,
+"plane": 113,
+"n": 28,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4930,
+"y": 4850,
+"kind": "glint",
+"layer": 1,
+"plane": 114,
+"n": 29,
+"order": [
+"bounded",
+"today",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 3049,
+"y": 3627,
+"kind": "glint",
+"layer": 0,
+"plane": 103,
+"n": 30,
+"order": [
+"bounded, no layer",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 3135,
+"y": 5312,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 70,
+"n": 31,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2306,
+"y": 5140,
+"kind": "again",
+"layer": 0,
+"plane": 59,
+"of": [
+2306,
+5140
+],
+"n": 32,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4629,
+"y": 4329,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 115,
+"n": 33,
+"order": [
+"bounded, no layer",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2775,
+"y": 3502,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 80,
+"n": 34,
+"order": [
+"today",
+"bounded, no layer",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2737,
+"y": 2430,
+"kind": "anywhere",
+"layer": 0,
+"plane": 87,
+"n": 35,
+"order": [
+"today",
+"bounded, no layer",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 5021,
+"y": 4502,
+"kind": "anywhere",
+"layer": 1,
+"plane": 96,
+"n": 36,
+"order": [
+"today",
+"bounded",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2886,
+"y": 5068,
+"kind": "today against 4",
+"layer": 0,
+"plane": 69,
+"n": 37,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4163,
+"y": 4366,
+"kind": "today against 4",
+"layer": 0,
+"plane": 138,
+"n": 38,
+"order": [
+"rule, no layer",
+"today",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4278,
+"y": 3076,
+"kind": "glint",
+"layer": 0,
+"plane": 93,
+"n": 39,
+"order": [
+"bounded, no layer",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4669,
+"y": 4216,
+"kind": "anywhere",
+"layer": 0,
+"plane": 113,
+"n": 40,
+"order": [
+"bounded, no layer",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2654,
+"y": 2934,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 64,
+"n": 41,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4730,
+"y": 4529,
+"kind": "anywhere",
+"layer": 1,
+"plane": 110,
+"n": 42,
+"order": [
+"today",
+"rule",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2069,
+"y": 3086,
+"kind": "blurred",
+"layer": 0,
+"plane": 73,
+"n": 43,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": "A"
+},
+{
+"subject": "dragonfly",
+"x": 2775,
+"y": 2928,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 101,
+"n": 44,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2993,
+"y": 3032,
+"kind": "glint",
+"layer": 0,
+"plane": 104,
+"n": 45,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3894,
+"y": 5209,
+"kind": "blurred",
+"layer": 0,
+"plane": 144,
+"n": 46,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": "C"
+},
+{
+"subject": "scarab",
+"x": 4526,
+"y": 4369,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 122,
+"n": 47,
+"order": [
+"bounded",
+"today",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2567,
+"y": 3163,
+"kind": "anywhere",
+"layer": 1,
+"plane": 79,
+"n": 48,
+"order": [
+"today",
+"rule",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4442,
+"y": 4885,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 130,
+"n": 49,
+"order": [
+"bounded, no layer",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4835,
+"y": 4371,
+"kind": "glint",
+"layer": 0,
+"plane": 103,
+"n": 50,
+"order": [
+"today",
+"bounded, no layer",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4983,
+"y": 5168,
+"kind": "glint",
+"layer": 0,
+"plane": 116,
+"n": 51,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4601,
+"y": 4588,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 106,
+"n": 52,
+"order": [
+"bounded, no layer",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2648,
+"y": 5247,
+"kind": "today against 4",
+"layer": 1,
+"plane": 66,
+"n": 53,
+"order": [
+"bounded",
+"today",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3997,
+"y": 5125,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 146,
+"n": 54,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4123,
+"y": 5374,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 140,
+"n": 55,
+"order": [
+"today",
+"bounded",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4360,
+"y": 4346,
+"kind": "today against 4",
+"layer": 0,
+"plane": 130,
+"n": 56,
+"order": [
+"bounded, no layer",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4177,
+"y": 4551,
+"kind": "today against 4",
+"layer": 0,
+"plane": 138,
+"n": 57,
+"order": [
+"rule, no layer",
+"today",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4936,
+"y": 4651,
+"kind": "glint",
+"layer": 0,
+"plane": 99,
+"n": 58,
+"order": [
+"bounded, no layer",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2784,
+"y": 3839,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 77,
+"n": 59,
+"order": [
+"bounded, no layer",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4311,
+"y": 3813,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 100,
+"n": 60,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 3024,
+"y": 2903,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 105,
+"n": 61,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4064,
+"y": 4434,
+"kind": "anywhere",
+"layer": 1,
+"plane": 140,
+"n": 62,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4307,
+"y": 4460,
+"kind": "again",
+"layer": 1,
+"plane": 133,
+"of": [
+4307,
+4460
+],
+"n": 63,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4016,
+"y": 3921,
+"kind": "today against 4",
+"layer": 1,
+"plane": 104,
+"n": 64,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2524,
+"y": 2105,
+"kind": "glint",
+"layer": 1,
+"plane": 92,
+"n": 65,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2150,
+"y": 4633,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 59,
+"n": 66,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 5011,
+"y": 4467,
+"kind": "glint",
+"layer": 1,
+"plane": 113,
+"n": 67,
+"order": [
+"today",
+"rule",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 3231,
+"y": 3804,
+"kind": "glint",
+"layer": 0,
+"plane": 106,
+"n": 68,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2111,
+"y": 2483,
+"kind": "glint",
+"layer": 1,
+"plane": 81,
+"n": 69,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 3276,
+"y": 5218,
+"kind": "glint",
+"layer": 0,
+"plane": 79,
+"n": 70,
+"order": [
+"bounded, no layer",
+"rule, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2387,
+"y": 4919,
+"kind": "today against 4",
+"layer": 1,
+"plane": 61,
+"n": 71,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4658,
+"y": 3626,
+"kind": "glint",
+"layer": 1,
+"plane": 93,
+"n": 72,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4480,
+"y": 5607,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 119,
+"n": 73,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 5112,
+"y": 3128,
+"kind": "glint",
+"layer": 1,
+"plane": 71,
+"n": 74,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4580,
+"y": 5365,
+"kind": "glint",
+"layer": 0,
+"plane": 116,
+"n": 75,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4130,
+"y": 3829,
+"kind": "3 against 4",
+"layer": 1,
+"plane": 104,
+"n": 76,
+"order": [
+"today",
+"rule",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4123,
+"y": 5374,
+"kind": "blurred",
+"layer": 1,
+"plane": 140,
+"n": 77,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": "C"
+},
+{
+"subject": "dragonfly",
+"x": 3457,
+"y": 2862,
+"kind": "glint",
+"layer": 1,
+"plane": 107,
+"n": 78,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4307,
+"y": 4460,
+"kind": "glint",
+"layer": 1,
+"plane": 133,
+"n": 79,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4130,
+"y": 3829,
+"kind": "blurred",
+"layer": 1,
+"plane": 104,
+"n": 80,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": "B"
+},
+{
+"subject": "beetle",
+"x": 3696,
+"y": 4020,
+"kind": "today against 4",
+"layer": 1,
+"plane": 109,
+"n": 81,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 3152,
+"y": 5127,
+"kind": "today against 4",
+"layer": 1,
+"plane": 74,
+"n": 82,
+"order": [
+"today",
+"bounded",
+"rule"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3901,
+"y": 4784,
+"kind": "anywhere",
+"layer": 0,
+"plane": 146,
+"n": 83,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4915,
+"y": 4641,
+"kind": "glint",
+"layer": 0,
+"plane": 114,
+"n": 84,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3912,
+"y": 4924,
+"kind": "today against 4",
+"layer": 1,
+"plane": 144,
+"n": 85,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4154,
+"y": 3598,
+"kind": "anywhere",
+"layer": 1,
+"plane": 101,
+"n": 86,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2645,
+"y": 3703,
+"kind": "today against 4",
+"layer": 0,
+"plane": 73,
+"n": 87,
+"order": [
+"rule, no layer",
+"today",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4268,
+"y": 4144,
+"kind": "today against 4",
+"layer": 0,
+"plane": 104,
+"n": 88,
+"order": [
+"rule, no layer",
+"today",
+"bounded, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2818,
+"y": 3605,
+"kind": "today against 4",
+"layer": 1,
+"plane": 78,
+"n": 89,
+"order": [
+"rule",
+"bounded",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4268,
+"y": 4144,
+"kind": "again",
+"layer": 0,
+"plane": 104,
+"of": [
+4268,
+4144
+],
+"n": 90,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2670,
+"y": 3044,
+"kind": "today against 4",
+"layer": 0,
+"plane": 84,
+"n": 91,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2646,
+"y": 2822,
+"kind": "3 against 4",
+"layer": 0,
+"plane": 80,
+"n": 92,
+"order": [
+"bounded, no layer",
+"today",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "dragonfly",
+"x": 2646,
+"y": 2822,
+"kind": "again",
+"layer": 0,
+"plane": 80,
+"of": [
+2646,
+2822
+],
+"n": 93,
+"order": [
+"rule, no layer",
+"bounded, no layer",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4456,
+"y": 3786,
+"kind": "glint",
+"layer": 1,
+"plane": 98,
+"n": 94,
+"order": [
+"rule",
+"today",
+"bounded"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 4115,
+"y": 5564,
+"kind": "today against 4",
+"layer": 1,
+"plane": 140,
+"n": 95,
+"order": [
+"bounded",
+"rule",
+"today"
+],
+"bad": ""
+},
+{
+"subject": "beetle",
+"x": 4908,
+"y": 4373,
+"kind": "anywhere",
+"layer": 0,
+"plane": 96,
+"n": 96,
+"order": [
+"today",
+"bounded, no layer",
+"rule, no layer"
+],
+"bad": ""
+},
+{
+"subject": "scarab",
+"x": 3901,
+"y": 4784,
+"kind": "blurred",
+"layer": 0,
+"plane": 146,
+"n": 97,
+"order": [
+"today",
+"rule, no layer",
+"bounded, no layer"
+],
+"bad": "B"
+}
+]

@@ -1,0 +1,15 @@
+ticket 20261226T114046Z-qf-review-joinblack-31952.txt
+slot gpu3.lock 04:17
+scarab on by this build against round 3: 0 values differ
+scarab roomy against round 3: 7162336 values differ
+scarab roomy-no-layer against round 3: 7268396 values differ
+ticket 20261226T121839Z-qf-review-joinblack-31952.txt
+slot gpu3.lock 04:39
+dragonfly on by this build against round 3: 0 values differ
+dragonfly roomy against round 3: 24656381 values differ
+dragonfly roomy-no-layer against round 3: 24745293 values differ
+ticket 20261226T124144Z-qf-review-joinblack-31952.txt
+slot gpu.lock 04:55
+beetle on by this build against round 3: 0 values differ
+beetle roomy against round 3: 15592643 values differ
+beetle roomy-no-layer against round 3: 15668966 values differ
