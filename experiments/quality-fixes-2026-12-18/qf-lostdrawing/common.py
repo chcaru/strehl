@@ -78,8 +78,8 @@ def room():
 
 
 @contextlib.contextmanager
-def held(what, need=12):
-    """The root's rule of this night: one queue, two slots, gpu.lock and gpu2.lock. The oldest or the second oldest ticket takes whichever
+def held(what, need=14):
+    """The root's rule of this night: one queue, three slots, gpu.lock to gpu3.lock. One of the three oldest tickets takes whichever
     folder it can make, with `need` GB of room and free. Not for a job over 8 GB. Both are given back on every way out that Python sees."""
     root = render.locks()
     queue, ticket, got, slot, me = root / 'queue', None, None, None, threading.get_ident()
@@ -87,8 +87,8 @@ def held(what, need=12):
         while True:
             if ticket is None or not ticket.exists():
                 ticket = pace.take(queue, 'qf-lostdrawing', what)
-            if ticket.name in pace.turns(queue)[:2] and not (root / 'quiet.flag').exists() and min(room()) >= need:
-                for name in ('gpu.lock', 'gpu2.lock'):
+            if ticket.name in pace.turns(queue)[:3] and not (root / 'quiet.flag').exists() and min(room()) >= need:
+                for name in ('gpu.lock', 'gpu2.lock', 'gpu3.lock'):
                     ready = root / ('.qf-lostdrawing-%d-%d' % (os.getpid(), me))
                     ready.mkdir(exist_ok=True)
                     text = 'qf-lostdrawing %s pid %d %s\n%s\nthread %d\n' % (what, os.getpid(), time.strftime('%Y-%m-%d %H:%M:%S'), pace.born(), me)

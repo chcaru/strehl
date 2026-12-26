@@ -24,6 +24,8 @@ lab, n = nd.label(g)
 size = np.bincount(lab.ravel(), minlength=n + 1)
 size[0] = 0
 g = (size >= 2000)[lab]
+if os.environ.get('LARGEST'):                                                   # the bare ground alone
+    g = lab == size.argmax()
 print(name, 'dark flat light: %d px in %d pieces, the largest %d, middle %.1f DN' % (g.sum(), (size >= 2000).sum(), size.max(), np.median(today[..., 1][g]) if g.any() else 0))
 if g.any():
     d = nd.distance_transform_edt(g)
