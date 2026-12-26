@@ -940,7 +940,8 @@ def use(name, mine=False, quiet=False):
         is never written over; delete its folder to begin again. That shelf is a folder that exists, named by BENCH_SHELF:
         without one, mine=True is refused. It never asks.
         On your own shelf a tool runs if put or use laid it where it lies. One that came as a folder can be read, and
-        runs once you have put its file yourself; so does each one of a shelf that was moved or copied.
+        runs once you have put its file yourself; so does each one of a shelf that was moved or copied. The file of your own
+        tool is yours to change where it lies, and what stands in it then runs unasked: lay nobody else's text over it.
     Group: Share
     Asked as: load, take, try a tool, copy, change a tool, modify, fork, adapt, apply a preset, open a tool
     Arguments:

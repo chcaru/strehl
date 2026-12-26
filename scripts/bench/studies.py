@@ -363,23 +363,26 @@ def _place(s, out):
 
 
 def _claim(s, out):
-    """The folder of `_place`, made, with an empty `.program` in it that says whose it is: two runs at once never share one."""
+    """(The folder of `_place`, was it made here?), with an empty `.program` in it that says whose it is: two runs at once never share
+    one. An empty folder that the caller had already stays when nothing comes of the run."""
     while True:
-        place = _place(s, out)
+        place, made = _place(s, out), True
         try:
-            place.mkdir(parents=True, exist_ok=True)
+            try:
+                place.mkdir(parents=True)
+            except FileExistsError:
+                if out is None:
+                    continue                                # another run took this number: the next one
+                made = False
             (place / '.program').mkdir()
         except FileExistsError:
-            if out is None:
-                continue                                    # another run took this number: the next one
             raise Refused(f'{place} is no folder, or another run is at work in it: name a new one') from None
         except OSError as why:
             raise Refused(f'{place} cannot be made: {why}') from None
         if len(list(place.iterdir())) == 1:
-            return place
+            return place, made
         (place / '.program').rmdir()                        # it was filled since `_place` looked
-        if out is not None:
-            raise Refused(f'{place} holds something already: name a new folder. Nothing is written over')
+        raise Refused(f'{place} holds something already: name a new folder. Nothing is written over')
 
 
 def _watch(p, over, most):
@@ -433,12 +436,12 @@ def run(s, given, out=None):
                 else str(f) for f in (v if isinstance(v, (list, tuple)) else [v])]
         name = '--' + k.replace('_', '-')
         line += [name, *some] if len(some) > 1 else [f'{name}={some[0]}']
-    out = _claim(s, out)
+    out, made = _claim(s, out)
     try:
         said, code, over, most = _start(s, ours, out, line)
     finally:                                                # also of a run that was stopped half way
         shutil.rmtree(out / '.program', ignore_errors=True)
-        if not any(out.iterdir()):
+        if made and not any(out.iterdir()):
             out.rmdir()
     lack, later = ([row[len(w):] for row in said.splitlines() if row.startswith(w)] for w in ('LACKS: ', 'LATER: '))
     if code == LACKS and lack:

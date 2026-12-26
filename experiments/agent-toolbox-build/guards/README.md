@@ -26,7 +26,8 @@ breaks nothing. Second round, after main had brought `compose`, `layer` and the 
 (`e9fb5bd77`): 11 more tests, and 10 of them failed on the two merged as they were. Third round: 14
 more tests and two that were made harder; all 16 failed on `f66d8c7e1`. Fourth round, the studies
 that main had brought (`ca7fd5cb0`): eight more tests and three changed. Nine of the eleven failed on
-the two merged as they were; one found no hole, and one only lists the new program. All 63 pass now.
+the two merged as they were; one found no hole, and one only lists the new program. All 63 passed.
+One more came after the merge, and failed on it (`01019d9c7`).
 
 ```
 python scripts/test-bench-guards.py
@@ -133,7 +134,8 @@ pattern, a look for a name and a plain write later:
 
 The fourth round, on `studies`. Its own review had shown that an `--out` in a capture or in the library
 is refused (its B5), and what runs only after a person's word; that was not done again. New here is
-every other road to a capture: links, `..`, the long form, other letters, and `BENCH_STORE` itself. All held
+every other road to a capture: links, `..`, the long form, other letters, and `BENCH_STORE` itself. All
+held
 (`no_study_is_made_in_a_capture`). These did not:
 
 | | The hole | The mend | Test |
@@ -147,6 +149,12 @@ every other road to a capture: links, `..`, the long form, other letters, and `B
 | 45 | An `--out` below a file, or named `nul`, ended in an error of Windows and not in a sentence. Nothing was written over | A refusal | `a_study_writes_over_nothing` |
 | 46 | A study's program was given the caller's own `LOCALAPPDATA`. None reads it today | An empty one, as the engine gets | `two_runs_of_a_study_do_not_share_a_folder` |
 | 47 | `BENCH_SHELF` could name `studies/` of the repository, as in 37 | Refused | `nobodys_own_shelf_is_everybodys` |
+
+After the merge one more, found by the same reader:
+
+| | The hole | The mend | Test |
+| --- | --- | --- | --- |
+| 48 | An empty folder of the caller, named as `--out`, was removed when the photograph lacked something | A run removes only a folder that it made | `a_study_removes_no_folder_that_it_did_not_make` |
 
 `two_at_one_page_lose_nothing` passed before too: six programs on one page kept all their panes and
 hands.
@@ -182,9 +190,12 @@ is what they are for, and the desktop shows it as a step that can be taken back.
 
 ## What is still open
 
-- **ARGUED, not tried.** That the engine writes to the file which a switch of hole 2 names was read
-  in its source; the test shows that it was started with that name. That the real library is refused
-  was tested by its name in the list, never by a write. The network road to a capture
+- **Hole 2 was a true loss.** MEASURED by the agent who read this
+  ([its record](reviews/review-tb-guards.md)): the engine, started by hand past the bench with
+  `STREHL_CONFIDENCE_MAP` naming a made file of 18 bytes, wrote a TIFF of 625,198 bytes over it.
+  The test here shows only that the bench no longer starts it so.
+- **Tested by name alone.** That the real library is refused was tested by its name in the list, never
+  by a write. The network road to a capture
   (`\\localhost\g$\...`), a drive made by `subst` and a trailing dot or blank were tried by the agent
   who read this, and refused; no test here holds them, for they need a share.
 - **Guard 5 has a gap.** Whoever puts a stranger's file has it run at once, for `put` runs what it
@@ -192,6 +203,12 @@ is what they are for, and the desktop shows it as a step that can be taken back.
   runs meet any wall: it may do what its caller may.
 - **Studies.** A program that its person trusts, and that does not use the kit, may write wherever its
   caller may. A study takes no turn with `BENCH_LOCKS`: it uses no graphics card, and is ended at 6 GB.
+- **One's own tool with a stranger's text laid over it runs.** The mark holds the place and not the
+  text, on purpose: one's own tool is changed where it lies, and `use(mine=True)` tells one to. A mark
+  of the text would ask for a new `put` after each change. The page of `use` says it in one sentence.
+- **On a PC with less than 27 GB in all, `render.py` names a way out that is none:** without
+  `BENCH_LOCKS` it goes to a lock folder of its own and refuses again. For `develop` and `look` the
+  sentence is true. The branch `impl/tb-practice` mends it.
 - **Guard 7.** A fill that has begun is not ended when memory runs short, as `develop` ends its own.
   `fold` and `finish` take no turn by themselves; their pages say so. That a stack of under 1 GB
   needs no more than 2 GB is ARGUED from the made stack.
