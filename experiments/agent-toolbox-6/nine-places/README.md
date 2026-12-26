@@ -55,8 +55,8 @@ the largest bright thing.
 
 **What the capture must record:** the whole animal on true black. Depth and scale are not needed.
 
-**What a reader said:** the forty-nine and the twenty-five look like wallpaper, and each crowd comes by a
-dissolve in which both pictures show. From the first melting straight to the nine would be better.
+**What a reader said:** the forty-nine and the twenty-five look like wallpaper, and each crowd comes by
+a dissolve in which both pictures show. From the first melting straight to the nine would be better.
 
 **What is weak:** at 25 and 49 each beetle is small on a phone. The video blurs the fastest glitter.
 Without a graphics card a film should take hours (an estimate, not run). **Better:** a page where the

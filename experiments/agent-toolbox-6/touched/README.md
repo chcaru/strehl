@@ -48,8 +48,9 @@ lie on the shell get in; they touched it too. Tufts leave a few bristles. The he
 where no mark was found.
 
 **What a reader said.** The sky is full of scratches from the first frame, so the first meteor is not
-noticed, and the last picture is thin at phone size. It would be better to begin with the marks alone and
-let the beetle light up under them. The number on the picture is too exact: about 2,000 would be honest.
+noticed, and the last picture is thin at phone size. It would be better to begin with the marks alone
+and let the beetle light up under them. The number on the picture is too exact: about 2,000 would be
+honest.
 
 **What would make it better.** A second photograph with the lamp on another side: the two sets of marks
 together would be the whole life. A finder that also reads the depth could tell a groove from a ridge.
