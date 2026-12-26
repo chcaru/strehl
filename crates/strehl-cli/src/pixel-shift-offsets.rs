@@ -130,6 +130,9 @@ pub fn pairs_from_windows(m: &GroupMeasurement) -> GroupMeasurement {
         for (d, &[a, b]) in w.pair_shift.iter_mut().zip(&w.pair_members) {
             *d = [r[b][0] - r[a][0], r[b][1] - r[a][1]];
         }
+        if let Some(i) = w.inside.as_mut() {
+            i.pair_shift = w.pair_shift;
+        }
     }
     m
 }
@@ -225,7 +228,7 @@ pub fn measure_windows(
                 )
             })
         });
-        finish_measurement(frames, c, w)
+        finish_measurement(frames, noise, c, w)
     });
     let measured = std::sync::Arc::new(measured);
     (
@@ -417,6 +420,7 @@ mod tests {
         let mut m = measurement([(0, 0), (0, -1), (1, -1), (1, 0)], 0.95);
         m.check.residual = [[0.0; 2], [0.05, -0.1], [0.45, -0.12], [0.03, -0.2]];
         m.witness = Some(WitnessSummary {
+            inside: None,
             pair_members: [[1, 3], [0, 2]],
             pair_shift: [[-0.02, -0.1], [0.45, -0.12]],
             tile_ratio: 1.2,
@@ -501,6 +505,7 @@ mod tests {
         // 0.149 photosite off, under the 0.2 limit; at 1.6 times, 0.28 off,
         // refused, though the windows place the group.
         m.witness = Some(WitnessSummary {
+            inside: None,
             pair_members: [[1, 3], [0, 2]],
             pair_shift: [[-0.02 * 1.32, -0.1 * 1.32], [0.45 * 1.32, -0.12 * 1.32]],
             tile_ratio: 1.2,
@@ -2238,7 +2243,8 @@ mod review2 {
                         paths[0],
                         a.len()
                     );
-                    let cm = finish_measurement(f, check_from_fits(cpu.fits), cpu.witness).0;
+                    let cm =
+                        finish_measurement(f, &noise, check_from_fits(cpu.fits), cpu.witness).0;
                     let cli = measure_impl_with(f, &noise, false, gain).0;
                     // `Debug` prints every float round-trip exactly.
                     assert_eq!(

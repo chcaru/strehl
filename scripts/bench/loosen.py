@@ -51,10 +51,18 @@ PATTERNS = [
 PLACE = [r'\((?!\s*\d+\s*,\s*\d+\s*,\s*[1-4]\s*\))\s*\d{3,5}(?:\.\d+)?\s*,\s*\d{3,5}(?:\.\d+)?\s*(?:,\s*[\d.]+\s*)*\)',
          r'\bx\s*[=:]?\s*\d{3,5}\s*(?:,|and)?\s*y\s*[=:]?\s*\d{3,5}\b', r'\b(?:row|column)s?\s+\d{3,5}\b']
 # What `put` leaves in, and names: any date, any number of a place's size, any words with a slash.
-MONTH = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*'
+# A month with a capital may go on in any way; in small or in all capital letters it must be the month's own name, or
+# "3 marks 2000 px apart" were a day.
+MONTH = ('(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*|(?i:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|'
+         'june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z]))')
+_DAY, _YEAR, _GAP = r'(?:0?[1-9]|[12]\d|3[01])(?i:st|nd|rd|th)?', r'(?:19|20)\d{2}', r'[\s_./-]*'
+_FROM, _TO = r'(?<![^\W_])', r'(?![^\W_])'              # no letter and no figure before it, and none behind it
 DATE = (r'[\w-]*(?<!\d)(?:19|20)\d{2}([-_./]?)(?:0[1-9]|1[0-2])\1(?:0[1-9]|[12]\d|3[01])(?!\d)[\w-]*'
-        r'|\b\d{1,2}[./-]\d{1,2}[./-](?:19|20)\d{2}\b'
-        rf'|\b\d{{1,2}}\.? {MONTH}\.? (?:19|20)\d{{2}}\b|\b{MONTH}\.? \d{{1,2}},? (?:19|20)\d{{2}}\b')
+        rf'|\b\d{{1,2}}(?:[/-]|\.\s?)\d{{1,2}}(?:[/-]|\.\s?){_YEAR}\b'
+        rf'|{_FROM}{_YEAR}(?P<gap>[/-]|\.\s?)(?:0?[1-9]|1[0-2])(?P=gap)(?:0?[1-9]|[12]\d|3[01]){_TO}'
+        rf'|{_FROM}{_DAY}{_GAP}(?i:of\s+)?{MONTH}\.?,?{_GAP}{_YEAR}{_TO}'
+        rf'|{_FROM}{MONTH}{_GAP}(?i:the\s+)?{_DAY},?{_GAP}(?<!\d){_YEAR}{_TO}'
+        rf'|{_FROM}{_YEAR}{_GAP}{MONTH}{_GAP}{_DAY}{_TO}')
 SIZE = r'(?<![\w.,])(?:\d{4,5}|\d{1,2},\d{3})(?!\w|[.,]\d)'
 
 
