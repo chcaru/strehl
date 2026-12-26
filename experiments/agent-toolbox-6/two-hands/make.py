@@ -29,12 +29,13 @@ FADE = 0.1  # where an edge of the film cuts the body, it goes into black over t
 NODES = 40  # points along the middle line of a limb
 REST, GO, HOLD = 1.3, 2.8, 1.2  # seconds: at rest, from rest to half-way, at half-way
 LAG = 0.5  # how much later the last foot moves than the head
-LIMIT = 5.8e6
+LIMIT = 5.95e6
 MARK, HALF, FOOT = (
-    "PHOTOGRAPH CAPTURED, MOTION COMPUTED",
+    "PHOTOGRAPH CAPTURED, MOTION INVENTED.",
     "IT NEVER LIVED",
     72,
 )  # the words, and the height of the black foot they stand on
+WORDS = 106  # both lines of words: a body that the lower edge cuts is gone above them
 NEAR = 1.75  # how much nearer the film stands than a picture of the whole animal
 FINE = 1.25  # the film is drawn this much larger and then made small
 
@@ -800,7 +801,7 @@ def fade_of(s):
     if a > 0 and s.B[a].any():  # the upper edge cuts the body
         f *= smooth(far)
     if b < CH and s.B[b].any():  # the lower edge does
-        f *= smooth(far[::-1])
+        f *= smooth(far[::-1] - (WORDS - FOOT) / (FADE * H))
     return f[:, None, None]
 
 
@@ -848,25 +849,26 @@ def close(s, T, away):
 
 
 # ---------------------------------------------------------------- the film
-def write(im, text, size, grey, right=False, margin=36, up=26):
-    """Plain capitals of one width, set a little wide, at the lower edge."""
+def write(im, text, grey, line=0):
+    """Plain capitals of one width, set a little wide, at the lower left; line 1 stands above line 0."""
     from PIL import Image, ImageDraw, ImageFont
 
+    h, w = im.shape[:2]
+    size, margin, up = (int(a * w / 1080 + 0.5) for a in (34, 36, 26 + 44 * line))
     for name in ("consola.ttf", "DejaVuSansMono.ttf", "Menlo.ttc", None):
         try:
             f = ImageFont.truetype(name, size) if name else ImageFont.load_default(size)
             break
         except OSError:
             pass
-    step = f.getlength("M") + 0.12 * size
+    step = f.getlength("M") + 0.06 * size
     wide = int(step * len(text)) + 2
     a = Image.new("L", (wide, int(size * 1.4)), 0)
     d = ImageDraw.Draw(a)
     for i, c in enumerate(text):
         d.text((i * step, 0), c, font=f, fill=255)
     a = np.asarray(a, np.float32)[..., None] / 255
-    h, w = im.shape[:2]
-    x = w - margin - wide + int(0.12 * size) if right else margin
+    x = margin
     y = h - up - a.shape[0] + int(0.25 * size)
     b = im[y : y + a.shape[0], x : x + wide]
     b[:] = (b * (1 - a) + grey * a + 0.5).astype(np.uint8)
@@ -943,9 +945,9 @@ def film(s, to, every=1):
         )
         if last is None or last[0] != key:
             last = key, cv2.imread(key)
-        im = write((last[1][:, ::-1] if over else last[1]).copy(), MARK, 20, 110)
+        im = write((last[1][:, ::-1] if over else last[1]).copy(), MARK, 170)
         if say > 0:
-            write(im, HALF, 20, 215 * say, right=True)
+            write(im, HALF, 240 * say, 1)
         if pipe:
             pipe.stdin.write(im.tobytes())
         else:
@@ -964,7 +966,8 @@ def film(s, to, every=1):
 
 def encode(raw, to, seconds):
     """Two passes, to stay under the limit. The rests at both ends are the same picture: each begins with a whole picture of its
-    own and gets more bytes, so that nothing jerks where the film closes."""
+    own and gets more bytes, so that nothing jerks where the film closes. No frames between frames (bframes): they are softer
+    than their neighbours, and the skin would flicker."""
     n = round(seconds * FPS)
     half = round(REST * FPS) // 2
     log = to + "-pass"
@@ -989,7 +992,7 @@ def encode(raw, to, seconds):
         "-force_key_frames",
         f"{(n - half) / FPS:.4f}",
         "-x264-params",
-        f"zones=0,{half},b=2.5/{n - half},{n - 1},b=2.5",
+        f"bframes=0:zones=0,{half},b=2.5/{n - half},{n - 1},b=1.7",
         "-b:v",
         int(rate),
         "-passlogfile",
@@ -1024,10 +1027,8 @@ def still(s, to):
         A = A[..., :3] + 0.5 * up(s.D, 0, 0, 0, 0, w, n) * A[..., 3:]
         v = up(wide, 0, 0, 0, 0, w, n)[..., None]
         out[y : y + n] = np.clip(v * A + (1 - v) * A[:, ::-1], 0, 1) * 255 + 0.5
-    k = w / 1080 / 1.6
-    write(
-        out, "PHOTOGRAPH CAPTURED, FORM COMPUTED", int(20 * k), 110, margin=int(36 * k), up=int(30 * k)
-    )
+    write(out, MARK, 170)
+    write(out, HALF, 240, 1)
     cv2.cvtColor(out, cv2.COLOR_RGB2BGR, dst=out)
     cv2.imwrite(to + "-still-full.jpg", out, [cv2.IMWRITE_JPEG_QUALITY, 93])
     k = 3000 / w
@@ -1144,7 +1145,7 @@ if __name__ == "__main__":
         still(s, to)
     files = sorted(f for f in os.listdir(o.out) if f.startswith("two-hands"))
     json.dump(
-        {"files": files, "marks": "photograph captured, motion computed", "numbers": numbers},
+        {"files": files, "marks": "photograph captured, motion invented", "numbers": numbers},
         open(os.path.join(o.out, "made.json"), "w"),
         indent=1,
     )

@@ -29,7 +29,7 @@ it was set, where the lamp stood. So each beetle has its own gesture, and nobody
 
 `--check` runs the check, `--look 0,a.5,.5` draws moments. A small copy: set `SS=.75`.
 
-**Captured:** the photograph. **Computed:** all motion, and the animal half-way. **Chosen, not found:**
+**Captured:** the photograph. **Invented:** all motion, and the animal half-way. **Chosen, not found:**
 the speed, the rests, and the order: the head goes first and the last foot last.
 
 ## The check
@@ -48,6 +48,7 @@ MEASURED, author-run, on the whole animal, share of its pixels that differ by mo
 | control: the same if the two were only mixed | 50 % | 52 % |
 
 The grain measure can be fooled by hard borders between grains. The crops were looked at for that.
+Films as packed: fine detail changes from frame to frame by at most 3.1 %, where the film closes 1.2 %.
 
 ## On the next beetle
 
