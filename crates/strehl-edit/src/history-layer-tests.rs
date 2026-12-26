@@ -25,6 +25,11 @@ fn plain(level: f32) -> LinearImage {
 fn photo() -> Laid {
     let photo = Photo::new();
     crate::save_linear_tiff(&photo.dir.path().join("made.tiff"), &plain(0.1)).unwrap();
+    // As a desktop saves it: a layer goes into this file.
+    let saved = serde_json::to_vec_pretty(&worked_on()).unwrap();
+    std::fs::write(photo.edits(), saved).unwrap();
+    let areas = serde_json::to_vec(&crate::KeyAreasFile::of(&worked_on())).unwrap();
+    std::fs::write(crate::key_areas_path(&photo.edits()), areas).unwrap();
     let history = photo.begin(&worked_on());
     Laid { photo, history }
 }
@@ -367,4 +372,86 @@ fn a_history_that_begins_on_settings_with_a_layer_says_so() {
         read.noticed()
     );
     assert_eq!(read.settings(0).unwrap(), worked_on());
+}
+
+/// The third review's N2: a layer that no window has saved. A build without the
+/// history goes by the settings file alone, so that names it, with its number, at once.
+#[test]
+fn the_settings_file_names_a_layer_in_the_same_step() {
+    let Laid { photo, mut history } = laid();
+    let file_says = || -> (Value, String) {
+        let bytes = std::fs::read(photo.edits()).unwrap();
+        let sum = hex(&Sha256::digest(&bytes));
+        (serde_json::from_slice(&bytes).unwrap(), sum)
+    };
+    let (now, sum) = file_says();
+    assert_eq!(
+        (&now["version"], &now["layers"][0]["id"]),
+        (&json!(2), &json!("1"))
+    );
+    assert_eq!(now["layers"][0]["marks"], json!(["drawn"]));
+    assert_eq!(
+        now["global"]["exposure"],
+        json!(0.3),
+        "all else is as it was"
+    );
+    assert!(history.wrote_the_settings(&sum));
+    history.undo(&agent(), &number(1)).unwrap();
+    let (now, off) = file_says();
+    assert_eq!((&now["version"], now.get("layers")), (&json!(1), None));
+    assert!(history.wrote_the_settings(&off));
+    history.redo(&agent(), 0).unwrap();
+    assert_eq!(file_says(), (now_with(&history), sum.clone()));
+    // What a hand left in the file is not touched, but for the layers.
+    let mut other: Value = file_says().0;
+    other["global"]["tint"] = json!(4.0);
+    std::fs::write(photo.edits(), other.to_string()).unwrap();
+    assert!(!history.wrote_the_settings(&file_says().1));
+    history.undo(&agent(), &number(1)).unwrap();
+    let (now, sum) = file_says();
+    assert_eq!(
+        (&now["version"], &now["global"]["tint"]),
+        (&json!(1), &json!(4.0))
+    );
+    assert!(
+        !history.wrote_the_settings(&sum),
+        "it holds an edit that no line has"
+    );
+    // A step that touches no layer does not write it.
+    let before = std::fs::read(photo.edits()).unwrap();
+    made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+    history.undo(&me(), &Take::default()).unwrap();
+    assert_eq!(std::fs::read(photo.edits()).unwrap(), before);
+    // A settings file that does not read stops the step, and nothing is written.
+    std::fs::write(photo.edits(), "{ half").unwrap();
+    let (text, last) = (photo.text(), history.last());
+    history.redo(&agent(), 0).unwrap_err();
+    assert_eq!((photo.text(), history.last()), (text, last));
+    assert_eq!(std::fs::read(photo.edits()).unwrap(), b"{ half");
+}
+
+fn now_with(history: &History) -> Value {
+    serde_json::from_slice(&serde_json::to_vec(&history.settings(0).unwrap()).unwrap()).unwrap()
+}
+
+/// A photograph without a settings file gets its first one, unless its settings have
+/// parts that lie in files of their own.
+#[test]
+fn a_photograph_without_a_settings_file_gets_one() {
+    let photo = Photo::new();
+    crate::save_linear_tiff(&photo.dir.path().join("made.tiff"), &plain(0.1)).unwrap();
+    let mut history = photo.begin(&Recipe::default());
+    let light = file(&photo, "l", SIZE, LayerPlace::Before, [0, 0, 60, 60]);
+    history.layer(&agent(), &new(light), &say("")).unwrap();
+    let text = std::fs::read_to_string(photo.edits()).unwrap();
+    assert!(
+        text.contains("\"version\": 2") && text.contains("drawn"),
+        "{text}"
+    );
+    let Laid { photo, mut history } = super::layer_tests::photo();
+    std::fs::remove_file(photo.edits()).unwrap();
+    let light = file(&photo, "l", SIZE, LayerPlace::Before, [0, 0, 60, 60]);
+    let why = history.layer(&agent(), &new(light), &say("")).unwrap_err();
+    assert!(why.to_string().contains("files of their own"), "{why}");
+    assert!(!photo.edits().exists() && history.last() == 0);
 }

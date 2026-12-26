@@ -2,10 +2,25 @@
 //! its pixels under their fingerprint. In the settings it is one change, so its
 //! undo, versions, limits and holds are those of every other step.
 use super::*;
+use crate::library_keeps::write_over;
 use crate::{Layer, LayerPixels, LayerPlace, read_layer};
 
 /// The kind of a step that lays a layer.
 pub const LAYER: &str = "layer";
+
+/// Where the line of a step says which settings file it wrote, by its SHA-256.
+const WROTE: &str = "settings_file";
+
+/// The settings file that a step has written, and what lay there: it is put back if
+/// the step's line cannot be written.
+#[derive(Default)]
+pub(super) struct Named(Option<Written>);
+
+struct Written {
+    path: PathBuf,
+    before: Option<Vec<u8>>,
+    text: Vec<u8>,
+}
 
 /// A layer that is to be laid.
 #[derive(Debug, Clone, Default)]
@@ -103,7 +118,11 @@ impl History {
 
     /// Lay a layer. The file is read and checked first: it is for the photograph
     /// that lies here, at its size, and what its mask covers is how far it reaches.
+    ///
+    /// The settings file names it in the same step, under the same lock. A build that
+    /// keeps no history goes by that file alone, and stops at its number.
     pub fn layer(&mut self, by: &Author, new: &NewLayer, say: &Say) -> Result<Done> {
+        let by_whom = by;
         if let Some(why) = self.read_only() {
             bail!("{why}");
         }
@@ -139,7 +158,7 @@ impl History {
             place.is_some(),
             "this layer's mask is empty: it would change nothing"
         );
-        self.add(|h| {
+        self.add_naming(|h, file| {
             let by = h.signed(by)?;
             h.branch_known(say.on)?;
             let n = h.last() + 1;
@@ -179,6 +198,10 @@ impl History {
                     return Ok(h.refusal(line, why));
                 }
             }
+            // A history that begins on settings with layers finds them in the file.
+            if say.on == 0 && *by_whom != Author::strehl(BEGUN_WITH) {
+                h.name_the_layers(&after.layers, &mut line, file)?;
+            }
             Ok((
                 vec![line],
                 Ok(Done {
@@ -190,6 +213,109 @@ impl History {
                 }),
             ))
         })
+    }
+
+    /// [`Self::add`], for a step that may write the settings file as well.
+    pub(super) fn add_naming(
+        &mut self,
+        make: impl FnOnce(&Self, &mut Named) -> Made,
+    ) -> Result<Done> {
+        let mut file = Named::default();
+        let done = self.add(|h| make(h, &mut file));
+        // Its line could not be written: no more is the file's new text.
+        if let Some(Written { path, before, text }) = file.0.filter(|_| done.is_err())
+            && std::fs::read(&path).is_ok_and(|now| now == text)
+        {
+            let _ = match before {
+                Some(bytes) => write_over(&path, &bytes),
+                None => std::fs::remove_file(&path).map_err(Into::into),
+            };
+        }
+        done
+    }
+
+    /// Put `layers`, and with them their number, into the settings file as it lies
+    /// there, if it names others; all else in it stays. `line` says that it did. What
+    /// layers a file names is no hand's word on them, so no line has to speak of it.
+    pub(super) fn name_the_layers(
+        &self,
+        layers: &[Layer],
+        line: &mut Line,
+        file: &mut Named,
+    ) -> Result<()> {
+        let before = match std::fs::read(&self.edits) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            bytes => Some(bytes.with_context(|| format!("reading {}", self.edits.display()))?),
+        };
+        let mut now: DevelopmentRecipe = match &before {
+            Some(bytes) => serde_json::from_slice(bytes)
+                .with_context(|| format!("reading {}", self.edits.display()))?,
+            None if layers.is_empty() => return Ok(()),
+            // The first settings file of this photograph.
+            None => {
+                let now = self.lay(&self.on_disk()).0.recipe()?;
+                ensure!(
+                    now.ground_spots.is_empty()
+                        && now.key_areas.is_empty()
+                        && now.plate.is_none()
+                        && now.relief == 0.0,
+                    "This photograph has no settings file yet, and its history has settings that lie in \
+                     files of their own. Open it once in Strehl and save it. Nothing was changed"
+                );
+                now
+            }
+        };
+        if now.layers == layers {
+            return Ok(());
+        }
+        // Another hand's edits in this file that no line has yet: they stay in it, and
+        // an open window is not told that the file is this history's own.
+        let ours = match read_settings(&self.edits)? {
+            None => true,
+            Some(there) => {
+                let same = |stood: &Settings| -> Result<bool> {
+                    Ok(stood
+                        .changes_but_layers(&there, self.last() + 1)?
+                        .is_empty())
+                };
+                same(&self.now(0).0)?
+                    || same(&self.lay(&self.on_disk()).0)?
+                    || self.saved_after(&there)?.is_some()
+            }
+        };
+        now.layers = layers.to_vec();
+        let now = now.numbered();
+        now.validate()?;
+        let text = serde_json::to_vec_pretty(&now)?;
+        ensure!(
+            text.len() <= 2 * 1024 * 1024,
+            "with this the settings are larger than the 2 MiB that Strehl reads. Nothing was changed"
+        );
+        write_over(&self.edits, &text)?;
+        let mut what = match line.what.take() {
+            Some(Value::Object(what)) => what,
+            Some(other) => [("said".to_owned(), other)].into_iter().collect(),
+            None => Default::default(),
+        };
+        if ours {
+            what.insert(WROTE.into(), hex(&Sha256::digest(&text)).into());
+        }
+        file.0 = Some(Written {
+            path: self.edits.clone(),
+            before,
+            text,
+        });
+        if !what.is_empty() {
+            line.what = Some(what.into());
+        }
+        Ok(())
+    }
+
+    /// Did a step of this history write the settings file with these bytes? Then all
+    /// that is in it stands in the lines, and whoever has the history may go over it.
+    pub fn wrote_the_settings(&self, sha256: &str) -> bool {
+        let mut whats = self.lines.iter().filter_map(|l| l.what.as_ref());
+        whats.any(|w| w.get(WROTE).and_then(Value::as_str) == Some(sha256))
     }
 
     /// How far a step of a layer reaches in these settings; `None` for any other.

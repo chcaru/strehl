@@ -10,7 +10,9 @@
 //! never takes back what a person did, never moves what is held, and never lifts
 //! a limit. The person may take back anything.
 //!
-//! Nothing here reads or writes the settings file, and nothing changes a pixel.
+//! Nothing here changes a pixel. The settings file is its writers' own, but for the
+//! layers that it names and their number: a step that lays one or takes one off puts
+//! them there itself, for a build that does not read this file goes by them.
 use crate::DevelopmentRecipe;
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
@@ -47,6 +49,7 @@ pub use place::{GRID, Mark, Place};
 pub use read::Whose;
 pub use settings::{Change, same_settings, settings_from, whole_settings};
 
+use layer::Named;
 use place::{Reach, marks, reach};
 use read::{link, listed_words, sane, written};
 use report::listed;
@@ -1276,17 +1279,17 @@ impl History {
     /// Take steps back. An undo is a line of its own: taking it back in turn
     /// brings the steps again.
     pub fn undo(&mut self, by: &Author, take: &Take) -> Result<Done> {
-        self.add(|h| {
+        self.add_naming(|h, file| {
             let by = h.signed(by)?;
             h.branch_known(take.on)?;
             let of = h.meant(&by, take)?;
-            h.taken_back(by, of, take)
+            h.taken_back(by, of, take, file)
         })
     }
 
     /// Take back the author's last undo, while they have made no step since.
     pub fn redo(&mut self, by: &Author, on: u64) -> Result<Done> {
-        self.add(|h| {
+        self.add_naming(|h, file| {
             let by = h.signed(by)?;
             h.branch_known(on)?;
             let last = h
@@ -1296,7 +1299,7 @@ impl History {
                 on,
                 ..Take::default()
             };
-            h.taken_back(by.clone(), vec![last], &take)
+            h.taken_back(by.clone(), vec![last], &take, file)
         })
     }
 
@@ -1323,7 +1326,7 @@ impl History {
         self.steps_on(on).into_iter().rfind(mine)
     }
 
-    fn taken_back(&self, by: Author, of: Vec<u64>, take: &Take) -> Made {
+    fn taken_back(&self, by: Author, of: Vec<u64>, take: &Take, file: &mut Named) -> Made {
         let mut line = Line::new(&by, "undo");
         line.of = of.clone();
         line.on = take.on;
@@ -1371,6 +1374,9 @@ impl History {
         let mut done = self.told(&by, take.on, (take.seen, &take.seen_check))?;
         done.still = self.still(&before, &after, &old, &new);
         (done.took, done.waits, done.same) = (of, waits, was == now);
+        if take.on == 0 && !(was.layers.is_empty() && now.layers.is_empty()) {
+            self.name_the_layers(&now.layers, &mut line, file)?;
+        }
         Ok((vec![line], Ok(done)))
     }
 
@@ -1733,9 +1739,18 @@ impl History {
     /// When all that stands is in the file, no line is added for it: the next step
     /// says it, or [`Self::say_what_is_saved`]. A window saves after every edit.
     pub fn save_as(&mut self, steps: &[u64], write: impl FnOnce() -> Result<()>) -> Result<()> {
+        self.save_with(steps, |_| write())
+    }
+
+    /// The same, and `write` is given the history as it stands under the lock.
+    pub fn save_with(
+        &mut self,
+        steps: &[u64],
+        write: impl FnOnce(&Self) -> Result<()>,
+    ) -> Result<()> {
         let mut file = OnDisk::AsSaid;
         self.add(|h| {
-            write()?;
+            write(h)?;
             let mut lines = Vec::new();
             if steps == h.said() {
             } else if steps == h.steps_on(0) {

@@ -43,6 +43,8 @@ pub mod learned_scene;
 pub mod learned_scene_asset;
 #[path = "learned-store.rs"]
 pub mod learned_store;
+#[path = "library-keeps.rs"]
+mod library_keeps;
 mod metadata;
 mod neighbourhood;
 mod plate;
@@ -105,6 +107,7 @@ pub use layers::{
     Held, LAYER_TILE, Layer, LayerPixels, LayerPlace, MAX_LAYERS, SETTINGS_WITH_LAYERS, read_layer,
     with_marks,
 };
+pub use library_keeps::{LIBRARY_KEEPS, refuse_unless_kept, say_what_is_kept};
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;
 pub use plate::{

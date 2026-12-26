@@ -458,7 +458,9 @@ fn touches_the_master(changes: &serde_json::Value) -> bool {
     })
 }
 
-type Saver = Box<dyn Fn(&DevelopmentRecipe) -> anyhow::Result<()> + Send>;
+/// Saves settings. The second says of the file that lies there, by its SHA-256, whether
+/// this history wrote it: then it is no other hand's.
+type Saver = Box<dyn Fn(&DevelopmentRecipe, &dyn Fn(&str) -> bool) -> anyhow::Result<()> + Send>;
 type Repaint = Arc<OnceLock<egui::Context>>;
 
 /// The thread's side.
@@ -558,7 +560,8 @@ impl Worker {
                 while let Ok(ask) = asks.recv() {
                     match ask {
                         Ask::Save { recipe, answer } => {
-                            let saved = (self.save)(&recipe).map_err(|e| format!("{e:#}"));
+                            let saved = (self.save)(&recipe, &|_| false);
+                            let saved = saved.map_err(|e| format!("{e:#}"));
                             let _ = answer.send(saved);
                         }
                         Ask::Leave {
@@ -640,8 +643,12 @@ impl Worker {
         }
         let mut saved = None;
         if let (Some(history), Ok(())) = (&mut self.history, &said) {
-            said = history.save_as(&self.shown, || {
-                let done = (self.save)(recipe);
+            said = history.save_with(&self.shown, |history| {
+                // The file names every layer that stands, also one that came just now
+                // and is not shown yet.
+                recipe.layers = history.settings(0)?.layers;
+                *recipe = std::mem::take(recipe).numbered();
+                let done = (self.save)(recipe, &|sha256| history.wrote_the_settings(sha256));
                 let went = done.is_ok();
                 saved = Some(done);
                 anyhow::ensure!(went, "not saved");
@@ -649,7 +656,7 @@ impl Worker {
             });
         }
         // Without a history, and when the history cannot be added to.
-        let saved = saved.unwrap_or_else(|| (self.save)(recipe));
+        let saved = saved.unwrap_or_else(|| (self.save)(recipe, &|_| false));
         // Why it was not saved is said by whoever asked.
         let said = if saved.is_err() { Ok(()) } else { said };
         (saved.map_err(|e| format!("{e:#}")), said)
@@ -922,6 +929,8 @@ struct Waits {
 
 #[derive(Default)]
 pub(crate) struct HistoryLink {
+    /// The folder that this desktop puts photographs in: the library's root.
+    pub library: Option<PathBuf>,
     /// The setting, as it was when the desktop started.
     pub on: bool,
     open: Option<Open>,
@@ -963,6 +972,7 @@ impl HistoryLink {
     pub fn next(&mut self) -> Self {
         Self {
             on: self.on,
+            library: self.library.clone(),
             signer: self.signer.clone(),
             leaving: std::mem::take(&mut self.leaving),
             belongs: std::mem::take(&mut self.belongs),
@@ -1255,6 +1265,15 @@ impl HistoryLink {
     }
 }
 
+/// Leave word in a library that this desktop keeps a layer (see `library-keeps.rs`),
+/// away from the window's thread. Where that cannot be written nobody lays one.
+pub(crate) fn say_what_is_kept(library: PathBuf) {
+    let say = move || drop(strehl_edit::say_what_is_kept(&library));
+    let _ = std::thread::Builder::new()
+        .name("strehl-library-keeps".into())
+        .spawn(say);
+}
+
 impl EditorState {
     /// For a desktop that starts: with the setting as it is now.
     pub fn started() -> Self {
@@ -1270,10 +1289,18 @@ impl EditorState {
             return;
         };
         let path = recipe_path(&photograph);
+        if self.history.on
+            && let Some(folder) = photograph.parent()
+        {
+            let library = self.history.library.as_ref();
+            let library = library.filter(|l| photograph.starts_with(l));
+            say_what_is_kept(library.map_or(folder, |l| l).to_owned());
+        }
         let bases = Arc::clone(&self.spot_bases);
         let unread = Arc::clone(&self.unread_files);
-        let save =
-            move |recipe: &DevelopmentRecipe| save_recipe_for(&bases, &unread, &path, recipe);
+        let save = move |recipe: &DevelopmentRecipe, ours: &dyn Fn(&str) -> bool| {
+            save_recipe_over_ours(&bases, &unread, &path, recipe, ours)
+        };
         self.history.begin(photograph, Box::new(save));
         if kept {
             let recipe = self.recipe.clone();

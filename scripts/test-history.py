@@ -573,6 +573,9 @@ class Layers(unittest.TestCase):
         self.lying = np.linspace(0, 1, 900 * 600 * 3, dtype=np.float32).reshape(600, 900, 3)
         self.light = np.rot90(self.lying, 1)
         small.write(self.master, self.light)
+        # What a desktop leaves in a library once it was opened there with the history on.
+        self.word = self.S.folder / 'strehl-keeps.json'
+        self.word.write_text('{"format": 1, "settings_number": 2}', 'utf-8')
 
     def kept(self, n):
         """The file of a step's layer, read by other lines than those that wrote it: light and mask, upright."""
@@ -616,6 +619,33 @@ class Layers(unittest.TestCase):
     def turned(self, n, turn):
         light, mask, head = self.kept(n)
         return np.rot90(light, turn - 1), np.rot90(mask, turn - 1), head
+
+    def test_the_library_is_asked_before_a_layer_is_laid(self):
+        S = self.S
+        h.record(S, {'exposure': -0.5})
+        before = S.file.read_bytes(), S.settings_file.read_bytes()
+        store = unittest.mock.patch.dict(os.environ)
+        store.start()
+        self.addCleanup(store.stop)
+        for text in (None, '{"format": 1, "settings_number": 1}', '{"form'):
+            os.environ.pop('BENCH_STORE', None)
+            self.word.unlink(missing_ok=True)
+            if text:
+                self.word.write_text(text, 'utf-8')
+            with self.assertRaisesRegex(h.Refused, 'older Strehl that is installed.*Open this library once'):
+                h.layer(S, self.light, marks=['toned'])
+            self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
+            h.record(S, {'exposure': -0.5})                         # every other step goes on
+        self.word.unlink()
+        os.environ['BENCH_STORE'] = str(S.folder.parent)            # no desktop opens it
+        done = h.layer(S, self.light, marks=['toned'])
+        h.undo(S, step=done.lines[0])
+        del os.environ['BENCH_STORE']
+        self.word.write_text('{"settings_number": 3}', 'utf-8')
+        h.layer(S, self.light, marks=['toned'])
+        # And the settings file has it already, with its number.
+        now = json.loads(S.settings_file.read_text('utf-8'))
+        self.assertEqual((now['version'], [q['marks'] for q in now['layers']]), (2, [['toned']]))
 
     def test_it_is_a_step_with_its_marks(self):
         S = self.S
@@ -679,7 +709,8 @@ class Layers(unittest.TestCase):
                     if laid:
                         self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
                         for answer in got:
-                            self.assertIn('a newer Strehl wrote line 4', json.dumps(answer))
+                            # By the settings file, which names the layer, or else by the history's own line.
+                            self.assertRegex(json.dumps(answer), 'unknown field `layers`|a newer Strehl wrote line 4')
                     else:                                           # the control: without a layer it adds a step
                         self.assertNotEqual(S.file.read_bytes(), before[0])
                         S.history()
@@ -699,7 +730,6 @@ class Layers(unittest.TestCase):
             red = np.zeros((200, 200, 3), np.float32) + (0.8, 0.1, 0.1)
             h.layer(S, red, at=(100, 100), after='curve', marks=['drawn'], name='a leg')
             h.layer(S, red[..., ::-1], at=(300, 500), marks=['added'])
-            S.settings_file.write_text(json.dumps(h.offered(S)[0]), 'utf-8')          # as an open desktop saves them
             own = lambda p: p.picture * 0.5
             ways = {'a.tiff': {}, 'a.png': {'size': 300}, 'a.jpg': {'frame': (50, 50, 300, 300)}, 'a.avif': {'hdr': True},
                     'code.png': {}}

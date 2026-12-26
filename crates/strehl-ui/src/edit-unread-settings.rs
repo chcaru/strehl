@@ -207,6 +207,16 @@ fn parse(bytes: &[u8]) -> SavedSettings {
     })
 }
 
+/// The settings file at `path` is known if a step of the photograph's history wrote it.
+pub(super) fn know_ours(path: &Path, basis: &mut SpotsBasis, ours: &dyn Fn(&str) -> bool) {
+    if let Ok(bytes) = read_file(path) {
+        let hash = sha256_hex(&bytes);
+        if !matches!(basis, SpotsBasis::Read(known) if *known == hash) && ours(&hash) {
+            *basis = SpotsBasis::Read(hash);
+        }
+    }
+}
+
 /// Whether a save of `want` may go over `path` now: the file is the one this
 /// session read or wrote (`basis`), holds what is written, or is not there.
 pub(super) fn may_go_over(
