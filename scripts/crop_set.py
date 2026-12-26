@@ -47,6 +47,10 @@ import argparse
 import json
 import sys
 from pathlib import Path
+import os
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import numpy as np
 import tifffile

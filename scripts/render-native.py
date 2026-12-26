@@ -1,6 +1,11 @@
 """Render one ordered Sony RAW stack with an explicitly bound native binary."""
 from pathlib import Path
 import argparse,importlib.util,json,math,re,sys
+import os
+
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
+
 import numpy as np
 import tifffile
 from PIL import Image
