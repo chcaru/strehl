@@ -33,6 +33,7 @@ pub(crate) struct ShotsArgs {
     shorter: bool,
     /// Also join each of `--planes` as a render does, one at a time, and write
     /// its place: the joined plane, and the same without its shorter exposure.
+    /// Takes about 8 GB of commit for a plane never seen, and about 6.5 GB after.
     #[arg(long, requires = "planes")]
     joined: bool,
     /// With `--joined`: the joined planes alone, each with its luma noise variance
