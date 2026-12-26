@@ -3409,6 +3409,12 @@ pub(crate) fn take_member_buffer() -> Option<Vec<u16>> {
     member_buffers().lock().unwrap().pop()
 }
 
+/// Every buffer the pool holds: a fold that has decoded its last group lets
+/// them go. A later group makes new ones.
+pub(crate) fn take_spare_members() -> Vec<Vec<u16>> {
+    std::mem::take(&mut *member_buffers().lock().unwrap())
+}
+
 /// Return a group's member buffers to the pool once nothing reads them.
 pub(crate) fn recycle_members(members: [strehl_raw::Frame; 3]) {
     let mut pool = member_buffers().lock().unwrap();

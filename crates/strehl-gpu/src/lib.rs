@@ -665,11 +665,11 @@ pub struct GpuFold {
     rgbw: wgpu::Buffer,
     /// Highlight companions (`fold.wgsl`'s `comp`): two slots of four
     /// members ([`GpuFold::stage_fused`]), each slot's companion key, the
-    /// slot the last stage used, and each slot's upload buffer.
+    /// slot the last stage used, and the one upload buffer of both slots.
     comp: wgpu::Buffer,
     comp_keys: [Option<u64>; 2],
     comp_last: Option<usize>,
-    comp_upload: Vec<UploadSlot>,
+    comp_upload: Option<UploadSlot>,
     /// Highlight fusion counts (`fold.wgsl`'s `stats`), eight words a tag.
     stats: wgpu::Buffer,
     /// The fusion's regions in `rgbw`, once a companion has been staged.
@@ -1884,7 +1884,7 @@ impl GpuFold {
             comp,
             comp_keys: [None, None],
             comp_last: None,
-            comp_upload: Vec::new(),
+            comp_upload: None,
             stats,
             fusion_scratch: None,
             fusion_planes_max: 0,
@@ -2046,10 +2046,10 @@ impl GpuFold {
     }
 
     /// Room for two companion slots of four members of the current frame
-    /// size, with their upload buffers; the slots are emptied when it grows.
+    /// size, with their upload buffer; the slots are emptied when it grows.
     fn ensure_comp(&mut self) -> Result<(), String> {
         let bytes = 2 * 4 * self.raw_samples * 2;
-        if self.comp.size() >= bytes && self.comp_upload.len() == 2 {
+        if self.comp.size() >= bytes && self.comp_upload.is_some() {
             return Ok(());
         }
         if bytes > self.binding
@@ -2066,18 +2066,18 @@ impl GpuFold {
             usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
-        self.comp_upload = (0..2)
-            .map(|_| UploadSlot {
-                buffer: self.device.create_buffer(&wgpu::BufferDescriptor {
-                    label: Some("fold-comp-upload"),
-                    size: self.raw_samples * 2 * 4,
-                    usage: wgpu::BufferUsages::MAP_WRITE | wgpu::BufferUsages::COPY_SRC,
-                    mapped_at_creation: true,
-                }),
-                copy: None,
-                mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(group_check::MAPPED)),
-            })
-            .collect();
+        // One upload buffer for both slots: its last copy was queued at least
+        // one frame ago, before work that the fold waits for anyway.
+        self.comp_upload = Some(UploadSlot {
+            buffer: self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("fold-comp-upload"),
+                size: self.raw_samples * 2 * 4,
+                usage: wgpu::BufferUsages::MAP_WRITE | wgpu::BufferUsages::COPY_SRC,
+                mapped_at_creation: true,
+            }),
+            copy: None,
+            mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(group_check::MAPPED)),
+        });
         self.comp_keys = [None, None];
         self.comp_last = None;
         self.rebind();
@@ -3028,7 +3028,7 @@ impl GpuFold {
                 upload_frames(
                     &self.device,
                     &self.queue,
-                    &mut self.comp_upload[s],
+                    self.comp_upload.as_mut().expect("made above"),
                     per,
                     &sources,
                     &self.comp,
