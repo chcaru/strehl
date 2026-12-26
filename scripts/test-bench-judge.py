@@ -415,10 +415,62 @@ class WhatItTakes(Decks):
         pair.base.S.turn, pair.base.S.master = 0, 'x'
         lot = np.random.default_rng(1)
         with mock.patch.object(J.ph, 'opened', lambda p: (self.old / 9000).astype(np.float32)):
-            m = J._matrix(self.w, pair)
-        self.assertLess(np.abs(m * 9000 - np.eye(3)).max(), .1)
+            m = J._matrix([self.w], pair)
+        self.assertLess(np.abs(m * 9000 - np.eye(3)).max(), .2)
         with mock.patch.object(J.ph, 'opened', lambda p: np.rot90(self.old).copy() / 9000), self.assertRaisesRegex(ValueError, 'not of this photograph'):
-            J._matrix(self.w, pair)
+            J._matrix([self.w], pair)
+
+
+@unittest.skipUnless(PROGRAM, 'NOT RUN: BENCH_PROGRAM names no strehl')
+class TwoMasters(unittest.TestCase):
+    """The made beetle, merged by a real strehl: a master, the same pixels under another white, and the same blurred."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tifffile
+        temp = tempfile.TemporaryDirectory(prefix='bench-judge-', dir=os.environ.get('STREHL_TEST_TMP'))
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        patch = mock.patch.dict(os.environ, {'BENCH_STORE': str(cls.root)})
+        patch.start()
+        cls.addClassCleanup(patch.stop)
+        cls.m = m = bench.made_stack()
+        cls.w = quiet(bench.window, m.stack, at=m.places['pit'], size=600, store=m.store).wide
+        for n in ('sharp', 'white', 'soft'):
+            (cls.root / n).mkdir()
+        cls.sharp = cls.root / 'sharp/master.tiff'
+        with bench._pace.held('a master of the made beetle', 2):
+            bench._run([PROGRAM, 'stack', m.stack, '--merge', 'pyramid', '--srgb', '--out', cls.root / 'photo.tiff', '--linear-master', cls.sharp],
+                       bench._environment(cls.root, bench.RENDER | bench.PACE), cls.root / 'log.txt')
+        data = cls.sharp.read_bytes()
+        white = re.search(rb'"white":([0-9.]+)', data)
+        lower = f'{float(white[1]) * .7:.12f}'[:len(white[1])].encode()
+        (cls.root / 'white/master.tiff').write_bytes(data[:white.start(1)] + lower + data[white.end(1):])
+        (cls.root / 'soft/master.tiff').write_bytes(data)
+        a = tifffile.memmap(cls.root / 'soft/master.tiff', mode='r+')
+        a[:] = soft(np.array(a), 1.6)
+        a.flush()
+
+    def deck(self, name, a, b, **more):
+        return quiet(judge, self.root / name, {'old': self.root / a, 'new': self.root / b}, **{'shots': self.w, 'lot': 3, 'many': {'largest': 6}} | more)
+
+    def test_another_white_is_no_matter_of_a_place(self):
+        d = self.deck('deck-white', 'sharp', 'white')
+        key = d._open()[0]
+        self.assertTrue(all(q['shown'] <= 0 for q in key['rows'] if not q['check']), 'the same pixels must look the same')
+        self.assertIn('for itself', key['held'])
+        S = quiet(bench.stack, self.root / 'sharp/master.tiff'), quiet(bench.stack, self.root / 'white/master.tiff')
+        a, b = (quiet(bench.develop, s).whole() for s in S)
+        self.assertGreater(np.abs(a[::4, ::4].astype(int) - b[::4, ::4]).max() / 257, J.ALIKE)     # must fail: each under its own white
+
+    def test_the_sharper_master_is_nearer(self):
+        d = self.deck('deck-soft', 'soft', 'sharp')
+        r = d.read(looks(d), by='a reader of pixels')
+        self.assertTrue(r.passed, repr(r))
+        self.assertEqual(r.table['largest']['farther'], 0, repr(r))
+        self.assertGreaterEqual(r.table['largest']['nearer'], 4, repr(r))
+        self.assertGreater(r.numbers['blurred farther'], .5)
+        self.assertFalse(list((self.root / 'tmp').glob('judge-*')))
 
 
 if __name__ == '__main__':

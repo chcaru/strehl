@@ -130,13 +130,13 @@ def blind(w, pictures, *, rows=12, size=128, kinds=None, seen=(), out=None, lot=
         what is not there, and the score says so. Sheet(folder), from bench.blind, opens a sheet in another
         program.
     Costs: a small folder. One light for both cuts of a row, set by the first picture.
-    Cannot: hide what gives itself away: who has seen the change knows it again, and so does the program
+    Cannot: judge a whole render, or lay the single shots beside the two: judge does both. Hide what gives itself away: who has seen the change knows it again, and so does the program
         that made both. Let somebody else judge, and name the places you showed them in seen=. The key is a
         plain file: nothing stops who looks for it, and the folder's sheet.json names it. A place by lot can
         be black ground, or one your change never touched: 7 of 8 rows showed no difference where a change
         was in one corner. Give kinds=. Few rows prove little: 5 of 5 is still 1 in 16 by chance. This call
         moves to the shelf when a shelf tool can take a window.
-    Near: offer, replay, texture
+    Near: judge, offer, replay, texture
     """
     if len(pictures) != 2:
         raise ValueError(f'two pictures, by name; there are {len(pictures)}')

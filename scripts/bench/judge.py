@@ -217,7 +217,7 @@ def _animal(pair, animal):
             raise ValueError(f'animal= is a mask over the whole picture, {W} x {H}, at any scale; this one is {m.shape[1]} x {m.shape[0]}')
         return cv2.resize(np.ascontiguousarray(m), small, interpolation=cv2.INTER_AREA) > .5, 'the mask that was given'
     if pair.base is not None:
-        from .place import outline
+        from .look import outline
         mask, _, why = outline(pair.base.S)
         m = np.ascontiguousarray(np.asarray(mask, np.float32))
         return cv2.resize(m, small, interpolation=cv2.INTER_AREA) > .5, "Strehl's ground, and what the animal encloses" + (f'; but {why}' if why else '')
@@ -422,7 +422,7 @@ class _Shots:
         floor = 9 * _white() ** 2                                               # three times what noise alone has in the band
         self.on, self.at, self.cells = on, (i0, j0), (ny, nx)
         self.real = (best > floor) & (self.alike > .5) if cells else None
-        self.none = best < floor / 9 if cells else None                         # no two planes share anything there
+        self.none = (best < floor) & (self.alike < .5) if cells else None       # no two planes share anything there
         self.planes = []
 
         def sharper(way, q):                                                    # of the two that share most, the one that has more of its own
@@ -433,28 +433,40 @@ class _Shots:
             self.planes.append((one, two if share[1, q].max() > floor and abs(one - two) > PLANES else None))
 
 
-def _matrix(w, pair):
-    """The camera's colours to those of the pictures' light, from the window's own merge and the same place of the first master."""
+def _samples(w, pair):
+    """Smooth light of a window's own merge, and of the same places in the first master, away from glints: those the finish lays anew."""
     whole = np.ascontiguousarray(w.whole)
-    if pair.base is None:
-        return np.eye(3, dtype=np.float32)
     x, y = w.where(0, 0)
     h, wide = w.shape
     S = pair.base.S
     master = np.array(np.rot90(ph.opened(S.master), S.turn)[y:y + h, x:x + wide], np.float32)
-    smooth = lambda a: cv2.GaussianBlur(a, (0, 0), 6)[8::16, 8::16].reshape(-1, 3)
-    a, b = smooth(whole), smooth(np.ascontiguousarray(master))
-    del master
-    ok = (a.min(-1) > 5) & (a.max(-1) < 4000)
+    smooth = lambda a: cv2.GaussianBlur(a, (0, 0), 2)[8::16, 8::16].reshape(-1, 3)
+    a, b = smooth(whole), smooth(master)
+    ok = (a.min(-1) > 5) & (cv2.dilate(whole.max(-1), np.ones((33, 33), np.uint8))[8::16, 8::16].ravel() < 5000)
     if ok.sum() < 50:
         raise ValueError(f'the window at {x}, {y} holds too little light to be laid on the photograph')
-    a, b = a[ok], b[ok]
+    return a[ok], b[ok]
+
+
+def _matrix(windows, pair):
+    """The camera's colours to those of the masters' light: one matrix for all windows, for they are of one capture. A window that it does
+    not fit is not of this photograph."""
+    if pair.base is None:
+        return np.eye(3, dtype=np.float32)
+    each = [_samples(w, pair) for w in windows]
+    a, b = (np.concatenate([e[k] for e in each]) for k in (0, 1))
     s = 1 / np.maximum(a.mean(-1, keepdims=True), 5)
-    m = np.linalg.lstsq(a * s, b * s, rcond=None)[0].astype(np.float32)
-    left = float(np.median(np.abs(a @ m - b).max(-1) / np.maximum(b.mean(-1), 1e-6)))
-    if not left < .1:
-        raise ValueError(f'the window at {x}, {y} is not of this photograph, or lies turned: its merge stands {left:.0%} off the first master '
-                         'at the middle')
+    off = lambda a, b: np.abs(a @ m - b).max(-1) / np.maximum(b.mean(-1), 1e-6)
+    use = np.ones(len(a), bool)
+    for _ in range(6):                                                          # what the finish changed stands far off, and leaves
+        m = np.linalg.lstsq((a * s)[use], (b * s)[use], rcond=None)[0].astype(np.float32)
+        d = off(a, b)
+        use = d <= np.quantile(d, .6)
+    for w, e in zip(windows, each):
+        left = float(np.median(off(*e)))
+        if not left < .1:
+            raise ValueError(f'the window at {", ".join(map(str, w.where(0, 0)))} is not of this photograph, or lies turned: its merge stands {left:.0%} '
+                             'off the first master at the middle')
     return m
 
 
@@ -493,7 +505,7 @@ def _by_numbers(got, pair, rect):
     glints = (change * glint).sum((1, 3)) > .5 * np.maximum(change.sum((1, 3)), 1e-9)
     whole = np.isfinite(off[0])
     return {'real': got.real & whole, 'first': off[1] - off[0], 'blurred': off[2] - off[0], 'glints': glints & (change.sum((1, 3)) > 0),
-            'flat': got.none & whole & (level > 5) & (level < 60), 'grain': fine}
+            'flat': got.none & whole & (level > 2) & (level < 60), 'grain': fine}
 
 
 # ---- the sealed key ----
@@ -617,7 +629,9 @@ def told(t, names):
            f'Without the {t["glint cells"]:,} cells where most of the change is a glint, which the finish lays anew: {t["nearer without glints"]:,} nearer, '
            f'{t["farther without glints"]:,} farther.',
            f'The check: "{old}" blurred by 1.5 px more is farther at {t["blurred farther"]:.0%} of them.']
-    if t.get('flat cells'):
+    if 'grain' not in t:
+        out.append(f'Grain is not told: only {t["flat cells"]} flat dark cells hold no drawing.')
+    else:
         out.append(f'Grain in {t["flat cells"]:,} flat dark cells: "{new}" has {t["grain"]:.2f} times that of "{old}" at the middle, {t["worst grain"]:.2f} '
                    'times in the worst tenth. With more grain than before, some of what is nearer may be grain.')
     return out
@@ -821,13 +835,14 @@ def _middle(a, size):
     return a[i:i + size, j:j + size]
 
 
-def _spoilt(codes, check, r):
+def _spoilt(codes, check):
     a = codes.astype(np.float32)
     if check == 'blurred':
         a = cv2.GaussianBlur(a, (0, 0), 2, borderType=cv2.BORDER_REFLECT)
     else:
-        n = len(a)
-        x, y = n / 2 + r.uniform(-20, 20, 2)
+        n = len(a)                                                              # on the darkest spot near the middle, or a glint would hide it
+        calm = cv2.GaussianBlur(a.max(-1), (0, 0), 6)[n // 2 - 25:n // 2 + 25, n // 2 - 25:n // 2 + 25]
+        y, x = (v + n // 2 - 25 for v in np.unravel_index(int(calm.argmin()), calm.shape))
         i, j = np.mgrid[:n, :n]
         a += (40 * 257 * np.exp(-((i - y) ** 2 + (j - x) ** 2) / 72))[..., None]
     return np.round(np.clip(a, 0, 65535)).astype(np.uint16)
@@ -835,7 +850,7 @@ def _spoilt(codes, check, r):
 
 @call
 def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, settings=None, like=None, many=None, checks=4, size=90, lot=None, mb=24):
-    """Lays two renders beside the single shots at places drawn by lot, sides hidden, and counts what a reader says.
+    """Has two renders read blind beside the single shots, at places drawn by lot, and counts.
 
     When: A cure is rendered. Is it nearer to what the camera saw, over the whole animal, for somebody who does not know which side it is?
     Changes: nothing of the photograph. It writes a new folder with the deck: cards, page and sealed key, and later the answers and a
@@ -889,10 +904,10 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         there are no counts at all.
         ONE display: two masters are developed with the first one's black, white, ground key and colour limit, and so are the shots, for another
         white lightens a whole picture and is no matter of a place. The counts say what the second one measured for itself.
-        .numbers can be fooled. Nearer: grain that happens to stand as in the two shots reads as drawing, and a picture that leans on few shots has
-        more of it; so the grain of flat dark cells stands beside it. Farther: a smoother, truer picture loses against the noise of the
-        shots. Both: a cell that is mostly a glint, which the finish lays anew; those are told apart. If the first picture blurred by 1.5 px is not
-        farther at most cells, no figure is told.
+        .numbers can be fooled. Towards nearer: grain that stands as in the two shots reads as drawing, and a picture that leans on few shots has
+        more of it, so the grain of flat dark cells stands beside it; and where the drawing is faint a smoother picture stands nearer to noisy
+        shots than a true one. Towards farther: grain of its own that no shot has. Both ways: a cell that is mostly a glint, which the finish lays
+        anew; those are told apart. If the first picture blurred by 1.5 px is not farther at most cells, no figure is told.
     Costs: masters of 60 million pixels: three or four whole develops, each with its turn on the card as `develop` takes it, and one pass over the
         planes of each window. Merges need no program. The deck takes some 30 MB, and with masters 2 GB in BENCH_STORE while it runs.
     Cannot: make a reader blind who has seen the cure: name those places in seen=, or let somebody else read. Hide the key from whoever reads
@@ -976,10 +991,11 @@ def _deck(pair, windows, picked, seen, animal, many, checks, size, r, room, merg
         i, j = q['y'] - pair.corner[1] - half, q['x'] - pair.corner[0] - half
         q['cuts'] = [np.array(p[i:i + CROP, j:j + CROP]) for p in pair.codes]
     figures, patches = [], []
+    matrix = _matrix([w.wide for w in windows], pair) if windows else None
     for k, w in enumerate(windows):
         here = [q for q in places + tests if q['window'] == k]
         got = _Shots(w, [(q['x'], q['y']) for q in here], cells=pair.light is not None)
-        got.matrix = _matrix(got.w, pair)
+        got.matrix = matrix
         if pair.light is not None:
             f = _by_numbers(got, pair, rect)
             i0, j0 = got.at
@@ -1057,7 +1073,7 @@ def _summed(figures, pair):
     out = {'cells': len(d), 'nearer': int((d < -LEAD).sum()), 'farther': int((d > LEAD).sum()), 'glint cells': int(glints.sum()),
            'nearer without glints': int((d < -LEAD)[~glints].sum()), 'farther without glints': int((d > LEAD)[~glints].sum()), 'blurred farther': share,
            'flat cells': int(sum(f['flat'].sum() for f in figures))}
-    if out['flat cells']:
+    if out['flat cells'] >= 20:
         a, b = (np.concatenate([f['grain'][n][f['flat']] for f in figures]) for n in (0, 1))
         ratio = b / np.maximum(a, 1e-6)
         out |= {'grain': float(np.median(ratio)), 'worst grain': float(np.quantile(ratio, .9))}
@@ -1074,13 +1090,14 @@ def _write(file, parts, secret, mb):
         q |= {'check': '', 'a': int(r.integers(2))}
         q['shown'] = show(q)
     seen_ones = [q for q in places if q['shown'] > ALIKE]
+    turns = {k: [int(v) for v in r.permutation(np.arange(len(tests) // 3 + 1) % 2)] for k in FALSE}
     for q in tests:
-        which, bad = (int(v) for v in r.integers(2, size=2))
+        which, bad = int(r.integers(2)), turns[q['kind']].pop() if q['kind'] in turns else 0
         side = q['cuts'][which]
         q |= {'check': q['kind'], 'a': which, 'false': '' if q['kind'] == 'twin' else 'AB'[bad]}
         q['sides'] = [side, side]
         if q['kind'] != 'twin':
-            q['sides'][bad] = _spoilt(side, q['kind'], r)
+            q['sides'][bad] = _spoilt(side, q['kind'])
     again = []
     for k in r.permutation(len(seen_ones))[:len(tests) // 3]:
         q = seen_ones[k]
