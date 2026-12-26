@@ -5,12 +5,29 @@
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
 body{touch-action:none;cursor:crosshair}
-canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 34px - env(safe-area-inset-bottom));display:block}
+canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% - 52px - env(safe-area-inset-bottom));display:block}
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 p{position:absolute;left:16px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;white-space:nowrap;
  bottom:calc(12px + env(safe-area-inset-bottom));font:400 10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;opacity:0;transition:opacity 1.2s}
-#mark{font-size:8.5px;letter-spacing:.16em}
-</style></head><body><canvas id="c"></canvas><p id="hint">Touch it. Then keep still.</p><p id="mark">/*MARK*/</p>
+#mark{font-size:8.5px;letter-spacing:.16em;opacity:.43}
+#do{left:16px;bottom:calc(31px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;color:#a0a0a0;opacity:0;transition:opacity 1.2s;white-space:nowrap}
+#do.on{opacity:1}
+#no{left:16px;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:2;font-size:15px;line-height:1.5;letter-spacing:0;text-transform:none;white-space:normal;color:#ccc;opacity:1}
+</style></head><body><canvas id="c"></canvas><p id="mark">/*MARK*/</p>
+<p id="do">Keep still, and it walks. Then touch.</p>
+<p id="no">This page is not running here. Open the file in Safari, Chrome or Firefox: a preview in a mail or in a list of files cannot run it.</p>
+<script>
+// One line says what to do. It goes at the first touch and comes back after 12 seconds without one. #no stands in the
+// page itself, so that somebody whose browser runs no program reads a sentence; here it is put away until it is needed.
+const fail=(()=>{const line=document.getElementById('do'),no=document.getElementById('no');let wait=0,bad=0;no.hidden=true;
+ if(!location.search)line.className='on';                                  // test hooks draw pictures without words
+ const touch=()=>{if(bad||location.search)return;line.className='';clearTimeout(wait);wait=setTimeout(()=>{line.className='on'},12000)};
+ for(const k of ['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(k,touch,{capture:true,passive:true});
+ const fail=why=>{console.error(why);if(bad)return;bad=1;line.className='';no.hidden=false;
+  no.textContent=/WebGL/.test(why)?'This page needs WebGL 2, and this browser does not have it. Open the file in a newer Safari, Chrome or Firefox.':'This page could not start here. Close other pages and open it again, or try another browser.'};
+ addEventListener('error',e=>fail(String(e.message)));addEventListener('unhandledrejection',e=>fail(String(e.reason)));
+ return fail})();
+</script>
 <script>
 "use strict";
 const K=/*CONFIG*/null, SPARKS="/*SPARKS*/", BITS="/*BITS*/";
@@ -40,7 +57,7 @@ function pose(s,w,tw){const B=bodyAt(s,w);return[B,P.map(l=>{
 // The glass. Every grain is one point; the same few lines of program place it, hide it by its centre and draw it,
 // whether it belongs to the ground or to the animal, and the brighter wins where two meet.
 const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:Q.has('still'),powerPreference:'high-performance'});
-const mark=document.getElementById('mark'),hintEl=document.getElementById('hint'),say=s=>{mark.textContent=s;mark.style.opacity=.6;console.error(s)};
+const say=fail;
 if(!gl)say('this page needs WebGL 2');
 const n=P.length,VS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
@@ -83,12 +100,12 @@ function draw(){const [B,T]=pose(walk,way,twist());gl.viewport(0,0,W,H);gl.clear
  gl.uniform1f(u.size,K.size);gl.uniform1f(u.px,px);gl.uniform1f(u.scale,px*K.scale);gl.uniform1f(u.now,age);gl.uniform1i(u.plain,plain);gl.drawArrays(gl.POINTS,0,count);return B}
 
 // The animal's mind. It feels with its forelegs, then walks; now and then it stops of itself; a touch stops it at once.
-let walk=0,way=null,feel=0,go=0,age=0,quiet=0,pass=0,rest=[],stay=0,held=0,hints=0;
+let walk=0,way=null,feel=0,go=0,age=0,quiet=0,pass=0,rest=[],stay=0,held=0;
 const FEEL=.85,twist=()=>feel>0&&feel<1?sin(PI*feel)**2*(1+.35*sin(TAU*feel*1.5)):0;
 function newWay(first){const base=wide?PI/2:0,back=pass%2,l=wide?hx:hy,s=wide?hy:hx,r=rnd()*2-1,f=rnd()*TAU,A=.05+.05*rnd();
  const c=base+(back?PI:0)+(first?.1:.16*r),d=first?-min(.18,l-.62):-(l+.6),x=first?0:-.16*r*l*.6; // course; how far along; how far to the side
  way=[x*cos(c)+d*sin(c),x*sin(c)-d*cos(c),c,A,f];walk=0;rest=first?[2.7]:[(l+.5+rnd()*.5)/SPEED]}
-function stop(){if(!way)return;quiet=0;go=0;stay=0;if(feel>=1)feel=0;if(age>2.6&&!hints){hints=1;hintEl.style.opacity=0;setTimeout(()=>mark.style.opacity=.36,900)}}
+function stop(){if(!way)return;quiet=0;go=0;stay=0;if(feel>=1)feel=0;}
 function live(dt){ // true when something has changed
  age+=dt;let ch=age<1.6;if(held){quiet=0;return ch}quiet+=dt;
  if(quiet<(pass||walk?1.5:1.2))return ch;
@@ -106,8 +123,7 @@ for(const k of ['pointerup','pointercancel','blur'])addEventListener(k,e=>{held=
 for(const k of ['keydown','wheel'])addEventListener(k,stop,{passive:true});
 for(const k of ['contextmenu','gesturestart','touchmove','touchstart','dblclick'])addEventListener(k,e=>e.preventDefault(),{passive:false});
 cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),300));
-let last=0;function loop(t){requestAnimationFrame(loop);const dt=min(.034,max(0,(t-last)/1000));last=t;const f=fit(),c=live(dt);if(f||c)draw();
- if(!hints&&age>3.4&&age<9)hintEl.style.opacity=.85;else if(!hints&&age>=9){hints=1;hintEl.style.opacity=0;setTimeout(()=>mark.style.opacity=.36,900)}}
+let last=0;function loop(t){requestAnimationFrame(loop);const dt=min(.034,max(0,(t-last)/1000));last=t;const f=fit(),c=live(dt);if(f||c)draw()}
 function load(src){return new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=src})}
 let ready=0;Promise.all([load(SPARKS),load(BITS)]).then(([a,b])=>{gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
  for(const [i,im] of [[0,a],[1,b]]){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,i?gl.RGBA8:gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,im);

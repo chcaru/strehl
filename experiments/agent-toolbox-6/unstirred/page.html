@@ -8,10 +8,26 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 p{position:absolute;left:18px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
  font:400 12px/1 Consolas,ui-monospace,Menlo,monospace;letter-spacing:.24em}
-#hint{bottom:calc(38px + env(safe-area-inset-bottom));opacity:0;transition:opacity 1.6s}
 #mark{bottom:calc(16px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.18em;opacity:.34}
-</style></head><body><canvas id="c"></canvas><p id="hint">Stir. Then turn back.</p>
+#do{left:18px;bottom:calc(38px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;color:#a0a0a0;opacity:0;transition:opacity 1.2s;white-space:nowrap}
+#do.on{opacity:1}
+#no{left:18px;right:18px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:2;font-size:15px;line-height:1.5;letter-spacing:0;text-transform:none;white-space:normal;color:#ccc;opacity:1}
+</style></head><body><canvas id="c"></canvas>
 <p id="mark">/*MARK*/</p>
+<p id="do">Stir with a finger. Then turn back.</p>
+<p id="no">This page is not running here. Open the file in Safari, Chrome or Firefox: a preview in a mail or in a list of files cannot run it.</p>
+<script>
+// One line says what to do. It goes at the first touch and comes back after 12 seconds without one. #no stands in the
+// page itself, so that somebody whose browser runs no program reads a sentence; here it is put away until it is needed.
+const fail=(()=>{const line=document.getElementById('do'),no=document.getElementById('no');let wait=0,bad=0;no.hidden=true;
+ if(!location.search)line.className='on';                                  // test hooks draw pictures without words
+ const touch=()=>{if(bad||location.search)return;line.className='';clearTimeout(wait);wait=setTimeout(()=>{line.className='on'},12000)};
+ for(const k of ['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(k,touch,{capture:true,passive:true});
+ const fail=why=>{console.error(why);if(bad)return;bad=1;line.className='';no.hidden=false;
+  no.textContent=/WebGL/.test(why)?'This page needs WebGL 2, and this browser does not have it. Open the file in a newer Safari, Chrome or Firefox.':'This page could not start here. Close other pages and open it again, or try another browser.'};
+ addEventListener('error',e=>fail(String(e.message)));addEventListener('unhandledrejection',e=>fail(String(e.reason)));
+ return fail})();
+</script>
 <script>
 "use strict";
 const K=/*CONFIG*/null, PICTURE="/*PICTURE*/";
@@ -48,7 +64,7 @@ function drop(){stack.pop();dirty=1;if(D&&!stack.length&&navigator.vibrate)navig
 // The finger.
 let D=null;
 const rot=u=>[-u[1],u[0]];
-function down(p){if(auto!=null&&hand)hand=[...view];auto=null;homing=0;hint(0);const t=top_();if(t&&t.settle)t.settle=0;
+function down(p){if(auto!=null&&hand)hand=[...view];auto=null;homing=0;const t=top_();if(t&&t.settle)t.settle=0;
  D={p0:p,p,mode:'wait',trail:[p],h:0,seen:0,S:0,dir:null,latch:null,dc:null}}
 function move(p){if(!D)return;const n=Math.ceil(hypot(p[0]-D.p[0],p[1]-D.p[1])/.012),q=D.p;for(let i=1;i<=n;i++)step([q[0]+(p[0]-q[0])*i/n,q[1]+(p[1]-q[1])*i/n])}
 function step(p){const L=D.trail[D.trail.length-1],l=hypot(p[0]-L[0],p[1]-L[1]);
@@ -111,7 +127,7 @@ function tick(dt){
 
 // The glass.
 const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('still')});
-const say=s=>{document.getElementById('mark').textContent=s;console.error(s)};
+const say=fail;
 if(!gl)say('this page needs WebGL 2');
 const half=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');
 const an=gl.getExtension('EXT_texture_filter_anisotropic');
@@ -163,7 +179,6 @@ let last=0,slow=0,quick=0;
 function loop(now){requestAnimationFrame(loop);if(!ready)return;const dt=min(.1,(now-last)/1000||.016);last=now;tick(min(dt,.05));const moving=dirty;calm=moving?0:calm+dt;draw();
  if(moving){if(dt>.024){slow++;quick=0}else{quick++;slow=max(0,slow-.25)}
   if(slow>10){slow=0;if(spp>3)spp--;else if(scale>.62)scale*=.88}if(quick>240&&spp<8){quick=0;spp++}}}
-function hint(on){document.getElementById('hint').style.opacity=on?.8:0}
 
 const at=(x,y)=>[view[0]+(x/cv.clientWidth-.5)*view[2]*cv.clientWidth/cv.clientHeight,view[1]+(y/cv.clientHeight-.5)*view[2]];
 const F=new Map();let pinch=null;
@@ -185,7 +200,7 @@ const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,min(16,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
  if(Q.has('still')){test();return}
- ready=1;hint(1);setTimeout(()=>hint(0),5200);requestAnimationFrame(loop)};im.src=PICTURE;
+ ready=1;requestAnimationFrame(loop)};im.src=PICTURE;
 
 // Test hooks, never used by a visitor: ?still&play=7.5 or ?still&do=[[cx,cy,r,turns,from],...] in frame heights.
 function test(){const T=[];if(Q.has('play'))playTo(+Q.get('play'));

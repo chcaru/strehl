@@ -8,10 +8,26 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 p{position:absolute;left:18px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
  font:400 11px/1 Consolas,Menlo,monospace;letter-spacing:.12em}
-#hint{bottom:calc(38px + env(safe-area-inset-bottom));opacity:0;transition:opacity 1.4s}
 #mark{bottom:calc(16px + env(safe-area-inset-bottom));color:#6e6e6e}
-</style></head><body><canvas id="c"></canvas><p id="hint">Draw one stroke. Let go.</p>
+#do{left:18px;bottom:calc(38px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;color:#a0a0a0;opacity:0;transition:opacity 1.2s;white-space:nowrap}
+#do.on{opacity:1}
+#no{left:18px;right:18px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:2;font-size:15px;line-height:1.5;letter-spacing:0;text-transform:none;white-space:normal;color:#ccc;opacity:1}
+</style></head><body><canvas id="c"></canvas>
 <p id="mark">/*MARK*/</p>
+<p id="do">Draw one curl. Let go.</p>
+<p id="no">This page is not running here. Open the file in Safari, Chrome or Firefox: a preview in a mail or in a list of files cannot run it.</p>
+<script>
+// One line says what to do. It goes at the first touch and comes back after 12 seconds without one. #no stands in the
+// page itself, so that somebody whose browser runs no program reads a sentence; here it is put away until it is needed.
+const fail=(()=>{const line=document.getElementById('do'),no=document.getElementById('no');let wait=0,bad=0;no.hidden=true;
+ if(!location.search)line.className='on';                                  // test hooks draw pictures without words
+ const touch=()=>{if(bad||location.search)return;line.className='';clearTimeout(wait);wait=setTimeout(()=>{line.className='on'},12000)};
+ for(const k of ['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(k,touch,{capture:true,passive:true});
+ const fail=why=>{console.error(why);if(bad)return;bad=1;line.className='';no.hidden=false;
+  no.textContent=/WebGL/.test(why)?'This page needs WebGL 2, and this browser does not have it. Open the file in a newer Safari, Chrome or Firefox.':'This page could not start here. Close other pages and open it again, or try another browser.'};
+ addEventListener('error',e=>fail(String(e.message)));addEventListener('unhandledrejection',e=>fail(String(e.reason)));
+ return fail})();
+</script>
 <script>
 "use strict";
 const K=/*CONFIG*/null, PICTURE="/*PICTURE*/", SKIN="/*SKIN*/", SHEETS=["/*SHEETS*/"];
@@ -51,12 +67,12 @@ function tick(dt){
  if(old){old.u=max(0,old.u-dt/.4*old.cut);dirty=1;if(!old.u)old=null}
  if(D){idle=0;const k=1-exp(-dt/.045);D.x+=(D.tx-D.x)*k;D.y+=(D.ty-D.y)*k;const n=pen.S;pen.add(D.x,D.y);if(pen.S>n)dirty=1;if(pen.o<1){pen.o=min(1,pen.o+dt/.8);dirty=1}return}
  if(auto){auto.t+=dt;const f=SHAPES[auto.f],v=auto.t/auto.T,e=softer(.5*v+.5*smooth(v)),a=f(0),p=f(e);pen.add(p[0]-a[0],p[1]-a[1]);pen.o=min(1,pen.o+dt/3.2);dirty=1;if(v>=1){auto=null;back={t:-.8,T:3.2,u:1,o:1}}return}
- if(back){back.t+=dt;if(back.t>0){const e=softer(back.t/back.T);pen.u=back.u*(1-e);pen.o=back.o*(1-smooth(e*1.02));dirty=1;if(back.t>=back.T){pen=new Track();back=null;idle=0;if(!went){went=1;hint(1);setTimeout(()=>hint(0),5000)}}}return}
+ if(back){back.t+=dt;if(back.t>0){const e=softer(back.t/back.T);pen.u=back.u*(1-e);pen.o=back.o*(1-smooth(e*1.02));dirty=1;if(back.t>=back.T){pen=new Track();back=null;idle=0;went=1}}return}
  idle+=dt;if(idle>(view.z>1.02?20:3)){if(view.z>1.02||view.x||view.y){view.z=max(1,view.z*exp(-dt*1.2));const m=exp(-dt*2.4);view.x*=m;view.y*=m;if(view.z<=1.001){view={z:1,x:0,y:0}}dirty=1;return}
   begin();pen.lean=.85;auto={f:TURNS[turn++%TURNS.length],t:0,T:4.2};dirty=1}}
 
 const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance',preserveDrawingBuffer:Q.has('still')});
-const say=s=>{document.getElementById('mark').textContent=s;console.error(s)};
+const say=fail;
 if(!gl)say('this page needs WebGL 2');
 let half=gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float');gl.getExtension('OES_texture_half_float_linear');
 const VS=`#version 300 es
@@ -112,13 +128,12 @@ let last=0,slow=0,quick=0;
 function loop(now){requestAnimationFrame(loop);if(!ready)return;const dt=min(.1,(now-last)/1000||.016);last=now;tick(dt);const moving=dirty;draw();
  if(moving&&still<3){if(dt>.024){slow+=dt>.06?4:1;quick=0}else{quick++;slow=max(0,slow-.25)}
   if(slow>8){slow=0;if(most>90)most=round(most*.82);else if(fine>.75)fine*=.88}if(quick>240&&most<420){quick=0;most=round(most*1.15)}}}
-function hint(on){document.getElementById('hint').style.opacity=on?.8:0}
 
 // The finger. One draws, two come closer.
 const F=new Map();let pinch=null;
 const at=(x,y)=>[(x-cv.clientWidth/2)/wide(),(y-cv.clientHeight/2)/wide()];
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!ready||e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch(_){ }F.set(e.pointerId,[e.clientX,e.clientY]);
- if(F.size==1){begin();hint(0);went=1;light=max(light,.999);const p=at(e.clientX,e.clientY);D={x0:p[0],y0:p[1],x:0,y:0,tx:0,ty:0}}
+ if(F.size==1){begin();went=1;light=max(light,.999);const p=at(e.clientX,e.clientY);D={x0:p[0],y0:p[1],x:0,y:0,tx:0,ty:0}}
  else if(F.size==2){up();const [a,b]=[...F.values()];pinch={d:hypot(a[0]-b[0],a[1]-b[1]),m:at((a[0]+b[0])/2,(a[1]+b[1])/2),v:{...view}}}});
 cv.addEventListener('pointermove',e=>{if(!F.has(e.pointerId))return;F.set(e.pointerId,[e.clientX,e.clientY]);
  if(D){const p=at(e.clientX,e.clientY);D.tx=p[0]-D.x0;D.ty=p[1]-D.y0}
