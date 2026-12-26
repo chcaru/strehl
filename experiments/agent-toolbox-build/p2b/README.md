@@ -779,6 +779,8 @@ A program that means harm can write the file by hand; this stops a mistake and n
 A real master that the bench rendered into its own store needs the word too: open that folder as the
 library of a window, once.
 
+![The line below the steps, before and after the person's click](allow-layers.png)
+
 ### The others
 
 - **O1.** True is: an AVIF with a gain map holds an SDR picture, which has the layer, and an HDR one,
