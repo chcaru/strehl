@@ -2,12 +2,12 @@
 
 **What one sees.** A close view of the animal on black. Thin lines come in, bend, crowd and run into
 the claws, and there each one takes the colour of the hair or claw on which it ends. Between the
-legs it stays black. Where the scarab's hind claws touch they close a ring, and in it there is no
-line at all. A second picture shows the whole animal in its net.
+legs it stays black. Where the scarab's hind claws meet in the picture they close a ring, and in it
+there is no line at all. That follows from the flat outline: they overlap in the photograph, and
+whether they touch in space is not known. A second picture shows the whole animal in its net.
 
-A film can be asked for with `--only film`: the lines draw back and come again, and the dark that
-they leave shrinks to the animal. It is not made by default and does not go to the owner: for 9 of
-its 15 seconds it is a potato-shaped hole.
+A film is made only with `--only film`, and does not go to the owner: the lines draw back and come
+again, and for 9 of its 15 seconds the picture is a potato-shaped hole.
 
 **How it is made.**
 
@@ -21,23 +21,24 @@ its 15 seconds it is a potato-shaped hole.
 5. Lines are laid on as light and add up where they meet. No glow is added. The claws seem to glow
    because the lines crowd there. Crowded lines are held under a fixed light, so that they keep
    their colour.
-6. The close view is found by one rule. A frame of 3,375 x 6,000 pixels of the photograph stands
-   where it is nearest to a third animal, a third dark and the rest lines, with the most charge in
-   its middle.
+6. The close view is found by one rule. A frame stands where it is nearest to a third animal, a
+   third dark and the rest lines, with the most charge in its middle. It is 1.39 to 1.47 times as
+   tall as the farthest point of the animal is from its middle, and inside that as near as it can be
+   to 6,000 pixels of the photograph. On both beetles it is just that.
 7. For the phone 1,000 lines are traced round the whole animal, and the frame shows its part of
-   them. The print has 1,500 and is traced anew at its own size. It gives one pixel for each pixel
-   of the photograph, which is all that the photograph has.
+   them. The print has 1,500 and is traced anew at its own size. On these two it gives one pixel for
+   each pixel of the photograph. A smaller file gives the same view, and the program says so when
+   its skin is enlarged more than 1.5 times.
 
 **Captured and computed.** The animal is the finished photograph, at its own size or smaller. The
-colours at the feet of the lines are measured on it. The lines and their light are computed.
+colours at the feet of the lines are measured on it. The lines and their light are computed, for a
+flat, endless shape with this outline. The words in the picture say so.
 
 **The check.** Theory says that a mote which starts far away and drifts blindly touches each part of
 the outline with a chance equal to its share of the charge. 40,000 motes were sent, by a program
 that knows only the outline and not the solution. Over 40 equal lengths of outline their shares
 differ from the charge by 1.0 % on the green scarab and 1.4 % on the rainbow beetle; chance alone
-gives 1.0 %. The control, a charge spread evenly by length, differs by 43 % and 47 %. A first
-version of the check gave 25.8 %: motes got stuck in the corners of its map. The fault was in the
-check, and is mended.
+gives 1.0 %. The control, a charge spread evenly by length, differs by 43 % and 47 %.
 
 So the crowding in the picture is true: half of the lines end on 13 % of the outline of the scarab,
 and on 9 % of that of the rainbow beetle.

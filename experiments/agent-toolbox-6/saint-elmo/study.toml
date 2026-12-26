@@ -6,7 +6,7 @@ leaves_as = "a close view for the phone, 1080 x 1920, and for a print, 3375 x 60
 station = "picture"
 licence = "MIT OR Apache-2.0"
 rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
-unsure = "The field is that of an endless bar with this outline, not of the round animal. Nothing was set by hand for the second animal."
+unsure = "The field is that of a flat, endless shape. The empty ring follows from it: the claws meet in the picture, perhaps not in space."
 
 [from]
 file = "experiments/agent-toolbox-6/README.md"

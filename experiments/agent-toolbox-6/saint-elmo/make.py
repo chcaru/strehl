@@ -5,8 +5,8 @@ its outline. Every line ends on one point of the edge and carries the colour of 
                  [--only close,print,whole] [--check] [--look 0,6.5]
 
 close: the part of the animal with the most charge, for the phone. print: the same frame, 6,000 px
-tall, one pixel for one pixel of the photograph. whole: the whole animal, for the phone. film: only
-when it is asked for; --look writes single frames of it, at these seconds.
+tall, one pixel for one pixel of the photograph if it has so many. whole: the whole animal, for the
+phone. film: only when it is asked for; --look writes single frames of it, at these seconds.
 P: .tif, .npy or .png, 8 or 16 bit, sRGB as displayed, on black, the animal whole in the frame. M: a
 picture, white where the animal is; without it the ground's own black is used, and that keeps more
 hairs. --check sends blind motes at the animal and counts where they touch. Nothing is set by hand
@@ -35,7 +35,9 @@ WHOLE = (1080, 1920, 600, 0.58)  # wide, tall, lines round the whole animal, hal
 CLOSE = (1080, 1920, 1000, 0.58)
 PRINT = (3375, 6000, 1500, 1.1)
 DIM = 0.3  # a field under this is dark: 1 is the field of the whole charge one animal away
-LINE = "PHOTOGRAPH CAPTURED, FIELD COMPUTED"
+FRAME = (1.39, 1.47)  # height of the close view, in animals; inside this, as tall as the print
+ENLARGED = 1.5  # skin that is enlarged more than this is owned up to
+LINES = ("PHOTOGRAPH CAPTURED. FIELD COMPUTED FOR A", "FLAT, ENDLESS SHAPE, NOT THE ROUND ANIMAL.")
 
 
 def lacks(what):
@@ -238,10 +240,11 @@ def foot_colour(a, s, P, n):
     """the hue of the skin or hair on which each line ends"""
     top = 65535.0 if a.dtype == np.uint16 else 255.0
     C = np.zeros((n, 3))
-    r = np.arange(1, 40, 3)
+    small = min(1, s.R / 4000)
+    r = np.arange(1, 40, 3) * small
     for i, p in enumerate(P):
         d = s.foot_dir[i]
-        z = p[0] - d * r[:, None] / s.R + 1j * d * np.arange(-6, 7, 3) / s.R
+        z = p[0] - d * r[:, None] / s.R + 1j * d * np.arange(-6, 7, 3) * small / s.R
         x = np.clip(s.c[0] + z.real * s.R, 0, a.shape[1] - 1).astype(int).ravel()
         y = np.clip(s.c[1] - z.imag * s.R, 0, a.shape[0] - 1).astype(int).ravel()
         v = np.asarray(a[y.min() : y.max() + 1, x.min() : x.max() + 1, :3])
@@ -258,18 +261,21 @@ def whole(q, form):
 
 
 def close(a, s):
-    """A frame as large as the print is in the photograph's own pixels, stood where it is nearest to a
+    """A frame as tall as the print is in the photograph's own pixels, but always between FRAME[0] and
+    FRAME[1] of the animal, so that a small file gives the same view. It stands where it is nearest to a
     third animal, a third dark that no line reaches, and the rest lines, with the most charge in its
     middle (0.6 of its width and height)."""
-    w, h, d = PRINT[0] / s.R, PRINT[1] / s.R, 0.02
+    h = min(max(PRINT[1] / s.R, FRAME[0]), FRAME[1])
+    w, d = h * PRINT[0] / PRINT[1], 0.02
     x = np.arange(-1.7, 1.7, d)
     z = x + 1j * x[:, None]
     dim = abs(s.slope(z.ravel())[0]).reshape(z.shape) < DIM
     top = 65535.0 if a.dtype == np.uint16 else 255.0
-    skin = (np.asarray(a[::8, ::8, :3]).max(2) > top * GROUND).astype(np.uint8)
+    n = max(1, round(8 * min(1, s.R / 4000)))
+    skin = (np.asarray(a[::n, ::n, :3]).max(2) > top * GROUND).astype(np.uint8)
     skin = cv2.morphologyEx(skin, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    u = np.round((s.c[0] + z.real * s.R) / 8).astype(int)
-    v = np.round((s.c[1] - z.imag * s.R) / 8).astype(int)
+    u = np.round((s.c[0] + z.real * s.R) / n).astype(int)
+    v = np.round((s.c[1] - z.imag * s.R) / n).astype(int)
     ok = (u >= 0) & (v >= 0) & (u < skin.shape[1]) & (v < skin.shape[0])
     on = np.zeros(z.shape, bool)
     on[ok] = skin[v[ok], u[ok]] > 0
@@ -285,7 +291,7 @@ def close(a, s):
     num = {"dark": dark[i], "animal": body[i], "charge_in_the_middle": tips[i]}
     num = {k: round(float(v), 3) for k, v in num.items()}
     print("close view:", num, flush=True)
-    return s.c + np.array([z[i].real, -z[i].imag]) * s.R, num
+    return s.c + np.array([z[i].real, -z[i].imag]) * s.R, h * s.R, num
 
 
 class Plate:
@@ -395,22 +401,26 @@ def tone(f):
 
 
 def sign(im):
-    """the line at the edge: 20 px at a width of 1080, letters 0.12 em apart, bottom left"""
+    """the words: 34 px at a width of 1080, letters 0.06 em apart, on ground that fades into black"""
     from PIL import Image, ImageDraw, ImageFont
 
     k = im.shape[1] / 1080
-    size, edge = round(20 * k), round(36 * k)
+    size, edge, step = round(34 * k), round(36 * k), round(44 * k)
     try:
         font = ImageFont.truetype("consola.ttf", size)
     except OSError:
         font = ImageFont.load_default(size)
-    im[-round(76 * k) :] = 0
+    y = (im.shape[0] - 0.5 - np.arange(im.shape[0])) / k  # height above the lower edge
+    low = im.shape[0] - round(220 * k)
+    fade = smooth(y[low:], 116, 212)[:, None, None]
+    im[low:] = byte(lin(im[low:] / 255.0) * fade)
     p = Image.fromarray(im)
     g = ImageDraw.Draw(p)
-    x = edge
-    for c in LINE:
-        g.text((x, im.shape[0] - edge), c, font=font, fill=(110, 110, 110), anchor="ls")
-        x += font.getlength(c) + 0.12 * size
+    for i, line in enumerate(LINES[::-1]):
+        x = edge
+        for c in line:
+            g.text((x, im.shape[0] - edge - i * step), c, font=font, fill=(170,) * 3, anchor="ls")
+            x += font.getlength(c) + 0.06 * size
     return np.array(p)
 
 
@@ -575,14 +585,18 @@ def main():
     if o.check:
         num["check"] = check(q, s)
         print(json.dumps(num["check"], indent=1), flush=True)
-    c, num["close_view"] = close(a, s)
-    k = CLOSE[0] / PRINT[0]
+    c, tall, num["close_view"] = close(a, s)
+    notes = []
     for word, form, c, k, name in (
-        ("close", CLOSE, c, k, "saint-elmo.jpg"),
-        ("print", PRINT, c, 1.0, "saint-elmo-print.jpg"),
+        ("close", CLOSE, c, CLOSE[1] / tall, "saint-elmo.jpg"),
+        ("print", PRINT, c, PRINT[1] / tall, "saint-elmo-print.jpg"),
         ("whole", WHOLE, *whole(q, WHOLE), "saint-elmo-whole.jpg"),
     ):
         if word in only:
+            if k > ENLARGED:
+                note = "NOTE: in %s the skin is enlarged %.1f times: the file has no more."
+                notes.append(note % (name, k))
+                print(notes[-1], flush=True)
             v = Image.fromarray(Plate(a, s, form, c, k).still())
             v.save(to(name), quality=95, subsampling=0)
             files.append(name)
@@ -594,8 +608,9 @@ def main():
                 Image.fromarray(f.frame(t)).save(to(files[-1]), quality=92)
         else:
             files += [os.path.basename(v) for v in f.write(to("saint-elmo-film.mp4"))]
+    made = {"files": files, "marks": " ".join(LINES), "notes": notes, "numbers": num}
     with open(to("made.json"), "w") as v:
-        json.dump({"files": files, "marks": LINE.capitalize(), "numbers": num}, v, indent=1)
+        json.dump(made, v, indent=1)
 
 
 if __name__ == "__main__":
