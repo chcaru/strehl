@@ -28,7 +28,9 @@ except ImportError:
 FPS, W, H, SECONDS = 30, 1080, 1350, 15.0
 LIMIT = 5.8e6  # bytes of the film and of the light still
 NAME = "falls-through"
-WORDS = "PHOTOGRAPH CAPTURED, LIGHT COMPUTED"
+WORDS = "PHOTOGRAPH CAPTURED. THE LENS IS INVENTED:"
+WITH_DEPTH = "ROUGH DEPTH AND BRIGHTNESS, NOT ITS SURFACE."
+NO_DEPTH = "DRAWN FROM BRIGHTNESS, NOT THE REAL SURFACE."
 # lengths in heights of the animal, angles of light in radians
 FAR = 2.2  # the eye: so far before the glass. How high above the table: as the picture's height asks
 SWING, LOW, STEEP = (
@@ -125,6 +127,14 @@ class Animal:
             lacks("one whole animal on a true black ground, or its outline")
         ys, xs = np.where(M)
         my, mx, ny, nx = ys.min(), xs.min(), ys.max() + 1, xs.max() + 1
+        if min(my, mx) < 2 or ny > M.shape[0] - 2 or nx > M.shape[1] - 2:
+            print(
+                "NOTE: the frame cuts this animal; the cut is treated as its edge and shows as a straight edge."
+            )
+        if not depth:
+            print(
+                "NOTE: no depth map; the great form is domed from the outline, and the light is another."
+            )
         r = P.shape[0] / M.shape[0]
         e = 2 * r
         box = [
@@ -451,10 +461,11 @@ class Stage:
         ends = [s.ends(*n) for n in now]
         reach = max(max(b - c, c - a) for a, b, c, _ in ends)
         z1 = max(e[3] for e in ends)
+        h = 0.935 * h  # the foot of the picture is left to the words
         s.size = min(0.472 * w / reach, 0.90 * h / (s.tall + FLAT * (z1 - 1)))
         s.high = float(np.clip((0.90 * h / s.size - s.tall) / (z1 - 1), FLAT, 3.0))
         s.y = (h - s.size * (s.tall + s.high * (z1 - 1))) * 0.42 + s.size * s.tall
-        s.rows = min(h, int(s.y) + 4)
+        s.rows = min(s.h, int(s.y) + 4)
         s.look(0, 0, LOW)
 
     def ends(s, line, az, el):
@@ -550,24 +561,27 @@ def ffmpeg(*a, **k):
     return subprocess.Popen(["ffmpeg", "-y", "-v", "error", *map(str, a)], **k)
 
 
-def script(im):
-    """The line at the edge: capitals, spaced, grey."""
+def script(im, deep):
+    """The two lines at the foot: capitals, spaced, grey, on ground that darkens softly under them."""
     from PIL import Image, ImageDraw, ImageFont
 
-    k = im.shape[1] / 1080
-    e = 20 * k
+    words = WORDS, WITH_DEPTH if deep else NO_DEPTH
+    h, w = im.shape[:2]
+    k = w / 1080
     try:
-        f = ImageFont.truetype("consola.ttf", round(e))
+        f = ImageFont.truetype("consola.ttf", round(34 * k))
     except OSError:
-        f = ImageFont.load_default(round(e))
-    P = Image.new("L", (im.shape[1], round(2 * e)))
+        f = ImageFont.load_default(round(34 * k))
+    top = h - round(180 * k)
+    P = Image.new("L", (w, h - top))
     d = ImageDraw.Draw(P)
-    x = 36 * k
-    for c in WORDS:
-        d.text((x, 1.4 * e), c, 110, f, anchor="ls")
-        x += f.getlength(c) + 0.12 * e
-    y = im.shape[0] - round(36 * k) - round(1.4 * e)
-    im[y : y + P.height] = np.maximum(im[y : y + P.height], np.asarray(P)[: im.shape[0] - y, :, None])
+    for n, line in enumerate(words):
+        x, y = 36 * k, h - top - 36 * k - 44 * k * (len(words) - 1 - n)
+        for c in line:
+            d.text((x, y), c, 170, f, anchor="ls")
+            x += f.getlength(c) + 0.06 * 34 * k
+    dark = 1 - 0.92 * smooth(np.arange(h - top) / (75 * k))[:, None, None].astype(np.float32)
+    im[top:] = np.maximum((im[top:] * dark).astype(np.uint8), np.asarray(P)[..., None])
 
 
 class Scene:
@@ -650,7 +664,7 @@ def film(A, out, sheet=None, sub=5):
     for i in range(n):
         if lamp(i / FPS)[0] > 0 or first is None:
             im = shot(i)
-            script(im)
+            script(im, A.d is not None)
         else:
             im = first
         if first is None:
@@ -708,7 +722,7 @@ STILL = 6.0  # the second of the film that the still shows
 
 def still(A, out, w=4800, h=6000, sub=14):
     im = Scene(A, w, h, 2).frame(*lamp(STILL), sub, 2)
-    script(im)
+    script(im, A.d is not None)
     cv2.cvtColor(im, cv2.COLOR_RGB2BGR, dst=im)
     cv2.imwrite(out + "-still-full.jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 94])
     im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA)
@@ -788,7 +802,11 @@ if __name__ == "__main__":
         still(get(2800), to)
     files = sorted(f for f in os.listdir(o.out) if f.startswith(NAME))
     json.dump(
-        {"files": files, "marks": "photograph captured, light computed", "numbers": numbers},
+        {
+            "files": files,
+            "marks": f"{WORDS} {WITH_DEPTH if o.depth else NO_DEPTH}".lower(),
+            "numbers": numbers,
+        },
         open(os.path.join(o.out, "made.json"), "w"),
         indent=1,
     )
