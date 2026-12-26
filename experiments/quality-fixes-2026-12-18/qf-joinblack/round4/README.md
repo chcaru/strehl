@@ -190,14 +190,16 @@ glints of an older render, 706 (`fresh-place.py`). `fresh.py` opens it, finishes
 - **Against today**, `on` and `untied` differ by 20 of 255 or more at 0.35 % of the pixels, in 155
   places. By measure (`fresh.py measure`) no patch of 25 px changes its colour by over 25 of 255 in any
   arm: no veil comes and none goes. Ten made veils are found in ten of ten, twice.
-- **Blind**, a fresh judge, 20 places by a rule, the sharpest plane beside them. `untied` against today:
-  better 5, alike 12, worse 3. `untied` against `on`: alike 20 of 20. The three that lose, 3692,5119,
-  3577,5576 and 2899,4514, are bright things without the glint layer beside today with it: a greener
-  rim, a whiter core. That is the layer's absence and not the rule's: today without the layer lies
-  further from the sharp plane there (9.5, 5.1 and 3.7 of 255 in the mean) than `untied` without it
-  (9.2, 4.8 and 3.4), today with it nearer (8.6, 4.3 and 2.8). With the layer it is better 4, alike 6,
-  worse 0. The judge found the blurred picture 3 of 3 times. Of three places shown twice, one was judged
-  alike once and not the other time: that is the noise of these votes.
+- **Blind**, a fresh judge, 20 places by a rule, the sharpest plane beside them. **The rule** against
+  today: better 5, alike 12, worse 3. This is a result for the rule and not for `untied`: the two forms
+  have the same votes, alike 20 of 20 against each other. With the layer it is better 4, alike 6, worse
+  0; without it 1, 6 and 3. The three that lose, 3692,5119, 3577,5576 and 2899,4514, are bright things
+  without the glint layer beside today with it: a greener rim, a whiter core. At the last two that is
+  the layer's absence and not the rule's (the review, squares of 16 px): the rule lies 8.7 and 8.8 of
+  255 off the sharp plane without the layer, today 12.2 and 11.8, and both 4.3 and 2.6 with it. **At
+  3692,5119 all arms are alike near the point (5.4 to 5.5), so that vote is not explained.** The judge
+  found the blurred picture 3 of 3 times. Of three places shown twice, one was judged alike once and not
+  the other time: that is the noise of these votes.
 
 **What this cannot show.** That `untied` cures anything on a new subject: there is no veil here to cure,
 so it only shows that it does no harm at one place. Twelve of the 32 planned places could not be drawn,
@@ -205,7 +207,20 @@ because `on` and `untied` differ nowhere as shown. It is one window, not a whole
 model; the subject is a beetle again, and the veils were seen on the dragonfly. A default needs a
 subject that has veils and that nothing was tuned on, and rule 51's timings.
 
+## Open: before `untied` could replace `on`
+
+The list is the review's (its round 5).
+
+1. A subject that has veils under `on`, and on which nothing was tuned: `untied` must take them away and
+   add none.
+2. The owner's look at the nine weaker lines of the dragonfly round 2700,3500, beside the sharp planes.
+3. A real stack without a shorter exposure, which `untied` changes and `on` does not.
+4. One whole dragonfly render.
+5. Rule 51's timings, and the owner's word for any default.
+
 ## Suites
+
+**The merged head** (main 9429f3160 merged in; release, `--locked`): @@SUITES@@
 
 **The program with `untied`** (release, `--locked`): strehl-core library 1,018 passed, 13 ignored;
 strehl-gpu 15 passed with the card's own tests; `pits-whole` 12 passed and the card's one passed (2
@@ -240,6 +255,9 @@ slice ends before the submission is done, and another thread's poll then empties
 thread holds an old number and the assertion fails. `lost::wait` takes that panic for a lost device.
 This round changed neither. A render whose threads share the device could meet it on a busy card. Not
 mended here.
+
+**`flat-light.rs` belongs to 40f743b20.** It is the review's evidence for the bound's limit, calls what
+is gone from the code since, and does not build against a later head.
 
 ## Places that chose a number (spent)
 
