@@ -559,3 +559,155 @@ fn s4_a_preview_says_the_marks() {
     });
     assert!(look(&mut app).is_null());
 }
+
+/// The control interface's own `export`, by an agent, in each format.
+#[test]
+fn c1_the_control_interfaces_export_says_the_mark() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    assert_eq!(app.editor.recipe.layers.len(), 1);
+    let out = photo.dir.path().join("exports");
+    app.set_export_directory(out.clone()).unwrap();
+    for (format, ending) in [
+        ("png", "png"),
+        ("jpeg", "jpg"),
+        ("tiff", "tiff"),
+        ("avif", "avif"),
+    ] {
+        let export = C::Export {
+            file_name: format!("by-an-agent-{format}"),
+            format: format.into(),
+            color_space: None,
+            hdr: Some(false),
+            quality: Some(90),
+            speed: Some(10),
+            gain_map: None,
+        };
+        command(&mut app, &ctx, "agent r", None, export).unwrap();
+        let until = Instant::now() + Duration::from_secs(60);
+        while (app.photo_history_busy() || app.editor.exporting.is_some()) && Instant::now() < until
+        {
+            app.poll_photo_history(&ctx);
+            app.poll_editing(&ctx);
+            std::thread::sleep(Duration::from_millis(3));
+        }
+        let path = out.join(format!("by-an-agent-{format}.{ending}"));
+        assert!(
+            path.is_file(),
+            "{:?} {:?}",
+            version_error(&app),
+            app.editor.error
+        );
+        println!("c1 {format}: in the file, beside it: {:?}", says(&path));
+        assert_eq!(says(&path), (true, true), "{format}");
+    }
+}
+
+fn context(app: &mut StrehlApp) -> BatchContext {
+    let job = app.editor.freeze_export_job().unwrap();
+    let recipe = job.recipe().clone();
+    BatchContext {
+        recipe_json: serde_json::to_vec_pretty(&recipe).unwrap(),
+        ground_spots: recipe.ground_spots.clone(),
+        relief: recipe.relief,
+        plate: recipe.plate,
+        key_areas: strehl_edit::KeyAreasFile::of(&recipe),
+        job,
+        um_per_px: None,
+        date: None,
+        version: None,
+    }
+}
+
+/// The Archive preset: the master, the settings that name the layer with its marks,
+/// and its pixels. Opened with the setting on it is the same picture.
+#[test]
+fn c2_an_archive_keeps_the_layer_and_its_marks() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.25);
+    let shown = |app: &StrehlApp| {
+        let loaded = app.editor.loaded.as_ref().unwrap();
+        loaded.image.render_sdr8(&app.editor.recipe).unwrap()
+    };
+    let picture = shown(&app);
+    let mut library = Library::default();
+    for preset in &mut library.presets {
+        preset.enabled = preset.name == "Archive";
+    }
+    let out = photo.dir.path().join("exports");
+    let master = app.editor.loaded.as_ref().unwrap().source.clone();
+    let plan = || {
+        let fields = crate::export_presets::NameFields {
+            subject: "beetle",
+            view: "top",
+            preset: "",
+            date: "2026-12-25",
+        };
+        plan_batch(
+            &library,
+            &library.template,
+            &fields,
+            &out,
+            &master,
+            &BatchText::default(),
+            |p| p.exists(),
+        )
+        .unwrap()
+    };
+    let files = plan();
+    let done = run_batch(
+        files.clone(),
+        &context(&mut app),
+        &BatchProgress::new(&files),
+    );
+    assert!(done.failed.is_empty(), "{:?}", done.failed);
+    let BatchOutput::Archive { recipe, .. } = &files[0].output else {
+        panic!("no archive")
+    };
+    println!("c2: {:?}", photo.exports());
+    let text = std::fs::read_to_string(recipe).unwrap();
+    assert!(text.contains("\"version\": 2") && text.contains("drawn"));
+    let kept = history_files_path(recipe).join(&app.editor.recipe.layers[0].sha256);
+    assert!(kept.is_file());
+    // Opened as a photograph of its own.
+    let archived = files[0].path.clone();
+    let edits = crate::edit_workspace::recipe_path(&archived);
+    println!(
+        "c2: its settings {} looked for {}",
+        recipe.display(),
+        edits.display()
+    );
+    let open = |app: &mut StrehlApp| {
+        app.image_path = Some(archived.clone());
+        app.result = Some(archived.clone());
+        app.editor.open(archived.clone());
+        settle(app, &ctx);
+    };
+    let mut other = photo.open_with_history(&ctx);
+    open(&mut other);
+    assert!(other.editor.loaded.is_some(), "{:?}", other.editor.error);
+    assert_eq!(other.editor.recipe.layers.len(), 1);
+    assert!(
+        shown(&other) == picture,
+        "the archive shows another picture"
+    );
+    // Its pixels gone: nothing is archived without them, and nothing half made stays.
+    drop(other);
+    let file = history_files_path(&photo.settings).join(&app.editor.recipe.layers[0].sha256);
+    app.editor.flush().unwrap();
+    drop(app);
+    std::fs::remove_file(file).unwrap();
+    let mut app = photo.open_with_history(&ctx);
+    let before = photo.exports();
+    let files = plan();
+    let done = run_batch(
+        files.clone(),
+        &context(&mut app),
+        &BatchProgress::new(&files),
+    );
+    println!("c2: without its pixels {:?}", done.failed);
+    assert_eq!((done.failed.len(), photo.exports()), (1, before));
+}
