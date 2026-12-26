@@ -1,4 +1,5 @@
 """Common: windows, the engine's layer replayed per plane, addresses. Lying master px X,Y; plane px = //2."""
+import os; os.environ.setdefault('OPENBLAS_NUM_THREADS', '4'); os.environ.setdefault('OMP_NUM_THREADS', '4')
 import json, os, pathlib, sys, hashlib
 import numpy as np, cv2, psutil
 ME = pathlib.Path('G:/strehl-work/qf-glintlines'); ST = pathlib.Path('G:/strehl-work/tb3-window/store3'); REPO = pathlib.Path('C:/strehl-scratch/impl/wt/qf-glintlines')

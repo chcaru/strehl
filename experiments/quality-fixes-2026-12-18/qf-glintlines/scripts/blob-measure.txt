@@ -1,0 +1,3 @@
+Line B, fixed 2026-12-25 before the scan of forms (guard 1 and the first forms of round 2 had been seen).
+Place: dragonfly 2398,4743, a box of 7 x 7 plane sites round it. Measure: the mean of max(green(arm) - green(today), 0) over the box,
+over the same of guard 1. Gone: under 0.25. Smaller: under 0.6. In a finished picture: the same on the green channel, 14 x 14 px.
