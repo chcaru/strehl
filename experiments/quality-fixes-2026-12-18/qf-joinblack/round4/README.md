@@ -108,6 +108,24 @@ pixels, 0.15 % of the beetle's, 0.001 % of the scarab's (`apart2.py`); no glint,
 the dragonfly has 0 patches changed by over 25: none of today's veils goes and none comes. The scarab and the beetle have none either, and the beetle's noise is today's (0.392).
 So it is no gain by itself and no mend for the engine that everybody gets: today's merge ties far fewer planes.
 
+## Suites
+
+At the round's code (`40f743b20`, release, `--locked`): strehl-core library 1,018 passed, 13 ignored; strehl-gpu 15 passed with the
+card's own tests; `pits-whole` 12 passed and the card's one passed (2 by-hand tests not run); `keep-window` 2 passed; the
+shelf's 64 passed. Clippy: no warning in this round's lines. strehl-cli library, four runs of one program:
+
+| Run | Passed | Failed | What failed |
+| --- | --- | --- | --- |
+| 1, no card ticket, other work on the card | 826 | 27 | the 13 known names, and 14 more, 13 of them with "GPU device lost" in their own message |
+| 2 to 4, with a card ticket | 840, 839, 840 | 13, 14, 13 | the 13 known names; in the third run `m194c ... independent_actual_writer_layout_and_power` too, a test known to fail now and then |
+
+**The lost device of run 1 is no loss** (the message MEASURED, once in four runs; the reason ARGUED from the source, not
+reproduced). The driver logged no reset. wgpu 30.0.1 asserts, when a poll finds the queue empty, that the finished submission
+it read a moment before is at least the one waited for ("should be at least the wait submission index", 1717 and 1724).
+`lost::wait` waits in slices. If a slice ends before the submission is done, and another thread's poll then empties the
+queue, the first thread holds an old number and the assertion fails. `lost::wait` takes that panic for a lost device.
+This round changed neither. A render whose threads share the device could meet it on a busy card. Not mended here.
+
 ## Places that chose a number (spent)
 
 Dragonfly 2720,3514; 1670,1956; 2826,3564; 2824,3484; 2726,3584; 2722,2874; 1706,2590; 2690,2874; 2814,3428; 2392,4741;
