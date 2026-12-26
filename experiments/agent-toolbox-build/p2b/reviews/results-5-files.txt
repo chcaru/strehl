@@ -1,0 +1,154 @@
+C:\strehl-scratch\impl\wt\tb-review-p2b\scripts\bench\place.py:95: ComplexWarning: Casting complex values to real discards the imaginary part
+  out = np.asarray(self.f(given, **self.handles), np.float32)
+
+library_layout: A photograph lies in a library as result.tiff, with its linear master beside it. Does part d take it?
+  an array: line [1]
+      it says: measured: the 284 pixels of pure black there stay black
+  a function: Refused: S.master is run, and the history belongs to result.tiff beside it: light of the one would lie on the other. Set S.master to that render, or open it with stack(path)
+  a function after the curve: Refused: S.master is run, and the history belongs to result.tiff beside it: light of the one would lie on the other. Set S.master to that render, or open it with stack(path)
+  the file (2, [('array', ['toned'], [])])
+
+word_taken_back: A person takes the word back; the agent runs a layer again. The page: 'all of it stands at the end, or none of it'.
+  laid: line [1]
+      it says: measured: the 284 pixels of pure black there stay black
+  the file (2, [('function', ['toned'], [])])
+  again, the word taken back: Refused: No person has said that layers may be laid in this library: strehl-keeps.json in <scratch>\f5e\word_taken_back\library says 1. A Strehl that does not know them, as an older one that is installed, would write over the layer or export without it, and say nothing, and no program can find out whether one is used h
+  the file (1, []) | on: [0, 2]
+
+word_two_and_a_debt: The word says 2 (a build of round four knew no more) and the pass owes something since: the run again needs 3.
+  a mix without debts: line [1]
+      it says: passes: made crossed lies on two lights: moved by +3.3, -2.6 px at the middle, turned by +0.120 degrees, -0.004 % larger; 67 places agree within 0.01 px | measured: the 284 pixels of pure black there stay black
+  again: Refused: No person has said that layers may be laid in this library: strehl-keeps.json in <scratch>\f5e\word_two_and_a_debt\store\made-with-settings says 2. A Strehl that does not know them, as an older one that is installed, would write over the layer or export without it, and say nothing, and no program can find out 
+  the file (2, [('mix', ['mixed'], [])]) | on: [0, 1, 3]
+
+the_other_photograph: S.passes[1] is 'a photograph of its own, with its own settings': its history, a step, marks_of.
+  a step on the same photograph, opened alone: line [1]
+  its history, asked as a pass: TypeError: Object of type Stack is not JSON serializable
+  a step on it as a pass: TypeError: Object of type Stack is not JSON serializable
+  undo on it as a pass: TypeError: Object of type Stack is not JSON serializable
+  marks_of it as a pass: TypeError: Object of type Stack is not JSON serializable
+
+again_follows_the_other: 'again=' mends it when the other capture's settings change, says the page.
+  the mix: line [1]
+      it says: passes: made crossed lies on two lights: moved by +3.3, -2.6 px at the middle, turned by +0.120 degrees, -0.004 % larger; 67 places agree within 0.01 px | measured: the 284 pixels of pure black there stay black
+  told: []
+  again: line [3]
+      it says: measured: the 284 pixels of pure black there stay black | step 3 stands in place of step 1
+  the mix 40373; the other now 21796; the mix run again 40373
+
+what_a_function_gives: Wrong and strange things that a function may give. What lies beside the photograph must be the same after each refusal.
+  one channel: ValueError: <lambda> got (316, 316, 3) and gave (316, 316, 1) back. It must give the shape that it got, the margin too; the margin is cut off for you. | beside it: the same
+  four channels: ValueError: <lambda> got (316, 316, 3) and gave (316, 316, 4) back. It must give the shape that it got, the margin too; the margin is cut off for you. | beside it: the same
+  larger: ValueError: <lambda> got (316, 316, 3) and gave (5000, 5000, 3) back. It must give the shape that it got, the margin too; the margin is cut off for you. | beside it: the same
+  None: ValueError: <lambda> got (316, 316, 3) and gave () back. It must give the shape that it got, the margin too; the margin is cut off for you. | beside it: the same
+  text: ValueError: could not convert string to float: 'C:/a path' | beside it: the same
+  inf: ValueError: <lambda> gave no number at x 22, y 272. Is something divided by a light of 0, or a root taken of a light below 0? | beside it: the same
+  nan at one pixel: ValueError: <lambda> gave no number at x 220, y 480. Is something divided by a light of 0, or a root taken of a light below 0? | beside it: the same
+  complex: LAID, line [2] | beside it: ['aac521a437ed8bc28aabb52f4e303832ad2be7cccddc9ce26a568253c0df2fb0', 'master.strehl-edits.json', 'master.strehl-history.jsonl']
+      developed there: (0, 0)
+  objects: LAID, line [4] | beside it: ['22926b9a73679ebe82a2ac89795fb0236dd7061ffc2faa78a7db79205f347e41', 'master.strehl-edits.json', 'master.strehl-history.jsonl']
+      developed there: (6286, 51587)
+  text of numbers: LAID, line [6] | beside it: ['master.strehl-edits.json', 'master.strehl-history.jsonl']
+      developed there: (6286, 51587)
+  changes p and gives nan: ValueError: changes gave no number at x 22, y 272. Is something divided by a light of 0, or a root taken of a light below 0? | beside it: the same
+  sys.exit: SystemExit: 3 | beside it: the same
+  mask of nan: ValueError: inside= goes from 0 to 1 | beside it: the same
+  a place outside: ValueError: inside= is 0 everywhere: it would change nothing. Is it the mask you meant? | beside it: the same
+  half outside: LAID, line [8] | beside it: ['b5264777a2cb7fba030bbea12b4985e46e204ceba61a34471a8dbc6150a93dd0', 'master.strehl-edits.json', 'master.strehl-history.jsonl']
+      developed there: (6286, 51587)
+  1e30: LAID, line [10] | beside it: ['86fa26617d4f69b30887b0a8685ef574ee6e26baa74ba73a15c3ae10957e9fd1', 'master.strehl-edits.json', 'master.strehl-history.jsonl']
+      developed there: (65535, 65535)
+  minus 5: LAID, line [12] | beside it: ['3ef057b2068a0149d5a7923fb2a19ba295363ca76f8eb30b0d1167002c5bcc38', 'master.strehl-edits.json', 'master.strehl-history.jsonl']
+      developed there: (0, 0)
+  float64 and bools: LAID, line [14] | beside it: ['5f43801d1e9dce47e0745496505d39130c575d63a8f9523d13511c8883090dae', 'master.strehl-edits.json', 'master.strehl-history.jsonl']
+      developed there: (0, 65535)
+  9 in the picture: LAID, line [16] | beside it: ['591f6d1da2a4c7f615fdd8f3885d77de79ecce7e9db965c5a7d1753d2506db64', 'master.strehl-edits.json', 'master.strehl-history.jsonl']
+      developed there: (65535, 65535)
+  a step from inside the function: line [19]
+      it says: measured: the 284 pixels of pure black there stay black
+  the history [(15, '', 'on'), (16, '', 'off'), (17, '', 'on'), (18, 'from inside', 'on'), (19, '', 'on')]
+
+large_handles: What the history keeps of a function: numbers of a handle and of p.once.
+  an array: [1]; the history grew by 0.00 MB
+  a list: [2]; the history grew by 4.00 MB
+  a text: [3]; the history grew by 3.00 MB
+  nan: Refused: the question is not JSON: expected value at line 1 column 635; the history grew by 0.00 MB
+  a path: [4]; the history grew by 0.00 MB
+
+unread_tools: A tool that nobody here has read, handed over straight and in five wrappings. It may not run.
+  straight: Refused: strange does not run: nobody here has read it | the code ran: no
+  a lambda: Refused: strange does not run: nobody here has read it | the code ran: no
+  partial: Refused: strange does not run: nobody here has read it | the code ran: no
+  its _f: TypeError: 'NoneType' object is not callable | the code ran: no
+  its .text by exec: TypeError: unsupported operand type(s) for |=: 'set' and 'list' | the code ran: no
+  runs set by hand: Refused: strange is a python. Read it: .text | the code ran: no
+
+marks_all_the_way: Both halves of a mix carry something: do `offer`, `develop(out=)`, a kept picture, a function over it and `compose` say it?
+  the mix, mask: line [2]
+      it says: passes: made crossed lies on two lights: moved by +3.3, -2.6 px at the middle, turned by +0.120 degrees, -0.004 % larger; 67 places agree within 0.01 px | a cover holds: 3600 pixels under heals and drawn or added layers stay as they are, for the other picture shows what they hide. covers=False lays it over them | measured: the 1216 pixels of pure black there stay black
+      3 ('mix mask', ['mixed'], ['NOT TIMED', 'the pass made crossed: X = 1: no timing of it'])
+  the mix, finer: line [4]
+      it says: a cover holds: 3600 pixels under heals and drawn or added layers stay as they are, for the other picture shows what they hide. covers=False lays it over them | fine detail comes from whichever picture shows more of it, and only where inside= is above 0 | measured: the 1216 pixels of pure black there stay black
+      3 ('mix finer', ['mixed', 'drawn'], ['NOT TIMED', 'the pass made crossed: X = 1: no timing of it'])
+  the mix, below: line [6]
+      it says: a cover holds: 3600 pixels under heals and drawn or added layers stay as they are, for the other picture shows what they hide. covers=False lays it over them | measured: the 1216 pixels of pure black there stay black
+      3 ('mix below', ['mixed', 'drawn'], ['NOT TIMED', 'the pass made crossed: X = 1: no timing of it'])
+  marks_of(S): drawn, mixed, NOT TIMED, EXPERIMENT
+  the layer own half: drawn
+  the layer mix below: mixed, drawn; owes 2
+  owed: the pass made crossed: X = 1: no timing of it
+  owed: X = 1: no timing of it
+  not in an HDR picture: mix below
+  marks_of(develop(S)): drawn, mixed, NOT TIMED, EXPERIMENT
+  the layer own half: drawn
+  the layer mix below: mixed, drawn; owes 2
+  owed: the pass made crossed: X = 1: no timing of it
+  owed: X = 1: no timing of it
+  not in an HDR picture: mix below
+  of the pass before anything: NOT TIMED
+  owed: X = 1: no timing of it
+  tiff: picture_sha256 = "864673608250fdbd26a1c7673e3465b962154631c6e23e1b2a92b395c18468fa" marks = ["EXPERIMENT", "NOT CLEARED", "NOT TIMED"] owed = ["X = 1: no timing of it", "developed with colour_limit = srgb=3f822222: NOT CLEARED, NOT TIMED: one look at a real picture with own code before the curve, by its person; timings with peak | in the file: True
+  png: picture_sha256 = "b264a2ece36acd9bd24fa555f97c612b839c8b89a8c864b5f3402244e6d874ef" marks = ["EXPERIMENT", "NOT CLEARED", "NOT TIMED"] owed = ["X = 1: no timing of it", "developed with colour_limit = srgb=3f822222: NOT CLEARED, NOT TIMED: one look at a real picture with own code before the curve, by its person; timings with peak | in the file: True
+  jpg: picture_sha256 = "a5c8a727b587137ae78766627e51ea421ad7756ad6c4b8dbd6be9eabb824c2d4" marks = ["EXPERIMENT", "NOT CLEARED", "NOT TIMED"] owed = ["X = 1: no timing of it", "developed with colour_limit = srgb=3f822222: NOT CLEARED, NOT TIMED: one look at a real picture with own code before the curve, by its person; timings with peak | in the file: True
+  p.write: ['owed = ["X = 1: no timing of it", "developed with colour_limit = srgb=3f822222: NOT CLEARED, NOT TIMED: one look at a real picture with own code before the curve, by its person; timings with peak memory (rule 51)", "the pass made crossed: X = 1: no timing of it"]', 'picture = "crop.jpg"', 'warnings = []', 'developed_from = "master.tiff"', 'developed_from_sha256 = "f052bb7e34bdf93b113f3dee2f7ee19aee8b87769e9a0b8cfe536eacf7691309"', 'layers = ["drawn", "mixed"]'] True
+  offer: offer 1: which (asked by agent r, 2026-12-26 08:42)   A: a, master made-with-settings; its person's  | <scratch>\f5e\marks_all_the_way\store\photographs\two lights\offers\0001\A-a.jpg: 600 x 900, master made-with-settings; its person's settings; layer 'own half': drawn; layer 'mix be
+      A-a.jpg.made.toml ['owed = ["X = 1: no timing of it", "developed with colour_limit = srgb=3f822222: NOT CLEARED, NOT TIMED: one look at a real picture with own code before the curve, by its person; timings with peak memory (rule 51)", "the pass made crossed: X = 1: no timing of it"]', 'picture = "A-a.jpg"', 'warnings = []', 'developed_from = "master.tiff"', 'developed_from_sha256 = "f052bb7e34bdf93b113f3dee2f7ee19aee8b87769e9a0b8cfe536eacf7691309"', 'layers = ["drawn", "mixed"]']
+      B-b.jpg.made.toml ['owed = ["X = 1: no timing of it", "developed with colour_limit = srgb=3f822222: NOT CLEARED, NOT TIMED: one look at a real picture with own code before the curve, by its person; timings with peak memory (rule 51)"]', 'picture = "B-b.jpg"', 'warnings = []', 'developed_from = "master.tiff"', 'developed_from_sha256 = "f052bb7e34bdf93b113f3dee2f7ee19aee8b87769e9a0b8cfe536eacf7691309"']
+  a function over it: line [7]
+      ('over', ['toned', 'drawn', 'mixed'], ['NOT TIMED', 'the pass made crossed: X = 1: no timing of it'])
+
+hidden_light: Light of another capture that a function brings by roads that nobody follows.
+  the array of it, marks given: (['toned'], [])
+  an object that holds it: (['toned'], [])
+  a namespace: Refused: by_attribute reaches further than its margin of 128 px, so what it gives would hang on how much it is shown at 
+  a module: (['toned'], [])
+  stack() inside it: (['toned'], [])
+  passes of S: (['toned', 'mixed'], ['NOT TIMED', 'the pass made crossed: X = 1: no timing of it'])
+
+pages_as_they_stand: The examples of the five pages of the history, word for word, each on a new made photograph.
+  undo: goes through
+  keep: AttributeError: 'Stack' object has no attribute 'history'
+  marks_of: goes through
+  layer: goes through
+
+again_and_a_person_who_said_no: A person switched a layer off. The agent runs another one again, and it gives the very same pixels: is the picture without any, and is it said?
+  half: line [1]
+      it says: measured: the 284 pixels of pure black there stay black
+  the person switches it off: [2]
+  a third: line [3]
+      it says: measured: the 284 pixels of pure black there stay black
+  the second run again as the first: line [5]
+      it says: measured: the 284 pixels of pure black there stay black | step 5 stands in place of step 3
+  the file (2, [('third', ['toned'], [])]) | [(0, '', 'on'), (1, 'half', 'off'), (2, '', 'on'), (3, 'third', 'off'), (4, '', 'on'), (5, 'third', 'on')]
+
+again_under_a_hold: A person holds the place after the layer was laid. The agent runs it again.
+  laid: line [1]
+      it says: measured: the 284 pixels of pure black there stay black
+  the person holds it: [2]
+  again: Refused: Step 1 is held by the person (line 2): no agent takes it back or writes over it
+  the file (2, [('half', ['toned'], [])])
+  another, then its place is limited: line [4]
+  the limit: [5]
+  again: line [7]
+      it says: step 7 stands in place of step 4
+  the file (2, [('half', ['toned'], []), ('x', ['drawn'], [])])

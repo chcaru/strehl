@@ -1,0 +1,53 @@
+--- a/scripts/bench/overlay.py
++++ b/scripts/bench/overlay.py
+@@ -128,6 +128,9 @@
+     edits = pathlib.Path(_edits(S))
+     stem = edits.name.removesuffix('.strehl-edits.json')
+     beside = [p for p in (edits.with_name(stem + e) for e in ('.tiff', '.tif')) if p.is_file()]
++    linear = edits.with_name('master.tiff')         # Develop opens this one for whichever photograph lies beside it
++    if beside and linear.is_file():
++        beside = [linear]
+     if beside and all(ph.fingerprint(p) != ph.fingerprint(S.master) for p in beside):
+         raise Refused(f'S.master is {ph.label(S.master, S)}, and the history belongs to {beside[0].name} beside it: light of the one '
+                       f'would lie on the other. Set S.master to that render, or open it with stack(path)')
+--- a/scripts/bench/photograph.py
++++ b/scripts/bench/photograph.py
+@@ -212,7 +212,7 @@
+     S = Stack(S.name, S.entry, author)
+     S._passes = each
+     for other in each[1:]:
+-        other._on = S
++        other._under = S
+     return S
+ 
+ 
+@@ -252,7 +252,7 @@
+     `lying`, width and height of the master's file as it lies; `description`, what Strehl wrote in that file."""
+ 
+     _called = 'photograph'                             # help(S) calls it so
+-    _passes = _on = None
++    _passes = _under = None
+ 
+     def __init__(self, name, entry, author=None):
+         self.name, self.entry = name, entry
+@@ -314,9 +314,9 @@
+     def master(self, name):
+         path = self._find(name)
+         self.remember(master=str(path))
+-        passes, on = self._passes, self._on
++        passes, on = self._passes, self._under
+         self.__init__(self.name, self.entry, self.author)
+-        self._passes, self._on = passes, on
++        self._passes, self._under = passes, on
+ 
+     @property
+     def passes(self):
+@@ -328,7 +328,7 @@
+     def fit(self):
+         """How another pass lies on the first, measured at its first use; None for a photograph that is laid on nothing."""
+         from .passes import fit
+-        return fit(self._on, self) if self._on is not None else None
++        return fit(self._under, self) if self._under is not None else None
+ 
+     @property
+     def light(self):

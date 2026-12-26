@@ -1,0 +1,203 @@
+What the probes of the second read of round 5 printed. The folder of the reviewer is written as <scratch>.
+
+small_box_of_a_large_picture: Over 8 million pixels only the place is made. Here that border is put at 100,000. A picture from code that says its rule while it runs.
+  small photograph, says it on itself: line [1]
+      it says: measured: the 251 pixels of pure black there stay black
+   the file (3, [('says it on itself', ['toned', 'not declared'], ['NOT TIMED', 'NOT CLEARED', 'a merge by a rule, bounds c0ffee'])]) | marks_of ['toned', 'not declared', 'NOT TIMED', 'NOT CLEARED']
+  small photograph, says it on itself, straight as a function: line [3]
+      it says: measured: the 251 pixels of pure black there stay black
+   the file (3, [('says it on itself', ['toned'], ['NOT TIMED', 'NOT CLEARED', 'a merge by a rule, bounds c0ffee'])])
+  small photograph, says it while it runs: line [5]
+      it says: measured: the 251 pixels of pure black there stay black
+   the file (3, [('says it while it runs', ['toned', 'not declared'], ['NOT TIMED', 'NOT CLEARED', 'a merge by a rule, bounds c0ffee'])]) | marks_of ['toned', 'not declared', 'NOT TIMED', 'NOT CLEARED']
+  small photograph, says it while it runs, straight as a function: line [7]
+      it says: measured: the 251 pixels of pure black there stay black
+   the file (3, [('says it while it runs', ['toned'], ['NOT TIMED', 'NOT CLEARED', 'a merge by a rule, bounds c0ffee'])])
+  as a large one, says it on itself: line [1]
+      it says: measured: the 251 pixels of pure black there stay black
+   the file (3, [('says it on itself', ['toned', 'not declared'], ['NOT TIMED', 'NOT CLEARED', 'a merge by a rule, bounds c0ffee'])]) | marks_of ['toned', 'not declared', 'NOT TIMED', 'NOT CLEARED']
+  as a large one, says it on itself, straight as a function: line [3]
+      it says: measured: the 251 pixels of pure black there stay black
+   the file (3, [('says it on itself', ['toned'], ['NOT TIMED', 'NOT CLEARED', 'a merge by a rule, bounds c0ffee'])])
+  as a large one, says it while it runs: line [5]
+      it says: measured: the 251 pixels of pure black there stay black
+   the file (2, [('says it while it runs', ['toned', 'not declared'], [])]) | marks_of ['toned', 'not declared']
+  as a large one, says it while it runs, straight as a function: line [7]
+      it says: measured: the 251 pixels of pure black there stay black
+   the file (3, [('says it while it runs', ['toned'], ['NOT TIMED', 'NOT CLEARED', 'a merge by a rule, bounds c0ffee'])])
+
+a_function_reads_a_debt: A function that takes its light from a picture: one of a merge by a rule, and one with an owing layer in it.
+  of a picture made by a rule: Refused: "a merge by a rule, bounds c0ffee" is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared
+  the file (1, []) | marks_of []
+  its export says []
+  of a picture with an owing layer in it: line [3]
+      it says: measured: the 284 pixels of pure black there stay black
+  the file (2, [('reads a debt', ['toned', 'drawn'], [])]) | marks_of ['toned', 'drawn']
+  the same picture laid straight: line [5]
+      it says: measured: the 284 pixels of pure black there stay black
+  the file (3, [('laid', ['toned', 'drawn'], ['NOT TIMED', 'NOT CLEARED', 'a merge by a rule, bounds c0ffee'])]) | marks_of ['toned', 'drawn', 'NOT TIMED', 'NOT CLEARED']
+
+kept_and_offered: Code over a layer with a debt, kept, opened by another session: every file that comes of it.
+  an owing layer: line [1]
+      it says: measured: the 284 pixels of pure black there stay black
+  after: Kept ['drawn', 'not declared', 'NOT TIMED', 'NOT CLEARED']
+    after.tiff []: ['drawn', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+    after.jpg ['size']: ['drawn', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+    after.png ['frame']: ['drawn', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+  before: Kept ['drawn', 'not declared', 'NOT TIMED', 'NOT CLEARED']
+    before.tiff []: ['drawn', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+    before.jpg ['size']: ['drawn', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+    before.png ['frame']: ['drawn', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+  by a rule: Kept ['drawn', 'not declared', 'a merge by a rule, bounds c0ffee', 'not timed', 'not cleared', 'NOT TIMED', 'NOT CLEARED']
+    by a rule.tiff []: ['drawn', 'a merge by a rule, bounds c0ffee', 'not timed', 'not cleared', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+    by a rule.jpg ['size']: ['drawn', 'a merge by a rule, bounds c0ffee', 'not timed', 'not cleared', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+    by a rule.png ['frame']: ['drawn', 'a merge by a rule, bounds c0ffee', 'not timed', 'not cleared', 'NOT TIMED', 'NOT CLEARED'] | owed 1
+    offer, blind False, turned frame: A-plain.jpg: ['NOT CLEARED', 'NOT TIMED', 'drawn']
+    offer, blind False, turned frame: B-after.jpg: ['NOT CLEARED', 'NOT TIMED', 'drawn']
+    offer, blind False, turned frame: C-before.jpg: ['NOT CLEARED', 'NOT TIMED', 'drawn']
+    offer, blind False, turned frame: D-by-a-rule.jpg: ['NOT CLEARED', 'NOT TIMED', 'a merge by a rule, bounds c0ffee', 'drawn', 'not cleared', 'not timed']
+    offer, blind True, turned frame: A.jpg: ['NOT CLEARED', 'NOT TIMED', 'drawn']
+    offer, blind True, turned frame: B.jpg: ['NOT CLEARED', 'NOT TIMED', 'drawn']
+    offer, blind True, turned frame: C.jpg: ['NOT CLEARED', 'NOT TIMED', 'drawn']
+    offer, blind True, turned frame: D.jpg: ['NOT CLEARED', 'NOT TIMED', 'a merge by a rule, bounds c0ffee', 'drawn', 'not cleared', 'not timed']
+  the page names not timed: True
+
+again_and_the_word_goes_between: The word is taken back after the library was asked, before the old layer goes off; then between two of them.
+  word gone before undo 1: p2b\f6b\again_between_1\library says 1. A Strehl that does not know them, as an older one that is installed, would write over the layer or export without it, and say nothing, and no program can find out whether one is used here. Ask the person. In a window with STREHL_EDIT_HISTORY=on, on this library: Develop, Versions, Allow layers. Nothing was changed) step 1 is off now, in every picture and export: undo(S, step=3) brings it back. (No person has said that layers may be laid in this library: strehl-keeps.json in <scratch>\f6b\again_between_1\library says 1. A Strehl that does not know them, as an older one that is installed, would write over the layer or export without it, and say nothing, and no program can find out whether one is used here. Ask the person. In a window with STREHL_EDIT_HISTORY=on, on this library: Develop, Versions, Allow layers. Nothing was changed)
+  the file (1, []) | on [0, 3, 4]
+  the word given again, the undos undone: (2, [('below', ['toned'], []), ('above', ['toned'], [])]) | on [0, 1, 2, 5, 6]
+  word gone before undo 2: p2b\f6b\again_between_2\library says 1. A Strehl that does not know them, as an older one that is installed, would write over the layer or export without it, and say nothing, and no program can find out whether one is used here. Ask the person. In a window with STREHL_EDIT_HISTORY=on, on this library: Develop, Versions, Allow layers. Nothing was changed) step 1 is off now, in every picture and export: undo(S, step=3) brings it back. (No person has said that layers may be laid in this library: strehl-keeps.json in <scratch>\f6b\again_between_2\library says 1. A Strehl that does not know them, as an older one that is installed, would write over the layer or export without it, and say nothing, and no program can find out whether one is used here. Ask the person. In a window with STREHL_EDIT_HISTORY=on, on this library: Develop, Versions, Allow layers. Nothing was changed)
+  the file (1, []) | on [0, 3, 4]
+  the word given again, the undos undone: (2, [('below', ['toned'], []), ('above', ['toned'], [])]) | on [0, 1, 2, 5, 6]
+
+small_box_seen_before: The same small box of a large picture, whose place an earlier session has made: its code does not run now.
+  after its place was read, the picture says []
+  laid: line [1]
+      it says: measured: the 251 pixels of pure black there stay black
+  the file (2, [('seen before', ['toned', 'not declared'], [])])
+  its export says ['toned', 'not declared'] []
+
+the_masters_own_debt: The photograph's own render owes a check. Code before and after the curve, kept, exported.
+  the plain picture ['NOT TIMED']
+  no code: the picture ['NOT TIMED'], its file ['NOT CLEARED', 'NOT TIMED'] []
+  before: the picture ['not declared', 'NOT TIMED'], its file ['NOT CLEARED', 'NOT TIMED'] []
+  before, kept: ['not declared', 'NOT TIMED'], its file ['NOT CLEARED', 'NOT TIMED'] []
+  after: the picture ['not declared', 'NOT TIMED'], its file [] ['what was done to its light: no record lies beside it']
+  after, kept: ['not declared', 'NOT TIMED'], its file [] ['what was done to its light: no record lies beside it']
+
+again_and_a_second_writer: Another agent writes between the question and the undo, or between the undo and the new layer.
+  takes the same layer off, before the undo
+      Refused: step 1 is off already | the other: Line 2, by agent r. It took back step 1. undo(S, step=2) brings that back.
+      the file (1, []) | on [0, 2]
+  takes the same layer off, after the undo
+      Line 3, by agent r. | the other: Refused: step 1 is off already | measured: the 284 pixels of pure black there stay black | step 3 stands in place of step 1
+      the file (2, [('mine', ['toned'], [])]) | on [0, 2, 3]
+  lays one over it, before the undo
+      Line 4, by agent r. | the other: laid Line 2, by agent r. | measured: the 284 pixels of pure black there stay black | step 4 stands in place of step 1 | the layer of step 2 still shows what was there before step 1 changed: it is pixels, and nothing runs again by itself. layer(S, again=2) runs it over what stands now
+      the file (2, [('theirs', ['drawn', 'toned'], []), ('mine', ['toned', 'drawn'], [])]) | on [0, 2, 3, 4]
+  lays one over it, after the undo
+      Line 4, by agent r. | the other: laid Line 3, by agent r. | measured: the 284 pixels of pure black there stay black | step 4 stands in place of step 1
+      the file (2, [('theirs', ['drawn'], []), ('mine', ['toned', 'drawn'], [])]) | on [0, 2, 3, 4]
+  moves a slider, before the undo
+      Line 4, by agent r. | the other: Line 2, by agent r. | measured: the 284 pixels of pure black there stay black | step 4 stands in place of step 1
+      the file (2, [('mine', ['toned'], [])]) | on [0, 2, 3, 4]
+  moves a slider, after the undo
+      Line 4, by agent r. | the other: Line 3, by agent r. | measured: the 284 pixels of pure black there stay black | step 4 stands in place of step 1
+      the file (2, [('mine', ['toned'], [])]) | on [0, 2, 3, 4]
+  a person holds it, before the undo
+      Refused: Step 1 is held by the person (line 2): no agent takes it back or writes over it | the person: holds
+      the file (2, [('mine', ['toned'], [])]) | on [0, 1, 2]
+  a person holds it, after the undo
+      Line 3, by agent r. | the person: 1 is not a step that is on | measured: the 284 pixels of pure black there stay black | step 3 stands in place of step 1
+      the file (2, [('mine', ['toned'], [])]) | on [0, 2, 3]
+
+again_with_an_older_program: BENCH_HISTORY of a build that has no question `may lay`.
+  again: Refused: <scratch>\prog5\strehl-history.exe is older than this bench: it does not know may lay. Build one from this source, cargo build --locked --release -p strehl-edit --bin strehl-history, which puts it in target/release (it needs NASM, and in a sparse checkout first git sparse-checkout add third-party experiments/n
+  the file (2, [('mine', ['toned'], [])]) | on [0, 1]
+
+again_is_stopped_by_hand: Ctrl-C just after the undo was written, before its number was taken down.
+  again: KeyboardInterrupt: by hand
+  the file (1, []) | on [0, 2]
+
+history_with_the_setting_off: S.history() where nothing is kept.
+  S.history(): No history yet: nobody has made a step here.
+  new beside it: []
+
+what_objects_hold: R6: objects that hold much, a module, the whole photograph, slots, a class's own attribute.
+  slots: line [1]
+      it says: measured: the 284 pixels of pure black there stay black
+      (['toned'], []) 
+  on the class: line [3]
+      it says: measured: the 284 pixels of pure black there stay black
+      (['toned'], []) 
+  four deep: line [5]
+      it says: measured: the 284 pixels of pure black there stay black
+      (['toned'], []) 
+  a ring: line [7]
+      it says: measured: the 284 pixels of pure black there stay black
+      (['toned', 'mixed'], ['NOT TIMED', 'the pass made crossed: X = 1: no timing of it']) 
+  large, holds nothing of the kind: line [9]
+      it says: measured: the 284 pixels of pure black there stay black
+      (['toned'], [])
+
+functions_inside: Two functions that differ only inside an inner one, or in what it takes from around it, are two.
+  a constant inside: True | a value from around: True | the same twice: True
+
+## review/desk.py off, the author's build of the head
+
+--- off: The same work in the build that is replaced and in this one with the setting off.
+  replaced: files: {'result.strehl-edits.json': '43e4329949b95ec8'}
+  replaced: exports: {'made.png': 'f7aa0426b653b9db', 'made.tiff': '71b63a7df0e7ec60'}
+  replaced: refused: ['undo']
+  a foreign history file beside it is byte for byte as it was: True
+  this: files: {'result.strehl-edits.json': '43e4329949b95ec8'}
+  this: exports: {'made.png': 'f7aa0426b653b9db', 'made.tiff': '71b63a7df0e7ec60'}
+  this: refused: ['undo']
+  the same settings after each of the: 20 commands: True
+  the same files, byte for byte: True
+  the same exports, byte for byte: True
+  the same names in the snapshot: True
+
+## round-4-desk.py a, the same
+
+a. The setting off, and before part b
+  refused in the build before: [('place_plate', True), ('switch_step', True)]
+  versions: 1
+  before: 24 commands the same: True
+  before: 7 files, 0 differ: []
+  before: a word of what is kept: []
+  this: 24 commands the same: True
+  this: 7 files, 0 differ: []
+  this: a word of what is kept: []
+  one slider 0.5 off: 24 commands the same: False
+  one slider 0.5 off: 7 files, 5 differ: ['run/made-avif.avif', 'run/made-jpeg.jpg', 'run/made-png.png', 'run/made-tiff.tiff', 'run/result.strehl-edits.json']
+  one slider 0.5 off: a word of what is kept: []
+  the setting on: 23 commands the same: False
+  the setting on: 2 files, 5 differ: ['run/made-avif.avif', 'run/made-jpeg.jpg', 'run/made-png.png', 'run/made-tiff.tiff', 'run/result.strehl-edits.json']
+  the setting on: a word of what is kept: []
+
+same_photograph_again: A picture of the SAME photograph with another slider, laid over it, and run again after the photograph was made lighter.
+  laid, strength 1.0: line [1]
+      it says: measured: the 284 pixels of pure black there stay black
+  level 18029
+  again: line [4]
+      it says: measured: the 284 pixels of pure black there stay black | step 4 stands in place of step 1
+  level 18029 (2, [('harder', ['toned'], [])])
+  once more, nothing changed: line [6]
+      it says: measured: the 284 pixels of pure black there stay black | step 6 stands in place of step 4
+  level 18029 (2, [('harder', ['toned'], [])])
+  taken off and laid afresh: line [8]
+      it says: measured: the 284 pixels of pure black there stay black
+  level 25623 (2, [('harder', ['toned'], [])])
+  laid, strength 0.5: line [1]
+      it says: measured: the 284 pixels of pure black there stay black
+  level 18034
+  again: line [4]
+      it says: measured: the 284 pixels of pure black there stay black | step 4 stands in place of step 1
+  level 23725 (2, [('harder', ['toned'], [])])
+  once more, nothing changed: line [6]
+      it says: measured: the 284 pixels of pure black there stay black | step 6 stands in place of step 4
+  level 24674 (2, [('harder', ['toned'], [])])
+  taken off and laid afresh: line [8]
+      it says: measured: the 284 pixels of pure black there stay black
+  level 25623 (2, [('harder', ['toned'], [])])
