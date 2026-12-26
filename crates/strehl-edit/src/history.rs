@@ -294,8 +294,10 @@ const ACTS: [&str; 11] = [
 /// check, and by no general one. Another spelling is another kind.
 /// Signs the layers that the settings had when their history began.
 const BEGUN_WITH: &str = "begun with";
-/// Said where a history begins on settings whose layers cannot be had.
-const LEFT_OUT: &str = "the settings had layers whose pixels are not here, so they were left out: ";
+/// Said where a history begins on settings whose layers cannot be had; and what it
+/// begins with, also where an earlier build said it.
+const LEFT_OUT: &str = "the settings had layers that were left out: ";
+const LEFT_OUT_BEGINS: &str = "the settings had layers ";
 const OWN_DOOR: [&str; 2] = [MERGE, LAYER];
 
 impl Line {

@@ -468,3 +468,21 @@ fn a_photograph_without_a_settings_file_gets_one() {
     assert!(why.to_string().contains("files of their own"), "{why}");
     assert!(!photo.edits().exists() && history.last() == 0);
 }
+
+/// The third review's N6: a settings file with a layer whose word is none. It is not
+/// laid, and that is said at every look, as for one whose pixels are gone.
+#[test]
+fn a_layer_of_the_settings_whose_word_is_not_known_is_named() {
+    for word in ["captured", "nice"] {
+        let Laid { photo, history } = laid();
+        let mut now = history.settings(0).unwrap();
+        now.layers[0].marks = vec![word.into()];
+        std::fs::remove_file(history_path(&photo.edits())).unwrap();
+        let begun = photo.begin(&now);
+        assert!(of(&begun).is_empty() && begun.begun_with().is_empty());
+        for _ in 0..2 {
+            let said = photo.open().noticed().join("; ");
+            assert!(said.contains("a light") && said.contains(word), "{said}");
+        }
+    }
+}

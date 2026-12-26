@@ -83,7 +83,8 @@ impl Line {
 }
 
 /// Of the layers of settings that no history stands beside: those whose file is
-/// here, each with its name, and the names of the others.
+/// here and whose words are known, each with its name; and the others, each with what
+/// is wrong.
 pub(super) fn that_can_be_had(
     edits: &Path,
     layers: Vec<Layer>,
@@ -93,7 +94,12 @@ pub(super) fn that_can_be_had(
     let (mut here, mut gone) = (Vec::new(), Vec::new());
     for layer in layers {
         let pixels = read_layer(&folder, &layer.sha256);
-        if pixels.is_ok_and(|p| Some(p.size) == size && p.curve == layer.curve) {
+        if let Some(word) = layer.marks.iter().find(|m| !is_a_word(m)) {
+            gone.push(format!(
+                "{} (\u{201c}{word}\u{201d} is no mark of a layer)",
+                layer.called()
+            ));
+        } else if pixels.is_ok_and(|p| Some(p.size) == size && p.curve == layer.curve) {
             let new = NewLayer {
                 file: folder.join(&layer.sha256),
                 strength: layer.strength,
@@ -102,7 +108,10 @@ pub(super) fn that_can_be_had(
             };
             here.push((new, layer.name));
         } else {
-            gone.push(layer.called());
+            gone.push(format!(
+                "{} (its pixels are not here, or not this photograph's)",
+                layer.called()
+            ));
         }
     }
     (here, gone)
@@ -375,7 +384,10 @@ impl History {
         }
         self.no_layers = other.into_iter().collect();
         let first = self.lines.first().filter(|l| l.n == 0);
-        if let Some(why) = first.map(|l| &l.why).filter(|w| w.starts_with(LEFT_OUT)) {
+        if let Some(why) = first
+            .map(|l| &l.why)
+            .filter(|w| w.starts_with(LEFT_OUT_BEGINS))
+        {
             self.noticed.push(why.clone());
         }
     }
