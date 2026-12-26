@@ -115,13 +115,23 @@ PHRASES = (
         'let a judge choose without knowing': 'blind',
         'what will this merge look like after the restoration': 'finish',
         'try a switch of the glint layer at one place': 'finish'},
-     ('water the plants', 'how old is the moon')))
+     ('water the plants', 'how old is the moon')),
+    ("the gaps lane's, for the calls that agents had written by hand", {
+        'fold only planes 90 to 115': 'fold', 'do the far away planes spoil it': 'fold',
+        'where did the hairs go in the merge': 'drawing lost', 'a map of the detail that the merge lost': 'drawing',
+        'how much of the picture did the merge lose': 'drawing',
+        'what does my cure cost elsewhere': 'price', 'what got worse with the new merge': 'price',
+        'is the black ground still black': 'price', 'did I dim the glints': 'price',
+        'a picture for his phone with before and after': 'sheet', 'several places in one picture with titles': 'sheet',
+        'single shot, today and the cure side by side': 'sheet'},
+     ('is there milk in the fridge', 'how tall is the Eiffel tower')))
 
 
 HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
-    ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'))]
+    ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
+    ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'))]
 
 
 def said(what, **more):

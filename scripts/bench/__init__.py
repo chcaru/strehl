@@ -30,9 +30,9 @@ from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
-__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'peek', 'ask', 'offer', 'asks',
+__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks',
            'window', 'refused', 'why',
-           'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
+           'written_by', 'along', 'lost', 'by_size', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
            'shelf', 'use', 'put', 'help', 'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
@@ -560,7 +560,7 @@ class Folded:
     none had any), and `sure[k]`, its share of the weight. `w.sizes[k]` is size k in pixels. After
     on='both', `equal` says whether card and processor gave the same bits. `same_build` is False
     where another build filled the window: for a look only. `about` has the rest, `said` the
-    program's own lines, `warnings` what it warned of.
+    program's own lines, `warnings` what it warned of. `numbers` lists the planes of the stack that were merged.
 
     What the merge's last step, the clamp, did: `written_by`, `moved` and `clamped_to`. A value under
     every plane or over every plane is no fault by itself, and who wrote it proves none: in 800 x 800
@@ -570,6 +570,14 @@ class Folded:
     WRITERS = ('the weights', 'the average of all', 'the lower clamp', 'the upper clamp')
     _plain = _writers = _to = None
     _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
+    numbers = _of = None
+
+    def __repr__(self):
+        h, w = self.light.shape[:2]
+        some = (f'planes {_spans(self.numbers)} alone, {len(self.numbers)} of the {self._of} that the window holds'
+                if len(self.numbers) < self._of else f'all {self._of} planes')
+        return (f'A merge of {some}: {w} x {h} pixels, before the glint layer, the restoration and the tone.'
+                + ('' if self.same_build else ' For a look only: another build filled the window.'))
 
     def _open(self):
         """The same fold without its clamp. The first asking folds; then it is kept."""
@@ -611,7 +619,7 @@ class Folded:
 
 
 @call
-def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=None):
+def fold(w, recipe=None, *, planes=None, without=None, on='card', filled_by=None, leave_out=None):
     """Merges an opened place again: other switches, or one part of the merge left out.
 
     When: The shots hold it and the picture does not. Which part of the merge spoiled it, and what mends it?
@@ -620,12 +628,15 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
     Asked as: merge again, another merge, try a switch, what if, which part of the merge did it, clamp, haze,
         veil, grey film, milky glow, dirty collar round a dark pit, bright edge, gate, flat fill, leave out,
         cause, test a setting, grain back, stack again, which plane won, winner, only some planes, only these
-        frames, front half of the frames, two wings overlap, only the front one, soft, placement or merge
+        frames, front half of the frames, a range of planes, leave out the far planes, near planes only, do the planes
+        far away spoil it, two wings overlap, only the front one, soft, placement or merge
     Arguments:
         w (a window): what `window` gave.
         recipe (engine switches, {name: value}): the whole list. One that is not named stands at the engine's
             default. Without a recipe, the list the window was filled under, `w.recipe`; to add one to that,
             `w.recipe | {name: value}`.
+        planes (numbers of planes, as w.numbers has them): merges these alone, as range(90, 116) for 90 to 115.
+            Without it, all.
         without (the name of a part): left out of this merge. 'clamp': no place may end darker than its
             darkest plane or brighter than its brightest. 'gate': where nothing is sharp, all planes are
             averaged. 'haze': blurred light of other planes veils no dark skin (if the recipe has it on).
@@ -643,15 +654,24 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         a = fold(w)                                      # the merge as it was
         b = fold(w, without='clamp')                     # and without its last clamp
         c = fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})    # the haze switch on
-        print(abs(b.light - a.light).max(), abs(c.light - a.light).max())       # how much each did, sensor steps
-        numpy.hstack([a.light, b.light, c.light])
+        k = m.sharp['pit']                               # the plane that is sharp there
+        d = fold(w, planes=range(k - 2, k + 3))          # and that one with two to each side, no others
+        print(d)
+        print([abs(v.light - a.light).max() for v in (b, c, d)])       # how much each did, sensor steps
+        numpy.hstack([a.light, b.light, c.light, d.light])
     Gives: a merge: .light, .chosen[s], and from the processor .winner[s] and .sure[s], for each size of detail
         w.sizes[s]. help(a) says what each is. It is the merge itself, before the glint layer, the
         restoration and the tone, so compare merges with each other, not with a finished picture;
         finish(w, recipe) carries one on to the picture.
         What its last clamp did: .written_by, .moved and .clamped_to, see help('written_by').
+        .numbers lists the planes that were merged, and print(a) names them. With planes= it is the engine's own fold of
+        a copy of the window that holds these planes alone. Does the merge lose what the shots hold? Fold the planes
+        round the sharp one: if the drawing is back, planes far away spoiled it; drawing(w, a) counts it. Each plane
+        keeps its place, its noise and the limits of the noise gate as the whole stack measured them, so this is no
+        render of a stack that was shot with fewer planes.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
-    Costs: seconds, on the graphics card or on many cores. Nothing is kept.
+    Costs: seconds, on the graphics card or on many cores. Nothing is kept. With planes= the copy lies in w.store while
+        it is folded: 26 planes of a wide window took 2 GB there.
         For a real stack it takes some 3.4 GB of memory.
         It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
@@ -667,16 +687,16 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         rule, weights, sum: replay(w, vote=...) merges in numpy with a function of yours, and refuses where it is not
             the engine's merge.
         inside, mask: replay(w, inside=mask), or fold twice and mix the two .light arrays with your mask.
-        planes: only some planes, only these frames: find them in w.planes and w.numbers, and merge those in
-            numpy: numpy.mean([w.planes[k] for k in range(3, 7)], 0) is the plainest.
         placebo, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
-    Near: window, finish, replay, by_size, why, develop
+    Near: window, drawing, finish, replay, by_size, why, develop
     """
+    chosen = _chosen_planes(w, planes)
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
-        cmd = [_program(w.program), 'window', w.folder, '--on', on, '--out', out / 'fold']
+        folder = w.folder if planes is None else _copy_of(w, chosen, out / 'planes')
+        cmd = [_program(w.program), 'window', folder, '--on', on, '--out', out / 'fold']
         cmd += ['--as-filled'] if recipe is None else []
         for name, value in (recipe or {}).items():
             cmd += ['--set', f'{name}={value}']
@@ -691,14 +711,60 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
                 w._forget()
             raise RuntimeError(_which(str(why))) from None
         a = _folded(w, out / 'fold', on, said)
-        a._planes, a._numbers = w.planes, w.numbers
+        kept = w.planes
+        a._planes = kept if planes is None else _Lazy(len(chosen), lambda k: kept[chosen[k]], w)
+        a._numbers = a.numbers = [w.numbers[k] for k in chosen]
+        a._of = len(w.numbers)
         a._hull = (w.recipe if recipe is None else recipe).get('STREHL_HULL', 'input-range').strip()
         if not without and not leave_out:
-            a._plain = lambda: fold(w, recipe, without='clamp', on='processor' if on == 'processor' else 'card',
+            a._plain = lambda: fold(w, recipe, planes=planes, without='clamp', on='processor' if on == 'processor' else 'card',
                                     filled_by=filled_by)
         return a
     finally:
         shutil.rmtree(out, ignore_errors=True)
+
+
+def _chosen_planes(w, planes):
+    """Which of the window's planes these numbers of the stack are, in the window's order; all without any."""
+    if planes is None:
+        return list(range(len(w.numbers)))
+    asked = {planes} if isinstance(planes, (int, np.integer)) else set(planes)
+    lacks = sorted(asked - set(w.numbers), key=str)
+    if lacks or not asked:
+        raise ValueError((f'planes=: {", ".join(map(str, lacks[:5]))}{" and more" if len(lacks) > 5 else ""} not in this '
+                          'window.' if lacks else 'planes= names none.')
+                         + f' It holds {_spans(w.numbers)}, by the numbers of the stack: range(90, 116) is 90 to 115')
+    return [k for k, n in enumerate(w.numbers) if n in asked]
+
+
+def _spans(numbers):
+    """Numbers in words: 3 to 7, 9."""
+    runs = []
+    for n in numbers:
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    return ', '.join(f'{a} to {b}' if b > a else str(a) for a, b in runs)
+
+
+def _copy_of(w, chosen, to):
+    """A window on disk that holds only these planes of `w`, byte for byte, for the engine to fold. `w` is only read."""
+    to.mkdir()
+    about = json.loads((w.folder / 'window.json').read_bytes())
+    n, at = about['rect'][2] * about['rect'][3], 0
+    about['frames'] = [about['frames'][k] for k in chosen]
+    with open(w.folder / 'planes.bin', 'rb') as kept, open(to / 'planes.bin', 'wb') as out:
+        for frame in about['frames']:
+            for block in frame['blocks']:
+                kept.seek(block[0])
+                block[0] = at
+                at += out.write(kept.read(_packed(n, block[1])))
+    text = json.dumps(about).encode()
+    (to / 'window.json').write_bytes(text)
+    (to / 'window.sha256').write_text(_sha(text))
+    shutil.copyfile(w.folder / 'whole.f32', to / 'whole.f32')
+    return to
 
 
 def _folded(w, d, on, said):
@@ -743,6 +809,7 @@ from .renders import renders                                                    
 from .finish import finish                                                      # noqa: E402
 from .field import field                                                        # noqa: E402
 from .develop import develop                                                    # noqa: E402
+from .sheet import sheet                                                      # noqa: E402
 from .compose import compose                                                    # noqa: E402
 from .offer import asks, offer
 from .ask import ask
@@ -750,6 +817,8 @@ from .peek import peek                                                  # noqa: 
 from .along import along                                  # noqa: E402
 from .blind import blind                                  # noqa: E402
 from .by_size import by_size                              # noqa: E402
+from .drawing import drawing                              # noqa: E402
+from .price import price                                  # noqa: E402
 from .lost import lost                                    # noqa: E402
 from .measure import foreign, noise_in, seam, texture      # noqa: E402
 from .replay import replay                                # noqa: E402

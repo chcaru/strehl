@@ -1,0 +1,233 @@
+"""sheet: titled rows of small pictures for a telephone, the same place in every column, one display for a row."""
+import pathlib
+
+import numpy as np
+
+from . import draw, faces
+from .help import call
+from .look import _curve, _shown, _side, save
+from .marks import Image, Words
+
+WIDE, GAP = 1224, 12                                # pixels: what a telephone shows without making it smaller, three across
+K = 1 / faces.PT                                    # pixels a millimetre of the writer, so that a type of 20 points is 20 pixels
+INK, DIM, TITLE = (.92, .92, .92), (.66, .66, .66), (.96, .82, .43)
+HOW = {'as it is': 0, '2 stops brighter': 2, '2 stops darker': -2}
+MERGE, SEEN = 'a merge, before the glint layer, the restoration and the tone', 'as Strehl develops it'
+
+
+class _Column:
+    """One column: its name, and for each row what stands there."""
+
+    def __init__(self, name, what, rows):
+        self.name = name
+        self.sides = list(what) if isinstance(what, (list, tuple)) else [what] * rows
+        if len(self.sides) != rows:
+            raise ValueError(f'the column {name!r} is a list of {len(self.sides)}, and there are {rows} rows: give one for each, or one for all')
+
+
+class _Bare:
+    """Light that a window's place has: a merge or a plane, cut at its own x, y."""
+
+    def __init__(self, a, w, said):
+        self.a, self.w, self.words, self.flat, self.coded, self.white, self.picture = a, w, said, False, False, 1.0, None
+
+    def crop(self, rect):
+        x, y, wide, high = rect
+        x0, y0 = self.w.where(0, 0)
+        i, j = y - y0, x - x0
+        if min(i, j) < 0 or i + high > self.a.shape[0] or j + wide > self.a.shape[1]:
+            raise ValueError(f'{wide} x {high} px at {x}, {y} are not all in the window\'s place, which begins at {x0}, {y0} and is '
+                             f'{self.a.shape[1]} x {self.a.shape[0]}: open it larger, or take a smaller size=')
+        return self.a[i:i + high, j:j + wide]
+
+
+def _of(what, w):
+    """What stands in a column, ready to be cut: (the thing, its kind, what the foot says of it)."""
+    a = what if isinstance(what, np.ndarray) else getattr(what, 'light', None) if not callable(what) else None
+    if isinstance(a, np.ndarray) and a.ndim == 3 and a.dtype.kind == 'f' and getattr(a, 'S', None) is None:
+        if w is None:
+            raise ValueError('a merge or a plane does not know its place: give the window that it is of, w=')
+        if a.shape != (*w.shape, 3):
+            raise ValueError(f'an array of {a.shape} is not the light of this window\'s place, {(*w.shape, 3)}')
+        return _Bare(a, w, None), MERGE, repr(what).split(':')[0].rstrip('.') if hasattr(what, 'chosen') else 'light of the window'
+    side = _side(what, {}, False)
+    if side.picture is None:
+        raise ValueError(f'{side.name} is no picture and no light of a window: a sheet takes what finish, develop, fold or stack gave, a kept '
+                         'name, a file, or a plane of the window w=')
+    if hasattr(what, 'edge') and hasattr(what, '_at'):
+        return side, SEEN, 'a finished place from kept shots, a preview and no whole render'
+    return side, SEEN, side.picture.said
+
+
+def _cut(thing, of, rect):
+    if isinstance(thing, _Bare):
+        return thing.crop(rect)
+    x, y, wide, high = rect
+    if hasattr(of, '_at'):                          # a finished place: outside it the photograph itself would stand there unsaid
+        X, Y, W, H = of._at
+        if x < X or y < Y or x + wide > X + W or y + high > Y + H:
+            raise ValueError(f'{wide} x {high} px at {x}, {y} reach outside what was finished, x {X} to {X + W}, y {Y} to {Y + H}')
+    W, H = thing.size()
+    if x < 0 or y < 0 or x + wide > W or y + high > H:
+        raise ValueError(f'{wide} x {high} px at {x}, {y} reach outside the picture, {W} x {H}')
+    return thing.picture.crop(rect)
+
+
+class Sheet:
+    """A sheet for a telephone. `file`: where it lies. `said`: what its foot says. `codes`: its pixels, [y, x, 3], 0 to 255.
+    `cuts`: for each title and way it was shown, {column: the pixels as they were shown, not enlarged}."""
+
+    def __init__(self, file, codes, said, cuts):
+        self.file, self.codes, self.said, self.cuts = file, codes, said, cuts
+
+    def __repr__(self):
+        h, w = self.codes.shape[:2]
+        return f'A sheet of {w} x {h} pixels: {self.file}\n' + '\n'.join('  ' + line for line in self.said)
+
+
+class _Page:
+    """Marks from the top down."""
+
+    def __init__(self, wide):
+        self.wide, self.y, self.marks = wide, 0, []
+
+    def type(self, text, size, rgb, face='narrow', x=0, wide=None, step=1.3):
+        f = faces.face(face)
+        for line in faces.folded(text, size, f, (wide or self.wide - x) / K):
+            self.y += round(size * step)
+            letters, long = faces.run(line, size, f)
+            self.marks.append(Words((x / K, (self.y - .28 * size) / K), line, letters, long, size, face, rgb, 1.0, 0.0, '', ''))
+
+    def pictures(self, row):
+        for x, codes in row:
+            self.marks.append(Image((x / K, self.y / K, codes.shape[1] / K, codes.shape[0] / K), codes.astype(np.uint16) * 257, None, 1.0, '', ''))
+        self.y += max(c.shape[0] for _, c in row)
+
+
+@call
+def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
+    """Lays titled rows of true pixels on one tall picture for a telephone, columns side by side.
+
+    When: I want to show my person on his phone, place by place, one sharp shot beside today's picture and the one with the cure.
+    Changes: writes one new .png, and refuses a name that is taken. It never asks.
+    Group: Beside the calls
+    Asked as: sheet for the phone, telephone, send him pictures, before and after, side by side for the owner, contact
+        sheet, titled rows, crops in a row, several places in one picture, single shot beside today, strip, report picture
+    Arguments:
+        out (a new .png file): where it is written.
+        columns ({name: what stands there}): two or more, such as {'today': a, 'the cure': b}. A picture as look takes it:
+            what finish or develop gave, a photograph, a kept name, a file. Or, with w=, merges and planes of a window. A
+            list gives one for each row, as for single shots: every place has another sharp plane.
+        rows (a list): one (title, (x, y)) for each place, x, y as in the full-size picture. After them how it is
+            shown, one line of pictures for each: 'as it is', which it is without a word, '2 stops brighter', '2 stops darker',
+            or 'full size', where one pixel is one pixel. ('The ground', (300, 90), 'as it is', '2 stops brighter').
+        w (a window): whose merges and planes the columns are.
+        size (pixels): the side of a place, about: it is cut so that whole pixels fill the column.
+        foot (words): said below in small type, before what the sheet says of itself.
+        wide (pixels): of the whole sheet.
+    Example:
+        import tempfile
+        m = made_stack()                                 # a small beetle that a program drew
+        w = window(m.stack, at=m.places['mirror'], size=400, store=m.store)
+        x, y = m.places['mirror']
+        shot = w.planes[w.numbers.index(m.sharp['mirror'])]
+        s = sheet(tempfile.mkdtemp() + '/mirror.png',
+                  {'one single shot': shot, 'today': fold(w), 'the last clamp left out': fold(w, without='clamp')},
+                  [('The mirror and what lies round it', (x, y)), ('The dark beside it', (x + 60, y), '2 stops brighter', 'full size')],
+                  w=w, foot='A beetle that a program drew.')
+        print(s)
+        s.codes
+    Gives: a sheet: .file, .said, what its foot says, and .cuts, the pixels shown. Each place is drawn so many whole times
+        larger, nothing smoothed, in the same light and at the same x, y in every column. The foot names the source of
+        every column and says what a finished place is: a preview, no whole render. Developed pictures are shown as they
+        are; brighter lightens the picture after Develop, as look(stops=2) does. Merges are shown in the camera's own
+        colours, and one white for the whole row: the brightest hundredth of its brightest column burns out.
+    Costs: for each finished or developed picture and place not seen before, a short run of Strehl's Develop. Merges and
+        planes cost nothing.
+    Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Mix developed pictures with
+        bare merges: they are not of one display, and it refuses. Take a plane to the finished picture: finish(w,
+        {'STREHL_GLINT_LAYER': 'off'}, light=w.planes[k]) does, and drawing(w, a).at(x, y)['plane'] says which is sharp there.
+        Zoom, or take an answer: offer(..., out=) writes a page for that. A page in millimetres is compose's.
+    Near: offer, look, compose, finish, drawing
+    """
+    file = pathlib.Path(out)
+    if file.suffix.lower() != '.png':
+        raise ValueError(f'a sheet is a .png, so that its pixels stay: {file.name}')
+    if file.exists():
+        raise FileExistsError(f'{file} is there already: take a new name')
+    if not file.parent.is_dir():
+        raise FileNotFoundError(f'{file.parent}: no such folder')
+    rows = [(rows,) if isinstance(rows, str) else tuple(r) for r in rows]
+    for r in rows:
+        ways = r[2:]
+        if len(r) < 2 or not isinstance(r[0], str) or np.shape(r[1]) != (2,):
+            raise ValueError(f"a row is ('its title', (x, y)), and then how it is shown. This is {r!r}")
+        wrong = [h for h in ways if h not in HOW and h != 'full size']
+        if wrong:
+            raise ValueError(f'{wrong[0]!r}: a row is shown {", ".join(HOW)} or full size')
+    if len(columns) < 1 or not rows:
+        raise ValueError('a sheet wants a column and a row')
+    cols = [_Column(name, what, len(rows)) for name, what in columns.items()]
+    tile = (wide - GAP * (len(cols) - 1)) // len(cols)
+    times = max(1, round(tile / size))
+    side = tile // times
+    ready, kinds, said = {}, {}, []
+    for c in cols:
+        told = {}
+        for what in c.sides:
+            if id(what) not in ready:
+                ready[id(what)] = _of(what, w)
+            _, kind, words = ready[id(what)]
+            kinds.setdefault(kind, c.name)
+            told[words] = None
+        said.append(f'{c.name}: {"; ".join(told)}.')
+    if len(kinds) > 1:
+        (a, p), (b, q) = list(kinds.items())[:2]
+        raise ValueError(f'the column {p!r} is {a}, and {q!r} is {b}: they are not of one display. Carry both to the picture with finish, or '
+                         'neither')
+    kind = next(iter(kinds))
+    page, cuts = _Page(wide), {}
+    for n, (title, (x, y), *ways) in enumerate(rows):
+        page.y += 8
+        page.type(f'{n + 1}. {title}' if len(rows) > 1 else title, 34, TITLE, 'narrow bold')
+        for how in ways or ['as it is']:
+            whole = how == 'full size'
+            wd, hd = (tile, min(tile, 400)) if whole else (side, side)
+            rect = (int(round(x)) - wd // 2, int(round(y)) - hd // 2, wd, hd)
+            raw = [_cut(ready[id(c.sides[n])][0], c.sides[n], rect) for c in cols]
+            if kind is MERGE:
+                white = max(max(float(np.percentile(v, 99)) for v in raw), 1e-6)
+            tiles = []
+            for c, v in zip(cols, raw):
+                thing = ready[id(c.sides[n])][0]
+                stops = HOW.get(how, 0)
+                if kind is MERGE:
+                    codes = np.round(_curve(v / white * 2. ** stops) * 255).astype(np.uint8)
+                else:
+                    codes = _shown(v, thing, stops, None, (0, 1))
+                tiles.append(codes)
+            cuts[title, how] = dict(zip([c.name for c in cols], tiles))
+            page.y += 4
+            page.type({'as it is': kind if kind is SEEN else 'merges, one white for the row'}.get(how, how + (
+                ': one pixel of the picture is one pixel here' if whole else '')), 19, DIM)
+            top = low = page.y
+            for k, c in enumerate(cols):
+                page.y = top
+                page.type(c.name, 25, INK, x=k * (tile + GAP), wide=tile)
+                low = max(low, page.y)
+            page.y = low + 6
+            page.pictures([(k * (tile + GAP), t if whole else t.repeat(times, 0).repeat(times, 1)) for k, t in enumerate(tiles)])
+        page.y += 26
+    small = any(h != 'full size' for r in rows for h in (r[2:] or ['as it is']))
+    own = ([f'Each small picture is {side} x {side} pixels, drawn {times} times larger.'] if small else []) + [
+        'All columns of a row show the same place in the same light.'] + ([
+            "Merges and planes before the finish, in the camera's own colours: no picture looks so."] if kind is MERGE else []) + said
+    if foot:
+        page.type(foot, 21, DIM)
+    page.type(' '.join(own), 21, DIM)
+    page.y += 14
+    codes = ((draw.page(page.marks, (wide / K, page.y / K), K, (0., 0., 0.)).astype(np.uint32) + 128) // 257).astype(np.uint8)
+    with open(file, 'xb'):
+        pass                                        # nobody else takes the name meanwhile
+    save(file, codes)
+    return Sheet(file, codes, ([foot] if foot else []) + own, cuts)
