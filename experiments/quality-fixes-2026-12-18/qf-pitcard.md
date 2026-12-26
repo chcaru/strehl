@@ -195,8 +195,9 @@ and 0.004 DN for 99.9 % of its 4.3 million px. His copy was written apart from t
 
 **Not done.** **The dragonfly's lines 1 and 2, and the strict test after the mend.** So line 1 is not
 passed, and the switch register, the shelf and `check-defaults.py` say "on the processor only" as they
-did; the texts for the card stand in b3f3e3e76. The suites of the three crates and clippy have not run
-to an end. The 62 dispatches a plane were not counted by a run. No timings.
+did; the texts for the card stand in b3f3e3e76. Of the suites only the core's
+pit tests ran: 16 passed, 0 failed. The rest of strehl-core, strehl-gpu and strehl-cli, and clippy,
+have not run to an end. The 62 dispatches a plane were not counted by a run. No timings.
 
 The cost of the second read, DERIVED: every shot is read, decoded and placed twice. About 62
 more dispatches a plane in the second read, and one a plane in both reads of a stack for its
