@@ -117,7 +117,12 @@ shelf's 64 passed. Clippy: no warning in this round's lines. strehl-cli library,
 | Run | Passed | Failed | What failed |
 | --- | --- | --- | --- |
 | 1, no card ticket, other work on the card | 826 | 27 | the 13 known names, and 14 more, 13 of them with "GPU device lost" in their own message |
-| 2 to 4, with a card ticket | 840, 839, 840 | 13, 14, 13 | the 13 known names; in the third run `m194c ... independent_actual_writer_layout_and_power` too, a test known to fail now and then |
+| 2 to 4, with a card ticket | 840, 839, 840 | 13, 14, 13 | the 13 known names; in the third run `m194c ... independent_actual_writer_layout_and_power` too |
+
+**The fourteenth of the third run** is not explained. The same test has failed now and then on other branches, but with "the glint
+layer is off"; here it says "a chunk is read into a new merge" (`merge_cmd.rs`, `finish_device_chunk_partial`), and it
+passed in the two other ticketed runs. This round changed neither that function nor the test. Other tests of the program set the merge's switches
+for the whole process, which could do it (ARGUED).
 
 **The lost device of run 1 is no loss** (the message MEASURED, once in four runs; the reason ARGUED from the source, not
 reproduced). The driver logged no reset. wgpu 30.0.1 asserts, when a poll finds the queue empty, that the finished submission
