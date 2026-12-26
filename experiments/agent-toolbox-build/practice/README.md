@@ -70,8 +70,9 @@ Tasks 1 and 2 met the same fault by different ways. It is known: `qf-pitdiscs.md
 
 ## What was mended
 
-On the branch `impl/tb-practice`, in `scripts/bench`, no code of the engine. Each test below failed on
-the code before and passes after, but for the search words.
+On the branch `impl/tb-practice`, in `scripts/bench`, no code of the engine. Each has a test
+that fails on the code before, some only because the call or argument was not there, and passes
+after. Of twelve searches after their diaries 5 led to the right page before, and 12 do now.
 
 - `window(folder of a kept window)` opens it. It reads, writes nothing there, needs no shot, and refuses
   what it cannot do.
