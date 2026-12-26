@@ -59,8 +59,8 @@ def undo(S, *, step=None, author=None, since=None, why=''):
         since (a kept name, or a number): only what came after it.
         why (a sentence): what was wrong. The next one reads it in S.history().
     Example:
-        from bench.history import record
-        S = stack('made')
+        from bench.history import record, undo
+        S = stack('made with settings')
         record(S, {'exposure': -0.4}, name='deeper')
         record(S, {'contrast': 12}, name='harder')
         undo(S, step='deeper', why='the eyes went black')
@@ -97,8 +97,8 @@ def keep(S, name=None, *, hold=_NOTHING, only=None, inside=None, why=''):
         inside (a mask or a rectangle): the limit holds in this place only.
         why (a sentence): for whoever comes next.
     Example:
-        from bench.history import record
-        S = stack('made')
+        from bench.history import keep, record
+        S = stack('made with settings')
         record(S, {'exposure': -0.4}, name='deeper')
         keep(S, 'deep', why='the shell is black as lacquer')
         keep(S, hold=(300, 300, 200, 200), why='the pits are right')
@@ -203,6 +203,106 @@ def merged_again(S, *, name='', why=''):
     return Done(_ask(S, 'merged again', **_named(S, name, why)), S)
 
 
+class Said(list):
+    """What `marks_of` answers: the words, each once. `layers`: (name, its marks, what it owes) for each layer that
+    is on; `owed`: what still has to be checked, in sentences; `not_in_hdr`: names of layers that an HDR picture has not
+    got; `unknown`: what nobody says. An empty list with an empty `unknown` means that there is nothing to say."""
+
+    def __init__(self, words=(), layers=(), owed=(), not_in_hdr=(), unknown=()):
+        super().__init__(dict.fromkeys(words))
+        self.layers, self.owed = list(layers), list(dict.fromkeys(owed))
+        self.not_in_hdr, self.unknown = list(not_in_hdr), list(unknown)
+
+    def __repr__(self):
+        lines = [f'{", ".join(self) or "no mark"}']
+        lines += [f'  the layer {name}: {", ".join(marks)}' + (f'; owes {len(owed)}' if owed else '') for name, marks, owed in self.layers]
+        lines += [f'  owed: {w}' for w in self.owed]
+        if self.not_in_hdr:
+            lines.append(f'  not in an HDR picture: {", ".join(self.not_in_hdr)}')
+        return '\n'.join(lines + [f'  nobody says: {w}' for w in self.unknown])
+
+
+def marks_of(what):
+    """What was done to the light of a photograph, a picture or a file: its marks, and what it still owes. One answer, for
+    whoever shows it to somebody.
+
+    When: You put a photograph on a page, or send a picture on, and it must say that its light was drawn, mixed or added.
+    Changes: nothing, and it never asks.
+    Arguments:
+        what (a photograph, a picture of develop, or a file): a photograph is asked for its layers, its other steps that
+            are on, and its master. A picture for the layers that are in it, for code that made it, and for its master. A
+            file for the record that an export leaves beside it, <file>.made.toml, if that record is of these very pixels.
+    Example:
+        from bench.history import layer, marks_of
+        S = stack('made with settings')
+        layer(S, S.light[600:680, 280:360] * 0.6, at=(280, 600), marks=['toned'], name='deeper skin')
+        said = marks_of(S)
+        print(said)                                      # toned, and which layer it was
+        words = ', '.join(said) or 'no mark'             # for a page
+    Gives: a list of words, each once: marks as 'drawn' or 'mixed', and the debts of a render, as NOT TIMED. .layers has
+        (name, marks, what it owes) for each layer, .owed what still has to be checked, in sentences, .not_in_hdr the
+        layers that an HDR picture has not got, and .unknown what nobody says: a file without a record is not a file
+        without marks.
+    Costs: nothing for a picture. For a photograph one question to its history, and once the check sum of its master.
+    Cannot: see a mark in the pixels. What was done to the light in another program, and not said, is not here.
+    Near: layer, undo
+    """
+    from .develop import Finished, Picture, run_marks
+    from .renders import Row as Render
+    code = getattr(what, 'code', None) or getattr(what, 'kept_with', None) is not None
+    if isinstance(what, Finished) and what.kept_with is None:
+        what = what.path
+    if isinstance(what, (str, pathlib.Path)):
+        return _marks_beside(pathlib.Path(what))
+    S = what.S if isinstance(what, (Picture, Finished)) else what
+    words, unknown = [], []
+    if S is not what:
+        settings = what.settings if isinstance(what, Picture) else what.kept_with
+        words += ['not declared'] if code else []
+    else:
+        file = pathlib.Path(_edits(S))
+        settings = json.loads(file.read_text('utf-8')) if file.is_file() else {}
+        if file.with_name(file.name.removesuffix('.strehl-edits.json') + '.strehl-history.jsonl').is_file():
+            try:
+                words += [m for row in Kept.steps(S) for m in row.all.get('marks') or [] if row.all.get('kind') != 'layer']
+            except FileNotFoundError as why:
+                unknown.append(f'what its other steps did to the light: {why}')
+    layers = settings.get('layers', [])
+    words = [m for q in layers for m in q['marks']] + words
+    owed = [w for q in layers for w in q.get('owed', [])]
+    marks = run_marks(owed)
+    render = Render(S.master, S)
+    marks += [m for m in render.marks if m not in marks]
+    owed += render.owed
+    if render.why:
+        unknown.append(f'with what the master was made: {render.why}')
+    name = lambda q: q.get('name') or f'of step {q["id"]}'
+    return Said(words + marks, [(name(q), q['marks'], q.get('owed', [])) for q in layers], [w for w in owed if w not in marks],
+                [name(q) for q in layers if q['curve'] == 'after'], unknown)
+
+
+def _marks_beside(file):
+    """The same of a finished file."""
+    import hashlib
+    import tomllib
+    from .develop import run_marks
+    if not file.is_file():
+        raise FileNotFoundError(f'{file}: no such picture')
+    note = file.with_name(file.name + '.made.toml')
+    if not note.is_file():
+        return Said(unknown=['what was done to its light: no record lies beside it'])
+    try:
+        said = tomllib.loads(note.read_text('utf-8-sig'))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as why:
+        return Said(['NOT CLEARED'], unknown=[f'what was done to its light: its record does not read ({why})'])
+    if str(said.get('picture_sha256', '')).lower() != hashlib.sha256(file.read_bytes()).hexdigest():
+        return Said(['NOT CLEARED'], unknown=['what was done to its light: the record beside it is of other pixels'])
+    marks = [m for q in [said, *said.get('switch', [])] for m in q.get('marks', []) if m == m.upper()]
+    owed = said.get('owed', [])
+    return Said(said.get('layers', []) + (marks or run_marks(owed)), owed=owed,
+                not_in_hdr=said.get('layers_left_out', []) + said.get('layers_only_in_sdr', []))
+
+
 TILE = 256
 
 
@@ -255,7 +355,8 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
     The black ground: a layer lights it in both places, and before the curve the ground key does not take it off again: a
         light of 0.02 on pure black came out at 86 of 255 before the curve and at 5 after it. So the call develops the
         place with and without the layer and says how many pixels of pure black it lights. It says too when it could not
-        measure that. Keep the ground out of inside=.
+        measure that. No word of it means that nothing in the layer's place was pure black before, so there was nothing to
+        compare: a ground at 1 of 255 can be lit and nobody says so. Keep the ground out of inside=.
     Example:
         import numpy as np
         from bench.history import layer, undo
@@ -284,11 +385,11 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
     Cannot: run by itself when an earlier step changes, or follow the other capture's settings when they change: again=
         does. Be made of a merge: two captures are mixed here in their pictures and not in their planes.
     Needs a photograph with its settings file beside it, as every one that Develop has saved, and STREHL_EDIT_HISTORY=on,
-        here and in the desktop. The settings get number 2 with it, or 3 if the layer owes something. A Strehl that keeps
-        that number says so in strehl-keeps.json, in the library's root, when it opens the library with the history on.
-        Where that file is not there or says less, the call refuses: an older Strehl, as one that is installed, would
-        write over the layer or export without it, and say nothing. A photograph in BENCH_STORE is exempt, for no desktop
-        opens it."""
+        here and in the desktop. The settings get number 2 with it, or 3 if the layer owes something. An older Strehl,
+        as one that is installed, does not know such settings: it would write over the layer or export without it, and
+        say nothing. No program can find out whether one opens this library, so your person says it once: in the window,
+        Develop, Versions, Allow layers. Until then the call refuses, and you ask them. Only what the bench drew itself, in
+        BENCH_STORE, needs no word."""
     asked = dict(light=light, name=name, before=before, after=after, inside=inside, at=at, strength=strength, marks=tuple(marks),
                  why=why, margin=margin, handles=handles, detail=detail, covers=covers)
     if again is not None:

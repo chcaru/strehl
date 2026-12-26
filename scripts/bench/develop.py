@@ -139,7 +139,7 @@ def named(S, name):
             if not whole.is_file():
                 raise LookupError(f'the picture {name!r} came from code that is not running now, and its pixels are gone')
             p = Finished(whole, S, name=name, whole=True)
-            p.said = note['said']
+            p.said, p.kept_with = note['said'], note['settings']
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
                 p.kind = 'not true'
             return p
@@ -301,8 +301,9 @@ def run_marks(owed):
 
 def marks_of(p):
     """The same of any picture: one that was made here, or a file whose record says it."""
-    if p.kind != 'the file as it is' and isinstance(p, Picture):
-        return _marks(p.settings)
+    settings = p.settings if isinstance(p, Picture) else p.kept_with
+    if settings is not None:
+        return _marks(settings)
     said = _said_beside(p)
     return list(dict.fromkeys(said.get('layers', []) + said.get('marks', [])))
 
@@ -316,6 +317,8 @@ def _said_beside(p):
 
 def _say_marks(picture, of):
     """The record of a picture that was not written by Strehl itself: of these settings, or of a finished file it was made from."""
+    if isinstance(of, Finished) and of.kept_with is not None:
+        of = of.kept_with
     if isinstance(of, Finished):
         said = _said_beside(of)
     else:
@@ -747,6 +750,7 @@ class Finished:
 
     _called = 'picture'
     kind, code = 'the file as it is', None
+    kept_with = None                                # the settings under a kept picture that code of another session made
 
     def __init__(self, path, S=None, name=None, corner=None, whole=False):
         self.path, self.S = pathlib.Path(path), S

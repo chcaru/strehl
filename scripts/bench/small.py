@@ -71,7 +71,16 @@ def made_crossed(folder):
     """The photograph that `stack('made crossed')` opens."""
     if not (folder / 'master.tiff').is_file():
         write(folder / 'master.tiff', crossed())
+    _sign(folder)
     return {'renders': [str(folder)], 'turn': 1}
+
+
+def _sign(folder):
+    """Say beside a photograph that the bench drew it. In BENCH_STORE a layer may be laid on such a one without its person's
+    word, for it is in nobody's library (library-keeps.rs in strehl-edit)."""
+    sign = folder / 'made-by-the-bench.json'
+    if not sign.is_file():
+        sign.write_text('{"made_by": "scripts/bench/small.py"}\n', 'utf-8')
 
 
 def write(path, a, turn=1):
@@ -101,6 +110,7 @@ def made_with_settings(folder, of):
                    'tint')
         settings.write_text(json.dumps({'version': 1, 'global': dict.fromkeys(sliders, 0.0), 'regions': [], 'hdr': {
             'reference_white_nits': 203.0, 'peak_nits': 1000.0, 'quality': 90, 'speed': 6}}), 'utf-8')
+    _sign(folder)
     return {'renders': [str(folder)], 'turn': 1, 'settings': str(settings)}
 
 

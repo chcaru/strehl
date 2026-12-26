@@ -419,7 +419,8 @@ showed. So it may take back what another hand did meanwhile on the same slider.
    feeds export, tiles, previews, HDR, gain map, Relief (whose key takes the layers in). After it: on
    the display value, in export, tiles, previews. HDR leaves that half out, and the export says so.
 6. **Does the black key see it?** The design leaves it open. Yes, as it sees a heal: the owner's ground
-   renders black, and a layer before the key cannot light it. One after the curve can.
+   renders black. (I wrote here that a layer before the key cannot light the ground. That was wrong:
+   0.02 on pure black came out at 86 of 255. A layer lights it in both places, and the call says so.)
 7. **Reading** is done by the photograph's thread and the loader, never by a frame, and outside the
    history's lock. Until then the window shows what it showed.
 8. **An array that is gone or changed:** nothing is drawn for it, the window and the snapshot name step
@@ -727,7 +728,7 @@ round the mirror is the crossed skin, for this mask is 4 px larger than the mirr
 
 **Debts.** A mix marks itself *mixed* and names both captures with their masters' SHA-256. What the other
 render owes (`.made.toml` beside its master) goes into the layer: the settings have number 3 then, the
-line needs format 4, and `strehl-keeps.json` must say 3. A build that knows only number 2 would export
+line needs format 4, and the library's word must be 3 (*Allow layers* gives 3). A build that knows only number 2 would export
 such a layer and not say NOT TIMED, so it must not read it. A layer without debts keeps number 2 and
 format 3. A record that belongs to another picture counts as NOT CLEARED. An export says all of it in
 the picture, in its record and in the answer; in HDR a layer after the curve is left out, by name, and
@@ -746,6 +747,68 @@ was opened here. Still missing for that very picture:
 5. The later repairs by hand: covers, one outline, the hem. They are layers with an array, each drawn anew.
 6. Both captures with a settings file saved by Develop, in a library that a desktop with the history on
    has opened.
+
+## The fourth review's open points, and two more
+
+### May a layer be laid in this library? (O3, the answer before the code)
+
+**What must be true.** Every copy of Strehl that opens the library, now or later, keeps the layers that
+its settings files name, or refuses them. One that does neither exports a picture without the layer,
+or writes number 1 over it, and nobody sees it.
+
+**Who can know that.** No program. A desktop that starts knows only of itself. An older one cannot be
+asked, and it reads no word that is left for it, for it does not know the file. So the word of round
+four, written by any desktop that started once, said something true about the wrong thing. Only a
+person knows which copies are installed and used here. So a person says it, once for each library.
+
+**How an older Strehl that comes later finds out.** It does not. What can be had is this: the next look
+of this build sees that settings which held a layer do not name it any more, says so by the layer's
+name, keeps the layer on, and takes the library's word back with the reason. Then no further layer is
+laid there until the person allows it again. What was exported in between lacks the layer; nothing
+here can reach it, and the sentence says that.
+
+| Road that stood open | Now |
+| --- | --- |
+| a start with the setting on writes the word for good | nothing is written by a start or an opening; words of format 1, which such starts wrote, do not count |
+| a trial desktop with a scratch library writes into the photograph's own folder | only the root of the window's own library gets the word; for a photograph outside it there is no line in the window, and the call is refused |
+| `BENCH_STORE` above a library exempts it | exempt is only a folder with `made-by-the-bench.json`, which the bench writes beside what it drew itself, and only in the store |
+
+**Where it is said.** Develop, Versions, below the steps: *Allow layers*, or *No longer*. It is there with
+the setting on only. No command of the control interface does it, and an agent's call is told to ask.
+A program that means harm can write the file by hand; this stops a mistake and not an intruder.
+A real master that the bench rendered into its own store needs the word too: open that folder as the
+library of a window, once.
+
+### The others
+
+- **O1.** True is: an AVIF with a gain map holds an SDR picture, which has the layer, and an HDR one,
+  which has not. So the file carries the marks, and file record, answer and window say *in the SDR
+  picture of this file and not in its HDR one* (`layers_only_in_sdr`). A pure HDR file leaves it out, as
+  before.
+- **O2.** Before every export the settings file is read once more. If its layers are not those that are
+  shown, the export is refused with the reason: with the setting off, that this Strehl shows layers
+  only with `STREHL_EDIT_HISTORY=on`; with it on, that the window looks once a second. An agent's
+  export waits for that look by itself.
+- **O4.** `master.tiff` gone: every export is refused while the toned photograph is what is shown, the
+  person's too, and the words name the way out.
+- **O5.** A refused archive takes away all that it had made, also beside a side file of somebody else,
+  which stays. `deliver.py`, `crops.py` and `crop_set.py` refuse `master.tiff` for the settings of any
+  photograph beside it. The false sentence on the key is marked above. The page of `layer` says what
+  silence about the ground means.
+- **`undo` and `keep`** have their pages and search words, as `marks_of` below.
+
+### What was done to the light: one call, one answer (for `compose` and for everybody)
+
+`from bench.history import marks_of`. `marks_of(S)` for a photograph, `marks_of(p)` for a picture of
+`develop`, `marks_of('a.tiff')` for a finished file. It gives a list of words, each once: what the layers
+and the other steps that are on did to the light, and the debts, as NOT TIMED. `.layers` has them layer
+by layer, `.owed` in sentences, `.not_in_hdr` and `.unknown` say what an HDR picture lacks and what nobody
+says. A caller that puts a photograph on a page prints the list, and prints `.unknown` as unknown and
+not as "no mark". **For the author of `compose`:** ask the very picture that is laid on the page, not
+the photograph, for the two may differ.
+
+Found on the way: a picture that code made, kept with `name=` and opened in a later session, had lost
+the marks and debts of the layers beneath it. It has them now, with *not declared*.
 
 ## Owed
 

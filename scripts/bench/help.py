@@ -330,6 +330,12 @@ def _by_hand(name):
 # Calls for a photograph whose history is kept. That is off for everybody else, so the one screen does not name
 # them. name: (its file here, what people type who do not know the call)
 HISTORY = {
+    'undo': ('history', 'take back, revert, reverse, go back, restore, wrong step, mistake, drop a try, redo, bring back, agent did '
+                        'yesterday, nothing of mine, undo a step, take off the layer'),
+    'keep': ('history', 'save, name, version, snapshot, bookmark, protect, hold, lock, leave alone, do not touch, forbid, limit, '
+                        'come back to this, hold this place, hold a place, nobody may touch'),
+    'marks_of': ('history', 'marks, marked, what was done to the light, declared, honest, drawn or real, is it real, debts, owed, not '
+                            'timed, what does it owe, disclose, credit line, label a picture, caption'),
     'layer': ('history', 'effect, own light, own array, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, '
                          'glow, background, dodge, burn, brush, even light, only this part, blend, mask, layer, own code, own function, '
                          'two lights mixed, mix two captures, crossed polariser, second pass'),

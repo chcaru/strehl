@@ -583,9 +583,9 @@ class Layers(unittest.TestCase):
         self.lying = np.linspace(0, 1, 900 * 600 * 3, dtype=np.float32).reshape(600, 900, 3)
         self.light = np.rot90(self.lying, 1)
         small.write(self.master, self.light)
-        # What a desktop leaves in a library once it was opened there with the history on.
+        # What the person's click leaves in a library: Develop, Versions, Allow layers.
         self.word = self.S.folder / 'strehl-keeps.json'
-        self.word.write_text('{"format": 1, "settings_number": 2}', 'utf-8')
+        self.word.write_text('{"format": 2, "settings_number": 3, "said_by": "a person"}', 'utf-8')
 
     def kept(self, n):
         """The file of a step's layer, read by other lines than those that wrote it: light and mask, upright."""
@@ -637,21 +637,30 @@ class Layers(unittest.TestCase):
         store = unittest.mock.patch.dict(os.environ)
         store.start()
         self.addCleanup(store.stop)
-        for text in (None, '{"format": 1, "settings_number": 1}', '{"form'):
+        # The third is what a desktop of the fourth round wrote by starting; the last three have a store above the library.
+        texts = (None, '{"format": 2, "settings_number": 1}', '{"format": 1, "settings_number": 2}', '{"form')
+        for text, above in [*((t, False) for t in texts), *((t, True) for t in texts[:3])]:
             os.environ.pop('BENCH_STORE', None)
+            if above:
+                os.environ['BENCH_STORE'] = str(S.folder.parent)
             self.word.unlink(missing_ok=True)
             if text:
                 self.word.write_text(text, 'utf-8')
-            with self.assertRaisesRegex(h.Refused, 'older Strehl that is installed.*Open this library once'):
+            with self.assertRaisesRegex(h.Refused, 'No person has said.*older one that is installed.*Ask the person.*Allow layers'):
                 h.layer(S, self.light, marks=['toned'])
             self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
             h.record(S, {'exposure': -0.5})                         # every other step goes on
-        self.word.unlink()
-        os.environ['BENCH_STORE'] = str(S.folder.parent)            # no desktop opens it
+        self.word.unlink(missing_ok=True)
+        os.environ['BENCH_STORE'] = str(S.folder.parent)            # no desktop opens what the bench drew there
+        sign = S.folder / 'made-by-the-bench.json'
+        sign.write_text('{}', 'utf-8')
         done = h.layer(S, self.light, marks=['toned'])
         h.undo(S, step=done.lines[0])
         del os.environ['BENCH_STORE']
-        self.word.write_text('{"settings_number": 3}', 'utf-8')
+        with self.assertRaises(h.Refused):                          # the sign alone, outside the store, is nothing
+            h.layer(S, self.light, marks=['toned'])
+        sign.unlink()
+        self.word.write_text('{"format": 2, "settings_number": 3}', 'utf-8')
         h.layer(S, self.light, marks=['toned'])
         # And the settings file has it already, with its number.
         now = json.loads(S.settings_file.read_text('utf-8'))
@@ -726,6 +735,26 @@ class Layers(unittest.TestCase):
                     got = run(name, *args)
                     self.assertNotEqual(got.returncode, 0)
                     self.assertRegex(got.stderr, 'would not say so' if record else 'layers \\(a leg\\)')
+
+    def test_a_master_beside_settings_of_another_name_is_refused(self):
+        """The fourth review's O5: Develop opens master.tiff for result.tiff, whose settings have the layer."""
+        import layered
+        folder = self.S.folder / 'run'
+        folder.mkdir()
+        for name in ('master.tiff', 'result.tiff', 'other.tiff'):
+            shutil.copyfile(self.master, folder / name)
+        settings = folder / 'result.strehl-edits.json'
+        settings.write_text(json.dumps({'version': 1}), 'utf-8')
+        layered.refuse(folder / 'master.tiff')
+        settings.write_text(json.dumps({'version': 2, 'layers': [{'id': '4', 'name': 'a leg'}]}), 'utf-8')
+        for name in ('master.tiff', 'result.tiff'):
+            with self.subTest(name), self.assertRaisesRegex(SystemExit, 'result.strehl-edits.json, have layers .a leg.'):
+                layered.refuse(folder / name)
+        layered.refuse(folder / 'other.tiff')
+        run = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('crops.py')), str(folder), '--subject', 'master',
+                              '--out', str(folder / 'out')], capture_output=True, text=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse((folder / 'out').exists() and any((folder / 'out').iterdir()))
 
     @unittest.skipUnless(os.environ.get('BENCH_HISTORY_BEFORE'), 'BENCH_HISTORY_BEFORE names no older program')
     def test_an_older_program_refuses_by_name_and_changes_nothing(self):
@@ -1035,7 +1064,7 @@ class Reckoned(unittest.TestCase):
         del os.environ['BENCH_STORE']
         try:
             before = self.stands()
-            with self.assertRaisesRegex(h.Refused, 'Open this library once'):
+            with self.assertRaisesRegex(h.Refused, 'Ask the person'):
                 _said(lambda: h.layer(S, np.zeros((9, 9, 3)), marks=['drawn']))
             self.assertEqual(self.stands(), before)
         finally:
@@ -1059,6 +1088,45 @@ class Reckoned(unittest.TestCase):
         # The next one reads the picture that this is in, so it says so too.
         got = layer_(lambda p: p.picture ** 1.1, after='curve', marks=['toned'])
         self.assertEqual((sorted(got['marks']), got['owed'][0]), (['mixed', 'not declared', 'toned'], 'NOT TIMED'))
+
+    def test_one_call_says_the_marks_of_a_photograph_a_picture_and_a_file(self):
+        from bench.develop import Finished
+        S = self.two()
+        self.assertEqual((h.marks_of(S), h.marks_of(S).layers), ([], []))
+        self.owes('made-crossed')
+        crossed = self.bench.develop(S.passes[1])
+        self.assertEqual(h.marks_of(crossed), ['NOT TIMED'])
+        done, _ = _said(lambda: h.layer(S, crossed, after='curve', inside=(150, 400, 60, 60), name='the other light'))
+        h.record(S, kind='rule', what={'a': 1}, marks=['moved'], name='a leg')
+        said = h.marks_of(S)
+        self.assertEqual(set(said), {'mixed', 'moved', 'NOT TIMED'})
+        self.assertEqual((said.layers[0][0], said.not_in_hdr), ('the other light', ['the other light']))
+        self.assertIn('no timing of it', said.owed[0])
+        self.assertEqual(set(h.marks_of(self.bench.develop(S))), {'mixed', 'NOT TIMED'})
+        self.assertEqual(h.marks_of(self.bench.develop(S, layers=False)), [])
+        out = self.home / 'out.tiff'
+        _said(lambda: self.bench.develop(S, out=out))
+        for what in (out, str(out), Finished(out)):
+            got = h.marks_of(what)
+            self.assertEqual((set(got), got.unknown), ({'mixed', 'NOT TIMED'}, []), what)
+        # A picture that code made says so, in a later session too, and hands on what lies beneath it.
+        _said(lambda: self.bench.develop(lambda p: p.picture * .9, after='curve', name='mine'))
+        again = self.two()
+        kept = self.bench.develop(again, version='mine')
+        self.assertEqual(set(h.marks_of(kept)), {'mixed', 'not declared', 'NOT TIMED'})
+        h.undo(S, step=done.lines[0])
+        _said(lambda: h.layer(S, kept, after='curve', inside=(300, 400, 60, 60), marks=['toned'], name='mine'))
+        layer_ = self.file()['layers'][-1]
+        self.assertEqual((set(layer_['marks']), layer_['owed'][0]), ({'toned', 'mixed', 'not declared'}, 'NOT TIMED'))
+        # What nobody says is not "no mark".
+        note = out.with_name('out.tiff.made.toml')
+        out.write_bytes(out.read_bytes() + b'0')
+        self.assertEqual((list(h.marks_of(out)), len(h.marks_of(out).unknown)), (['NOT CLEARED'], 1))
+        note.unlink()
+        self.assertEqual((list(h.marks_of(out)), len(h.marks_of(out).unknown)), ([], 1))
+        self.assertIn('nobody says', repr(h.marks_of(out)))
+        with self.assertRaises(FileNotFoundError):
+            h.marks_of(self.home / 'not there.tiff')
 
     def test_a_heal_under_a_function_stays(self):
         S = self.S

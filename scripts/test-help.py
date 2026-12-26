@@ -323,7 +323,7 @@ class Pages(unittest.TestCase):
     def test_the_search_leads_there_and_says_when_nothing_fits(self):        # (e)
         def first(asked):
             text = said(asked)
-            return (re.findall(r'^  (\w+) \((?:a call|not built yet|what cannot[^)]*)\):', text, re.M)[:3],
+            return (re.findall(r'^  (\w+) \((?:a call|not built yet|for a photograph with a history|what cannot[^)]*)\):', text, re.M)[:3],
                     text.startswith('Nothing here fits'))
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
                 mock.patch.dict(os.environ, BENCH_STORE=t):
@@ -340,6 +340,9 @@ class Pages(unittest.TestCase):
         """The second review's M9: the way out of a refused history was in no answer."""
         for words in ('merged again', 'I merged the photograph again and the history is refused'):
             self.assertIn('  merged_again (for a photograph with a history)', H.search(words).splitlines()[2])
+        for words, name in (('undo a step', 'undo'), ('take back the wrong step', 'undo'), ('hold this place', 'keep'),
+                            ('save this version', 'keep'), ('is it drawn or real', 'marks_of'), ('what does this picture owe', 'marks_of')):
+            self.assertIn(f'  {name} (for a photograph with a history)', H.search(words).splitlines()[2], words)
         for name, (file, _) in H.HISTORY.items():
             self.assertNotIn(name + ' ', H.screen())
             self.assertIn(f'from bench.{file} import {name}', H._history_page(name))
