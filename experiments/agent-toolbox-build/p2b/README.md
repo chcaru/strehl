@@ -818,6 +818,10 @@ says. A caller that puts a photograph on a page prints the list, and prints `.un
 not as "no mark". **For the author of `compose`:** ask the very picture that is laid on the page, not
 the photograph, for the two may differ.
 
+Found on the way: a lost layer was noticed only if a window had saved since the layer was laid. The step
+that lays a layer writes the settings file itself, and the look did not count that as a word on the file.
+The rule is now the plain one: a layer is on and the file has none, so another program wrote it.
+
 Found on the way: a picture that code made, kept with `name=` and opened in a later session, had lost
 the marks and debts of the layers beneath it. It has them now, with *not declared*.
 
@@ -867,6 +871,9 @@ it all back. This window does not notice: it looks at the history file and not a
   the undo, and one more undo brings it back.
 - A layer that is refused as the first step of a photograph leaves its history begun, with no step in it.
 - `develop` of the bench does not know that a `master.tiff` is gone; the desktop does.
+- The word is taken back once for each loss. The same old settings may lie there for weeks, and a person
+  who has looked into it and allows layers again is not overruled by them. Settings that are written
+  without the layer once more are a new loss.
 - A window that is open does not look at the settings file: it learns that an older Strehl wrote over a
   layer when it opens the photograph again. What it exports meanwhile has the layer, for it shows it.
 - The word for a library holds until somebody takes it back. Another window learns of a change when it

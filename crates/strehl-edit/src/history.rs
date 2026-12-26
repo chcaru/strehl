@@ -1964,12 +1964,15 @@ impl History {
             return Ok(None);
         }
         let mut file = OnDisk::AsSaid;
-        let mut lost = Vec::new();
+        let (mut lost, mut print) = (Vec::new(), String::new());
         let done = self.add(|h| {
             let settings = &read()?;
             let n = h.last() + 1;
             let mut over = h.on_disk();
-            lost = h.lost_layers(&over, settings)?;
+            lost = h.lost_layers(settings)?;
+            if !lost.is_empty() {
+                print = hex(&Sha256::digest(serde_json::to_vec(settings)?));
+            }
             // A Strehl that knows no layers leaves them out. That is no hand's word on
             // them, so they stay.
             let mut changes = h.lay(&over).0.changes_but_layers(settings, n)?;
@@ -2016,7 +2019,7 @@ impl History {
             Ok((vec![line], Ok(done)))
         })?;
         self.file = file;
-        self.say_that_layers_were_lost(&lost);
+        self.say_that_layers_were_lost(&lost, &print);
         Ok(done.lines.first().copied())
     }
 

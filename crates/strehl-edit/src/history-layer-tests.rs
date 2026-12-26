@@ -352,11 +352,16 @@ fn a_library_that_lost_a_layer_takes_no_more_from_an_agent() {
         number: Some(n),
         ..Take::default()
     };
+    let kept = history.settings(0).unwrap();
+    history.found(&kept).unwrap();
+    assert_eq!(history.noticed().len(), 0, "nothing was lost yet");
     let off = history.undo(&agent(), &take(1)).unwrap().lines[0];
+    let mut old = history.settings(0).unwrap().numbered();
+    history.found(&old).unwrap();
+    assert_eq!(history.noticed().len(), 0, "it was taken off");
     let on = history.undo(&agent(), &take(off)).unwrap().lines[0];
-    let mut old = history.settings(0).unwrap();
-    old.layers.clear();
-    history.found(&old.numbered()).unwrap();
+    old.global.tint = 3.0;
+    history.found(&old).unwrap();
     assert!(
         history.noticed().join(" ").contains("without the layer of"),
         "{:?}",
@@ -372,6 +377,13 @@ fn a_library_that_lost_a_layer_takes_no_more_from_an_agent() {
     crate::allow_layers(photo.dir.path(), true).unwrap();
     may(history.redo(&agent(), 0)).unwrap();
     assert_eq!(history.settings(0).unwrap().layers.len(), 1);
+    // The person's new word stands, though the same old settings are met again.
+    history.found(&old).unwrap();
+    let edits = photo.edits();
+    crate::refuse_unless_kept(&edits, None, crate::SETTINGS_WITH_LAYERS).unwrap();
+    old.global.tint = 4.0;
+    history.found(&old).unwrap();
+    crate::refuse_unless_kept(&edits, None, crate::SETTINGS_WITH_LAYERS).unwrap_err();
 }
 
 /// What an agent may offer is without a drawn layer, once the person says so.

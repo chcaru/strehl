@@ -521,25 +521,19 @@ impl History {
         }
     }
 
-    /// The layers that the settings file held when it was last spoken of (`over`), that
-    /// are on, and that are not in it now: only a program that knows no layers leaves
-    /// them out so.
-    pub(super) fn lost_layers(
-        &self,
-        over: &[u64],
-        found: &DevelopmentRecipe,
-    ) -> Result<Vec<String>> {
+    /// The layers that are on, where the settings file has none. Each step that turns one
+    /// writes the file ([`Self::name_the_layers`]), so another program wrote it since.
+    pub(super) fn lost_layers(&self, found: &DevelopmentRecipe) -> Result<Vec<String>> {
         if !found.layers.is_empty() {
             return Ok(Vec::new());
         }
         let on = self.now(0).0.recipe()?.layers;
-        let held = self.lay(over).0.recipe()?.layers;
-        let lost = held.iter().filter(|l| on.iter().any(|o| o.id == l.id));
-        Ok(lost.map(crate::Layer::called).collect())
+        Ok(on.iter().map(crate::Layer::called).collect())
     }
 
-    /// Say so, and take back the word that this library's desktops keep layers.
-    pub(super) fn say_that_layers_were_lost(&mut self, lost: &[String]) {
+    /// Say so, and take back the word that this library's desktops keep layers: once for
+    /// the settings `found`, for a person may have said it again since.
+    pub(super) fn say_that_layers_were_lost(&mut self, lost: &[String], found: &str) {
         if lost.is_empty() {
             return;
         }
@@ -554,7 +548,7 @@ impl History {
         }
         let photo = self.edits.file_name().unwrap_or_default().to_string_lossy();
         let why = format!("something wrote {photo} without its layer");
-        let _ = crate::library_keeps::take_the_word_back(&self.edits, &why);
+        let _ = crate::library_keeps::take_the_word_back(&self.edits, &why, found);
     }
 }
 

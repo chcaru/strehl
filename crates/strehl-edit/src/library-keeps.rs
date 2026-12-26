@@ -18,6 +18,8 @@ pub const MADE_BY_THE_BENCH: &str = "made-by-the-bench.json";
 const NUMBER: &str = "settings_number";
 const FORMAT: &str = "format";
 const WHY_NOT: &str = "why_not";
+/// The losses that a word was taken back for: photograph, and the settings found there.
+const LOST: &str = "lost";
 /// Format 1 was written by a desktop that only started. That is nobody's word.
 const SAID_BY_A_PERSON: u64 = 2;
 
@@ -58,14 +60,28 @@ pub fn allow_layers(root: &Path, allow: bool) -> Result<()> {
 }
 
 /// Settings lost their layers to a program that does not know them. So the word of
-/// the library is not true, whoever said it: it is taken back, with the reason.
-pub(crate) fn take_the_word_back(edits: &Path, why: &str) -> Result<()> {
+/// the library is not true, whoever said it: it is taken back, with the reason. Once for
+/// each loss: those same settings (`found`, their fingerprint) may lie there for long,
+/// and a person who has looked into it and says the word again is not overruled.
+pub(crate) fn take_the_word_back(edits: &Path, why: &str, found: &str) -> Result<()> {
     let Some(file) = nearest_word(&folder_of(edits)) else {
         return Ok(());
     };
     let Some(mut said) = said_in(&file).filter(|s| number(s) > 1) else {
         return Ok(());
     };
+    let photo = folder_of(edits).join(edits.file_name().unwrap_or_default());
+    let photo = photo.strip_prefix(file.parent().unwrap_or(&file));
+    let photo = photo.unwrap_or(edits).to_string_lossy().replace('\\', "/");
+    let mut losses = match said.remove(LOST) {
+        Some(Value::Object(losses)) => losses,
+        _ => Map::new(),
+    };
+    if losses.get(&photo).and_then(Value::as_str) == Some(found) {
+        return Ok(());
+    }
+    losses.insert(photo, found.into());
+    said.insert(LOST.into(), losses.into());
     said.insert(NUMBER.into(), 1.into());
     said.insert("said_by".into(), "Strehl".into());
     said.insert(WHY_NOT.into(), why.into());
@@ -211,12 +227,18 @@ mod tests {
         allow_layers(root, false).unwrap();
         assert!(may(&edits, None, 2).contains("says 1"));
         allow_layers(root, true).unwrap();
-        take_the_word_back(&edits, "a layer was lost").unwrap();
+        take_the_word_back(&edits, "a layer was lost", "a").unwrap();
         assert!(may(&edits, None, 2).contains("says no, for a layer was lost"));
         assert!(read().contains("\"later\": \"word\""));
         // A person may look into it and say it again.
         allow_layers(root, true).unwrap();
         assert_eq!(may(&edits, None, 3), "yes");
+        // The same loss does not overrule that; the next one does.
+        take_the_word_back(&edits, "a layer was lost", "a").unwrap();
+        assert_eq!(may(&edits, None, 3), "yes");
+        take_the_word_back(&edits, "a layer was lost", "b").unwrap();
+        assert!(may(&edits, None, 2).contains("says no"));
+        allow_layers(root, true).unwrap();
         assert_eq!(std::fs::read_dir(root).unwrap().count(), 1, "no part stays");
         allow_layers(&root.join("not there"), true).unwrap_err();
         assert!(!root.join("not there").exists());
