@@ -1,0 +1,8 @@
+a step on this card: 2e-13 s at the dearest (measured); the driver is reset at 2 s in one piece
+2.0e-13 s a step | main: let through, longest piece 0.000 s, 0.0 s a plane | card, clock right: let through, longest piece 0.000 s, 0.0 s a plane | card, clock dead: let through, longest piece 0.000 s, 0.0 s a plane
+1.5e-12 s a step | main: let through, longest piece 0.003 s, 0.1 s a plane | card, clock right: let through, longest piece 0.003 s, 0.1 s a plane | card, clock dead: let through, longest piece 0.003 s, 0.1 s a plane
+2.0e-11 s a step | main: let through, longest piece 0.040 s, 1.6 s a plane | card, clock right: let through, longest piece 0.040 s, 1.6 s a plane | card, clock dead: let through, longest piece 0.040 s, 1.6 s a plane
+1.0e-10 s a step | main: refused by the trial, longest piece 0.133 s, 0.0 s a plane | card, clock right: refused by the trial, longest piece 0.133 s, 0.0 s a plane | card, clock dead: let through, longest piece 0.200 s, 8.1 s a plane
+4.0e-10 s a step | main: refused by the trial, longest piece 0.133 s, 0.0 s a plane | card, clock right: refused by the trial, longest piece 0.133 s, 0.0 s a plane | card, clock dead: let through, longest piece 0.800 s, 32.2 s a plane
+1.0e-09 s a step | main: refused by the trial, longest piece 0.083 s, 0.0 s a plane | card, clock right: refused by the trial, longest piece 0.083 s, 0.0 s a plane | card, clock dead: let through, longest piece 2.000 s, 80.6 s a plane
+4.0e-09 s a step | main: refused by the trial, longest piece 0.083 s, 0.0 s a plane | card, clock right: refused by the trial, longest piece 0.083 s, 0.0 s a plane | card, clock dead: let through, longest piece 8.000 s, 322.5 s a plane

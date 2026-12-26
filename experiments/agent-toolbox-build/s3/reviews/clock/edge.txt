@@ -1,0 +1,16 @@
+slot gpu.lock
+29 else if let through
+30 else if let through
+31 else if Error: --rule G:\strehl-work\tb-review-s3\rules\e.wgsl: the rule has too many branches: its trial takes each of them, and 32 ways through th
+32 else if Error: --rule G:\strehl-work\tb-review-s3\rules\e.wgsl: the rule has too many branches: its trial takes each of them, and 32 ways through th
+30 cases and a default let through
+31 cases and a default let through
+32 cases and a default Error: --rule G:\strehl-work\tb-review-s3\rules\e.wgsl: the rule has too many branches: its trial takes each of them, and 32 ways through th
+30 deep let through
+31 deep let through
+32 deep Error: --rule G:\strehl-work\tb-review-s3\rules\e.wgsl: the rule has too many branches: its trial takes each of them, and 32 ways through th
+100 in a row let through
+40 && in one line let through
+40 || in one line let through
+26 planes named in one line let through
+

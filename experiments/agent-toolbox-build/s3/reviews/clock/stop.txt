@@ -1,0 +1,19 @@
+slot gpu.lock
+--rule-minutes 0.03: exit 1, 2.9 s, left {} | ['Error: the merge by this rule was not done after 0.03 minutes, the most it was given. Give it more minutes, or work it out in the array that you hand in']
+--rule-minutes 0.06: exit 1, 4.7 s, left {} | ['Error: the merge by this rule was not done after 0.06 minutes, the most it was given. Give it more minutes, or work it out in the array that you hand in']
+--rule-minutes 0.09: exit 1, 6.4 s, left {} | ['Error: the merge by this rule was not done after 0.09 minutes, the most it was given. Give it more minutes, or work it out in the array that you hand in']
+--rule-minutes 0.12: exit 0, 6.4 s, left {'chosen-card-0.f32': '1d3f60bf551f', 'chosen-card-1.f32': '8c826b6031ef', 'chosen-card-2.f32': '56e4fd0f7b71', 'chosen-card-3.f32': '8ece031ef35a', 'chosen-card-4.f32': '517596d14112', 'chosen-card-5.f32': '91ab9ca695e3', 'chosen-card-6.f32': '8ee8e618cd50', 'chosen-card-7.f32': '2f20cd03c9cd', 'fold.json': 'c78ce85e0c58', 'light-card.f32': '4cf6c546e007'} | []
+--rule-minutes 0.15: exit 0, 6.5 s, left {'chosen-card-0.f32': '1d3f60bf551f', 'chosen-card-1.f32': '8c826b6031ef', 'chosen-card-2.f32': '56e4fd0f7b71', 'chosen-card-3.f32': '8ece031ef35a', 'chosen-card-4.f32': '517596d14112', 'chosen-card-5.f32': '91ab9ca695e3', 'chosen-card-6.f32': '8ee8e618cd50', 'chosen-card-7.f32': '2f20cd03c9cd', 'fold.json': '6696baa3701a', 'light-card.f32': '4cf6c546e007'} | []
+the fold after it:  the same bytes
+--rule-minutes=0: exit 1, left 0 | Error: --rule-minutes 0: more than none, and 180 at most
+--rule-minutes=-1: exit 1, left 0 | Error: --rule-minutes -1: more than none, and 180 at most
+--rule-minutes=nan: exit 1, left 0 | Error: --rule-minutes NaN: more than none, and 180 at most
+--rule-minutes=inf: exit 1, left 0 | Error: --rule-minutes inf: more than none, and 180 at most
+--rule-minutes=180.1: exit 1, left 0 | Error: --rule-minutes 180.1: more than none, and 180 at most
+--rule-minutes=1e-300: exit 1, left 0 | Error: --rule: by its trial it takes about 0 minutes for 12 planes, and --rule-minutes gives it 0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+--rule-minutes=x: exit 2, left 0 | error: invalid value 'x' for '--rule-minutes <MINUTES>': invalid float literal
+--rule-minutes=180: exit 0, left 9 | done
+without a rule: exit 2 error: the following required arguments were not provided:   --rule <FILE>  Usage: strehl-v4.exe window --out <OUT> --rule <FILE> --filled-by <BUILD> --rule-min
+processor with a rule: exit 1 Error: --rule is not possible here: a rule is lines for the graphics card, and the processor cannot run them: use --on card
+both with a rule: exit 1 Error: --rule is not possible here: a rule is lines for the graphics card, and the processor cannot run them: use --on card
+

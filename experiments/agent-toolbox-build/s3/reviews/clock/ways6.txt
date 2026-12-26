@@ -1,0 +1,20 @@
+slot gpu.lock
+1
+base ndow, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+Error: --rule G:\strehl-work\tb-review-s3\rules\w.wgsl: line 1: the rule asks for up to 7142 steps at every pixel of every plane, and 4000 are the most: work it out in the array that you hand in
+    fn bounds(h: Here) -> vec2f {
+
+base ndow, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+Error: --rule G:\strehl-work\tb-review-s3\rules\w.wgsl: line 1: the rule asks for up to 7142 steps at every pixel of every plane, and 4000 are the most: work it out in the array that you hand in
+    fn bounds(h: Here) -> vec2f {
+
+base ndow, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+Error: --rule G:\strehl-work\tb-review-s3\rules\w.wgsl: line 1: the rule asks for up to 7142 steps at every pixel of every plane, and 4000 are the most: work it out in the array that you hand in
+    fn bounds(h: Here) -> vec2f {
+
+Traceback (most recent call last):
+  File "G:\strehl-work\tb-review-s3\ways6.py", line 14, in <module>
+    b = min(g[3] for g in got['base'] if g)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: min() iterable argument is empty
+

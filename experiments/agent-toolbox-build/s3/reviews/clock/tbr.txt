@@ -1,0 +1,21 @@
+slot gpu.lock
+al's outline cannot be trusted: Strehl found no ground here, so nobody can tell the animal from it. field(S, 'subject', points) draws it by hand. 246 places of 64 px lost a quarter or more, the largest at x 224, y 32 (100 % of it). Your code did it, or the ground key.
+G:\strehl-work\tb-review-s3\temp\tmpyjz3aq5f\files\bare.tiff: 1000 x 1250, master photograph; Strehl's plain settings; own code 'Finish' before the curve, not declared; its light: a merge handed in, not timed, not cleared
+    BLACK WHERE THERE IS LIGHT: 2991 blocks of 16 px, 63.57 % of what is lit here, the brightest at x 984, y 1240. Your code did it, or the ground key.
+    DIM LIGHT GONE BLACK: lit pixels, those at 8 of 255 or more with the ground as shot, are at 2 or less at these settings. No share is given, for the animal's outline cannot be trusted: Strehl found no ground here, so nobody can tell the animal from it. field(S, 'subject', points) draws it by hand. 246 places of 64 px lost a quarter or more, the largest at x 224, y 32 (100 % of it). Your code did it, or the ground key.
+G:\strehl-work\tb-review-s3\temp\tmpyjz3aq5f\files\own.png: 1000 x 1250, master photograph; Strehl's plain settings; own code 'Finish' before the curve, not declared
+    BLACK WHERE THERE IS LIGHT: 2993 blocks of 16 px, 63.61 % of what is lit here, the brightest at x 984, y 1240. Your code did it, or the ground key.
+    DIM LIGHT GONE BLACK: lit pixels, those at 8 of 255 or more with the ground as shot, are at 2 or less at these settings. No share is given, for the animal's outline cannot be trusted: Strehl found no ground here, so nobody can tell the animal from it. field(S, 'subject', points) draws it by hand. 249 places of 64 px lost a quarter or more, the largest at x 224, y 32 (100 % of it). Your code did it, or the ground key.
+G:\strehl-work\tb-review-s3\temp\tmpyjz3aq5f\files\own.tiff: 1000 x 1250, master photograph; Strehl's plain settings; own code 'Finish' before the curve, not declared
+    BLACK WHERE THERE IS LIGHT: 2993 blocks of 16 px, 63.61 % of what is lit here, the brightest at x 984, y 1240. Your code did it, or the ground key.
+    DIM LIGHT GONE BLACK: lit pixels, those at 8 of 255 or more with the ground as shot, are at 2 or less at these settings. No share is given, for the animal's outline cannot be trusted: Strehl found no ground here, so nobody can tell the animal from it. field(S, 'subject', points) draws it by hand. 249 places of 64 px lost a quarter or more, the largest at x 224, y 32 (100 % of it). Your code did it, or the ground key.
+G:\strehl-work\tb-review-s3\temp\tmpyjz3aq5f\files\both.png: 1000 x 1250, master photograph; Strehl's plain settings, exposure +0.2; own code 'mine' (f Finish) before the curve, not declared; its light: a merge by a rule, bounds 7ca18c15ddb3, not timed, not cleared
+    BLACK WHERE THERE IS LIGHT: 2989 blocks of 16 px, 63.18 % of what is lit here, the brightest at x 984, y 1240. Your code did it, or the ground key.
+    DIM LIGHT GONE BLACK: lit pixels, those at 8 of 255 or more with the ground as shot, are at 2 or less at these settings. No share is given, for the animal's outline cannot be trusted: Strehl found no ground here, so nobody can tell the animal from it. field(S, 'subject', points) draws it by hand. 244 places of 64 px lost a quarter or more, the largest at x 32, y 32 (100 % of it). Your code did it, or the ground key.
+....
+----------------------------------------------------------------------
+Ran 9 tests in 57.556s
+
+OK
+
+end
