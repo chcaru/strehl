@@ -13,6 +13,7 @@ use crate::{
     export::check_cancel,
     gamut::GamutKnee,
     image::srgb_encode,
+    layers::Layers,
     plate::PlateMap,
     resample::{Resize, catmull_rom, resize_rgb},
     scale_bar::{Burn, ScaleBarReport, burn_scale_bar, scale_bar_font},
@@ -160,6 +161,26 @@ impl Layout {
                 )
             }
             Geometry::Plate(map) => plate_sample(image, map, x, y),
+        }
+    }
+
+    /// The layers after the curve over a developed pixel. What a plate adds past
+    /// the photograph has none, and HDR has no place for them.
+    #[inline]
+    pub fn over(
+        &self,
+        layers: &Layers,
+        image: &LinearImage,
+        domain: Domain,
+        [x, y]: [u32; 2],
+        uv: [f32; 2],
+        p: [f32; 3],
+    ) -> [f32; 3] {
+        match domain {
+            Domain::Sdr(space, _) if !layers.is_empty() && self.nearest(image, x, y).is_some() => {
+                layers.over_display(p, uv, space)
+            }
+            _ => p,
         }
     }
 
@@ -410,6 +431,7 @@ pub(crate) fn develop_buffer(
     recipe: &PreparedRecipe<'_>,
     domain: Domain,
     layout: &Layout,
+    layers: &Layers,
     coverage: Option<&[u8]>,
     cancel: &AtomicBool,
 ) -> Result<Buffer> {
@@ -423,6 +445,7 @@ pub(crate) fn develop_buffer(
             for (x, out) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                 let (raw, uv) = layout.sample(image, x as u32, y as u32);
                 let p = develop_value(image, recipe, domain, raw, uv);
+                let p = layout.over(layers, image, domain, [x as u32, y as u32], uv, p);
                 ensure!(
                     p.iter().all(|v| v.is_finite()),
                     "development produced non-finite output samples"

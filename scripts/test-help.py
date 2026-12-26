@@ -223,7 +223,7 @@ class Pages(unittest.TestCase):
         for name in H._planned():
             self.assertNotRegex(runs, rf'\n  {name} ')
             self.assertIn(name, rest)
-            self.assertIn('NOT BUILT', said(name))
+            self.assertIn('Without one, by hand' if name in H.HISTORY else 'NOT BUILT', said(name))
             self.assertNotIn('nobody has written', said(name))
         with mock.patch.dict(H.CALLS, keep=H.CALLS['fold']):        # a call that comes leaves the line by itself
             self.assertNotIn('keep', said(None).partition('Not built yet:')[2].partition('Each')[0])
@@ -335,6 +335,15 @@ class Pages(unittest.TestCase):
                 self.assertGreaterEqual(len(told), 0.8 * len(nothing), (whose, set(nothing) - set(told)))
                 print(f'search, {whose}: {len(led)} of {len(wishes)} led there, {len(told)} of {len(nothing)} told '
                       'that nothing fits', file=sys.stderr)
+
+    def test_the_calls_of_a_history_are_found_and_are_not_on_the_screen(self):
+        """The second review's M9: the way out of a refused history was in no answer."""
+        for words in ('merged again', 'I merged the photograph again and the history is refused'):
+            self.assertIn('  merged_again (for a photograph with a history)', H.search(words).splitlines()[2])
+        for name, (file, _) in H.HISTORY.items():
+            self.assertNotIn(name + ' ', H.screen())
+            self.assertIn(f'from bench.{file} import {name}', H._history_page(name))
+            self.assertLessEqual(max(map(len, H._history_page(name).splitlines())), 120)
 
     def test_the_search_finds_and_says_when_it_does_not(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
@@ -1042,7 +1051,7 @@ class Photograph(unittest.TestCase):
         self.says('develop', 'no file goes into a folder that holds a master, of this photograph or of another', 'now at 2 or less',
                   '.tiff and .png with 16 bits, .jpg with 8', 'An old file is never written over',
                   'larger than that it never gets', 'a short run goes before it, and up to two full ones follow', 'With a function, name= makes the whole at once',
-                  'changes nothing yet', 'exposure in stops', 'keeps 12 GB')
+                  'False leaves out the layers', 'exposure in stops', 'keeps 12 GB')
         import cv2
         S, develop, out = self.S, bench.develop, self.temp / 'out'
         self.assertEqual(self.cost(develop, S, {'exposure': .5}, name='bright'), 0)
