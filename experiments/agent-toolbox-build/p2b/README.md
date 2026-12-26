@@ -643,8 +643,8 @@ library still writes over a layer; the history has it, and this build shows it a
 | the first screen of the bench | 45 lines |
 | `strehl-cli --lib`, filters `recipe`, `develop`, `switches` | 59 passed in one run; see below |
 
-Of `strehl-cli` only those three filters ran, in a copy of the tree. One of `switches` failed there first: the
-history's program is in a crate of the engine, and `switches.toml` did not know the setting that part c
+Of `strehl-cli` only those three filters ran, in a copy of the tree. One of `switches` failed there first:
+the history's program is in a crate of the engine, and `switches.toml` did not know the setting that part c
 reads in it. It is a line under `not-switches` now, in a commit after `0add1d1bb`; the three were run
 again with it. `check-defaults.py` knows the setting too, and says 0 undeclared.
 
