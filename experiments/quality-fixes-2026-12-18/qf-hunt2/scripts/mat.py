@@ -16,13 +16,19 @@ FINALS: the owner's chosen pictures, 16 bit as shown: beetle, scarab (its own fr
     row(cells, titles, zoom) cells of one size, side by side, each pixel doubled, a title over each
 """
 import os
+import sys
 
+sys.path.insert(0, 'C:/strehl-scratch/impl/root')
+try:                                                      # this PC's own hard limit, where it is there
+    import memguard
+    memguard.limit(2.5)
+except ImportError:
+    pass
 for _n in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS'):    # before numpy: 32 threads would reserve 1.5 GB each process
     os.environ.setdefault(_n, '4')
 
 import json
 import pathlib
-import sys
 import threading
 import time
 
