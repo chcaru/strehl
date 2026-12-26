@@ -652,6 +652,101 @@ again with it. `check-defaults.py` knows the setting too, and says 0 undeclared.
 `<the copy>.made.toml`. The page of `merged_again` says so. Without that record the picture is judged as
 every picture without one.
 
+## The fifth round: the plan, written before any code
+
+Parts d and e, on main 2b4da9a51 merged in (`1c4793df9`). The row P2 of the design says of them:
+"`layer` ... a second pass laid on the first, and a layer from it". Its pass lines: "Step 7 of 12 is
+taken out, and the picture is the same as if it had never been: with the dust step off, the dust shows
+again under the curve above it. A saved pile fails that." And: "The mix you like best is made again as
+one layer, and the hairs you missed are in it."
+
+| Slice | What it adds | Its test, and the input that fails it |
+| --- | --- | --- |
+| 1 | A layer carries the debts of renders whose light it brought | A pass with a record that says NOT TIMED. Before: nothing said it |
+| 2 | The history knows over which steps a layer was reckoned | The lower step is taken off. Before: nobody says that the layer still shows it |
+| 3 | Part d: `layer(S, function, ...)` and `layer(S, again=n)` | Dust, a function over it, dust off. Without `again=` the picture differs: that is the saved pile |
+| 4 | `stack([a, b])`, `S.passes`, a measured fit | A planted shift and turn, to 0.1 px; a mirrored picture and plain noise are refused |
+| 5 | Part e: `layer(S, picture, detail=...)` | Hairs in one capture only, a pit in the other only. By the mask alone one of the two is lost |
+| 6 | Pages, record, suites, the setting off | `desk.py off` against the build before part b |
+
+Two choices. Opening runs no code, and neither does an undo: it says what is out of date, and `again=`
+mends it. And `detail='finer'` acts only where `inside=` is above 0, so that `inside=` stays the edge of
+every step. The design's sentence, "fine detail comes from the capture that shows more of it", can be
+read wider than the mask.
+
+## Part d: a layer made by a function
+
+`layer(S, calm, inside=mirrors, handles={'ceiling': 0.8}, margin=90)` runs the function in the agent's own
+Python and keeps its pixels as an array layer. So the settings, the desktop, every export, an undo, a
+limit and a hold take it as they take an array, and opening a photograph runs no code.
+
+| Question | Answer |
+| --- | --- |
+| What it may read | `p`, as in `look(function)`: the light or the finished picture there, with the layers beneath laid in, fields, `p.once`. It is the agent's own program: what that may read and write, it may |
+| What it may write | The bench takes the array that it returns, and nothing else |
+| It fails half way | Nothing is laid, no file is left, the history has no line. The same for a wrong shape, a value that is no number, and a function that needs more round it than its margin |
+| A stranger's function | A tool of the shelf whose text nobody has read here is refused before it runs, in the shelf's own words. There is no question to a person yet: guard 5 of the design ("Trust the author") is not built |
+| What the history keeps | The function's text and fingerprint, handles, margin, the numbers of `p.once`, and the steps whose light it read |
+| A step beneath it changes | The layer still shows what was. The call that changed it says so, `S.history()` and the window too. `layer(S, again=n)` runs it over what stands now, and after it those that lie over it |
+| Marks | Those given, or *not declared*. With them the marks and debts of every layer that it read, and of a picture or another capture that it took from around it |
+
+**A heal stays.** A layer before the curve lies over the heals of Develop, and `p.light` is of before
+them. So the call leaves the healed places out of the mask and says how many pixels.
+
+**`look(function)` shows what `layer` lays.** Before this round it ran a function on the bare master and
+laid the older layers over it. Now both run it over the layers before the curve.
+
+## Part e: a second pass, and the mix as one layer
+
+`S = stack(['harsh', 'crossed'], name='two lights')` opens two captures as one: S is the first, its
+settings and history too, and `S.passes[1]` the other, with its own settings. How the other lies on the
+first is measured: phase correlation of the fine structure in blocks, one plain fit of a shift, a
+stretch and a turn, and one cubic resampling. It is written into the step with what it leaves over.
+Under six blocks that agree, or under half of those with structure, or over 0.5 px left, it is refused.
+
+`layer(S, develop(S.passes[1]), after='curve', inside=mask, detail='finer')` lays the mix as one step:
+
+- `'mask'`: the other picture where the mask lets it.
+- `'finer'`: the mask decides the broad light. The layers of 3 to 12 px and under 3 px come each from
+  the picture that shows more of it round the place, and from the other one at least as much as the mask
+  says. This is the rule of the mend of 2026-12-24 (`mend.py`), without its places drawn by hand.
+- `'below'`: the fine detail stays that of the picture beneath.
+- With `before='curve'` the other capture's master is laid, and its own settings are not.
+
+![five crops](mix-of-two-captures.jpg)
+
+One place of the made pair at native scale, 300 px wide: the harsh light, the crossed light, the two with
+`'mask'`, the two with `'finer'`, and at the right a function layer (light over 0.05 taken down). The mask
+is the mirror, and 0.004 on the rest of the animal. With `'mask'` the hairs are missed; with `'finer'` they
+are there and the pit at the left stays. Two costs are to be seen. The skin has more grain with
+`'finer'`, for the crossed picture is lighter and shows more contrast there. And the bright rim
+round the mirror is the crossed skin, for this mask is 4 px larger than the mirror: no call finds the edge.
+
+**A cover holds.** Under a heal, or a layer that was drawn or added, the other capture is not laid.
+`covers=False` lays it, and nothing else does.
+
+**Debts.** A mix marks itself *mixed* and names both captures with their masters' SHA-256. What the other
+render owes (`.made.toml` beside its master) goes into the layer: the settings have number 3 then, the
+line needs format 4, and `strehl-keeps.json` must say 3. A build that knows only number 2 would export
+such a layer and not say NOT TIMED, so it must not read it. A layer without debts keeps number 2 and
+format 3. A record that belongs to another picture counts as NOT CLEARED. An export says all of it in
+the picture, in its record and in the answer; in HDR a layer after the curve is left out, by name, and
+its debts with it.
+
+**Is the owner's favourite of 2026-12-24 possible with it?** Its main step is: one mask over shield and
+wing cases, `'finer'`, and a small share on head and legs. ARGUED, from its scripts; no real photograph
+was opened here. Still missing for that very picture:
+
+1. A mask for the colour of its own. There head and legs took 75 % of the crossed light and 35 % of its
+   colour. Here a hair brings its colour, and all else goes by one mask.
+2. The rule for lit bands, where the crossed picture might cut pits and lift less.
+3. The soft fit into the screen's colours at the end. Here a value over 1 is cut.
+4. The harsh half was a finished picture ("C finished": a light map, a tone, 1.27 % drawn). It comes in
+   as layers of its own, and nobody has laid those yet.
+5. The later repairs by hand: covers, one outline, the hem. They are layers with an array, each drawn anew.
+6. Both captures with a settings file saved by Develop, in a library that a desktop with the history on
+   has opened.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
@@ -681,7 +776,6 @@ it all back. This window does not notice: it looks at the history file and not a
 **Of part c**
 
 - The strength of a layer as a slider in the window; until then it is laid again with another strength.
-- A layer that is a function (part d); the second pass and the mix (part e).
 - The timing above. No large photograph was tried: the largest here has 6 MP.
 
 **Smaller**
