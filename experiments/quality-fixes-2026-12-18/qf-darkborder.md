@@ -119,5 +119,5 @@ built from `a5a801b25` itself.
   no crash.
 
 **On main with the mended wait on the card** (`9429f3160` merged in), against a program built from that
-commit: 20 of 20 made stacks the same again. `strehl-cli` 866 passed, `strehl-core` 1017, `strehl-gpu` 12
-without the card and 20 with it, 0 failed. The group reports and `test-bench-m1.py` were not run again.
+commit: 20 of 20 made stacks the same again. `strehl-cli` 866 passed, `strehl-core` 1017, `strehl-gpu`
+12 without the card and 20 with it, 0 failed. The group reports and `test-bench-m1.py` were not run again.
