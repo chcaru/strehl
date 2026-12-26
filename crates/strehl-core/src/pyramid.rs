@@ -87,7 +87,9 @@ mod relative_evidence;
 mod window;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
-pub use one_exposure::{ONE_EXPOSURE_ENV, OneExposure, one_exposure_default};
+pub use one_exposure::{
+    Form as OneExposureForm, ONE_EXPOSURE_ENV, OneExposure, one_exposure_default,
+};
 pub use pit_floors::{
     Extremes, Mended, PITS_ENV, PitMode, PitRead, PlaneIn, SiteNoise, pits_default,
 };
@@ -3169,8 +3171,15 @@ impl BandMerge {
                 p: self.cfg.exponent_at(k, nb),
                 ratio: self.cfg.pooled_evidence_ratio,
                 levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
+                reference: self.weight_reference(k),
             })
             .collect()
+    }
+
+    /// What level `k`'s weights are measured from: [`SNR_REF`], and higher with a rule
+    /// that needs the room ([`one_exposure::ROOM`]).
+    fn weight_reference(&self, k: usize) -> f32 {
+        SNR_REF * self.cfg.one_exposure.map_or(1.0, |one| one.room(k))
     }
 
     pub fn config(&self) -> MergeConfig {
@@ -3838,7 +3847,7 @@ impl BandMerge {
         rayon::join(
             || luma_pyr.build_shown(luma, ws_luma, |levels| chain.keep_light(levels, on)),
             || {
-                let variance = match self.cfg.one_exposure {
+                let variance = match self.cfg.one_exposure.filter(OneExposure::rules) {
                     Some(rule) => parts.split(rule, luma, variance, &self.sizes, ws_var),
                     None => {
                         parts.clear();
@@ -4000,6 +4009,8 @@ impl BandMerge {
                     // The default route: every per-coefficient step of the
                     // general route below, in one sweep. See
                     // `fused_pooled_level`.
+                    let reference = self.weight_reference(k);
+                    let bounded = self.cfg.one_exposure.is_some_and(|one| one.bounded());
                     let ensemble = (!self.zmax.is_empty()).then(|| EnsembleSums {
                         zmax: &mut self.zmax[k][..px],
                         zsum: &mut self.zsum[k][..px],
@@ -4035,6 +4046,8 @@ impl BandMerge {
                             ratio: self.cfg.pooled_evidence_ratio,
                             levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
                             admission: self.cfg.admission,
+                            reference,
+                            bounded,
                         },
                         sq,
                         vv,
@@ -6049,6 +6062,8 @@ pub struct LevelScalars {
     pub p: f32,
     pub ratio: f32,
     pub levels: f32,
+    /// What the level's weights are measured from.
+    pub reference: f32,
 }
 
 /// See [`BandMerge::totals_mut`].
@@ -6117,6 +6132,10 @@ struct FusedLevel {
     ratio: f32,
     levels: f32,
     admission: AdmissionMode,
+    /// [`SNR_REF`], or higher where the weights need room.
+    reference: f32,
+    /// In filled light a size adds at most what the finer ones give.
+    bounded: bool,
 }
 
 /// One level's ensemble accumulators.
@@ -6171,19 +6190,32 @@ fn fused_pooled_level(
         None => sq[i],
         Some(more) => (sq[i] - ONE_EXPOSURE_TIMES * (s.beta * more[i].max(0.0))).max(0.0),
     };
+    // This size's own evidence, in units of the noise it is held against.
+    let own = |i: usize| {
+        let (v, full) = (vv[i], detail(i) / unit(vv[i]));
+        match more.map(|more| more[i]) {
+            Some(more) if s.bounded && !s.first && more > 0.0 => {
+                let (all, finer) = (v + more, s.ratio * ev_next[i]);
+                let held = full.min(finer.max(sq[i] / unit(all)));
+                let part = more / all;
+                (1.0 - part) * full + part * held
+            }
+            _ => full,
+        }
+    };
     let one = |i: usize, ev: &mut f32, w: &mut f32| {
-        let (v, e) = (vv[i], detail(i));
+        let v = vv[i];
         *ev = if s.first {
-            e / unit(v)
+            own(i)
         } else {
-            s.ratio * ev_next[i] + e / unit(v)
+            s.ratio * ev_next[i] + own(i)
         };
         let eff = unit(v) * *ev / s.levels;
         let floor = band_floor(s.gate, s.beta, v);
         *w = match s.admission {
             AdmissionMode::HardFloor => {
                 let excess = (eff - floor).max(0.0);
-                select_weight(excess, floor, s.p, s.r_floor)
+                select_weight_from(excess, floor, s.p, s.r_floor, s.reference)
             }
             AdmissionMode::FloorPedestalV1 => {
                 assert!(v.is_finite(), "FloorPedestalV1: invalid variance");
@@ -6219,7 +6251,7 @@ fn fused_pooled_level(
                     let i = c * CHUNK + j;
                     one(i, &mut evc[j], &mut wc[j]);
                     let e = sq[i];
-                    let z = detail(i) / (s.beta * vv[i].max(0.0)).max(unit_min);
+                    let z = own(i);
                     zmc[j] = zmc[j].max(z);
                     zsc[j] += z;
                     lsc[j] += lv[i];
@@ -6450,13 +6482,20 @@ fn significance_floor(gate: f32) -> f32 {
 /// construction.
 #[inline]
 fn select_weight(excess: f32, floor: f32, p: f32, r_floor: f32) -> f32 {
+    select_weight_from(excess, floor, p, r_floor, SNR_REF)
+}
+
+/// [`select_weight`] measured from another reference than [`SNR_REF`]: the planes'
+/// weights keep their ratios, and stand elsewhere between the two ends of the range.
+#[inline]
+fn select_weight_from(excess: f32, floor: f32, p: f32, r_floor: f32, reference: f32) -> f32 {
     if excess <= 0.0 {
         return 0.0;
     }
     // `floor` is zero only where the noise model says this pixel has no noise
     // at all, which cannot happen physically but can happen at a clamped black
     // pixel. Treat it as "one DN^2" rather than dividing by zero.
-    let mut r = excess / floor.max(1.0) / SNR_REF;
+    let mut r = excess / floor.max(1.0) / reference;
     if r_floor > 0.0 {
         // Branch rather than always calling `hypot`: with the fix disabled the
         // arithmetic must be untouched, so the null arm is byte-exact by

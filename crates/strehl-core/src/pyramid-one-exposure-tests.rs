@@ -1,6 +1,7 @@
 //! The fold with one exposure's noise ([`OneExposure`]): off, the same bytes; on,
 //! a glint's core keeps the sharp plane's top and flat bright light is averaged.
 use super::*;
+use one_exposure::Form;
 
 const W: usize = 96;
 const H: usize = 80;
@@ -86,7 +87,11 @@ fn glint(q: usize, x: usize, y: usize) -> f32 {
 }
 
 fn rule() -> Option<OneExposure> {
-    Some(OneExposure::of(&NOISE))
+    with(Form::On)
+}
+
+fn with(form: Form) -> Option<OneExposure> {
+    Some(OneExposure::of(&NOISE).with(form))
 }
 
 /// The sharp plane is clipped in its core and has the shorter exposure's noise; a
@@ -97,12 +102,17 @@ fn a_glint_s_core_comes_from_its_sharp_plane() {
     let at = 40 * W + 48;
     let sharp = glint(4, 48, 40);
     let top = |rule| fold(9, rule, glint, |_, l| l > CLIP)[at];
-    let (without, with) = (top(None), top(rule()));
-    assert!(
-        without < 0.7 * sharp,
-        "without the rule {without} of {sharp}"
-    );
-    assert!(with > 0.9 * sharp, "with the rule {with} of {sharp}");
+    for without in [None, with(Form::Room)] {
+        let without = top(without);
+        assert!(
+            without < 0.7 * sharp,
+            "without the rule {without} of {sharp}"
+        );
+    }
+    for form in [Form::On, Form::Bounded] {
+        let top = top(with(form));
+        assert!(top > 0.9 * sharp, "with the rule {form:?} {top} of {sharp}");
+    }
 }
 
 /// Bright light without detail is averaged, as without the rule: the extra noise
@@ -123,11 +133,14 @@ fn flat_bright_light_is_still_averaged() {
         }
         (s / n).sqrt()
     };
-    let (without, with) = (spread(None), spread(rule()));
-    assert!(
-        with < 1.1 * without,
-        "{with} DN with the rule, {without} without"
-    );
+    let without = spread(None);
+    for form in [Form::On, Form::Bounded, Form::Room] {
+        let with = spread(with(form));
+        assert!(
+            with < 1.1 * without,
+            "{with} DN with the rule {form:?}, {without} without"
+        );
+    }
 }
 
 /// What the number [`one_exposure::TIMES`] is for: light without detail that every
@@ -137,10 +150,13 @@ fn flat_bright_light_is_still_averaged() {
 #[test]
 fn light_without_detail_is_a_mean_of_the_planes() {
     const PLANES: usize = 40;
-    for light in [60_000.0f32, 13_000.0, 100.0] {
+    for (light, form) in [60_000.0f32, 13_000.0, 100.0]
+        .into_iter()
+        .flat_map(|l| [(l, Form::On), (l, Form::Bounded)])
+    {
         // The rim keeps the long exposure; a dark place beside a clip is filled too.
         let at = |_, x, _| if x < 30 { 300.0 } else { light };
-        let v = fold(PLANES, rule(), at, |_, l| l == light);
+        let v = fold(PLANES, with(form), at, |_, l| l == light);
         let one = (0.5 * K * K * (1.78 + 0.404 * light / K)).sqrt();
         let (mut s, mut n) = (0f64, 0f64);
         for y in 16..H - 16 {
@@ -153,7 +169,7 @@ fn light_without_detail_is_a_mean_of_the_planes() {
         let even = (PLANES as f64).sqrt().recip();
         assert!(
             spread < 1.5 * even,
-            "at {light} DN {spread:.2} of one plane's noise; an even mean has {even:.2}"
+            "at {light} DN {form:?} {spread:.2} of one plane's noise; an even mean has {even:.2}"
         );
     }
 }
@@ -206,6 +222,79 @@ fn without_a_shorter_exposure_nothing_changes() {
     assert_eq!(of(None), of(rule()));
 }
 
+/// One place of one size: the evidence and the weight of a plane there, with what its
+/// finer sizes show, its detail's energy, its noise and what a shorter exposure adds.
+fn place(form: Form, k: usize, finer: f32, energy: f32, noise: f32, more: Option<f32>) -> [f32; 2] {
+    let one = OneExposure::of(&NOISE).with(form);
+    let (mut ev, mut w) = ([0f32], [0f32]);
+    let more = more.map(|more| [more]);
+    fused_pooled_level(
+        FusedLevel {
+            first: k == 0,
+            beta: 1.0,
+            gate: 2.0,
+            p: 8.0,
+            r_floor: 0.0,
+            ratio: 2.0,
+            levels: pooled_levels(2.0, k),
+            admission: AdmissionMode::HardFloor,
+            reference: SNR_REF * one.room(k),
+            bounded: one.bounded(),
+        },
+        &[energy],
+        &[noise],
+        more.as_ref().map(|more| &more[..]),
+        &[0.0],
+        &[finer],
+        &mut ev,
+        &mut w,
+        None,
+    );
+    [ev[0], w[0]]
+}
+
+/// Three real planes' evidence at a veil of the dragonfly, ten million and more: with
+/// the rule alone their weights are one and the same, and a blurred plane counts as
+/// much as the sharp one. That is the input that must fail. With room they differ as
+/// their evidence does, to the eighth power.
+#[test]
+fn strong_planes_do_not_tie_with_room() {
+    let weights =
+        |form, k| [1.0e7f32, 2.0e7, 2.7e7].map(|e| place(form, k, 0.0, 7.0 * e, 1.0, None)[1]);
+    let [a, b, c] = weights(Form::On, 2);
+    assert!(a == b && b == c, "{a} {b} {c}");
+    for form in [Form::Bounded, Form::Room] {
+        let [a, b, c] = weights(form, 2);
+        assert!((b / a / 256.0 - 1.0).abs() < 0.01, "{a} {b}");
+        assert!((c / b / 1.35f32.powi(8) - 1.0).abs() < 0.01, "{b} {c}");
+        // The two finest sizes keep the reference that they had.
+        assert_eq!(weights(form, 1), weights(Form::On, 1));
+    }
+}
+
+/// In filled light a size gives at most what the finer ones do, and at least what it
+/// gives with the plane's true noise; without a shorter exposure all that it has.
+#[test]
+fn filled_light_is_bounded_by_the_finer_sizes() {
+    // Detail 8,000 times the noise; the shorter exposure adds 99 times the noise.
+    let own = |form, finer, more| place(form, 1, finer, 8_000.0, 1.0, more)[0] - 2.0 * finer;
+    let full = 8_000.0 - TIMES * 99.0;
+    let near = |a: f32, b: f32| assert!((a / b - 1.0).abs() < 1e-3, "{a} and not {b}");
+    use one_exposure::TIMES;
+    let filled = Some(99.0);
+    for finer in [0.0, 100.0, 1_000.0, 1e5] {
+        near(own(Form::On, finer, filled), full);
+        near(own(Form::Bounded, finer, None), 8_000.0);
+        let held = full.min((2.0 * finer).max(80.0));
+        near(own(Form::Bounded, finer, filled), 0.01 * full + 0.99 * held);
+    }
+    // The finest size has nothing finer.
+    assert_eq!(
+        place(Form::Bounded, 0, 0.0, 8_000.0, 1.0, filled),
+        place(Form::On, 0, 0.0, 8_000.0, 1.0, filled)
+    );
+}
+
 /// A plane rebuilt from shots that moved has more noise everywhere. That is its
 /// own and stays with it: without a shorter exposure the same bytes, and beside
 /// one the glint's core comes from the sharp plane all the same.
@@ -235,7 +324,9 @@ fn a_rebuilt_plane_keeps_its_own_noise() {
 fn the_switch_is_off_unless_on_and_refuses_anything_else() {
     use std::env::VarError::NotPresent;
     let of = |v: &str| one_exposure::one_exposure_from(Ok(v.into()));
-    assert_eq!(one_exposure::one_exposure_from(Err(NotPresent)), Ok(false));
-    assert_eq!((of("off"), of(" on ")), (Ok(false), Ok(true)));
+    assert_eq!(one_exposure::one_exposure_from(Err(NotPresent)), Ok(None));
+    assert_eq!((of("off"), of(" on ")), (Ok(None), Ok(Some(Form::On))));
+    assert_eq!(of("bounded"), Ok(Some(Form::Bounded)));
+    assert_eq!(of("room"), Ok(Some(Form::Room)));
     assert!(of("yes").is_err());
 }

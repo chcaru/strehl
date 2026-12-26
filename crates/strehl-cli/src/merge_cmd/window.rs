@@ -1461,7 +1461,7 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
     if let Some(camera) = args
         .camera
         .as_ref()
-        .filter(|_| pits.is_some() || one_exposure || args.finish)
+        .filter(|_| pits.is_some() || one_exposure.is_some() || args.finish)
     {
         ensure!(
             kept.noise.is_none(),
@@ -1473,19 +1473,21 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         kept.camera = Some(camera.clone());
     }
     let edge = head["switches"][crate::highlight_fusion::edge::EDGE_ENV].as_str();
-    if let Some(said) = one_exposure::without_the_rule(edge, one_exposure || args.light.is_some()) {
+    let rules =
+        one_exposure.is_some_and(|form| form != strehl_core::pyramid::OneExposureForm::Room);
+    if let Some(said) = one_exposure::without_the_rule(edge, rules || args.light.is_some()) {
         eprintln!("{said}");
     }
-    if one_exposure {
+    if let Some(form) = one_exposure {
         let noise = kept.noise.with_context(|| {
             format!(
-                "{}=on is not possible here: an older build filled this window, and its list does \
+                "{} is not possible here: an older build filled this window, and its list does \
                  not hold the noise of its camera. Name the camera and its ISO, as in --camera \
                  ILCE-7CR:100",
                 strehl_core::pyramid::ONE_EXPOSURE_ENV
             )
         })?;
-        kept.cfg.one_exposure = Some(strehl_core::pyramid::OneExposure::of(&noise));
+        kept.cfg.one_exposure = Some(strehl_core::pyramid::OneExposure::of(&noise).with(form));
     }
     kept.want_halves = finish.as_ref().is_some_and(finish::Asked::alone);
     if pits.is_some() {

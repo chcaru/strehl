@@ -316,9 +316,9 @@ fn clamp80(x: f32) -> f32 {
 
 // select_weight with r_floor == 0. ln and exp through their screens, falling
 // back to the f64 functions where a screen cannot decide.
-fn select_weight(excess: f32, floor_: f32, pw: f32) -> f32 {
+fn select_weight(excess: f32, floor_: f32, pw: f32, reference: f32) -> f32 {
     if (excess <= 0.0) { return 0.0; }
-    let r = div(div(excess, max(floor_, 1.0)), 64.0);
+    let r = div(div(excess, max(floor_, 1.0)), reference);
     if (pw == 1.0) { return r; }
     if (pw == 2.0) { return r * r; }
     let ls = ln_screen(r);
@@ -463,9 +463,11 @@ fn smooth_v(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
 
 // One level's evidence, weight and ensemble sums (fused_pooled_level).
 // a = (sq, vv, lv, ev), b = (ev_next, weight, n, flags: 1 first, 2 ensemble,
-// 4 averaged, 8 a shorter exposure's extra noise at d.x, taken off g.z times),
+// 4 averaged, 8 a shorter exposure's extra noise at d.x, taken off g.z times,
+// 16 and there a size adds at most what the finer ones give),
 // c = (zmax, zsum, lsum, esum), f = (beta, gate, p, ratio),
-// g.x = levels, g.y = the noise unit's floor (noise_unit_min).
+// g.x = levels, g.y = the noise unit's floor (noise_unit_min), g.w = the
+// weights' reference.
 @compute @workgroup_size(256)
 fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let i = gid(id, nwg);
@@ -479,23 +481,33 @@ fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) 
     let v = work[p.a.y + i];
     let energy = work[p.a.x + i];
     var e = energy;
+    var more = 0.0;
     if ((flags & 8u) != 0u) {
-        e = max(energy - p.g.z * (beta * max(work[p.d.x + i], 0.0)), 0.0);
+        more = work[p.d.x + i];
+        e = max(energy - p.g.z * (beta * max(more, 0.0)), 0.0);
     }
     let u = max(beta * max(v, 0.0), p.g.y);
+    var own = div(e, u);
+    if ((flags & 17u) == 16u && more > 0.0) {
+        let whole = v + more;
+        let least = div(energy, max(beta * max(whole, 0.0), p.g.y));
+        let held = min(own, max(ratio * work[p.b.x + i], least));
+        let part = div(more, whole);
+        own = (1.0 - part) * own + part * held;
+    }
     var ev: f32;
     if ((flags & 1u) != 0u) {
-        ev = div(e, u);
+        ev = own;
     } else {
-        ev = ratio * work[p.b.x + i] + div(e, u);
+        ev = ratio * work[p.b.x + i] + own;
     }
     work[p.a.w + i] = ev;
     let eff = div(u * ev, p.g.x);
     let fl = gate * beta * max(v, 0.0);
     let excess = max(eff - fl, 0.0);
-    work[p.b.y + i] = select_weight(excess, fl, pw);
+    work[p.b.y + i] = select_weight(excess, fl, pw, p.g.w);
     if ((flags & 2u) != 0u) {
-        let z = div(e, max(beta * max(v, 0.0), p.g.y));
+        let z = own;
         acc_st(p.c.x + i, max(acc_ld(p.c.x + i), z));
         acc_st(p.c.y + i, acc_ld(p.c.y + i) + z);
         acc_st(p.c.z + i, acc_ld(p.c.z + i) + work[p.a.z + i]);
