@@ -130,6 +130,47 @@ fn flat_bright_light_is_still_averaged() {
     );
 }
 
+/// Most of every plane comes from the shorter exposure: a blown ground, or a small
+/// window on one large glint. The rule still acts beside it, and the noise that is
+/// a plane's own does not depend on how much of it is filled.
+#[test]
+fn a_blown_ground_does_not_put_the_rule_out() {
+    for edge in [96, 60, 50, 44, 40] {
+        let light = |q, x, y| {
+            if x >= edge {
+                60_000.0
+            } else {
+                glint(q, x + 30, y)
+            }
+        };
+        let sharp = glint(4, 48, 40);
+        let top = |rule| fold(9, rule, light, |_, l| l > CLIP)[40 * W + 18] / sharp;
+        let (without, with) = (top(None), top(rule()));
+        assert!(without < 0.7, "{edge}: without the rule {without}");
+        assert!(with > 0.9, "{edge}: with the rule {with}");
+    }
+    let one = OneExposure::of(&NOISE);
+    for over in [0.5, 1.0, 1.27, 2.0] {
+        for filled in [0, 48, 52, 90, 99] {
+            let light = |i: usize| if i % 100 < filled { 60_000.0 } else { 200.0 };
+            let var: Vec<f32> = (0..9_900)
+                .map(|i| match i % 100 < filled {
+                    true => K * K * one.own(light(i) / K),
+                    false => over * one.own(light(i)),
+                })
+                .collect();
+            assert_eq!(
+                one.of_plane(light, &var),
+                one.times_over(over),
+                "{filled} %"
+            );
+        }
+    }
+    // Nothing but the shorter exposure: the model's own.
+    let var = vec![K * K * one.own(60_000.0 / K); 999];
+    assert_eq!(one.of_plane(|_| 60_000.0, &var), one);
+}
+
 /// A stack without a shorter exposure folds to the same bytes.
 #[test]
 fn without_a_shorter_exposure_nothing_changes() {
