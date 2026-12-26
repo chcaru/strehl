@@ -731,7 +731,7 @@ def fold(w, recipe=None, *, without=None, rule=None, fields=None, placebo=None, 
         cmd += ['--leave-out', leave_out] if leave_out else []
         cmd += _rule_command(w, rule, fields, placebo, out / 'rule')
         try:
-            said = _run(cmd, _environment(w.store, {}), out / 'log.txt', _rule_long if rule is not None else None)
+            said = _run(cmd, _environment(w.store, {}), out / 'log.txt', *([_rule_long] if rule is not None else []))
         except RuntimeError as why:
             if 'Fill the window again' in str(why):                 # the engine found it damaged
                 w._forget()
