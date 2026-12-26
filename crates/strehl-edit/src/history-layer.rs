@@ -35,6 +35,12 @@ pub struct NewLayer {
     pub what: Value,
 }
 
+/// Is it a word that a layer may say of its light? None is the camera's own, and a word
+/// that this build does not know is no word.
+fn is_a_word(mark: &str) -> bool {
+    Mark::of(mark).word() == mark && Mark::of(mark) != Mark::Captured
+}
+
 impl Line {
     /// The layer that this line lays, if it is as [`History::layer`] writes it.
     fn as_layer(&self) -> Option<Layer> {
@@ -48,7 +54,8 @@ impl Line {
         let own = self.is("step") && self.kind == LAYER && change.was.is_none();
         let named = layer.id == self.n.to_string() && change.at == format!("/layers/{}", self.n);
         let same = layer.sha256 == file.sha256 && layer.marks == self.marks;
-        (own && named && same && self.place.is_some()).then_some(layer)
+        let said = layer.validate().is_ok() && layer.marks.iter().all(|m| is_a_word(m));
+        (own && named && same && said && self.place.is_some()).then_some(layer)
     }
 
     pub(super) fn layer_in_words(&self) -> String {
@@ -126,8 +133,7 @@ impl History {
         if let Some(why) = self.read_only() {
             bail!("{why}");
         }
-        let known = |m: &String| Mark::of(m).word() == m && Mark::of(m) != Mark::Captured;
-        if let Some(word) = new.marks.iter().find(|m| !known(m)) {
+        if let Some(word) = new.marks.iter().find(|m| !is_a_word(m)) {
             let words: Vec<&str> = Mark::ALL[1..].iter().map(|m| m.word()).collect();
             bail!(
                 "\u{201c}{word}\u{201d} is no mark of a layer. There are: {}",

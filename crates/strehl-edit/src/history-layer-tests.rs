@@ -172,6 +172,19 @@ fn a_layer_that_was_put_into_the_file_is_not_laid() {
         assert_eq!(laid, 0, "{i}");
         assert!(said.contains("its own call did not write"), "{i}: {said}");
     }
+    // The words of its light are asked as the call asks them (the third review's N5):
+    // the same in the line and in the layer, and no layer all the same.
+    for word in ["captured", "taken with the camera as it is", "Drawn"] {
+        let (laid, said) = with(&|l| {
+            l.marks = vec![word.into()];
+            l.changes[0].now.as_mut().unwrap()["marks"] = json!([word]);
+        });
+        assert_eq!(laid, 0, "{word}");
+        assert!(
+            said.contains("its own call did not write"),
+            "{word}: {said}"
+        );
+    }
     // Without its checks renewed the whole line is one that a hand changed.
     let text = chained(history.lines()).replace("drawn", "added");
     std::fs::write(history_path(&photo.edits()), text).unwrap();
