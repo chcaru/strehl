@@ -365,7 +365,7 @@ class ADayInWords(unittest.TestCase):
         for day in ('24 December 2026', '24th December 2026', '24 december 2026', '24TH DEC 2026', 'the 24th of December 2026', '24. december 2026',
                     '24 of December, 2026', '24th  December\n2026', 'December 24th, 2026', 'december 24 2026', 'Dec. 24th 2026', '1st may 2026',
                     'December the 24th, 2026', 'Sept. 3rd, 2026', '2nd of June 2026', '24-Dec-2026', '24/dec/2026', '24.Dec.2026', '24_dec_2026',
-                    '24Dec2026', '2026 December 24', '2026-Dec-24', '24.12.2026', '24. 12. 2026', '24/12/2026', '2026-12-24', '2026-12-4',
+                    '24Dec2026', '2026 December 24', '2026-Dec-24', '24.12.2026', '24. 12. 2026', '24/12/2026', '24 Dec., 2026', '24th Sept., 2026', '2026-12-24', '2026-12-4',
                     '2026/1/2', '2026. 12. 24'):
             for words in (day, f'Taken on {day}; is it better?', f'({day})'):
                 with self.assertRaisesRegex(ValueError, 'holds a day', msg=words):

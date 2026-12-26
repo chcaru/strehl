@@ -60,7 +60,7 @@ _FROM, _TO = r'(?<![^\W_])', r'(?![^\W_])'              # no letter and no figur
 DATE = (r'[\w-]*(?<!\d)(?:19|20)\d{2}([-_./]?)(?:0[1-9]|1[0-2])\1(?:0[1-9]|[12]\d|3[01])(?!\d)[\w-]*'
         rf'|\b\d{{1,2}}(?:[/-]|\.\s?)\d{{1,2}}(?:[/-]|\.\s?){_YEAR}\b'
         rf'|{_FROM}{_YEAR}(?P<gap>[/-]|\.\s?)(?:0?[1-9]|1[0-2])(?P=gap)(?:0?[1-9]|[12]\d|3[01]){_TO}'
-        rf'|{_FROM}{_DAY}{_GAP}(?i:of\s+)?{MONTH},?{_GAP}{_YEAR}{_TO}'
+        rf'|{_FROM}{_DAY}{_GAP}(?i:of\s+)?{MONTH}\.?,?{_GAP}{_YEAR}{_TO}'
         rf'|{_FROM}{MONTH}{_GAP}(?i:the\s+)?{_DAY},?{_GAP}(?<!\d){_YEAR}{_TO}'
         rf'|{_FROM}{_YEAR}{_GAP}{MONTH}{_GAP}{_DAY}{_TO}')
 SIZE = r'(?<![\w.,])(?:\d{4,5}|\d{1,2},\d{3})(?!\w|[.,]\d)'
