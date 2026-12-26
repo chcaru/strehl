@@ -1,0 +1,6 @@
+harsh cells of the animal 10265 outside the windows 1112 mean change inside 1.555 outside 1.110
+[[5300, 5060, 'outside the windows, 6.5 of 255'], [5100, 1620, 'outside the windows, 6.3 of 255'], [5020, 4380, 'outside the windows, 4.9 of 255'], [1580, 2540, 'outside the windows, 4.7 of 255'], [1140, 7100, 'outside the windows, 4.3 of 255'], [5460, 1700, 'outside the windows, 3.8 of 255'], [780, 1740, 'outside the windows, 3.6 of 255'], [1140, 1860, 'outside the windows, 3.1 of 255']]
+ground, 0 stops up: middle, 99 %, greatest of unset [np.float64(0.0), np.float64(0.0), np.float64(153.0)] cure [np.float64(0.0), np.float64(0.0), np.float64(152.0)]
+   brighter by over 2: 57 px, by over 5: 8 greatest 9 largest pieces (x, y, w, h, px) [[2319, 1700, 6, 3, 6], [2315, 1685, 4, 3, 5], [2323, 1705, 4, 2, 4], [2326, 1698, 1, 3, 3], [2328, 1713, 1, 3, 3], [2330, 1713, 1, 3, 3]]
+ground, 2 stops up: middle, 99 %, greatest of unset [np.float64(0.0), np.float64(0.0), np.float64(255.0)] cure [np.float64(0.0), np.float64(0.0), np.float64(255.0)]
+   brighter by over 2: 752 px, by over 5: 114 greatest 24 largest pieces (x, y, w, h, px) [[6327, 4067, 9, 21, 137], [6326, 3858, 10, 20, 137], [2313, 1692, 16, 17, 74], [1785, 3977, 8, 9, 23], [2326, 1710, 7, 7, 19], [6176, 4240, 6, 4, 15]]

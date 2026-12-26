@@ -1,0 +1,20 @@
+harsh flat dark cells 41 spread of unset in R G B, and green without the shots own drawing, middle, DN [2.193 2.887 2.298 1.036]
+  grain, cure        over unset: middle [0.984 0.984 0.983 0.985], worst tenth [1.013 1.005 1.011 0.991], over 1.25: 0 of 41 in green
+  grain, guard       over unset: middle [1. 1. 1. 1.], worst tenth [1.002 1.    1.002 1.001], over 1.25: 0 of 41 in green
+  grain, cure-guard  over unset: middle [0.984 0.984 0.983 0.985], worst tenth [1.013 1.008 1.012 0.991], over 1.25: 0 of 41 in green
+  grain, untied      over unset: middle [0.999 1.    0.998 1.   ], worst tenth [1.    1.    0.999 1.   ], over 1.25: 0 of 41 in green
+  must fail, 10 % more grain laid in: middle 1.097
+  must fail, 25 % more grain laid in: middle 1.243
+ground: 40779248 px; unset holds [3.085 3.398 5.867] DN
+  cure        mean change [-0.001  -0.001  -0.0013] DN; as shown, over 2 of 255 brighter / darker: 39 / 271; 2 stops up: 584 / 926
+  guard       mean change [0. 0. 0.] DN; as shown, over 2 of 255 brighter / darker: 0 / 0; 2 stops up: 0 / 0
+  cure-guard  mean change [-0.001  -0.001  -0.0013] DN; as shown, over 2 of 255 brighter / darker: 39 / 271; 2 stops up: 584 / 926
+  untied      mean change [0.0368 0.0207 0.02  ] DN; as shown, over 2 of 255 brighter / darker: 3 / 0; 2 stops up: 21 / 21
+  must fail, 0.2 DN laid in: the mean reads [0.2 0.2 0.2]
+crossed flat dark cells 227 spread of unset in R G B, and green without the shots own drawing, middle, DN [1.91  3.031 3.525 1.083]
+  grain, cure        over unset: middle [0.982 0.985 0.988 0.986], worst tenth [1.001 1.008 1.007 1.   ], over 1.25: 2 of 227 in green
+  must fail, 10 % more grain laid in: middle 1.101
+  must fail, 25 % more grain laid in: middle 1.251
+ground: 40742515 px; unset holds [3.225 4.296 8.235] DN
+  cure        mean change [-0.0011 -0.0012 -0.0009] DN; as shown, over 2 of 255 brighter / darker: 9469 / 2051; 2 stops up: 1021759 / 3595
+  must fail, 0.2 DN laid in: the mean reads [0.2 0.2 0.2]

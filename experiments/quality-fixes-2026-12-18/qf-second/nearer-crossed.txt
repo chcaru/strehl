@@ -1,0 +1,9 @@
+crossed 0 2878 cells, unset stands off by 0.728 noises at the middle
+crossed 1 4158 cells, unset stands off by 0.542 noises at the middle
+crossed 2 1710 cells, unset stands off by 0.564 noises at the middle
+cure 8746 cells: by over 0.25: nearer 422, farther 0; by over 0.5: nearer 126, farther 0; by over 1: nearer 24, farther 0; by over 2: nearer 4, farther 0 | mean -0.0635
+   farthest: 
+   nearest: 3740,3140 -3.49; 3700,2580 -2.16; 3700,3020 -2.08; 3180,7340 -1.71; 2460,5300 -1.59; 3300,5180 -1.52; 2620,6180 -1.48; 2420,3900 -1.22; 2780,1500 -1.21; 2460,5020 -1.10
+blurred 8746 cells: by over 0.25: nearer 45, farther 7642; by over 0.5: nearer 23, farther 5745; by over 1: nearer 5, farther 2965; by over 2: nearer 0, farther 768 | mean 0.9206
+   farthest: 3740,3100 +8.88; 3700,2540 +8.57; 4780,1900 +6.31; 1300,1940 +6.26; 1300,4060 +5.68; 3540,2860 +5.67; 4100,3340 +5.64; 2420,5020 +5.63; 4740,2140 +5.63; 4220,3180 +5.61
+   nearest: 3140,1180 -1.66; 3660,1260 -1.11; 2620,6300 -1.07; 2180,2820 -0.87; 2020,3700 -0.84; 4260,2580 -0.76; 4260,2820 -0.73; 2860,1220 -0.67; 4380,3900 -0.65; 4380,3740 -0.65

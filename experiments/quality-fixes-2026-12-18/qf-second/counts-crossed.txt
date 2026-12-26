@@ -1,0 +1,13 @@
+torn, unset      : 0 of 527 glints with 3 holes or more
+  must fail, 3 px taken from every tenth: 55
+  glints of unset, light in cure: 527, middle 1.000, under half 0, over twice 0 []
+  glints of cure, under half in unset: 0 of 523
+  glints of unset, light in cure3: 527, middle 1.000, under half 0, over twice 0 []
+  glints of cure3, under half in unset: 0 of 523
+torn, cure       : 1 of 523 glints with 3 holes or more
+  glints of cure, light in cure3: 523, middle 1.000, under half 0, over twice 0 []
+  glints of cure3, under half in cure: 0 of 523
+torn, cure3      : 1 of 523 glints with 3 holes or more
+torn in cure and not in unset: 1 [(5786, 5361)]; the other way 0
+torn in cure3 and not in unset: 1 [(5786, 5361)]; the other way 0
+torn in cure3 and not in cure: 0 []; the other way 0

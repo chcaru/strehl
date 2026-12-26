@@ -1,0 +1,133 @@
+===== harsh window 0 unset: 3082 of 4422 cells of 40 px hold drawing that counts. The merge keeps 1.09 of it at the middle cell; 7 cells (0.2 %) are lost, under a half, and 0 keep under a quarter.
+161 cells (3.6 %) stand at the least of all planes, and 4 of the lost are among them.
+The worst: 2620, 3324 (kept 0.31, plane 113); 2940, 1844 (kept 0.42, plane 96); 2700, 3124 (kept 0.42, plane 110); 4300, 2164 (kept 0.44, plane 74); 2620, 3444 (kept 0.46, plane 115).
+--- cure against unset: drawing (7, 7, 0)
+Drawing: 7 cells lost before, 7 of them back, 0 newly lost.
+Black ground, 3556649 px round 1873, 1881, 3.8 DN in green: red -0.02, green -0.01, blue -0.02 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3267 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1912: 0 have a top over a tenth lower, 8 over a tenth higher. Rims round 1912: 0 got a wider bright one, 0 a wider dark one.
+--- guard against unset: drawing (7, 0, 0)
+Drawing: 7 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 3556649 px round 1873, 1881, 3.8 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3267 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1924: 19 have a top over a tenth lower, 19 over a tenth higher. Rims round 1924: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  glint dimmed: 4122, 3471 (-28.4 %); 2290, 2418 (-24.4 %); 2279, 3587 (-22.5 %); 4158, 2135 (-21.4 %); 2585, 2314 (-20.1 %)
+--- cure-guard against unset: drawing (7, 7, 0)
+Drawing: 7 cells lost before, 7 of them back, 0 newly lost.
+Black ground, 3556649 px round 1873, 1881, 3.8 DN in green: red -0.02, green -0.01, blue -0.02 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3267 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1915: 25 have a top over a tenth lower, 25 over a tenth higher. Rims round 1915: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  glint dimmed: 2585, 2314 (-25.6 %); 4122, 3471 (-24.5 %); 4158, 2135 (-21.7 %); 2279, 3587 (-21.6 %); 2393, 2098 (-20.5 %)
+--- untied against unset: drawing (7, 0, 0)
+Drawing: 7 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 3556649 px round 1873, 1881, 3.8 DN in green: red +0.17, green +0.23, blue +0.12 DN where it changes most, 32 to 64 px from its edge. OVER the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3267 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1922: 0 have a top over a tenth lower, 25 over a tenth higher. Rims round 1922: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  ground: 1873, 1881 (+0.2 DN)
+--- cure-guard against cure: drawing (0, 0, 0)
+Drawing: 0 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 3560740 px round 1873, 1881, 3.8 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3267 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1896: 25 have a top over a tenth lower, 16 over a tenth higher. Rims round 1896: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  glint dimmed: 2585, 2314 (-25.5 %); 4122, 3471 (-24.4 %); 4158, 2135 (-21.7 %); 2279, 3587 (-21.6 %); 2393, 2098 (-20.4 %)
+===== harsh window 1 unset: 3665 of 4221 cells of 40 px hold drawing that counts. The merge keeps 1.08 of it at the middle cell; 2 cells (0.1 %) are lost, under a half, and 0 keep under a quarter.
+57 cells (1.4 %) stand at the least of all planes, and 1 of the lost are among them.
+The worst: 2580, 3824 (kept 0.43, plane 122); 3180, 4504 (kept 0.46, plane 135).
+--- cure against unset: drawing (2, 2, 0)
+Drawing: 2 cells lost before, 2 of them back, 0 newly lost.
+Black ground, 1649110 px round 1771, 6196, 4.4 DN in green: red -0.01, green -0.01, blue -0.01 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3863 cells: NEW light that no near plane has in 1, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1679: 0 have a top over a tenth lower, 45 over a tenth higher. Rims round 1678: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  new light: 3580, 3904 (+11.0 DN)
+--- guard against unset: drawing (2, 0, 0)
+Drawing: 2 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 1649110 px round 1771, 6196, 4.4 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3863 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1694: 23 have a top over a tenth lower, 28 over a tenth higher. Rims round 1694: 0 got a wider bright one, 2 a wider dark one.
+Look at:
+  glint dimmed: 4072, 3699 (-29.0 %); 3812, 5565 (-28.7 %); 2355, 4325 (-25.6 %); 4056, 3702 (-19.4 %); 4124, 4037 (-19.4 %)
+  dark rim: 4364, 4256 (+4.5 %); 4385, 3993 (+3.2 %)
+--- cure-guard against unset: drawing (2, 2, 0)
+Drawing: 2 cells lost before, 2 of them back, 0 newly lost.
+Black ground, 1649110 px round 1771, 6196, 4.4 DN in green: red -0.02, green -0.01, blue -0.01 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3863 cells: NEW light that no near plane has in 1, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1694: 29 have a top over a tenth lower, 71 over a tenth higher. Rims round 1693: 0 got a wider bright one, 2 a wider dark one.
+Look at:
+  new light: 3580, 3904 (+11.0 DN)
+  glint dimmed: 4072, 3699 (-29.1 %); 3812, 5565 (-27.1 %); 2405, 4439 (-26.3 %); 4213, 3740 (-24.3 %); 2355, 4325 (-23.7 %)
+  dark rim: 4364, 4256 (+3.8 %); 4385, 3993 (+3.1 %)
+--- untied against unset: drawing (2, 0, 0)
+Drawing: 2 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 1649110 px round 1771, 6196, 4.4 DN in green: red +0.13, green +0.16, blue +0.09 DN where it changes most, 16 to 32 px from its edge. OVER the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3863 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1720: 0 have a top over a tenth lower, 93 over a tenth higher. Rims round 1720: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  ground: 1771, 6196 (+0.2 DN)
+--- cure-guard against cure: drawing (0, 0, 0)
+Drawing: 0 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 1650149 px round 1771, 6196, 4.4 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3863 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1682: 28 have a top over a tenth lower, 27 over a tenth higher. Rims round 1681: 0 got a wider bright one, 2 a wider dark one.
+Look at:
+  glint dimmed: 4072, 3699 (-29.1 %); 3812, 5565 (-27.1 %); 2405, 4439 (-26.3 %); 4213, 3740 (-24.2 %); 2355, 4325 (-23.7 %)
+  dark rim: 4364, 4256 (+4.2 %); 4385, 3993 (+3.2 %)
+===== harsh window 2 unset: 1613 of 5226 cells of 40 px hold drawing that counts. The merge keeps 1.07 of it at the middle cell; 4 cells (0.2 %) are lost, under a half, and 0 keep under a quarter.
+73 cells (1.4 %) stand at the least of all planes, and 4 of the lost are among them.
+The worst: 3180, 6804 (kept 0.26, plane 149); 2140, 6444 (kept 0.31, plane 111); 2180, 6604 (kept 0.38, plane 112).
+--- cure against unset: drawing (4, 4, 0)
+Drawing: 4 cells lost before, 4 of them back, 0 newly lost.
+Black ground, 7221234 px round 2399, 9503, 3.4 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 1687 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 7. A veil put in on purpose is seen in 99 %.
+Glints, 941: 0 have a top over a tenth lower, 16 over a tenth higher. Rims round 941: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  dark gone: 3180, 6484 (-49.8 DN); 3180, 6684 (-42.7 DN); 3180, 6964 (-39.1 DN); 3180, 6844 (-33.1 DN)
+--- guard against unset: drawing (4, 0, 0)
+Drawing: 4 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 7221234 px round 2399, 9503, 3.4 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 1687 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 99 %.
+Glints, 943: 15 have a top over a tenth lower, 13 over a tenth higher. Rims round 943: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  glint dimmed: 3397, 7498 (-21.8 %); 3047, 8090 (-21.8 %); 3161, 7949 (-21.0 %); 3228, 6629 (-19.0 %); 2871, 6402 (-17.8 %)
+--- cure-guard against unset: drawing (4, 4, 0)
+Drawing: 4 cells lost before, 4 of them back, 0 newly lost.
+Black ground, 7221234 px round 2399, 9503, 3.4 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 1687 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 7. A veil put in on purpose is seen in 99 %.
+Glints, 945: 17 have a top over a tenth lower, 28 over a tenth higher. Rims round 945: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  dark gone: 3180, 6484 (-49.8 DN); 3180, 6684 (-42.7 DN); 3180, 6964 (-39.1 DN); 3180, 6844 (-33.1 DN)
+  glint dimmed: 3161, 7949 (-23.0 %); 3047, 8090 (-22.3 %); 3397, 7498 (-21.7 %); 3228, 6629 (-20.3 %); 3094, 7350 (-18.8 %)
+--- untied against unset: drawing (4, 0, 0)
+Drawing: 4 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 7221234 px round 2399, 9503, 3.4 DN in green: red +0.10, green +0.14, blue +0.08 DN where it changes most, 16 to 32 px from its edge. OVER the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 1687 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 99 %.
+Glints, 960: 0 have a top over a tenth lower, 50 over a tenth higher. Rims round 960: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  ground: 2399, 9503 (+0.1 DN)
+--- cure-guard against cure: drawing (0, 0, 0)
+Drawing: 0 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 7222561 px round 2399, 9503, 3.4 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 1687 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 939: 16 have a top over a tenth lower, 12 over a tenth higher. Rims round 939: 0 got a wider bright one, 0 a wider dark one.
+Look at:
+  glint dimmed: 3161, 7949 (-23.0 %); 3047, 8090 (-22.2 %); 3397, 7498 (-21.7 %); 3228, 6629 (-20.3 %); 3094, 7350 (-18.8 %)
+exit 0

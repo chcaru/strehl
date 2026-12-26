@@ -1,0 +1,6 @@
+crossed cells of the animal 10265 outside the windows 1112 mean change inside 1.571 outside 2.104
+[[1380, 2220, 'outside the windows, 12.6 of 255'], [5780, 5460, 'outside the windows, 11.0 of 255'], [1220, 6940, 'outside the windows, 10.6 of 255'], [1300, 4020, 'outside the windows, 10.3 of 255'], [1140, 1860, 'outside the windows, 9.3 of 255'], [5140, 4540, 'outside the windows, 9.1 of 255'], [4860, 1700, 'outside the windows, 8.0 of 255'], [5540, 7420, 'outside the windows, 7.9 of 255']]
+ground, 0 stops up: middle, 99 %, greatest of unset [np.float64(0.0), np.float64(38.0), np.float64(255.0)] cure [np.float64(0.0), np.float64(39.0), np.float64(255.0)]
+   brighter by over 2: 11396 px, by over 5: 1063 greatest 35 largest pieces (x, y, w, h, px) [[902, 2588, 33, 40, 472], [2313, 1690, 16, 25, 129], [5934, 5439, 15, 18, 120], [5828, 5616, 27, 8, 64], [924, 7332, 4, 27, 64], [989, 7148, 7, 17, 47]]
+ground, 2 stops up: middle, 99 %, greatest of unset [np.float64(0.0), np.float64(79.0), np.float64(255.0)] cure [np.float64(0.0), np.float64(80.0), np.float64(255.0)]
+   brighter by over 2: 1041711 px, by over 5: 8950 greatest 73 largest pieces (x, y, w, h, px) [[5183, 3586, 1153, 2053, 531633], [4252, 5496, 462, 1018, 224046], [514, 2485, 748, 479, 216415], [5748, 5262, 206, 198, 5028], [4396, 5518, 92, 239, 4427], [5176, 5646, 66, 73, 3019]]
