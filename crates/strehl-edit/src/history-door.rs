@@ -133,13 +133,17 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
     let step = !person && matches!(ask.call.as_str(), "step" | "record" | "layer");
     // Settings with a layer are refused by every desktop where the history is off.
     ensure!(
-        ask.call != "layer" || std::env::var("STREHL_EDIT_HISTORY").is_ok_and(|v| v == "on"),
+        !matches!(ask.call.as_str(), "layer" | "may lay")
+            || std::env::var("STREHL_EDIT_HISTORY").is_ok_and(|v| v == "on"),
         "A layer needs the history that is still behind a setting: STREHL_EDIT_HISTORY=on, here and \
          where the desktop is started. Nothing was changed"
     );
     let mut owed = Vec::new();
     let mut asked_the_library = None;
-    if ask.call == "layer" {
+    // Asked before a layer is taken off for a new one in its place: neither that one nor
+    // the old one would come back where the library has no word for it.
+    let only_asks = ask.call == "may lay";
+    if ask.call == "layer" || only_asks {
         owed = owed_by_passes(&ask.passes)?;
         let more = ask.owed.iter().filter(|w| !owed.contains(w));
         let more: Vec<String> = more.cloned().collect();
@@ -150,8 +154,10 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         };
         let store = std::env::var_os("BENCH_STORE").map(PathBuf::from);
         let ask_of = ask.edits.clone();
-        let may = move || crate::refuse_unless_kept(&ask_of, store.as_deref(), needs);
-        may()?;
+        let may = move |stands: u32| {
+            crate::refuse_unless_kept(&ask_of, store.as_deref(), needs.max(stands))
+        };
+        may(0)?;
         asked_the_library = Some(may);
     }
     ensure!(
@@ -185,7 +191,13 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
     };
     // That look may have found that this library loses layers.
     if let Some(may) = asked_the_library {
-        may()?;
+        may(match only_asks {
+            true => history.settings(ask.on)?.version,
+            false => 0,
+        })?;
+    }
+    if only_asks {
+        return Ok(json!({"may": true}));
     }
     let say = Say {
         name: ask.name.clone(),

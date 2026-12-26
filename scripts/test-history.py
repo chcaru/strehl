@@ -1041,6 +1041,44 @@ class Reckoned(unittest.TestCase):
     def on(self, S):
         return [r.n for r in h.Kept.history(S, everything=True) if r.state == 'on']
 
+    def test_again_asks_the_library_before_it_takes_anything_off(self):
+        """The fifth review's R1: the word was taken back, the old layer went off, and neither the new one nor the old one came back."""
+        self.named(shell=self.in_a_library(self.S))
+        S, box = self.open('shell'), (150, 400, 60, 60)
+        n = _said(lambda: h.layer(S, lambda p: p.light * .5, inside=box, marks=['toned'], name='function'))[0].lines[0]
+        over = _said(lambda: h.layer(S, lambda p: p.light * .9, inside=box, marks=['toned'], name='over'))[0].lines[0]
+        before, on = self.stands(), self.on(S)
+        self.say(1)
+        with self.assertRaisesRegex(h.Refused, 'No person has said.*Allow layers'):
+            h.layer(S, again=n)
+        self.assertEqual((self.stands(), self.on(S)), (before, on))
+        self.assertEqual([q['name'] for q in self.file()['layers']], ['function', 'over'])
+        # And where the way back is refused all the same, the error says what is off, and how it comes back.
+        self.say(3)
+
+        def breaks(*_):
+            self.say(1)
+            raise ZeroDivisionError('half way')
+        with unittest.mock.patch.object(h, '_lay', breaks), self.assertRaises(h.Refused) as why:
+            h.layer(S, again=over)
+        self.assertEqual([q['name'] for q in self.file()['layers']], ['function'])
+        self.assertRegex(str(why.exception), rf'half way.*step {over} is off now.*undo\(S, step=(\d+)\).*No person has said')
+        self.say(3)
+        h.undo(S, step=int(re.search(r'undo\(S, step=(\d+)\)', str(why.exception))[1]))
+        self.assertEqual([q['name'] for q in self.file()['layers']], ['function', 'over'])
+
+    def test_a_word_for_layers_alone_does_not_take_one_with_debts_again(self):
+        S = self.two()
+        self.named(shell=self.in_a_library(S, says=2))
+        S = self.open(['shell', 'made crossed'], name='two in a library')
+        where = {'after': 'curve', 'inside': (150, 400, 60, 60)}
+        n = _said(lambda: h.layer(S, self.bench.develop(S.passes[1]), **where, name='mix'))[0].lines[0]
+        self.owes('made-crossed')
+        before = self.stands()
+        with self.assertRaisesRegex(h.Refused, 'No person has said.*says 2'):
+            h.layer(S, again=n)
+        self.assertEqual(self.stands(), before)
+
     def test_a_function_and_a_mix_are_laid_as_a_library_holds_a_photograph(self):
         """R2: the picture that Develop opens is master.tiff, and it was compared with result.tiff."""
         self.named(shell=self.in_a_library(self.S))

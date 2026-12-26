@@ -430,13 +430,22 @@ def _again(S, n, given):
     S._quiet = True
     try:
         first = _reckoned(S, asks[n], without=redo)  # it may fail: nothing was touched yet
+        others = [(q.name, str(q.master)) for q in getattr(S, 'passes', [S])[1:]] if len(redo) > 1 else []      # what the later ones may owe since
+        _ask(S, 'may lay', owed=first[3].get('owed', []), passes=[*first[3].get('passes', []), *others])
         for m in redo:
             off.append(undo(S, step=m, why='run again over what stands now').lines[0])
         for m in redo:
             new.append(_lay(S, asks[m], first if m == n else _reckoned(S, asks[m])))
-    except BaseException:
-        for m in [d.lines[0] for d in reversed(new)] + off[::-1]:
-            undo(S, step=m, why='it could not be run again: all is as it was')
+    except BaseException as why:
+        left = []
+        for m, line in [*zip(redo, [d.lines[0] for d in new])][::-1] + [*zip(redo, off)][::-1]:
+            try:
+                undo(S, step=line, why='it could not be run again: all is as it was')
+            except Exception as no:                 # noqa: BLE001 - the others go back all the same
+                left.append((f'step {m} is off now, in every picture and export: undo(S, step={line}) brings it back' if line in off else
+                             f'step {line} lies there, in place of step {m}: undo(S, step={line}) takes it off') + f'. ({no})')
+        if left:
+            raise Refused(f'{type(why).__name__}: {why}. And not all is as it was: {" ".join(left)}') from why
         raise
     finally:
         S._quiet = False
