@@ -128,15 +128,18 @@ All author-run, MEASURED, on this branch with main (bf62ef19f) merged and fault 
 
 - `strehl-cli`, library: 847 passed, 13 failed, 39 ignored. The 13 are the ones that fail in every copy
   without the old experiments' files, and failed before.
-- `strehl-gpu`: 11 passed, all others need the card and are marked to be asked for.
-- `test-bench-m1.py`: 22 passed, 21 not run without a program. `test-shelf.py`: 64 passed.
+- `strehl-gpu`: 11 passed without the card, and 20 of those that ask for it with the card. Not run: the
+  ones that take the device away on purpose, and the timings.
+- `test-bench-m1.py` with a program: 42 passed, and one ran by half for want of the history's program.
+  `test-shelf.py`: 64 passed.
 - **Ten made stacks, with the desktop's settings, on the card and on the processor, against main's
   program: the linear master is the same to the byte in 20 of 20 renders.** Among them: light to the
   edge, one black side, a side dark over 60 % of its length, black all round, short exposures with light
   and with a black border, a real move with light and behind a black border, a slipped shot.
-- The developed pictures of these 20 differ as files. Their one known difference is the line that names
-  the build, which main's program fills and a build from a copy without Git cannot. Their pixels were
-  not compared here.
+- The developed pictures of these 20 have the same pixels and the same tags, but for the tag that names
+  the build.
+- A marked picture, then an ordinary render under the same names, then one with `--pyramid-gate=2`: the
+  record is there, is taken away, and does not come back.
 - `strehl stack` refuses to write over a linear master. So an old record can meet a new picture where
   the master was deleted first, or where only `--out` is written again.
 
