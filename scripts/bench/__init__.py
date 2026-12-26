@@ -818,7 +818,7 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
         keeps its place, its noise and the limits of the noise gate as the whole stack measured them, so this is no
         render of a stack that was shot with fewer planes.
         Two switches bind others, and the engine refuses with the reason. STREHL_PYRAMID_PITS=two-reads, which mends flat pit
-        floors, wants on='processor', four shots a plane, the haze switch STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast
+        floors, wants four shots a plane, the haze switch STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast
         beside it at its own finest size (not STREHL_PYRAMID_COARSE_EVIDENCE_FINEST=1), and the site lift, the gate and the
         clamp as they stand by default. It is refused beside STREHL_PYRAMID_ONE_EXPOSURE, STREHL_PYRAMID_MEAN_COARSE or
         STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST, and in a very small place. Its merge has no .winner,

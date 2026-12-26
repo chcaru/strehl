@@ -285,8 +285,14 @@ engine says so.
 
 It is not the same merge as the rule alone: 60.8 % of the values differ. The rule only moves the clamp,
 while `planes=` also takes the other planes out of the sum. At one place with drawing (2960, 3570 in the
-upright picture) `drawing` counts 0.96 kept with `planes=`, 0.95 with both and 0.47 with the rule alone.
-One place of one animal: it says which of the two did the work there, and nothing about other places.
+upright picture) `drawing` counts 0.13 kept in today's merge, 0.47 with the rule alone, 0.96 with `planes=`
+and 0.95 with both. So the rule helped there by itself, and added nothing to `planes=`. One place of one
+animal: it says nothing about other places.
 
-A placebo counts round the planes that are merged: among 26, 30 on is 4 on. The page of `fold` says both
-things now, and `test_a_rule_beside_some_planes_goes_by_their_own_numbers` holds them on the made stack.
+A placebo counts round the planes that are merged: among 26, 30 on is 4 on (from the engine's source; a
+placebo of 30 ran on the dragonfly and was not held against one of 4). The page of `fold` says both things
+now, and `test_a_rule_beside_some_planes_goes_by_their_own_numbers` holds them on the made stack, where among
+five planes 6 on is 1 on.
+
+The page also said that the second read for flat pits, `STREHL_PYRAMID_PITS=two-reads`, wants the processor.
+Since main at 26a00323d it does not: on the same window it ran on the card, once the camera was named.
