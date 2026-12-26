@@ -1,0 +1,19 @@
+answers = "How the picture was made: its versions as panes of glass, one behind the other, each with what it changed."
+also = ["layers", "steps", "before and after", "exploded view", "process", "versions"]
+kind = "study"
+shows = "A row of panes, the first version at the back. Each later pane holds only the places that this step changed."
+leaves_as = "a still"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+unsure = "It shows where a step changed something, and not why."
+
+[from]
+file = "experiments/agent-toolbox-4/compose.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+files = ["versions"]
+helps = ["outline"]
+

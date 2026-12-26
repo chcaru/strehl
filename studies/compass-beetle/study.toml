@@ -1,0 +1,19 @@
+answers = "A beetle for one evening: a sheet of A4, a hand compass and a lamp, and it floats behind black acrylic."
+also = ["paper", "scratch hologram", "diy", "craft", "by hand", "print", "circles"]
+kind = "study"
+shows = "A page with some two hundred circles and their centres. Scratched into black acrylic by hand, each arc carries one point of light at its depth."
+leaves_as = "a page to print"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "Computed only: nobody has scratched one yet."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-frontier.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+files = ["master", "depth"]
+helps = ["outline", "places"]
+dark_ground = true

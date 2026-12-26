@@ -1,0 +1,19 @@
+answers = "The animal pulled apart into slices by height, like panes of glass one behind the other."
+also = ["exploded view", "layers", "depth slices", "separation", "taken apart", "glass", "panes"]
+kind = "study"
+shows = "Seven panes of glass in a row, seen from the side: on each only the parts of the animal at one height, from the feet to the back."
+leaves_as = "a still"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "The gaps between the panes are drawn wide to be seen: they are no measure of height."
+
+[from]
+file = "experiments/agent-toolbox-4/compose.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+files = ["master", "depth"]
+helps = ["outline"]
+dark_ground = true

@@ -1,0 +1,19 @@
+answers = "A still that shivers: merges that are all as likely as the photograph, one after the other, and its error bars."
+also = ["noise", "error bars", "uncertainty", "how sure", "grain", "likely"]
+kind = "study"
+shows = "Skin that trembles where the noise of the sensor could have made it otherwise, and stands still where it could not."
+leaves_as = "a film and a still"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "It knows the noise of the sensor alone, no error of placement and none of the merge's choice."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-stars.md"
+author = "own agent"
+first = "black jewel beetle"
+
+[needs]
+files = ["planes"]
+helps = ["master"]
+planes = 8

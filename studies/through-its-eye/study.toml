@@ -1,0 +1,19 @@
+answers = "One animal as its own kind would see it: in the few hundred points of a compound eye."
+also = ["compound eye", "insect vision", "facets", "mosaic", "ommatidia", "bee"]
+kind = "study"
+shows = "The same animal nearer and nearer, each time in the hexagons that an eye of that sharpness has, beside what a person sees."
+leaves_as = "a still"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "It shows sharpness alone: the colours are a person's, and an insect sees ultraviolet."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-form.md"
+author = "own agent"
+first = "black jewel beetle"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+dark_ground = true

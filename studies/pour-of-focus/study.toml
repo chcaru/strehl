@@ -1,0 +1,19 @@
+answers = "Sharpness poured over the animal like water: it runs over the skin from one place, by the joints."
+also = ["rack focus", "focus pull", "film", "bokeh", "wave", "animation"]
+kind = "study"
+shows = "A film in which focus starts at one point and spreads over the body. Every blur in it is the lens's own."
+leaves_as = "a film"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+unsure = "Where the stack ends too soon the blur stops growing."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-eyes.md"
+author = "own agent"
+first = "green scarab"
+
+[needs]
+files = ["planes"]
+helps = ["master"]
+planes = 40

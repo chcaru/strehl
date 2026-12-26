@@ -1,0 +1,23 @@
+# Studies that this house's own agents wrote: name | mark of the text | who. Who made the study makes its row:
+# python scripts/studies.py --own NAME. One changed letter in its program, and the row is made again.
+bent-mirrors | 8660e494a3e69d9f | own agent
+compass-beetle | 6c1bccd4dcc1c299 | own agent
+cut-in-light | 0a4fb03dc39206fa | own agent
+finger-page | f88c9fa27416ce6d | own agent
+ink-and-varnish | f54545e6899447d8 | own agent
+labelled-plate | ac0d1e5cde3f7618 | own agent
+light-cut-open | 0c85e2958e6890c7 | own agent
+one-on-the-other | c8a33f092673eb6a | own agent
+portrait-of-the-lens | 243b44b4dc953011 | own agent
+pour-of-focus | fb344d97f966dcf4 | own agent
+rooms | eeef29a0e884a862 | own agent
+silver-under-ink | 445d9822e05c95ce | own agent
+slices-by-height | 5942ef585bbca279 | own agent
+stack-of-lines | 20c4daa6a3ee3404 | own agent
+star-chart | d6a802adafb6a868 | own agent
+still-that-shivers | eb89595011c520c9 | own agent
+taken-apart | 3a3edb35f33ae7c3 | own agent
+the-making | 601523fa4274ee72 | own agent
+through-its-eye | 28062bcca2af8710 | own agent
+two-eyes | c8f9bc2975c0646a | own agent
+two-lights | 594fd9673d2ce69a | own agent

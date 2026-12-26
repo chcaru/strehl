@@ -1,0 +1,19 @@
+answers = "The glints of a beetle as a chart of stars: each at its place, as large as it is bright, in its own colour."
+also = ["stars", "constellation", "astronomy", "map", "sky", "count"]
+kind = "study"
+shows = "A night sky with rings and a legend of brightness. Its stars are the glints, and nothing of the body is drawn."
+leaves_as = "a still and an SVG"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "A pair of glints closer than the smallest star is one star."
+
+[from]
+file = "experiments/agent-toolbox-4/compose.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+dark_ground = true

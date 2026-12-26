@@ -1,0 +1,19 @@
+answers = "A print that turns with the hand: silver under the glints, ink over all, and each glint fires at its own tilt."
+also = ["foil", "metal print", "tilt", "holographic", "trading card", "sparkle"]
+kind = "study"
+shows = "A film of a sheet that is turned: glints of silver light up and go out in groups while the ink stays still."
+leaves_as = "a plate for silver, a plate for ink, a film"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+unsure = "The film is a simulation. Which way a glint faces is dealt out by chance, for one picture does not hold it."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-matter.md"
+author = "own agent"
+first = "dragonfly"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+dark_ground = true

@@ -83,6 +83,9 @@ class Shelf(unittest.TestCase):
         """The repository's shelf, copied and its five tools signed, so that they run here and a check can spoil them."""
         S.ROOT = self.temp / name
         shutil.copytree(REPO / 'shelf', S.ROOT / 'shelf')
+        for card in (REPO / 'studies').glob('*/study.toml'):            # the index names the studies too: their cards, no more
+            (S.ROOT / 'studies' / card.parent.name).mkdir(parents=True)
+            shutil.copy(card, S.ROOT / 'studies' / card.parent.name)
         for tool in LOOSE:
             S.sign(tool, 'a test')
         return S.ROOT / 'shelf'
@@ -300,15 +303,15 @@ class Shelf(unittest.TestCase):
 
     def test_kind_narrows_and_a_study_is_a_card_like_any_other(self):
         shelf = self.copy()
-        d = shelf.parent / 'studies/two-lights'
+        d = shelf.parent / 'studies/a-dial'
         d.mkdir(parents=True)
-        (d / 'card.toml').write_text('answers = "Turn the polariser after the capture."\nkind = "study"\n'
+        (d / 'card.toml').write_text('answers = "Turn the polariser afterwards, a dial."\nkind = "study"\n'
                                      'licence = "MIT"\nleaves_as = "page"\nshows = "a dial"\nrights = "look only"\n', 'utf-8')
         S.write()
         self.assertEqual(S.check(), [])
-        got = S.shelf_search('turn the polariser afterwards', kind='study')
-        self.assertEqual([x.name for x in got], ['two-lights'])
-        self.assertIn('study | two-lights | ', (shelf / 'index.txt').read_text('utf-8'))
+        got = S.shelf_search('turn the polariser afterwards, a dial', kind='study')
+        self.assertEqual([x.name for x in got][:1], ['a-dial'])
+        self.assertIn('study | a-dial | ', (shelf / 'index.txt').read_text('utf-8'))
 
     # --- the pointer that look, w.why and offer end with -----------------------------------------
 
@@ -814,16 +817,16 @@ class Shelf(unittest.TestCase):
             if row.startswith('tool | '):
                 cells = row.split(' | ')
                 self.assertEqual(cells[7] == 'cannot run', cells[1] not in LOOSE, row)
-        text = said(S.shelf, 'mirrors turn pale like plaster')[1]
+        text = said(S.shelf, 'mirrors turn pale like plaster', kind='tool')[1]
         self.assertRegex(text.splitlines()[0], r'1 of the 3 can run here: pure\.')
         (S.ROOT / 'shelf/read.txt').unlink()
-        self.assertIn('0 of the 3 can run here.', said(S.shelf, 'mirrors turn pale like plaster')[1])
+        self.assertIn('0 of the 3 can run here.', said(S.shelf, 'mirrors turn pale like plaster', kind='tool')[1])
 
     def test_the_text_of_a_card_comes_from_git_where_this_copy_lacks_it(self):
         if not (REPO / '.git').exists():
             self.skipTest('NOT CHECKED: this copy is no git repository')
         S.ROOT = REPO
-        some = [n for n, e in S.cards().items() if not e.loose]
+        some = [n for n, e in S.cards().items() if not e.loose and e.kind != 'study']
         self.assertEqual([n for n in some if not S.use(n, quiet=True).text], [])
         self.assertEqual(S._far('experiments/no-such-file.py'), '')
         self.assertNotIn('not in this copy', said(S.use, 'mend')[1])

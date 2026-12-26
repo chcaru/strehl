@@ -1,0 +1,19 @@
+answers = "Each pit of a shell is a bent mirror: its glint is a line through focus, and then a line at right angles."
+also = ["astigmatism", "pits", "curvature", "glint", "caustic", "shape"]
+kind = "study"
+shows = "Glints through focus in rows, each turning from one line to the crossed one, and hairlines on the shell that show how each pit is bent."
+leaves_as = "a still and a film"
+station = "stack"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "A round dent lit from the side gives two lines too: all alike then, and that is the lamp and not the pit."
+
+[from]
+file = "experiments/agent-toolbox-4/invent-physics.md"
+author = "own agent"
+first = "black jewel beetle"
+
+[needs]
+files = ["planes"]
+helps = ["master"]
+planes = 40

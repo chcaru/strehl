@@ -26,11 +26,12 @@ import numpy as np
 from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
+from .studies import studies                    # and `bench.studies` too: the module is sys.modules['bench.studies']
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'peek', 'ask', 'offer', 'asks',
            'window', 'refused', 'why',
            'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
-           'shelf', 'use', 'put', 'help', 'made_stack']
+           'shelf', 'use', 'put', 'help', 'made_stack', 'studies']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {

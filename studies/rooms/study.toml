@@ -1,0 +1,19 @@
+answers = "Many pictures found inside one: small frames of one animal, hung like a room of paintings."
+also = ["details", "crops", "macro", "series", "abstract", "gallery", "wall"]
+kind = "study"
+shows = "A wall of small framed pictures, each a place of the same animal that stands by itself: a landscape, a night sky, a map."
+leaves_as = "a still"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "Without named places a rule chooses them, by contrast and colour: a person or an agent who looks chooses better."
+
+[from]
+file = "experiments/agent-toolbox-4/invent-agent.md"
+author = "own agent"
+first = "green scarab"
+
+[needs]
+files = ["master"]
+helps = ["outline", "places"]
+dark_ground = true
