@@ -1,60 +1,60 @@
 # The gold that runs and never leaves
 
-**What one sees.** The back of the green scarab, close. For a second and a half it is a photograph. Then
-its gold begins to run. It pours from the shield over both wing cases to the tail, and off at the sides,
-for ever. Follow one spark: it has not gone anywhere. A thin ruled cross stands on one pit from the
-first frame to the last. Then the pour stops dead, and what stands there is the same photograph. For a
-moment it may seem to creep back upwards. That part is not in the film. It is in the viewer.
+**What one sees.** The green scarab stands still, legs, shield, seam and outline. The gold of its wing
+cases pours. It comes out from under the shield, runs down the back in one sheet, every ridge and pit
+sharp, and goes over the edge at the tail. It never runs out. The shine and the colours of the form do
+not go with it: gold that comes to the red side turns red, and gold that comes under the lamp lights up.
 
-**Why it is so.** The eye takes the turning of light and dark within a ridge for a movement of the
-ridge. So the light can stream for ever while every ridge stays. The trick is known: "Motion without
-movement", Freeman, Adelson and Heeger, 1991. Here the way of the pour comes from this animal's relief.
+**This is the second form of the study.** The first turned the light within each ridge and moved nothing
+("Motion without movement", Freeman, Adelson and Heeger, 1991). A reader did not see it pour. All of the
+picture grew sharp and soft together every 1.33 s, and the eye took that pulse for all there was. When
+more of the grain was made to run in that way, the photograph became mush at half a turn. So here the
+grain does travel.
 
 ## How it is made
 
-    python make.py --master P --depth D --outline M --out FOLDER
+    python make.py --master P --places J --outline M --out FOLDER
 
-1. The view is found: the body without its legs, and the part of it with most relief.
-2. The depth map without its pits gives the form. Imagine the beetle stood up by 50 degrees and
-   a heavy liquid poured on it: its pull, laid along the skin, is the way at each point.
-3. The logarithm of the light is split into grain 32 and 16 shown pixels long, and by the way it lies.
-4. In each frame the phase of that grain is turned a little. What lies across the pour is turned, what
-   lies along it, as the seam does, stays. Both lengths are turned for one speed, 24 px a second.
-5. The relief of each frame is brought back up to that of the photograph.
-6. After whole turns the sum is the photograph again. So the film can stop dead there, and it closes.
+1. Three named places give the line under which the skin runs: `left_shoulder`, `shield_tip`,
+   `right_shoulder`. The seam and the outline are found.
+2. The logarithm of the light is split in two. What is wider than about 14 shown pixels, the shine and
+   the colour, stands. The grain under it is evened to one strength.
+3. The grain is one sheet, 720 pixels high. Top and bottom are joined along the line where they agree
+   best. It slides down one whole pixel a frame, so it is never resampled, and closes after 24 s.
+4. Each place gives the grain its strength and light back, and keeps its mean light and contrast.
+5. Skin that is not there (under the seam, past the outline, in a burnt-out shine) is filled with skin
+   from beside it or from above.
 
-The grain under about 11 px long stands like stone. This was changed on the way: with it running too,
-the compressed film was a smear. The outline, legs and ground stand. The brightest sparks run at half.
-
-**Captured:** the photograph and the depth. **Computed:** all motion. The steepness of the form is a
-guess of the program (the steepest tenth lies at 45 degrees or more), since the maps carry no scale.
+**Captured:** the photograph, every grain of it. **Computed:** the motion, and where each grain is at a
+moment. Only what stands is where it was on the animal.
 
 ## The check
 
-MEASURED, author-run, on the compressed films (`--check`). An optical flow program (Farneback) looked at
-a whole turn. It sees less than 24 px a second, since most of what it sees stands still. The pits
-sway a little, since at half a turn the light lies on their other side. They do not travel.
+MEASURED, author-run, on the compressed films, in blocks of 90 pixels (`--check`). Swing is largest less
+smallest through the film. What is left in one block is single pits that enter and leave it.
 
-| What | Green scarab | Black jewel beetle |
+| First form -> this form | Green scarab | Black jewel beetle |
 | --- | --- | --- |
-| Seeming motion with the pour, share of places | 2.0 px/s, 100 % | 0.6 px/s, 100 % |
-| Control: the phases stopped | 0.0 px/s | 0.0 px/s |
-| Control: the direction turned | -1.9 px/s, 0 % | -0.5 px/s, 0 % |
-| 300 pits, first frame against 90 later ones: median distance | 0 px | 0 px |
-| ... within 3 px of their place, at any moment | 97 % | 100 % |
-| ... within 1 px after one whole turn and after eight | 100 % and 100 % | 100 % and 100 % |
-| Control: one second of a true slide at 24 px a second | 24 px, 0 % within 3 | 24 px, 0 % within 3 |
-| Outline, legs, ground: bytes that change, before compression | 0 | 0 |
-| The photograph after the last turn: bytes that differ, same | 0 | 0 |
+| Contrast, swing in the middle block | 13.5 -> 6.6 % | 11.6 -> 11.8 % |
+| Contrast, swing of all blocks together | 11.8 -> 1.2 % | 8.5 -> 1.4 % |
+| Mean light, swing of all blocks together | 2.2 -> 0.4 % | 1.5 -> 0.7 % |
+| Optical flow down the body, px a second | 2.8 -> 30.0 | 1.0 -> 30.0 |
+| ... share of places within 30 degrees of down | 73 -> 100 % | 82 -> 100 % |
+| Control: stopped; run backwards, px a second | 0.0; -30.0 | 0.0; -30.0 |
+| What stands: bytes that change | 0 | 0 |
+| Step where it closes, and the step before | 9.9, 8.9 | 4.5, 4.0 |
 
 ## On the next beetle
 
-It suits any back with pits, ridges, scales or fine scratches. The black jewel beetle ran with no number
-changed: there it is a slow green light under black lacquer. It will fail on a mirror-smooth back
-(nothing to turn), on fur (hairs would seem to crawl), and on an animal that is not head up in the file.
+It suits any beetle seen from above, head up, with grain on its wing cases: pits, dots, ridges,
+scratches. The black jewel beetle ran with no number changed: dots stream through a green and a blue
+light that stay. It will fail on smooth wing cases, on ones with a pattern of large spots (they would
+travel), on an animal that lies aslant, and where the wing cases show less than about 900 shown pixels
+of height.
 
-**What the capture must record:** one sharp photograph on black and a depth map, even a coarse one.
+**What the capture must record:** one sharp photograph on black. Depth and scale are not needed.
 
-**What is weak:** the video softens the finest gold while it runs, and it is sharp again when it stops.
-On a small screen the pour is fainter. No person's eye has judged the speed. It may upset people who are
-prone to motion sickness. **Better:** a page where a finger turns the pour.
+**What is weak:** the sheet is shorter than the back, so a grain has a twin 720 pixels below it. The
+skin runs straight down and does not follow the round of the sides. A swirl that sat under the lamp of
+the black jewel beetle travels faintly. No person has judged it in motion. **Better:** a sheet that
+slows and narrows where the back turns away.
