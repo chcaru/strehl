@@ -92,7 +92,10 @@ class Code:
         grown = (x0, y0, x1 - x0, y1 - y0)
         before = self._values(grown)
         given = before.copy() if self.bare else Place(self, grown, before.copy())
-        out = np.asarray(self.f(given, **self.handles), np.float32)
+        out = np.asarray(self.f(given, **self.handles))
+        if np.iscomplexobj(out):
+            raise ValueError(f'{self.name} gave complex numbers, and light has none. Take .real, or np.abs, of what you mean')
+        out = out.astype(np.float32, copy=False)
         if out.shape != before.shape:
             raise ValueError(f'{self.name} got {before.shape} and gave {out.shape} back. It must give the shape '
                              'that it got, the margin too; the margin is cut off for you.')

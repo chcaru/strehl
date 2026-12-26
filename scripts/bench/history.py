@@ -485,6 +485,9 @@ def _as_written(S, row, given):
         how = (f'its function, {what.get("function")}: its text stands in the line' if what.get('light') == 'a function' else
                'the whole call that laid it, with again=')
         raise Refused(f'this session did not lay step {row.n}. Hand over {how}: layer(S, ..., again={row.n})')
+    short = [k for k in what.get('not_kept', []) if k not in (given.get('handles') or {})]
+    if short:
+        raise Refused(f'hand over handles= too: {" and ".join(short)} was too long to keep in the history of step {row.n}')
     from .develop import _layers
     from .field import Field
     from .overlay import Pixels
@@ -523,6 +526,8 @@ def _an_array(S, asked):
     """An array lies as it is handed over."""
     if any(asked[k] != _PLAIN[k] for k in ('margin', 'handles', 'detail', 'covers')):
         raise TypeError('margin= and handles= go with a function, detail= and covers= with a picture. An array lies as it is')
+    if np.iscomplexobj(asked['light']):
+        raise ValueError('these are complex numbers, and light has none. Take .real, or np.abs, of what you mean')
     light = np.asarray(asked['light'], np.float32)
     if light.ndim != 3 or light.shape[2] != 3:
         raise TypeError(f'light is [y, x, red green blue], not {light.shape}')

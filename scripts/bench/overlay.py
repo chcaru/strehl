@@ -3,6 +3,7 @@ reckoned here, in this process, and kept as pixels; nothing of it runs again by 
 import inspect
 import json
 import pathlib
+import types
 
 import numpy as np
 
@@ -183,7 +184,9 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
         kept = int(((mask > 0) & (closed > 0)).sum())
         mask = mask * (1 - closed)
     what = {'light': 'a function', 'function': code.name, 'text': _text(f), 'print': code.key, 'margin': code.margin,
-            'handles': {k: _plain(v) for k, v in code.handles.items()}, 'once': code.measured}
+            'handles': {k: _plain(v)[0] for k, v in code.handles.items()}, 'once': code.measured}
+    if short := [k for k, v in code.handles.items() if not _plain(v)[1]]:
+        what['not_kept'] = short
     if getattr(f, 'made_by', None):
         what['made_by'] = f.made_by
     if kept:
@@ -214,11 +217,24 @@ def _text(f):
 
 
 def _plain(v):
+    """A handle as the history keeps it, and whether that is all of it: a long one is named by its kind and its length."""
+    if isinstance(v, (np.ndarray, np.generic)):
+        return (v.tolist(), True) if np.size(v) <= 64 else (f'{type(v).__name__} {np.shape(v)}', False)
     try:
-        json.dumps(v)
-        return v
+        return (v, True) if len(json.dumps(v)) <= 2000 else (f'{type(v).__name__} of {len(v)}', False)
     except TypeError:
-        return v.tolist() if isinstance(v, (np.ndarray, np.generic)) and np.size(v) <= 64 else f'{type(v).__name__} {np.shape(v)}'
+        return type(v).__name__, False
+
+
+def _held(what, deep=3, seen=None):
+    """A function and all that it takes from around it, and what objects of one's own among that hold: three deep."""
+    seen = {} if seen is None else seen
+    for w in list(leans_on(what, seen)):
+        yield w
+        own = not isinstance(w, (types.FunctionType, types.MethodType)) and not type(w).__module__.startswith(__package__)
+        if deep and own and hasattr(w, '__dict__'):
+            for held in [*vars(w).values(), getattr(type(w), '__call__', None)]:
+                yield from _held(held, deep - 1, seen)
 
 
 def read_by(S, *what):
@@ -226,7 +242,7 @@ def read_by(S, *what):
     capture, whose light may be in what it gives. An array has no such word on it."""
     from .develop import Finished, Picture
     marks, other = [], []
-    for w in {id(v): v for one in what for v in leans_on(one)}.values():
+    for w in {id(v): v for one in what for v in _held(one)}.values():
         if isinstance(w, (Picture, Finished)):
             told, S2 = _of(w), w.S
         elif isinstance(w, ph.Stack):

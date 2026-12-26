@@ -1136,6 +1136,45 @@ class Reckoned(unittest.TestCase):
         _said(lambda: h.layer(S, again=n))
         self.assertAlmostEqual(level(self.bench.develop(S)) / now, 1, delta=.02)
 
+    def test_light_of_another_capture_that_an_object_holds_is_marked(self):
+        """R6, as far as it is followed: what a namespace, a class of one's own or a list in one holds."""
+        S = self.two()
+        self.owes('made-crossed')
+
+        class Holds:
+            def __init__(self, other):
+                self.others = [other]
+
+            def __call__(self, p):
+                (x, y), (h_, w) = p.at, p.light.shape[:2]
+                return self.others[0].light[y:y + h_, x:x + w] * 1.0
+        inner = types.SimpleNamespace(f=Holds(S.passes[1]))
+        plain = types.SimpleNamespace(k=.5, room=pathlib.Path('.'))
+        for f, marks in ((inner.f, {'mixed', 'toned', 'NOT TIMED'}), (lambda p: inner.f(p), {'mixed', 'toned', 'NOT TIMED'}),
+                         (lambda p: p.light * plain.k, {'toned'})):
+            _said(lambda: h.layer(S, f, inside=(150, 400, 60, 60), marks=['toned']))
+            last = self.file()['layers'][-1]
+            self.assertEqual(set(last['marks'] + last.get('owed', [])[:1]), marks)
+            h.undo(S)
+
+    def test_a_long_handle_is_named_in_the_history_and_not_written_there(self):
+        """R9, and what hung on it: another session would have run the function with the description in place of the numbers."""
+        S, where = self.S, {'inside': (150, 400, 60, 60), 'marks': ['toned']}
+        f = lambda p, k, much: p.light * k[0] * much
+        n = _said(lambda: h.layer(S, f, handles={'k': [.5] * 100000, 'much': .9}, **where))[0].lines[0]
+        what = next(r for r in h.Kept.history(S) if r.n == n).all['what']
+        self.assertEqual((what['handles'], what['not_kept']), ({'k': 'list of 100000', 'much': .9}, ['k']))
+        S = self.open('made with settings')
+        with self.assertRaisesRegex(h.Refused, "handles= too: k was too long to keep"):
+            h.layer(S, f, again=n)
+        done = _said(lambda: h.layer(S, f, again=n, handles={'k': [.5]}))[0]                   # the other as it was
+        self.assertEqual(next(r for r in h.Kept.history(S) if r.n == done.lines[0]).all['what']['handles'], {'k': [.5], 'much': .9})
+
+    def test_complex_numbers_are_no_light(self):
+        for light, more in ((lambda p: p.light * 1j, {'inside': (150, 400, 60, 60)}), (np.ones((9, 9, 3)) * 1j, {})):
+            with self.assertRaisesRegex(ValueError, 'complex numbers'):
+                h.layer(self.S, light, marks=['toned'], **more)
+
     def test_another_session_hands_the_function_over_once_more(self):
         S = self.S
         twice = lambda p, k=2.0: p.light * k
