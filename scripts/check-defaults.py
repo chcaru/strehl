@@ -4491,8 +4491,10 @@ REGISTRY: dict[str, Declared] = {
             "highlight-edge.rs held() and LongTiles, Fusion::apply_planes, the device's hl_blend (flag 32) and hl_four: "
             "`long`, the shorter exposure is let in by the brightest of the four photosites round the site, the long "
             "exposure's pull is kept between those four samples, and the shorter one's at the least of them or above, and "
-            "at the most of them or below where none of the four is clipped. A demoted base group and the lateral-colour preview blend "
-            "as off; anything but off or long fails the render. Off byte-identical (lane qf-joinblack)."
+            "at the most of them or below where none of the four is clipped. `colour` goes by the brightest of the four in the "
+            "site's own colour, and by all colours as far as the two exposures disagree at the photosite (edge::apart, the "
+            "device's hl_apart); without the carried colours it is `long`. A demoted base group and the lateral-colour preview blend "
+            "as off; anything but off, long or colour fails the render. Off byte-identical (lane qf-joinblack)."
         ),
         note="Lane qf-joinblack: black and one-coloured pixels beside a clipped glint; off, not timed.",
     ),
@@ -5269,6 +5271,22 @@ REGISTRY: dict[str, Declared] = {
         note=(
             "An experiment (experiments/quality-fixes-2026-12-18/qf-hazefine.md): 1 lets the rule "
             "choose at the second finest size as well."
+        ),
+    ),
+    "STREHL_PYRAMID_ONE_EXPOSURE": Declared(
+        kind="control",
+        default="off",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid-one-exposure.rs one_exposure_from() (ONE_EXPOSURE_ENV): unset or `off` is false; `on` is "
+            "true; anything else is an error exit via pyramid::check_environment(). Asked by strehl window (window.rs "
+            "run_window()) and strehl stack (merge_cmd/one-exposure.rs preflight() and for_pass()); strehl session refuses "
+            "it (session-cmd.rs), and so does a stack with STREHL_PYRAMID_PITS, a depth guide or temporal energy."
+        ),
+        note=(
+            "An experiment (experiments/quality-fixes-2026-12-18/qf-joinblack.md, round 2): a plane's detail is held "
+            "against the long exposure's noise, and a shorter exposure's extra noise is taken off it 6 times over."
         ),
     ),
     "STREHL_PYRAMID_PITS": Declared(

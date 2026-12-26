@@ -770,7 +770,7 @@ fn joined(stack: &Stack, edge: &str) -> ([Vec<f32>; 2], Vec<u8>, [u64; 3]) {
     (light, std::fs::read(out.join("near-8.u8")).unwrap(), count)
 }
 
-/// `STREHL_HIGHLIGHT_EDGE=long` on the made glints beside their dark floors. Today
+/// `STREHL_HIGHLIGHT_EDGE=long`, and `colour`, on the made glints beside their dark floors. Today
 /// samples beside a clipped one lie under and over all that the shots hold there;
 /// kept to the long exposure none does. Every glint keeps its peak, and what lies
 /// away from a bright sample its bits.
@@ -778,21 +778,27 @@ fn joined(stack: &Stack, edge: &str) -> ([Vec<f32>; 2], Vec<u8>, [u64; 3]) {
 fn a_dark_site_beside_a_glint_keeps_the_long_exposure() {
     let stack = Stack::made("edge", SMALL.0, SMALL.1, Shots::FAR);
     let ([today, alone], near, [n, under, over]) = joined(&stack, "off");
-    let ([mended, again], _, [m, less, more]) = joined(&stack, "long");
-    println!("near {n}: under {under}, over {over}; kept to the long exposure {less}, {more}");
-    assert!(under + over > n / 200, "the made plane shows no fault");
-    assert_eq!((m, less, more), (n, 0, 0));
-    // The peak is the shorter exposure's, as it was; without that it is not.
-    let most = |v: &[f32]| v.iter().copied().fold(0.0, f32::max);
-    assert!(most(&mended) >= 0.99 * most(&today));
-    assert!(most(&alone) < 0.5 * most(&today));
-    let far = |v: &[f32]| -> Vec<u32> {
-        let far = v.iter().zip(&near).filter(|(_, near)| **near == 0);
-        far.map(|(v, _)| v.to_bits()).collect()
-    };
-    assert!(far(&today) == far(&mended), "it acts away from the glints");
-    assert!(today != mended);
-    assert!(alone == again, "it acts without a shorter exposure");
+    let mut made = Vec::new();
+    for edge in ["long", "colour"] {
+        let ([mended, again], _, [m, less, more]) = joined(&stack, edge);
+        println!("near {n}: under {under}, over {over}; {edge} {less}, {more}");
+        assert!(under + over > n / 200, "the made plane shows no fault");
+        assert_eq!((m, less, more), (n, 0, 0));
+        // The peak is the shorter exposure's, as it was; without that it is not.
+        let most = |v: &[f32]| v.iter().copied().fold(0.0, f32::max);
+        assert!(most(&mended) >= 0.99 * most(&today));
+        assert!(most(&alone) < 0.5 * most(&today));
+        let far = |v: &[f32]| -> Vec<u32> {
+            let far = v.iter().zip(&near).filter(|(_, near)| **near == 0);
+            far.map(|(v, _)| v.to_bits()).collect()
+        };
+        assert!(far(&today) == far(&mended), "it acts away from the glints");
+        assert!(today != mended);
+        assert!(alone == again, "it acts without a shorter exposure");
+        made.push(mended);
+    }
+    // By its own clip a colour keeps more of the long exposure.
+    assert!(made[0] != made[1]);
 }
 
 /// A stack without shorter exposures joins to the same bits either way.
@@ -800,8 +806,10 @@ fn a_dark_site_beside_a_glint_keeps_the_long_exposure() {
 fn the_edge_switch_does_nothing_without_a_shorter_exposure() {
     let stack = Stack::made("edge-plain", SMALL.0, SMALL.1, Shots::PLAIN);
     let ([today, alone], ..) = joined(&stack, "off");
-    let ([mended, _], ..) = joined(&stack, "long");
-    assert!(today == mended && today == alone);
+    for edge in ["long", "colour"] {
+        let ([mended, _], ..) = joined(&stack, edge);
+        assert!(today == mended && today == alone);
+    }
     assert!(today.iter().any(|v| *v > 0.0));
 }
 
@@ -866,8 +874,12 @@ fn a_finished_window_is_the_whole_renders_master() {
     assert_eq!(differ, 0, "{most}");
     assert_eq!(told["layer"], true);
     // The fold's own light is the whole's here too, for the window is the picture.
-    let (folded, _) = finished(&stack, "folded", &kept, &["--as-filled"]).unwrap();
+    let (folded, anew) = finished(&stack, "folded", &kept, &["--as-filled"]).unwrap();
     assert_eq!(apart(folded.iter(), whole.iter()).0, 0);
+    // What stands beyond a cut edge is missing further in where the merge is folded anew.
+    assert_eq!(told["true_from_border"], 256);
+    assert_eq!(anew["true_from_border"], 896);
+    assert_eq!([&told["left_out"], &anew["left_out"]], [256, 256]);
 
     // It can fail.
     let other = |name: &str, args: &[&str]| {
@@ -886,6 +898,30 @@ fn a_finished_window_is_the_whole_renders_master() {
     let file = stack.root.join("changed.json");
     std::fs::write(&file, changed.to_string()).unwrap();
     assert!(other("subject", &["--measured", &file.to_string_lossy()]) > 0);
+
+    // A record that lacks a number is refused by its name; one that says `null` is not.
+    let sound: Value = serde_json::from_str(&record).unwrap();
+    let path = file.to_string_lossy().into_owned();
+    for name in ["beyond", "gains", "matrix", "subject", "ceiling"] {
+        let mut lacks = sound.clone();
+        lacks.as_object_mut().unwrap().remove(name).unwrap();
+        std::fs::write(&file, lacks.to_string()).unwrap();
+        let handed = [&as_whole[..], &["--measured", &path]].concat();
+        let said = finished(&stack, &format!("lacks-{name}"), &kept, &handed).expect_err(name);
+        assert!(said.contains(&format!("missing field `{name}`")), "{said}");
+        lacks[name] = Value::Null;
+        std::fs::write(&file, lacks.to_string()).unwrap();
+        // `null` says that there was none. Then what needs it says so by itself: the
+        // master's writer the matrix, a switch of the layer the subject's level.
+        let ends = finished(&stack, &format!("null-{name}"), &kept, &handed);
+        let says = match name {
+            "matrix" => "requires a camera color matrix",
+            "subject" => "had no glint layer",
+            _ => "",
+        };
+        assert_eq!(ends.is_err(), !says.is_empty(), "{name}");
+        assert!(ends.err().unwrap_or_default().contains(says), "{name}");
+    }
 
     // Refused in words: a record changed on disk, one that is gone, a short array, a
     // switch of the measurement, and one of the layer without the finish.
@@ -911,6 +947,33 @@ fn a_finished_window_is_the_whole_renders_master() {
     let ring = "STREHL_GLINT_LAYER_RING=layer";
     let (well, said) = run(&stack.root, &[], &[&line[..], &[ring]].concat());
     assert!(!well && said.contains("add --finish"), "{said}");
+}
+
+/// The join's other forms act before a window is kept, and the one-exposure rule in its
+/// fold: a finish says neither again, and is the master of a render that had them.
+#[test]
+fn a_finish_follows_the_join_and_the_one_exposure_rule() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("finish-join", w, h, Shots::FAR);
+    let rule = ("STREHL_PYRAMID_ONE_EXPOSURE", "on");
+    let mut masters = Vec::new();
+    for edge in ["off", "long", "colour"] {
+        let switches = [("STREHL_HIGHLIGHT_EDGE", edge), rule];
+        let (kept, _) = stack.render(edge, &format!("0,0,{w},{h}"), &switches);
+        let whole = master(&stack.root.join(edge).join("master.tiff"));
+        let light = kept.join("whole.f32").to_string_lossy().into_owned();
+        let name = |what: &str| format!("{edge}-{what}");
+        for args in [&["--as-filled"][..], &["--as-filled", "--light", &light]] {
+            let (mine, _) = finished(&stack, &name("same"), &kept, args).unwrap();
+            assert_eq!(apart(mine.iter(), whole.iter()).0, 0, "{edge}");
+        }
+        // It can fail: folded without the rule it is another picture.
+        let off = ["--as-filled", "--set", "STREHL_PYRAMID_ONE_EXPOSURE=off"];
+        let (today, _) = finished(&stack, &name("today"), &kept, &off).unwrap();
+        assert!(apart(today.iter(), whole.iter()).0 > 0, "{edge}");
+        masters.push(whole);
+    }
+    assert!(masters[0] != masters[1] && masters[1] != masters[2]);
 }
 
 /// A render that fills a window writes the same files as one that does not.

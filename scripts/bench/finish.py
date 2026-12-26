@@ -15,25 +15,37 @@ from .help import call
 
 
 class Finish:
-    """A place carried to the finished picture. `light`: what a whole render's master holds there, [i, j, red green
-    blue], linear, 1.0 the sensor's white. `merge`: the merge it was made from, in sensor steps, None where you gave it.
-    It is a function too: look and develop take it as they take one of yours, and then the photograph's own light stands
-    round the place. `measured` says where the whole picture's numbers came from, `edge` how many pixels at a cut edge
-    are not to be trusted and are left out. `where` as for a window. `about` has the engine's notes, `said` its lines."""
+    """A place carried to the finished picture. `light`: linear, 1.0 the sensor's white, [i, j, red green blue]. It
+    is what a whole render's master holds there if that render's own merge and own numbers went in. `merge`: the
+    merge it was made from, in sensor steps, None where you gave it. It is a function too: look and develop take it
+    as they take one of yours, and then the photograph's own light stands round the place. `measured` says where the
+    whole picture's numbers came from. `edge` says from how many pixels off a cut edge on it is true: 256 where you
+    gave the render's own merge, 896 where the merge was folded anew. The nearest 256 are left out. `where` as for a
+    window. `about` has the engine's notes, `said` its lines."""
 
     merge = None
 
-    def __init__(self, w, about, said, lying, edge):
-        self._w, self.about, self.said, self.edge = w, about, said, edge
+    def __init__(self, w, about, said, lying):
+        self._w, self.about, self.said = w, about, said
+        self.edge, out = about['true_from_border'], about['left_out']
         self.measured = about['measured']
         x, y, wide, high = w._rect
         # Beside a cut edge the engine lacked what lies beyond it. The picture's own edge is no cut.
-        left, top = (edge if at else 0 for at in (x, y))
-        right, bottom = (n - (edge if at + n < all_ else 0) for at, n, all_ in ((x, wide, w._size[0]), (y, high, w._size[1])))
+        left, top = (out if at else 0 for at in (x, y))
+        right, bottom = (n - (out if at + n < all_ else 0)
+                         for at, n, all_ in ((x, wide, w._size[0]), (y, high, w._size[1])))
         px, py, pw, ph = w._place
         if px < x + left or py < y + top or px + pw > x + right or py + ph > y + bottom:
-            raise ValueError(f'this place lies within {edge} pixels of a cut edge of what was kept, and is not true there. '
+            raise ValueError(f'this place lies within {out} pixels of a cut edge of what was kept, and is not true there. '
                              'Open it again with a smaller size, or with its middle further in')
+        beyond = ((px + pw, x + wide, w._size[0]), (py + ph, y + high, w._size[1]))
+        off = min([at - side for at, side in ((px, x), (py, y)) if side]
+                  + [end - at for at, end, all_ in beyond if end < all_], default=self.edge)
+        if off < self.edge:
+            _aloud(f'this place lies {off} pixels from a cut edge of what was kept, and a merge folded anew is the '
+                   f'whole render\'s only from {self.edge} on. Nearer, the light from beyond the cut is missing: '
+                   'beside bright glints that was up to some thousands of 65535. Look for differences between two '
+                   'recipes, or give light=w.whole')
         self._at = _upright((x + left, y + top, right - left, bottom - top), w._size, w.turn)
         self._all = np.rot90(lying[top:bottom, left:right], w.turn)
         self.light = w._stand(lying)
@@ -58,7 +70,10 @@ class Finish:
 
     def __repr__(self):
         h, w = self.light.shape[:2]
-        return (f'{w} x {h} pixels at {self.where(0, 0)}, finished; the whole picture\'s numbers come from {self.measured}. '
+        # A file says itself how its numbers were found, such as by a fit: no whole render's bits then.
+        says = f', which says: {self.about["measured_from"]}' if self.measured == 'a file handed in' else ''
+        return (f'{w} x {h} pixels at {self.where(0, 0)}, finished; the whole picture\'s numbers come from '
+                f'{self.measured}{says}. '
                 'look([S, this], at=...) shows it as the photograph would')
 
 
@@ -80,6 +95,14 @@ def _lying(w, light):
         raise ValueError(f'light= is the merge of this place, {(*w.shape, 3)}, or of w.wide, {(*all_of_it, 3)}. '
                          f'It has {light.shape}')
     return np.array([all_[dy::2, dx::2, c] for dx, dy, c in sites], '<f4')
+
+
+def _how_to_fill(w):
+    """What gives a window its missing finish.json. `window` opens a kept window without the engine, so its note goes."""
+    if not w._note:
+        return 'This one was not opened by window(...), which fills one that has its numbers.'
+    return ('Fill the window again: the same call of window(...) now renders the whole stack once more, keeps the planes '
+            'that lie there, and writes the numbers beside them. help("window") says what that costs.')
 
 
 @call
@@ -112,14 +135,25 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         b = finish(w, w.recipe | {'STREHL_GLINT_LAYER_RADIUS': '8'})
         print(abs(b.light - a.light).max() * 65535)      # how much the switch did, of 65535
         numpy.hstack([a.light, b.light]) * 4000
-    Gives: a finished place: .light is what a whole render's linear master would hold there, .merge what it was
-        made from. look([S, a], at=(x, y)) shows it beside the photograph S as Develop draws both, and develop(a, name=...)
-        keeps it. S must be of the same size and placing. .measured says whose numbers were used, and .edge how
-        many pixels at a cut edge are left out.
-    Costs: a fold, and seconds more. It has the locks and the memory of `fold`: see its page.
-    Cannot: be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
+    Gives: a finished place: .light is the linear light there, .merge what it was made from. It is a whole render's
+        master to the bit on two conditions: the merge is that render's own (light=w.whole), and so are the numbers
+        (.measured names the render that filled the window). Folded anew by the same recipe it was within 0.3 of
+        65535 on stacks that a program drew, from .edge pixels off a cut edge on. With numbers recovered from a
+        master by a fit, as for three windows that an older build filled, today's recipe came within 23, 213 and 11
+        of 65535 at the places judged there. That is a preview made of kept shots, not that render's pixels.
+        look([S, a], at=(x, y)) shows it beside the photograph S as Develop draws both, and develop(a, name=...)
+        keeps it. S must be of the same size and placing. .measured says whose numbers were used, and .edge from
+        how many pixels off a cut edge it is true: 256 with light=w.whole, 896 for a merge folded anew. Nearer, it
+        warns.
+    Costs: a fold, and seconds more, with the locks of `fold`: see its page. On the card it took 6.3 GB of commit at
+        its peak, for windows of 151 planes, 4344 x 2478 pixels, and 182 planes, 2004 x 1800. A wider place takes more.
+    Cannot: work without the numbers of the whole picture. Where a window has lost its finish.json, the refusal says so,
+        and the same call of `window` then renders the stack once more and writes it; or give measured=.
+        Be the photograph. Develop's tone, the ground key and the edge of pure colour are measured on the whole
         picture, and look takes them from S. Repeat a render that did more between the merge and the
         master, such as a guide tone: it is refused.
+        Know a setting that is no part of what a window is, such as the photograph's exposure: a second render into the
+        same window writes finish.json anew, and then the numbers are the last render's.
     Not yet:
         shots: what acts before the merge is settled when a window is filled: window(switches=...).
     Near: fold, replay, look, develop
@@ -141,15 +175,18 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         try:
             said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
         except RuntimeError as why:
-            if 'Fill the window again' in str(why):
+            said = str(why)
+            if 'holds no finish.json' in said:
+                said += '\n' + _how_to_fill(w)
+            if 'Fill the window again' in said:
                 w._forget()
-            raise RuntimeError(_which(str(why))) from None
+            raise RuntimeError(_which(said)) from None
         import tifffile
         told = json.loads((out / 'fold/fold.json').read_text())
         if not told['same_build']:
             _aloud(f'for a look only: another build filled this window, {w.build}')
         about = told['finished'] if light is not None else told[on]['finished']
-        a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']), about['true_from_border'])
+        a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']))
         if light is None:
             flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])
             a.merge = w._stand(_picture(w, flat))

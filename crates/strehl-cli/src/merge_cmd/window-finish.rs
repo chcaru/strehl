@@ -15,7 +15,8 @@ use crate::merge_cmd::optical_restore::Outcome;
 const FILE: &str = "finish.json";
 const LIST: &str = "finish.sha256";
 /// Merge samples from the window's border to where a finished sample is the whole
-/// render's: see `experiments/agent-toolbox-build/s1/window-finish.md`.
+/// render's, given that render's merge. Folded anew it is [`BORDER`]. See
+/// `experiments/agent-toolbox-build/s1/window-finish.md`.
 pub(super) const HALO: usize = 128;
 
 /// Switches that act after the fold and that a window can be finished under.
@@ -134,6 +135,9 @@ pub(in crate::merge_cmd) fn leave(shot: &Shot) {
 }
 
 /// The numbers of the whole picture and of the shot that finishing needs.
+///
+/// A record made by hand may say `null`, but may not leave out what would change the
+/// answer in silence: those fields are read by `Option::deserialize`.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 struct Record {
     /// The window whose render measured this; `None` for numbers from elsewhere.
@@ -142,17 +146,22 @@ struct Record {
     /// Where the numbers come from, in words.
     from: String,
     /// What the render did besides, that a window cannot repeat.
+    #[serde(deserialize_with = "Option::deserialize")]
     beyond: Option<String>,
     /// White balance, and the camera's matrix with where it was found.
+    #[serde(deserialize_with = "Option::deserialize")]
     gains: Option<[f32; 3]>,
+    #[serde(deserialize_with = "Option::deserialize")]
     matrix: Option<([[f32; 3]; 3], String)>,
     stops: f32,
     /// Where the shorter exposures clip, over the base's full scale.
+    #[serde(deserialize_with = "Option::deserialize")]
     ceiling: Option<f32>,
     ceilings: Vec<f32>,
     /// By colour, steps an electron and read noise in steps.
     noise: Option<[(f32, f32); 3]>,
     /// The subject's level in the glint layer; `None` where the render had no layer.
+    #[serde(deserialize_with = "Option::deserialize")]
     subject: Option<f32>,
     /// The restoration's kernels for red, green and blue, or that it did not run.
     restoration: Outcome,
@@ -203,6 +212,8 @@ pub(super) struct Asked {
     /// The word for the result's own record: where the measurement comes from.
     measured: &'static str,
     alone: bool,
+    /// Merge samples from a cut edge to where the finish is true.
+    true_from: usize,
 }
 
 impl Asked {
@@ -260,6 +271,8 @@ impl Asked {
             },
             record,
             alone: args.alone,
+            // A merge folded anew lacks also what glows from beyond the cut: the fold's own edge.
+            true_from: if args.light.is_some() { HALO } else { BORDER },
         })
     }
 
@@ -402,7 +415,8 @@ impl Kept {
             "layer": layer && glint_layer::settings()?.is_some(),
             "restored": radii.is_some(),
             "kernel_radii": radii,
-            "true_from_border": 2 * HALO,
+            "true_from_border": 2 * asked.true_from,
+            "left_out": 2 * HALO,
             "seconds": started.elapsed().as_secs_f64(),
         });
         if asked.alone {

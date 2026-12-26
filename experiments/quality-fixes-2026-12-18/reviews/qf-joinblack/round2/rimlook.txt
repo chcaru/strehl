@@ -1,0 +1,31 @@
+rim: 1920 photosites, light there 8646 DN, sharpest plane 134
+plane 118 fine detail 508 DN, its noise by the model 50; with the next plane 0.84; with the folds today 0.05 round 1 0.01 round 2 0.00
+plane 119 fine detail 545 DN, its noise by the model 50; with the next plane 0.58; with the folds today 0.05 round 1 0.00 round 2 0.02
+plane 120 fine detail 635 DN, its noise by the model 51; with the next plane 0.93; with the folds today -0.02 round 1 -0.05 round 2 -0.01
+plane 121 fine detail 684 DN, its noise by the model 51; with the next plane 0.48; with the folds today 0.02 round 1 -0.03 round 2 0.01
+plane 122 fine detail 890 DN, its noise by the model 52; with the next plane 0.94; with the folds today 0.03 round 1 0.01 round 2 -0.01
+plane 123 fine detail 929 DN, its noise by the model 52; with the next plane 0.48; with the folds today 0.02 round 1 0.01 round 2 -0.01
+plane 124 fine detail 1126 DN, its noise by the model 53; with the next plane 0.98; with the folds today 0.10 round 1 0.13 round 2 0.06
+plane 125 fine detail 1169 DN, its noise by the model 53; with the next plane 0.65; with the folds today 0.09 round 1 0.13 round 2 0.06
+plane 126 fine detail 1512 DN, its noise by the model 54; with the next plane 0.93; with the folds today 0.12 round 1 0.18 round 2 0.20
+plane 127 fine detail 1601 DN, its noise by the model 54; with the next plane 0.58; with the folds today 0.12 round 1 0.21 round 2 0.21
+plane 128 fine detail 2129 DN, its noise by the model 55; with the next plane 0.98; with the folds today 0.22 round 1 0.34 round 2 0.44
+plane 129 fine detail 2195 DN, its noise by the model 54; with the next plane 0.72; with the folds today 0.22 round 1 0.37 round 2 0.46
+plane 130 fine detail 2879 DN, its noise by the model 55; with the next plane 0.99; with the folds today 0.46 round 1 0.57 round 2 0.74
+plane 131 fine detail 2926 DN, its noise by the model 55; with the next plane 0.79; with the folds today 0.45 round 1 0.58 round 2 0.75
+plane 132 fine detail 3842 DN, its noise by the model 55; with the next plane 1.00; with the folds today 0.54 round 1 0.63 round 2 0.91
+plane 133 fine detail 3833 DN, its noise by the model 55; with the next plane 0.88; with the folds today 0.54 round 1 0.63 round 2 0.92
+plane 134 fine detail 4074 DN, its noise by the model 54; with the next plane 1.00; with the folds today 0.54 round 1 0.64 round 2 0.92
+plane 135 fine detail 4015 DN, its noise by the model 54; with the next plane 0.84; with the folds today 0.54 round 1 0.64 round 2 0.92
+plane 136 fine detail 3187 DN, its noise by the model 54; with the next plane 0.98; with the folds today 0.42 round 1 0.57 round 2 0.79
+plane 137 fine detail 3085 DN, its noise by the model 54; with the next plane 0.68; with the folds today 0.43 round 1 0.54 round 2 0.77
+plane 138 fine detail 2075 DN, its noise by the model 53; with the next plane 0.98; with the folds today 0.17 round 1 0.31 round 2 0.34
+plane 139 fine detail 2023 DN, its noise by the model 53; with the next plane 0.67; with the folds today 0.16 round 1 0.29 round 2 0.31
+plane 140 fine detail 1287 DN, its noise by the model 52; with the next plane 0.96; with the folds today 0.06 round 1 0.10 round 2 -0.01
+plane 141 fine detail 1223 DN, its noise by the model 51; with the next plane 0.63; with the folds today 0.06 round 1 0.08 round 2 -0.03
+plane 142 fine detail 806 DN, its noise by the model 50; with the next plane 0.94; with the folds today 0.07 round 1 -0.02 round 2 -0.12
+plane 143 fine detail 757 DN, its noise by the model 50; with the next plane 0.74; with the folds today 0.05 round 1 -0.04 round 2 -0.11
+plane 144 fine detail 619 DN, its noise by the model 49; with the next plane 0.85; with the folds today 0.00 round 1 -0.11 round 2 -0.14
+folds: fine detail {'today': '2081', 'mend': '2081', 'two': '3622'} ; round 2 with the mean of every other plane of 126 to 138 (odd 0.92, even 0.91), today 0.52
+must read near 0: moved by 9 px 0.01
+peak 1.70

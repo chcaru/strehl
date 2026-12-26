@@ -459,7 +459,7 @@ fn one_line(text: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     #[test]
@@ -543,7 +543,7 @@ mod tests {
     }
 
     /// The tests that move the process-wide flag run one at a time.
-    static SERIAL: Mutex<()> = Mutex::new(());
+    pub(crate) static SERIAL: Mutex<()> = Mutex::new(());
 
     #[test]
     fn only_the_current_generation_marks_the_flag() {

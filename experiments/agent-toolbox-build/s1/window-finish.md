@@ -5,13 +5,16 @@ DN are of 65,535 in the linear master, whose glints pass that by far. Edge: over
 
 **W1: does a finished window equal the whole render's master there?**
 
-- **Yes, to the bit, for a window that a render fills from now on.** The render leaves its numbers.
-  MEASURED on made stacks, with the render's own light. Folded anew it is within 0.03 DN, past the
-  fold's own edge.
+- **Yes, to the bit, for a window that a render fills from now on,** given that render's own merge and
+  its own numbers, which it leaves. MEASURED on made stacks, from 256 px off a cut edge on. Folded
+  anew it was within 0.03 DN on mine and 0.25 on the reviewer's, from 896 px on. `.edge` says which.
 - **For the three windows kept before, no, but nearly.** Their renders left no kernels. I worked them
   back out of the masters. The part of each place that was not used for that then agrees to 0.03 DN on
   99 % of values (dragonfly 0.055), and at worst to 0.14 DN on the scarab, 5 on the beetle and 37 on the
   dragonfly, on a glint.
+- **So a crop from an older window is a preview of a place, made of kept shots.** Folded anew, today's
+  arm missed the master by up to 23 DN on the scarab, 213 on the dragonfly and 11 on the beetle, at the
+  places judged (the review, MEASURED).
 - **Measured on the window alone, no.** One value in a hundred is wrong by 480 to 1,430 DN.
 
 ## What there is now
@@ -19,11 +22,13 @@ DN are of 65,535 in the linear master, whose glints pass that by far. Edge: over
 `strehl window KEPT --finish [--measured FILE | --alone] [--light FILE] [--camera NAME:ISO]` folds the
 window and runs the engine's own glint layer, restoration and colour on it. In the bench it is
 `finish(w, recipe)`, and `finish(w, light=array)` for a merge made in Python, marked `handed_in`. The
-result stands in `fold.json` under `finished`: a window, which switches, whose numbers. Not cleared, not
-timed, like `strehl window`. A fill now also writes `finish.json` and its SHA-256: gains, matrix, stops,
-ceilings of the shorter exposures, noise, the subject's level, the three kernels as f32. A changed,
-missing or foreign record is refused. Tone, ground key and knee are of the whole picture and never touch
-the master; `look` and `develop` take them from the photograph.
+result stands in `fold.json` under `finished`: a window, which switches, whose numbers. Not cleared,
+not timed, like `strehl window`. A fill now also writes `finish.json` and its SHA-256: gains, matrix,
+stops, ceilings of the shorter exposures, noise, the subject's level, the three kernels as f32. A
+changed, missing or foreign record is refused, and one that lacks `beyond` (what a window
+cannot repeat), gains, matrix, subject or ceiling.
+Tone, ground key and knee are of the whole picture and never touch the master; `look` and `develop`
+take them from the photograph.
 
 A render's bytes are main's. MEASURED: the made stack through main's build and this one, on the card and
 on the processor: master, depth map and the photograph's pixels are the same.
@@ -95,10 +100,14 @@ each a call of `strehl window STORE --finish --measured RECORD --light whole.f32
 
 `window-finish/`: native size, then three times as developed at the owner's settings, 2.5 stops darker
 and 2 stops brighter. Folded on the processor, all under today's numbers. The first column is one sharp
-shot of the place, through the same restoration without a layer. The ten places are the brief's, in its
-order: six of the glint-shape lane, four of the join's review.
+shot of the place, through the same restoration without a layer. Ten places are the brief's, in its
+order: six of the glint-shape lane, four of the join's review. The eleventh is the review's.
 
-![Two places](window-finish/scarab-two-places.png)
+**"Pit cure" is two switches here and in every sheet:** two reads (`STREHL_PYRAMID_PITS=two-reads`) and
+the haze evidence (`STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast`). "Ring, 8" is the glint layer
+with its ring switch and radius 8.
+
+![Pit cure: two reads and the haze evidence](window-finish/scarab-three-places.png)
 
 Light in green within 12 px, as a share of the sharp shot's (MEASURED), and what is seen:
 
@@ -114,10 +123,14 @@ Light in green within 12 px, as a share of the sharp shot's (MEASURED), and what
 | 4100,4904 | 0.98 | 0.99 | 1.00 | **0.60** | join: the glints' tops are flat and eaten |
 | 4595,4212 | 0.94 | 0.98 | 1.00 | **0.36** | join: ragged core; today and join lose the specks |
 | 3835,5157 | 0.77 | 0.99 | 1.01 | 0.91 | today dark crumbs above the glint |
+| 4869,4976 | 0.55 | 0.53 | 0.65 | 0.54 | **a small gold glint is gone in every arm** |
 
 - **The pit cure with the ring switch and radius 8 is the nearest to the sharp shot, or level, at
-  all ten.** By the distance of the roots within 12 px. At 3889,5698, 4143,4786 and 4263,5029 all
+  the first ten.** By the distance of the roots within 12 px. At 3889,5698, 4143,4786 and 4263,5029 all
   are close.
+- At 4869,4976 every arm loses the glint, and that arm lies farthest from the shot (0.46, the others
+  0.41): it paints a pale brown disc there. With the layer off the glint stands (the review: 3,831 DN
+  at most, 586 under today's layer). It is a fault of the glint layer.
 - The pit cure alone helps the ground and the pits, but leaves the broken glint and the halo.
 - The join's mend with today's layer repairs 4137,4517 in part and breaks 4100,4904 and 4595,4212.
 
@@ -131,20 +144,26 @@ more (MEASURED, `atplaces.py`). Nothing of that can be seen in the crops.
 there after it (`scarab-before-and-restored.png`). It sharpens faults with the rest: the rings round
 the blue glint and the grey teeth of the join stand out more after it, not less. It hides none.
 
-## First use: the two harms on the dragonfly
+## First use: four harms on the dragonfly
 
-`dragonfly-two-places.png`, Strehl's plain settings: no settings of a person were found for it. How much
-of the layer-off picture's fine structure each arm holds within 6 px (MEASURED, a projection):
+`dragonfly-four-places.png`, Strehl's plain settings: no settings of a person were found for it. The
+merge is today's in every column. The sharp shot of the hair is plane 54; an earlier sheet showed plane
+47, which is sharp on the glint and not on the hair. The last two places are the review's. How much of
+the layer-off picture's fine structure each arm holds within 6 px (MEASURED, a projection):
 
 | Place | Today, before and restored | Ring, 8, before and restored |
 | --- | --- | --- |
 | 1820,5552, the blunted lit hair | 0.37, 0.40 | 0.33, 0.37 |
 | 3155,4707, the ridge painted flat | 0.04, 0.05 | 0.00, 0.01 |
+| 2794,3190, a dark fold beside a teal glint | 1.01, 1.01 | 0.36, 0.35 |
+| 2836,2718, a small glint and its ground | 0.37, 0.56 | 0.11, 0.17 |
 
-**The restoration does not bring either back.** The hair stays a blunt block. Today a disc of about ten
+**The restoration brings none of them back.** The hair stays a blunt block. Today a disc of about ten
 pixels lies on the ridge. With the ring and radius 8 the paint is far larger, with straight sides, and
-the ridge is gone for some 40 px. With the layer off both are whole. So the arm that is best at the
-scarab's ten places does the most harm here. It is not ready to be a default on this evidence.
+the ridge is gone for some 40 px. With the layer off both are whole. At 2794,3190 the ring with radius
+8 smears the fold away. At 2836,2718 it lays a pale round haze that no shot shows. So the arm that is
+best at ten of the scarab's places does the most harm here. It is not ready to be a default on this
+evidence.
 
 ## Limits
 
@@ -152,5 +171,7 @@ scarab's ten places does the most harm here. It is not ready to be a default on 
 - The beetle's ceiling of 60 is a guess: its log does not say it. A wrong one, 7.9, was plain to see.
 - Recovered kernels fit this place's light. They are no measurement of the lens.
 - The kept windows were filled by an older build: their finishes are marked for a look only.
+- A second render into a kept window rewrites `finish.json`. A setting outside the window's key, such as
+  the photograph's exposure, is then the last render's. Said on the page of `finish`, not mended.
 - Refused: a render with region repair, a guide tone, calibrated fusion or the measured chroma filter.
 - Not done: whole renders, fills or joins of real stacks, timing.

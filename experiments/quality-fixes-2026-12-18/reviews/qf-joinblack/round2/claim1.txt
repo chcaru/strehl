@@ -1,0 +1,28 @@
+frame fields ['beta', 'blocks', 'chunk', 'plane']
+4263,5029 brightest: plane 138 light 157718 detail 49538 noise 1642 (80 times the long one's power) detail over noise, squared, 911
+     counts most today's way: plane 120 light 7796 detail 2059 noise 41 (1 times the long one's power) detail over noise, squared, 2534
+     counts most when held against the long exposure's noise: plane 138 (72097 of it, the first 2534)
+     green top of the folds: today 136594 round 1 24740 round 2 149246
+3983,4508 brightest: plane 143 light 114330 detail 35276 noise 1400 (80 times the long one's power) detail over noise, squared, 635
+     counts most today's way: plane 128 light 9706 detail 3029 noise 46 (1 times the long one's power) detail over noise, squared, 4402
+     counts most when held against the long exposure's noise: plane 144 (51443 of it, the first 4402)
+     green top of the folds: today 90089 round 1 19765 round 2 108957
+4557,4750 brightest: plane 124 light 70262 detail 20958 noise 1101 (80 times the long one's power) detail over noise, squared, 363
+     counts most today's way: plane 138 light 10610 detail 1123 noise 48 (1 times the long one's power) detail over noise, squared, 554
+     counts most when held against the long exposure's noise: plane 124 (28616 of it, the first 554)
+     green top of the folds: today 52501 round 1 21959 round 2 66802
+3807,4351 brightest: plane 147 light 94666 detail 28692 noise 1273 (80 times the long one's power) detail over noise, squared, 508
+     counts most today's way: plane 158 light 11501 detail 2369 noise 51 (1 times the long one's power) detail over noise, squared, 2150
+     counts most when held against the long exposure's noise: plane 146 (40432 of it, the first 2274)
+     green top of the folds: today 14559 round 1 14492 round 2 89145
+3967,5200 brightest: plane 147 light 226040 detail 71180 noise 1964 (80 times the long one's power) detail over noise, squared, 1313
+     counts most today's way: plane 164 light 9282 detail 1624 noise 45 (1 times the long one's power) detail over noise, squared, 1323
+     counts most when held against the long exposure's noise: plane 144 (104652 of it, the first 1323)
+     green top of the folds: today 140201 round 1 93152 round 2 171738
+4595,4212 brightest: plane 119 light 97202 detail 27089 noise 1291 (80 times the long one's power) detail over noise, squared, 440
+     counts most today's way: plane 133 light 8712 detail 2174 noise 43 (1 times the long one's power) detail over noise, squared, 2525
+     counts most when held against the long exposure's noise: plane 118 (34795 of it, the first 2525)
+     green top of the folds: today 72705 round 1 18530 round 2 92480
+4263,5029, single planes 119 to 121 and 145 to 149: [(119, 6397, 2012), (120, 7796, 2533), (121, 9038, 196), (145, 49870, 253), (146, 27418, 125), (147, 27444, 125), (148, 21356, 77), (149, 21404, 77)]
+at 6 of 6 the plane that counts most holds the long exposure, under half the sharp plane's light, and the sharp one is filled from the shorter exposure
+peak 0.90

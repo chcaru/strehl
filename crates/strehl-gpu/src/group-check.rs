@@ -178,9 +178,9 @@ static FREED: Condvar = Condvar::new();
 static IDLE_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(60_000);
 
 /// A mapping's outcome as its callback reports it.
-const PENDING: u8 = 0;
-const MAPPED: u8 = 1;
-const FAILED: u8 = 2;
+pub(crate) const PENDING: u8 = 0;
+pub(crate) const MAPPED: u8 = 1;
+pub(crate) const FAILED: u8 = 2;
 
 /// The outcome of a mapping whose submission has been waited for. The
 /// mapping is then done, but its callback may still be running on another
@@ -188,7 +188,7 @@ const FAILED: u8 = 2;
 /// polling, at most two seconds. MEASURED on the butterfly before this
 /// wait: a read-back found its callback not yet run, and the stack went to
 /// the CPU after 87 of 199 groups.
-fn settled(device: &wgpu::Device, state: &std::sync::atomic::AtomicU8) -> u8 {
+pub(crate) fn settled(device: &wgpu::Device, state: &std::sync::atomic::AtomicU8) -> u8 {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
     loop {
         let s = state.load(std::sync::atomic::Ordering::Acquire);
@@ -196,7 +196,7 @@ fn settled(device: &wgpu::Device, state: &std::sync::atomic::AtomicU8) -> u8 {
             return s;
         }
         // X1: a lost device ends the wait at once.
-        if crate::lost::poll_now(device, "group check mapping").is_err() {
+        if crate::lost::poll_now(device, "a mapping").is_err() {
             return FAILED;
         }
         std::thread::sleep(std::time::Duration::from_micros(100));
