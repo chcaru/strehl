@@ -38,6 +38,7 @@ pub(crate) fn laid(curve: LayerPlace, strength: f32) -> DevelopmentRecipe {
         curve,
         strength,
         marks: vec!["added".into()],
+        owed: Vec::new(),
         pixels: Held::Here(Arc::new(LayerPixels::parse(bytes).unwrap())),
     });
     recipe.numbered()
@@ -247,6 +248,16 @@ fn the_settings_number_is_2_with_a_layer_alone() {
     let mut one = recipe.clone();
     one.version = 1;
     one.validate().unwrap_err();
+    let mut owes = recipe.clone();
+    owes.layers[0].owed = vec!["NOT TIMED".into()];
+    owes.validate().unwrap_err();
+    let owes = owes.numbered();
+    owes.validate().unwrap();
+    assert_eq!(
+        (owes.version, owes.layer_debts(true)),
+        (3, vec!["NOT TIMED".into()])
+    );
+    assert_eq!(owes.layer_words(false).last().unwrap(), "NOT TIMED");
     let mut none = without(&recipe);
     assert_eq!(none.version, 1);
     none.version = 2;

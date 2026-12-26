@@ -122,7 +122,7 @@ impl ExportSettings {
     /// The settings with the layers' marks in the file's description; `None`
     /// without a layer.
     fn marked(&self, recipe: &DevelopmentRecipe) -> Result<Option<Self>> {
-        let marks = recipe.layer_marks(self.hdr);
+        let marks = recipe.layer_words(self.hdr);
         if marks.is_empty() {
             return Ok(None);
         }
@@ -214,6 +214,9 @@ pub struct ExportReport {
     /// What the layers in it did to the light; the file says it too.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub marks: Vec<String>,
+    /// What the renders owe whose light those layers brought.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub owed: Vec<String>,
     /// Layers after the curve, which HDR has no place for.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layers_left_out: Vec<String>,
@@ -407,6 +410,7 @@ fn export_image_inner(
         metadata: written,
         gain_map,
         marks: recipe.layer_marks(settings.hdr),
+        owed: recipe.layer_debts(settings.hdr),
         layers_left_out: recipe.layers_left_out(settings.hdr),
     })
 }

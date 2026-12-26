@@ -50,7 +50,7 @@ fn new(file: PathBuf) -> NewLayer {
         file,
         strength: 0.8,
         marks: vec!["drawn".into()],
-        what: Value::Null,
+        ..NewLayer::default()
     }
 }
 
@@ -485,4 +485,138 @@ fn a_layer_of_the_settings_whose_word_is_not_known_is_named() {
             assert!(said.contains("a light") && said.contains(word), "{said}");
         }
     }
+}
+
+/// Part e: a render's debts go with its light. The layer says them, the settings get
+/// number 3, and the line needs a build that knows it.
+#[test]
+fn a_layer_says_what_the_renders_owe_that_its_light_came_from() {
+    let Laid { photo, mut history } = photo();
+    let near = file(&photo, "l", SIZE, LayerPlace::After, [0, 0, 60, 60]);
+    let owed = ["NOT TIMED", "the pass crossed: X = 1: NOT TIMED: no timing"].map(str::to_owned);
+    let new = NewLayer {
+        marks: vec!["mixed".into()],
+        owed: owed.to_vec(),
+        ..new(near.clone())
+    };
+    history.layer(&agent(), &new, &say("")).unwrap();
+    let now = history.settings(0).unwrap();
+    assert_eq!((now.version, now.layers[0].owed.as_slice()), (3, &owed[..]));
+    let line = history.line(1).unwrap();
+    assert_eq!(line.needs, Some(4));
+    assert!(
+        line.words().contains("mixed, NOT TIMED, after"),
+        "{}",
+        line.words()
+    );
+    let said: Value = serde_json::from_slice(&std::fs::read(photo.edits()).unwrap()).unwrap();
+    assert_eq!(
+        (&said["version"], &said["layers"][0]["owed"][0]),
+        (&json!(3), &json!("NOT TIMED"))
+    );
+    // Off and on again, and a history begun anew on the settings, keep it.
+    history.undo(&agent(), &number(1)).unwrap();
+    assert_eq!(history.settings(0).unwrap().version, 1);
+    history.redo(&agent(), 0).unwrap();
+    assert_eq!(photo.open().settings(0).unwrap().layers[0].owed, owed);
+    let now = history.settings(0).unwrap();
+    std::fs::remove_file(history_path(&photo.edits())).unwrap();
+    let begun = photo.begin(&now);
+    assert_eq!(begun.settings(0).unwrap().layers[0].owed, owed);
+    // One without debts keeps the numbers of before.
+    let Laid {
+        photo: _photo,
+        history,
+    } = laid();
+    assert_eq!(
+        (
+            history.settings(0).unwrap().version,
+            history.line(1).unwrap().needs
+        ),
+        (2, Some(3))
+    );
+}
+
+#[test]
+fn what_a_pass_owes_stands_in_the_record_beside_its_picture() {
+    let dir = tempfile::tempdir().unwrap();
+    let picture = dir.path().join("master.tiff");
+    std::fs::write(&picture, b"light").unwrap();
+    let of = || owed_by_passes(&[("crossed".into(), picture.clone())]).unwrap();
+    assert!(of().is_empty(), "no record, no mark: as of every picture");
+    let record = |sha: &str| {
+        let text = format!(
+            "picture_sha256 = \"{sha}\"\nmarks = [\"NOT TIMED\"]\nowed = [\"X = 1: NOT TIMED: no timing\"]\n"
+        );
+        std::fs::write(dir.path().join("master.tiff.made.toml"), text).unwrap();
+    };
+    record(&hex(&Sha256::digest(b"light")));
+    assert_eq!(
+        of(),
+        ["NOT TIMED", "the pass crossed: X = 1: NOT TIMED: no timing"]
+    );
+    record(&hex(&Sha256::digest(b"other light")));
+    assert!(
+        of()[0] == "NOT CLEARED" && of()[1].contains("of another picture"),
+        "{:?}",
+        of()
+    );
+    let gone = ("crossed".into(), dir.path().join("none.tiff"));
+    owed_by_passes(&[gone]).unwrap(); // the file's own absence is said where its light is read
+}
+
+/// Part d: a layer reckoned over others still shows them when they are gone, and the
+/// history names it. One whose pixels stand for themselves never does.
+#[test]
+fn a_layer_over_a_step_that_went_is_named() {
+    let Laid { photo, mut history } = photo();
+    let place = |name: &str, curve, of| file(&photo, name, SIZE, curve, of);
+    let before = |name: &str, of| new(place(name, LayerPlace::Before, of));
+    let dust = before("dust", [0, 0, 60, 60]);
+    history.layer(&agent(), &dust, &say("")).unwrap();
+    let curve = NewLayer {
+        reads: Reads::Beneath,
+        marks: vec!["toned".into()],
+        owed: vec!["NOT TIMED".into()],
+        ..before("curve", [0, 0, 80, 60])
+    };
+    history.layer(&agent(), &curve, &say("")).unwrap();
+    history
+        .layer(&agent(), &before("array", [0, 0, 60, 60]), &say(""))
+        .unwrap();
+    let far = NewLayer {
+        reads: Reads::Beneath,
+        ..before("far", [400, 200, 440, 240])
+    };
+    history.layer(&agent(), &far, &say("")).unwrap();
+    let picture = NewLayer {
+        reads: Reads::Picture,
+        ..new(place("after", LayerPlace::After, [0, 0, 60, 60]))
+    };
+    history.layer(&agent(), &picture, &say("")).unwrap();
+    let marks = |h: &History, n: usize| h.settings(0).unwrap().layers[n].clone();
+    // Its light has theirs in it, so it says what they say.
+    assert_eq!(marks(&history, 1).marks, ["toned", "drawn"]);
+    assert_eq!(marks(&history, 4).owed, ["NOT TIMED"]);
+    assert!(marks(&history, 3).owed.is_empty(), "it lies elsewhere");
+    let none: Vec<(u64, Vec<u64>)> = Vec::new();
+    assert_eq!(history.layers_out_of_date(0), none);
+    history.undo(&agent(), &number(1)).unwrap();
+    assert_eq!(history.layers_out_of_date(0), [(2, vec![1]), (5, vec![1])]);
+    assert_eq!(
+        history.report(0).unwrap()["out_of_date"],
+        json!([[2, [1]], [5, [1]]])
+    );
+    history.redo(&agent(), 0).unwrap();
+    assert_eq!(history.layers_out_of_date(0), none);
+    // A slider changes the finished picture, and no light before the curve.
+    let n = made(&mut history, &me(), &turn(|r| r.global.tint = 5.0)).lines[0];
+    assert_eq!(history.layers_out_of_date(0), [(5, vec![n])]);
+    history.undo(&me(), &number(n)).unwrap();
+    made(&mut history, &me(), &turn(|r| r.hdr.peak_nits = 600.0));
+    assert_eq!(
+        history.layers_out_of_date(0),
+        none,
+        "the HDR peak is no light of it"
+    );
 }

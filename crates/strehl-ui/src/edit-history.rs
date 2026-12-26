@@ -106,6 +106,8 @@ pub(crate) struct Stand {
     pub layers_not_shown: Vec<(String, String)>,
     /// Layers of before the last merge.
     pub older_layers: Vec<u64>,
+    /// Layers that were reckoned over steps which went or came since.
+    pub layers_out_of_date: Vec<(u64, Vec<u64>)>,
 }
 
 impl Stand {
@@ -123,7 +125,15 @@ impl Stand {
                  the picture before."
             )
         });
-        gone.chain(old).collect()
+        let late = self.layers_out_of_date.iter().map(|(n, others)| {
+            let others: Vec<String> = others.iter().map(u64::to_string).collect();
+            format!(
+                "The layer of step {n} still shows the picture as it was before step {} changed. Run \
+                 it again in the toolbox with layer(S, again={n}), or switch it off.",
+                others.join(", ")
+            )
+        });
+        gone.chain(old).chain(late).collect()
     }
 }
 
@@ -390,6 +400,7 @@ impl Stand {
         Ok(Self {
             layers_not_shown: settings.layers_not_shown(),
             older_layers: history.layers_of_an_earlier_master(),
+            layers_out_of_date: history.layers_out_of_date(0),
             settings,
             last: (last, history.check(last).unwrap_or_default().to_owned()),
             undo: history.next_undo(&me, 0),

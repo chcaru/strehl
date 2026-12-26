@@ -524,12 +524,7 @@ fn write_beside(picture: &Path, ending: &str, bytes: &[u8]) -> Result<()> {
 }
 
 /// The marks that a picture can carry.
-const MARKS: [&str; 4] = [
-    "EXPERIMENT",
-    "NOT CLEARED",
-    "NOT TIMED",
-    "REFUSED AS A DEFAULT",
-];
+const MARKS: [&str; 4] = strehl_edit::RUN_MARKS;
 
 /// What the layers in a picture did to its light, in a line of the record of its
 /// own: these are words of the photograph's history, not of a recipe.
@@ -540,7 +535,15 @@ const LEFT_OUT: &str = "layers_left_out";
 /// Say beside an exported picture what its layers did to the light, and which of them
 /// are not in it, as those after the curve in HDR. The picture says the first itself
 /// too, but a program that reads only records is to know.
-pub fn say_layers(picture: &Path, marks: &[String], left_out: &[String]) -> Result<()> {
+///
+/// `owed`: what the renders owe whose light a layer brought, their marks among it. It
+/// joins the marks and debts of the picture's own master.
+pub fn say_layers(
+    picture: &Path,
+    marks: &[String],
+    owed: &[String],
+    left_out: &[String],
+) -> Result<()> {
     let path = beside(picture, MADE);
     let mut doc: DocumentMut = match path.is_file() {
         true => std::fs::read_to_string(&path)?.parse()?,
@@ -548,7 +551,14 @@ pub fn say_layers(picture: &Path, marks: &[String], left_out: &[String]) -> Resu
         false => DocumentMut::new(),
     };
     // Such a record of the picture that lay here before says nothing of this one.
-    let own = ["picture", "picture_sha256", LAYERS, LEFT_OUT];
+    let own = [
+        "picture",
+        "picture_sha256",
+        LAYERS,
+        LEFT_OUT,
+        "marks",
+        "owed",
+    ];
     if (doc.contains_key(LAYERS) || doc.contains_key(LEFT_OUT))
         && doc.iter().all(|(key, _)| own.contains(&key))
         && doc["picture_sha256"].as_str() != Some(sha_file(picture)?.as_str())
@@ -565,6 +575,9 @@ pub fn say_layers(picture: &Path, marks: &[String], left_out: &[String]) -> Resu
     }
     add_words(&mut doc, LAYERS, marks);
     add_words(&mut doc, LEFT_OUT, left_out);
+    add_words(&mut doc, "marks", &strehl_edit::run_marks(owed));
+    let lines = owed.iter().filter(|w| !MARKS.contains(&w.as_str()));
+    add_words(&mut doc, "owed", &lines.cloned().collect::<Vec<_>>());
     write_beside(picture, MADE, doc.to_string().as_bytes())
 }
 

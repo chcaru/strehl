@@ -89,7 +89,7 @@ impl DevelopmentJob {
             cancelled,
             self.coverage.as_ref().map(|mask| mask.values.as_ref()),
         )?;
-        strehl_cli::recipe_run::say_layers(path, &report.marks, &report.layers_left_out)?;
+        say_layers(path, &report)?;
         Ok(report)
     }
 
@@ -115,7 +115,7 @@ impl DevelopmentJob {
             &extras,
             cancelled,
         )?;
-        strehl_cli::recipe_run::say_layers(path, &report.marks, &report.layers_left_out)?;
+        say_layers(path, &report)?;
         Ok(report)
     }
 
@@ -128,6 +128,13 @@ impl DevelopmentJob {
         }
         Ok((width, height, rgb))
     }
+}
+
+/// The record beside a picture says what its layers did, what they owe and which of
+/// them it has not.
+fn say_layers(path: &Path, report: &ExportReport) -> Result<()> {
+    let (marks, owed) = (&report.marks, &report.owed);
+    strehl_cli::recipe_run::say_layers(path, marks, owed, &report.layers_left_out)
 }
 
 #[cfg(test)]

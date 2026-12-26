@@ -90,6 +90,41 @@ impl Record {
     }
 }
 
+/// What the pictures of other captures owe whose light goes into a layer, by the records
+/// beside them: their marks, and a line for each debt that says whose it is.
+pub(super) fn owed_by_passes(passes: &[(String, PathBuf)]) -> Result<Vec<String>> {
+    let mut owed = Vec::new();
+    let mut add = |word: String| {
+        if !owed.contains(&word) {
+            owed.push(word);
+        }
+    };
+    for (name, file) in passes {
+        let record = Record::beside(file).with_context(|| {
+            format!("reading the picture of the pass {name}, {}", file.display())
+        })?;
+        let Some(record) = record else {
+            if with_ending(file, MADE).is_file() {
+                add("NOT CLEARED".into());
+                add(format!(
+                    "the pass {name}: the record beside it is of another picture, so nobody knows its marks"
+                ));
+            }
+            continue;
+        };
+        let (marks, lines): (Vec<_>, Vec<_>) = record
+            .marks
+            .into_iter()
+            .chain(record.owed)
+            .partition(|w| crate::RUN_MARKS.contains(&w.as_str()));
+        marks.into_iter().for_each(&mut add);
+        for line in lines {
+            add(format!("the pass {name}: {line}"));
+        }
+    }
+    Ok(owed)
+}
+
 impl Whose {
     /// The marks and debts of this picture, by the records beside the files that are
     /// this picture and its linear master, under whatever name they were kept. `None`:

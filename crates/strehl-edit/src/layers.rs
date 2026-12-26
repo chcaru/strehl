@@ -23,6 +23,16 @@ use std::{
 
 /// The settings number of a photograph with a layer. An older Strehl refuses it.
 pub const SETTINGS_WITH_LAYERS: u32 = 2;
+/// The number with a layer that carries debts (part e). A build that knows 2 alone
+/// would export it and not say them.
+pub const SETTINGS_WITH_DEBTS: u32 = 3;
+/// What a render says of itself, on a picture and on all that is made of its light.
+pub const RUN_MARKS: [&str; 4] = [
+    "EXPERIMENT",
+    "NOT CLEARED",
+    "NOT TIMED",
+    "REFUSED AS A DEFAULT",
+];
 pub const MAX_LAYERS: usize = 64;
 const FIRST_LINE: &[u8] = b"STREHL-LAYER 1\n";
 /// A tile's side.
@@ -53,12 +63,27 @@ pub struct Layer {
     pub strength: f32,
     /// What was done to the light, in the words of `history::Mark`.
     pub marks: Vec<String>,
+    /// Of the renders whose light is in it, where that is not this photograph's own
+    /// master: their marks ([`RUN_MARKS`]) and, a line each, what is still to be
+    /// checked. With any of it the settings have number 3.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub owed: Vec<String>,
     #[serde(skip)]
     pub pixels: Held,
 }
 
 /// Heads the marks in an exported file's description.
 pub const MARKED: &str = "Marked by Strehl: ";
+
+/// The marks among a layer's debts. A line without any of them has a check open.
+pub fn run_marks(owed: &[String]) -> Vec<String> {
+    let known = owed.iter().filter(|w| RUN_MARKS.contains(&w.as_str()));
+    let known: Vec<String> = known.cloned().collect();
+    match known.is_empty() && !owed.is_empty() {
+        true => vec!["NOT CLEARED".into()],
+        false => known,
+    }
+}
 
 /// A description with the marks under it.
 pub fn with_marks(description: &str, marks: &[String]) -> String {
@@ -88,6 +113,7 @@ impl PartialEq for Layer {
                 l.curve,
                 strength,
                 l.marks.clone(),
+                l.owed.clone(),
             )
         };
         words(self) == words(other) && self.here().is_some() == other.here().is_some()
@@ -115,6 +141,10 @@ impl Layer {
         ensure!(
             !self.marks.is_empty() && self.marks.iter().all(|m| !m.is_empty() && m.len() <= 64),
             "a layer says what was done to the light"
+        );
+        ensure!(
+            self.owed.len() <= 256 && self.owed.iter().all(|w| !w.is_empty() && w.len() <= 4096),
+            "what a layer owes is too long"
         );
         Ok(())
     }
@@ -438,13 +468,19 @@ impl DevelopmentRecipe {
         }
     }
 
-    /// The same settings with their number: 2 with a layer, 1 without.
+    /// The number of these settings: 1 without a layer, 2 with one, 3 where one
+    /// carries debts.
+    pub fn number(&self) -> u32 {
+        match self.layers.as_slice() {
+            [] => 1,
+            layers if layers.iter().any(|l| !l.owed.is_empty()) => SETTINGS_WITH_DEBTS,
+            _ => SETTINGS_WITH_LAYERS,
+        }
+    }
+
+    /// The same settings with their number.
     pub fn numbered(mut self) -> Self {
-        self.version = if self.layers.is_empty() {
-            1
-        } else {
-            SETTINGS_WITH_LAYERS
-        };
+        self.version = self.number();
         self
     }
 
@@ -482,15 +518,32 @@ impl DevelopmentRecipe {
     /// What the layers did to the light of a picture, each word once. HDR has none of
     /// those after the curve.
     pub fn layer_marks(&self, hdr: bool) -> Vec<String> {
-        let mut marks: Vec<String> = Vec::new();
+        self.of_the_layers(hdr, |l| &l.marks)
+    }
+
+    /// What the layers in a picture owe: the marks of the renders that their light
+    /// came from, and what is still to be checked of them.
+    pub fn layer_debts(&self, hdr: bool) -> Vec<String> {
+        self.of_the_layers(hdr, |l| &l.owed)
+    }
+
+    /// Both, as the picture itself says them: in words, without the lines.
+    pub fn layer_words(&self, hdr: bool) -> Vec<String> {
+        let mut all = self.layer_marks(hdr);
+        all.extend(run_marks(&self.layer_debts(hdr)));
+        all
+    }
+
+    fn of_the_layers(&self, hdr: bool, of: impl Fn(&Layer) -> &Vec<String>) -> Vec<String> {
         let layers = self.layers.iter();
         let layers = layers.filter(|l| !hdr || l.curve == LayerPlace::Before);
-        for mark in layers.flat_map(|l| &l.marks) {
-            if !marks.contains(mark) {
-                marks.push(mark.clone());
+        let mut all: Vec<String> = Vec::new();
+        for word in layers.flat_map(of) {
+            if !all.contains(word) {
+                all.push(word.clone());
             }
         }
-        marks
+        all
     }
 
     fn drawn(&self, curve: LayerPlace) -> impl Iterator<Item = (&Layer, &Arc<LayerPixels>)> {

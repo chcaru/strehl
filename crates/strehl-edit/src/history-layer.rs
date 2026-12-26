@@ -33,7 +33,32 @@ pub struct NewLayer {
     pub marks: Vec<String>,
     /// What else its maker says of it.
     pub what: Value,
+    /// Of the renders that other light in it came from: see [`Layer::owed`].
+    pub owed: Vec<String>,
+    /// The picture's own light that it was reckoned from.
+    pub reads: Reads,
 }
+
+/// What of the photograph itself the maker of a layer looked at. If that changes, the
+/// layer's pixels still show what was.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Reads {
+    /// Its pixels stand for themselves.
+    #[default]
+    Nothing,
+    /// The light before the curve with the layers beneath it.
+    Beneath,
+    /// The finished picture beneath it.
+    Picture,
+}
+
+/// Where a line keeps which steps its layer was reckoned over.
+const OVER: &str = "over";
+/// How far round itself, in pixels, it looked.
+const MARGIN: &str = "margin";
+/// Settings that are no light of the picture.
+const NO_LIGHT: [&str; 4] = ["/hdr", "/crop", "/plate", "/scale_bar"];
 
 /// Is it a word that a layer may say of its light? None is the camera's own, and a word
 /// that this build does not know is no word.
@@ -54,6 +79,7 @@ impl Line {
         let own = self.is("step") && self.kind == LAYER && change.was.is_none();
         let named = layer.id == self.n.to_string() && change.at == format!("/layers/{}", self.n);
         let same = layer.sha256 == file.sha256 && layer.marks == self.marks;
+        let same = same && (layer.owed.is_empty() || self.needs >= Some(4));
         let said = layer.validate().is_ok() && layer.marks.iter().all(|m| is_a_word(m));
         (own && named && same && said && self.place.is_some()).then_some(layer)
     }
@@ -76,8 +102,12 @@ impl Line {
             s => format!(", at {:.0} %", s * 100.0),
         };
         format!(
-            "{called}a layer, {}, {place}{strength}",
-            layer.marks.join(" and ")
+            "{called}a layer, {}{}, {place}{strength}",
+            layer.marks.join(" and "),
+            crate::run_marks(&layer.owed)
+                .iter()
+                .map(|m| format!(", {m}"))
+                .collect::<String>()
         )
     }
 }
@@ -104,7 +134,8 @@ pub(super) fn that_can_be_had(
                 file: folder.join(&layer.sha256),
                 strength: layer.strength,
                 marks: layer.marks.clone(),
-                what: Value::Null,
+                owed: layer.owed.clone(),
+                ..NewLayer::default()
             };
             here.push((new, layer.name));
         } else {
@@ -180,6 +211,12 @@ impl History {
             let mut line = Line::new(&by, "step");
             line.kind = LAYER.into();
             h.tell(&mut line, say)?;
+            line.what = (!new.what.is_null()).then(|| new.what.clone());
+            line.place = place;
+            let mut owed = new.owed.clone();
+            if new.reads != Reads::Nothing {
+                h.reads_from(&mut line, n, new.reads, say.on, (&mut marks, &mut owed));
+            }
             let layer = Layer {
                 id: n.to_string(),
                 name: line.name.clone(),
@@ -187,13 +224,12 @@ impl History {
                 curve: pixels.curve,
                 strength: new.strength,
                 marks: marks.clone(),
+                owed,
                 pixels: Default::default(),
             };
             layer.validate()?;
             line.marks = marks;
-            line.what = (!new.what.is_null()).then(|| new.what.clone());
             line.files = vec![frozen];
-            line.place = place;
             line.changes = vec![Change {
                 at: format!("/layers/{n}"),
                 was: None,
@@ -353,6 +389,99 @@ impl History {
             true => Reach::Part(place.cells().wider(1)),
             false => Reach::Part(place.cells()),
         })
+    }
+
+    /// The layers that are on and that a layer at `place` lies over or beside, as far
+    /// as its maker looked.
+    fn near(&self, line: &Line, margin: u64) -> impl Fn(&Line) -> bool {
+        let size =
+            Whose::file_beside(&self.edits).and_then(|p| crate::image::picture_size(&p).ok());
+        let far = size
+            .unwrap_or([1, 1])
+            .map(|n| margin as f32 / n.max(1) as f32);
+        let own = line.place.as_ref().map(Place::bounds);
+        move |other| match (own, other.place.as_ref().map(Place::bounds)) {
+            (Some(a), Some(b)) => {
+                (0..2).all(|i| b[i] < a[i + 2] + far[i] && a[i] - far[i] < b[i + 2])
+            }
+            _ => true,
+        }
+    }
+
+    /// The steps that made the light which the layer of `line` was reckoned from, as
+    /// they are on now.
+    fn made_beneath(&self, line: &Line, n: u64, reads: Reads, on: u64) -> Vec<u64> {
+        let what = line.what.as_ref();
+        let margin = what.and_then(|w| w.get(MARGIN)?.as_u64()).unwrap_or(0);
+        let near = self.near(line, margin);
+        let after = |l: &Line| {
+            let now = l.changes.first().and_then(|c| c.now.as_ref());
+            now.is_some_and(|v| v["curve"] == "after")
+        };
+        let counts = |l: &&Line| match (l.kind.as_str(), reads) {
+            _ if l.n == n || l.changes.is_empty() => false,
+            (LAYER, Reads::Beneath) => l.n < n && !after(l) && near(l),
+            (LAYER, _) => !(after(l) && l.n > n) && near(l),
+            (_, Reads::Picture) => {
+                let other = |c: &Change| NO_LIGHT.iter().any(|p| c.at.starts_with(p));
+                !l.changes.iter().all(other)
+            }
+            _ => false,
+        };
+        let on = self.steps_on(on);
+        let lines = on.iter().filter_map(|n| self.line(*n).ok());
+        lines.filter(counts).map(|l| l.n).collect()
+    }
+
+    /// Write into a new line what its layer was reckoned from, and let the layer carry
+    /// the marks and debts of the layers that it read: their light is in it for good.
+    fn reads_from(
+        &self,
+        line: &mut Line,
+        n: u64,
+        reads: Reads,
+        on: u64,
+        (marks, owed): (&mut Vec<String>, &mut Vec<String>),
+    ) {
+        let over = self.made_beneath(line, n, reads, on);
+        for read in over.iter().filter_map(|n| self.line(*n).ok()?.as_layer()) {
+            for (own, its) in [(&mut *marks, read.marks), (&mut *owed, read.owed)] {
+                let new: Vec<String> = its.into_iter().filter(|w| !own.contains(w)).collect();
+                own.extend(new);
+            }
+        }
+        let mut what = match line.what.take() {
+            Some(Value::Object(what)) => what,
+            Some(other) => [("said".to_owned(), other)].into_iter().collect(),
+            None => Default::default(),
+        };
+        let read = if reads == Reads::Picture {
+            "picture"
+        } else {
+            "beneath"
+        };
+        what.insert("reads".into(), read.into());
+        what.insert(OVER.into(), over.into());
+        line.what = Some(what.into());
+    }
+
+    /// The layers that are on and still show what is not so any more, each with the
+    /// steps under it that went, came or came back since it was reckoned.
+    pub fn layers_out_of_date(&self, on: u64) -> Vec<(u64, Vec<u64>)> {
+        let steps = self.steps_on(on);
+        let lines = steps.iter().filter_map(|n| self.line(*n).ok());
+        let found = lines.filter(|l| l.kind == LAYER).filter_map(|line| {
+            let what = line.what.as_ref()?;
+            let reads = serde_json::from_value(what.get("reads")?.clone()).ok()?;
+            let was: Vec<u64> = serde_json::from_value(what.get(OVER)?.clone()).ok()?;
+            let now = self.made_beneath(line, line.n, reads, on);
+            let gone = was.iter().filter(|n| !now.contains(n));
+            let come = now.iter().filter(|n| !was.contains(n));
+            let mut other: Vec<u64> = gone.chain(come).copied().collect();
+            other.sort_unstable();
+            (!other.is_empty()).then_some((line.n, other))
+        });
+        found.collect()
     }
 
     /// The layers that are on and were laid before the stack was merged again: their

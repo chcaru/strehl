@@ -305,7 +305,7 @@ impl History {
             "file": self.path, "last": self.last(),
             "check": self.check(self.last()), "on": on, "read_only": self.read_only(),
             "noticed": self.noticed, "new_here": self.new_here(), "torn": self.torn,
-            "steps_on": order, "waits": waits, "beyond": beyond, "stands": stands,
+            "out_of_date": self.layers_out_of_date(on), "steps_on": order, "waits": waits, "beyond": beyond, "stands": stands,
             "lines": lines,
         }))
     }

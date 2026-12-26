@@ -43,13 +43,14 @@ mod settings;
 mod tests;
 
 pub use door::{history_answer, history_refusal, read_settings};
-pub use layer::{LAYER, NewLayer};
+pub use layer::{LAYER, NewLayer, Reads};
 pub use merge::{MERGE, Master};
 pub use place::{GRID, Mark, Place};
 pub use read::Whose;
 pub use settings::{Change, same_settings, settings_from, whole_settings};
 
 use layer::Named;
+use merge::owed_by_passes;
 use place::{Reach, marks, reach};
 use read::{link, listed_words, sane, written};
 use report::listed;
@@ -58,7 +59,7 @@ use settings::{LISTS, Settings, all_settings, names, needs, overlap};
 /// The format of the file. A line that only a later build understands names a
 /// higher one in `needs`, so that this one says so instead of guessing: see
 /// `needs` in `history-settings.rs` for a new setting.
-pub const HISTORY_FORMAT: u32 = 3;
+pub const HISTORY_FORMAT: u32 = 4;
 /// The format that a history begins with. A line that means more says so itself.
 const FIRST_FORMAT: u32 = 1;
 /// The format in which a new master is a step, a range runs over lines that are no steps, and a step or an

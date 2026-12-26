@@ -1544,7 +1544,7 @@ impl StrehlApp {
                         let (width, height, rgb) =
                             image.render_region_sdr8(&recipe, bounds[0], bounds[1], max_side)?;
                         // What the layers did to the light goes with the picture, as with an export.
-                        let marks = recipe.layer_marks(false);
+                        let marks = recipe.layer_words(false);
                         let mut said = json!({"domain":"final","region":region,"origin":image.origin,"display":"SDR","before_preview":before});
                         if !marks.is_empty() {
                             said["layers"] = json!(marks);

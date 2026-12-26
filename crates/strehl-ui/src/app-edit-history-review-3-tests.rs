@@ -55,7 +55,7 @@ fn layer_of(photo: &Photo, curve: LayerPlace, light: f32, side: u32) -> NewLayer
         file,
         strength: 1.0,
         marks: vec!["drawn".into()],
-        what: Default::default(),
+        ..NewLayer::default()
     }
 }
 
@@ -211,7 +211,7 @@ fn n2_a_desktop_says_in_its_library_what_it_keeps() {
         );
         assert_eq!(word.is_file(), on);
         if on {
-            strehl_edit::refuse_unless_kept(&photo.settings, None).unwrap();
+            strehl_edit::refuse_unless_kept(&photo.settings, None, 2).unwrap();
         }
         assert!(folder == root || !folder.join(LIBRARY_KEEPS).exists());
     }
