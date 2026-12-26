@@ -3,10 +3,11 @@
 **What one sees.** A close piece of a beetle, sharp, on black. A finger draws a curl, and every glint
 on the skin draws the same curl at once: hundreds of ribbons of light, each swelling and pinching at
 its own place. Let go, and all of them run back along the way they came, into their points, and it is
-a beetle again. The page opens with the ribbons out and draws them in during the first five seconds.
-Left alone, it draws a slow stroke by itself, four shapes in turn. A finger that only rests makes the
-skin go out and the glints burn like stars. Two fingers, or the wheel, come closer to the finished
-picture.
+a beetle again. The page opens on the sharp skin. After about a second it draws one free stroke by
+itself, a long comma, and takes it back. Left alone it goes on, with four strokes in turn as a hand
+would make them, none closed and none even. At the start of a stroke the skin is still there under the
+ribbons. A finger that only rests makes the skin go out and the glints burn like stars. Two fingers,
+or the wheel, come closer to the finished picture.
 
 **How it is made.** `python make.py --planes planes.npy --master finished.tiff --out folder` writes
 one page. It is the photograph that a camera would take if the hand moved it through the stroke while
@@ -46,11 +47,13 @@ no brushes, and it will only smear.
 **What the capture must record.** All planes of one window as the camera saw them, aligned, linear,
 and some twenty planes before and behind the skin. The finished picture that holds the window.
 
-**What is weak.** Thin ribbons show faint dots while the finger is quick; they are gone when it rests.
-The ribbons have the resolution of the layers, about 640 px across; the picture at rest has all of it.
-One very large glint can fill the middle of a stroke. On a tall phone the window's sides are cut. The
-page needs about 105 MB of graphics memory, half the size is taken where that fails, and it lowers
-samples and then pixels when frames come late. Speed on a real phone is not measured.
+**What is weak.** The thinnest ribbons can still show faint dots while a stroke moves, most on a slow
+machine or under a quick finger; when it rests they fade to a fine grain, seen only close up. While it
+moves, each picture keeps half of the last one, which hides most of them and leaves a short trail. The
+ribbons have the resolution of the layers, about 640 px across; the picture at rest has all of it. One
+very large glint can fill the middle of a stroke. On a tall phone the window's sides are cut. The page
+needs about 105 MB of graphics memory, half the size is taken where that fails, and it lowers samples
+and then pixels when frames come late. Speed on a real phone is not measured.
 
 **What would make it better.** A whole animal instead of one window. A stroke that listens to the
 speed of the hand, as a real exposure would: slow is bright.

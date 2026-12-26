@@ -15,7 +15,7 @@ import cv2, numpy as np
 from PIL import Image
 from scipy.ndimage import maximum_filter, minimum_filter
 cv2.setNumThreads(4); Image.MAX_IMAGE_PIXELS = None
-MARK = 'every plane captured, the stroke computed'
+MARK = 'every plane captured, stroke computed'
 LAYERS, TILE, SHEETS, POWER, EDGE = 64, 640, 4, 4, .42   # layers in the page, their mean side, sheets, power of the sum, soft rim
 
 def lacks(what): print('LACKS: it needs ' + what); sys.exit(3)
