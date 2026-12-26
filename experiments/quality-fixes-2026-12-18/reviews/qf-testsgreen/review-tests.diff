@@ -1,0 +1,266 @@
+diff --git a/crates/strehl-gpu/src/lost.rs b/crates/strehl-gpu/src/lost.rs
+index 174a72160..d3e5ce8de 100644
+--- a/crates/strehl-gpu/src/lost.rs
++++ b/crates/strehl-gpu/src/lost.rs
+@@ -32,6 +32,10 @@ pub const LOST_PREFIX: &str = "GPU device lost";
+ /// flag again.
+ pub(crate) const SLICE: Duration = Duration::from_millis(250);
+ 
++/// How wgpu 30's assertion in `Device::maintain` begins when a wait's time is up
++/// just as another thread's poll empties the queue.
++const QUEUE_EMPTIED: &str = "If the queue is empty, the current submission index";
++
+ /// The device was lost (or reported an error nobody captured): why, as the
+ /// message every wait on it returns.
+ #[derive(Clone, Debug, PartialEq, Eq)]
+@@ -408,6 +412,16 @@ pub(crate) fn wait(
+     device: &wgpu::Device,
+     index: Option<wgpu::SubmissionIndex>,
+     what: &str,
++) -> Result<(), String> {
++    wait_in_slices(device, index, what, SLICE)
++}
++
++/// [`wait`], in slices of another length (for its test).
++fn wait_in_slices(
++    device: &wgpu::Device,
++    index: Option<wgpu::SubmissionIndex>,
++    what: &str,
++    slice: Duration,
+ ) -> Result<(), String> {
+     let _waiting = WaitGuard::new();
+     loop {
+@@ -415,7 +429,7 @@ pub(crate) fn wait(
+         let polled = contain(|| {
+             device.poll(wgpu::PollType::Wait {
+                 submission_index: index.clone(),
+-                timeout: Some(SLICE),
++                timeout: Some(slice),
+             })
+         });
+         match polled {
+@@ -425,6 +439,9 @@ pub(crate) fn wait(
+                 check(what)?;
+                 return Err(format!("{what}: {e:?}"));
+             }
++            // The slice ended, and another thread's poll emptied the queue before
++            // this one looked: wgpu asserts there. The device is well; look again.
++            Err(panic) if panic.starts_with(QUEUE_EMPTIED) => {}
+             Err(panic) => {
+                 mark_current(format!("wgpu panicked in its poll: {}", one_line(&panic)));
+                 return check(what);
+@@ -542,6 +559,146 @@ pub(crate) mod tests {
+         assert!(device_lost().is_none());
+     }
+ 
++    /// Many threads wait on one well device, some of them in slices so short that they
++    /// end just as another empties the queue. That is a wait that ended, not a lost
++    /// device.
++    #[test]
++    #[ignore = "needs a Vulkan GPU with f64"]
++    fn a_slice_that_ends_as_another_thread_empties_the_queue_is_no_loss() {
++        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
++        let ctx = crate::context::shared().expect("a device");
++        let (device, queue) = (&ctx.device, &ctx.queue);
++        let size = 16 << 20;
++        let buffers = [(); 2].map(|()| {
++            device.create_buffer(&wgpu::BufferDescriptor {
++                label: Some("wait-test"),
++                size,
++                usage: wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST,
++                mapped_at_creation: false,
++            })
++        });
++        let end = Instant::now() + Duration::from_secs(20);
++        let mut waits = 0u32;
++        while Instant::now() < end {
++            let mut encoder = device.create_command_encoder(&Default::default());
++            encoder.copy_buffer_to_buffer(&buffers[0], 0, &buffers[1], 0, size);
++            let index = queue.submit([encoder.finish()]);
++            let done = AtomicBool::new(false);
++            std::thread::scope(|s| {
++                for _ in 0..4 {
++                    s.spawn(|| {
++                        while !done.load(Ordering::Acquire) {
++                            poll_now(device, "the other thread").unwrap();
++                        }
++                    });
++                }
++                let short: Vec<_> = (0..32)
++                    .map(|_| {
++                        let index = index.clone();
++                        let slice = Duration::from_micros(5);
++                        s.spawn(move || {
++                            wait_in_slices(device, Some(index), "the short wait", slice)
++                        })
++                    })
++                    .collect();
++                let waited: Vec<_> = short.into_iter().map(|t| t.join().unwrap()).collect();
++                done.store(true, Ordering::Release);
++                assert!(
++                    waited.iter().all(Result::is_ok),
++                    "after {waits}: {waited:?}"
++                );
++            });
++            waits += 1;
++        }
++        println!("{waits} waits of 32 threads beside polls");
++    }
++
++    /// REVIEW. The same moment, with a read-back asked for by one more thread: is its
++    /// callback ever left out though the device is well?
++    #[test]
++    #[ignore = "needs a Vulkan GPU with f64"]
++    fn review_a_callback_that_the_contained_panic_took_along() {
++        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
++        let ctx = crate::context::shared().expect("a device");
++        let (device, queue) = (&ctx.device, &ctx.queue);
++        let size = 16 << 20;
++        let make = |size, usage| {
++            device.create_buffer(&wgpu::BufferDescriptor {
++                label: Some("wait-test"),
++                size,
++                usage,
++                mapped_at_creation: false,
++            })
++        };
++        let copy = wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST;
++        let buffers = [(); 2].map(|()| make(size, copy));
++        let (mut untold, mut failed, mut asked) = (0u32, 0u32, 0u32);
++        let end = Instant::now() + Duration::from_secs(40);
++        while Instant::now() < end {
++            let mut encoder = device.create_command_encoder(&Default::default());
++            encoder.copy_buffer_to_buffer(&buffers[0], 0, &buffers[1], 0, size);
++            let index = queue.submit([encoder.finish()]);
++            let done = AtomicBool::new(false);
++            let ended = std::sync::atomic::AtomicU8::new(0);
++            std::thread::scope(|s| {
++                for _ in 0..4 {
++                    s.spawn(|| {
++                        while !done.load(Ordering::Acquire) {
++                            poll_now(device, "the other thread").unwrap();
++                        }
++                    });
++                }
++                let short: Vec<_> = (0..32)
++                    .map(|_| {
++                        let index = index.clone();
++                        let slice = Duration::from_micros(5);
++                        let ended = &ended;
++                        s.spawn(move || {
++                            let waited =
++                                wait_in_slices(device, Some(index), "the short wait", slice);
++                            ended.fetch_add(1, Ordering::AcqRel);
++                            waited
++                        })
++                    })
++                    .collect();
++                // Read-backs of idle buffers, each its own, while those waits end.
++                let read = s.spawn(|| {
++                    let (mut untold, mut failed, mut asked) = (0u32, 0u32, 0u32);
++                    while ended.load(Ordering::Acquire) < 32 {
++                        let buffer = make(
++                            256,
++                            wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
++                        );
++                        let state = Arc::new(std::sync::atomic::AtomicU8::new(0));
++                        let told = state.clone();
++                        buffer.slice(..).map_async(wgpu::MapMode::Read, move |r| {
++                            told.store(if r.is_ok() { 1 } else { 2 }, Ordering::Release);
++                        });
++                        asked += 1;
++                        let late = Instant::now() + Duration::from_secs(2);
++                        while state.load(Ordering::Acquire) == 0 && Instant::now() < late {
++                            poll_now(device, "the read-back").unwrap();
++                        }
++                        match state.load(Ordering::Acquire) {
++                            0 => untold += 1,
++                            2 => failed += 1,
++                            _ => {}
++                        }
++                    }
++                    (untold, failed, asked)
++                });
++                let (u, f, a) = read.join().unwrap();
++                (untold, failed, asked) = (untold + u, failed + f, asked + a);
++                done.store(true, Ordering::Release);
++                for t in short {
++                    t.join().unwrap().unwrap();
++                }
++            });
++        }
++        println!("asked {asked}, untold {untold}, failed {failed}");
++        assert!(device_lost().is_none());
++    }
++
+     /// The tests that move the process-wide flag run one at a time.
+     pub(crate) static SERIAL: Mutex<()> = Mutex::new(());
+ 
+diff --git a/crates/strehl-ui/src/app-edit-history-waits-tests.rs b/crates/strehl-ui/src/app-edit-history-waits-tests.rs
+index 1b739dac1..e2a715966 100644
+--- a/crates/strehl-ui/src/app-edit-history-waits-tests.rs
++++ b/crates/strehl-ui/src/app-edit-history-waits-tests.rs
+@@ -333,3 +333,63 @@ fn an_export_waits_for_the_master_that_was_asked_for() {
+         "the export after the undo is another picture"
+     );
+ }
++
++/// REVIEW. The master changes, the thread sees it and closes, "merged again" is written,
++/// and only then does the window take a frame.
++fn review_the_word_comes_before_the_frame(blind: u64) -> bool {
++    let photo = Photo::new();
++    super::merge::merged(&photo, 9000, None);
++    let mut desk = Desk::new(&photo);
++    hand(&mut desk.app, &desk.ctx, Exposure, -0.5);
++    desk.app.editor.flush().unwrap();
++    for _ in 0..50 {
++        desk.frame();
++    }
++    super::merge::kept_as(&photo, "the-first");
++    super::merge::merged(&photo, 30000, Some("second = 2"));
++    if blind == 0 {
++        desk.until(|app| app.editor.history.why_not.is_some());
++    } else {
++        std::thread::sleep(Duration::from_millis(blind));
++    }
++    super::merge::the_bench_says_so(&photo);
++    let end = Instant::now() + Duration::from_secs(15);
++    while Instant::now() < end {
++        desk.frame();
++        let history = &desk.app.editor.history;
++        if history.is_open() && history.stand().is_some_and(|s| s.rows.len() == 2) {
++            return true;
++        }
++    }
++    println!("after 15 s: {:?}", desk.app.editor.history.why_not);
++    false
++}
++
++#[test]
++fn review_the_window_sees_the_change_first() {
++    assert!(review_the_word_comes_before_the_frame(0));
++}
++
++#[test]
++fn review_the_window_sees_the_change_late() {
++    assert!(review_the_word_comes_before_the_frame(5000));
++}
++
++/// REVIEW. The same at the opening: the photograph is read, the word is written, then a frame.
++#[test]
++fn review_the_word_comes_during_the_opening() {
++    let (photo, ctx) = (Photo::new(), egui::Context::default());
++    super::merge::worked_on_and_merged(&photo, &ctx, Some("second = 2"));
++    let mut app = photo.open(&ctx);
++    app.editor = Default::default();
++    app.editor.history.on = true;
++    app.editor.open(photo.path.clone());
++    std::thread::sleep(Duration::from_millis(5000));
++    super::merge::the_bench_says_so(&photo);
++    let end = Instant::now() + Duration::from_secs(15);
++    while Instant::now() < end && !app.editor.history.is_open() {
++        app.poll_editing(&ctx);
++        std::thread::sleep(Duration::from_millis(5));
++    }
++    assert!(app.editor.history.is_open(), "{:?}", app.editor.history.why_not);
++}
