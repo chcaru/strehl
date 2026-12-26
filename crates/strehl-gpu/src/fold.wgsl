@@ -2140,6 +2140,52 @@ fn gl_var(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups)
     }
     rgbw[p.a.w + c] = s * 0.015625;
 }
+
+// The glint layer's lines (the engine's `glint_spare`): one pass of a 5 x 5 opening
+// along one axis, the least or the greatest of five samples, cut off at the picture's
+// edge. A sample that is not a number counts for nothing.
+// a = (src, w, h, dst in rgbw), b = (down the columns, greatest, src in rgbw, 0).
+@compute @workgroup_size(256)
+fn gl_open(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let w = p.a.y; let h = p.a.z;
+    if (i >= w * h) { return; }
+    let down = p.b.x != 0u;
+    let at = select(i % w, i / w, down);
+    let last = select(w, h, down) - 1u;
+    let step = select(1u, w, down);
+    let from_ = select(at - 2u, 0u, at < 2u);
+    let to = min(at + 2u, last);
+    let start = p.a.x + i - at * step;
+    let greatest = p.b.y != 0u;
+    var m = select(1.0e30, -1.0e30, greatest);
+    for (var k = from_; k <= to; k = k + 1u) {
+        let o = start + k * step;
+        var v = 0.0;
+        if (p.b.z != 0u) { v = rgbw[o]; } else { v = work[o]; }
+        if (greatest) { if (v > m) { m = v; } } else { if (v < m) { m = v; } }
+    }
+    rgbw[p.a.w + i] = m;
+}
+
+// One level-0 pixel per invocation: what this shot shows of a thin lit thing, and its
+// light, kept where no shot before showed more (`glint_spare::strength`).
+// a = (opening in rgbw, luma in work, variance in work, w * h),
+// b = (dst in glint, 0, 0, 0), f = (floor squared, share).
+@compute @workgroup_size(256)
+fn gl_line(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.w) { return; }
+    let y = work[p.a.y + i];
+    let top = y - rgbw[p.a.x + i];
+    if (!(top > 0.0) || !(top >= p.f.y * y)) { return; }
+    let s = top - div(p.f.x * work[p.a.z + i], top);
+    if (s > glint[p.b.x + i]) {
+        glint[p.b.x + i] = s;
+        glint[p.b.x + p.a.w + i] = y;
+    }
+}
+
 // Lane gate-windows (windows-first): the member-1 plan's near-clip maxima
 // (`GpuFold::member_plan_submit`). One tile per invocation: the largest
 // sample of four level-0 planes (work) over the tile's core widened by the

@@ -25,6 +25,10 @@ pub const ONE_EXPOSURE_ENV: &str = "STREHL_PYRAMID_ONE_EXPOSURE";
 pub(super) const TIMES: f32 = 6.0;
 /// A noise this much over the plane's own is a shorter exposure's, not rounding.
 const OVER: f32 = 1.02;
+/// A noise this many times the model's or more is never a plane's own: a plane
+/// rebuilt from shots that moved has about twice the model's at most, and an
+/// exposure `k` times shorter has `k` times it or more.
+const NOT_OWN: f32 = 3.0;
 
 /// Bits of a noise over the model's that [`rounded`] drops: it keeps six behind the
 /// leading one.
@@ -71,8 +75,10 @@ impl OneExposure {
     }
 
     /// For a plane given by its luma and its noise: a shorter exposure fills parts
-    /// of it only, so what most of the plane has over the model is the plane's own.
-    /// Not the least: a blend of two exposures has less noise than either.
+    /// of it, so what most of the rest has over the model is the plane's own, and the
+    /// model's where there is no rest. The filled part does not count, or a blown
+    /// ground over half of a plane would put the rule out. Not the least of the
+    /// rest: a blend of two exposures has less noise than either.
     #[must_use]
     pub fn of_plane(&self, luma: impl Fn(usize) -> f32 + Sync, variance: &[f32]) -> Self {
         const PIECE: usize = 1 << 16;
@@ -84,7 +90,9 @@ impl OneExposure {
                 |mut n, (j, piece)| {
                     for (i, v) in piece.iter().enumerate() {
                         let over = v / self.own(luma(j * PIECE + i));
-                        n[(rounded(over).to_bits() >> KEPT) as usize] += 1;
+                        if over < NOT_OWN {
+                            n[(rounded(over).to_bits() >> KEPT) as usize] += 1;
+                        }
                     }
                     n
                 },

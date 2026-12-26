@@ -1,0 +1,36 @@
+build 0
+TIMES 6
+test pyramid::one_exposure_tests::the_switch_is_off_unless_on_and_refuses_anything_else ... ok
+test pyramid::one_exposure_tests::without_a_shorter_exposure_nothing_changes ... ok
+test pyramid::one_exposure_tests::a_glint_s_core_comes_from_its_sharp_plane ... ok
+test pyramid::one_exposure_tests::a_rebuilt_plane_keeps_its_own_noise ... ok
+test pyramid::one_exposure_tests::flat_bright_light_is_still_averaged ... ok
+test pyramid::one_exposure_tests::a_blown_ground_does_not_put_the_rule_out ... ok
+test pyramid::one_exposure_tests::light_without_detail_is_a_mean_of_the_planes ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1027 filtered out; finished in 0.58s
+TIMES 0
+test pyramid::one_exposure_tests::the_switch_is_off_unless_on_and_refuses_anything_else ... ok
+test pyramid::one_exposure_tests::a_glint_s_core_comes_from_its_sharp_plane ... ok
+test pyramid::one_exposure_tests::without_a_shorter_exposure_nothing_changes ... ok
+test pyramid::one_exposure_tests::a_rebuilt_plane_keeps_its_own_noise ... ok
+test pyramid::one_exposure_tests::flat_bright_light_is_still_averaged ... FAILED
+test pyramid::one_exposure_tests::light_without_detail_is_a_mean_of_the_planes ... FAILED
+test pyramid::one_exposure_tests::a_blown_ground_does_not_put_the_rule_out ... ok
+thread 'pyramid::one_exposure_tests::flat_bright_light_is_still_averaged' (64220) panicked at crates\strehl-core\src\pyramid-one-exposure-tests.rs:127:5:
+1126.4648233628577 DN with the rule, 311.35493049685294 without
+thread 'pyramid::one_exposure_tests::light_without_detail_is_a_mean_of_the_planes' (65680) panicked at crates\strehl-core\src\pyramid-one-exposure-tests.rs:154:9:
+at 60000 DN 1.13 of one plane's noise; an even mean has 0.16
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 1027 filtered out; finished in 0.52s
+TIMES 2
+test pyramid::one_exposure_tests::the_switch_is_off_unless_on_and_refuses_anything_else ... ok
+test pyramid::one_exposure_tests::without_a_shorter_exposure_nothing_changes ... ok
+test pyramid::one_exposure_tests::a_glint_s_core_comes_from_its_sharp_plane ... ok
+test pyramid::one_exposure_tests::a_rebuilt_plane_keeps_its_own_noise ... ok
+test pyramid::one_exposure_tests::flat_bright_light_is_still_averaged ... FAILED
+test pyramid::one_exposure_tests::light_without_detail_is_a_mean_of_the_planes ... FAILED
+test pyramid::one_exposure_tests::a_blown_ground_does_not_put_the_rule_out ... ok
+thread 'pyramid::one_exposure_tests::flat_bright_light_is_still_averaged' (69924) panicked at crates\strehl-core\src\pyramid-one-exposure-tests.rs:127:5:
+1188.9446275263617 DN with the rule, 311.35493049685294 without
+thread 'pyramid::one_exposure_tests::light_without_detail_is_a_mean_of_the_planes' (33372) panicked at crates\strehl-core\src\pyramid-one-exposure-tests.rs:154:9:
+at 60000 DN 1.46 of one plane's noise; an even mean has 0.16
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 1027 filtered out; finished in 0.51s

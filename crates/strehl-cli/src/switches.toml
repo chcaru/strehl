@@ -762,7 +762,7 @@ rung = "default"
 record = "experiments/quality-fixes-2026-12-18/qf-pinned-auto.md"
 
 [STREHL_HIGHLIGHT_EDGE]
-what = "Keeps the long exposure beside a clipped glint: no black or one-coloured pixels there. Far from a glint too: 37 % of the values that `long` changes lie more than 4 px from any clipped sample, beside bright light that is not clipped. `long` dims the core of one glint in five; use it with STREHL_PYRAMID_ONE_EXPOSURE."
+what = "Keeps the long exposure beside a clipped glint: no black or one-coloured pixels there. `long` asks the brightest of the four photosites round a site, for all colours together. `colour` asks each colour's own brightest one, so a colour that is not clipped stays the long exposure's. Far from a glint too: 37 % of the values that `long` changes lie more than 4 px from any clipped sample, beside bright light that is not clipped. Without STREHL_PYRAMID_ONE_EXPOSURE both dim the core of one glint in five, and the render says so. Where the two exposures lie 1 px apart `colour` can lay a coloured rim round a strong glint."
 stage = "merge"
 values = ["off", "long", "colour"]
 default = "off"
@@ -915,7 +915,7 @@ source = "experiments/quality-fixes-2026-12-18/reviews/qf-pitdiscs.md, round 4"
 record = "experiments/quality-fixes-2026-12-18/qf-pitfit.md"
 
 [STREHL_PYRAMID_ONE_EXPOSURE]
-what = "Holds every plane's detail against the long exposure's noise: a glint's core comes from the plane where it is sharp, and keeps its top."
+what = "Holds every plane's detail against the long exposure's noise: a glint's core comes from the plane where it is sharp, and keeps its top. What the shorter exposure adds to the noise is taken off that detail 6 times over, at every size: flat clipped light stays an average, and texture there that is fainter than about twice that noise is lost. The light round a glint changes too, out to about 64 px: there is less glow. The blur of a bright area can be laid into a dark gap beside it, a veil that no sharp plane shows: seen at nine places of the dragonfly, up to 60 px wide, with and without the glint layer. Worse than off where the shorter exposure is twice as noisy as the camera's noise model says."
 stage = "merge"
 values = ["off", "on"]
 default = "off"
@@ -1160,6 +1160,17 @@ timed = false
 owed = ["its review: not fit alone; with the ring, a switch only"]
 source = "experiments/quality-fixes-2026-12-18/reviews/qf-glintring.md 3-4; check-defaults.py 4186"
 record = "experiments/quality-fixes-2026-12-18/reviews/qf-glintring.md"
+
+[STREHL_GLINT_LAYER_SPARE]
+what = "Keeps a lit line or a small glint beside a brighter one, where one shot shows it."
+stage = "merge"
+values = ["off", "vouched"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["its review", "one whole stack, and its time"]
+source = "experiments/quality-fixes-2026-12-18/qf-glintlines/README.md"
+record = "experiments/quality-fixes-2026-12-18/qf-glintlines/README.md"
 
 [STREHL_GLINT_LAYER_BRIGHT]
 what = "Share of white a glint's core must reach."

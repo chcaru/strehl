@@ -71,8 +71,10 @@ fn blur(a: &[f32], w: usize, spread: f32) -> Vec<f32> {
 }
 
 /// The light of plane `j` without noise, `w` wide and `h` high in master px, with
-/// the bright plates if asked for ([`Shots::plates`]).
-fn scene(j: usize, w: usize, h: usize, plates: bool) -> Vec<f32> {
+/// the bright plates ([`Shots::plates`]) and the lit line ([`Shots::line`]) if asked
+/// for.
+fn scene(j: usize, w: usize, h: usize, shots: Shots) -> Vec<f32> {
+    let plates = shots.plates;
     const SHARP: usize = 9;
     const GLINT: usize = 8;
     let grain: Vec<f32> = (0..w * h).map(|i| draw(7, i)).collect();
@@ -88,6 +90,17 @@ fn scene(j: usize, w: usize, h: usize, plates: bool) -> Vec<f32> {
         })
         .collect();
     let mut a = blur(&flat, w, (1.2 * j.abs_diff(SHARP) as f32).max(0.3));
+    if shots.line {
+        const LINE_SHARP: usize = 18;
+        let line: Vec<f32> = (0..w * h)
+            .map(|i| match (i % w % TILE, i / w % TILE) {
+                (134..138, 130..270) => 6000.0,
+                _ => 0.0,
+            })
+            .collect();
+        let line = blur(&line, w, (1.2 * j.abs_diff(LINE_SHARP) as f32).max(0.3));
+        a.iter_mut().zip(line).for_each(|(a, line)| *a += line);
+    }
     let r = 1.5 + 6.0 * j.abs_diff(GLINT) as f32;
     a.par_iter_mut().enumerate().for_each(|(i, a)| {
         let (dx, dy) = ((i % w % TILE) as f32 - 120.0, (i / w % TILE) as f32 - 192.0);
@@ -191,6 +204,8 @@ struct Shots {
     /// of the camera's fourteen bits, as its files have it. With the plates: their
     /// edges lie sharp beside dark ground.
     far: bool,
+    /// With a thin lit line beside each glint, in focus ten planes behind it.
+    line: bool,
 }
 
 impl Shots {
@@ -198,6 +213,7 @@ impl Shots {
         short: false,
         plates: false,
         far: false,
+        line: false,
     };
     const FAR: Self = Self {
         far: true,
@@ -207,6 +223,10 @@ impl Shots {
     const SHORT: Self = Self {
         short: true,
         ..Self::PLAIN
+    };
+    const LINE: Self = Self {
+        line: true,
+        ..Self::SHORT
     };
     const BRIGHT: Self = Self {
         plates: true,
@@ -231,7 +251,7 @@ fn capture(root: &Path, w: usize, h: usize, shots: Shots) -> (PathBuf, PathBuf) 
     let seconds = |code: u64| (code >> 16) as f32 / (code & 0xffff) as f32;
     let mut shot = 0;
     for j in 0..PLANES {
-        let light = scene(j, light_w, all_h + 2, shots.plates);
+        let light = scene(j, light_w, all_h + 2, shots);
         let beside = &SHORT[usize::from(shots.far)..];
         for shutter in [BASE].iter().chain(beside.iter().filter(|_| short)) {
             let gain = seconds(*shutter) / seconds(BASE);
@@ -1059,4 +1079,58 @@ fn a_finished_window_inside_the_picture_is_the_master_there() {
     let alone = ["--as-filled", "--alone", "--set", &cutoff];
     let (_, n, _) = against("alone", &alone, 896);
     assert!(n > 0);
+}
+
+/// `STREHL_GLINT_LAYER_SPARE=vouched`: a window finished under it, from a render that
+/// ran without it, is the master of a render that ran with it, to the bit.
+#[test]
+fn a_window_finished_with_spared_lines_is_the_whole_render_with_them() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("lines", w, h, Shots::LINE);
+    let place = format!("0,0,{w},{h}");
+    let (kept, _) = stack.render("without", &place, &[]);
+    let (_, said) = stack.render("with", &place, &[LINES]);
+    println!("{}", spared(&said));
+    let [without, with] =
+        ["without", "with"].map(|n| master(&stack.root.join(n).join("master.tiff")));
+    assert!(
+        apart(without.iter(), with.iter()).0 > 0,
+        "no line is spared"
+    );
+    let set = format!("{}={}", LINES.0, LINES.1);
+    let (mine, _) = finished(&stack, "finished", &kept, &["--as-filled", "--set", &set]).unwrap();
+    assert_eq!(apart(mine.iter(), with.iter()).0, 0);
+}
+
+/// The card and the processor spare the same lines: the masters, the photographs and
+/// what the program says of them are the same.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn spared_lines_are_the_same_from_the_card_and_the_processor() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("lines-card", w, h, Shots::LINE);
+    let place = format!("0,0,{w},{h}");
+    for lines in [LINES, (LINES.0, "off")] {
+        let of = |on: &str| {
+            let name = format!("{}-{on}", lines.1);
+            let (_, said) = stack.render(&name, &place, &[lines, ("STREHL_GPU_FOLD", on)]);
+            let card = said.contains("accumulated on the device");
+            assert_eq!(card, on == "on", "{said}");
+            let read = |file: &str| std::fs::read(stack.root.join(&name).join(file)).unwrap();
+            (read("master.tiff"), read("photo.tiff"), spared(&said))
+        };
+        let (processor, card) = (of("off"), of("on"));
+        println!("{} {}", lines.1, card.2);
+        assert!(processor == card, "{}", lines.1);
+    }
+}
+
+const LINES: (&str, &str) = ("STREHL_GLINT_LAYER_SPARE", "vouched");
+
+/// The line in which the program says how much it spared.
+fn spared(said: &str) -> String {
+    let line = said
+        .lines()
+        .find(|l| l.contains("of what the others would draw is left"));
+    line.unwrap_or_default().to_owned()
 }

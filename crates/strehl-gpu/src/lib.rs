@@ -116,6 +116,8 @@ enum Kernel {
     GlCells,
     GlAccum,
     GlVar,
+    GlOpen,
+    GlLine,
     TileMax,
     HlPinMax,
     HlApart,
@@ -889,7 +891,7 @@ struct PendingSupport {
     tag: usize,
     buffer: wgpu::Buffer,
     index: wgpu::SubmissionIndex,
-    /// 0 while mapping, 1 mapped, 2 failed.
+    /// [`group_check::PENDING`], `MAPPED` or `FAILED`.
     state: std::sync::Arc<std::sync::atomic::AtomicU8>,
 }
 
@@ -931,6 +933,9 @@ struct GlintPlan {
     /// variance, 2 less `kv` times it.
     mode: u32,
     kv: f32,
+    /// Also keep each pixel's lines: the floor (in noises) squared and the least
+    /// share of the light.
+    lines: Option<[f32; 2]>,
     /// Frames added so far.
     frames: usize,
 }
@@ -2507,6 +2512,37 @@ impl GpuFold {
                 },
                 n0,
             );
+            if let Some([floor, share]) = g.lines {
+                // The weights and the variances of the cells, at the start of
+                // `rgbw`, are read; the depth energies stand after three planes.
+                let (w, h, n) = (s0.width as u32, s0.height as u32, n0 as u32);
+                for (src, dst, how) in [
+                    (l.luma_keep, 0, [0, 0, 0, 0]),
+                    (0, n, [1, 0, 1, 0]),
+                    (n, 0, [0, 1, 1, 0]),
+                    (0, n, [1, 1, 1, 0]),
+                ] {
+                    rec.push(
+                        Kernel::GlOpen,
+                        Params {
+                            a: [src, w, h, dst],
+                            b: how,
+                            ..Default::default()
+                        },
+                        n0,
+                    );
+                }
+                rec.push(
+                    Kernel::GlLine,
+                    Params {
+                        a: [n, l.luma_keep, l.var_lv[0], n],
+                        b: [(l.planes as u32 + 1) * n, 0, 0, 0],
+                        f: [floor, share, 0.0, 0.0],
+                        ..Default::default()
+                    },
+                    n0,
+                );
+            }
         }
         // The site lift: after the luma, the variance and the hull have read
         // the planes as supplied, before they are decomposed.
@@ -2698,8 +2734,14 @@ impl GpuFold {
         let mut out = Vec::new();
         Self::drain_support(support, &mut out)?;
         if wait && !support.pending.is_empty() {
-            // Every copy is done; their mapping callbacks run on this poll.
+            // Every copy is done; their mapping callbacks run on this poll, or on
+            // another thread's that took them just before: wait for each one's word.
             lost::wait(&self.device, None, "GPU admission maps")?;
+            let told = |p: &PendingSupport| group_check::settled(&self.device, &p.state);
+            let _ = support
+                .pending
+                .iter()
+                .all(|p| told(p) != group_check::PENDING);
             Self::drain_support(support, &mut out)?;
             if !support.pending.is_empty() {
                 return Err("GPU admission maps: a copy did not finish".into());
@@ -4144,6 +4186,8 @@ impl GpuFold {
     /// The energies are then measured before the fold instead of after it
     /// (the same kernels on the same luma). [`Self::glint_totals`] reads the
     /// totals back.
+    /// With `lines` every pixel also keeps what the engine's `glint_spare` keeps,
+    /// two more values ([`Self::glint_lines`]).
     pub fn enable_glint(
         &mut self,
         power: u32,
@@ -4151,6 +4195,7 @@ impl GpuFold {
         cap: f32,
         mode: u32,
         kv: f32,
+        lines: Option<[f32; 2]>,
     ) -> Result<(), String> {
         if mode > 2 {
             return Err("the glint layer's weight form is 0 to 2".into());
@@ -4171,7 +4216,7 @@ impl GpuFold {
             return Err("the glint layer: planes not evenly spaced in the work arena".into());
         }
         let n = l.sizes[0].pixels() as u64;
-        let bytes = (l.planes as u64 + 1) * n * 4;
+        let bytes = (l.planes as u64 + 1 + if lines.is_some() { 2 } else { 0 }) * n * 4;
         if bytes > self.binding {
             return Err(format!(
                 "the glint layer's {bytes} bytes exceed this device's {} byte binding limit",
@@ -4198,6 +4243,7 @@ impl GpuFold {
             cap,
             mode,
             kv,
+            lines,
             frames: 0,
         });
         self.rebind();
@@ -4211,7 +4257,26 @@ impl GpuFold {
         let plan = self.glint_plan.ok_or("the glint layer is off")?;
         let n = self.layout.sizes[0].pixels();
         let planes = self.layout.planes;
-        let total = (planes + 1) * n;
+        let mut all = self.read_glint(0, (planes + 1) * n)?;
+        let den = all.split_off(planes * n);
+        let num = all.chunks(n).map(<[f32]>::to_vec).collect();
+        Ok((num, den, plan.frames))
+    }
+
+    /// What each pixel kept of the shot that shows the most of a thin lit thing
+    /// there, and that shot's light ([`Self::enable_glint`]). Waits for the device.
+    pub fn glint_lines(&mut self) -> Result<[Vec<f32>; 2], String> {
+        if self.glint_plan.is_none_or(|p| p.lines.is_none()) {
+            return Err("the glint layer keeps no lines".into());
+        }
+        let n = self.layout.sizes[0].pixels();
+        let mut best = self.read_glint((self.layout.planes + 1) * n, 2 * n)?;
+        let light = best.split_off(n);
+        Ok([best, light])
+    }
+
+    /// `total` values of the glint layer's buffer, from `first`.
+    fn read_glint(&self, first: usize, total: usize) -> Result<Vec<f32>, String> {
         let mut all = vec![0f32; total];
         const PIECE: usize = 16 << 20;
         let staging = self.device.create_buffer(&wgpu::BufferDescriptor {
@@ -4228,7 +4293,7 @@ impl GpuFold {
                 .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
             encoder.copy_buffer_to_buffer(
                 &self.glint,
-                (at * 4) as u64,
+                ((first + at) * 4) as u64,
                 &staging,
                 0,
                 (len * 4) as u64,
@@ -4244,9 +4309,7 @@ impl GpuFold {
             staging.unmap();
             at += len;
         }
-        let den = all.split_off(planes * n);
-        let num = all.chunks(n).map(<[f32]>::to_vec).collect();
-        Ok((num, den, plan.frames))
+        Ok(all)
     }
 
     /// Record the depth energies of the luma kept at `luma` (work arena) into
@@ -4928,6 +4991,9 @@ impl GpuFold {
     }
 }
 
+#[cfg(test)]
+#[path = "support-tests.rs"]
+mod support_tests;
 #[cfg(test)]
 #[path = "upload-tests.rs"]
 mod upload_tests;

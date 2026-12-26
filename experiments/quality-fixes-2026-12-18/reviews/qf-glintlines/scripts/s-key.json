@@ -1,0 +1,866 @@
+{
+ "1": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 4763,
+  "y": 4741,
+  "shots": [
+   107,
+   108
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "2": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4357,
+  "y": 4100,
+  "shots": [
+   102,
+   103
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "3": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2784,
+  "y": 3198,
+  "shots": [
+   82,
+   83
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "4": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 5021,
+  "y": 3558,
+  "shots": [
+   84,
+   82
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "5": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2762,
+  "y": 3457,
+  "shots": [
+   87,
+   83
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "6": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 4473,
+  "y": 5339,
+  "shots": [
+   124,
+   122
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "7": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4209,
+  "y": 3770,
+  "shots": [
+   101,
+   100
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "8": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4529,
+  "y": 4762,
+  "shots": [
+   109,
+   109
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "9": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 3155,
+  "y": 4707,
+  "shots": [
+   108,
+   108
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "10": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4870,
+  "y": 4975,
+  "shots": [
+   91,
+   107
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "11": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 3957,
+  "y": 3594,
+  "shots": [
+   102,
+   103
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "12": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2398,
+  "y": 4743,
+  "shots": [
+   59,
+   63
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "13": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 5024,
+  "y": 3557,
+  "shots": [
+   84,
+   82
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "14": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2772,
+  "y": 3639,
+  "shots": [
+   78,
+   84
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "15": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 5118,
+  "y": 5639,
+  "shots": [
+   134,
+   134
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "16": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 3896,
+  "y": 5008,
+  "shots": [
+   146,
+   144
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "17": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2731,
+  "y": 3110,
+  "shots": [
+   80,
+   78
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "18": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4426,
+  "y": 4602,
+  "shots": [
+   109,
+   109
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "19": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2778,
+  "y": 3551,
+  "shots": [
+   77,
+   83
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "20": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4112,
+  "y": 5637,
+  "shots": [
+   139,
+   139
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "21": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4246,
+  "y": 3623,
+  "shots": [
+   99,
+   98
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "22": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 4143,
+  "y": 5224,
+  "shots": [
+   140,
+   140
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "23": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4253,
+  "y": 3622,
+  "shots": [
+   100,
+   98
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "24": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4143,
+  "y": 5224,
+  "shots": [
+   140,
+   140
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "25": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2748,
+  "y": 3293,
+  "shots": [
+   89,
+   89
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "26": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2724,
+  "y": 3203,
+  "shots": [
+   78,
+   84
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "27": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4199,
+  "y": 3840,
+  "shots": [
+   102,
+   100
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "28": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 5117,
+  "y": 5638,
+  "shots": [
+   134,
+   134
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "29": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2705,
+  "y": 2969,
+  "shots": [
+   87,
+   87
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "30": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 4111,
+  "y": 5636,
+  "shots": [
+   139,
+   139
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "31": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2776,
+  "y": 3590,
+  "shots": [
+   70,
+   78
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "32": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2750,
+  "y": 3299,
+  "shots": [
+   75,
+   89
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "33": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 3989,
+  "y": 4521,
+  "shots": [
+   144,
+   143
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "34": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4300,
+  "y": 3265,
+  "shots": [
+   95,
+   95
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "35": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2774,
+  "y": 3664,
+  "shots": [
+   78,
+   78
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "36": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4383,
+  "y": 5005,
+  "shots": [
+   138,
+   132
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "37": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4343,
+  "y": 5208,
+  "shots": [
+   132,
+   134
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "38": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 3990,
+  "y": 4520,
+  "shots": [
+   142,
+   143
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "39": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 1807,
+  "y": 5572,
+  "shots": [
+   48,
+   55
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "40": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 1817,
+  "y": 5546,
+  "shots": [
+   53,
+   47
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "41": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 4869,
+  "y": 4976,
+  "shots": [
+   91,
+   107
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "42": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4044,
+  "y": 3836,
+  "shots": [
+   104,
+   104
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "43": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2398,
+  "y": 4744,
+  "shots": [
+   57,
+   63
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "44": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4473,
+  "y": 5348,
+  "shots": [
+   122,
+   122
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "45": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4595,
+  "y": 4636,
+  "shots": [
+   107,
+   107
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "46": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 4115,
+  "y": 4721,
+  "shots": [
+   141,
+   140
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "47": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2734,
+  "y": 3132,
+  "shots": [
+   83,
+   78
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "48": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 3898,
+  "y": 5007,
+  "shots": [
+   146,
+   144
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "49": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2852,
+  "y": 2713,
+  "shots": [
+   89,
+   88
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "50": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4347,
+  "y": 4102,
+  "shots": [
+   104,
+   103
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "51": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4523,
+  "y": 4759,
+  "shots": [
+   107,
+   109
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "52": {
+  "window": "beetle",
+  "arm": "ring-8",
+  "x": 4502,
+  "y": 4830,
+  "shots": [
+   109,
+   109
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "53": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 3936,
+  "y": 4640,
+  "shots": [
+   144,
+   144
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "54": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 2719,
+  "y": 3058,
+  "shots": [
+   83,
+   84
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "55": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 3152,
+  "y": 4701,
+  "shots": [
+   108,
+   108
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "56": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4208,
+  "y": 3771,
+  "shots": [
+   100,
+   100
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "57": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4116,
+  "y": 4721,
+  "shots": [
+   141,
+   140
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "58": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 4895,
+  "y": 4882,
+  "shots": [
+   110,
+   110
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "59": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4346,
+  "y": 4258,
+  "shots": [
+   131,
+   130
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "60": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4300,
+  "y": 3266,
+  "shots": [
+   95,
+   95
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "61": {
+  "window": "scarab",
+  "arm": "ring-8",
+  "x": 4383,
+  "y": 5005,
+  "shots": [
+   138,
+   132
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "62": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4261,
+  "y": 3823,
+  "shots": [
+   100,
+   100
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "63": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4209,
+  "y": 3843,
+  "shots": [
+   100,
+   100
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "64": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4047,
+  "y": 3843,
+  "shots": [
+   102,
+   104
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "65": {
+  "window": "scarab",
+  "arm": "today",
+  "x": 4955,
+  "y": 5056,
+  "shots": [
+   112,
+   113
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "66": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4594,
+  "y": 4649,
+  "shots": [
+   107,
+   107
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "67": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2712,
+  "y": 2972,
+  "shots": [
+   87,
+   87
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "68": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4431,
+  "y": 4603,
+  "shots": [
+   109,
+   107
+  ],
+  "A": "without",
+  "B": "with"
+ },
+ "69": {
+  "window": "dragonfly",
+  "arm": "today",
+  "x": 1794,
+  "y": 2492,
+  "shots": [
+   70,
+   70
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "70": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2678,
+  "y": 2901,
+  "shots": [
+   87,
+   87
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "71": {
+  "window": "dragonfly",
+  "arm": "ring-8",
+  "x": 2779,
+  "y": 3450,
+  "shots": [
+   83,
+   83
+  ],
+  "A": "with",
+  "B": "without"
+ },
+ "72": {
+  "window": "beetle",
+  "arm": "today",
+  "x": 4504,
+  "y": 4830,
+  "shots": [
+   109,
+   109
+  ],
+  "A": "with",
+  "B": "without"
+ }
+}

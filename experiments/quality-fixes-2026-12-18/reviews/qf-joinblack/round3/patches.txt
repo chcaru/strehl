@@ -1,0 +1,114 @@
+scarab: 6336 x 9504 upright (given), 1 render. It begins with 'unset-gs', the newest, 2 days old.
+  Settings: its person's own.
+scarab
+ rule against today: 79 patches of 25 px or more, 7369 px in all
+   5106,5543  491 px, most 56, from the cut 277 | no shot
+   3718,5372  412 px, most 55, from the cut 134 | no shot
+   3848,5648  346 px, most 61, from the cut 264 | nearer the shot; off the shot: today 29, rule 8, rule, no layer 7, round 2 6, today, no layer 32
+   3878,4568  308 px, most 57, from the cut 294 | nearer the shot; off the shot: today 49, rule 8, rule, no layer 6, round 2 6, today, no layer 48
+   4387,4901  270 px, most 64, from the cut 803 | nearer the shot; off the shot: today 43, rule 4, rule, no layer 2, round 2 5, today, no layer 43
+   5098,5121  263 px, most 49, from the cut 285 | nearer the shot; off the shot: today 31, rule 5, rule, no layer 4, round 2 4, today, no layer 36
+   3852,4251  217 px, most 65, from the cut 268 | no shot
+   3838,5631  209 px, most 47, from the cut 254 | nearer the shot; off the shot: today 33, rule 3, rule, no layer 2, round 2 4, today, no layer 35
+   3705,5416  189 px, most 35, from the cut 121 | no shot
+   5125,5720  182 px, most 34, from the cut 199 | nearer the shot; off the shot: today 30, rule 2, rule, no layer 2, round 2 2, today, no layer 30
+   3710,4647  166 px, most 47, from the cut 126 | no shot
+   4036,5345  156 px, most 47, from the cut 452 | nearer the shot; off the shot: today 23, rule 12, rule, no layer 12, round 2 9, today, no layer 26
+   3726,5441  155 px, most 56, from the cut 142 | no shot
+   4136,4516  151 px, most 86, from the cut 552 | nearer the shot; off the shot: today 57, rule 5, rule, no layer 5, round 2 1, today, no layer 57
+   3720,4328  146 px, most 37, from the cut 136 | no shot
+   4332,4668  140 px, most 49, from the cut 748 | nearer the shot; off the shot: today 39, rule 4, rule, no layer 1, round 2 3, today, no layer 40
+   4358,4278  134 px, most 57, from the cut 362 | nearer the shot; off the shot: today 40, rule 4, rule, no layer 3, round 2 4, today, no layer 42
+   3942,4649  132 px, most 41, from the cut 358 | nearer the shot; off the shot: today 29, rule 3, rule, no layer 3, round 2 2, today, no layer 36
+   4227,5221  128 px, most 61, from the cut 643 | nearer the shot; off the shot: today 42, rule 2, rule, no layer 7, round 2 2, today, no layer 43
+   3899,5666  127 px, most 41, from the cut 253 | no shot
+   5105,5378  120 px, most 30, from the cut 278 | nearer the shot; off the shot: today 29, rule 3, rule, no layer 3, round 2 5, today, no layer 29
+   3794,4527  114 px, most 61, from the cut 210 | nearer the shot; off the shot: today 52, rule 11, rule, no layer 12, round 2 8, today, no layer 53
+   3728,5083  109 px, most 38, from the cut 144 | no shot
+   3807,5670  100 px, most 41, from the cut 223 | no shot
+   5079,5510  94 px, most 43, from the cut 304 | nearer the shot; off the shot: today 26, rule 5, rule, no layer 5, round 2 5, today, no layer 26
+   of the 60 largest, with a shot: {'nearer the shot': 35, 'alike': 1, 'farther': 1}
+ rule, no layer against today: 84 patches of 25 px or more, 7762 px in all
+   5106,5543  491 px, most 56, from the cut 277 | no shot
+   3720,5373  322 px, most 52, from the cut 136 | no shot
+   3848,5648  320 px, most 61, from the cut 264 | nearer the shot; off the shot: today 30, rule 8, rule, no layer 7, round 2 6, today, no layer 32
+   3877,4568  289 px, most 60, from the cut 293 | nearer the shot; off the shot: today 49, rule 8, rule, no layer 5, round 2 6, today, no layer 48
+   4387,4900  274 px, most 64, from the cut 803 | nearer the shot; off the shot: today 43, rule 5, rule, no layer 2, round 2 5, today, no layer 42
+   5098,5121  259 px, most 49, from the cut 285 | nearer the shot; off the shot: today 31, rule 5, rule, no layer 4, round 2 4, today, no layer 36
+   3852,4251  222 px, most 64, from the cut 268 | no shot
+   3838,5631  204 px, most 47, from the cut 254 | nearer the shot; off the shot: today 33, rule 3, rule, no layer 2, round 2 4, today, no layer 35
+   3705,5416  190 px, most 35, from the cut 121 | no shot
+   5125,5720  182 px, most 34, from the cut 199 | nearer the shot; off the shot: today 30, rule 2, rule, no layer 2, round 2 2, today, no layer 30
+   3709,4648  177 px, most 49, from the cut 125 | no shot
+   3726,5441  156 px, most 56, from the cut 142 | no shot
+   4357,4278  154 px, most 62, from the cut 362 | nearer the shot; off the shot: today 38, rule 5, rule, no layer 2, round 2 4, today, no layer 41
+   4011,4317  153 px, most 54, from the cut 401 | nearer the shot; off the shot: today 36, rule 7, rule, no layer 2, round 2 5, today, no layer 41
+   4332,4668  153 px, most 54, from the cut 748 | nearer the shot; off the shot: today 39, rule 4, rule, no layer 1, round 2 3, today, no layer 39
+   4036,5345  148 px, most 48, from the cut 452 | nearer the shot; off the shot: today 23, rule 12, rule, no layer 13, round 2 10, today, no layer 26
+   3720,4328  147 px, most 38, from the cut 136 | no shot
+   3728,5083  138 px, most 47, from the cut 144 | no shot
+   4136,4516  138 px, most 89, from the cut 552 | nearer the shot; off the shot: today 59, rule 6, rule, no layer 5, round 2 1, today, no layer 59
+   3942,4649  129 px, most 40, from the cut 358 | nearer the shot; off the shot: today 29, rule 3, rule, no layer 3, round 2 2, today, no layer 36
+   4226,5220  120 px, most 56, from the cut 642 | nearer the shot; off the shot: today 44, rule 3, rule, no layer 4, round 2 3, today, no layer 43
+   5105,5378  118 px, most 30, from the cut 278 | nearer the shot; off the shot: today 29, rule 3, rule, no layer 3, round 2 5, today, no layer 29
+   3792,4527  114 px, most 58, from the cut 208 | nearer the shot; off the shot: today 51, rule 10, rule, no layer 9, round 2 8, today, no layer 52
+   3867,5336  104 px, most 53, from the cut 283 | nearer the shot; off the shot: today 37, rule 9, rule, no layer 2, round 2 5, today, no layer 37
+   3898,5667  102 px, most 36, from the cut 252 | no shot
+   of the 60 largest, with a shot: {'nearer the shot': 35, 'alike': 1, 'farther': 3}
+dragonfly: 6336 x 9504 upright (given), 1 render. It begins with 'unset-dfly', the newest, 2 days old.
+  Settings: Strehl's plain ones; none of a person's are known here.
+dragonfly
+ rule against today: 100 patches of 25 px or more, 19409 px in all
+   1772,3454  2289 px, most 61, from the cut 236 | nearer the shot; off the shot: today 35, rule 5, rule, no layer 5, round 2 5, today, no layer 35
+   1669,1955  1058 px, most 69, from the cut 133 | no shot
+   2720,3514  1038 px, most 51, from the cut 1184 | no shot
+   2635,2979  976 px, most 76, from the cut 1099 | no shot
+   2827,3565  851 px, most 56, from the cut 1186 | no shot
+   2826,3106  720 px, most 94, from the cut 1187 | nearer the shot; off the shot: today 71, rule 14, rule, no layer 19, round 2 17, today, no layer 71
+   2699,3391  705 px, most 60, from the cut 1163 | no shot
+   2702,3284  637 px, most 44, from the cut 1166 | no shot
+   2833,3014  620 px, most 121, from the cut 1180 | nearer the shot; off the shot: today 86, rule 6, rule, no layer 14, round 2 6, today, no layer 86
+   2824,3201  580 px, most 53, from the cut 1189 | nearer the shot; off the shot: today 39, rule 6, rule, no layer 7, round 2 6, today, no layer 42
+   2825,3483  570 px, most 51, from the cut 1188 | no shot
+   2725,3584  559 px, most 51, from the cut 1189 | no shot
+   2701,3239  484 px, most 47, from the cut 1165 | no shot
+   2781,3712  452 px, most 57, from the cut 1232 | nearer the shot; off the shot: today 33, rule 11, rule, no layer 11, round 2 11, today, no layer 33
+   2657,3037  442 px, most 58, from the cut 1121 | no shot
+   2722,2873  328 px, most 40, from the cut 1186 | farther; off the shot: today 8, rule 23, rule, no layer 23, round 2 25, today, no layer 8
+   2778,3262  277 px, most 80, from the cut 1235 | no shot
+   1803,5576  244 px, most 54, from the cut 267 | nearer the shot; off the shot: today 44, rule 7, rule, no layer 13, round 2 7, today, no layer 44
+   2714,2674  240 px, most 55, from the cut 1098 | no shot
+   2760,3052  227 px, most 70, from the cut 1224 | no shot
+   2704,2745  204 px, most 55, from the cut 1168 | nearer the shot; off the shot: today 37, rule 3, rule, no layer 4, round 2 4, today, no layer 37
+   2724,3470  182 px, most 56, from the cut 1188 | no shot
+   2961,4557  166 px, most 45, from the cut 1052 | nearer the shot; off the shot: today 35, rule 6, rule, no layer 7, round 2 6, today, no layer 39
+   2828,3331  161 px, most 72, from the cut 1185 | no shot
+   2662,2746  147 px, most 42, from the cut 1126 | nearer the shot; off the shot: today 35, rule 3, rule, no layer 3, round 2 3, today, no layer 36
+   of the 60 largest, with a shot: {'nearer the shot': 27, 'farther': 2}
+ rule, no layer against today: 102 patches of 25 px or more, 19420 px in all
+   1772,3454  2276 px, most 61, from the cut 236 | nearer the shot; off the shot: today 35, rule 5, rule, no layer 6, round 2 6, today, no layer 35
+   1669,1955  1058 px, most 69, from the cut 133 | no shot
+   2720,3514  1038 px, most 51, from the cut 1184 | no shot
+   2635,2979  976 px, most 76, from the cut 1099 | no shot
+   2827,3565  853 px, most 56, from the cut 1186 | no shot
+   2699,3391  705 px, most 60, from the cut 1163 | no shot
+   2826,3106  690 px, most 92, from the cut 1187 | nearer the shot; off the shot: today 72, rule 13, rule, no layer 18, round 2 16, today, no layer 72
+   2702,3284  637 px, most 44, from the cut 1166 | no shot
+   2824,3201  584 px, most 53, from the cut 1189 | nearer the shot; off the shot: today 39, rule 6, rule, no layer 7, round 2 6, today, no layer 41
+   2825,3483  570 px, most 51, from the cut 1188 | no shot
+   2725,3584  560 px, most 51, from the cut 1189 | no shot
+   2833,3014  523 px, most 121, from the cut 1180 | nearer the shot; off the shot: today 91, rule 4, rule, no layer 10, round 2 5, today, no layer 91
+   2701,3239  484 px, most 47, from the cut 1165 | no shot
+   2781,3712  452 px, most 57, from the cut 1232 | nearer the shot; off the shot: today 33, rule 11, rule, no layer 11, round 2 11, today, no layer 33
+   2657,3037  446 px, most 58, from the cut 1121 | no shot
+   2722,2873  328 px, most 40, from the cut 1186 | farther; off the shot: today 8, rule 23, rule, no layer 23, round 2 25, today, no layer 8
+   2778,3262  277 px, most 80, from the cut 1235 | no shot
+   2714,2674  240 px, most 55, from the cut 1098 | no shot
+   2760,3052  227 px, most 70, from the cut 1224 | no shot
+   2704,2745  204 px, most 55, from the cut 1168 | nearer the shot; off the shot: today 37, rule 3, rule, no layer 4, round 2 4, today, no layer 37
+   2724,3470  182 px, most 56, from the cut 1188 | no shot
+   2960,4557  173 px, most 47, from the cut 1053 | nearer the shot; off the shot: today 34, rule 5, rule, no layer 7, round 2 5, today, no layer 39
+   2828,3331  161 px, most 72, from the cut 1185 | no shot
+   1801,5572  153 px, most 46, from the cut 265 | nearer the shot; off the shot: today 45, rule 4, rule, no layer 9, round 2 4, today, no layer 45
+   2662,2746  152 px, most 42, from the cut 1126 | nearer the shot; off the shot: today 35, rule 3, rule, no layer 3, round 2 3, today, no layer 36
+   of the 60 largest, with a shot: {'nearer the shot': 26, 'farther': 2, 'alike': 1}
