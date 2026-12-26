@@ -1,5 +1,5 @@
 //! The register of the engine's switches (`switches.toml`): what each `STREHL_*` name does, the stage it acts at, its
-//! values, its default and its rung on the ladder. Read only when a recipe asks; a render without one never parses it.
+//! values, its default and its rung on the ladder. Parsed once a run, when a recipe asks or a setting or option is given.
 
 use std::sync::OnceLock;
 
@@ -70,7 +70,8 @@ pub struct Switch {
     pub owed: Vec<String>,
     /// Where the rung was read.
     pub source: Option<String>,
-    /// Values that the desktop's own controls send. Without a recipe a render with one stores its lens fit, as ever.
+    /// Values that the desktop's own controls send. Without a recipe a render with one stores its lens fit, as ever,
+    /// and a render that the desktop starts with one gets no record.
     pub offered: Vec<String>,
     /// Whether it can move the lens fit that a render stores for others.
     pub moves_fit: bool,
@@ -112,6 +113,12 @@ const NOT_CLEARED: &str = "NOT CLEARED";
 const NOT_TIMED: &str = "NOT TIMED";
 
 impl Opt {
+    /// Whether the desktop's own controls send these values.
+    pub fn is_offered(&self, values: &[String]) -> bool {
+        let sent = |v: &String| self.offered.contains(&v.trim().to_ascii_lowercase());
+        self.offered.iter().any(|w| w == "any") || (!values.is_empty() && values.iter().all(sent))
+    }
+
     /// The marks of these values; none for an option that leaves the merge alone or keeps its ordinary value.
     pub fn marks(&self, values: &[String]) -> Vec<&'static str> {
         let plain = |v: &String| self.plain.iter().any(|p| p.eq_ignore_ascii_case(v.trim()));
@@ -176,23 +183,14 @@ pub fn trials(environment: &[(String, String)]) -> Vec<String> {
     let (options, recipe) = PRETENDED.with_borrow(|p| (p.1.clone(), p.2));
     #[cfg(not(test))]
     let (options, recipe) = RUN.get().cloned().unwrap_or_default();
-    let off = |s: &Switch, v: &str| matches!(v.trim(), "" | "0") && s.default == "off";
     let switches = register().switches.iter().filter(|s| {
         s.stage != Stage::Machine
             && s.moves_fit
             && environment.iter().any(|(n, v)| {
-                *n == s.name
-                    && !off(s, v)
-                    && !s.is_plain(v)
-                    && (recipe || !s.offered.contains(&v.trim().to_ascii_lowercase()))
+                *n == s.name && !s.is_off(v) && !s.is_plain(v) && (recipe || !s.is_offered(v))
             })
     });
-    let offered = |(name, values): &Given| {
-        option(name).is_some_and(|o| {
-            let sent = |v: &String| o.offered.contains(&v.trim().to_ascii_lowercase());
-            o.offered.iter().any(|w| w == "any") || (!values.is_empty() && values.iter().all(sent))
-        })
-    };
+    let offered = |(name, values): &Given| option(name).is_some_and(|o| o.is_offered(values));
     let options = options
         .iter()
         .filter(|g| !option_marks(g).is_empty() && (recipe || !offered(g)));
@@ -542,6 +540,16 @@ impl Switch {
             Form::Text => words.push("the text its reader expects".into()),
         }
         words.join(", or ")
+    }
+
+    /// Whether the desktop's own controls send this value.
+    pub fn is_offered(&self, value: &str) -> bool {
+        self.offered.contains(&value.trim().to_ascii_lowercase())
+    }
+
+    /// Whether this value is another way to write that a switch is off which is off by default.
+    pub fn is_off(&self, value: &str) -> bool {
+        matches!(value.trim(), "" | "0") && self.default == "off"
     }
 
     /// Whether this value is what an ordinary render uses.
