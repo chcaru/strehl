@@ -223,5 +223,6 @@ size happens to fit, for every uncropped picture of a camera has the same size.
 
 ## Not here
 
-`offer(c)`: two versions of a page before a person. `offer` takes versions of the photograph in one frame. `S.steps()` on a page and the view from the side (P6); time lines, films and pages that answer (P7);
-the same by hand inside the desktop, which needs Rust.
+`offer(c)`, two versions of a page before a person: `offer` takes versions of the photograph in one
+frame. `S.steps()` on a page and the view from the side (P6); time lines, films and pages that answer
+(P7); the same by hand inside the desktop, which needs Rust.
