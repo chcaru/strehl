@@ -892,31 +892,38 @@ picture since the merge, for running code since part e. Both write it now.
 | R9 | a handle of a million numbers went into the history whole | over 2,000 signs it is named by its kind and its length. Found with it: another session ran the function with that name in place of the numbers; now it asks for them. `test_a_long_handle_is_named_in_the_history_and_not_written_there` |
 | R10 | complex numbers were laid by their real part | refused. `test_complex_numbers_are_no_light` |
 
+**The rule door (step S3) met this branch in the same places.** A picture says of a merge that was
+handed in by which rule it was made, not timed and not cleared. That stands beside the marks and debts
+of the layers now, in a kept picture, an offer and every file. A layer made of such a place owes the
+same (`test_a_merge_by_a_rule_stays_a_debt_through_a_layer_and_a_kept_name`).
+
+**Found on the way, and not of this branch:** an agent's function with a generator, a lambda or a `def`
+inside it ended in a TypeError in `look`, `develop` and `layer`. Mended
+(`test_a_function_with_a_function_inside_it_is_read`).
+
 **R5, why the code and not the page.** An agent runs `again=` because something beneath has changed. A
 mix that quietly keeps the old half would be the fault that `again=` is there to mend. With `again=`,
 `handles=` now changes the handles that it names and leaves the others.
 
 ### The suites on the final code of the fifth round (MEASURED)
 
-All on one tree with main 9429f3160 in it, and on one build of it. The card was shared with other lanes
-in every run; **no run had it alone**, and none is a timing.
+All on the code of 8d1c9aa23, with main 47a538a85 in it, and on one build of it. The card was shared
+with other lanes in every run; **no run had it alone**, and none is a timing.
 
 | Suite | Result |
 | --- | --- |
-| `strehl-edit`, all (its sources did not change after) | 0 failed, 256 in the library |
+| `strehl-edit`, the library | 256 passed, 0 failed, 4 ignored |
 | clippy of `strehl-edit` and `strehl-ui`, all targets | clean |
 | `strehl-ui`, all | 2,236 passed, 0 failed, 67 ignored |
-| the tests of a merge while a window is open, six, three times | 18 of 18 passed |
-| `strehl-cli --lib`, all | 857 passed, 0 failed, 39 ignored |
-| `test-history.py`, `test-history-file.py` | 55 and 8 passed |
-| `test-bench-compose.py`, `-guards.py`, `test-bench.py`, `test-shelf.py` | 67, 64, 24 and 64 passed |
-| `test-bench-finish.py` | 11 passed, 1 of them skipped |
-| `test-bench-p1.py`, `Pictures` and `Turns` | 35 and 13 passed |
-| `test-help.py Pages` | 23 passed |
-| `test-help.py Examples` | 5 passed |
-| `exercise.py` on a running desktop, two builds earlier | through |
+| `strehl-cli --lib`, all | 873 passed, 0 failed, 39 ignored |
+| `test-history.py`, `test-history-file.py` | 64 and 8 passed |
+| `test-bench-compose.py`, `-guards.py`, `test-bench.py`, `test-shelf.py` | 67, 64, 27 and 65 passed |
+| `test-bench-m1.py`, `test-bench-p1.py`, `test-bench-rule.py` | 43, 69 and 9 passed |
+| `test-bench-finish.py`, `test-studies.py` | 14 and 55, one skipped in each |
+| `test-help.py`, the whole file in one process | 63 passed |
 | `desk.py off` against the build before part b | 13 commands: settings, files and exports byte for byte the same, and the snapshot's names |
-| the tests of the smoothness and display scripts (they measure nothing), one build earlier | 11, 13 and 11 passed |
+| `exercise.py` on a running desktop | through on an earlier build of this round, **not run again** |
+| the tests of a merge while a window is open, three times | 18 of 18 on an earlier build of this round |
 
 **The fourth review's `round-4-desk.py`** (parts a and b two builds earlier, part c one). Part a: with
 the setting off, 24 other commands and 7 files are the same as before part b. Part b: no layer is laid
@@ -925,13 +932,10 @@ person's word written first it goes through: a window with the setting off refus
 photograph that got a layer meanwhile, twice, names the setting, and its next save leaves the settings
 file alone.
 
-- `a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones` failed once in a whole run (5 tiles
-  developed where 4 were expected), passed 10 of 10 alone and in the last two whole runs. This branch
-  changes nothing in that file or its tests. **Its cause is not known.**
-- `test-help.py Binds` ran once, while a new build was put over the program that it was running: 5 of 19
-  ended in an error, and their text was lost. Four of them passed on a program that stays put. The
-  fifth, `test_the_second_line_is_what_happens`, was stopped after 13 minutes for the card's queue:
-  **not finished here**.
+- `a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones` fails now and then: 2 of 10 alone on
+  the build of 282b8f73f, with 5 tiles developed where 4 were expected. It passed in the last whole run.
+  This branch changes nothing in that file or its tests. It was not run on main alone.
+  **Its cause is not known.**
 - `finds_what_an_old_put_aside_does_later` and `r1_accept_all_after_use_leaves_nothing_half_held` timed
   out once in an earlier whole run. They passed 3 of 3 alone and in the later whole runs. ARGUED: load.
 
