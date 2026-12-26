@@ -378,6 +378,43 @@ class Hall:
         )
         return r[0, :, 0].float().reshape(-1, *sh)
 
+    def close(s, tex, x, y, px=None):
+        """The same reading with exact places: without them the skin seen from near breaks into blocks.
+        Where one point of the picture covers many pixels it is read smoothly, by a cubic spline."""
+        n, H, W = tex.shape[1:]
+        flat = tex[0].reshape(n, -1)
+        sh = x.shape
+        u = ((x / s.S + s.cx + 0.5) * (W / s.w) - 0.5).reshape(-1)
+        v = ((s.y0 - y / s.S + 0.5) * (H / s.hh) - 0.5).reshape(-1)
+
+        def read(u, v, weights):
+            i, j = torch.floor(u), torch.floor(v)
+            a, b = weights(u - i), weights(v - j)
+            first = 1 - len(a) // 2
+            o = 0
+            for q in range(len(a)):
+                for p in range(len(a)):
+                    ii, jj = i + p + first, j + q + first
+                    ok = (ii >= 0) & (ii < W) & (jj >= 0) & (jj < H)
+                    k = (jj.clamp(0, H - 1).long() * W + ii.clamp(0, W - 1).long()).long()
+                    o = o + flat[:, k].float() * (a[p] * b[q] * ok)
+            return o
+
+        o = read(u, v, lambda t: (1 - t, t))
+        if px is not None:
+            r = (px / (s.S * s.w / W)).reshape(-1)
+            w = ((0.55 - r) / 0.3).clamp(0, 1)
+            m = w > 0
+            if m.any():
+                cubic = lambda t: (
+                    (1 - t) ** 3 / 6,
+                    (3 * t**3 - 6 * t**2 + 4) / 6,
+                    (-3 * t**3 + 3 * t**2 + 3 * t + 1) / 6,
+                    t**3 / 6,
+                )
+                o[:, m] = o[:, m] * (1 - w[m]) + read(u[m], v[m], cubic) * w[m]
+        return o.reshape(-1, *sh)
+
     def sun(s, d):
         """Light on the floor and in the air for the sun in direction d (from the hall to the sun)."""
         s.d = torch.tensor(d, device=D, dtype=torch.float32)
@@ -500,8 +537,8 @@ class Hall:
         for i in range(5):
             w = (1 - (l - i).abs()).clamp(min=0)
             if float(w.max()) > 0:
-                a = s.g(s.pyr[i], x, y)
-                a = a if len(a) == 4 else torch.cat([a, s.g(s.pyr[1], x, y)[3:]])
+                a = s.close(s.pyr[i], x, y, None if i > 1 else px)
+                a = a if len(a) == 4 else torch.cat([a, s.close(s.pyr[1][:, 3:], x, y, px)])
                 c = c + a * w
         return c
 
@@ -517,7 +554,7 @@ class Hall:
         )
         skin = c[:3] / s.skinw * s.g(s.irr, x, y) * s.skin
         pit = c[:3] * c[3:] / s.white * open_ * s.pit
-        sl = s.g(s.slit, x, y) * open_ * 3 * s.pit
+        sl = s.close(s.slit, x, y, px) * open_ * 3 * s.pit
         return deep(skin + pit) + sl
 
 
@@ -746,8 +783,9 @@ class Shot:
             see = see & (~run | (down & (floor <= end + 1e-3)))
             t = torch.where(run, end, hi)
             x, y = x0 + d[0] * t, y0 + d[1] * t
-            c = hall.look(x, y, t / (s.H * s.foc * ss))
-            c = deep(c[:3] * c[3:] / hall.white) + hall.g(hall.slit, x, y) * 1.6
+            px = t / (s.H * s.foc * ss)
+            c = hall.look(x, y, px)
+            c = deep(c[:3] * c[3:] / hall.white) + hall.close(hall.slit, x, y, px) * 1.6
             f = lambda q: F.avg_pool2d((q * see).reshape(1, 3, (b - a) * ss, s.W * ss), ss)[0]
             p = f(hall.g(hall.photo, x, y)) * skin
             p = torch.where(p < 0.0031308, p * 12.92, 1.055 * p.clamp(min=1e-6) ** (1 / 2.4) - 0.055)
@@ -827,6 +865,11 @@ def day(h, u):
     return H
 
 
+def ease(q):
+    q = min(max(q, 0), 1)
+    return q * q * q * (q * (6 * q - 15) + 10)
+
+
 def flight(h, shot):
     """The way of the eye from high above the back, down along it, through it, to its place in the
     hall."""
@@ -852,6 +895,12 @@ def flight(h, shot):
         v = f(q)
         return (float(v[0]), float(v[1]), float(np.exp(v[2]))), float(v[3]), float(np.exp(v[4]))
 
+    a, b = 0.3, 1.0  # when the eye goes through the shell
+    for _ in range(30):
+        m = (a + b) / 2
+        e = go(ease(m))[0]
+        a, b = (m, b) if e[2] >= at(*e[:2]) else (a, m)
+    h.through = a
     return go, at
 
 
@@ -859,38 +908,51 @@ def moment(h, shot, go, at, sec, e):
     """One picture of the film. The way out is the way in, backwards."""
     q = min((sec - IN) / (HALL - IN), (BACK - sec) / (BACK - OUT))
     q = min(max(q, 0), 1)
-    ease = lambda q: q * q * q * (q * (6 * q - 15) + 10)
     h.eye, shot.pitch, shot.foc = go(ease(q))
     shot.moving = q < 1
+    # in the thickness of the shell it is dark: the light sinks softly before it and comes back behind it
+    way = (q - h.through) * (HALL - IN)
     dark = ease(min(q / 0.42, 1))  # the skin goes dark while the pits begin to shine
     if h.eye[2] >= at(*h.eye[:2]):
         fade = max(0.0, 1 - q / 0.62)
-        return shot.above(h, e, (1 - dark) ** 2 + 0.10 * dark * fade, 0.30 * dark)
+        return shot.above(h, e, (1 - dark) ** 2 + 0.10 * dark * fade, 0.30 * dark * ease(-way / 0.55))
     day(h, min(max((sec - (HALL + OUT) / 2 + 0.3) * 0.135, -0.84), 0.84))
-    return shot.draw(h, e)
+    return shot.draw(h, e * ease(way / 0.48))
 
 
-def words(img, text):
-    """One line of small capitals at the edge."""
+def words(img, lines):
+    """Two lines of capitals at the lower edge; the ground under them sinks softly into the dark."""
     from PIL import Image, ImageDraw, ImageFont
 
-    k = img.shape[1] / 1080
+    H, W = img.shape[:2]
+    k = min(W / 1080, H / 1350)
     try:
-        f = ImageFont.truetype("consola.ttf", max(9, round(20 * k)))
+        f = ImageFont.truetype("consola.ttf", max(9, round(34 * k)))
     except OSError:
-        f = ImageFont.load_default(max(9, round(20 * k)))
-    b = img.shape[0] - round(80 * k)  # only the last rows are touched
-    p = Image.fromarray(img[b:])
-    w, x = ImageDraw.Draw(p), 36 * k
-    for c in text.upper():
-        w.text((x, p.height - 36 * k), c, font=f, fill=(110, 110, 110), anchor="ls")
-        x += f.getlength(c) + 0.12 * 20 * k
+        f = ImageFont.load_default(max(9, round(34 * k)))
+    b = H - round(215 * k)  # only the last rows are touched
+    top = (36 + 44 * len(lines)) * k
+    t = np.clip((H - b - np.arange(H - b) - top) / (215 * k - top), 0, 1)[:, None, None]
+    low = img[b:] * (0.22 + 0.78 * t * t * (3 - 2 * t)).astype(np.float32)
+    p = Image.fromarray(low.astype(np.uint8))
+    w = ImageDraw.Draw(p)
+    for i, line in enumerate(lines):
+        x = 36 * k
+        for c in line:
+            w.text(
+                (x, p.height - (36 + 44 * (len(lines) - 1 - i)) * k),
+                c,
+                font=f,
+                fill=(170,) * 3,
+                anchor="ls",
+            )
+            x += f.getlength(c) + 0.06 * 34 * k
     img = img.copy() if not img.flags.writeable else img
     img[b:] = np.asarray(p)
     return img
 
 
-MARKS = "photograph captured, hall and light computed"
+MARKS = ("PITS, SEAM AND COLOURS CAPTURED.", "THE HALL, ITS HEIGHT AND LIGHT ARE INVENTED.")
 
 
 def screen(c, e, seed=0):
@@ -910,8 +972,9 @@ def screen(c, e, seed=0):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for w in ("master", "depth", "outline"):
-        p.add_argument("--" + w, required=True)
+    p.add_argument("--master", required=True, help="the picture: tiff, npy, png or jpg")
+    p.add_argument("--depth", required=True, help="its depth map, npy")
+    p.add_argument("--outline", required=True, help="white where the animal is, black elsewhere")
     p.add_argument("--turn", type=int, default=0)
     p.add_argument("--out", required=True)
     p.add_argument("--size", type=int, default=1080, help="width of the film")
@@ -1010,7 +1073,7 @@ def main():
     import json
 
     json.dump(
-        dict(files=files, marks=MARKS, numbers=num),
+        dict(files=files, marks=" ".join(MARKS), numbers=num),
         open(os.path.join(a.out, "made.json"), "w"),
         indent=1,
     )

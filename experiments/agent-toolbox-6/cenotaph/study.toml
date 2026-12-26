@@ -1,12 +1,12 @@
 answers = "What would one see if the beetle were a building, and one stood inside it while the sun crossed?"
 also = ["hall", "dome", "inside", "shafts of light", "seam", "noon", "architecture"]
 kind = "study"
-shows = "The eye passes through the back of the photographed beetle into a dark hall seen by one tiny person: each real pit lets down its own light, and at noon the seam lets down a blade."
+shows = "The eye flies through the back of a beetle into a dark hall, where each real pit lets down its own light."
 leaves_as = "cenotaph.mp4 (1080 x 1350, 20 s, a loop that begins and ends with the photograph), cenotaph.jpg (noon, 2,880 px wide), cenotaph-large.jpg (6,000 px)"
 station = "picture"
 licence = "MIT OR Apache-2.0"
 rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
-unsure = "The hall's height is chosen by eye and only its form is the animal's. The slit's place is true, its width is not. Some of the places that the finder takes for pits are crumbs or short scratches; how many was not counted. No number was set by hand for the second animal. Torch with a card is optional: without it plain.py makes the still in NumPy in minutes, and the film would take most of a day. The film needs ffmpeg as a program."
+unsure = "The hall's height and the slit's width are invented. Some places taken for pits are crumbs or scratches; how many was not counted."
 
 [from]
 file = "experiments/agent-toolbox-6/README.md"
@@ -18,6 +18,7 @@ files = ["master", "depth", "outline"]
 
 [cost]
 memory = "4 GB"
+faster = "torch"
 
 [[ran]]
 subject = "the black jewel beetle"
