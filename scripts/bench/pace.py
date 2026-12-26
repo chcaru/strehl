@@ -1,16 +1,22 @@
-"""One heavy job at a time, on a PC that several agents share.
+"""One heavy job at a time, or as many as the PC allows, on a PC that several agents share.
 
 A PC with that custom names its lock folder in BENCH_LOCKS. Then a heavy job takes a ticket, waits its turn, needs
 memory to start and is ended when memory runs short, with all that it started. Without BENCH_LOCKS nothing waits.
+
+The lock is a folder that a job makes, `gpu.lock`. Where the PC carries more jobs at once, whoever keeps it writes their number,
+1 to 9, into `slots.txt` in the lock folder: with 3 there are also `gpu2.lock` and `gpu3.lock`, and the oldest three tickets
+may run, each on whichever it can make. It is read anew at every look, so a waiting job follows a change.
 
 A ticket is a file `queue/<UTC time>-<lane>-<number>.txt`. The bench writes two lines: who and what for, and
 `born <number of the process> <when it began>`. A ticket with that line whose program is gone is removed by the next that
 waits, which says so. Any other ticket is named to those who wait and never touched. Who loses a ticket takes a new one.
 
 A hold belongs to the thread that took it. A hold inside it, in the same thread, goes on at once, and does not ask for memory
-of its own. Another thread waits its turn as another program does. A program started inside a hold waits too, for its parent:
-if the parent waits for it, neither ever goes on. So let a program that you start under a hold take none. Nor wait inside a
-hold for threads of your own that hold too: neither ever goes on.
+of its own. Another thread waits its turn as another program does, and so does a program started inside a hold. Where no
+other lock is free, or too little memory, it waits for its parent, and if the parent waits for it, neither ever goes on. So
+let a program that you start under a hold take none, and wait inside a hold for no thread of your own that holds too.
+
+Memory is looked at when a job may start. What a job that began just before will still take, nobody knows then.
 """
 import contextlib
 import ctypes
@@ -41,7 +47,49 @@ def locks():
 
 
 def lane():
-    return os.environ.get('BENCH_LANE') or 'bench'
+    return tidy(os.environ.get('BENCH_LANE') or 'bench')
+
+
+def tidy(name):
+    """A lane's name as a file name can hold it."""
+    return re.sub(r'[^\w.-]+', '-', name).strip('-') or 'bench'
+
+
+class NoFolder(FileNotFoundError):
+    """BENCH_LOCKS names no folder."""
+
+
+def _slots(root):
+    """How many jobs may run at once, and what is wrong with the file that says so."""
+    try:
+        data = (root / 'slots.txt').read_bytes()
+    except OSError:
+        return 1, ''
+    text = data.decode('utf-16' if data[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig', 'replace').split()
+    n = int(text[0]) if text and re.fullmatch('[0-9]{1,4}', text[0]) else 0
+    return min(max(n, 1), 9), '' if 1 <= n <= 9 else (
+        f'{root / "slots.txt"} begins with no number from 1 to 9: {min(max(n, 1), 9)} is taken')
+
+
+def doors(root):
+    """The locks of this PC, one for each job that may run at once: `gpu.lock`, `gpu2.lock` and so on."""
+    return [root / f'gpu{k if k > 1 else ""}.lock' for k in range(1, _slots(root)[0] + 1)]
+
+
+def free(root, ticket, line):
+    """Whether it is this ticket's turn: a lock is free, and no more tickets stand before it than may run beside it."""
+    locks_ = doors(root)
+    return ticket.name in line[:len(locks_)] and not all(lock.exists() for lock in locks_)
+
+
+def line_of(root):
+    """The folder of tickets, made if the lock folder has none yet."""
+    if not root.is_dir():
+        raise NoFolder(f'BENCH_LOCKS names {root}, and there is no such folder. Name the one that this PC keeps for its '
+                       'lock, or take the name away: then nothing waits')
+    queue = root / 'queue'
+    queue.mkdir(exist_ok=True)
+    return queue
 
 
 def available():
@@ -112,14 +160,13 @@ def _age(then):
 
 
 def _own(lock):
-    """A warning where the lock is held by this program, in another thread, or by one that started it; else nothing."""
+    """Whether the lock is held by this program, in another thread, or by one that started it: in words; else nothing."""
     who = written_by(lock / 'owner.txt')
     with contextlib.suppress(psutil.Error):
         me = psutil.Process()
         for p in [me, *me.parents()] if who else []:
             if p.pid == who[0] and abs(p.create_time() - who[1]) < 2:
-                return (' ANOTHER THREAD OF THIS PROGRAM HOLDS IT.' if p.pid == me.pid else ' THAT PROGRAM STARTED THIS ONE.') + (
-                    ' If it waits for this one to end, neither ever goes on: stop, and take the hold in one of the two only')
+                return ' ANOTHER THREAD OF THIS PROGRAM HOLDS IT.' if p.pid == me.pid else ' THAT PROGRAM STARTED THIS ONE.'
     return ''
 
 
@@ -132,16 +179,31 @@ def never(what, need, setting=''):
                           'Do it on a larger PC; or, where nobody shares this one, take BENCH_LOCKS away: then nothing waits'))
 
 
-def _why(queue, lock, ticket, need, setting=''):
-    """What a waiting job waits for, in one line."""
-    try:
-        holds = (lock / 'owner.txt').read_text('utf-8', errors='replace').split('\n')[0].strip()
-    except OSError:
-        holds = ''
-    left = ' THAT PROGRAM IS GONE AND LEFT THE LOCK: tell whoever keeps this PC' if gone(lock / 'owner.txt') else _own(lock)
-    before = ahead(queue, ticket) if ticket else 'no ticket yet: this PC is kept quiet'
-    return f'{before}.\n    ' + (f'now: {holds}.{left}' if holds else
-                            f'{available():.0f} GB of memory are free, {need:.0f} are needed{_or(setting)}')
+def _why(root, ticket, need, free_gb, setting=''):
+    """What a waiting job waits for, in words."""
+    taken, out, ours = sorted(root.glob('gpu*.lock')), [], 0
+    for lock in taken:                              # also one above the number of slots, if that went down
+        try:
+            holds = (lock / 'owner.txt').read_text('utf-8', errors='replace').split('\n')[0].strip()
+        except OSError:
+            holds = ''
+        if not holds:
+            out.append(f'{lock.name} is held, and nobody wrote who holds it. If that stays so, tell whoever keeps this PC')
+            continue
+        left = ' THAT PROGRAM IS GONE AND LEFT THE LOCK: tell whoever keeps this PC' if gone(lock / 'owner.txt') else _own(lock)
+        ours += bool(_own(lock))
+        out.append(f'now: {holds}.{left}')
+    if ours and ours == len(taken) >= len(doors(root)):
+        out.append('If who holds waits for this one to end, neither ever goes on: stop, and take the hold in one of the two only')
+    if (root / 'quiet.flag').exists():
+        out.append('this PC is kept quiet: quiet.flag lies in its lock folder')
+    elif len(taken) < len(doors(root)):
+        n, line = len(doors(root)), sorted(p.name for p in (root / 'queue').glob('*.txt'))
+        out.append(f'{free_gb:.0f} GB of memory are free, {need:.0f} are needed{_or(setting)}' if ticket and ticket.name in line[:n] else
+                   f'a lock is free, but only the oldest {n} tickets may run, and this is not one of them' if n > 1 else
+                   'the lock is free, but only the oldest ticket may run, and this is not that one')
+    before = ahead(root / 'queue', ticket) if ticket else 'no ticket yet'
+    return f'{before}.\n    ' + '\n    '.join(out)
 
 
 def _or(setting):
@@ -167,17 +229,17 @@ def take(queue, who, what):
 
 
 def enter(root, who, what):
-    """Take the free lock, whole or not at all. Gives back the text that says who holds it, or None."""
+    """Take a free lock, whole or not at all. Gives back the text that says who holds it, and the lock; or None."""
     ready = root / f'.{who}-{os.getpid()}-{threading.get_ident()}'
     ready.mkdir(exist_ok=True)
     text = f'{who} {what} pid {os.getpid()} {time.strftime("%Y-%m-%d %H:%M:%S")}\n{born()}\nthread {threading.get_ident()}\n'
     (ready / 'owner.txt').write_text(text, 'utf-8')
-    try:
-        ready.rename(root / 'gpu.lock')
-    except OSError:
-        shutil.rmtree(ready, ignore_errors=True)
-        return None
-    return text
+    for lock in doors(root):
+        with contextlib.suppress(OSError):
+            ready.rename(lock)
+            return text, lock
+    shutil.rmtree(ready, ignore_errors=True)
+    return None
 
 
 def away(file):
@@ -207,43 +269,69 @@ def drop(ticket, lock, text):
 
 @contextlib.contextmanager
 def held(what, need=START_GB, setting=''):
-    """Hold the PC's one lock while the block runs. `what` says for what; None holds nothing. Start no program inside it that
-    holds too: it would wait for this one. `setting`: the name of the variable that changes `need`, for whoever waits."""
-    root, me = locks(), threading.get_ident()
-    if root is None or me in _mine or not what:
+    """Hold the PC's lock, or one of its locks, while the block runs. `what` says for what; None holds nothing. Start no
+    program inside a hold that takes one too, and wait there for no thread of your own that does. Where no other lock is
+    free, or too little memory, it waits for you, and if you wait for it, neither ever goes on. `setting`: the
+    name of the variable that changes `need`, for whoever waits."""
+    root = locks()
+    if root is None or threading.get_ident() in _mine or not what:
         yield
         return
     never(what, need, setting)
-    queue, lock, quiet = root / 'queue', root / 'gpu.lock', root / 'quiet.flag'
-    ticket, short, got, began, told, back = None, None, None, time.time(), False, False
+    with turn(root, lane(), what, need, _say, available, SAY_S, setting=setting):
+        yield
+
+
+@contextlib.contextmanager
+def turn(root, who, what, need, say, free_gb, patience, most=None, setting=''):
+    """The one way to a lock, for `held` here and in render.py. `say` prints a line, `free_gb` tells the free memory, after
+    `patience` seconds it says what it waits for, and `most` tickets of one lane may stand in the queue, or as many as there
+    are slots. `setting` as for `held`."""
+    queue, quiet, me = line_of(root), root / 'quiet.flag', threading.get_ident()
+    ticket, short, got, lock, began, told, many, back = None, None, None, None, time.time(), False, False, False
+    if _slots(root)[1]:
+        say(f'  the queue: {_slots(root)[1]}')
     try:
-        while not got:
-            if not told and time.time() - began > SAY_S:
-                told = True
-                print(f'  waiting for this PC\'s turn: {_why(queue, lock, ticket, need, setting)}', flush=True)
+        while True:
             if ticket and not ticket.exists():
-                print(f'  the queue: {ticket.name}, the ticket of this job, was taken away by somebody. It takes a new one',
-                      flush=True)
+                say(f'  the queue: {ticket.name}, the ticket of this job, was taken away by somebody. It takes a new one')
                 ticket, told = None, False
             if ticket is None:
-                if not quiet.exists():
-                    ticket = take(queue, lane(), what)
-            elif turns(queue, _say)[:1] == [ticket.name] and not lock.exists() and not quiet.exists():
-                if available() >= need:
-                    got = enter(root, lane(), what)
-                    if got:
-                        break
-                else:                               # the queue never waits on one that cannot start
-                    short = short or time.time()
-                    if time.time() - short > SHORT_S:
-                        if not back:
-                            print(f'  {what}: {available():.0f} GB of memory are free, {need:.0f} are needed{_or(setting)}. To the back '
-                                  'of the queue, and so on until they are there', flush=True)
-                        back = True
-                        away(ticket)
-                        ticket = short = None
-                        time.sleep(20)
-                        continue
+                short = None
+                mine = [n for n in turns(queue, say) if re.fullmatch(rf'\d+T\d+Z-{re.escape(who)}-\d+\.txt', n)]
+                if most and len(mine) >= max(most, len(doors(root))):
+                    if not many:
+                        say(f'  the queue: {what} takes no ticket yet, for {who} has {len(mine)} there. It waits until one is gone')
+                        many = told = True
+                elif not quiet.exists():
+                    ticket, told = take(queue, who, what), told and not many
+                    continue                        # it may be its turn already
+            elif quiet.exists() or not free(root, ticket, turns(queue, say)):
+                short = None
+            elif free_gb() >= need:
+                short = None
+                got, lock = enter(root, who, what) or (None, None)
+                if got and not quiet.exists():      # the flag may have gone up in between
+                    break
+                if got:                             # the lock only: the place in the queue is kept
+                    drop(None, lock, got)
+                    got = lock = None
+            elif any(not gone(d / 'owner.txt') for d in root.glob('gpu*.lock')):    # another job has the memory:
+                short = None                        # this one keeps its place
+            else:                                   # the queue never waits on one that cannot start
+                short = short or time.time()
+                if time.time() - short > SHORT_S:
+                    if not back:
+                        say(f'  {what}: {free_gb():.0f} GB of memory are free, {need:.0f} are needed{_or(setting)}. To the back of the '
+                            'queue, and so on until they are there')
+                    back = True
+                    away(ticket)
+                    ticket = None
+                    time.sleep(20)
+                    continue
+            if not told and time.time() - began >= patience:
+                told = True
+                say(f'  {what}: waiting for its turn. {_why(root, ticket, need, free_gb(), setting)}')
             time.sleep(1)
         _mine.append(me)
         yield

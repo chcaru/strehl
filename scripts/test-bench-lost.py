@@ -160,8 +160,8 @@ class LostTests(unittest.TestCase):
 HALF = 0.5                                  # a placed plane's green has about half the noise variance of a site
 
 
-def judge_placed(planes, master):
-    return lost._judge(planes, master, inner=np.s_[8:-8, 8:-8], left=np.full(len(planes), HALF * detail.white_left()))
+def judge_placed(planes, master, **more):
+    return lost._judge(planes, master, inner=np.s_[8:-8, 8:-8], left=np.full(len(planes), HALF * detail.white_left()), **more)
 
 
 def planes_of(surface, seed=0):
@@ -185,6 +185,27 @@ class FromThePlanes(unittest.TestCase):
             self.assertEqual(judge_placed(planes_of(flat, seed), skin)['answer'], 'in the master only')
             planes[SHARP + 1] = np.roll(planes[SHARP], 4, 1)
             self.assertEqual(judge_placed(planes, detail.blur(skin, 0.4))['answer'], 'not still')
+
+    def test_a_blurred_glint_that_the_master_holds_does_not_answer_for_the_skin(self):
+        for seed in range(4):
+            skin, glint = 1000 + (mottled(seed) - mottled(seed).mean()) * .5, 4 * mottled(50 + seed)
+            planes = planes_of(skin, seed)
+            planes[0] = planes_of(glint, seed)[SHARP]               # out of focus on the skin, and full of the glint's rim
+            master = detail.blur(glint, .4)                         # which the merge kept, and not the skin
+            plain, named = judge_placed(planes, master), judge_placed(planes, master, named=SHARP)
+            self.assertEqual((plain['answer'], plain['best']), ('in both', 0))
+            self.assertEqual((named['best'], named['most']), (SHARP, 0))
+            self.assertEqual(named['answer'], 'in the shots only')
+            self.assertEqual({h[2] for h in named['holes']}, {SHARP})
+        with self.assertRaisesRegex(ValueError, 'plane 99 was not looked at: there are 4 to 6'):
+            lost._named(99, [4, 5, 6])
+
+    def test_a_named_plane_on_flat_ground_is_told_without_figures_from_nothing(self):
+        flat = np.full((N, N), 2000.)
+        planes = planes_of(flat)
+        for k in range(PLANES):
+            found = judge_placed(planes, flat, named=k)
+            self.assertTrue(all(abs(v) < 2 for v in found['beside'].values()), found['beside'])
 
     def test_noise_alone_is_no_detail(self):
         for seed in range(40):

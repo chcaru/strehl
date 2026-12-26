@@ -125,7 +125,7 @@ class FinishTests(unittest.TestCase):
     def test_a_window_without_its_numbers_is_filled_again_only_when_that_is_asked_for(self):
         w = self.window(1)
         self.refuses = 'KEPT holds no finish.json: Fill it again'
-        with self.assertRaisesRegex(RuntimeError, 'was not opened by window'):
+        with self.assertRaisesRegex(RuntimeError, 'was opened by its folder'):
             bench.finish(w)
         w._note = self.root / 'note.json'
         w._note.write_text('{}')

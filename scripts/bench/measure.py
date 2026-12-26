@@ -189,7 +189,8 @@ def texture(w, light, *, plane=None, cell=CELL):
         same one?
     Changes: nothing. It never asks.
     Group: Beside the calls
-    Asked as: texture, detail kept, sharpness, as sharp as the plane, how much is left, flat, plastic, waxy, over-sharpened, compare
+    Asked as: texture, detail kept, sharpness, as sharp as the plane, how much is left, flat, plastic, waxy, over-sharpened,
+        where does it lose most, a list of weak places, search the whole window, compare
         with the best shot, score, measure, referee
     Arguments:
         w (a window): what `window` gave.
