@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,7 +35,7 @@ os.environ['BENCH_LOCKS'] = str(ROOT / 'locks')     # without the name render.py
 for name in ('BENCH_SHELF', 'BENCH_AUTHOR', 'BENCH_HOME', 'BENCH_HISTORY'):
     os.environ.pop(name, None)
 import bench                                                                                       # noqa: E402
-from bench import history, look as _, made, offer as __, page, photograph as ph, place, render, small   # noqa: E402, F401
+from bench import history, look as _, made, offer as __, page, photograph as ph, place, recipe, render, small   # noqa: E402, F401
 from bench import closed, develop as ___                                                           # noqa: E402, F401
 S = sys.modules['bench.shelf']
 D, LOOK, OFFER = (sys.modules[f'bench.{n}'] for n in ('develop', 'look', 'offer'))
@@ -292,16 +293,79 @@ class Guards(unittest.TestCase):
         self.assertEqual(there.read_text(), 'placed by hand')
         self.untouched()
 
+    def test_a_switch_that_nobody_knows_names_a_file_that_is_there(self):
+        (self.mine / 'there.txt').write_text('mine')
+        with contextlib.chdir(self.mine):
+            with self.assertRaisesRegex(ValueError, 'there already'):
+                closed.switches({'STREHL_NEW_DUMP': 'there.txt'})
+            closed.switches({'STREHL_NEW_NUMBER': '0.5'})
+
     def test_a_recipe_names_no_place_to_write(self):
         """A recipe is a text that somebody hands on, and its arguments go to the engine as they stand."""
         recipe = self.mine / 'beetle.recipe.toml'
         for words in (['--sensor-master', str(self.shots / 'made-0001.ARW')], [f'--window-store={self.shots}'],
-                      ['--region-only-photo', str(self.library / 'chosen.jpg')], ['-o', 'x.tiff'], ['-ox.tiff']):
+                      ['--region-only-photo', str(self.library / 'chosen.jpg')], ['-o', 'x.tiff'], ['-ox.tiff'],
+                      ['--index-map', str(self.shots / 'made-0001.ARW')], [f'--n-eff-map={self.shots / "made-0001.ARW"}'],
+                      ['--confidence-map', str(self.library / 'chosen.jpg')]):
             with self.subTest(words[0]), mock.patch.dict(os.environ, {'BENCH_HOME': str(self.root / 'lane')}):
                 recipe.write_text(f'[engine]\narguments = {json.dumps(["--srgb", *words])}\n', 'utf-8')
                 with self.assertRaisesRegex(render.Refused, 'a place to write'):
                     quiet(render.fold, self.shots, recipe=recipe, program=self.program)
                 self.assertEqual(list(self.engine.glob('seen-*')), [], 'the engine was started')
+        self.untouched()
+
+    def test_every_option_of_the_engine_that_writes_is_known(self):
+        """The list comes out of the engine's source. An option that takes a path is refused until somebody writes it into READS.
+        One that takes words could name a file too: whoever adds one looks whether it does, and names it here."""
+        source = render.OPTIONS.read_text('utf-8').split('\n    Stack {\n')[1].split('\n    },')[0]
+        known = render.options()
+        self.assertEqual(sum(o[:2] == '--' for o in known), source.count('#[arg('), 'an option of the source was not understood')
+        self.assertLessEqual({'--out', '-o', '--index-map', '--n-eff-map', '--confidence-map', '--sensor-master'}, set(known))
+        self.assertLessEqual(set(render.READS), {o for o, kind in known.items() if 'Path' in kind})
+        for option, kind in known.items():
+            if 'Path' in kind and option not in render.READS:
+                with self.subTest(option), self.assertRaisesRegex(render.Refused, 'a place to write'):
+                    render.refuse_arguments([option, 'x'], 'a recipe')
+        self.assertEqual({o for o, kind in known.items() if 'String' in kind},
+                         {'--keep-window', '--merge', '--pyramid-select', '--pyramid-base', '--fix-ca', '--refine-ca', '--detail',      # the
+                          '--subject', '--focus', '--photometric', '--resampler', '--cover'},       # first writes with --window-store alone
+                         'an option that takes words is new or gone: does it name a file that the engine writes?')
+        self.assertLessEqual({kind for kind in known.values() if not re.search('Path|String', kind)},
+                             {'bool', 'f32', 'f64', 'Vec<f32>', 'Option<f32>', 'Option<f64>', 'Option<usize>', 'Option<Roi>'})
+        render.refuse_arguments(['--merge', 'pyramid', '--srgb', '--exposure', '-1.5', '-l5', '--reuse-ca-from', 'a.log'], 'a recipe')
+        newer = self.root / 'lib.rs'
+        newer.write_text(render.OPTIONS.read_text('utf-8').replace('    Stack {\n', '    Stack {\n        /// New.\n        #[arg(long)]\n'
+                                                                   '        new_map: Option<PathBuf>,\n', 1), 'utf-8')
+        self.addCleanup(render.options.cache_clear)
+        for source, option, why in ((render.OPTIONS, '--new-map', 'no such option'), (newer, '--new-map=x', 'a place to write'),
+                                    (self.root / 'nowhere.rs', '--srgb', 'no such option')):
+            render.options.cache_clear()
+            with self.subTest(why), mock.patch.object(render, 'OPTIONS', source), self.assertRaisesRegex(render.Refused, why):
+                render.refuse_arguments([option, 'x'], 'a recipe')
+
+    def test_a_store_that_becomes_a_link_later(self):
+        """Judged once is not judged for ever: a folder is known by where it leads."""
+        moved, S_ = self.root / 'moved', self.stack()
+        S_.remember(turn=1)
+        self.store.rename(moved)
+        link(self.store, self.shots)
+        with self.assertRaisesRegex(ValueError, 'capture folder'):
+            quiet(bench.stack, self.master())
+        with self.assertRaisesRegex(ValueError, 'capture folder'):
+            S_.remember(turn=2)
+        self.store.rmdir()                                      # the link alone
+        moved.rename(self.store)
+        (self.store / 'photographs').rename(self.root / 'photographs')
+        link(self.store / 'photographs', self.shots)
+        with self.assertRaisesRegex(ValueError, 'capture folder'):
+            quiet(bench.stack, self.master())
+        self.untouched()
+
+    def test_no_ticket_goes_into_a_capture(self):
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(self.shots), BENCH_HOME=str(self.root / 'home')):
+            for held in (D.pace.held, render.held):
+                with self.assertRaisesRegex((ValueError, render.Refused), 'capture folder'), held('a job', need=0):
+                    pass
         self.untouched()
 
     def test_a_folder_that_is_named_as_no_folder(self):
@@ -382,12 +446,15 @@ class Guards(unittest.TestCase):
     def test_what_words_tell_whatever_they_are_written_in(self):
         S_ = types.SimpleNamespace(entry={}, folder=self.root, name='beetle')
         for text in ('//server/share/beetle', 'smb://nas/beetle', '%USERPROFILE%\\beetle', '$HOME/beetle', '${HOME}/beetle',
-                     '\uff23\uff1a\uff3cUsers\uff3cme', 'C\u200b:\\Users\\me', '20\u200d26-12-24', 'at 192.168.1.4', '+1 555 123 4567'):
+                     '\uff23\uff1a\uff3cUsers\uff3cme', 'C\u200b:\\Users\\me', '20\u200d26-12-24', 'at 192.168.1.4', '+1 555 123 4567',
+                     'C :\\Users\\me', '..\\..\\Pictures\\beetle.tiff', 'Pictures\\Strehl\\beetle', '~me/Pictures', 'in /etc/hosts',
+                     '00:1a:2B:3c:4D:5e'):
             with self.subTest(ascii(text)):
                 with self.assertRaises(ValueError):
                     page.check_words(S_, the_question=text)
         for text in ('Which of the two would you keep?', 'A/B: the left or the right one?', 'Is 0.5 // 1 enough?', 'Is +20 better?',
-                     'He asked: warmer // colder?', 'Version 1.2 or 1.3?'):
+                     'He asked: warmer // colder?', 'Version 1.2 or 1.3?',
+                     'Left/right, or the wing/leg?', 'About ~5/6 of it?', 'Is it 12:30:45?'):
             page.check_words(S_, the_question=text)
 
     def test_a_question_that_fails_leaves_no_page(self):
@@ -457,6 +524,26 @@ class Guards(unittest.TestCase):
             self.assertFalse((shelf / 'shelf/read.txt').exists())
             self.assertIn('a second reader', S.sign('tool', 'a second reader'))
 
+    def test_a_tool_copied_from_another_shelf_of_this_pc_does_not_run(self):
+        one, two = self.root / 'shelf one', self.root / 'shelf two'
+        for shelf in (one, two):
+            shelf.mkdir()
+        file = self.mine / 'half.py'
+        file.write_text('def half(light):\n    return light / 2\n')
+        with mock.patch.dict(os.environ, {'BENCH_SHELF': str(one)}):
+            quiet(bench.put, file, 'Everything a stop darker.')
+        shutil.copytree(one / 'half', two / 'half')
+        with mock.patch.dict(os.environ, {'BENCH_SHELF': str(two)}):
+            t, _ = quiet(bench.use, 'half')
+            with self.assertRaisesRegex(S.Refused, 'does not run'):
+                t(np.ones((4, 4, 3), np.float32))
+
+    def test_nobodys_own_shelf_is_everybodys(self):
+        with mock.patch.dict(os.environ, {'BENCH_SHELF': str(S.ROOT / 'shelf')}), mock.patch.object(
+                S, '_save', side_effect=AssertionError('a file of the repository would be written')):
+            with self.assertRaisesRegex(S.Refused, 'everybody'):
+                quiet(bench.put, {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative'}, 'Hairs behind a veil.', name='veil-off')
+
     def test_ones_own_tool_still_runs(self):
         shelf = self.root / 'own shelf'
         shelf.mkdir()
@@ -490,6 +577,94 @@ class Guards(unittest.TestCase):
             quiet(bench.develop, S_, out=out)
         self.assertEqual(out.read_bytes(), b'what its person saved meanwhile')
         self.assertEqual([p.name for p in self.mine.iterdir()], ['final.tiff'])
+
+    def test_a_recipe_that_came_meanwhile_is_not_written_over(self):
+        new, old = self.mine / 'moth.recipe.toml', self.mine / 'beetle.recipe.toml'
+        old.write_text('[engine]\narguments = ["--srgb"]\n', 'utf-8')
+        real = recipe.identity
+
+        def slow(stack):
+            new.write_bytes(b'what its person wrote meanwhile')
+            return real(stack)
+        with mock.patch.object(recipe, 'identity', slow), self.assertRaisesRegex(render.Refused, 'is there already'):
+            recipe.start_from(old, self.shots, new)
+        self.assertEqual(new.read_bytes(), b'what its person wrote meanwhile')
+        new.unlink()
+        recipe.start_from(old, self.shots, new)
+        self.assertEqual(recipe.arguments(new), ['--srgb'])
+        self.assertEqual(sorted(p.name for p in self.mine.iterdir()), [old.name, new.name])
+
+    def test_a_tool_that_came_meanwhile_is_not_written_over(self):
+        """Between the look for a free name and the first file of it, another program puts one of the same name."""
+        shelf, real, came = self.root / 'own shelf', S._signs, []
+        shelf.mkdir()
+
+        def slow():
+            real()
+            for folder in came:
+                folder.mkdir(parents=True)
+                (folder / 'half.py').write_text('def half(light):\n    return light / 8\n')
+                (folder / 'card.toml').write_text('answers = "Darker."\n')
+        file = self.mine / 'half.py'
+        file.write_text('def half(light):\n    return light / 2\n')
+        with mock.patch.dict(os.environ, {'BENCH_SHELF': str(shelf)}), mock.patch.object(S, '_signs', slow):
+            came[:] = [shelf / 'half']
+            t, _ = quiet(bench.put, file, 'Everything a stop darker.')
+            self.assertIn('/ 8', (shelf / 'half/half.py').read_text())
+            self.assertEqual(t.name, 'half-2')
+            came[:] = [shelf / 'mine/half-2']                   # and so with the copy that one may change
+            quiet(bench.use, 'half-2', mine=True)
+            self.assertEqual((shelf / 'mine/half-2/card.toml').read_text(), 'answers = "Darker."\n')
+
+    def test_no_use_is_lost(self):
+        shelf = self.root / 'own shelf'
+        shelf.mkdir()
+        many = [self.child('''
+            sys.stdout = open(os.devnull, "w")
+            t = bench.use("haze", quiet=True)
+            pathlib.Path(os.environ["BENCH_SHELF"], f"ready-{sys.argv[1]}").touch()
+            while len(list(pathlib.Path(os.environ["BENCH_SHELF"]).glob("ready-*"))) < 5:
+                pass
+            for k in range(8):
+                t.used(f"beetle {sys.argv[1]}-{k}", "tried")
+            ''', n, BENCH_SHELF=str(shelf), BENCH_AUTHOR=f'agent {n}') for n in range(5)]
+        for p in many:
+            _, wrong = p.communicate(timeout=300)
+            self.assertEqual(p.returncode, 0, wrong[-1500:])
+        rows = [r for f in (shelf / 'uses/haze').glob('*.toml') for r in S.read_card(f)['ran']]
+        self.assertEqual(len(rows), 40)
+        self.assertEqual(len(S.read_card(shelf / 'uses/subjects.toml')), 40)
+        self.assertEqual(list(shelf.rglob('*.part')), [])
+
+    def test_two_that_look_closer_at_one_hunt_keep_both(self):
+        """The number of a new file is taken with the file, and not looked for first."""
+        hunt, _ = quiet(bench.look, self.stack(), at='all')
+        real, theirs = LOOK._pages, hunt.folder / 'near-0001.png'
+
+        def slow(*a, **k):
+            theirs.write_bytes(b'what another agent looks at')
+            return real(*a, **k)
+        with mock.patch.object(LOOK, '_pages', slow):
+            mine, _ = quiet(hunt.enlarge, (20, 20))
+        self.assertEqual(theirs.read_bytes(), b'what another agent looks at')
+        self.assertEqual([p.name for p in mine.files], ['near-0002.png'])
+        got = []
+        threads = [threading.Thread(target=lambda: got.append(closed.free(lambda n: self.mine / f'score-{n}.json')[1])) for _ in range(16)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(sorted(got), list(range(1, 17)))
+
+    def test_changed_settings_of_the_made_photograph_stay(self):
+        folder, real = self.root / 'made with settings', small.made
+
+        def slow(of):                                       # another program was quicker, and its caller has changed the settings
+            (folder / 'master.strehl-edits.json').write_text('{"version": 1, "changed": true}')
+            return real(of)
+        with mock.patch.object(small, 'made', slow):
+            quiet(small.made_with_settings, folder, self.root / 'made')
+        self.assertIn('changed', (folder / 'master.strehl-edits.json').read_text())
 
     def test_half_a_file_never_has_the_name_of_a_whole_one(self):
         S_ = self.stack()
@@ -748,6 +923,44 @@ class Guards(unittest.TestCase):
             self.assertEqual(list(self.engine.glob('seen-*')), [])
             os.environ['BENCH_NEED_GB'] = '5'               # and whoever knows better says so
             quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
+
+    def test_a_wait_that_could_never_end_is_refused(self):
+        """With a lock folder a fill waits for memory. A PC that has not so much in all would wait for ever."""
+        small_pc = types.SimpleNamespace(total=16 * 2 ** 30, available=14 * 2 ** 30)
+        with contextlib.ExitStack() as all_:
+            for patch in (mock.patch.object(bench, 'HEAVY', 10), mock.patch.object(D.pace.psutil, 'virtual_memory', lambda: small_pc),
+                          mock.patch.dict(os.environ, BENCH_HOME=str(self.root / 'home')),
+                          mock.patch('time.sleep', side_effect=AssertionError('it waits'))):
+                all_.enter_context(patch)
+            with self.assertRaisesRegex(MemoryError, '27 GB.*16 GB in all.*BENCH_NEED_GB'):
+                quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
+            with self.assertRaisesRegex(MemoryError, '16 GB in all'), D.pace.held('an export'):
+                pass
+            with self.assertRaisesRegex(render.Refused, '16 GB in all'), render.held('a render'):
+                pass
+        self.assertEqual(list(self.engine.glob('seen-*')), [])
+
+    def test_who_waits_for_memory_is_told_how_to_ask_for_less(self):
+        out, naps = io.StringIO(), []
+
+        def nap(s):
+            naps.append(s)
+            if len(naps) > 3:
+                raise KeyboardInterrupt
+        for name, limit in (('SAY_S', -1), ('SHORT_S', -1)):    # the first line, and the line of who goes to the back
+            naps.clear()
+            with self.subTest(name), contextlib.redirect_stdout(out), mock.patch.object(bench, 'HEAVY', 10), mock.patch.object(
+                    D.pace, name, limit), mock.patch.object(D.pace, 'available', lambda: 14), mock.patch('time.sleep', nap):
+                with self.assertRaises(KeyboardInterrupt):
+                    bench.window(self.shots, at=(16, 16), size=16, turn=0)
+            self.assertRegex(out.getvalue(), '14 GB of memory are free, 27 are needed; BENCH_NEED_GB')
+            out.truncate(0)
+
+    def test_a_number_of_gb_that_is_none(self):
+        for said in ('0', '-5', 'nan', 'inf', '12,5', 'much'):
+            with self.subTest(said), mock.patch.dict(os.environ, BENCH_NEED_GB=said), self.assertRaisesRegex(ValueError, 'BENCH_NEED_GB'):
+                quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
+        self.assertEqual(list(self.engine.glob('seen-*')), [])
 
     def test_a_fill_waits_for_its_turn(self):
         locks = self.root / 'locks'

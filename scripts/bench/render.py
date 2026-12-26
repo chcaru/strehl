@@ -10,10 +10,12 @@ BENCH_HOME names this lane's own folder. It holds `stacks.json`, never committed
     {"stacks": {"<label>": {"path": "<capture folder>", "map": "<placement map>"}}, "closed": ["<not to be read now>"]}
 """
 import contextlib
+import functools
 import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import signal
 import subprocess
@@ -46,10 +48,11 @@ MACHINE = {
     'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2',
 }
 ARGUMENTS = ['--merge', 'pyramid', '--srgb']
-# Options of `strehl stack` that write a file. A recipe is a text that anybody may hand on: it names none.
-WRITES = ('-o', '--out', '--linear-master', '--sensor-master', '--window-store', '--keep-window', '--region-only-master',
-          '--region-only-photo')
+# A recipe is a text that anybody may hand on: its arguments name no place to write. Which options of `strehl stack` take a
+# path is read where the engine defines them. Of those, these are only read; any other is taken for one that writes.
+READS = ('--recipe', '--region-recipe', '--reuse-ca-from')
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
+OPTIONS = REGISTER.with_name('lib.rs')
 
 
 class Refused(Exception):
@@ -67,7 +70,7 @@ def lane():
 
 
 def locks():
-    return pathlib.Path(os.environ.get('BENCH_LOCKS') or 'C:/strehl-scratch/impl/locks')
+    return _open(closed.folder, os.environ.get('BENCH_LOCKS') or 'C:/strehl-scratch/impl/locks')
 
 
 def settings():
@@ -113,6 +116,48 @@ def _open(ask, *given):
 def refuse_place(path):
     """Refuse a path inside a capture folder, the owner's library or the installed program's own folders: see closed.py."""
     return _open(closed.refuse, path)
+
+
+@functools.lru_cache(1)
+def options():
+    """{an option of `strehl stack`, long or short: its type}, from the engine's source; {} where that is not there."""
+    try:
+        stack = re.search(r'^    Stack \{\n(.*?)^    \}', OPTIONS.read_text('utf-8'), re.M | re.S)
+    except OSError:
+        return {}
+    out, at, text = {}, 0, re.sub(r'^\s*//.*\n', '', stack[1] if stack else '', flags=re.M)
+    for field in re.finditer(r'^ {8}(\w+): (.+),$', text, re.M):
+        about, at = text[at:field.start()], field.end()
+        long = re.search(r'\blong(?: = "([\w-]+)")?(?=\s*[,)])', about)
+        short = re.search(r"\bshort(?: = '(.)')?(?=\s*[,)])", about)
+        names = ['--' + n for n in re.findall(r'\balias = "([\w-]+)"', about)]
+        names += ['--' + (long[1] or field[1].replace('_', '-'))] if long else []
+        names += ['-' + (short[1] or field[1][0])] if short else []
+        out |= dict.fromkeys(names, field[2])
+    return out
+
+
+def refuse_arguments(words, recipe):
+    """Refuse a recipe whose arguments name a place to write, or an option of which nobody here can tell whether it does."""
+    for word in map(str, words):
+        if word[:2] == '--':
+            names = [word.split('=')[0]]
+        elif re.match('-[A-Za-z]', word):           # -ox.tiff; and of several in one word, only the last takes a value
+            names = []
+            for letter in word[1:]:
+                names.append('-' + letter)
+                if options().get(names[-1]) != 'bool':
+                    break
+        else:
+            continue
+        for name in names:
+            kind = options().get(name)
+            if kind is None:
+                raise Refused('%s asks for %s, and no such option of `strehl stack` stands in %s. So nobody can tell whether it writes a '
+                              'file. Take it out of [engine] arguments, or run from a checkout that knows it.' % (recipe, name, OPTIONS))
+            if re.search('Path|OsStr', kind) and name not in READS:
+                raise Refused('%s names a place to write, %s. A recipe says what is made; where it goes, this driver says. '
+                              'Take it out of [engine] arguments.' % (recipe, word))
 
 
 def refuse_closed(stack):
@@ -187,6 +232,10 @@ def held(what, need=START_GB):
     if me in pace._mine:
         yield
         return
+    try:
+        pace.never(what, need)
+    except MemoryError as why:
+        raise Refused(str(why)) from None
     queue, lock = locks() / 'queue', locks() / 'gpu.lock'
     ticket, short, said, got = None, None, False, None
     _guard()
@@ -407,10 +456,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             asked = tomllib.loads(asked_by.decode('utf-8-sig')).get('engine', {}).get('arguments', [])
         except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, AttributeError) as e:
             raise Refused('%s cannot be read as a recipe: %s' % (recipe, e)) from None
-        for word in asked if isinstance(asked, list) else ():
-            if str(word).split('=')[0] in WRITES or str(word).startswith('-o'):
-                raise Refused('%s names a place to write, %s. A recipe says what is made; where it goes, this driver says. '
-                              'Take it out of [engine] arguments.' % (recipe, word))
+        refuse_arguments(asked if isinstance(asked, list) else (), recipe)
         settled = [machine]
     else:
         found = marks(switches or {})

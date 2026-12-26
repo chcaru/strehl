@@ -50,7 +50,7 @@ def read(path, otherwise=None):
 def write(path, what):
     """Whole or not at all: a file that is half there is worse than none."""
     path = pathlib.Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    closed.folder(path.parent).mkdir(parents=True, exist_ok=True)
     part = path.with_name(f'{path.name}.{os.getpid()}-{threading.get_ident()}.part')
     try:
         part.write_text(json.dumps(what, indent=1, ensure_ascii=False), 'utf-8')
@@ -75,7 +75,7 @@ def folder_of(name):
         if other.name != name and other.name.casefold() == name.casefold():
             raise ValueError(f'{name!r} and {other.name!r} differ in capitals alone, and Windows has the same folder for both. '
                              'Give one of them another name')
-    return root / name
+    return closed.folder(root / name)                   # a folder of the store may be a link to anywhere
 
 
 def digest(*what):
@@ -179,7 +179,9 @@ def stack(name, *, author=None, master=None):
         what each is. A place is x, y in the upright, full-size master; an array is a[y, x]. It prints the names of
         the pictures that were kept, and how many offers are open.
     Costs: reading some small files. 'made' is drawn at its first call.
-    Cannot: open a capture that was never merged: window(folder, at=(x, y)) opens a place of one. It knows no history
+    Cannot: tell you that another agent set S.frame, S.turn, S.scale or S.master anew: they carry no name, the last one
+        counts for everybody, and no call brings the one before it back. renders(S) says which master it is.
+        Open a capture that was never merged: window(folder, at=(x, y)) opens a place of one. It knows no history
         of steps, only the pictures, masks, hunts and offers that were kept here.
     Near: renders, look, stacks
     """

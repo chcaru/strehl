@@ -145,12 +145,14 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         take more. The same call finds it again at once. A new build of the program, or any other switch,
         even one the engine does not know, is a new render and a new folder. If its files
         changed on disk it is refused, and the next call fills it again.
-        A fill looks at the disk and at the memory first. For shots of 1 GB or more it asks for 27 GB of free memory, for less 2; the
-        number in BENCH_NEED_GB takes the place of that. Where BENCH_LOCKS names the lock folder of this PC, it waits for
-        its turn on the card and for the memory. Without that name there is no turn to wait for: it looks once, and refuses
-        where the memory is too short. A fill that has begun is not ended when memory runs short. Inside your own
-        `with render.held('what'):` it goes on at once. If you hold the lock by hand, take BENCH_LOCKS away for
-        the call, or it waits for you for ever. A window that is kept needs none of this.
+        A fill looks at the disk and at the memory first. For shots of 1 GB or more it asks for 27 GB of free memory, for
+        less 2; the number in BENCH_NEED_GB takes the place of that. 27 is what every heavy job of the bench asks for; that
+        it is always enough for the 32 of a large stack nobody has measured. A PC with less memory in all is refused at once.
+        Where BENCH_LOCKS names the lock folder of this PC, it waits for its turn on the card and for the memory. Without
+        that name there is no turn to wait for: it looks once, and refuses where the memory is too short. A fill that has
+        begun is not ended when memory runs short. Inside your own `with render.held('what'):` it goes on at once. If you
+        hold the lock by hand, take BENCH_LOCKS away for the call, or it waits for you for ever. A window that is kept needs
+        none of this.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
         does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
@@ -184,7 +186,7 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         return w
     need = _memory(sum(f[1] for f in files))
     _pace.look_first(need)
-    with _pace.held(f'a window at {x}, {y}', need):         # its first fold, which measures it, comes in the same turn
+    with _pace.held(f'a window at {x}, {y}', need, 'BENCH_NEED_GB'):    # its first fold, which measures it, comes in the same turn
         return kept_one() or _fill(stack, program, store, place, turn, map, switches, files, size, note)
 
 
@@ -194,7 +196,15 @@ HEAVY = 1e9         # bytes of shots. A stack of less is a small one, as the mad
 def _memory(shots):
     # GB of free memory that a fill wants to begin: what BENCH_NEED_GB says, or what every job on the card asks for
     said = os.environ.get('BENCH_NEED_GB')
-    return float(said) if said else _pace.START_GB if shots > HEAVY else 2.0
+    if not said:
+        return _pace.START_GB if shots > HEAVY else 2.0
+    try:
+        need = float(said)
+    except ValueError:
+        need = 0
+    if not 0 < need < float('inf'):
+        raise ValueError(f'BENCH_NEED_GB is {said!r}, and that is no number of GB: 20 or 12.5 is one. Nothing was started')
+    return need
 
 
 def _fill(stack, program, store, place, turn, map, switches, files, size, note):

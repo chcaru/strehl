@@ -68,6 +68,9 @@ IN_WORDS = [
     ('an address', r"""(?i)\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|edu|gov|info|io|app|dev|eu|uk|us|de|fr|ch|at|it|es|nl)\b(?:/\S*)?"""),
     ('an address', r"""(?i)\b[a-z][a-z\d+.-]{1,9}://\S+|\b[\w-]{2,}\.[a-z]{2,6}/\w\S*|\b\d{1,3}(?:\.\d{1,3}){3}\b"""),
     ('a path', r"""(?<![:\w/])//[\w.-]+/[\w$.-]\S*|%\w+%[\\/]\S*|\$(?:\w+|\{\w+\}|env:\w+)[\\/]\S*"""),
+    ('a path', r"""\b[A-Za-z]\s*:\s*\\\S*|[\w.~$-]+\\[\w.$-]+\S*|(?<![\w/])~(?:[A-Za-z][\w-]*)?/\w\S*"""),
+    ('a path', r"""(?<![\w:/.<])/(?:etc|home|root|Users|mnt|media|var|tmp|opt|srv|Volumes)/\S*"""),
+    ("a machine's own number", r"""(?i)(?<![\w:-])[\da-f]{2}(?:[:-][\da-f]{2}){5}(?![\w:-])"""),
     ('a telephone number', r"""\+\d[\d\s().-]{7,}\d"""),
 ]
 

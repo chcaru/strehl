@@ -68,9 +68,10 @@ def captured(path):
 
 
 def folder(path):
-    """A folder of the caller's own, refused as `refuse` does. Judged once in each process: the store is asked for at every turn."""
+    """A folder of the caller's own, refused as `refuse` does. Judged once in each process for each place that it leads to: the
+    store is asked for at every turn, and may have become a link meanwhile."""
     path = pathlib.Path(path)
-    at = os.path.abspath(path)
+    at = os.path.realpath(path)
     if at not in _fine:
         refuse(path)
         _fine.add(at)
@@ -113,7 +114,7 @@ def switches(given):
                          'plays a part')
         about = _register().get(name)               # one that it does not know is taken for a file where it looks like one
         if (about.get('form') == 'path' and about.get('stage') == 'machine' and name not in READ_ONLY if about else
-                re.search(r'[\\/]', value)):
+                re.search(r'[\\/]', value) or os.path.isfile(value)):
             at = refuse(value)
             if at.is_file() or at.is_dir() and any(at.iterdir()):
                 raise Closed(f'{name}: {value} is there already, and the engine would write over it. Name a new one')
@@ -136,6 +137,7 @@ def keep(file, write):
     file = pathlib.Path(file)
     if file.is_file():
         return
+    folder(file.parent)
     part = file.with_name(f'{file.name}.{os.getpid()}-{threading.get_ident()}.part')
     try:
         with open(part, 'wb') as f:
@@ -144,6 +146,16 @@ def keep(file, write):
             named(part, file)
     finally:
         part.unlink(missing_ok=True)
+
+
+def free(name, n=1):
+    """The first of the files name(n), name(n + 1), ... that nobody has, made empty at once: two callers never get the same."""
+    while True:
+        try:
+            open(name(n), 'xb').close()
+            return pathlib.Path(name(n)), n
+        except FileExistsError:
+            n += 1
 
 
 @contextlib.contextmanager
@@ -187,7 +199,8 @@ def named(file, name):
 def alone(file, seconds=60):
     """One writer at a time, of all programs and threads: what is read inside is still true when it is written. The lock is a file
     beside `file` that stays; it falls with the program that holds it. Never one inside another of the same file."""
-    with open(pathlib.Path(file).with_name(pathlib.Path(file).name + '.lock'), 'a+b') as f:
+    file = pathlib.Path(file)
+    with open(folder(file.parent) / (file.name + '.lock'), 'a+b') as f:
         until = time.monotonic() + seconds
         while not _locked(f, True):
             if time.monotonic() > until:

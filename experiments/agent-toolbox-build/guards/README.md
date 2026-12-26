@@ -5,7 +5,8 @@ of them by accident: as a caller who is careless, in a hurry, or wrong. Everythi
 made for it: shots of a few bytes, small drawn masters, a library of one file, a made-up engine of a few
 lines. No capture of anybody, no settings and no kept window of another lane was touched.
 
-All checks here are author-run. Nobody else has read the mends yet.
+All checks here are author-run. Another agent read the first two rounds and attacked them anew: what
+it found is the third table below.
 
 ## What came out
 
@@ -22,7 +23,8 @@ All checks here are author-run. Nobody else has read the mends yet.
 MEASURED, first round: of 30 tests in `scripts/test-bench-guards.py`, 26 failed on the bench as it
 was (`2b4da9a51`). The four that passed before are the rows "held", and two that check that a mend
 breaks nothing. Second round, after main had brought `compose`, `layer` and the history's pages
-(`e9fb5bd77`): 11 more tests, and 10 of them failed on the two merged as they were. All 41 pass now.
+(`e9fb5bd77`): 11 more tests, and 10 of them failed on the two merged as they were. Third round: 14
+more tests and two that were made harder; all 16 failed on `f66d8c7e1`. All 55 pass now.
 
 ```
 python scripts/test-bench-guards.py
@@ -107,6 +109,26 @@ The second round, on `compose`, `layer`, and what the first had left open:
 | 24 | `window` took no turn on the card and looked at no memory | It waits for both where `BENCH_LOCKS` names a lock folder. Without one it looks once at the memory, and refuses | `a_fill_waits_for_its_turn`, `a_fill_looks_at_the_memory_first` |
 | 25 | `shelf.py --read` took any name for the reader, also "agent", and the author's own in capitals | Names of nobody are refused, and the author's own in any spelling | `a_reader_is_somebody` |
 
+The third round, after another agent had read all of it. Numbers 26 to 38 are its findings; in 28 and
+30 its finding was one place, and this lane then searched `scripts/bench` and `shelf` for the same
+pattern, a look for a name and a plain write later:
+
+| | The hole | The mend | Test |
+| --- | --- | --- | --- |
+| 26 | The list for hole 17 was typed by hand and lacked `--index-map`, `--n-eff-map` and `--confidence-map` | No list any more. The options are read where the engine defines them, in `crates/strehl-cli/src/lib.rs`. One that takes a path is refused, but for three that are only read; so is one that is not found there. A test fails when an option that takes words is added, until somebody has looked whether it names a file | `a_recipe_names_no_place_to_write`, `every_option_of_the_engine_that_writes_is_known` |
+| 27 | With `BENCH_LOCKS`, a PC with less memory in all than was asked for waited for ever, and the line of who waits named no way out | Refused at once, in `window`, `look`, `develop` and `render.py`. The line of a waiting fill names `BENCH_NEED_GB`, and it comes too when the memory runs short later | `a_wait_that_could_never_end_is_refused`, `who_waits_for_memory_is_told_how_to_ask_for_less` |
+| 28 | `recipe.start_from` wrote over a recipe that came after its look | It gets its name in one stroke. The same for the copy of `use(mine=True)`, the settings of `made with settings`, and the enlarged views, scores and sheets of a hunt | `a_recipe_that_came_meanwhile_is_not_written_over`, `changed_settings_of_the_made_photograph_stay`, `two_that_look_closer_at_one_hunt_keep_both` |
+| 29 | `put` looked for a free name and made the folder later: of two programs one wrote over the other's tool | The folder is made at once, and the next number is taken where it is there | `a_tool_that_came_meanwhile_is_not_written_over` |
+| 30 | Uses were lost: five programs wrote 40 and 13 were kept. So were names in `names.txt`, the marks of subjects, rows of `read.txt` and the notes of examples that ran | One writes at a time. No reader meets half a file | `no_use_is_lost` |
+| 31 | A store was judged once, at its top. One that later became a link into a capture, or whose `photographs` is such a link, let notes in | A folder is known by where it leads, and every note, array and lock asks for its own folder | `a_store_that_becomes_a_link_later` |
+| 32 | `BENCH_LOCKS` could name a capture, and tickets went there | It is judged as a store is | `no_ticket_goes_into_a_capture` |
+| 33 | `made-here` told the PC and not the shelf: a folder copied from another agent's shelf on the same PC ran | The mark holds the folder's whole path | `a_tool_copied_from_another_shelf_of_this_pc_does_not_run` |
+| 34 | `BENCH_NEED_GB` took 0, -5 and `nan`, and refused `12,5` in words that named no setting | A number above 0, or a refusal that names it | `a_number_of_gb_that_is_none` |
+| 35 | A switch that nobody knows could name a file beside the caller, without a stroke in the name | Refused where such a file is there | `a_switch_that_nobody_knows_names_a_file_that_is_there` |
+| 36 | Six kinds of path and machine number passed on a page | Refused | `what_words_tell_whatever_they_are_written_in` |
+| 37 | `BENCH_SHELF` could name the shelf of the repository, and `put` wrote there | Refused | `nobodys_own_shelf_is_everybodys` |
+| 38 | The page of `stack` did not say that the cut, the turn, the scale and the master have no owner | It says so. Nothing else changed | none |
+
 `two_at_one_page_lose_nothing` passed before too: six programs on one page kept all their panes and
 hands.
 
@@ -127,18 +149,23 @@ is what they are for, and the desktop shows it as a step that can be taken back.
 - Without a lock folder a fill of 1 GB of shots or more is refused under 27 GB of free memory.
   `BENCH_NEED_GB` names another figure.
 - An answer reaches the history only for settings in `BENCH_STORE`.
+- **A shelf that is moved or copied stops running**, for its marks tell where it lay. Put each file
+  again.
+- A recipe is refused if its `arguments` hold an option that this checkout's engine does not define.
+  So `render.py` needs `crates/strehl-cli/src/lib.rs` in a sparse checkout, as it needs the register.
 - The made stack is written anew once, for its folder is named by a hash of `made.py`, and that file
   changed. Windows of the old one stay where they are.
-- Beside `state.json` and `choice.json` lies an empty `.lock` file. It holds nothing and may be
-  deleted.
+- Beside `state.json`, `choice.json` and the lists of one's own shelf lies an empty `.lock` file. It
+  holds nothing and may be deleted.
 - A program ended by force during an export leaves a folder `.part-...` beside the place.
 
 ## What is still open
 
 - **ARGUED, not tried.** That the engine writes to the file which a switch of hole 2 names was read
-  in its source; the test shows that it was started with that name. The network road to the same
-  folder (`\\localhost\c$\...`) is met in the code and has no test: it needs a share. That the real
-  library is refused was tested by its name in the list, never by a write.
+  in its source; the test shows that it was started with that name. That the real library is refused
+  was tested by its name in the list, never by a write. The network road to a capture
+  (`\\localhost\g$\...`), a drive made by `subst` and a trailing dot or blank were tried by the agent
+  who read this, and refused; no test here holds them, for they need a share.
 - **Guard 5 has a gap.** Whoever puts a stranger's file has it run at once, for `put` runs what it
   takes; its page says so. Nothing can tell whether he read it. Nor does the code of a tool that
   runs meet any wall: it may do what its caller may.
@@ -146,7 +173,10 @@ is what they are for, and the desktop shows it as a step that can be taken back.
   `fold` and `finish` take no turn by themselves; their pages say so. That a stack of under 1 GB
   needs no more than 2 GB is ARGUED from the made stack.
 - **Guard 2.** A name of a person or a place in plain words is known only from `private.txt`. A day
-  such as "24.12.26", or one with "24th", still passes: another lane has the days.
+  such as "24.12.26", "24 December" or one with "24th" still passes: another lane has the days. So
+  does a telephone number without `+`, and an address with "at" and "dot" written out.
+- **Two programs that run examples at once** (`python scripts/bench run`) share one folder for the
+  shelf of the examples, and one may take it from the other. No shelf of a person is touched.
 - **Guard 4 and 5.** Nobody can prove that a reader read. `--read` refuses names that name nobody;
   the rest is the review of the commit.
 - **A second agent that runs `compose` under a page's name takes over the code's part of that

@@ -24,10 +24,12 @@ import pathlib
 import platform
 import re
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import tempfile
 import textwrap
+import threading
 import tomllib
 import types
 import unicodedata
@@ -173,12 +175,18 @@ def faults(card):
 # --- cards ------------------------------------------------------------------------------------------------------------
 
 def _text(file):
-    return pathlib.Path(file).read_text('utf-8').replace('\r\n', '\n')
+    return _closed.patiently(lambda: pathlib.Path(file).read_text('utf-8')).replace('\r\n', '\n')
 
 
 def _save(file, text):
-    file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(text, 'utf-8', newline='\n')
+    """Whole or not at all. Who adds to a file reads it and calls this inside one `_closed.alone`."""
+    _closed.folder(file.parent).mkdir(parents=True, exist_ok=True)
+    part = file.with_name(f'{file.name}.{os.getpid()}-{threading.get_ident()}.part')
+    try:
+        part.write_text(text, 'utf-8', newline='\n')
+        _closed.patiently(lambda: part.replace(file))
+    finally:
+        part.unlink(missing_ok=True)
 
 
 def _print_of(text):
@@ -251,8 +259,10 @@ def sign(name, who):
     if plain(who) == plain(e.author):
         raise Refused(f'{who} wrote it. Somebody else reads it')
     file, row = ROOT / 'shelf/read.txt', f'{name} | {_print_of(_text(e.file))} | {who}'
-    rows = [r for r in (_text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
-    _save(file, '\n'.join([*rows, row]) + '\n')
+    lock = pathlib.Path(tempfile.gettempdir()) / f'read-{_print_of(str(file))}'      # not in the repository
+    with _closed.alone(lock):
+        rows = [r for r in (_text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
+        _save(file, '\n'.join([*rows, row]) + '\n')
     return row
 
 
@@ -275,8 +285,9 @@ def _here():
 
 
 def _made_here(folder):
-    """What stands in the file made-here of a folder that `put` or `use` wrote on this PC: made of the PC and the folder's name."""
-    return hashlib.sha256(f'{_here()}|{folder.name.casefold()}'.encode()).hexdigest()[:32] + '\n'
+    """What stands in the file made-here of a folder that `put` or `use` wrote: made of the PC and of where the folder lies. One that
+    is copied from another shelf of this PC has the wrong one."""
+    return hashlib.sha256(f'{_here()}|{os.path.realpath(folder).casefold()}'.encode()).hexdigest()[:32] + '\n'
 
 
 class Entry:
@@ -467,6 +478,9 @@ def switches():
 def _own(must=False):
     named = os.environ.get('BENCH_SHELF')
     if named and pathlib.Path(named).is_dir():
+        if pathlib.Path(os.path.realpath(named)).is_relative_to(os.path.realpath(ROOT / 'shelf')):
+            raise Refused('BENCH_SHELF names the shelf of the repository, which is everybody\'s: a tool gets there with a commit that '
+                          'somebody has read. Name a folder of your own')
         return _closed.folder(named)
     if must or named:
         raise Refused('a shelf of your own is a folder that exists, named by BENCH_SHELF'
@@ -827,8 +841,8 @@ def use(name, mine=False, quiet=False):
     Changes: nothing of a photograph: the tool acts when you call it. With mine=True it keeps a copy on your own shelf, which
         is never written over; delete its folder to begin again. That shelf is a folder that exists, named by BENCH_SHELF:
         without one, mine=True is refused. It never asks.
-        On your own shelf a tool runs if put or use laid it there on this PC. One that came as a folder can be read, and
-        runs once you have put its file yourself.
+        On your own shelf a tool runs if put or use laid it where it lies. One that came as a folder can be read, and
+        runs once you have put its file yourself; so does each one of a shelf that was moved or copied.
     Group: Share
     Asked as: load, take, try a tool, copy, change a tool, modify, fork, adapt, apply a preset, open a tool
     Arguments:
@@ -865,11 +879,18 @@ def use(name, mine=False, quiet=False):
         if not folder.is_dir():
             _signs()
             card = {k: v for k, v in e.card.items() if k not in ('ran', 'state', 'cost', 'from')}
-            _save(folder / e.file.name, _text(e.file))
-            _save(folder / 'card.toml', card_text(card | {'from': {
-                'tool': name, 'main': e.card.get('from', {}).get('main', ''), 'hash': _print_of(_text(e.file)),
-                'author': _author()}}))
-            _save(folder / MADE_HERE, _made_here(folder))
+            folder.parent.mkdir(exist_ok=True)
+            room = pathlib.Path(tempfile.mkdtemp(prefix='.part-', dir=folder.parent))
+            try:
+                _save(room / e.file.name, _text(e.file))
+                _save(room / 'card.toml', card_text(card | {'from': {
+                    'tool': name, 'main': e.card.get('from', {}).get('main', ''), 'hash': _print_of(_text(e.file)),
+                    'author': _author()}}))
+                _save(room / MADE_HERE, _made_here(folder))
+                with contextlib.suppress(OSError):          # one that came meanwhile may be changed already: it stays
+                    os.rename(room, folder)
+            finally:
+                shutil.rmtree(room, ignore_errors=True)
         t = Tool(Entry(name, e.kind, folder, read_card(folder / 'card.toml'), True), copy=True)
         if not quiet:
             print(f"{name}, a copy of your own{', changed' if t.changed else ''}: {t.file}\nChange that file, call "
@@ -895,7 +916,7 @@ def use(name, mine=False, quiet=False):
 def _unread(e):
     if e.own:
         why = f'it is by {e.author}, and that is no name of yours' if e.author not in _me() else \
-            'neither put nor use laid it on this shelf, on this PC'
+            'neither put nor use laid it where it lies now'
         return f"{why}. Read all of it: use('{e.name}').text. Then put(file, 'what it is good for') makes it yours, and it runs"
     return f"nobody has read this text of it, by {e.author}. Read it: use('{e.name}').text. Who has read all of it signs shelf/read.txt"
 
@@ -1156,17 +1177,21 @@ def put(what, sentence, name=None, of=None):
         raise Refused(f'{base!r} cannot name a folder of the shelf{why}. Give another name=')
     if _loose.private(name or called) or _loose.private(base):
         said.append(f"the folder is called {base}, and that holds a private name. Delete it and put again with another name=")
-    new, n = base, 1
-    while new in everything or (root / new).exists():
-        n += 1
-        new = f'{base}-{n}'
-    folder = root / new
     card['from'] = {'tool': of or began, 'main': main, 'author': _author()}
     rows = _own_rows(what.name, what.hash) if isinstance(what, Tool) else []
     if rows:
         card['ran'] = rows
         card['from']['first'] = rows[0].get('subject', '')
     _signs()
+    new, n = base, 1
+    while True:                                             # the folder is made at once: another program may take the same name
+        folder = root / new
+        if new not in everything:
+            with contextlib.suppress(FileExistsError):
+                folder.mkdir()
+                break
+        n += 1
+        new = f'{base}-{n}'
     _save(folder / (new + FORMS[form]), text)
     _save(folder / 'card.toml', card_text(card))
     _save(folder / MADE_HERE, _made_here(folder))
@@ -1226,9 +1251,10 @@ def _author():
 def _signs():
     """Writes down under which names this person signs, so that a tool of his runs under another of them."""
     file = _own(must=True) / 'names.txt'
-    known = _text(file).splitlines() if file.is_file() else []
-    if _author() not in known:
-        _save(file, '\n'.join([*known, _author()]) + '\n')
+    with _closed.alone(file):
+        known = _text(file).splitlines() if file.is_file() else []
+        if _author() not in known:
+            _save(file, '\n'.join([*known, _author()]) + '\n')
 
 
 def _sentence(words):
@@ -1238,11 +1264,13 @@ def _sentence(words):
 def _mark(root, subject, which):
     """The random number of one subject. Which animal it stands for is written on this shelf and nowhere else."""
     file = root / 'uses' / 'subjects.toml'
-    known = read_card(file) if file.is_file() else {}
+    file.parent.mkdir(exist_ok=True)
     key = re.sub(r'\W+', '-', f'{subject} {which}'.strip().lower())
-    if key not in known:
-        known[key] = secrets.token_hex(2)
-        _save(file, card_text(known))
+    with _closed.alone(file):
+        known = read_card(file) if file.is_file() else {}
+        if key not in known:
+            known[key] = secrets.token_hex(2)
+            _save(file, card_text(known))
     return known[key]
 
 
@@ -1254,8 +1282,10 @@ def _own_rows(name, text=None):
 
 def add_row(file, row):
     """One more use in a file of uses, or on a card."""
-    had = read_card(file) if file.is_file() else {}
-    _save(file, card_text(had | {'ran': [*had.get('ran', []), row]}))
+    _closed.folder(file.parent).mkdir(parents=True, exist_ok=True)
+    with _closed.alone(file):                               # another program may add one at the same moment
+        had = read_card(file) if file.is_file() else {}
+        _save(file, card_text(had | {'ran': [*had.get('ran', []), row]}))
     return row
 
 
@@ -1496,7 +1526,7 @@ def _sheet(arrays):
     root = _own() or pathlib.Path(tempfile.mkdtemp(prefix='shelf-'))
     (root / 'tries').mkdir(exist_ok=True)
     file = root / 'tries' / f'{hashlib.sha256(out.tobytes()).hexdigest()[:12]}.png'
-    out.save(file)
+    _closed.keep(file, lambda f: out.save(f, 'PNG'))
     return str(file)
 
 

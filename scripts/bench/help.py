@@ -534,11 +534,12 @@ def run_example(name):
         os.environ.pop('BENCH_SHELF')
         if own is not None:
             os.environ['BENCH_SHELF'] = own
-    runs = _runs()
-    before = _ran(name) or {}
-    runs[name] = {'key': _key(name), 'first': before.get('first', None if found else round(spent, 1)), 'last': round(spent, 1),
-                  'picture': _draw(gave, name)}
-    (_home() / 'help-runs.json').write_text(json.dumps(runs, indent=1), encoding='utf-8')
+    before, picture = _ran(name) or {}, _draw(gave, name)
+    run = {'key': _key(name), 'first': before.get('first', None if found else round(spent, 1)), 'last': round(spent, 1), 'picture': picture}
+    from .closed import alone
+    from .photograph import write
+    with alone(_home() / 'help-runs.json'):                     # another program may have run an example meanwhile
+        write(_home() / 'help-runs.json', _runs() | {name: run})
     return gave
 
 
