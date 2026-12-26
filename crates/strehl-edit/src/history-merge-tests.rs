@@ -26,11 +26,17 @@ fn record_of(picture: &Path, more: &str) {
 /// A history on the first of two masters, and the second put in its place by an
 /// agent's render, with its record. The first is kept as `the-first.tiff`.
 fn merged_by_an_agent(photo: &Photo) -> History {
+    merged_with(photo, || {})
+}
+
+/// The same, with what else the render leaves.
+fn merged_with(photo: &Photo, more: impl Fn()) -> History {
     put(&here(photo), 1);
     let mut history = photo.begin(&worked_on());
     made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
     put(&file(photo, "the-first.tiff"), 1);
     put(&here(photo), 2);
+    more();
     record_of(&here(photo), "");
     let mut again = photo.open();
     again.merged_again(&agent(), &say("")).unwrap();
@@ -155,8 +161,7 @@ fn a_merge_beside_a_linear_master_goes_back_to_the_linear_one() {
 
     // Before there was a linear master the photograph itself was developed.
     let photo = Photo::new();
-    let mut history = merged_by_an_agent(&photo);
-    linear(&photo, "master.tiff", 2);
+    let mut history = merged_with(&photo, || linear(&photo, "master.tiff", 2));
     history.undo(&me(), &number(history.last())).unwrap();
     assert_eq!(history.master(), Master::At(file(&photo, "the-first.tiff")));
 
@@ -273,4 +278,37 @@ fn a_photograph_merged_again_and_again_knows_its_masters() {
     std::fs::remove_file(file("the-second.tif")).unwrap();
     assert!(matches!(history.master(), Master::Gone(_)));
     assert_eq!(history.settings(0).unwrap(), settings);
+}
+
+/// The third review's N9: the photograph is as it was, and `master.tiff`, which is what
+/// a window develops, is another one, or a new one, or gone.
+#[test]
+fn another_linear_master_stops_the_history_until_a_person_says_so() {
+    let photo = Photo::new();
+    let mut history = merged_with(&photo, || linear(&photo, "master.tiff", 1));
+    assert!(photo.open().read_only().is_none() && photo.open().noticed().is_empty());
+    linear(&photo, "master.tiff", 2);
+    let read = photo.open();
+    assert!(read.is_for_another_file());
+    assert!(read.read_only().unwrap().contains("master.tiff"));
+    let text = photo.text();
+    for by in [me(), agent()] {
+        let step = history.step(&by, &worked_on(), &say(""));
+        assert!(step.unwrap_err().to_string().contains("master.tiff"));
+    }
+    // The record beside the photograph is for the photograph, and says nothing of this.
+    let why = photo.open().merged_again(&agent(), &say("")).unwrap_err();
+    assert!(why.to_string().contains("only a person"), "{why}");
+    assert_eq!(photo.text(), text, "and nothing is written");
+    photo.open().merged_again(&me(), &say("")).unwrap();
+    let mut history = photo.open();
+    assert!(history.read_only().is_none());
+    assert_eq!(history.settings(0).unwrap().global.tint, 5.0);
+    let why = history.merged_again(&me(), &say("")).unwrap_err();
+    assert!(why.to_string().contains("already"), "{why}");
+    // Gone: the photograph itself is developed then. That is said, and work goes on.
+    std::fs::remove_file(file(&photo, "master.tiff")).unwrap();
+    let history = photo.open();
+    assert!(history.read_only().is_none());
+    assert!(history.noticed().join("").contains("master.tiff"));
 }

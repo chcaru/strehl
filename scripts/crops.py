@@ -59,6 +59,8 @@ import numpy as np
 import scipy.ndimage as ndi
 import tifffile
 
+import layered
+
 CROP = 512      # 1:1 pixels. Never resampled.
 GRID = 256      # siting grid; independent of CROP so sites can be dense
 SIGMA_COARSE = 8.0
@@ -68,6 +70,7 @@ LIT_PCT = 20.0  # matches accept.py's lit-population definition
 def read_u16_rgb(p: Path) -> np.ndarray:
     """16-bit RGB TIFF, or refuse. PIL.Image.open silently downconverts these
     to 8 bits and has corrupted results in this project before."""
+    layered.refuse(p)
     a = tifffile.imread(p)
     assert a.dtype == np.uint16, f"{p.name}: dtype {a.dtype}, expected uint16"
     assert a.ndim == 3 and a.shape[2] == 3, f"{p.name}: shape {a.shape}, expected HxWx3"

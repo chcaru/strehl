@@ -98,6 +98,31 @@ impl Whose {
         })
     }
 
+    /// A linear master lies here that this history was not written for: a window would
+    /// develop its light under steps that were made on another. In words; and what is
+    /// said where it is only gone.
+    fn another_linear(&self, edits: &Path) -> Option<Result<String, String>> {
+        let (then, now) = (self.linear.as_ref()?, Self::linear_beside(edits));
+        if *then == now {
+            return None;
+        }
+        let name = &self.name;
+        Some(match (then.bytes, now.bytes) {
+            (_, 0) => Err(format!(
+                "master.tiff, the linear master of {name}, is not beside it any more, so what is \
+                 developed is {name} itself"
+            )),
+            (0, _) => Ok(format!(
+                "A linear master, master.tiff, lies beside {name} now, and none did when this history \
+                 was written. It would be developed in the place of {name}"
+            )),
+            _ => Ok(format!(
+                "master.tiff beside {name} is not the linear master that this history was written for: \
+                 a render or another program has written it anew, and {name} is the old one"
+            )),
+        })
+    }
+
     /// Would a window that opens the photograph now develop the picture that it
     /// developed then? As far as that was asked.
     pub(super) fn has_its_linear(&self, edits: &Path) -> bool {
@@ -554,7 +579,16 @@ impl History {
             return;
         };
         match whose.is_beside(&self.edits) {
-            Some(true) => {}
+            Some(true) => match whose.another_linear(&self.edits) {
+                Some(Ok(why)) => {
+                    self.stranger = Some(format!(
+                        "{why}. Nothing is added to it and nothing is offered from it until a person \
+                         says that it is the same photograph, merged again"
+                    ));
+                }
+                Some(Err(gone)) => self.noticed.push(gone),
+                None => {}
+            },
             Some(false) => {
                 self.stranger = Some(format!(
                     "{}. Nothing is added to it and nothing is offered from it until somebody \

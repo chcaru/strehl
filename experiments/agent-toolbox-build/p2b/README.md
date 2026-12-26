@@ -462,9 +462,12 @@ Python; `test-history.py` reads it with lines of its own, for each way that a ph
 
 **What the design left open, and what was built**
 
-- *Does the black key see a layer?* Yes, one before the curve, as it sees a heal. So such a layer
-  cannot light the ground. One after the curve can: the bench measures the ground under its mask, and
-  says it in its answer when more than nothing shows there.
+- *Does the black key see a layer?* No, in neither place. **This stood here otherwise and was wrong:**
+  it said that a layer before the curve cannot light the ground. It lights it, and more than the same
+  number after the curve: 0.02 on pure black comes out at 86 of 255 before the curve and at 5 after it,
+  0.3 at 255 and 77 (MEASURED by the third review; `n3_a_layer_lights_black_ground_before_the_curve_too`
+  holds the first pair). The bench develops the place with and without the layer, for both, and says
+  how many pixels of pure black it lights, or why it could not measure that.
 - *Where does the mark go?* Into the file's description, whatever the preset says about descriptions,
   and into `<picture>.made.toml`, in a line of its own: `layers` are words of the history, `marks` are
   those of a recipe. A TIFF's own settings go without the layers, whose pixels nobody has there.
@@ -483,7 +486,9 @@ Python; `test-history.py` reads it with lines of its own, for each way that a ph
 the window and in `history.of_the_layers`. Nothing is drawn for it. No export goes out, from the window,
 the command line or the bench, until its file is back or the step is off.
 
-**A line that a hand wrote past the call** lays nothing, and says so. The settings of an agent, a preset
+**A line that a hand wrote past the call** lays nothing and is named, if it is not written as the call
+writes it: the words of its light too are asked as the call asks them, since the fourth round. A line
+that says all that the call would have said, with its checks right, cannot be told from the call's. The settings of an agent, a preset
 or a reset neither take a layer out nor bring one in: only its step does.
 
 | Test | Where |
@@ -504,12 +509,12 @@ or a reset neither take a layer out nor bring one in: only its step does.
 | Program | What it does at such a photograph |
 | --- | --- |
 | a desktop with the stop for settings, from before part b (MEASURED, a scratch run) | shows it without edits; says "a newer Strehl wrote it (settings number 2; this one reads number 1)"; refuses an export and a slider; settings and history keep every byte |
-| `strehl-history` of format 1 and 2 (MEASURED) | refuses each call by name; no byte moves |
+| `strehl-history` of format 1 and 2 (MEASURED) | refuses each call: since the fourth round at the settings file, for the field `layers`, else by the line's name; no byte moves |
 | the command line of before | refuses number 2 (measured in part a, its section 7) |
 | a desktop without the stop, as the installed one | **it exports without the layers and without a word, and its next edit writes number 1 over them** (measured in part a on such a build; the installed one was not started). The history still has them. This build then shows them again, and says in one step what the other one changed (tested: `settings_that_lost_a_layer_do_not_take_it_out`) |
 
-So the setting is not to be on for a photograph that the installed desktop still opens, until the build
-with the stop is installed.
+So `layer` refuses in a library where no desktop with the stop has left word: the guard, in the fourth
+round below.
 
 **In a running desktop** (`exercise.py`, part 6), on the made photograph:
 
@@ -547,16 +552,105 @@ likelier; it asks again now.
 
 **What a timing must measure,** when one is asked for: the frame in which a layer of the whole picture
 arrives (its pixels come from the thread, the tiles are drawn again); a slider's drag with such a layer
-on, before and after the curve, against the same with its step off; the wait until it shows, for 60 MP;
-an export with and without. Memory: a layer of a whole picture of 60 MP holds about 0.48 GB with its
+on, before and after the curve, against the same with its step off; the wait until it shows, for 24 and
+60 MP; an export with and without. From the third review: the frame in which its last copy is freed;
+switching it on again, which reads and sums its file once more; the overview's first averaging; Relief
+with a layer after the curve, whose field is made anew when that layer is switched; the opening of a
+photograph with one; an undo. Memory: a layer of a whole picture of 60 MP holds about 0.48 GB with its
 mask, and it is held once for all who show it (DERIVED from the format, 8 bytes a pixel).
 
-**Known.** An export in HDR leaves out layers after the curve, and says so in its report; their marks
-are then not in it. The window has no slider for a layer's strength.
+**Known.** An export in HDR leaves out layers after the curve. Whoever exports is told, the record beside
+the file names them (`layers_left_out`), and the file has the marks only of what is in it. The window has no slider for a layer's strength.
 The tab "Layers" there counts the photograph's regions, as before; an agent's layer stands among the
 steps, under "Versions". The mark says what the maker declared; nobody checks the word against the
 pixels.
 Two layers of one place lie in the order in which they were laid, and that order cannot be changed.
+
+## The fourth round: the plan, written before any code
+
+The third review found ten things in part c and four smaller ones (`reviews/round-3.md` on its branch).
+Each gets its probe as a test that fails first, and a commit of its own.
+
+- **N1**, `app-agent.rs`, `set_develop`: the layers always come from the photograph, as key areas do.
+- **N2**, `history-layer.rs`: the call writes the settings file under the lock of the step: what lay
+  there, with the layers that stand, so number 2. An undo and a redo do the same. An open window knows
+  such a write by its sum, which the step's line names, and so its next save is not stopped.
+- **The guard**, new `library-keeps.rs` in strehl-edit: `strehl-keeps.json` in the library's root says
+  the highest settings number that a desktop there keeps. The desktop writes it at its start and at the
+  opening of a photograph (then in the root that this lies in), with the setting on only, and never
+  lowers it. The call `layer` of `history-door.rs` looks for it from the photograph's folder upwards and
+  refuses below 2 or without it. What lies in `BENCH_STORE` is exempt.
+- **N3**, `history.py`: both places are measured in the finished picture, before and after the step, so
+  with the strength in it; what is not measured is said. The advice goes, the sentences are put right.
+- **N4**, `history-merge.rs`: a merge keeps the marks and debts of its own record and those of the
+  picture that it replaces, from the record beside that picture where it was kept.
+- **N5**, `Line::as_layer`: the reader asks of each word what the call asks.
+- **N6**, `that_can_be_had`: a layer whose word is not known is left out by name, as one without pixels.
+- **N7**, `app-photo-history.rs`: a version brings no layer; the window says which one is left out.
+- **N8**, `export.rs`, `recipe-run.rs`, the window's exports: only the marks of layers that are in the
+  file; the answer, the window and the picture's record name the ones that are left out.
+- **N9**, `history-read.rs`: another `master.tiff` than the one of the history stops it as another
+  photograph does, until a person says that it is the same one merged again.
+- **N10**, `export-station.rs`: the picture first; what a refused archive had made goes again.
+- **Smaller**: `develop(S)` after `layer(S)` (a test of N2); the page's example runs on a made
+  photograph with settings; the base for `after='curve'` is named; `preview` says the marks, and
+  `deliver.py`, `crops.py` and `crop_set.py` refuse a photograph with a layer.
+- The reviewer's `c1` and `c2` come in as they are. Then `main`, the suites, the hand-back.
+
+### What was built
+
+Each finding has a commit that begins with its number. "Before" is the reviewer's own probe on the code
+of the third round, run again here (MEASURED: 11 of its 20 passed, 9 failed). The tests of the desktop
+are in `app-edit-history-review-3-tests.rs`, those of the model in `history-layer-tests.rs`.
+
+| Finding | Before | Now | Its test |
+| --- | --- | --- | --- |
+| N1 | `b1` failed: number 2 was written | the file keeps every byte | `b1` |
+| N2 | `develop` and a desktop knew nothing of the layer | the file names it in the same step; a desktop with the setting off stops; an open window saves over it | `n2_*`, `the_settings_file_names_a_layer_in_the_same_step`, `test-history.py` |
+| N3 | nothing said before the curve, and a wrong advice | both places measured in the finished picture, with the strength | `n3_*`, `test_the_page_runs_as_written_and_the_ground_is_measured` |
+| N4 | `a4`, `a4b` failed: marks and debts lost | the export is refused for both | `a4`, `a4b` |
+| N5 | a line by hand laid light marked `captured` | not laid, and named | `a_layer_that_was_put_into_the_file_is_not_laid` |
+| N6 | gone at the second look, in silence | named at every look, with the word | `a_layer_of_the_settings_whose_word_is_not_known_is_named` |
+| N7 | `b2` wrote number 2, `b3` said nothing | no layer comes; the status names it | `b2`, `b3` |
+| N8 | `c4`: nobody told, and the file had the mark | answer, status, record and bench name it; the mark is not in the file | `c4`, `every_file_says_the_marks` |
+| N9 | `a3`: developed under the old steps, unsaid | the history stops until the person says that it is the same | `a3` |
+| N10 | `c3`: a folder stayed | nothing stays | `c3` |
+| `preview`, older scripts | no marks | `preview` says them, the scripts refuse | `s4_*`, `test_the_older_scripts_refuse_a_picture_with_a_layer` |
+
+**The guard, as built.** `library-keeps.rs`. The desktop writes `strehl-keeps.json` with the setting on:
+at its start into its output folder, and at the opening of a photograph into that folder if the
+photograph lies in it, else into the photograph's own folder. The nearest word above the photograph
+counts. A file that does not read says nothing, so the call refuses. A photograph in `BENCH_STORE` is
+exempt while no word lies above it that says less.
+
+**What the guard cannot do.** The word says that one desktop that keeps the number has opened the
+library, and not that no older one ever will. An older one that is started afterwards on the same
+library still writes over a layer; the history has it, and this build shows it again.
+
+**The suites**, all on `0add1d1bb`, the mends with `main` merged (MEASURED, made pictures only):
+
+| Suite | Result |
+| --- | --- |
+| `strehl-ui --bins`, all | 2219 passed, 67 ignored |
+| `strehl-edit`, all | 424 passed, 5 ignored |
+| clippy of both, all targets | no warning |
+| `test-history.py`, `test-history-file.py` (with a program of format 1) | 39 and 8 passed |
+| `test-bench.py`, `-bench-finish`, `-bench-p1` | 22, 9 and 48 passed |
+| `test-check-history-smoothness.py`, `-check-smoothness`, `-display-performance` | 11, 13 and 11 passed |
+| `test-help.py` in four parts: Pages, Photograph, Examples, Binds | 22, 10, 5 and 19 passed |
+| `exercise.py`, a desktop driven from outside | ended with 0 |
+| `desk.py off`, against the build before part b | 13 commands: settings, exports, names the same, byte for byte |
+| the first screen of the bench | 45 lines |
+| `strehl-cli --lib`, filters `recipe`, `develop`, `switches` | 59 passed in one run; see below |
+
+Of `strehl-cli` only those three filters ran, in a copy of the tree. One of `switches` failed there first:
+the history's program is in a crate of the engine, and `switches.toml` did not know the setting that part c
+reads in it. It is a line under `not-switches` now, in a commit after `0add1d1bb`; the three were run
+again with it. `check-defaults.py` knows the setting too, and says 0 undeclared.
+
+**A merge that is taken back has its own marks only if its record was kept** beside the kept copy, as
+`<the copy>.made.toml`. The page of `merged_again` says so. Without that record the picture is judged as
+every picture without one.
 
 ## Owed
 

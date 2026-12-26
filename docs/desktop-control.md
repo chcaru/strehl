@@ -164,15 +164,23 @@ the same one: `merged_again` in `scripts/bench/history.py` if the render left it
 beside the picture, else only the person, in the window. The new master is a step like any
 other, and `switch_step` on it goes back to the master before, if that file is still in the
 folder. Beside a `master.tiff` that is the old `master.tiff`, kept under another name, since
-the window develops it; the old photograph alone is not enough. `history.of_the_picture` says
+the window develops it; the old photograph alone is not enough. A `master.tiff` that was
+written anew under an unchanged photograph stops the history too, until the person says that it
+is the same photograph. `history.of_the_picture` says
 which picture is shown, when it is not the last one, or that the old one is gone.
 
 A layer (`layer` in `scripts/bench/history.py`: light of your own over the picture, with a
 mask) appears in the open window by itself and is switched like any other step. No command
 here makes or changes one, and `set_develop` leaves the layers as they are. While one is on,
 the photograph's settings have the number 2, which an older Strehl refuses; so does this one
-when it was started without the setting. An export says what the layers did to the light
-(`drawn`, for example) in the file's description, and in `<file>.made.toml` beside it. If a
+when it was started without the setting. So `layer` refuses in a library where no desktop has
+left word that it keeps that number: `strehl-keeps.json` in the library's root, which this one
+writes when it starts, or opens a photograph, with the setting on. An export says what the
+layers did to the light (`drawn`, for example) in the file's description, and in
+`<file>.made.toml` beside it; `preview` says it in `layers` of its answer and in the picture's
+own text. An HDR file has no layer that lies after the curve: the answer to `export` names it in
+`layers_left_out`, and so does the record beside the file. A kept version brings no layer back:
+only its step's switch does, and `photo_history.status` says which was left out. If a
 layer's pixels are gone or were changed, `history.of_the_layers` says so, nothing is drawn
 for it, and exports are refused until its file is back or its step is off.
 

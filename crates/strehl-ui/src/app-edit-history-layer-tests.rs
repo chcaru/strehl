@@ -299,8 +299,7 @@ fn no_settings_take_a_layer_out_or_bring_one() {
     let mut other = with.clone();
     other.layers[0].marks = vec!["captured".into()];
     let set = C::SetDevelop { recipe: other };
-    let why = command(&mut app, &ctx, "agent d", None, set).unwrap_err();
-    assert!(why.contains("steps of their own"), "{why}");
+    command(&mut app, &ctx, "agent d", None, set).unwrap();
     quiet(&mut app, &ctx);
     assert_eq!(app.editor.recipe.layers[0].marks, ["drawn"]);
 }

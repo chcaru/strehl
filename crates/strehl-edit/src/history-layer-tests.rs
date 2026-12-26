@@ -25,6 +25,11 @@ fn plain(level: f32) -> LinearImage {
 fn photo() -> Laid {
     let photo = Photo::new();
     crate::save_linear_tiff(&photo.dir.path().join("made.tiff"), &plain(0.1)).unwrap();
+    // As a desktop saves it: a layer goes into this file.
+    let saved = serde_json::to_vec_pretty(&worked_on()).unwrap();
+    std::fs::write(photo.edits(), saved).unwrap();
+    let areas = serde_json::to_vec(&crate::KeyAreasFile::of(&worked_on())).unwrap();
+    std::fs::write(crate::key_areas_path(&photo.edits()), areas).unwrap();
     let history = photo.begin(&worked_on());
     Laid { photo, history }
 }
@@ -166,6 +171,19 @@ fn a_layer_that_was_put_into_the_file_is_not_laid() {
         let (laid, said) = with(spoil);
         assert_eq!(laid, 0, "{i}");
         assert!(said.contains("its own call did not write"), "{i}: {said}");
+    }
+    // The words of its light are asked as the call asks them (the third review's N5):
+    // the same in the line and in the layer, and no layer all the same.
+    for word in ["captured", "taken with the camera as it is", "Drawn"] {
+        let (laid, said) = with(&|l| {
+            l.marks = vec![word.into()];
+            l.changes[0].now.as_mut().unwrap()["marks"] = json!([word]);
+        });
+        assert_eq!(laid, 0, "{word}");
+        assert!(
+            said.contains("its own call did not write"),
+            "{word}: {said}"
+        );
     }
     // Without its checks renewed the whole line is one that a hand changed.
     let text = chained(history.lines()).replace("drawn", "added");
@@ -367,4 +385,104 @@ fn a_history_that_begins_on_settings_with_a_layer_says_so() {
         read.noticed()
     );
     assert_eq!(read.settings(0).unwrap(), worked_on());
+}
+
+/// The third review's N2: a layer that no window has saved. A build without the
+/// history goes by the settings file alone, so that names it, with its number, at once.
+#[test]
+fn the_settings_file_names_a_layer_in_the_same_step() {
+    let Laid { photo, mut history } = laid();
+    let file_says = || -> (Value, String) {
+        let bytes = std::fs::read(photo.edits()).unwrap();
+        let sum = hex(&Sha256::digest(&bytes));
+        (serde_json::from_slice(&bytes).unwrap(), sum)
+    };
+    let (now, sum) = file_says();
+    assert_eq!(
+        (&now["version"], &now["layers"][0]["id"]),
+        (&json!(2), &json!("1"))
+    );
+    assert_eq!(now["layers"][0]["marks"], json!(["drawn"]));
+    assert_eq!(
+        now["global"]["exposure"],
+        json!(0.3),
+        "all else is as it was"
+    );
+    assert!(history.wrote_the_settings(&sum));
+    history.undo(&agent(), &number(1)).unwrap();
+    let (now, off) = file_says();
+    assert_eq!((&now["version"], now.get("layers")), (&json!(1), None));
+    assert!(history.wrote_the_settings(&off));
+    history.redo(&agent(), 0).unwrap();
+    assert_eq!(file_says(), (now_with(&history), sum.clone()));
+    // What a hand left in the file is not touched, but for the layers.
+    let mut other: Value = file_says().0;
+    other["global"]["tint"] = json!(4.0);
+    std::fs::write(photo.edits(), other.to_string()).unwrap();
+    assert!(!history.wrote_the_settings(&file_says().1));
+    history.undo(&agent(), &number(1)).unwrap();
+    let (now, sum) = file_says();
+    assert_eq!(
+        (&now["version"], &now["global"]["tint"]),
+        (&json!(1), &json!(4.0))
+    );
+    assert!(
+        !history.wrote_the_settings(&sum),
+        "it holds an edit that no line has"
+    );
+    // A step that touches no layer does not write it.
+    let before = std::fs::read(photo.edits()).unwrap();
+    made(&mut history, &me(), &turn(|r| r.global.tint = 5.0));
+    history.undo(&me(), &Take::default()).unwrap();
+    assert_eq!(std::fs::read(photo.edits()).unwrap(), before);
+    // A settings file that does not read stops the step, and nothing is written.
+    std::fs::write(photo.edits(), "{ half").unwrap();
+    let (text, last) = (photo.text(), history.last());
+    history.redo(&agent(), 0).unwrap_err();
+    assert_eq!((photo.text(), history.last()), (text, last));
+    assert_eq!(std::fs::read(photo.edits()).unwrap(), b"{ half");
+}
+
+fn now_with(history: &History) -> Value {
+    serde_json::from_slice(&serde_json::to_vec(&history.settings(0).unwrap()).unwrap()).unwrap()
+}
+
+/// A photograph without a settings file gets its first one, unless its settings have
+/// parts that lie in files of their own.
+#[test]
+fn a_photograph_without_a_settings_file_gets_one() {
+    let photo = Photo::new();
+    crate::save_linear_tiff(&photo.dir.path().join("made.tiff"), &plain(0.1)).unwrap();
+    let mut history = photo.begin(&Recipe::default());
+    let light = file(&photo, "l", SIZE, LayerPlace::Before, [0, 0, 60, 60]);
+    history.layer(&agent(), &new(light), &say("")).unwrap();
+    let text = std::fs::read_to_string(photo.edits()).unwrap();
+    assert!(
+        text.contains("\"version\": 2") && text.contains("drawn"),
+        "{text}"
+    );
+    let Laid { photo, mut history } = super::layer_tests::photo();
+    std::fs::remove_file(photo.edits()).unwrap();
+    let light = file(&photo, "l", SIZE, LayerPlace::Before, [0, 0, 60, 60]);
+    let why = history.layer(&agent(), &new(light), &say("")).unwrap_err();
+    assert!(why.to_string().contains("files of their own"), "{why}");
+    assert!(!photo.edits().exists() && history.last() == 0);
+}
+
+/// The third review's N6: a settings file with a layer whose word is none. It is not
+/// laid, and that is said at every look, as for one whose pixels are gone.
+#[test]
+fn a_layer_of_the_settings_whose_word_is_not_known_is_named() {
+    for word in ["captured", "nice"] {
+        let Laid { photo, history } = laid();
+        let mut now = history.settings(0).unwrap();
+        now.layers[0].marks = vec![word.into()];
+        std::fs::remove_file(history_path(&photo.edits())).unwrap();
+        let begun = photo.begin(&now);
+        assert!(of(&begun).is_empty() && begun.begun_with().is_empty());
+        for _ in 0..2 {
+            let said = photo.open().noticed().join("; ");
+            assert!(said.contains("a light") && said.contains(word), "{said}");
+        }
+    }
 }

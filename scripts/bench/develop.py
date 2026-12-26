@@ -599,12 +599,14 @@ class Picture:
             lost = gone_black(self)
         w, h = frame.size
         k = min(1, size / max(w, h)) if size else 1
+        left = [q.get('name') or f'the layer of step {q["id"]}' for q in self.settings.get('layers', []) if hdr and q['curve'] == 'after']
+        said = self.said + (f'; left out, for HDR has no such values: {", ".join(left)}, after the curve' if left else '')
         ph.write(ph.home() / 'files' / (ph.fingerprint(out) + '.json'), {
-            'stack': self.S.name, 'frame': frame.note(), 'size': [round(w * k), round(h * k)], 'made_by': self.said,
+            'stack': self.S.name, 'frame': frame.note(), 'size': [round(w * k), round(h * k)], 'made_by': said,
             'true': k == 1 and not hdr and out.suffix.lower() in ('.tif', '.tiff', '.png') and self.judged_true(),
             'picture': self.name, 'key': self.key, 'author': self.S.author, 'when': time.strftime('%Y-%m-%d %H:%M')})
         self.file = out
-        print('\n    '.join([f'{out}: {round(w * k)} x {round(h * k)}, {self.said}', *lost]))
+        print('\n    '.join([f'{out}: {round(w * k)} x {round(h * k)}, {said}', *lost]))
         return out
 
     def judged_true(self):

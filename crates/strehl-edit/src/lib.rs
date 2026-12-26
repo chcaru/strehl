@@ -43,6 +43,8 @@ pub mod learned_scene;
 pub mod learned_scene_asset;
 #[path = "learned-store.rs"]
 pub mod learned_store;
+#[path = "library-keeps.rs"]
+mod library_keeps;
 mod metadata;
 mod neighbourhood;
 mod plate;
@@ -78,6 +80,7 @@ pub use display_region::{DisplayRegion, DisplayRegionRequest};
 pub use export::{
     ExportExtras, ExportFormat, ExportReport, ExportSettings, export_image, export_image_with,
     export_image_with_coverage, export_image_with_gain_map_design, gain_map_renditions,
+    png_with_marks,
 };
 pub use export_preset::ImagePreset;
 pub use export_preview::{ExportPreview, render_export_preview};
@@ -105,6 +108,7 @@ pub use layers::{
     Held, LAYER_TILE, Layer, LayerPixels, LayerPlace, MAX_LAYERS, SETTINGS_WITH_LAYERS, read_layer,
     with_marks,
 };
+pub use library_keeps::{LIBRARY_KEEPS, refuse_unless_kept, say_what_is_kept};
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;
 pub use plate::{

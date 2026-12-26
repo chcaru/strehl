@@ -534,26 +534,29 @@ const MARKS: [&str; 4] = [
 /// What the layers in a picture did to its light, in a line of the record of its
 /// own: these are words of the photograph's history, not of a recipe.
 const LAYERS: &str = "layers";
+/// The layers that the picture's settings have and the picture has not, by name.
+const LEFT_OUT: &str = "layers_left_out";
 
-/// Say beside an exported picture what its layers did to the light. The picture
-/// says it itself too, but a program that reads only records is to know.
-pub fn say_layers(picture: &Path, marks: &[String]) -> Result<()> {
+/// Say beside an exported picture what its layers did to the light, and which of them
+/// are not in it, as those after the curve in HDR. The picture says the first itself
+/// too, but a program that reads only records is to know.
+pub fn say_layers(picture: &Path, marks: &[String], left_out: &[String]) -> Result<()> {
     let path = beside(picture, MADE);
     let mut doc: DocumentMut = match path.is_file() {
         true => std::fs::read_to_string(&path)?.parse()?,
-        false if marks.is_empty() => return Ok(()),
+        false if marks.is_empty() && left_out.is_empty() => return Ok(()),
         false => DocumentMut::new(),
     };
     // Such a record of the picture that lay here before says nothing of this one.
-    let own = ["picture", "picture_sha256", LAYERS];
-    if doc.contains_key(LAYERS)
+    let own = ["picture", "picture_sha256", LAYERS, LEFT_OUT];
+    if (doc.contains_key(LAYERS) || doc.contains_key(LEFT_OUT))
         && doc.iter().all(|(key, _)| own.contains(&key))
         && doc["picture_sha256"].as_str() != Some(sha_file(picture)?.as_str())
     {
         std::fs::remove_file(&path)?;
         doc = DocumentMut::new();
     }
-    if marks.is_empty() {
+    if marks.is_empty() && left_out.is_empty() {
         return Ok(());
     }
     if doc.get("picture").is_none() {
@@ -561,6 +564,7 @@ pub fn say_layers(picture: &Path, marks: &[String]) -> Result<()> {
         doc["picture_sha256"] = value(sha_file(picture)?);
     }
     add_words(&mut doc, LAYERS, marks);
+    add_words(&mut doc, LEFT_OUT, left_out);
     write_beside(picture, MADE, doc.to_string().as_bytes())
 }
 

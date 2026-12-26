@@ -352,6 +352,16 @@ fn every_file_says_the_marks() {
         Held::Here(Arc::new(LayerPixels::parse(bytes.unwrap()).unwrap()))
     };
     recipe.layers[0].marks = vec!["drawn".into(), "added".into()];
+    // One before the curve is in every file; HDR has no place for the other.
+    let mut before = recipe.layers[0].clone();
+    before.id = "2".into();
+    before.curve = LayerPlace::Before;
+    before.marks = vec!["toned".into()];
+    before.pixels = {
+        let bytes = LayerPixels::encode([60, 30], LayerPlace::Before, |_, _| ([0.2; 3], 0.5));
+        Held::Here(Arc::new(LayerPixels::parse(bytes.unwrap()).unwrap()))
+    };
+    recipe.layers.push(before);
     let go = AtomicBool::new(false);
     for (name, hdr, gain_map, embed) in [
         ("a.tiff", false, false, true),
@@ -377,10 +387,22 @@ fn every_file_says_the_marks() {
         };
         let path = dir.path().join(name);
         let report = export_image(&path, &image, &recipe, &settings, &go).unwrap();
-        assert_eq!(report.marks, ["drawn", "added"]);
+        let (marks, said) = match hdr {
+            true => (&["toned"][..], "Marked by Strehl: toned"),
+            false => (
+                &["drawn", "added", "toned"][..],
+                "Marked by Strehl: drawn, added, toned",
+            ),
+        };
+        assert_eq!(report.marks, marks);
         assert_eq!(report.layers_left_out.len(), usize::from(hdr), "{name}");
+        assert_eq!(recipe.left_out_in_words(hdr).is_some(), hdr);
         let bytes = bytes_of(&path);
-        assert!(holds(&bytes, "Marked by Strehl: drawn, added"), "{name}");
+        assert!(holds(&bytes, said), "{name}");
+        assert!(
+            !hdr || !holds(&bytes, "drawn"),
+            "{name} names what is not in it"
+        );
         if embed {
             // Settings in a file are read by every build, and name what is not there.
             assert!(!holds(&bytes, "\"layers\":"), "{name}");
@@ -470,4 +492,19 @@ fn a_changed_or_missing_file_is_noticed_after_it_was_read() {
     std::fs::write(&path, &bytes).unwrap();
     recipe.read_layers(dir.path(), SIZE);
     assert!(recipe.layers_not_shown().is_empty(), "and it comes back");
+}
+
+/// A picture that is handed out another way says the marks in its own text too.
+#[test]
+fn a_png_that_is_no_export_says_the_marks() {
+    let mut png = std::io::Cursor::new(Vec::new());
+    ::image::RgbImage::from_pixel(3, 2, ::image::Rgb([9, 8, 7]))
+        .write_to(&mut png, ::image::ImageFormat::Png)
+        .unwrap();
+    let png = png.into_inner();
+    assert_eq!(crate::png_with_marks(png.clone(), &[]).unwrap(), png);
+    let marked = crate::png_with_marks(png.clone(), &["drawn".into(), "added".into()]).unwrap();
+    assert!(holds(&marked, "Marked by Strehl: drawn, added"));
+    let read = |bytes: &[u8]| ::image::load_from_memory(bytes).unwrap().to_rgb8();
+    assert_eq!(read(&marked), read(&png));
 }

@@ -3,13 +3,19 @@ strehl-history. Every photograph is a made one in a scratch folder. `python scri
 <name> <slider> <n>` is one of the two programs of check 10, `made <folder>` writes the history of check 13, and `read <folder>` prints `S.history()` of
 it."""
 import concurrent.futures
+import contextlib
 import hashlib
+import inspect
+import io
 import json
 import os
 import pathlib
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 import unittest.mock
 import warnings
@@ -573,6 +579,9 @@ class Layers(unittest.TestCase):
         self.lying = np.linspace(0, 1, 900 * 600 * 3, dtype=np.float32).reshape(600, 900, 3)
         self.light = np.rot90(self.lying, 1)
         small.write(self.master, self.light)
+        # What a desktop leaves in a library once it was opened there with the history on.
+        self.word = self.S.folder / 'strehl-keeps.json'
+        self.word.write_text('{"format": 1, "settings_number": 2}', 'utf-8')
 
     def kept(self, n):
         """The file of a step's layer, read by other lines than those that wrote it: light and mask, upright."""
@@ -617,6 +626,33 @@ class Layers(unittest.TestCase):
         light, mask, head = self.kept(n)
         return np.rot90(light, turn - 1), np.rot90(mask, turn - 1), head
 
+    def test_the_library_is_asked_before_a_layer_is_laid(self):
+        S = self.S
+        h.record(S, {'exposure': -0.5})
+        before = S.file.read_bytes(), S.settings_file.read_bytes()
+        store = unittest.mock.patch.dict(os.environ)
+        store.start()
+        self.addCleanup(store.stop)
+        for text in (None, '{"format": 1, "settings_number": 1}', '{"form'):
+            os.environ.pop('BENCH_STORE', None)
+            self.word.unlink(missing_ok=True)
+            if text:
+                self.word.write_text(text, 'utf-8')
+            with self.assertRaisesRegex(h.Refused, 'older Strehl that is installed.*Open this library once'):
+                h.layer(S, self.light, marks=['toned'])
+            self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
+            h.record(S, {'exposure': -0.5})                         # every other step goes on
+        self.word.unlink()
+        os.environ['BENCH_STORE'] = str(S.folder.parent)            # no desktop opens it
+        done = h.layer(S, self.light, marks=['toned'])
+        h.undo(S, step=done.lines[0])
+        del os.environ['BENCH_STORE']
+        self.word.write_text('{"settings_number": 3}', 'utf-8')
+        h.layer(S, self.light, marks=['toned'])
+        # And the settings file has it already, with its number.
+        now = json.loads(S.settings_file.read_text('utf-8'))
+        self.assertEqual((now['version'], [q['marks'] for q in now['layers']]), (2, [['toned']]))
+
     def test_it_is_a_step_with_its_marks(self):
         S = self.S
         done = h.layer(S, self.light * 0.5, after='curve', marks=['drawn'], name='a leg', strength=0.5)
@@ -659,6 +695,33 @@ class Layers(unittest.TestCase):
         h.layer(S, hole, inside=out)                                # a hole outside the mask is nobody's
         self.assertEqual(S.history()[-1].all['marks'], ['not declared'])
 
+    def test_the_older_scripts_refuse_a_picture_with_a_layer(self):
+        """They read a file's pixels: a layer in its settings, or its mark, would be lost without a word."""
+        S, scripts = self.S, pathlib.Path(__file__).resolve().parent
+        def run(name, *args):
+            return subprocess.run([sys.executable, str(scripts / name), *map(str, args)], capture_output=True, text=True)
+        import layered
+        linear = S.folder / 'arm' / 'subject'
+        linear.mkdir(parents=True)
+        pictures = [linear / 'linear.tif', linear / 'linear.tiff']  # each script has its own name for it
+        for picture in pictures:
+            shutil.copyfile(self.master, picture)
+        settings = linear / 'linear.strehl-edits.json'
+        ways = (('deliver.py', linear, S.folder / 'out'), ('crop_set.py', 'full', '--renders', linear.parent, '--out', S.folder / 'out2'),
+                ('crops.py', linear, '--subject', 'linear', '--out', S.folder / 'out3'))
+        layered.refuse(pictures[0])
+        for text, record in ((json.dumps({'version': 2, 'layers': [{'id': '4', 'name': 'a leg'}]}), None),
+                             (json.dumps({'version': 1}), 'layers = ["drawn"]\n')):
+            settings.write_text(text, 'utf-8')
+            for picture in pictures:
+                if record:
+                    picture.with_name(picture.name + '.made.toml').write_text(record, 'utf-8')
+            for name, *args in ways:
+                with self.subTest(name, record=record):
+                    got = run(name, *args)
+                    self.assertNotEqual(got.returncode, 0)
+                    self.assertRegex(got.stderr, 'would not say so' if record else 'layers \\(a leg\\)')
+
     @unittest.skipUnless(os.environ.get('BENCH_HISTORY_BEFORE'), 'BENCH_HISTORY_BEFORE names no older program')
     def test_an_older_program_refuses_by_name_and_changes_nothing(self):
         S = self.S
@@ -679,7 +742,8 @@ class Layers(unittest.TestCase):
                     if laid:
                         self.assertEqual((S.file.read_bytes(), S.settings_file.read_bytes()), before)
                         for answer in got:
-                            self.assertIn('a newer Strehl wrote line 4', json.dumps(answer))
+                            # By the settings file, which names the layer, or else by the history's own line.
+                            self.assertRegex(json.dumps(answer), 'unknown field `layers`|a newer Strehl wrote line 4')
                     else:                                           # the control: without a layer it adds a step
                         self.assertNotEqual(S.file.read_bytes(), before[0])
                         S.history()
@@ -699,7 +763,6 @@ class Layers(unittest.TestCase):
             red = np.zeros((200, 200, 3), np.float32) + (0.8, 0.1, 0.1)
             h.layer(S, red, at=(100, 100), after='curve', marks=['drawn'], name='a leg')
             h.layer(S, red[..., ::-1], at=(300, 500), marks=['added'])
-            S.settings_file.write_text(json.dumps(h.offered(S)[0]), 'utf-8')          # as an open desktop saves them
             own = lambda p: p.picture * 0.5
             ways = {'a.tiff': {}, 'a.png': {'size': 300}, 'a.jpg': {'frame': (50, 50, 300, 300)}, 'a.avif': {'hdr': True},
                     'code.png': {}}
@@ -708,9 +771,12 @@ class Layers(unittest.TestCase):
                     of = own if name.startswith('code') else S
                     more = {'after': 'curve'} if of is own else {}
                     file = pathlib.Path(bench.develop(of, like=S, out=home / name, **more, **ask).file)
-                    self.assertIn(b'Marked by Strehl: drawn, added', file.read_bytes())
+                    # HDR has no place for one after the curve: it is named, and its mark is not that file's.
+                    marks = ['added'] if ask.get('hdr') else ['drawn', 'added']
+                    self.assertIn(f'Marked by Strehl: {", ".join(marks)}'.encode(), file.read_bytes())
                     beside = file.with_name(file.name + '.made.toml').read_text('utf-8')
-                    self.assertRegex(beside, r'layers = \["drawn", "added"\]')
+                    self.assertIn(f'layers = {json.dumps(marks)}', beside)
+                    self.assertEqual(bool(re.search('^layers_left_out = .*a leg', beside, re.M)), bool(ask.get('hdr')))
             a, b = (tifffile_read(home / name) for name in ('plain.tiff', 'a.tiff'))
             np.testing.assert_allclose(b[200, 200] / 65535, (0.8, 0.1, 0.1), atol=2e-3)
             self.assertFalse(np.array_equal(a[600, 400], b[600, 400]))
@@ -733,6 +799,52 @@ class Layers(unittest.TestCase):
             self.assertEqual((page.count('Not all of these is captured light: drawn, added.') > 0, 'bare' in page), (True, False))
             quick = bench.look(lambda p: p.light * 0.5, 'whole', quick=True)
             self.assertIn('without the layers', repr(quick) + str(getattr(quick, 'said', '')))
+
+    @unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'BENCH_PROGRAM names no strehl')
+    def test_the_page_runs_as_written_and_the_ground_is_measured(self):
+        """The example of the page, word for word; then light on the black ground in both places."""
+        import bench
+        room = tempfile.TemporaryDirectory()
+        self.addCleanup(room.cleanup)
+        page = inspect.getdoc(h.layer)
+        example = textwrap.dedent(page[page.index('Example:') + len('Example:'):page.index('Gives:')])
+
+        def said(call):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                got = call()
+            return got, out.getvalue()
+
+        with unittest.mock.patch.dict(os.environ, BENCH_STORE=room.name):
+            names = {}
+            exec('from bench import *', names)                      # as AGENTS.md begins every script
+            exec(example, names)
+            self.assertEqual([r.state for r in h.Kept.history(names['S']) if r.act == 'step'], ['off'])
+            S = bench.stack('made with settings', author='agent 1')
+            ground = bench.develop(S).whole().max(2) == 0
+            self.assertTrue(ground[840:864, 20:44].all())
+            lit = {}
+            for where in ('before', 'after'):
+                for light, strength in ((0.02, 1), (0.3, 0.5), (1e-6, 1)):
+                    done, words = said(lambda: h.layer(S, np.full((24, 24, 3), light, np.float32), at=(20, 840), marks=['drawn'],
+                                                       strength=strength, **{where: 'curve'}))
+                    # The whole finished picture says the same: before the curve it lights a rim round itself too.
+                    now = bench.develop(S).whole().max(2)[ground]
+                    count = int((now > 0.5 / 255 * 65535).sum())
+                    lit[where, light] = now.max() / 257
+                    with self.subTest(where=where, light=light):
+                        if count:
+                            self.assertRegex(words, rf'lights {count} pixels of ground that was pure black, up to {now.max() / 257:.0f} of 255')
+                        else:
+                            self.assertRegex(words, r'measured: the \d+ pixels of pure black there stay black')
+                    h.undo(S, step=done.lines[0])
+            self.assertGreater(lit['before', 0.02], lit['after', 0.02])
+            self.assertGreater(lit['after', 0.02], 4)
+            # Where it cannot be measured, that is said, and why.
+            small = Photograph(S.settings_file.parent, 'agent 2')
+            small.settings_file, small.size = S.settings_file, S.size
+            _, words = said(lambda: h.layer(small, np.full((24, 24, 3), 0.3, np.float32), at=(20, 840), marks=['drawn']))
+            self.assertIn('was not measured: only a photograph that stack(name) opened', words)
 
 
 def _beside(path):

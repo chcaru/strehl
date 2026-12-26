@@ -193,6 +193,10 @@ def merged_again(S, *, name='', why=''):
     any render by a recipe, and one by hand through render.fold(..., keep_picture=True). Copy that record along with
     the picture. Without it only the person says that it is the same photograph, in the desktop.
 
+    Before the new files go in, keep the old ones in the same folder under another name, and the old record with them:
+    the-first.tiff, the-first-linear.tiff and the-first.tiff.made.toml. The step keeps that record's marks and debts,
+    so the desktop still refuses to lose them when somebody goes back to that picture.
+
     undo(S, step=its number) goes back to the master before, if it is still in the folder under another name; the
     answer says so, or that it is gone. Beside a master.tiff it is the old master.tiff that has to be there, for the
     desktop develops that one. A file is known again by its length and by seventeen pieces of it, not by every byte."""
@@ -207,30 +211,45 @@ def layer(S, light, *, name='', before=None, after=None, inside=None, at=(0, 0),
     itself, and the photograph's file is not touched.
 
     Arguments:
-        light (an array [y, x, 3]): the picture there, upright, as S.light has it. Work on S.light and hand the result
-            back. For a part give at=, its corner.
+        light (an array [y, x, 3]): the picture there, upright. For a part give at=, its corner. It has another base in
+            each of the two places.
         before='curve' (the default): on linear light, 1.0 the sensor's white, below the exposure, the colour and the
-            curve. The ground key sees it, so ground that you light there goes black again.
-        after='curve': on the finished picture, sRGB as shown, 0 to 1. It is not in an HDR file, for that has no such
-            values, and nothing takes the light off the ground under it.
+            curve. Work on a copy of S.light.
+        after='curve': on the finished picture, sRGB as shown, 0 to 1. Work on develop(S).whole() / 65535, or
+            develop(S).crop((x, y, w, h)) / 65535 for a part; S.light is linear and wrong there. It is not in an HDR
+            file, for that has no such values: an export says so.
         inside (a mask as large as light, 0 to 1): how much of it shows. None: all of it, all over.
         strength (0 to 1): over the mask.
         marks (words): what you did to the light: chosen, toned, cut to black, mixed, moved, parted, added, drawn. Without
             one it is 'not declared'. An export says them in the file and in a .made.toml beside it, and a limit of the
             person's goes by them.
         name, why: for the list, and for whoever comes next.
+    The black ground: a layer lights it in both places, and before the curve the ground key does not take it off again: a
+        light of 0.02 on pure black came out at 86 of 255 before the curve and at 5 after it. So the call develops the
+        place with and without the layer and says how many pixels of pure black it lights. It says too when it could not
+        measure that. Keep the ground out of inside=.
     Example:
-        from bench.history import layer
+        import numpy as np
+        from bench.history import layer, undo
+        S = stack('made with settings')
+        W, H = S.size
+        y, x = np.mgrid[:H, :W]
+        mask = np.hypot(x - W / 2, y - H / 2) < 60
         skin = S.light.copy()
         skin[mask] *= 0.6
-        layer(S, skin, name='deeper skin', inside=mask, marks=['toned'], why='the shell looked grey')
-    Gives: the step's line. undo(S, step=its number) takes it off.
+        done = layer(S, skin, name='deeper skin', inside=mask, marks=['toned'], why='the shell looked grey')
+        undo(S, step=done.lines[0])
+    Gives: the step's line. undo(S, step=its number) takes it off. The settings file names the layer at once, so
+        develop(S) shows it, and a desktop that is not open knows of it later.
     Costs: its pixels are kept beside the photograph, some 6 bytes a pixel in tiles of 256 where the mask is: 0.36 GB for
-        a whole picture of 60 million.
+        a whole picture of 60 million. Two small developments of its place, up to 8 million pixels, for the ground.
     Cannot: run code of yours again when an earlier step changes. The light is as you hand it over: over a heal that
         comes later it stays what it was.
-    Needs STREHL_EDIT_HISTORY=on, here and in the desktop. A Strehl of before this refuses the photograph's settings by
-    their number and changes nothing."""
+    Needs a photograph with its settings file beside it, as every one that Develop has saved, and STREHL_EDIT_HISTORY=on,
+        here and in the desktop. The settings get number 2 with it. A Strehl that keeps that number says so in
+        strehl-keeps.json, in the library's root, when it opens the library with the history on. Where that file is not
+        there or says less, the call refuses: an older Strehl, as one that is installed, would write over the layer or
+        export without it, and say nothing. A photograph in BENCH_STORE is exempt, for no desktop opens it."""
     if callable(light):
         raise TypeError('layer takes an array yet, no function. Run it yourself: layer(S, function(S.light), ...)')
     if (before, after) not in ((None, None), ('curve', None), (None, 'curve')):
@@ -261,9 +280,11 @@ def layer(S, light, *, name='', before=None, after=None, inside=None, at=(0, 0),
         shutil.rmtree(folder, ignore_errors=True)
     if _group and got['done']['lines']:
         _group[-1][2].setdefault(_edits(S), got['done']['lines'][0])
-    if after:
-        _lit_ground(S, light, mask, (x, y))
-    return Done(got, S)
+    done = Done(got, S)
+    ys, xs = np.nonzero(mask > 0)
+    if done.lines and not got['done'].get('aside'):
+        _lit_ground(S, got['settings'], done.lines[0], (x + int(xs.min()), y + int(ys.min()), int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1))
+    return done
 
 
 def _write_layer(file, light, mask, at, size, turn, curve):
@@ -302,23 +323,32 @@ def _write_layer(file, light, mask, at, size, turn, curve):
         f.writelines(body)
 
 
-def _lit_ground(S, light, mask, at):
-    """After the curve nothing takes light off the ground, so it is measured, where that is cheap."""
-    ys, xs = np.nonzero(mask > 0)
-    if not hasattr(S, 'renders') or not len(ys):
+def _lit_ground(S, settings, n, place):
+    """How much pure black ground the layer of line `n` lights: its place is developed with it and without it."""
+    x, y, w, h = place
+    why = 'only a photograph that stack(name) opened can be developed here' if not hasattr(S, 'renders') else \
+        'it covers too much' if w * h > 8e6 else ''
+    if not why:
+        without = [q for q in settings['layers'] if q['id'] != str(n)]
+        without = {k: v for k, v in settings.items() if k != 'layers'} | (
+            {'layers': without} if without else {'version': 1})
+        W, H = S.size                               # what it does beside itself is seen too
+        x0, y0 = max(0, x - 64), max(0, y - 64)
+        place = (x0, y0, min(W, x + w + 64) - x0, min(H, y + h + 64) - y0)
+        try:
+            from .develop import Picture
+            was, now = (Picture(S, s, full=True).crop(place).max(2) for s in (without, settings))
+        except Exception as error:                  # noqa: BLE001 - the step is laid, whatever this is
+            why = f'{type(error).__name__}: {error}'
+    if why:
+        print(f'  whether it lights the black ground was not measured: {why}. Look at it with its shadows lifted')
         return
-    x, y, w, h = int(xs.min()), int(ys.min()), int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1
-    if w * h > 8e6:
-        print('  whether this lights the black ground was not measured: it covers too much. Look at it with its shadows lifted')
-        return
-    from .develop import plain
-    under = plain(S).crop((x + at[0], y + at[1], w, h))
-    piece = np.s_[y:y + h, x:x + w]
-    new = (light[piece] * mask[piece][..., None]).max(2)
-    n = int(((under.max(2) == 0) & (new > 0.5 / 255)).sum())
-    if n:
-        print(f'  it lights {n} pixels of black ground, by up to {255 * float(new[under.max(2) == 0].max()):.0f} of 255. Take '
-              "them out of inside=, or lay it before='curve', where the ground key takes the light off again")
+    lit = (was == 0) & (now > 0.5 / 255 * 65535)
+    if lit.any():
+        print(f'  it lights {int(lit.sum())} pixels of ground that was pure black, up to {now[lit].max() / 257:.0f} of 255. '
+              f'The ground must be pure black: undo(S, step={n}), and take them out of inside=')
+    elif (was == 0).any():
+        print(f'  measured: the {int((was == 0).sum())} pixels of pure black there stay black')
 
 
 def tried(S, what, *, name='', why='', kind='try', marks=(), reaches=None, files=()):

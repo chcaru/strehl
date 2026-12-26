@@ -131,6 +131,10 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "A layer needs the history that is still behind a setting: STREHL_EDIT_HISTORY=on, here and \
          where the desktop is started. Nothing was changed"
     );
+    if ask.call == "layer" {
+        let store = std::env::var_os("BENCH_STORE").map(PathBuf::from);
+        crate::refuse_unless_kept(&ask.edits, store.as_deref())?;
+    }
     ensure!(
         both(ask.seen, &ask.seen_check)
             && both(ask.from, &ask.from_check)

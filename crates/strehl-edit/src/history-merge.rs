@@ -27,6 +27,8 @@ struct Record {
     picture: String,
     recipe: String,
     marks: Vec<String>,
+    /// What is still to be checked of it.
+    owed: Vec<String>,
     files: Vec<PathBuf>,
 }
 
@@ -79,11 +81,36 @@ impl Record {
         Ok(Some(Self {
             picture: named,
             marks: quoted(&text, "marks"),
+            owed: quoted(&text, "owed"),
             files: std::iter::once(made)
                 .chain(Some(file).filter(same))
                 .collect(),
             recipe,
         }))
+    }
+}
+
+impl Whose {
+    /// The marks and debts of this picture, by the records beside the files that are
+    /// this picture and its linear master, under whatever name they were kept. `None`:
+    /// there is no such record.
+    fn recorded(&self, edits: &Path) -> Option<[Vec<String>; 2]> {
+        let files = [self.elsewhere(edits), self.developed(edits).ok()];
+        let mut found: Option<[Vec<String>; 2]> = None;
+        for file in files.into_iter().flatten() {
+            let Ok(Some(record)) = Record::beside(&file) else {
+                continue;
+            };
+            let all = found.get_or_insert_default();
+            for (words, more) in all.iter_mut().zip([record.marks, record.owed]) {
+                for word in more {
+                    if !words.contains(&word) {
+                        words.push(word);
+                    }
+                }
+            }
+        }
+        found
     }
 }
 
@@ -132,15 +159,30 @@ impl History {
             files.push(self.freeze(file)?);
         }
         let now = Whose::with_linear(&self.edits);
+        // Of the picture that goes: a render has written over the record that lay
+        // here, so it is the one beside the copy that somebody kept.
+        let replaced = self.lines.iter().rev().find_map(|l| l.whose.clone());
+        let its_own = replaced.as_ref().and_then(|w| w.recorded(&self.edits));
         self.add_if(
             |h| h.closed.clone(),
             |h| {
                 let by = h.signed(by)?;
                 let was = h.lines.iter().rev().find_map(|l| l.whose.clone());
+                let picture = was
+                    .as_ref()
+                    .is_none_or(|w| (w.bytes, &w.print) != (now.bytes, &now.print));
+                let linear = was.as_ref().and_then(|w| w.linear.as_ref());
                 ensure!(
-                    was.as_ref()
-                        .is_none_or(|w| (w.bytes, &w.print) != (now.bytes, &now.print)),
+                    picture || linear.is_some_and(|l| Some(l) != now.linear.as_ref()),
                     "{} is the picture that this history is for already",
+                    now.name
+                );
+                ensure!(
+                    picture || by.kind == Hand::Person,
+                    "{} is the picture that this history is for already, and only the linear master \
+                     beside it (master.tiff) is another one. The record beside {} says nothing of \
+                     that, so only a person says that it is the same photograph",
+                    now.name,
                     now.name
                 );
                 let mut what = json!({"now": now, "was": was});
@@ -148,8 +190,13 @@ impl History {
                     // Its own words, also when it has none: that is not the same as
                     // no record.
                     what["marks"] = json!(record.marks);
+                    what["owed"] = json!(record.owed);
                     what["picture_sha256"] = record.picture.as_str().into();
                     what["recipe_sha256"] = record.recipe.as_str().into();
+                }
+                if let Some([marks, owed]) = its_own.filter(|_| was == replaced) {
+                    what["was_marks"] = json!(marks);
+                    what["was_owed"] = json!(owed);
                 }
                 let mut line = Line::new(&by, "step");
                 line.kind = MERGE.into();
@@ -265,22 +312,33 @@ impl History {
         }
     }
 
-    /// The marks of the merge that made it, as the render's record said them. A
-    /// record without a mark has none, and so has a picture without a record: that
-    /// is how every picture is judged that lies there under the photograph's name.
+    /// The marks of the picture that is asked for and what is still to be checked of
+    /// it: as the record said that its own merge brought, and as the merge after it
+    /// found them beside the copy that was kept. A record without a mark has none, and
+    /// so has a picture without a record: that is how every picture is judged that lies
+    /// there under the photograph's name.
     pub fn marks_of_the_picture(&self) -> Vec<String> {
         let on: HashSet<u64> = self.steps_on(0).into_iter().collect();
-        let Some(last) = self.merges().rfind(|l| on.contains(&l.n)) else {
-            return Vec::new();
-        };
-        let said = last.what.as_ref().and_then(|w| w.get("marks"));
-        if let Some(said) = said.and_then(|m| serde_json::from_value(m.clone()).ok()) {
-            return said;
+        let own = self.merges().rfind(|l| on.contains(&l.n));
+        let next = self.merges().find(|l| own.is_none_or(|o| l.n > o.n));
+        let mut all: Vec<String> = Vec::new();
+        for (line, keys) in [(own, ["marks", "owed"]), (next, ["was_marks", "was_owed"])] {
+            let what = line.and_then(|l| l.what.as_ref());
+            for said in keys.iter().filter_map(|key| what?.get(key)) {
+                let said: Vec<String> = serde_json::from_value(said.clone()).unwrap_or_default();
+                all.extend(said);
+            }
         }
-        // A step of before this was kept apart.
-        let mut marks = last.marks.clone();
-        marks.retain(|m| m != Mark::NotDeclared.word());
-        marks
+        // A step of before its record's words were kept apart.
+        if let Some(own) = own
+            && own.what.as_ref().is_none_or(|w| w.get("marks").is_none())
+        {
+            all.extend(own.marks.iter().cloned());
+            all.retain(|m| m != Mark::NotDeclared.word());
+        }
+        let mut seen = HashSet::new();
+        all.retain(|m| seen.insert(m.clone()));
+        all
     }
 
     /// Where that picture is.

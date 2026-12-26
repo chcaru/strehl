@@ -2406,6 +2406,18 @@ fn save_recipe_for(
     path: &Path,
     recipe: &DevelopmentRecipe,
 ) -> anyhow::Result<()> {
+    save_recipe_over_ours(bases, unread, path, recipe, &|_| false)
+}
+
+/// The same with a history: a settings file that a step of it wrote, by its SHA-256, is
+/// known like one that this session wrote.
+fn save_recipe_over_ours(
+    bases: &SpotBases,
+    unread: &unread::UnreadFiles,
+    path: &Path,
+    recipe: &DevelopmentRecipe,
+    ours: &dyn Fn(&str) -> bool,
+) -> anyhow::Result<()> {
     unread::refuse_unopened(unread, path)?;
     let mut bases = bases
         .lock()
@@ -2421,6 +2433,7 @@ fn save_recipe_for(
         .each_ref()
         .map(|key| bases.remove(key).unwrap_or_default());
     let [settings, sides @ ..] = &mut known;
+    unread::know_ours(path, settings, ours);
     let result = save_recipe_over(path, recipe, settings, sides.each_mut());
     bases.extend(keys.into_iter().zip(known));
     drop(bases);
