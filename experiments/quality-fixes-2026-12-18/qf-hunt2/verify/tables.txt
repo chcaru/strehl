@@ -1,0 +1,357 @@
+## 0-count.txt
+all by lot           {'fault, seen when looked for': 10, "the animal's own": 8, 'fault, seen at once': 1, 'cannot tell': 1}
+all of the hunters   {'fault, seen at once': 19, "the animal's own": 3, 'fault, seen when looked for': 22, 'cannot tell': 1}
+h1-1                 {'fault, seen at once': 1, 'fault, seen when looked for': 2}
+h1-2                 {'fault, seen at once': 3}
+h1-3                 {"the animal's own": 2, 'fault, seen when looked for': 1}
+h2-1                 {'fault, seen when looked for': 3}
+h2-2                 {'fault, seen at once': 3}
+h2-3                 {"the animal's own": 1, 'fault, seen when looked for': 1, 'cannot tell': 1}
+h2-4                 {'fault, seen when looked for': 2, 'fault, seen at once': 1}
+h2-5                 {'fault, seen at once': 2, 'fault, seen when looked for': 1}
+h3-1                 {'fault, seen when looked for': 3}
+h3-2                 {'fault, seen when looked for': 2, 'fault, seen at once': 1}
+h4-1                 {'fault, seen when looked for': 3}
+h4-2                 {'fault, seen when looked for': 2, 'fault, seen at once': 1}
+h5-1                 {'fault, seen at once': 3}
+h5-2                 {'fault, seen at once': 3}
+h5-3                 {'fault, seen when looked for': 1}
+h5-4                 {'fault, seen at once': 1, 'fault, seen when looked for': 1}
+random               {'fault, seen when looked for': 10, "the animal's own": 8, 'fault, seen at once': 1, 'cannot tell': 1}
+
+## cutmask.txt
+h2-5 (2334, 1630) lost bright px 1267, of them marked by the hand: 100 % (first list), 100 % (second list)
+h2-5 (1910, 2306) lost bright px 1020, of them marked by the hand: 100 % (first list), 100 % (second list)
+h2-5 (474, 6454) lost bright px 410, of them marked by the hand: 73 % (first list), 73 % (second list)
+h2-5 (446, 8156) lost bright px 85, of them marked by the hand: 100 % (first list), 100 % (second list)
+h3-2 (463, 8116) lost bright px 86, of them marked by the hand: 100 % (first list), 100 % (second list)
+h2-5 (918, 3970) lost bright px 350, of them marked by the hand: 0 % (first list), 0 % (second list)
+control (6082, 5065) lost bright px 0, of them marked by the hand: 0 % (first list), 0 % (second list)
+control (4507, 2066) lost bright px 0, of them marked by the hand: 0 % (first list), 0 % (second list)
+
+## engine.py-bands-beetle.txt
+h5-4     (3759, 3168) sharp 100 | nearest plane by size, away from sharp:   -1   -1   -1    0  -97  -49 | left over: 0.08 0.03 0.07 0.44 0.57 0.25 | left over with the sharp plane:  0.10  0.03  0.07  0.44  1.61  2.12
+h5-4     (3546, 3873) sharp 108 | nearest plane by size, away from sharp:    0    0    1   -4    0  -27 | left over: 0.19 0.13 0.39 1.07 0.99 0.44 | left over with the sharp plane:  0.19  0.13  0.40  1.15  0.99  1.43
+control  (3952, 3113) sharp  98 | nearest plane by size, away from sharp:    0    0    0    0    0    3 | left over: 0.02 0.00 0.00 0.00 0.00 0.00 | left over with the sharp plane:  0.02  0.00  0.00  0.00  0.00  0.00
+control  (5215, 4176) sharp  88 | nearest plane by size, away from sharp:    0    0    0    0    0   -5 | left over: 0.02 0.01 0.00 0.00 0.00 0.00 | left over with the sharp plane:  0.02  0.01  0.00  0.00  0.00  0.00
+control  (4118, 2820) sharp  92 | nearest plane by size, away from sharp:    0    0    0    1    1   -9 | left over: 0.06 0.01 0.01 0.00 0.01 0.04 | left over with the sharp plane:  0.06  0.01  0.01  0.00  0.01  0.04
+control  (4225, 4024) sharp 104 | nearest plane by size, away from sharp:   -1   -1   -1   -1    1   -3 | left over: 0.36 0.17 0.06 0.02 0.02 0.00 | left over with the sharp plane:  0.79  0.40  0.10  0.04  0.02  0.01
+control  (4076, 3600) sharp 102 | nearest plane by size, away from sharp:   -1   -2   -2    5    6   -8 | left over: 0.64 0.43 0.36 0.26 0.19 0.40 | left over with the sharp plane:  0.70  0.73  0.82  0.70  0.53  0.49
+control  (3467, 2802) sharp  97 | nearest plane by size, away from sharp:   -1   -1   -1   -1   -2    8 | left over: 0.07 0.01 0.01 0.03 0.05 0.01 | left over with the sharp plane:  0.16  0.06  0.04  0.03  0.06  0.02
+control  (4191, 4554) sharp 110 | nearest plane by size, away from sharp:    0    0    0    0   -2    7 | left over: 0.05 0.03 0.02 0.02 0.03 0.03 | left over with the sharp plane:  0.05  0.03  0.02  0.02  0.04  0.06
+control  (4073, 4578) sharp 111 | nearest plane by size, away from sharp:    0    0    0   -1   -1   -1 | left over: 0.04 0.02 0.01 0.01 0.00 0.04 | left over with the sharp plane:  0.04  0.02  0.01  0.01  0.01  0.04
+control  (4126, 3709) sharp 102 | nearest plane by size, away from sharp:    1    2    3   -3   -5   -8 | left over: 0.34 0.36 0.25 0.19 0.13 0.54 | left over with the sharp plane:  0.38  0.59  0.76  0.68  0.36  0.58
+control  (4123, 4972) sharp 112 | nearest plane by size, away from sharp:    0    0    0    1   -2   -6 | left over: 0.01 0.00 0.00 0.00 0.00 0.02 | left over with the sharp plane:  0.01  0.00  0.00  0.00  0.00  0.03
+control  (4635, 4445) sharp 104 | nearest plane by size, away from sharp:    0    0    0    0   -1   -5 | left over: 0.02 0.01 0.01 0.00 0.01 0.01 | left over with the sharp plane:  0.02  0.01  0.01  0.00  0.03  0.02
+control  (4060, 2869) sharp  94 | nearest plane by size, away from sharp:   -1   -1   -1   -1    0    1 | left over: 0.07 0.02 0.01 0.01 0.02 0.04 | left over with the sharp plane:  0.08  0.04  0.02  0.01  0.02  0.04
+
+## engine.py-bands-dragonfly.txt
+h5-1     (2628, 2984) sharp  73 | nearest plane by size, away from sharp:   -3   -2   -1   -3   -5    2 | left over: 0.69 0.52 0.27 0.08 0.10 0.02 | left over with the sharp plane:  1.34  0.82  0.28  0.08  0.14  0.03
+h5-1     (1824, 3471) sharp  69 | nearest plane by size, away from sharp:   -2   -2   -1   -6    7  -27 | left over: 0.11 0.19 0.44 0.68 0.30 0.12 | left over with the sharp plane:  0.16  0.20  0.44  0.68  0.32  0.27
+h5-1     (2212, 4552) sharp  64 | nearest plane by size, away from sharp:    1    1    3    7   15   38 | left over: 0.15 0.07 0.10 0.10 0.07 0.30 | left over with the sharp plane:  0.16  0.07  0.15  0.64  1.44  2.56
+h5-1     (2712, 3636) sharp  79 | nearest plane by size, away from sharp:    0    0    0   -4   -4   -8 | left over: 0.12 0.07 0.05 0.05 0.02 0.00 | left over with the sharp plane:  0.12  0.07  0.05  0.09  0.08  0.07
+h5-1     (3163, 5371) sharp  73 | nearest plane by size, away from sharp:    0    1    3    9   17   20 | left over: 0.07 0.08 0.29 0.46 0.21 0.08 | left over with the sharp plane:  0.07  0.13  0.50  0.90  1.14  0.61
+h5-2     (2828, 3200) sharp 101 | nearest plane by size, away from sharp:  -22  -15  -15  -14  -50  -62 | left over: 0.85 0.55 0.57 0.61 0.63 0.11 | left over with the sharp plane:  1.31  1.08  1.06  1.25  1.11  2.65
+h5-2     (2843, 3018) sharp 102 | nearest plane by size, away from sharp: -101  -89  -87   48   48  -75 | left over: 1.00 1.00 1.01 1.41 2.25 5.19 | left over with the sharp plane:  2.45  5.18 11.11 20.44 23.17 28.29
+h5-2     (2800, 3280) sharp  93 | nearest plane by size, away from sharp:  -14  -12   -7   -5   -5  -44 | left over: 0.57 0.51 0.63 0.32 0.14 0.31 | left over with the sharp plane:  1.17  1.10  0.96  0.42  0.17  0.33
+h5-2     (2839, 3122) sharp 103 | nearest plane by size, away from sharp:  -72   42   14   39   37  -69 | left over: 1.00 1.00 0.96 0.99 1.67 2.41 | left over with the sharp plane:  1.20  1.88  3.08  2.75  4.49  7.39
+h5-2     (2766, 3722) sharp  76 | nearest plane by size, away from sharp:    5    4    9   19  -25  -45 | left over: 0.36 0.30 0.57 0.62 0.43 0.08 | left over with the sharp plane:  0.84  0.58  0.72  1.76  1.69  0.69
+h4-2     (1650, 3896) sharp  59 | nearest plane by size, away from sharp:    7   14   15   14    9   16 | left over: 0.96 0.88 0.83 0.77 0.20 0.04 | left over with the sharp plane:  1.19  1.63  3.06  2.16  0.34  0.12
+control  (3836, 2674) sharp 100 | nearest plane by size, away from sharp:    0    0    0    0   -1    2 | left over: 0.10 0.02 0.00 0.00 0.00 0.00 | left over with the sharp plane:  0.10  0.02  0.00  0.00  0.00  0.00
+control  (2380, 2437) sharp  78 | nearest plane by size, away from sharp:    0    0   -1   -1    0   10 | left over: 0.15 0.03 0.01 0.00 0.00 0.00 | left over with the sharp plane:  0.15  0.03  0.01  0.00  0.00  0.01
+control  (2729, 3920) sharp  76 | nearest plane by size, away from sharp:    3    2    1    1   -3   -8 | left over: 0.23 0.10 0.04 0.04 0.03 0.00 | left over with the sharp plane:  0.45  0.18  0.06  0.05  0.04  0.03
+control  (2211, 5600) sharp  54 | nearest plane by size, away from sharp:    0   -1   -2   -1   -1    0 | left over: 0.07 0.02 0.01 0.01 0.01 0.00 | left over with the sharp plane:  0.07  0.02  0.01  0.01  0.01  0.00
+control  (3458, 5348) sharp  88 | nearest plane by size, away from sharp:    0    0    0    0    0   10 | left over: 0.06 0.01 0.00 0.00 0.00 0.01 | left over with the sharp plane:  0.06  0.01  0.00  0.00  0.00  0.01
+control  (2243, 1848) sharp  88 | nearest plane by size, away from sharp:    0    0   -1   -3   -2  -20 | left over: 0.11 0.03 0.01 0.00 0.00 0.01 | left over with the sharp plane:  0.11  0.03  0.03  0.01  0.00  0.01
+control  (2972, 3527) sharp 104 | nearest plane by size, away from sharp:   23   43   21   19   21   44 | left over: 1.73 1.12 0.91 0.47 0.19 0.50 | left over with the sharp plane: 21.56 18.74  8.95  5.30  2.11  0.82
+control  (2494, 5023) sharp  61 | nearest plane by size, away from sharp:    1    3    3   -1    1   -6 | left over: 0.20 0.07 0.02 0.00 0.00 0.01 | left over with the sharp plane:  0.25  0.10  0.03  0.00  0.00  0.01
+control  (3008, 2038) sharp 116 | nearest plane by size, away from sharp:    0   -1   -2   -4   -5   -7 | left over: 0.09 0.03 0.02 0.01 0.01 0.00 | left over with the sharp plane:  0.09  0.03  0.02  0.03  0.02  0.00
+control  (1977, 2385) sharp  73 | nearest plane by size, away from sharp:    0    0    0    0    1   -5 | left over: 0.09 0.02 0.00 0.00 0.00 0.00 | left over with the sharp plane:  0.09  0.02  0.00  0.00  0.00  0.00
+control  (1895, 5257) sharp  55 | nearest plane by size, away from sharp:   -1   -1   -1   -3   -3    0 | left over: 0.09 0.05 0.04 0.04 0.01 0.00 | left over with the sharp plane:  0.12  0.06  0.05  0.07  0.02  0.00
+control  (3251, 4560) sharp 107 | nearest plane by size, away from sharp:    0    0    0   -4   -8   -9 | left over: 0.09 0.05 0.06 0.06 0.01 0.00 | left over with the sharp plane:  0.09  0.05  0.06  0.08  0.03  0.00
+
+## engine.py-noclamp.txt
+red on the floor: 46.7 % of px; there the unclamped sum is lower in 97.5 % of them, by 26 DN in the middle; under 0 in 45.9 %
+green on the floor: 53.5 % of px; there the unclamped sum is lower in 98.0 % of them, by 50 DN in the middle; under 0 in 46.8 %
+blue on the floor: 26.9 % of px; there the unclamped sum is lower in 92.9 % of them, by 5 DN in the middle; under 0 in 21.2 %
+
+## engine.py-red-beetle.txt
+beetle false red: 7083 px in 247 patches, 0.3008 % of the lit; with a plane three beyond the depth of field in the merge's place: 820 px
+  red ON the floor             false   1.0 %   others as light  24.1 %  | within 5 %: 1.1 against 27.4; merge over floor, middle: 3.67 against 1.52
+  green ON the floor           false  54.3 %   others as light  33.3 %  | within 5 %: 57.0 against 39.1; merge over floor, middle: 1.00 against 1.24
+  blue ON the floor            false  49.0 %   others as light  29.0 %  | within 5 %: 51.1 against 32.9; merge over floor, middle: 1.04 against 1.40
+   (3603, 3811) 298 px merge R G B [235. 168.  78.] | sharp shot [ 364. 1020.  301.] | floor [ 33. 125.  38.] | on the floor R G B [ 0. 45. 20.]
+   (4914, 2962) 339 px merge R G B [128.  85.  37.] | sharp shot [156. 346. 139.] | floor [30. 80. 36.] | on the floor R G B [ 1. 53. 86.]
+   (4904, 3229) 368 px merge R G B [99. 93. 40.] | sharp shot [111. 210.  82.] | floor [26. 89. 39.] | on the floor R G B [ 0. 53. 70.]
+
+## engine.py-red-dragonfly.txt
+dragonfly false red: 32081 px in 657 patches, 0.3703 % of the lit; with a plane three beyond the depth of field in the merge's place: 205 px
+  red ON the floor             false  21.4 %   others as light  16.7 %  | within 5 %: 22.0 against 19.9; merge over floor, middle: 2.14 against 1.57
+  green ON the floor           false  64.0 %   others as light  22.3 %  | within 5 %: 65.9 against 28.3; merge over floor, middle: 1.00 against 1.44
+  blue ON the floor            false  63.5 %   others as light  18.9 %  | within 5 %: 65.2 against 22.2; merge over floor, middle: 1.00 against 1.53
+   (2778, 3037) 344 px merge R G B [1126. 1064.  490.] | sharp shot [1594. 3606. 1605.] | floor [ 451. 1021.  480.] | on the floor R G B [32. 72. 78.]
+   (2812, 3236) 64 px merge R G B [2530. 1196.  504.] | sharp shot [1036. 1507.  619.] | floor [ 582. 1056.  466.] | on the floor R G B [ 0. 62. 66.]
+   (2780, 2924) 146 px merge R G B [1516.  618.  309.] | sharp shot [4490. 4637. 2666.] | floor [287. 592. 290.] | on the floor R G B [28. 69. 68.]
+   (2870, 3056) 124 px merge R G B [101. 240. 110.] | sharp shot [ 236. 1122.  487.] | floor [ 91. 240. 110.] | on the floor R G B [ 69. 100. 100.]
+
+## engine.py-veil-beetle.txt
+beetle extra light 12 codes or more: 0.098 % of the window, missing light 25 codes or more: 0.097 %
+  h5-4 (3759, 3168) sharp plane 100: extra 20 codes (3756 px), missing 1 codes (0 px); merge 23, near planes 3 to 3
+  h5-4 (3546, 3873) sharp plane 108: extra 18 codes (1084 px), missing 3 codes (0 px); merge 22, near planes 3 to 3
+  400 places drawn by lot: extra over 12 codes at 2, missing over 25 at 11
+
+## engine.py-veil-dragonfly.txt
+dragonfly extra light 12 codes or more: 0.243 % of the window, missing light 25 codes or more: 0.489 %
+  h5-1 (2628, 2984) sharp plane 73: extra 46 codes (1000 px), missing 42 codes (120 px); merge 80, near planes 31 to 34
+  h5-1 (1824, 3471) sharp plane 69: extra 46 codes (2152 px), missing 7 codes (0 px); merge 76, near planes 27 to 30
+  h5-1 (2212, 4552) sharp plane 64: extra 15 codes (36 px), missing 69 codes (1076 px); merge 47, near planes 28 to 32
+  h5-1 (2712, 3636) sharp plane 79: extra 0 codes (0 px), missing 33 codes (56 px); merge 255, near planes 255 to 255
+  h5-1 (3163, 5371) sharp plane 73: extra 31 codes (720 px), missing 47 codes (292 px); merge 66, near planes 32 to 35
+  h5-2 (2828, 3200) sharp plane 101: extra -3 codes (0 px), missing 97 codes (1776 px); merge 60, near planes 156 to 184
+  h5-2 (2843, 3018) sharp plane 102: extra -6 codes (0 px), missing 68 codes (1928 px); merge 51, near planes 119 to 126
+  h5-2 (2800, 3280) sharp plane 93: extra 0 codes (0 px), missing 55 codes (1580 px); merge 141, near planes 196 to 200
+  h5-2 (2839, 3122) sharp plane 103: extra 10 codes (0 px), missing 85 codes (2228 px); merge 88, near planes 173 to 187
+  h5-2 (2766, 3722) sharp plane 76: extra 0 codes (0 px), missing 62 codes (1756 px); merge 154, near planes 217 to 222
+  h4-2 (1650, 3896) sharp plane 59: extra 33 codes (1200 px), missing 33 codes (100 px); merge 51, near planes 16 to 19
+  400 places drawn by lot: extra over 12 codes at 6, missing over 25 at 27
+
+## engine.py-violet.txt
+unit 1.0 | kept merge against fold-unset, middle |difference| 0.00 DN
+(5025, 5356) plane 129 | under half: 193 of 2165 lit px | shot [ 62. 112.  50.] merge [33. 50. 67.] floor [33. 50. 19.] on the floor R G B % [89. 97.  0.] | haze rule [ 61. 109.  50.] the same with no clamp [ 61. 109.  50.]
+(5021, 5496) plane 128 | under half: 263 of 1796 lit px | shot [40. 78. 35.] merge [14. 22. 19.] floor [14. 22.  9.] on the floor R G B % [100. 100.  19.] | haze rule [18. 27. 12.] the same with no clamp [18. 27. 12.]
+(5007, 5785) plane 130 | under half: 429 of 1855 lit px | shot [ 76. 166.  80.] merge [35. 60. 65.] floor [34. 59. 23.] on the floor R G B % [91. 99. 19.] | haze rule [ 78. 173.  80.] the same with no clamp [ 78. 173.  80.]
+(4989, 5615) plane 121 | under half: 435 of 524 lit px | shot [ 96. 190.  68.] merge [16. 34. 18.] floor [15. 34. 12.] on the floor R G B % [90. 98. 57.] | haze rule [ 80. 163.  60.] the same with no clamp [ 80. 163.  60.]
+(4990, 5857) plane 125 | under half: 564 of 1537 lit px | shot [ 91. 156.  49.] merge [30. 50. 17.] floor [30. 50. 16.] on the floor R G B % [78. 95. 69.] | haze rule [47. 66. 25.] the same with no clamp [47. 66. 25.]
+(4992, 5437) plane 118 | under half: 434 of 682 lit px | shot [ 61. 129.  48.] merge [19. 37. 38.] floor [17. 36. 13.] on the floor R G B % [78. 88. 10.] | haze rule [46. 88. 41.] the same with no clamp [46. 88. 41.]
+control on the body (4500, 4800) plane 119 | under half: 733 of 3840 lit px | shot [1069. 1537.  132.] merge [196. 218.  38.] floor [178. 213.  27.] on the floor R G B % [73. 79. 68.] | haze rule [263. 383.  45.] the same with no clamp [247. 342.  41.]
+control on the body (4300, 5300) plane 129 | under half: 590 of 3840 lit px | shot [317. 468.  85.] merge [115. 150.  37.] floor [106. 127.  29.] on the floor R G B % [41. 47. 47.] | haze rule [117. 153.  42.] the same with no clamp [106. 141.  40.]
+control on the body (4700, 4600) plane 114 | under half: 21 of 3828 lit px | shot [252. 363.  54.] merge [103. 135.  28.] floor [ 68. 113.  25.] on the floor R G B % [ 5.  0. 14.] | haze rule [102. 133.  28.] the same with no clamp [102. 133.  28.]
+
+## filled.txt
+sizes (9504, 6336, 3) (9504, 6336)
+h1-2 (5663, 5714) filled 20 %; in those px the chosen picture is like the filled one 0.91, like the unfilled master 0.03
+  beside (5863, 5714) filled 0 %
+h1-2 (5664, 5340) filled 15 %; in those px the chosen picture is like the filled one 0.91, like the unfilled master 0.19
+  beside (5864, 5340) filled 0 %
+h1-2 (593, 5198) filled 6 %; in those px the chosen picture is like the filled one 0.94, like the unfilled master -0.57
+  beside (793, 5198) filled 14 %; in those px the chosen picture is like the filled one 0.94, like the unfilled master 0.04
+h1-2 (5631, 5695) filled 25 %; in those px the chosen picture is like the filled one 0.89, like the unfilled master 0.33
+  beside (5831, 5695) filled 0 %
+h1-2 (4390, 7919) filled 8 %; in those px the chosen picture is like the filled one 0.96, like the unfilled master 0.06
+  beside (4590, 7919) filled 0 %
+h3-2 (601, 5337) filled 47 %; in those px the chosen picture is like the filled one 0.88, like the unfilled master 0.04
+  beside (801, 5337) filled 38 %; in those px the chosen picture is like the filled one 0.94, like the unfilled master -0.07
+h3-2 (560, 5485) filled 19 %; in those px the chosen picture is like the filled one 0.94, like the unfilled master -0.12
+  beside (760, 5485) filled 10 %; in those px the chosen picture is like the filled one 0.84, like the unfilled master 0.25
+h3-2 (1095, 4850) filled 23 %; in those px the chosen picture is like the filled one 0.95, like the unfilled master 0.13
+  beside (1295, 4850) filled 0 %
+h3-2 (5727, 4923) filled 34 %; in those px the chosen picture is like the filled one 0.93, like the unfilled master 0.12
+  beside (5927, 4923) filled 3 %; in those px the chosen picture is like the filled one 0.93, like the unfilled master 0.51
+h3-2 (463, 8116) filled 50 %; in those px the chosen picture is like the filled one -0.50, like the unfilled master -0.50
+  beside (663, 8116) filled 0 %
+
+## finish.py-cut.txt
+(2334, 1630) limit 287 DN; bright things partly on black (px, share gone, where, DN gone, DN kept): [(2659, 0.4, (2364, 1637), 891.0, 1015.0)]
+(1910, 2306) limit 57 DN; bright things partly on black (px, share gone, where, DN gone, DN kept): [(1198, 0.9, (1904, 2312), 193.0, 85.0), (48, 0.46, (1938, 2268), 87.0, 99.0)]
+(474, 6454) limit 31 DN; bright things partly on black (px, share gone, where, DN gone, DN kept): [(746, 0.66, (496, 6465), 168.0, 238.0)]
+(446, 8156) limit 42 DN; bright things partly on black (px, share gone, where, DN gone, DN kept): [(131, 0.86, (459, 8121), 162.0, 71.0)]
+(463, 8116) limit 21 DN; bright things partly on black (px, share gone, where, DN gone, DN kept): [(3894, 0.19, (464, 8163), 39.0, 55.0)]
+(918, 3970) limit 60 DN; bright things partly on black (px, share gone, where, DN gone, DN kept): [(875, 0.43, (948, 3962), 156.0, 459.0)]
+
+## finish.py-fill.txt
+h1-2 (5663, 5714) changed px  329: best shift y -92 x 81 (0.40), of the eight: False; from round the box 0 % | unchanged px: y 0 x 0 (0.90) | upside down 0.62  eight: 0.22 -0.01 0.06 -0.03 -0.01 0.17 -0.02 -0.12
+h1-2 (5664, 5340) changed px  149: best shift y 53 x 11 (0.70), of the eight: False; from round the box 0 % | unchanged px: y 0 x 0 (0.93) | upside down 0.55  eight: 0.15 -0.03 -0.01 0.00 -0.04 -0.13 -0.18 0.00
+h1-2 (593, 5198) changed px  449: best shift y 14 x 24 (0.78), of the eight: False; from round the box 85 % | unchanged px: y 0 x 0 (0.69) | upside down 0.74  eight: 0.16 -0.62 0.23 -0.07 -0.20 0.11 0.30 -0.06
+h1-2 (5631, 5695) changed px  354: best shift y -86 x -87 (0.52), of the eight: False; from round the box 0 % | unchanged px: y 0 x -1 (0.83) | upside down 0.65  eight: 0.39 0.09 -0.03 -0.05 0.05 0.14 -0.06 0.13
+h1-2 (4390, 7919) changed px  205: best shift y -27 x 60 (0.68), of the eight: False; from round the box 0 % | unchanged px: y 0 x 0 (0.92) | upside down 0.70  eight: 0.00 0.02 -0.12 -0.06 0.09 -0.29 0.22 -0.32
+h3-2 (601, 5337) changed px  845: best shift y 23 x 41 (0.60), of the eight: True; from round the box 79 % | unchanged px: y 0 x 0 (0.96) | upside down 0.39  eight: 0.60 0.09 -0.10 0.06 0.03 0.00 0.05 0.15
+h3-2 (560, 5485) changed px  692: best shift y 23 x 41 (0.53), of the eight: True; from round the box 100 % | unchanged px: y 0 x 0 (0.00) | upside down 0.40  eight: 0.53 0.27 0.24 0.04 0.11 -0.14 0.04 -0.15
+h3-2 (580, 5480) changed px  942: best shift y 23 x 41 (0.49), of the eight: True; from round the box 100 % | unchanged px: y 0 x 0 (0.63) | upside down 0.36  eight: 0.49 0.24 0.22 0.03 0.13 -0.14 0.06 -0.14
+h3-2 (1095, 4850) changed px  311: best shift y 23 x 41 (0.61), of the eight: True; from round the box 100 % | unchanged px: y 0 x 0 (0.00) | upside down 0.51  eight: 0.61 0.04 0.19 -0.03 -0.07 -0.02 -0.16 0.07
+h3-2 (5727, 4923) changed px  312: best shift y 23 x 41 (0.87), of the eight: True; from round the box 23 % | unchanged px: y 0 x 0 (0.95) | upside down 0.51  eight: 0.87 0.00 -0.17 -0.25 -0.11 0.05 -0.07 -0.02
+h3-2 (463, 8116) lies in none of the four fields
+field (5790, 4850, 6030, 5160) steps over 12 codes on the line at +41: 6, the 20 lines round it: 5.1 (most 11) | level at +23: 4, round it 4.5 (most 15)
+field (5330, 4900, 5820, 5950) steps over 12 codes on the line at +41: 114, the 20 lines round it: 133.4 (most 201) | level at +23: 98, round it 80.0 (most 102)
+field (4230, 7900, 4640, 8650) steps over 12 codes on the line at +41: 18, the 20 lines round it: 17.4 (most 38) | level at +23: 16, round it 20.0 (most 40)
+field (560, 4850, 1100, 5500) steps over 12 codes on the line at +41: 45, the 20 lines round it: 14.8 (most 26) | level at +23: 40, round it 30.1 (most 47)
+
+## finish.py-hair.txt
+matte (9504, 6336) chosen (9143, 6698)
+(3694, 6550) lines of 12 px or more in the master that lie on pure ground in the chosen picture: 1, longest 65 px, 309 px in all; their light 20 DN, ground 7.8; matte there 0.00; chosen 0.0 codes
+(3602, 6634) lines of 12 px or more in the master that lie on pure ground in the chosen picture: 1, longest 36 px, 144 px in all; their light 15 DN, ground 6.7; matte there 0.01; chosen 0.1 codes
+(2402, 8178) lines of 12 px or more in the master that lie on pure ground in the chosen picture: 0, longest 0 px, 0 px in all; their light 0 DN, ground 6.3; matte there 0.00; chosen 0.0 codes
+(4790, 6806) lines of 12 px or more in the master that lie on pure ground in the chosen picture: 1, longest 16 px, 59 px in all; their light 12 DN, ground 7.1; matte there 0.00; chosen 0.0 codes
+(3870, 6390) lines of 12 px or more in the master that lie on pure ground in the chosen picture: 2, longest 19 px, 114 px in all; their light 15 DN, ground 9.2; matte there 0.03; chosen 0.3 codes
+
+## finish.py-lobe.txt
+(6082, 5065) from outside in, every 4 px, chosen: [0, 0, 0, 0, 0, 0, 19, 24, 26, 28, 30, 34] | master at +2 stops: [6, 6, 7, 7, 7, 8, 10, 11, 13, 15, 17, 19]
+(33, 5891) from outside in, every 4 px, chosen: [0, 0, 0, 0, 0, 0, 19, 24, 26, 28, 30, 32] | master at +2 stops: [3, 3, 4, 4, 5, 7, 10, 12, 13, 15, 17, 19]
+(564, 5192) from outside in, every 4 px, chosen: [0, 0, 0, 0, 0, 0, 19, 23, 27, 29, 35, 43] | master at +2 stops: [6, 6, 7, 7, 8, 9, 12, 13, 15, 17, 20, 23]
+(4507, 2066) from outside in, every 4 px, chosen: [0, 0, 0, 0, 0, 0, 15, 19, 24, 30, 37, 44] | master at +2 stops: [3, 3, 4, 5, 7, 9, 14, 17, 21, 24, 28, 30]
+
+## finish.py-rim.txt
+left rim   chosen               rough 2.31 px, largest jump from row to row 19 px, middle column 2030
+left rim   limits with the 2 %  rough 1.74 px, largest jump from row to row 20 px, middle column 2026
+left rim   limits without it    rough 2.67 px, largest jump from row to row 37 px, middle column 2007
+           strip between chosen and that: 25 px in the middle row, 23459 px in all; its light 5.5 DN, ground 2.2; specks (over 5 sigma of the ground): strip 1.54 %, ground 0.25 %, skin 21.92 %
+right rim  chosen               rough 0.69 px, largest jump from row to row 12 px, middle column 4287
+right rim  limits with the 2 %  rough 2.29 px, largest jump from row to row 152 px, middle column 4408
+right rim  limits without it    rough 2.29 px, largest jump from row to row 154 px, middle column 4408
+           strip between chosen and that: 25 px in the middle row, 104897 px in all; its light 5.6 DN, ground 4.6; specks (over 5 sigma of the ground): strip 0.99 %, ground 0.88 %, skin 26.94 %
+h5-3 (2050, 6100) codes across, every 5 px: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 38, 88, 151] | master DN: [5, 5, 5, 5, 5, 7, 6, 6, 7, 8, 11, 21, 39, 72, 259, 2156]
+h5-3 (2145, 6420) codes across, every 5 px: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 67, 126, 193, 128, 152] | master DN: [6, 3, 5, 6, 6, 7, 7, 8, 10, 26, 51, 119, 469, 3327, 525, 963]
+h5-3 (1965, 4348) codes across, every 5 px: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 97, 53, 48, 78] | master DN: [3, 3, 4, 4, 5, 6, 6, 5, 5, 5, 7, 22, 280, 82, 66, 137]
+h5-3 (2315, 6920) codes across, every 5 px: [0, 0, 0, 0, 0, 0, 0, 0, 19, 52, 136, 178, 158, 109, 40, 23] | master DN: [5, 5, 5, 6, 7, 8, 10, 14, 36, 81, 440, 2712, 1264, 242, 67, 38]
+h5-3 (1208, 7540) codes across, every 5 px: [16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] | master DN: [36, 14, 8, 7, 6, 4, 5, 4, 4, 2, 3, 3, 3, 2, 2, 2]
+
+## fringe.py-beetle.txt
+beetle 400 glints; blue less green in x, y; red less green in x, y (px, median, and the error of the median)
+  -12 planes:  [ 0.04 -0.03  0.03 -0.02] +- [0.06 0.05 0.08 0.07] 400
+   -9 planes:  [ 0.12 -0.02  0.12  0.01] +- [0.05 0.05 0.09 0.07] 400
+   -6 planes:  [-0.06 -0.02 -0.07 -0.  ] +- [0.06 0.05 0.08 0.08] 400
+   -3 planes:  [-0.06 -0.01 -0.15  0.06] +- [0.03 0.03 0.04 0.04] 400
+   +0 planes:  [-0.03 -0.01 -0.14  0.09] +- [0.02 0.02 0.04 0.03] 400
+   +3 planes:  [-0.01  0.02 -0.08  0.13] +- [0.03 0.02 0.05 0.04] 400
+   +6 planes:  [ 0.2  -0.04  0.34  0.02] +- [0.05 0.05 0.07 0.08] 400
+   +9 planes:  [-0.04  0.07 -0.05  0.13] +- [0.07 0.07 0.12 0.1 ] 400
+  +12 planes:  [-0.11  0.01 -0.03  0.04] +- [0.06 0.06 0.08 0.09] 400
+
+## fringe.py-scarab.txt
+scarab 400 glints; blue less green in x, y; red less green in x, y (px, median, and the error of the median)
+  -12 planes:  [-0.32 -0.01  0.09  0.03] +- [0.07 0.06 0.08 0.07] 400
+   -9 planes:  [-0.33  0.    0.02 -0.03] +- [0.05 0.05 0.06 0.05] 400
+   -6 planes:  [-0.32 -0.02  0.05 -0.03] +- [0.05 0.05 0.05 0.05] 400
+   -3 planes:  [-0.25 -0.    0.09 -0.01] +- [0.04 0.04 0.04 0.04] 400
+   +0 planes:  [-0.18 -0.    0.11 -0.01] +- [0.04 0.04 0.04 0.04] 400
+   +3 planes:  [-0.17  0.    0.14 -0.01] +- [0.05 0.05 0.04 0.04] 400
+   +6 planes:  [-0.15  0.    0.23 -0.02] +- [0.05 0.05 0.06 0.05] 400
+   +9 planes:  [-0.07  0.02  0.3  -0.  ] +- [0.07 0.07 0.06 0.06] 400
+  +12 planes:  [-0.1   0.06  0.35  0.03] +- [0.1  0.08 0.07 0.07] 400
+
+## hairmatte.txt
+(3694, 6550) agrees with the saved matte in 100.0 %; line px lost 298; matte there with steps left out: none 0.00 A 0.00 B 0.76 C 0.00 AB 0.76 AC 0.00 BC 0.76 ABC 0.76
+(3602, 6634) agrees with the saved matte in 99.9 %; line px lost 130; matte there with steps left out: none 0.00 A 0.00 B 0.00 C 0.00 AB 0.08 AC 0.00 BC 0.00 ABC 0.08
+(2402, 8178) agrees with the saved matte in 99.9 %; line px lost 0; matte there with steps left out: none 0.00 A 0.00 B 0.00 C 0.00 AB 0.00 AC 0.00 BC 0.00 ABC 0.00
+(4790, 6806) agrees with the saved matte in 100.0 %; line px lost 59; matte there with steps left out: none 0.00 A 0.00 B 0.00 C 0.00 AB 0.40 AC 0.00 BC 0.00 ABC 0.40
+(3870, 6390) agrees with the saved matte in 100.0 %; line px lost 87; matte there with steps left out: none 0.01 A 0.01 B 0.01 C 0.01 AB 0.29 AC 0.01 BC 0.01 ABC 0.29
+
+## net.py-control.txt
+ramp 3 codes a px                  same     0  opposite     0
+edge 0 to 200 at 8 deg             same     0  opposite     0
+noise 8 codes                      same   150  opposite   115
+net 3 codes, 40 px                 same   852  opposite     0
+net 3 codes, 10 px                 same     0  opposite     0
+net 3 codes, phase turned at 200   same 123480  opposite  2520
+checker 3 codes, 40 px             same  1128  opposite     0
+
+## net.py-stage.txt
+store whole / fold-unset, middle ratio 0.99890953 corr 0.9986973123480758
+window merge, before the finish    2 codes:  18186 -  9961 = 0.228 %  4 codes:   2236 -  1801 = 0.012 %
+fold unset                         2 codes:  19836 - 10113 = 0.270 %  4 codes:   2699 -  1786 = 0.025 %
+fold haze                          2 codes:  17354 - 10378 = 0.193 %  4 codes:   2075 -  1908 = 0.005 %
+fold haze_nolift                   2 codes:  49310 - 72729 = -0.649 %  4 codes:   7952 - 24040 = -0.446 %
+fold haze_noclamp                  2 codes:  75333 - 24490 = 1.417 %  4 codes:  13903 -  6591 = 0.204 %
+plane 120                          2 codes:   1273 -   979 = 0.008 %  4 codes:    183 -   178 = 0.000 %
+plane 140                          2 codes:   7099 -  5879 = 0.034 %  4 codes:   1742 -  1124 = 0.017 %
+finished today-no-layer            2 codes:  34838 - 16178 = 0.517 %  4 codes:   8743 -  4998 = 0.104 %
+finished today                     2 codes:  32345 - 17355 = 0.416 %  4 codes:   8322 -  5494 = 0.078 %
+finished rule-no-layer             2 codes:  13498 - 11074 = 0.067 %  4 codes:   5381 -  4388 = 0.028 %
+finished rule                      2 codes:  11069 - 10648 = 0.012 %  4 codes:   3712 -  3455 = 0.007 %
+
+## net.py-width.txt
+scarab     chosen  lit  18.4 Mpx | 1.5 codes:  83475 - 39970 = 0.236 %  2.0 codes:  46832 - 22434 = 0.132 %  3.0 codes:  14515 -  6863 = 0.042 %  4.0 codes:   4294 -  2072 = 0.012 %
+scarab     linear  lit  17.9 Mpx | 1.5 codes:  83864 - 76306 = 0.042 %  2.0 codes:  46057 - 49109 = -0.017 %  3.0 codes:  15876 - 20642 = -0.027 %  4.0 codes:   5889 -  8786 = -0.016 %
+beetle     chosen  lit  37.1 Mpx | 1.5 codes:   2188 -  4682 = -0.007 %  2.0 codes:   1078 -  2744 = -0.004 %  3.0 codes:    342 -  1127 = -0.002 %  4.0 codes:    128 -   421 = -0.001 %
+
+## netcause.py-gather.txt
+winner range -1 181 planes 182
+0 noise power: 5 %, middle, 95 %: [ 0.   0.  18.9] 1414323
+100 noise power: 5 %, middle, 95 %: [22.3 44.  78.7] 1216129
+300 noise power: 5 %, middle, 95 %: [ 58.4  94.8 190.4] 812690
+1000 noise power: 5 %, middle, 95 %: [175.8 309.8 813.6] 253935
+3000 noise power: 5 %, middle, 95 %: [  539.   1057.8 81433.4] 143754
+10000 noise power: 5 %, middle, 95 %: [  1906.8 193534.1 501316.9] 21770
+20000 noise power: 5 %, middle, 95 %: [197689.5 461380.1 952035.4] 11568
+60000 noise power: 5 %, middle, 95 %: [ 473910.2 1129182.2 2539138.4] 2152
+
+## netcause.py-table.txt
+noise power over light where nothing is filled: 0.202
+px with a filled winner, sizes 0 to 2:  [0.0148 0.0101 0.0291]
+size 0 : tiles lit 56250, with a net 2401, by chance 1731
+  planes jump by    0.0 to 1.8:   0.88 % of 28342 | 1.8 to 4.2:   2.19 % of 17059 | 4.2 to 6.6:   0.89 % of  8616 | 6.6 to 13.7:  -0.43 % of  2814
+  light jumps by    0.00 to 0.11:   0.36 % of 28125 | 0.11 to 0.19:   1.68 % of 16875 | 0.19 to 0.27:   3.03 % of  8437 | 0.27 to 0.61:   1.03 % of  2813
+  exposures mixed    -3.19 % of  1440 | not mixed   1.31 % of 54810 | all filled   7.66 % of   248
+  share of all nets less chance that lies where exposures mix or all are filled: -4 %
+  within one light jump: mixed against not
+     0.00 to 0.11:  mixed -14.00 % of    50 | not   0.39 % of 28075
+     0.11 to 0.19:  mixed  -1.56 % of   257 | not   1.73 % of 16618
+     0.19 to 0.27:  mixed   1.39 % of   502 | not   3.14 % of  7935
+     0.27 to 0.61:  mixed  -6.66 % of   631 | not   3.25 % of  2182
+  within one light jump: planes far (upper half of that bin) against near
+     0.00 to 0.11:  far   0.67 % of 13977 | near   0.06 % of 14148
+     0.11 to 0.19:  far   1.25 % of  8307 | near   2.09 % of  8568
+     0.19 to 0.27:  far   1.20 % of  4182 | near   4.84 % of  4255
+     0.27 to 0.61:  far  -0.93 % of  1401 | near   2.97 % of  1412
+  within one plane jump: light far against near
+     0.0 to 1.8:  far   1.71 % of 14171 | near   0.06 % of 14171
+     1.8 to 4.2:  far   3.55 % of  8279 | near   0.90 % of  8780
+     4.2 to 6.6:  far   1.23 % of  4308 | near   0.56 % of  4308
+     6.6 to 13.7:  far  -1.21 % of  1407 | near   0.36 % of  1407
+size 1 : tiles lit 56250, with a net 2401, by chance 1731
+  planes jump by    0.0 to 1.9:   1.75 % of 28184 | 1.9 to 4.5:   1.19 % of 17463 | 4.5 to 7.6:  -0.20 % of  8590 | 7.6 to 10.0:   0.00 % of  2856
+  light jumps by    0.00 to 0.09:   0.14 % of 28125 | 0.09 to 0.15:   1.29 % of 16875 | 0.15 to 0.23:   3.86 % of  8437 | 0.23 to 0.47:   3.09 % of  2813
+  exposures mixed    -0.60 % of  1165 | not mixed   1.23 % of 55085 | all filled   6.33 % of   158
+  share of all nets less chance that lies where exposures mix or all are filled: 0 %
+  within one light jump: mixed against not
+     0.00 to 0.09:  mixed  -9.80 % of    51 | not   0.16 % of 28074
+     0.09 to 0.15:  mixed   4.42 % of   249 | not   1.24 % of 16626
+     0.15 to 0.23:  mixed   1.03 % of   484 | not   4.04 % of  7953
+     0.23 to 0.47:  mixed  -4.72 % of   381 | not   4.32 % of  2432
+  within one light jump: planes far (upper half of that bin) against near
+     0.00 to 0.09:  far   0.00 % of 13854 | near   0.28 % of 14271
+     0.09 to 0.15:  far   0.68 % of  8333 | near   1.87 % of  8542
+     0.15 to 0.23:  far   3.94 % of  4193 | near   3.79 % of  4244
+     0.23 to 0.47:  far   2.92 % of  1402 | near   3.26 % of  1411
+  within one plane jump: light far against near
+     0.0 to 1.9:  far   3.00 % of 14092 | near   0.50 % of 14092
+     1.9 to 4.5:  far   2.16 % of  8731 | near   0.22 % of  8732
+     4.5 to 7.6:  far  -0.35 % of  4295 | near  -0.05 % of  4295
+     7.6 to 10.0:  far   0.00 % of  1428 | near   0.00 % of  1428
+
+## netrule.py.txt
+px where a plane near the sharp one is filled: 8.22 %
+fold
+     0 to    4 px from filled light:   3.92 % of  8054 (2074 nets less 1758) | light jumps much:   5.07 % of  4652 (1488 nets less 1252) | little:   2.35 % of  3402 ( 586 nets less  506)
+     4 to   12 px from filled light:   3.81 % of  9824 ( 459 nets less   85) | light jumps much:   4.09 % of  1640 (  82 nets less   15) | little:   3.75 % of  8184 ( 377 nets less   70)
+    12 to   24 px from filled light:   0.62 % of 12379 (  80 nets less    3) | light jumps much:   0.49 % of  2035 (  11 nets less    1) | little:   0.65 % of 10344 (  69 nets less    2)
+    24 to   48 px from filled light:   0.11 % of 10126 (  11 nets less    0) | light jumps much:   0.18 % of  1650 (   3 nets less    0) | little:   0.09 % of  8476 (   8 nets less    0)
+    48 to 9999 px from filled light:   0.00 % of 15867 (   0 nets less    0) | light jumps much:   0.00 % of  1273 (   0 nets less    0) | little:   0.00 % of 14594 (   0 nets less    0)
+finished today, no layer
+     0 to    4 px from filled light:   1.34 % of  8054 (2582 nets less 2474) | light jumps much:   0.45 % of  4652 (1705 nets less 1684) | little:   2.56 % of  3402 ( 877 nets less  790)
+     4 to   12 px from filled light:   7.05 % of  9824 (1123 nets less  430) | light jumps much:   4.76 % of  1640 ( 192 nets less  114) | little:   7.51 % of  8184 ( 931 nets less  316)
+    12 to   24 px from filled light:   2.03 % of 12379 ( 310 nets less   59) | light jumps much:   2.21 % of  2035 (  59 nets less   14) | little:   1.99 % of 10344 ( 251 nets less   45)
+    24 to   48 px from filled light:   0.18 % of 10126 (  29 nets less   11) | light jumps much:   0.12 % of  1650 (   5 nets less    3) | little:   0.19 % of  8476 (  24 nets less    8)
+    48 to 9999 px from filled light:   0.00 % of 15867 (   0 nets less    0) | light jumps much:   0.00 % of  1273 (   0 nets less    0) | little:   0.00 % of 14594 (   0 nets less    0)
+finished with the exposure rule, no layer
+     0 to    4 px from filled light:   1.22 % of  8054 (2173 nets less 2075) | light jumps much:   0.34 % of  4652 (1452 nets less 1436) | little:   2.41 % of  3402 ( 721 nets less  639)
+     4 to   12 px from filled light:   0.55 % of  9824 ( 273 nets less  219) | light jumps much:   0.61 % of  1640 (  70 nets less   60) | little:   0.54 % of  8184 ( 203 nets less  159)
+    12 to   24 px from filled light:   0.12 % of 12379 (  48 nets less   33) | light jumps much:   0.49 % of  2035 (  15 nets less    5) | little:   0.05 % of 10344 (  33 nets less   28)
+    24 to   48 px from filled light:   0.07 % of 10126 (  17 nets less   10) | light jumps much:   0.06 % of  1650 (   4 nets less    3) | little:   0.07 % of  8476 (  13 nets less    7)
+    48 to 9999 px from filled light:   0.01 % of 15867 (   2 nets less    1) | light jumps much:   0.00 % of  1273 (   0 nets less    0) | little:   0.01 % of 14594 (   2 nets less    1)
+
+## places.txt
+h5-1 (2628, 2984) peak at (2628, 2978) sharp 72 (depth of field 7) | merge [ 201. 1340.  682.] sharp shot [ 55. 187.  99.] | planes that hold 0.9 of it: 45 of 151, the nearest +34 away, the median +56
+h5-1 (1824, 3471) peak at (1826, 3470) sharp 69 (depth of field 7) | merge [815. 843. 275.] sharp shot [ 92. 155.  66.] | planes that hold 0.9 of it: 19 of 151, the nearest -51 away, the median -60
+h5-1 (2212, 4552) peak at (2212, 4548) sharp 64 (depth of field 7) | merge [233. 370. 130.] sharp shot [104. 129.  66.] | planes that hold 0.9 of it: 107 of 151, the nearest +22 away, the median +33
+h5-1 (2712, 3636) peak at (2748, 3624) sharp 77 (depth of field 7) | merge [ 7431. 33962. 12137.] sharp shot [ 9707. 45197. 15734.] | planes that hold 0.9 of it: 98 of 151, the nearest +0 away, the median +17
+h5-1 (3163, 5371) peak at (3164, 5374) sharp 73 (depth of field 7) | merge [312. 788. 323.] sharp shot [ 81. 195.  95.] | planes that hold 0.9 of it: 77 of 151, the nearest -31 away, the median -35
+h4-2 (1650, 3896) peak at (1668, 3888) sharp 60 (depth of field 7) | merge [271. 432. 165.] sharp shot [34. 73. 36.] | planes that hold 0.9 of it: 21 of 151, the nearest -40 away, the median -50
+h5-2 (2828, 3200) plane 101: 4772 of 6400 px hold under 0.6 of the shot's green: shot [ 911. 4467. 1810.] merge [344. 988. 427.] floor [319. 986. 427.] | on the floor R G B % [72. 91. 92.] | the other px % [41. 64. 64.]
+h5-2 (2843, 3018) plane 102: 3821 of 6400 px hold under 0.6 of the shot's green: shot [ 239. 1122.  522.] merge [115. 335. 152.] floor [114. 335. 152.] | on the floor R G B % [92. 97. 98.] | the other px % [97. 99. 99.]
+h5-2 (2800, 3280) plane 93: 3767 of 6400 px hold under 0.6 of the shot's green: shot [1635. 8215. 3864.] merge [ 865. 2439. 1157.] floor [ 798. 2384. 1142.] | on the floor R G B % [56. 81. 83.] | the other px % [38. 57. 60.]
+h5-2 (2839, 3122) plane 103: 3917 of 6400 px hold under 0.6 of the shot's green: shot [ 543. 2507. 1089.] merge [206. 559. 250.] floor [194. 546. 245.] | on the floor R G B % [87. 97. 98.] | the other px % [68. 87. 88.]
+h5-2 (2766, 3722) plane 76: 1443 of 6400 px hold under 0.6 of the shot's green: shot [ 6638. 10580.  3412.] merge [2795. 4147. 1293.] floor [1413. 2214.  668.] | on the floor R G B % [25. 40. 33.] | the other px % [41. 54. 50.]
+h5-4 (3759, 3168) peak at (3764, 3160) sharp 99 (depth of field 4) | merge [ 34. 146.  56.] sharp shot [ 6. 14.  6.] | planes that hold 0.9 of it: 46 of 131, the nearest -54 away, the median -76
+h5-4 (3546, 3873) peak at (3550, 3872) sharp 108 (depth of field 4) | merge [ 38. 132.  42.] sharp shot [ 5. 14.  6.] | planes that hold 0.9 of it: 65 of 131, the nearest -44 away, the median -76
+
+The net's width was stopped by hand after two pictures.
