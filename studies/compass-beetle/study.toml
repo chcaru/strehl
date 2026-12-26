@@ -1,0 +1,44 @@
+answers = "A beetle for one evening: a sheet of A4, a hand compass and a lamp, and it floats behind black acrylic."
+also = ["paper", "scratch hologram", "diy", "craft", "by hand", "kitchen table", "circles"]
+kind = "study"
+station = "picture"
+unsure = "Computed only: nobody has scratched one yet."
+licence = "MIT OR Apache-2.0"
+shows = "A page with some two hundred circles and their centres. Scratched into black acrylic by hand, each arc carries one point of light at its depth."
+leaves_as = "a page to print"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-frontier.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "0.55 GB"
+
+[needs]
+files = ["master", "depth"]
+helps = ["outline", "places"]
+dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.44
+run = "f1ea505c263b4705"
+text = "5924064b7f26aa19aa8113e23663d420"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "tried"
+why = "the frame cuts this animal, and the cut is drawn as if it were its outline"
+memory = 0.55
+run = "2fc4992cae1968a1"
+text = "5924064b7f26aa19aa8113e23663d420"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 0.49
+run = "8fb3c313f4f90b2e"
+text = "5924064b7f26aa19aa8113e23663d420"

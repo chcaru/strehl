@@ -1,0 +1,43 @@
+answers = "A print that turns with the hand: silver under the glints, ink over all, and each glint fires at its own tilt."
+also = ["foil", "metal print", "tilt", "holographic", "trading card", "sparkle"]
+kind = "study"
+station = "picture"
+unsure = "The film is a simulation. Which way a glint faces is dealt out by chance, for one picture does not hold it."
+licence = "MIT OR Apache-2.0"
+shows = "A film of a sheet that is turned: glints of silver light up and go out in groups while the ink stays still."
+leaves_as = "a plate for silver, a plate for ink, a film"
+rights = "The preview shows the owner's photograph of the dragonfly. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-matter.md"
+author = "own agent"
+first = "dragonfly"
+
+[cost]
+memory = "1.36 GB"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+dark_ground = true
+
+[[ran]]
+subject = "dragonfly"
+result = "carried"
+memory = 1.11
+run = "3d2a297a72bd1d72"
+text = "5706660c8fa545d3e6fc210984e47cfd"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 1.36
+run = "9eb525aba79a4c31"
+text = "5706660c8fa545d3e6fc210984e47cfd"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 1.23
+run = "8443eb70127af781"
+text = "5706660c8fa545d3e6fc210984e47cfd"

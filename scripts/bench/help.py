@@ -470,7 +470,7 @@ def search(words):
         note = _home() / 'help-found-nothing.txt'
         with open(note, 'a', encoding='utf-8') as f:
             f.write(words.replace('\n', ' ') + '\n')
-        out = _wrap((f'No call fits "{words}", but a tool of the shelf comes near, below. ' if a_tool else
+        out = _wrap((f'No call fits "{words}", but a tool or a study of the shelf comes near, below. ' if a_tool else
                      f'Nothing here fits "{words}", as far as its words go. ') + f'It is written down in {note}, for '
                     f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
         out += ['', 'Nearest call, by a single word:'] if best else []

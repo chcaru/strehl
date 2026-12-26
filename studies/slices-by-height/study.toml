@@ -1,0 +1,50 @@
+answers = "The animal pulled apart into slices by height, like panes of glass one behind the other."
+also = ["sharpest", "which plane", "sharp", "in focus", "depth layers", "stack layers", "glass", "panes"]
+kind = "study"
+station = "picture"
+unsure = "The gaps between the panes are drawn wide to be seen: they are no measure of height."
+licence = "MIT OR Apache-2.0"
+shows = "Seven panes of glass in a row, seen from the side: on each only the parts of the animal at one height, from the feet to the back."
+leaves_as = "a still"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/compose.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "0.76 GB"
+
+[needs]
+files = ["master", "depth"]
+helps = ["outline"]
+dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.75
+run = "152c03f005f2d0ee"
+text = "087b3bd83329cd774963eb2a295280c8"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 0.73
+run = "0423f2bcfafdc64d"
+text = "087b3bd83329cd774963eb2a295280c8"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 0.76
+run = "dacc5acd2ae8556a"
+text = "087b3bd83329cd774963eb2a295280c8"
+
+[[ran]]
+subject = "dragonfly"
+result = "carried"
+memory = 0.75
+run = "157e9253384808e1"
+text = "087b3bd83329cd774963eb2a295280c8"

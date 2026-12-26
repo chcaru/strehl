@@ -1,0 +1,30 @@
+answers = "Two plates for a print whose glints are real: the body in ink, the shine alone in clear varnish."
+also = ["print", "spot gloss", "uv varnish", "plates", "silver", "paper"]
+kind = "study"
+station = "picture"
+unsure = "No print was made. How much gloss a printer needs is not known."
+licence = "MIT OR Apache-2.0"
+shows = "On the left the animal with its shine held back, on the right the shine alone, in grey: a printer lays it down as gloss."
+leaves_as = "two plates for a printer"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/invent-outputs.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "1.68 GB"
+
+[needs]
+files = ["master", "crossed"]
+helps = ["outline"]
+dark_ground = true
+passes = ["plain", "crossed"]
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 1.68
+run = "3a4bf0dde044e8f0"
+text = "200471a41c2ae8d60c6577f7831e5995"
