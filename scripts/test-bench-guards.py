@@ -30,7 +30,7 @@ sys.path.insert(0, str(HERE))
 TEMP = tempfile.TemporaryDirectory(prefix='bench-guards-', ignore_cleanup_errors=True)
 ROOT = Path(TEMP.name).resolve()
 os.environ['BENCH_STORE'] = str(ROOT / 'store')
-os.environ['BENCH_LOCKS'] = str(ROOT / 'locks')     # without the name render.py goes to the locks of the PC it was written on
+os.environ['BENCH_LOCKS'] = str(ROOT / 'locks')
 (ROOT / 'locks/queue').mkdir(parents=True)
 for name in ('BENCH_SHELF', 'BENCH_AUTHOR', 'BENCH_HOME', 'BENCH_HISTORY'):
     os.environ.pop(name, None)

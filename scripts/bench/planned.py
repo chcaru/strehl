@@ -44,7 +44,8 @@ PLANNED = [
             ('`keep`',)),
     Planned('undo', 'Keep', 'P2',
             'Takes back a step: your last, a named one, or all that one author did.',
-            'take back, revert, reverse, go back, restore, wrong step, mistake, agent did yesterday, nothing of mine',
+            'take back, revert, reverse, go back, restore, wrong step, mistake, agent did yesterday, nothing of mine, '
+            'who changed what, since yesterday, changed my mind, how it was, log, history, record of what was done',
             (),
             ("a change in the desktop: Ctrl Z there, whichever pane made it, and Ctrl Shift Z brings it back. That "
              "works as long as its window is open", 'anything else, so a step of an agent, of yesterday, or after '

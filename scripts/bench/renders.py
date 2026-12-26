@@ -1,5 +1,6 @@
 """Every master of a photograph, what each was made from, and which to begin with."""
 import json
+import pathlib
 import tomllib
 
 import cv2
@@ -47,10 +48,11 @@ def renders(S, *, at=None, zoom=3, stops=0):
         to begin with, and .second; .between, the places where those two differ; .files, every sheet: the first two
         beside each other, then all masters. Two masters have one sheet. Masters with the same pixels are shown once.
         A master without a record is never .best or .second: where none has one, both are None.
-    Costs: each master is read once whole, and a short run of Strehl for each place and master on a sheet. What was
-        read and made is kept.
+    Costs: each master is read once whole, and a short run of Strehl for each place and master on a sheet: minutes for
+        four large ones, without a word until it is done. What was read and made is kept.
     Cannot: say which is best. It counts what the switches are known to cure, by the record beside each master, and
-        judges nothing by the pixels: a spoilt master with a good record would stand first. Open the sheets. A
+        judges nothing by the pixels: a spoilt master with a good record would stand first, and of two that tie the
+        newer file may. Nor does it know what a switch spoils. Open the sheets. A
         master without a record reads MADE HOW: UNKNOWN; nothing is guessed. To look closer, use look.
     Near: look, stack, develop
     """
@@ -59,7 +61,7 @@ def renders(S, *, at=None, zoom=3, stops=0):
     for r in sorted(rows, key=lambda r: r.made_with is None):   # of two alike the one that says how it was made leads
         r.same_as = first.get(r.sha)
         first.setdefault(r.sha, r)
-    out = Renders(S, rows)
+    out = Renders(S, rows, bool(at))
     alone = [r for r in rows if not r.same_as]
     out.places = [tuple(p) for p in at] if at else _apart(alone, S)
     pair = [out.best, out.second]
@@ -164,22 +166,45 @@ class Row:
             lines.append(f'  Not cleared: its record says {", ".join(self.marks) or "that checks are owed"}. It may be used for this photograph, '
                          'marked as such, never as a default.')
         elif self.cleared is None and self.made_with:
-            lines.append('  Nobody says whether that was cleared.')
+            lines += _register(self.made_with) or ['  Nobody says whether that was cleared.']
         if self.engine:
             lines.append(f'  Program {self.engine}.')
         return '\n'.join(lines)
+
+
+def _register(made_with):
+    """What the engine's own list of switches says today of those that a master was made with: one line for each that is
+    not cleared. Nothing where the list is not at hand."""
+    try:
+        known = tomllib.loads((pathlib.Path(__file__).resolve().parents[2] / 'shelf/switches.toml').read_text('utf-8'))
+    except OSError:
+        return []
+    word = {'not-cleared': 'not cleared', 'refused': 'refused as a default', 'experiment': 'an experiment', 'not-timed': 'not timed'}
+    rows = [(i, known.get(i[0], {})) for i in made_with.items()]
+    called = lambda i: CURES[i][0] if i in CURES else i[0]
+    return [f'  The list of switches says today: {called(i)} is {word[r["rung"]]}'
+            + (f'; read {r["record"]}' if r.get('record') else '') + '.'
+            for i, r in rows if r.get('rung') in word and i[1] != str(r.get('default'))] + [
+            f'  Nobody says whether {called(i)} was cleared.' for i, r in rows if not r]
 
 
 class Renders:
     """`rows`, `best` and `second`, the two to begin with, `between`, where those two differ, `places`, where all do,
     and `files`, every sheet."""
 
-    def __init__(self, S, rows):
-        self.S, self.rows, self.files, self.places, self.between = S, rows, [], [], []
+    def __init__(self, S, rows, yours=False):
+        self.S, self.rows, self.files, self.places, self.between, self.yours = S, rows, [], [], [], yours
         known = sorted((r for r in rows if r.made_with is not None and not r.same_as),
                        key=lambda r: (len(r.cures), r.worth, r.file.stat().st_mtime), reverse=True)
         self.best, self.second = [*known, None, None][:2]
         self.ties = [r for r in known[1:] if len(r.cures) == len(self.best.cures)] if known else []
+
+    @property
+    def shown(self):
+        """What the last sheet shows, in words."""
+        many = len([r for r in self.rows if not r.same_as]) > 1
+        return ('All of them' if many else 'It') + (', at your places' if self.yours else ', where they differ most' if many else
+                                                    ' alone, at bright glints')
 
     def __repr__(self):
         S, best = self.S, self.best
@@ -190,16 +215,17 @@ class Renders:
             lines.append('  None says how it was made, so none stands first. The sheet must tell.')
         else:
             holds = f'its record names {len(best.cures)} of {len(CURES)} known cures' if best.cures else 'no record names a cure'
+            newest = ' A tie goes to the cure that counts for more, then to the newer file, which says nothing of the picture.' if self.ties else ''
             rest = ', '.join(r.name for r in self.ties)
             rest = f'; {rest} {"tie" if len(self.ties) > 1 else "ties"} with it' if rest else \
                 f'; the next, {self.second.name}, has {len(self.second.cures)}' if self.second else ''
-            lines.append(f'  Begin with {best.name}: {holds}, not measured{rest}. Open the sheets, then S.master = '
+            lines.append(f'  Begin with {best.name}: {holds}, not measured{rest}.{newest} Open the sheets, then S.master = '
                          f'{best.name!r} or the other. That is remembered between sessions.')
         if self.second and self.between != self.places:
             lines.append(f'  {best.name} beside {self.second.name}, where those two differ most, {where(self.between)}:')
             lines.append(f'  open: {self.files[0]}')
         more = self.files[1:] if self.between != self.places else self.files
-        lines.append(f'  All of them, where they differ most, {where(self.places)}:')
+        lines.append(f'  {self.shown}, {where(self.places)}:')
         return '\n'.join([*lines, '  open: ' + '\n        '.join(str(f) for f in more)])
 
 

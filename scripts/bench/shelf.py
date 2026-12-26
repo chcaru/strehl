@@ -1182,8 +1182,9 @@ def put(what, sentence, name=None, of=None):
     Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time
     Arguments:
         what (a function, a changed copy, a file, or a dict of engine switches): a copy is what use(name, mine=True) gave. A
-            file ends in .py, .wgsl, .toml or .md. Of a function its file's text goes in, with what stands beside it as typed
-            there: what it has remembered since stays behind.
+            file ends in .py, .wgsl, .toml or .md, and goes in whole: take it if yours has a test, small(), or a harm(). Of
+            a function goes in what it uses, as typed in its file. The rest of that file stays behind, and so does what the
+            function has remembered since.
         sentence (one sentence, 160 signs at most): what it is good for, as a photographer would say it: the fault, and not
             the method.
         name (a short name): without it, the function's or the file's own.
@@ -1194,7 +1195,9 @@ def put(what, sentence, name=None, of=None):
     Gives: the tool as it stands on your shelf. Its typed numbers became handles, and the first animal's places and files are
         asked for by name, if old and new give the same on small made patches. If not, its code goes in as you typed it, and
         a line says so. Paths and private names in its words are taken out. Each thing taken out or left in is printed, and
-        the nearest tools: is yours new, a use, or a change of one of those?
+        the nearest tools: is yours new, a use, or a change of one of those? Its card.toml is yours to fill in by hand: also, a
+        list of other words for the fault, by which shelf(...) finds it too, and unsure and fails_on, which warn. Any session
+        with the same BENCH_SHELF finds it.
     Costs: one small folder, some ten runs on a patch of 96 pixels, and its own small() twice.
     Cannot: send it to anybody. Cannot take a file of yours along that the program imports: it refuses. Cannot know a private
         name that nobody told it: write such names, a line each, into private.txt on your own shelf. When you took a tool and
@@ -1203,7 +1206,7 @@ def put(what, sentence, name=None, of=None):
     """
     if not isinstance(sentence, str) or len(sentence.split()) < 2:
         raise Refused("one sentence is needed, in a photographer's words: put(it, 'metal that turns pale when it gets bright')")
-    root, everything, main, asks, beside, began = _own(must=True), {**cards(), **_mine()}, '', [], [], ''
+    root, everything, main, asks, beside, began, behind = _own(must=True), {**cards(), **_mine()}, '', [], [], '', []
     sentence, gone = _loose.clean(' '.join(sentence.split()))
     if plain(sentence):
         raise Refused(f'your sentence {plain(sentence)}')
@@ -1234,10 +1237,14 @@ def put(what, sentence, name=None, of=None):
         except ValueError as wrong:
             raise Refused(str(wrong)) from None
         form, main, called = 'python', what.__name__, what.__name__
+        behind = _left_behind(what, text)
     else:
         raise Refused('put takes a function, a changed copy, a file or a dict of switches')
 
     needs, said = [], []
+    if behind:
+        said.append(f"{' and '.join(behind)} stayed behind: a function goes in with what it uses and no more. Delete this folder and "
+                    'put the file, by its path, to take them along')
     if form == 'python':
         packages, own = _loose.brought(text)
         if own:
@@ -1323,6 +1330,16 @@ def put(what, sentence, name=None, of=None):
     if near:
         print('\n'.join(e.line for e in near))
     return t
+
+
+def _left_behind(function, text):
+    """The tool's own test and its harm, if they stand in the function's file and are not in the text that goes in."""
+    try:
+        whole = _text(pathlib.Path(inspect.getsourcefile(function)))
+    except (TypeError, OSError, UnicodeDecodeError):
+        return []
+    there = lambda t, n: re.search(rf'^def {n}\(', t, re.M)
+    return [f'{n}()' for n in ('small', 'harm') if n != function.__name__ and there(whole, n) and not there(text, n)]
 
 
 # --- the parts behind them --------------------------------------------------------------------------------------------

@@ -74,7 +74,10 @@ def field(S, name, points=None, *, edge=6, joints=None):
     """
     masks = S.state.get('masks', {})
     if points is not None:
-        if name in ('master', 'depth', 'placement', 'picture') or name in ELSEWHERE:
+        if name in ELSEWHERE:
+            raise ValueError(f'{name!r} is a word that the bench keeps for itself, so no mask can have it: {ELSEWHERE[name]}. '
+                             f'Any other name will do: field(S, {"my " + name!r}, points).')
+        if name in ('master', 'depth', 'placement', 'picture'):
             raise NotImplementedError(f'{name} is handed out, and not yet taken back in. To try your own light on '
                                       'the picture: look(your_function, at=place).')
         return _mask(S, name, points, edge, joints)

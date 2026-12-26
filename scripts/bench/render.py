@@ -1,4 +1,4 @@
-"""Whole-stack renders, one at a time on this PC. README-recipe.md beside this file is the manual.
+"""Whole-stack renders, each in its turn where BENCH_LOCKS names a lock folder. README-recipe.md beside this file is the manual.
 
     python scripts/bench/render.py fold <stack> --recipe FILE --program EXE
     python scripts/bench/render.py fold <stack> --program EXE [--set NAME=VALUE ...]     by hand, no recipe
@@ -33,8 +33,7 @@ except ImportError:                                 # run as a script, from this
     import pace
 
 START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
-SHORT_S = 90            # a ticket at the head that lacks memory this long goes to the back
-TICKETS = 2             # of one lane in the queue
+TICKETS = 2             # of one lane in the queue, or as many as there are slots
 BELOW_NORMAL = 0x4000
 # What the desktop sets for a four-shot stack. A recipe names its own, under [engine.settings].
 DESKTOP = {
@@ -66,11 +65,12 @@ def home():
 
 
 def lane():
-    return os.environ.get('BENCH_LANE') or home().name
+    return pace.tidy(os.environ.get('BENCH_LANE') or home().name)
 
 
 def locks():
-    return _open(closed.folder, os.environ.get('BENCH_LOCKS') or 'C:/strehl-scratch/impl/locks')
+    """The folder of this PC's lock, or None: then nothing waits. See pace.py."""
+    return _open(pace.locks)
 
 
 def settings():
@@ -169,24 +169,17 @@ def refuse_closed(stack):
             raise Refused('%s is closed for reading now (stacks.json, "closed").' % area)
 
 
-# ---- one heavy job at a time ----
-
-def _queue():
-    """Tickets in turn, after pace.turns has taken away those whose program is gone."""
-    return pace.turns(locks() / 'queue', note)
-
-
-def _quiet():
-    return (locks() / 'quiet.flag').exists()
-
+# ---- a heavy job in its turn ----
 
 def _drop(pid, began):
     """Give back what a process that has ended left: the lock and the tickets whose line of `born` names it. A number in a
     name is not enough: a Git Bash script may call itself by the same one."""
     ours = lambda file: pace.written_by(file) == (pid, began)
-    lock = locks() / 'gpu.lock'
-    if ours(lock / 'owner.txt'):
-        pace.give_back(lock)
+    if locks() is None:
+        return
+    for lock in locks().glob('gpu*.lock'):
+        if ours(lock / 'owner.txt'):
+            pace.give_back(lock)
     for ticket in (locks() / 'queue').glob('*.txt'):
         if ours(ticket):
             pace.away(ticket)
@@ -227,57 +220,33 @@ def _watch(pid, born):
 
 @contextlib.contextmanager
 def held(what, need=START_GB):
-    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out. Inside another hold of the
-    same thread, its own or one of `look` and `develop`, it goes on at once, and `need` is not asked. Another thread waits
-    its turn. A program that you start inside a hold must take none: it would wait for this one, and for ever if this one
-    waits for it. Nor wait inside a hold for threads of your own that hold too: neither ever goes on."""
+    """Hold the PC's lock, or one of its locks, in the folder that BENCH_LOCKS names. Without that name there is no
+    lock: it says so once, and goes on at once, whatever `need` says. Waits its turn with a ticket; gives both back on
+    every way out. Inside another hold of the same thread, its own or one of `look` and `develop`, it goes on at once,
+    and `need` is not asked. Another thread waits its turn. Start no program inside a hold that takes one too, and wait
+    there for no thread of your own that does. Where no other lock is free, or too little memory, it waits for you, and
+    if you wait for it, neither ever goes on."""
     me = threading.get_ident()
     if me in pace._mine:
+        yield
+        return
+    if locks() is None:
+        if not held.told:
+            print('  BENCH_LOCKS names no lock folder, so no lock is taken and nothing waits its turn', flush=True)
+            held.told = True
         yield
         return
     try:
         pace.never(what, need)
     except MemoryError as why:
         raise Refused(str(why)) from None
-    queue, lock = locks() / 'queue', locks() / 'gpu.lock'
-    ticket, short, said, got = None, None, False, None
+    home().mkdir(parents=True, exist_ok=True)       # before the ticket: a word on the wait is written down there
     _guard()
-    try:
-        while True:
-            if ticket and not ticket.exists():
-                note('%s: its ticket %s was taken away by somebody. It takes a new one' % (what, ticket.name))
-                ticket = None
-            if ticket is None:
-                mine = [n for n in _queue() if '-%s-' % lane() in n]
-                if not _quiet() and len(mine) < TICKETS:
-                    ticket, short = pace.take(queue, lane(), what), None
-            elif _queue()[:1] == [ticket.name] and not lock.exists() and not _quiet():
-                if available() >= need:
-                    got = pace.enter(locks(), lane(), what)
-                    if got:
-                        if not _quiet():        # it may have gone up in between
-                            break
-                        pace.drop(ticket, lock, got)
-                        ticket = got = None
-                else:
-                    short = short or time.time()
-                    if time.time() - short > SHORT_S:
-                        note('%s: %.1f GB free, %.0f needed; to the back of the queue' % (what, available(), need))
-                        pace.away(ticket)
-                        ticket = None
-                        time.sleep(20)
-            else:
-                short = None
-                if not said:
-                    note('%s: waiting for its turn; %s' % (what, pace._why(queue, lock, ticket, need)))
-                    said = True
-            time.sleep(2)
-        pace._mine.append(me)
+    with pace.turn(locks(), lane(), what, need, note, available, 0, TICKETS):
         yield
-    finally:
-        if got and me in pace._mine:
-            pace._mine.remove(me)
-        pace.drop(ticket, lock, got)
+
+
+held.told = False
 
 
 def _end(process):
@@ -572,7 +541,7 @@ def main(words):
 if __name__ == '__main__':
     try:
         sys.exit(main(sys.argv[1:]))
-    except Refused as refusal:
+    except (Refused, pace.NoFolder) as refusal:
         sys.exit('REFUSED: %s' % refusal)
     except KeyboardInterrupt:
         sys.exit('stopped by hand; the lock and the ticket are given back')
