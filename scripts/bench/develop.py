@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 import tifffile
 
-from . import _environment, _program, pace
+from . import _environment, _program, closed, pace
 from . import photograph as ph
 from .help import call
 from .place import Code
@@ -44,9 +44,11 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     When: I want the finished picture, a little brighter, as a file.
     Changes:
         - without name= and out= nothing. It never asks.
-        - name= keeps a picture under that name; the same name again means the new one, and there is no undo. out=
-          writes a new file. An old file is never written over, and no file goes into a folder that holds a
-          master, of this photograph or of another.
+        - name= keeps a picture under that name; the same name again means the new one, and there is no undo. A name
+          that another author keeps is refused.
+        - out= writes a new file, whole or not at all. An old file is never written over, and no file goes into a
+          folder that holds a master, of this photograph or of another, nor into a capture or what Strehl's desktop
+          keeps. A program that is ended by force leaves a folder .part-... beside the place: delete it.
     Group: Change the picture
     Asked as: export, write, save, file, tiff, jpeg, png, avif, hdr, print, sliders, brightness, brighter, darker, far
         too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
@@ -336,7 +338,7 @@ def _patched(S, code, rect):
     if known is None:
         room = _folder(ph.home() / 'tmp')
         for old in room.glob('master-*.tiff'):      # left by a process that is gone
-            if not _alive(old):
+            if re.fullmatch(r'master-\d+-\d+', old.stem) and not _alive(old):
                 old.unlink(missing_ok=True)
         path = room / f'master-{os.getpid()}-{next(_count)}.tiff'
         need = S.master.stat().st_size
@@ -468,7 +470,7 @@ class Picture:
             a = tifffile.imread(out)
             _goes(out)
         if self.kind == 'true':
-            np.save(kept, a)
+            closed.keep(kept, lambda f: np.save(f, a))
         return a
 
     def whole(self):
@@ -609,6 +611,11 @@ class Picture:
             raise ValueError(f'develop writes {", ".join(ends)}, not {out.suffix!r}')
         if out.exists():
             raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
+        beside = out.with_name(out.name + '.made.toml')
+        if beside.exists():
+            raise FileExistsError(f'{beside} is there already: the record of another picture, which would seem to speak of this one. '
+                                  'Take a new name')
+        closed.refuse(out)
         if any(out.parent == p.parent.resolve() for p in self.S.renders) or out.parent.is_dir() and any(
                 p.suffix.lower() in ('.tif', '.tiff') and ph.is_master(p) for p in out.parent.iterdir()):
             raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
@@ -631,7 +638,8 @@ class Picture:
                   'Take a larger margin=, or measure the whole once with p.once.')
         from .look import gone_black
         with pace.held(_weight(self.S)):            # one turn for the file and for what is asked about it
-            self._export(out, frame, extra)
+            with closed.new(out) as part:           # it is there whole, or not at all
+                self._export(part, frame, extra)
             lost = gone_black(self)
         w, h = frame.size
         k = min(1, size / max(w, h)) if size else 1
@@ -659,11 +667,12 @@ class Picture:
         if name in ('plain', 'theirs') and (name == 'theirs' or self.key != plain(self.S).key):
             raise ValueError(f'the name {name!r} is taken: it always means '
                              + ("Strehl's own with this person's settings" if name == 'plain' else "its person's picture"))
+        self.S.may_keep('pictures', name)
         if self.code:
             self.whole()                            # another process cannot run this code again
         note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
                 'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'light': ph.fingerprint(self.S.master)}
-        self.S.remember(pictures=self.S.state.get('pictures', {}) | {name: note})
+        self.S.remember(pictures={name: note})
         self.name = name
 
     @property
@@ -963,7 +972,9 @@ def _tidy(S, but):
     """Whole pictures are 0.4 GB each. The oldest go when they pass BENCH_KEEP_GB (12); a kept name's never do."""
     limit = float(os.environ.get('BENCH_KEEP_GB', 12)) * 1e9
     held = {n['key'] for n in S.state.get('pictures', {}).values()} | {but.key}
-    files = sorted((S.folder / 'pictures').glob('*/*.tiff'), key=lambda p: p.stat().st_mtime, reverse=True)
+    ours = re.compile(r'[0-9a-f]{20}/(?:whole|framed-[0-9a-f]{20}|preset-[0-9a-f]{20})\.tiff')       # and nothing that somebody laid there
+    files = sorted((p for p in (S.folder / 'pictures').glob('*/*.tiff') if ours.fullmatch(f'{p.parent.name}/{p.name}')),
+                   key=lambda p: p.stat().st_mtime, reverse=True)
     total = 0
     for f in files:
         total += f.stat().st_size

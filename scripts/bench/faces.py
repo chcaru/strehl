@@ -90,6 +90,7 @@ class Face:
 
 def _still(file, axes):
     """A plain file of one weight and width, cut once from a file of many and kept."""
+    from . import closed
     from . import photograph as ph
     out = ph.home() / 'known' / f'{pathlib.Path(file).stem}-{ph.digest(ph.fingerprint(file), axes)}.ttf'
     if not out.is_file():
@@ -97,9 +98,7 @@ def _still(file, axes):
         from fontTools.varLib import instancer
         t = instancer.instantiateVariableFont(TTFont(file), axes)
         out.parent.mkdir(parents=True, exist_ok=True)
-        part = out.with_name(f'{out.name}.{os.getpid()}.part')
-        t.save(part)
-        part.replace(out)
+        closed.keep(out, t.save)
     return str(out)
 
 

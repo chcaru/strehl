@@ -1,0 +1,33 @@
+answers = "A beetle made of nothing but the scratches on its shell: first a starry sky and one meteor, then all of them."
+also = ["scratches", "marks", "meteor", "night sky", "wear", "life story", "line finder"]
+kind = "study"
+shows = "Stars, one meteor, a shower. The sky is a beetle. The beetle goes; its scratches stay, in its form."
+leaves_as = "a film, 1080 x 1920, 24 s, under 6 MB; and a still of the marks alone at full size, JPG and PNG"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+unsure = "Lines of the animal's own relief pass for marks on pitted shells. Most faint marks are missed."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the black jewel beetle"
+
+[needs]
+files = ["master", "outline"]
+
+[cost]
+memory = "1.7 GB"
+
+[[ran]]
+subject = "the black jewel beetle"
+result = "carried"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
+
+[[ran]]
+subject = "the green scarab"
+result = "tried"
+why = "its shell is all pits, so most of what is found is its own relief and not scratches"
