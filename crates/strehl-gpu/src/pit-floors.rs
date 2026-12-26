@@ -217,6 +217,7 @@ impl GpuFold {
     /// collapses them, the mean of all planes, the range and the greatest evidence.
     /// About four fifths of the accumulator, read back.
     pub fn first_read(&mut self, plan: &FinishPlan) -> Result<FirstRead, String> {
+        self.no_rule()?;
         self.upload_blends(plan)?;
         let l = &self.layout;
         let (nl, p) = (l.sizes.len(), l.planes);
@@ -271,6 +272,15 @@ impl GpuFold {
         })
     }
 
+    /// A rule for one window moves the last clamp of the merge it was given to. The
+    /// second read has a clamp of its own, to the range of all planes.
+    fn no_rule(&self) -> Result<(), String> {
+        match self.rules {
+            Some(_) => Err("GPU second read: it was never tried beside a rule (--rule)".into()),
+            None => Ok(()),
+        }
+    }
+
     /// Regions of the selected accumulator, in their order.
     fn read_accumulator(&self, regions: &[(u32, usize)]) -> Result<Vec<Vec<f32>>, String> {
         let mut out: Vec<Vec<f32>> = regions.iter().map(|_| Vec::new()).collect();
@@ -293,6 +303,7 @@ impl GpuFold {
     /// [`Self::add_frame`] and [`Self::add_staged`] then weigh a plane with `w` and
     /// count nothing in their merge. The selected accumulator's first read is gone.
     pub fn begin_second_read(&mut self, w: PitWeighing<'_>) -> Result<(), String> {
+        self.no_rule()?;
         let l = &self.layout;
         let at = Places::of(l)?;
         let n = |k: usize| l.sizes[k].pixels();

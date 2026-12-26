@@ -744,6 +744,26 @@ fn a_render_it_cannot_follow_is_not_begun() {
     }
 }
 
+/// A rule for one window moves the last clamp of a merge, and the second read has a
+/// clamp of its own: the two were never tried together. Refused before a plane is read.
+#[test]
+fn a_rule_is_refused_beside_the_second_read() {
+    let stack = Stack::made("ruled", SMALL.0, SMALL.1, Shots::PLAIN);
+    let (kept, _) = stack.render("kept", &format!("0,0,{},{}", SMALL.0, SMALL.1), &[]);
+    let path = |p: PathBuf| p.to_string_lossy().into_owned();
+    let (rule, out) = (stack.root.join("every.wgsl"), stack.root.join("by-rule"));
+    std::fs::write(&rule, "fn bounds(h: Here) -> vec2f { return vec2f(1.0); }").unwrap();
+    let (kept, rule, to) = (path(kept), path(rule), path(out.clone()));
+    let line = [
+        "window", &kept, "--on", "card", "--rule", &rule, "--out", &to,
+    ];
+    let both = ["--set", "STREHL_PYRAMID_PITS=two-reads"];
+    let (well, said) = run(&stack.root, &[], &[&line[..], &both].concat());
+    let why = "--rule is not possible here: the second read of STREHL_PYRAMID_PITS=two-reads";
+    assert!(!well && said.contains(why), "{said}");
+    assert!(!said.contains("BY A RULE") && !out.join("fold.json").exists());
+}
+
 /// Plane `GLINT` of a made stack joined over a tile and more, by `strehl shots
 /// --joined` with `STREHL_HIGHLIGHT_EDGE` at `edge`: the plane, the same without
 /// its shorter exposures, what each sample lies near (`near-*.u8`), and the

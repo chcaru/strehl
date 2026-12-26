@@ -6,7 +6,8 @@ use strehl_core::pyramid::{
     BandMerge, Extremes, FrameWorkspace, Mended, MergeConfig, PitMode, PitRead, PitWeighing,
     PlaneIn, RelativeEvidence, SiteNoise,
 };
-use strehl_gpu::GpuFold;
+use strehl_gpu::rule::Rule;
+use strehl_gpu::{GpuFold, Upright};
 
 const W: usize = 333;
 const H: usize = 258;
@@ -304,6 +305,37 @@ fn the_fold_after_a_second_read_is_as_ever() {
     };
     let (after, ..) = fold(&mut card);
     assert_eq!(differ(&bits(&before), &bits(&after)), 0);
+}
+
+/// A rule for one window and the second read were never tried together: the fold
+/// refuses both halves of it. Without the rule the same fold is taken.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn a_rule_is_refused_beside_the_second_read() {
+    let stack = stack(false);
+    let mut m = BandMerge::new_device_finish(W, H, 12, config(2), false);
+    let mut card = GpuFold::new(&m).expect("GPU fold");
+    let mut ruled = GpuFold::new(&m).expect("GPU fold");
+    let every = "fn bounds(h: Here) -> vec2f { return vec2f(1.0); }";
+    let every = Rule::read(every, &[]).unwrap();
+    let upright = Upright {
+        x: [0.0, 2.0, 0.0],
+        y: [0.0, 0.0, 2.0],
+    };
+    ruled.add_rule(&every, &[], vec![upright; 12]).unwrap();
+    for p in &stack[..4] {
+        card.add_frame(&mut m, &p.refs(), &p.variance, None);
+    }
+    card.finish_chunk_partial(&mut m).expect("read back");
+    let plan = m.finish_plan();
+    let first = card.first_read(&plan).expect("the first read");
+    let read = PitRead::from_executor(&m, &plan, PitMode::Form, SiteNoise::BY_HAND, first);
+    let begun = ruled.begin_second_read(read.for_executor());
+    for refused in [ruled.first_read(&plan).err(), begun.err()] {
+        assert!(refused.unwrap().contains("beside a rule (--rule)"));
+    }
+    card.begin_second_read(read.for_executor()).expect("begin");
+    card.end_second_read().expect("end");
 }
 
 /// How many dispatches a plane takes in each read. A plane more is as many again, so
