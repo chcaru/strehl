@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 from .detail import save_png
-from .drawing import CELL, Drawing, _apart, _blur, _drawn, _in_cells, _mean, _off_the_cut, _under, _white
+from .drawing import CELL, Drawing, _apart, _blur, _drawn, _in_cells, _mean, _numbers, _off_the_cut, _under, _white
 from .help import call
 
 SMOOTH = 4.0                    # pixels: the blur under which smooth light is judged
@@ -65,19 +65,21 @@ def _near(w, c):
 class Price:
     """What a merge, `after`, costs against another, `before`. Masks of cells of `cell` pixels, of those in `judged`: `new_light`,
     smooth light over every plane near the sharp one that `before` had not; `light_gone`, such light that `before` had; `new_dark`,
-    smooth light under every near plane that `before` had not; `dark_gone`; `unknown`, cells where no plane is sharp and the smooth
+    smooth light under every near plane that `before` had not; `dark_gone`; `more_light`, `more_dark`, cells that had it before and have
+    more of it now, by a quarter and 10 DN; `unknown`, cells where no plane is sharp and the smooth
     light changed as much, up or down. `sees`: the share of the judged cells in which a veil put in on purpose is found.
     `ground`: a dict, or None where there is no black ground: its pixels, its light, the change of each colour in the worst ring from
     its edge, and after Develop where a photograph was given. `glints`: a list of dicts, one a glint: x, y, before, after, plane
     (tops, DN), bright, dark (how much wider its rims are, in % of the light there; None where no plane is sharp round it).
     `dimmed` those over a tenth lower. `drawing`: (lost before, back, newly lost) in cells. `worst`: {what: [(x, y, how much), ...]}.
-    `map`: the merge in grey with green on new light, red on new dark, blue on light and dark that went, amber where nobody knows."""
+    `map`: the merge in grey with green on new or more light, red on new or more dark, blue on light and dark that went, amber where nobody knows."""
 
     def __init__(self, w, before, after, S, finished, ground, cell):
         a, b = _merge_of(before, 'before'), _merge_of(after, 'after')
         for v, which in ((a, 'before'), (b, 'after')):
             if v.shape != (*w.shape, 3):
                 raise ValueError(f'{which} is {v.shape}, and the place of this window {(*w.shape, 3)}')
+            _numbers(w, v, which)
         if finished is None and all(hasattr(v, 'edge') and callable(v) for v in (before, after)):
             finished = before, after
         self.cell, self._w, self._corner, self._light = cell, w, w.where(0, 0), b[..., 1]
@@ -132,16 +134,22 @@ class Price:
         self.new_dark, self.dark_gone = self.judged & U & ~u, self.judged & u & ~U
         self.sees = float(outside['veiled'][0][self.judged].mean()) if self.judged.any() else float('nan')
         # Where no plane is sharp nobody can say which of the two is right. That it changed can be said.
-        moved, step = np.zeros((ny * c, nx * c), bool), np.zeros((ny, nx), np.float32)
+        rose, step = np.zeros((ny * c, nx * c), bool), np.zeros((ny, nx), np.float32)
+        fell = rose.copy()
         for q in range(3):
             p, r = (_blur(v[..., q], SMOOTH)[:ny * c, :nx * c] for v in (a, b))
-            moved |= (r > p * OVER + STEP) | (r < p * UNDER - STEP)
+            rose |= r > p * OVER + STEP
+            fell |= r < p * UNDER - STEP
             change = _mean(r - p, c)
             step = np.where(np.abs(change) > np.abs(step), change, step)
-        self.unknown = d.inside & ~d.strong & (_mean(moved, c) > PART)
+        self.unknown = d.inside & ~d.strong & (_mean(rose | fell, c) > PART)
+        # A veil that was there and grows is not new, and is a cost all the same.
+        self.more_light, self.more_dark = self.judged & o & O & (_mean(rose, c) > PART), self.judged & u & U & (_mean(fell, c) > PART)
         self._name('new light', self.new_light, high)
+        self._name('more light', self.more_light, high - wide)
         self._name('light gone', self.light_gone, wide)
         self._name('new dark', self.new_dark, low)
+        self._name('more dark', self.more_dark, low - deep)
         self._name('dark gone', self.dark_gone, deep)
         self._name('changed where no plane is sharp', self.unknown, step)
 
@@ -269,7 +277,7 @@ class Price:
     def map(self):
         """The merge `after` in grey with its cells marked, [i, j, red green blue], 0 to 1."""
         return _under(self._light, self.cell, {(1, .7, .1): self.unknown, (.1, .35, 1): self.light_gone | self.dark_gone,
-                                               (.1, 1, .2): self.new_light, (1, .1, .1): self.new_dark})
+                                               (.1, 1, .2): self.new_light | self.more_light, (1, .1, .1): self.new_dark | self.more_dark})
 
     def save(self, file):
         """Draw the map as a PNG under a new name."""
@@ -301,6 +309,9 @@ class Price:
             out.append(f'Smooth light, {n} cells: NEW light that no near plane has in {self.new_light.sum()}, such light gone from '
                        f'{self.light_gone.sum()}; NEW dark under every near plane in {self.new_dark.sum()}, gone from {self.dark_gone.sum()}. '
                        f'A veil put in on purpose is seen in {100 * self.sees:.0f} %.')
+            if self.more_light.any() or self.more_dark.any():
+                out.append(f'  Of what was there before, light over every near plane grew in {self.more_light.sum()} cells, dark under them all in '
+                           f'{self.more_dark.sum()}.')
         if self.unknown.any():
             out.append(f'  In {self.unknown.sum()} more cells no plane is sharp, and the smooth light changed by over a quarter: look.')
         rims = [r for r in self.glints if r['bright'] is not None]
@@ -358,12 +369,15 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         a veil is laid in on purpose, and the line says in how many cells it is seen.
         Glints: tops over 8 times the light round them, in either of the two. A rim is light over the brightest, or under
         the darkest, of the ten planes, 3 to 19 px off the glint; it is wider if it grew by 3 % of the light there.
-        .new_light, .light_gone, .new_dark, .dark_gone and .unknown are cells, .ground, .developed, .glints, .drawing and
-        .worst the rest: help(p). .map and .save(file) draw it: green new light, red new dark, blue what went, amber
+        Where such light or dark stood before and grew by as much again, a line of its own says so.
+        .new_light, .light_gone, .more_light, .new_dark, .dark_gone, .more_dark and .unknown are cells, .ground, .developed, .glints, .drawing and
+        .worst the rest: help(p). .map and .save(file) draw it: green new or more light, red new or more dark, blue what went, amber
         changed where no plane is sharp.
     Costs: every plane is read twice at the first asking of a window, once if drawing(w, ...) was asked before; then
         seconds for each pair. With S= Strehl's Develop runs once for each of the two.
-    Cannot: say which of two pictures is better: look at the places. Judge where no plane is sharp, such as plain skin: there
+    Cannot: say which of two pictures is better: look at the places. Say what a cure costs in grain, which is the price of
+        fewer planes: noise_in and texture do. Compare two merges whose planes were laid otherwise: a shift of one pixel reads
+        as rims, dark and a lifted ground everywhere. Judge where no plane is sharp, such as plain skin: there
         it says only that the light changed. Take small dark skin for skin: what is as dark and flat as ground counts as
         ground, so look at the place it names or give ground=. See a rim at an edge that is no glint. See a veil that is
         blurred in one of the ten planes themselves. Cells within 500 px of a cut edge, and ground within 256, are

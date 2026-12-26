@@ -36,6 +36,14 @@ function answer() {
   return out.join('\n');
 }
 const show = () => { $('text').value = answer(); };
+// A choice that is tapped again is taken back: what is left out stays open.
+const tapped = {};
+document.addEventListener('click', e => {
+  const c = e.target;
+  if (c.type !== 'radio') return;
+  if (tapped[c.name] === c) { c.checked = false; tapped[c.name] = null; } else tapped[c.name] = c;
+  show();
+});
 document.addEventListener('input', e => { if (e.target.id !== 'text') show(); });
 $('copy').addEventListener('click', async () => {
   const t = $('text');

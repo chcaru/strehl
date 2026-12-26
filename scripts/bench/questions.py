@@ -45,14 +45,26 @@ class Questions:
 
     def read(self, text, by='its person'):
         """Take the text that the page gave, or lines typed by hand as "2: yes". They are kept word for word in `file`, a second
-        answer beside the first. What a page made for other questions is refused."""
-        mark = re.search(r'^\W*Questions ([0-9a-f]{8})\b', str(text), re.M)
+        answer beside the first. A line without a number belongs to the answer above it. What was understood is printed: read it, for
+        it may be a person's yes. What a page made for other questions is refused."""
+        mark, found, last = re.search(r'^\W*Questions ([0-9a-f]{8})\b', str(text), re.M), {}, None
         if mark and mark[1] != self._mark:
             raise ValueError('this text answers the questions of another page. Nothing was kept')
-        found = {n: ' '.join(words.split()) for n, words in re.findall(r'^\W*(\d+)\s*[:.)]\s*(\S.*)$', str(text), re.M)}
+        for line in str(text).splitlines():
+            # "3:30 works" and "1.5 hours" begin with a figure and are no answers: after the sign comes no figure at once.
+            one = re.match(r'\W*(\d+)\s*[:.)](?!\d)\s*(\S.*)$', line)
+            if one:
+                last = str(int(one[1]))
+            elif not line.strip() or re.match(r'\W*Questions [0-9a-f]{8}\b', line):
+                continue
+            elif last is None:
+                raise ValueError(f'the line "{line.strip()[:60]}" names no question, as "2: yes" does. Nothing was kept')
+            # A line without a number belongs to the answer above it: it may hold the condition of a yes.
+            found.setdefault(last, []).append(one[2] if one else line)
+        found = {n: ' '.join(' '.join(words).split()) for n, words in found.items()}
         strange = [n for n in found if not 1 <= int(n) <= len(self.asked)]
         if strange or not found:
-            raise ValueError((f'there is no question {strange[0]}' if strange else 'no line of this names a question, as "2: yes"')
+            raise ValueError((f'there is no question {strange[0]}' if strange else 'no line of this names a question, as "2: yes" does')
                              + f'. There are {len(self.asked)}. Nothing was kept')
         note = json.loads(self.file.read_text('utf-8'))
         note['answers'].append({'by': by, 'words': found, 'text': str(text)})
@@ -60,6 +72,7 @@ class Questions:
         part.write_text(json.dumps(note, indent=1, ensure_ascii=False), 'utf-8')
         part.replace(self.file)
         self._said = note['answers']
+        print('Taken as: ' + '; '.join(f'{n}: {words}' for n, words in found.items()))
         return self
 
     def __repr__(self):
@@ -96,9 +109,10 @@ def questions(out, asks=None, *, foot='', mb=6):
         written over. Nothing is sent. It never asks for permission: it is the question.
     Group: Beside the calls
     Asked as: several questions, questions on one page, list of questions, ask before the capture, no master yet, new
-        animal, questionnaire, form, yes or no, ask him more than one thing
+        animal, questionnaire, form, yes or no, ask him more than one thing, ask three
+        things
     Arguments:
-        out (a new .html file, or the .json of an old one): where the page goes; the .json opens the old questions again.
+        out (a new .html file, or an old one): where the page goes. An old one without asks= opens its questions again.
         asks (a list): each a sentence, or (sentence, choices), or (sentence, choices, picture). The choices are a list of
             words to tap, [] for none; below them there is always room for his own words. The picture is a finished one: a .png,
             .jpg or .tiff file, what sheet gave, or 8 bits [y, x, 3].
@@ -113,24 +127,29 @@ def questions(out, asks=None, *, foot='', mb=6):
         q.read('1: yes' + chr(10) + '3: Barnaby')
         q
     Gives: the questions: .page, .file, .asked, .answers {number: words}, .open. q.read(text) takes what he copied from
-        the page, or lines typed as "2: yes". questions('new-beetle.json') opens them in another session.
+        the page, or lines typed as "2: yes"; a line without a number belongs to the answer above it. It prints what it
+        understood: read that before you act on a yes. questions('new-beetle.html') opens them in another session.
     Costs: nothing.
     Cannot: send the page, or hear the answer: somebody hands it in. Know a person's name or a place in words: like every page
-        it refuses paths, folders, days, serial numbers and addresses, in the words and not in the pixels. Take a master, a
+        it refuses paths, days, serial numbers and addresses, in the words and not in the pixels; the bare name of a folder
+        it does not know, for no photograph is given. Take a master, a
         capture, or a painted answer: offer does that. For one question about a photograph take ask, whose answer goes into its
         history.
     Near: ask, offer, peek, sheet
     """
     file = pathlib.Path(out)
     if asks is None:
-        return Questions(file)
+        return Questions(file.with_suffix('.json'))
+    if isinstance(asks, str):
+        raise ValueError('asks= is a list of questions: put this one in [ ]')
     out = leaf.place_for(out)
     if out.with_suffix('.json').exists():
         raise FileExistsError(f'{out.with_suffix(".json")} is there already. Take a new name')
     rows, noted = [], []
     for n, one in enumerate(asks, 1):
-        sentence, choices, picture = (*([one] if isinstance(one, str) else one), None, None)[:3]
-        if not isinstance(sentence, str) or not sentence.strip() or isinstance(choices, str):
+        parts = [one] if isinstance(one, str) else list(one)
+        sentence, choices, picture = [*parts, None, None][:3]
+        if len(parts) > 3 or not isinstance(sentence, str) or not sentence.strip() or isinstance(choices, str):
             raise ValueError(f'question {n} is a sentence, or (sentence, [choices], picture)')
         choices = [str(c) for c in choices or []]
         leaf.check_words(None, **{f'question_{n}': ' '.join([sentence, *choices])})

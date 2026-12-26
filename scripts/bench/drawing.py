@@ -118,6 +118,16 @@ def _held(b, first, second, weight, c):
     return mine / np.maximum(own, 1e-9), mine / np.sqrt(np.maximum(size, 1e-12))
 
 
+def _numbers(w, light, which):
+    """`light`, if every value of it is a number: one that is none answers no to every question, and so would pass as sound."""
+    bad = ~np.isfinite(light)
+    if bad.any():
+        i, j = np.argwhere(bad)[0][:2]
+        raise ValueError(f'{which} holds {int(bad.sum())} values that are no number, the first at {", ".join(map(str, map(int, w.where(i, j))))}: '
+                         'nothing can be judged there')
+    return light
+
+
 def _apart(order, far):
     """Places in this order, none nearer to one before it than `far` cells."""
     out = []
@@ -151,7 +161,7 @@ class Drawing:
 
     def __init__(self, w, a, cell):
         self.cell, self._w, self._corner = cell, w, w.where(0, 0)
-        self._light = _light_of(w, a)
+        self._light = _numbers(w, _light_of(w, a), 'the merge')
         self._found = d = _drawn(w, cell)
         self.kept, self.alike = _held(_band(self._light), d.first, d.second, d.weight, cell)
         self.least = _mean((self._light <= d.least).astype(np.float32), cell)
@@ -267,13 +277,13 @@ def drawing(w, a, cell=CELL):
         fold(w, planes=...) with the planes round the sharp one shows whether planes far away did it.
     Costs: every plane is read once at the first asking of a window and size of cell; then seconds. No card. 151
         planes of 4,344 x 2,478 pixels took under 2.5 GB of memory.
-    Cannot: say that a lost cell is a fault: plain dark skin and black ground stand at the least by nature, and most drawing
-        at the least is not lost. Look at .worst. It sees no drawing that is sharp in more than some 20 planes, nor
+    Cannot: say that a lost cell is a fault: plain dark skin and black ground stand at the least by nature. Look at
+        .worst. Compare two merges whose planes were laid otherwise: a shift of one pixel reads as drawing lost. It sees no drawing that is sharp in more than some 20 planes, nor
         two surfaces in one cell. It is fooled by the rim of a disc of light that grows by 1 to 2 px a plane, and so
         sweeps through a cell: that passes for drawing. In a cell with a
         glint the glint weighs most, and .plane is its plane: such a cell is lost where the glint is torn, hairs or no hairs. Cells within
         500 px of a cut edge are not judged, for a merge folded anew is not true there. It judges green alone. A picture
-        after the restoration is sharpened: its .kept flatters it. A window of single shots is refused.
+        after the restoration is sharpened: its .kept flatters it. It does not see that grain was added: noise_in does. A window of single shots is refused.
         texture holds a picture against one plane, noise and all, where you want its strength.
     Near: price, fold, texture, lost, why, written_by
     """

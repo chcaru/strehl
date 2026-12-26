@@ -570,6 +570,7 @@ class Folded:
 
     WRITERS = ('the weights', 'the average of all', 'the lower clamp', 'the upper clamp')
     _plain = _writers = _to = None
+    _twice = False                          # STREHL_PYRAMID_PITS=two-reads
     _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
     numbers = _of = None
     _how = ''
@@ -589,6 +590,9 @@ class Folded:
         """The same fold without its clamp. The first asking folds; then it is kept."""
         if self._plain is None:
             raise NotTold('what the clamp did is known of a whole merge, and this one was folded with a part left out')
+        if self._twice:
+            raise NotTold('what the clamp did is not known under STREHL_PYRAMID_PITS=two-reads: the engine folds no two reads without '
+                          'their clamp. Ask it of the same merge without that switch')
         if self._hull != 'input-range':
             raise NotTold('what the clamp did is known where it is the last step of the merge, on the finished '
                           f'sum. Under STREHL_HULL={self._hull} it is not: fold without that switch and ask again')
@@ -632,7 +636,7 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
     Changes: nothing. It is a try: neither the window, the photograph nor any file is touched. It never asks.
     Group: Change the merge
     Asked as: merge again, another merge, try a switch, what if, which part of the merge did it, clamp, haze,
-        veil, grey film, milky glow, dirty collar round a dark pit, bright edge, gate, flat fill, leave out,
+        veil, grey film, milky glow, exclude the back planes, front planes, dirty collar round a dark pit, bright edge, gate, flat fill, leave out,
         cause, test a setting, grain back, stack again, which plane won, winner, only some planes, only these
         frames, front half of the frames, a range of planes, leave out the far planes, near planes only, do the planes
         far away spoil it, two wings overlap, only the front one, soft, placement or merge
@@ -652,7 +656,7 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
             is out too). 'lift': the four sites of a colour laid on one point. 'noise': each plane's own noise.
         on ('card', 'processor' or 'both'): where it is merged. Only the processor names the winner.
         camera (a name and an ISO): of a window that an older build filled, as in 'ILCE-7CR:100'. Only two switches need it,
-            and say so: STREHL_PYRAMID_PITS and STREHL_PYRAMID_ONE_EXPOSURE.
+            and say so: STREHL_PYRAMID_PITS and STREHL_PYRAMID_ONE_EXPOSURE. A window that knows its camera refuses it.
         filled_by (a build's name): folds a window that another build filled, for a look only.
         leave_out (a check's name): for the checks of the bench itself.
     Example:
@@ -680,8 +684,10 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         Two switches bind others, and the engine refuses with the reason. STREHL_PYRAMID_PITS=two-reads, which mends flat pit
         floors, wants on='processor', four shots a plane, the haze switch STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast
         beside it at its own finest size (not STREHL_PYRAMID_COARSE_EVIDENCE_FINEST=1), and the site lift, the gate and the
-        clamp as they stand by default; it goes with no other of these two rules. Its merge has no .winner: that would be
-        the first read's. STREHL_HULL=per-level, a clamp at each size, wants on='processor' and STREHL_SITE_LIFT=off.
+        clamp as they stand by default. It is refused beside STREHL_PYRAMID_ONE_EXPOSURE or STREHL_PYRAMID_MEAN_COARSE, and in a
+        very small place. Its merge has no .winner, which would be the first read's, and no .written_by, .moved or .clamped_to.
+        STREHL_HULL=per-level, a clamp at each size, wants on='processor' and no haze switch. It turns the site lift off
+        by itself, so hold it against a merge with STREHL_SITE_LIFT=off, not against today's.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept. With planes= the copy lies in w.store while
         it is folded: 26 planes of a wide window took 2 GB there.
@@ -706,6 +712,11 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
     Near: window, drawing, finish, replay, by_size, why, develop
     """
     chosen = _chosen_planes(w, planes)
+    asked = w.recipe if recipe is None else recipe
+    hull, haze = asked.get('STREHL_HULL', 'input-range').strip(), asked.get('STREHL_PYRAMID_COARSE_EVIDENCE', '').strip()
+    if hull == 'per-level' and haze.startswith('relative'):
+        raise ValueError(f'STREHL_HULL=per-level and the haze switch, STREHL_PYRAMID_COARSE_EVIDENCE={haze}, do not go together: the engine '
+                         'stops at it. Take one of them out of the recipe')
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
         folder = w.folder if planes is None else _copy_of(w, chosen, out / 'planes')
@@ -714,7 +725,7 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         for name, value in (recipe or {}).items():
             cmd += ['--set', f'{name}={value}']
         # The engine names the winner of the first read, and refuses where the picture is the second's.
-        twice = (w.recipe if recipe is None else recipe).get('STREHL_PYRAMID_PITS', '').strip() == 'two-reads'
+        twice = asked.get('STREHL_PYRAMID_PITS', '').strip() == 'two-reads'
         cmd += ['--winner'] if on != 'card' and not twice else []
         cmd += ['--camera', camera] if camera else []
         cmd += ['--without', without] if without else []
@@ -732,10 +743,10 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         a._numbers = a.numbers = [w.numbers[k] for k in chosen]
         a._of = len(w.numbers)
         # Only what differs from the fill: the whole recipe is in .about.
-        now = w.recipe if recipe is None else recipe
+        now = asked
         a._how = ''.join([f', {k}={now.get(k, "as the engine has it")}' for k in sorted({*now, *w.recipe}) if now.get(k) != w.recipe.get(k)]
                          + [f', without the {without}'] * bool(without) + [f', {leave_out} left out'] * bool(leave_out))
-        a._hull = (w.recipe if recipe is None else recipe).get('STREHL_HULL', 'input-range').strip()
+        a._hull, a._twice = hull, twice
         if not without and not leave_out:
             a._plain = lambda: fold(w, recipe, planes=planes, without='clamp', on='processor' if on == 'processor' else 'card', camera=camera,
                                     filled_by=filled_by)

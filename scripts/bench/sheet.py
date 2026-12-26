@@ -4,16 +4,22 @@ import pathlib
 import numpy as np
 
 from . import draw, faces
+from . import page as leaf
 from .help import call
 from .look import _curve, _shown, _side, save
 from .marks import Image, Words
 
+LEAST = 60                                          # pixels: a column no narrower
 WIDE, GAP = 1224, 12                                # pixels: what a telephone shows without making it smaller, three across
 K = 1 / faces.PT                                    # pixels a millimetre of the writer, so that a type of 20 points is 20 pixels
 INK, DIM, TITLE = (.92, .92, .92), (.66, .66, .66), (.96, .82, .43)
 HOW = {'as it is': 0, '2 stops brighter': 2, '2 stops darker': -2}
 ARRAY = 'an array of light'                         # which cannot say what it is
 MERGE, SEEN = 'a merge, before the glint layer, the restoration and the tone', 'as Strehl develops it'
+
+
+class Hidden(str):
+    """What a picture says of itself and a sheet must not."""
 
 
 class _Column:
@@ -57,7 +63,14 @@ def _of(what, w):
                          'name, a file, or a plane of the window w=')
     if hasattr(what, 'edge') and hasattr(what, '_at'):
         return side, SEEN, 'a finished place from kept shots, a preview and no whole render'
-    return side, SEEN, side.picture.said
+    words = side.picture.said
+    try:                                            # a sheet leaves the house: no name of a file, no folder, no day
+        if words.startswith('the file '):
+            raise ValueError
+        leaf.check_words(getattr(side.picture, 'S', None), column=words)
+    except ValueError:
+        return side, SEEN, Hidden(words)
+    return side, SEEN, words
 
 
 def _cut(thing, of, rect):
@@ -75,15 +88,17 @@ def _cut(thing, of, rect):
 
 
 class Sheet:
-    """A sheet for a telephone. `file`: where it lies. `said`: what its foot says. `codes`: its pixels, [y, x, 3], 0 to 255.
+    """A sheet for a telephone. `file`: where it lies. `said`: what its foot says. `kept_back`: {column: what it says of
+    its picture, which the foot leaves out because it names a file, a folder or a day}. `codes`: its pixels, [y, x, 3], 0 to 255.
     `cuts`: for each title and way it was shown, {column: the pixels as they were shown, not enlarged}."""
 
-    def __init__(self, file, codes, said, cuts):
-        self.file, self.codes, self.said, self.cuts = file, codes, said, cuts
+    def __init__(self, file, codes, said, cuts, kept_back=None):
+        self.file, self.codes, self.said, self.cuts, self.kept_back = file, codes, said, cuts, kept_back or {}
 
     def __repr__(self):
         h, w = self.codes.shape[:2]
-        return f'A sheet of {w} x {h} pixels: {self.file}\n' + '\n'.join('  ' + line for line in self.said)
+        return f'A sheet of {w} x {h} pixels: {self.file}\n' + '\n'.join(
+            ['  ' + line for line in self.said] + [f'  Not on the sheet, for it leaves the house: {name}: {words}' for name, words in self.kept_back.items()])
 
 
 class _Page:
@@ -94,9 +109,15 @@ class _Page:
 
     def type(self, text, size, rgb, face='narrow', x=0, wide=None, step=1.3):
         f = faces.face(face)
-        for line in faces.folded(text, size, f, (wide or self.wide - x) / K):
+        lacks, room = faces.lacks(text, f), (wide or self.wide - x) / K
+        if lacks:
+            raise ValueError(f'the letters of a sheet have no shape for {" ".join(lacks)}: say it in other words. Nothing was written')
+        for line in faces.folded(text, size, f, room):
             self.y += round(size * step)
             letters, long = faces.run(line, size, f)
+            if long > room:
+                raise ValueError(f'"{line[:40]}" is one word, wider than its {round(room * K)} px: break it, or take fewer columns or '
+                                 'more wide=. Nothing was written')
             self.marks.append(Words((x / K, (self.y - .28 * size) / K), line, letters, long, size, face, rgb, 1.0, 0.0, '', ''))
 
     def pictures(self, row):
@@ -113,17 +134,18 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     Changes: writes one new .png, and refuses a name that is taken. It never asks.
     Group: Beside the calls
     Asked as: sheet for the phone, telephone, send him pictures, before and after, side by side for the owner, contact
-        sheet, titled rows, crops in a row, several places in one picture, single shot beside today, strip, report picture
+        sheet, titled rows, crops in a row, several places in one picture, single shot beside today, strip, report picture, mobile,
+        whatsapp, compare versions
     Arguments:
         out (a new .png file): where it is written.
-        columns ({name: what stands there}): two or more, such as {'today': a, 'the cure': b}. A picture as look takes it:
+        columns ({name: what stands there}): one or more, such as {'today': a, 'the cure': b}. A picture as look takes it:
             what finish or develop gave, a photograph, a kept name, a file. Or, with w=, merges and planes of a window. A
             list gives one for each row, as for single shots: every place has another sharp plane.
         rows (a list): one (title, (x, y)) for each place, x, y as in the full-size picture. After them how it is
             shown, one line of pictures for each: 'as it is', which it is without a word, '2 stops brighter', '2 stops darker',
             or 'full size', where one pixel is one pixel. ('The ground', (300, 90), 'as it is', '2 stops brighter').
         w (a window): whose merges and planes the columns are.
-        size (pixels): the side of a place, about: it is cut so that whole pixels fill the column.
+        size (pixels): the side of a place, about, and no more than its column is wide: it is cut so that whole pixels fill the column.
         foot (words): said below in small type, before what the sheet says of itself.
         wide (pixels): of the whole sheet.
     Example:
@@ -139,7 +161,7 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         print(s)
         s.codes
     Gives: a sheet: .file, .said, what its foot says, and .cuts, the pixels shown. Each place is drawn so many whole times
-        larger, nothing smoothed, in the same light and at the same x, y in every column. The foot names the source of
+        larger, nothing smoothed, at the same x, y in every column; frames of unequal size are refused. The foot names the source of
         every column and says what a finished place is: a preview, no whole render. Developed pictures are shown as they
         are; brighter lightens the picture after Develop, as look(stops=2) does. Merges are shown in the camera's own
         colours, and one white for the whole row: the brightest hundredth of its brightest column burns out.
@@ -148,7 +170,9 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         a photograph or a finished file, the shot through finish.
     Costs: for each finished or developed picture and place not seen before, a short run of Strehl's Develop. Merges and
         planes cost nothing.
-    Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Mix developed pictures with
+    Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Know that two pictures of one
+        size were turned, cut or exposed otherwise. Show a name of a file, a folder, a day or an address: it refuses them in your
+        words, as every page does, and keeps them off its foot (.kept_back has them). Mix developed pictures with
         bare merges: they are not of one display, and it refuses. Take a plane to the finished picture: finish(w,
         {'STREHL_GLINT_LAYER': 'off'}, light=w.planes[k]) does, and drawing(w, a).at(x, y)['plane'] says which is sharp there.
         Zoom, or take an answer: offer(..., out=) writes a page for that. A page in millimetres is compose's.
@@ -171,11 +195,20 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
             raise ValueError(f'{wrong[0]!r}: a row is shown {", ".join(HOW)} or full size')
     if len(columns) < 1 or not rows:
         raise ValueError('a sheet wants a column and a row')
+    twins = [t for k, t in enumerate(r[0] for r in rows) if t in [r[0] for r in rows[:k]]]
+    if twins:
+        raise ValueError(f'two rows are called {twins[0]!r}: .cuts finds them by their titles')
+    leaf.check_words(None, foot=foot, **{f'the_title_of_row_{n}': r[0] for n, r in enumerate(rows, 1)},
+                     **{f'the_name_of_column_{n}': name for n, name in enumerate(columns, 1)})
     cols = [_Column(name, what, len(rows)) for name, what in columns.items()]
     tile = (wide - GAP * (len(cols) - 1)) // len(cols)
+    if tile < LEAST:
+        raise ValueError(f'{len(cols)} columns in {wide} px leave {max(tile, 0)} px for each: take fewer, or more wide=')
+    if not 1 <= size <= tile:
+        raise ValueError(f'size={size}: a place is 1 to {tile} px here, the width of one of {len(cols)} columns. Take fewer columns, or more wide=')
     times = max(1, round(tile / size))
     side = tile // times
-    ready, kinds, said, bare = {}, {}, [], []
+    ready, kinds, said, bare, kept_back = {}, {}, [], [], {}
     for c in cols:
         told = {}
         for what in c.sides:
@@ -183,6 +216,9 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
                 ready[id(what)] = _of(what, w)
             _, kind, words = ready[id(what)]
             kinds.setdefault(kind, c.name)
+            if isinstance(words, Hidden):
+                kept_back[c.name] = str(words)
+                words = 'a finished picture, whose own words are kept off this sheet'
             told[words] = None
         if list(told) == [ARRAY]:
             bare.append(c.name)
@@ -195,6 +231,11 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         raise ValueError(f'the column {p!r} is {a}, and {q!r} is {b}: they are not of one display. Carry both to the picture with finish, or '
                          'neither')
     kind = next(iter(kinds))
+    if kind is SEEN:
+        frames = {ready[id(what)][0].size(): c.name for c in cols for what in c.sides}
+        if len(frames) > 1:
+            (a, p), (b, q) = list(frames.items())[:2]
+            raise ValueError(f'the pictures of {p!r} are {a[0]} x {a[1]} and of {q!r} {b[0]} x {b[1]}: the same x, y is not the same place in them')
     page, cuts = _Page(wide), {}
     for n, (title, (x, y), *ways) in enumerate(rows):
         page.y += 8
@@ -229,8 +270,10 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         page.y += 26
     small = any(h != 'full size' for r in rows for h in (r[2:] or ['as it is']))
     own = ([f'Each small picture is {side} x {side} pixels, drawn {times} times larger.'] if small else []) + [
-        'All columns of a row show the same place in the same light.'] + ([
-            "Merges and planes before the finish, in the camera's own colours: no picture looks so."] if kind is MERGE else []) + said
+        ] + (["All columns of a row show the same place in the same light. Merges and planes before the finish, in the camera's own colours: "
+              'no picture looks so.'] if kind is MERGE else
+             ['All columns of a row show the same x, y of frames of one size, each as it was developed: that their exposures are alike '
+              'was not checked.']) + said
     if foot:
         page.type(foot, 21, DIM)
     page.type(' '.join(own), 21, DIM)
@@ -239,4 +282,4 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     with open(file, 'xb'):
         pass                                        # nobody else takes the name meanwhile
     save(file, codes)
-    return Sheet(file, codes, ([foot] if foot else []) + own, cuts)
+    return Sheet(file, codes, ([foot] if foot else []) + own, cuts, kept_back)

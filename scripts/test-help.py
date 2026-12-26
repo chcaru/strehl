@@ -124,7 +124,9 @@ PHRASES = (
         'is the black ground still black': 'price', 'did I dim the glints': 'price',
         'a picture for his phone with before and after': 'sheet', 'several places in one picture with titles': 'sheet',
         'single shot, today and the cure side by side': 'sheet',
-        'several questions at once and there is no master yet': 'questions'},
+        'several questions at once and there is no master yet': 'questions', 'put four questions to him': 'questions',
+        'picture for whatsapp': 'sheet', 'compare three versions side by side for his mobile': 'sheet',
+        'exclude the back planes': 'fold', 'merge just the front planes': 'fold', 'which light value is white after develop': 'develop'},
      ('is there milk in the fridge', 'how tall is the Eiffel tower')))
 
 

@@ -51,7 +51,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
     Group: Change the picture
     Asked as: export, write, save, file, tiff, jpeg, png, avif, hdr, print, sliders, brightness, brighter, darker, far
         too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
-        ground
+        ground, which light is white, value that counts as white
     Arguments:
         S (a photograph, a picture, a page of compose or a function): a page goes to out= and takes nothing else, as c.write
             does it. With a function Develop takes the light that it gives; see look.
@@ -78,7 +78,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         look([S, bright], at='whole')
     Gives: a picture, for look, offer and develop. .said is what made it; .file, where it was written; .whole(), its
         pixels, [y, x, 3], 0 to 65535. .white() is the light that its settings show as white, as `pure` of the
-        shelf wants it in white=.
+        shelf wants it in white=; a finished file and a kept picture that a function made have no .white().
         Of a function .said names the numbers that it ran with. A kept one has its text beside it, and
         develop(S, version=name).text reads it in another session.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,

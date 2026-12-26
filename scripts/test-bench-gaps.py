@@ -11,6 +11,8 @@ import io
 import json
 import os
 from pathlib import Path
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -27,6 +29,9 @@ from bench.detail import blur                                      # noqa: E402
 
 PROGRAM = os.environ.get('BENCH_PROGRAM')
 sha = lambda data: hashlib.sha256(data).hexdigest()
+
+EDGE = next((str(p) for p in (Path(os.environ.get(v, 'none')) / 'Microsoft/Edge/Application/msedge.exe'
+                              for v in ('ProgramFiles(x86)', 'ProgramFiles')) if p.is_file()), None)
 
 
 class SomePlanes(unittest.TestCase):
@@ -122,8 +127,15 @@ class SomePlanes(unittest.TestCase):
         self.assertNotIn('--winner', self.asked)
         self.assertEqual(self.asked[self.asked.index('--camera') + 1], 'ILCE-7CR:100')
         self.assertFalse(hasattr(b, 'winner'))
-        self.assertLess(b.moved.min(), 0)                           # its clamp is asked of the same camera
-        self.assertIn('--camera', self.asked)
+        for ask in ('written_by', 'moved', 'clamped_to'):           # the engine folds no two reads without its clamp
+            with self.assertRaisesRegex(bench.NotTold, 'two-reads'):
+                getattr(b, ask)
+
+    def test_a_clamp_at_each_size_beside_the_haze_switch_is_refused_and_not_a_panic(self):
+        for haze in ('relative', 'relative-contrast'):
+            with self.assertRaisesRegex(ValueError, 'per-level.*STREHL_PYRAMID_COARSE_EVIDENCE'):
+                bench.fold(self.w, {'STREHL_HULL': 'per-level', 'STREHL_PYRAMID_COARSE_EVIDENCE': haze}, on='processor')
+        self.assertEqual(self.given, [])
 
     def test_planes_that_the_window_lacks_are_refused(self):
         for planes, says in ((range(8, 12), '10, 11 not in this window. It holds 4 to 9'), ([], 'names none')):
@@ -207,6 +219,26 @@ class Drawings(unittest.TestCase):
                       self.w.planes[SHARP + 11], self.w.planes[SHARP - 11], colours(self.w.skin[::-1, ::-1])):
             self.assertEqual(bench.drawing(self.w, light).back(lost)[1], 0)
         self.assertEqual(bench.drawing(self.w, (self.w.planes[SHARP] + self.w.planes[SHARP + 1]) / 2).back(lost)[1], 36)
+        loud = bench.drawing(self.w, self.w.planes[SHARP] + colours(90 * lot.standard_normal(self.w.shape)))
+        self.assertGreater(np.median(loud.kept), .8)                # it holds the drawing, and nobody would see it for the grain
+        self.assertEqual(loud.back(lost)[1], 0)
+
+    def test_light_that_is_no_number_is_refused(self):
+        for bad in (np.nan, np.inf):
+            v = self.sharp.copy()
+            v[100, 100, 1] = bad
+            for call in (lambda: bench.drawing(self.w, v), lambda: bench.price(self.w, self.sharp, v), lambda: bench.price(self.w, v, self.sharp)):
+                with self.assertRaisesRegex(ValueError, 'no number.*100, 100'):
+                    call()
+
+    def test_bright_drawing_does_not_drown_the_dark_beside_it(self):
+        """Each pixel weighs less where light is bright: half a cell of bright skin that stands, half of dark that is wiped."""
+        skin = self.w.skin.copy()
+        skin[:, ::1] = np.where(np.indices(skin.shape)[1] % 40 < 20, skin, skin * 6)
+        w = Made(skin=skin)
+        wiped = np.where(np.indices(skin.shape)[1] % 40 < 20, blur(w.planes[SHARP][..., 1], 6), w.planes[SHARP][..., 1])
+        kept = np.median(bench.drawing(w, colours(wiped)).kept)
+        self.assertTrue(.68 < kept < .78, kept)                     # 0.73; unweighed the bright half would count for more: 0.83
 
     def test_grain_alone_and_the_rim_of_blurred_light_are_no_drawing(self):
         bare = bench.drawing(Made(skin=np.full((SIDE, SIDE), 200.)), self.sharp)
@@ -344,6 +376,47 @@ class Prices(unittest.TestCase):
         v = self.good.copy()
         v[80:120, 0:40, 2] += 150
         self.assertEqual(list(self.named(v).worst), ['new light'])
+        v = self.good.copy()
+        v[80:120, 0:40, 0] += 150
+        self.assertEqual(list(self.named(v).worst), ['new light'])
+
+    def test_a_veil_that_was_there_and_grows_is_told(self):
+        one, two = self.good.copy(), self.good.copy()
+        one[80:120, 0:40] += 300
+        two[80:120, 0:40] += 3000
+        p = self.named(two, one)
+        self.assertEqual((p.new_light[2, 0], p.more_light.sum(), p.more_dark.sum()), (False, 1, 0))
+        self.assertEqual(p.worst['more light'][0][:2], (20, 100))
+        self.assertGreater(p.worst['more light'][0][2], 1500)
+        self.assertIn('grew in 1', repr(p))
+        less = self.named(one, two)
+        self.assertEqual((less.more_light.sum(), less.new_light.sum()), (0, 0))
+        same = self.named(one, one)
+        self.assertEqual((same.more_light.sum(), same.worst), (0, {}))
+        one, two = self.good.copy(), self.good.copy()
+        one[80:120, 0:40] *= .5
+        two[80:120, 0:40] *= .1
+        p = self.named(two, one)
+        self.assertEqual((p.new_dark.sum(), p.more_dark.sum()), (0, 1))
+        self.assertLess(p.worst['more dark'][0][2], 0)
+
+    def test_after_develop_before_and_after_keep_their_order(self):
+        look, S = importlib.import_module('bench.look'), object()
+        class Side:
+            def __init__(self, light):
+                self.picture, self.S, self.light = self, S, light
+            crop = lambda self, rect: self.light
+        for name, stub in (('_side', lambda what, opts, quick: what), ('_shown', lambda codes, side, stops, *_: np.clip(codes * 2. ** stops, 0, 255))):
+            self.addCleanup(setattr, look, name, getattr(look, name))
+            setattr(look, name, stub)
+        lifted = self.good.copy()
+        lifted[:, 160:] += 5
+        p = bench.price(self.w, self.good, lifted, S=S, finished=(Side(self.good), Side(lifted)))
+        self.assertAlmostEqual(p.developed[0]['ground after'] - p.developed[0]['ground before'], 5, delta=.6)
+        self.assertGreater(p.developed[2]['ground after'], 3 * p.developed[0]['ground after'])
+        self.assertIn('After Develop: the ground 2', repr(p))
+        with self.assertRaisesRegex(ValueError, 'the finished places are wanted'):
+            bench.price(self.w, self.good, lifted, S=S)
 
     def test_a_lifted_ground(self):
         v = self.good.copy()
@@ -519,10 +592,48 @@ class ManyQuestions(unittest.TestCase):
 
     def test_a_text_of_another_page_or_without_a_number_is_refused(self):
         q = self.ask(['One?'])
-        for text, says in (('Questions 00000000\n1: yes', 'another page'), ('yes', 'no line of this names'), ('2: yes', 'no question 2')):
+        for text, says in (('Questions 00000000\n1: yes', 'another page'), ('yes', 'names no question'), ('2: yes', 'no question 2')):
             with self.assertRaisesRegex(ValueError, says):
                 q.read(text)
         self.assertEqual(bench.questions(q.file).answers, {})
+
+    def test_a_condition_stays_with_its_answer_and_prose_is_no_answer(self):
+        q = self.ask(['One?', 'Two?', 'Three?'])
+        q.read('1: yes\nbut only the left side\n\n2:no\n1.5 hours at most')
+        self.assertEqual(q.answers, {1: 'yes but only the left side', 2: 'no 1.5 hours at most'})
+        for prose in ('1.5 hours at most', '3:30 works for me', 'as you like\n1: yes'):
+            with self.assertRaisesRegex(ValueError, 'names no question'):
+                q.read(prose)
+        self.assertEqual(len(bench.questions(q.file)._said), 1)
+        q.read('3: 5 mm')
+        self.assertEqual(q.answers[3], '5 mm')
+        q.read('1: yes\n1: no')                                      # both are kept, none is chosen for him
+        self.assertEqual(q.answers[1], 'yes no')
+
+    def test_a_page_is_opened_by_either_of_its_files_and_a_mistaken_list_is_refused(self):
+        q = self.ask(['One?'])
+        self.assertEqual(bench.questions(q.page).asked, ['One?'])
+        for asks in ('One?', [('One?', [], None, 'more')]):
+            with self.assertRaises(ValueError):
+                self.ask(asks, name='r.html')
+        self.assertFalse((self.root / 'r.html').exists())
+
+    @unittest.skipUnless(EDGE, 'NOT RUN: no browser that runs without a window was found')
+    def test_the_page_itself_writes_what_was_tapped_and_typed(self):
+        q = self.ask([('One?', ['yes', 'no']), ('Two?', ['a', 'b']), 'Three?'])
+        page = q.page.read_text('utf-8').replace('</html>', """<script>
+            const tap = k => document.querySelectorAll('input')[k].click();
+            tap(0); tap(3); tap(3); tap(1);
+            document.getElementById('w1').value = 'but  only\\nthe left';
+            document.getElementById('w3').value = 'the head';
+            document.getElementById('w3').dispatchEvent(new Event('input', {bubbles: true}));
+            document.title = 'GAVE' + document.getElementById('text').value + 'END';</script></html>""")
+        trial = self.root / 'trial.html'
+        trial.write_text(page, 'utf-8')
+        said = subprocess.run([EDGE, '--headless=new', '--disable-gpu', f'--user-data-dir={self.root / "edge"}', '--dump-dom', trial.as_uri()],
+                              capture_output=True, encoding='utf-8', timeout=90).stdout
+        q.read(re.search('GAVE(.*?)END', said, re.S)[1])
+        self.assertEqual(q.answers, {1: 'no. but only the left', 3: 'the head'})      # the second tap took b back
 
     def test_what_must_not_leave_the_house_does_not(self):
         import tifffile
@@ -599,6 +710,59 @@ class Sheets(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'is a .png'):
             self.sheet(name='t.jpg')
         self.assertEqual([p.name for p in self.root.iterdir()], ['s.png'])
+
+    def test_no_word_on_a_sheet_tells_a_path_or_a_day(self):
+        path = 'C:' + '/somebody/pictures/one.tiff'
+        for more in (dict(foot='see www.' + 'example.com'), dict(rows=[('of 2026-12-03', (110, 120))]), dict(columns={path: self.a})):
+            with self.assertRaisesRegex(ValueError, 'leaves the house'):
+                self.sheet(**more)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_what_the_letters_or_the_width_cannot_show_is_refused(self):
+        for more, says in ((dict(foot='\u4e2d'), 'no shape for'), (dict(rows=[('w' * 200, (110, 120))]), 'wider than'),
+                           (dict(columns={f'c{k}': self.a for k in range(30)}), 'wide='), (dict(size=600), 'size='),
+                           (dict(rows=[('one', (110, 120)), ('one', (100, 100))]), 'two rows')):
+            with self.assertRaisesRegex(ValueError, says):
+                self.sheet(**more)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def stubbed(self, sizes, said='made up', at=None):
+        """Columns of developed pictures of these sizes, without Strehl."""
+        class Picture:
+            S, name, flat = None, 'a picture', False
+            crop = lambda self, rect: np.zeros((rect[3], rect[2], 3), np.uint16)
+            size = lambda self: self.sized
+        def one(size):
+            p = Picture()
+            p.picture, p.sized, p.said = p, size, said
+            what = lambda p: p.light
+            if at:
+                what._at, what.edge = at, 0
+            sides[id(what)] = p
+            return what
+        sides, module = {}, importlib.import_module('bench.sheet')
+        self.addCleanup(setattr, module, '_side', module._side)
+        module._side = lambda what, opts, quick: sides[id(what)]
+        return {f'picture {k}': one(size) for k, size in enumerate(sizes, 1)}
+
+    def test_pictures_of_unequal_frames_are_not_shown_as_one_place(self):
+        with self.assertRaisesRegex(ValueError, '900 x 900.*450 x 450'):
+            self.sheet(self.stubbed([(900, 900), (450, 450)]))
+        s = self.sheet(self.stubbed([(900, 900), (900, 900)]))
+        self.assertIn('not checked', ' '.join(s.said))
+        self.assertNotIn('same light', ' '.join(s.said))
+
+    def test_outside_a_finished_place_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'outside what was finished'):
+            self.sheet(self.stubbed([(900, 900)], at=(100, 100, 200, 200)))
+
+    def test_the_foot_keeps_back_what_would_tell_a_file_or_a_folder(self):
+        for told in ('the file somebodys-beetle.png', 'master of 2026-12-03'):
+            s = self.sheet(self.stubbed([(900, 900)], said=told), name=f'{len(told)}.png')
+            self.assertNotIn(told, ' '.join(s.said))
+            self.assertIn('picture 1: a finished picture', ' '.join(s.said))
+            self.assertEqual(s.kept_back, {'picture 1': told})
+            self.assertIn(told, repr(s))
 
     def test_a_merge_beside_a_developed_picture_is_refused(self):
         class Picture:
