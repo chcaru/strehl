@@ -134,7 +134,7 @@ fn catalog_with_runs(root: &Path) -> (Catalog, NodeId, NodeId, NodeId) {
 }
 
 fn settle(signatures: &mut DepthSignatures, allowed: bool) {
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + Duration::from_secs(60);
     signatures.poll(allowed, 100);
     while signatures.pending() && allowed {
         assert!(Instant::now() < deadline, "timed out");

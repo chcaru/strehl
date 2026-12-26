@@ -199,6 +199,13 @@ fn measure_bits(f: &Frame, d: PyramidDomain, seed: usize) -> Vec<u32> {
 
 #[test]
 fn independent_green_probe_controls() {
+    if !crate::test_alone::harness_or_alone(
+        "merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls",
+        "STREHL_GREEN_PROBE_OUTPUT",
+        None,
+    ) {
+        return;
+    }
     let dir = std::path::PathBuf::from(std::env::var_os("STREHL_GREEN_PROBE_OUTPUT").expect("root provides a fresh output directory"));
     std::fs::create_dir(&dir).expect("refuse existing output directory");
     let (core_sites, core_hash) = core_controls();

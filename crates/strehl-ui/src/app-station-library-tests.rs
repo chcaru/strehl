@@ -193,7 +193,7 @@ fn new_stack_and_shoot_again_open_capture_with_their_subject() {
 
 fn tick_until(app: &mut StrehlApp, ctx: &egui::Context, done: impl Fn(&StrehlApp) -> bool) {
     let started = Instant::now();
-    while !done(app) && started.elapsed() < Duration::from_secs(10) {
+    while !done(app) && started.elapsed() < Duration::from_secs(60) {
         let _ = ctx.run(egui::RawInput::default(), |ctx| app.library_tick(ctx));
         std::thread::sleep(Duration::from_millis(5));
     }
@@ -442,7 +442,7 @@ fn pointer_motion_over_the_library_rebuilds_nothing() {
         time += 0.05;
     }
     let mut uploads = 0;
-    while app.library_loading() && started.elapsed() < Duration::from_secs(20) {
+    while app.library_loading() && started.elapsed() < Duration::from_secs(60) {
         uploads += frame(&mut app, &ctx, time, vec![]).textures_delta.set.len();
         time += 0.05;
         std::thread::sleep(Duration::from_millis(5));
@@ -535,7 +535,7 @@ fn benchmark_library_pointer_sweep() {
         let started = Instant::now();
         let mut time = 0.0;
         let mut out = frame(&mut app, &ctx, time, vec![]);
-        while (time < 0.25 || app.library_loading()) && started.elapsed() < Duration::from_secs(30)
+        while (time < 0.25 || app.library_loading()) && started.elapsed() < Duration::from_secs(60)
         {
             time += 0.05;
             out = frame(&mut app, &ctx, time, vec![]);

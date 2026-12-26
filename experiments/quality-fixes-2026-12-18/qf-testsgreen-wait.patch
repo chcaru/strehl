@@ -1,0 +1,112 @@
+diff --git a/crates/strehl-gpu/src/lost.rs b/crates/strehl-gpu/src/lost.rs
+index 174a721..187620a 100644
+--- a/crates/strehl-gpu/src/lost.rs
++++ b/crates/strehl-gpu/src/lost.rs
+@@ -32,6 +32,10 @@ pub const LOST_PREFIX: &str = "GPU device lost";
+ /// flag again.
+ pub(crate) const SLICE: Duration = Duration::from_millis(250);
+ 
++/// How wgpu 30's assertion in `Device::maintain` begins when a wait's time is up
++/// just as another thread's poll empties the queue.
++const QUEUE_EMPTIED: &str = "If the queue is empty, the current submission index";
++
+ /// The device was lost (or reported an error nobody captured): why, as the
+ /// message every wait on it returns.
+ #[derive(Clone, Debug, PartialEq, Eq)]
+@@ -408,6 +412,16 @@ pub(crate) fn wait(
+     device: &wgpu::Device,
+     index: Option<wgpu::SubmissionIndex>,
+     what: &str,
++) -> Result<(), String> {
++    wait_in_slices(device, index, what, SLICE)
++}
++
++/// [`wait`], in slices of another length (for its test).
++fn wait_in_slices(
++    device: &wgpu::Device,
++    index: Option<wgpu::SubmissionIndex>,
++    what: &str,
++    slice: Duration,
+ ) -> Result<(), String> {
+     let _waiting = WaitGuard::new();
+     loop {
+@@ -415,7 +429,7 @@ pub(crate) fn wait(
+         let polled = contain(|| {
+             device.poll(wgpu::PollType::Wait {
+                 submission_index: index.clone(),
+-                timeout: Some(SLICE),
++                timeout: Some(slice),
+             })
+         });
+         match polled {
+@@ -425,6 +439,9 @@ pub(crate) fn wait(
+                 check(what)?;
+                 return Err(format!("{what}: {e:?}"));
+             }
++            // The slice ended, and another thread's poll emptied the queue before
++            // this one looked: wgpu asserts there. The device is well; look again.
++            Err(panic) if panic.starts_with(QUEUE_EMPTIED) => {}
+             Err(panic) => {
+                 mark_current(format!("wgpu panicked in its poll: {}", one_line(&panic)));
+                 return check(what);
+@@ -542,6 +559,60 @@ pub(crate) mod tests {
+         assert!(device_lost().is_none());
+     }
+ 
++    /// Many threads wait on one well device, some of them in slices so short that they
++    /// end just as another empties the queue. That is a wait that ended, not a lost
++    /// device.
++    #[test]
++    #[ignore = "needs a Vulkan GPU with f64"]
++    fn a_slice_that_ends_as_another_thread_empties_the_queue_is_no_loss() {
++        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
++        let ctx = crate::context::shared().expect("a device");
++        let (device, queue) = (&ctx.device, &ctx.queue);
++        let size = 16 << 20;
++        let buffers = [(); 2].map(|()| {
++            device.create_buffer(&wgpu::BufferDescriptor {
++                label: Some("wait-test"),
++                size,
++                usage: wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST,
++                mapped_at_creation: false,
++            })
++        });
++        let end = Instant::now() + Duration::from_secs(20);
++        let mut waits = 0u32;
++        while Instant::now() < end {
++            let mut encoder = device.create_command_encoder(&Default::default());
++            encoder.copy_buffer_to_buffer(&buffers[0], 0, &buffers[1], 0, size);
++            let index = queue.submit([encoder.finish()]);
++            let done = AtomicBool::new(false);
++            std::thread::scope(|s| {
++                for _ in 0..4 {
++                    s.spawn(|| {
++                        while !done.load(Ordering::Acquire) {
++                            poll_now(device, "the other thread").unwrap();
++                        }
++                    });
++                }
++                let short: Vec<_> = (0..32)
++                    .map(|_| {
++                        let index = index.clone();
++                        let slice = Duration::from_micros(5);
++                        s.spawn(move || {
++                            wait_in_slices(device, Some(index), "the short wait", slice)
++                        })
++                    })
++                    .collect();
++                let waited: Vec<_> = short.into_iter().map(|t| t.join().unwrap()).collect();
++                done.store(true, Ordering::Release);
++                assert!(
++                    waited.iter().all(Result::is_ok),
++                    "after {waits}: {waited:?}"
++                );
++            });
++            waits += 1;
++        }
++        println!("{waits} waits of 32 threads beside polls");
++    }
++
+     /// The tests that move the process-wide flag run one at a time.
+     pub(crate) static SERIAL: Mutex<()> = Mutex::new(());
+ 

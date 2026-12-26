@@ -5957,11 +5957,13 @@ mod tests {
     /// `STREHL_SMOOTH` an hour before this test was written, which is exactly
     /// how an unkeyed input gets in.
     ///
-    /// Serialised with the other env-mutating test in this module by running
-    /// both under one `#[test]`, since Rust runs tests in threads that share
-    /// one environment.
+    /// In a process of its own: these are the environment of every test
+    /// beside it, and a solve there would take them.
     #[test]
     fn the_solve_environment_keys_the_cache() {
+        if !crate::test_alone::alone("align_cmd::tests::the_solve_environment_keys_the_cache") {
+            return;
+        }
         let spans = DEFAULT_SPANS.to_vec();
         for var in SOLVE_ENV {
             // SAFETY: single-threaded within this test; see the doc comment.

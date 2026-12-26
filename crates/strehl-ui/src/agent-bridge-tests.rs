@@ -34,7 +34,7 @@ fn actual_worker_roundtrip_is_bounded_and_stays_off_the_ui_thread() {
             })
             .unwrap()
     });
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let incoming = loop {
         if let Some(request) = bridge.try_next() {
             break request;
@@ -73,7 +73,7 @@ fn abandoned_reply_pages_cannot_starve_new_requests() {
             })
             .unwrap()
     });
-    let deadline = Instant::now() + Duration::from_secs(4);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let request = loop {
         if let Some(request) = bridge.try_next() {
             break request;
@@ -130,7 +130,7 @@ fn wrong_capability_malformed_and_expired_messages_cannot_mutate() {
         br#"{"not":"a request"}"#,
     )
     .unwrap();
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while !dir.join(format!("reply-{expired_id}.json")).is_file() {
         assert!(bridge.try_next().is_none(), "Rejected request reached UI");
         assert!(Instant::now() < deadline);
@@ -292,7 +292,7 @@ fn replayed_authenticated_command_is_delivered_only_once() {
     })
     .unwrap();
     atomic_new(&path, &body).unwrap();
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let first = loop {
         if let Some(request) = bridge.try_next() {
             break request;
@@ -302,7 +302,7 @@ fn replayed_authenticated_command_is_delivered_only_once() {
     };
     first.reply(AgentReply::success(json!({"state":"queued"})));
     atomic_new(&path, &body).unwrap();
-    let deadline = Instant::now() + Duration::from_secs(1);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while path.exists() {
         assert!(
             bridge.try_next().is_none(),

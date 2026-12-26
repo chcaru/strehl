@@ -1,0 +1,44 @@
+answers = "The light itself, cut open from the side: every glint is a beam that narrows, crosses and spreads again."
+also = ["beam", "cross section", "from the side", "through focus", "light path", "side view"]
+kind = "study"
+station = "stack"
+unsure = "The depth is drawn to fit the page: no micrometres are known. The light below the crossing is what the lens would see there: the skin lets none through."
+licence = "MIT OR Apache-2.0"
+shows = "Above, a strip of the animal in focus. Below, all its planes sliced along one line: hundreds of beams of light crossing where the skin is sharp."
+leaves_as = "a still and a film"
+rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/invent-outputs.md"
+author = "own agent"
+first = "green scarab"
+
+[cost]
+memory = "1.62 GB"
+
+[needs]
+files = ["planes"]
+helps = ["master"]
+planes = 40
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 1.57
+run = "295d8e8bfcd46621"
+text = "0918bc69ff78f132eabf98d11b4260bb"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 1.41
+run = "418adeb8e573ac48"
+text = "0918bc69ff78f132eabf98d11b4260bb"
+
+[[ran]]
+subject = "dragonfly"
+result = "tried"
+why = "the sensor was full at its brightest vein, and the heart of that beam has a false violet"
+memory = 1.62
+run = "41762c00c41330b9"
+text = "0918bc69ff78f132eabf98d11b4260bb"

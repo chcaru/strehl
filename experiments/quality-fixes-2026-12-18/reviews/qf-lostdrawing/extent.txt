@@ -1,0 +1,33 @@
+scarab: 500 cells inside, REAL 342 (68 %), strong at any depth 447; taken-out control passes 95 (19.0 %)
+  pair, 1.5 px   kept, middle 0.56 | under a quarter 0.0 %, under half 16.1 %, under 0.8 99.1 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 12.3 %
+  pair, 3.0 px   kept, middle 0.21 | under a quarter 71.3 %, under half 99.1 %, under 0.8 100.0 % | alike, middle 0.59 | all strong: under a quarter 57.5 %, under half 89.0 %
+  today          kept, middle 0.67 | under a quarter 28.1 %, under half 41.5 %, under 0.8 58.8 % | alike, middle 0.90 | all strong: under a quarter 29.8 %, under half 45.0 %
+  next cell      kept, middle 0.00 | under a quarter 95.9 %, under half 98.2 %, under 0.8 98.8 % | alike, middle 0.00 | all strong: under a quarter 92.8 %, under half 96.6 %
+  haze           kept, middle 0.71 | under a quarter 26.3 %, under half 40.1 %, under 0.8 56.7 % | alike, middle 0.91 | all strong: under a quarter 28.4 %, under half 43.4 % | of the lost, back over 0.8 and alike 0.8: 0 %; newly lost 0
+  haze from 1    kept, middle 0.76 | under a quarter 25.7 %, under half 37.7 %, under 0.8 53.8 % | alike, middle 0.92 | all strong: under a quarter 27.5 %, under half 40.0 % | of the lost, back over 0.8 and alike 0.8: 1 %; newly lost 0
+  pits           kept, middle 0.87 | under a quarter 15.5 %, under half 28.1 %, under 0.8 42.1 % | alike, middle 0.97 | all strong: under a quarter 18.6 %, under half 30.4 % | of the lost, back over 0.8 and alike 0.8: 13 %; newly lost 0
+  per level      kept, middle 0.72 | under a quarter 26.9 %, under half 39.2 %, under 0.8 55.3 % | alike, middle 0.92 | all strong: under a quarter 28.6 %, under half 42.5 % | of the lost, back over 0.8 and alike 0.8: 0 %; newly lost 0
+  at the least of all planes at 0.9 of a cell: 5 % of the lost, 2 % of the rest
+  peak GB 0.30
+beetle: 1600 cells inside, REAL 1554 (97 %), strong at any depth 1578; taken-out control passes 127 (7.9 %)
+  pair, 1.5 px   kept, middle 0.53 | under a quarter 0.0 %, under half 25.2 %, under 0.8 99.5 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 24.9 %
+  pair, 3.0 px   kept, middle 0.18 | under a quarter 85.6 %, under half 99.1 %, under 0.8 99.9 % | alike, middle 0.58 | all strong: under a quarter 84.7 %, under half 98.3 %
+  today          kept, middle 0.96 | under a quarter 5.9 %, under half 13.3 %, under 0.8 31.3 % | alike, middle 0.98 | all strong: under a quarter 6.6 %, under half 14.4 %
+  next cell      kept, middle -0.00 | under a quarter 95.0 %, under half 97.6 %, under 0.8 99.0 % | alike, middle -0.00 | all strong: under a quarter 94.7 %, under half 97.3 %
+  haze           kept, middle 1.00 | under a quarter 0.7 %, under half 3.1 %, under 0.8 11.8 % | alike, middle 0.99 | all strong: under a quarter 1.1 %, under half 4.2 % | of the lost, back over 0.8 and alike 0.8: 58 %; newly lost 0
+  haze from 1    kept, middle 1.01 | under a quarter 0.5 %, under half 2.1 %, under 0.8 8.2 % | alike, middle 0.99 | all strong: under a quarter 1.0 %, under half 2.9 % | of the lost, back over 0.8 and alike 0.8: 74 %; newly lost 0
+  pits           kept, middle 1.00 | under a quarter 0.0 %, under half 0.3 %, under 0.8 4.1 % | alike, middle 0.99 | all strong: under a quarter 0.5 %, under half 0.8 % | of the lost, back over 0.8 and alike 0.8: 90 %; newly lost 0
+  per level      kept, middle 1.00 | under a quarter 0.0 %, under half 1.4 %, under 0.8 11.2 % | alike, middle 0.99 | all strong: under a quarter 0.4 %, under half 2.0 % | of the lost, back over 0.8 and alike 0.8: 65 %; newly lost 0
+  at the least of all planes at 0.9 of a cell: 87 % of the lost, 7 % of the rest
+  peak GB 0.45
+dragonfly: 3108 cells inside, REAL 2722 (88 %), strong at any depth 3075; taken-out control passes 668 (21.5 %)
+  pair, 1.5 px   kept, middle 0.53 | under a quarter 0.0 %, under half 29.4 %, under 0.8 100.0 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 27.1 %
+  pair, 3.0 px   kept, middle 0.19 | under a quarter 85.4 %, under half 100.0 %, under 0.8 100.0 % | alike, middle 0.60 | all strong: under a quarter 79.4 %, under half 98.1 %
+  today          kept, middle 0.94 | under a quarter 4.3 %, under half 8.5 %, under 0.8 16.9 % | alike, middle 0.99 | all strong: under a quarter 5.9 %, under half 10.7 %
+  next cell      kept, middle 0.00 | under a quarter 95.0 %, under half 98.1 %, under 0.8 99.3 % | alike, middle 0.00 | all strong: under a quarter 94.7 %, under half 97.9 %
+  haze           kept, middle 0.95 | under a quarter 1.0 %, under half 2.5 %, under 0.8 6.6 % | alike, middle 0.99 | all strong: under a quarter 2.5 %, under half 4.7 % | of the lost, back over 0.8 and alike 0.8: 53 %; newly lost 0
+  haze from 1    kept, middle 0.96 | under a quarter 0.8 %, under half 2.2 %, under 0.8 5.5 % | alike, middle 0.99 | all strong: under a quarter 2.2 %, under half 4.2 % | of the lost, back over 0.8 and alike 0.8: 57 %; newly lost 0
+  pits           kept, middle 0.94 | under a quarter 0.1 %, under half 1.3 %, under 0.8 4.3 % | alike, middle 0.99 | all strong: under a quarter 1.5 %, under half 3.3 % | of the lost, back over 0.8 and alike 0.8: 68 %; newly lost 0
+  per level      kept, middle 0.95 | under a quarter 0.2 %, under half 1.4 %, under 0.8 5.8 % | alike, middle 0.99 | all strong: under a quarter 1.7 %, under half 3.8 % | of the lost, back over 0.8 and alike 0.8: 61 %; newly lost 0
+  at the least of all planes at 0.9 of a cell: 83 % of the lost, 4 % of the rest
+  peak GB 0.65

@@ -1,0 +1,19 @@
+== where it writes
+  a folder with files          ended 1: SCRATCH\honest\full holds something already: name a new folder. Nothing is written ov   | bench.render.refuse_place lets it
+  a capture folder             ended 1: SCRATCH\honest\capture-of-mine lies in the capture folder SCRATCH   | bench.render.refuse_place refuses it
+  a new folder in a capture    ended 1: SCRATCH\honest\capture-of-mine\study lies in the capture folder SCRATCH   | bench.render.refuse_place refuses it
+  the library                  ended 1: SCRATCH\honest\home\Pictures\Strehl\study lies in SCRATCH\ho   | bench.render.refuse_place refuses it
+  among the studies            ended 1: what is made does not lie among the studies: a repository keeps previews only. Name a folder elsewhere   | bench.render.refuse_place lets it
+  a new folder                 ended 0: star-chart, in SCRATCH\honest\fine: star-chart.jpg, star-chart.svg has to stand under   | bench.render.refuse_place lets it
+  the shot and the file untouched: b'a shot' b'mine' ['DSC00001.ARW', 'events.jsonl']
+== the count
+  now: carries over: 4 subjects
+  one run gives: (0, 'star-chart The glints of a beetle as a chart of stars: each ') carries over: 5 subjects
+  the same folder, four more names: carries over: 5 subjects | rows: ['"Cyphogastra"', '"green scarab"', '"black jewel beetle"', '"dragonfly"', '"made picture"']
+  --check: (0, 'the studies are sound') (0, 'the shelf is sound')
+  two rows typed into the card: carries over: 4 subjects | --check: (1, 'star-chart: the row of typed by hand does not count: it names no run. A row comes out of a run: --ran star-chart: the row of typed too does not count: it names no run. A row comes out of a run: --ran')
+  make.py changed by one space: tied to its animal | --check: (1, 'star-chart: the row of Cyphogastra does not count: an older text of the study was run. A row comes out of a run: --ran star-chart:')
+   opened: (1, 'star-chart does not run: its card says that this house wrote it, and no row of studies/own.txt says so of this text. Rea')
+   signed again: star-chart | 02d112af23932573bcbca606af9b6011 | own agent | now: tied to its animal | --check: (1, 'star-chart: the row of Cyphogastra does not count: an older text of the study was run. A row comes out of a run: --ran star-chart: the row of green scarab does not count: an older text of the study wa')
+   a program that cannot run at all, signed: tied to its animal | --check: (1, 'star-chart: the row of Cyphogastra does not count: an older text of the study was run. A row comes out of a run: --ran star-chart: the row of green scarab does not count: an older text of the study wa')
+exit 0

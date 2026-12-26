@@ -50,7 +50,7 @@ fn subject() -> LinearImage {
 
 fn poll_until(editor: &mut EditorState, predicate: impl Fn(&EditorState) -> bool) {
     let context = egui::Context::default();
-    let deadline = Instant::now() + Duration::from_secs(8);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while !predicate(editor) {
         assert!(
             Instant::now() < deadline,

@@ -3,6 +3,18 @@ use crate::capture_client::InProgress;
 use crate::capture_workspace::fixture::{self, Fixture};
 use serde_json::json;
 
+/// The run's manifest is dated after any request of this test. A test writes the
+/// folder first, and on a loaded PC over 2 s pass before it asks: then the run
+/// "started before this desktop asked".
+pub(crate) fn dated_after_the_request(run: &Path) {
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(3600);
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(run.join("manifest.json"))
+        .and_then(|manifest| manifest.set_modified(later))
+        .unwrap();
+}
+
 /// A run folder in a temporary library: manifest, journal and one frame.
 pub(crate) fn write_run(
     library: &Path,
@@ -22,6 +34,7 @@ pub(crate) fn write_run(
     .unwrap();
     std::fs::write(run.join("events.jsonl"), "").unwrap();
     std::fs::write(run.join("frame-000001.ARW"), b"a frame").unwrap();
+    dated_after_the_request(&run);
     run
 }
 
@@ -54,7 +67,7 @@ fn a_run_is_the_callers_only_when_its_manifest_matches() {
     assert!(matches!(asked.judge(&four), Judgement::NotMine(w) if w.contains("RAW")));
     // Written before the request: a run that was there already.
     let later = Asked {
-        sent: SystemTime::now() + Duration::from_secs(60),
+        sent: SystemTime::now() + Duration::from_secs(7200),
         ..asked.clone()
     };
     assert!(matches!(later.judge(&mine), Judgement::NotMine(w) if w.contains("before")));

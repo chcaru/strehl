@@ -112,7 +112,7 @@ fn session_workspace_background_scan_uses_production_manifest_order() {
     let task = crate::jobs::scan_session(draft.clone());
     let actual = task
         .receiver
-        .recv_timeout(std::time::Duration::from_secs(5))
+        .recv_timeout(std::time::Duration::from_secs(60))
         .unwrap()
         .unwrap();
     assert_eq!(

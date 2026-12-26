@@ -1,0 +1,38 @@
+# What a study may ask of a photograph: the words for needs.files and needs.helps on a card, one table each.
+# `what` is the file, `gives` how a photograph comes by it. A program takes each as an argument of the same name.
+
+[master]
+what = "its finished picture, or the master of its merge"
+gives = "any merge of Strehl writes a master, and Develop exports a finished picture"
+
+[depth]
+what = "its depth map, which lies beside the master as result.depth.tif"
+gives = "the desktop and the bench ask every merge for it; from the command line, render once more with STREHL_DEPTH_MAP=on set"
+
+[planes]
+what = "the folder of a kept window: every plane of one place, from a stack with four shots a plane (pixel shift)"
+gives = "w = window(folder, at=(x, y)) of the bench keeps one while the shots are there, and w.folder names it"
+
+[crossed]
+what = "a second pass of the same pose under crossed light, merged"
+gives = "only a capture can: the same pose again with the polariser turned. No program makes it from one pass"
+
+[places]
+what = "a file of places that somebody named on this animal: places.json"
+gives = 'who looks at it writes one: {"left_eye": [1200, 3400], "shield": [[1500, 900], [2100, 1300]]}, in pixels of the upright picture'
+
+[other]
+what = "the finished picture of a second animal"
+gives = "any other photograph"
+
+[other-places]
+what = "a file of places named on the second animal, in the same words as on the first"
+gives = "who looks at the second animal writes one"
+
+[versions]
+what = "two or more versions of one picture, in the order in which they were made"
+gives = "each fold of a place and each export is one"
+
+[outline]
+what = "a picture that is white where the animal is, of the same size"
+gives = "any painting program; without it the animal is taken to be what is not dark"

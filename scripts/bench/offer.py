@@ -80,7 +80,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
         shoot: sketches from a few planes. Offer finished pictures.
     Near: asks, ask, develop, look
     """
-    from .develop import Finished, Picture, develop, named
+    from .develop import Finished, Picture, _say_marks, develop, marks_of, named
     from .develop import plain as usual_of
     if not str(ask).strip():
         raise ValueError('ask= is the question that your person answers')
@@ -127,6 +127,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
             file = folder / (f'{letter}.jpg' if blind or not safe else f'{letter}-{safe}.jpg')
             if isinstance(p, Finished):
                 _packed(p, file, size)
+                _say_marks(file, marks_of(p))
                 print('\n    '.join([f'{file}: {p.said}', *gone_black(p)]))
             else:
                 p.write(file, size=size, quality=95)
@@ -135,7 +136,7 @@ def offer(S, pictures, ask, *, blind=False, size=None, out=None, paint=False, at
             'blind': bool(blind), 'frame': frame.note(), 'size': list(frame.size), 'paint': paint or None,
             'pictures': [{'letter': q['letter'], 'file': q['file']} for q in notes] if blind else notes}
         if out is not None:
-            _leaf(S, note, [(q, None if blind else leaf.label(p), p) for q, p in zip(LETTERS, sides)], places, mb, out)
+            _leaf(S, note, [(q, None if blind else leaf.label(p), p) for q, p in zip(LETTERS, sides)], places, mb, out, blind)
         if blind:
             seal(folder / 'sealed', notes)
         ph.write(folder / 'choice.json', note)
@@ -204,10 +205,18 @@ def _note(S, folder, kind, question):
             'question': str(question), 'asked_by': S.author, 'asked': _now(), 'answers': []}
 
 
-def _leaf(S, note, sides, places, mb, out):
+def _leaf(S, note, sides, places, mb, out, blind=False):
     """Write the page of a question. Nothing is on disk before it was read through."""
+    from .develop import marks_of
+    marks = [marks_of(p) for _, _, p in sides]
+    shown = note
+    if blind and any(marks):                             # which one it is would tell its name
+        words = ', '.join(dict.fromkeys(m for some in marks for m in some))
+        shown = note | {'question': f"{note['question']} (Not all of these is captured light: {words}.)"}
+    elif not blind:
+        sides = [(q, ': '.join(w for w in (name, ', '.join(some)) if w) or None, p) for (q, name, p), some in zip(sides, marks)]
     note['page_form'] = painted.FORM                     # from form 2 on the first line says whether he painted
-    text = leaf.make(S, note, [(q, name, leaf.pixels(p)) for q, name, p in sides], places=places, mb=mb)
+    text = leaf.make(S, shown, [(q, name, leaf.pixels(p)) for q, name, p in sides], places=places, mb=mb)
     with open(out, 'x', encoding='utf-8', newline='\n') as f:
         f.write(text)
     note['page'] = str(out)
@@ -458,13 +467,8 @@ class Row:
 
 
 def _history():
-    """The door to the history. `undo` and `keep` stand in the same file; whoever has not asked for them does not get them
-    on the screen because an answer was written down."""
-    from .help import CALLS
-    had = set(CALLS)
+    """The door to the history."""
     from . import history
-    for name in set(CALLS) - had:
-        del CALLS[name]
     return history
 
 

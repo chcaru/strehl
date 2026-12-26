@@ -9,9 +9,10 @@
 //! colours brought into the sRGB gamut, where the wider file keeps colour
 //! outside it (plan GT3). Codec loss (JPEG, AVIF) is not simulated.
 use crate::{
-    DevelopmentRecipe, ExportExtras, ExportSettings, LinearImage, OutputColorSpace,
+    DevelopmentRecipe, ExportExtras, ExportSettings, LayerPlace, LinearImage, OutputColorSpace,
     export::{Job, check_cancel},
     export_pipeline::{Domain, Layout, Stages},
+    layers::Layers,
 };
 use anyhow::Result;
 use rayon::prelude::*;
@@ -59,6 +60,7 @@ pub fn render_export_preview(
         settings,
         extras: &extras,
         layout: &layout,
+        layers: &Layers::new(recipe, LayerPlace::After, [image.width, image.height]),
         stages: &stages,
         knee,
         cancel,

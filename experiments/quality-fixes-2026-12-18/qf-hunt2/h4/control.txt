@@ -1,0 +1,76 @@
+beetle Z clean: places 0 px 0
+beetle Z dx amp 5 found 100 of 100 all places 100
+beetle Z dx amp 8 found 100 of 100 all places 100
+beetle Z dy amp 5 found 100 of 100 all places 100
+beetle Z dy amp 8 found 100 of 100 all places 100
+beetle Z dc amp 5 found 100 of 100 all places 100
+beetle Z dc amp 8 found 100 of 100 all places 100
+beetle R moved 1 px in x : trusted 1 of 6 read |shift| median 0.75 over 0.75: 0
+beetle R moved 1 px in y : trusted 5 of 12 read |shift| median 1.00 over 0.75: 4
+beetle D same against itself: 0 places; laid over 5 px away: found 17 of 28
+scarab Z clean: places 0 px 0
+scarab Z dx amp 5 found 100 of 100 all places 100
+scarab Z dx amp 8 found 100 of 100 all places 100
+scarab Z dy amp 5 found 100 of 100 all places 100
+scarab Z dy amp 8 found 100 of 100 all places 100
+scarab Z dc amp 5 found 100 of 100 all places 100
+scarab Z dc amp 8 found 100 of 100 all places 100
+scarab R moved 1 px in x : trusted 26 of 31 read |shift| median 0.25 over 0.75: 6
+scarab R moved 1 px in y : trusted 14 of 20 read |shift| median 0.62 over 0.75: 4
+scarab D same against itself: 0 places; laid over 5 px away: found 21 of 60
+dragonfly Z clean: places 0 px 0
+dragonfly Z dx amp 5 found 100 of 100 all places 100
+dragonfly Z dx amp 8 found 100 of 100 all places 100
+dragonfly Z dy amp 5 found 100 of 100 all places 100
+dragonfly Z dy amp 8 found 100 of 100 all places 100
+dragonfly Z dc amp 5 found 100 of 100 all places 100
+dragonfly Z dc amp 8 found 100 of 100 all places 100
+dragonfly R moved 1 px in x : trusted 11 of 14 read |shift| median 1.00 over 0.75: 7
+dragonfly R moved 1 px in y : trusted 25 of 35 read |shift| median 1.00 over 0.75: 20
+dragonfly D same against itself: 0 places; laid over 5 px away: found 39 of 60
+drawn no lens 1 px at 30.7 flagged 37 px, most 15.5
+drawn no lens 1 px at 56.3 flagged 1 px, most 11.2
+drawn no lens 1 px at 119.6 flagged 41 px, most 15.1
+drawn no lens 1 px at 121.8 flagged 27 px, most 14.0
+drawn no lens 1 px at 152.6 flagged 24 px, most 13.0
+drawn no lens 2 px at 28.2 flagged 33 px, most 7.0
+drawn no lens 2 px at 32.7 flagged 26 px, most 1.5
+drawn no lens 2 px at 36.3 flagged 22 px, most 3.5
+drawn no lens 2 px at 40.8 flagged 20 px, most 5.9
+drawn no lens 2 px at 48.4 flagged 22 px, most 5.5
+drawn no lens 2 px at 52.4 flagged 21 px, most 4.4
+drawn no lens 2 px at 56.1 flagged 23 px, most 2.3
+drawn no lens 2 px at 63.7 flagged 11 px, most 5.2
+drawn no lens 2 px at 93.7 flagged 18 px, most 1.0
+drawn no lens 2 px at 118.6 flagged 35 px, most 6.5
+drawn no lens 2 px at 122.1 flagged 20 px, most 5.4
+drawn no lens 2 px at 128.5 flagged 31 px, most 4.6
+drawn no lens 2 px at 132.6 flagged 25 px, most 6.1
+drawn no lens 2 px at 143.1 flagged 23 px, most 2.9
+drawn no lens 2 px at 147.0 flagged 23 px, most 1.8
+drawn no lens 2 px at 154.0 flagged 6 px, most 4.6
+drawn no lens 3 px at 16.2 flagged 12 px, most 0.2
+drawn no lens 3 px at 23.4 flagged 19 px, most 1.7
+drawn no lens 3 px at 25.1 flagged 12 px, most 1.9
+drawn no lens 3 px at 31.3 flagged 20 px, most 6.1
+drawn no lens 3 px at 58.1 flagged 19 px, most 5.8
+drawn no lens 3 px at 63.9 flagged 24 px, most 4.8
+drawn no lens 3 px at 68.9 flagged 15 px, most 1.5
+drawn no lens 3 px at 105.7 flagged 6 px, most 0.1
+drawn no lens 3 px at 113.4 flagged 15 px, most 1.8
+drawn no lens 3 px at 119.9 flagged 43 px, most 6.7
+drawn no lens 3 px at 150.0 flagged 44 px, most 6.5
+drawn no lens 3 px at 150.1 flagged 43 px, most 6.8
+drawn no lens 3 px at 157.6 flagged 21 px, most 1.6
+drawn no lens 3 px at 163.9 flagged 12 px, most 0.3
+drawn no lens 99 px at 26.7 flagged 13 px, most 5.8
+drawn no lens 99 px at 32.8 flagged 4 px, most 5.0
+drawn no lens 99 px at 57.5 flagged 6 px, most 4.6
+drawn no lens 99 px at 61.8 flagged 16 px, most 6.9
+drawn no lens 99 px at 117.6 flagged 13 px, most 6.1
+drawn no lens 99 px at 120.9 flagged 18 px, most 6.3
+drawn no lens 99 px at 149.6 flagged 14 px, most 6.8
+drawn no lens 99 px at 152.8 flagged 15 px, most 5.9
+COUNT drawn hard edges and lines, lens blur 0 : 43 of 144 flagged
+drawn lens 1 px at 55.9 flagged 4 px, most 0.8
+COUNT drawn hard edges and lines, lens blur 0.6 : 1 of 144 flagged

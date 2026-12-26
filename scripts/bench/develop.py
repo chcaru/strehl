@@ -1,6 +1,7 @@
 """Strehl's own Develop, as a call; and pictures that know what made them."""
 import atexit
 import copy
+import hashlib
 import itertools
 import json
 import os
@@ -51,13 +52,14 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         too dark, lift the shadows, contrast, tone, curve, exposure, colour, saturation, plain picture, finished, black
         ground
     Arguments:
-        S (a photograph, a picture or a function): with a function Develop takes the light that it gives; see look.
+        S (a photograph, a picture, a page of compose or a function): a page goes to out= and takes nothing else, as c.write
+            does it. With a function Develop takes the light that it gives; see look.
         settings (a dict, or a Develop file): what differs from its person's own settings. Sliders by their names in
             Develop, {'exposure': 0.5, 'shadows': 20}: exposure in stops, the others -100 to 100. Also 'relief' 0 to
             1.25, and 'ground', 'black' or 'as shot'. A file is taken whole, in place of its person's.
         name (a word): keeps the picture under it, for look, offer and the next session.
         out (a new file): .tiff and .png with 16 bits, .jpg with 8, .avif with 10. Cut by S.frame.
-        layers (True or False): taken, and changes nothing yet, for no layer can be kept yet.
+        layers (True or False): False leaves out the layers that a photograph's history has.
         version (a kept name): that picture, instead of settings. 'plain' is the one without any change of yours, and
             'theirs' the file of its person, if stacks.json names one.
         like (a photograph): whose settings a function goes through. Without it the one opened last.
@@ -87,16 +89,19 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
           ones follow, to see what the ground key took. Those two are kept: 0.4 GB each for 60 million pixels. The
           bench keeps 12 GB of them for each photograph, or BENCH_KEEP_GB, and drops the oldest without a name.
     Cannot: retouch, or draw. What the sliders cannot do, a function of yours can: look(function).
+        A sheet in millimetres is compose's; size= takes pixels.
     Not yet:
         fit: moving the sliders towards another picture. Set them by eye, with look(picture, beside=other).
-        paper: a page in millimetres. size= takes pixels: millimetres / 25.4 * dots an inch.
-    Near: look, offer, renders
+    Near: look, offer, compose, renders
     """
-    del layers
     if version is not None:
         if settings is not None:
             raise TypeError('develop takes settings or version=, not both')
         picture = named(S, version)
+    elif getattr(S, '_called', '') == 'composition':
+        if not out or any(v is not None and v is not False for v in (settings, name, like, size, quality, frame, after, inside)) or hdr:
+            raise TypeError('a page is written by develop(c, out=), as c.write(out) does it, which also takes dpi= and outlines=')
+        return S.write(out)
     elif isinstance(S, (Picture, Finished)):
         picture = S
     elif isinstance(S, ph.Stack):
@@ -107,6 +112,9 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
                                                 strength=strength))
     else:
         raise TypeError(f'develop takes a photograph, one of its pictures or a function, not {type(S).__name__}')
+    if not layers and picture.kind != 'the file as it is' and picture.settings.get('layers'):
+        picture = Picture(picture.S, {k: v for k, v in picture.settings.items() if k != 'layers'} | {'version': 1},
+                          picture.code, full=True)
     if name:
         picture.keep(name)
     if out:
@@ -207,12 +215,15 @@ def _mixed(S, settings):
             full.setdefault('global', {})[k] = v
         elif k == 'global':
             full.setdefault('global', {}).update(v)
-        elif k in ('relief', 'ground_spots', 'key_areas', 'glints', 'heals', 'regions', 'spatial', 'backdrop',
+        elif k in ('layers', 'relief', 'ground_spots', 'key_areas', 'glints', 'heals', 'regions', 'spatial', 'backdrop',
                    'ground_key_seeded', 'version', 'hdr', 'layers_order', 'scale_bar'):
             full[k] = v
         else:
             raise TypeError(f'Develop has no setting {k!r}. Sliders: {", ".join(SLIDERS)}, relief, glints, ground. '
                             'The place of a crop is S.frame.')
+    if 'version' in settings and 'layers' not in settings:
+        full.pop('layers', None)                    # whole settings, as offered(S) gives them: a layer beyond the limit is off
+    full['version'] = 2 if full.get('layers') else 1
     return full
 
 
@@ -232,10 +243,57 @@ def _strehl(S, master, out, settings, plate, extra=(), limit=None, seed=False, h
             (work / ('r' + SIDE[k][1])).write_text(json.dumps(what), 'utf-8')
         switches = {'STREHL_COLOUR_LIMIT': ','.join(f'{k}={v}' for k, v in limit.items()) if limit else 'say'}
         return pace.run([_program(None), 'develop', master, '--recipe', work / 'r.json', '--side-files',
+                         *(['--layers', _layers(S)] if settings.get('layers') else []),
                          *(['--seed-ground-key'] if seed else []), '--out', out, *extra],
                         _environment(work, switches), work / 'log.txt', heavy=heavy)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def _layers(S):
+    """The folder where the photograph's history keeps the pixels of its layers."""
+    from .history import _edits
+    file = pathlib.Path(_edits(S))
+    return file.with_name(file.name.removesuffix('.strehl-edits.json') + '.strehl-history')
+
+
+def _record(picture):
+    """The file beside a picture that says what its layers did to the light."""
+    return picture.with_name(picture.name + '.made.toml')
+
+
+def _moves(part, file):
+    """A picture that is ready gets its name, and what is said beside it goes along."""
+    if _record(part).is_file():
+        _record(part).replace(_record(file))
+    part.replace(file)
+
+
+def _goes(picture):
+    _record(picture).unlink(missing_ok=True)
+    picture.unlink()
+
+
+def _marks(settings):
+    """What the layers in these settings did to the light, each word once."""
+    return list(dict.fromkeys(m for layer in settings.get('layers', []) for m in layer['marks']))
+
+
+def marks_of(p):
+    """The same of any picture: one that was made here, or a file whose record says it."""
+    if p.kind != 'the file as it is' and isinstance(p, Picture):
+        return _marks(p.settings)
+    note = _record(p.path) if isinstance(p, Finished) else None
+    said = re.search(r'^layers = (\[.*\])', note.read_text('utf-8'), re.M) if note and note.is_file() else None
+    return json.loads(said[1]) if said else []
+
+
+def _say_marks(picture, marks):
+    """The record of a picture that was not written by Strehl itself."""
+    if marks:
+        sha = hashlib.sha256(picture.read_bytes()).hexdigest()
+        _record(picture).write_text(f'picture = {json.dumps(picture.name)}\npicture_sha256 = "{sha}"\n'
+                                    f'layers = {json.dumps(marks)}\n', 'utf-8')
 
 
 def _weight(S):
@@ -331,7 +389,8 @@ class Picture:
             with tifffile.TiffFile(out) as t:
                 text = t.pages[0].tags['ImageDescription'].value
             recipe, _ = json.JSONDecoder().raw_decode(text[text.index('recipe: ') + 8:])
-            recipe |= {k: self.settings[k] for k in ('relief', 'ground_spots', 'key_areas') if self.settings.get(k)}
+            recipe |= {k: self.settings[k] for k in ('relief', 'ground_spots', 'key_areas', 'layers') if self.settings.get(k)}
+            recipe['version'] = 2 if recipe.get('layers') else 1
             limits = dict(re.findall(r'^colour limit    : ([\w-]+)=\S+ \(([0-9a-f]{8})\)', said, re.M))
             self._resolved = {'settings': recipe, 'limit': limits}
             ph.write(self._note(), self._resolved)
@@ -344,7 +403,7 @@ class Picture:
         if self._known() is None:
             out = _folder(self.folder) / f'{next(_count)}-{os.getpid()}.tiff'
             Picture(self.S, self.settings, full=True)._run(out, (0, 0, 64, 64))
-            out.unlink()
+            _goes(out)
         return self._known()['settings']
 
     def _far(self):
@@ -383,7 +442,7 @@ class Picture:
             else:
                 self._run(out, rect)
             a = tifffile.imread(out)
-            out.unlink()
+            _goes(out)
         if self.kind == 'true':
             np.save(kept, a)
         return a
@@ -412,7 +471,7 @@ class Picture:
                         master.unlink(missing_ok=True)
             else:
                 self._run(part, heavy=_weight(self.S))
-            part.replace(file)
+            _moves(part, file)
             _tidy(self.S, self)
         return ph.opened(file)
 
@@ -462,6 +521,7 @@ class Picture:
             for y in range(0, H, 512):
                 out[y:y + 512] = _coded(self.code.run((0, y, W, min(512, H - y))))
             _tiff(file, out, icc)
+            _say_marks(file, _marks(self.settings))
 
     def finished(self):
         """The file that an export under S.frame holds, 16 bits, and the frame."""
@@ -484,7 +544,8 @@ class Picture:
                 a[y0 - y:y1 - y, x0 - x:x1 - x] = self.whole()[y0:y1, x0:x1]
                 with tifffile.TiffFile(self.folder / 'whole.tiff') as t:
                     _tiff(part, a, t.pages[0].tags['InterColorProfile'].value)
-            part.replace(file)
+                _say_marks(part, _marks(self.settings))
+            _moves(part, file)
         return file, frame
 
     def _export(self, out, frame, extra=()):
@@ -543,12 +604,15 @@ class Picture:
             lost = gone_black(self)
         w, h = frame.size
         k = min(1, size / max(w, h)) if size else 1
+        left = [q.get('name') or f'the layer of step {q["id"]}' for q in self.settings.get('layers', []) if hdr and q['curve'] == 'after']
+        said = self.said + (f'; left out, for HDR has no such values: {", ".join(left)}, after the curve' if left else '')
         ph.write(ph.home() / 'files' / (ph.fingerprint(out) + '.json'), {
-            'stack': self.S.name, 'frame': frame.note(), 'size': [round(w * k), round(h * k)], 'made_by': self.said,
+            'stack': self.S.name, 'frame': frame.note(), 'size': [round(w * k), round(h * k)], 'made_by': said,
             'true': k == 1 and not hdr and out.suffix.lower() in ('.tif', '.tiff', '.png') and self.judged_true(),
+            'light': ph.fingerprint(self.S.master), 'code': bool(self.code),        # of which master, for a scale is said of one
             'picture': self.name, 'key': self.key, 'author': self.S.author, 'when': time.strftime('%Y-%m-%d %H:%M')})
         self.file = out
-        print('\n    '.join([f'{out}: {round(w * k)} x {round(h * k)}, {self.said}', *lost]))
+        print('\n    '.join([f'{out}: {round(w * k)} x {round(h * k)}, {said}', *lost]))
         return out
 
     def judged_true(self):
@@ -565,7 +629,7 @@ class Picture:
             raise ValueError(f'the name {name!r} is taken: it always means '
                              + ("Strehl's own with this person's settings" if name == 'plain' else "its person's picture"))
         note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
-                'author': self.S.author, 'code': bool(self.code), 'when': time.time()}
+                'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'light': ph.fingerprint(self.S.master)}
         if self.code:
             self.whole()                            # another process cannot run this code again
         self.S.remember(pictures=self.S.state.get('pictures', {}) | {name: note})
@@ -580,6 +644,8 @@ class Picture:
                  if isinstance(self.asked, dict) else f'settings {pathlib.Path(self.asked).name}']
         if self.code:
             words.append(f'own code {self.code.name!r} {"after" if self.code.after else "before"} the curve, not declared')
+        words += [f'layer {layer.get("name") or layer["id"]!r}: {" and ".join(layer["marks"])}'
+                  for layer in self.settings.get('layers', [])]
         return '; '.join(words)
 
     def __repr__(self):
@@ -649,7 +715,8 @@ class Finished:
         self.key = ph.digest(ph.fingerprint(self.path))
         self.high, self.wide = self.array.shape[:2]
         note = ph.read(ph.home() / 'files' / (ph.fingerprint(self.path) + '.json'))
-        self.said = note['made_by'] if note else f'the file {self.path.name}'
+        self.said = note['made_by'] if note else '; '.join([f'the file {self.path.name}', *(
+            f'light of its layers: {m}' for m in marks_of(self))])
         self.frame, self.scale = None, 1.0
         if S is not None:
             if note and note['stack'] == S.name:
@@ -720,7 +787,7 @@ class Exported(Finished):
             part = _folder(picture.folder) / f'part-{os.getpid()}-{file.name}'
             part.unlink(missing_ok=True)
             picture._export(part, frame, ['--export-presets', library, '--preset', real])
-            part.replace(file)
+            _moves(part, file)
         super().__init__(file, S, name=f'{picture.name} as {real}')
         self.said, self.frame, self.at_home = picture.said, frame, False
         self.scale = self.wide / frame.size[0]

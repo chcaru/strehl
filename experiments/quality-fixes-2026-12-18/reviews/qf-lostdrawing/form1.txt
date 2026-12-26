@@ -1,0 +1,8 @@
+first read against the engine's haze from 1: 99 % 0.0003 DN, farthest 0.04; must differ, engine haze from 2: 99 % 89.796
+4336,3152 smooth green, middle of 40 px, DN: today 29.8, haze 50.6, haze from 1 39.2, pits 50.6, two reads on size 1 39.3; planes 80 to 111 38.2 to 52.4
+4208,3504 smooth green, middle of 40 px, DN: today 29.8, haze 54.3, haze from 1 38.5, pits 54.1, two reads on size 1 38.5; planes 80 to 111 39.0 to 45.1
+4385,3233 smooth green, middle of 40 px, DN: today 94.4, haze 155.8, haze from 1 122.3, pits 155.9, two reads on size 1 122.3; planes 80 to 111 122.6 to 163.4
+4185,3513 smooth green, middle of 40 px, DN: today 30.6, haze 48.0, haze from 1 37.4, pits 48.0, two reads on size 1 37.4; planes 80 to 111 37.9 to 48.7
+4945,3473 smooth green, middle of 40 px, DN: today 29.7, haze 58.5, haze from 1 47.5, pits 58.6, two reads on size 1 47.5; planes 80 to 111 45.0 to 59.4
+4345,3393 smooth green, middle of 40 px, DN: today 20.5, haze 36.4, haze from 1 30.0, pits 34.6, two reads on size 1 30.1; planes 80 to 111 29.2 to 50.8
+4065,3633 smooth green, middle of 40 px, DN: today 40.9, haze 54.4, haze from 1 49.5, pits 57.6, two reads on size 1 50.6; planes 80 to 111 52.1 to 61.8

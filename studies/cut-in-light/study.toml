@@ -1,0 +1,43 @@
+answers = "The animal cut into a black sheet as thousands of grooves: under one lamp it hangs behind the sheet, at its depth."
+also = ["hologram", "holographic", "engraving", "scratch", "laser", "acrylic", "floating", "plotter"]
+kind = "study"
+station = "picture"
+unsure = "Computed only: no sheet was ever cut. Where the picture is bright the grooves stand close, and black may turn grey."
+licence = "MIT OR Apache-2.0"
+shows = "A black sheet that shines at one point of each groove. The points follow the eye, so two eyes see the animal in depth."
+leaves_as = "stills, a film, and an SVG for a cutter"
+rights = "The preview is computed from the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-frontier.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "0.8 GB"
+
+[needs]
+files = ["master", "depth"]
+helps = ["outline"]
+dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.79
+run = "40086504660e65bd"
+text = "5ef4e1e31348af19e10386549bd7420c"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 0.8
+run = "73fb7a24215b4871"
+text = "5ef4e1e31348af19e10386549bd7420c"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 0.78
+run = "b5bce210c5378b88"
+text = "5ef4e1e31348af19e10386549bd7420c"

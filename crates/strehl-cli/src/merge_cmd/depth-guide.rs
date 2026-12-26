@@ -1764,6 +1764,12 @@ mod tests {
     /// once.
     #[test]
     fn a_measured_depth_map_is_written_beside_the_output() {
+        // The map is one for the process: a render beside it takes or replaces it.
+        if !crate::test_alone::alone(
+            "merge_cmd::depth_guide::tests::a_measured_depth_map_is_written_beside_the_output",
+        ) {
+            return;
+        }
         let root = std::env::temp_dir().join(format!("strehl-depth-map-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         struct Gone(std::path::PathBuf);

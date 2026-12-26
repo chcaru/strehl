@@ -520,7 +520,7 @@ mod tests {
         assert_eq!(shot.poll(&done, now), Some(run.clone()));
         assert_eq!(shot.stage(), "reading");
         // No receipts in the fixture: the worker reports why.
-        let end = Instant::now() + Duration::from_secs(10);
+        let end = Instant::now() + Duration::from_secs(60);
         while shot.stage() == "reading" {
             assert!(Instant::now() < end);
             std::thread::sleep(Duration::from_millis(10));

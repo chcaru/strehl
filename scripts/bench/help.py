@@ -68,7 +68,8 @@ GUARDS = (                                      # section 11 of the design; a te
 
 
 def call(f):
-    """Make `f` one of the calls: it has a page, and says what it takes when it is refused."""
+    """Make `f` one of the calls: it has a page, and says what it takes when it is refused. One of a history (HISTORY, below)
+    is not listed with the others: its file is loaded in the middle of a session, and the one screen is the same in all."""
     @functools.wraps(f)
     def checked(*given, **named):
         try:
@@ -76,7 +77,8 @@ def call(f):
         except TypeError as why:
             raise TypeError(_refusal(f, named, why)) from None
         return f(*given, **named)
-    CALLS[f.__name__] = checked
+    if f.__module__ != f'{__package__}.history':
+        CALLS[f.__name__] = checked
     return checked
 
 
@@ -113,8 +115,11 @@ def help(what=None, *, run=False):
             _show(name, run_example(name))
             return
         text = page(name)
+    elif name in HISTORY and getattr(what, '__module__', '') == f'{__package__}.{HISTORY[name][0]}':
+        text = _history_page(name)
     elif isinstance(what, str):
-        text = _planned_page(what) if what in _planned() else search(what)
+        text = (_history_page(what) if what in HISTORY else
+                _planned_page(what) if what in _planned() else search(what))
     elif (what if isinstance(what, type) else type(what)).__module__.split('.')[0] == __package__:
         text = thing(what)
     else:
@@ -138,7 +143,10 @@ def screen():
         out += [f'  {n:<11} {parts(n)["For"]}' for n in CALLS if parts(n)['Group'] == group]
     out.append('')
     if _planned():
-        out.append(f'Not built yet: {", ".join(_planned())}. How it goes by hand: {SHELL} {next(iter(_planned()))}')
+        kept = [n for n in _planned() if n in HISTORY]
+        rest = [n for n in _planned() if n not in kept]
+        out.append(f'Not built yet: {", ".join(rest)}. By hand: {SHELL} {(rest or kept)[0]}'
+                   + (f'. With a kept history: {", ".join(kept)}' if kept else ''))
     sign = f""" Sign what you do: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
     out += _wrap(f'Other words, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
                  + (sign if 'stack' in CALLS else ''), 98)
@@ -313,13 +321,39 @@ def _planned_page(name):
 
 def _by_hand(name):
     """How a call that is not built goes by hand."""
-    p, out = _planned()[name], [f'{name} is not built, and by hand it goes so:']
+    p, out = _planned()[name], [f'{name} needs a photograph whose history is kept. Without one, by hand, it goes so:'
+                                if name in HISTORY else f'{name} is not built, and by hand it goes so:']
     rows = _tonight(p.tonight)
     for row in (*p.hand, *rows) or ['nobody has written that down yet.']:
         out += _wrap(row, 98, '  - ', '    ')
     if re.search(r'\b[DK]/', ' '.join(rows)):
         out += _wrap(_shorts(), 98, '  ', '  ')
     return out + (_wrap(f'From {TONIGHT}. Read its four traps first.', 98, '  ') if rows else [])
+
+
+# Calls for a photograph whose history is kept. That is off for everybody else, so the one screen does not name
+# them. name: (its file here, what people type who do not know the call)
+HISTORY = {
+    'layer': ('history', 'effect, own light, own array, deeper, darker skin, mirrors, metal, shiny, pale, burnt, highlights, '
+                         'glow, background, dodge, burn, brush, even light, only this part, blend, mask, layer'),
+    'merged_again': ('history', 'merged again, merged the photograph again, merge again in its place, rendered again, new '
+                                'master, the history is refused, not the file that this history was written for')}
+
+
+def _of_history(name):
+    """Such a call without loading its file, which would put more calls on the screen: its first line, its text."""
+    file = pathlib.Path(__file__).with_name(HISTORY[name][0] + '.py')
+    tree = ast.parse(file.read_text(encoding='utf-8'))
+    f = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+    return f'{name}({ast.unparse(f.args)})', ast.get_docstring(f)
+
+
+def _history_page(name):
+    head, text = _of_history(name)
+    first, _, rest = text.partition('\n\n')
+    return '\n'.join([head, '', *_wrap(first, 98), *(['', rest] if rest else []), '',
+                      *_wrap(f'For a photograph whose history is kept: from bench.{HISTORY[name][0]} import {name}. S is what '
+                             'stack(...) opened.', 98), *(['', *_by_hand(name)] if name in _planned() else [])])
 
 
 DESIGN = 'docs/proposals/2026-12-agent-toolbox-4.md'
@@ -387,7 +421,12 @@ def _cards():
            'delete old shots clear out throw away free disk space compact publish post upload send mail online lamp '
            'plug camera default install overwrite', ' '.join(t for _, t in GUARDS))
     for p in _planned().values():
+        if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
+            continue
         yield 'not built yet', p.name, p.sentence, f'{p.asked}, {p.sentence}', ''
+    for name, (_, asked) in HISTORY.items():
+        first = ' '.join(_of_history(name)[1].partition('.')[0].split()) + '.'
+        yield 'for a photograph with a history', name, first, f'{asked}, {first}', ''
     for row in _table('words.md', 'Words with one meaning'):
         yield 'word', row[0], row[1], '', ''
 
@@ -431,7 +470,7 @@ def search(words):
         note = _home() / 'help-found-nothing.txt'
         with open(note, 'a', encoding='utf-8') as f:
             f.write(words.replace('\n', ' ') + '\n')
-        out = _wrap((f'No call fits "{words}", but a tool of the shelf comes near, below. ' if a_tool else
+        out = _wrap((f'No call fits "{words}", but a tool or a study of the shelf comes near, below. ' if a_tool else
                      f'Nothing here fits "{words}", as far as its words go. ') + f'It is written down in {note}, for '
                     f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
         out += ['', 'Nearest call, by a single word:'] if best else []

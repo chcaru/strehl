@@ -287,6 +287,12 @@ mod tests {
 
     #[test]
     fn the_correction_composes_before_the_placement() {
+        // A render beside it would place its frames by this correction.
+        if !crate::test_alone::alone(
+            "merge_cmd::frame_refine::tests::the_correction_composes_before_the_placement",
+        ) {
+            return;
+        }
         *CORRECTION.write().unwrap() = Some(vec![(1e-3, 0.5, -0.25)]);
         let t = Similarity {
             a: Cx::new(1.01, 0.002),

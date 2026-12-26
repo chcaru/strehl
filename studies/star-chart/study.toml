@@ -1,0 +1,50 @@
+answers = "The glints of a beetle as a chart of stars: each at its place, as large as it is bright, in its own colour."
+also = ["stars", "constellation", "astronomy", "map", "sky", "how many glints", "count"]
+kind = "study"
+station = "picture"
+unsure = "A pair of glints closer than the smallest star is one star."
+licence = "MIT OR Apache-2.0"
+shows = "A night sky with rings and a legend of brightness. Its stars are the glints, and nothing of the body is drawn."
+leaves_as = "a still and an SVG"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/compose.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "1.12 GB"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 1.06
+run = "005869fea7259a19"
+text = "a798bbe11515de8bc408145425720f7f"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 1.12
+run = "f3e9ca5e25f78d90"
+text = "a798bbe11515de8bc408145425720f7f"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 1.05
+run = "24046ed35637e2ba"
+text = "a798bbe11515de8bc408145425720f7f"
+
+[[ran]]
+subject = "dragonfly"
+result = "carried"
+memory = 1.12
+run = "6711dcdbe16dc633"
+text = "a798bbe11515de8bc408145425720f7f"
