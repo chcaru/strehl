@@ -13,6 +13,23 @@ TILE = 256
 STRIP = 1024                                        # rows of a page that are drawn at a time
 
 
+class Lazy:
+    """Dots that are made when somebody asks for them: `make(y0, y1, x0, x1)`. A page holds no picture whole, however many lie on it."""
+
+    def __init__(self, shape, make):
+        self.shape, self.ndim, self._make = tuple(shape), len(shape), make
+
+    def __getitem__(self, at):
+        ys, xs = at
+        return self._make(ys.start, ys.stop, xs.start, xs.stop)
+
+
+def whole(m):
+    """A picture with all of its dots, for a writer that takes one at a time."""
+    made = lambda a: a[0:a.shape[0], 0:a.shape[1]] if isinstance(a, Lazy) else a
+    return m._replace(codes=made(m.codes), cover=made(m.cover))
+
+
 def page(marks, size, k, ground, mine=None):
     """All marks, one over the other, as sRGB codes of 16 bits, [y, x, 3], at `k` pixels a mm."""
     w, h = (round(v * k) for v in size)
@@ -154,41 +171,44 @@ def filled(p, size):
         yield left, y, np.cumsum(cover, 1)[:, :-2].astype(np.float32)
 
 
-def shrunk(a, rect, w, h):
-    """A place of a picture, `rect` in its pixels, as w x h pixels, sRGB codes of 16 bits: each has the average light of what lies under it. What
-    lies outside the picture is black. Larger than it is, it is drawn with a smooth curve between its pixels."""
+def shrunk(a, rect, w, h, part=None):
+    """A place of a picture, `rect` in its pixels, as w x h dots, sRGB codes of 16 bits: each has the average light of what lies under it. What
+    lies outside the picture is black. Larger than it is, it is drawn with a smooth curve between its pixels. `part`, (y0, y1, x0, x1),
+    is all that is made of it."""
     from .look import _curve, _light
     x, y, cw, ch = rect
     H, W = a.shape[:2]
-    out = np.zeros((h, w, 3), np.uint16)
+    y0, y1, x0, x1 = part or (0, h, 0, w)
+    out = np.zeros((y1 - y0, x1 - x0, 3), np.uint16)
     if cw / w < 1 or ch / h < 1:
-        for j in range(0, h, 256):
-            ys = (np.arange(j, min(j + 256, h)) + .5) * ch / h + y - .5
-            y0, y1 = max(0, int(ys[0]) - 4), min(H, int(ys[-1]) + 6)
-            if y0 >= y1:
+        xs = (np.arange(x0, x1) + .5) * cw / w + x - .5
+        left, right = max(0, int(xs[0]) - 4), min(W, int(xs[-1]) + 6)
+        for j in range(y0, y1, 256):
+            ys = (np.arange(j, min(j + 256, y1)) + .5) * ch / h + y - .5
+            top, end = max(0, int(ys[0]) - 4), min(H, int(ys[-1]) + 6)
+            if top >= end or left >= right:
                 continue
-            x0, x1 = max(0, int(x) - 4), min(W, int(x + cw) + 6)
-            xs = (np.arange(w) + .5) * cw / w + x - .5
-            mx, my = np.meshgrid((xs - x0).astype(np.float32), (ys - y0).astype(np.float32))
-            lit = cv2.remap(_light(np.ascontiguousarray(a[y0:y1, x0:x1])), mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
-            out[j:j + 256] = codes(_curve(lit))
+            mx, my = np.meshgrid((xs - left).astype(np.float32), (ys - top).astype(np.float32))
+            lit = cv2.remap(_light(np.ascontiguousarray(a[top:end, left:right])), mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
+            out[j - y0:j - y0 + 256] = codes(_curve(lit))
         return out
-    edge = np.clip(np.arange(w + 1) * cw / w + x, 0, W)
-    x0, x1 = int(edge[0]), max(int(edge[0]) + 1, min(W, math.ceil(edge[-1])))
-    left = np.minimum((edge - x0).astype(int), x1 - x0 - 1)
-    part = (edge - x0 - left)[:, None]
+    edge = np.clip(np.arange(x0, x1 + 1) * cw / w + x, 0, W)
+    first = min(int(edge[0]), W - 1)
+    last = max(first + 1, min(W, math.ceil(edge[-1])))
+    left = np.minimum((edge - first).astype(int), last - first - 1)
+    share_x = (edge - first - left)[:, None]
     under = cw / w * ch / h
-    for j in range(h):
+    for j in range(y0, y1):
         top, end = y + j * ch / h, y + (j + 1) * ch / h
         r0, r1 = max(0, math.floor(top)), min(H, math.ceil(end))
         if r0 >= r1:
             continue
         rows = np.arange(r0, r1)
         share = np.minimum(rows + 1, end) - np.maximum(rows, top)
-        line = np.tensordot(share.astype(np.float32), _light(np.ascontiguousarray(a[r0:r1, x0:x1])), 1)
+        line = np.tensordot(share.astype(np.float32), _light(np.ascontiguousarray(a[r0:r1, first:last])), 1)
         total = np.concatenate([np.zeros((1, 3)), np.cumsum(line, 0, dtype=np.float64)])
-        at = total[left] + part * line[left]
-        out[j] = codes(_curve(((at[1:] - at[:-1]) / under).astype(np.float32)))
+        at = total[left] + share_x * line[left]
+        out[j - y0] = codes(_curve(((at[1:] - at[:-1]) / under).astype(np.float32)))
     return out
 
 

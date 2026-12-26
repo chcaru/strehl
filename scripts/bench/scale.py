@@ -12,17 +12,20 @@ import math
 
 import numpy as np
 
+SUBJECT = 'the subject in Strehl'
 APART = 0.01                                        # two scales further apart than this disagree
 
 
 class Scale:
     """A scale: `um`, micrometres a pixel of the upright master; `source`, in Strehl's own form; `by`, who set it; `error`,
-    a share of it, or None where nobody worked it out; `also`, another scale of the same photograph that differs, or None."""
+    a share of it, or None where nobody worked it out; `found`, what a measurement here was made on, or None where somebody typed the
+    number; `also`, another scale of the same photograph that differs, or None."""
 
     _called = 'scale'
 
-    def __init__(self, um, source, error=None, by=None, whose=None):
-        self.um, self.source, self.by, self.error, self.whose, self.also = float(um), source, by, error, whose, None
+    def __init__(self, um, source, error=None, found=None, by=None, whose=None):
+        self.um, self.source, self.by, self.error, self.found, self.whose = float(um), source, by, error, found, whose
+        self.also = None
         if not (math.isfinite(self.um) and 0 < self.um <= 1e6):
             raise ValueError('a scale is a positive number of micrometres a pixel')
         if source.get('kind') == 'entered':
@@ -34,8 +37,9 @@ class Scale:
             raise ValueError("a scale is 'measured' or 'entered', as in Strehl")
 
     @classmethod
-    def of(cls, what, by=None, whose=None):
-        """A scale from what somebody typed: a number, dict(magnification=, pitch_um=), or Strehl's own form."""
+    def of(cls, what, by=None, whose=None, kept=False):
+        """A scale from what somebody typed: a number, dict(magnification=, pitch_um=), or Strehl's own form. `kept` is one that this bench
+        wrote down itself."""
         if isinstance(what, cls):
             return what
         if isinstance(what, (int, float)) and not isinstance(what, bool):
@@ -45,15 +49,17 @@ class Scale:
             return cls(*_from_slide(**what), whose=whose, by=by)
         if set(what) == {'magnification', 'pitch_um'}:
             return cls(what['pitch_um'] / what['magnification'], {'kind': 'entered', **what}, by=by, whose=whose)
-        if 'um_per_px' in what:
+        wrong = set(what) - {'um_per_px', 'slide', 'source', 'by', 'error', *(['found'] if kept else [])}
+        if 'um_per_px' in what and not wrong:
             source = what.get('source') or {'kind': 'measured', 'slide': what.get('slide', '')}
-            return cls(what['um_per_px'], source, what.get('error'), what.get('by', by), whose)
-        raise TypeError('S.scale takes micrometres a pixel, as 4.1; or dict(um_per_px=4.1, slide="stage micrometre"); or '
+            return cls(what['um_per_px'], source, what.get('error'), what.get('found'), what.get('by') or by, whose)
+        raise TypeError((f'a scale has no {sorted(wrong)[0]!r}. ' if 'um_per_px' in what else '') +
+                        'S.scale takes micrometres a pixel, as 4.1; or dict(um_per_px=4.1, slide="stage micrometre"); or '
                         'dict(magnification=2, pitch_um=3.76); or a slide: dict(slide="stage micrometre", of=its photograph, line=((x, y), (x, y)), '
                         'every=100), or dict(slide=..., between=((x, y), (x, y)), um=1000)')
 
     def note(self):
-        return {'um_per_px': self.um, 'source': self.source, 'by': self.by, 'error': self.error}
+        return {'um_per_px': self.um, 'source': self.source, 'by': self.by, 'error': self.error, 'found': self.found}
 
     @property
     def how(self):
@@ -61,9 +67,12 @@ class Scale:
         s = self.source
         if s['kind'] == 'entered':
             return f'entered, not measured: {s["magnification"]:g} times, pixels of {s["pitch_um"]:g} µm'
-        by = '' if s.get('slide') else f', as {self.by} says; no slide is named' if self.by else '; no slide is named'
-        return (f'measured on {s["slide"]}' if s.get('slide') else 'measured') + by + (
-            f', good to {self.error * 100:.2g} in 100' if self.error else '')
+        slide, good = s.get('slide'), f', good to {self.error * 100:.2g} in 100' if self.error else ''
+        if self.found:
+            return f'measured on {slide}, {self.found}{good}'
+        if self.whose == SUBJECT and slide:         # Strehl writes a slide's name only where somebody measured one there
+            return f'measured on {slide}, as Strehl keeps it{good}'
+        return f'given by {self.by or "somebody"}, ' + (f'who names {slide}' if slide else 'and nobody said how it is known') + good
 
     @property
     def said(self):
@@ -79,7 +88,7 @@ class Scale:
 # ---- a slide ----
 
 def _from_slide(slide, of=None, line=None, every=None, between=None, um=None):
-    """(micrometres a pixel, Strehl's form of where that comes from, its error as a share) from a photograph of a slide with
+    """(micrometres a pixel, Strehl's form of where that comes from, its error as a share, what was measured) from a photograph of a slide with
     rulings. With `line` it finds every ruling that the line crosses, `every` micrometres apart, and fits them all. With `between`
     somebody read two places, `um` apart, each to a pixel. The error holds 95 times in 100, and knows nothing of an error of the
     slide itself."""
@@ -93,7 +102,7 @@ def _from_slide(slide, of=None, line=None, every=None, between=None, um=None):
         if long < 50:
             raise ValueError(f'the two places are {long:.0f} pixels apart: read to a pixel each, that is no measurement. Take rulings that are '
                              'further apart')
-        return um / long, source, 2 / long
+        return um / long, source, 2 / long, f'between two places {um:g} µm apart'
     if of is None or every is None or not every > 0:
         raise TypeError('line= crosses the rulings of a slide: it goes with of=, the photograph of the slide or an array of it, and every=, '
                         'micrometres from one ruling to the next')
@@ -110,7 +119,7 @@ def _from_slide(slide, of=None, line=None, every=None, between=None, um=None):
         i = int(np.abs(rest).argmax())
         raise ValueError(f'the rulings do not stand at even distances: number {i + 1} of {len(n)} is off by {abs(rest[i]) / each * 100:.0f} in 100 of '
                          'one. Is one missing, or does the line cross a number? Take a part where they are even, or read two: between=')
-    return every / (each * math.cos(tilt)), source, max(error, .0002)
+    return every / (each * math.cos(tilt)), source, max(error, .0002), f'over {len(n)} rulings {every:g} µm apart'
 
 
 def _rulings(a, p, q):
@@ -176,8 +185,8 @@ def _dips(v, sign):
 def of(S):
     """The scale of a photograph, or None. One that was kept here goes before the subject's own, and says where they differ."""
     mine, subject = S.state.get('scale'), S.entry.get('scale')
-    mine = mine and Scale.of(mine, whose='the bench')
-    subject = subject and Scale.of(subject, whose='the subject in Strehl')
+    mine = mine and Scale.of(mine, whose='the bench', kept=True)
+    subject = subject and Scale.of(subject, whose=SUBJECT)
     if mine and subject and abs(mine.um / subject.um - 1) > APART:
         mine.also = subject
     return mine or subject

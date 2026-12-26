@@ -28,7 +28,8 @@ unittest.addModuleCleanup(HOME.cleanup)
 os.environ['BENCH_STORE'] = HOME.name
 os.environ.pop('BENCH_LOCKS', None)
 import bench                                                                    # noqa: E402
-from bench import draw, faces, scale, small                                     # noqa: E402
+from bench import draw, faces, laid, scale, small                                     # noqa: E402
+from bench.field import Field                                                   # noqa: E402
 from bench import compose as compose_call                                       # noqa: E402
 M = sys.modules['bench.compose']
 LOOK = sys.modules['bench.look']
@@ -311,6 +312,27 @@ class Undo(Hands):
         quiet(c.undo, by='its person')
         self.assertEqual(text(), 'suture')                                              # and not 'Naht', which was taken back
 
+    def test_a_source_belongs_to_the_words_it_was_said_of(self):
+        c = self.page()
+        src = lambda: next(iter(laid.worded(c._stand(c._read()))))[1:3]
+        c.pane('w', 'suture', box=(5, 5))
+        c.hand('w', source='record: a book', by='p')
+        self.assertEqual(src(), ('suture', 'record: a book'))
+        c.pane('w', 'elytron', box=(5, 5))                                              # the code has another word now
+        self.assertEqual(src(), ('elytron', None))
+        self.assertIn("was said of 'suture' and is not said of these words", c.said)
+        c.hand('w', text='wing case', by='p')
+        self.assertEqual(src(), ('wing case', 'given: p'))
+        c.hand('w', text='sheath', source='record: another', by='p')
+        self.assertEqual(src(), ('sheath', 'record: another'))
+        c.hand('w', text=None, by='p')
+        self.assertEqual(src(), ('elytron', None))
+        c.pane('w', lambda g: g.words('spur', (5, 5), source='record: a label'))
+        c.hand('w', mark='words 1', text='horn', by='p')
+        self.assertEqual(src(), ('horn', 'given: p'))
+        with self.assertRaises(ValueError):
+            c.hand('w', mark='words 1', text='x', by=None)
+
     def test_one_reading_is_one_step(self):
         c = self.code()
         c.pane('lines', lambda g: g.line([(4, 4), (20, 4)]))
@@ -440,7 +462,7 @@ class Bars(Page):
     def test_a_bar_is_as_long_as_what_it_measures(self):
         for um, box in ((4.17, (5, 5, 60, 90)), (2.31, (5, 5, 97, 80)), (12.6, (5, 5, 33, 90))):
             c = self.page()
-            c.pane('slide', self.slide(um), box=box)
+            c.pane('slide', Field.of(self.slide(um), self.S), box=box)
             self.S.scale = dict(um_per_px=um, slide='a drawn slide')
             c.bar(on='slide', box=(5, 110))
             long, text = self.bar(c)
@@ -480,7 +502,7 @@ class Bars(Page):
                 S.scale = dict(slide='a drawn slide', of=a, line=((120, 352), (1000, 340)), every=100)
                 self.assertLess(abs(S.scale.um / um - 1), .003, tell)
                 self.assertLess(abs(S.scale.um / um - 1), S.scale.error + .001, tell)
-                self.assertIn('measured on a drawn slide, good to', S.scale.how)
+                self.assertRegex(S.scale.how, r'^measured on a drawn slide, over \d+ rulings 100 µm apart, good to')
         self.assertGreater(abs(1 / np.cos(np.radians(7)) - 1), .005)                    # what the turn alone would have cost
         S.scale = dict(slide='a drawn slide', between=((100, 350), (100 + 5000 / 4.17, 350)), um=5000)
         self.assertAlmostEqual(S.scale.um, 4.17, places=6)
@@ -502,16 +524,38 @@ class Bars(Page):
 
     def test_a_bar_from_the_slide_to_the_page(self):
         """The whole way: a photograph of a slide, its scale, and a bar over that slide on a page, within 1 in 100 of the rulings there."""
-        a = self.drawn(4.17, 3)
-        self.S.scale = dict(slide='a drawn slide', of=a, line=((60, 350), (1040, 350)), every=100)
+        a = Field.of(self.slide(4.17), self.S)
+        self.S.scale = dict(slide='a drawn slide', of=a, line=((8, 450), (592, 450)), every=100)
         c = self.page()
-        c.pane('slide', np.repeat(a[..., None], 3, 2), box=(5, 5, 110, 70))
-        c.bar(on='slide', box=(5, 110), length=2)
+        c.pane('slide', a, box=(5, 5, 70, 105))
+        c.bar(on='slide', box=(5, 115), length=1)
         long, text = self.bar(c)
-        each = c.box('slide')[2] / 1100                                                 # mm of the page for a pixel of the slide
-        self.assertEqual(text, '2 mm')
-        self.assertLess(abs(long / (20 * 100 / 4.17 * each) - 1), .01)
+        self.assertEqual(text, '1 mm')
+        self.assertLess(abs(long / (10 * 100 / 4.17 * c.box('slide')[2] / 600) - 1), .01)
         self.assertIn('measured on a drawn slide', c.said)
+
+    def test_a_bar_counts_what_lies_under_it(self):
+        """Whatever is on the pane, a bar says no length that its own pixels do not have: `of` is how many of them one master's pixel is."""
+        S, a = self.S, self.slide(4)
+        S.scale = 4
+        small = Path(HOME.name) / 'as-large-as-the-master.png'
+        bench.draw.png(small, np.zeros((900, 600, 3), np.uint16), 10)
+        whole = Field.of(a, S)
+        for what, um in ((whole, 4), (Field.of(a[::2, ::2], S, 2), 8), ('theirs', 4), (a, None), (a[::2, ::2], None), (whole[::2, ::2], None),
+                         (whole[100:400, 50:250], None), (str(small), None)):
+            c = self.page()
+            c.pane('it', what, box=(5, 5, 60, 90))
+            c.bar(on='it')
+            long, text = self.bar(c)
+            said = text.split()[1]
+            self.assertEqual(said == 'px', um is None, text)
+            pixels = long / (c.box('it')[2] / c._source(c._stand(c._read())['it']['of']).wide)
+            number = float(text.split()[0]) * {'mm': 1000, 'µm': 1, 'px': 1}[said]
+            self.assertAlmostEqual(pixels * (um or 1) / number, 1, delta=.005)
+            if um is None:
+                self.assertIn('counts pixels of', c.said)
+                with self.assertRaisesRegex(ValueError, 'no record says how'):
+                    c.bar(on='it', length=.1)
 
     def test_a_bar_follows_a_picture_that_a_hand_makes_larger(self):
         c = self.page()
@@ -537,16 +581,21 @@ class Bars(Page):
         S = self.S
         self.assertIsNone(S.scale)
         S.scale = 4.1
-        self.assertEqual(S.scale.how, 'measured, as the code says; no slide is named')
+        self.assertEqual(S.scale.how, 'given by the code, and nobody said how it is known')
         S.scale = dict(magnification=2, pitch_um=3.76)
         self.assertEqual((S.scale.um, 'entered, not measured: 2 times' in S.scale.how), (1.88, True))
         S.entry['scale'] = {'um_per_px': 1.88, 'source': {'kind': 'measured', 'slide': 'stage micrometre'}}         # as Strehl writes it
         self.addCleanup(S.entry.pop, 'scale')
         self.assertIsNone(S.scale.also)
         S.scale = 2.0
-        self.assertIn('The subject in Strehl says 1.88 µm, measured on stage micrometre: they differ by 6 in 100', S.scale.said)
+        self.assertIn('The subject in Strehl says 1.88 µm, measured on stage micrometre, as Strehl keeps it: they differ by 6 in 100', S.scale.said)
         S.scale = None
-        self.assertEqual(S.scale.how, 'measured on stage micrometre')
+        self.assertEqual(S.scale.how, 'measured on stage micrometre, as Strehl keeps it')
+        S.scale = dict(um_per_px=4, slide='stage micrometre')
+        self.assertEqual(S.scale.how, 'given by the code, who names stage micrometre')
+        with self.assertRaisesRegex(TypeError, "no 'found'"):
+            S.scale = dict(um_per_px=4, slide='stage micrometre', found='over 9 rulings')
+        S.scale = None
         for wrong in (0, -1, float('nan'), {'um_per_px': 2, 'source': {'kind': 'guessed'}}, {'um': 3},
                       {'um_per_px': 2, 'source': {'kind': 'entered', 'magnification': 2, 'pitch_um': 3.76}}):
             with self.assertRaises((ValueError, TypeError)):
@@ -566,6 +615,37 @@ class Pixels(Page):
 
     def drawn(self, mark, size=(60, 40), k=12):
         return draw.page([mark], size, k, (0, 0, 0))[..., 0].sum(dtype=np.float64) / 65535 / k ** 2
+
+    def test_a_picture_over_the_edge_has_the_same_dots(self):
+        """What hangs over the edge is not made, and what lies on the page is the same as on a page that has room for all of it."""
+        a = (np.random.default_rng(1).random((180, 120, 3)) * 65535).astype(np.uint16)
+        a[60:100, 20:90], dot = 9000, 25.4 / 300
+        for size, tell in (((40, 60), 'made larger'), ((9, 13.5), 'made smaller')):
+            at = [], []
+            for page, corner, out in (((120, 130), (200 * dot, 200 * dot), at[0]), (tuple(.6 * v for v in size), (-40 * dot, -30 * dot), at[1])):
+                c = self.page(page=page)
+                c.pane('it', a, box=(*corner, *size))
+                c.pane('lit', lambda g: g.behind([(100, 200), (400, 250), (300, 700)], gain=3), on='it')
+                c.pane('area', lambda g: g.area([(50, 50), (500, 80), (90, 800)], 'amber', .5), on='it')
+                out.append((c.picture(300), [round(v * 300 / 25.4) for v in c.box('it')]))
+            (big, (x, y, w, h)), (small, (u, v, *_)) = at[0][0], at[1][0]
+            n, m = min(h + v, small.shape[0]), min(w + u, small.shape[1])
+            self.assertLess(u, 0)
+            np.testing.assert_allclose(small[:n, :m].astype(int), big[y - v:y - v + n, x - u:x - u + m].astype(int), atol=2, err_msg=tell)
+
+    def test_a_box_in_pixels_is_refused_in_words(self):
+        c = self.page()
+        with self.assertRaisesRegex(ValueError, r'millimetres of the page, and the page is 120 x 130 mm'):
+            c.pane('it', 'theirs', box=(0, 0, 3000, 4000))
+        c.pane('it', 'theirs', box=(0, 0, 60, 90))
+        with self.assertRaisesRegex(ValueError, 'millimetres'):
+            c.hand('it', box=(0, 0, 3000, 4000), by='p')
+        with self.assertRaisesRegex(ValueError, 'millimetres'):
+            c.pane('pen', lambda g: g.picture('theirs', (0, 0, 3000, 4000)))
+        quiet(c.hand, 'it', box=(20, 20), by='p')
+        self.assertEqual([round(v) for v in c.box('it')], [20, 20, 60, 90])
+        c.hand('it', box=(500, 500), by='p')
+        self.assertIn("'it' lies outside the page", c.said)
 
     def test_lines_and_areas_cover_what_they_should(self):
         L = lambda p, w, dash=None: M.mk.Line(np.array(p, float), w, (1, 1, 1), 1, dash, 'p', 'k')
@@ -1132,6 +1212,18 @@ class ByHand(Hands):
             self.assertNotIn(word, text)
         with self.assertRaisesRegex(ValueError, '.html'):
             c.by_hand('plate.htm')
+
+
+class Reviewed(unittest.TestCase):
+    """What the readers of this step found, each as its own test and in its reader's words."""
+
+    def test_the_readers_tests(self):
+        folder = Path(__file__).parents[1] / 'experiments/agent-toolbox-build/p5/reviews'
+        env = os.environ | {'OPENBLAS_NUM_THREADS': '4', 'OMP_NUM_THREADS': '4'}
+        for file in sorted(folder.glob('*-tests.py')):
+            with self.subTest(file.name):
+                got = subprocess.run([sys.executable, str(file)], capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
+                self.assertEqual(got.returncode, 0, got.stderr[-3000:])
 
 
 @unittest.skipUnless(PROGRAM, 'BENCH_PROGRAM names no strehl: the live photograph is not looked at')

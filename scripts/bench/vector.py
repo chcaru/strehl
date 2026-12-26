@@ -13,7 +13,7 @@ from xml.sax.saxutils import escape, quoteattr
 import cv2
 import numpy as np
 
-from . import faces
+from . import draw, faces
 from .marks import Area, Image, Line, Words
 
 FACE = 'font-kerning:none;font-variant-ligatures:none;white-space:pre'
@@ -153,6 +153,7 @@ def svg(out, marks, size, ground, mine, name, outlines=False, hand=''):
             now = m.pane
         its = f' data-mark={quoteattr(m.key)}' if hand else ''
         if isinstance(m, Image):
+            m = draw.whole(m)
             x, y, w, h = map(n, m.box)
             kind, data = ('jpeg', _jpeg(m)) if hand and m.cover is None else ('png', _png(m))
             out.write(f'<image{its} x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none"{faint(m, "opacity")} '
@@ -247,7 +248,7 @@ def pdf(file, marks, size, ground, mine, name, outlines=False):
             strength = n(m.strength)
             page.append(f'q /{shades.setdefault(strength, f"G{len(shades)}")} gs\n')
             if isinstance(m, Image):
-                mask = ''
+                m, mask = draw.whole(m), ''
                 if m.cover is not None:
                     head, data = _packed(np.round(np.clip(m.cover, 0, 1) * 255).astype(np.uint8))
                     mask = f'/SMask {o.put("/ColorSpace/DeviceGray" + head, data)} 0 R'
