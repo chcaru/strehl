@@ -64,8 +64,12 @@ MEASURED (`fin.py`, `judge3.py`, `s2draw.py`, `sheet2.py`), today's layer unless
 | R, false red | does not come through | 1.00 of green, 3.0 before | met |
 | D, beetle 4925,3714 | cured, or why not | not cured, see below | met by the record |
 | B, blob 2398,4743 | gone or smaller | gone (0.00 of round 1's) | met |
-| O, off | main's bytes | @OFF@ | @OFFMET@ |
+| O, off | main's bytes | the same but for the build's name | met |
 | T | places named | see Limits | met |
+
+O (`off.py`, `offpix.py`), on the made stack, card and processor, today's layer and ring 8: the master,
+the depth map and the photograph's pixels are main's. In the photograph's file only the `Software` tag
+differs. With `vouched` the comparison fails, as it should.
 
 S2 is my own check. The line itself is the reviewer's to judge. "Worse" is any place where I liked the
 picture with the guard less, however slightly. The rule was written before I looked (`s2-rule.txt`).
@@ -82,6 +86,11 @@ kept the strict one.
 
 Ring 8 with the guard, not a goal: hair 0.97, ridge 1.00, beetle 5294,3247 0.77. One of the ten glints
 loses 6.6 % of its light, the others at most 0.2 %.
+
+With the join rule (`STREHL_PYRAMID_ONE_EXPOSURE=on`) the scripts run. One look only, on the scarab: the
+small glint 4869,4976 goes from 0.28 to 0.96, but three of the ten glints lose 1.1 to 1.7 % of their
+light. The guard changes 2.3 % of the pixels by over 0.01 there, against 0.3 % without the rule. Nothing
+of this was judged by eye.
 
 ### The mends, and the probes that failed first
 

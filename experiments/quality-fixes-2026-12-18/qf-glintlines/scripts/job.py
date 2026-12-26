@@ -11,12 +11,12 @@ sys.path.insert(0,'G:/strehl-work/qf-glintlines')
 import pace                     # a copy of scripts/bench/pace.py of main: tickets and the lock are written its way, with a `born` line
 LANE='qf-glintlines'; G=pathlib.Path('G:/strehl-work/qf-glintlines'); LOCKS=pathlib.Path('C:/strehl-scratch/impl/locks')
 QUEUE,QUIET=LOCKS/'queue',LOCKS/'quiet.flag'
-SLOTS=('gpu.lock','gpu2.lock')  # two jobs of up to 8 GB at once, the root's rule of 2026-12-25: the two oldest tickets take whichever slot is free
+SLOTS=('gpu.lock','gpu2.lock','gpu3.lock')  # three jobs of up to 8 GB at once, the root's rule: the three oldest tickets take whichever slot is free
 def roomy():
-    """12 GB or more of both, by the root's own script, just before the start."""
+    """14 GB or more of both, by the root's own script, just before the start."""
     import re
     t=subprocess.run(['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File','C:/strehl-scratch/impl/root/mem.ps1'],capture_output=True,text=True).stdout
-    m=re.search(r'room_gb=([\d.,]+) available_gb=([\d.,]+)',t); return bool(m) and all(float(v.replace(',','.'))>=12 for v in m.groups())
+    m=re.search(r'room_gb=([\d.,]+) available_gb=([\d.,]+)',t); return bool(m) and all(float(v.replace(',','.'))>=14 for v in m.groups())
 ENV=dict(STREHL_UI_PROGRESS='1',STREHL_GPU_FOLD='auto',STREHL_TEMPORAL_ENERGY='off',STREHL_DEPTH_MAP='on',STREHL_ALIGN_TILES='infocus',
  STREHL_HIGHLIGHT_SHIFT='fallback',STREHL_TONE_GROUND='key',STREHL_GROUND_REGION='robust',STREHL_PIXEL_SHIFT='remosaic',
  STREHL_PIXEL_SHIFT_ASSEMBLY='refused',STREHL_RESTORE_GLINTS='carry',STREHL_DECODE_THREADS='4',STREHL_READ_AHEAD_MB='2048',STREHL_PYRAMID_WORKERS='2',OPENBLAS_NUM_THREADS='4',OMP_NUM_THREADS='4')
@@ -43,11 +43,12 @@ def acquire(tag,need):
             if time.monotonic()-since>60*WAIT:
                 note('%s: GAVE UP after %g minutes, nothing was started: %.1f GB available of %d, commit room %.1f of %.0f'%(tag,WAIT,gb(),need,commit(),ROOM)); sys.exit(3)
             if ticket is None:
-                ticket=pace.take(QUEUE,LANE,tag); short=None
+                ticket=pace.take(QUEUE,LANE,tag); short=None; was=os.environ.pop('JOB_TICKET_TIME','')
+                if was: ticket=ticket.replace(ticket.with_name(was+ticket.name[ticket.name.index('-'):]))   # a runner started again keeps the place its job had
             if not ticket.exists(): ticket=None; continue
             names=pace.turns(QUEUE,note)
             free=[s for s in SLOTS if not (LOCKS/s).exists()]
-            if ticket.name in names[:2] and free and not QUIET.exists():
+            if ticket.name in names[:len(SLOTS)] and free and not QUIET.exists():
                 if gb()>=need and commit()>=ROOM and roomy():
                     for s in free:
                         text=pace.enter(LOCKS,LANE,tag,s)
