@@ -417,10 +417,13 @@ class Row:
         """Write into the photograph's history what it has not got of the answers. Without its program they wait here."""
         if any('line' not in a for a in self.answers):
             with closed.alone(self.folder / 'choice.json'):     # two at once would write the same answer twice
-                self._owed(aloud)
+                why = self._owed()
+            if why and aloud:                       # not inside: whoever prints into a full pipe would hold the others up
+                print(f'  The answer is on disk here. {why}')
 
-    def _owed(self, aloud):
-        note = self._all
+    def _owed(self):
+        """Why the history has not got all of them; '' when it has."""
+        note, no = self._all, ''
         waits = [a for a in note['answers'] if 'line' not in a]
         history = _history() if waits else None
         for a in waits:
@@ -434,16 +437,15 @@ class Row:
                                      why=f'{a["by"]} said: {_short(a["words"])}')
                 a['line'] = done.lines[0]
             except FileNotFoundError:
-                if aloud:
-                    print('  The answer is on disk here. The history has not got it: the program that keeps the history is not '
-                          'there. asks(S) writes it in once it is.')
+                no = ('The history has not got it: the program that keeps the history is not there. asks(S) writes it in once '
+                      'it is.')
                 break
             except (RuntimeError, ValueError, OSError) as why:
-                if aloud:
-                    print(f'  The answer is on disk here. The history did not take it: {why}')
+                no = f'The history did not take it: {why}'
                 break
         if waits and 'line' in waits[0]:
             ph.write(self.folder / 'choice.json', note)
+        return no
 
     def __repr__(self):
         note = self._all

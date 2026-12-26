@@ -19,7 +19,7 @@ All checks here are author-run. Nobody else has read the mends yet.
 | 6 | What a person made is not written over | Two programs at once, a program ended by force, a full disk, a name that another keeps, streams behind a colon, links | **not held** | held |
 | 7 | The PC does not choke | A fill on a full disk; two fills at once | **not held** | the disk is looked at; memory and the lock are not |
 
-MEASURED: of the 29 tests in `scripts/test-bench-guards.py`, 25 fail on the bench as it was
+MEASURED: of the 30 tests in `scripts/test-bench-guards.py`, 26 fail on the bench as it was
 (`2b4da9a51`) and all pass now. The four that passed before are the rows "held", and two that check that
 a mend breaks nothing.
 
@@ -32,7 +32,7 @@ Two questions of the brief, answered:
 - **Could a call start the engine with the caller's real `LOCALAPPDATA`?** Yes, by two ways. `window`
   and `lost` laid `switches=` over the environment and took any name: `{'LOCALAPPDATA': ...}` won over
   the scratch folder. And the history's program was started with the caller's own environment.
-- **Could a call write or delete outside `BENCH_STORE`?** Yes: see holes 1 to 5.
+- **Could a call write or delete outside `BENCH_STORE`?** Yes: see holes 1 to 5, and 17.
 
 ## The holes, each with its test
 
@@ -48,7 +48,7 @@ The worst first. "Test" is the method in `scripts/test-bench-guards.py`, without
 | 6 | An export looked for an old file, worked for minutes and then wrote: over what had come meanwhile. Ended by force, half a picture had the final name | The file is made in a folder beside its place and gets its name in one stroke, which never replaces | `a_file_that_came_meanwhile_is_not_written_over`, `half_a_file_never_has_the_name_of_a_whole_one`, `a_stopped_export_leaves_no_file_under_its_name` |
 | 7 | The record beside a picture (`.made.toml`) was written over, or an old one seemed to speak of a new picture | As 6, and an old record is a refusal | `the_record_beside_a_picture_is_kept` |
 | 8 | A tool ran unread if it lay on one's own shelf and its card had no author, or the author "own agent", which every agent has that names none | It runs if `put` or `use` laid it there on this PC: a small file `made-here` says so | `a_gift_does_not_run_before_somebody_read_it`, `ones_own_tool_still_runs` |
-| 9 | Two programs that kept something for one photograph lost each other's pictures, masks and answers, or ended with an error | One writes at a time, and reads again before it does | `two_at_once_lose_nothing` |
+| 9 | Two programs that kept something for one photograph lost each other's pictures, masks and answers, or ended with an error | One writes at a time, and reads again before it does. Arrays that are kept get their name when they are whole | `two_at_once_lose_nothing` |
 | 10 | A second author's `name=` took the place of the first one's picture or mask | Refused. One's own name goes on to the new one, as the page says | `a_kept_name_of_somebody_else_is_not_taken` |
 | 11 | **Two fills at once shared one log, and the second call opened the first one's window.** It gave the wrong place without a word | A log for each fill; `last-fill.log` is the one that ended last | `two_fills_at_once_do_not_read_each_others_log` |
 | 12 | The desktop's library and program folder were open to an export, and `render.py` lost sight of the real ones under a scratch `LOCALAPPDATA` | Closed, by the user's own folder as well as by the variable | `nothing_goes_into_the_library`, `the_real_places_are_closed_even_under_a_scratch_folder` |
@@ -56,6 +56,7 @@ The worst first. "Test" is the method in `scripts/test-bench-guards.py`, without
 | 14 | An offer or a request that failed at the end left its page, which could be sent; its answer would have belonged to nobody | The page goes with it | `a_question_that_fails_leaves_no_page` |
 | 15 | Words on a page passed with `//server/share`, `%USERPROFILE%\`, `$HOME/`, wide letters, signs without a width, four-number addresses, telephone numbers with `+` | Read as a reader sees them, and refused | `what_words_tell_whatever_they_are_written_in` |
 | 16 | A note cut short closed its place for ever; two programs that wrote the made stack at once: one died; a fill began on a full disk | An unreadable note counts as none; the second takes what the first made; the disk is looked at first | `a_note_cut_short_is_no_end`, `the_made_stack_written_twice_at_once`, `a_fill_looks_at_the_disk_first` |
+| 17 | A recipe's `arguments` went to the engine as they stood: `--sensor-master`, `--window-store` and others name a file or folder to write | Refused: a recipe names no place to write | `a_recipe_names_no_place_to_write` |
 
 ## What changes for a caller
 

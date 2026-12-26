@@ -11,6 +11,7 @@ import pathlib
 import re
 import shutil
 import tempfile
+import threading
 import time
 import tomllib
 
@@ -119,6 +120,22 @@ def patiently(do):
         except PermissionError:
             time.sleep(.02)
     return do()
+
+
+def keep(file, write):
+    """`write(f)` into a file, whole or not at all. For one whose name says what is in it: where one is, it holds the same, and
+    whoever reads it now is left alone."""
+    file = pathlib.Path(file)
+    if file.is_file():
+        return
+    part = file.with_name(f'{file.name}.{os.getpid()}-{threading.get_ident()}.part')
+    try:
+        with open(part, 'wb') as f:
+            write(f)
+        with contextlib.suppress(FileExistsError):
+            _named(part, file)
+    finally:
+        part.unlink(missing_ok=True)
 
 
 @contextlib.contextmanager

@@ -387,7 +387,7 @@ class Picture:
             a = tifffile.imread(out)
             out.unlink()
         if self.kind == 'true':
-            np.save(kept, a)
+            closed.keep(kept, lambda f: np.save(f, a))
         return a
 
     def whole(self):

@@ -41,7 +41,8 @@ What the driver does, so that you need not:
 - **It marks a render by hand.** `--set` takes only switches of the register and their values. The marks and
   debts stand in `master.tiff.made.toml`, as they do for a recipe. A switch that has the engine write a file must
   name a new one, outside every capture; `STREHL_WARPMAP` and `STREHL_CACHE_DIR` are refused, for the driver sets them.
-- **It keeps no render whose capture changed** while it was read. A recipe that cannot be read is a refusal.
+- **It keeps no render whose capture changed** while it was read. A recipe that cannot be read is a refusal,
+  and so is one whose `arguments` name a place to write.
 - **It strips your shell.** No `STREHL_*` or `RAYON_*` setting of yours reaches a render.
 
 The seconds in `run.json` are no timing: other programs were at work.

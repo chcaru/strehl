@@ -3,6 +3,7 @@ import cv2
 import numpy as np
 import tifffile
 
+from . import closed
 from . import photograph as ph
 from .help import call
 
@@ -138,7 +139,7 @@ def _mask(S, name, points, edge, joints):
     S.may_keep('masks', name)
     file = S.folder / 'masks' / f'{ph.digest(a.tobytes())}.npy'
     file.parent.mkdir(exist_ok=True)
-    np.save(file, np.rot90(a, -S.turn).astype(np.float32))
+    closed.keep(file, lambda f: np.save(f, np.rot90(a, -S.turn).astype(np.float32)))
     S.remember(masks={name: {'file': f'masks/{file.name}', 'step': step, 'author': S.author, 'joints': joints}})
     return field(S, name)
 

@@ -272,6 +272,18 @@ class Guards(unittest.TestCase):
         self.assertEqual(there.read_text(), 'placed by hand')
         self.untouched()
 
+    def test_a_recipe_names_no_place_to_write(self):
+        """A recipe is a text that somebody hands on, and its arguments go to the engine as they stand."""
+        recipe = self.mine / 'beetle.recipe.toml'
+        for words in (['--sensor-master', str(self.shots / 'made-0001.ARW')], [f'--window-store={self.shots}'],
+                      ['--region-only-photo', str(self.library / 'chosen.jpg')], ['-o', 'x.tiff'], ['-ox.tiff']):
+            with self.subTest(words[0]), mock.patch.dict(os.environ, {'BENCH_HOME': str(self.root / 'lane')}):
+                recipe.write_text(f'[engine]\narguments = {json.dumps(["--srgb", *words])}\n', 'utf-8')
+                with self.assertRaisesRegex(render.Refused, 'a place to write'):
+                    quiet(render.fold, self.shots, recipe=recipe, program=self.program)
+                self.assertEqual(list(self.engine.glob('seen-*')), [], 'the engine was started')
+        self.untouched()
+
     def test_a_folder_that_is_named_as_no_folder(self):
         """The name of a photograph is a folder of the store. `_tidy` deletes in it, so it must lie there."""
         for name in ('../../the shots of a beetle', '..', '.', str(self.shots), 'a/b', 'a\\b', 'beetle:one', 'beetle.', 'beetle ',
@@ -500,6 +512,7 @@ class Guards(unittest.TestCase):
         S_ = self.stack()
         row, _ = quiet(bench.ask, S_, 'Is it dirt?')
         many = [self.child('''
+            sys.stdout = open(os.devnull, "w")              # nobody reads what the later ones print, and a full pipe waits
             S = bench.stack("beetle")
             for k in range(5):
                 bench.field(S, f"mask-{sys.argv[1]}-{k}", [(3, 3), (30, 3), (30, 30)])

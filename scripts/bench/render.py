@@ -46,6 +46,9 @@ MACHINE = {
     'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2',
 }
 ARGUMENTS = ['--merge', 'pyramid', '--srgb']
+# Options of `strehl stack` that write a file. A recipe is a text that anybody may hand on: it names none.
+WRITES = ('-o', '--out', '--linear-master', '--sensor-master', '--window-store', '--keep-window', '--region-only-master',
+          '--region-only-photo')
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
 
 
@@ -402,6 +405,10 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             asked = tomllib.loads(asked_by.decode('utf-8-sig')).get('engine', {}).get('arguments', [])
         except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, AttributeError) as e:
             raise Refused('%s cannot be read as a recipe: %s' % (recipe, e)) from None
+        for word in asked if isinstance(asked, list) else ():
+            if str(word).split('=')[0] in WRITES or str(word).startswith('-o'):
+                raise Refused('%s names a place to write, %s. A recipe says what is made; where it goes, this driver says. '
+                              'Take it out of [engine] arguments.' % (recipe, word))
         settled = [machine]
     else:
         found = marks(switches or {})
