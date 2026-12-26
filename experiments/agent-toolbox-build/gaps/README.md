@@ -215,6 +215,7 @@ python scripts/test-bench-gaps.py                # 61 tests; without BENCH_PROGR
 python scripts/test-help.py Pages                # every page against the code, and the searches
 ```
 
-With `BENCH_PROGRAM` the skipped ones fold and develop a made beetle. Those two and the examples of
-`window`, `fold`, `drawing`, `price`, `sheet`, `questions` and `develop` ran with the program of main
-after the mends, at 27063370d.
+With `BENCH_PROGRAM` the skipped ones fold, finish and develop a made beetle. The whole file ran so with
+the program of main at 3bf2ce304. The examples of `window`, `fold`, `drawing`, `price`, `sheet`,
+`questions` and `develop` ran with it after the mends of the first look, at 27063370d; what changed since
+is under these tests.
