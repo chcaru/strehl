@@ -7,9 +7,10 @@ comes out. The next beetle needs the same command and no new number, unless its 
 - [collection.md](collection.md): the kinds worth doing for a whole collection, and what to photograph.
 - One folder for each built study: `make.py`, `study.toml`, `README.md` with its checks, `preview.jpg`.
 
-Seven people wrote ideas, one critic ranked them, and builders made the best. A reader who had built
-nothing then looked at every piece as it would be seen on a telephone, half awake, and said in
-one line what was wrong. Each builder mended once.
+All of this was made by agents. Seven wrote ideas, one critic ranked them, and builders made the best.
+A reader that had built nothing then looked at every piece as it would be seen on a telephone, half
+awake, and said in one line what was wrong. Each builder mended at least once. Where a study's notes
+speak of "a reader", they mean this agent. No person has judged any of it yet.
 
 ## The built studies
 
@@ -48,7 +49,7 @@ the crowds look like wallpaper.
 
 Every check was run by the maker of the piece. Films were looked at as single frames, never running.
 No real telephone and no real finger was used: touch was sent by a program, in a browser at a
-telephone's size. "Makes one smile" and "wonder" are the judgement of one reader.
+telephone's size. What is said here of beauty is one agent's judgement.
 
 ## The ten best ideas that were not built
 
@@ -76,7 +77,7 @@ trial picture and no more.
 
 ## What the toolbox lacked
 
-These were written by hand, most of them by more than one builder.
+These were written by hand, most of them by more than one agent.
 
 - **The animal in parts.** The body without legs and feelers, each limb with its middle line, the line
   of symmetry and the seam of the wing cases. Five studies made their own.
