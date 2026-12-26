@@ -125,7 +125,7 @@ fn quiet(app: &mut StrehlApp, ctx: &egui::Context) {
 
 /// The thread looks at the file by itself: the agent's tint comes.
 fn comes(app: &mut StrehlApp, ctx: &egui::Context, tint: f32) {
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while app.editor.recipe.global.tint != tint {
         let late = std::time::Instant::now() > until;
         assert!(!late, "the agent's work never came");

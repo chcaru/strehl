@@ -100,6 +100,9 @@ mod sony_focus_cmd;
 mod sony_focus_report;
 mod stack;
 pub mod switches;
+#[cfg(test)]
+#[path = "test-alone.rs"]
+mod test_alone;
 #[path = "ui-progress.rs"]
 mod ui_progress;
 

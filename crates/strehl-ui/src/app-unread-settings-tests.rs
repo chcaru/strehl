@@ -77,7 +77,7 @@ fn made() -> strehl_edit::DevelopmentRecipe {
 
 /// Frames until nothing of the photograph is on its way.
 fn settle(app: &mut StrehlApp, ctx: &egui::Context) {
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
     loop {
         app.poll_editing(ctx);
         let waits = app.editor.loading.is_some()

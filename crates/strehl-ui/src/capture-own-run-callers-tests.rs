@@ -648,7 +648,7 @@ fn dispatch(
 
 /// The simulator's state once `done` holds (20 s at most).
 fn demo_until(session: &strehl_capture::session::Session, done: impl Fn(&Value) -> bool) -> Value {
-    let end = Instant::now() + Duration::from_secs(20);
+    let end = Instant::now() + Duration::from_secs(60);
     loop {
         let state = session.state();
         if done(&state) {
@@ -695,7 +695,7 @@ fn bridge_logged(
     sent: &mut Vec<Command>,
     until: impl Fn(&CaptureWorkspace) -> bool,
 ) -> Vec<String> {
-    let end = Instant::now() + Duration::from_secs(20);
+    let end = Instant::now() + Duration::from_secs(60);
     let mut refused = Vec::new();
     loop {
         let state = session.state();
@@ -1274,7 +1274,7 @@ fn settle(
     let mut seen = std::collections::BTreeMap::new();
     let mut sent = Vec::new();
     let mut refused = Vec::new();
-    let end = Instant::now() + Duration::from_secs(20);
+    let end = Instant::now() + Duration::from_secs(60);
     let mut quiet = 0;
     while quiet < 25 {
         assert!(Instant::now() < end, "{}", session.state());

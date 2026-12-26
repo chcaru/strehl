@@ -1,0 +1,37 @@
+answers = "How the picture was made: its versions as panes of glass, one behind the other, each with what it changed."
+also = ["layers", "steps", "edit history", "compare edits", "what changed", "process", "versions"]
+kind = "study"
+station = "picture"
+unsure = "It shows where a step changed something, and not why."
+licence = "MIT OR Apache-2.0"
+shows = "A row of panes, the first version at the back. Each later pane holds only the places that this step changed."
+leaves_as = "a still"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/compose.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "0.9 GB"
+
+[needs]
+files = ["versions"]
+helps = ["outline"]
+dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.9
+run = "f2c0f40697d47054"
+text = "20625b36f9b89cd853c9d1757953b643"
+
+[[ran]]
+subject = "green scarab"
+result = "tried"
+why = "only three versions of it were kept, and the last step changed nothing that can be seen"
+memory = 0.7
+run = "fbefba485d5ac2e3"
+text = "20625b36f9b89cd853c9d1757953b643"

@@ -3409,6 +3409,12 @@ pub(crate) fn take_member_buffer() -> Option<Vec<u16>> {
     member_buffers().lock().unwrap().pop()
 }
 
+/// Every buffer the pool holds: a fold that has decoded its last group lets
+/// them go. A later group makes new ones.
+pub(crate) fn take_spare_members() -> Vec<Vec<u16>> {
+    std::mem::take(&mut *member_buffers().lock().unwrap())
+}
+
 /// Return a group's member buffers to the pool once nothing reads them.
 pub(crate) fn recycle_members(members: [strehl_raw::Frame; 3]) {
     let mut pool = member_buffers().lock().unwrap();
@@ -6009,11 +6015,13 @@ mod tests {
     /// `STREHL_SMOOTH` an hour before this test was written, which is exactly
     /// how an unkeyed input gets in.
     ///
-    /// Serialised with the other env-mutating test in this module by running
-    /// both under one `#[test]`, since Rust runs tests in threads that share
-    /// one environment.
+    /// In a process of its own: these are the environment of every test
+    /// beside it, and a solve there would take them.
     #[test]
     fn the_solve_environment_keys_the_cache() {
+        if !crate::test_alone::alone("align_cmd::tests::the_solve_environment_keys_the_cache") {
+            return;
+        }
         let spans = DEFAULT_SPANS.to_vec();
         for var in SOLVE_ENV {
             // SAFETY: single-threaded within this test; see the doc comment.

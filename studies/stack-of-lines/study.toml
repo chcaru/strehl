@@ -1,0 +1,43 @@
+answers = "The whole stack as lines: each line is one position of the focus, filled with the photograph."
+also = ["contour lines", "contour map", "height lines", "plotter", "engraving", "relief", "topography", "lines"]
+kind = "study"
+station = "picture"
+unsure = "Legs may fall into bars, and walls under leg joints are false: the smoothing bridges a step in depth."
+licence = "MIT OR Apache-2.0"
+shows = "From near, over a hundred bright hairlines that follow the body; from far, the photograph. The same lines stood up at their height."
+leaves_as = "stills, and an SVG for a plotter or an engraver"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/invent-outputs.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "1.11 GB"
+
+[needs]
+files = ["master", "depth"]
+helps = ["outline"]
+dark_ground = true
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 1.05
+run = "e3f2a838f778f1a1"
+text = "2fca80aadd0f91e7c23be01dad6da0cf"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 1.11
+run = "669c745217961f5d"
+text = "2fca80aadd0f91e7c23be01dad6da0cf"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 1.1
+run = "2388aea137173d14"
+text = "2fca80aadd0f91e7c23be01dad6da0cf"
