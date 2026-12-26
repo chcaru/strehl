@@ -316,7 +316,7 @@ def run_marks(owed):
 def marks_of(p):
     """The same of any picture: one that was made here, or a file whose record says it. And what was handed in as its light."""
     if not as_it_is(p):
-        return list(dict.fromkeys(_marks(p.settings) + (_told_beside(p.path, 'handed') if isinstance(p, Kept) else p.code.marks if p.code else [])))
+        return list(dict.fromkeys(_marks(p.settings) + handed_in(p)))
     said = _said_beside(p)
     return list(dict.fromkeys(said.get('layers', []) + said.get('marks', []) + _told_beside(p.path, 'handed')))
 
@@ -326,6 +326,11 @@ def _said_beside(p):
     note = _record(p.path) if isinstance(p, Finished) else None
     said = tomllib.loads(note.read_text('utf-8')) if note and note.is_file() else {}
     return {k: said[k] for k in ('layers', 'marks', 'owed') if k in said} if said.get('layers') else {}
+
+
+def handed_in(p):
+    """What a picture says of a merge that was handed in as its light, as `finish(w, light=...)` was: by which rule, and what it owes."""
+    return list(p.code.marks) if p.code else _told_beside(p.path, 'handed') if isinstance(p, Finished) else []
 
 
 def _told_beside(picture, what):

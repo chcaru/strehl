@@ -250,6 +250,7 @@ def marks_of(what):
     """
     from .develop import Finished, Picture, as_it_is, run_marks
     from .develop import Kept as KeptPicture
+    from .develop import handed_in
     from .renders import Row as Render
     code = getattr(what, 'code', None) or isinstance(what, KeptPicture)
     if as_it_is(what):
@@ -261,6 +262,7 @@ def marks_of(what):
     if S is not what:
         settings = what.settings
         words += ['not declared'] if code else []
+        words += handed_in(what)
     else:
         file = pathlib.Path(_edits(S))
         settings = json.loads(file.read_text('utf-8')) if file.is_file() else {}
@@ -301,7 +303,7 @@ def _marks_beside(file):
         return Said(['NOT CLEARED'], unknown=['what was done to its light: the record beside it is of other pixels'])
     marks = [m for q in [said, *said.get('switch', [])] for m in q.get('marks', []) if m == m.upper()]
     owed = said.get('owed', [])
-    return Said(said.get('layers', []) + (marks or run_marks(owed)), owed=owed,
+    return Said(said.get('layers', []) + said.get('handed', []) + (marks or run_marks(owed)), owed=owed,
                 not_in_hdr=said.get('layers_left_out', []) + said.get('layers_only_in_sdr', []))
 
 
@@ -358,7 +360,8 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
         read too, and what the render of that capture still owes, as NOT TIMED. Nobody knows of an array that a function
         took from around it where it came from, nor what it reached through a module or opened inside itself with stack():
         then neither 'mixed' nor NOT TIMED is said. Say it yourself: marks=['mixed'], and in why= what
-        marks_of(that capture).owed says.
+        marks_of(that capture).owed says. A place that finish(w, light=...) made of a merge of yours owes what that merge
+        owes: NOT TIMED, NOT CLEARED, and by which rule it was merged.
     A map drawn from both captures: they do not lie on one another as they come. Lay the other one whole, read
         develop(S).whole(), which has it on the grid of S, take it off again with undo, and draw the mask from the two.
     The black ground: a layer lights it in both places, and before the curve the ground key does not take it off again: a
@@ -475,7 +478,7 @@ def _anew(light):
         return light
     code = light.code and copy.copy(light.code)
     if code:
-        code.beneath, code.measured = None, {}
+        code.beneath, code.measured, code.marks = None, {}, list(code.marks)
     return Picture(light.S, light.asked, code)
 
 
@@ -575,9 +578,9 @@ def _reckoned(S, asked, without=()):
     elif callable(light):
         if asked['detail'] != 'mask' or asked['covers'] is not True:
             raise TypeError('detail= and covers= go with a picture. A function decides both itself')
-        light, mask, at, what, (own, passes) = overlay.of_function(
+        light, mask, at, what, (own, passes), owed = overlay.of_function(
             S, light, settings, after=after, inside=inside, margin=asked['margin'], handles=asked['handles'])
-        reads, owed = 'picture' if after else 'beneath', []
+        reads = 'picture' if after else 'beneath'
         own = [*own, *([] if asked['marks'] else ['not declared'])]
     else:
         raise TypeError(f'layer takes an array, a function or a picture of develop(...), not {type(light).__name__}')

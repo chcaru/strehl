@@ -191,7 +191,13 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
         what['made_by'] = f.made_by
     if kept:
         print(f'  a heal stays as it is: {kept} pixels under it are left out, for this light is of before the heals')
-    return light, mask, (x, y), what, read_by(S, f, code.handles)
+    return light, mask, (x, y), what, read_by(S, f, code.handles), _owing(code.marks)
+
+
+def _owing(handed):
+    """A merge that was handed in, as the debts of a layer: the marks of a render in front, in capitals, then what it is."""
+    owes = ('not timed', 'not cleared')
+    return [m.upper() for m in handed if m in owes] + [m for m in handed if m not in owes]
 
 
 def looked_at(mask, box, side=400):
@@ -266,7 +272,7 @@ def _of(picture):
 
 def of_picture(S, picture, settings, *, after, inside, detail, covers):
     """A picture of this photograph or of another pass, laid on what stands here."""
-    from .develop import Finished, Picture, as_it_is
+    from .develop import Finished, Picture, as_it_is, handed_in
     from .history import Refused
     its_own(S)
     if detail not in ('mask', 'finer', 'below'):
@@ -292,7 +298,7 @@ def of_picture(S, picture, settings, *, after, inside, detail, covers):
         if detail != 'mask' and (S.size[0] * S.size[1] <= LARGE or w * h > LARGE / 4):
             under.whole()
         stands = lambda r: under.crop(r).astype(np.float32) / 65535
-        marks = _of(picture)
+        marks = [m for m in _of(picture) if m not in handed_in(picture)]
         said = picture.said
     else:
         source, stands = Beneath(other, picture.settings), Beneath(S, settings)
@@ -300,6 +306,7 @@ def of_picture(S, picture, settings, *, after, inside, detail, covers):
         said = f'master {ph.label(other.master, other)}, without its own settings, which lie after this place'
     under_it = {} if as_it_is(picture) else picture.settings
     owed = [w for q in under_it.get('layers', []) if after or q['curve'] == 'before' for w in q.get('owed', [])]
+    owed += [w for w in _owing(handed_in(picture)) if after and w not in owed]
     size = (picture.wide, picture.high) if isinstance(picture, Finished) else other.size
     light, shown = np.empty((h, w, 3), np.float32), mask[y:y + h, x:x + w].copy()
     W, H = S.size

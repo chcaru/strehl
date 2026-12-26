@@ -1170,6 +1170,37 @@ class Reckoned(unittest.TestCase):
         done = _said(lambda: h.layer(S, f, again=n, handles={'k': [.5]}))[0]                   # the other as it was
         self.assertEqual(next(r for r in h.Kept.history(S) if r.n == done.lines[0]).all['what']['handles'], {'k': [.5], 'much': .9})
 
+    def test_a_merge_by_a_rule_stays_a_debt_through_a_layer_and_a_kept_name(self):
+        """What finish(w, light=fold(w, rule=...)) says of itself, as step S3 has it: a layer of it owes that, and every file says it."""
+        S, where = self.S, {'inside': (150, 400, 60, 60), 'marks': ['toned']}
+        rule = ['a merge by a rule, bounds c0ffee', 'not timed', 'not cleared']
+        owes = ['NOT TIMED', 'NOT CLEARED', rule[0]]
+
+        def ruled(p):
+            return p.light * .8
+        ruled.marks = rule
+        by_way = lambda p: (p._code.marks.extend(m for m in rule if m not in p._code.marks), p.light * .8)[1]     # as Finish says it
+        for f in (ruled, by_way):
+            n = _said(lambda: h.layer(S, f, **where))[0].lines[0]
+            last = self.file()['layers'][-1]
+            self.assertEqual((last['marks'], last['owed'], self.file()['version']), (['toned'], owes, 3))
+            self.assertEqual(set(h.marks_of(S)), {'toned', 'NOT TIMED', 'NOT CLEARED'})
+            h.undo(S, step=n)
+        # Kept under a name, over a drawn layer: the next session, the offer and the file say both.
+        _said(lambda: h.layer(S, np.full((40, 40, 3), .1), at=(200, 600), marks=['drawn']))
+        _said(lambda: self.bench.develop(ruled, name='ruled'))
+        S = self.open('made with settings')
+        kept = self.bench.develop(S, version='ruled')
+        self.assertEqual(set(h.marks_of(kept)), {'drawn', 'not declared', *rule})
+        _said(lambda: self.bench.develop(kept, out=self.home / 'kept.png'))
+        row, _ = _said(lambda: self.bench.offer(S, ['plain', kept, self.home / 'kept.png'], 'Which one?'))
+        for file in (self.home / 'kept.png', *(f for f in row.files if 'ruled' in str(f) or 'kept' in str(f))):
+            self.assertEqual(set(h.marks_of(file)), {'drawn', *rule}, file)
+        self.assertEqual(len(row.files), 3)
+        _said(lambda: h.layer(S, kept, after='curve', **where))
+        last = self.file()['layers'][-1]
+        self.assertEqual((set(last['marks']), last['owed']), ({'toned', 'drawn', 'not declared'}, owes))
+
     def test_complex_numbers_are_no_light(self):
         for light, more in ((lambda p: p.light * 1j, {'inside': (150, 400, 60, 60)}), (np.ones((9, 9, 3)) * 1j, {})):
             with self.assertRaisesRegex(ValueError, 'complex numbers'):
