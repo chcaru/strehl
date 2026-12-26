@@ -863,6 +863,36 @@ settings file without a step meanwhile, and *This is the same photograph* was re
 whole suite of this round and passed 3 of 3 alone, and I took that for the load of the PC. It was this
 fault.
 
+### The suites on the final code of the fifth round (MEASURED)
+
+One build of the joint tree, with main ca7fd5cb0 in it. The card was shared with other lanes in every run
+but the one that says *alone*. No run is a timing.
+
+| Suite | Result |
+| --- | --- |
+| `strehl-edit`, all | 0 failed, 256 in the library; clippy of `strehl-edit` and `strehl-ui` clean |
+| `strehl-ui`, all | 2,235 passed, 1 failed, 67 ignored |
+| the six tests of a merge while a window is open, three times | 18 of 18 passed |
+| `test-history.py`, `test-history-file.py` | 55 and 8 passed |
+| `test-help.py Pages` | 23 passed |
+| `test-help.py Examples` | @EX@ |
+| `exercise.py` on a running desktop | through |
+| `desk.py off` against the build before part b | 13 commands: settings, files and exports byte for byte the same, and the snapshot's names |
+| the fourth review's `round-4-desk.py` | @R4@ |
+| smoothness and display suites, card **alone** | @SM@ |
+| on the build before the last two mends: `test-bench-finish.py`, `-compose.py`, `-p1.py` | 11 (1 skipped), 67 and 48 passed |
+| the same: `strehl-cli --lib`, filters `switches`, `recipe`, `develop` | 19, 26 and 19 passed |
+
+- **The one that failed** is `a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones` (5 tiles
+  developed where 4 were expected). This branch changes nothing in that file or its tests. Alone it
+  passed 10 of 10. Its cause is not known.
+- `test-help.py Binds` ran once, while a new build was put over the program that it was running: 5 of 19
+  ended in an error, and their text was lost. Four of them passed on a program that stays put. The fifth,
+  `test_the_second_line_is_what_happens`, was stopped after 13 minutes for the card's queue: **not
+  finished here**.
+- Two more desktop tests timed out once in an earlier whole run and passed 3 of 3 alone and in this one:
+  `finds_what_an_old_put_aside_does_later`, `r1_accept_all_after_use_leaves_nothing_half_held`. ARGUED: load.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
