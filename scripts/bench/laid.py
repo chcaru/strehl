@@ -30,11 +30,37 @@ def worded(stands):
 
 # ---- pictures on the page ---------------------------------------------------------------------------------
 
+def history_of(edits):
+    """The history's file beside a settings file: `history_path` in crates/strehl-edit/src/history.rs."""
+    edits = pathlib.Path(edits)
+    end = '.strehl-edits.json'
+    return edits.with_name(edits.name.removesuffix(end) + '.strehl-history.jsonl') if edits.name.endswith(end) else edits.with_suffix('.history')
+
+
+def now(S):
+    """The photograph as it stands, and how that is known. Where it has a history, what stands is what its steps come to: one that was
+    taken back is not in it. Without one, or without the program that reads it, it is the person's own settings."""
+    from . import history
+    from .develop import Picture, plain
+    edits = pathlib.Path(history._edits(S))
+    file = history_of(edits)
+    if not file.is_file():
+        return plain(S), 'the photograph as it stands now'
+    state = [(str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in (file, edits) if p.is_file()]
+    if getattr(S, '_laid_as', (None,))[0] != state:         # the history is asked again only when a line came to it
+        try:
+            S._laid_as = state, history.offered(S)[0], 'the photograph as it stands now, by its history'
+        except FileNotFoundError:
+            S._laid_as = state, None, ('the photograph by its settings file alone: it has a history too, and the program that reads it, '
+                                       'strehl-history, is not named here')
+    _, settings, said = S._laid_as
+    return Picture(S, settings, full=True) if settings else plain(S), said
+
+
 def key(S, of):
     """What the pixels of a pane depend on. A live photograph has another key after every change of its settings, master or frame."""
     if of['of'] == 'photograph':
-        from .develop import plain
-        return plain(S).key + ph.digest(S.state.get('frame'))
+        return now(S)[0].key + ph.digest(S.state.get('frame'))
     if of['of'] == 'kept':
         note = S.state.get('pictures', {}).get(of['name']) or S.entry.get(of['name'])
         return ph.digest('kept', of['name'], note, S.state.get('frame'))
@@ -45,18 +71,19 @@ class Source:
     """The pixels behind a pane, and how the master's x, y lie in them."""
 
     def __init__(self, page, of):
-        from .develop import Finished, named, plain
+        from .develop import Finished, named
         S = page.S
         self.frame, self.k, self.off = None, 1.0, (0.0, 0.0)
-        self.sure = True                            # that a pixel of it is `k` pixels of the master: a size bar needs no less
+        self.master = None                          # the SHA-256 of the master that it shows, `k` of its own pixels for one of that:
+                                                    # a record says so, or the pixels do. Without it no size bar gets a length
         self.what = 'the photograph'
         if of['of'] == 'array':
             self.a = np.load(page.folder / of['file'], mmap_mode='r')
             self.a = self.a if self.a.ndim == 3 else np.repeat(self.a[..., None], 3, 2)
             if of['known']:
                 self.k, self.off = 1 / of['step'], of['at']
-            self.said, self.sure, self.what = of['said'], of.get('sure', False), 'the array'
-            if of['known'] and not self.sure:
+            self.said, self.master, self.what = of['said'], of.get('master'), 'the array'
+            if of['known'] and not self.master:
                 self.said += ', taken for the whole picture because it has its shape'
         else:
             if of['of'] == 'file':
@@ -67,21 +94,32 @@ class Source:
                     raise ValueError(f'{path.name} is another picture than the one that was laid on the page. Lay it on anew: c.pane(...)')
                 p = Finished(path, S)
             else:
-                p = plain(S) if of['of'] == 'photograph' else named(S, of['name'])
+                p, said = now(S) if of['of'] == 'photograph' else (named(S, of['name']), '')
             if isinstance(p, Finished):
                 self.a, self.frame, self.k = p.array, p.frame, p.scale if p.frame else 1.0
                 note = ph.read(ph.home() / 'files' / (ph.fingerprint(p.path) + '.json'))
-                self.what = f'the file {p.path.name}'
-                self.sure = p.frame is not None and (of['of'] == 'kept' or bool(note) and note['stack'] == S.name)
+                self.what = f'the file {p.path.name}' if of['of'] == 'file' or of['name'] == 'theirs' else f'{of["name"]!r}'
+                if of['of'] == 'kept' and of['name'] in S.state.get('pictures', {}):
+                    note = S.state['pictures'][of['name']] | {'stack': S.name}          # the bench made it, and wrote down of what
+                if note and note['stack'] == S.name and p.frame and not note.get('code', True) \
+                        and self.a.shape[1] >= 100:         # a smaller one was rounded to whole pixels by more than half in 100
+                    self.master = note.get('light')
             else:
                 file, self.frame = p.finished()
                 self.a = ph.opened(file)
-            self.said = 'the photograph as it stands now' if of['of'] == 'photograph' else \
+                self.master = ph.fingerprint(p.S.master) if not p.code else None
+                self.what = 'the photograph' if of['of'] == 'photograph' else f'{of["name"]!r}'
+            self.said = said if of['of'] == 'photograph' else \
                 f'{of["name"]!r}, which stays as it was kept' if of['of'] == 'kept' else f'the file {p.path.name}' + (
-                    '' if self.sure else ', taken for the whole picture because it has its size' if p.frame else
+                    '' if self.master else ', taken for the whole picture because it has its size' if p.frame else
                     ", and nobody knows its frame: its places are its own x, y, and not the master's")
         self.high, self.wide = self.a.shape[:2]
         self._cut = None
+
+    @property
+    def sure(self):
+        """Whether it is known to show a master, and at which step."""
+        return self.master is not None
 
     @property
     def cut(self):
@@ -218,9 +256,11 @@ def begins(page, p, beside, place):
     return Begin(p['text'], x, y + .24 * em, align, size, face)
 
 
-def strange(source):
-    """Why no scale of the photograph holds for a picture."""
-    return f'no record says how {source.what} lies in the photograph, so its scale is not the scale of these pixels'
+def strange(source, S):
+    """Why no scale holds for the pixels of a picture."""
+    if source.sure:
+        return scale.why(S, source.master)
+    return f'no record says of which master {source.what} shows the pixels, and how many, so no scale holds for it'
 
 
 def under(q):
@@ -263,9 +303,9 @@ class Drawer:
             self.out.append(mk.Words(at, row, line, wide, size, face, self.rgb(colour), strength, turn, self.name, key))
             box = [min(box[0], at[0]), box[1], max(box[2], at[0] + wide), y + dy]
             if i == len(rows) - 1 and source == 'seen':
-                a, b, r = wide + .2 * em, -.52 * em, .1 * em
+                a, b, r = wide + .22 * em, -.52 * em, .12 * em
                 self.ring(at[0] + a * math.cos(t) - b * math.sin(t), at[1] + a * math.sin(t) + b * math.cos(t), r, colour, key)
-                box[2] += .3 * em
+                box[2] += .34 * em
         if source == 'open':
             g = .35 * em
             x0, y0, x1, y1 = box[0] - g, box[1] - g, box[2] + g, box[3] + .2 * em + g
@@ -274,8 +314,8 @@ class Drawer:
         return box
 
     def ring(self, x, y, r, colour, key=''):
-        a = np.linspace(0, 2 * np.pi, 24, endpoint=False)
-        self.line(np.stack([x + r * np.cos(a), y + r * np.sin(a)], 1), .07, colour, closed=True, key=key)
+        a = np.linspace(0, 2 * np.pi, 24, endpoint=False)              # as heavy as a letter's stroke, so that a small screen shows it
+        self.line(np.stack([x + r * np.cos(a), y + r * np.sin(a)], 1), .28 * r, colour, closed=True, key=key)
 
     def window(self, q):
         """How many dots a picture has, and which of them lie on the page: y0, y1, x0, x1. None where none does. Nothing is ever made of
@@ -434,6 +474,9 @@ class Drawer:
         drop = abs(end[1] - level)
         bend = end[0] + (1 if side else -1) * min(drop, run)            # level, then down at 45 degrees to its end
         points = [(begin, level)] + ([(bend, level)] if drop > .02 and abs(bend - begin) > .05 else []) + [tuple(end)]
+        if box[0] <= end[0] <= box[2]:              # right above or below its words: straight to them, and never through them
+            up = end[1] < box[1]
+            points = [(end[0], box[1] - .5 * AIR if up else box[3] + (.05 if source == 'open' else .25) * em + .5 * AIR), tuple(end)]
         shade = 'amber' if source == 'open' else 'ink'
         r, strong = .35, p.get('strength', 1)
         ground = mk.colour([v for v in mk.rgb(self.page._setting('colour', 'black'))])     # an edge of the page's colour: it shows on
@@ -457,11 +500,11 @@ class Drawer:
             self.told.append(f'the pointer of {self.name!r} ends where the picture is black')
 
     def bar(self, p):
-        q, s = self.place, self.page.S.scale
-        if not q.source.sure:                       # no scale of the master holds for it
-            s = None
+        q = self.place
+        s = scale.of(self.page.S, q.source.master) if q.source.sure else None
+        if not s:
             if p.get('length'):
-                self.told.append(f'{self.name!r} was asked for {p["length"]:g} mm, and counts pixels: {strange(q.source)}')
+                self.told.append(f'{self.name!r} was asked for {p["length"]:g} mm, and counts pixels: {strange(q.source, self.page.S)}')
         x, y, *_ = p.get('box') or under(q)
         a_pixel, colour = q.a_pixel, p.get('colour', 'ink')
         if s:
@@ -496,7 +539,7 @@ class Drawer:
         y += .72 * em
         for ring, text in rows:
             if ring:
-                self.ring(x + .15 * em, y - .3 * em, .1 * em, colour, 'ring')
+                self.ring(x + .17 * em, y - .3 * em, .12 * em, colour, 'ring')
             text = '\n'.join(faces.folded(text, size, f, more[0] - (.5 * em if ring else 0) if more else None))
             self.type(text, x + (.5 * em if ring else 0), y, size, 'narrow', colour, key='sources')
             y += (text.count('\n') + 1) * LINE * em

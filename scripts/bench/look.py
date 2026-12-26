@@ -427,6 +427,8 @@ class Array(Side):
 def _side(what, opts, quick):
     if isinstance(what, ph.Stack):
         return Shown(develop(what))
+    if getattr(what, '_called', '') == 'composition':
+        return Array(what.picture(100), what.S, name=what.name, words='a page, at 100 dots an inch')
     if isinstance(what, (Picture, Finished)):
         return Quick(what) if quick and isinstance(what, Picture) and what.code else Shown(what)
     if isinstance(what, (str, pathlib.Path)):

@@ -97,6 +97,10 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         if settings is not None:
             raise TypeError('develop takes settings or version=, not both')
         picture = named(S, version)
+    elif getattr(S, '_called', '') == 'composition':
+        if not out or any(v is not None and v is not False for v in (settings, name, like, size, quality, frame, after, inside)) or hdr:
+            raise TypeError('a page is written by develop(c, out=), as c.write(out) does it, which also takes dpi= and outlines=')
+        return S.write(out)
     elif isinstance(S, (Picture, Finished)):
         picture = S
     elif isinstance(S, ph.Stack):
@@ -546,6 +550,7 @@ class Picture:
         ph.write(ph.home() / 'files' / (ph.fingerprint(out) + '.json'), {
             'stack': self.S.name, 'frame': frame.note(), 'size': [round(w * k), round(h * k)], 'made_by': self.said,
             'true': k == 1 and not hdr and out.suffix.lower() in ('.tif', '.tiff', '.png') and self.judged_true(),
+            'light': ph.fingerprint(self.S.master), 'code': bool(self.code),        # of which master, for a scale is said of one
             'picture': self.name, 'key': self.key, 'author': self.S.author, 'when': time.strftime('%Y-%m-%d %H:%M')})
         self.file = out
         print('\n    '.join([f'{out}: {round(w * k)} x {round(h * k)}, {self.said}', *lost]))
@@ -565,7 +570,7 @@ class Picture:
             raise ValueError(f'the name {name!r} is taken: it always means '
                              + ("Strehl's own with this person's settings" if name == 'plain' else "its person's picture"))
         note = {'key': self.key, 'settings': self.settings, 'master': str(self.S.master), 'said': self.said, 'asked': self.asked,
-                'author': self.S.author, 'code': bool(self.code), 'when': time.time()}
+                'author': self.S.author, 'code': bool(self.code), 'when': time.time(), 'light': ph.fingerprint(self.S.master)}
         if self.code:
             self.whole()                            # another process cannot run this code again
         self.S.remember(pictures=self.S.state.get('pictures', {}) | {name: note})

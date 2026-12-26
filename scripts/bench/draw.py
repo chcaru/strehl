@@ -102,6 +102,9 @@ def _stroke(p, wide, dash, size):
     tiles, r = {}, max(wide, 1) / 2 + .5
     for q in pieces:
         for a, b in zip(q[:-1], q[1:]):
+            a, b = _near(a, b, size)
+            if a is None:
+                continue
             n = max(1, math.ceil(np.hypot(*(b - a)) / TILE))
             for i in range(n):
                 u, v = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
@@ -117,6 +120,22 @@ def _stroke(p, wide, dash, size):
                         old = tiles.get((tx, ty))
                         tiles[tx, ty] = cover if old is None else np.maximum(old, cover)
     return [(tx * TILE, ty * TILE, c) for (tx, ty), c in tiles.items()]
+
+
+def _near(a, b, size, far=4096):
+    """The part of a line that comes near the page, or None, None. One that stays near it is left as it is, to the last bit."""
+    lo, hi = np.array([-far, -far]), np.array(size) + far
+    if (a >= lo).all() and (b >= lo).all() and (a <= hi).all() and (b <= hi).all():
+        return a, b
+    t0, t1, d = 0.0, 1.0, b - a
+    for k in (0, 1):
+        if d[k] == 0:
+            if not lo[k] <= a[k] <= hi[k]:
+                return None, None
+            continue
+        u, v = sorted(((lo[k] - a[k]) / d[k], (hi[k] - a[k]) / d[k]))
+        t0, t1 = max(t0, u), min(t1, v)
+    return (a + t0 * d, a + t1 * d) if t0 < t1 else (None, None)
 
 
 def dashes(p, dash):
