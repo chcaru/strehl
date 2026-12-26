@@ -54,6 +54,7 @@ print('   undo without an import:', 'undo' in globals(), '| S.history():', hasat
 print('\n1. The same on a photograph with its settings beside it, as a desktop leaves them')
 mine = OUT / 'mine'
 mine.mkdir()
+(mine / 'strehl-keeps.json').write_text('{"format": 1, "settings_number": 2}', 'utf-8')     # since the fourth round
 shutil.copy(S.master, mine / 'master.tiff')
 sliders = {k: 0.0 for k in bh.SLIDERS}
 (mine / 'master.strehl-edits.json').write_text(json.dumps({'version': 1, 'global': sliders, 'regions': [], 'hdr': {

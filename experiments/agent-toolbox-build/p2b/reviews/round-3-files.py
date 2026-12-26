@@ -51,10 +51,12 @@ def signed(line):
     return f'{body},"check":"{hashlib.sha256(body.encode()).hexdigest()[:16]}"}}'
 
 
-def fresh():
+def fresh(word=True):
     for p in OUT.glob('*'):
         shutil.rmtree(p) if p.is_dir() else p.unlink()
     EDITS.write_text(json.dumps(PLAIN), 'utf-8')
+    if word:                                                # what a desktop that keeps number 2 leaves (since the fourth round)
+        (OUT / 'strehl-keeps.json').write_text('{"format": 1, "settings_number": 2}', 'utf-8')
     y, x = np.mgrid[:H, :W]
     tifffile.imwrite(OUT / 'made.tiff', np.stack([x * 90, y * 90, x * 0 + 9000], -1).astype('u2'), photometric='rgb')
 
@@ -197,6 +199,38 @@ got = ask('begin')
 print('    with a history, the layer\'s marks changed in the settings:', [x['marks'] for x in got['settings']['layers']], got['settings']['global']['exposure'], got.get('found'), got.get('noticed'))
 ok('    the history\'s own marks stand', got['settings']['layers'][0]['marks'] == ['drawn'])
 
+print('4b. more words and forms, by hand (round 4)')
+
+
+def words(*marks, **more):
+    def change(line):
+        line['marks'] = list(marks)
+        line['changes'][0]['now'] |= {'marks': list(marks)} | more
+    return change
+
+
+for name, change in (('no word at all', words()), ('a word with a space', words('drawn ')), ('in capitals', words('DRAWN')),
+                     ('two words, one of them captured', words('drawn', 'captured')), ('strength 7', words('drawn', strength=7.0)),
+                     ('strength -1', words('drawn', strength=-1.0)), ('called captured', words('drawn', name='captured light'))):
+    n, layers, got = forged(change)
+    laid = str(n) in [x['id'] for x in layers]
+    print(f'    {name}: laid {laid}, noticed {got.get("noticed")}, {str(got.get("read_only"))[:100]}')
+    ok(f'    {name}: not laid, or laid with known words alone', not laid or name == 'called captured', layers[-1:])
+fresh()
+file = pixels()
+sha = hashlib.sha256(file.read_bytes()).hexdigest()
+KEPT.mkdir()
+shutil.copy(file, KEPT / sha)
+one = {'sha256': sha, 'curve': 'before', 'strength': 1.0}
+EDITS.write_text(json.dumps(PLAIN | {'version': 2, 'layers': [
+    one | {'id': '1', 'marks': ['drawn']}, one | {'id': '2', 'marks': ['nice']}, one | {'id': '3', 'marks': ['toned'], 'sha256': 'ab' * 32}]}), 'utf-8')
+first, second = ask('begin'), ask('begin')
+layers, got = stands()
+print('    three in one file, one good: first', str(first.get('refused'))[:200], '| layers', [x['marks'] for x in layers], '| noticed', got.get('noticed'))
+ok('    the good one stands and both others are named', [x['marks'] for x in layers] == [['drawn']]
+   and all(w in str(got.get('noticed')) for w in ('nice', 'step 3')))
+print('    the settings file has now', [x['marks'] for x in json.loads(EDITS.read_text('utf-8')).get('layers', [])])
+
 print('5. from another photograph')
 fresh()
 lay()
@@ -212,7 +246,9 @@ print('    its whole history copied beside this one:', got.get('refused') or got
 ok('    another photograph\'s history lays nothing', bool(got.get('refused') or got.get('read_only')))
 
 print('6. the guard')
-fresh()
+got = (fresh(), lay())[1]
+ok('the settings have number 2 in the same step', json.loads(EDITS.read_text('utf-8'))['version'] == 2)
+fresh(word=False)
 got = lay()
 print('    settings number in the file after a layer that no window saw:', json.loads(EDITS.read_text('utf-8'))['version'])
 ok('the call asks whether the installed desktop has the stop', 'installed' in str(got.get('refused')), got.get('refused') or 'it was laid')
