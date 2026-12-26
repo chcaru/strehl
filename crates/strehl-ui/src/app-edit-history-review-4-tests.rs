@@ -43,6 +43,7 @@ fn source(app: &StrehlApp) -> String {
 }
 
 fn lay(photo: &Photo, curve: LayerPlace) -> u64 {
+    strehl_edit::allow_layers(photo.settings.parent().unwrap(), true).unwrap();
     let on_disk = history::read_settings(&photo.settings).unwrap().unwrap();
     let mut history = History::begin(&photo.settings, &on_disk).unwrap();
     let file = photo.dir.path().join("layer");
@@ -493,7 +494,7 @@ fn a_start_leaves_no_word_and_a_click_only_in_this_library() {
     strehl_edit::refuse_unless_kept(&photo.settings, None, 2).unwrap_err();
 }
 
-/// O3: an older Strehl opened the library all the same, and wrote number 1 over a layer. The next look says so by the layer's
+/// O3: an older Strehl opened the library all the same, and wrote number 1 over a layer. The next opening says so by the layer's
 /// name, the layer stays on, and the library's word is taken back.
 #[test]
 fn a_layer_that_an_older_strehl_lost_is_noticed_and_the_word_goes() {
@@ -516,13 +517,15 @@ fn a_layer_that_an_older_strehl_lost_is_noticed_and_the_word_goes() {
         serde_json::json!([])
     );
     std::fs::write(&photo.settings, &before).unwrap();
-    let noticed = |a: &StrehlApp| a.editor.history.snapshot()["noticed"].to_string();
-    assert!(
-        frames(&mut app, &ctx, Duration::from_secs(9), |a| noticed(a)
-            .contains("without the layer of step")),
-        "{}",
-        noticed(&app)
-    );
+    // The open window shows the layer, so its export has it: nothing is in the way.
+    app.editor.refuse_without_marks().unwrap();
+    drop(app);
+    // The next opening sees what happened.
+    let mut app = photo.open_with_history(&ctx);
+    app.editor.history.library = photo.settings.parent().map(Into::into);
+    app.editor.look_whether_layers_are_allowed();
+    let noticed = app.editor.history.snapshot()["noticed"].to_string();
+    assert!(noticed.contains("without the layer of"), "{noticed}");
     assert_eq!(app.editor.recipe.layers.len(), 1);
     let why = strehl_edit::refuse_unless_kept(&photo.settings, None, 2)
         .unwrap_err()

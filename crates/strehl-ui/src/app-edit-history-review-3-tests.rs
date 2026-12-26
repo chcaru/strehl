@@ -60,6 +60,7 @@ fn layer_of(photo: &Photo, curve: LayerPlace, light: f32, side: u32) -> NewLayer
 }
 
 fn lay(photo: &Photo, curve: LayerPlace) -> u64 {
+    strehl_edit::allow_layers(photo.settings.parent().unwrap(), true).unwrap();
     let on_disk = history::read_settings(&photo.settings).unwrap().unwrap();
     let mut history = History::begin(&photo.settings, &on_disk).unwrap();
     let new = layer_of(photo, curve, 0.8, 24);

@@ -25,6 +25,7 @@ fn plain(level: f32) -> LinearImage {
 fn photo() -> Laid {
     let photo = Photo::new();
     crate::save_linear_tiff(&photo.dir.path().join("made.tiff"), &plain(0.1)).unwrap();
+    crate::allow_layers(photo.dir.path(), true).unwrap();
     // As a desktop saves it: a layer goes into this file.
     let saved = serde_json::to_vec_pretty(&worked_on()).unwrap();
     std::fs::write(photo.edits(), saved).unwrap();
@@ -339,6 +340,38 @@ fn settings_that_lost_a_layer_do_not_take_it_out() {
         7.0,
         "its other work counts"
     );
+}
+
+/// The library's word is taken back then. No agent lays one there after that, nor brings
+/// one back; the person may, and may allow it again.
+#[test]
+fn a_library_that_lost_a_layer_takes_no_more_from_an_agent() {
+    let Laid { photo, mut history } = laid();
+    let may = |e: anyhow::Result<Done>| e.map(|_| ()).map_err(|e| e.to_string());
+    let take = |n: u64| Take {
+        number: Some(n),
+        ..Take::default()
+    };
+    let off = history.undo(&agent(), &take(1)).unwrap().lines[0];
+    let on = history.undo(&agent(), &take(off)).unwrap().lines[0];
+    let mut old = history.settings(0).unwrap();
+    old.layers.clear();
+    history.found(&old.numbered()).unwrap();
+    assert!(
+        history.noticed().join(" ").contains("without the layer of"),
+        "{:?}",
+        history.noticed()
+    );
+    // It may be taken off, and then it stays off for an agent.
+    let off = history.undo(&agent(), &take(on)).unwrap().lines[0];
+    let why = may(history.undo(&agent(), &take(off))).unwrap_err();
+    assert!(why.contains("without its layer"), "{why}");
+    let why = may(history.redo(&agent(), 0)).unwrap_err();
+    assert!(why.contains("Allow layers"), "{why}");
+    assert_eq!(history.settings(0).unwrap().layers.len(), 0);
+    crate::allow_layers(photo.dir.path(), true).unwrap();
+    may(history.redo(&agent(), 0)).unwrap();
+    assert_eq!(history.settings(0).unwrap().layers.len(), 1);
 }
 
 /// What an agent may offer is without a drawn layer, once the person says so.

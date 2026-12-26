@@ -138,6 +138,7 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
          where the desktop is started. Nothing was changed"
     );
     let mut owed = Vec::new();
+    let mut asked_the_library = None;
     if ask.call == "layer" {
         owed = owed_by_passes(&ask.passes)?;
         let more = ask.owed.iter().filter(|w| !owed.contains(w));
@@ -148,7 +149,10 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
             false => crate::SETTINGS_WITH_DEBTS,
         };
         let store = std::env::var_os("BENCH_STORE").map(PathBuf::from);
-        crate::refuse_unless_kept(&ask.edits, store.as_deref(), needs)?;
+        let ask_of = ask.edits.clone();
+        let may = move || crate::refuse_unless_kept(&ask_of, store.as_deref(), needs);
+        may()?;
+        asked_the_library = Some(may);
     }
     ensure!(
         both(ask.seen, &ask.seen_check)
@@ -179,6 +183,10 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         }
         _ => None,
     };
+    // That look may have found that this library loses layers.
+    if let Some(may) = asked_the_library {
+        may()?;
+    }
     let say = Say {
         name: ask.name.clone(),
         why: ask.why.clone(),

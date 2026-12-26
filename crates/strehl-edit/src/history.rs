@@ -1348,6 +1348,12 @@ impl History {
             )
         })?;
         if by.is_agent() {
+            // A layer that comes back is one more in this library.
+            let comes = |l: &crate::Layer| was.layers.iter().all(|w| w.id != l.id);
+            if take.on == 0 && now.layers.iter().any(comes) {
+                let store = std::env::var_os("BENCH_STORE").map(PathBuf::from);
+                crate::refuse_unless_kept(&self.edits, store.as_deref(), now.version)?;
+            }
             let silenced: Vec<u64> = waits
                 .iter()
                 .copied()

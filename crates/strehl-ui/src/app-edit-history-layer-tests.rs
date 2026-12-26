@@ -26,6 +26,7 @@ fn of_a_file(photo: &Photo, curve: LayerPlace) -> NewLayer {
 
 /// The bench's hand lays it.
 fn lay(photo: &Photo, curve: LayerPlace) -> u64 {
+    strehl_edit::allow_layers(photo.settings.parent().unwrap(), true).unwrap();
     let on_disk = history::read_settings(&photo.settings).unwrap().unwrap();
     let mut history = History::begin(&photo.settings, &on_disk).unwrap();
     let say = Say {

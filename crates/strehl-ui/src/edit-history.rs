@@ -1323,7 +1323,7 @@ impl EditorState {
             .then_some(library)
     }
 
-    fn look_whether_layers_are_allowed(&mut self) {
+    pub(crate) fn look_whether_layers_are_allowed(&mut self) {
         let edits = self.path.as_ref().map(|photograph| recipe_path(photograph));
         let known = edits.filter(|_| self.history.on && self.library_of_the_photograph().is_some());
         self.history.layers_allowed = known.map(|edits| {
@@ -1347,15 +1347,14 @@ impl EditorState {
         Ok(())
     }
 
-    /// Another program has laid a layer, or taken one off, that this window does not
-    /// show yet, or cannot show: an export from here would not have what the settings
-    /// file says. In words that end a sentence.
+    /// Another program has laid a layer that this window does not show yet, or cannot
+    /// show: an export from here would not have what the settings file says. In words
+    /// that end a sentence. One that is shown and not in the file is in the export.
     pub(crate) fn lacks_a_layer_on_disk(&self) -> Option<String> {
         let file = recipe_path(self.path.as_ref()?);
         let bytes = std::fs::read(&file).ok()?;
         // Cheap for the many without a layer: no such name is in them.
-        let named = bytes.windows(8).any(|w| w == b"\"layers\"");
-        if !named && self.recipe.layers.is_empty() {
+        if !bytes.windows(8).any(|w| w == b"\"layers\"") {
             return None;
         }
         {
@@ -1387,9 +1386,10 @@ impl EditorState {
             .collect();
         let here = serde_json::to_value(&self.recipe.layers).ok()?;
         let here: Vec<_> = here.as_array().into_iter().flatten().map(of).collect();
-        (there != here).then(|| match self.history.on {
-            true => "another program has laid a layer on this photograph, or taken one off, and this \
-                     window does not show that yet. It looks once a second: ask again in a moment"
+        let lacks = there.iter().any(|layer| !here.contains(layer));
+        lacks.then(|| match self.history.on {
+            true => "another program has laid a layer on this photograph, and this window does not \
+                     show it yet. It looks once a second: ask again in a moment"
                 .to_owned(),
             false => format!(
                 "this photograph's settings file changed after Strehl read it: {}. An export from here \

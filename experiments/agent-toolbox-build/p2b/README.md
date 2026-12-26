@@ -761,10 +761,10 @@ asked, and it reads no word that is left for it, for it does not know the file. 
 four, written by any desktop that started once, said something true about the wrong thing. Only a
 person knows which copies are installed and used here. So a person says it, once for each library.
 
-**How an older Strehl that comes later finds out.** It does not. What can be had is this: the next look
-of this build sees that settings which held a layer do not name it any more, says so by the layer's
-name, keeps the layer on, and takes the library's word back with the reason. Then no further layer is
-laid there until the person allows it again. What was exported in between lacks the layer; nothing
+**How an older Strehl that comes later finds out.** It does not. What can be had is this: the next time
+this build opens the photograph, or the bench asks its history, it sees that settings which held a layer do not name it any more, says so by the layer's
+name, keeps the layer on, and takes the library's word back with the reason. Then no agent lays
+a further layer there, or brings one back by an undo or a redo, until the person allows it again. What was exported in between lacks the layer; nothing
 here can reach it, and the sentence says that.
 
 | Road that stood open | Now |
@@ -787,7 +787,7 @@ library of a window, once.
   which has not. So the file carries the marks, and file record, answer and window say *in the SDR
   picture of this file and not in its HDR one* (`layers_only_in_sdr`). A pure HDR file leaves it out, as
   before.
-- **O2.** Before every export the settings file is read once more. If its layers are not those that are
+- **O2.** Before every export the settings file is read once more. If it names a layer that is not
   shown, the export is refused with the reason: with the setting off, that this Strehl shows layers
   only with `STREHL_EDIT_HISTORY=on`; with it on, that the window looks once a second. An agent's
   export waits for that look by itself.
@@ -803,7 +803,7 @@ library of a window, once.
 | --- | --- | --- |
 | O1 | `r8`: SDR half with the layer, no mark | `r8_*`, `every_file_says_the_marks`, `a_file_for_both_screens_names_the_layer_that_only_its_sdr_picture_has` |
 | O2 | `r2`, `r2b`: exported without it, no word | `r2_*`, `r2b_*`, `an_export_is_free_again_once_the_layer_is_gone` |
-| O3 | `round-4-guard.py`: store above the library, `LAID` | the same probe refuses all ten; `library_keeps::tests`, `a_start_leaves_no_word_and_a_click_only_in_this_library`, `a_layer_that_an_older_strehl_lost_is_noticed_and_the_word_goes`, `test_the_library_is_asked_before_a_layer_is_laid` |
+| O3 | `round-4-guard.py`: store above the library, `LAID` | the same probe refuses all ten; `library_keeps::tests`, `a_start_leaves_no_word_and_a_click_only_in_this_library`, `a_layer_that_an_older_strehl_lost_is_noticed_and_the_word_goes`, `a_library_that_lost_a_layer_takes_no_more_from_an_agent`, `test_the_library_is_asked_before_a_layer_is_laid` |
 | O4 | `r9`: an agent's export allowed | `r9_*` |
 | O5 | `r10`: files stay; `deliver.py` went on | `r10_*`, `test_a_master_beside_settings_of_another_name_is_refused` |
 | `marks_of` | not there | `test_one_call_says_the_marks_of_a_photograph_a_picture_and_a_file` |
@@ -867,6 +867,8 @@ it all back. This window does not notice: it looks at the history file and not a
   the undo, and one more undo brings it back.
 - A layer that is refused as the first step of a photograph leaves its history begun, with no step in it.
 - `develop` of the bench does not know that a `master.tiff` is gone; the desktop does.
+- A window that is open does not look at the settings file: it learns that an older Strehl wrote over a
+  layer when it opens the photograph again. What it exports meanwhile has the layer, for it shows it.
 - The word for a library holds until somebody takes it back. Another window learns of a change when it
   opens the next photograph.
 - What a window does after `Allow layers` with a layer of a debt was tried on made photographs only.
