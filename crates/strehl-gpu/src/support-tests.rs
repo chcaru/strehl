@@ -1,0 +1,106 @@
+//! The admission maps' read-back, with another thread's poll holding the
+//! callback that reports it. Needs a Vulkan GPU with f64:
+//! `cargo test -p strehl-gpu --lib support_tests -- --ignored`.
+use super::*;
+use std::sync::mpsc::channel;
+use std::time::{Duration, Instant};
+use strehl_core::pyramid::{BandMerge, MergeConfig};
+
+const SIZE: (usize, usize) = (64, 48);
+
+/// A fold of one frame whose admission maps are on their way back.
+fn folded() -> GpuFold {
+    let cfg = MergeConfig {
+        bands: 3,
+        ..Default::default()
+    };
+    let mut merge = BandMerge::new(SIZE.0, SIZE.1, 4, cfg);
+    let mut gpu = GpuFold::new(&merge).expect("GPU fold");
+    let lattices: Vec<(usize, usize)> = gpu
+        .layout
+        .sizes
+        .iter()
+        .map(|s| (s.width.min(8), s.height.min(8)))
+        .collect();
+    gpu.enable_support(&lattices).expect("lattices fit");
+    let plane: Vec<f32> = (0..SIZE.0 * SIZE.1)
+        .map(|i| (300 + (i * 37) % 200) as f32)
+        .collect();
+    let planes = [plane.as_slice(); 4];
+    gpu.tag_support(7);
+    gpu.add_frame(&mut merge, &planes, &vec![90.0; plane.len()], None);
+    gpu
+}
+
+/// The order of events is made, not hoped for, as in `upload-tests.rs`: one
+/// poll of another thread takes a stranger's callback, which stays until it is
+/// let go, and then the maps'. While it stays the maps are there, and nobody has
+/// said so. Collecting them must wait for that word.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn admission_maps_wait_for_a_callback_that_another_thread_holds() {
+    // Other tests mark a device as lost for a moment.
+    let _serial = lost::tests::SERIAL
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    // First, for its polls run every callback of the device that is ready.
+    let expected = folded().collect_support(true).expect("maps");
+    let mut gpu = folded();
+    let device = gpu.device.clone();
+    let stranger = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("support-test"),
+        size: 4096,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let (entered, inside) = channel();
+    let (let_go, held) = channel::<()>();
+    stranger.slice(..).map_async(wgpu::MapMode::Read, move |_| {
+        entered.send(()).unwrap();
+        // Longer than the collection may take to give up in this test.
+        let _ = held.recv_timeout(Duration::from_secs(20));
+    });
+    std::thread::scope(|s| {
+        s.spawn(|| device.poll(wgpu::PollType::wait_indefinitely()));
+        inside
+            .recv_timeout(Duration::from_secs(20))
+            .expect("the stranger's callback runs");
+        for map in &gpu.support.as_ref().unwrap().pending {
+            let state = map.state.load(std::sync::atomic::Ordering::Acquire);
+            assert_eq!(state, group_check::PENDING, "a map's word was out before");
+        }
+        let start = Instant::now();
+        s.spawn(move || {
+            std::thread::sleep(Duration::from_millis(300));
+            let _ = let_go.send(());
+        });
+        assert_eq!(gpu.collect_support(true), Ok(expected));
+        assert!(
+            start.elapsed() >= Duration::from_millis(250),
+            "it did not wait"
+        );
+    });
+}
+
+/// A read-back that failed stays an error, at once.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn a_failed_read_back_is_still_an_error() {
+    let _serial = lost::tests::SERIAL
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let mut gpu = folded();
+    let device = gpu.device.clone();
+    lost::wait(&device, None, "support test").unwrap();
+    let pending = &gpu.support.as_ref().unwrap().pending;
+    group_check::settled(&device, &pending[0].state);
+    pending[0]
+        .state
+        .store(group_check::FAILED, std::sync::atomic::Ordering::Release);
+    let start = Instant::now();
+    assert_eq!(
+        gpu.collect_support(true),
+        Err("GPU admission maps: read-back failed".into())
+    );
+    assert!(start.elapsed() < Duration::from_secs(1));
+}
