@@ -1,0 +1,409 @@
+{
+ "scarab": {
+  "1": {
+   "best": [
+    "C"
+   ],
+   "worst": [
+    "A"
+   ],
+   "why": "A: right glint torn, dark ring at its right edge; B: squared glow and faint grid around it; C whole"
+  },
+  "2": {
+   "best": [
+    "A",
+    "B"
+   ],
+   "worst": [
+    "C"
+   ],
+   "why": "C: the orange patch right of the line is almost missing; A and B keep it"
+  },
+  "3": {
+   "best": [
+    "B"
+   ],
+   "worst": [
+    "A",
+    "C"
+   ],
+   "why": "A and C: small red-orange pixels under the yellow glint; B: cleaner yellow; slight"
+  },
+  "4": {
+   "best": [
+    "B"
+   ],
+   "worst": [
+    "A",
+    "C"
+   ],
+   "why": "A and C: purple and pale stray pixels on the glint's left edge; B has fewer"
+  },
+  "5": {
+   "best": [
+    "C"
+   ],
+   "worst": [
+    "B"
+   ],
+   "why": "B: red and pink stray pixels beside the white and yellow glints; A has a trace; C clean"
+  },
+  "6": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "C"
+   ],
+   "why": "C: green glint swollen to a square block; B partly so; A keeps the small cross shape"
+  },
+  "7": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "8": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "9": {
+   "best": [
+    "B"
+   ],
+   "worst": [
+    "A"
+   ],
+   "why": "B keeps the pale peak of the blue glint; A turns it plain cyan, C partly; slight"
+  },
+  "10": {
+   "best": [
+    "B",
+    "C"
+   ],
+   "worst": [
+    "A"
+   ],
+   "why": "A: lower green glint dimmed and split; B and C keep it bright and whole"
+  },
+  "11": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B"
+   ],
+   "why": "B: big yellow glint cut off square with a blocky glow and red specks; A smooth, C nearly"
+  },
+  "12": {
+   "best": [
+    "B",
+    "C"
+   ],
+   "worst": [
+    "A"
+   ],
+   "why": "A: large yellow glint has squared, stepped edges; B and C keep it round"
+  },
+  "13": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "14": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "15": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "16": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "17": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "18": {
+   "best": [
+    "A",
+    "C"
+   ],
+   "worst": [
+    "B"
+   ],
+   "why": "B: yellow veil with blocky edges around the small green glint at left; A and C clean"
+  }
+ },
+ "dragonfly": {
+  "1": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B"
+   ],
+   "why": "B: orange streaks and specks inside the pink glow; A smooth like the shot; slight"
+  },
+  "2": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "3": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "4": {
+   "best": [
+    "A",
+    "B"
+   ],
+   "worst": [
+    "C"
+   ],
+   "why": "C: the small glint's core turns yellow-orange; A and B keep it pale pink-white; slight"
+  },
+  "5": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "6": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B"
+   ],
+   "why": "B: yellow-green pixels in the bright bead at left, C fewer; A keeps it pale"
+  },
+  "7": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "8": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "9": {
+   "best": [
+    "B"
+   ],
+   "worst": [
+    "A",
+    "C"
+   ],
+   "why": "A and C: orange-yellow and green pixels inside the white glint; B even and pale"
+  },
+  "10": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B",
+    "C"
+   ],
+   "why": "B and C: white glint tinted green; A stays white like the shot; slight"
+  },
+  "11": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B"
+   ],
+   "why": "B: small glint turned cyan and duller; A keeps it bluish white; C between; slight"
+  },
+  "12": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "13": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "14": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "15": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "16": {
+   "best": [
+    "A",
+    "B"
+   ],
+   "worst": [
+    "C"
+   ],
+   "why": "C: slanted tan glint at lower right dimmed and thinner than in A and B"
+  },
+  "17": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "18": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  }
+ },
+ "beetle": {
+  "1": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B",
+    "C"
+   ],
+   "why": "B and C: blue glint and the small one below too cyan-green; A keeps their paler colour"
+  },
+  "2": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B",
+    "C"
+   ],
+   "why": "B and C: small glints greener than in the shot; A keeps them pale; slight"
+  },
+  "3": {
+   "best": [
+    "B"
+   ],
+   "worst": [
+    "A",
+    "C"
+   ],
+   "why": "A and C: green spot and streak too strongly green; B keeps the pale centres"
+  },
+  "4": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "5": {
+   "best": [
+    "C"
+   ],
+   "worst": [
+    "A",
+    "B"
+   ],
+   "why": "A and B: lower glint and beads too green; C keeps the pale centres"
+  },
+  "6": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B"
+   ],
+   "why": "B: middle glint turned plain green, C partly; A keeps its pale centre; slight"
+  },
+  "7": {
+   "best": [
+    "C"
+   ],
+   "worst": [
+    "A",
+    "B"
+   ],
+   "why": "A and B: middle glint on the line too green; C pale as in the shot; slight"
+  },
+  "8": {
+   "best": [
+    "B",
+    "C"
+   ],
+   "worst": [
+    "A"
+   ],
+   "why": "A: the green speck shrunk, dimmed and turned orange-brown; B and C keep it green and whole"
+  },
+  "9": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "10": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B",
+    "C"
+   ],
+   "why": "B and C: glint at the top left turned strong cyan; A keeps it pale; slight"
+  },
+  "11": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "12": {
+   "best": [
+    "B"
+   ],
+   "worst": [
+    "A",
+    "C"
+   ],
+   "why": "A and C: glint at the top edge more cyan; B keeps the white centre; slight"
+  },
+  "13": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "14": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "15": {
+   "best": [
+    "A"
+   ],
+   "worst": [
+    "B",
+    "C"
+   ],
+   "why": "B and C: bright glint at upper left more cyan; A keeps its pale centre; slight"
+  },
+  "16": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "17": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  },
+  "18": {
+   "best": [],
+   "worst": [],
+   "why": "alike"
+  }
+ }
+}

@@ -233,7 +233,7 @@ class Why:
         self._other = _differ(self.recipe, w.recipe)
         self._look = not a.same_build
         self._hull = a._hull
-        self._fill = w._told_of_the_fill() if w.refused != [] else []
+        self._fill = w._told_of_the_fill() if w.refused != [] or w.warnings else []
 
     def _sharp(self):
         """What is said of the sharp plane."""

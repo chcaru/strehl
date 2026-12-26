@@ -1,0 +1,50 @@
+scarab: 6336 x 9504 upright (given), 1 render. It begins with 'unset-gs', the newest, 2 days old.
+  Settings: its person's own.
+5106,5542   491 px, sharp plane 135, off it: today 45, guard 45, rule 10, rule guard 10, found by 10 | lighter than it: today +9, found by -6 | nearer 
+3716,5372   412 px, sharp plane 147, off it: today 59, guard 59, rule 15, rule guard 15, found by 15 | lighter than it: today +37, found by -6 | nearer 
+3850,5648   346 px, sharp plane 144, off it: today 64, guard 64, rule 9, rule guard 10, found by 9 | lighter than it: today +50, found by -7 | nearer shot says nearer
+3878,4568   308 px, sharp plane 145, off it: today 68, guard 68, rule 12, rule guard 12, found by 12 | lighter than it: today -57, found by +5 | nearer shot says nearer
+4388,4902   270 px, sharp plane 131, off it: today 79, guard 79, rule 10, rule guard 10, found by 10 | lighter than it: today -68, found by +1 | nearer shot says nearer
+5098,5122   263 px, sharp plane 129, off it: today 48, guard 48, rule 13, rule guard 13, found by 13 | lighter than it: today +20, found by -9 | nearer shot says nearer
+3852,4252   217 px, sharp plane 144, off it: today 46, guard 46, rule 15, rule guard 16, found by 15 | lighter than it: today +23, found by -1 | nearer 
+3838,5630   209 px, sharp plane 144, off it: today 55, guard 55, rule 10, rule guard 11, found by 10 | lighter than it: today +41, found by -4 | nearer shot says nearer
+3704,5416   189 px, sharp plane 146, off it: today 55, guard 55, rule 5, rule guard 5, found by 5 | lighter than it: today +28, found by -3 | nearer 
+5124,5718   182 px, sharp plane 135, off it: today 68, guard 68, rule 8, rule guard 8, found by 8 | lighter than it: today -44, found by -5 | nearer shot says nearer
+3710,4648   166 px, sharp plane 147, off it: today 40, guard 40, rule 13, rule guard 13, found by 13 | lighter than it: today +13, found by -3 | nearer 
+4036,5344   156 px, sharp plane 143, off it: today 46, guard 46, rule 18, rule guard 19, found by 18 | lighter than it: today +27, found by -12 | nearer shot says nearer
+3726,5442   155 px, sharp plane 146, off it: today 56, guard 56, rule 14, rule guard 14, found by 14 | lighter than it: today +34, found by -10 | nearer 
+4136,4516   151 px, sharp plane 139, off it: today 94, guard 94, rule 17, rule guard 16, found by 17 | lighter than it: today -65, found by +4 | nearer shot says nearer
+3720,4328   146 px, sharp plane 146, off it: today 31, guard 31, rule 17, rule guard 16, found by 17 | lighter than it: today +8, found by -8 | nearer 
+4332,4668   140 px, sharp plane 133, off it: today 72, guard 72, rule 17, rule guard 17, found by 17 | lighter than it: today -54, found by +5 | nearer shot says nearer
+4358,4278   134 px, sharp plane 132, off it: today 81, guard 81, rule 15, rule guard 15, found by 15 | lighter than it: today -63, found by +3 | nearer shot says nearer
+3942,4648   132 px, sharp plane 144, off it: today 48, guard 49, rule 9, rule guard 9, found by 9 | lighter than it: today +27, found by -5 | nearer shot says nearer
+4228,5220   128 px, sharp plane 138, off it: today 84, guard 84, rule 14, rule guard 14, found by 14 | lighter than it: today -67, found by +5 | nearer shot says nearer
+3898,5668   127 px, sharp plane 143, off it: today 72, guard 72, rule 21, rule guard 21, found by 21 | lighter than it: today +45, found by +3 | nearer 
+5104,5380   120 px, sharp plane 133, off it: today 48, guard 48, rule 14, rule guard 14, found by 14 | lighter than it: today +14, found by -3 | nearer shot says nearer
+3794,4526   114 px, sharp plane 146, off it: today 68, guard 68, rule 18, rule guard 15, found by 18 | lighter than it: today -60, found by +13 | nearer shot says nearer
+3728,5082   109 px, sharp plane 148, off it: today 71, guard 71, rule 10, rule guard 10, found by 10 | lighter than it: today -54, found by +2 | nearer 
+3808,5670   100 px, sharp plane 143, off it: today 68, guard 68, rule 14, rule guard 14, found by 14 | lighter than it: today +45, found by -0 | nearer 
+5078,5510    94 px, sharp plane 134, off it: today 56, guard 56, rule 17, rule guard 17, found by 17 | lighter than it: today +25, found by -10 | nearer shot says nearer
+5102,5670    88 px, sharp plane 136, off it: today 43, guard 43, rule 22, rule guard 22, found by 22 | lighter than it: today -13, found by -5 | nearer shot says nearer
+4644,5182    88 px, sharp plane 115, off it: today 64, guard 64, rule 9, rule guard 9, found by 9 | lighter than it: today -40, found by +1 | nearer shot says nearer
+4490,4046    84 px, sharp plane 123, off it: today 58, guard 58, rule 19, rule guard 18, found by 19 | lighter than it: today -35, found by +8 | nearer 
+3868,5336    80 px, sharp plane 146, off it: today 55, guard 55, rule 17, rule guard 18, found by 17 | lighter than it: today -37, found by +11 | nearer shot says nearer
+5144,5576    75 px, sharp plane 134, off it: today 69, guard 69, rule 13, rule guard 13, found by 13 | lighter than it: today -43, found by -12 | nearer 
+4016,4318    74 px, sharp plane 141, off it: today 67, guard 67, rule 13, rule guard 10, found by 13 | lighter than it: today -58, found by +8 | nearer shot says nearer
+3906,5704    71 px, sharp plane 143, off it: today 56, guard 56, rule 7, rule guard 7, found by 7 | lighter than it: today +36, found by -6 | nearer shot says nearer
+4024,5330    68 px, sharp plane 143, off it: today 58, guard 58, rule 12, rule guard 12, found by 12 | lighter than it: today +29, found by -9 | nearer shot says nearer
+3714,4686    67 px, sharp plane 148, off it: today 66, guard 66, rule 22, rule guard 24, found by 22 | lighter than it: today +40, found by +0 | nearer 
+3794,4844    65 px, sharp plane 147, off it: today 53, guard 53, rule 17, rule guard 17, found by 17 | lighter than it: today -42, found by +8 | nearer shot says nearer
+3908,4842    62 px, sharp plane 145, off it: today 18, guard 18, rule 33, rule guard 33, found by 33 | lighter than it: today -1, found by -24 | farther shot says farther
+4270,5356    59 px, sharp plane 136, off it: today 61, guard 61, rule 15, rule guard 15, found by 15 | lighter than it: today -46, found by +8 | nearer shot says nearer
+3764,4906    52 px, sharp plane 147, off it: today 53, guard 53, rule 17, rule guard 16, found by 17 | lighter than it: today -43, found by +12 | nearer 
+5092,5760    52 px, sharp plane 136, off it: today 57, guard 57, rule 13, rule guard 13, found by 13 | lighter than it: today +35, found by -4 | nearer 
+5128,5670    51 px, sharp plane 135, off it: today 52, guard 52, rule 6, rule guard 6, found by 6 | lighter than it: today -22, found by -0 | nearer 
+4254,5356    51 px, sharp plane 135, off it: today 75, guard 75, rule 19, rule guard 19, found by 19 | lighter than it: today +44, found by +6 | nearer shot says nearer
+3780,4310    51 px, sharp plane 145, off it: today 49, guard 49, rule 15, rule guard 15, found by 15 | lighter than it: today +14, found by -7 | nearer shot says nearer
+4302,4528    49 px, sharp plane 134, off it: today 28, guard 28, rule 66, rule guard 66, found by 66 | lighter than it: today -27, found by -41 | farther shot says farther
+3788,4458    49 px, sharp plane 145, off it: today 66, guard 66, rule 22, rule guard 22, found by 22 | lighter than it: today -47, found by +12 | nearer 
+4340,4910    49 px, sharp plane 134, off it: today 81, guard 81, rule 13, rule guard 13, found by 13 | lighter than it: today -69, found by -1 | nearer shot says nearer
+scarab patches {'nearer': 77, 'farther': 2} px {'nearer': 7258, 'farther': 111}
+veils {'rule taken away': 31, 'rule taken away px': 2751, 'rule, guard taken away': 31, 'rule, guard taken away px': 2751, 'rule, no layer taken away': 31, 'rule, no layer taken away px': 2751}
+planes against shots Counter({('nearer', 'nearer'): 50, ('farther', 'farther'): 2})

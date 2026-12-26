@@ -1,0 +1,12 @@
+dragonfly gain lit 1.15 dark 1.04
+dragonfly must fail: 12 of 12 made losses found, 22 spots in all
+dragonfly: against today, today, guard LOSES 0 (lit 0, dark 0; 0 px), WINS 5 (lit 2, dark 3; 236 px)
+dragonfly: against today, rule LOSES 10 (lit 5, dark 5; 356 px), WINS 154 (lit 53, dark 101; 11074 px)
+   lost: 2781,3205 dark 40 px, plane 103, side 1232 | 1771,5054 dark 69 px, plane 39, side 235 | 2728,3462 lit 35 px, plane 53, side 1192 | 1752,3463 lit 37 px, plane 49, side 216 | 2701,3207 dark 28 px, plane 46, side 1165 | 2649,3112 lit 30 px, plane 90, side 1113 | 3229,5552 lit 30 px, plane 49, side 367 | 2811,3107 lit 29 px, plane 44, side 1202 | 1800,5573 dark 30 px, plane 41, side 264 | 2246,5260 dark 28 px, plane 70, side 659
+dragonfly: against today, rule, guard LOSES 10 (lit 5, dark 5; 355 px), WINS 155 (lit 54, dark 101; 11347 px)
+dragonfly: against today, rule, no layer LOSES 16 (lit 5, dark 11; 504 px), WINS 154 (lit 56, dark 98; 11206 px)
+   lost: 2781,3205 dark 41 px, plane 103, side 1232 | 3233,5559 dark 32 px, plane 76, side 360 | 2728,3462 lit 35 px, plane 53, side 1192 | 1752,3463 lit 37 px, plane 49, side 216 | 1761,5039 dark 27 px, plane 55, side 225 | 2701,3207 dark 28 px, plane 46, side 1165 | 2649,3112 lit 30 px, plane 90, side 1113 | 3229,5551 lit 30 px, plane 49, side 368 | 2960,3608 dark 32 px, plane 102, side 1053 | 2811,3107 lit 29 px, plane 44, side 1202 | 2691,2474 dark 41 px, plane 93, side 898 | 2981,3663 dark 30 px, plane 102, side 1032 | 2247,5260 dark 36 px, plane 70, side 659 | 2967,3618 dark 26 px, plane 97, side 1046 | 2995,3705 dark 26 px, plane 98, side 1018 | 1771,2014 dark 24 px, plane 72, side 235
+dragonfly: against today, today, no layer LOSES 70 (lit 17, dark 53; 4993 px), WINS 9 (lit 3, dark 6; 379 px)
+dragonfly: against today, no layer, rule, no layer LOSES 14 (lit 7, dark 7; 491 px), WINS 231 (lit 82, dark 149; 18199 px)
+   lost: 3133,3769 lit 42 px, plane 93, side 880 | 1949,4571 lit 36 px, plane 41, side 413 | 1755,3462 lit 53 px, plane 48, side 219 | 2728,3462 lit 35 px, plane 53, side 1192 | 3229,5552 lit 37 px, plane 49, side 367 | 2947,4818 dark 40 px, plane 60, side 1066 | 2247,5260 dark 45 px, plane 70, side 659 | 1945,4597 dark 33 px, plane 47, side 409 | 2701,3207 dark 28 px, plane 46, side 1165 | 2649,3112 lit 30 px, plane 90, side 1113 | 2955,4757 dark 27 px, plane 59, side 1058 | 2811,3107 lit 29 px, plane 44, side 1202 | 2402,4751 dark 24 px, plane 44, side 866 | 2117,4706 dark 32 px, plane 45, side 581
+peak GB 3.3

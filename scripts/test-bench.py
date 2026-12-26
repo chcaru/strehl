@@ -69,7 +69,7 @@ class BenchTests(unittest.TestCase):
             'form': 3, 'build': BUILD, 'rect': [0, 0, N, N], 'grid': [2 * N, 2 * N], 'place': [8, 8, 16, 16],
             'sites': [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 2]], 'thresholds': [1.0, 1.0], 'recipe': {},
             'whole_sha256': sha(self.light.tobytes()), 'frames': frames})
-        self.off, self.running, self.runs = 0.0, BUILD, []
+        self.off, self.running, self.runs, self.folded = 0.0, BUILD, [], ''
         self.unclamped = np.zeros((4, N, N), '<f4')
         self.groups = [('assembled', None)] * 3
         self.said = ('alignment       : ON (solved), reference frame 1, 3 placed / 0 refused, 0.2 s\n'
@@ -115,7 +115,7 @@ class BenchTests(unittest.TestCase):
         (out / 'fold.json').write_text(json.dumps({
             'at': [0, 0], 'size': [N, N], 'levels': levels, on: {'judged': [True, True, False]},
             'same_build': same}))
-        return ''
+        return self.folded
 
     def window(self):
         said = io.StringIO()
@@ -160,6 +160,31 @@ class BenchTests(unittest.TestCase):
         self.assertIn('2 of 3 four-shot groups', repr(w.wide))
         (w.folder / 'fill.json').unlink()                           # a window nobody can tell about
         self.assertIn('not known', repr(bench.Window(w.folder)))
+
+    def test_a_warning_of_the_engine_is_printed_and_kept_on_what_a_call_returns(self):
+        joined = 'STREHL_HIGHLIGHT_EDGE=long without STREHL_PYRAMID_ONE_EXPOSURE=on dims the core of one glint in five; set both'
+        # The forms the engine has: after the step's name, in place of one, and over several lines. A pass says it again.
+        self.said += (f'one exposure    : WARNING: {joined}\n' * 2
+                      + 'WARNING         : no colour characterisation for this body, so the requested\n'
+                        '                  colorimetric space could not be reached. Emitting camera-native\n'
+                        'photo           : written\n')
+        told = [joined, 'no colour characterisation for this body, so the requested colorimetric space could not be reached. '
+                        'Emitting camera-native']
+        w, said = self.window()
+        self.assertEqual((w.warnings, w.wide.warnings, w.refused), (told, told, []))
+        for text in (said, repr(w), str(w.why(*w.where(3, 3)))):
+            for line in told:
+                self.assertIn(line, text)
+        self.assertEqual([self.window()[0].warnings, self.window()[1].count(joined)], [told, 1])    # from the store
+        for says, kept in ((f'WARNING: {joined}\nkernels         : no WARNING: here\n', [joined]), ('', [])):
+            self.folded, heard = says, io.StringIO()
+            with contextlib.redirect_stderr(heard):
+                a = bench.fold(w)
+            self.assertEqual((a.warnings, heard.getvalue().count(joined)), (kept, len(kept)))
+        (w.folder / 'fill.json').write_text('{"refused": []}')      # filled by a bench that kept no warnings
+        old = bench.Window(w.folder)
+        self.assertIsNone(old.warnings)
+        self.assertNotIn('warned', repr(old))
 
     def test_what_is_said_of_the_merge_is_told_and_not_what_is_said_of_the_pass_before(self):
         real = 'CA refinement   : PREVIEW pass over every 8th of 1056 frames\n' + PASS + LENS + PASS
