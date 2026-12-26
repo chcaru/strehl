@@ -1138,7 +1138,8 @@ class Reckoned(unittest.TestCase):
             got = h.marks_of(what)
             self.assertEqual((set(got), got.unknown), ({'mixed', 'NOT TIMED'}, []), what)
         # A picture that code made says so, in a later session too, and hands on what lies beneath it.
-        _said(lambda: self.bench.develop(lambda p: p.picture * .9, after='curve', name='mine'))
+        _said(lambda: self.bench.develop(lambda p: p.picture * .9, after='curve', name='mine', out=self.home / 'mine.jpg'))
+        self.assertEqual(set(h.marks_of(self.home / 'mine.jpg')), {'mixed', 'NOT TIMED'})
         again = self.two()
         kept = self.bench.develop(again, version='mine')
         self.assertEqual(set(h.marks_of(kept)), {'mixed', 'not declared', 'NOT TIMED'})
@@ -1148,6 +1149,7 @@ class Reckoned(unittest.TestCase):
         row, _ = _said(lambda: self.bench.offer(again, ['plain', 'mine'], 'Which one?', size=200))
         for file in (self.home / 'kept.tiff', next(f for f in row.files if 'mine' in str(f))):
             self.assertEqual(set(h.marks_of(file)), {'mixed', 'NOT TIMED'}, file)
+            self.assertIn('X = 1', pathlib.Path(f'{file}.made.toml').read_text('utf-8'))        # the debt in its own words
         h.undo(S, step=done.lines[0])
         _said(lambda: h.layer(S, kept, after='curve', inside=(300, 400, 60, 60), marks=['toned'], name='mine'))
         layer_ = self.file()['layers'][-1]

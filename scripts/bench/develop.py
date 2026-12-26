@@ -614,6 +614,7 @@ class Picture:
             self.whole()
             _strehl(self.S, self.folder / 'whole.tiff', out, {'version': 1, 'ground_key_seeded': True},
                     ph.Frame(_Stood(self.S), frame.turn, frame.crop, frame.margin).plate(), extra, heavy=_weight(self.S))
+            _say_marks(out, self.settings)          # its layers are in these pixels, and Strehl was not told of them
         else:
             self.recipe()
             master = ph.home() / 'tmp' / f'master-{os.getpid()}-{next(_count)}.tiff'
