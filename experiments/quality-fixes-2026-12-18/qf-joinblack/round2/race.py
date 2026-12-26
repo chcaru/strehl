@@ -1,4 +1,4 @@
-"""Short renders of a made stack on the card, one program after the other in turn: how many stop with "GPU upload buffer was not re-mapped", and whether all that end write the same bytes.
+"""Short renders of a made stack on the card, one program after the other in turn: how many stop with "GPU upload buffer was not re-mapped" or "GPU admission maps: a copy did not finish", and whether all that end write the same bytes.
     python -B race.py <times> <folder of a made stack> <program> <program> ..."""
 import collections
 import hashlib
@@ -20,7 +20,7 @@ for k in range(int(times)):
             done = subprocess.run([p, 'stack', str(stack / 'made'), '--merge', 'pyramid', '--srgb', '--out', d + '/photo.tiff', '--linear-master', d + '/master.tiff'], env=env, capture_output=True)
             said = done.stderr.decode('utf-8', 'replace')
             if done.returncode:
-                assert 'GPU upload buffer was not re-mapped' in said, said[-1500:]
+                assert 'GPU upload buffer was not re-mapped' in said or 'a copy did not finish' in said, said[-1500:]
                 stops[p] += 1
             else:
                 assert 'ON, ' in said, 'not on the card'
@@ -28,5 +28,5 @@ for k in range(int(times)):
     if (k + 1) % 10 == 0:
         print(k + 1, 'each;', {names[p]: '%d stopped' % stops[p] for p in programs}, flush=True)
 for p in programs:
-    print(names[p], '%d renders, %d stopped by the upload buffer; bytes %s' % (int(times), stops[p], sorted(bytes_[p])))
+    print(names[p], '%d renders, %d stopped; bytes %s' % (int(times), stops[p], sorted(bytes_[p])))
 sys.exit(stops[programs[-1]])
