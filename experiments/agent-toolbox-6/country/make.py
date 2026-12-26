@@ -17,8 +17,8 @@ program for the film.
 
 import os
 
-for _k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS'):
-    os.environ.setdefault(_k, '4')
+for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
+    os.environ.setdefault(_k, "4")
 import argparse, json, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, cv2, tifffile
@@ -31,7 +31,7 @@ UP = 2.5  # no point of the photograph is ever enlarged more than this
 WIDE = 8000  # width of the large file, one whole turn
 UP_WIDE = 2.0  # the same for the large file
 SUNK = 0.09  # the lowest part of a picture, which sinks into black
-MARK = 'PHOTOGRAPH CAPTURED, LAND COMPUTED'
+MARK = "PHOTOGRAPH CAPTURED, LAND COMPUTED"
 
 
 # ---------------------------------------------------------------- light and the pyramid
@@ -63,27 +63,27 @@ def halve(a):
 
 def open_master(path, turn):
     a = None
-    if path.lower().endswith('.npy'):
-        a = np.load(path, mmap_mode='r')
-    elif path.lower().endswith(('.tif', '.tiff')):
+    if path.lower().endswith(".npy"):
+        a = np.load(path, mmap_mode="r")
+    elif path.lower().endswith((".tif", ".tiff")):
         try:
-            a = tifffile.memmap(path, mode='r')
+            a = tifffile.memmap(path, mode="r")
         except Exception:
             a = tifffile.imread(path)
     else:
         a = cv2.imread(path, cv2.IMREAD_UNCHANGED)
         a = None if a is None or a.ndim != 3 else a[..., 2::-1]
     if a is None or a.ndim != 3 or a.shape[2] < 3:
-        lacks('a colour picture')
+        lacks("a colour picture")
     if a.dtype == np.uint8:
         a = a.astype(np.uint16) * 257
     if a.dtype != np.uint16:
-        lacks('a picture of 8 or 16 bits a colour')
+        lacks("a picture of 8 or 16 bits a colour")
     return np.rot90(a[..., :3], turn)
 
 
 def lacks(what):
-    print('LACKS: it needs ' + what)
+    print("LACKS: it needs " + what)
     sys.exit(3)
 
 
@@ -228,10 +228,10 @@ class Views:
         self.P, m = P, self.m
         self.hue = np.hypot(self.lab[..., 1], self.lab[..., 2])
         if m.mean() < 0.02:
-            lacks('an animal on a dark ground')
+            lacks("an animal on a dark ground")
         self.B = boulders(self.lab, m, self.fine)
         if not self.B:
-            lacks('something small and sharp to stand before')
+            lacks("something small and sharp to stand before")
         edge = np.zeros_like(m)
         edge[:3] = edge[-3:] = 1
         edge[:, :3] = edge[:, -3:] = 1
@@ -312,15 +312,15 @@ class Views:
             for i in range(30)
             for off in (-0.2, 0, 0.2)
         ]
-        R = sorted((r for r in R if r), key=lambda r: -r['worth'])
+        R = sorted((r for r in R if r), key=lambda r: -r["worth"])
         self.tried, self.all = len(self.B) * 90, R
         if not R:
-            lacks('a place with ground at the feet and sky behind')
+            lacks("a place with ground at the feet and sky behind")
         o = []
         for r in R:
             if all(
-                np.hypot(r['x'] - e['x'], r['y'] - e['y']) > 500
-                or abs((r['phi'] - e['phi'] + np.pi) % (2 * np.pi) - np.pi) > 0.8
+                np.hypot(r["x"] - e["x"], r["y"] - e["y"]) > 500
+                or abs((r["phi"] - e["phi"] + np.pi) % (2 * np.pi) - np.pi) > 0.8
                 for e in o
             ):
                 o.append(r)
@@ -328,27 +328,27 @@ class Views:
                 break
         for i, r in enumerate(o):
             F = [
-                self.view(r['boulder'], r['phi'] + a, r['off'] + b)
+                self.view(r["boulder"], r["phi"] + a, r["off"] + b)
                 for a in np.radians(np.arange(-9, 10, 3))
                 for b in (-0.1, -0.05, 0, 0.05, 0.1)
-                if abs(r['off'] + b) < 0.22
+                if abs(r["off"] + b) < 0.22
             ]
-            o[i] = max((f for f in F if f), key=lambda f: f['worth'])
-        o.sort(key=lambda r: -r['worth'])
+            o[i] = max((f for f in F if f), key=lambda f: f["worth"])
+        o.sort(key=lambda r: -r["worth"])
         return o
 
     def round(self, first, rn):
         """For the whole turn there must be ground on every side: the best view whose place, seen
         from farther off because the large file may enlarge less, has the animal round it for 2.2
         times the nearest row."""
-        far = cv2.distanceTransform(np.pad(self.m, 1, mode='edge'), cv2.DIST_L2, 5) * 4
+        far = cv2.distanceTransform(np.pad(self.m, 1, mode="edge"), cv2.DIST_L2, 5) * 4
         o = []
         for v in [first] + self.all:
-            _, bx, by, D = v['boulder']
-            t, rho = v['phi'] + v['off'] * v['A'], 1.3 * rn + 0.6 * D
+            _, bx, by, D = v["boulder"]
+            t, rho = v["phi"] + v["off"] * v["A"], 1.3 * rn + 0.6 * D
             x, y = bx - rho * np.sin(t), by + rho * np.cos(t)
             i, j = int(np.clip(y / 4, 0, self.m.shape[0])), int(np.clip(x / 4, 0, self.m.shape[1]))
-            o.append((min(far[i, j] / rn / 2.2, 1), x, y, v['phi']))
+            o.append((min(far[i, j] / rn / 2.2, 1), x, y, v["phi"]))
             if o[-1][0] == 1:
                 break
         return max(o, key=lambda q: q[0])[1:3]
@@ -387,13 +387,13 @@ def letter(a, unit):
     """The one line at the foot: Consolas if there is one, 20 units high, spaced 0.12 em, grey 110."""
     size, H = round(20 * unit), a.shape[0]
     try:
-        font = ImageFont.truetype('consola.ttf', size)
+        font = ImageFont.truetype("consola.ttf", size)
     except OSError:
         font = ImageFont.load_default(size)
     im = Image.fromarray(a)
     d, x = ImageDraw.Draw(im), 36 * unit
     for c in MARK:
-        d.text((x, H - 36 * unit), c, font=font, anchor='ls', fill=(110,) * 3 if a.ndim == 3 else 110)
+        d.text((x, H - 36 * unit), c, font=font, anchor="ls", fill=(110,) * 3 if a.ndim == 3 else 110)
         x += font.getlength(c) + 0.12 * size
     return np.asarray(im)
 
@@ -404,7 +404,7 @@ def write(path, o, q=93, unit=0, most=6e6):
         a = letter(a, unit)
     while True:
         ok, b = cv2.imencode(
-            '.jpg',
+            ".jpg",
             a[..., ::-1],
             [
                 1,
@@ -418,7 +418,7 @@ def write(path, o, q=93, unit=0, most=6e6):
         if len(b) <= most:
             break
         q -= 3
-    open(path, 'wb').write(b.tobytes())
+    open(path, "wb").write(b.tobytes())
     return a
 
 
@@ -434,13 +434,13 @@ class Family:
 
     def __init__(self, P, V, v, W, H):
         self.P, self.v, self.W, self.H, self.widest = P, v, W, H, 0.0
-        self.r0 = r0 = v['rn'] * np.exp(0.7 * H / W * v['A'])
+        self.r0 = r0 = v["rn"] * np.exp(0.7 * H / W * v["A"])
         x0, x1, y0, y1 = V.rim[0].min(), V.rim[0].max(), V.rim[1].min(), V.rim[1].max()
         f = min(0.94 * W / (x1 - x0), 0.82 * H / (y1 - y0))
         c = (y0 + y1) / 2
         # lower edge, upper edge and middle, in units of r0 from the place: at first, then at last
-        self.a = np.array([v['y'] - c - H / 2 / f, v['y'] - c + H / 2 / f, (x0 + x1) / 2 - v['x']]) / r0
-        self.b = np.array([v['rn'], v['rn'] * np.exp(H / W * v['A']), 0]) / r0
+        self.a = np.array([v["y"] - c - H / 2 / f, v["y"] - c + H / 2 / f, (x0 + x1) / 2 - v["x"]]) / r0
+        self.b = np.array([v["rn"], v["rn"] * np.exp(H / W * v["A"]), 0]) / r0
         q = np.linspace(0, 1, 2001)
         clear = self.a[0] + (self.b[0] - self.a[0]) * smooth(q) > 0.25 * self.b[0]
         self.start = 0.45 * q[np.argmax(clear)]  # the share of the time at which the unfolding begins
@@ -470,8 +470,8 @@ class Family:
             g = b
         a = np.minimum(a, 3)
         r = r0 * np.exp(a)
-        X = (v['x'] + r * np.sin(g + v['phi'])).astype(np.float32)
-        Y = (v['y'] - r * np.cos(g + v['phi'])).astype(np.float32)
+        X = (v["x"] + r * np.sin(g + v["phi"])).astype(np.float32)
+        Y = (v["y"] - r * np.cos(g + v["phi"])).astype(np.float32)
         on = (a < 3) & (X > 0) & (X < P.w - 1) & (Y > 0) & (Y < P.h - 1)
         if s < 1:
             self.widest = max(self.widest, float(np.abs(g).max()))
@@ -505,20 +505,26 @@ def ease(t):
     return t * t * t * (t * (6 * t - 15) + 10)
 
 
-def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 11.0, 0.6, 20.0, 0.6, 5.5), most=5.9e6):
+def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 11.0, 0.1, 20.0, 0.6, 5.5), most=5.9e6):
     """Photograph, unfolding, a turn of the head in the country, folding back: a closed loop."""
     F = Family(P, V, v, W, H)
-    n = int(times[1] * fps)
-    raw = os.path.join(out, 'frames.raw')
-    M = np.memmap(raw, np.uint8, 'w+', shape=(n + 1, H, W, 3))
+    # on the way there the coming down and the landing go twice as fast as the unfolding between them
+    u = np.linspace(0, 1, 2001)
+    cost = np.cumsum(1 / (2 - smooth((u - 0.36) / 0.16) + smooth((u - 0.8) / 0.1)))
+    n = int(times[1] * fps * cost[-1] / len(u))
+    go = np.interp(np.linspace(0, 1, n + 1), (cost - cost[0]) / (cost[-1] - cost[0]), u)
+    back = int(times[5] * fps)
+    show = [*go, *(1 - (i + 1) / back for i in range(back - 1))]
+    raw = os.path.join(out, "frames.raw")
+    M = np.memmap(raw, np.uint8, "w+", shape=(len(show), H, W, 3))
     mark = letter(np.zeros((H, W), np.uint8), W / 1080)[..., None]
     done = lambda o: np.maximum((enc(o) * 255 + 0.5).astype(np.uint8), mark)
-    with ThreadPoolExecutor(5) as pool:
-        for i in range(n + 1):
-            M[i] = done(F.frame(i / n, pool))
-    N = int(round(W / v['A'] * 2 * np.pi))
-    ring = sink(country(P, v['x'], v['y'], v['phi'], 2 * np.pi * (N + W) / N, v['rn'], N + W, H), SUNK)
-    ring = np.pad(ring, ((0, 0), (8, 8), (0, 0)), mode='edge')
+    with ThreadPoolExecutor(4) as pool:
+        for i, t in enumerate(show):
+            M[i] = done(F.frame(t, pool))
+    N = int(round(W / v["A"] * 2 * np.pi))
+    ring = sink(country(P, v["x"], v["y"], v["phi"], 2 * np.pi * (N + W) / N, v["rn"], N + W, H), SUNK)
+    ring = np.pad(ring, ((0, 0), (8, 8), (0, 0)), mode="edge")
 
     def turned(t):
         c = (N / 2 + t * N) % N + 8  # the left edge of the frame, in the strip
@@ -531,73 +537,73 @@ def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 11.0, 0.6, 20.0, 0.6,
 
     # ground at one's feet on every side: a whole turn. Otherwise a look to the left and to the right.
     b = np.linspace(-np.pi, np.pi, 720, endpoint=False)
-    d = v['rn'] * np.exp(np.linspace(0.1, 0.16, 5) * H / W * v['A'])[:, None]
-    i = np.clip((v['y'] - d * np.cos(v['phi'] + b)) / 4, 0, V.m.shape[0] - 1).astype(int)
-    j = np.clip((v['x'] + d * np.sin(v['phi'] + b)) / 4, 0, V.m.shape[1] - 1).astype(int)
+    d = v["rn"] * np.exp(np.linspace(0.1, 0.16, 5) * H / W * v["A"])[:, None]
+    i = np.clip((v["y"] - d * np.cos(v["phi"] + b)) / 4, 0, V.m.shape[0] - 1).astype(int)
+    j = np.clip((v["x"] + d * np.sin(v["phi"] + b)) / 4, 0, V.m.shape[1] - 1).astype(int)
     bare = np.abs(b[~V.m[i, j].astype(bool).all(0)])
     path, times = sweep, list(times)
     if len(bare):
-        reach = max(0, bare.min() - v['A'] / 2) / (2 * np.pi)
+        reach = max(0, bare.min() - v["A"] / 2) / (2 * np.pi)
         times[3] = max(4.0, 4 * reach * times[3]) if reach > 0.015 else 2.0
         path = (lambda t: reach * np.sin(2 * np.pi * ease(t))) if reach > 0.015 else (lambda t: 0)
     k = [int(t * fps) for t in times]
-    order = [('f', 0)] * k[0] + [('f', i) for i in range(n + 1)] + [('f', n)] * k[2]
-    order += [('t', path((i + 1) / k[3])) for i in range(k[3])] + [('f', n)] * k[4]
-    order += [('f', int(round(n * (1 - (i + 1) / k[5])))) for i in range(k[5] - 1)]
-    exe, name = shutil.which('ffmpeg'), os.path.join(out, 'country-film.mp4')
+    order = [("f", 0)] * k[0] + [("f", i) for i in range(n + 1)] + [("f", n)] * k[2]
+    order += [("t", path((i + 1) / k[3])) for i in range(k[3])] + [("f", n)] * k[4]
+    order += [("f", n + 1 + i) for i in range(back - 1)]
+    exe, name = shutil.which("ffmpeg"), os.path.join(out, "country-film.mp4")
     if not exe:
-        print('no ffmpeg: frames.raw keeps the unfolding, %d frames of %d x %d' % (n + 1, W, H))
+        print("no ffmpeg: frames.raw keeps the unfolding, %d frames of %d x %d" % (len(show), W, H))
         return F, None
     rate = most * 8 / (len(order) / fps)
     for p in (1, 2):
         c = [
             exe,
-            '-y',
-            '-loglevel',
-            'error',
-            '-f',
-            'rawvideo',
-            '-pix_fmt',
-            'rgb24',
-            '-s',
-            f'{W}x{H}',
-            '-r',
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-s",
+            f"{W}x{H}",
+            "-r",
             str(fps),
-            '-i',
-            '-',
-            '-vf',
-            'scale=out_color_matrix=bt709:out_range=tv',
-            '-c:v',
-            'libx264',
-            '-preset',
-            'slow',
-            '-pix_fmt',
-            'yuv420p',
-            '-b:v',
+            "-i",
+            "-",
+            "-vf",
+            "scale=out_color_matrix=bt709:out_range=tv",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "slow",
+            "-pix_fmt",
+            "yuv420p",
+            "-b:v",
             str(int(rate * 0.97)),
-            '-pass',
+            "-pass",
             str(p),
-            '-passlogfile',
-            os.path.join(out, 'pass'),
-            '-threads',
-            '6',
-            '-x264-params',
-            'colorprim=bt709:transfer=bt709:colormatrix=bt709',
-            '-colorspace',
-            'bt709',
-            '-color_primaries',
-            'bt709',
-            '-color_trc',
-            'bt709',
-            '-movflags',
-            '+faststart',
+            "-passlogfile",
+            os.path.join(out, "pass"),
+            "-threads",
+            "4",
+            "-x264-params",
+            "colorprim=bt709:transfer=bt709:colormatrix=bt709",
+            "-colorspace",
+            "bt709",
+            "-color_primaries",
+            "bt709",
+            "-color_trc",
+            "bt709",
+            "-movflags",
+            "+faststart",
         ]
-        e = subprocess.Popen(c + (['-f', 'null', '-'] if p == 1 else [name]), stdin=subprocess.PIPE)
+        e = subprocess.Popen(c + (["-f", "null", "-"] if p == 1 else [name]), stdin=subprocess.PIPE)
         for w, i in order:
-            e.stdin.write((M[i] if w == 'f' else turned(i)).tobytes())
+            e.stdin.write((M[i] if w == "f" else turned(i)).tobytes())
         e.stdin.close()
         e.wait()
-    T = [M[int(n * t)] for t in (0, 0.22, 0.4, 0.5, 0.58, 0.68)] + [
+    T = [M[np.searchsorted(go, t)] for t in (0, 0.22, 0.4, 0.5, 0.58, 0.68)] + [
         M[n],
         turned(path(0.35)),
         turned(path(0.5)),
@@ -612,9 +618,9 @@ def film(P, V, v, out, W=1080, H=1920, fps=30, times=(1.0, 11.0, 0.6, 20.0, 0.6,
             for t in T
         ]
     )
-    cv2.imwrite(os.path.join(out, 'frames.jpg'), T[..., ::-1], [1, 88])
+    cv2.imwrite(os.path.join(out, "frames.jpg"), T[..., ::-1], [1, 88])
     del M
-    for f in ('frames.raw', 'pass-0.log', 'pass-0.log.mbtree'):
+    for f in ("frames.raw", "pass-0.log", "pass-0.log.mbtree"):
         if os.path.exists(os.path.join(out, f)):
             os.remove(os.path.join(out, f))
     return F, name
@@ -629,16 +635,16 @@ def bend(P, v, pic, stretch=1.0, size=71):
     nothing of the formula), and its longest stretch over its shortest is 1 for a patch that is
     not bent. `stretch` is how far `pic` was spoilt on purpose: the control."""
     W, H = PHONE
-    p, h, R = W / v['A'], size // 2, []
+    p, h, R = W / v["A"], size // 2, []
     for cy in range(int(0.3 * H), int(0.9 * H), 60):
         for cx in range(60, W - 59, 80):
-            r, a = v['rn'] * np.exp((H - cy - 0.5) / p * stretch), v['phi'] + (cx + 0.5 - W / 2) / p
+            r, a = v["rn"] * np.exp((H - cy - 0.5) / p * stretch), v["phi"] + (cx + 0.5 - W / 2) / p
             L = int(np.clip(np.floor(np.log2(r / p) + 0.3), 0, 6))
             land = pic[cy - h : cy + h + 1, cx - h : cx + h + 1]
             I, J = np.meshgrid(np.arange(-h - 12, h + 13) * r / p, np.arange(-h - 12, h + 13) * r / p)
             photo = P.look(
-                v['x'] + r * np.sin(a) + I * np.cos(a) - J * np.sin(a),
-                v['y'] - r * np.cos(a) + I * np.sin(a) + J * np.cos(a),
+                v["x"] + r * np.sin(a) + I * np.cos(a) - J * np.sin(a),
+                v["y"] - r * np.cos(a) + I * np.sin(a) + J * np.cos(a),
                 L,
             )
             g = [cv2.GaussianBlur(enc(t).max(2), (0, 0), 1) for t in (land, photo)]
@@ -661,14 +667,14 @@ def bend(P, v, pic, stretch=1.0, size=71):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--master', required=True)
-    ap.add_argument('--outline')
-    ap.add_argument('--turn', type=int, default=0)
-    ap.add_argument('--out', required=True)
-    ap.add_argument('--what', default='wide,still,film')
-    ap.add_argument('--sheet', type=int, default=0, help='1: also the ten best places, small')
+    ap.add_argument("--master", required=True)
+    ap.add_argument("--outline")
+    ap.add_argument("--turn", type=int, default=0)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--what", default="wide,still,film")
+    ap.add_argument("--sheet", type=int, default=0, help="1: also the ten best places, small")
     ap.add_argument(
-        '--nth', type=int, default=0, help='take the nth place of the ten instead of the best'
+        "--nth", type=int, default=0, help="take the nth place of the ten instead of the best"
     )
     z = ap.parse_args()
     os.makedirs(z.out, exist_ok=True)
@@ -676,7 +682,7 @@ def main():
     P = Land(open_master(z.master, z.turn))
     out = None
     if z.outline:
-        out = np.load(z.outline) if z.outline.endswith('.npy') else cv2.imread(z.outline, 0)
+        out = np.load(z.outline) if z.outline.endswith(".npy") else cv2.imread(z.outline, 0)
         out = np.rot90(out, z.turn).astype(np.float32)
         out = np.ascontiguousarray(out / out.max())
     V = Views(P, out)
@@ -687,7 +693,7 @@ def main():
     if z.sheet:
         T = [
             np.pad(
-                (enc(country(P, b['x'], b['y'], b['phi'], b['A'], b['rn'], 360, 640)) * 255).astype(
+                (enc(country(P, b["x"], b["y"], b["phi"], b["A"], b["rn"], 360, 640)) * 255).astype(
                     np.uint8
                 ),
                 ((0, 8), (0, 8), (0, 0)),
@@ -697,56 +703,56 @@ def main():
         ]
         T += [T[0] * 0] * (10 - len(T))
         cv2.imwrite(
-            at('places.jpg'), np.vstack([np.hstack(T[:5]), np.hstack(T[5:])])[..., ::-1], [1, 88]
+            at("places.jpg"), np.vstack([np.hstack(T[:5]), np.hstack(T[5:])])[..., ::-1], [1, 88]
         )
         for b in B:
             print({k: (round(float(c), 3) if np.isscalar(c) else c) for k, c in b.items()})
-    view = P, v['x'], v['y'], v['phi'], v['A'], v['rn'], W, H
+    view = P, v["x"], v["y"], v["phi"], v["A"], v["rn"], W, H
     land = country(*view)
     bent, spoilt = bend(P, v, land), bend(P, v, country(*view, 1.15), 1.15)
     x, y = V.round(v, WIDE / 2 / np.pi / UP_WIDE)
     more = {}
-    if 'wide' in z.what:
+    if "wide" in z.what:
         rn = WIDE / 2 / np.pi / UP_WIDE
         rf = np.hypot(V.rim[0] - x, V.rim[1] - y).max()
         h = int(np.log(rf / rn) * WIDE / 2 / np.pi * 1.13) // 2 * 2
         o = sink(country(P, x, y, V.valley(x, y) + np.pi, 2 * np.pi, rn, WIDE, h), 0.1)
-        write(at('country-wide.jpg'), o, 92, WIDE / 4000, 6e7)
+        write(at("country-wide.jpg"), o, 92, WIDE / 4000, 6e7)
         small = lambda w: cv2.resize(o, (w, round(h * w / WIDE)), interpolation=cv2.INTER_AREA)
-        write(at('country-wide-phone.jpg'), small(5400), 92, 5400 / 4000)
-        write(at('preview.jpg'), small(1600), 86, 0, 195e3)
-        files += ['country-wide.jpg', 'country-wide-phone.jpg']
-    if 'still' in z.what:
-        write(at('country.jpg'), sink(land, SUNK), 93, 1)
-        files.append('country.jpg')
-    if 'film' in z.what:
+        write(at("country-wide-phone.jpg"), small(5400), 92, 5400 / 4000)
+        write(at("preview.jpg"), small(1600), 86, 0, 195e3)
+        files += ["country-wide.jpg", "country-wide-phone.jpg"]
+    if "still" in z.what:
+        write(at("country.jpg"), sink(land, SUNK), 93, 1)
+        files.append("country.jpg")
+    if "film" in z.what:
         F, name = film(P, V, V.ahead(x, y, 0.0), z.out)
         more = {
-            'film_widest_angle_degrees': round(float(np.degrees(F.widest)), 1),
-            'film_cut_at_degrees': 180,
+            "film_widest_angle_degrees": round(float(np.degrees(F.widest)), 1),
+            "film_cut_at_degrees": 180,
         }
         if name:
-            files.append('country-film.mp4')
+            files.append("country-film.mp4")
     json.dump(
         {
-            'files': files,
-            'marks': MARK,
-            'numbers': {
-                'stand': [round(v['x']), round(v['y'])],
-                'bearing_degrees': round(float(np.degrees(v['phi'])) % 360, 1),
-                'angle_of_view_degrees': round(float(np.degrees(v['A'])), 1),
-                'nearest_row_pixels': round(v['rn']),
-                'bend': bent,
-                'bend_of_a_map_spoilt_by_15_percent': spoilt,
-                'worth': v['why'],
-                'views_tried': V.tried,
+            "files": files,
+            "marks": MARK,
+            "numbers": {
+                "stand": [round(v["x"]), round(v["y"])],
+                "bearing_degrees": round(float(np.degrees(v["phi"])) % 360, 1),
+                "angle_of_view_degrees": round(float(np.degrees(v["A"])), 1),
+                "nearest_row_pixels": round(v["rn"]),
+                "bend": bent,
+                "bend_of_a_map_spoilt_by_15_percent": spoilt,
+                "worth": v["why"],
+                "views_tried": V.tried,
                 **more,
             },
         },
-        open(at('made.json'), 'w'),
+        open(at("made.json"), "w"),
         indent=1,
     )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
