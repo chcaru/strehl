@@ -1,8 +1,8 @@
 # qf-smallbugs: four small faults that reviews found
 
 > **Status, 2026-12-26: faults 1, 2 and 4 are reviewed and corrected here. Fault 3 is taken out again**
-> (its review found that it changed pictures) and comes back as a piece of its own. Branch
-> `impl/qf-smallbugs`.
+> (its review found that it changed pictures) and comes back as a piece of its own,
+> [qf-darkborder](qf-darkborder.md). Branch `impl/qf-smallbugs`.
 
 Ledger row `qf-smallbugs-2026-12-25`. Each fault has a record of an earlier review, a test that failed
 on the code before, and a mend. The three that stand change no picture.
@@ -130,7 +130,8 @@ All author-run, MEASURED, on this branch with main (bf62ef19f) merged and fault 
   without the old experiments' files, and failed before.
 - `strehl-gpu`: 11 passed without the card, and 20 of those that ask for it with the card. Not run: the
   ones that take the device away on purpose, and the timings.
-- `test-bench-m1.py` with a program: 42 passed, and one ran by half for want of the history's program.
+- `test-bench-m1.py` with a program (it also held [qf-resampler](qf-resampler.md) and
+  [qf-darkborder](qf-darkborder.md)): 42 passed, and one ran by half for want of the history's program.
   `test-shelf.py`: 64 passed.
 - **Ten made stacks, with the desktop's settings, on the card and on the processor, against main's
   program: the linear master is the same to the byte in 20 of 20 renders.** Among them: light to the
