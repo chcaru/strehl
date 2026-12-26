@@ -874,7 +874,7 @@ fn a_finished_window_is_the_whole_renders_master() {
     // A record that lacks a number is refused by its name; one that says `null` is not.
     let sound: Value = serde_json::from_str(&record).unwrap();
     let path = file.to_string_lossy().into_owned();
-    for name in ["gains", "matrix", "subject", "ceiling"] {
+    for name in ["beyond", "gains", "matrix", "subject", "ceiling"] {
         let mut lacks = sound.clone();
         lacks.as_object_mut().unwrap().remove(name).unwrap();
         std::fs::write(&file, lacks.to_string()).unwrap();

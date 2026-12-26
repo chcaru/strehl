@@ -25,7 +25,8 @@ window and runs the engine's own glint layer, restoration and colour on it. In t
 result stands in `fold.json` under `finished`: a window, which switches, whose numbers. Not cleared,
 not timed, like `strehl window`. A fill now also writes `finish.json` and its SHA-256: gains, matrix,
 stops, ceilings of the shorter exposures, noise, the subject's level, the three kernels as f32. A
-changed, missing or foreign record is refused, and one that lacks gains, matrix, subject or ceiling.
+changed, missing or foreign record is refused, and one that lacks `beyond` (what a window
+cannot repeat), gains, matrix, subject or ceiling.
 Tone, ground key and knee are of the whole picture and never touch the master; `look` and `develop`
 take them from the photograph.
 

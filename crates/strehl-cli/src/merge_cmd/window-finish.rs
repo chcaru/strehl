@@ -145,6 +145,7 @@ struct Record {
     /// Where the numbers come from, in words.
     from: String,
     /// What the render did besides, that a window cannot repeat.
+    #[serde(deserialize_with = "Option::deserialize")]
     beyond: Option<String>,
     /// White balance, and the camera's matrix with where it was found.
     #[serde(deserialize_with = "Option::deserialize")]
