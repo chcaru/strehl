@@ -35,6 +35,31 @@ code has said something else since.
 - **A page can be opened to add one thing.** What a script does not name stays. Inside `with
   compose(...) as c:` the block is the whole page: what it does not name is switched off and listed.
 
+## An undo for each hand
+
+`c.undo(by='its person')` takes back the last thing that this hand did on the page, and again the one
+before. All that one `c.read` laid in is one step. Nobody's undo touches another's change: if somebody
+has changed the same thing since, it stays as they left it, and the page says so. `c.steps` lists what
+every hand did, and an undone step's number brings it back. What the code said is changed in the code.
+
+**An undo in the photograph's own history** reaches the page as well. A pane that shows the
+photograph asks the history what its steps come to; a step that was taken back is not in it. Where
+the program `strehl-history` is not named, the pane follows the settings file alone and says that.
+
+## An animal that the frame cuts
+
+![The black jewel beetle, cut by its frame on all four sides](plate-jewel.jpg)
+
+*The black jewel beetle's chosen picture on a page of 310 x 330 mm, made by
+[`plate-jewel.py`](plate-jewel.py). An agent read the names off the picture; nobody has checked them.*
+
+The page finds the sides on which a picture runs out of its frame, and says so on the screen. On the
+plate a line in amber stands where that happens, found in the picture's own edges, and the words
+beside it are `open`: how long the legs are, how many joints the antennae have and where the wing
+cases end is in no record, so the plate does not say it. Black skin at an edge cannot be told from
+black ground: under the body the line was closed over gaps of up to 1,200 pixels, and it ends short of
+the outline.
+
 ## What a pane is
 
 A pane's kind follows from what is laid on it, and from nothing else. In slice 1 the call looked at
@@ -134,6 +159,13 @@ that changes.
 | entered, not measured | a magnification and a pixel pitch |
 | given by ... | somebody typed it, with or without a slide's name |
 
+A slide is measured so, with the lens as it stood for the animal:
+`S.scale = dict(slide='stage micrometre', of=T, line=((x, y), (x, y)), every=100)`. The line crosses the
+rulings of T, the photograph of the slide; all of them are fitted, and a line that is not square to them
+is allowed for, up to 15 degrees. MEASURED on drawn slides at three scales and four angles: within 3 in
+1,000 of the truth. Rulings at uneven distances, a missing one, or fewer than five are refused.
+**No photograph of a real slide was tried.**
+
 A bar is never typed: its length comes from the scale and from how large the picture lies on the
 page, each time the page is drawn. **It gives a length only where a record says how the pixels lie
 in the master:** the photograph, a kept picture, a file that `develop` wrote, an array that knows
@@ -166,6 +198,9 @@ size happens to fit, for every uncropped picture of a camera has the same size.
 | with a scripted mouse: moved at both ends, retyped, taken away; read; the code runs again; all stand | the test above, without the hand's part |
 | the window shows what the page becomes | the page as it was before the hand |
 | a text changed on the way leaves the file as it was | ten such texts |
+| a scale from a slide, within 3 in 1,000 | a bent slide, a missing ruling, an empty one: each is refused |
+| each hand's undo takes back its own | a change that another hand laid over it stays |
+| an undo in the history reaches the page (needs the card and `strehl-history`) | the page with the step in it is another |
 | a page takes no more than 40 bytes a dot | slice 1's code, on four pages of five |
 | a bar counts what lies under it, on eight kinds of picture | slice 3's code, on five of them |
 | what its readers found: 22 tests of [theirs](reviews/), as they wrote them | slice 1 failed 18, slice 3 failed 18 |

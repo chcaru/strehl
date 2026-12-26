@@ -346,6 +346,15 @@ class Undo(Hands):
         quiet(c.undo, by='its person', step=1)
         self.assertEqual(self.told(c)[0]['mine'].text, 'a word')
 
+    def test_words_under_a_picture_are_said(self):
+        c = self.page()
+        c.pane('w', 'suture', box=(20, 20))
+        self.assertNotIn('hides', c.said)
+        c.pane('it', 'theirs', box=(5, 5, 60, 90))
+        self.assertIn("'w' lies under 'it', which hides it", c.said)
+        c.pane('it', 'theirs', box=(5, 5, 60, 90), z=-1)
+        self.assertNotIn('hides', c.said)
+
     def test_what_the_frame_cuts_is_said(self):
         whole = np.zeros((900, 600, 3), np.uint16)
         whole[200:700, 100:500] = 20000
@@ -1264,6 +1273,7 @@ class Live(Page):
         quiet(history.record, S, {'exposure': -1.0}, name='deeper')
         after = quiet(c.picture)[0]
         self.assertGreater(LOOK._light(before).mean(), 1.5 * LOOK._light(after).mean())
+        self.assertIn('as it stands now, by its history', c.said)
         quiet(history.undo, S, step='deeper')
         self.assertTrue(np.array_equal(quiet(c.picture)[0], before))
 

@@ -607,6 +607,10 @@ class Composition:
         if any(s == 'seen' for _, _, s, _ in laid.worded(shown)) and not any(p['kind'] == 'sources' for p in shown.values()):
             told.append("nothing on the page says what the small ring beside a word means. c.sources(box=...) lists where the words come from")
         words = [m for m in out if isinstance(m, mk.Words) and m.line]
+        for i, a in enumerate(out):                 # what is laid down later hides what lies under it
+            for b in out[i + 1:] if isinstance(a, mk.Words) and a.line else ():
+                if isinstance(b, mk.Image) and b.cover is None and laid.touch(laid.box_round(a), (*b.box[:2], b.box[0] + b.box[2], b.box[1] + b.box[3])):
+                    told.append(f'{a.pane!r} lies under {b.pane!r}, which hides it')
         for i, a in enumerate(words):
             for b in words[i + 1:]:
                 if (a.pane, a.key) != (b.pane, b.key) and laid.touch(laid.box_round(a), laid.box_round(b)):

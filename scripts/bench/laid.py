@@ -30,11 +30,31 @@ def worded(stands):
 
 # ---- pictures on the page ---------------------------------------------------------------------------------
 
+def now(S):
+    """The photograph as it stands, and how that is known. Where it has a history, what stands is what its steps come to: one that was
+    taken back is not in it. Without one, or without the program that reads it, it is the person's own settings."""
+    from . import history
+    from .develop import Picture, plain
+    edits = pathlib.Path(history._edits(S))
+    file = edits.with_name(edits.name.removesuffix('.strehl-edits.json') if edits.name.endswith('.strehl-edits.json') else edits.stem)
+    file = file.with_name(file.name + '.strehl-history.jsonl')
+    if not file.is_file():
+        return plain(S), 'the photograph as it stands now'
+    state = [(p.stat().st_mtime_ns, p.stat().st_size) for p in (file, edits) if p.is_file()]
+    if getattr(S, '_laid_as', (None,))[0] != state:         # the history is asked again only when a line came to it
+        try:
+            S._laid_as = state, history.offered(S)[0], 'the photograph as it stands now, by its history'
+        except FileNotFoundError:
+            S._laid_as = state, None, ('the photograph by its settings file alone: it has a history too, and the program that reads it, '
+                                       'strehl-history, is not named here')
+    _, settings, said = S._laid_as
+    return Picture(S, settings, full=True) if settings else plain(S), said
+
+
 def key(S, of):
     """What the pixels of a pane depend on. A live photograph has another key after every change of its settings, master or frame."""
     if of['of'] == 'photograph':
-        from .develop import plain
-        return plain(S).key + ph.digest(S.state.get('frame'))
+        return now(S)[0].key + ph.digest(S.state.get('frame'))
     if of['of'] == 'kept':
         note = S.state.get('pictures', {}).get(of['name']) or S.entry.get(of['name'])
         return ph.digest('kept', of['name'], note, S.state.get('frame'))
@@ -45,7 +65,7 @@ class Source:
     """The pixels behind a pane, and how the master's x, y lie in them."""
 
     def __init__(self, page, of):
-        from .develop import Finished, named, plain
+        from .develop import Finished, named
         S = page.S
         self.frame, self.k, self.off = None, 1.0, (0.0, 0.0)
         self.sure = True                            # that a pixel of it is `k` pixels of the master: a size bar needs no less
@@ -67,7 +87,7 @@ class Source:
                     raise ValueError(f'{path.name} is another picture than the one that was laid on the page. Lay it on anew: c.pane(...)')
                 p = Finished(path, S)
             else:
-                p = plain(S) if of['of'] == 'photograph' else named(S, of['name'])
+                p, said = now(S) if of['of'] == 'photograph' else (named(S, of['name']), '')
             if isinstance(p, Finished):
                 self.a, self.frame, self.k = p.array, p.frame, p.scale if p.frame else 1.0
                 note = ph.read(ph.home() / 'files' / (ph.fingerprint(p.path) + '.json'))
@@ -76,7 +96,7 @@ class Source:
             else:
                 file, self.frame = p.finished()
                 self.a = ph.opened(file)
-            self.said = 'the photograph as it stands now' if of['of'] == 'photograph' else \
+            self.said = said if of['of'] == 'photograph' else \
                 f'{of["name"]!r}, which stays as it was kept' if of['of'] == 'kept' else f'the file {p.path.name}' + (
                     '' if self.sure else ', taken for the whole picture because it has its size' if p.frame else
                     ", and nobody knows its frame: its places are its own x, y, and not the master's")
