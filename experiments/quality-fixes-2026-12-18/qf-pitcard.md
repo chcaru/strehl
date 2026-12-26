@@ -122,9 +122,9 @@ reviewed; "from 1" is the same with the rule from size 1.
 **Line 2, off = main's program.** MEASURED, card and processor, the same bytes: the three
 windows without the haze rule, with it, and with it from size 1.
 
-**Line 3, the wing at 2960,3570**, share and likeness after the finish: today 0.38 and 0.62, the
-form 1.05 and 0.92, from 1 1.05 and 0.92. Met by both. **This share is no measure of drawing kept**: it
-is taken after the finish, which sharpens, and it counts all fine structure, grain and false drawing too.
+**Line 3, the wing at 2960,3570**, share and likeness after the finish: today 0.38 and 0.62, the form
+1.05 and 0.92, from 1 1.05 and 0.92. Met by both. **This share is no measure of drawing kept**: it is
+taken after the finish, which sharpens, and it counts all fine structure, grain and false drawing too.
 For the owner the review's one table stands in its place. It counts only the true drawing, what two
 neighbouring sharp planes share (MEASURED by the reviewer, `reconcile.py`):
 
@@ -528,7 +528,8 @@ light that the merge does not hold.
 
 **Not known.** 164 of the whole cure's 703 refused samples lie outside this window, and four of the
 eight glints outside its folds (2991,3499, 2181,3221, 2756,1855, 4275,5312). The case the limit was
-built against was not met here: where it is right to refuse is not measured. Beetle and dragonfly were not asked here; the review asked them (section 12).
+built against was not met here: where it is right to refuse is not measured. Beetle and dragonfly were
+not asked here; the review asked them (section 12).
 
 **The proposal for the scarab changes**: the cure WITH `STREHL_GLINT_LAYER_CONSERVE=3`, in place of
 "not until mended". It wants one whole render first, looked at by the same counts, at the four other
@@ -562,3 +563,36 @@ timings:
    arm, by the PC's load or by the haze rule from size 1; one run cannot say which.
 3. The strict test runs on another maker's card before the form is offered there: a card that flushes
    subnormal numbers could get a wrong power of two (`pit_exponent`).
+
+## 13. The scarab whole, with the limit at 3
+
+One more whole render: the cure with `STREHL_GLINT_LAYER_CONSERVE=3`, counted as the pair was (section
+9). MEASURED, author-run; each against the chosen recipe with the haze rule on.
+
+| | The cure | The cure, limit 3 |
+| --- | --- | --- |
+| Lost cells back, of 8 | 4 | 6 |
+| Cells newly lost | 2 | 0 |
+| Too light, new and gone | 0 and 0 | 0 and 0 |
+| Too dark, new and gone | 0 and 7 | 0 and 9 |
+| Glints that lose over half their light, by section 9's rule | 8 of 7,279 | 0 of 7,279 |
+| The same by the review's rule | 23 of 7,699 | 5 of 7,699 |
+| Torn px, new and mended | 393 and 551 | 346 and 623 |
+| Samples refused in a glint's core | 703 | 25 |
+
+Counts of eight cells show a direction and no share.
+
+- **The proposal stands: the scarab takes the cure with the limit at 3.** The glints that the review
+  named at 2991,3499, 2181,3221, 2756,1855 and 4275,5312 are whole again. Those at 4137,4517 and
+  2154,3779 were torn in the chosen recipe too, and are whole
+  ([picture](qf-pitcard/whole-glints-three.png): chosen recipe, cure, cure with limit 3; 36 px, each
+  shown 8 x 8).
+- The five that the review's rule still counts were looked at: 3162,3633, 3560,5666, 3786,2437,
+  2658,3344 and 3512,3254. Each is a piece of a false edge beside a glint, and it rightly goes.
+- No ghost was seen beside the legs or on black. Where the green, blurred by 12 px, is under 16 DN,
+  the limit moves no px by over 2 DN (41.2 million px; `whole/limit-on-dark.py`). Above y 1500 and
+  below y 6700, the legs, it changes no place of 8 px or more.
+- What stays: small glints at 3337,4389 are a little torn in all three pictures.
+- The new torn pixels of the count lie on the bright skin of the legs, near 1885,7856 and 2257,8394.
+  By eye nothing is torn there, and the cure shows the same with either limit.
+- The review supports the limit at 3 from windows. It has not seen this whole render.
