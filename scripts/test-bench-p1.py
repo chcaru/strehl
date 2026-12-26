@@ -25,6 +25,7 @@ os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import cv2
 import numpy as np
+import psutil
 
 os.environ['OPENCV_LOG_LEVEL'] = 'ERROR'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -853,6 +854,77 @@ class Pictures(unittest.TestCase):
         self.assertEqual(got[:, :35].max(), 0)
         with self.assertRaisesRegex(LookupError, 'window'):
             bench.field(self.S, 'winner')
+
+
+class Stops(unittest.TestCase):
+    """A run that is stopped, or that ends, ends with all that it started: else a program works on without a turn."""
+
+    LAST = "import os, sys, time; open(sys.argv[1] + '.part', 'w').write(str(os.getpid())); " \
+           "os.replace(sys.argv[1] + '.part', sys.argv[1]); time.sleep(90)"
+    # Started by a program that has ended: its parent's number leads nowhere, as with what Git Bash starts.
+    LOST = f'import subprocess, sys; subprocess.Popen([sys.executable, "-c", {LAST!r}, sys.argv[1]])'
+
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp(prefix='stops-', dir=STORE.name))
+        self.told = self.folder / 'child'
+        self.addCleanup(self.end)
+
+    def end(self):
+        for p in self.living():
+            p.kill()
+
+    def living(self):
+        """The child, if it lives and is the one that wrote the file."""
+        if not self.told.exists():
+            return []
+        try:
+            p = psutil.Process(int(self.told.read_text()))
+            ours = p.create_time() < self.told.stat().st_mtime + 2 and p.is_running()
+            return [p] if ours and p.status() != 'terminated' else []
+        except psutil.NoSuchProcess:
+            return []
+
+    def program(self, first, wait):
+        """A program that starts `first`, which leads to the child, and then waits `wait`: for ever, or until it lives."""
+        until = 'time.sleep(90)' if wait == 'for ever' else 'exec("while not os.path.exists(sys.argv[1]): time.sleep(.05)")'
+        code = f'import os, subprocess, sys, time; subprocess.Popen([sys.executable, "-c", {first!r}, sys.argv[1]]); {until}'
+        return [sys.executable, '-c', code, str(self.told)]
+
+    def runs(self):
+        from bench import render
+        yield 'pace', pace, lambda c: pace.run(c, dict(os.environ), self.folder / 'log')
+        yield 'render', render, lambda c: render.watched(c, dict(os.environ), self.folder / 'log')
+        yield 'fold', None, lambda c: bench._run(c, dict(os.environ), self.folder / 'log')
+
+    def each(self, wait):
+        for name, module, run in self.runs():
+            if not module and wait == 'for ever':
+                continue                            # nothing stops the program of a window or a fold for memory
+            for how, first in (('its child', self.LAST), ("a dead program's child", self.LOST)):
+                with self.subTest(name, how=how):
+                    self.told.unlink(missing_ok=True)
+                    # Memory runs short in the moment that the child lives.
+                    short = lambda: 0. if wait == 'for ever' and self.told.exists() else 99.
+                    with mock.patch.object(module or pace, 'available', short):
+                        try:
+                            said = run(self.program(first, wait))
+                            said = said['stopped'] if isinstance(said, dict) else ''
+                        except RuntimeError as e:
+                            said = str(e)
+                    self.assertEqual('stopped' in said, wait == 'for ever', said)
+                    self.assertTrue(self.told.exists())
+                    # It would live for 90 s; Windows may show a program that has ended for a moment more.
+                    for _ in range(100):
+                        if not self.living():
+                            break
+                        time.sleep(.05)
+                    self.assertEqual(self.living(), [])
+
+    def test_a_stop_ends_what_the_program_started(self):
+        self.each('for ever')
+
+    def test_a_program_that_ends_leaves_nothing_behind(self):
+        self.each('until the child lives')
 
 
 class Written(unittest.TestCase):
