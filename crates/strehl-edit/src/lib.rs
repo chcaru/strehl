@@ -30,6 +30,7 @@ mod icc;
 mod image;
 #[path = "key-areas.rs"]
 mod key_areas;
+mod layers;
 #[path = "learned-asset.rs"]
 pub mod learned_asset;
 #[path = "learned-development.rs"]
@@ -42,6 +43,8 @@ pub mod learned_scene;
 pub mod learned_scene_asset;
 #[path = "learned-store.rs"]
 pub mod learned_store;
+#[path = "library-keeps.rs"]
+mod library_keeps;
 mod metadata;
 mod neighbourhood;
 mod plate;
@@ -77,6 +80,7 @@ pub use display_region::{DisplayRegion, DisplayRegionRequest};
 pub use export::{
     ExportExtras, ExportFormat, ExportReport, ExportSettings, export_image, export_image_with,
     export_image_with_coverage, export_image_with_gain_map_design, gain_map_renditions,
+    png_with_marks,
 };
 pub use export_preset::ImagePreset;
 pub use export_preview::{ExportPreview, render_export_preview};
@@ -100,6 +104,11 @@ pub use key_areas::{
     KEY_AREA_EDGE_FRACTION, KEY_AREAS_FORMAT, KeyArea, KeyAreasFile, KeyChoice, MAX_KEY_AREAS,
     key_area_shares, key_areas_path, lost_key_choice_words,
 };
+pub use layers::{
+    Held, LAYER_TILE, Layer, LayerPixels, LayerPlace, MAX_LAYERS, SETTINGS_WITH_LAYERS, read_layer,
+    with_marks,
+};
+pub use library_keeps::{LIBRARY_KEEPS, refuse_unless_kept, say_what_is_kept};
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;
 pub use plate::{

@@ -176,6 +176,11 @@ pub struct DevelopmentRecipe {
     /// is [`crate::KeyAreasFile`].
     #[serde(skip)]
     pub key_areas: Vec<crate::KeyArea>,
+    /// Layers (build step P2, part c), in the order they are laid. With one the
+    /// settings have the number 2, which an older build refuses: it would leave
+    /// them out. Only a photograph's history makes and drops them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub layers: Vec<crate::Layer>,
 }
 
 impl Default for DevelopmentRecipe {
@@ -197,6 +202,7 @@ impl Default for DevelopmentRecipe {
             relief: 0.0,
             plate: None,
             key_areas: Vec::new(),
+            layers: Vec::new(),
         }
     }
 }
@@ -437,11 +443,28 @@ impl HdrSettings {
 
 impl DevelopmentRecipe {
     pub fn validate(&self) -> Result<()> {
+        // The number says whether there are layers: 2 with them, 1 without.
         ensure!(
-            self.version == 1,
+            self.version == 1 || self.version == crate::SETTINGS_WITH_LAYERS,
             "unsupported development recipe version {}",
             self.version
         );
+        ensure!(
+            self.layers.is_empty() == (self.version == 1),
+            "unsupported development recipe version {}: with {} layers",
+            self.version,
+            self.layers.len()
+        );
+        ensure!(
+            self.layers.len() <= crate::MAX_LAYERS,
+            "at most {} layers are supported",
+            crate::MAX_LAYERS
+        );
+        let mut steps = std::collections::HashSet::new();
+        for layer in &self.layers {
+            layer.validate()?;
+            ensure!(steps.insert(&layer.id), "a layer is there twice");
+        }
         self.global.validate()?;
         self.hdr.validate()?;
         ensure!(
@@ -709,6 +732,7 @@ impl DevelopmentRecipe {
             || self.backdrop.is_some()
             || self.glints.is_some()
             || self.ground_key_seeded
+            || !self.layers.is_empty()
             || !self.layers_order.is_empty()
             || self
                 .regions
@@ -716,13 +740,14 @@ impl DevelopmentRecipe {
                 .any(|r| matches!(r.shape, RegionShape::Stroke { .. }))
     }
 
-    /// The neighbourhood stage (heals, backdrop, glints) has work to do. It
+    /// The neighbourhood stage (heals, layers, backdrop, glints) has work to do. It
     /// runs on the photograph's samples, so `apply_pixel` never applies it;
     /// the image renderers and the export do.
     pub fn has_neighbourhood(&self) -> bool {
         self.heals.iter().any(|h| h.enabled)
             || self.backdrop.is_some_and(|b| b.enabled)
             || self.glints() != 1.0
+            || self.has_layers_before()
     }
 
     /// For samples that have already been through the neighbourhood stage.
@@ -735,6 +760,9 @@ impl DevelopmentRecipe {
         recipe.key_areas.clear();
         recipe.relief = 0.0;
         recipe
+            .layers
+            .retain(|l| l.curve == crate::LayerPlace::After);
+        recipe.numbered()
     }
 
     pub fn clear_adaptive_scope(&mut self, target: Option<&str>) {

@@ -125,6 +125,10 @@ impl std::fmt::Display for UnreadSettings {
 
 impl std::error::Error for UnreadSettings {}
 
+/// Settings number 2, with the setting off.
+pub(super) const LAYERS_WITHOUT_HISTORY: &str = "it has layers (settings number 2), which this \
+     Strehl shows only with its edit history switched on (STREHL_EDIT_HISTORY=on)";
+
 fn file_name(path: &Path) -> String {
     path.file_name()
         .unwrap_or_default()
@@ -188,7 +192,10 @@ fn parse(bytes: &[u8]) -> SavedSettings {
         return SavedSettings::Unread("it holds nothing but zeros".into());
     }
     // Whole JSON is not a broken file: it holds what this build does not know.
-    let reads = DevelopmentRecipe::default().version;
+    let reads = match super::history::switched_on() {
+        true => strehl_edit::SETTINGS_WITH_LAYERS,
+        false => DevelopmentRecipe::default().version,
+    };
     SavedSettings::Unread(match serde_json::from_slice::<serde_json::Value>(bytes) {
         Ok(value) => match value.get("version").and_then(serde_json::Value::as_u64) {
             Some(number) if number > u64::from(reads) => format!(
@@ -198,6 +205,16 @@ fn parse(bytes: &[u8]) -> SavedSettings {
         },
         Err(_) => format!("it is damaged ({error})"),
     })
+}
+
+/// The settings file at `path` is known if a step of the photograph's history wrote it.
+pub(super) fn know_ours(path: &Path, basis: &mut SpotsBasis, ours: &dyn Fn(&str) -> bool) {
+    if let Ok(bytes) = read_file(path) {
+        let hash = sha256_hex(&bytes);
+        if !matches!(basis, SpotsBasis::Read(known) if *known == hash) && ours(&hash) {
+            *basis = SpotsBasis::Read(hash);
+        }
+    }
 }
 
 /// Whether a save of `want` may go over `path` now: the file is the one this

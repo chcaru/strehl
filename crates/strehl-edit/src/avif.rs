@@ -209,7 +209,9 @@ pub(crate) fn color_pass(
                     .for_each(|(r, line)| {
                         for (x, out) in line.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                             let (raw, uv) = layout.sample(image, x as u32, (top + r) as u32);
-                            *out = develop_value(image, &prepared, domain, raw, uv);
+                            let p = develop_value(image, &prepared, domain, raw, uv);
+                            let at = [x as u32, (top + r) as u32];
+                            *out = layout.over(job.layers, image, domain, at, uv, p);
                         }
                     });
                 &band[..rows * w * 3]

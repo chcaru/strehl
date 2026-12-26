@@ -7,13 +7,22 @@ use sha2::Digest as _;
 use strehl_edit::history::MERGE;
 
 /// Put a master of this light in the photograph's place, as a render does, with
-/// the record of a recipe beside it if `recipe` is given.
-fn merged(photo: &Photo, light: u16, recipe: Option<&str>) {
+/// the record of a recipe beside it if `recipe` is given. As a render leaves it, the
+/// linear master lies beside it: that is what the window develops.
+pub(super) fn merged(photo: &Photo, light: u16, recipe: Option<&str>) {
     image::ImageBuffer::<image::Rgb<u16>, Vec<u16>>::from_fn(96, 64, |x, y| {
         image::Rgb([light + (x * 40) as u16, light + (y * 30) as u16, light])
     })
     .save(&photo.path)
     .unwrap();
+    let mut linear = velvet();
+    (linear.width, linear.height) = (96, 64);
+    let at = |i: usize| (i / 3 % 96 * 40 + i / 3 / 96 * 30) as f32;
+    linear.pixels = (0..96 * 64 * 3)
+        .map(|i| (f32::from(light) + at(i)) / 65535.0)
+        .collect();
+    let beside = photo.path.with_file_name("master.tiff");
+    strehl_edit::save_linear_tiff(&beside, &linear).unwrap();
     let Some(recipe) = recipe else { return };
     let sha = |bytes: &[u8]| -> String {
         let sum = sha2::Sha256::digest(bytes);
@@ -31,6 +40,17 @@ fn merged(photo: &Photo, light: u16, recipe: Option<&str>) {
 
 /// The render's record says a mark that keeps the picture from every export here.
 pub(super) const MARKED: &str = "marks = [\"NOT TIMED\"]\n";
+
+/// Whoever wants the undo keeps both files that the render would write over.
+pub(super) fn kept_as(photo: &Photo, name: &str) {
+    let beside = |name: &str| photo.path.with_file_name(name);
+    std::fs::copy(&photo.path, beside(&format!("{name}.tiff"))).unwrap();
+    std::fs::copy(
+        beside("master.tiff"),
+        beside(&format!("{name}-linear.tiff")),
+    )
+    .unwrap();
+}
 
 /// The light of the picture that the window has.
 fn light(app: &StrehlApp) -> f32 {
@@ -68,7 +88,7 @@ pub(super) fn worked_on_and_merged(photo: &Photo, ctx: &egui::Context, recipe: O
     hand(&mut app, ctx, Exposure, -0.5);
     app.editor.flush().unwrap();
     drop(app);
-    std::fs::copy(&photo.path, photo.path.with_file_name("the-first.tiff")).unwrap();
+    kept_as(photo, "the-first");
     merged(photo, 30000, recipe);
 }
 
@@ -96,7 +116,7 @@ fn a_new_master_is_a_step_and_its_undo_brings_the_old_one_back() {
         app.editor.loaded.is_some() && light(app) < new
     });
     let said = app.editor.history.stand().unwrap().of_the_picture.clone();
-    assert!(said.unwrap().contains("the-first.tiff"));
+    assert!(said.unwrap().contains("the-first-linear.tiff"));
     assert_eq!(app.editor.recipe.global.exposure, -0.5);
     an_agent_exports(&app).unwrap();
     // And on again.
@@ -121,7 +141,8 @@ fn a_new_master_is_a_step_and_its_undo_brings_the_old_one_back() {
 fn an_undo_says_plainly_that_the_old_master_is_gone() {
     let (photo, ctx) = (Photo::new(), egui::Context::default());
     worked_on_and_merged(&photo, &ctx, Some("second = 2"));
-    std::fs::remove_file(photo.path.with_file_name("the-first.tiff")).unwrap();
+    // The old photograph is there still. It is not what the window developed.
+    std::fs::remove_file(photo.path.with_file_name("the-first-linear.tiff")).unwrap();
     the_bench_says_so(&photo);
     let mut app = photo.open_with_history(&ctx);
     let new = light(&app);
@@ -229,7 +250,7 @@ fn an_earlier_master_keeps_its_mark() {
     let mut app = photo.open_with_history(&ctx);
     app.editor.refuse_without_marks().unwrap_err();
     drop(app);
-    std::fs::copy(&photo.path, photo.path.with_file_name("the-second.tiff")).unwrap();
+    kept_as(&photo, "the-second");
     merged(&photo, 50000, Some("third = 3"));
     the_bench_says_so(&photo);
     app = photo.open_with_history(&ctx);
@@ -250,7 +271,7 @@ fn an_earlier_master_keeps_its_mark() {
     });
     let refused = app.editor.refuse_without_marks().unwrap_err().to_string();
     assert!(
-        refused.contains("the-second.tiff, which is marked NOT TIMED"),
+        refused.contains("the-second-linear.tiff, which is marked NOT TIMED"),
         "{refused}"
     );
 }

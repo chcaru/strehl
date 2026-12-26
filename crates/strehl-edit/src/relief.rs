@@ -535,6 +535,12 @@ fn field_key(image: &LinearImage, recipe: &DevelopmentRecipe) -> (u64, u64) {
         &serde_json::to_vec(&recipe.ground_spots).unwrap_or_default(),
     );
     mix(&mut h, &recipe.relief.to_bits().to_le_bytes());
+    for layer in &recipe.layers {
+        // One whose pixels are gone is not drawn, so it is another picture.
+        let drawn = layer.here().is_some();
+        let same = serde_json::to_vec(&(layer, drawn)).unwrap_or_default();
+        mix(&mut h, &same);
+    }
     (image_key, h)
 }
 

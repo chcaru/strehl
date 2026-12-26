@@ -1,0 +1,14 @@
+60 cells with drawing that planes 102 and 103 share
+today, 151 planes        wing 2960,3570 kept 0.10, middle light 190 DN, at the least of all 151 planes 100 % of px | 60 cells: middle 0.11, under half 47
+planes 60 to 150         wing 2960,3570 kept 0.44, middle light 190 DN, at the least of all 151 planes 92 % of px | 60 cells: middle 0.43, under half 31
+planes 90 to 115         wing 2960,3570 kept 0.97, middle light 211 DN, at the least of all 151 planes 28 % of px | 60 cells: middle 0.96, under half 12
+today without the clamp  wing 2960,3570 kept 0.96, middle light -1889 DN, at the least of all 151 planes 100 % of px | 60 cells: middle 0.98, under half 20
+haze                     wing 2960,3570 kept 0.73, middle light 215 DN, at the least of all 151 planes 40 % of px | 60 cells: middle 0.52, under half 29
+two reads                wing 2960,3570 kept 0.90, middle light 260 DN, at the least of all 151 planes 0 % of px | 60 cells: middle 0.93, under half 22
+of them the near planes alone hold 35 at 0.8 or more; of those under half with:
+   today, 151 planes        26, at 0.8 or more 6, middle 0.21
+   planes 60 to 150         11, at 0.8 or more 21, middle 0.99
+   planes 90 to 115         0, at 0.8 or more 35, middle 1.04
+   today without the clamp  4, at 0.8 or more 30, middle 1.02
+   haze                     8, at 0.8 or more 22, middle 0.98
+   two reads                3, at 0.8 or more 29, middle 0.99

@@ -7,6 +7,8 @@ use super::*;
 pub const MERGE: &str = "merge";
 /// Its name, if nobody gives it another.
 const MERGED: &str = "merged again";
+/// What the render's record beside a picture ends in.
+const MADE: &str = ".made.toml";
 
 /// The picture that the history stands on.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,6 +27,8 @@ struct Record {
     picture: String,
     recipe: String,
     marks: Vec<String>,
+    /// What is still to be checked of it.
+    owed: Vec<String>,
     files: Vec<PathBuf>,
 }
 
@@ -58,7 +62,7 @@ impl Record {
     /// The record beside a picture, if it is this picture's: a render may have
     /// left one there, and another program the picture.
     fn beside(picture: &Path) -> Result<Option<Self>> {
-        let made = with_ending(picture, ".made.toml");
+        let made = with_ending(picture, MADE);
         let Ok(text) = std::fs::read_to_string(&made) else {
             return Ok(None);
         };
@@ -77,6 +81,7 @@ impl Record {
         Ok(Some(Self {
             picture: named,
             marks: quoted(&text, "marks"),
+            owed: quoted(&text, "owed"),
             files: std::iter::once(made)
                 .chain(Some(file).filter(same))
                 .collect(),
@@ -85,7 +90,36 @@ impl Record {
     }
 }
 
+impl Whose {
+    /// The marks and debts of this picture, by the records beside the files that are
+    /// this picture and its linear master, under whatever name they were kept. `None`:
+    /// there is no such record.
+    fn recorded(&self, edits: &Path) -> Option<[Vec<String>; 2]> {
+        let files = [self.elsewhere(edits), self.developed(edits).ok()];
+        let mut found: Option<[Vec<String>; 2]> = None;
+        for file in files.into_iter().flatten() {
+            let Ok(Some(record)) = Record::beside(&file) else {
+                continue;
+            };
+            let all = found.get_or_insert_default();
+            for (words, more) in all.iter_mut().zip([record.marks, record.owed]) {
+                for word in more {
+                    if !words.contains(&word) {
+                        words.push(word);
+                    }
+                }
+            }
+        }
+        found
+    }
+}
+
 impl Line {
+    fn pictured(&self, key: &str) -> Option<Whose> {
+        let what = self.what.as_ref()?.get(key)?.clone();
+        serde_json::from_value(what).ok()
+    }
+
     /// A new master, as the list names it: by the first of its recipe's numbers.
     pub(super) fn merge_in_words(&self) -> String {
         let recipe = self.what.as_ref().and_then(|w| w["recipe_sha256"].as_str());
@@ -124,31 +158,54 @@ impl History {
         for file in record.iter().flat_map(|r| &r.files) {
             files.push(self.freeze(file)?);
         }
-        let now = Whose::of(&self.edits);
+        let now = Whose::with_linear(&self.edits);
+        // Of the picture that goes: a render has written over the record that lay
+        // here, so it is the one beside the copy that somebody kept.
+        let replaced = self.lines.iter().rev().find_map(|l| l.whose.clone());
+        let its_own = replaced.as_ref().and_then(|w| w.recorded(&self.edits));
         self.add_if(
             |h| h.closed.clone(),
             |h| {
                 let by = h.signed(by)?;
                 let was = h.lines.iter().rev().find_map(|l| l.whose.clone());
+                let picture = was
+                    .as_ref()
+                    .is_none_or(|w| (w.bytes, &w.print) != (now.bytes, &now.print));
+                let linear = was.as_ref().and_then(|w| w.linear.as_ref());
                 ensure!(
-                    was.as_ref()
-                        .is_none_or(|w| (w.bytes, &w.print) != (now.bytes, &now.print)),
+                    picture || linear.is_some_and(|l| Some(l) != now.linear.as_ref()),
                     "{} is the picture that this history is for already",
+                    now.name
+                );
+                ensure!(
+                    picture || by.kind == Hand::Person,
+                    "{} is the picture that this history is for already, and only the linear master \
+                     beside it (master.tiff) is another one. The record beside {} says nothing of \
+                     that, so only a person says that it is the same photograph",
+                    now.name,
                     now.name
                 );
                 let mut what = json!({"now": now, "was": was});
                 if let Some(record) = &record {
+                    // Its own words, also when it has none: that is not the same as
+                    // no record.
+                    what["marks"] = json!(record.marks);
+                    what["owed"] = json!(record.owed);
                     what["picture_sha256"] = record.picture.as_str().into();
                     what["recipe_sha256"] = record.recipe.as_str().into();
                 }
-                let other = Other {
-                    kind: MERGE.into(),
-                    what,
-                    marks: record.map(|r| r.marks).unwrap_or_default(),
-                    reaches: None,
-                    files,
-                };
-                let mut line = h.other(&by, "step", &other)?;
+                if let Some([marks, owed]) = its_own.filter(|_| was == replaced) {
+                    what["was_marks"] = json!(marks);
+                    what["was_owed"] = json!(owed);
+                }
+                let mut line = Line::new(&by, "step");
+                line.kind = MERGE.into();
+                line.what = Some(what);
+                line.files = files;
+                line.marks = record.map(|r| r.marks).unwrap_or_default();
+                if line.marks.is_empty() {
+                    line.marks = vec![Mark::NotDeclared.word().into()];
+                }
                 h.tell(&mut line, say)?;
                 if line.name.is_empty() {
                     line.name = MERGED.into();
@@ -176,29 +233,112 @@ impl History {
         )
     }
 
-    /// The picture that the steps which are on ask for, if any merge is among the
-    /// lines.
-    pub fn picture(&self) -> Option<Whose> {
-        let of = |line: &Line, key: &str| {
-            let what = line.what.as_ref()?.get(key)?.clone();
-            serde_json::from_value::<Whose>(what).ok()
+    /// The merges among the lines. A step of that kind counts only as
+    /// [`Self::merged_again`] writes it: it takes over from the picture that the
+    /// history was for, it is itself what the history is for from there on, nobody
+    /// has touched the line, and an agent's has the render's own record of that
+    /// picture with it. Any other moves nothing, and is said.
+    fn merges(&self) -> impl DoubleEndedIterator<Item = &Line> {
+        // A line that was cut out for good may have been what said it.
+        let (mut was, mut cut): (Option<&Whose>, bool) = (None, false);
+        let mut merges = Vec::new();
+        for line in &self.lines {
+            let was_it = |w: &Option<Whose>| cut || w.as_ref() == was;
+            if line.is("step") && line.kind == MERGE && self.is_a_merge(line, was_it) {
+                merges.push(line);
+            }
+            cut = line.is("cut") || (cut && line.whose.is_none());
+            was = line.whose.as_ref().or(was);
+        }
+        merges.into_iter()
+    }
+
+    fn is_a_merge(&self, line: &Line, was_it: impl Fn(&Option<Whose>) -> bool) -> bool {
+        let whole = line.on == 0 && !self.by_hand.contains(&line.n);
+        let takes_over = line.pictured("now") == line.whose && was_it(&line.pictured("was"));
+        whole && takes_over && self.has_the_record(line) != Some(false)
+    }
+
+    /// Is the render's record that an agent's step brings this very picture's? The
+    /// copy may be gone since: `None`. The person needs none.
+    fn has_the_record(&self, line: &Line) -> Option<bool> {
+        if !line.by.is_agent() {
+            return Some(true);
+        }
+        let what = line.what.as_ref();
+        let named = what.and_then(|w| w["picture_sha256"].as_str());
+        let made = line.files.iter().find(|f| f.name.ends_with(MADE));
+        let (Some(named), Some(made)) = (named, made) else {
+            return Some(false);
         };
-        let merges = |l: &&Line| l.is("step") && l.kind == MERGE && l.on == 0;
-        let first = self.lines.iter().find(merges)?;
-        let on: HashSet<u64> = self.steps_on(0).into_iter().collect();
-        let last = self.lines.iter().rev().filter(merges);
-        match last.into_iter().find(|l| on.contains(&l.n)) {
-            Some(line) => of(line, "now"),
-            None => of(first, "was"),
+        let text = std::fs::read_to_string(self.thawed(made).ok()?).ok()?;
+        let says = quoted(&text, "picture_sha256");
+        Some(says.first().map(String::as_str) == Some(named))
+    }
+
+    pub(super) fn look_at_merges(&mut self) {
+        let good: HashSet<u64> = self.merges().map(|l| l.n).collect();
+        let other = |l: &&Line| l.is("step") && l.kind == MERGE && !good.contains(&l.n);
+        let other: Vec<u64> = self.lines.iter().filter(other).map(|l| l.n).collect();
+        if !other.is_empty() {
+            self.noticed.push(format!(
+                "a new master that its own call did not write ({}): it changes no picture",
+                listed(&other)
+            ));
         }
     }
 
-    /// The marks of the merge that made it, as its step kept them.
+    /// The picture that the steps which are on ask for, if any merge is among the
+    /// lines.
+    pub fn picture(&self) -> Option<Whose> {
+        let on: HashSet<u64> = self.steps_on(0).into_iter().collect();
+        let first = self.merges().next()?;
+        match self.merges().rfind(|l| on.contains(&l.n)) {
+            // A tag may have been written into it since, and a person said that it
+            // is the same. Up to the next merge that counts.
+            Some(line) => {
+                let next = self
+                    .merges()
+                    .find(|m| m.n > line.n)
+                    .map_or(u64::MAX, |m| m.n);
+                let mut since = self
+                    .lines
+                    .iter()
+                    .rev()
+                    .filter(|l| l.n < next && l.n >= line.n);
+                since.find_map(|l| l.whose.clone())
+            }
+            None => first.pictured("was"),
+        }
+    }
+
+    /// The marks of the picture that is asked for and what is still to be checked of
+    /// it: as the record said that its own merge brought, and as the merge after it
+    /// found them beside the copy that was kept. A record without a mark has none, and
+    /// so has a picture without a record: that is how every picture is judged that lies
+    /// there under the photograph's name.
     pub fn marks_of_the_picture(&self) -> Vec<String> {
         let on: HashSet<u64> = self.steps_on(0).into_iter().collect();
-        let merge = |l: &&Line| l.is("step") && l.kind == MERGE && on.contains(&l.n);
-        let last = self.lines.iter().rev().find(merge);
-        last.map(|l| l.marks.clone()).unwrap_or_default()
+        let own = self.merges().rfind(|l| on.contains(&l.n));
+        let next = self.merges().find(|l| own.is_none_or(|o| l.n > o.n));
+        let mut all: Vec<String> = Vec::new();
+        for (line, keys) in [(own, ["marks", "owed"]), (next, ["was_marks", "was_owed"])] {
+            let what = line.and_then(|l| l.what.as_ref());
+            for said in keys.iter().filter_map(|key| what?.get(key)) {
+                let said: Vec<String> = serde_json::from_value(said.clone()).unwrap_or_default();
+                all.extend(said);
+            }
+        }
+        // A step of before its record's words were kept apart.
+        if let Some(own) = own
+            && own.what.as_ref().is_none_or(|w| w.get("marks").is_none())
+        {
+            all.extend(own.marks.iter().cloned());
+            all.retain(|m| m != Mark::NotDeclared.word());
+        }
+        let mut seen = HashSet::new();
+        all.retain(|m| seen.insert(m.clone()));
+        all
     }
 
     /// Where that picture is.
@@ -206,15 +346,14 @@ impl History {
         let Some(want) = self.picture() else {
             return Master::Beside;
         };
-        if want.is_beside(&self.edits) == Some(true) {
+        let last = self.lines.iter().rev().find_map(|l| l.whose.as_ref());
+        let beside = want.is_beside(&self.edits) == Some(true);
+        if beside && (last == Some(&want) || want.has_its_linear(&self.edits)) {
             return Master::Beside;
         }
-        match want.elsewhere(&self.edits) {
-            Some(file) => Master::At(file),
-            None => Master::Gone(format!(
-                "the master before it, {} of {} bytes, is not in the folder any more",
-                want.name, want.bytes
-            )),
+        match want.developed(&self.edits) {
+            Ok(file) => Master::At(file),
+            Err(why) => Master::Gone(why),
         }
     }
 
