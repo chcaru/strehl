@@ -16,6 +16,7 @@ import sys
 import tempfile
 import textwrap
 import threading
+import time
 import types
 import unittest
 from unittest import mock
@@ -104,6 +105,15 @@ elif words[0] == 'window':
 else:
     print(json.dumps({'refused': 'this is no history'}))
 '''
+# A door to the history that says yes to everything, and writes down what it was asked and in which environment.
+DOOR = r'''
+import json, os, pathlib, sys, time
+ask, here = json.loads(sys.stdin.read()), pathlib.Path(__file__).resolve().parent
+(here / f'asked-{time.time_ns()}.json').write_text(json.dumps({'ask': ask, 'env': dict(os.environ)}))
+settings = {'version': 1, 'global': {}, 'regions': []}
+print(json.dumps({'settings': settings, 'lines': [], 'end': [1, 'c'], 'done': {'lines': [1], 'author': 'agent', 'took': None, 'waits': [], 'same': False, 'unseen': []},
+                  'found': None, 'unseen': []}))
+'''
 
 
 def quiet(f, *given, **named):
@@ -186,6 +196,16 @@ class Guards(unittest.TestCase):
                                 env=os.environ | env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
     # ---- 1. the shots ------------------------------------------------------------------------------------------
+
+    def door(self):
+        """A made-up door to the history. Gives back what it was asked so far."""
+        (self.engine / 'door.py').write_text(DOOR, 'utf-8')
+        file = self.engine / ('door.cmd' if os.name == 'nt' else 'door')
+        file.write_text(f'@"{sys.executable}" -B "%~dp0door.py" %*\r\n' if os.name == 'nt' else
+                        f'#!/bin/sh\nexec "{sys.executable}" -B "$(dirname "$0")/door.py" "$@"\n')
+        file.chmod(0o755)
+        os.environ['BENCH_HISTORY'] = str(file)             # the patch of setUp takes it away again
+        return lambda: [json.loads(p.read_text()) for p in sorted(self.engine.glob('asked-*.json'))]
 
     def ways_in(self):
         """The folder of the shots by every name that a careless caller may give it."""
@@ -296,6 +316,25 @@ class Guards(unittest.TestCase):
                 self.untouched()
         self.assertFalse((self.root / 'state.json').exists())
 
+    def test_a_layer_reaches_the_history_and_leaves_nothing(self):
+        """The door gets no switch of the caller's but the one that a layer needs, and no folder of a person's."""
+        asked = self.door()
+        temp = self.root / 'temp'
+        temp.mkdir()
+        edits = self.store / 'beetle.strehl-edits.json'
+        edits.write_text(json.dumps({'version': 1, 'global': {}, 'regions': []}))
+        S_ = self.stack(settings=str(edits), turn=0)
+        more = {'STREHL_EDIT_HISTORY': 'on', 'STREHL_WARPMAP': str(self.shots / 'made-0000.ARW')}
+        with mock.patch.dict(os.environ, more), mock.patch('tempfile.tempdir', str(temp)), mock.patch.object(history, '_lit_ground', lambda *_: None):
+            quiet(history.layer, S_, np.full((8, 8, 3), .1, np.float32), name='deeper')
+        last = asked()[-1]
+        self.assertEqual(last['ask']['call'], 'layer')
+        self.assertEqual(last['env'].get('STREHL_EDIT_HISTORY'), 'on')
+        self.assertNotIn('STREHL_WARPMAP', last['env'])
+        self.assertNotEqual(Path(last['env']['LOCALAPPDATA']), self.real)
+        self.assertEqual(list(temp.iterdir()), [])
+        self.assertEqual(list(self.real.iterdir()), [])
+
     def test_the_engine_never_gets_the_persons_own_folder(self):
         S_ = self.stack()
         quiet(bench.develop, S_, out=self.mine / 'a.tiff')
@@ -313,6 +352,30 @@ class Guards(unittest.TestCase):
             self.assertTrue(own, 'without the name the engine falls back to another folder')
             self.assertNotEqual(s['env'].get('STREHL_CACHE_DIR'), 'x')
         self.assertEqual(list(self.real.iterdir()), [])
+
+    def test_no_page_goes_into_a_capture(self):
+        c, _ = quiet(bench.compose, self.stack(), 'plate', page=(40, 30))
+        for how, at in self.ways_in():
+            for what, do in (('write', lambda at: c.write(at / 'plate.png')), ('svg', lambda at: c.write(at / 'plate.svg')),
+                             ('by_hand', lambda at: c.by_hand(at / 'plate.html')),
+                             ('develop', lambda at: bench.develop(c, out=at / 'plate.png'))):
+                with self.subTest(how=how, what=what), self.assertRaisesRegex(ValueError, 'capture'):
+                    quiet(do, at)
+        self.untouched()
+
+    def test_no_history_lies_in_a_capture(self):
+        asked = self.door()
+        edits = self.shots / 'made-0000.strehl-edits.json'
+        edits.write_text('{"version": 1}')
+        self.before = seen(self.shots), seen(self.library)
+        S_ = self.stack(settings=str(edits), turn=0)
+        light = np.zeros((8, 8, 3), np.float32)
+        for what, do in (('layer', lambda: history.layer(S_, light)), ('tried', lambda: history.tried(S_, {'a': 1})),
+                         ('undo', lambda: history.undo(S_)), ('keep', lambda: history.keep(S_, 'one'))):
+            with self.subTest(what), self.assertRaisesRegex(ValueError, 'capture'):
+                quiet(do)
+        self.assertEqual(asked(), [])
+        self.untouched()
 
     # ---- 2. the house ------------------------------------------------------------------------------------------
 
@@ -379,6 +442,20 @@ class Guards(unittest.TestCase):
                             quiet(bench.use, 'gift', mine=True)
                         quiet(bench.shelf, np.zeros((32, 32, 3), np.float32) + .2)       # tries every tool there is
                     self.assertFalse((self.root / 'it ran').exists(), 'a stranger\'s code ran')
+
+    def test_a_reader_is_somebody(self):
+        """No name proves a reading. But the names of nobody, and the author's own in other letters, are none."""
+        shelf = self.root / 'repository'
+        (shelf / 'shelf').mkdir(parents=True)
+        e = types.SimpleNamespace(loose=True, author='the maker', file=self.root / 'tool.py')
+        e.file.write_text('def tool(p): return p')
+        with mock.patch.object(S, 'cards', lambda *_: {'tool': e}), mock.patch.object(S, 'ROOT', shelf):
+            for who in ('agent', 'own agent', 'Own  Agent', 'another own agent', 'author unknown', 'The Maker', ' the  maker ', 'its person',
+                        'Strehl', 'a name', 'WHO', 'somebody', 'x', 'a | b', 'two\nlines'):
+                with self.subTest(who), self.assertRaises(S.Refused):
+                    S.sign('tool', who)
+            self.assertFalse((shelf / 'shelf/read.txt').exists())
+            self.assertIn('a second reader', S.sign('tool', 'a second reader'))
 
     def test_ones_own_tool_still_runs(self):
         shelf = self.root / 'own shelf'
@@ -483,6 +560,69 @@ class Guards(unittest.TestCase):
                 quiet(bench.develop, S_, out=out)
         self.untouched()
 
+    def test_no_page_goes_into_the_library_or_behind_a_colon(self):
+        c, _ = quiet(bench.compose, self.stack(), 'plate', page=(40, 30))
+        for out in (self.library / 'plate.png', link(self.root / 'lib', self.library) / 'new' / 'plate.pdf'):
+            with self.subTest(str(out)), self.assertRaisesRegex(ValueError, 'closed'):
+                quiet(c.write, out)
+        with self.assertRaisesRegex(ValueError, 'closed'):
+            quiet(c.by_hand, self.library / 'plate.html')
+        if os.name == 'nt':
+            (self.mine / 'final.png').write_bytes(b'finished')
+            with self.assertRaisesRegex(ValueError, 'colon'):
+                quiet(c.write, str(self.mine / 'final.png') + ':more.png')
+        self.untouched()
+
+    def test_a_page_never_replaces_what_came_meanwhile(self):
+        """Also on a disk that knows no links, where the name was given by a copy: a program ended there left half a page."""
+        c, _ = quiet(bench.compose, self.stack(), 'plate', page=(40, 30))
+        C, out = sys.modules['bench.compose'], self.mine / 'plate.png'
+        def came(file, a, k, real=C.draw.png):
+            real(file, a, k)
+            out.write_bytes(b'what its person saved meanwhile')
+        no_links = mock.patch('os.link', side_effect=OSError('this disk has no links'))
+        with mock.patch.object(C.draw, 'png', came), no_links, self.assertRaises(FileExistsError):
+            quiet(c.write, out)
+        self.assertEqual(out.read_bytes(), b'what its person saved meanwhile')
+        out.unlink()
+        def ends(*_):
+            raise KeyboardInterrupt
+        with mock.patch('shutil.copyfileobj', ends), no_links, contextlib.suppress(KeyboardInterrupt):
+            quiet(c.write, out)
+        if out.exists():                                    # whole, or not at all
+            import cv2
+            self.assertIsNotNone(cv2.imread(str(out)))
+        self.assertEqual([p.name for p in self.mine.iterdir() if p != out], [])
+
+    def test_a_page_whose_name_is_a_device(self):
+        S_ = self.stack()
+        for name in ('nul', 'con', 'aux', 'com1', '..', '../../beside', 'a:b', 'plate.', '', ' '):
+            with self.subTest(name):
+                try:
+                    c, _ = quiet(bench.compose, S_, name, page=(40, 30))
+                except ValueError:
+                    continue
+                self.assertEqual(c.folder.resolve().parent, (S_.folder / 'pages').resolve())
+                self.assertTrue(c.file.is_file() and c.file in list((S_.folder / 'pages').rglob('page.json')))
+
+    def test_an_answer_stays_out_of_a_persons_own_history(self):
+        """Row.read writes by itself: into the history of settings in the store, and into nobody's own."""
+        asked = self.door()
+        own = self.root / 'his own'
+        own.mkdir()
+        for where, wrote in ((own, False), (self.store / 'copies', True)):
+            with self.subTest(str(where.name)):
+                where.mkdir(exist_ok=True)
+                edits = where / 'beetle.strehl-edits.json'
+                edits.write_text(json.dumps({'version': 1, 'global': {}, 'regions': []}))
+                S_ = self.stack(f'beetle {where.name}', settings=str(edits), turn=0)
+                before = len(asked())
+                row, _ = quiet(bench.ask, S_, 'Is it dirt?')
+                _, said = quiet(row.read, 'it is wax')
+                self.assertEqual(len(asked()) > before, wrote)
+                self.assertEqual(row.answers[-1]['words'], 'it is wax')             # the answer is kept in either case
+                self.assertEqual('stacks.json' in said and 'copy' in said, not wrote)
+
     def test_the_real_places_are_closed_even_under_a_scratch_folder(self):
         mock.patch.stopall()
         import importlib
@@ -524,6 +664,27 @@ class Guards(unittest.TestCase):
         self.assertEqual(len(S_.state['masks']), 30)
         self.assertEqual(len({a['words'] for a in row.answers}), 30)
         self.assertEqual([p.name for p in S_.folder.rglob('*.part')], [])
+
+    def test_two_at_one_page_lose_nothing(self):
+        S_ = self.stack()
+        many = [self.child('''
+            import numpy as np
+            sys.stdout = open(os.devnull, "w")
+            S = bench.stack("beetle")
+            n = int(sys.argv[1])
+            for k in range(4):
+                c = bench.compose(S, "plate", page=(40, 30))
+                c.pane(f"picture {n}-{k}", np.full((40, 60, 3), 1000 * k, np.uint16), box=(1, 1, 9, 6))     # the same four for all
+                c.hand(f"word {n}-{k}", by=f"hand {n}", new=True, text="mine", box=(3, 3))
+            ''', n) for n in range(6)]
+        for p in many:
+            _, wrong = p.communicate(timeout=300)
+            self.assertEqual(p.returncode, 0, wrong[-1500:])
+        c, _ = quiet(bench.compose, S_, 'plate')
+        self.assertEqual(len(ph.read(c.file)['panes']), 48)
+        self.assertEqual([p.name for p in S_.folder.rglob('*.part')], [])
+        for file in c.folder.glob('*.npy'):
+            np.load(file)
 
     def test_two_photographs_that_windows_holds_for_one(self):
         self.stack('beetle', turn=0)
@@ -568,6 +729,41 @@ class Guards(unittest.TestCase):
             quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
         self.assertEqual([p.name for p in self.store.iterdir()], [])
         self.assertEqual(list(self.engine.glob('seen-*')), [])
+
+    def test_a_fill_looks_at_the_memory_first(self):
+        """Without a lock folder there is no turn to wait for: it looks once, and says what is missing."""
+        big = [mock.patch.object(bench, 'HEAVY', 10, create=True)]
+        with contextlib.ExitStack() as all_:
+            for patch in (*big, mock.patch.object(D.pace, 'available', lambda: 11)):
+                all_.enter_context(patch)
+            os.environ.pop('BENCH_LOCKS', None)
+            with self.assertRaisesRegex(MemoryError, '11 GB.*27.*BENCH_NEED_GB'):
+                quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
+            self.assertEqual([p.name for p in self.store.iterdir()], [])
+            self.assertEqual(list(self.engine.glob('seen-*')), [])
+            os.environ['BENCH_NEED_GB'] = '5'               # and whoever knows better says so
+            quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
+
+    def test_a_fill_waits_for_its_turn(self):
+        locks = self.root / 'locks'
+        (locks / 'queue').mkdir(parents=True)
+        lock = locks / 'gpu.lock'
+        lock.mkdir()
+        (lock / 'owner.txt').write_text('another lane\n')
+        p = self.child('w = bench.window(sys.argv[1], at=(8, 8), size=16, turn=0)', self.shots, BENCH_LOCKS=str(locks))
+        until = time.time() + 60
+        while not list((locks / 'queue').glob('*.txt')) and p.poll() is None and time.time() < until:
+            time.sleep(.05)
+        time.sleep(3)
+        self.assertEqual(list(self.engine.glob('seen-*')), [])              # not while somebody else has the card
+        (lock / 'owner.txt').unlink()
+        lock.rmdir()
+        _, wrong = p.communicate(timeout=120)
+        self.assertEqual(p.returncode, 0, wrong[-1500:])
+        self.assertGreater(len(list(self.engine.glob('seen-*'))), 0)
+        self.assertEqual([q.name for q in locks.rglob('*')], ['queue'])     # and it gave back what it took
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(locks), BENCH_HOME=str(self.root / 'home')), mock.patch.object(D.pace, 'SAY_S', 0), render.held('mine', need=0):
+            quiet(bench.window, self.shots, at=(24, 8), size=16, turn=0)    # inside a hold of one's own it goes on
 
     def test_two_fills_at_once_do_not_read_each_others_log(self):
         (self.engine / 'slow').write_text('3')

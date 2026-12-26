@@ -17,11 +17,12 @@ All checks here are author-run. Nobody else has read the mends yet.
 | 4 | No default of everybody's is changed | Calls that might write into the repository | held | held |
 | 5 | A stranger's code does not run unread | A folder laid on one's own shelf, unsigned or signed as one signs; a whole shelf from another PC | **not held** | held, with one gap |
 | 6 | What a person made is not written over | Two programs at once, a program ended by force, a full disk, a name that another keeps, streams behind a colon, links | **not held** | held |
-| 7 | The PC does not choke | A fill on a full disk; two fills at once | **not held** | the disk is looked at; memory and the lock are not |
+| 7 | The PC does not choke | A fill on a full disk; two fills at once | **not held** | held for a fill: disk, memory and turn are looked at first |
 
-MEASURED: of the 30 tests in `scripts/test-bench-guards.py`, 26 fail on the bench as it was
-(`2b4da9a51`) and all pass now. The four that passed before are the rows "held", and two that check that
-a mend breaks nothing.
+MEASURED, first round: of 30 tests in `scripts/test-bench-guards.py`, 26 failed on the bench as it
+was (`2b4da9a51`). The four that passed before are the rows "held", and two that check that a mend
+breaks nothing. Second round, after main had brought `compose`, `layer` and the history's pages
+(`e9fb5bd77`): 11 more tests, and 10 of them failed on the two merged as they were. All 41 pass now.
 
 ```
 python scripts/test-bench-guards.py
@@ -39,7 +40,14 @@ pages. Afterwards all 67 files of the shots had the same bytes and the same time
 caller's `LOCALAPPDATA` was empty. Both fills came back with one folder and each with its own place
 in it. That two folders stay apart was shown with the made-up engine alone.
 
-The older suites with the engine, in parts, because a whole run was not wanted while others waited:
+Second round, MEASURED the same way: `window` twice, `fold`, `why`, `finish`, `lost`, `peek`,
+`stack`, `renders`, `offer`, `Row.read`, `compose` with `.write` and `.by_hand`. After each call the
+67 files were as before. `layer` ran against the real history program without the engine, so what it
+says of the black ground was not measured: a line, a layer in the settings, and an undo. On the two
+merged as they were it was refused.
+
+The older suites with the engine, first round, in parts, because a whole run was not wanted while
+others waited:
 
 - `test-help.py`: the tests of the changed pages only. They pass.
 - `test-bench-m1.py`: the four classes that need the engine pass, each in a process of its own under
@@ -50,7 +58,9 @@ The older suites with the engine, in parts, because a whole run was not wanted w
   load. Run alone it failed 5 times of 10 here and once of 7 on the old bench. So the start itself
   was timed, 12 times each, in turns: median 2.4 s here and 2.4 s before with `pace`, 3.4 s and 3.5
   s with `render`. This change does not slow it; the three seconds are too few on a busy PC. The
-  code of the lock was not changed.
+  code of the lock was not changed. Since the second round the test waits for the event, with 30
+  seconds as the limit, and asserts that the first program still holds; the words are those of
+  `impl/tb-practice`. It passed five times of five.
 
 These runs found a fault of this lane, now mended: `Row.read` no longer said that a page of the
 first form does not tell whether he painted.
@@ -79,6 +89,25 @@ The worst first. "Test" is the method in `scripts/test-bench-guards.py`, without
 | 16 | A note cut short closed its place for ever; two programs that wrote the made stack at once: one died; a fill began on a full disk | An unreadable note counts as none; the second takes what the first made; the disk is looked at first | `a_note_cut_short_is_no_end`, `the_made_stack_written_twice_at_once`, `a_fill_looks_at_the_disk_first` |
 | 17 | A recipe's `arguments` went to the engine as they stood: `--sensor-master`, `--window-store` and others name a file or folder to write | Refused: a recipe names no place to write | `a_recipe_names_no_place_to_write` |
 
+The second round, on `compose`, `layer`, and what the first had left open:
+
+| | The hole | The mend | Test |
+| --- | --- | --- | --- |
+| 18 | `compose` wrote its page, and the page for a hand, into a capture folder and into the desktop's library, and behind a colon | `_new` asks `closed.py` too. `develop(c, out=)` goes the same way | `no_page_goes_into_a_capture`, `no_page_goes_into_the_library_or_behind_a_colon` |
+| 19 | **The first round and `layer` broke each other when they met.** The mend for hole 2 gave the history's program no switch at all, and a layer needs `STREHL_EDIT_HISTORY` | That one switch goes through, and no other | `a_layer_reaches_the_history_and_leaves_nothing` |
+| 20 | With settings that lie in a capture, `layer`, `undo`, `keep` and an answer had the history written beside the shots | Refused before the program starts | `no_history_lies_in_a_capture` |
+| 21 | An answer (`Row.read`, `asks`) went by itself into the history beside whatever settings `stacks.json` named, also a person's own | Only where the settings lie in `BENCH_STORE`. Else the answer stays in its offer, and the call says so | `an_answer_stays_out_of_a_persons_own_history` |
+| 22 | On a disk without links a page got its name by a copy: ended half way, half a page had the final name | It gets its name in one stroke | `a_page_never_replaces_what_came_meanwhile` |
+| 23 | A page called `nul` waited 20 seconds and failed; one without a name lay among the folders of the others | Such a name gets a code behind it | `a_page_whose_name_is_a_device` |
+| 24 | `window` took no turn on the card and looked at no memory | It waits for both where `BENCH_LOCKS` names a lock folder. Without one it looks once at the memory, and refuses | `a_fill_waits_for_its_turn`, `a_fill_looks_at_the_memory_first` |
+| 25 | `shelf.py --read` took any name for the reader, also "agent", and the author's own in capitals | Names of nobody are refused, and the author's own in any spelling | `a_reader_is_somebody` |
+
+`two_at_one_page_lose_nothing` passed before too: six programs on one page kept all their panes and
+hands.
+
+`layer` and `keep` still write beside a person's own settings when a caller asks for just that: it
+is what they are for, and the desktop shows it as a step that can be taken back.
+
 ## What changes for a caller
 
 - **A tool that lies on somebody's own shelf from before this change stops running** until its file
@@ -87,6 +116,12 @@ The worst first. "Test" is the method in `scripts/test-bench-guards.py`, without
 - **No page and no picture goes into a folder where a shot lies, and a kept name belongs to who
   signed it.** `test-bench-m1.py` did both: its pages have a folder of their own now, and its
   classes sign with one name.
+- `window` waits for its turn where `BENCH_LOCKS` is set. **Whoever holds the lock by hand must take
+  that name away for the call, or it waits for him for ever.** `with render.held(...)` round it is
+  still right.
+- Without a lock folder a fill of 1 GB of shots or more is refused under 27 GB of free memory.
+  `BENCH_NEED_GB` names another figure.
+- An answer reaches the history only for settings in `BENCH_STORE`.
 - The made stack is written anew once, for its folder is named by a hash of `made.py`, and that file
   changed. Windows of the old one stay where they are.
 - Beside `state.json` and `choice.json` lies an empty `.lock` file. It holds nothing and may be
@@ -95,19 +130,20 @@ The worst first. "Test" is the method in `scripts/test-bench-guards.py`, without
 
 ## What is still open
 
-- **ARGUED, not tried.** That the engine writes to the file which a switch of hole 2 names was read in
-  its source; the test shows that it was started with that name. The network road to the same folder
-  (`\\localhost\c$\...`) is met in the code and has no test: it needs a share. That the real library is
-  refused was tested by its name in the list, never by a write.
+- **ARGUED, not tried.** That the engine writes to the file which a switch of hole 2 names was read
+  in its source; the test shows that it was started with that name. The network road to the same
+  folder (`\\localhost\c$\...`) is met in the code and has no test: it needs a share. That the real
+  library is refused was tested by its name in the list, never by a write.
 - **Guard 5 has a gap.** Whoever puts a stranger's file has it run at once, for `put` runs what it
-  takes; its page says so. Nothing can tell whether he read it. Nor does the code of a tool that runs
-  meet any wall: it may do what its caller may.
-- **Guard 7 rests on words for memory and the card.** `window` takes no lock and looks at no memory. Its
-  page says so and names `render.held`. A fill on a PC with 10 GB free would begin.
-- **Guard 2.** A name of a person or a place in plain words is known only from `private.txt`. A day such
-  as "24.12.26", or one with "24th", still passes: another lane has the days.
-- **Guard 4.** `scripts/shelf.py --read` takes any name for the reader. Only the review of a commit
-  holds that.
-- `Row.read` writes an answer into the history beside the settings file that `stacks.json` names. If
-  that is the person's own file and no copy, the history grows there. The page asks for a copy; nothing
-  checks it.
+  takes; its page says so. Nothing can tell whether he read it. Nor does the code of a tool that
+  runs meet any wall: it may do what its caller may.
+- **Guard 7.** A fill that has begun is not ended when memory runs short, as `develop` ends its own.
+  `fold` and `finish` take no turn by themselves; their pages say so. That a stack of under 1 GB
+  needs no more than 2 GB is ARGUED from the made stack.
+- **Guard 2.** A name of a person or a place in plain words is known only from `private.txt`. A day
+  such as "24.12.26", or one with "24th", still passes: another lane has the days.
+- **Guard 4 and 5.** Nobody can prove that a reader read. `--read` refuses names that name nobody;
+  the rest is the review of the commit.
+- **A second agent that runs `compose` under a page's name takes over the code's part of that
+  page**, and panes that it does not name are switched off. What hands did stays. The page says "the
+  same name opens the same page", so this was left as it is.

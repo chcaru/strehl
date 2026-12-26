@@ -234,14 +234,21 @@ def read():
     return {(r[0], r[1]): r[2] for r in rows if len(r) == 3 and r[0][:1] != '#' and all(r)}
 
 
+NAMELESS = ('agent', 'own agent', 'another own agent', 'another agent', 'author unknown', 'a name', 'who', 'somebody', 'nobody', 'reader',
+            'a reader', 'the reader', 'person', 'the person', 'its person', 'my person', 'strehl')
+
+
 def sign(name, who):
     """Writes one row into `shelf/read.txt`: `who` has read all of one tool's present text. Nothing else writes there."""
     e = cards().get(name)
     if e is None or not e.loose:
         raise Refused(f'{name!r} is no loose tool of the shelf in the repository')
-    if not who.strip() or short(who):
+    plain = lambda name: ' '.join(name.split()).casefold()
+    if len(plain(who)) < 3 or short(who) or '|' in who or '\n' in who:
         raise Refused(f'the reader is a name{": it " + short(who) if short(who) else ""}')
-    if who == e.author:
+    if plain(who) in NAMELESS:
+        raise Refused(f'{who!r} names nobody: every agent without a name is called so. Sign with a name that tells who read it')
+    if plain(who) == plain(e.author):
         raise Refused(f'{who} wrote it. Somebody else reads it')
     file, row = ROOT / 'shelf/read.txt', f'{name} | {_print_of(_text(e.file))} | {who}'
     rows = [r for r in (_text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
@@ -1046,6 +1053,8 @@ def put(what, sentence, name=None, of=None):
         it back. Without BENCH_SHELF it refuses. Nothing is written over: a second one of a name
         gets a number. Nothing leaves this PC, and it never asks. What you put runs here: a file with all that stands at its
         left edge, then its function on two small made patches, then its own test, small(), each as typed and as put.
+        It runs at once, with all that you may do on this PC: nothing asks whether you read it, and from then on it counts
+        as your own. Read all of a file from somebody else before you put it.
     Group: Share
     Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time
     Arguments:

@@ -434,6 +434,10 @@ class Row:
         """Why the history has not got all of them; '' when it has."""
         note, no = self._all, ''
         waits = [a for a in note['answers'] if 'line' not in a]
+        file = self.S.settings_file if waits else None
+        if file and not pathlib.Path(file).resolve().is_relative_to(ph.home().resolve()):
+            return ('The history has not got it: the settings that stacks.json names lie outside BENCH_STORE, so they may be its '
+                    "person's own, and an answer writes nothing beside those. Name a copy of them, in BENCH_STORE")
         history = _history() if waits else None
         for a in waits:
             who = types.SimpleNamespace(settings_file=self.S.settings_file, folder=self.S.folder, author=a.get('taken_by'),

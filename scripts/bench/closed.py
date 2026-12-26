@@ -18,6 +18,7 @@ import tomllib
 # What cameras call a shot. One of these, or the journal of a capture, makes a folder a capture.
 SHOTS = tuple('.arw .straw .dng .cr2 .cr3 .nef .nrw .raf .orf .rw2 .pef .srw .iiq .3fr .fff .x3f'.split())
 JOURNAL = 'events.jsonl'
+CAPTURES = 'strehlcaptures'                          # the folder where the receiver lays them, on whatever disk
 # The one switch of a path that is only read, among those that change no pixel.
 READ_ONLY = ('STREHL_CAPTURE_CHECKS',)
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
@@ -32,8 +33,7 @@ def areas():
     """The desktop's own folders. Under a scratch LOCALAPPDATA the real ones stay closed."""
     home = pathlib.Path.home()
     local = {str(home / 'AppData/Local'), os.environ.get('LOCALAPPDATA') or str(home / 'AppData/Local')}
-    return [home / 'Pictures/Strehl', pathlib.Path('D:/StrehlCaptures'),
-            *(pathlib.Path(at, name) for at in sorted(local) for name in ('strehl', 'StrehlCaptureReceiver', 'Programs/Strehl'))]
+    return [home / 'Pictures/Strehl', *(pathlib.Path(at, name) for at in sorted(local) for name in ('strehl', 'StrehlCaptureReceiver', 'Programs/Strehl'))]
 
 
 def is_capture(folder):
@@ -49,14 +49,22 @@ def refuse(path):
     real = pathlib.Path(os.path.realpath(path))
     if os.name == 'nt' and any(':' in part for part in real.parts[1:]):
         raise Closed(f'{path} names a place behind a colon, which Windows hides inside another file. Take a plain name')
+    if CAPTURES in (part.casefold() for part in real.parts):
+        raise Closed(f'{path} lies among the captures of the rig. They are only read; write to a folder of your own')
     for area in areas():
         if real.is_relative_to(os.path.realpath(area)) or _by_another_road(real, area):
             raise Closed(f'{path} lies in {area}, which is closed: it is the desktop\'s own. Write to a folder of your own')
-    home = pathlib.Path(os.path.realpath(pathlib.Path.home()))      # one lost shot beside it does not close all that lies below
-    for folder in (real, *real.parents):
-        if (folder in (real, real.parent) or folder not in (home, *home.parents)) and is_capture(folder):
-            raise Closed(f'{path} lies in the capture folder {folder}. Captures are only read; write to a folder of your own')
+    if folder := captured(real):
+        raise Closed(f'{path} lies in the capture folder {folder}. Captures are only read; write to a folder of your own')
     return real
+
+
+def captured(path):
+    """The capture folder that a path leads into, or None."""
+    real = pathlib.Path(os.path.realpath(path))
+    home = pathlib.Path(os.path.realpath(pathlib.Path.home()))      # one lost shot beside it does not close all that lies below
+    return next((folder for folder in (real, *real.parents)
+                 if (folder in (real, real.parent) or folder not in (home, *home.parents)) and is_capture(folder)), None)
 
 
 def folder(path):
@@ -133,7 +141,7 @@ def keep(file, write):
         with open(part, 'wb') as f:
             write(f)
         with contextlib.suppress(FileExistsError):
-            _named(part, file)
+            named(part, file)
     finally:
         part.unlink(missing_ok=True)
 
@@ -150,7 +158,7 @@ def new(out):
         put = []
         try:
             for file in sorted(room.iterdir(), key=lambda p: p.name == out.name):       # the file itself comes last
-                _named(file, out.with_name(file.name))
+                named(file, out.with_name(file.name))
                 put.append(out.with_name(file.name))
         except OSError:
             for file in put:
@@ -160,8 +168,8 @@ def new(out):
         shutil.rmtree(room, ignore_errors=True)
 
 
-def _named(file, name):
-    """Give a file its name, if nobody has it."""
+def named(file, name):
+    """Give a file its name, if nobody has it: in one stroke, so that it is there whole or not at all."""
     if os.name == 'nt':
         try:
             os.rename(file, name)                       # Windows refuses where one is

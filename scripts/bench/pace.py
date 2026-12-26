@@ -228,6 +228,13 @@ def held(what, need=START_GB):
         drop(ticket, lock, got)
 
 
+def look_first(need):
+    """Without a lock folder nobody waits, so look at the memory once and refuse what would push the PC over."""
+    if locks() is None and available() < need:
+        raise MemoryError(f'{available():.0f} GB of memory are free, and this asks for {need:.0f} to begin. Nothing was started. End what '
+                          'nobody needs, or name another figure in BENCH_NEED_GB')
+
+
 def run(command, env, log, heavy=None):
     """Run a program and return what it printed. `heavy` names a job that takes the lock. A job that the PC cannot
     carry any longer (under 10 GB of memory, or a quarter of an hour) is ended, and says so."""

@@ -27,7 +27,7 @@ os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import numpy as np
 
-from . import closed as _closed
+from . import closed as _closed, pace as _pace
 from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
@@ -145,11 +145,12 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         take more. The same call finds it again at once. A new build of the program, or any other switch,
         even one the engine does not know, is a new render and a new folder. If its files
         changed on disk it is refused, and the next call fills it again.
-        It does not take this PC's lock. Where several share the card, set BENCH_HOME to a folder of your own and put
-        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn,
-        and for 27 GB of free memory; `need=` names another figure. Start no program inside a hold that takes one too: it
-        waits for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own
-        that hold too: neither ever goes on.
+        A fill looks at the disk and at the memory first. For shots of 1 GB or more it asks for 27 GB of free memory, for less 2; the
+        number in BENCH_NEED_GB takes the place of that. Where BENCH_LOCKS names the lock folder of this PC, it waits for
+        its turn on the card and for the memory. Without that name there is no turn to wait for: it looks once, and refuses
+        where the memory is too short. A fill that has begun is not ended when memory runs short. Inside your own
+        `with render.held('what'):` it goes on at once. If you hold the lock by hand, take BENCH_LOCKS away for
+        the call, or it waits for you for ever. A window that is kept needs none of this.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
         does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
@@ -171,13 +172,32 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     asked = json.dumps([_sha(program.read_bytes()), str(stack), files, place, turn, switches,
                         _sha(pathlib.Path(map).read_bytes()) if map else None])
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
-    if (known := _noted(note)) and not again:
-        kept = store / known['kept']
-        if kept.is_dir():
+    def kept_one():
+        known = None if again else _noted(note)
+        if known and (store / known['kept']).is_dir():
             try:
-                return _placed(Window(kept, program, store, turn), place, note, opened=True)
+                return _placed(Window(store / known['kept'], program, store, turn), place, note, opened=True)
             except Damaged as why:
                 _aloud(f'the kept window is damaged and is filled again: {why}')
+        return None
+    if w := kept_one():
+        return w
+    need = _memory(sum(f[1] for f in files))
+    _pace.look_first(need)
+    with _pace.held(f'a window at {x}, {y}', need):         # its first fold, which measures it, comes in the same turn
+        return kept_one() or _fill(stack, program, store, place, turn, map, switches, files, size, note)
+
+
+HEAVY = 1e9         # bytes of shots. A stack of less is a small one, as the made stack is
+
+
+def _memory(shots):
+    # GB of free memory that a fill wants to begin: what BENCH_NEED_GB says, or what every job on the card asks for
+    said = os.environ.get('BENCH_NEED_GB')
+    return float(said) if said else _pace.START_GB if shots > HEAVY else 2.0
+
+
+def _fill(stack, program, store, place, turn, map, switches, files, size, note):
     need, free = min(sum(f[1] for f in files), 10e9 * max(1, (size / 800) ** 2)), shutil.disk_usage(store).free
     if free < need:
         raise OSError(f'{store} has too little room: {free / 1e9:.1f} GB are free, and this place may take {need / 1e9:.1f}. '
