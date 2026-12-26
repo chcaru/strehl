@@ -79,7 +79,7 @@ def _run(cmd, env, log):
 
 
 @call
-def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, program=None):
+def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, program=None, again=False):
     """Opens one place of a stack: every plane there, its noise, and what the merge made of it.
 
     When: This place looks painted, or too soft. Did the shots hold more than the picture shows?
@@ -101,6 +101,7 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
         turn (quarter turns to the left): stands the file upright. 1 for a camera on its side, 0 for one
             held level.
         program (a built strehl): the engine. Without one, BENCH_PROGRAM.
+        again (True or False): renders the stack once more though the window is kept, as when its finish.json is lost.
     Example:
         import numpy
         m = made_stack()                                 # a small beetle that a program drew
@@ -148,7 +149,7 @@ def window(stack, at, size=800, *, store=None, map=None, switches=None, turn=1, 
     asked = json.dumps([_sha(program.read_bytes()), str(stack), files, place, turn, switches,
                         _sha(pathlib.Path(map).read_bytes()) if map else None])
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
-    if note.is_file():
+    if note.is_file() and not again:
         kept = store / json.loads(note.read_text())['kept']
         if kept.is_dir():
             try:

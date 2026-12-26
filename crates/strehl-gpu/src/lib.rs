@@ -889,7 +889,7 @@ struct PendingSupport {
     tag: usize,
     buffer: wgpu::Buffer,
     index: wgpu::SubmissionIndex,
-    /// 0 while mapping, 1 mapped, 2 failed.
+    /// [`group_check::PENDING`], `MAPPED` or `FAILED`.
     state: std::sync::Arc<std::sync::atomic::AtomicU8>,
 }
 
@@ -2698,8 +2698,14 @@ impl GpuFold {
         let mut out = Vec::new();
         Self::drain_support(support, &mut out)?;
         if wait && !support.pending.is_empty() {
-            // Every copy is done; their mapping callbacks run on this poll.
+            // Every copy is done; their mapping callbacks run on this poll, or on
+            // another thread's that took them just before: wait for each one's word.
             lost::wait(&self.device, None, "GPU admission maps")?;
+            let told = |p: &PendingSupport| group_check::settled(&self.device, &p.state);
+            let _ = support
+                .pending
+                .iter()
+                .all(|p| told(p) != group_check::PENDING);
             Self::drain_support(support, &mut out)?;
             if !support.pending.is_empty() {
                 return Err("GPU admission maps: a copy did not finish".into());
@@ -4928,6 +4934,9 @@ impl GpuFold {
     }
 }
 
+#[cfg(test)]
+#[path = "support-tests.rs"]
+mod support_tests;
 #[cfg(test)]
 #[path = "upload-tests.rs"]
 mod upload_tests;
