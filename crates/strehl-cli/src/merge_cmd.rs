@@ -99,6 +99,8 @@ pub(crate) mod gpu_lost;
 pub(crate) mod halo;
 #[path = "merge_cmd/member-plan.rs"]
 mod member_plan;
+#[path = "merge_cmd/one-exposure.rs"]
+mod one_exposure;
 #[path = "merge_cmd/optical-restore.rs"]
 mod optical_restore;
 /// `stack --detail` (plan D2).
@@ -3207,6 +3209,7 @@ pub fn run(opts: &MergeOptions) -> Result<()> {
         );
     }
     coarse_evidence::preflight(opts, opts.pyramid.bands)?;
+    one_exposure::preflight(opts)?;
     match opts.backend {
         MergeBackend::Pyramid => run_pyramid(opts),
         MergeBackend::Estimator => run_estimator(opts),
@@ -7471,6 +7474,7 @@ impl BandWorker {
                                 tag,
                                 pinned_lift: f.pinned_lift(),
                                 edge_long: f.edge_long(),
+                                edge_apart: f.edge_apart(),
                             }),
                         )
                     })
@@ -11028,8 +11032,9 @@ fn run_pyramid_prepared_with_sensor(
         align_cmd::direct_cfa::validate_domain(paths, alignment.as_ref().map(|(map, _, _)| map), domain.rect)?;
     }
     coarse_evidence::preflight(opts, sizes.len() - 1)?;
-    #[cfg_attr(not(feature = "temporal-energy"), allow(unused_mut))]
+    one_exposure::preflight(opts)?;
     let mut cfg = coarse_evidence::for_pass(opts.pyramid, ca_refine::preview_active());
+    cfg = one_exposure::for_pass(cfg, &noise, ca_refine::preview_active());
     #[cfg(feature = "temporal-energy")]
     let temporal_mode = temporal_cpu::environment_mode()?;
     // A lateral-CA preview skips frames, and the temporal guide pairs each

@@ -140,12 +140,148 @@ What the glint layer makes of the mend's fold is **not known**: it needs a whole
 
 ## Owed
 
-- Rule 51 timings. None were taken, and no seconds here are a cost.
-- A whole render of the scarab with and without the mend: only that shows what the glint layer and the restoration make of it. Then the beetle and the dragonfly, which wait for the coordinator's word.
-- A review by somebody else, and the owner's look.
-- The bound at the camera's white level (62 of the scarab's 64 rest, all of the others').
+See the end of round 2.
 
 ## How to do it again
 
 `join.py` joins one plane at a place or in four strips; `lines.py <name> <plane>` gives B, C, D, F; `failing.py` their failing inputs; `made_again.py`, `rivals.py`, `ways.py`, `ten.py`, `rim.py` make the plane again in numpy, and the made planes; `third.py` finds the beetle's place;
 `madebytes.py` holds two programs against each other on made stacks; `rejoin.py`, `window.py`, `finish.py`, `sheets.py` make the window, its folds and the crops. The engine's part is `strehl shots --joined`.
+
+# Round 2
+
+The review of round 1 (`reviews/qf-joinblack.md`) found two faults: the mend dims the cores of glints in the fold, and it leaves the shorter exposure's noise in one colour while another colour is clipped.
+
+## Plan and lines (fixed by the coordinator before any work)
+
+- **G.** On the review's 311 glints, by its `tops.py`: at most 3 % lose more than a tenth of their top against today's fold, and the middle value of the top against the sharp plane is not under today's. Must fail: round 1's mend (64 of 311).
+- **C2.** At changed sites whose colour the long exposure holds, 99 % lie within 4 of the model's noises of it. Must fail: today (45 %), round 1 (83 %).
+- **R.** With the shorter exposure 0.5 px out of place on a made white glint, the coloured rim is not over 0.08 of the light. Must fail: each colour by its own clip alone (0.20).
+- D, E and "the card writes what the processor writes" stay as they were. The review's 28 blind places again, and its count of failing tiles near glints (680 today, 235 in round 1).
+- **Line A of round 1 is dropped.** The mend holds every value between the very bounds that line A tests, so line A could not fail it. C2 takes its place: it holds a value against the long exposure, not against the mend's own bounds, and round 1's mend fails it.
+
+## Where the tops are lost
+
+MEASURED by `round2/core.py`, which plays the engine's merge again from the kept planes (`round2/merge.py`; it gives the engine's own light within 0.062 DN at most). At the finest size in the core at 4263,5029:
+
+| Plane | light | detail | its noise | detail over noise | weight today | weight with round 1's mend |
+| --- | --- | --- | --- | --- | --- | --- |
+| the sharp one (138) | from the shorter exposure | 51,528 | 1,642 | 985 | 0.37 | 0.00 |
+| a blurred one (147) | 8,582, not clipped | 5,246 | 43 | 14,977 | 0.0 | 1.00 |
+
+- The merge weighs a plane by its detail over **its own noise**. Where a plane is clipped its light comes from the shorter exposure, whose noise is about 40 times larger there. A blurred plane is not clipped, keeps the long exposure and its small noise, and wins with a tenth of the detail.
+- The other three places show the same: plane 153 takes 0.99 at 4100,4904; plane 129 takes 1.00 at 4595,4212; planes 161 to 163 at 3835,5157.
+- Today's join spreads the shorter exposure, and its noise, round every glint and into the blurred planes too. That held them down, by luck. The mend takes that noise away, so the fault comes to light. But today's fold has it as well: at 3835,5157 planes 146 and 147 win over 151.
+- **So the cause lies in the merge, not in the join.** The first guess, that the shorter exposure's noise counts as sharpness, is not it: it is the unit in which sharpness is measured.
+
+## The two mends
+
+**In the merge: `STREHL_PYRAMID_ONE_EXPOSURE=on`** (off by default). Every plane's detail is held against the noise that the long exposure has at that light. First six times the extra noise of the shorter exposure is taken off the detail.
+Six is chosen on a made flat glint (`round2/flat.py`). The noise left there, as a share of one plane's: today 0.076; with 0 taken off 0.83; 1, 1.33; 2, 1.42; 3, 0.35; 4, 0.11; **6, 0.075**; 10, 0.075. With less, bright flat glints turn grainy. The scarab's picture is the same with any of them.
+
+**In the join: `STREHL_HIGHLIGHT_EDGE=colour`** (off by default). Each colour goes by its own clip. Where the two exposures disagree about a colour that the long one holds, all colours go by the brightest of the four photosites again, as `long` does.
+"Disagree" fades in from 2.5 to 3.5 of the shorter one's noises, and from 0.15 to 0.30 of the light; the smaller of the two counts.
+
+**A plane's own noise.** A plane rebuilt from shots that moved has more noise than the model everywhere. That noise is its own and stays with it: the rule compares with what most of the plane has.
+
+## Results against the lines (MEASURED)
+
+The engine's own fold of the scarab's window: joined with `colour` by 1addfe25f, folded with the merge rule on by a150b3390. `round2/judge.py`, `dimmed.py`, `hue.py`; the first two arms are the folds of round 1.
+
+| | today | round 1 | round 2 | line |
+| --- | --- | --- | --- | --- |
+| **G**: of 311 glints, those that lose over a tenth of their top | | 64 (20.6 %) | **0** | at most 3 %: PASS |
+| those that gain over a tenth | | 90 | 227 | |
+| top against the sharp plane, middle of the 64 that round 1 dims | 0.55 | 0.29 | **0.89** | not under 0.55: PASS |
+| the same, all 311 | 0.45 | 0.37 | **0.91** | |
+| area over half its own top, against the sharp plane | 1.67 | 2.32 | 1.05 | |
+| failing tiles near glints, elsewhere | 677, 214 | 232, 213 | **146**, 212 | not worse than round 1: PASS |
+| dark specks, the review's count, red, green, blue | 49, 53, 10 | 51, 60, 3 | 2, 2, 0 | |
+| dark specks, round 1's count | 708, 887, 10 | 225, 341, 4 | 5, 14, 0 | |
+| pixels near glints whose red, or blue, is off by over a quarter | 5.85 %, 13.68 % | 5.05 %, 9.77 % | 3.66 %, 7.53 % | |
+
+(The review counts 680 and 235 tiles; the count here is made again and gives 677 and 232.)
+
+**Line C2** (changed sites of a held colour within 4 noises of the long exposure), from planes that the engine joined with `colour`, scarab only:
+
+| Places | within 4 noises |
+| --- | --- |
+| the review's four on the scarab: 98.61, 97.39, 99.98, 99.97 % | together **99.46 %** |
+| six fresh ones: 99.13, 99.52, 96.93, 98.86, 98.04, 98.96 % | together **98.77 %** |
+| all ten (434 of 45,718 sites off) | **99.05 %** |
+| in numpy, the review's five places with the beetle: today 45.48, round 1 83.06, each colour by its own clip 99.82 | 99.26 % |
+
+C2 passes on the places that it was set on and on all ten together. **The six fresh places alone miss it by a little, and six of the ten single places lie under 99 %.** DERIVED: each colour by its own clip alone reaches 99.82 %, so what is left comes mostly from the places where the two exposures disagree and the rule goes by the brightest photosite on purpose.
+
+**Line R** (numpy, a made white glint, the shorter exposure 0.5 px out): today 0.552, round 1 0.071, each colour by its own clip 0.203 (fails, as it must), `colour` **0.077 to 0.079** in three directions: PASS, with little room. Other seeds 0.073 to 0.080.
+Outside the line: 1 px out gives 0.099, and glints of 4 to 12 clips give 0.12, as round 1's mend does.
+
+**Blind, the review's 28 places with three arms** (`round2/blind.py`, `blind-answers.json`, written before the key was opened): round 2 best at 20, today worst at the same 20, 8 alike (four glints, the four flat ones). At no place was round 1 or today better. The review had 21 better and 1 worse for round 1.
+The judge was the author, who knew by then what round 2's glints look like; this is not an independent look. The light was the numpy form's, which lies within 0.094 DN of the engine's fold.
+
+**Lines D and E, card and processor.** With both switches unset the bytes are those of round 1's program on three made stacks, on the card and the processor, and those of main's b7f9750a4 on two of them on the card. Without shorter exposures neither switch changes a byte.
+Line E with `colour` (`round2/untouched.py`, the ten places): 0 of 898,568 sites that the shorter exposure does not touch are changed. The input that must fail: the sites that it does touch, 11,059 of 60,880.
+With `long`, `colour`, the merge rule, and both together the card writes what the processor writes on all three (0 values apart), and so it does on the scarab's window (the light and the eight chosen planes, byte for byte).
+
+## The lobes put right (item 3)
+
+Round 1 named the exposure's whole steps and its noise as the cause. The resampler's negative lobes have a large part in it: a bright photosite beside the place takes light away from the pull. MEASURED in numpy (`round2/held.py lobes`): today's rule, with the shorter exposure pulled by the four photosites only, that is without lobes.
+
+| Place | dark faults today | without lobes | bright faults without lobes, with a floor at the darkest of the four | values off by over 4 noises: that way, round 1 |
+| --- | --- | --- | --- | --- |
+| scarab, plane 126 | 111 | 78 | 23 | 1,110, 232 |
+| scarab, plane 95 | 217 | 118 | 27 | 1,699, 157 |
+| beetle, plane 99 | 30 | 30 | 16 | 3,013, 2,128 |
+| scarab, review's place 1 | 298 | 172 | 54 | 3,267, 1,146 |
+| scarab, review's place 2 | 107 | 65 | 19 | 724, 279 |
+
+**So the simple mend at the pull does less than the rule of the four photosites.** With a floor it takes the dark faults away, but the bright ones and the noise in one colour stay.
+
+## A fault of mine in the merge rule, and who carries it
+
+The first two builds of the rule took noise for a shorter exposure's that was not. 1addfe25f took the higher noise of a plane rebuilt from moved shots for it, on the processor only, so the card and the processor differed at 625,186 values of a made stack.
+cb9f0dd8c took the least noise anywhere in a plane for the plane's own; a blend of two exposures has less than either, and the two differed at 501,449 values of another. `madebytes.py` found both. From 027edbbda on it is right.
+The fault lies in the fold only and only with the switch on. **The joined planes do not depend on it:** all 182 were joined by 1addfe25f, and no line of the join or the blend changed after it (VERIFIED: the later commits touch `pyramid-one-exposure.rs`, the device's fold and the upload). The window does not mix two joins.
+
+## Memory of the joined planes
+
+- The whole window was joined by program 1addfe25f, one plane at a time, 2 decode threads. Planes 0 to 122 had a limit of 8 GB of commit, planes 123 to 181 one of 8.5 GB (largest 8.22, plane 142).
+- Eleven planes passed 8 GB and were stopped, by the coordinator's word each ran once more alone (first peak, second peak, room before, GB): 102 (8.00, 6.37, 27.5), 104 (8.02, 6.32, 26.2), 106 (8.00, 6.46, 26.3), 108 (8.02, 6.44, 24.7), 110 (8.08, 6.48, 26.8), 112 (8.01, 6.34, 23.2),
+  114 (8.08, 6.42, 22.2), 118 (8.07, 6.51, 25.2), 120 (8.11, 6.48, 26.3), 122 (8.07, 6.51, 26.2), 123 (8.00, 6.50, 24.4). None passed 8.5 or 9 GB.
+- **Why one plane takes more or less from run to run.** MEASURED: 11 of 11 second runs took about 1.6 GB less than the first, and the lane's cache of shot shifts (`groups/*.windows.jsonl`) grew at first runs. ARGUED: it is the measuring of the shot shifts that holds the 1.6 GB; the second run reads them. It is not the read-ahead or the decode queue.
+  `shots --joined` takes about 8 GB of commit for a plane never seen and about 6.5 GB after.
+- **A limit not kept:** the ten single planes for line C2 below were joined by `join.py` with the default decode threads and without a stop. Peaks 6.45 to 8.30 GB; eight of the ten passed 8 GB. `join.py` now has 2 decode threads and stops at 8 GB.
+
+## The upload race (part 2)
+
+**What it was.** VERIFIED in the source of wgpu-core 30.0.1: a poll takes the finished callbacks from a list under a lock and runs them after it has let the lock go. `upload_frames` waited for its last copy, then asked a flag that its callback sets. When another thread's poll had taken that callback and not yet run it, the wait was over, the buffer was mapped, and the flag still said no: "GPU upload buffer was not re-mapped".
+**The mend** (a150b3390): it waits for the callback's word, at most two seconds, as the group check has done for the same reason. A mapping that failed is an error at once.
+
+- **The test fails before the mend.** `an_upload_waits_for_a_callback_that_another_thread_holds` makes the order of events by a stranger's callback that holds the other thread. On main's code it ends with main's own words; with the mend it passed in each of 7 runs. It needs a card, so it is run by hand (`--ignored`).
+- **Short renders on the card**, main's b7f9750a4 and a150b3390 in turn (`round2/race.py`): on one made stack 0 of 60 and 0 of 60 stopped; on another **1 of 60 with main's, 0 of 60 with the mend**. All that ended wrote the same bytes. The fault is rare, so the 120 clean renders alone would prove little; the test does.
+- **What a rule 51 timing must measure:** the time in `upload_frames` a plane, with and without the mend, on a typical stack and a four-shot one, both render passes. Where the callback has run the mend reads one flag more. No timing was taken.
+- **The same pattern stands in one more place and is not mended:** `drain_support` ("GPU admission maps: a copy did not finish"). Nothing else was to change here. It was not seen to stop a render.
+
+## Crops
+
+`qf-joinblack/crops2/<x>-<y>.png`, twelve places of 96 px, through the owner's Develop file. Columns: the finished picture of today, today's fold, round 1's, round 2's. Rows: bright, the same at 3 times, dark (the light over five, so that the tops are seen), the same at 3 times.
+The finished picture has a glint layer and a sharpening that a fold has not: hold the three folds against each other.
+
+- **What is seen (all twelve looked at).** Round 2's glints have the shape of the sharp plane, are the brightest of the three folds in their cores, and hold no black or coloured pixels.
+- **Much of that the finished picture of today has already**, from the glint layer. What it has not is seen best at `4140-4500` and `4500-4720`: a glint torn by black pixels there today is whole in round 2. `3860-5318` shows the same. These are the ones for the owner.
+- **The rim of the pit at 5100,5480 looks grainier** than in the finished picture. It is texture, not noise (MEASURED, `round2/rim_grain.py`): the fine detail of the teal rim goes with that of each of the planes 128 to 138, every one with its own noise, at 0.76 to 0.88, that of the yellow rim with plane 132 at 0.98. A box moved by 7 px reads 0.01 and -0.06.
+  Today's fold there goes with the planes 124 and 125 (0.72), which lie on the other side of the focus. What the owner thinks of the livelier rim is open.
+
+## Limits not fully kept in round 2
+
+- Eight single-plane joins passed 8 GB (above).
+- A fold was started inside a hold of the card's lock that it takes itself, so it waited for its own parent: the lock was held from 13:01 to 13:16 with nothing running. The next fold ran without the outer hold.
+
+## Owed
+
+- **Rule 51 timings** of both switches and of the race's mend. With the merge rule on there is one more noise pyramid a plane, a count of each plane's most frequent noise, and in the join one more look at the four photosites.
+- **A whole render** of the scarab with both switches: only that shows what the glint layer and the restoration make of the new glints.
+- **Subjects that nothing was tuned on**: the beetle and the dragonfly wait for the coordinator's word. The six of the merge rule and the ramps of `colour` were chosen on made glints and the scarab.
+- What share of the values that `colour` changes lies over 4 px from a clip: the 37 % in the switch's text is of `long`.
+- `STREHL_PYRAMID_ONE_EXPOSURE` together with the pit floors' second read: not looked at.
+- The admission maps' race.
+- An independent review, and the owner's look.

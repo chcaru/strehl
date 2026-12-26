@@ -1,6 +1,6 @@
 """The kept window of the green scarab with its planes joined with the mend; and the check of the planes joined again.
-    python -B window.py check <off|long>          each joined plane against the kept window's own
-    python -B window.py make                      a window of the mended planes, beside the kept one's form
+    python -B window.py check <off|long|colour>   each joined plane against the kept window's own
+    python -B window.py make <long|colour>        a window of the mended planes, beside the kept one's form
 What a fill measures over whole frames is taken from the kept window: each plane's noise share by size (`beta`) and the merge's thresholds."""
 import hashlib
 import json
@@ -11,7 +11,7 @@ import numpy as np
 
 WINDOW = pathlib.Path('G:/strehl-work/qf-pitfit/judge/store/scarab')
 OUT = pathlib.Path('G:/strehl-work/qf-joinblack/rejoined')
-MADE = pathlib.Path('G:/strehl-work/qf-joinblack/judge/store/scarab-long')
+MADE = {'long': 'scarab-long', 'colour': 'scarab-colour'}
 head = json.loads((WINDOW / 'window.json').read_bytes())
 _, _, W, H = head['rect']
 N = W * H
@@ -81,25 +81,26 @@ def check(arm):
             planes, 100 * np.mean(changed), 100 * min(changed), 100 * max(changed), far))
 
 
-def make():
-    MADE.mkdir(parents=True, exist_ok=True)
+def make(arm):
+    made = pathlib.Path('G:/strehl-work/qf-joinblack/judge/store') / MADE[arm]
+    made.mkdir(parents=True, exist_ok=True)
     at, frames = 0, []
-    with open(MADE / 'planes.bin', 'wb') as out:
+    with open(made / 'planes.bin', 'wb') as out:
         for frame in head['frames']:
             blocks = []
-            for v in joined('long', frame['plane']):
+            for v in joined(arm, frame['plane']):
                 listed, b = pack(v)
                 out.write(b)
                 blocks.append([at, listed, sha(b)])
                 at += len(b)
             frames.append(frame | {'blocks': blocks})
-    new = head | {'frames': frames, 'switches': head['switches'] | {'STREHL_HIGHLIGHT_EDGE': 'long'}}
-    new['key'] = sha((head['key'] + ' planes joined again, STREHL_HIGHLIGHT_EDGE=long').encode())
-    (MADE / 'whole.f32').write_bytes((WINDOW / 'whole.f32').read_bytes())
+    new = head | {'frames': frames, 'switches': head['switches'] | {'STREHL_HIGHLIGHT_EDGE': arm}}
+    new['key'] = sha((head['key'] + ' planes joined again, STREHL_HIGHLIGHT_EDGE=' + arm).encode())
+    (made / 'whole.f32').write_bytes((WINDOW / 'whole.f32').read_bytes())
     text = json.dumps(new).encode()
-    (MADE / 'window.json').write_bytes(text)
-    (MADE / 'window.sha256').write_text(sha(text))
+    (made / 'window.json').write_bytes(text)
+    (made / 'window.sha256').write_text(sha(text))
     print('made', at / 1e9, 'GB')
 
 
-check(sys.argv[2]) if sys.argv[1] == 'check' else make()
+check(sys.argv[2]) if sys.argv[1] == 'check' else make(sys.argv[2])

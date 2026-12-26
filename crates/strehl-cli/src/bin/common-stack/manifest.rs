@@ -138,6 +138,7 @@ impl Merge {
             pooled_evidence: false,
             pooled_evidence_ratio: 1.0,
             relative_evidence: None,
+            one_exposure: None,
         })
     }
 }
