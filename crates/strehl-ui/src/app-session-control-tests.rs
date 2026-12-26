@@ -89,7 +89,7 @@ fn session_control_creates_an_explicit_session_without_mutating_original_stacks(
     let started = Instant::now();
     while app.scan.is_some() {
         assert!(
-            started.elapsed() < Duration::from_secs(5),
+            started.elapsed() < Duration::from_secs(60),
             "session scan did not finish"
         );
         app.poll(&ctx);

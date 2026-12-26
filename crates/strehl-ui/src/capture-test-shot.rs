@@ -497,6 +497,7 @@ mod tests {
             deadline: now + TEST_SHOT_TIMEOUT,
         };
         let run = own_run::tests::write_run(dir.path(), "stack-1", "test", &[37556], 1);
+        own_run::tests::dated_after_the_request(&run);
         let mut s = snapshot(
             json!({"camera_revision":1,"plan_revision":1,"sequence_id":5,"phase":"capturing","busy":true}),
         );

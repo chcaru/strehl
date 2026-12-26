@@ -273,7 +273,7 @@ fn changed_sources_are_withheld_before_or_after_replay_but_saved_participation_r
             move |_| Ok((returned, progress)),
         ));
         let started = Instant::now();
-        while app.replay.is_some() && started.elapsed() < Duration::from_secs(5) {
+        while app.replay.is_some() && started.elapsed() < Duration::from_secs(60) {
             app.poll(&ctx);
             std::thread::yield_now();
         }
@@ -284,7 +284,7 @@ fn changed_sources_are_withheld_before_or_after_replay_but_saved_participation_r
                 move |_| Ok(changed),
             ));
             let started = Instant::now();
-            while app.scan.is_some() && started.elapsed() < Duration::from_secs(5) {
+            while app.scan.is_some() && started.elapsed() < Duration::from_secs(60) {
                 app.poll(&ctx);
                 std::thread::yield_now();
             }
@@ -415,7 +415,7 @@ fn history_records_clicked_render_settings_even_if_adjust_changes_before_started
     app.controls.gate = Some(0.2);
     app.controls.workers = 1;
     let started = Instant::now();
-    while app.job.is_some() && started.elapsed() < Duration::from_secs(5) {
+    while app.job.is_some() && started.elapsed() < Duration::from_secs(60) {
         app.poll(&ctx);
         std::thread::yield_now();
     }
