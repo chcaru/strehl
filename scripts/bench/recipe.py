@@ -9,9 +9,11 @@ import sys
 import tomllib
 
 if __package__:
+    from . import closed
     from .render import Refused, identity, refuse_place
 else:
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import closed
     from render import Refused, identity, refuse_place
 
 FORMAT = 0      # provisional; crates/strehl-cli/src/recipe.rs is the judge of the format
@@ -48,7 +50,11 @@ def start_from(old, stack, new):
     for key, reason in why.items():
         reason = reason if isinstance(reason, str) else reason['reason']
         lines.append('%s = %s' % (key, _text('from %s: %s' % (label, reason))))
-    new.write_text('\n'.join(lines) + '\n', 'utf-8', newline='\n')
+    try:
+        with closed.new(new) as part:                       # a file that came meanwhile is somebody's own
+            part.write_text('\n'.join(lines) + '\n', 'utf-8', newline='\n')
+    except FileExistsError as why:
+        raise Refused(str(why)) from None
     kept = ('format', 'engine', 'merge')
     return ['[%s]' % k for k in recipe if k not in kept] + (['places'] if any('at' in w for w in why.values()
                                                                               if isinstance(w, dict)) else [])

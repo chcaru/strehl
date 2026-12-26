@@ -1,15 +1,17 @@
 # What a whole render holds in memory, and what of it can go (lane qf-memdiet)
 
-> **Status: five cuts built and committed, no switch, author-run checks only. The output is the same,
-> byte for byte but for the build's name in a tag, on every made stack and on one kept window, card and
-> processor. The peak commit falls by 0.24 to 0.63 GB on made stacks of 7.5 and 10.8 MP; the fit says
-> about 3.5 GB on the card and 2.7 GB on the processor at 61 MP. No real render was measured. The
-> timings of rule 51 are owed.**
+> **Status: five cuts built and committed, no switch. An independent reviewer found no fault: they may
+> be merged, but not installed before the timings of section 8. The output is the same, byte for byte
+> but for the build's name in a tag, on every made stack and on one kept window, card and processor. The
+> peak commit falls by 0.24 to 0.63 GB on made stacks of 7.5 and 10.8 MP; at 61 MP a render on the card
+> at this PC's default settings (16 decoders) saves only about 0.9 GB (DERIVED), with
+> `STREHL_DECODE_THREADS=4` some 2 to 4 GB, and a render on the processor, which uses 4 decoders by
+> default, some 2 to 3 GB. No real render was measured.**
 
-Lane `impl/qf-memdiet`, from main `a8d75700e`. All checks here are author-run. All peaks are from made
-stacks, drawn by a program: no real stack was rendered. "Commit" is the memory that Windows promises to
-a program (private bytes). The PC can promise 72.6 GB to all programs together. "Working set" is what
-lies in real memory.
+Lane `impl/qf-memdiet`, from main `a8d75700e`. The checks here are author-run where no line names the
+reviewer. All peaks are from made stacks, drawn by a program: no real stack was rendered. "Commit" is
+the memory that Windows promises to a program (private bytes). The PC can promise 72.6 GB to all
+programs together. "Working set" is what lies in real memory.
 
 ## 1. What a render holds
 
@@ -73,8 +75,8 @@ Only when memory is taken and given back changes; nothing that is computed chang
 
 - **A.** The buffers were made filled with zeros and are made so now. A card render never used them.
 - **B and C.** A decode is a pure function of its files and the fold takes planes in order, so how many
-  wait decoded changes no sample. With the engine's own number of decoders on this PC (16) the window is
-  18, as before.
+  wait decoded changes no sample. With the engine's own number of decoders for the card on this PC (16)
+  the window is 18, as before; the processor's fold has 4 by default.
 - **D.** The next upload waits until the last copy has left the buffer. That copy stands in the card's
   queue before work that the fold waits for in any case (ARGUED).
 - **E** was not in the plan. The first made stack showed the peak at the read-back, so A to D alone
@@ -86,7 +88,8 @@ Only when memory is taken and given back changes; nothing that is computed chang
 Main's program `0bc42abdc8c5` (old) against `7ba4ad1f6` (new; the first runs used the same source built
 before its commit). Four decoders, two pyramid workers, a highlight group at every plane. The read-ahead
 was scaled to the picture (128 MB at 3.8 MP, 256 at 7.5, 360 at 10.8), as 2,048 is to 61. Peak commit of
-the one process, in MB, read every 50 ms; means, with the number of runs.
+the one process, in MB, by Windows' own high-water mark; means, with the number of runs. The working set
+was read every 50 ms.
 
 | Stack | Route | Old | New | Less |
 | --- | --- | --- | --- | --- |
@@ -104,7 +107,12 @@ the one process, in MB, read every 50 ms; means, with the number of runs.
   10.8 MP they lie 180 MB apart.
 - 16 planes against 48 (both 3.8 MP): the old program's peak grows by about 180 MB on the card, 40 on
   the processor.
-- The working set falls too: at 10.8 MP by about 720 MB on the card and 270 on the processor.
+- The working set falls too: at 10.8 MP by about 720 MB on the card and 270 on the processor. On the
+  card that is mostly cut E. The reviewer read these runs again: the old program's working set was
+  highest in the finish (3,266 MB), where it still held all its pools; the new one's is highest in the
+  fold (2,546 MB).
+- E adds nothing to the fall of the peak commit at 10.8 MP on the card: that peak stands in the fold,
+  before E acts.
 
 **The output.** Hashes of the linear master, and of the photograph with its Software tag blanked. That
 tag names the build, so two programs never write the same whole file; the pixels of one pair were
@@ -122,8 +130,9 @@ compared by themselves as well.
   its clamp differs in its light plane, on the card and on the processor. One sample changed by one
   makes the pixel comparison say no.
 - **Not exercised:** a colour preview before the render, which every real render of a new stack has. Cut
-  C acts mostly after one, and so does part of E. That a decode gives the same samples again is ARGUED,
-  from the code.
+  C acts mostly after one, and so does part of E. **The reviewer's renders cover this:** 23 pairs, old
+  against new, all equal in photograph and master, on stacks with 54 and 80 highlight groups, with the
+  preview and without, on the card and on the processor, with 2, 4 and 16 decoders.
 - **The settings** (main's program, 7.5 MP): a read-ahead scaled to an eighth, as 256 is to 2,048, and
   three decoders give the same bytes. Peak 5,158 MB with 2,048 and four; 4,958 with 256 and four; 5,018
   with 2,048 and three. With the new program three decoders give 4,380 (4,908 with four).
@@ -155,10 +164,26 @@ is waiting for decodes.
 **Tests.** `strehl-cli` library: 842 pass, 13 fail, 39 left out. `keep-window` 2 of 2, `pits-whole` 12
 of 12, `strehl-gpu` 11 of 11. The 13 are research controls that want a fresh folder, a setting or
 recorded files that this checkout does not have. The two of them that test the noise probe (cut A) pass
-once they are given a folder. The other eleven were NOT RUN in effect, and were not run on main. The
-card's own tests, which are left out by default, were run: upload, fold, group check, a lost card,
-support, window, probe: all pass (27). Clippy fails on 33 old places in research code and tests, none in
-a changed line; `rustfmt` has nothing to say to the changed lines.
+once they are given a folder. The reviewer ran all 13 on a test program of the old source: they fail
+there too. Main has mended them since.  The card's own tests, which are left out by default, were run:
+upload, fold, group check, a lost card, support, window, probe: all pass (27). Clippy fails on 33 old
+places in research code and tests, none in a changed line; `rustfmt` has nothing to say to the changed
+lines.
+
+**The merged tree** (`a5a801b25`: this branch with main at `ca7fd5cb0`; MEASURED, author-run):
+
+| What | Passed | Failed | Left out |
+| --- | --- | --- | --- |
+| `strehl-cli` library | 857 (main's 855 and two new ones) | 0 | 39 |
+| `keep-window`, `pits-whole` | 14 | 0 | 3 |
+| `strehl-core`, library and test files | 1,234 | 0 | 13 |
+| `strehl-gpu`, plain | 11 | 0 | |
+| `strehl-gpu`, those that need the card | 33 | 0 | 7: five timings and tools of `timing` and `room`, a timing of the group check, the census |
+
+The 7.5 MP stack against main's program `3b8b01912771`, card and processor: photograph (without the
+build's name) and master equal. Peak commit 5,170 to 4,944 MB on the card, 4,590 to 4,100 on the
+processor, one run each. Clippy names five places in the six changed files, all in lines that this
+branch did not touch, and none in `strehl-gpu`.
 
 The builders' slot was held for 29 minutes in one piece: 17 for the `strehl-cli` tests, 10 for the
 `strehl-gpu` tests, 2 for clippy. Another lane could have gone between.
@@ -174,19 +199,33 @@ A straight line through the runs at 3.8, 7.5 and 10.8 MP, 16 planes (DERIVED; tw
 | Card, working set | 15.2 ± 1.5 GB | 9.9 ± 1.3 GB | about 5 GB |
 | Processor, working set | 26.8 ± 0.5 GB | 25.6 ± 1.0 GB | about 1 GB |
 
+- **The cut has a range of its own**, two standard errors, at 61 MP and with 4 decoders: 3.6 ± 1.8 GB on
+  the card, 2.7 ± 2.9 GB on the processor. The reviewer, from the same file of runs, gives 3.6 ± 2.2 and
+  3.2 ± 3.9. The choice of runs matters: the card's numbered pairs alone give 5.0 ± 2.7. So on the
+  processor the made stacks do not prove a saving at 61 MP.
 - **How far to trust it.** The line reaches six times beyond its last point. But for the old program it
   can be checked: real renders recorded before held 31.9 to 33.5 GB of commit on the card and 15.4 GB of
   working set, and the line says 33.9 and 15.2. The *difference* has no such check. The table of section
   3 gives 1.9 to 2.9 GB for A to D on the card, and E adds only where the end of the fold was the peak.
-  **Plan with 2 to 4 GB, not with 3.5.**
+  **Plan with 2 to 4 GB for 4 decoders.**
 - On the processor these renders hold 26 to 33 GB of real memory in the records, not the 45 to 50 GB of
   the task's text.
 - Planes add little: about 6 MB each at 3.8 MP. If that grows with the picture, 150 planes hold some GB
   more than 16; the real renders above, one of them of 135 planes, do not show it. UNVERIFIED.
-- A run without `STREHL_DECODE_THREADS` uses 16 decoders on this PC and a window of 18, as before. B
-  then gives nothing.
-- The working set on the card falls by more than the table of section 3 explains (some 1.5 to 2.5 GB of
-  real memory before the end). The 5 GB are not explained and no promise.
+- **What a render on this PC saves**, at 61 MP (DERIVED from the table of section 3, not measured):
+
+| Render | Decoders | Cuts that act on the peak | Less |
+| --- | --- | --- | --- |
+| Card, default settings | 16 | A 0.38; D 0.49, only with highlight groups | about 0.9 GB |
+| Card, `STREHL_DECODE_THREADS=4` | 4 | A, B, C, D | 2 to 4 GB |
+| Processor, default settings | 4 | A 1.4; B 1.0 to 1.5 | about 2 to 3 GB |
+
+- So B is not idle by default: every render on the processor uses 4 decoders. On the card it acts where
+  a PC has ten logical cores or fewer, or where the setting asks for few decoders. With 16 the window is
+  18, as before.
+- The setting itself saves more than the cuts: 18 groups held become 6, some 5.9 GB of frames at 61 MP
+  (DERIVED). It costs time where the card is quicker than four decoders; how much was not measured here.
+
 - A desktop's re-stack peaked at 40.9 GB (`integration.md`). Its extra holders were not looked at.
 
 ## 6. The rest of the PC: waiting Python tools
@@ -212,6 +251,10 @@ around numpy; `replay` calls none, so there only the printed figures stand. NOT 
   another uploads.
 - **One upload buffer for frames, not two** (0.49 GB). The same doubt.
 - **Settings, no code:** see section 4 for `STREHL_READ_AHEAD_MB=512` and three decoders.
+- **Cut E for short stacks** (the reviewer's): a stack of eight highlight groups or fewer keeps them to
+  the end of the main pass too, up to 3.9 GB, though nothing wants them after it.
+- **A test of its own for D** (the reviewer's): no test stages a frame with a highlight group; only
+  whole renders do.
 - **The largest row, the two half-stacks' totals.** Two proposals, neither built (ARGUED):
   - *One half at a time.* Fold the even planes, finish them, put their totals into a file (3.6 GB), fold
     the odd planes in the same buffers, finish them, and add the file's totals. Each half meets the same
@@ -225,6 +268,24 @@ around numpy; `replay` calls none, so there only the printed figures stand. NOT 
 
 ## 8. Owed
 
-- **The timings of rule 51**, on a quiet day: a typical real stack and one with highlight groups at
-  every plane, card and processor, both passes.
+- **Before an install: the timings of rule 51**, in the reviewer's plan. The commit to be installed
+  against the same source with `7ba4ad1f6` taken out, both built the same way. A quiet PC, each cell at
+  least five times, old and new in turn, `STREHL_FOLD_TRACE=1`, with peak commit, peak working set and
+  the PC's load beside each time.
+
+| Axis | Cells |
+| --- | --- |
+| Stack, 61 MP, four shots | a typical one; one with a highlight group at every plane |
+| Render | the first, with the colour preview; a later one |
+| Fold and decoders | card, none named (16); card, 4; processor, none named (4) |
+
+- That is twelve cells. Where the new program could be slower, in the order to look:
+  1. The processor's fold (B). Trace: `fold thread waiting for decodes`, `decoder threads idle`.
+  2. The card with 4 decoders (B). The same two lines.
+  3. The card with 16 decoders and a group at every plane (D). `upload (stage)`.
+  4. The start of the main pass after a preview (E): its pools are made anew. `hl: companion
+     decode+judge`.
+  5. The reference tiles (E): the last groups are decoded again. `reference tiles`.
+- If B costs time in 1 or 2, give its floor of 8 back in `decode_ahead::window` and keep the rest. That
+  returns 1.0 to 1.5 GB.
 - A whole real render's peak with this program, against section 5.

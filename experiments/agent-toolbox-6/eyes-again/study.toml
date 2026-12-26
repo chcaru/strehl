@@ -1,0 +1,31 @@
+answers = "A page on which the photographed eye looks back: a dark spot passes from facet to facet and follows the finger."
+also = ["eyes", "gaze", "facets", "look back", "alive", "pupil"]
+kind = "study"
+shows = "One pale eye, blank, in a head just out of the dark; a finger comes near and a dark spot looks at it; then the head comes into the light."
+leaves_as = "a page, one HTML file for a finger or a mouse"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the rainbow beetle. The program is free, the picture is his."
+unsure = "Speed on a real phone is not measured. The size of the spot (3 degrees) is chosen, not measured. No number was set by hand for the second animal; the places of the eyes are given. It suits pale eyes only."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the rainbow beetle"
+
+[needs]
+files = ["master", "places"]
+helps = ["depth", "outline"]
+places = ["left_eye", "right_eye"]
+
+[cost]
+memory = "0.5 GB"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
+
+[[ran]]
+subject = "the green scarab"
+result = "tried"
+why = "Its one usable pale eye looks back, but the net of facets fits no better than luck, so its facets are a guess. Its second eye is a narrow strip that is not found."

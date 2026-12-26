@@ -149,6 +149,8 @@ struct Slot {
     /// The last copy out of `stage`, after which it is re-mapped.
     stage_copy: Option<wgpu::SubmissionIndex>,
     stage_mapped: std::sync::Arc<std::sync::atomic::AtomicU8>,
+    /// [`crate::lost::emptied`] when that re-map was asked for.
+    stage_asked: u64,
 }
 
 struct Pool {
@@ -188,12 +190,29 @@ pub(crate) const FAILED: u8 = 2;
 /// polling, at most two seconds. MEASURED on the butterfly before this
 /// wait: a read-back found its callback not yet run, and the stack went to
 /// the CPU after 87 of 199 groups.
-pub(crate) fn settled(device: &wgpu::Device, state: &std::sync::atomic::AtomicU8) -> u8 {
+///
+/// `asked` is [`crate::lost::emptied`] when the mapping was asked for. A poll
+/// that wgpu stopped since then may have taken the callback along, which then
+/// never comes: the device is marked lost, and the pass runs again on a fresh one.
+pub(crate) fn settled(
+    device: &wgpu::Device,
+    state: &std::sync::atomic::AtomicU8,
+    asked: u64,
+) -> u8 {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
     loop {
         let s = state.load(std::sync::atomic::Ordering::Acquire);
-        if s != PENDING || std::time::Instant::now() >= deadline {
+        if s != PENDING {
             return s;
+        }
+        if std::time::Instant::now() >= deadline {
+            if crate::lost::emptied() == asked {
+                return s;
+            }
+            crate::lost::mark_current(
+                "a mapping's callback never ran: wgpu stopped a poll as the queue emptied".into(),
+            );
+            return FAILED;
         }
         // X1: a lost device ends the wait at once.
         if crate::lost::poll_now(device, "a mapping").is_err() {
@@ -212,6 +231,10 @@ pub enum Fault {
     ReadBack,
     /// The upload buffer's re-mapping after its copy reports failure.
     UploadRemap,
+    /// The read-back's callback goes unrun with a poll that wgpu stopped.
+    ReadBackUntold,
+    /// The upload buffer's callback goes so.
+    UploadUntold,
 }
 
 thread_local! {
@@ -576,8 +599,9 @@ impl Session {
             *slot = Slot::default();
             return Err(e);
         }
-        if settled(&device, &slot.stage_mapped) != MAPPED {
+        if settled(&device, &slot.stage_mapped, slot.stage_asked) != MAPPED {
             *slot = Slot::default();
+            crate::lost::check("group check upload")?;
             return Err("group check: the upload buffer was not re-mapped".into());
         }
         if let Err(e) = fill_stage(slot.stage.as_ref().expect("made"), m, &s.bases) {
@@ -685,11 +709,15 @@ impl Session {
         if upload > 0 {
             let slot = self.slot.as_mut().expect("held");
             let mapped = slot.stage_mapped.clone();
+            slot.stage_asked = crate::lost::emptied();
             // A failed re-map (a lost device) is recorded; the next group's
             // [`Session::begin`] finds it so and starts again.
             slot.stage.as_ref().expect("made").slice(..).map_async(
                 wgpu::MapMode::Write,
                 move |r| {
+                    if fault == Fault::UploadUntold {
+                        return crate::lost::note_emptied();
+                    }
                     let ok = r.is_ok() && fault != Fault::UploadRemap;
                     mapped.store(
                         if ok { MAPPED } else { FAILED },
@@ -706,9 +734,13 @@ impl Session {
         }
         let state = std::sync::Arc::new(std::sync::atomic::AtomicU8::new(PENDING));
         let told = state.clone();
+        let asked = crate::lost::emptied();
         readback
             .slice(..bytes)
             .map_async(wgpu::MapMode::Read, move |r| {
+                if fault == Fault::ReadBackUntold {
+                    return crate::lost::note_emptied();
+                }
                 let ok = r.is_ok() && fault != Fault::ReadBack;
                 told.store(
                     if ok { MAPPED } else { FAILED },
@@ -716,7 +748,9 @@ impl Session {
                 );
             });
         crate::lost::wait(device, Some(index), "group check wait")?;
-        match settled(device, &state) {
+        let word = settled(device, &state, asked);
+        crate::lost::check("group check read-back")?;
+        match word {
             MAPPED => {}
             FAILED => return Err("group check read-back: the device could not map it".into()),
             _ => return Err("group check read-back: the device never mapped it".into()),

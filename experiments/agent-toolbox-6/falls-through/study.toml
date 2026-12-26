@@ -1,0 +1,30 @@
+answers = "A lamp moves behind the animal, and an invented lens, drawn from the photograph, throws a second animal of coloured light on a table."
+also = ["glass", "caustic", "stained glass", "shadow of light", "lens", "dispersion"]
+kind = "study"
+shows = "The photograph sinks into shadow, light runs out over the table, swings with the lamp, and goes home."
+leaves_as = "a film that closes, 1080 x 1350, 15 s, under 6 MB; and a still, 1,080 x 1,350 and 4,800 x 6,000"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the rainbow beetle. The program is free, the picture is his."
+unsure = "The lens is invented, from rough depth and brightness, not its surface. The check proves the sum of rays, not the shape. A cut animal shows its cut."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the rainbow beetle"
+
+[needs]
+files = ["master"]
+helps = ["outline", "depth"]
+
+[cost]
+memory = "2.4 GB"
+faster = "numba"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
