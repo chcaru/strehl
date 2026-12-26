@@ -1,0 +1,29 @@
+answers = "The light on a sculptured back pours from head to tail for ever, and not one pit or edge goes anywhere."
+also = ["motion illusion", "flow", "pour", "loop film", "standing still", "lava"]
+kind = "study"
+shows = "A still photograph. Then its gold begins to run, streams for thirteen seconds past a ruled cross, and stops dead on the same photograph."
+leaves_as = "a film that closes, 1080 x 1350, 18 s, under 6 MB"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+unsure = "Whether it seems to run was measured by an optical flow program, not by a person. The picture has to stand head up."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the green scarab"
+
+[needs]
+files = ["master", "depth"]
+helps = ["outline"]
+
+[cost]
+memory = "1.0 GB"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
+
+[[ran]]
+subject = "the black jewel beetle"
+result = "carried"
