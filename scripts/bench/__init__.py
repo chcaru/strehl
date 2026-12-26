@@ -28,7 +28,7 @@ import numpy as np
 
 from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
-from .rule import command as _rule_command, refusal as _rule_refusal, told as _told_of_rule
+from .rule import command as _rule_command, long as _rule_long, refusal as _rule_refusal, told as _told_of_rule
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'peek', 'ask', 'offer', 'asks',
@@ -73,9 +73,19 @@ def _environment(folder, switches):
     return env | switches
 
 
-def _run(cmd, env, log):
+def _run(cmd, env, log, tell=None):
+    """`tell` is asked twice a second for something to say about the log, until it gives None."""
     with open(log, 'w', encoding='utf-8') as f:
-        done = subprocess.run([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT)
+        with subprocess.Popen([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT) as done:
+            try:
+                while done.returncode is None:
+                    try:
+                        done.wait(.5 if tell else None)
+                    except subprocess.TimeoutExpired:
+                        tell = tell(log)
+            except BaseException:
+                done.kill()
+                raise
     said = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
     if done.returncode:
         raise RuntimeError(f'{cmd[1]} ended with {done.returncode}; {log} says:\n{said[-3000:]}')
@@ -720,7 +730,7 @@ def fold(w, recipe=None, *, without=None, rule=None, fields=None, placebo=None, 
         cmd += ['--leave-out', leave_out] if leave_out else []
         cmd += _rule_command(w, rule, fields, placebo, out / 'rule')
         try:
-            said = _run(cmd, _environment(w.store, {}), out / 'log.txt')
+            said = _run(cmd, _environment(w.store, {}), out / 'log.txt', _rule_long if rule is not None else None)
         except RuntimeError as why:
             if 'Fill the window again' in str(why):                 # the engine found it damaged
                 w._forget()

@@ -297,10 +297,12 @@ def _say_handed(picture, code):
     if not code or not code.marks:
         return
     note, line = _record(picture), f'handed = {json.dumps(code.marks)}\n'
-    if not note.is_file():
+    there = note.read_text('utf-8') if note.is_file() else ''
+    if not there:
         line += f'picture = {json.dumps(picture.name)}\npicture_sha256 = "{hashlib.sha256(picture.read_bytes()).hexdigest()}"\n'
-    # In front: what Strehl wrote may end in a table, and a line after it would be a part of that.
-    note.write_text(line + (note.read_text('utf-8') if note.is_file() else ''), 'utf-8')
+    # In front: what Strehl wrote may end in a table, and a line after it would be a part of that. Once: a record with the
+    # line twice could not be read any more.
+    note.write_text(line + re.sub(r'^handed = .*\n', '', there, flags=re.M), 'utf-8')
 
 
 def _with_record(master, copy_):

@@ -215,7 +215,10 @@ rose some 45 times (the reviewer's figures), so no count of that kind would have
    samples at the top, in the middle and at the bottom of the grid, then about four times as many, but
    only as long as the last took under 0.06 s. Of up to six tries at a place the least counts, for
    another program's work only adds. If the rate means more than 4 s for one plane, or one try takes
-   0.25 s, the rule is refused.
+   0.25 s, the rule is refused. No try is larger than a piece of part 3 may be, 2e9 steps: a dear band
+   that the smaller tries missed would else come all at once (a test in numbers alone, which fails
+   without that limit). What the trial finds is said for all planes before the first one is read, and
+   the bench says it aloud from 10 s on: at 4 s a plane, 200 planes take 13 minutes.
 3. *The plane in strips.* The kernel that runs the text is cut into pieces of whole rows, each sent by
    itself, waited for and timed (`Hold`). The first has 65,536 samples. The next is twice as large only
    where the last took under 0.06 s, and an eighth where one took 0.25 s or more. Three slow ones in a
@@ -233,7 +236,8 @@ pixels can pass the trial. It is counted in full by part 1, and part 3 is timed 
 What that does not promise. A text 20 times slower for each step than the slowest seen would hold the
 card for 2 s in its first piece. The trial would refuse it, unless it is so slow only at places that the
 trial did not ask about. The clock is the program's own, so the time that other programs hold the card
-is in it: on a very busy card a good rule can be refused, and the message says how long it took.
+is in it: on a very busy card a good rule can be refused, and the message says how long it took. A card
+some 20 times slower than this one has not been considered: all rates here are of one card.
 
 **The length of a table is read before the compiler reads it.** `-array<f32, 100000000>()` was refused
 only after the compiler had written it out in 0.39 GB. Now the words are looked at first: a table holds
@@ -279,7 +283,8 @@ master's own record said used to be lost on this way too; it now goes along (tes
 `test-bench-finish.py`, and from a fold with a rule to the file in `test-bench-rule.py`).
 
 Not covered: a caller who copies the pixels of `.light` into a function by hand. Such a picture says
-"own code, not declared" and no more.
+"own code, not declared" and no more. And a page of `compose` prints the mark, but no record is written
+beside the page; that is not mended here.
 
 ### Checks after these mends
 
@@ -289,7 +294,7 @@ MEASURED, on the merged head with main's program of `e9fb5bd77` as the other:
 | --- | --- |
 | strehl-gpu, library, what is about a rule | 16 passed |
 | strehl-gpu, `tests/rule.rs` on the card | 5 passed, and the table of steps above |
-| `test-bench-rule`, `test-bench-finish` with the program | 9 and 12 passed, one of the 12 skipped (it needs a joined window) |
+| `test-bench-rule`, `test-bench-finish` with the program | 9 and 12 passed, one of the 12 skipped (it needs a joined window). Of the 9, the test of the mark failed in the first run by its own expectation, and passed alone once that was mended |
 | `test-bench-m1`, `-compose`, `test-shelf` without the program | 41, 67 and 64 passed, 21 and 3 of the first two skipped |
 | `off.py` on the made stack, no rule: whole render, fill, fold and finish, card and processor | the same bytes; the control another |
 

@@ -5,6 +5,7 @@ the engine says is told in the caller's own words. help('fold') is the page.
 """
 import pathlib
 import re
+import sys
 
 import numpy as np
 
@@ -56,6 +57,17 @@ def refusal(said):
                          (r'^--field-place ', 'fields: '), (r'^--field (\w+)', r'fields: \1'), (r'^--placebo ', 'placebo ')):
         said = re.sub(ours, theirs, said)
     return said
+
+
+def long(log):
+    """How long a rule will take, said while it runs: what the program found by its trial, from ten seconds on. None once
+    there is no more to ask; until then itself, to be asked again."""
+    found = re.search(r"^the rule's time : about (\d+) s by its trial.*$", pathlib.Path(log).read_text('utf-8', 'replace'), re.M)
+    if not found:
+        return long
+    if int(found[1]) >= 10:
+        print(f'bench: {found[0]}', file=sys.stderr, flush=True)
+    return None
 
 
 def marks_of_light(given, whole):

@@ -56,6 +56,8 @@ pub(super) struct Rules {
     /// The number of the plane folded next.
     shown: Option<f32>,
     frames: u32,
+    /// Seconds for one plane, by the trial.
+    each_plane: f64,
     hold: Hold,
 }
 
@@ -146,14 +148,17 @@ impl Hold {
 /// of which a plane has `of`, at three places. Another program's work only adds, so of up
 /// to six tries the least counts; a dear place is one of the three, and the greatest
 /// counts. It begins with some 1000 samples and takes four times as many only after quick
-/// ones, to the whole at most. Gives the seconds for the whole.
+/// ones, and never more than the `most` samples of a piece ([`Hold`]): a dear place that the
+/// smaller tries missed comes all at once here too. Gives the seconds for the whole.
 fn tried(
     width: usize,
     of: usize,
+    most: usize,
     limits: Limits,
     mut ask: impl FnMut(usize, usize) -> Result<f64, String>,
 ) -> Result<f64, String> {
-    let mut rows = 1024usize.div_ceil(width).min(of);
+    let most = (most / width).clamp(1, of);
+    let mut rows = 1024usize.div_ceil(width).min(most);
     loop {
         let mut longest = 0.0f64;
         for place in 0..3 {
@@ -173,10 +178,10 @@ fn tried(
                 ));
             }
         }
-        if rows == of || longest >= limits.slow / 4.0 {
+        if rows == most || longest >= limits.slow / 4.0 {
             return Ok(longest * of as f64 / rows as f64);
         }
-        rows = (4 * rows).min(of);
+        rows = (4 * rows).min(most);
     }
 }
 
@@ -443,6 +448,7 @@ impl GpuFold {
             fields_at,
             shown: None,
             frames: 0,
+            each_plane: 0.0,
             hold: Hold::of(rule.work, self.rule_limits),
         });
         self.rebind();
@@ -466,6 +472,7 @@ impl GpuFold {
         rules.hull(&mut rec, &self.layout, 0);
         let mut plane = 0.0;
         let limits = self.rule_limits;
+        let most = rules.hold.most;
         // Every plane of sites is asked the same: one stands for all.
         let alike = |a: &(Kernel, Params, u32), b: &(Kernel, Params, u32)| a.0 == b.0 && a.2 == b.2;
         let mut done: Vec<((Kernel, Params, u32), f64)> = Vec::new();
@@ -475,7 +482,7 @@ impl GpuFold {
                 None => {
                     let (k, whole, n) = call;
                     let width = whole.b[0] as usize;
-                    tried(width, n as usize / width, limits, |row, rows| {
+                    tried(width, n as usize / width, most, limits, |row, rows| {
                         let calls =
                             vec![(k, piece(&whole, row, rows * width), (rows * width) as u32)];
                         let began = std::time::Instant::now();
@@ -497,7 +504,14 @@ impl GpuFold {
         }
         let rules = self.rules.as_mut().ok_or("a rule")?;
         (rules.shown, rules.frames) = (None, 0);
+        rules.each_plane = plane;
         Ok(())
+    }
+
+    /// Seconds that the rule will take on each plane, by its trial; other programs on the
+    /// card come on top.
+    pub fn rule_seconds_a_plane(&self) -> f64 {
+        self.rules.as_ref().map_or(0.0, |r| r.each_plane)
     }
 
     /// The rule's bind groups: the engine's, but for its bounds in the place of
@@ -706,7 +720,7 @@ mod tests {
     /// place costs `more` times that from row 500 on. The seconds told, and all it took.
     fn trial(rate: f64, more: f64, busy: impl Fn(usize) -> f64) -> (Result<f64, String>, f64) {
         let (mut all, mut n) = (0.0, 0);
-        let said = tried(1296, 1296, Limits::default(), |row, rows| {
+        let said = tried(1296, 1296, 1 << 30, Limits::default(), |row, rows| {
             let dear = (row + rows).saturating_sub(row.max(500)) as f64;
             let took = 1296.0 / rate * (rows as f64 - dear + more * dear) + busy(n);
             n += 1;
@@ -734,6 +748,31 @@ mod tests {
         }
         // Slower still: it ends with the first few rows.
         assert!(trial(1e3, 1.0, quiet).0.unwrap_err().contains("on a trial"));
+    }
+
+    /// No try is larger than a piece may be, on the grid of a whole frame: not where every
+    /// row is quick, and not where a band that the first tries miss is dear.
+    #[test]
+    fn no_try_holds_the_card_longer_than_a_piece_may() {
+        let (width, rows) = (4752, 3168);
+        // Numbers a second, at the slowest rate seen; and the share of the rows that is dear.
+        for (work, dear) in [(1, 0), (120, 30), (rule::MOST_WORK, 30)] {
+            let most = Hold::of(work, Limits::default()).most;
+            let (mut largest, mut longest) = (0, 0.0f64);
+            let said = tried(width, rows, most, Limits::default(), |row, n| {
+                // Away from the top, the middle and the foot.
+                let band = (row..row + n)
+                    .filter(|r| (rows / 8..rows / 8 + rows * dear / 100).contains(r))
+                    .count();
+                let took = (width * band) as f64 * work as f64 * 4e-10;
+                (largest, longest) = (largest.max(n * width), longest.max(took));
+                Ok(took)
+            });
+            assert!(largest <= most.max(width), "{largest} of {most}");
+            assert!(largest as u64 * work <= Hold::MOST, "{largest} {work}");
+            assert!(longest <= 0.81, "{longest}");
+            assert!(dear > 0 || (largest == width * rows && said == Ok(0.0)));
+        }
     }
 
     #[test]

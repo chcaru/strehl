@@ -16,6 +16,7 @@ pub(super) struct Ruled {
     upright: Vec<Upright>,
     placebo: Option<usize>,
     turn: usize,
+    planes: usize,
 }
 
 /// Four whole numbers, `X,Y,W,H`.
@@ -176,6 +177,7 @@ impl Ruled {
                 .collect(),
             placebo: args.placebo,
             turn,
+            planes,
         }))
     }
 
@@ -197,6 +199,14 @@ impl Ruled {
                 ),
                 None => String::new(),
             }
+        );
+        // Said before the first plane is read: nobody waits for minutes without knowing it.
+        let each = gpu.rule_seconds_a_plane();
+        eprintln!(
+            "the rule's time : about {:.0} s by its trial, {each:.3} s for each of {} planes, and more \
+             on a card that others use",
+            each * self.planes as f64,
+            self.planes
         );
         Ok(())
     }

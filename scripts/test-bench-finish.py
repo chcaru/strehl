@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import tomllib
 import types
 import unittest
 from unittest import mock
@@ -177,6 +178,29 @@ class FinishTests(unittest.TestCase):
                                                                   marks=['mine']))
             a(p), a(p)
             self.assertEqual(p._code.marks, ['mine', *marks])
+
+    def test_the_mark_is_written_once(self):
+        picture, D = self.root / 'a.png', sys.modules['bench.develop']
+        picture.write_bytes(b'a picture')
+        note = self.root / 'a.png.made.toml'
+        for before in ('', 'marks = ["NOT TIMED"]\n\n[[switch]]\nname = "A"\n'):
+            note.write_text(before, 'utf-8')
+            before or note.unlink()
+            for marks in (['first'], ['first', 'second'], ['first', 'second']):
+                D._say_handed(picture, types.SimpleNamespace(marks=marks))
+                said = tomllib.loads(note.read_text('utf-8'))
+                self.assertEqual(said['handed'], marks)
+                self.assertEqual(said.get('switch'), [{'name': 'A'}] if before else None)
+                self.assertEqual('picture_sha256' in said, not before)
+
+    def test_a_long_rule_is_told_while_it_runs(self):
+        from bench.rule import long
+        log, line = self.root / 'log.txt', "the rule's time : about {} s by its trial, 0.050 s for each of 200 planes, and more"
+        for said, more, aloud in (('reading', True, ''), (line.format(9), False, ''), (line.format(10), False, 'about 10 s')):
+            log.write_text(f'BY A RULE\n{said}\nlast')
+            with contextlib.redirect_stderr(io.StringIO()) as heard:
+                self.assertEqual(long(log), long if more else None)
+            self.assertEqual((aloud in heard.getvalue(), bool(heard.getvalue())), (True, bool(aloud)))
 
     def test_a_warning_of_the_engine_is_printed_and_kept(self):
         self.assertEqual(bench.finish(self.window(1)).warnings, [])
