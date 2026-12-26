@@ -504,3 +504,31 @@ fn a3_only_the_linear_master_is_another_one() {
     app.agent_signs(&C::ExportTickedPresets {}, Some("agent r".into()), None)
         .unwrap();
 }
+
+/// An archive that cannot be written (its name is taken since it was planned)
+/// leaves nothing behind.
+#[test]
+fn c3_a_refused_archive_leaves_nothing() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    lay(&photo, LayerPlace::Before);
+    let mut app = photo.open_with_history(&ctx);
+    let out = photo.dir.path().join("exports");
+    let file = BatchFile {
+        preset: "Archive".into(),
+        path: out.join("a.tiff"),
+        output: BatchOutput::Archive {
+            master: photo.path.clone(),
+            recipe: out.join("a.strehl-edits.json"),
+        },
+    };
+    std::fs::write(&file.path, b"somebody's").unwrap();
+    let done = run_batch(
+        vec![file.clone()],
+        &context(&mut app),
+        &BatchProgress::new(&[file]),
+    );
+    assert_eq!(
+        (done.failed.len(), photo.exports()),
+        (1, vec!["a.tiff".to_owned()])
+    );
+}

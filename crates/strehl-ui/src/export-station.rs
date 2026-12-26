@@ -1750,10 +1750,7 @@ pub(crate) fn run_batch(
                     let size = [image.width, image.height];
                     context.job.recipe().refuse_without_layers(size)?;
                     let folder = strehl_edit::history::history_files_path(recipe);
-                    for (layer, pixels) in layers.iter().filter_map(|l| Some((l, l.here()?))) {
-                        std::fs::create_dir_all(&folder)?;
-                        std::fs::write(folder.join(&layer.sha256), pixels.bytes())?;
-                    }
+                    // The picture first: a name that is taken refuses before anything is made.
                     copy_new(master, &file.path, &progress.cancelled)?;
                     let mut out = std::fs::OpenOptions::new()
                         .write(true)
@@ -1761,9 +1758,34 @@ pub(crate) fn run_batch(
                         .open(recipe)
                         .with_context(|| {
                             format!("writing {}", crate::display_path::display_path(recipe))
+                        })
+                        .inspect_err(|_| {
+                            // The copy alone is no archive.
+                            let _ = std::fs::remove_file(&file.path);
                         })?;
-                    out.write_all(&context.recipe_json)?;
-                    out.sync_all()?;
+                    let mut made = Vec::new();
+                    let written = (|| -> Result<()> {
+                        for (layer, pixels) in layers.iter().filter_map(|l| Some((l, l.here()?))) {
+                            std::fs::create_dir_all(&folder)?;
+                            let kept = folder.join(&layer.sha256);
+                            if !kept.exists() {
+                                made.push(kept.clone());
+                                std::fs::write(kept, pixels.bytes())?;
+                            }
+                        }
+                        out.write_all(&context.recipe_json)?;
+                        out.sync_all()?;
+                        Ok(())
+                    })();
+                    if written.is_err() {
+                        drop(out);
+                        for path in made.iter().chain([recipe, &file.path]) {
+                            let _ = std::fs::remove_file(path);
+                        }
+                        // Only if it is empty: another archive's pixels stay.
+                        let _ = std::fs::remove_dir(&folder);
+                    }
+                    written?;
                     crate::edit_workspace::write_new_ground_spots(recipe, &context.ground_spots)?;
                     crate::edit_workspace::write_new_relief(recipe, context.relief)?;
                     crate::edit_workspace::plate::write_new_plate(recipe, context.plate)?;
