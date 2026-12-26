@@ -15,8 +15,12 @@ FINALS: the owner's chosen pictures, 16 bit as shown: beetle, scarab (its own fr
     show(a, stops)         linear light as 8 bit sRGB, plainly: the same display for a shot and for the merge
     row(cells, titles, zoom) cells of one size, side by side, each pixel doubled, a title over each
 """
-import json
 import os
+
+for _n in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS'):    # before numpy: 32 threads would reserve 1.5 GB each process
+    os.environ.setdefault(_n, '4')
+
+import json
 import pathlib
 import sys
 import threading
@@ -57,6 +61,32 @@ def guard(gb=2.5, floor=10):
                 os._exit(9)
             time.sleep(.3)
     threading.Thread(target=watch, daemon=True).start()
+    _slot()
+
+
+_held = []
+
+
+def _slot(slots=4):
+    """At most four of this lane's jobs at once: waits for one of four byte locks, which Windows frees when the process ends."""
+    import msvcrt
+    if _held:
+        return
+    f = open(G / 'qf-hunt2/shared/slots.bin', 'a+b')
+    told = False
+    while True:
+        for q in range(slots):
+            try:
+                f.seek(q)
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                _held.append(f)
+                return
+            except OSError:
+                pass
+        if not told:
+            print('waiting for one of four slots', flush=True)
+            told = True
+        time.sleep(2)
 
 
 _w = {}
