@@ -1,9 +1,11 @@
 # qf-smallbugs: four small faults that reviews found
 
-> **Status, 2026-12-25: built, author-run, not reviewed.** Branch `impl/qf-smallbugs`, from `2b4da9a51`.
+> **Status, 2026-12-26: faults 1, 2 and 4 are reviewed and corrected here. Fault 3 is taken out again**
+> (its review found that it changed pictures) and comes back as a piece of its own. Branch
+> `impl/qf-smallbugs`.
 
 Ledger row `qf-smallbugs-2026-12-25`. Each fault has a record of an earlier review, a test that failed
-on the code before, and a mend. No picture changes.
+on the code before, and a mend. The three that stand change no picture.
 
 **In short.**
 
@@ -11,8 +13,8 @@ on the code before, and a mend. No picture changes.
 | --- | --- | --- |
 | 1. Slots for groups that are put together | a render could stand still, with no error | a thread of the shared pool never waits for a slot |
 | 2. A bare command with an uncleared switch | a picture that nobody could tell from a cleared one | the marks and debts lie beside it in `<picture>.made.toml` |
-| 3. The group check counts the buffer | "disagree locally by 1.98 px": it looked like motion, and asked for the same shots again | "shifted photosites leave the sensor buffer", and no retake |
-| 4. `offer` and written days | "24th December 2026" went out with the page | refused, however the day is written |
+| 3. The group check counts the buffer | "disagree locally by 1.98 px": it looked like motion, and asked for the same shots again | as before: taken out, see section 3 |
+| 4. `offer` and written days | "24th December 2026" went out with the page | refused in 31 spellings; section 4 names what still passes |
 
 ## 1. Slots that could wait for ever
 
@@ -28,14 +30,25 @@ threads wait as before. The rule was already in `load` of `highlight-fusion.rs`;
 `thread_may_wait`, for all three places. A decoder's own pool of one thread may wait too. The first form
 of the mend let those go on as well, and then up to 16 decoders could each hold a group (READ).
 
-**Price.** On the two ways that the record names, up to four groups lie in memory at once instead of two
-(ARGUED there).
+**Price.** Two is no longer the bound. It is the items in the pool's loop plus the two slots (MEASURED
+by the review with the slot code alone):
+
+| Where | Groups at once, at most |
+| --- | --- |
+| the graphics card's fold | 2, as before |
+| the restoration's reference frames | 4 |
+| the processor's fold, 61 million pixels | 3 |
+| the processor's fold, about 4 million pixels or less | 10, each of them small |
+
+At 61 million pixels that is about 1.0 to 1.3 GB more memory for groups of four shots, and about 3.9 GB
+for groups of sixteen (DERIVED by the review). No number of decoders raises it;
+`STREHL_PYRAMID_LOOKAHEAD` can, on the processor. The first form of this record said "four".
 
 **Test.** `a_pools_thread_never_waits_for_an_assembly_slot` and `a_pools_thread_never_waits_for_a_slot`,
 one for each kind of slot. On the code before both fail with "a thread of a shared pool waited for a
-slot". Each also builds the standstill in a fixed order, not by chance, and holds that plain threads and
-a decoder's own pool still wait, and still wake. The standstill's own line stands behind the first one,
-so it was not seen to fail by itself.
+slot". Each also holds that plain threads and a decoder's own pool still wait, and still wake. The
+standstill by itself was shown by the review: with the slot code cut out word for word, main stood still
+in round 1, and this form ended 200 of 200 rounds, for both slots.
 
 ## 2. A bare command that left no record
 
@@ -51,37 +64,44 @@ recipe's record, and no folder's name.
   send. Two values were missing there and are added: `off` of the ground's tone and of the ground's
   region. A test holds that list to the desktop's.
 - The bench's own `render.py` wrote such a file for a master already. It still does, over the engine's.
+- **A record no longer outlives its picture.** An ordinary render that writes over a marked picture
+  takes the old record away. Before, the clean picture was called NOT CLEARED. The review found this. A
+  record of the same pixels stays, and so does a file that is no record. The desktop's name for an
+  unfinished picture is looked at too.
+- **A default that is spelled out is no debt:** `--pyramid-gate=2`, and the defaults of the bands, the
+  exponent and the sharpening. The review found the first. A test holds the four to the merge's own
+  defaults.
 - **What follows from it:** the desktop refuses to export a marked master, and names `strehl develop`,
   which writes the marks into the picture. That is the owner's rule for marked masters. It now reaches
-  masters made by hand.
+  masters made by hand. The review made 23 renders with the desktop's settings, each control alone, and
+  none left a record.
+- `STREHL_UI_PROGRESS=1` alone says that the desktop asks. Who sets it by hand gets the same exemption.
 
 **Not covered.** `session stack`, and `strehl develop` with an uncleared switch on a master that has no
 marks.
 
 **Test.** `a_bare_command_leaves_a_record_of_an_uncleared_switch`,
-`a_bare_command_without_a_debt_leaves_nothing`.
+`a_bare_command_without_a_debt_leaves_nothing`,
+`an_ordinary_render_takes_away_the_record_of_the_picture_before`,
+`a_default_that_is_spelled_out_is_the_default`.
 
-## 3. The group check counts the buffer and not the light
+## 3. The group check counts the buffer and not the light: taken out
 
 **Record:** `experiments/agent-toolbox-build/m0/review.md`, "The black border".
 
-A shifted shot reads one line past the picture's edge. The check asked whether the file has that line,
-not whether light fell on it. With a black border the witness then read noughts and called it motion.
+A mend was built (`f41e1fe20`) and is taken out again. It ended the room round the picture at the first
+line without light. This record said that only the words change, and that no group is known which would
+newly be refused. **Both were wrong** (MEASURED by the review):
 
-**Mend.** The room on a side ends at the first line, among those that the shots read, where one of the
-shots has no sample above the black level. The test for room now stands before the tests for light and
-motion. All three refuse, so only the words change, and whether a retake is advised.
+- Three ordinary kinds of group passed before and were refused: a full-size picture with one black side,
+  a short exposure with under 1000 measured tiles, and some groups of a small picture with a black
+  bottom.
+- Such a group is then rebuilt, so the picture changes: three of the review's eight made stacks.
+- A side that is dark over a part of its length still read "motion". A real move behind a black border
+  no longer advised a retake.
 
-- **The number of the check stays 4.** With light in the lines that are read, every number of the
-  measurement is the one of before, bit for bit; the tests that pin those bits pass unchanged. A stored
-  measurement of a group with a dark border keeps its old words until it is measured again.
-- **The A7CR is not touched** (DERIVED): its buffer has no line of noughts, MEASURED in
-  `docs/proposals/2026-11-a7cr-pixel-shift-streaming-plan.md`.
-- **One group could newly be refused:** a dark border on so few tiles that the check let it pass. Its
-  edge would have been read from noughts. None is known.
-
-**Test.** `a_border_without_light_is_no_room`: both directions of shift, noughts and the bare black
-level, one lit line, a dark line on a side that no shot reads, and a scene without light.
+The comparison of bytes here had one black stack, in which every group was refused before too. It could
+not show this.
 
 ## 4. Days that `offer` let pass
 
@@ -89,51 +109,36 @@ level, one lit line, a dark line on a side that no shot reads, and a scene witho
 
 **Mend.** `DATE` in `scripts/bench/loosen.py` knows ordinals, "of" and "the", small and capital letters,
 hyphens, slashes and dots, and the year first. A month in small letters must be a whole month's name, so
-"3 marks 2000 px apart" stays a question. The same pattern serves `put`, which lists what it left in.
+"3 marks 2000 px apart" stays a question. A full stop and a comma behind a short month are known since
+the review: `24 Dec., 2026`. The same pattern serves `put`, which lists what it left in.
 
-**Still let through, and said so:** a day without its year, a month with its year, a year of two
-figures, and another language's months.
+**Still let through:** a day without its year, a month with its year, a year of two figures (`24Dec26`),
+another language's months or a Roman one, and rarer forms: `24 / 12 / 2026`, `24 12 2026`, `24th day of
+December 2026`, `24 Dec (2026)`, `December 24 of 2026`, and dashes of the long kind.
 
-**Test.** `ADayInWords`: 29 days, each in three sentences, and 15 questions with numbers in them.
+**Refused though harmless:** `2 oct 2000 px wide`, `5 may 1900 px strips`, `1900-1-2`. That is decided
+so: they are rare, and a wrong refusal costs other words, while a date that goes out cannot be fetched
+back.
+
+**Test.** `ADayInWords`: 31 days, each in three sentences, and 15 questions with numbers in them.
 
 ## What was run
 
-All author-run, on made things only. MEASURED unless another word stands there.
+All author-run, MEASURED, on this branch with main (bf62ef19f) merged and fault 3 taken out.
 
-**The tests.** With the mends switched off and the new tests in, five Rust tests fail; with them on, all
-pass.
+- `strehl-cli`, library: 847 passed, 13 failed, 39 ignored. The 13 are the ones that fail in every copy
+  without the old experiments' files, and failed before.
+- `strehl-gpu`: 11 passed, all others need the card and are marked to be asked for.
+- `test-bench-m1.py`: 22 passed, 21 not run without a program. `test-shelf.py`: 64 passed.
+- **Ten made stacks, with the desktop's settings, on the card and on the processor, against main's
+  program: the linear master is the same to the byte in 20 of 20 renders.** Among them: light to the
+  edge, one black side, a side dark over 60 % of its length, black all round, short exposures with light
+  and with a black border, a real move with light and behind a black border, a slipped shot.
+- The developed pictures of these 20 differ as files. Their one known difference is the line that names
+  the build, which main's program fills and a build from a copy without Git cannot. Their pixels were
+  not compared here.
+- `strehl stack` refuses to write over a linear master. So an old record can meet a new picture where
+  the master was deleted first, or where only `--out` is written again.
 
-| Suite | Before | After |
-| --- | --- | --- |
-| `strehl-cli` library, 39 ignored each time | 840 passed, 18 failed: these five and 13 | 845 passed, the same 13 failed |
-| Device tests that pin the measurement's bits | | 2 of 2 passed |
-| `ADayInWords` | the days fail, the questions pass | 2 of 2 passed |
-| `test-bench-m1.py`, without a program | | 22 passed, 21 not run |
-| `test-shelf.py` | | 64 passed |
-| `test-help.py`, without a program | | 2 passed, 53 not run |
-
-The 13 want captures or files that a test may not see here, and fail on main too. What needs a program
-in the three Python suites was not run.
-
-**Same bytes.** Main's program (built from `d5ff738c9`, whose crates are those of `2b4da9a51`) against
-this branch's, on the small made beetle. SHA-256 of the master and of the picture, card and processor:
-
-| Stack and settings | Card | Processor | Record beside the picture |
-| --- | --- | --- | --- |
-| as made, the desktop's settings | same | same | none, and none before |
-| no light in its border | same | same | none, and none before |
-| the same, assembly `exact` | same | same | new |
-| as made, haze `relative-contrast` (not cleared) | same | same | new |
-
-With no light in the border main's log says "8 witness pairs misregistered, 8 witness tiles disagree
-locally"; now it says "16 shifted photosites leave the sensor". All 16 groups are rebuilt both times.
-
-- The program was built before two last edits: the values of one test, and a name for a type. Neither
-  changes what it does (READ). It was not built again.
-- Clippy names nothing in the lines of this lane. It stops at the example `build-gatefloor`, which does
-  not compile on main either: `StillClipped` is missing from its stand-in for `highlight_fusion` (READ,
-  not touched here).
-- `scripts/check-defaults.py` fails with one quality switch that is off by default. No default was
-  changed here.
-- The desktop was not built. Of these files it calls functions whose form has not changed (READ).
-- No timing was taken. What the render does more is one look at the border's lines for each group.
+One mistake of a run: a made stack of the A7CR's full size was rendered once with main's program and
+took 15 GB. That is more than the rules of the card's queue allow. Such a job now ends itself at 8 GB.
