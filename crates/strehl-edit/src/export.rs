@@ -99,6 +99,25 @@ impl Default for ExportSettings {
         }
     }
 }
+/// A PNG that was made elsewhere, with what the layers did to its light in its own
+/// text, as an export has it. Without marks it is as it was.
+pub fn png_with_marks(png: Vec<u8>, marks: &[String]) -> Result<Vec<u8>> {
+    if marks.is_empty() {
+        return Ok(png);
+    }
+    let words = crate::ExportMetadata {
+        description: with_marks("", marks),
+        ..Default::default()
+    };
+    let mut chunks = metadata::png_software_chunk();
+    chunks.extend_from_slice(&metadata::png_xmp_chunk(&metadata::xmp_packet(
+        &words, None,
+    )?));
+    let mut inserter = metadata::PngChunkInserter::new(Vec::new(), chunks);
+    std::io::Write::write_all(&mut inserter, &png)?;
+    inserter.finish()
+}
+
 impl ExportSettings {
     /// The settings with the layers' marks in the file's description; `None`
     /// without a layer.

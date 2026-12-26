@@ -80,6 +80,7 @@ pub use display_region::{DisplayRegion, DisplayRegionRequest};
 pub use export::{
     ExportExtras, ExportFormat, ExportReport, ExportSettings, export_image, export_image_with,
     export_image_with_coverage, export_image_with_gain_map_design, gain_map_renditions,
+    png_with_marks,
 };
 pub use export_preset::ImagePreset;
 pub use export_preview::{ExportPreview, render_export_preview};

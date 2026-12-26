@@ -493,3 +493,18 @@ fn a_changed_or_missing_file_is_noticed_after_it_was_read() {
     recipe.read_layers(dir.path(), SIZE);
     assert!(recipe.layers_not_shown().is_empty(), "and it comes back");
 }
+
+/// A picture that is handed out another way says the marks in its own text too.
+#[test]
+fn a_png_that_is_no_export_says_the_marks() {
+    let mut png = std::io::Cursor::new(Vec::new());
+    ::image::RgbImage::from_pixel(3, 2, ::image::Rgb([9, 8, 7]))
+        .write_to(&mut png, ::image::ImageFormat::Png)
+        .unwrap();
+    let png = png.into_inner();
+    assert_eq!(crate::png_with_marks(png.clone(), &[]).unwrap(), png);
+    let marked = crate::png_with_marks(png.clone(), &["drawn".into(), "added".into()]).unwrap();
+    assert!(holds(&marked, "Marked by Strehl: drawn, added"));
+    let read = |bytes: &[u8]| ::image::load_from_memory(bytes).unwrap().to_rgb8();
+    assert_eq!(read(&marked), read(&png));
+}

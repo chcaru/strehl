@@ -532,3 +532,30 @@ fn c3_a_refused_archive_leaves_nothing() {
         (1, vec!["a.tiff".to_owned()])
     );
 }
+
+/// `preview` hands a picture out too: it says the marks, in its answer and in itself.
+#[test]
+fn s4_a_preview_says_the_marks() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let n = lay(&photo, LayerPlace::After);
+    let mut app = photo.open_with_history(&ctx);
+    let look = |app: &mut StrehlApp| {
+        let target = crate::agent_interface::PreviewTarget::Final;
+        let preview = C::Preview {
+            target,
+            region: None,
+            max_side: 256,
+        };
+        let task = app.agent_read_task(preview).unwrap();
+        let reply = task.receiver.recv().unwrap().unwrap();
+        reply.data["preview"]["layers"].clone()
+    };
+    assert_eq!(look(&mut app), serde_json::json!(["drawn"]));
+    let row = last_row(&app);
+    assert_eq!(row.n, n);
+    app.editor.switch_step(&row);
+    frames(&mut app, &ctx, Duration::from_secs(9), |a| {
+        a.editor.recipe.layers.is_empty()
+    });
+    assert!(look(&mut app).is_null());
+}

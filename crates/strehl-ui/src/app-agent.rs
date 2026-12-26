@@ -1445,7 +1445,10 @@ impl StrehlApp {
         Ok(())
     }
 
-    fn agent_read_task(&self, command: AgentCommand) -> anyhow::Result<Task<AgentReply>> {
+    pub(super) fn agent_read_task(
+        &self,
+        command: AgentCommand,
+    ) -> anyhow::Result<Task<AgentReply>> {
         command.validate().map_err(anyhow::Error::msg)?;
         let revision = self.agent.revision;
         match command {
@@ -1540,12 +1543,19 @@ impl StrehlApp {
                             .unwrap_or([[0.0, 0.0], [1.0, 1.0]]);
                         let (width, height, rgb) =
                             image.render_region_sdr8(&recipe, bounds[0], bounds[1], max_side)?;
-                        png_reply(
+                        // What the layers did to the light goes with the picture, as with an export.
+                        let marks = recipe.layer_marks(false);
+                        let mut said = json!({"domain":"final","region":region,"origin":image.origin,"display":"SDR","before_preview":before});
+                        if !marks.is_empty() {
+                            said["layers"] = json!(marks);
+                        }
+                        marked_png_reply(
                             revision,
                             image::RgbImage::from_raw(width, height, rgb)
                                 .unwrap()
                                 .into(),
-                            json!({"domain":"final","region":region,"origin":image.origin,"display":"SDR","before_preview":before}),
+                            said,
+                            &marks,
                         )
                     }))
                 }
@@ -1763,9 +1773,19 @@ fn png_reply(
     image: image::DynamicImage,
     metadata: Value,
 ) -> anyhow::Result<AgentReply> {
+    marked_png_reply(revision, image, metadata, &[])
+}
+
+fn marked_png_reply(
+    revision: u64,
+    image: image::DynamicImage,
+    metadata: Value,
+    marks: &[String],
+) -> anyhow::Result<AgentReply> {
     let mut bytes = std::io::Cursor::new(Vec::new());
     image.write_to(&mut bytes, image::ImageFormat::Png)?;
-    let image = AgentImage::png(bytes.get_ref()).map_err(anyhow::Error::msg)?;
+    let bytes = strehl_edit::png_with_marks(bytes.into_inner(), marks)?;
+    let image = AgentImage::png(&bytes).map_err(anyhow::Error::msg)?;
     Ok(AgentReply::image(
         json!({"revision":revision,"preview":metadata}),
         image,

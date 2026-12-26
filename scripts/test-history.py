@@ -11,6 +11,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -693,6 +694,33 @@ class Layers(unittest.TestCase):
         out[5, 5] = 0
         h.layer(S, hole, inside=out)                                # a hole outside the mask is nobody's
         self.assertEqual(S.history()[-1].all['marks'], ['not declared'])
+
+    def test_the_older_scripts_refuse_a_picture_with_a_layer(self):
+        """They read a file's pixels: a layer in its settings, or its mark, would be lost without a word."""
+        S, scripts = self.S, pathlib.Path(__file__).resolve().parent
+        def run(name, *args):
+            return subprocess.run([sys.executable, str(scripts / name), *map(str, args)], capture_output=True, text=True)
+        import layered
+        linear = S.folder / 'arm' / 'subject'
+        linear.mkdir(parents=True)
+        pictures = [linear / 'linear.tif', linear / 'linear.tiff']  # each script has its own name for it
+        for picture in pictures:
+            shutil.copyfile(self.master, picture)
+        settings = linear / 'linear.strehl-edits.json'
+        ways = (('deliver.py', linear, S.folder / 'out'), ('crop_set.py', 'full', '--renders', linear.parent, '--out', S.folder / 'out2'),
+                ('crops.py', linear, '--subject', 'linear', '--out', S.folder / 'out3'))
+        layered.refuse(pictures[0])
+        for text, record in ((json.dumps({'version': 2, 'layers': [{'id': '4', 'name': 'a leg'}]}), None),
+                             (json.dumps({'version': 1}), 'layers = ["drawn"]\n')):
+            settings.write_text(text, 'utf-8')
+            for picture in pictures:
+                if record:
+                    picture.with_name(picture.name + '.made.toml').write_text(record, 'utf-8')
+            for name, *args in ways:
+                with self.subTest(name, record=record):
+                    got = run(name, *args)
+                    self.assertNotEqual(got.returncode, 0)
+                    self.assertRegex(got.stderr, 'would not say so' if record else 'layers \\(a leg\\)')
 
     @unittest.skipUnless(os.environ.get('BENCH_HISTORY_BEFORE'), 'BENCH_HISTORY_BEFORE names no older program')
     def test_an_older_program_refuses_by_name_and_changes_nothing(self):
