@@ -1,0 +1,51 @@
+base on {} 3s exit 0 6626596c2a8a 389ec70a4e10
+    file evidence.strehl 94856 f29ebcb1522f
+    file live.strehl 112004 c7fc5cd7d9f8
+    file photo.four-shot-groups.json 100328 738ea26057c8
+    lines about maps: 0 e3b0c44298fc
+new on {} 3s exit 0 6626596c2a8a 389ec70a4e10
+    file evidence.strehl 94856 f29ebcb1522f
+    file live.strehl 112004 c7fc5cd7d9f8
+    file photo.four-shot-groups.json 100328 738ea26057c8
+    lines about maps: 0 e3b0c44298fc
+base off {} 1s exit 0 6626596c2a8a 389ec70a4e10
+    file evidence.strehl 1543762 d44390f4fe93
+    file live.strehl 112004 47aab4f52249
+    file photo.four-shot-groups.json 100328 738ea26057c8
+    lines about maps: 0 e3b0c44298fc
+new off {} 1s exit 0 6626596c2a8a 389ec70a4e10
+    file evidence.strehl 1543762 d44390f4fe93
+    file live.strehl 112004 47aab4f52249
+    file photo.four-shot-groups.json 100328 738ea26057c8
+    lines about maps: 0 e3b0c44298fc
+planted on {'PROBE_MAPS': '3'} 14s exit 0 6626596c2a8a 389ec70a4e10
+    file evidence.strehl 102508 469f1f5b9d30
+    file live.strehl 112004 c7fc5cd7d9f8
+    file photo.four-shot-groups.json 100328 738ea26057c8
+    lines about maps: 1 883193c6dd70
+     probe           : thrown away: callback 3 of PROBE_MAPS
+     evidence file   : the GPU fold's admission maps stopped (GPU device lost: a mapping's callback never ran: wgpu stopped a poll as the queue emptied (in GPU admission maps)
+     gpu lost        : a mapping's callback never ran: wgpu stopped a poll as the queue emptied; the pass stopped 0.0 s after the loss (3.2 s into it); loss 1 of this render, 
+     gpu lost        : waiting 10 s, then a fresh device and this pass again from its start (the solved alignment and the journals on disk are reused)
+planted on {'PROBE_MAPS': '3', 'PROBE_BARE': '1'} 31s exit 0 6626596c2a8a 389ec70a4e10
+    file evidence.strehl 14510 25fd461bc011
+    file live.strehl 112004 1034181ec5cb
+    file photo.four-shot-groups.json 100328 738ea26057c8
+    lines about maps: 1 22c87e8f0306
+     probe           : thrown away: callback 3 of PROBE_MAPS
+     evidence file   : the GPU fold's admission maps stopped (GPU admission maps: a copy did not finish)
+planted on {'PROBE_UPLOAD': '5'} 14s exit 0 6626596c2a8a 389ec70a4e10
+    file evidence.strehl 94856 f29ebcb1522f
+    file live.strehl 112004 c7fc5cd7d9f8
+    file photo.four-shot-groups.json 100328 738ea26057c8
+    lines about maps: 0 e3b0c44298fc
+     probe           : thrown away: callback 5 of PROBE_UPLOAD
+     gpu lost        : a mapping's callback never ran: wgpu stopped a poll as the queue emptied; the pass stopped 0.0 s after the loss (2.9 s into it); loss 1 of this render, 
+     gpu lost        : waiting 10 s, then a fresh device and this pass again from its start (the solved alignment and the journals on disk are reused)
+planted on {'PROBE_UPLOAD': '5', 'PROBE_BARE': '1'} 3s exit 1 STOPPED
+    file evidence.strehl 92 fab3509d3083
+    file photo.four-shot-groups.json 37715 cfd2790ce85c
+    lines about maps: 0 e3b0c44298fc
+     probe           : thrown away: callback 5 of PROBE_UPLOAD
+     Error: GPU upload buffer was not re-mapped
+ended
