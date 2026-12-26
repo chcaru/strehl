@@ -1,0 +1,25 @@
+0 dark 8 planes in front, core px 20 {'own': 1.67, 'off': 1.43, 'on': -0.21, 'ring': -0.21}
+1 dark 8 planes in front, core px 0 
+2 dark 16 planes in front, core px 8 {'own': 1.27, 'off': 1.1, 'on': 1.13, 'ring': 1.04}
+3 dark 16 planes in front, core px 15 {'own': 0.8, 'off': 0.84, 'on': 1.25, 'ring': 0.01}
+4 dark 30 planes in front, core px 26 {'own': 1.17, 'off': 0.19, 'on': 0.53, 'ring': 0.53}
+5 dark 30 planes in front, core px 18 {'own': 0.85, 'off': 0.13, 'on': -0.08, 'ring': -0.07}
+6 lit  8 planes in front, core px 20 {'own': -0.03, 'off': 0.32, 'on': 1.65, 'ring': 1.64}
+7 lit  8 planes in front, core px 24 {'own': 0.12, 'off': 0.35, 'on': 0.24, 'ring': 0.58}
+8 lit  16 planes in front, core px 8 {'own': -0.02, 'off': -0.02, 'on': 0.39, 'ring': 0.69}
+9 lit  16 planes in front, core px 21 {'own': -0.05, 'off': -0.01, 'on': 0.46, 'ring': 0.46}
+10 lit  30 planes in front, core px 16 {'own': 0.6, 'off': 0.46, 'on': 1.65, 'ring': 1.61}
+11 lit  30 planes in front, core px 13 {'own': 0.38, 'off': 0.07, 'on': 0.46, 'ring': 0.45}
+
+0 dark 8 planes in front, core px 20 {'own': 1.67, 'form-u2': 1.32}
+1 dark 8 planes in front, core px 0 
+2 dark 16 planes in front, core px 8 {'own': 1.27, 'form-u2': 1.29}
+3 dark 16 planes in front, core px 15 {'own': 0.8, 'form-u2': 0.89}
+4 dark 30 planes in front, core px 26 {'own': 1.17, 'form-u2': 0.23}
+5 dark 30 planes in front, core px 18 {'own': 0.85, 'form-u2': 0.83}
+6 lit  8 planes in front, core px 20 {'own': -0.03, 'form-u2': 1.6}
+7 lit  8 planes in front, core px 24 {'own': 0.12, 'form-u2': 0.54}
+8 lit  16 planes in front, core px 8 {'own': -0.02, 'form-u2': 1.04}
+9 lit  16 planes in front, core px 21 {'own': -0.05, 'form-u2': 0.72}
+10 lit  30 planes in front, core px 16 {'own': 0.6, 'form-u2': 1.63}
+11 lit  30 planes in front, core px 13 {'own': 0.38, 'form-u2': 0.54}

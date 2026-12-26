@@ -1,0 +1,9 @@
+scarab blue: 1869 glints, 132 lower with the mend. At 132 of them the long exposure holds this colour everywhere (top under 12,000): today's top 1828, mend's 1540, the long one's 1486 (means); mend within 4 noises of the long top at 58, today at 20
+     the other 0: today, mend, long (tops): []
+     every glint whose blue the long one holds, 1859: today top over the long one's: 5, 50, 95 % [0.84, 1.066, 1.725]; over 1.1 at 42.1 %
+     every glint whose blue the long one holds, 1859: mend top over the long one's: 5, 50, 95 % [0.851, 1.056, 1.7]; over 1.1 at 39.2 %
+scarab red: 1869 glints, 13 lower with the mend. At 13 of them the long exposure holds this colour everywhere (top under 12,000): today's top 8408, mend's 8070, the long one's 8112 (means); mend within 4 noises of the long top at 10, today at 5
+     the other 0: today, mend, long (tops): []
+     every glint whose red the long one holds, 418: today top over the long one's: 5, 50, 95 % [0.952, 1.021, 1.091]; over 1.1 at 3.6 %
+     every glint whose red the long one holds, 418: mend top over the long one's: 5, 50, 95 % [0.95, 1.02, 1.091]; over 1.1 at 3.3 %
+peak commit 3.17 GB

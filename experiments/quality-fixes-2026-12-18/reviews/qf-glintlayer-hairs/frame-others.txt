@@ -1,0 +1,25 @@
+dragonfly px outside the mask that differ by over 0.1 % from off: on 0.00000 ring 0.00000 | mask over a half 0.049
+   lines of off  with a piece gone in on  :   53 (lit 12, dark 41); pieces of 10 px or more 14
+   lines of on   with a piece gone in off :   46 (lit 6, dark 40); pieces of 10 px or more 23
+   lines of off  with a piece gone in ring:   77 (lit 23, dark 54); pieces of 10 px or more 25
+   lines of ring with a piece gone in off :  125 (lit 29, dark 96); pieces of 10 px or more 54
+beetle px outside the mask that differ by over 0.1 % from off: on 0.00000 ring 0.00000 | mask over a half 0.121
+   lines of off  with a piece gone in on  :   18 (lit 6, dark 12); pieces of 10 px or more 5
+   lines of on   with a piece gone in off :   11 (lit 1, dark 10); pieces of 10 px or more 2
+   lines of off  with a piece gone in ring:   55 (lit 27, dark 28); pieces of 10 px or more 17
+   lines of ring with a piece gone in off :  100 (lit 25, dark 75); pieces of 10 px or more 22
+second jewel beetle px outside the mask that differ by over 0.1 % from off: on 0.00000 ring 0.00000 | mask over a half 0.053
+   lines of off  with a piece gone in on  :    7 (lit 2, dark 5); pieces of 10 px or more 2
+   lines of on   with a piece gone in off :    1 (lit 1, dark 0); pieces of 10 px or more 0
+   lines of off  with a piece gone in ring:   13 (lit 6, dark 7); pieces of 10 px or more 5
+   lines of ring with a piece gone in off :    5 (lit 1, dark 4); pieces of 10 px or more 0
+green-gold scarab px outside the mask that differ by over 0.1 % from off: on 0.00000 ring 0.00000 | mask over a half 0.010
+   lines of off  with a piece gone in on  :    8 (lit 1, dark 7); pieces of 10 px or more 4
+   lines of on   with a piece gone in off :    9 (lit 0, dark 9); pieces of 10 px or more 2
+   lines of off  with a piece gone in ring:   12 (lit 4, dark 8); pieces of 10 px or more 6
+   lines of ring with a piece gone in off :   20 (lit 3, dark 17); pieces of 10 px or more 3
+night 11 px outside the mask that differ by over 0.1 % from off: on 0.00000 ring 0.00000 | mask over a half 0.006
+   lines of off  with a piece gone in on  :    6 (lit 2, dark 4); pieces of 10 px or more 1
+   lines of on   with a piece gone in off :   17 (lit 0, dark 17); pieces of 10 px or more 3
+   lines of off  with a piece gone in ring:   18 (lit 3, dark 15); pieces of 10 px or more 1
+   lines of ring with a piece gone in off :   34 (lit 1, dark 33); pieces of 10 px or more 6

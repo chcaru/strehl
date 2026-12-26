@@ -1,0 +1,52 @@
+eighteen d acts on 0.616 of the sites, wholly on 0.473
+eighteen e acts on 0.616 of the sites, wholly on 0.473
+eighteen today     [ 0.76  1.36  0.49  0.96  0.47  0.31  0.74  0.53 -4.85  0.83 -0.13 -0.95
+  0.43  5.03  1.19   nan -0.29 -0.04] held 8
+  d            [0.97 2.31 1.02 0.98 0.99 1.32 0.94 0.44 0.61 0.48 0.87 0.9  1.63 5.34
+ 1.21  nan 0.81 0.25] | least over today of the held: 0.58 FAIL; under half of today: 0
+  e            [0.84 2.22 1.02 0.98 0.99 1.34 0.95 0.41 0.56 0.58 0.79 0.83 1.63 5.34
+ 1.21  nan 0.78 0.25] | least over today of the held: 0.70 FAIL; under half of today: 0
+scarab d acts on 0.616 of the sites, wholly on 0.472
+scarab e acts on 0.616 of the sites, wholly on 0.472
+scarab    today          all 559 glints: area over own 0.91 2.54 4.57, over 1.5: 0.72 | top over today: least 1.00, middle 1.00, under 0.9: 0 [] | top over own plane, middle 0.39
+    A thirteen: [2.7  4.48 4.46 2.63 3.23 3.01 3.   2.59 2.97 3.07 3.66 3.14 3.06] greatest 4.48 FAIL | at a third of the own plane's top: [0.26 0.   0.05 0.42 0.29 0.07 0.99 0.93 0.29 0.7  0.93 0.11 0.19]
+scarab    d              all 559 glints: area over own 0.88 1.03 1.25, over 1.5: 0.03 | top over today: least 0.92, middle 2.49, under 0.9: 0 [] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.08 1.3  1.06 1.03 1.04 1.29 1.02 1.3  0.87 0.85 1.03] greatest 1.30 PASS | at a third of the own plane's top: [1.04 1.15 1.08 1.32 1.11 1.07 1.04 1.17 1.02 1.19 1.03 0.97 1.03]
+scarab    e              all 559 glints: area over own 0.85 1.01 1.21, over 1.5: 0.02 | top over today: least 0.90, middle 2.46, under 0.9: 1 [(3847, 4764, 0.9)] | top over own plane, middle 1.00
+    A thirteen: [1.04 0.85 1.06 1.28 0.97 1.03 1.04 1.28 1.02 1.15 0.94 0.79 1.  ] greatest 1.28 PASS | at a third of the own plane's top: [1.04 1.15 1.06 1.28 0.94 1.07 1.04 1.07 1.   1.04 1.01 0.9  1.01]
+scarab 559 glints; the plane beside its own: 2 edges
+  today        92 straight edges; by place on the 8 px grid [ 8 17  7 15  7 16  5 17]
+  d            31 straight edges; by place on the 8 px grid [2 5 3 4 5 3 3 6]
+  e            40 straight edges; by place on the 8 px grid [2 8 4 6 5 3 4 8]
+  today                  carried by 433 of 672 glints (64 %); over 4 % of the light in 10.30 % of the halo px, 99 % 0.105
+  d                      carried by 476 of 672 glints (71 %); over 4 % of the light in 8.92 % of the halo px, 99 % 0.088
+      new: 2.83 % of the halo px, on 221 of 672 glints
+  e                      carried by 522 of 672 glints (78 %); over 4 % of the light in 10.53 % of the halo px, 99 % 0.095
+      new: 3.48 % of the halo px, on 273 of 672 glints
+scarab    where d acts             958757 px (0.569 of the window) | sum under all planes: today 0.388, d 0.038, e 0.042 | as stillout counts it, over all px there: today 0.370, d 0.036, e 0.040 | written by the clamp: today 0.528, d 0.157, e 0.165, round 4 0.302
+scarab    where e acts             958757 px (0.569 of the window) | sum under all planes: today 0.388, d 0.038, e 0.042 | as stillout counts it, over all px there: today 0.370, d 0.036, e 0.040 | written by the clamp: today 0.528, d 0.157, e 0.165, round 4 0.302
+scarab    where round 4 acts       807595 px (0.479 of the window) | sum under all planes: today 0.490, d 0.081, e 0.085 | as stillout counts it, over all px there: today 0.460, d 0.076, e 0.080 | written by the clamp: today 0.639, d 0.223, e 0.230, round 4 0.321
+scarab    the window              1307522 px (0.776 of the window) | sum under all planes: today 0.311, d 0.052, e 0.055 | as stillout counts it, over all px there: today 0.241, d 0.040, e 0.042 | written by the clamp: today 0.450, d 0.176, e 0.181, round 4 0.256
+scarab    3950,3940                   576 px (0.000 of the window) | sum under all planes: today 0.833, d 0.000, e 0.000 | as stillout counts it, over all px there: today nan, d nan, e nan | written by the clamp: today 0.939, d 0.043, e 0.036, round 4 0.913
+scarab    4500,4720                   556 px (0.000 of the window) | sum under all planes: today 0.442, d 0.108, e 0.140 | as stillout counts it, over all px there: today 0.420, d 0.102, e 0.130 | written by the clamp: today 0.462, d 0.196, e 0.223, round 4 0.466
+scarab 478 thin lines, held by today 199
+  today      of the sharp plane 5 25 50 75 95 %: [-0.41  0.    0.4   0.72  0.94] | of today: [1. 1. 1.] | under .9 0.0 %, under .7 0.0 % (0), under half 0 | lost today, held now 0 of 279
+  round 4    of the sharp plane 5 25 50 75 95 %: [-0.33  0.04  0.49  0.8   0.95] | of today: [0.95 0.99 1.01] | under .9 2.5 %, under .7 0.0 % (0), under half 0 | lost today, held now 41 of 279
+  d          of the sharp plane 5 25 50 75 95 %: [-0.27  0.04  0.9   0.99  1.06] | of today: [0.88 1.06 1.15] | under .9 6.0 %, under .7 2.0 % (4), under half 0 | lost today, held now 126 of 279
+  e          of the sharp plane 5 25 50 75 95 %: [-0.26  0.04  0.87  0.98  1.05] | of today: [0.77 1.05 1.14] | under .9 10.1 %, under .7 2.5 % (5), under half 0 | lost today, held now 121 of 279
+    d worst: 3841,4683 plane 146 dark 43 px, 1052 DN | today 0.93, round 4 0.92, d 0.50
+    d worst: 4164,4596 plane 146 dark 19 px, 1510 DN | today 0.90, round 4 0.90, d 0.55
+    d worst: 4211,4634 plane 148 dark 17 px, 1761 DN | today 0.83, round 4 0.80, d 0.51
+    d worst: 3633,5326 plane 138 dark 118 px, 207 DN | today 0.64, round 4 0.51, d 0.41
+    d worst: 3742,5364 plane 135 dark 130 px, 358 DN | today 0.50, round 4 0.41, d 0.38
+    d worst: 3903,5706 plane 133 dark 26 px, 1944 DN | today 0.72, round 4 0.66, d 0.55
+    d worst: 3964,5620 plane 135 dark 53 px, 246 DN | today 0.64, round 4 0.49, d 0.50
+    d worst: 3655,4117 plane 139 dark 32 px, 2104 DN | today 0.82, round 4 0.80, d 0.65
+    e worst: 3841,4683 plane 146 dark 43 px, 1052 DN | today 0.93, round 4 0.92, e 0.50
+    e worst: 4211,4634 plane 148 dark 17 px, 1761 DN | today 0.83, round 4 0.80, e 0.45
+    e worst: 4164,4596 plane 146 dark 19 px, 1510 DN | today 0.90, round 4 0.90, e 0.53
+    e worst: 4093,4944 plane 142 bright 19 px, 3411 DN | today 0.55, round 4 0.57, e 0.34
+    e worst: 3633,5326 plane 138 dark 118 px, 207 DN | today 0.64, round 4 0.51, e 0.41
+    e worst: 3903,5706 plane 133 dark 26 px, 1944 DN | today 0.72, round 4 0.66, e 0.51
+    e worst: 3964,5620 plane 135 dark 53 px, 246 DN | today 0.64, round 4 0.49, e 0.46
+    e worst: 4523,4376 plane 124 bright 19 px, 4413 DN | today 0.52, round 4 0.52, e 0.38

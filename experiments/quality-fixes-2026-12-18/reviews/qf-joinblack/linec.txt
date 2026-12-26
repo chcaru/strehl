@@ -1,0 +1,7 @@
+changed green px: 466124; greatest distance from green light over 11,000 DN 337.0 px; 99.9 % within 9.2
+bits: further than 4 px from any sample on the ramp 178519898 of 178519898 the same; further than 4 px from a clipped one 99.6969 %; changed in all 1459843 (0.808 % of the plane)
+beside another colour's clip, R: the shorter exposure over the long one, sums: 0.995 (noise about 0.003)
+beside another colour's clip, G: the shorter exposure over the long one, sums: nan (noise about nan)
+beside another colour's clip, B: the shorter exposure over the long one, sums: 0.993 (noise about 0.005)
+plane 126 of the mended window: 12 of 12 site planes the strips' own
+peak 3.90 GB

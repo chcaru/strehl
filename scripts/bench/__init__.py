@@ -29,7 +29,7 @@ from .shelf import put, shelf, use              # from now on `bench.shelf` is t
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'peek', 'ask', 'offer', 'asks',
            'window', 'refused', 'why',
-           'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'replay', 'blind',
+           'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
            'shelf', 'use', 'put', 'help', 'made_stack']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
@@ -626,7 +626,8 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         numpy.hstack([a.light, b.light, c.light])
     Gives: a merge: .light, .chosen[s], and from the processor .winner[s] and .sure[s], for each size of detail
         w.sizes[s]. help(a) says what each is. It is the merge itself, before the glint layer, the
-        restoration and the tone, so compare merges with each other, not with a finished picture.
+        restoration and the tone, so compare merges with each other, not with a finished picture;
+        finish(w, recipe) carries one on to the picture.
         What its last clamp did: .written_by, .moved and .clamped_to, see help('written_by').
     Costs: seconds, on the graphics card or on many cores. Nothing is kept.
         For a real stack it takes some 3.4 GB of memory.
@@ -636,8 +637,8 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         waits for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own
         that hold too: neither ever goes on.
     Cannot: merge the whole stack: `strehl stack` does, see docs/proposals/agent-toolbox-4/tonight.md. A
-        switch that acts before the merge needs a new window(switches=...), one that acts after it a whole
-        render. The refusal says which.
+        switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
+        finish(w, recipe), or it needs a whole render. The refusal says which.
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
@@ -649,7 +650,7 @@ def fold(w, recipe=None, *, without=None, on='card', filled_by=None, leave_out=N
         placebo, stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
-    Near: window, replay, by_size, why, develop
+    Near: window, finish, replay, by_size, why, develop
     """
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
@@ -717,6 +718,7 @@ def _folded(w, d, on, said):
 from .photograph import stack, stacks                                           # noqa: E402
 from .look import look                                                          # noqa: E402
 from .renders import renders                                                    # noqa: E402
+from .finish import finish                                                      # noqa: E402
 from .field import field                                                        # noqa: E402
 from .develop import develop                                                    # noqa: E402
 from .offer import asks, offer

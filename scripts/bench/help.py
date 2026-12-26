@@ -187,7 +187,7 @@ REGISTER = 'crates/strehl-cli/src/switches.toml'
 def which(said):
     """The engine's refusal of a switch, with the kind of the switch in front: it is unknown, it is settled when
     a window is filled, or it acts after the merge. Read from the engine's own register of switches."""
-    named = re.search(r'--set (\S+): a kept window cannot be folded under it. It is unknown here', said)
+    named = re.search(r'--set (\S+): a kept window cannot be folded under it. It (?:is unknown here|acts )', said)
     if not named or not (ROOT / REGISTER).is_file():
         return said
     name, known = named[1], tomllib.loads((ROOT / REGISTER).read_text(encoding='utf-8'))
@@ -197,6 +197,9 @@ def which(said):
         kind = 'the engine has no such switch' + (f'. It has {close[0]}' if close else '')
     elif switch['stage'] == 'machine':
         kind = 'it changes no pixel, so there is nothing to compare'
+    elif 'add --finish' in said:
+        kind = (f"it acts after the merge. finish(w, w.recipe | {{'{name}': ...}}) carries this place on to the finished "
+                'picture under it' + (', with alone=True' if '--alone' in said else ''))
     elif switch['stage'] == 'after' or name.startswith('STREHL_GLINT_LAYER'):
         kind = (f'it acts after the merge, and no window holds that. Render the whole picture under it: {TONIGHT}, '
                 f'the row of fold(S, ...)')

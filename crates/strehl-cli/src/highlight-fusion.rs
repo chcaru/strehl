@@ -65,6 +65,10 @@ use crate::pixel_shift_cmd::{GroupJournal, RecordedGroup, ResidualMode, Tier};
 #[path = "highlight-plan-journal.rs"]
 pub(crate) mod plan_journal;
 use plan_journal::PlanJournal;
+#[path = "highlight-bounds.rs"]
+pub(crate) mod bounds;
+#[path = "highlight-edge.rs"]
+pub(crate) mod edge;
 
 /// `STREHL_HIGHLIGHT_FUSION`: `on` (the default) fuses a capture's highlight
 /// groups; `off` renders it as its base exposure alone.
@@ -2267,6 +2271,20 @@ impl<'a> Assembled<'a> {
         }
     }
 
+    /// Each colour's brightest raw code at a group's photosite `(x, y)`, clamped
+    /// as [`Self::sample`]'s.
+    fn codes3(&self, x: isize, y: isize) -> [u16; 3] {
+        let (x, y) = (x.clamp(0, self.size.0 - 1), y.clamp(0, self.size.1 - 1));
+        let sm = &self.members_at[((y & 1) * 2 + (x & 1)) as usize];
+        let code = |j: usize| {
+            let (ox, oy) = self.offsets[j];
+            let bx = (self.origin.0 + x + ox).clamp(0, self.stride - 1);
+            let by = (self.origin.1 + y + oy).clamp(0, self.bh - 1);
+            self.sources[j][(by * self.stride + bx) as usize]
+        };
+        [code(sm[0]), code(sm[1]).max(code(sm[2])), code(sm[3])]
+    }
+
     /// `[self.sample(0, x, y), self.sample(1, x, y), self.sample(2, x, y)]`,
     /// the photosite's members found once.
     fn sample3(&self, x: isize, y: isize) -> [f32; 3] {
@@ -3212,6 +3230,13 @@ pub(crate) struct Fusion {
     /// [`clipped_photosites`] of the companion (0 unless the setting is
     /// [`PinnedHue::Auto`]).
     clipped: usize,
+    /// [`edge::EDGE_ENV`] is `long` or `colour` for this frame.
+    edge_long: bool,
+    /// It is `colour`: each colour's injected noise model (DN of noise power a DN
+    /// of light, and at none), for [`edge::apart`].
+    edge_apart: Option<[[f32; 2]; 3]>,
+    /// Its samples of the long exposure (the CPU's blend; `None` when off).
+    long_tiles: Option<edge::LongTiles>,
 }
 
 /// The ramp's start and span, the pin, and the companion's pin, as the
@@ -3258,6 +3283,7 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
     // lateral-colour preview blends as off, so the refinement it measures,
     // and the reference tiles it predicts, are the off render's.
     let setting = pinned_hue()?;
+    let edge = edge::choice()?;
     let preview = crate::merge_cmd::ca_preview_active();
     // The fold has come this far in its pass: companions only earlier frames
     // used need not stay decoded ([`evict`]).
@@ -3272,6 +3298,29 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
             // The same choice for every `mode`: it takes no fold input.
             let pinned = frame_choice(setting, preview, f.clipped);
             let mut f = Fusion { pinned, ..f };
+            // A lone frame's colours come from its neighbours: it blends as off.
+            f.edge_long = edge != edge::Edge::Off && !preview && i.group.is_some();
+            // The other colours at a site are the carried ones: without them `long`.
+            if f.edge_long && edge == edge::Edge::Colour && i.carry {
+                let noise = strehl_core::profile::noise_model_for(
+                    &i.frame.camera,
+                    i.frame.iso,
+                    strehl_core::noise::Levels {
+                        black: i.frame.levels.black,
+                        white: i.frame.levels.white,
+                    },
+                );
+                f.edge_apart = Some([CfaPlane::R, CfaPlane::G1, CfaPlane::B].map(|c| {
+                    let m = noise.plane(c);
+                    let read = m.read_noise_e * m.gain_dn_per_e;
+                    [m.gain_dn_per_e, read * read]
+                }));
+            }
+            if let Some(bright) = f.bright_tiles.as_ref().filter(|_| f.edge_long) {
+                let base = Assembled::new(i.frame, i.group);
+                let lo = (f.black + RAMP_LO * f.full) as u16;
+                f.long_tiles = Some(edge::LongTiles::new(&base, bright, lo));
+            }
             if setting == PinnedHue::Auto {
                 f.record.auto = Some((pinned == PinnedHue::Lift, f.clipped));
             }
@@ -4121,6 +4170,9 @@ fn prepare(
         weights: None,
         pinned: PinnedHue::Off,
         clipped: l.clipped,
+        edge_long: false,
+        edge_apart: None,
+        long_tiles: None,
     })
 }
 
@@ -4193,6 +4245,16 @@ impl Fusion {
     /// photosite's colours as [`Self::apply_planes`] does.
     pub(crate) fn pinned_lift(&self) -> bool {
         self.pinned == PinnedHue::Lift
+    }
+
+    /// [`edge::EDGE_ENV`] is `long` or `colour` for this frame.
+    pub(crate) fn edge_long(&self) -> bool {
+        self.edge_long
+    }
+
+    /// Under `colour`, each colour's noise model for the device's [`edge::apart`].
+    pub(crate) fn edge_apart(&self) -> Option<[[f32; 2]; 3]> {
+        self.edge_apart
     }
 
     /// The frame was staged on the device with counts under `tag`: its
@@ -4288,6 +4350,7 @@ impl Fusion {
             (!every).then_some(&rows[..]),
         );
         let dilated = &dilated;
+        let long_tiles = self.long_tiles.as_ref();
         let n = lw * lh;
         let mut weights = [vec![0f32; n], vec![0f32; n]];
         let mut counts: Counts = [0; 5];
@@ -4302,9 +4365,10 @@ impl Fusion {
                          plane: &mut [f32],
                          weight: Option<&mut [f32]>,
                          value: &(dyn Fn(usize) -> Option<f32> + Sync),
-                         lift: Option<LiftBlend<'_>>|
+                         lift: Option<LiftBlend<'_>>,
+                         apart: Option<&[f32]>|
              -> Counts {
-                let (dx, dy, _) = sites[s];
+                let (dx, dy, ci) = sites[s];
                 let (ox, oy) = (dx as f64 * 0.5, dy as f64 * 0.5);
                 let t = pulls[s];
                 let rows = plane.par_chunks_mut(lw).enumerate();
@@ -4333,9 +4397,43 @@ impl Fusion {
                         if w <= 0.0 {
                             continue;
                         }
-                        let pinned = near >= CONTAINER_MAX_DN - 2;
+                        let mut pinned = near >= CONTAINER_MAX_DN - 2;
                         let fi = py * gw + px;
                         let v = value(fi);
+                        // `STREHL_HIGHLIGHT_EDGE=long`.
+                        if let Some(four) =
+                            long_tiles.and_then(|l| l.four(bright, ci, fx.floor(), fy.floor()))
+                        {
+                            let b = v.map(|v| match lift {
+                                None => k * v,
+                                Some((inv, m)) => k * pinned_lift(v, inv, m(fi), companion_pin),
+                            });
+                            let (value, w) = edge::held(
+                                *x,
+                                b,
+                                four,
+                                apart.map(|a| a[ly * lw + lx]),
+                                m >= CONTAINER_MAX_DN - 2,
+                                black,
+                                full,
+                            );
+                            *x = value;
+                            let raw = if apart.is_some() { four.own } else { four.raw };
+                            pinned = raw >= CONTAINER_MAX_DN - 2;
+                            if w > 0.0 {
+                                c[0] += 1;
+                                c[1] += u64::from(w >= 1.0);
+                                c[4] += u64::from(v.is_some_and(|v| v >= companion_pin));
+                                if let Some(wr) = wrow.as_deref_mut() {
+                                    wr[lx] = w;
+                                }
+                            }
+                            if pinned {
+                                c[2] += 1;
+                                c[3] += u64::from(w < 1.0);
+                            }
+                            continue;
+                        }
                         if let Some(v) = v {
                             let keep = 1.0 - w;
                             let b = match lift {
@@ -4382,8 +4480,10 @@ impl Fusion {
             };
             let (mut m1, group) = held.item.take().expect("held");
             let lifted = self.pinned == PinnedHue::Lift;
+            let edge_apart = self.edge_apart;
+            let together = lifted || edge_apart.is_some();
             let cgain = crate::align_cmd::wb_gains(&m1.wb_coeffs);
-            // With `lift`, the native sites' samples and coverage are kept
+            // With `lift` or [`edge::Edge::Colour`], the native sites' samples and coverage are kept
             // until every colour of a photosite is in hand, then blended
             // with the carried ones below.
             let mut native: Vec<(Vec<f32>, Vec<bool>)> = Vec::new();
@@ -4401,7 +4501,7 @@ impl Fusion {
                 self.carry,
                 |(dx, dy), dst, cover, inv| {
                     let s = dy * 2 + dx;
-                    if lifted {
+                    if together {
                         if native.len() <= s {
                             native.resize_with(s + 1, Default::default);
                         }
@@ -4418,7 +4518,7 @@ impl Fusion {
                         _ => None,
                     };
                     let value = |fi: usize| cover[fi].then(|| dst[fi] * inv);
-                    let c = blend(s, &mut planes[s], weight, &value, None);
+                    let c = blend(s, &mut planes[s], weight, &value, None, None);
                     for (a, b) in counts.iter_mut().zip(c) {
                         *a += b;
                     }
@@ -4443,7 +4543,7 @@ impl Fusion {
                     "the companion's carried channels are missing"
                 );
             }
-            if lifted {
+            if together {
                 anyhow::ensure!(
                     native.len() == 4,
                     "the companion's sites were not all gathered"
@@ -4465,8 +4565,61 @@ impl Fusion {
                 };
                 // The companion's white balance, as the device takes it.
                 let gain = cgain;
-                for (p, plane) in planes.iter_mut().enumerate().take(planes_n) {
+                // How far the exposures disagree, a photosite's colours together,
+                // before any of its planes is blended.
+                let apart_of = |group: &[usize], planes: &[Vec<f32>], noise: [[f32; 2]; 3]| {
+                    let mut out = vec![0f32; n];
+                    out.par_chunks_mut(lw).enumerate().for_each(|(ly, row)| {
+                        let py = ry + ly;
+                        if !row_gathered(py) {
+                            return;
+                        }
+                        for &(c0, c1) in &spans[py / band_rows] {
+                            for px in c0.max(rx)..c1.min(rx + lw) {
+                                for &q in group {
+                                    let (dx, dy, ci) = sites[q];
+                                    let (ox, oy) = (dx as f64 * 0.5, dy as f64 * 0.5);
+                                    let (sx, sy) = pulls[q].apply_at(
+                                        px as f64 + ox,
+                                        py as f64 + oy,
+                                        centre.0,
+                                        centre.1,
+                                    );
+                                    let (fx, fy) = ((2.0 * sx).floor(), (2.0 * sy).floor());
+                                    if !(fx.is_finite() && fy.is_finite())
+                                        || ramp(dilated.at(fx, fy).0, black, full) <= 0.0
+                                    {
+                                        continue;
+                                    }
+                                    let i = px - rx;
+                                    let (Some(v), Some(four)) = (
+                                        sample(q, py * gw + px),
+                                        long_tiles.and_then(|l| l.four(bright, ci, fx, fy)),
+                                    ) else {
+                                        continue;
+                                    };
+                                    let long = planes[q][ly * lw + i];
+                                    let u = edge::apart(long, v, four, noise[ci], k, black, full);
+                                    row[i] = row[i].max(u);
+                                }
+                            }
+                        }
+                    });
+                    out
+                };
+                // A photosite's planes one after another. Each blends for itself and
+                // the counts are sums, so their order changes nothing else.
+                let mut order: Vec<usize> = (0..planes_n).collect();
+                if self.carry {
+                    order = PINNED_GROUPS_CARRY.concat();
+                }
+                let mut apart: Option<Vec<f32>> = None;
+                for p in order {
                     let group = pinned_group(p, self.carry);
+                    if let Some(noise) = edge_apart.filter(|_| group[0] == p) {
+                        apart = Some(apart_of(group, planes, noise));
+                    }
+                    let plane = &mut planes[p];
                     let value = |fi: usize| sample(p, fi);
                     let largest = |fi: usize| {
                         pinned_largest(
@@ -4482,7 +4635,8 @@ impl Fusion {
                         2 => w2.take(),
                         _ => None,
                     };
-                    let c = blend(p, plane, weight, &value, Some((inv, &largest)));
+                    let lift: Option<LiftBlend<'_>> = lifted.then_some((inv, &largest));
+                    let c = blend(p, plane, weight, &value, lift, apart.as_deref());
                     for (a, b) in counts.iter_mut().zip(c) {
                         *a += b;
                     }
@@ -4491,7 +4645,7 @@ impl Fusion {
                 for k in 0..CARRIED_SITES.len() {
                     let carried = &scratch.carried[k];
                     let value = |fi: usize| Some(carried[fi]);
-                    let c = blend(4 + k, &mut planes[4 + k], None, &value, None);
+                    let c = blend(4 + k, &mut planes[4 + k], None, &value, None, None);
                     for (a, b) in counts.iter_mut().zip(c) {
                         *a += b;
                     }
@@ -5364,6 +5518,9 @@ fn handover_note(s: &Stats) -> String {
 /// the gather to mark those sites; it is not built, and no stack in hand
 /// leaves a pinned plane unfused under GH1.
 pub(crate) fn ceiling_factor() -> Option<f32> {
+    if let Some((factor, _)) = &*handed() {
+        return *factor;
+    }
     let mut s = stats().lock().unwrap_or_else(|e| e.into_inner());
     let k = s
         .fused
@@ -5396,6 +5553,19 @@ pub(crate) fn ceiling_factor() -> Option<f32> {
     (!guarded).then_some(k)
 }
 
+/// The factor and the ceilings of the whole render, handed over for a kept window
+/// (`strehl window --finish`), which fuses nothing itself.
+type Handed = Option<(Option<f32>, Vec<f32>)>;
+
+fn handed() -> std::sync::MutexGuard<'static, Handed> {
+    static HANDED: Mutex<Handed> = Mutex::new(None);
+    HANDED.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+pub(crate) fn hand_ceilings(ceilings: Handed) {
+    *handed() = ceilings;
+}
+
 /// The fused data's ceilings over the base exposure's full scale, one per
 /// exposure the fusion stacked, ascending: 1 (the base), then where each
 /// rung pins (the companion's own exposure, then each shorter ladder rung),
@@ -5409,6 +5579,9 @@ pub(crate) fn ceiling_factor() -> Option<f32> {
 /// restoration's clipping tests read, so a base that clips part of the body
 /// is not taken for clipped where a shorter exposure measured it (E1).
 pub(crate) fn fused_ceilings() -> Vec<f32> {
+    if let Some((_, ceilings)) = &*handed() {
+        return ceilings.clone();
+    }
     ceilings_of(&stats().lock().unwrap_or_else(|e| e.into_inner()))
 }
 
@@ -5430,6 +5603,9 @@ fn ceilings_of(s: &Stats) -> Vec<f32> {
 /// were refused and all 200 tiles were refused near clipping (MEASURED,
 /// `experiments/fixes2-2026-12-09/overexpose.md`).
 pub(crate) fn fused_ceilings_by_frame() -> (Vec<f32>, Vec<usize>) {
+    if let Some((_, ceilings)) = &*handed() {
+        return (ceilings.clone(), Vec::new());
+    }
     let s = stats().lock().unwrap_or_else(|e| e.into_inner());
     let refs = order().lock().unwrap_or_else(|e| e.into_inner());
     let blocked = blocked_frames(&s, &refs);

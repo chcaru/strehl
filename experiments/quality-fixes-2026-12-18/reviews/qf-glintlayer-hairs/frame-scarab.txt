@@ -1,0 +1,5 @@
+scarab px outside the mask that differ by over 0.1 % from off: on 0.00000 ring 0.00000 | mask over a half 0.078
+   lines of off  with a piece gone in on  :  211 (lit 27, dark 184); pieces of 10 px or more 73
+   lines of on   with a piece gone in off :   54 (lit 7, dark 47); pieces of 10 px or more 14
+   lines of off  with a piece gone in ring:  252 (lit 31, dark 221); pieces of 10 px or more 80
+   lines of ring with a piece gone in off :  103 (lit 14, dark 89); pieces of 10 px or more 41

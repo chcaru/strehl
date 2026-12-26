@@ -118,9 +118,11 @@ enum Kernel {
     GlVar,
     TileMax,
     HlPinMax,
+    HlApart,
     RelAdd,
     RelJoin,
     RelResolve,
+    OneExposure,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -143,6 +145,9 @@ struct Layout {
     planes: usize,
     plane_lv: Vec<Vec<u32>>,
     var_lv: Vec<u32>,
+    /// The part of the noise that a shorter exposure adds, a pyramid; empty
+    /// without [`strehl_core::pyramid::OneExposure`].
+    more_lv: Vec<u32>,
     luma_lv: Vec<u32>,
     scratch: u32,
     sq: u32,
@@ -310,6 +315,7 @@ impl Layout {
             planes,
             plane_lv,
             var_lv,
+            more_lv: Vec::new(),
             luma_lv,
             scratch,
             sq,
@@ -695,6 +701,8 @@ pub struct GpuFold {
     hull: bool,
     /// The merge folds its site planes lifted ([`BandMerge::site_lift`]).
     site_lift: bool,
+    /// [`strehl_core::pyramid::MergeConfig::one_exposure`].
+    one_exposure: Option<strehl_core::pyramid::OneExposure>,
     frame: usize,
     /// Frames folded (X1's test hook counts them).
     folded_frames: usize,
@@ -964,8 +972,14 @@ const XF_COMP: usize = (XF_NOISE as usize + 3).div_ceil(8);
 
 /// f64s in `xf`: two frame slots of twelve site pulls (8 each), the probe
 /// noise's level, sigma and f32-screen margin, then two frame slots of
-/// twelve companion pulls.
-const XF_LEN: u64 = ((XF_COMP + 2 * PULLS) * 8) as u64;
+/// twelve companion pulls, then two of [`EDGE_WORDS`].
+const XF_LEN: u64 = ((XF_COMP + 2 * PULLS) * 8 + 2 * EDGE_WORDS) as u64;
+
+/// What `hl_blend` reads the long exposure's own samples with
+/// ([`Companion::edge_long`]), per frame slot: its members' bases, the active
+/// origin, stride and buffer rows, the members' offsets and inverse gains, and
+/// the active size.
+const EDGE_WORDS: usize = 16;
 
 /// One accumulator arena's two banks (`fold.wgsl`'s `acc` and `acc_hi`): a
 /// second bank only when the totals exceed one binding, else a stand-in of
@@ -1119,6 +1133,16 @@ pub struct Companion<'a> {
     /// its colours' when none is), never lowered (`hl_pin_max`, `hl_blend`
     /// flag 8). `false` records exactly the dispatches of before.
     pub pinned_lift: bool,
+    /// `STREHL_HIGHLIGHT_EDGE=long` in the engine: a site takes the companion
+    /// by the brightest of the four photosites round it, and both exposures are
+    /// held by the frame's own samples there (`hl_blend` flag 32). The frame
+    /// must be a group. `false` records exactly the dispatches of before.
+    pub edge_long: bool,
+    /// With [`Self::edge_long`] and carried colours, the engine's
+    /// `STREHL_HIGHLIGHT_EDGE=colour`: by the brightest in the site's own colour,
+    /// and by all four where the exposures disagree (`hl_apart`). Red's, green's
+    /// and blue's noise model: DN of noise power a DN of light, and at none.
+    pub edge_apart: Option<[[f32; 2]; 3]>,
 }
 
 /// Count tags [`GpuFold::fusion_counts`] can hold between reads.
@@ -1154,6 +1178,10 @@ struct StagedFusion {
     companion_pin: f32,
     tag: u32,
     pinned_lift: bool,
+    /// Where `xf` holds the frame's [`EDGE_WORDS`].
+    edge: Option<u32>,
+    /// [`Companion::edge_apart`].
+    apart: Option<[[f32; 2]; 3]>,
 }
 
 /// The fusion's regions past the channel planes in `rgbw`: the two window
@@ -1285,7 +1313,10 @@ fn upload_frames(
     if let Some(index) = up.copy.take() {
         lost::wait(device, Some(index), "GPU upload wait")?;
     }
-    if !up.mapped.load(std::sync::atomic::Ordering::Acquire) {
+    // The copy is done, but another thread's poll may have taken the callback
+    // that says so and not have run it yet: wait for that callback.
+    if group_check::settled(device, &up.mapped) != group_check::MAPPED {
+        lost::check("GPU upload")?;
         return Err("GPU upload buffer was not re-mapped".into());
     }
     // Mapped ranges start 8-byte aligned and span whole words: each
@@ -1316,7 +1347,8 @@ fn upload_frames(
     })?;
     lost::check("GPU upload")?;
     let size = (sources.len() * per) as u64;
-    up.mapped.store(false, std::sync::atomic::Ordering::Release);
+    up.mapped
+        .store(group_check::PENDING, std::sync::atomic::Ordering::Release);
     up.buffer.unmap();
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
         label: Some("fold-upload"),
@@ -1327,11 +1359,14 @@ fn upload_frames(
     up.buffer
         .slice(..)
         .map_async(wgpu::MapMode::Write, move |r| {
-            // A failed re-map (a lost device) leaves `mapped` false: the
-            // next upload returns an error instead of writing.
-            if r.is_ok() {
-                mapped.store(true, std::sync::atomic::Ordering::Release);
-            }
+            // After a failed re-map (a lost device) the next upload returns
+            // an error instead of writing.
+            let told = if r.is_ok() {
+                group_check::MAPPED
+            } else {
+                group_check::FAILED
+            };
+            mapped.store(told, std::sync::atomic::Ordering::Release);
         });
     up.copy = Some(index);
     Ok(())
@@ -1376,7 +1411,8 @@ struct UploadSlot {
     buffer: wgpu::Buffer,
     /// The copy out of it last submitted, after which it is re-mapped.
     copy: Option<wgpu::SubmissionIndex>,
-    mapped: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// What the last re-map's callback said (`group_check::MAPPED`).
+    mapped: std::sync::Arc<std::sync::atomic::AtomicU8>,
 }
 
 /// A frame uploaded by [`GpuFold::stage`]: where it lives and what the
@@ -1588,6 +1624,17 @@ impl GpuFold {
         );
         if let Some(on) = cfg.relative_evidence {
             layout.add_relative(on, cfg.gate);
+        }
+        if cfg.one_exposure.is_some() {
+            layout.more_lv = layout
+                .sizes
+                .iter()
+                .map(|s| {
+                    let at = layout.work_len as u32;
+                    layout.work_len += s.pixels() as u64;
+                    at
+                })
+                .collect();
         }
         if let Some(rect) = window {
             layout.add_window(rect)?;
@@ -1851,6 +1898,7 @@ impl GpuFold {
             ensemble,
             hull,
             site_lift: merge.site_lift(),
+            one_exposure: merge.config().one_exposure,
             frame: 0,
             folded_frames: 0,
             pending_reset: vec![true],
@@ -2022,7 +2070,7 @@ impl GpuFold {
                     mapped_at_creation: true,
                 }),
                 copy: None,
-                mapped: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(group_check::MAPPED)),
             })
             .collect();
         self.comp_keys = [None, None];
@@ -2038,6 +2086,7 @@ impl GpuFold {
         &mut self,
         [w, h]: [usize; 2],
         pinned_lift: bool,
+        apart: bool,
     ) -> Result<(), String> {
         let pad = FUSION_WIDEN_MAX + 3;
         let padded = ((w + 2 * pad) * (h + 2 * pad)) as u64;
@@ -2045,7 +2094,12 @@ impl GpuFold {
         // [`Companion::pinned_lift`]: three more level-0 planes after w2, the
         // photosites' largest raw, white-balanced and unclipped white-balanced
         // companion samples.
-        let planes0 = if pinned_lift { 5 } else { 2 };
+        // [`Companion::edge_apart`]: one after those, how far the exposures disagree.
+        let planes0 = match (apart, pinned_lift) {
+            (true, _) => 6,
+            (false, true) => 5,
+            (false, false) => 2,
+        };
         let rows = 2 * ((w + 2 * pad) * h) as u64;
         if rows > self.layout.rgb_len {
             return Err(
@@ -2325,7 +2379,12 @@ impl GpuFold {
         }
         self.upload(l.var_lv[0], variance);
         let mut rec = Recorder { calls: Vec::new() };
-        self.record_fold(&mut rec, &scalars, None, false, None);
+        // The host's noise does not say what it is made of: measured, as the
+        // processor's fold measures it.
+        let one = self
+            .one_exposure
+            .map(|rule| rule.of_plane(|i| (planes[1][i] + planes[2][i]) * 0.5, variance));
+        self.record_fold(&mut rec, &scalars, None, false, None, one);
         self.submit(rec);
         merge.note_external_frame();
         self.folded_frames += 1;
@@ -2335,7 +2394,8 @@ impl GpuFold {
     /// The fold's dispatches for planes already at `plane_lv[c][0]`; with
     /// `noise`, the luma variance is computed here rather than uploaded, and
     /// then replaced at a frame's highlight-fused pixels (its `hl_variance`
-    /// parameters).
+    /// parameters). Without `noise`, `one` is the rule of one exposure's noise for
+    /// this frame.
     fn record_fold(
         &self,
         rec: &mut Recorder,
@@ -2343,6 +2403,7 @@ impl GpuFold {
         noise: Option<(GreenNoise, Option<Params>)>,
         keep_luma: bool,
         glint: Option<(DepthPlan, GlintPlan)>,
+        one: Option<strehl_core::pyramid::OneExposure>,
     ) {
         let l = &self.layout;
         let n0 = l.sizes[0].pixels();
@@ -2452,7 +2513,31 @@ impl GpuFold {
         if self.site_lift {
             rec.site_lift(l, false);
         }
+        // One exposure's noise: a frame with a shorter exposure in it has it taken
+        // apart, before the luma is decomposed.
+        let parted = match noise {
+            None => one,
+            Some((nz, Some(_))) => self
+                .one_exposure
+                .map(|rule| rule.times_over(0.25 * (nz.gain[0] + nz.gain[1]) / rule.gain)),
+            Some((_, None)) => None,
+        };
+        if let Some(rule) = parted {
+            let [dark, gain, over] = rule.numbers();
+            rec.push(
+                Kernel::OneExposure,
+                Params {
+                    a: [l.luma_lv[0], l.var_lv[0], l.more_lv[0], n0 as u32],
+                    f: [dark, gain, over, 0.0],
+                    ..Default::default()
+                },
+                n0,
+            );
+        }
         rec.laplacian_shown(l.scratch, sizes, &l.luma_lv, |rec| rec.relative_light(l));
+        if parted.is_some() {
+            rec.gaussian(l.scratch, sizes, &l.more_lv);
+        }
         rec.gaussian(l.scratch, sizes, &l.var_lv);
         for c in 0..l.planes {
             rec.laplacian(l.scratch, sizes, &l.plane_lv[c]);
@@ -2488,7 +2573,8 @@ impl GpuFold {
             }
             let flags = u32::from(k == 0)
                 | if self.ensemble { 2 } else { 0 }
-                | if sc.averaged { 4 } else { 0 };
+                | if sc.averaged { 4 } else { 0 }
+                | if parted.is_some() { 8 } else { 0 };
             let ens = if self.ensemble {
                 [l.zmax[k], l.zsum[k], l.lsum[k], l.esum[k]]
             } else {
@@ -2501,7 +2587,13 @@ impl GpuFold {
                     b: [l.ev_b, l.weight, px as u32, flags],
                     c: ens,
                     f: [sc.beta, sc.gate, sc.p, sc.ratio],
-                    g: [sc.levels, strehl_core::pyramid::noise_unit_min(), 0.0, 0.0],
+                    d: [parted.map_or(0, |_| l.more_lv[k]), 0, 0, 0],
+                    g: [
+                        sc.levels,
+                        strehl_core::pyramid::noise_unit_min(),
+                        parted.map_or(0.0, |rule| rule.times()),
+                        0.0,
+                    ],
                     ..Default::default()
                 },
                 px,
@@ -2696,7 +2788,7 @@ impl GpuFold {
                     mapped_at_creation: true,
                 }),
                 copy: None,
-                mapped: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(group_check::MAPPED)),
             })
             .collect();
         self.rebind();
@@ -2852,6 +2944,12 @@ impl GpuFold {
         if c.tag as usize >= FUSION_TAGS {
             return bad("a count tag out of range");
         }
+        if c.edge_long && frame.group.is_none() {
+            return bad("the long exposure's own samples need its group");
+        }
+        if c.edge_apart.is_some() && !(c.edge_long && frame.carried.is_some()) {
+            return bad("a colour's own clip needs the carried colours");
+        }
         Ok(())
     }
 
@@ -2869,7 +2967,7 @@ impl GpuFold {
         let f = &c.frame;
         self.ensure_comp()?;
         let pad = c.widen + 3;
-        self.ensure_fusion_scratch(c.active_size, c.pinned_lift)?;
+        self.ensure_fusion_scratch(c.active_size, c.pinned_lift, c.edge_apart.is_some())?;
         let comp_slot = match self.comp_keys.iter().position(|k| *k == Some(c.key)) {
             Some(s) => s,
             None => {
@@ -2924,6 +3022,33 @@ impl GpuFold {
             ),
             None => (1, 8 | 8 << 4),
         };
+        let rows = frame.data.len() / frame.stride;
+        let edge = match frame.group.as_ref().filter(|_| c.edge_long) {
+            Some(g) => {
+                let at = (XF_COMP + 2 * PULLS) * 8 + slot * EDGE_WORDS;
+                let base = self.raw_base(slot);
+                let mut words = [0f64; EDGE_WORDS];
+                for j in 0..4 {
+                    words[j] = f64::from(base + (j as u64 * self.raw_samples) as u32);
+                    words[9 + j] = f64::from(g.inv[j]);
+                }
+                for (word, v) in words[4..9].iter_mut().zip([
+                    frame.active[0],
+                    frame.active[1],
+                    frame.stride,
+                    rows,
+                    offsets as usize,
+                ]) {
+                    *word = v as f64;
+                }
+                words[13] = c.active_size[0] as f64;
+                words[14] = c.active_size[1] as f64;
+                self.queue
+                    .write_buffer(&self.xf, (at * 8) as u64, bytemuck::cast_slice(&words));
+                Some(at as u32)
+            }
+            None => None,
+        };
         Ok(StagedFusion {
             comp_slot,
             group: match &f.group {
@@ -2933,7 +3058,7 @@ impl GpuFold {
             gain: f.gain,
             members,
             offsets,
-            rows: frame.data.len() / frame.stride,
+            rows,
             active_size: c.active_size,
             pad,
             widen: c.widen,
@@ -2946,6 +3071,8 @@ impl GpuFold {
             companion_pin: c.companion_pin,
             tag: c.tag,
             pinned_lift: c.pinned_lift,
+            edge,
+            apart: c.edge_apart,
         })
     }
 
@@ -3190,6 +3317,7 @@ impl GpuFold {
             let flags = u32::from(s >= SITES.len())
                 | if s == 1 { 2 } else { 0 }
                 | if s == 2 { 4 } else { 0 }
+                | f.edge.map_or(0, |at| 32 | (ci as u32) << 6 | at << 8)
                 | extra;
             Params {
                 a: [dst[s], l.rgb + (ci * fw * fh) as u32, fw as u32, fh as u32],
@@ -3206,6 +3334,17 @@ impl GpuFold {
                 g: [f.ramp[0], f.ramp[1], f.pin, f.companion_pin],
             }
         };
+        // How far the exposures disagree at a photosite, over its colours, before
+        // any of its planes is blended (flag 16 stores the first).
+        let own = if f.apart.is_some() { 1 << 31 } else { 0 };
+        let apart = |rec: &mut Recorder, group: &[usize]| {
+            let Some(noise) = f.apart else { return };
+            for (j, &s) in group.iter().enumerate() {
+                let mut pm = blend(s, if j == 0 { 16 } else { 0 });
+                [pm.g[2], pm.g[3]] = noise[site_channel_of(s)];
+                rec.push(Kernel::HlApart, pm, n0);
+            }
+        };
         if f.pinned_lift {
             // Photosite by photosite: its colours' largest raw and
             // white-balanced companion samples (flag 16 stores the first;
@@ -3219,8 +3358,16 @@ impl GpuFold {
                     pm.f[2] = f.gain[site_channel_of(s)];
                     rec.push(Kernel::HlPinMax, pm, n0);
                 }
+                apart(rec, &group);
                 for &s in &group {
-                    rec.push(Kernel::HlBlend, blend(s, 8), n0);
+                    rec.push(Kernel::HlBlend, blend(s, 8 | own), n0);
+                }
+            }
+        } else if f.apart.is_some() {
+            for group in pinned_groups(sites) {
+                apart(rec, &group);
+                for &s in &group {
+                    rec.push(Kernel::HlBlend, blend(s, own), n0);
                 }
             }
         } else {
@@ -3814,6 +3961,7 @@ impl GpuFold {
             Some((noise, var_patch)),
             keep_luma,
             glint,
+            None,
         );
         for (region, unit) in l.null.iter().zip(null_units.unwrap_or(&[])) {
             let (Some(region), Some(unit)) = (region, unit) else {
@@ -4209,7 +4357,9 @@ impl GpuFold {
                         mapped_at_creation: true,
                     }),
                     copy: None,
-                    mapped: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                    mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(
+                        group_check::MAPPED,
+                    )),
                 });
                 upload_frames(
                     &self.device,
@@ -4779,6 +4929,10 @@ impl GpuFold {
 }
 
 #[cfg(test)]
+#[path = "upload-tests.rs"]
+mod upload_tests;
+
+#[cfg(test)]
 mod pinned_lift_tests {
     use super::*;
 
@@ -4808,5 +4962,6 @@ mod pinned_lift_tests {
             "the entry point table follows the kernels"
         );
         assert_eq!(strict::ENTRY_POINTS[Kernel::HlBlend.index()], "hl_blend");
+        assert_eq!(strict::ENTRY_POINTS[Kernel::HlApart.index()], "hl_apart");
     }
 }
