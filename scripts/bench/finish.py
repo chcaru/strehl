@@ -10,7 +10,7 @@ import tempfile
 
 import numpy as np
 
-from . import _aloud, _environment, _filled_with, _other, _picture, _program, _run, _same_place, _upright, _warned, _which
+from . import _aloud, _environment, _filled_with, _other, _picture, _program, _run, _same_place, _upright, _warned, _which, _whose
 from .help import call
 
 
@@ -28,6 +28,7 @@ class Finish:
 
     def __init__(self, w, about, said, lying):
         self._w, self.about, self.said, self.warnings = w, about, said, _warned(said)
+        self._place_of = _whose(w)
         self.edge, out = about['true_from_border'], about['left_out']
         self.measured = about['measured']
         x, y, wide, high = w._rect
@@ -110,9 +111,9 @@ def _how_to_fill(w):
 
 def _made_from(w, recipe, light, measured=None, alone=False, same_build=True):
     """What a finished place was made from, in words: its light, the switches, and what else makes it no whole render's."""
-    source = getattr(light, '_source', None)
+    source = getattr(light, '_merged', getattr(light, '_source', None))
     return (("the window's own merge" if light is None else f'a {source}' if source else 'light that was handed in without a source')
-            + _other(w, recipe, named=light is not None) + ('' if source and hasattr(light, '_how') else _filled_with(w))
+            + _other(w, recipe, named=light is not None) + _filled_with(w)
             + (', with the whole picture\'s numbers from a file that was handed in' if measured else '')
             + (", with the lens's blur measured on this place alone" if alone else '')
             + ('' if same_build else ', for a look only: another build filled the window'))

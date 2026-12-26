@@ -467,6 +467,9 @@ def seam(light, mask, reference, *, glint=2000):
         moves to the shelf when a shelf tool can take a window.
     Near: texture, replay, foreign
     """
+    its, other = (getattr(a, '_place_of', None) for a in (light, reference))
+    if its and other and its != other:
+        raise ValueError('the picture and the reference are of two windows, or of two places: they must be one place')
     v, ref = (_green(np.asarray(getattr(a, 'light', a))) for a in (light, reference))
     m = np.asarray(mask) > .5
     if not v.shape == ref.shape == m.shape:

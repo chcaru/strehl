@@ -622,6 +622,8 @@ class WhiteAndNumbers(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'another way up'):
             kept.crop((10, 10, 5, 5))
         with self.assertRaisesRegex(ValueError, 'another way up'):
+            kept.whole()
+        with self.assertRaisesRegex(ValueError, 'another way up'):
             bench.sheet(Path(self.S.folder).parent / 'k.png', {'deep': kept}, [('Its back', (300, 450))])
 
     def test_a_photograph_is_a_column_of_a_sheet_and_its_master_is_not_named(self):
@@ -791,25 +793,42 @@ class Sheets(unittest.TestCase):
         w, far, other = window(0), window(60), window(0, ('two',))
         def fold(of):
             a = bench.Folded()
-            a.light, a._w, a.numbers, a._of = of.planes[SHARP], of, of.numbers, len(of.numbers)
+            a.light, a._place_of, a.numbers, a._of = of.planes[SHARP], bench._whose(of), of.numbers, len(of.numbers)
             return a
         lying = importlib.import_module('bench.finish')._lying
         for name, call in (('sheet', lambda a: self.sheet(columns={'a': a}, name='x.png', w=w)), ('drawing', lambda a: bench.drawing(w, a)),
-                           ('price', lambda a: bench.price(w, w.planes[SHARP], a)), ('finish', lambda a: lying(w, a))):
+                           ('price', lambda a: bench.price(w, w.planes[SHARP], a)), ('finish', lambda a: lying(w, a)),
+                           ('blind', lambda a: bench.blind(w, {'one': w.planes[SHARP], 'two': a}, rows=1, size=32, out=self.root)),
+                           ('seam', lambda a: bench.seam(fold(w), np.arange(SIDE * SIDE).reshape(SIDE, SIDE) % SIDE < 90, a))):
             for a in (fold(far), fold(other)):
-                with self.subTest(name), self.assertRaisesRegex(ValueError, 'another window'):
+                with self.subTest(name), self.assertRaisesRegex(ValueError, 'another window|two windows'):
                     call(a)
-        self.sheet(columns={'a': fold(w)}, w=w)
+        old = fold(w)
+        self.sheet(columns={'a': old}, w=w)
+        w.turn = 2                                                  # the same window, turned after the fold
+        with self.assertRaisesRegex(ValueError, 'turned otherwise'):
+            bench.drawing(w, old)
 
     def test_the_foot_says_what_else_made_a_finished_place(self):
         F, R = importlib.import_module('bench.finish'), importlib.import_module('bench').RENDER
         w = types.SimpleNamespace(recipe={}, about={'switches': R | {'STREHL_CACHE_DIR': 'x', 'STREHL_DECODE_THREADS': '4'}})
+        self.assertEqual(F._made_from(w, None, None), "the window's own merge")
+        w.about['switches'] |= {'STREHL_HIGHLIGHT_REPORT': 'C:/a/b.json', 'STREHL_UI_PROGRESS': '1'}     # they change no pixel
         self.assertEqual(F._made_from(w, None, None), "the window's own merge")
         w.about['switches'] |= {'STREHL_GLINT_LAYER': 'off'}
         words = F._made_from(w, None, None, measured='x.json', alone=True, same_build=False)
         for said in ('filled under STREHL_GLINT_LAYER=off', 'a file that was handed in', 'this place alone', 'another build'):
             self.assertIn(said, words)
         self.assertNotIn('CACHE', words)
+        w.recipe = {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
+        self.assertIn('filled under STREHL_GLINT_LAYER=off, STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast', F._made_from(w, None, None))
+        a = bench.Folded()                                          # what the fill had stands last, and once
+        a.numbers, a._of, a._filled = [1, 2], 2, bench._filled_with(w)
+        words = F._made_from(w, {'STREHL_GLINT_LAYER_RADIUS': '8'}, a)
+        self.assertRegex(words, '^a merge of all 2 planes, STREHL_GLINT_LAYER_RADIUS=8, in a window filled under [^,]*, [^,]*$')
+        self.assertIn('filled under', a._source)
+        del w.about['switches']['STREHL_RESTORE_GLINTS']
+        self.assertIn('STREHL_RESTORE_GLINTS=not set', bench._filled_with(w))
 
     def test_a_sheet_is_there_whole_or_not_at_all(self):
         def ends(file, codes):
@@ -935,7 +954,7 @@ class Sheets(unittest.TestCase):
     def test_a_finished_place_says_what_it_was_made_from(self):
         finish = importlib.import_module('bench.finish')
         w = mock.Mock(about={}, recipe={'STREHL_A': '1', 'STREHL_B': '2'})
-        merge = mock.Mock(_source='merge of planes 3 to 7 alone, 5 of the 16 that the window holds')
+        merge = types.SimpleNamespace(_source='merge of planes 3 to 7 alone, 5 of the 16 that the window holds')
         for recipe, light, says in ((None, None, 'the window\'s own merge'), ({'STREHL_A': '3', 'STREHL_B': '2'}, None, 'the window\'s own merge, STREHL_A=3'),
                                     ({'STREHL_A': '1'}, None, 'STREHL_B=as the engine has it'), (None, merge, 'a merge of planes 3 to 7 alone'),
                                     ({'STREHL_GLINT_LAYER': 'off'}, self.a, 'light that was handed in without a source, STREHL_GLINT_LAYER=off')):

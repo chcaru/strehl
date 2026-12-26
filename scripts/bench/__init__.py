@@ -674,13 +674,17 @@ class Folded:
     _twice = False                          # STREHL_PYRAMID_PITS=two-reads
     _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
     numbers = _of = None
-    _how = ''
+    _how = _filled = ''
 
     @property
-    def _source(self):
+    def _merged(self):
         """What was merged and how, in words: for a print and for the foot of a sheet."""
         return ('merge of ' + (f'planes {_spans(self.numbers)} alone, {len(self.numbers)} of the {self._of} that the window holds'
                 if len(self.numbers) < self._of else f'all {self._of} planes') + self._how)
+
+    @property
+    def _source(self):
+        return self._merged + self._filled
 
     def __repr__(self):
         h, w = self.light.shape[:2]
@@ -853,8 +857,8 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         a._numbers = a.numbers = [w.numbers[k] for k in chosen]
         a._of = len(w.numbers)
         # Only what differs from the fill: the whole recipe is in .about.
-        a._how = _other(w, recipe) + f', without the {without}' * bool(without) + f', {leave_out} left out' * bool(leave_out) + _filled_with(w)
-        a._w = w
+        a._how = _other(w, recipe) + f', without the {without}' * bool(without) + f', {leave_out} left out' * bool(leave_out)
+        a._filled, a._place_of = _filled_with(w), _whose(w)
         a._hull, a._twice = hull, twice
         if not without and not leave_out:
             a._plain = lambda: fold(w, recipe, planes=planes, without='clamp', on='processor' if on == 'processor' else 'card', camera=camera,
@@ -872,19 +876,20 @@ def _whose(w):
 
 def _same_place(w, a):
     """Refuse light that remembers another window, for two places opened at one size have one shape."""
-    its, mine = _whose(getattr(a, '_w', None)), _whose(w)
+    its, mine = getattr(a, '_place_of', None), _whose(w)            # as it was then: a window may be turned later
     if its and mine and (its[:3] != mine[:3] or its[3] not in (mine[3], tuple(w._rect))):
-        raise ValueError('this light is of another window, ' + ('at another place, ' + str(a._w.where(0, 0)) if its[:3] == mine[:3] else
-                         'of other shots or turned otherwise') + f', and the window here begins at {w.where(0, 0)}. Fold that place of this one')
+        raise ValueError('this light is of another window, ' + ('at another place' if its[:3] == mine[:3] else 'of other shots or turned otherwise')
+                         + f'. The one here begins at {w.where(0, 0)}: fold that place of it')
 
 
 def _filled_with(w):
-    """In words, the switches that somebody filled a window with, beyond those of its merge. The rest is the bench's own."""
-    about = getattr(w, 'about', None) or {}
-    given = about.get('switches') or {}
-    names = {k for k in {*given, *RENDER} if given.get(k) != RENDER.get(k)} if given else set()
-    names -= {*PACE, *w.recipe, 'STREHL_CACHE_DIR', 'STREHL_WARPMAP'}
-    return f', in a window filled under {", ".join(f"{k}={given.get(k, chr(39) * 2)}" for k in sorted(names))}' if names else ''
+    """In words, the switches that somebody filled a window with, of its merge or not. What changes no pixel, and what the bench
+    itself sets, is left out."""
+    given = (getattr(w, 'about', None) or {}).get('switches') or {}
+    known = _closed._register()
+    names = {k for k in {*given, *RENDER} if given.get(k) != RENDER.get(k) and known.get(k, {}).get('stage') != 'machine'} if given else set()
+    said = {k: given.get(k, 'not set') for k in names - {*PACE, 'STREHL_CACHE_DIR', 'STREHL_WARPMAP'}} | w.recipe
+    return f', in a window filled under {", ".join(f"{k}={said[k]}" for k in sorted(said))}' if said else ''
 
 
 def _other(w, recipe, named=False):

@@ -779,7 +779,7 @@ class Finished:
     `finished` as for any picture; `write` and `keep` are refused, for it is a file already."""
 
     _called = 'picture'
-    kind, code = 'the file as it is', None
+    kind, code, text = 'the file as it is', None, None
 
     def __init__(self, path, S=None, name=None, corner=None, whole=False):
         self.path, self.S = pathlib.Path(path), S
@@ -852,6 +852,10 @@ class Kept(Finished):
     def crop(self, rect):
         self._stands()
         return super().crop(rect)
+
+    def whole(self):
+        self._stands()
+        return super().whole()
 
     def keep(self, name):
         raise ValueError(f'this picture is kept already, under the name {self.name!r}')

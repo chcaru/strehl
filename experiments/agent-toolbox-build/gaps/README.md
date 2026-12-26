@@ -206,7 +206,7 @@ Main at 7f9fc631a, with the guards, the studies and the practice of the squad, w
 lane. Every file that `sheet` and `questions` write goes through the doors of `closed.py` since: whole
 or not at all, never over a file, never into a capture. Two who answer one page of questions at once
 lose nothing. The page `queue` names the places that `sheet` and `price` develop, and `.white()`, among
-what does not wait for the card.
+what does not wait for the card. Where they need the whole picture, as for Relief, they do wait.
 
 The whole of `test-help.py` with the program, which had not been run on these pages before, found four
 more, all mended:
@@ -224,14 +224,20 @@ came meanwhile, captures, a full disk, and four programs at once. What it found 
 tests by the author, who alone has read these last lines:
 
 - Two places opened at one size have one shape, so a fold of one was taken as the other's by `sheet`
-  and `finish`, and by `drawing`, `price`, `texture` and `foreign` too. A fold knows its
-  window now, and all of these refuse another. A bare array still knows nothing.
+  and `finish`, and by `drawing`, `price`, `texture`, `foreign`, `blind` and `seam` too.
+  A fold knows its place now, and all of these refuse another. A bare array still knows nothing.
 - `.text` could be the text of another function that differed in name and remarks alone.
 - The foot did not say that a finished place had numbers handed in, a lens measured on that place alone,
   a window that another build filled, or one filled under other switches.
 - A kept picture was shown as it lay before the photograph was turned.
 - `questions` took `.htm` and named a page `.html`; its page did not name the lock file that `read`
   leaves.
+- The page `queue` said that `.white()` never waits. No test had caught a `sheet` that writes straight to
+  its name; one does now.
+
+It looked at these mends once more and found the foot still wrong on two of the three kept windows: they
+were filled with a switch that names a file and changes no pixel, and for that path the whole line was
+kept off. Such switches are left out now, and the fill's own stand last.
 
 ## What is not built, and why
 
@@ -248,4 +254,4 @@ python scripts/test-bench-gaps.py                # 68 tests; without BENCH_PROGR
 python scripts/test-help.py Pages                # every page against the code, and the searches
 ```
 
-@@
+With `BENCH_PROGRAM` the skipped ones fold, finish and develop a made beetle.
