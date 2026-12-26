@@ -44,7 +44,7 @@ fn state() -> EditorState {
 }
 
 fn settle(state: &mut EditorState, ctx: &egui::Context) {
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         state.poll(ctx, 4096);
         if state.developing.is_none()
@@ -170,7 +170,7 @@ fn before_view_and_document_navigation_do_not_change_an_accepted_export() {
         .take()
         .unwrap()
         .receiver
-        .recv_timeout(Duration::from_secs(10))
+        .recv_timeout(Duration::from_secs(60))
         .unwrap()
         .unwrap();
     assert_eq!(

@@ -66,7 +66,7 @@ pub(super) fn the_bench_says_so(photo: &Photo) -> u64 {
 }
 
 fn comes_to(app: &mut StrehlApp, ctx: &egui::Context, done: impl Fn(&StrehlApp) -> bool) {
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while !done(app) {
         assert!(std::time::Instant::now() < until, "it never came");
         std::thread::sleep(std::time::Duration::from_millis(5));

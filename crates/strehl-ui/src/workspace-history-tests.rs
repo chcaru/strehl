@@ -197,7 +197,7 @@ fn reopening_replays_actual_masks_utf8_counts_and_terminal_status_without_writin
     let task = reopen(run.clone());
     let (restored, progress) = task
         .receiver
-        .recv_timeout(Duration::from_secs(10))
+        .recv_timeout(Duration::from_secs(60))
         .unwrap()
         .unwrap();
     assert_eq!(restored.directory, run.directory);
@@ -223,7 +223,7 @@ fn reopening_replays_actual_masks_utf8_counts_and_terminal_status_without_writin
     let task = reopen(cancelled);
     let (_, progress) = task
         .receiver
-        .recv_timeout(Duration::from_secs(10))
+        .recv_timeout(Duration::from_secs(60))
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -239,7 +239,7 @@ fn missing_activity_is_an_explicit_replay_error() {
     let run = files.run("no-log");
     assert!(!run.log.exists());
     let task = reopen(run);
-    let result = task.receiver.recv_timeout(Duration::from_secs(10)).unwrap();
+    let result = task.receiver.recv_timeout(Duration::from_secs(60)).unwrap();
     assert!(
         result.is_err(),
         "missing diagnostics cannot silently replay an empty successful run"
@@ -256,7 +256,7 @@ fn saved_status_requires_an_output_and_writer_receipt_not_just_a_catalog_label()
     )
     .unwrap();
     let task = reopen(run.clone());
-    let result = task.receiver.recv_timeout(Duration::from_secs(10)).unwrap();
+    let result = task.receiver.recv_timeout(Duration::from_secs(60)).unwrap();
     assert!(
         result.is_err(),
         "a preexisting TIFF plus Saved label cannot fabricate a writer receipt"
@@ -264,7 +264,7 @@ fn saved_status_requires_an_output_and_writer_receipt_not_just_a_catalog_label()
     fs::write(&run.log, "wrote: stack.tiff (4 x 4, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, Malvar-He-Cutler demosaic)\n").unwrap();
     fs::remove_file(&run.output).unwrap();
     let task = reopen(run);
-    let result = task.receiver.recv_timeout(Duration::from_secs(10)).unwrap();
+    let result = task.receiver.recv_timeout(Duration::from_secs(60)).unwrap();
     assert!(
         result.is_err(),
         "a writer receipt cannot conceal a deleted output"

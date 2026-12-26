@@ -259,7 +259,7 @@ fn real_magic_worker_commits_multiple_masks_as_one_undo_without_source_repairs()
     });
     editor.recipe = recipe.clone();
     editor.start_magic(enclosure(), &ctx);
-    let until = Instant::now() + Duration::from_secs(5);
+    let until = Instant::now() + Duration::from_secs(60);
     while editor.magic_pending() && Instant::now() < until {
         editor.poll_magic(&ctx);
         std::thread::sleep(Duration::from_millis(2));

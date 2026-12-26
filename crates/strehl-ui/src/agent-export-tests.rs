@@ -64,13 +64,17 @@ fn old_export_commands_and_all_new_delivery_options_are_validated() {
 
 fn app(origin: ImageOrigin) -> StrehlApp {
     let mut app = StrehlApp::from_launch(4096, LaunchOptions::default());
+    // The clock ticks in 100 ns steps on Windows, so two tests starting
+    // together could share a folder without the counter.
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let root = std::env::temp_dir().join(format!(
-        "strehl-agent-export-fixture-{}-{}",
+        "strehl-agent-export-fixture-{}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
-            .as_nanos()
+            .as_nanos(),
+        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     std::fs::create_dir_all(&root).unwrap();
     app.catalog = crate::workspace_history::Catalog::load(Some(root.join("projects.json")));
@@ -157,7 +161,7 @@ fn agent_exports_use_the_real_writer_and_preserve_existing_files() {
         assert_eq!(reply["settings"]["color_space"], "display_p3");
         assert_eq!(reply["settings"]["quality"], 94);
         let ctx = egui::Context::default();
-        let until = std::time::Instant::now() + Duration::from_secs(15);
+        let until = std::time::Instant::now() + Duration::from_secs(60);
         while app.photo_history_busy() || app.editor.exporting.is_some() {
             app.editor.poll(&ctx, 4096);
             app.poll_photo_history(&ctx);

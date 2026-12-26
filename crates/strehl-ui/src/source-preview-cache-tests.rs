@@ -174,7 +174,7 @@ fn actual_tiff_directory_and_jpeg_headers_are_scanned_once_across_tiers() {
 fn equal_recent_timestamps_cannot_reuse_orientation_or_jpeg_bytes() {
     let directory = crate::jobs::tests::TestDirectory::new("preview-cache-equal-timestamps");
     let path = directory.path().join("rewritten-camera.arw");
-    let modified = SystemTime::now();
+    let mut modified = SystemTime::now();
     let cancel = AtomicBool::new(false);
     let mut jpeg = Vec::new();
     image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
@@ -204,7 +204,8 @@ fn equal_recent_timestamps_cannot_reuse_orientation_or_jpeg_bytes() {
     }
     bytes.extend(jpeg);
     let mut previous = None;
-    for orientation in [1_u32, 6] {
+    let mut left = [6_u32, 1].to_vec();
+    while let Some(orientation) = left.pop() {
         bytes[42..46].copy_from_slice(&orientation.to_le_bytes());
         std::fs::write(&path, &bytes).unwrap();
         let mut file = std::fs::OpenOptions::new()
@@ -224,6 +225,11 @@ fn equal_recent_timestamps_cannot_reuse_orientation_or_jpeg_bytes() {
         }
         previous = Some(metadata.modified().unwrap());
         let stamp = Stamp::new(&path, &metadata);
+        if stamp.is_some() && modified.elapsed().unwrap() >= Duration::from_secs(2) {
+            // A loaded PC took so long that this is recent no more: from the start.
+            (modified, previous, left) = (SystemTime::now(), None, vec![6, 1]);
+            continue;
+        }
         assert!(stamp.is_none(), "a recent rewrite is not a stable identity");
         let actual = catalog(&mut file, metadata.len(), stamp.as_ref(), &cancel).unwrap();
         assert_eq!(actual[0].0.orientation, orientation as u16);

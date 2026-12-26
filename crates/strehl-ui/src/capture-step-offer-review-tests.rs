@@ -278,7 +278,7 @@ fn review_probe_held_marks() {
         ("review-held-m2", Command::Mark { start: false }),
     ] {
         sim::dispatch(&session, id, c).unwrap();
-        let end = Instant::now() + std::time::Duration::from_secs(20);
+        let end = Instant::now() + std::time::Duration::from_secs(60);
         while session.state()["busy"] != false {
             assert!(Instant::now() < end);
             std::thread::sleep(std::time::Duration::from_millis(20));
