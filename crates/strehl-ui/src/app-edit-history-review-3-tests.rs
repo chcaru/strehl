@@ -459,3 +459,48 @@ fn c4_an_hdr_picture_does_not_say_what_it_leaves_out() {
     let status = app.photo_history_snapshot()["status"].to_string();
     assert!(status.contains("left out"), "{status}");
 }
+
+/// M3: only the linear master was made again (another program wrote it over); the
+/// photograph under its own name is as it was.
+#[test]
+fn a3_only_the_linear_master_is_another_one() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    merged(&photo, 9000, None);
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    app.editor.flush().unwrap();
+    drop(app);
+    let toned = std::fs::read(&photo.path).unwrap();
+    merged(&photo, 40000, None);
+    std::fs::write(&photo.path, toned).unwrap();
+    let app = {
+        let mut app = photo.open(&ctx);
+        app.editor = Default::default();
+        app.editor.history.on = true;
+        app.editor.open(photo.path.clone());
+        settle(&mut app, &ctx);
+        app
+    };
+    let export = app.agent_signs(&C::ExportTickedPresets {}, Some("agent r".into()), None);
+    // Nor does an agent say that it is the same: the record is the other file's.
+    photo
+        .history()
+        .merged_again(&agent_r(), &Say::default())
+        .unwrap_err();
+    let said = app.editor.history.snapshot().to_string() + &format!("{:?}", app.editor.error);
+    assert!(
+        export.is_err() && said.contains("master.tiff"),
+        "another linear master is developed, and nobody is told: {said}"
+    );
+    // The person does, and works on.
+    let mut app = app;
+    app.editor.belongs_here();
+    assert!(frames(&mut app, &ctx, Duration::from_secs(20), |a| a
+        .editor
+        .history
+        .is_open()));
+    quiet(&mut app, &ctx);
+    assert_eq!(app.editor.recipe.global.exposure, -0.5);
+    app.agent_signs(&C::ExportTickedPresets {}, Some("agent r".into()), None)
+        .unwrap();
+}

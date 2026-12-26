@@ -168,10 +168,21 @@ impl History {
             |h| {
                 let by = h.signed(by)?;
                 let was = h.lines.iter().rev().find_map(|l| l.whose.clone());
+                let picture = was
+                    .as_ref()
+                    .is_none_or(|w| (w.bytes, &w.print) != (now.bytes, &now.print));
+                let linear = was.as_ref().and_then(|w| w.linear.as_ref());
                 ensure!(
-                    was.as_ref()
-                        .is_none_or(|w| (w.bytes, &w.print) != (now.bytes, &now.print)),
+                    picture || linear.is_some_and(|l| Some(l) != now.linear.as_ref()),
                     "{} is the picture that this history is for already",
+                    now.name
+                );
+                ensure!(
+                    picture || by.kind == Hand::Person,
+                    "{} is the picture that this history is for already, and only the linear master \
+                     beside it (master.tiff) is another one. The record beside {} says nothing of \
+                     that, so only a person says that it is the same photograph",
+                    now.name,
                     now.name
                 );
                 let mut what = json!({"now": now, "was": was});
