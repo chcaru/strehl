@@ -46,3 +46,28 @@ against the same master without the glint layer where that exists, and a chosen 
    of the shots it is held against. Its colours are true, so what is flagged is the measure's own error: the
    false alarms for each million px.
 3. **That must fail.** The merge with its red moved by 1 px and by 2 px. The count must rise.
+
+## Changed after the first look, and why
+
+The text above stands as it was. These were added on 2026-12-25 and 26, after pictures had been seen.
+
+1. **Lower limits** (`floor.py`, control `clean.py`): D of 5, F of 5, lightness of 0.15. The first
+   limits found whole streaks but not the dim dots beside them, which can be seen in the dark bays of
+   the dragonfly.
+2. **The floor** (`floor.py`, `reddots.py`): at each false px the merge, before the finish, over the
+   least value that any plane has there, for each colour. It asks for the cause, and does not choose the
+   places.
+3. **Points in one colour** (`onecolour.py`): needs no shot, so it runs over whole masters. The sharp
+   shots are its control.
+4. **Another hue than the master** (`chosen.py`): for the chosen pictures the first rule (D there, none
+   in the master) was wrong. It listed what a brighter, stronger grade brings out. The new one lets
+   light and saturation go free and asks only for the hue. Control: the beetle's master through a strong
+   grade, 14 px of 209,906.
+5. **Cut-outs** (`patches.py`): the step across the outline of each filled piece, against the same
+   outline laid elsewhere.
+6. **Sides** (`sides.py`): a colour that the shots hold too is not false by F. But if violet lies on one
+   side of the glints only, it is no colour of the animal alone. Control: the picture mirrored, and left
+   and right change places.
+
+A slip in the first text: discs of 1.5 px can hardly be found, for a place needs 2 px. The control says
+so.
