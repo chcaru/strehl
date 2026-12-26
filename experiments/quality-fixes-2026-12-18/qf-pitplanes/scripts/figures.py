@@ -12,7 +12,7 @@ for n in ('six', 'left', 'top'):
         q = {k: G(folds.cut(w, w.planes[p['judge'] + d], p)) for k, d in (('shot', 0), ('next', 1), ('off12', 12))}; ref = q['shot']
         A = {'chosen': G(folds.cut(w, chosen, p)), 'cure': G(folds.cut(w, cure, p))} | {a: G(np.load(O / f'{s}-{a}.npy')) for a in ('held', 'mine', 'placebo')}
         c = A['cure']; need = np.sqrt(max(fine(ref)[h].var() - fine(c)[h].var(), 0)); g = rng.standard_normal(c.shape).astype('f4'); A['grain'] = c + g * need / fine(g)[h].std()
-        A['next'], A['off12'] = q['next'], q['off12']; r = {a: on(v, ref, h) for a, v in A.items()}
+        A['next'], A['off12'], A['shot'] = q['next'], q['off12'], ref; r = {a: on(v, ref, h) for a, v in A.items()}
         up = {a: (r[a][0] - r['cure'][0], r[a][1] - r['cure'][1]) for a in r}; mended = lambda a: up[a][0] >= .10 and up[a][1] >= .15
         r |= dict(window=n, x=p['x'], y=p['y'], range=p['range'], judge=p['judge'], middle=p['middle'], six=(p['x'], p['y']) in [tuple(map(int, k)) for k in __import__('rule').SIX],
                   mended=mended('held') and all(up['placebo'][i] < .5 * up['held'][i] for i in (0, 1)), worse=up['held'][0] <= -.05, fails={a: bool(mended(a)) for a in ('grain', 'off12', 'placebo')},
