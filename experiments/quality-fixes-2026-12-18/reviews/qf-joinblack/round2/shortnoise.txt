@@ -1,0 +1,13 @@
+s126 126 dark, under 800 DN: too few (5); lit: too few (0)
+s95 95 dark, under 800 DN: too few (6); lit: too few (0)
+b99 99 dark, under 800 DN: too few (0); lit, 381 sites: mean 5.29, by the middle 3.91, off by -93 DN
+r1 126 dark, under 800 DN, 504 sites: mean 0.55, by the middle 0.49, off by -1 DN; lit, 835 sites: mean 0.51, by the middle 0.52, off by -24 DN
+r2 126 dark, under 800 DN, 145 sites: mean 0.63, by the middle 0.50, off by +17 DN; lit, 489 sites: mean 0.50, by the middle 0.47, off by -25 DN
+c3860c 146 dark, under 800 DN: too few (17); lit: too few (0)
+c4140c 140 dark, under 800 DN: too few (4); lit: too few (6)
+c4628c 117 dark, under 800 DN: too few (8); lit: too few (0)
+t3835c 151 dark, under 800 DN: too few (12); lit: too few (17)
+t4263c 138 dark, under 800 DN: too few (7); lit: too few (1)
+t4595c 131 dark, under 800 DN: too few (11); lit: too few (26)
+all, lit 1705 sites: mean 1.58, by the middle 0.73, over 9 at 3.99 % (the model says 0.27)
+all, dark, under 800 DN 649 sites: mean 0.57, by the middle 0.50, over 9 at 0.15 % (the model says 0.27)

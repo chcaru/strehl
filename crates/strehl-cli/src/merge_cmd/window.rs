@@ -62,7 +62,7 @@ pub(crate) const QUIET: [&str; 9] = [
 
 /// The switches a kept window can be folded under: all that act between the
 /// placed planes and the merged ones.
-pub(crate) const FOLDABLE: [&str; 17] = [
+pub(crate) const FOLDABLE: [&str; 18] = [
     "STREHL_BAND_NOISE_SCALE",
     "STREHL_ENERGY_LOO",
     "STREHL_ENSEMBLE_N_REF",
@@ -75,6 +75,7 @@ pub(crate) const FOLDABLE: [&str; 17] = [
     strehl_core::pyramid::COARSE_EVIDENCE_FINEST_ENV,
     strehl_core::pyramid::ENSEMBLE_ENV,
     strehl_core::pyramid::MEAN_COARSE_ENV,
+    strehl_core::pyramid::ONE_EXPOSURE_ENV,
     PITS_ENV,
     strehl_core::pyramid::POOLED_EVIDENCE_ENV,
     strehl_core::pyramid::POOLED_EVIDENCE_RATIO_ENV,
@@ -1456,10 +1457,11 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         false => None,
     };
     let pits = pits_default().then(|| args.pits_check.unwrap_or(Pits::AsAsked));
+    let one_exposure = strehl_core::pyramid::one_exposure_default();
     if let Some(camera) = args
         .camera
         .as_ref()
-        .filter(|_| pits.is_some() || args.finish)
+        .filter(|_| pits.is_some() || one_exposure || args.finish)
     {
         ensure!(
             kept.noise.is_none(),
@@ -1469,6 +1471,17 @@ pub(crate) fn run_window(args: &WindowArgs) -> Result<()> {
         kept.noise = Some(SiteNoise::of(&model));
         kept.model = Some(model);
         kept.camera = Some(camera.clone());
+    }
+    if one_exposure {
+        let noise = kept.noise.with_context(|| {
+            format!(
+                "{}=on is not possible here: an older build filled this window, and its list does \
+                 not hold the noise of its camera. Name the camera and its ISO, as in --camera \
+                 ILCE-7CR:100",
+                strehl_core::pyramid::ONE_EXPOSURE_ENV
+            )
+        })?;
+        kept.cfg.one_exposure = Some(strehl_core::pyramid::OneExposure::of(&noise));
     }
     kept.want_halves = finish.as_ref().is_some_and(finish::Asked::alone);
     if pits.is_some() {

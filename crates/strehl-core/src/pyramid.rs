@@ -77,6 +77,8 @@ use rayon::prelude::*;
 mod depth_guide;
 #[path = "pyramid-observer.rs"]
 mod observer;
+#[path = "pyramid-one-exposure.rs"]
+mod one_exposure;
 #[path = "pyramid-pit-floors.rs"]
 mod pit_floors;
 #[path = "pyramid-relative-evidence.rs"]
@@ -85,6 +87,7 @@ mod relative_evidence;
 mod window;
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
+pub use one_exposure::{ONE_EXPOSURE_ENV, OneExposure, one_exposure_default};
 pub use pit_floors::{
     Extremes, Mended, PITS_ENV, PitMode, PitRead, PlaneIn, SiteNoise, pits_default,
 };
@@ -1578,6 +1581,7 @@ pub fn check_environment() -> Result<(), String> {
     platform_weight_math_from(var(WEIGHT_MATH_ENV))?;
     relative_evidence::coarse_evidence_check()?;
     pit_floors::pits_from(var(PITS_ENV))?;
+    one_exposure::one_exposure_from(var(ONE_EXPOSURE_ENV))?;
     Ok(())
 }
 
@@ -2013,6 +2017,12 @@ pub struct MergeConfig {
     /// default whatever the environment says: only the stack command turns it
     /// on ([`COARSE_EVIDENCE_ENV`]).
     pub relative_evidence: Option<RelativeEvidence>,
+
+    /// Hold every plane's detail against the long exposure's noise, wherever a
+    /// shorter one fills a clipped highlight ([`OneExposure`]). `None`, the default
+    /// whatever the environment says: only the stack command and the bench's
+    /// window turn it on ([`ONE_EXPOSURE_ENV`]).
+    pub one_exposure: Option<OneExposure>,
 }
 
 /// Judge each coefficient against its own measurement noise before selecting.
@@ -2211,6 +2221,7 @@ impl Default for MergeConfig {
             pooled_evidence: pooled_evidence_default(),
             pooled_evidence_ratio: pooled_evidence_ratio_default(),
             relative_evidence: None,
+            one_exposure: None,
         }
     }
 }
@@ -3438,6 +3449,10 @@ impl BandMerge {
             "cannot absorb a merge with a different rule of evidence"
         );
         assert_eq!(
+            self.cfg.one_exposure, other.cfg.one_exposure,
+            "cannot absorb a merge that weighs with a different noise"
+        );
+        assert_eq!(
             self.site_lift, other.site_lift,
             "cannot absorb a merge with a different site lift"
         );
@@ -3816,12 +3831,22 @@ impl BandMerge {
             luma: luma_pyr,
             var: var_pyr,
             chain,
+            parts,
             ..
         } = ws;
         let on = self.relative.as_ref().map(|r| r.on);
         rayon::join(
             || luma_pyr.build_shown(luma, ws_luma, |levels| chain.keep_light(levels, on)),
-            || var_pyr.build_gaussian(variance, ws_var),
+            || {
+                let variance = match self.cfg.one_exposure {
+                    Some(rule) => parts.split(rule, luma, variance, &self.sizes, ws_var),
+                    None => {
+                        parts.clear();
+                        variance
+                    }
+                };
+                var_pyr.build_gaussian(variance, ws_var);
+            },
         );
         #[cfg(feature = "spatial-noise-floor")]
         ws.spatial_noise_floor.prepare(variance, &self.sizes);
@@ -3848,6 +3873,11 @@ impl BandMerge {
         assert!(
             self.relative.is_none() || self.guide.is_none(),
             "relative evidence needs the fold's own selection, not a depth guide"
+        );
+        assert!(
+            self.cfg.one_exposure.is_none()
+                || self.guide.is_none() && Self::one_exposure_refusal(self.cfg).is_none(),
+            "one exposure's noise needs the fold's own selection"
         );
         // Compiled into every desktop package, and `None` there unless
         // `STREHL_TEMPORAL_ENERGY` asks for it.
@@ -4008,6 +4038,7 @@ impl BandMerge {
                         },
                         sq,
                         vv,
+                        ws.parts.level(k),
                         lv,
                         &ws.ev_next[..px],
                         &mut ws.ev[..px],
@@ -5356,6 +5387,8 @@ pub struct FrameWorkspace {
     /// until a merge folds with the rule; not in [`Self::floats`], as its
     /// merge's own sums are not in the merge's.
     chain: relative_evidence::Chain,
+    /// The noise of one exposure only: a frame's noise in two parts.
+    parts: one_exposure::Parts,
     /// Diagnostic storage is empty when disabled. Excluded from the legacy
     /// planning formula so the experiment cannot change arithmetic chunks.
     #[cfg(feature = "native-correction-variance")]
@@ -5389,6 +5422,7 @@ impl FrameWorkspace {
             ev_next: vec![0.0; n0],
             eff: vec![0.0; n0],
             chain: relative_evidence::Chain::default(),
+            parts: one_exposure::Parts::default(),
             #[cfg(feature = "native-correction-variance")]
             fine_support: fine_support_candidate::Scratch::default(),
             #[cfg(feature = "spatial-noise-floor")]
@@ -6070,6 +6104,8 @@ pub struct FoldCombine {
     pub null: [Combine; 4],
 }
 
+use one_exposure::TIMES as ONE_EXPOSURE_TIMES;
+
 /// Scalars for [`fused_pooled_level`].
 #[derive(Clone, Copy)]
 struct FusedLevel {
@@ -6117,6 +6153,7 @@ fn fused_pooled_level(
     s: FusedLevel,
     sq: &[f32],
     vv: &[f32],
+    more: Option<&[f32]>,
     lv: &[f32],
     ev_next: &[f32],
     ev: &mut [f32],
@@ -6129,8 +6166,13 @@ fn fused_pooled_level(
     assert!(s.first || ev_next.len() >= px);
     let unit_min = noise_unit_min();
     let unit = |v: f32| (s.beta * v.max(0.0)).max(unit_min);
+    // The detail that counts: its energy, less a shorter exposure's extra noise.
+    let detail = |i: usize| match more {
+        None => sq[i],
+        Some(more) => (sq[i] - ONE_EXPOSURE_TIMES * (s.beta * more[i].max(0.0))).max(0.0),
+    };
     let one = |i: usize, ev: &mut f32, w: &mut f32| {
-        let (v, e) = (vv[i], sq[i]);
+        let (v, e) = (vv[i], detail(i));
         *ev = if s.first {
             e / unit(v)
         } else {
@@ -6177,7 +6219,7 @@ fn fused_pooled_level(
                     let i = c * CHUNK + j;
                     one(i, &mut evc[j], &mut wc[j]);
                     let e = sq[i];
-                    let z = e / (s.beta * vv[i].max(0.0)).max(unit_min);
+                    let z = detail(i) / (s.beta * vv[i].max(0.0)).max(unit_min);
                     zmc[j] = zmc[j].max(z);
                     zsc[j] += z;
                     lsc[j] += lv[i];
@@ -6543,6 +6585,10 @@ mod site_lift_tests;
 #[cfg(test)]
 #[path = "pyramid-relative-evidence-tests.rs"]
 mod relative_evidence_tests;
+
+#[cfg(test)]
+#[path = "pyramid-one-exposure-tests.rs"]
+mod one_exposure_tests;
 
 #[cfg(test)]
 mod environment_tests {

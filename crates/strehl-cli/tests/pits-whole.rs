@@ -750,7 +750,7 @@ fn joined(stack: &Stack, edge: &str) -> ([Vec<f32>; 2], Vec<u8>, [u64; 3]) {
     (light, std::fs::read(out.join("near-8.u8")).unwrap(), count)
 }
 
-/// `STREHL_HIGHLIGHT_EDGE=long` on the made glints beside their dark floors. Today
+/// `STREHL_HIGHLIGHT_EDGE=long`, and `colour`, on the made glints beside their dark floors. Today
 /// samples beside a clipped one lie under and over all that the shots hold there;
 /// kept to the long exposure none does. Every glint keeps its peak, and what lies
 /// away from a bright sample its bits.
@@ -758,21 +758,27 @@ fn joined(stack: &Stack, edge: &str) -> ([Vec<f32>; 2], Vec<u8>, [u64; 3]) {
 fn a_dark_site_beside_a_glint_keeps_the_long_exposure() {
     let stack = Stack::made("edge", SMALL.0, SMALL.1, Shots::FAR);
     let ([today, alone], near, [n, under, over]) = joined(&stack, "off");
-    let ([mended, again], _, [m, less, more]) = joined(&stack, "long");
-    println!("near {n}: under {under}, over {over}; kept to the long exposure {less}, {more}");
-    assert!(under + over > n / 200, "the made plane shows no fault");
-    assert_eq!((m, less, more), (n, 0, 0));
-    // The peak is the shorter exposure's, as it was; without that it is not.
-    let most = |v: &[f32]| v.iter().copied().fold(0.0, f32::max);
-    assert!(most(&mended) >= 0.99 * most(&today));
-    assert!(most(&alone) < 0.5 * most(&today));
-    let far = |v: &[f32]| -> Vec<u32> {
-        let far = v.iter().zip(&near).filter(|(_, near)| **near == 0);
-        far.map(|(v, _)| v.to_bits()).collect()
-    };
-    assert!(far(&today) == far(&mended), "it acts away from the glints");
-    assert!(today != mended);
-    assert!(alone == again, "it acts without a shorter exposure");
+    let mut made = Vec::new();
+    for edge in ["long", "colour"] {
+        let ([mended, again], _, [m, less, more]) = joined(&stack, edge);
+        println!("near {n}: under {under}, over {over}; {edge} {less}, {more}");
+        assert!(under + over > n / 200, "the made plane shows no fault");
+        assert_eq!((m, less, more), (n, 0, 0));
+        // The peak is the shorter exposure's, as it was; without that it is not.
+        let most = |v: &[f32]| v.iter().copied().fold(0.0, f32::max);
+        assert!(most(&mended) >= 0.99 * most(&today));
+        assert!(most(&alone) < 0.5 * most(&today));
+        let far = |v: &[f32]| -> Vec<u32> {
+            let far = v.iter().zip(&near).filter(|(_, near)| **near == 0);
+            far.map(|(v, _)| v.to_bits()).collect()
+        };
+        assert!(far(&today) == far(&mended), "it acts away from the glints");
+        assert!(today != mended);
+        assert!(alone == again, "it acts without a shorter exposure");
+        made.push(mended);
+    }
+    // By its own clip a colour keeps more of the long exposure.
+    assert!(made[0] != made[1]);
 }
 
 /// A stack without shorter exposures joins to the same bits either way.
@@ -780,8 +786,10 @@ fn a_dark_site_beside_a_glint_keeps_the_long_exposure() {
 fn the_edge_switch_does_nothing_without_a_shorter_exposure() {
     let stack = Stack::made("edge-plain", SMALL.0, SMALL.1, Shots::PLAIN);
     let ([today, alone], ..) = joined(&stack, "off");
-    let ([mended, _], ..) = joined(&stack, "long");
-    assert!(today == mended && today == alone);
+    for edge in ["long", "colour"] {
+        let ([mended, _], ..) = joined(&stack, edge);
+        assert!(today == mended && today == alone);
+    }
     assert!(today.iter().any(|v| *v > 0.0));
 }
 
