@@ -195,7 +195,6 @@ mod tests {
     /// share of the line's light that is left and of the small glint's, and the most
     /// of the ring's.
     fn drawn(lines: bool, ring: glint_layer::Ring, radius: usize) -> [f32; 3] {
-        let _turn = glint_layer::tests::turn();
         let n = W * H;
         glint_layer::tests::start(W, H, lines, ring, radius);
         let of = |f: fn(usize) -> f32| (0..n).map(f).collect::<Vec<_>>();
@@ -246,6 +245,10 @@ mod tests {
     #[test]
     fn what_a_shot_shows_stays_and_a_ring_that_none_shows_goes() {
         use glint_layer::Ring;
+        let me = "glint_spare::tests::what_a_shot_shows_stays_and_a_ring_that_none_shows_goes";
+        if !glint_layer::tests::alone(me) {
+            return;
+        }
         for (ring, radius) in [(Ring::LowPass, 4), (Ring::Layer, 8)] {
             let before = drawn(false, ring, radius);
             let after = drawn(true, ring, radius);

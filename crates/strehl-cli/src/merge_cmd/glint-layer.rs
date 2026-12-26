@@ -1816,11 +1816,28 @@ pub(super) fn blend(rgb: &mut [f32], mw: usize, l: &mut Layered) {
 pub(super) mod tests {
     use super::*;
 
-    /// The finished layer is one static: the tests that set it take turns.
-    static READY_TESTS: Mutex<()> = Mutex::new(());
-
-    pub(in crate::merge_cmd) fn turn() -> std::sync::MutexGuard<'static, ()> {
-        READY_TESTS.lock().unwrap_or_else(|e| e.into_inner())
+    /// The layer is one for the whole process, and every render in it reads it. So a
+    /// test that sets it runs in a process of its own. True there; elsewhere it runs
+    /// the test `name` (its path under `merge_cmd`) in such a process and fails with it.
+    pub(in crate::merge_cmd) fn alone(name: &str) -> bool {
+        const ALONE: &str = "GLINT_TEST_ALONE";
+        if std::env::var_os(ALONE).is_some_and(|v| v == name) {
+            return true;
+        }
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", &format!("merge_cmd::{name}")])
+            .args(["--include-ignored", "--nocapture"])
+            .env(ALONE, name)
+            .output()
+            .expect("the child runs");
+        let said = String::from_utf8_lossy(&out.stdout);
+        let why = String::from_utf8_lossy(&out.stderr);
+        println!("{said}{why}");
+        assert!(
+            out.status.success() && said.contains("1 passed; 0 failed"),
+            "{name} failed in its own process"
+        );
+        false
     }
 
     /// A layer of today's settings that takes `w` by `h` frames ([`add`]).
@@ -1957,7 +1974,9 @@ pub(super) mod tests {
     /// included, over three frames; the plane is not a whole number of cells.
     #[test]
     fn adding_prepared_weights_equals_adding_the_frame() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone("glint_layer::tests::adding_prepared_weights_equals_adding_the_frame") {
+            return;
+        }
         let (w, h, planes) = (8 * 9 + 5, 8 * 7 + 3, 3);
         let (cw, ch) = (w / CELL, h / CELL);
         let kv = noise_factor();
@@ -2125,7 +2144,9 @@ pub(super) mod tests {
 
     #[test]
     fn the_layer_changes_only_samples_under_the_mask() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone("glint_layer::tests::the_layer_changes_only_samples_under_the_mask") {
+            return;
+        }
         for restore in [false, true] {
             let mut s = settings_for(Ring::Min, restore);
             s.radius = 2;
@@ -2332,7 +2353,11 @@ pub(super) mod tests {
 
     #[test]
     fn the_split_cuts_the_peaks_under_the_mask_and_adds_the_excess_back() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone(
+            "glint_layer::tests::the_split_cuts_the_peaks_under_the_mask_and_adds_the_excess_back",
+        ) {
+            return;
+        }
         // Raw units / 100 on the picture's scale: the root offset floor is
         // 0.25, the body (0.01) is under it, so the cap at 2 x is 0.5; the
         // layer's core (0.6) carries 0.1 of excess, nothing else is cut.
@@ -2376,7 +2401,9 @@ pub(super) mod tests {
 
     #[test]
     fn the_core_needs_the_elections_own_light() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone("glint_layer::tests::the_core_needs_the_elections_own_light") {
+            return;
+        }
         // The layer is bright where the election is dark: the first build's
         // `either` test takes it, the election's does not.
         let mut s = settings_for(Ring::Min, false);
@@ -2399,7 +2426,11 @@ pub(super) mod tests {
 
     #[test]
     fn light_conservation_refuses_a_layer_brighter_than_the_election() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone(
+            "glint_layer::tests::light_conservation_refuses_a_layer_brighter_than_the_election",
+        ) {
+            return;
+        }
         let rgb = vec![1.0f32; 4 * 24 * 24 * 3];
         // The election holds a glint (100); the layer pastes ten times more
         // light over the whole neighbourhood.
@@ -2422,7 +2453,9 @@ pub(super) mod tests {
 
     #[test]
     fn the_brightness_test_keeps_sheen_out() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone("glint_layer::tests::the_brightness_test_keeps_sheen_out") {
+            return;
+        }
         let rgb = vec![1.0f32; 4 * 24 * 24 * 3];
         // 20 x the body but a fifth of white: sheen, not a glint.
         let mut s = settings_for(Ring::Min, false);
@@ -2444,7 +2477,9 @@ pub(super) mod tests {
 
     #[test]
     fn the_rings_only_take_light_away() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone("glint_layer::tests::the_rings_only_take_light_away") {
+            return;
+        }
         for ring in [Ring::Min, Ring::LowPass] {
             let mut s = settings_for(ring, false);
             s.radius = 3;
@@ -2480,7 +2515,11 @@ pub(super) mod tests {
     /// hand, so that a mask of another width or at another place fails too.
     #[test]
     fn the_layer_ring_is_the_layer_to_the_masks_end_and_nothing_beyond() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone(
+            "glint_layer::tests::the_layer_ring_is_the_layer_to_the_masks_end_and_nothing_beyond",
+        ) {
+            return;
+        }
         // One core quad at (12, 12), grown 4 quads each way, feathered by a
         // box of 5: whole to 2 quads, four steps down, nothing from 7 on.
         const SHARE: [f32; 7] = [1.0, 1.0, 1.0, 0.8, 0.6, 0.4, 0.2];
@@ -2635,7 +2674,9 @@ pub(super) mod tests {
     fn the_measured_rim_is_the_same_on_either_fold() {
         use strehl_core::pyramid::{BandMerge, MergeConfig, luma_variance};
         use strehl_gpu::{GpuFold, GreenNoise, RawFrame, SitePull};
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !alone("glint_layer::tests::the_measured_rim_is_the_same_on_either_fold") {
+            return;
+        }
         const P: usize = colour_carry::PLANES;
         let (fw, fh) = (128usize, 112usize);
         let (w, h, side) = (88usize, 64usize, 64usize);
