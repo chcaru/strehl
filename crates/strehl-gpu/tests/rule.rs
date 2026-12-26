@@ -4,7 +4,9 @@
 //! admits. Needs a Vulkan GPU with f64, so it is ignored by default:
 //! `cargo test -p strehl-gpu --test rule -- --ignored`.
 use strehl_core::evidence_slots::ContrastFloor;
-use strehl_core::pyramid::{BandMerge, Hull, MergeConfig, RelativeEvidence};
+use strehl_core::pyramid::{
+    BandMerge, Hull, MergeConfig, OneExposure, OneExposureForm, RelativeEvidence,
+};
 use strehl_gpu::rule::{MOST_WORK, Rule};
 use strehl_gpu::{Did, GpuFold, Handed, Upright};
 
@@ -84,6 +86,8 @@ struct Fold {
     haze: bool,
     parts: Parts,
     hull: Hull,
+    /// The join of a long and a short exposure.
+    join: Option<OneExposureForm>,
 }
 
 impl Fold {
@@ -95,14 +99,29 @@ impl Fold {
                 contrast: Some(ContrastFloor::new(0.002, 0.006)),
                 ..RelativeEvidence::reviewed()
             }),
+            one_exposure: self.join.map(|form| OneExposure {
+                dark: DARK,
+                gain: GAIN,
+                form,
+            }),
             ..Default::default()
         }
     }
 }
 
-fn variance(data: &[Vec<f32>]) -> Vec<f32> {
+const DARK: f32 = 7.0;
+const GAIN: f32 = 0.3;
+
+/// The noise of plane `f`. For the join a shorter exposure's stands in a patch that
+/// moves with the plane.
+fn variance(how: Fold, data: &[Vec<f32>], f: usize) -> Vec<f32> {
     let luma = data[1].iter().zip(&data[2]).map(|(a, b)| 0.5 * (a + b));
-    luma.map(|l| 0.3 * l + 7.0).collect()
+    let short = |i: usize| {
+        let (x, y) = (i % W, i / W);
+        how.join.is_some() && (60..200).contains(&x) && (20 + 8 * f..90 + 8 * f).contains(&y)
+    };
+    let one = |(i, l): (usize, f32)| (GAIN * l + DARK) * if short(i) { 40.0 } else { 1.0 };
+    luma.enumerate().map(one).collect()
 }
 
 /// The finished planes, and what the rule says it did. `shown` is the number under
@@ -134,7 +153,7 @@ fn fold(
     let mut whole: Option<BandMerge> = None;
     for f in 0..PLANES {
         let data = frame(how.sites, f);
-        let var = variance(&data);
+        let var = variance(how, &data, f);
         let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
         let at = match how.parts {
             Parts::One => 0,
@@ -234,6 +253,7 @@ const EVERY: [Fold; 8] = {
         haze: false,
         parts: Parts::One,
         hull: Hull::InputRange,
+        join: None,
     };
     [
         one,
@@ -290,6 +310,49 @@ fn a_rule_that_admits_every_plane_gives_the_bytes_of_no_rule() {
         let (other, did) = fold(how, Some((&Rule::read(one, &[]).unwrap(), &[])), number);
         assert!(bits(&plain) != bits(&other), "{}", what(how));
         assert!(did.expect("a rule").changed > 0);
+    }
+}
+
+/// With the join of exposures (`STREHL_PYRAMID_ONE_EXPOSURE`), `on` and `untied`, a rule
+/// does what it does without: the join weighs the planes, and `bounds` moves the last
+/// clamp of what came of that. Each form is seen to weigh in another way than the last.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn bounds_beside_the_join_of_exposures() {
+    let rule = Rule::read(NEAR, &["near".into()]).unwrap();
+    let every = Rule::read("fn bounds(h: Here) -> vec2f { return vec2f(1.0); }", &[]).unwrap();
+    let whole = [array(ALL, lead)];
+    for how in [EVERY[0], EVERY[3], EVERY[5]] {
+        let mut before = fold(how, None, number).0;
+        for form in [OneExposureForm::On, OneExposureForm::Untied] {
+            let how = Fold {
+                join: Some(form),
+                ..how
+            };
+            let what = format!("{}, {form:?}", what(how));
+            let plain = fold(how, None, number).0;
+            assert!(
+                bits(&plain) != bits(&before),
+                "{what}: the join did nothing"
+            );
+            let (ruled, _) = fold(how, Some((&every, &[])), number);
+            assert!(
+                bits(&plain) == bits(&ruled),
+                "{what}: a rule for every plane"
+            );
+            let open = Fold {
+                hull: Hull::Unclamped,
+                ..how
+            };
+            let near =
+                |f: usize, x: usize, y: usize| [(number(f) as f32 - lead(x, y)).abs() <= 2.0, true];
+            let (got, did) = fold(how, Some((&rule, &whole)), number);
+            let (want, counted) = by_hand(&fold(open, None, number).0, near);
+            assert!(bits(&got) == bits(&want), "{what}");
+            assert_eq!(did, Some(counted));
+            assert!(counted.changed > counted.of / 100, "{counted:?}");
+            before = plain;
+        }
     }
 }
 
@@ -452,7 +515,7 @@ fn a_rule_that_holds_the_card_is_stopped() {
         }
         let data = frame(how.sites, 0);
         let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
-        let var = variance(&data);
+        let var = variance(how, &data, 0);
         for (slow, stops) in [(f64::INFINITY, false), (0.0, true)] {
             let mut merge = BandMerge::new(W, H, how.sites, how.config());
             let mut gpu = GpuFold::new(&merge).expect("GPU fold");
