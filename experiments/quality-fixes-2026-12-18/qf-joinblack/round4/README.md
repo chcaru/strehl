@@ -115,7 +115,7 @@ The engine's bound was `min(rule, max(twice the finer sizes, true noise))`, a li
 
 ## What the bound cost against round 3
 
-- **It lost two lit things whole**, and this lane had not seen it: dragonfly 2828,3106 and 2834,3014,
+- **It lost two whole lit things**, and this lane had not seen it: dragonfly 2828,3106 and 2834,3014,
   beside the brightest blue. The sharpest plane has 7,105 and 8,912 DN of green, round 3 7,074 and
   8,840, `bounded` 1,557 and 684, today 1,464 and 720 (the review).
 - **A broad smooth light fell back.** "Twice" is only the ratio with which the fold pools sizes, and no
@@ -192,10 +192,12 @@ glints of an older render, 706 (`fresh-place.py`). `fresh.py` opens it, finishes
   arm: no veil comes and none goes. Ten made veils are found in ten of ten, twice.
 - **Blind**, a fresh judge, 20 places by a rule, the sharpest plane beside them. `untied` against today:
   better 5, alike 12, worse 3. `untied` against `on`: alike 20 of 20. The three that lose, 3692,5119,
-  3577,5576 and 2899,4514, are all glints without the glint layer beside today with it: a greener rim, a
-  whiter core. With the layer it is better 4, alike 6, worse 0. The judge found the blurred picture 3 of
-  3 times. Of three places shown twice, one was judged alike once and not the other time: that is the
-  noise of these votes.
+  3577,5576 and 2899,4514, are bright things without the glint layer beside today with it: a greener
+  rim, a whiter core. That is the layer's absence and not the rule's: today without the layer lies
+  further from the sharp plane there (9.5, 5.1 and 3.7 of 255 in the mean) than `untied` without it
+  (9.2, 4.8 and 3.4), today with it nearer (8.6, 4.3 and 2.8). With the layer it is better 4, alike 6,
+  worse 0. The judge found the blurred picture 3 of 3 times. Of three places shown twice, one was judged
+  alike once and not the other time: that is the noise of these votes.
 
 **What this cannot show.** That `untied` cures anything on a new subject: there is no veil here to cure,
 so it only shows that it does no harm at one place. Twelve of the 32 planned places could not be drawn,
