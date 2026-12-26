@@ -865,33 +865,42 @@ fault.
 
 ### The suites on the final code of the fifth round (MEASURED)
 
-One build of the joint tree, with main ca7fd5cb0 in it. The card was shared with other lanes in every run
-but the one that says *alone*. No run is a timing.
+The programs are of the tree with main e7aa61d6a in it. The bench's Python is of the tree with main
+ec5ed058a, which brings no Rust. The card was shared with other lanes in every run; **no run had it
+alone**, and none is a timing.
 
 | Suite | Result |
 | --- | --- |
-| `strehl-edit`, all | 0 failed, 256 in the library; clippy of `strehl-edit` and `strehl-ui` clean |
-| `strehl-ui`, all | 2,235 passed, 1 failed, 67 ignored |
-| the six tests of a merge while a window is open, three times | 18 of 18 passed |
+| `strehl-edit`, all (its sources did not change after) | 0 failed, 256 in the library |
+| clippy of `strehl-edit` and `strehl-ui`, all targets | clean |
+| `strehl-ui`, all | 2,236 passed, 0 failed, 67 ignored |
+| the tests of a merge while a window is open, six, three times | 18 of 18 passed |
+| `strehl-cli --lib`, all | 857 passed, 0 failed, 39 ignored |
 | `test-history.py`, `test-history-file.py` | 55 and 8 passed |
+| `test-bench-compose.py`, `test-bench-guards.py` | 67 and 63 passed |
+| `test-bench-finish.py` | @FIN@ |
+| `test-bench-p1.py`, `Pictures` and `Turns` | @P1@ |
 | `test-help.py Pages` | 23 passed |
-| `test-help.py Examples` | @EX@ |
-| `exercise.py` on a running desktop | through |
+| `test-help.py Examples`, before the merge with the guards | 4 of 5; the fifth lacked only the folder `studies/` of my sparse tree, and that example ran afterwards |
+| `exercise.py` on a running desktop, one build earlier | through |
 | `desk.py off` against the build before part b | 13 commands: settings, files and exports byte for byte the same, and the snapshot's names |
-| the fourth review's `round-4-desk.py` | @R4@ |
-| smoothness and display suites, card **alone** | @SM@ |
-| on the build before the last two mends: `test-bench-finish.py`, `-compose.py`, `-p1.py` | 11 (1 skipped), 67 and 48 passed |
-| the same: `strehl-cli --lib`, filters `switches`, `recipe`, `develop` | 19, 26 and 19 passed |
+| the tests of the smoothness and display scripts (they measure nothing) | 11, 13 and 11 passed |
 
-- **The one that failed** is `a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones` (5 tiles
-  developed where 4 were expected). This branch changes nothing in that file or its tests. Alone it
-  passed 10 of 10. Its cause is not known.
+**The fourth review's `round-4-desk.py`.** Part a: with the setting off, 24 other commands and 7 files
+are the same as before part b. Part b: no layer is laid where only a desktop was started. Part c stops
+as it stands, for it counts on such a start. With the person's word written first it goes through: a
+window with the setting off refuses the export of the photograph that got a layer meanwhile, twice,
+names the setting, and its next save leaves the settings file alone.
+
+- `a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones` failed once in a whole run (5 tiles
+  developed where 4 were expected), passed 10 of 10 alone and in the last whole run. This branch
+  changes nothing in that file or its tests. **Its cause is not known.**
 - `test-help.py Binds` ran once, while a new build was put over the program that it was running: 5 of 19
-  ended in an error, and their text was lost. Four of them passed on a program that stays put. The fifth,
-  `test_the_second_line_is_what_happens`, was stopped after 13 minutes for the card's queue: **not
-  finished here**.
-- Two more desktop tests timed out once in an earlier whole run and passed 3 of 3 alone and in this one:
-  `finds_what_an_old_put_aside_does_later`, `r1_accept_all_after_use_leaves_nothing_half_held`. ARGUED: load.
+  ended in an error, and their text was lost. Four of them passed on a program that stays put. The
+  fifth, `test_the_second_line_is_what_happens`, was stopped after 13 minutes for the card's queue:
+  **not finished here**.
+- `finds_what_an_old_put_aside_does_later` and `r1_accept_all_after_use_leaves_nothing_half_held` timed
+  out once in an earlier whole run. They passed 3 of 3 alone and in both later whole runs. ARGUED: load.
 
 ## Owed
 
