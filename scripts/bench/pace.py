@@ -1,7 +1,7 @@
 """One heavy job at a time, on a PC that several agents share.
 
 A PC with that custom names its lock folder in BENCH_LOCKS. Then a heavy job takes a ticket, waits its turn, needs
-memory to start and is ended when memory runs short. Without BENCH_LOCKS nothing waits.
+memory to start and is ended when memory runs short, with all that it started. Without BENCH_LOCKS nothing waits.
 
 A ticket is a file `queue/<UTC time>-<lane>-<number>.txt`. The bench writes two lines: who and what for, and
 `born <number of the process> <when it began>`. A ticket with that line whose program is gone is removed by the next that
@@ -13,10 +13,12 @@ if the parent waits for it, neither ever goes on. So let a program that you star
 hold for threads of your own that hold too: neither ever goes on.
 """
 import contextlib
+import ctypes
 import os
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import threading
 import time
@@ -228,15 +230,92 @@ def held(what, need=START_GB):
         drop(ticket, lock, got)
 
 
+class Started:
+    """A program, and all that it starts, for as long as the block runs: at its end none of them lives, however it ended.
+
+    On Windows they are in one job object, which ends them all, also when this program is ended by force. A list of children
+    would not do: whose parent has ended (Git Bash's children, for one) is in no list. Elsewhere they are one session."""
+
+    def __init__(self, command, **named):
+        self._job = None
+        if os.name != 'nt':
+            self.program = subprocess.Popen(command, start_new_session=True, **named)
+            return
+        self._api, self._job = _job()
+        # It stands still until it is in the job, else what it starts in its first moment is outside.
+        named['creationflags'] = named.get('creationflags', 0) | 0x4
+        try:
+            self.program = subprocess.Popen(command, **named)
+            try:
+                if not self._api.AssignProcessToJobObject(self._job, int(self.program._handle)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                psutil.Process(self.program.pid).resume()
+            except BaseException:
+                self.program.kill()
+                self.program.wait()
+                raise
+        except BaseException:
+            self._api.CloseHandle(self._job)
+            raise
+
+    def __enter__(self):
+        return self.program
+
+    def __exit__(self, *_):
+        if self._job is None:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(self.program.pid, signal.SIGKILL)
+            self.program.wait()
+            return
+        self._api.TerminateJobObject(self._job, 1)
+        self.program.wait()
+        for _ in range(200):                        # they go in a moment, not at once
+            if not self._left():
+                break
+            time.sleep(.05)
+        self._api.CloseHandle(self._job)
+
+    def _left(self):
+        """How many programs of the job still live; 0 where Windows does not say."""
+        told = (ctypes.c_uint32 * 12)()             # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION: ActiveProcesses is the eleventh
+        good = self._api.QueryInformationJobObject(self._job, 1, told, ctypes.sizeof(told), None)
+        return told[10] if good else 0
+
+
+def _job():
+    """The calls of Windows, and a new job object that ends its programs when nobody holds it any more."""
+    from ctypes import wintypes as W
+    api = ctypes.WinDLL('kernel32', use_last_error=True)
+    api.CreateJobObjectW.restype, api.CreateJobObjectW.argtypes = W.HANDLE, [ctypes.c_void_p, W.LPCWSTR]
+    api.SetInformationJobObject.argtypes = [W.HANDLE, ctypes.c_int, ctypes.c_void_p, W.DWORD]
+    api.QueryInformationJobObject.argtypes = [W.HANDLE, ctypes.c_int, ctypes.c_void_p, W.DWORD, ctypes.c_void_p]
+    api.AssignProcessToJobObject.argtypes, api.TerminateJobObject.argtypes = [W.HANDLE, W.HANDLE], [W.HANDLE, W.UINT]
+    api.CloseHandle.argtypes = [W.HANDLE]
+
+    class Limits(ctypes.Structure):                 # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+        _fields_ = [('times', ctypes.c_int64 * 2), ('flags', W.DWORD), ('sets', ctypes.c_size_t * 2), ('programs', W.DWORD),
+                    ('affinity', ctypes.c_size_t), ('priority', W.DWORD), ('scheduling', W.DWORD),
+                    ('io', ctypes.c_uint64 * 6), ('memory', ctypes.c_size_t * 4)]
+    limits = Limits(flags=0x2000)                   # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    job = api.CreateJobObjectW(None, None)
+    if not job:
+        raise ctypes.WinError(ctypes.get_last_error())
+    if not api.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
+        why = ctypes.WinError(ctypes.get_last_error())
+        api.CloseHandle(job)
+        raise why
+    return api, job
+
+
 def run(command, env, log, heavy=None):
     """Run a program and return what it printed. `heavy` names a job that takes the lock. A job that the PC cannot
-    carry any longer (under 10 GB of memory, or a quarter of an hour) is ended, and says so."""
+    carry any longer (under 10 GB of memory, or a quarter of an hour) is ended, and says so. All that the program started
+    ends with it, stopped or not, before the lock is given back."""
     with held(heavy):
         started, stopped, peak = time.time(), '', 0
         with open(log, 'w', encoding='utf-8') as out:
-            p = subprocess.Popen([str(c) for c in command], env=env, stdout=out, stderr=subprocess.STDOUT,
-                                 stdin=subprocess.DEVNULL, creationflags=BELOW_NORMAL)
-            try:
+            with Started([str(c) for c in command], env=env, stdout=out, stderr=subprocess.STDOUT,
+                         stdin=subprocess.DEVNULL, creationflags=BELOW_NORMAL) as p:
                 seen = psutil.Process(p.pid)
                 while True:
                     try:
@@ -252,10 +331,6 @@ def run(command, env, log, heavy=None):
                         stopped = 'stopped after a quarter of an hour'
                     if stopped:
                         break
-            finally:
-                if p.poll() is None:
-                    p.kill()
-                    p.wait()
     said = pathlib.Path(log).read_text('utf-8', errors='replace')
     run.last = {'seconds': round(time.time() - started, 1), 'peak_gb': round(peak / 2 ** 30, 2)}
     if stopped or p.returncode:

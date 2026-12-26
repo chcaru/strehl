@@ -174,7 +174,8 @@ def _watch(pid, born):
             time.sleep(1)
     for orphan in psutil.process_iter():        # one started within the last second; Windows keeps its parent's number
         with contextlib.suppress(psutil.Error):
-            if orphan.ppid() == pid and orphan.create_time() >= born:
+            # First when it began: its parent costs a list of all programs each time, a quarter of a minute for 500.
+            if orphan.create_time() >= born and orphan.ppid() == pid:
                 children[orphan.pid] = orphan.create_time()
     for child, started in children.items():
         with contextlib.suppress(psutil.Error):
@@ -235,18 +236,9 @@ def held(what, need=START_GB):
         pace.drop(ticket, lock, got)
 
 
-def _end(process):
-    """End a program of ours and everything it started, and wait until it has gone."""
-    with contextlib.suppress(psutil.Error):
-        for child in psutil.Process(process.pid).children(recursive=True):
-            with contextlib.suppress(psutil.Error):
-                child.kill()
-    process.kill()
-    process.wait()
-
-
 def watched(command, env, log, cwd=None):
-    """Run a command under the lock already held. Ends it under 10 GB or after 15 minutes. Returns what was seen."""
+    """Run a command under the lock already held. Ends it under 10 GB or after 15 minutes. All that it started ends with
+    it, stopped or not. Returns what was seen."""
     command = [str(c) for c in command]
     lowest, peak, private, load, stopped, started = available(), 0, 0, [], '', time.time()
     with open(log, 'w', encoding='utf-8') as out:
@@ -254,9 +246,8 @@ def watched(command, env, log, cwd=None):
             '%s=%s' % kv for kv in sorted(env.items()) if kv[0].startswith(('STREHL_', 'RAYON_')))))
         out.flush()
         psutil.cpu_percent(None)
-        process = subprocess.Popen(command, env=env, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out,
-                                   stderr=subprocess.STDOUT, creationflags=BELOW_NORMAL)
-        try:
+        with pace.Started(command, env=env, cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+                          creationflags=BELOW_NORMAL) as process:
             while process.poll() is None:
                 time.sleep(.5)
                 lowest = min(lowest, available())
@@ -270,11 +261,8 @@ def watched(command, env, log, cwd=None):
                     stopped = 'stopped: %.1f GB free, the line is %.0f' % (lowest, STOP_GB)
                 elif time.time() - started > LIMIT_S:
                     stopped = 'stopped after 15 minutes'
-                if stopped and process.poll() is None:
-                    _end(process)
-        except BaseException:
-            _end(process)
-            raise
+                if stopped:
+                    break
     return {
         'command': command, 'switches': {k: v for k, v in sorted(env.items()) if k.startswith('STREHL_')},
         'exit': process.returncode, 'stopped': stopped, 'host_load_percent': round(sum(load) / max(1, len(load))),
