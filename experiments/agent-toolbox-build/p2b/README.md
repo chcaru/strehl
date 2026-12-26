@@ -462,9 +462,12 @@ Python; `test-history.py` reads it with lines of its own, for each way that a ph
 
 **What the design left open, and what was built**
 
-- *Does the black key see a layer?* Yes, one before the curve, as it sees a heal. So such a layer
-  cannot light the ground. One after the curve can: the bench measures the ground under its mask, and
-  says it in its answer when more than nothing shows there.
+- *Does the black key see a layer?* No, in neither place. **This stood here otherwise and was wrong:**
+  it said that a layer before the curve cannot light the ground. It lights it, and more than the same
+  number after the curve: 0.02 on pure black comes out at 86 of 255 before the curve and at 5 after it,
+  0.3 at 255 and 77 (MEASURED by the third review; `n3_a_layer_lights_black_ground_before_the_curve_too`
+  holds the first pair). The bench develops the place with and without the layer, for both, and says
+  how many pixels of pure black it lights, or why it could not measure that.
 - *Where does the mark go?* Into the file's description, whatever the preset says about descriptions,
   and into `<picture>.made.toml`, in a line of its own: `layers` are words of the history, `marks` are
   those of a recipe. A TIFF's own settings go without the layers, whose pixels nobody has there.
@@ -483,7 +486,9 @@ Python; `test-history.py` reads it with lines of its own, for each way that a ph
 the window and in `history.of_the_layers`. Nothing is drawn for it. No export goes out, from the window,
 the command line or the bench, until its file is back or the step is off.
 
-**A line that a hand wrote past the call** lays nothing, and says so. The settings of an agent, a preset
+**A line that a hand wrote past the call** lays nothing and is named, if it is not written as the call
+writes it: the words of its light too are asked as the call asks them, since the fourth round. A line
+that says all that the call would have said, with its checks right, cannot be told from the call's. The settings of an agent, a preset
 or a reset neither take a layer out nor bring one in: only its step does.
 
 | Test | Where |
@@ -504,12 +509,12 @@ or a reset neither take a layer out nor bring one in: only its step does.
 | Program | What it does at such a photograph |
 | --- | --- |
 | a desktop with the stop for settings, from before part b (MEASURED, a scratch run) | shows it without edits; says "a newer Strehl wrote it (settings number 2; this one reads number 1)"; refuses an export and a slider; settings and history keep every byte |
-| `strehl-history` of format 1 and 2 (MEASURED) | refuses each call by name; no byte moves |
+| `strehl-history` of format 1 and 2 (MEASURED) | refuses each call: since the fourth round at the settings file, for the field `layers`, else by the line's name; no byte moves |
 | the command line of before | refuses number 2 (measured in part a, its section 7) |
 | a desktop without the stop, as the installed one | **it exports without the layers and without a word, and its next edit writes number 1 over them** (measured in part a on such a build; the installed one was not started). The history still has them. This build then shows them again, and says in one step what the other one changed (tested: `settings_that_lost_a_layer_do_not_take_it_out`) |
 
-So the setting is not to be on for a photograph that the installed desktop still opens, until the build
-with the stop is installed.
+So `layer` refuses in a library where no desktop with the stop has left word: the guard, in the fourth
+round below.
 
 **In a running desktop** (`exercise.py`, part 6), on the made photograph:
 
@@ -547,12 +552,15 @@ likelier; it asks again now.
 
 **What a timing must measure,** when one is asked for: the frame in which a layer of the whole picture
 arrives (its pixels come from the thread, the tiles are drawn again); a slider's drag with such a layer
-on, before and after the curve, against the same with its step off; the wait until it shows, for 60 MP;
-an export with and without. Memory: a layer of a whole picture of 60 MP holds about 0.48 GB with its
+on, before and after the curve, against the same with its step off; the wait until it shows, for 24 and
+60 MP; an export with and without. From the third review: the frame in which its last copy is freed;
+switching it on again, which reads and sums its file once more; the overview's first averaging; Relief
+with a layer after the curve, whose field is made anew when that layer is switched; the opening of a
+photograph with one; an undo. Memory: a layer of a whole picture of 60 MP holds about 0.48 GB with its
 mask, and it is held once for all who show it (DERIVED from the format, 8 bytes a pixel).
 
-**Known.** An export in HDR leaves out layers after the curve, and says so in its report; their marks
-are then not in it. The window has no slider for a layer's strength.
+**Known.** An export in HDR leaves out layers after the curve. Whoever exports is told, the record beside
+the file names them (`layers_left_out`), and the file has the marks only of what is in it. The window has no slider for a layer's strength.
 The tab "Layers" there counts the photograph's regions, as before; an agent's layer stands among the
 steps, under "Versions". The mark says what the maker declared; nobody checks the word against the
 pixels.
