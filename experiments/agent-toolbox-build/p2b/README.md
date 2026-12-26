@@ -558,6 +558,37 @@ steps, under "Versions". The mark says what the maker declared; nobody checks th
 pixels.
 Two layers of one place lie in the order in which they were laid, and that order cannot be changed.
 
+## The fourth round: the plan, written before any code
+
+The third review found ten things in part c and four smaller ones (`reviews/round-3.md` on its branch).
+Each gets its probe as a test that fails first, and a commit of its own.
+
+- **N1**, `app-agent.rs`, `set_develop`: the layers always come from the photograph, as key areas do.
+- **N2**, `history-layer.rs`: the call writes the settings file under the lock of the step: what lay
+  there, with the layers that stand, so number 2. An undo and a redo do the same. An open window knows
+  such a write by its sum, which the step's line names, and so its next save is not stopped.
+- **The guard**, new `library-keeps.rs` in strehl-edit: `strehl-keeps.json` in the library's root says
+  the highest settings number that a desktop there keeps. The desktop writes it at its start and at the
+  opening of a photograph (then in the root that this lies in), with the setting on only, and never
+  lowers it. The call `layer` of `history-door.rs` looks for it from the photograph's folder upwards and
+  refuses below 2 or without it. What lies in `BENCH_STORE` is exempt.
+- **N3**, `history.py`: both places are measured in the finished picture, before and after the step, so
+  with the strength in it; what is not measured is said. The advice goes, the sentences are put right.
+- **N4**, `history-merge.rs`: a merge keeps the marks and debts of its own record and those of the
+  picture that it replaces, from the record beside that picture where it was kept.
+- **N5**, `Line::as_layer`: the reader asks of each word what the call asks.
+- **N6**, `that_can_be_had`: a layer whose word is not known is left out by name, as one without pixels.
+- **N7**, `app-photo-history.rs`: a version brings no layer; the window says which one is left out.
+- **N8**, `export.rs`, `recipe-run.rs`, the window's exports: only the marks of layers that are in the
+  file; the answer, the window and the picture's record name the ones that are left out.
+- **N9**, `history-read.rs`: another `master.tiff` than the one of the history stops it as another
+  photograph does, until a person says that it is the same one merged again.
+- **N10**, `export-station.rs`: the picture first; what a refused archive had made goes again.
+- **Smaller**: `develop(S)` after `layer(S)` (a test of N2); the page's example runs on a made
+  photograph with settings; the base for `after='curve'` is named; `preview` says the marks, and
+  `deliver.py`, `crops.py` and `crop_set.py` refuse a photograph with a layer.
+- The reviewer's `c1` and `c2` come in as they are. Then `main`, the suites, the hand-back.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
