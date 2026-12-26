@@ -63,6 +63,15 @@ def _names(S):
     return {n for p in paths for n in (*p.parent.parts, p.stem) if len(n) > 4 and n != 'master'}
 
 
+def _may_leave(words, instead):
+    """The words, or others where these hold what must not leave the house: the value of a switch may be a path."""
+    try:
+        leaf.check_words(None, words=words)
+        return words
+    except ValueError:
+        return Told(f'{instead}, whose own words are kept off this sheet', words)
+
+
 def _of(what, w):
     """What stands in a column, ready to be cut: (the thing, its kind, what the foot says of it)."""
     # A photograph has .light too, its whole master: it is a picture here, not a merge.
@@ -73,13 +82,14 @@ def _of(what, w):
             raise ValueError('a merge or a plane does not know its place: give the window that it is of, w=')
         if a.shape != (*w.shape, 3):
             raise ValueError(f'an array of {a.shape} is not the light of this window\'s place, {(*w.shape, 3)}')
-        return _Bare(a, w, None), MERGE, 'a ' + what._source if hasattr(what, '_source') else ARRAY
+        return _Bare(a, w, None), MERGE, _may_leave('a ' + what._source, 'a merge') if hasattr(what, '_source') else ARRAY
     side = _side(what, {}, False)
     if side.picture is None:
         raise ValueError(f'{side.name} is no picture and no light of a window: a sheet takes what finish, develop, fold or stack gave, a kept '
                          'name, a file, or a plane of the window w=')
     if hasattr(what, 'edge') and hasattr(what, '_at'):
-        return side, SEEN, 'a finished place from kept shots, a preview and no whole render'
+        plain = 'a finished place from kept shots, a preview and no whole render'
+        return side, SEEN, _may_leave(f'{plain}; made from {getattr(what, "_made_from", "light that nobody named")}', plain)
     full = side.picture.said
     # A sheet leaves the house: no name of a file or of a master's folder, no day.
     words = re.sub('(^|; )settings [^;]*', r'\1settings from a file', re.sub('^master [^;]*', 'a master', full))
@@ -185,9 +195,9 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         print(s)
         s.codes
     Gives: a sheet: .file, .said, what its foot says, and .cuts, the pixels shown. Each place is drawn so many whole times
-        larger, nothing smoothed, at the same x, y in every column; frames of unequal size are refused. The foot names the source of
-        every column and says what a finished place is: a preview, no whole render. Developed pictures are shown as they
-        are; brighter lightens the picture after Develop, as look(stops=2) does. Merges are shown in the camera's own
+        larger, nothing smoothed, at the same x, y in every column; frames of unequal size are refused. The foot has a
+        line for each column: its source, and for a finished place that it is a preview and no whole render, and from what
+        light and switches it was made. Developed pictures are shown as they are; brighter lightens the picture after Develop, as look(stops=2) does. Merges are shown in the camera's own
         colours, and one white for the whole row: the brightest hundredth of its brightest column burns out.
         Many planes beside the merge, for your own eyes: columns={f'plane {n}': w.planes[w.numbers.index(n)] for n in
         (90, 96, 102, 108)} | {'the merge': a}, with w=w and wide=2400. Several masters beside one shot: each master as
@@ -304,9 +314,9 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
               'no picture looks so.'] if kind is MERGE else
              ['All columns of a row show the same x, y of frames of one size, each as it was developed: that their exposures are alike '
               'was not checked.']) + said
-    if foot:
-        page.type(foot, 21, DIM)
-    page.type(' '.join(own), 21, DIM)
+    for line in [foot] * bool(foot) + own:          # a line for each column, or nobody reads it on a telephone
+        page.type(line, 21, DIM)
+        page.y += 6
     page.y += 14
     codes = ((draw.page(page.marks, (wide / K, page.y / K), K, (0., 0., 0.)).astype(np.uint32) + 128) // 257).astype(np.uint8)
     with open(file, 'xb'):

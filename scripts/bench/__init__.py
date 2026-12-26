@@ -743,9 +743,7 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         a._numbers = a.numbers = [w.numbers[k] for k in chosen]
         a._of = len(w.numbers)
         # Only what differs from the fill: the whole recipe is in .about.
-        now = asked
-        a._how = ''.join([f', {k}={now.get(k, "as the engine has it")}' for k in sorted({*now, *w.recipe}) if now.get(k) != w.recipe.get(k)]
-                         + [f', without the {without}'] * bool(without) + [f', {leave_out} left out'] * bool(leave_out))
+        a._how = _other(w, recipe) + f', without the {without}' * bool(without) + f', {leave_out} left out' * bool(leave_out)
         a._hull, a._twice = hull, twice
         if not without and not leave_out:
             a._plain = lambda: fold(w, recipe, planes=planes, without='clamp', on='processor' if on == 'processor' else 'card', camera=camera,
@@ -753,6 +751,12 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         return a
     finally:
         shutil.rmtree(out, ignore_errors=True)
+
+
+def _other(w, recipe, named=False):
+    """In words, the switches of a recipe that differ from those the window was filled under; `named`: of those it names."""
+    now = w.recipe if recipe is None else recipe
+    return ''.join(f', {k}={now.get(k, "as the engine has it")}' for k in sorted({*now} if named else {*now, *w.recipe}) if now.get(k) != w.recipe.get(k))
 
 
 def _chosen_planes(w, planes):

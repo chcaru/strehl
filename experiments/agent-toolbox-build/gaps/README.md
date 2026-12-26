@@ -77,15 +77,36 @@ in the tests.
 **A row of the review's picture for a telephone, made again with `sheet`** from three calls of `finish`.
 MEASURED: under "today" and "the cure" not one of the 100 x 100 pixels differs from
 [the review's picture](../../quality-fixes-2026-12-18/reviews/qf-lostdrawing/dragonfly-for-the-owner.png).
-The single shot differs by up to 24 of 255, for the review took plane 103 and this one plane 102.
+The single shot differs by up to 24 of 255, for the review took plane 103 and this one plane 102; with
+plane 103 the reader found it equal too.
 Only the first row is shown here, without its foot.
 
 ![The wing in one shot, today and with the cure, as developed and 2 stops brighter](sheet-redone.png)
 
 `price` with the photograph and those finished places ran on the same pair: 238 cells lost before, 149
 of them back, none newly lost; 17.6 % of the place changed by over 2 of 255 after Develop, 29.3 % at 2
-stops brighter. The dragonfly has no black ground, so what `price` says of a ground after Develop is
-tested on made light only.
+stops brighter. The dragonfly has no black ground.
+
+**The green scarab's black ground after Develop**, two reads against today, on the kept window, with the
+master and the settings that the review used. MEASURED:
+
+| Round 4763, 5299, a place of 180 x 160 px | The review | `price`, with that place as `ground=` |
+| --- | --- | --- |
+| light before | 1.92, 10.69, 5.02 DN | 1.92, 10.69, 5.02 DN |
+| gain in blue | 0.19 DN, the mean of the place | 0.22 DN, the ring that gained most |
+| as developed, mean of 255; greatest change | 0.01 before and after; 0 | 0.01 before and after; 0 |
+| 2 stops brighter, mean; greatest change | 0.06 before, 0.05 after; 1 | 0.05 before and after; 1 |
+
+The means of the review are those of its three colours together. Its lane had 0.15 DN for the ground as a
+whole. The two ways to 2 stops are not one: the review moved the exposure before the curve, `price`
+lightens the picture after it. So `price` gives the review's answer there: over the line of 0.1 DN in
+the merge, and not to be seen.
+
+Left to find the ground by itself, `price` takes 209,844 px, up to the animal's edge. There blue gains
+0.16 DN in the worst ring. After Develop 0.17 % of these pixels change by over 2 of 255, the most by 5;
+at 2 stops brighter 0.80 %, the most by 17. The review has 0.15 % and 1.28 % for all that is under 16
+DN. So a few pixels of the ground do change. `price` now names their share and the place of
+the greatest change; that line came after this run and is tested on made light.
 
 **Many planes beside the merge, in one line**, before the finish: planes 90, 96, 102 and 108, today's
 merge, and two reads.
@@ -140,9 +161,27 @@ failed before, where a test can say it.
 | Seven of 18 breaks put into a copy of the code passed the tests unseen | A test for each; all seven are now caught, and four breaks of the new code too |
 
 **Its verdict:** the four calls and `fold(planes=)` measure what they claim and may stay, once the
-findings are mended. It read the state before the mends and did not read them: they are checked by
-their author's tests alone. It did not check `price` with a photograph, `.white()` on a real one, the
-examples through the engine, or the figures of memory and time.
+findings are mended.
+
+**The reader's second look, at the mends.** It ran each probe again and tried to get round each mend.
+
+- The four gravest and the other fourteen are mended, or said on their page where that was the remedy.
+- Trying to get round them gave nine more holes. The worst: an answer to question 2 glued to answer 1;
+  one value that is no number blacked out a whole row of a sheet; two animals of two sizes were refused
+  on one sheet. All nine are mended and were probed again.
+- Left as it is, and printed: "1: yes, 2 no" on one line is kept as answer 1. A bare name of a file, a
+  folder or a person in one's own titles is taken, as the page says.
+- The seven breaks are all caught. Of 13 breaks of the new code 11 were caught; one of the other two is no
+  hole, for `drawing` asks the same inside `price`. That `.white()` asks for 254.5 and not for 250 of 255
+  stays unproved.
+- The row of the sheet, made by the reader with plane 103: the single shot, today and the cure equal the
+  review's picture in every pixel as developed.
+- `price` with the photograph gave the figures above; `.white()` of the plain dragonfly is 0.9962.
+- Not checked by it: the table of the scarab's ground, the 20 against 142 cells, the made discs, memory and
+  time, the examples through the engine.
+- Last, two on `sheet`: every finished place read alike on the foot, whatever light it was made from, and the
+  foot was one long grey paragraph. Both are mended with tests, by the author alone: a finished place names
+  its light and its switches, and each column has a line of its own.
 
 Not mended, only said: the page of questions does not know the bare name of a folder, for no
 photograph is given to it.
@@ -170,8 +209,10 @@ older program's fold to the bit.
 ## Run it again
 
 ```
-python scripts/test-bench-gaps.py                # 55 tests; without BENCH_PROGRAM two are skipped
+python scripts/test-bench-gaps.py                # 60 tests; without BENCH_PROGRAM two are skipped
 python scripts/test-help.py Pages                # every page against the code, and the searches
 ```
 
-With `BENCH_PROGRAM` the skipped ones fold and develop a made beetle.
+With `BENCH_PROGRAM` the skipped ones fold and develop a made beetle. Those two and the examples of
+`window`, `fold`, `drawing`, `price`, `sheet`, `questions` and `develop` ran with the program of main after
+the mends, at 27063370d.

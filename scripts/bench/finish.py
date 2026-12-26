@@ -24,6 +24,7 @@ class Finish:
     window. `about` has the engine's notes, `said` its lines, `warnings` what it warned of."""
 
     merge = None
+    _made_from = 'light that nobody named'                # in words, for the foot of a sheet
 
     def __init__(self, w, about, said, lying):
         self._w, self.about, self.said, self.warnings = w, about, said, _warned(said)
@@ -104,6 +105,14 @@ def _how_to_fill(w):
     return ('The same call as window(..., again=True) renders the whole stack once more, keeps the planes that lie '
             'there, and writes the numbers beside them. help("window") says what that costs. Without again=True nothing '
             'is rendered.')
+
+
+def _made_from(w, recipe, light):
+    """What a finished place was made from, in words."""
+    from . import _other
+    source = getattr(light, '_source', None)
+    return ("the window's own merge" if light is None else f'a {source}' if source else 'light that was handed in without a source') + _other(
+        w, recipe, named=light is not None)
 
 
 @call
@@ -189,6 +198,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             _aloud(f'for a look only: another build filled this window, {w.build}')
         about = told['finished'] if light is not None else told[on]['finished']
         a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']))
+        a._made_from = _made_from(w, recipe, light)
         if light is None:
             flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])
             a.merge = w._stand(_picture(w, flat))

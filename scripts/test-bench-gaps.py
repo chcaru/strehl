@@ -813,6 +813,28 @@ class Sheets(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside what was finished'):
             self.sheet(self.stubbed([(900, 900)], at=(100, 100, 200, 200)))
 
+    def test_a_finished_place_says_what_it_was_made_from(self):
+        finish = importlib.import_module('bench.finish')
+        w = mock.Mock(recipe={'STREHL_A': '1', 'STREHL_B': '2'})
+        merge = mock.Mock(_source='merge of planes 3 to 7 alone, 5 of the 16 that the window holds')
+        for recipe, light, says in ((None, None, 'the window\'s own merge'), ({'STREHL_A': '3', 'STREHL_B': '2'}, None, 'the window\'s own merge, STREHL_A=3'),
+                                    ({'STREHL_A': '1'}, None, 'STREHL_B=as the engine has it'), (None, merge, 'a merge of planes 3 to 7 alone'),
+                                    ({'STREHL_GLINT_LAYER': 'off'}, self.a, 'light that was handed in without a source, STREHL_GLINT_LAYER=off')):
+            self.assertIn(says, finish._made_from(w, recipe, light))
+        columns = self.stubbed([(900, 900), (900, 900)], at=(0, 0, 900, 900))
+        for what, source in zip(columns.values(), ('light that was handed in without a source', 'the window\'s own merge, STREHL_A=C:' + '/somebody/a.txt')):
+            what._made_from = source
+        s = self.sheet(columns)
+        self.assertIn('picture 1: a finished place from kept shots, a preview and no whole render; made from light that was handed in without a source.', s.said)
+        self.assertNotIn('somebody', ' '.join(s.said))
+        self.assertIn('somebody', s.kept_back['picture 2'])
+
+    def test_each_line_of_the_foot_stands_by_itself(self):
+        real, lines = importlib.import_module('bench.sheet')._Page.type, []
+        with mock.patch.object(importlib.import_module('bench.sheet')._Page, 'type', lambda page, text, *a, **k: (lines.append(text), real(page, text, *a, **k))[1]):
+            s = self.sheet({'one': [self.a], 'two': self.b}, foot='Chosen by lot.')
+        self.assertEqual(lines[-len(s.said):], s.said)
+
     def test_the_foot_keeps_back_what_would_tell_a_file_or_a_folder(self):
         for told in ('the file somebodys-beetle.png', "master x; own code 'of 2026-12-03'"):
             s = self.sheet(self.stubbed([(900, 900)], said=told), name=f'{len(told)}.png')
