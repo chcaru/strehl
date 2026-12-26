@@ -1,0 +1,28 @@
+torn, unset      : 85 of 2777 glints with 3 holes or more
+  must fail, 3 px taken from every tenth: 340
+  glints of unset, light in cure: 2777, middle 0.998, under half 0, over twice 0 []
+  glints of cure, under half in unset: 0 of 2777
+  glints of unset, light in cure3: 2777, middle 0.998, under half 0, over twice 0 []
+  glints of cure3, under half in unset: 0 of 2777
+  glints of unset, light in guard: 2777, middle 1.000, under half 0, over twice 0 []
+  glints of guard, under half in unset: 0 of 2778
+  glints of unset, light in cure-guard: 2777, middle 0.996, under half 0, over twice 0 []
+  glints of cure-guard, under half in unset: 0 of 2771
+  glints of unset, light in untied: 2777, middle 1.000, under half 0, over twice 0 []
+  glints of untied, under half in unset: 0 of 2830
+torn, cure       : 90 of 2777 glints with 3 holes or more
+  glints of cure, light in cure3: 2777, middle 1.000, under half 0, over twice 0 []
+  glints of cure3, under half in cure: 0 of 2777
+  glints of cure, light in cure-guard: 2777, middle 1.000, under half 0, over twice 0 []
+  glints of cure-guard, under half in cure: 0 of 2771
+torn, cure3      : 90 of 2777 glints with 3 holes or more
+torn, guard      : 87 of 2778 glints with 3 holes or more
+torn, cure-guard : 93 of 2771 glints with 3 holes or more
+torn, untied     : 111 of 2830 glints with 3 holes or more
+torn in cure and not in unset: 17 [(2508, 5201), (2624, 5226), (2535, 5296), (2570, 5312), (2563, 5333), (2548, 5393), (2545, 5526), (2553, 5587), (2731, 5679), (2712, 5752)]; the other way 14
+torn in cure3 and not in unset: 17 [(2508, 5201), (2624, 5226), (2535, 5296), (2570, 5312), (2563, 5333), (2548, 5393), (2545, 5526), (2553, 5587), (2731, 5679), (2712, 5752)]; the other way 14
+torn in guard and not in unset: 4 [(2508, 5201), (2564, 5333), (2550, 5355), (2895, 6762)]; the other way 2
+torn in cure-guard and not in unset: 21 [(3567, 1912), (2508, 5201), (2624, 5226), (2535, 5296), (2570, 5312), (2504, 5336), (2563, 5333), (2550, 5355), (2548, 5393), (2545, 5526)]; the other way 15
+torn in untied and not in unset: 33 [(4011, 3608), (3873, 4019), (3876, 4016), (2534, 4995), (2548, 5012), (2589, 5126), (2508, 5200), (2613, 5216), (2625, 5225), (2535, 5296)]; the other way 10
+torn in cure3 and not in cure: 0 []; the other way 0
+torn in cure-guard and not in cure: 4 [(3567, 1912), (2504, 5336), (2550, 5355), (2002, 5525)]; the other way 1

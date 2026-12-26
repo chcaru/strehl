@@ -1,0 +1,63 @@
+The blind read of the second beetle: the rule, written before any picture of this subject was looked at
+(only names of files, switches and records had been read).
+
+PICTURES. Harsh: unset, cure, cure3, guard, cure-guard, untied. Crossed: unset, cure, cure3. Whole masters, read only.
+"As shown" is the recipe of the bar that the chosen picture was held against (exposure +3, highlights -80, whites -40,
+shadows +20, contrast +20, vibrance +20, ground key seeded on each master), with no hand work after it; and the same
+picture 2 stops brighter. The crossed capture has the same recipe.
+
+SHOTS. Three windows a capture, laid by geometry and not by eye: size 1600, middle x 3230, middle y 2200, 4900 and 7600.
+With their border they cover x 1540 to 4920 and y 510 to 9290: the whole body. They are filled with the chosen switches
+and the chosen placement map, so the planes are the ones that the merges read. Outside them a place is judged by form,
+and is told apart.
+
+THE SHOT OF A PLACE: the one whose green shares most drawing (blur 0.8 less 2.5 px) with the next shot, in the 48 px
+round the place. A second shot is chosen by the ring 24 to 38 px off; it is shown too where it is over 3 planes away.
+
+THE ANIMAL: the outline mask that the finishing of the chosen picture used, 8 px inside it.
+
+PLACES. Cells of 40 px on the animal and inside the windows. Two scores for a pair of masters, on the noise-steadied
+light (2 root(DN + 4.4) / root 0.404), the largest of the three colours: LIGHT, the mean distance after a blur of 4 px;
+FINE, the root mean square of the distance after blur 0.8 less blur 2.5.
+ Largest: 10 a comparison, taken by turns from LIGHT and FINE, 300 px apart, so that they spread.
+ By lot: 10 a comparison, any cell of the animal in the windows with the same chance, 120 px from every other place of
+ that comparison. Lot number 20261226.
+ Flat dark: 4 for cure against unset in each capture, by lot from the cells where no shot holds drawing and the light of
+ unset lies between 5 and 60 DN.
+COMPARISONS. Harsh: each of the five arms against unset; cure against cure3; cure against cure-guard. Crossed: cure and
+ cure3 against unset; cure against cure3. A place where the two differ nowhere by over 3 of 255 in both displays is
+ counted "alike by numbers", is not shown, and is told apart.
+
+THE BLIND LOOK. 90 px at 3 times, in both displays: the shot, A, B, and the second shot if there is one. Sides by lot, all
+comparisons mixed, no word on a cell but its number. Answers are written and hashed before the key is opened.
+NEARER / FARTHER / ALIKE asks which side is more like the shot in form, light and colour, in that order. Grain that a
+single shot has and a merge averages away counts for neither side. A thing that no shot has counts against its side.
+A clear fault (hollow, torn or outlined glint, wedge, blob, veil, coloured patch, doubled line) is noted by name.
+
+HIDDEN CHECKS among them: 4 places twice with sides swapped; 4 of one picture twice; 4 with one side blurred by 2 px; 4
+with a false light planted on one side (round, 6 px sigma, 40 of 255). To pass: blurred and planted sides are called
+farther at 4 of 4 each (one slip in the eight is told and allowed), one picture twice is alike at 3 of 4 or more,
+repeats agree at 3 of 4 or more. If not, the look is dropped and said so.
+
+FLAT CONTROLS, FIRST. Grain at every flat dark cell: the spread of blur 0.8 less 2.5, arm over unset, the middle and the
+worst tenth. It is noise only as far as the cell is flat, so the same is asked of what a cell shares with the two sharpest
+shots. Must fail: unset with 10 % and 25 % more grain laid in. The line: middle 1.25 or less.
+Ground: outside the animal by 40 px or more, green under 16 DN: the mean change of each colour (line 0.1 DN), and px that
+move by over 2 of 255 as shown, at his exposure and 2 stops up. Must fail: 0.2 DN laid in.
+
+HUNT FOR FALSE THINGS, on the finished masters: the bench's drawing and price on each window; weak and torn glints on the
+whole pictures (glints.py and count.py of the review of qf-pitcard, with their must-fails); light over both shots; every
+worst place looked at, sides known, told apart from the blind look.
+
+WHAT DECIDES, for each capture apart.
+An arm is better than the chosen recipe if ALL hold:
+ 1. largest places: nearer less farther is 3 or more of 10;
+ 2. places by lot: farther at 1 or none, and not more often than nearer;
+ 3. grain and ground inside their lines;
+ 4. no clear false thing that unset has not, seen at his exposure at full size, at more than one place of all that were
+    looked at; one is told as a price, with its place.
+If more arms than one pass, the straight pair decides (2 or more apart), and else the arm with fewer switches.
+"NO ARM IS BETTER THAN THE CHOSEN RECIPE" is the verdict if none passes. A share of the picture that changes is told from
+the whole pictures as shown (px over 5 and over 20 of 255), and not from the places.
+THE THREE OPEN CONDITIONS. A switch holds on this fresh subject if its own pair (cure, guard, untied against unset) meets
+1, 2 and 4; "neither" if nothing by lot or largest is farther but 1 is missed; else it fails.
