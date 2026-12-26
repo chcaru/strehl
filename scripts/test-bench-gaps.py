@@ -581,6 +581,11 @@ class WhiteAndNumbers(unittest.TestCase):
         with mock.patch.object(sys.modules['bench.develop'].Picture, 'crop', crop), contextlib.redirect_stdout(io.StringIO()):
             s = bench.sheet(Path(self.S.folder).parent / 't.png', {'by code': bench.develop(tagged, like=self.S)}, [('Its back', (300, 450))])
         self.assertNotIn('layer-on', ' '.join(s.said))
+        sheet = importlib.import_module('bench.sheet')              # a folder called Strehl is in every picture's words
+        with mock.patch.object(sheet, '_names', lambda S: {'Strehl', 'plain', 'settings', 'brighter-ones'}):
+            for name, kept in (('brighter-one', True), ('brighter-ones', False)):
+                p = bench.develop(tagged, like=self.S, handles={'tag': name})
+                self.assertEqual('own code' in sheet._of(p, None)[2], kept)
 
     @unittest.skipUnless(PROGRAM, 'NOT RUN: BENCH_PROGRAM names no strehl')
     def test_the_white_of_strehls_own_curve(self):
@@ -634,10 +639,12 @@ class ManyQuestions(unittest.TestCase):
 
     def test_no_answer_is_glued_to_the_one_above(self):
         q = self.ask(['One?', 'Two?', 'Three?'])
-        for text in ('1: yes\n2 no', '1: yes\n2 - no', '1: yes\n2:5 mm', '1: yes\n1.5 hours at most', '1: yes 2: no', '1: yes, 2) no', '1: yes\nand 2: no'):
+        for text in ('1: yes\n2 no', '1: yes\n2 - no', '1: yes\n2:5 mm', '1: yes\n1.5 hours at most', '1: yes 2: no', '1: yes, 2) no', '1: yes\nand 2: no', '1: yes, 2:no', '1: yes\nq2 no'):
             with self.assertRaisesRegex(ValueError, 'Nothing was kept'):
                 q.read(text)
         self.assertEqual(q.open, [1, 2, 3])
+        q.read('1: yes\nq2: no')
+        self.assertEqual(q.answers, {1: 'yes', 2: 'no'})
         q.read('1: yes\n2:\nno\n3:')
         self.assertEqual((q.answers, q.open), ({1: 'yes', 2: 'no'}, [3]))
         q.read(f'Questions {q._mark}\n1: yes. as in 2: above')         # the page itself knows where an answer ends

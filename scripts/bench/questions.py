@@ -55,17 +55,17 @@ class Questions:
             if not line.strip() or re.match(r'\W*Questions [0-9a-f]{8}\b', line):
                 continue
             # "3:30 works" and "1.5 hours" begin with a figure and are no answers: after the sign comes no figure at once.
-            one, others = re.match(r'\W*(\d+)\s*[:.)](?!\d)\s*(.*)$', line), None
+            one, others = re.match(r'\W*[Qq]?(\d+)\s*[:.)](?!\d)\s*(.*)$', line), None
             if one:
                 last = str(int(one[1]))
-            elif re.match(r'\W*\d', line):
+            elif re.match(r'\W*[Qq]?\d', line):
                 raise ValueError(f'the line "{line.strip()[:60]}" begins with a figure and is not read as an answer. Write "2: yes" for an '
                                  'answer to question 2, or put a word before the figure. Nothing was kept')
             elif last is None:
                 raise ValueError(f'the line "{line.strip()[:60]}" names no question, as "2: yes" does. Nothing was kept')
             words = one[2] if one else line
             if not mark:                                # typed by hand: two answers may stand on one line
-                others = next((n for n in re.findall(r'(?<![\w.:])(\d+)\s*[:.)]\s+\S', words) if 1 <= int(n) <= len(self.asked)), None)
+                others = next((n for n in re.findall(r'(?<![\w.:])[Qq]?(\d+)\s*(?:[:)](?!\d)\s*|\.\s+)\S', words) if 1 <= int(n) <= len(self.asked)), None)
             if others:
                 raise ValueError(f'the line "{line.strip()[:60]}" seems to answer question {others} too: give each answer its own line. '
                                  'Nothing was kept')

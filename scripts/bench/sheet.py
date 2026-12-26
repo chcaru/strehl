@@ -88,7 +88,9 @@ def _of(what, w):
             raise ValueError
         S = getattr(side.picture, 'S', None)
         leaf.check_words(S, column=words)
-        if S is not None and any(part in words for part in _names(S)):          # as a number or a tag that a function was given
+        # A name may come in with a function: its own, or a tag that it was given. The bench's own words are no names.
+        given = ' '.join(' '.join(v) for v in re.findall(r"own code (.*?) (?:before|after) the curve|layer ('[^']*')", words))
+        if given and S is not None and any(re.search(rf'(?<![\w-]){re.escape(part)}(?![\w-])', given) for part in _names(S)):
             raise ValueError
     except ValueError:
         words = 'a finished picture, whose own words are kept off this sheet'
