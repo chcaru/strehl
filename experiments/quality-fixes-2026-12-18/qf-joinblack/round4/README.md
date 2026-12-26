@@ -220,7 +220,25 @@ The list is the review's (its round 5).
 
 ## Suites
 
-**The merged head** (main 9429f3160 merged in; release, `--locked`): @@SUITES@@
+**The merged head** (main 44cb57f46 merged in; release, `--locked`): strehl-cli library, two runs with
+a card ticket, **866 passed, 0 failed**, 39 ignored in both, no lost device; `pits-whole` 12 passed and
+the card's one passed (2 by-hand tests not run); `keep-window` 2 passed. On two made stacks, card and
+processor: unset and `long` have main's bytes (the program of 3b8b01912; 8 comparisons, light and
+picture), `on` has round 3's (4), and card = processor in every arm, `untied` too; `untied` differs from
+unset on both. Clippy: no warning in this lane's lines.
+
+One merge before, at main 9429f3160: strehl-core library 1,018 passed, 13 ignored; strehl-gpu library 20
+passed and its own test files 33 passed, all on the card. Nothing under those two crates changed between
+the two merges. Not run: the four timings and the tool that fills the card. The files of strehl-gpu had
+not been run in the rounds before.
+
+**A test for the rule on the card is new:** `one_exposure_folds_bit_identically` (`strehl-gpu`,
+`tests/fold.rs`, needs a card) folds a small made stack unset, with `on` and with `untied`, at twelve
+planes and at four: every total and the finished planes are the processor's, and each form gives another
+picture than the one before it.
+
+The strehl-cli library reads `experiments/m194e-joint-pupil`: in a sparse checkout without that folder
+five `m194f_independent` tests fail. They did here at first; with the folder they pass.
 
 **The program with `untied`** (release, `--locked`): strehl-core library 1,018 passed, 13 ignored;
 strehl-gpu 15 passed with the card's own tests; `pits-whole` 12 passed and the card's one passed (2
