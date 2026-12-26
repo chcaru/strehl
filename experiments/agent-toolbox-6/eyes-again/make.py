@@ -23,7 +23,7 @@ import facets as F
 
 cv2.setNumThreads(4)
 Image.MAX_IMAGE_PIXELS = None
-MARK = "photograph captured, dark spot computed"
+MARK = "photograph captured. dark spot, and lines between facets, computed"
 GUESS = "photograph captured, dark spot a guess"  # when the net does no better than luck
 
 

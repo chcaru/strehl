@@ -52,7 +52,7 @@ machine or under a quick finger; when it rests they fade to a fine grain, seen o
 moves, each picture keeps half of the last one, which hides most of them and leaves a short trail. The
 ribbons have the resolution of the layers, about 640 px across; the picture at rest has all of it. One
 very large glint can fill the middle of a stroke. On a tall phone the window's sides are cut. The page
-needs about 105 MB of graphics memory, half the size is taken where that fails, and it lowers samples
+needs about 120 MB of graphics memory, half the size is taken where that fails, and it lowers samples
 and then pixels when frames come late. Speed on a real phone is not measured.
 
 **What would make it better.** A whole animal instead of one window. A stroke that listens to the

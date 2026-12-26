@@ -8,10 +8,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 p{position:absolute;left:18px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
  font:400 12px/1 Consolas,ui-monospace,Menlo,monospace;letter-spacing:.24em}
-#mark{bottom:calc(16px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.18em;opacity:.34}
-#do{left:18px;bottom:calc(38px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;color:#a0a0a0;opacity:0;transition:opacity 1.2s;white-space:nowrap}
+#mark{left:18px;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));font-size:12px;line-height:16px;letter-spacing:.04em;white-space:normal;color:#a0a0a0;opacity:1}
+#do{left:18px;bottom:calc(40px + env(safe-area-inset-bottom));font-size:13px;letter-spacing:.06em;color:#e4e4e4;opacity:0;transition:opacity 1.2s;white-space:nowrap}
 #do.on{opacity:1}
-#no{left:18px;right:18px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:2;font-size:15px;line-height:1.5;letter-spacing:0;text-transform:none;white-space:normal;color:#ccc;opacity:1}
+#do,#mark{text-shadow:0 0 2px #000,0 0 4px #000,0 0 8px #000,0 0 14px #000}
+#no{left:18px;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2;font-size:15px;line-height:1.5;letter-spacing:0;text-transform:none;white-space:normal;color:#ccc;opacity:1}
 </style></head><body><canvas id="c"></canvas>
 <p id="mark">/*MARK*/</p>
 <p id="do">Stir with a finger. Then turn back.</p>
@@ -24,8 +25,11 @@ const fail=(()=>{const line=document.getElementById('do'),no=document.getElement
  const touch=()=>{if(bad||location.search)return;line.className='';clearTimeout(wait);wait=setTimeout(()=>{line.className='on'},12000)};
  for(const k of ['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(k,touch,{capture:true,passive:true});
  const fail=why=>{console.error(why);if(bad)return;bad=1;line.className='';no.hidden=false;
-  no.textContent=/WebGL/.test(why)?'This page needs WebGL 2, and this browser does not have it. Open the file in a newer Safari, Chrome or Firefox.':'This page could not start here. Close other pages and open it again, or try another browser.'};
+  no.textContent=/lost/.test(why)?'The graphics memory of this device ran out. This page needs about 60 MB of it. Close other pages and open it again.':/WebGL/.test(why)?'This page needs WebGL 2, and this browser does not have it. Open the file in a newer Safari, Chrome or Firefox.':'This page could not start here. It needs about 60 MB of graphics memory. Close other pages and open it again, or try another browser.'};
  addEventListener('error',e=>fail(String(e.message)));addEventListener('unhandledrejection',e=>fail(String(e.reason)));
+ // When the card drops the page it is loaded again once, never more: a telephone short of memory would go round for ever.
+ document.getElementById('c').addEventListener('webglcontextlost',()=>{let n=1;try{n=+sessionStorage.getItem('again')||0;sessionStorage.setItem('again',n+1)}catch(_){n=1}
+  if(n){document.getElementById('c').style.display='none';fail('the graphics context was lost')}else setTimeout(()=>location.reload(),300)});
  return fail})();
 </script>
 <script>
@@ -193,7 +197,7 @@ function look(v,z,x0,y0,x1,y1){const w=cv.clientWidth,h=cv.clientHeight,r=w/h,on
 for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{F.delete(e.pointerId);if(pinch){if(!F.size)pinch=null}else up()});
 cv.addEventListener('wheel',e=>{e.preventDefault();fitView();auto=null;look([...view],view[2]*exp(e.deltaY*.0015),e.clientX,e.clientY,e.clientX,e.clientY)},{passive:false});
 for(const n of ['contextmenu','gesturestart','touchmove','dblclick'])addEventListener(n,e=>e.preventDefault(),{passive:false});
-addEventListener('resize',()=>dirty=1);cv.addEventListener('webglcontextlost',()=>setTimeout(()=>location.reload(),300));
+addEventListener('resize',()=>dirty=1);
 
 const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pic);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);

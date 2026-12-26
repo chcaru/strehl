@@ -21,7 +21,7 @@ from walker import *
 
 cv2.setNumThreads(4)
 Image.MAX_IMAGE_PIXELS = None
-MARK = "sparks captured, walk computed"
+MARK = "colours captured. walk, and place and light of each spark, computed"
 GRAINS, GRAIN, SIDE, ROW = (
     165,
     0.00046,

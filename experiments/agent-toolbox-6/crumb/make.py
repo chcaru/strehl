@@ -75,6 +75,8 @@ def animal(master, outline, turn):
         cut = cv2.GaussianBlur(cv2.dilate(m.astype(np.float32), np.ones((5, 5))), (0, 0), 1.5)
     if not 0.01 < m.mean() < 0.92:
         lacks("one animal with black all round it")
+    if np.concatenate([m[0], m[-1], m[:, 0], m[:, -1]]).any():
+        print("The frame cuts this animal: the picture in the air will end there in a straight edge.")
     f = h / m.shape[0]
     ys, xs = np.where(m)
     g = int(0.006 * h)

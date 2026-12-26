@@ -7,11 +7,12 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;touch-actio
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 p{position:fixed;left:24px;margin:0;pointer-events:none;color:#fff;text-transform:uppercase;
  font:400 12px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;transition:opacity 1.2s}
-#mark{bottom:calc(24px + env(safe-area-inset-bottom));font-size:8.5px;letter-spacing:.16em;opacity:.43}
+#mark{left:24px;right:24px;bottom:calc(14px + env(safe-area-inset-bottom));font-size:12px;line-height:16px;letter-spacing:.04em;white-space:normal;color:#a0a0a0;opacity:1}
 img{position:fixed;inset:0;width:100%;height:100%;object-fit:contain}
-#do{left:24px;bottom:calc(46px + env(safe-area-inset-bottom));font-size:12px;letter-spacing:.12em;color:#a0a0a0;opacity:0;transition:opacity 1.2s;white-space:nowrap}
+#do{left:24px;bottom:calc(40px + env(safe-area-inset-bottom));font-size:13px;letter-spacing:.06em;color:#e4e4e4;opacity:0;transition:opacity 1.2s;white-space:nowrap}
 #do.on{opacity:1}
-#no{left:24px;right:24px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:2;font-size:15px;line-height:1.5;letter-spacing:0;text-transform:none;white-space:normal;color:#ccc;opacity:1}
+#do,#mark{text-shadow:0 0 2px #000,0 0 4px #000,0 0 8px #000,0 0 14px #000}
+#no{left:24px;right:24px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2;font-size:15px;line-height:1.5;letter-spacing:0;text-transform:none;white-space:normal;color:#ccc;opacity:1}
 </style></head><body><canvas id="c"></canvas>
 <p id="mark">/*MARK*/</p>
 <p id="do">Hold anywhere. Tap to break it.</p>
@@ -24,8 +25,11 @@ const fail=(()=>{const line=document.getElementById('do'),no=document.getElement
  const touch=()=>{if(bad||location.search)return;line.className='';clearTimeout(wait);wait=setTimeout(()=>{line.className='on'},12000)};
  for(const k of ['pointerdown','pointermove','pointerup','pointercancel','wheel'])addEventListener(k,touch,{capture:true,passive:true});
  const fail=why=>{console.error(why);if(bad)return;bad=1;line.className='';no.hidden=false;
-  no.textContent=/WebGL/.test(why)?'This page needs WebGL 2, and this browser does not have it. Open the file in a newer Safari, Chrome or Firefox.':'This page could not start here. Close other pages and open it again, or try another browser.'};
+  no.textContent=/lost/.test(why)?'The graphics memory of this device ran out. This page needs about 150 MB of it. Close other pages and open it again.':/WebGL/.test(why)?'This page needs WebGL 2, and this browser does not have it. Open the file in a newer Safari, Chrome or Firefox.':'This page could not start here. It needs about 150 MB of graphics memory. Close other pages and open it again, or try another browser.'};
  addEventListener('error',e=>fail(String(e.message)));addEventListener('unhandledrejection',e=>fail(String(e.reason)));
+ // When the card drops the page it is loaded again once, never more: a telephone short of memory would go round for ever.
+ document.getElementById('c').addEventListener('webglcontextlost',()=>{let n=1;try{n=+sessionStorage.getItem('again')||0;sessionStorage.setItem('again',n+1)}catch(_){n=1}
+  if(n){document.getElementById('c').style.display='none';fail('the graphics context was lost')}else setTimeout(()=>location.reload(),300)});
  return fail})();
 </script>
 <script>
@@ -153,13 +157,13 @@ function size(){DP=Math.min(cap,devicePixelRatio||1);W=cv.width=Math.round(inner
  hx=W/S/2-10*DP/S;hy=H/S/2-10*DP/S;mend0();if(again&&photo)record()}
 function record(){for(const k in T)if(T[k].f)drop(T[k]);T={};const n=[NX/2,NY/2],lod=Math.max(0,Math.log2(K.w/rect[2])),F=FMT();
  let a=target(NX,NY,2,F),b=target(NX,NY,2,F);pass(a,'dust',{pic:photo,rect,lod});[a,b]=fft(a,b,-1);T.F=a;drop(b);
- a=target(NX,NY,1,F);b=target(NX,NY,1,F);T.big=target(NX,NY,1,F);pass(a,'light',{pic:photo,rect,lod});[a,b]=fft(a,b,-1);
- T.S=a;T.p=b;T.q=target(NX,NY,1,F);T.a=target(...n,2,F);T.b=target(...n,2,F);T.c=target(...n,1,F);T.d=target(...n,1,F);T.m=target(...n,1,F);
+ a=target(NX,NY,1,F);b=target(NX,NY,1,F);pass(a,'light',{pic:photo,rect,lod});[a,b]=fft(a,b,-1);
+ T.S=a;drop(b);T.a=target(...n,2,F);T.b=target(...n,2,F);T.c=target(...n,1,F);T.d=target(...n,1,F);T.m=target(...n,1,F);
  T.set=target(...n,1,F);T.l0=target(...n,1,F);T.l1=target(...n,1,F);T.r=0;ready=1}
 const half=()=>[NX/2,NY/2];
 function look(w,al){pass(T.a,'window',{a:T.F.t[0],b:T.F.t[1],N:NN,n:half(),...w});const[a]=fft(T.a,T.b,1);
  pass(T.l1,'look',{a:a.t[0],b:a.t[1],old:T.l0.t[0],k:1/w.area,al});[T.l0,T.l1]=[T.l1,T.l0]}
-function settle(r){if(Math.abs(r/T.r-1)<.004)return;T.r=r;const big=r>.122;
+function settle(r){if(Math.abs(r/T.r-1)<.004)return;T.r=r;const big=r>.122;if(big&&!T.p)for(const k of ['p','q','big'])T[k]=target(NX,NY,1,FMT());   // 50 MB, only while the light is wide
  const[p,q,n]=big?[T.p,T.q,NN]:[T.c,T.d,half()];pass(p,'settle',{a:T.S.t[0],m:T.F.t[1],own:0,r,ne:0,N:NN,n});
  const[a]=fft(p,q,1);T.now=big?T.big:T.set;pass(T.now,'keep',{a:a.t[0]})}
 // ---- the pieces
@@ -193,6 +197,7 @@ const swing=()=>{const q=rnd()-.5;return Math.sign(q)*(.04+.2*Math.abs(q))};
 function smash(at){at=[clamp(at[0],-hx*.9,hx*.9),clamp(at[1],-hy*.9,hy*.9)];
  const g=crack(plate(),at,PIECES).map(p=>{const s=piece(p,at),o=[s.mid[0]-at[0],s.mid[1]-at[1]];
   s.D=[o[0]*.03+s.mid[0]*.07,o[1]*.045+s.mid[1]*.075];s.A=swing();s.due=.22+s.far*.9;return s});
+ for(const k of ['p','q','big'])if(T[k]){drop(T[k]);delete T[k]}delete T.now;T.r=0;                 // the pieces need their room
  g.sort((a,b)=>a.far-b.far);B={g,t:0,hit:0,back:-1,foc:null,f:0,b:0}}
 // a piece of a piece is a whole animal too, until it is a crumb
 function again(s,x,y){if(s.area<.0016||B.g.length>MOST-3||B.back>=0)return;const c=Math.cos(s.a),n=Math.sin(s.a),z=1-ZOOM*B.b;
@@ -210,7 +215,7 @@ function bake(s){const n=half(),v={N:NN,n,r:1,ne:s.e.length,e:s.e.flat()},px=s.a
  const m=s.fine?n.map(v=>v/2):n,k=pool.findIndex(o=>o.w==m[0]&&o.h==m[1]);s.o=k<0?target(...m,1,FMT()):pool.splice(k,1)[0];
  pass(s.o,'piece',{a:T.set.t[0],b:T.l1.t[0],k:n[0]/m[0]})}
 let pool=[];
-function mend0(){if(B)B.g.forEach(s=>s.o&&pool.push(s.o));B=null}
+function mend0(){if(B)B.g.forEach(s=>s.o&&pool.push(s.o));pool.forEach(drop);pool=[];B=null}
 const mend=()=>{if(B&&B.back<0)B.back=B.t};
 // ---- light, hand, and the play it gives by itself
 const L={x:-.1,y:.3,r:CRUMB,on:0,still:0,w:1};let clock=0,idle=9,auto=0,hand=null,frame=0,touched=0,slow=0;
