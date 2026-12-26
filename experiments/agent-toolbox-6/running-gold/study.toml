@@ -1,0 +1,30 @@
+answers = "The beetle stands still and the skin of its wing cases pours down its back for ever, every grain sharp."
+also = ["flow", "pour", "loop film", "lava", "treadmill", "moving skin"]
+kind = "study"
+shows = "The gold comes out from under the shield, runs down the back in one sheet and goes over the edge. The shine stays."
+leaves_as = "a film that closes, 1080 x 1350, 24 s, under 6 MB"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+unsure = "The three places were set by hand on each animal, no number was. No person has yet judged the motion."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the green scarab"
+
+[needs]
+files = ["master", "places"]
+helps = ["outline"]
+places = ["left_shoulder", "shield_tip", "right_shoulder"]
+
+[cost]
+memory = "1.6 GB"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
+
+[[ran]]
+subject = "the black jewel beetle"
+result = "carried"

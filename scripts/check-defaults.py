@@ -6538,6 +6538,32 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="The literal is a prefix match, found by the scan's pattern.",
     ),
+    "STREHL_EDIT_HISTORY": Declared(
+        kind="control",
+        default="off (no edit history is read or written; Develop is as it was before the history)",
+        verified="code",
+        evidence=(
+            "strehl-ui edit-history.rs switched_on(): `std::env::var(SETTING).is_ok_and(|v| "
+            "v.trim().eq_ignore_ascii_case(\"on\"))`, so unset and every other value are off. strehl-edit "
+            "history-door.rs history_answer(): the call `layer` is refused unless the value is exactly `on`; "
+            "the other calls of strehl-history do not read it."
+        ),
+        note=(
+            "The history of a photograph's edits, for the desktop and the bench. Read once, at the desktop's "
+            "start. Off until its smoothness is measured on a quiet PC (rule 51). It changes no pixel by "
+            "itself: a layer, which does, is a step that somebody lays."
+        ),
+    ),
+    "STREHL_NEW_IDEA": Declared(
+        kind="control",
+        default="not a switch (a test's made-up name)",
+        verified="code",
+        evidence=(
+            "Only in strehl-cli switches-tests.rs the_scan_sees_a_new_read_and_leaves_comments_alone(), as text "
+            "that the test hands to its own scan. No environment read."
+        ),
+        note="This scan reads test files too and has no way to leave out a name that only they have.",
+    ),
 }
 
 # Matches a STREHL_* literal anywhere in the crates. Deliberately broad: the

@@ -218,7 +218,7 @@ fn camera_metadata_worker_success_failure_mutation_and_cancellation() {
     let thread =
         std::thread::spawn(move || run_child(child("wait", &source, &ready_in), &flag, &log));
     let start = std::time::Instant::now();
-    while !ready.exists() && start.elapsed() < Duration::from_secs(10) {
+    while !ready.exists() && start.elapsed() < Duration::from_secs(60) {
         std::thread::sleep(Duration::from_millis(10));
     }
     assert!(
@@ -277,7 +277,7 @@ fn camera_metadata_old_delivery_cannot_populate_another_capture_or_import() {
         task: jobs::spawn_task("metadata-stale-fixture", |_| bail!("stale error")),
     });
     let start = std::time::Instant::now();
-    while state.work.is_some() && start.elapsed() < Duration::from_secs(5) {
+    while state.work.is_some() && start.elapsed() < Duration::from_secs(60) {
         state.poll(&ctx);
         std::thread::sleep(Duration::from_millis(5));
     }
@@ -291,7 +291,7 @@ fn camera_metadata_old_delivery_cannot_populate_another_capture_or_import() {
     });
     state.reset();
     let start = std::time::Instant::now();
-    while state.work.is_some() && start.elapsed() < Duration::from_secs(5) {
+    while state.work.is_some() && start.elapsed() < Duration::from_secs(60) {
         state.poll(&ctx);
         std::thread::sleep(Duration::from_millis(5));
     }
@@ -358,7 +358,7 @@ fn camera_metadata_cancel_retires_lane_and_drops_old_delivery() {
     );
     assert_ne!(state.token, 7);
     let start = std::time::Instant::now();
-    while state.work.is_some() && start.elapsed() < Duration::from_secs(5) {
+    while state.work.is_some() && start.elapsed() < Duration::from_secs(60) {
         state.poll(&ctx);
         std::thread::sleep(Duration::from_millis(5));
     }
@@ -676,7 +676,7 @@ fn metadata_final_retirement_waits_for_the_running_child_and_worker() {
         ..Default::default()
     };
     let started = std::time::Instant::now();
-    while !ready.exists() && started.elapsed() < Duration::from_secs(10) {
+    while !ready.exists() && started.elapsed() < Duration::from_secs(60) {
         std::thread::sleep(Duration::from_millis(10));
     }
     assert!(

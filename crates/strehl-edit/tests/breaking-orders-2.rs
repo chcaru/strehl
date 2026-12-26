@@ -708,7 +708,7 @@ fn again_10_no_content_makes_it_fall() {
     h.limit(&person(), "toned", None, &Say::default()).unwrap();
     let cells: Place = serde_json::from_value(json!({"cells":[[3, 1, 9], [4, 1, 9]]})).unwrap();
     let other = Other {
-        kind: "layer".into(),
+        kind: "rule".into(),
         reaches: Some(cells),
         ..Other::default()
     };

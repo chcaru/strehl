@@ -109,7 +109,7 @@ fn a_failed_read_back_is_still_an_error() {
     let device = gpu.device.clone();
     lost::wait(&device, None, "support test").unwrap();
     let pending = &gpu.support.as_ref().unwrap().pending;
-    group_check::settled(&device, &pending[0].state);
+    group_check::settled(&device, &pending[0].state, pending[0].asked);
     pending[0]
         .state
         .store(group_check::FAILED, std::sync::atomic::Ordering::Release);
@@ -119,4 +119,44 @@ fn a_failed_read_back_is_still_an_error() {
         Err("GPU admission maps: read-back failed".into())
     );
     assert!(start.elapsed() < Duration::from_secs(1));
+}
+
+/// Maps whose callback never ran because wgpu stopped a poll are a lost device, at the
+/// end and, once enough folds are behind them, before it: the rest does not pile up.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn maps_that_went_with_a_stopped_poll_are_a_lost_device() {
+    let _alone = Alone::new();
+    for wait in [true, false] {
+        let mut gpu = folded();
+        lost::wait(&gpu.device.clone(), None, "support test").unwrap();
+        let support = gpu.support.as_mut().unwrap();
+        let index = support.pending[0].index.clone();
+        for tag in support.pending.len()..=SUPPORT_RING {
+            // Folds behind it, whose maps are there.
+            let buffer = gpu.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("support-test"),
+                size: support.pending[0].buffer.size(),
+                usage: wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: true,
+            });
+            support.pending.push_back(PendingSupport {
+                tag,
+                buffer,
+                index: index.clone(),
+                state: std::sync::Arc::new(group_check::MAPPED.into()),
+                asked: 0,
+            });
+        }
+        support.pending[0]
+            .state
+            .store(group_check::PENDING, std::sync::atomic::Ordering::Release);
+        lost::note_emptied();
+        let said = gpu.collect_support(wait);
+        let lost = lost::device_lost();
+        reset_after_loss();
+        let said = said.expect_err("the first never came");
+        assert!(said.starts_with(lost::LOST_PREFIX), "wait {wait}: {said}");
+        assert!(lost.is_some(), "wait {wait}: {said}");
+    }
 }

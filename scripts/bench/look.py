@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 import tifffile
 
+from . import closed
 from . import photograph as ph
 from .develop import Exported, Finished, Picture, _coded, _count, _strehl, develop, named, preset_words, presets
 from .field import Field, cut, lighter, subject
@@ -19,6 +20,7 @@ from .place import STEP, Code, small
 PAGE = 1500                                         # a larger sheet is shrunk by most who open it, and then it lies
 BAR, GAP, FOOT = 26, 6, 34
 BLOCK, LIT, BLACK = 16, 32, 2                       # black where there is light: blocks of 16 px, codes of 255
+NEAR_BLACK = 4                                      # of 255: a person sees no form there on most screens
 DARK, PLACE = 8, 64                                 # dim light gone black: pixels, counted in places of 64 px
 TRUE = 'the full-size sRGB TIFF, no output sharpening'      # the one file that the word *true* speaks of
 SENSOR = 15871.0                                    # counts above black at the sensor's white, 14 bits
@@ -38,8 +40,8 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         compare, beside, side by side, next to each other, difference, what changed, what moved, nothing else changed,
         shadows, too dark to see, hunt, check, inspect finished picture, missed faults, own code, try a function
     Arguments:
-        what (a photograph, a picture, a kept name, a file, an array, a function, or a list of them): a photograph is
-            its plain picture. A function gets p and gives light back in the shape of p.light: linear, [y, x, red
+        what (a photograph, a picture, a kept name, a file, an array, a page of compose, a function, or a list of them): a
+            photograph is its plain picture. A page is shown whole, and takes no other argument. A function gets p and gives light back in the shape of p.light: linear, [y, x, red
             green blue], 1.0 the sensor's white. from bench.place import Place; help(Place) lists all that p has.
         at (x, y in pixels, or a list): a place in the upright master, or 'whole', which it is without at=. 'grid'
             judges some 700 places spread evenly over the subject and shows three. 'all' is the hunt: the finished
@@ -82,6 +84,8 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         file say what they are instead. stops= lightens the sheet only. .files, .arrays[place][side], the pixels,
         .said, .kinds, the worst of each side's places. The hunt gives .files, .enlarge(places), which draws some
         of them larger, and .score([(x, y, 'what it is'), ...]).
+        Of a whole it says how bright the animal came out: its middle, and its brightest tenth. Where nothing tells the
+        animal from the ground it says nothing of that.
         It also says how much of the animal's light went black: pixels at 8 of 255 or more with the ground as shot,
         now at 2 or less, as a share of the animal's lit pixels. It speaks from a quarter of a place of 64 px on,
         or a whole block of 16; silence does not mean that nothing went. The animal's outline is reckoned.
@@ -90,7 +94,9 @@ def look(what, at=None, *, beside=None, zoom=1, size=None, stops=0, as_=None, ov
         field(S, 'subject', points) draws it by hand.
     Costs: one or two places not seen before are a short run of Strehl each. The whole, or three places and more, is
         one full develop for each side, then kept: 0.4 GB for 60 million pixels. What the ground key took needs as
-        much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set a large picture waits its turn.
+        much again. A preset is one more develop, then kept. Where BENCH_LOCKS is set, a whole, a preset, beside=
+        and three places or more of a large photograph wait their turn by themselves. One or two places and the
+        quick side of quick=True do not, though they run on the card too: see the page `queue`.
     Cannot: show HDR or an AVIF. For the shots behind a place take window. preset= shows places and the whole, no
         grid and no hunt. A clean hunt proves no clean picture.
     Not yet:
@@ -275,7 +281,7 @@ class Shown(Side):
         else:
             out = _averaged(a, k)
             file.parent.mkdir(parents=True, exist_ok=True)
-            np.save(file, out)
+            closed.keep(file, lambda f: np.save(f, out))
         x, y = self.picture.frame.rect[:2] if getattr(self.picture, 'at_home', False) else (0, 0)
         return out, (x, y, out.shape[1] * k, out.shape[0] * k), k
 
@@ -331,7 +337,8 @@ class Quick(Shown):
     """Your code on a small copy: for a first idea."""
 
     def kind(self, step=1):
-        return 'quick: from a small copy, not the export'
+        return 'quick: from a small copy, not the export' + (
+            ', and without the layers' if self.picture.settings.get('layers') else '')
 
     def whole(self, edge):
         p, S = self.picture, self.S
@@ -347,6 +354,7 @@ class Quick(Shown):
             lying = np.ascontiguousarray(np.rot90(out, -S.turn))
             tifffile.imwrite(master, lying, photometric='rgb', description=S.description, metadata=None, rowsperstrip=64)
             settings, limit = p.recipe(), p._known()['limit']
+            settings = {k: v for k, v in settings.items() if k != 'layers'} | {'version': 1}    # they are not of this size
             _strehl(S, master, done, settings, {'min': [0, 0], 'max': [1, 1], 'angle_deg': 0.0, 'turns': -S.turn % 4},
                     limit=limit or None)
             a = tifffile.imread(done)
@@ -427,6 +435,8 @@ class Array(Side):
 def _side(what, opts, quick):
     if isinstance(what, ph.Stack):
         return Shown(develop(what))
+    if getattr(what, '_called', '') == 'composition':
+        return Array(what.picture(100), what.S, name=what.name, words='a page, at 100 dots an inch')
     if isinstance(what, (Picture, Finished)):
         return Quick(what) if quick and isinstance(what, Picture) and what.code else Shown(what)
     if isinstance(what, (str, pathlib.Path)):
@@ -758,7 +768,25 @@ def _dark(values, s, rect):
 
 
 def _dark_whole(s):
-    return gone_black(s.picture) if s.picture is not None and not isinstance(s, Quick) else []
+    return [*how_bright(s.picture), *gone_black(s.picture)] if s.picture is not None and not isinstance(s, Quick) else []
+
+
+def how_bright(p):
+    """How bright the animal came out in a whole picture, in one line: its middle, and where its brightest tenth begins.
+    Read at every eighth pixel, by the brightest of the three colours, as `gone_black` does."""
+    v = np.asarray(p.whole()[::8, ::8]).max(2)
+    corner = p.frame.rect[:2] if getattr(p, 'at_home', False) else (0, 0)
+    if isinstance(p, Finished) and not p.at_home:           # turned or made smaller: the outline does not lie on it
+        return []
+    animal, _, doubt = outline(p.S)
+    if doubt:                                               # the ground would be counted as the animal
+        return []
+    on = v[cut_to(animal, corner, 8, v.shape) > .5]
+    if on.size < 100:
+        return []
+    half, top = (int(np.percentile(on, q) / 257 + .5) for q in (50, 90))
+    return [f'how bright the animal is: half of it at {half} of 255 or darker, the brightest tenth at {top} or lighter'
+            + ('. HALF OF IT IS AS GOOD AS BLACK: look before you show it' if half <= NEAR_BLACK else '')]
 
 
 def gone_black(p):
@@ -780,7 +808,7 @@ def gone_black(p):
                 return []
         maps = [blocks(shown), blocks(light), dim(shown, light, drawn[0], corner, drawn[1])]
         file.parent.mkdir(exist_ok=True)
-        np.savez_compressed(file, shown=maps[0], light=maps[1], dim=maps[2])
+        closed.keep(file, lambda f: np.savez_compressed(f, shown=maps[0], light=maps[1], dim=maps[2]))
     return _dark_words(*maps, corner, p, drawn)
 
 

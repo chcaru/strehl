@@ -13,8 +13,10 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
 
     When: The shots cannot settle it. Is the white fluff its own, or dirt? Can the claw be shot again?
     Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE with the request; delete the folder, and the
-        request is gone. out= writes one page more, never over a file. Nothing is sent to anybody. It never asks for
-        permission: it is the question. It moves no camera, lamp, plug or stage: a hand does that, or nobody.
+        request is gone. The file last.json beside it is written anew: it holds the number of the last question, and
+        while it stands no number is given out twice. out= writes one page more, never over a file nor into
+        a capture. Nothing is sent to anybody. It never asks for permission: it is the question. It moves no camera, lamp, plug or stage: a hand does
+        that, or nobody.
     Group: The stage
     Asked as: shoot again, reshoot, retake, new shot, another light, crossed pass, white card, brush, request, question, question
         of fact, take off the pin, unpin, put away, still missing, mend on the stage, is it dirt
@@ -44,7 +46,7 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
         to: to='rig' is not built. Ask your person, who works the rig.
     Near: asks, offer, peek
     """
-    from .develop import Finished, Picture
+    from .develop import Finished, Picture, as_it_is
     if not str(what).strip():
         raise ValueError('ask needs a sentence: what do you want to know, or to have done?')
     said = {k: str(v) for k, v in dict(buys=buys, costs=costs, settles_it=test, otherwise=instead).items() if str(v).strip()}
@@ -59,16 +61,16 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
         raise ValueError(f'{len(sides)} pictures beside one request: at most {len(LETTERS)}')
     frame = S.frame or ph.Frame(S)
     for p in sides:
-        if isinstance(p, Finished) and (p.wide, p.high) != tuple(frame.size):
+        if as_it_is(p) and (p.wide, p.high) != tuple(frame.size):
             raise ValueError(f'{p.name} is {p.wide} x {p.high} and the frame here is {frame.size[0]} x {frame.size[1]}')
         if out is not None:
             leaf.check_words(S, **{f'the name of the picture {p.name!r}': leaf.label(p) or ''})
     places = _places(frame, at)
-    folder, notes = _new(S), []
+    folder, notes, page = _new(S), [], False
     try:
         for letter, p in zip(LETTERS, sides):
             file = folder / f'{letter}.jpg'
-            _packed(p, file, None) if isinstance(p, Finished) else p.write(file, quality=95)
+            _packed(p, file, None) if as_it_is(p) else p.write(file, quality=95)
             notes.append({'letter': letter, 'name': p.name, 'file': file.name, 'key': p.key, 'made_by': p.said})
         note = _note(S, folder, 'ask', what) | {
             'said': said | ({'at': ', '.join(f'({q[0]:g}, {q[1]:g})' for q in _list(at))} if at is not None else {}),
@@ -77,10 +79,13 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
             words = ' '.join([str(what).strip(), *(f'{head} {said[k]}' for k, head in (
                 ('settles_it', ''), ('buys', 'It gives:'), ('costs', 'It takes:'), ('otherwise', 'Without an answer:')) if k in said)])
             _leaf(S, note | {'question': ' '.join(words.split())}, [(q, leaf.label(p), p) for q, p in zip(LETTERS, sides)], places, mb, out)
+            page = True
             note['page'] = str(out)
         ph.write(folder / 'choice.json', note)
     except BaseException:
         shutil.rmtree(folder, ignore_errors=True)
+        if page:
+            out.unlink(missing_ok=True)
         raise
     row = Row(folder, S)
     print(row)

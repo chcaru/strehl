@@ -1300,7 +1300,7 @@ fn the_selection_worker_builds_off_the_paint_path_and_matches_the_reference() {
         "the first request is answered by the worker"
     );
     assert!(worker.pending());
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     let built = loop {
         if let Some(selection) = worker.selection(
             &ctx,

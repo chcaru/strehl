@@ -2220,7 +2220,8 @@ pub fn assemble_group_rows(
 const STRIP_BANDS: usize = BLOCK / TILE;
 
 /// Groups assembled at once in the process: each holds a copy of its
-/// members' samples, and one alone already uses every core.
+/// members' samples, and one alone already uses every core. Threads of a
+/// shared pool go over the number rather than wait ([`AssemblySlot::take`]).
 const ASSEMBLY_SLOTS: usize = 2;
 
 /// One of [`ASSEMBLY_SLOTS`], held for an assembly.
@@ -2232,10 +2233,17 @@ fn slots() -> &'static (Mutex<usize>, std::sync::Condvar) {
 }
 
 impl AssemblySlot {
+    /// Waits for a free slot only where a thread may wait
+    /// ([`crate::highlight_fusion::thread_may_wait`]). An assembly holds its
+    /// slot over parallel loops, and a pool's thread that waits in one of
+    /// them may begin another group: waiting here for the slot under its own
+    /// stack, it would never wake. It goes on at once instead and is counted,
+    /// over the number if need be.
     fn take() -> Self {
+        let may_wait = crate::highlight_fusion::thread_may_wait();
         let (m, cv) = slots();
         let mut n = m.lock().unwrap();
-        while *n >= ASSEMBLY_SLOTS {
+        while may_wait && *n >= ASSEMBLY_SLOTS {
             n = cv.wait(n).unwrap();
         }
         *n += 1;
@@ -2248,6 +2256,88 @@ impl Drop for AssemblySlot {
         let (m, cv) = slots();
         *m.lock().unwrap() -= 1;
         cv.notify_one();
+    }
+}
+
+/// What both kinds of slot must do; `pixel-shift-exact.rs` runs it on its own.
+#[cfg(test)]
+pub(crate) mod slot_tests {
+    use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
+    use std::sync::mpsc::{Receiver, channel};
+    use std::time::{Duration, Instant};
+
+    const LONG: Duration = Duration::from_secs(10);
+
+    fn aside(f: impl FnOnce() + Send + 'static) -> Receiver<()> {
+        let (tx, rx) = channel();
+        std::thread::spawn(move || {
+            f();
+            let _ = tx.send(());
+        });
+        rx
+    }
+
+    fn pool(threads: usize) -> rayon::ThreadPool {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads);
+        pool.build().expect("a pool")
+    }
+
+    fn until(flag: &AtomicBool) {
+        let begun = Instant::now();
+        while !flag.load(SeqCst) && begun.elapsed() < LONG / 2 {
+            std::thread::yield_now();
+        }
+    }
+
+    /// The standstill itself: a group holds the last slot and waits, in a
+    /// loop of its own, for a piece that another thread runs. Meanwhile its
+    /// thread begins a second group, which that piece put into the pool.
+    fn begin_one_group_inside_another<S>(take: fn() -> S) {
+        let (stolen, begun) = (AtomicBool::new(false), AtomicBool::new(false));
+        pool(2).scope(|s| {
+            let _first = take();
+            rayon::join(
+                || until(&stolen),
+                || {
+                    stolen.store(true, SeqCst);
+                    s.spawn(|_| {
+                        begun.store(true, SeqCst);
+                        let _second = take();
+                    });
+                    until(&begun);
+                },
+            );
+        });
+    }
+
+    /// With every slot taken a plain thread and a decoder's own pool of one
+    /// wait; a shared pool's thread goes on; and no group waits for itself.
+    /// Every slot is given back before a failure is told, so that no other
+    /// test waits for one.
+    pub(crate) fn hold<S: 'static>(take: fn() -> S, slots: usize) {
+        let mut held: Vec<S> = (0..slots).map(|_| take()).collect();
+        let pooled = aside(move || pool(1).install(|| drop(take())));
+        let went_on = pooled.recv_timeout(LONG).is_ok();
+        let plain = aside(move || drop(take()));
+        let private = aside(move || {
+            pool(1).install(|| crate::highlight_fusion::as_private_pool(|| drop(take())))
+        });
+        let short = Duration::from_millis(300);
+        let waited = plain.recv_timeout(short).is_err() && private.recv_timeout(short).is_err();
+        held.pop();
+        let woke = plain.recv_timeout(LONG).is_ok() && private.recv_timeout(LONG).is_ok();
+        let nested = aside(move || begin_one_group_inside_another(take));
+        let ended = nested.recv_timeout(LONG).is_ok();
+        drop(held);
+        assert!(went_on, "a thread of a shared pool waited for a slot");
+        assert!(waited, "the number of groups at once no longer holds");
+        assert!(woke, "a slot was given back and nobody woke");
+        assert!(ended, "a group waits for a slot that its own stack holds");
+    }
+
+    #[test]
+    fn a_pools_thread_never_waits_for_an_assembly_slot() {
+        hold(super::AssemblySlot::take, super::ASSEMBLY_SLOTS);
     }
 }
 

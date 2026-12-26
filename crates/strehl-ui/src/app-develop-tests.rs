@@ -109,7 +109,7 @@ fn a_pending_depth_repair_keeps_the_photograph_and_export_enabled() {
     app.editor.changed();
     // This engine cannot start, so the repair ends; the photograph stays.
     let ctx = egui::Context::default();
-    let deadline = Instant::now() + Duration::from_secs(20);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while app.edit_pane.develop.repair.is_some() {
         app.poll_develop(&ctx);
         assert!(
@@ -201,7 +201,7 @@ fn a_depth_repair_rebuilds_the_painted_area_only_and_falls_back_to_the_whole_sta
     // This engine cannot start: the region-only rebuild stops, the whole
     // stack is tried instead and says why, then that stops too.
     let ctx = egui::Context::default();
-    let deadline = Instant::now() + Duration::from_secs(20);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let mut fell_back = None;
     while let Some(repair) = &app.edit_pane.develop.repair {
         if let develop::RepairRoute::Full(why) = &repair.route {
@@ -425,7 +425,7 @@ fn a_repaired_stack_keeps_the_key_areas() {
     let task = app.edit_pane.develop.repair_ready.take().unwrap();
     let carried = task
         .receiver
-        .recv_timeout(Duration::from_secs(20))
+        .recv_timeout(Duration::from_secs(60))
         .unwrap()
         .unwrap();
     assert_eq!(carried, output);

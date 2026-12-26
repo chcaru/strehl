@@ -427,10 +427,13 @@ fn slot_state() -> &'static (std::sync::Mutex<usize>, std::sync::Condvar) {
 }
 
 impl Slot {
+    /// A thread of a shared pool goes on at once, over the number if need
+    /// be: `AssemblySlot::take` in `measured-assembly.rs` says why.
     fn take() -> Self {
+        let may_wait = crate::highlight_fusion::thread_may_wait();
         let (m, cv) = slot_state();
         let mut n = m.lock().unwrap();
-        while *n >= SLOTS {
+        while may_wait && *n >= SLOTS {
             n = cv.wait(n).unwrap();
         }
         *n += 1;
@@ -1013,6 +1016,11 @@ fn guard_words(g: Option<&ea::GuardSummary>) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_pools_thread_never_waits_for_a_slot() {
+        crate::measured_assembly::slot_tests::hold(super::Slot::take, super::SLOTS);
+    }
+
     use super::*;
     use crate::measured_assembly::Mode;
 

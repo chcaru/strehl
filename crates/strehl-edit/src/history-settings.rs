@@ -14,7 +14,14 @@ use std::collections::BTreeMap;
 
 /// Lists whose items a step names one by one. Regions first: the others may
 /// hang on one.
-pub(super) const LISTS: [&str; 5] = ["regions", "spatial", "heals", "ground_spots", "key_areas"];
+pub(super) const LISTS: [&str; 6] = [
+    "regions",
+    "spatial",
+    "heals",
+    "ground_spots",
+    "key_areas",
+    "layers",
+];
 /// The two groups of sliders. Every other setting changes as a whole.
 const GROUPS: [&str; 2] = ["global", "hdr"];
 
@@ -26,7 +33,7 @@ const GROUPS: [&str; 2] = ["global", "hdr"];
 /// cover or the like needs `skip_serializing_if`. And its place goes in here, so
 /// that a step which uses it carries `needs`, and an older Strehl can say that a
 /// newer one wrote the line.
-const NEWER: [(&str, u32); 0] = [];
+const NEWER: [(&str, u32); 1] = [("/layers", 3)];
 
 /// The format that a build needs to understand these changes.
 pub(super) fn needs(changes: &[Change]) -> Option<u32> {
@@ -260,13 +267,22 @@ fn parsed(whole: &Value) -> Result<DevelopmentRecipe> {
     recipe.plate = plate;
     recipe.ground_spots = spots.unwrap_or_default();
     recipe.key_areas = areas.unwrap_or_default();
-    Ok(recipe)
+    // The number follows from what is in it; one that nobody here knows stays.
+    match recipe.version {
+        1 | crate::SETTINGS_WITH_LAYERS => Ok(recipe.numbered()),
+        _ => Ok(recipe),
+    }
 }
 
 /// Are these the same settings, as a history keeps them? What names a region that
 /// is gone does not count, nor does the outline that a key area remembers.
 pub fn same_settings(a: &DevelopmentRecipe, b: &DevelopmentRecipe) -> bool {
     a == b || tidy(a) == tidy(b)
+}
+
+/// Is it a change of the layers? Only the step of a layer has one.
+pub(super) fn is_of_layers(change: &Change) -> bool {
+    names(&change.at).first().is_some_and(|n| n == "layers")
 }
 
 /// The settings as they are kept: without what names a region that is gone.
@@ -278,6 +294,9 @@ fn tidy(recipe: &DevelopmentRecipe) -> DevelopmentRecipe {
     }
     let ids: Vec<&String> = recipe.regions.iter().map(|r| &r.id).collect();
     recipe.layers_order.retain(|id| ids.contains(&id));
+    for layer in &mut recipe.layers {
+        layer.pixels = crate::Held::Unread;
+    }
     recipe
 }
 
@@ -288,6 +307,7 @@ fn own_name(list: &str, item: &Value) -> Option<String> {
         "regions" => Some(text("id").to_owned()),
         "spatial" => Some(text("target_region").to_owned()),
         "key_areas" => Some(text("region").to_owned()),
+        "layers" => Some(text("id").to_owned()),
         _ => None,
     }
 }
@@ -404,6 +424,8 @@ impl Settings {
         let Value::Object(mut new) = all_settings(&after)? else {
             unreachable!("settings are an object");
         };
+        // The number is worked out from the layers, and is no setting.
+        new.insert("version".into(), 1.into());
         let mut changes = Vec::new();
         let mut result = self.clone();
         for list in LISTS {
@@ -487,6 +509,17 @@ impl Settings {
             result.recipe()? == after,
             "these settings cannot be written as a list of changes; nothing was written"
         );
+        Ok(changes)
+    }
+
+    /// The same, whatever layers `after` has.
+    pub(super) fn changes_but_layers(
+        &self,
+        after: &DevelopmentRecipe,
+        n: u64,
+    ) -> Result<Vec<Change>> {
+        let mut changes = self.changes_to(after, n)?;
+        changes.retain(|c| !is_of_layers(c));
         Ok(changes)
     }
 

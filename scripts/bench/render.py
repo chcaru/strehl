@@ -1,4 +1,4 @@
-"""Whole-stack renders, one at a time on this PC. README-recipe.md beside this file is the manual.
+"""Whole-stack renders, each in its turn where BENCH_LOCKS names a lock folder. README-recipe.md beside this file is the manual.
 
     python scripts/bench/render.py fold <stack> --recipe FILE --program EXE
     python scripts/bench/render.py fold <stack> --program EXE [--set NAME=VALUE ...]     by hand, no recipe
@@ -10,10 +10,12 @@ BENCH_HOME names this lane's own folder. It holds `stacks.json`, never committed
     {"stacks": {"<label>": {"path": "<capture folder>", "map": "<placement map>"}}, "closed": ["<not to be read now>"]}
 """
 import contextlib
+import functools
 import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import signal
 import subprocess
@@ -25,13 +27,13 @@ import tomllib
 import psutil
 
 try:
-    from . import pace
+    from . import closed, pace
 except ImportError:                                 # run as a script, from this folder
+    import closed
     import pace
 
 START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
-SHORT_S = 90            # a ticket at the head that lacks memory this long goes to the back
-TICKETS = 2             # of one lane in the queue
+TICKETS = 2             # of one lane in the queue, or as many as there are slots
 BELOW_NORMAL = 0x4000
 # What the desktop sets for a four-shot stack. A recipe names its own, under [engine.settings].
 DESKTOP = {
@@ -45,7 +47,11 @@ MACHINE = {
     'STREHL_READ_AHEAD_MB': '2048', 'STREHL_PYRAMID_WORKERS': '2',
 }
 ARGUMENTS = ['--merge', 'pyramid', '--srgb']
+# A recipe is a text that anybody may hand on: its arguments name no place to write. Which options of `strehl stack` take a
+# path is read where the engine defines them. Of those, these are only read; any other is taken for one that writes.
+READS = ('--recipe', '--region-recipe', '--reuse-ca-from')
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
+OPTIONS = REGISTER.with_name('lib.rs')
 
 
 class Refused(Exception):
@@ -55,15 +61,16 @@ class Refused(Exception):
 def home():
     if 'BENCH_HOME' not in os.environ:
         raise Refused('BENCH_HOME is not set. Name a folder of your own with room for masters (about 1 GB each).')
-    return pathlib.Path(os.environ['BENCH_HOME'])
+    return _open(closed.folder, os.environ['BENCH_HOME'])
 
 
 def lane():
-    return os.environ.get('BENCH_LANE') or home().name
+    return pace.tidy(os.environ.get('BENCH_LANE') or home().name)
 
 
 def locks():
-    return pathlib.Path(os.environ.get('BENCH_LOCKS') or 'C:/strehl-scratch/impl/locks')
+    """The folder of this PC's lock, or None: then nothing waits. See pace.py."""
+    return _open(pace.locks)
 
 
 def settings():
@@ -98,28 +105,62 @@ def sha(path):
 
 # ---- where nothing may be written ----
 
-def is_capture(folder):
+def _open(ask, *given):
+    """A refusal of closed.py, as this file says it."""
     try:
-        names = [p.name.lower() for p in folder.iterdir()]
-    except OSError:
-        return False
-    return 'events.jsonl' in names or any(n.endswith(('.arw', '.arw.straw')) for n in names)
+        return ask(*given)
+    except closed.Closed as why:
+        raise Refused(str(why)) from None
 
 
 def refuse_place(path):
-    """Refuse a path inside a capture folder, the owner's library or the installed program's own folders."""
-    real = pathlib.Path(os.path.realpath(path))
-    local = os.environ.get('LOCALAPPDATA', '')
-    kept = [pathlib.Path.home() / 'Pictures' / 'Strehl', 'D:/StrehlCaptures']
-    kept += [pathlib.Path(local, n) for n in ('strehl', 'StrehlCaptureReceiver', 'Programs/Strehl') if local]
-    for area in kept:
-        if real.is_relative_to(os.path.realpath(area)):
-            raise Refused('%s lies in %s, which is the owner\'s. Write to a folder of your own.' % (path, area))
-    for folder in (real, *real.parents):
-        if is_capture(folder):
-            raise Refused('%s lies in the capture folder %s. Captures are only read; write to a folder of your own.'
-                          % (path, folder))
-    return real
+    """Refuse a path inside a capture folder, the owner's library or the installed program's own folders: see closed.py."""
+    return _open(closed.refuse, path)
+
+
+@functools.lru_cache(1)
+def options():
+    """{an option of `strehl stack`, long or short: its type}, from the engine's source; {} where that is not there."""
+    try:
+        stack = re.search(r'^    Stack \{\n(.*?)^    \}', OPTIONS.read_text('utf-8'), re.M | re.S)
+    except OSError:
+        return {}
+    out, at, text = {}, 0, re.sub(r'^\s*//.*\n', '', stack[1] if stack else '', flags=re.M)
+    for field in re.finditer(r'^ {8}(\w+): (.+),$', text, re.M):
+        about, at = text[at:field.start()], field.end()
+        long = re.search(r'\blong(?: = "([\w-]+)")?(?=\s*[,)])', about)
+        short = re.search(r"\bshort(?: = '(.)')?(?=\s*[,)])", about)
+        names = ['--' + n for n in re.findall(r'\balias = "([\w-]+)"', about)]
+        names += ['--' + (long[1] or field[1].replace('_', '-'))] if long else []
+        names += ['-' + (short[1] or field[1][0])] if short else []
+        out |= dict.fromkeys(names, field[2])
+    return out
+
+
+def refuse_arguments(words, recipe):
+    """Refuse a recipe whose arguments name a place to write, or an option of which nobody here can tell whether it does."""
+    for word in map(str, words):
+        if word[:2] == '--':
+            names = [word.split('=')[0]]
+        elif re.match('-[A-Za-z]', word):           # -ox.tiff; and of several in one word, only the last takes a value
+            names = []
+            for letter in word[1:]:
+                names.append('-' + letter)
+                if options().get(names[-1]) != 'bool':
+                    break
+        else:
+            continue
+        for name in names:
+            kind = options().get(name)
+            if not OPTIONS.is_file():
+                raise Refused('%s asks for %s. Which options of `strehl stack` write a file is read in %s, and this checkout lacks it: so '
+                              'nobody can tell. Bring it in, git sparse-checkout add crates, and call again.' % (recipe, name, OPTIONS))
+            if kind is None:
+                raise Refused('%s asks for %s, and no such option of `strehl stack` stands in %s. So nobody can tell whether it writes a '
+                              'file. Take it out of [engine] arguments, or run from a checkout that knows it.' % (recipe, name, OPTIONS))
+            if re.search('Path|OsStr', kind) and name not in READS:
+                raise Refused('%s names a place to write, %s. A recipe says what is made; where it goes, this driver says. '
+                              'Take it out of [engine] arguments.' % (recipe, word))
 
 
 def refuse_closed(stack):
@@ -128,24 +169,17 @@ def refuse_closed(stack):
             raise Refused('%s is closed for reading now (stacks.json, "closed").' % area)
 
 
-# ---- one heavy job at a time ----
-
-def _queue():
-    """Tickets in turn, after pace.turns has taken away those whose program is gone."""
-    return pace.turns(locks() / 'queue', note)
-
-
-def _quiet():
-    return (locks() / 'quiet.flag').exists()
-
+# ---- a heavy job in its turn ----
 
 def _drop(pid, began):
     """Give back what a process that has ended left: the lock and the tickets whose line of `born` names it. A number in a
     name is not enough: a Git Bash script may call itself by the same one."""
     ours = lambda file: pace.written_by(file) == (pid, began)
-    lock = locks() / 'gpu.lock'
-    if ours(lock / 'owner.txt'):
-        pace.give_back(lock)
+    if locks() is None:
+        return
+    for lock in locks().glob('gpu*.lock'):
+        if ours(lock / 'owner.txt'):
+            pace.give_back(lock)
     for ticket in (locks() / 'queue').glob('*.txt'):
         if ours(ticket):
             pace.away(ticket)
@@ -186,53 +220,33 @@ def _watch(pid, born):
 
 @contextlib.contextmanager
 def held(what, need=START_GB):
-    """Hold the PC's one lock. Waits its turn with a ticket; gives both back on every way out. Inside another hold of the
-    same thread, its own or one of `look` and `develop`, it goes on at once, and `need` is not asked. Another thread waits
-    its turn. A program that you start inside a hold must take none: it would wait for this one, and for ever if this one
-    waits for it. Nor wait inside a hold for threads of your own that hold too: neither ever goes on."""
+    """Hold the PC's lock, or one of its locks, in the folder that BENCH_LOCKS names. Without that name there is no
+    lock: it says so once, and goes on at once, whatever `need` says. Waits its turn with a ticket; gives both back on
+    every way out. Inside another hold of the same thread, its own or one of `look` and `develop`, it goes on at once,
+    and `need` is not asked. Another thread waits its turn. Start no program inside a hold that takes one too, and wait
+    there for no thread of your own that does. Where no other lock is free, or too little memory, it waits for you, and
+    if you wait for it, neither ever goes on."""
     me = threading.get_ident()
     if me in pace._mine:
         yield
         return
-    queue, lock = locks() / 'queue', locks() / 'gpu.lock'
-    ticket, short, said, got = None, None, False, None
-    _guard()
-    try:
-        while True:
-            if ticket and not ticket.exists():
-                note('%s: its ticket %s was taken away by somebody. It takes a new one' % (what, ticket.name))
-                ticket = None
-            if ticket is None:
-                mine = [n for n in _queue() if '-%s-' % lane() in n]
-                if not _quiet() and len(mine) < TICKETS:
-                    ticket, short = pace.take(queue, lane(), what), None
-            elif _queue()[:1] == [ticket.name] and not lock.exists() and not _quiet():
-                if available() >= need:
-                    got = pace.enter(locks(), lane(), what)
-                    if got:
-                        if not _quiet():        # it may have gone up in between
-                            break
-                        pace.drop(ticket, lock, got)
-                        ticket = got = None
-                else:
-                    short = short or time.time()
-                    if time.time() - short > SHORT_S:
-                        note('%s: %.1f GB free, %.0f needed; to the back of the queue' % (what, available(), need))
-                        pace.away(ticket)
-                        ticket = None
-                        time.sleep(20)
-            else:
-                short = None
-                if not said:
-                    note('%s: waiting for its turn; %s' % (what, pace._why(queue, lock, ticket, need)))
-                    said = True
-            time.sleep(2)
-        pace._mine.append(me)
+    if locks() is None:
+        if not held.told:
+            print('  BENCH_LOCKS names no lock folder, so no lock is taken and nothing waits its turn', flush=True)
+            held.told = True
         yield
-    finally:
-        if got and me in pace._mine:
-            pace._mine.remove(me)
-        pace.drop(ticket, lock, got)
+        return
+    try:
+        pace.never(what, need)
+    except MemoryError as why:
+        raise Refused(str(why)) from None
+    home().mkdir(parents=True, exist_ok=True)       # before the ticket: a word on the wait is written down there
+    _guard()
+    with pace.turn(locks(), lane(), what, need, note, available, 0, TICKETS):
+        yield
+
+
+held.told = False
 
 
 def _end(process):
@@ -378,17 +392,19 @@ def _refuse_value(name, s, value):
             name, value, ', '.join([*s.get('values', []), *([s['form']] if 'form' in s else [])])))
 
 
-def _made_by_hand(part, key, found):
-    """The file beside a master rendered by hand, in the words that the engine writes beside one rendered by recipe."""
+def _made_by_hand(picture, key, found):
+    """The file beside a picture rendered by hand, in the words that the engine writes beside one rendered by recipe.
+    The linear master and the photograph each have their own: a photograph that is merged again is known by it."""
     quote = json.dumps                          # a JSON text in ASCII is a TOML text too
     shown = lambda v: pathlib.PureWindowsPath(v).name if '/' in v or '\\' in v else v
     everything = sorted({m for f in found for m in f[2]})
+    part, name = picture.parent, picture.name
     lines = ['# What ran to make this picture, by hand and without a recipe. Written by scripts/bench/render.py; the marks',
-             "# are those of the register in the driver's checkout.", 'format = 0', 'picture = "master.tiff"',
-             'picture_sha256 = %s' % quote(sha(part / 'master.tiff')), 'program_sha256 = %s' % quote(key['program']),
+             "# are those of the register in the driver's checkout.", 'format = 0', 'picture = %s' % quote(name),
+             'picture_sha256 = %s' % quote(sha(picture)), 'program_sha256 = %s' % quote(key['program']),
              'files = %s' % quote(key['stack']), 'marks = %s' % quote(everything),
              'owed = %s' % quote(['%s = %s: %s: %s' % (n, shown(v), ', '.join(m), '; '.join(d)) for n, v, m, d in found])]
-    (part / 'master.tiff.made.toml').write_text('\n'.join(lines) + '\n', 'utf-8')
+    (part / (name + '.made.toml')).write_text('\n'.join(lines) + '\n', 'utf-8')
 
 
 def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture=False):
@@ -400,6 +416,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         raise Refused('name the program: --program EXE, or BENCH_PROGRAM.')
     if recipe and switches:
         raise Refused('a recipe decides every switch. Write the change into a copy of the recipe.')
+    _open(closed.switches, switches)
     label, folder, mapped = find(stack)
     refuse_closed(folder)
     out = refuse_place(out or home() / 'renders')
@@ -411,6 +428,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             asked = tomllib.loads(asked_by.decode('utf-8-sig')).get('engine', {}).get('arguments', [])
         except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, AttributeError) as e:
             raise Refused('%s cannot be read as a recipe: %s' % (recipe, e)) from None
+        refuse_arguments(asked if isinstance(asked, list) else (), recipe)
         settled = [machine]
     else:
         found = marks(switches or {})
@@ -473,7 +491,8 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
                 shutil.copyfile(solved[0], part / 'warpmap.txt')
                 note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
         if good and not recipe:
-            _made_by_hand(part, key, found)
+            for name_ in ('master.tiff', *(['picture.tiff'] if keep_picture else [])):
+                _made_by_hand(part / name_, key, found)
         for name_, value, said, _ in found:
             note('%s: %s=%s is marked %s' % (label, name_, value, ', '.join(said)))
         if not keep_picture:
@@ -522,7 +541,7 @@ def main(words):
 if __name__ == '__main__':
     try:
         sys.exit(main(sys.argv[1:]))
-    except Refused as refusal:
+    except (Refused, pace.NoFolder) as refusal:
         sys.exit('REFUSED: %s' % refusal)
     except KeyboardInterrupt:
         sys.exit('stopped by hand; the lock and the ticket are given back')

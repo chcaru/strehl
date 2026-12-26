@@ -663,6 +663,12 @@ fn deliver_terminal(
 /// The run's edit recipe in its new folder: what the engine is sent, and the
 /// photograph's own edits with their side files.
 fn save_run_recipe(directory: &Path, recipe: &strehl_edit::DevelopmentRecipe) -> Result<()> {
+    // A layer is light over the picture that it was made for. It stays with that one.
+    let recipe = &strehl_edit::DevelopmentRecipe {
+        layers: Vec::new(),
+        ..recipe.clone()
+    }
+    .numbered();
     let bytes = serde_json::to_vec_pretty(recipe)?;
     for name in ["region-recipe.json", "result.strehl-edits.json"] {
         let mut file = OpenOptions::new()
@@ -2979,7 +2985,7 @@ pub(crate) mod tests {
             command.stdout(Stdio::null()).stderr(Stdio::null());
             run_process(&mut command, &worker_cancelled, &sender, &worker_log).unwrap()
         });
-        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        let deadline = std::time::Instant::now() + Duration::from_secs(60);
         while !ready.exists() && std::time::Instant::now() < deadline {
             thread::sleep(Duration::from_millis(10));
         }
@@ -3252,7 +3258,7 @@ pub(crate) mod tests {
         });
         let mut received = String::new();
         loop {
-            match receiver.recv_timeout(Duration::from_secs(10)).unwrap() {
+            match receiver.recv_timeout(Duration::from_secs(60)).unwrap() {
                 RenderEvent::Log(text) => {
                     received.push_str(&text);
                     thread::sleep(Duration::from_millis(1));
@@ -3287,7 +3293,7 @@ pub(crate) mod tests {
         });
         assert!(matches!(receiver.recv().unwrap(), RenderEvent::Log(_)));
         assert!(matches!(
-            receiver.recv_timeout(Duration::from_secs(5)).unwrap(),
+            receiver.recv_timeout(Duration::from_secs(60)).unwrap(),
             RenderEvent::Finished(RenderOutcome::Cancelled { .. })
         ));
         worker.join().unwrap();

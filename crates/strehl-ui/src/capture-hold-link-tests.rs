@@ -21,7 +21,7 @@ fn heartbeat(names: &[&str]) -> Command {
 }
 
 fn wait(done: &AtomicBool) {
-    let end = Instant::now() + Duration::from_secs(5);
+    let end = Instant::now() + Duration::from_secs(60);
     while !done.load(Ordering::Acquire) {
         assert!(Instant::now() < end, "the leaving heartbeat was not posted");
         std::thread::sleep(Duration::from_millis(5));

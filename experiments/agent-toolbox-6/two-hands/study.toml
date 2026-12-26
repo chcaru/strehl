@@ -1,0 +1,29 @@
+answers = "One photograph from above, carried to its own mirror image and back: it moves only where its left is not its right."
+also = ["symmetry", "mirror image", "breathing", "loop film", "morph", "living portrait"]
+kind = "study"
+shows = "The beetle shifts its weight: legs swing, feelers uncurl, light slides. Half-way it is even for a second."
+leaves_as = "a film that closes, 1080 x 1350, 16 s, under 6 MB; and a still of the even moment, 3,000 px and full size"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the green scarab. The program is free, the picture is his."
+unsure = "The films were judged by single frames, not by eyes on a moving picture. A lone leg was tried only on a small copy with one leg painted out."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the green scarab"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+
+[cost]
+memory = "1.3 GB"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"

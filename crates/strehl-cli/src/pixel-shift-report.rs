@@ -656,6 +656,7 @@ mod tests {
                 parities: true,
             },
             witness: Some(WitnessSummary {
+                inside: None,
                 pair_shift: [[0.01, 0.02], [0.03, 0.04]],
                 pair_members: [[1, 3], [0, 2]],
                 tile_ratio: 1.2,

@@ -6941,9 +6941,14 @@ static DROPPING: std::sync::Mutex<Vec<std::thread::JoinHandle<()>>> =
 /// buffers take tenths of a second to free, which the tail need not wait
 /// for. [`wait_for_drops`] waits for them before the next fold allocates.
 fn drop_later<T: Send + 'static>(value: T) {
+    later(move || drop(value));
+}
+
+/// [`drop_later`] for what is let go by a call.
+fn later(free: impl FnOnce() + Send + 'static) {
     let handle = std::thread::Builder::new()
         .name("strehl-free".into())
-        .spawn(move || drop(value));
+        .spawn(free);
     if let Ok(handle) = handle {
         DROPPING
             .lock()
@@ -6971,7 +6976,6 @@ impl BandWorker {
     fn new(domain: PyramidDomain, cfg: MergeConfig) -> Self {
         let geom = domain.analysis();
         let sizes = level_sizes(geom.width, geom.height, cfg.bands);
-        let px = geom.pixels();
         Self {
             #[cfg(feature = "temporal-energy")]
             config: cfg,
@@ -6981,14 +6985,11 @@ impl BandWorker {
                 .then(|| BandMerge::new(geom.width, geom.height, colour_carry::band_planes(), cfg)),
             half: false,
             fws: Some(FrameWorkspace::new(&sizes, colour_carry::band_planes())),
-            // The warp is deliberately still evaluated on the original plane.
-            // Only its prepared outputs become compact.
-            warp: WarpScratch::new(domain.full),
-            planes: (0..colour_carry::band_planes())
-                .map(|_| vec![0.0; px])
-                .collect(),
-            luma: vec![0.0; px],
-            var: vec![0.0; px],
+            // Made by the first frame prepared here ([`Self::make_room`]).
+            warp: WarpScratch::default(),
+            planes: Vec::new(),
+            luma: Vec::new(),
+            var: Vec::new(),
             floor: gatefloor::enabled().then(|| gatefloor::Probe::new(domain, cfg.bands)),
             beta: Vec::new(),
             beta_sum: Vec::new(),
@@ -7006,6 +7007,24 @@ impl BandWorker {
             luma_tap: LumaTap::default(),
             seen: None,
             again: false,
+        }
+    }
+
+    /// The buffers a frame is prepared into, when this worker prepares its
+    /// frames itself. A fold whose frames are prepared ahead in slots
+    /// ([`FramePrep`]) never asks for them; it used to reserve them beside
+    /// the slots' for the whole fold (16 floats a site, 1 GB at 61 MP).
+    fn make_room(&mut self) {
+        let px = self.domain.analysis().pixels();
+        if self.luma.len() != px {
+            // The warp is deliberately still evaluated on the original plane.
+            // Only its prepared outputs become compact.
+            self.warp = WarpScratch::new(self.domain.full);
+            self.planes = (0..colour_carry::band_planes())
+                .map(|_| vec![0.0; px])
+                .collect();
+            self.luma = vec![0.0; px];
+            self.var = vec![0.0; px];
         }
     }
 
@@ -7924,6 +7943,7 @@ impl BandWorker {
         defect: Option<(&crate::stack::DefectPlan, &crate::stack::DefectTally)>,
         progress: Option<&crate::ui_progress::Progress>,
     ) -> Result<bool> {
+        self.make_room();
         prepare_frame_into(
             PrepBuffers {
                 domain: self.domain,
@@ -11719,7 +11739,7 @@ fn run_pyramid_prepared_with_sensor(
     // side by side: each decodes its file on its own thread, cache-resident.
     source.decode_serially(worker.gpu_prep);
     let decoders = decode_ahead::decoders(worker.gpu_prep);
-    let window = (2 * lookahead).max(8).max(decoders + 2);
+    let window = decode_ahead::window(lookahead, decoders);
     // Plan X4: the decoders plan each frame's highlight fusion as they
     // decode it (`highlight_fusion::warm`), with the placements its gather
     // will use.
@@ -11940,6 +11960,19 @@ fn run_pyramid_prepared_with_sensor(
                 #[cfg(feature = "gpu")]
                 if let (Some(gpu), Some(observer)) = (worker.gpu.as_mut(), progress.observer()) {
                     emit_gpu_support(gpu, observer, worker.merge.sizes(), true);
+                }
+                // The last plane is in: the buffers kept for the next planes'
+                // files, and the highlight groups no plane needs now, go
+                // before the finish asks for memory of its own (about 6 GB at
+                // 61 MP; a render's peak stood here).
+                if chunks.peek().is_none() {
+                    let spare = ahead.take_spare();
+                    let companions = crate::highlight_fusion::idle();
+                    later(move || {
+                        drop(spare);
+                        drop(align_cmd::take_spare_members());
+                        companions();
+                    });
                 }
                 // A single-chunk restoration fold leaves its accumulators in
                 // the worker; they are moved out after the fold, so no empty
@@ -16219,9 +16252,13 @@ mod tests {
     ///
     /// Each half ends by clearing its variable and re-asserting the unset
     /// result, so a leaked variable fails here rather than in whichever test
-    /// happens to run next.
+    /// happens to run next. The test runs in a process of its own: other tests
+    /// read the whole environment (`optical_restore::trial_setting`).
     #[test]
     fn the_merge_environment_channels_behave() {
+        if !crate::test_alone::alone("merge_cmd::tests::the_merge_environment_channels_behave") {
+            return;
+        }
         // SAFETY: single-threaded within this test; see the doc comment.
         unsafe { std::env::remove_var(MERGE_BACKEND_ENV) };
         unsafe { std::env::remove_var(BAND_WORKERS_ENV) };
@@ -16582,6 +16619,11 @@ mod tests {
     ///    and "configured" is easy to conflate with "would change pixels".
     #[test]
     fn the_estimator_refuses_a_configured_defect_correction_it_cannot_apply() {
+        if !crate::test_alone::alone(
+            "merge_cmd::tests::the_estimator_refuses_a_configured_defect_correction_it_cannot_apply",
+        ) {
+            return;
+        }
         // SAFETY: single-threaded within this test; see the doc comment.
         unsafe { std::env::remove_var("STREHL_DEFECT") };
         unsafe { std::env::remove_var("STREHL_DEFECT_ARM") };

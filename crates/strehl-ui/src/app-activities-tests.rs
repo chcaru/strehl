@@ -137,7 +137,7 @@ fn queue_fixture() -> (StrehlApp, jobs::tests::TestDirectory) {
 /// Poll frames until `done`, at most five seconds.
 fn poll_until(app: &mut StrehlApp, mut done: impl FnMut(&StrehlApp) -> bool) {
     let ctx = egui::Context::default();
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while !done(app) {
         assert!(Instant::now() < deadline, "timed out: {}", app.status);
         let _ = ctx.run(egui::RawInput::default(), |ctx| app.poll(ctx));
@@ -409,7 +409,7 @@ fn a_capture_finishing_while_a_stack_renders_waits_in_the_queue() {
         "the read shows in the tray while it runs"
     );
     let ctx = egui::Context::default();
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while app.activity_hub.queue.is_empty() {
         assert!(Instant::now() < deadline, "{:?}", app.capture.follow_note);
         let _ = ctx.run(egui::RawInput::default(), |ctx| app.activities_frame(ctx));

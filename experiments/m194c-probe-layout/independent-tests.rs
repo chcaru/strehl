@@ -546,13 +546,13 @@ fn digest(bytes: &[u8]) -> String {
 
 #[test]
 fn independent_actual_writer_layout_and_power() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../experiments/m194c-probe-layout/independent-work")
-        .join(format!(
-            "{}-{}",
-            std::process::id(),
-            align_cmd::fullres_gather_enabled()
-        ));
+    // Outside the repository, and gone when the test passes: every run left
+    // twenty pictures in the tree.
+    let dir = std::env::temp_dir().join(format!(
+        "strehl-m194c-independent-{}-{}",
+        std::process::id(),
+        align_cmd::fullres_gather_enabled()
+    ));
     fs::create_dir_all(&dir).unwrap();
     for cropped in [false, true] {
         let frames: Vec<_> = (0..5).map(|k| make_frame(274, 190, 0, k)).collect();
@@ -683,4 +683,5 @@ fn independent_actual_writer_layout_and_power() {
             dir.display()
         );
     }
+    let _ = fs::remove_dir_all(&dir);
 }

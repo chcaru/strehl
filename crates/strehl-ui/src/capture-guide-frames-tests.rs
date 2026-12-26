@@ -150,6 +150,8 @@ impl Host {
     fn run(&mut self, guide: &mut GuideFrames) {
         let now = Instant::now();
         for _ in 0..200 {
+            // The rig answers: a state older than 5 s is not acted on.
+            self.state.observed = Some(Instant::now());
             let mut out = None;
             guide.poll(&self.state, now, &mut |c| {
                 out = Some(c);

@@ -24,13 +24,15 @@ python scripts/bench/render.py run my-tests 14 -- some-heavy-program --its-optio
 
 What the driver does, so that you need not:
 
-- **Its turn.** It takes a ticket, waits for the PC's one lock, and gives both back on every way out, also
-  when it is ended by force. A ticket of the bench carries a line `born <process> <when it began>`; one whose program
-  is gone is removed by the next that waits, and any other ticket is named, with its age and its first line, and left alone.
-  A hold belongs to its thread; another thread waits its turn. Start no program inside a hold that holds too: it waits
-  for its parent, and for ever if the parent waits for it. Nor wait inside a hold for threads of your own that hold too:
-  neither ever goes on. It asks for 27 GB of free memory. If that does not come while it stands at the head, it goes to
-  the back.
+- **Its turn.** Where `BENCH_LOCKS` names this PC's lock folder it takes a ticket, waits for a lock, and
+  gives both back on every way out, also when it is ended by force. A ticket of the bench carries a line
+  `born <process> <when it began>`; one whose program is gone is removed by the next that waits, and any
+  other ticket is named, with its age and its first line, and left alone. A hold belongs to its thread;
+  another thread waits its turn. Start no program inside a hold that takes one too, and wait there for
+  no thread of your own that does. Where no other lock is free, or too little memory, it waits for you,
+  and if you wait for it, neither ever goes on. A render asks for 27 GB of free memory, and `run` for
+  what you name. If that does not come while it is its turn and nobody else has a lock, it goes to the
+  back. Without `BENCH_LOCKS` it takes no lock, says so, and waits for nothing, memory neither.
 - **It stops** its own render under 10 GB of free memory or after 15 minutes.
 - **It never writes** into a capture folder, the owner's library or the installed program's folders. The
   render gets its own copy of the placement map and a fresh cache.
@@ -39,8 +41,13 @@ What the driver does, so that you need not:
   switches, exit code, host load, peak memory, the master's hash) and what ran. The same call again returns
   the render it has. A failed render is kept beside it.
 - **It marks a render by hand.** `--set` takes only switches of the register and their values. The marks and
-  debts stand in `master.tiff.made.toml`, as they do for a recipe.
-- **It keeps no render whose capture changed** while it was read. A recipe that cannot be read is a refusal.
+  debts stand in `master.tiff.made.toml`, as they do for a recipe. A switch that has the engine write a file must
+  name a new one, outside every capture; `STREHL_WARPMAP` and `STREHL_CACHE_DIR` are refused, for the driver sets them.
+- **It keeps no render whose capture changed** while it was read. A recipe that cannot be read is a refusal,
+  and so is one whose `arguments` name a place to write, or an option that this checkout's `strehl stack` does
+  not know. What takes a path is read in the engine's source, `crates/strehl-cli/src/lib.rs`. In a checkout
+  without that file every recipe with an option is refused before anything starts: "this checkout lacks it: so
+  nobody can tell. Bring it in, git sparse-checkout add crates, and call again".
 - **It strips your shell.** No `STREHL_*` or `RAYON_*` setting of yours reaches a render.
 
 The seconds in `run.json` are no timing: other programs were at work.
@@ -81,6 +88,11 @@ recipe as it was, and `<picture>.made.toml`: the hashes of recipe, program, plac
 switch and option with its mark, and the debts. No folder is written into it. `strehl develop` carries marks
 and debts on to a file beside the finished picture; a master without such a file changes nothing there.
 The desktop cannot write marks yet and refuses to export a marked master.
+
+**Without a recipe** a bare `strehl stack` writes `<picture>.made.toml` too, but only when a switch of the shell or an
+option of the command carries a debt: the same marks and debts, and no recipe beside it. An ordinary render leaves no
+file, and neither does one that the desktop starts with what its own controls send. Both take away the old record of
+a picture that they write over.
 
 The marks: *default*, *timed and cleared*, *NOT CLEARED* (some check is open), *NOT TIMED* (nobody timed it),
 *REFUSED AS A DEFAULT*, *EXPERIMENT*. Whatever is not what an ordinary render uses is not cleared, options that

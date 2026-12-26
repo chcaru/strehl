@@ -1,5 +1,6 @@
-//! The neighbourhood stage: heals, then backdrop clean-up, then glints, on
-//! the master's linear samples before the per-pixel development.
+//! The neighbourhood stage: heals, then the layers before the curve, then
+//! backdrop clean-up, then glints, on the master's linear samples before the
+//! per-pixel development.
 //!
 //! Every output pixel is a function of the samples within `halo()` of it
 //! (edges repeated), evaluated in a fixed order, so a patch computed with its
@@ -143,6 +144,8 @@ enum PreparedBackdrop {
 pub struct Neighbourhood<'a> {
     image: &'a LinearImage,
     heals: Vec<PreparedHeal>,
+    /// The black key sees them as it sees a heal, so none can light the ground.
+    layers: crate::layers::Layers,
     backdrop: Option<PreparedBackdrop>,
     glints: Option<Glints>,
     /// Cleared dots on the ground key's ground; only with the ground key.
@@ -184,6 +187,11 @@ impl<'a> Neighbourhood<'a> {
         Self {
             image,
             heals,
+            layers: crate::layers::Layers::new(
+                recipe,
+                crate::LayerPlace::Before,
+                [image.width, image.height],
+            ),
             backdrop,
             glints,
             spots,
@@ -192,7 +200,10 @@ impl<'a> Neighbourhood<'a> {
     }
 
     pub fn is_identity(&self) -> bool {
-        self.heals.is_empty() && self.backdrop.is_none() && self.glints.is_none()
+        self.heals.is_empty()
+            && self.layers.is_empty()
+            && self.backdrop.is_none()
+            && self.glints.is_none()
     }
 
     /// Source pixels each output pixel depends on, beyond heal source lookups
@@ -215,8 +226,8 @@ impl<'a> Neighbourhood<'a> {
         [p[0], p[1], p[2]]
     }
 
-    /// Healed sample at a (clamped) pixel. Heals read their source from the
-    /// unhealed master and apply in list order.
+    /// Healed sample at a (clamped) pixel, with the layers over it. Heals read
+    /// their source from the unhealed master and apply in list order.
     #[inline]
     fn healed(&self, x: i64, y: i64) -> [f32; 3] {
         let x = x.clamp(0, i64::from(self.image.width) - 1);
@@ -237,7 +248,10 @@ impl<'a> Neighbourhood<'a> {
                 v[c] += (s[c] * heal.gain[c] - v[c]) * w;
             }
         }
-        v
+        if self.layers.is_empty() {
+            return v;
+        }
+        self.layers.over(v, x as u32, y as u32)
     }
 
     /// Stage output for the pixel rectangle `[x0, y0, x1, y1)`, interleaved RGB.

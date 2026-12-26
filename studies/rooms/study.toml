@@ -1,0 +1,50 @@
+answers = "Many pictures found inside one: small frames of one animal, hung like a room of paintings."
+also = ["details", "crops", "macro", "series", "abstract", "gallery", "wall"]
+kind = "study"
+station = "picture"
+unsure = "Without named places a rule chooses them, by contrast and colour: a person or an agent who looks chooses better."
+licence = "MIT OR Apache-2.0"
+shows = "A wall of small framed pictures, each a place of the same animal that stands by itself: a landscape, a night sky, a map."
+leaves_as = "a still"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/invent-agent.md"
+author = "own agent"
+first = "green scarab"
+
+[cost]
+memory = "1.01 GB"
+
+[needs]
+files = ["master"]
+helps = ["outline", "places"]
+dark_ground = true
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 1.01
+run = "e219736fb23d0364"
+text = "54ddf342eb9a6d01d60082f0d811d9d0"
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.4
+run = "f764b95e517851d2"
+text = "54ddf342eb9a6d01d60082f0d811d9d0"
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 0.39
+run = "a2b1e20cc6c351af"
+text = "54ddf342eb9a6d01d60082f0d811d9d0"
+
+[[ran]]
+subject = "dragonfly"
+result = "carried"
+memory = 0.42
+run = "e39daa693193ff8f"
+text = "54ddf342eb9a6d01d60082f0d811d9d0"
