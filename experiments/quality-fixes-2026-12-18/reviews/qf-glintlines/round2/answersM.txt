@@ -1,0 +1,24 @@
+1 same 0 0 0 0
+2 same 0 0 0 0
+3 same 0 0 0 0
+4 A 0 0 3 1 B: the glow is torn into two blobs
+5 same 0 0 0 0
+6 same 0 0 0 0
+7 A 0 0 0 1 B: the pale points on the ridge are gone
+8 B 2 0 0 0 A: a pink white spot that no shot shows
+9 same 1 0 1 0 both have a hard end
+10 A 0 0 0 1 B: wider
+11 B 0 1 0 0 A: the pale beads are flat
+12 A 0 0 3 0 B: a second yellow blob under the glint
+13 A 0 0 1 0 B: a pink edge on the streak
+14 B 0 1 0 0 A: flatter
+15 A 0 0 1 0 B: a second lobe on the glint
+16 A 0 0 0 1 B: the beads are smooth
+17 same 0 0 0 0
+18 A 0 0 2 1 B: hollow
+19 same 0 0 0 0
+20 same 0 0 0 0
+21 same 0 0 0 0
+22 A 0 0 0 1 B: the points inside are gone
+23 A 0 0 0 1 B: flatter
+24 B 0 1 0 0 A: the pale point is a yellow patch

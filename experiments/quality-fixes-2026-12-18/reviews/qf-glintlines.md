@@ -242,3 +242,192 @@ Three windows, no whole render, no timing. The guard was judged on the subjects 
 from. A ticket of mine stood dead in the card queue for about three minutes; I removed it. The search
 uses the layer-off picture as its measure, which carries faults of its own. My blind judge was one
 agent.
+
+---
+
+# Round 2: a second read
+
+Read of `c36b5e6aa` against main `d5ff738c9`, 2026-12-26, by the same reviewer. Scripts, answers and keys:
+`qf-glintlines/round2/`. The rule of the blind read was written before any picture was looked at
+(`round2/rule.txt`).
+
+**Verdict: round 2 may replace round 1 behind the same switch, off by default.** It is the better
+guard, not a finished one. The attacks found one cost (a line on a lit back is lost) and one gap in
+the colour test. The mends are for the next round; none must come before the merge.
+
+## What changed in the picture
+
+- The false yellow blob that round 1 gave back beside the dragonfly's gold glint is gone. So are the
+  second lobe on the scarab's gold glint, a pink speck on the dragonfly's ridge and a hollow glint on
+  the beetle.
+- The lit hair, the ridge and the two small glints stay as in round 1.
+- Lost against round 1: a soft pink streak on the dragonfly is torn in two again (1950,5184), and fine
+  points inside some glints are a little flatter again.
+- New with round 2: on the dragonfly at 2376,4913 a dark gap breaks a lit bar and its end is a box. On
+  the scarab at 3883,4554 a glint that is torn today is torn a little more. Both are returned faults.
+
+## Line S2, blind
+
+I read 132 pairs, each beside the sharpest shots, with A and B in random order.
+
+| Deck | Pairs | Compared | Places |
+| --- | --- | --- | --- |
+| S | 36 | today, without and with guard 2 | fresh: the largest changes |
+| D | 24 | guard 1, guard 2 | fresh: the largest differences |
+| G | 12 | today, without and with guard 2 | fresh: the tops that lose the most light |
+| L | 36 | today, without and with guard 2 | the largest changes of all, used places too |
+| M | 24 | guard 1, guard 2 | the largest differences of all, used places too |
+
+Decks L and M were added after S, D and G were opened, because the rule leaves out used places, and
+those hold the largest changes. They cannot judge the line. They show what an owner would meet: a gain
+on the dragonfly and the beetle, about even on the scarab.
+
+A slip of mine: I first filed answers for deck L that I had typed from memory after the key was open,
+and they were wrong in many rows. The table and `round2/answersL.txt` hold the answers written while
+looking, before the key was opened. The wrong ones are kept as `answersL-wrong.txt`.
+
+| | Dragonfly | Scarab | Beetle |
+| --- | --- | --- | --- |
+| S: returned faults, of 12 | 0 | 0 | 0 |
+| S: nearer to the shots with / without / alike | 3 / 0 / 9 | 4 / 0 / 8 | 10 / 0 / 2 |
+| L: returned faults, of 12 | 1 | 1 | 0 |
+| L: nearer with / without / alike | 7 / 2 / 3 | 4 / 5 / 3 | 7 / 2 / 3 |
+
+**The line is met** (at most 1 of 12 a window), also by the author's stricter count. MEASURED, blind.
+The fresh changes are small, 0.03 to 0.11 of the root of light, since the large ones were used up.
+
+## Is it better than round 1?
+
+| | Guard 1 nearer | Guard 2 nearer | Alike |
+| --- | --- | --- | --- |
+| D, fresh, 24 | 7 | 3 | 14 |
+| M, the largest, 24 | 8 | 6 | 10 |
+
+By count round 1 is nearer a little more often. By weight round 2 wins. Its losses are mostly flatter
+points of light. Round 1's are false things.
+
+| Clear faults (2 or more) | Guard 1 | Guard 2 |
+| --- | --- | --- |
+| D | 2 | 0 |
+| M | 3 | 1 |
+
+Named places, share of the layer-off fine structure (`measure.py`):
+
+| Place | Today | Guard 1 | Guard 2 |
+| --- | --- | --- | --- |
+| Dragonfly hair 1820,5552 | 0.57 | 1.00 | 0.99 |
+| Ridge 3155,4707 | 0.12 | 1.00 | 1.00 |
+| Small glint 3274,3108 | 0.10 | 1.00 | 1.00 |
+| Small glint 3332,4087 | 0.22 | 1.00 | 0.88 |
+| Blob 2398,4743, light over today | 1.00 | 2.91 | 1.00 |
+| Speck 2778,3551 | 0.71 | 1.00 | 0.71 |
+| Scarab 4869,4976 | 0.09 | 1.00 | 0.99 |
+| Beetle line 5294,3247 | 0.66 | 0.92 | 0.89 |
+| Beetle blue line 4925,3714 | 0.19 | 0.20 | 0.28 |
+| Beetle red speck 3957,3594 | 0.81 | 1.00 | 1.00 |
+
+- **Line H at 5294,3247** is missed (0.85 by the author, 0.89 by me), but it costs nothing real. The
+  sharpest shot there backs guard 2 as much as guard 1 (0.69 and 0.67), and today without a guard more
+  than both (0.85).
+- **4925,3714** is not cured. The author's reason holds: the doubling comes after the merge.
+- The blob is gone because the merge has over twice the near shot's light there.
+
+## The tops that lose light
+
+No eye sees a loss. Of the 12 tops that lose the most, 7 are nearer to the shots with the guard, 5 are
+alike and none is worse. What goes is the layer's false width.
+
+By my own count in the finished pictures (a stricter field than the author's, other tops):
+
+| Tops that lose over 1 % | Dragonfly | Scarab | Beetle |
+| --- | --- | --- | --- |
+| Guard 1 | 4.8 % | 4.4 % | 3.6 % |
+| Guard 2 | 2.9 % | 5.3 % | 2.9 % |
+
+So the author's rise is not confirmed in the finished picture, except a small one on the scarab.
+
+## Mends 2 to 5, and one new attack beside each
+
+MEASURED on the author's made stack, both forms of the layer (`round2/scripts/patch.py`, `attack.sh`).
+The author's eight tests pass. "Line left" is the share of the line's light, 0.12 without the guard.
+
+| Mend | Author's probe | My attack | Found |
+| --- | --- | --- | --- |
+| 2, colour | passes | the merge has LOST red on the line (0.2 of every shot's) | **comes back whole**: red over green 0.20, where the layer has 1.00 |
+| 2, colour | passes | red 1.45 times any shot's | comes back, inside the tolerance of 1.5 |
+| 2, colour | passes | blue 3 times any shot's | refused, as it should be |
+| 3, grown sites | passes | a black crumb beside the line (5, the shots 100) | comes back in the ring 8 form, where the layer fills it |
+| 4, doubled line | passes | the layer draws the line two sites aside | passes: one line, 1.00 |
+| from the first draw | passes | the line lies on a wide lit back of half its light | **the line is lost, 0.30 left**. Without the stand-alone test it stays |
+| same | passes | the same, a back of a quarter | the line stays |
+| 5, say it | passes | the device cannot keep the layer, so it goes off | by the code the log then says "off" and why, but not that nothing is spared. Not shown in a run: see mend 4 |
+
+- The colour test asks only whether the merge has too MUCH. I saw no lost red come back at the 72 fresh
+  places, so this is a gap in the test and not a fault met in a picture.
+- A hair over a lit wing cover is a line on a lit back. That is what the stand-alone test costs, and why
+  the beetle's line fell from 0.92.
+
+## The price
+
+- DERIVED: six numbers a site, 361 MB. The glint buffer is then 19 numbers a site, about 1.14 GB on
+  this camera, in ONE binding (0.90 GB in round 1). A card with a 1 GB limit loses the whole glint
+  layer when the switch is on, where round 1 kept it.
+- Eight card passes a frame in place of five. Nothing is listed, sorted or uploaded per site or per
+  frame, and it is read back once at the end. The shape fits rule 51. The time is UNVERIFIED: a
+  default needs it measured first.
+
+## Off is main's bytes
+
+MEASURED on my own made stack, my two builds (`round2/scripts/off2.py`): the switch unset and `off`, on
+the card and on the processor, today's layer and ring 8. The master, the depth map and the photograph's
+pixels are the same to the last value. The photograph's file differs in the `Software` tag alone. The
+comparison can fail: with `vouched` 470,327 values of the master differ (1,772,983 with ring 8). With
+the guard on, the card and the processor give the same files. Guard 1 and guard 2 differ in 558,610
+values. On the real dragonfly and scarab, today is the same in both builds.
+
+## Made controls
+
+MEASURED (`round2/scripts/flat2.py`, `dark2.py`): 54 lines beside a glint, and ground with glints and no
+line.
+
+- Lines under 0.80 of their fine structure: 41 of 54 today, 0 with guard 1, 0 with guard 2 (least 0.84).
+- On dark ground with nothing to vouch for, guard 2 changes 2,492 px where guard 1 changed 470 (15
+  places against 2). Against the truth of the made scene 1 place is nearer, 2 are farther and 12 are
+  alike. The one that would show is a faint speck in the haze of a glint: 0.043 of white where 0.001 is
+  true, in one of the two noises.
+
+## Sheets
+
+`<window>-for-a-phone.png` in `qf-glintlines/round2/`: the shot, today, today with guard 1, today with
+guard 2, and the wider patch with guard 2. The last place of each is where guard 2 does worst. I looked
+at all three. The dragonfly's and the scarab's show the gain and the price. On the beetle's the four
+pictures look alike at that size: its gains need more zoom.
+
+## Mends, each with a probe. None must come before the merge
+
+1. **Check for lost colour too.** Refuse the merge where a colour is far UNDER the near shot's, as well
+   as over. Probe: `Cyan` in `patch.py`; red over green on the line must not be 0.20.
+2. **A line on a lit back.** The stand-alone test should set the line against its own surround, not ask
+   for a dark one. Probes: `Slope` must keep 0.80 of the line (0.30 now), with the author's wide-glow
+   test still passing; beetle 5294,3247 must reach 0.90.
+3. **The returned faults at dragonfly 2376,4913 and scarab 3883,4554.** They pass every test the guard
+   has. Probe: both places, blind; neither may be worse than today.
+4. **Say it on every path.** In `merge_cmd.rs` the branch `Err(why)` after `enable_glint` prints "glint layer : off"
+   and no more. VERIFIED by reading only: with the depth energies on the processor my four-shot stack
+   stops with an error before that, and without four-shot assembly it does not align. Probe: a device
+   that refuses `enable_glint`, with the switch on; "NOTHING IS SPARED" must be printed once.
+5. **A card with a small binding limit** must lose the guard, not the whole layer. Probe: set the limit
+   to 1 GB; the layer must stay on, and the log must say that nothing is spared.
+
+Before any default: the time of eight passes on two real stacks (rule 51), and a new blind read on
+subjects on which no constant was picked.
+
+## Limits of this read
+
+Three windows, no whole render, no timing. The arrays I judged were the author's. My own build of
+`c36b5e6aa` gives today and guard 2 to the last value on all three windows, and my build of main gives
+guard 1 on the dragonfly; guard 1 on the other two is the author's. Two runs fell into a reset of the
+graphics driver by another lane (guard 2 on the beetle, today on the dragonfly). I threw them away and
+ran them again, with the same result. Decks L and M hold places on which the guard was tuned. My
+blind judge was one agent, and I had read the author's record. The layer-off column is the author's
+array.
