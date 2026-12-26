@@ -193,3 +193,10 @@ These five move to the shelf when a shelf tool can take a window.
 
 **What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
 stage after the merge; fill without a whole render.
+
+## Memory that a waiting tool holds
+
+numpy and scipy each reserve memory for as many threads as the machine has, 1.5 GB in all on 32, even in a tool that
+only waits; so `import bench` and the programs in `scripts/` ask for 4 threads (0.24 GB) before numpy is loaded. Set
+`OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` yourself before Python starts, and yours stand: 1 for a tool that mostly
+waits, more for heavy matrix work. A script of your own that loads numpy before `bench` has to set them itself.
