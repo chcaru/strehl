@@ -595,6 +595,13 @@ pub(crate) mod tests {
         assert!(lost.ends_with("an error: Error in Device::poll / Parent device is lost"));
     }
 
+    /// The process's device is let go, lost or well: the tests that move the flag by hand
+    /// count on there being none.
+    fn leave_no_device() {
+        mark_current("the test is over".into());
+        crate::reset_after_loss();
+    }
+
     /// Rounds of one copy each on a well device: 32 threads wait for it in slices so
     /// short that some end just as another empties the queue, four poll, and one runs
     /// `beside` until those waits have ended.
@@ -655,7 +662,7 @@ pub(crate) mod tests {
         let before = emptied();
         let rounds = rounds(Duration::from_secs(20), |_, _| ());
         let lost = device_lost();
-        crate::reset_after_loss();
+        leave_no_device();
         println!("{rounds} rounds, wgpu stopped {} polls", emptied() - before);
         assert_eq!(lost, None);
     }
@@ -690,7 +697,7 @@ pub(crate) mod tests {
             }
         });
         let lost = device_lost();
-        crate::reset_after_loss();
+        leave_no_device();
         println!(
             "{rounds} rounds, {count:?} read-backs, wgpu stopped {} polls, lost: {lost:?}",
             emptied() - before
