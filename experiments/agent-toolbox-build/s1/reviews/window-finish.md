@@ -266,3 +266,26 @@ changed neither the test nor what it tests (ARGUED: a race between tests that sh
 The time and the memory of a fill. `look([S, a])` on an opened photograph of the library: not opened
 here; the same Develop was used through the program. The join's mend and pit cure against a whole
 render of their own.
+
+## Second read: the mends, at `30251c878`
+
+**It may merge.** The program read is the author's, which names itself `30251c878092` without `-dirty`.
+Main's is `c4d11aaafd21`.
+
+* **The probes** (`mends_probe.py`, MEASURED). Each failed on `701af5dcf` and passes now. `.edge` is 896
+  for a merge folded anew and 256 with the render's own. The printed line gives the file's own words. A
+  record without `beyond`, `gains`, `matrix`, `subject` or `ceiling` is refused by the field's name.
+  With `finish.json` deleted, the same call of `window` writes it again and `finish` then works. The
+  page and the sheets were read: each says what was asked.
+* **Mend 1 is right.** 896 is the fold's own edge. A place between 256 and 896 warns and is not
+  refused. The figures on the page (0.3, and 23, 213 and 11) are those of this review.
+* **The merge in `window.rs`.** `--camera` names the noise for the pit cure, the one-exposure rule and
+  the finish. The rule is set once, after the noise is known, and is not set twice. The text equals the
+  engine lane's `28f5860b3`.
+* **Same bytes** (`mends_bytes.py`, MEASURED). My made stack, 3072 x 2560, main's program against this
+  one, card and processor, engine defaults and the owner's fuller settings: master and depth map are the
+  same bytes, and no pixel of the photograph differs. Its file differs in the build's name. With one
+  shot of the stack changed, 39,177 depth values differ, so that comparison can fail.
+
+Left for later: a refusal for a lost `finish.json` also drops the window's note. Whoever then hands in
+`measured=` and opens the window again another day gets a whole render, without having asked for it.
