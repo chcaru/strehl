@@ -16165,9 +16165,13 @@ mod tests {
     ///
     /// Each half ends by clearing its variable and re-asserting the unset
     /// result, so a leaked variable fails here rather than in whichever test
-    /// happens to run next.
+    /// happens to run next. The test runs in a process of its own: other tests
+    /// read the whole environment (`optical_restore::trial_setting`).
     #[test]
     fn the_merge_environment_channels_behave() {
+        if !crate::test_alone::alone("merge_cmd::tests::the_merge_environment_channels_behave") {
+            return;
+        }
         // SAFETY: single-threaded within this test; see the doc comment.
         unsafe { std::env::remove_var(MERGE_BACKEND_ENV) };
         unsafe { std::env::remove_var(BAND_WORKERS_ENV) };
@@ -16528,6 +16532,11 @@ mod tests {
     ///    and "configured" is easy to conflate with "would change pixels".
     #[test]
     fn the_estimator_refuses_a_configured_defect_correction_it_cannot_apply() {
+        if !crate::test_alone::alone(
+            "merge_cmd::tests::the_estimator_refuses_a_configured_defect_correction_it_cannot_apply",
+        ) {
+            return;
+        }
         // SAFETY: single-threaded within this test; see the doc comment.
         unsafe { std::env::remove_var("STREHL_DEFECT") };
         unsafe { std::env::remove_var("STREHL_DEFECT_ARM") };

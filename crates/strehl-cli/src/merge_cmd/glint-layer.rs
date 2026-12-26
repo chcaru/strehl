@@ -1820,24 +1820,7 @@ pub(super) mod tests {
     /// test that sets it runs in a process of its own. True there; elsewhere it runs
     /// the test `name` (its path under `merge_cmd`) in such a process and fails with it.
     pub(in crate::merge_cmd) fn alone(name: &str) -> bool {
-        const ALONE: &str = "GLINT_TEST_ALONE";
-        if std::env::var_os(ALONE).is_some_and(|v| v == name) {
-            return true;
-        }
-        let out = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", &format!("merge_cmd::{name}")])
-            .args(["--include-ignored", "--nocapture"])
-            .env(ALONE, name)
-            .output()
-            .expect("the child runs");
-        let said = String::from_utf8_lossy(&out.stdout);
-        let why = String::from_utf8_lossy(&out.stderr);
-        println!("{said}{why}");
-        assert!(
-            out.status.success() && said.contains("1 passed; 0 failed"),
-            "{name} failed in its own process"
-        );
-        false
+        crate::test_alone::alone(&format!("merge_cmd::{name}"))
     }
 
     /// A layer of today's settings that takes `w` by `h` frames ([`add`]).

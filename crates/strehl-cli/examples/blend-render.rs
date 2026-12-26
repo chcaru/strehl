@@ -40,8 +40,15 @@
 mod align_cmd;
 /// `align_cmd`'s gather carries highlight-fusion patches; this tool never
 /// fuses (T1: the examples stopped compiling when the field was added).
+/// `ui-progress.rs` names the planes still clipped in its highlights line.
+#[allow(dead_code)]
 mod highlight_fusion {
     pub(crate) struct Fusion;
+    pub(crate) struct StillClipped {
+        pub(crate) planes: usize,
+        pub(crate) first: u64,
+        pub(crate) last: u64,
+    }
 }
 #[allow(dead_code)]
 #[path = "../src/image_out.rs"]

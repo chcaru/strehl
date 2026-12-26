@@ -1004,14 +1004,15 @@ fn run_source(output: PathBuf, s: &Settings, source: &impl PyramidFrameSource) -
         source,
     )
 }
+const REQUIRED: [(&str, &str); 5] = [
+    ("STREHL_DEFECT", "off"),
+    ("STREHL_FIX_CA", "off"),
+    ("STREHL_FULLRES_GATHER", "1"),
+    ("STREHL_PYRAMID_WORKERS", "2"),
+    ("RAYON_NUM_THREADS", "2"),
+];
 fn environment() -> Result<BTreeMap<String, String>> {
-    let required = [
-        ("STREHL_DEFECT", "off"),
-        ("STREHL_FIX_CA", "off"),
-        ("STREHL_FULLRES_GATHER", "1"),
-        ("STREHL_PYRAMID_WORKERS", "2"),
-        ("RAYON_NUM_THREADS", "2"),
-    ];
+    let required = REQUIRED;
     for (k, v) in required {
         ensure!(
             std::env::var(k).as_deref() == Ok(v),
@@ -1249,6 +1250,16 @@ fn m194g_noise_production_bridge() -> Result<()> {
 
 mod private_controls {
     use super::*;
+    /// Whether the control `name` runs here: under its harness, which gives it
+    /// a folder and pins the environment, or in a process of its own made so.
+    fn here(name: &str) -> bool {
+        let module = module_path!().split_once("::").unwrap().1;
+        crate::test_alone::harness_or_alone(
+            &format!("{module}::{name}"),
+            &format!("{GP}PRIVATE_OUTPUT"),
+            Some(&REQUIRED),
+        )
+    }
     fn dir(name: &str) -> Result<PathBuf> {
         let root = PathBuf::from(env("PRIVATE_OUTPUT")?);
         fs::create_dir_all(&root)?;
@@ -1281,6 +1292,9 @@ mod private_controls {
     }
     #[test]
     fn m194g_private_source_rails_and_fault() -> Result<()> {
+        if !here("m194g_private_source_rails_and_fault") {
+            return Ok(());
+        }
         let root = dir("rails")?;
         let mut data = vec![1000; WIDTH * HEIGHT];
         for (i, v) in [0, 511, 512, 15360].into_iter().enumerate() {
@@ -1306,6 +1320,9 @@ mod private_controls {
     }
     #[test]
     fn m194g_private_bounded_json_paths_aliases() -> Result<()> {
+        if !here("m194g_private_bounded_json_paths_aliases") {
+            return Ok(());
+        }
         let root = dir("json-paths")?;
         let file = root.join("large");
         fs::write(&file, [0u8; 18])?;
@@ -1344,6 +1361,9 @@ mod private_controls {
     }
     #[test]
     fn m194g_private_settings_geometry() -> Result<()> {
+        if !here("m194g_private_settings_geometry") {
+            return Ok(());
+        }
         environment()?;
         let s = baseline();
         let (d, _, g) = prepared(&s)?;
@@ -1396,6 +1416,9 @@ mod private_controls {
     }
     #[test]
     fn m194g_private_manifest_schema_tuple_controls() -> Result<()> {
+        if !here("m194g_private_manifest_schema_tuple_controls") {
+            return Ok(());
+        }
         let valid = manifest_fixture();
         validate_manifest(valid.clone())?;
         let replacements = [
@@ -1544,6 +1567,9 @@ mod private_controls {
     }
     #[test]
     fn m194g_private_ledger_changed_input() -> Result<()> {
+        if !here("m194g_private_ledger_changed_input") {
+            return Ok(());
+        }
         let root = dir("ledger")?;
         let file = root.join("input.json");
         let original = br#"{"n":1}"#;
@@ -1622,6 +1648,9 @@ mod private_controls {
     }
     #[test]
     fn m194g_private_actual_plan_controls() -> Result<()> {
+        if !here("m194g_private_actual_plan_controls") {
+            return Ok(());
+        }
         environment()?;
         let root = dir("plans")?;
         let manifest = validate_manifest(manifest_fixture())?;
