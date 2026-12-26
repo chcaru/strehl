@@ -118,6 +118,7 @@ enum Kernel {
     GlVar,
     GlOpen,
     GlLine,
+    GlKeep,
     TileMax,
     HlPinMax,
     HlApart,
@@ -924,6 +925,9 @@ struct DepthPlan {
 
 /// The glint layer's totals: per plane `sum w x`, `sum w`, frames added.
 pub type GlintTotals = (Vec<Vec<f32>>, Vec<f32>, usize);
+
+/// The values a pixel keeps of the lines ([`GpuFold::glint_lines`]).
+pub const GLINT_LINES: usize = 6;
 
 /// The glint layer on the device ([`GpuFold::enable_glint`]).
 #[derive(Clone, Copy, Debug)]
@@ -2544,8 +2548,28 @@ impl GpuFold {
                     Kernel::GlLine,
                     Params {
                         a: [n, l.luma_keep, l.var_lv[0], n],
-                        b: [(l.planes as u32 + 1) * n, 0, 0, 0],
+                        b: [2 * n, 0, 0, 0],
                         f: [floor, share, 0.0, 0.0],
+                        ..Default::default()
+                    },
+                    n0,
+                );
+                for (src, dst, down) in [(2 * n, 0, 0), (0, n, 1)] {
+                    rec.push(
+                        Kernel::GlOpen,
+                        Params {
+                            a: [src, w, h, dst],
+                            b: [down, 1, 1, 0],
+                            ..Default::default()
+                        },
+                        n0,
+                    );
+                }
+                rec.push(
+                    Kernel::GlKeep,
+                    Params {
+                        a: [2 * n, n, l.luma_keep, n],
+                        b: [(l.planes as u32 + 1) * n, l.plane_lv[0][0], stride, 0],
                         ..Default::default()
                     },
                     n0,
@@ -4206,7 +4230,7 @@ impl GpuFold {
     /// (the same kernels on the same luma). [`Self::glint_totals`] reads the
     /// totals back.
     /// With `lines` every pixel also keeps what the engine's `glint_spare` keeps,
-    /// two more values ([`Self::glint_lines`]).
+    /// [`GLINT_LINES`] more values ([`Self::glint_lines`]).
     pub fn enable_glint(
         &mut self,
         power: u32,
@@ -4234,8 +4258,12 @@ impl GpuFold {
         if (0..l.planes).any(|c| l.plane_lv[c][0] != l.plane_lv[0][0] + c as u32 * stride) {
             return Err("the glint layer: planes not evenly spaced in the work arena".into());
         }
+        if lines.is_some() && l.planes != 12 {
+            return Err("the glint layer's lines need the twelve carried planes".into());
+        }
         let n = l.sizes[0].pixels() as u64;
-        let bytes = (l.planes as u64 + 1 + if lines.is_some() { 2 } else { 0 }) * n * 4;
+        let kept = if lines.is_some() { GLINT_LINES } else { 0 };
+        let bytes = (l.planes + 1 + kept) as u64 * n * 4;
         if bytes > self.binding {
             return Err(format!(
                 "the glint layer's {bytes} bytes exceed this device's {} byte binding limit",
@@ -4282,16 +4310,20 @@ impl GpuFold {
         Ok((num, den, plan.frames))
     }
 
-    /// What each pixel kept of the shot that shows the most of a thin lit thing
-    /// there, and that shot's light ([`Self::enable_glint`]). Waits for the device.
-    pub fn glint_lines(&mut self) -> Result<[Vec<f32>; 2], String> {
+    /// What each pixel kept ([`Self::enable_glint`]): how much the shot that shows the
+    /// most of a thin lit thing there shows, and its green; the same of the shot that
+    /// shows the most within two pixels, and its red, green and blue. Waits for the
+    /// device.
+    pub fn glint_lines(&mut self) -> Result<[Vec<f32>; GLINT_LINES], String> {
         if self.glint_plan.is_none_or(|p| p.lines.is_none()) {
             return Err("the glint layer keeps no lines".into());
         }
         let n = self.layout.sizes[0].pixels();
-        let mut best = self.read_glint((self.layout.planes + 1) * n, 2 * n)?;
-        let light = best.split_off(n);
-        Ok([best, light])
+        let mut kept: [Vec<f32>; GLINT_LINES] = Default::default();
+        for (k, v) in kept.iter_mut().enumerate() {
+            *v = self.read_glint((self.layout.planes + 1 + k) * n, n)?;
+        }
+        Ok(kept)
     }
 
     /// `total` values of the glint layer's buffer, from `first`.

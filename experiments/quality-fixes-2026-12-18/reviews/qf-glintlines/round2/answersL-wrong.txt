@@ -1,0 +1,36 @@
+1 A 0 0 0 1 B: beads run together
+2 same 0 0 0 0
+3 A 0 0 1 0 B: white dots along the rim
+4 B 1 1 0 0 A: hollow bead
+5 A 0 0 1 0 B: more of an outline
+6 same 0 0 0 0
+7 B 2 0 2 0 both torn; B keeps the upper column
+8 same 0 0 0 0
+9 B 0 1 1 0 B: white beads as the shot, one navy pixel
+10 B 0 1 0 0 A: beads run together
+11 same 0 0 0 0
+12 A 0 0 2 1 B: the left bar is a blurred box
+13 A 0 0 0 1 B: the line is softer
+14 same 0 0 0 0
+15 A 0 0 1 1 B: a dark teal edge, the magenta edge gone
+16 A 0 0 2 2 B: hollow, an outline
+17 B 2 1 0 0 A: the glint is a long smear
+18 A 0 0 1 0 B: an outline
+19 B 0 1 0 0 A: the bead is melted in
+20 B 0 1 0 0 A: the bright edge is melted
+21 B 0 3 0 0 A: the glint is gone
+22 A 0 0 0 1 B: the line is thicker
+23 same 2 0 2 0 both cracked
+24 A 0 0 0 1 B: the end is flattened
+25 A 0 0 2 0 B: coloured confetti in the green glint
+26 A 0 0 0 1 B: wider
+27 same 0 0 0 0
+28 B 2 3 0 0 A: the hair is a smear with a patch
+29 A 0 0 0 1 B: the lit edge is duller
+30 A 0 0 0 1 B: the small point is gone
+31 A 0 0 2 3 B: the glint is gone, a grey disc
+32 A 1 0 1 1 A has a grey frame, B a wrong shape
+33 same 0 0 0 0
+34 B 1 1 0 0 A: a yellow disc
+35 B 1 0 0 0 A: a hard square edge
+36 same 0 0 0 0
