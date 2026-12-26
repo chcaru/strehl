@@ -1,0 +1,46 @@
+seen beetle lit 620920 | >=1.5: 0 places 0 px, chance 0, 5 px | >=2.0: 0 places 0 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+seen scarab lit 1989818 | >=1.5: 1 places 423 px, chance 0, 0 px | >=2.0: 1 places 61 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+seen dragonfly lit 5929989 | >=1.5: 1 places 115 px, chance 0, 1 px | >=2.0: 1 places 43 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+whole (2592, 2592, 3)
+whole (2592, 2592, 3)
+whole (2592, 2592, 3)
+whole (2004, 1800, 3)
+whole (2004, 1800, 3)
+whole (2004, 1800, 3)
+whole scarab lit 2343928 | >=1.5: 6 places 856 px, chance 0, 0 px | >=2.0: 2 places 249 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+whole dragonfly lit 8459506 | >=1.5: 0 places 7 px, chance 0, 0 px | >=2.0: 0 places 0 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+nolayer beetle lit 613188 | >=1.5: 0 places 0 px, chance 0, 0 px | >=2.0: 0 places 0 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+nolayer scarab lit 1990331 | >=1.5: 1 places 379 px, chance 0, 0 px | >=2.0: 1 places 49 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+nolayer dragonfly lit 5927670 | >=1.5: 3 places 166 px, chance 0, 0 px | >=2.0: 1 places 36 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+final beetle lit 31876952 | >=1.5: 2 places 148 px, chance 0, 4 px | >=2.0: 0 places 0 px, chance 0, 4 px | >=3.0: 0 places 0 px, chance 0, 4 px | >=4.0: 0 places 0 px, chance 0, 4 px
+final scarab lit 17576747 | >=1.5: 60 places 8991 px, chance 1, 32 px | >=2.0: 47 places 6843 px, chance 0, 0 px | >=3.0: 21 places 2997 px, chance 0, 0 px | >=4.0: 8 places 1123 px, chance 0, 0 px
+final second lit 15447685 | >=1.5: 0 places 0 px, chance 6, 799 px | >=2.0: 0 places 0 px, chance 6, 779 px | >=3.0: 0 places 0 px, chance 5, 332 px | >=4.0: 0 places 0 px, chance 1, 71 px
+linear beetle lit 12902568 | >=1.5: 1 places 44 px, chance 5, 130 px | >=2.0: 1 places 23 px, chance 2, 44 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+linear scarab lit 13742492 | >=1.5: 73 places 7214 px, chance 1, 21 px | >=2.0: 25 places 2994 px, chance 0, 10 px | >=3.0: 6 places 474 px, chance 0, 0 px | >=4.0: 1 places 44 px, chance 0, 0 px
+linear dragonfly lit 21352671 | >=1.5: 1 places 37 px, chance 1, 17 px | >=2.0: 0 places 10 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+linear second lit 10642877 | >=1.5: 0 places 0 px, chance 3, 341 px | >=2.0: 0 places 0 px, chance 1, 151 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+linear beetle r places 959 px flagged 31602 lit px 12902568 share 0.24493 %
+arm:today:3 scarab lit 3544112 | >=1.5: 83 places 26026 px, chance 0, 0 px | >=2.0: 67 places 21124 px, chance 0, 0 px | >=3.0: 53 places 14650 px, chance 0, 0 px | >=4.0: 40 places 9867 px, chance 0, 0 px
+arm:rule:3 scarab lit 3541241 | >=1.5: 5 places 1091 px, chance 0, 0 px | >=2.0: 4 places 958 px, chance 0, 0 px | >=3.0: 3 places 899 px, chance 0, 0 px | >=4.0: 3 places 800 px, chance 0, 0 px
+arm:today-no-layer:3 scarab lit 3544050 | >=1.5: 91 places 28467 px, chance 0, 0 px | >=2.0: 75 places 23344 px, chance 0, 0 px | >=3.0: 55 places 15825 px, chance 0, 0 px | >=4.0: 44 places 10496 px, chance 0, 0 px
+arm:whole:3 scarab lit 3541991 | >=1.5: 97 places 18133 px, chance 0, 0 px | >=2.0: 61 places 10010 px, chance 0, 0 px | >=3.0: 20 places 2669 px, chance 0, 0 px | >=4.0: 4 places 853 px, chance 0, 0 px
+arm:today:3 beetle lit 6292304 | >=1.5: 1 places 71 px, chance 0, 0 px | >=2.0: 1 places 17 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+arm:rule:3 beetle lit 6291835 | >=1.5: 0 places 0 px, chance 0, 0 px | >=2.0: 0 places 0 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+arm:today-no-layer:3 beetle lit 6290136 | >=1.5: 2 places 94 px, chance 2, 109 px | >=2.0: 1 places 19 px, chance 1, 80 px | >=3.0: 0 places 0 px, chance 1, 39 px | >=4.0: 0 places 0 px, chance 1, 14 px
+arm:whole:3 beetle lit 6313626 | >=1.5: 4 places 346 px, chance 0, 0 px | >=2.0: 4 places 330 px, chance 0, 0 px | >=3.0: 2 places 211 px, chance 0, 0 px | >=4.0: 2 places 127 px, chance 0, 0 px
+arm:today:3 dragonfly lit 10741194 | >=1.5: 8 places 1364 px, chance 0, 2 px | >=2.0: 6 places 868 px, chance 0, 0 px | >=3.0: 2 places 193 px, chance 0, 0 px | >=4.0: 1 places 83 px, chance 0, 0 px
+arm:rule:3 dragonfly lit 10741693 | >=1.5: 7 places 2059 px, chance 0, 1 px | >=2.0: 6 places 1633 px, chance 0, 0 px | >=3.0: 3 places 1229 px, chance 0, 0 px | >=4.0: 3 places 1030 px, chance 0, 0 px
+arm:today-no-layer:3 dragonfly lit 10740473 | >=1.5: 9 places 1342 px, chance 0, 1 px | >=2.0: 5 places 887 px, chance 0, 0 px | >=3.0: 2 places 193 px, chance 0, 0 px | >=4.0: 1 places 83 px, chance 0, 0 px
+arm:whole:3 dragonfly lit 10742927 | >=1.5: 2 places 357 px, chance 1, 64 px | >=2.0: 1 places 248 px, chance 1, 60 px | >=3.0: 0 places 4 px, chance 1, 25 px | >=4.0: 0 places 0 px, chance 0, 2 px
+scarab signed mean, all lit px , per cent of level: median over planes, then the largest and its plane
+scarab signed mean, sharp cells , per cent of level: median over planes, then the largest and its plane
+scarab locked at 7 px, root , per cent of level: median over planes, then the largest and its plane
+beetle signed mean, all lit px , per cent of level: median over planes, then the largest and its plane
+beetle signed mean, sharp cells , per cent of level: median over planes, then the largest and its plane
+beetle locked at 7 px, root , per cent of level: median over planes, then the largest and its plane
+dragonfly signed mean, all lit px , per cent of level: median over planes, then the largest and its plane
+dragonfly signed mean, sharp cells , per cent of level: median over planes, then the largest and its plane
+dragonfly locked at 7 px, root , per cent of level: median over planes, then the largest and its plane
+m0 both.ggs lit 11777592 | >=1.5: 1 places 24 px, chance 0, 0 px | >=2.0: 0 places 0 px, chance 0, 0 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+m3 both.ggs lit 14867881 | >=1.5: 3 places 189 px, chance 1, 240 px | >=2.0: 1 places 83 px, chance 1, 240 px | >=3.0: 0 places 0 px, chance 0, 0 px | >=4.0: 0 places 0 px, chance 0, 0 px
+m3 both.gw lit 19467606 | >=1.5: 13 places 1022 px, chance 23, 2731 px | >=2.0: 5 places 489 px, chance 19, 1936 px | >=3.0: 1 places 15 px, chance 5, 400 px | >=4.0: 0 places 0 px, chance 0, 0 px

@@ -12,6 +12,9 @@ impl Line {
             format!("\u{201c}{}\u{201d}", self.name)
         };
         match self.act.as_str() {
+            "step" | "try" if self.kind == LAYER && !self.changes.is_empty() => {
+                self.layer_in_words()
+            }
             "step" | "try" => {
                 let what = if !self.changes.is_empty() {
                     changes_in_words(&self.changes)

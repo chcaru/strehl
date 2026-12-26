@@ -53,6 +53,22 @@ def write(path, a, turn=1):
     return path
 
 
+def made_with_settings(folder, of):
+    """The photograph that `stack('made with settings')` opens: one render of `made(of)`, and beside it the settings that
+    a desktop leaves with a photograph that it saved. A history of its steps can lie beside those."""
+    import shutil
+    settings = folder / 'master.strehl-edits.json'
+    if not settings.is_file():
+        folder.mkdir(parents=True, exist_ok=True)
+        made(of)
+        shutil.copyfile(of / 'layer-on' / 'master.tiff', folder / 'master.tiff')
+        sliders = ('exposure', 'contrast', 'highlights', 'shadows', 'whites', 'blacks', 'vibrance', 'saturation', 'temperature',
+                   'tint')
+        settings.write_text(json.dumps({'version': 1, 'global': dict.fromkeys(sliders, 0.0), 'regions': [], 'hdr': {
+            'reference_white_nits': 203.0, 'peak_nits': 1000.0, 'quality': 90, 'speed': 6}}), 'utf-8')
+    return {'renders': [str(folder)], 'turn': 1, 'settings': str(settings)}
+
+
 def made(folder):
     """The photograph that `stack('made')` opens: three renders of one made shell, and where they came from."""
     if not (folder / 'done').is_file():
