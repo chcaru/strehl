@@ -1,10 +1,11 @@
-"""The cenotaph: stand inside one insect as in a vaulted tomb, where each real pit lets down one shaft of light.
+"""The cenotaph: stand inside one insect, where each real pit lets down a shaft of light.
 
 python make.py --master picture.tiff --depth depth.npy --outline outline.png --out folder
-The back of one beetle, seen from above with its head up (else --turn), becomes a hall 60 m wide. It writes
-cenotaph.mp4 (one day in 14 seconds, a loop), cenotaph.jpg (noon) and cenotaph-large.jpg (noon, 6,000 px wide).
---only look draws six small moments first. The film may be stopped and started again.
-Torch with a graphics card is used where it is there; else plain.py does the same work with NumPy, slowly.
+The back of one beetle, seen from above with its head up (else --turn), becomes a hall 60 m wide.
+It writes cenotaph.mp4 (20 seconds, a loop: from the photograph through its back into the hall, one day,
+and out again), cenotaph.jpg (noon) and cenotaph-large.jpg (noon, 6,000 px wide).
+--only look draws eight small moments first. The film may be stopped and started again.
+Torch with a graphics card is used where there is one; else plain.py does the same with NumPy, slowly.
 """
 
 import os
@@ -46,7 +47,8 @@ def lin(a):
 
 
 def load(path, turn=0):
-    """A picture as rows, columns, colours, stood upright; read through a memory map where the file allows it."""
+    """A picture as rows, columns, colours, stood upright; read through a memory map where the file
+    allows it."""
     a = read(path)
     a = a[..., None] if a.ndim == 2 else a[..., :3]
     return np.rot90(a, turn) if turn % 4 else a
@@ -78,7 +80,8 @@ def body_of(mask):
 
 
 def pits_of(c, B):
-    """Small places that differ from their surround, in light or in colour, whichever singles out few places best."""
+    """Small places that differ from their surround, in light or in colour, whichever singles out
+    few places best."""
     Bf = B.astype(np.float32)
     inn = cv2.erode(B, np.ones((31, 31), np.uint8)) > 0
     n = lambda a, s: gb(a * Bf, s) / (gb(Bf, s) + 1e-3)
@@ -137,7 +140,8 @@ def pits_of(c, B):
 
 
 def seam_of(c, B):
-    """The joint of the wing cases: the straightest long line near the middle. Column for each row, and its first and last row."""
+    """The joint of the wing cases: the straightest long line near the middle. Column for each row,
+    and its first and last row."""
     L = np.cbrt(c.sum(2) + 1e-4)
     r = np.abs(cv2.GaussianBlur(L, (0, 0), 2) - cv2.GaussianBlur(L, (0, 0), 7))
     r[B == 0] = 0
@@ -222,6 +226,7 @@ class Hall:
         )[0]
         c = q.permute(1, 2, 0).cpu().numpy()
         del q
+        s.photo = T_(c).permute(2, 0, 1)[None].to(HALF)  # the photograph as it is, for the way in
         rs = lambda p: cv2.resize(
             np.ascontiguousarray(load(p, turn)[..., 0]).astype(np.float32),
             (w, h),
@@ -248,7 +253,8 @@ class Hall:
         s.seam = (sa, sb)
         cols = np.array([np.nonzero(B[y])[0].mean() for y in ys])
         s.cx = float(sx[(sa + sb) // 2]) if sb - sa > 0.25 * len(ys) else float(cols.mean())
-        # the vault: the depth map, much smoothed; the wall falls plumb at the rim. Height chosen by eye.
+        # the vault: the depth map, much smoothed; the wall falls plumb at the rim. Height
+        # chosen by eye.
         Bf = B.astype(np.float32)
         k = 0.035 * w
         d = gb(dep * Bf, k) / (gb(Bf, k) + 1e-3)
@@ -331,7 +337,8 @@ class Hall:
         torch.cuda.empty_cache()
 
     def fine(s):
-        """For the great still: the skin at its full size. The maps of the sun are made by then and their source can go."""
+        """For the great still: the skin at its full size. The maps of the sun are made by then
+        and their source can go."""
         s.T = s.n = None
         s.E[0] = F.avg_pool2d(s.E[0], 2)
         torch.cuda.empty_cache()
@@ -376,7 +383,7 @@ class Hall:
         s.d = torch.tensor(d, device=D, dtype=torch.float32)
         s.k = s.d[:2] / s.d[2]
         N = 4096 if D == "cuda" else 2048
-        s.ex0, s.ey0, s.es = -50.0, s.eye[1] - 32.0, 100.0 / N
+        s.ex0, s.ey0, s.es = -50.0, s.home[1] - 32.0, 100.0 / N
         a = (torch.arange(N, device=D) + 0.5) * s.es
         s.E = [torch.zeros((1, 3, N, N), dtype=HALF, device=D)]
         s.Ez = torch.zeros((1, 1, N, N), dtype=HALF, device=D)
@@ -445,7 +452,8 @@ class Hall:
         s.irr = torch.cat(o).reshape(gh, gw, 3).permute(2, 0, 1)[None]
 
     def light(s, x, y, z, n=2):
-        """Sunlight at points in the hall: the blur of the sun's own width grows with the way from the hole."""
+        """Sunlight at points in the hall: the blur of the sun's own width grows with the way
+        from the hole."""
         fx, fy = x - s.k[0] * z, y - s.k[1] * z
         G = (
             torch.stack([(fx - s.ex0) / 50 - 1, (fy - s.ey0) / 50 - 1], -1)
@@ -484,8 +492,9 @@ class Hall:
             hi = torch.where(q, hi, m)
         return lo
 
-    def wall(s, x, y, dirv, px):
-        """The real skin by the light thrown back from the floor, and the real pits lit from without. px: size of one pixel in metres."""
+    def look(s, x, y, px):
+        """The skin and, as a fourth colour, the pits, as fine as one pixel of px metres can
+        show them."""
         l = (torch.log2((px / s.S * 4).clamp(min=1))).clamp(0, 3.99)
         c = 0
         for i in range(5):
@@ -494,6 +503,12 @@ class Hall:
                 a = s.g(s.pyr[i], x, y)
                 a = a if len(a) == 4 else torch.cat([a, s.g(s.pyr[1], x, y)[3:]])
                 c = c + a * w
+        return c
+
+    def wall(s, x, y, dirv, px):
+        """The real skin by the light thrown back from the floor, and the real pits lit from
+        without. px: size of one pixel in metres."""
+        c = s.look(x, y, px)
         cos = (dirv * s.d[:, None]).sum(0) if dirv.ndim == 2 else 0
         ang = torch.acos(cos.clamp(-1, 1))
         open_ = (
@@ -549,10 +564,10 @@ class Shot:
 
     def __init__(s, W, H, foc=0.7, pitch=16.0, steps=192, ss=1, air=0.024, gain=1.0, man=None):
         s.__dict__.update(locals())
-        s.kept = {}  # the eye never moves: the ways to the walls are found once
+        s.kept, s.moving = {}, False  # while the eye stands still the ways to the walls are found once
 
     def once(s, key, make):
-        if s.W > 2000:
+        if s.W > 2000 or s.moving:
             return make()
         if key not in s.kept:
             s.kept[key] = make()
@@ -612,6 +627,9 @@ class Shot:
             R = [ro[k] + r[k] * rt for k in range(3)]
             fr = 0.4 * (0.04 + 0.96 * (1 - r[2].clamp(0, 1)) ** 5) * jn * (0.7 + 0.6 * sh_)
             C[:, fl] += hall.wall(R[0], R[1], r, (rt + tt) * px) * fr
+            if s.man is not None:  # and the dark at the feet
+                far_ = ((x - s.man[0]) / 0.42) ** 2 + ((y - s.man[1]) / 0.5) ** 2
+                C[:, fl] *= 1 - 0.9 * torch.exp(-(far_**1.5))
         if s.man is not None:
             m = torch.tensor([s.man[0], s.man[1], s.man[2] + 0.9], device=D) - torch.tensor(
                 e, device=D, dtype=torch.float32
@@ -638,11 +656,20 @@ class Shot:
                         ]
                     )
                     n = n / n.norm(dim=0)
-                    C[:, ix] = 0.95 * hall.light(q[0], q[1], q[2], 4) * (
-                        (n * hall.d[:, None]).sum(0) * 0.72 + 0.28
-                    ).clamp(min=0) ** 1.3 * (
-                        0.62 + 0.38 * ((q[2] - 0.2) / 1.2).clamp(0, 1)
-                    ) + hall.under * hall.irr.mean() * (0.7 - 0.5 * n[2])
+                    # a dark body: the sun's own light where it falls, and
+                    # softly the light of the sun's side
+                    side = np.array([math.tanh(7 * float(hall.d[0])), 0.12, 0.3], np.float32)
+                    side = torch.tensor(side / np.linalg.norm(side), device=D)
+                    tint = hall.irr.mean(axis=(2, 3))[0]
+                    tint = 0.4 + 0.6 * tint / (tint.max() + 1e-6)
+                    k = (n * side[:, None]).sum(0).clamp(0, 1) ** 1.8
+                    low = 0.35 + 0.65 * ((q[2] - 0.3) / 1.2).clamp(0, 1)
+                    C[:, ix] = (
+                        0.4
+                        * hall.light(q[0], q[1], q[2], 4)
+                        * (n * hall.d[:, None]).sum(0).clamp(min=0)
+                        + hall.coat * hall.day * tint[:, None] * k * low
+                    )
                     end[ix] = t_[got]
         end = end.reshape(1, 1, *sh)
         C = C.reshape(1, 3, *sh)
@@ -684,6 +711,50 @@ class Shot:
             o[y:Y] = screen(q, e, y)
         return o
 
+    def above(s, hall, e, skin, glow):
+        """The same back from without: the photograph laid over the vault, its pits and its seam
+        lit from within."""
+        o, ss = np.zeros((s.H, s.W, 3), np.uint8), 2
+        x0, y0, z0 = hall.eye
+        for a in range(0, s.H, 270):
+            b = min(s.H, a + 270)
+            j, i = torch.meshgrid(
+                (torch.arange((b - a) * ss, device=D) + 0.5) / ss + a,
+                (torch.arange(s.W * ss, device=D) + 0.5) / ss,
+                indexing="ij",
+            )
+            d = s.rays(i, j).reshape(3, -1)
+            down = d[2] < -1e-4
+            dz = torch.where(down, d[2], -1.0)
+            t = ((hall.zmax - z0) / dz).clamp(min=0)
+            floor = -z0 / dz
+            end = torch.where(down, floor, 140.0)
+            end = torch.minimum(end, t + 140)
+            see = down if z0 > hall.zmax else torch.ones_like(t, dtype=BOOL)
+            st = (end - t) / 224
+            run = torch.ones_like(t, dtype=BOOL)
+            under = lambda t: hall.g(hall.h, x0 + d[0] * t, y0 + d[1] * t)[0] >= z0 + d[2] * t
+            for _ in range(224):
+                run &= ~under(t + st)
+                t = torch.where(run, t + st, t)
+            lo, hi = t, t + st
+            for _ in range(8):
+                m = (lo + hi) / 2
+                q = under(m)
+                hi = torch.where(q, m, hi)
+                lo = torch.where(q, lo, m)
+            see = see & (~run | (down & (floor <= end + 1e-3)))
+            t = torch.where(run, end, hi)
+            x, y = x0 + d[0] * t, y0 + d[1] * t
+            c = hall.look(x, y, t / (s.H * s.foc * ss))
+            c = deep(c[:3] * c[3:] / hall.white) + hall.g(hall.slit, x, y) * 1.6
+            f = lambda q: F.avg_pool2d((q * see).reshape(1, 3, (b - a) * ss, s.W * ss), ss)[0]
+            p = f(hall.g(hall.photo, x, y)) * skin
+            p = torch.where(p < 0.0031308, p * 12.92, 1.055 * p.clamp(min=1e-6) ** (1 / 2.4) - 0.055)
+            c = 1 - (1 - tone(f(c) * glow, e)) * (1 - p.clamp(0, 1))
+            o[a:b] = (c.permute(1, 2, 0).cpu().numpy() * 255 + 0.5).clip(0, 255).astype(np.uint8)
+        return o
+
 
 def tone(c, e=1.0):
     """Linear light to the screen: black stays black, bright light keeps its colour and rolls off."""
@@ -710,12 +781,12 @@ def stand(h):
     z = float(h.g(h.h, torch.tensor([0.0], device=D), torch.tensor([ya], device=D))[0, 0])
     y = float(ya - z / math.tan(math.radians(NOON)))
     h.man = (float((h.sx[h.seam[0]] - h.cx) * h.S), y - 1.6, 0.0)
-    h.eye = (h.man[0] + 1.5, max(y - 22.5, -h.len + 7), 4.0)
+    h.home = h.eye = (h.man[0] + 1.5, max(y - 22.5, -h.len + 7), 4.0)
     print("the seam begins %.0f m from the head, under a vault of %.0f m" % (-ya, z))
 
 
 def dress(h, t=0.0):
-    h.skin, h.pit, h.floor, h.under, h.day = 1.1, 1.0, 1.6, 1.3, 1.0
+    h.skin, h.pit, h.floor, h.coat, h.day = 1.1, 1.0, 1.6, 0.8, 1.0
 
     def dust(x, y, z):
         w = 2 * math.pi * t
@@ -729,12 +800,18 @@ def dress(h, t=0.0):
     h.dust = dust
 
 
-FPS, SECS = 30, 14
+FPS, SECS = 24, 20
+IN, HALL, OUT, BACK = (
+    2.0,
+    6.2,
+    15.4,
+    19.6,
+)  # seconds: the way in begins, the eye stands, the way out, the photograph
 
 
-def day(h, t):
-    """The hall at the moment t (0 to 1) of the loop: the sun rises, slows at noon, sets; then a short night."""
-    u = 2 * ((t + 0.345) % 1) - 1
+def day(h, u):
+    """The hall at one hour of the day: u from -1 (sunrise) over 0 (noon) to 1 (sunset)."""
+    t = (u + 1) / 2 - 0.345
     H = 82 * (0.14 * u + 0.86 * u * abs(u))
     f = min(1, (1 - abs(u)) / 0.2)
     f = f * f * (3 - 2 * f)
@@ -750,22 +827,67 @@ def day(h, t):
     return H
 
 
+def flight(h, shot):
+    """The way of the eye from high above the back, down along it, through it, to its place in the
+    hall."""
+    from scipy.interpolate import PchipInterpolator
+
+    at = lambda x, y: float(h.g(h.h, torch.tensor([x], device=D), torch.tensor([y], device=D))[0, 0])
+    x, y, z = h.home
+    yc = max(y - 2.0, 4 - h.len)
+    zs = at(x, yc)
+    tall = 1.02 * max(h.hh, h.w * shot.H / shot.W) * h.S  # metres of the photograph from top to bottom
+    keys = [  # when, x, y, height, pitch, focal length
+        (0.00, (h.w / 2 - 0.5 - h.cx) * h.S, (h.y0 - h.hh / 2 + 0.5) * h.S, tall * 5.0, -90.0, 5.0),
+        (0.40, x * 0.5, y + 6.0, zs + 62.0, -66.0, 0.95),
+        (0.62, x, yc - 9.0, zs + 15.0, -30.0, 0.72),
+        (0.76, x, yc, zs, -6.0, 0.70),
+        (1.00, x, y, z, 16.0, 0.70),
+    ]
+    k = np.array(keys)
+    k[:, [3, 5]] = np.log(k[:, [3, 5]])
+    f = PchipInterpolator(k[:, 0], k[:, 1:])
+
+    def go(q):
+        v = f(q)
+        return (float(v[0]), float(v[1]), float(np.exp(v[2]))), float(v[3]), float(np.exp(v[4]))
+
+    return go, at
+
+
+def moment(h, shot, go, at, sec, e):
+    """One picture of the film. The way out is the way in, backwards."""
+    q = min((sec - IN) / (HALL - IN), (BACK - sec) / (BACK - OUT))
+    q = min(max(q, 0), 1)
+    ease = lambda q: q * q * q * (q * (6 * q - 15) + 10)
+    h.eye, shot.pitch, shot.foc = go(ease(q))
+    shot.moving = q < 1
+    dark = ease(min(q / 0.42, 1))  # the skin goes dark while the pits begin to shine
+    if h.eye[2] >= at(*h.eye[:2]):
+        fade = max(0.0, 1 - q / 0.62)
+        return shot.above(h, e, (1 - dark) ** 2 + 0.10 * dark * fade, 0.30 * dark)
+    day(h, min(max((sec - (HALL + OUT) / 2 + 0.3) * 0.135, -0.84), 0.84))
+    return shot.draw(h, e)
+
+
 def words(img, text):
+    """One line of small capitals at the edge."""
     from PIL import Image, ImageDraw, ImageFont
 
-    p = Image.fromarray(img)
-    s = max(10, round(img.shape[1] / 72))
-    m = round(img.shape[1] * 0.035)
-    ImageDraw.Draw(p).text(
-        (m, img.shape[0] - m),
-        text,
-        font=ImageFont.load_default(s),
-        fill=(136, 142, 140),
-        anchor="ls",
-        stroke_width=max(2, s // 5),
-        stroke_fill=(0, 0, 0),
-    )
-    return np.asarray(p)
+    k = img.shape[1] / 1080
+    try:
+        f = ImageFont.truetype("consola.ttf", max(9, round(20 * k)))
+    except OSError:
+        f = ImageFont.load_default(max(9, round(20 * k)))
+    b = img.shape[0] - round(80 * k)  # only the last rows are touched
+    p = Image.fromarray(img[b:])
+    w, x = ImageDraw.Draw(p), 36 * k
+    for c in text.upper():
+        w.text((x, p.height - 36 * k), c, font=f, fill=(110, 110, 110), anchor="ls")
+        x += f.getlength(c) + 0.12 * 20 * k
+    img = img.copy() if not img.flags.writeable else img
+    img[b:] = np.asarray(p)
+    return img
 
 
 MARKS = "photograph captured, hall and light computed"
@@ -797,7 +919,7 @@ def main():
     p.add_argument(
         "--only",
         choices=["film", "still", "look"],
-        help="look: six small moments, to judge an animal first",
+        help="look: eight small moments, to judge an animal first",
     )
     p.add_argument(
         "--part",
@@ -805,14 +927,15 @@ def main():
         default=10**6,
         help="draw at most so many frames now; start again for the rest",
     )
-    p.add_argument("--moment", type=float, default=None, help="the moment of the still, 0 to 1")
+    p.add_argument("--moment", type=float, default=0.004, help="hour of the still, -1 to 1, noon is 0")
     p.add_argument("--expose", type=float, default=2.2)
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
     files = []
     if D == "cpu" and not a.only:
         print(
-            "no torch with a card: only the still, 1,440 wide; ask for the film with --only film, it takes most of a day"
+            "no torch with a card: only the still, 1,440 wide; "
+            "--only film draws the film, in most of a day"
         )
         a.only, a.still = "still", 1440
     out = lambda n: (files.append(n), os.path.join(a.out, n))[1]
@@ -822,12 +945,13 @@ def main():
         h = Hall(a.master, a.depth, a.outline, a.turn)
         stand(h)
         shot = Shot(
-            W, H, man=h.man, ss=1 if a.only == "look" else 2, steps=96 if a.only == "look" else 176
+            W, H, man=h.man, ss=1 if a.only == "look" else 2, steps=96 if a.only == "look" else 144
         )
+        go, at = flight(h, shot)
         if a.only == "look":
-            for i in range(6):
-                day(h, (i / 6 + 0.155) % 1)
-                cv2.imwrite(out("look-%d.jpg" % i), shot.draw(h, a.expose)[:, :, ::-1])
+            for i, sec in enumerate((0, 3.4, 4.0, 4.4, 5.0, 6.2, 10.5, 15.0)):
+                o = moment(h, shot, go, at, sec, a.expose)
+                cv2.imwrite(out("look-%d.jpg" % i), o[:, :, ::-1])
         else:
             import shutil
 
@@ -841,55 +965,38 @@ def main():
                 if os.path.exists(f) or left <= 0:
                     continue  # it may be stopped and started again
                 left -= 1
-                day(h, i / n)
-                cv2.imwrite(f, words(shot.draw(h, a.expose), MARKS)[:, :, ::-1])
+                o = moment(h, shot, go, at, i / FPS, a.expose)
+                cv2.imwrite(f, words(o, MARKS)[:, :, ::-1])
             if len([f for f in os.listdir(d) if f.endswith(".png")]) < n:
                 print("frames are missing yet: start again")
                 return
             if ff:
-                subprocess.run(
-                    [
-                        ff,
-                        "-y",
-                        "-loglevel",
-                        "error",
-                        "-framerate",
-                        str(FPS),
+                log = os.path.join(a.out, "passes")
+                tags = "-colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart"
+                for (
+                    turn
+                ) in "12":  # two passes: the photograph at the end stays as sharp as at the start
+                    c = [ff, "-y", "-loglevel", "error", "-framerate", str(FPS)]
+                    c += [
                         "-i",
                         os.path.join(d, "%04d.png"),
                         "-vf",
                         "scale=out_color_matrix=bt709:out_range=tv",
-                        "-c:v",
-                        "libx264",
-                        "-preset",
-                        "slow",
-                        "-crf",
-                        "19",
-                        "-maxrate",
-                        "3300k",
-                        "-bufsize",
-                        "6000k",
-                        "-pix_fmt",
-                        "yuv420p",
-                        "-colorspace",
-                        "bt709",
-                        "-color_primaries",
-                        "bt709",
-                        "-color_trc",
-                        "bt709",
-                        "-movflags",
-                        "+faststart",
-                        out("cenotaph.mp4"),
-                    ],
-                    check=True,
-                )
+                    ]
+                    c += "-c:v libx264 -preset slow -b:v 2300k -pix_fmt yuv420p".split() + tags.split()
+                    c += ["-force_key_frames", str(BACK), "-pass", turn, "-passlogfile", log]
+                    subprocess.run(c + [os.path.join(a.out, "cenotaph.mp4")], check=True)
+                files.append("cenotaph.mp4")
+                for f in os.listdir(a.out):
+                    if f.startswith("passes"):
+                        os.remove(os.path.join(a.out, f))
         num = dict(pits=h.count, metres_a_pixel=h.S / 4, seam_rows=[int(v) * 4 for v in h.seam])
         del h
         torch.cuda.empty_cache()
     if a.only in (None, "still"):
         h = Hall(a.master, a.depth, a.outline, a.turn)
         stand(h)
-        day(h, STILL if a.moment is None else a.moment)
+        day(h, a.moment)
         W = a.still // 4 * 4
         h.fine() if W > 2400 else None
         num = dict(pits=h.count, metres_a_pixel=h.S / 4, seam_rows=[int(v) * 4 for v in h.seam])
@@ -910,6 +1017,5 @@ def main():
     print("made", files)
 
 
-STILL = 0.157  # noon: the blade from the seam stands on the person
 if __name__ == "__main__":
     main()
