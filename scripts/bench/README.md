@@ -11,7 +11,7 @@ and in a sparse checkout first `git sparse-checkout add third-party experiments/
 **For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then `look`, `develop`,
 `renders`, `field` and `offer`, each with its page. `offer(..., out='page.html')` makes one file that a telephone
 opens; `asks(S)[-1].read(text)` takes what comes back through the chat. Before a long capture: `peek`, and `ask`. They need numpy,
-opencv-python, tifffile and psutil in Python. On a PC with one queue for heavy jobs, `BENCH_LOCKS` names its
+opencv-python, tifffile and psutil in Python; `compose` needs fontTools and Pillow as well. On a PC with one queue for heavy jobs, `BENCH_LOCKS` names its
 folder. The rest of this page is about windows.
 
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
@@ -193,3 +193,10 @@ These five move to the shelf when a shelf tool can take a window.
 
 **What it cannot do**: name the winner on the card; stop before a stage and hand back the state; run a
 stage after the merge; fill without a whole render.
+
+## Memory that a waiting tool holds
+
+numpy and scipy each reserve memory for as many threads as the machine has, 1.5 GB in all on 32, even in a tool that
+only waits; so `import bench` and the programs in `scripts/` ask for 4 threads (0.24 GB) before numpy is loaded. Set
+`OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS` yourself before Python starts, and yours stand: 1 for a tool that mostly
+waits, more for heavy matrix work. A script of your own that loads numpy before `bench` has to set them itself.

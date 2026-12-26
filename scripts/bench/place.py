@@ -14,6 +14,7 @@ import types
 
 import numpy as np
 
+from . import closed
 from . import photograph as ph
 
 MARGIN = 128                                        # pixels round a place that the code sees and does not give back
@@ -128,7 +129,7 @@ class Code:
             if value.dtype == object:
                 raise TypeError(f'p.once({name!r}, ...): the function must give a number or an array')
             file.parent.mkdir(exist_ok=True)
-            np.save(file, value)
+            closed.keep(file, lambda f: np.save(f, value))
             shown = np.array2string(value, precision=5, threshold=6)
             print(f'  once: {name} = {shown}, over {len(light) / 1e6:.1f} million pixels, {words}')
         return value[()]
@@ -161,7 +162,7 @@ def small(S):
         out = np.concatenate([a[y:y + 64 * STEP][:h - y, :w].reshape(-1, STEP, w // STEP, STEP, 3).mean((1, 3))
                               for y in range(0, h, 64 * STEP)]).astype(np.float32)
         file.parent.mkdir(exist_ok=True)
-        np.save(file, out)
+        closed.keep(file, lambda f: np.save(f, out))
     from .field import Field
     a = np.rot90(np.load(file), S.turn)
     return Field.of(a, S, STEP, 'a small copy of the light')

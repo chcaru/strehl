@@ -1,0 +1,33 @@
+answers = "A page where a finger stirs the photographed animal into marbled threads, and turning back brings it home whole."
+also = ["stir", "syrup", "marbling", "swirl", "galaxy", "undo", "threads"]
+kind = "study"
+shows = "The animal on black becomes a liquid under the finger and winds up into threads; turned back, it is whole again."
+leaves_as = "a page, one HTML file for a finger or a mouse; on request also a film of 20 s and a still of 6,000 x 7,500"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the rainbow beetle. The program is free, the picture is his."
+unsure = "Speed on a real phone is not measured. No number was set by hand for the second animal. Torch is an optional faster path for the film and the still; without it the film takes about an hour."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the rainbow beetle"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+
+[cost]
+memory = "1.7 GB"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
+
+[[ran]]
+subject = "the black jewel beetle"
+result = "carried"

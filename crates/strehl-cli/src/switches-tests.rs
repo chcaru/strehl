@@ -283,10 +283,33 @@ fn the_desktops_own_words_are_accepted() {
         ("TEMPORAL_ENERGY", "on"),
         ("TEMPORAL_ENERGY", "off"),
     ] {
-        find(&format!("STREHL_{name}"))
-            .unwrap()
-            .takes(value)
-            .unwrap();
+        let s = find(&format!("STREHL_{name}")).unwrap();
+        s.takes(value).unwrap();
+        // Else a render of the desktop would be marked, and could not be exported from there.
+        assert!(
+            s.is_offered(value) || s.debts(value).is_empty(),
+            "{name}={value}"
+        );
+    }
+}
+
+/// The numbers that count as the ordinary value of an option are what the merge has without the option.
+#[test]
+fn a_default_that_is_spelled_out_is_the_default() {
+    let d = strehl_core::pyramid::MergeConfig::default();
+    for (name, value) in [
+        ("pyramid-bands", d.bands as f32),
+        ("pyramid-gate", d.gate),
+        ("pyramid-exponent", d.exponent),
+        ("pyramid-sharpen", d.sharpen_per_octave),
+    ] {
+        let o = option(name).unwrap();
+        assert!(!o.plain.is_empty(), "{name}");
+        for v in &o.plain {
+            assert_eq!(v.parse::<f32>().unwrap(), value, "{name}={v}");
+        }
+        assert!(o.marks(&[value.to_string()]).is_empty(), "{name}={value}");
+        assert!(!o.marks(&["3".into()]).is_empty(), "{name}=3");
     }
 }
 

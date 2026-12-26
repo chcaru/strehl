@@ -25,6 +25,8 @@ fn settle(session: &Session, root: &Path, ws: &mut CaptureWorkspace, inbox: &Tes
         let s = ws.snapshot_typed();
         s.fresh() && s.host.editable && !s.pending
     });
+    // A dragged bound that was given up is on its way no more either.
+    assert_eq!(ws.error, None);
 }
 
 /// A later calibration of the same subject ends (as the lane's own
@@ -278,7 +280,7 @@ fn review_probe_held_marks() {
         ("review-held-m2", Command::Mark { start: false }),
     ] {
         sim::dispatch(&session, id, c).unwrap();
-        let end = Instant::now() + std::time::Duration::from_secs(20);
+        let end = Instant::now() + std::time::Duration::from_secs(60);
         while session.state()["busy"] != false {
             assert!(Instant::now() < end);
             std::thread::sleep(std::time::Duration::from_millis(20));

@@ -14,11 +14,14 @@ enum Prepared {
     Saved(PhotoVersion),
     Unchanged {
         version_id: String,
+        layers: String,
     },
     Restore {
         version_id: String,
         backup: PhotoVersion,
         recipe: DevelopmentRecipe,
+        /// What is said of layers that the version has, or has not.
+        layers: String,
     },
     Export {
         version: PhotoVersion,
@@ -26,7 +29,8 @@ enum Prepared {
         settings: ExportSettings,
         job: crate::development_job::DevelopmentJob,
     },
-    Recorded(PhotoExport),
+    /// And the layers that are not in it, in words.
+    Recorded(PhotoExport, Option<String>),
     Opened,
 }
 struct Pending {
@@ -37,10 +41,38 @@ struct Pending {
     guard: Option<Guard>,
     task: Task<Prepared>,
 }
+/// Of the layers of a version that is brought back, and of those that the photograph
+/// has: none comes or goes with it, and that is said, with a space before it.
+fn layers_of_a_version(
+    version: &DevelopmentRecipe,
+    now: &DevelopmentRecipe,
+    with_history: bool,
+) -> String {
+    let only = |of: &DevelopmentRecipe, other: &DevelopmentRecipe| {
+        let not_there = |l: &&strehl_edit::Layer| other.layers.iter().all(|o| o.id != l.id);
+        let names = of.layers.iter().filter(not_there).map(|l| l.called());
+        names.collect::<Vec<_>>().join(", ")
+    };
+    let (left_out, stays) = (only(version, now), only(now, version));
+    let mut said = String::new();
+    if !left_out.is_empty() {
+        said = format!(" Left out, a layer of this version: {left_out}. ");
+        said += match with_history {
+            true => "Its switch in the list of steps brings it back.",
+            false => "A layer needs the edit history, which is off here.",
+        };
+    }
+    if !stays.is_empty() {
+        said += &format!(" A layer that this version did not have stays: {stays}.");
+    }
+    said
+}
+
 struct Delivery {
     version: PhotoVersion,
     path: PathBuf,
     settings: ExportSettings,
+    left_out: Option<String>,
 }
 struct NameDraft {
     path: PathBuf,
@@ -309,17 +341,23 @@ impl StrehlApp {
         let image = guard.image.clone();
         let source = guard.source.clone();
         let current = self.editor.recipe.clone();
+        let with_history = self.editor.history.is_open();
         self.photo_history.pending = Some(Pending {
             export: None,
             durable: true,
             guard: Some(guard),
             task: jobs::spawn_task("strehl-restore-version", move |cancelled| {
-                let recipe = photographs::read_version(
+                let mut recipe = photographs::read_version(
                     &root, &version, &owner, &image, &source, &cancelled,
                 )?;
+                // A layer is a step, and comes and goes by its switch alone.
+                let layers = layers_of_a_version(&recipe, &current, with_history);
+                recipe.layers.clone_from(&current.layers);
+                recipe = recipe.numbered();
                 if recipe == current {
                     return Ok(Prepared::Unchanged {
                         version_id: version.id,
+                        layers,
                     });
                 }
                 let name = format!(
@@ -333,6 +371,7 @@ impl StrehlApp {
                     version_id: version.id,
                     backup,
                     recipe,
+                    layers,
                 })
             }),
         });
@@ -530,7 +569,7 @@ impl StrehlApp {
                         self.photo_history.status = Some(saved);
                         self.photo_history.dirty = true;
                     }
-                    Prepared::Unchanged { version_id } => {
+                    Prepared::Unchanged { version_id, layers } => {
                         anyhow::ensure!(
                             current,
                             "The photograph changed while restoring. Your current edits were kept."
@@ -542,13 +581,14 @@ impl StrehlApp {
                                 Some(&version_id),
                             );
                         }
-                        self.photo_history.status =
-                            Some("This edit version is already applied.".into());
+                        let status = "This edit version is already applied.";
+                        self.photo_history.status = Some(format!("{status}{layers}"));
                     }
                     Prepared::Restore {
                         version_id,
                         backup,
                         recipe,
+                        layers,
                     } => {
                         self.catalog.add_photo_version(backup)?;
                         self.photo_history.dirty = true;
@@ -571,8 +611,8 @@ impl StrehlApp {
                                 Some(&version_id),
                             );
                         }
-                        self.photo_history.status =
-                            Some("Version restored · Undo returns to your previous edits.".into());
+                        let status = "Version restored · Undo returns to your previous edits.";
+                        self.photo_history.status = Some(format!("{status}{layers}"));
                     }
                     Prepared::Export {
                         version,
@@ -588,18 +628,24 @@ impl StrehlApp {
                         );
                         self.catalog.save()?;
                         self.photo_history.dirty = false;
+                        let left_out = job.recipe().left_out_in_words(settings.hdr);
                         self.editor
                             .export_job(path.clone(), settings.clone(), job)?;
                         self.photo_history.delivery = Some(Delivery {
                             version,
                             path,
                             settings,
+                            left_out,
                         });
                     }
-                    Prepared::Recorded(record) => {
+                    Prepared::Recorded(record, left_out) => {
                         self.catalog.add_photo_export(record)?;
                         self.photo_history.dirty = true;
-                        self.photo_history.status = Some("Export recorded.".into());
+                        let status = "Export recorded.".to_owned();
+                        self.photo_history.status = Some(match left_out {
+                            Some(words) => format!("{status} {words}"),
+                            None => status,
+                        });
                     }
                     Prepared::Opened => {}
                 }
@@ -622,12 +668,13 @@ impl StrehlApp {
                     durable: true,
                     guard: None,
                     task: jobs::spawn_task("strehl-record-export", move |cancelled| {
-                        Ok(Prepared::Recorded(photographs::record_export(
+                        let record = photographs::record_export(
                             &delivery.version,
                             delivery.path,
                             delivery.settings,
                             &cancelled,
-                        )?))
+                        )?;
+                        Ok(Prepared::Recorded(record, delivery.left_out))
                     }),
                 });
             }

@@ -1,0 +1,132 @@
+diff --git a/crates/strehl-gpu/src/group-check.rs b/crates/strehl-gpu/src/group-check.rs
+index 0f06f47d9..26d1e140e 100644
+--- a/crates/strehl-gpu/src/group-check.rs
++++ b/crates/strehl-gpu/src/group-check.rs
+@@ -206,7 +206,7 @@ pub(crate) fn settled(
+             return s;
+         }
+         if std::time::Instant::now() >= deadline {
+-            if crate::lost::emptied() == asked {
++            if crate::lost::emptied() == asked || std::env::var_os("PROBE_BARE").is_some() {
+                 return s;
+             }
+             crate::lost::mark_current(
+diff --git a/crates/strehl-gpu/src/lib.rs b/crates/strehl-gpu/src/lib.rs
+index a5a109bb3..e038e1313 100644
+--- a/crates/strehl-gpu/src/lib.rs
++++ b/crates/strehl-gpu/src/lib.rs
+@@ -1364,9 +1364,13 @@ fn upload_frames(
+     let index = queue.submit([encoder.finish()]);
+     let mapped = up.mapped.clone();
+     up.asked = lost::emptied();
++    let thrown = lost::planted("PROBE_UPLOAD");
+     up.buffer
+         .slice(..)
+         .map_async(wgpu::MapMode::Write, move |r| {
++            if thrown {
++                return lost::note_emptied();
++            }
+             // After a failed re-map (a lost device) the next upload returns
+             // an error instead of writing.
+             let told = if r.is_ok() {
+@@ -2271,9 +2275,13 @@ impl GpuFold {
+             let state = std::sync::Arc::new(std::sync::atomic::AtomicU8::new(0));
+             let mapped = std::sync::Arc::clone(&state);
+             let asked = lost::emptied();
++            let thrown = lost::planted("PROBE_MAPS");
+             buffer
+                 .slice(..)
+                 .map_async(wgpu::MapMode::Read, move |result| {
++                    if thrown {
++                        return lost::note_emptied();
++                    }
+                     mapped.store(
+                         if result.is_ok() { 1 } else { 2 },
+                         std::sync::atomic::Ordering::Release,
+diff --git a/crates/strehl-gpu/src/lost.rs b/crates/strehl-gpu/src/lost.rs
+index 1cbdca175..cbec57673 100644
+--- a/crates/strehl-gpu/src/lost.rs
++++ b/crates/strehl-gpu/src/lost.rs
+@@ -53,6 +53,25 @@ pub(crate) fn emptied() -> u64 {
+     EMPTIED.load(Ordering::Acquire)
+ }
+ 
++/// PLANTED: is this the `name`-th mapping whose callback is to be thrown away?
++pub(crate) fn planted(name: &str) -> bool {
++    static SEEN: Mutex<Vec<(String, usize)>> = Mutex::new(Vec::new());
++    let mut seen = SEEN.lock().unwrap();
++    let at = match seen.iter().position(|s| s.0 == name) {
++        Some(at) => at,
++        None => {
++            seen.push((name.to_owned(), 0));
++            seen.len() - 1
++        }
++    };
++    seen[at].1 += 1;
++    let hit = std::env::var(name).is_ok_and(|n| n == seen[at].1.to_string());
++    if hit {
++        eprintln!("probe           : thrown away: callback {} of {name}", seen[at].1);
++    }
++    hit
++}
++
+ /// One more such poll.
+ pub(crate) fn note_emptied() {
+     EMPTIED.fetch_add(1, Ordering::AcqRel);
+@@ -467,7 +486,7 @@ fn wait_in_slices(
+             }
+             // The slice ended, and another thread's poll emptied the queue before
+             // this one looked. The device is well: look again.
+-            Err(panic) if panic.starts_with(QUEUE_EMPTIED) => note_emptied(),
++            Err(panic) if panic.starts_with(QUEUE_EMPTIED) && std::env::var_os("PROBE_NOMEND").is_none() => note_emptied(),
+             Err(panic) => {
+                 mark_current(format!("wgpu panicked in its poll: {}", one_line(&panic)));
+                 return check(what);
+@@ -670,6 +689,18 @@ pub(crate) mod tests {
+     /// The same moment with read-backs asked for beside it. Such a poll may take a
+     /// callback along (1 of 184,671 did, in a review): that one is a lost device, and no
+     /// read-back is left without an answer or with another error.
++    /// REVIEW: a callback that was dropped without being run, and one that was only late.
++    static DROPPED: AtomicU64 = AtomicU64::new(0);
++    static LATE: AtomicU64 = AtomicU64::new(0);
++    struct Told(Arc<std::sync::atomic::AtomicU8>, bool);
++    impl Drop for Told {
++        fn drop(&mut self) {
++            if !self.1 {
++                DROPPED.fetch_add(1, Ordering::AcqRel);
++            }
++        }
++    }
++
+     #[test]
+     #[ignore = "needs a Vulkan GPU with f64"]
+     fn a_read_back_beside_such_waits_is_told_or_the_device_is_lost() {
+@@ -686,17 +717,26 @@ pub(crate) mod tests {
+                     mapped_at_creation: false,
+                 });
+                 let state = Arc::new(AtomicU8::new(PENDING));
+-                let told = state.clone();
++                let mut told = Told(state.clone(), false);
+                 let asked = emptied();
+                 buffer.slice(..).map_async(wgpu::MapMode::Read, move |r| {
+-                    told.store(if r.is_ok() { MAPPED } else { FAILED }, Ordering::Release);
++                    told.1 = true;
++                    told.0.store(if r.is_ok() { MAPPED } else { FAILED }, Ordering::Release);
+                 });
++                let dropped = DROPPED.load(Ordering::Acquire);
+                 let word = settled(device, &state, asked);
++                if word == FAILED && DROPPED.load(Ordering::Acquire) == dropped {
++                    // Dropped before the count was read, or late.
++                    std::thread::sleep(Duration::from_secs(5));
++                    let came = state.load(Ordering::Acquire) != PENDING;
++                    LATE.fetch_add(u64::from(came), Ordering::AcqRel);
++                }
+                 count.fetch_add(1, Ordering::AcqRel);
+                 assert!(word == MAPPED || device_lost().is_some(), "it said {word}");
+             }
+         });
+         let lost = device_lost();
++        println!("review: dropped unrun {DROPPED:?}, only late {LATE:?}");
+         leave_no_device();
+         println!(
+             "{rounds} rounds, {count:?} read-backs, wgpu stopped {} polls, lost: {lost:?}",

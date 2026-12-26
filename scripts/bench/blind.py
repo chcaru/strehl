@@ -8,6 +8,7 @@ import time
 
 import numpy as np
 
+from . import closed
 from .detail import picture, save_png
 from .help import call
 
@@ -109,7 +110,7 @@ def blind(w, pictures, *, rows=12, size=128, kinds=None, seen=(), out=None, lot=
             drawn from where the two differ most, half from anywhere.
         seen (places, [(x, y), ...]): places that the judge knows already; none is drawn within 100 px of
             one.
-        out (a folder): where the sheet goes. Without it, the window's store.
+        out (a folder): where the sheet goes, and never inside a capture. Without it, the window's store.
         lot (a number): makes the same draw again, for a check. Without it nobody can know the draw.
     Example:
         import numpy
@@ -171,7 +172,7 @@ def blind(w, pictures, *, rows=12, size=128, kinds=None, seen=(), out=None, lot=
                          'picture twice: open a larger place, or name fewer as seen')
     order = draw.permutation(len(places))
     twice = set(draw.permutation(len(places))[:SAME].tolist())
-    store = pathlib.Path(out or w.store)
+    store = closed.folder(out or w.store)
     name = 'blind-' + secrets.token_hex(4)
     folder, keys = store / name, pathlib.Path(w.store) / 'keys'
     folder.mkdir(parents=True)

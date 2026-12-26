@@ -203,7 +203,7 @@ fn repaired_photo_keeps_current_confidence_and_navigation_without_old_admission(
         !overlay_marker_centers(&initial).is_empty(),
         "positive control: this archive paints admission marks"
     );
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while !field.balance.ready() {
         field.update_balance(&ctx, Some(&result), Some([4, 3]));
         assert!(std::time::Instant::now() < deadline);

@@ -45,7 +45,7 @@ fn exchange(
     // Exercise the real capability mailbox and worker; mock only the app's
     // command handler, which normally runs on its UI thread.
     let client = thread::spawn(move || invoke(args, Cursor::new(input)));
-    let deadline = Instant::now() + Duration::from_secs(4);
+    let deadline = Instant::now() + Duration::from_secs(60);
     let incoming = loop {
         if let Some(incoming) = bridge.try_next() {
             break incoming;

@@ -52,6 +52,7 @@ fn an_upload_waits_for_a_callback_that_another_thread_holds() {
         ),
         copy: None,
         mapped: std::sync::Arc::new(AtomicU8::new(group_check::MAPPED)),
+        asked: 0,
     };
     let dst = buffer(
         &device,
@@ -122,9 +123,43 @@ fn a_failed_re_map_is_still_an_error() {
         ),
         copy: None,
         mapped: std::sync::Arc::new(AtomicU8::new(group_check::FAILED)),
+        asked: 0,
     };
     let dst = buffer(&device, wgpu::BufferUsages::COPY_DST, false);
     let said = upload_frames(&device, &queue, &mut up, 4096, &[&[1u8; 4096]], &dst, 0);
     assert_eq!(said, Err("GPU upload buffer was not re-mapped".into()));
     assert_eq!(up.mapped.load(Ordering::Acquire), group_check::FAILED);
+}
+
+/// A re-map whose callback never ran: an error, and only where wgpu stopped a poll since
+/// it was asked for a lost device, which a render answers with a fresh one.
+#[test]
+#[ignore = "needs a Vulkan GPU"]
+fn a_re_map_that_went_with_a_stopped_poll_is_a_lost_device() {
+    let _serial = lost::tests::SERIAL
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let (device, queue) = device();
+    let dst = buffer(&device, wgpu::BufferUsages::COPY_DST, false);
+    for stopped in [false, true] {
+        let mut up = UploadSlot {
+            buffer: buffer(
+                &device,
+                wgpu::BufferUsages::MAP_WRITE | wgpu::BufferUsages::COPY_SRC,
+                true,
+            ),
+            copy: None,
+            mapped: std::sync::Arc::new(AtomicU8::new(group_check::PENDING)),
+            asked: lost::emptied(),
+        };
+        if stopped {
+            lost::note_emptied();
+        }
+        let said = upload_frames(&device, &queue, &mut up, 4096, &[&[1u8; 4096]], &dst, 0);
+        let lost = lost::device_lost();
+        reset_after_loss();
+        let said = said.expect_err("nobody said that it is mapped");
+        assert_eq!(said.starts_with(lost::LOST_PREFIX), stopped, "{said}");
+        assert_eq!(lost.is_some(), stopped, "{lost:?}");
+    }
 }

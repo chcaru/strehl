@@ -1,0 +1,40 @@
+beetle: 1600 cells inside, REAL 1554 (97 %), strong at any depth 1578; taken-out control passes 127 (7.9 %)
+  pair, 1.5 px   kept, middle 0.53 | under a quarter 0.0 %, under half 25.2 %, under 0.8 99.5 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 24.9 %
+  pair, 3.0 px   kept, middle 0.18 | under a quarter 85.6 %, under half 99.1 %, under 0.8 99.9 % | alike, middle 0.58 | all strong: under a quarter 84.7 %, under half 98.3 %
+  today          kept, middle 0.96 | under a quarter 5.9 %, under half 13.3 %, under 0.8 31.3 % | alike, middle 0.98 | all strong: under a quarter 6.6 %, under half 14.4 %
+  next cell      kept, middle -0.00 | under a quarter 95.0 %, under half 97.6 %, under 0.8 99.0 % | alike, middle -0.00 | all strong: under a quarter 94.7 %, under half 97.3 %
+  pits           kept, middle 1.00 | under a quarter 0.0 %, under half 0.3 %, under 0.8 4.1 % | alike, middle 0.99 | all strong: under a quarter 0.5 %, under half 0.8 % | of the lost, back over 0.8 and alike 0.8: 90 %; newly lost 0
+  at the least of all planes at 0.9 of a cell: 87 % of the lost, 7 % of the rest
+  peak GB 0.45
+  today                            back 0 %, middle kept 0.27
+  today + one shot's grain         back 0 %, middle kept 0.27
+  today + grain x 2                back 0 %, middle kept 0.29
+  the pair's mean                  back 100 %, middle kept 1.02
+  one plane of the pair alone      back 100 %, middle kept 1.01
+  plane -20 in its place           back 0 %, middle kept 0.00
+  plane -12 in its place           back 0 %, middle kept 0.00
+  plane +12 in its place           back 0 %, middle kept 0.00
+  plane +20 in its place           back 0 %, middle kept 0.00
+  dark cells 977; the tenth with least drawing 98: spread of two reads over today, middle 1.22; over a single plane 0.95; what was added, likeness with plane q 0.54, with q+1 0.58, the two planes with each other 0.96
+  of them gain over 1.2: 50; added part like BOTH planes at 0.3 or more 47; like one only 0; top of the drawing over noise, middle 3.7
+  examples: 4785,3073(x1.4) 3745,3233(x1.3) 3705,3393(x3.7) 3625,3473(x3.2) 4865,3553(x4.0) 3745,4153(x1.3) 5065,4553(x1.7)
+dragonfly: 3108 cells inside, REAL 2722 (88 %), strong at any depth 3075; taken-out control passes 668 (21.5 %)
+  pair, 1.5 px   kept, middle 0.53 | under a quarter 0.0 %, under half 29.4 %, under 0.8 100.0 % | alike, middle 0.89 | all strong: under a quarter 0.0 %, under half 27.1 %
+  pair, 3.0 px   kept, middle 0.19 | under a quarter 85.4 %, under half 100.0 %, under 0.8 100.0 % | alike, middle 0.60 | all strong: under a quarter 79.4 %, under half 98.1 %
+  today          kept, middle 0.94 | under a quarter 4.3 %, under half 8.5 %, under 0.8 16.9 % | alike, middle 0.99 | all strong: under a quarter 5.9 %, under half 10.7 %
+  next cell      kept, middle 0.00 | under a quarter 95.0 %, under half 98.1 %, under 0.8 99.3 % | alike, middle 0.00 | all strong: under a quarter 94.7 %, under half 97.9 %
+  pits           kept, middle 0.94 | under a quarter 0.1 %, under half 1.3 %, under 0.8 4.3 % | alike, middle 0.99 | all strong: under a quarter 1.5 %, under half 3.3 % | of the lost, back over 0.8 and alike 0.8: 68 %; newly lost 0
+  at the least of all planes at 0.9 of a cell: 83 % of the lost, 4 % of the rest
+  peak GB 0.65
+  today                            back 0 %, middle kept 0.24
+  today + one shot's grain         back 0 %, middle kept 0.24
+  today + grain x 2                back 0 %, middle kept 0.24
+  the pair's mean                  back 100 %, middle kept 1.00
+  one plane of the pair alone      back 100 %, middle kept 1.01
+  plane -20 in its place           back 0 %, middle kept 0.00
+  plane -12 in its place           back 0 %, middle kept 0.00
+  plane +12 in its place           back 0 %, middle kept 0.04
+  plane +20 in its place           back 0 %, middle kept -0.00
+  dark cells 446; the tenth with least drawing 45: spread of two reads over today, middle 1.00; over a single plane 0.50; what was added, likeness with plane q 0.04, with q+1 0.00, the two planes with each other 0.83
+  of them gain over 1.2: 8; added part like BOTH planes at 0.3 or more 7; like one only 0; top of the drawing over noise, middle 3.2
+  examples: 3329,3369(x1.5) 2329,3769(x4.2) 2649,3849(x3.5) 2809,4329(x1.3) 2769,4569(x1.3) 3489,4649(x1.4) 2089,5329(x1.2)

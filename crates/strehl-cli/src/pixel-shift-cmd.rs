@@ -987,6 +987,10 @@ fn measurement_json(m: &GroupMeasurement) -> Value {
             "tile_ratio": bits(w.tile_ratio),
             "local_px": bits(w.local_px),
             "local_tiles": w.local_tiles,
+            "inside": w.inside.map(|i| json!({
+                "pair_shift": i.pair_shift.map(|p| p.map(bits)),
+                "local_px": bits(i.local_px),
+            })),
         })),
         "margins": m.margins,
         "levels_agree": m.levels_agree,
@@ -1038,6 +1042,14 @@ fn measurement_from_json(v: &Value) -> Option<GroupMeasurement> {
                 tile_ratio: unbits(&w["tile_ratio"])?,
                 local_px: unbits(&w["local_px"])?,
                 local_tiles: w["local_tiles"].as_u64()? as usize,
+                // A record of a build before it has none, and keeps its words.
+                inside: match &w["inside"] {
+                    Value::Null => None,
+                    i => Some(Inside {
+                        pair_shift: [pair(&i["pair_shift"][0])?, pair(&i["pair_shift"][1])?],
+                        local_px: unbits(&i["local_px"])?,
+                    }),
+                },
             })
         }
     };
@@ -1744,6 +1756,19 @@ pub struct WitnessSummary {
     /// Tiles with a finite local measure: how much of the frame carries
     /// enough signal for the witness to judge.
     pub local_tiles: usize,
+    /// The pair shifts and the local measure once more, a few photosites
+    /// inside the picture ([`inside_dark_border`]). Only for a group that the
+    /// witness refuses and whose shots read a border without light. The
+    /// verdict's words and the advice to retake read it; whether a group
+    /// passes never does.
+    pub inside: Option<Inside>,
+}
+
+/// [`WitnessSummary::inside`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Inside {
+    pub pair_shift: [[f64; 2]; 2],
+    pub local_px: f64,
 }
 
 /// Everything the group checks compute from a group's four members: a pure
@@ -1931,7 +1956,7 @@ pub fn measure(
     // The witness's photon-transfer bins are for reports only.
     let m = views_of(frames);
     if let Some((c, witness)) = device_check(&m, noise) {
-        return finish_measurement(frames, c, witness).0;
+        return finish_measurement(frames, noise, c, witness).0;
     }
     measure_impl(frames, noise, false).0
 }
@@ -2186,12 +2211,13 @@ fn measure_impl_with(
             pixel_shift::witness_without_ptc(&m, &c.offsets, &c.gains, variance, CHECK_TILE)
         }
     });
-    finish_measurement(frames, c, witness)
+    finish_measurement(frames, noise, c, witness)
 }
 
 /// [`GroupMeasurement`] of a group's check and witness, however measured.
 fn finish_measurement(
     frames: [&strehl_raw::Frame; 4],
+    noise: &strehl_core::noise::NoiseModel,
     c: GroupCheck,
     witness: Option<pixel_shift::Witness>,
 ) -> (GroupMeasurement, Option<pixel_shift::Witness>) {
@@ -2219,6 +2245,7 @@ fn finish_measurement(
             tile_ratio: q(0.99) / q(0.5),
             local_px: local_p99(&w.tile_local_px),
             local_tiles: w.tile_local_px.iter().filter(|v| v.is_finite()).count(),
+            inside: None,
         }
     });
     let a = first.active;
@@ -2229,15 +2256,147 @@ fn finish_measurement(
         first.buffer_height - a.y - a.height,
     ];
     let levels_agree = frames[1..].iter().all(|f| f.levels == first.levels);
-    (
-        GroupMeasurement {
-            check: c,
-            witness: summary,
-            margins,
-            levels_agree,
-        },
-        witness,
-    )
+    let mut m = GroupMeasurement {
+        check: c,
+        witness: summary,
+        margins,
+        levels_agree,
+    };
+    if let Some(inside) = inside_dark_border(frames, noise, &m)
+        && let Some(w) = m.witness.as_mut()
+    {
+        w.inside = Some(inside);
+    }
+    (m, witness)
+}
+
+/// So many samples in a row, all of one value at or under the black level,
+/// make a line without light: a decoder pads its buffer with noughts, and a
+/// program may write a border of one value, while a line that the sensor
+/// read has noise, however dark the scene. A dark ground may lie a little
+/// under the nominal black, so the level alone does not tell: in noise drawn
+/// as the A7CR's the longest run of one value was 13 (the review's draws).
+const NO_LIGHT_RUN: usize = 64;
+
+/// The witness of a refused group once more, a few photosites inside the
+/// picture on every side, so that no shot reads past the picture's edge:
+/// what the shots themselves disagree by. `None` when the witness refuses
+/// nothing, and when every line that the shots read past the edge has light
+/// or noise, so no other group pays for it or can change by it.
+fn inside_dark_border(
+    frames: [&strehl_raw::Frame; 4],
+    noise: &strehl_core::noise::NoiseModel,
+    m: &GroupMeasurement,
+) -> Option<Inside> {
+    let w = m.witness.as_ref()?;
+    let c = &m.check;
+    let apart =
+        |mode| !(misregistration(c, w.pair_shift, w.pair_members, mode) < PAIR_SHIFT_TOLERANCE_PX);
+    let refused = w.local_px >= LOCAL_TOLERANCE_PX
+        || apart(ResidualMode::Off)
+        || apart(ResidualMode::Compensate);
+    // A read lies up to one photosite (the gradient's) past the offset.
+    let reach = 1 + reach_of(c);
+    if !refused || !reads_no_light(frames, reach) {
+        return None;
+    }
+    // An even step keeps the colour pattern's phase.
+    let step = (reach + 1) & !1;
+    let views = views_of(frames);
+    if views
+        .iter()
+        .any(|v| v.active[2] < 4 * step + CHECK_TILE || v.active[3] < 4 * step + CHECK_TILE)
+    {
+        return None;
+    }
+    let views = views.map(|mut v| {
+        let [x, y, w, h] = v.active;
+        v.active = [x + step, y + step, w - 2 * step, h - 2 * step];
+        v
+    });
+    let again = pixel_shift::witness_without_ptc(
+        &views,
+        &c.offsets,
+        &c.gains,
+        |s| noise.variance(strehl_core::CfaPlane::G1, s),
+        CHECK_TILE,
+    );
+    Some(Inside {
+        pair_shift: again.pair_shift,
+        local_px: local_p99(&again.tile_local_px),
+    })
+}
+
+/// Whether one of the `reach` lines past the picture's edge, on any side and
+/// in any shot, lies outside the buffer or holds [`NO_LIGHT_RUN`] samples of
+/// one value without light in a row.
+fn reads_no_light(frames: [&strehl_raw::Frame; 4], reach: usize) -> bool {
+    let dark = |f: &strehl_raw::Frame, sites: &mut dyn Iterator<Item = (usize, usize)>| {
+        let (mut run, mut last) = (0, None);
+        for (x, y) in sites {
+            let v = f.data.get(y * f.stride + x).copied();
+            run = match v {
+                Some(v) if f32::from(v) > f.levels.black => 0,
+                _ if run > 0 && v == last => run + 1,
+                _ => 1,
+            };
+            last = v;
+            if run >= NO_LIGHT_RUN {
+                return true;
+            }
+        }
+        false
+    };
+    frames.iter().any(|f| {
+        let a = f.active;
+        (1..=reach).any(|d| {
+            let (right, bottom) = (a.x + a.width - 1 + d, a.y + a.height - 1 + d);
+            let rows = a.y..a.y + a.height;
+            let columns = a.x..a.x + a.width;
+            d > a.x
+                || d > a.y
+                || right >= f.stride
+                || bottom >= f.buffer_height
+                || dark(f, &mut rows.clone().map(|y| (a.x - d, y)))
+                || dark(f, &mut rows.map(|y| (right, y)))
+                || dark(f, &mut columns.clone().map(|x| (x, a.y - d)))
+                || dark(f, &mut columns.map(|x| (x, bottom)))
+        })
+    })
+}
+
+/// The farthest whole photosite that a group's members were moved by.
+fn reach_of(c: &GroupCheck) -> usize {
+    c.offsets
+        .iter()
+        .map(|o| o.0.unsigned_abs().max(o.1.unsigned_abs()))
+        .max()
+        .unwrap_or(0)
+}
+
+/// The larger shift between the two shots of a witness pair, photosites,
+/// less what the members' residuals predict for it (`residual` off: nothing).
+fn misregistration(
+    c: &GroupCheck,
+    pair_shift: [[f64; 2]; 2],
+    pair_members: [[usize; 2]; 2],
+    residual: ResidualMode,
+) -> f64 {
+    pair_shift
+        .iter()
+        .zip(&pair_members)
+        .map(|(d, &[a, b])| {
+            let (px, py) = if residual == ResidualMode::Off {
+                (0.0, 0.0)
+            } else {
+                (
+                    c.residual[b][0] - c.residual[a][0],
+                    c.residual[b][1] - c.residual[a][1],
+                )
+            };
+            (d[0] - px).hypot(d[1] - py)
+        })
+        .fold(0.0, f64::max)
 }
 
 /// p99 of the finite tile values (`NaN` when there are none).
@@ -2331,6 +2490,10 @@ pub fn assembly_rebuilds(m: &GroupMeasurement, residual: ResidualMode) -> bool {
 /// The end of a slip's demotion reason.
 const SLIP_WORDS: &str = ": a shot slipped by a whole photosite";
 
+/// The reason of a group whose shots agree, but for a border without light
+/// that the shifted ones read.
+const DARK_BORDER: &str = "shifted photosites leave the sensor buffer: its border holds no light";
+
 /// The reason a group whose shots disagree in places is demoted.
 fn local_reason(local: f64) -> String {
     format!(
@@ -2383,32 +2546,25 @@ fn demotion_in(
     // No tile with enough structure to judge reads NaN, and there is
     // nothing there to disagree: the whole-group gate still judges.
     let local = m.witness.as_ref().map_or(f64::NAN, |w| w.local_px).max(0.0);
-    let misregistration = |residual: ResidualMode| {
+    let misregistered = |residual: ResidualMode| {
         m.witness.as_ref().map_or(f64::INFINITY, |w| {
-            w.pair_shift
-                .iter()
-                .zip(&w.pair_members)
-                .map(|(d, &[a, b])| {
-                    let (px, py) = if residual == ResidualMode::Off {
-                        (0.0, 0.0)
-                    } else {
-                        (
-                            c.residual[b][0] - c.residual[a][0],
-                            c.residual[b][1] - c.residual[a][1],
-                        )
-                    };
-                    (d[0] - px).hypot(d[1] - py)
-                })
-                .fold(0.0, f64::max)
+            misregistration(c, w.pair_shift, w.pair_members, residual)
         })
     };
-    let max_residual = misregistration(residual);
-    let reach = c
-        .offsets
-        .iter()
-        .map(|o| o.0.unsigned_abs().max(o.1.unsigned_abs()))
-        .max()
-        .unwrap_or(0);
+    let max_residual = misregistered(residual);
+    // What the witness found is the border's fault and not the shots' where
+    // it finds nothing a few photosites further in: another try would read
+    // the same border.
+    let border = m
+        .witness
+        .as_ref()
+        .and_then(|w| Some((w, w.inside?)))
+        .is_some_and(|(w, i)| {
+            misregistration(c, i.pair_shift, w.pair_members, residual) < PAIR_SHIFT_TOLERANCE_PX
+                && i.local_px.max(0.0) < LOCAL_TOLERANCE_PX
+        })
+        .then(|| (DARK_BORDER.to_owned(), false));
+    let reach = reach_of(c);
     let margins = m.margins;
     let measurable = c.precision[1..].iter().all(|r| *r > 0.8);
     // A shot that slipped by a whole photosite lands on another shot's
@@ -2434,7 +2590,7 @@ fn demotion_in(
         // tiles say it moved (MEASURED on the close tile: a 768 px patch of
         // one shot moved 2 px). A plane without structure has no measured
         // tile and reads NaN here, so it is not mistaken for this.
-        Some((local_reason(local), true))
+        border.or_else(|| Some((local_reason(local), true)))
     } else if !measurable {
         Some((
             "offsets unmeasurable (too little scene structure)".into(),
@@ -2456,23 +2612,25 @@ fn demotion_in(
         // the scene's measurement, not the exposures: a retake would fail
         // the same way. Only a misregistration the exposures show themselves
         // is worth one.
-        Some((
-            format!(
-                "witness pairs misregistered by {max_residual:.3} photosite{}",
-                if residual == ResidualMode::Off {
-                    ""
-                } else {
-                    " after residual compensation"
-                }
-            ),
-            !(misregistration(ResidualMode::Off) < PAIR_SHIFT_TOLERANCE_PX),
-        ))
+        border.or_else(|| {
+            Some((
+                format!(
+                    "witness pairs misregistered by {max_residual:.3} photosite{}",
+                    if residual == ResidualMode::Off {
+                        ""
+                    } else {
+                        " after residual compensation"
+                    }
+                ),
+                !(misregistered(ResidualMode::Off) < PAIR_SHIFT_TOLERANCE_PX),
+            ))
+        })
     } else if !(local < LOCAL_TOLERANCE_PX) {
         // Judged in photosites against the blur width, with each pair's
         // whole-group shift taken out (the assembly lines the shots up to
         // it), so the same disagreement gets the same verdict at any
         // exposure.
-        Some((local_reason(local), true))
+        border.or_else(|| Some((local_reason(local), true)))
     } else if margins.iter().any(|m| *m < reach) {
         Some(("shifted photosites leave the sensor buffer".into(), false))
     } else if !m.levels_agree {
@@ -4288,7 +4446,7 @@ pub(crate) mod tests {
                 control,
             )
             .expect("a device group check");
-            finish_measurement(f, check_from_fits(d.fits), d.witness).0
+            finish_measurement(f, &noise, check_from_fits(d.fits), d.witness).0
         };
         let mirror = on_device(0);
         assert!(
@@ -4310,7 +4468,7 @@ pub(crate) mod tests {
         let d =
             strehl_gpu::group_check::group_check(&m, CHECK_SEARCH, CHECK_STEP, CHECK_TILE, plane)
                 .expect("group check");
-        let through = finish_measurement(f, check_from_fits(d.fits), d.witness).0;
+        let through = finish_measurement(f, &noise, check_from_fits(d.fits), d.witness).0;
         assert_eq!(digest_of(&through), PINNED_DIGEST);
     }
 
@@ -4531,7 +4689,7 @@ pub(crate) mod tests {
                 true,
             )
             .expect("a device group check");
-            finish_measurement(f, check_from_fits(d.fits), d.witness).0
+            finish_measurement(f, &noise, check_from_fits(d.fits), d.witness).0
         };
         assert_eq!(digest_of(&on_device(0)), GAIN_PINNED_DIGEST);
         assert_ne!(
@@ -4549,7 +4707,7 @@ pub(crate) mod tests {
             true,
         )
         .expect("group check");
-        let through = finish_measurement(f, check_from_fits(d.fits), d.witness).0;
+        let through = finish_measurement(f, &noise, check_from_fits(d.fits), d.witness).0;
         assert_eq!(digest_of(&through), GAIN_PINNED_DIGEST);
         // And off through the same entry is today's.
         let d = strehl_gpu::group_check::group_check_gain_term(
@@ -4561,7 +4719,7 @@ pub(crate) mod tests {
             false,
         )
         .expect("group check");
-        let off = finish_measurement(f, check_from_fits(d.fits), d.witness).0;
+        let off = finish_measurement(f, &noise, check_from_fits(d.fits), d.witness).0;
         assert_eq!(digest_of(&off), PINNED_DIGEST);
     }
 
@@ -4634,8 +4792,10 @@ pub(crate) mod tests {
                         g.plane,
                         a.len()
                     );
-                    let cm = finish_measurement(f, check_from_fits(cpu.fits), cpu.witness).0;
-                    let dm = finish_measurement(f, check_from_fits(dev.fits), dev.witness).0;
+                    let cm =
+                        finish_measurement(f, &noise, check_from_fits(cpu.fits), cpu.witness).0;
+                    let dm =
+                        finish_measurement(f, &noise, check_from_fits(dev.fits), dev.witness).0;
                     assert_eq!(bits(&cm), bits(&dm));
                     // The CLI's own CPU path gives the same measurement.
                     let cli = measure_impl_with(f, &noise, false, gain).0;
@@ -4993,6 +5153,132 @@ pub(crate) mod tests {
         );
     }
 
+    /// A border without light that the shifted shots read is named as that,
+    /// with no advice to retake; it was called motion. Shots that moved
+    /// behind such a border keep the witness's words, and a retake. Whether a
+    /// group passes, and every number of it, is as before.
+    #[test]
+    fn a_dark_border_is_not_called_motion() {
+        let noise = synthetic_noise();
+        let r = ResidualMode::Compensate;
+        // `dark`: which samples past the picture's edge hold no light;
+        // `moved`: a patch of shot 3 stands one photosite aside.
+        let group = |dark: &dyn Fn(usize, usize) -> bool, value: u16, moved: bool| {
+            let shifts = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+            let patch = moved.then_some((2, [300, 150, 96, 96], (0.0, 1.0)));
+            let mut frames = exposed_group(shifts, 1.0, patch);
+            for f in &mut frames {
+                let (a, stride) = (f.active, f.stride);
+                let inside =
+                    |x, y| (a.x..a.x + a.width).contains(&x) && (a.y..a.y + a.height).contains(&y);
+                for (i, v) in f.data.iter_mut().enumerate() {
+                    let (x, y) = (i % stride, i / stride);
+                    if !inside(x, y) && dark(x, y) {
+                        *v = value;
+                    }
+                }
+            }
+            measure([&frames[0], &frames[1], &frames[2], &frames[3]], &noise)
+        };
+        let said = |m: &GroupMeasurement| demotion(m, r).unwrap_or_default();
+        let inside = |m: &GroupMeasurement| m.witness.unwrap().inside;
+        let light = group(&|_, _| false, 0, false);
+        assert_eq!((demotion(&light, r), inside(&light)), (None, None));
+        for value in [0, 512] {
+            // All round, and the right side over the upper part of its length.
+            for dark in
+                [&|_, _| true, &|x, y| x > 200 && y < 150] as [&dyn Fn(usize, usize) -> bool; 2]
+            {
+                let m = group(dark, value, false);
+                let mut before = m.clone();
+                before.witness.as_mut().unwrap().inside = None;
+                assert!(said(&before).0.contains("witness") && said(&before).1);
+                assert_eq!(said(&m), (DARK_BORDER.to_owned(), false));
+                let kept = measurement_from_json(&measurement_json(&m)).unwrap();
+                assert!(
+                    inside(&m).unwrap().local_px < LOCAL_TOLERANCE_PX,
+                    "it was measured"
+                );
+                assert_eq!(inside(&kept), inside(&m), "the journal keeps it");
+            }
+            let m = group(&|_, _| true, value, true);
+            assert!(
+                said(&m).0.contains("witness") && said(&m).1,
+                "{:?}",
+                said(&m)
+            );
+        }
+        // The desktop and the stack's line know the words.
+        assert_eq!(
+            report::kind(DARK_BORDER),
+            "shifted photosites leave the sensor"
+        );
+        assert!(DARK_BORDER.contains("sensor buffer"));
+        // With light in the border nothing is measured twice.
+        let m = group(&|_, _| false, 0, true);
+        assert!(said(&m).1 && inside(&m).is_none());
+        // A border that no refusal follows is not looked at: a group that
+        // passed passes.
+        let mut good = light.clone();
+        good.margins = [0; 4];
+        assert_eq!(
+            said(&good),
+            ("shifted photosites leave the sensor buffer".into(), false)
+        );
+        // A scene and a border at the black level have noise: that is light.
+        let mut night = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0; 4]);
+        for f in &mut night {
+            for (i, v) in f.data.iter_mut().enumerate() {
+                *v = 511 + ((i % f.stride + i / f.stride) % 3) as u16;
+            }
+        }
+        assert!(!reads_no_light(
+            [&night[0], &night[1], &night[2], &night[3]],
+            2
+        ));
+    }
+
+    /// A ground that the sensor read may lie a little under the nominal
+    /// black, with noise: that is no dead border, and the witness's words and
+    /// its advice stay. The same border with one value everywhere is one.
+    #[test]
+    fn noise_a_little_under_black_is_no_dead_border() {
+        let mut seed = 0x2545_F491_4F6C_DD1Du64;
+        let mut uniform = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            ((seed >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        };
+        for noisy in [true, false] {
+            let shifts = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+            let mut frames = exposed_group(shifts, 1.0, None);
+            for f in &mut frames {
+                let (a, stride) = (f.active, f.stride);
+                for (i, v) in f.data.iter_mut().enumerate() {
+                    let (x, y) = (i % stride, i / stride);
+                    let inside =
+                        (a.x..a.x + a.width).contains(&x) && (a.y..a.y + a.height).contains(&y);
+                    if inside {
+                        continue;
+                    }
+                    // The A7CR's read noise at ISO 100, 1 DN under black.
+                    let n =
+                        (-2.0 * uniform().ln()).sqrt() * (std::f64::consts::TAU * uniform()).cos();
+                    *v = (511.0 + if noisy { 1.334 * n } else { 0.0 }).round() as u16;
+                }
+            }
+            let m = measure(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                &synthetic_noise(),
+            );
+            let (reason, retake) = demotion(&m, ResidualMode::Compensate).expect("refused");
+            assert_eq!(m.witness.unwrap().inside.is_none(), noisy);
+            assert_eq!(reason != DARK_BORDER, noisy, "{reason}");
+            assert_eq!(retake, noisy);
+        }
+    }
+
     /// A retake is suggested only for a fault of the exposures, never for a
     /// plane a retake would fail the same way.
     #[test]
@@ -5326,6 +5612,7 @@ pub(crate) mod tests {
             pair_members: [[0, 1], [2, 3]],
             tile_ratio: 1.0,
             local_px: 2.0 * LOCAL_TOLERANCE_PX,
+            inside: None,
             local_tiles: 5000,
         });
         assert!(!assembly_rebuilds(&moved, r));

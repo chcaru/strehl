@@ -1,0 +1,18 @@
+== where it writes
+  a folder with files          ended 1: SCRATCH\honest\full holds something already: name a new folder. Nothing is written ov   | bench.render.refuse_place lets it
+  a capture folder             ended 1: SCRATCH\honest\capture-of-mine holds something already: name a new folder. Nothing is   | bench.render.refuse_place refuses it
+  a new folder in a capture    ended 0: star-chart, in SCRATCH\honest\capture-of-mine\study: star-chart.jpg, star-chart.svg h   | bench.render.refuse_place refuses it
+  the library                  ended 0: star-chart, in SCRATCH\honest\home\Pictures\Strehl\study: star-chart.jpg, star-chart.   | bench.render.refuse_place refuses it
+  among the studies            ended 1: what is made does not lie among the studies: a repository keeps previews only. Name a folder elsewhere   | bench.render.refuse_place lets it
+  a new folder                 ended 0: star-chart, in SCRATCH\honest\fine: star-chart.jpg, star-chart.svg has to stand under   | bench.render.refuse_place lets it
+  the shot and the file untouched: b'a shot' b'mine' ['DSC00001.ARW', 'events.jsonl', 'study']
+== the count
+  now: carries over: 4 subjects
+  one run gives: (0, 'star-chart The glints of a beetle as a chart of stars: each ') carries over: 5 subjects
+  the same folder, four more names: carries over: 9 subjects | rows: ['"Cyphogastra"', '"green scarab"', '"black jewel beetle"', '"dragonfly"', '"made picture"', '"coin"', '"moth"', '"fly"', '"leaf"']
+  --check: (0, 'the studies are sound') (0, 'the shelf is sound')
+  two rows typed into the card: carries over: 6 subjects | --check: (0, 'the studies are sound')
+  make.py changed by one space: carries over: 4 subjects | --check: (1, 'star-chart: this text of it is not in studies/own.txt, so it waits for a word of each person. Who wrote it for this house: python ')
+   opened: (1, 'star-chart does not run: its card says that this house wrote it, and no row of studies/own.txt says so of this text. Rea')
+   signed again: star-chart | ebae59344f63f94a | own agent | now: carries over: 4 subjects | --check: (0, 'the studies are sound')
+   a program that cannot run at all, signed: carries over: 4 subjects | --check: (1, 'star-chart: make.py takes no --master, and its card names it star-chart: make.py takes no --outline, and its card names it star-chart: make.py takes no --out, and its card names it')

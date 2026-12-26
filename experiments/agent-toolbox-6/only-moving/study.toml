@@ -1,0 +1,34 @@
+answers = "A page of gold dust in which the photographed animal walks, whole and plain, and is gone the instant it stops."
+also = ["camouflage", "motion", "dust", "walk", "vanish", "hide", "gait", "sparks"]
+kind = "study"
+shows = "Even dust, cut from the animal's own glints; a beetle with all its legs walks in it; a touch stops it and it is not there."
+leaves_as = "a page, one HTML file for a finger or a mouse; on request also a film of 19 s and a still of the movement"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows sparks from the owner's photograph of the green scarab. The program is free, the picture is his."
+unsure = "Whether it is as plain to an eye as to a program that looks for change needs a person. No real phone was tried. No number was set by hand for the second animal."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the green scarab"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+
+[cost]
+memory = "0.5 GB"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
+
+[[ran]]
+subject = "the black jewel beetle"
+result = "tried"
+why = "Its body and legs are cut by the picture's edge; stubs step, and half of its head is taken for a leg."

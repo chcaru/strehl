@@ -1851,7 +1851,7 @@ pub(super) mod tests {
     /// test that sets it runs in a process of its own. True there; elsewhere it runs
     /// the test `name` (its path under `merge_cmd`) in such a process and fails with it.
     pub(in crate::merge_cmd) fn alone(name: &str) -> bool {
-        said_alone(name).is_none()
+        crate::test_alone::alone(&format!("merge_cmd::{name}"))
     }
 
     /// [`alone`], with what the process said; nothing in that process itself.

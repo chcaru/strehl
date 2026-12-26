@@ -7,6 +7,7 @@ import csv
 import importlib.util
 import json
 import pathlib
+import re
 import secrets
 import textwrap
 import time
@@ -14,6 +15,7 @@ import time
 import cv2
 import numpy as np
 
+from . import closed
 from . import photograph as ph
 from .look import AMBER, BAR, DIM, INK, _curve, _light, gone_black, save, seal, unseal
 
@@ -213,7 +215,7 @@ def begin(side, S, plant=0, kinds=None, over=None, beside=(), zoom=1):
     masks = [] if over is None else list(over) if isinstance(over, (list, tuple)) else [over]
     files = _views(shown, frame, folder, masks, zoom=zoom)
     for name, other in others:
-        _views(other, frame, folder, masks, f'-{name}', only=files, zoom=zoom)
+        _views(other, frame, folder, masks, '-' + re.sub(r'[^\w. -]+', '-', name), only=files, zoom=zoom)
     _key(folder).parent.mkdir(exist_ok=True)       # not in the folder that a hunter is handed
     seal(_key(folder), {'faults': key, 'frame': frame and frame.note(), 'file': str(file), 'stack': S.name if S else None,
                          'size': [shown.shape[1], shown.shape[0]], 'views': len(files), 'picture': side.name, 'zoom': zoom,
@@ -324,7 +326,7 @@ class Hunt:
             image = self._from_views(u, v, half).repeat(zoom, 0).repeat(zoom, 1)
             row.append(_tile(image, (int(x) - half, int(y) - half, 2 * half, 2 * half), 1 / zoom, f'{x}, {y}', f'{zoom} times'))
         n = 1 + max((int(f.name[5:9]) for f in self.folder.glob('near-[0-9]*.png')), default=0)
-        files = [f.replace(f.with_name(f'near-{n + i:04d}.png')) for i, f in enumerate(_pages([row], (self.folder, 9000)))]
+        files = [f.replace(closed.free(lambda k: self.folder / f'near-{k:04d}.png', n)[0]) for f in _pages([row], (self.folder, 9000))]
         out = Look(files, [], [f'{len(row)} place{"s" if len(row) > 1 else ""} of hunt {self.folder.name}, {zoom} times as large'], [])
         print(out)
         return out
@@ -384,10 +386,10 @@ class Hunt:
                 lines.append(f'    {len(part)} drawn: {files[-1]}')
         lines.append('  This speaks of hidden faults only. A clean hunt proves no clean picture.')
         result.files, result.said = files, '\n'.join(lines)
-        n = 1 + len(list(self.folder.glob('score-*.json')))
+        file, n = closed.free(lambda k: self.folder / f'score-{k}.json')
         if n > 1:
             result.said += f'\n  This hunt was scored {n - 1} time{"s" if n > 2 else ""} before: its answer was known. Begin a new one.'
-        ph.write(self.folder / f'score-{n}.json', {
+        ph.write(file, {
             'found': result.found, 'of': result.planted, 'calls': calls, 'hits': result.hits, 'missed': result.missed,
             'unexplained': result.unexplained, 'by chance': round(chance, 2), 'when': time.strftime('%Y-%m-%d %H:%M')})
         print(result.said)
@@ -431,8 +433,7 @@ class Hunt:
                 high = max(t.shape[0] for t in row)
                 row = [np.pad(t, ((0, high - t.shape[0]), (0, 0), (0, 0)), constant_values=DIM[0]) for t in row]
                 rows.append(np.hstack(row + [np.full_like(row[0], DIM[0])] * (min(across, len(page)) - len(row))))
-            n = 1 + len(list(self.folder.glob(f'{name}-*.png')))
-            out.append(self.folder / f'{name}-{n}.png')
+            out.append(closed.free(lambda k: self.folder / f'{name}-{k}.png')[0])
             save(out[-1], np.vstack(rows))
         return out
 

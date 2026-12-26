@@ -1,0 +1,29 @@
+answers = "One photograph on black, let go as a wave that forgets the animal, then remembers it in 49, 25, 9 and one place."
+also = ["wave", "many copies", "interference", "loop film", "tapestry", "quantum"]
+kind = "study"
+shows = "The animal glows with fringes and melts. Forty-nine stand there, then twenty-five, nine, and one."
+leaves_as = "a film that closes, 1080 x 1350, about 22 s, under 6 MB; and a still, 3,000 px and 6,500 px wide"
+station = "picture"
+licence = "MIT OR Apache-2.0"
+rights = "The preview shows the owner's photograph of the rainbow beetle. The program is free, the picture is his."
+unsure = "The long storms between the crowds are left out. Torch with a graphics card is optional; without it only the check was run, not a film."
+
+[from]
+file = "experiments/agent-toolbox-6/README.md"
+author = "own agent"
+first = "the rainbow beetle"
+
+[needs]
+files = ["master"]
+helps = ["outline"]
+
+[cost]
+memory = "3.5 GB"
+
+[[ran]]
+subject = "the rainbow beetle"
+result = "carried"
+
+[[ran]]
+subject = "the green scarab"
+result = "carried"
