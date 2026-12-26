@@ -1,0 +1,36 @@
+answers = "The lens draws itself: many glints out of focus, laid on each other, are a picture of its opening."
+also = ["bokeh shape", "aperture", "aberration", "rings", "blur disc", "optics", "lens test"]
+kind = "study"
+station = "stack"
+unsure = "It is this lens at this place of the picture. A cut or dented disc can also be the pit that sent the light."
+licence = "MIT OR Apache-2.0"
+shows = "Two rows of discs, before and behind focus, that grow from a point to a wide ring: its edge, its rings and its leaning are the lens's own."
+leaves_as = "a still and a film"
+rights = "The preview shows the owner's photograph of the black jewel beetle. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/wild-stars.md"
+author = "own agent"
+first = "black jewel beetle"
+
+[cost]
+memory = "2.55 GB"
+
+[needs]
+files = ["planes"]
+helps = ["master"]
+planes = 60
+
+[[ran]]
+subject = "black jewel beetle"
+result = "carried"
+memory = 2.03
+run = "5fd3ab7af8fcd99c"
+text = "785b8516bca4daee291c933f6182f873"
+
+[[ran]]
+subject = "green scarab"
+result = "carried"
+memory = 2.55
+run = "fd451a462acc7b48"
+text = "785b8516bca4daee291c933f6182f873"

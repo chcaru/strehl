@@ -830,6 +830,7 @@ fn a_survey_named_after_its_give_up_is_still_stopped() {
     waiting["sequence_id"] = json!(3);
     waiting["capabilities"]["run_request"] = json!(true);
     waiting["capture_requests"] = json!([{"id": "survey-req", "sequence_id": null}]);
+    own_run::tests::dated_after_the_request(&run);
     let mut before = waiting.clone();
     before["sequence_id"] = json!(2);
     let asked = own_run::Asked::new(own_run::SURVEY, None, Some(1));
@@ -885,6 +886,7 @@ fn a_stop_before_the_survey_is_named_waits_for_its_name() {
     for owner in [true, false] {
         let dir = tempfile::tempdir().unwrap();
         let (mut ws, inbox, run) = surveying(dir.path());
+        own_run::tests::dated_after_the_request(&run);
         let mut before = capturing(0);
         before["sequence_id"] = json!(2);
         before["capabilities"]["run_request"] = json!(true);

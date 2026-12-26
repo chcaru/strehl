@@ -6,7 +6,7 @@ import tempfile
 
 import numpy as np
 
-from . import RENDER, Window, _environment, _program, _run, _upright
+from . import RENDER, Window, _environment, _program, _run, _upright, closed
 from .detail import band, blur, expected, green, noise_left, picture, sample, save_png, steady, white_left
 from .help import call
 
@@ -44,7 +44,8 @@ def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, 
         master (a float TIFF as it lies on disk): needed for a folder. With a window it takes the
             place of the merge, so that the restoration is judged too.
         map (the warp map of that render): needed for a folder, and for a window that kept none.
-        switches (engine switches, {name: value}): added to the window's, or to what the desktop renders with.
+        switches (engine switches, {name: value}): added to the window's, or to what the desktop renders with, and
+            refused where window refuses them.
             A folder of one shot a plane needs {'STREHL_PIXEL_SHIFT': 'off'}.
         turn (quarter turns to the left): that stand the file upright. A window knows its own; else 1.
         program (a built strehl): reads the shots. A window has one; else BENCH_PROGRAM.
@@ -94,6 +95,7 @@ def lost(where, at, *, size=200, shots=True, stack=None, master=None, map=None, 
         if not stack.is_dir():
             raise FileNotFoundError(f'{stack}: name the folder of the shots, stack=...'
                                     + (', or ask the window alone, shots=False' if w else ''))
+    closed.switches(switches)
     turn = (w.turn if w else 1) if turn is None else turn % 4
     x, y = (int(round(v)) for v in at)
     size = 2 * (int(size) // 2)

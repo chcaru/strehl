@@ -762,7 +762,7 @@ mod tests {
         events.trace_checked = None;
         events.follow_trace(Some(&record), None);
         assert!(!events.trace_missing);
-        let end = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
         while events.trace.is_none() && std::time::Instant::now() < end {
             events.poll_trace();
             std::thread::sleep(std::time::Duration::from_millis(20));

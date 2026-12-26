@@ -1,0 +1,381 @@
+The third round and part c: what the reviewer ran and what it printed (debug build, made pictures).
+
+=== review/window-probes-2.rs on d13dbf098
+g10_three_hands_and_what_the_file_weighs ... g10: 100 turns: 115 lines, 27 KB, longest line 462 bytes
+g10: 200 turns: 229 lines, 54 KB, longest line 462 bytes
+g10: 400 turns: 458 lines, 108 KB, longest line 462 bytes
+ok
+g11_the_person_leaves_while_a_command_waits ... g11: told at once Some(Err("Nothing was changed: the photograph was left")), once the other is there None; the s
+FAILED
+g12_left_under_a_lock_that_outlasts_the_wait_and_back_later ... g12: told Some("The history of the last photograph: another program has held this photograph's h
+FAILED
+g13_a_step_of_that_kind_in_other_words ... g13: At("<scratch>\\run\\the-first.tiff")
+g13: Ok([5]), then Beside
+FAILED
+g14_an_edit_refused_after_twenty_seconds_in_the_same_window ... g14: shown 0.5, error None, note String("another program has held this photograph's history for
+ok
+g1_the_second_of_three_unmarked_masters_can_be_exported ... g1: Err("This photograph is on the master of an earlier merge, the-second.tiff, which is marked not
+FAILED
+g2: first ("master.tiff", Some("SceneLinear")); merged again ("master.tiff", Some("SceneLinear")); taken back ("result-before.tiff", Some("DisplayReferred")); t
+FAILED
+g3_an_agent_records_a_merge_that_no_record_names ... g3: Ok([3])
+g3: the window shows another-beetle.tiff, went true
+FAILED
+g4_a_wrong_file_under_the_old_name ... g4: Gone("the master before it, result.tiff of 37074 bytes, is not in the folder any more")
+g4: the agent's export: Err("A step of the merge is taken back, and the master before it is gone: the picture is not what the steps say. Nothing was exported");
+ok
+g5_a_command_that_was_told_busy_is_done_twice ... g5: first Err("The history file is busy, and this still waits for it. Take a fresh snapshot to see what came o
+FAILED
+g6_the_history_closes_under_a_drag ... g6: closed true; the agent was told Some(Err("Nothing was changed: This photograph's history cannot be read whole: one li
+g6: Z Z Z Y Y Y [(0.5, 3.0, 7.0, 0.0), (0.5, 3.0, 0.0, 0.0), (0.5, 3.0, 0.0, 0.0), (0.5, 3.0, 7.0, 0.0), (-0.5, 3.0, 7.0, 0.0), (-0.5, 3.0, 7.0, 0.0)]
+ok
+g7_left_under_a_lock_that_outlasts_the_wait ... g7: loaded true, open true, exposure 0.5, error Some("The history of the last photograph: another program has he
+g7: once back: exposure 0.5
+g7: kept for later: 0 beside this one, 0 beside the other
+g7: away and back once more: exposure 0.5, error None
+g7:   1 you: contrast 3.0 (was 20.0)
+FAILED
+g8_every_step_stands_after_a_merge ... g8: under the limit an agent is told of [7]; the merge is 7
+g8: Err("The person set a limit, and of the steps that are on these lie beyond it: 7. Switch them off with switch_step, or ask the person to lift the limit. Not
+g8: damaged: This photograph's history cannot be read whole: one line is damaged. What was done there is not known, so nothing is added to it and nothing is off
+g8: damaged: This photograph's history cannot be read whole: one line is damaged. What was done there is not known, so nothing is added to it and nothing is off
+ok
+g9_a_look_is_answered_while_an_export_waits ... g9: the export waits: true, behind true
+g9: a look took 9542 ms; the export then: None
+FAILED
+test result: FAILED. 5 passed; 9 failed; 0 ignored; 0 measured; 2254 filtered out; finished in 126.68s
+
+=== review/window-probes-2.rs on the head
+g10_three_hands_and_what_the_file_weighs ... g10: 100 turns: 115 lines, 27 KB, longest line 494 bytes
+g10: 200 turns: 229 lines, 54 KB, longest line 494 bytes
+g10: 400 turns: 458 lines, 108 KB, longest line 494 bytes
+ok
+g11_the_person_leaves_while_a_command_waits ... g11: told at once Some(Err("The photograph was left before this was answered. The step may still be written: loo
+ok
+g12_left_under_a_lock_that_outlasts_the_wait_and_back_later ... g12: told Some("Saving previous photo edits: another program has held this photograph's history
+ok
+g13_a_step_of_that_kind_in_other_words ... g13: At("<scratch>\\run\\the-first.tiff")
+g13: Err("a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call"), then At("<scratch>\\run\\the-first.
+ok
+g14_an_edit_refused_after_twenty_seconds_in_the_same_window ... g14: shown 0.5, error None, note String("another program has held this photograph's history for
+ok
+g1_the_second_of_three_unmarked_masters_can_be_exported ... g1: Ok(())
+ok
+g2: first ("master.tiff", Some("SceneLinear")); merged again ("master.tiff", Some("SceneLinear")); taken back ("master-before.tiff", Some("SceneLinear")); the w
+ok
+g3_an_agent_records_a_merge_that_no_record_names ... g3: Err("a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is
+g3: the window shows result.tiff, went false
+ok
+g4_a_wrong_file_under_the_old_name ... g4: Gone("the master before it, result.tiff of 37074 bytes, is not in the folder any more")
+g4: the agent's export: Err("A step of the merge is taken back, and the master before it is gone: the picture is not what the steps say. Nothing was exported");
+ok
+g5_a_command_that_was_told_busy_is_done_twice ... g5: first Err("The history file is busy, and this still waits for it. Do not send it again: it is done when th
+ok
+g6_the_history_closes_under_a_drag ... g6: closed true; the agent was told Some(Err("Nothing was changed: This photograph's history cannot be read whole: one li
+g6: Z Z Z Y Y Y [(0.5, 3.0, 7.0, 0.0), (0.5, 3.0, 0.0, 0.0), (0.5, 3.0, 0.0, 0.0), (0.5, 3.0, 7.0, 0.0), (-0.5, 3.0, 7.0, 0.0), (-0.5, 3.0, 7.0, 0.0)]
+ok
+g7_left_under_a_lock_that_outlasts_the_wait ... g7: loaded true, open true, exposure -0.5, error Some("Saving previous photo edits: another program has held thi
+g7: once back: exposure -0.5
+g7: kept for later: 1 beside this one, 0 beside the other
+g7: away and back once more: exposure -0.5, error None
+g7:   1 you: contrast 3.0 (was 20.0)
+g7:   3 you: “edits kept from a save that failed”: exposure -0.5 (was 0.5)
+ok
+g8_every_step_stands_after_a_merge ... g8: under the limit an agent is told of [7]; the merge is 7
+g8: Err("The person set a limit, and of the steps that are on these lie beyond it: 7. Switch them off with switch_step, or ask the person to lift the limit. Not
+g8: damaged: This photograph's history cannot be read whole: one line is damaged. What was done there is not known, so nothing is added to it and nothing is off
+g8: damaged: This photograph's history cannot be read whole: one line is damaged. What was done there is not known, so nothing is added to it and nothing is off
+ok
+g9_a_look_is_answered_while_an_export_waits ... g9: the export waits: true, behind true
+g9: a look took 63 ms; the export then: None
+ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 2291 filtered out; finished in 123.63s
+
+=== round-3-window-probes.rs on the head
+a1_no_general_call_writes_a_merge_or_a_layer ... a1 more: Err("The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed")
+a1 other: Err("The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed")
+a1 none: Err("The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed")
+ok
+a2 "merge" tried false: Err("a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call"); the master as before: true
+a2 "merge" tried true: Err("a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call"); the master as before: true
+a2 "Merge" tried false: Ok([5]); the master as before: true
+a2 "Merge" tried true: Ok([6]); the master as before: true
+a2 " merge" tried false: Err("a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call"); the master as before: true
+a2 " merge" tried true: Err("a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call"); the master as before: true
+a2 "merge " tried false: Err("a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call"); the master as before: true
+a2 "merge " tried true: Err("a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call"); the master as before: true
+a2 "merged" tried false: Ok([7]); the master as before: true
+a2 "merged" tried true: Ok([8]); the master as before: true
+a2 "MERGE" tried false: Ok([9]); the master as before: true
+a2 "MERGE" tried true: Ok([10]); the master as before: true
+ok
+a3: open true why_not None noticed Array [] export true
+another linear master is developed, and nobody is told
+FAILED
+a3b: master.tiff Some("the linear master before it, master.tiff of 74852 bytes, is not in the folder any more, so the picture stays that of the last merge") Some("A step of the merge is taken back, and the master before it is gone: the picture is not what the steps say. Nothing was exported")
+ok
+a4: Ok(())
+the debt of the second master is lost
+FAILED
+a4b: Ok(())
+the marks of the first master are lost
+FAILED
+a5_the_program_ends_under_a_long_lock ... a5: flush Ok(()) after 40.0064375s
+a5: exposure -0.5 contrast 9 tint 7
+ok
+a6_away_and_back_while_a_command_waits ... a6: again while it waits: Some("Without this photograph's history nobody can say which step is yours, so undo and redo are the person's alone. Nothing was done. None is open")
+a6: tint 2, taken None
+ok
+a8_two_exports_wait_and_a_look_is_answered ... a8: exports finished false and false; a look took 62 ms
+a8 r: Ok(Some("A hand is at work on this photograph, and the last steps are not in the picture yet. Nothing was exported; look again"))
+a8 s: Err("Strehl did not answer before the deadline. Read a snapshot before retrying a mutation")
+ok
+b1_off_nobody_writes_settings_number_2 ... b1: None, saved Ok(()), version 2 in the file: true
+b1: opened again: Err("not exported, this photograph's settings file could not be read: it has layers (settings number 2), which this Strehl shows only with its edit history switched on (STREHL_EDIT_HISTORY=on). result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.")
+number 2 was written with the setting off
+FAILED
+b2_off_a_kept_version_brings_no_layer ... b2: Ok(()) Null
+number 2 was written with the setting off
+FAILED
+b3_on_a_kept_version_with_a_layer_is_restored_or_refused_in_words ... b3: status String("Version restored · Undo returns to your previous edits.")
+b3: Ok(()) version error Null error None note None layers 0
+the version comes back without its layer, and nobody is told
+FAILED
+b4_a_file_swapped_under_an_open_window ... b4: same picture false, not shown [("step 1", "its pixels are not as they were kept")]
+ok
+c1 png: in the file, beside it: (true, true)
+c1 jpeg: in the file, beside it: (true, true)
+c1 tiff: in the file, beside it: (true, true)
+c1 avif: in the file, beside it: (true, true)
+ok
+c2_an_archive_keeps_the_layer_and_its_marks ... c2: ["beetle-top-Archive.strehl-edits.json", "beetle-top-Archive.strehl-history", "beetle-top-Archive.tiff"]
+c2: its settings <scratch>\exports\beetle-top-Archive.strehl-edits.json looked for <scratch>\exports\beetle-top-Archive.strehl-edits.json
+c2: without its pixels [("<scratch>\\exports\\beetle-top-Archive (2).tiff", "The layer of step 1 cannot be shown: its pixels are gone from beside the photograph: The system cannot find the file specified. (os error 2). Nothing is exported without it. Bring its file back, or switch the step off")]
+ok
+c3_a_refused_archive_leaves_nothing ... c3: [("<scratch>\\exports\\a.tiff", "<scratch>\\exports\\a.tiff already exists or cannot be written: The file exists. (os error 80)")] ["a.strehl-history", "a.tiff"]
+FAILED
+c4: answer Ok(Object {"operation": String("export"), "settings": Object {"color_space": String("rec2020"), "format": String("avif"), "hdr": Bool(true), "quality": Number(90), "speed": Number(10)}, "state": String("queued")})
+nobody is told
+FAILED
+c5 900: Ok(())
+c5 1000: Ok(())
+c5 2000: Ok(())
+c5 2020: Ok(())
+c5 2047: Err("with the marks of the layers: the description is limited to 2048 UTF-8 bytes")
+ok
+c6: (48, 32) Rgb([204, 204, 204]) Rgb([89, 52, 54])
+c6: linear Rgb([39572, 39572, 39572])
+ok
+g1_a_layer_before_the_curve_does_not_light_the_ground ... g1: without a layer (0, 0, 139)
+g1: light 0.004 over 24 px: the ground there is 0 of 255
+g1: light 0.02 over 24 px: the ground there is 44 of 255
+g1: light 0.2 over 24 px: the ground there is 147 of 255
+g1: light 0.2 over 4 px: the ground there is 147 of 255
+the ground is lit: [(0.02, 24, 44), (0.2, 24, 147), (0.2, 4, 147)]
+FAILED
+test result: FAILED. 11 passed; 9 failed; 0 ignored; 0 measured; 2285 filtered out; finished in 91.59s
+
+=== round-3-files.py
+1. its own call
+ok   it lays one
+    the line: {"do": "step", "kind": "layer", "changes": [{"at": "/layers/1", "now": {"curve": "before", "id": "1", "marks": ["drawn"], "sha256": "a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602", "strength": 1.0}}], "marks": ["drawn"], "needs": 3}
+ok   without the setting it is refused: A layer needs the history that is still behind a setting: STREHL_EDIT_HISTORY=on, here and where the desktop is started. Nothing was changed
+    marks ['captured']: “captured” is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared
+    marks ['nice']: “nice” is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared
+    marks ['Drawn']: “Drawn” is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared
+    marks ['drawn', 'toned', 'drawn']: ['drawn', 'toned', 'drawn']
+2. the general calls
+    record kind 'layer' by an agent: a step of the kind “layer” is acted upon, so it has a call of its own that checks it, and this is not that call
+ok   record layer False: the layers are as they were
+    record kind 'layer' by the person: a step of the kind “layer” is acted upon, so it has a call of its own that checks it, and this is not that call
+ok   record layer True: the layers are as they were
+    record kind 'Layer' by an agent: line [2]
+ok   record Layer False: the layers are as they were
+    record kind 'Layer' by the person: line [2]
+ok   record Layer True: the layers are as they were
+    record kind 'merge' by an agent: a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call
+ok   record merge False: the layers are as they were
+    record kind 'merge' by the person: a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call
+ok   record merge True: the layers are as they were
+    try kind 'layer' by an agent: line [2]
+ok   try layer False: the layers are as they were
+    try kind 'layer' by the person: line [2]
+ok   try layer True: the layers are as they were
+    step, one more: The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed
+ok   step, one more: the layer is as it was
+    step, other marks: The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed
+ok   step, other marks: the layer is as it was
+    step, other strength: The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed
+ok   step, other strength: the layer is as it was
+    step, gone: The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed
+ok   step, gone: the layer is as it was
+3. a line by hand
+    its check wrong: laid False, marks [['drawn']], read_only None, noticed ['line 2: changed by hand after it was written', 'a layer that its own call did not write (2): it is not laid'], None
+    its check right: laid True, marks [['drawn'], ['drawn']], read_only None, noticed [], None
+    its check right, marked captured: laid True, marks [['drawn'], ['captured']], read_only None, noticed [], None
+    its check right, a mark of its own: laid True, marks [['drawn'], ['taken with the camera as it is']], read_only None, noticed [], None
+    its check right, other marks in the layer than in the line: laid False, marks [['drawn']], read_only None, noticed ['a layer that its own call did not write (2): it is not laid'], None
+    its check right, no word of its own kind: laid False, marks [['drawn']], read_only None, noticed ['a layer that its own call did not write (2): it is not laid'], None
+    its check right, no needs: laid True, marks [['drawn'], ['drawn']], read_only None, noticed [], None
+    its check right, another step's name: laid False, marks [['drawn']], read_only None, noticed ['a layer that its own call did not write (2): it is not laid'], None
+FAIL a hand-written line cannot give a layer the word "captured", or it is said: [['drawn'], ['captured']]
+FAIL nor a word that is none
+4. a settings file by hand
+    no history, marks ['drawn'], its pixels there: first None; then None; layers [['drawn']], noticed [], by {'kind': 'program', 'name': 'begun with'}
+ok       a layer that was in the settings (['drawn'], True) stands or is named
+    no history, marks ['drawn'], its pixels not there: first None; then None; layers [], noticed ['the settings had layers whose pixels are not here, so they were left out: step 1'], by {'kind': 'program', 'name': 'begin'}
+ok       a layer that was in the settings (['drawn'], False) stands or is named
+    no history, marks ['captured'], its pixels there: first “captured” is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared; then None; layers [], noticed [], by {'kind': 'program', 'name': 'begin'}
+FAIL     a layer that was in the settings (['captured'], True) stands or is named
+    no history, marks ['nice'], its pixels there: first “nice” is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared; then None; layers [], noticed [], by {'kind': 'program', 'name': 'begin'}
+FAIL     a layer that was in the settings (['nice'], True) stands or is named
+    with a history, the layer's marks changed in the settings: [['drawn']] 0.5 2 []
+ok       the history's own marks stand
+5. from another photograph
+    its whole history copied beside this one: made.tiff is not the file that this history was written for: it has changed since, as by a new render or by a tag that was written into it, or another photograph lies there under its name. Nothing is added to it and nothing is offered from it until somebody says that it is the same p
+ok       another photograph's history lays nothing
+6. the guard
+    settings number in the file after a layer that no window saw: 1
+FAIL the call asks whether the installed desktop has the stop: it was laid
+
+
+  5
+  fail:
+  a hand-written line cannot give a layer the word "captured", or it is said
+  nor a word that is none
+      a layer that was in the settings (['captured'], True) stands or is named
+      a layer that was in the settings (['nice'], True) stands or is named
+  the call asks whether the installed desktop has the stop
+
+=== round-3-desk.py, parts 1 and 2 (part 3 was asked without a linear master here)
+1. A layer that a window has saved, then a desktop without the stop
+  without: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 7}}
+  with: {'middle': (219, 183, 71), 'in the file': True, 'beside it': 'db7fddf8ab581058a054e6058bbcce871f108b4"\nlayers = ["drawn"]\n', 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 9}}
+  settings: number, layer, contrast: (2, 'a layer', 0.0)
+  the older one opens it, and says: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+     its export: {'middle': (83, 77, 61), 'in the file': False, 'beside it': None, 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 3}}
+     a slider: done
+  settings afterwards: (1, 'no layer', 7.0)
+  this build again: layers: 1
+     exposure, contrast: (0.0, 7.0)
+     1 agent r: exposure 0.2 (was 0.0)
+     2 agent c: “a gold square”: a layer, drawn, after the curve, left out in HDR
+     4 Strehl: “changed in another Strehl, nobody knows by whom”: contrast 7.0 (was 0.0); exposure 0.0 (was 0.2)
+     said: {'note': None, 'noticed': [], 'of_the_layers': []}
+2. A layer that no window has seen, then desktops where the history is off
+  settings: (1, 'no layer', 0.0)
+  before-the-stop: says: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+     its export: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 3}}
+  this-build-off: says: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable'}
+     its export: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 3}}
+3. HDR beside a layer after the curve
+  the export of an HDR picture: HDR export requires a scene-linear master. This photograph is SDR; request hdr:false to preserve its actual range.
+  what the desktop says afterwards: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable', 'last_export': None}
+     of the layers: []
+
+=== round-3-desk.py, part 3
+3. HDR beside a layer after the curve
+  the export of an HDR picture: {'middle': None, 'in the file': True, 'beside it': '1b4a6e2fa15f3d6e8802aa5d11da57a41c186ca"\nlayers = ["drawn"]\n', 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'avif', 'hdr': True, 'quality': 100, 'speed': 10}, 'state': 'queued'}, 'revision': 8}}
+  and an SDR one: {'middle': (219, 183, 71), 'in the file': True, 'beside it': '36122ba8948b3fde2a21ef9941f255c763b4e31"\nlayers = ["drawn"]\n', 'answer': {'result': {'operation': 'export', 'settings': {'color_space': 'rec2020', 'format': 'png', 'hdr': False, 'quality': 100, 'speed': 6}, 'state': 'queued'}, 'revision': 9}}
+  what the desktop says afterwards: {'error': 'This folder contains no .ARW or .ARW.straw frames', 'status': 'Saved stack / sources unavailable', 'last_export': None}
+     of the layers: []
+
+=== round-3-desk.py, part 4
+4. The setting off: an agent hands set_develop settings of number 2
+  the other program: settings before: (1, 'no layer', 0.0)
+     it answers: Expected exactly one JSON AgentRequest: unknown field `layers`, expected one of `version`, `global`, `regions`, `hdr`, `spatial`, `crop`, `scale_bar`, `heals`, `backdrop`, `glints`, `ground_key_seeded`, `layers_order`, `ground_spots` at line 1 column 553
+     settings afterwards: (1, 'no layer', 0.0)
+     opened again, a slider: done
+  this build: settings before: (1, 'no layer', 0.0)
+     it answers: done
+     settings afterwards: (2, 'a layer', 0.0)
+     opened again, a slider: not changed, this photograph's settings file could not be read: it has layers (settings number 2), which this Strehl shows only with its edit history switched on (STREHL_EDIT_HISTORY=on). result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.
+
+=== round-3-cold.py
+0. The page on the bench's own made photograph, with no word more
+made: 600 x 900 upright (given), 3 renders. It begins with 'layer-on', named for it, just made.
+  renders(S) shows them side by side and what each was made from. Do that first.
+  Settings: Strehl's plain ones; none of a person's are known here.
+   gives: Refused: no photograph lies beside this history
+   undo without an import: False | S.history(): False
+
+1. The same on a photograph with its settings beside it, as a desktop leaves them
+mine: 600 x 900 upright (given), 1 render. It begins with 'mine', the newest, just made.
+  Settings: its person's own.
+size (600, 900) turn 1 settings file <scratch>\out-cold\mine\master.strehl-edits.json
+   gives: Line 1, by agent r. | says:
+   the file that develop(S) writes at once: no note
+   its file: <mine, plain: master mine; its person's settings; layer 'deeper skin': toned> | <scratch>\out-cold\one.tiff: 600 x 900, master mine; its person's settings; layer 'deeper skin': toned | 6be757ffcb1aeb08ee8c4df34972ddee43521a871c8b533ee82929da2b4"
+layers = ["toned"]
+
+   without it: no note | changed pixels 11128 of the mask 11277
+   a number to take it off: [1]
+   undo: (Line 2, by agent r. It took back step 1. undo(S, step=2) brings that back., '')
+
+2. The ground, with the ground key in force
+    <mine, black: master mine; its person's settings, ground black; layer 'deeper skin': toned>
+    pure black pixels in the file with ground black: 280538 of 540000 | the backdrop: None
+    a place on the ground: (np.int64(0), np.int64(0))
+    the key is kept: (Line 3, by agent r., '')
+    a black square of 24 px at (0, 0)
+    before the curve, light 0.002: the ground there is 0.0 of 255 in the file | the call says: nothing
+    before the curve, light 0.02: the ground there is 85.8 of 255 in the file | the call says: nothing
+    before the curve, light 0.3: the ground there is 254.9 of 255 in the file | the call says: nothing
+    after the curve, light 0.002: the ground there is 0.5 of 255 in the file | the call says: it lights 576 pixels of black ground, by up to 1 of 255. Take them out of inside=, or lay it before='curve', where the ground key takes the light off again
+    after the curve, light 0.02: the ground there is 5.1 of 255 in the file | the call says: it lights 576 pixels of black ground, by up to 5 of 255. Take them out of inside=, or lay it before='curve', where the ground key takes the light off again
+    after the curve, light 0.3: the ground there is 76.5 of 255 in the file | the call says: it lights 576 pixels of black ground, by up to 77 of 255. Take them out of inside=, or lay it before='curve', where the ground key takes the light off again
+    after the curve, at strength 0.01: it lights 576 pixels of black ground, by up to 77 of 255. Take them out of inside=, or lay it before='curve', where the ground key takes the light off again
+
+=== review/desk.py off
+
+--- off: The same work in the build that is replaced and in this one with the setting off.
+  replaced: files: {'result.strehl-edits.json': '43e4329949b95ec8'}
+  replaced: exports: {'made.png': 'f7aa0426b653b9db', 'made.tiff': '71b63a7df0e7ec60'}
+  replaced: refused: ['undo']
+  a foreign history file beside it is byte for byte as it was: True
+  this: files: {'result.strehl-edits.json': '43e4329949b95ec8'}
+  this: exports: {'made.png': 'f7aa0426b653b9db', 'made.tiff': '71b63a7df0e7ec60'}
+  this: refused: ['undo']
+  the same settings after each of the: 20 commands: True
+  the same files, byte for byte: True
+  the same exports, byte for byte: True
+  the same names in the snapshot: True
+
+=== review/desk.py masters lock older
+
+--- masters: A folder as a render leaves it: result.tiff to look at, and the scene-linear master.tiff. Merged again, and
+  an agent exports, before: done
+    before: middle [42840.0, 39684.0, 31116.0], mean 6610
+  the person says that it is the same one: [3]
+  an agent exports, merged-again: done
+    merged-again: middle [30893.0, 28558.0, 22225.0], mean 4896
+  the person takes it back: done
+  the window says: the picture is the master of an earlier merge, master-before.tiff
+  an agent exports, taken-back: done
+    taken-back: middle [42840.0, 39684.0, 31116.0], mean 6610
+  the picture taken back against the one before the merge: the same: True; largest difference 0 of 65535, mean 0
+
+--- lock: Another program holds the lock: does the window's own thread stand still?
+  lock held 0 s: the command took 0.5 s: done
+     a snapshot meanwhile took: 0.41 s at best, 0.43 s at worst
+     it came after all: True
+  lock held 6 s: the command took 5.4 s: done
+     a snapshot meanwhile took: 0.40 s at best, 0.49 s at worst
+     it came after all: True
+
+--- older: The replaced build, which knows of no history, beside this one, both open on the photograph.
+  this build set contrast 5; the older one shows: 0.0
+  the older one sets exposure 0.7: done
+     its error: Saving edits: not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.
+  the file has: (0.0, 5.0)
+  this build shows: (0.0, 5.0)
+  this build sets shadows 9: done
+     its error: This folder contains no .ARW or .ARW.straw frames
+  the file has: (0.0, 5.0, 9.0)
+  opened again, this build shows: (0.0, 5.0, 9.0)
+     1 agent r: contrast 5.0 (was 0.0)
+     2 agent r: shadows 9.0 (was 0.0)
+  in turn: the older build left the history alone: True
+     this build shows: (0.699999988079071, 5.0)
+     1 agent r: contrast 5.0 (was 0.0)
+     3 Strehl: “changed in another Strehl, nobody knows by whom”: exposure 0.7 (was 0.0)

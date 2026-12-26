@@ -20,6 +20,9 @@ import time
 import unittest
 from unittest import mock
 
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
+
 import cv2
 import numpy as np
 
@@ -1067,16 +1070,19 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
     def test_a_lock_that_is_no_longer_ones_own_is_left_alone(self):
         for module in ('pace', 'render'):
             with self.subTest(module):
-                code = self.CHILD.replace('sleep(120)', 'sleep(3)').replace('import pace', f'import {module} as pace')
-                first = self.start('first', code)
+                go = self.locks / f'{module}-may-end'                               # it ends when told, not by a clock
+                code = self.CHILD.replace('time.sleep(120)', f'while not __import__("os").path.exists({str(go)!r}): time.sleep(.05)')
+                first = self.start('first', code.replace('import pace', f'import {module} as pace'))
                 self.assertTrue(self.until(lambda: 'held\n' in first.said))
                 for name in self.names():
                     (self.queue / name).unlink()
                 shutil.rmtree(self.lock)                                                # by hand
                 other = self.start('other')
-                self.assertTrue(self.until(lambda: 'held\n' in other.said, 3))
+                self.assertTrue(self.until(lambda: 'held\n' in other.said))
                 theirs = (self.lock / 'owner.txt').read_text()
-                first.wait()
+                self.assertIsNone(first.poll())
+                go.touch()
+                self.assertEqual(first.wait(), 0)
                 self.assertEqual((self.lock / 'owner.txt').read_text(), theirs)
                 other.kill()
                 other.wait()

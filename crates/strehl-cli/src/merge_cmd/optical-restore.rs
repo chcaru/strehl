@@ -4049,8 +4049,8 @@ fn stand_in(
 
 #[cfg(test)]
 mod tests {
-    /// Serialises the tests that set the render's restoration state.
-    static STATE_TEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    // The restoration's state is one for the process, and a render beside a test
+    // that sets it would restore by it: those tests run in a process of their own.
     use super::*;
 
     /// Lane glint-ship: the carried restoration at the wanted tiles only
@@ -4352,6 +4352,11 @@ mod tests {
     /// it. Controls: the same sample one px outside the crop, and at the clip.
     #[test]
     fn a_tile_near_clipping_is_refused_and_not_gathered() {
+        if !crate::test_alone::alone(
+            "merge_cmd::optical_restore::tests::a_tile_near_clipping_is_refused_and_not_gathered",
+        ) {
+            return;
+        }
         let (w, h) = (8 * TP, 6 * TP);
         let (x0, y0) = (2 * TP, 2 * TP);
         let mut planes = vec![vec![0.0f32; w * h], vec![0.0f32; w * h]];
@@ -4372,7 +4377,6 @@ mod tests {
         assert!(clipped(&planes, w, 0.5, x0, y0));
 
         // Through the render's state: one hot tile and one cool one.
-        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
         let cool = (4 * TP, 2 * TP);
         let tile = |(x0, y0): (usize, usize), frames: [usize; 2]| Tile {
             x0,
@@ -4417,7 +4421,11 @@ mod tests {
     /// refused, and a reference frame never measured refuses its tile.
     #[test]
     fn a_member_plan_refuses_on_member_1s_maxima() {
-        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+        if !crate::test_alone::alone(
+            "merge_cmd::optical_restore::tests::a_member_plan_refuses_on_member_1s_maxima",
+        ) {
+            return;
+        }
         let (w, h) = (8 * TP, 6 * TP);
         let (tw, th) = (w / TP, h / TP);
         let tile = |(x0, y0): (usize, usize), frames: [usize; 2]| Tile {
@@ -4470,7 +4478,11 @@ mod tests {
     /// tile hot in the merged planes too stays refused.
     #[test]
     fn a_member_plan_short_of_cool_tiles_is_judged_on_the_merged_planes() {
-        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+        if !crate::test_alone::alone(
+            "merge_cmd::optical_restore::tests::a_member_plan_short_of_cool_tiles_is_judged_on_the_merged_planes",
+        ) {
+            return;
+        }
         let (w, h) = (12 * TP, 6 * TP);
         let (tw, th) = (w / TP, h / TP);
         let corners: Vec<(usize, usize)> = (0..10).map(|i| ((1 + i) * TP, 2 * TP)).collect();
@@ -4532,7 +4544,11 @@ mod tests {
     /// 1's verdicts, so it renders exactly as before.
     #[test]
     fn a_member_plan_short_either_way_keeps_member_1s_verdicts() {
-        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+        if !crate::test_alone::alone(
+            "merge_cmd::optical_restore::tests::a_member_plan_short_either_way_keeps_member_1s_verdicts",
+        ) {
+            return;
+        }
         let (w, h) = (12 * TP, 6 * TP);
         let (tw, th) = (w / TP, h / TP);
         let corners: Vec<(usize, usize)> = (0..10).map(|i| ((1 + i) * TP, 2 * TP)).collect();
@@ -4582,12 +4598,16 @@ mod tests {
     /// to 6 after the rounded focus. `confident` keeps the old rule.
     #[test]
     fn the_cool_prediction_takes_every_tile_but_the_hot_ones() {
-        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+        if !crate::test_alone::alone(
+            "merge_cmd::optical_restore::tests::the_cool_prediction_takes_every_tile_but_the_hot_ones",
+        ) {
+            return;
+        }
         let (w, h, cell) = (6 * TP, 4 * TP, 8);
         let (cw, ch) = (w / cell, h / cell);
         let depth = vec![10.4f32; cw * ch];
         let confident = vec![false; cw * ch];
-        // SAFETY: test-only; serialised by STATE_TEST (no other test reads it).
+        // SAFETY: test-only; this process runs no other test.
         unsafe { std::env::set_var(PREDICT_ENV, "confident") };
         assert_eq!(predict(w, h, cw, cell, &depth, &confident), 0);
         unsafe { std::env::remove_var(PREDICT_ENV) };

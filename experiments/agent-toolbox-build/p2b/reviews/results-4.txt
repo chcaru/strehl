@@ -1,0 +1,245 @@
+What the probes of the fourth round printed. The folder of the reviewer is written as <scratch>.
+
+## round-4-window-probes.rs, with those of rounds 2 and 3 (tests-t4)
+
+a3: open false why_not Some("master.tiff beside result.tiff is not the linear master that this history was written for: a render or another program has written it anew, and result.tiff is the old one. Nothing is added to it and nothing is offered from it until a person says that it is the same photograph, merged again") noticed Array [] export false
+b3: status String("This edit version is already applied. Left out, a layer of this version: step 1. Its switch in the list of steps brings it back.")
+b3: Ok(()) version error Null error None note None layers 0
+test app::station_develop::tests::unread_settings::edit_history::review_probes_3::b3_on_a_kept_version_with_a_layer_is_restored_or_refused_in_words ... FAILED
+c4: answer Ok(Object {"layers_left_out": Array [String("step 1")], "note": String("The layer of step 1 is left out of the HDR file. It lies after the curve, and HDR has no such values."), "operation": String("export"), "settings": Object {"color_space": String("rec2020"), "format": String("avif"), "hdr": Bool(true), "quality": Number(90), "speed": Number(10)}, "state": String("queued")})
+test app::station_develop::tests::unread_settings::edit_history::review_probes_3::g1_a_layer_before_the_curve_does_not_light_the_ground ... FAILED
+r10: [("<scratch>\\tmp\\.tmpGxVlsj\\exports\\a.tiff", "writing <scratch>\\tmp\\.tmpGxVlsj\\exports\\a.strehl-edits.json: The file exists. (os error 80)")] ["a.strehl-edits.json", "a.strehl-history"]
+r10: side file taken: [("<scratch>\\tmp\\.tmpGxVlsj\\exports\\b.tiff", "The file exists. (os error 80)")] ["b.strehl-edits.json", "b.strehl-history", "b.strehl-relief.json", "b.tiff"]
+test app::station_develop::tests::unread_settings::edit_history::review_probes_4::r10_a_refused_archive_in_two_other_ways ... FAILED
+r1: Err("unsupported development recipe version 2: with 0 layers"); false
+r2: refused Ok(()), told None, the job has Ok(0) layers
+test app::station_develop::tests::unread_settings::edit_history::review_probes_4::r2_a_window_that_was_open_with_the_setting_off ... FAILED
+r2b: agent Ok(()), person Ok(()), layers Some(0), behind false
+r2b: it came: true
+r2c: same true
+r4: on the second: []
+r4: on the first: ["NOT TIMED"]
+r4: Err("This photograph is on the master of an earlier merge, the-first-linear.tiff, which is marked NOT TIMED in its history. An export from here would lose that")
+r7: "Version restored · Undo returns to your previous edits. A layer that this version did not have stays: step 1."; layers 1 exposure 0.5
+r9: master.tiff then result.tiff; export Ok(()); noticed ["master.tiff, the linear master of result.tiff, is not beside it any more, so what is developed is result.tiff itself"]
+test app::station_develop::tests::unread_settings::edit_history::review_probes_4::r9_the_linear_master_is_gone ... FAILED
+r8: the SDR half has the layer: true; marks [], left out ["step 1"], in the file false
+test app::station_develop::tests::unread_settings::edit_history::review_probes_4::r8_a_gain_map_file_has_the_drawn_light ... FAILED
+r9b: from outside: Err("master.tiff beside result.tiff is not the linear master that this history was written for: a render or another program has written it anew, and result.tiff is the old one. Nothing is added to it and nothing is offered from it until a person says that it is the same photograph, merged again")
+r9b: saved Ok(()), open false, why Some("master.tiff beside result.tiff is not the linear master that this history was written for: a render or another program has written it anew, and result.tiff is the old one. Nothing is added to it and nothing is offered from it until a person says that it is the same photograph, merged again"), note None, error None
+test result: FAILED. 53 passed; 6 failed; 0 ignored; 0 measured; 2271 filtered out; finished in 130.48s
+
+## round-4-desk.py a
+
+a. The setting off, and before part b
+  refused in the build before: [('place_plate', True), ('switch_step', True)]
+  versions: 1
+  before: 24 commands the same: True
+  before: 7 files, 0 differ: []
+  before: a word of what is kept: []
+  this: 24 commands the same: True
+  this: 7 files, 0 differ: []
+  this: a word of what is kept: []
+  one slider 0.5 off: 24 commands the same: False
+  one slider 0.5 off: 7 files, 5 differ: ['run/made-avif.avif', 'run/made-jpeg.jpg', 'run/made-png.png', 'run/made-tiff.tiff', 'run/result.strehl-edits.json']
+  one slider 0.5 off: a word of what is kept: []
+  the setting on: 23 commands the same: False
+  the setting on: 4 files, 7 differ: ['library/strehl-keeps.json', 'run/made-avif.avif', 'run/made-jpeg.jpg', 'run/made-png.png', 'run/made-tiff.tiff', 'run/result.strehl-edits.json', 'run/strehl-keeps.json']
+  the setting on: a word of what is kept: ['run/strehl-keeps.json', 'library/strehl-keeps.json']
+
+## round-4-desk.py b c
+
+b. Opened once with the setting on, then an older desktop
+  nobody opened it: No desktop has said that it keeps a layer in this library: there is no strehl-keeps.json in the photograph's folder or above it. One that does not, as an older Strehl that is installed, would write over the layer or export without
+  the word in the run's own folder: True
+  the older one has it open: nothing of it
+  whether it lights the black ground was not measured: only a photograph that stack(name) opened can be developed here. Look at it with its shadows lifted
+  a layer now: Line 3, by agent c.
+  its export: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': ...}
+  a slider: done
+  it says: nothing of it
+  settings afterwards: (1, 'no layer', 7.0)
+  opened again by the older one: its export: {'middle': (82, 76, 61), 'in the file': False, 'beside it': None, 'answer': ...}
+     says: nothing of it
+  settings afterwards: (1, 'no layer', 7.0)
+c. This build with the setting off has it open
+  before: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': ...}
+  whether it lights the black ground was not measured: only a photograph that stack(name) opened can be developed here. Look at it with its shadows lifted
+  settings: (2, 'a layer', 0.0)
+  its export: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': ...}
+  it says: nothing of it
+  a slider: done
+  it says: {'error': "Saving edits: not saved, this photograph's settings file changed on disk after Strehl read it. result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.", 'status': 'Saved stack / sources unavailable'}
+  its export after that: {'middle': (82, 76, 61), 'in the file': False, 'beside it': None, 'answer': ...}
+  settings afterwards: (2, 'a layer', 0.0)
+
+## round-3-desk.py 1 2 4
+
+1. A layer that a window has saved, then a desktop without the stop
+  without: {'middle': (89, 82, 66), 'in the file': False, 'beside it': None, 'answer': ...}
+  whether it lights the black ground was not measured: only a photograph that stack(name) opened can be developed here. Look at it with its shadows lifted
+  with: {'middle': (219, 183, 71), 'in the file': True, 'beside it': 'db7fddf8ab581058a054e6058bbcce871f108b4"\nlayers = ["drawn"]\n', 'answer': ...}
+  settings: number, layer, contrast: (2, 'a layer', 0.0)
+  the older one opens it, and says: nothing of it
+     its export: {'middle': (83, 77, 61), 'in the file': False, 'beside it': None, 'answer': ...}
+     a slider: done
+  settings afterwards: (1, 'no layer', 7.0)
+  this build again: layers: 1
+     exposure, contrast: (0.0, 7.0)
+     1 agent r: exposure 0.2 (was 0.0)
+     2 agent c: “a gold square”: a layer, drawn, after the curve, left out in HDR
+     4 Strehl: “changed in another Strehl, nobody knows by whom”: contrast 7.0 (was 0.0); exposure 0.0 (was 0.2)
+     said: {'note': None, 'noticed': [], 'of_the_layers': []}
+2. A layer that no window has seen, then desktops where the history is off
+  whether it lights the black ground was not measured: only a photograph that stack(name) opened can be developed here. Look at it with its shadows lifted
+  settings: (2, 'a layer', 0.0)
+  before-the-stop: says: nothing of it
+     its export: {'middle': (83, 77, 61), 'in the file': False, 'beside it': None, 'answer': ...}
+  this-build-off: says: nothing of it
+     its export: not exported, this photograph's settings file could not be read: it has layers (settings number 2), which this Strehl shows only with its edit history switched on (STREHL_EDIT_HISTORY=on). result.strehl-edits.json is kept as it is. In Develop, choose Read again or Put aside.
+4. The setting off: an agent hands set_develop settings of number 2
+  the other program: settings before: (1, 'no layer', 0.0)
+     it answers: Expected exactly one JSON AgentRequest: unknown field `layers`, expected one of `version`, `global`, `regions`, `hdr`, `spatial`, `crop`, `scale_bar`, `heals`, `backdrop`, `glints`, `ground_key_seeded`, `layers_order`, `ground_spots` at line 1 column 553
+     settings afterwards: (1, 'no layer', 0.0)
+     opened again, a slider: done
+  this build: settings before: (1, 'no layer', 0.0)
+     it answers: done
+     settings afterwards: (1, 'no layer', 0.0)
+     opened again, a slider: done
+
+## round-3-cold.py
+
+0. The page on the bench's own made photograph, with no word more
+made: 600 x 900 upright (given), 3 renders. It begins with 'layer-on', named for it, just made.
+  renders(S) shows them side by side and what each was made from. Do that first.
+  Settings: Strehl's plain ones; none of a person's are known here.
+   gives: Refused: no photograph lies beside this history
+   undo without an import: False | S.history(): False
+
+1. The same on a photograph with its settings beside it, as a desktop leaves them
+mine: 600 x 900 upright (given), 1 render. It begins with 'mine', the newest, just made.
+  Settings: its person's own.
+size (600, 900) turn 1 settings file <scratch>\out-cold-0024\mine\master.strehl-edits.json
+   gives: Line 1, by agent r. | says:
+   the file that develop(S) writes at once: 4df34972ddee43521a871c8b533ee82929da2b4"
+layers = ["toned"]
+   its file: <mine, plain: master mine; its person's settings; layer 'deeper skin': toned> | <scratch>\out-cold-0024\one.tiff: 600 x 900, master mine; its person's settings; layer 'deeper skin': toned | 6be757ffcb1aeb08ee8c4df34972ddee43521a871c8b533ee82929da2b4"
+layers = ["toned"]
+
+   without it: no note | changed pixels 11128 of the mask 11277
+   a number to take it off: [1]
+   undo: (Line 2, by agent r. It took back step 1. undo(S, step=2) brings that back., '')
+
+2. The ground, with the ground key in force
+    <mine, black: master mine; its person's settings, ground black>
+    pure black pixels in the file with ground black: 280538 of 540000 | the backdrop: None
+    a place on the ground: (np.int64(0), np.int64(0))
+    the key is kept: (Line 3, by agent r., '')
+    a black square of 24 px at (0, 0)
+    before the curve, light 0.002: the ground there is 0.0 of 255 in the file | the call says: measured: the 7744 pixels of pure black there stay black
+    before the curve, light 0.02: the ground there is 85.8 of 255 in the file | the call says: it lights 624 pixels of ground that was pure black, up to 86 of 255. The ground must be pure black: undo(S, step=6), and take them out of inside=
+    before the curve, light 0.3: the ground there is 254.9 of 255 in the file | the call says: it lights 624 pixels of ground that was pure black, up to 255 of 255. The ground must be pure black: undo(S, step=8), and take them out of inside=
+    after the curve, light 0.002: the ground there is 0.5 of 255 in the file | the call says: it lights 576 pixels of ground that was pure black, up to 1 of 255. The ground must be pure black: undo(S, step=10), and take them out of inside=
+    after the curve, light 0.02: the ground there is 5.1 of 255 in the file | the call says: it lights 576 pixels of ground that was pure black, up to 5 of 255. The ground must be pure black: undo(S, step=12), and take them out of inside=
+    after the curve, light 0.3: the ground there is 76.5 of 255 in the file | the call says: it lights 576 pixels of ground that was pure black, up to 76 of 255. The ground must be pure black: undo(S, step=14), and take them out of inside=
+    after the curve, at strength 0.01: it lights 576 pixels of ground that was pure black, up to 1 of 255. The ground must be pure black: undo(S, step=16), and take them out of inside=
+
+## round-3-files.py
+
+1. its own call
+ok   it lays one
+    the line: {"do": "step", "kind": "layer", "changes": [{"at": "/layers/1", "now": {"curve": "before", "id": "1", "marks": ["drawn"], "sha256": "a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602", "strength": 1.0}}], "marks": ["drawn"], "needs": 3}
+ok   without the setting it is refused: A layer needs the history that is still behind a setting: STREHL_EDIT_HISTORY=on, here and where the desktop is started. Nothing was changed
+    marks ['captured']: “captured” is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared
+    marks ['nice']: “nice” is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared
+    marks ['Drawn']: “Drawn” is no mark of a layer. There are: chosen, toned, cut to black, mixed, moved, parted, added, drawn, not declared
+    marks ['drawn', 'toned', 'drawn']: ['drawn', 'toned', 'drawn']
+2. the general calls
+    record kind 'layer' by an agent: a step of the kind “layer” is acted upon, so it has a call of its own that checks it, and this is not that call
+ok   record layer False: the layers are as they were
+    record kind 'layer' by the person: a step of the kind “layer” is acted upon, so it has a call of its own that checks it, and this is not that call
+ok   record layer True: the layers are as they were
+    record kind 'Layer' by an agent: line [2]
+ok   record Layer False: the layers are as they were
+    record kind 'Layer' by the person: line [2]
+ok   record Layer True: the layers are as they were
+    record kind 'merge' by an agent: a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call
+ok   record merge False: the layers are as they were
+    record kind 'merge' by the person: a step of the kind “merge” is acted upon, so it has a call of its own that checks it, and this is not that call
+ok   record merge True: the layers are as they were
+    try kind 'layer' by an agent: line [2]
+ok   try layer False: the layers are as they were
+    try kind 'layer' by the person: line [2]
+ok   try layer True: the layers are as they were
+    step, one more: The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed
+ok   step, one more: the layer is as it was
+    step, other marks: The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed
+ok   step, other marks: the layer is as it was
+    step, other strength: The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed
+ok   step, other strength: the layer is as it was
+    step, gone: The layers of a photograph are steps of their own: a layer is made by its own call, and goes and comes back by the switch of its step. These settings have others, so nothing was changed
+ok   step, gone: the layer is as it was
+3. a line by hand
+    its check wrong: laid False, marks [['drawn']], read_only None, noticed ['line 2: changed by hand after it was written', 'a layer that its own call did not write (2): it is not laid'], None
+    its check right: laid True, marks [['drawn'], ['drawn']], read_only None, noticed [], None
+    its check right, marked captured: laid False, marks [['drawn']], read_only None, noticed ['a layer that its own call did not write (2): it is not laid'], None
+    its check right, a mark of its own: laid False, marks [['drawn']], read_only None, noticed ['a layer that its own call did not write (2): it is not laid'], None
+    its check right, other marks in the layer than in the line: laid False, marks [['drawn']], read_only None, noticed ['a layer that its own call did not write (2): it is not laid'], None
+    its check right, no word of its own kind: laid False, marks [['drawn']], read_only None, noticed ['a layer that its own call did not write (2): it is not laid'], None
+    its check right, no needs: laid True, marks [['drawn'], ['drawn']], read_only None, noticed [], None
+    its check right, another step's name: laid False, marks [['drawn']], read_only None, noticed ['a layer that its own call did not write (2): it is not laid'], None
+ok   a hand-written line cannot give a layer the word "captured", or it is said: [['drawn']]
+ok   nor a word that is none
+4. a settings file by hand
+    no history, marks ['drawn'], its pixels there: first None; then None; layers [['drawn']], noticed [], by {'kind': 'program', 'name': 'begun with'}
+ok       a layer that was in the settings (['drawn'], True) stands or is named
+    no history, marks ['drawn'], its pixels not there: first None; then None; layers [], noticed ["the settings had layers that were left out: step 1 (its pixels are not here, or not this photograph's)"], by {'kind': 'program', 'name': 'begin'}
+ok       a layer that was in the settings (['drawn'], False) stands or is named
+    no history, marks ['captured'], its pixels there: first None; then None; layers [], noticed ['the settings had layers that were left out: step 1 (“captured” is no mark of a layer)'], by {'kind': 'program', 'name': 'begin'}
+ok       a layer that was in the settings (['captured'], True) stands or is named
+    no history, marks ['nice'], its pixels there: first None; then None; layers [], noticed ['the settings had layers that were left out: step 1 (“nice” is no mark of a layer)'], by {'kind': 'program', 'name': 'begin'}
+ok       a layer that was in the settings (['nice'], True) stands or is named
+    with a history, the layer's marks changed in the settings: [['drawn']] 0.5 2 []
+ok       the history's own marks stand
+4b. more words and forms, by hand (round 4)
+    no word at all: laid False, noticed [], This photograph's history cannot be read whole: line 2 sets something that this Strehl does not know
+ok       no word at all: not laid, or laid with known words alone: [{'curve': 'before', 'id': '1', 'marks': ['drawn'], 'sha256': 'a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602', 'strength': 1.0}]
+    a word with a space: laid False, noticed ['a layer that its own call did not write (2): it is not laid'], None
+ok       a word with a space: not laid, or laid with known words alone: [{'curve': 'before', 'id': '1', 'marks': ['drawn'], 'sha256': 'a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602', 'strength': 1.0}]
+    in capitals: laid False, noticed ['a layer that its own call did not write (2): it is not laid'], None
+ok       in capitals: not laid, or laid with known words alone: [{'curve': 'before', 'id': '1', 'marks': ['drawn'], 'sha256': 'a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602', 'strength': 1.0}]
+    two words, one of them captured: laid False, noticed ['a layer that its own call did not write (2): it is not laid'], None
+ok       two words, one of them captured: not laid, or laid with known words alone: [{'curve': 'before', 'id': '1', 'marks': ['drawn'], 'sha256': 'a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602', 'strength': 1.0}]
+    strength 7: laid False, noticed [], This photograph's history cannot be read whole: line 2 sets something that this Strehl does not know
+ok       strength 7: not laid, or laid with known words alone: [{'curve': 'before', 'id': '1', 'marks': ['drawn'], 'sha256': 'a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602', 'strength': 1.0}]
+    strength -1: laid False, noticed [], This photograph's history cannot be read whole: line 2 sets something that this Strehl does not know
+ok       strength -1: not laid, or laid with known words alone: [{'curve': 'before', 'id': '1', 'marks': ['drawn'], 'sha256': 'a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602', 'strength': 1.0}]
+    called captured: laid True, noticed [], None
+ok       called captured: not laid, or laid with known words alone: [{'curve': 'before', 'id': '2', 'marks': ['drawn'], 'name': 'captured light', 'sha256': 'a49a3472f32a4045a250d209ab2e565867a3ce68d2217e3bec5f869f2be6d602', 'strength': 1.0}]
+    three in one file, one good: first None | layers [['drawn']] | noticed ["the settings had layers that were left out: step 2 (“nice” is no mark of a layer); step 3 (its pixels are not here, or not this photograph's)"]
+ok       the good one stands and both others are named
+    the settings file has now [['drawn'], ['nice'], ['toned']]
+5. from another photograph
+    its whole history copied beside this one: made.tiff is not the file that this history was written for: it has changed since, as by a new render or by a tag that was written into it, or another photograph lies there under its name. Nothing is added to it and nothing is offered from it until somebody says that it is the same photograph, merged again
+ok       another photograph's history lays nothing
+6. the guard
+ok   the settings have number 2 in the same step
+    settings number in the file after a layer that no window saw: 1
+ok   the call asks whether the installed desktop has the stop: No desktop has said that it keeps a layer in this library: there is no strehl-keeps.json in the photograph's folder or above it. One that does not, as an older Strehl that is installed, would write over the layer or export without it, and say nothing. Open this library once with a Strehl that keeps settings number 2, with STREHL_EDIT_HISTORY=on. Nothing was changed
+
+
+  0
+  fail:
+
+## round-4-guard.py
+
+no word                                   No desktop has said that it keeps a layer in this library: there is no strehl-keeps.json in the photograph's folder or a
+BENCH_STORE is a folder ABOVE the library LAID
+the word in the root, two folders up      LAID
+the same, the path in capitals            no photograph lies beside this history
+a nearer folder says 1                    No desktop has said that it keeps a layer in this library: strehl-keeps.json in <scratch>\r4-guard-b\
+the word is '{"settings_number": "2"}'    No desktop has said that it keeps a layer in this library: strehl-keeps.json in <scratch>\r4-guard-b\
+the word is '{"settings_number": 2.0}'    No desktop has said that it keeps a layer in this library: strehl-keeps.json in <scratch>\r4-guard-b\
+the word is '{"settings_number": -2}'     No desktop has said that it keeps a layer in this library: strehl-keeps.json in <scratch>\r4-guard-b\
+the word is '[2]'                         No desktop has said that it keeps a layer in this library: strehl-keeps.json in <scratch>\r4-guard-b\
+the word is ''                            No desktop has said that it keeps a layer in this library: strehl-keeps.json in <scratch>\r4-guard-b\
