@@ -254,10 +254,13 @@ fn the_settings_number_is_2_with_a_layer_alone() {
     let owes = owes.numbered();
     owes.validate().unwrap();
     assert_eq!(
-        (owes.version, owes.layer_debts(true)),
+        (owes.version, owes.layer_debts(FileLight::Hdr)),
         (3, vec!["NOT TIMED".into()])
     );
-    assert_eq!(owes.layer_words(false).last().unwrap(), "NOT TIMED");
+    assert_eq!(
+        owes.layer_words(FileLight::Sdr).last().unwrap(),
+        "NOT TIMED"
+    );
     let mut none = without(&recipe);
     assert_eq!(none.version, 1);
     none.version = 2;
@@ -407,7 +410,8 @@ fn every_file_says_the_marks() {
         };
         assert_eq!(report.marks, marks);
         assert_eq!(report.layers_left_out.len(), usize::from(hdr), "{name}");
-        assert_eq!(recipe.left_out_in_words(hdr).is_some(), hdr);
+        assert_eq!(recipe.left_out_in_words(settings.light()).is_some(), hdr);
+        assert!(report.layers_only_in_sdr.is_empty());
         let bytes = bytes_of(&path);
         assert!(holds(&bytes, said), "{name}");
         assert!(
@@ -518,4 +522,44 @@ fn a_png_that_is_no_export_says_the_marks() {
     assert!(holds(&marked, "Marked by Strehl: drawn, added"));
     let read = |bytes: &[u8]| ::image::load_from_memory(bytes).unwrap().to_rgb8();
     assert_eq!(read(&marked), read(&png));
+}
+
+/// O1: one file for both screens has a layer after the curve in its SDR picture, which most programs show. So it says the
+/// marks, and that the HDR picture has not got it.
+#[test]
+fn a_file_for_both_screens_names_the_layer_that_only_its_sdr_picture_has() {
+    let both = ExportSettings {
+        format: ExportFormat::Avif,
+        hdr: true,
+        gain_map: true,
+        ..Default::default()
+    };
+    let mut recipe = DevelopmentRecipe::default();
+    assert_eq!(
+        (both.light(), recipe.left_out_in_words(both.light())),
+        (FileLight::Both, None)
+    );
+    let pixels = LayerPixels::encode([4, 4], LayerPlace::After, |_, _| ([0.5; 3], 1.0)).unwrap();
+    recipe.layers.push(Layer {
+        id: "3".into(),
+        name: "a leg".into(),
+        sha256: "0".repeat(64),
+        curve: LayerPlace::After,
+        strength: 1.0,
+        marks: vec!["drawn".into()],
+        owed: vec!["NOT TIMED".into()],
+        pixels: Held::Here(Arc::new(LayerPixels::parse(pixels).unwrap())),
+    });
+    assert_eq!(recipe.layer_words(FileLight::Both), ["drawn", "NOT TIMED"]);
+    assert_eq!(
+        recipe.layers_left_out(FileLight::Both),
+        Vec::<String>::new()
+    );
+    assert_eq!(recipe.layers_only_in_sdr(FileLight::Both).len(), 1);
+    let said = recipe.left_out_in_words(FileLight::Both).unwrap();
+    assert!(
+        said.contains("in the SDR picture of this file and not in its HDR one"),
+        "{said}"
+    );
+    assert!(recipe.layer_words(FileLight::Hdr).is_empty());
 }

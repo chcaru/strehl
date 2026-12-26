@@ -173,13 +173,19 @@ A layer (`layer` in `scripts/bench/history.py`: light of your own over the pictu
 mask) appears in the open window by itself and is switched like any other step. No command
 here makes or changes one, and `set_develop` leaves the layers as they are. While one is on,
 the photograph's settings have the number 2, which an older Strehl refuses; so does this one
-when it was started without the setting. So `layer` refuses in a library where no desktop has
-left word that it keeps that number: `strehl-keeps.json` in the library's root, which this one
-writes when it starts, or opens a photograph, with the setting on. An export says what the
+when it was started without the setting. A Strehl of before that stop writes over a layer, or
+exports without it, and says nothing, and no program can find out whether one opens a library. So
+`layer` refuses until the person has said it once for the library: Develop, Versions, *Allow layers*,
+shown while the setting is on and the photograph lies in this window's library. That writes
+`strehl-keeps.json` in the library's root. No command here does it: ask the person.
+`history.layers_allowed` in a snapshot says how it stands (null outside the library). An export is
+refused while the settings file has a layer that this window does not show. It says what the
 layers did to the light (`drawn`, for example) in the file's description, and in
 `<file>.made.toml` beside it; `preview` says it in `layers` of its answer and in the picture's
-own text. An HDR file has no layer that lies after the curve: the answer to `export` names it in
-`layers_left_out`, and so does the record beside the file. A kept version brings no layer back:
+own text. A pure HDR file has no layer that lies after the curve: the answer to `export` names it in
+`layers_left_out`, and so does the record beside the file. An AVIF with a gain map has such a layer
+in its SDR picture and not in its HDR one: it carries the marks, and the answer and the record name
+the layer in `layers_only_in_sdr`. A kept version brings no layer back:
 only its step's switch does, and `photo_history.status` says which was left out. If a
 layer's pixels are gone or were changed, `history.of_the_layers` says so, nothing is drawn
 for it, and exports are refused until its file is back or its step is off.

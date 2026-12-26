@@ -520,6 +520,42 @@ impl History {
             self.noticed.push(why.clone());
         }
     }
+
+    /// The layers that the settings file held when it was last spoken of (`over`), that
+    /// are on, and that are not in it now: only a program that knows no layers leaves
+    /// them out so.
+    pub(super) fn lost_layers(
+        &self,
+        over: &[u64],
+        found: &DevelopmentRecipe,
+    ) -> Result<Vec<String>> {
+        if !found.layers.is_empty() {
+            return Ok(Vec::new());
+        }
+        let on = self.now(0).0.recipe()?.layers;
+        let held = self.lay(over).0.recipe()?.layers;
+        let lost = held.iter().filter(|l| on.iter().any(|o| o.id == l.id));
+        Ok(lost.map(crate::Layer::called).collect())
+    }
+
+    /// Say so, and take back the word that this library's desktops keep layers.
+    pub(super) fn say_that_layers_were_lost(&mut self, lost: &[String]) {
+        if lost.is_empty() {
+            return;
+        }
+        let said = format!(
+            "an older Strehl, or another program, wrote the settings without the layer of {}. It \
+             stays on here. A picture that was exported there does not have it, and no layer is \
+             laid in this library until a person allows it again",
+            lost.join(" and ")
+        );
+        if !self.noticed.contains(&said) {
+            self.noticed.push(said);
+        }
+        let photo = self.edits.file_name().unwrap_or_default().to_string_lossy();
+        let why = format!("something wrote {photo} without its layer");
+        let _ = crate::library_keeps::take_the_word_back(&self.edits, &why);
+    }
 }
 
 /// The cells of the picture that a layer's mask touches.

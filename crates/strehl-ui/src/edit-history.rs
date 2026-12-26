@@ -101,6 +101,8 @@ pub(crate) struct Stand {
     marks_of_the_picture: Vec<String>,
     /// It is gone: the picture is not what the steps say.
     pub picture_gone: bool,
+    /// The linear master that the steps were made on is not beside it, in words.
+    linear_gone: Option<String>,
     /// Layers whose pixels are not what their step says, and why: nothing is drawn
     /// for them, and nothing exported without them.
     pub layers_not_shown: Vec<(String, String)>,
@@ -412,6 +414,7 @@ impl Stand {
             of_the_picture: history.master_in_words(),
             marks_of_the_picture: history.marks_of_the_picture(),
             picture_gone: matches!(history.master(), Master::Gone(_)),
+            linear_gone: history.linear_gone().map(str::to_owned),
             steps,
         })
     }
@@ -942,6 +945,9 @@ struct Waits {
 pub(crate) struct HistoryLink {
     /// The folder that this desktop puts photographs in: the library's root.
     pub library: Option<PathBuf>,
+    /// Has a person said that layers may be laid there? `None`: the open photograph is
+    /// not in it, or no history is kept.
+    pub layers_allowed: Option<bool>,
     /// The setting, as it was when the desktop started.
     pub on: bool,
     open: Option<Open>,
@@ -1145,6 +1151,7 @@ impl HistoryLink {
             "last": stand.map(|s| s.last.0), "check": stand.map(|s| s.last.1.as_str()),
             "noticed": stand.map(|s| s.noticed.as_slice()).unwrap_or_default(),
             "of_the_layers": stand.map(Stand::of_the_layers).unwrap_or_default(),
+            "layers_allowed": self.layers_allowed,
             "of_the_picture": stand.and_then(|s| s.of_the_picture.as_deref()),
             "beyond_the_limit": stand.map(|s| s.beyond.as_slice()).unwrap_or_default(),
         })
@@ -1276,15 +1283,6 @@ impl HistoryLink {
     }
 }
 
-/// Leave word in a library that this desktop keeps a layer (see `library-keeps.rs`),
-/// away from the window's thread. Where that cannot be written nobody lays one.
-pub(crate) fn say_what_is_kept(library: PathBuf) {
-    let say = move || drop(strehl_edit::say_what_is_kept(&library));
-    let _ = std::thread::Builder::new()
-        .name("strehl-library-keeps".into())
-        .spawn(say);
-}
-
 impl EditorState {
     /// For a desktop that starts: with the setting as it is now.
     pub fn started() -> Self {
@@ -1300,13 +1298,7 @@ impl EditorState {
             return;
         };
         let path = recipe_path(&photograph);
-        if self.history.on
-            && let Some(folder) = photograph.parent()
-        {
-            let library = self.history.library.as_ref();
-            let library = library.filter(|l| photograph.starts_with(l));
-            say_what_is_kept(library.map_or(folder, |l| l).to_owned());
-        }
+        self.look_whether_layers_are_allowed();
         let bases = Arc::clone(&self.spot_bases);
         let unread = Arc::clone(&self.unread_files);
         let save = move |recipe: &DevelopmentRecipe, ours: &dyn Fn(&str) -> bool| {
@@ -1318,6 +1310,93 @@ impl EditorState {
             self.history
                 .step(&recipe, "edits kept from a save that failed");
         }
+    }
+
+    /// The open photograph lies in this desktop's library: only there can its person
+    /// say anything of layers.
+    fn library_of_the_photograph(&self) -> Option<&Path> {
+        let library = self.history.library.as_deref()?;
+        let photograph = self.path.as_deref()?;
+        let whole = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.into());
+        whole(photograph)
+            .starts_with(whole(library))
+            .then_some(library)
+    }
+
+    fn look_whether_layers_are_allowed(&mut self) {
+        let edits = self.path.as_ref().map(|photograph| recipe_path(photograph));
+        let known = edits.filter(|_| self.history.on && self.library_of_the_photograph().is_some());
+        self.history.layers_allowed = known.map(|edits| {
+            strehl_edit::refuse_unless_kept(&edits, None, strehl_edit::SETTINGS_WITH_DEBTS).is_ok()
+        });
+    }
+
+    /// The person says that every Strehl which opens this library keeps layers, or
+    /// takes that back. No desktop says so by itself, and none says it for a library
+    /// that is not its own.
+    pub(crate) fn allow_layers(&mut self, allow: bool) -> anyhow::Result<()> {
+        let library = self.library_of_the_photograph().ok_or_else(|| {
+            anyhow::anyhow!(
+                "The open photograph is not in the library of this window, so nothing can be said \
+                 of layers for it here. Open the library that it is in, or a copy of the photograph \
+                 in a library for trials"
+            )
+        })?;
+        strehl_edit::allow_layers(library, allow)?;
+        self.look_whether_layers_are_allowed();
+        Ok(())
+    }
+
+    /// Another program has laid a layer, or taken one off, that this window does not
+    /// show yet, or cannot show: an export from here would not have what the settings
+    /// file says. In words that end a sentence.
+    pub(crate) fn lacks_a_layer_on_disk(&self) -> Option<String> {
+        let file = recipe_path(self.path.as_ref()?);
+        let bytes = std::fs::read(&file).ok()?;
+        // Cheap for the many without a layer: no such name is in them.
+        let named = bytes.windows(8).any(|w| w == b"\"layers\"");
+        if !named && self.recipe.layers.is_empty() {
+            return None;
+        }
+        {
+            let bases = self
+                .spot_bases
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            // The file that this session read or wrote: what is shown is newer.
+            if let Some(SpotsBasis::Read(known)) = bases.get(&file)
+                && *known == sha256_hex(&bytes)
+            {
+                return None;
+            }
+        }
+        let found: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
+        let of = |layer: &serde_json::Value| {
+            ["id", "sha256", "curve", "strength", "marks", "owed"].map(|k| {
+                let value = layer.get(k).cloned().unwrap_or_default();
+                value
+                    .as_f64()
+                    .map_or(value.to_string(), |n| format!("{n:.4}"))
+            })
+        };
+        let there: Vec<_> = found["layers"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(of)
+            .collect();
+        let here = serde_json::to_value(&self.recipe.layers).ok()?;
+        let here: Vec<_> = here.as_array().into_iter().flatten().map(of).collect();
+        (there != here).then(|| match self.history.on {
+            true => "another program has laid a layer on this photograph, or taken one off, and this \
+                     window does not show that yet. It looks once a second: ask again in a moment"
+                .to_owned(),
+            false => format!(
+                "this photograph's settings file changed after Strehl read it: {}. An export from here \
+                 would be without them, and nobody would see it",
+                super::unread::LAYERS_WITHOUT_HISTORY
+            ),
+        })
     }
 
     /// Take in what the thread said.
@@ -1376,6 +1455,11 @@ impl EditorState {
             .and_then(|o| o.told.try_recv().ok())
         {
             self.hear(told);
+            // A layer that was lost takes the library's word back.
+            let stand = self.history.stand();
+            if stand.is_some_and(|s| !s.noticed.is_empty()) {
+                self.look_whether_layers_are_allowed();
+            }
         }
         self.show_what_stands();
     }
@@ -1383,11 +1467,19 @@ impl EditorState {
     /// No export from here of a picture that carries marks: the record beside it
     /// says them. The master of an earlier merge is asked for its own, and the
     /// history is too: a render may have written over the record since. Nor of one
-    /// whose layer has no pixels: the asker hears it at once, not from the job.
+    /// whose layer has no pixels: the asker hears it at once, not from the job. Nor one
+    /// without a layer that the settings file has by now, or on another light than the
+    /// steps were made on.
     pub(crate) fn refuse_without_marks(&self) -> anyhow::Result<()> {
         let Some(photo) = &self.path else {
             return Ok(());
         };
+        if let Some(why) = self.lacks_a_layer_on_disk() {
+            anyhow::bail!("Not exported, {why}");
+        }
+        if let Some(why) = self.without_its_linear_master() {
+            anyhow::bail!("{why}");
+        }
         if let Some(loaded) = &self.loaded {
             let size = [loaded.image.width, loaded.image.height];
             self.recipe.refuse_without_layers(size)?;
@@ -1409,6 +1501,20 @@ impl EditorState {
             earlier.file_name().unwrap_or_default().to_string_lossy()
         );
         Ok(())
+    }
+
+    /// The steps were made on the light of a linear master that is gone: what is shown
+    /// is the photograph itself, which has its tone already.
+    pub(crate) fn without_its_linear_master(&self) -> Option<String> {
+        let gone = self.history.stand()?.linear_gone.as_ref()?;
+        let shown = &self.loaded.as_ref()?.source;
+        // One that was read while the master still lay there is right.
+        (Some(shown) == self.path.as_ref()).then(|| {
+            format!(
+                "Nothing was exported: {gone}, which has its tone already, under steps that were made \
+                 on linear light. Put that master.tiff back and open the photograph again"
+            )
+        })
     }
 
     /// The person says that this is the same photograph, merged again. The new

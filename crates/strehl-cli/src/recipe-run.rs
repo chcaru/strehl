@@ -531,19 +531,18 @@ const MARKS: [&str; 4] = strehl_edit::RUN_MARKS;
 const LAYERS: &str = "layers";
 /// The layers that the picture's settings have and the picture has not, by name.
 const LEFT_OUT: &str = "layers_left_out";
+/// Those that only the SDR picture of a file for both screens has.
+const ONLY_IN_SDR: &str = "layers_only_in_sdr";
 
 /// Say beside an exported picture what its layers did to the light, and which of them
 /// are not in it, as those after the curve in HDR. The picture says the first itself
 /// too, but a program that reads only records is to know.
 ///
-/// `owed`: what the renders owe whose light a layer brought, their marks among it. It
-/// joins the marks and debts of the picture's own master.
-pub fn say_layers(
-    picture: &Path,
-    marks: &[String],
-    owed: &[String],
-    left_out: &[String],
-) -> Result<()> {
+/// What the renders owe whose light a layer brought, their marks among it, joins the
+/// marks and debts of the picture's own master.
+pub fn say_layers(picture: &Path, report: &strehl_edit::ExportReport) -> Result<()> {
+    let (marks, owed) = (&report.marks, &report.owed);
+    let left_out = &report.layers_left_out;
     let path = beside(picture, MADE);
     let mut doc: DocumentMut = match path.is_file() {
         true => std::fs::read_to_string(&path)?.parse()?,
@@ -556,6 +555,7 @@ pub fn say_layers(
         "picture_sha256",
         LAYERS,
         LEFT_OUT,
+        ONLY_IN_SDR,
         "marks",
         "owed",
     ];
@@ -575,6 +575,7 @@ pub fn say_layers(
     }
     add_words(&mut doc, LAYERS, marks);
     add_words(&mut doc, LEFT_OUT, left_out);
+    add_words(&mut doc, ONLY_IN_SDR, &report.layers_only_in_sdr);
     add_words(&mut doc, "marks", &strehl_edit::run_marks(owed));
     let lines = owed.iter().filter(|w| !MARKS.contains(&w.as_str()));
     add_words(&mut doc, "owed", &lines.cloned().collect::<Vec<_>>());

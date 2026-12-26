@@ -53,6 +53,9 @@ impl StrehlApp {
                     .into(),
             );
         }
+        if let Some(why) = self.editor.without_its_linear_master().filter(|_| exports) {
+            return Err(why);
+        }
         let beyond = history.stand().map(|s| s.beyond.as_slice());
         if let Some(beyond) = beyond.filter(|b| exports && !b.is_empty()) {
             let steps: Vec<String> = beyond.iter().map(u64::to_string).collect();
@@ -101,7 +104,9 @@ impl StrehlApp {
     /// What stands is not in the picture. A step of the merge opens the photograph
     /// again, on another master.
     fn not_shown_yet(&self) -> bool {
-        self.editor.history.is_behind() || self.editor.loading.is_some()
+        self.editor.history.is_behind()
+            || self.editor.loading.is_some()
+            || (self.editor.history.on && self.editor.lacks_a_layer_on_disk().is_some())
     }
 
     fn export_may_wait(&self) -> bool {

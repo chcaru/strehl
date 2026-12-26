@@ -1,8 +1,11 @@
-//! Which settings number the desktops of a library keep (P2 part c, the fourth
-//! round). A desktop of before the stop for a newer number (`qf-settings-stop`)
-//! would write settings number 1 over a layer, or export without it, and say
-//! nothing. Nobody can ask such a desktop. So one that has the stop leaves its word
-//! in the library, and whoever writes a layer from outside looks for that word.
+//! May a layer be laid in this library? (P2 part c, the fourth and fifth rounds.)
+//!
+//! A desktop of before the stop for a newer settings number (`qf-settings-stop`)
+//! writes number 1 over a layer, or exports without it, and says nothing. No program
+//! can ask it, and it reads no word that is left for it. Only a person knows which
+//! copies of Strehl open a library. So a person says so once, and nobody else: no
+//! desktop does it by starting. Where a layer was lost all the same, whoever notices
+//! that takes the word back.
 use crate::SETTINGS_WITH_DEBTS;
 use anyhow::{Context, Result, ensure};
 use serde_json::{Map, Value};
@@ -10,7 +13,13 @@ use std::path::{Path, PathBuf};
 
 /// Its own file, in the library's root.
 pub const LIBRARY_KEEPS: &str = "strehl-keeps.json";
+/// Beside a photograph that the bench drew in its own store.
+pub const MADE_BY_THE_BENCH: &str = "made-by-the-bench.json";
 const NUMBER: &str = "settings_number";
+const FORMAT: &str = "format";
+const WHY_NOT: &str = "why_not";
+/// Format 1 was written by a desktop that only started. That is nobody's word.
+const SAID_BY_A_PERSON: u64 = 2;
 
 /// What the file says, with whatever else a later build wrote into it. One that does
 /// not read says nothing.
@@ -19,21 +28,60 @@ fn said_in(file: &Path) -> Option<Map<String, Value>> {
 }
 
 fn number(said: &Map<String, Value>) -> u64 {
-    said.get(NUMBER).and_then(Value::as_u64).unwrap_or(0)
+    let of = |key: &str| said.get(key).and_then(Value::as_u64).unwrap_or(0);
+    match of(FORMAT) >= SAID_BY_A_PERSON {
+        true => of(NUMBER),
+        false => 0,
+    }
 }
 
-/// A desktop that opened the library `root` says that it keeps
-/// [`SETTINGS_WITH_DEBTS`]. A higher number that stands there stays. A folder that
-/// is not there is not made.
-pub fn say_what_is_kept(root: &Path) -> Result<()> {
+/// The person says that every Strehl which opens the library `root` keeps
+/// [`SETTINGS_WITH_DEBTS`], or takes that back. A higher number that stands there
+/// stays, and so does whatever else the file says.
+pub fn allow_layers(root: &Path, allow: bool) -> Result<()> {
+    ensure!(root.is_dir(), "{} is not there", root.display());
     let file = root.join(LIBRARY_KEEPS);
     let mut said = said_in(&file).unwrap_or_default();
-    if !root.is_dir() || number(&said) >= u64::from(SETTINGS_WITH_DEBTS) {
+    let now = number(&said);
+    let to = match allow {
+        true => now.max(SETTINGS_WITH_DEBTS.into()),
+        false => 1,
+    };
+    if now == to {
         return Ok(());
     }
-    said.insert("format".into(), 1.into());
-    said.insert(NUMBER.into(), SETTINGS_WITH_DEBTS.into());
+    said.insert(FORMAT.into(), SAID_BY_A_PERSON.into());
+    said.insert(NUMBER.into(), to.into());
+    said.insert("said_by".into(), "a person".into());
+    said.remove(WHY_NOT);
     write_over(&file, &serde_json::to_vec_pretty(&said)?)
+}
+
+/// Settings lost their layers to a program that does not know them. So the word of
+/// the library is not true, whoever said it: it is taken back, with the reason.
+pub(crate) fn take_the_word_back(edits: &Path, why: &str) -> Result<()> {
+    let Some(file) = nearest_word(&folder_of(edits)) else {
+        return Ok(());
+    };
+    let Some(mut said) = said_in(&file).filter(|s| number(s) > 1) else {
+        return Ok(());
+    };
+    said.insert(NUMBER.into(), 1.into());
+    said.insert("said_by".into(), "Strehl".into());
+    said.insert(WHY_NOT.into(), why.into());
+    write_over(&file, &serde_json::to_vec_pretty(&said)?)
+}
+
+fn folder_of(edits: &Path) -> PathBuf {
+    let folder = edits.parent().filter(|p| !p.as_os_str().is_empty());
+    let folder = folder.unwrap_or(Path::new("."));
+    std::fs::canonicalize(folder).unwrap_or_else(|_| folder.into())
+}
+
+/// The nearest word above a photograph counts.
+fn nearest_word(folder: &Path) -> Option<PathBuf> {
+    let mut words = folder.ancestors().map(|f| f.join(LIBRARY_KEEPS));
+    words.find(|f| f.is_file())
 }
 
 /// Write a small file beside its place and move it there whole.
@@ -51,28 +99,34 @@ pub(crate) fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
     written.with_context(|| format!("writing {}", file.display()))
 }
 
-/// Refuse to write settings of the number `needs` beside a photograph whose library
-/// nobody opened with a desktop that keeps it. The nearest word above the photograph counts.
-/// `store`: a folder of the bench's own (`BENCH_STORE`), which no desktop opens.
+/// Refuse to write settings of the number `needs` beside a photograph where no person
+/// has said that every Strehl which opens its library keeps it.
+/// `store`: the bench's own folder (`BENCH_STORE`). A photograph that the bench drew
+/// there itself, and marked so, is no library's.
 pub fn refuse_unless_kept(edits: &Path, store: Option<&Path>, needs: u32) -> Result<()> {
-    let folder = edits.parent().filter(|p| !p.as_os_str().is_empty());
-    let folder = folder.unwrap_or(Path::new("."));
-    let folder = std::fs::canonicalize(folder).unwrap_or_else(|_| folder.into());
-    let words = folder.ancestors().map(|f| f.join(LIBRARY_KEEPS));
-    let nearest = words.into_iter().find(|f| f.is_file());
-    let says = nearest
-        .as_ref()
-        .and_then(|f| said_in(f))
-        .map(|s| number(&s));
+    let folder = folder_of(edits);
+    let nearest = nearest_word(&folder);
+    let said = nearest.as_ref().and_then(|f| said_in(f));
+    let says = said.as_ref().map(number);
     let own = store.and_then(|s| std::fs::canonicalize(s).ok());
-    let own = nearest.is_none() && own.is_some_and(|s| folder.starts_with(s));
+    let own = own.is_some_and(|s| folder.starts_with(s));
+    let own = own && nearest.is_none() && folder.join(MADE_BY_THE_BENCH).is_file();
+    let why_not = said.as_ref().and_then(|s| s.get(WHY_NOT)?.as_str());
     ensure!(
         own || says >= Some(needs.into()),
-        "No desktop has said that it keeps a layer in this library: {}. One that does not, as an \
-         older Strehl that is installed, would write over the layer or export without it, and say \
-         nothing. Open this library once with a Strehl that keeps settings number {needs}, with \
-         STREHL_EDIT_HISTORY=on. Nothing was changed",
+        "No person has said that layers may be laid in this library: {}. A Strehl that does not know \
+         them, as an older one that is installed, would write over the layer or export without it, \
+         and say nothing, and no program can find out whether one is used here. Ask the person. In \
+         a window with STREHL_EDIT_HISTORY=on, on this library: Develop, Versions, Allow layers. \
+         Nothing was changed",
         match (&nearest, says) {
+            (Some(file), Some(_)) if why_not.is_some() => format!(
+                "{LIBRARY_KEEPS} in {} says no, for {}",
+                place_of(file),
+                why_not.unwrap_or_default()
+            ),
+            (Some(file), Some(0)) =>
+                format!("{LIBRARY_KEEPS} in {} is no person's word", place_of(file)),
             (Some(file), Some(n)) => format!("{LIBRARY_KEEPS} in {} says {n}", place_of(file)),
             (Some(file), None) => format!("{LIBRARY_KEEPS} in {} does not read", place_of(file)),
             _ => format!("there is no {LIBRARY_KEEPS} in the photograph's folder or above it"),
@@ -95,66 +149,97 @@ mod tests {
         std::fs::write(root.join(LIBRARY_KEEPS), text).unwrap();
     }
 
+    fn may(edits: &Path, store: Option<&Path>, needs: u32) -> String {
+        let may = refuse_unless_kept(edits, store, needs);
+        may.map_or_else(|why| why.to_string(), |()| "yes".into())
+    }
+
     #[test]
-    fn a_library_is_asked_what_its_desktops_keep() {
+    fn only_a_persons_word_opens_a_library() {
         let library = tempfile::tempdir().unwrap();
         let (root, run) = (library.path(), library.path().join("a run/session-output"));
         std::fs::create_dir_all(&run).unwrap();
         let edits = run.join("photograph.strehl-edits.json");
-        let why = || refuse_unless_kept(&edits, None, 2).unwrap_err().to_string();
-        assert!(why().contains("there is no strehl-keeps.json"), "{}", why());
-        says(root, "{\"format\": 1, \"settings_number\": 1}");
-        assert!(why().contains("says 1"), "{}", why());
-        says(root, "half of it {");
-        assert!(why().contains("does not read"), "{}", why());
-        say_what_is_kept(root).unwrap();
-        refuse_unless_kept(&edits, None, 2).unwrap();
-        refuse_unless_kept(&edits, None, 3).unwrap();
-        says(root, "{\"settings_number\": 2}");
-        refuse_unless_kept(&edits, None, 2).unwrap();
-        let more = refuse_unless_kept(&edits, None, 3).unwrap_err().to_string();
-        assert!(more.contains("keeps settings number 3"), "{more}");
+        let why = |needs| may(&edits, None, needs);
+        assert!(
+            why(2).contains("there is no strehl-keeps.json"),
+            "{}",
+            why(2)
+        );
+        for (text, then) in [
+            // What a desktop of the fourth round wrote by starting.
+            (
+                "{\"format\": 1, \"settings_number\": 2}",
+                "no person's word",
+            ),
+            ("{\"settings_number\": 3}", "no person's word"),
+            ("{\"format\": 2, \"settings_number\": 1}", "says 1"),
+            (
+                "{\"format\": 2, \"settings_number\": \"3\"}",
+                "no person's word",
+            ),
+            ("half of it {", "does not read"),
+        ] {
+            says(root, text);
+            assert!(why(2).contains(then), "{text}: {}", why(2));
+            assert!(why(2).contains("Allow layers"), "the way out is named");
+        }
+        allow_layers(root, true).unwrap();
+        assert_eq!((why(2), why(3)), ("yes".into(), "yes".into()));
+        says(root, "{\"format\": 2, \"settings_number\": 2}");
+        assert_eq!(why(2), "yes");
+        assert!(why(3).contains("says 2"), "{}", why(3));
         // One nearer to the photograph counts before one further up.
-        says(&run, "{\"settings_number\": 1}");
-        assert!(why().contains("says 1"), "{}", why());
+        says(&run, "{\"format\": 2, \"settings_number\": 1}");
+        allow_layers(root, true).unwrap();
+        assert!(why(2).contains("says 1"), "{}", why(2));
     }
 
     #[test]
-    fn a_number_is_never_lowered_and_nothing_else_is_lost() {
+    fn a_word_is_taken_back_and_nothing_else_is_lost() {
         let library = tempfile::tempdir().unwrap();
         let root = library.path();
+        let edits = root.join("photograph.strehl-edits.json");
         let read = || std::fs::read_to_string(root.join(LIBRARY_KEEPS)).unwrap();
-        for higher in [
-            "{\"settings_number\": 3}",
-            "{\"settings_number\":4,\"x\":[1]}",
-        ] {
-            says(root, higher);
-            say_what_is_kept(root).unwrap();
-            assert_eq!(read(), higher);
-        }
+        let higher = "{\"format\":3,\"settings_number\":4,\"x\":[1]}";
+        says(root, higher);
+        allow_layers(root, true).unwrap();
+        assert_eq!(read(), higher);
         says(root, "{\"settings_number\": 1, \"later\": \"word\"}");
-        say_what_is_kept(root).unwrap();
-        assert!(
-            read().contains("\"settings_number\": 3") && read().contains("\"later\": \"word\"")
-        );
+        allow_layers(root, true).unwrap();
+        assert_eq!(may(&edits, None, 3), "yes");
+        allow_layers(root, false).unwrap();
+        assert!(may(&edits, None, 2).contains("says 1"));
+        allow_layers(root, true).unwrap();
+        take_the_word_back(&edits, "a layer was lost").unwrap();
+        assert!(may(&edits, None, 2).contains("says no, for a layer was lost"));
+        assert!(read().contains("\"later\": \"word\""));
+        // A person may look into it and say it again.
+        allow_layers(root, true).unwrap();
+        assert_eq!(may(&edits, None, 3), "yes");
         assert_eq!(std::fs::read_dir(root).unwrap().count(), 1, "no part stays");
-        say_what_is_kept(&root.join("not there")).unwrap();
+        allow_layers(&root.join("not there"), true).unwrap_err();
         assert!(!root.join("not there").exists());
     }
 
     #[test]
-    fn a_store_of_the_benchs_own_is_exempt_and_nothing_beside_it() {
+    fn only_what_the_bench_drew_in_its_store_is_exempt() {
         let dir = tempfile::tempdir().unwrap();
         let (store, other) = (dir.path().join("store"), dir.path().join("store-2"));
         for folder in [&store, &other] {
             std::fs::create_dir_all(folder.join("a")).unwrap();
         }
         let edits = |folder: &Path| folder.join("a/photograph.strehl-edits.json");
-        refuse_unless_kept(&edits(&store), Some(&store), 2).unwrap();
-        refuse_unless_kept(&edits(&other), Some(&store), 2).unwrap_err();
-        refuse_unless_kept(&edits(&store), None, 2).unwrap_err();
+        // O3: a store that lies above a library exempts nothing by that.
+        assert_ne!(may(&edits(&store), Some(&store), 2), "yes");
+        for folder in [&store, &other] {
+            std::fs::write(folder.join("a").join(MADE_BY_THE_BENCH), "{}").unwrap();
+        }
+        assert_eq!(may(&edits(&store), Some(&store), 2), "yes");
+        assert_ne!(may(&edits(&other), Some(&store), 2), "yes");
+        assert_ne!(may(&edits(&store), None, 2), "yes");
         // A word that says less counts there too.
-        says(&store, "{\"settings_number\": 1}");
-        refuse_unless_kept(&edits(&store), Some(&store), 2).unwrap_err();
+        says(&store, "{\"format\": 2, \"settings_number\": 1}");
+        assert_ne!(may(&edits(&store), Some(&store), 2), "yes");
     }
 }

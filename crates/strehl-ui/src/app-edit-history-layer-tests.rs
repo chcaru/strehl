@@ -443,7 +443,7 @@ fn the_window_says_what_is_out_of_date_and_an_export_what_is_owed() {
     app.editor
         .export_with_settings(path.clone(), png())
         .unwrap();
-    until(&mut app, &ctx, |_| says(&path).1);
+    until(&mut app, &ctx, |_| path.is_file() && says(&path).1);
     let beside = std::fs::read_to_string(format!("{}.made.toml", path.display())).unwrap();
     assert!(
         beside.contains(line) && beside.contains("marks = [\"NOT TIMED\"]"),

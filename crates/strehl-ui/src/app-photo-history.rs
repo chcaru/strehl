@@ -628,7 +628,7 @@ impl StrehlApp {
                         );
                         self.catalog.save()?;
                         self.photo_history.dirty = false;
-                        let left_out = job.recipe().left_out_in_words(settings.hdr);
+                        let left_out = job.recipe().left_out_in_words(settings.light());
                         self.editor
                             .export_job(path.clone(), settings.clone(), job)?;
                         self.photo_history.delivery = Some(Delivery {

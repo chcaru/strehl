@@ -441,12 +441,7 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
     if let Some(carried) = carried {
         carried.finish(&args.out, crate::recipe_run::DEVELOPED, &[])?;
     }
-    crate::recipe_run::say_layers(
-        &args.out,
-        &report.marks,
-        &report.owed,
-        &report.layers_left_out,
-    )
+    crate::recipe_run::say_layers(&args.out, &report)
 }
 
 /// The folder with the pixels of the settings' layers: that of the photograph

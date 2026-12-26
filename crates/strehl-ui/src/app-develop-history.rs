@@ -9,6 +9,12 @@ use eframe::egui::{Align2, FontId, Rect, Sense};
 const ROW: f32 = 44.0;
 /// Only the person says it, by this.
 const BELONGS: &str = "Same photograph, merged again";
+pub(super) const ALLOW: &str = "Allow layers";
+const FORBID: &str = "No longer";
+const LAYERS_ALLOWED: &str = "Agents may lay layers in this library.";
+const LAYERS_NOT_ALLOWED: &str = "Agents may not lay layers in this library. Allow it only if every \
+     Strehl that opens it keeps them: an older one writes over a layer, or exports without it, and \
+     does not say so.";
 
 /// The day where it is not today, and the time of day.
 fn when(at: u64) -> String {
@@ -163,6 +169,7 @@ impl StrehlApp {
             if self.editor.history.is_open() {
                 let none = "No step yet. The first change begins this photograph's history.";
                 style::text(ui, none, style::SMALL, pal.ink_2);
+                self.layers_in_this_library(ui, &pal);
             }
             return switches;
         };
@@ -191,7 +198,26 @@ impl StrehlApp {
         if let Some(row) = pressed {
             self.editor.switch_step(&row);
         }
+        self.layers_in_this_library(ui, &pal);
         switches
+    }
+
+    /// Whether an agent may lay a layer in this library. Only the person knows which
+    /// copies of Strehl open it, so it is asked here and nowhere else.
+    fn layers_in_this_library(&mut self, ui: &mut egui::Ui, pal: &StudioPalette) {
+        let Some(allowed) = self.editor.history.layers_allowed else {
+            return;
+        };
+        let (said, link) = match allowed {
+            true => (LAYERS_ALLOWED, FORBID),
+            false => (LAYERS_NOT_ALLOWED, ALLOW),
+        };
+        ui.add_space(8.0);
+        if style::notice_line(ui, pal, Mark::Info, said, &[link]).is_some()
+            && let Err(error) = self.editor.allow_layers(!allowed)
+        {
+            self.editor.history.note = Some(format!("{error:#}"));
+        }
     }
 
     /// What the history has to say, above every tab of Develop.

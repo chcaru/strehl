@@ -133,8 +133,7 @@ impl DevelopmentJob {
 /// The record beside a picture says what its layers did, what they owe and which of
 /// them it has not.
 fn say_layers(path: &Path, report: &ExportReport) -> Result<()> {
-    let (marks, owed) = (&report.marks, &report.owed);
-    strehl_cli::recipe_run::say_layers(path, marks, owed, &report.layers_left_out)
+    strehl_cli::recipe_run::say_layers(path, report)
 }
 
 #[cfg(test)]

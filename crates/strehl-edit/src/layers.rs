@@ -21,6 +21,16 @@ use std::{
     time::SystemTime,
 };
 
+/// Which light a file holds. A layer after the curve is in SDR and in no HDR.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileLight {
+    Sdr,
+    Hdr,
+    /// One file for both screens: an SDR picture, and a gain map that makes the HDR
+    /// one of it.
+    Both,
+}
+
 /// The settings number of a photograph with a layer. An older Strehl refuses it.
 pub const SETTINGS_WITH_LAYERS: u32 = 2;
 /// The number with a layer that carries debts (part e). A build that knows 2 alone
@@ -517,26 +527,26 @@ impl DevelopmentRecipe {
 
     /// What the layers did to the light of a picture, each word once. HDR has none of
     /// those after the curve.
-    pub fn layer_marks(&self, hdr: bool) -> Vec<String> {
-        self.of_the_layers(hdr, |l| &l.marks)
+    pub fn layer_marks(&self, light: FileLight) -> Vec<String> {
+        self.of_the_layers(light, |l| &l.marks)
     }
 
     /// What the layers in a picture owe: the marks of the renders that their light
     /// came from, and what is still to be checked of them.
-    pub fn layer_debts(&self, hdr: bool) -> Vec<String> {
-        self.of_the_layers(hdr, |l| &l.owed)
+    pub fn layer_debts(&self, light: FileLight) -> Vec<String> {
+        self.of_the_layers(light, |l| &l.owed)
     }
 
     /// Both, as the picture itself says them: in words, without the lines.
-    pub fn layer_words(&self, hdr: bool) -> Vec<String> {
-        let mut all = self.layer_marks(hdr);
-        all.extend(run_marks(&self.layer_debts(hdr)));
+    pub fn layer_words(&self, light: FileLight) -> Vec<String> {
+        let mut all = self.layer_marks(light);
+        all.extend(run_marks(&self.layer_debts(light)));
         all
     }
 
-    fn of_the_layers(&self, hdr: bool, of: impl Fn(&Layer) -> &Vec<String>) -> Vec<String> {
+    fn of_the_layers(&self, light: FileLight, of: impl Fn(&Layer) -> &Vec<String>) -> Vec<String> {
         let layers = self.layers.iter();
-        let layers = layers.filter(|l| !hdr || l.curve == LayerPlace::Before);
+        let layers = layers.filter(|l| light != FileLight::Hdr || l.curve == LayerPlace::Before);
         let mut all: Vec<String> = Vec::new();
         for word in layers.flat_map(of) {
             if !all.contains(word) {
@@ -556,27 +566,47 @@ impl DevelopmentRecipe {
         self.drawn(LayerPlace::Before).next().is_some()
     }
 
-    /// Those after the curve, by name: HDR has no place for them.
-    pub fn layers_left_out(&self, hdr: bool) -> Vec<String> {
-        let after = self.drawn(LayerPlace::After).filter(|_| hdr);
+    fn after_the_curve(&self) -> Vec<String> {
+        let after = self.drawn(LayerPlace::After);
         after.map(|(l, _)| l.called()).collect()
     }
 
-    /// The same in a sentence, for whoever exports.
-    pub fn left_out_in_words(&self, hdr: bool) -> Option<String> {
-        let left = self.layers_left_out(hdr);
-        let (one, them) = (
-            ("The layer", "is", "It lies"),
-            ("The layers", "are", "They lie"),
-        );
-        let (layer, is, lies) = if left.len() > 1 { them } else { one };
-        (!left.is_empty()).then(|| {
-            format!(
-                "{layer} of {} {is} left out of the HDR file. {lies} after the curve, and HDR has no \
-                 such values.",
-                left.join(" and ")
-            )
-        })
+    /// The layers that are nowhere in such a file, by name: those after the curve, for
+    /// HDR has no place for them.
+    pub fn layers_left_out(&self, light: FileLight) -> Vec<String> {
+        match light {
+            FileLight::Hdr => self.after_the_curve(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The layers that only the SDR picture of such a file has.
+    pub fn layers_only_in_sdr(&self, light: FileLight) -> Vec<String> {
+        match light {
+            FileLight::Both => self.after_the_curve(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Either in a sentence, for whoever exports.
+    pub fn left_out_in_words(&self, light: FileLight) -> Option<String> {
+        let after = match light {
+            FileLight::Sdr => return None,
+            _ => self.after_the_curve(),
+        };
+        let (layer, is, lies) = match after.len() {
+            0 => return None,
+            1 => ("The layer", "is", "It lies"),
+            _ => ("The layers", "are", "They lie"),
+        };
+        let where_it_is = match light {
+            FileLight::Both => "in the SDR picture of this file and not in its HDR one",
+            _ => "left out of the HDR file",
+        };
+        Some(format!(
+            "{layer} of {} {is} {where_it_is}. {lies} after the curve, and HDR has no such values.",
+            after.join(" and ")
+        ))
     }
 }
 

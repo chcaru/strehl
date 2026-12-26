@@ -487,6 +487,7 @@ pub struct History {
     /// The same, since it is another photograph's.
     stranger: Option<String>,
     noticed: Vec<String>,
+    linear_gone: Option<String>,
     /// Lines that somebody changed or put in by hand.
     by_hand: HashSet<u64>,
     /// Lines that name a layer and were not written by its own call: they lay none.
@@ -1957,10 +1958,12 @@ impl History {
             return Ok(None);
         }
         let mut file = OnDisk::AsSaid;
+        let mut lost = Vec::new();
         let done = self.add(|h| {
             let settings = &read()?;
             let n = h.last() + 1;
             let mut over = h.on_disk();
+            lost = h.lost_layers(&over, settings)?;
             // A Strehl that knows no layers leaves them out. That is no hand's word on
             // them, so they stay.
             let mut changes = h.lay(&over).0.changes_but_layers(settings, n)?;
@@ -2007,6 +2010,7 @@ impl History {
             Ok((vec![line], Ok(done)))
         })?;
         self.file = file;
+        self.say_that_layers_were_lost(&lost);
         Ok(done.lines.first().copied())
     }
 
