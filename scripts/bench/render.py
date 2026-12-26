@@ -152,6 +152,9 @@ def refuse_arguments(words, recipe):
             continue
         for name in names:
             kind = options().get(name)
+            if not OPTIONS.is_file():
+                raise Refused('%s asks for %s. Which options of `strehl stack` write a file is read in %s, and this checkout lacks it: so '
+                              'nobody can tell. Bring it in, git sparse-checkout add crates, and call again.' % (recipe, name, OPTIONS))
             if kind is None:
                 raise Refused('%s asks for %s, and no such option of `strehl stack` stands in %s. So nobody can tell whether it writes a '
                               'file. Take it out of [engine] arguments, or run from a checkout that knows it.' % (recipe, name, OPTIONS))

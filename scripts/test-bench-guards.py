@@ -37,7 +37,7 @@ for name in ('BENCH_SHELF', 'BENCH_AUTHOR', 'BENCH_HOME', 'BENCH_HISTORY'):
 import bench                                                                                       # noqa: E402
 from bench import history, look as _, made, offer as __, page, photograph as ph, place, recipe, render, small   # noqa: E402, F401
 from bench import closed, develop as ___                                                           # noqa: E402, F401
-S = sys.modules['bench.shelf']
+S, ST = sys.modules['bench.shelf'], sys.modules['bench.studies']
 D, LOOK, OFFER = (sys.modules[f'bench.{n}'] for n in ('develop', 'look', 'offer'))
 
 # An engine of a few lines. It writes down the environment that it was started in, and answers as far as the bench reads.
@@ -105,6 +105,16 @@ elif words[0] == 'window':
                                                'same_build': True}))
 else:
     print(json.dumps({'refused': 'this is no history'}))
+'''
+# A study of a few lines: it writes the picture's size, as every study does, through the kit of studies/.
+STUDY = r'''"""How large is it?"""
+import os, pathlib, sys, time
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import kit
+G = kit.given(__file__, wait=0.)
+kit.new(G, 'size.txt').write_text(os.environ.get('LOCALAPPDATA', ''))
+time.sleep(G.wait)
+kit.done(G, 'nothing', 'size.txt')
 '''
 # A door to the history that says yes to everything, and writes down what it was asked and in which environment.
 DOOR = r'''
@@ -314,6 +324,63 @@ class Guards(unittest.TestCase):
                 self.assertEqual(list(self.engine.glob('seen-*')), [], 'the engine was started')
         self.untouched()
 
+    def study(self, name='a-study', at=None):
+        """A study by somebody else whose author is trusted: its folder."""
+        d = (at or self.root / 'theirs') / name
+        d.mkdir(parents=True)
+        (d / 'make.py').write_text(STUDY, 'utf-8')
+        (d / 'study.toml').write_text('answers = "How large is it?"\nkind = "study"\nlicence = "MIT"\n[from]\nauthor = "somebody"\n'
+                                      '[needs]\nfiles = ["master"]\n', 'utf-8')
+        with mock.patch.dict(os.environ, BENCH_STORE=str(self.store)):
+            ST.trust(d, 'yes')
+        patch = mock.patch.object(ST, 'LEAST', 0)               # whatever else runs on this PC
+        patch.start()
+        self.addCleanup(patch.stop)
+        return d
+
+    def test_no_study_is_made_in_a_capture(self):
+        d, S_ = self.study(), self.stack()
+        for how, folder in (*self.ways_in(), ('the library', self.library)):
+            for out, store in ((folder / 'new', self.store), (None, folder)):
+                with self.subTest(how, out=bool(out)), mock.patch.dict(os.environ, BENCH_STORE=str(store)):
+                    with mock.patch.object(ST.Study, 'ours', True), self.assertRaisesRegex(ValueError, 'capture folder|which is closed|a folder that exists'):
+                        quiet(bench.studies, d, on=types.SimpleNamespace(master=S_.master, turn=0), out=out)
+                    self.untouched()
+
+    def test_a_study_from_the_command_line_or_by_hand(self):
+        """The door of the shell says why in one line; and a program that somebody starts without it asks as well."""
+        d, home = self.study(), self.root / 'a home'
+        (home / 'Pictures/Strehl').mkdir(parents=True)
+        for name in ('kit.py', 'words.toml'):
+            shutil.copy(HERE.parent / 'studies' / name, d.parent)
+        env = os.environ | {'USERPROFILE': str(home), 'HOME': str(home), 'STREHL_SCRIPTS': str(HERE)}
+        for what in ([str(HERE / 'studies.py'), str(d)], [str(d / 'make.py')]):
+            for out in (self.shots / 'new', link(self.root / f'link {len(what)}', self.shots) / 'new', home / 'Pictures/Strehl/new'):
+                with self.subTest(Path(what[0]).name, out=out.parent.name):
+                    got = subprocess.run([sys.executable, '-B', *what, '--master', str(self.master()), '--out', str(out)], env=env,
+                                         capture_output=True, text=True)
+                    self.assertEqual(got.returncode, 1, got.stdout + got.stderr)
+                    self.assertRegex(got.stderr, 'capture folder|which is closed')
+                    self.assertNotIn('Traceback', got.stderr)
+                    self.assertFalse(out.exists())
+        self.untouched()
+
+    def test_a_study_and_its_word_and_its_row_stay_out_of_a_capture(self):
+        (self.shots / 'trusted-studies.txt').write_text('# mine\n')
+        d = self.study(at=self.shots)
+        with mock.patch.dict(os.environ, BENCH_STORE=str(self.root / 'store')):
+            text = ST.find(d).mark
+        run = self.root / 'a run'
+        run.mkdir()
+        (run / 'made.json').write_text(json.dumps({'study': d.name, 'text': text, 'run': '0' * 16, 'numbers': {'memory_gb': .1}}))
+        self.before = seen(self.shots), seen(self.library)
+        with self.assertRaisesRegex(ValueError, 'capture folder'):
+            ST.ran(d, run, 'a moth')
+        other = self.study('another')
+        with mock.patch.dict(os.environ, BENCH_STORE=str(self.shots)), self.assertRaisesRegex(ValueError, 'capture folder'):
+            ST.trust(other, 'yes')
+        self.untouched()
+
     def test_every_option_of_the_engine_that_writes_is_known(self):
         """The list comes out of the engine's source. An option that takes a path is refused until somebody writes it into READS.
         One that takes words could name a file too: whoever adds one looks whether it does, and names it here."""
@@ -338,7 +405,7 @@ class Guards(unittest.TestCase):
                                                                    '        new_map: Option<PathBuf>,\n', 1), 'utf-8')
         self.addCleanup(render.options.cache_clear)
         for source, option, why in ((render.OPTIONS, '--new-map', 'no such option'), (newer, '--new-map=x', 'a place to write'),
-                                    (self.root / 'nowhere.rs', '--srgb', 'no such option')):
+                                    (self.root / 'nowhere.rs', '--srgb', 'this checkout lacks it.*sparse-checkout add crates')):
             render.options.cache_clear()
             with self.subTest(why), mock.patch.object(render, 'OPTIONS', source), self.assertRaisesRegex(render.Refused, why):
                 render.refuse_arguments([option, 'x'], 'a recipe')
@@ -539,10 +606,11 @@ class Guards(unittest.TestCase):
                 t(np.ones((4, 4, 3), np.float32))
 
     def test_nobodys_own_shelf_is_everybodys(self):
-        with mock.patch.dict(os.environ, {'BENCH_SHELF': str(S.ROOT / 'shelf')}), mock.patch.object(
-                S, '_save', side_effect=AssertionError('a file of the repository would be written')):
-            with self.assertRaisesRegex(S.Refused, 'everybody'):
-                quiet(bench.put, {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative'}, 'Hairs behind a veil.', name='veil-off')
+        for top in ('shelf', 'studies'):
+            with self.subTest(top), mock.patch.dict(os.environ, {'BENCH_SHELF': str(S.ROOT / top)}), mock.patch.object(
+                    S, '_save', side_effect=AssertionError('a file of the repository would be written')):
+                with self.assertRaisesRegex(S.Refused, 'everybody'):
+                    quiet(bench.put, {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative'}, 'Hairs behind a veil.', name='veil-off')
 
     def test_ones_own_tool_still_runs(self):
         shelf = self.root / 'own shelf'
@@ -559,6 +627,17 @@ class Guards(unittest.TestCase):
             quiet(bench.use, 'half', mine=True)
             t, _ = quiet(bench.use, 'half', mine=True)
             self.assertTrue(t.runs)
+
+    def test_a_study_that_links_to_a_large_folder_is_not_read(self):
+        """To ask whether it may run, all of it is read: a link to a capture in it would fill the memory of the PC."""
+        d, large = self.study(), self.root / 'large'
+        large.mkdir()
+        with open(large / 'one.bin', 'wb') as f:
+            f.truncate(40_000_000)
+        self.assertTrue(ST.find(link(self.root / 'a link to it', d)).ours)              # by another road it is the same study
+        link(d / 'more', large)
+        with self.assertRaisesRegex(S.Refused, 'more than'):
+            ST.find(d)
 
     # ---- 6. what a person made ---------------------------------------------------------------------------------
 
@@ -615,6 +694,74 @@ class Guards(unittest.TestCase):
             came[:] = [shelf / 'mine/half-2']                   # and so with the copy that one may change
             quiet(bench.use, 'half-2', mine=True)
             self.assertEqual((shelf / 'mine/half-2/card.toml').read_text(), 'answers = "Darker."\n')
+
+    def test_a_study_writes_over_nothing(self):
+        d, a = self.study(), self.master()
+        (self.mine / 'full').mkdir()
+        for file in ('full/mine.txt', 'plate'):
+            (self.mine / file).write_text('mine')
+        for out in ('full', 'plate', 'plate/new', 'plate:new', 'full/../plate', 'nul'):
+            with self.subTest(out), self.assertRaises(S.Refused):
+                quiet(bench.studies, d, master=a, out=self.mine / out)
+        self.assertEqual(sorted(p.name for p in self.mine.rglob('*')), ['full', 'mine.txt', 'plate'])
+        self.assertEqual((self.mine / 'plate').read_text(), 'mine')
+
+    def test_two_runs_of_a_study_do_not_share_a_folder(self):
+        d, a = self.study(), self.master()
+        for out, made in ((None, 4), (self.mine / 'one', 1)):
+            got, wait = [], threading.Barrier(4)
+
+            def one():
+                wait.wait()
+                try:
+                    got.append(ST.run(d, {'master': a, 'wait': 2}, out))
+                except S.Refused as why:
+                    got.append(why)
+            threads = [threading.Thread(target=one) for _ in range(4)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+            good = [g for g in got if isinstance(g, ST.Made)]
+            with self.subTest(out):
+                self.assertEqual((len(good), len({g.folder for g in good})), (made, made), got)
+                for g in good:
+                    self.assertEqual(sorted(p.name for p in g.folder.iterdir()), ['made.json', 'size.txt'])
+                    self.assertFalse(Path((g.folder / 'size.txt').read_text()).is_relative_to(self.real), 'it was shown the settings of a person')
+
+    def test_a_study_that_is_stopped_leaves_no_program(self):
+        d, a, seen_ = self.study(), self.master(), []
+
+        class Stopped(subprocess.Popen):
+            def communicate(self, *a, **k):
+                seen_.append(self)
+                raise KeyboardInterrupt
+        with mock.patch.object(ST.subprocess, 'Popen', Stopped), self.assertRaises(KeyboardInterrupt):
+            ST.run(d, {'master': a, 'wait': 60}, self.mine / 'new')
+        still = seen_[0].poll() is None
+        seen_[0].kill()
+        seen_[0].wait()
+        seen_[0].stdout.close()
+        self.assertFalse(still, 'the program went on')
+        self.assertEqual(list(self.mine.iterdir()), [])
+
+    def test_no_row_of_a_study_is_lost(self):
+        d, wait = self.study(), threading.Barrier(6)
+
+        def one(n):
+            run = self.root / f'run {n}'
+            run.mkdir()
+            (run / 'made.json').write_text(json.dumps({'study': d.name, 'text': ST.find(d).mark, 'run': f'{n:016x}', 'numbers': {'memory_gb': .1}}))
+            wait.wait()
+            with contextlib.suppress(OSError):
+                ST.ran(d, run, f'moth {n}')
+        threads = [threading.Thread(target=one, args=(n,)) for n in range(6)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(S.read_card(d / 'study.toml')['ran']), 6)
+        self.assertEqual(sorted(p.name for p in d.iterdir()), ['make.py', 'study.toml'])       # no lock beside it: it would be in its mark
 
     def test_no_use_is_lost(self):
         shelf = self.root / 'own shelf'
@@ -1041,7 +1188,7 @@ class Guards(unittest.TestCase):
                                         r'paramiko|asyncio)\b|os\.(?:system|startfile|popen|exec|spawn)', text), file.name)
             starts[file.name] = len(re.findall(r'subprocess\.(?:run|Popen|call|check_\w+)\(', text))
         self.assertEqual({k: v for k, v in starts.items() if v},
-                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 1, 'render.py': 3, 'shelf.py': 1},
+                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 1, 'render.py': 3, 'shelf.py': 1, 'studies.py': 1},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 
     def test_no_call_writes_into_the_source(self):

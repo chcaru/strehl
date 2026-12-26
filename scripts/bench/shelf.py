@@ -197,18 +197,30 @@ def _save(file, text):
         part.unlink(missing_ok=True)
 
 
+def one_writer(file):
+    """`_closed.alone` for a file of the repository, where nothing may lie beside it: the lock is in the folder for temporary files."""
+    return _closed.alone(pathlib.Path(tempfile.gettempdir()) / f'{file.name}-{_print_of(os.path.realpath(file).casefold())}')
+
+
 def _print_of(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]
+
+
+WHOLE = 20_000_000                                          # bytes: a link in a folder may lead to a whole capture
 
 
 def of_study(folder, card):
     """{name: bytes} of all that a program of a study can reach when it runs: every file of its folder but the page, the preview and
     compiled ones, and of the card the table `needs` alone. The runner copies these and no other, so the mark covers what runs."""
-    out = {}
+    out, held = {}, 0
     for f in sorted(p for p in folder.rglob('*') if p.is_file()):
         name = f.relative_to(folder)
         if '__pycache__' in name.parts or name.as_posix() in ('README.md', 'preview.jpg', *CARDS['study']):
             continue
+        held += f.stat().st_size
+        if held > WHOLE:
+            raise Refused(f'{folder} holds, or links to, more than {WHOLE:,} bytes beside its page and its preview: that is no study, which '
+                          'is a few small files. Nothing more of it was read')
         body = f.read_bytes()
         try:                                               # a checkout may end its lines in another way: that is the same text
             body = body.decode('utf-8').replace('\r\n', '\n').encode('utf-8')
@@ -297,8 +309,7 @@ def sign(name, who):
     if plain(who) == plain(e.author):
         raise Refused(f'{who} wrote it. Somebody else reads it')
     file, row = ROOT / 'shelf/read.txt', f'{name} | {_print_of(_text(e.file))} | {who}'
-    lock = pathlib.Path(tempfile.gettempdir()) / f'read-{_print_of(str(file))}'      # not in the repository
-    with _closed.alone(lock):
+    with one_writer(file):
         rows = [r for r in (_text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
         _save(file, '\n'.join([*rows, row]) + '\n')
     return row
@@ -543,8 +554,8 @@ def switches():
 def _own(must=False):
     named = os.environ.get('BENCH_SHELF')
     if named and pathlib.Path(named).is_dir():
-        if pathlib.Path(os.path.realpath(named)).is_relative_to(os.path.realpath(ROOT / 'shelf')):
-            raise Refused('BENCH_SHELF names the shelf of the repository, which is everybody\'s: a tool gets there with a commit that '
+        if any(pathlib.Path(os.path.realpath(named)).is_relative_to(os.path.realpath(ROOT / top)) for top in ('shelf', 'studies')):
+            raise Refused('BENCH_SHELF names a shelf of the repository, which is everybody\'s: a tool gets there with a commit that '
                           'somebody has read. Name a folder of your own')
         return _closed.folder(named)
     if must or named:

@@ -26,7 +26,7 @@ import threading
 import time
 import tomllib
 
-from . import loosen as _loose, render
+from . import closed, loosen as _loose, render
 from .help import call
 from .shelf import Refused, shelf as _search
 
@@ -68,6 +68,7 @@ class Study:
         if wrong:
             raise Refused(f'{ascii(self.name)} has a card that cannot be shown: {ascii(wrong[0])[1:-1][:200]}')
         self.entry = SH.Entry(self.name, 'study', self.folder, self.card)
+        self.files                                              # read now: a folder that is too large is refused here
         self.author, self.state, self.held = self.entry.author, self.entry.state, self.entry.held
         for k in ('files', 'helps'):
             v = self.card.get('needs', {}).get(k, [])
@@ -258,10 +259,9 @@ def trust(what, said):
         raise Refused('BENCH_STORE names no folder that exists: the word of a person is kept there')
     if s.ours:
         return f'{s.name} may run here already'
-    if not file.is_file():
-        SH._save(file, '# Whose studies may run on this PC: author | mark of the text | when | what its person said.\n')
-    with open(file, 'a', encoding='utf-8', newline='\n') as f:
-        f.write(f"{s.author} | {s.mark} | {time.strftime('%Y-%m-%d')} | {said}\n")
+    with closed.alone(file):                                # it refuses a store that leads into a capture, too
+        rows = SH._text(file) if file.is_file() else '# Whose studies may run on this PC: author | mark of the text | when | what its person said.\n'
+        SH._save(file, f"{rows}{s.author} | {s.mark} | {time.strftime('%Y-%m-%d')} | {said}\n")
     return f'{s.name}, by {s.author}, may run on this PC from now on, as long as its text stays as it is'
 
 
@@ -280,11 +280,12 @@ def sign_own(what):
 
 def _sign(name, mark, who):
     file, row = _root() / OWN, f'{name} | {mark} | {who}'
-    rows = [r for r in (SH._text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
     head = ["# What this house's own agents wrote: name | mark of the text | who. A name with an ending is a file that every study",
             '# may load; the others are studies. Who wrote it makes its row: python scripts/studies.py --own NAME. One changed',
             '# letter, and the row is made again.']
-    SH._save(file, '\n'.join(head + sorted([r for r in rows if r and r[0] != '#'] + [row])) + '\n')
+    with SH.one_writer(file):
+        rows = [r for r in (SH._text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
+        SH._save(file, '\n'.join(head + sorted([r for r in rows if r and r[0] != '#'] + [row])) + '\n')
     return row
 
 
@@ -341,7 +342,8 @@ def missing(s, given):
 
 def _place(s, out):
     """The new folder for what is made: never among the owner's captures or pictures, nor among the studies."""
-    if out is None:
+    new = out is None                                       # then `_claim` sees whether the number is still free
+    if new:
         home = os.environ.get('BENCH_STORE')
         if not home or not pathlib.Path(home).is_dir():
             raise Refused('where shall it go? out= names a new folder, or BENCH_STORE a folder that exists')
@@ -353,11 +355,31 @@ def _place(s, out):
         out = render.refuse_place(out)
     except render.Refused as why:
         raise Refused(str(why)) from None
-    if out.is_file() or out.is_dir() and any(out.iterdir()):
+    if not new and (out.is_file() or out.is_dir() and any(out.iterdir())):
         raise Refused(f'{out} holds something already: name a new folder. Nothing is written over')
     if out.is_relative_to(s.folder) or out.is_relative_to(_root().resolve()):
         raise Refused('what is made does not lie among the studies: a repository keeps previews only. Name a folder elsewhere')
     return out
+
+
+def _claim(s, out):
+    """The folder of `_place`, made, with an empty `.program` in it that says whose it is: two runs at once never share one."""
+    while True:
+        place = _place(s, out)
+        try:
+            place.mkdir(parents=True, exist_ok=True)
+            (place / '.program').mkdir()
+        except FileExistsError:
+            if out is None:
+                continue                                    # another run took this number: the next one
+            raise Refused(f'{place} is no folder, or another run is at work in it: name a new one') from None
+        except OSError as why:
+            raise Refused(f'{place} cannot be made: {why}') from None
+        if len(list(place.iterdir())) == 1:
+            return place
+        (place / '.program').rmdir()                        # it was filled since `_place` looked
+        if out is not None:
+            raise Refused(f'{place} holds something already: name a new folder. Nothing is written over')
 
 
 def _watch(p, over, most):
@@ -403,7 +425,6 @@ def run(s, given, out=None):
     if free < need + LEAST:
         return Made(s.name, f'it takes {need:g} GB of memory, {free:.1f} GB are free on this PC, and {LEAST:g} stay free '
                             'for the rest. Try it again later', later=True)
-    out = _place(s, out)
     line, takes = [], {*map(_named, s.needs + s.helps)}
     for k, v in given.items():
         if not re.fullmatch(r'[A-Za-z]\w*', k):
@@ -412,13 +433,33 @@ def run(s, given, out=None):
                 else str(f) for f in (v if isinstance(v, (list, tuple)) else [v])]
         name = '--' + k.replace('_', '-')
         line += [name, *some] if len(some) > 1 else [f'{name}={some[0]}']
-    out.mkdir(parents=True, exist_ok=True)
+    out = _claim(s, out)
+    try:
+        said, code, over, most = _start(s, ours, out, line)
+    finally:                                                # also of a run that was stopped half way
+        shutil.rmtree(out / '.program', ignore_errors=True)
+        if not any(out.iterdir()):
+            out.rmdir()
+    lack, later = ([row[len(w):] for row in said.splitlines() if row.startswith(w)] for w in ('LACKS: ', 'LATER: '))
+    if code == LACKS and lack:
+        return Made(s.name, ' '.join(lack))
+    if over or code == LATER and later:
+        return Made(s.name, (over or later)[0], later=True)
+    if code:
+        raise Refused(f'{s.name} ended with {code}. The end of what it said:\n' + '\n'.join(said.strip().splitlines()[-6:]))
+    _note(s, out, most[0])
+    return Made(s.name, folder=out, said=said)
+
+
+def _start(s, ours, out, line):
+    """Starts the program and waits for it: (what it said, its last number, why it was ended here, [the most memory that it held])."""
     apart = out / '.program'                                # a clean copy of what the marks cover: no neighbour of any folder is in reach
     top = apart / 'studies'
     for name, body in [*ours.items(), *((f'{s.name}/{n}', b) for n, b in s.files.items())]:
         (top / name).parent.mkdir(parents=True, exist_ok=True)
         (top / name).write_bytes(body)
     env = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONPYCACHEPREFIX': str(out / '.none'),       # compiled files lying about are not read
+           'LOCALAPPDATA': str(apart / 'local'),                               # not the settings of a person
            'STREHL_SCRIPTS': str(pathlib.Path(__file__).resolve().parents[1])}                         # where the kit finds the bench
     for k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
         env.setdefault(k, '4')                             # each thread of these keeps memory, even one that waits
@@ -427,19 +468,12 @@ def run(s, given, out=None):
     p = subprocess.Popen([sys.executable, '-B', '-c', START, str(top), kits, str(top / s.name / PROGRAM), *line, f'--out={out}'],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=out, stdin=subprocess.DEVNULL)
     threading.Thread(target=_watch, args=(p, over, most), daemon=True).start()
-    said = p.communicate()[0].decode('utf-8', 'replace').replace('\r\n', '\n')
-    shutil.rmtree(apart, ignore_errors=True)
-    lack, later = ([row[len(w):] for row in said.splitlines() if row.startswith(w)] for w in ('LACKS: ', 'LATER: '))
-    if p.returncode and not any(out.iterdir()):
-        out.rmdir()
-    if p.returncode == LACKS and lack:
-        return Made(s.name, ' '.join(lack))
-    if over or p.returncode == LATER and later:
-        return Made(s.name, (over or later)[0], later=True)
-    if p.returncode:
-        raise Refused(f'{s.name} ended with {p.returncode}. The end of what it said:\n' + '\n'.join(said.strip().splitlines()[-6:]))
-    _note(s, out, most[0])
-    return Made(s.name, folder=out, said=said)
+    try:
+        said = p.communicate()[0].decode('utf-8', 'replace').replace('\r\n', '\n')
+    finally:
+        if p.poll() is None:
+            render._end(p)
+    return said, p.returncode, over, most
 
 
 def _note(s, out, most):
@@ -454,7 +488,13 @@ def ran(what, folder, subject, result='carried', why=''):
     """Writes a row of what came of a study onto its card, out of the folder that a run of it made: the memory is the one measured
     there, and never typed. `subject` is the kind of animal, by its label; `result` 'carried' when somebody has looked at the
     picture and would keep it, else 'tried', and `why`."""
-    s, file = find(what), pathlib.Path(folder) / 'made.json'
+    s = find(what)
+    with SH.one_writer(s.folder / CARD):                    # another run may be writing its row
+        return _ran(Study(s.folder), folder, subject, result, why)
+
+
+def _ran(s, folder, subject, result, why):
+    file = pathlib.Path(folder) / 'made.json'
     if not file.is_file():
         raise Refused(f'{folder} holds no made.json: a row comes out of a run, studies({s.name!r}, master=..., out=...)')
     told = json.loads(file.read_text('utf-8'))

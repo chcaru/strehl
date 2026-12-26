@@ -24,7 +24,9 @@ MEASURED, first round: of 30 tests in `scripts/test-bench-guards.py`, 26 failed 
 was (`2b4da9a51`). The four that passed before are the rows "held", and two that check that a mend
 breaks nothing. Second round, after main had brought `compose`, `layer` and the history's pages
 (`e9fb5bd77`): 11 more tests, and 10 of them failed on the two merged as they were. Third round: 14
-more tests and two that were made harder; all 16 failed on `f66d8c7e1`. All 55 pass now.
+more tests and two that were made harder; all 16 failed on `f66d8c7e1`. Fourth round, the studies
+that main had brought (`ca7fd5cb0`): eight more tests and three changed. Nine of the eleven failed on
+the two merged as they were; one found no hole, and one only lists the new program. All 63 pass now.
 
 ```
 python scripts/test-bench-guards.py
@@ -129,6 +131,23 @@ pattern, a look for a name and a plain write later:
 | 37 | `BENCH_SHELF` could name the shelf of the repository, and `put` wrote there | Refused | `nobodys_own_shelf_is_everybodys` |
 | 38 | The page of `stack` did not say that the cut, the turn, the scale and the master have no owner | It says so. Nothing else changed | none |
 
+The fourth round, on `studies`. Its own review had shown that an `--out` in a capture or in the library
+is refused (its B5), and what runs only after a person's word; that was not done again. New here is
+every other road to a capture: links, `..`, the long form, other letters, and `BENCH_STORE` itself. All held
+(`no_study_is_made_in_a_capture`). These did not:
+
+| | The hole | The mend | Test |
+| --- | --- | --- | --- |
+| 39 | A study's program that somebody started by hand, without `studies.py`, wrote into a capture and into the library | `kit.given` in `studies/kit.py` asks `closed.py` as well. `kit.py` is signed anew in `own.txt` | `a_study_from_the_command_line_or_by_hand` |
+| 40 | Of four runs at once without `--out`, all took one folder and one was made | A run makes its folder its own before it writes. The others take the next number, or are refused where `--out` names one | `two_runs_of_a_study_do_not_share_a_folder` |
+| 41 | A run that was stopped half way left its program at work and a copy of it in the folder | The program is ended and the copy goes | `a_study_that_is_stopped_leaves_no_program` |
+| 42 | `--trust` wrote into a store, and `--ran` into a study's card, inside a capture | Refused | `a_study_and_its_word_and_its_row_stay_out_of_a_capture` |
+| 43 | Of six rows written at once by `--ran`, one stayed. `--own` had the same pattern | One writer at a time, with the lock in the folder for temporary files: beside the card it would be part of the study | `no_row_of_a_study_is_lost` |
+| 44 | A link inside a study's folder was followed, and all behind it was read into memory, before any word was asked: a real capture would have filled the PC | More than 20 MB beside the page and the preview is no study, and is refused by size | `a_study_that_links_to_a_large_folder_is_not_read` |
+| 45 | An `--out` below a file, or named `nul`, ended in an error of Windows and not in a sentence. Nothing was written over | A refusal | `a_study_writes_over_nothing` |
+| 46 | A study's program was given the caller's own `LOCALAPPDATA`. None reads it today | An empty one, as the engine gets | `two_runs_of_a_study_do_not_share_a_folder` |
+| 47 | `BENCH_SHELF` could name `studies/` of the repository, as in 37 | Refused | `nobodys_own_shelf_is_everybodys` |
+
 `two_at_one_page_lose_nothing` passed before too: six programs on one page kept all their panes and
 hands.
 
@@ -152,7 +171,9 @@ is what they are for, and the desktop shows it as a step that can be taken back.
 - **A shelf that is moved or copied stops running**, for its marks tell where it lay. Put each file
   again.
 - A recipe is refused if its `arguments` hold an option that this checkout's engine does not define.
-  So `render.py` needs `crates/strehl-cli/src/lib.rs` in a sparse checkout, as it needs the register.
+  In a checkout without `crates/strehl-cli/src/lib.rs` every recipe with an option is refused, and the
+  refusal names the file and how to bring it in. An empty list never lets an option through.
+- A folder with more than 20 MB beside its page and preview is no study.
 - The made stack is written anew once, for its folder is named by a hash of `made.py`, and that file
   changed. Windows of the old one stay where they are.
 - Beside `state.json`, `choice.json` and the lists of one's own shelf lies an empty `.lock` file. It
@@ -169,6 +190,8 @@ is what they are for, and the desktop shows it as a step that can be taken back.
 - **Guard 5 has a gap.** Whoever puts a stranger's file has it run at once, for `put` runs what it
   takes; its page says so. Nothing can tell whether he read it. Nor does the code of a tool that
   runs meet any wall: it may do what its caller may.
+- **Studies.** A program that its person trusts, and that does not use the kit, may write wherever its
+  caller may. A study takes no turn with `BENCH_LOCKS`: it uses no graphics card, and is ended at 6 GB.
 - **Guard 7.** A fill that has begun is not ended when memory runs short, as `develop` ends its own.
   `fold` and `finish` take no turn by themselves; their pages say so. That a stack of under 1 GB
   needs no more than 2 GB is ARGUED from the made stack.

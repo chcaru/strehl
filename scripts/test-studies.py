@@ -367,7 +367,7 @@ class Lacks(Case):
         self.assertEqual(Path.home(), home)
         library = home / 'Pictures' / 'Strehl' / 'a-study-of-a-test'
         for out in (shot, shot / 'study', library):
-            with self.subTest(out.name), self.assertRaisesRegex(S.Refused, 'capture folder|the owner'):
+            with self.subTest(out.name), self.assertRaisesRegex(S.Refused, 'capture folder|which is closed'):
                 S.run('star-chart', {'master': self.pictures / 'finished.tif'}, out)
         self.assertEqual(sorted(f.name for f in shot.iterdir()), ['DSC00001.ARW', 'events.jsonl'])
         os.environ['BENCH_STORE'] = str(shot)
