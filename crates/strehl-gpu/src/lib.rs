@@ -893,6 +893,8 @@ struct PendingSupport {
     index: wgpu::SubmissionIndex,
     /// [`group_check::PENDING`], `MAPPED` or `FAILED`.
     state: std::sync::Arc<std::sync::atomic::AtomicU8>,
+    /// [`lost::emptied`] when the mapping was asked for.
+    asked: u64,
 }
 
 /// One folded frame's admission maps ([`GpuFold::collect_support`]).
@@ -1320,7 +1322,7 @@ fn upload_frames(
     }
     // The copy is done, but another thread's poll may have taken the callback
     // that says so and not have run it yet: wait for that callback.
-    if group_check::settled(device, &up.mapped) != group_check::MAPPED {
+    if group_check::settled(device, &up.mapped, up.asked) != group_check::MAPPED {
         lost::check("GPU upload")?;
         return Err("GPU upload buffer was not re-mapped".into());
     }
@@ -1361,6 +1363,7 @@ fn upload_frames(
     encoder.copy_buffer_to_buffer(&up.buffer, 0, dst, at, size);
     let index = queue.submit([encoder.finish()]);
     let mapped = up.mapped.clone();
+    up.asked = lost::emptied();
     up.buffer
         .slice(..)
         .map_async(wgpu::MapMode::Write, move |r| {
@@ -1418,6 +1421,8 @@ struct UploadSlot {
     copy: Option<wgpu::SubmissionIndex>,
     /// What the last re-map's callback said (`group_check::MAPPED`).
     mapped: std::sync::Arc<std::sync::atomic::AtomicU8>,
+    /// [`lost::emptied`] when that re-map was asked for.
+    asked: u64,
 }
 
 /// A frame uploaded by [`GpuFold::stage`]: where it lives and what the
@@ -2077,6 +2082,7 @@ impl GpuFold {
             }),
             copy: None,
             mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(group_check::MAPPED)),
+            asked: 0,
         });
         self.comp_keys = [None, None];
         self.comp_last = None;
@@ -2264,6 +2270,7 @@ impl GpuFold {
         if let (Some(buffer), Some(support)) = (support_copy, self.support.as_mut()) {
             let state = std::sync::Arc::new(std::sync::atomic::AtomicU8::new(0));
             let mapped = std::sync::Arc::clone(&state);
+            let asked = lost::emptied();
             buffer
                 .slice(..)
                 .map_async(wgpu::MapMode::Read, move |result| {
@@ -2277,6 +2284,7 @@ impl GpuFold {
                 buffer,
                 index: index.clone(),
                 state,
+                asked,
             });
         }
         if let Some(prof) = &mut self.profile
@@ -2731,17 +2739,27 @@ impl GpuFold {
             )?,
             None => lost::poll_now(&self.device, "GPU admission maps")?,
         }
+        // The oldest is done when a target was waited for. Should its callback have
+        // gone with a poll that wgpu stopped, the later maps would all queue up
+        // behind it until the last frame.
+        if let (Some(_), Some(oldest)) = (target, support.pending.front())
+            && oldest.asked != lost::emptied()
+        {
+            group_check::settled(&self.device, &oldest.state, oldest.asked);
+            lost::check("GPU admission maps")?;
+        }
         let mut out = Vec::new();
         Self::drain_support(support, &mut out)?;
         if wait && !support.pending.is_empty() {
             // Every copy is done; their mapping callbacks run on this poll, or on
             // another thread's that took them just before: wait for each one's word.
             lost::wait(&self.device, None, "GPU admission maps")?;
-            let told = |p: &PendingSupport| group_check::settled(&self.device, &p.state);
+            let told = |p: &PendingSupport| group_check::settled(&self.device, &p.state, p.asked);
             let _ = support
                 .pending
                 .iter()
                 .all(|p| told(p) != group_check::PENDING);
+            lost::check("GPU admission maps")?;
             Self::drain_support(support, &mut out)?;
             if !support.pending.is_empty() {
                 return Err("GPU admission maps: a copy did not finish".into());
@@ -2831,6 +2849,7 @@ impl GpuFold {
                 }),
                 copy: None,
                 mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(group_check::MAPPED)),
+                asked: 0,
             })
             .collect();
         self.rebind();
@@ -4423,6 +4442,7 @@ impl GpuFold {
                     mapped: std::sync::Arc::new(std::sync::atomic::AtomicU8::new(
                         group_check::MAPPED,
                     )),
+                    asked: 0,
                 });
                 upload_frames(
                     &self.device,
