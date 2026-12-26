@@ -843,6 +843,26 @@ older than this bench and what it does not know, and gives the line that builds 
 (`test_a_program_older_than_the_bench_is_named_with_the_way_to_a_new_one`, with made programs that lack
 it; every other failure keeps its own words).
 
+### A merge while the window is open (found by the review of `qf-testsgreen`, its tenth condition)
+
+After *merged again* a photograph could stay without its history until somebody opened it again. The
+window kept the time stamp of the history's file from when it HEARD that another file lies there. What
+was written between the reading and the hearing was in that stamp, and so no news. Edits went to the
+settings file without a step meanwhile, and *This is the same photograph* was refused as well.
+
+- The thread takes the stamp before it reads and sends it with the answer, when the photograph is opened
+  and later. At worst the window reads once more than it needs to.
+- The person says what the history knows already: that is no refusal now, and makes no second step.
+- Tests: the reviewer's two, which got stuck in 3 of 3 runs on the code before, and the control, as
+  `a_window_that_was_blind_meanwhile_follows_the_word_on_a_new_master`,
+  `a_word_on_a_new_master_that_comes_during_the_opening_is_followed` and
+  `a_window_that_heard_of_the_new_master_follows_the_word_on_it`. For the button
+  `the_person_says_what_the_bench_has_said_already`; it was not run on the code before.
+
+**My own false word on it.** `an_export_waits_for_the_master_that_was_asked_for` failed once in the
+whole suite of this round and passed 3 of 3 alone, and I took that for the load of the PC. It was this
+fault.
+
 ## Owed
 
 **Before it is ever a default** (B1 to B4 in the review; the words are the reviewer's):
