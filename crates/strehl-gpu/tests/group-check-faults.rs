@@ -60,6 +60,8 @@ fn an_injected_device_fault_is_an_error_and_the_next_check_recovers() {
 #[ignore = "needs a Vulkan GPU with f64"]
 fn a_callback_lost_with_a_poll_is_a_lost_device() {
     let _turn = turn();
+    // Once a process, and its answer is kept: before any fault.
+    gc::self_test().expect("the device checks groups as the CPU does");
     let (frames, case) = group();
     let m = synthetic::views(&frames, case);
     let noise = synthetic::noise();
