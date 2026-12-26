@@ -135,21 +135,22 @@ class Price:
         self.sees = float(outside['veiled'][0][self.judged].mean()) if self.judged.any() else float('nan')
         # Where no plane is sharp nobody can say which of the two is right. That it changed can be said.
         rose, step = np.zeros((ny * c, nx * c), bool), np.zeros((ny, nx), np.float32)
-        fell = rose.copy()
+        fell, up, down = rose.copy(), step.copy(), step.copy()
         for q in range(3):
             p, r = (_blur(v[..., q], SMOOTH)[:ny * c, :nx * c] for v in (a, b))
             rose |= r > p * OVER + STEP
             fell |= r < p * UNDER - STEP
             change = _mean(r - p, c)
+            up, down = np.maximum(up, change), np.minimum(down, change)
             step = np.where(np.abs(change) > np.abs(step), change, step)
         self.unknown = d.inside & ~d.strong & (_mean(rose | fell, c) > PART)
         # A veil that was there and grows is not new, and is a cost all the same.
         self.more_light, self.more_dark = self.judged & o & O & (_mean(rose, c) > PART), self.judged & u & U & (_mean(fell, c) > PART)
         self._name('new light', self.new_light, high)
-        self._name('more light', self.more_light, high - wide)
+        self._name('more light', self.more_light, up)
         self._name('light gone', self.light_gone, wide)
         self._name('new dark', self.new_dark, low)
-        self._name('more dark', self.more_dark, low - deep)
+        self._name('more dark', self.more_dark, down)
         self._name('dark gone', self.dark_gone, deep)
         self._name('changed where no plane is sharp', self.unknown, step)
 
@@ -369,7 +370,7 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         a veil is laid in on purpose, and the line says in how many cells it is seen.
         Glints: tops over 8 times the light round them, in either of the two. A rim is light over the brightest, or under
         the darkest, of the ten planes, 3 to 19 px off the glint; it is wider if it grew by 3 % of the light there.
-        Where such light or dark stood before and grew by as much again, a line of its own says so.
+        Where such light or dark stood before and grew by more than a quarter and 10 DN, a line of its own says so.
         .new_light, .light_gone, .more_light, .new_dark, .dark_gone, .more_dark and .unknown are cells, .ground, .developed, .glints, .drawing and
         .worst the rest: help(p). .map and .save(file) draw it: green new or more light, red new or more dark, blue what went, amber
         changed where no plane is sharp.

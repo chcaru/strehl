@@ -51,7 +51,16 @@ class _Bare:
         if min(i, j) < 0 or i + high > self.a.shape[0] or j + wide > self.a.shape[1]:
             raise ValueError(f'{wide} x {high} px at {x}, {y} are not all in the window\'s place, which begins at {x0}, {y0} and is '
                              f'{self.a.shape[1]} x {self.a.shape[0]}: open it larger, or take a smaller size=')
-        return self.a[i:i + high, j:j + wide]
+        cut = self.a[i:i + high, j:j + wide]
+        if not np.isfinite(cut).all():                  # one such value would make the white of the row none, and every column black
+            raise ValueError(f'holds {int((~np.isfinite(cut)).sum())} values that are no number in the {wide} x {high} px at {x}, {y}')
+        return cut
+
+
+def _names(S):
+    """The names of the folders that the photograph lies in, and of its masters."""
+    paths = [pathlib.PurePath(p) for p in [S.master, S.folder, *S.renders, S.entry.get('path')] if p]
+    return {n for p in paths for n in (*p.parent.parts, p.stem) if len(n) > 4 and n != 'master'}
 
 
 def _of(what, w):
@@ -77,7 +86,10 @@ def _of(what, w):
     try:
         if words.startswith('the file '):
             raise ValueError
-        leaf.check_words(getattr(side.picture, 'S', None), column=words)
+        S = getattr(side.picture, 'S', None)
+        leaf.check_words(S, column=words)
+        if S is not None and any(part in words for part in _names(S)):          # as a number or a tag that a function was given
+            raise ValueError
     except ValueError:
         words = 'a finished picture, whose own words are kept off this sheet'
     return side, SEEN, words if words == full else Told(words, full)
@@ -181,10 +193,10 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     Costs: for each finished or developed picture and place not seen before, a short run of Strehl's Develop. Merges and
         planes cost nothing.
     Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Know that two pictures of one
-        size were turned, cut or exposed otherwise. Show a name of a file, a folder, a day or an address: it refuses them in your
-        words, as every page does, and keeps them and a master's name off its foot (.kept_back has them).
-        Mix developed pictures with
-        bare merges: they are not of one display, and it refuses. Take a plane to the finished picture: finish(w,
+        size were turned, cut or exposed otherwise. Know a name in your words: it refuses paths, days, serial numbers and
+        addresses there, as every page does, but takes the bare name of a file, a folder or a person. What a picture says of
+        itself stands on the foot without its file, its master and its folders (.kept_back has it whole).
+        Mix developed pictures with bare merges: they are not of one display, and it refuses. Take a plane to the finished picture: finish(w,
         {'STREHL_GLINT_LAYER': 'off'}, light=w.planes[k]) does, and drawing(w, a).at(x, y)['plane'] says which is sharp there.
         Zoom, or take an answer: offer(..., out=) writes a page for that. A page in millimetres is compose's.
     Near: offer, look, compose, finish, drawing
@@ -241,11 +253,12 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         raise ValueError(f'the column {p!r} is {a}, and {q!r} is {b}: they are not of one display. Carry both to the picture with finish, or '
                          'neither')
     kind = next(iter(kinds))
-    if kind is SEEN:
-        frames = {ready[id(what)][0].size(): c.name for c in cols for what in c.sides}
+    for n in range(len(rows) if kind is SEEN else 0):   # each row may show another animal
+        frames = {ready[id(c.sides[n])][0].size(): c.name for c in cols}
         if len(frames) > 1:
             (a, p), (b, q) = list(frames.items())[:2]
-            raise ValueError(f'the pictures of {p!r} are {a[0]} x {a[1]} and of {q!r} {b[0]} x {b[1]}: the same x, y is not the same place in them')
+            raise ValueError(f'in the row {rows[n][0]!r} the picture of {p!r} is {a[0]} x {a[1]} and that of {q!r} {b[0]} x {b[1]}: the same x, y '
+                             'is not the same place in them')
     page, cuts = _Page(wide), {}
     for n, (title, (x, y), *ways) in enumerate(rows):
         page.y += 8
@@ -254,7 +267,12 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
             whole = how == 'full size'
             wd, hd = (tile, min(tile, 400)) if whole else (side, side)
             rect = (int(round(x)) - wd // 2, int(round(y)) - hd // 2, wd, hd)
-            raw = [_cut(ready[id(c.sides[n])][0], c.sides[n], rect) for c in cols]
+            raw = []
+            for c in cols:
+                try:
+                    raw.append(_cut(ready[id(c.sides[n])][0], c.sides[n], rect))
+                except ValueError as why:
+                    raise ValueError(f'the column {c.name!r}, row {title!r}: {why}') from None
             if kind is MERGE:
                 white = max(max(float(np.percentile(v, 99)) for v in raw), 1e-6)
             tiles = []

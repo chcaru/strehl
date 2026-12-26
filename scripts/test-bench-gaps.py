@@ -399,6 +399,11 @@ class Prices(unittest.TestCase):
         p = self.named(two, one)
         self.assertEqual((p.new_dark.sum(), p.more_dark.sum()), (0, 1))
         self.assertLess(p.worst['more dark'][0][2], 0)
+        one, two = self.good.copy(), self.good.copy()
+        one[80:120, 0:40, 0] += 3000                                # a red veil goes and a blue one comes: told in the colour that grew
+        two[80:120, 0:40, 2] += 300
+        x, y, much = self.named(two, one).worst['more light'][0]
+        self.assertTrue((x, y) == (20, 100) and 150 < much < 310, much)
 
     def test_after_develop_before_and_after_keep_their_order(self):
         look, S = importlib.import_module('bench.look'), object()
@@ -571,6 +576,11 @@ class WhiteAndNumbers(unittest.TestCase):
         self.assertIn('exposure +0.7', foot)
         self.assertNotIn('layer-on', foot)                          # the name of the master's folder
         self.assertIn('layer-on', s.kept_back['brighter'])
+        def tagged(p, tag='layer-on'):
+            return p.light
+        with mock.patch.object(sys.modules['bench.develop'].Picture, 'crop', crop), contextlib.redirect_stdout(io.StringIO()):
+            s = bench.sheet(Path(self.S.folder).parent / 't.png', {'by code': bench.develop(tagged, like=self.S)}, [('Its back', (300, 450))])
+        self.assertNotIn('layer-on', ' '.join(s.said))
 
     @unittest.skipUnless(PROGRAM, 'NOT RUN: BENCH_PROGRAM names no strehl')
     def test_the_white_of_strehls_own_curve(self):
@@ -611,16 +621,27 @@ class ManyQuestions(unittest.TestCase):
 
     def test_a_condition_stays_with_its_answer_and_prose_is_no_answer(self):
         q = self.ask(['One?', 'Two?', 'Three?'])
-        q.read('1: yes\nbut only the left side\n\n2:no\n1.5 hours at most')
-        self.assertEqual(q.answers, {1: 'yes but only the left side', 2: 'no 1.5 hours at most'})
+        q.read('1: yes\nbut only the left side\n\n2:no\nat most 1.5 hours')
+        self.assertEqual(q.answers, {1: 'yes but only the left side', 2: 'no at most 1.5 hours'})
         for prose in ('1.5 hours at most', '3:30 works for me', 'as you like\n1: yes'):
-            with self.assertRaisesRegex(ValueError, 'names no question'):
+            with self.assertRaisesRegex(ValueError, 'names no question|begins with a figure'):
                 q.read(prose)
         self.assertEqual(len(bench.questions(q.file)._said), 1)
         q.read('3: 5 mm')
         self.assertEqual(q.answers[3], '5 mm')
         q.read('1: yes\n1: no')                                      # both are kept, none is chosen for him
         self.assertEqual(q.answers[1], 'yes no')
+
+    def test_no_answer_is_glued_to_the_one_above(self):
+        q = self.ask(['One?', 'Two?', 'Three?'])
+        for text in ('1: yes\n2 no', '1: yes\n2 - no', '1: yes\n2:5 mm', '1: yes\n1.5 hours at most', '1: yes 2: no', '1: yes, 2) no', '1: yes\nand 2: no'):
+            with self.assertRaisesRegex(ValueError, 'Nothing was kept'):
+                q.read(text)
+        self.assertEqual(q.open, [1, 2, 3])
+        q.read('1: yes\n2:\nno\n3:')
+        self.assertEqual((q.answers, q.open), ({1: 'yes', 2: 'no'}, [3]))
+        q.read(f'Questions {q._mark}\n1: yes. as in 2: above')         # the page itself knows where an answer ends
+        self.assertEqual(q.answers[1], 'yes. as in 2: above')
 
     def test_a_page_is_opened_by_either_of_its_files_and_a_mistaken_list_is_refused(self):
         q = self.ask(['One?'])
@@ -763,6 +784,17 @@ class Sheets(unittest.TestCase):
         s = self.sheet(self.stubbed([(900, 900), (900, 900)]))
         self.assertIn('not checked', ' '.join(s.said))
         self.assertNotIn('same light', ' '.join(s.said))
+
+    def test_another_row_may_show_a_picture_of_another_size(self):
+        a, b = self.stubbed([(900, 900), (450, 450)]).values()
+        self.sheet({'one': [a, b], 'two': [a, b]}, [('large', (110, 120)), ('small', (110, 120))])
+
+    def test_a_value_that_is_no_number_does_not_blacken_the_row(self):
+        bad = self.b.copy()
+        bad[118:122, 108:112] = np.nan
+        with self.assertRaisesRegex(ValueError, "'the cure'.*no number"):
+            self.sheet({'today': self.a, 'the cure': bad})
+        self.assertEqual(list(self.root.iterdir()), [])
 
     def test_outside_a_finished_place_is_refused(self):
         with self.assertRaisesRegex(ValueError, 'outside what was finished'):
