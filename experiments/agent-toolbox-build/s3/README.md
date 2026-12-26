@@ -247,14 +247,23 @@ A trial that asks the text as it is meets what its own pixels lead to. `if h.pla
 passed as the cheapest rule there is. Now the trial runs a text of its own, made from the caller's by
 the compiler's own tree: at each `if` and `switch` a pixel is told which side to go. The pixels of a
 group go different ways, up to 32, and together they come to every line that can be reached. The card
-runs 32 pixels side by side and waits for all of them, so the group takes as long as all lines together.
-The question at a branch is still worked out, for it can be what is dear. What this means for a caller:
+runs 32 pixels side by side and waits for all of them, so no side is told as free. The question at a
+branch is still worked out, for it can be what is dear.
+
+**It still tells too little** (MEASURED by the reviewer, `reviews/review-s3-clock.md`). The same lines
+through a rule's own memory, 6 to 7 ms a plane in every fold, were told as 6 ms in the open, 4 behind
+one `if`, 2 as the last of 8 ways and 1 as the last of 31. For sums a group takes as long as all lines
+together. Through memory it does not: where one pixel of 32 goes there, the card moves a 32nd of the
+data. So 32 times too cheap is the worst (ARGUED). A rule that is let in for this is stopped by the
+fold, at 60 s for a plane or at the end for the whole, and the size of a piece keeps the driver safe.
+
+What this means for a caller:
 
 - A branch that none of his pixels ever takes counts all the same. That is on purpose.
-- The figure that is printed is of all branches together, so it is the most that is to be expected on an
-  idle card, not the likely.
-- A text whose branches lie so deep in one another that they need more than 32 ways is refused. Branches
-  one after the other need no more ways than one of them.
+- The figure that is printed is neither the likely one nor the most. It can be too high, for sides that
+  no pixel takes, and too low, for memory behind a branch.
+- A text whose branches lie so deep in one another that they need more than 32 ways is refused.
+  Branches one after the other need no more ways than one of them.
 - Not covered: a line that takes longer for some values than for others, with no branch in it. The
   pieces and their clock are there for that.
 
@@ -270,10 +279,12 @@ the same device as before.
 pass. On this card and driver that reading does not wait: a dispatch of 14 ms was told as 0.001 ms. All
 tests passed, for each text that the door lets in is quick and nobody could see that it was told as too
 quick. The table of steps gave it away: 4000 steps took as long as 250. Now
-`the_cards_clock_waits_for_the_piece` runs a text with a loop, which goes round the door: 21.8 ms by the
-card where 27.2 ms went by with the way there and back. With the first form it says 0.0 ms, and with a
-second dispatch in the same pass too. This is the one check that "a rule's time is not told too short"
-stands on, and it is of one card and one driver. What holds without any clock is the size of a piece.
+`the_cards_clock_waits_for_the_piece` runs a text with a loop, which goes round the door: 21.8 ms by
+the card where 27.2 ms went by with the way there and back. With the first form it says 0.0 ms, and
+with a second dispatch in the same pass too. The reviewer's probe agrees: of two texts of one count of
+steps the dearer took 6.04 ms a plane more by the wall and 7 by the card (MEASURED). All of this is of
+one card and one driver. What holds without that clock is the size of a piece, and the end for the
+whole.
 
 **The length of a table is read before the compiler reads it.** `-array<f32, 100000000>()` was refused
 only after the compiler had written it out in 0.39 GB. Now the words are looked at first: a table holds
@@ -320,7 +331,10 @@ out, and a wait was 5 ms.
 | (c) Nothing ends a long fold for time | 182 planes of 59 s each: not stopped after 179 minutes: the test in numbers fails | Stopped in the plane in which 20 minutes are over. With the program: `minutes=0.001` ends the merge with its message, and `minutes=1e-8` is refused by the trial's own figure (`test-bench-rule.py`) |
 
 No rule that the door lets in was found to need over 0.02 s for the widest plane on this card. So (a)
-could not be shown to fail on the card, only in numbers.
+could not be shown to fail on the card, only in numbers. And that test proves arithmetic and no more:
+it hands `own` the true time as the card's reading, so what is booked is that by its making. It guards
+against going back to the first mend. What shows on the card that others' work is not booked, and the
+rule's own is, is the test on the busy card, with the check that the clock waits for the piece.
 
 Checked with this (MEASURED, by the author; main is `6568ebd86`, its program that of `4abc586fd`):
 
@@ -330,9 +344,25 @@ Checked with this (MEASURED, by the author; main is `6568ebd86`, its program tha
 | The door: the 80 texts of the first review and `lost-the-device.wgsl`, to both programs, on a window without its planes | the 69 that main refuses are refused; four more are: chains of 200 to 5400 `else if` |
 | strehl-gpu with the card, one program at a time | 17 programs, 90 tests, all passed (`every_plane_takes_as_many_dispatches` with `STREHL_GPU_PROFILE=1`, which it asks for). `pit-review`, `byte-freeze` and the census were not run |
 | strehl-cli, library | 873 passed, 0 failed |
+| Clippy, `--all-targets --no-deps -D warnings` | strehl-gpu: nothing. strehl-cli stops at its older findings, eight in the library and 34 with its tests; none is in a file that this changes |
 | `test-bench-rule.py` and `test-bench-replay.py` with the branch's program | 9 and 18 passed |
 | `test-help.py` with the program | 64 passed (1 skipped) |
 | Without it: `test-bench`, `-finish`, `-guards`, `-m1`, `-gaps`, `-p1`, `test-shelf` | passed, those skipped that need the program |
+
+### Open
+
+- **The trial asked once for each way.** Let a whole group go one way, ask once for each way, and add
+  the times. That would not be too low (ARGUED, the reviewer's proposal). Until then the figure of a
+  text with branches is no upper bound.
+- **The program does not check its clock.** `the_cards_clock_waits_for_the_piece` is an ignored test,
+  seen on one card with one driver. It is to be run after every update of the driver, until the program
+  checks its clock itself: one loop of its own before a trial, and the wall's time where the card says
+  less than half of it.
+- **A clock that says nearly nothing, but not 0, is believed.** 0, no clock, and more than went by are
+  not; then the wall's time counts. With such a clock no rule would be found slow. What then still
+  holds: a piece has 2e9 steps at most, and the whole ends after 20 minutes by the program's own clock.
+  A piece would come to the driver's 2 s only on a card some 5000 times slower at a step than this one
+  (DERIVED, the reviewer's).
 
 The refusals are seen on the card with the limits taken down to nothing, so that the lightest rule comes
 under them (`a_rule_that_holds_the_card_is_stopped`): the trial refuses it and leaves a fold without a

@@ -5,11 +5,12 @@
 //! trial's own text is told, at every `if` and `switch`, which side to go: each pixel of a
 //! group goes one of the [`Way`]s through the text, and together the ways come to every
 //! line that can be reached. The card runs the pixels of a group side by side and waits for
-//! the longest, so a group takes as long as all lines together. The questions themselves are
-//! still worked out, for they can be what is dear.
+//! the longest, so no side is told as free. The questions themselves are still worked out,
+//! for they can be what is dear.
 //!
-//! What one piece of the fold takes is no more than that, wherever it lies and whatever the
-//! arrays hold, as long as a line takes the same time for all values.
+//! What it tells is no upper bound. Sums on a side take as long for one pixel as for a whole
+//! group, but where only one pixel of 32 goes through memory the card moves a 32nd of the
+//! data: such lines were told up to six times too cheap, and 32 times is the worst.
 use std::collections::{BTreeMap, BTreeSet};
 
 use naga::{
