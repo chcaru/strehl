@@ -4,10 +4,11 @@ A look ahead before both switches lie in one engine for good. No engine code was
 2026-12-25. Every picture is a preview of a place: kept windows, finished by `strehl window --finish`.
 No whole render was made.
 
-**In short.** The two switches work together, and the guard mends what the layer does to lines. But on
-all three subjects a blind judge puts the rule WITHOUT the glint layer first. The rule lays veils into
-dark gaps on the dragonfly and on the beetle, with the layer or without. So no arm with the rule can
-be a default today.
+**In short.** The two switches work together, and the guard mends what the layer does to lines. But a
+first blind judge puts the rule WITHOUT the glint layer first on all three subjects, and the review's
+second look sees arms 4 and 5 as alike. The rule lays veils into dark gaps on the dragonfly, with the
+layer or without, and a haze over fine scales at one place of the beetle. So no arm with the rule can
+be a default today. (Amended on 2026-12-25 after the review, `reviews/qf-glintrule.md`.)
 
 ## The arms
 
@@ -54,7 +55,7 @@ judged.
 | --- | --- | --- | --- | --- | --- | --- |
 | Tops over the shot's, middle | 1.00 | 0.99 | 1.01 | 1.00 | 0.91 | 0.44 |
 | Glints under 0.7 | 36 | 36 | 0 | 0 | 8 | 214 |
-| Glint cores off the shot's colour, of 255 | 31 | 31 | 32 | 30 | 3 | 13 |
+| 70 cores drawn at random, as shown: off the shot's colour, of 255 | 31 | 31 | 32 | 30 | 3 | 13 |
 | Lost glint 4869,4976: light over the shot's | 0.28 | 1.03 | 0.28 | 1.02 | 1.02 | 1.03 |
 | Price 4143,5224: soft spot over the shot's | 0.99 | 1.23 | 0.90 | 0.90 | 0.74 | 1.61 |
 | Glint 4316,5044: top over the shot's | 1.01 | 1.01 | 1.01 | 1.01 | 0.35 | 0.14 |
@@ -68,7 +69,7 @@ judged.
 | --- | --- | --- | --- | --- | --- | --- |
 | Tops over the shot's, middle | 0.95 | 0.95 | 0.95 | 0.95 | 0.94 | 0.94 |
 | Glints under 0.7 | 29 | 26 | 13 | 10 | 20 | 90 |
-| Glint cores off the shot's colour, of 255 | 9 | 7 | 9 | 8 | 5 | 6 |
+| 70 cores drawn at random, as shown: off the shot's colour, of 255 | 9 | 7 | 9 | 8 | 5 | 6 |
 | Hair 1820,5552: detail over the shot's | 0.32 | 0.82 | 0.20 | 0.81 | 0.85 | 0.82 |
 | Ridge 3155,4707: the same | 0.04 | 0.84 | 0.04 | 0.84 | 0.84 | 0.84 |
 | Lost glint 3274,3108: light over the shot's | 0.41 | 0.85 | 0.40 | 0.83 | 0.83 | 0.85 |
@@ -86,11 +87,28 @@ judged.
 | --- | --- | --- | --- | --- | --- | --- |
 | Tops over the shot's, middle | 0.97 | 0.97 | 0.97 | 0.97 | 0.95 | 0.93 |
 | Glints under 0.7 | 14 | 9 | 6 | 2 | 3 | 85 |
-| Glint cores off the shot's colour, of 255 | 10 | 9 | 9 | 8 | 3 | 4 |
-| Lit edge 5294,3247: detail over no layer's | 0.52 | 0.92 | 0.50 | 0.91 | 0.98 | 1 |
+| 70 cores drawn at random, as shown: off the shot's colour, of 255 | 10 | 9 | 9 | 8 | 3 | 4 |
+| Lit edge 5294,3247: detail over no layer's (see below) | 0.52 | 0.92 | 0.50 | 0.91 | 0.98 | 1 |
 | Places the layer spoils (`lost.py`) | 0 | 0 | 0 | 0 | none | |
 | Single dark red px | 62 | 65 | 56 | 58 | 37 | 55 |
 | Veils added / taken away | | | 1 / 0 | 1 / 0 | 1 / 0 | |
+
+**The review counts dim glints and colour otherwise** (`table4.py`): over the whole core and not the
+top of 3 x 3 px, and the colour in linear light over all glints, not as shown over 70 cores. By that
+the scarab's arm 5 has 24 dim glints, not 8: the top alone hides dim cores.
+
+| By the review | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Scarab: cores under 0.7 | 39 | 38 | 1 | 0 | 24 |
+| colour off in the middle; cores off by over 25 | 41; 243 | 40; 239 | 43; 256 | 39; 236 | 2; 0 |
+| Dragonfly: cores under 0.7 | 34 | 28 | 18 | 13 | 21 |
+| colour off; cores off by over 25 | 6; 52 | 5; 34 | 6; 48 | 5; 29 | 2; 10 |
+| Beetle: cores under 0.7 | 14 | 12 | 6 | 4 | 2 |
+| colour off; cores off by over 25 | 31; 288 | 28; 269 | 31; 290 | 27; 265 | 1; 1 |
+
+**The lit edge 5294,3247 does not speak for the guard.** It is held here against the picture without a
+layer. Against the sharp shot today is the nearest (0.92, 0.84, 0.92, 0.82, 0.73, the review), and the
+shot has a broad patch where the merge has a thin edge.
 
 How far from the nearest cut edge: scarab 4869,4976 514 px, 4143,5224 559, 4316,5044 732. Dragonfly
 hair 284, ridge 858, 3274,3108 739, 2398,4743 862, 1809,2686 273, 2661,3770 1,125, 2906,3739 1,107.
@@ -107,8 +125,9 @@ the grain of the sharp plane, and no eye finds them.
 
 Two folds of disjoint planes were asked for (`noise.py`, `noise2.py`). On the beetle they read 100
 times a plane's noise in every arm, plain ground too. They read focus: its fine texture sits on few
-planes. So `noise3.py` folds all planes twice, each time with fresh noise added by hand. 1 is one
-plane's noise. Middle over the sites, before the finish, MEASURED:
+planes. So `noise3.py` folds all planes twice, each time with fresh noise added by hand. 1 is the
+noise that the injected model gives one plane. The noise that is really there is 0.43 of it on the
+beetle (the review, `planenoise.py`): the figures compare arms and are not the picture's noise. Middle over the sites, before the finish, MEASURED:
 
 | | core of a glint | filled from a shorter exposure | beside it | plain bright |
 | --- | --- | --- | --- | --- |
@@ -138,7 +157,17 @@ hidden order. The places were drawn at random from those where the three differ 
 | Beetle | better 1, worse 0 | better 9, worse 1 | better 9, worse 1 |
 
 The rest are alike. None of the 54 places lies on a veil, so these counts do not weigh the veils
-against the gain. What the layer costs, in the judge's words: glints tinted green or cyan that are
+against the gain. **The review's second blind look, 53 other places drawn by a rule, veils among them**
+(`reviews/qf-glintrule/blind4-told.txt`), does not put arm 5 before arm 4:
+
+| | arm 4 against today | arm 5 against today | arm 5 against arm 4 |
+| --- | --- | --- | --- |
+| Scarab, 16 | better 14, worse 0 | better 14, worse 0 | better 0, worse 2 |
+| Beetle, 17 | better 11, worse 0 | better 10, worse 0 | better 0, worse 1 |
+| Dragonfly, 20 | better 7, worse 5 | better 8, worse 6 | better 1, worse 2 |
+
+So arm 5 against arm 4 is better at 1, worse at 5 and alike at 47. On the dragonfly today wins at all
+four veils that were drawn. What the layer costs, in the first judge's words: glints tinted green or cyan that are
 pale in the shot, edges swollen to square blocks. What arm 5 costs: scarab 4841,4459, a green glint
 dimmed and split; scarab 4463,4444, a glint torn; beetle 4851,3526, a green speck shrunk and gone
 orange-brown.
@@ -180,10 +209,13 @@ and mine is 4. The places and sizes on the dragonfly are his.
   and by eye it is no veil but a scale's edge that moves. The review's 2722,2874 reads 20 of 255 over
   the sharp plane here and falls under the limit of 25; it is a veil by eye. The layer and the guard
   change none of them.
-- **Beetle: one, and it was not known.** 4345,4118, 200 px, 1,033 px from a side: 25 of 255 lighter
-  than the sharp plane, where today is 30 darker. A blue haze lies over fine scales. By eye there are
-  two weaker ones that the measure passes over: 5062,3605 (a turquoise haze) and 4042,3826 (a green
-  smear at the left of a glint).
+- **Beetle: none that holds.** The measure lists one, 4345,4118 (200 px, 1,033 px from a side): 25 of
+  255 lighter than the sharp plane, on a limit of 25, where today is 30 darker. **It is no veil** (the
+  review): off the sharp plane in all the rule is 37 and today 42, the single shot says "nearer", and
+  a blind judge puts the rule first there. The rule brings back fine scales that today smears flat,
+  with a little too much haze. Its real faults on the beetle are 5062,3605, a turquoise haze (38 off,
+  today 24), and 4185,3832, a gleam too bright (108 off, today 45). At 4042,3826 I saw a green smear;
+  the review sees nothing.
 - **Scarab: none**, and 27 to 32 of today's go.
 
 | Off the sharp plane, of 255 | 1 and 2 | 3, 4 and 5 |
@@ -247,7 +279,7 @@ exposure, so six times that noise is taken off its detail, and on two sites too 
 **K1. With the rule, what do the layer and the guard add over no layer?** The last tenth of the tops,
 and three things less broken. Scarab tops 1.00 against 0.91 of the shot's, glints under 0.7 none
 against 8; dragonfly 10 against 20, and three white glints keep their colour (1809,2686; 2661,3770;
-2906,3739); beetle 2 against 3. They cost the colour of glint cores (30, 8 and 8 of 255 off against 3,
+2906,3739); beetle 2 against 3. They cost the colour of glint cores (30, 8 and 8 of 255 off as shown, 70 cores, against 3,
 5 and 3) and boxes round glints. MEASURED (`table.py`, `cores.py`). By the blind judge no layer is
 better at 6, 5 and 9 of 18 places and worse at 2, 0 and 1. ARGUED: so on none of the three does the
 layer pay for itself.
@@ -259,16 +291,18 @@ from 1.23 to 0.90 on the scarab, and the spot is gone by eye. On the dragonfly i
 sharp. The places that the layer spoils against its own merge fall to 0 on all three with the guard,
 from 1, 3 and 0 (`lost.py`).
 
-**K3. Does the rule harm the beetle?** Yes, a little, with the layer and without. The worst by the
-measure is 4345,4118: a blue haze of 200 px over fine scales. By eye also 5062,3605 and 4042,3826. At
-4185,3832 a patch of 27 px is 68 lighter than the sharp plane, today 32. The noise where a shorter
-exposure filled goes from 0.39 to 0.57 of a plane's, beside it from 0.97 to 1.35. MEASURED
+**K3. Does the rule harm the beetle?** At two places, with the layer and without: a turquoise haze
+over fine scales at 5062,3605 (today has a dark smear there, neither is right), and at 4185,3832 a
+patch of 27 px that is 68 lighter than the sharp plane, today 32. 4345,4118, which the measure lists
+as a veil, is not one: the rule is nearer the plane and the shot than today. The noise where a shorter
+exposure filled goes from 0.39 to 0.57 of the model's for a plane, beside it from 0.97 to 1.35. MEASURED
 (`veils.py`, `noise3.py`). No spot loses its fine structure (`lost.py`), and the judge saw arm 4 as
 worse than today at no place and arm 5 at one of 18 (4851,3526).
 
-**K4. One arm for all three?** Arm 5, the rule without the layer, loses least on all three by the
-blind judge: it is best or equal best at 9, 7 and 9 of 18 places, and alike to the others at 7, 11 and
-8 places. Against arm 4 it still loses: on the scarab a tenth of the tops, 4316,5044, 4366,4817,
+**K4. One arm for all three?** No. By the first blind judge arm 5, the rule without the layer, loses
+least on all three; by the review's second look arms 4 and 5 are alike (1 better, 5 worse, 47 alike),
+and on the dragonfly today wins at the veils. The first judge: it is best or equal best at 9, 7 and 9 of 18 places, and alike to the others at 7, 11 and
+8 places. Against arm 4 arm 5 still loses: on the scarab a tenth of the tops, 4316,5044, 4366,4817,
 4463,4444 and 4841,4459; on the dragonfly the colour of the three white glints and dark px in white
 glints (2048,4863; 2176,4571); on the beetle the speck at 4851,3526. Against today it loses the veil
 places and three fine lines of the dragonfly. **By K6 it is no candidate for a default.** Of the arms
@@ -284,10 +318,11 @@ that are the price of no layer. ARGUED.
 
 **K6, added by the root after the review of the merge rule and before these results were told: an arm
 that adds a veil anywhere cannot be the candidate for a default.** Arms 3, 4 and 5 each add nine on
-the dragonfly and one on the beetle (MEASURED, `veils.py`). So none of them can. Each can be one
+the dragonfly (MEASURED, `veils.py`). So none of them can. The one that the measure lists on the
+beetle does not hold. Each can be one
 photograph's recipe, with these veil places listed: dragonfly 2720,3514; 1670,1956; 2826,3564;
 2824,3484; 2726,3584; 2722,2874; 1706,2590; 2690,2874; 2814,3428, the purple at 2392,4741, and the
-lost lines at 1844,5569, 2727,2656 and 2745,2831; beetle 4345,4118; 5062,3605; 4042,3826.
+lost lines at 1844,5569, 2727,2656 and 2745,2831; beetle 5062,3605 and 4185,3832.
 
 ## Owed
 
