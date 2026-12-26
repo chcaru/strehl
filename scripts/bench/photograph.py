@@ -18,6 +18,7 @@ import pathlib
 import re
 import sys
 import tempfile
+import threading
 import time
 
 import numpy as np
@@ -43,16 +44,30 @@ def home():
 
 def read(path, otherwise=None):
     path = pathlib.Path(path)
-    return json.loads(path.read_text('utf-8')) if path.is_file() else otherwise
+    return json.loads(_again(lambda: path.read_text('utf-8'))) if path.is_file() else otherwise
+
+
+def _again(what):
+    """Windows refuses a file for the moment in which another program reads or replaces it: so it is tried again, for some 5 s."""
+    for _ in range(100):
+        try:
+            return what()
+        except PermissionError:
+            time.sleep(.05)
+    return what()
 
 
 def write(path, what):
     """Whole or not at all: a file that is half there is worse than none."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    part = path.with_name(f'{path.name}.{os.getpid()}.part')
+    part = path.with_name(f'{path.name}.{os.getpid()}-{threading.get_ident()}.part')
     part.write_text(json.dumps(what, indent=1, ensure_ascii=False), 'utf-8')
-    part.replace(path)
+    try:
+        _again(lambda: part.replace(path))
+    except OSError:
+        part.unlink(missing_ok=True)
+        raise
 
 
 def digest(*what):

@@ -86,7 +86,8 @@ after. Of twelve searches after their diaries 5 led to the right page before, an
 - `renders` reads the list of switches and tells how it breaks a tie.
 - `field`, `put` and `stack` refuse, or warn, with a way on.
 - A picture that a function made and that was kept under a name is written to a file by that name.
-- The number of a question is not given out twice while the photograph's folder of notes stands.
+- The number of a question is not given out twice while `last.json` stands. It lies beside the
+  questions of the photograph and holds the number of the last one.
 - Two pages, `python scripts/bench queue` and `python scripts/bench disk`. The first screen is as
   long as it was, 45 lines.
 - The toolbox names no folder of one PC any more. `render.held` had one written in for the lock. Now

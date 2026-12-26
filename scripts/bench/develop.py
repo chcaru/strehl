@@ -61,7 +61,7 @@ def develop(S, settings=None, *, name=None, out=None, layers=True, version=None,
         name (a word): keeps the picture under it, for look, offer and the next session.
         out (a new file): .tiff and .png with 16 bits, .jpg with 8, .avif with 10. Cut by S.frame.
         layers (True or False): False leaves out the layers that a photograph's history has. A kept picture that a
-            function made has them in its pixels: with False it is refused.
+            function made has them in its pixels: if its settings hold layers, False is refused, and else it changes nothing.
         version (a kept name): that picture, instead of settings; with out= its file. Of one that a function made only the
             pixels were kept: its .settings are those that its light went through, and are not used again.
             'plain' is the one without any change of yours, and 'theirs' the file of its person, if stacks.json names one.

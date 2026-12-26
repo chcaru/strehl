@@ -855,6 +855,40 @@ class Pictures(unittest.TestCase):
             bench.field(self.S, 'winner')
 
 
+class Written(unittest.TestCase):
+    def test_many_who_write_one_file_at_once(self):
+        from bench import photograph as ph
+        with tempfile.TemporaryDirectory(dir=STORE.name) as t:
+            file, gate, wrong = Path(t, 'last.json'), threading.Barrier(8), []
+            ph.write(file, 0)
+
+            def caller(k):
+                gate.wait()
+                try:
+                    for n in range(40):
+                        ph.write(file, 1000 * k + n)
+                        ph.read(file)
+                except OSError as error:
+                    wrong.append(error)
+            callers = [threading.Thread(target=caller, args=(k,)) for k in range(8)]
+            [c.start() for c in callers]
+            [c.join() for c in callers]
+            self.assertEqual(wrong, [])
+            self.assertEqual((ph.read(file) % 1000, [p.name for p in Path(t).iterdir()]), (39, ['last.json']))
+
+    def test_a_file_that_somebody_holds_for_a_moment(self):
+        from bench import photograph as ph
+        with tempfile.TemporaryDirectory(dir=STORE.name) as t:
+            file = Path(t, 'last.json')
+            ph.write(file, 1)
+            reads = open(file)
+            timer = threading.Timer(.4, reads.close)
+            timer.start()
+            ph.write(file, 2)
+            timer.join()
+            self.assertEqual(ph.read(file), 2)
+
+
 class KeptPicture(unittest.TestCase):
     def test_why_a_kept_picture_no_longer_fits(self):
         kept = object.__new__(sys.modules['bench.develop'].Kept)

@@ -70,14 +70,14 @@ GUARDS = (                                      # section 11 of the design; a te
 QUEUE = (                                       # `python scripts/bench queue`: who waits for the card, and who does not
     'A PC that several share may keep a folder for its lock and its queue. BENCH_LOCKS names that folder: ask whoever '
     'keeps the PC, for the bench knows none by itself. BENCH_LANE is your name in the queue, and BENCH_HOME a folder of '
-    'your own, where a hold keeps its notes. Without BENCH_LOCKS no lock is taken and nobody waits: look, develop and '
-    'offer go on at once, and so does render.held, below, which says so.',
+    'your own, where a hold keeps its notes. WITHOUT BENCH_LOCKS THE BENCH TAKES NO LOCK AND LOOKS AT NO LOCK FOLDER: '
+    'look, develop and offer go on at once, whoever has the card, and so does render.held, below, which says so.',
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
      'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
      'look also three places and more, beside=, "grid" and "all". It asks for 27 GB of free memory.'),
     ('Starts the engine and does NOT wait', 'window that has to render, renders, fold, finish, why, replay, by_size, '
-     'written_by and the like, which fold; peek, and lost with the shots; one or two places in look, look(quick=True), '
-     'and the short first run for new settings; every example (run ...) and the tour. If your PC wants a turn for these, '
+     'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the quick side of '
+     'look(quick=True), but not a photograph beside it, whose whole is made the first time; and the short first run for new settings; every example (run ...) and the tour. If your PC wants a turn for these, '
      'take one hold round them:'),
 )
 HOLD = ('from bench import render                             # with BENCH_LOCKS it needs BENCH_HOME too',
@@ -92,9 +92,14 @@ HELD = ('Inside a hold look, develop and offer do not wait again. Start no progr
         'nobody knows then: ask for no less than you need. With render.held a lane has two tickets in the queue at most, '
         'or as many as there are locks. Work that needs no engine, such as lost(w, at, shots=False), texture and along, '
         'needs no hold.')
+LEFT = ('A look, develop or offer that is ended by force leaves its lock, and those who wait are told THAT PROGRAM IS GONE '
+        'AND LEFT THE LOCK. Whoever keeps the PC then looks that no strehl which it started still runs, and deletes that one '
+        'folder, gpu.lock or the like. What render.held took is given back by itself, some ten seconds later.')
 
 
 DISK = (                                        # `python scripts/bench disk`: what may go
+    'All this lies in the folder that BENCH_STORE names, but for a window opened with store=, and for masters, which lie '
+    'where they were rendered: with render.py in BENCH_HOME.',
     ('May go when no Python with the bench is open', 'made and all that begins with made-, for a program drew it; tmp, '
      'known and dark. The next call makes again what it needs. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
      'blind look, are gone then. Whole pictures go by themselves: when a new one is made and those of one photograph '
@@ -212,14 +217,15 @@ def guards():
 
 def disk():
     return '\n'.join(['WHAT OF THE BENCH MAY BE DELETED. The bench itself deletes no sound window, no master of yours and no shot.', '',
-                      *(line for head, body in DISK for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
+                      *_wrap(DISK[0], 98), '',
+                      *(line for head, body in DISK[1:] for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
 
 
 def queue():
     first, *rows = QUEUE
     return '\n'.join(['WHO WAITS FOR THE GRAPHICS CARD.', *_wrap(first, 98), '',
                       *(line for head, body in rows for line in _wrap(f'{head}: {body}', 98, '  - ', '    ')), '',
-                      *(f'      {line}' for line in HOLD), '', *_wrap(HELD, 98)])
+                      *(f'      {line}' for line in HOLD), '', *_wrap(HELD, 98), '', *_wrap(LEFT, 98)])
 
 
 def _ready():
@@ -482,10 +488,10 @@ def _cards():
            'plug camera default install overwrite', ' '.join(t for _, t in GUARDS))
     yield ('a page', 'disk', 'What of the bench may be deleted, and what never.',
            'disk is full, filling up, free space, delete files, clean up, tidy, which files may go, how many gigabytes, room',
-           ' '.join(' '.join(r) for r in DISK))
+           ' '.join([DISK[0], *(' '.join(r) for r in DISK[1:])]))
     yield ('a page', 'queue', 'Who waits for the graphics card, and how to take a turn.',
            'wait my turn, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory',
-           ' '.join([QUEUE[0], *(' '.join(r) for r in QUEUE[1:]), HELD]))
+           ' '.join([QUEUE[0], *(' '.join(r) for r in QUEUE[1:]), HELD, LEFT]))
     for p in _planned().values():
         if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
             continue
