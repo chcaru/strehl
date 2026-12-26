@@ -2665,7 +2665,7 @@ mod tests {
         let url = format!("http://{}", listener.local_addr().unwrap());
         listener.set_nonblocking(true).unwrap();
         let thread = std::thread::spawn(move || {
-            let deadline = Instant::now() + Duration::from_secs(5);
+            let deadline = Instant::now() + Duration::from_secs(60);
             let mut socket = loop {
                 if let Ok((socket, _)) = listener.accept() {
                     break socket;

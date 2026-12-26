@@ -84,6 +84,8 @@ experiments/m30-hdr-cobracket/out/cache/
 # untrack them, but keep the intended exceptions explicit.
 !experiments/m29-static-defects/out/static-109.npy
 !experiments/m39-verify/out/07-merged-rois.npz
+# Also committed, by force: the small made arrays (*.npy, *.cfa) under
+# experiments/m194e-joint-pupil/ that tests of strehl-cli read and check by hash.
 __pycache__/
 *.pyc
 .ruff_cache/

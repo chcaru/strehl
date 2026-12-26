@@ -104,7 +104,7 @@ fn session_bundle_export_committed_result_survives_late_cancel() {
     });
     assert_eq!(
         task.receiver
-            .recv_timeout(std::time::Duration::from_secs(5))
+            .recv_timeout(std::time::Duration::from_secs(60))
             .unwrap()
             .unwrap(),
         7

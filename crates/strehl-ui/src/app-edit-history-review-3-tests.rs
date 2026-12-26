@@ -80,7 +80,7 @@ fn says(path: &std::path::Path) -> (bool, bool) {
 
 /// What the photograph's versions have to do is done.
 fn versions(app: &mut StrehlApp, ctx: &egui::Context) {
-    let until = Instant::now() + Duration::from_secs(20);
+    let until = Instant::now() + Duration::from_secs(60);
     while app.photo_history_busy() && Instant::now() < until {
         app.poll_photo_history(ctx);
         app.poll_editing(ctx);

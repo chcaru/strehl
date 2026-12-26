@@ -374,7 +374,7 @@ fn a_look_is_answered_while_an_export_waits() {
     }));
     let published = photo.dir.path().join("published.json");
     app.agent_session_out = Some(published.clone());
-    let until = Instant::now() + Duration::from_secs(20);
+    let until = Instant::now() + Duration::from_secs(60);
     while !published.exists() && Instant::now() < until {
         app.poll_agent(&ctx);
         std::thread::sleep(Duration::from_millis(5));

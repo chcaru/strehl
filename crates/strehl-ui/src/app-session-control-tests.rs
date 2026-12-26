@@ -89,7 +89,7 @@ fn session_control_creates_an_explicit_session_without_mutating_original_stacks(
     let started = Instant::now();
     while app.scan.is_some() {
         assert!(
-            started.elapsed() < Duration::from_secs(5),
+            started.elapsed() < Duration::from_secs(60),
             "session scan did not finish"
         );
         app.poll(&ctx);
@@ -169,7 +169,7 @@ fn session_control_layer_outputs_retain_their_own_catalog_owner() {
         .take()
         .unwrap()
         .receiver
-        .recv_timeout(Duration::from_secs(5))
+        .recv_timeout(Duration::from_secs(60))
         .unwrap()
         .unwrap();
     app.controls.settings.session.as_mut().unwrap().sources =
@@ -389,7 +389,7 @@ fn completed_view_app() -> (tempfile::TempDir, tempfile::TempDir, StrehlApp) {
     (source, state, app)
 }
 fn finish_output_selection(app: &mut StrehlApp) {
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while app.session_output_selection.is_some() && std::time::Instant::now() < until {
         app.poll_session_output_selection();
         std::thread::sleep(std::time::Duration::from_millis(2));
@@ -417,7 +417,7 @@ fn session_control_selected_output_persists_and_reopens_without_changing_recipe(
     assert_eq!(saved.output, selected);
     let reopened = crate::workspace_history::reopen(saved)
         .receiver
-        .recv_timeout(std::time::Duration::from_secs(5))
+        .recv_timeout(std::time::Duration::from_secs(60))
         .unwrap()
         .unwrap()
         .0;

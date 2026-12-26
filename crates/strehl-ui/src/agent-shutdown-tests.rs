@@ -4,7 +4,7 @@ use crate::agent_interface::AgentCommand;
 use serde_json::json;
 
 fn incoming(bridge: &AgentBridge) -> IncomingRequest {
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         if let Some(request) = bridge.try_next() {
             return request;

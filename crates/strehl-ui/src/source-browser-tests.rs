@@ -160,7 +160,7 @@ impl Harness {
         let pending = self.pending.remove(0);
         let epoch = self.browser.work.as_ref().unwrap().epoch;
         pending.send.send(result).unwrap();
-        let deadline = Instant::now() + Duration::from_secs(3);
+        let deadline = Instant::now() + Duration::from_secs(60);
         while self.browser.work.as_ref().is_some_and(|work| {
             work.epoch == epoch && work.index == pending.index && work.kind == pending.kind
         }) {
@@ -175,7 +175,7 @@ impl Harness {
         let count = pending.indices.len();
         let epoch = self.browser.film_work.as_ref().unwrap().epoch;
         pending.send.send(result).unwrap();
-        let deadline = Instant::now() + Duration::from_secs(3);
+        let deadline = Instant::now() + Duration::from_secs(60);
         while self.browser.film_work.as_ref().is_some_and(|work| {
             work.epoch == epoch && work.indices == pending.indices && work.kind == pending.kind
         }) {

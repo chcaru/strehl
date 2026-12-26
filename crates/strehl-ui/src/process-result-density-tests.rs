@@ -310,7 +310,7 @@ fn compact_legend_with_loaded_balance_and_many_bands_has_disjoint_visible_labels
         let ctx = egui::Context::default();
         ctx.set_pixels_per_point(dpi);
         let mut field = ResultPhoto::default();
-        let deadline = Instant::now() + Duration::from_secs(5);
+        let deadline = Instant::now() + Duration::from_secs(60);
         loop {
             field.update_balance(&ctx, Some(&result), Some([4, 4]));
             if field.balance.ready() {

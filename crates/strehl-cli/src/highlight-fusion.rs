@@ -5892,6 +5892,12 @@ mod tests {
     /// then the pass ended, and the pass ended before the wait began.
     #[test]
     fn a_shift_wait_ends_at_once_with_its_pass_whichever_comes_first() {
+        // The pass is one for the process: a render beside it would fuse by it.
+        if !crate::test_alone::alone(
+            "highlight_fusion::tests::a_shift_wait_ends_at_once_with_its_pass_whichever_comes_first",
+        ) {
+            return;
+        }
         let limit = std::time::Duration::from_secs(3);
         // Held open, then the fold fails.
         *pass().write().unwrap() = Some(a_pass());

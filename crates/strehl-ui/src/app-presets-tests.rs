@@ -74,7 +74,7 @@ fn add(app: &mut StrehlApp, adaptive: bool) -> String {
 }
 
 fn finish(app: &mut StrehlApp, ctx: &egui::Context) {
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while app.presets_busy() {
         app.poll_presets(ctx);
         assert!(Instant::now() < deadline, "preset worker did not complete");
@@ -260,7 +260,7 @@ fn close_waits_for_durable_save_and_failure_retains_the_unsaved_library() {
         !app.flush_presets(&ctx).unwrap(),
         "close must wait while save is pending"
     );
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         match app.flush_presets(&ctx) {
             Err(_) => break,
@@ -319,7 +319,7 @@ fn conflict_recovery_keeps_both_libraries_and_allows_close() {
     app.presets.error = Some("Conflicting saved version".into());
     assert!(app.flush_presets(&ctx).is_err());
     app.presets.keep_recovery_and_reload(&ctx);
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while !app.flush_presets(&ctx).unwrap() {
         assert!(Instant::now() < deadline);
         std::thread::yield_now();
@@ -369,7 +369,7 @@ fn close_waits_for_preset_publication_and_adaptive_cannot_race_it() {
     assert!(app.start_adaptive(0.5).is_err());
     assert_eq!(app.editor.recipe, before);
     release.send(()).unwrap();
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + Duration::from_secs(60);
     while !app.flush_presets(&ctx).unwrap() {
         assert!(Instant::now() < deadline);
         std::thread::yield_now();

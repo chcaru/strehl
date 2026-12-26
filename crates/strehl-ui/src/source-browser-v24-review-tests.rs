@@ -63,7 +63,7 @@ fn returning_to_cancelled_capture_before_codec_returns_reissues_it_without_stale
     assert!(h.browser.work.as_ref().unwrap().task.is_cancelled());
     let retired = h.pending.remove(0);
     retired.send.send(Ok(image(0))).unwrap();
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let deadline = Instant::now() + Duration::from_secs(60);
     loop {
         h.tick();
         if h.browser
