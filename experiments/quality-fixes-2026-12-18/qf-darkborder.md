@@ -98,5 +98,22 @@ ground of it lies against the black level is UNVERIFIED: no real file was opened
 holds it: none for a border, one for a move behind a border, and the journal keeps the second look. Its
 first form failed on the code before. `strehl follow` and the desktop ask the same function (READ).
 
-**Suites.** `strehl-cli`, library: 849 passed, and the known 13 failed. `test-bench-m1.py` with this
-program: 42 passed, one ran by half for want of the history's program.
+**The cure of the line's rule.** The test `noise_a_little_under_black_is_no_dead_border` draws a ground
+1 DN under black with the A7CR's read noise: the witness's words and the retake stay. With one value
+everywhere in the same border the new word comes. With the first form of the rule it failed.
+
+**Suites, first form.** `strehl-cli`, library: 849 passed, and the 13 failures that main then had.
+`test-bench-m1.py` with this program: 42 passed, one ran by half for want of the history's program.
+
+**On the memory cuts** (`a5a801b25` merged in, the cure included). The comparison is with a program
+built from `a5a801b25` itself.
+
+- Ten made stacks, card and processor: 20 of 20 have the same linear master and the same pixels. No
+  render took more than 1.8 GB.
+- `strehl-cli`, library: 866 passed, 0 failed, 39 ignored. `strehl-core`: 1017 passed, 0 failed.
+  `strehl-gpu`: 11 passed without the card and 20 with it. The tests of a lost card, of faults and of
+  time were left out.
+- Group reports of 16 made sets, on the card and on the processor: no offset, shift or local measure
+  differs. `test-bench-m1.py` with this program: 43 ran, one skipped, the rest passed.
+- The words on these stacks are those of the table. With `--resampler lanczos3` the refusal comes, and
+  no crash.
