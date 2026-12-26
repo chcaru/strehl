@@ -8,8 +8,8 @@ rig. "Need" was met, or missed, by a finished study here. "Guess" was tried by n
 
 These need only the finished picture: the whole animal, on true black.
 
-- **The country.** The beetle as a land at night, seen from beside one pit. Best with pits, warts, bands
-  and legs spread. Guess: a second, closer stack of that pit would make the foreground sharp.
+- **The night country.** The beetle as a land at night, seen from beside one pit. Best with pits, warts,
+  bands and legs spread. Guess: a second, closer stack of that pit would make the foreground sharp.
 - **The coast.** A dive into the edge, which is a row of the same beetle, for ever. Legs that reach out
   give a row that holds hands. Need: nothing cut by the frame.
 - **Unstirred.** A page: a finger winds the beetle up like syrup and turns it back whole. Best with
@@ -17,29 +17,29 @@ These need only the finished picture: the whole animal, on true black.
 - **Any crumb of it.** A page: a plate of dust, and every splinter of it holds the whole beetle.
 - **Only there while it moves.** A page of sparks. The beetle is there only while it walks.
   Need: legs out, a clean outline.
-- **The claw.** The lines of force that end on its feet, each in the colour of what it touches.
-- **Between its two hands.** It moves from itself to its own mirror image. Need: seen straight from
-  above.
+- **Where the claws touch.** The lines of force that end on its feet, each in the colour of what it
+  touches.
+- **It never lived.** It moves from itself to its own mirror image. Need: seen straight from above.
+- **A road of its own.** It rolls, without legs, over hills made for its shape alone. Need: a clean
+  outline of the body.
 
 ## One more, chosen by what it has
 
-- **Pits or bright points: the cenotaph.** Its back is the roof of a hall and each pit is a window.
+- **Pits or bright points: the hall inside.** Its back is the roof of a hall and each pit is a window.
   Need: the back sharp to the rim, and the depth map.
-- **Pits and strong colour: the light that falls through it.** Need: the finished picture.
+- **Pits and strong colour: its light on the table.** Need: the finished picture. The depth map helps.
   Guess: true fine relief, from two or three lamp directions.
-- **Scattered glints: nine hundred brushes.** A page: one stroke, and every glint draws it.
+- **Scattered glints: one stroke.** A page: one stroke, and every glint draws it.
   Need: the planes of one place kept, not only the merged picture.
 - **Pale eyes: it has eyes again.** A dark spot in the dead eye follows the finger. Need: the eyes sharp
   to the rim. Guess: a closer stack of the head.
-- **A smooth, dark, polished shell: what touched it.** The beetle goes, its scratches stay.
-  Need: full size. Guess: a second lamp side would show the scratches that one lamp hides.
 
 ## What the capture must record, and why
 
 Needs. A study here failed, or was weaker, without it.
 
 1. **The whole animal in the frame, with room round it.** The black jewel beetle is cut by its frame. It
-   grows a false row in the coast, half its head steps like a leg, and the claw refuses it.
+   grows a false row in the coast, half its head steps like a leg, and the lines at the claws refuse it.
 2. **True black ground.** The outline is found from it. On grey, most of these programs stop.
 3. **Legs and feelers spread, clear of the body and of each other.** They are the trees, the hands and
    the walk. No program here can open a leg that was folded.
