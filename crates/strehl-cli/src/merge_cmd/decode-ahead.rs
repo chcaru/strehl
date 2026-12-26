@@ -71,6 +71,14 @@ pub(super) fn decoders(gpu_prep: bool) -> usize {
     (cores / 2).clamp(DECODERS, 16)
 }
 
+/// How many frames a fold that prepares `lookahead` at once holds decoded or
+/// being decoded: two beyond the decoders' own, what the fold takes next and
+/// one more. (It was never under eight, which held two more groups and one
+/// more companion than four decoders fill: 1.5 GB at 61 MP.)
+pub(super) fn window(lookahead: usize, decoders: usize) -> usize {
+    (2 * lookahead).max(decoders + 2)
+}
+
 /// `STREHL_DECODE_PIN=off` leaves decoder threads where the scheduler puts
 /// them (see [`pin_decoder`]). Scheduling only: it cannot change output.
 pub const DECODE_PIN_ENV: &str = "STREHL_DECODE_PIN";
@@ -312,6 +320,12 @@ impl<'s, S: PyramidFrameSource> DecodeAhead<'s, S> {
             };
             self.inner.prefetch(index);
         }
+    }
+
+    /// The sample buffers kept for decodes to come, for a caller that knows
+    /// there will be none.
+    pub(super) fn take_spare(&self) -> Vec<Vec<u16>> {
+        std::mem::take(&mut self.lock().spare)
     }
 
     /// Stop the decoder threads; frames not yet taken are dropped.
@@ -647,6 +661,14 @@ mod tests {
             ahead.stop();
         });
         assert_eq!(src.decoded.load(SeqCst), plan.len() + 1);
+    }
+
+    #[test]
+    fn the_window_is_two_beyond_the_decoders_and_never_under_what_is_prepared() {
+        assert_eq!(
+            [(1, 4), (2, 4), (1, 16), (4, 1)].map(|(l, d)| window(l, d)),
+            [6, 6, 18, 8]
+        );
     }
 
     #[test]

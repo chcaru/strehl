@@ -185,8 +185,9 @@ pub(super) struct Probe {
     domain: PyramidDomain,
     planes: Vec<Vec<f32>>,
     luma: Vec<f32>,
-    ws: Workspace,
-    pyr: Pyramid,
+    /// The pyramid's workspace and the pyramid, made with `planes` and `luma`
+    /// at the first measurement ([`Self::make_room`]).
+    work: Option<(Workspace, Pyramid)>,
     sizes: Vec<LevelSize>,
     beta: Vec<f32>,
     /// The previous probe frame, kept so its sample allocation is reused.
@@ -239,17 +240,34 @@ impl Probe {
     pub(super) fn new(domain: PyramidDomain, bands: usize) -> Self {
         let geom = domain.analysis();
         let sizes = level_sizes(geom.width, geom.height, bands);
-        let px = geom.pixels();
         Self {
             domain,
-            planes: (0..2).map(|_| vec![0.0f32; px]).collect(),
-            luma: vec![0.0f32; px],
-            ws: Workspace::new(&sizes),
-            pyr: Pyramid::zeros(&sizes),
+            planes: Vec::new(),
+            luma: Vec::new(),
+            work: None,
             beta: Vec::new(),
             sizes,
             recycled: None,
         }
+    }
+
+    /// The buffers a measurement on the processor needs, made at the first
+    /// one: 6.3 floats a site (0.38 GB at 61 MP). A device that prepares the
+    /// frames measures the floor itself ([`Self::external_request`]) and
+    /// never asks for them, nor does a worker whose frames are prepared in
+    /// slots of their own; both used to reserve them for the whole fold.
+    fn make_room(&mut self) {
+        if self.work.is_none() {
+            let px = self.sizes[0].pixels();
+            self.planes = (0..2).map(|_| vec![0.0f32; px]).collect();
+            self.luma = vec![0.0f32; px];
+            self.work = Some((Workspace::new(&self.sizes), Pyramid::zeros(&self.sizes)));
+        }
+    }
+
+    /// The pyramid of the last measurement on the processor.
+    fn pyramid(&self) -> &Pyramid {
+        &self.work.as_ref().expect("a measurement made room").1
     }
 
     /// Discard the last measurement.
@@ -442,6 +460,7 @@ impl Probe {
             direct_mode != align_cmd::DirectPlaneMode::Off && align_cmd::fullres_gather_enabled();
         #[cfg(not(feature = "native-direct-planes"))]
         let direct_consumed = false;
+        self.make_room();
         let mut probe = clone_frame_reusing(template, self.recycled.take());
         let black = f64::from(template.levels.black);
         fill_probe_noise(
@@ -582,7 +601,8 @@ impl Probe {
         // its pre-warp variance is `sigma^2 / 2` exactly. Taken analytically and
         // not measured, because a measured denominator would carry the same
         // black-border contamination the numerator is cropped to avoid.
-        self.pyr.build(&self.luma, &mut self.ws);
+        let (ws, pyr) = self.work.as_mut().expect("made above");
+        pyr.build(&self.luma, ws);
         self.beta_from_pyramid(index, t);
         Ok(())
     }
@@ -670,7 +690,7 @@ impl Probe {
         let sums: Vec<Option<f64>> = (0..self.certified())
             .map(|k| {
                 let sz = self.sizes[k];
-                interior(sz).map(|r| square_sum(self.pyr.level(k), sz.width, r))
+                interior(sz).map(|r| square_sum(self.pyramid().level(k), sz.width, r))
             })
             .collect();
         self.beta_from_sums(&sums);
@@ -761,7 +781,7 @@ impl Probe {
     pub(super) fn null_frame(&self) -> Option<NullInputs<&[f32]>> {
         let beta = self.null_beta()?;
         Some((
-            (0..beta.len()).map(|k| self.pyr.level(k)).collect(),
+            (0..beta.len()).map(|k| self.pyramid().level(k)).collect(),
             beta,
             (PROBE_SIGMA * PROBE_SIGMA * 0.5) as f32,
         ))
