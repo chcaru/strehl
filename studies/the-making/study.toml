@@ -25,11 +25,13 @@ dark_ground = true
 subject = "Cyphogastra"
 result = "carried"
 memory = 0.9
-text = "601523fa4274ee72"
+run = "f2c0f40697d47054"
+text = "20625b36f9b89cd853c9d1757953b643"
 
 [[ran]]
 subject = "green scarab"
 result = "tried"
 why = "only three versions of it were kept, and the last step changed nothing that can be seen"
 memory = 0.7
-text = "601523fa4274ee72"
+run = "fbefba485d5ac2e3"
+text = "20625b36f9b89cd853c9d1757953b643"

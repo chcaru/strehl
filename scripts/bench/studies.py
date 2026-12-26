@@ -11,10 +11,13 @@ A study is a folder: `study.toml` (the card), `make.py` (the program), `README.m
 `studies/`; one from anywhere else is named by its folder. `studies/README.md` holds the form; `check()` holds a study to it.
 """
 import ast
+import difflib
+import functools
 import json
 import os
 import pathlib
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -23,13 +26,14 @@ import threading
 import time
 import tomllib
 
-from . import loosen as _loose
+from . import loosen as _loose, render
 from .help import call
 from .shelf import Refused, shelf as _search
 
 SH = sys.modules[__package__ + '.shelf']                    # the module: the package gives its name to the call
 CARD, PROGRAM, PAGE, PREVIEW = 'study.toml', 'make.py', 'README.md', 'preview.jpg'
-OWN = 'own.txt'                                             # which text of which study is the house's own
+OWN = 'own.txt'                                             # which text of which study, and of which shared file, is the house's own
+SHARED = re.compile(r'[a-z][a-z-]*\.(py|toml)')              # a file of studies/ itself, which every study may load
 LACKS, LATER = 3, 4                                         # what a program ends with when the photograph lacks something, or the PC memory
 ONE, ALL, SIDE = 200_000, 3_000_000, 1600                   # bytes of a preview, of all previews, and its longer side
 SOURCE = ('.py', '.html', '.js', '.css', '.wgsl', '.toml', '.md')
@@ -88,27 +92,21 @@ class Study:
         """The library that makes it faster where it is there: never needed."""
         return str(self.card.get('cost', {}).get('faster', ''))
 
-    def parts(self):
-        """The files that run, or that a program of it reads. Compiled ones are left out, and never read either."""
-        return sorted(f for f in self.folder.rglob('*') if f.is_file() and '__pycache__' not in f.relative_to(self.folder).parts
-                      and f.relative_to(self.folder).as_posix() not in (CARD, PAGE, PREVIEW))
-
-    @property
-    def text(self):
-        """All that runs, or that a program of it reads: every file but the card, the page and the preview, one after the other."""
-        return ''.join(f'--- {f.relative_to(self.folder).as_posix()}\n{f.read_bytes().decode("utf-8", "backslashreplace")}'
-                       for f in self.parts()).replace('\r\n', '\n')
+    @functools.cached_property
+    def files(self):
+        """{name: bytes}, read once: all that its program can reach when it runs. These are copied for a run, and nothing beside them."""
+        return SH.of_study(self.folder, self.card)
 
     @property
     def mark(self):
-        """The fingerprint of its text. One changed letter, and it is another study."""
-        return SH._print_of(self.text)
+        """The fingerprint of those files. One changed letter, and it is another study."""
+        return SH.mark_of(self.files)
 
     @property
     def ours(self):
-        """Is this very text the house's own, or has the person said that its author is trusted?"""
-        here = self.folder.is_relative_to(SH.ROOT.resolve())            # a copy that lies elsewhere has other neighbours
-        return here and (self.name, self.mark) in own() or (self.author, self.mark) in trusted()
+        """Is this very text the house's own, or has the person said that its author is trusted? The house's own stands at
+        studies/<name> and nowhere else, not even in another folder of the repository."""
+        return self.folder.parent == _root().resolve() and (self.name, self.mark) in own() or (self.author, self.mark) in trusted()
 
     @property
     def preview(self):
@@ -133,7 +131,8 @@ class Study:
         say('ground', 'the animal alone on a dark ground' if c.get('needs', {}).get('dark_ground') else '')
         say('turn', 'turn=1 stands a merge upright whose camera lay on its side, and is taken when nothing is said; turn=0 for a level camera'
             if {'master', 'planes', 'depth'} & {*self.needs} else '')
-        say('ran on', '; '.join(f"{r.get('subject')} ({r.get('result', 'tried')}{': ' + claim(r['why']) if r.get('why') else ''})"
+        say('ran on', '; '.join(f"{r.get('subject')} ({r.get('result', 'tried')}{': ' + claim(r['why']) if r.get('why') else ''}"
+                                f"{'' if r in self.entry.stands else '; it does not count: ' + _stale(self, r)})"
                                 for r in self.entry.rows) or 'nobody has said')
         say('so', self.state)
         say('unsure', claim(c.get('unsure', '')))
@@ -144,9 +143,21 @@ class Study:
         more = ''.join(f', {_named(w)}=...' for w in self.needs if w not in ('master', 'depth'))      # a photograph has the others itself
         say('on yours', f"studies({_called(self)!r}, {', '.join(_named(w) + '=...' for w in self.needs)})"
             + (f", or studies({_called(self)!r}, on=S{more})" if {'master', 'planes'} & {*self.needs} else ''))
+        say('it runs', ', '.join(_programs(self)) if len(_programs(self)) > 1 else '')
         if not self.ours:
             say('it waits', _untrusted(self))
         return '\n'.join(rows)
+
+
+def _stale(s, r):
+    """Why a row of a card does not count."""
+    return ('it names no run' if not SH.RUN.fullmatch(str(r.get('run', ''))) else 'an older text of the study was run'
+            if r.get('text') != s.mark else 'another row comes from the same run')
+
+
+def _programs(s):
+    """The names of all its files that a run can reach, as they may be shown: a stranger's name is no sentence."""
+    return [n if re.fullmatch(r'[\w./-]{1,60}', n) else ascii(n) for n in s.files if n != CARD]
 
 
 def _near(file):
@@ -202,6 +213,21 @@ def own():
     return _rows(_root() / OWN)
 
 
+def shared():
+    """{name: bytes} of the files of `studies/` itself that every study may load, each as this house signed it. A changed one stops
+    the call; one that no row names is never loaded, and `check` names it."""
+    out, signed = {}, {name: mark for name, mark in own() if SHARED.fullmatch(name)}
+    for name, mark in signed.items():
+        file = _root() / name
+        out[name] = SH._text(file).encode('utf-8') if file.is_file() else b''
+        if SH.mark_of({name: out[name]}) != mark:
+            raise Refused(f'studies/{name} is not the text that this house signed in studies/{OWN}, and every study would run it. '
+                          f'Who changed it for this house: python scripts/studies.py --own {name}')
+    if not {'kit.py', 'words.toml'} <= set(out):
+        raise Refused(f'studies/{OWN} has no row for kit.py and words.toml, which every study loads')
+    return out
+
+
 def _trust_file():
     home = os.environ.get('BENCH_STORE')
     return pathlib.Path(home) / 'trusted-studies.txt' if home and pathlib.Path(home).is_dir() else None
@@ -215,7 +241,9 @@ def trusted():
 def _untrusted(s):
     whose = ('its card says that this house wrote it, and no row of studies/own.txt says so of this text' if s.author in SH.HOUSE
              else f'it is by {s.author}, and a stranger\'s program can do to this PC whatever you can')
-    return (f'{whose}. Read {_near(s.folder / PROGRAM)}, then ask your person: "Trust the author?" With a yes in their own words: '
+    if s.author in SH.HOUSE and s.folder.parent != _root().resolve():
+        whose = 'its card says that this house wrote it, and that is believed of the folders studies/<name> alone'
+    return (f'{whose}. Read all that would run, in {_near(s.folder)}: {", ".join(_programs(s))}. Then ask your person: "Trust the author?" With a yes in their own words: '
             f'python scripts/studies.py --trust {_called(s)} "what they said"')
 
 
@@ -240,16 +268,22 @@ def trust(what, said):
 def sign_own(what):
     """Writes one row into `studies/own.txt`: this text is by an agent of this house. Whoever made the study writes the row; a merge
     never does, and `--check` says when it is missing."""
+    if SHARED.fullmatch(str(what)) and (_root() / str(what)).is_file():
+        return _sign(what, SH.mark_of({what: SH._text(_root() / what).encode('utf-8')}), SH.HOUSE[0])
     s = find(what)
     if s.author not in SH.HOUSE:
         raise Refused(f"{s.name} is by {s.author}, and this house did not write it. Its person's word lets it run: --trust")
-    if not s.folder.is_relative_to(SH.ROOT.resolve()):
-        raise Refused(f'{s.name} does not lie in this repository')
-    file, row = _root() / OWN, f'{s.name} | {s.mark} | {s.author}'
-    rows = [r for r in (SH._text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != s.name]
-    head = [r for r in rows if r[:1] == '#'] or [
-        "# Studies that this house's own agents wrote: name | mark of the text | who. Who made the study makes its row:",
-        '# python scripts/studies.py --own NAME. One changed letter in its program, and the row is made again.']
+    if s.folder.parent != _root().resolve():
+        raise Refused(f'{s.name} does not stand in studies/, and nothing else is signed')
+    return _sign(s.name, s.mark, s.author)
+
+
+def _sign(name, mark, who):
+    file, row = _root() / OWN, f'{name} | {mark} | {who}'
+    rows = [r for r in (SH._text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
+    head = ["# What this house's own agents wrote: name | mark of the text | who. A name with an ending is a file that every study",
+            '# may load; the others are studies. Who wrote it makes its row: python scripts/studies.py --own NAME. One changed',
+            '# letter, and the row is made again.']
     SH._save(file, '\n'.join(head + sorted([r for r in rows if r and r[0] != '#'] + [row])) + '\n')
     return row
 
@@ -279,7 +313,8 @@ def find(what):
     for d in (here, inside):
         if (d / CARD).is_file():
             return Study(d)
-    raise Refused(f"no study is called {str(what)!r}. studies('in your own words') searches, studies() lists them")
+    near = difflib.get_close_matches(str(what), [d.name for d in _root().iterdir() if (d / CARD).is_file()], 1)
+    raise Refused(f"no study is called {str(what)!r}.{f' {near[0]} is.' if near else ''} studies('in your own words') searches, studies() lists them")
 
 
 def files_of(S):
@@ -305,6 +340,7 @@ def missing(s, given):
 
 
 def _place(s, out):
+    """The new folder for what is made: never among the owner's captures or pictures, nor among the studies."""
     if out is None:
         home = os.environ.get('BENCH_STORE')
         if not home or not pathlib.Path(home).is_dir():
@@ -313,7 +349,10 @@ def _place(s, out):
         while (top / f'{s.name}-{n}').exists():
             n += 1
         out = top / f'{s.name}-{n}'
-    out = pathlib.Path(out).resolve()
+    try:
+        out = render.refuse_place(out)
+    except render.Refused as why:
+        raise Refused(str(why)) from None
     if out.is_file() or out.is_dir() and any(out.iterdir()):
         raise Refused(f'{out} holds something already: name a new folder. Nothing is written over')
     if out.is_relative_to(s.folder) or out.is_relative_to(_root().resolve()):
@@ -343,7 +382,7 @@ def _watch(p, over, most):
         return
 
 
-# The house's own kit is there before the program is: `import kit` finds that one, whatever lies beside a study from elsewhere.
+# The house's own kit is there before the program is: `import kit` finds that one, whatever a study has beside it.
 START = ('import sys, runpy, importlib, os; root, names, file = sys.argv[1:4]; sys.path.insert(0, root); '
          '[importlib.import_module(n) for n in names.split(",")]; sys.path[:2] = [os.path.dirname(file)]; sys.argv = sys.argv[3:]; '
          'runpy.run_path(file, run_name="__main__")')
@@ -352,10 +391,10 @@ START = ('import sys, runpy, importlib, os; root, names, file = sys.argv[1:4]; s
 def run(s, given, out=None):
     """The program of a study on the files given: a `Made`."""
     import psutil
-    s = find(s)
+    s = Study(find(s).folder)                              # as it lies there now; what is read here is what is asked about, and what runs
     if not s.ours:
         raise Refused(f'{s.name} does not run: {_untrusted(s)}')
-    given = {_named(k): v for k, v in given.items() if v is not None}
+    ours, given = shared(), {_named(k): v for k, v in given.items() if v is not None}
     lack = missing(s, given)
     if lack:
         return Made(s.name, lack)
@@ -364,7 +403,7 @@ def run(s, given, out=None):
     if free < need + LEAST:
         return Made(s.name, f'it takes {need:g} GB of memory, {free:.1f} GB are free on this PC, and {LEAST:g} stay free '
                             'for the rest. Try it again later', later=True)
-    out, home = _place(s, out), s.folder
+    out = _place(s, out)
     line, takes = [], {*map(_named, s.needs + s.helps)}
     for k, v in given.items():
         if not re.fullmatch(r'[A-Za-z]\w*', k):
@@ -374,25 +413,22 @@ def run(s, given, out=None):
         name = '--' + k.replace('_', '-')
         line += [name, *some] if len(some) > 1 else [f'{name}={some[0]}']
     out.mkdir(parents=True, exist_ok=True)
-    apart = None if home.is_relative_to(SH.ROOT.resolve()) else out / '.program'
-    if apart:                                               # from elsewhere only what the mark covers runs, with no neighbour of its folder
-        home = apart / s.name
-        for f in [*s.parts(), *(s.folder / n for n in (CARD, PAGE) if (s.folder / n).is_file())]:
-            to = home / f.relative_to(s.folder)
-            to.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(f, to)
+    apart = out / '.program'                                # a clean copy of what the marks cover: no neighbour of any folder is in reach
+    top = apart / 'studies'
+    for name, body in [*ours.items(), *((f'{s.name}/{n}', b) for n, b in s.files.items())]:
+        (top / name).parent.mkdir(parents=True, exist_ok=True)
+        (top / name).write_bytes(body)
     env = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONPYCACHEPREFIX': str(out / '.none'),       # compiled files lying about are not read
-           'PYTHONPATH': os.pathsep.join([str(_root()), *filter(None, [os.environ.get('PYTHONPATH')])])}
+           'STREHL_SCRIPTS': str(pathlib.Path(__file__).resolve().parents[1])}                         # where the kit finds the bench
     for k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'):
         env.setdefault(k, '4')                             # each thread of these keeps memory, even one that waits
     over, most = [], [0.]
-    shared = ','.join(sorted(f.stem for f in _root().glob('*.py')))
-    p = subprocess.Popen([sys.executable, '-B', '-c', START, str(_root()), shared, str(home / PROGRAM), *line, f'--out={out}'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=out,
-                         stdin=subprocess.DEVNULL)
+    kits = ','.join(sorted(n[:-3] for n in ours if n.endswith('.py')))
+    p = subprocess.Popen([sys.executable, '-B', '-c', START, str(top), kits, str(top / s.name / PROGRAM), *line, f'--out={out}'],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, cwd=out, stdin=subprocess.DEVNULL)
     threading.Thread(target=_watch, args=(p, over, most), daemon=True).start()
     said = p.communicate()[0].decode('utf-8', 'replace').replace('\r\n', '\n')
-    if apart:
-        shutil.rmtree(apart, ignore_errors=True)
+    shutil.rmtree(apart, ignore_errors=True)
     lack, later = ([row[len(w):] for row in said.splitlines() if row.startswith(w)] for w in ('LACKS: ', 'LATER: '))
     if p.returncode and not any(out.iterdir()):
         out.rmdir()
@@ -407,11 +443,11 @@ def run(s, given, out=None):
 
 
 def _note(s, out, most):
-    """What the runner knows and the program may not: how much memory was held, and which text of it ran."""
+    """What the runner knows and the program may not: how much memory was held, which text of it ran, and the number of this run."""
     file = out / 'made.json'
     told = json.loads(file.read_text('utf-8')) if file.is_file() else {'files': sorted(f.name for f in out.iterdir())}
     told['numbers'] = told.get('numbers', {}) | {'memory_gb': round(max(most, told.get('numbers', {}).get('memory_gb') or 0), 2)}
-    file.write_text(json.dumps(told | {'study': s.name, 'text': s.mark}, indent=1), 'utf-8')
+    file.write_text(json.dumps(told | {'study': s.name, 'text': s.mark, 'run': secrets.token_hex(8)}, indent=1), 'utf-8')
 
 
 def ran(what, folder, subject, result='carried', why=''):
@@ -424,8 +460,14 @@ def ran(what, folder, subject, result='carried', why=''):
     told = json.loads(file.read_text('utf-8'))
     if told.get('study') != s.name or told.get('text') != s.mark:
         raise Refused(f'what lies in {folder} was made by another study, or by another text of {s.name}: open it once more')
-    row = {'subject': subject, 'result': result, 'why': why, 'memory': told['numbers']['memory_gb'], 'text': s.mark}
-    rows = [r for r in s.card.get('ran', []) if r.get('subject') != subject] + [{k: v for k, v in row.items() if v != ''}]
+    if not SH.RUN.fullmatch(str(told.get('run', ''))):
+        raise Refused(f'made.json in {folder} has no number of its run: open the study once more')
+    same = lambda r: str(r.get('subject', '')).casefold() == subject.casefold()
+    twice = [r['subject'] for r in s.card.get('ran', []) if r.get('run') == told['run'] and not same(r)]
+    if twice:
+        raise Refused(f'this run is the row of {twice[0]} already: one run gives one row. Open the study on {subject}, and write that down')
+    row = {'subject': subject, 'result': result, 'why': why, 'memory': told['numbers']['memory_gb'], 'run': told['run'], 'text': s.mark}
+    rows = [r for r in s.card.get('ran', []) if not same(r)] + [{k: v for k, v in row.items() if v != ''}]
     card = s.card | {'ran': rows, 'cost': s.card.get('cost', {}) | {'memory': f"{max(r.get('memory', 0) for r in rows):g} GB"}}
     wrong = SH.faults(card)
     if wrong:
@@ -498,7 +540,7 @@ def _list():
 def check(folders=None):
     """What is wrong with the studies, a line each; an empty list when all is well. `folders` names some that stand elsewhere."""
     known, wrong, size, here = words(), [], 0, folders is None
-    some = ([d for d in sorted(_root().iterdir()) if d.is_dir() and d.name[0] not in '._'] if here
+    some = ([d for d in sorted(_root().iterdir()) if d.is_dir() and d.name != '__pycache__'] if here
             else [pathlib.Path(f).resolve() for f in folders])
     for d in some:
         wrong += [f'{d.name}: {w}' for w in _wrong(d, known, here)]
@@ -512,12 +554,15 @@ def check(folders=None):
         wrong += [] if _table(page) == page else [f'the table of studies/{PAGE} is not what the cards say: python scripts/studies.py --write']
     except (Refused, OSError) as why:
         wrong.append(str(why))
-    standing = {d.name for d in some} | {f.parent.name for f in (SH.ROOT / 'experiments').glob(f'agent-toolbox-*/*/{CARD}')}
-    wrong += [f'studies/{OWN} names {name}, and there is no such study' for name, _ in own() if name not in standing]
+    standing, signed = {f.name for f in _root().iterdir()}, {name: mark for name, mark in own()}
+    wrong += [f'studies/{OWN} names {name}, and there is no such study or file' for name in signed if name not in standing]
     for f in sorted(p for p in _root().iterdir() if p.is_file()):
         if f.suffix not in ('.py', '.toml', '.md', '.txt'):
             wrong.append(f'studies/{f.name} does not belong there')
         else:
+            if f.suffix in ('.py', '.toml') and signed.get(f.name) != SH.mark_of({f.name: SH._text(f).encode('utf-8')}):
+                wrong.append(f'studies/{f.name} is not signed as it stands in studies/{OWN}, so no study loads it: read it, and then '
+                             f'python scripts/studies.py --own {f.name}')
             wrong += [f'studies/{f.name} holds something private: a {what}, {found!r}'
                       for what, found in _loose.private(SH._text(f), places=False)]
     return wrong
@@ -530,7 +575,7 @@ def _table(page):
     """The page of the studies with its table worked out from the cards: those first that were made of the most animals."""
     rows = ['', '| Study | What it answers | It takes | Made of |', '| --- | --- | --- | --- |']
     for s in sorted(every(), key=lambda s: (-s.entry.carries, s.name)):
-        kept = [str(r.get('subject')) for r in s.entry.rows if r.get('result') in ('carried', 'changed')]
+        kept = [str(r.get('subject')) for r in s.entry.stands if r.get('result') in ('carried', 'changed')]
         state = s.state if s.state.startswith('carries') else 'tied to its animal'
         cells = SH.claim(s.card['answers'], s.author), ', '.join(s.needs), f"{state}{': ' * bool(kept)}{', '.join(kept)}"
         rows.append(f'| [{s.name}]({s.name}/{PAGE}) | ' + ' | '.join(c.replace('|', '/') for c in cells) + ' |')
@@ -575,7 +620,9 @@ def _wrong(d, known, here):
                f'python scripts/studies.py --ran {d.name if here else d} FOLDER "the subject"')
     elif s.memory > MOST:
         yield f'it takes {s.memory:g} GB, and {MOST:g} are the most: read in strips, or at a smaller size'
-    kept = [r.get('subject') for r in s.entry.rows if r.get('result') in ('carried', 'changed')]
+    yield from (f"the row of {r.get('subject')} does not count: {_stale(s, r)}. A row comes out of a run: --ran" for r in s.entry.rows
+                if r not in s.entry.stands)
+    kept = [r.get('subject') for r in s.entry.stands if r.get('result') in ('carried', 'changed')]
     if origin.get('first') not in kept:
         yield 'no row [[ran]] says that it was carried on its first animal'
     yield from (f"the row of {r.get('subject')} ends as {r.get('result', 'tried')!r} and says no why" for r in s.entry.rows

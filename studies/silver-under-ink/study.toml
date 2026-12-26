@@ -25,16 +25,19 @@ dark_ground = true
 subject = "dragonfly"
 result = "carried"
 memory = 1.11
-text = "445d9822e05c95ce"
+run = "3d2a297a72bd1d72"
+text = "5706660c8fa545d3e6fc210984e47cfd"
 
 [[ran]]
 subject = "green scarab"
 result = "carried"
 memory = 1.36
-text = "445d9822e05c95ce"
+run = "9eb525aba79a4c31"
+text = "5706660c8fa545d3e6fc210984e47cfd"
 
 [[ran]]
 subject = "black jewel beetle"
 result = "carried"
 memory = 1.23
-text = "445d9822e05c95ce"
+run = "8443eb70127af781"
+text = "5706660c8fa545d3e6fc210984e47cfd"

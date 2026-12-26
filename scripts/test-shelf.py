@@ -86,9 +86,8 @@ class Shelf(unittest.TestCase):
         """The repository's shelf, copied and its five tools signed, so that they run here and a check can spoil them."""
         S.ROOT = self.temp / name
         shutil.copytree(REPO / 'shelf', S.ROOT / 'shelf')
-        for card in (REPO / 'studies').glob('*/study.toml'):            # the index names the studies too: their cards, no more
-            (S.ROOT / 'studies' / card.parent.name).mkdir(parents=True)
-            shutil.copy(card, S.ROOT / 'studies' / card.parent.name)
+        for card in (REPO / 'studies').glob('*/study.toml'):            # the index names the studies too, and counts the rows of their present text
+            shutil.copytree(card.parent, S.ROOT / 'studies' / card.parent.name, ignore=shutil.ignore_patterns('__pycache__', 'preview.jpg'))
         for tool in LOOSE:
             S.sign(tool, 'a test')
         return S.ROOT / 'shelf'

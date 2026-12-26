@@ -33,10 +33,15 @@ and 8 GB more, and ends the program should it pass 6 GB: "was not made" and the 
 later it may work. A master is read in strips. A JPEG, a PNG or a packed TIFF has to be unpacked whole.
 
 **Trust.** A study is a program, and a stranger's program can do whatever you can. What this house wrote
-runs, as long as its text is the one in `own.txt`. Any other waits: read its `make.py`, ask your person
-"Trust the author?", and write down their answer in their own words: `python scripts/studies.py --trust
-FOLDER "what they said"`. It holds for that text on that PC. A study from elsewhere runs as a copy of
-its own files alone, with this house's `kit.py`.
+runs, as long as it stands at `studies/<name>` and its text is the one in `own.txt`. Any other waits,
+wherever it lies: read every file that the refusal names, ask your person "Trust the author?", and write
+down their answer in their own words: `python scripts/studies.py --trust FOLDER "what they said"`. It
+holds for that text on that PC.
+
+Every study runs as a clean copy: its own files that the fingerprint covers, and the shared files that
+`own.txt` signs, such as `kit.py`. A program cannot reach its page, its preview, a compiled file or a
+neighbour of its folder by looking beside itself. That is no cage: a program that you let run can open
+any file by its path.
 
 **Which way up.** A finished picture is taken as it lies. A file of the merge (a master, its depth map,
 a kept window) lies as the sensor did: the study turns it once to the left, for a camera that lay on its
@@ -51,6 +56,10 @@ one give `--outline`: a picture of the same size that is white where the animal 
 *Carries over* counts the kinds of animal that a study was made of, each by itself, where somebody
 looked at the result and would keep it. *Tied to its animal* says that nobody has seen it work on a
 second one.
+
+Each row comes from one run, by the number that the run was given, and counts for the present text of
+the study alone. Somebody who wants to can forge a number, and a changed `kit.py` takes no row away: the
+count is a record kept with care, and no proof.
 
 <!-- the table: python scripts/studies.py --write -->
 | Study | What it answers | It takes | Made of |
@@ -79,6 +88,9 @@ second one.
 
 <!-- the end of the table -->
 
+**Whose pictures these are.** The previews are the owner's photographs of his own animals. They are not
+under the MIT or the Apache licence of the code: all rights in them stay with him.
+
 ## The form
 
 A folder with four files, and no more than its program needs beside them:
@@ -102,9 +114,11 @@ something nobody captured says that on the picture.
 ## Add one
 
 1. Write the four files. Begin with a study that takes the same files, and `import kit`.
-2. `python scripts/studies.py --own NAME` signs its text, if this house wrote it.
+2. `python scripts/studies.py --own NAME` signs its text, if this house wrote it. A shared file, as
+   `kit.py`, is signed in the same way: no study runs while one of them is changed and not signed.
 3. Open it on its first animal and look at what came out. Then `python scripts/studies.py --ran NAME
-   FOLDER "green scarab"` writes the row and the memory onto the card.
+   FOLDER "green scarab"` writes the row and the memory onto the card. One run gives one row, and a
+   changed program needs new runs.
 4. Open it on a second animal. If you would keep the picture, write that row as well; if not: `python
    scripts/studies.py --ran NAME FOLDER "dragonfly" tried "its wings are clear, so ..."`.
 5. `python scripts/studies.py --write`, `python scripts/shelf.py --write`, and `--check` for both.

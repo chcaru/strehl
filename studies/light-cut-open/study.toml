@@ -1,5 +1,5 @@
 answers = "The light itself, cut open from the side: every glint is a beam that narrows, crosses and spreads again."
-also = ["beam", "cross section", "side view", "through focus", "light path", "slice"]
+also = ["beam", "cross section", "from the side", "through focus", "light path", "side view"]
 kind = "study"
 station = "stack"
 unsure = "The depth is drawn to fit the page: no micrometres are known. The light below the crossing is what the lens would see there: the skin lets none through."
@@ -24,18 +24,21 @@ planes = 40
 [[ran]]
 subject = "green scarab"
 result = "carried"
-memory = 1.56
-text = "bffa7a341ec5bb16"
+memory = 1.57
+run = "295d8e8bfcd46621"
+text = "0918bc69ff78f132eabf98d11b4260bb"
 
 [[ran]]
 subject = "black jewel beetle"
 result = "carried"
 memory = 1.41
-text = "bffa7a341ec5bb16"
+run = "418adeb8e573ac48"
+text = "0918bc69ff78f132eabf98d11b4260bb"
 
 [[ran]]
 subject = "dragonfly"
 result = "tried"
 why = "the sensor was full at its brightest vein, and the heart of that beam has a false violet"
 memory = 1.62
-text = "bffa7a341ec5bb16"
+run = "41762c00c41330b9"
+text = "0918bc69ff78f132eabf98d11b4260bb"

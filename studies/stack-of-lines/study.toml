@@ -14,7 +14,7 @@ author = "own agent"
 first = "Cyphogastra"
 
 [cost]
-memory = "1.12 GB"
+memory = "1.11 GB"
 
 [needs]
 files = ["master", "depth"]
@@ -25,16 +25,19 @@ dark_ground = true
 subject = "Cyphogastra"
 result = "carried"
 memory = 1.05
-text = "ec064eb5601489f0"
+run = "e3f2a838f778f1a1"
+text = "2fca80aadd0f91e7c23be01dad6da0cf"
 
 [[ran]]
 subject = "black jewel beetle"
 result = "carried"
-memory = 1.12
-text = "ec064eb5601489f0"
+memory = 1.11
+run = "669c745217961f5d"
+text = "2fca80aadd0f91e7c23be01dad6da0cf"
 
 [[ran]]
 subject = "green scarab"
 result = "carried"
 memory = 1.1
-text = "ec064eb5601489f0"
+run = "2388aea137173d14"
+text = "2fca80aadd0f91e7c23be01dad6da0cf"

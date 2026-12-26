@@ -25,17 +25,20 @@ dark_ground = true
 subject = "green scarab"
 result = "carried"
 memory = 1.69
-text = "949c384ec5d346e0"
+run = "3aeaf8e68bc7eed9"
+text = "ce758eb2c1a7bf762a965d4cb8a2962a"
 
 [[ran]]
 subject = "Cyphogastra"
 result = "carried"
 memory = 1.32
-text = "949c384ec5d346e0"
+run = "c06b3b6fc4b40a43"
+text = "ce758eb2c1a7bf762a965d4cb8a2962a"
 
 [[ran]]
 subject = "black jewel beetle"
 result = "tried"
 why = "the frame cuts its legs, so a rule finds little to take apart"
 memory = 1.5
-text = "949c384ec5d346e0"
+run = "2ff0060bd8e6cc41"
+text = "ce758eb2c1a7bf762a965d4cb8a2962a"

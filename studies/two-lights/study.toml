@@ -1,5 +1,5 @@
 answers = "Turn the polariser after the capture: from mirror light alone, through the photograph, to matte light alone."
-also = ["polariser", "crossed", "glare", "shine", "matte", "dial"]
+also = ["polariser", "plain and crossed", "compare", "glare", "shine", "matte", "dial"]
 kind = "study"
 station = "picture"
 unsure = "Mirror light is what the crossed capture lacks: under a fibre it has a dark hole, for the shell there was never seen."
@@ -26,4 +26,5 @@ passes = ["plain", "crossed"]
 subject = "Cyphogastra"
 result = "carried"
 memory = 0.92
-text = "594fd9673d2ce69a"
+run = "b231ae86cb7e7711"
+text = "80f4e12be21d8dc19206765f73e98229"

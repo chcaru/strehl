@@ -1,5 +1,5 @@
 answers = "A still that shivers: merges that are all as likely as the photograph, one after the other, and its error bars."
-also = ["noise", "error bars", "uncertainty", "how sure", "grain", "likely"]
+also = ["noise", "error bars", "uncertainty", "sure detail", "how sure", "grain", "likely"]
 kind = "study"
 station = "stack"
 unsure = "It knows the noise of the sensor alone, no error of placement and none of the merge's choice."
@@ -14,7 +14,7 @@ author = "own agent"
 first = "black jewel beetle"
 
 [cost]
-memory = "4.26 GB"
+memory = "4.29 GB"
 
 [needs]
 files = ["planes"]
@@ -24,11 +24,13 @@ planes = 8
 [[ran]]
 subject = "black jewel beetle"
 result = "carried"
-memory = 4.26
-text = "99b04dc7bf576e2d"
+memory = 4.29
+run = "6c6e8b557e7da06c"
+text = "100453165b16c8065de8f05b9e77b511"
 
 [[ran]]
 subject = "green scarab"
 result = "carried"
-memory = 2.84
-text = "99b04dc7bf576e2d"
+memory = 2.82
+run = "0e387d6b9c8ceeff"
+text = "100453165b16c8065de8f05b9e77b511"

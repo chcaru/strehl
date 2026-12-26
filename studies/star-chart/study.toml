@@ -1,5 +1,5 @@
 answers = "The glints of a beetle as a chart of stars: each at its place, as large as it is bright, in its own colour."
-also = ["stars", "constellation", "astronomy", "map", "sky", "count"]
+also = ["stars", "constellation", "astronomy", "map", "sky", "how many glints", "count"]
 kind = "study"
 station = "picture"
 unsure = "A pair of glints closer than the smallest star is one star."
@@ -25,22 +25,26 @@ dark_ground = true
 subject = "Cyphogastra"
 result = "carried"
 memory = 1.06
-text = "81edfdd4b24256c7"
+run = "005869fea7259a19"
+text = "a798bbe11515de8bc408145425720f7f"
 
 [[ran]]
 subject = "green scarab"
 result = "carried"
 memory = 1.12
-text = "81edfdd4b24256c7"
+run = "f3e9ca5e25f78d90"
+text = "a798bbe11515de8bc408145425720f7f"
 
 [[ran]]
 subject = "black jewel beetle"
 result = "carried"
 memory = 1.05
-text = "81edfdd4b24256c7"
+run = "24046ed35637e2ba"
+text = "a798bbe11515de8bc408145425720f7f"
 
 [[ran]]
 subject = "dragonfly"
 result = "carried"
 memory = 1.12
-text = "81edfdd4b24256c7"
+run = "6711dcdbe16dc633"
+text = "a798bbe11515de8bc408145425720f7f"

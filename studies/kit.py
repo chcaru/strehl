@@ -27,7 +27,7 @@ import cv2                                                                      
 import numpy as np                                                                      # noqa: E402
 
 cv2.setNumThreads(4)
-SCRIPTS = pathlib.Path(__file__).resolve().parents[1] / 'scripts'
+SCRIPTS = pathlib.Path(os.environ.get('STREHL_SCRIPTS') or pathlib.Path(__file__).resolve().parents[1] / 'scripts')      # the bench
 MOST, LEAST = 6., 8.                                  # GB: what a program may hold, and what must stay free on the PC
 LACKS, LATER = 3, 4                                   # what a program ends with: the photograph lacks something, this PC lacks the memory
 NOTES = {}                                            # what this file found on the way and `done` has to say
@@ -65,7 +65,7 @@ def given(file, words=None, **numbers):
         stream.reconfigure(errors='replace')
     c = card(file)
     needs = c.get('needs', {})
-    p = argparse.ArgumentParser(description=c['answers'], epilog='Its card and its README lie beside it.')
+    p = argparse.ArgumentParser(description=c.get('answers'), epilog='Its card and its README say more.')
     for name in needs.get('files', []) + needs.get('helps', []):
         more = {'nargs': '+'} if name == 'versions' else {}
         p.add_argument('--' + name.replace('_', '-'), required=name in needs.get('files', []), help=WORDS[name].replace('%', '%%'), **more)

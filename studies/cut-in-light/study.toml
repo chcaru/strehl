@@ -1,5 +1,5 @@
 answers = "The animal cut into a black sheet as thousands of grooves: under one lamp it hangs behind the sheet, at its depth."
-also = ["hologram", "engraving", "scratch", "laser", "acrylic", "floating", "plotter"]
+also = ["hologram", "holographic", "engraving", "scratch", "laser", "acrylic", "floating", "plotter"]
 kind = "study"
 station = "picture"
 unsure = "Computed only: no sheet was ever cut. Where the picture is bright the grooves stand close, and black may turn grey."
@@ -25,16 +25,19 @@ dark_ground = true
 subject = "Cyphogastra"
 result = "carried"
 memory = 0.79
-text = "4ba68a13989f6902"
+run = "40086504660e65bd"
+text = "5ef4e1e31348af19e10386549bd7420c"
 
 [[ran]]
 subject = "black jewel beetle"
 result = "carried"
 memory = 0.8
-text = "4ba68a13989f6902"
+run = "73fb7a24215b4871"
+text = "5ef4e1e31348af19e10386549bd7420c"
 
 [[ran]]
 subject = "green scarab"
 result = "carried"
 memory = 0.78
-text = "4ba68a13989f6902"
+run = "b5bce210c5378b88"
+text = "5ef4e1e31348af19e10386549bd7420c"

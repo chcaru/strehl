@@ -17,9 +17,11 @@ import collections.abc
 import contextlib
 import copy
 import difflib
+import functools
 import hashlib
 import inspect
 import io
+import json
 import os
 import pathlib
 import re
@@ -70,7 +72,8 @@ TABLES = {
              'and helps, in the words of studies/words.toml',
     'state': 'word, why, last_ran_on: the word is worked out from the rows. People type two: refused for everybody, gone up',
     'ran': 'a row a use: subject (the kind), mark (a random number for this one subject), ground, shots, um_per_px, result, '
-           'chosen, helped, harmed, crops (where before and after can be seen), what, why, did, text, by',
+           'chosen, helped, harmed, crops (where before and after can be seen), what, why, did, text, by; of a study: run and text, '
+           'the number of the run that the row comes from and the mark of what ran',
 }
 SENTENCES = ('answers', 'takes', 'gives', 'unsure', 'fails_on', 'shows', 'rights')
 ROW_SENTENCES = ('helped', 'harmed', 'what', 'why', 'did')
@@ -78,6 +81,7 @@ LONGEST, NAME = 160, 32                               # signs: of a sentence, an
 KINDS = ('tool', 'study')
 CARDS = {'tool': ('card.toml',), 'study': ('study.toml', 'card.toml')}      # the file of the card, the first that is there
 FORMS = {'python': '.py', 'rule': '.wgsl', 'recipe line': '.toml', 'advice': '.md', 'compiled': '', 'engine patch': ''}
+RUN = re.compile('[0-9a-f]{16}')                       # the number of one run of a study
 RESULTS = ('carried', 'changed', 'taken out', 'tried')
 TYPED = ('refused for everybody', 'gone up')
 OURS = ('mine', 'uses', 'tries')                      # folders of your own shelf that hold no tool
@@ -184,6 +188,31 @@ def _save(file, text):
 
 def _print_of(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]
+
+
+def of_study(folder, card):
+    """{name: bytes} of all that a program of a study can reach when it runs: every file of its folder but the page, the preview and
+    compiled ones, and of the card the table `needs` alone. The runner copies these and no other, so the mark covers what runs."""
+    out = {}
+    for f in sorted(p for p in folder.rglob('*') if p.is_file()):
+        name = f.relative_to(folder)
+        if '__pycache__' in name.parts or name.as_posix() in ('README.md', 'preview.jpg', *CARDS['study']):
+            continue
+        body = f.read_bytes()
+        try:                                               # a checkout may end its lines in another way: that is the same text
+            body = body.decode('utf-8').replace('\r\n', '\n').encode('utf-8')
+        except UnicodeDecodeError:
+            pass
+        out[name.as_posix()] = body
+    return out | {'study.toml': card_text({'needs': card.get('needs', {})}).encode('utf-8')}
+
+
+def mark_of(files):
+    """The fingerprint of {name: bytes}. Each goes in with its length, so that no text can pass for the start of another file."""
+    h = hashlib.sha256()
+    for name, body in sorted(files.items()):
+        h.update(f'{json.dumps(name)} {len(body)}\n'.encode('utf-8') + body)
+    return h.hexdigest()[:32]
 
 
 def _value(v):
@@ -296,6 +325,22 @@ class Entry:
     def rows(self):
         return [r for r in self.card.get('ran', []) if not r.get('made')]
 
+    @functools.cached_property
+    def mark(self):
+        """Of a study: the fingerprint of all that runs."""
+        return mark_of(of_study(self.folder, self.card))
+
+    @functools.cached_property
+    def stands(self):
+        """The rows that count. Of a study: those of its present text that came out of a run, and of each run one."""
+        if self.kind != 'study':
+            return self.rows
+        out = {}
+        for r in self.rows:
+            if RUN.fullmatch(str(r.get('run', ''))) and r.get('text') == self.mark:
+                out.setdefault(r['run'], r)
+        return list(out.values())
+
     @property
     def harms(self):
         """[(subject, sentence, whose)]"""
@@ -313,18 +358,18 @@ class Entry:
         typed = self.card.get('state', {}).get('word', '')
         if typed in TYPED:
             return typed
-        kept = {r.get('subject') for r in self.rows if r.get('result') in ('carried', 'changed')}
+        kept = {r.get('subject') for r in self.stands if r.get('result') in ('carried', 'changed')}
         if kept and self.harms:
             return 'helps some'
         others = kept - {self.card.get('from', {}).get('first')}
         if self.kind == 'study':                           # the number of kinds of animal it was made of, each by itself
-            return f'carries over: {len(kept | {self.card["from"].get("first")} - {None})} subjects' if others else 'tied to its animal'
+            return f'carries over: {len(kept)} subjects' if len(kept) > 1 else 'tied to its animal'
         return 'carried' if others else 'new'
 
     @property
     def carries(self):
         """On how many kinds of subject it was kept: a study is looked up by this."""
-        return len({r.get('subject') for r in self.rows if r.get('result') in ('carried', 'changed')})
+        return len({r.get('subject') for r in self.stands if r.get('result') in ('carried', 'changed')})
 
     def harm(self, wrap=False):
         fails, unsure = self.card.get('fails_on', ''), self.card.get('unsure', '')
@@ -346,10 +391,10 @@ class Entry:
             for r in rows:
                 marks.setdefault(r.get('subject', 'one subject'), set()).add(r.get('mark', ''))
             return ', '.join(_many(len(m), k) if count else k for k, m in marks.items())
-        kept = [r for r in self.rows if r.get('result') != 'tried']
+        kept = [r for r in self.stands if r.get('result') != 'tried']
         parts = [('its author', kinds([r for r in kept if self.by(r) == self.author], False)),
                  ('others', kinds([r for r in kept if self.by(r) != self.author], True)),
-                 ('tried only', kinds([r for r in self.rows if r.get('result') == 'tried'], False))]
+                 ('tried only', kinds([r for r in self.stands if r.get('result') == 'tried'], False))]
         return '; '.join(f'{who}: {what}' for who, what in parts if what) or '-'
 
     @property
@@ -619,7 +664,8 @@ def _same_as(word):
 
 def _asked(words):
     """The words of a question, and those that mean the same."""
-    got = {w for w in re.findall(r'[a-z]{3,}', words.lower()) if w not in STOP}
+    said = re.sub(r'\b(3-?d|three-d)\b', 'stereo', words.lower())      # a figure and a letter are no word to search by
+    got = {w for w in re.findall(r'[a-z]{3,}', said) if w not in STOP}
     return sorted(got), sorted({w for g in got for w in _same_as(g)} - got)
 
 

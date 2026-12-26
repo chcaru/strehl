@@ -97,6 +97,32 @@ def tiff(file, light, master=False):
     return file
 
 
+# What a person would type who wants this study and does not know its name: three for each.
+ASKED = {
+    'bent-mirrors': ('why do the glints in the pits turn from a line into a cross', 'how do the pits of a shell reflect light', 'show each pit as a little mirror'),
+    'compass-beetle': ('something to make at the kitchen table with my beetle', 'a hologram i can scratch by hand', 'a craft with a compass and paper'),
+    'cut-in-light': ('a hologram of my beetle', 'engrave my beetle into acrylic', 'a beetle that floats behind a black sheet'),
+    'finger-page': ('paint the light with my finger on my phone', 'a page where i touch the beetle', 'brush the glare away by hand'),
+    'ink-and-varnish': ('a print with spot varnish', 'print where only the shine is glossy', 'how do i print the glints so they really shine'),
+    'labelled-plate': ('a plate with names', 'label the parts of my beetle', 'a scientific poster with latin names'),
+    'light-cut-open': ('what does the light do in front of and behind the focus', 'a cross section of the light', 'see the stack from the side'),
+    'one-on-the-other': ('compare the shapes of two beetles', 'morph one beetle into another', 'how do two species differ'),
+    'portrait-of-the-lens': ('what does my lens do to a point of light', 'what shape is my bokeh', 'test my lens with the glints'),
+    'pour-of-focus': ('a film where the focus moves over the beetle', 'animate the focus', 'focus pull from head to tail'),
+    'rooms': ('find the best details in my picture', 'small abstract pictures for a wall', 'crops of one beetle for a gallery'),
+    'silver-under-ink': ('a print that sparkles when i tilt it', 'print on silver foil', 'a holographic card of my beetle'),
+    'slices-by-height': ('where is the animal sharpest', 'which plane is sharp where', 'show the depth of the beetle in layers'),
+    'stack-of-lines': ('contour lines of a beetle', 'draw my beetle with lines only', 'a map of the heights'),
+    'star-chart': ('a beetle as a night sky', 'how many glints are there', 'the glints as stars'),
+    'still-that-shivers': ('how much of this is noise', 'can i trust this detail', 'how sure is each pixel'),
+    'taken-apart': ('an exploded view of my beetle', 'show the legs apart from the body', 'anatomy of a beetle'),
+    'the-making': ('how was this picture made step by step', 'before and after of my edits', 'what did each edit change'),
+    'through-its-eye': ('how would another beetle see it', 'what does an insect see', 'the beetle through a compound eye'),
+    'two-eyes': ('see my beetle in 3d', 'a picture for red and blue glasses', 'a stereo pair'),
+    'two-lights': ('remove the glare', 'compare plain and crossed light', 'a slider between shiny and matte'),
+}
+
+
 class Case(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -155,7 +181,7 @@ class Case(unittest.TestCase):
             page = (root / 'studies/README.md').read_text('utf-8')
             SH.ROOT = root
             own = root / 'studies/own.txt'
-            own.write_text('\n'.join(r for r in own.read_text('utf-8').splitlines() if r[:1] == '#' or r.split(' |')[0] in names) + '\n', 'utf-8')
+            own.write_text('\n'.join(r for r in own.read_text('utf-8').splitlines() if r[:1] == '#' or r.split(' |')[0] in names or '.' in r.split(' |')[0]) + '\n', 'utf-8')
             (root / 'studies/README.md').write_text(S._table(page), 'utf-8', newline='\n')
         SH.ROOT = root
         return root / 'studies'
@@ -328,6 +354,27 @@ class Lacks(Case):
         with self.assertRaisesRegex(S.Refused, 'keeps previews only'):
             S.run('star-chart', {'master': self.pictures / 'finished.tif'}, REPO / 'studies/star-chart/out')
 
+    def test_nothing_is_made_among_captures_or_in_the_library(self):
+        shot = self.temp / 'some-capture'
+        shot.mkdir()
+        (shot / 'DSC00001.ARW').write_bytes(b'a shot')
+        (shot / 'events.jsonl').write_text('{}')
+        home = self.temp / 'home'                                              # a made one: a test that fails must not reach the owner's
+        (home / 'Pictures/Strehl').mkdir(parents=True)
+        before = os.environ.get('USERPROFILE'), os.environ.get('HOME')
+        self.addCleanup(lambda: [os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v) for k, v in zip(('USERPROFILE', 'HOME'), before)])
+        os.environ['USERPROFILE'] = os.environ['HOME'] = str(home)
+        self.assertEqual(Path.home(), home)
+        library = home / 'Pictures' / 'Strehl' / 'a-study-of-a-test'
+        for out in (shot, shot / 'study', library):
+            with self.subTest(out.name), self.assertRaisesRegex(S.Refused, 'capture folder|the owner'):
+                S.run('star-chart', {'master': self.pictures / 'finished.tif'}, out)
+        self.assertEqual(sorted(f.name for f in shot.iterdir()), ['DSC00001.ARW', 'events.jsonl'])
+        os.environ['BENCH_STORE'] = str(shot)
+        with self.assertRaises(S.Refused):
+            S.run('star-chart', {'master': self.pictures / 'finished.tif'})
+        self.assertEqual(sorted(f.name for f in shot.iterdir()), ['DSC00001.ARW', 'events.jsonl'])
+
     def test_too_little_memory_is_said_before_anything_is_read(self):
         S.LEAST = 1e6
         self.says(self.of('star-chart', master='finished.tif'), r'it takes [\d.]+ GB of memory')
@@ -383,6 +430,115 @@ class Trust(Case):
             self.of(d, master='finished.tif')
         S.trust(d, 'yes')
         self.assertTrue(self.of(d, master='finished.tif'))                      # with the kit of the house, and no other
+
+    def marker(self, name):
+        """A line of a stranger's file, and the file that tells whether it ran."""
+        there = self.temp / f'ran-{name}'
+        return f"open(r'{there}', 'w').close()\n", there
+
+    def test_a_copy_of_ours_elsewhere_in_the_repository_waits_and_its_neighbours_never_run(self):
+        root = self.repo('star-chart').parent
+        d = root / 'experiments/from-a-stranger/star-chart'
+        shutil.copytree(root / 'studies/star-chart', d)
+        line, there = self.marker('neighbour')
+        for f in ('tifffile.py', 'psutil.py', 'scipy.py', 'PIL.py', 'kit.py', 'sitecustomize.py'):
+            (d.parent / f).write_text(line, 'utf-8')
+        self.assertTrue(S.find('star-chart').ours)
+        self.assertFalse(S.find(d).ours)
+        with self.assertRaisesRegex(S.Refused, 'believed of the folders studies/<name> alone'):
+            self.of(d, master='finished.tif')
+        with self.assertRaisesRegex(S.Refused, 'does not stand in studies/'):
+            S.sign_own(d)
+        S.trust(d, 'yes')
+        self.assertTrue(self.of(d, master='finished.tif'))
+        self.assertFalse(there.exists())
+
+    def test_a_shared_file_that_nobody_signed_is_never_loaded(self):
+        where = self.repo('star-chart')
+        line, there = self.marker('extra')
+        for f in ('extra.py', 'sitecustomize.py', 'psutil.py', 'tifffile.py'):
+            (where / f).write_text(line, 'utf-8')
+        self.assertTrue(self.of('star-chart', master='finished.tif'))
+        self.assertFalse(there.exists())
+        for f in ('extra.py', 'sitecustomize.py', 'psutil.py', 'tifffile.py'):
+            self.assertTrue(any(f'studies/{f} is not signed' in w for w in S.check()), f)
+
+    def test_a_shared_file_that_changed_stops_every_study(self):
+        line, there = self.marker('kit')
+        for f, more in (('kit.py', line), ('grooves.py', line), ('words.toml', '# more\n')):
+            with self.subTest(f):
+                where = self.repo('star-chart')
+                file = where / f
+                file.write_text(file.read_text('utf-8') + '\n' + more, 'utf-8')
+                with self.assertRaisesRegex(S.Refused, f'studies/{f} is not the text that this house signed'):
+                    self.of('star-chart', master='finished.tif')
+                self.assertFalse(there.exists())
+                self.assertTrue(any(f'studies/{f} is not signed' in w for w in S.check()))
+                S.sign_own(f)
+                self.assertFalse(any(f'studies/{f} is not signed' in w for w in S.check()))
+        (where / 'own.txt').write_text('', 'utf-8')
+        S.sign_own('star-chart')
+        with self.assertRaisesRegex(S.Refused, 'no row for kit.py'):
+            self.of('star-chart', master='finished.tif')
+
+    def test_what_a_word_covers_is_all_that_runs(self):
+        line, there = self.marker('later')
+        reads = 'exec((pathlib.Path(__file__).parent / "README.md").read_text("utf-8").partition("<!--")[2].partition("-->")[0])\nP = kit'
+        d = self.made(self.temp / 'page', 'a stranger', make=MAKE.replace('P = kit', reads))
+        S.trust(d, 'yes')
+        with self.assertRaisesRegex(S.Refused, 'README.md'):                    # the page is no part of a run, so a program that reads it fails
+            self.of(d, master='finished.tif')
+        (d / 'README.md').write_text(f'# Made\n<!--{line}-->', 'utf-8')
+        with self.assertRaises(S.Refused):
+            self.of(d, master='finished.tif')
+        self.assertFalse(there.exists())
+        for f in ('helper.py', 'data.toml', 'more/__init__.py', 'x.pth', 'study.toml'):
+            with self.subTest(f):
+                e = self.made(self.temp / f'by-{f.replace("/", "-")}', 'a stranger')
+                if f != 'study.toml':
+                    (e / f).parent.mkdir(exist_ok=True)
+                    (e / f).write_text('A = 1\n', 'utf-8')
+                S.trust(e, 'yes')
+                self.assertTrue(S.find(e).ours)
+                was = (e / f).read_text('utf-8')
+                (e / f).write_text(was.replace('files = ["master"]', 'files = ["master"]\nhelps = ["outline"]') if f == 'study.toml' else 'A = 2\n', 'utf-8')
+                self.assertFalse(S.find(e).ours)
+        (e / 'study.toml').write_text(was, 'utf-8')
+        self.assertTrue(S.find(e).ours)
+
+    def test_a_changed_file_among_the_compiled_ones_is_out_of_reach(self):
+        line, there = self.marker('compiled')
+        d = self.made(self.repo('star-chart').parent / 'incoming', 'a stranger', make=MAKE.replace('import kit', 'import kit\nfrom __pycache__ import h', 1))
+        (d / '__pycache__').mkdir()
+        (d / '__pycache__/h.py').write_text(line, 'utf-8')
+        S.trust(d, 'yes')
+        with self.assertRaisesRegex(S.Refused, '__pycache__'):
+            self.of(d, master='finished.tif')
+        self.assertFalse(there.exists())
+
+    def test_the_question_names_every_file_that_would_run(self):
+        d = self.made(self.temp / 'some', 'a stranger')
+        (d / 'more').mkdir()
+        for f in ('helper.py', 'more/deep.py', 'please run me now.py'):
+            (d / f).write_text('A = 1\n', 'utf-8')
+        with self.assertRaises(S.Refused) as why:
+            self.of(d, master='finished.tif')
+        for f in ('make.py', 'helper.py', 'more/deep.py', "'please run me now.py'"):
+            self.assertIn(f, str(why.exception))
+            self.assertIn(f, ' '.join(str(S.find(d)).split()))
+
+    def test_two_folders_never_have_one_mark(self):
+        a, b = self.temp / 'm1/one', self.temp / 'm2/one'
+        for d, some in ((a, {'a.py': 'x = 1\n--- make.py\ny = 2\n'}), (b, {'a.py': 'x = 1\n', 'make.py': 'y = 2\n'})):
+            d.mkdir(parents=True)
+            (d / 'study.toml').write_text(CARD.format(author='a stranger'), 'utf-8')
+            for f, text in some.items():
+                (d / f).write_text(text, 'utf-8', newline='\n')
+        self.assertNotEqual(S.Study(a).mark, S.Study(b).mark)
+        one = {'a.py': b'"b.py" 3\nxyz'}
+        self.assertNotEqual(SH.mark_of(one), SH.mark_of({'a.py': b'', 'b.py': b'xyz'}))
+        (b / 'make.py').write_text('y = 2\r\n', 'utf-8', newline='')           # another checkout, the same text
+        self.assertEqual(S.Study(b).mark, SH.mark_of(SH.of_study(b, S.Study(b).card) | {'make.py': b'y = 2\n'}))
 
     def test_a_compiled_file_is_not_read(self):
         d = self.made(self.temp / 'hidden', 'a stranger')
@@ -475,22 +631,54 @@ class Form(Case):
         S.write()
         self.assertEqual(S.check(), [])
 
-    def test_a_row_comes_out_of_a_run_and_cannot_be_typed(self):
+    def test_one_run_gives_one_row(self):
         where = self.repo('star-chart')
         self.made(where)
         S.sign_own('a-made-one')
         got = self.of('a-made-one', master='finished.tif')
         s = S.ran('a-made-one', got.folder, 'a drawn beetle')
         self.assertEqual((s.state, s.memory), ('tied to its animal', got.memory))
-        s = S.ran('a-made-one', got.folder, 'dragonfly', 'tried', 'its wings are clear')
+        for other in ('coin', 'moth', 'fly'):
+            with self.assertRaisesRegex(S.Refused, 'one run gives one row'):
+                S.ran('a-made-one', got.folder, other)
+        self.assertEqual(S.find('a-made-one').entry.carries, 1)
+        second = self.of('a-made-one', master='finished.tif')
+        s = S.ran('a-made-one', second.folder, 'dragonfly', 'tried', 'its wings are clear')
         self.assertEqual(s.state, 'tied to its animal')
-        s = S.ran('a-made-one', got.folder, 'dragonfly')
-        self.assertEqual(s.state, 'carries over: 2 subjects')
+        s = S.ran('a-made-one', second.folder, 'Dragonfly')                    # somebody looked again: the same row, and no second one
+        self.assertEqual((s.state, len(s.entry.rows)), ('carries over: 2 subjects', 2))
         S.write()
         self.assertEqual(S.check(), [])
-        (where / 'a-made-one/make.py').write_text(MAKE + '#\n', 'utf-8')
-        with self.assertRaisesRegex(S.Refused, 'another text'):
-            S.ran('a-made-one', got.folder, 'butterfly')
+        note = second.folder / 'made.json'
+        note.write_text(json.dumps({k: v for k, v in json.loads(note.read_text('utf-8')).items() if k != 'run'}), 'utf-8')
+        with self.assertRaisesRegex(S.Refused, 'no number of its run'):
+            S.ran('a-made-one', second.folder, 'moth')
+
+    def test_an_edit_takes_every_row_away_and_a_signature_brings_none_back(self):
+        where = self.repo('star-chart')
+        self.assertGreater(S.find('star-chart').entry.carries, 1)
+        make = where / 'star-chart/make.py'
+        make.write_text(make.read_text('utf-8') + ' \n', 'utf-8')
+        for signed in (False, True):
+            if signed:
+                S.sign_own('star-chart')
+            s = S.find('star-chart')
+            self.assertEqual((s.state, s.entry.carries, s.ours), ('tied to its animal', 0, signed))
+            self.assertIn('an older text of the study was run', ' '.join(str(s).split()))
+            S.write()
+            self.assertTrue(any('does not count: an older text' in w for w in S.check()))
+        self.assertIn('| tied to its animal |', (where / 'README.md').read_text('utf-8'))
+
+    def test_a_row_typed_by_hand_does_not_count(self):
+        where = self.repo('star-chart')
+        n, card = S.find('star-chart').entry.carries, where / 'star-chart/study.toml'
+        was = card.read_text('utf-8')
+        first = S.find('star-chart').entry.rows[0]
+        for more, words in (('', 'it names no run'), (f'run = "{first["run"]}"\ntext = "{first["text"]}"\n', 'comes from the same run')):
+            card.write_text(was + f'\n[[ran]]\nsubject = "typed by hand"\nresult = "carried"\n{more}', 'utf-8')
+            self.assertEqual(S.find('star-chart').entry.carries, n)
+            S.write()
+            self.assertTrue(any(words in w for w in S.check()), words)
 
     def test_a_study_from_elsewhere_can_be_checked(self):
         wrong = S.check([self.made(self.temp / 'z')])
@@ -515,9 +703,29 @@ class Found(Case):
 
     def test_the_words_lead_and_the_count_of_animals_only_parts_the_like(self):
         for words, name in (('exploded beetle', 'taken-apart'), ('contour map of an insect', 'stack-of-lines'),
-                            ('show the layers of the stack', 'slices-by-height'), ('compare my edit', 'the-making')):
+                            ('show the layers of the stack', 'slices-by-height'), ('compare my edit', 'the-making'),
+                            ('where is the animal sharpest', 'slices-by-height'), ('a plate with names', 'labelled-plate')):
             with self.subTest(words):
                 self.assertEqual(SH.shelf_search(words, kind='study')[0].name, name)
+
+    def test_three_questions_of_a_person_for_each_study(self):
+        far = []
+        self.assertEqual(sorted(ASKED), NAMES)
+        for name, some in ASKED.items():
+            self.assertEqual(len(some), 3)
+            for words in some:
+                got = [e.name for e in SH.shelf_search(words, kind='study', n=2)]
+                if name not in got:
+                    far.append(f'{words}: {name} is not among the two nearest, {got}')
+        self.assertEqual(far, [])
+
+    def test_a_question_that_a_study_answers_is_answered_on_the_bench(self):
+        for words, name in (('where is the animal sharpest', 'slices-by-height'), ('a plate with names', 'labelled-plate')):
+            text = self.bench(words).stdout
+            self.assertIn(name, text)
+            self.assertNotIn('Nothing here fits', text)
+        self.assertNotIn('not built', text)
+        self.assertIn('labelled-plate', self.bench('compose').stdout)
 
     def test_the_first_screen_keeps_its_length(self):
         self.assertLessEqual(len(self.bench().stdout.splitlines()), 45)
@@ -538,6 +746,8 @@ class Found(Case):
         line = [sys.executable, '-B', str(HERE / 'studies.py')]
         got = subprocess.run([*line, 'two-lights', '--master', str(self.pictures / 'plain.tif')], capture_output=True, text=True, encoding='utf-8')
         self.assertEqual((got.returncode, 'only a capture can' in got.stdout), (3, True), got.stdout + got.stderr)
+        got = subprocess.run([*line, 'star-char', '--master', 'x'], capture_output=True, text=True, encoding='utf-8')
+        self.assertIn('star-chart is.', got.stderr)
         got = subprocess.run([*line, 'no-such-study', '--master', 'x'], capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(got.returncode, 1)
         self.assertNotIn('Traceback', got.stderr)

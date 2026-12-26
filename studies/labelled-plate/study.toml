@@ -25,10 +25,12 @@ dark_ground = true
 subject = "Cyphogastra"
 result = "carried"
 memory = 0.49
-text = "ac0d1e5cde3f7618"
+run = "48b9d7c3e209519f"
+text = "c2234ae15dcb1634fc986c6ccd705749"
 
 [[ran]]
 subject = "green scarab"
 result = "carried"
 memory = 0.82
-text = "ac0d1e5cde3f7618"
+run = "06fa6e6295e33d0a"
+text = "c2234ae15dcb1634fc986c6ccd705749"

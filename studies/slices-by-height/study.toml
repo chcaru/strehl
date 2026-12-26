@@ -1,5 +1,5 @@
 answers = "The animal pulled apart into slices by height, like panes of glass one behind the other."
-also = ["stack layers", "layers", "depth slices", "separation", "taken apart", "glass", "panes"]
+also = ["sharpest", "which plane", "sharp", "in focus", "depth layers", "stack layers", "glass", "panes"]
 kind = "study"
 station = "picture"
 unsure = "The gaps between the panes are drawn wide to be seen: they are no measure of height."
@@ -25,22 +25,26 @@ dark_ground = true
 subject = "Cyphogastra"
 result = "carried"
 memory = 0.75
-text = "9bddcd3bfc6de2e7"
+run = "152c03f005f2d0ee"
+text = "087b3bd83329cd774963eb2a295280c8"
 
 [[ran]]
 subject = "black jewel beetle"
 result = "carried"
 memory = 0.73
-text = "9bddcd3bfc6de2e7"
+run = "0423f2bcfafdc64d"
+text = "087b3bd83329cd774963eb2a295280c8"
 
 [[ran]]
 subject = "green scarab"
 result = "carried"
 memory = 0.76
-text = "9bddcd3bfc6de2e7"
+run = "dacc5acd2ae8556a"
+text = "087b3bd83329cd774963eb2a295280c8"
 
 [[ran]]
 subject = "dragonfly"
 result = "carried"
 memory = 0.75
-text = "9bddcd3bfc6de2e7"
+run = "157e9253384808e1"
+text = "087b3bd83329cd774963eb2a295280c8"

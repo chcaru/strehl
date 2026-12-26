@@ -1,5 +1,5 @@
 answers = "The lens draws itself: many glints out of focus, laid on each other, are a picture of its opening."
-also = ["bokeh", "aperture", "aberration", "rings", "blur disc", "optics"]
+also = ["bokeh shape", "aperture", "aberration", "rings", "blur disc", "optics", "lens test"]
 kind = "study"
 station = "stack"
 unsure = "It is this lens at this place of the picture. A cut or dented disc can also be the pit that sent the light."
@@ -24,11 +24,13 @@ planes = 60
 [[ran]]
 subject = "black jewel beetle"
 result = "carried"
-memory = 2.02
-text = "0793324e50d678d0"
+memory = 2.03
+run = "5fd3ab7af8fcd99c"
+text = "785b8516bca4daee291c933f6182f873"
 
 [[ran]]
 subject = "green scarab"
 result = "carried"
 memory = 2.55
-text = "0793324e50d678d0"
+run = "fd451a462acc7b48"
+text = "785b8516bca4daee291c933f6182f873"

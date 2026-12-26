@@ -90,10 +90,11 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         believed: give each its source. A bar holds for the photograph and for what was made of it here. Of a
         file that develop did not write, of an array that is not the master itself, or of a picture that code of
         yours made, nobody can say how many pixels of which master it shows: there a bar counts pixels, and
-        gives no millimetres. For a file of the photograph alone take develop.
+        gives no millimetres. For a file of the photograph alone take develop. A whole plate with the names of the
+        parts at its sides is made already: studies('labelled-plate').
     Not yet:
         steps: the photograph's own steps as panes, pulled apart. Lay kept pictures side by side, one pane each.
-    Near: develop, field, offer
+    Near: develop, field, offer, studies
     """
     if not isinstance(S, ph.Stack):
         raise TypeError(f'compose takes a photograph, from stack(...), not {type(S).__name__}. A finished file lies on a page as a pane: '

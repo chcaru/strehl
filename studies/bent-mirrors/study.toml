@@ -25,11 +25,13 @@ planes = 40
 subject = "black jewel beetle"
 result = "carried"
 memory = 2.03
-text = "238be7e28618ca30"
+run = "d094cf990e2828b0"
+text = "5c169d93e9eb0c80cfcd08759c13d41e"
 
 [[ran]]
 subject = "green scarab"
 result = "tried"
 why = "its glints stand two and three together, and few of them show the two lines clearly"
 memory = 2.56
-text = "238be7e28618ca30"
+run = "ca5b694598cada2f"
+text = "5c169d93e9eb0c80cfcd08759c13d41e"
