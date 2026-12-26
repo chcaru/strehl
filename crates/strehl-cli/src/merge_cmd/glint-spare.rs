@@ -15,7 +15,8 @@
 //! * **At the write** ([`guard`]) a pixel is spared as far as the merge holds the first
 //!   shot's light and the layer does not, unless the layer has a top beside it that is
 //!   brighter than the line and that the merge has not: that is a glint, and the layer's
-//!   work. Two pixels round a line are spared as well, but
+//!   work. Nor is it spared where it stands on a wide glow, which is a glint that a shot
+//!   shows out of focus. Two pixels round a line are spared as well, but
 //!   only where the merge shows no light, in any colour, that the second shot does not
 //!   show there, or is nearer to that shot than the layer is. No glint of the layer's
 //!   grows from a spared pixel, its mask is lowered there, and the merge stays.
@@ -26,6 +27,12 @@ use super::*;
 
 /// Half the width of the opening's square, plane px: a thing up to four px thin is lit.
 const REACH: usize = 2;
+/// The same of the wide square that tells a line from a glow.
+const WIDE: usize = 4;
+/// How much of what is too thin for the wide square must be too thin for the small one
+/// too, both meant over 3 by 3: a line or a small glint stands alone, while a glint out
+/// of focus lies on a wide glow. None is spared up to the first, all from the second.
+const ALONE: [f32; 2] = [0.8, 0.9];
 /// The square of how many noises a thin thing must stand above its ground to count.
 pub(super) const FLOOR: f32 = 25.0;
 /// The least share of the shot's light that must stand above the ground.
@@ -75,8 +82,8 @@ pub(super) fn nothing(why: &str) -> String {
 }
 
 /// One pass of the opening along one axis, the least or the greatest of the samples
-/// within [`REACH`], cut off at the edge. What is not a number counts for nothing.
-fn pass(v: &[f32], w: usize, h: usize, down: bool, greatest: bool) -> Vec<f32> {
+/// within `reach`, cut off at the edge. What is not a number counts for nothing.
+fn pass(v: &[f32], [w, h, reach]: [usize; 3], down: bool, greatest: bool) -> Vec<f32> {
     let mut out = vec![0f32; w * h];
     out.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
         let none = if greatest { -1.0e30 } else { 1.0e30 };
@@ -88,7 +95,7 @@ fn pass(v: &[f32], w: usize, h: usize, down: bool, greatest: bool) -> Vec<f32> {
             }
         };
         if down {
-            for from in y.saturating_sub(REACH)..=(y + REACH).min(h - 1) {
+            for from in y.saturating_sub(reach)..=(y + reach).min(h - 1) {
                 for (x, v) in v[from * w..(from + 1) * w].iter().enumerate() {
                     take(x, *v);
                 }
@@ -96,7 +103,7 @@ fn pass(v: &[f32], w: usize, h: usize, down: bool, greatest: bool) -> Vec<f32> {
         } else {
             let line = &v[y * w..(y + 1) * w];
             for x in 0..w {
-                for v in &line[x.saturating_sub(REACH)..=(x + REACH).min(w - 1)] {
+                for v in &line[x.saturating_sub(reach)..=(x + reach).min(w - 1)] {
                     take(x, *v);
                 }
             }
@@ -105,11 +112,12 @@ fn pass(v: &[f32], w: usize, h: usize, down: bool, greatest: bool) -> Vec<f32> {
     out
 }
 
-/// What of `y` (`w` by `h`) is too thin for the opening's square.
-fn thin(y: &[f32], w: usize, h: usize) -> Vec<f32> {
-    let mut o = pass(y, w, h, false, false);
+/// What of `y` (`w` by `h`) is too thin for an opening's square of half width `reach`.
+fn thin(y: &[f32], w: usize, h: usize, reach: usize) -> Vec<f32> {
+    let of = [w, h, reach];
+    let mut o = pass(y, of, false, false);
     for (down, greatest) in [(true, false), (false, true), (true, true)] {
-        o = pass(&o, w, h, down, greatest);
+        o = pass(&o, of, down, greatest);
     }
     o.par_iter_mut().zip(y).for_each(|(o, y)| *o = *y - *o);
     o
@@ -120,7 +128,7 @@ fn thin(y: &[f32], w: usize, h: usize) -> Vec<f32> {
 /// it, so nothing at five noises and nearly all of it far above. Nothing where less
 /// than [`SHARE`] of the light stands above (`gl_line` on the device).
 pub(super) fn strength(luma: &[f32], var: &[f32], w: usize, h: usize) -> Vec<f32> {
-    let mut s = thin(luma, w, h);
+    let mut s = thin(luma, w, h, REACH);
     s.par_iter_mut().enumerate().for_each(|(i, top)| {
         let t = *top;
         *top = if t > 0.0 && t >= SHARE * luma[i] {
@@ -134,7 +142,12 @@ pub(super) fn strength(luma: &[f32], var: &[f32], w: usize, h: usize) -> Vec<f32
 
 impl Shown {
     pub fn new(here: Vec<f32>, w: usize, h: usize) -> Self {
-        let near = pass(&pass(&here, w, h, false, true), w, h, true, true);
+        let near = pass(
+            &pass(&here, [w, h, REACH], false, true),
+            [w, h, REACH],
+            true,
+            true,
+        );
         Self { here, near }
     }
 
@@ -211,8 +224,17 @@ pub(super) fn guard(
     h: usize,
 ) -> Vec<f32> {
     let green = |of: &[[f32; 3]]| of.par_iter().map(|v| v[1]).collect::<Vec<_>>();
-    let held = thin(&green(merge), w, h);
-    let mut tops = thin(&green(layer), w, h);
+    let merged = green(merge);
+    let held = thin(&merged, w, h, REACH);
+    // How much of a thing stands above its near ground and above its wide one.
+    let mean = |mut v: Vec<f32>| {
+        v.par_iter_mut()
+            .filter(|v| !v.is_finite())
+            .for_each(|v| *v = 0.0);
+        glint_layer::box_filter(&v, w, h, 1)
+    };
+    let (narrow, wide) = (mean(held.clone()), mean(thin(&merged, w, h, WIDE)));
+    let mut tops = thin(&green(layer), w, h, REACH);
     tops.par_iter_mut()
         .zip(&held)
         .for_each(|(t, m)| *t = (*t - m.max(0.0)).max(0.0));
@@ -242,7 +264,9 @@ pub(super) fn guard(
             let (m, l) = (off(merge[i][1]), off(layer[i][1]));
             let share = tops[i] / held[i].min(seen.best[i]);
             let free = ((TOPS[1] - share) / (TOPS[1] - TOPS[0])).clamp(0.0, 1.0);
-            within(m, HOLDS) * nearer(m, l) * within(against(i).2, ON) * free
+            let alone = narrow[i] / wide[i].max(1.0e-6);
+            let alone = ((alone - ALONE[0]) / (ALONE[1] - ALONE[0])).clamp(0.0, 1.0);
+            within(m, HOLDS) * nearer(m, l) * within(against(i).2, ON) * free * alone
         })
         .collect();
     let mut grown = glint_layer::max_filter(&line, w, h, REACH);
@@ -316,11 +340,21 @@ mod tests {
         Crumb,
         /// The glint's shot shows two lines, one at each side of the line's place.
         Doubled,
+        /// One shot shows a wide glow beside the glint, out of focus, and the merge kept it.
+        Glow,
         /// What the shots showed of lines is lost before the write.
         Forgotten,
     }
 
     const CRUMB: std::ops::Range<usize> = LINE + 2..LINE + 4;
+
+    /// The middle of the glow, and its light at `i`: too wide for a line, though most of
+    /// it is too thin for the opening's square.
+    const GLOW: (usize, usize) = (36, 42);
+
+    fn glow(i: usize) -> f32 {
+        2500.0 * (-away(i, GLOW).powi(2) / 8.0).exp()
+    }
 
     fn drawn(lines: bool, ring: glint_layer::Ring, radius: usize) -> [f32; 3] {
         picture(lines, ring, radius, Wrong::Nothing).0
@@ -333,7 +367,7 @@ mod tests {
     /// The merge holds both sharp, and a false ring round a second glint. The least
     /// share of the line's light that is left and of the small glint's, and the most
     /// of the ring's. Then the most of the line's red over its green, and the most of
-    /// the crumb's light.
+    /// the crumb's light, or of the glow's.
     fn picture(
         lines: bool,
         ring: glint_layer::Ring,
@@ -350,6 +384,9 @@ mod tests {
             if wrong == Wrong::Doubled && k == NEAR {
                 let two = |i: usize| i / W < 60 && [LINE - 2, LINE + 3].contains(&(i % W));
                 l = (0..n).map(|i| if two(i) { 2700.0 } else { 0.0 }).collect();
+            }
+            if wrong == Wrong::Glow && k == 6 {
+                l.iter_mut().enumerate().for_each(|(i, l)| *l += glow(i));
             }
             let shot: Vec<f32> = (0..n).map(|i| 100.0 + g[i] + l[i]).collect();
             let var: Vec<f32> = shot.iter().map(|v| 4.0 + 0.4 * v).collect();
@@ -370,6 +407,9 @@ mod tests {
             }
             if wrong == Wrong::Crumb && crumb(i) {
                 raw.iter_mut().for_each(|p| p[i] = 2500.0);
+            }
+            if wrong == Wrong::Glow {
+                raw.iter_mut().for_each(|p| p[i] += glow(i));
             }
         }
         if wrong == Wrong::Forgotten {
@@ -403,7 +443,11 @@ mod tests {
             .filter(|i| i % W == LINE && (26..=38).contains(&(i / W)))
             .map(|i| at(i, 0) / at(i, 1))
             .fold(0.0, f32::max);
-        let lump = (0..n).filter(|i| crumb(*i)).map(|i| at(i, 1));
+        let spot = |i: usize| match wrong {
+            Wrong::Glow => (i % W, i / W) == GLOW,
+            _ => crumb(i),
+        };
+        let lump = (0..n).filter(|i| spot(*i)).map(|i| at(i, 1));
         ([left, small, ring], red, lump.fold(0.0, f32::max))
     }
 
@@ -437,6 +481,16 @@ mod tests {
         both(
             "a_crumb_beside_a_line_does_not_come_back",
             Wrong::Crumb,
+            |say, [off, on]| assert!(on.2 <= 1.1 * off.2, "{say}"),
+        );
+    }
+
+    /// A wide glow that one shot shows out of focus is not a line.
+    #[test]
+    fn a_wide_glow_beside_a_glint_does_not_come_back() {
+        both(
+            "a_wide_glow_beside_a_glint_does_not_come_back",
+            Wrong::Glow,
             |say, [off, on]| assert!(on.2 <= 1.1 * off.2, "{say}"),
         );
     }
