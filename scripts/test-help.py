@@ -301,11 +301,14 @@ class Pages(unittest.TestCase):
             screen = said(None)
             with self.assertRaises(FileNotFoundError) as why:
                 bench.window('x', at=(500, 500))
-            for text in (screen, str(why.exception)):
+            self.assertIn('BENCH_SHELF names a folder for tools of your own: see put.', ' '.join(screen.split()))
+            for text in (screen.replace('BENCH_SHELF', ''), str(why.exception)):    # no first call needs that one
                 self.assertEqual(set(re.findall(r'BENCH_\w+', text)), {'BENCH_PROGRAM', 'BENCH_STORE'})
                 self.assertIn('BENCH_STORE a folder that exists, with about 7 GB of room for each place', ' '.join(text.split()))
             os.environ['BENCH_STORE'] = tempfile.gettempdir()
             self.assertIn('Missing here: BENCH_PROGRAM.', ' '.join(said(None).split()))
+            os.environ |= {'BENCH_PROGRAM': 'a program', 'BENCH_SHELF': 'my tools'}
+            self.assertIn('Your own shelf: my tools\n', said(None))
 
     @unittest.skipUnless((H.ROOT / H.REGISTER).is_file(), 'this copy lacks the register of switches')
     def test_the_refusal_of_a_switch_says_which_kind_it_is(self):            # (b)
