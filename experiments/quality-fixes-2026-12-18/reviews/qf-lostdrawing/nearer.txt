@@ -1,0 +1,18 @@
+dragonfly haze                 of 3075 cells nearer 879 (28.6 %), farther 45 (1.5 %); middle distance 0.27, today 0.40
+dragonfly haze from 1          of 3075 cells nearer 1070 (34.8 %), farther 46 (1.5 %); middle distance 0.24, today 0.40
+dragonfly pits                 of 3075 cells nearer 1037 (33.7 %), farther 54 (1.8 %); middle distance 0.27, today 0.40
+dragonfly one exposure         of 3075 cells nearer 208 (6.8 %), farther 72 (2.3 %); middle distance 0.39, today 0.40
+dragonfly null                 of 3075 cells nearer 0 (0.0 %), farther 0 (0.0 %); middle distance 0.43, today 0.40
+  farthest by two reads: 2849,3009:8.78(2.61) 2329,5289:2.52(0.70) 2809,3449:2.06(17.71) 2849,3049:1.85(2.22) 2849,3089:1.81(2.73) 2809,3729:1.62(4.98) 2969,4769:1.41(1.28) 2929,3489:1.31(0.71) 2969,3449:1.23(0.65) 2889,3489:1.22(1.03) 2769,3089:1.14(4.92) 2889,3449:1.07(1.12) 2969,3489:1.07(0.88) 3129,4689:1.04(2.10)
+beetle    haze                 of 1578 cells nearer 670 (42.5 %), farther 15 (1.0 %); middle distance 0.21, today 0.42
+beetle    haze from 1          of 1578 cells nearer 782 (49.6 %), farther 12 (0.8 %); middle distance 0.17, today 0.42
+beetle    pits                 of 1578 cells nearer 816 (51.7 %), farther 16 (1.0 %); middle distance 0.19, today 0.42
+beetle    one exposure         of 1578 cells nearer 106 (6.7 %), farther 3 (0.2 %); middle distance 0.41, today 0.42
+beetle    null                 of 1578 cells nearer 0 (0.0 %), farther 0 (0.0 %); middle distance 0.46, today 0.42
+  farthest by two reads: 4705,4473:0.42(0.23) 3785,3513:0.41(0.57) 4665,4433:0.39(0.24) 4705,4433:0.38(0.34) 4705,4553:0.37(0.40) 4665,4473:0.34(0.20) 4665,4513:0.28(0.43) 4225,3473:0.27(0.48) 4665,4393:0.26(0.22) 4705,4393:0.24(0.27) 4705,4513:0.22(0.42) 4705,4353:0.20(0.35) 3785,3553:0.19(0.41) 4625,4433:0.17(0.16)
+scarab    haze                 of 447 cells nearer 144 (32.2 %), farther 9 (2.0 %); middle distance 0.67, today 0.80
+scarab    haze from 1          of 447 cells nearer 188 (42.1 %), farther 4 (0.9 %); middle distance 0.62, today 0.80
+scarab    pits                 of 447 cells nearer 262 (58.6 %), farther 10 (2.2 %); middle distance 0.45, today 0.80
+scarab    one exposure         of 447 cells nearer 161 (36.0 %), farther 2 (0.4 %); middle distance 0.65, today 0.80
+scarab    null                 of 447 cells nearer 0 (0.0 %), farther 0 (0.0 %); middle distance 0.81, today 0.80
+  farthest by two reads: 4457,4829:1.11(10.00) 4217,4589:0.56(12.53) 4297,5389:0.53(0.77) 4177,4709:0.44(1.89) 4297,4429:0.41(7.82) 4257,4869:0.32(0.85) 4617,4669:0.31(0.92) 4217,4509:0.27(1.94) 4257,5309:0.24(1.06) 4337,4909:0.22(1.08) 4097,5269:0.21(1.91) 4137,4829:0.20(1.87) 4257,4949:0.17(2.23) 4337,4709:0.16(3.83)
