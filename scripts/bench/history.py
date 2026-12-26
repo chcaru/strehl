@@ -391,8 +391,9 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
         a whole picture of 60 million. Two developments of its place for the ground; over 8 million pixels they are of the
         whole picture and are kept. After the curve, or with detail=, the finished picture is made first. A second
         capture is measured once against the first.
-    Cannot: run by itself when an earlier step changes, or when the other capture's settings do, and of these nobody tells
-        you: again= takes them in. Be made of a merge: two captures are mixed here in their pictures and not in their planes.
+    Cannot: run by itself when an earlier step changes, or when the other capture's settings do, and of these nobody
+        tells you: again= takes them in. Be made of a merge: two captures are mixed here in their pictures and not in
+        their planes.
     Needs a photograph with its settings file beside it, as every one that Develop has saved, and STREHL_EDIT_HISTORY=on,
         here and in the desktop. The settings get number 2 with it, or 3 if the layer owes something. An older Strehl,
         as one that is installed, does not know such settings: it would write over the layer or export without it, and
