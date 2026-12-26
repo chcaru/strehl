@@ -1,4 +1,4 @@
-"""A rule for one merge: what `fold(rule=..., fields=..., placebo=...)` hands to the engine, and the mark that comes back.
+"""A rule for one merge: what `fold(rule=..., fields=..., placebo=..., minutes=...)` hands to the engine, and the mark that comes back.
 
 The engine reads and checks the text (`crates/strehl-gpu/src/rule.rs`); here arrays are laid where they belong, and what
 the engine says is told in the caller's own words. help('fold') is the page.
@@ -10,10 +10,10 @@ import sys
 import numpy as np
 
 
-def command(w, rule, fields, placebo, out):
+def command(w, rule, fields, placebo, minutes, out):
     """The words of the engine's command line for `rule`; its text and its arrays are written into the folder `out`."""
     if rule is None:
-        named = [name for name, given in (('fields', fields), ('placebo', placebo)) if given is not None]
+        named = [name for name, given in (('fields', fields), ('placebo', placebo), ('minutes', minutes)) if given is not None]
         if named:
             raise ValueError(f'{" and ".join(named)}: only a rule reads that. Give rule= too')
         return []
@@ -31,6 +31,8 @@ def command(w, rule, fields, placebo, out):
         if isinstance(placebo, bool) or placebo != int(placebo) or placebo < 1:
             raise ValueError(f'placebo: how many planes on, a whole number from 1; it is {placebo!r}')
         cmd += ['--placebo', int(placebo)]
+    if minutes is not None:
+        cmd += ['--rule-minutes', float(minutes)]
     wide, small = w.wide.shape, False
     for name, given in (fields or {}).items():
         a = np.asarray(given)
@@ -49,12 +51,13 @@ def command(w, rule, fields, placebo, out):
 
 def refusal(said):
     """What the engine said against the rule, without the names of our own files; None where it said nothing of it."""
-    found = re.search(r'^Error: (--(?:rule|field|field-place|placebo)\b.*)', said, re.M | re.S)
+    found = re.search(r'^Error: (--(?:rule|rule-minutes|field|field-place|placebo)\b.*)', said, re.M | re.S)
     if not found:
         return None
     said = found[1].strip()
     for ours, theirs in ((r'^--rule \S.*?rule\.wgsl: ', 'rule: '), (r'^--rule: ', 'rule: '), (r'^--rule is', 'a rule is'),
-                         (r'^--field-place ', 'fields: '), (r'^--field (\w+)', r'fields: \1'), (r'^--placebo ', 'placebo ')):
+                         (r'^--field-place ', 'fields: '), (r'^--field (\w+)', r'fields: \1'), (r'^--placebo ', 'placebo '),
+                         (r'^--rule-minutes ', 'minutes: '), (r'--rule-minutes', 'minutes=')):
         said = re.sub(ours, theirs, said)
     return said
 

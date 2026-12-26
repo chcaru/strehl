@@ -1,0 +1,27 @@
+===== crossed window 0 unset: 3109 of 4422 cells of 40 px hold drawing that counts. The merge keeps 1.07 of it at the middle cell; 0 cells (0.0 %) are lost, under a half, and 0 keep under a quarter.
+237 cells (5.4 %) stand at the least of all planes, and 0 of the lost are among them.
+--- cure against unset: drawing (0, 0, 0)
+Drawing: 0 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 3488380 px round 1871, 1887, 4.5 DN in green: red -0.03, green -0.01, blue -0.03 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3286 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 2944: 0 have a top over a tenth lower, 1 over a tenth higher. Rims round 2942: 0 got a wider bright one, 0 a wider dark one.
+===== crossed window 1 unset: 3521 of 4221 cells of 40 px hold drawing that counts. The merge keeps 1.07 of it at the middle cell; 2 cells (0.1 %) are lost, under a half, and 1 keep under a quarter.
+12 cells (0.3 %) stand at the least of all planes, and 0 of the lost are among them.
+The worst: 1860, 3744 (kept 0.21, plane 63); 3300, 5184 (kept 0.40, plane 142).
+--- cure against unset: drawing (2, 1, 0)
+Drawing: 2 cells lost before, 1 of them back, 0 newly lost.
+Black ground, 1691220 px round 1806, 6198, 6.3 DN in green: red -0.02, green -0.01, blue -0.03 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 3854 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 2169: 0 have a top over a tenth lower, 2 over a tenth higher. Rims round 2168: 0 got a wider bright one, 0 a wider dark one.
+===== crossed window 2 unset: 1561 of 5226 cells of 40 px hold drawing that counts. The merge keeps 1.09 of it at the middle cell; 2 cells (0.1 %) are lost, under a half, and 0 keep under a quarter.
+9 cells (0.2 %) stand at the least of all planes, and 0 of the lost are among them.
+The worst: 3740, 7324 (kept 0.31, plane 126); 3540, 7884 (kept 0.44, plane 139).
+--- cure against unset: drawing (2, 0, 0)
+Drawing: 2 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 7246550 px round 2479, 9503, 4.3 DN in green: red -0.01, green -0.01, blue -0.01 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 1681 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 100 %.
+Glints, 1045: 0 have a top over a tenth lower, 0 over a tenth higher. Rims round 1045: 0 got a wider bright one, 0 a wider dark one.
+exit 0

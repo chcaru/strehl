@@ -1,0 +1,54 @@
+slot gpu.lock
+nning 10 tests
+test a_busy_card_neither_stops_a_good_rule_nor_hides_a_dear_one ... a good rule on a busy card: Ok((0.000, [(0.000, 4.768), (0.000, 3.654)]))
+a dear one, alone 0.0005 s: [(0.0005, 5.9122), (0.0005, 4.8296)]
+ok
+test a_rule_that_admits_every_plane_gives_the_bytes_of_no_rule ... ok
+test a_rule_that_holds_the_card_is_stopped ... ok
+test another_program_on_the_card ... ok
+test bounds_beside_the_join_of_exposures ... ok
+test bounds_by_an_array_are_the_admitted_planes_own ... ok
+test the_trial_meets_what_is_dear_on_some_planes_only ... everywhere 0.0006 s a plane, nowhere 0.0002
+0.0007 s a plane: if h.plane > 100.0 { STEPS }
+0.0007 s a plane: if h.y == 401.0 && h.plane > 3.0 { STEPS }
+0.0007 s a plane: if h.plane < 90.0 { return vec2f(1.0); }
+STEPS
+0.0005 s a plane: switch i32(h.plane) { case 41, 42: { STEPS } case 7: { a = 3.0; } default: { a = 2.0; } }
+ok
+test two_arrays_place_and_both_bounds ... ok
+test what_a_step_costs ... products and sums     42 lines   249 steps:   0.07 ms a plane, 1.3e-14 s a step
+products and sums    104 lines   497 steps:   0.07 ms a plane, 9.9e-15 s a step
+products and sums    229 lines   997 steps:   0.08 ms a plane, 1.6e-14 s a step
+products and sums    479 lines  1997 steps:   0.08 ms a plane, 1.0e-14 s a step
+products and sums    979 lines  3997 steps:   0.10 ms a plane, 1.1e-14 s a step
+powers                 9 lines   243 steps:   0.08 ms a plane, 8.2e-14 s a step
+powers                23 lines   495 steps:   0.09 ms a plane, 5.9e-14 s a step
+powers                51 lines   999 steps:   0.09 ms a plane, 2.8e-14 s a step
+powers               106 lines  1989 steps:   0.11 ms a plane, 2.8e-14 s a step
+powers               217 lines  3987 steps:   0.13 ms a plane, 2.3e-14 s a step
+divisions             24 lines   249 steps:   0.08 ms a plane, 2.6e-15 s a step
+divisions             59 lines   494 steps:   0.09 ms a plane, 2.8e-14 s a step
+divisions            131 lines   998 steps:   0.09 ms a plane, 1.3e-14 s a step
+divisions            274 lines  1999 steps:   0.11 ms a plane, 2.3e-14 s a step
+divisions            559 lines  3994 steps:   0.14 ms a plane, 2.1e-14 s a step
+reads far apart        1 lines   166 steps:   0.09 ms a plane, 1.1e-13 s a step
+reads far apart        4 lines   421 steps:   0.11 ms a plane, 1.2e-13 s a step
+reads far apart       10 lines   931 steps:   0.14 ms a plane, 9.5e-14 s a step
+reads far apart       22 lines  1951 steps:   0.23 ms a plane, 1.1e-13 s a step
+reads far apart       46 lines  3991 steps:   0.40 ms a plane, 1.0e-13 s a step
+a table of 64          0 lines    81 steps:   0.07 ms a plane, 0.0e0 s a step
+a table of 64          1 lines   410 steps:   0.08 ms a plane, 2.6e-14 s a step
+a table of 64          2 lines   739 steps:   0.09 ms a plane, 2.3e-14 s a step
+a table of 64          5 lines  1726 steps:   0.09 ms a plane, 9.7e-15 s a step
+a table of 64         11 lines  3700 steps:   0.10 ms a plane, 7.8e-15 s a step
+a variable of 32       0 lines   209 steps:   0.07 ms a plane, 9.3e-15 s a step
+a variable of 32       6 lines   485 steps:   0.09 ms a plane, 3.7e-14 s a step
+a variable of 32      17 lines   991 steps:   0.23 ms a plane, 2.1e-13 s a step
+a variable of 32      38 lines  1957 steps:   0.41 ms a plane, 2.2e-13 s a step
+a variable of 32      82 lines  3981 steps:   0.77 ms a plane, 2.2e-13 s a step
+ok
+test what_does_not_fit_the_fold_is_refused ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 121.56s
+
+

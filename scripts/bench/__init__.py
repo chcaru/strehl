@@ -804,8 +804,8 @@ class Folded:
 
 
 @call
-def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, placebo=None, on='card', camera=None,
-         filled_by=None, leave_out=None):
+def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, placebo=None, minutes=None, on='card',
+         camera=None, filled_by=None, leave_out=None):
     """Merges an opened place again: other switches, a part left out, or a rule of yours in it.
 
     When: The shots hold it and the picture does not. Which part of the merge spoiled it, and what mends it?
@@ -841,6 +841,8 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
             number for every pixel of the place, or of w.wide; beyond it, its edge holds.
         placebo (planes): shows the rule each plane under the number of the kept plane so many on, 24 say. What mends the place
             as well then is not the right planes' doing. It counts round the planes that are merged: among 26, 30 on is 4 on.
+        minutes (a number): the most that a merge with a rule may take, from the rule's trial on, waits for other programs with
+            it. 20 unless you say another, 180 at most. Then it ends with an error, and there is no merge.
         on ('card', 'processor' or 'both'): where it is merged. Only the processor names the winner.
         camera (a name and an ISO): of a window that an older build filled, as in 'ILCE-7CR:100'. Only two switches need it,
             and say so: STREHL_PYRAMID_PITS and STREHL_PYRAMID_ONE_EXPOSURE. A window that knows its camera refuses it.
@@ -904,7 +906,9 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
         switch that acts before the merge needs a new window(switches=...). One that acts after it goes to
         finish(w, recipe), or it needs a whole render. The refusal says which. Nor carry a merge by a rule on to
         the finished picture: finish(w, light=e) does, and each file that develop makes of that names the rule. A
-        rule only moves the clamp: how the planes are weighed it cannot change.
+        rule only moves the clamp: how the planes are weighed it cannot change. The switch for the join of a long
+        and a short exposure (STREHL_PYRAMID_ONE_EXPOSURE) works beside a rule, but nobody has looked at a picture
+        made with both: look at yours before you trust it.
     Not yet:
         haze: fold(w, w.recipe | {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}).
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
@@ -936,7 +940,7 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
         cmd += ['--without', without] if without else []
         cmd += ['--filled-by', filled_by] if filled_by else []
         cmd += ['--leave-out', leave_out] if leave_out else []
-        cmd += _rule_command(w, rule, fields, placebo, out / 'rule')
+        cmd += _rule_command(w, rule, fields, placebo, minutes, out / 'rule')
         try:
             said = _run(cmd, _environment(w.store, {}), out / 'log.txt', *([_rule_long] if rule is not None else []))
         except RuntimeError as why:

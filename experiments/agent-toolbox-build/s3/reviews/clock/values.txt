@@ -1,0 +1,5 @@
+slot gpu2.lock
+far in the fold alone ['this process; only --set counts here)\nFOR A LOOK ONLY : another build of the program filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b\nError: --rule G:\\strehl-work\\tb-review-s3\\rules\\r.wgsl: the array "n" was handed in and the text never reads it: field(N, h) does\n', (3726, 0.0, 182, 1.7000000000000002)]
+far in both [(3802, 0.0, 182, 1.6999999999999997), (3802, 0.0, 182, 1.6)]
+near in both [(3802, 0.0, 182, 1.6), (3802, 0.0, 182, 1.9000000000000004)]
+

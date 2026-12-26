@@ -6,7 +6,7 @@
 //! The record is `experiments/agent-toolbox-build/s3/README.md`.
 use super::*;
 use strehl_gpu::rule::{Rule, engine_text, word_of};
-use strehl_gpu::{Did, GpuFold, Handed, Upright};
+use strehl_gpu::{Did, GpuFold, Handed, RULE_MINUTES, Upright};
 
 /// A rule that was read, with its arrays, before any plane was.
 pub(super) struct Ruled {
@@ -15,9 +15,13 @@ pub(super) struct Ruled {
     sha: Vec<String>,
     upright: Vec<Upright>,
     placebo: Option<usize>,
+    minutes: f64,
     turn: usize,
     planes: usize,
 }
+
+/// The most minutes that can be asked for.
+const MOST_MINUTES: f64 = 180.0;
 
 /// Four whole numbers, `X,Y,W,H`.
 fn place_of(text: &str) -> Result<[u32; 4]> {
@@ -63,6 +67,13 @@ impl Ruled {
         let Some(file) = &args.rule else {
             return Ok(None);
         };
+        // Before anything asks for the card.
+        strehl_gpu::time_rules();
+        let minutes = args.rule_minutes.unwrap_or(RULE_MINUTES);
+        ensure!(
+            minutes > 0.0 && minutes <= MOST_MINUTES,
+            "--rule-minutes {minutes}: more than none, and {MOST_MINUTES} at most"
+        );
         let two_reads = pits_default();
         let elsewhere =
             strehl_core::pyramid::hull_default() != strehl_core::pyramid::Hull::InputRange;
@@ -82,7 +93,8 @@ impl Ruled {
             ),
             (
                 args.finish,
-                "a merge by a rule is not carried on to the finished picture yet",
+                "a fold by a rule ends at the merged planes. Finish them in a second run, without the \
+                 rule: --finish --light, or finish(w, light=a) in the toolbox",
             ),
             (
                 args.leave_out.is_some(),
@@ -177,6 +189,7 @@ impl Ruled {
                 .map(|s| stands(s, corner, size, turn))
                 .collect(),
             placebo: args.placebo,
+            minutes,
             turn,
             planes,
         }))
@@ -186,6 +199,7 @@ impl Ruled {
     pub(super) fn enter(&self, gpu: &mut GpuFold) -> Result<()> {
         let bytes = gpu.rule_bytes(&self.arrays);
         gpu_lost::room_refusal(bytes).map_err(anyhow::Error::msg)?;
+        gpu.end_a_rule_after(self.minutes);
         gpu.add_rule(&self.rule, &self.arrays, self.upright.clone())
             .map_err(|why| anyhow::anyhow!("--rule: {why}"))?;
         eprintln!(
@@ -203,10 +217,22 @@ impl Ruled {
         );
         // Said before the first plane is read: nobody waits for minutes without knowing it.
         let each = gpu.rule_seconds_a_plane();
+        let (all, minutes) = (each * self.planes as f64, self.minutes);
         eprintln!(
-            "the rule's time : about {:.0} s by its trial, {each:.3} s for each of {} planes, and more \
-             on a card that others use",
-            each * self.planes as f64,
+            "the rule's time : about {all:.0} s by its trial, {each:.3} s for each of {} planes with every \
+             branch of the text taken, and more on a card that others use{}. It is ended after {minutes} \
+             minutes",
+            self.planes,
+            match gpu.rule_by_the_cards_clock() {
+                true => "",
+                false => ". The card has no clock of its own: others' work counts as the rule's",
+            }
+        );
+        ensure!(
+            all <= 60.0 * minutes,
+            "--rule: by its trial it takes about {:.0} minutes for {} planes, and --rule-minutes gives \
+             it {minutes}. Give it more, or work it out in the array that you hand in",
+            all / 60.0,
             self.planes
         );
         Ok(())

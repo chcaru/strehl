@@ -13,6 +13,10 @@ const RULE_NONE_HIGH: u32 = 0xff800000u;
 
 var<workgroup> rule_counts: array<atomic<u32>, 3>;
 
+// Which way this pixel goes at every branch of the text, a bit, in the trial's own words
+// (`rule-trial.rs`); nothing in the fold, where nobody reads it.
+var<private> rule_ways: u32;
+
 fn rule_gid(id: vec3<u32>, nwg: vec3<u32>) -> u32 {
     return id.x + id.y * nwg.x * 256u;
 }
@@ -44,7 +48,7 @@ fn rule_start(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgro
 }
 
 // `hull` over the planes that the rule admits: a = (plane, least, greatest, n),
-// b = (the grid's width, first word of the counts, 0, 0), f.w = the plane's
+// b = (the grid's width, first word of the counts, the trial's ways, 0), f.w = the plane's
 // number in the stack; sample (i, j) of the grid is the pixel
 // (f.x + f.y i + f.z j, g.x + g.y i + g.z j) of the upright picture.
 @compute @workgroup_size(256)
@@ -54,6 +58,7 @@ fn rule_hull(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgrou
     workgroupBarrier();
     let i = rule_gid(id, nwg);
     if (i < p.a.w) {
+        if (p.b.z != 0u) { rule_ways = 1u << (t % p.b.z); }
         let gi = f32(i % p.b.x);
         let gj = f32(i / p.b.x);
         let may = bounds(Here(p.f.w, p.f.x + p.f.y * gi + p.f.z * gj, p.g.x + p.g.y * gi + p.g.z * gj, 0.0));

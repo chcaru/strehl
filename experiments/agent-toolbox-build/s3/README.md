@@ -29,9 +29,10 @@ plane, the clamp goes by all planes, as without a rule.
 | --- | --- |
 | The door: what a text may hold, and the refusal with its line | `crates/strehl-gpu/src/rule.rs` |
 | The four kernels that ask the rule | `crates/strehl-gpu/src/rule.wgsl` |
-| Their buffers, and their place in the fold | `crates/strehl-gpu/src/rule-fold.rs` |
-| `--rule`, `--field`, `--field-place`, `--placebo`, `--turn`, and the mark | `crates/strehl-cli/src/merge_cmd/window-rule.rs` |
-| `rule=`, `fields=`, `placebo=` | `scripts/bench/rule.py`, `scripts/bench/__init__.py` |
+| Their buffers, their place in the fold, and their clock | `crates/strehl-gpu/src/rule-fold.rs` |
+| The text of the trial, with every branch taken | `crates/strehl-gpu/src/rule-trial.rs` |
+| `--rule`, `--field`, `--field-place`, `--placebo`, `--rule-minutes`, `--turn`, and the mark | `crates/strehl-cli/src/merge_cmd/window-rule.rs` |
+| `rule=`, `fields=`, `placebo=`, `minutes=` | `scripts/bench/rule.py`, `scripts/bench/__init__.py` |
 
 - `fold.wgsl` is not touched. The rule's kernels are a program of their own, compiled in front of the
   engine's parameters and buffers, and only when a rule is given. They are never put into the pipeline
@@ -217,27 +218,73 @@ rose some 45 times (the reviewer's figures), so no count of that kind would have
    another program's work only adds. If the rate means more than 4 s for one plane, or one try takes
    0.25 s, the rule is refused. No try is larger than a piece of part 3 may be, 2e9 steps: a dear band
    that the smaller tries missed would else come all at once (a test in numbers alone, which fails
-   without that limit). What the trial finds is said for all planes before the first one is read, and
-   the bench says it aloud from 10 s on: at 4 s a plane, 200 planes take 13 minutes.
+   without that limit). The trial is handed the place of its rows, the caller's arrays there, plane 0
+   and `h.size` 0. It does not go by them at a branch: see "Every branch in the trial". What it finds is
+   said for all planes before the first one is read, and the bench says it aloud from 10 s on.
 3. *The plane in strips.* The kernel that runs the text is cut into pieces of whole rows, each sent by
    itself, waited for and timed (`Hold`). The first has 65,536 samples. The next is twice as large only
-   where the last took under 0.06 s, and an eighth where one took 0.25 s or more. Three slow ones in a
-   row, or more than 4 s for one plane, and the fold ends with a message. One slow piece does not end
-   it: another program may have had the card. The place that a sample is told of is the same to the bit
-   (test).
+   where the last took under 0.12 s, and an eighth where one took 0.25 s or more. Three slow ones in a
+   row, or more than 60 s for one plane, and the fold ends with a message. The place that a sample is
+   told of is the same to the bit (test).
+4. *An end for the whole* (`--rule-minutes`, `minutes=`). A merge by a rule ends 20 minutes after its
+   trial began, unless the caller names another number, 180 at most. Everything counts: other programs'
+   work, the reading of the planes, the engine's own part. It is looked at before each plane and after
+   each piece. Where the trial's figure for all planes is over that already, no plane is read.
 
 **Why that is enough** (DERIVED, from the numbers below and the reviewer's run). Windows waits 2 s. The
 slowest that was seen is the reviewer's rule, some 4e-10 s for each number that went through a thread's
 own memory. At that rate the first tile of the trial takes under 2 ms at the most steps, the first piece
-0.1 s, and the largest piece there can be 0.8 s even if no clock were read. With the clock no piece is
-over 0.26 s (test, over six rates and four rules). A branch that is dear only on some planes or at some
-pixels can pass the trial. It is counted in full by part 1, and part 3 is timed on every plane.
+0.1 s, and the largest piece there can be 0.8 s even if no clock were read. That limit hangs on no
+clock. With an idle card's clock no piece is over 0.26 s (test, over six rates and four rules).
 
 What that does not promise. A text 20 times slower for each step than the slowest seen would hold the
-card for 2 s in its first piece. The trial would refuse it, unless it is so slow only at places that the
-trial did not ask about. The clock is the program's own, so the time that other programs hold the card
-is in it: on a very busy card a good rule can be refused, and the message says how long it took. A card
-some 20 times slower than this one has not been considered: all rates here are of one card.
+card for 2 s in its first piece. The trial would refuse it. A card some 20 times slower than this one
+has not been considered: all rates here are of one card.
+
+### Every branch in the trial
+
+A trial that asks the text as it is meets what its own pixels lead to. `if h.plane > 100.0 { ... }`
+passed as the cheapest rule there is. Now the trial runs a text of its own, made from the caller's by
+the compiler's own tree: at each `if` and `switch` a pixel is told which side to go. The pixels of a
+group go different ways, up to 32, and together they come to every line that can be reached. The card
+runs 32 pixels side by side and waits for all of them, so no side is told as free. The question at a
+branch is still worked out, for it can be what is dear.
+
+**It still tells too little** (MEASURED by the reviewer, `reviews/review-s3-clock.md`). The same lines
+through a rule's own memory, 6 to 7 ms a plane in every fold, were told as 6 ms in the open, 4 behind
+one `if`, 2 as the last of 8 ways and 1 as the last of 31. For sums a group takes as long as all lines
+together. Through memory it does not: where one pixel of 32 goes there, the card moves a 32nd of the
+data. So 32 times too cheap is the worst (ARGUED). A rule that is let in for this is stopped by the
+fold, at 60 s for a plane or at the end for the whole, and the size of a piece keeps the driver safe.
+
+What this means for a caller:
+
+- A branch that none of his pixels ever takes counts all the same. That is on purpose.
+- The figure that is printed is neither the likely one nor the most. It can be too high, for sides that
+  no pixel takes, and too low, for memory behind a branch.
+- A text whose branches lie so deep in one another that they need more than 32 ways is refused.
+  Branches one after the other need no more ways than one of them.
+- Not covered: a line that takes longer for some values than for others, with no branch in it. The
+  pieces and their clock are there for that.
+
+### The card's own clock
+
+The time of a piece is read from the card: when its pass began, and when a pass after it began that does
+nothing and has to wait for the piece's buffers. A wait for other programs comes before the first and is
+not in it. Where the card has no such clock, or it tells more than went by, the program's own time
+counts, waits and all. The clock is asked for only where a rule was given: a fold without one runs on
+the same device as before.
+
+**A clock that told nothing** (MEASURED). The first form read the clock at the end of the piece's own
+pass. On this card and driver that reading does not wait: a dispatch of 14 ms was told as 0.001 ms. All
+tests passed, for each text that the door lets in is quick and nobody could see that it was told as too
+quick. The table of steps gave it away: 4000 steps took as long as 250. Now
+`the_cards_clock_waits_for_the_piece` runs a text with a loop, which goes round the door: 21.8 ms by
+the card where 27.2 ms went by with the way there and back. With the first form it says 0.0 ms, and
+with a second dispatch in the same pass too. The reviewer's probe agrees: of two texts of one count of
+steps the dearer took 6.04 ms a plane more by the wall and 7 by the card (MEASURED). All of this is of
+one card and one driver. What holds without that clock is the size of a piece, and the end for the
+whole.
 
 **The length of a table is read before the compiler reads it.** `-array<f32, 100000000>()` was refused
 only after the compiler had written it out in 0.39 GB. Now the words are looked at first: a table holds
@@ -248,23 +295,74 @@ struct, for thirty lines of those would be 2^30 numbers.
 A merge without a rule goes the old way: one test of an empty option for each frame (DERIVED).
 
 **What a step takes, at small sizes** (`what_a_step_costs`, 786,432 samples a plane, from a sixteenth of
-the most steps upwards and no further once a plane takes 0.02 s; the least of 40 planes on a PC at work,
-MEASURED):
+the most steps upwards; the least of 40 planes, by the card's own clock, MEASURED):
 
-| What the text does | Milliseconds a plane, from a sixteenth of the most steps to the most |
-| --- | --- |
-| Products and sums | 2.3, 2.5, 2.4, 4.5, 4.3 |
-| Powers | 6.1, 3.8, 4.3, 4.2, 3.9 |
-| Divisions | 3.9, 4.1, 4.6, 4.2, 4.2 |
-| Reads of an array, each far from the last | 4.1, 2.7, 2.8, 2.7, 2.9 |
-| A table of 64 numbers | 2.5, 2.4, 2.3, 2.9, 2.5 |
-| A variable of 32 numbers, written and read | 2.5, 2.6, 3.0, 3.4, 4.0 |
+| What the text does | Milliseconds a plane, from a sixteenth of the most steps to the most | A step |
+| --- | --- | --- |
+| Products and sums | 0.06, 0.07, 0.08, 0.08, 0.12 | 2e-14 s |
+| Powers | 0.09, 0.08, 0.09, 0.11, 0.14 | 2e-14 s |
+| Divisions | 0.08, 0.09, 0.09, 0.11, 0.14 | 2e-14 s |
+| Reads of an array, each far from the last | 0.09, 0.12, 0.15, 0.24, 0.39 | 1e-13 s |
+| A table of 64 numbers | 0.08, 0.09, 0.09, 0.10 | 1e-14 s |
+| A variable of 32 numbers, written and read | 0.08, 0.22, 0.38, 0.72 | 2e-13 s |
 
-Most of each figure is the sending and the waiting, some 2.3 to 4 ms. Even with that counted in, at the
-most steps no kind of step took over 1.5e-12 s. So a rule of the most steps needs about 0.12 s for a
+By the program's clock each of these was 2.3 to 4.5 ms in the first form of this table: nearly all of it
+was the way there and back. At the dearest of these a rule of the most steps needs about 0.02 s for a
 plane of the largest window that was kept, 1296 x 1296 samples of twelve sites, and no piece of it over
-5 ms (DERIVED). None of the rules that the door now lets in comes near a limit here: the clock is there
-for what nobody thought of.
+0.5 ms (DERIVED). None of the rules that the door now lets in comes near a limit here: the clock is
+there for what nobody thought of.
+
+### What the review of slice 2 found in the clock, before and after
+
+Slice 1's clock was the program's own. A first mend timed a piece that does nothing after a slow one and
+took that wait off. The review (`reviews/review-s3-slice-2.md`) named three weaknesses of that; slice 2
+itself waits for a use and is not here. Each has a test that was run on the code before its mend.
+
+**How the card is made busy** in `a_busy_card_neither_stops_a_good_rule_nor_hides_a_dear_one`: the test
+starts itself once more as another program with a device of its own. That one sends dispatches of about
+0.4 s, always one ahead. Work in many short dispatches is no test: the card shares those
+out, and a wait was 5 ms.
+
+| | Before | Now |
+| --- | --- | --- |
+| A rule that admits every plane, on that card | Slice 1's clock refused it: "on a trial 1024 samples took 0.33 s" (MEASURED) | It passes: under 0.001 s a plane by the card, where 3.4 and 5.2 s went by (MEASURED) |
+| (a) A rule's own time booked as waiting | First mend: a rule of 32 s a plane was booked at 13 to 26 s (the review). The test, in numbers alone, fails there: 7.64 of 8.06 s | None of it is (the same test). On the card a rule of 0.0005 s a plane alone is told as 0.0005 s behind the other program, where 4.8 and 5.9 s went by (MEASURED) |
+| (b) Dear in the fold, cheap in the trial | `if h.plane > 100.0 { ... }`: 0.0012 s a plane, where the same lines without the `if` have 0.0020 and none have 0.0008: the test fails (MEASURED) | 0.0007 s with the `if` and without it, 0.0002 without the lines (MEASURED). For a place, for lines after an early `return` and for a `case` 0.0006 to 0.0007 |
+| (c) Nothing ends a long fold for time | 182 planes of 59 s each: not stopped after 179 minutes: the test in numbers fails | Stopped in the plane in which 20 minutes are over. With the program: `minutes=0.001` ends the merge with its message, and `minutes=1e-8` is refused by the trial's own figure (`test-bench-rule.py`) |
+
+No rule that the door lets in was found to need over 0.02 s for the widest plane on this card. So (a)
+could not be shown to fail on the card, only in numbers. And that test proves arithmetic and no more:
+it hands `own` the true time as the card's reading, so what is booked is that by its making. It guards
+against going back to the first mend. What shows on the card that others' work is not booked, and the
+rule's own is, is the test on the busy card, with the check that the clock waits for the piece.
+
+Checked with this (MEASURED, by the author; main is `6568ebd86`, its program that of `4abc586fd`):
+
+| Check | Result |
+| --- | --- |
+| No rule: `off.py` against main's program, the made stack (whole render, fill, fold and finish) and one kept window (fold), card and processor | the same bytes; each control another |
+| The door: the 80 texts of the first review and `lost-the-device.wgsl`, to both programs, on a window without its planes | the 69 that main refuses are refused; four more are: chains of 200 to 5400 `else if` |
+| strehl-gpu with the card, one program at a time | 17 programs, 90 tests, all passed (`every_plane_takes_as_many_dispatches` with `STREHL_GPU_PROFILE=1`, which it asks for). `pit-review`, `byte-freeze` and the census were not run |
+| strehl-cli, library | 873 passed, 0 failed |
+| Clippy, `--all-targets --no-deps -D warnings` | strehl-gpu: nothing. strehl-cli stops at its older findings, eight in the library and 34 with its tests; none is in a file that this changes |
+| `test-bench-rule.py` and `test-bench-replay.py` with the branch's program | 9 and 18 passed |
+| `test-help.py` with the program | 64 passed (1 skipped) |
+| Without it: `test-bench`, `-finish`, `-guards`, `-m1`, `-gaps`, `-p1`, `test-shelf` | passed, those skipped that need the program |
+
+### Open
+
+- **The trial asked once for each way.** Let a whole group go one way, ask once for each way, and add
+  the times. That would not be too low (ARGUED, the reviewer's proposal). Until then the figure of a
+  text with branches is no upper bound.
+- **The program does not check its clock.** `the_cards_clock_waits_for_the_piece` is an ignored test,
+  seen on one card with one driver. It is to be run after every update of the driver, until the program
+  checks its clock itself: one loop of its own before a trial, and the wall's time where the card says
+  less than half of it.
+- **A clock that says nearly nothing, but not 0, is believed.** 0, no clock, and more than went by are
+  not; then the wall's time counts. With such a clock no rule would be found slow. What then still
+  holds: a piece has 2e9 steps at most, and the whole ends after 20 minutes by the program's own clock.
+  A piece would come to the driver's 2 s only on a card some 5000 times slower at a step than this one
+  (DERIVED, the reviewer's).
 
 The refusals are seen on the card with the limits taken down to nothing, so that the lightest rule comes
 under them (`a_rule_that_holds_the_card_is_stopped`): the trial refuses it and leaves a fold without a
@@ -306,8 +404,7 @@ largest try fails with its limit taken out.
 no callback: it waits by the number of its own submission, through the same `lost::wait` as the fold. So
 there is no callback of a strip to lose. Where the 0.25 s of one look end just as another thread's wait
 empties the queue, that function now looks again, and no longer calls the card lost. The time of that
-second look is in the strip's own time, so it can make a strip look slow, never quick; three slow ones
-in a row stop a rule, and one does not.
+second look is not in the strip's time where the card's own clock is read.
 
 **A rule beside the join of exposures** (`STREHL_PYRAMID_ONE_EXPOSURE`, `on` and `untied`; MEASURED in
 `tests/rule.rs`, in one fold, in halves and in pieces). They work together, and nothing is refused. The
