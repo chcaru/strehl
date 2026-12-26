@@ -79,7 +79,7 @@ QUEUE = (                                       # `python scripts/bench queue`: 
      'of free memory; a window of few shots for 2, or for what BENCH_NEED_GB says.'),
     ('Starts the engine and does NOT wait', 'renders, fold, finish, why, replay, by_size, '
      'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the places that sheet '
-     'and price develop, and .white() of a picture; the quick side of '
+     'and price develop, and .white() of a picture, but where the whole has to be made for them, as for Relief, it waits; the quick side of '
      'look(quick=True), but not a photograph beside it, whose whole is made the first time; and the short first run for new '
      'settings; every example (run ...) and the tour, but for a window that they render; a study, which takes no turn of its '
      'own. If your PC wants a turn for these, take one hold round them:'),

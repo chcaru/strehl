@@ -200,6 +200,39 @@ Held against plane 102, as the record did it, the last four read 0.97, 0.73, 0.9
 made with the program of main on a window that an older one filled, so it is a look; it equals the
 older program's fold to the bit.
 
+## After main came in
+
+Main at 7f9fc631a, with the guards, the studies and the practice of the squad, was merged into this
+lane. Every file that `sheet` and `questions` write goes through the doors of `closed.py` since: whole
+or not at all, never over a file, never into a capture. Two who answer one page of questions at once
+lose nothing. The page `queue` names the places that `sheet` and `price` develop, and `.white()`, among
+what does not wait for the card.
+
+The whole of `test-help.py` with the program, which had not been run on these pages before, found four
+more, all mended:
+
+- After a `sheet`, a page of `compose` failed where another store was in use by then: the letters were
+  still looked for in the old one.
+- The pages of `sheet` and `questions` did not say how to be rid of what they write.
+- `.text` was promised of every picture and was there on kept ones alone. Elsewhere it is None now.
+- A sentence of a page that speaks for several arguments was cut short for all but the last of them.
+  That fault is older than this lane.
+
+**The reader's third look**, at the merge, the foot of `sheet` and `finish(w, light=...)`. It ran no
+program. The merge had lost nothing that it found; the writers held against files that were there or
+came meanwhile, captures, a full disk, and four programs at once. What it found besides is mended, with
+tests by the author, who alone has read these last lines:
+
+- Two places opened at one size have one shape, so a fold of one was taken as the other's by `sheet`
+  and `finish`, and by `drawing`, `price`, `texture` and `foreign` too. A fold knows its
+  window now, and all of these refuse another. A bare array still knows nothing.
+- `.text` could be the text of another function that differed in name and remarks alone.
+- The foot did not say that a finished place had numbers handed in, a lens measured on that place alone,
+  a window that another build filled, or one filled under other switches.
+- A kept picture was shown as it lay before the photograph was turned.
+- `questions` took `.htm` and named a page `.html`; its page did not name the lock file that `read`
+  leaves.
+
 ## What is not built, and why
 
 - **The winner of a fold with two reads.** The engine tells of the first read only.
@@ -211,11 +244,8 @@ older program's fold to the bit.
 ## Run it again
 
 ```
-python scripts/test-bench-gaps.py                # 61 tests; without BENCH_PROGRAM three are skipped
+python scripts/test-bench-gaps.py                # 68 tests; without BENCH_PROGRAM three are skipped
 python scripts/test-help.py Pages                # every page against the code, and the searches
 ```
 
-With `BENCH_PROGRAM` the skipped ones fold, finish and develop a made beetle. The whole file ran so with
-the program of main at 3bf2ce304. The examples of `window`, `fold`, `drawing`, `price`, `sheet`,
-`questions` and `develop` ran with it after the mends of the first look, at 27063370d; what changed since
-is under these tests.
+@@

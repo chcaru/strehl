@@ -45,8 +45,16 @@ def find(word, mine=None):
 
 
 @functools.lru_cache(32)
-def _face(file, axes):
+def _kept(file, axes):
     return Face(file, dict(axes) if axes else None)
+
+
+def _face(file, axes):
+    f = _kept(file, axes)
+    if not pathlib.Path(f.file).is_file():          # the store was cleared, or another one is in use now: cut it again
+        _kept.cache_clear()
+        f = _kept(file, axes)
+    return f
 
 
 def face(word, mine=None):

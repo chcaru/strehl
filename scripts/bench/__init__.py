@@ -796,8 +796,8 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         One torn glint: find the planes that hold it whole in w.planes, and take the mean of those,
         those = numpy.mean([w.planes[k] for k in range(3, 7)], 0). Laid into the merge with a soft mask m, [i, j, 1],
         light = a.light * (1 - m) + those * m mends it. finish(w, light=light) carries it on. seam(light, m[..., 0], a.light)
-        looks for a step at its edge: keep that edge under 3 px wide, for of a softer one seam sees little, and read
-        its .dropped.
+        looks for a step at its edge: keep that edge under 3 px wide, for of a softer one seam sees little, and
+        read how many pieces of that edge it left out.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept. With planes= the copy lies in w.store while
         it is folded: 26 planes of a wide window took 2 GB there.
@@ -853,7 +853,8 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         a._numbers = a.numbers = [w.numbers[k] for k in chosen]
         a._of = len(w.numbers)
         # Only what differs from the fill: the whole recipe is in .about.
-        a._how = _other(w, recipe) + f', without the {without}' * bool(without) + f', {leave_out} left out' * bool(leave_out)
+        a._how = _other(w, recipe) + f', without the {without}' * bool(without) + f', {leave_out} left out' * bool(leave_out) + _filled_with(w)
+        a._w = w
         a._hull, a._twice = hull, twice
         if not without and not leave_out:
             a._plain = lambda: fold(w, recipe, planes=planes, without='clamp', on='processor' if on == 'processor' else 'card', camera=camera,
@@ -861,6 +862,29 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         return a
     finally:
         shutil.rmtree(out, ignore_errors=True)
+
+
+def _whose(w):
+    """Which shots a window is of, and which place of them; None for one that does not say."""
+    about = getattr(w, 'about', None)
+    return (_sha(json.dumps(about['stack']).encode()), tuple(w._size), w.turn, tuple(w._place)) if about and 'stack' in about else None
+
+
+def _same_place(w, a):
+    """Refuse light that remembers another window, for two places opened at one size have one shape."""
+    its, mine = _whose(getattr(a, '_w', None)), _whose(w)
+    if its and mine and (its[:3] != mine[:3] or its[3] not in (mine[3], tuple(w._rect))):
+        raise ValueError('this light is of another window, ' + ('at another place, ' + str(a._w.where(0, 0)) if its[:3] == mine[:3] else
+                         'of other shots or turned otherwise') + f', and the window here begins at {w.where(0, 0)}. Fold that place of this one')
+
+
+def _filled_with(w):
+    """In words, the switches that somebody filled a window with, beyond those of its merge. The rest is the bench's own."""
+    about = getattr(w, 'about', None) or {}
+    given = about.get('switches') or {}
+    names = {k for k in {*given, *RENDER} if given.get(k) != RENDER.get(k)} if given else set()
+    names -= {*PACE, *w.recipe, 'STREHL_CACHE_DIR', 'STREHL_WARPMAP'}
+    return f', in a window filled under {", ".join(f"{k}={given.get(k, chr(39) * 2)}" for k in sorted(names))}' if names else ''
 
 
 def _other(w, recipe, named=False):

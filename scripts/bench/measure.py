@@ -5,6 +5,7 @@ names an input that fools it all the same, and test-bench-measure.py holds that 
 that a picture is good."""
 import numpy as np
 
+from . import _same_place
 from .help import call
 
 CELL, PAIR_CELL = 24, 48        # pixels: a cell of `texture`, a cell of `foreign`
@@ -117,6 +118,7 @@ def _with_its_neighbours(k):
 
 
 def _light_of(w, a):
+    _same_place(w, a)
     light = getattr(a, 'light', a)
     if np.shape(light)[:2] != w.shape:
         raise ValueError(f'the picture is {np.shape(light)}, and the place of this window {w.shape}')

@@ -7,6 +7,7 @@ import pathlib
 import cv2
 import numpy as np
 
+from . import _same_place
 from .detail import save_png
 from .drawing import CELL, Drawing, _apart, _blur, _drawn, _in_cells, _mean, _numbers, _off_the_cut, _under, _white
 from .help import call
@@ -75,6 +76,7 @@ class Price:
     `map`: the merge in grey with green on new or more light, red on new or more dark, blue on light and dark that went, amber where nobody knows."""
 
     def __init__(self, w, before, after, S, finished, ground, cell):
+        _same_place(w, before), _same_place(w, after)
         a, b = _merge_of(before, 'before'), _merge_of(after, 'after')
         for v, which in ((a, 'before'), (b, 'after')):
             if v.shape != (*w.shape, 3):

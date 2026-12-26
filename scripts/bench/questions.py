@@ -26,11 +26,16 @@ class Questions:
 
     def __init__(self, file):
         self.file = pathlib.Path(file).resolve()
-        note = json.loads(self.file.read_text('utf-8'))
+        note = self._note()
         if note.get('kind') != 'questions':
             raise ValueError(f'{self.file.name} was not written by questions')
         self.asked, self._mark, self._said = [q['question'] for q in note['asked']], note['mark'], note['answers']
         self.page = self.file.with_suffix('.html')
+
+    def _note(self):
+        if not self.file.is_file():
+            raise FileNotFoundError(f'{self.file} is not there: it holds the questions and the answers of its page')
+        return ph.read(self.file)
 
     @property
     def answers(self):
@@ -76,7 +81,7 @@ class Questions:
             raise ValueError((f'there is no question {strange[0]}' if strange else 'no line of this names a question, as "2: yes" does')
                              + f'. There are {len(self.asked)}. Nothing was kept')
         with closed.alone(self.file):                   # another may have answered since it was read
-            note = ph.read(self.file)
+            note = self._note()
             note['answers'].append({'by': by, 'words': found, 'text': str(text)})
             ph.write(self.file, note)
         self._said = note['answers']
@@ -113,8 +118,9 @@ def questions(out, asks=None, *, foot='', mb=6):
 
     When: A new animal lies on the stage and there is no master. May the capture begin, which side up, is the thread its own?
         Four questions at once, not four messages.
-    Changes: writes a new page, .html, and a .json beside it that keeps the questions and the answers; an old file is never
-        written over. Nothing is sent. It never asks for permission: it is the question.
+    Changes: nothing of a photograph. It writes a new page, .html, and a .json beside it that keeps the questions and the
+        answers. .read(...) leaves an empty .json.lock there too, for two may answer at once. Delete them, and the questions
+        are gone. An old file is never written over. Nothing is sent. It never asks: it is the question.
     Group: Beside the calls
     Asked as: several questions, questions on one page, list of questions, ask before the capture, no master yet, new
         animal, questionnaire, form, yes or no, ask him more than one thing, ask three
@@ -151,6 +157,8 @@ def questions(out, asks=None, *, foot='', mb=6):
     if isinstance(asks, str):
         raise ValueError('asks= is a list of questions: put this one in [ ]')
     out = leaf.place_for(out)
+    if out.suffix != '.html':
+        raise ValueError(f"this page is an .html file, not {out.suffix!r}: out='questions.html'")
     if out.with_suffix('.json').exists():
         raise FileExistsError(f'{out.with_suffix(".json")} is there already. Take a new name')
     rows, noted = [], []

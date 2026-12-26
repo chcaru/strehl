@@ -10,7 +10,7 @@ import tempfile
 
 import numpy as np
 
-from . import _aloud, _environment, _picture, _program, _run, _upright, _warned, _which
+from . import _aloud, _environment, _filled_with, _other, _picture, _program, _run, _same_place, _upright, _warned, _which
 from .help import call
 
 
@@ -81,6 +81,7 @@ class Finish:
 def _lying(w, light):
     """Upright light of the place, or of all that was kept, as the engine takes it: site planes over the window. What
     lies round the place is the whole render's merge."""
+    _same_place(w, light)
     light = np.asarray(light.light if hasattr(light, '_source') else light, np.float32)     # or what fold or replay gave
     sites, all_of_it = w.about['sites'], w._rect[2:][::-1 if w.turn % 2 == 0 else 1]
     if len(sites) != 12:
@@ -107,12 +108,14 @@ def _how_to_fill(w):
             'is rendered.')
 
 
-def _made_from(w, recipe, light):
-    """What a finished place was made from, in words."""
-    from . import _other
+def _made_from(w, recipe, light, measured=None, alone=False, same_build=True):
+    """What a finished place was made from, in words: its light, the switches, and what else makes it no whole render's."""
     source = getattr(light, '_source', None)
-    return ("the window's own merge" if light is None else f'a {source}' if source else 'light that was handed in without a source') + _other(
-        w, recipe, named=light is not None)
+    return (("the window's own merge" if light is None else f'a {source}' if source else 'light that was handed in without a source')
+            + _other(w, recipe, named=light is not None) + ('' if source and hasattr(light, '_how') else _filled_with(w))
+            + (', with the whole picture\'s numbers from a file that was handed in' if measured else '')
+            + (", with the lens's blur measured on this place alone" if alone else '')
+            + ('' if same_build else ', for a look only: another build filled the window'))
 
 
 @call
@@ -145,7 +148,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         b = finish(w, w.recipe | {'STREHL_GLINT_LAYER_RADIUS': '8'})
         print(abs(b.light - a.light).max() * 65535)      # how much the switch did, of 65535
         numpy.hstack([a.light, b.light]) * 4000
-    Gives: a finished place: .light is the linear light there, .merge what it was made from. It is a whole render's
+    Gives: a finished place: .light is the linear light there, .merge what it was made from, None where you gave light=. It is a whole render's
         master to the bit on two conditions: the merge is that render's own (light=w.whole), and so are the numbers
         (.measured names the render that filled the window). Folded anew by the same recipe it was within 0.3 of
         65535 on stacks that a program drew, from .edge pixels off a cut edge on. With numbers recovered from a
@@ -199,7 +202,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             _aloud(f'for a look only: another build filled this window, {w.build}')
         about = told['finished'] if light is not None else told[on]['finished']
         a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']))
-        a._made_from = _made_from(w, recipe, light)
+        a._made_from = _made_from(w, recipe, light, measured, alone, told['same_build'])
         if light is None:
             flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])
             a.merge = w._stand(_picture(w, flat))

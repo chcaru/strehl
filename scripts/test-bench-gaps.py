@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -593,6 +594,35 @@ class WhiteAndNumbers(unittest.TestCase):
         self.assertIn('depth 0.25', kept.said)
         self.assertIn('depth 0.25', kept.text.splitlines()[0])
         self.assertIn('return p.light * depth', kept.text)
+        texts = [f'def {name}(p):\n    # {words}\n    return p.light / 2\n' for name, words in (('f', 'first words'), ('g', 'other words'))]
+        said = {}
+        for n, text in enumerate(texts):                            # one code for the bench, and still two texts
+            f = {}
+            exec(text, f)
+            f = f['fg'[n]]
+            f.text = text
+            with mock.patch.object(develop.Picture, 'whole', whole), contextlib.redirect_stdout(io.StringIO()):
+                bench.develop(f, like=self.S, name=f'kept-{n}')
+                said[n] = f'kept-{n}'
+        for n, text in enumerate(texts):
+            self.assertIn(text, develop.named(self.S, said[n]).text)
+
+    def test_a_kept_one_is_not_shown_the_old_way_up(self):
+        develop = sys.modules['bench.develop']
+        def whole(picture):
+            picture.folder.mkdir(parents=True, exist_ok=True)
+            import tifffile
+            tifffile.imwrite(picture.folder / 'whole.tiff', np.zeros((*self.S.size[::-1], 3), np.uint16))
+        with mock.patch.object(develop.Picture, 'whole', whole), contextlib.redirect_stdout(io.StringIO()):
+            bench.develop(lacquer, like=self.S, name='deep')
+        self.assertEqual(develop.named(self.S, 'deep').crop((10, 10, 5, 5)).shape, (5, 5, 3))
+        kept = develop.named(self.S, 'deep')
+        self.S.turn += 2
+        self.addCleanup(setattr, self.S, 'turn', self.S.turn - 2)
+        with self.assertRaisesRegex(ValueError, 'another way up'):
+            kept.crop((10, 10, 5, 5))
+        with self.assertRaisesRegex(ValueError, 'another way up'):
+            bench.sheet(Path(self.S.folder).parent / 'k.png', {'deep': kept}, [('Its back', (300, 450))])
 
     def test_a_photograph_is_a_column_of_a_sheet_and_its_master_is_not_named(self):
         crop = lambda picture, rect: np.full((rect[3], rect[2], 3), 30000, np.uint16)
@@ -704,6 +734,14 @@ class ManyQuestions(unittest.TestCase):
         q.read(re.search('GAVE(.*?)END', said, re.S)[1])
         self.assertEqual(q.answers, {1: 'no. but only the left', 3: 'the head'})      # the second tap took b back
 
+    def test_a_page_has_the_name_that_it_says_and_a_lost_file_is_named(self):
+        with self.assertRaisesRegex(ValueError, 'an .html file'):
+            self.ask(['One?'], name='one.htm')
+        q = self.ask(['One?'], name='one.html')
+        q.file.unlink()
+        with self.assertRaisesRegex(FileNotFoundError, 'holds the questions'):
+            q.read('1: yes')
+
     def test_two_who_answer_at_once_lose_nothing_and_a_failed_page_leaves_nothing(self):
         q = self.ask(['One?', 'Two?'])
         both = [bench.questions(q.file) for _ in range(8)]
@@ -743,6 +781,53 @@ class Sheets(unittest.TestCase):
     def sheet(self, columns=None, rows=None, name='s.png', **more):
         return bench.sheet(self.root / name, columns or {'today': self.a, 'the cure': self.b, 'a shot': self.a},
                            rows or [('A glint', (110, 120))], **{'w': self.w, 'size': 100} | more)
+
+    def test_light_of_another_place_of_one_size_is_refused(self):
+        def window(x, stack=('one',)):
+            w = Made(skin=animal())
+            w.about, w._place, w._size, w.folder = {'stack': list(stack), 'sites': range(12)}, [x, 0, SIDE, SIDE], [9 * SIDE] * 2, self.root
+            w._rect, w.where = w._place, lambda i, j: (x + j, i)
+            return w
+        w, far, other = window(0), window(60), window(0, ('two',))
+        def fold(of):
+            a = bench.Folded()
+            a.light, a._w, a.numbers, a._of = of.planes[SHARP], of, of.numbers, len(of.numbers)
+            return a
+        lying = importlib.import_module('bench.finish')._lying
+        for name, call in (('sheet', lambda a: self.sheet(columns={'a': a}, name='x.png', w=w)), ('drawing', lambda a: bench.drawing(w, a)),
+                           ('price', lambda a: bench.price(w, w.planes[SHARP], a)), ('finish', lambda a: lying(w, a))):
+            for a in (fold(far), fold(other)):
+                with self.subTest(name), self.assertRaisesRegex(ValueError, 'another window'):
+                    call(a)
+        self.sheet(columns={'a': fold(w)}, w=w)
+
+    def test_the_foot_says_what_else_made_a_finished_place(self):
+        F, R = importlib.import_module('bench.finish'), importlib.import_module('bench').RENDER
+        w = types.SimpleNamespace(recipe={}, about={'switches': R | {'STREHL_CACHE_DIR': 'x', 'STREHL_DECODE_THREADS': '4'}})
+        self.assertEqual(F._made_from(w, None, None), "the window's own merge")
+        w.about['switches'] |= {'STREHL_GLINT_LAYER': 'off'}
+        words = F._made_from(w, None, None, measured='x.json', alone=True, same_build=False)
+        for said in ('filled under STREHL_GLINT_LAYER=off', 'a file that was handed in', 'this place alone', 'another build'):
+            self.assertIn(said, words)
+        self.assertNotIn('CACHE', words)
+
+    def test_a_sheet_is_there_whole_or_not_at_all(self):
+        def ends(file, codes):
+            Path(file).write_bytes(b'half')
+            raise OSError('the disk is full')
+        with mock.patch.object(sys.modules['bench.sheet'], 'save', ends), self.assertRaises(OSError):
+            self.sheet()
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_its_letters_outlive_the_folder_that_kept_them(self):
+        F = importlib.import_module('bench.faces')
+        F._kept.cache_clear()
+        with tempfile.TemporaryDirectory(dir=self.root) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            self.sheet(name='one.png')
+        with tempfile.TemporaryDirectory(dir=self.root, ignore_cleanup_errors=True) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            F._letters.cache_clear()
+            self.sheet(name='two.png')
+        F._kept.cache_clear(), F._letters.cache_clear()
 
     def test_it_is_as_wide_as_a_telephone_and_its_pixels_are_the_places_own(self):
         import cv2
@@ -849,7 +934,7 @@ class Sheets(unittest.TestCase):
 
     def test_a_finished_place_says_what_it_was_made_from(self):
         finish = importlib.import_module('bench.finish')
-        w = mock.Mock(recipe={'STREHL_A': '1', 'STREHL_B': '2'})
+        w = mock.Mock(about={}, recipe={'STREHL_A': '1', 'STREHL_B': '2'})
         merge = mock.Mock(_source='merge of planes 3 to 7 alone, 5 of the 16 that the window holds')
         for recipe, light, says in ((None, None, 'the window\'s own merge'), ({'STREHL_A': '3', 'STREHL_B': '2'}, None, 'the window\'s own merge, STREHL_A=3'),
                                     ({'STREHL_A': '1'}, None, 'STREHL_B=as the engine has it'), (None, merge, 'a merge of planes 3 to 7 alone'),

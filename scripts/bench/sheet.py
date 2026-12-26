@@ -4,7 +4,7 @@ import re
 
 import numpy as np
 
-from . import closed, draw, faces
+from . import _same_place, closed, draw, faces
 from . import page as leaf
 from .help import call
 from .look import _curve, _shown, _side, save
@@ -82,6 +82,7 @@ def _of(what, w):
             raise ValueError('a merge or a plane does not know its place: give the window that it is of, w=')
         if a.shape != (*w.shape, 3):
             raise ValueError(f'an array of {a.shape} is not the light of this window\'s place, {(*w.shape, 3)}')
+        _same_place(w, what)
         return _Bare(a, w, None), MERGE, _may_leave('a ' + what._source, 'a merge') if hasattr(what, '_source') else ARRAY
     side = _side(what, {}, False)
     if side.picture is None:
@@ -165,7 +166,7 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     """Lays titled rows of true pixels on one tall picture for a telephone, columns side by side.
 
     When: I want to show my person on his phone, place by place, one sharp shot beside today's picture and the one with the cure.
-    Changes: writes one new .png, and refuses a name that is taken. It never asks.
+    Changes: writes one new .png, and refuses a name that is taken; delete the file, and nothing is left of it. It never asks.
     Group: Beside the calls
     Asked as: sheet for the phone, telephone, send him pictures, before and after, side by side for the owner, contact
         sheet, titled rows, crops in a row, several places in one picture, single shot beside today, strip, report picture, mobile,
@@ -205,7 +206,7 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     Costs: for each finished or developed picture and place not seen before, a short run of Strehl's Develop. Merges and
         planes cost nothing.
     Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Know that two pictures of one
-        size were turned, cut or exposed otherwise. Know a name in your words: it refuses paths, days, serial numbers and
+        size were turned, cut or exposed otherwise, or that you changed the .light of a merge after it was made. Know a name in your words: it refuses paths, days, serial numbers and
         addresses there, as every page does, but takes the bare name of a file, a folder or a person. What a picture says of
         itself stands on the foot without its file, its master and its folders (.kept_back has it whole).
         Mix developed pictures with bare merges: they are not of one display, and it refuses. Take a plane to the finished picture: finish(w,

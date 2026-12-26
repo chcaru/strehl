@@ -157,7 +157,7 @@ def named(S, name):
             p = Kept(whole, S, name=name, whole=True)
             p.said, p.folder, p.turned = note['said'], whole.parent, note.get('turn', S.turn)
             p.settings = note['settings']           # those that its light went through; they are in its pixels already
-            text = whole.with_name('code.txt')
+            text = whole.with_name(note.get('text') or 'none')
             p.text = text.read_text('utf-8') if text.is_file() else None
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
                 p.kind = 'not true'
@@ -372,6 +372,7 @@ class Picture:
 
     _called = 'picture'
     kind = 'true'
+    text = None                                     # of a kept picture that a function made: see `named`
 
     def __init__(self, S, settings=None, code=None, *, master=None, full=False):
         self.S, self.code = S, code
@@ -648,7 +649,8 @@ class Picture:
     def white(self):
         """The least grey light, 1.0 the sensor's white, that these settings show as white, 254.5 of 255 or more: what a tool such as
         `pure` wants as white=. None where light up to 64 is still darker, and then it says how light that comes out. A stair of
-        grey is laid into the middle of a copy of the master, and Strehl develops it: a run or two of Develop."""
+        grey is laid into the middle of a copy of the master, and Strehl develops it: a run or two of Develop, or the
+        whole picture where a setting carries light from far away, as Relief does."""
         many, side, step = 9, 48, 1 / 8                 # blocks a row, their side in pixels, stops from one to the next
         (W, H), wide = self.S.size, many * side
         if min(W, H) < wide:
@@ -691,7 +693,9 @@ class Picture:
             self.whole()                            # another process cannot run this code again, but it can read it
             text = _text_of(self.code.f)
             if text:
-                closed.keep(self.folder / 'code.txt', lambda f: f.write(f'# {self.said}\n{text}'.encode()))
+                text = f'# {self.said}\n{text}'.encode()        # two functions may differ in name and words alone, and share a key
+                note['text'] = f'code-{ph.digest(text.decode())}.txt'
+                closed.keep(self.folder / note['text'], lambda f: f.write(text))
         self.S.remember(pictures={name: note})
         self.name = name
 
@@ -844,6 +848,10 @@ class Kept(Finished):
                              'give its function once more, develop(function, settings, out=..., hdr=True), if it acts before the curve')
         self._stands()
         return Picture.write(self, out, **more)
+
+    def crop(self, rect):
+        self._stands()
+        return super().crop(rect)
 
     def keep(self, name):
         raise ValueError(f'this picture is kept already, under the name {self.name!r}')
