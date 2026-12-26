@@ -4215,6 +4215,22 @@ REGISTRY: dict[str, Declared] = {
             "experiments/quality-fixes-2026-12-18/qf-glintsquares.md."
         ),
     ),
+    "STREHL_GLINT_LAYER_SPARE": Declared(
+        kind="control",
+        default="off (the layer is drawn over lit lines and small glints beside a brighter one)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): word_env(SPARE_ENV), off or vouched. `vouched` -> "
+            "each pixel keeps the shot that shows the most of a thin lit thing (glint-spare.rs, "
+            "`gl_open` and `gl_line` on the device), and layered() lowers the cores and the mask by "
+            "glint_spare::guard()."
+        ),
+        note=(
+            "Candidate, off until reviewed and timed (rule 51). Lane qf-glintlines; "
+            "experiments/quality-fixes-2026-12-18/qf-glintlines/README.md."
+        ),
+    ),
     "STREHL_GLINT_LAYER_SPLIT_CAP": Declared(
         kind="control",
         default="4 (optical_restore::BODY_CAP, GR1's cap; read only with RESTORE=split)",

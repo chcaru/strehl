@@ -1161,6 +1161,17 @@ owed = ["its review: not fit alone; with the ring, a switch only"]
 source = "experiments/quality-fixes-2026-12-18/reviews/qf-glintring.md 3-4; check-defaults.py 4186"
 record = "experiments/quality-fixes-2026-12-18/reviews/qf-glintring.md"
 
+[STREHL_GLINT_LAYER_SPARE]
+what = "Keeps a lit line or a small glint beside a brighter one, where one shot shows it."
+stage = "merge"
+values = ["off", "vouched"]
+default = "off"
+rung = "not-cleared"
+timed = false
+owed = ["its review", "one whole stack, and its time"]
+source = "experiments/quality-fixes-2026-12-18/qf-glintlines/README.md"
+record = "experiments/quality-fixes-2026-12-18/qf-glintlines/README.md"
+
 [STREHL_GLINT_LAYER_BRIGHT]
 what = "Share of white a glint's core must reach."
 stage = "merge"
