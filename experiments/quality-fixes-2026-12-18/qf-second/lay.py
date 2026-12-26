@@ -13,7 +13,7 @@ def sharpest(c, P):
         if not T: continue
         E = np.zeros((2, len(w.numbers) - 1, len(T))); last = None
         for k in range(len(w.numbers)):
-            g = np.ascontiguousarray(w.planes[k][..., 1]); b = [band(steady(g[y - y0 - 60:y - y0 + 60, x - x0 - 60:x - x0 + 60]))[12:-12, 12:-12] for x, y in T]
+            g = green(w, k); b = [band(steady(g[y - y0 - 60:y - y0 + 60, x - x0 - 60:x - x0 + 60]))[12:-12, 12:-12] for x, y in T]
             if last is not None: E[:, k - 1] = [[(u * v)[z].mean() for u, v in zip(b, last)] for z in (mid, rim)]
             last = b
         for p, a, b in zip(T, *E.argmax(1)): out[p] = (q, int(a), int(b))

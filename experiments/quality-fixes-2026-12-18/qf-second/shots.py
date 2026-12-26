@@ -8,7 +8,7 @@ if __name__ == '__main__':
     for q, (x0, y0, w) in enumerate(windows(c)):
         N = len(w.numbers); E = last = None
         for k in range(N):
-            g = w.planes[k][..., 1]; b, i0, j0 = cells(band(steady(g)), x0, y0)
+            g = green(w, k); b, i0, j0 = cells(band(steady(g)), x0, y0)
             if E is None: E = np.zeros((N - 1, *b.shape[:2]), 'f4'); O = E.copy(); LI = np.zeros((N, *b.shape[:2]), 'f4')
             LI[k] = np.median(cells(g, x0, y0)[0], -1)
             if last is not None: E[k - 1] = (b * last).mean(-1); O[k - 1] = E[k - 1] / np.sqrt((b * b).mean(-1) * (last * last).mean(-1) + 1e-9)

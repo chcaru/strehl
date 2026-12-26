@@ -42,3 +42,14 @@ def seen(n):
     if n not in _s: _s[n] = np.rot90(tifffile.memmap(SEEN / f'{n}.tiff', mode='r'))
     return _s[n]
 def cut(n, x, y, h=45, stops=0): return lit(seen(n)[y - h:y + h, x - h:x + h], stops)
+def green(w, k):
+    """The green of plane k of a wide window, upright, without the check of its hash (checked once by the first pass)."""
+    _, _, a, b = w.about['rect']; o = np.empty((2 * b, 2 * a), 'f4'); n = a * b
+    with open(w.folder / 'planes.bin', 'rb') as f:
+        for (dx, dy, c), (at, l, *_) in zip(w.about['sites'], w.frames[k]['blocks']):
+            if c != 1: continue
+            f.seek(at)
+            if l > n: p = np.frombuffer(f.read(4 * n), '<f4')
+            else: p = np.frombuffer(f.read(2 * n), '<u2').astype('f4'); i = np.frombuffer(f.read(4 * l), '<u4'); p[i] = np.frombuffer(f.read(4 * l), '<f4')
+            o[dy::2, dx::2] = p.reshape(b, a)
+    return np.ascontiguousarray(np.rot90(o, w.turn))
