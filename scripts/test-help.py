@@ -21,6 +21,9 @@ import tempfile
 import unittest
 from unittest import mock
 
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
+
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))

@@ -21,6 +21,9 @@ import subprocess
 import sys
 import tempfile
 
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
+os.environ.setdefault('OMP_NUM_THREADS', '4')
+
 import numpy as np
 
 from .help import call, help, needs as _needs, which as _which
