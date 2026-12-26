@@ -627,6 +627,27 @@ exempt while no word lies above it that says less.
 library, and not that no older one ever will. An older one that is started afterwards on the same
 library still writes over a layer; the history has it, and this build shows it again.
 
+**The suites**, all on `0add1d1bb`, the mends with `main` merged (MEASURED, made pictures only):
+
+| Suite | Result |
+| --- | --- |
+| `strehl-ui --bins`, all | 2219 passed, 67 ignored |
+| `strehl-edit`, all | 424 passed, 5 ignored |
+| clippy of both, all targets | no warning |
+| `test-history.py`, `test-history-file.py` (with a program of format 1) | 39 and 8 passed |
+| `test-bench.py`, `-bench-finish`, `-bench-p1` | 22, 9 and 48 passed |
+| `test-check-history-smoothness.py`, `-check-smoothness`, `-display-performance` | 11, 13 and 11 passed |
+| `test-help.py` in four parts: Pages, Photograph, Examples, Binds | 22, 10, 5 and 19 passed |
+| `exercise.py`, a desktop driven from outside | ended with 0 |
+| `desk.py off`, against the build before part b | 13 commands: settings, exports, names the same, byte for byte |
+| the first screen of the bench | 45 lines |
+| `strehl-cli --lib`, filters `recipe`, `develop`, `switches` | 59 passed in one run; see below |
+
+Of `strehl-cli` only those three filters ran, in a copy of the tree. One of `switches` failed there first: the
+history's program is in a crate of the engine, and `switches.toml` did not know the setting that part c
+reads in it. It is a line under `not-switches` now, in a commit after `0add1d1bb`; the three were run
+again with it. `check-defaults.py` knows the setting too, and says 0 undeclared.
+
 **A merge that is taken back has its own marks only if its record was kept** beside the kept copy, as
 `<the copy>.made.toml`. The page of `merged_again` says so. Without that record the picture is judged as
 every picture without one.
