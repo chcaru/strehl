@@ -961,6 +961,20 @@ class Written(unittest.TestCase):
             self.assertEqual(ph.read(file), 2)
 
 
+class Inside(unittest.TestCase):
+    def test_a_function_with_a_function_inside_it_is_read(self):
+        from bench import place
+        level = 3
+
+        def outer(p):
+            def inner():
+                return level
+            return p * sum(inner() for _ in range(2)) * (lambda k: k * len(np.shape(p)))(1)
+        self.assertIn('len', place._names(outer.__code__))
+        self.assertEqual(place.identity(outer), place.identity(outer))
+        self.assertEqual(place._asked([outer, None]), [])
+
+
 class KeptPicture(unittest.TestCase):
     def test_why_a_kept_picture_no_longer_fits(self):
         kept = object.__new__(sys.modules['bench.develop'].Kept)

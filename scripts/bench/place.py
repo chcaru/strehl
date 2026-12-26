@@ -271,7 +271,7 @@ def _names(code):
     names = set(code.co_names)
     for c in code.co_consts:
         if isinstance(c, types.CodeType):
-            names |= _names(c)
+            names.update(_names(c))
     return sorted(names)
 
 
