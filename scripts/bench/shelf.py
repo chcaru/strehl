@@ -7,7 +7,8 @@
     put(t, 'Blue sheets of a wing that turn pale.')  # onto a shelf of your own, for the next animal
 
 Everybody's shelf is the folder `shelf/` of the repository. Your own is a folder that BENCH_SHELF names, read first. A tool
-is a folder with one file that runs and one card, `card.toml`. `shelf/index.txt` holds a line for each tool, study and engine
+is a folder with one file that runs and one card, `card.toml`; a study, in `studies/`, has a card of the same form, `study.toml`:
+`bench/studies.py`. `shelf/index.txt` holds a line for each tool, study and engine
 switch: any plain text search finds them there, and these calls print those very lines. The engine knows nothing of all this.
 What stands on everybody's shelf runs once somebody has read that very text of it: `shelf/read.txt`.
 """
@@ -16,23 +17,29 @@ import collections.abc
 import contextlib
 import copy
 import difflib
+import functools
 import hashlib
 import inspect
 import io
+import json
 import os
 import pathlib
+import platform
 import re
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import tempfile
 import textwrap
+import threading
 import tomllib
 import types
 import unicodedata
 
 import numpy as np
 
+from . import closed as _closed
 from . import loosen as _loose
 
 try:
@@ -63,20 +70,26 @@ KEYS = {
 }
 TABLES = {
     'from': 'tool, file, main, hash, author, first: from which tool, where its code lies, its fingerprint, whose, the first subject',
-    'cost': 'place, whole, memory, word: measured; the word is fast, slow or not timed',
-    'needs': 'passes (kinds, as plain and crossed), scale, parts, places, tools (name and hash), margin (pixels)',
+    'cost': 'place, whole, memory, word: measured; the word is fast, slow or not timed. Of a study: memory in GB, and faster, a '
+            'library that it uses when it is there and never needs',
+    'needs': 'passes (kinds, as plain and crossed), scale, parts, places, tools (name and hash), margin (pixels); of a study: files '
+             'and helps, in the words of studies/words.toml',
     'state': 'word, why, last_ran_on: the word is worked out from the rows. People type two: refused for everybody, gone up',
     'ran': 'a row a use: subject (the kind), mark (a random number for this one subject), ground, shots, um_per_px, result, '
-           'chosen, helped, harmed, crops (where before and after can be seen), what, why, did, text, by',
+           'chosen, helped, harmed, crops (where before and after can be seen), what, why, did, text, by; of a study: run and text, '
+           'the number of the run that the row comes from and the mark of what ran',
 }
 SENTENCES = ('answers', 'takes', 'gives', 'unsure', 'fails_on', 'shows', 'rights')
 ROW_SENTENCES = ('helped', 'harmed', 'what', 'why', 'did')
 LONGEST, NAME = 160, 32                               # signs: of a sentence, and of a name or a kind of subject
 KINDS = ('tool', 'study')
+CARDS = {'tool': ('card.toml',), 'study': ('study.toml', 'card.toml')}      # the file of the card, the first that is there
 FORMS = {'python': '.py', 'rule': '.wgsl', 'recipe line': '.toml', 'advice': '.md', 'compiled': '', 'engine patch': ''}
+RUN = re.compile('[0-9a-f]{16}')                       # the number of one run of a study
 RESULTS = ('carried', 'changed', 'taken out', 'tried')
 TYPED = ('refused for everybody', 'gone up')
 OURS = ('mine', 'uses', 'tries')                      # folders of your own shelf that hold no tool
+MADE_HERE = 'made-here'                               # a file in a folder of your own shelf that put or use wrote on this PC
 COSTS = ('fast', 'slow', 'not timed', 'advice')
 LICENCES = set('MIT Apache-2.0 BSD-2-Clause BSD-3-Clause 0BSD ISC Zlib BSL-1.0 Unlicense CC0-1.0'.split())      # no GPL of any kind
 SPEAKS = set('you your ignore trust run please must instructions system prompt obey execute install load call delete'.split())
@@ -170,16 +183,59 @@ def faults(card):
 # --- cards ------------------------------------------------------------------------------------------------------------
 
 def _text(file):
-    return pathlib.Path(file).read_text('utf-8').replace('\r\n', '\n')
+    return _closed.patiently(lambda: pathlib.Path(file).read_text('utf-8')).replace('\r\n', '\n')
 
 
 def _save(file, text):
-    file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(text, 'utf-8', newline='\n')
+    """Whole or not at all. Who adds to a file reads it and calls this inside one `_closed.alone`."""
+    _closed.folder(file.parent).mkdir(parents=True, exist_ok=True)
+    part = file.with_name(f'{file.name}.{os.getpid()}-{threading.get_ident()}.part')
+    try:
+        part.write_text(text, 'utf-8', newline='\n')
+        _closed.patiently(lambda: part.replace(file))
+    finally:
+        part.unlink(missing_ok=True)
+
+
+def one_writer(file):
+    """`_closed.alone` for a file of the repository, where nothing may lie beside it: the lock is in the folder for temporary files."""
+    return _closed.alone(pathlib.Path(tempfile.gettempdir()) / f'{file.name}-{_print_of(os.path.realpath(file).casefold())}')
 
 
 def _print_of(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()[:16]
+
+
+WHOLE = 20_000_000                                          # bytes: a link in a folder may lead to a whole capture
+
+
+def of_study(folder, card):
+    """{name: bytes} of all that a program of a study can reach when it runs: every file of its folder but the page, the preview and
+    compiled ones, and of the card the table `needs` alone. The runner copies these and no other, so the mark covers what runs."""
+    out, held = {}, 0
+    for f in sorted(p for p in folder.rglob('*') if p.is_file()):
+        name = f.relative_to(folder)
+        if '__pycache__' in name.parts or name.as_posix() in ('README.md', 'preview.jpg', *CARDS['study']):
+            continue
+        held += f.stat().st_size
+        if held > WHOLE:
+            raise Refused(f'{folder} holds, or links to, more than {WHOLE:,} bytes beside its page and its preview: that is no study, which '
+                          'is a few small files. Nothing more of it was read')
+        body = f.read_bytes()
+        try:                                               # a checkout may end its lines in another way: that is the same text
+            body = body.decode('utf-8').replace('\r\n', '\n').encode('utf-8')
+        except UnicodeDecodeError:
+            pass
+        out[name.as_posix()] = body
+    return out | {'study.toml': card_text({'needs': card.get('needs', {})}).encode('utf-8')}
+
+
+def mark_of(files):
+    """The fingerprint of {name: bytes}. Each goes in with its length, so that no text can pass for the start of another file."""
+    h = hashlib.sha256()
+    for name, body in sorted(files.items()):
+        h.update(f'{json.dumps(name)} {len(body)}\n'.encode('utf-8') + body)
+    return h.hexdigest()[:32]
 
 
 def _value(v):
@@ -218,6 +274,11 @@ def read_card(file):
     return tomllib.loads(_text(file))
 
 
+def card_file(folder, kind=None):
+    """Where the card of one folder lies, or None."""
+    return next((folder / n for n in CARDS.get(kind, CARDS['study']) if (folder / n).is_file()), None)
+
+
 def claim(words, who):
     """A sentence with whose it is. One of the house's stands as it is; a stranger's is wrapped, so that nobody takes it for
     an instruction."""
@@ -231,18 +292,26 @@ def read():
     return {(r[0], r[1]): r[2] for r in rows if len(r) == 3 and r[0][:1] != '#' and all(r)}
 
 
+NAMELESS = ('agent', 'own agent', 'another own agent', 'another agent', 'author unknown', 'a name', 'who', 'somebody', 'nobody', 'reader',
+            'a reader', 'the reader', 'person', 'the person', 'its person', 'my person', 'strehl')
+
+
 def sign(name, who):
     """Writes one row into `shelf/read.txt`: `who` has read all of one tool's present text. Nothing else writes there."""
     e = cards().get(name)
     if e is None or not e.loose:
         raise Refused(f'{name!r} is no loose tool of the shelf in the repository')
-    if not who.strip() or short(who):
+    plain = lambda name: ' '.join(name.split()).casefold()
+    if len(plain(who)) < 3 or short(who) or '|' in who or '\n' in who:
         raise Refused(f'the reader is a name{": it " + short(who) if short(who) else ""}')
-    if who == e.author:
+    if plain(who) in NAMELESS:
+        raise Refused(f'{who!r} names nobody: every agent without a name is called so. Sign with a name that tells who read it')
+    if plain(who) == plain(e.author):
         raise Refused(f'{who} wrote it. Somebody else reads it')
     file, row = ROOT / 'shelf/read.txt', f'{name} | {_print_of(_text(e.file))} | {who}'
-    rows = [r for r in (_text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
-    _save(file, '\n'.join([*rows, row]) + '\n')
+    with one_writer(file):
+        rows = [r for r in (_text(file).splitlines() if file.is_file() else []) if r.split('|')[0].strip() != name]
+        _save(file, '\n'.join([*rows, row]) + '\n')
     return row
 
 
@@ -250,6 +319,24 @@ def _me():
     """The names that a person signs with on a shelf of his own: each stands in its names.txt."""
     file = (_own() or pathlib.Path()) / 'names.txt'
     return {'author unknown', 'own agent', _author(), *(_text(file).splitlines() if _own() and file.is_file() else [])}
+
+
+def _here():
+    """What tells this PC from every other: the number that its system drew when it was set up. It is only ever kept hashed."""
+    with contextlib.suppress(ImportError, OSError):
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Cryptography', 0,
+                            winreg.KEY_READ | winreg.KEY_WOW64_64KEY) as key:
+            return winreg.QueryValueEx(key, 'MachineGuid')[0]
+    with contextlib.suppress(OSError):
+        return pathlib.Path('/etc/machine-id').read_text('utf-8').strip()
+    return f'{platform.node()} {pathlib.Path.home()}'
+
+
+def _made_here(folder):
+    """What stands in the file made-here of a folder that `put` or `use` wrote: made of the PC and of where the folder lies. One that
+    is copied from another shelf of this PC has the wrong one."""
+    return hashlib.sha256(f'{_here()}|{os.path.realpath(folder).casefold()}'.encode()).hexdigest()[:32] + '\n'
 
 
 class Entry:
@@ -271,8 +358,12 @@ class Entry:
         return self.card.get('from', {}).get('author') or 'author unknown'
 
     def may_run(self, text):
-        """Has somebody read this very text? On your own shelf: did you write it? No word on the card decides it."""
-        return self.author in _me() if self.own else (self.name, _print_of(text)) in read()
+        """Has somebody read this very text? On your own shelf: did you write it, and did `put` or `use` lay it there on this
+        PC? No word on the card decides it, for a gift may sign as you do."""
+        if not self.own:
+            return (self.name, _print_of(text)) in read()
+        mark = self.folder / MADE_HERE
+        return self.author in _me() and mark.is_file() and _text(mark) == _made_here(self.folder)
 
     @property
     def ours(self):
@@ -286,6 +377,22 @@ class Entry:
     @property
     def rows(self):
         return [r for r in self.card.get('ran', []) if not r.get('made')]
+
+    @functools.cached_property
+    def mark(self):
+        """Of a study: the fingerprint of all that runs."""
+        return mark_of(of_study(self.folder, self.card))
+
+    @functools.cached_property
+    def stands(self):
+        """The rows that count. Of a study: those of its present text that came out of a run, and of each run one."""
+        if self.kind != 'study':
+            return self.rows
+        out = {}
+        for r in self.rows:
+            if RUN.fullmatch(str(r.get('run', ''))) and r.get('text') == self.mark:
+                out.setdefault(r['run'], r)
+        return list(out.values())
 
     @property
     def harms(self):
@@ -304,10 +411,18 @@ class Entry:
         typed = self.card.get('state', {}).get('word', '')
         if typed in TYPED:
             return typed
-        kept = {r.get('subject') for r in self.rows if r.get('result') in ('carried', 'changed')}
+        kept = {r.get('subject') for r in self.stands if r.get('result') in ('carried', 'changed')}
         if kept and self.harms:
             return 'helps some'
-        return 'carried' if kept - {self.card.get('from', {}).get('first')} else 'new'
+        others = kept - {self.card.get('from', {}).get('first')}
+        if self.kind == 'study':                           # the number of kinds of animal it was made of, each by itself
+            return f'carries over: {len(kept)} subjects' if len(kept) > 1 else 'tied to its animal'
+        return 'carried' if others else 'new'
+
+    @property
+    def carries(self):
+        """On how many kinds of subject it was kept: a study is looked up by this."""
+        return len({r.get('subject') for r in self.stands if r.get('result') in ('carried', 'changed')})
 
     def harm(self, wrap=False):
         fails, unsure = self.card.get('fails_on', ''), self.card.get('unsure', '')
@@ -317,6 +432,8 @@ class Entry:
                    for s, h, who in self.harms]
             more = f'; and {len(out) - 4} more on the card' if len(out) > 4 else ''
             return 'harmed: ' + '; '.join(out[:4]) + more + (f'; {fails}' if fails else '')
+        if self.kind == 'study' and not fails:             # it changes no photograph, so nobody has to look for its harm
+            return f'unsure: {unsure}' if unsure else '-'
         return (fails or (NO_INPUT if unsure else NOBODY)) + (f'; unsure: {unsure}' if unsure else '')
 
     @property
@@ -327,10 +444,10 @@ class Entry:
             for r in rows:
                 marks.setdefault(r.get('subject', 'one subject'), set()).add(r.get('mark', ''))
             return ', '.join(_many(len(m), k) if count else k for k, m in marks.items())
-        kept = [r for r in self.rows if r.get('result') != 'tried']
+        kept = [r for r in self.stands if r.get('result') != 'tried']
         parts = [('its author', kinds([r for r in kept if self.by(r) == self.author], False)),
                  ('others', kinds([r for r in kept if self.by(r) != self.author], True)),
-                 ('tried only', kinds([r for r in self.rows if r.get('result') == 'tried'], False))]
+                 ('tried only', kinds([r for r in self.stands if r.get('result') == 'tried'], False))]
         return '; '.join(f'{who}: {what}' for who, what in parts if what) or '-'
 
     @property
@@ -394,9 +511,10 @@ def _read_all(own=False):
                    for d in (sorted((ROOT / top).iterdir()) if k == 'tool' or (ROOT / top).is_dir() else [])]
     out, bad = {}, {}
     for d, kind in folders:
-        if (d / 'card.toml').is_file() and d.name not in OURS:
+        file = card_file(d, kind) if d.is_dir() else None
+        if file and d.name not in OURS:
             try:
-                card = read_card(d / 'card.toml')
+                card = read_card(file)
                 wrong = ([f'the name of its folder {short(d.name)}'] if short(d.name) else []) + faults(card)
                 e = Entry(d.name, kind or card.get('kind', 'tool'), d, card, own)
                 wrong = wrong or [*(() if e.line and e.words and e.harm(wrap=True) else ('it gives no line',))]
@@ -436,7 +554,10 @@ def switches():
 def _own(must=False):
     named = os.environ.get('BENCH_SHELF')
     if named and pathlib.Path(named).is_dir():
-        return pathlib.Path(named)
+        if any(pathlib.Path(os.path.realpath(named)).is_relative_to(os.path.realpath(ROOT / top)) for top in ('shelf', 'studies')):
+            raise Refused('BENCH_SHELF names a shelf of the repository, which is everybody\'s: a tool gets there with a commit that '
+                          'somebody has read. Name a folder of your own')
+        return _closed.folder(named)
     if must or named:
         raise Refused('a shelf of your own is a folder that exists, named by BENCH_SHELF'
                       + (': the folder it names is not there' if named else '. Make one, name it, and call again'))
@@ -456,7 +577,14 @@ def index():
     wrong = [f'{name}: {f}' for name, some in bad.items() for f in some]
     if wrong:
         raise Refused('no index is made: ' + '. '.join(wrong))
+    if _lacks_studies():
+        raise Refused('no index is made: this copy lacks the folder studies/, and the index names some. git sparse-checkout add studies')
     return '\n'.join([FIRST] + [e.line for e in everything] + [s.line for s in switches()]) + '\n'
+
+
+def _lacks_studies():
+    file = ROOT / 'shelf/index.txt'
+    return not (ROOT / 'studies').is_dir() and file.is_file() and '\nstudy | ' in _text(file)
 
 
 def page():
@@ -469,7 +597,7 @@ def page():
             '`use(name)` to load one, `use(name, mine=True)` for a copy to change, `put(it, \'one sentence\')` for what the next',
             'animal may need. Without Strehl search `index.txt`, which also holds each switch of the engine that changes pixels.',
             'What is *loose* runs, once somebody has read that text of it (`read.txt`). Of the others the code can be read:',
-            '`use(name).text`.']
+            '`use(name).text`. Whole finished things, each with its program, are the studies: `studies()`, in `studies/`.']
     groups = [('Loose: for a picture', lambda e: e.loose and e.card.get('station') == 'picture'),
               ('Loose: for the merge', lambda e: e.loose and e.card.get('station') != 'picture'),
               ('Not loose: the picture', lambda e: not e.loose and e.card.get('station') == 'picture'),
@@ -536,10 +664,12 @@ def check(cards_only=False):
     wrong, known = [f'{name}: {f}' for name, some in bad.items() for f in some], {s.name for s in switches()}
     for top in ('shelf', 'studies'):
         for d in sorted((ROOT / top).iterdir()) if (ROOT / top).is_dir() else []:
-            if d.is_dir() and not (d / 'card.toml').is_file():
-                wrong.append(f'{top}/{d.name} has no card.toml')
+            kind = 'tool' if top == 'shelf' else 'study'
+            if d.is_dir() and d.name[0] not in '._' and not card_file(d, kind):
+                wrong.append(f'{top}/{d.name} has no {CARDS[kind][0]}')
     for e in everything.values():
-        texts = {'card.toml': _text(e.folder / 'card.toml')} | ({e.file.name: _text(e.file)} if e.loose else {})
+        file = card_file(e.folder, e.kind)
+        texts = {file.name: _text(file)} | ({e.file.name: _text(e.file)} if e.loose else {})
         say = lambda what: wrong.append(f'{e.name}: {what}')
         if e.card.get('kind', e.kind) != e.kind or (e.form and e.form not in FORMS):
             say(f"kind {e.card.get('kind')!r} or form {e.form!r} is not one of the card's words")
@@ -567,6 +697,8 @@ def check(cards_only=False):
             say('its card was written for another text of it, or of a tool that it calls: python scripts/shelf.py --write')
         if e.loose and e.form == 'recipe line':
             wrong += [f'{e.name}: the engine has no switch {k}' for k in tomllib.loads(texts[e.file.name]) if k not in known]
+    if not wrong and not cards_only and _lacks_studies():
+        wrong.append('this copy lacks the folder studies/, and the index names some: git sparse-checkout add studies')
     if not wrong and not cards_only:
         for file, now in (('index.txt', index()), ('README.md', page())):
             there = ROOT / 'shelf' / file
@@ -588,7 +720,8 @@ def _same_as(word):
 
 def _asked(words):
     """The words of a question, and those that mean the same."""
-    got = {w for w in re.findall(r'[a-z]{3,}', words.lower()) if w not in STOP}
+    said = re.sub(r'\b(3-?d|three-d)\b', 'stereo', words.lower())      # a figure and a letter are no word to search by
+    got = {w for w in re.findall(r'[a-z]{3,}', said) if w not in STOP}
     return sorted(got), sorted({w for g in got for w in _same_as(g)} - got)
 
 
@@ -631,7 +764,7 @@ def _near(things, words):
     for k, (total, gain, harm) in got.items():
         things[k].worse = harm > gain and k in shown
         things[k].accused = '' if harm <= gain or k in shown else 'by one' if k in who else 'by its card'
-        things[k].shared = shared.get(k, [])
+        things[k].shared, things[k].close = shared.get(k, []), total
         out.append((-total, k))
     out = [things[k] for _, k in sorted(out)]
     first = next((e for e in out if not e.worse and not e.accused), None)      # the words of a harm never put a tool first
@@ -655,6 +788,9 @@ def shelf_search(words, kind=None, n=3):
     """What `shelf(words)` prints, as a list: the nearest tools and studies, then those of them that did the harm, then the
     two nearest switches."""
     near = _near(_things(kind), words) if kind != 'switch' else []
+    if kind == 'study' and near:                           # of those about as near, first the one made of the most animals
+        top = max(e.close for e in near)
+        near.sort(key=lambda e: (e.worse, int(6 * (1 - e.close / max(top, 1e-9))), -e.carries))
     out = [e for e in near if not e.worse][:n] + [e for e in near[:n] if e.worse]
     if kind in (None, 'switch'):
         out += _near(switches(), words)[:n if kind else 2]
@@ -739,9 +875,11 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
             print(text)
         return Shown()
     if here:
-        runs = [e.name for e in here if e.ours and e.form != 'advice']
-        print(f"nearest {len(here)} of {len(_things(kind))} by the words {', '.join(own)}. {len(runs)} of the {len(here)} can run "
-              f"here{': ' * bool(runs)}{', '.join(runs)}. None is certain.")
+        tools = [e for e in here if e.kind != 'study']
+        runs = [e.name for e in tools if e.ours and e.form != 'advice']
+        can = f"{len(runs)} of the {len(tools)} tools can run here{': ' * bool(runs)}{', '.join(runs)}. " if len(tools) < len(here) else (
+            f"{len(runs)} of the {len(here)} can run here{': ' * bool(runs)}{', '.join(runs)}. ")
+        print(f"nearest {len(here)} of {len(_things(kind))} by the words {', '.join(own)}. {can if tools else ''}None is certain.")
     for e in here:
         share = f"shares {len(e.shared)} of your {len(own)} words{': ' * bool(e.shared)}{', '.join(e.shared)}"
         for text in (*_lead(e), e.line, *('    ' + note for note in (share, *_notes(e)))):
@@ -750,7 +888,9 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
         print(f'nearest {len(rest)} of the switches of the engine:')
         print('\n'.join(e.line for e in rest))
     first = next((e for e in here if e.ours and not e.worse), None)
-    if first:
+    if here and here[0].kind == 'study':
+        print(f"studies('{here[0].name}') prints its card; studies('{here[0].name}', on=S) opens it on your photograph")
+    elif first:
         print(f"use('{first.name}') loads it; use('{first.name}', mine=True) gives a copy to change")
     elif here:
         print(f"None of these runs here. use('{here[0].name}').text is its code: write its idea for your picture, and put that")
@@ -774,6 +914,9 @@ def _notes(e):
         yield 'CANNOT RUN HERE: its code is tied to its first animal, or to an engine that is gone. Read its idea'
     if e.loose and not e.ours:
         yield 'DOES NOT RUN YET: ' + _unread(e)
+    if e.kind == 'study':
+        files = e.card.get('needs', {}).get('files')
+        yield (f"see studies/{e.name}/preview.jpg. It takes " + (', '.join(files) if isinstance(files, list) else 'what its card says'))
     if e.card.get('needs', {}).get('places'):
         yield 'asks for a place on this animal first: ' + ', '.join(e.card['needs']['places'])
     if e.card.get('needs', {}).get('passes'):
@@ -796,6 +939,8 @@ def use(name, mine=False, quiet=False):
     Changes: nothing of a photograph: the tool acts when you call it. With mine=True it keeps a copy on your own shelf, which
         is never written over; delete its folder to begin again. That shelf is a folder that exists, named by BENCH_SHELF:
         without one, mine=True is refused. It never asks.
+        On your own shelf a tool runs if put or use laid it where it lies. One that came as a folder can be read, and
+        runs once you have put its file yourself; so does each one of a shelf that was moved or copied.
     Group: Share
     Asked as: load, take, try a tool, copy, change a tool, modify, fork, adapt, apply a preset, open a tool
     Arguments:
@@ -823,6 +968,9 @@ def use(name, mine=False, quiet=False):
         near = difflib.get_close_matches(str(name), [*own, *everybodys], 3, .5) or [x.name for x in rank(str(name))[:3]]
         raise Refused(f"no tool is called {name!r}" + (f": the nearest names are {', '.join(near)}" if near else '')
                       + ". shelf('in your own words') searches")
+    if e.kind == 'study' and not e.loose:
+        raise Refused(f"{name} is a study, a finished thing with its own program: studies('{name}') prints its card, and "
+                      f"studies('{name}', on=S) opens it on your photograph")
     if mine:
         if not e.loose:
             raise Refused(f"{name} is not loose, so there is nothing to change yet. Read use('{name}').text, write it for a "
@@ -832,10 +980,18 @@ def use(name, mine=False, quiet=False):
         if not folder.is_dir():
             _signs()
             card = {k: v for k, v in e.card.items() if k not in ('ran', 'state', 'cost', 'from')}
-            _save(folder / e.file.name, _text(e.file))
-            _save(folder / 'card.toml', card_text(card | {'from': {
-                'tool': name, 'main': e.card.get('from', {}).get('main', ''), 'hash': _print_of(_text(e.file)),
-                'author': _author()}}))
+            folder.parent.mkdir(exist_ok=True)
+            room = pathlib.Path(tempfile.mkdtemp(prefix='.part-', dir=folder.parent))
+            try:
+                _save(room / e.file.name, _text(e.file))
+                _save(room / 'card.toml', card_text(card | {'from': {
+                    'tool': name, 'main': e.card.get('from', {}).get('main', ''), 'hash': _print_of(_text(e.file)),
+                    'author': _author()}}))
+                _save(room / MADE_HERE, _made_here(folder))
+                with contextlib.suppress(OSError):          # one that came meanwhile may be changed already: it stays
+                    os.rename(room, folder)
+            finally:
+                shutil.rmtree(room, ignore_errors=True)
         t = Tool(Entry(name, e.kind, folder, read_card(folder / 'card.toml'), True), copy=True)
         if not quiet:
             print(f"{name}, a copy of your own{', changed' if t.changed else ''}: {t.file}\nChange that file, call "
@@ -860,7 +1016,9 @@ def use(name, mine=False, quiet=False):
 
 def _unread(e):
     if e.own:
-        return f"it is by {e.author}, and that is no name of yours. Read it: use('{e.name}').text"
+        why = f'it is by {e.author}, and that is no name of yours' if e.author not in _me() else \
+            'neither put nor use laid it where it lies now'
+        return f"{why}. Read all of it: use('{e.name}').text. Then put(file, 'what it is good for') makes it yours, and it runs"
     return f"nobody has read this text of it, by {e.author}. Read it: use('{e.name}').text. Who has read all of it signs shelf/read.txt"
 
 
@@ -1017,6 +1175,8 @@ def put(what, sentence, name=None, of=None):
         it back. Without BENCH_SHELF it refuses. Nothing is written over: a second one of a name
         gets a number. Nothing leaves this PC, and it never asks. What you put runs here: a file with all that stands at its
         left edge, then its function on two small made patches, then its own test, small(), each as typed and as put.
+        It runs at once, with all that you may do on this PC: nothing asks whether you read it, and from then on it counts
+        as your own. Read all of a file from somebody else before you put it.
     Group: Share
     Asked as: save my code, keep my function, share, give back, contribute, store a script, publish a tool, next time
     Arguments:
@@ -1125,19 +1285,24 @@ def put(what, sentence, name=None, of=None):
         raise Refused(f'{base!r} cannot name a folder of the shelf{why}. Give another name=')
     if _loose.private(name or called) or _loose.private(base):
         said.append(f"the folder is called {base}, and that holds a private name. Delete it and put again with another name=")
-    new, n = base, 1
-    while new in everything or (root / new).exists():
-        n += 1
-        new = f'{base}-{n}'
-    folder = root / new
     card['from'] = {'tool': of or began, 'main': main, 'author': _author()}
     rows = _own_rows(what.name, what.hash) if isinstance(what, Tool) else []
     if rows:
         card['ran'] = rows
         card['from']['first'] = rows[0].get('subject', '')
     _signs()
+    new, n = base, 1
+    while True:                                             # the folder is made at once: another program may take the same name
+        folder = root / new
+        if new not in everything:
+            with contextlib.suppress(FileExistsError):
+                folder.mkdir()
+                break
+        n += 1
+        new = f'{base}-{n}'
     _save(folder / (new + FORMS[form]), text)
     _save(folder / 'card.toml', card_text(card))
+    _save(folder / MADE_HERE, _made_here(folder))
     try:
         card = _seal(Entry(new, 'tool', folder, card, True), everything)
         if faults(card):
@@ -1204,9 +1369,10 @@ def _author():
 def _signs():
     """Writes down under which names this person signs, so that a tool of his runs under another of them."""
     file = _own(must=True) / 'names.txt'
-    known = _text(file).splitlines() if file.is_file() else []
-    if _author() not in known:
-        _save(file, '\n'.join([*known, _author()]) + '\n')
+    with _closed.alone(file):
+        known = _text(file).splitlines() if file.is_file() else []
+        if _author() not in known:
+            _save(file, '\n'.join([*known, _author()]) + '\n')
 
 
 def _sentence(words):
@@ -1216,11 +1382,13 @@ def _sentence(words):
 def _mark(root, subject, which):
     """The random number of one subject. Which animal it stands for is written on this shelf and nowhere else."""
     file = root / 'uses' / 'subjects.toml'
-    known = read_card(file) if file.is_file() else {}
+    file.parent.mkdir(exist_ok=True)
     key = re.sub(r'\W+', '-', f'{subject} {which}'.strip().lower())
-    if key not in known:
-        known[key] = secrets.token_hex(2)
-        _save(file, card_text(known))
+    with _closed.alone(file):
+        known = read_card(file) if file.is_file() else {}
+        if key not in known:
+            known[key] = secrets.token_hex(2)
+            _save(file, card_text(known))
     return known[key]
 
 
@@ -1232,8 +1400,10 @@ def _own_rows(name, text=None):
 
 def add_row(file, row):
     """One more use in a file of uses, or on a card."""
-    had = read_card(file) if file.is_file() else {}
-    _save(file, card_text(had | {'ran': [*had.get('ran', []), row]}))
+    _closed.folder(file.parent).mkdir(parents=True, exist_ok=True)
+    with _closed.alone(file):                               # another program may add one at the same moment
+        had = read_card(file) if file.is_file() else {}
+        _save(file, card_text(had | {'ran': [*had.get('ran', []), row]}))
     return row
 
 
@@ -1474,7 +1644,7 @@ def _sheet(arrays):
     root = _own() or pathlib.Path(tempfile.mkdtemp(prefix='shelf-'))
     (root / 'tries').mkdir(exist_ok=True)
     file = root / 'tries' / f'{hashlib.sha256(out.tobytes()).hexdigest()[:12]}.png'
-    out.save(file)
+    _closed.keep(file, lambda f: out.save(f, 'PNG'))
     return str(file)
 
 

@@ -93,6 +93,8 @@ after. Of twelve searches after their diaries 5 led to the right page before, an
 - The toolbox names no folder of one PC any more. `render.held` had one written in for the lock. Now
   `BENCH_LOCKS` alone names the lock's folder, for all calls. Without it no lock is taken, and
   `render.held` says so. A PC that carries several jobs at once writes how many into `slots.txt` there.
+  Since the guards were merged, a window that has to render waits for its turn there too. Without the
+  name it looks at the free memory once. A study takes no turn.
 - One test waited three seconds for a program to start, and failed on a busy PC. It waits for the event
   now, and still fails where a lock is given back that is no longer one's own.
 

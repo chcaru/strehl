@@ -1226,6 +1226,9 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
                     with render.held('a job', need=10 ** 6):
                         pass
             self.assertEqual(out.getvalue().count('BENCH_LOCKS names no lock folder, so no lock is taken'), 1)
+            os.environ |= {'BENCH_LOCKS': str(self.locks), 'BENCH_HOME': str(self.locks)}
+            with self.assertRaisesRegex(render.Refused, 'take BENCH_LOCKS away: then nothing waits'), render.held('a job', need=10 ** 6):
+                self.fail('held')                                                   # and what it says is so: see above
 
     def test_a_lock_folder_that_is_not_there(self):
         from bench import render
@@ -1309,17 +1312,17 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
                     lock.mkdir()
                     (lock / 'owner.txt').write_text('somebody a render\n')
                     said, got = self.wait_with(3, lambda t: 5, locks=2, module=module)
-                    self.assertEqual(('goes to the back' in said, got, self.tickets), (False, [], 1), said)
+                    self.assertEqual(('To the back' in said, got, self.tickets), (False, [], 1), said)
                     shutil.rmtree(lock)
                     said, got = self.wait_with(3, lambda t: 5, locks=2, module=module)
-                    self.assertIn('goes to the back: 5.0 GB are free, 20 are needed', said)     # nobody runs: it blocks no one
+                    self.assertIn('5 GB of memory are free, 20 are needed. To the back of the queue', said)     # nobody runs: it blocks no one
 
     def test_the_lock_of_a_dead_job_keeps_no_hungry_one_in_its_place(self):
         lock = self.locks / 'gpu.lock'
         lock.mkdir()
         (lock / 'owner.txt').write_text(f'killed a render\nborn {self.dead()} 17.5\n')
         said, got = self.wait_with(4, lambda t: 5, locks=2)
-        self.assertIn('goes to the back', said)                                     # else nobody behind it ever goes
+        self.assertIn('To the back', said)                                     # else nobody behind it ever goes
         self.assertIn('THAT PROGRAM IS GONE AND LEFT THE LOCK', said)
 
     def test_a_job_behind_a_hungry_one_is_told_that_it_is_not_its_turn(self):
@@ -1355,7 +1358,7 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
         away.start()
         self.addCleanup(away.join)
         said, got = self.wait_with(6, memory)
-        self.assertEqual(('goes to the back' in said, len(got), self.tickets), (False, 1, 1), said)
+        self.assertEqual(('To the back' in said, len(got), self.tickets), (False, 1, 1), said)
 
     def test_what_a_waiter_says_of_the_locks(self):
         lock = self.locks / 'gpu.lock'

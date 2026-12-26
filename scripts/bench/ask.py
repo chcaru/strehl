@@ -14,8 +14,8 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
     When: The shots cannot settle it. Is the white fluff its own, or dirt? Can the claw be shot again?
     Changes: nothing of the photograph. It keeps a new folder in BENCH_STORE with the request; delete the folder, and the
         request is gone. The file last.json beside it is written anew: it holds the number of the last question, and
-        while it stands no number is given out twice. out= writes one page more, never over a file. Nothing is sent to
-        anybody. It never asks for permission: it is the question. It moves no camera, lamp, plug or stage: a hand does
+        while it stands no number is given out twice. out= writes one page more, never over a file nor into
+        a capture. Nothing is sent to anybody. It never asks for permission: it is the question. It moves no camera, lamp, plug or stage: a hand does
         that, or nobody.
     Group: The stage
     Asked as: shoot again, reshoot, retake, new shot, another light, crossed pass, white card, brush, request, question, question
@@ -66,7 +66,7 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
         if out is not None:
             leaf.check_words(S, **{f'the name of the picture {p.name!r}': leaf.label(p) or ''})
     places = _places(frame, at)
-    folder, notes = _new(S), []
+    folder, notes, page = _new(S), [], False
     try:
         for letter, p in zip(LETTERS, sides):
             file = folder / f'{letter}.jpg'
@@ -79,10 +79,13 @@ def ask(S, what, *, at=None, shows=(), buys='', costs='', test='', instead='', o
             words = ' '.join([str(what).strip(), *(f'{head} {said[k]}' for k, head in (
                 ('settles_it', ''), ('buys', 'It gives:'), ('costs', 'It takes:'), ('otherwise', 'Without an answer:')) if k in said)])
             _leaf(S, note | {'question': ' '.join(words.split())}, [(q, leaf.label(p), p) for q, p in zip(LETTERS, sides)], places, mb, out)
+            page = True
             note['page'] = str(out)
         ph.write(folder / 'choice.json', note)
     except BaseException:
         shutil.rmtree(folder, ignore_errors=True)
+        if page:
+            out.unlink(missing_ok=True)
         raise
     row = Row(folder, S)
     print(row)

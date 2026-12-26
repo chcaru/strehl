@@ -8,13 +8,12 @@ import contextlib
 import os
 import pathlib
 import re
-import shutil
 import textwrap
 import time
 
 import numpy as np
 
-from . import byhand, draw, faces, laid, scale, vector
+from . import byhand, closed, draw, faces, laid, scale, vector
 from . import marks as mk
 from . import photograph as ph
 from .help import call
@@ -48,7 +47,9 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
     When: I want a plate: the beetle with the names of its parts, a size bar, two details, and room for my own words.
     Changes: nothing of the photograph. It keeps the page as a file, photographs/<name>/pages/<page>/page.json in
         BENCH_STORE; delete that folder, and the page is gone. What your hand moved, retyped or took away stays so when
-        the code runs again, and c.undo(by=...) takes back one hand's last change. It never asks.
+        the code runs again, and c.undo(by=...) takes back one hand's last change. .write, .by_hand and develop(c, out=)
+        write a new file, whole or not at all: never over an old one, beside a master, into a capture, or into what
+        Strehl's desktop keeps. A program that is ended by force leaves a file ....part beside the place. It never asks.
     Group: Change the picture
     Asked as: plate, label, labels, name the parts, legend, scale bar, size, how big, how large, millimetres, pointer, arrow,
         arrows, text, title, caption, write on it, draw, outline, poster, book, page, layout, print, inset, detail beside it,
@@ -90,10 +91,11 @@ def compose(S, name, *, page=None, colour=None, faces=None, dpi=None):
         believed: give each its source. A bar holds for the photograph and for what was made of it here. Of a
         file that develop did not write, of an array that is not the master itself, or of a picture that code of
         yours made, nobody can say how many pixels of which master it shows: there a bar counts pixels, and
-        gives no millimetres. For a file of the photograph alone take develop.
+        gives no millimetres. For a file of the photograph alone take develop. A whole plate with the names of the
+        parts at its sides is made already: studies('labelled-plate').
     Not yet:
         steps: the photograph's own steps as panes, pulled apart. Lay kept pictures side by side, one pane each.
-    Near: develop, field, offer
+    Near: develop, field, offer, studies
     """
     if not isinstance(S, ph.Stack):
         raise TypeError(f'compose takes a photograph, from stack(...), not {type(S).__name__}. A finished file lies on a page as a pane: '
@@ -111,7 +113,8 @@ class Composition:
     def __init__(self, S, name):
         self.S, self.name = S, str(name)
         plain = re.sub(r'[^\w-]+', '-', self.name).strip('-').lower()
-        self.folder = S.folder / 'pages' / (plain if plain == self.name else f'{plain}-{ph.digest(self.name)[:6]}')
+        own = plain == self.name and plain and not ph._DEVICES.fullmatch(plain)
+        self.folder = S.folder / 'pages' / (plain if own else f'{plain}-{ph.digest(self.name)[:6]}'.lstrip('-'))
         self.file = self.folder / 'page.json'
         self._run, self._kept, self._told = None, {}, None
 
@@ -373,11 +376,7 @@ class Composition:
                 b = np.round(np.clip(np.nan_to_num(b), 0, 1) * 255).astype(np.uint8)
         name = f'{kind}-{ph.digest(b.tobytes(), list(b.shape))}.npy'
         self.folder.mkdir(parents=True, exist_ok=True)
-        if not (self.folder / name).is_file():
-            part = self.folder / f'{name}.{os.getpid()}.part'
-            with open(part, 'wb') as f:
-                np.save(f, b)
-            part.replace(self.folder / name)
+        closed.keep(self.folder / name, lambda f: np.save(f, b))
         return {'file': name, 'step': float(step), 'at': [float(v) for v in at]} | more
 
     def _said(self, name, code):
@@ -655,7 +654,8 @@ class Composition:
     def write(self, out, *, dpi=None, outlines=False):
         """Writes the page as a new file that prints at its size in mm: .png, 16 bits; .svg or .pdf, where lines are lines, words
         can be searched, and pictures have 8 bits and `dpi` dots an inch. `outlines=True` turns the words of these two into
-        shapes, for a program that does not read the type inside a file. An old file is never written over."""
+        shapes, for a program that does not read the type inside a file. An old file is never written over, and none goes into a
+        capture, into what Strehl's desktop keeps, or beside a master."""
         out = self._new(out, ('.png', '.svg', '.pdf'))
         kind = out.suffix.lower()
         if outlines and kind == '.png':
@@ -720,6 +720,7 @@ class Composition:
             raise ValueError(f'a page is written as {", ".join(kinds[:-1])}{" or " if kinds[1:] else ""}{kinds[-1]} here, not {out.suffix!r}')
         if out.exists():
             raise FileExistsError(f'{out} is there already. Take a new name: an old file would look like this one.')
+        closed.refuse(out)
         if any(out.parent == p.parent.resolve() for p in self.S.renders) or out.parent.is_dir() and any(
                 p.suffix.lower() in ('.tif', '.tiff') and ph.is_master(p) for p in out.parent.iterdir()):
             raise ValueError(f'{out.parent} holds a master. Nothing is written beside a master; name a folder of your own.')
@@ -816,17 +817,10 @@ def _hold(handle):
 
 def _put_down(part, out):
     """A finished file gets its name, unless a file of that name came while it was made: that one stays."""
-    came = FileExistsError(f'{out} came while the page was drawn, and it stays. Nothing was written: take a new name')
     try:
-        os.link(part, out)
+        closed.named(part, out)
     except FileExistsError:
-        raise came from None
-    except OSError:                                 # a disk without links: it is written as a file that must be new
-        try:
-            with open(out, 'xb') as new, open(part, 'rb') as made:
-                shutil.copyfileobj(made, new, 1 << 20)
-        except FileExistsError:
-            raise came from None
+        raise FileExistsError(f'{out} came while the page was drawn, and it stays. Nothing was written: take a new name') from None
 
 
 def _amiss(p):

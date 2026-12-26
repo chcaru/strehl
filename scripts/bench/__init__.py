@@ -11,6 +11,7 @@ is the engine's own (`strehl stack --keep-window`, `strehl window`); this file f
 the picture upright and reads arrays.
 """
 import collections
+import contextlib
 import hashlib
 import json
 import os
@@ -26,14 +27,16 @@ os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import numpy as np
 
+from . import closed as _closed, pace as _pace
 from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
+from .studies import studies                    # and `bench.studies` too: the module is sys.modules['bench.studies']
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'peek', 'ask', 'offer', 'asks',
            'window', 'refused', 'why',
            'written_by', 'along', 'lost', 'by_size', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
-           'shelf', 'use', 'put', 'help', 'made_stack']
+           'shelf', 'use', 'put', 'help', 'made_stack', 'studies']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -69,7 +72,7 @@ def _environment(folder, switches):
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_')}
     env['LOCALAPPDATA'] = str(folder / 'settings')
     env['STREHL_CACHE_DIR'] = str(folder / 'cache')
-    return env | switches
+    return env | switches | {'LOCALAPPDATA': env['LOCALAPPDATA']}
 
 
 def _run(cmd, env, log):
@@ -97,7 +100,8 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
 
     When: This place looks painted, or too soft. Did the shots hold more than the picture shows?
     Changes: nothing of the photograph, and nothing beside the capture. It keeps a folder in the store; delete
-        that, and the next call makes it again. It never asks.
+        that, and the next call makes it again. A store inside a capture folder, or in what Strehl's desktop
+        keeps, is refused. It never asks.
     Group: See
     Asked as: why does it look like this, painted, flat, waxy, smeared, plastic, plasticky, patch, halo, artefact,
         fault, dirty, collar, soft, which plane, which frame, which frames saw it, walk through the planes,
@@ -114,7 +118,8 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         store (a folder): where windows are kept and found again. Without one, BENCH_STORE.
         map (a warp map file): places the planes as an earlier render did; without one the engine places
             them itself.
-        switches (engine switches, {name: value}): added to what the desktop renders with.
+        switches (engine switches, {name: value}): added to what the desktop renders with. Names of STREHL_ alone;
+            one that has the engine write a file must name a new one, outside every capture.
         turn (quarter turns to the left): stands the file upright. 1 for a camera on its side, 0 for one
             held level. A window does not remember it: say it again when you open one by its folder.
         program (a built strehl): the engine. Without one, BENCH_PROGRAM.
@@ -141,15 +146,19 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
     Costs: the first call for a place is one whole render of the stack, on the graphics card: about 32 GB of
         memory for 131 planes of a real stack, so see what is free first. The window then lies on disk, about
         7 GB for those planes at size 800, and ten places are 70 GB. Nobody deletes them: w.folder is where
-        this one lies. The same call finds it again at once. A new build of the program, or any other switch,
+        this one lies. A fill does not begin where the disk has less free than the shots take, or than 10 GB if they
+        take more. The same call finds it again at once. A new build of the program, or any other switch,
         even one the engine does not know, is a new render and a new folder. If its files
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
-        only, for the shots are not at hand.
-        It takes no lock. On a PC with a lock folder, set BENCH_LOCKS to that and BENCH_HOME to one of your own, and put
-        the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn, and for
-        27 GB of free memory; `need=` names another figure. Without BENCH_LOCKS it waits for nothing. Start no program
-        inside a hold that takes one too, and wait there for no thread of your own that does. Where no other lock is
-        free, or too little memory, it waits for you, and if you wait for it, neither ever goes on.
+        only, for the shots are not at hand: it never renders, and waits for nothing.
+        A fill looks at the disk and at the memory first. For shots of 1 GB or more it asks for 27 GB of free memory, for
+        less 2; the number in BENCH_NEED_GB takes the place of that. 27 is what every heavy job of the bench asks for; that
+        it is always enough for the 32 of a large stack nobody has measured. A PC with less memory in all is refused at once.
+        Where BENCH_LOCKS names the lock folder of this PC, it waits for its turn on the card and for the memory. Without
+        that name it takes no lock, and there is no turn to wait for: it looks once, and refuses where the memory is too short. A fill that has
+        begun is not ended when memory runs short. Inside your own `with render.held('what'):` it goes on at once. If you
+        hold the lock by hand, take BENCH_LOCKS away for the call, or it waits for you for ever. A window that is kept needs
+        none of this.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
         does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
@@ -175,20 +184,54 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
     place = [x - size // 2, y - size // 2, size, size]
     if min(place) < 0:
         raise ValueError(f'a window of {size} round {x}, {y} reaches outside the picture')
+    _closed.folder(store)
+    _closed.switches(switches)
     switches = RENDER | (switches or {})
     files = [(p.name, p.stat().st_size, p.stat().st_mtime_ns)
              for p in sorted(stack.iterdir()) if p.is_file()]
     asked = json.dumps([_sha(program.read_bytes()), str(stack), files, place, turn, switches,
                         _sha(pathlib.Path(map).read_bytes()) if map else None])
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
-    if note.is_file() and not again:
-        kept = store / json.loads(note.read_text())['kept']
-        if kept.is_dir():
+    def kept_one():
+        known = None if again else _noted(note)
+        if known and (store / known['kept']).is_dir():
             try:
-                return _placed(Window(kept, program, store, turn), place, note, opened=True)
+                return _placed(Window(store / known['kept'], program, store, turn), place, note, opened=True)
             except Damaged as why:
                 _aloud(f'the kept window is damaged and is filled again: {why}')
+        return None
+    if w := kept_one():
+        return w
+    need = _memory(sum(f[1] for f in files))
+    _pace.look_first(need)
+    with _pace.held(f'a window at {x}, {y}', need, 'BENCH_NEED_GB'):    # its first fold, which measures it, comes in the same turn
+        return kept_one() or _fill(stack, program, store, place, turn, map, switches, files, size, note)
+
+
+HEAVY = 1e9         # bytes of shots. A stack of less is a small one, as the made stack is
+
+
+def _memory(shots):
+    # GB of free memory that a fill wants to begin: what BENCH_NEED_GB says, or what every job on the card asks for
+    said = os.environ.get('BENCH_NEED_GB')
+    if not said:
+        return _pace.START_GB if shots > HEAVY else 2.0
+    try:
+        need = float(said)
+    except ValueError:
+        need = 0
+    if not 0 < need < float('inf'):
+        raise ValueError(f'BENCH_NEED_GB is {said!r}, and that is no number of GB: 20 or 12.5 is one. Nothing was started')
+    return need
+
+
+def _fill(stack, program, store, place, turn, map, switches, files, size, note):
+    need, free = min(sum(f[1] for f in files), 10e9 * max(1, (size / 800) ** 2)), shutil.disk_usage(store).free
+    if free < need:
+        raise OSError(f'{store} has too little room: {free / 1e9:.1f} GB are free, and this place may take {need / 1e9:.1f}. '
+                      'Nothing was started. Delete windows that nobody needs, or name another store')
     work = pathlib.Path(tempfile.mkdtemp(prefix='fill-', dir=store))
+    log = store / f'{work.name}.log'                    # one of its own: two fills at once would read each other's
     try:
         paths = {}
         if map:
@@ -198,20 +241,23 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
                      '--out', work / 'photo.tiff', '--linear-master', work / 'master.tiff',
                      '--keep-window', ','.join(str(v) for v in place + [turn % 4]),
                      '--window-store', store],
-                    _environment(work, switches | PACE | paths), store / 'last-fill.log')
+                    _environment(work, switches | PACE | paths), log)
         line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
         record = work / 'photo.four-shot-groups.json'
         groups = json.loads(record.read_text(encoding='utf-8'))['groups'] if record.is_file() else []
-        (kept / 'fill.json').write_text(json.dumps({'refused': _refused(said, groups), 'warnings': _warned(said)}))
+        _write(kept / 'fill.json', {'refused': _refused(said, groups), 'warnings': _warned(said)})
         for old in sorted(store.glob('*/window.json')):
             form = _form(old)
             if form is not None and form != FORM:
                 _aloud(_left_over(old.parent, form))
+    except RuntimeError as why:
+        raise RuntimeError(str(why).replace(str(log), str(store / 'last-fill.log'))) from None
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    note.parent.mkdir(exist_ok=True)
-    note.write_text(json.dumps({'kept': kept.name, 'stack': str(stack), 'place': place}))
+        with contextlib.suppress(OSError):              # somebody reads the last one now
+            log.replace(store / 'last-fill.log')
+    _write(note, {'kept': kept.name, 'stack': str(stack), 'place': place})
     return _placed(Window(kept, program, store, turn), place, note)
 
 
@@ -221,6 +267,7 @@ def _from_disk(folder, at, size, store, turn, program):
     store, program = store or os.environ.get('BENCH_STORE'), program or os.environ.get('BENCH_PROGRAM')
     if not store or not pathlib.Path(store).is_dir():
         raise FileNotFoundError(f'the folder for what you fold ({store or "none given"}): store=... or BENCH_STORE')
+    _closed.folder(store)
     w = Window(folder, program, store, turn)
     if at is not None:
         x, y = (int(round(v)) for v in at)
@@ -235,6 +282,20 @@ def _from_disk(folder, at, size, store, turn, program):
     if program and pathlib.Path(program).is_file() and not _sha(pathlib.Path(program).read_bytes()).startswith(w.build[:12]):
         _aloud(f"another build filled this window: fold, finish and why want filled_by='{w.build[:12]}', for a look only")
     return w
+
+
+def _write(path, what):
+    from .photograph import write
+    write(path, what)
+
+
+def _noted(note):
+    """What a note says of a window; None where there is none, or one that was cut short: then the place is filled again."""
+    try:
+        known = json.loads(note.read_bytes())
+        return known if {'kept', 'stack'} <= set(known) else None
+    except (OSError, ValueError, TypeError):
+        return None
 
 
 def _form(file):
@@ -353,11 +414,11 @@ def _placed(w, place, note, opened=False):
     size = w._size[::-1] if w.turn % 2 else w._size
     w._place = list(_upright(place, size, -w.turn))
     w._note = note
-    known = json.loads(note.read_text())
+    known = _noted(note)
     w.stack = pathlib.Path(known['stack'])
     if 'worst' not in known:
         known['worst'] = float(np.abs(fold(w).light - w.whole).max())
-        note.write_text(json.dumps(known))
+        _write(note, known)
     w.worst = known['worst']
     if w.worst <= 1 and w.is_whole:
         w.worst = None

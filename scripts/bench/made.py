@@ -22,6 +22,7 @@ import tempfile
 
 import numpy as np
 
+from . import closed
 from .help import call
 
 WIDE, HIGH = 1000, 1250                 # the upright picture, pixels. Under 960 a side the engine cannot place planes
@@ -107,17 +108,20 @@ class Made:
                     _alone(self.stack, part)
                 else:
                     _write(part, crossed=name == 'crossed')
-                part.rename(folder)
-            except BaseException:
+                try:
+                    part.rename(folder)
+                except OSError:                     # another process has written the same bytes meanwhile
+                    if not (folder / 'made.json').is_file():
+                        raise
+            finally:
                 shutil.rmtree(part, ignore_errors=True)
-                raise
         return folder
 
 
 def home():
     """Where the bench keeps what it makes: BENCH_STORE, or a folder of its own among the temporary
     files."""
-    h = pathlib.Path(os.environ.get('BENCH_STORE') or pathlib.Path(tempfile.gettempdir()) / 'strehl-bench')
+    h = closed.folder(os.environ.get('BENCH_STORE') or pathlib.Path(tempfile.gettempdir()) / 'strehl-bench')
     h.mkdir(parents=True, exist_ok=True)
     return h
 
@@ -132,7 +136,8 @@ def made_stack(folder=None):
     Group: Beside the calls
     Asked as: example, sample, test stack, synthetic, toy, practice, try it out, demo, made beetle, fake
     Arguments:
-        folder (a folder): where to write it. Without one, BENCH_STORE, or else the temporary files.
+        folder (a folder): where to write it, and never inside a capture. Without one, BENCH_STORE, or else the
+            temporary files.
     Example:
         m = made_stack()
         print(m.stack)                                   # the folder of its shots, as a rig writes them
@@ -146,7 +151,7 @@ def made_stack(folder=None):
     Near: window, help
     """
     key = hashlib.sha256(pathlib.Path(__file__).read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:12]
-    folder = pathlib.Path(folder or home()) / f'made-{key}'
+    folder = closed.folder(folder or home()) / f'made-{key}'
     _there(folder / 'store')
     return Made(folder)
 

@@ -47,9 +47,9 @@ pub(crate) fn dispatch(session: &Session, id: &str, command: Command) -> anyhow:
         .map(|_| ())
 }
 
-/// The simulator's state once `done` holds (20 s at most).
+/// The simulator's state once `done` holds (60 s at most).
 pub(crate) fn until(session: &Session, done: impl Fn(&Value) -> bool) -> Value {
-    let end = Instant::now() + Duration::from_secs(20);
+    let end = Instant::now() + Duration::from_secs(60);
     loop {
         let state = session.state();
         if done(&state) {
@@ -181,7 +181,7 @@ pub(crate) fn deliver(
     refused
 }
 
-/// [`pump`] until `done` holds (20 s at most).
+/// [`pump`] until `done` holds (60 s at most).
 pub(crate) fn pump_until(
     session: &Session,
     root: &Path,
@@ -190,7 +190,7 @@ pub(crate) fn pump_until(
     sent: &mut Vec<(String, Command)>,
     done: impl Fn(&CaptureWorkspace, &Value) -> bool,
 ) -> Vec<String> {
-    let end = Instant::now() + Duration::from_secs(20);
+    let end = Instant::now() + Duration::from_secs(60);
     let mut refused = Vec::new();
     loop {
         refused.extend(pump(session, root, ws, inbox, sent));

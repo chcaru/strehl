@@ -71,28 +71,31 @@ QUEUE = (                                       # `python scripts/bench queue`: 
     'A PC that several share may keep a folder for its lock and its queue. BENCH_LOCKS names that folder: ask whoever '
     'keeps the PC, for the bench knows none by itself. BENCH_LANE is your name in the queue, and BENCH_HOME a folder of '
     'your own, where a hold keeps its notes. WITHOUT BENCH_LOCKS THE BENCH TAKES NO LOCK AND LOOKS AT NO LOCK FOLDER: '
-    'look, develop and offer go on at once, whoever has the card, and so does render.held, below, which says so.',
+    'look, develop and offer go on at once, whoever has the card, and so does render.held, below, which says so. A window that '
+    'has to render looks at the memory once, and refuses where it is too short.',
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
      'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
-     'look also three places and more, beside=, "grid" and "all". It asks for 27 GB of free memory.'),
-    ('Starts the engine and does NOT wait', 'window that has to render, renders, fold, finish, why, replay, by_size, '
+     'look also three places and more, beside=, "grid" and "all". And a window that has to render. They ask for 27 GB '
+     'of free memory; a window of few shots for 2, or for what BENCH_NEED_GB says.'),
+    ('Starts the engine and does NOT wait', 'renders, fold, finish, why, replay, by_size, '
      'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the quick side of '
-     'look(quick=True), but not a photograph beside it, whose whole is made the first time; and the short first run for new settings; every example (run ...) and the tour. If your PC wants a turn for these, '
-     'take one hold round them:'),
+     'look(quick=True), but not a photograph beside it, whose whole is made the first time; and the short first run for new '
+     'settings; every example (run ...) and the tour, but for a window that they render; a study, which takes no turn of its '
+     'own. If your PC wants a turn for these, take one hold round them:'),
 )
 HOLD = ('from bench import render                             # with BENCH_LOCKS it needs BENCH_HOME too',
         "with render.held('what for', need=12):               # GB that must be free. It waits, prints, and gives back",
         '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once',
-        '# 12 is for folds and places. For a window that has to render leave need= out: it is 27 then')
-HELD = ('Inside a hold look, develop and offer do not wait again. Start no program in it that takes a hold too: where no '
+        '# 12 is for folds and places. With a window in it that has to render leave need= out: it is 27 then')
+HELD = ('Inside a hold look, develop, offer and window do not wait again. Start no program in it that takes a hold too: where no '
         'other lock is free, or too little memory, it waits for you, and if you wait for it, neither ever goes on. The lock is a folder, gpu.lock, '
         'and one job has it at a time. A PC that carries more says so in the file slots.txt of its lock folder, a number '
         'from 1 to 9: with 3 there are also gpu2.lock and gpu3.lock, and the oldest three tickets may run, if there is '
         'memory for them. Memory is looked at when a job may start, and what one that began just before will still take '
         'nobody knows then: ask for no less than you need. With render.held a lane has two tickets in the queue at most, '
-        'or as many as there are locks. Work that needs no engine, such as lost(w, at, shots=False), texture and along, '
+        'or as many as there are locks. A job that asks for more memory than the PC has in all is refused at once. Work that needs no engine, such as lost(w, at, shots=False), texture and along, '
         'needs no hold.')
-LEFT = ('A look, develop or offer that is ended by force leaves its lock, and those who wait are told THAT PROGRAM IS GONE '
+LEFT = ('A look, develop, offer or window that is ended by force leaves its lock, and those who wait are told THAT PROGRAM IS GONE '
         'AND LEFT THE LOCK. Whoever keeps the PC then looks that no strehl which it started still runs, and deletes that one '
         'folder, gpu.lock or the like. What render.held took is given back by itself, some ten seconds later.')
 
@@ -101,7 +104,8 @@ DISK = (                                        # `python scripts/bench disk`: w
     'All this lies in the folder that BENCH_STORE names, but for a window opened with store=, and for masters, which lie '
     'where they were rendered: with render.py in BENCH_HOME.',
     ('May go when no Python with the bench is open', 'made and all that begins with made-, for a program drew it; tmp, '
-     'known and dark. The next call makes again what it needs. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
+     'known and dark. The next call makes again what it needs. All that begins with fill-, which a render that was ended by '
+     'force left, and the small files that end on .lock. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
      'blind look, are gone then. Whole pictures go by themselves: when a new one is made and those of one photograph '
      'take more than 12 GB together, or BENCH_KEEP_GB, the oldest without a name are dropped.'),
     ('May go when nobody works with it', "a window's folder, w.folder, some 7 GB. Only the shots and one whole render "
@@ -118,7 +122,8 @@ DISK = (                                        # `python scripts/bench disk`: w
 
 
 def call(f):
-    """Make `f` one of the calls: it has a page, and says what it takes when it is refused."""
+    """Make `f` one of the calls: it has a page, and says what it takes when it is refused. One of a history (HISTORY, below)
+    is not listed with the others: its file is loaded in the middle of a session, and the one screen is the same in all."""
     @functools.wraps(f)
     def checked(*given, **named):
         try:
@@ -126,7 +131,8 @@ def call(f):
         except TypeError as why:
             raise TypeError(_refusal(f, named, why)) from None
         return f(*given, **named)
-    CALLS[f.__name__] = checked
+    if f.__module__ != f'{__package__}.history':
+        CALLS[f.__name__] = checked
     return checked
 
 
@@ -168,6 +174,8 @@ def help(what=None, *, run=False):
             _show(name, run_example(name))
             return
         text = page(name)
+    elif name in HISTORY and getattr(what, '__module__', '') == f'{__package__}.{HISTORY[name][0]}':
+        text = _history_page(name)
     elif isinstance(what, str):
         text = (_history_page(what) if what in HISTORY else
                 _planned_page(what) if what in _planned() else search(what))
@@ -542,7 +550,7 @@ def search(words):
         note = _home() / 'help-found-nothing.txt'
         with open(note, 'a', encoding='utf-8') as f:
             f.write(words.replace('\n', ' ') + '\n')
-        out = _wrap((f'No call fits "{words}", but a tool of the shelf comes near, below. ' if a_tool else
+        out = _wrap((f'No call fits "{words}", but a tool or a study of the shelf comes near, below. ' if a_tool else
                      f'Nothing here fits "{words}", as far as its words go. ') + f'It is written down in {note}, for '
                     f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
         out += ['', 'Nearest call, by a single word:'] if best else []
@@ -610,11 +618,12 @@ def run_example(name):
         os.environ.pop('BENCH_SHELF')
         if own is not None:
             os.environ['BENCH_SHELF'] = own
-    runs = _runs()
-    before = _ran(name) or {}
-    runs[name] = {'key': _key(name), 'first': before.get('first', None if found else round(spent, 1)), 'last': round(spent, 1),
-                  'picture': _draw(gave, name)}
-    (_home() / 'help-runs.json').write_text(json.dumps(runs, indent=1), encoding='utf-8')
+    before, picture = _ran(name) or {}, _draw(gave, name)
+    run = {'key': _key(name), 'first': before.get('first', None if found else round(spent, 1)), 'last': round(spent, 1), 'picture': picture}
+    from .closed import alone
+    from .photograph import write
+    with alone(_home() / 'help-runs.json'):                     # another program may have run an example meanwhile
+        write(_home() / 'help-runs.json', _runs() | {name: run})
     return gave
 
 

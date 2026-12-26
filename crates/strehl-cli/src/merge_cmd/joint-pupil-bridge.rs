@@ -277,12 +277,14 @@ fn repository() -> Result<PathBuf> {
 fn registered_absolute(path: &str) -> Result<PathBuf> {
     let p = Path::new(path);
     ensure!(p.is_absolute(), "absolute recorded binding required");
-    let resolved = p.canonicalize()?;
-    ensure!(
-        resolved.starts_with(repository()?.join("experiments/m194e-joint-pupil")),
-        "recorded binding outside M194e"
-    );
-    Ok(resolved)
+    // The evidence names the checkout that made it. The same file is read in this
+    // one, so that the controls run in any; the callers check its bytes.
+    let root = "experiments/m194e-joint-pupil";
+    let named = path.replace('\\', "/");
+    let (_, rest) = named
+        .split_once(&format!("/{root}/"))
+        .context("recorded binding outside M194e")?;
+    relative_path(&repository()?.join(root), rest)
 }
 fn expected_scene() -> Value {
     json!({"depths":[1.0,2.0],"mask":{"normal":[1.0,-0.15],"offset":28.4,"side":"ge"},

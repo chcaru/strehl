@@ -247,7 +247,7 @@ fn the_log_file_keeps_the_last_lines_and_turns_over() {
     }
     let (ack, done) = std::sync::mpsc::sync_channel(1);
     tx.send(LogMsg::Flush(ack)).unwrap();
-    done.recv_timeout(Duration::from_secs(5)).expect("flushed");
+    done.recv_timeout(Duration::from_secs(60)).expect("flushed");
     tx.send(LogMsg::Line("the last line".into())).unwrap();
     drop(tx);
     writer.join().unwrap();

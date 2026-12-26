@@ -1,0 +1,30 @@
+answers = "Turn the polariser after the capture: from mirror light alone, through the photograph, to matte light alone."
+also = ["polariser", "plain and crossed", "compare", "glare", "shine", "matte", "dial"]
+kind = "study"
+station = "picture"
+unsure = "Mirror light is what the crossed capture lacks: under a fibre it has a dark hole, for the shell there was never seen."
+licence = "MIT OR Apache-2.0"
+shows = "The animal as pure shine, as captured, and as pure skin; a film in which a dial walks from one to the other."
+leaves_as = "a still and a film"
+rights = "The preview shows the owner's photograph of Cyphogastra. The program is free, the picture is his."
+
+[from]
+file = "experiments/agent-toolbox-4/invent-physics.md"
+author = "own agent"
+first = "Cyphogastra"
+
+[cost]
+memory = "0.92 GB"
+
+[needs]
+files = ["master", "crossed"]
+helps = ["outline"]
+dark_ground = true
+passes = ["plain", "crossed"]
+
+[[ran]]
+subject = "Cyphogastra"
+result = "carried"
+memory = 0.92
+run = "b231ae86cb7e7711"
+text = "80f4e12be21d8dc19206765f73e98229"

@@ -5,6 +5,8 @@ import zlib
 
 import numpy as np
 
+from . import closed
+
 # Detail is what a blur of 1 px leaves and one of 2 px takes away, in `steady` light. A wider band, or
 # the light as it is, takes the rim of a blurred glint for the sharpest thing there is: at 14 spots of a
 # beetle, 40 px a side, a band of 1 to 4 px in plain light named a wrong plane six times, this one never.
@@ -93,13 +95,14 @@ def picture(a, stops=0.0, white=None):
 
 
 def save_png(codes, file):
-    """8-bit codes [i, j, 3] as a PNG."""
+    """8-bit codes [i, j, 3] as a new PNG: never over an old one, and never in a capture folder."""
     def chunk(kind, data):
         return (struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data)))
 
     h, w = codes.shape[:2]
     rows = b''.join(b'\0' + row.tobytes() for row in codes)
-    with open(file, 'xb') as f:
+    closed.refuse(file)
+    with closed.new(file) as part, open(part, 'xb') as f:
         f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
                 + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
     return str(file)
