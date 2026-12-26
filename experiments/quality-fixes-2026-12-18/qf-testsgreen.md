@@ -12,7 +12,7 @@ them. They now make their own folder and process, and the files are in git. The 
 something that is one for the whole process (the environment, a render's settings, the card's slots),
 shared a scratch folder, or waited too short a time for a loaded PC. **No regression of the engine was
 found among them. Two real faults were found on the way: one of the desktop (section 4), whose test is
-marked, and one of the wait on the card (section 5), which is not mended here.**
+marked, and one of the wait on the card (section 5), mended since (`qf-waitlost.md`).**
 
 ## 2. Item by item
 
@@ -101,13 +101,7 @@ Another lane saw 13 tests of one run fail so. The place is `lost::wait` in
   two threads and longer slices, did not meet it in two runs of about 38,000 rounds: it is rare in ordinary use.
 - Two processes on the card at once were not tried on purpose. The strehl-cli library ran three times
   with the card while other lanes used it, and did not meet it.
-- The mend and its test are beside this file as `qf-testsgreen-wait.patch`. It is a proposal, NOT
-  applied: it changes the engine.
-- What a small lane would do: treat that one panic as a slice that ended, and look again. It is five
-  lines. Three things for its review: a queue that stayed empty behind the index would be asked for
-  ever (ARGUED); the panic drops the callbacks that this poll had collected, so a read-back that
-  another thread had just asked for could be told nothing (rare, ARGUED); and the panic filter's line
-  on stderr says "the wait returns an error", which would no longer be so.
+- The mend is in the engine since, with what its review asked for: [qf-waitlost.md](qf-waitlost.md).
 
 ## 6. The controls: the old programs fail (MEASURED)
 
