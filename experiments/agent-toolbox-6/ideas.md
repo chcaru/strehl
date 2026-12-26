@@ -21,7 +21,7 @@ single pit to its claws, was not found in one search.
 **It needs.** The finished picture and a good pit to stand beside.
 **It fails when.** The skin is smooth and black: then the plain is empty. The foreground turns soft if
 it is enlarged too far.
-**Mark.** BUILT. Still and film. Any specimen.
+**Mark.** BUILT. Still and film. A specimen on black, with pits or sparks.
 
 ### Everything that ever touched it
 **You see.** A night sky with green stars. A meteor, then a shower. The sky draws back and is the black
@@ -46,17 +46,19 @@ make some people dizzy.
 **Mark.** BUILT, as an extra. Film. Any specimen with sculptured skin.
 
 ### The light that falls through it
-**You see.** The rainbow beetle stands in the dark, sunk to a fifth of its light. At its foot its own
-light runs out over the table: a river of blue between bands of green, gold and red, and each leg a
-bright thread. A lamp goes past behind it. The pool of light swings from left to right, shrinks back
-into the foot, and there is only a beetle again.
+**You see.** The rainbow beetle stands in the dark, sunk to a fifth of its light. At its foot light runs
+out over the table: a river of blue between bands of green, gold and red, and each leg a bright thread.
+A lamp goes past behind it. The pool of light swings from left to right, shrinks back into the foot, and
+there is only a beetle again.
 **Why it is new.** It asks what the sun would throw on a table if this shell were glass with the same
-dents. Not found in one search.
+dents. The rays are exact, but the lens is invented: it is drawn from the brightness of the picture and
+is not the animal's surface. Not found in one search.
 **It needs.** The finished picture. The fine relief is made from light and dark, since the depth map is
 too coarse for pits.
 **It fails when.** The skin is smooth, or somebody takes it for a filter. A shell is not glass, and the
 piece must say so.
-**Mark.** BUILT. Film. Any specimen with pits, ribs or warts and strong colour.
+**Mark.** BUILT. Film. A specimen whole in the frame, on black, with pits, ribs or warts and strong
+colour.
 
 ### One line
 **You see.** Black. A thread of molten gold starts at one shoulder. It winds between the pits, never
@@ -216,17 +218,18 @@ found in one search.
 **It needs.** The finished picture and its outline.
 **It fails when.** A leg is cut by the frame, or the outline holds thick fur. Thin webs appear between
 the legs.
-**Mark.** BUILT. Film. Any specimen.
+**Mark.** BUILT. Film. A specimen whole in the frame, on black. A cut one grows a false row.
 
 ### Saint Elmo
-**You see.** Close: two claws of the green scarab that just touch. From below come hundreds of fine
-lines, crowd together and end on them, each in the colour of what it touches. Above the claws not one
-arrives, and there it is black.
+**You see.** Close: two claws of the green scarab that meet in the picture. From below come hundreds of
+fine lines, crowd together and end on them, each in the colour of what it touches. Above the claws not
+one arrives, and there it is black. The field is that of a flat shape, not of the round animal.
 **Why it is new.** It is the electric field of a flat, charged body with exactly this outline, drawn
 like an old engraving. One learns with the eye that a beetle meets the world by its tips. Not searched.
 **It needs.** The finished picture, with room round it, and an outline that keeps the hairs.
 **It fails when.** The legs are tucked in: then it is a dull, even sun. Any added glow makes it cheap.
-**Mark.** BUILT. Still. Any specimen; best with horns, long feelers or legs spread.
+**Mark.** BUILT. Still. A specimen that is whole in the frame; best with horns, long feelers or legs
+spread.
 
 ### The road it was made for
 **You see.** A black country with odd hills, drawn in one white line. In from the left rolls the beetle,
@@ -237,7 +240,8 @@ road, by one short sum. One made for an animal was not searched for.
 **It needs.** The finished picture and the outline of the body without its legs.
 **It fails when.** The outline bends back on itself at a deep waist, or it is played for laughs. It is
 funny enough when it is slow and exact.
-**Mark.** BUILT. Film. Any specimen.
+**Mark.** BUILT. Film. A specimen whole in the frame, with a clean outline and a body not too thin. Both
+beetles are drawn at one length.
 
 ### The ring it would keep
 **You see.** Black space, and a disc of fine glitter like the rings of Saturn, with ruled gaps. In the
@@ -356,7 +360,7 @@ found in one search.
 **It needs.** The finished picture, taken square from above.
 **It fails when.** The skin melts half-way, or a leg is missing: then the leg comes and goes. Side views
 do not work.
-**Mark.** BUILT. Film. Any beetle seen from above.
+**Mark.** BUILT. Film. A beetle whole in the frame, on black, seen from above.
 
 ### Turned on its seam
 **You see.** The beetle begins to turn about its own seam, slowly, then faster, until the eye cannot
@@ -440,6 +444,7 @@ Shafts of sun walk over the floor. Then you are out again, and it is a beetle.
 never built. An insect as that building was not searched for.
 **It needs.** The finished picture, the depth map and the place of each pit.
 **It fails when.** There is too much haze, or the pits are plain discs. Smooth beetles have no windows.
+The height of the hall is invented.
 **Mark.** BUILT. Film and still. Any pitted specimen.
 
 ### Any crumb of it
@@ -452,7 +457,7 @@ hand, was not searched for.
 **It needs.** The finished picture only.
 **It fails when.** The image is coarse with speckle, or the beetle is dark: then it gives a weak ghost
 and has to be lifted.
-**Mark.** BUILT. Page. Any specimen; bold bands of colour are best.
+**Mark.** BUILT. Page. A specimen whole in the frame, on black; bold bands of colour are best.
 
 ### The beetle's glassware
 **You see.** A black shelf with one ruled line, and on it twelve drinking glasses, no two alike: a wide

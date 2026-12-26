@@ -14,21 +14,23 @@ speak of "a reader", they mean this agent. No person has judged any of it yet.
 
 ## The built studies
 
-All outputs lie under `G:\strehl-work\tb-wild2\<study>\out\`. "Second" says whether the same program
-made a second animal with no number changed by hand.
+"Second" says whether the same program made a second animal with no number changed by hand. That was
+tried on two or three animals for each. It does not show that a study suits every beetle: each one's own
+notes say what it needs and what it refuses. An animal that the frame cuts is refused by some and
+spoils others.
 
 | Study | What one sees | Second | What would make it better |
 | --- | --- | --- | --- |
 | [coast](coast/) | The animal's edge is a row of the same animal, and the edge of each of those is too; four dives in, the photograph again. | scarab | A page on which a finger chooses the way in; a softer light where the outline is unsure |
 | [country](country/) | The beetle's back lies down round one pit as a night country, with the head on the skyline. | dark beetle, scarab (stills) | A second stack close up at the standing place |
-| [falls-through](falls-through/) | The photograph stands in the dark and its light runs out over a table: a second beetle made of light. | scarab | A page where the finger is the lamp |
+| [falls-through](falls-through/) | The photograph stands in the dark and light runs out over a table: a second beetle. The lens is invented, from the picture's brightness. | scarab | A page where the finger is the lamp |
 | [eyes-again](eyes-again/) | A blank dead eye gets a dark spot, and it looks at the finger. | no: only one eye of the scarab is found | One photograph of a living one from the front |
 | [crumb](crumb/) | A plate of dust. A coin of light on any part of it shows the whole beetle; broken, each splinter has one. | scarab | The depth map in the plate, so that each piece sees from its own side |
 | [unstirred](unstirred/) | A finger stirs the beetle into threads like honey. Turned back the same number of times, it is whole. | scarab | A single fingertip with its own wake |
 | [only-moving](only-moving/) | Dust. A patch of it walks, and is a beetle. Touched, it stops and cannot be seen. | rainbow beetle | Joints in the legs, from a map of the parts |
 | [brushes](brushes/) | A finger draws one curl, and hundreds of glints draw it at once, each with its own pinch. | dragonfly | The planes of a whole animal, not of one window |
-| [cenotaph](cenotaph/) | The camera goes through the back of the dark beetle into a hall whose windows are its pits. | scarab | A second photograph from the front, for the low walls |
-| [saint-elmo](saint-elmo/) | Two claws that touch; the lines of an electric field crowd to them, each in the colour it lands on. | rainbow beetle | The field of the solid animal; a page where a finger draws the lines |
+| [cenotaph](cenotaph/) | The camera goes through the back of the dark beetle into a hall whose windows are its pits. The hall's height is invented. | scarab | A second photograph from the front, for the low walls |
+| [saint-elmo](saint-elmo/) | Two claws that meet in the picture; the lines of a flat shape's electric field crowd to them, each in the colour it lands on. | rainbow beetle | The field of the solid animal; a page where a finger draws the lines |
 | [two-hands](two-hands/) | The beetle moves gently into its own mirror image. Half-way it is perfect, and never lived. | rainbow beetle | A frame that keeps the rainbow beetle's feet whole |
 | [road](road/) | A beetle rolls over odd hills made for it alone, and its middle never leaves a ruled line. | scarab | Road and wheel cut from acrylic, to roll by hand |
 | [running-gold](running-gold/) | The gold grain of the wing cases runs down to the tail without end; outline, seam and shine stand still. | dark beetle; three places set by hand on each | A sheet of grain that slows where the back turns away |
@@ -37,8 +39,8 @@ made a second animal with no number changed by hand.
 
 The first twelve were chosen for showing, in this order: coast, eyes-again, cenotaph, country, crumb,
 brushes, falls-through, unstirred, two-hands, road, only-moving, saint-elmo. The order keeps films,
-pages and kinds of beetle apart; it is not the order of worth. The bundle lies in
-`G:\strehl-work\tb-wild2\bundle\`: a contact sheet, the pieces, the ideas and the capture notes.
+pages and kinds of beetle apart; it is not the order of worth. They were laid out with a contact sheet,
+the ideas and the capture notes.
 
 The last three are not in it. **running-gold** was mended last and is an extra: the reader would show
 it, but it needs three places set by hand, and near one edge its grain stands in rows. In **touched**
@@ -47,9 +49,12 @@ the crowds look like wallpaper.
 
 ## What nobody has checked
 
-Every check was run by the maker of the piece. Films were looked at as single frames, never running.
-No real telephone and no real finger was used: touch was sent by a program, in a browser at a
-telephone's size. What is said here of beauty is one agent's judgement.
+The maker of each piece ran its checks. A second agent then ran coast, crumb, two-hands and road again
+on the green scarab and got the same results. It ran falls-through, saint-elmo, only-moving and unstirred
+on other inputs, where unstirred rightly refused, and read four more without running them: country,
+cenotaph, brushes and eyes-again. It did not run the last three of the table. Films were looked at as
+single frames, never running. No real telephone and no real finger was used: touch was sent by a program,
+in a browser at a telephone's size. What is said here of beauty is one agent's judgement.
 
 ## The ten best ideas that were not built
 
