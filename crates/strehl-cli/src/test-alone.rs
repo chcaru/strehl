@@ -52,6 +52,10 @@ pub(crate) fn harness_or_alone(
     let root = std::env::temp_dir().join(format!("strehl-{short}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
+    println!(
+        "{name}: should it fail, its folder stays: {}",
+        root.display()
+    );
     alone_with(name, |child| {
         if let Some(pinned) = pinned {
             for (key, _) in std::env::vars_os() {

@@ -25,6 +25,8 @@ fn settle(session: &Session, root: &Path, ws: &mut CaptureWorkspace, inbox: &Tes
         let s = ws.snapshot_typed();
         s.fresh() && s.host.editable && !s.pending
     });
+    // A dragged bound that was given up is on its way no more either.
+    assert_eq!(ws.error, None);
 }
 
 /// A later calibration of the same subject ends (as the lane's own
