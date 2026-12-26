@@ -85,6 +85,7 @@ class SomePlanes(unittest.TestCase):
         self.assertIn('planes 6 to 8 alone, 3 of the 6', repr(a))
         self.assertIn('all 6 planes', repr(bench.fold(self.w)))
         self.assertIn('planes 4 to 5, 9 alone', repr(bench.fold(self.w, planes=[9, 4, 5])))
+        self.assertIn('all 6 planes, STREHL_X=2, without the clamp:', repr(bench.fold(self.w, {'STREHL_X': '2'}, without='clamp')))
         self.assertEqual(self.given[1][0], self.folder)             # all planes: the kept window itself, no copy
 
     def test_the_kept_window_is_not_changed_and_the_copy_is_gone(self):

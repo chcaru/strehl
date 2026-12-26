@@ -572,12 +572,17 @@ class Folded:
     _plain = _writers = _to = None
     _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
     numbers = _of = None
+    _how = ''
+
+    @property
+    def _source(self):
+        """What was merged and how, in words: for a print and for the foot of a sheet."""
+        return ('merge of ' + (f'planes {_spans(self.numbers)} alone, {len(self.numbers)} of the {self._of} that the window holds'
+                if len(self.numbers) < self._of else f'all {self._of} planes') + self._how)
 
     def __repr__(self):
         h, w = self.light.shape[:2]
-        some = (f'planes {_spans(self.numbers)} alone, {len(self.numbers)} of the {self._of} that the window holds'
-                if len(self.numbers) < self._of else f'all {self._of} planes')
-        return (f'A merge of {some}: {w} x {h} pixels, before the glint layer, the restoration and the tone.'
+        return (f'A {self._source}: {w} x {h} pixels, before the glint layer, the restoration and the tone.'
                 + ('' if self.same_build else ' For a look only: another build filled the window.'))
 
     def _open(self):
@@ -726,6 +731,10 @@ def fold(w, recipe=None, *, planes=None, without=None, on='card', camera=None, f
         a._planes = kept if planes is None else _Lazy(len(chosen), lambda k: kept[chosen[k]], w)
         a._numbers = a.numbers = [w.numbers[k] for k in chosen]
         a._of = len(w.numbers)
+        # Only what differs from the fill: the whole recipe is in .about.
+        now = w.recipe if recipe is None else recipe
+        a._how = ''.join([f', {k}={now.get(k, "as the engine has it")}' for k in sorted({*now, *w.recipe}) if now.get(k) != w.recipe.get(k)]
+                         + [f', without the {without}'] * bool(without) + [f', {leave_out} left out'] * bool(leave_out))
         a._hull = (w.recipe if recipe is None else recipe).get('STREHL_HULL', 'input-range').strip()
         if not without and not leave_out:
             a._plain = lambda: fold(w, recipe, planes=planes, without='clamp', on='processor' if on == 'processor' else 'card', camera=camera,

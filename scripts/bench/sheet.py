@@ -50,7 +50,7 @@ def _of(what, w):
             raise ValueError('a merge or a plane does not know its place: give the window that it is of, w=')
         if a.shape != (*w.shape, 3):
             raise ValueError(f'an array of {a.shape} is not the light of this window\'s place, {(*w.shape, 3)}')
-        return _Bare(a, w, None), MERGE, repr(what).split(':')[0].rstrip('.') if hasattr(what, 'chosen') else ARRAY
+        return _Bare(a, w, None), MERGE, 'a ' + what._source if hasattr(what, '_source') else ARRAY
     side = _side(what, {}, False)
     if side.picture is None:
         raise ValueError(f'{side.name} is no picture and no light of a window: a sheet takes what finish, develop, fold or stack gave, a kept '
