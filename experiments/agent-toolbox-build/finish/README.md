@@ -203,8 +203,12 @@ lists; and the merge and the picture at an eighth of their size, for the light t
 
 **Where this leans on the judge.** The light that moved is a net with false catches. On the last
 pictures it still named 3 places on the beetle and 27 on the scarab, and the eleven looked at were
-right. So it gives a list of places and refuses nothing. The list goes to `judge` (branch
-`impl/tb-judge`) as its places, for a blind read. This lane builds no reader and no sheet.
+right. So it gives a list of places and refuses nothing. (It is not built: stage B compares only the
+outline and the fills.) The list can go to the bench's own call, with the kept windows as the shots:
+`judge(out, {'chosen': old, 'newer': new}, shots=windows, picked=[...])`, `python scripts/bench judge`.
+Its page says in its first lines that a deck judges truth to the single shots, and that nobody should
+choose a finish by it. So here it can say one thing only: whether the **merge** under a place changed
+for the better. Whether the finish fits there, or looks right, it cannot say. A person looks.
 
 ## 3. What stands in the way
 

@@ -32,15 +32,23 @@ asks about all the places in one answer:
 
 | Asked | Why |
 | --- | --- |
+| `missing x,y` | a part that the chosen picture shows and that is black here, 60 px large or more, with 2 px of grace |
 | `outline x,y` | light beyond the chosen outline, more than 2 px outside it and 60 px large or more |
 | `crumb x,y`, `hair x,y`, `stain x,y` | one that is found and was not in the chosen picture, or was and is not found |
-| `source x,y` | the clean place that a crumb was filled from is not clean here |
+| `source x,y` | the place that a crumb was filled from is not clean here, or what lies there is not what lay there: likeness under .97 |
 | `place x,y` | what lies under a fill is not what lay there: moved by over 1 px, or likeness under .97 |
 
-It also makes one picture of all these places, named in the answer and in `.sheet` of the error: each
-twice as large as it is, on the left as `let` leaves it, on the right as `take` does, with the chosen
-outline as a line. (A crumb is shown as `let` leaves it, on both sides.) Answer all in one call. Each
-answer has its reason, and the reasons stand in the record beside the file.
+First come the places that nothing can be taken from: they are missing, or have to do with a fill. Then
+come the others in the order of what they change in the finished file, the most first, each with its codes
+of 255. The answer names pictures of all of them, `.sheets` of the error, six places on each, three
+times as large as they are and with the same numbers: on the left as `let` leaves the place, on the
+right as `take` does, or with that crumb left unfilled, and the chosen outline as a line. Most of the
+last ones are dark on black, and nobody will see them. Answer all in one call. Each answer has its
+reason; the place, the reason and what was asked stand in the record beside the file.
+
+**What nobody is asked about.** Light inside the outline that has changed is not compared, but for what
+lies under a fill and where it comes from. A piece under 60 px is not named, on either side. And `take`
+holds the outline to the chosen one grown by 2 px: soft light within those 2 px stays.
 
 To see both merges at a place, with C the photograph of the merge that was chosen, and no engine needed:
 `look([field(C, 'master'), field(S, 'master')], as_='light', stops=3, at=error.places[:12])`.
@@ -51,9 +59,12 @@ remake('green-scarab-a2', on=S, out='again.tif',
        take={'outline 800,950': 'soft light beside the rim'})             # goes
 ```
 
-`let={'outline 800,950,60': '...'}` lets a square of 120 px stand, with the small pieces in it.
-`take={'outline': '...'}` answers for each piece of the outline that no other word names. A word about a
-place that nobody asked about is refused. `without='crumb 4'` leaves one crumb unfilled.
+A word answers one place, by the name that the call gave it, and only after the call has asked about it
+on this merge. `take={'outline': '...'}` answers for each piece of the outline that was asked and that
+no other word names; the record names every one. `without='crumb 4'` leaves one crumb unfilled.
+
+`let` for a `source` sends the fill to look for a place by itself. It may find the same one: look at what
+it gives. There is no word that names another place.
 
 ## What a merge owes
 
@@ -73,9 +84,11 @@ no cage.
 
 `finish.toml` is the card and the list of rows. A row has a name, what it does, its kind (`rule`: a
 program decided; `hand`: somebody typed a place; `drawn`: light that no shot recorded), whether it
-changes the light and then its mark, its program, what it reads and what it gives. Each row runs in a
+changes the light and then its mark, its program, what it reads and what it gives. That is measured: a row
+that changes a file which it does not say it gives is refused, and so is one that says it changes nothing
+and whose upright picture is not the merge's. Each row runs in a
 process of its own, one at a time, with 2.5 GB of memory at the most, and may open no file that it does
-not name. `chosen/` is what is kept of the chosen picture: its outline, the light round each fill, and
-`things.json` with each crumb and its source, each hair, the stain, the fingerprints of the pixels and
+not name. `chosen/` is what is kept of the chosen picture: its outline, where it shows something, the light
+round each fill and the light that it copied, and `things.json` with each crumb and its source, each hair, the stain, the fingerprints of the pixels and
 the versions of the libraries. After a change of a row or a program, `python scripts/finishes.py --keep`
 makes it again, and only where the picture still comes out the same.

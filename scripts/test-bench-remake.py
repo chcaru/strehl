@@ -54,7 +54,7 @@ used = {}; full = np.zeros_like(k); out = m.copy()
 for i in range(1, n):
     at = [int(v) for v in c[i]]; y, x = np.nonzero(lab == i)
     pin = next((v for q, v in kept.items() if max(abs(int(t) - o) for t, o in zip(q.split(','), at)) < 12), None)
-    for d in [pin] if pin else ([24, 0], [-24, 0], [0, 24]):
+    for d in [pin] if pin else sorted(([24, 0], [-24, 0], [0, 24]), key=lambda d: m[y + d[1], x + d[0], 0].max() > .25):
         if m[y + d[1], x + d[0]].min(-1).max() < .45:
             out[y, x] = m[y + d[1], x + d[0]]; full[y, x] = 1; used['%d,%d' % tuple(at)] = d; break
 np.save(D + 'up-clean.npy', out); np.save(D + 'drawn.npy', full); json.dump(used, open(D + 'sources-used.json', 'w'))
@@ -80,7 +80,7 @@ ROWS = [('upright', 'nothing', '', 'prep.py', ['the merge'], ['the merge'], ['up
 
 def animal(new=False):
     """A drawn animal, upright, in linear light. `new`: another merge of it, with a spur on the rim, a crumb more, and other light on the ground
-    that lies under the second crumb."""
+    that lies under the second crumb and where it is filled from."""
     rng = np.random.default_rng(3)
     y, x = np.mgrid[:HIGH, :WIDE].astype(np.float32)
     inside = ((x - 150) / 90) ** 2 + ((y - 200) / 150) ** 2 < 1
@@ -204,6 +204,7 @@ class Remake(unittest.TestCase):
     def test_one_crumb_left_out(self):
         """`without` changes the picture round that crumb and nowhere else."""
         got, _ = self.make('without', without='crumb 2')
+        self.assertEqual(got.record['without'], ['crumb 2'])
         a, b = (laid(g) for g in (self.kept, got))
         y, x = np.nonzero((a != b).any(-1))
         self.assertGreater(len(x), 50)
@@ -219,31 +220,36 @@ class Remake(unittest.TestCase):
         """Each place that does not fit is asked about, all in one answer; and answered it is made, as it was answered."""
         got, _ = self.make('new-out', self.new)
         self.assertIsInstance(got, R.Asks)
-        self.assertEqual(sorted(k.split()[0] for k in got.asks), ['crumb', 'outline', 'place'])
-        spur, crumb, under = (next(k for k in got.asks if k.startswith(w)) for w in ('outline', 'crumb', 'place'))
+        self.assertEqual(sorted(k.split()[0] for k in got.asks), ['crumb', 'outline', 'place', 'source'])
+        spur, crumb, under, source = (next(k for k in got.asks if k.startswith(w)) for w in ('outline', 'crumb', 'place', 'source'))
+        fills = {under: 'looked at', source: 'looked at'}
         self.assertEqual(crumb, 'crumb 200,140')
-        shown = np.asarray(Image.open(got.sheet))       # the spur stands on the left, where let leaves it, and is gone on the right
-        self.assertEqual(shown.shape, (328, 3 * 648, 3))
-        at = 648 * list(got.asks).index(spur)
-        self.assertGreater(shown[164, at + 164].min(), 0)
-        self.assertEqual(shown[164, at + 484].max(), 0)
+        shown = np.asarray(Image.open(got.sheets[0]))   # the spur stands on the left, where let leaves it, and is gone on the right
+        self.assertEqual((len(got.sheets), shown.shape), (1, (2 * 488, 2 * 968, 3)))
+        at = lambda k: (244 + 488 * (list(got.asks).index(k) // 2), 968 * (list(got.asks).index(k) % 2))
+        (y, x), (v, u) = at(spur), at(crumb)
+        self.assertGreater(shown[y, x + 244].min(), 0)
+        self.assertEqual(shown[y, x + 724].max(), 0)
+        self.assertGreater(shown[v, u + 244].min(), 120)                               # the crumb: left, and filled
+        self.assertLess(shown[v, u + 724].max(), 120)
         got, _ = self.make('half', self.new, let={crumb: 'its own'})
-        self.assertEqual(sorted(got.asks), sorted([spur, under]))
-        cut, _ = self.make('cut', self.new, let={crumb: 'its own', under: 'looked at'}, take={spur: 'light of the merge'})
+        self.assertEqual(sorted(got.asks), sorted([spur, under, source]))
+        cut, _ = self.make('cut', self.new, let={crumb: 'its own'} | fills, take={spur: 'light of the merge'})
         self.assertEqual(laid(cut)[60:74, 20:34].max(), 0)
-        self.assertEqual(cut.record['words'][f'take {spur}'], 'light of the merge')
+        self.assertIn(('take', spur, 'light of the merge'), [(w['word'], w['place'], w['reason']) for w in cut.record['word']])
+        self.assertRegex(next(r for r in cut.record['row'] if r['row'] == 'hold')['did'], r'^[1-9]\d+ px held')
         self.assertFalse(cut.same)
-        rest, _ = self.make('rest', self.new, let={crumb: 'its own', under: 'looked at'}, take={'outline': 'soft light'})
-        self.assertEqual(rest.record['words']['the outline places that take outline answered'], spur.split()[1])
+        rest, _ = self.make('rest', self.new, let={crumb: 'its own'} | fills, take={'outline': 'soft light'})
+        self.assertEqual([(w['place'], w['reason']) for w in rest.record['word'] if w.get('for_all')], [(spur, 'soft light')])
         self.assertEqual(R._sha(rest.files[0]), R._sha(cut.files[0]))
-        stands, _ = self.make('stands', self.new, let={spur: 'a part of it', under: 'looked at'}, take={crumb: 'dirt'})
+        stands, _ = self.make('stands', self.new, let={spur: 'a part of it'} | fills, take={crumb: 'dirt'})
         self.assertGreater(laid(stands)[60:74, 20:34].min(), 0)
         self.assertGreater(laid(cut)[140, 200].min(), laid(stands)[140, 200].min())
 
     def test_a_check_that_always_stops_or_never(self):
         """What the last two tests hold is lost with a check that stops at everything, and with one that stops at nothing."""
         with mock.patch.object(R, 'LIKE', 1.01):
-            self.assertEqual(sorted(k.split()[0] for k in self.make('always')[0].asks), ['place'] * len(CRUMBS))
+            self.assertEqual(sorted(k.split()[0] for k in self.make('always')[0].asks), ['place'] * len(CRUMBS) + ['source'] * len(CRUMBS))
         with mock.patch.object(R, 'LIKE', -1), mock.patch.object(R, 'SHIFT', 99):
             self.assertEqual(sorted(k.split()[0] for k in self.make('never', self.new)[0].asks), ['crumb', 'outline'])
 
@@ -252,6 +258,97 @@ class Remake(unittest.TestCase):
         self.assertIn('nobody asked', str(self.make('idle', let={'crumb 200,140': 'its own'})[0]))
         self.assertIn('reason in words', str(self.make('silent', let={'crumb 200,140': ''})[0]))
         self.assertIn('is no place', str(self.make('odd', let={'the spur': 'it stands'})[0]))
+
+    def other(self, name, m):
+        """Another merge of the drawn animal, with its note."""
+        got = merge(self.top / name, m)
+        self.addCleanup((self.folder / 'finish.toml').write_text, (self.folder / 'finish.toml').read_text('utf-8'), 'utf-8')
+        (self.folder / 'finish.toml').write_text(card(notes=self.notes + R.note_of(got)), 'utf-8')
+        return got
+
+    def test_a_part_of_the_animal_is_missing(self):
+        """The outline is held against the chosen one both ways: a head that is gone is asked about, and so is a hole that a row cut."""
+        m = animal()
+        m[40:90] = 0
+        headless = self.other('headless', m)
+        got, _ = self.make('headless-out', headless)
+        self.assertIsInstance(got, R.Asks, str(got))
+        gone, = [k for k in got.asks if k.startswith('missing ')]
+        x, y = map(int, gone.split()[1].split(','))
+        self.assertTrue(120 < x < 180 and 50 < y < 90, gone)
+        self.assertIn('nothing here to take off', str(self.make('headless-take', headless, take={gone: 'why not'})[0]))
+        got, _ = self.make('headless-let', headless, let={gone: 'this one has none'})
+        self.assertIsInstance(got, R.Remade, str(got))
+        with self.changed('hair.py', "np.save(D + 'alpha.npy', a)", "a[300:320, 140:160] = 0; np.save(D + 'alpha.npy', a)"):
+            self.assertIn('missing 149,309', self.make('hole')[0].asks)
+
+    def test_something_new_in_a_source(self):
+        """What a fill copies is held against what it copied for the chosen picture, and not its distance alone."""
+        for name, light in (('red', [.4, .02, .02]), ('as-bright', [.3, .07, .0])):       # the second is no brighter than the skin
+            m = animal()
+            m[116:125, 119:129] = light
+            got, _ = self.make(name + '-out', self.other(name, m))
+            self.assertIsInstance(got, R.Asks, name)
+            self.assertEqual(list(got.asks), ['source 100,120'])
+            self.assertIn('is not what lay there', got.asks['source 100,120'])
+        got, _ = self.make('red-let', self.top / 'as-bright/master.tiff', let={'source 100,120': 'another place, then'})
+        self.assertEqual(got.record['word'][0]['did'], 'filled from -24,+0 px beside it')
+
+    def test_another_source_than_the_chosen_one(self):
+        """A program that takes another source than it was given is asked about."""
+        with self.changed('dust.py', 'for d in [pin] if pin else', 'for d in [[0, 24]] if i == 1 else [pin] if pin else'):
+            got, _ = self.make('elsewhere')
+        self.assertIsInstance(got, R.Asks, str(got))
+        self.assertEqual([k.split()[0] for k in got.asks], ['source'])
+        self.assertIn('was filled from +24,+0 px beside it, and here from +0,+24 px', str(got))
+
+    def test_a_crumb_or_a_hair_that_is_gone(self):
+        m = animal()
+        m[285:296, 115:126] = m[285:296, 165:176]       # the third crumb is not there
+        m[200, 240:285] = 0                             # nor is the hair
+        got, _ = self.make('gone-out', self.other('gone', m))
+        self.assertIn('crumb 3 of the chosen picture is not found', got.asks['crumb 120,290'])
+        hair = next(k for k in got.asks if k.startswith('hair '))
+        self.assertIn('is not given back on this merge', got.asks[hair])
+
+    def test_a_word_answers_one_place_that_was_asked(self):
+        """No word before the question, no square round many places, no word for a place that was not named; and each stands in the record."""
+        beyond = {'outline 150,200,9999': 'fine', 'crumb 150,200,9999': 'fine'}
+        self.assertIn('is no place', str(self.make('wave', self.new, let=beyond)[0]))
+        fresh = self.other('fresh', animal(new=True) * 1.001)
+        self.assertIn('nobody asked', str(self.make('early', fresh, take={'outline': 'fine'})[0]))
+        self.assertIn('nobody asked', str(self.make('early', fresh, let={'crumb 200,140': 'its own'})[0]))
+        got, _ = self.make('ask', fresh)
+        spur = next(k for k in got.asks if k.startswith('outline'))
+        beside = '%s %d,%d' % (spur.split()[0], int(spur.split()[1].split(',')[0]) + 3, int(spur.split(',')[1]))
+        self.assertIn('nobody asked', str(self.make('beside', fresh, let={beside: 'near enough'})[0]))
+        done, _ = self.make('named', fresh, let=dict.fromkeys(got.asks, 'looked at') | {spur: 'a spur'})
+        said = {w['place']: w for w in R.tomllib.loads(pathlib.Path(f'{done.files[0]}.made.toml').read_text('utf-8'))['word']}
+        self.assertEqual(sorted(said), sorted(got.asks))
+        self.assertEqual((said[spur]['word'], said[spur]['reason'], said[spur]['asked']), ('let', 'a spur', got.asks[spur]))
+
+    def test_a_row_that_says_nothing_changes(self):
+        """It is measured. Light that is changed with no mark is refused, by whichever row."""
+        red = 'm[300:320, 140:160] = [1, 0, 0]; '
+        for file, was, now, words in (
+                ('dust.py', "if sys.argv[1] == 'find':", "if sys.argv[1] == 'find':\n    " + red + "np.save(D + 'up.npy', m)", 'crumbs'),
+                ('dust.py', "if sys.argv[1] == 'find':", "if sys.argv[1] == 'find':\n    np.load(D + 'up.npy', mmap_mode='r+')[300:320] = 1", 'crumbs'),
+                ('edge.py', "np.save(D + 'alpha.npy', a)", red + "np.save(D + 'up.npy', m); np.save(D + 'alpha.npy', a)", 'outline')):
+            with self.changed(file, was, now):
+                self.assertIn(f"row {words!r} changed up.npy", str(self.make('hid')[0]))
+        with self.changed('prep.py', "np.rot90(tifffile.imread(sys.argv[1]), 1)", "np.rot90(tifffile.imread(sys.argv[1]), 1) * np.float32(1.01)"):
+            self.assertIn("row 'upright' says that it changes nothing", str(self.make('tint')[0]))
+        with self.changed('finish.toml', 'gives = ["dust-half.npy"]', 'gives = ["dust-half.npy", "up.npy"]'):
+            self.assertIn('says that it changes nothing, and gives up.npy anew', str(self.make('anew')[0]))
+
+    def test_the_most_changed_comes_first(self):
+        """The places come in the order of what they change in the finished file, with a picture three times as large."""
+        m = animal(new=True)
+        m[330:370, 20:26] = .022                        # larger than the spur, and dark
+        got, _ = self.make('order-out', self.other('order', m))
+        some = [k for k in got.asks if k.startswith('outline ')]
+        self.assertEqual([int(k.split(',')[1]) > 300 for k in some], [False, True])
+        self.assertRegex(got.asks[some[0]], r'in the finished file up to \d+ of 255')
 
     def test_the_source_of_a_fill(self):
         """A fill never looks for another source by itself: where the chosen one is not clean, it is asked about."""
@@ -267,6 +364,10 @@ class Remake(unittest.TestCase):
             got, _ = self.make('dirty-out', dirty)
             self.assertIn('source 100,120', got.asks)
             self.assertIn('not clean', got.asks['source 100,120'])
+            own = {k: 'its own' for k in got.asks if k.startswith('crumb ')}
+            self.assertIn('nothing here to take off', str(self.make('dirty-take', dirty, let=own, take={'source 100,120': 'fine'})[0]))
+            got, _ = self.make('dirty-let', dirty, let=own | {'source 100,120': 'another place, then'})
+            self.assertLess(laid(got)[120, 100].max() // 257, 120)                         # filled, and not left white
 
     def test_no_debts_no_picture(self):
         """A merge that has neither a record nor a note is refused; with Strehl's record its debts are handed on."""
@@ -321,6 +422,34 @@ class Remake(unittest.TestCase):
     def test_the_animal_must_be_its_own(self):
         small = merge(self.top / 'small', animal()[:200])
         self.assertIn('Its programs hold the places of one animal', str(self.make('small-out', small)[0]))
+
+    def test_the_way_that_a_thing_moved(self):
+        """Ground that lies 3 px further right is said to have moved by +3."""
+        m = animal()
+        m[170:231, 150:211] = np.roll(m[170:231, 150:211], 3, 1)       # with the crumb on it
+        self.assertIn('moved by +3,+0 px', self.make('right-out', self.other('right', m))[0].asks['place 180,200'])
+
+    def test_what_is_kept_is_there_and_unchanged(self):
+        for file in ('outline.png', 'shown.png', 'round-the-fills.npz'):
+            there = self.folder / 'chosen' / file
+            there.rename(there.with_suffix('.away'))
+            try:
+                self.assertIn(f'chosen/{file} is missing', str(self.make('lost')[0]))
+            finally:
+                there.with_suffix('.away').rename(there)
+
+    def test_all_the_files_or_none(self):
+        real, n = R.closed.new, []
+
+        @contextlib.contextmanager
+        def full(file):
+            n.append(file)
+            if len(n) == 3:
+                raise OSError('the disk is full')
+            with real(file) as part:
+                yield part
+        with mock.patch.object(R.closed, 'new', full):
+            self.assertIn('the disk is full', str(self.make('full')[0]))       # make() looks that nothing is left
 
     def test_check_finds_what_is_wrong(self):
         self.assertEqual(R.check(), [])
