@@ -182,17 +182,19 @@ def _holds(pid, began):
 def _drop(pid, began):
     """Give back what a process that has ended left: the lock and the tickets whose line of `born` names it. A number in a
     name is not enough: a Git Bash script may call itself by the same one."""
-    ours = lambda file: pace.written_by(file) == (pid, began)
+    def ours(file):                             # what it says, if that is ours. Read once: at the next look a living job may stand there
+        text = pace._sure(file)
+        return text if pace.names(text) == (pid, began) else None
     if locks() is None:
         return
     for lock in locks().glob('gpu*.lock'):
-        if ours(lock / 'owner.txt'):
-            pace.give_back(lock, pace._sure(lock / 'owner.txt'))
+        if text := ours(lock / 'owner.txt'):
+            pace.give_back(lock, text)
     for ticket in (*(locks() / 'queue').glob('*.txt'), *(locks() / 'whole').glob('*.txt')):
         if ours(ticket):
             pace.away(ticket)
-    if ours(locks() / 'quiet.flag'):            # the sign of a whole job; the keeper's own has no line of `born`
-        pace._take_away(locks() / 'quiet.flag', pace._sure(locks() / 'quiet.flag'))
+    if text := ours(locks() / 'quiet.flag'):    # the sign of a whole job; the keeper's own has no line of `born`
+        pace._take_away(locks() / 'quiet.flag', text)
 
 
 def _guard():
@@ -202,11 +204,12 @@ def _guard():
 
 def _watch(pid, born):
     children = {}
-    with contextlib.suppress(psutil.Error):
-        process = psutil.Process(pid)
-        while abs(process.create_time() - born) < 1 and process.is_running():
-            children.update({c.pid: c.create_time() for c in process.children(recursive=True)})
-            time.sleep(1)
+    while not pace.ended(pid, born):            # a question that Windows refuses is no end
+        with contextlib.suppress(psutil.Error):
+            process = psutil.Process(pid)
+            if abs(process.create_time() - born) < 1:
+                children.update({c.pid: c.create_time() for c in process.children(recursive=True)})
+        time.sleep(1)
     if not _holds(pid, born):                   # it ended in its own way: what it started may be meant to go on
         return
     for orphan in psutil.process_iter():        # one started within the last second; Windows keeps its parent's number
@@ -302,6 +305,8 @@ def watched(command, env, log, cwd=None):
                     private = max(private, sum(m.peak_pagefile for m in memory))
                 if lowest < STOP_GB:
                     stopped = 'stopped: %.1f GB free, the line is %.0f' % (lowest, STOP_GB)
+                elif threading.get_ident() in pace._whole and pace.room()[0] < pace.PROMISE_GB:
+                    stopped = 'stopped: this PC could promise less than %.0f GB more to programs' % pace.PROMISE_GB
                 elif time.time() - started > LIMIT_S:
                     stopped = 'stopped after 15 minutes'
                 if stopped:
@@ -322,11 +327,22 @@ def clean():
     return env | {'LOCALAPPDATA': str(scratch), 'PYTHONDONTWRITEBYTECODE': '1'}
 
 
+def _stack_of(command, cwd=None):
+    """The folder of the shots that this command has the engine read, if it is one of 1 GB or more; else None."""
+    words = [str(c) for c in command]
+    if 'strehl' not in pathlib.Path(words[0]).stem.lower() or words[1:2] != ['stack']:
+        return None
+    folders = [pathlib.Path(cwd or '.') / w for w in words[2:]]
+    return next((f for f in folders if f.is_dir() and sum(p.stat().st_size for p in raws(f)) > reads.HEAVY), None)
+
+
 def run(name, need, command, cwd=None, env=None):
-    """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log."""
+    """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log. Where the command is `strehl stack` with the
+    folder of a stack it is a job that has the PC to itself, as for `whole`, and what that takes counts and not `need`."""
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
-    with held(name, need):
+    stack = _stack_of(command, cwd)
+    with whole(name, stack, env) if stack else held(name, need):
         seen = watched(command, clean() | (env or {}), log, cwd)
     note('%s: exit %s %s' % (name, seen['exit'], seen['stopped']))
     return seen

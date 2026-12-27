@@ -21,7 +21,7 @@ Memory is looked at when a job may start. What a job that began just before will
 A WHOLE JOB has the program read every shot of a stack: a new window, a whole render. Two at once are more than a PC of 64 GB has.
 It says what it expects, takes a ticket in a folder of its own, `whole`, and raises a sign: the file `quiet.flag`. Its ticket does
 not lie in `queue`, for every ticket there keeps a later one back, and a whole job may wait long for memory. While the sign
-stands no small job starts. Those that run end; then the whole job takes every lock there is. The sign is older than the
+stands no small job starts, nor what starts the engine without a turn (`clear`). Those that run end; then the whole job takes every lock there is. The sign is older than the
 bench: whoever keeps the PC raises it by hand or by a script, and nobody else takes that one down. The bench's own says so in its
 first line, and has the line `born`. A whole job that could not have its memory lowers the sign for a while, or nobody would work.
 
@@ -54,6 +54,9 @@ SETTLE_S, BACK_S = 12 * 60, 15 * 60                  # so long a whole job holds
 # Looks, a second apart: so many with the memory in reach before the sign goes up, so many without it before it comes down, and so many
 # with every lock free and the memory there before it starts. Then the seconds without a sign after the memory went away again.
 NEAR, LOST, STEADY, AGAIN_S = 10, 3, 3, 60
+ROW_S, REST_S = 15 * 60, 5 * 60                     # so long whole jobs may follow one another; so long the small ones go then
+PROMISE_GB = 3.0                                    # a whole job is ended when this PC can promise less: the programs of others go first
+ONE = r'Global\strehl-bench-whole-stack'            # a name in Windows: whoever has it reads a whole stack, with a lock folder or without
 FLAG = 'raised by a whole job of the bench'
 ENDS = 'all that it started ends with it'
 BELOW_NORMAL = 0x4000 if os.name == 'nt' else 0
@@ -137,20 +140,27 @@ def born(pid=None):
     return f'born {p.pid} {p.create_time()!r}'
 
 
-def written_by(file):
-    """The number and the beginning of the program that wrote this file; None without a whole line of `born`."""
-    line = re.search(r'^born (\d+) (\d+\.\d+)\n', _read(file) or '', re.M)
+def names(text):
+    """The number and the beginning of the program that wrote this text; None without a whole line of `born`."""
+    line = re.search(r'^born (\d+) (\d+\.\d+)\n', text or '', re.M)
     return line and (int(line[1]), float(line[2]))
+
+
+def written_by(file):
+    return names(_read(file))
 
 
 def gone(file):
     """Whether the program that wrote a ticket has ended. Only a whole line of `born` can tell. A number in a ticket's name
     cannot: a Git Bash script calls itself by a number that is not Windows's, and a lane's name may end in digits."""
     who = written_by(file)
-    if not who:
-        return False
+    return bool(who) and ended(*who)
+
+
+def ended(pid, began):
+    """Whether this program has ended. False where Windows does not say: a question that was refused is no answer."""
     try:                                            # the number may have been given out again since
-        return abs(psutil.Process(who[0]).create_time() - who[1]) > 2
+        return abs(psutil.Process(pid).create_time() - began) > 2
     except psutil.NoSuchProcess:
         return True
     except psutil.Error:
@@ -190,9 +200,18 @@ def _left(file):
     with contextlib.suppress(psutil.Error):
         again = psutil.Process(who[0]).create_time()
     for p in psutil.process_iter():                 # first when it began: a parent costs a list of all programs each time
-        with contextlib.suppress(psutil.Error):
-            if who[1] <= p.create_time() < again and p.ppid() == who[0]:
+        try:
+            try:
+                if not who[1] <= p.create_time() < again:
+                    continue
+            except psutil.AccessDenied:             # not known: then its parent decides
+                pass
+            if p.ppid() == who[0]:
                 return False
+        except psutil.NoSuchProcess:
+            continue
+        except psutil.Error:
+            return False
     return True
 
 
@@ -269,15 +288,46 @@ def _age(then):
     return f'{n:.0f} {unit}{"" if round(n) == 1 else "s"}'
 
 
-def _own(lock):
-    """Whether the lock is held by this program, in another thread, or by one that started it: in words; else nothing."""
-    who = written_by(lock / 'owner.txt')
-    with contextlib.suppress(psutil.Error):
+def _holder(lock):
+    """Whose lock it is: 'thread', another one of this program; 'hand', this program without the bench; 'parent', one that started
+    this one; '' anybody else's. A lock made by hand has no line of `born`, but its first line may say `pid 123`."""
+    text = _read(lock / 'owner.txt') or ''
+    who = names(text)
+    with contextlib.suppress(psutil.Error, OSError):
+        if not who:
+            said = re.search(r' pid (\d+)\b', text.split('\n')[0])
+            if not said:
+                return ''
+            pid, since = int(said[1]), (lock / 'owner.txt').stat().st_mtime
         me = psutil.Process()
-        for p in [me, *me.parents()] if who else []:
-            if p.pid == who[0] and abs(p.create_time() - who[1]) < 2:
-                return ' ANOTHER THREAD OF THIS PROGRAM HOLDS IT.' if p.pid == me.pid else ' THAT PROGRAM STARTED THIS ONE.'
+        for p in [me, *me.parents()]:
+            if p.pid == (who[0] if who else pid) and (abs(p.create_time() - who[1]) < 2 if who else p.create_time() < since + 2):
+                return 'parent' if p.pid != me.pid else 'thread' if who else 'hand'
     return ''
+
+
+def _own(lock):
+    """Whether the lock is held by this program or by one that started it: in words; else nothing."""
+    return {'thread': ' ANOTHER THREAD OF THIS PROGRAM HOLDS IT.', 'hand': ' THIS PROGRAM HOLDS IT, TAKEN BY HAND.',
+            'parent': ' THAT PROGRAM STARTED THIS ONE.', '': ''}[_holder(lock)]
+
+
+def clear(what):
+    """Wait while the sign stands, for what starts the engine without a turn of its own, as a fold does: a whole job counts on the
+    memory. Inside a turn of this thread, or where this program or one that started it holds a lock, it goes on: who raised the sign
+    waits for that turn to end, and each would wait for the other."""
+    root = locks()
+    if root is None or threading.get_ident() in _mine:
+        return
+    began, told = time.monotonic(), False
+    while (root / 'quiet.flag').exists():
+        if any(_holder(lock) for lock in root.glob('gpu*.lock')):
+            return
+        sweep(root, _say)
+        if not told and time.monotonic() - began >= SAY_S:
+            told = True
+            _say(f'  {what}: waiting, for this PC is kept quiet: {_flag_says(root)}')
+        time.sleep(1)
 
 
 def never(what, need, setting=''):
@@ -525,6 +575,61 @@ class Inside(RuntimeError):
     """A whole job was asked for inside a small one's turn."""
 
 
+def _refuse_inside(root, what):
+    """Refuse where this program, or one that started it, holds a lock: it would wait for that, and that for it, and all others for both."""
+    for lock in root.glob('gpu*.lock'):
+        whose = _holder(lock)
+        if whose in ('parent', 'hand'):
+            raise Inside(f'{what} has the program read a whole stack, and wants the PC to itself. But {lock.name} is held by '
+                         f'{"the program that started this one" if whose == "parent" else "this very program, by hand"}. Each would wait for the '
+                         'other, and all other jobs with them. Nothing was started. First give that lock back, or open the place before the '
+                         'lock is taken')
+
+
+def _claim():
+    """Take the name ONE, by which no two jobs of this PC read a whole stack at once, though one knows no lock folder: what gives it
+    back, or None where another has it. It is no file, and it is free again when its program ends, however that ends."""
+    if os.name != 'nt':
+        import fcntl
+        import tempfile
+        f = open(pathlib.Path(tempfile.gettempdir()) / f'{ONE.rsplit(chr(92), 1)[-1]}.lock', 'w')
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            f.close()
+            return None
+        return f.close
+    from ctypes import wintypes as W
+    api = ctypes.WinDLL('kernel32', use_last_error=True)
+    api.CreateMutexW.restype, api.CreateMutexW.argtypes = W.HANDLE, [ctypes.c_void_p, W.BOOL, W.LPCWSTR]
+    api.WaitForSingleObject.restype, api.WaitForSingleObject.argtypes = W.DWORD, [W.HANDLE, W.DWORD]
+    api.ReleaseMutex.argtypes = api.CloseHandle.argtypes = [W.HANDLE]
+    it = api.CreateMutexW(None, False, ONE)
+    if it and api.WaitForSingleObject(it, 0) in (0, 0x80):      # free, or left by a program that was ended
+        return lambda: (api.ReleaseMutex(it), api.CloseHandle(it))
+    if it:
+        api.CloseHandle(it)
+    return None
+
+
+def _taken():
+    """Whether another job has the name ONE now."""
+    back = _claim()
+    if back:
+        back()
+    return not back
+
+
+def _since(root, now=None):
+    """When the first of a row of whole jobs raised the sign."""
+    file = root / 'whole' / '.since'
+    with contextlib.suppress(OSError, ValueError):
+        if now:
+            file.write_text(repr(now), 'utf-8')
+        return float(_read(file) or '')
+    return time.time()
+
+
 def wholes(root, say=print):
     """The tickets of the whole jobs, in turn: [(name, what its third line says)]. A file there that is not whole is none."""
     out, queue = [], root / 'whole'
@@ -640,7 +745,7 @@ def _short(asks_room, asks_free, more=(0., 0.)):
 @contextlib.contextmanager
 def whole(what, cost, setting='', say=_say, who=None, ready=None):
     """The whole PC for a job that has the program read every shot of a stack: one at a time, and no small job beside it. `cost`
-    is what `foretell` in whole.py gives. Without a lock folder it looks at the memory once. `ready` is asked while it waits: if that
+    is what `foretell` in whole.py gives. Without a lock folder it waits for another job of its kind alone, and looks at the memory once. `ready` is asked while it waits: if that
     says that another has made the thing meanwhile, the block runs with False, and no turn is taken. Inside another whole
     hold of this thread it goes on at once. Inside a small one it refuses: two that did so would wait for each other for ever."""
     root, me = locks(), threading.get_ident()
@@ -651,17 +756,33 @@ def whole(what, cost, setting='', say=_say, who=None, ready=None):
         raise Inside(f'{what} has the program read a whole stack, and wants the PC to itself. This thread holds the turn of a small job. '
                      "Nothing was started. Do it before that `with`, or take the turn for both: with render.whole('what for', the folder "
                      'of the shots):')
-    lacks, most = _short(cost.room, cost.free), room()[1]
+    most = room()[1]
     if cost.room > most or cost.free > psutil.virtual_memory().total / 2 ** 30:
         whole_ = psutil.virtual_memory().total / 2 ** 30
         raise MemoryError(f'{what} asks for {cost.free:.0f} GB of free memory to begin, and for {cost.room:.0f} GB that it may use. This PC has '
                           f'{whole_:.0f} GB in all, and can promise {most:.0f} to programs. It would wait for ever. Nothing was started. '
                           f'Do it on a larger PC{_or(setting)}')
     if root is None:
-        if lacks:
-            raise MemoryError(f'{what}: {lacks} to begin. Nothing was started. End what nobody needs{_or(setting)}')
-        yield True
+        say(f'  {what}: BENCH_LOCKS names no lock folder. So this waits for no small job, and none waits for it, but no two such jobs run at once')
+        told = back = None
+        try:
+            while not (back := _claim()):
+                if ready and ready():
+                    yield False
+                    return
+                if not told:
+                    told = True
+                    say(f'  {what}: another job reads a whole stack now. It waits for the end of that')
+                time.sleep(1)
+            lacks = _short(cost.room, cost.free)
+            if lacks:
+                raise MemoryError(f'{what}: {lacks} to begin. Nothing was started. End what nobody needs{_or(setting)}')
+            yield True
+        finally:
+            if back:
+                back()
         return
+    _refuse_inside(root, what)
     with _whole_turn(root, who or lane(), what, cost, say, setting, ready) as turned:
         yield turned
 
@@ -672,11 +793,14 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
     queue, flag, me = root / 'whole', root / 'quiet.flag', threading.get_ident()
     queue.mkdir(exist_ok=True)
     guard(root)
-    ticket, sign, got, raised, began, told, away_told, turned, ran = None, '', [], None, time.time(), False, False, True, False
+    ticket, sign, got, raised, began, told, away_told, turned, ran = None, '', [], None, time.monotonic(), False, False, True, False
+    one = None
     near = lost = steady = 0
 
     def leave(on=False, pause=0):
         """The ticket and the sign, in one stroke for all who look by `_gate`."""
+        if on and not 0 <= time.time() - _since(root) <= ROW_S:     # a long row of them: the small jobs have their time
+            on, pause = False, REST_S
         with _gate(root):
             _pause(root, pause)
             if ticket:
@@ -696,23 +820,25 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
                 ticket = take(queue, who, what, json.dumps({'private': cost.private, 'room': cost.room, 'free': cost.free,
                                                             'minutes': cost.minutes}) + '\n')
                 sign, raised = _sign(ticket), None
-            stands, now, taken = _read(flag), time.time(), list(root.glob('gpu*.lock'))
+            _refuse_inside(root, what)
+            stands, now, taken = _read(flag), time.monotonic(), list(root.glob('gpu*.lock'))
             back = _gives(root)
             lacks = _short(cost.room, cost.free, back)
+            lacks = lacks + _or(setting) if lacks else 'another job reads a whole stack, and knows no lock folder' if _taken() else ''
             if stands and stands == sign:
                 raised = raised or now
                 steady = 0 if taken or lacks else steady + 1
                 lost = lost + 1 if lacks else 0
                 if steady >= STEADY:
                     # Whoever keeps the PC may have raised his sign in between, and another program may have taken the memory.
-                    if _all_locks(root, who, what, got) and _read(flag) == sign and not _short(cost.room, cost.free):
+                    if _all_locks(root, who, what, got) and _read(flag) == sign and not _short(cost.room, cost.free) and (one := _claim()):
                         break
                     while got:
                         drop(None, *got[-1][::-1])
                         got.pop()
                 if lost >= LOST:                                # nobody stands still for one that cannot begin
                     if not away_told:
-                        say(f'  {what}: its memory went away again: {lacks}{_or(setting)}. The sign is down and small jobs go on. It looks again '
+                        say(f'  {what}: its memory went away again: {lacks}. The sign is down and small jobs go on. It looks again '
                             f'in {_span(AGAIN_S)}, and so each time')
                     away_told = True
                     leave(pause=AGAIN_S)
@@ -720,7 +846,7 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
                     continue
                 if now - raised > SETTLE_S:
                     names = ', '.join(sorted(lock.name for lock in taken))
-                    say(f'  {what}: {names + " did not come free" if taken else lacks + _or(setting) if lacks else "a lock could not be taken"}. No small job started for '
+                    say(f'  {what}: {names + " did not come free" if taken else lacks or "a lock could not be taken"}. No small job started for '
                         f'{_span(SETTLE_S)}. They may go now, and it tries again in {_span(BACK_S)}')
                     leave(pause=BACK_S)
                     ticket = None                               # a new one, behind the others of its kind
@@ -731,6 +857,7 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
                 near = near + 1 if stands is None and not lacks and not _pause(root) else 0
                 if near >= 2 * NEAR or near >= NEAR and _next(root, say, back) == ticket.name:
                     near = 0
+                    _since(root, time.time())
                     _raise(flag, sign)
                     continue
             if not told and now - began >= SAY_S:
@@ -747,7 +874,7 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
             _whole.remove(me)
             _mine.remove(me)
         # The sign goes on while the locks are still held, so that nobody slips in between.
-        _each(functools.partial(leave, ran), *(functools.partial(drop, None, lock, text) for text, lock in got))
+        _each(functools.partial(leave, ran), *(functools.partial(drop, None, lock, text) for text, lock in got), *([one] if one else []))
 
 
 def _span(s):
@@ -905,6 +1032,7 @@ def run(command, env, log, heavy=None):
     carry any longer (under 10 GB of memory, or a quarter of an hour) is ended, and says so. All that the program started
     ends with it, stopped or not, before the lock is given back."""
     with held(heavy):
+        clear(f'{pathlib.Path(str(command[0])).name} {command[1]}')
         started, stopped, peak = time.time(), '', 0
         with open(log, 'w', encoding='utf-8') as out:
             with Started([str(c) for c in command], env=env, stdout=out, stderr=subprocess.STDOUT,

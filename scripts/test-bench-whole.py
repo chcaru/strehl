@@ -60,6 +60,7 @@ pace.available = render.available = lambda: 64.
 pace.room = lambda: (200., 200.)
 bench.HEAVY = whole.HEAVY = 10
 engine = pathlib.Path(os.environ['BENCH_PROGRAM']).parent
+pace.ONE = 'strehl-bench-test-' + engine.parent.name
 def small(what, seconds):
     with pace.held(what, need=0):
         mine = engine / f'running-small-{{os.getpid()}}-{{time.time_ns()}}'
@@ -97,6 +98,9 @@ class Whole(unittest.TestCase):
                 (pace, 'available', lambda: 64.), (render, 'available', lambda: 64.), (pace, 'room', lambda: (200., 200.))))):
             patch.start()
             self.addCleanup(patch.stop)
+        one = mock.patch.object(pace, 'ONE', 'strehl-bench-test-' + self.root.name, create=True)     # not the PC's own: a real job may run now
+        one.start()
+        self.addCleanup(one.stop)
         self.flag, self.kids = self.locks / 'quiet.flag', []
         self.addCleanup(self.end)
 
@@ -136,7 +140,7 @@ class Whole(unittest.TestCase):
 
     def left(self):
         """What lies in the lock folder, but for the empty folder of the whole jobs, with the file by which one program at a time sweeps."""
-        return sorted(p.relative_to(self.locks).as_posix() for p in self.locks.rglob('*') if p.name not in ('whole', '.sweep.lock', '.pause'))
+        return sorted(p.relative_to(self.locks).as_posix() for p in self.locks.rglob('*') if p.name not in ('whole', '.sweep.lock', '.pause', '.since'))
 
     def small(self, seconds=.05):
         """Whether a small job starts within so long, as an older bench would let it: it counts the tickets in `queue` alone."""
@@ -257,7 +261,7 @@ class Whole(unittest.TestCase):
 
     def test_e_too_little_memory(self):
         for name, value, words in (('available', lambda: 14., '14 GB of memory are free, 27 are needed'),
-                                   ('room', lambda: (20., 90.), '20 GB can still be promised to programs, 35 are needed')):
+                                   ('room', lambda: (20., 90.), '20 GB can still be promised to programs, 42 are needed')):
             with self.subTest(name), mock.patch.object(pace, name, value):
                 said, got = self.wait_for(self.window, 1)
                 self.assertIsNone(got)
@@ -438,7 +442,7 @@ class Whole(unittest.TestCase):
         w.wait()
         # And one that could have it, but does not get it: it raises the sign, then lets the others go.
         w = self.child('n = [0]\ndef free():\n    n[0] += 1\n    return 64. if n[0] < 4 else 14.\npace.available = free\n'
-                       'pace.SETTLE_S, pace.BACK_S = 2, 60\n' + WINDOW, self.shots, 8)
+                       'pace.SETTLE_S, pace.BACK_S = 60, 60\n' + WINDOW, self.shots, 8)
         self.until(self.flag.exists)
         self.until(lambda: not self.flag.exists())
         self.until(lambda: pace._pause(self.locks))
@@ -499,6 +503,186 @@ class Whole(unittest.TestCase):
         self.assertEqual(self.stacks(), [])
         self.assertIsNone(w.poll())
 
+    def test_the_memory_has_to_stand_for_three_looks_before_it_starts(self):
+        self.swings('90. if not up or int(time.time() / 1.1) % 2 else 3.', STEADY=3, LOST=99)
+        self.until(self.flag.exists)
+        time.sleep(12)
+        self.assertEqual(self.stacks(), [])
+
+    def test_a_lock_above_the_number_of_locks(self):
+        """Whoever keeps the PC wrote a smaller number, and a job on the third lock still runs."""
+        lock = self.locks / 'gpu3.lock'
+        lock.mkdir()
+        (lock / 'owner.txt').write_text('a job that began before')
+        (self.locks / 'slots.txt').write_text('2')
+        w = self.child(WINDOW, self.shots, 8)
+        self.until(self.flag.exists)
+        time.sleep(4)
+        self.assertEqual(self.stacks(), [])
+        (lock / 'owner.txt').unlink()
+        lock.rmdir()
+        self.done(w)
+
+    def test_one_whose_parent_holds_a_lock_refuses_at_once(self):
+        """A lane's wrapper has a turn and starts the program that asks. Each would wait for the other, and all lanes with them."""
+        lock = self.locks / 'gpu.lock'
+        for text in (f'a lane its suite pid {os.getpid()} 2026-12-26 12:00:00\n', f'a lane its suite\n{pace.born()}\nthread 1\n'):
+            lock.mkdir()
+            (lock / 'owner.txt').write_text(text)
+            w = self.child(WINDOW, self.shots, 8)
+            self.assertEqual(self.stands(4), (0, 0))
+            self.assertEqual(w.wait(20), 1)
+            w.reader.join(5)
+            self.assertRegex(' '.join(''.join(w.said).split()), 'gpu.lock.*Nothing was started.*give that lock back')
+            self.assertEqual(self.left(), ['gpu.lock', 'gpu.lock/owner.txt', 'queue', 'slots.txt'])
+            pace.give_back(lock)
+        lock.mkdir()                                                            # taken by hand in this very program
+        (lock / 'owner.txt').write_text(f'a lane by hand pid {os.getpid()} 2026-12-26 12:00:00\n')
+        with self.assertRaisesRegex(pace.Inside, 'give that lock back'):
+            self.wait_for(self.window, 5)
+        pace.give_back(lock)
+        stranger = self.child('time.sleep(60)')                                 # and a stranger's is waited for
+        lock.mkdir()
+        (lock / 'owner.txt').write_text(f'a lane by hand pid {stranger.pid} 2026-12-26 12:00:00\n')
+        said, got = self.wait_for(self.window, 3)
+        self.assertIsNone(got)
+        self.assertIn('small jobs end first', said)
+
+    def test_two_lanes_that_ask_in_turn_do_not_shut_the_small_jobs_out(self):
+        (self.engine / 'slow').write_text('.5')
+        self.child(EAGER + 'while True: small("small", .1)')
+        self.until(lambda: (self.engine / 'small.txt').exists())
+        lanes = [self.child(f'pace.ROW_S, pace.REST_S = 4, 3\nfor k in range(7): bench.window(sys.argv[1], at=({8 + 160 * j} + 16 * k, 8), size=16, turn=0)', self.shots)
+                 for j in range(2)]
+        self.done(*lanes, seconds=170)
+        began = [b for b, _ in self.stacks()]
+        starts = [t for t in map(float, (self.engine / 'small.txt').read_text().split()) if began[1] < t < began[-1]]
+        self.assertEqual(len(began), 14)
+        self.assertGreater(len(starts), 10)
+        self.assertLess(max(b - a for a, b in zip([began[1], *starts], [*starts, began[-1]])), 15)
+        self.alone()
+
+    def test_it_ends_itself_when_nothing_can_be_promised_any_more(self):
+        """While 60 GB are free. The programs of others go first."""
+        (self.engine / 'slow').write_text('3')
+        for left, ends in ((2.9, True), (3.1, False)):
+            with mock.patch.object(pace, 'room', lambda: (left if list(self.engine.glob('running-stack-*')) else 200., 200.)):
+                if ends:
+                    with self.assertRaisesRegex(RuntimeError, 'the fill was ended: this PC could promise less than 3 GB more'):
+                        self.wait_for(self.window, 40)
+                    self.assertEqual([p.name for p in self.engine.glob('running-*') if self.lives(p)], [])
+                    for p in self.engine.glob('running-*'):
+                        p.unlink()
+                else:
+                    self.assertIsNotNone(self.wait_for(self.window, 40)[1])
+            self.assertEqual(self.left(), ['queue', 'slots.txt'])
+            self.assertEqual(list(self.store.glob('fill-*')), [])
+        job = [sys.executable, '-c', 'import time; time.sleep(4)']               # a whole render, and a small job that may go on
+        log = self.root / 'render.log'
+        with mock.patch.object(pace, 'room', lambda: (2.9, 200.)):
+            self.assertEqual(render.watched(job, dict(os.environ), log)['stopped'], '')
+            with mock.patch.object(pace, '_whole', [threading.get_ident()]):
+                self.assertIn('less than 3 GB', render.watched(job, dict(os.environ), log)['stopped'])
+
+    def lives(self, mark):
+        return pace.psutil.pid_exists(int(mark.name.split('-')[2]))
+
+    def test_what_takes_no_turn_waits_for_the_sign_too(self):
+        w = self.wait_for(self.window, 40)[1]
+        log = self.root / 'some.log'
+        job = [sys.executable, '-c', 'print("it ran")']
+        calls = {'fold': lambda: bench.fold(w), 'peek and lost': lambda: bench._run(job, dict(os.environ), log),
+                 'look': lambda: pace.run(job, dict(os.environ), log)}
+        self.flag.write_text('raised by the waiter of the keeper\n')
+        for name, call in calls.items():
+            said, got = self.wait_for(call, 1.5)
+            self.assertIsNone(got, name)
+            self.assertIn('this PC is kept quiet', said, name)
+        with mock.patch.object(pace, '_mine', [threading.get_ident()]):         # a turn of its own covers it: who raised the sign waits for that
+            for name, call in calls.items():
+                self.assertIsNotNone(self.wait_for(call, 20)[1], name)
+        lock = self.locks / 'gpu.lock'                                          # so does a turn of the program that started it
+        lock.mkdir()
+        (lock / 'owner.txt').write_text(f'a lane its suite pid {os.getpid()} 2026-12-26 12:00:00\n')
+        self.assertIsNotNone(self.wait_for(calls['look'], 20)[1])
+        pace.give_back(lock)
+        self.flag.unlink()
+        for name, call in calls.items():
+            self.assertIsNotNone(self.wait_for(call, 20)[1], name)
+
+    def test_the_watcher_of_a_dead_job_takes_nothing_of_the_living(self):
+        """Another took the dead one's place just after the watcher had looked, once, twice, three times."""
+        dead = f'a dead job\nborn 999999 1700000000.123\nthread 1\n{pace.ENDS}\n'
+        real = pace._read
+        for what, new in (('gpu.lock', f'a living job\n{pace.born()}\n'), ('quiet.flag', 'raised by the waiter of the keeper\n'),
+                          ('quiet.flag', f'{pace.FLAG}: another\n{pace.born()}\n')):
+            for at in (1, 2, 3):
+                file, n = self.locks / what / 'owner.txt' if what == 'gpu.lock' else self.locks / what, [0]
+                file.parent.mkdir(exist_ok=True)
+                file.write_text(dead)
+
+                def read(f):
+                    said = real(f)
+                    if f == file and said == dead:
+                        n[0] += 1
+                        if n[0] == at:
+                            file.write_text(new)
+                    return said
+                with mock.patch.object(pace, '_read', read):
+                    render._drop(999999, 1700000000.123)
+                if n[0] >= at:
+                    self.assertEqual(real(file), new, (what, at))
+                    pace.give_back(file.parent) if what == 'gpu.lock' else file.unlink()
+                self.assertEqual(self.left(), ['queue', 'slots.txt'], (what, at))
+
+    def test_a_question_that_was_refused_ends_nobody(self):
+        job = self.child('import subprocess\nb = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(90)"])\n'
+                         'print("child", b.pid, flush=True)\ntime.sleep(90)')
+        self.until(lambda: any('child' in line for line in job.said))
+        its = pace.psutil.Process(int(next(line for line in job.said if 'child' in line).split()[1]))
+        lock = self.locks / 'gpu.lock'
+        lock.mkdir()
+        (lock / 'owner.txt').write_text(f'a living job\n{pace.born(job.pid)}\n')
+        P = pace.psutil.Process
+        began = P(job.pid).create_time()
+        with mock.patch.object(P, 'create_time', side_effect=pace.psutil.AccessDenied(job.pid)):
+            self.assertFalse(pace.ended(job.pid, began))
+        for name in ('children', 'create_time', 'is_running'):
+            real, n = getattr(P, name), [0]
+
+            def refused(self, *a, real=real, n=n, **k):
+                n[0] += self.pid == job.pid
+                if self.pid == job.pid and n[0] % 3 == 2:
+                    raise pace.psutil.AccessDenied(self.pid)
+                return real(self, *a, **k)
+            with mock.patch.object(P, name, refused):
+                t = threading.Thread(target=render._watch, args=(job.pid, began), daemon=True)
+                t.start()
+                t.join(5)
+            self.assertEqual((t.is_alive(), its.is_running(), lock.exists()), (True, True, True), name)
+        job.kill()
+        job.wait()
+        t.join(10)
+        self.until(lambda: not its.is_running() and not lock.exists())
+
+    def test_a_stack_given_to_run_is_a_whole_job(self):
+        (self.engine / 'slow').write_text('2')
+        t = threading.Thread(target=lambda: render.run('a render by hand', 1, [self.program, 'stack', self.shots, '--out', self.root / 'a.tiff']))
+        t.start()
+        self.until(lambda: list(self.engine.glob('running-stack-*')))
+        self.assertEqual((len(list(self.locks.glob('gpu*.lock'))), self.flag.exists()), (3, True))
+        t.join(30)
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])
+
+    def test_two_that_forgot_the_lock_folder_do_not_run_at_once(self):
+        (self.engine / 'slow').write_text('2')
+        for names in (('', ''), ('', str(self.locks))):
+            two = [self.child(WINDOW, self.shots, 8 + 16 * k + 64 * bool(names[1]), BENCH_LOCKS=name) for k, name in enumerate(names)]
+            self.done(*two)
+            self.alone()
+            self.assertIn('BENCH_LOCKS names no lock folder', ''.join(two[0].said))
+        self.assertEqual(len(self.stacks()), 4)
+
     def test_what_the_running_jobs_give_back_is_what_they_hold(self):
         """Not a guess for each: a light one gives nothing, and would bring the sign up again and again."""
         holds = self.child('import subprocess\nwith pace.held("small", need=0):\n    b = subprocess.Popen([sys.executable, "-c", "x = bytearray(300 << 20); print(1, flush=True); input()"], '
@@ -516,7 +700,7 @@ class Whole(unittest.TestCase):
 
     def test_a_margin_that_the_caller_sets(self):
         with mock.patch.dict(os.environ, BENCH_SPARE_GB='12'):
-            self.assertEqual(whole.foretell(self.shots)[4:6], (46., 38.))
+            self.assertEqual(whole.foretell(self.shots)[4:6], (46., 27.))
             os.environ['BENCH_NEED_GB'] = '20'
             self.assertEqual(whole.foretell(self.shots)[4:6], (20., 20.))
             del os.environ['BENCH_NEED_GB']
@@ -524,7 +708,7 @@ class Whole(unittest.TestCase):
                 os.environ['BENCH_SPARE_GB'] = said
                 with self.assertRaisesRegex(ValueError, 'BENCH_SPARE_GB'):
                     whole.foretell(self.shots)
-        self.assertEqual(whole.foretell(self.shots)[4:6], (35., 27.))
+        self.assertEqual(whole.foretell(self.shots)[4:6], (42., 27.))
 
     def test_one_that_asks_too_much_keeps_none_of_its_kind_back(self):
         big = self.child('pace.room = lambda: (30., 200.)\n' + WINDOW, self.shots, 8)
@@ -808,7 +992,7 @@ class Whole(unittest.TestCase):
         self.assertIn('NOW:', page)
         self.assertRegex(page, r'No small job starts: raised by a whole job of the bench: one a window at 8, 8')
         self.assertRegex(page, r'a whole job runs now: one a window at 8, 8\. It expects 34 GB and 1\.5 to 3 minutes, and starts with 27 GB free '
-                               r'and 35 to be promised')
+                               r'and 42 to be promised')
         lock = self.locks / 'gpu3.lock/owner.txt'                               # its locks may name two seconds
         lock.write_text(lock.read_text().replace('20', '19', 1))
         self.assertRegex(' '.join(H.queue().split()), 'a whole job runs now: one')

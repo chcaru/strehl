@@ -80,6 +80,7 @@ def _environment(folder, switches):
 
 def _run(cmd, env, log, tell=None):
     """`tell` is asked twice a second for something to say about the log, until it gives None."""
+    _pace.clear(f'{pathlib.Path(str(cmd[0])).name} {cmd[1]}')
     with open(log, 'w', encoding='utf-8') as f:
         with _pace.Started([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT) as p:
             while (done := p.poll()) is None:
@@ -166,18 +167,19 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         even one the engine does not know, is a new render and a new folder. If its files
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand: it never renders, and waits for nothing.
-        A fill looks at the disk and at the memory first. It wants the memory above and 1 GB more to be left that this PC can
-        promise to programs, and 19 to 32 GB of it to be free now. The number in BENCH_NEED_GB takes the place of both. If other
-        programs here take and give memory by leaps, as a large build does, set BENCH_SPARE_GB, say to 12: that much is left over
-        and not 1. Where BENCH_NEED_GB is set, that alone counts. While a fill runs the bench watches the free memory, but not what can
-        still be promised: when other programs grow then, this PC can run out of that, and any program may fail. Beside such a build open no new place. A PC that never has so much is refused at once. A fill is ended when less than 10 GB are free, or after 15 minutes.
+        A fill looks at the disk and at the memory first. This PC must be able to promise the memory above to programs and 8 GB
+        more, for the others that run: BENCH_SPARE_GB names another figure for the 8. And 19 to 32 GB must be free now. The number in
+        BENCH_NEED_GB takes the place of all of these. A PC that never has so much is refused at once. A fill is ended, in words, when
+        this PC can promise less than 3 GB more, when less than 10 GB are free, or after 15 minutes. It looks twice a second, so beside a
+        large build of something else, which takes memory by leaps, a program may still fail: open no new place then.
         Where BENCH_LOCKS names the lock folder of this PC, it waits until it has the PC to itself: one such job at a time,
         and no small one beside it. The wait has no end of its own. Two of you who ask for the same place at the same time get one fill, if
-        the store, the program, the size, the switches, the map and the turn are the same too. Without that name it takes no lock,
-        and there is no turn to wait for: it looks at the memory once, and refuses where that is too short. With that name, inside your
+        the store, the program, the size, the switches, the map and the turn are the same too. Without that name it takes no lock
+        and says so: it waits for another job that reads a whole stack, for two of them never run at once on this PC, then looks at the
+        memory once, and refuses where that is too short. With that name, inside your
         own `with render.held('what'):`, it refuses, for that is a small job's turn: open the window before it, or use
-        `with render.whole('what', the folder of the shots):`. If you hold a lock by hand, give it back
-        before the call, or it waits for you for ever. See python scripts/bench queue. A window that is kept needs none of this,
+        `with render.whole('what', the folder of the shots):`. Where you hold a lock by hand, or the
+        program that started yours holds one, it refuses at once: give that lock back before the call. See python scripts/bench queue. A window that is kept needs none of this,
         and shots of less than 1 GB in all, as the made stack's, are a small job that asks for 2 GB and says nothing.
     Cannot: say why a whole place looks as it does: why(w, x, y) tells one pixel, and fold leaves one part out after
         another. Warn of a switch that the engine does not know: it is passed on, does nothing, and .refused
@@ -269,7 +271,8 @@ class _Watch:
                         m = p.memory_info()
                         self.private = max(self.private, getattr(m, 'peak_pagefile', m.rss))
         why = (f'under {_pace.STOP_GB:.0f} GB of memory were free' if self.lowest < _pace.STOP_GB else
-               f'it took longer than {_pace.LIMIT_S / 60:.0f} minutes' if time.time() - self.began > _pace.LIMIT_S else '')
+               f'it took longer than {_pace.LIMIT_S / 60:.0f} minutes' if time.time() - self.began > _pace.LIMIT_S else
+               f'this PC could promise less than {_pace.PROMISE_GB:.0f} GB more to programs' if _pace.room()[0] < _pace.PROMISE_GB else '')
         if why:                                             # it keeps everybody else from the PC
             raise RuntimeError(f'the fill was ended: {why}. No window is kept. See what else runs, and call again')
         return self

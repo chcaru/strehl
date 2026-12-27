@@ -13,7 +13,8 @@ import pathlib
 # (planes with a shorter exposure too, every shot read twice): (GB of its own, GB of it in use at once, minutes)
 MEASURED = {(False, False): (24., 8., '1 to 2'), (True, False): (34., 16., '1.5 to 3'),
             (False, True): (30., 13., '2 to 3'), (True, True): (40., 21., '2 to 4')}
-LEFT = 10., 1.                              # GB of free memory under which a job is ended, and what is asked over the rest: BENCH_SPARE_GB
+LEFT = 10., 1.                              # GB of free memory under which a job is ended, and what is asked over that
+SPARE = 8.                                  # GB that the PC can still promise to others when the job has all of its own: BENCH_SPARE_GB
 HEAVY = 1e9                                 # bytes of shots. A stack of less is a small job, as the made stack is
 SHOTS = ('.arw', '.straw')
 
@@ -70,8 +71,7 @@ def foretell(stack, settings=None):
     private, used, minutes = MEASURED[short is not False, two]      # not known: as if it had them, for that takes more
     said = asked()
     spare = asked('BENCH_SPARE_GB', 0)
-    spare = LEFT[1] if spare is None else spare
-    room, free = (said, said) if said else (private + spare, used + LEFT[0] + spare)
+    room, free = (said, said) if said else (private + (SPARE if spare is None else spare), used + sum(LEFT))
     return Cost(planes, short, two, private, room, free, minutes, said)
 
 

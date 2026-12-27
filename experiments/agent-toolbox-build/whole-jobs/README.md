@@ -55,15 +55,15 @@ Three things are other than they were:
 
 MEASURED by other lanes on 2026-12-24 and 26, one run each, on one PC: planes of four shots of 60
 million pixels. The table holds the most that was seen of each kind. The job starts when the PC can
-still promise that and 1 GB more, and when as much is free as the job used at once, and 11 GB more.
-`BENCH_SPARE_GB` names another figure for that 1 GB. `BENCH_NEED_GB` takes the place of all of them.
+still promise that and 8 GB more, and when as much is free as the job used at once, and 11 GB more.
+`BENCH_SPARE_GB` names another figure for the 8. `BENCH_NEED_GB` takes the place of all of them.
 
 | | Memory of its own | Waits for: promised, free | Minutes |
 | --- | --- | --- | --- |
-| No shorter exposures | 23.8 GB | 25, 19 | 1.3 |
-| With shorter exposures (131 to 182 planes) | 30.1 to 33.5 | 35, 27 | 1.5 to 2.5 |
-| None, every shot read twice | 29.4 | 31, 24 | 1.8 |
-| With them, every shot read twice | 34.7 to 39.8 | 41, 32 | 2.2 to 3.5 |
+| No shorter exposures | 23.8 GB | 32, 19 | 1.3 |
+| With shorter exposures (131 to 182 planes) | 30.1 to 33.5 | 42, 27 | 1.5 to 2.5 |
+| None, every shot read twice | 29.4 | 38, 24 | 1.8 |
+| With them, every shot read twice | 34.7 to 39.8 | 48, 32 | 2.2 to 3.5 |
 
 - The count of planes made no difference that could be seen between 131 and 182. Of fewer or of many
   more nobody knows. The figure is then more likely too high than too low for fewer, and too low for
@@ -95,6 +95,7 @@ its test fail.
 | After the reader | the ticket lies in `queue`; the first keeps back all of its kind; no watcher, or one that is a child of the job; a lock is not looked at again once it is aside; locks are told only at the end; no limit of time; half windows stay; the watcher ends what a done program started; the sign goes round among three; a sign without a job stays |
 | After the real PC | an instant of memory raises the sign; the sign stays when the memory is gone; 8 GB are counted for each running job; the memory is not asked again with the locks in hand; the caller's margin is not read |
 | After the last look | who has not run hands the sign on; the pause is known to its own job alone; only the oldest in reach may count its looks; one that holds two locks counts twice |
+| After the review | a parent that holds a lock is not seen, or not one that took it by hand; a row of whole jobs has no end; the promise is not watched in a fill, or in a render, or ends small jobs too; a fold or a look does not wait for the sign; the watcher reads a lock or a sign twice; a refused question counts as an end; `run` does not see a stack; the name in Windows keeps nobody out; a lock above the number is not looked at; one good look is enough |
 
 Two of these tests were blind at first. The one for (c) passed by luck until small jobs were waiting
 before the whole one came. The one for (b) passed because all small jobs ended within a second of
@@ -164,14 +165,45 @@ the last round were run again on the last code by its author, and pass. The heav
 - When memory swings, an older whole job that was in reach now and then kept a younger one back for
   good, though that one's memory was always there. Now each counts its own looks.
 
+## What the review found
+
+An independent reviewer read 920f7660f with probes of their own. The exclusion held in all of them:
+never two whole jobs, never one beside a small job that takes a turn, in races of this code and
+main's, with jobs ended by force. Four things round it had to be mended, and three smaller ones. For
+each there is a test that was seen to fail on 920f7660f, but for the last two, which were missing tests.
+
+| What was wrong | What it does now |
+| --- | --- |
+| A new place that was asked for under a wrapper which holds a lock never ran, and stopped all lanes for 12 of every 27 minutes | It refuses at once and says what to do. A wrapper's lock made by hand is known by the `pid` in its first line. The lanes' own scripts write that, and no line `born` |
+| Two lanes that asked in turn shut the small jobs out: 24 whole jobs in a row, and no small start | After a quarter of an hour of whole jobs the small ones have five minutes |
+| What the PC can promise was not watched during the run, and 1 GB over was too little | 8 GB over at the start. The job ends itself, in words, when less than 3 GB can be promised |
+| `fold`, `lost`, `peek` and `look` at one place could begin beside a whole job | They wait while the sign stands. Not inside a turn of their own or of the program that started theirs, for the sign waits for that turn |
+| The watcher of a dead job read a file twice, and could take away what a living one had put there | It reads once, and takes away only that text |
+| One question that Windows refused made it end a living job's programs | Refused means not known, and that ends nothing |
+| A `strehl stack` given to `render.run` was a small job, and without `BENCH_LOCKS` two fills could run at once | `run` sees the stack. A name in Windows keeps two such jobs apart, with a lock folder or without |
+| A lock above the number in `slots.txt`, and three good looks before the start: right in the code, but no test held them | Two tests |
+
+**Why a name in Windows and not a lock folder by default.** All lanes would have to agree on that
+folder, and they move their own places for such things. It would write files where nobody asked. The
+name (a mutex) is no file, and it is free again when its program ends, however that ends. It keeps
+apart only the jobs that read a whole stack. The call says so when it finds no `BENCH_LOCKS`. On other
+systems a locked file in the folder for temporary files does the same. UNVERIFIED there.
+
+**What was taken from the reviewer's trial of the cures.** The row and its rest, the one read, the end
+that is known, and the line of 3 GB. Other than there: the refusal knows locks made by hand too and
+comes before any ticket, small jobs are not ended by the 3 GB line, and the 8 GB count for the promise
+alone. With 8 more of FREE memory a job with a second read would have to wait for 39 GB of 64.
+
 ## What is open
 
 - The real fill, and with it the forecast, see above.
-- What another program takes while a whole job runs. The bench looks at the memory before the
-  start. Beside a large build of something else the PC can still run out of it.
-- Whole jobs that follow one another without a gap keep the small ones out for as long as they last.
+- A program that takes memory by leaps can be quicker than the line of 3 GB, which is looked at
+  twice a second.
+- A wrapper whose lock names no program, or whose program stands in no line of parents, is not known.
+  Then the twelve minutes and the quarter of an hour go on in turn, as before.
 - The figures of memory come from one run of each kind, for 131 to 182 planes. ARGUED for others.
 - If a third job takes a lock in the instant in which it lies aside to be compared, the living one's
-  cannot be put back. Read in the code by the reader, and not brought about.
+  cannot be put back. Read in the code by the reader, and not brought about. The reviewer calls it rarer
+  still than the two reads of the watcher, with one small job too many as its cost, and no bar.
 - Elsewhere than on Windows a dead job's lock stays and is named, as before. The watcher is the only
   one that clears up there. UNVERIFIED: nothing of this was run on another system.

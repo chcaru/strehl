@@ -101,7 +101,7 @@ the card or many cores.
 
 **The lock is yours to take.** Of the calls about a window only `window` waits by itself, when the place
 is new: it reads the whole stack then, and waits until it has the PC to itself. Without `BENCH_LOCKS`
-the bench takes no lock at all and looks at no lock folder. Where `BENCH_LOCKS` is set, `look`,
+the bench takes no lock at all and looks at no lock folder; only two new places never fill at once. Where `BENCH_LOCKS` is set, `look`,
 `develop`, `offer`, `compose`, `ask` and `field` wait for one by themselves when they make a file or a
 whole of a photograph of more than 8 million pixels, and inside your own hold, in the same thread, they
 do not wait again. Start no program inside a hold that takes one too, and wait there for no thread of

@@ -72,21 +72,29 @@ QUEUE = (                                       # `python scripts/bench queue`: 
     'keeps the PC, for the bench knows none by itself. BENCH_LANE is your name in the queue, and BENCH_HOME a folder of '
     'your own, where a hold keeps its notes. WITHOUT BENCH_LOCKS THE BENCH TAKES NO LOCK AND LOOKS AT NO LOCK FOLDER: '
     'look, develop and offer go on at once, whoever has the card, and so does render.held, below, which says so. A new window '
-    'or a whole render looks at the memory once, and refuses where it is too short.',
-    ('Wants the PC to itself', 'window for a new place, and a whole render by render.fold: they have the program read EVERY SHOT '
-     'of a stack. The most that was seen is 24 to 40 GB of memory, for one to four minutes, and two at once run a PC of 64 GB out of memory. Each says before it starts '
-     'what it expects. One runs at a time. When one comes, and its memory is in reach, no small job starts any more; those that run end, then it '
-     'runs, and the small ones go on after the last whole job that waits. Several one after the other keep them out for all that time. So keep a hold of your own short. '
-     'While its memory is not in reach the small ones go on: it has to be there for ten looks, a second apart, with what the '
-     'running ones will give back, or for one look if a whole job that has just run hands its turn on. A lock made by hand gives nothing back that the bench could see. '
-     'If the memory is gone for three looks in a row the small ones may start, and for a minute no whole job stops them. After twelve minutes without its turn, '
-     'for small jobs that do not end or memory that comes and goes, it lets them go for a quarter of an hour. So they never stand still for longer than twelve minutes at a stretch for a whole job that does not run. The wait has no end of its own. What it waits for is true at the start only. A whole job beside a large build of something else is a risk that '
-     'the bench cannot take away: BENCH_SPARE_GB names the GB to leave over, 1 if not set. Where BENCH_NEED_GB is set, that alone counts. Shots of less than 1 GB in all are a small job.'),
+    'or a whole render waits only for another job of that kind, for two of them never run at once on this PC. It looks at the memory once, and refuses where that is too short.',
+    ('Wants the PC to itself', 'window for a new place, a whole render by render.fold, and strehl stack given to render.run: they have '
+     'the program read EVERY SHOT of a stack. The most that was seen is 24 to 40 GB of memory, for one to four minutes, and two at once '
+     'run a PC of 64 GB out of memory. Each says before it starts what it expects. One runs at a time. Shots of less than 1 GB in all '
+     'are a small job.'),
+    ('How it gets the PC', 'when it comes, and its memory is in reach, no small job starts any more; those that run end, then it runs, '
+     'and the small ones go on after it. So keep a hold of your own short. In reach means for ten looks, a second apart, with what the '
+     'running ones will give back. A lock made by hand gives nothing back that the bench could see. A whole job that has just run '
+     'hands its turn on to the next at once, but after a quarter of an hour of them the small ones have five minutes.'),
+    ('When it does not get it', 'if the memory is gone for three looks in a row the small ones may start, and for a minute no whole job '
+     'stops them. After twelve minutes without its turn, for small jobs that do not end or memory that comes and goes, it lets them go '
+     'for a quarter of an hour. So they never stand still for longer than twelve minutes at a stretch for a whole job that does not run. '
+     'Its own wait has no end. Where the program that started yours holds a lock, or yours does by hand, it refuses at once: each would '
+     'wait for the other, and everybody for both.'),
+    ('The memory of a whole job', 'before it starts this PC must be able to promise 8 GB more than the job takes: BENCH_SPARE_GB names '
+     'another figure. Where BENCH_NEED_GB is set, that alone counts. When less than 3 GB can be promised while it runs, it is ended, for '
+     'the programs of others go first. A program that takes memory by leaps can still be quicker than that. So start none beside a '
+     'large build of something else.'),
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
      'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
      'look also three places and more, beside=, "grid" and "all". Each asks for 27 GB of free memory; a new window of a '
      'small stack for 2.'),
-    ('Starts the engine and does NOT wait', 'renders, fold, finish, why, replay, by_size, '
+    ('Starts the engine and takes no turn', 'it waits only while the sign of a whole job stands, or that of whoever keeps the PC, and not inside a turn of yours or of the program that started yours: renders, fold, finish, why, replay, by_size, '
      'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the places that sheet '
      'and price develop, and .white() of a picture, but where the whole has to be made for them, as for Relief, it waits; the quick side of '
      'look(quick=True), but not a photograph beside it, whose whole is made the first time; and the short first run for new '
@@ -111,7 +119,7 @@ LEFT = ('What a job of the bench leaves that is ended by force, its ticket, its 
         'one made by hand, by an older bench or elsewhere, stays: those who wait are told THAT PROGRAM IS GONE AND LEFT THE '
         'LOCK. Whoever keeps the PC then looks that no strehl which it started still runs, and deletes that one folder, gpu.lock or the like.',
         'The sign of a whole job is the file quiet.flag in the lock folder. While it stands no small job starts. Whoever keeps '
-        'the PC may raise one by hand, with any text in it: then nothing starts, no whole job either, until he takes it down. '
+        'the PC may raise one by hand, with any text in it: then nothing starts that uses the engine, no whole job either, until he takes it down. '
         'A script that takes a lock by hand has to look at it before every start. The bench takes down only its own.')
 
 
