@@ -108,7 +108,9 @@ pub use layers::{
     FileLight, Held, LAYER_TILE, Layer, LayerPixels, LayerPlace, MAX_LAYERS, RUN_MARKS,
     SETTINGS_WITH_DEBTS, SETTINGS_WITH_LAYERS, read_layer, run_marks, with_marks,
 };
-pub use library_keeps::{LIBRARY_KEEPS, MADE_BY_THE_BENCH, allow_layers, refuse_unless_kept};
+pub use library_keeps::{
+    LIBRARY_KEEPS, MADE_BY_THE_BENCH, allow_layers, refuse_unless_kept, whose_word_counts,
+};
 pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;
 pub use plate::{

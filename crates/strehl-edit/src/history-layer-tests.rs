@@ -5,9 +5,9 @@ use crate::{LayerPixels, LayerPlace};
 
 const SIZE: [u32; 2] = [600, 300];
 
-struct Laid {
-    photo: Photo,
-    history: History,
+pub(super) struct Laid {
+    pub(super) photo: Photo,
+    pub(super) history: History,
 }
 
 fn plain(level: f32) -> LinearImage {
@@ -22,7 +22,7 @@ fn plain(level: f32) -> LinearImage {
 }
 
 /// A photograph of its size with a history that somebody worked on.
-fn photo() -> Laid {
+pub(super) fn photo() -> Laid {
     let photo = Photo::new();
     crate::save_linear_tiff(&photo.dir.path().join("made.tiff"), &plain(0.1)).unwrap();
     crate::allow_layers(photo.dir.path(), true).unwrap();
@@ -36,7 +36,13 @@ fn photo() -> Laid {
 }
 
 /// A layer's file with light in a box of pixels.
-fn file(photo: &Photo, name: &str, size: [u32; 2], curve: LayerPlace, of: [u32; 4]) -> PathBuf {
+pub(super) fn file(
+    photo: &Photo,
+    name: &str,
+    size: [u32; 2],
+    curve: LayerPlace,
+    of: [u32; 4],
+) -> PathBuf {
     let path = photo.dir.path().join(name);
     let inside = |x, y| x >= of[0] && y >= of[1] && x < of[2] && y < of[3];
     let bytes = LayerPixels::encode(size, curve, |x, y| {
@@ -46,7 +52,7 @@ fn file(photo: &Photo, name: &str, size: [u32; 2], curve: LayerPlace, of: [u32; 
     path
 }
 
-fn new(file: PathBuf) -> NewLayer {
+pub(super) fn new(file: PathBuf) -> NewLayer {
     NewLayer {
         file,
         strength: 0.8,
@@ -56,7 +62,7 @@ fn new(file: PathBuf) -> NewLayer {
 }
 
 /// By an agent, on the left eighth of the picture.
-fn laid() -> Laid {
+pub(super) fn laid() -> Laid {
     let Laid { photo, mut history } = photo();
     let file = file(&photo, "l", SIZE, LayerPlace::Before, [0, 0, 60, 60]);
     let say = Say {
@@ -68,7 +74,7 @@ fn laid() -> Laid {
     Laid { photo, history }
 }
 
-fn of(history: &History) -> Vec<String> {
+pub(super) fn of(history: &History) -> Vec<String> {
     let now = history.settings(0).unwrap();
     now.layers.iter().map(|l| l.id.clone()).collect()
 }

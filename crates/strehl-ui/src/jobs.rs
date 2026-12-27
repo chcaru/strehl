@@ -687,7 +687,7 @@ fn save_run_recipe(directory: &Path, recipe: &strehl_edit::DevelopmentRecipe) ->
     // And its Relief (lane relief).
     crate::edit_workspace::write_new_relief(
         &directory.join("result.strehl-edits.json"),
-        recipe.relief,
+        &strehl_edit::ReliefFile::of(recipe),
     )?;
     // And its plate (lane qf-plate): the render itself never turns.
     crate::edit_workspace::plate::write_new_plate(

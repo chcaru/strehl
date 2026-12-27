@@ -212,7 +212,7 @@ pub(crate) fn save_version(
     // The dots beside the payload, before it is published; never in it, so
     // an older build still reads this version.
     crate::edit_workspace::write_new_ground_spots(&destination, &recipe.ground_spots)?;
-    crate::edit_workspace::write_new_relief(&destination, recipe.relief)?;
+    crate::edit_workspace::write_new_relief(&destination, &strehl_edit::ReliefFile::of(&recipe))?;
     crate::edit_workspace::plate::write_new_plate(&destination, recipe.plate)?;
     crate::edit_workspace::key_areas::write_new_key_areas(
         &destination,
@@ -392,7 +392,7 @@ pub(crate) fn read_preview_recipe(root: &Path, record: &PhotoVersion) -> Result<
         recipe.ground_spots =
             crate::edit_workspace::load_ground_spots(&payload_path(root, &record.id)?)?;
     }
-    recipe.relief = crate::edit_workspace::load_relief(&payload_path(root, &record.id)?)?;
+    crate::edit_workspace::load_relief(&payload_path(root, &record.id)?)?.give(&mut recipe);
     recipe.plate = crate::edit_workspace::plate::load_plate(&payload_path(root, &record.id)?)?;
     // Payload and areas were written together, once: none is left out here.
     crate::edit_workspace::key_areas::load_key_areas(

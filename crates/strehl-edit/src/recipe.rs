@@ -166,6 +166,12 @@ pub struct DevelopmentRecipe {
     /// its own beside the edits ([`crate::ReliefFile`]).
     #[serde(skip)]
     pub relief: f32,
+    /// Relief's numbers (its pivot, its field, its exposure) are of the photograph
+    /// without its covers and its regions, so none of those moves the light beside
+    /// itself. Only a photograph's history sets it, with Relief; without it Relief
+    /// reads all that is there, as it did before. In Relief's file.
+    #[serde(skip)]
+    pub relief_bare: bool,
     /// A frame [`Crop`] cannot express: past the photograph's edge or turned
     /// by quarter turns. In effect before `crop` when both are there. Never in
     /// a recipe file, for Relief's reason: its file is [`crate::PlateFile`].
@@ -200,6 +206,7 @@ impl Default for DevelopmentRecipe {
             layers_order: Vec::new(),
             ground_spots: Vec::new(),
             relief: 0.0,
+            relief_bare: false,
             plate: None,
             key_areas: Vec::new(),
             layers: Vec::new(),
@@ -760,6 +767,7 @@ impl DevelopmentRecipe {
         recipe.ground_spots.clear();
         recipe.key_areas.clear();
         recipe.relief = 0.0;
+        recipe.relief_bare = false;
         recipe
             .layers
             .retain(|l| l.curve == crate::LayerPlace::After);

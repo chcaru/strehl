@@ -459,6 +459,162 @@ fn a_key_area_moves_nothing_outside_it_with_relief_and_adaptive_on() {
     }
 }
 
+/// Relief with its numbers of the subject alone (`relief_bare`), at one strength.
+fn bare(image: u32) -> (LinearImage, DevelopmentRecipe) {
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        relief_bare: true,
+        backdrop: Some(Backdrop {
+            threshold: 1e-5,
+            softness: 0.5,
+            key: BackdropKey::Ground,
+            enabled: true,
+            pedestal: 0.0,
+        }),
+        ..Default::default()
+    };
+    (beetle(image), recipe)
+}
+
+fn a_heal(center: [f32; 2], radius: f32) -> crate::Heal {
+    crate::Heal {
+        center,
+        radius: [radius; 2],
+        source_offset: [0.1, 0.02],
+        enabled: true,
+    }
+}
+
+/// The pass line of step P2's part f: with Relief on, one covered crumb moves only
+/// the pixels round it, and so does a region. In the whole picture, in a tile and in
+/// what an export develops. The control is Relief as it was before.
+#[test]
+fn a_cover_and_a_region_move_only_what_lies_under_them() {
+    use crate::{RegionAdjustment, RegionShape};
+    let (image, recipe) = bare(320);
+    let (centre, radius) = ([0.62, 0.45], 0.05);
+    let mut covered = recipe.clone();
+    covered.heals.push(a_heal(centre, radius));
+    let mut lit = recipe.clone();
+    lit.regions.push(RegionAdjustment {
+        id: "eye".into(),
+        name: "eye".into(),
+        note: String::new(),
+        shape: RegionShape::Ellipse {
+            center: centre,
+            radius: [radius; 2],
+        },
+        feather: 0.4,
+        enabled: true,
+        adjustments: crate::Adjustments {
+            exposure: 1.5,
+            ..Default::default()
+        },
+        source_range: None,
+    });
+    let cancel = AtomicBool::new(false);
+    let numbers = |r: &DevelopmentRecipe| {
+        let report = relief(&image, r, None, &cancel).unwrap().unwrap().report;
+        (report.pivot_log2.to_bits(), report.exposure.to_bits())
+    };
+    let away = |i: usize, more: f32| {
+        let (_, uv) = image.raw_uv(i);
+        (uv[0] - centre[0]).hypot(uv[1] - centre[1]) > radius + more / image.width as f32
+    };
+    let moved = |a: &[u16], b: &[u16], far: bool| {
+        // The black key reads a covered sample a few pixels round it.
+        (0..a.len() / 3)
+            .filter(|&i| away(i, 4.0) == far && a[i * 3..][..3] != b[i * 3..][..3])
+            .count()
+    };
+    let old = |r: &DevelopmentRecipe| DevelopmentRecipe {
+        relief_bare: false,
+        ..r.clone()
+    };
+    let tile = |r: &DevelopmentRecipe| -> Vec<u16> {
+        let staged = image.staged_for_finish(r, &cancel).unwrap().unwrap();
+        let plain = r.without_neighbourhood();
+        staged.render_sdr16(&plain).unwrap()
+    };
+    for other in [&covered, &lit] {
+        assert_eq!(numbers(&recipe), numbers(other));
+        assert_ne!(numbers(&old(&recipe)), numbers(&old(other)), "the control");
+        for render in [
+            &(|r: &_| shown(&image, r)) as &dyn Fn(&_) -> Vec<u16>,
+            &tile,
+        ] {
+            let (plain, with) = (render(&recipe), render(other));
+            assert_eq!(moved(&plain, &with, true), 0);
+            assert!(moved(&plain, &with, false) > 300);
+            let before = moved(&render(&old(&recipe)), &render(&old(other)), true);
+            assert!(before > 1000, "the control moved only {before} pixels");
+        }
+    }
+    // Both ways are Relief, and one setting apart.
+    let (plain, was) = (shown(&image, &recipe), shown(&image, &old(&recipe)));
+    assert!(
+        plain == was,
+        "without a cover and a region they are the same picture"
+    );
+}
+
+/// Under a heal the gain comes from where its light comes from. A bright crumb on
+/// smooth skin: what the gain of the crumb itself would leave is seen as its shape.
+#[test]
+fn under_a_cover_the_gain_is_covered_too() {
+    let (mut image, mut recipe) = bare(256);
+    let (centre, radius) = ([0.4f32, 0.5f32], 0.06f32);
+    for i in 0..256 * 256 {
+        let (_, uv) = image.raw_uv(i);
+        let v = match (uv[0] - centre[0]).hypot(uv[1] - centre[1]) {
+            d if d < radius * 0.6 => 0.3,
+            _ => 0.01 + 0.002 * uv[1],
+        };
+        image.pixels[i * 3..][..3].fill(v);
+    }
+    recipe.heals.push(a_heal(centre, radius));
+    let cancel = AtomicBool::new(false);
+    let relief = relief(&image, &recipe, None, &cancel).unwrap().unwrap();
+    let mut buffer = Vec::new();
+    let row = 128u32;
+    let gains = relief.row(0, row, 256, &mut buffer).to_vec();
+    let at = |x: f32| (x * 256.0) as usize;
+    let (inside, beside) = (gains[at(0.4)], gains[at(0.4 + 1.5 * radius)]);
+    assert!((inside / beside - 1.0).abs() < 0.05, "{inside} {beside}");
+    let own = relief.field.at(at(0.4) as i64, i64::from(row));
+    assert!(
+        (own / beside - 1.0).abs() > 0.3,
+        "the control: {own} {beside}"
+    );
+    // A part of the row gives the same as the whole of it.
+    let part = relief.row(90, row, 40, &mut Vec::new()).to_vec();
+    assert_eq!(part, gains[90..130]);
+}
+
+/// A layer after the curve lies over what the field is of: laying one builds no
+/// field. One before the curve is in it.
+#[test]
+fn a_layer_after_the_curve_is_no_part_of_the_field() {
+    let image = beetle(64);
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let with = |curve: &str| {
+        let mut recipe = recipe.clone();
+        recipe.layers = vec![
+            serde_json::from_value(serde_json::json!({
+                "id": "1", "sha256": "0".repeat(64), "curve": curve, "strength": 1.0,
+                "marks": ["drawn"]
+            }))
+            .unwrap(),
+        ];
+        field_key(&image, &recipe)
+    };
+    assert_eq!(with("after"), field_key(&image, &recipe));
+    assert_ne!(with("before"), field_key(&image, &recipe));
+}
+
 /// The dark key over the lit body of [`beetle`], a `Keep` area across its
 /// middle and a `Black` one over the area's end.
 fn kept_beetle() -> DevelopmentRecipe {
@@ -904,6 +1060,25 @@ fn the_relief_file_round_trips_and_the_recipe_never_holds_it() {
         serde_json::to_string(&ReliefFile::new(1.0)).unwrap(),
         r#"{"format":1,"relief":1.0}"#
     );
+    // A file from before Relief's numbers were the subject's own gives the old way;
+    // with Relief off nothing says how it was measured.
+    let mut read = DevelopmentRecipe {
+        relief_bare: true,
+        ..Default::default()
+    };
+    file.give(&mut read);
+    assert_eq!((read.relief, read.relief_bare), (1.0, false));
+    assert_eq!(ReliefFile::of(&read), file);
+    read.relief_bare = true;
+    let text = serde_json::to_string(&ReliefFile::of(&read)).unwrap();
+    assert_eq!(text, r#"{"format":1,"relief":1.0,"bare":true}"#);
+    let mut again = DevelopmentRecipe::default();
+    serde_json::from_str::<ReliefFile>(&text)
+        .unwrap()
+        .give(&mut again);
+    assert_eq!(again, read);
+    read.relief = 0.0;
+    assert!(!ReliefFile::of(&read).bare);
     let newer: ReliefFile = serde_json::from_str(r#"{"format":2,"relief":0.5}"#).unwrap();
     assert!(newer.validate().is_err());
     assert!(ReliefFile::new(RELIEF_MAX + 0.1).validate().is_err());
@@ -938,11 +1113,12 @@ fn an_embedded_recipe_is_followed_by_relief_when_it_is_on() {
     let image = beetle(64);
     let dir = std::env::temp_dir().join(format!("strehl-relief-tiff-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let describe = |relief: f32, name: &str| {
+    let describe = |relief: f32, relief_bare: bool, name: &str| {
         let path = dir.join(name);
         let _ = std::fs::remove_file(&path);
         let recipe = DevelopmentRecipe {
             relief,
+            relief_bare,
             ..Default::default()
         };
         export_image(
@@ -969,10 +1145,13 @@ fn an_embedded_recipe_is_followed_by_relief_when_it_is_on() {
         let _ = std::fs::remove_file(&path);
         text
     };
-    let off = describe(0.0, "off.tiff");
-    let on = describe(1.0, "on.tiff");
+    let off = describe(0.0, false, "off.tiff");
+    let on = describe(1.0, false, "on.tiff");
+    let bare = describe(1.0, true, "bare.tiff");
     assert!(!off.contains("Relief"), "{off}");
     assert_eq!(on, format!("{off}\nStrehl Relief: 1.00"));
+    let said = ", measured on the subject without its covers and regions";
+    assert_eq!(bare, format!("{on}{said}"));
     let _ = std::fs::remove_dir(&dir);
 }
 

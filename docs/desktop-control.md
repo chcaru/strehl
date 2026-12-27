@@ -150,7 +150,9 @@ is one that is set aside, because the person changed the same thing and you had 
 it: it stands in the history, switched off. Look, and send it again if it is still wanted.
 While steps beyond a limit of the person's are on (`history.beyond_the_limit`), an export
 is refused. When a history is there and cannot be used, so are every export, `undo` and
-`redo`: nobody can tell what is limited, or whose an edit is.
+`redo`: nobody can tell what is limited, or whose an edit is. If a line of it is damaged, the
+person can press *Shut out the damaged line* in Develop. The others then go on, and the file
+as it was is kept beside it. No command does that for them: a hold of theirs may have stood in it.
 
 A command that changes the photograph is answered when its step is on disk; until then
 only commands that read are answered, and others wait in their order. If another program
