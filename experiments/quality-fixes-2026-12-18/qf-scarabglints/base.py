@@ -13,7 +13,10 @@ OLD, G = common.G, pathlib.Path('G:/strehl-work/qf-scarabglints')
 os.environ.update(BENCH_STORE=str(G / 'store'), BENCH_HOME=str(G / 'home'), BENCH_LANE='qf-scarabglints', LOCALAPPDATA=str(G / 'local'),
                   APPDATA=str(G / 'local'), TEMP=str(G / 'tmp'), TMP=str(G / 'tmp'))
 import arms                                                                     # noqa: E402    it keeps the old folder, to read
+PROGRAM = 'G:/strehl-work/help-run/bin/strehl-main-6fb285dc6.exe'                # main with STREHL_SITE_LIFT_DETAIL; read only
+common.BIN = os.environ['BENCH_PROGRAM'] = PROGRAM
 common.G = G                                                                    # what a call writes goes to mine
+ON = os.environ.get('GLINTS', 'both2')                                          # which arm lies over the cure: both2, `on` with `whole`; on, without it
 MASTER = {'today': WHOLE / 'scarab-unset/master.tiff', 'cure': WHOLE / 'scarab-cure3/master.tiff'}
 
 

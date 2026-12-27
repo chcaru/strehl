@@ -1,4 +1,5 @@
-"""The ONE whole render of the lane: the green scarab with one exposure `on` in place of the pit cure, all else as in the cure's whole master.
+"""The ONE whole render of the lane: the green scarab with one exposure `on` and the sites' differences
+kept `whole` (against the net of 2 px beside glints) in place of the pit cure, all else as in the cure's whole master.
 
     python -B whole-on.py --dry       checks program, placement, switches and room; renders nothing, takes no lock
     python -B whole-on.py --trial     the same call on the bench's small drawn stack: proves the call, not the picture
@@ -14,7 +15,7 @@ memguard.limit(2.5)
 import hashlib, json, os, pathlib                                               # noqa: E401,E402
 
 G, TREE = pathlib.Path('G:/strehl-work/qf-scarabglints'), pathlib.Path('C:/strehl-scratch/impl/wt/qf-scarabglints')
-PROGRAM, IS = pathlib.Path('G:/strehl-work/help-run/bin/strehl-main-016109183.exe'), 'a3af757186fe3100b062'
+PROGRAM, IS = pathlib.Path('G:/strehl-work/help-run/bin/strehl-main-6fb285dc6.exe'), '5ab563decc18fbb9afd7'
 CURE = pathlib.Path('G:/strehl-work/qf-pitcard/whole/scarab-cure3')
 LABEL, MAP = 'green-scarab', '99f1f078922988c7'                                 # the placement of the chosen master and of the cure's
 os.environ |= {'BENCH_HOME': str(G / 'home'), 'BENCH_STORE': str(G / 'store'), 'BENCH_LANE': 'qf-scarabglints', 'PYTHONDONTWRITEBYTECODE': '1'}
@@ -23,8 +24,8 @@ import render                                                                   
 
 sha = lambda p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 theirs = json.loads((CURE / 'run.json').read_text('utf-8'))['set']
-switches = {k: v for k, v in theirs.items() if k != 'STREHL_PYRAMID_PITS'} | {'STREHL_PYRAMID_ONE_EXPOSURE': 'on'}
-if theirs.get('STREHL_PYRAMID_PITS') != 'two-reads' or len(switches) != len(theirs):
+switches = {k: v for k, v in theirs.items() if k != 'STREHL_PYRAMID_PITS'} | {'STREHL_PYRAMID_ONE_EXPOSURE': 'on', 'STREHL_SITE_LIFT_DETAIL': 'whole'}
+if theirs.get('STREHL_PYRAMID_PITS') != 'two-reads' or len(switches) != len(theirs) + 1:
     raise SystemExit('the cure is not what this script was written for: nothing was rendered')
 if not sha(PROGRAM).startswith(IS):
     raise SystemExit('the program is another one: nothing was rendered')

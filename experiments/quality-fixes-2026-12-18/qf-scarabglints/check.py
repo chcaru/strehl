@@ -6,7 +6,7 @@ NAMED = {'scarab-3': {'a hair that `on` turns violet': (3185, 2315, 30), 'false 
          'scarab-1': {'false patch d': (4328, 5297, 20), 'false patch e': (4520, 4609, 20)}, 'scarab-2': {'false patch f': (2162, 3120, 20)}}
 for name in sys.argv[1:]:
     full = window(name); w = arms.place(name, 256); (X, Y), (x0, y0) = full.where(0, 0), w.where(0, 0); h, wd = w.shape
-    on = np.load(G / 'out' / f'on-{name}.npy'); cure = strip(MASTER['cure'], y0, x0, h, wd); m, glint, part, seed = M.rule(on, cure, parts=True); mix = M.mix(on, cure, m)
+    on = np.load(G / 'out' / f'{ON}-{name}.npy'); cure = strip(MASTER['cure'], y0, x0, h, wd); m, glint, part, seed = M.rule(on, cure, parts=True); mix = M.mix(on, cure, m)
     hard = (m > .5).astype(np.uint8)
     print(f'## {name}: glint px {glint.mean():.2%}; the mask covers {m.mean():.2%} of the place in {cv2.connectedComponents(hard)[0] - 1} pieces; {np.mean(m > 0):.2%} is touched')
     # 1. nothing where nothing is
@@ -38,7 +38,8 @@ for name in sys.argv[1:]:
     hot, cover = c.mean(np.nan_to_num(lay(glint.astype(np.float32)))) > 0, c.mean(np.nan_to_num(lay(m)))
     groups = {'with glints': use & hot, 'without': use & ~hot, 'cells the mask touches': use & (cover > .02), 'cells it leaves': use & (cover == 0)}
     moved = np.roll(m, (200, 200), (0, 1)); mean = (a + b) / 2; print('  cells: ' + ', '.join(f'{k} {int(v.sum())}' for k, v in groups.items()) + '. Distance from the shots in noises, middle and mean; strength of 1 to 2 and 2 to 4, all together')
-    for label, v in {'cure': cure, 'on': on, 'mix': mix, 'mask moved by 200 px': M.mix(on, cure, moved)}.items():
+    was = np.load(G / 'out' / f'on-{name}.npy'); mw = M.rule(was, cure); print(f'  the mask of `on` alone: {mw.mean():.2%} of the place; it and this one part in {np.mean((mw > .5) != (m > .5)):.3%}')
+    for label, v in {'cure': cure, '`on` alone': was, 'mix of `on` alone': M.mix(was, cure, mw), 'on, whole': on, 'mix': mix, 'mask moved by 200 px': M.mix(on, cure, moved)}.items():
         q = green(v); t = strength(q, a, b, c); e = np.sqrt(c.mean((q - mean) ** 2))
         print(f'  {label:<22}' + ' | '.join(f'{np.median(e[u]):6.2f} {e[u].mean():6.2f}  {kept(t, u, "1 to 2")[1]:.2f} {kept(t, u, "2 to 4")[1]:.2f}' for u in groups.values()), flush=True)
-    np.save(G / 'out' / f'mask-{name}.npy', m)
+    np.save(G / 'out' / f'mask-{ON}-{name}.npy', m)

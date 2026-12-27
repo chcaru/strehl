@@ -29,10 +29,17 @@ VERIFIED from the record beside it.
 ## 2. The one render
 
 `G:\strehl-work\qf-scarabglints\whole-on.py`, the same file as `qf-scarabglints/whole-on.py` here. It
-calls the bench's `render.fold`. It takes the cure's switches out of the cure's own record and changes
-one thing: `STREHL_PYRAMID_ONE_EXPOSURE=on` stands in place of `STREHL_PYRAMID_PITS=two-reads`.
+calls the bench's `render.fold`. It takes the cure's switches out of the cure's own record. In place
+of `STREHL_PYRAMID_PITS=two-reads` it sets two others:
 
-- Program: main's, `strehl-main-016109183.exe`, sha256 `a3af7571…`. The script refuses another.
+- `STREHL_PYRAMID_ONE_EXPOSURE=on`, for the dense glints;
+- `STREHL_SITE_LIFT_DETAIL=whole`, against the net of 2 px beside glints (`qf-glintnet.md`). It came
+  with round 2. The program refuses it beside `two-reads`, so the cure's own part of the mix cannot
+  have it.
+
+What it needs:
+
+- Program: main's, `strehl-main-6fb285dc6.exe`, sha256 `5ab563de…`. The script refuses another.
 - Placement: the same map. The script refuses another.
 - To set: `BENCH_LOCKS` to the lock folder. Not to set: `BENCH_NEED_GB`. No lock held round it. The
   script sets `BENCH_HOME`, `BENCH_STORE` and `BENCH_LANE` itself.
@@ -42,22 +49,58 @@ one thing: `STREHL_PYRAMID_ONE_EXPOSURE=on` stands in place of `STREHL_PYRAMID_P
   small drawn stack, exit 0. The trial proves the call, not the picture.
 
 **Two programs.** The cure's master came from a program that is gone, and the new one comes from
-main's. So the pair could differ by the program too. On the kept window scarab-3, folds by main's
-program were held against the whole masters of the same recipes (`pair.py`). 1.0 is where the long
-exposure clips. MEASURED:
+main's. So the pair could differ by the program too. The new program folded and finished the cure on
+all three kept windows, and that was held against the cure's whole master (`both.py`). 1.0 is where
+the long exposure clips. MEASURED:
 
-| Fold by main's program | against | middle | 99 % | most | moved by |
-| --- | --- | --- | --- | --- | --- |
-| today's rules | today's whole master | 0.000000 | 0.00001 | 0.003 | 0.000 px |
-| the pit cure | the cure's whole master | 0.000000 | 0.00001 | 0.001 | 0.000 px |
-| control: the pit cure | today's whole master | 0.000027 | | | |
-| control: the cure's master moved by 1 px | itself | | | | 1.19 px |
+| Window | middle | 99 % | most | control, 99 %: today's master |
+| --- | --- | --- | --- | --- |
+| scarab-3 | 0.000000 | 0.000008 | 0.0012 | 0.0119 |
+| scarab-2 | 0.000000 | 0.000003 | 0.0031 | 0.0164 |
+| scarab-1 | 0.000000 | 0.000028 | 0.0010 | 0.0119 |
 
-So main's program makes the cure's master again on that window, to a hundredth of a thousandth. The
-two masters will lie on each other, and the program change does not show. That is shown on one window,
-not on the whole picture. Therefore `mix-whole.py` asks again on all three windows before it mixes. It
-refuses if 99 % of a window do not lie within 0.0005 of the window's own fold with `on`. Given today's
-master in place of `on`, it refuses (0.0064).
+With `on` alone the new program gives every value of the old one. On scarab-3 the fold is not moved
+against the whole master (0.000 px; the control, moved by 1 px, reads 1.19; `pair.py`, by the old
+program). So the two masters will lie on each other, and the change of program does not show in the
+windows. The rest of the picture was not checked. Therefore `mix-whole.py` asks again on all three
+windows before it mixes. It refuses if 99 % of a window do not lie within 0.0005 of the window's own
+fold with both switches. Given today's master, it refuses (0.0064). A master with `on` alone lies
+within 0.0007 on scarab-2, so near the line. Therefore the script also reads the record beside the
+master, and refuses one that does not name both switches (tried on a master with and one without).
+
+### What `whole` does to the glints
+
+`both.py`, `check.py`, `nets.py`, `apart.py`, `costs.py`. MEASURED:
+
+- **The dense glints stay.** Over the mask's cells the distance from the shots is 12.0, 9.2 and 8.9
+  noises, as with `on` alone. The strengths are the same to 0.01.
+- **The mask is the same** but for 0.005 % of the px. All its checks, the seam check and `price` read
+  as in part 3.
+- **In the mask `whole` changes little:** 1.1 % of the px (4.6 % on scarab-1) by over 0.02 in the root
+  of the light, 0.1 % (1.0 %) by over 0.05. By eye I see no difference (`crops/whole-3.png`,
+  `whole-1.png`).
+
+The net, by the glint-net reviewer's measure: squares with a net over 1 % of the light.
+
+| | scarab-3 | scarab-2 | scarab-1 |
+| --- | --- | --- | --- |
+| whole window: the pit cure | 0 | 0 | 0 |
+| whole window: `on` alone | 680 | 40 | 4 |
+| whole window: `on` with `whole` | 87 | 39 | 3 |
+| in the mask: `on` alone | 3 of 6,839 | 1 | 0 of 1,217 |
+| in the mask: `on` with `whole` | 3 | 1 | 0 |
+| whole window: the mix of `on` alone | 1 | 1 | 0 |
+| whole window: the mix of `on` with `whole` | 1 | 1 | 0 |
+
+So the net of `on` lies outside the mask, and the mix would hardly have had it. `whole` is kept as a
+safeguard for the parts of the animal that no window holds. **The measure is weak here:** of nets
+planted in the mask it finds 0 % at 2 % of the light, 6 % at 4 % and 21 % at 8 %. The hunt's measure
+on the finished light agrees in direction only: in the mask it reads between -0.15 and 0.33 % for
+every mix, against 0.18 to 1.12 % for the cure. So "none" means "no strong net", and the whole picture
+must be looked at.
+
+The one red px that the glint-net review found in a glint's core, at 2154,3780 on scarab-2, lies
+outside the mask. The mix has the cure's px there.
 
 ## 3. The mask
 
@@ -73,6 +116,9 @@ master in place of `on`, it refuses (0.0064).
 
 The numbers were chosen by eye and by `reach.py` on these same windows. A first reach (lit over 0.25,
 margin 2 px) left a faint arc of the cure's disc round single glints.
+
+The tables below are of `on` alone, round 1. With `whole` beside it the figures are the same but for
+the last digit.
 
 **What must fail, and does** (`check.py`, MEASURED on scarab-3, scarab-2, scarab-1):
 
@@ -138,9 +184,9 @@ merges and `MIXED`: `remake` refuses a merge without that record.
 
 Checked with `--test` on a cut of scarab-2, MEASURED:
 
-- in strips against in one piece: 0 px differ of 103,640 touched;
+- in strips against in one piece: 0 px differ of 103,638 touched;
 - px outside the mask that changed: 0;
-- must differ, strips that reach 4 px and not 48: 282 px do;
+- must differ, strips that reach 4 px and not 48: 284 px do;
 - turned by a quarter, as the masters lie in their file: the mask is the same. It was not at first:
   OpenCV's own round shape is another one when it is turned. The mask now has a true disc.
 
@@ -164,3 +210,4 @@ call.
 5. Crops of one shot and several merges in one framing, with a mask's edge drawn (`view.py`).
 6. `seam` with glints let in: it had to be fed `glint=1e9`, or it drops over half of such an edge.
 7. `stacks.json` for `render.fold` out of another lane's list.
+8. The net of 2 px within a mask, by two borrowed scripts (`nets.py`).

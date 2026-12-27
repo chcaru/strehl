@@ -17,10 +17,18 @@ def lie(on):
     """Is this master the one of the windows? Its light on each kept window against the window's own fold."""
     for name in ('scarab-1', 'scarab-2', 'scarab-3'):
         w = arms.place(name, 256); x0, y0 = w.where(0, 0); h, wd = w.shape; c = np.s_[256:-256, 256:-256]
-        a = np.load(G / 'out' / f'on-{name}.npy', mmap_mode='r')[c]; b = strip(on, y0 + 256, x0 + 256, h - 512, wd - 512)
+        a = np.load(G / 'out' / f'both2-{name}.npy', mmap_mode='r')[c]; b = strip(on, y0 + 256, x0 + 256, h - 512, wd - 512)
         off = float(np.quantile(np.abs(a - b)[::3, ::3], .99)); print(f'{name}: 99 % of the window lie within {off:.6f} of this master', flush=True)
         if off > 5e-4:
             raise SystemExit(f'{name}: this master is not the render that the windows foretold ({off:.4f}, not under 0.0005). Nothing was mixed')
+
+
+def named(on):
+    """Does the record beside this master name both switches? The light alone tells `on` with `whole` from `on` alone by little."""
+    note = pathlib.Path(f'{on}.made.toml'); owed = tomllib.loads(note.read_text('utf-8'))['owed'] if note.is_file() else []
+    for s in ('STREHL_PYRAMID_ONE_EXPOSURE = on', 'STREHL_SITE_LIFT_DETAIL = whole'):
+        if not any(o.startswith(s + ':') for o in owed):
+            raise SystemExit(f'the record beside this master does not name {s}. Nothing was mixed')
 
 
 def lay(on, cure, out):
@@ -49,7 +57,7 @@ def record(on, out, touched, covered):
 
 if __name__ == '__main__' and sys.argv[1:] == ['--test']:
     name = 'scarab-2'; w = arms.place(name, 256); x0, y0 = w.where(0, 0); h, wd = w.shape; t = G / 'tmp'
-    o, c = np.load(G / 'out' / f'on-{name}.npy'), strip(MASTER['cure'], y0, x0, h, wd); files = [t / f'{k}.tiff' for k in ('one', 'cure', 'mixed')]
+    o, c = np.load(G / 'out' / f'both2-{name}.npy'), strip(MASTER['cure'], y0, x0, h, wd); files = [t / f'{k}.tiff' for k in ('one', 'cure', 'mixed')]
     for f, v in zip(files, (o, c, c)):
         tifffile.imwrite(f, v, photometric='rgb')
     touched, covered, small = lay(*files); got, m = tifffile.imread(files[2]), M.rule(o, c); want = M.mix(o, c, m)
@@ -62,10 +70,16 @@ if __name__ == '__main__' and sys.argv[1:] == ['--test']:
         lie(MASTER['today']); print('WRONG: another master was taken')
     except SystemExit as e:
         print('must refuse, today\'s master given for `on`:', e)
+    a, b = (np.load(G / 'out' / f'{k}-{name}.npy', mmap_mode='r')[256:-256:3, 256:-256:3] for k in ('on', 'both2')); print(f'`on` alone against both, 99 %: {np.quantile(np.abs(a - b), .99):.6f}')
+    for f in [MASTER['today'], *(G / 'trial').glob('*/hand-*/master.tiff')]:
+        try:
+            named(f); print('its record names both switches')
+        except SystemExit as e:
+            print('refused:', e)
 elif __name__ == '__main__':
     on = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else G / 'mixed') / 'master.tiff'
     if out.exists():
         raise SystemExit(f'{out} is there: nothing is written over')
-    lie(on); out.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(MASTER['cure'], out); shutil.copyfile(MASTER['cure'].with_name('result.depth.tif'), out.with_name('result.depth.tif'))
+    named(on); lie(on); out.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(MASTER['cure'], out); shutil.copyfile(MASTER['cure'].with_name('result.depth.tif'), out.with_name('result.depth.tif'))
     touched, covered, small = lay(on, MASTER['cure'], out); np.save(out.with_name('mask-quarter.npy'), small); record(on, out, touched, covered)
     print(f'{out}: {touched} px touched, {touched / (9504 * 6336):.2%} of the frame; sha256 {sha(out)}')
