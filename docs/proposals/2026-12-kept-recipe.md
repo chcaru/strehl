@@ -5,19 +5,19 @@
 ## Summary
 
 - **Can the toolbox end in something Strehl runs by itself, with no Python and no compiler to install?
-  Yes, in steps.** It would be a small folder, a *kept recipe*: settings, masks, other data, and where
-  needed a short shader text. Today Strehl can merge from a recipe and lay kept pixels, but nothing
-  joins the two.
+  Yes, in steps.** It would be a folder, a *kept recipe*: settings, masks, other data, and where needed
+  a short shader text. Today Strehl merges from a recipe and lays kept pixels; nothing joins them yet.
 - **The trial** was one place of the green scarab's glint mix. It began from two finished merges; no
   shot was read. Strehl alone made the picture from one data file. I saw no difference, but it **failed
   my own line**: 36 off at the worst, 16 allowed (an 8-bit step is 257). Near your chosen look the miss
   is 138. In the plain look, three layers instead of one meet the line, with Strehl as it is.
 - **What Strehl should gain, in order:** 1. one file, one command; 2. mixing two merges by a mask; 3.
   sharing one merge's sharpening; 4. replaced merge functions; 5. shader text for the look (not tried).
-- **What you get when.** With 1 and 2 the mix has Strehl's plain look. Until 5, your chosen look can
-  only be stored as a finished picture of the whole animal, which no better merge improves.
+- **What you get when.** Step 1 alone gives one command for a merge with its outline, filled crumbs and
+  black frame, in Strehl's plain look. With 1 and 2 the mix has that look too. Until 5, your chosen look
+  can only be stored as a finished picture of the whole animal, which no better merge improves.
 - **What it costs.** Recipes with shader text need a graphics card. When Strehl changes, a recipe may
-  stop or differ slightly; only keeping the old program prevents that.
+  stop or differ slightly; keeping the old program is the best guard, not a promise.
 - **Python stays** for finding, measuring and asking you. Moving it all into Strehl means some 18,000
   lines of code, five libraries, and a compiler for each new idea. I advise against it.
 
@@ -25,7 +25,7 @@
 
 1. Build step 1 now? (yes) Step 2 waits until you have judged the mix in the finished trial picture.
 2. May a recipe need a graphics card? (yes)
-3. Keep the old program, 38 MB, beside each recipe? (yes)
+3. Keep each old program that a recipe was made with, once, 38 MB each? (yes)
 4. Recipes private, or public in the repository? (private)
 
 ---
@@ -107,7 +107,6 @@ green-scarab-glints.kept/
   recipe.toml        what to do, in order, and why
   text/              shader functions, one file each
   data/<sha256>      masks, layers, maps, the placement, the restoration, the proof
-  program/           the Strehl that made it, if the owner wants that
 ```
 
 **The number stays `format = 0`.** It is today's `--recipe` format with new sections. Today's Strehl
@@ -130,7 +129,6 @@ placement_file = "data/…"                # the map, without its name line; ano
 
 [engine]
 program = "5ab563decc18…"                # another program: see "When Strehl changes"
-kept = "program/strehl.exe"              # if the owner wants it
 
 [[render]]
 name = "skin"
@@ -246,11 +244,11 @@ name and marked *differs*, with the largest difference and its place. The comman
 The accepted picture stays the photograph's picture until its person says otherwise. If the proof holds,
 *other program* stays in the record and nothing else happens.
 
-**Keeping the old program** costs 38 MB a recipe, or once for all recipes of one program. The pit cure
-shows the need: the program that made its master is gone, and today's gives it nearly, not to the bit
-(the reader, from its record). It does not keep the card's driver, so even then bytes are not promised
-for ever. A program kept this way never goes public: the RAW decoder's licence forbids handing it out
-alone.
+**Keeping the old program.** The old program lies outside the recipe folders, once, named by its hash,
+and is not searched. That costs 38 MB for each version. The pit cure shows the need: the program that
+made its master is gone, and today's gives it nearly, not to the bit (the reader, from its record). It
+does not keep the card's driver, so even then bytes are not promised. A program kept this way never goes
+public: the RAW decoder's licence forbids handing it out alone.
 
 ## 4. The last step of an investigation
 
@@ -410,7 +408,7 @@ building. If they leave other things, those go first.
 | --- | --- | --- | --- |
 | 1 | Build step 1 now? | **yes** | It decides what is worked on next. It includes gain 0 |
 | 2 | May a recipe need a graphics card? | **yes** | The look as text needs one; Develop does not today |
-| 3 | Keep the old program beside each recipe? | **yes** | 38 MB each, against a picture that may drift |
+| 3 | Keep each old program that a recipe was made with, once? | **yes** | 38 MB for each version, against a picture that may drift |
 | 4 | Recipes private or public? | **private** | They hold crops, outlines and the placement |
 
 Shader text, frozen pixels and the desktop's turn are my choices, stated in section 5.
@@ -422,3 +420,12 @@ Shader text, frozen pixels and the desktop's turn are my choices, stated in sect
   blur is 10 px; the 90 px level arrives as a map.
 - Whether shader text gives the same bytes on another maker's card is UNVERIFIED.
 - Nothing was timed.
+
+## 11. Notes for the builder
+
+Three smaller points stand in section G of the independent review (`review-kept-recipe.md`). Read them
+before building:
+
+- gain 0: what a higher format number does to switches under the old `[merge]`;
+- gain 1: how a layer names its merge without an older Strehl refusing the photograph's edits (rule 56);
+- the kept program: what is checked before a recipe may start it.
