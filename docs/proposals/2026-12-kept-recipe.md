@@ -6,16 +6,15 @@
 
 **Can the toolbox end in something the engine runs by itself, with no Python and no compiler? Yes.**
 Python stays the workshop. What leaves it is a small folder, a *kept recipe*: settings, masks and other
-data, and where needed a short shader text, which the graphics driver turns into a program in about a
-second.
+data, and where needed a short shader text, which the graphics driver compiles in about a second.
 
 **Much of it exists.** Strehl already merges from a recipe file, and lays kept pixels through a mask
 when it develops. Missing: one file that joins the two, one command, and a few small steps.
 
 **What I tried.** The green scarab's glint mix, on one place of 2,048 px: Python wrote one data file,
-then today's Strehl made the picture alone. In the crop I looked at, nobody could tell them apart. By
-number it **missed my strict line**: 106 of 41,954 mixed px were over it, the worst by a seventh of one
-step of an 8-bit picture. The cause is known, and so is the cure.
+then today's Strehl made the picture alone. In the crop I looked at, I could not tell them apart. By
+number it **missed my strict line**: 106 of 41,954 mixed px were over it, the worst a seventh of an
+8-bit step off. The cause is known, and so is the cure.
 
 **What the engine should gain, in order:** 1. one file, one command; 2. a step that mixes two merges by
 a mask; 3. one merge using another's sharpening; 4. replaced shader functions in the merge (built as a
@@ -34,7 +33,8 @@ button now or later? (later)
 Labels: MEASURED (run here), VERIFIED (read in code or record), DERIVED, ARGUED, UNVERIFIED. The
 prototype: [record](../../experiments/agent-toolbox-6/kept-recipe/README.md). It builds on [toolbox
 4](2026-12-agent-toolbox-4.md), the
-[recipe's first stage](../../experiments/agent-toolbox-3/recipe/README.md) and the [sockets study](../../experiments/agent-toolbox-5/sockets.md) with its
+[recipe's first stage](../../experiments/agent-toolbox-3/recipe/README.md) and the
+[sockets study](../../experiments/agent-toolbox-5/sockets.md) with its
 [review](../../experiments/agent-toolbox-5/review-sockets.md).
 
 ## 1. What there is today

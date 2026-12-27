@@ -3,13 +3,14 @@
 The prototype of [the kept recipe](../../../docs/proposals/2026-12-kept-recipe.md), 2026-12-27. The
 question and the lines: [pass-lines.md](pass-lines.md), committed as `f485a4bea` before anything ran.
 
-**Verdict.** Today's Strehl makes the mix from one data file with no Python and no build. By eye it is the
-same picture. **Line 1 failed** (most 36, allowed 16, of 65,535). Line 2 failed as Strehl is, and held
-once both sides had one colour limit.
+**Verdict.** Today's Strehl makes the mix from one data file with no Python and no build. By eye it is
+the same picture. **Line 1 failed** (most 36, allowed 16, of 65,535). Line 2 failed as Strehl is, and
+held once both sides had one colour limit.
 
 ## What ran
 
-- Program: main `6fb285dc6`, SHA-256 `5ab563decc18…`. `strehl develop`, plain settings, 16-bit sRGB TIFF.
+- Program: main `6fb285dc6`, SHA-256 `5ab563decc18…`. `strehl develop`, plain settings, 16-bit sRGB
+  TIFF.
 - Masters, only read: the pit cure `b0a11048…`, the one-exposure merge `5841a434…`, the trial's mix
   `39bf44c7…`. A cut of 2,048 x 2,048 px, rows from 2816, columns from 6528, in the file as it lies.
 - `make.py` (Python, once) → `engine.sh` (an empty environment, no Python on the path) → `hold.py`.
@@ -37,8 +38,8 @@ Differences from Python's picture, largest of the three colours, in steps of 65,
 | moved 8 px | one for both | 64,332 | 55,831.6 | 34,266 | 47,385 | 6,660 |
 | 1 % brighter | one for both | 239 | 235.0 | 22,967 | 0 | 0 |
 
-One byte changed, file missing, made for another size: exit 1, a plain sentence, no picture, in both runs.
-As 8 bits, the kept picture with one limit differs at 724 px, by one step.
+One byte changed, file missing, made for another size: exit 1, a plain sentence, no picture, in both
+runs. As 8 bits, the kept picture with one limit differs at 724 px, by one step.
 
 **The limit.** Python's mix measures 1.5113523 (`3fc173fe`). The cure with the layer measures 1.50694
 (`3fc0e369`), the same as the cure alone: Develop measures it before the layers are laid.
@@ -51,16 +52,16 @@ As 8 bits, the kept picture with one limit differs at 724 px, by one step.
 | light only | 5 | 36 |
 | mask only | 36 | **1** |
 
-So the file's 16 bits for light are the whole cause. The 106 px are dark (the middle one 0.005 of white in
-its darkest colour) and share a tile with a glint of 7.9 to 11.9 times white.
+So the file's 16 bits for light are the whole cause. The 106 px are dark (the middle one 0.005 of
+white in its darkest colour) and share a tile with a glint of 7.9 to 11.9 times white.
 
-**For the whole mix** (DERIVED from the trial's mask): 143 of 950 tiles are touched, so such a layer would
-hold 75 MB. A 16-bit mask alone would hold a quarter of that.
+**For the whole mix** (DERIVED from the trial's mask): 143 of 950 tiles are touched, so such a layer
+would hold 75 MB. A 16-bit mask alone would hold a quarter of that.
 
 ![The pit cure, Python's mix, the engine's, their difference](look.png)
 
-Native, 300 px each, row 108, column 0 of the cut, where the two differ most. Left to right: the pit cure
-alone; Python's mix; the engine's from data; the difference of the last two, enlarged 257 times.
+Native, 300 px each, row 108, column 0 of the cut, where the two differ most. Left to right: the pit
+cure alone; Python's mix; the engine's from data; the difference of the last two, enlarged 257 times.
 
 ## Written by hand, because no bench call did it
 
