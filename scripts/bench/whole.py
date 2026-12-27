@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 
 # The most that was MEASURED on 2026-12-24 and 26: 131 to 182 planes of four shots of 60 million pixels, on one PC with a card.
 # One run each, so another may take more. The count of planes made no difference that could be seen.
@@ -80,6 +81,31 @@ def identity(stack):
     """The stack as the engine reckons it (recipe-run.rs `identity`): names and sizes of its shots. It names no folder."""
     files = sorted((p for p in pathlib.Path(stack).iterdir() if p.suffix.lower() in SHOTS), key=lambda p: p.name)
     return hashlib.sha256(''.join(f'{p.name}\t{p.stat().st_size}\n' for p in files).encode()).hexdigest()
+
+
+def shots_as_they_are(stack):
+    """Name, size and time of change of every shot. Two four-shot files have the same size, so the size alone tells no retake."""
+    rows = sorted((p.name, p.stat().st_size, p.stat().st_mtime_ns) for p in pathlib.Path(stack).iterdir() if p.suffix.lower() in SHOTS)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+def named(*given):
+    """{a file that a switch, an option or a recipe names: the hash of what it holds}. A result is known by that, not by the path."""
+    out = {}
+    for g in given:
+        if isinstance(g, (dict, list, tuple)):
+            out |= named(*(g.values() if isinstance(g, dict) else g))
+        elif isinstance(g, str):
+            for word in {g, g.partition('=')[2]} - {''}:
+                with contextlib.suppress(OSError, ValueError):
+                    path = pathlib.Path(word)
+                    if path.is_file():
+                        with open(path, 'rb') as f:
+                            out[word] = hashlib.file_digest(f, 'sha256').hexdigest()
+                    elif re.search(r'[\\/]', word) and path.is_dir():
+                        rows = sorted((str(p.relative_to(path)), p.stat().st_size, p.stat().st_mtime_ns) for p in path.rglob('*'))
+                        out[word] = hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+    return out
 
 
 def _flat(settings):

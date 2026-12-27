@@ -55,7 +55,10 @@ What the driver does, so that you need not:
 - **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>-<settings>\`, named by
   hashes; the last is of the driver's own settings. It holds the master, the log, `run.json` (command,
   switches, exit code, host load, peak memory, the master's hash) and what ran. The same call again returns
-  the render it has. A failed render is kept beside it.
+  the render it has. A failed render is kept beside it. Program, map and any file that a switch or the
+  recipe names count by what they hold, not by their path: another build in the same place renders again.
+  A shot counts by name, size and time. Where one was changed since, the call refuses, and so it does
+  where any of these changes while it waits its turn.
 - **It marks a render by hand.** `--set` takes only switches of the register and their values. The marks and
   debts stand in `master.tiff.made.toml`, as they do for a recipe. A switch that has the engine write a file must
   name a new one, outside every capture; `STREHL_WARPMAP` and `STREHL_CACHE_DIR` are refused, for the driver sets them.

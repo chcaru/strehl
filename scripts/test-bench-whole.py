@@ -823,6 +823,79 @@ class Whole(unittest.TestCase):
             render.fold(self.shots, program=program, switches={'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})
         self.assertIn('This stack took up to 0.2 GB', out.getvalue())
 
+    def copier(self):
+        """A program whose master says which build made it, and what stood in the first shot and in the defect map that it was given."""
+        code, program = self.root / 'strehl-copier.py', self.root / ('strehl-copier.cmd' if os.name == 'nt' else 'strehl-copier')
+        code.write_text('import os, pathlib, sys\nmap = os.environ.get("STREHL_DEFECT_MAP")\n'
+                        'pathlib.Path(sys.argv[sys.argv.index("--linear-master") + 1]).write_bytes(b"|".join([sys.argv[1].encode(), '
+                        'min(pathlib.Path(sys.argv[3]).glob("*.ARW")).read_bytes(), pathlib.Path(map).read_bytes() if map else b""]))\n')
+        def build(name):
+            program.write_text(self.program.read_text().replace('engine.py"', code.name + '" ' + name))
+            program.chmod(0o755)
+        build('one')
+        return program, build
+
+    def rendered(self, program, **more):
+        with contextlib.redirect_stdout(io.StringIO()):
+            r = render.fold(self.shots, program=program, **more)
+        self.assertEqual((r['exit'], r['stopped']), (0, ''))
+        return r['again'], (Path(r['folder']) / 'master.tiff').read_bytes().split(b'|')
+
+    def test_a_kept_render_is_known_by_what_the_files_hold(self):
+        program, build = self.copier()
+        self.assertEqual([self.rendered(program)[0] for _ in range(2)], [True, False])
+        build('two')                                                            # other bytes at the same path
+        again, (made_by, *_) = self.rendered(program)
+        self.assertEqual((again, made_by), (True, b'two'))
+        spots = self.root / 'spots.txt'                                         # and so for a file that a switch names, or a recipe
+        recipe = self.root / 'recipe.toml'
+        recipe.write_text(f"[engine]\narguments = []\n[engine.settings]\nSTREHL_DEFECT_MAP = '{spots}'\n")
+        ways = {'switches': {'STREHL_DEFECT_MAP': str(spots)}}, {'recipe': recipe}
+        for way in ways:
+            for text in ('here', 'gone', 'here'):
+                spots.write_text(text)
+                with mock.patch.dict(os.environ), mock.patch.object(render, 'clean', lambda: dict(os.environ, STREHL_DEFECT_MAP=str(spots))):
+                    made = [self.rendered(program, **way) for _ in range(2)]
+                self.assertEqual((made[0][1][2], made[1][0]), (text.encode(), False), way)
+
+    def test_a_shot_that_was_changed_is_not_answered_from_a_kept_render(self):
+        program, _ = self.copier()
+        self.rendered(program)
+        shot = self.shots / 'made-0.ARW'
+        was, then = shot.read_bytes(), shot.stat()
+        shot.write_bytes(was[::-1])                                             # as long as before, under the same name: a plane shot again
+        os.utime(shot, ns=(then.st_atime_ns, then.st_mtime_ns + 10 ** 9))
+        with self.assertRaisesRegex(render.Refused, 'shots .*changed since'):
+            self.rendered(program)
+        shot.write_bytes(was)
+        os.utime(shot, ns=(then.st_atime_ns, then.st_mtime_ns))
+        self.assertFalse(self.rendered(program)[0])
+        for run in (self.root / 'home').rglob('run.json'):                      # one from before this was written down
+            run.write_text(json.dumps({k: v for k, v in json.loads(run.read_text()).items() if k != 'shots'}))
+        self.assertFalse(self.rendered(program)[0])
+        os.utime(shot, ns=(then.st_atime_ns, time.time_ns() + 10 ** 10))
+        with self.assertRaisesRegex(render.Refused, 'shots .*changed since'):
+            self.rendered(program)
+
+    def test_what_is_changed_while_a_job_waits_is_not_kept_under_the_old_name(self):
+        program, build = self.copier()
+        shot, turn = self.shots / 'made-0.ARW', pace.whole
+        def waits(change):
+            @contextlib.contextmanager
+            def whole_(*a, **k):
+                change()
+                with turn(*a, **k) as got:
+                    yield got
+            return mock.patch.object(pace, 'whole', whole_)
+        for change in (lambda: build('two'), lambda: os.utime(shot, (1, 1))):
+            with waits(change), self.assertRaisesRegex(render.Refused, 'changed while this call waited'):
+                self.rendered(program)
+        self.assertEqual(list((self.root / 'home').rglob('run.json')), [])
+        same = self.program.read_text()
+        with waits(lambda: self.program.write_text(same + '\n')), self.assertRaisesRegex(RuntimeError, 'changed while this call waited'):
+            self.wait_for(self.window, 20)
+        self.assertEqual(list(self.store.glob('asked/*')), [])
+
     def test_room_and_free_memory_have_a_name_each(self):
         ask = lambda: whole.foretell(self.shots)[4:6] + (whole.foretell(self.shots).least,)
         self.assertEqual(ask(), (42., 27., 37.))

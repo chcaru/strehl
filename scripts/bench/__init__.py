@@ -216,8 +216,10 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
     switches = RENDER | (switches or {})
     files = [(p.name, p.stat().st_size, p.stat().st_mtime_ns)
              for p in sorted(stack.iterdir()) if p.is_file()]
-    asked = json.dumps([_sha(program.read_bytes()), str(stack), files, place, turn, switches,
-                        _sha(pathlib.Path(map).read_bytes()) if map else None])
+    def held():                                             # by what they hold, not by their paths
+        return [_sha(program.read_bytes()), _sha(pathlib.Path(map).read_bytes()) if map else None, _reads.named(switches)]
+    (build, placed, names), shots_were = held(), _reads.shots_as_they_are(stack)
+    asked = json.dumps([build, str(stack), files, place, turn, switches, placed] + ([names] if names else []))
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
     def kept_one():
         known = None if again else _noted(note)
@@ -230,7 +232,11 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
     if w := kept_one():
         return w
     shots, what = sum(f[1] for f in files), f'a window at {x}, {y}'
-    fill = lambda disk, watch=None: _fill(stack, program, store, place, turn, map, switches, disk, note, watch)
+    def fill(disk, watch=None):
+        if (held(), _reads.shots_as_they_are(stack)) != ([build, placed, names], shots_were):       # else a new build's window lies under the old one's name
+            raise RuntimeError('the program, the map, a shot or a file that a switch names was changed while this call waited. '
+                               'Nothing was filled. Call again')
+        return _fill(stack, program, store, place, turn, map, switches, disk, note, watch)
     if shots <= HEAVY:
         need = _reads.asked() or 2.
         _pace.look_first(need)

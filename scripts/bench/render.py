@@ -447,7 +447,9 @@ def _made_by_hand(picture, key, found):
 def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture=False):
     """Render a whole stack by a recipe, or by hand with `switches` over the desktop's own. Returns run.json's content.
 
-    What was rendered before with the same stack, recipe or switches, program and placement is returned at once."""
+    What was rendered before with the same stack, recipe or switches, program and placement is returned at once. Program, placement
+    and any file that a switch or the recipe names are known by what they hold, not by their path. The shots are known by name,
+    size and time: where one was changed since, it refuses. So it does where any of these changes while the call waits."""
     program = pathlib.Path(program or os.environ.get('BENCH_PROGRAM') or '')
     if not program.is_file():
         raise Refused('name the program: --program EXE, or BENCH_PROGRAM.')
@@ -473,9 +475,14 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         asked, settled = ARGUMENTS, [machine, DESKTOP | (switches or {}), ARGUMENTS]
         asked_by = json.dumps(settled, sort_keys=True).encode()
     how = hashlib.sha256(asked_by).hexdigest()
-    key = {'settled': settled, 'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
-           'map': sha(mapped) if mapped else None}
-    settings = hashlib.sha256(json.dumps(settled, sort_keys=True).encode()).hexdigest()
+
+    def now():
+        names = reads.named(settings_of)
+        return ({'settled': settled, 'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
+                 'map': sha(mapped) if mapped else None} | ({'named': names} if names else {}), reads.shots_as_they_are(folder))
+
+    key, shots = now()
+    settings = hashlib.sha256(json.dumps([settled, key['named']] if 'named' in key else settled, sort_keys=True).encode()).hexdigest()
     name = '%s%s-%s-%s-%s' % ('' if recipe else 'hand-', how[:12], key['program'][:12], (key['map'] or 'solved')[:8],
                               settings[:4])
     place = out / label / name
@@ -486,6 +493,10 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         old = json.loads((place / 'run.json').read_text('utf-8'))
         if old['key'] != key or sha(place / 'master.tiff') != old['master']:
             raise Refused('%s holds something else, or a damaged master. Look at it; nothing is overwritten.' % place)
+        written = (place / 'run.json').stat().st_mtime_ns
+        if old['shots'] != shots if 'shots' in old else any(p.stat().st_mtime_ns > written for p in raws(folder)):
+            raise Refused('the shots of %s were changed since %s was made of them, though names and sizes are the same. Move that '
+                          'folder away to have them rendered again; nothing is overwritten.' % (label, place))
         return old | {'folder': str(place), 'again': False}
 
     if old := made():
@@ -516,13 +527,16 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         with whole('%s %s' % (label, name), folder, settings_of, note, program) as cost:
             if old := made():                   # another call made it while this one waited
                 return old
+            if now() != (key, shots):
+                raise Refused('the program, the map, a shot or a file that a setting names was changed while this call waited. '
+                              'Nothing was rendered. Call again.')
             before = listing(folder)
             seen = watched(command, env, part / 'render.log', None, label, folder, cost.kind)
             seen['capture_unchanged'] = before == listing(folder)
             if not seen['capture_unchanged']:   # it is still arriving, or something wrote there: nobody can say what this is
                 seen['stopped'] = seen['stopped'] or 'not kept: the capture changed while it was read'
         good = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
-        seen |= {'key': key, 'label': label, 'master': sha(part / 'master.tiff') if good else None}
+        seen |= {'key': key, 'shots': shots, 'label': label, 'master': sha(part / 'master.tiff') if good else None}
         if good and not mapped:
             solved = sorted((work / 'cache').rglob('*.warpmap.txt'), key=lambda p: ('infocus' not in p.name, p.name))
             if solved:                          # the cache may hold two: the in-focus one was used
