@@ -1,0 +1,19 @@
+  test_a_blur_is_made_strong_enough_to_be_seen                 commit 0.26 -> 0.35, peak 0.27 -> 0.53
+  test_a_key_that_was_opened_first_is_told_for_good            commit 0.32 -> 0.38, peak 0.53 -> 0.66
+bench: optical restore was not applied: on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+bench: another build filled this window: fold, finish and why want filled_by='b', for a look only
+  test_the_sheet_for_the_person                                commit 0.36 -> 0.42, peak 2.59 -> 2.59
+ran 47 failures 0 errors 0 [] commit at end (0.370528256, 2.589904896)
+[peak working set 2.34 GB, peak commit 2.59 GB, 196 s]
+  test_a_page_of_the_first_form_is_still_read                  commit 1.35 -> 1.35, peak 1.36 -> 2.22
+
+  spoiled: 2950 called damaged, 0 read as words without a painting
+  thin strokes: off by 0.0043 of what was painted, 0.00173 of the picture; 2263 signs, 65 lines
+  a dot on one eye: off by 0.0091 of what was painted, 0.00008 of the picture; 67 signs, 4 lines
+  a whole wing: off by 0.0011 of what was painted, 0.15399 of the picture; 1027 signs, 30 lines
+  off the edge: off by 0.0038 of what was painted, 0.00451 of the picture; 205 signs, 8 lines
+  rubbed out in part: off by 0.0057 of what was painted, 0.01507 of the picture; 182 signs, 7 lines  test_on_shots_that_the_engine_reads                          commit 1.38 -> 1.40, peak 2.22 -> 3.39
+
+  painted by touches, packed by the page, read by the bench: off by 0.0046  test_one_laid_over_the_other                                 commit 1.40 -> 1.53, peak 3.39 -> 3.39
+ran 43 failures 0 errors 0 [] commit at end (1.525694464, 3.39331072)
+[peak working set 3.05 GB, peak commit 3.39 GB, 105 s]

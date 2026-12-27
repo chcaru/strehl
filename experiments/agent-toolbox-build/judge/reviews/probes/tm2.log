@@ -1,0 +1,6 @@
+  test_a_blur_is_made_strong_enough_to_be_seen                 commit 0.26 -> 0.35, peak 0.27 -> 0.56
+  test_the_sheet_says_chance_and_grain                         commit 0.32 -> 0.38, peak 0.56 -> 0.66
+bench: optical restore was not applied: on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+bench: another build filled this window: fold, finish and why want filled_by='b', for a look only
+ran 60 failures 0 errors 0 [] commit at end (0.377970688, 2.622410752)
+[peak working set 2.32 GB, peak commit 2.62 GB, 254 s]

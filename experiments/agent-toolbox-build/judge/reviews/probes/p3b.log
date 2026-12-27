@@ -1,0 +1,60 @@
+beetle shape (2592, 2592) at (3072, 2560) planes 131 whole (2592, 2592, 3)
+unset -> cure3                               cells 3680 nearer 1389 farther 11 | no glints 1329/11 | check 0.71 | flat 1 grain -1.00
+cure3 -> unset (sides turned)                cells 3680 nearer 11 farther 1389 | no glints 11/1225 | check 0.76 | flat 1 grain -1.00
+same bytes                                   cells 3680 nearer 0 farther 0 | no glints 0/0 | check 0.76 | flat 1 grain -1.00
+grain .3 on both, own                        cells 3680 nearer 0 farther 0 | no glints 0/0 | check 0.75 | flat 1 grain -1.00
+own grain 0.1 of one shot on NEW only        cells 3680 nearer 0 farther 0 | no glints 0/0 | check 0.76 | flat 1 grain -1.00
+own grain 0.2 of one shot on NEW only        cells 3680 nearer 0 farther 0 | no glints 0/0 | check 0.76 | flat 1 grain -1.00
+own grain 0.3 of one shot on NEW only        cells 3680 nearer 0 farther 0 | no glints 0/0 | check 0.76 | flat 1 grain -1.00
+own grain 0.5 of one shot on NEW only        cells 3680 nearer 0 farther 0 | no glints 0/0 | check 0.76 | flat 1 grain -1.00
+NEW blurred 0.5 px                           cells 3680 nearer 610 farther 70 | no glints 556/3 | check 0.76 | flat 1 grain -1.00
+NEW blurred 0.7 px                           cells 3680 nearer 935 farther 276 | no glints 850/51 | check 0.76 | flat 1 grain -1.00
+NEW blurred 1.0 px                           cells 3680 nearer 616 farther 785 | no glints 558/392 | check 0.76 | flat 1 grain -1.00
+NEW blurred 1.5 px                           cells 3680 nearer 146 farther 2407 | no glints 112/1921 | check 0.76 | flat 1 grain -1.00
+NEW sharpened .6 at 1.5 px                   cells 3680 nearer 0 farther 3241 | no glints 0/2815 | check 0.76 | flat 1 grain -1.00
+NEW sharpened 1.2 at 1.0 px                  cells 3680 nearer 0 farther 3307 | no glints 0/2803 | check 0.76 | flat 1 grain -1.00
+NEW 1.01 times as light                      cells 3680 nearer 197 farther 5 | no glints 109/4 | check 0.76 | flat 1 grain -1.00
+NEW 1.03 times as light                      cells 3680 nearer 543 farther 81 | no glints 336/59 | check 0.76 | flat 1 grain -1.00
+NEW 1.1 times as light                       cells 3680 nearer 530 farther 1729 | no glints 450/1160 | check 0.76 | flat 1 grain -1.00
+NEW one px aside                             cells 3680 nearer 17 farther 3435 | no glints 8/2254 | check 0.76 | flat 1 grain -1.00
+60 false lights of 0.029                     cells 3680 nearer 4 farther 54 | no glints 4/54 | check 0.76 | flat 1 grain -1.00
+   of the 60 cells counted 58 farther 54
+60 cells copied from the next                cells 3680 nearer 0 farther 158 | no glints 0/106 | check 0.76 | flat 1 grain -1.00
+   of the 60 cells counted 58 farther 58
+NEW leans 0.2 on the two shots               cells 3680 nearer 1620 farther 5 | no glints 1441/4 | check 0.76 | flat 1 grain -1.00
+NEW leans 0.4 on the two shots               cells 3680 nearer 3008 farther 11 | no glints 2814/9 | check 0.76 | flat 1 grain -1.00
+NEW leans 0.7 on the two shots               cells 3680 nearer 3506 farther 30 | no glints 3305/22 | check 0.76 | flat 1 grain -1.00
+NEW blurred 1.0, then 0.4 of the shots       cells 3680 nearer 2480 farther 173 | no glints 2333/60 | check 0.76 | flat 1 grain -1.00
+drawn cells 3717 dropped by SAME 37 dropped: nearer 6 farther 0
+animal cells 3896 not drawn 179 first there: nearer 40 farther 1
+[peak working set 1.61 GB, peak commit 1.65 GB, 92 s]
+dragonfly shape (4344, 2478) at (1536, 1576) planes 151 whole (4344, 2478, 3)
+unset -> cure3                               cells 6443 nearer 2897 farther 75 | no glints 2797/68 | check 0.73 | flat 3 grain -1.00
+cure3 -> unset (sides turned)                cells 6443 nearer 75 farther 2897 | no glints 70/2691 | check 0.80 | flat 3 grain -1.00
+same bytes                                   cells 6443 nearer 0 farther 0 | no glints 0/0 | check 0.80 | flat 3 grain -1.00
+grain .3 on both, own                        cells 6443 nearer 0 farther 0 | no glints 0/0 | check 0.79 | flat 3 grain -1.00
+own grain 0.1 of one shot on NEW only        cells 6443 nearer 0 farther 0 | no glints 0/0 | check 0.80 | flat 3 grain -1.00
+own grain 0.2 of one shot on NEW only        cells 6443 nearer 0 farther 0 | no glints 0/0 | check 0.80 | flat 3 grain -1.00
+own grain 0.3 of one shot on NEW only        cells 6443 nearer 0 farther 0 | no glints 0/0 | check 0.80 | flat 3 grain -1.00
+own grain 0.5 of one shot on NEW only        cells 6443 nearer 0 farther 0 | no glints 0/0 | check 0.80 | flat 3 grain -1.00
+NEW blurred 0.5 px                           cells 6443 nearer 190 farther 37 | no glints 130/8 | check 0.80 | flat 3 grain -1.00
+NEW blurred 0.7 px                           cells 6443 nearer 361 farther 168 | no glints 280/87 | check 0.80 | flat 3 grain -1.00
+NEW blurred 1.0 px                           cells 6443 nearer 344 farther 1307 | no glints 271/1117 | check 0.80 | flat 3 grain -1.00
+NEW blurred 1.5 px                           cells 6443 nearer 287 farther 4684 | no glints 234/4364 | check 0.80 | flat 3 grain -1.00
+NEW sharpened .6 at 1.5 px                   cells 6443 nearer 6 farther 5756 | no glints 2/5515 | check 0.80 | flat 3 grain -1.00
+NEW sharpened 1.2 at 1.0 px                  cells 6443 nearer 4 farther 5885 | no glints 1/5585 | check 0.80 | flat 3 grain -1.00
+NEW 1.01 times as light                      cells 6443 nearer 162 farther 29 | no glints 82/12 | check 0.80 | flat 3 grain -1.00
+NEW 1.03 times as light                      cells 6443 nearer 1378 farther 505 | no glints 1157/440 | check 0.80 | flat 3 grain -1.00
+NEW 1.1 times as light                       cells 6443 nearer 1028 farther 4436 | no glints 907/4011 | check 0.80 | flat 3 grain -1.00
+NEW one px aside                             cells 6443 nearer 108 farther 5839 | no glints 68/4791 | check 0.80 | flat 3 grain -1.00
+60 false lights of 0.026                     cells 6443 nearer 0 farther 55 | no glints 0/55 | check 0.80 | flat 3 grain -1.00
+   of the 60 cells counted 56 farther 55
+60 cells copied from the next                cells 6443 nearer 1 farther 163 | no glints 1/140 | check 0.80 | flat 3 grain -1.00
+   of the 60 cells counted 56 farther 54
+NEW leans 0.2 on the two shots               cells 6443 nearer 3223 farther 1 | no glints 3078/1 | check 0.80 | flat 3 grain -1.00
+NEW leans 0.4 on the two shots               cells 6443 nearer 5387 farther 2 | no glints 5237/2 | check 0.80 | flat 3 grain -1.00
+NEW leans 0.7 on the two shots               cells 6443 nearer 6155 farther 43 | no glints 6004/36 | check 0.80 | flat 3 grain -1.00
+NEW blurred 1.0, then 0.4 of the shots       cells 6443 nearer 4394 farther 28 | no glints 4248/21 | check 0.80 | flat 3 grain -1.00
+drawn cells 6446 dropped by SAME 3 dropped: nearer 1 farther 0
+animal cells 6499 not drawn 53 first there: nearer 13 farther 0
+[peak working set 2.52 GB, peak commit 2.46 GB, 175 s]

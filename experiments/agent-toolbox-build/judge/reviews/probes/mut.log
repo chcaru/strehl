@@ -1,0 +1,17 @@
+1 a B counts as nearer for the old one                     CAUGHT by FAIL: test_a_reader_of_the_pixels_finds_the_better_one (__main__.TheRead.test_a_reader_of_ 95 s
+2 answers given again are not LATE                         CAUGHT by FAIL: test_answers_that_were_taken_away_and_given_again_are_late (__main__.TheKey.test_ans 63 s
+3 changed answers are counted                              CAUGHT by FAIL: test_answers_are_filed_once_and_whole (__main__.TheKey.test_answers_are_filed_once_a 58 s
+4 SAME off                                                 PASSES ALL: OK (skipped=2) 170 s
+5 two slips forgiven                                       CAUGHT by FAIL: test_a_slip_in_each_kind_of_spoilt_side_is_two (__main__.TheChecks.test_a_slip_in_ea 11 s
+6 a repeat without its sides changed                       CAUGHT by FAIL: test_a_place_comes_again_with_its_sides_changed (__main__.TheChecks.test_a_place_com 8 s
+7 each master under its own white                          CAUGHT by FAIL: test_another_white_is_no_matter_of_a_place (__main__.TwoMasters.test_another_white_i 136 s
+8 the glint cells are not left out                         PASSES ALL: OK (skipped=2) 164 s
+9 mine: the names stand on the page                        CAUGHT by FAIL: test_nothing_in_the_deck_tells_before_the_answers (__main__.TheKey.test_nothing_in_t 63 s
+10 mine: lots also off the animal                          CAUGHT by FAIL: test_places_by_lot_stand_on_the_animal (__main__.ThePlaces.test_places_by_lot_stand_ 70 s
+11 mine: chance over all kinds                             PASSES ALL: OK (skipped=2) 162 s
+12 mine: PICKED is not said on the sheet                   CAUGHT by FAIL: test_the_sheet_for_the_person (__main__.WhatItTakes.test_the_sheet_for_the_person) 142 s
+13 mine: the ring shot is told sharp NOT PLANTED 0
+14 mine: by numbers turned                                 CAUGHT by FAIL: test_a_reader_of_the_pixels_finds_the_better_one (__main__.TheRead.test_a_reader_of_ 109 s
+15 mine: the shots are not shown under the first ones light PASSES ALL: OK (skipped=2) 163 s
+16 mine: blurred check always on the new one               PASSES ALL: OK (skipped=2) 167 s
+[peak working set 0.02 GB, peak commit 0.01 GB, 1582 s]

@@ -1,0 +1,4 @@
+4 SAME off                                                 CAUGHT by ERROR: setUpClass (__main__.TwoMasters) 135 s
+8 the glint cells are not left out                         PASSES ALL: OK 208 s
+13 mine: a second shot is never shown                      CAUGHT by FAIL: test_a_deep_place_has_two_shots_each_in_its_column (__main__.TheRead.test_a_deep_pla 100 s
+[peak working set 0.02 GB, peak commit 0.01 GB, 444 s]

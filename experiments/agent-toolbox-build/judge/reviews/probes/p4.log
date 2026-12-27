@@ -1,0 +1,57 @@
+scarab shape (2004, 1800) at (3584, 3916) planes 182 whole (2004, 1800, 3)
+scarab-unset: blurred 0.5                    cells 1592 nearer 59 farther 546 | no glints 14/106 | check 0.88 | flat 0 grain -1.00
+scarab-unset: blurred 0.7                    cells 1592 nearer 83 farther 792 | no glints 30/218 | check 0.88 | flat 0 grain -1.00
+scarab-unset: blurred 1.0                    cells 1592 nearer 77 farther 1084 | no glints 35/431 | check 0.88 | flat 0 grain -1.00
+scarab-cure3: blurred 0.5                    cells 1592 nearer 55 farther 639 | no glints 15/147 | check 0.90 | flat 0 grain -1.00
+scarab-cure3: blurred 0.7                    cells 1592 nearer 71 farther 890 | no glints 23/291 | check 0.90 | flat 0 grain -1.00
+scarab-cure3: blurred 1.0                    cells 1592 nearer 73 farther 1203 | no glints 33/563 | check 0.90 | flat 0 grain -1.00
+the window own merge, not finished: blurred 0.5 cells 1592 nearer 317 farther 43 | no glints 187/28 | check 0.83 | flat 0 grain -1.00
+the window own merge, not finished: blurred 0.7 cells 1592 nearer 356 farther 314 | no glints 212/216 | check 0.83 | flat 0 grain -1.00
+the window own merge, not finished: blurred 1.0 cells 1592 nearer 357 farther 688 | no glints 217/484 | check 0.83 | flat 0 grain -1.00
+scarab-unset                             fine drawing over that of the mean of its two shots, median 0.95
+scarab-cure3                             fine drawing over that of the mean of its two shots, median 0.97
+own merge                                fine drawing over that of the mean of its two shots, median 0.73
+NEW blurred .7                           fine drawing over that of the mean of its two shots, median 0.92
+  quarter 1 of drawing: nearer 4 farther 8 of 398
+  quarter 2 of drawing: nearer 25 farther 174 of 398
+  quarter 3 of drawing: nearer 31 farther 329 of 398
+  quarter 4 of drawing: nearer 11 farther 379 of 398
+[peak working set 0.69 GB, peak commit 0.80 GB, 22 s]
+beetle shape (2592, 2592) at (3072, 2560) planes 131 whole (2592, 2592, 3)
+beetle-unset: blurred 0.5                    cells 3680 nearer 569 farther 51 | no glints 513/2 | check 0.71 | flat 1 grain -1.00
+beetle-unset: blurred 0.7                    cells 3680 nearer 902 farther 249 | no glints 816/40 | check 0.71 | flat 1 grain -1.00
+beetle-unset: blurred 1.0                    cells 3680 nearer 643 farther 696 | no glints 581/310 | check 0.71 | flat 1 grain -1.00
+beetle-cure: blurred 0.5                     cells 3680 nearer 610 farther 70 | no glints 556/3 | check 0.76 | flat 1 grain -1.00
+beetle-cure: blurred 0.7                     cells 3680 nearer 935 farther 276 | no glints 850/51 | check 0.76 | flat 1 grain -1.00
+beetle-cure: blurred 1.0                     cells 3680 nearer 616 farther 785 | no glints 558/392 | check 0.76 | flat 1 grain -1.00
+the window own merge, not finished: blurred 0.5 cells 3680 nearer 401 farther 7 | no glints 219/5 | check 0.73 | flat 1 grain -1.00
+the window own merge, not finished: blurred 0.7 cells 3680 nearer 487 farther 204 | no glints 283/155 | check 0.73 | flat 1 grain -1.00
+the window own merge, not finished: blurred 1.0 cells 3680 nearer 423 farther 1024 | no glints 249/794 | check 0.73 | flat 1 grain -1.00
+beetle-unset                             fine drawing over that of the mean of its two shots, median 1.07
+beetle-cure                              fine drawing over that of the mean of its two shots, median 1.08
+own merge                                fine drawing over that of the mean of its two shots, median 0.96
+NEW blurred .7                           fine drawing over that of the mean of its two shots, median 1.01
+  quarter 1 of drawing: nearer 0 farther 0 of 920
+  quarter 2 of drawing: nearer 91 farther 1 of 920
+  quarter 3 of drawing: nearer 428 farther 14 of 920
+  quarter 4 of drawing: nearer 416 farther 261 of 920
+[peak working set 1.20 GB, peak commit 1.24 GB, 28 s]
+dragonfly shape (4344, 2478) at (1536, 1576) planes 151 whole (4344, 2478, 3)
+dragonfly-unset: blurred 0.5                 cells 6443 nearer 268 farther 13 | no glints 196/1 | check 0.73 | flat 3 grain -1.00
+dragonfly-unset: blurred 0.7                 cells 6443 nearer 590 farther 100 | no glints 483/53 | check 0.73 | flat 3 grain -1.00
+dragonfly-unset: blurred 1.0                 cells 6443 nearer 578 farther 873 | no glints 468/724 | check 0.73 | flat 3 grain -1.00
+dragonfly-cure: blurred 0.5                  cells 6443 nearer 190 farther 37 | no glints 130/8 | check 0.80 | flat 3 grain -1.00
+dragonfly-cure: blurred 0.7                  cells 6443 nearer 361 farther 168 | no glints 280/87 | check 0.80 | flat 3 grain -1.00
+dragonfly-cure: blurred 1.0                  cells 6443 nearer 344 farther 1307 | no glints 271/1117 | check 0.80 | flat 3 grain -1.00
+the window own merge, not finished: blurred 0.5 cells 6443 nearer 156 farther 15 | no glints 87/10 | check 0.79 | flat 3 grain -1.00
+the window own merge, not finished: blurred 0.7 cells 6443 nearer 250 farther 548 | no glints 167/500 | check 0.79 | flat 3 grain -1.00
+the window own merge, not finished: blurred 1.0 cells 6443 nearer 328 farther 2520 | no glints 238/2332 | check 0.79 | flat 3 grain -1.00
+dragonfly-unset                          fine drawing over that of the mean of its two shots, median 1.05
+dragonfly-cure                           fine drawing over that of the mean of its two shots, median 1.05
+own merge                                fine drawing over that of the mean of its two shots, median 0.97
+NEW blurred .7                           fine drawing over that of the mean of its two shots, median 0.98
+  quarter 1 of drawing: nearer 1 farther 0 of 1611
+  quarter 2 of drawing: nearer 1 farther 0 of 1611
+  quarter 3 of drawing: nearer 31 farther 3 of 1611
+  quarter 4 of drawing: nearer 328 farther 165 of 1611
+[peak working set 1.87 GB, peak commit 1.81 GB, 52 s]
