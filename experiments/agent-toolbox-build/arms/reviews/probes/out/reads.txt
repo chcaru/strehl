@@ -1,0 +1,28 @@
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+sheet, sharp                                                 2.01 readings of all planes
+sheet, sharp in the dark                                     1.01 readings of all planes
+drawing by sizes, first                                      1.00 readings of all planes
+drawing by sizes, again                                      0.00 readings of all planes
+price after drawing by sizes                                 3.68 readings of all planes
+price again                                                  0.00 readings of all planes
+drawing, the map, first                                      1.00 readings of all planes
+price after the map                                          2.68 readings of all planes
+price, nothing asked before                                  3.68 readings of all planes
+                                          held against             whole
+black ground, the most of a colour, DN    today                    +0.00
+grain in plain dark cells, of a shot's    noise, shot       0.53 to 0.53
+their light, highest hundredth, DN        today                    +0.00
+drawing: lost, back, newly lost, cells    shots                 73, 0, 0
+light over every near shot: new, gone     shots                     0, 0
+dark under every near shot: new, gone     shots                     0, 0
+glints; tops a tenth lower, higher        today                150; 0, 0
+  their tops, of the near shots' highest  shots             0.46 to 0.46
+  their colour off by a tenth             shots                        0
+  a wider rim: bright, dark               shots                     0, 0
+net of 1 px, squares; found of a planted  shots            188 to 3; 47%
+finest detail beside white, alike         shots           0.919 to 0.922
+  its cells worse, better                 shots                    2, 12
+Look at, the worst first:
+  whole, finest detail less alike: 4260, 4768 (-10.6 %); 4452, 4792 (-7.7 %); 4788, 4456 (-2.1 %)
+print(p['a name']) says more of one arm, and p['a name'].worst has all its places.

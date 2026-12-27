@@ -1,0 +1,3 @@
+as it is | exit 0 ['Ran 1 test in 28.919s', 'OK'] 
+without not in the key | exit 1 ['FAIL: test_arms_drawing_and_price_of_the_made_beetle (__main__.ByTheEngine.test_arms_drawing_and_price_of_the_made_beetle)', 'Ran 1 test in 5.512s', 'FAILED (failures=1)'] ch-arms.py", line 701, in test_arms_drawing_and_price_of_the_made_beetle     self.assertTrue(np.array_equal(a[name].light, its.light), name) AssertionError: False is not true : no clamp  ---------------------------------------------------------------------- Ran 1 test in 5.512s  FAILED (failures=1) 
+finished not in the key | exit 0 ['Ran 1 test in 13.023s', 'OK'] 

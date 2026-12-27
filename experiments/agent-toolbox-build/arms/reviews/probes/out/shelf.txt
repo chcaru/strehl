@@ -1,0 +1,18 @@
+as it is:
+the shelf is sound
+   exit 0
+one word of the engine's list changed:
+shelf/switches.toml, the copy for a checkout without the engine, is not the engine's list any more: python scripts/shelf.py --switches crates/strehl-cli/src/switches.toml
+   exit 1
+after --switches:
+the shelf is sound
+   exit 0
+a switch added to the engine:
+shelf/switches.toml, the copy for a checkout without the engine, is not the engine's list any more: python scripts/shelf.py --switches crates/strehl-cli/src/switches.toml
+   exit 1
+no crates:
+the shelf is sound
+   exit 0
+no crates, copy stale against nothing (the copy itself edited):
+shelf/index.txt is not what the cards give: python scripts/shelf.py --write
+   exit 1

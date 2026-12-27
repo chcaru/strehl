@@ -1,0 +1,45 @@
+## faint coarse drawing, much noise, seed 1 | skin | cells 23 | told {'middle': (1.0, 1.0), "judge's": (1.0, 1.0)} 
+     withheld finest : the shots' own grain counts for drawing: their mean reads 4.56
+     withheld fine : the shots' own grain counts for drawing: their mean reads 1.11
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.80 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## faint coarse drawing, much noise, seed 2 | skin | cells 29 | told {'fine': (1.0, 0.99), 'middle': (1.0, 1.0), "judge's": (0.99, 1.0)} 
+     withheld finest : grain that was added reads as 1.04; the shots' own grain counts for drawing: their mean reads 5.17
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.80 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## faint coarse drawing, much noise, seed 3 | skin | cells 35 | told {} 
+     withheld finest : flat grain reads 0.61 and not 0; grain that was added reads as 1.61; the shots' own grain counts for drawing: their mean reads 4.53
+     withheld fine : flat grain reads 0.31 and not 0; grain that was added reads as 1.31; the shots' own grain counts for drawing: their mean reads 1.10
+     withheld middle : flat grain reads 0.19 and not 0; grain that was added reads as 1.19
+     withheld judge's : flat grain reads 0.25 and not 0; grain that was added reads as 1.25
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.80 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## coarse waves, the finest size empty | skin | cells 36 | told {'fine': (1.0, 1.0), 'middle': (1.0, 1.0), "judge's": (1.0, 1.0)} 
+     withheld finest : the shots' own grain counts for drawing: their mean reads 4.32
+## waves of 40 px, no noise | skin | cells 0 | told {} 
+     withheld finest : only 0 cells hold drawing that counts
+     withheld fine : only 0 cells hold drawing that counts
+     withheld middle : only 0 cells hold drawing that counts
+     withheld judge's : only 0 cells hold drawing that counts
+## noise four times what the window says | skin | cells 0 | told {} 
+     withheld finest : only 0 cells hold drawing that counts
+     withheld fine : only 0 cells hold drawing that counts
+     withheld middle : only 0 cells hold drawing that counts
+     withheld judge's : only 0 cells hold drawing that counts
+## one shot as the picture, noisy | one shot | cells 36 | told {'fine': (1.03, 1.03), 'middle': (1.0, 1.0), "judge's": (1.01, 1.01)} 
+## one shot as the picture, noisy | skin | cells 36 | told {'fine': (1.0, 1.0), 'middle': (1.0, 1.0), "judge's": (1.0, 1.0)} 
+     withheld finest : the shots' own grain counts for drawing: their mean reads 2.52
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.85 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## drawing of 20 px and more alone | skin | cells 15 | told {} 
+     withheld finest : only 15 cells hold drawing that counts
+     withheld fine : only 15 cells hold drawing that counts
+     withheld middle : only 15 cells hold drawing that counts
+     withheld judge's : only 15 cells hold drawing that counts
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.56 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## 16 cells of drawing | skin | cells 16 | told {} 
+     withheld finest : only 16 cells hold drawing that counts
+     withheld fine : only 16 cells hold drawing that counts
+     withheld middle : only 16 cells hold drawing that counts
+     withheld judge's : only 16 cells hold drawing that counts
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.69 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## 20 cells of drawing | skin | cells 20 | told {'finest': (1.0, 1.0), 'fine': (1.0, 1.0), 'middle': (1.0, 1.0), "judge's": (1.0, 1.0)} 
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.69 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## hairs of one px | skin | cells 36 | told {'finest': (1.0, 1.0), 'fine': (1.0, 1.0), 'middle': (1.0, 1.0), "judge's": (1.0, 1.0)} 
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.65 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack

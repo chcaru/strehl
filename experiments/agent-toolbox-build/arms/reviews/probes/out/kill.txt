@@ -1,0 +1,38 @@
+0 NOT SEEN price: a net counts over 1 %, not 1.25 (the fault mended) | 
+1 SEEN     price: a net counts over 3 % | test_a_net_that_no_plane_holds_is_found_and_grain_and_a_flat_field_are_none
+2 NOT SEEN price: net counted near a cut too | 
+3 SEEN     price: planted at 40 % of the light, not 4 | test_the_net_is_not_told_where_a_planted_one_is_not_found
+4 NOT SEEN net: dim light has no floor | 
+5 SEEN     net: edge of the place not blanked | test_a_steep_slope_of_light_is_no_net
+6 NOT SEEN price: grain takes lit cells too | 
+7 SEEN     price: grain takes drawn cells too | test_grain_is_told_against_one_shot_and_where_it_grew
+8 SEEN     price: glint tint of today against today | test_a_glint_that_lost_its_colour_and_one_that_got_it_back
+9 NOT SEEN price: finest detail of unsure cells too | 
+10 NOT SEEN price: finest detail under the noise too | 
+11 NOT SEEN price: finest worse near a cut told | 
+12 SEEN     price: finish_only always False | test_two_places_that_differ_in_the_finish_alone_are_not_priced_as_free
+13 NOT SEEN drawing: cells of two unlike shots count | 
+14 NOT SEEN drawing: cells under the noise count | 
+15 NOT SEEN drawing: near a cut edge counts | 
+16 NOT SEEN drawing: few cells of a group are told | 
+17 NOT SEEN drawing: with_rims not withheld | 
+18 NOT SEEN drawing: apart not withheld | 
+19 SEEN     drawing: light not made steady | test_a_size_without_drawing_is_withheld_and_the_others_are_told test_cells_with_light_over_white_are_told_apart test_glints_left_out
+20 SEEN     drawing: held against the first shot alone | test_cells_with_light_over_white_are_told_apart test_glints_left_out test_the_skin_reads_one_and_soft_strong_and_flat_read_what_they_are
+21 SEEN     drawing: glints dilated by nothing | test_glints_left_out
+22 NOT SEEN drawing: a tenth of cells whose shots differ is not warned of | 
+23 NOT SEEN drawing: the master of another exposure | 
+24 NOT SEEN arms: window not in the key | 
+25 NOT SEEN arms: on= not in the key | 
+26 NOT SEEN arms: without not in the key | 
+27 SEEN     arms: recipe not in the key | test_an_arm_that_did_nothing_is_named test_each_is_made_once_and_used_again test_each_takes_its_turn_under_the_lock_and_a_kept_one_takes_none
+28 NOT SEEN arms: finished not in the key | 
+29 NOT SEEN arms: measured file not in the key | 
+30 NOT SEEN arms: another build is silent when kept | 
+31 SEEN     arms: closed switches | test_all_that_is_wrong_stands_in_one_refusal_and_nothing_is_merged
+32 SEEN     arms: a list for a set of sets | test_words_that_do_not_fit
+33 NOT SEEN arms: a half-kept arm | 
+34 NOT SEEN sheet: the light over LIT | 
+35 NOT SEEN sheet: a word without w | 
+36 NOT SEEN help: 59 merge switches | 
+37 NOT SEEN help: owed not told | 

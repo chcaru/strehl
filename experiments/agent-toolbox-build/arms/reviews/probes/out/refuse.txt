@@ -1,0 +1,43 @@
+window 182 planes at (4200, 4300), 800 x 800 pixels. Not compared with the whole render.
+What the engine refused when this window was filled is not known. store store recipe {} camera? {'black': 512.0, 'form': 3, 'white': 15360.0}
+## no filled_by (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'today': another build of the program filled this window: <build>. Fill it again with this one, or fold it for a look with filled_by='6aaa06c6b26f'
+## unknown (0.2 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 2 sets cannot be:
+  'x': STREHL_PYRAMID_PITSS: this program does not know it. It knows STREHL_PYRAMID_PITS
+## unknown, nothing near (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_BLAH: this program does not know it
+## wrong value (0.0 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_SITE_LIFT_DETAIL=wohle: it takes sizes or whole
+## empty value (0.0 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_SITE_LIFT_DETAIL=: it takes sizes or whole
+## capital value (0.0 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_SITE_LIFT_DETAIL=Whole: it takes sizes or whole
+## wrong value of pits (0.0 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_PYRAMID_PITS=three: it takes off or two-reads
+## refused pair (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_PYRAMID_PITS=two-reads is not possible here: the site lift is off, or it keeps its differences whole (STREHL_SITE_LIFT, STREHL_SITE_LIFT_DETAIL)
+## lift off and whole (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_SITE_LIFT_DETAIL=whole needs the site lift, and STREHL_SITE_LIFT=off turns it off
+## pits without haze (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_PYRAMID_PITS=two-reads is not possible here: it stands on the haze rule: set STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast beside it, with that rule's own contrasts
+## before (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_ALIGN acts before the merge or changes no pixel: a kept window cannot show it. window(..., switches=...) fills one under it
+## after (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_GLINT_LAYER acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## restoration switch, finished on a window without numbers (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': G:\strehl-work\tb3-window\store3\scarab holds no finish.json: it was filled by a build that did not write one, or its render never came to its master. Fill it again, or hand in the numbers of the whole picture with measured=, a file
+## number of a switch as an int (0.0 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': STREHL_PYRAMID_ONE_EXPOSURE=1: the value of a switch is a text, as '1'
+## without unknown (0.1 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': window ended with 2; G:\strehl-work\tb-review-arms\store\ask-nsogcn7c\log.txt says:
+## without and rule (0.0 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': 'without': 'restoration' is of the finished picture: add finished=True
+## planes not there (0.0 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': planes=: 9999 not in this window. It holds 0 to 181, by the numbers of the stack: range(90, 116) is 90 to 115
+## one plane (0.1 s) -> SystemError IT WENT ON TO THE MERGE
+## lower-case name (0.0 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 1 sets cannot be:
+  'x': 'strehl_align' is no switch, whose name begins with STREHL_, and none of the words planes and without
+## wrong camera (0.1 s) -> SystemError IT WENT ON TO THE MERGE
+## one bad of three (0.3 s) -> ValueError Nothing was merged. Take out or mend what is named here, and the others run. 1 of the 3 sets cannot be:
+  'x': STREHL_PYRAMID_PITS=two-reads is not possible here: the site lift is off, or it keeps its differences whole (STREHL_SITE_LIFT, STREHL_SITE_LIFT_DETAIL)
+store holds []

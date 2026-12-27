@@ -1,0 +1,13 @@
+2026-12-agent-toolbox-4.md    870 lines  no such file: ../../experiments/agent-toolbox-5/review-sockets.md
+assumptions.md                121 lines  ok
+carried-over.md               125 lines  ok
+commons.md                    216 lines  ok
+compositions.md               285 lines  ok
+evidence.md                   262 lines  ok
+help.md                       163 lines  ok
+inventions.md                 443 lines  ok
+parts.md                      175 lines  ok
+tonight.md                     53 lines  ok
+tool-card.md                  142 lines  ok
+wishes.md                     167 lines  ok
+words.md                      197 lines  ok

@@ -1,0 +1,11 @@
+## two unknown switches in one set -> 'x': STREHL_ONE: this program does not know it. It knows STREHL_COVER
+## one unknown, one before the merge, one wrong value -> 'x': STREHL_SITE_LIFT_DETAIL=x: it takes sizes or whole
+## without=soup, arms -> 'x': window ended with 2; G:\strehl-work\tb-review-arms\store\ask-7w6x3stn\log.txt says:
+## without=soup, fold -> window ended with 2; G:\strehl-work\tb-review-arms\store\fold-tjzdoedb\log.txt says:
+error: invalid value 'soup' for '--without <WITHOUT>'
+  [possible values: gate, clamp, lift, pooled, haze, noise]
+
+For more information, try '--help'.
+## camera=soup, one exposure, arms -> 'x': --camera "soup" is not MODEL:ISO
+## one exposure, no camera -> 'x': STREHL_PYRAMID_ONE_EXPOSURE is not possible here: an older build filled this window, and its list does not hold the noise of its camera. Name the camera and its ISO, as in --camera ILCE-7CR:100
+## finished=True, a switch that finish does not take -> 'x': STREHL_TONE_BODY acts after the merge: add finished=True, if finish takes it, or it needs a whole render

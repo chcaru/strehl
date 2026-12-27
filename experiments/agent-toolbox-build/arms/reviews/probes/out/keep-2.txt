@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "G:\strehl-work\tb-review-arms\probes\keep.py", line 24, in <module>
+    t = time.time(); a = arms(w, sets, **more); print('=====', n, w.shape, 'made', a.made, f'{time.time()-t:.0f} s', 'locks', taken()); print(a)
+                         ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\tb-review-arms\scripts\bench\help.py", line 184, in checked
+    return f(*given, **named)
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\tb-review-arms\scripts\bench\arms.py", line 327, in arms
+    raise ValueError(f'Nothing was merged. Take out or mend what is named here, and the others run. {len({n for n, _ in wrong})} of the {len(sets)} sets cannot be:' + ''.join(
+ValueError: Nothing was merged. Take out or mend what is named here, and the others run. 3 of the 7 sets cannot be:
+  'untied', 'both', 'pits': --camera: this window names its camera's noise itself

@@ -1,0 +1,9 @@
+W = r'G:\strehl-work\tb3-window\store3\300be2a2eb35247acef07706'
+F = 'a8a67c74b7f2'
+A = {'STREHL_SITE_LIFT_DETAIL': 'whole'}
+H = {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
+P = {'STREHL_PYRAMID_PITS': 'two-reads'}
+B = H | P | A
+B1, B2 = H | A, H | P
+C = {'STREHL_HOT_SITES': 'stack'}
+D = {'STREHL_PYRAMID_ONE_EXPOSURE': 'untied'}

@@ -1,0 +1,137 @@
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+7 arms, finished places of 800 x 800 pixels at (1300, 2560), by the program 5ab563decc18.
+  today: as the window was filled
+  unsharpened: as the window was filled, without the restoration
+      parts from 'today' in 15.1% of the pixels, the most +33500 at 2045, 2795
+  no glint layer: STREHL_GLINT_LAYER=off
+      parts from 'today' in 8.7% of the pixels, the most -699424 at 2052, 2952
+  whole: STREHL_SITE_LIFT_DETAIL=whole
+      parts from 'today' in 6.0% of the pixels, the most +13371 at 2049, 2883
+  near: as the window was filled, planes 60 to 99, 40 of 182
+      parts from 'today' in 79.0% of the pixels, the most -1741353 at 2023, 2776
+  near, unsharpened: as the window was filled, planes 60 to 99, 40 of 182, without the restoration
+      parts from 'today' in 83.1% of the pixels, the most -1741761 at 2023, 2776
+  no clamp: as the window was filled, without the clamp
+      parts from 'today' in 55.2% of the pixels, the most -624810 at 2018, 2774
+again: made [] True merges True
+finish(without=) = the arm: True | today True | words: the window's own merge, for a look only: another build filled the window, without the restoration
+merge in the finished arm = the plain arm True
+How strongly each picture draws against its own single shots: 1 as they do. 220 cells of 40 px hold drawing that counts, 500 px or more from a cut edge.
+At the middle cell, and in brackets all cells together, where the strongest drawing rules.
+
+size of detail               finest            fine          middle         judge's
+  its waves, px       half over 4.4   half over 7.4  half over 12.6   half over 8.9
+today                   0.88 (0.76)     0.93 (0.84)     0.96 (0.91)     0.94 (0.87)
+  without clipped       0.92 (0.89)     0.95 (0.93)     0.96 (0.95)     0.95 (0.94)
+  with clipped          0.80 (0.75)     0.90 (0.83)     0.95 (0.90)     0.93 (0.86)
+unsharpened             0.83 (0.75)     0.90 (0.83)     0.95 (0.90)     0.91 (0.86)
+  without clipped       0.86 (0.82)     0.91 (0.89)     0.93 (0.93)     0.91 (0.90)
+  with clipped          0.79 (0.74)     0.90 (0.83)     0.95 (0.90)     0.91 (0.86)
+no glint layer          0.88 (0.35)     0.92 (0.46)     0.91 (0.59)     0.92 (0.51)
+  without clipped       0.96 (0.90)     0.96 (0.94)     0.96 (0.95)     0.96 (0.94)
+  with clipped          0.21 (0.29)     0.36 (0.40)     0.53 (0.53)     0.41 (0.44)
+whole                   0.88 (0.76)     0.93 (0.84)     0.96 (0.91)     0.94 (0.87)
+  without clipped       0.92 (0.89)     0.95 (0.93)     0.96 (0.95)     0.95 (0.94)
+  with clipped          0.80 (0.74)     0.90 (0.83)     0.96 (0.90)     0.93 (0.86)
+near                    0.73 (0.33)     0.86 (0.37)     0.91 (0.41)     0.88 (0.38)
+  without clipped       0.80 (0.69)     0.89 (0.73)     0.92 (0.77)     0.91 (0.74)
+  with clipped          0.18 (0.29)     0.25 (0.31)     0.28 (0.35)     0.27 (0.33)
+near, unsharpened       0.69 (0.33)     0.83 (0.37)     0.88 (0.42)     0.85 (0.38)
+  without clipped       0.75 (0.65)     0.85 (0.70)     0.90 (0.76)     0.87 (0.72)
+  with clipped          0.23 (0.30)     0.30 (0.32)     0.35 (0.36)     0.33 (0.33)
+no clamp                0.89 (0.74)     0.96 (0.83)     0.97 (0.89)     0.97 (0.86)
+  without clipped       0.96 (0.91)     0.98 (0.95)     0.98 (0.96)     0.98 (0.96)
+  with clipped          0.80 (0.73)     0.90 (0.81)     0.95 (0.88)     0.93 (0.84)
+Clipped: 56 cells hold light over the sensor's white, taken from the shorter exposure.
+
+Held against two shots in each cell, neighbours among the planes 62 to 134. The weaker draws 0.99 of the stronger; the pairs beside them share 0.94 of what they share.
+33 more cells hold the rim of blurred light that passes, and were left out: .with_rims has the figures with them.
+Controls on these cells: flat, with the grain of a shot 0.00 0.00 0.00 0.00; the mean of the two shots 1.05 1.01 1.00 1.00; the shots blurred by 0.7 px 0.58 0.81 0.93 0.87; the shots with as much grain again 1.00 1.00 1.00 1.00; the shots drawn 1.1 times as strongly 1.10 1.10 1.10 1.10.
+Weakest in today: 2020, 3260 (-0.07, plane 134); 2020, 2580 (0.24, plane 102); 2020, 2820 (0.31, plane 114); 1340, 3100 (0.36, plane 65).
+Weakest in unsharpened: 2020, 3260 (-0.07, plane 134); 2020, 2580 (0.23, plane 102); 2020, 2820 (0.29, plane 114); 1860, 2860 (0.32, plane 103).
+Weakest in no glint layer: 2020, 2900 (-0.08, plane 116); 2020, 3260 (-0.07, plane 134); 2060, 3100 (0.03, plane 118); 1940, 3180 (0.09, plane 112).
+Weakest in whole: 2020, 3260 (-0.07, plane 134); 2020, 2580 (0.24, plane 102); 2020, 2820 (0.30, plane 114); 1340, 3100 (0.36, plane 65).
+Weakest in near: 1980, 3100 (-0.09, plane 114); 1900, 2740 (-0.05, plane 106); 1980, 3220 (-0.04, plane 113); 1900, 3140 (-0.04, plane 108).
+Weakest in near, unsharpened: 1980, 3100 (-0.08, plane 114); 1980, 3220 (-0.04, plane 113); 1900, 2740 (-0.03, plane 106); 1900, 3140 (-0.03, plane 108).
+Weakest in no clamp: 2020, 3260 (-0.18, plane 134); 2060, 2860 (0.28, plane 116); 1980, 3060 (0.33, plane 114); 1340, 3100 (0.36, plane 65).
+                                          held against          unsharpened     no glint layer              whole               near  near, unsharpened           no clamp
+black ground, the most of a colour, DN    today                       +0.00              +0.00              +0.00              +3.96              +3.96              -0.92
+grain in plain dark cells, of a shot's    noise, shot          0.21 to 0.21       0.21 to 0.21       0.21 to 0.18       0.21 to 0.22       0.21 to 0.22       0.21 to 0.12
+their light, highest hundredth, DN        today                       +0.00              +0.00              +0.00              +5.43              +5.43              +0.00
+drawing: lost, back, newly lost, cells    shots                    61, 0, 0           61, 0, 0           61, 0, 0          61, 2, 53          61, 2, 53           61, 3, 0
+light over every near shot: new, gone     shots                        0, 0               0, 0               0, 0              63, 0              63, 0               0, 0
+dark under every near shot: new, gone     shots                        0, 0               0, 0               0, 0             17, 10             17, 10             141, 0
+glints; tops a tenth lower, higher        today                   158; 0, 0          158; 0, 0          158; 0, 0         153; 49, 8         153; 49, 8          158; 0, 0
+  their tops, of the near shots' highest  shots                0.57 to 0.57       0.57 to 0.57       0.57 to 0.57       0.55 to 0.48       0.55 to 0.48       0.57 to 0.57
+  their colour off by a tenth             shots                           0                  0                  0                 34                 34                  0
+  a wider rim: bright, dark               shots                        0, 0               0, 0               0, 0             49, 21             49, 21              0, 91
+net of 1 px, squares; found of a planted  shots               14 to 14; 39%      14 to 14; 39%       14 to 1; 39%       14 to 1; 46%       14 to 1; 46%    14 to 1053; 39%
+finest detail beside white, alike         shots              0.910 to 0.910     0.910 to 0.910     0.910 to 0.912     0.910 to 0.088     0.910 to 0.088     0.910 to 0.919
+  its cells worse, better                 shots                        0, 0               0, 0               3, 5            114, 19            114, 19              4, 25
+Look at, the worst first:
+  unsharpened: the merge is the same. What differs was done after it, and price does not read that: see drawing, sheet, look.
+  no glint layer: the merge is the same. What differs was done after it, and price does not read that: see drawing, sheet, look.
+  whole, finest detail less alike: 2056, 2836 (-6.9 %); 2080, 2884 (-4.2 %); 2008, 2716 (-3.6 %); 1816, 2836 (-3.2 %)
+  near, new light: 2040, 2780 (+1391.4 DN); 2080, 3140 (+575.0 DN); 2080, 2860 (+374.4 DN); 2000, 2860 (+326.0 DN)
+  near, more light: 2080, 2740 (+664.6 DN)
+  near, new dark: 2080, 2820 (-561.0 DN); 2080, 3340 (-415.7 DN); 2000, 3340 (-211.5 DN); 2080, 3020 (-166.3 DN)
+  near, more dark: 2080, 3140 (-393.9 DN)
+  near, dark gone: 2000, 2780 (-1023.7 DN); 2040, 2940 (-499.4 DN); 2080, 2700 (-453.1 DN); 1760, 3260 (-277.2 DN)
+  near, glint dimmed: 2023, 2776 (-95.4 %); 2051, 3032 (-94.3 %); 2020, 3027 (-92.1 %); 1975, 2762 (-91.7 %)
+  near, bright rim: 2041, 2863 (+148.7 %); 1933, 3170 (+128.9 %); 2004, 2735 (+110.4 %); 2045, 3279 (+90.9 %)
+  near, dark rim: 2051, 3032 (+24.5 %); 1964, 3205 (+20.2 %); 2044, 3079 (+17.8 %); 1961, 3303 (+13.4 %)
+  near, glint tinted: 1975, 2762 (+114.8 %); 2051, 3032 (+97.3 %); 1999, 2872 (+91.5 %); 1957, 3289 (+83.9 %)
+  near, finest detail less alike: 1960, 3172 (-122.1 %); 1912, 2716 (-115.0 %); 1960, 3220 (-114.4 %); 1888, 2812 (-113.0 %)
+  near, more grain: 1520, 3300 (+18.2 %); 1360, 3300 (+17.1 %); 1360, 2580 (+14.8 %); 1520, 3180 (+14.6 %)
+  near, ground: 1440, 3359 (+4.0 DN)
+  near, unsharpened, new light: 2040, 2780 (+1391.4 DN); 2080, 3140 (+575.0 DN); 2080, 2860 (+374.4 DN); 2000, 2860 (+326.0 DN)
+  near, unsharpened, more light: 2080, 2740 (+664.6 DN)
+  near, unsharpened, new dark: 2080, 2820 (-561.0 DN); 2080, 3340 (-415.7 DN); 2000, 3340 (-211.5 DN); 2080, 3020 (-166.3 DN)
+  near, unsharpened, more dark: 2080, 3140 (-393.9 DN)
+  near, unsharpened, dark gone: 2000, 2780 (-1023.7 DN); 2040, 2940 (-499.4 DN); 2080, 2700 (-453.1 DN); 1760, 3260 (-277.2 DN)
+  near, unsharpened, glint dimmed: 2023, 2776 (-95.4 %); 2051, 3032 (-94.3 %); 2020, 3027 (-92.1 %); 1975, 2762 (-91.7 %)
+  near, unsharpened, bright rim: 2041, 2863 (+148.7 %); 1933, 3170 (+128.9 %); 2004, 2735 (+110.4 %); 2045, 3279 (+90.9 %)
+  near, unsharpened, dark rim: 2051, 3032 (+24.5 %); 1964, 3205 (+20.2 %); 2044, 3079 (+17.8 %); 1961, 3303 (+13.4 %)
+  near, unsharpened, glint tinted: 1975, 2762 (+114.8 %); 2051, 3032 (+97.3 %); 1999, 2872 (+91.5 %); 1957, 3289 (+83.9 %)
+  near, unsharpened, finest detail less alike: 1960, 3172 (-122.1 %); 1912, 2716 (-115.0 %); 1960, 3220 (-114.4 %); 1888, 2812 (-113.0 %)
+  near, unsharpened, more grain: 1520, 3300 (+18.2 %); 1360, 3300 (+17.1 %); 1360, 2580 (+14.8 %); 1520, 3180 (+14.6 %)
+  near, unsharpened, ground: 1440, 3359 (+4.0 DN)
+  no clamp, new dark: 2040, 2860 (-472.3 DN); 1920, 3300 (-436.6 DN); 1760, 2620 (-400.4 DN); 1840, 2900 (-280.4 DN)
+  no clamp, more dark: 2000, 2780 (-1196.9 DN); 2080, 3140 (-185.7 DN); 2040, 2940 (-172.9 DN); 1720, 3260 (-144.9 DN)
+  no clamp, changed where no plane is sharp: 1760, 2940 (-73.9 DN); 1680, 3300 (-73.1 DN); 1720, 3060 (-58.2 DN); 1680, 3220 (-49.7 DN)
+  no clamp, dark rim: 1938, 2617 (+232.8 %); 1738, 3208 (+181.6 %); 1751, 3141 (+130.5 %); 1636, 2612 (+113.8 %)
+  no clamp, finest detail less alike: 2056, 2836 (-13.1 %); 2008, 3076 (-3.9 %); 1888, 3148 (-2.8 %)
+  no clamp, more net: 2000, 3060 (+113.0 squares); 2000, 2780 (+95.0 squares); 1920, 3300 (+91.0 squares); 1880, 3140 (+49.0 squares)
+print(p['a name']) says more of one arm, and p['a name'].worst has all its places.bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+
+THE TWO MERGES ARE THE SAME: what differs was done after the merge, and price does not read that. See drawing, sheet and look.
+Drawing: 61 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 190734 px round 1440, 3359, 11.3 DN in green: red +0.00, green +0.00, blue +0.00 DN where it changes most, 0 to 8 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 276 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 93 %.
+Glints, 158: 0 have a top over a tenth lower, 0 over a tenth higher. Rims round 158: 0 got a wider bright one, 0 a wider dark one.
+  The middle glint has 0.57 of the highest top that a near shot has there before, 0.57 after.
+  Their colour moved by over a tenth, away from the shot that draws them, in 0.
+Net, a mesh of one px on and one off that no plane holds: 14 squares of 2 px before, 14 after. Of one of 4 % of the light, put in on purpose, 39% is found: a weaker one can be there unseen.
+Plain dark cells, 103 at 11 DN: grain 0.21 of one shot's before, 0.21 after. Their light rose by +0.00 DN at the middle, +0.00 in the highest hundredth, the most at 1320, 2580.
+Finest detail beside light over white, 196 cells of 24 px: alike to the sharp shot by 0.910 before, 0.910 after; 0 worse, 0 better by over 0.02.
+Finest detail further off, 128 cells of 24 px: alike to the sharp shot by 0.953 before, 0.953 after; 0 worse, 0 better by over 0.02.
+Held against the shots as well as against before: smooth light, rims, the colour of glints, the net, grain, finest detail, drawing. Against before alone: the ground, which tops are lower or higher, the light of plain dark cells.
+measured= and without=: the window's own merge, for a look only: another build filled the window, without the restoration
+measured= alone      : the window's own merge, with the whole picture's numbers from a file that was handed in, for a look only: another build filled the window
+processor: made ['today'] most apart from the card 0.0

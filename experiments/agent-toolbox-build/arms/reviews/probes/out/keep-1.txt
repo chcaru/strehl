@@ -1,0 +1,45 @@
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+===== scarab-1 (2004, 1800) made ['today', 'whole', 'untied', 'both', 'pits', 'haze', 'near'] 34 s locks ['gpu.lock', 'ticket']
+7 arms, merges of 1800 x 2004 pixels at (3584, 3916), by the program 5ab563decc18.
+  today: as the window was filled
+  whole: STREHL_SITE_LIFT_DETAIL=whole
+      parts from 'today' in 7.3% of the pixels, the most +6760 at 3584, 4152
+  untied: STREHL_PYRAMID_ONE_EXPOSURE=untied
+      parts from 'today' in 27.8% of the pixels, the most +186754 at 3606, 4376
+  both: STREHL_PYRAMID_ONE_EXPOSURE=untied, STREHL_SITE_LIFT_DETAIL=whole
+      parts from 'today' in 28.1% of the pixels, the most +186592 at 3606, 4376
+  pits: STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast, STREHL_PYRAMID_PITS=two-reads
+      parts from 'today' in 46.4% of the pixels, the most +131819 at 4191, 5159
+  haze: STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast
+      parts from 'today' in 31.1% of the pixels, the most +24501 at 5094, 5860
+  near: as the window was filled, planes 60 to 119, 60 of 182
+      parts from 'today' in 69.6% of the pixels, the most -398180 at 3650, 4063
+again: made [] locks [] same bytes True
+as fold gives it: True
+one value differs: made ['other value'] ['gpu.lock', 'ticket']
+older program: made ['today'] same light True a3af757186fe 5ab563decc18
+older program, new switch: nd what is named here, and the others run. 1 of the 1 sets cannot be:
+  'whole': STREHL_SITE_LIFT_DETAIL: it acts in the merge, and this program does not take it here: it may be older than this source
+arm.json holds {'form': 1, 'program': '5ab563decc18fbb9afd7a4862504cec646027b9d5ecae05909b9eb9f8c5c83c3', 'window': '62f24d0c3a32d1d48203823cd238040bd9fc3ec03e710de7294183eadd1d8895', 'place': [3584, 3584, 2004, 1800], 'turn': 1, 'recipe': {'STREHL_SITE_LIFT_DETAIL': 'whole'}, 'planes': None, 'without': None, 'on': 'card', 'finished': False, 'camera': 'ILCE-7CR:100', 'measured': None}
+without camera=: made ['today'] same light True
+a default said aloud: made ['default said aloud']

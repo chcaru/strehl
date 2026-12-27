@@ -1,0 +1,14 @@
+## waves of 30 px alone, bright | skin | cells 100 | told {'finest': (1.0, 1.0), 'fine': (1.0, 1.0), 'middle': (1.0, 1.0), "judge's": (1.0, 1.0)} 
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.18 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## waves of 60 px alone, bright | skin | cells 100 | told {} 
+     withheld finest : the blurred shots read 0.99, no less than the sharp
+     withheld fine : the blurred shots read 0.99, no less than the sharp
+     withheld middle : the blurred shots read 0.99, no less than the sharp
+     withheld judge's : the blurred shots read 0.99, no less than the sharp
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.61 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack
+## waves of 90 px alone, bright | skin | cells 83 | told {} 
+     withheld finest : the blurred shots read 1.00, no less than the sharp; the shots drawn 1.1 times as strongly read 1.05
+     withheld fine : the blurred shots read 1.00, no less than the sharp; the shots drawn 1.1 times as strongly read 1.05
+     withheld middle : the blurred shots read 1.00, no less than the sharp; the shots drawn 1.1 times as strongly read 1.05
+     withheld judge's : the blurred shots read 1.00, no less than the sharp; the shots drawn 1.1 times as strongly read 1.05
+     WARNING the focus steps are coarse for this detail: the pairs beside the two shots share only 0.80 of what they share. The shots may both miss the best focus, and then the picture reads too high. Hold it against another picture of this place, and not against one of another stack

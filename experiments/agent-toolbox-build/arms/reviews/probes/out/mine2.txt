@@ -1,0 +1,7 @@
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-3 mine, without today 531 cells  0.88 ( 0.69)  0.92 ( 0.79)  0.95 ( 0.86)  0.93 ( 0.82)
+scarab-3 mine, without untied 531 cells  0.89 ( 0.77)  0.92 ( 0.84)  0.95 ( 0.90)  0.93 ( 0.86)
+scarab-3 mine, with clipped today 391 cells  0.07 ( 0.14)  0.14 ( 0.20)  0.31 ( 0.32)  0.20 ( 0.24)
+scarab-3 mine, with clipped untied 391 cells  0.72 ( 0.68)  0.80 ( 0.76)  0.86 ( 0.84)  0.83 ( 0.80)
+end

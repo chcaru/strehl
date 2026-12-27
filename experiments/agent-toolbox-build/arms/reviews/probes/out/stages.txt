@@ -1,0 +1,241 @@
+stages Counter({'merge': 92, 'machine': 88, 'after': 41, 'before': 32}) rungs Counter({'machine': 88, 'experiment': 74, 'default': 46, 'not-cleared': 29, 'refused': 16})
+## ('merge', 'not-cleared', 'merge only') 16 taken 2
+    STREHL_DEMOTED_NOISE = relative -> STREHL_DEMOTED_NOISE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_SITE_HITS = reject -> STREHL_SITE_HITS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HOT_SITES = stack -> STREHL_HOT_SITES: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FILLED_SITES = noise -> STREHL_FILLED_SITES: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_SELF_FLAT = on -> STREHL_SELF_FLAT: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DEFECT = on -> STREHL_DEFECT: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DEFECT_MAP = 1 -> STREHL_DEFECT_MAP: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_CA_COMPONENTS = on -> STREHL_CA_COMPONENTS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_AXIAL_CA = on -> STREHL_AXIAL_CA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_EDGE = long -> STREHL_HIGHLIGHT_EDGE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_PYRAMID_COARSE_EVIDENCE_FINEST = 1 -> STREHL_PYRAMID_COARSE_EVIDENCE_FINEST="1" needs STREHL_PYRAMID_COARSE_EVIDENCE
+    STREHL_PYRAMID_PITS = two-reads -> STREHL_PYRAMID_PITS=two-reads is not possible here: it stands on the haze rule: set STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast beside it, with that rule's own contrasts
+    STREHL_PYRAMID_ONE_EXPOSURE = on -> STREHL_PYRAMID_ONE_EXPOSURE is not possible here: an older build filled this window, and its list does not hold the noise of its camera. Name the camera and its ISO, as in --camera ILCE-7CR:100
+    STREHL_FUSION = depth -> STREHL_FUSION: it acts in the merge, and this program does not take it here: it may be older than this source
+## ('merge', 'not-cleared', 'finished') 16 taken 3
+    STREHL_DEMOTED_NOISE = relative -> STREHL_DEMOTED_NOISE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_SITE_HITS = reject -> STREHL_SITE_HITS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HOT_SITES = stack -> STREHL_HOT_SITES: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FILLED_SITES = noise -> STREHL_FILLED_SITES: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_SELF_FLAT = on -> STREHL_SELF_FLAT: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DEFECT = on -> STREHL_DEFECT: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DEFECT_MAP = 1 -> STREHL_DEFECT_MAP: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_CA_COMPONENTS = on -> STREHL_CA_COMPONENTS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_AXIAL_CA = on -> STREHL_AXIAL_CA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_EDGE = long -> STREHL_HIGHLIGHT_EDGE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_PYRAMID_COARSE_EVIDENCE_FINEST = 1 -> STREHL_PYRAMID_COARSE_EVIDENCE_FINEST="1" needs STREHL_PYRAMID_COARSE_EVIDENCE
+    STREHL_PYRAMID_PITS = two-reads -> STREHL_PYRAMID_PITS=two-reads is not possible here: it stands on the haze rule: set STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast beside it, with that rule's own contrasts
+    STREHL_FUSION = depth -> STREHL_FUSION: it acts in the merge, and this program does not take it here: it may be older than this source
+## ('merge', 'experiment', 'merge only') 34 taken 1
+    STREHL_DEFECT_ARM = hot -> STREHL_DEFECT_ARM: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DEFECT_HOT_FLOOR = 1 -> STREHL_DEFECT_HOT_FLOOR: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_REUSE_CA_FROM = 1 -> STREHL_REUSE_CA_FROM: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_CA_PREVIEW_MEASURE = band -> STREHL_CA_PREVIEW_MEASURE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DIRECT_CFA = on -> STREHL_DIRECT_CFA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DIRECT_PLANES = rounded -> STREHL_DIRECT_PLANES: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_RESEARCH_LENS_MAP = 1 -> STREHL_RESEARCH_LENS_MAP: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FRAME_PARITY = even -> STREHL_FRAME_PARITY: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_ONLY_FRAME = 1 -> STREHL_ONLY_FRAME: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_RATIO_PLANT = 1 -> STREHL_HIGHLIGHT_RATIO_PLANT: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_REBUILD_FIELDS = measure -> STREHL_HIGHLIGHT_REBUILD_FIELDS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST = 1 -> STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST="1" needs STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast
+    STREHL_PYRAMID_ENSEMBLE_Q = 1 -> STREHL_PYRAMID_ENSEMBLE_Q: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_GATE_FLOOR_SCALE = 1 -> STREHL_GATE_FLOOR_SCALE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_WEIGHT_MATH = platform -> STREHL_WEIGHT_MATH: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_TEMPORAL_ENERGY = on -> STREHL_TEMPORAL_ENERGY: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_SPATIAL_NOISE_FLOOR = on -> STREHL_SPATIAL_NOISE_FLOOR: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FUSION_COARSE = election -> STREHL_FUSION_COARSE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FUSION_PRIOR_CAP = 1 -> STREHL_FUSION_PRIOR_CAP: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FUSION_WIDTH = 1 -> STREHL_FUSION_WIDTH: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_EDGE_CONF = 1 -> STREHL_EDGE_CONF: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_EDGE_FEATHER = 1 -> STREHL_EDGE_FEATHER: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_EDGE_TAU = 1 -> STREHL_EDGE_TAU: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FIX_HALO_DELTA = 1 -> STREHL_FIX_HALO_DELTA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_ROBUST_ELECTION = soft -> STREHL_ROBUST_ELECTION: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_SOFT_GATE = gaussian -> STREHL_SOFT_GATE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_VEIL = on -> STREHL_VEIL: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_VEIL_DISPERSION = 1 -> STREHL_VEIL_DISPERSION: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_VEIL_FLOOR = 1 -> STREHL_VEIL_FLOOR: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_VEIL_MARGIN = 1 -> STREHL_VEIL_MARGIN: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_WINDOW_RADIUS = 1 -> STREHL_WINDOW_RADIUS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_LIGHTING_DUMP_GROUPS = 1 -> STREHL_LIGHTING_DUMP_GROUPS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_LIGHTING_FROM_DUMP = 1 -> STREHL_LIGHTING_FROM_DUMP: it acts in the merge, and this program does not take it here: it may be older than this source
+## ('merge', 'experiment', 'finished') 34 taken 1
+    STREHL_DEFECT_ARM = hot -> STREHL_DEFECT_ARM: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DEFECT_HOT_FLOOR = 1 -> STREHL_DEFECT_HOT_FLOOR: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_REUSE_CA_FROM = 1 -> STREHL_REUSE_CA_FROM: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_CA_PREVIEW_MEASURE = band -> STREHL_CA_PREVIEW_MEASURE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DIRECT_CFA = on -> STREHL_DIRECT_CFA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_DIRECT_PLANES = rounded -> STREHL_DIRECT_PLANES: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_RESEARCH_LENS_MAP = 1 -> STREHL_RESEARCH_LENS_MAP: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FRAME_PARITY = even -> STREHL_FRAME_PARITY: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_ONLY_FRAME = 1 -> STREHL_ONLY_FRAME: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_RATIO_PLANT = 1 -> STREHL_HIGHLIGHT_RATIO_PLANT: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_REBUILD_FIELDS = measure -> STREHL_HIGHLIGHT_REBUILD_FIELDS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST = 1 -> STREHL_PYRAMID_COARSE_EVIDENCE_CONTRAST="1" needs STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast
+    STREHL_PYRAMID_ENSEMBLE_Q = 1 -> STREHL_PYRAMID_ENSEMBLE_Q: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_GATE_FLOOR_SCALE = 1 -> STREHL_GATE_FLOOR_SCALE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_WEIGHT_MATH = platform -> STREHL_WEIGHT_MATH: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_TEMPORAL_ENERGY = on -> STREHL_TEMPORAL_ENERGY: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_SPATIAL_NOISE_FLOOR = on -> STREHL_SPATIAL_NOISE_FLOOR: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FUSION_COARSE = election -> STREHL_FUSION_COARSE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FUSION_PRIOR_CAP = 1 -> STREHL_FUSION_PRIOR_CAP: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FUSION_WIDTH = 1 -> STREHL_FUSION_WIDTH: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_EDGE_CONF = 1 -> STREHL_EDGE_CONF: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_EDGE_FEATHER = 1 -> STREHL_EDGE_FEATHER: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_EDGE_TAU = 1 -> STREHL_EDGE_TAU: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FIX_HALO_DELTA = 1 -> STREHL_FIX_HALO_DELTA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_ROBUST_ELECTION = soft -> STREHL_ROBUST_ELECTION: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_SOFT_GATE = gaussian -> STREHL_SOFT_GATE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_VEIL = on -> STREHL_VEIL: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_VEIL_DISPERSION = 1 -> STREHL_VEIL_DISPERSION: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_VEIL_FLOOR = 1 -> STREHL_VEIL_FLOOR: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_VEIL_MARGIN = 1 -> STREHL_VEIL_MARGIN: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_WINDOW_RADIUS = 1 -> STREHL_WINDOW_RADIUS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_LIGHTING_DUMP_GROUPS = 1 -> STREHL_LIGHTING_DUMP_GROUPS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_LIGHTING_FROM_DUMP = 1 -> STREHL_LIGHTING_FROM_DUMP: it acts in the merge, and this program does not take it here: it may be older than this source
+## ('merge', 'default', 'merge only') 19 taken 7
+    STREHL_FULLRES_GATHER = off -> STREHL_FULLRES_GATHER: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FIX_CA = off -> STREHL_FIX_CA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_REFINE_CA = off -> STREHL_REFINE_CA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_CARRY_RGB = off -> STREHL_CARRY_RGB: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_FUSION = off -> STREHL_HIGHLIGHT_FUSION: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_LADDER = off -> STREHL_HIGHLIGHT_LADDER: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_HANDOVER = site -> STREHL_HIGHLIGHT_HANDOVER: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_PINNED_HUE = lift -> STREHL_HIGHLIGHT_PINNED_HUE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_MERGE = estimator -> STREHL_MERGE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_ACUITY = off -> STREHL_ACUITY: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_EDGE_AWARE = layer -> STREHL_EDGE_AWARE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_PHOTOMETRIC = off -> STREHL_PHOTOMETRIC: it acts in the merge, and this program does not take it here: it may be older than this source
+## ('merge', 'default', 'finished') 19 taken 7
+    STREHL_FULLRES_GATHER = off -> STREHL_FULLRES_GATHER: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FIX_CA = off -> STREHL_FIX_CA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_REFINE_CA = off -> STREHL_REFINE_CA: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_CARRY_RGB = off -> STREHL_CARRY_RGB: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_FUSION = off -> STREHL_HIGHLIGHT_FUSION: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_LADDER = off -> STREHL_HIGHLIGHT_LADDER: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_HANDOVER = site -> STREHL_HIGHLIGHT_HANDOVER: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_PINNED_HUE = lift -> STREHL_HIGHLIGHT_PINNED_HUE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_MERGE = estimator -> STREHL_MERGE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_ACUITY = off -> STREHL_ACUITY: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_EDGE_AWARE = layer -> STREHL_EDGE_AWARE: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_PHOTOMETRIC = off -> STREHL_PHOTOMETRIC: it acts in the merge, and this program does not take it here: it may be older than this source
+## ('merge', 'refused', 'merge only') 9 taken 5
+    STREHL_DEMOSAIC = directional -> STREHL_DEMOSAIC: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_CA_PREVIEW_GROUPS = member1 -> STREHL_CA_PREVIEW_GROUPS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_ROW_TERM = refused -> STREHL_HIGHLIGHT_ROW_TERM: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FIX_HALO = on -> STREHL_FIX_HALO: it acts in the merge, and this program does not take it here: it may be older than this source
+## ('merge', 'refused', 'finished') 9 taken 5
+    STREHL_DEMOSAIC = directional -> STREHL_DEMOSAIC: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_CA_PREVIEW_GROUPS = member1 -> STREHL_CA_PREVIEW_GROUPS: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_HIGHLIGHT_ROW_TERM = refused -> STREHL_HIGHLIGHT_ROW_TERM: it acts in the merge, and this program does not take it here: it may be older than this source
+    STREHL_FIX_HALO = on -> STREHL_FIX_HALO: it acts in the merge, and this program does not take it here: it may be older than this source
+## ('after', 'not-cleared', 'merge only') 11 taken 0
+    STREHL_COLOUR_MATRIX = interpolate -> STREHL_COLOUR_MATRIX acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_HIGHLIGHT_CEILING = guarded -> STREHL_HIGHLIGHT_CEILING acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_RING = layer -> STREHL_GLINT_LAYER_RING acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_RIM = measured -> STREHL_GLINT_LAYER_RIM acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_SPARE = vouched -> STREHL_GLINT_LAYER_SPARE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_OPTICAL_RESTORE_GATHER = on -> STREHL_OPTICAL_RESTORE_GATHER acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_CHROMA_FILTER = measured -> STREHL_CHROMA_FILTER acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_DEPTH_PEAK_FOCUS = on -> STREHL_DEPTH_PEAK_FOCUS acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GUIDE_TONE = on -> STREHL_GUIDE_TONE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_TONE_BODY = on -> STREHL_TONE_BODY acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_COLOUR_LIMIT = say -> STREHL_COLOUR_LIMIT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'not-cleared', 'finished') 11 taken 3
+    STREHL_COLOUR_MATRIX = interpolate -> STREHL_COLOUR_MATRIX acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_HIGHLIGHT_CEILING = guarded -> STREHL_HIGHLIGHT_CEILING acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_OPTICAL_RESTORE_GATHER = on -> STREHL_OPTICAL_RESTORE_GATHER acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_CHROMA_FILTER = measured -> STREHL_CHROMA_FILTER acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_DEPTH_PEAK_FOCUS = on -> STREHL_DEPTH_PEAK_FOCUS acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GUIDE_TONE = on -> STREHL_GUIDE_TONE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_TONE_BODY = on -> STREHL_TONE_BODY acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_COLOUR_LIMIT = say -> STREHL_COLOUR_LIMIT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'default', 'merge only') 17 taken 0
+    STREHL_GLINT_LAYER = off -> STREHL_GLINT_LAYER acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_RESTORE = on -> STREHL_GLINT_LAYER_RESTORE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_OPTICAL_RESTORE = off -> STREHL_OPTICAL_RESTORE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_DETAIL = crisp -> STREHL_DETAIL acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_CLIP = fused -> STREHL_RESTORE_CLIP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_GLINTS = guard -> STREHL_RESTORE_GLINTS acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_MEMBER_FALLBACK = off -> STREHL_RESTORE_MEMBER_FALLBACK acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_NOISE_GATE = off -> STREHL_RESTORE_NOISE_GATE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_STORED_WHEN_SHORT = off -> STREHL_RESTORE_STORED_WHEN_SHORT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_TONE_GROUND = off -> STREHL_TONE_GROUND acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GROUND_REGION = off -> STREHL_GROUND_REGION acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GAMUT_KNEE = off -> STREHL_GAMUT_KNEE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_HIGHLIGHT_KNEE = off -> STREHL_HIGHLIGHT_KNEE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_AVIF_EXIF = off -> STREHL_AVIF_EXIF acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GAIN_MAP = off -> STREHL_GAIN_MAP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_HDR_GAMUT = off -> STREHL_HDR_GAMUT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_LANCZOS_CLAMP = off -> STREHL_LANCZOS_CLAMP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'default', 'finished') 17 taken 4
+    STREHL_OPTICAL_RESTORE = off -> STREHL_OPTICAL_RESTORE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_DETAIL = crisp -> STREHL_DETAIL acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_CLIP = fused -> STREHL_RESTORE_CLIP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_MEMBER_FALLBACK = off -> STREHL_RESTORE_MEMBER_FALLBACK acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_STORED_WHEN_SHORT = off -> STREHL_RESTORE_STORED_WHEN_SHORT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_TONE_GROUND = off -> STREHL_TONE_GROUND acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GROUND_REGION = off -> STREHL_GROUND_REGION acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GAMUT_KNEE = off -> STREHL_GAMUT_KNEE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_HIGHLIGHT_KNEE = off -> STREHL_HIGHLIGHT_KNEE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_AVIF_EXIF = off -> STREHL_AVIF_EXIF acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GAIN_MAP = off -> STREHL_GAIN_MAP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_HDR_GAMUT = off -> STREHL_HDR_GAMUT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_LANCZOS_CLAMP = off -> STREHL_LANCZOS_CLAMP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'experiment', 'merge only') 22 taken 0
+    STREHL_GLINT_LAYER_BRIGHT = 1 -> STREHL_GLINT_LAYER_BRIGHT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_CONSERVE = 1 -> STREHL_GLINT_LAYER_CONSERVE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_CORE = 1 -> STREHL_GLINT_LAYER_CORE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_CORE_TEST = election -> STREHL_GLINT_LAYER_CORE_TEST acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_POWER = 1 -> STREHL_GLINT_LAYER_POWER acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_RADIUS = 1 -> STREHL_GLINT_LAYER_RADIUS acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_RING_SIGMA = 1 -> STREHL_GLINT_LAYER_RING_SIGMA acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_SPLIT_CAP = 1 -> STREHL_GLINT_LAYER_SPLIT_CAP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_WEIGHT = snr -> STREHL_GLINT_LAYER_WEIGHT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_OPTICAL_RESTORE_CUTOFF = 1 -> STREHL_OPTICAL_RESTORE_CUTOFF acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_OPTICAL_RESTORE_SIGMA = 1 -> STREHL_OPTICAL_RESTORE_SIGMA acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE = off -> STREHL_RESTORE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_SIGMA = 1 -> STREHL_RESTORE_SIGMA acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_BLEND = one -> STREHL_RESTORE_BLEND acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_BLEND_PIN = 1 -> STREHL_RESTORE_BLEND_PIN acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_GLINTS_CAP = 1 -> STREHL_RESTORE_GLINTS_CAP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_MIN_TILES = 1 -> STREHL_RESTORE_MIN_TILES acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_NOISE_GATE_SIGMA = 1 -> STREHL_RESTORE_NOISE_GATE_SIGMA acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_REFERENCE_PREDICT = confident -> STREHL_REFERENCE_PREDICT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GUIDE_TONE_LEVEL = 1 -> STREHL_GUIDE_TONE_LEVEL acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GUIDE_TONE_SOURCE = 1 -> STREHL_GUIDE_TONE_SOURCE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_SUBJECT = off -> STREHL_SUBJECT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'experiment', 'finished') 22 taken 10
+    STREHL_GLINT_LAYER_WEIGHT = snr -> STREHL_GLINT_LAYER_WEIGHT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_OPTICAL_RESTORE_CUTOFF = 1 -> STREHL_OPTICAL_RESTORE_CUTOFF acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_OPTICAL_RESTORE_SIGMA = 1 -> STREHL_OPTICAL_RESTORE_SIGMA acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE = off -> STREHL_RESTORE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_SIGMA = 1 -> STREHL_RESTORE_SIGMA acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_BLEND = one -> STREHL_RESTORE_BLEND acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_BLEND_PIN = 1 -> STREHL_RESTORE_BLEND_PIN acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_MIN_TILES = 1 -> STREHL_RESTORE_MIN_TILES acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_REFERENCE_PREDICT = confident -> STREHL_REFERENCE_PREDICT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GUIDE_TONE_LEVEL = 1 -> STREHL_GUIDE_TONE_LEVEL acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GUIDE_TONE_SOURCE = 1 -> STREHL_GUIDE_TONE_SOURCE acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_SUBJECT = off -> STREHL_SUBJECT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'machine', 'merge only') 2 taken 0
+    STREHL_GLINT_LAYER_CUT = off -> STREHL_GLINT_LAYER_CUT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_DUMP = 1 -> STREHL_GLINT_LAYER_DUMP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'machine', 'finished') 2 taken 0
+    STREHL_GLINT_LAYER_CUT = off -> STREHL_GLINT_LAYER_CUT acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_GLINT_LAYER_DUMP = 1 -> STREHL_GLINT_LAYER_DUMP acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'refused', 'merge only') 5 taken 0
+    STREHL_RESTORE_SHORT_STAND_IN = on -> STREHL_RESTORE_SHORT_STAND_IN acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_STEADY_CUTOFF = on -> STREHL_RESTORE_STEADY_CUTOFF acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_TILES = capped -> STREHL_RESTORE_TILES acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_TONE_PIN = step -> STREHL_TONE_PIN acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_DITHER = tpdf -> STREHL_DITHER acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+## ('after', 'refused', 'finished') 5 taken 0
+    STREHL_RESTORE_SHORT_STAND_IN = on -> STREHL_RESTORE_SHORT_STAND_IN acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_STEADY_CUTOFF = on -> STREHL_RESTORE_STEADY_CUTOFF acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_RESTORE_TILES = capped -> STREHL_RESTORE_TILES acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_TONE_PIN = step -> STREHL_TONE_PIN acts after the merge: add finished=True, if finish takes it, or it needs a whole render
+    STREHL_DITHER = tpdf -> STREHL_DITHER acts after the merge: add finished=True, if finish takes it, or it needs a whole render

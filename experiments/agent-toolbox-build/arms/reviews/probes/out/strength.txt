@@ -1,0 +1,19 @@
+scarab-1 0.868 (0.882; -0.002) 0.923 (0.935; +0.003) 0.945 (0.956; +0.005) 0.934 (0.945; +0.004)
+scarab-2 0.847 (0.857; +0.007) 0.921 (0.927; +0.011) 0.955 (0.960; +0.005) 0.938 (0.943; +0.008)
+scarab-3 0.857 (0.874; +0.007) 0.924 (0.932; +0.004) 0.961 (0.965; +0.001) 0.940 (0.946; +0.010)
+How strongly each picture draws against its own single shots: 1 as they do. 2255 cells of 40 px hold drawing that counts.
+At the middle cell, and in brackets all cells together, where the strongest drawing rules.
+
+size of detail            finest            fine          middle         judge's
+  its waves, px    half over 4.3   half over 7.4  half over 12.6   half over 8.9
+master               0.87 (0.77)     0.93 (0.85)     0.96 (0.90)     0.95 (0.87)
+  without clipped     0.96 (0.91)     0.97 (0.94)     0.98 (0.96)     0.97 (0.95)
+  with clipped       0.81 (0.77)     0.91 (0.85)     0.95 (0.90)     0.93 (0.87)
+Clipped: 1014 cells hold light over the sensor's white, taken from the shorter exposure.
+
+Held against two shots in each cell, neighbours among the planes 0 to 142. The weaker draws 0.99 of the stronger; the pairs beside them share 0.93 of what they share.
+447 more cells hold the rim of blurred light that passes, and were left out: .with_rims has the figures with them.
+Controls on these cells: flat, with the grain of a shot -0.00 -0.00 -0.00 -0.00; the mean of the two shots 1.03 1.00 1.00 1.00; the shots blurred by 0.7 px 0.58 0.81 0.93 0.87; the shots with as much grain again 1.00 1.00 1.00 1.00; the shots drawn 1.1 times as strongly 1.10 1.10 1.10 1.10.
+Weakest in master: 3540, 2780 (0.07, plane 132); 3580, 2900 (0.09, plane 134); 3420, 3260 (0.10, plane 140); 3380, 2180 (0.12, plane 114).
+beetle 1.211 (1.214; +0.001) 1.111 (1.113; +0.001) 1.052 (1.053; +0.002) 1.087 (1.088; -0.003)
+dragonfly 1.050 (1.064; -0.000) 1.047 (1.057; -0.003) 1.036 (1.041; -0.004) 1.043 (1.050; +0.003)

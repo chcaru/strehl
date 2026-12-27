@@ -1,0 +1,16 @@
+scarab-1 today                                              over 1, 1.25, 4 %: [914, 647, 42] of 901800
+scarab-1 flat, no noise                                     over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 flat 900 with 14 DN, planes with no pattern        over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 the same, the noise told at half                   over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 shot 20 against all others                         over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 shot 42 against all others                         over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 shot 64 against all others                         over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 shot 86 against all others                         over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 shot 108 against all others                        over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 shot 130 against all others                        over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 shot 152 against all others                        over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 shot 174 against all others                        over 1, 1.25, 4 %: [0, 0, 0] of 901800
+scarab-1 today, drawn stronger by 0.3 of its finest         over 1, 1.25, 4 %: [1954, 1441, 116] of 901800
+scarab-1 today, drawn stronger by 1 of its finest           over 1, 1.25, 4 %: [6268, 4758, 601] of 901800
+scarab-1 one middle shot, drawn stronger by 1               over 1, 1.25, 4 %: [11, 6, 0] of 901800
+scarab-1 today moved by one px across                       over 1, 1.25, 4 %: [1001, 714, 43] of 901800

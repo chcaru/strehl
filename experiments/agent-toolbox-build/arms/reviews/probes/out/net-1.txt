@@ -1,0 +1,24 @@
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+price.OVER 1.25 nets.OVER 1.0
+===== scarab-1
+Drawing: 147 cells lost before, 0 of them back, 0 newly lost.
+Black ground, 204304 px round 4807, 5525, 10.5 DN in green: red -0.00, green -0.00, blue -0.00 DN where it changes most, 8 to 16 px from its edge. Within the line of 0.1 DN.
+  Whether it shows after Develop was not asked: give S= and finished places.
+Smooth light, 484 cells: NEW light that no near plane has in 0, such light gone from 0; NEW dark under every near plane in 0, gone from 0. A veil put in on purpose is seen in 83 %.
+Glints, 290: 0 have a top over a tenth lower, 0 over a tenth higher. Rims round 290: 0 got a wider bright one, 0 a wider dark one.
+  The middle glint has 0.41 of the highest top that a near shot has there before, 0.41 after.
+  Their colour moved by over a tenth, away from the shot that draws them, in 0.
+Net, a mesh of one px on and one off that no plane holds: 553 squares of 2 px before, 8 after. Of one of 4 % of the light, put in on purpose, 37% is found: a weaker one can be there unseen.
+Plain dark cells, 39 at 10 DN: grain 0.61 of one shot's before, 0.61 after. Their light rose by +0.00 DN at the middle, +0.00 in the highest hundredth, the most at 4844, 5016.
+Finest detail beside light over white, 398 cells of 24 px: alike to the sharp shot by 0.905 before, 0.912 after; 3 worse, 19 better by over 0.02.
+Finest detail further off, 122 cells of 24 px: alike to the sharp shot by 0.952 before, 0.953 after; 1 worse, 0 better by over 0.02.
+Held against the shots as well as against before: smooth light, rims, the colour of glints, the net, grain, finest detail, drawing. Against before alone: the ground, which tops are lower or higher, the light of plain dark cells.
+Look at:
+  finest detail less alike: 4268, 4768 (-15.2 %); 4772, 4624 (-5.7 %); 4148, 4528 (-5.4 %); 4196, 4600 (-2.2 %)
+today squares inside over 1, 1.25 %: [725, 553] whole place: [914, 647]
+whole squares inside over 1, 1.25 %: [15, 8] whole place: [45, 25]
+planted 1 % 1 noise, over 1 %: 0.006; 1 noise, over 1.25 %: 0.004; 3 noise, over 1 %: 0.003; 3 noise, over 1.25 %: 0.002
+planted 2 % 1 noise, over 1 %: 0.016; 1 noise, over 1.25 %: 0.008; 3 noise, over 1 %: 0.006; 3 noise, over 1.25 %: 0.003
+planted 4 % 1 noise, over 1 %: 0.371; 1 noise, over 1.25 %: 0.296; 3 noise, over 1 %: 0.211; 3 noise, over 1.25 %: 0.149
+planted 8 % 1 noise, over 1 %: 0.715; 1 noise, over 1.25 %: 0.686; 3 noise, over 1 %: 0.649; 3 noise, over 1.25 %: 0.622
