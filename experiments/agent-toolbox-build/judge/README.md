@@ -279,6 +279,11 @@ and passed with the shots drawn one at a time. The other sets were not run again
 tests and words were changed. `recount.py` still gives all as published, both readers' records still
 count, and the first screen has 45 lines. The programs were those of main 016109183.
 
+After the second read, with main aafd18397 (whole-stack jobs) in it, and the same programs: the judge
+set (61 tests, the two with real masters in a process of their own), guards, gaps, p1 and the help
+pages, all sound but for the same want of memory in the bytes of the made stack. The judge set makes no
+job that main counts as one of a whole stack, and main's own test of that passes.
+
 ## What is open
 
 - **The checks are coarse.** Both readers knew the blurred and the lit sides at once, and knew
