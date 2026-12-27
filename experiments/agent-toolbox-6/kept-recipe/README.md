@@ -63,6 +63,20 @@ would hold 75 MB. A 16-bit mask alone would hold a quarter of that.
 Native, 300 px each, row 108, column 0 of the cut, where the two differ most. Left to right: the pit
 cure alone; Python's mix; the engine's from data; the difference of the last two, enlarged 257 times.
 
+## After an independent reading
+
+An independent reader ran it again: line 0, the data file's hash and six pictures came out the same. Its
+own runs, all MEASURED by it, with one colour limit for both sides:
+
+- **Three layers in place of one**, sorted by brightness, meet line 1 with no build: most 15, none over
+  16. Two layers: 18, 3 px. The splits were chosen after the failure, so the verdict above stands.
+- **Near the look A2 the same file misses by more:** most 138, 4,689 px over 16.
+- **Data made on one merge is laid on another**, exit 0, without a word.
+- The developed picture's record does name the colour limit where the master has a record. The cut has
+  none.
+
+The run began from two finished merges, and the data file holds the finished light of the second one.
+
 ## Written by hand, because no bench call did it
 
 1. Cutting one place out of a master and writing it as a master that `develop` accepts.
