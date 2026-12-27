@@ -1,0 +1,46 @@
+scarab-1 cells 480 planes 182 real 441 and no rim 243
+scarab-3 cells 1800 planes 182 real 1301 and no rim 883
+scarab-2 cells 1849 planes 182 real 1051 and no rim 715
+scarab-3 px over .6 2.39% clipped 1.16%
+scarab-2 px over .6 2.38% clipped 1.14%
+scarab-1 px over .6 3.30% clipped 1.64%
+## scarab-3: touched 1.35%, over a half 0.66%
+  tiles of 96 px where no shot reaches .6: 299; the mask touches 0 of them  at []
+  mask px farther than 5, 12, 24 px from a px that a shot holds over 0.6: 19.00%, 0.04%, 0.00%
+  mask px farther than 5, 12, 24 px from a px that a shot holds over 1.0: 37.13%, 0.44%, 0.00%
+  pieces 58; with no clipped px in any shot 0: 
+  mask px judged 12835: `on` nearer the two shots 95.0%, farther 0.7%
+   farthest, inside: x, y, cure, on: [(3233, 2630, 9.7, 19.0), (3242, 2711, 9.8, 18.9), (3541, 2838, 3.8, 5.4), (2816, 800, 0.0, 0.0), (2816, 800, 0.0, 0.0), (2816, 800, 0.0, 0.0), (2816, 800, 0.0, 0.0), (2816, 800, 0.0, 0.0)]
+   missed most: x, y, cure, on: [(3738, 2541, 48.5, 16.6), (3240, 2602, 50.7, 17.4), (3287, 2645, 47.5, 19.7), (3690, 2787, 41.2, 18.0), (3141, 2810, 35.0, 13.9), (3529, 2804, 33.6, 9.0), (4046, 2828, 32.0, 15.2), (3652, 2585, 16.4, 1.8)]
+  clipped cells 275: `on` nearer by over a tenth in 27; of these the mask touches (over 2 %) 21, leaves 5; of the gain in squared distance the mix keeps 96%; distance mean cure 11.24 on 9.89 mix 9.71
+  all cells 871: `on` nearer by over a tenth in 28; of these the mask touches (over 2 %) 22, leaves 5; of the gain in squared distance the mix keeps 96%; distance mean cure 5.12 on 4.80 mix 4.63
+  touched cells        23: distance, middle: cure 28.8, on 11.3, mix 12.0 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.55 0.55, on 0.97 0.97, mix 0.96 0.96
+  covered over .6       5: distance, middle: cure 50.0, on 12.0, mix 12.1 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.24 0.28, on 0.98 0.98, mix 0.98 0.98
+  covered .02 to .3    15: distance, middle: cure 23.0, on 10.6, mix 10.8 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.74 0.69, on 0.97 0.97, mix 0.95 0.93
+  left, clipped       248: distance, middle: cure 8.6, on 8.8, mix 8.6 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.94 0.94, on 0.94 0.94, mix 0.94 0.94
+## scarab-2: touched 2.11%, over a half 0.97%
+  tiles of 96 px where no shot reaches .6: 320; the mask touches 1 of them  at [(1904, 2448)]
+  mask px farther than 5, 12, 24 px from a px that a shot holds over 0.6: 24.49%, 0.11%, 0.00%
+  mask px farther than 5, 12, 24 px from a px that a shot holds over 1.0: 43.30%, 0.61%, 0.00%
+  pieces 86; with no clipped px in any shot 0: 
+  mask px judged 16001: `on` nearer the two shots 92.5%, farther 2.2%
+   farthest, inside: x, y, cure, on: [(2335, 2556, 35.0, 57.3), (2157, 3638, 11.3, 25.9), (1913, 2509, 20.6, 29.7), (2473, 3321, 8.0, 15.2), (2093, 3854, 19.1, 25.2), (2479, 3804, 8.6, 11.6), (512, 1920, 0.0, 0.0), (512, 1920, 0.0, 0.0)]
+   missed most: x, y, cure, on: [(2434, 3660, 52.5, 14.7), (2239, 3328, 52.4, 15.8), (2092, 2717, 44.3, 9.4), (2410, 3086, 41.2, 10.2), (2307, 3535, 32.0, 10.0), (2436, 3552, 68.1, 42.6), (2260, 3624, 45.4, 14.7), (2101, 2457, 39.4, 19.3)]
+  clipped cells 289: `on` nearer by over a tenth in 57; of these the mask touches (over 2 %) 33, leaves 21; of the gain in squared distance the mix keeps 87%; distance mean cure 12.47 on 10.97 mix 10.95
+  all cells 705: `on` nearer by over a tenth in 64; of these the mask touches (over 2 %) 37, leaves 24; of the gain in squared distance the mix keeps 87%; distance mean cure 6.54 on 6.02 mix 5.90
+  touched cells        46: distance, middle: cure 21.1, on 10.4, mix 11.1 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.76 0.70, on 0.96 0.96, mix 0.95 0.94
+  covered .02 to .3    37: distance, middle: cure 20.5, on 10.2, mix 11.0 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.81 0.77, on 0.95 0.94, mix 0.94 0.92
+  left, clipped       238: distance, middle: cure 9.3, on 9.5, mix 9.3 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.94 0.92, on 0.94 0.93, mix 0.94 0.92
+## scarab-1: touched 1.41%, over a half 0.85%
+  tiles of 96 px where no shot reaches .6: 60; the mask touches 0 of them  at []
+  mask px farther than 5, 12, 24 px from a px that a shot holds over 0.6: 13.09%, 0.10%, 0.00%
+  mask px farther than 5, 12, 24 px from a px that a shot holds over 1.0: 33.59%, 2.44%, 0.02%
+  pieces 12; with no clipped px in any shot 0: 
+  mask px judged 638: `on` nearer the two shots 94.7%, farther 0.0%
+   farthest, inside: x, y, cure, on: [(3840, 4172, 0.0, 0.0), (3840, 4172, 0.0, 0.0), (3840, 4172, 0.0, 0.0), (3840, 4172, 0.0, 0.0), (3840, 4172, 0.0, 0.0), (3840, 4172, 0.0, 0.0), (3840, 4172, 0.0, 0.0), (3840, 4172, 0.0, 0.0)]
+   missed most: x, y, cure, on: [(4188, 4996, 17.8, 2.0), (4463, 4830, 19.2, 3.9), (4327, 4906, 16.0, 3.0), (4383, 5133, 10.7, 2.1), (4094, 5274, 11.5, 2.5), (4440, 4737, 9.0, 1.8), (4348, 4946, 14.8, 5.8), (4290, 4680, 11.5, 4.7)]
+  clipped cells 99: `on` nearer by over a tenth in 3; of these the mask touches (over 2 %) 2, leaves 1; of the gain in squared distance the mix keeps 95%; distance mean cure 9.31 on 9.64 mix 8.97
+  all cells 243: `on` nearer by over a tenth in 3; of these the mask touches (over 2 %) 2, leaves 1; of the gain in squared distance the mix keeps 95%; distance mean cure 4.94 on 5.44 mix 4.81
+  touched cells         2: distance, middle: cure 28.7, on 11.7, mix 12.0 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.65 0.65, on 1.01 1.04, mix 1.01 1.03
+  covered .02 to .3     2: distance, middle: cure 28.7, on 11.7, mix 12.0 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.65 0.65, on 1.01 1.04, mix 1.01 1.03
+  left, clipped        97: distance, middle: cure 8.2, on 8.6, mix 8.2 | strength 4.5 to 6.2 and 3.3 to 4.5 px, together: cure 0.96 0.96, on 0.96 0.96, mix 0.96 0.96

@@ -1,0 +1,42 @@
+## scarab-3 (2816, 800) (2138, 2304)
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+  my cure = his cure, every bit: True | my both = his both: True
+  my cure against the cure's whole master      99 % 0.000008  most 0.0012  worst tile 0.00003  px over .02 in the root 0.0000%  same bits 29.5%
+  MUST FAIL today's whole master               99 % 0.011913  most 14.6718  worst tile 0.05782  px over .02 in the root 3.6625%  same bits 0.2%
+  MUST FAIL the cure's master for `both`       99 % 0.009764  most 5.6487  worst tile 0.14273  px over .02 in the root 3.4660%  same bits 0.2%
+  MUST FAIL `on` alone for `both`              99 % 0.000447  most 0.0459  worst tile 0.00134  px over .02 in the root 0.0226%  same bits 1.4%
+  MUST FAIL `both` moved by 1 px               99 % 0.138250  most 13.9982  worst tile 0.17281  px over .02 in the root 13.8730%  same bits 0.0%
+  MUST FAIL `both` moved by a tenth of a px    99 % 0.013825  most 1.3998  worst tile 0.01728  px over .02 in the root 0.8352%  same bits 0.0%
+  `both` 1 % brighter                          99 % 0.003598  most 0.2835  worst tile 0.00485  px over .02 in the root 0.0000%  same bits 0.0%
+  MUST FAIL a piece of 300 px of the cure in it 99 % 0.000089  most 0.0109  worst tile 0.00053  px over .02 in the root 0.0137%  same bits 96.9%
+## scarab-2 (512, 1920) (2228, 2208)
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+  my cure = his cure, every bit: True | my both = his both: True
+  my cure against the cure's whole master      99 % 0.000003  most 0.0031  worst tile 0.00002  px over .02 in the root 0.0001%  same bits 25.3%
+  MUST FAIL today's whole master               99 % 0.016440  most 12.7117  worst tile 0.08234  px over .02 in the root 4.2635%  same bits 1.5%
+  MUST FAIL the cure's master for `both`       99 % 0.015279  most 6.7958  worst tile 0.05312  px over .02 in the root 4.5821%  same bits 1.4%
+  MUST FAIL `on` alone for `both`              99 % 0.000717  most 0.0429  worst tile 0.00120  px over .02 in the root 0.0377%  same bits 3.2%
+  MUST FAIL `both` moved by 1 px               99 % 0.133392  most 16.8271  worst tile 0.16747  px over .02 in the root 12.6847%  same bits 0.0%
+  MUST FAIL `both` moved by a tenth of a px    99 % 0.013339  most 1.6827  worst tile 0.01675  px over .02 in the root 0.7998%  same bits 0.0%
+  `both` 1 % brighter                          99 % 0.003616  most 0.2973  worst tile 0.00456  px over .02 in the root 0.0000%  same bits 0.0%
+  MUST FAIL a piece of 300 px of the cure in it 99 % 0.000005  most 0.0021  worst tile 0.00002  px over .02 in the root 0.0000%  same bits 96.9%
+## scarab-1 (3840, 4172) (1288, 1492)
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+  my cure = his cure, every bit: True | my both = his both: True
+  my cure against the cure's whole master      99 % 0.000028  most 0.0010  worst tile 0.00003  px over .02 in the root 0.0000%  same bits 14.5%
+  MUST FAIL today's whole master               99 % 0.011936  most 11.4460  worst tile 0.04853  px over .02 in the root 7.9229%  same bits 2.1%
+  MUST FAIL the cure's master for `both`       99 % 0.012147  most 0.7250  worst tile 0.00520  px over .02 in the root 8.5677%  same bits 1.9%
+  MUST FAIL `on` alone for `both`              99 % 0.000362  most 0.0059  worst tile 0.00016  px over .02 in the root 0.0143%  same bits 5.2%
+  MUST FAIL `both` moved by 1 px               99 % 0.241437  most 12.7551  worst tile 0.15833  px over .02 in the root 16.8340%  same bits 0.0%
+  MUST FAIL `both` moved by a tenth of a px    99 % 0.024144  most 1.2755  worst tile 0.01583  px over .02 in the root 0.9715%  same bits 0.0%
+  `both` 1 % brighter                          99 % 0.006340  most 0.2298  worst tile 0.00349  px over .02 in the root 0.0000%  same bits 0.0%
+  MUST FAIL a piece of 300 px of the cure in it 99 % 0.001861  most 0.1647  worst tile 0.00266  px over .02 in the root 0.6552%  same bits 88.3%

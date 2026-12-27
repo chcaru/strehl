@@ -1,0 +1,18 @@
+master-87676d15: 6336 x 9504 upright (guessed), 1 render. It begins with 'standF', the newest, 21 minutes old.
+  Which way is up was guessed; S.turn = 0, 1, 2 or 3 quarter turns to the left mends it.
+  Settings: Strehl's plain ones; none of a person's are known here.
+master-b9abfb6a: 6336 x 9504 upright (guessed), 1 render. It begins with 'standN', the newest, 21 minutes old.
+  Which way is up was guessed; S.turn = 0, 1, 2 or 3 quarter turns to the left mends it.
+  Settings: Strehl's plain ones; none of a person's are known here.
+G:\strehl-work\qf-review-scarabglints\deck8: 40 cards. 6 by lot, 10 largest, 1 flat dark, 1 the ground, 20 picked; 18 of them alike by numbers and not shown; 20 hidden checks. The animal: Strehl's ground, and what the animal encloses. The places are drawn from 52% of it.
+Both are developed with the black, white, ground key and colour limit of "F": white 1.091, black 4.6e-05. "N" measured 1.091 and 4.6e-05 for itself.
+20 [(2416, 3801), (2149, 3626), (3384, 2728), (2632, 3546), (3130, 2883), (1951, 3492), (2139, 2633), (2082, 3847), (4000, 4506), (2567, 3099), (3670, 2883), (2311, 3573), (2608, 3376), (2107, 2805), (2389, 3145), (2928, 2996), (2232, 3823), (2574, 2918), (2559, 2680), (3136, 2645)]
+A deck of 40 cards, not read yet: G:\strehl-work\qf-review-scarabglints\deck8\card-01.png and on; for a telephone G:\strehl-work\qf-review-scarabglints\deck8\page.html.
+On each card: a single shot, then A, then B, and a second shot where the place is deep; above as it is, below 2 stops brighter.
+Say which side is NEARER TO THE SHOT in form, light and colour: "A", "B" or "alike". Grain that the shot has and a merge averages away counts for neither side; a thing that no shot has counts against its side. Without a shot, say which side is drawn better.
+Both wrong alike is "alike". Rings and hard edges that the shot has not count against their side, crisp as it looks.
+A difference that you see, however slight, is a side; "alike" is where you see none, or cannot say which is nearer.
+Some cards are checks: a reader who fails them gets no counts. Look at every card before you answer, then
+  d = judge('G:/strehl-work/qf-review-scarabglints/deck8'); d.read({1: 'A', 2: 'alike', 3: 'B: the hair is whole', ...}, by='who read it', before=0)
+before= is how many decks of these two pictures you have read already, a copy of this one too: say it truly, for no file can know.
+Once only: the key opens with it. Do not look for the key before: the deck would say so for good.

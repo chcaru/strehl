@@ -1,0 +1,92 @@
+(6336, 9504, 3) float32
+scarab-3 px changed 63094 read back the same: True
+scarab-2 px changed 98197 read back the same: True
+scarab-1 px changed 26190 read back the same: True
+master-db954dd3: 6336 x 9504 upright (guessed), 1 render. It begins with 'stand', the newest, just made.
+  Which way is up was guessed; S.turn = 0, 1, 2 or 3 quarter turns to the left mends it.
+  Settings: Strehl's plain ones; none of a person's are known here.
+stand 1 (9504, 6336)
+  upright ...
+  outline ...
+  rim ...
+  level ...
+  hairs ...
+  crumbs ...
+  fill ...
+  hold ...
+ASKS 30
+   crumb 1666,4567 : found here, 956 px, and the chosen picture has nothing filled there; in the finished file up to 250 of 255, 966 px by more than 8
+   outline 4472,6888 : 436 px of light beyond the chosen outline; in the finished file up to 78 of 255, 255 px by more than 8
+   outline 4681,5091 : 253 px of light beyond the chosen outline; in the finished file up to 99 of 255, 174 px by more than 8
+   outline 2858,8840 : 303 px of light beyond the chosen outline; in the finished file up to 38 of 255, 199 px by more than 8
+   outline 1886,2447 : 417 px of light beyond the chosen outline; in the finished file up to 29 of 255, 131 px by more than 8
+   outline 1705,3469 : 652 px of light beyond the chosen outline; in the finished file up to 11 of 255, 42 px by more than 8
+   outline 4254,6872 : 141 px of light beyond the chosen outline; in the finished file up to 56 of 255, 77 px by more than 8
+   outline 1740,3215 : 323 px of light beyond the chosen outline; in the finished file up to 19 of 255, 86 px by more than 8
+   outline 4393,6778 : 121 px of light beyond the chosen outline; in the finished file up to 35 of 255, 73 px by more than 8
+   outline 4859,6426 : 60 px of light beyond the chosen outline; in the finished file up to 66 of 255, 46 px by more than 8
+   outline 4802,6501 : 97 px of light beyond the chosen outline; in the finished file up to 31 of 255, 67 px by more than 8
+   outline 2825,8739 : 183 px of light beyond the chosen outline; in the finished file up to 16 of 255, 66 px by more than 8
+   outline 1749,3197 : 202 px of light beyond the chosen outline; in the finished file up to 15 of 255, 65 px by more than 8
+   outline 4331,6954 : 92 px of light beyond the chosen outline; in the finished file up to 33 of 255, 53 px by more than 8
+   outline 1776,3023 : 155 px of light beyond the chosen outline; in the finished file up to 12 of 255, 30 px by more than 8
+   outline 1750,3127 : 193 px of light beyond the chosen outline; in the finished file up to 12 of 255, 20 px by more than 8
+   outline 1682,4055 : 104 px of light beyond the chosen outline; in the finished file up to 15 of 255, 14 px by more than 8
+   outline 2400,1836 : 122 px of light beyond the chosen outline; in the finished file up to 8 of 255, 0 px by more than 8
+   outline 1805,2790 : 92 px of light beyond the chosen outline; in the finished file up to 11 of 255, 9 px by more than 8
+   outline 1757,3148 : 92 px of light beyond the chosen outline; in the finished file up to 6 of 255, 0 px by more than 8
+   outline 4189,6041 : 91 px of light beyond the chosen outline; in the finished file up to 15 of 255, 6 px by more than 8
+   outline 1696,3854 : 88 px of light beyond the chosen outline; in the finished file up to 6 of 255, 0 px by more than 8
+   outline 4119,7920 : 63 px of light beyond the chosen outline; in the finished file up to 22 of 255, 8 px by more than 8
+   outline 1729,3147 : 143 px of light beyond the chosen outline; in the finished file up to 3 of 255, 0 px by more than 8
+   outline 1690,3826 : 92 px of light beyond the chosen outline; in the finished file up to 5 of 255, 0 px by more than 8
+   outline 1752,6448 : 150 px of light beyond the chosen outline; in the finished file up to 3 of 255, 0 px by more than 8
+   outline 1958,7225 : 72 px of light beyond the chosen outline; in the finished file up to 5 of 255, 0 px by more than 8
+   outline 1735,4827 : 93 px of light beyond the chosen outline; in the finished file up to 4 of 255, 0 px by more than 8
+   outline 1548,6784 : 68 px of light beyond the chosen outline; in the finished file up to 4 of 255, 0 px by more than 8
+   outline 1504,2939 : 61 px of light beyond the chosen outline; in the finished file up to 5 of 255, 0 px by more than 8
+master-df6be1ae: 6336 x 9504 upright (guessed), 1 render. It begins with 'scarab-cure3', the newest, 21 hours old.
+  Which way is up was guessed; S.turn = 0, 1, 2 or 3 quarter turns to the left mends it.
+  Settings: Strehl's plain ones; none of a person's are known here.
+cure 1 (9504, 6336)
+  upright ...
+  outline ...
+  rim ...
+  level ...
+  hairs ...
+  crumbs ...
+  fill ...
+  hold ...
+ASKS 31
+   crumb 1666,4567 : found here, 956 px, and the chosen picture has nothing filled there; in the finished file up to 250 of 255, 966 px by more than 8
+   outline 4472,6888 : 436 px of light beyond the chosen outline; in the finished file up to 78 of 255, 255 px by more than 8
+   outline 4681,5091 : 253 px of light beyond the chosen outline; in the finished file up to 99 of 255, 174 px by more than 8
+   outline 2858,8840 : 303 px of light beyond the chosen outline; in the finished file up to 38 of 255, 199 px by more than 8
+   outline 1887,2447 : 425 px of light beyond the chosen outline; in the finished file up to 29 of 255, 131 px by more than 8
+   outline 1705,3469 : 652 px of light beyond the chosen outline; in the finished file up to 11 of 255, 42 px by more than 8
+   outline 4254,6872 : 141 px of light beyond the chosen outline; in the finished file up to 56 of 255, 77 px by more than 8
+   outline 1740,3215 : 323 px of light beyond the chosen outline; in the finished file up to 19 of 255, 86 px by more than 8
+   outline 4393,6778 : 121 px of light beyond the chosen outline; in the finished file up to 35 of 255, 73 px by more than 8
+   outline 4859,6426 : 60 px of light beyond the chosen outline; in the finished file up to 66 of 255, 46 px by more than 8
+   outline 4802,6501 : 97 px of light beyond the chosen outline; in the finished file up to 31 of 255, 67 px by more than 8
+   outline 2825,8739 : 183 px of light beyond the chosen outline; in the finished file up to 16 of 255, 66 px by more than 8
+   outline 1749,3197 : 202 px of light beyond the chosen outline; in the finished file up to 15 of 255, 65 px by more than 8
+   outline 4331,6954 : 92 px of light beyond the chosen outline; in the finished file up to 33 of 255, 53 px by more than 8
+   outline 1776,3023 : 155 px of light beyond the chosen outline; in the finished file up to 12 of 255, 30 px by more than 8
+   outline 1750,3127 : 193 px of light beyond the chosen outline; in the finished file up to 12 of 255, 20 px by more than 8
+   outline 1682,4055 : 104 px of light beyond the chosen outline; in the finished file up to 15 of 255, 14 px by more than 8
+   outline 2400,1836 : 122 px of light beyond the chosen outline; in the finished file up to 8 of 255, 0 px by more than 8
+   outline 1805,2790 : 92 px of light beyond the chosen outline; in the finished file up to 11 of 255, 9 px by more than 8
+   outline 1757,3148 : 92 px of light beyond the chosen outline; in the finished file up to 6 of 255, 0 px by more than 8
+   outline 4189,6041 : 91 px of light beyond the chosen outline; in the finished file up to 15 of 255, 6 px by more than 8
+   outline 1696,3854 : 88 px of light beyond the chosen outline; in the finished file up to 6 of 255, 0 px by more than 8
+   outline 4119,7920 : 63 px of light beyond the chosen outline; in the finished file up to 22 of 255, 8 px by more than 8
+   outline 1729,3147 : 143 px of light beyond the chosen outline; in the finished file up to 3 of 255, 0 px by more than 8
+   outline 1690,3826 : 92 px of light beyond the chosen outline; in the finished file up to 5 of 255, 0 px by more than 8
+   outline 1752,6448 : 150 px of light beyond the chosen outline; in the finished file up to 3 of 255, 0 px by more than 8
+   outline 1958,7225 : 72 px of light beyond the chosen outline; in the finished file up to 5 of 255, 0 px by more than 8
+   outline 1735,4827 : 93 px of light beyond the chosen outline; in the finished file up to 4 of 255, 0 px by more than 8
+   outline 1934,2418 : 60 px of light beyond the chosen outline; in the finished file up to 5 of 255, 0 px by more than 8
+   outline 1548,6784 : 68 px of light beyond the chosen outline; in the finished file up to 4 of 255, 0 px by more than 8
+   outline 1504,2939 : 61 px of light beyond the chosen outline; in the finished file up to 5 of 255, 0 px by more than 8
+done

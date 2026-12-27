@@ -1,0 +1,62 @@
+exceptions: ['5841a434f4752d4a']
+scarab-1: 99 % of the window lie within 0.000629 of this master, the middle 0.000005, the most 0.0149; its light over the window's 0.99993
+scarab-2: 99 % of the window lie within 0.000948 of this master, the middle 0.000000, the most 0.0149; its light over the window's 0.99996
+scarab-3: 99 % of the window lie within 0.000663 of this master, the middle 0.000002, the most 0.0169; its light over the window's 0.99985
+scarab-1, scarab-2, scarab-3: over the line of 0.0005. THIS ONE MASTER GOES ON: over the line, and taken for a TRIAL alone: the independent reader's ruling in the section "The refused master" of its review, and the root's word on it
+the ruled master -> went through: 'over the line, and taken for a TRIAL alone: the independent reader\'s ruling in the secti
+scarab-1: 99 % of the window lie within 0.000629 of this master, the middle 0.000005, the most 0.0149; its light over the window's 0.99993
+scarab-2: 99 % of the window lie within 0.000948 of this master, the middle 0.000000, the most 0.0149; its light over the window's 0.99996
+scarab-3: 99 % of the window lie within 0.000663 of this master, the middle 0.000002, the most 0.0169; its light over the window's 0.99985
+the restoration of this master, from its log:
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5647 MB device memory); bit-identical to the CPU fold
+   optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.53 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+   R: cutoff 0.685 cycles/px (fitted 0.864, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.08/1.08/1.08; system -> restored (target) MTF at 0.2/0.3/0.4 0.64->0.80 (0.80) 0.43->0.60 (0.61) 0.25->0.38 (0.41); kernel radi
+   G: cutoff 0.768 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.11/1.11/1.11; system -> restored (target) MTF at 0.2/0.3/0.4 0.70->0.80 (0.80) 0.49->0.60 (0.61) 0.31->0.40 (0.41); kernel radi
+   B: cutoff 0.884 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.06/1.06/1.06; system -> restored (target) MTF at 0.2/0.3/0.4 0.71->0.80 (0.80) 0.53->0.59 (0.61) 0.36->0.38 (0.41); kernel radi
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.53 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.67
+and of the cure's whole master:
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5570 MB device memory); bit-identical to the CPU fold
+   optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.53 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+   R: cutoff 0.685 cycles/px (fitted 0.864, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.10/1.10/1.10; system -> restored (target) MTF at 0.2/0.3/0.4 0.65->0.79 (0.80) 0.43->0.58 (0.61) 0.25->0.37 (0.41); kernel radi
+   G: cutoff 0.768 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.09/1.09/1.09; system -> restored (target) MTF at 0.2/0.3/0.4 0.69->0.79 (0.80) 0.48->0.59 (0.61) 0.30->0.39 (0.41); kernel radi
+   B: cutoff 0.884 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.05/1.05/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.70->0.79 (0.80) 0.52->0.59 (0.61) 0.35->0.38 (0.41); kernel radi
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.53 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.64
+the same, exception taken out -> refused: scarab-1, scarab-2, scarab-3: this master is not the render that the windows foretold, over the line of 0.0005. Hold the two lists above against each 
+scarab-1: 99 % of the window lie within 0.000629 of this master, the middle 0.000005, the most 0.0149; its light over the window's 0.99993
+scarab-2: 99 % of the window lie within 0.000948 of this master, the middle 0.000000, the most 0.0149; its light over the window's 0.99996
+scarab-3: 99 % of the window lie within 0.000663 of this master, the middle 0.000002, the most 0.0169; its light over the window's 0.99985
+the restoration of this master, from its log:
+   no log beside it
+and of the cure's whole master:
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5570 MB device memory); bit-identical to the CPU fold
+   optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.53 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+   R: cutoff 0.685 cycles/px (fitted 0.864, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.10/1.10/1.10; system -> restored (target) MTF at 0.2/0.3/0.4 0.65->0.79 (0.80) 0.43->0.58 (0.61) 0.25->0.37 (0.41); kernel radi
+   G: cutoff 0.768 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.09/1.09/1.09; system -> restored (target) MTF at 0.2/0.3/0.4 0.69->0.79 (0.80) 0.48->0.59 (0.61) 0.30->0.39 (0.41); kernel radi
+   B: cutoff 0.884 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.05/1.05/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.70->0.79 (0.80) 0.52->0.59 (0.61) 0.35->0.38 (0.41); kernel radi
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.53 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.64
+one px changed -> refused: scarab-1, scarab-2, scarab-3: this master is not the render that the windows foretold, over the line of 0.0005. Hold the two lists above against each 
+scarab-1: 99 % of the window lie within 0.006398 of this master, the middle 0.000056, the most 9.6211; its light over the window's 1.00001
+scarab-2: 99 % of the window lie within 0.019144 of this master, the middle 0.000012, the most 6.2821; its light over the window's 1.00020
+scarab-3: 99 % of the window lie within 0.011368 of this master, the middle 0.000018, the most 11.5326; its light over the window's 1.00002
+the restoration of this master, from its log:
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5570 MB device memory); bit-identical to the CPU fold
+   optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.53 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+   R: cutoff 0.685 cycles/px (fitted 0.864, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.10/1.10/1.10; system -> restored (target) MTF at 0.2/0.3/0.4 0.65->0.79 (0.80) 0.43->0.58 (0.61) 0.25->0.37 (0.41); kernel radi
+   G: cutoff 0.768 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.09/1.09/1.09; system -> restored (target) MTF at 0.2/0.3/0.4 0.69->0.79 (0.80) 0.48->0.59 (0.61) 0.30->0.39 (0.41); kernel radi
+   B: cutoff 0.884 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.05/1.05/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.70->0.79 (0.80) 0.52->0.59 (0.61) 0.35->0.38 (0.41); kernel radi
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.53 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.64
+and of the cure's whole master:
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+   gpu fold        : ON, NVIDIA GeForce RTX 5090 (5570 MB device memory); bit-identical to the CPU fold
+   optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.53 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+   R: cutoff 0.685 cycles/px (fitted 0.864, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.10/1.10/1.10; system -> restored (target) MTF at 0.2/0.3/0.4 0.65->0.79 (0.80) 0.43->0.58 (0.61) 0.25->0.37 (0.41); kernel radi
+   G: cutoff 0.768 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.09/1.09/1.09; system -> restored (target) MTF at 0.2/0.3/0.4 0.69->0.79 (0.80) 0.48->0.59 (0.61) 0.30->0.39 (0.41); kernel radi
+   B: cutoff 0.884 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.05/1.05/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.70->0.79 (0.80) 0.52->0.59 (0.61) 0.35->0.38 (0.41); kernel radi
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.53 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.64
+today's master -> refused: scarab-1, scarab-2, scarab-3: this master is not the render that the windows foretold, over the line of 0.0005. Hold the two lists above against each 
+the trial into a folder that does not say TRIAL -> refused: this master is for a trial alone, and the folder mixed does not say TRIAL. Nothing was mixed
+a mix was left: False

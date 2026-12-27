@@ -1,0 +1,24 @@
+G:\strehl-work\qf-review-scarabglints\p7-mixer.py:23: RuntimeWarning: overflow encountered in exp
+  r = np.hypot(yy - y, xx - x); on += (2.5 * np.exp(-(r / 2.) ** 2))[..., None].astype(np.float32); cure += (.45 / (1 + np.exp((r - 13) / 1.2)))[..., None].astype(np.float32)
+made pair: touched 17262, in one piece 17262; px that differ from one piece 0; px outside the mask changed 0; most px in rows beside 512 and 1024: 0
+  each glint: the mask over it reaches [19, 18, 18, 19, 18, 18, 18, 18, 18, 18] px
+  strips that read 40 px more: 0 px differ
+  strips that read 32 px more: 0 px differ
+  strips that read 24 px more: 0 px differ
+  strips that read 12 px more: 0 px differ
+  a smear 800 px long across the border: 0 px differ
+  a row of no number in the new master: 141 px of the mix are no number; masked as such or not, nothing was said
+a master 4 rows shorter: SystemExit: the two masters differ in form: (1396, 900, 3) and (1400, 900, 3). Nothing was mixed
+a master of 16 bits: SystemExit: the two masters differ in form: (1400, 900, 3) and (1400, 900, 3). Nothing was mixed
+a master turned by a quarter: SystemExit: the two masters differ in form: (900, 1400, 3) and (1400, 900, 3). Nothing was mixed
+a packed master: ValueError: image data are not memory-mappable
+  the copy was left alone by these: True
+no record: SystemExit: the record beside this master does not name STREHL_PYRAMID_ONE_EXPOSURE = on. Nothing was mixed
+a record that names both: went through None
+MUST REFUSE: a record of another picture (its fingerprint is not this one's): went through None
+MUST REFUSE: a record with other switches besides: went through None
+must refuse: the other word of the switch: SystemExit: the record beside this master does not name STREHL_SITE_LIFT_DETAIL = whole. Nothing was mixed
+record: {'format': 0, 'picture': 'master.tiff', 'picture_sha256': 'b1b90269bf92ba224bee4c77c85f03672cd4ee3561310b006257391f8c9ae958', 'of': '2 lines', 'mask': {'px_touched': 17262, 'px_covered': 9956}, 'marks': ['EXPERIMENT', 'MIXED', 'NOT CLEARED', 'NOT TIMED'], 'owed': '8 lines'}
+  its fingerprint is the file's: True
+remake's own reading of it: went through (['EXPERIMENT', 'MIXED', 'NOT CLEARED', 'NOT TIMED'], 'its record')
+peak of this process, GB 0.44

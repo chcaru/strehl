@@ -1,0 +1,6 @@
+large-a [(8558, 'scarab-3', 3215, 2667), (4527, 'scarab-2', 2619, 3484), (2279, 'scarab-2', 1928, 2519), (2122, 'scarab-2', 2608, 3376), (1545, 'scarab-2', 2629, 3944)]
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+large-b [(1348, 'scarab-1', 4078, 5163), (1167, 'scarab-3', 3132, 3003), (1147, 'scarab-2', 2019, 2476), (1108, 'scarab-2', 2191, 3756), (961, 'scarab-3', 3283, 2951)]
+lot-a [(407, 'scarab-2', 2568, 3502), (392, 'scarab-3', 3175, 2615), (203, 'scarab-3', 3717, 2786), (180, 'scarab-2', 2484, 2750), (532, 'scarab-2', 2567, 3099)]
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+lot-b [(228, 'scarab-2', 2606, 3237), (422, 'scarab-3', 3610, 2912), (248, 'scarab-3', 3073, 2887), (392, 'scarab-2', 2083, 3783), (288, 'scarab-1', 4000, 4506)]

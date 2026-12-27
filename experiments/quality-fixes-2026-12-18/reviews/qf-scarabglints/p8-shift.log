@@ -1,0 +1,8 @@
+tiles 687 with drawing and a control that reads 336
+inside 119 shift px: middle, 9 of 10, 99 %, most [0.0287 0.1045 0.2122 0.2481] mean x, y [-0.0001 -0.0245] control middle 0.1124
+   farthest [(2368, 3679, np.float64(0.248)), (3008, 2911, np.float64(0.214)), (2496, 3551, np.float64(0.202)), (2496, 2783, np.float64(0.188)), (2368, 3807, np.float64(0.134)), (2112, 2911, np.float64(0.129))]
+outside 180 shift px: middle, 9 of 10, 99 %, most [0.0416 0.1256 0.2255 0.3425] mean x, y [ 0.0001 -0.0322] control middle 0.1124
+   farthest [(3008, 5343, np.float64(0.343)), (3648, 5215, np.float64(0.235)), (3392, 4319, np.float64(0.223)), (3776, 3295, np.float64(0.169)), (3648, 3679, np.float64(0.166)), (2112, 5471, np.float64(0.161))]
+scarab-3 all px of a tile, against the cure, 9 of 10 and most: the window's own fold [0.053 0.457] the new master [0.052 0.456] the two alike to 0.0016
+scarab-2 all px of a tile, against the cure, 9 of 10 and most: the window's own fold [0.099 0.405] the new master [0.099 0.406] the two alike to 0.0007
+scarab-1 all px of a tile, against the cure, 9 of 10 and most: the window's own fold [0.044 0.523] the new master [0.044 0.522] the two alike to 0.0007

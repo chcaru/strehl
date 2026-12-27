@@ -1,0 +1,28 @@
+flat with noise .004 of the root: middle 0.0007, 99 of 100 0.0015
+a clean round glint, no net: most in the ring round it 0.0027
+planted checker 0.005: beside the glint, planted half 0.0050, other half 0.0000
+planted columns 0.005: beside the glint, planted half 0.0050, other half 0.0000
+planted checker 0.01: beside the glint, planted half 0.0100, other half 0.0000
+planted columns 0.01: beside the glint, planted half 0.0100, other half 0.0000
+planted checker 0.02: beside the glint, planted half 0.0200, other half 0.0000
+planted columns 0.02: beside the glint, planted half 0.0200, other half 0.0000
+planted checker 0.04: beside the glint, planted half 0.0400, other half 0.0000
+planted columns 0.04: beside the glint, planted half 0.0400, other half 0.0000
+## scarab-3
+  inside 2 to 9   merge-cure 0.0016 / 0.0041 / 0.0091; merge-both 0.0032 / 0.0086 / 0.0185; fin-cure 0.0020 / 0.0053 / 0.0110; fin-both 0.0027 / 0.0069 / 0.0126; mix 0.0026 / 0.0068 / 0.0125
+  outside 2 to 9  merge-cure 0.0006 / 0.0027 / 0.0101; merge-both 0.0006 / 0.0033 / 0.0102; fin-cure 0.0007 / 0.0030 / 0.0080; fin-both 0.0008 / 0.0030 / 0.0075; mix 0.0007 / 0.0030 / 0.0080
+  far from any    merge-cure 0.0001 / 0.0008 / 0.0039; merge-both 0.0002 / 0.0009 / 0.0065; fin-cure 0.0002 / 0.0008 / 0.0044; fin-both 0.0002 / 0.0009 / 0.0043; mix 0.0002 / 0.0008 / 0.0044
+  step of the net over the edge, 35 masks (middle, 9 of 10 of its size): mix +0.0018, 0.0039; both alone +0.0018, 0.0039; cure alone +0.0014, 0.0032
+  most net brought in (x, y, cure, mix): [(3137, 2640, 0.002, 0.018), (3537, 1774, 0.001, 0.015), (3219, 2658, 0.001, 0.014), (3611, 2910, 0.003, 0.015), (4321, 3086, 0.001, 0.013)]
+## scarab-2
+  inside 2 to 9   merge-cure 0.0015 / 0.0039 / 0.0080; merge-both 0.0032 / 0.0084 / 0.0172; fin-cure 0.0020 / 0.0049 / 0.0094; fin-both 0.0026 / 0.0067 / 0.0124; mix 0.0025 / 0.0066 / 0.0123
+  outside 2 to 9  merge-cure 0.0006 / 0.0020 / 0.0083; merge-both 0.0006 / 0.0030 / 0.0099; fin-cure 0.0007 / 0.0023 / 0.0071; fin-both 0.0007 / 0.0029 / 0.0073; mix 0.0006 / 0.0023 / 0.0070
+  far from any    merge-cure 0.0001 / 0.0006 / 0.0032; merge-both 0.0001 / 0.0007 / 0.0053; fin-cure 0.0001 / 0.0007 / 0.0040; fin-both 0.0002 / 0.0008 / 0.0040; mix 0.0001 / 0.0007 / 0.0040
+  step of the net over the edge, 59 masks (middle, 9 of 10 of its size): mix +0.0022, 0.0038; both alone +0.0020, 0.0038; cure alone +0.0015, 0.0026
+  most net brought in (x, y, cure, mix): [(2570, 3502, 0.002, 0.027), (2726, 3808, 0.003, 0.023), (2484, 2749, 0.004, 0.023), (2631, 3943, 0.002, 0.02), (2620, 4099, 0.002, 0.015)]
+## scarab-1
+  inside 2 to 9   merge-cure 0.0013 / 0.0029 / 0.0064; merge-both 0.0030 / 0.0073 / 0.0119; fin-cure 0.0016 / 0.0045 / 0.0147; fin-both 0.0029 / 0.0069 / 0.0117; mix 0.0028 / 0.0067 / 0.0116
+  outside 2 to 9  merge-cure 0.0006 / 0.0020 / 0.0070; merge-both 0.0009 / 0.0037 / 0.0085; fin-cure 0.0007 / 0.0023 / 0.0062; fin-both 0.0010 / 0.0039 / 0.0081; mix 0.0007 / 0.0023 / 0.0063
+  far from any    merge-cure 0.0002 / 0.0009 / 0.0043; merge-both 0.0003 / 0.0011 / 0.0065; fin-cure 0.0002 / 0.0010 / 0.0053; fin-both 0.0003 / 0.0013 / 0.0053; mix 0.0002 / 0.0010 / 0.0053
+  step of the net over the edge, 10 masks (middle, 9 of 10 of its size): mix +0.0023, 0.0029; both alone +0.0020, 0.0026; cure alone +0.0014, 0.0027
+  most net brought in (x, y, cure, mix): [(3864, 4259, 0.004, 0.022), (5079, 5496, 0.0, 0.016), (4071, 5163, 0.001, 0.015), (5093, 5527, 0.002, 0.014), (5109, 5283, 0.004, 0.016)]
