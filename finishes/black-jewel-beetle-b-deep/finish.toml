@@ -6,7 +6,7 @@ cannot = "Its programs were written for this animal and hold its places: they fi
 of_size = [9504, 6336]                      # width and height of the merge as it lies
 turn = 1                                    # quarter turns to the left that stand it upright
 animal = "body.npy"                         # no margin: the picture is the whole frame of the merge
-disk_gb = 11
+disk_gb = 13
 pictures = ["out/black-jewel-beetle-b-deep.tiff", "out/black-jewel-beetle-b-deep.jpg", "out/black-jewel-beetle-b-deep-2400.jpg"]
 licence = "MIT OR Apache-2.0"
 rights = "The programs are free. The picture is the owner's, and so are its outline, its maps and the light round its fills."
@@ -39,6 +39,17 @@ used = "used-2.json"
 found = ""
 bits = 2
 called = "strokes and crumbs"
+
+[[fills]]
+row = "fill of a newer merge"
+things = "fills"
+light = "fills-2.npy"
+gives = "fills-3.npy"
+mask = "drawn-3.npy"
+used = "used-3.json"
+found = ""
+bits = 2
+called = "green patch"
 
 # What is kept of the chosen picture as a map: where something was done, never what light it left there. Another merge is held to it.
 
@@ -116,16 +127,45 @@ gives = ["fills-2.npy", "drawn-2.npy", "used-2.json"]
 then = "fills"
 
 [[row]]
+name = "fill of a newer merge"
+what = "A ragged green patch between two crumbs, typed by hand, that only a newer merge has. Filled from beside it, if it is there."
+kind = ["hand", "drawn"]
+changes = "light"
+mark = "drawn"
+only = "another merge"
+program = "fills.py"
+args = ["3"]
+reads = ["fills-2.npy"]
+gives = ["fills-3.npy", "drawn-3.npy", "used-3.json"]
+then = "fills"
+
+[[row]]
+name = "pink of a newer merge"
+what = "Grains in one pit, typed by hand, that a newer merge gives in pink: laid to the colour of the pale grains beside them, if they are pink. Their light and their detail stay."
+kind = ["hand", "rule"]
+changes = "light"
+mark = "toned"
+only = "another merge"
+program = "pink.py"
+reads = ["fills-3.npy"]
+gives = ["pink-off.npy", "pinks.npy"]
+then = "covers"
+was = "fills-3.npy"
+now = "pink-off.npy"
+mask = "pinks.npy"
+bits = 2
+
+[[row]]
 name = "patches"
 what = "The merge's flat green patches on the shield, a shape typed by hand, laid to the light and colour of the shell round them. Their fine detail stays."
 kind = ["rule", "hand"]
 changes = "light"
 mark = "toned"
 program = "patches.py"
-reads = ["fills-2.npy", "chosen-laid.png"]
+reads = ["pink-off.npy", "chosen-laid.png"]
 gives = ["clean-deep.npy", "laid.png", "laid-patches.npy"]
 then = "covers"
-was = "fills-2.npy"
+was = "pink-off.npy"
 now = "clean-deep.npy"
 mask = "laid-patches.npy"
 bits = 2

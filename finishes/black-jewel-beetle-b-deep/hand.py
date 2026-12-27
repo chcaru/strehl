@@ -62,6 +62,9 @@ SHIELD_ALL = [(560, 440), (1040, 440), (1180, 600), (1290, 800), (1310, 930), (9
 SHELL_NEAR = (8, 16, 32)
 DEEP_S = [([(5757, 4630), (5750, 4665), (5752, 4706)], 20)]
 DEEP_C = [(5730, 4672, 20, 40)]
+# what only a newer merge got wrong: a ragged green patch between two crumbs, to be filled; and grains in a pit that came out pink, to be toned
+NEW_C = [(2590, 4091, 8, 9)]
+PINK = (5272, 3960, 26, 30)
 # orange glow of the merge beside the left front leg, off the animal: becomes ground
 DEEP_GP = [[(392, 3222), (545, 3225), (545, 3335), (486, 3335), (470, 3312), (430, 3268)], [(205, 3425), (228, 3428), (290, 3484), (305, 3515), (235, 3515)],
     [(2188, 1176), (2250, 1138), (2312, 1138), (2312, 1200), (2280, 1242), (2238, 1240), (2214, 1212), (2196, 1188)]]                 # a blurred scrap beside the left antenna

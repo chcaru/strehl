@@ -1,9 +1,11 @@
 # The second finish kept as rows: the black jewel beetle, B-deep
 
-> **Status: built, author-run, on `impl/tb-finish2` from main dd75ef324.** No independent reader has
-> read it. Python only: no file under `crates` or `third-party`, no render, no graphics card. Labels:
-> MEASURED (by the runs of this lane), VERIFIED (read in the code), DERIVED, ARGUED, UNVERIFIED. The
-> first finish is in [cut.md](../finish/cut.md); how to use one is in
+> **Status: built on `impl/tb-finish2`. An independent reader read it at 15f5a460b: the code may merge,
+> with two sentences to mend, and the picture may be shown to the owner as a candidate.** The round
+> after that reading (its own section below) is author-run: two rows, a word on a row, a test and the
+> two sentences. Python only: no file under `crates` or `third-party`, no render, no graphics card.
+> Labels: MEASURED (by the runs of this lane), VERIFIED (read in the code), DERIVED, ARGUED, UNVERIFIED.
+> The first finish is in [cut.md](../finish/cut.md); how to use one is in
 > [finishes/README.md](../../../finishes/README.md).
 
 ```python
@@ -22,7 +24,9 @@ remake('black-jewel-beetle-b-deep', on=S, out='again.tif')      # 0 px differ, T
 - The re-made picture differs from that hand-made one in 25,077 px of 60 million, so nearly all of its
   40.4 million px of difference from the chosen picture is the newer merge's.
 - Better: foreign green and red patches in the pits are gone, and a dark patch on a joint of a feeler.
-  Worse: a pink blot in one pit, and one ragged green patch of 16 px that nobody fills.
+  Worse, before the second round: a pink blot in one pit, and one ragged green patch of 16 px. Both are
+  mended now by a row each.
+- Against the single shots, by the reader: 502 cells nearer and 32 farther, on about 16 % of the animal.
 
 ## What the rows had to gain
 
@@ -81,7 +85,8 @@ crumb in, and none said "I looked, and the chosen place is good".
 
 ## The re-made picture against the chosen one
 
-MEASURED over all 60,217,344 px; "over 1 %" is a difference of more than 655 of 65,535 in one colour.
+Before the two mends of the second round. MEASURED over all 60,217,344 px; "over 1 %" is a difference of
+more than 655 of 65,535 in one colour.
 
 | Pair | px that differ | over 1 % | over 8 of 255 |
 | --- | --- | --- | --- |
@@ -94,7 +99,7 @@ percent. Where the rows differ from the hand:
 
 - round 5490,5130, 5796,5728, 4499,8226 and 888,5043: covers, by the kept `unlike` map. Neither is
   plainly better at 2:1.
-- 2592,4091: the ragged green patch. The hand filled it. `remake` has no word that adds a fill.
+- 2592,4091: the ragged green patch. The hand filled it. A row fills it now.
 - 4229,1277: a small piece of the joint.
 
 **Better, by eye:** 4934,3574, where flat green and red patches lay over a grain; 2875,3750 and
@@ -105,6 +110,81 @@ picture is better.
 
 **One remark on asking.** The pink blot and the green patch lie inside the animal, and nobody was asked
 about either. See the next section.
+
+## What the reader measured
+
+All figures of this section are the reader's own, on its own run of `remake` at 15f5a460b, before the
+two mends.
+
+**Truer, on the one window of shots that is kept of this animal.** It is about 16 % of the animal, on
+the shield. Nowhere else can a shot judge.
+
+| In that window | nearer the shots | farther | alike |
+| --- | --- | --- | --- |
+| finished pictures, form of the fine drawing, 3,741 cells of 40 px | 502 | 32 | 3,207 |
+| the same, by a large step | 120 | 3 | |
+| the two merges, colour of smooth light | 871 | 12 | 2,858 |
+
+The bench's `drawing` finds 24 cells that lost their drawing in the older merge and 2 in the newer.
+**The measure of form is blind to softness:** the picture blurred by 0.7 px reads nearer at 61 cells and
+farther at 34.
+
+**By eye, at 3:1, and not blind:** the reader knew which side was which. Of the ten places that changed
+most, 9 are better and 1 is worse, the pink blot. Of ten places by lot, 1 is better and 9 are the same.
+
+**The ground:** 10,109 px are newly lit and 9,460 went dark. In all 40,447,715 were lit in the chosen
+picture and 40,448,364 are now.
+
+**The open item.** A fault inside the animal is almost always unasked. The questions look at 2.0 % of
+the beetle and at 1.1 % of the scarab. Of 3,641 pieces inside the beetle that differ by more than 8 of
+255, 3,564 lie where no question looks. Most of them are cures, so asking about each would be no help.
+The reader's short way on: name the largest dozen, and ask for nothing. It is not built.
+
+Not cured, in both pictures: a magenta blot in the pit at 2808,3672 and a red one at 3048,3096. Both are
+smaller in the newer one.
+
+## The round after the reading
+
+**Two untrue sentences.** The page of `remake` and `finishes/README.md` said that nothing is filled that
+the chosen picture had not filled. A crumb that is found here is filled when `take` names it. Both say
+so now.
+
+**Later rows run again for the sheets.** A test has dirt in what a crumb is filled from, and looks at
+the last row's picture three rows later. With the running again taken out of a copy it fails: 149 where
+less than 80 is wanted. No other test saw that.
+
+**A row for another merge alone.** `only = "another merge"` on a row: on the chosen merge it is left
+out, the light goes past it as it is, and its line in the record says so. With that taken out of a copy
+its test fails. The beetle has two such rows, and each first looks whether its fault is there:
+
+| Row | Place | What it does | What is there now |
+| --- | --- | --- | --- |
+| fill of a newer merge | 2590,4091 | the hand's own crumb, filled from beside it | plain dark skin; the ragged edge is gone. It is drawn |
+| pink of a newer merge | 5272,3960 | gives the pink grains the smooth colour of the pale grains beside them; light and fine detail stay | dull pale grains, a little greener than grey, with the drawing that the newer merge has |
+
+On the newest merge the same 11 places were asked, with the same numbers, and got the same answers. The
+picture differs from the one before the two rows in 3,121 px, 710 of them by over 1 %. All the pieces
+lie at the two places (MEASURED). Against the chosen picture 40,408,451 px differ, 5,761,031 by over 1
+%; the px that are lit are the same as before the mends, 40,448,364. By eye at 3:1 both faults are gone.
+The shots at 5272,3960 are greyer than the mended grains. The pit of the chosen merge has no such pink,
+and the row's own look finds none there; but it is left out on it all the same.
+
+The first form of the pink row took too little: a pink rim was left. The bounds of what counts as pink
+were widened once, by eye, on this one place. So they fit this place and prove nothing about another.
+
+## The programs behind the two merges
+
+As the merges' own records name them. The hash is the first twelve characters of the program's sha256.
+
+| Merge | Version line | Hash | A file with those bytes |
+| --- | --- | --- | --- |
+| the chosen one, as first made | `strehl 0.1.0-alpha.6 (d496e64911e1)` | `be80bd6730c1` | kept, in two places |
+| the chosen one, made again with equal bytes | `strehl 0.1.0-alpha.6 (17516c6b44fa-dirty)` | `3b821beb8b27` | none found |
+| the newest one | `strehl 0.1.0-alpha.6 (17516c6b44fa-dirty)` | `3b821beb8b27` | none found |
+
+"Dirty" means that it was built with changes that were not committed. So the commit alone does not name
+the source of the newest merge's program, and `qf-scarabglints.md` had already found that file gone.
+Whether a later program makes that merge again to the byte was not tried.
 
 ## The open things of the first review
 
@@ -122,7 +202,8 @@ with a likeness of .38 to .99. The beetle's program, made to copy from 3 px besi
 chosen place, was refused at its first fill: .10 at the place it named, .47 at +3,+0 from there. The
 first form of this check looked at the px round a fill too, and refused an honest program in the tests;
 now it reads the px of the fill alone. A program that copies from more than 6 px away has no peak at the
-named place, so it should be refused as well (ARGUED, not run).
+named place. That does not always refuse it: the best of 169 ways is then a matter of chance, and 9 of
+them pass, so one fill that lies passes about once in 19 (DERIVED, by the reader).
 
 Still open besides: the finish trusts its own folder; a new grain on another merge is not named; a
 patch that a rule tones anew is counted and not asked about (373 pieces here); 0 px hangs on the
@@ -135,6 +216,10 @@ versions of the libraries.
 | the chosen merge through `remake` | nothing asked, 0 px differ, TIFF and JPG |
 | the scarab on its own merge, after its light was kept anew | nothing asked, 0 px differ |
 | the scarab on its newer merge | 31 places, as many as the first cut: one crumb and 30 pieces of the outline. The 8 px round each source add no false question |
+| after the two rows: the chosen merge, kept anew and made again | nothing asked, both rows left out, 0 px differ, TIFF and JPG |
+| after the two rows: the scarab on its own merge | nothing asked, 0 px differ, TIFF and JPG |
+| after the two rows: the newest merge made twice, before and after the finish was kept anew | 0 px between the two |
+| the look of each new row at its place on the chosen merge, where the fault is not | neither finds one: 0 px pink, and green 26 in the patch against 34 round it; on the newest merge 283 px, and 53 against 36 |
 | the row of the covers without a px in its mask | refused by name, until the mask was right |
 
 ## What had to be written by hand, for no call did it
@@ -153,29 +238,36 @@ once, and `stack` and `field` for these. The rest was 88 lines in my scratch, no
 | 5 + 3 | a look at two merges; the preview | none |
 
 The finish itself has 620 lines in 14 programs. 478 are the old ones unchanged and 142 are new or were
-changed to split them; the card has 190 more. The bench gained 353 lines and lost 118, and its tests
+changed to split them; the card has 190 more. The second round added 33 lines to the programs and 40 to
+the card, 22 to the bench and 35 to its tests. The bench gained 353 lines and lost 118, and its tests
 gained 256.
+
+In the second round: six runs of `remake` with `stack`, and 45 lines by hand: 14 to try the pink row on
+a crop of both merges without a whole run, 14 to read the light at the two places, 12 for sheets of
+three panels, 5 to compare two finished files. **The gap that cost most:** a row of a finish cannot be
+tried on one place. Each look at a change is a whole run.
 
 ## For the owner
 
-Three sheets of two panels at 3:1 and the whole picture at 2,400 px are in the scratch of the lane. They
-were not sent. The three places were picked so: the first by eye among the thirty largest differences,
-the second by the rule of the middle block, the third by eye.
+Two sheets of three panels at 3:1 show the two mended places: chosen, before, after. The re-made picture
+lies beside them as a full TIFF and JPG, with a page of twelve lines.
+
+Three sheets of two panels at 3:1 and the whole picture, 1,400 px wide, are in the scratch of the lane.
+They were not sent. The three places were picked so: the first by eye among the thirty largest
+differences, the second by the rule of the middle block, the third by eye.
 
 ## The suites
 
-`test-bench-remake.py`: 37 tests, all pass; there were 27. The others: help 64 (62 skipped), shelf 66,
-studies 55 (1), bench 27, guards 64, m1 43 (21), p1 69 (35), gaps 75, compose 67 (3), finish 14 (2),
-lost 19, measure 27, replay 18 (all), rule 9 (all), whole 56, judge 61 (2), arms 78 (1), history 64
-(26), history-file 8 (1). In brackets what was skipped: it wants an engine, and this lane starts none.
-The three `--check` are sound, the first screen has 45 lines, and nothing under `crates` or
-`third-party` differs from main.
+After the second round: `test-bench-remake.py` 39 tests, all pass; there were 27 before this finish. The
+others: env 18, help 64 (62 skipped), shelf 66, studies 55 (1), bench 27, guards 64, m1 43 (21), p1 69
+(35), gaps 75, compose 67 (3), finish 14 (2), lost 19, measure 27, replay 18 (all), rule 9 (all), whole
+56, judge 61 (2), arms 78 (1), history 64 (26), history-file 8 (1). In brackets what was skipped: it
+wants an engine, and this lane starts none. The three `--check` are sound, the first screen has 45
+lines, and this branch changes nothing under `crates` or `third-party`.
 
-- One test of `whole` failed in the full run, `one_that_asks_too_much_keeps_none_of_its_kind_back`, and
-  passed by itself afterwards. It is about programs that wait for one another, the PC was busy, and
-  nothing that it tests was changed. Why it failed was not looked into.
+- One test of `whole`, `one_that_asks_too_much_keeps_none_of_its_kind_back`, failed once in the first
+  round and passed in the second. The reader found the fault: it is of the test, and not of this lane.
 - The two history sets ran with a program that another lane had built, so they say little of this
   branch.
 - `help` and `shelf` failed at first, for this lane's own words: the sentence of `remake` was too long,
   and the index of the shelf had not been written anew. Both were mended and run again.
-- After the last run of the 37 tests two sentences of the page of `remake` changed, and no code.

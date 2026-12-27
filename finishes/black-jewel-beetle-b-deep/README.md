@@ -48,8 +48,17 @@ nobody wanted:
 
 Further `cut x,y`: what lies where a hand cut the outline is not what lay there.
 
-**What it cannot do.** It cannot fill a place that the chosen picture has not filled. On the newer merge
-there is one, a ragged green patch about 16 px wide at 2590,4091. It stays.
+**Two rows are for another merge alone.** On the chosen one they are left out, and their line in the
+record says so. Each looks first whether its fault is there, and changes nothing where it is not.
+
+- `fill of a newer merge`: a ragged green patch about 16 px wide at 2590,4091. It is filled from beside
+  it. No source is kept for it, so the row looks for one by itself.
+- `pink of a newer merge`: grains in a pit at 5272,3960 that came out pink. They get the smooth colour
+  of the pale grains beside them. Their light and their fine detail stay. The shots have pale grains
+  there.
+
+**What it cannot do.** It mends no other fault that a newer merge brings, and it names none: what lies
+inside the animal is asked about only at the fills, their sources, the cuts and the legs.
 
 ## The programs
 
@@ -58,6 +67,7 @@ They are as they ran for the chosen picture, but split along the rows, and no pi
 - `shape.py` was `mask.py` and `mask2.py`; `fills.py` and `covers.py` were `clean.py`; `fills.py` and
   `patches.py` were `mend.py`; `legs.py` and `look.py` were `showpiece.py`, `deep.py` and
   `hand_over.py`.
+- `pink.py`, and turn 3 of `fills.py`, are new: they are the two rows for another merge.
 - `marks.py` turns the places of `hand.py` into masks and gives each its name.
 - `grains.py` keeps less in memory, so that the row stays under 2.5 GB.
 - `unlike.png` was made by a first run of older programs, which laid the covers, made the finished

@@ -33,6 +33,7 @@ CARD, KEPT, MOST, SPARE, DISK = 'finish.toml', 'chosen/things.json', 2.5, 8., 6e
 LIBRARIES = ('opencv-python', 'numpy', 'scipy', 'tifffile', 'pillow')
 MARKS = ('chosen', 'toned', 'cut to black', 'mixed', 'moved', 'parted', 'added', 'drawn', 'given back')
 KINDS = ('rule', 'hand', 'drawn')
+OTHER = 'another merge'                                 # only = this: a row that mends what a newer merge got wrong, and is left out on the chosen one
 NEAR = 12                                               # px: a thing of another merge is the chosen one if it lies so near
 FAR_OFF, REACH = 34, 8                                  # px from the corner of a kept piece to its fill, ROUND + FAR of rows.py; and REACH there
 LIKE, SHIFT = .97, 1                                    # what lies under a fill: the least likeness, and px off at the most
@@ -183,6 +184,8 @@ def wrong_rows(f):
                 say(f'reads {file}, which more than one row gives: say of which')
             elif of and last[file] != of:
                 say(f'reads {read}, and there it is of {last[file]} by then')
+        if 'only' in r and (r['only'] != OTHER or not (r.get('was') and r.get('now') or r.get('name') in f.fills)):
+            say(f'is not for {OTHER!r}, or names no light that goes past it: only, was and now')
         if r.get('changes') == 'nothing' and set(r.get('gives', [])) & set(last):
             say(f"says that it changes nothing, and gives {', '.join(sorted(set(r['gives']) & set(last)))} anew")
         last |= dict.fromkeys(r.get('gives', []), r.get('name'))
@@ -372,7 +375,7 @@ def remake(what=None, *, on=None, out=None, let=None, take=None, without=None):
     Costs: a card, nothing. Made again, one process after another, 2.5 GB of memory each and never more, and 6 to 11 GB of disk
         in BENCH_STORE that are free again at the end. No graphics card, no shot, no render.
     Cannot: finish an animal of yours: the programs hold the places of two. It cannot bring back the stain that it drops or a
-        place that it cuts, it fills nothing that was not filled then, and another animal's merge it refuses. It does not compare the inside of the animal. For your own: develop with your function, and `python scripts/bench retouch` for a crumb by hand.
+        place that it cuts, it fills no place that was not filled then, but for a crumb that it finds and `take` names, and another animal's merge it refuses. It does not compare the inside of the animal. For your own: develop with your function, and `python scripts/bench retouch` for a crumb by hand.
     Near: stack, develop, renders, look, studies
     """
     if what is None:
@@ -595,6 +598,8 @@ class _Run:
 
     def row(self, r):
         print(f"  {r['name']} ...", flush=True)
+        if self._idle(r):
+            return self._past(r)
         if r['name'] in self.f.fills:
             self._pins(self.f.fills[r['name']])
         said = self.start(r) if r.get('program') else ''
@@ -606,6 +611,18 @@ class _Run:
             if not (self.work / g).is_file():
                 raise RuntimeError(f"row {r['name']!r} gives no {g}")
         self._as_it_says(r)
+
+    def _idle(self, r):
+        return r.get('only') == OTHER and not self.another
+
+    def _past(self, r):
+        """The light goes past a row that is for another merge than this one: the same file under the name that the next row reads."""
+        spec = self.f.fills.get(r['name'])
+        was, now = (self.work / v for v in ((spec['light'], spec['gives']) if spec else (r['was'], r['now'])))
+        now.unlink(missing_ok=True)
+        os.link(was, now)
+        self.prints[now.name], self.touched[r['name']] = _sha(now), 0
+        self.did[r['name']] = 'left out: it is for another merge than the chosen one'
 
     def start(self, r):
         inside = [_file(q) for q in r['reads'] if not q.startswith('the ')] + ['sources.json', 'leave.json']
@@ -636,7 +653,11 @@ class _Run:
             for r in self.f.rows:
                 spec, m, then = self.f.fills.get(r['name']), self._map_of(r), r.get('then')
                 again = bool(fresh & {_file(q) for q in r['reads']})
-                if spec and (again or of('source', 'place', *['crumb'] * bool(spec['found']))):
+                if self._idle(r):
+                    if not again:
+                        continue
+                    self._past(r)
+                elif spec and (again or of('source', 'place', *['crumb'] * bool(spec['found']))):
                     if spec['found']:
                         shutil.copyfile(self.work / 'dust-all.npy', self.work / spec['found'])
                         self.job('the crumbs', check='found', leave=leave, file=spec['found'], step=spec['step'])
@@ -672,7 +693,7 @@ class _Run:
         return str(self.f.folder / 'chosen' / name)
 
     def told(self, r, animal):
-        out = {'row': r['name'], 'what': r['what'], 'kind': r['kind']} | ({'mark': r['mark']} if r.get('mark') else {})
+        out = {'row': r['name'], 'what': r['what'], 'kind': r['kind']} | ({'mark': r['mark']} if r.get('mark') and not self._idle(r) else {})
         px = self.touched.get(r['name'])
         did = self.did.get(r['name'], '')
         if px is not None:
@@ -733,7 +754,8 @@ class _Run:
             if max(map(abs, q['best'])) > 1:
                 raise Refused(f"row {r['name']!r} says that it filled {q['name']} from {_off(next(t['source'] for t in used if [t['x'], t['y']] == [q['x'], q['y']]))} beside "
                               f"it, and what it laid is not like that place: likeness {q['like']:.2f}, and {q['there']:.2f} at {_off(q['best'])} from there. Nothing was made")
-        self.did[r['name']] = f"{len(used)} {spec['called']} filled with light from beside them"
+        self.did[r['name']] = (f"{len(used)} {spec['called']} filled with light from beside them" if used or not r.get('only') else
+                               'nothing filled: the fault that it mends is not here')
         self.found[r['name']] = [f"{(_near(self._of(spec), t['x'], t['y']) or {'name': t.get('name', 'a new crumb')})['name']} at {t['x']},{t['y']}"
                                  for t in used]
         if self.keeping:

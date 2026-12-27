@@ -557,9 +557,13 @@ m[red > 0] = [.12, .2, .05]; np.save(D + 'covered.npy', m); np.save(D + 'laid.np
 """
 CUT = """import json, cv2, numpy as np
 from place import D
-m = np.load(D + 'fills-2.npy'); a = (np.clip(m.mean(-1) / .02, 0, 1) * 255).astype(np.uint8); np.save(D + 'body.npy', (a > 128).astype(np.uint8))
+m = np.load(D + 'mended.npy'); a = (np.clip(m.mean(-1) / .02, 0, 1) * 255).astype(np.uint8); np.save(D + 'body.npy', (a > 128).astype(np.uint8))
 a[70:100, 235:265] = 0; np.save(D + 'alpha.npy', a); json.dump({'cut 1': {'at': [250, 85], 'box': [235, 70, 30, 30]}}, open(D + 'cuts.json', 'w'))
 assert cv2.imread(D + 'own.png', 0).max() == 9
+"""
+MEND = """import numpy as np
+from place import D
+m = np.load(D + 'fills-2.npy'); m[180:190, 110:120] = .5; np.save(D + 'mended.npy', m)
 """
 LEGS = """import numpy as np
 from place import D
@@ -568,7 +572,7 @@ m = np.load(D + 'up.npy')[::2, ::2]; np.savez_compressed(D + 'legs.npz', (m[...,
 LOOK2 = """import os, numpy as np, tifffile
 from PIL import Image
 from place import D
-m = np.load(D + 'fills-2.npy') * (np.load(D + 'alpha.npy')[..., None] / 255.); os.makedirs(D + 'out', exist_ok=True)
+m = np.load(D + 'mended.npy') * (np.load(D + 'alpha.npy')[..., None] / 255.); os.makedirs(D + 'out', exist_ok=True)
 m[np.load(D + 'legs.npz')['arr_0'].repeat(2, 0).repeat(2, 1) > .5] *= .5
 v = np.clip(m * 1.3, 0, 1); tifffile.imwrite(D + 'out/p.tif', (v * 65535 + .5).astype(np.uint16))
 Image.fromarray((v * 255 + .5).astype(np.uint8)).save(D + 'out/p.jpg', quality=92); Image.fromarray((v[::2, ::2] * 255 + .5).astype(np.uint8)).save(D + 'out/p-small.jpg')
@@ -579,10 +583,11 @@ ROWS2 = [('upright', 'nothing', '', 'prep.py', ['the merge'], ['the merge'], ['u
          ('fills', 'light', 'drawn', 'strokes.py', ['1'], ['up.npy'], ['fills-1.npy', 'drawn-1.npy', 'used-1.json'], 'fills'),
          ('covers', 'light', 'toned', 'cover.py', [], ['fills-1.npy', 'chosen-filled.png'], ['covered.npy', 'laid.npy', 'filled.png'], 'covers'),
          ('fills again', 'light', 'drawn', 'strokes.py', ['2'], ['covered.npy'], ['fills-2.npy', 'drawn-2.npy', 'used-2.json'], 'fills'),
-         ('outline', 'light', 'cut to black', 'cut.py', [], ['fills-2.npy', 'own.png of the finish'], ['alpha.npy', 'body.npy', 'cuts.json'], 'cuts'),
+         ('mend', 'light', 'toned', 'mend.py', [], ['fills-2.npy'], ['mended.npy'], ''),
+         ('outline', 'light', 'cut to black', 'cut.py', [], ['mended.npy', 'own.png of the finish'], ['alpha.npy', 'body.npy', 'cuts.json'], 'cuts'),
          ('hold', 'light', 'cut to black', '', [], ['alpha.npy of outline'], ['alpha.npy'], 'outline'),
          ('legs', 'nothing', '', 'legs.py', [], ['up.npy'], ['legs.npz'], 'map'),
-         ('look', 'light', 'toned', 'look.py', [], ['fills-2.npy', 'alpha.npy of hold', 'legs.npz'], ['out/p.tif', 'out/p.jpg', 'out/p-small.jpg'], '')]
+         ('look', 'light', 'toned', 'look.py', [], ['mended.npy', 'alpha.npy of hold', 'legs.npz'], ['out/p.tif', 'out/p.jpg', 'out/p-small.jpg'], '')]
 MORE = """
 [[fills]]
 row = "fills"
@@ -629,6 +634,8 @@ def beetle(new=''):
         m[200:240, 200:230] = [.3, .1, .2]              # what is no leg, and has its colour
     if 'scrap' in new:
         m[75:95, 240:260] = m[75:95, 240:260][::-1, ::-1] * np.linspace(.2, .6, 20, dtype=np.float32)[None, :, None]
+    if 'dirty' in new:
+        m[290:294, 141:145] = .9                        # in what that crumb is filled from
     if 'bar' in new:
         m[300:304, 141:145] = .9                        # 3 px beside what the crumb at 120,290 is filled from
     return m
@@ -641,14 +648,16 @@ class TheSecondForm(Remake):
         super().setUpClass()
         cls.old, cls.new = merge(cls.top / 'beetle-old', beetle()), merge(cls.top / 'beetle-new', beetle('leg'))
         cls.scrap, cls.bar = merge(cls.top / 'beetle-scrap', beetle('scrap')), merge(cls.top / 'beetle-bar', beetle('bar'))
+        cls.dirty = merge(cls.top / 'beetle-dirty', beetle('dirty'))
         cls.folder = R.ROOT / 'finishes/drawn-beetle'
         cls.folder.mkdir()
-        for name, text in dict(place=PLACE2, prep=PREP, strokes=STROKES, cover=COVER, cut=CUT, legs=LEGS, look=LOOK2).items():
+        for name, text in dict(place=PLACE2, prep=PREP, strokes=STROKES, cover=COVER, cut=CUT, mend=MEND, legs=LEGS, look=LOOK2).items():
             (cls.folder / f'{name}.py').write_text(text, 'utf-8')
         Image.fromarray(np.full((4, 4), 9, np.uint8)).save(cls.folder / 'own.png')
-        text = card(ROWS2, ''.join(R.note_of(m) + '\n' for m in (cls.old, cls.new, cls.scrap, cls.bar)))
+        text = card(ROWS2, ''.join(R.note_of(m) + '\n' for m in (cls.old, cls.new, cls.scrap, cls.bar, cls.dirty)))
         text = text.replace('margin = 60\n', 'disk_gb = 1\n').replace('[fills]\nrow = "fill"\n', MORE)
         text = text.replace('then = "covers"\n', 'then = "covers"\nwas = "fills-1.npy"\nnow = "covered.npy"\nmask = "laid.npy"\n').replace('then = "cuts"\n', 'then = "cuts"\nlight = "up.npy"\n')
+        text = text.replace('program = "mend.py"\n', 'program = "mend.py"\nonly = "another merge"\nwas = "fills-2.npy"\nnow = "mended.npy"\n')
         (cls.folder / 'finish.toml').write_text(text, 'utf-8')
         (cls.folder / 'README.md').write_text('# A drawn beetle\n', 'utf-8')
         with contextlib.redirect_stdout(io.StringIO()):
@@ -706,6 +715,32 @@ class TheSecondForm(Remake):
             got, _ = self.make('bar-' + word, self.bar, **named)
             self.assertIsInstance(got, R.Remade, str(got))
             self.assertIn(did, next(w['did'] for w in got.record['word'] if w['place'] == 'source 120,290'))
+
+    def test_the_rows_after_a_changed_fill_run_again(self):
+        """Dirt in what a crumb is filled from. The sheet shows the fill from elsewhere and the fill with the dirt: two pictures of the last row,
+        and between it and the fill stand three rows more, which have to run again for each."""
+        got, _ = self.make('dirt-out', self.dirty)
+        self.assertEqual(sorted(got.asks), ['leg 214,219', 'source 120,290'])
+        k = list(got.asks).index('source 120,290')
+        shown = np.asarray(Image.open(got.sheets[0])).astype(int)[488 * (k // 2) + 4:, 968 * (k % 2) + 4:]
+        at = np.s_[240 + 3 * 1:240 + 3 * 3, 240 - 3 * 2:240]                # 291 to 292 and 118 to 119 of the merge, three times as large
+        self.assertGreater(shown[:, 480:][at].min(), 120)
+        self.assertLess(shown[at].max(), 80)
+
+    def test_a_row_for_another_merge_alone(self):
+        """It mends what a newer merge got wrong: the chosen one goes past it as it is, and its record says that and bears no mark for it."""
+        got, _ = self.make('mend-own')
+        self.assertTrue(got.same)
+        row = lambda g: next(r for r in g.record['row'] if r['row'] == 'mend')
+        self.assertIn('left out', row(got)['did'])
+        self.assertNotIn('mark', row(got))
+        new, _ = self.make('mend-new', self.new, take={'leg 214,219': 'looked at'}) if (self.make('mend-ask', self.new)) else None
+        a, b = (tifffile.imread(g.files[0])[180:190, 110:120].astype(int) for g in (got, new))
+        self.assertLess(a.max(), 30000)
+        self.assertGreater(b.min(), 40000)
+        self.assertEqual(row(new)['mark'], 'toned')
+        with self.changed('finish.toml', 'only = "another merge"', 'only = "a rainy day"'):
+            self.assertIn("is not for 'another merge'", str(self.make('rain')[0]))
 
     def test_a_card_that_says_too_little(self):
         for was, now, words in (('own.png of the finish', 'other.png of the finish', 'the folder of the finish has none'), ('row = "legs"\nstep', 'row = "no"\nstep', "is of row 'no'"),

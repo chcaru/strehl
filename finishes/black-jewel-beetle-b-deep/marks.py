@@ -23,8 +23,9 @@ def own(kind, a):
 
 
 def fills(turn):
-    """[(name, its place, (x0, y0, mask))], in the order in which they are laid. Turn 1 before the loose grains are covered, turn 2 after."""
-    S, C, s, c = (hand.S, hand.C, 0, 0) if turn == 1 else (hand.DEEP_S, hand.DEEP_C, len(hand.S), len(hand.C))
+    """[(name, its place, (x0, y0, mask))], in the order in which they are laid. Turn 1 before the loose grains are covered, turn 2 after,
+    turn 3 on another merge alone."""
+    S, C, s, c = {1: (hand.S, hand.C, 0, 0), 2: (hand.DEEP_S, hand.DEEP_C, len(hand.S), len(hand.C)), 3: ([], hand.NEW_C, 0, len(hand.C + hand.DEEP_C))}[turn]
     return [(f'stroke {s + k}', own('s', a), shape('s', a)) for k, a in enumerate(S, 1)] + [(f'crumb {c + k}', own('c', a), shape('c', a)) for k, a in enumerate(C, 1)]
 
 

@@ -6,7 +6,7 @@ from place import D, kept
 from hand import SHIELD_ALL, SHELL_NEAR
 from grade import haze, norm, g, ss, disc
 DN = 14848.
-M = np.load(D + 'fills-2.npy', mmap_mode='r'); np.save(D + 'clean-deep.npy', M); m = np.load(D + 'clean-deep.npy', mmap_mode='r+')
+M = np.load(D + 'pink-off.npy', mmap_mode='r'); np.save(D + 'clean-deep.npy', M); m = np.load(D + 'clean-deep.npy', mmap_mode='r+')
 s = np.zeros((2376, 1584), np.uint8); cv2.fillPoly(s, [np.array(SHIELD_ALL, np.int32)], 1)
 ys, xs = np.nonzero(s); y0, y1, x0, x1 = ys.min() * 4, ys.max() * 4 + 4, xs.min() * 4, xs.max() * 4 + 4
 s = cv2.resize(s[y0 // 4:y1 // 4, x0 // 4:x1 // 4], (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR).astype(np.float32); s = g(s, 6)

@@ -69,7 +69,8 @@ no other word names; the record names every one. `without='crumb 4'` leaves one 
 
 `let` for a `source` sends the fill to look for a place by itself. It may find the same one: look at
 what it gives. `take` keeps the chosen place, and the fill copies what lies there on this merge; where
-that place is not clean there is no such word. No word names another place, and none fills a place that
+that place is not clean there is no such word. No word names another place. A crumb that is found
+here and was not in the chosen picture is filled when `take` names it; no other word fills a place that
 the chosen picture has not filled.
 
 ## What a merge owes
@@ -106,7 +107,9 @@ it left. `[[map]]` names a file of a row that is kept in `chosen/`; on another m
 folder as `chosen-<name>`, and on the merge of the chosen picture it does not, for there the hand's own
 rules hold. With a `kind` its pieces are asked about. `then = "covers"` holds a row to its own mask, and
 `then = "cuts"` looks at the places that a hand cut. A row that reads a file of the folder itself writes
-`<name> of the finish`. A card without `margin` gives the whole frame.
+`<name> of the finish`. A card without `margin` gives the whole frame. A row with
+`only = "another merge"` mends what a newer merge got wrong: on the chosen one it is left out, and the
+light goes past it as it is.
 
 After each row of fills what was laid is held against the place that its list names, and a program that
 copied another one is refused.

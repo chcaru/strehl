@@ -1,4 +1,5 @@
-"""fills.py 1|2: fibres, crumbs and flakes off the animal, 29 before the loose grains are covered and 2 after.
+"""fills.py 1|2|3: fibres, crumbs and flakes off the animal, 29 before the loose grains are covered and 2 after. 3: a flat green patch that
+only a newer merge has. It is filled where it is there, and the piece that it copies is looked for.
 
 Each hole is filled with a piece of the picture's own neighbourhood (light in DN, before any tone), its light eased to the rim. That is
 NOT what lay under the dust: these places are DRAWN and marked. One after the other: each reads what the one before it left. The piece
@@ -38,13 +39,19 @@ def heal(m, hole, all_, pin):
     return int(x - x0), int(y - y0)
 
 
-turn = int(sys.argv[1]); was, now = {1: ('up', 'fills-1'), 2: ('covered', 'fills-2')}[turn]
+def green(v, h):
+    """Is the fault there? Nearly twice as green in the hole as round it, and flatter in red than skin is."""
+    ring = (cv2.dilate(h, np.ones((17, 17), np.uint8)) > 0) & (h == 0); inside, round_ = (v[k > 0].mean(0) for k in (h, ring.astype(np.uint8)))
+    print('green %.0f in the patch, %.0f round it' % (inside[1], round_[1])); return inside[1] > 1.6 * np.median(v[ring][:, 1]) and inside[0] < .45 * inside[1]
+
+
+turn = int(sys.argv[1]); was, now = {1: ('up', 'fills-1'), 2: ('covered', 'fills-2'), 3: ('fills-2', 'fills-3')}[turn]
 M = np.load(D + was + '.npy', mmap_mode='r'); np.save(D + now + '.npy', M); m = np.load(D + now + '.npy', mmap_mode='r+')
 pins = {tuple(map(int, k.split(','))): v for k, v in json.load(open(D + 'sources.json')).items()}; leave = [tuple(v) for v in json.load(open(D + 'leave.json'))]
 some = fills(turn); all_ = np.zeros(m.shape[:2], np.uint8); drawn = all_.copy(); used = {}
 for _, _, (x, y, h) in some: all_[y:y + h.shape[0], x:x + h.shape[1]] |= h
 for name, at, (x, y, h) in some:
-    if at in leave: continue
+    if at in leave or turn == 3 and not green(np.asarray(m[y:y + h.shape[0], x:x + h.shape[1]]) * DN, h): continue
     b = 340; X0, Y0 = max(x - b, 0), max(y - b, 0); s = np.s_[Y0:y + h.shape[0] + b, X0:x + h.shape[1] + b]
     t = np.asarray(m[s]) * DN
     way = heal(t, (x - X0, y - Y0, h), all_[s], pins.get(at)); m[s] = t / DN
