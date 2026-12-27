@@ -11,6 +11,7 @@ import numpy as np
 from .detail import save_png
 from .help import call
 from .measure import _light_of
+from .strength import Strength
 
 CELL = 40                       # pixels: a cell
 FINE, WIDE = 0.8, 2.5           # the band: a blur of the one less a blur of the other, pixels
@@ -239,22 +240,28 @@ class Drawing:
 
 
 @call
-def drawing(w, a, cell=CELL):
-    """Maps where a merge lost fine drawing that the planes hold, and where it is at their least.
+def drawing(w, a, cell=CELL, *, sizes=False, glints=True):
+    """Maps the fine drawing that a merge lost, or measures how strongly pictures draw, by size.
 
     When: The shots hold hairs and scales that the picture lacks. Where, how much of the place, and did the last
-        clamp wipe them?
+        clamp wipe them? Or: how strongly does this picture draw against its own single shots, and which arm draws more?
     Changes: nothing. Only `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
     Group: Beside the calls
     Asked as: where did the drawing go, drawing lost, lost drawing, map of what is lost, detail lost, hairs lost, veins
         lost, wiped away, fine detail, how much of the picture is lost, least of all planes, darkest plane, at the
-        clamp, a map, drawing kept
+        clamp, a map, drawing kept, how strongly it draws, strength of the drawing, strength by size, by size of detail, against the
+        single shots, against its own shots, wave length, modulation by band, mtf, contrast of fine detail, how sharp is the merge, sharpness of an arm,
+        glints left out, clipped light, finest detail weaker, softer than the frames, softer than the shots, is the picture soft, frames it was made from
     Arguments:
         w (a window): what `window` gave.
         a (a merge, or a picture): what `fold` or `replay` gave, or an array [i, j, red green blue] over the window's
             place, in sensor steps and in the camera's own colours, as fold gives it. The light of a master has other colours,
-            its green is a mixture, and the figures would be wrong: for two whole renders take judge.
+            its green is a mixture, and the map refuses it. With sizes=True a master is taken, as stack opened it or as a path, and
+            what finish gave: their colours are led back. Then several may be given at once, {name: picture}, or what arms gave.
         cell (pixels): the side of a cell.
+        sizes (True or False): gives the strength of the drawing by size of detail in the place of the map. A dict asks for it by itself.
+        glints (True or False): False leaves glints out, all over 4 times the light round them and 10 px about, and chooses the
+            sharp shots anew on what is left. It asks for sizes by itself.
     Example:
         m = made_stack()                                 # a small beetle that a program drew
         w = window(m.stack, at=m.places['plain skin'], size=400, store=m.store)
@@ -263,6 +270,8 @@ def drawing(w, a, cell=CELL):
         before, after = drawing(w, flat), drawing(w, fold(w))
         print(before)
         print(after.back(before))                        # lost before, back of these, newly lost
+        d = drawing(w, {'wiped': flat, 'today': fold(w)}, cell=20)      # how strongly each draws, by size
+        print(d)
         before.map
     Gives: for each cell .kept, how much of the drawing the merge has, 1 all, 0 none; .alike, how alike it is; .plane,
         the sharp plane; .real, whether planes hold drawing there that counts; .lost, real and under a half; .least, the
@@ -277,7 +286,17 @@ def drawing(w, a, cell=CELL):
         At the least of all planes, or under it, a merge with its clamp has the darkest plane's value: the sum lay below every
         plane. Then fold(w, planes=...) with the planes round the sharp one shows whether planes far away did it. Ask that
         merge with .at(x, y) at the place itself: elsewhere it lacks the planes that are sharp, and counts as lost.
-    Costs: every plane is read once at the first asking of a window and size of cell; then seconds. No card. 151
+        With sizes=True: a table. In each cell the two neighbouring shots that share the most drawing are the measure. The figure is the power that
+        the picture shares with the two, over the power that they share with each other, so the noise of the shots falls out: 1 draws as they do.
+        It is told at the middle cell, and for all cells together, where the strongest drawing rules; and apart for cells without and
+        with light over the sensor's white. The sizes are blurs, not waves: finest is what a blur of 0.8 px takes away, fine 0.8 to 1.6, middle 1.6 to 3.2,
+        judge's the band that judge reads. Their filters weigh most at waves of 2.0, 5.2, 10.5 and 6.9 px. What they weighed at this place is
+        measured and stands under each name: on five real windows half lay over some 4, 7, 13 and 9 px.
+        Five controls run each time on the same cells: flat grain must read 0, the shots blurred by 0.7 px less, with grain added no more, drawn 1.1 times as
+        strongly 1.1, and their own mean no more than 1.1. A size whose control fails is WITHHELD, and .withheld says why. Its
+        figures still stand cell by cell in .kept: do not read them.
+        It says which shots it took and how they compare, and warns where the two differ much or the focus steps are coarse.
+    Costs: every plane is read once at the first asking of a window and size of cell, and once more for sizes; then seconds. No card. 151
         planes of 4,344 x 2,478 pixels took under 2.5 GB of memory.
     Cannot: say that a lost cell is a fault: plain dark skin and black ground stand at the least by nature. Look at
         .worst. Compare two merges whose planes were laid otherwise: a shift of one pixel reads as drawing lost. It sees no drawing that is sharp in more than some 20 planes, nor
@@ -286,7 +305,17 @@ def drawing(w, a, cell=CELL):
         glint the glint weighs most, and .plane is its plane: such a cell is lost where the glint is torn, hairs or no hairs. Cells within
         500 px of a cut edge are not judged, for a merge folded anew is not true there. It judges green alone. A picture
         after the restoration is sharpened: its .kept flatters it. It does not see that grain was added: noise_in does. A window of single shots is refused.
-        texture holds a picture against one plane, noise and all, where you want its strength.
-    Near: price, judge, fold, texture, lost, why, written_by
+        texture holds a picture against one plane, noise and all, cell by cell.
+        By sizes, it says how strongly and never how well. It is fooled UPWARDS by any sharpening, as the restoration is; by grain that the picture took
+        over from the two shots themselves, some 0.01 to 0.09 in the finest size; and by shots that both miss the best focus. So hold two
+        pictures of one place against each other, and not a beetle against a scarab. It is fooled DOWNWARDS by the rim of blurred light, which is
+        left out where 10 planes away still a quarter of it stands, and by a picture that was laid otherwise. It cannot see what the placing of the planes took: the shots have
+        lost that too. It judges a whole render up to the cut edge, and anything else 500 px inside, all pictures on the same cells.
+    Near: arms, price, judge, fold, texture, lost, why, written_by
     """
+    if sizes or not glints or isinstance(a, dict):
+        pictures = a if isinstance(a, dict) else {'the picture': a}
+        if not pictures:
+            raise ValueError('a= names no picture')
+        return Strength(w, pictures, int(cell), bool(glints))
     return Drawing(w, a, int(cell))

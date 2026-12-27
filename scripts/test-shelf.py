@@ -118,6 +118,16 @@ class Shelf(unittest.TestCase):
                 self.assertNotEqual(S.check(), [])
                 shutil.rmtree(shelf.parent)
 
+    def test_a_copy_of_the_switches_that_the_engine_has_left_behind_fails_the_check(self):
+        """A lane added a switch, the check said that the shelf is sound, and six tests failed on main."""
+        shelf = self.copy()
+        engine = S.ROOT / 'crates/strehl-cli/src/switches.toml'
+        engine.parent.mkdir(parents=True)
+        shutil.copy(shelf / 'switches.toml', engine)
+        self.assertEqual(S.check(), [])
+        engine.write_text(engine.read_text('utf-8') + '\n[STREHL_ONE_MORE]\nwhat = "One more."\nstage = "machine"\n', 'utf-8')
+        self.assertIn('--switches crates/strehl-cli/src/switches.toml', ' '.join(S.check()))
+
     def test_the_index_has_one_line_for_each_tool_and_each_switch_that_changes_pixels(self):
         rows = (REPO / 'shelf/index.txt').read_text('utf-8').splitlines()
         cards = sorted(p.parent.name for p in (REPO / 'shelf').glob('*/card.toml'))

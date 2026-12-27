@@ -140,6 +140,15 @@ def _sharp(w, k, cell, plane):
     return kept['ref', cell, plane]
 
 
+def _chosen(w, cell):
+    """For each cell the plane that is sharp there, whether it was found in two ways that agree, and whether only the first way is sure."""
+    p = _picks(w, cell)
+    k = p.dim()
+    fit = (p.shared(k) > .7) & (k > 1) & (k < p.n - 2) & (p.light[k, p.i, p.j] > 20)
+    agree = np.abs(k - p.strong()) <= 5
+    return k, fit & agree, fit & ~agree & _with_its_neighbours(k)
+
+
 class Texture:
     """How a picture holds the texture of the sharp plane, a number for each cell of `cell` pixels.
     `strength` is the spread of the fine detail over that of the sharp plane, `alike` how alike the two are
@@ -154,11 +163,7 @@ class Texture:
         g = _light_of(w, light)
         shape = tuple(q // cell for q in g.shape)
         if plane is None:
-            p = _picks(w, cell)
-            k = p.dim()
-            fit = (p.shared(k) > .7) & (k > 1) & (k < p.n - 2) & (p.light[k, p.i, p.j] > 20)
-            agree = np.abs(k - p.strong()) <= 5
-            self.sure, self.unsure = fit & agree, fit & ~agree & _with_its_neighbours(k)
+            k, self.sure, self.unsure = _chosen(w, cell)
         else:
             k = np.full(shape, w.numbers.index(plane))
             self.sure, self.unsure = np.ones(shape, bool), np.zeros(shape, bool)
@@ -332,7 +337,8 @@ def noise_in(a, draws=2, seed=1):
     When: My cure brought the skin back. Is what came back detail, or did it only average fewer shots?
     Changes: nothing. It never asks.
     Group: Beside the calls
-    Asked as: noise, noisier, grainy, is it noise or detail, how many planes are averaged, signal to noise, price of a cure, cleaner
+    Asked as: noise, noisier, grainy, is it noise or detail, how many planes are averaged, signal to noise, price of a cure, cleaner,
+        grain of a merge, grain of an arm, grain in dark skin, more grain, grain against the noise model, noise of the merge
     Arguments:
         a (a merge from `replay`): with your functions, or without.
         draws (a count): how many times fresh noise is drawn. More makes the figures steadier.

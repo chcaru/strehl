@@ -707,6 +707,9 @@ def check(cards_only=False):
             wrong += [f'{e.name}: the engine has no switch {k}' for k in tomllib.loads(texts[e.file.name]) if k not in known]
     if not wrong and not cards_only and _lacks():
         wrong.append(f'this copy lacks the folder {_lacks()}/, and the index names some: git sparse-checkout add {_lacks()}')
+    if not cards_only and register() != ROOT / 'shelf/switches.toml' and _text(register()) != _text(ROOT / 'shelf/switches.toml'):
+        wrong.append('shelf/switches.toml, the copy for a checkout without the engine, is not the engine\'s list any more: '
+                     'python scripts/shelf.py --switches crates/strehl-cli/src/switches.toml')
     if not wrong and not cards_only:
         for file, now in (('index.txt', index()), ('README.md', page())):
             there = ROOT / 'shelf' / file

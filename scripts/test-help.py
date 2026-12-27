@@ -134,6 +134,13 @@ PHRASES = (
         'review a cure with hidden checks': 'judge', 'compare two masters at places drawn by lot': 'judge', 'count places nearer, alike and farther': 'judge',
         'the answer key of a blind read': 'judge'},
      ('who won the football', 'boil an egg')),
+    ("the arms lane's, for what two picture lanes wrote by hand", {
+        'what does an arm cost': 'price', 'what else moved between two arms': 'price', 'leave out planes': 'fold', 'merge without some planes': 'fold',
+        'crops of planes and merges in one light': 'sheet', 'crops of the single shots beside the arms': 'sheet',
+        'grain in dark plain skin': 'noise_in price', 'is the arm noisier than today': 'noise_in price', 'which of two arms is nearer to the shots': 'judge',
+        'fold several sets of switches': 'arms', 'how strongly the merge draws': 'drawing', 'modulation by band': 'drawing', 'restoration off': 'finish',
+        'render a whole stack with a switch': 'render'},
+     ('fetch the parcel', 'when does the train leave')),
     ("the practitioners', who had only the pages", {
         'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
         'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
@@ -149,7 +156,7 @@ HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
     ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
     ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'),
-    ('judge', 'Deck'), ('judge', 'Counts'))]
+    ('judge', 'Deck'), ('judge', 'Counts'), ('arms', 'Arm'), ('arms', 'Arms'), ('strength', 'Strength'), ('price', 'Prices'))]
 
 
 def said(what, **more):

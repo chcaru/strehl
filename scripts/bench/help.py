@@ -133,7 +133,7 @@ DISK = (                                        # `python scripts/bench disk`: w
      'wrote it, and it may go when that is gone. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
      'blind look, are gone then. Whole pictures go by themselves: when a new one is made and those of one photograph '
      'take more than 12 GB together, or BENCH_KEEP_GB, the oldest without a name are dropped.'),
-    ('May go when nobody works with it', "a window's folder, w.folder, some 7 GB. Only the shots and one whole render "
+    ('May go when nobody works with it', "arms, the merges that arms(...) kept: the next call makes again what it needs. And a window's folder, w.folder, some 7 GB. Only the shots and one whole render "
      'bring it back, and if an older program filled it, not the same one. A window can lie on the disk under two names, '
      "and then deleting one frees nothing: (w.folder / 'planes.bin').stat().st_nlink counts them."),
     ('Ask first, with the list', 'a master: only the shots, its placement map, the same program and the same switches '
@@ -144,6 +144,32 @@ DISK = (                                        # `python scripts/bench disk`: w
      'which part of a photograph a written file shows.'),
     ('Never without a yes', 'shots.'),
 )
+
+
+RENDER = (                                      # `python scripts/bench render`: a whole stack, by the bench's own render.fold
+    'A whole stack is merged by render.fold. It reads every shot and takes the PC for itself: '
+    'some minutes, 24 to 40 GB of memory at the most that was seen, and about 1 GB of disk for the master. Try the switch at a kept place first: '
+    'arms(w, {...}) shows it in seconds, and price and drawing say what it does.',
+    ('What it wants', 'BENCH_PROGRAM, the program that merges, and BENCH_HOME, a folder of your own. stacks.json in that folder '
+     'gives a stack its short name, {"stacks": {"beetle": {"path": "the folder of its shots", "map": "its placement map"}}}; without a map the placing is solved anew. '
+     'Where BENCH_LOCKS is set it waits for the PC. See python scripts/bench queue.'),
+    ('What it gives', "a dict: 'folder', where master.tiff and run.json lie, 'master', the hash of the master, and 'again', whether it was made now. What was "
+     'rendered before with the same stack, switches, program and placing is given back at once. The switches are laid over what the desktop sets.'),
+    ('By a recipe', 'render.fold(stack, recipe=file). A recipe names every switch itself, and switches= is refused beside it.'),
+    ('What it cannot', 'say that the picture is better: judge has the two masters read blind, and drawing(w, stack(master), sizes=True) says how strongly one '
+     'draws. A switch that is not cleared marks the master, and every file made of it says so.'))
+SWITCHES = (                                    # `python scripts/bench switches`: for whoever adds one to the engine or changes one
+    'What a switch does, what it takes and what it still owes stands in one list. A test fails where the list and the engine part.',
+    ('The page of one', 'its name: python scripts/bench STREHL_SITE_LIFT_DETAIL.'),
+    ('The list', 'crates/strehl-cli/src/switches.toml. Its first lines say what each entry means. The evidence for a default stands in '
+     'scripts/check-defaults.py.'),
+    ('Its copy on the shelf', 'shelf/switches.toml, for a checkout without the engine, and shelf/index.txt, which has a line for each switch. '
+     'Whoever changes the list makes both again, in the same commit: python scripts/shelf.py --switches crates/strehl-cli/src/switches.toml. '
+     'Then python scripts/shelf.py --check says whether they agree.'),
+    ('To try one', 'arms(w, {...}) at a kept place, for one that acts in the merge or after it. python scripts/bench render has a whole stack.'))
+RENDERS = ('from bench import render, stack',
+           "r = render.fold('beetle', switches={'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})",
+           "S = stack(r['folder'] + '/master.tiff')")
 
 
 def call(f):
@@ -170,10 +196,11 @@ def help(what=None, *, run=False):
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
-        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', or a thing in your hand): nothing
+        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', 'render', 'switches', or a thing in your hand): nothing
             gives the one screen; a sentence is a search; 'tour' runs every call on the made beetle; 'guards' says what
             cannot be taken back; 'queue' how to share a graphics card, 'disk' what may be
-            deleted; a window or a merge says what it holds.
+            deleted, 'render' how a whole stack is rendered under a switch, 'switches' where
+            the engine's switches are listed; the name of a switch has its page; a window or a merge says what it holds.
         run (True or False): with a call, runs its example here and now.
     Example:
         help('this pit looks painted')
@@ -194,6 +221,13 @@ def help(what=None, *, run=False):
         text = queue()
     elif isinstance(what, str) and what == 'disk':
         text = disk()
+    elif isinstance(what, str) and what == 'render':
+        text = whole_render()
+    elif isinstance(what, str) and what == 'switches':
+        text = _rows('THE SWITCHES OF THE ENGINE, AND WHO CHANGES THEIR LIST.', SWITCHES)
+    elif isinstance(what, str) and name not in CALLS and _switches_in(what)[0]:
+        found, rest = _switches_in(what)
+        text = '\n\n'.join([*map(_switch_page, found), *([search(rest)] if len(_stems(rest)) > 1 else [])])
     elif name in CALLS and (isinstance(what, str) or what is CALLS[name]):
         if run:
             _show(name, run_example(name))
@@ -213,6 +247,11 @@ def help(what=None, *, run=False):
 
 # ---- the one screen ----------------------------------------------------------------------------
 
+# Two picture lanes had read the screen and searched, and wrote by hand what these do: a bare name among twenty said nothing to them.
+WEIGH = {'arms': 'several sets of switches', 'price': 'what each costs', 'drawing': 'how strongly', 'judge': 'blind',
+         'sheet': 'shots beside them', 'noise_in': 'grain', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
+
+
 def screen():
     """Every call that runs, by group; under them the names of what does not run yet."""
     out = ['THE BENCH: open a photograph, look at true pixels, change its picture, merge a place again.',
@@ -220,19 +259,20 @@ def screen():
            f'  {SHELL} "a film over dark legs"   what to reach for, in your own words',
            f'  {SHELL} tour                      every call in turn, on a small made beetle',
            "  In a script: import sys; sys.path.insert(0, 'scripts'); from bench import *; help(fold), or help(your_thing)",
-           '', *_ready()]
+           *_ready()]
     out.append('')
     for group in GROUPS[:-1]:                       # no empty lines between them: all calls must fit on one screen
         out += [group] if any(parts(n)['Group'] == group for n in CALLS) else []
         out += [f'  {n:<11} {parts(n)["For"]}' for n in CALLS if parts(n)['Group'] == group]
-    out.append('')
     if _planned():
         kept = [n for n in _planned() if n in HISTORY]
         rest = [n for n in _planned() if n not in kept]
         out.append(f'Not built yet: {", ".join(rest)}. By hand: {SHELL} {(rest or kept)[0]}'
                    + (f'. With a kept history: {", ".join(kept)}' if kept else ''))
     sign = f""" Sign: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
-    out += _wrap(f'More pages: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
+    more = [n for n in CALLS if parts(n)['Group'] == GROUPS[-1]]
+    weigh = [f'{n} ({WEIGH[n]})' if WEIGH[n] else n for n in WEIGH if n in more]
+    out += _wrap(f'More pages: to weigh merges, {", ".join(weigh)}; and {", ".join(n for n in more if n not in WEIGH)}, render (a whole stack under a switch).'
                  + (sign if 'stack' in CALLS else ''), 104)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
         out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')
@@ -252,6 +292,58 @@ def disk():
     return '\n'.join(['WHAT OF THE BENCH MAY BE DELETED. The bench itself deletes no sound window, no master of yours and no shot.', '',
                       *_wrap(DISK[0], 98), '',
                       *(line for head, body in DISK[1:] for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
+
+
+def whole_render():
+    first, *rows = RENDER
+    return '\n'.join(['HOW A WHOLE STACK IS RENDERED UNDER A SWITCH.', '', *_wrap(first, 98), '', *(f'      {line}' for line in RENDERS), '',
+                      *(line for head, body in rows for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
+
+
+def _rows(head, page):
+    return '\n'.join([head, '', *_wrap(page[0], 98), '', *(line for name, body in page[1:] for line in _wrap(f'{name}: {body}', 98, '  - ', '    '))])
+
+
+# Two switches that refuse each other, as the program says when it is asked: neither one's own line in the register has it.
+BESIDE = {'STREHL_PYRAMID_PITS': ' two-reads wants STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast beside it, and does not go together with '
+                                 'STREHL_SITE_LIFT_DETAIL=whole or STREHL_SITE_LIFT=off.',
+          'STREHL_SITE_LIFT_DETAIL': ' whole does not go together with STREHL_PYRAMID_PITS=two-reads or STREHL_SITE_LIFT=off.'}
+
+
+def _switches():
+    from . import closed
+    return {k: v for k, v in closed._register().items() if k.startswith('STREHL_') and isinstance(v, dict) and 'stage' in v}
+
+
+def _switch_page(name):
+    """One switch of the engine, as the tree's own list has it."""
+    from .arms import ALONE, ELSEWHERE, FINISHES, FOLDS
+    about = _switches()[name]
+    takes = [*about.get('values', ())] or [about.get('form', 'a text')]
+    whole = 'render.fold shows it on a whole stack.'
+    where = {'merge': f'It acts in the merge: arms(w, {{...}}) shows it at a kept place, and {whole}' if name in FOLDS else
+             'It acts in the merge, but no kept window is folded under it. ' + (ELSEWHERE[name][1] if name in ELSEWHERE else
+                                                                                 'So window(stack, switches={...}) fills a new one under it, or render.fold a whole stack') + '.',
+             'before': 'It acts before the merge: window(stack, switches={...}) fills a place under it, or render.fold a whole stack.',
+             'after': f'It acts after the merge: arms(w, {{...}}, finished=True) shows it at a kept place, and {whole}' if name in FINISHES else
+             f'It acts where the restoration measures the lens: finish(w, w.recipe | {{...}}, alone=True) shows it, and {whole}' if name in ALONE else
+             f'It acts after the merge, and no finished place of a kept window takes it: {whole}'}
+    out = [f'{name}: a switch of the engine.', '', *_wrap(about.get('what', ''), 98), '', *_wrap(f'Takes: {", ".join(map(str, takes))}. '
+           f'By default: {about.get("default", "not said")}. ' + ('' if about.get('rung') != 'not-cleared' else 'Not cleared: a picture made under it says so. ')
+           + where.get('after' if name.startswith('STREHL_GLINT_LAYER') else about['stage'], 'It changes no pixel.') + BESIDE.get(name, ''), 98)]
+    if about.get('owed'):
+        out += _wrap(f'Owed: {"; ".join(about["owed"])}.', 98)
+    return '\n'.join(out + ([f'Its record: {about["record"]}'] if about.get('record') else []))
+
+
+def _switches_in(words):
+    """The switches that a sentence names, in any letters, with STREHL_ or without; and what else it says."""
+    known, found = _switches(), []
+    for word in re.findall(r'\w+', words):
+        name = next((n for n in (word.upper(), 'STREHL_' + word.upper()) if '_' in word and n in known), None)
+        if name:
+            found, words = [*found, name], words.replace(word, ' ', 1)
+    return list(dict.fromkeys(found)), words
 
 
 def _now():
@@ -301,6 +393,7 @@ REGISTER = 'crates/strehl-cli/src/switches.toml'
 def which(said):
     """The engine's refusal of a switch, with the kind of the switch in front: it is unknown, it is settled when
     a window is filled, or it acts after the merge. Read from the engine's own register of switches."""
+    from .arms import ELSEWHERE
     named = re.search(r'--set (\S+): a kept window cannot be folded under it. It (?:is unknown here|acts )', said)
     if not named or not (ROOT / REGISTER).is_file():
         return said
@@ -318,6 +411,8 @@ def which(said):
     elif switch['stage'] == 'after' or name.startswith('STREHL_GLINT_LAYER'):
         kind = (f'it acts after the merge, and no window holds that. Render the whole picture under it: {TONIGHT}, '
                 f'the row of fold(S, ...)')
+    elif name in ELSEWHERE:
+        kind = f'it acts in the merge, but no kept window is folded under it. {ELSEWHERE[name][1]}'
     else:
         kind = (f"it is settled before a window is kept. Fill a new one, window(..., switches={{'{name}': ...}}), and "
                 'fold that')
@@ -541,9 +636,16 @@ def _cards():
     yield ('a page', 'disk', 'What of the bench may be deleted, and what never.',
            'disk is full, filling up, free space, delete files, clean up, tidy, which files may go, how many gigabytes, room',
            ' '.join([DISK[0], *(' '.join(r) for r in DISK[1:])]))
-    yield ('a page', 'queue', 'Who waits for the graphics card, and how to take a turn.',
-           'wait my turn, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory, whole job, fill, who runs now',
+    yield ('a page', 'queue', 'Who waits for the graphics card, and how a program of yours takes a turn: render.held.',
+           'wait my turn, one turn for a test program, my own program on the card, a build and the card, queue for builds, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory, whole job, fill, who runs now',
            ' '.join([QUEUE[0], *(' '.join(r) for r in QUEUE[1:]), HELD, *LEFT]))
+    yield ('a page', 'render', 'How a whole stack is rendered under a switch: render.fold.',
+           'render a whole stack, whole render, render the whole picture, render with a switch, render under another recipe, whole stack with a '
+           'switch, merge the whole stack, new master, make a master, stack again as a whole',
+           ' '.join([RENDER[0], *(' '.join(r) for r in RENDER[1:])]))
+    yield ('a page', 'switches', 'The list of the engine\'s switches, and what else to mend when one is added.',
+           'add a switch, new switch, a switch was added, register of switches, list of switches, engine switches, change a switch, switch of the engine',
+           ' '.join([SWITCHES[0], *(' '.join(r) for r in SWITCHES[1:])]))
     for p in _planned().values():
         if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
             continue

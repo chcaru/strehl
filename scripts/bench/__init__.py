@@ -38,7 +38,7 @@ from .studies import studies                    # and `bench.studies` too: the m
 
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
-            'written_by', 'along', 'lost', 'by_size', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
+            'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
             'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
@@ -816,7 +816,8 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
     When: The shots hold it and the picture does not. Which part of the merge spoiled it, and what mends it?
     Changes: nothing. It is a try: neither the window, the photograph nor any file is touched. It never asks.
     Group: Change the merge
-    Asked as: merge again, another merge, try a switch, what if, which part of the merge did it, clamp, haze,
+    Asked as: merge again, another merge, leave out planes, leave planes out, merge without some planes, only the planes near the sharp one,
+        without the planes far from the sharp one, try a switch, what if, which part of the merge did it, clamp, haze,
         veil, grey film, milky glow, exclude the back planes, front planes, dirty collar round a dark pit, bright edge, gate, flat fill, leave out,
         cause, test a setting, grain back, stack again, which plane won, winner, only some planes, only these
         frames, front half of the frames, a range of planes, leave out the far planes, near planes only, do the planes
@@ -923,7 +924,7 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
         stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
-    Near: window, drawing, finish, replay, by_size, why, develop
+    Near: arms, window, drawing, price, finish, replay, by_size, why, develop
     """
     chosen = _chosen_planes(w, planes)
     asked = w.recipe if recipe is None else recipe
@@ -1093,6 +1094,7 @@ from .photograph import stack, stacks                                           
 from .look import look                                                          # noqa: E402
 from .renders import renders                                                    # noqa: E402
 from .finish import finish                                                      # noqa: E402
+from .arms import arms                                                        # noqa: E402
 from .field import field                                                        # noqa: E402
 from .develop import develop                                                    # noqa: E402
 from .sheet import sheet                                                      # noqa: E402
