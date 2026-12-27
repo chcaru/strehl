@@ -58,6 +58,29 @@ class _Bare:
         return cut
 
 
+class Cuts:
+    """Squares of finished pictures that were cut out before, as a deck of `judge` keeps them: {(x, y) of the middle: codes of 16 bits}.
+    `words`: what the foot says of the picture they are from; `kind`: how they were made ready for the eye; `note`: what the foot says
+    of all columns, where that is not one light."""
+    S = None
+    flat, coded = False, True
+
+    def __init__(self, cuts, size, words, kind, note=None):
+        self.cuts, self._size, self.words, self.kind, self.picture = cuts, size, words, kind, self
+        self.note = note or 'All columns of a row show the same x, y in one light.'
+
+    def size(self):
+        return self._size
+
+    def crop(self, rect):
+        x, y, wide, high = rect
+        for (a, b), c in self.cuts.items():
+            i, j = y - (b - c.shape[0] // 2), x - (a - c.shape[1] // 2)
+            if min(i, j) >= 0 and i + high <= c.shape[0] and j + wide <= c.shape[1]:
+                return c[i:i + high, j:j + wide]
+        raise ValueError(f'{wide} x {high} px at {x}, {y} were not kept')
+
+
 def _names(S):
     """The names of the folders that the photograph lies in, and of its masters."""
     paths = [pathlib.PurePath(p) for p in [S.master, S.folder, *S.renders, S.entry.get('path')] if p]
@@ -125,6 +148,8 @@ def _with_light(words, more):
 def _of(what, w):
     """What stands in a column, ready to be cut: (the thing, its kind, what gives the words of the foot for it). The words come after
     the pictures: a function of yours may call a finished place, and the marks of that are known once it ran."""
+    if isinstance(what, Cuts):
+        return what, what.kind, lambda: what.words
     # A photograph has .light too, its whole master: it is a picture here, not a merge.
     bare = not callable(what) and getattr(what, '_called', '') != 'photograph'
     a = what if isinstance(what, np.ndarray) else getattr(what, 'light', None) if bare else None
@@ -218,7 +243,7 @@ class _Page:
 
 
 @call
-def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
+def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
     """Lays titled rows of true pixels on one tall picture for a telephone, columns side by side.
 
     When: I want to show my person on his phone, place by place, one sharp shot beside today's picture and the one with the cure.
@@ -237,6 +262,8 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
             or 'full size', where one pixel is one pixel. ('The ground', (300, 90), 'as it is', '2 stops brighter').
         w (a window): whose merges and planes the columns are.
         size (pixels): the side of a place, about, and no more than its column is wide: it is cut so that whole pixels fill the column.
+        head (words, or a list of them): said above the first row, for whoever sees nothing but this picture: the first is
+            the title in large type, the others follow smaller. How were the places chosen, who judged, what is the price?
         foot (words): said below in small type, before what the sheet says of itself.
         wide (pixels): of the whole sheet.
     Example:
@@ -292,7 +319,8 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
     twins = [t for k, t in enumerate(r[0] for r in rows) if t in [r[0] for r in rows[:k]]]
     if twins:
         raise ValueError(f'two rows are called {twins[0]!r}: .cuts finds them by their titles')
-    leaf.check_words(None, foot=foot, **{f'the_title_of_row_{n}': r[0] for n, r in enumerate(rows, 1)},
+    head = [head] if isinstance(head, str) else list(head)
+    leaf.check_words(None, foot=foot, head=' '.join(head), **{f'the_title_of_row_{n}': r[0] for n, r in enumerate(rows, 1)},
                      **{f'the_name_of_column_{n}': name for n, name in enumerate(columns, 1)})
     cols = [_Column(name, what, len(rows)) for name, what in columns.items()]
     tile = (wide - GAP * (len(cols) - 1)) // len(cols)
@@ -313,13 +341,17 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         raise ValueError(f'the column {p!r} is {a}, and {q!r} is {b}: they are not of one display. Carry both to the picture with finish, or '
                          'neither')
     kind = next(iter(kinds))
-    for n in range(len(rows) if kind is SEEN else 0):   # each row may show another animal
+    for n in range(len(rows) if kind is not MERGE else 0):   # each row may show another animal
         frames = {ready[id(c.sides[n])][0].size(): c.name for c in cols}
         if len(frames) > 1:
             (a, p), (b, q) = list(frames.items())[:2]
             raise ValueError(f'in the row {rows[n][0]!r} the picture of {p!r} is {a[0]} x {a[1]} and that of {q!r} {b[0]} x {b[1]}: the same x, y '
                              'is not the same place in them')
     page, cuts = _Page(wide), {}
+    for n, line in enumerate(head):
+        page.y += 6
+        page.type(line, 28 if n else 42, INK if n else TITLE, 'narrow' if n else 'narrow bold')
+    page.y += 12 if head else 0
     for n, (title, (x, y), *ways) in enumerate(rows):
         page.y += 8
         page.type(f'{n + 1}. {title}' if len(rows) > 1 else title, 34, TITLE, 'narrow bold')
@@ -346,7 +378,7 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
                 tiles.append(codes)
             cuts[title, how] = dict(zip([c.name for c in cols], tiles))
             page.y += 4
-            page.type({'as it is': kind if kind is SEEN else 'merges, one white for the row'}.get(how, how + (
+            page.type({'as it is': kind if kind is not MERGE else 'merges, one white for the row'}.get(how, how + (
                 ': one pixel of the picture is one pixel here' if whole else '')), 19, DIM)
             top = low = page.y
             for k, c in enumerate(cols):
@@ -376,7 +408,7 @@ def sheet(out, columns, rows, *, w=None, size=100, foot='', wide=WIDE):
         ] + (["All columns of a row show the same place in the same light. Merges and planes before the finish, in the camera's own colours: "
               'no picture looks so.'] if kind is MERGE else
              ['All columns of a row show the same x, y of frames of one size, each as it was developed: that their exposures are alike '
-              'was not checked.']) + said
+              'was not checked.'] if kind is SEEN else [ready[id(cols[0].sides[0])][0].note]) + said
     for line in [foot] * bool(foot) + own:          # a line for each column, or nobody reads it on a telephone
         page.type(line, 21, DIM)
         page.y += 6

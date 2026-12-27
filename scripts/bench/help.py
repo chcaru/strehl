@@ -232,7 +232,7 @@ def screen():
         out.append(f'Not built yet: {", ".join(rest)}. By hand: {SHELL} {(rest or kept)[0]}'
                    + (f'. With a kept history: {", ".join(kept)}' if kept else ''))
     sign = f""" Sign: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
-    out += _wrap(f'Other words, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
+    out += _wrap(f'More, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
                  + (sign if 'stack' in CALLS else ''), 104)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
         out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')

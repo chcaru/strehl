@@ -256,6 +256,11 @@ bare array nobody knows how it was made, so it is marked "a merge handed in, not
 `blind(w, {'today': a, 'mine': r})` lays both beside each other at places drawn by lot, sides by lot, and keeps the key in
 another folder until `score` has every answer. Whoever made the change should not be the judge.
 
+`judge(out, {'today': a, 'mine': b}, shots=w)` is the read of a whole render, or of two merges, beside the single shots: places by
+lot and the largest changes, hidden checks without which nothing is counted, a page for a telephone, a record that anybody can
+count again, and a sheet for your person. Its figure by numbers is withheld where a slight blur would read as a gain, and a
+grainier picture can read as nearer: the counts say what is known of both. Before a cure is called better, let somebody who did not make it read such a deck.
+
 **Is one patch mended?** The print of `texture` cannot tell. Look at the planes, name the one that shows its skin, `plane=`,
 take `cell=` smaller than the patch, and read `.strength` and `.alike` in its cells before and after: both near 1 is
 mended. For the whole place add the two counts of weak cells, before and after: they say better or worse, not how much.

@@ -252,7 +252,8 @@ def drawing(w, a, cell=CELL):
     Arguments:
         w (a window): what `window` gave.
         a (a merge, or a picture): what `fold` or `replay` gave, or an array [i, j, red green blue] over the window's
-            place, in sensor steps.
+            place, in sensor steps and in the camera's own colours, as fold gives it. The light of a master has other colours,
+            its green is a mixture, and the figures would be wrong: for two whole renders take judge.
         cell (pixels): the side of a cell.
     Example:
         m = made_stack()                                 # a small beetle that a program drew
@@ -286,6 +287,6 @@ def drawing(w, a, cell=CELL):
         500 px of a cut edge are not judged, for a merge folded anew is not true there. It judges green alone. A picture
         after the restoration is sharpened: its .kept flatters it. It does not see that grain was added: noise_in does. A window of single shots is refused.
         texture holds a picture against one plane, noise and all, where you want its strength.
-    Near: price, fold, texture, lost, why, written_by
+    Near: price, judge, fold, texture, lost, why, written_by
     """
     return Drawing(w, a, int(cell))
