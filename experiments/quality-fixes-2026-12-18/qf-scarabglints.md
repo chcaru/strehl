@@ -1,12 +1,16 @@
 # The green scarab's dense glints, laid over the pit cure
 
 Lane `qf-scarabglints`. A recipe for this one photograph. No engine change, no default. Part 1, on
-kept windows only. No whole stack was rendered. Author-run: no independent reader has read it yet.
+kept windows only. No whole stack was rendered. An independent review of round 2 says: may go on to
+the whole picture. This page is mended after it; parts 5 and 6 are new and author-run.
 
 ## The answer so far
 
-- On three kept windows the mix has the dense glints of the one-exposure merge and, outside the mask,
-  the bits of the pit cure. MEASURED.
+- On three kept windows the mix has the worst smeared half of the dense glints as the one-exposure
+  merge draws them. Outside the mask it has the bits of the pit cure. MEASURED.
+- It misses many smaller smears: on scarab-2, 33 of the 62 worst pieces. They stay as dull as in the
+  cure. It still keeps 87 to 96 % of the gain in distance from the shots. *Review*, MEASURED.
+- At Web size the gain is slight by eye. It is a gain for large prints and for zooming in. *Review*.
 - The mask touches 1.4 to 2.1 % of a window. The violet hair and the flat false patches stay outside.
   MEASURED.
 - By the bench's `price` the mix brings nothing new that is bad: figures below. MEASURED.
@@ -48,6 +52,16 @@ What it needs:
 - Checked: `--dry` on the real capture (renders nothing), and `--trial`, the same call on the bench's
   small drawn stack, exit 0. The trial proves the call, not the picture.
 
+**What is not alike and moves no pixel, as far as is known.** The driver sets three things otherwise
+than the script that made the cure's master:
+
+- `STREHL_GPU_FOLD` is `auto`; the cure had `on`. With `auto` the program may fall back to the
+  processor and go on. The log says which fold it was. Both give the same bits on one window
+  (`qf-glintnet.md`).
+- `STREHL_READ_AHEAD_MB` is 2,048, not 512. It moves no pixel (ARGUED).
+- The script does not set `TEMP` and `TMP`. The root's waiter sets them, and `LOCALAPPDATA`, to
+  scratch round the call.
+
 **Two programs.** The cure's master came from a program that is gone, and the new one comes from
 main's. So the pair could differ by the program too. The new program folded and finished the cure on
 all three kept windows, and that was held against the cure's whole master (`both.py`). 1.0 is where
@@ -62,11 +76,7 @@ the long exposure clips. MEASURED:
 With `on` alone the new program gives every value of the old one. On scarab-3 the fold is not moved
 against the whole master (0.000 px; the control, moved by 1 px, reads 1.19; `pair.py`, by the old
 program). So the two masters will lie on each other, and the change of program does not show in the
-windows. The rest of the picture was not checked. Therefore `mix-whole.py` asks again on all three
-windows before it mixes. It refuses if 99 % of a window do not lie within 0.0005 of the window's own
-fold with both switches. Given today's master, it refuses (0.0064). A master with `on` alone lies
-within 0.0007 on scarab-2, so near the line. Therefore the script also reads the record beside the
-master, and refuses one that does not name both switches (tried on a master with and one without).
+windows. The rest of the picture was not checked. Therefore `mix-whole.py` asks again (part 4).
 
 ### What `whole` does to the glints
 
@@ -176,30 +186,133 @@ not touch it.
 
 ## 4. The mix as a step
 
-`python -B mix-whole.py <the new master.tiff>`. It asks whether the pair lies on each other. Then it
-copies the cure's master and its depth map to `G:\strehl-work\qf-scarabglints\mixed\`, and writes the
-mix into the copy in strips of 512 rows, each read with 48 px more on both sides. Two strips are in
-memory, never a master. Beside it it writes `master.tiff.made.toml` with the marks and debts of both
-merges and `MIXED`: `remake` refuses a merge without that record.
+`python -B mix-whole.py <the new master.tiff>` writes `G:\strehl-work\qf-scarabglints\mixed\`:
+`master.tiff`, its record `master.tiff.made.toml` for `remake`, the cure's depth map, and `mask.npy`.
+It works in strips of 512 rows, each read with 48 px more on both sides. Two strips are in memory,
+never a master. Round 3 mended it after the review.
 
-Checked with `--test` on a cut of scarab-2, MEASURED:
+It asks, and refuses at the first that is wrong. `test-mix.py` gives each question an input that must
+fail, MEASURED:
 
-- in strips against in one piece: 0 px differ of 103,638 touched;
-- px outside the mask that changed: 0;
-- must differ, strips that reach 4 px and not 48: 284 px do;
-- turned by a quarter, as the masters lie in their file: the mask is the same. It was not at first:
-  OpenCV's own round shape is another one when it is turned. The mask now has a true disc.
+| Question | Input that must fail | Before | Now |
+| --- | --- | --- | --- |
+| Is the record of this very file? | one px changed; a record of another file | taken | refused, with the fingerprints |
+| Does it name the switches asked for, and no others? | `PITS` named too; `sizes` for `whole`; a further switch that only `run.json` names; `on` missing there | the first was taken | refused, each named |
+| The same program and placement, a render that ended well? | another placement; a render that was stopped | not asked | refused |
+| Is every px a number? | 40 px "not a number" in the new master; one infinite px in the cure | 1 px went into the mix in silence | refused, with the count |
+| The same of the mix | one such px that the first look is made to miss | not asked | refused |
+| Do the two lie on each other? | today's whole master | refused | refused, with the figures below |
+
+What must pass, passes: the real record of the bench's drawn stack, rendered with these switches; and
+a stand-in, the cure's whole master with the windows' own folds laid in. The stand-in went the whole
+way: the mix is the window's own mix to 0.0000005 on all three windows.
+
+**A crash.** The mix is written as `master.part.tiff` and gets its name last, after its record. A
+child process was ended in its third strip: only the `.part` was left, no `master.tiff`. The next run
+wrote over it and was whole, 0 px off. Nothing is written over a `master.tiff` that is there.
+
+**Strips and turns** (round 2): in strips against in one piece 0 px differ; px outside the mask that
+changed 0; strips that reach only 4 px differ, as they must. The mask had to get a true disc: OpenCV's
+own round shape is another one when it is turned.
+
+### If it says that the two do not lie on each other
+
+The line is 0.0005 at 99 % of a window. **The right master may be refused.** The windows were finished
+with the numbers of an older render, and a whole render measures its own. If its target moves by one
+step of 0.01 px, the figure is 0.0005 to 0.0008 (*review*). `on` without `whole` gives 0.0004 to
+0.0007, so the line cannot tell the two apart, and the record must. **Do not loosen the line.** The
+refusal prints all three windows (99 %, middle, most, light over light), and the restoration's lines
+out of both logs: the fold, the target sigma, the cutoff of each colour, the rise. Then:
+
+1. Hold the two lists against each other.
+2. Another sigma, the same cutoffs: move the windows' kernels to that sigma, finish the windows again
+   with them, and ask again. A whole render leaves no file of its kernels, and no call makes one.
+   `step` in the reviewer's `p1-kernels.py` moves the old ones (tried there on made steps only). Other
+   cutoffs: nobody has tried that; stop and tell the root.
+3. The same numbers in both: it is another merge. It must not be mixed.
+
+The line is blind to a fault that covers less than 1 % of a window (*review*).
 
 `compose` was asked first. It lays pictures on a page and changes no pixel of them, so it is not the
 call.
+
+## 5. The pink spot at 3240,2706
+
+The review found about 10 px of pink on an ivory fold under the green rim, after the finish A2.
+`pink.py`, `floor.py`, `a2.py`, MEASURED on scarab-3:
+
+| Light of the middle, 5 x 5 px | red over green | green, DN |
+| --- | --- | --- |
+| the sharp shot, plane 130 | 0.58 | 1916 |
+| the pit cure, merged | 0.42 | 2541 |
+| `on`, merged, before any finish | 0.70 | 1136 |
+| `on` with `whole`, merged | 0.71 | 1136 |
+| the same, finished; also without the glint layer | 0.70 | 1164, 1149 |
+
+- **It is the colour of the one-exposure merge.** The mask only lets it in, as it grows
+  over the rim. Neither the glint layer nor A2 makes it, and `whole` does not touch it.
+- **The cause:** the merge falls too low beside the bright green rim, and the last clamp catches green
+  alone. In 69 % of the spot's px green stands at the least of all planes; red in none, blue in 2 %.
+  The light is 0.77 of the shot's in green and 0.86 in red. Pale less green is pink. That is one of
+  the dark rims that the review of `qf-scarabfine` names.
+- **No rule that sees only the two masters can find it** (ARGUED). A darker and redder px in `on` is
+  just what a mended green smear looks like. It takes the shots.
+- **Taking the place out whole is worse:** the cure's green smear comes back. Red less green after A2,
+  codes of 255: the shot +3, the cure -60, taken out -55, the pink +18.
+- **So it is held back by hand** (`hand.py`): within 6 px, with a soft edge of 4, 0.7 of `on` and 0.3
+  of the cure. That gives -12, ivory by eye. The share was chosen so that red over green comes
+  near the shot's. 193 px change, all within 8 px. The record beside the master names the place.
+
+`crops/pink.png`, 4:1 through A2: single shot, cure, the mix by the rule, the mix held by hand, the
+mask's edge. The way to A2 is the finish's own code on a cut of 1,600 px. For the cure it lies within
+1.8 codes of 255 (middle) of the reviewer's `remake`, a JPG.
+
+Such spots can stand elsewhere on the animal. They are looked for in Part 2.
+
+## 6. Every piece of the mask, on sheets
+
+**What the rule may take that is no glint** (*review*, made inputs): a pale scale at 0.9 that is 0.4
+in the cure, lit skin at 0.9 that is 0.45, a violet hair whose tip is lit. The rule asks "bright, and
+the two part". The windows hold no such case. **The rule is not tuned again:** the windows that chose
+its numbers also judged it. Every piece is looked at instead.
+
+`python -B pieces.py <folder of the mix>` lays every piece on sheets at native size, largest first:
+the cure, the mix, the mix with the mask's edge. It prints the mask's share of the frame and of the
+animal and the largest piece. It marks a piece that touches the outline, one that is pale, and one
+that lies in a kept window. It stops if a piece is missing.
+
+Tried on the stand-in, MEASURED: 156 pieces on 2 sheets, 0.53 % of the animal, the largest 8,558 px at
+3215,2667, 7 over 2,000 px. Three pieces planted outside the windows (on the outline, on pale light,
+one of 3,000 px) came out with the right words. In the windows I saw no piece on a scale or a hair
+without a glint.
+
+## 7. What to look for in Part 2
+
+The list of the brief: ringed glints, violet hairs, flat patches about 2 stops brighter, blue veils in
+gaps, faint skin lost, the outline's ground in blue, wider dark rims at glints; the ground pure black.
+And the review's:
+
+1. The log: which fold it was, the restoration's target and rise against the cure's.
+2. The record's fingerprint and switches. `mix-whole.py` asks.
+3. Px that are no number: 0 in the master and in the mix. `mix-whole.py` asks.
+4. The mask's share. The windows have 0.65 to 0.98 % (1.4 to 2.1 % touched). Much more, or a piece
+   over 2,000 px, is looked at.
+5. Every piece outside the windows, largest first: pale scales, lit skin, lit hair tips.
+6. Colour at the mask's margin: pink, violet and red px on pale things. Held back by hand or left
+   knowingly.
+7. The legs, the head's rim, the eyes, the outline. Pieces that touch the ground.
+8. The two merges against each other far from the windows: a shift, a flat patch, a tile's border.
+9. The net of 2 px in the pieces, 1.5 stops brighter.
+10. `remake`'s questions, each answered anew by its name. The ground pure black.
+11. Some of the missed glints: is a mix that mends about half enough?
 
 ## Not shown
 
 - The whole picture. The windows hold 3 places; the legs, the head's rim and the outline were not all
   seen.
 - Three windows chose the numbers and were then used to judge them.
-- No blind reader. No timing.
-- Whether the owner's finish shows the gain at the size he looks at.
+- One blind reader so far, in the review, on a stand-in master and chosen places. No timing.
+- The owner's look.
 
 ## Written by hand that a call should have done
 
@@ -211,3 +324,10 @@ call.
 6. `seam` with glints let in: it had to be fed `glint=1e9`, or it drops over half of such an edge.
 7. `stacks.json` for `render.fold` out of another lane's list.
 8. The net of 2 px within a mask, by two borrowed scripts (`nets.py`).
+9. The record beside a master held against the file and against the switches that were asked for
+   (`named`).
+10. Which colour of a merge stands at the least of all planes, in one spot (`floor.py`). `drawing`
+    says it for a cell, not by colour.
+11. A cut of a master or a single shot through a kept finish (`a2.py`).
+12. Every piece of a mask on sheets, with its edge (`pieces.py`).
+13. A stand-in whole master out of windows (`test-mix.py`).
