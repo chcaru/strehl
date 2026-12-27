@@ -14,7 +14,8 @@ the whole picture. This page is mended after it; parts 5 and 6 are new and autho
 - The mask touches 1.4 to 2.1 % of a window. The violet hair and the flat false patches stay outside.
   MEASURED.
 - By the bench's `price` the mix brings nothing new that is bad: figures below. MEASURED.
-- The whole picture needs one render more. The script is ready; the root runs it.
+- The whole picture is rendered, and `mix-whole.py` refuses it on its line of 0.0005 (part 8). A test
+  with one small kernel failed and settles nothing (part 9). Nothing is mixed.
 
 ## 1. How the newest whole master was made
 
@@ -343,6 +344,71 @@ left there falls under 0.0005, the merge is the right one and only the restorati
 is another merge. A master moved by 0.1 px and one with `on` alone must fail that test, or it proves
 nothing. The line stays as it is.
 
+## 9. The one test with a small kernel
+
+The question: is the new master the windows' merge with another restoration? `kernel.py` was
+committed (b805dd7be) before it was run once, and was not changed after.
+
+- **The kernel**: 7 by 7, one for each colour of the camera, the same left and right and up and
+  down. So 16 free numbers a colour, no shift, and a free sum. It works in the root of the light.
+- **The fit**: on scarab-3 alone. Px within 8 px of light over 0.6 were left out of the fit, not of
+  the test.
+- **The test**: scarab-2 and scarab-1, on the px and by the measure of `lie`. The line: 99 % within
+  0.0005 on both.
+
+MEASURED. **It fails, and the kernel makes the fit worse than no kernel at all.**
+
+| Candidate, each with its own fit | scarab-2: 99 %, middle, most | scarab-1: 99 %, middle, most | 99 % without a kernel |
+| --- | --- | --- | --- |
+| **the new master** | **0.000961**, 0.000002, 0.0672 | **0.001400**, 0.000008, 0.0503 | 0.000948, 0.000629 |
+| (a) the new master moved by 0.1 px | 0.016680, 0.000082, 1.6234 | 0.027689, 0.000196, 0.8850 | 0.016436, 0.026903 |
+| (b) `on` alone as the candidate | 0.001084, 0.000003, 0.0596 | 0.001024, 0.000009, 0.0468 | 0.000717, **0.000362** |
+| (b2) `on` alone for the window's fold | 0.001483, 0.000005, 0.0691 | 0.001622, 0.000016, 0.0605 | 0.001308, 0.000745 |
+| (c) the cure's master | 0.025341, 0.000052, 4.0540 | 0.027462, 0.000392, 0.8048 | 0.015279, 0.012147 |
+
+The sums of the new master's kernel: red 1.00048, green 0.99999, blue 0.99978.
+
+All controls stay over the line, (a) and (c) far over it. **But (b) is over it on scarab-1 only
+because the kernel adds an error of its own.** The candidate that was to pass is over it by about as
+much. So this test does not tell the new master from `on` alone. It proves nothing for the new
+master or against it.
+
+**Where the rest lies.** On glints (over 0.6) and within 8 px of them: 90 to 97 % of all px over the
+line. On lit skin away from glints 99 % is within 0.00042 (scarab-3), 0.00052 (scarab-2) and 0.00030
+(scarab-1). In the dark it is within 0.00005.
+
+**Why there.** The sheet shows the place where most is left, 3366,2244 on scarab-3. Without a kernel
+the two differ there by 0.0003, with it by 0.0804, at a light of up to 20. The engine carries such
+light round its restoration; one kernel for all light does not. That this explains the whole failure
+is ARGUED. A kernel that spares the glints would be a second test, chosen after the figures, so it
+was not run.
+
+![Fold, new master, difference x 50, left after the kernel x 50](qf-scarabglints/crops/kernel.png)
+
+### Why the two restorations differ (by reading only)
+
+VERIFIED in the source and in the records:
+
+- A whole render designs its own kernels, from the half-stacks of its own merge (`restore` in
+  `optical-restore.rs`). Four things go in: the cutoffs, the target, the blend transfer, and the
+  spectra of signal and noise.
+- A kept window measures nothing. It takes the kernels in the `finish.json` it is given
+  (`Outcome::Kernels`). Here those come from the render that filled scarab-3: an older merge,
+  neither the cure nor the new one. So there are three sets of kernels. Their radii are 11, 4, 6 in
+  the windows, 11, 4, 6 in the cure and 5, 4, 5 in the new master.
+- **No setting gives a whole render finished kernels.** `STREHL_RESTORE_BLEND_PIN=1.10,1.09,1.05`
+  pins the blend transfer to the cure's as its log rounds it, and
+  `STREHL_OPTICAL_RESTORE_SIGMA=0.53` pins the target. `render.fold` takes both among `switches`;
+  `ASKED` in `mix-whole.py` would have to name them.
+- The spectra would still be the new merge's own. So the kernels would come nearer to the cure's and
+  not be the same. `lie` would still hold the master against the windows' third set.
+
+**What would settle it instead** (DERIVED, not run): one `bench.window(...)` fill of one of the
+three places under the new master's switches and placement. A fill is a whole render, and it leaves
+that render's own kernels in `finish.json`. The merges of the three windows are kept. Finished with
+those numbers, they can be held against the master that is there, by `lie` and its line as they
+stand.
+
 ## Not shown
 
 - The whole picture. The windows hold 3 places; the legs, the head's rim and the outline were not all
@@ -368,3 +434,7 @@ nothing. The line stays as it is.
 11. A cut of a master or a single shot through a kept finish (`a2.py`).
 12. Every piece of a mask on sheets, with its edge (`pieces.py`).
 13. A stand-in whole master out of windows (`test-mix.py`).
+14. A first look at a new whole master against its record, its windows and the cure's log (`ask.py`).
+15. One small kernel between two pictures, fitted here and tested there (`kernel.py`).
+16. The kernels of a whole render: its log rounds them and no file keeps them. A render that keeps no
+    window should leave them beside its master.
