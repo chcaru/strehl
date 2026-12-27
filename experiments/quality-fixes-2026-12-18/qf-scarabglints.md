@@ -624,7 +624,8 @@ chosen file is untouched. Everything here is author-run.
 
 **The dark patch in the blue band,** near 1885,7867. The flat hollow itself lies at 1891 to 1906,
 7856 to
-7868. MEASURED, `mend-try.py` and `mend-view.py`: the drawing of 1 to 2 px over the light, in strips 5 px wide.
+7868. MEASURED, `mend-try.py` and `mend-view.py`: the drawing of 1 to 2 px over the light, in strips
+5 px wide.
 
 | x, at y 7861 | One-exposure merge | Cure | Final |
 | --- | --- | --- | --- |
