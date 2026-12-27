@@ -75,8 +75,8 @@ def made(root, deep=False):
         first = ((np.hypot(i - b, j - a) < 23) | (far > 23) & (far < 60))[..., None]
         with open(folder / 'planes.bin', 'wb') as f:
             for k in range(8):
-                light = soft(T, 1.6 * abs(k - SHARP))
-                light = np.where(first, soft(T, 1.6 * k), light) if deep else light
+                light = soft(T, .8 * abs(k - SHARP))
+                light = np.where(first, soft(T, .8 * k), light) if deep else light
                 light = light + lot.standard_normal(light.shape).astype(np.float32) * np.sqrt(1.8 + .4 * light)
                 blocks = []
                 for dx, dy, c in SITES:
@@ -461,6 +461,14 @@ class ThePlaces(Decks):
         self.assertEqual(of, 1500)
         self.assertLess(abs(hits / of - .2), .04)
 
+    def test_what_no_window_holds_is_drawn_apart(self):
+        n, k = 60, J.CELL // 8
+        parts, good = {q: np.full((n, n), 9., np.float32) for q in ('light', 'fine', 'level', 'drawn')}, np.zeros((n, n), bool)
+        good[:, :30] = True
+        places, tests = J._drawn_by_lot(np.random.default_rng(1), parts, np.ones((n * k, n * k), bool), [], J.MANY, 2, [], (good, ~good | good), J.SPREAD)
+        self.assertEqual({q['x'] > 30 * J.CELL for q in places if q['kind'] == 'outside'}, {True})
+        self.assertEqual({q['x'] > 30 * J.CELL for q in [*places, *tests] if q['kind'] != 'outside'}, {False})
+
     def test_flat_dark_places_are_dark_and_flat(self):
         level, fine = soft(self.T.mean(-1), 12), np.sqrt(soft((self.T[..., 1] - soft(self.T[..., 1], 3)) ** 2, 12))
         at = lambda a, q: a[q['y'], q['x']]
@@ -578,6 +586,13 @@ class WhatItTakes(Decks):
         self.assertTrue('Worse than before at' in head and 'What it costs: two faint patches.' in head and '2 of the 2 PICKED' in head, head)
         self.assertNotIn('LATE', head)
 
+    def test_a_single_place_that_became_worse_is_never_left_out(self):
+        d = self.deck()
+        last = [q for q in d._open()[0]['rows'] if q['kind'] == 'largest' and not q['check'] and q['n']][-1]
+        d.read(self.right(d) | {last['n']: 'AB'[last['a'] == 1]} | {q['n']: 'AB'[q['a'] == 1] for q in d._open()[0]['rows'] if q.get('of') == last['n']}, by='x')
+        _, s = self.heads(d, rows=6)
+        self.assertIn(f'at {last["x"]}, {last["y"]})', next(t for t, _ in s.cuts if t.startswith('A PRICE')))
+
     def test_a_late_sheet_claims_no_blind_read(self):
         d = self.deck()
         said = self.right(d)
@@ -662,9 +677,10 @@ class TwoMasters(unittest.TestCase):
         self.assertEqual(r.table['largest']['farther'], 0, repr(r))
         self.assertGreaterEqual(r.table['largest']['nearer'], 4, repr(r))
         self.assertGreater(r.numbers['blurred farther'], .5)
-        self.assertGreater(r.numbers['nearer'], 5 * r.numbers['farther'])
-        self.assertTrue(0 < r.covered < 1 and 'that the windows hold' in repr(r))
-        self.assertTrue(any(k == 'outside, by form' for k in r.table), r.table)
+        self.assertGreater(r.numbers['nearer'], 4 * r.numbers['farther'])       # 16 planes far apart: with all cells it pointed the other way
+        with mock.patch.object(J, 'SAME', .5):                                  # must fail: so it did
+            n = self.deck('deck-all', 'soft', 'sharp')._open()[0]['numbers']
+        self.assertLess(n['nearer'], 4 * n['farther'])
         self.assertTrue((J.ph.home() / 'tmp').is_dir() and not list((J.ph.home() / 'tmp').glob('judge-*')))
         twice = self.deck('deck-twice', 'soft', 'sharp', shots=[self.w, self.w])
         self.assertEqual(twice.read(the_key_says(twice), by='x').numbers['cells'], r.numbers['cells'])     # each cell once

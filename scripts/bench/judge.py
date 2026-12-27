@@ -34,6 +34,7 @@ CROP = 120                      # pixels that are kept of each place; a card sho
 ROUND = 48                      # pixels: the square in which a place's sharpest shot is chosen
 PLANES = 3                      # a second shot is shown where the ring round the place is sharp further away than this
 OFF = 40                        # pixels from the animal to the ground's places
+SAME = .9                       # by numbers only cells count whose two shots are alike to this
 LEAD = .25                      # noises: by so much a cell is nearer or farther, by numbers
 GREY = 60
 TALL = 8000                     # pixels: a sheet for a telephone is no higher
@@ -431,7 +432,7 @@ class _Shots:
             last = now
         floor = 9 * _white() ** 2                                               # three times what noise alone has in the band
         self.on, self.at, self.cells = on, (i0, j0), (ny, nx)
-        self.real = (best > floor) & (self.alike > .5) if cells else None
+        self.real = (best > floor) & (self.alike > SAME) if cells else None      # planes that part are no measure: their mean is soft
         self.none = (best < floor) & (self.alike < .5) if cells else None       # no two planes share anything there
         self.planes = []
 
@@ -654,7 +655,7 @@ def told(t, names):
     old, new = names
     if 'why' in t:
         return [t['why']]
-    out = [f'{t["cells"]:,} cells of the animal hold drawing: "{new}" is nearer by over {LEAD} of the noise at {t["nearer"]:,}, farther at '
+    out = [f'{t["cells"]:,} cells of the animal hold drawing that two shots show alike: "{new}" is nearer by over {LEAD} of the noise at {t["nearer"]:,}, farther at '
            f'{t["farther"]:,}, else alike.',
            f'Without the {t["glint cells"]:,} cells where most of the change is a glint, which the finish lays anew: {t["nearer without glints"]:,} nearer, '
            f'{t["farther without glints"]:,} farther.',
@@ -701,7 +702,7 @@ class Deck:
                 'Say which side is NEARER TO THE SHOT in form, light and colour: "A", "B" or "alike". Grain that the shot has and a merge averages '
                 'away counts for neither side; a thing that no shot has counts against its side. Without a shot, say which side is drawn '
                 'better.\nSome cards are checks: a reader who fails them gets no counts. Look at every card before you answer, then\n'
-                f"  d = judge({self.folder.name!r}); d.read({{1: 'A', 2: 'alike', 3: 'B: the hair is whole', ...}}, by='who read it')\n"
+                f"  d = judge({self.folder.as_posix()!r}); d.read({{1: 'A', 2: 'alike', 3: 'B: the hair is whole', ...}}, by='who read it')\n"
                 'Once only: the key opens with it. Do not look for the key before: the deck would say so for good.')
 
     def _parsed(self, answers):
@@ -1031,7 +1032,8 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         white lightens a whole picture and is no matter of a place. The counts say what the second one measured for itself.
         .numbers can be fooled. Towards nearer: grain that stands as in the two shots reads as drawing, and a picture that leans on few shots has
         more of it, so the grain of flat dark cells stands beside it; where the drawing is faint a smoother picture stands nearer to noisy
-        shots than a true one; and the shots' own drawing is the mean of two planes, which is soft where the planes stand far apart. Towards farther: grain of its own that no shot has. Both ways: a cell that is mostly a glint, which the finish lays
+        shots than a true one; and the measure is the mean of two shots, which is soft where the planes stand far apart: so only cells count whose two shots are
+        alike to 0.9, which are nearly all in a stack of fine steps and few in one of coarse steps. Towards farther: grain of its own that no shot has. Both ways: a cell that is mostly a glint, which the finish lays
         anew; those are told apart. If the first picture blurred by 1.5 px is not farther at most cells, no figure is told.
     Costs: masters of 60 million pixels: four whole develops or more, each with its turn on the card as `develop` takes it, and one pass over the
         planes of each window. Not timed. Merges need no program. The deck takes some 30 MB, and with masters 2 GB in BENCH_STORE while it runs.
@@ -1201,7 +1203,7 @@ def _summed(figures, pair):
     all_ = lambda n: np.concatenate([f[n][f['real']] for f in figures])
     d, worse, glints = all_('first'), all_('blurred'), all_('glints')
     if len(d) < 20:
-        return {'why': f'Only {len(d)} cells of the animal hold drawing in the windows: too few for a figure.'}
+        return {'why': f'Only {len(d)} cells of the animal hold drawing in the windows: alike in two shots: too few for a figure.'}
     share = float((worse > LEAD).mean())
     if share < .5:
         return {'why': f'No figure is told: "{pair.names[0]}" blurred by 1.5 px more is farther at only {share:.0%} of the cells, so this measure is blind here.'}
