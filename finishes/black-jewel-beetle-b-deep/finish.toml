@@ -1,0 +1,211 @@
+answers = "The black jewel beetle as its person chose it: black lacquer, deep colour, the dust off, pure black round it."
+also = ["black jewel beetle", "chosen picture", "dust off", "retouched", "finished file", "black lacquer"]
+kind = "finish"
+of = "one black jewel beetle, seen from above, in one capture of four shots a plane"
+cannot = "Its programs were written for this animal and hold its places: they finish no other."
+of_size = [9504, 6336]                      # width and height of the merge as it lies
+turn = 1                                    # quarter turns to the left that stand it upright
+animal = "body.npy"                         # no margin: the picture is the whole frame of the merge
+disk_gb = 11
+pictures = ["out/black-jewel-beetle-b-deep.tiff", "out/black-jewel-beetle-b-deep.jpg", "out/black-jewel-beetle-b-deep-2400.jpg"]
+licence = "MIT OR Apache-2.0"
+rights = "The programs are free. The picture is the owner's, and so are its outline, its maps and the light round its fills."
+
+[from]
+author = "own agent"
+record = "experiments/quality-fixes-2026-12-18/qf-refinish.md"
+first = "black jewel beetle"
+
+# The rows of fills: their light, their mask and their list. A hand typed the places; no finder looks for them.
+
+[[fills]]
+row = "fills"
+things = "fills"
+light = "up.npy"
+gives = "fills-1.npy"
+mask = "drawn-1.npy"
+used = "used-1.json"
+found = ""
+bits = 2                                    # the programs count in DN and back, which moves the last bit of a number
+called = "strokes and crumbs"
+
+[[fills]]
+row = "fills again"
+things = "fills"
+light = "covered.npy"
+gives = "fills-2.npy"
+mask = "drawn-2.npy"
+used = "used-2.json"
+found = ""
+bits = 2
+called = "strokes and crumbs"
+
+# What is kept of the chosen picture as a map: where something was done, never what light it left there. Another merge is held to it.
+
+[[map]]
+file = "filled.png"
+row = "covers"
+
+[[map]]
+file = "laid.png"
+row = "patches"
+
+[[map]]
+file = "legs.npz"
+row = "legs"
+step = 4
+kind = "leg"
+asks = "a piece that the look lays darker as a leg, or not, by its colour. let: as this merge's colour says; take: as in the chosen picture"
+
+[[row]]
+name = "upright"
+what = "The merge stood upright. No value changes."
+kind = ["rule"]
+changes = "nothing"
+program = "prep.py"
+args = ["the merge"]
+reads = ["the merge"]
+gives = ["up.npy"]
+
+[[row]]
+name = "shape"
+what = "The animal's shape at a quarter of the size, from its dust and its red light, with five shapes, nine gaps and eleven points of the rim typed by hand."
+kind = ["rule", "hand"]
+changes = "nothing"
+program = "shape.py"
+reads = ["up.npy"]
+gives = ["quarter.npy", "mask4.npy", "body.npy"]
+
+[[row]]
+name = "fills"
+what = "29 strokes and crumbs, typed by hand, filled one after the other with a piece from beside each."
+kind = ["hand", "drawn"]
+changes = "light"
+mark = "drawn"
+program = "fills.py"
+args = ["1"]
+reads = ["up.npy"]
+gives = ["fills-1.npy", "drawn-1.npy", "used-1.json"]
+then = "fills"
+
+[[row]]
+name = "covers"
+what = "Loose red grains in four fields typed by hand, found by colour and covered with the skin beside them; what did not look like the skin round it in a first run is laid anew."
+kind = ["rule", "hand", "drawn"]
+changes = "light"
+mark = "drawn"
+program = "covers.py"
+reads = ["fills-1.npy", "unlike.png of the finish", "chosen-filled.png"]
+gives = ["covered.npy", "laid-covers.npy", "filled.png"]
+then = "covers"
+was = "fills-1.npy"
+now = "covered.npy"
+mask = "laid-covers.npy"
+bits = 2
+
+[[row]]
+name = "fills again"
+what = "One stroke and one crumb more, typed by hand after the covers."
+kind = ["hand", "drawn"]
+changes = "light"
+mark = "drawn"
+program = "fills.py"
+args = ["2"]
+reads = ["covered.npy"]
+gives = ["fills-2.npy", "drawn-2.npy", "used-2.json"]
+then = "fills"
+
+[[row]]
+name = "patches"
+what = "The merge's flat green patches on the shield, a shape typed by hand, laid to the light and colour of the shell round them. Their fine detail stays."
+kind = ["rule", "hand"]
+changes = "light"
+mark = "toned"
+program = "patches.py"
+reads = ["fills-2.npy", "chosen-laid.png"]
+gives = ["clean-deep.npy", "laid.png", "laid-patches.npy"]
+then = "covers"
+was = "fills-2.npy"
+now = "clean-deep.npy"
+mask = "laid-patches.npy"
+bits = 2
+
+[[row]]
+name = "outline"
+what = "The outline at full size: each thing at it whole or gone, a soft glow followed down to the ground, and eight places cut to black by hand."
+kind = ["rule", "hand"]
+changes = "light"
+mark = "cut to black"
+program = "outline.py"
+reads = ["clean-deep.npy", "mask4.npy", "quarter.npy"]
+gives = ["alpha.npy", "alpha-own.npy", "alpha-same.npy", "cut.npy", "cuts.json"]
+then = "cuts"
+light = "up.npy"
+
+[[row]]
+name = "hold"
+what = "The outline held to the one of the chosen picture, grown by 2 px, but for places that somebody let."
+kind = ["rule", "hand"]
+changes = "light"
+mark = "cut to black"
+check = "held"
+reads = ["alpha.npy of outline"]
+gives = ["alpha.npy"]
+then = "outline"
+
+[[row]]
+name = "legs"
+what = "The orange legs and feelers, guessed from their colour, for the look lays them darker."
+kind = ["rule"]
+changes = "nothing"
+program = "legs.py"
+reads = ["quarter.npy"]
+gives = ["legs.npz"]
+then = "map"
+
+[[row]]
+name = "look"
+what = "The look B-deep: a tone and a colour of its own, not Develop's; seven spots of light, darker legs and a sinking end laid by hand. The whole frame. The TIFF and the JPGs."
+kind = ["rule", "hand"]
+changes = "light"
+mark = "toned"
+program = "look.py"
+reads = ["clean-deep.npy", "quarter.npy", "mask4.npy", "alpha.npy of hold", "alpha-own.npy", "alpha-same.npy", "cut.npy", "legs.npz"]
+gives = ["out/black-jewel-beetle-b-deep.tiff", "out/black-jewel-beetle-b-deep.jpg", "out/black-jewel-beetle-b-deep-2400.jpg"]
+last = true                                 # it does not run while a place waits for its answer
+
+# What each merge owes, that no record beside it says. Written by python scripts/finishes.py --note.
+
+[[merge]]
+by_hand = true
+from = "the run.json beside it, which names it by its fingerprint"
+sha256 = "2880e8cc607410f4a56873b2cac3a5b552a38469c23006831284756e183df069"
+marks = ["NOT CLEARED", "NOT TIMED"]
+owed = [
+  "STREHL_GLINT_LAYER_RING = layer: NOT CLEARED, NOT TIMED: a test of the drawn ring and a test of the switch's words; one whole stack on the processor's fold equal to the card's master; timings with peak memory (rule 51)",
+  "STREHL_PYRAMID_COARSE_EVIDENCE = relative-contrast: NOT CLEARED, NOT TIMED: a processor fold of a stack with short exposures; the three switches together; the owner's look; the rule with the rank of short exposures; timings with peak memory (rule 51)",
+  "STREHL_SITE_HITS = reject: NOT CLEARED: on a first render whole groups are decoded for the reference tiles (+27 % on one stack); the keys of the single-shot plan and of the highlight plan are to take it in; not timed: a first render on the processor fold, a single-shot stack, follow then a render",
+]
+[merge.switches]
+STREHL_GLINT_LAYER_RING = "layer"
+STREHL_PYRAMID_COARSE_EVIDENCE = "relative-contrast"
+STREHL_SITE_HITS = "reject"
+
+[[merge]]
+by_hand = true
+from = "the run.json beside it, which names it by its fingerprint"
+sha256 = "ddae31f69ef85a835dced70ce4853cc25d37434484497263a25efc778fc2c7fe"
+marks = ["NOT CLEARED", "NOT TIMED"]
+owed = [
+  "STREHL_GLINT_LAYER_RING = layer: NOT CLEARED, NOT TIMED: a test of the drawn ring and a test of the switch's words; one whole stack on the processor's fold equal to the card's master; timings with peak memory (rule 51)",
+  "STREHL_PYRAMID_COARSE_EVIDENCE = relative-contrast: NOT CLEARED, NOT TIMED: a processor fold of a stack with short exposures; the three switches together; the owner's look; the rule with the rank of short exposures; timings with peak memory (rule 51)",
+  "STREHL_PYRAMID_COARSE_EVIDENCE_FINEST = 1: NOT CLEARED, NOT TIMED: a whole render with its memory, on a dragonfly and a close weevil too, where foreign light rose a little; the owner's look; all that the haze rule owes; timings with peak memory (rule 51)",
+  "STREHL_PYRAMID_PITS = two-reads: NOT CLEARED, NOT TIMED: rule 51 timings; a whole render of a real stack looked at; a subject that nothing was tuned on; the owner's look; all that the haze rule owes; timings with peak memory (rule 51)",
+  "STREHL_SITE_HITS = reject: NOT CLEARED: on a first render whole groups are decoded for the reference tiles (+27 % on one stack); the keys of the single-shot plan and of the highlight plan are to take it in; not timed: a first render on the processor fold, a single-shot stack, follow then a render",
+]
+[merge.switches]
+STREHL_GLINT_LAYER_RING = "layer"
+STREHL_PYRAMID_COARSE_EVIDENCE = "relative-contrast"
+STREHL_PYRAMID_COARSE_EVIDENCE_FINEST = "1"
+STREHL_PYRAMID_PITS = "two-reads"
+STREHL_SITE_HITS = "reject"

@@ -125,6 +125,8 @@ def laid(got):
 
 
 class Remake(unittest.TestCase):
+    NAME = 'drawn-animal'
+
     @classmethod
     def setUpClass(cls):
         cls.top = pathlib.Path(tempfile.mkdtemp(prefix='remake-', dir=os.environ.get('STREHL_TEST_TMP')))
@@ -157,7 +159,7 @@ class Remake(unittest.TestCase):
         out = self.top / name / 'a.tif'
         with contextlib.redirect_stdout(said):
             try:
-                got = bench.remake('drawn-animal', on=bench.stack(of or self.old), out=out, **named)
+                got = bench.remake(self.NAME, on=bench.stack(of or self.old), out=out, **named)
             except Exception as why:                    # noqa: BLE001
                 got = why
         if isinstance(got, Exception):
@@ -253,6 +255,13 @@ class Remake(unittest.TestCase):
         with mock.patch.object(R, 'LIKE', -1), mock.patch.object(R, 'SHIFT', 99):
             self.assertEqual(sorted(k.split()[0] for k in self.make('never', self.new)[0].asks), ['crumb', 'outline'])
 
+    def test_a_program_that_names_another_source(self):
+        """It copies the place 3 px beside the one that it writes down: so the check of the sources would look at the wrong place."""
+        with self.changed('dust.py', 'out[y, x] = m[y + d[1], x + d[0]]', 'out[y, x] = m[y + d[1], x + d[0] + 3]'):
+            got, _ = self.make('liar')
+        self.assertIsInstance(got, R.Refused)
+        self.assertRegex(str(got), r'is not like that place: likeness 0\.\d+, and 1\.00 at \+3,\+0 px')
+
     def test_a_word_that_does_nothing(self):
         """On the chosen merge nothing is asked, so a word is refused, and so is one without a reason."""
         self.assertIn('nobody asked', str(self.make('idle', let={'crumb 200,140': 'its own'})[0]))
@@ -293,6 +302,62 @@ class Remake(unittest.TestCase):
             self.assertIn('is not what lay there', got.asks['source 100,120'])
         got, _ = self.make('red-let', self.top / 'as-bright/master.tiff', let={'source 100,120': 'another place, then'})
         self.assertEqual(got.record['word'][0]['did'], 'filled from -24,+0 px beside it')
+
+    def test_one_colour_and_the_strength(self):
+        """A source is another one when a single colour is, or when its drawing is the same and only weaker."""
+        rng, at = np.random.default_rng(5), np.s_[105:136, 109:140]
+        blue, weak = animal(), animal()
+        blue[at][..., 2] *= rng.uniform(.7, 1.3, (31, 31)).astype(np.float32)           # .94 in blue, and .98 as the mean of the three
+        for c in range(3):
+            v = weak[at][..., c]
+            v[:] = v.mean() * (v / v.mean()) ** .6
+        for name, m in (('blue', blue), ('weak', weak)):
+            got, _ = self.make(name + '-out', self.other(name, m))
+            self.assertIsInstance(got, R.Asks, name)
+            self.assertEqual(list(got.asks), ['source 100,120'], name)
+
+    def test_the_words_reach_no_further(self):
+        """A piece that is let frees none that stands 4 px beside it; and `outline` answers for no piece that was not asked about before."""
+        m = animal()
+        m[60:74, 20:30] = .05
+        m[60:74, 34:44] = .05                           # two spurs, 4 px between them
+        two = self.other('two', m)
+        got, _ = self.make('two-out', two)
+        a, b = sorted(got.asks)
+        self.assertEqual([k.split()[0] for k in (a, b)], ['outline'] * 2)
+        one, _ = self.make('two-let', two, let={a: 'a part of it'}, take={b: 'light of the merge'})
+        self.assertGreater(laid(one)[66, 25].min(), 0)
+        self.assertEqual(laid(one)[60:74, 34:44].max(), 0)
+        book, = (self.top / 'store/remakes').glob(f'asked-drawn-animal-{R._sha(two)[:8]}-*.json')
+        book.write_text(json.dumps({a: json.loads(book.read_text('utf-8'))[a]}), 'utf-8')          # as if the other had never been asked about
+        got, _ = self.make('two-rest', two, take={'outline': 'light of the merge'})
+        self.assertEqual(list(got.asks), [b])
+
+    def test_a_kept_file_that_somebody_changed(self):
+        file = self.folder / 'chosen/shown.png'
+        whole = file.read_bytes()
+        try:
+            Image.open(io.BytesIO(whole)).save(file, compress_level=0)
+            self.assertIn('chosen/shown.png IS NOT WHAT WAS KEPT', self.make('plate')[1])
+            self.assertIn('chosen/shown.png is not what was kept', ' '.join(R.check()))
+        finally:
+            file.write_bytes(whole)
+
+    def test_the_line_stands_on_the_right_alone(self):
+        """The chosen outline is drawn on the picture that `take` gives, and never over what is asked about. What is missing is shown wide."""
+        got, _ = self.make('line-out', self.new)
+        k = list(got.asks).index(next(k for k in got.asks if k.startswith('outline')))
+        shown = np.asarray(Image.open(got.sheets[0])).astype(int)[488 * (k // 2):488 * (k // 2 + 1), 968 * (k % 2):968 * (k % 2 + 1)]
+        red = (shown == [230, 60, 60]).all(-1)
+        self.assertEqual(int(red[:, :484].sum()), 0)
+        self.assertGreater(int(red[:, 484:].sum()), 50)
+        m = animal()
+        m[40:90] = 0
+        got, _ = self.make('wide-out', self.other('wide', m))
+        self.assertTrue(list(got.asks)[0].startswith('missing '))
+        x, y = got.places[0]
+        shown = np.asarray(Image.open(got.sheets[0])).astype(int)
+        self.assertGreater(shown[4 + 240 + 200 - y, 4 + 240 + 150 - x].max(), 0)         # the middle of the animal, over 100 px away, at its own size
 
     def test_another_source_than_the_chosen_one(self):
         """A program that takes another source than it was given is asked about."""
@@ -467,6 +532,196 @@ class Remake(unittest.TestCase):
                                       ('finish.toml', 'licence = "MIT"\n', '', 'lacks licence'), ('finish.toml', 'by_hand = true\n', '', 'does not say by whom')):
             with self.changed(file, was, now):
                 self.assertTrue([w for w in R.check() if words in w], (file, R.check()))
+
+
+# ---- the second form, as the black jewel beetle has it: places that a hand typed, in two rows of fills; a cover; a cut; a map; the whole frame
+
+STROKES = """import json, sys, numpy as np
+from place import D
+SOME = {'1': [('stroke 1', [100, 120], [96, 116, 9, 9], [24, 0]), ('crumb 1', [120, 290], [114, 284, 13, 13], [24, 0])],
+        '2': [('crumb 2', [124, 120], [120, 116, 9, 9], [0, 30])]}
+turn = sys.argv[1]; m = np.load(D + ('up.npy' if turn == '1' else 'covered.npy')); full = np.zeros(m.shape[:2], np.uint8); used = {}
+pins, leave = (json.load(open(D + f)) for f in ('sources.json', 'leave.json'))
+for name, at, (x, y, w, h), way in SOME[turn]:
+    if at in leave: continue
+    dx, dy = pins.get('%d,%d' % tuple(at)) or ([-24, 0] if turn == '1' and m[y:y + h, x + 24:x + 24 + w].max() > .45 else way)
+    m[y:y + h, x:x + w] = m[y + dy:y + dy + h, x + dx:x + dx + w] * np.float32(14848.) / np.float32(14848.)
+    full[y:y + h, x:x + w] = 1; used['%d,%d' % tuple(at)] = {'name': name, 'source': [dx, dy], 'box': [x, y, w, h]}
+np.save(D + 'fills-%s.npy' % turn, m); np.save(D + 'drawn-%s.npy' % turn, full); json.dump(used, open(D + 'used-%s.json' % turn, 'w'))
+"""
+COVER = """import cv2, numpy as np
+from place import D, kept
+m = np.load(D + 'fills-1.npy'); red = ((m[..., 0] > .4) & (m[..., 1] < .1)).astype(np.uint8); old = kept('filled.png')
+if old: red &= cv2.dilate(cv2.imread(old, 0), np.ones((5, 5), np.uint8)) > 0
+m[red > 0] = [.12, .2, .05]; np.save(D + 'covered.npy', m); np.save(D + 'laid.npy', red); cv2.imwrite(D + 'filled.png', red * 255); print('%d px covered' % red.sum())
+"""
+CUT = """import json, cv2, numpy as np
+from place import D
+m = np.load(D + 'fills-2.npy'); a = (np.clip(m.mean(-1) / .02, 0, 1) * 255).astype(np.uint8); np.save(D + 'body.npy', (a > 128).astype(np.uint8))
+a[70:100, 235:265] = 0; np.save(D + 'alpha.npy', a); json.dump({'cut 1': {'at': [250, 85], 'box': [235, 70, 30, 30]}}, open(D + 'cuts.json', 'w'))
+assert cv2.imread(D + 'own.png', 0).max() == 9
+"""
+LEGS = """import numpy as np
+from place import D
+m = np.load(D + 'up.npy')[::2, ::2]; np.savez_compressed(D + 'legs.npz', (m[..., 2] > .15).astype(np.float32))
+"""
+LOOK2 = """import os, numpy as np, tifffile
+from PIL import Image
+from place import D
+m = np.load(D + 'fills-2.npy') * (np.load(D + 'alpha.npy')[..., None] / 255.); os.makedirs(D + 'out', exist_ok=True)
+m[np.load(D + 'legs.npz')['arr_0'].repeat(2, 0).repeat(2, 1) > .5] *= .5
+v = np.clip(m * 1.3, 0, 1); tifffile.imwrite(D + 'out/p.tif', (v * 65535 + .5).astype(np.uint16))
+Image.fromarray((v * 255 + .5).astype(np.uint8)).save(D + 'out/p.jpg', quality=92); Image.fromarray((v[::2, ::2] * 255 + .5).astype(np.uint8)).save(D + 'out/p-small.jpg')
+"""
+PLACE2 = PLACE + """def kept(name): return D + 'chosen-' + name if os.path.exists(D + 'chosen-' + name) else None
+"""
+ROWS2 = [('upright', 'nothing', '', 'prep.py', ['the merge'], ['the merge'], ['up.npy'], ''),
+         ('fills', 'light', 'drawn', 'strokes.py', ['1'], ['up.npy'], ['fills-1.npy', 'drawn-1.npy', 'used-1.json'], 'fills'),
+         ('covers', 'light', 'toned', 'cover.py', [], ['fills-1.npy', 'chosen-filled.png'], ['covered.npy', 'laid.npy', 'filled.png'], 'covers'),
+         ('fills again', 'light', 'drawn', 'strokes.py', ['2'], ['covered.npy'], ['fills-2.npy', 'drawn-2.npy', 'used-2.json'], 'fills'),
+         ('outline', 'light', 'cut to black', 'cut.py', [], ['fills-2.npy', 'own.png of the finish'], ['alpha.npy', 'body.npy', 'cuts.json'], 'cuts'),
+         ('hold', 'light', 'cut to black', '', [], ['alpha.npy of outline'], ['alpha.npy'], 'outline'),
+         ('legs', 'nothing', '', 'legs.py', [], ['up.npy'], ['legs.npz'], 'map'),
+         ('look', 'light', 'toned', 'look.py', [], ['fills-2.npy', 'alpha.npy of hold', 'legs.npz'], ['out/p.tif', 'out/p.jpg', 'out/p-small.jpg'], '')]
+MORE = """
+[[fills]]
+row = "fills"
+things = "fills"
+gives = "fills-1.npy"
+mask = "drawn-1.npy"
+used = "used-1.json"
+found = ""
+bits = 2
+[[fills]]
+row = "fills again"
+things = "fills"
+light = "covered.npy"
+gives = "fills-2.npy"
+mask = "drawn-2.npy"
+used = "used-2.json"
+found = ""
+bits = 2
+[[map]]
+file = "filled.png"
+row = "covers"
+[[map]]
+file = "legs.npz"
+row = "legs"
+step = 2
+kind = "leg"
+asks = "a leg by its colour"
+"""
+
+
+def beetle(new=''):
+    """The drawn animal with a hair's thickness less: two crumbs, one filled from where the first stood; a loose red grain; a scrap at the outline."""
+    m = animal()
+    for x0, y0 in ((120, 116), (195, 215)):
+        m[y0:y0 + 9, x0:x0 + 9] = m[y0 + 40:y0 + 49, x0:x0 + 9]
+    m[118:123, 122:127] = .6                            # the second crumb: it stands where the first is filled from, and is filled last
+    m[116:125, 96:105] = m[156:165, 96:105]
+    m[118:123, 98:103] = .6
+    m[230:236, 150:156] = [.6, .02, .02]                # the grain
+    m[75:95, 240:260] = .1 * (1 + np.sin(np.arange(20) / 3))[:, None, None] * np.float32([1, 1, .5])           # the scrap: too little blue for a leg
+    m[300:330, 60:100] = np.where(m[300:330, 60:100].max(-1, keepdims=True) > .05, np.float32([.3, .1, .2]), 0)      # the leg
+    if new:
+        m[260:266, 150:156] = [.6, .02, .02]            # a grain more
+        m[200:240, 200:230] = [.3, .1, .2]              # what is no leg, and has its colour
+    if 'scrap' in new:
+        m[75:95, 240:260] = m[75:95, 240:260][::-1, ::-1] * np.linspace(.2, .6, 20, dtype=np.float32)[None, :, None]
+    if 'bar' in new:
+        m[300:304, 141:145] = .9                        # 3 px beside what the crumb at 120,290 is filled from
+    return m
+
+
+class TheSecondForm(Remake):
+    """A finish whose places a hand typed. Every test of the first form is left out here; what is new in the second is held."""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.old, cls.new = merge(cls.top / 'beetle-old', beetle()), merge(cls.top / 'beetle-new', beetle('leg'))
+        cls.scrap, cls.bar = merge(cls.top / 'beetle-scrap', beetle('scrap')), merge(cls.top / 'beetle-bar', beetle('bar'))
+        cls.folder = R.ROOT / 'finishes/drawn-beetle'
+        cls.folder.mkdir()
+        for name, text in dict(place=PLACE2, prep=PREP, strokes=STROKES, cover=COVER, cut=CUT, legs=LEGS, look=LOOK2).items():
+            (cls.folder / f'{name}.py').write_text(text, 'utf-8')
+        Image.fromarray(np.full((4, 4), 9, np.uint8)).save(cls.folder / 'own.png')
+        text = card(ROWS2, ''.join(R.note_of(m) + '\n' for m in (cls.old, cls.new, cls.scrap, cls.bar)))
+        text = text.replace('margin = 60\n', 'disk_gb = 1\n').replace('[fills]\nrow = "fill"\n', MORE)
+        text = text.replace('then = "covers"\n', 'then = "covers"\nwas = "fills-1.npy"\nnow = "covered.npy"\nmask = "laid.npy"\n').replace('then = "cuts"\n', 'then = "cuts"\nlight = "up.npy"\n')
+        (cls.folder / 'finish.toml').write_text(text, 'utf-8')
+        (cls.folder / 'README.md').write_text('# A drawn beetle\n', 'utf-8')
+        with contextlib.redirect_stdout(io.StringIO()):
+            cls.kept = R.keep('drawn-beetle', bench.stack(cls.old), cls.top / 'kept-beetle/a.tif')
+
+    NAME = 'drawn-beetle'
+
+    def test_the_same_pixels(self):
+        """Of its own merge nothing is asked and every pixel is the same. The frame is the whole merge, and a stroke bears the name that its hand gave it."""
+        got, said = self.make('same-2')
+        self.assertTrue(got.same, said)
+        self.assertEqual(got.record['frame'], [0, 0, WIDE, HIGH])
+        self.assertEqual([t['name'] for t in R.Finish(self.NAME).kept['things']['fills']], ['stroke 1', 'crumb 1', 'crumb 2'])
+        fills = [r for r in got.record['row'] if r['row'].startswith('fills')]
+        self.assertEqual([len(r['things']) for r in fills], [2, 1])
+        self.assertEqual(next(r for r in got.record['row'] if r['row'] == 'covers')['px'], 36)
+        self.assertEqual(R.check(), [])
+
+    def test_a_fill_reads_what_the_one_before_left(self):
+        """The first stroke copies the second crumb, which is filled after it: with the second left out only that place changes."""
+        got, _ = self.make('without-2', without='crumb 2')
+        a, b = (tifffile.imread(g.files[0]).astype(int) for g in (self.kept, got))
+        y, x = np.nonzero((a != b).any(-1))
+        self.assertTrue(len(x) and x.min() >= 120 and x.max() < 129 and y.min() >= 116 and y.max() < 125)
+        self.assertIn('not \'cut 1\'', str(self.make('no-cut', without='cut 1')[0]))
+
+    def test_the_maps_of_the_chosen_picture_hold(self):
+        """A grain that the chosen picture does not cover is left; a leg that this merge alone sees is asked about, and either word does what it says."""
+        got, _ = self.make('leg-out', self.new)
+        self.assertIsInstance(got, R.Asks, str(got))
+        self.assertEqual(list(got.asks), ['leg 214,219'])
+        self.assertIn('has, and the chosen one does not', got.asks['leg 214,219'])
+        self.assertIn('a leg by its colour', str(got))
+        shown = np.asarray(Image.open(got.sheets[0])).astype(int)
+        self.assertGreater(shown[244, 724].max(), 1.5 * shown[244, 244].max())           # let: darker, as a leg; take: as the chosen picture has it
+        took, let = (self.make(n, self.new, **{n[:4].strip('-'): {'leg 214,219': 'looked at'}})[0] for n in ('take-2', 'let-2'))
+        a, b = (tifffile.imread(g.files[0]).astype(int) for g in (took, let))
+        self.assertGreater(a[220, 215].max(), 1.9 * b[220, 215].max())
+        self.assertEqual(int((a != b).any(-1).sum()), int((a != b).any(-1)[190:250, 190:240].sum()))
+        self.assertGreater(a[262, 152, 0], 30000)                                          # the grain more is left as it is, and the old one is covered
+        self.assertLess(a[232, 152, 0], 20000)
+
+    def test_a_cut_and_a_source(self):
+        """Another scrap where a hand cut is asked about; and so is light 3 px beside what a fill copies, for its soft edge copies it."""
+        got, _ = self.make('scrap-out', self.scrap)
+        self.assertEqual(sorted(got.asks), ['cut 250,85', 'leg 214,219'])
+        self.assertIn('nothing here to take off', str(self.make('scrap-take', self.scrap, take={'cut 250,85': 'x', 'leg 214,219': 'x'})[0]))
+        got, _ = self.make('bar-out', self.bar)
+        self.assertEqual(sorted(got.asks), ['leg 214,219', 'source 120,290'])
+        with mock.patch.object(R, 'REACH', 8), mock.patch.object(R, 'LIKE', -1):
+            self.assertEqual(list(self.make('bar-blind', self.bar)[0].asks), ['leg 214,219'])
+        for word, did in (('let', 'no other place was better'), ('take', 'filled from the chosen place, +24,+0 px beside it, as it is here')):
+            named = {'let': {}, 'take': {'leg 214,219': 'the chosen map'}}
+            named[word]['source 120,290'] = 'looked at'
+            got, _ = self.make('bar-' + word, self.bar, **named)
+            self.assertIsInstance(got, R.Remade, str(got))
+            self.assertIn(did, next(w['did'] for w in got.record['word'] if w['place'] == 'source 120,290'))
+
+    def test_a_card_that_says_too_little(self):
+        for was, now, words in (('own.png of the finish', 'other.png of the finish', 'the folder of the finish has none'), ('row = "legs"\nstep', 'row = "no"\nstep', "is of row 'no'"),
+                                ('"chosen-filled.png"', '"chosen-other.png"', 'the card has no map other.png')):
+            with self.changed('finish.toml', was, now):
+                self.assertIn(words, str(self.make('card')[0]))
+        whole = (self.folder / 'own.png').read_bytes()
+        try:
+            Image.fromarray(np.full((4, 4), 9, np.uint8)).resize((5, 5)).save(self.folder / 'own.png')
+            self.assertIn('NOT THOSE THAT MADE', self.make('own')[1])
+        finally:
+            (self.folder / 'own.png').write_bytes(whole)
+
+
+for name in [n for n in dir(Remake) if n.startswith('test_') and n not in vars(TheSecondForm)]:
+    setattr(TheSecondForm, name, None)                  # the tests of the first form run once, there
 
 
 class TheRealOnes(unittest.TestCase):

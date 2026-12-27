@@ -34,7 +34,7 @@ LIBRARIES = ('opencv-python', 'numpy', 'scipy', 'tifffile', 'pillow')
 MARKS = ('chosen', 'toned', 'cut to black', 'mixed', 'moved', 'parted', 'added', 'drawn', 'given back')
 KINDS = ('rule', 'hand', 'drawn')
 NEAR = 12                                               # px: a thing of another merge is the chosen one if it lies so near
-FAR_OFF = 34                                            # px from the corner of a kept piece to its fill: ROUND + FAR of rows.py
+FAR_OFF, REACH = 34, 8                                  # px from the corner of a kept piece to its fill, ROUND + FAR of rows.py; and REACH there
 LIKE, SHIFT = .97, 1                                    # what lies under a fill: the least likeness, and px off at the most
 LISTED = 12                                             # places that a question prints
 WAIT = 1800                                             # seconds that a row waits for memory before it gives up
@@ -59,6 +59,11 @@ class Finish:
         self.name = str(name)
         self.card = tomllib.loads((self.folder / CARD).read_text('utf-8'))
         self.rows = self.card.get('row', [])
+        some = self.card.get('fills', [])
+        self.fills = {s['row']: FILLS | s for s in ([some] if isinstance(some, dict) else some)}
+        self.maps = {m['file']: m for m in self.card.get('map', [])}        # what a row gives and the chosen picture keeps, to hold another merge to
+        self.own = sorted({_file(q) for r in self.rows for q in r.get('reads', []) if q.endswith(' of the finish')})
+        self.plates = [*PLATES, *self.maps]                                 # what lies in chosen/ beside the card of its things
         there = self.folder / KEPT
         self.kept = json.loads(there.read_text('utf-8')) if there.is_file() else {}
         wrong = wrong_rows(self)
@@ -73,6 +78,8 @@ class Finish:
             if f.name == CARD:                          # the notes on merges come and go, and change no pixel
                 body = json.dumps(self.card.get('row', []), sort_keys=True)
             h.update(f'{f.name}\n{len(body)}\n{body}'.encode())
+        for name in self.own:
+            h.update(f'{name}\n{_sha(self.folder / name)}'.encode())
         return h.hexdigest()[:32]
 
     def __repr__(self):
@@ -83,7 +90,7 @@ class Finish:
             mark = f' MARK: {r["mark"]}.' if r.get('mark') else ''
             out.append(f"  {k}. {r['name']} ({', '.join(r['kind'])}): {r['what']} It reads {', '.join(r['reads'])}.{mark}")
         for what, some in self.kept.get('things', {}).items():
-            out.append(f"  {what}: " + ', '.join(f"{t['name']} at {t['x']},{t['y']}" for t in some))
+            out.append(f"  {what}: " + _short(f"{t['name']} at {t['x']},{t['y']}" for t in some))
         out.append(f"  made again: remake({self.name!r}, on=S, out='again.tif'). Its page: finishes/{self.name}/README.md")
         return '\n'.join(out)
 
@@ -133,6 +140,12 @@ def _file(read):
     return read.partition(' of ')[0]
 
 
+def _short(some):
+    """A line of a few things, or the first of many and how many there are."""
+    some = list(some)
+    return ', '.join(some if len(some) < 15 else [*some[:12], f'and {len(some) - 12} more'])
+
+
 def wrong_rows(f):
     """What is wrong with the rows of a finish, a line each: each reads only what a row before it gave, from the row that it names, and
     each that changes the light says how."""
@@ -156,6 +169,14 @@ def wrong_rows(f):
             file, _, of = read.partition(' of ')
             if file in ('the merge', 'the depth'):
                 continue
+            if of == 'the finish':
+                if not (f.folder / file).is_file():
+                    say(f'reads {file}, and the folder of the finish has none')
+                continue
+            if file.startswith('chosen-'):
+                if file[7:] not in f.maps:
+                    say(f'reads {file}, and the card has no map {file[7:]}')
+                continue
             if file not in last:
                 say(f'reads {file}, and no row before it gives that')
             elif len({q['name'] for q in f.rows if file in q.get('gives', [])}) > 1 and not of:
@@ -168,6 +189,10 @@ def wrong_rows(f):
         if r.get('name') in seen:
             say('stands there twice')
         seen.add(r.get('name'))
+    for what, some in (('fills', f.fills), ('map', {m.get('row'): m for m in f.maps.values()})):
+        out += [f'[[{what}]] is of row {k!r}, and there is none' for k in some if k not in seen]
+    out += [f"[[map]] {m['file']} is not given by row {m.get('row')!r}" for m in f.maps.values()
+            if m['file'] not in next((r.get('gives', []) for r in f.rows if r.get('name') == m.get('row')), [m['file']])]
     return out
 
 
@@ -261,7 +286,10 @@ def _near(things, x, y):
 
 
 SEEN = 8                                                # codes of 255: what a place changes in the finished file, over so much
-DUST = {'file': 'dust-half.npy', 'step': 2}             # the finder's map, at half size
+# A row of fills, by the names of its files; a card says where they are others. `found`: the finder's map, with `step` px of the photograph under
+# one of its own, or '' where a hand typed the places. `bits`: what `changed` lets pass. `called`: what the record calls them.
+FILLS = {'things': 'crumbs', 'light': 'up.npy', 'gives': 'up-clean.npy', 'mask': 'drawn.npy', 'used': 'sources-used.json', 'found': 'dust-half.npy', 'step': 2,
+         'bits': 0, 'called': 'crumbs'}
 ALL = 'outline'                                         # in take=: each piece of it that nothing else names
 
 
@@ -308,7 +336,7 @@ class _Words:
 
 
 def _name(k):
-    got = re.fullmatch(r'(outline|missing|crumb|hair|stain|source|place) (\d+),(\d+)', str(k))
+    got = re.fullmatch(r'([a-z]+) (\d+),(\d+)', str(k))
     if not got:
         raise Refused(f"{k!r} is no place that was asked about. A word answers one place, as it was asked: 'outline 4472,6888'")
     return got[1], int(got[2]), int(got[3])
@@ -318,9 +346,9 @@ def _name(k):
 
 @call
 def remake(what=None, *, on=None, out=None, let=None, take=None, without=None):
-    """Makes one chosen picture again, of one green scarab; its programs know no other animal.
+    """Makes a chosen picture again, of a green scarab or a black beetle, and of no other.
 
-    When: The finished green scarab was made step by step, some of it by hand. I want it again: of its merge, or of a better one.
+    When: The finished picture was made step by step, some of it by hand. I want it again: of its merge, or of a better one.
     Changes: nothing of a photograph. It is no finish for an animal of yours: no call here finds the outline or the crumbs of
         every animal. It writes a TIFF, a JPG, a small JPG and their record, and never over a file. It may ask:
         of another merge it writes nothing until each place that does not fit has been looked at.
@@ -333,17 +361,18 @@ def remake(what=None, *, on=None, out=None, let=None, take=None, without=None):
         out (a file that is not there yet, .tif): the JPGs and the record get its name.
         let ({place: reason}): what may stand as this merge shows it. Each word answers one place, by the name that the call
             gave it when it asked: 'outline 4472,6888'. A word before the question is refused.
-        take ({place: reason}): the same, for what goes: light beyond the outline, one crumb more. {'outline': reason} answers
+        take ({place: reason}): the same, for what goes: light beyond the outline, one crumb more. For a source: the chosen one
+            is copied as it is here. {'outline': reason} answers
             for each piece of the outline that was asked and that no other word names; the record names them all.
         without (a thing's name, or a list): leaves one crumb unfilled or one hair out, as 'crumb 4'. The card names them.
     Example:
         remake('green-scarab-a2')
     Gives: a card; or what was made: .files, .same, True where every pixel is the chosen picture's, .record. Where it asks,
         an error with .asks, {place: what is asked}, most changed first, .places, and .sheets, pictures of each both ways.
-    Costs: a card, nothing. Made again, one process after another, 2.5 GB of memory each and never more, and 6 GB of disk in
-        BENCH_STORE that are free again at the end. No graphics card, no shot, no render.
-    Cannot: finish an animal of yours: the programs hold the places of that one. It cannot bring back the stain that it drops,
-        and another animal's merge it refuses. It does not compare the inside of the animal. For your own: develop with your function, and `python scripts/bench retouch` for a crumb by hand.
+    Costs: a card, nothing. Made again, one process after another, 2.5 GB of memory each and never more, and 6 to 11 GB of disk
+        in BENCH_STORE that are free again at the end. No graphics card, no shot, no render.
+    Cannot: finish an animal of yours: the programs hold the places of two. It cannot bring back the stain that it drops or a
+        place that it cuts, it fills nothing that was not filled then, and another animal's merge it refuses. It does not compare the inside of the animal. For your own: develop with your function, and `python scripts/bench retouch` for a crumb by hand.
     Near: stack, develop, renders, look, studies
     """
     if what is None:
@@ -384,12 +413,12 @@ def _new(S, out):
 
 
 @contextlib.contextmanager
-def _place():
+def _place(disk=DISK):
     """An empty folder in BENCH_STORE, gone at the end; and one remake at a time in this store."""
     top = closed.folder(ph.home()) / 'remakes'
     top.mkdir(exist_ok=True)
-    if shutil.disk_usage(top).free < DISK + 4e9:
-        raise OSError(f'{top} has too little room: {DISK / 1e9:.0f} GB are needed for the time it runs')
+    if shutil.disk_usage(top).free < disk + 4e9:
+        raise OSError(f'{top} has too little room: {disk / 1e9:.0f} GB are needed for the time it runs')
     with closed.alone(top / 'one-at-a-time', seconds=WAIT):
         for old in top.glob('at-work-*'):               # the lock is ours: whoever left it was ended by force
             shutil.rmtree(old, ignore_errors=True)
@@ -416,16 +445,17 @@ def _make(f, S, files, words, without, keep=None):
                       f'is {S.lying[0]} x {S.lying[1]}, turned {S.turn}. Its programs hold the places of one animal, in one capture')
     if not f.kept and keep is None:
         raise Refused(f'{f.name} keeps nothing of its chosen picture: {KEPT} is missing')
-    for p in PLATES if keep is None else ():
+    for p in f.plates if keep is None else ():
         there = f.folder / 'chosen' / p
         if not there.is_file():
             raise Refused(f'chosen/{p} is missing in finishes/{f.name}: without it another merge cannot be held against the chosen picture')
         if _sha(there) != f.kept.get('plates', {}).get(p):
             print(f'  chosen/{p} IS NOT WHAT WAS KEPT OF THE CHOSEN PICTURE: somebody changed it since.')
     known = {t['name'] for some in f.kept.get('things', {}).values() for t in some}
-    if [w for w in without if w not in known or w.startswith('stain')]:
-        raise Refused(f"without= takes {', '.join(sorted((k for k in known if not k.startswith('stain')), key=lambda k: (k.split()[0], int(k.split()[1]))))}"
-                      ', not ' + ', '.join(repr(w) for w in without if w not in known or w.startswith('stain')))
+    fixed = ('stain', 'cut')                            # what a program drops or cuts by itself: nothing leaves one of those out
+    if [w for w in without if w not in known or w.startswith(fixed)]:
+        raise Refused(f"without= takes {', '.join(sorted((k for k in known if not k.startswith(fixed)), key=lambda k: (k.split()[0], int(k.split()[1]))))}"
+                      ', not ' + ', '.join(repr(w) for w in without if w not in known or w.startswith(fixed)))
     sha = _sha(S.master)
     marks, owed, by = debts(f, S, sha)
     now, then = versions(), f.kept.get('made_with', {})
@@ -441,9 +471,10 @@ def _make(f, S, files, words, without, keep=None):
     depth = pathlib.Path(S.master).with_name('result.depth.tif')
     if any('the depth' in r['reads'] for r in f.rows) and not depth.is_file():
         raise Refused(f'{f.name} reads the depth map of the merge, {depth.name} beside the master, and there is none')
-    with _place() as work:
+    with _place(f.card.get('disk_gb', DISK / 1e9) * 1e9) as work:
         run = _Run(f, S, work, words, without, {'the merge': str(S.master), 'the depth': str(depth)})
         run.keeping = keep is not None
+        run.lay(another=keep is None and sha != f.kept.get('master_sha256'))
         for r in f.rows:
             if r.get('last') and words.asks:
                 break
@@ -464,7 +495,7 @@ def _make(f, S, files, words, without, keep=None):
             keep(run, shas, now)
         same = Finish(f.name).kept.get('pixels') == shas
         lit, box = _job(work, 'the count', check='counted', file=f.card['animal'])[0]['animal']
-        x, y = (v - f.card['margin'] for v in box)
+        x, y = (v - f.card['margin'] for v in box) if 'margin' in f.card else (0, 0)
         _, w, h = told[f.card['pictures'][0]]
         record = {'finish': f.name, 'finish_text': f.text, 'master_sha256': sha, 'same_pixels_as_the_chosen': same,
                   'frame': [x, y, w, h],
@@ -479,8 +510,10 @@ def _make(f, S, files, words, without, keep=None):
     return Remade(files[:3], same, record, run.peaks)
 
 
-SAYS = {'missing': 'a part of the chosen picture that is not here. let: the file is made without it',
-        'source': 'what a fill copies. let: the fill looks for a place by itself, and may find the same: see what it gives. Or without= that crumb',
+SAYS = {'cut': 'what lies where a hand cut the outline. let: it is cut all the same',
+        'missing': 'a part of the chosen picture that is not here. let: the file is made without it',
+        'source': 'what a fill copies. let: the fill looks for a place by itself, and may find the same: see what it gives; take: it copies the chosen place as it is here. '
+                  'Or without= that crumb',
         'place': 'what lies under a fill. let: it is filled all the same. Or without= that crumb',
         'outline': 'light beyond the chosen outline. let: a part of the animal, it may show; take: light of the merge, it is cut off',
         'crumb': 'let: it is left as this merge shows it; take: it is filled',
@@ -492,14 +525,14 @@ def _asked(f, asks, idle, sheets):
     """All that is asked, in the order of what it changes; of a long list the first, for .asks holds every one."""
     out = [f'{f.name} does not fit this merge by itself: {len(asks)} place{"s" * (len(asks) != 1)} to look at. Nothing was written.']
     kinds = {k.split()[0] for k in asks}
-    out += [f'  {kind}: {what}' for kind, what in SAYS.items() if kind in kinds]
+    out += [f'  {kind}: {what}' for kind, what in (SAYS | {m['kind']: m['asks'] for m in f.maps.values() if 'kind' in m}).items() if kind in kinds]
     shown = max(LISTED, sum(not v['goes'] for v in asks.values()))
     out += ['First what cannot be taken off, then what changes the finished file most:' if any(not v['goes'] for v in asks.values())
             else 'What changes the finished file most comes first:']
     out += [f'  {n}. {k}: {v["asks"]}' for n, (k, v) in enumerate(asks.items(), 1) if n <= shown]
     out += [f'  and {len(asks) - shown} that change less: .asks of this error has them all'] * (len(asks) > shown)
     k = next(iter(asks))
-    out.append('See each of them by its number, on the left as let leaves it, on the right as take does (or with that crumb unfilled), with the '
+    out.append('See each of them by its number, on the left as let leaves it, on the right as take does (or with that place unfilled), with the '
                'chosen outline as a line: ' + ', '.join(sheets))
     out.append(f"Then answer all in one call, each by its name and with its reason: let={{{k!r}: '...'}}, take={{...}}. take={{'outline': '...'}} "
                'answers for each piece of the outline here that no other word names.')
@@ -541,7 +574,19 @@ class _Run:
     def __init__(self, f, S, work, words, without, outside):
         self.f, self.S, self.work, self.words, self.without, self.outside = f, S, work, words, without, outside
         self.peaks, self.did, self.touched, self.keeping, self.found = {}, {}, {}, False, {}
-        self.kept, self.prints, self.free, self.leave = f.kept.get('things', {}), {}, [], []
+        self.kept, self.prints, self.free, self.leave, self.used, self.cut = f.kept.get('things', {}), {}, [], [], {}, []
+        self.hairs = self.stains = None
+        self.another = False                            # another merge than the one that the picture was chosen from?
+        self.apart = {}                                 # of each map the pieces that somebody let stand as this merge has them
+
+    def lay(self, another):
+        """Into the work folder: the finish's own files, and on another merge the maps of the chosen picture. On its own merge the rules of
+        the hand hold, as they did, and no map is there."""
+        self.another = another
+        for name in self.f.own:
+            shutil.copyfile(self.f.folder / name, self.work / name)
+        for name in self.f.maps if another else ():
+            shutil.copyfile(self.plate(name), self.work / f'chosen-{name}')
 
     def job(self, what, **job):
         got, said = _job(self.work, what, **job)
@@ -550,10 +595,11 @@ class _Run:
 
     def row(self, r):
         print(f"  {r['name']} ...", flush=True)
-        if r['name'] == self.f.card.get('fills', {}).get('row') and not self.keeping:
-            self._pins()
+        if r['name'] in self.f.fills:
+            self._pins(self.f.fills[r['name']])
         said = self.start(r) if r.get('program') else ''
-        check = {'crumbs': self._crumbs, 'hairs': self._hairs, 'stains': self._stains, 'fills': self._fills, 'outline': self._outline}.get(r.get('then'))
+        check = {'crumbs': self._crumbs, 'hairs': self._hairs, 'stains': self._stains, 'fills': self._fills, 'outline': self._outline,
+                 'covers': self._covers, 'cuts': self._cuts, 'map': self._map}.get(r.get('then'))
         if check:
             check(r, said)
         for g in r['gives']:
@@ -562,7 +608,7 @@ class _Run:
         self._as_it_says(r)
 
     def start(self, r):
-        inside = [_file(q) for q in r['reads'] if not q.startswith('the ')] + ['sources.json']
+        inside = [_file(q) for q in r['reads'] if not q.startswith('the ')] + ['sources.json', 'leave.json']
         return self.job(f"row {r['name']!r}", program=str(self.f.folder / r['program']), args=[self.outside.get(a, a) for a in r.get('args', [])],
                         reads=inside, outside=[self.outside[q] for q in r['reads'] if q in self.outside])[1]
 
@@ -581,21 +627,36 @@ class _Run:
     def shown(self, book):
         """All that is asked, in the order of what it changes, and pictures of it. The last row makes the finish twice: with every place that
         is asked let, and with every one taken; a fill that is asked about is left out there."""
-        asks, last = self.words.asks, next(r for r in self.f.rows if r.get('last'))
-        fill = next((r for r in self.f.rows if r['name'] == self.f.card.get('fills', {}).get('row')), None)
+        asks = self.words.asks
         of = lambda *kinds: [[v['x'], v['y']] for k, v in asks.items() if k.split()[0] in kinds]
         names = [f'asked-{w}.npy' for w in ('let', 'take')]
-        for name, free, pins, leave in ((names[0], of('outline'), of('source'), self.leave + of('crumb')), (names[1], [], [], self.leave + of('source', 'place'))):
-            self.job('the outline', check='held', file='alpha-free.npy', free=self.free + free, out='alpha.npy', chosen=self.plate('outline.png'))
-            if name == names[1] and of('hair'):
-                self.job('the hairs', check='back', file='alpha.npy', was='alpha-rim.npy', all=[[t['x'], t['y']] for t in self.hairs], off=of('hair'))
-            if fill and of('source', 'place', 'crumb'):
-                shutil.copyfile(self.work / 'dust-all.npy', self.work / 'dust-half.npy')
-                self.job('the crumbs', check='found', leave=leave, **DUST)
-                self._pins(pins)
-                self.start(fill)
-            self.start(last)
-            self.job('the sheet', check='pieces', file=self.f.card['pictures'][0], body=self.f.card['animal'], margin=self.f.card['margin'],
+        for name, let in zip(names, (True, False)):
+            leave = self.leave + (of('crumb') if let else [[v['x'], v['y']] for k, v in asks.items() if k.split()[0] in ('source', 'place') and not v['goes']])
+            fresh = set()                               # what is made again here: each row that reads of it runs again
+            for r in self.f.rows:
+                spec, m, then = self.f.fills.get(r['name']), self._map_of(r), r.get('then')
+                again = bool(fresh & {_file(q) for q in r['reads']})
+                if spec and (again or of('source', 'place', *['crumb'] * bool(spec['found']))):
+                    if spec['found']:
+                        shutil.copyfile(self.work / 'dust-all.npy', self.work / spec['found'])
+                        self.job('the crumbs', check='found', leave=leave, file=spec['found'], step=spec['step'])
+                    self._pins(spec, of('source') if let else [], leave)
+                    self.start(r)
+                elif then == 'outline':
+                    if again:
+                        shutil.copyfile(self.work / 'alpha.npy', self.work / 'alpha-free.npy')
+                    self.job('the outline', check='held', file='alpha-free.npy', free=self.free + of('outline') * let, out='alpha.npy', chosen=self.plate('outline.png'))
+                    if not let and of('hair'):
+                        self.job('the hairs', check='back', file='alpha.npy', was='alpha-rim.npy', all=[[t['x'], t['y']] for t in self.hairs], off=of('hair'))
+                elif m and of(m['kind']):
+                    self.job(f"the map of {r['name']}", check='mapped', file=f"free-{m['file']}", chosen=self.plate(m['file']), step=m['step'], out=m['file'],
+                             free=self.apart[m['file']] + of(m['kind']) * let)
+                elif again or r.get('last'):
+                    self.start(r)
+                else:
+                    continue
+                fresh |= set(r['gives'])
+            self.job('the sheet', check='pieces', file=self.f.card['pictures'][0], body=self.f.card['animal'], margin=self.f.card.get('margin'),
                      places=list(asks.values()), out=name)
         for old in book.parent.glob(book.name + '-*.png'):
             old.unlink()
@@ -633,36 +694,51 @@ class _Run:
         return out
 
     def _crumbs(self, r, said):
-        shutil.copyfile(self.work / 'dust-half.npy', self.work / 'dust-all.npy')
-        things = self.job('the crumbs', check='found', **DUST)[0]['things']
+        finder = {k: next(s for s in self.f.fills.values() if s['found'])[k] for k in ('found', 'step')}
+        finder['file'] = finder.pop('found')
+        shutil.copyfile(self.work / finder['file'], self.work / 'dust-all.npy')
+        things = self.job('the crumbs', check='found', **finder)[0]['things']
         got = self._same('crumb', things,
                          lambda t: f'found here, {t["px"]} px, and the chosen picture has nothing filled there',
                          lambda t: f'{t["name"]} of the chosen picture is not found on this merge, so nothing would be filled')
         leave = [[t['x'], t['y']] for t, name, word in got if name in self.without or not name and word != 'take' and not self.keeping]
         self.leave = [[t['x'], t['y']] for t, name, word in got if name in self.without or word == 'let']
         if leave:
-            self.job('the crumbs', check='found', leave=leave, **DUST)
+            self.job('the crumbs', check='found', leave=leave, **finder)
         self.crumbs = [t for t in things if [t['x'], t['y']] not in leave]
         self.did[r['name']] = f'{len(things)} found, {len(self.crumbs)} to fill'
 
-    def _pins(self, free=()):
-        """The source of each fill is the chosen one: a fill never looks for another by itself. Unless somebody let it."""
-        pins = {f"{t['x']},{t['y']}": t['source'] for t in self.kept['crumbs'] if [t['x'], t['y']] not in free and f"source {t['x']},{t['y']}" not in self.words.let}
+    def _of(self, spec):
+        """The things of the chosen picture that this row of fills fills."""
+        return [t for t in self.kept.get(spec['things'], []) if t.get('row', spec['row']) == spec['row']]
+
+    def _pins(self, spec, free=(), leave=None):
+        """The source of each fill is the chosen one: a fill never looks for another by itself. Unless somebody let it. And the places that
+        stay unfilled, for a row whose places a hand typed."""
+        pins = {f"{t['x']},{t['y']}": t['source'] for t in self._of(spec)
+                if not self.keeping and [t['x'], t['y']] not in free and f"source {t['x']},{t['y']}" not in self.words.let}
+        if leave is None and not spec['found']:
+            self.leave += [[t['x'], t['y']] for t in self._of(spec) if t['name'] in self.without]
         (self.work / 'sources.json').write_text(json.dumps(pins), 'utf-8')
+        (self.work / 'leave.json').write_text(json.dumps(self.leave if leave is None else leave), 'utf-8')
 
     def _fills(self, r, said):
-        used = json.loads((self.work / 'sources-used.json').read_text('utf-8'))
-        used = [{'x': int(k.split(',')[0]), 'y': int(k.split(',')[1]), 'source': v} for k, v in used.items()]
-        self.used = used
-        fine = self.job('the fills', check='changed', was='up.npy', now='up-clean.npy', mask='drawn.npy')[0]
-        if fine['outside']:
-            raise Refused(f"row {r['name']!r} changed {fine['outside']} px that its own mask does not name. Nothing was made")
-        self.touched[r['name']], self.did[r['name']] = fine['px'], f'{len(used)} crumbs filled with light from beside them'
-        self.found[r['name']] = [f"{(_near(self.kept.get('crumbs', []), t['x'], t['y']) or {'name': 'a new crumb'})['name']} at {t['x']},{t['y']}"
+        spec = self.f.fills[r['name']]
+        used = json.loads((self.work / spec['used']).read_text('utf-8'))
+        used = [{'x': int(k.split(',')[0]), 'y': int(k.split(',')[1])} | (v if isinstance(v, dict) else {'source': v}) for k, v in used.items()]
+        self.used[r['name']] = used
+        self._covers(r | {'was': spec['light'], 'now': spec['gives'], 'mask': spec['mask'], 'bits': spec['bits']}, said)
+        for q in self.job('what the fills laid', check='truly', was=spec['light'], now=spec['gives'], mask=spec['mask'],
+                          things={f"{t['x']},{t['y']}": t for t in used})[0]['things'] if used else ():
+            if max(map(abs, q['best'])) > 1:
+                raise Refused(f"row {r['name']!r} says that it filled {q['name']} from {_off(next(t['source'] for t in used if [t['x'], t['y']] == [q['x'], q['y']]))} beside "
+                              f"it, and what it laid is not like that place: likeness {q['like']:.2f}, and {q['there']:.2f} at {_off(q['best'])} from there. Nothing was made")
+        self.did[r['name']] = f"{len(used)} {spec['called']} filled with light from beside them"
+        self.found[r['name']] = [f"{(_near(self._of(spec), t['x'], t['y']) or {'name': t.get('name', 'a new crumb')})['name']} at {t['x']},{t['y']}"
                                  for t in used]
         if self.keeping:
             return
-        filled = [t for t in self.kept['crumbs'] if t['name'] not in self.without and _near(self.crumbs, t['x'], t['y'])]
+        filled = [t for t in self._of(spec) if t['name'] not in self.without and (not spec['found'] or _near(self.crumbs, t['x'], t['y']))]
         copies = {}
         for t in filled:
             now, name = _near(used, t['x'], t['y']), f"source {t['x']},{t['y']}"
@@ -673,24 +749,68 @@ class _Run:
                 self.words.about('source', t['x'], t['y'], f"{t['name']} was filled from {_off(t['source'])} beside it, and here "
                                  + (f"from {_off(now['source'])}" if now else 'that place is not clean, so it was not filled'), goes=False)
             else:
-                copies[t['name']] = [c + FAR_OFF + s for c, s in zip(t['corner'], t['source'])]
+                copies[t['name']] = [c + FAR_OFF - REACH for c in t['corner']] + t['source']
             if now and name in self.words.said:
                 self.words.said[name]['did'] = f"filled from {_off(now['source'])} beside it"
-        what = {'file': 'up.npy', 'chosen': self.plate('round-the-fills.npz')}
-        for q in self.job('what the fills copy', check='copied', things=copies, **what)[0]['things'] if copies else ():
+        what = {'file': spec['light'], 'chosen': self.plate('round-the-fills.npz')}
+        for q in self.job('what the fills copy', check='copied', things=copies, mask=spec['mask'], **what)[0]['things'] if copies else ():
             t = next(t for t in filled if t['name'] == q['name'])
             if q['like'] < LIKE:
                 self.words.about('source', t['x'], t['y'], f"what lies where {t['name']} is filled from, {_off(t['source'])} beside it, is not what lay there, and "
-                                 f"the fill would copy it: likeness {q['like']:.3f}, and {LIKE} is the least", goes=False)
-                if f"source {t['x']},{t['y']}" in self.words.said:
+                                 f"the fill would copy it: likeness {q['like']:.3f}, and {LIKE} is the least", box=_near(used, t['x'], t['y']).get('box', [t['x'] - 20, t['y'] - 20, 40, 40]))
+                if f"source {t['x']},{t['y']}" in self.words.let:
                     self.words.said[f"source {t['x']},{t['y']}"]['did'] = 'no other place was better: filled from the same one'
-        if filled:
-            at = {t['name']: t['corner'] for t in filled}
-            for q in self.job('the things under the fills', check='alike', things=at, **what)[0]['things']:
-                if max(map(abs, q['moved'])) > SHIFT or q['like'] < LIKE:
-                    t = next(t for t in filled if t['name'] == q['name'])
-                    self.words.about('place', t['x'], t['y'], f"what lies under {t['name']} is not what lay there: moved by {q['moved'][0]:+d},{q['moved'][1]:+d} px, "
-                                     f"likeness {q['like']:.3f}, and {LIKE} is the least", goes=False)
+                elif f"source {t['x']},{t['y']}" in self.words.take:
+                    self.words.said[f"source {t['x']},{t['y']}"]['did'] = f"filled from the chosen place, {_off(t['source'])} beside it, as it is here"
+        self._under('place', filled, spec['light'])
+
+    def _under(self, kind, things, light):
+        """Does the thing still lie where it lay for the chosen picture?"""
+        if not things:
+            return
+        at = {t['name']: t['corner'] for t in things}
+        for q in self.job('the things under the fills', check='alike', things=at, file=light, chosen=self.plate('round-the-fills.npz'))[0]['things']:
+            if max(map(abs, q['moved'])) > SHIFT or q['like'] < LIKE:
+                t = next(t for t in things if t['name'] == q['name'])
+                self.words.about(kind, t['x'], t['y'], f"what lies under {t['name']} is not what lay there: moved by {q['moved'][0]:+d},{q['moved'][1]:+d} px, "
+                                 f"likeness {q['like']:.3f}, and {LIKE} is the least", goes=False)
+
+    def _covers(self, r, said):
+        """A row that lays covers or a tone by a rule: it changes light only where its own mask says so."""
+        fine = self.job(f"what {r['name']} changed", check='changed', was=r['was'], now=r['now'], mask=r['mask'], bits=r.get('bits', 0))[0]
+        if fine['outside']:
+            raise Refused(f"row {r['name']!r} changed {fine['outside']} px that its own mask does not name. Nothing was made")
+        self.touched[r['name']] = fine['px' if r['name'] in self.f.fills else 'moved']
+        if said.strip():
+            self.did[r['name']] = said.strip().splitlines()[-1]
+
+    def _cuts(self, r, said):
+        """The places that a hand cut out of the outline: on another merge the same things must lie there."""
+        self.cut = [{'name': k, 'x': v['at'][0], 'y': v['at'][1], 'box': v['box']} for k, v in json.loads((self.work / 'cuts.json').read_text('utf-8')).items()]
+        self.did[r['name']] = f'{len(self.cut)} places at the outline cut to black by hand'
+        self.found[r['name']] = [f"{t['name']} at {t['x']},{t['y']}" for t in self.cut]
+        if not self.keeping:
+            self._under('cut', self.kept.get('cuts', []), r['light'])
+
+    def _map_of(self, r):
+        return next((m for m in self.f.maps.values() if m['row'] == r['name'] and 'kind' in m), None)
+
+    def _map(self, r, said):
+        """On another merge the map of the chosen picture holds; each piece where this merge's own differs is asked about."""
+        if not self.another:
+            return
+        m = self._map_of(r)
+        own, free = f"free-{m['file']}", []
+        (self.work / m['file']).replace(self.work / own)
+        spec = {'check': 'mapped', 'file': own, 'chosen': self.plate(m['file']), 'step': m['step']}
+        pieces = self.job(f"the map of {r['name']}", **spec)[0]['pieces']
+        for q in pieces:
+            if self.words.about(m['kind'], q['x'], q['y'], f"{q['px']} px that this merge's own map {'has' if q['more'] else 'lacks'}, and the chosen one does not"
+                                if q['more'] else f"{q['px']} px that the chosen map has, and this merge's own lacks", box=q['box'], px=q['px']) == 'let':
+                free.append([q['x'], q['y']])
+        self.job(f"the map of {r['name']}", free=free, out=m['file'], **spec)
+        self.apart[m['file']] = free
+        self.did[r['name']] = f'{len(pieces)} pieces held to the chosen map' + f', {len(free)} of them free of it' * bool(free)
 
     def _hairs(self, r, said):
         hairs = [{'x': h[0], 'y': h[1], 'long': h[2]} for h in json.loads((self.work / 'hairs.json').read_text('utf-8'))]
@@ -751,17 +871,29 @@ def keep(name, S, out, like=()):
         (f.folder / 'chosen').mkdir(exist_ok=True)
         a = np.load(run.work / 'alpha.npy')
         Image.fromarray(a).save(f.folder / 'chosen/outline.png', optimize=True)
-        _job(run.work, 'what the chosen picture shows', check='lit', file=f.card['pictures'][0], body=f.card['animal'], margin=f.card['margin'],
+        _job(run.work, 'what the chosen picture shows', check='lit', file=f.card['pictures'][0], body=f.card['animal'], margin=f.card.get('margin'),
              out=str(f.folder / 'chosen/shown.png'))
         named = lambda some, kind: [{'name': f'{kind} {k}', 'x': t['x'], 'y': t['y']} for k, t in enumerate(some, 1)]
-        crumbs = named(run.used, 'crumb')
-        at = _job(run.work, 'the light round the fills', check='print_of', mask='drawn.npy', file='up.npy',
-                  things={t['name']: [t['x'], t['y'], *u['source']] for t, u in zip(crumbs, run.used)}, out=str(f.folder / 'chosen/round-the-fills.npz'))[0]['things']
-        for t, u in zip(crumbs, run.used):
-            t |= {'source': u['source'], 'corner': at[t['name']]}
+        for m in f.maps:
+            shutil.copyfile(run.work / m, f.folder / 'chosen' / m)
+        parts, things, many = [], {}, len(f.fills) > 1
+        for row, used in run.used.items():
+            spec = f.fills[row]
+            some = [{'name': u.get('name', f'crumb {k}'), 'x': u['x'], 'y': u['y']} | ({'row': row} if many else {}) | {'source': u['source']}
+                    for k, u in enumerate(used, 1)]
+            things.setdefault(spec['things'], []).extend(some)
+            parts.append({'file': spec['light'], 'mask': spec['mask'], 'things': {t['name']: t | {k: u[k] for k in ('box',) if k in u} for t, u in zip(some, used)}})
+        if run.cut:
+            things['cuts'] = [{k: v for k, v in t.items() if k != 'box'} for t in run.cut]
+            parts.append({'file': next(r['light'] for r in f.rows if r.get('then') == 'cuts'), 'things': {t['name']: t for t in run.cut}})
+        at = _job(run.work, 'the light round the fills', check='print_of', parts=parts, out=str(f.folder / 'chosen/round-the-fills.npz'))[0]['things']
+        for t in [t for some in things.values() for t in some]:
+            t['corner'] = at[t['name']]
+        for some, kind in ((run.hairs, 'hair'), (run.stains, 'stain')):
+            if some is not None:
+                things[kind + 's'] = named(some, kind)
         told = {'text': f.text, 'master_sha256': _sha(S.master), 'pixels': shas, 'made_with': now,
-                'plates': {p: _sha(f.folder / 'chosen' / p) for p in PLATES},
-                'things': {'crumbs': crumbs, 'hairs': named(run.hairs, 'hair'), 'stains': named(run.stains, 'stain')}}
+                'plates': {p: _sha(f.folder / 'chosen' / p) for p in f.plates}, 'things': things}
         (f.folder / KEPT).write_text(_kept(told), 'utf-8', newline='\n')
     return _make(f, S, _new(S, out), _Words({}, {}), [], keep=learn)
 
@@ -788,10 +920,10 @@ def check():
                 say(f'its card lacks {k}')
         if f.kept.get('text') != f.text:
             say('its rows or programs were changed since the chosen picture was made with them: python scripts/finishes.py --keep')
-        for file in ('README.md', KEPT, *(f'chosen/{p}' for p in PLATES)):
+        for file in ('README.md', KEPT, *(f'chosen/{p}' for p in f.plates)):
             if not (d / file).is_file():
                 say(f'it lacks {file}')
-        say_changed = [p for p in PLATES if (d / 'chosen' / p).is_file() and _sha(d / 'chosen' / p) != f.kept.get('plates', {}).get(p)]
+        say_changed = [p for p in f.plates if (d / 'chosen' / p).is_file() and _sha(d / 'chosen' / p) != f.kept.get('plates', {}).get(p)]
         if say_changed:
             say(f'chosen/{", chosen/".join(say_changed)} is not what was kept of the chosen picture')
         for note in f.card.get('merge', []):

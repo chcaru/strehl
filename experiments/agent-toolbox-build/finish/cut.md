@@ -232,6 +232,9 @@ the bench starts has the new call in it.
 
 ## What is open
 
+There is a second animal now, and a program that lies about its source is found out. What is left stands
+in [finish-2](../finish-2/README.md).
+
 - **It is one animal.** The programs hold its places. Nothing here helps an animal that has no program.
 - **The largest row has little room.** The hairs hold 2.47 GB, and the guard stands at 2.5. A larger
   picture would be refused.

@@ -1,0 +1,52 @@
+{
+  "text": "dcd0fbf646962b80ba0423d28d65a721",
+  "master_sha256": "2880e8cc607410f4a56873b2cac3a5b552a38469c23006831284756e183df069",
+  "pixels": ["f2dc3ac3b657a191b5553dccd56c53634100ee81163b50b1234c9e5959145132", "29ee93f8c2ae11eefe10ef34f8d12ed06f51e7829bfa64353d48fb24d656b91e", "e62f25c6a1ddd1bf9f1b0c286923adcdecf9c38ce7d459afe5542eeac8013801"],
+  "made_with": {"python": "3.12.10", "opencv-python": "4.13.0.92", "numpy": "2.4.4", "scipy": "1.17.1", "tifffile": "2026.5.2", "pillow": "12.2.0"},
+  "plates": {"outline.png": "d3b90a442b154c266f4e621e3e1c8761f8677e51051d978fcf0bc4291f79ecea", "shown.png": "4c634d82601422094e05837cb25fe559de1d34a1819a9231f23b80f4533d84d4", "round-the-fills.npz": "d43c915f4e5af9a6215930cc59ef864688c9d87ab8dba3c897d5fc8a154da66a", "filled.png": "34131738d38e829366704d729ef9375c4b3e0e5eab33697ea272a95214b776af", "laid.png": "d5502929cb2a8a4d830b55103780a6855623c17804548aae06b139a25bdfa4f1", "legs.npz": "f2c285cb8d05014a48f37fd6ac937249565e8cba61824df64e5c1d2b164d95b9"},
+  "things": {
+    "fills": [
+      {"name": "stroke 1", "x": 2140, "y": 1965, "row": "fills", "source": [101, -117], "corner": [2053, 1888]},
+      {"name": "stroke 2", "x": 3349, "y": 3083, "row": "fills", "source": [-267, 66], "corner": [3254, 3022]},
+      {"name": "stroke 3", "x": 4490, "y": 3235, "row": "fills", "source": [-192, -106], "corner": [4422, 3165]},
+      {"name": "stroke 4", "x": 860, "y": 4795, "row": "fills", "source": [11, 231], "corner": [741, 4728]},
+      {"name": "stroke 5", "x": 1135, "y": 5035, "row": "fills", "source": [-61, 44], "corner": [1067, 4992]},
+      {"name": "stroke 6", "x": 1066, "y": 4972, "row": "fills", "source": [237, -166], "corner": [1017, 4895]},
+      {"name": "stroke 7", "x": 2625, "y": 6819, "row": "fills", "source": [-148, 286], "corner": [2551, 6764]},
+      {"name": "stroke 8", "x": 4502, "y": 6885, "row": "fills", "source": [197, 127], "corner": [4431, 6811]},
+      {"name": "stroke 9", "x": 5115, "y": 7740, "row": "fills", "source": [230, -86], "corner": [5000, 7515]},
+      {"name": "stroke 10", "x": 5142, "y": 7939, "row": "fills", "source": [136, 222], "corner": [5030, 7887]},
+      {"name": "stroke 11", "x": 2207, "y": 8633, "row": "fills", "source": [156, -43], "corner": [2140, 8585]},
+      {"name": "stroke 12", "x": 1952, "y": 8572, "row": "fills", "source": [105, 82], "corner": [1891, 8511]},
+      {"name": "stroke 13", "x": 4018, "y": 7319, "row": "fills", "source": [-197, 252], "corner": [3937, 7270]},
+      {"name": "stroke 14", "x": 4085, "y": 7313, "row": "fills", "source": [-219, -43], "corner": [4012, 7250]},
+      {"name": "crumb 1", "x": 2184, "y": 2015, "row": "fills", "source": [102, -117], "corner": [2118, 1947]},
+      {"name": "crumb 2", "x": 2575, "y": 4050, "row": "fills", "source": [123, 44], "corner": [2517, 3994]},
+      {"name": "crumb 3", "x": 2620, "y": 4072, "row": "fills", "source": [234, 88], "corner": [2564, 4022]},
+      {"name": "crumb 4", "x": 1205, "y": 4190, "row": "fills", "source": [-65, 201], "corner": [1139, 4124]},
+      {"name": "crumb 5", "x": 1185, "y": 4970, "row": "fills", "source": [0, -171], "corner": [1131, 4916]},
+      {"name": "crumb 6", "x": 5895, "y": 4580, "row": "fills", "source": [65, 229], "corner": [5809, 4502]},
+      {"name": "crumb 7", "x": 630, "y": 7875, "row": "fills", "source": [-43, 164], "corner": [564, 7809]},
+      {"name": "crumb 8", "x": 6125, "y": 9255, "row": "fills", "source": [-145, -193], "corner": [6057, 9183]},
+      {"name": "crumb 9", "x": 6040, "y": 5330, "row": "fills", "source": [-11, -107], "corner": [5954, 5270]},
+      {"name": "crumb 10", "x": 4067, "y": 7350, "row": "fills", "source": [-194, -218], "corner": [4017, 7292]},
+      {"name": "crumb 11", "x": 2720, "y": 4842, "row": "fills", "source": [40, -40], "corner": [2668, 4790]},
+      {"name": "crumb 12", "x": 2640, "y": 4620, "row": "fills", "source": [97, 270], "corner": [2582, 4554]},
+      {"name": "crumb 13", "x": 5738, "y": 4680, "row": "fills", "source": [113, 44], "corner": [5678, 4600]},
+      {"name": "crumb 14", "x": 5480, "y": 7285, "row": "fills", "source": [-128, -252], "corner": [5426, 7231]},
+      {"name": "crumb 15", "x": 4930, "y": 5430, "row": "fills", "source": [-55, 244], "corner": [4880, 5374]},
+      {"name": "stroke 15", "x": 5750, "y": 4665, "row": "fills again", "source": [80, 42], "corner": [5706, 4586]},
+      {"name": "crumb 16", "x": 5730, "y": 4672, "row": "fills again", "source": [115, 84], "corner": [5676, 4598]}
+    ],
+    "cuts": [
+      {"name": "cut 1", "x": 351, "y": 8225, "corner": [206, 8056]},
+      {"name": "cut 2", "x": 469, "y": 3279, "corner": [358, 3188]},
+      {"name": "cut 3", "x": 255, "y": 3470, "corner": [171, 3391]},
+      {"name": "cut 4", "x": 2250, "y": 1190, "corner": [2154, 1104]},
+      {"name": "cut 5", "x": 2347, "y": 1640, "corner": [2278, 1568]},
+      {"name": "cut 6", "x": 2328, "y": 1654, "corner": [2262, 1586]},
+      {"name": "cut 7", "x": 1914, "y": 2297, "corner": [1860, 2220]},
+      {"name": "cut 8", "x": 1875, "y": 2350, "corner": [1805, 2255]}
+    ]
+  }
+}
