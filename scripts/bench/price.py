@@ -134,7 +134,7 @@ class Price:
     `tinted`: the glints whose colour moved away from the shot's. `likeness`: a dict for the finest detail, cells of 24 px: how alike it is to the
     sharp shot's, `before` and `after`, arrays, `near`, cells within 48 px of light over the sensor's white, `inside`, those 500 px from a cut, and `where`.
     `net`: a dict: squares of 2 px that hold a mesh of one px on and one off which no plane holds, `before` and `after`, `cells`, how many in each,
-    `left`, the cells with 12 such squares or more after, and `found`, the share that is found of a net of 4 % put in on purpose.
+    `left`, the cells with 12 such squares or more after that are no single line, and `found`, the share that is found of a net of 4 % put in on purpose.
     `finish_only`: whether the two merges are the same and only their finish differs. `marks`: {'before': words, 'after': words}, what was done to the light of each, by a rule or a layer, and what that owes.
     `map`: the merge in grey with green on new or more light, red on new or more dark, blue on light and dark that went, amber where nobody knows."""
 
@@ -315,12 +315,15 @@ class Price:
     def _nets(self, a, b, d, held):
         """A mesh of one pixel on and one off that no plane holds, before and after, and how much is found of one that was put in on purpose."""
         c, x0, y0 = self.cell, *self._corner
-        whole = np.zeros((2, *d.pair.shape), int)
-        for v, to in ((a, whole[0]), (b, whole[1])):
-            i, j = np.argwhere(held.net(v) > nets.OVER).T * 2 // c
-            fits = (i < to.shape[0]) & (j < to.shape[1])
-            np.add.at(to, (i[fits], j[fits]), 1)
-            to[~d.inside] = 0
+        whole, broad = np.zeros((2, 2, *d.pair.shape), int)
+        for v, *both in ((a, whole[0], broad[0]), (b, whole[1], broad[1])):
+            over = (held.net(v) > nets.OVER).astype(np.uint8)
+            # A mesh has breadth. One line of squares is the hard edge of a hole: it is counted, and no place is named for it.
+            for to, its in zip(both, (over, cv2.morphologyEx(over, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)))):
+                i, j = np.argwhere(its).T * 2 // c
+                fits = (i < to.shape[0]) & (j < to.shape[1])
+                np.add.at(to, (i[fits], j[fits]), 1)
+                to[~d.inside] = 0
         places = [(g['y'] - y0, g['x'] - x0) for g in self.glints] or [(int(i * c + c // 2), int(j * c + c // 2)) for i, j in np.argwhere(self.judged)]
         found = held.found(a, places)
         self.net = {'found': found, 'before': int(whole[0].sum()), 'after': int(whole[1].sum()), 'cells': whole[1], 'left': []}
@@ -328,8 +331,8 @@ class Price:
         self.net['more'] = int(np.maximum(more, 0).sum())
         if found is not None and found >= SEEN:
             self.net['left'] = [(*self.where(i, j), int(whole[1][i, j])) for i, j in
-                                _apart(sorted(np.argwhere(whole[1] >= NETTED), key=lambda q: -whole[1][tuple(q)]), 1)[:8]]
-            self._name('more net', more >= NETTED, more.astype(float))
+                                _apart(sorted(np.argwhere(broad[1] >= NETTED), key=lambda q: -whole[1][tuple(q)]), 1)[:8]]
+            self._name('more net', broad[1] - broad[0] >= NETTED, more.astype(float))
 
     def _grain(self, a, b, d, shot):
         """The grain in plain dark cells, in the noise that the window gives each pixel, held against one shot's own."""
@@ -615,7 +618,8 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         Grain: in cells that are dark and plain, the spread of the finest detail in the noise that the window gives each pixel, as a share of one
         shot's own. Where that shot itself reads what no noise can, the figure is not told. How far the light of these cells rose is told too.
         Net: a mesh of one pixel on and one off that no plane holds, as a merge can write it beside glints, over 1 % of the light, counted in
-        squares of 2 px. Each time one of 4 % is put in on purpose beside the glints, and the line says how much of it is found.
+        squares of 2 px. The hard edge of a hole counts a few squares
+        too, in one line. Each time one of 4 % is put in on purpose beside the glints, and the line says how much of it is found.
         Finest detail: how alike it is to that of the sharp shot, beside light over the sensor's white and further off, in cells of 24 px.
         Of several arms a table comes, {name: price}, with a column that says what each row was held against: today alone, or the shots too.
         .new_light, .light_gone, .more_light, .new_dark, .dark_gone, .more_dark and .unknown are cells, .ground, .developed, .glints, .tops, .tinted, .net, .grain, .likeness, .drawing and

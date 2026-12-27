@@ -119,6 +119,11 @@ Squares in single planes, each against all others, on three planes: 0, 1 and 2.
 **Sharpening raises the count.** With its finest size drawn 1.3 times as strongly, scarab 1 reads 1,346
 today and not 725. The page says so.
 
+**A hard edge is no mesh.** At 1 % a hole laid in with a hard edge counts some 15 squares, all in one
+line beside that edge. `test-bench-gaps.py` caught it. They stay in the count, and the page says so,
+but `price` names a place only where the squares have breadth, two by two. On scarab 1 it still names
+seven places in today's merge. MEASURED.
+
 ## (d) A newcomer
 
 One agent that had never seen the bench got the pages, a task of five questions and no word on how the
@@ -218,9 +223,9 @@ better of two arms by cell, differences apart in `replay` and `by_size`, one pla
 | `.kept` of `drawing` holds withheld sizes | Page |
 | Two switches that refuse each other | Page of each says so |
 
-**The 23.** Each has a test now. In the reviewer's list no test saw 25 lines, the cure of the first
-bar aside; he counts 23, for two change nothing that a test could see. All 25 are seen now by the
-tests that need no program, as are 12 more, the bars and the sentences: 37 of 37, MEASURED. None was
+**The 23.** Each has a test now. In the reviewer's list no test saw 25 lines, the cure of the first bar
+aside; he counts 23, for two change nothing that a test could see. All 25 are seen now by the tests
+that need no program, as are 12 more, the bars and the sentences: 37 of 37, MEASURED. None was
 left. All but the bars and the sentences were sound code without a test, so those tests passed at
 once, and only the taking out shows that they bite.
 

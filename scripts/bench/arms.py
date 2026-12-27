@@ -294,7 +294,7 @@ def arms(w, sets, *, finished=False, on='card', measured=None, camera=None, fill
     Group: Beside the calls
     Asked as: arms, arm, several sets of switches, many folds, fold several recipes, compare recipes, compare switches, compare arms,
         variants of a merge, try many switches, a row of folds, switch by switch, keep a fold, use a fold again, cache a fold, ablation,
-        which switch did it, sweep, a ladder of values, new flag, does a flag change anything, does a switch change anything here
+        which switch did it, sweep, a ladder of values, flag, does a flag change anything, does a switch change anything here
     Arguments:
         w (a window): what `window` gave.
         sets ({name: {switch: value}}): each set is laid over the recipe that the window was filled under, w.recipe. {} is that
