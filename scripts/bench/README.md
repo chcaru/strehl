@@ -12,8 +12,8 @@ place. Nobody deletes windows.
 **For a finished photograph** the way in is `S = stack('its name')`, or the path of a master; then
 `look`, `develop`, `renders`, `field` and `offer`, each with its page. `offer(..., out='page.html')`
 makes one file that a telephone opens; `asks(S)[-1].read(text)` takes what comes back through the chat.
-Before a long capture: `peek`, and `ask`. They need numpy, opencv-python, tifffile and psutil in Python;
-`compose` needs fontTools and Pillow as well.
+Before a long capture: `peek`, and `ask`. What to install in Python stands in `requirements.txt` beside this
+file, and `python scripts/bench python` says what of it is here.
 A picture that was finished by hand and chosen can be made again from its merge by one call, `remake`;
 `finishes/` holds what that takes. So far there is one, of one animal.
 `BENCH_SHELF` names a folder that exists, for tools of your own: what an earlier session `put` there,

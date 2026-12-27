@@ -1,0 +1,24 @@
+# What the toolbox in scripts/, shelf/, studies/ and finishes/ takes from outside Python itself.
+# Python 3.12 or newer. The sets of tests ran on 3.12.10 with these versions, on Windows.
+#
+#   python -m pip install -r scripts/bench/requirements.txt
+#
+# Each line ends with the name that the code imports. The bench reads this file when it starts, and
+# scripts/test-bench-env.py holds it against every import, so a new import needs its line here.
+
+# The bench does not start without these:
+numpy==2.4.4                # import numpy
+opencv-python==4.13.0.92    # import cv2
+tifffile==2026.5.2          # import tifffile
+pillow==12.2.0              # import PIL
+scipy==1.17.1               # import scipy
+psutil==7.2.2               # import psutil
+fonttools==4.61.1           # import fontTools
+
+# Only some other programs in scripts/ and some tests want these:
+imageio==2.37.2             # import imageio
+rawpy==0.27.0               # import rawpy
+ExifRead==3.5.1             # import exifread
+pypdfium2==5.13.0           # import pypdfium2
+websocket-client==1.9.0     # import websocket
+playwright==1.60.0          # import playwright
