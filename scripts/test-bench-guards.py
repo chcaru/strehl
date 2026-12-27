@@ -39,6 +39,7 @@ from bench import history, look as _, made, offer as __, page, photograph as ph,
 from bench import closed, develop as ___                                                           # noqa: E402, F401
 S, ST = sys.modules['bench.shelf'], sys.modules['bench.studies']
 D, LOOK, OFFER = (sys.modules[f'bench.{n}'] for n in ('develop', 'look', 'offer'))
+D.pace.ONE = f'strehl-bench-test-{ROOT.name}'                   # not the PC's own: a real job may wait for that now
 
 # An engine of a few lines. It writes down the environment that it was started in, and answers as far as the bench reads.
 ENGINE = r'''
@@ -1213,7 +1214,8 @@ class Guards(unittest.TestCase):
                          # Two of pace.py are `Started` itself, on Windows and elsewhere, with what its caller gives. Its
                          # callers count too: a job of `pace.run`, a render, a study. Two more are the watcher of a hold, which
                          # is this Python with render.py, and the program in between that starts it.
-                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 5, 'render.py': 2, 'shelf.py': 1, 'studies.py': 1},
+                         # The last asks Git Bash for its list of programs; it gets no words of ours and writes nothing.
+                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 6, 'render.py': 2, 'shelf.py': 1, 'studies.py': 1},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 
     def test_no_call_writes_into_the_source(self):

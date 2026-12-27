@@ -85,7 +85,8 @@ QUEUE = (                                       # `python scripts/bench queue`: 
      'stops them. After twelve minutes without its turn, for small jobs that do not end or memory that comes and goes, it lets them go '
      'for a quarter of an hour. So they never stand still for longer than twelve minutes at a stretch for a whole job that does not run. '
      'Its own wait has no end. Where the program that started yours holds a lock, or yours does by hand, it refuses at once: each would '
-     'wait for the other, and everybody for both.'),
+     'wait for the other, and everybody for both. It finds that program through shell scripts too. Where one between them has ended and '
+     'nobody can say, it refuses as well.'),
     ('The memory of a whole job', 'before it starts this PC must be able to promise 8 GB more than the job takes: BENCH_SPARE_GB names '
      'another figure. Where BENCH_NEED_GB is set, that alone counts. When less than 3 GB can be promised while it runs, it is ended, for '
      'the programs of others go first. A program that takes memory by leaps can still be quicker than that. So start none beside a '

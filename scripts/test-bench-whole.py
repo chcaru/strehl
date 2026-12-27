@@ -10,6 +10,8 @@ import io
 import json
 import os
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -111,9 +113,11 @@ class Whole(unittest.TestCase):
             p.stdout.close()
 
     def child(self, text, *words, **env):
+        return self.start([sys.executable, '-B', '-c', HEAD + textwrap.dedent(text), *words], **env)
+
+    def start(self, command, **env):
         env = os.environ | {'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'} | env
-        p = subprocess.Popen([sys.executable, '-B', '-c', HEAD + textwrap.dedent(text), *map(str, words)], env=env, stdout=subprocess.PIPE,
-                             stderr=subprocess.STDOUT, text=True)
+        p = subprocess.Popen([*map(str, command)], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         p.said = []
         p.reader = threading.Thread(target=lambda: p.said.extend(iter(p.stdout.readline, '')), daemon=True)
         p.reader.start()
@@ -548,6 +552,65 @@ class Whole(unittest.TestCase):
         self.assertIsNone(got)
         self.assertIn('small jobs end first', said)
 
+    def between(self, how):
+        """A program that asks for a new place, with others between it and this one that Windows does not keep in the line of parents."""
+        job = self.root / 'job.py'
+        job.write_text(HEAD + 'up = os.getppid() if len(sys.argv) > 3 else 0\nprint("its", os.getpid(), flush=True)\n'
+                       'while up and pace.psutil.pid_exists(up) or not (engine / "go").exists(): time.sleep(.05)\n' + WINDOW, 'utf-8')
+        words = [sys.executable, '-B', job, self.shots, 8]
+        if how == 'scripts':                        # a script that starts a script: the second takes the place of a program that ends
+            bash = next((p / 'usr/bin/bash.exe' for p in Path(shutil.which('git') or 'git').resolve().parents if (p / 'usr/bin/bash.exe').is_file()), None)
+            if not bash:
+                self.skipTest('no Git Bash here')
+            inner, outer = self.root / 'inner.sh', self.root / 'outer.sh'
+            inner.write_text(' '.join(f"'{Path(str(w)).as_posix()}'" for w in words) + '\nx=$?\nexit $x\n', newline='\n')
+            outer.write_text(f"\"$BASH\" '{inner.as_posix()}'\nx=$?\nexit $x\n", newline='\n')
+            w = self.start([bash, outer])
+        else:                                       # one that starts it and ends
+            w = self.start([sys.executable, '-c', 'import subprocess, sys; subprocess.Popen(sys.argv[1:])', *words, 'wait'])
+        its = self.until(lambda: [int(line.split()[1]) for line in w.said if line.startswith('its')])[0]
+        its = pace.psutil.Process(its)
+        self.addCleanup(lambda: its.is_running() and its.kill())
+        return w, its
+
+    @unittest.skipUnless(os.name == 'nt', 'elsewhere the line of parents does not break')
+    def test_a_script_between_does_not_hide_the_parent(self):
+        lock = self.locks / 'gpu.lock'
+        for how, words in (('scripts', 'the program that started this one'), ('one that has ended', 'nobody can say')):
+            for text in (f'a lane its suite pid {os.getpid()} 2026-12-26 12:00:00\n', f'a lane its suite\n{pace.born()}\nthread 1\n'):
+                lock.mkdir()
+                (lock / 'owner.txt').write_text(text)
+                (self.engine / 'go').write_text('')
+                w, its = self.between(how)
+                self.assertEqual(self.stands(4), (0, 0), how)
+                self.until(lambda: not its.is_running(), 20)
+                w.wait(20)
+                w.reader.join(5)
+                self.assertRegex(' '.join(''.join(w.said).split()), f'gpu.lock.*{words}.*Nothing was started.*give that lock back')
+                self.assertEqual(self.left(), ['gpu.lock', 'gpu.lock/owner.txt', 'queue', 'slots.txt'])
+                pace.give_back(lock)
+        # A stranger's is waited for: with the scripts between, whenever it was taken; else where it was taken after this one began.
+        stranger = self.child('time.sleep(90)')
+
+        def take():
+            lock.mkdir()
+            (lock / 'owner.txt').write_text(f'a lane by hand pid {stranger.pid} 2026-12-26 12:00:00\n')
+        for how in ('scripts', 'one that has ended'):
+            (self.engine / 'go').unlink()
+            if how == 'scripts':
+                take()
+            w, its = self.between(how)
+            if how != 'scripts':
+                time.sleep(1)
+                take()
+            (self.engine / 'go').write_text('')
+            time.sleep(4)
+            self.assertTrue(its.is_running(), how + ''.join(w.said))
+            its.kill()
+            w.wait(20)
+            self.until(lambda: self.left() == ['gpu.lock', 'gpu.lock/owner.txt', 'queue', 'slots.txt'])
+            pace.give_back(lock)
+
     def test_two_lanes_that_ask_in_turn_do_not_shut_the_small_jobs_out(self):
         (self.engine / 'slow').write_text('.5')
         self.child(EAGER + 'while True: small("small", .1)')
@@ -583,6 +646,13 @@ class Whole(unittest.TestCase):
             self.assertEqual(render.watched(job, dict(os.environ), log)['stopped'], '')
             with mock.patch.object(pace, '_whole', [threading.get_ident()]):
                 self.assertIn('less than 3 GB', render.watched(job, dict(os.environ), log)['stopped'])
+        for locks in (str(self.locks), ''):                                     # in a turn of its own, with a lock folder and without
+            free = [200.]
+            with self.subTest(locks=locks), mock.patch.dict(os.environ, BENCH_LOCKS=locks), mock.patch.object(
+                    pace, 'room', lambda: (free[0], 200.)), contextlib.redirect_stdout(io.StringIO()), render.whole('a render', self.shots):
+                free[0] = 2.9
+                self.assertIn('less than 3 GB', render.watched(job, dict(os.environ), log)['stopped'])
+        self.assertEqual(pace._whole, [])
 
     def lives(self, mark):
         return pace.psutil.pid_exists(int(mark.name.split('-')[2]))
@@ -682,6 +752,16 @@ class Whole(unittest.TestCase):
             self.alone()
             self.assertIn('BENCH_LOCKS names no lock folder', ''.join(two[0].said))
         self.assertEqual(len(self.stacks()), 4)
+
+    def test_no_test_takes_the_name_that_a_real_job_waits_for(self):
+        """Only a stack of 1 GB is a whole job. So each set that lowers that line, or takes such a turn itself, needs a name of its own."""
+        its = re.search(r"(?m)^ONE = r'(.+?)'", (HERE / 'bench/pace.py').read_text('utf-8'))[1]
+        self.assertNotEqual(pace.ONE, its)
+        sets = {f.name: f.read_text('utf-8') for f in HERE.glob('test-*.py')}
+        makes = {name for name, text in sets.items() if re.search(r'\bHEAVY\b|\b(?:render|pace)\.whole\(', text)}
+        self.assertGreaterEqual(makes, {'test-bench-whole.py', 'test-bench-guards.py'})
+        self.assertEqual([name for name in sorted(makes) if not re.search(r"pace\.ONE = |pace, 'ONE'", sets[name])], [])
+        self.assertEqual([name for name, text in sets.items() if its.split(chr(92))[-1] in text], [])
 
     def test_what_the_running_jobs_give_back_is_what_they_hold(self):
         """Not a guess for each: a light one gives nothing, and would bring the sign up again and again."""

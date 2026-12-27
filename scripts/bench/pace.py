@@ -288,28 +288,61 @@ def _age(then):
     return f'{n:.0f} {unit}{"" if round(n) == 1 else "s"}'
 
 
+def _line():
+    """This program and those that started it, the nearest first: [(number, when it began)]. Found once, for one between may end."""
+    if os.getpid() not in _lines:
+        line, p = [], psutil.Process()
+        while p:
+            up = None
+            with contextlib.suppress(psutil.Error, OSError, subprocess.SubprocessError):
+                line.append((p.pid, p.create_time()))
+                up = p.parent() or _shell_above(p)
+            p = up if up and up.pid not in [pid for pid, _ in line] else None
+        _lines[os.getpid()] = line
+    return _lines[os.getpid()]
+
+
+_lines = {}
+
+
+def _shell_above(p):
+    """The program that started `p`, a program of Git Bash whose parent has ended for Windows. A script that starts a script leaves such
+    a gap: the second takes the place of a program that ends. The shell's own list of programs still knows."""
+    ps = pathlib.Path(p.exe()).with_name('ps.exe')
+    if os.name != 'nt' or not ps.is_file() or not ps.with_name('msys-2.0.dll').is_file():
+        return None
+    rows = re.findall(r'(?m)^\S?\s+(\d+)\s+(\d+)\s+\d+\s+(\d+)\s', subprocess.run(
+        [str(ps), '-l'], stdin=subprocess.DEVNULL, capture_output=True, text=True, errors='replace', timeout=20, creationflags=0x08000000).stdout)
+    above = next((up for _, up, number in rows if int(number) == p.pid), None)
+    number = next((number for its, _, number in rows if its == above), None)
+    return number and psutil.Process(int(number))
+
+
 def _holder(lock):
     """Whose lock it is: 'thread', another one of this program; 'hand', this program without the bench; 'parent', one that started
-    this one; '' anybody else's. A lock made by hand has no line of `born`, but its first line may say `pid 123`."""
+    this one; '?' where nobody can say, for the line of parents ends at a program that began after the lock was taken; '' anybody
+    else's. A lock made by hand has no line of `born`, but its first line may say `pid 123`."""
     text = _read(lock / 'owner.txt') or ''
     who = names(text)
     with contextlib.suppress(psutil.Error, OSError):
-        if not who:
-            said = re.search(r' pid (\d+)\b', text.split('\n')[0])
-            if not said:
-                return ''
-            pid, since = int(said[1]), (lock / 'owner.txt').stat().st_mtime
-        me = psutil.Process()
-        for p in [me, *me.parents()]:
-            if p.pid == (who[0] if who else pid) and (abs(p.create_time() - who[1]) < 2 if who else p.create_time() < since + 2):
-                return 'parent' if p.pid != me.pid else 'thread' if who else 'hand'
+        said = who or re.search(r' pid (\d+)\b', text.split('\n')[0])
+        if not said:
+            return ''
+        pid, since, line = who[0] if who else int(said[1]), (lock / 'owner.txt').stat().st_mtime, _line()
+        its = lambda began: abs(began - who[1]) < 2 if who else began < since + 2
+        for number, began in line:
+            if number == pid and its(began):
+                return 'parent' if pid != os.getpid() else 'thread' if who else 'hand'
+        # The first of all programs began long before any lock. One that began later was started by one that is gone.
+        if line[-1][1] > since - .1 and its(psutil.Process(pid).create_time()):
+            return '?'
     return ''
 
 
 def _own(lock):
     """Whether the lock is held by this program or by one that started it: in words; else nothing."""
     return {'thread': ' ANOTHER THREAD OF THIS PROGRAM HOLDS IT.', 'hand': ' THIS PROGRAM HOLDS IT, TAKEN BY HAND.',
-            'parent': ' THAT PROGRAM STARTED THIS ONE.', '': ''}[_holder(lock)]
+            'parent': ' THAT PROGRAM STARTED THIS ONE.'}.get(_holder(lock), '')
 
 
 def clear(what):
@@ -321,7 +354,7 @@ def clear(what):
         return
     began, told = time.monotonic(), False
     while (root / 'quiet.flag').exists():
-        if any(_holder(lock) for lock in root.glob('gpu*.lock')):
+        if any(_holder(lock) not in ('', '?') for lock in root.glob('gpu*.lock')):
             return
         sweep(root, _say)
         if not told and time.monotonic() - began >= SAY_S:
@@ -578,12 +611,12 @@ class Inside(RuntimeError):
 def _refuse_inside(root, what):
     """Refuse where this program, or one that started it, holds a lock: it would wait for that, and that for it, and all others for both."""
     for lock in root.glob('gpu*.lock'):
-        whose = _holder(lock)
-        if whose in ('parent', 'hand'):
-            raise Inside(f'{what} has the program read a whole stack, and wants the PC to itself. But {lock.name} is held by '
-                         f'{"the program that started this one" if whose == "parent" else "this very program, by hand"}. Each would wait for the '
-                         'other, and all other jobs with them. Nothing was started. First give that lock back, or open the place before the '
-                         'lock is taken')
+        who = {'parent': 'the program that started this one', 'hand': 'this very program, by hand',
+               '?': 'a program that may have started this one: nobody can say, for one between them has ended'}.get(whose := _holder(lock))
+        if who:
+            raise Inside(f'{what} has the program read a whole stack, and wants the PC to itself. But {lock.name} is held by {who}. Each would '
+                         'wait for the other, and all other jobs with them. Nothing was started. First give that lock back, or open the place '
+                         'before the lock is taken' + ('. If it is not yours, ask again when it is free' if whose == '?' else ''))
 
 
 def _claim():
@@ -777,8 +810,11 @@ def whole(what, cost, setting='', say=_say, who=None, ready=None):
             lacks = _short(cost.room, cost.free)
             if lacks:
                 raise MemoryError(f'{what}: {lacks} to begin. Nothing was started. End what nobody needs{_or(setting)}')
+            _whole.append(me)                       # so a render that it starts is ended too when this PC can promise nothing more
             yield True
         finally:
+            if me in _whole:
+                _whole.remove(me)
             if back:
                 back()
         return

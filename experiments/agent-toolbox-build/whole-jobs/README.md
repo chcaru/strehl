@@ -96,6 +96,7 @@ its test fail.
 | After the real PC | an instant of memory raises the sign; the sign stays when the memory is gone; 8 GB are counted for each running job; the memory is not asked again with the locks in hand; the caller's margin is not read |
 | After the last look | who has not run hands the sign on; the pause is known to its own job alone; only the oldest in reach may count its looks; one that holds two locks counts twice |
 | After the review | a parent that holds a lock is not seen, or not one that took it by hand; a row of whole jobs has no end; the promise is not watched in a fill, or in a render, or ends small jobs too; a fold or a look does not wait for the sign; the watcher reads a lock or a sign twice; a refused question counts as an end; `run` does not see a stack; the name in Windows keeps nobody out; a lock above the number is not looked at; one good look is enough |
+| After the second read | the shell is not asked for its programs; a line that ends counts as nobody's; every line that ends counts as not known; without a lock folder no turn is written down; a set takes the real name |
 
 Two of these tests were blind at first. The one for (c) passed by luck until small jobs were waiting
 before the whole one came. The one for (b) passed because all small jobs ended within a second of
@@ -107,17 +108,21 @@ was down.
 
 ## Results
 
-VERIFIED on the last code, on one PC with Windows 11.
+VERIFIED on one PC with Windows 11, on the last code but where it says so.
 
-- `test-bench-whole.py`: 54 tests pass. Each of the 49 changes that must break one does. In the first
-  run of all of them one test failed: a limit of two seconds, set by the test, ran out before three
-  looks were done. One change was not caught, probably because the watcher needed longer than the test
-  looked. Both tests were mended, the bench was not changed, and the tests were run again.
+- `test-bench-whole.py`: 56 tests pass. Of the 54 changes that must break one, the five new ones and
+  the eight that touch the code changed after the second read were run on the last code. The other 41
+  were run on 9ed8c66c0, by the reviewer. All 54 break their test.
+- In the first run of the 49 changes of that time one test failed: a limit of two seconds, set by
+  the test, ran out before three looks were done. One change was not caught, probably because the
+  watcher needed longer than the test looked. Both tests were mended, the bench was not changed, and
+  the tests were run again.
 - Without the program all sets of the bench, the shelf and the studies pass, and both `--check`. The
   first screen has 45 lines.
-- With main's program of 016109183, which main's head differs from by one row of a document, in turns
-  of the card: `test-bench-p1.py` 69, `test-bench-gaps.py` 75, `test-bench-rule.py` 9,
-  `test-bench-replay.py` 18 and the whole of `test-help.py` 64 pass, none skipped.
+- On 65dd0fcc2, before the second read, with main's program of 016109183, which main's head differs
+  from by one row of a document, in turns of the card: `test-bench-p1.py` 69, `test-bench-gaps.py`
+  75, `test-bench-rule.py` 9, `test-bench-replay.py` 18 and the whole of `test-help.py` 64 pass,
+  none skipped.
 - The keeper's own waiter, a copy in a lock folder of its own, still starts its job between two whole
   jobs. No ticket, lock or sign of them is left.
 - The folder `whole` stays in the lock folder. Nothing takes it away and older code does not look
@@ -199,13 +204,30 @@ that is known, and the line of 3 GB. Other than there: the refusal knows locks m
 comes before any ticket, small jobs are not ended by the 3 GB line, and the 8 GB count for the promise
 alone. With 8 more of FREE memory a job with a second read would have to wait for 39 GB of 64.
 
+## What the second read found
+
+The reviewer read the mends and found nothing against them. Three small things are mended all the
+same. Each has a test that was seen to fail before.
+
+- **A shell script between a wrapper that holds a lock and the call hid the wrapper.** When a script of
+  Git Bash starts another script, the second takes the place of a program that ends, and for Windows
+  the line of parents stops there. The shell's own list of programs still knows, so it is asked, once
+  in each program. MEASURED: one question took 0.03 seconds.
+- **Where a program between has truly ended nobody can say who started the call.** Then it refuses, but
+  only for a lock whose program lives and that was taken before the last known one of the line began.
+  A lock taken later is a stranger's and is waited for. It can refuse beside a stranger's small job,
+  and says to ask again when that lock is free. `fold` and the others that take no turn wait then.
+- **A whole render without `BENCH_LOCKS` was not ended under 3 GB**, though the page said so. Now it is.
+- **`test-bench-guards.py` took the name that a real job waits for.** It has one of its own now. A test
+  reads all sets: one that makes whole jobs must name another.
+
 ## What is open
 
 - The real fill, and with it the forecast, see above.
 - A program that takes memory by leaps can be quicker than the line of 3 GB, which is looked at
   twice a second.
-- A wrapper whose lock names no program, or whose program stands in no line of parents, is not known.
-  Then the twelve minutes and the quarter of an hour go on in turn, as before.
+- A wrapper whose lock names no program is not known. Then the twelve minutes and the quarter of an
+  hour go on in turn, as before.
 - The figures of memory come from one run of each kind, for 131 to 182 planes. ARGUED for others.
 - If a third job takes a lock in the instant in which it lies aside to be compared, the living one's
   cannot be put back. Read in the code by the reader, and not brought about. The reviewer calls it rarer
