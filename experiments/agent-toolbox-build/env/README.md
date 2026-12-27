@@ -119,9 +119,11 @@ MEASURED, without a program, on this PC's own Python, with main e5cbce773 merged
 | p1 | 69 (35) | test-bench | 27 |
 | m1 | 43 (21) | shelf | 66 |
 | guards | 64 | studies | 55 (1) |
-| help, pages only | 27 | | |
+| help, pages only | 27 | history | 64 (26) |
+| history-file | 8 (1) | | |
 
-All pass. The shelf, the studies, the finishes and the design are sound by their own checks. After
+All pass. The two sets of the history had the program `strehl-history` of main 6fb285dc6, for without one
+they cannot run. The shelf, the studies, the finishes and the design are sound by their own checks. After
 this run one row of the page and the measure in `test-bench-compose.py` changed; env, compose and help
 were run again and pass. In the first run the shelf's set had two errors. They came from my runner,
 which gave it a relative path; with a whole path it passes.
@@ -131,8 +133,9 @@ which gave it a relative path; with a whole path it passes.
 - No older Python was at hand. The old one is made: the number is changed in a program of its own. The
   test of the old grammar does not see everything, as said above. UNVERIFIED on a real 3.10 or 3.11.
 - Anything newer than 3.12.10, and any system but Windows, is UNVERIFIED.
-- No set covers `hotpixels.py` and `crops.py`, the only users of rawpy, ExifRead and imageio. Their
-  versions are those installed here, and no more is known.
+- No set covers `hotpixels.py`, the only user of rawpy and ExifRead. `crops.py`, the only user of
+  imageio, is started by `test-history.py`, but only to refuse where no engine is named. The versions of
+  these three are those installed here, and no more is known.
 - The walk does not see an import inside a text that is handed to another Python.
 
 ## What I wrote by hand
