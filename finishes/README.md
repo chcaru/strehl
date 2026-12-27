@@ -37,8 +37,9 @@ asks about all the places in one answer:
 | `source x,y` | the clean place that a crumb was filled from is not clean here |
 | `place x,y` | what lies under a fill is not what lay there: moved by over 1 px, or likeness under .97 |
 
-Look at each place, `look([S], at=(x, y))`, and answer in one call. Each answer has its reason, and the
-reasons stand in the record beside the file.
+Look at the places and answer in one call. The error holds them: `.asks`, with a word on each, and
+`.places` for `look([S, S_chosen], at=...)`, a dozen at a time. Each answer has its reason, and the reasons
+stand in the record beside the file.
 
 ```python
 remake('green-scarab-a2', on=S, out='again.tif',
@@ -46,8 +47,9 @@ remake('green-scarab-a2', on=S, out='again.tif',
        take={'outline 800,950': 'soft light beside the rim'})             # it goes
 ```
 
-`let={'outline 800,950,60': '...'}` lets a square of 120 px stand, with the small pieces in it. A word
-about a place that nobody asked about is refused. `without='crumb 4'` leaves one crumb unfilled.
+`let={'outline 800,950,60': '...'}` lets a square of 120 px stand, with the small pieces in it.
+`take={'outline': '...'}` answers for each piece of the outline that no other word names. A word about a
+place that nobody asked about is refused. `without='crumb 4'` leaves one crumb unfilled.
 
 ## What a merge owes
 
