@@ -37,7 +37,7 @@ from .studies import studies                    # and `bench.studies` too: the m
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
            'written_by', 'along', 'lost', 'by_size', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind',
-           'shelf', 'use', 'put', 'help', 'made_stack', 'studies']
+           'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -1037,6 +1037,7 @@ from .field import field                                                        
 from .develop import develop                                                    # noqa: E402
 from .sheet import sheet                                                      # noqa: E402
 from .compose import compose                                                    # noqa: E402
+from .remake import remake                                                    # noqa: E402
 from .offer import asks, offer
 from .ask import ask
 from .questions import questions

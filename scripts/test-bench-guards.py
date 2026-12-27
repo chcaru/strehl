@@ -608,7 +608,7 @@ class Guards(unittest.TestCase):
                 t(np.ones((4, 4, 3), np.float32))
 
     def test_nobodys_own_shelf_is_everybodys(self):
-        for top in ('shelf', 'studies'):
+        for top in ('shelf', 'studies', 'finishes'):
             with self.subTest(top), mock.patch.dict(os.environ, {'BENCH_SHELF': str(S.ROOT / top)}), mock.patch.object(
                     S, '_save', side_effect=AssertionError('a file of the repository would be written')):
                 with self.assertRaisesRegex(S.Refused, 'everybody'):
@@ -1208,8 +1208,8 @@ class Guards(unittest.TestCase):
             starts[file.name] = len(re.findall(r'(?:subprocess\.(?:run|Popen|call|check_\w+)|\bStarted)\(', text))
         self.assertEqual({k: v for k, v in starts.items() if v},
                          # Two of pace.py are `Started` itself, on Windows and elsewhere, with what its caller gives. Its
-                         # callers count too: a job of `pace.run`, a render, a study.
-                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 3, 'render.py': 3, 'shelf.py': 1, 'studies.py': 1},
+                         # callers count too: a job of `pace.run`, a render, a study, a row of a finish.
+                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 3, 'remake.py': 1, 'render.py': 3, 'shelf.py': 1, 'studies.py': 1},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 
     def test_no_call_writes_into_the_source(self):
