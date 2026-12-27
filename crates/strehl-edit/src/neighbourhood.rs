@@ -53,10 +53,8 @@ impl PreparedHeal {
 
     /// The columns of row `y` that it may lie over.
     pub(crate) fn columns(&self, y: i64) -> std::ops::RangeInclusive<i64> {
-        if y < self.lo[1] || y > self.hi[1] {
-            return 1..=0;
-        }
-        self.lo[0]..=self.hi[0]
+        let here = (self.lo[1]..=self.hi[1]).contains(&y);
+        self.lo[0]..=if here { self.hi[0] } else { self.lo[0] - 1 }
     }
 }
 
