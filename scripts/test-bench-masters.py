@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import types
@@ -175,6 +176,63 @@ class FirstLooks(Case):
         a[620, 40, 1] = np.nan                                      # beyond the first strip of the file
         self.assertIn('the first at 40, 620', first_look(self.master('late', a, 0)).wrong[0])
 
+    def test_a_value_is_held_letter_by_letter(self):
+        self.wrong(f'{RING} was asked as Layer, and it is layer', switches={RING: 'layer'}, asked={RING: 'Layer'})
+
+    def test_a_record_that_names_no_file_is_not_called_another_one_s(self):
+        file = self.master('a', GOOD[:128, :128])
+        run, toml = file.with_name('run.json'), file.with_name('master.tiff.made.toml')
+        note = json.loads(run.read_text('utf-8'))
+        del note['master']
+        run.write_text(json.dumps(note), 'utf-8')
+        toml.write_text(''.join(v for v in toml.read_text('utf-8').splitlines(True) if 'picture_sha256' not in v), 'utf-8')
+        self.assertEqual(first_look(file).wrong, ['its run.json does not say of which file it is', 'the note beside it does not say of which file it is'])
+
+    def test_what_it_prints_word_for_word(self):
+        a = self.master('a', GOOD[:128, :256], switches={KEEP: '3'}, log=LOG.format('1.08'))
+        lines = repr(first_look(a)).splitlines()
+        marks = first_look(a).marks
+        self.assertEqual(lines, [f'A whole render of 256 x 128 px, {ph.fingerprint(a)[:12]}. NOTHING IN ITS RECORDS SPEAKS AGAINST IT, and its light was not asked: lies_on does.',
+                                 f'  Switches: {KEEP}=3.', f'  Program {"a" * 12}, merged by the card.',
+                                 '  Restoration: sigma 0.53; R 0.685, blend 1.08/1.08/1.08; G 0.768, blend 1.11/1.11/1.11.',
+                                 f'  Marks: {", ".join(marks)}. Lines of what it owes: {len(first_look(a).owed)}.'])
+        b = self.master('b', GOOD[:128, :256] * .5, switches={}, log='gpu fold : OFF\n')
+        lines = repr(first_look(b, b)).splitlines()
+        self.assertEqual(lines[1:], ['  Switches: none beyond what every render sets.', f'  Program {"a" * 12}, merged by the processor.', '  Against the other:', '    they are one file: the same hash.'])
+        c = self.master('c', GOOD[:128, :256] * .7, switches={}, log='gpu fold : OFF\n')
+        self.assertEqual(repr(first_look(b, c)).splitlines()[-1], '    nothing that their records tell parts them.')
+        self.assertIn(f'  Program {"a" * 12}.', repr(first_look(self.master('d', GOOD[:128, :256] * .6))).splitlines())      # no log
+        e = first_look(self.master('e', GOOD[:128, :256] * .3, record=None))
+        self.assertEqual(repr(e).splitlines(), [f'A whole render of 256 x 128 px, {e.sha[:12]}. ONE THING SPEAKS AGAINST IT:', '  no record lies beside it: nobody says how it was made.',
+                                                '  Nobody says which fold it was, and its restoration: there is no render.log.'])
+        self.assertIn('2 THINGS SPEAK AGAINST IT:', repr(first_look(self.master('f', GOOD[:128, :256], exit=3, stopped='x'))))
+
+    def test_a_mix_is_told_as_one(self):
+        file = self.master('m', GOOD[:128, :128], record=None)
+        toml = file.with_name('master.tiff.made.toml')
+        words = f'picture_sha256 = "{ph.fingerprint(file)}"\n'
+        toml.write_text(words + f'of = {{ under = "{"1" * 64}", over = "{"2" * 64}" }}\n', 'utf-8')
+        a = first_look(file)
+        self.assertEqual((a.of, a.switches, a.unknown[0]), ({'under': '1' * 64, 'over': '2' * 64}, None, 'how its run ended'))
+        self.assertIn('A mix of 2 masters of', repr(a))
+        self.assertIn(f'Mixed of under {"1" * 12}, over {"2" * 12}.', repr(a))
+        self.assertNotIn('Switches', repr(a))
+        toml.write_text(words + f'of = "something"\n[[switch]]\nname = "{KEEP}"\nvalue = "3"\nmarks = []\n[[switch]]\nname = "a-word"\nvalue = "3"\nmarks = []\n', 'utf-8')
+        a = first_look(file)
+        self.assertEqual((a.of, a.switches), ({}, {KEEP: '3'}))             # the note alone says its switches
+
+    def test_nobody_knows_is_said_of_the_right_one(self):
+        known, bare = self.master('a', GOOD[:128, :128]), self.master('b', GOOD[:128, 1:129], record=None)
+        other = self.master('c', GOOD[:128, 2:130], record=None)
+        for a, b, who in ((known, bare, 'the second'), (bare, known, 'the first'), (bare, other, 'either')):
+            parts = first_look(a, b).parts
+            self.assertIn(f'the shots: nobody says it of {who}', parts)
+            self.assertIn(f'the switches: nobody says them of {who}', parts)
+        self.assertEqual(first_look(bare).unknown, ['which fold it was, and its restoration: there is no render.log'])
+        self.assertIn('which fold it was: its log says nothing of it', first_look(self.master('d', GOOD[:128, :128], log='no word\n')).unknown)
+        known.with_name('run.json').write_text('[]', 'utf-8')
+        self.assertIn('its run.json cannot be read', first_look(known).wrong)
+
     def test_a_photograph_says_itself_how_it_stands(self):
         file = self.master('a', GOOD[:300, :200])                   # its folder of notes says 1
         self.assertEqual(first_look(types.SimpleNamespace(master=file, turn=2)).size, (300, 200))
@@ -270,6 +328,34 @@ class LiesOns(Case):
         self.assertIn('IT IS THE FOLD without the other.', repr(q))
         self.assertNotIn('PASSES', repr(q))
 
+    def test_what_it_prints_word_for_word(self):
+        q = L.Lies(None, {}, None)
+        q.kind, q.at = 'restored another way', (3, 4)
+        q.figures = {'shift': .01, 'light': 1, 'red': 1.001, 'blue': .999, 'away': 3e-4, 'near': 2e-3, 'cells': 0., 'filter': .4}
+        q.way, q.controls = {'without a': (1., .98), 'without b': None}, {'moved by 0.1 px': 'moved', 'against the fold without a': 'the same'}
+        first = '  Off the fold by 0.0100 px; its light in green 1.0000 of the fold\'s, red 1.0010, blue 0.9990. 99 % of the px within 0.000300 of white away from glints, 0.002000 beside them.'
+        self.assertEqual(repr(q).splitlines(), [f'{L.GIVEN[q.kind]}.', first, '  0.0% of the cells of 40 px part by over 0.2 of their drawing; the most at 3, 4.',
+                                                '  One small filter carries 40% of the difference; 20% and more is taken for another restoration.',
+                                                '  On the way from the fold without a to the first one: 1.000; its block of 120 px that is least far: 0.98.',
+                                                '  Must not hold: moved by 0.1 px: moved; against the fold without a: the same (IT PASSES).'])
+        q.kind, q.record, q.instead, q.blind_to, q.unseen, q.figures['filter'] = 'another merge', 'a record', 'without a', ['b'], ['c', 'd'], None
+        self.assertEqual(repr(q).splitlines(), [f'{L.SAYS[q.kind]}. IT IS THE FOLD without a.', first, '  0.0% of the cells of 40 px part by over 0.2 of their drawing; the most at 3, 4.',
+                                                '  On the way from the fold without a to the first one: 1.000; its block of 120 px that is least far: 0.98.',
+                                                '  Which one: fold what you suspect, arms(w, {...}, finished=True), and ask again with folds=.',
+                                                '  Nothing is said of b: at this place the fold is the same without it. Ask at another one.', '  No kept window shows c, d: of that nothing is said.',
+                                                '  Must not hold: moved by 0.1 px: moved; against the fold without a: the same.'])
+
+    def test_each_colour_is_asked_and_not_green_alone(self):
+        two = {k: v for k, v in self.folds.items() if 'haze' not in k}       # with the third a tint is taken for a haze
+        for c, name in ((0, 'red'), (2, 'blue')):
+            for gain in (1.02, .98):
+                tint = np.ones(3, np.float32)
+                tint[c] = gain
+                q = self.no('another colour', sharper(GOOD) * tint, folds=two)
+                self.assertAlmostEqual(q.figures[name], gain, delta=.002)
+                self.assertIn(f'{name} {q.figures[name]:.4f}', repr(q))
+        self.no('another colour', sharper(GOOD) * np.float32([1.03, 1.01, 1.01]), folds=two)      # and all of it lighter
+
     def test_a_wrong_part_is_found_and_where_it_is(self):
         a = GOOD.copy()
         a[500:620, 300:420] = skin(seed=4)[500:620, 300:420]
@@ -364,6 +450,12 @@ class LiesOns(Case):
             self.ask(np.full_like(GOOD, .1), folds={k: np.full_like(v, .1) for k, v in self.folds.items()})
         with self.assertRaisesRegex(ValueError, 'nobody says under which switches'):
             lies_on(self.master('n', GOOD, record=None), self.w)
+        file = self.master('n', GOOD, record=None)
+        with self.assertRaisesRegex(ValueError, 'was made. Give the folds yourself'):
+            lies_on(file, self.w)
+        file.with_name('master.tiff.made.toml').write_text(f'picture_sha256 = "{ph.fingerprint(file)}"\nof = {{ under = "1", over = "2" }}\n', 'utf-8')
+        with self.assertRaisesRegex(ValueError, 'for it is a mix: ask its parts. Give the folds'):
+            lies_on(file, self.w)
 
     def arms(self, w, record, **more):
         """What lies_on asks of arms, for a render with this record."""
@@ -403,6 +495,187 @@ class LiesOns(Case):
     def test_a_render_without_a_switch_is_held_against_the_haze_switch(self):
         _, asked = self.arms(Place(), {})
         self.assertEqual(asked['sets'], {'with all': {}, 'with the haze switch': SET})
+
+
+class Lines(unittest.TestCase):
+    """Each line of lies_on, just under it and just over."""
+
+    def setUp(self):
+        self.f = GOOD[:760, :800].copy()
+
+    def said(self, m, f=None, shift=0.):
+        with mock.patch.object(L, 'shift', lambda a, b: np.array([shift, 0])):
+            return L.kind(np.asarray(m, np.float32), self.f if f is None else f)
+
+    def test_the_shift(self):
+        self.assertEqual([self.said(self.f, shift=v)[0] for v in (.029, .031)], ['the same', 'moved'])
+
+    def test_the_control_is_moved_by_a_tenth_of_a_px(self):
+        x = np.arange(400)
+        wave = lambda off: np.repeat(np.sin(2 * np.pi * 9 * (x - off) / 400)[None, :, None], 3, 2).repeat(4, 0).astype(np.float32)
+        np.testing.assert_allclose(L.moved(wave(0)), wave(.1), atol=1e-5)
+
+    def test_the_light_and_the_colour(self):
+        self.assertNotIn(self.said(self.f * 1.0019)[0], ('brighter', 'darker'))
+        self.assertEqual([self.said(self.f * v)[0] for v in (1.0021, .9979)], ['brighter', 'darker'])
+        for c in (0, 2):
+            tint = np.ones(3, np.float32)
+            kinds = []
+            for v in (1.0055, 1.0065, .9945, .9935):
+                tint[c] = v
+                kinds.append(self.said(self.f * tint)[0] == 'another colour')
+            self.assertEqual(kinds, [False, True, False, True], c)
+        gain = np.where(np.indices(self.f.shape[:2])[1] % 2, 1.03, .97)[..., None] * np.float32([1, 0, 0]) + np.float32([0, 1, 1])
+        flat = np.full_like(self.f, .05)                                    # so little drawing that a tint alone says another merge
+        self.assertEqual(self.said(flat * np.float32([1.02, 1, 1]), flat)[0], 'another colour')
+        self.assertNotEqual(self.said(flat * gain, flat)[0], 'another colour')      # red up here and down there, and right in the middle
+
+    def test_a_tint_with_something_else_too_faint_for_a_name(self):
+        noise = np.random.default_rng(1).standard_normal(self.f.shape).astype(np.float32) * .0006
+        self.assertEqual(self.said(self.f + noise)[0], 'not explained')
+        self.assertEqual(self.said(self.f * np.float32([1.008, 1, 1]) + noise)[0], 'another colour')
+        self.assertEqual(self.said((self.f * np.float32([1.02, 1, 1])) * 1.01)[0], 'another colour')
+
+    def test_light_is_asked_where_there_is_some_and_enough_of_it(self):
+        f = self.f * 0 + .03
+        for dark, reads in ((.019, 1), (.021, 1.1)):                        # green under .02 is not asked
+            g = f.copy()
+            g[:, :600] = dark
+            m = g.copy()
+            m[:, :600] *= 1.1
+            self.assertAlmostEqual(self.said(m, g)[1]['light'], reads, places=4)
+        for dark, reads in ((.0049, 1), (.0051, 1.1)):                      # and a colour under .005 neither
+            g = f.copy()
+            g[:, :600, 0] = dark
+            m = g.copy()
+            m[:, :600, 0] *= 1.1
+            self.assertAlmostEqual(self.said(m, g)[1]['red'], reads, places=4)
+        for n, reads in ((1000, 1), (1001, 1.1)):
+            g = f * .1
+            g.reshape(-1, 3)[:n] = .03
+            self.assertAlmostEqual(self.said(g * 1.1, g)[1]['light'], reads, places=4)
+            g = f.copy()
+            g[..., 2] = .001
+            g.reshape(-1, 3)[:n, 2] = .03
+            self.assertAlmostEqual(self.said(g * np.float32([1, 1, 1.1]), g)[1]['blue'], reads, places=4)
+
+    def test_a_faint_difference_is_the_same(self):
+        self.assertEqual(self.said(self.f + .000095)[0], 'the same')
+        self.assertNotEqual(self.said(self.f + .000105)[0], 'the same')
+        for share, same in ((.008, True), (.012, False)):                   # of the px
+            m = self.f.copy()
+            m.reshape(-1, 3)[np.random.default_rng(2).permutation(m.shape[0] * m.shape[1])[:int(share * m.shape[0] * m.shape[1])]] += .0004
+            self.assertEqual(self.said(m)[0] == 'the same', same, share)
+
+    def off(self, cells, by, share=1.):
+        """The fold with a share of the px of some cells off by so much of the drawing that the cell has."""
+        m, drawn = self.f.copy(), self.f - blur(self.f, 3)
+        for k in range(cells):
+            i, j = divmod(k + 25, 20)
+            at = np.s_[40 * i:40 * i + 40, 40 * j:40 * j + 40]
+            d = by * (np.sqrt((drawn[at] ** 2).mean()) + 3e-4)
+            q = m[at].reshape(-1, 3).copy()
+            q[:int(round(share * 1600))] += d
+            m[at] = q.reshape(40, 40, 3)
+        return m
+
+    def test_a_cell_parts_from_a_fifth_of_its_drawing_on(self):
+        part = [self.said(self.off(1, v)) for v in (.19, .21)]
+        self.assertEqual([n['cells'] > 0 for _, n in part], [False, True])
+        self.assertEqual((part[1][0], part[1][1]['worst']), ('another merge in a part', (60, 220)))
+        self.assertEqual([self.said(self.off(1, 5, v))[1]['cells'] > 0 for v in (.09, .11)], [False, True])      # a tenth of its px
+
+    def test_a_twentieth_of_the_cells_makes_it_another_merge(self):
+        self.assertEqual([self.said(self.off(n, .4))[0] for n in (19, 20)], ['another merge in a part', 'another merge'])
+
+    def test_the_share_that_a_filter_carries(self):
+        for share, says in ((.19, 'not explained'), (.21, 'restored another way')):
+            with mock.patch.object(L, '_filtered', lambda *a: share):
+                self.assertEqual(self.said(sharper(self.f))[0], says)
+
+    def test_how_far_on_the_way(self):
+        w = Place()
+        folds = {'with all': w.cut(GOOD), 'without x': w.cut(VEIL)}
+        for way, good in (((1.095, 1), True), ((1.105, 1), False), ((.905, 1), True), ((.895, 1), False), ((1, .51), True), ((1, .49), False)):
+            with mock.patch.object(L, 'cut', lambda f, w: w.cut(GOOD)), mock.patch.object(L, 'file_of', lambda m: m), mock.patch.object(L, 'way', lambda *a: way):
+                self.assertEqual(lies_on('m', w, folds=folds).holds, good, way)
+
+    def test_the_block_that_lies_least_far(self):
+        a = np.full((720, 720, 3), .1, np.float32)
+        b = a + .01
+        m = b.copy()
+        m[120:240, 240:360] = a[120:240, 240:360]                           # one block of 120 px, and nothing beside it
+        whole, least = L.way(m, a, b)
+        self.assertAlmostEqual(whole, 35 / 36, places=3)
+        self.assertAlmostEqual(least, 0, places=4)
+        b[120:240, 240:360] = a[120:240, 240:360] + .001                    # where the two hardly part it is not asked
+        self.assertAlmostEqual(L.way(m, a, b)[1], 1, places=3)
+
+    def test_two_folds_that_are_alike_have_no_way(self):
+        a = np.full((720, 720, 3), .1, np.float32)
+        self.assertIsNone(L.way(a, a, a + np.float32(.000095)))
+        self.assertIsNotNone(L.way(a, a, a + np.float32(.000105)))
+        self.assertIsNone(L.way(a, a + .9, a + .8))                         # all of it glints
+        for px, told in ((4200, False), (6200, True)):                      # .8 and 1.2 % of them part
+            b = a.copy()
+            b.reshape(-1, 3)[::720 * 720 // px] += .001
+            self.assertEqual(L.way(a, a, b) is not None, told)
+
+    def test_what_is_drawn_enough_to_tell_a_shift(self):
+        for much, told in ((980, True), (1020, False)):                     # how much steeper it is along x than along y
+            x, y = np.meshgrid(np.arange(200), np.arange(200))
+            p = np.where(x < 100, .3 + 1e-3 * (x - 100), .3 + 1e-3 / much * (y - 100))
+            v = np.repeat((p ** 2).astype(np.float32)[..., None], 3, 2)
+            if told:
+                self.assertTrue(np.isfinite(L.shift(v, v)).all())
+            else:
+                self.assertRaisesRegex(ValueError, 'nothing is drawn', L.shift, v, v)
+
+    def test_how_far_the_filter_reaches(self):
+        r = np.random.default_rng(5).standard_normal((400, 800, 3)).astype(np.float32) * .01 + .1
+        far = np.ones(r.shape[:2], bool)
+        pair = lambda n: (np.roll(r, n, 1) + np.roll(r, -n, 1)) / 2 - r
+        self.assertGreater(L._filtered(pair(5), r, far), .9)
+        self.assertLess(L._filtered(pair(6), r, far), .8)
+
+    def test_the_filter_is_asked_so_far_from_a_glint(self):
+        f = np.minimum(self.f, .5)
+        f[300, 300] = .7
+        got = []
+        with mock.patch.object(L, '_filtered', lambda d, f, far: got.append(far) or 1):
+            self.said(sharper(f), f)
+        self.assertEqual((int((~got[0][300]).sum()), int((~got[0][:, 300]).sum())), (25, 25))        # 8 px about it, and 4 more that the filter would touch
+
+    def test_how_much_a_filter_is_fitted_on(self):
+        d, f = (v[:400, :400] for v in (sharper(GOOD) - GOOD, GOOD))
+        i, j = np.indices(f.shape[:2]) // 40
+        for n in (3990, 4010):
+            far = np.zeros(f.shape[:2], bool)
+            for s in ((i + j) % 2 == 0, (i + j) % 2 == 1):
+                far.ravel()[np.flatnonzero(s.ravel())[:n]] = True
+            self.assertEqual(L._filtered(d, f, far) != 0, n > 4000)
+
+    def test_how_far_about_a_glint(self):
+        a = np.full((60, 60, 3), .1, np.float32)
+        a[30, 30, 2] = .59
+        self.assertFalse(L._glints(a).any())
+        a[30, 30, 2] = .61
+        on = L._glints(a, a * 0)
+        self.assertEqual((int(on[30].sum()), int(on[:, 30].sum())), (17, 17))
+        self.assertFalse(on[37, 37])
+
+    def test_how_much_of_a_place_must_be_left(self):
+        for side, good in ((240, True), (239, False)):
+            for rect in ([0, 60, 1000, side + 320], [0, 60, side + 320, 1000]):
+                w = Place(rect=rect, place=[0, 60, rect[2], rect[3]], turn=0)
+                w._size = (3000, 3000)
+                w._rect = [0, 0, rect[2], rect[3]]
+                w._place = [0, 0, rect[2], rect[3]]
+                w.shape = (rect[3], rect[2])
+                if good:
+                    self.assertEqual(sum(v.stop - v.start == side for v in L._inside(w)), 1)
+                else:
+                    self.assertRaisesRegex(ValueError, 'open it larger', L._inside, w)
 
 
 class Mixes(Case):
@@ -454,6 +727,10 @@ class Mixes(Case):
         self.assertEqual(note['held_by_hand'], ['230,240, 9 px, share 0.3: a red rim'])
         self.assertTrue({'MIXED', 'NOT CLEARED'} <= set(note['marks']))
         self.assertNotIn('TRIAL', note['marks'])
+        self.assertNotIn('trial', note)
+        self.assertEqual(note['mask'], {'px_touched': k.touched, 'px_covered': k.covered})
+        self.assertLess(k.covered, int((k.mask > 225).sum()))
+        self.assertGreater(k.covered, 0)
         self.assertEqual(note['owed'], [*b.owed, M.READER])
         self.assertTrue(b.owed)
         self.assertNotIn('unknown', note)
@@ -495,6 +772,8 @@ class Mixes(Case):
         self.refused('the light of the second is 1.039')
         self.over = self.master('over', GOOD, key={'stack': 'e' * 64})
         self.refused('they are of two stacks')
+        k = mix(self.under, self.over, self.glints, self.room / 'two', trial='to see')
+        self.assertNotIn('files = ', (k.folder / 'master.tiff.made.toml').read_text('utf-8'))
         self.over = self.master('over', GOOD, key={'map': 'e' * 64})
         self.refused('placed by two maps')
 
@@ -525,6 +804,8 @@ class Mixes(Case):
         m = np.zeros((HIGH, WIDE), np.float32)
         m[:40, :40] = 1
         self.refused('only 0 places', self.under, self.over, m)
+        P, Q = (ph.opened(f) for f in (self.under, self.over))
+        self.assertEqual(M._lie(P, Q, np.sqrt(flat[..., 1]), m > 0, 1), ({}, 1.))
 
     def test_a_place_whose_control_does_not_read_is_dropped(self):
         with mock.patch.object(M, 'moved', lambda v, by=0: v):
@@ -550,6 +831,11 @@ class Mixes(Case):
         self.refused('each px of the upright picture', self.under, self.over, np.zeros((WIDE, HIGH), np.float32))
         self.refused('no place held back', held=[(3, 4, 5)])
         self.refused('no place held back', held=[(3, 4, 5, 0, ' ')])
+        for share in (3, 30, -.1, 1.01, np.nan, 'half', None):
+            self.refused('the share that stays goes from 0 to 1', held=[(230, 240, 9, share, 'a rim')])
+        self.refused('x, y and the px about it are numbers', held=[(230, np.inf, 9, .3, 'a rim')])
+        self.refused('x, y and the px about it are numbers', held=[(230, 240, -9, .3, 'a rim')])
+        self.refused('1 of 255', self.under, self.over, np.ones((HIGH, WIDE), np.uint8))
         self.refused('a reason in words', trial=' ')
         self.refused('of another picture', back=np.zeros((3, 3), bool))
 
@@ -608,6 +894,76 @@ class Mixes(Case):
         self.assertIn('and 8 are asked', M._speaks(a, b, three, 1)[0])
 
 
+    def test_a_rule_sees_so_far_and_no_farther(self):
+        seen = []
+        with mock.patch.object(M, 'ROWS', 200):
+            mix(self.under, self.over, lambda o, u: (seen.append(o.shape[1]), self.glints(o, u))[1], self.out)
+        self.assertEqual(seen, [248, 296, 296, 296, 296, 148])              # the file lies on its side: 1100 rows, 48 px more to each side
+
+    def test_the_lines_that_two_masters_are_held_to(self):
+        a, b = first_look(self.under), first_look(self.over)
+        far = lambda v: {(k, 0): (v, .1) for k in range(12)}
+        self.assertEqual([len(M._speaks(a, b, far(v), 1)) for v in (.029, .031)], [0, 1])
+        self.assertEqual([len(M._speaks(a, b, far(0), v)) for v in (1.019, 1.021, .981, .979)], [0, 1, 0, 1])
+        few = lambda n: {(k, 0): (0, .1) for k in range(n)}
+        a.size = (2000, 1000)
+        self.assertEqual([len(M._speaks(a, b, few(n), 1)) for n in (7, 8)], [1, 0])
+        a.size = (1999, 1000)
+        self.assertEqual([len(M._speaks(a, b, few(n), 1)) for n in (2, 3)], [1, 0])
+
+    def test_what_the_control_must_read(self):
+        P, Q = (ph.opened(f) for f in (self.under, self.over))
+        root = np.sqrt(np.maximum(GOOD[..., 1], 0)).astype(np.float16)
+        for by, kept in ((.069, False), (.071, True), (.129, True), (.131, False)):
+            asked = iter([v for _ in range(99) for v in ((.01, 0), (.01 + by, 0))])
+            with mock.patch.object(M, 'shift', lambda a, b: np.array(next(asked))):
+                self.assertEqual(bool(M._lie(P, Q, root, np.zeros(root.shape, bool), 1)[0]), kept, by)
+
+    def test_where_places_are_drawn(self):
+        r = np.random.default_rng(4).standard_normal((1000, 2000)).astype(np.float32) * .02
+        off = np.zeros(r.shape, bool)
+        at = M._places(r + .3, off)
+        self.assertEqual(len(at), 12)
+        self.assertEqual(set(np.array([(x - 64) % 32 + y % 32 for x, y in at])), {0})
+        self.assertTrue(any(x % 128 != at[0][0] % 128 for x, _ in at))      # not on a grid of whole squares
+        self.assertEqual([bool(M._places(r[:h] + .3, off[:h])) for h in (127, 128)], [False, True])
+        self.assertEqual([bool(M._places(r[:128, :w] + .3, off[:128, :w])) for w in (255, 256)], [False, True])
+        for light, drawn in ((.0048, False), (.0052, True), (.59, True), (.61, False)):
+            self.assertEqual(bool(M._places(r * .01 + light ** .5, off)), drawn, light)
+        one = np.zeros((128, 256), bool)                                    # one square alone, from x = 64 to 191
+        for x, drawn in ((191 + 32, False), (191 + 33, True), (64 - 32, False), (64 - 33, True)):
+            near = one.copy()
+            near[60, x] = True
+            self.assertEqual(M._places(r[:128, :256] + .3, near) == [(64, 0)], drawn, x)
+
+    def test_a_place_held_back_has_a_soft_edge_of_four_px(self):
+        m = M._held(np.ones((1, 40), np.float32), 100, 50, [(100, 50, 10, .2, 'why')])
+        np.testing.assert_allclose(m[0, [0, 8, 9, 10, 11, 12, 20]], [.2, .2, .4, .6, .8, 1, 1], atol=1e-6)
+
+    def test_what_it_prints_word_for_word(self):
+        k = M.Mixed(sha='a' * 64, mask=np.zeros((10, 10), np.uint8), touched=5, covered=2, light=1.0001, shifts={(1, 2): (.004, .1), (3, 4): (.011, .1)}, trial=[])
+        head = f'A mix of two masters, {"a" * 12}: 5 px hold light of the second (5.00% of the picture), 2 are wholly it.'
+        said = "  At 2 places beside the mask the two lie 0.011 px apart at the most, and the light of the second is 1.0001 of the first's, px by px."
+        self.assertEqual(repr(k).splitlines(), [head, said])
+        k.shifts, k.trial = {}, ['one', 'two']
+        self.assertEqual(repr(k).splitlines(), [head, '  Nobody could measure whether the two lie on each other.', '  A TRIAL, and its record says so: one; two.'])
+
+    def test_a_mix_is_marked_whatever_its_masters_are(self):
+        import tomllib
+        self.over = self.master('over', GOOD, switches={})
+        k = mix(self.under, self.over, self.glints, self.out)
+        note = tomllib.loads((k.folder / 'master.tiff.made.toml').read_text('utf-8'))
+        self.assertEqual(note['marks'], ['MIXED', 'NOT CLEARED'])
+        self.assertFalse(first_look(self.under).marks or first_look(self.over).marks)
+
+    def test_what_goes_back_by_an_array_is_in_the_record(self):
+        gone = np.zeros((HIGH, WIDE), bool)
+        gone[:300] = True
+        k = mix(self.under, self.over, self.glints, self.out, back=gone)
+        self.assertFalse(k.mask[:300].any())
+        self.assertIn(f'given_back = ["{300 * WIDE} px, by an array: nobody said why"]', (k.folder / 'master.tiff.made.toml').read_text('utf-8'))
+
+
 class PiecesOf(Case):
     def setUp(self):
         super().setUp()
@@ -645,6 +1001,105 @@ class PiecesOf(Case):
         self.assertEqual([r['on edge'] for r in p.rows], [True, False, False])
         self.assertIn('ON THE EDGE', repr(p))
 
+    def test_what_it_prints_word_for_word(self):
+        a = np.zeros((600, 800), bool)
+        a[:, :300] = True
+        lines = repr(pieces(self.m, animal=a)).splitlines()
+        self.assertEqual(lines[0], f'3 pieces, 21301 px, {21301 / 480000:.3%} of the picture and {20000 / 180000:.2%} of the animal; 1 more parts lie under the line everywhere and are no pieces.')
+        self.assertEqual(lines[1], '  1: 20000 px at 199, 99, 200 x 100, ON THE EDGE OF THE ANIMAL')
+        self.assertEqual(len(lines), 4)
+        self.assertFalse('EDGE' in lines[2])
+        self.assertEqual(repr(pieces(self.m[:200])).splitlines()[0], f'1 pieces, 20000 px, {20000 / 160000:.3%} of the picture.')
+        dots = np.zeros((30, 300), np.uint8)
+        dots[5, 5:5 + 20 * 12:20] = 255
+        self.assertEqual(len(repr(pieces(dots)).splitlines()), 13)
+        dots[15, 5] = 255
+        self.assertEqual(repr(pieces(dots)).splitlines()[13:], ['  and 1 smaller ones: .rows has them.'])
+        p = pieces(self.m)
+        p.files, p.shown = [Path('x/pieces-01.png')], 2
+        self.assertEqual(repr(p).splitlines()[-1], '  1 sheets, 2 of 3 pieces: pieces-01.png and on.')
+
+    def test_the_animal_is_where_its_mask_is_over_half(self):
+        a = np.zeros((600, 800), np.uint8)
+        a[:200, :310] = 255
+        want = [r['on edge'] for r in pieces(self.m, animal=a).rows], pieces(self.m, animal=a).of_animal
+        self.assertEqual(want, ([False, False, False], 20000 / 62000))
+        dim = a.copy()
+        dim[:200, 310:500], dim[200:300, :310] = 127, 1             # as a drawn outline has it: soft, or not quite black
+        for same in (dim, a > 0, a // 255, a / 255):
+            p = pieces(self.m, animal=same)
+            self.assertEqual(([r['on edge'] for r in p.rows], p.of_animal), want, same.dtype)
+        a[:200, 310:320] = 128
+        self.assertEqual(pieces(self.m, animal=a).of_animal, 20000 / 64000)
+        for bad in (a * 1., a[..., None], np.full((60, 80), np.nan)):
+            with self.assertRaisesRegex(ValueError, 'animal='):
+                pieces(self.m, animal=bad)
+
+    def test_the_animal_s_share_is_of_the_px_that_count(self):
+        a = np.zeros((600, 800), bool)
+        a[250:, :600] = True                                                # the ring, its soft part and the soft one
+        self.assertEqual(pieces(self.m, animal=a).of_animal, 1200 / (350 * 600))
+
+    def test_four_px_beside_the_outline_are_on_it(self):
+        for gap, on in ((3, True), (4, False)):                             # px between the piece and the first that is no animal
+            a = np.zeros((600, 800), bool)
+            a[:, :300 + gap] = True
+            self.assertEqual(pieces(self.m, animal=a).rows[0]['on edge'], on, gap)
+
+    def test_the_line_is_taken_at_its_word(self):
+        m = np.array([[127, 0, 128, 0, 255]], np.uint8)
+        self.assertEqual([pieces(m, line=v).count for v in (127 / 255, .5, 1)], [3, 2, 1])
+        self.assertEqual(pieces(m).line, .5)
+
+    def test_two_places_by_lot_are_ninety_px_apart(self):
+        for gap, n in ((89, 1), (90, 2)):
+            m = np.zeros((20, 200), np.uint8)
+            m[5, 5], m[5, 5 + gap] = 255, 255
+            self.assertEqual(len(pieces(m).lot(2, seed=1)), n)
+        self.assertEqual(len(pieces(np.ones((900, 900))).lot(seed=1)), 12)
+
+    def test_a_soft_edge_goes_to_the_nearest_piece_as_the_crow_flies(self):
+        m = np.full((60, 60), 9, np.uint8)
+        m[30, 30], m[2, 58] = 255, 255
+        p = pieces(m)
+        one = next(r['n'] for r in p.rows if r['x'] == 30)
+        i, j = np.indices(m.shape)
+        a, b = np.hypot(i - 30, j - 30), np.hypot(i - 2, j - 58)
+        on = np.asarray(p.back({one: 'why'}))
+        sure = np.abs(a - b) > 1.5
+        np.testing.assert_array_equal(on[sure], (a < b)[sure])
+
+    def test_the_room_about_a_piece_and_how_small_it_is_shown(self):
+        p = pieces(self.m)
+        at = lambda wide, high, n=1: P._tiles({**p.rows[0], 'left': 100, 'top': 50, 'wide': wide, 'high': high}, self.m, p._labels, 128, [(np.rot90(GOOD[:600, :800], -1), 1)] * n)
+        self.assertEqual(at(100, 60)[0][0].shape, (108, 148, 3))            # 24 px to each side
+        self.assertEqual(at(20, 60)[0][0].shape, (108, 96, 3))
+        self.assertEqual(at(352, 60)[0][0].shape[1], 400)
+        self.assertIn('(1:2)', at(353, 60)[1])
+        self.assertNotIn('(1:2)', at(60, 352)[1])
+        self.assertIn('(1:2)', at(60, 353)[1])
+        self.assertEqual(at(255, 60, 3)[0][0].shape[1], 303)                # four beside each other: (1240 - 20) / 4 - 2 px
+        self.assertIn('(1:2)', at(256, 60, 3)[1])
+
+    def test_a_tile_says_what_lies_on_the_edge_and_draws_the_neighbours_dimmer(self):
+        m = np.zeros((600, 800), np.uint8)
+        m[300:320, 300:320], m[300:320, 330:340], m[280:290, 300:310] = 255, 255, 100
+        a = np.zeros(m.shape, bool)
+        a[:, 310:] = True
+        p = pieces(m, animal=a)
+        (_, edge), said = P._tiles(p.rows[0], m, p._labels, 128, [(np.rot90(GOOD[:600, :800], -1), 1)])
+        self.assertTrue(said.endswith(' EDGE'), said)
+        x, y = 310 - 48, 310 - 48
+        amber, dim = ((edge == c).all(2) for c in (P.AMBER, P.DIM))
+        self.assertTrue(amber[300 - y, 300 - x:320 - x].all() and not amber[:, 325 - x:].any())
+        self.assertTrue(dim[300 - y, 330 - x:340 - x].all() and not dim[:, :325 - x].any())          # and what lies under the line is no neighbour
+        self.assertFalse(P._tiles(p.rows[1], m, p._labels, 128, [(np.rot90(GOOD[:600, :800], -1), 1)])[1].endswith('EDGE'))
+
+    def test_black_ground_is_not_shown_as_if_it_were_lit(self):
+        p = pieces(self.m)
+        tile = P._tiles(p.rows[2], self.m, p._labels, 128, [(np.full((800, 600, 3), .002, np.float32), 1)])[0][0]
+        self.assertEqual(int(tile.max()), int(P._curve(np.float32(.1))))    # .02 is the least white
+
     def test_places_by_lot_lie_in_the_mask_and_apart(self):
         p = pieces(self.m)
         at = [q for _, q in p.lot(6, seed=3)]
@@ -662,6 +1117,8 @@ class PiecesOf(Case):
         self.assertTrue((on[290:350, 390:450] == (self.m[290:350, 390:450] > 0)).all())
         self.assertEqual(int(on.sum()), 3600)                       # the soft part elsewhere lies nearer to another
         self.assertEqual(len(b.words), 1)
+        self.assertEqual((on.dtype, b.__array__(np.float32).dtype), (np.dtype(bool), np.dtype(np.float32)))
+        self.assertEqual(repr(b), f'1 pieces go back, 3600 px:\n  {b.words[0]}')
         self.assertRegex(b.words[0], r'^\d+,\d+, 1200 px: wrong$')
         for bad in ({}, {4: 'x'}, {0: 'x'}, {1: ' '}):
             with self.assertRaises(ValueError):
@@ -703,6 +1160,18 @@ class PiecesOf(Case):
             wide = sum(t.shape[1] + 2 for t in P._tiles(big, self.m, p._labels, 128, opened[:1] * n)[0])
             self.assertLessEqual(wide, P.SHEET - 2 * P.GAP, n)
 
+    def test_small_pieces_stand_side_by_side_and_pictures_may_lie_on_any_side(self):
+        m = np.zeros((600, 800), np.uint8)
+        m[100, 100:500:200] = 255
+        for turn in range(4):
+            a = FirstLooks.stood(self, self.master(f't{turn}', GOOD[:600, :800], turn), turn)
+            with quiet() as said:
+                p = pieces(m, {'one': a}, self.room / f'side{turn}')
+            self.assertEqual((len(p.files), cv2.imread(str(p.files[0])).shape[0]), (1, 44 + 24 + 96))      # one row of them
+            self.assertEqual(said.getvalue(), '')
+        with quiet():
+            self.assertEqual(pieces(m, {'one': a}, self.room / 'none', most=0).files, [])
+
     def test_many_pieces_go_on_to_more_sheets_and_none_is_lost(self):
         m = np.zeros((600, 800), np.uint8)
         m[10:590:20, 10:790:20] = 255
@@ -731,6 +1200,27 @@ class PiecesOf(Case):
         with self.assertRaisesRegex(ValueError, 'stands 700 x 600'):
             pieces(self.m, {'one': a}, self.room / 'x')
         self.assertFalse((self.room / 'x').exists())
+
+
+class Told(unittest.TestCase):
+    def test_a_person_without_a_store_is_told_once_where_the_files_go(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as room:
+            env = {k: v for k, v in os.environ.items() if k != 'BENCH_STORE'} | {'TEMP': room, 'TMP': room, 'TMPDIR': room}
+            code = ("import sys; sys.path.insert(0, sys.argv[1]); import bench; from bench import photograph as ph, made; "
+                    "bench.help('mix'); print('--', file=sys.stderr, flush=True); print(ph.home()); made.home(); ph.home()")
+            run = lambda **more: subprocess.run([sys.executable, '-B', '-c', code, str(Path(__file__).resolve().parent)], capture_output=True, text=True, encoding='utf-8', env=env | more, check=True)
+            q = run()
+            read, wrote = q.stderr.split('--\n')
+            self.assertEqual(read, '')                              # who only reads a page is told nothing
+            self.assertEqual(q.stdout.splitlines()[-1], str(Path(room) / 'strehl-bench'))
+            self.assertEqual(wrote.count('BENCH_STORE is not set'), 1, wrote)
+            self.assertIn(str(Path(room) / 'strehl-bench'), wrote)
+            self.assertEqual(run(BENCH_STORE=str(Path(room) / 'mine')).stderr, '--\n')
+
+    def test_the_page_of_lies_on_says_what_it_cannot_see(self):
+        cannot = bench.help.__globals__['parts']('lies_on')['Cannot']
+        for words in ('sharpened', 'blurred', 'black ground', 'one animal', '1 %'):
+            self.assertIn(words, cannot)
 
 
 class Laid(Case):

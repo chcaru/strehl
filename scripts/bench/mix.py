@@ -3,6 +3,7 @@
 It is the mixer that one lane wrote for the green scarab's glints and that two readers looked at
 (`experiments/quality-fixes-2026-12-18/qf-scarabglints/mix-whole.py`, `gate.py`), for any two renders of one stack."""
 import json
+import numbers
 import pathlib
 import shutil
 
@@ -79,6 +80,8 @@ def _weights(mask, size):
     a = np.asarray(getattr(mask, 'mask', mask))
     if a.shape != tuple(size)[::-1]:
         raise Refused(f'the mask is {a.shape[1]} x {a.shape[0]} px, and the masters stand {size[0]} x {size[1]}: it must have each px of the upright picture')
+    if a is mask and a.dtype == np.uint8 and a.max() == 1:
+        raise Refused('the most in the mask is 1 of 255, and the mix would be almost the first master. One of yes and no is given as mask > 0')
     return lambda over, under, place: a[place[1]:place[1] + place[3], place[0]:place[0] + place[2]].astype(np.float32) / (255 if a.dtype == np.uint8 else 1)
 
 
@@ -144,7 +147,10 @@ def _speaks(a, b, shifts, light):
 
 
 def _words(held, back):
-    return ([f'{X},{Y}, {r} px, share {share}: {why}' for X, Y, r, share, why in held], list(getattr(back, 'words', [])))
+    given = getattr(back, 'words', None)
+    if back is not None and given is None:
+        given = [f'{int(np.count_nonzero(back))} px, by an array: nobody said why']
+    return ([f'{X},{Y}, {r} px, share {share}: {why}' for X, Y, r, share, why in held], list(given or []))
 
 
 def _mixed(P, Q, new, weights, held, gone, turn, size):
@@ -196,7 +202,8 @@ def mix(under, over, mask, out, *, held=(), back=None, trial=None):
         anything, and what is refused leaves no file. One that is ended by force leaves a folder .part- in it. Delete the folder, and the mix is gone. It never asks.
     Group: Beside the calls
     Asked as: mix two renders, blend two masters, combine two merges, by a mask, take the glints from one and the skin from the other, best of both,
-        lay one master over another, patch a master, composite of two merges, merge two masters
+        lay one master over another, patch a master, composite of two merges, merge two masters, put a part of one render onto another,
+        highlights of one render onto another
     Arguments:
         under (a photograph, a master's file or its folder): the master that stays where the mask is 0. Its depth map goes with the mix.
         over (the same): the master that is laid over it. Both must be of one stack and lie on each other.
@@ -205,8 +212,9 @@ def mix(under, over, mask, out, *, held=(), back=None, trial=None):
             the strip, so it may look that far about and no farther. A ramp over the light is steep beside a bright glint: for an edge that is soft over some px,
             soften the mask that you made. An array has each px of the upright picture: 0 to 1, or 0 to 255 in 8 bits.
         out (a new folder): where the mix is written.
-        held (a list): places held back by hand: (x, y, how many px about it, the share that stays, why). Each has a soft edge of 4 px.
-        back (what pieces(...).back gave): whole pieces of the mask that go back to the first master, with the reasons.
+        held (a list): places held back by hand: (x, y, how many px about it, the share that stays, 0 to 1, why). Each has a soft edge of 4 px.
+        back (what pieces(...).back gave): whole pieces of the mask that go back to the first master, with the reasons. An array of the picture, True where
+            nothing of the second stays, is taken too, and the record says then that nobody said why.
         trial (a reason): goes on though something speaks against it, and marks the mix TRIAL with what that was. Without it such a mix is refused.
     Example:
         import numpy, tempfile
@@ -224,7 +232,7 @@ def mix(under, over, mask, out, *, held=(), back=None, trial=None):
         Where the mask is 0 each px keeps the value of the first master, bit for bit.
     Costs: reads both files, in strips, and writes one as large.
     Cannot: say that the mix is better: pieces shows every part of the mask, and judge has it read blind beside the shots. Make the edge of the mask good: seam measures it.
-        Mix merges of two stacks, or of two lights.
+        Mix merges of two stacks, or of two lights, as if they were one: it refuses. With trial= it goes on, and what comes out is marked TRIAL.
     Near: pieces, first_look, lies_on, seam, judge
     """
     files = [file_of(v) for v in (under, over)]
@@ -244,6 +252,10 @@ def mix(under, over, mask, out, *, held=(), back=None, trial=None):
     for h in held:
         if len(h) != 5 or not str(h[4]).strip():
             raise Refused(f'{h} is no place held back: give x, y, px about it, the share that stays, and why')
+        if not all(isinstance(v, numbers.Real) for v in h[:4]) or not 0 <= h[3] <= 1:       # no number is not between them either
+            raise Refused(f'{h}: the share that stays goes from 0 to 1, as .3 for 30 %')
+        if not np.isfinite(h[:3]).all() or h[2] < 0:
+            raise Refused(f'{h}: x, y and the px about it are numbers, and no px about it is under 0')
     folder = closed.folder(pathlib.Path(out))
     if folder.exists() and any(folder.iterdir()):
         raise FileExistsError('that folder holds something already: take a new name')

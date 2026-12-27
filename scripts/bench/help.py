@@ -815,14 +815,14 @@ def run_example(name):
     return gave
 
 
-def _home():
-    from .made import home
-    return home()
+def _home(tell=True):
+    from .closed import home
+    return home(tell)
 
 
 def _runs():
     try:
-        return json.loads((_home() / 'help-runs.json').read_text(encoding='utf-8'))
+        return json.loads((_home(tell=False) / 'help-runs.json').read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return {}
 

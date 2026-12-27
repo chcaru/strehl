@@ -101,7 +101,11 @@ def _curve(v):
 
 def _outline(animal, shape):
     """Where the animal's outline runs, 4 px to each side."""
-    a = cv2.resize(np.asarray(animal, np.float32), shape[::-1], interpolation=cv2.INTER_LINEAR) > .5
+    a = np.asarray(animal)
+    if a.ndim != 2 or a.dtype != np.uint8 and not (np.isfinite(a).all() and a.min() >= 0 and a.max() <= 1):
+        raise ValueError('animal= is a mask of the picture, [y, x], from 0 to 1, or from 0 to 255 in 8 bits')
+    a = a.astype(np.float32) / (255 if a.dtype == np.uint8 and a.max() > 1 else 1)
+    a = cv2.resize(a, shape[::-1], interpolation=cv2.INTER_LINEAR) > .5
     d = np.ones((9, 9), np.uint8)
     return a, (cv2.dilate(a.astype(np.uint8), d) != cv2.erode(a.astype(np.uint8), d))
 
@@ -169,7 +173,8 @@ def pieces(mask, pictures=None, out=None, *, line=.5, animal=None, most=200):
     Changes: with pictures= writes sheets into a new folder, pieces-01.png and on. Delete it, and nothing is left. It never asks.
     Group: Beside the calls
     Asked as: pieces of a mask, look at every piece, connected parts of a mask, how much of the picture does the mask cover, largest pieces, mask on sheets, edge
-        of the mask drawn, count the pieces, places by lot inside a mask, give a piece back, take a piece out of the mask, where is my mask
+        of the mask drawn, count the pieces, places by lot inside a mask, give a piece back, take a piece out of the mask, where is my mask, which areas did my mask touch, places that
+        the mask touched, drop parts of a mask, parts that touch the outline
     Arguments:
         mask (what mix gave, an array or a .npy file): how much, for each px of the upright picture: 0 to 1, or 0 to 255 in 8 bits.
         pictures ({name: master}): what is shown of each piece, side by side, such as {'under': a, 'over': b, 'the mix': k.file}: photographs, files
@@ -177,7 +182,8 @@ def pieces(mask, pictures=None, out=None, *, line=.5, animal=None, most=200):
         out (a new folder): where the sheets go. pictures= needs it.
         line (0 to 1): from how much on a px belongs to a piece. px that touch, also by a corner, are one piece. A mix
             holds the fainter parts too: with line=1/255 every px that it touched is in a piece.
-        animal (a mask of the picture, at any scale): the animal. Then its share is told, and which pieces touch its outline.
+        animal (a mask of the picture, at any scale): the animal: it lies where the mask is over half, .5 or 127 of 255. One of 0 and 1 alone, or of True and
+            False, is read too. Then its share is told, and which pieces come within 4 px of its outline.
         most (a number): how many pieces the sheets show, from the largest on. .rows has them all.
     Example:
         import numpy, tempfile

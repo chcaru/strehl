@@ -126,8 +126,9 @@ class FirstLook:
             else:
                 self.unknown.append('how its run ended')
             return
-        if str(run.get('master_sha256') or run.get('master')).lower() != self.sha:
-            self.wrong.append('its run.json is of another file')
+        of = run.get('master_sha256') or run.get('master')
+        if str(of).lower() != self.sha:
+            self.wrong.append('its run.json is of another file' if of else 'its run.json does not say of which file it is')
             return
         if run.get('exit') is None:
             self.unknown.append('how its run ended')
@@ -149,8 +150,9 @@ class FirstLook:
             if note is None and run is not None and self.switches is not None:
                 self._owes()
             return
-        if str(note.get('picture_sha256', '')).lower() != self.sha:
-            self.wrong.append('the note beside it is of another file')
+        of = note.get('picture_sha256')
+        if str(of).lower() != self.sha:
+            self.wrong.append('the note beside it is of another file' if of else 'the note beside it does not say of which file it is')
             return
         self.of = {str(k): str(v) for k, v in (note.get('of') or {}).items()} if isinstance(note.get('of'), dict) else {}
         self.program, self.shots = self.program or note.get('program_sha256'), self.shots or note.get('files')
@@ -254,7 +256,7 @@ def first_look(master, against=None, *, asked=None):
     When: A render has just come out. Is it the one that I asked for, is it whole, and what is it made of, before I spend a day on it?
     Changes: nothing of the render. BENCH_STORE keeps the hash of its file, in the folder known, and for a path the folder of notes that stack makes. It never asks.
     Group: Beside the calls
-    Asked as: first look, check a render, check a master, is this render sound, did the render go well, new whole render, does the record belong
+    Asked as: first look, check a render, check a master, is this render sound, did the render go well, new whole render, a new render came back, can I trust a render, does the record belong
         to the file, which switches does this master have, are the switches as asked, px that are no number, nan in a master, which fold was it, what parts two
         renders, difference between two records, compare the switches of two masters
     Arguments:

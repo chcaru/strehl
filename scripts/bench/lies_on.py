@@ -15,7 +15,8 @@ from .first_look import FirstLook, beyond, file_of
 from .help import call
 
 SHIFT, BY = .03, .1                                 # px: how far a render may lie off, and how far the control is moved
-BRIGHT = .002                                       # how far the middle of its light may be off, as a share
+BRIGHT = .002                                       # how far the middle of its light may be off, as a share: green
+TINT = .006                                         # and how far red and blue may be off green: of sound renders restored otherwise, up to .0035
 SAME = 1e-4                                         # of white: 99 % of the px nearer than this, and no filter is asked for
 CELL, PART, MANY = 40, .2, .05                      # px; a cell parts where a tenth of its px are off by this share of its drawing; and how many cells make it all
 FILTER = .2                                         # the share of the difference that one small filter must carry
@@ -106,7 +107,11 @@ def kind(m, f):
     n = {'shift': float(np.hypot(*shift(f, m)))}
     d, near = m - f, _glints(m, f)
     lit = (f[..., 1] > .02) & ~near
-    n['light'] = float(np.median(m[lit][:, 1] / f[lit][:, 1])) if lit.sum() > 1000 else 1.
+    green = 1.
+    for c, name in ((1, 'light'), (0, 'red'), (2, 'blue')):
+        s = lit & (f[..., c] > .005)
+        n[name] = float(np.median(m[s][:, c] / f[s][:, c])) if s.sum() > 1000 else green
+        green = n['light']
     a = np.abs(d).max(2)
     n['away'], n['near'] = (float(np.quantile(a[s], .99)) if s.any() else 0. for s in (~near, near))
     drawn = f - blur(f, 3)
@@ -119,10 +124,15 @@ def kind(m, f):
         k, more = kind(m / np.float32(n['light']), f)           # as if its light were right
         if k in GOOD:
             return ('brighter' if n['light'] > 1 else 'darker'), n | {'filter': more.get('filter')}
+    tinted = max(abs(n[c] / n['light'] - 1) for c in ('red', 'blue')) > TINT
+    if tinted and kind(m / np.float32([n['red'], n['light'], n['blue']]), f)[0] in GOOD:
+        return 'another colour', n
     if over.mean() > MANY:
         return 'another merge', n
     if over.any():
         return 'another merge in a part', n
+    if tinted:                                      # and something else, too faint for a name
+        return 'another colour', n
     if n['away'] <= SAME:
         return 'the same', n
     far = cv2.erode((~near).astype(np.uint8), np.ones((2 * REACH - 1,) * 2, np.uint8)) > 0
@@ -133,6 +143,7 @@ def kind(m, f):
 SAYS = {'the same': 'IT IS THE MERGE THAT ITS RECORD NAMES, here, and the restoration is the same too',
         'restored another way': 'IT IS THE MERGE THAT ITS RECORD NAMES, here, restored a little another way: each whole render measures the lens itself',
         'moved': 'IT LIES ELSEWHERE than the fold', 'brighter': 'IT IS THE FOLD, BUT BRIGHTER', 'darker': 'IT IS THE FOLD, BUT DARKER',
+        'another colour': 'ITS COLOUR IS NOT THE FOLD\'S',
         'another merge': 'IT IS ANOTHER MERGE', 'another merge in a part': 'A PART OF IT IS ANOTHER MERGE',
         'a switch is not in it': 'A SWITCH THAT ITS RECORD NAMES IS NOT IN ITS LIGHT, or not all over this place',
         'not explained': 'IT PARTS FROM THE FOLD, and neither a shift, nor its brightness, nor another restoration explains it',
@@ -146,8 +157,8 @@ GIVEN = {'the same': 'IT IS THE FIRST FOLD, here, and the restoration is the sam
 
 class Lies:
     """Whether a render's light is the merge that its record names, at one place. `holds`: True, False, or None where the place cannot say.
-    `kind`: 'the same', 'restored another way', 'moved', 'brighter', 'darker', 'another merge', 'another merge in a part', 'a switch is not in it',
-    'not explained' or 'cannot say'. `figures`: {what was measured: its number}. `way`: {fold: (how far the render lies on the way from it to the
+    `kind`: 'the same', 'restored another way', 'moved', 'brighter', 'darker', 'another colour', 'another merge', 'another merge in a part',
+    'a switch is not in it', 'not explained' or 'cannot say'. `figures`: {what was measured: its number}. `way`: {fold: (how far the render lies on the way from it to the
     fold of all its switches, the same for the block of 120 px that lies least far)}, 1 for there and 0 for not begun, None where the two folds are alike here. `controls`: {what must not hold: the
     kind that it was given}. `blind_to`: the switches that do nothing at this place, so that nothing is said of them. `unseen`: those that no
     kept window can show. `instead`: the name of the fold that it is after all, or None. `at`: x, y of the cell that parts most. `folds`: what it was held against."""
@@ -161,7 +172,7 @@ class Lies:
         n = self.figures
         says = SAYS if self.record else SAYS | GIVEN        # with folds= nobody looked at the record
         out = [f'{says[self.kind]}.' + (f' IT IS THE FOLD {self.instead}.' if self.instead else ''),
-               f'  Off the fold by {n["shift"]:.4f} px; its light {n["light"]:.4f} of the fold\'s. 99 % of the px within {n["away"]:.6f} of white away from glints, '
+               f'  Off the fold by {n["shift"]:.4f} px; its light in green {n["light"]:.4f} of the fold\'s, red {n["red"]:.4f}, blue {n["blue"]:.4f}. 99 % of the px within {n["away"]:.6f} of white away from glints, '
                f'{n["near"]:.6f} beside them.',
                f'  {n["cells"]:.1%} of the cells of {CELL} px part by over {PART} of their drawing; the most at {self.at[0]}, {self.at[1]}.']
         if n.get('filter') is not None:
@@ -252,7 +263,7 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
             each; for a render without a switch, one with the haze switch.
         measured (a file): the whole picture's numbers for a window that has none of its own. See finish.
         camera (a name and an ISO): of a window that an older build filled, as in 'ILCE-7CR:100'. A window that tells its noise itself goes on without it.
-        filled_by (a build's name): for a window that another build filled, for a look only.
+        filled_by (a build's name): for a window that another build filled, for a look only: w.build. One that wants camera= wants this too.
     Example:
         from bench.small import laid
         m = made_stack()                                 # a small beetle that a program drew
@@ -263,7 +274,7 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
         q = lies_on(file, w, folds=a)
         print(q)
         q.kind
-    Gives: .holds, True, False, or None where the place cannot say, and .kind, in words. .way, .controls, .blind_to and .at say why: help of what it gave has them all.
+    Gives: .holds, True, False, or None where the place cannot say, and .kind, in words. .way, .controls, .blind_to and .at say why: print(q) shows their figures, and help(q) says what each means.
         'restored another way' is no fault: each whole render measures the lens on its own merge, and a window is finished with the numbers of the
         render that filled it. It is said only where each switch of the record that does something here is in the light, by its place on the way from the fold without it, and
         where one small filter carries a fifth or more of the difference. Where the render is one of the other folds, .instead names it.
@@ -272,8 +283,10 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
         would pass, a render that passes is given None and not True.
     Costs: with folds= seconds. Without, one finished place for all switches and one for each: each is kept. Where BENCH_LOCKS is set each takes a turn.
     Cannot: speak for the rest of the picture: it is one place, so ask at two or three. See each wrong part that is small: squares on the green
-        scarab that lacked one faint switch were seen in 12 of 12 at 300 px, in 8 at 120 and in 1 at 60. See a switch that acts before the merge, such as one of the placing: .unseen names it. Say which of
-        two is better: judge does.
+        scarab that lacked one faint switch were seen in 12 of 12 at 300 px, in 8 at 120 and in 1 at 60. See a switch that acts before the merge, such as one of the placing: .unseen names it.
+        Tell a restoration of Strehl's from what somebody did after it: a render that was sharpened by 10 % or blurred a little passed as restored another way at two
+        places of three. See a tint of under 1 %: sound renders part by up to a third of that. Speak for black ground: two merges hardly differ there, and
+        a square of another one passed. Promise its lines for your animal: they were set on one animal, the green scarab. Say which of two is better: judge does.
     Near: first_look, arms, finish
     """
     file, record = file_of(master), None
@@ -311,7 +324,7 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
     out.blind_to = [name.removeprefix('without ') for name, t in out.way.items() if t is None]
     told = [t for t in out.way.values() if t is not None]
     if (out.kind in (*GOOD, 'not explained') and any(abs(t - 1) > THERE or low < HALF for t, low in told)
-            or out.kind in ('another merge in a part', 'brighter', 'darker') and any(t < HALF for t, _ in told)):
+            or out.kind in ('another merge in a part', 'brighter', 'darker', 'another colour') and any(t < HALF for t, _ in told)):
         out.kind = 'a switch is not in it'
     out.controls = {f'moved by {BY} px': kind(moved(m), f)[0]} | {f'against the fold {name}': kind(m, v)[0] for name, v in others if out.way[name] is not None}
     passed = any(k in GOOD for k in out.controls.values())
