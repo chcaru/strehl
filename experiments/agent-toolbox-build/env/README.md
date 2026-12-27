@@ -13,11 +13,11 @@ first line typed gave an `ImportError` and no help.
 
 | Piece | What it does |
 | --- | --- |
-| `scripts/bench/requirements.txt` | The least Python, and 13 packages with version and import name |
+| `scripts/bench/requirements.txt` | The Pythons that fit, 13 packages, versions, import names |
 | `scripts/bench/pins.py` | Reads that file when the bench starts, and says in one sentence what lacks |
 | `python scripts/bench python` | The page: what to type, and what of the list is here |
-| `scripts/test-bench-env.py` | 14 tests; they hold the list to the imports |
-| `take-out.py`, beside this file | Takes 20 cures out, one at a time, and sees a test fail for each |
+| `scripts/test-bench-env.py` | 18 tests; they hold the list to the imports and to the packages |
+| `take-out.py`, beside this file | Takes 54 things out, one at a time, and sees a test fail for each |
 
 Where something lacks, the command line prints this and ends with 1. MEASURED, in a fresh environment
 out of which tifffile was taken again (path shortened here):
@@ -33,10 +33,28 @@ shown whole, with its traceback.
 - **Seven packages, not three.** The bench also imports psutil, Pillow, scipy and fontTools. Other
   programs and tests in `scripts/` import six more: imageio, rawpy, ExifRead, pypdfium2,
   websocket-client and playwright. MEASURED by a walk over 159 files.
-- **Python 3.12, not 3.11.** The tifffile that is installed here asks for 3.12 (VERIFIED in its own
-  data), and four files of the bench have f-strings that only 3.12 reads: `judge.py`, `photograph.py`,
-  `remake.py`, `renders.py` (MEASURED by a walk over their tokens). A test holds the least Python to
-  what each package asks.
+- **Python 3.12 to 3.14, not 3.11 and newer.** The tifffile of the list asks for 3.12, and four files of
+  the bench have f-strings that only 3.12 reads: `judge.py`, `photograph.py`, `remake.py`, `renders.py`
+  (MEASURED by a walk over their tokens). At the other end numpy, scipy, Pillow and rawpy have no built
+  wheel for 3.15.
+
+The first round said "3.12 or newer". The independent reader found that this is untrue on 3.15, and that
+the sentence for an old Python led nowhere. The span was then held against the pins twice:
+
+- **By the packages' own data**, in a test, without a network. The oldest Python is the newest that
+  any `Requires-Python` asks for: 3.12, by tifffile. The newest is what all those packages name whose
+  wheel is built for one Python alone: 3.14, by numpy, scipy, Pillow, fontTools and rawpy.
+- **By the package index.** MEASURED: `pip install --dry-run --only-binary=:all: --python-version V
+  --platform win_amd64` finds the whole list for 3.12, 3.13 and 3.14, and not for 3.11 (tifffile) or
+  3.15. For 3.15, asked one by one, numpy, Pillow, scipy and rawpy are not there.
+
+A Python outside the span, at either end, is now refused, and told how to go on:
+
+    The bench runs on Python 3.12 to 3.14, and this one is 3.15 (its path). Get Python 3.12.10 from
+    python.org and type once  py -3.12 -m pip install -r scripts/bench/requirements.txt  and then
+    always py -3.12 in place of python:  py -3.12 scripts/bench
+
+It names 3.12.10 because the sets ran on that one. That they pass on 3.13 and 3.14 is UNVERIFIED.
 
 PyMuPDF, whose licence is the AGPL, is installed on this PC. Nothing imports it, it is not in the
 list, and a test fails if either changes. The licences that the 13 name are BSD, MIT, Apache 2.0 and
@@ -46,14 +64,19 @@ them.
 
 ## Choices
 
-- **Only the seven stop the bench.** They are what `scripts/bench` itself imports, at once or later. A
-  missing one would otherwise show in the middle of somebody's work. The other six are told on the page.
-- **Another version is no refusal.** Nobody has tried other versions, so nobody knows that they fail. To
-  refuse would stop work that may be sound, and would push a person to change a Python that other
-  programs use. ARGUED. The page names each version that differs.
+- **A start asks for all seven, though it loads five.** Pillow and fontTools are loaded by some calls
+  only. One line to type, once, and no call that stops in the middle of somebody's work: that is worth
+  two small packages. ARGUED, and the reader holds the same. The page says so in plain words, and a test
+  measures which two they are. The other six packages are told on the page and stop nothing.
+- **Another version of a package is no refusal.** Nobody has tried other versions, so nobody knows that
+  they fail. To refuse would push a person to change a Python that other programs use. ARGUED. The page
+  names each version that differs. One test fails there: what the sets say on such a PC is not said of
+  the list.
+- **A Python outside the span is a refusal**, because the install from the list fails there.
 - **The sentence names only what lacks**, so that typing it leaves the rest alone. The page has the
   line for the whole list, and says how to keep your own Python as it is.
-- **The line starts the right Python.** Where `python` would start another one, its path is given.
+- **The line starts the right Python.** Where `python` would start another one, its path is given. A
+  path with a space stands as PowerShell wants it, with a word on cmd beside it.
 
 ## What the check costs
 
@@ -63,29 +86,35 @@ holds that. The page alone asks for versions, which takes 5 to 8 ms for the seve
 
 ## Each test, and what made it fail first
 
-`python experiments/agent-toolbox-build/env/take-out.py`: 20 of 20 failed without the cure and passed
-with it. MEASURED. I chose those 20 myself.
+`python experiments/agent-toolbox-build/env/take-out.py`: 54 of 54 failed without what was taken out,
+and passed with it. MEASURED. The first round had 20, chosen by me; the reader chose 8 others, and 4
+passed unseen. So this time the checks were counted first: `pins.py` has 16, `__init__.py` 1,
+`__main__.py` 2 and the page 11. **All 30 are now taken out, and a test fails for each.** The count is
+mine. The rest of the 54 are lines of the list and the walk of the test itself.
 
 | Test | Taken out or put in |
 | --- | --- |
 | the list holds what is imported, no more | a line gone; a line too many; `import zarr` in a script |
 | every line is read | a line without its import name |
-| a new import is seen anywhere | the walk looks at the top of a file only |
-| the least Python is enough | 3.11 in the file |
-| a missing package is named | the check |
-| an old Python is told so | the check |
-| an old Python can read that far | `match` in `pins.py`; `tomllib` before the check |
+| a new import is seen anywhere | the walk in functions, by `import_module`, near files, own files |
+| **the Pythons are those of the packages** | 3.11, 3.13 and 3.15 as an end; tests run on 3.11.9 |
+| **the sets run with the versions of the list** | numpy 2.3.0 in the list |
+| a missing package is named | the check; its place before numpy; name, version, `and`; the exit of 1 |
+| **a Python that does not fit is told so** | the check; each end; the last that fits; the `py` number |
+| **the line is for the Python that runs** | the path; no `python` at all; a space; the system |
+| an old Python can read that far | `match`; `tomllib` too early; **an f-string of 3.12** |
 | any other fault is shown whole | the command line takes every `ImportError` for its own |
-| a folder left behind is no package | the look at where a package lies |
+| a folder left behind is no package | the look at where it lies; no such name; no spec |
+| **what is here is told by its version** | the look; the word for another package |
 | the six, and other versions, stop nothing | all 13 asked for; versions compared |
 | the check loads nothing heavy | an import in place of the look |
-| plain words open the page | the words; the card of the search |
-| the page says what is here | the version of the list shown as the one here |
+| plain words open the page | the words; capitals; a question mark; package names; the card |
+| the page says what is here | each of its states; the span; how to start |
+| **the page says which a start loads** | five of seven |
 | the first screen is one screen | two lines more; the word `python` gone from it |
 
-Three of the 20 were wrong at first: one did not fail, because Python's own check of older grammar
-does not see a `with` in brackets, and two failed for a reason of their own. They were rewritten and
-run again.
+In bold is what came after the review. The reader's four that had passed unseen are the path, the `py`
+number, the f-string and the version of numpy.
 
 ## A fresh environment
 
@@ -122,21 +151,34 @@ MEASURED, without a program, on this PC's own Python, with main e5cbce773 merged
 | help, pages only | 27 | history | 64 (26) |
 | history-file | 8 (1) | | |
 
-All pass. The two sets of the history had the program `strehl-history` of main 6fb285dc6, for without one
-they cannot run. The shelf, the studies, the finishes and the design are sound by their own checks. After
-this run one row of the page and the measure in `test-bench-compose.py` changed; env, compose and help
-were run again and pass. In the first run the shelf's set had two errors. They came from my runner,
-which gave it a relative path; with a whole path it passes.
+All pass. The two sets of the history had the program `strehl-history` of main 6fb285dc6, for without
+one they cannot run. The shelf, the studies, the finishes and the design are sound by their own
+checks. After this run one row of the page and the measure in `test-bench-compose.py` changed; env,
+compose and help were run again and pass. In the first run the shelf's set had two errors. They came
+from my runner, which gave it a relative path; with a whole path it passes.
 
 ## What is not known
 
-- No older Python was at hand. The old one is made: the number is changed in a program of its own. The
-  test of the old grammar does not see everything, as said above. UNVERIFIED on a real 3.10 or 3.11.
-- Anything newer than 3.12.10, and any system but Windows, is UNVERIFIED.
+- No other Python was at hand. The old and the new ones are made: the number is changed in a program
+  of its own. The test of the old grammar does not see a `with` in brackets. UNVERIFIED on a real
+  3.10, 3.11 or 3.15.
+- That the sets pass on 3.13 and 3.14, or on any system but Windows, is UNVERIFIED. By the reader's
+  dry runs Windows on ARM and an older Intel Mac have no wheel of this OpenCV; the check does not say
+  so.
 - No set covers `hotpixels.py`, the only user of rawpy and ExifRead. `crops.py`, the only user of
-  imageio, is started by `test-history.py`, but only to refuse where no engine is named. The versions of
-  these three are those installed here, and no more is known.
+  imageio, is started by `test-history.py`, but only to refuse where no engine is named. The versions
+  of these three are those installed here, and no more is known.
 - The walk does not see an import inside a text that is handed to another Python.
+
+## For a recipe that travels with its stack
+
+This list is not enough for it; the reader's point 9 says why. Such a recipe needs, beside the
+versions: a hash for each file, also of the packages that these bring; the exact Python with its last
+number, its installer and the system; the wheels themselves, about 99 MB for the seven and 142 MB for
+all, if it is to outlive the package index, best kept once in a shared store by their hash; and a
+check of the output, a hash or a bound, for only that says that the picture came back. Another
+processor may give other last bits (ARGUED). Wheels that are handed on bring the duties of the LGPL
+with them, for FFmpeg and LibRaw.
 
 ## What I wrote by hand
 

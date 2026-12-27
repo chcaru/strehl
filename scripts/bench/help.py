@@ -171,13 +171,16 @@ PYTHON = (                                      # `python scripts/bench python`:
     'In the folder of the repository type the line below. It installs the versions of the list, and takes away other versions of the '
     'same packages. To leave your Python as it is, make one for the bench first, with python -m venv and the name of a new folder, and '
     'start both, this line and the bench, with the python that lies in it.',
-    ('Another version', 'the bench starts all the same. The list has the versions of one PC on which the tests pass, and nobody has tried others. '
+    ('Why a start asks for all seven', 'every start loads five of them. pillow and fonttools are loaded only by some calls, such as compose, develop and remake. The bench does not start without these two either: so you type one line, once, and no call stops for them in the middle of your work. They are small.'),
+    ('Why no other Python', 'an older one cannot read the code or this tifffile, and for a newer one there is no built numpy or scipy of the list. Where several are installed, {start} scripts/bench starts one that fits.'),
+    ('Another version of a package', 'the bench starts all the same. The list has the versions of one PC on which the tests pass, and nobody has tried others. '
      'If a call fails or a number differs, try the version of the list first.'),
     ('Another import', 'whoever imports one more package in scripts/, shelf/, studies/ or finishes/ gives it a line in the list. python scripts/test-bench-env.py fails until it has one.'),
-    ('A TIFF packed with LZW or JPEG', 'is read only where the package imagecodecs is here too. Nothing here imports it, so the list '
+    ('A TIFF packed with LZW or JPEG', 'it is read only where the package imagecodecs is here too. Nothing here imports it, so the list '
      'has it not. The refusal of tifffile names it.'),
     ('The rest', SETUP))
-PYTHON_ASKED = ('python', 'install', 'requirements', 'requirements.txt', 'pip', 'packages', 'what do i need', 'what does it need')
+PYTHON_ASKED = ('python', 'install', 'requirements', 'requirements.txt', 'pip', 'packages', 'what do i need', 'what does it need', 'setup', 'set up',
+                'which versions', 'imagecodecs')
 RENDERS = ('from bench import render, stack',
            "r = render.fold('beetle', switches={'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})",
            "S = stack(r['folder'] + '/master.tiff')")
@@ -327,15 +330,15 @@ def _of_python(words):
 def python():
     """What the bench needs of Python, and what of it is here."""
     from . import pins
-    least, *lists = pins.listed()
-    out = ['WHAT TO INSTALL FOR THE BENCH, AND WHAT IS HERE.', '', *_wrap(PYTHON[0], 98), '', f'      {pins.python()} -m pip install -r {pins.TYPED}', '',
-           f'  Python {least[0]}.{least[1]} or newer. Here: {sys.version.split()[0]}, {sys.executable}']
+    (oldest, newest, tried), *lists = pins.listed()
+    out = ['WHAT TO INSTALL FOR THE BENCH, AND WHAT IS HERE.', '', *_wrap(PYTHON[0], 98), '', f'      {pins.pip("-r " + pins.TYPED)}', '',
+           f'  Python {oldest[0]}.{oldest[1]} to {newest[0]}.{newest[1]}; the tests ran on {tried}. Here: {sys.version.split()[0]}, {sys.executable}']
     for head, part in zip(('The bench does not start without:', 'Only some other programs and tests want:'), lists):
         out.append(f'  {head}')
         for name, (package, version) in part.items():
             has = pins.here(name, package)
             out.append(f'    {package:<17} {version:<12} ' + ('not here' if has is None else 'here' if has == version else f'here: {has}'))
-    return '\n'.join([*out, '', *(line for name, body in PYTHON[1:] for line in _wrap(f'{name}: {body}', 98, '  - ', '    '))])
+    return '\n'.join([*out, '', *(line for name, body in PYTHON[1:] for line in _wrap(f'{name}: {body.replace("{start}", pins.start(tried))}', 98, '  - ', '    '))])
 
 
 # Two switches that refuse each other, as the program says when it is asked: neither one's own line in the register has it.
@@ -682,7 +685,7 @@ def _cards():
            ' '.join([SWITCHES[0], *(' '.join(r) for r in SWITCHES[1:])]))
     yield ('a page', 'python', 'What to install for the bench: Python and its packages, and which of them are here.',
            'python version, version of python, which python, install packages, install the requirements, pip install, what do I need, missing package, no module named, '
-           'ModuleNotFoundError, ImportError, import fails, dependencies, virtual environment, venv, numpy, opencv, cv2, tifffile, pillow, scipy', '')
+           'ModuleNotFoundError, ImportError, import fails, set up the bench, setup, dependencies, virtual environment, venv, numpy, opencv, cv2, tifffile, pillow, scipy', '')
     for p in _planned().values():
         if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
             continue

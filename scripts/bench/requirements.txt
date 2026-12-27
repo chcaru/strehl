@@ -1,5 +1,6 @@
 # What the toolbox in scripts/, shelf/, studies/ and finishes/ takes from outside Python itself.
-# Python 3.12 or newer. The sets of tests ran on 3.12.10 with these versions, on Windows.
+# Python 3.12 to 3.14. The sets of tests ran on 3.12.10 with these versions, on Windows.
+# The lower end is what tifffile asks for; above the upper end numpy, scipy and others have no wheel.
 #
 #   python -m pip install -r scripts/bench/requirements.txt
 #
