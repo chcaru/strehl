@@ -442,8 +442,8 @@ before any of them was measured. An independent reader has yet to judge that cha
 - **A.** 97 squares qualified, 48 of them had enough drawing, and only 11 of those lie 512 px apart.
   So it is 11 places and not 12.
 - **B**, 99.9 % and the most: scarab-1 0.0018 and 0.0153, scarab-2 0.0027 and 0.0198, scarab-3
-  0.0019 and 0.0191. The rest is there away from the mask too. Unsmeared glints and lit skin carry
-  the other restoration as well.
+  0.0019 and 0.0191. The rest is there away from the mask too. That the other
+  restoration is the cause there is ARGUED.
 - **C.** A whole master keeps no merge, only the finished light. On the merges the count tells the
   two folds apart (724 squares against 129, nearly all on scarab-3). On finished light it does not:
   152 against 150 on scarab-3, 116 against 129 on scarab-2, 16 against 25 on scarab-1. This was seen
@@ -466,8 +466,8 @@ show it:
   be fixed first.
 
 **A finding for the toolbox.** A change of merge switches alone moved the designed rise by about 2 %
-and the blend transfer by 0.01 to 0.02 a colour. So two whole renders of one stack differ on all lit
-skin, not only where the merges differ, and a kept window carries the restoration of the render that
+and the blend transfer by 0.01 to 0.02 a colour. So two whole renders
+of one stack may differ on lit skin where their merges do not (ARGUED), and a kept window carries the restoration of the render that
 filled it. No call gives a whole render the restoration of another.
 
 ## Not shown
