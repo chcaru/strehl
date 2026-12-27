@@ -163,7 +163,7 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
     from .field import Field
     code = Code(S, f, after='curve' if after else None, inside=None if full is None else Field.of(full, S, 1), margin=margin,
                 handles=handles)
-    before = len(ph._open)
+    opened = []
     x, y, w, h = box
     if after:
         beneath = Picture(S, settings, full=True)
@@ -172,6 +172,7 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
         code._source = _Under(beneath)
     else:
         code.beneath = Beneath(S, settings)
+    ph._heard.append(opened)
     try:
         for r in looked_at(mask, box):
             if code.reaches_further(r):
@@ -183,6 +184,8 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
     except Exception as error:
         error.add_note(f'Nothing was laid: {code.name} did not end, and the photograph is as it was.')
         raise
+    finally:
+        ph._heard[:] = [o for o in ph._heard if o is not opened]
     mask = mask[y:y + h, x:x + w]
     kept = 0
     if not after:
@@ -197,7 +200,7 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
         what['made_by'] = f.made_by
     if kept:
         print(f'  a heal stays as it is: {kept} pixels under it are left out, for this light is of before the heals')
-    own, passes, owes = read_by(S, f, code.handles, ph._open[before:])       # and what it opened itself
+    own, passes, owes = read_by(S, f, code.handles, opened)       # and what it opened itself
     return light, mask, (x, y), what, (own, passes), list(dict.fromkeys(_owing(code.marks) + owes))
 
 

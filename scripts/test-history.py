@@ -1174,7 +1174,6 @@ class Reckoned(unittest.TestCase):
             @staticmethod
             def of(p):
                 return take(other, p)
-        stack = self.bench.stack
         slots, module = Slots(), types.ModuleType('somebodys_own')
         slots.o = module.o = other
         module.unused = 3
@@ -1185,8 +1184,11 @@ class Reckoned(unittest.TestCase):
                 top = Space(o=top)
             return top
 
-        def inside(p):
-            return take(stack('made crossed'), p)
+        def inside(p):                              # two of them, by a name that only the function has
+            from bench import stack as opens
+            light = take(opens('made crossed'), p)
+            opens('made with settings')
+            return light
         within = lambda box: lambda p: p.light * (1 if box else 0)
         for name, f, found in (
                 ('slots', lambda p: take(slots.o, p), True), ('the class', lambda p: take(OnTheClass.o, p), True),

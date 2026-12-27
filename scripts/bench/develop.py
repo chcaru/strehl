@@ -159,7 +159,7 @@ def named(S, name):
             p = Kept(whole, S, name=name, whole=True)
             p.said, p.folder, p.turned = note['said'], whole.parent, note.get('turn', S.turn)
             p.settings = note['settings']           # those that its light went through; they are in its pixels already
-            p.master = pathlib.Path(note['master'])
+            p.master = pathlib.Path(note['master']) if note.get('master') else None
             text = whole.with_name(note.get('text') or 'none')
             p.text = text.read_text('utf-8') if text.is_file() else None
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
@@ -384,7 +384,7 @@ def _say_marks(picture, of):
         said = _said_beside(of)
     else:
         from .renders import Row
-        owed, master = _owed(of.settings), of.master if isinstance(of, Kept) else of.S.master
+        owed, master = _owed(of.settings), getattr(of, 'master', None) or of.S.master
         render = Row(master, of.S) if master.is_file() else types.SimpleNamespace(marks=[], owed=[])
         marks = [*(run_marks(owed) if owed else []), *render.marks]
         said = {'layers': [m for m in _marks(of.settings) if m not in RUN_MARKS]}
@@ -954,6 +954,7 @@ class Kept(Finished):
     these pixels by Strehl itself, as for code that acts after the curve."""
 
     settings = {}                                   # those that its light went through; their layers say its marks
+    master = None                                   # the one that it was made on, where its note says so
 
     def write(self, out, *, hdr=False, **more):
         if hdr:
