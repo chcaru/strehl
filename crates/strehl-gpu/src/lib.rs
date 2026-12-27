@@ -32,7 +32,7 @@ use strehl_core::portable_math::{
 };
 use strehl_core::pyramid::{
     BandMerge, BaseBand, Combine, FinishPlan, FoldCombine, GREEN_PAIR_PLANES, GREEN_PAIR_SLOTS,
-    LevelScalars, LevelSize, SITE_LIFT_SLOTS,
+    LevelScalars, LevelSize, SITE_LIFT_SLOTS, is_site_detail,
 };
 use wgpu::util::DeviceExt;
 
@@ -730,6 +730,8 @@ pub struct GpuFold {
     hull: bool,
     /// The merge folds its site planes lifted ([`BandMerge::site_lift`]).
     site_lift: bool,
+    /// Its differences are not split into sizes ([`BandMerge::site_detail_whole`]).
+    detail_whole: bool,
     /// [`strehl_core::pyramid::MergeConfig::one_exposure`].
     one_exposure: Option<strehl_core::pyramid::OneExposure>,
     frame: usize,
@@ -1947,6 +1949,7 @@ impl GpuFold {
             ensemble,
             hull,
             site_lift: merge.site_lift(),
+            detail_whole: merge.site_detail_whole(),
             one_exposure: merge.config().one_exposure,
             frame: 0,
             folded_frames: 0,
@@ -2456,6 +2459,11 @@ impl GpuFold {
             self.site_lift,
             "the merge's site lift changed"
         );
+        assert_eq!(
+            merge.site_detail_whole(),
+            self.detail_whole,
+            "how the merge folds its site differences changed"
+        );
         let scalars: Vec<LevelScalars> = merge.level_scalars(frame_beta);
         for (c, plane) in planes.iter().enumerate() {
             self.upload(l.plane_lv[c][0], plane);
@@ -2682,8 +2690,15 @@ impl GpuFold {
             rec.gaussian(l.scratch, sizes, &l.more_lv);
         }
         rec.gaussian(l.scratch, sizes, &l.var_lv);
-        for c in 0..l.planes {
-            rec.laplacian(l.scratch, sizes, &l.plane_lv[c]);
+        for (c, lv) in l.plane_lv.iter().enumerate() {
+            if self.detail_whole && is_site_detail(c) {
+                // `Pyramid::keep_whole`: all of it stays at level 0.
+                for (&at, size) in lv.iter().zip(sizes).skip(1) {
+                    rec.fill(at, size.pixels(), 0.0, false);
+                }
+            } else {
+                rec.laplacian(l.scratch, sizes, lv);
+            }
         }
         for k in 0..nb {
             let s = sizes[k];
@@ -4231,6 +4246,11 @@ impl GpuFold {
             self.site_lift,
             "the merge's site lift changed"
         );
+        assert_eq!(
+            merge.site_detail_whole(),
+            self.detail_whole,
+            "how the merge folds its site differences changed"
+        );
         if self.pits.is_none() {
             merge.note_external_frame();
         }
@@ -5003,6 +5023,11 @@ impl GpuFold {
             merge.site_lift(),
             self.site_lift,
             "reading a chunk into a merge with another site lift"
+        );
+        assert_eq!(
+            merge.site_detail_whole(),
+            self.detail_whole,
+            "reading a chunk into a merge that folds its site differences otherwise"
         );
         let l = &self.layout;
         // (bank, offset within the bank, destination, combination)

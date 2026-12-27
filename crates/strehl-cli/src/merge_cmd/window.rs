@@ -79,7 +79,7 @@ pub(crate) const QUIET: [&str; 9] = [
 
 /// The switches a kept window can be folded under: all that act between the
 /// placed planes and the merged ones.
-pub(crate) const FOLDABLE: [&str; 18] = [
+pub(crate) const FOLDABLE: [&str; 19] = [
     "STREHL_BAND_NOISE_SCALE",
     "STREHL_ENERGY_LOO",
     "STREHL_ENSEMBLE_N_REF",
@@ -98,6 +98,7 @@ pub(crate) const FOLDABLE: [&str; 18] = [
     strehl_core::pyramid::POOLED_EVIDENCE_RATIO_ENV,
     strehl_core::pyramid::SIGNIFICANCE_ENV,
     strehl_core::pyramid::SITE_LIFT_ENV,
+    strehl_core::pyramid::SITE_DETAIL_ENV,
 ];
 
 // ---- keeping ---------------------------------------------------------------
@@ -1544,7 +1545,12 @@ fn pits_preflight(args: &WindowArgs, cfg: MergeConfig, planes: usize) -> Result<
     } else if args.winner {
         Some("--winner tells of the first read, and the picture would be the second's")
     } else {
-        PitRead::refusal(cfg, planes, strehl_core::pyramid::site_lift_default())
+        use strehl_core::pyramid::{site_detail_whole_default, site_lift_default};
+        PitRead::refusal(
+            cfg,
+            planes,
+            site_lift_default() && !site_detail_whole_default(),
+        )
     };
     match why {
         Some(why) => bail!("{PITS_ENV}=two-reads is not possible here: {why}"),

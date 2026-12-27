@@ -17,6 +17,29 @@ impl Rng {
     }
 }
 
+/// How a merge lifts its site planes, for a test's arms.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Lift {
+    Off,
+    On,
+    /// The differences not split into sizes (`STREHL_SITE_LIFT_DETAIL=whole`).
+    Whole,
+}
+
+trait Lifted {
+    fn lifted(self, lift: Lift) -> Self;
+}
+
+impl Lifted for BandMerge {
+    fn lifted(self, lift: Lift) -> Self {
+        match lift {
+            Lift::Off => self.with_site_lift(false),
+            Lift::On => self.with_site_lift(true),
+            Lift::Whole => self.with_site_lift(true).with_site_detail_whole(true),
+        }
+    }
+}
+
 /// `planes` integer-valued planes, as `(u16 - black).max(0)` gives: a scene
 /// whose sharp region moves with `f`, plus noise, clipped at zero like real data.
 fn frame_of(planes: usize, w: usize, h: usize, f: usize, rng: &mut Rng) -> Vec<Vec<f32>> {
@@ -239,7 +262,12 @@ fn assert_same(a: &mut BandMerge, b: &mut BandMerge, what: &str) {
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn twelve_planes_fold_bit_identically() {
-    for (planes, lift) in [(12, false), (12, true), (4, true)] {
+    for (planes, lift) in [
+        (12, Lift::Off),
+        (12, Lift::On),
+        (12, Lift::Whole),
+        (4, Lift::On),
+    ] {
         twelve_planes(planes, None, lift);
         // About half the totals per bank: both of `fold.wgsl`'s accumulator
         // bindings in use, as at 61 MP (four planes' totals, 1.74 M values
@@ -249,7 +277,7 @@ fn twelve_planes_fold_bit_identically() {
     }
 }
 
-fn twelve_planes(planes: usize, bank_limit: Option<u64>, lift: bool) {
+fn twelve_planes(planes: usize, bank_limit: Option<u64>, lift: Lift) {
     let (w, h, frames) = (321usize, 214usize, 5usize);
     let cfg = MergeConfig {
         bands: 6,
@@ -258,8 +286,8 @@ fn twelve_planes(planes: usize, bank_limit: Option<u64>, lift: bool) {
     let sizes = level_sizes(w, h, cfg.bands);
     let mut rng = Rng(0x5EED_0012_F00D_CAFE);
     let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
-    let mut cpu = BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
-    let mut gpu_merge = BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let mut cpu = BandMerge::new(w, h, planes, cfg).lifted(lift);
+    let mut gpu_merge = BandMerge::new(w, h, planes, cfg).lifted(lift);
     let mut gpu = match bank_limit {
         None => GpuFold::new(&gpu_merge),
         Some(n) => GpuFold::with_bank_limit(&gpu_merge, n),
@@ -288,13 +316,13 @@ fn twelve_planes(planes: usize, bank_limit: Option<u64>, lift: bool) {
     assert_same(
         &mut cpu,
         &mut gpu_merge,
-        &format!("{planes} planes, lift {lift}"),
+        &format!("{planes} planes, lift {lift:?}"),
     );
     let mut ws = Workspace::new(&sizes);
     assert_eq!(
         bits(&cpu.finish(&mut ws)),
         bits(&gpu_merge.finish(&mut ws)),
-        "{planes} planes, lift {lift}: collapsed output differs"
+        "{planes} planes, lift {lift:?}: collapsed output differs"
     );
 }
 
@@ -386,12 +414,17 @@ fn one_exposure(planes: usize, lift: bool, form: Option<OneExposureForm>) -> Vec
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn two_accumulators_fold_two_half_stacks() {
-    for (planes, lift) in [(12, false), (12, true), (4, true)] {
+    for (planes, lift) in [
+        (12, Lift::Off),
+        (12, Lift::On),
+        (12, Lift::Whole),
+        (4, Lift::On),
+    ] {
         two_half_stacks(planes, lift);
     }
 }
 
-fn two_half_stacks(planes: usize, lift: bool) {
+fn two_half_stacks(planes: usize, lift: Lift) {
     let (w, h, frames) = (257usize, 190usize, 7usize);
     let cfg = MergeConfig {
         bands: 6,
@@ -400,7 +433,7 @@ fn two_half_stacks(planes: usize, lift: bool) {
     let sizes = level_sizes(w, h, cfg.bands);
     let mut rng = Rng(0x0BAD_C0DE_1234_5678);
     let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
-    let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let new = || BandMerge::new(w, h, planes, cfg).lifted(lift);
     let mut cpu = [new(), new()];
     let mut counter = [new(), new()];
     let limit = 2_000_000 * planes as u64 / 12;
@@ -441,13 +474,13 @@ fn two_half_stacks(planes: usize, lift: bool) {
             assert_same(
                 &mut cpu[half],
                 &mut total,
-                &format!("{planes} planes, lift {lift}, chunk {chunk} half {half}"),
+                &format!("{planes} planes, lift {lift:?}, chunk {chunk} half {half}"),
             );
             let mut ws = Workspace::new(&sizes);
             assert_eq!(
                 bits(&cpu[half].clone().finish(&mut ws)),
                 bits(&total.finish(&mut ws)),
-                "{planes} planes, lift {lift}, chunk {chunk} half {half}: collapsed output differs"
+                "{planes} planes, lift {lift:?}, chunk {chunk} half {half}: collapsed output differs"
             );
         }
     }
@@ -465,14 +498,19 @@ fn two_half_stacks(planes: usize, lift: bool) {
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn the_device_finish_is_finish_with_report() {
-    for (planes, lift) in [(12, false), (12, true), (4, true)] {
+    for (planes, lift) in [
+        (12, Lift::Off),
+        (12, Lift::On),
+        (12, Lift::Whole),
+        (4, Lift::On),
+    ] {
         for hull in [true, false] {
             device_finish(planes, lift, hull);
         }
     }
 }
 
-fn device_finish(planes: usize, lift: bool, hull: bool) {
+fn device_finish(planes: usize, lift: Lift, hull: bool) {
     let (w, h, frames) = (257usize, 190usize, 7usize);
     let defaults = MergeConfig::default();
     let cfg = MergeConfig {
@@ -484,11 +522,11 @@ fn device_finish(planes: usize, lift: bool, hull: bool) {
         },
         ..defaults
     };
-    let what = format!("{planes} planes, lift {lift}, hull {hull}");
+    let what = format!("{planes} planes, lift {lift:?}, hull {hull}");
     let sizes = level_sizes(w, h, cfg.bands);
     let mut rng = Rng(0x5EED_F1A1_2026_1119);
     let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
-    let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let new = || BandMerge::new(w, h, planes, cfg).lifted(lift);
     let mut cpu = [new(), new()];
     let mut counter = [new(), new()];
     let mut gpu = GpuFold::with_bank_limit(&counter[0], 2_000_000).expect("GPU fold");
@@ -515,7 +553,7 @@ fn device_finish(planes: usize, lift: bool, hull: bool) {
     let mut partial: Vec<BandMerge> = Vec::new();
     let mut ws = Workspace::new(&sizes);
     for half in 0..2 {
-        let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true).with_site_lift(lift);
+        let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true).lifted(lift);
         gpu.select_accumulator(half);
         gpu.finish_chunk_partial(&mut m)
             .expect("read the chunk back");
@@ -523,8 +561,8 @@ fn device_finish(planes: usize, lift: bool, hull: bool) {
         // The green view's totals read back are the CPU merge's.
         let view = m.green_view_planes();
         let want = match (planes, lift) {
-            (_, false) => 1..3,
-            (4, true) => 1..2,
+            (_, Lift::Off) => 1..3,
+            (4, _) => 1..2,
             _ => 4..5,
         };
         assert_eq!(view, want);
@@ -631,7 +669,12 @@ fn kept_bits(m: &BandMerge) -> Vec<Vec<Vec<u32>>> {
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn relative_evidence_folds_and_finishes_bit_identically() {
-    for (planes, lift) in [(12, true), (12, false), (4, true)] {
+    for (planes, lift) in [
+        (12, Lift::On),
+        (12, Lift::Off),
+        (12, Lift::Whole),
+        (4, Lift::On),
+    ] {
         for coarsest in [6, 2, 3] {
             relative_evidence(planes, lift, 2..=coarsest, true, None);
         }
@@ -639,8 +682,8 @@ fn relative_evidence_folds_and_finishes_bit_identically() {
     }
     // Joined without the halves' own finishes, so not shared before: only then
     // does the join have to move the second half's nodes into its tail.
-    relative_evidence(12, true, 2..=6, false, None);
-    relative_evidence(12, true, 1..=6, false, None);
+    relative_evidence(12, Lift::On, 2..=6, false, None);
+    relative_evidence(12, Lift::On, 1..=6, false, None);
 }
 
 /// The same with a contrast floor. The growing frames are faint, up to about a
@@ -651,30 +694,31 @@ fn relative_evidence_folds_and_finishes_bit_identically() {
 fn relative_evidence_with_a_contrast_floor_is_bit_identical() {
     let floor = Some(ContrastFloor::new(0.002, 0.006));
     for (planes, lift, levels) in [
-        (12, true, 2..=6),
-        (12, false, 2..=3),
-        (4, true, 2..=2),
-        (12, true, 1..=6),
-        (12, false, 1..=1),
-        (4, true, 1..=6),
+        (12, Lift::On, 2..=6),
+        (12, Lift::Off, 2..=3),
+        (4, Lift::On, 2..=2),
+        (12, Lift::On, 1..=6),
+        (12, Lift::Whole, 2..=6),
+        (12, Lift::Off, 1..=1),
+        (4, Lift::On, 1..=6),
     ] {
         relative_evidence(planes, lift, levels, true, floor);
     }
     let floor = Some(ContrastFloor::new(0.001, 0.02));
-    relative_evidence(12, true, 2..=6, false, floor);
-    relative_evidence(12, true, 1..=6, false, floor);
+    relative_evidence(12, Lift::On, 2..=6, false, floor);
+    relative_evidence(12, Lift::On, 1..=6, false, floor);
 }
 
 fn relative_evidence(
     planes: usize,
-    lift: bool,
+    lift: Lift,
     levels: std::ops::RangeInclusive<usize>,
     share: bool,
     contrast: Option<ContrastFloor>,
 ) {
     let (w, h, frames) = (321usize, 214usize, 18usize);
     let what =
-        format!("{planes} planes, lift {lift}, levels {levels:?}, share {share}, {contrast:?}");
+        format!("{planes} planes, lift {lift:?}, levels {levels:?}, share {share}, {contrast:?}");
     let cfg = MergeConfig {
         bands: 6,
         relative_evidence: Some(RelativeEvidence {
@@ -689,7 +733,7 @@ fn relative_evidence(
     let sizes = level_sizes(w, h, cfg.bands);
     let mut rng = Rng(0x5EED_2026_1222_0C0A);
     let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
-    let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let new = || BandMerge::new(w, h, planes, cfg).lifted(lift);
     let mut cpu = [new(), new()];
     let mut counter = [new(), new()];
     let mut gpu = GpuFold::new(&counter[0]).expect("GPU fold");
@@ -814,7 +858,7 @@ fn relative_evidence(
     let mut cpu = chunk_cpu;
     let mut partial: Vec<BandMerge> = Vec::new();
     for (half, counter) in counter.iter().enumerate() {
-        let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true).with_site_lift(lift);
+        let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true).lifted(lift);
         gpu.select_accumulator(half);
         gpu.finish_chunk_partial(&mut m)
             .expect("read the chunk back");
@@ -866,7 +910,7 @@ fn relative_evidence(
         "{what}: the whole's slots"
     );
     // And the rule is in the picture at all.
-    let mut off = BandMerge::new(w, h, planes, without).with_site_lift(lift);
+    let mut off = BandMerge::new(w, h, planes, without).lifted(lift);
     let (from, to) = (a.totals_mut(), off.totals_mut());
     for (d, s) in [
         (to.num, &*from.num),

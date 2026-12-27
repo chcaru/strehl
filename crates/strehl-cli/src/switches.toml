@@ -1041,6 +1041,17 @@ default = "on"
 rung = "default"
 record = "docs/proposals/2026-12-site-lift-fold-spec.md"
 
+[STREHL_SITE_LIFT_DETAIL]
+what = "How that lift merges what tells the four sites of a colour apart. `sizes` takes each size of it from its own planes. Beside a glint those sizes no longer cancel, and a net of one pixel on and one off is left, 20 to 40 px wide. `whole` takes each plane's whole difference, by the votes of the finest size, and the net goes. Four shots a plane only."
+stage = "merge"
+values = ["sizes", "whole"]
+default = "sizes"
+rung = "not-cleared"
+timed = false
+owed = ["rule 51 timings", "a whole render of a real stack looked at", "a subject that nothing was tuned on", "a review of the work", "the owner's look"]
+source = "experiments/quality-fixes-2026-12-18/qf-glintnet.md"
+record = "experiments/quality-fixes-2026-12-18/qf-glintnet.md"
+
 [STREHL_GREEN_PAIR_LIFT]
 what = "The same for the two greens of a single-shot stack."
 stage = "merge"
