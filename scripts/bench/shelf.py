@@ -8,8 +8,9 @@
 
 Everybody's shelf is the folder `shelf/` of the repository. Your own is a folder that BENCH_SHELF names, read first. A tool
 is a folder with one file that runs and one card, `card.toml`; a study, in `studies/`, has a card of the same form, `study.toml`:
-`bench/studies.py`. `shelf/index.txt` holds a line for each tool, study and engine
-switch: any plain text search finds them there, and these calls print those very lines. The engine knows nothing of all this.
+`bench/studies.py`. A finish, in `finishes/`, is what was done to one chosen picture: `finish.toml`, `bench/remake.py`; it holds the
+places of one animal, so nothing of it stands on the shelf but its line. `shelf/index.txt` holds a line for each of them and for each
+engine switch: any plain text search finds them there, and these calls print those very lines. The engine knows nothing of all this.
 What stands on everybody's shelf runs once somebody has read that very text of it: `shelf/read.txt`.
 """
 import ast
@@ -56,7 +57,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 KEYS = {
     'answers': 'one sentence in the words of a photographer',
     'also': 'other words that people typed when they looked for this',
-    'kind': 'tool or study',
+    'kind': 'tool, study or finish',
     'form': 'python, rule, recipe line, advice, compiled, engine patch',
     'station': 'where it acts: stage, stack, picture',
     'takes': 'what goes in',
@@ -82,8 +83,9 @@ TABLES = {
 SENTENCES = ('answers', 'takes', 'gives', 'unsure', 'fails_on', 'shows', 'rights')
 ROW_SENTENCES = ('helped', 'harmed', 'what', 'why', 'did')
 LONGEST, NAME = 160, 32                               # signs: of a sentence, and of a name or a kind of subject
-KINDS = ('tool', 'study')
-CARDS = {'tool': ('card.toml',), 'study': ('study.toml', 'card.toml')}      # the file of the card, the first that is there
+TOPS = {'tool': 'shelf', 'study': 'studies', 'finish': 'finishes'}                      # the folder of each kind
+KINDS = tuple(TOPS)
+CARDS = {'tool': ('card.toml',), 'study': ('study.toml', 'card.toml'), 'finish': ('finish.toml',)}      # the first that is there
 FORMS = {'python': '.py', 'rule': '.wgsl', 'recipe line': '.toml', 'advice': '.md', 'compiled': '', 'engine patch': ''}
 RUN = re.compile('[0-9a-f]{16}')                       # the number of one run of a study
 RESULTS = ('carried', 'changed', 'taken out', 'tried')
@@ -411,6 +413,8 @@ class Entry:
         typed = self.card.get('state', {}).get('word', '')
         if typed in TYPED:
             return typed
+        if self.kind == 'finish':
+            return 'tied to its animal'
         kept = {r.get('subject') for r in self.stands if r.get('result') in ('carried', 'changed')}
         if kept and self.harms:
             return 'helps some'
@@ -432,6 +436,8 @@ class Entry:
                    for s, h, who in self.harms]
             more = f'; and {len(out) - 4} more on the card' if len(out) > 4 else ''
             return 'harmed: ' + '; '.join(out[:4]) + more + (f'; {fails}' if fails else '')
+        if self.kind == 'finish':
+            return f"cannot: {self.card.get('cannot', '-')}"
         if self.kind == 'study' and not fails:             # it changes no photograph, so nobody has to look for its harm
             return f'unsure: {unsure}' if unsure else '-'
         return (fails or (NO_INPUT if unsure else NOBODY)) + (f'; unsure: {unsure}' if unsure else '')
@@ -452,7 +458,7 @@ class Entry:
 
     @property
     def line(self):
-        where = 'your own shelf' if self.own else f"{'studies' if self.kind == 'study' else 'shelf'}/{self.name}"
+        where = 'your own shelf' if self.own else f'{TOPS[self.kind]}/{self.name}'
         file = self.card.get('from', {}).get('file')
         if self.kind == 'tool' and not self.loose:
             where += f' (not loose: {file})' if file else ' (not loose)'
@@ -507,7 +513,7 @@ def _read_all(own=False):
         root = _own()
         folders = [(d, None) for d in sorted(root.iterdir())] if root else []
     else:
-        folders = [(d, k) for k, top in (('tool', 'shelf'), ('study', 'studies'))
+        folders = [(d, k) for k, top in TOPS.items()
                    for d in (sorted((ROOT / top).iterdir()) if k == 'tool' or (ROOT / top).is_dir() else [])]
     out, bad = {}, {}
     for d, kind in folders:
@@ -554,7 +560,7 @@ def switches():
 def _own(must=False):
     named = os.environ.get('BENCH_SHELF')
     if named and pathlib.Path(named).is_dir():
-        if any(pathlib.Path(os.path.realpath(named)).is_relative_to(os.path.realpath(ROOT / top)) for top in ('shelf', 'studies')):
+        if any(pathlib.Path(os.path.realpath(named)).is_relative_to(os.path.realpath(ROOT / top)) for top in TOPS.values()):
             raise Refused('BENCH_SHELF names a shelf of the repository, which is everybody\'s: a tool gets there with a commit that '
                           'somebody has read. Name a folder of your own')
         return _closed.folder(named)
@@ -573,18 +579,20 @@ def _mine():
 def index():
     """The text of `shelf/index.txt`. A card that could forge a line is refused, and then there is no text at all."""
     good, bad = _read_all()
-    everything = sorted(good.values(), key=lambda e: (e.kind != 'tool', e.name))
+    everything = sorted(good.values(), key=lambda e: (KINDS.index(e.kind), e.name))
     wrong = [f'{name}: {f}' for name, some in bad.items() for f in some]
     if wrong:
         raise Refused('no index is made: ' + '. '.join(wrong))
-    if _lacks_studies():
-        raise Refused('no index is made: this copy lacks the folder studies/, and the index names some. git sparse-checkout add studies')
+    if _lacks():
+        raise Refused(f'no index is made: this copy lacks the folder {_lacks()}/, and the index names some. git sparse-checkout add {_lacks()}')
     return '\n'.join([FIRST] + [e.line for e in everything] + [s.line for s in switches()]) + '\n'
 
 
-def _lacks_studies():
+def _lacks():
+    """The folder that this copy lacks although the index names things in it, or ''."""
     file = ROOT / 'shelf/index.txt'
-    return not (ROOT / 'studies').is_dir() and file.is_file() and '\nstudy | ' in _text(file)
+    named = _text(file) if file.is_file() else ''
+    return next((top for kind, top in TOPS.items() if not (ROOT / top).is_dir() and f'\n{kind} | ' in named), '')
 
 
 def page():
@@ -597,7 +605,8 @@ def page():
             '`use(name)` to load one, `use(name, mine=True)` for a copy to change, `put(it, \'one sentence\')` for what the next',
             'animal may need. Without Strehl search `index.txt`, which also holds each switch of the engine that changes pixels.',
             'What is *loose* runs, once somebody has read that text of it (`read.txt`). Of the others the code can be read:',
-            '`use(name).text`. Whole finished things, each with its program, are the studies: `studies()`, in `studies/`.']
+            '`use(name).text`. Whole finished things, each with its program, are the studies: `studies()`, in `studies/`. A chosen',
+            'picture that can be made again from its merge is a finish: `remake()`, in `finishes/`.']
     groups = [('Loose: for a picture', lambda e: e.loose and e.card.get('station') == 'picture'),
               ('Loose: for the merge', lambda e: e.loose and e.card.get('station') != 'picture'),
               ('Not loose: the picture', lambda e: not e.loose and e.card.get('station') == 'picture'),
@@ -662,9 +671,8 @@ def check(cards_only=False):
     after each merge, and there the whole check compares it."""
     everything, bad = _read_all()
     wrong, known = [f'{name}: {f}' for name, some in bad.items() for f in some], {s.name for s in switches()}
-    for top in ('shelf', 'studies'):
+    for kind, top in TOPS.items():
         for d in sorted((ROOT / top).iterdir()) if (ROOT / top).is_dir() else []:
-            kind = 'tool' if top == 'shelf' else 'study'
             if d.is_dir() and d.name[0] not in '._' and not card_file(d, kind):
                 wrong.append(f'{top}/{d.name} has no {CARDS[kind][0]}')
     for e in everything.values():
@@ -676,7 +684,7 @@ def check(cards_only=False):
         if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', e.name):
             say('the folder is not in kebab-case')
         for file, text in texts.items():
-            for what, words in _loose.private(text):
+            for what, words in _loose.private(text, places=e.kind != 'finish'):
                 say(f'{file} holds something private, or a place on one animal: a {what}, {words!r}')
         if not e.card.get('licence'):
             say('its card names no licence: without one a tool stays on its maker\'s own shelf')
@@ -697,8 +705,8 @@ def check(cards_only=False):
             say('its card was written for another text of it, or of a tool that it calls: python scripts/shelf.py --write')
         if e.loose and e.form == 'recipe line':
             wrong += [f'{e.name}: the engine has no switch {k}' for k in tomllib.loads(texts[e.file.name]) if k not in known]
-    if not wrong and not cards_only and _lacks_studies():
-        wrong.append('this copy lacks the folder studies/, and the index names some: git sparse-checkout add studies')
+    if not wrong and not cards_only and _lacks():
+        wrong.append(f'this copy lacks the folder {_lacks()}/, and the index names some: git sparse-checkout add {_lacks()}')
     if not wrong and not cards_only:
         for file, now in (('index.txt', index()), ('README.md', page())):
             there = ROOT / 'shelf' / file
@@ -811,7 +819,7 @@ def pointer(words='', code=None):
                 return ''
             return f"Would you write it again for another animal? put({getattr(code, '__name__', 'it')}, 'what it is good for')"
         for e in _near(_things(), words):
-            if len(e.shared) > 1 and not e.worse and e.state != 'refused for everybody':
+            if len(e.shared) > 1 and e.kind != 'finish' and not e.worse and e.state != 'refused for everybody':
                 runs = '' if e.kind == 'study' or e.ours else ' It cannot run here'
                 return (f"On the shelf the nearest is {e.name}, by {e.author}: {claim(e.card['answers'], e.author)} State: "
                         f"{e.state}; {e.harm(wrap=True).rstrip('.')}.{runs and runs + '.'} shelf('{e.name}') says more")
@@ -843,7 +851,7 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
         what (words, a window, or a picture as an array): words are a search: say the fault as you would to a friend. On a
             window or a picture (rows x columns x 3, linear light) every tool that can run is tried once. Nothing at all
             prints the page that lists them.
-        kind ('tool', 'study' or 'switch'): narrows a search.
+        kind ('tool', 'study', 'finish' or 'switch'): narrows a search.
         n (a count): how many of the nearest.
         at (x, y in pixels): the middle of the part of a picture that is tried. Without it, the picture's middle.
         size (pixels): the side of that part.
@@ -875,7 +883,7 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
             print(text)
         return Shown()
     if here:
-        tools = [e for e in here if e.kind != 'study']
+        tools = [e for e in here if e.kind == 'tool']
         runs = [e.name for e in tools if e.ours and e.form != 'advice']
         can = f"{len(runs)} of the {len(tools)} tools can run here{': ' * bool(runs)}{', '.join(runs)}. " if len(tools) < len(here) else (
             f"{len(runs)} of the {len(here)} can run here{': ' * bool(runs)}{', '.join(runs)}. ")
@@ -890,6 +898,8 @@ def shelf(what=None, *, kind=None, n=3, at=None, size=800):
     first = next((e for e in here if e.ours and not e.worse), None)
     if here and here[0].kind == 'study':
         print(f"studies('{here[0].name}') prints its card; studies('{here[0].name}', on=S) opens it on your photograph")
+    elif here and here[0].kind == 'finish':
+        print(f"remake('{here[0].name}') prints its card; remake('{here[0].name}', on=S, out='again.tif') makes that picture again")
     elif first:
         print(f"use('{first.name}') loads it; use('{first.name}', mine=True) gives a copy to change")
     elif here:
@@ -917,6 +927,8 @@ def _notes(e):
     if e.kind == 'study':
         files = e.card.get('needs', {}).get('files')
         yield (f"see studies/{e.name}/preview.jpg. It takes " + (', '.join(files) if isinstance(files, list) else 'what its card says'))
+    if e.kind == 'finish':
+        yield f'see finishes/{e.name}/preview.jpg. It takes the merge of that one animal'
     if e.card.get('needs', {}).get('places'):
         yield 'asks for a place on this animal first: ' + ', '.join(e.card['needs']['places'])
     if e.card.get('needs', {}).get('passes'):
@@ -972,6 +984,9 @@ def use(name, mine=False, quiet=False):
     if e.kind == 'study' and not e.loose:
         raise Refused(f"{name} is a study, a finished thing with its own program: studies('{name}') prints its card, and "
                       f"studies('{name}', on=S) opens it on your photograph")
+    if e.kind == 'finish':
+        raise Refused(f"{name} is a finish, all that was done to one chosen picture: remake('{name}') prints its card, and "
+                      f"remake('{name}', on=S, out='again.tif') makes that picture again")
     if mine:
         if not e.loose:
             raise Refused(f"{name} is not loose, so there is nothing to change yet. Read use('{name}').text, write it for a "

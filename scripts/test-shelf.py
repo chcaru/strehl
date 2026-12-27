@@ -88,6 +88,7 @@ class Shelf(unittest.TestCase):
         shutil.copytree(REPO / 'shelf', S.ROOT / 'shelf')
         for card in (REPO / 'studies').glob('*/study.toml'):            # the index names the studies too, and counts the rows of their present text
             shutil.copytree(card.parent, S.ROOT / 'studies' / card.parent.name, ignore=shutil.ignore_patterns('__pycache__', 'preview.jpg'))
+        shutil.copytree(REPO / 'finishes', S.ROOT / 'finishes', ignore=shutil.ignore_patterns('__pycache__', 'preview.jpg', 'chosen'))
         for tool in LOOSE:
             S.sign(tool, 'a test')
         return S.ROOT / 'shelf'
@@ -840,7 +841,7 @@ class Shelf(unittest.TestCase):
         if not (REPO / '.git').exists():
             self.skipTest('NOT CHECKED: this copy is no git repository')
         S.ROOT = REPO
-        some = [n for n, e in S.cards().items() if not e.loose and e.kind != 'study']
+        some = [n for n, e in S.cards().items() if not e.loose and e.kind == 'tool']
         self.assertEqual([n for n in some if not S.use(n, quiet=True).text], [])
         self.assertEqual(S._far('experiments/no-such-file.py'), '')
         self.assertNotIn('not in this copy', said(S.use, 'mend')[1])

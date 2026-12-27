@@ -242,7 +242,7 @@ class Pages(unittest.TestCase):
         self.assertLessEqual(len(text.splitlines()), 45)
         self.assertLessEqual(max(map(len, text.splitlines())), 110)
         runs, _, rest = text.partition('Not built yet:')
-        others = re.findall(r'\w+', rest.partition('More, each with a page:')[2].partition('.')[0])
+        others = re.findall(r'\w+', rest.partition('More pages:')[2].partition('.')[0])
         for name in bench.__all__:
             if H.parts(name)['Group'] == H.GROUPS[-1]:
                 self.assertIn(name, others)
