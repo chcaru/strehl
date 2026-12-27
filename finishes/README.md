@@ -11,7 +11,7 @@ python scripts/finishes.py --check               are they all sound?
 ```
 
 ```python
-from bench import *                              # scripts/ on sys.path, BENCH_STORE a folder with 6 GB of room
+from bench import *                # scripts/ on sys.path, BENCH_STORE a folder with 6 GB of room
 S = stack('PATH OF THE MERGE, master.tiff')
 r = remake('green-scarab-a2', on=S, out='again.tif')
 r.same                                           # True: every pixel is the chosen picture's
@@ -37,18 +37,18 @@ asks about all the places in one answer:
 | `source x,y` | the clean place that a crumb was filled from is not clean here |
 | `place x,y` | what lies under a fill is not what lay there: moved by over 1 px, or likeness under .97 |
 
-It also makes one picture of all these places, named in the answer and in `.sheet` of the error: each twice
-as large as it is, on the left as `let` leaves it, on the right as `take` does, with the chosen outline as a
-line. (A crumb is shown as `let` leaves it, on both sides.) Answer all in one call. Each answer has its
-reason, and the reasons stand in the record beside the file.
+It also makes one picture of all these places, named in the answer and in `.sheet` of the error: each
+twice as large as it is, on the left as `let` leaves it, on the right as `take` does, with the chosen
+outline as a line. (A crumb is shown as `let` leaves it, on both sides.) Answer all in one call. Each
+answer has its reason, and the reasons stand in the record beside the file.
 
 To see both merges at a place, with C the photograph of the merge that was chosen, and no engine needed:
 `look([field(C, 'master'), field(S, 'master')], as_='light', stops=3, at=error.places[:12])`.
 
 ```python
 remake('green-scarab-a2', on=S, out='again.tif',
-       let={'crumb 1200,3400': 'its own pale pattern, whole here'},       # it may stand as this merge shows it
-       take={'outline 800,950': 'soft light beside the rim'})             # it goes
+       let={'crumb 1200,3400': 'its own pale pattern, whole here'},      # stands as this merge shows it
+       take={'outline 800,950': 'soft light beside the rim'})             # goes
 ```
 
 `let={'outline 800,950,60': '...'}` lets a square of 120 px stand, with the small pieces in it.
@@ -58,15 +58,16 @@ place that nobody asked about is refused. `without='crumb 4'` leaves one crumb u
 ## What a merge owes
 
 A merge may have been made with switches that nobody has cleared. Strehl writes that into the record
-beside a master, `master.tiff.made.toml`, and `remake` hands it on. A merge without that record needs a
-note in `finish.toml`, `[[merge]]`, written by hand from its `run.json`: `python scripts/finishes.py --note`
-prints the lines. With neither, `remake` refuses.
+beside a master, `master.tiff.made.toml`, and `remake` hands it on. A merge without that record needs
+a note in `finish.toml`, `[[merge]]`, written by hand from its `run.json`: `python scripts/finishes.py
+--note` prints the lines. With neither, `remake` refuses.
 
 ## Trust
 
-A finish starts the programs of its folder. `remake` takes no folder from elsewhere: only what stands here,
-in the repository, where somebody has read it before it was merged. Read a finish that you were sent
-before you lay it here. Whether a row names all the files that it opens is checked, and that is no cage.
+A finish starts the programs of its folder. `remake` takes no folder from elsewhere: only what stands
+here, in the repository, where somebody has read it before it was merged. Read a finish that you were
+sent before you lay it here. Whether a row names all the files that it opens is checked, and that is
+no cage.
 
 ## The form of a finish
 

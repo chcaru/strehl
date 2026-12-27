@@ -1,8 +1,9 @@
 # The finish as steps that can be made again: the map
 
-> **Status: stage A, a map. No code, no build, nothing run.** Lane `tb-finish`, from main f215d6da5.
-> Labels: MEASURED (by the record that is named), VERIFIED (read in the code by this lane), DERIVED,
-> ARGUED, UNVERIFIED. Nobody has reviewed it.
+> **Status: stage A, a map. No code, no build, nothing run.** Stage B, the cut, is built:
+> [cut.md](cut.md). Lane `tb-finish`, from main f215d6da5. Labels: MEASURED (by the record that is
+> named), VERIFIED (read in the code by this lane), DERIVED, ARGUED, UNVERIFIED. Nobody has reviewed
+> it.
 
 **The question.** Somebody new makes a chosen picture again, from its merge to the finished file, with
 the toolbox alone. Today nobody can. The finishes were made by programs written for each picture.

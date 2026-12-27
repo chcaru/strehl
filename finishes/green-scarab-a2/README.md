@@ -2,8 +2,8 @@
 
 ![the chosen picture](preview.jpg)
 
-**It is for this one animal.** The programs hold its places. One call makes the chosen picture again from
-its merge, every pixel the same:
+**It is for this one animal.** The programs hold its places. One call makes the chosen picture again
+from its merge, every pixel the same:
 
 ```python
 from bench import *
@@ -17,9 +17,9 @@ another merge of this animal it asks before it writes: [how to answer](../README
 
 Ten crumbs are filled with light from beside them (marked drawn). Fifteen places that the finder also
 took for crumbs were typed as the animal's own, `DUST_LEAVE` in `hands.py`. The wing cases, both eyes
-and the fringe of the collar are closed to the finder. Four fine hairs are given back by their own light, and one faint
-stain is dropped: a rule found those, and no hand. The tone is the finish's own and not Develop's, so no
-settings file can say it.
+and the fringe of the collar are closed to the finder. Four fine hairs are given back by their own
+light, and one faint stain is dropped: a rule found those, and no hand. The tone is the finish's own
+and not Develop's, so no settings file can say it.
 
 ## The programs
 
