@@ -19,8 +19,11 @@ the whole picture. This page is mended after it; parts 5 and 6 are new and autho
   in its place do not all hold either (part 10).
 - By the independent reader's ruling the mix was then written as a TRIAL, judged piece by piece and
   finished (parts 11 and 12). A blind reader found the new picture drawn better at 18 of 18 places
-  where the two differ, and alike at all 12 by lot. It adds a few violet px. Not cleared: the
-  independent reader and the owner have not seen it.
+  where the two differ, and alike at all 12 by lot. It adds a few violet px. All of that is against
+  a newer finished file that the owner had not chosen.
+- The independent reader then read the trial, and the root took it for the owner, who had left the
+  choice to the root. Two faults were mended first. **The final is made: part 13.** The two mends are
+  author-run until the independent reader has seen them.
 
 ## 1. How the newest whole master was made
 
@@ -509,6 +512,12 @@ its middle does. It passes or goes back to the cure:
 
 ## 12. The trial: what the pieces showed, and the finished picture
 
+**Correction, after the independent reader's look.** "The newest finished picture" in this part is the
+file of the second read. The owner had not chosen it. So this part says what the glints do, and not
+whether his picture gets better. Part 13 compares with his chosen file. The three sheets that were
+drawn for this part had the wrong left panel and are taken out. The reader also found that the darker
+rim at 4966,6127 comes from the finish: it looks for its outline anew in each merge.
+
 All author-run, but for the blind read. Files, all on G: under `qf-scarabglints`:
 `mixed-TRIAL-3\master.tiff` (sha256 `39bf44c7…2a39`) and `finished-TRIAL-3\scarab-glints-TRIAL.tif`,
 `.jpg` and `-2400.jpg`. Two earlier trials were mixed on the way and are deleted.
@@ -605,6 +614,116 @@ edge is darker by up to 20 of 255; why is not known.
 1.6 % at a sixth of the size (`shows.py`, MEASURED). By eye the wing cases at a quarter of the size
 look the same in both. The gain is for zooming in and for large prints. ARGUED.
 
+## 13. The final
+
+`green-scarab-a2-glints.tif` (sha256 `316b0557…a96a`) and `.jpg` in `finals-2026-12-27` on G:, with a
+`READ-ME.txt` in plain words. The mix is `mixed-final\master.tiff` (sha256 `af04061c…8496`). The owner's
+chosen file is untouched. Everything here is author-run.
+
+### The two mends
+
+**The dark patch in the blue band,** near 1885,7867. The flat hollow itself lies at 1891 to 1906,
+7856 to
+7868. MEASURED, `mend-try.py` and `mend-view.py`: the drawing of 1 to 2 px over the light, in strips 5 px wide.
+
+| x, at y 7861 | One-exposure merge | Cure | Final |
+| --- | --- | --- | --- |
+| 1893 | 0.022 | **0.037** | 0.043 |
+| 1897 | 0.017 | **0.025** | 0.022 |
+| 1901 | **0.023** | 0.014 | 0.020 |
+| 1905 | **0.033** | 0.018 | 0.039 |
+
+The band's own grain close by is 0.044 to 0.048. So each merge has more of it in one half. To send the
+whole piece back would lose a real gain: the grain of the bright band beside the hollow. Chosen: one
+disc
+of 7 px at 1895,7861 goes back to the cure, and the rest of the piece stays. In the finished picture the
+dark patch is gone. A small soft patch is left, paler than before and less smeared than in the chosen
+picture. No shot tells what is true there.
+
+**The faint line near 4985,6127.** The cause is the edge of the mask, and no disc and not the
+finish. The
+cure draws the green band too wide, with a soft glow round it. The mask took the band back and
+stopped in
+the middle of the glow, so what lay outside was left standing as a line. Looked at in five ways to
+mend it (`mend-try.py`). To send the piece back brings the whole smeared band back. Chosen: over the
+60 px
+of the line the edge of the mask moves 7 px outwards, soft over 6 px (`WIDER` in `hand.py`). The line is
+gone. The violet streaks of the skin, 10 px further out, stay as they were.
+
+`crops/final-sheet-patch.jpg` and `final-sheet-seam.jpg`: chosen, trial, final, 3 times as large.
+
+### Nothing else moved
+
+MEASURED, `same-mix.py`, bit for bit over the whole of both masters: the final mix and `mixed-TRIAL-3`
+differ at 1,868 px, in two places. 249 px lie in 1887 to 1903, 7853 to 7869, and 1,619 px in 4978 to
+5021, 6079 to 6183. **Px that differ outside these two boxes: 0.** The mask holds 692 pieces and
+2.50 % of
+the animal.
+
+In the finished files the finish spreads a trace of it, for it looks at the light far round a px. More
+than 12 px from the mended px no px moves by over 0.35 of 255.
+
+### `remake`
+
+It asks the same 30 places with the same words as for the trial. All 30 answers are the trial's: 3 let,
+27 taken. None differs.
+
+### The checks on the finished file
+
+MEASURED, `final-checks.py`, but for the last row.
+
+| Check | Chosen picture | Trial | Final |
+| --- | --- | --- | --- |
+| Ground, over 24 px from what is lit in the chosen: px lit | 122 | 122 | 122 |
+| The brightest of them, of 255 | 0.95 | 0.98 | 0.98 |
+| Black in the chosen picture and lit here | | 8,410 | 8,410 |
+| Of these over 1 of 255; more than 24 px off | | 2,602; 0 | 2,602; 0 |
+| Violet px under the mask | 70 | 93 | 93 |
+| Dark holes under the mask, px | 27 | 8 | 8 |
+| Nearer the sharp shot than the chosen picture | | 102 of 109 cells | the same px |
+
+- One px planted on the ground is counted.
+- The 122 px are in all three pictures alike, under 1 of 255. The 8,410 px lie at the edge of the
+  animal.
+  They came with the second read: fine hairs and a pale crook. The reader says the same.
+- **The three windows:** at every px of all three the final is the trial, bit for bit. So the reader's
+  figures for the trial hold for the final: 102 of 109 cells nearer the shot. DERIVED, not measured
+  again.
+- Against the chosen picture 17 % of the px far from the mask also move by over 8 of 255. That is the
+  newer merge and not the glints.
+- Form: same size, depth and packing as the chosen pair. The colour profile is the same but for the time
+  at which it was made.
+
+### How to make the file again
+
+From this folder, with the two masters of parts 1 and 8 in their places. Each step refuses what is not
+as it should be.
+
+1. `python -B mix-whole.py <one-exposure master.tiff> mixed-TRIAL-1`, the first mix, for its pieces.
+2. `pieces.py`, then `judge-sheets.py <mix> <out> small`: which small pieces hold no core.
+3. `judged.py mixed-TRIAL-1 mixed-TRIAL-1/judged`: one piece goes back, 3234,3846. Kept as `gone.npy`,
+   sha256 `80506ca6…`.
+4. `python -B mix-whole.py <one-exposure master.tiff> mixed-final mixed-TRIAL-1/judged final`. It takes
+   the 41 discs and the one moved edge from `hand.py`.
+5. `finish-trial.py mixed-final <out.tif>`: what does `remake` ask? Look at its sheets.
+6. `answers.py answers.json`, then `finish-trial.py mixed-final <out.tif> answers.json`.
+7. `same-mix.py` and `final-checks.py`.
+
+Steps 1 to 3 may be left out while `mixed-TRIAL-1/judged` is there. Today's `hand.py` gives step 1 the
+discs too; the piece that goes back does not touch them. ARGUED, for that way was not run again.
+
+### What stays open
+
+- The independent reader has not seen the two mends.
+- A second line of the same kind, 28 px long, at 5071,5506. The reader found it. It was left, for
+  nothing
+  else was to change.
+- The reader's two small marks, a pale violet edge at 2655,4417 and a violet spot at 3299,3819, stay.
+- The long side bands and the blue band have no single shot. Whether they are truer is not shown.
+- 7 of the 109 cells are farther from the shot than the chosen picture. The reader cleared 4 of the 12
+  that are farther than the cure, and not the others.
+- The switches of both merges are neither cleared nor timed. This is one photograph's recipe.
+
 ## Not shown
 
 - Whether the new picture is truer outside the windows. No single shot was laid beside it there.
@@ -650,3 +769,8 @@ look the same in both. The gain is for zooming in and for large prints. ARGUED.
 24. `judge` with single shots beside finished files that were cut or moved. It refuses a cut file.
 25. `remake` asked again on a merge that differs in 9 small discs: the same 30 questions, to be answered
     again. A call could say "the same as on that merge".
+26. The edge of a mask moved outwards along a line (`wider` in `hand.py`), and ways to mend one place
+    seen side by side before anything is mixed (`mend-view.py`, `mend-try.py`).
+27. Two mixes held against each other bit for bit, with the places where they part (`same-mix.py`).
+28. The last checks of a finished file against the chosen one (`final-checks.py`), and sheets of three
+    panels with plain labels (`final-sheets.py`).
