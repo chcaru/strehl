@@ -355,8 +355,14 @@ class Pages(unittest.TestCase):
     def test_the_page_of_window_says_what_it_spends(self):                   # (c)
         costs = ' '.join(H.parts('window')['Costs'].split())
         memory = int(re.search(r'about (\d+) GB of memory', costs)[1])
-        for word in ('Nobody deletes them', 'w.folder', '7 GB', 'graphics card'):
+        for word in ('Nobody deletes them', 'w.folder', '8 GB', 'graphics card', 'A NEW PLACE READS THE WHOLE STACK ONCE'):
             self.assertIn(word, costs)
+        from bench import whole                                             # the page and what is foretold say the same
+        for (short, twice), (gb, *_) in whole.MEASURED.items():
+            self.assertRegex(costs, rf'\b{gb:.0f}\b', (short, twice))
+        for size, planes, gb in ((800, 131, 8), (800, 182, 11), (1600, 182, 17), (2000, 182, 21)):
+            self.assertAlmostEqual(whole.window_gb(size, planes), gb, delta=.65)
+            self.assertRegex(costs, rf'\b{gb}\b')
         record = H.ROOT / 'experiments/agent-toolbox-3/window/checks.md'
         if record.is_file():
             row = re.search(r'^\| Peak memory of the filling render.*', record.read_text(encoding='utf-8'), re.M)[0]

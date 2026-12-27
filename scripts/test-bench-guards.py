@@ -39,6 +39,7 @@ from bench import history, look as _, made, offer as __, page, photograph as ph,
 from bench import closed, develop as ___                                                           # noqa: E402, F401
 S, ST = sys.modules['bench.shelf'], sys.modules['bench.studies']
 D, LOOK, OFFER = (sys.modules[f'bench.{n}'] for n in ('develop', 'look', 'offer'))
+D.pace.ONE = f'strehl-bench-test-{ROOT.name}'                   # not the PC's own: a real job may wait for that now
 
 # An engine of a few lines. It writes down the environment that it was started in, and answers as far as the bench reads.
 ENGINE = r'''
@@ -179,7 +180,8 @@ class Guards(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         for what, name, value in ((closed, 'areas', lambda: [self.library]), (LOOK, 'gone_black', lambda p: []),
-                                  (OFFER, 'gone_black', lambda p: []), (render, 'available', lambda: 64), (D.pace, 'available', lambda: 64)):
+                                  (OFFER, 'gone_black', lambda p: []), (render, 'available', lambda: 64), (D.pace, 'available', lambda: 64),
+                                  (D.pace, 'room', lambda: (200., 200.))):
             patch = mock.patch.object(what, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -1113,10 +1115,12 @@ class Guards(unittest.TestCase):
             naps.append(s)
             if len(naps) > 3:
                 raise KeyboardInterrupt
-        for name, limit in (('SAY_S', -1), ('SHORT_S', -1)):    # the first line, and the line of who goes to the back
-            naps.clear()
+        sign = Path(os.environ['BENCH_LOCKS']) / 'quiet.flag'
+        for name, limit, free in (('SAY_S', -1, lambda: 14), ('SETTLE_S', -1, lambda: 14 if sign.exists() else 64)):
+            naps.clear()                                        # the first line, and the line of who lets the others go
             with self.subTest(name), contextlib.redirect_stdout(out), mock.patch.object(bench, 'HEAVY', 10), mock.patch.object(
-                    D.pace, name, limit), mock.patch.object(D.pace, 'available', lambda: 14), mock.patch('time.sleep', nap):
+                    D.pace, name, limit), mock.patch.object(D.pace, 'NEAR', 1), mock.patch.object(D.pace, 'available', free), mock.patch(
+                    'time.sleep', nap):
                 with self.assertRaises(KeyboardInterrupt):
                     bench.window(self.shots, at=(16, 16), size=16, turn=0)
             self.assertRegex(out.getvalue(), '14 GB of memory are free, 27 are needed; BENCH_NEED_GB')
@@ -1208,8 +1212,10 @@ class Guards(unittest.TestCase):
             starts[file.name] = len(re.findall(r'(?:subprocess\.(?:run|Popen|call|check_\w+)|\bStarted)\(', text))
         self.assertEqual({k: v for k, v in starts.items() if v},
                          # Two of pace.py are `Started` itself, on Windows and elsewhere, with what its caller gives. Its
-                         # callers count too: a job of `pace.run`, a render, a study.
-                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 3, 'render.py': 3, 'shelf.py': 1, 'studies.py': 1},
+                         # callers count too: a job of `pace.run`, a render, a study. Two more are the watcher of a hold, which
+                         # is this Python with render.py, and the program in between that starts it.
+                         # The last asks Git Bash for its list of programs; it gets no words of ours and writes nothing.
+                         {'__init__.py': 1, 'history.py': 1, 'pace.py': 6, 'render.py': 2, 'shelf.py': 1, 'studies.py': 1},
                          'a new program is started: does it get a scratch LOCALAPPDATA, and can it reach the rig?')
 
     def test_no_call_writes_into_the_source(self):
