@@ -15,7 +15,8 @@ the whole picture. This page is mended after it; parts 5 and 6 are new and autho
   MEASURED.
 - By the bench's `price` the mix brings nothing new that is bad: figures below. MEASURED.
 - The whole picture is rendered, and `mix-whole.py` refuses it on its line of 0.0005 (part 8). A test
-  with one small kernel failed and settles nothing (part 9). Nothing is mixed.
+  with one small kernel failed and settles nothing (part 9). The four checks that the root then set
+  in its place do not all hold either (part 10). Nothing is mixed.
 
 ## 1. How the newest whole master was made
 
@@ -409,6 +410,66 @@ that render's own kernels in `finish.json`. The merges of the three windows are 
 those numbers, they can be held against the master that is there, by `lie` and its line as they
 stand.
 
+## 10. The gate was changed after the refusal, and the new gate says no as well
+
+What came before, in order:
+
+1. The first gate, `lie` with its line of 0.0005, refused the new master (part 8).
+2. Each render designs its own restoration. The designed rise is 1.67 in the new master and 1.64 in
+   the cure (part 9).
+3. The test with a small kernel settled nothing (part 9).
+4. One fill was to bring the new master's own kernels (`fill-on.py`). The root started it once. The
+   PC ran short of memory for another job, and the bench ended the fill by its own rule. No window
+   was kept.
+
+**Then the root set four other checks in place of that gate. They were set after the refusal, and
+before any of them was measured. An independent reader has yet to judge that change.** The figure of
+`lie` stands with its refusal, and its line is not moved. `gate.py` holds A to C, committed
+(19be74af9) before the new master was asked. MEASURED:
+
+| Check | Line | Gave | |
+| --- | --- | --- | --- |
+| A. No shift against the cure | 0.03 px at each place | 3 windows and 11 places by lot: 0.0108 px at the most, 0.0068 at the places by lot | holds |
+| A, control: moved by 0.1 px | reads .07 to .13 | .110 to .127, none dropped | as it must |
+| B. The windows' merge, over 24 px from the mask | 99 % within 0.0005 on each | scarab-1 **0.000629**, scarab-2 **0.000748**, scarab-3 **0.000527** | **fails on all three** |
+| B, control: moved by 0.1 px | over the line | 0.0269, 0.0129, 0.0144 | as it must |
+| B, control: the cure's master | over the line | 0.0122, 0.0095, 0.0066 | as it must |
+| C. Squares with a net, three windows together | at most 2 x `whole`, at most a third of `on` alone | the new master 326, `whole` 304, `on` alone 284 | **proves nothing** |
+| D. The record; px that are no number | its own; none | its own; 0 and 0 | holds |
+
+**Nothing was mixed.** `mix-whole.py` keeps its first gate.
+
+- **A.** 97 squares qualified, 48 of them had enough drawing, and only 11 of those lie 512 px apart.
+  So it is 11 places and not 12.
+- **B**, 99.9 % and the most: scarab-1 0.0018 and 0.0153, scarab-2 0.0027 and 0.0198, scarab-3
+  0.0019 and 0.0191. The rest is there away from the mask too. Unsmeared glints and lit skin carry
+  the other restoration as well.
+- **C.** A whole master keeps no merge, only the finished light. On the merges the count tells the
+  two folds apart (724 squares against 129, nearly all on scarab-3). On finished light it does not:
+  152 against 150 on scarab-3, 116 against 129 on scarab-2, 16 against 25 on scarab-1. This was seen
+  on the folds alone, before the master was asked. The windows' counts were taken together, a
+  reading of the root's words; by either reading C proves nothing.
+
+**Asked another way, for a look and no gate** (`nearer.py`, fixed before it was run). Where the
+finished folds with `on` alone and with `whole` part by over 0.002, the new master lies at +1.005,
++1.012 and +1.009 of the way to `whole` (the middle; scarab-3, scarab-2, scarab-1). 91, 94 and 98 %
+of these values lie nearer to `whole`. The cure's master, asked the same, gives 45 to 50 %. So
+`whole` is in it.
+
+**What is open.** That only the restoration differs is still ARGUED. Two ways are left that would
+show it:
+
+- The fill, when the PC has the memory.
+- The kernel test once more, through the engine's own `finish`, which carries the glints as the
+  render did. It would fit the kernels on one window and test them on the other two. It needs a
+  small turn on the card and no whole render. It is a new test after a failed one, so its rule must
+  be fixed first.
+
+**A finding for the toolbox.** A change of merge switches alone moved the designed rise by about 2 %
+and the blend transfer by 0.01 to 0.02 a colour. So two whole renders of one stack differ on all lit
+skin, not only where the merges differ, and a kept window carries the restoration of the render that
+filled it. No call gives a whole render the restoration of another.
+
 ## Not shown
 
 - The whole picture. The windows hold 3 places; the legs, the head's rim and the outline were not all
@@ -438,3 +499,7 @@ stand.
 15. One small kernel between two pictures, fitted here and tested there (`kernel.py`).
 16. The kernels of a whole render: its log rounds them and no file keeps them. A render that keeps no
     window should leave them beside its master.
+17. "Give a whole render the restoration of another." No switch and no call does it (part 9).
+18. Two whole masters held against each other for a shift, at places by lot with a control at each
+    (`gate.py`).
+19. Which of two folds a master holds, from their difference alone (`nearer.py`).
