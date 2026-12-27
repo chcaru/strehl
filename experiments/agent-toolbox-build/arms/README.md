@@ -139,10 +139,10 @@ What it wrote by hand, or was misled by, and what was done:
 ## (e) and (f) Pages and tests
 
 MEASURED, in this worktree, on the last code. The first screen has 45 lines without the program named and
-43 with it. `test-help.py Pages` passes, with 14 queries of this lane added. All sets of the sprint pass:
-16 of the
-bench, the shelf, the studies and the pages, with the three checks of the shelves and that of the design (which
-needed one more folder in this sparse checkout). The examples of the changed pages were run with the program. Lines of a page have at most 104
+43 with it. `test-help.py Pages` passes, with 14 queries of this lane added. All 14 test sets of the
+sprint pass, and this lane's own, 52 tests; so do the checks of the shelf, the studies and the finishes.
+The check of the design passes once two more folders are in this sparse checkout. The examples of `arms`,
+`price`, `drawing`, `sheet` and `finish` were run with the program. Lines of a page have at most 104
 characters, but for three lines of code.
 
 ## (g) Why the calls were not found
