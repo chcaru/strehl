@@ -172,7 +172,7 @@ if __name__=='__main__':
     (COPY/'crates/strehl-cli/src').mkdir(parents=True); [shutil.copy(TREE/'crates/strehl-cli/src'/n,COPY/'crates/strehl-cli/src'/n) for n in('switches.toml','lib.rs')]
     CASE={'first_look':'FirstLooks','lies_on':'LiesOns','mix':'Mixes','pieces':'PiecesOf'}
     run=lambda *a: subprocess.run([sys.executable,'-B',str(COPY/'scripts/test-bench-masters.py'),'-f',*a],capture_output=True,text=True,env=env)
-    seen=[re.match(r'(\d+) (\w+) SEEN by (\w+)',l) for n_ in (1,2) for l in open(f'G:/strehl-work/tb-masters/removals-{n_}.txt')]
+    seen=[re.match(r'(\d+) (\w+) SEEN by (\w+)',l) for n_ in (1,2) for f_ in [pathlib.Path(f'G:/strehl-work/tb-masters/removals-{n_}.txt')] if f_.is_file() for l in f_.open()]        # which test saw it before: asked first, to save time
     seen=[(int(m[1]),m[2],m[3]) for m in seen if m]
     def quick(k,f):
         near=list(dict.fromkeys(t for i,g,t in sorted(seen,key=lambda q:abs(q[0]+6-k)) if g==f))[:4]

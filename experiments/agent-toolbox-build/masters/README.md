@@ -159,7 +159,7 @@ A second newcomer has not tried the mended pages.
 - Judging a kept finished fold from another lane's array: `folds=` takes it, and before that, 20 lines.
 - A made master with a chosen fault: `laid` in `small.py` for a finished place; for a whole one, 10
   lines.
-- Taking checks out one at a time: 177 lines. The arms lane wrote the same. A shared one would serve
+- Taking checks out one at a time: 189 lines. The arms lane wrote the same. A shared one would serve
   every build.
 - Another photograph's numbers for `measured=`: the kept beetle and dragonfly have none, so that trial
   was not made.
