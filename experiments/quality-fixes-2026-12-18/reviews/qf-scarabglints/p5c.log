@@ -1,0 +1,24 @@
+frame [-44, 181, 6698, 9143] [[-44, 181, 6698, 9143], [-44, 181, 6698, 9143]]
+(9143, 6698, 3) uint16
+pure black px: cure 42686667, mix 42686770; black in the cure and lit in the mix 0, the other way 103; px that differ 4053893, by over 8 codes 72274
+## scarab-3 my way against the file, most codes of 65535: cure 58339 px over 257: 12914 | mix 58339 12319
+  0 to 0.5 px off the mask: over 2 codes 55.05%, over 8 36.821%, most 193; lightness mean -2.96, darkest -80.1
+  0.5 to 4 px off the mask: over 2 codes 0.11%, over 8 0.000%, most 3; lightness mean +0.08, darkest -0.8
+  4 to 10 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 1; lightness mean +0.05, darkest -0.5
+  10 to 20 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 1; lightness mean +0.04, darkest -0.2
+  20 to 45 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 1; lightness mean +0.03, darkest -0.1
+  45 to 9999 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 0; lightness mean +0.00, darkest -0.0
+## scarab-2 my way against the file, most codes of 65535: cure 56439 px over 257: 7037 | mix 56439 6267
+  0 to 0.5 px off the mask: over 2 codes 53.64%, over 8 35.724%, most 199; lightness mean -3.29, darkest -75.4
+  0.5 to 4 px off the mask: over 2 codes 0.60%, over 8 0.000%, most 4; lightness mean +0.15, darkest -0.7
+  4 to 10 px off the mask: over 2 codes 0.01%, over 8 0.000%, most 2; lightness mean +0.09, darkest -0.5
+  10 to 20 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 1; lightness mean +0.05, darkest -0.4
+  20 to 45 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 1; lightness mean +0.03, darkest -0.3
+  45 to 9999 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 11; lightness mean +0.00, darkest -0.1
+## scarab-1 my way against the file, most codes of 65535: cure 1322 px over 257: 46 | mix 1 0
+  0 to 0.5 px off the mask: over 2 codes 55.51%, over 8 37.085%, most 111; lightness mean -3.40, darkest -67.9
+  0.5 to 4 px off the mask: over 2 codes 4.55%, over 8 0.000%, most 4; lightness mean +0.25, darkest -0.1
+  4 to 10 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 2; lightness mean +0.10, darkest -0.0
+  10 to 20 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 0; lightness mean +0.05, darkest -0.2
+  20 to 45 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 0; lightness mean +0.01, darkest -0.2
+  45 to 9999 px off the mask: over 2 codes 0.00%, over 8 0.000%, most 5; lightness mean +0.00, darkest -0.1

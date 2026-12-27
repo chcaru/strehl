@@ -1,0 +1,28 @@
+chosen (9143, 6698, 3) uint16 807a6c89f324c15a
+old (9143, 6698, 3) uint16 0429c6cee70c9765
+same (9143, 6698, 3) uint16 64c73042ea20d50b
+new (9143, 6698, 3) uint16 ad3f19d7b7b14eaa
+
+## same -> new: under the mask over 8: 36.0%, most 199 | outside: over 0: 49.128%, over 1: 10557 px, over 8: 545 px, most 31.6
+   outside, largest over 4 (px, x, y of the merge, box): [(529, 2785, 8843, 132, 11), (306, 4966, 6127, 16, 57), (129, 4269, 6982, 30, 23), (124, 4226, 6894, 35, 22), (111, 4755, 6547, 39, 31), (78, 4988, 6007, 6, 25), (64, 4909, 6308, 13, 29), (46, 1927, 8014, 13, 6)]
+   ground: black in same, lit in new: 10 px, over 1 of 255: 0, brightest 0.3, over 2 px off 0, over 24 px off 0; the other way 656
+
+## old -> same: under the mask over 8: 0.0%, most 0 | outside: over 0: 0.067%, over 1: 3353 px, over 8: 1149 px, most 52.6
+   outside, largest over 4 (px, x, y of the merge, box): [(1838, 4600, 972, 60, 65), (345, 4576, 998, 21, 29), (23, 4576, 980, 6, 7), (7, 1856, 2469, 3, 3), (4, 1937, 2417, 4, 2), (4, 1840, 2479, 3, 2), (4, 4615, 963, 2, 2), (2, 4592, 993, 2, 2)]
+   ground: black in old, lit in same: 0 px, over 1 of 255: 0, brightest 0.0, over 2 px off 0, over 24 px off 0; the other way 0
+
+## old -> new: under the mask over 8: 36.0%, most 199 | outside: over 0: 49.185%, over 1: 13901 px, over 8: 1694 px, most 52.6
+   outside, largest over 4 (px, x, y of the merge, box): [(1838, 4600, 972, 60, 65), (529, 2785, 8843, 132, 11), (345, 4576, 998, 21, 29), (306, 4966, 6127, 16, 57), (129, 4269, 6982, 30, 23), (124, 4226, 6894, 35, 22), (111, 4755, 6547, 39, 31), (78, 4988, 6007, 6, 25)]
+   ground: black in old, lit in new: 10 px, over 1 of 255: 0, brightest 0.3, over 2 px off 0, over 24 px off 0; the other way 656
+
+## chosen -> old: under the mask over 8: 42.7%, most 165 | outside: over 0: 99.922%, over 1: 9769493 px, over 8: 3061749 px, most 209.9
+   outside, largest over 4 (px, x, y of the merge, box): [(2555076, 3362, 4605, 3011, 3669), (278373, 2226, 3178, 847, 1492), (126353, 2745, 2757, 725, 753), (96698, 3668, 2744, 550, 684), (91621, 2995, 3556, 735, 747), (60860, 2867, 4188, 437, 685), (47998, 3031, 1588, 395, 390), (39613, 3495, 3505, 472, 688)]
+   ground: black in chosen, lit in old: 8592 px, over 1 of 255: 2649, brightest 110.7, over 2 px off 476, over 24 px off 0; the other way 5504
+
+## chosen -> new: under the mask over 8: 58.8%, most 212 | outside: over 0: 99.922%, over 1: 9769006 px, over 8: 3064936 px, most 209.9
+   outside, largest over 4 (px, x, y of the merge, box): [(2559759, 3362, 4605, 3011, 3669), (404778, 2388, 3046, 1420, 1520), (96700, 3668, 2744, 550, 684), (91955, 2995, 3556, 735, 747), (61083, 2867, 4188, 437, 685), (47998, 3031, 1588, 395, 390), (37049, 2993, 3744, 272, 430), (32132, 4964, 6492, 272, 413)]
+   ground: black in chosen, lit in new: 8410 px, over 1 of 255: 2602, brightest 110.7, over 2 px off 470, over 24 px off 0; the other way 5968
+chosen black px 42689755 corners [0, 0, 0, 0]
+old black px 42686667 corners [0, 0, 0, 0]
+same black px 42686667 corners [0, 0, 0, 0]
+new black px 42687313 corners [0, 0, 0, 0]

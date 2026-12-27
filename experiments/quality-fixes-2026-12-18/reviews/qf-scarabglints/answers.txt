@@ -1,0 +1,50 @@
+1: B: middle glint whole and clean; A has red broken left edge
+2: B: cyan glint small and bright; A swollen with dark ring
+3: A: speckled green texture kept; B smeared, jagged edge at right
+4: A: top glint whole and bright; B's is broken, with dark notches
+5: B: sharp like the shot; A is blurred all over
+6: A: green edge texture kept; B smeared and bleeding over the edge
+7: A: centre glint bright and whole; B's is broken and dim
+8: B: glint has its bright core and form; A a round blob
+9: A: sharp like the shot; B is blurred all over
+10: A: tip glint of the arc small; B's swollen with dark edge
+11: B: small hook glint keeps its bright bar; A's broken and wider
+12: A: sharp like the shot; B is blurred all over
+13: alike: no difference that I can name
+14: A: centre yellow glint crisp; B's wider with a soft halo
+15: alike: glints nearly the same; both differ from shot at lower right
+16: A: glints keep form; B's swollen, speckled and smeared at right
+17: B: L-shaped glint shows its beads; A's swollen with an outline
+18: alike: same halo below the yellow bar in both
+19: A: red ground and light nearer; B slightly darker (slight)
+20: A: yellow glint whole; B's has black pixels and a halo
+21: B: small lower glints separate as in shot; A's merged
+22: alike: no difference that I can name
+23: B: glints crisp and separate; A's swollen, with dark notch
+24: A: green and yellow glints keep form; B's rounder and merged
+25: B: speckled green texture kept; A smeared, jagged edge at right
+26: B: central green glint small and bright; A's a wide dull patch
+27: A: green glints keep separate strokes; B's merged into a patch
+28: A: middle yellow glint keeps size; B's swollen to the left
+29: B: A has a grey round spot that no shot has
+30: B: sharp like the shot; A is blurred all over
+31: alike: no difference that I can name
+32: A: left bar glint whole; B's broken blob with faint frame
+33: B: separate scales kept; A's swollen, merged and smeared
+34: B: small lower left glint whole; A's broken and wider
+35: B: thin yellow branch and green glint kept; A's swollen
+36: B: clean left edge of glint; A has dark stripes there
+37: A: B has a grey round spot that the shot has not
+38: A: B has a grey round spot that the shot has not
+39: B: lower glints keep form; A's swollen with rings
+40: alike: no difference that I can name
+41: B: A has a grey round spot that the shot has not
+42: A: cyan glint small and bright; B swollen with dark ring
+43: alike: no clear difference, both have same dark spot at top
+44: A: small glints at right separate; B's smeared into a hook
+45: A: green glints and hairs slightly brighter, nearer shot (very slight)
+46: B: beaded yellow column kept; A's swollen, with dark dots
+47: A: glints crisp and separate; B's swollen, with dark notch
+48: A: glints keep form and inner detail; B's swollen and smeared
+49: B: top glint whole and bright; A's broken, with dark notches
+50: B: upper glint round and bright; A's smeared and merged

@@ -1,0 +1,24 @@
+scarab-3 inner (2816, 800, 2138, 2304) wide (2560, 544, 2650, 2816)
+    0 to   32 px from the cut edge: F against N 99 % 0.006390 99.9 % 0.03988 most 0.478 | cure fold against cure master 99 % 0.003634 most 1.1105
+   32 to   64 px from the cut edge: F against N 99 % 0.003251 99.9 % 0.01338 most 0.070 | cure fold against cure master 99 % 0.000490 most 0.0614
+   64 to  128 px from the cut edge: F against N 99 % 0.002550 99.9 % 0.00860 most 0.029 | cure fold against cure master 99 % 0.000113 most 0.0057
+  128 to  256 px from the cut edge: F against N 99 % 0.002243 99.9 % 0.00807 most 0.033 | cure fold against cure master 99 % 0.000060 most 0.0037
+  256 to  512 px from the cut edge: F against N 99 % 0.001670 99.9 % 0.00596 most 0.027 | cure fold against cure master 99 % 0.000018 most 0.0012
+  512 to 9999 px from the cut edge: F against N 99 % 0.000568 99.9 % 0.00182 most 0.019 | cure fold against cure master 99 % 0.000000 most 0.0000
+  largest: x, y, most, px from the cut edge [(3340, 3103, 0.477, 0), (2971, 3103, 0.478, 0), (2816, 3065, 0.296, 0), (3177, 3103, 0.312, 0), (3868, 3077, 0.267, 26), (3418, 3079, 0.211, 24), (2849, 2858, 0.066, 33), (2820, 2240, 0.212, 4)]
+scarab-2 inner (512, 1920, 2228, 2208) wide (256, 1664, 2740, 2720)
+    0 to   32 px from the cut edge: F against N 99 % 0.005510 99.9 % 0.02837 most 0.365 | cure fold against cure master 99 % 0.007854 most 0.6376
+   32 to   64 px from the cut edge: F against N 99 % 0.003182 99.9 % 0.00926 most 0.128 | cure fold against cure master 99 % 0.001302 most 0.5170
+   64 to  128 px from the cut edge: F against N 99 % 0.003523 99.9 % 0.01104 most 0.031 | cure fold against cure master 99 % 0.000131 most 0.0183
+  128 to  256 px from the cut edge: F against N 99 % 0.002302 99.9 % 0.00736 most 0.037 | cure fold against cure master 99 % 0.000048 most 0.0056
+  256 to  512 px from the cut edge: F against N 99 % 0.001920 99.9 % 0.00555 most 0.019 | cure fold against cure master 99 % 0.000006 most 0.0007
+  512 to 9999 px from the cut edge: F against N 99 % 0.001211 99.9 % 0.00387 most 0.020 | cure fold against cure master 99 % 0.000001 most 0.0031
+  largest: x, y, most, px from the cut edge [(1897, 4096, 0.365, 31), (1978, 4111, 0.303, 16), (2739, 3262, 0.188, 0), (2717, 2557, 0.111, 22), (2709, 4033, 0.048, 30), (2715, 4123, 0.047, 4), (2739, 3112, 0.057, 0), (2739, 3208, 0.056, 0)]
+scarab-1 inner (3840, 4172, 1288, 1492) wide (3584, 3916, 1800, 2004)
+    0 to   32 px from the cut edge: F against N 99 % 0.031496 99.9 % 0.31746 most 2.379 | cure fold against cure master 99 % 0.037073 most 2.3438
+   32 to   64 px from the cut edge: F against N 99 % 0.002522 99.9 % 0.01098 most 0.220 | cure fold against cure master 99 % 0.000188 most 0.0376
+   64 to  128 px from the cut edge: F against N 99 % 0.001694 99.9 % 0.00382 most 0.016 | cure fold against cure master 99 % 0.000096 most 0.0088
+  128 to  256 px from the cut edge: F against N 99 % 0.001509 99.9 % 0.00504 most 0.022 | cure fold against cure master 99 % 0.000066 most 0.0006
+  256 to  512 px from the cut edge: F against N 99 % 0.001049 99.9 % 0.00284 most 0.015 | cure fold against cure master 99 % 0.000037 most 0.0010
+  512 to 9999 px from the cut edge: F against N 99 % 0.001137 99.9 % 0.00285 most 0.015 | cure fold against cure master 99 % 0.000000 most 0.0000
+  largest: x, y, most, px from the cut edge [(5113, 5643, 2.379, 14), (5114, 5577, 0.902, 13), (5084, 5495, 0.198, 43), (5127, 5395, 0.183, 0), (5127, 5536, 0.238, 0), (5127, 5486, 0.147, 0), (3863, 4184, 0.067, 12), (3840, 5431, 0.075, 0)]

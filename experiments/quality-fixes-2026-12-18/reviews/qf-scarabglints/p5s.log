@@ -1,0 +1,22 @@
+## scarab-3: 28 cells, 9 planes
+  full size: codes off the shot, root mean square, middle of cells: cure 25.0 mix 12.3; mix nearer in 28, farther in 0
+  2546: codes off the shot, root mean square, middle of cells: cure 18.2 mix 6.6; mix nearer in 28, farther in 0
+  2400: codes off the shot, root mean square, middle of cells: cure 17.9 mix 6.4; mix nearer in 28, farther in 0
+  px darker than the shot by over 25: cure 50 mix 55; lighter: cure 4960 mix 4; near white, share: shot 0.00% cure 0.00% mix 0.00%
+  worst against the cure: [(3700, 2780, 130, np.float64(15.6), np.float64(13.6)), (3740, 2780, 130, np.float64(15.6), np.float64(13.6)), (3380, 2180, 114, np.float64(33.1), np.float64(26.9)), (3300, 2700, 129, np.float64(15.5), np.float64(11.5)), (3540, 1780, 92, np.float64(40.4), np.float64(26.4))]
+  most new dark: [(3220, 2700, 0, 16), (3260, 2700, 0, 16), (3220, 2660, 0, 11), (3260, 2660, 0, 10)]
+## scarab-2: 62 cells, 20 planes
+  full size: codes off the shot, root mean square, middle of cells: cure 24.5 mix 13.9; mix nearer in 60, farther in 2
+  2546: codes off the shot, root mean square, middle of cells: cure 18.2 mix 7.7; mix nearer in 60, farther in 2
+  2400: codes off the shot, root mean square, middle of cells: cure 17.9 mix 7.4; mix nearer in 60, farther in 2
+  px darker than the shot by over 25: cure 228 mix 329; lighter: cure 4114 mix 24; near white, share: shot 0.00% cure 0.00% mix 0.00%
+  worst against the cure: [(2340, 2540, 110, np.float64(26.5), np.float64(36.2)), (1980, 2460, 91, np.float64(20.6), np.float64(25.3)), (2420, 3780, 134, np.float64(25.3), np.float64(23.0)), (2460, 3660, 134, np.float64(21.7), np.float64(18.7)), (2460, 3700, 134, np.float64(21.7), np.float64(18.7))]
+  most new dark: [(2340, 2540, 37, 90), (1980, 2460, 29, 70), (2100, 2780, 35, 61), (2460, 3300, 8, 22)]
+## scarab-1: 2 cells, 1 planes
+  full size: codes off the shot, root mean square, middle of cells: cure 25.8 mix 11.8; mix nearer in 2, farther in 0
+  2546: codes off the shot, root mean square, middle of cells: cure 20.3 mix 6.6; mix nearer in 2, farther in 0
+  2400: codes off the shot, root mean square, middle of cells: cure 20.0 mix 6.6; mix nearer in 2, farther in 0
+  px darker than the shot by over 25: cure 0 mix 0; lighter: cure 368 mix 0; near white, share: shot 0.00% cure 0.00% mix 0.00%
+  worst against the cure: [(4100, 5140, 140, np.float64(25.8), np.float64(11.8)), (4100, 5180, 140, np.float64(25.8), np.float64(11.8))]
+  most new dark: [(4100, 5140, 0, 0), (4100, 5180, 0, 0)]
+px black in one alone: 103 round [1975. 2504.] 1776 5003 2364 5523

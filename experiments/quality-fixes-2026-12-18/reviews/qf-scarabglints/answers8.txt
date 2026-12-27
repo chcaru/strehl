@@ -1,0 +1,9 @@
+9: A: B is blurred all over, dots and lines lost
+12: A: B has a grey round spot no shot has
+13: B: A is blurred all over
+15: B: slightly, faint red ground texture kept; A looks smoother
+17: A: B is blurred; A sharper than shot but right form
+19: B: A is blurred all over
+24: B: A has a grey round spot no shot has
+27: B: A has a pale round spot no shot has
+31: A: B has a grey spot; cut-off blobs in both

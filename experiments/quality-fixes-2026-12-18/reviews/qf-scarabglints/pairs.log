@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "G:\strehl-work\qf-review-scarabglints\pairs.py", line 3, in <module>
+    from grid import *
+  File "G:\strehl-work\qf-review-scarabglints\grid.py", line 24
+    ys = [y for y in range(20 - y0 % 40 + (40 if y0 % 40 > 20 else 0), h, 40) if T <= y < B]
+IndentationError: unexpected indent
+Traceback (most recent call last):
+  File "G:\strehl-work\qf-review-scarabglints\pairs.py", line 3, in <module>
+    from grid import *
+  File "G:\strehl-work\qf-review-scarabglints\grid.py", line 24
+    ys = [y for y in range(20 - y0 % 40 + (40 if y0 % 40 > 20 else 0), h, 40) if T <= y < B]
+IndentationError: unexpected indent
+Traceback (most recent call last):
+  File "G:\strehl-work\qf-review-scarabglints\pairs.py", line 3, in <module>
+    from grid import *
+  File "G:\strehl-work\qf-review-scarabglints\grid.py", line 24
+    ys = [y for y in range(20 - y0 % 40 + (40 if y0 % 40 > 20 else 0), h, 40) if T <= y < B]
+IndentationError: unexpected indent

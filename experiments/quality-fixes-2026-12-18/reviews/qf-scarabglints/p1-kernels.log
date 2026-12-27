@@ -1,0 +1,43 @@
+gain of the green kernel at .2 .3 .4 cycles: today [1.1519 1.2378 1.3045] the other fill [1.1534 1.239  1.306 ] .54 [1.1423 1.2163 1.2612] .52 [1.1612 1.2591 1.3484] subjects 81.0 81.5
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-3  today's again (must be 0)              99 % 0.000000  most 0.0000  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-3  subject 83.9, as the cure's render     99 % 0.000000  most 0.0012  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-3  subject 76                             99 % 0.000000  most 0.0023  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-3  the numbers of the other fill          99 % 0.000190  most 0.0057  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-3  target .54 for .53                     99 % 0.000513  most 0.0254  over .02 in the root 0.0059%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-3  target .52                             99 % 0.000519  most 0.0256  over .02 in the root 0.0048%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-3  a fifth of a step                      99 % 0.000103  most 0.0051  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-2  today's again (must be 0)              99 % 0.000000  most 0.0000  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-2  subject 83.9, as the cure's render     99 % 0.000000  most 0.0007  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-2  subject 76                             99 % 0.000000  most 0.0013  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-2  the numbers of the other fill          99 % 0.000241  most 0.0060  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-2  target .54 for .53                     99 % 0.000774  most 0.0207  over .02 in the root 0.0070%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-2  target .52                             99 % 0.000784  most 0.0213  over .02 in the root 0.0078%
+bench: for a look only: another build filled this window, a8a67c74b7f2116507fe9351051ba97bb6195f2f0b2492abdfaa9161a796bf3f
+scarab-2  a fifth of a step                      99 % 0.000155  most 0.0042  over .02 in the root 0.0002%
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+scarab-1  today's again (must be 0)              99 % 0.000000  most 0.0000  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+scarab-1  subject 83.9, as the cure's render     99 % 0.000000  most 0.0002  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+scarab-1  subject 76                             99 % 0.000000  most 0.0004  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+scarab-1  the numbers of the other fill          99 % 0.000189  most 0.0028  over .02 in the root 0.0000%
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+scarab-1  target .54 for .53                     99 % 0.000467  most 0.0150  over .02 in the root 0.0026%
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+scarab-1  target .52                             99 % 0.000474  most 0.0153  over .02 in the root 0.0028%
+bench: for a look only: another build filled this window, 6aaa06c6b26f8f340b8bfd70d64f80f2dd3cc54e2ecdcb6ac721256aefe5819b
+scarab-1  a fifth of a step                      99 % 0.000094  most 0.0030  over .02 in the root 0.0000%

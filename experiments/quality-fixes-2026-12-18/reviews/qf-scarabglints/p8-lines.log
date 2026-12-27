@@ -1,0 +1,39 @@
+## scarab-3
+  step, mix F                  signed -0.0285 +- 0.0098, without sign 0.0534 (197) | with the rim signed -0.0215 +- 0.0079, without sign 0.0461 (260)
+  step, mix N                  signed -0.0289 +- 0.0098, without sign 0.0506 (197) | with the rim signed -0.0189 +- 0.0080, without sign 0.0471 (260)
+  step, mix N 4 % brighter     signed +0.0087 +- 0.0099, without sign 0.0590 (197) | with the rim signed +0.0159 +- 0.0081, without sign 0.0562 (260)
+  step, mix N 8 % brighter     signed +0.0385 +- 0.0101, without sign 0.0717 (197) | with the rim signed +0.0487 +- 0.0083, without sign 0.0770 (260)
+  step, mix N 12.5 % brighter  signed +0.0709 +- 0.0107, without sign 0.0926 (197) | with the rim signed +0.0804 +- 0.0088, without sign 0.0988 (260)
+  finished N against F, codes: under the mask                     99 %   1.43  99.9 %   3.34  most  12.2; joined over 12: [1]
+   the same with the rim              99 %   1.42  99.9 %   3.34  most  12.2; joined over 12: [1]
+    outside the mask: 99.9 % 0.00, most 0.1
+    MUST FAIL cure                               99 %  90.53  99.9 % 126.24  most 192.5; joined over 12: [4924, 666, 519, 446]
+    MUST FAIL N8                                 99 %   5.04  99.9 %   6.00  most  13.1; joined over 12: [1]
+    light of N less F under the mask: mean -0.004, spread 0.179
+    largest [(3233, 2673, 12.2), (3608, 2902, 7.2), (3096, 2921, 6.9), (3156, 2607, 6.7), (3229, 2629, 6.3), (4103, 2671, 5.4)]
+## scarab-2
+  step, mix F                  signed -0.0228 +- 0.0065, without sign 0.0407 (357) | with the rim signed -0.0249 +- 0.0082, without sign 0.0413 (421)
+  step, mix N                  signed -0.0213 +- 0.0065, without sign 0.0413 (357) | with the rim signed -0.0260 +- 0.0082, without sign 0.0425 (421)
+  step, mix N 4 % brighter     signed +0.0186 +- 0.0065, without sign 0.0467 (357) | with the rim signed +0.0179 +- 0.0082, without sign 0.0461 (421)
+  step, mix N 8 % brighter     signed +0.0482 +- 0.0068, without sign 0.0686 (357) | with the rim signed +0.0486 +- 0.0084, without sign 0.0686 (421)
+  step, mix N 12.5 % brighter  signed +0.0857 +- 0.0073, without sign 0.0979 (357) | with the rim signed +0.0841 +- 0.0087, without sign 0.0993 (421)
+  finished N against F, codes: under the mask                     99 %   1.46  99.9 %   3.59  most  15.3; joined over 12: [1]
+   the same with the rim              99 %   1.46  99.9 %   3.55  most  15.3; joined over 12: [1]
+    outside the mask: 99.9 % 0.00, most 0.3
+    MUST FAIL cure                               99 %  84.51  99.9 % 117.41  most 199.2; joined over 12: [2476, 1400, 1034, 710]
+    MUST FAIL N8                                 99 %   5.06  99.9 %   5.97  most  13.8; joined over 12: [1]
+    light of N less F under the mask: mean -0.002, spread 0.190
+    largest [(2458, 3536, 15.3), (2154, 3621, 7.7), (2389, 3144, 7.0), (2552, 2680, 6.9), (2629, 3506, 6.8), (2534, 4010, 6.5)]
+## scarab-1
+  step, mix F                  signed -0.0042 +- 0.0280, without sign 0.0641 (19) | with the rim signed -0.0140 +- 0.0106, without sign 0.0301 (103)
+  step, mix N                  signed -0.0143 +- 0.0277, without sign 0.0573 (18) | with the rim signed -0.0173 +- 0.0107, without sign 0.0280 (101)
+  step, mix N 4 % brighter     signed +0.0153 +- 0.0288, without sign 0.0784 (18) | with the rim signed +0.0120 +- 0.0108, without sign 0.0353 (101)
+  step, mix N 8 % brighter     signed +0.0453 +- 0.0315, without sign 0.0622 (18) | with the rim signed +0.0461 +- 0.0113, without sign 0.0543 (101)
+  step, mix N 12.5 % brighter  signed +0.0855 +- 0.0350, without sign 0.0916 (18) | with the rim signed +0.0881 +- 0.0119, without sign 0.0900 (101)
+  finished N against F, codes: under the mask                     99 %   1.43  99.9 %   4.14  most   6.7; joined over 12: []
+   the same with the rim              99 %   2.05  99.9 %   5.85  most  16.3; joined over 12: [2]
+    outside the mask: 99.9 % 0.00, most 0.2
+    MUST FAIL cure                               99 %  88.20  99.9 % 102.97  most 110.6; joined over 12: [911, 303, 146, 11]
+    MUST FAIL N8                                 99 %   4.89  99.9 %   6.09  most   9.7; joined over 12: []
+    light of N less F under the mask: mean -0.005, spread 0.235
+    largest [(3931, 4623, 6.7), (4084, 5160, 2.2), (3997, 4508, 1.5), (3935, 4597, 0.3), (4087, 5185, 0.3), (4058, 5159, 0.3)]

@@ -1,0 +1,25 @@
+made: a pale scale, both alike, light .9             brightest photosite 0.92; mask 0 px
+made: the same, a third darker in the cure           brightest photosite 0.92; mask 0 px
+made: a pale scale at .5, in the cure .2             brightest photosite 0.52; mask 0 px
+made: a pale scale at .9, in the cure .4             brightest photosite 0.92; mask 3081 px
+made: lit skin, wide, .9 against .45                 brightest photosite 0.92; mask 40000 px
+made: a hair turned violet, dull (.3)                brightest photosite 0.18; mask 0 px
+made: a hair turned violet, its tip lit (1.2)        brightest photosite 0.71; mask 831 px
+made: a false flat patch, .3 against .02             brightest photosite 0.32; mask 0 px
+made: a false flat patch 4 px from a sound glint     brightest photosite 2.01; mask 0 px
+made: a glint that the cure smears (must be taken)   brightest photosite 2.01; mask 941 px
+## scarab-3 violet hair 3185,2315: within 15 px 0.0%, the mask stands 31 px off; false patch 3832,2517: within 15 px 0.0%, the mask stands 252 px off; flat 4267,2700: within 15 px 0.0%, the mask stands 158 px off; flat 3471,2563: within 15 px 0.0%, the mask stands 172 px off; flat 3972,2460: within 15 px 0.0%, the mask stands 190 px off
+  violet px in bright light: cure 59, on 67, mix 66 | in the mask: cure 0, on 7, mix 7 | sudden red px in the mask: cure 0, on 0, mix 0
+   most new violet: [(3572, 2905, 2.7), (3538, 1773, 1.0), (3131, 2656, 1.0), (3542, 2914, 1.0), (3595, 2975, 1.0), (2816, 800, 0.0)]
+  smears in the judged cells (42% of the place), the cure off by over 12 noises and `on` by under half of that: 28 pieces; taken (over half covered) 10, in part 1, missed 17: [(3738, 2541, 303), (4047, 2829, 272), (3690, 2786, 246), (3141, 2809, 216), (3653, 2585, 209), (3288, 2645, 200), (4142, 2778, 191)]
+  smears in the judged cells (42% of the place), the cure off by over 25 noises and `on` by under half of that: 22 pieces; taken (over half covered) 13, in part 0, missed 9: [(3738, 2541, 186), (3690, 2787, 153), (3287, 2645, 140), (3530, 2803, 130), (3300, 2663, 127), (4046, 2828, 127), (3141, 2809, 123)]
+## scarab-2 flat 2162,3120: within 15 px 0.0%, the mask stands 222 px off; red px in a core 2154,3780: within 15 px 0.0%, the mask stands 29 px off
+  violet px in bright light: cure 93, on 98, mix 96 | in the mask: cure 1, on 4, mix 4 | sudden red px in the mask: cure 0, on 0, mix 0
+   most new violet: [(2557, 2643, 1.9), (2353, 4111, 1.0), (512, 1920, 0.0), (512, 1920, 0.0), (512, 1920, 0.0), (512, 1920, 0.0)]
+  smears in the judged cells (33% of the place), the cure off by over 12 noises and `on` by under half of that: 106 pieces; taken (over half covered) 29, in part 2, missed 75: [(1867, 2546, 762), (2243, 3334, 575), (2095, 2716, 484), (2412, 3084, 467), (2103, 2456, 434), (2433, 3660, 428), (2307, 3535, 425)]
+  smears in the judged cells (33% of the place), the cure off by over 25 noises and `on` by under half of that: 62 pieces; taken (over half covered) 29, in part 0, missed 33: [(2103, 2454, 329), (2433, 3660, 272), (2307, 3536, 267), (2411, 3085, 248), (2238, 3327, 213), (2092, 2717, 198), (2428, 3237, 181)]
+## scarab-1 flat 4328,5297: within 15 px 0.0%, the mask stands 259 px off; flat 4520,4609: within 15 px 0.0%, the mask stands 528 px off
+  violet px in bright light: cure 17, on 17, mix 17 | in the mask: cure 0, on 0, mix 0 | sudden red px in the mask: cure 0, on 0, mix 0
+   most new violet: [(3840, 4172, 0.0), (3840, 4172, 0.0), (3840, 4172, 0.0), (3840, 4172, 0.0), (3840, 4172, 0.0), (3840, 4172, 0.0)]
+  smears in the judged cells (36% of the place), the cure off by over 12 noises and `on` by under half of that: 19 pieces; taken (over half covered) 2, in part 0, missed 17: [(4188, 4995, 317), (4464, 4829, 314), (4348, 4941, 228), (4327, 4907, 222), (4289, 4676, 219), (4383, 5130, 177), (4336, 4609, 165)]
+  smears in the judged cells (36% of the place), the cure off by over 25 noises and `on` by under half of that: 3 pieces; taken (over half covered) 2, in part 0, missed 1: [(4458, 4834, 61)]

@@ -1,0 +1,31 @@
+## scarab-3
+  planted  0.0%: his figure, the step without its sign, middle 0.046, beside 0.023 | mine, with its sign, middle -0.022 +- 0.008 | against the cure 0.124 signed -0.080; pieces 260, with its usual limit 0
+  planted  2.0%: his figure, the step without its sign, middle 0.046, beside 0.026 | mine, with its sign, middle +0.000 +- 0.008 | against the cure 0.121 signed -0.063; pieces 260, with its usual limit -
+  planted  4.0%: his figure, the step without its sign, middle 0.054, beside 0.028 | mine, with its sign, middle +0.016 +- 0.008 | against the cure 0.117 signed -0.051; pieces 260, with its usual limit -
+  planted  8.0%: his figure, the step without its sign, middle 0.072, beside 0.033 | mine, with its sign, middle +0.049 +- 0.008 | against the cure 0.117 signed -0.017; pieces 260, with its usual limit -
+  planted 12.5%: his figure, the step without its sign, middle 0.098, beside 0.035 | mine, with its sign, middle +0.081 +- 0.009 | against the cure 0.130 signed +0.021; pieces 260, with its usual limit -
+  planted 25.0%: his figure, the step without its sign, middle 0.192, beside 0.038 | mine, with its sign, middle +0.189 +- 0.011 | against the cure 0.165 signed +0.127; pieces 260, with its usual limit 0
+  places where `on` is under .7 of the cure beside a glint (rims, or a disc of the cure gone): whole inside 41, whole outside 95, cut by the edge 18: [(0.89, 727, 3198, 2654), (0.74, 278, 3167, 2617), (0.76, 257, 3242, 2618), (0.6, 131, 2832, 2615), (0.69, 167, 3548, 2926), (0.39, 99, 3338, 2906), (0.62, 82, 3075, 2935), (0.8, 153, 4101, 2677)]
+  light of the cure left just outside the mask, over 1.4 times `on`, pieces of 20 px or more: 31: [(111, 3217, 2711), (110, 3483, 2772), (107, 3120, 2961), (75, 3155, 2645), (75, 3134, 2626), (68, 3124, 3092), (63, 3608, 2967), (59, 3085, 2938)]
+  the two merges on the edge, in the root of the light: middle 0.022, 9 of 10 under 0.044, 99 of 100 under 0.076, most 0.194
+## scarab-2
+  planted  0.0%: his figure, the step without its sign, middle 0.041, beside 0.033 | mine, with its sign, middle -0.025 +- 0.008 | against the cure 0.134 signed -0.112; pieces 421, with its usual limit 0
+  planted  2.0%: his figure, the step without its sign, middle 0.041, beside 0.034 | mine, with its sign, middle -0.001 +- 0.008 | against the cure 0.129 signed -0.100; pieces 421, with its usual limit -
+  planted  4.0%: his figure, the step without its sign, middle 0.048, beside 0.035 | mine, with its sign, middle +0.017 +- 0.008 | against the cure 0.125 signed -0.087; pieces 421, with its usual limit -
+  planted  8.0%: his figure, the step without its sign, middle 0.070, beside 0.036 | mine, with its sign, middle +0.048 +- 0.008 | against the cure 0.132 signed -0.062; pieces 421, with its usual limit -
+  planted 12.5%: his figure, the step without its sign, middle 0.100, beside 0.036 | mine, with its sign, middle +0.084 +- 0.009 | against the cure 0.125 signed -0.036; pieces 421, with its usual limit -
+  planted 25.0%: his figure, the step without its sign, middle 0.191, beside 0.037 | mine, with its sign, middle +0.186 +- 0.011 | against the cure 0.145 signed +0.060; pieces 421, with its usual limit 0
+  places where `on` is under .7 of the cure beside a glint (rims, or a disc of the cure gone): whole inside 84, whole outside 144, cut by the edge 25: [(0.64, 442, 2681, 3296), (0.53, 275, 2081, 3779), (0.53, 263, 2709, 3819), (0.69, 292, 2554, 3647), (0.14, 357, 1886, 2519), (0.8, 237, 2501, 3788), (0.81, 217, 2202, 3773), (0.79, 191, 2556, 2636)]
+  light of the cure left just outside the mask, over 1.4 times `on`, pieces of 20 px or more: 46: [(160, 2341, 4104), (135, 2568, 3640), (109, 2078, 3771), (89, 2710, 3833), (86, 2561, 2910), (78, 2673, 3301), (78, 1895, 2522), (76, 2213, 3773)]
+  the two merges on the edge, in the root of the light: middle 0.022, 9 of 10 under 0.043, 99 of 100 under 0.076, most 0.160
+## scarab-1
+  planted  0.0%: his figure, the step without its sign, middle 0.030, beside 0.024 | mine, with its sign, middle -0.014 +- 0.011 | against the cure 0.083 signed -0.059; pieces 103, with its usual limit 0
+  planted  2.0%: his figure, the step without its sign, middle 0.028, beside 0.026 | mine, with its sign, middle -0.001 +- 0.011 | against the cure 0.072 signed -0.046; pieces 103, with its usual limit -
+  planted  4.0%: his figure, the step without its sign, middle 0.037, beside 0.031 | mine, with its sign, middle +0.015 +- 0.011 | against the cure 0.067 signed -0.026; pieces 103, with its usual limit -
+  planted  8.0%: his figure, the step without its sign, middle 0.059, beside 0.037 | mine, with its sign, middle +0.051 +- 0.011 | against the cure 0.064 signed +0.011; pieces 103, with its usual limit -
+  planted 12.5%: his figure, the step without its sign, middle 0.096, beside 0.042 | mine, with its sign, middle +0.092 +- 0.012 | against the cure 0.092 signed +0.051; pieces 103, with its usual limit -
+  planted 25.0%: his figure, the step without its sign, middle 0.190, beside 0.054 | mine, with its sign, middle +0.190 +- 0.014 | against the cure 0.167 signed +0.135; pieces 103, with its usual limit 0
+  places where `on` is under .7 of the cure beside a glint (rims, or a disc of the cure gone): whole inside 14, whole outside 62, cut by the edge 2: [(0.5, 155, 3883, 5129), (0.6, 72, 3866, 5180)]
+  light of the cure left just outside the mask, over 1.4 times `on`, pieces of 20 px or more: 5: [(57, 3886, 5125), (56, 4085, 5192), (52, 5067, 5512), (33, 3850, 5628), (24, 5069, 5492)]
+  the two merges on the edge, in the root of the light: middle 0.021, 9 of 10 under 0.040, 99 of 100 under 0.068, most 0.098
+by lot: [('scarab-3', 3687, 2879), ('scarab-2', 2208, 3760), ('scarab-2', 2485, 3675), ('scarab-3', 3249, 2893), ('scarab-2', 2210, 3692), ('scarab-2', 2302, 4026), ('scarab-2', 2483, 3543), ('scarab-1', 4064, 5172), ('scarab-2', 2671, 3245), ('scarab-2', 2581, 3096)]

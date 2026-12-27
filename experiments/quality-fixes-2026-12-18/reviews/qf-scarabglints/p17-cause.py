@@ -1,0 +1,5 @@
+"""Do the px that part outside the mask lie where the two outlines part?"""
+from rv import *
+a, b = (np.load(R / f'out/{k}.npy', mmap_mode='r') for k in ('same', 'new')); mm = np.load(R / 'out/mask-file.npy'); H, W = mm.shape; al = [np.load(R / f'out/alpha-{k}.npy') for k in ('same', 'new')]; q = np.zeros((H, W), np.uint8); h, w = min(H, 9504 - 181), min(W - 44, 6336); q[:h, 44:44 + w] = (al[0] != al[1])[181:181 + h, :w]; rim = [np.load(R / f'out/alpha-rim-{k}.npy') for k in ('same', 'new')]; print('outlines before the hold part at', int((rim[0] != rim[1]).sum()), 'px, after it at', int(q.sum()))
+D = np.abs(a[:].astype(np.int32) - b[:]).max(2) / 257; g = cv2.dilate(q, np.ones((3, 3), np.uint8)) > 0; o = mm == 0
+for t in (1, 4, 8): s = o & (D > t); print(f'outside the mask over {t}: {int(s.sum())} px; within 1 px of where the outlines part {int((s & g).sum())}; the rest lies within 12 px of the mask {int((s & ~g & (cv2.distanceTransform((mm == 0).astype(np.uint8), 2, 5) <= 12)).sum())}; most of the rest {D[s & ~g].max() if (s & ~g).any() else 0:.1f}')
