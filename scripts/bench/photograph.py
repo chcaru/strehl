@@ -29,6 +29,7 @@ from .help import call
 
 MASTER = 'Strehl scene-linear master'
 _open = []                                          # the stack opened last: a bare function is looked at on it
+_heard = []                                         # lists of whoever wants to know what is opened while a function runs
 
 
 for _stream in (sys.stdout, sys.stderr):            # a plain Windows shell knows 256 signs; no other one may end a program
@@ -197,6 +198,8 @@ def stack(which, *, name=None, author=None, master=None):
     if master:
         S.master = master
     _open[:] = [S]
+    for heard in _heard:
+        heard.append(S)
     print(S)
     return S
 

@@ -576,7 +576,7 @@ fn context(app: &mut StrehlApp) -> BatchContext {
     BatchContext {
         recipe_json: serde_json::to_vec_pretty(&recipe).unwrap(),
         ground_spots: recipe.ground_spots.clone(),
-        relief: recipe.relief,
+        relief: strehl_edit::ReliefFile::of(&recipe),
         plate: recipe.plate,
         key_areas: strehl_edit::KeyAreasFile::of(&recipe),
         job,

@@ -1,14 +1,16 @@
 """What `layer` lays when it is handed no array: the light that a function makes, or the picture of another capture. Either is
 reckoned here, in this process, and kept as pixels; nothing of it runs again by itself."""
+import contextlib
 import inspect
 import json
 import pathlib
+import sys
 import types
 
 import numpy as np
 
 from . import passes, photograph as ph
-from .place import Code, leans_on
+from .place import Code, _names, leans_on
 
 TILE, ROWS, LARGE = 256, 1024, 8e6                  # LARGE: pixels, above which a place is made in strips
 COVERS = {'drawn', 'added'}                         # layers whose light closes something that the captures show
@@ -161,6 +163,7 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
     from .field import Field
     code = Code(S, f, after='curve' if after else None, inside=None if full is None else Field.of(full, S, 1), margin=margin,
                 handles=handles)
+    opened = []
     x, y, w, h = box
     if after:
         beneath = Picture(S, settings, full=True)
@@ -169,6 +172,7 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
         code._source = _Under(beneath)
     else:
         code.beneath = Beneath(S, settings)
+    ph._heard.append(opened)
     try:
         for r in looked_at(mask, box):
             if code.reaches_further(r):
@@ -180,6 +184,8 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
     except Exception as error:
         error.add_note(f'Nothing was laid: {code.name} did not end, and the photograph is as it was.')
         raise
+    finally:
+        ph._heard[:] = [o for o in ph._heard if o is not opened]
     mask = mask[y:y + h, x:x + w]
     kept = 0
     if not after:
@@ -194,7 +200,8 @@ def of_function(S, f, settings, *, after, inside, margin, handles):
         what['made_by'] = f.made_by
     if kept:
         print(f'  a heal stays as it is: {kept} pixels under it are left out, for this light is of before the heals')
-    return light, mask, (x, y), what, read_by(S, f, code.handles), _owing(code.marks)
+    own, passes, owes = read_by(S, f, code.handles, opened)       # and what it opened itself
+    return light, mask, (x, y), what, (own, passes), list(dict.fromkeys(_owing(code.marks) + owes))
 
 
 def _owing(handed):
@@ -235,40 +242,96 @@ def _plain(v):
         return type(v).__name__, False
 
 
-def _held(what, deep=3, seen=None):
-    """A function and all that it takes from around it, and what objects of one's own among that hold: three deep."""
-    seen = {} if seen is None else seen
-    for w in list(leans_on(what, seen)):
+DEEP = 6                                            # objects that hold one another, as far as they are followed
+
+
+def _held(what):
+    """A function and all that it takes from around it, and what objects, classes and modules of one's own among that hold: six deep."""
+    seen, now = {}, [what]
+    for deep in range(DEEP + 1):
+        found = [w for one in now for w in _leans(one, seen)]
+        yield from found
+        now = [held for w in found for held in _holds(w)] if deep < DEEP else []
+
+
+def _leans(what, seen):
+    """What place.leans_on gives, and the classes that it passes over: a class may hold a picture too."""
+    if isinstance(what, type) and id(what) not in seen:
+        seen[id(what)] = what
+        yield what
+    for w in leans_on(what, seen):
         yield w
-        own = not isinstance(w, (types.FunctionType, types.MethodType)) and not type(w).__module__.startswith(__package__)
-        if deep and own and hasattr(w, '__dict__'):
-            for held in [*vars(w).values(), getattr(type(w), '__call__', None)]:
-                yield from _held(held, deep - 1, seen)
+        inside = [*(w.__globals__.get(n) for n in _names(w.__code__)), *_cells(w)] if isinstance(w, types.FunctionType) else \
+            w.values() if isinstance(w, dict) else w if isinstance(w, (list, tuple, set, frozenset)) else ()
+        for one in inside:
+            if isinstance(one, type) and id(one) not in seen:
+                seen[id(one)] = one
+                yield one
+
+
+def _cells(f):
+    for cell in f.__closure__ or ():
+        with contextlib.suppress(ValueError):       # a cell that is not filled yet
+            yield cell.cell_contents
+
+
+def _holds(w):
+    """What one object of somebody's own holds: its attributes, its slots and those of its class; and of a module of somebody's own what
+    a function names there. The bench's own objects, and those of a library, are not looked into."""
+    if isinstance(w, types.FunctionType):
+        names = _names(w.__code__)
+        mine = [m for m in (*(w.__globals__.get(n) for n in names), *_cells(w)) if isinstance(m, types.ModuleType) and _own(m.__name__)]
+        return [vars(m)[n] for m in mine for n in names if n in vars(m)]
+    if isinstance(w, (types.MethodType, dict, list, tuple, set, frozenset)) or type(w).__module__.partition('.')[0] == __package__:
+        return []
+    kind = w if isinstance(w, type) else type(w)
+    held = [] if w is kind else [*getattr(w, '__dict__', {}).values()]
+    for k in kind.__mro__ if _own(kind.__module__) else ():
+        held += [v for n, v in vars(k).items() if not isinstance(v, types.MemberDescriptorType) and (n == '__call__' or not n.startswith('__'))]
+        if w is not kind:
+            slots = vars(k).get('__slots__', ())
+            held += [getattr(w, n) for n in ([slots] if isinstance(slots, str) else slots) if n != '__dict__' and hasattr(w, n)]
+    return [getattr(v, '__func__', None) or getattr(v, 'fget', None) or v for v in held]
+
+
+def _own(module):
+    """Whether a module is somebody's own, and none of Python's, of a library that comes with the bench, or of the bench."""
+    top = (module or '').partition('.')[0]
+    return top == '__main__' or top not in {*sys.stdlib_module_names, __package__, 'numpy', 'scipy', 'PIL', 'tifffile'}
 
 
 def read_by(S, *what):
-    """Of the pictures and photographs that a function takes from around it: the marks of their layers, and those of another
-    capture, whose light may be in what it gives. An array has no such word on it."""
-    from .develop import Finished, Picture
-    marks, other = [], []
+    """Of the pictures and photographs that a function takes from around it: the marks of their layers, the masters of another
+    capture whose light may be in what it gives, with the finished files, for the records beside both, and what the light of
+    these pictures owes. An array has no such word on it."""
+    from .develop import Finished, Picture, as_it_is, handed_in
+    marks, other, files, owes = [], [], [], []
     for w in {id(v): v for one in what for v in _held(one)}.values():
         if isinstance(w, (Picture, Finished)):
             told, S2 = _of(w), w.S
+            owes += _owing(handed_in(w))
+            if as_it_is(w):
+                files.append((w.name, w.path))      # the model reads what its record owes
+            else:
+                owes += [d for q in w.settings.get('layers', []) for d in q.get('owed', [])]
         elif isinstance(w, ph.Stack):
             told, S2 = [], w
         else:
             continue
         marks += told
         for one in [S2, *(S2.passes[1:] if S2 is S else [])] if S2 is not None else []:
+            if not one.master.is_file():            # held by something, and gone: none of its light was read now
+                continue
             if ph.fingerprint(one.master) != ph.fingerprint(S.master):
                 other.append((one.name, one.master))
-    return list(dict.fromkeys((['mixed'] if other else []) + marks)), list(dict.fromkeys(other))
+    return list(dict.fromkeys((['mixed'] if other else []) + marks)), list(dict.fromkeys(other + files)), owes
 
 
 def _of(picture):
-    """What a picture says of its light: the marks of its layers, and that code made it which said nothing."""
-    from .develop import RUN_MARKS, Kept, marks_of
-    return [m for m in marks_of(picture) if m not in RUN_MARKS] + (['not declared'] if picture.code or isinstance(picture, Kept) else [])
+    """What a picture says of its light: the marks of its layers, and that code made it which said nothing. What a merge that was
+    handed in says is no mark of a layer: it is owed."""
+    from .develop import RUN_MARKS, Kept, handed_in, marks_of
+    return [m for m in marks_of(picture) if m not in (*RUN_MARKS, *handed_in(picture))] + (['not declared'] if picture.code or isinstance(picture, Kept) else [])
 
 
 # ---- the picture of another capture ----
@@ -301,15 +364,14 @@ def of_picture(S, picture, settings, *, after, inside, detail, covers):
         if detail != 'mask' and (S.size[0] * S.size[1] <= LARGE or w * h > LARGE / 4):
             under.whole()
         stands = lambda r: under.crop(r).astype(np.float32) / 65535
-        marks = [m for m in _of(picture) if m not in handed_in(picture)]
+        marks = _of(picture)
         said = picture.said
     else:
         source, stands = Beneath(other, picture.settings), Beneath(S, settings)
         marks = list(dict.fromkeys(m for q, _ in source.over for m in q['marks']))
         said = f'master {ph.label(other.master, other)}, without its own settings, which lie after this place'
     under_it = {} if as_it_is(picture) else picture.settings
-    owed = [w for q in under_it.get('layers', []) if after or q['curve'] == 'before' for w in q.get('owed', [])]
-    owed += [w for w in _owing(handed_in(picture)) if after and w not in owed]
+    owed = list(dict.fromkeys(w for q in under_it.get('layers', []) if after or q['curve'] == 'before' for w in q.get('owed', [])))
     size = (picture.wide, picture.high) if isinstance(picture, Finished) else other.size
     light, shown = np.empty((h, w, 3), np.float32), mask[y:y + h, x:x + w].copy()
     W, H = S.size
@@ -325,6 +387,8 @@ def of_picture(S, picture, settings, *, after, inside, detail, covers):
         light[rows] = out[r[1] - y0:r[1] - y0 + r[3], x - x0:x - x0 + w]
     if detail != 'mask':
         shown = (shown > 0).astype(np.float32)      # the share of each is in the light already
+    # Asked now that its light is made: a code may say only while it runs what it was handed.
+    owed += [w for w in _owing(handed_in(picture)) if after and w not in owed]
     out_of_it = ~np.isfinite(light).all(-1) & (shown > 0)
     if out_of_it.any():
         shown[out_of_it] = 0

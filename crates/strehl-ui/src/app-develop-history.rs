@@ -9,6 +9,7 @@ use eframe::egui::{Align2, FontId, Rect, Sense};
 const ROW: f32 = 44.0;
 /// Only the person says it, by this.
 const BELONGS: &str = "Same photograph, merged again";
+pub(crate) const SHUT_OUT: &str = "Shut out the damaged line";
 pub(super) const ALLOW: &str = "Allow layers";
 const FORBID: &str = "No longer";
 const LAYERS_ALLOWED: &str = "An agent may lay its own light over photographs of this library.";
@@ -232,12 +233,17 @@ impl StrehlApp {
                 "{why}. Your edits are saved all the same. Undo holds those made since, the last \
                  64 of them."
             );
+            let damaged = self.editor.history.can_shut_out;
             let links: &[&str] = match self.editor.history.may_belong() {
                 true => &[BELONGS],
+                false if damaged => &[SHUT_OUT],
                 false => &[],
             };
             if style::notice_line(ui, &pal, Mark::Warn, &said, links).is_some() {
-                self.editor.belongs_here();
+                match damaged {
+                    true => self.editor.shut_out_damaged_lines(),
+                    false => self.editor.belongs_here(),
+                }
                 return;
             }
         }

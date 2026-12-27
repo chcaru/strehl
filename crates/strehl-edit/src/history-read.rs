@@ -279,7 +279,7 @@ pub(super) fn written(line: &mut Line) -> Result<Vec<u8>> {
     Ok(text)
 }
 
-fn as_written(text: &[u8]) -> bool {
+pub(super) fn as_written(text: &[u8]) -> bool {
     let Some(at) = text.len().checked_sub(CHECK) else {
         return false;
     };
@@ -348,6 +348,14 @@ fn understood(text: &[u8]) -> Result<Line, (Option<u64>, String)> {
     let error = match serde_json::from_slice::<Line>(text) {
         Ok(line) => match sane(&line) {
             Ok(()) => return Ok(line),
+            // No newer one: the word for what it does is spoilt.
+            Err(_)
+                if !as_written(text)
+                    && line.needs.is_none_or(|f| f <= HISTORY_FORMAT)
+                    && !ACTS.contains(&line.act.as_str()) =>
+            {
+                return Err((Some(line.n), format!("line {} is damaged", line.n)));
+            }
             Err(why) => return Err((Some(line.n), format!("{why:#}"))),
         },
         Err(error) => error,
@@ -378,11 +386,17 @@ fn understood(text: &[u8]) -> Result<Line, (Option<u64>, String)> {
     Err((n, why))
 }
 
-/// Does it end in a check, whether that fits or not? Then it was written whole.
+/// The check that it ends in, whether that fits or not.
+pub(super) fn own_check(text: &[u8]) -> Option<String> {
+    let end = text.len().checked_sub(CHECK).map(|at| &text[at..])?;
+    let check = end.strip_prefix(b",\"check\":\"")?.strip_suffix(b"\"}")?;
+    let is_one = check.iter().all(u8::is_ascii_hexdigit);
+    is_one.then(|| String::from_utf8_lossy(check).into_owned())
+}
+
+/// Does it end in a check? Then it was written whole.
 fn has_check(text: &[u8]) -> bool {
-    let end = text.len().checked_sub(CHECK).map(|at| &text[at..]);
-    let check = end.and_then(|e| e.strip_prefix(b",\"check\":\"")?.strip_suffix(b"\"}"));
-    check.is_some_and(|c| c.iter().all(u8::is_ascii_hexdigit))
+    own_check(text).is_some()
 }
 
 /// The beginning of line `n` and no more: not a whole line in another form.
@@ -412,6 +426,7 @@ impl History {
             links: Vec::new(),
             base: None,
             closed: None,
+            damage: Vec::new(),
             stranger: None,
             noticed: Vec::new(),
             linear_gone: None,
@@ -419,8 +434,10 @@ impl History {
             no_layers: HashSet::new(),
             torn: 0,
             file: OnDisk::Unknown,
+            relief_as_before: false,
         };
         let mut texts = Vec::new();
+        let start = |text: &[u8]| text.as_ptr() as usize - bytes.as_ptr() as usize;
         // The line end of the file, not of the line: whoever writes after a
         // power cut begins with one, and may be cut off in turn.
         let ended = bytes[bytes.trim_ascii_end().len()..].contains(&b'\n');
@@ -459,13 +476,16 @@ impl History {
                 {
                     history.torn += 1;
                 }
-                Err(wrong) => bad.push(wrong),
+                Err(wrong) => {
+                    history.damaged(text, wrong.0, (start(text), expected, next));
+                    bad.push(wrong);
+                }
             }
         }
         if good.is_empty() && bad.is_empty() {
             return history;
         }
-        history.in_order(good, &mut bad);
+        history.in_order(good, &mut bad, start);
         history.missing_and_changed(&bad);
         match history.lines.first().filter(|l| l.n == 0) {
             Some(first) => {
@@ -494,13 +514,29 @@ impl History {
         history
     }
 
-    fn in_order(&mut self, mut good: Vec<(Line, &[u8])>, bad: &mut Vec<(Option<u64>, String)>) {
+    fn in_order(
+        &mut self,
+        mut good: Vec<(Line, &[u8])>,
+        bad: &mut Vec<(Option<u64>, String)>,
+        start: impl Fn(&[u8]) -> usize,
+    ) {
         if !good.is_sorted_by_key(|(l, _)| l.n) {
             self.noticed
                 .push("lines stand in another order than they were written in".into());
             good.sort_by_key(|(l, _)| l.n);
         }
         let mut before: &[u8] = b"";
+        // Of two lines with one number the right one is the one that the rest was written after.
+        let twice = good.windows(2).any(|w| w[0].0.n == w[1].0.n);
+        let named: HashSet<(u64, String)> = match twice {
+            true => good
+                .iter()
+                .map(|(l, _)| (l.n.wrapping_sub(1), l.prev.clone()))
+                .collect(),
+            false => HashSet::new(),
+        };
+        let worth =
+            |n: u64, link: String, text: &[u8]| (named.contains(&(n, link)), as_written(text));
         let (mut changed, mut by_hand) = (Vec::new(), Vec::new());
         for (line, text) in good {
             if self.lines.last().is_some_and(|l| l.n == line.n) {
@@ -509,6 +545,14 @@ impl History {
                 } else {
                     let why = format!("two lines have the number {}", line.n);
                     bad.push((Some(line.n), why));
+                    let there = self.links.last().cloned().unwrap_or_default();
+                    let second =
+                        worth(line.n, link(&line, text), text) > worth(line.n, there, before);
+                    let wrong = if second { before } else { text };
+                    self.damaged(wrong, Some(line.n), (start(wrong), line.n, None));
+                    if let Some(damage) = self.damage.last_mut() {
+                        (damage.second, damage.newer) = (true, false);
+                    }
                 }
                 continue;
             }

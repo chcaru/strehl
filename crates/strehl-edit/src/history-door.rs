@@ -74,7 +74,7 @@ pub fn read_settings(edits: &Path) -> Result<Option<DevelopmentRecipe>> {
     }
     if let Some(file) = beside::<ReliefFile>(&crate::relief_path(edits))? {
         file.validate()?;
-        recipe.relief = file.relief;
+        file.give(&mut recipe);
     }
     if let Some(file) = beside::<PlateFile>(&crate::plate_path(edits))? {
         file.validate()?;
@@ -109,6 +109,16 @@ pub fn history_refusal(error: &anyhow::Error) -> Value {
 /// Answer one question. `person` says that a person asks: without it nobody
 /// signs as one.
 pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
+    let mut begun = None;
+    let answer = answered(ask, person, &mut begun);
+    if let (Err(_), Some(edits)) = (&answer, begun) {
+        // Nothing was changed, so no history is begun by it either.
+        let _ = History::take_back_a_beginning(&edits);
+    }
+    answer
+}
+
+fn answered(ask: &Value, person: bool, begun: &mut Option<PathBuf>) -> Result<Value> {
     let ask: Ask = serde_json::from_value(ask.clone()).context("the question")?;
     ensure!(
         !ask.edits.as_os_str().is_empty(),
@@ -132,9 +142,9 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
     let both = |n: Option<u64>, check: &str| n.is_some() != check.is_empty();
     let step = !person && matches!(ask.call.as_str(), "step" | "record" | "layer");
     // Settings with a layer are refused by every desktop where the history is off.
+    let switched_on = std::env::var("STREHL_EDIT_HISTORY").is_ok_and(|v| v == "on");
     ensure!(
-        !matches!(ask.call.as_str(), "layer" | "may lay")
-            || std::env::var("STREHL_EDIT_HISTORY").is_ok_and(|v| v == "on"),
+        !matches!(ask.call.as_str(), "layer" | "may lay") || switched_on,
         "A layer needs the history that is still behind a setting: STREHL_EDIT_HISTORY=on, here and \
          where the desktop is started. Nothing was changed"
     );
@@ -179,9 +189,11 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
                 (None, Some(begin)) => settings_from(begin)?,
                 (None, None) => DevelopmentRecipe::default(),
             };
+            *begun = Some(ask.edits.clone());
             History::begin(&ask.edits, &begin)?
         }
     };
+    history.relief_as_before = !switched_on;
     // What another Strehl changed meanwhile comes first.
     let found = match &on_disk {
         Some(recipe) if history.read_only().is_none() => {
@@ -305,6 +317,15 @@ pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
         "let go" => history.let_go(&by, &say)?,
         "belongs" => history.belongs(&by, &ask.why)?,
         "merged again" => history.merged_again(&by, &say)?,
+        // The file with all of it is kept beside it: `kept_as` names it.
+        "shut out" => {
+            let shut = history.shut_out(&by, || read_settings(&ask.edits))?;
+            return Ok(json!({
+                "shut_out": shut, "last": history.last(), "check": history.check(history.last()),
+                "read_only": history.read_only(), "noticed": history.noticed(),
+                "settings": all_settings(&history.settings(ask.on)?)?,
+            }));
+        }
         "limit" => history.limit(&by, &ask.only, ask.place.clone(), &say)?,
         other => bail!("no question is called \u{201c}{other}\u{201d}"),
     };

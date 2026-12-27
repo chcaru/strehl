@@ -357,11 +357,11 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
         window too, and again= mends it.
     What it says of itself: 'mixed' for light of another capture, with both named. A mix, or a function that took a
         picture or another capture from around it, straight or held by an object of yours, carries the marks of what it
-        read too, and what the render of that capture still owes, as NOT TIMED. Nobody knows of an array that a function
-        took from around it where it came from, nor what it reached through a module or opened inside itself with stack():
-        then neither 'mixed' nor NOT TIMED is said. Say it yourself: marks=['mixed'], and in why= what
-        marks_of(that capture).owed says. A place that finish(w, light=...) made of a merge of yours owes what that merge
-        owes: NOT TIMED, NOT CLEARED, and by which rule it was merged.
+        read too, and what the render of that capture still owes, as NOT TIMED. So does what it opened inside itself with
+        stack(), and what your own classes and modules hold, six objects deep. Nobody knows of an array where it came from,
+        nor what lies deeper, or in a container of a library: then neither 'mixed' nor NOT TIMED is said. Say it yourself:
+        marks=['mixed'], and in why= what marks_of(that capture).owed says. A place that finish(w, light=...) made of a
+        merge of yours owes what that merge owes: NOT TIMED, NOT CLEARED, and by which rule it was merged.
     A map drawn from both captures: they do not lie on one another as they come. Lay the other one whole, read
         develop(S).whole(), which has it on the grid of S, take it off again with undo, and draw the mask from the two.
     The black ground: a layer lights it in both places, and before the curve the ground key does not take it off again: a
@@ -437,30 +437,22 @@ def _again(S, n, given):
                               f'. Take it off first with undo(S, step={later}), then layer(S, again={n}), and lay it again after that')
             redo.append(later)
     asks = {m: dict(known[m]) if m in known else _as_written(S, rows[m], given) for m in redo}
-    for ask in asks.values():
-        ask['light'] = _anew(ask['light'])
     if asks[n]['handles'] and given.get('handles'):
         given = given | {'handles': asks[n]['handles'] | given['handles']}
     asks[n] |= given
-    off, new = [], []
+    now = lambda ask, without=(): ask | {'light': _anew(ask['light'], S, without)}
+    since, new = _ask(S, 'begin')['last'], []
     S._quiet = True
     try:
-        first = _reckoned(S, asks[n], without=redo)  # it may fail: nothing was touched yet
+        first = _reckoned(S, now(asks[n], redo), without=redo)      # it may fail: nothing was touched yet
         others = [(q.name, str(q.master)) for q in getattr(S, 'passes', [S])[1:]] if len(redo) > 1 else []      # what the later ones may owe since
         _ask(S, 'may lay', owed=first[3].get('owed', []), passes=[*first[3].get('passes', []), *others])
         for m in redo:
-            off.append(undo(S, step=m, why='run again over what stands now').lines[0])
-        for m in redo:
-            new.append(_lay(S, asks[m], first if m == n else _reckoned(S, asks[m])))
+            undo(S, step=m, why='run again over what stands now')
+        for m in redo:                              # by now those that are still to come are off, in the settings too
+            new.append(_lay(S, asks[m], first if m == n else _reckoned(S, now(asks[m]))))
     except BaseException as why:
-        left = []
-        for m, line in [*zip(redo, [d.lines[0] for d in new])][::-1] + [*zip(redo, off)][::-1]:
-            try:
-                undo(S, step=line, why='it could not be run again: all is as it was')
-            except Exception as no:                 # noqa: BLE001 - the others go back all the same
-                left.append((f'step {m} is off now, in every picture and export: undo(S, step={line}) brings it back' if line in off else
-                             f'step {line} lies there, in place of step {m}: undo(S, step={line}) takes it off') + f'. ({no})')
-        if left:
+        if left := _back(S, redo, since):
             raise Refused(f'{type(why).__name__}: {why}. And not all is as it was: {" ".join(left)}') from why
         raise
     finally:
@@ -470,16 +462,44 @@ def _again(S, n, given):
     return new[0]
 
 
-def _anew(light):
-    """A picture of develop as it would be made now: its photograph's settings may have changed since. One whose settings were
+def _back(S, redo, since):
+    """After a run again that did not end: what it laid goes off, and what it took off comes back. The file is asked for both, for a
+    stop by hand may fall between a line and the answer that names it. Gives what is not as it was, in words."""
+    left = []
+    try:
+        rows = [r for r in Kept.history(S, everything=True) if r.n > since and r.state == 'on']
+    except Exception as no:                         # noqa: BLE001 - the first error is the one that is raised
+        return [f'{_list(redo)} may be off, and nobody can say it now ({no}). S.history() shows what is off']
+    for r in reversed(rows):
+        took = [m for m in redo if m in r.all.get('of', [])] if r.act == 'undo' else []
+        if not took and not (r.act == 'step' and r.all.get('kind') == 'layer' and r.by == S.author):
+            continue
+        try:
+            undo(S, step=r.n, why='it could not be run again: all is as it was')
+        except Exception as no:                     # noqa: BLE001 - the others go back all the same
+            no = str(no).replace(' Nothing was changed.', '').replace('. Nothing was changed', '')      # that one was refused, and this is not all
+            left.append((f'{_list(took)} is off now, in every picture and export: undo(S, step={r.n}) brings it back' if took else
+                         f'step {r.n} lies there, and does not belong: undo(S, step={r.n}) takes it off') + f'. ({no})')
+    return left
+
+
+def _anew(light, S, without=()):
+    """A picture of develop as it would be made now: its photograph's settings may have changed since. Of this photograph it is made
+    without the layers of the steps `without`, which are run again: their own light would be in it twice. One whose settings were
     given whole, as those of a kept name, is that one for good."""
-    from .develop import Picture
+    from .develop import Picture, _mixed, numbered
     if not isinstance(light, Picture) or light.whole_settings:
         return light
     code = light.code and copy.copy(light.code)
     if code:
         code.beneath, code.measured, code.marks = None, {}, list(code.marks)
-    return Picture(light.S, light.asked, code)
+    own = without and not (isinstance(light.asked, str) or 'layers' in (light.asked or {})) and _edits(light.S) == _edits(S)
+    if not own:
+        return Picture(light.S, light.asked, code)
+    its = _mixed(light.S, light.asked)
+    picture = Picture(light.S, numbered(its | {'layers': [q for q in its.get('layers', []) if int(q['id']) not in without]}), code, full=True)
+    picture.asked = light.asked
+    return picture
 
 
 def _as_written(S, row, given):
@@ -738,7 +758,7 @@ def _ask(S, what, /, **ask):
         again = '. S.history() shows it' if got.get('look_again') else ''
         if 'the same photograph, merged again' in got['refused'] and what != 'merged again':
             again = '. merged_again(S) says so, if the render left its .made.toml beside the picture'
-        raise Refused(_plain(got['refused']) + ('.' if lies else '') + lies + again)
+        raise Refused(_way_out(_plain(got['refused'])) + ('.' if lies else '') + lies + again)
     if 'settings' in got and what not in ('version', 'settings'):
         S._from, S._stands = _end(got), got['settings']
         if getattr(S, '_seen', None) is None:
@@ -753,6 +773,14 @@ def _ask(S, what, /, **ask):
     if what != 'report' and not getattr(S, '_quiet', False):
         _tell(S, got)
     return got
+
+
+def _way_out(said):
+    """Where a line of the history is damaged: only its person shuts it out, for a hold or a limit of theirs may have stood in it."""
+    if 'cannot be read whole' not in said or 'damaged' not in said:
+        return said
+    return said + ('. Ask the person: Develop says this too, and has the button that shuts out the damaged line where that can be done. '
+                   'The rest of the history goes on then, and the whole file is kept')
 
 
 def _tell(S, got):
@@ -975,7 +1003,7 @@ class History(list):
         if self.noticed:
             lines.append(f'Not as it was written: {"; ".join(self.noticed)}. It is used as it stands.')
         if self.read_only:
-            lines.append(self.read_only)
+            lines.append(_way_out(self.read_only))
         return '\n'.join(lines)
 
 
