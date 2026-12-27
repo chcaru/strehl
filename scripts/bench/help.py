@@ -277,7 +277,8 @@ def which(said):
     elif switch['stage'] == 'machine':
         kind = 'it changes no pixel, so there is nothing to compare'
     elif 'add --finish' in said:
-        kind = (f"it acts after the merge. finish(w, w.recipe | {{'{name}': ...}}) carries this place on to the finished "
+        light = ', light=a' if 'Not beside --rule' in said else ''    # a is what the rule folded
+        kind = (f"it acts after the merge. finish(w, w.recipe | {{'{name}': ...}}{light}) carries this place on to the finished "
                 'picture under it' + (', with alone=True' if '--alone' in said else ''))
     elif switch['stage'] == 'after' or name.startswith('STREHL_GLINT_LAYER'):
         kind = (f'it acts after the merge, and no window holds that. Render the whole picture under it: {TONIGHT}, '

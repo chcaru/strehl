@@ -1,0 +1,14 @@
+slot gpu.lock
+nothing | (150, 0.0, 182, 1.3000000000000003)
+in the open | (3580, 0.006, 182, 2.6)
+if plane > 0 | (3582, 0.004, 182, 2.6999999999999997)
+if size > 0 && plane > 0 || y < 0 | (3597, 0.004, 182, 1.6)
+a function, called where size > 0 | (3594, 0.004, 182, 2.8)
+a function right of && | (3602, 0.004, 182, 2.8)
+a function right of || | (3603, 0.004, 182, 2.9000000000000004)
+a function in select() | (3593, 0.006, 182, 2.8)
+five deep, 14 lines each | (3590, 0.004, 182, 2.6999999999999997)
+ten in a row, 7 lines each | (3600, 0.004, 182, 2.8000000000000003)
+a switch by plane, 30 cases, 2 lines each | (3098, 0.001, 182, 1.8000000000000003)
+behind an early return | (3587, 0.005, 182, 2.6999999999999997)
+

@@ -1,0 +1,20 @@
+slot gpu.lock
+, processor [709, 662, 956], on values [833.76276, 121.183395, 12788.949]
+unequal exposure 601x442, 15 planes, haze from 2: sums 0 of 5828984 apart; light, mask, notes [0, 0, 0]; acts at 26922, notes at 23709, subnormal best 245; a flipped bit at three places: card [0, 655, 298], processor [0, 655, 298], on values [826.9644, 94.47345, 6877.535]
+unequal exposure 601x442, 15 planes, haze from 1: sums 0 of 5828984 apart; light, mask, notes [0, 0, 0]; acts at 24864, notes at 23253, subnormal best 245; a flipped bit at three places: card [0, 655, 303], processor [0, 655, 303], on values [826.9644, 94.47345, 6877.535]
+a group at every plane 601x442, 15 planes, haze from 2: sums 0 of 5828984 apart; light, mask, notes [0, 0, 0]; acts at 26564, notes at 29001, subnormal best 59; a flipped bit at three places: card [0, 27, 278], processor [0, 27, 278], on values [939.5641, 52.614304, 6955.971]
+a group at every plane 601x442, 15 planes, haze from 1: sums 0 of 5828984 apart; light, mask, notes [0, 0, 0]; acts at 24674, notes at 28821, subnormal best 59; a flipped bit at three places: card [0, 27, 274], processor [0, 27, 274], on values [939.5641, 52.614304, 6955.971]
+no noise, exact zeros and constants 511x513, 11 planes, haze from 2: sums 0 of 5753391 apart; light, mask, notes [0, 0, 0]; acts at 8109, notes at 41752, subnormal best 0; a flipped bit at three places: card [0, 775, 932], processor [0, 775, 932], on values [810.0, 130.32439, 64.0]
+no noise, exact zeros and constants 511x513, 11 planes, haze from 1: sums 0 of 5753391 apart; light, mask, notes [0, 0, 0]; acts at 6330, notes at 41514, subnormal best 0; a flipped bit at three places: card [0, 776, 932], processor [0, 776, 932], on values [810.0, 130.32439, 64.0]
+wild numbers 512x512, 14 planes, haze from 2: sums 0 of 5746688 apart; light, mask, notes [0, 0, 0]; acts at 41733, notes at 30524, subnormal best 364; a flipped bit at three places: card [0, 0, 240], processor [0, 0, 240], on values [785.05347, 117.87109, 1666.7386]
+wild numbers 512x512, 14 planes, haze from 1: sums 0 of 5746688 apart; light, mask, notes [0, 0, 0]; acts at 27068, notes at 31774, subnormal best 364; a flipped bit at three places: card [0, 0, 242], processor [0, 0, 242], on values [785.05347, 117.87109, 1666.7386]
+every plane twice 377x540, 16 planes, haze from 2: sums 0 of 4467645 apart; light, mask, notes [0, 0, 0]; acts at 21487, notes at 38095, subnormal best 168; a flipped bit at three places: card [1, 762, 290], processor [1, 762, 290], on values [793.7498, 141.49608, 147.62286]
+every plane twice 377x540, 16 planes, haze from 1: sums 0 of 4467645 apart; light, mask, notes [0, 0, 0]; acts at 20581, notes at 37817, subnormal best 168; a flipped bit at three places: card [1, 764, 299], processor [1, 764, 299], on values [793.7498, 141.49608, 147.62286]
+large, eight sizes 1031x773, 21 planes, haze from 2: sums 0 of 17482226 apart; light, mask, notes [0, 0, 0]; acts at 32259, notes at 36167, subnormal best 51; a flipped bit at three places: card [0, 788, 189], processor [0, 788, 189], on values [725.2314, 139.40341, 98.45146]
+large, eight sizes 1031x773, 21 planes, haze from 1: sums 0 of 17482226 apart; light, mask, notes [0, 0, 0]; acts at 28732, notes at 35571, subnormal best 51; a flipped bit at three places: card [0, 788, 177], processor [0, 788, 177], on values [725.2314, 139.40341, 98.45146]
+NOT AS ASKED: []
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 476.76s
+
+
