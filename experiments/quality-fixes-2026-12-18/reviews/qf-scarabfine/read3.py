@@ -1,0 +1,3 @@
+from rv import *
+a = {n: 'alike' for n in range(1, 27)} | {1:'A: dark holes in the blue glint of B',2:'B: a small false patch in A',3:'B: torn glints in A',4:'A: swollen, swirled glints in B',5:'B: torn glints in A',7:'B: a hair has turned violet with flat holes in A',9:'A',10:'B: glow over the glints in A',11:'B: swollen glint in A',12:'B',15:'B',18:'A: a hair has turned violet with flat holes in B',22:'A',23:'A: comb in the glint of B',25:'A: rings in place of points in B'}
+r = bench.judge(R / 'decks' / 'scarab-3-cure-mix').read(a, by='the reviewer, who had read two decks of the same place before', before=2); print(r)
