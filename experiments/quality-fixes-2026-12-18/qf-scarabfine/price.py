@@ -33,6 +33,9 @@ for f in [base] + files:
     dn_ring = (S < lo - np.maximum(3, .15 * lo))[ring].mean()
     print(f'{f:<24} grain x{grain[0]:.2f} ground x{grain[1]:.2f} at {np.median(A[I]) if I.any() else np.nan:6.2f} DN | dark ring {dk1:6.2%}, under both shots {dn_ring:6.2%} | '
           f'edges above {up:6.2%} below {dn:6.2%} | glint px {int((A > 4 * BODY[c.on])[R].sum())}, light x{A[ov].sum() / Bo[ov].sum():.3f}, 99.9 % {np.quantile(A[ov], .999):.0f}', flush=True)
+for f in files:                                                                   # the level itself, cell by cell
+    m = (c.mean(load(f)) - light)[plain & (light < lit / 2)]
+    print(f'{f:<24} level of a plain dark cell against the base, DN: middle {np.median(m):+.3f}, highest hundredth {np.quantile(m, .99):+.2f}, lowest {np.quantile(m, .01):+.2f}')
 print('what each arm moved, by the distance from a glint px: the share of px that differ by over 2 %, brighter / darker, and by over 10 % of the light')
 at = {'on it': d[c.on] == 0, '1 to 3': (d[c.on] > 0) & (d[c.on] < 3), '3 to 8': (d[c.on] >= 3) & (d[c.on] <= 8), 'over 8': d[c.on] > 8}
 for f in files:

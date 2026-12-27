@@ -24,4 +24,4 @@ for x, y, *pl in places:
     for q, label in enumerate([f'{x},{y} plane {k}', f'plane {k + 1}'] + files):
         cv2.putText(bar, label, (4 + q * (side * ZOOM + 4), 13), 0, .42, (255, 255, 255), 1, cv2.LINE_AA)
     rows += [bar, row]
-cv2.imwrite(out, np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 95, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444]); print(out, np.vstack(rows).shape, 'white of the last row', round(white, 4), 'of full light')
+cv2.imwrite(out, np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 95, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444] if out.endswith('jpg') else []); print(out, np.vstack(rows).shape, 'white of the last row', round(white, 4), 'of full light')

@@ -14,10 +14,10 @@ for merge in sys.argv[2:] or MERGES:
     with render.held('scarabfine both', need=14):
         a = bench.fold(w, arms.HAZE | change, filled_by=w.build, camera=None if w.about.get('noise') else arms.CAMERA)
     for tail, more in {'': {}, ', caps 8': caps(8), ', caps 16': caps(16), ', caps 64': caps(64)}.items():
-        if merge not in ('pits', 'untied') and tail:
+        if merge not in ('pits', 'one', 'untied') and tail:
             continue
         f = arms.finished(name, w, a, (BASE if merge.startswith('pits') else arms.RING[name]) | more)
         np.save(arms.path(name, 'b-' + merge + tail), arms.full(name, f @ arms.camera(name)[:, 1], w))
-        if merge in ('pits', 'untied'):
+        if merge in ('pits', 'one', 'untied'):
             np.save(arms.path(name, 'b-' + merge + tail + '-rgb'), f)
         print(name, merge + tail, 'done', flush=True)
