@@ -2,6 +2,10 @@
 
 No engine is needed. With BENCH_PROGRAM, a strehl built from this source, two masters of the made beetle are judged as well: that takes the
 graphics card, so follow the rules of your PC for sharing it.
+
+Memory: `made_stack()`, which the class TwoMasters and the sets of the other calls write once, draws six planes side by side and takes some 2 GB
+while it does. Under a limit of 2.5 GB for a process it can fail with a MemoryError that is no fault of the call and no leak. So run one set at a time,
+each in a process of its own, with 3 GB for it; or let `made_stack()` write its folder in BENCH_STORE first, by itself, and start the set after it.
 """
 import base64
 import contextlib
@@ -123,8 +127,12 @@ def looks(d, lead=1.03):
 
 def the_key_says(d):
     """The answers of somebody who knows the key."""
-    return {q['n']: 'alike' if q['check'] == 'twin' else ('B' if q['false'] == 'A' else 'A') if q['check'] in J.FALSE else 'AB'[q['a'] != 1]
+    return {q['n']: 'alike' if q['check'] in ('twin', 'grain') else ('B' if q['false'] == 'A' else 'A') if q['check'] in J.FALSE else 'AB'[q['a'] != 1]
             for q in d._open()[0]['rows'] if q['n'] is not None}
+
+
+def secrets_():
+    return os.urandom(4).hex()
 
 
 class Decks(unittest.TestCase):
@@ -166,9 +174,62 @@ class TheRead(Decks):
         n = self.deck().read(self.right(self.deck()), by='x').numbers
         self.assertGreater(n['nearer'], 5 * n['farther'])
         self.assertGreater(n['blurred farther'], .5)
-        blind = J._summed([{k: np.zeros((9, 9)) if k != 'real' else np.ones((9, 9), bool) for k in ('first', 'blurred', 'glints', 'real', 'flat')}],
-                          mock.Mock(names=['a', 'b']))
-        self.assertIn('No figure is told', blind['why'])
+        self.assertIn('blind here', self.summed(blurred=0)['why'])
+
+    def summed(self, **more):
+        """The figure of 10 x 10 cells that all say the same, but for what is given."""
+        all_ = lambda v: np.zeros((10, 10)) + v
+        f = {'first': all_(-1), 'blurred': all_(1), 'slight': [all_(1), all_(1)], 'strong': [all_(1), all_(1)], 'glints': all_(0) > 0, 'real': all_(1) > 0,
+             'flat': all_(0) > 0, 'grain': [all_(1), all_(1)]}
+        return J._summed([f | {k: all_(v) if np.isscalar(v) else v for k, v in more.items()}], mock.Mock(names=['the old one', 'the new one']))
+
+    def test_no_figure_where_a_slight_blur_reads_as_nearer(self):
+        crisp = self.T + .3 * (self.T - soft(self.T, 1.2))                      # a finish that draws more strongly than the shots are
+        crisp = np.maximum(soft(crisp, .5), 0)
+        n = self.deck(crisp, soft(crisp, .7))._open()[0]['numbers']
+        self.assertGreater(n['blurred farther'], .9)                            # the coarse check alone lets it pass
+        self.assertGreater(n['slight blur'][0][0], 300)                         # and the harm would be told as a gain
+        self.assertIn('No figure by numbers on this deck', n['why'])
+        self.assertIn('times as strongly as the single shots', n['why'])
+        self.assertNotIn('nearer', n)
+        n = self.deck(self.old, soft(self.old, .7))._open()[0]['numbers']       # and where none is stronger, the same harm is called one
+        self.assertGreater(n['farther'], 5 * n['nearer'])
+        self.assertGreater(n['slight blur'][0][1], 4 * n['slight blur'][0][0])
+
+    def test_either_picture_must_pass_the_slight_blur(self):
+        at = lambda n: np.where(np.arange(100).reshape(10, 10) < n, -1., 1.)    # so many cells read as nearer
+        self.assertNotIn('why', self.summed(slight=[at(20), at(20)]))
+        self.assertIn('"the old one" blurred', self.summed(slight=[at(21), at(0)])['why'])
+        self.assertIn('"the new one" blurred', self.summed(slight=[at(0), at(21)])['why'])
+        few = np.where(np.arange(100).reshape(10, 10) < 19, 1., 0)              # it moves too little to say anything
+        self.assertIn('No figure', self.summed(slight=[few, few])['why'])
+
+    def test_glint_cells_are_left_out_of_both_figures(self):
+        k = np.arange(100).reshape(10, 10)
+        n = self.summed(first=np.where(k < 60, -1., 1.), glints=(k < 10) | (k >= 95))
+        self.assertEqual([n[w] for w in ('nearer', 'farther', 'glint cells', 'nearer without glints', 'farther without glints')], [60, 40, 15, 50, 35])
+
+    def test_grain_is_told_or_said_not_to_be(self):
+        names = ['the old one', 'the new one']
+        self.assertIn('not told: too few flat cells, 0 of the 20', J.of_grain(self.summed(), names))
+        self.assertIn('can read as nearer, by eye and by numbers', J.of_grain(self.summed(slight=[np.zeros((10, 10))] * 2), names))      # also without a figure
+        flat = np.arange(100).reshape(10, 10) < 20
+        more = J.of_grain(self.summed(flat=flat, grain=[flat * 1., flat * 1.5]), names)
+        self.assertIn('1.50 times', more)
+        self.assertIn('some of what is nearer may be grain', more)
+        self.assertNotIn('may be grain', J.of_grain(self.summed(flat=flat, grain=[flat * 1., flat * 1.]), names))
+        self.assertIn('not told', J.of_grain(None, names))
+        d = self.deck()
+        text = repr(d.read(self.right(d), by='x', before=0))
+        self.assertIn('Grain', text)
+
+    def test_the_shots_stand_in_the_light_of_the_first_picture(self):
+        """The whole way of a shot from the camera's colours to the card."""
+        d = self.deck(self.T, self.new)
+        for q in d._open()[0]['rows']:
+            if q['kind'] == 'by lot' and not q['check'] and q['n']:
+                shot, a, b = squares(d.files[q['n'] - 1])[:3]
+                self.assertLess(abs(float(shot.mean() / [a, b][q['a']].mean()) - 1), .06, q)
 
     def test_the_shot_is_the_sharp_plane(self):
         d = self.deck()
@@ -307,6 +368,20 @@ class TheChecks(Decks):
                 a = a.reshape(2, a.shape[0] // 2, *a.shape[1:])[:, :270, :]
                 self.assertGreaterEqual(max(np.sqrt(((r[:, 280:550] - r[:, 560:830]) ** 2).mean()) for r in a), 1.9, q)
 
+    def test_chance_is_of_the_places_by_lot_alone(self):
+        row = lambda n, kind: {'n': n, 'x': 1, 'y': 1, 'kind': kind, 'check': '', 'a': 1, 'shot': True}
+        rows = [*(row(n, 'by lot') for n in range(1, 5)), *(row(n, 'largest') for n in range(5, 15))]
+        tests = [{'n': 15 + k, 'x': 1, 'y': 1, 'kind': c, 'check': c, 'a': 1, 'false': 'B', 'shot': True} for k, c in enumerate(('twin', 'blurred', 'planted'))]
+        said = {str(q['n']): ['A', ''] for q in rows + tests} | {'1': ['B', ''], '15': ['alike', '']}
+        c = J.Counts({'names': ['o', 'n'], 'rows': rows + tests}, said, 'x')
+        self.assertTrue(c.passed)
+        self.assertAlmostEqual(c.chance, J._by_chance(3, 4))
+        self.assertNotAlmostEqual(c.chance, J._by_chance(13, 14))
+
+    def test_sides_are_spoilt_from_either_picture(self):
+        spoilt = [q['a'] for lot in range(4) for q in self.deck(lot=lot)._open()[0]['rows'] if q['check'] in (*J.FALSE, 'grain')]
+        self.assertTrue(12 < sum(spoilt) < 36, spoilt)
+
     def test_sides_are_spoilt_equally_often_with_odd_numbers_too(self):
         rows = self.deck(checks=3)._open()[0]['rows']
         self.assertEqual(sorted(q['false'] for q in rows if q['check'] in J.FALSE), ['A'] * 3 + ['B'] * 3)
@@ -330,7 +405,85 @@ class TheChecks(Decks):
         self.assertFalse(J.count([q for q in rows if q['check'] != 'twin'], said)[2])       # and a deck without twins passes nobody
 
 
+class TheGrain(Decks):
+    def cards(self, d):
+        return [q for q in d._open()[0]['rows'] if q['check'] == 'grain']
+
+    def test_one_side_has_the_grain_of_a_shot(self):
+        d = self.deck(self.T, self.T, many={'by lot': 1, 'largest': 0, 'flat dark': 0, 'the ground': 0})
+        every = self.cards(d)
+        self.assertEqual(len(every), 4)
+        self.assertEqual(sorted(q['false'] for q in every), ['A', 'A', 'B', 'B'])
+        fine = lambda a: float((a - soft(a, 1.)).std())
+        for q in every:
+            shot, a, b = squares(d.files[q['n'] - 1])[:3]
+            bad, good = (a, b) if q['false'] == 'A' else (b, a)
+            self.assertGreater(np.abs(bad - good).mean(), .3, q)
+            self.assertLess(abs(float(bad.mean() / good.mean()) - 1), .02, q)   # grain, and no other light
+            own = float(((shot - good) - soft(shot - good, 1.)).std())          # what the shot itself has more than the truth
+            added = float(((bad - good) - soft(bad - good, 1.)).std())
+            self.assertTrue(.3 < added / own < 1.5, (added, own, fine(good)))
+
+    def test_who_takes_grain_for_drawing_is_told_so_and_keeps_the_counts(self):
+        d = self.deck()
+        said = self.right(d) | {q['n']: q['false'] for q in self.cards(d)[:3]}
+        r = d.read(said, by='x', before=0)
+        self.assertTrue(r.passed)
+        self.assertEqual(r.checks['grain'], (1, 4))
+        self.assertIn('This reader took added grain for drawing at 3 of 4: read "nearer" with that.', repr(r))
+        s = quiet(d.sheet, self.root / 'new.png')
+        self.assertIn('at 3 of 4', self.head(d))
+        self.assertLess(s.codes.shape[0], 8000)
+        d = self.deck()
+        self.assertIn('at none of 4', repr(d.read(self.right(d) | {self.cards(d)[0]['n']: 'AB'[self.cards(d)[0]['false'] == 'A']}, by='x')))
+
+    def head(self, d):
+        module = sys.modules['bench.sheet']
+        with mock.patch.object(module, 'sheet', wraps=module.sheet) as s:
+            quiet(d.sheet, self.root / f'head-{secrets_()}.png')
+        return ' '.join(s.call_args.kwargs['head'])
+
+    def test_the_sheet_says_chance_and_grain(self):
+        d = self.deck()
+        r = d.read(self.right(d), by='x', before=0)
+        text = self.head(d)
+        self.assertIn('Chance alone: a coin does as well or as badly in', text)
+        self.assertIn('Grain', text)
+        self.assertIn(J.of_grain(r.numbers, r.names), text)
+
+    def test_without_windows_no_grain_is_tried_and_the_counts_say_so(self):
+        codes = [J.np.round(J._curve(a / 3000) * 65535).astype(np.uint16) for a in (self.old, self.new)]
+        d = self.deck(*codes, shots=())
+        self.assertFalse(self.cards(d))
+        text = repr(d.read(self.right(d), by='x'))
+        self.assertIn('was not tried', text)
+        self.assertIn('not told', text)
+
+
 class TheKey(Decks):
+    def test_the_reader_says_how_many_decks_came_before(self):
+        d = self.deck()
+        copy = self.root / 'copy'
+        shutil.copytree(d.folder, copy)
+        judge(copy).give_up()                                                   # what no file of the deck itself can know
+        self.assertFalse(d._open()[0].get('opened'))
+        self.assertIn('How many decks of these two pictures', d.page.read_text('utf-8'))
+        self.assertIn('before=', repr(d))
+        mark, last = d._mark, d.cards + 1
+        said = lambda more: f'Questions {mark}\n' + '\n'.join(f'{n}: {v}' for n, v in self.right(d).items()) + more
+        with self.assertRaisesRegex(ValueError, 'how many decks'):
+            d.read(said(f'\n{last}: perhaps'), by='x')
+        with self.assertRaisesRegex(ValueError, 'before='):
+            d.read(self.right(d), by='x', before=-1)
+        self.assertFalse(d.filed)
+        r = d.read(said(f'\n{last}: 2 or more'), by='x')
+        self.assertEqual(r.before, 2)
+        self.assertIn('had read 2 decks of these two before', repr(r))
+        self.assertIn('had read 2 decks', repr(judge(d.folder / 'record.json')))
+        for before, words in ((None, 'nobody said'), (0, 'the first deck of these two')):
+            one = self.deck()
+            self.assertIn(words, repr(one.read(self.right(one), by='x', before=before)))
+
     def test_nothing_in_the_deck_tells_before_the_answers(self):
         d = self.deck(picked=[('a word of its maker', (600, 600))])
         with self.assertRaisesRegex(ValueError, 'the key opens when the answers are filed'):
@@ -655,7 +808,7 @@ class WhatItTakes(Decks):
             d.sheet(self.root / 'new.png')
 
     def test_a_window_of_another_photograph_is_refused(self):
-        pair = mock.Mock()
+        pair = mock.Mock(masters=())
         pair.base.S.turn, pair.base.S.master = 0, 'x'
         lot = np.random.default_rng(1)
         with mock.patch.object(J.ph, 'opened', lambda p: (self.old / 9000).astype(np.float32)):
@@ -666,13 +819,28 @@ class WhatItTakes(Decks):
             m = J._matrix([self.w], pair)
         self.assertLess(np.abs(m - colours).max(), .12, m)
 
+    def test_the_order_of_the_two_decides_nothing_about_a_window(self):
+        """A cure that changed the light: the window follows the other one, and either order must take it."""
+        i = np.arange(SIZE, dtype=np.float32)[:, None, None]
+        cured = (self.T * (1 + .5 * np.sin(i / 60)) / 9000).astype(np.float32)
+        light = {'old': (self.old / 9000).astype(np.float32), 'cured': cured, 'other': np.rot90(self.old).copy() / 9000}
+        S = {n: mock.Mock(turn=0, master=n) for n in light}
+        pair = lambda *names: mock.Mock(base=mock.Mock(S=S[names[0]]), masters=[S[n] for n in names])
+        with mock.patch.object(J.ph, 'opened', lambda p: light[p]):
+            one, two = J._matrix([self.w], pair('old', 'cured')), J._matrix([self.w], pair('cured', 'old'))
+            self.assertTrue(np.array_equal(one, two))
+            with self.assertRaisesRegex(ValueError, 'has changed the light'):   # with the cured one alone: the true reason
+                J._matrix([self.w], pair('cured'))
+            with self.assertRaisesRegex(ValueError, 'not of this photograph'):
+                J._matrix([self.w], pair('other', 'other'))
+
     def test_a_cell_in_two_windows_counts_once(self):
         at = np.arange(30) * J.CELL + J.CELL // 2
         inside = J._others([(0, 0, 400, 800)], at, at)                          # windows that end where cells do
         self.assertEqual((int(inside.any(0).sum()), int(inside.any(1).sum())), (10, 20))
 
     def test_a_window_turned_is_refused(self):
-        pair = mock.Mock()
+        pair = mock.Mock(masters=())
         pair.base.S.turn, pair.base.S.master = 0, 'x'
         with mock.patch.object(J.ph, 'opened', lambda p: np.rot90(self.old).copy() / 9000), self.assertRaisesRegex(ValueError, 'not of this photograph'):
             J._matrix([self.w], pair)
@@ -727,10 +895,13 @@ class TwoMasters(unittest.TestCase):
         self.assertEqual(r.table['largest']['farther'], 0, repr(r))
         self.assertGreaterEqual(r.table['largest']['nearer'], 4, repr(r))
         self.assertGreater(r.numbers['blurred farther'], .5)
-        self.assertGreater(r.numbers['nearer'], 4 * r.numbers['farther'])       # 16 planes far apart: with all cells it pointed the other way
-        with mock.patch.object(J, 'SAME', .5):                                  # must fail: so it did
-            n = self.deck('deck-all', 'soft', 'sharp')._open()[0]['numbers']
-        self.assertLess(n['nearer'], 4 * n['farther'])
+        # 16 planes far apart: the sharper master is crisper than its own shots, a slight blur of it reads as nearer, and no figure is told.
+        self.assertIn('"new" blurred by 0.7 px more', r.numbers['why'])
+        self.assertIn('No figure by numbers on this deck', repr(r))
+        near, far = r.numbers['slight blur'][0]                                 # the soft one, which is not, passes
+        self.assertGreater(far, 4 * near)
+        with mock.patch.object(J, 'SAME', .5):                                  # cells whose two shots part are not counted: they are many here
+            self.assertGreater(self.deck('deck-all', 'soft', 'sharp')._open()[0]['numbers']['cells'], 2 * r.numbers['cells'])
         self.assertTrue((J.ph.home() / 'tmp').is_dir() and not list((J.ph.home() / 'tmp').glob('judge-*')))
         twice = self.deck('deck-twice', 'soft', 'sharp', shots=[self.w, self.w])
         self.assertEqual(twice.read(the_key_says(twice), by='x').numbers['cells'], r.numbers['cells'])     # each cell once

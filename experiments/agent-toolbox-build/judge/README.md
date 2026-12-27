@@ -44,6 +44,7 @@ The call is `judge`. These are its parts and what it will do:
   picture from the mean of the two shots that share most there, in noises, after a blur of 1.2 px. Told
   with it: the first picture blurred by 1.5 px more, which must come out farther at most cells or the
   numbers are not told; the cells whose difference lies mostly in glints; the grain in flat dark cells.
+  (The review below showed that this check is not enough. See "After the independent review".)
 
 ## The lines, each with what must fail it
 
@@ -92,11 +93,11 @@ head (`head=`), and the pages of `drawing` and `price` say that they want the ca
 The page of `judge` is the manual; what follows is only what does not stand there.
 
 - **The matrix from the camera's colours to the master's** is a fit of the windows' own merges to
-  the first master, one for all windows, with the glints masked and the light blurred by 12 px, so
+  the master that they follow better, whichever stands first, one for all windows, with the glints masked and the light blurred by 12 px, so
   that a softer merge does not change the colours. Fitted one by one, the three windows of the green
   scarab give the three large entries alike to 0.4, 2.5 and 1.0 %, and the fit is off by 0.3 to 2.6
-  % at the middle (MEASURED). A window that is off by 10 % or more is refused as one of another
-  photograph.
+  % at the middle (MEASURED). A window whose light and dark lie elsewhere is refused as one of another
+  photograph; one that has the same form and is off by 10 % or more, as one whose light was changed.
 - **Only the green of a plane is read** in the pass that looks for the sharp shot: a third of the
   file, its hash looked at as always. Three windows of 182 planes and four whole develops took under
   two minutes in all (one run, no timing in the sense of rule 51).
@@ -170,6 +171,77 @@ All of the reviewer's are mended but for what stands under "What is open". The g
 
 The last mends, after the second round, were checked by their author only.
 
+## After the independent review
+
+The reviewer of the second beetle, who had asked for this call, read it at 3b471ae50: "not as it
+stands". The blind read by eye was found sound. Two things were not, and each could call a harm a gain.
+The mends below were checked by their author only; the same reviewer reads them next.
+
+### 1. By numbers called a slight blur nearer
+
+The old picture blurred by 0.7 px, and the figure of this call for it, over the cells of one window
+(MEASURED; the reviewer's own figures differ by one cell):
+
+| | Farther (right) | Nearer (wrong) | Drawn, against its shots | The figure now |
+| --- | --- | --- | --- | --- |
+| The scarab, today's picture | 3,188 | 229 | 0.98 times | given: 3,386 nearer, 92 farther |
+| The scarab, the cure | 3,496 | 211 | 0.99 times | |
+| The beetle, today's picture | 249 | 903 | 1.06 times | **withheld** |
+| The beetle, the cure | 276 | 936 | 1.07 times | |
+| The dragonfly, today's picture | 100 | 590 | 1.05 times | **withheld** |
+| The dragonfly, the cure | 168 | 361 | 1.05 times | |
+
+The scarab's row is of three windows, 5,815 cells; the others of one, 3,680 and 6,443. The check of
+the first form, a blur of 1.5 px, passed on all of them (71 to 91 %). In this record "by numbers" had
+been shown on the scarab alone.
+
+**Why.** The measure is the mean of two single shots, and those are soft. "Drawn" is by how much the
+picture's fine drawing must be weakened to fit the shots best. The finish draws the beetle and the
+dragonfly 5 to 7 % more strongly than their shots, so a little blur brings them back to the measure.
+The scarab is not so drawn. On the made animal, where the truth is known, the same happens as soon as
+the old picture is drawn more strongly than its shots: at 1.12 times a harm reads as nearer at 347 of
+371 cells and farther at none, while the old check passes at 99 %. Two other measures were tried on the
+three subjects and are no cure: the sharper shot in place of the mean, and likeness of form in place
+of distance. On the beetle neither called the harm one at more than about twice as many cells as a gain.
+
+**The mend.** Each deck tries it: either picture blurred by 0.7 px must read farther at a fifth of the
+cells or more, and at four times as many as nearer. Else the counts say "No figure by numbers on this
+deck", with these cells and the cause. The two limits were set after the table was seen. The nearest
+right case stands at 14 to 1 and the nearest wrong one at 1 to 2, so they do not decide any of the six.
+The made stack's sharper master, drawn 1.03 times as strongly, gets no figure any more either.
+
+### 2. Added grain reads as nearer
+
+A fresh reader of the reviewer's took added grain for drawing at 11 of 24 places, and by numbers the
+grain of the very shots counts as gain. Neither the counts nor the sheet said so.
+
+- **The counts and the sheet always say what is known of grain.** On all three subjects that is "not
+  told: too few flat cells" (1, 1 and 3 of 20), with the warning that a grainier picture can read as
+  nearer. Three figures that need no empty cells were tried on the calm quarter of the cells. For a
+  picture that leans 0.2 on one shot they moved by less than 5 %, one of them the wrong way, so none is
+  told (MEASURED).
+- **The sheet's head carries chance's share.**
+- **Cards with grain:** up to 4 places where one side, A as often as B, has the grain of a single shot
+  added. Its strength and softness are those of kept planes of the three subjects, from two neighbouring
+  planes: 0.8, 0.6 and 0.75 of the noise model in red, green and blue. It goes through the picture's
+  own settings. It voids nothing: the counts say "this reader took added grain for drawing at n of m".
+  The reviewer's idea was built as it stood; no better one was found. Four such cards are few: a reader
+  who errs as often as the reviewer's (11 of 24) would still come out with none in 1 deck of 12
+  (DERIVED). On a dark subject fewer than 4 may show; the beetle's deck had 3.
+
+### 3. The small ones
+
+- The page says that a copy opens the key and this deck shows no mark, and that a record proves only
+  what its writer kept. The page for the telephone asks last how many decks of these two were read
+  before, `read` takes `before=`, and the counts say it, or that nobody said.
+- The page and the counts say what the checks prove: that something compared the sides with the shot. A
+  program passes them.
+- The two renders may stand in either order: `beetle-cure` first makes a deck now, and by numbers is the
+  mirror of the other order. The refusal names its true reason.
+- The reviewer's four planted faults are caught, and 13 more in the new parts (17 of 17, one at a time).
+- `made_stack()` draws six planes side by side and takes some 2 GB. It is left as it is, for its bytes
+  are what other tests know; the head of `test-bench-judge.py` says how to run a set beside a limit.
+
 ## What was run
 
 On the branch with main 016109183 in it and that head's programs: `test-bench-judge.py` (47 tests, two
@@ -187,8 +259,9 @@ shot at a time. `shelf.py --check`, `studies.py --check` and the design's own ch
   say more (ARGUED).
 - **Cards are not independent.** After ten cards a reader can tell "the same one again" by its
   faults. No form of the deck prevents that where the old picture has faults of its own.
-- **No measure of grain on the scarab:** its windows hold one flat dark cell without drawing, and
-  the figure needs 20.
+- **No measure of grain on any of the three subjects,** and no figure by numbers on two of them.
+- **Sharpening always reads as farther by numbers,** also a true one (the reviewer's finding).
+- **No reader has read a deck with grain cards yet** (UNVERIFIED).
 - **Two finished files** are not held under one light: only masters are developed here.
 - **The scarab's half of line d** is a count of names, for its key was never committed.
 - `sheet` begins at the very edge of the picture, and a deep place shows only its first shot there.
