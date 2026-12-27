@@ -35,6 +35,23 @@ FINISHES = tuple('STREHL_' + n for n in (
     'GLINT_LAYER_POWER GLINT_LAYER_RADIUS GLINT_LAYER_RESTORE GLINT_LAYER_RING_SIGMA GLINT_LAYER_SPLIT_CAP RESTORE_GLINTS RESTORE_GLINTS_CAP '
     'RESTORE_NOISE_GATE RESTORE_NOISE_GATE_SIGMA').split())
 ALONE = ('STREHL_DETAIL', 'STREHL_OPTICAL_RESTORE_CUTOFF', 'STREHL_OPTICAL_RESTORE_SIGMA', 'STREHL_RESTORE_CLIP', 'STREHL_RESTORE_TILES')
+# Of the 59 other switches of the merge, those that a new window does not show either: {name: (kind, why, in words)}. For the rest nothing in the
+# engine's source speaks against a new window, and none was filled. A test holds these against that source too.
+_BY_RECIPE = 'render.fold(stack, recipe=FILE) shows it, with arguments = ["--merge", "estimator", "--srgb"] under [engine] in the file'
+_PYRAMID = 'window(...) and render.fold(..., switches={...}) ask for --merge pyramid,'
+ELSEWHERE = {
+    'STREHL_FUSION': ('refused', 'The engine keeps no window under it. render.fold shows it on a whole stack'),
+    'STREHL_TEMPORAL_ENERGY': ('refused', 'The engine keeps no window under it. render.fold shows it on a whole stack, with a program that was built with it'),
+    **dict.fromkeys(('STREHL_FUSION_COARSE', 'STREHL_FUSION_PRIOR_CAP', 'STREHL_FUSION_WIDTH'), (
+        'refused', 'It works only beside STREHL_FUSION, and the engine keeps no window under that. render.fold shows the two on a whole stack')),
+    'STREHL_MERGE': ('other merge', f'{_PYRAMID} and that wins over it, so a new window would show nothing of it. {_BY_RECIPE}'),
+    **dict.fromkeys(('STREHL_' + n for n in ('ACUITY EDGE_AWARE EDGE_CONF EDGE_FEATHER EDGE_TAU FIX_HALO FIX_HALO_DELTA PHOTOMETRIC ROBUST_ELECTION SOFT_GATE '
+                                             'VEIL VEIL_DISPERSION VEIL_FLOOR VEIL_MARGIN WINDOW_RADIUS').split()), (
+        'other merge', f'Only the estimator reads it, the other merge. {_PYRAMID} so a new window would show nothing of it. {_BY_RECIPE}')),
+    'STREHL_WEIGHT_MATH': ('dropped', 'window(stack, switches={...}) fills a new one under it, and its .whole is merged so, but every fold of it, arms too, drops '
+                           'the switch. render.fold shows it on a whole stack'),
+    **dict.fromkeys(('STREHL_LIGHTING_DUMP_GROUPS', 'STREHL_LIGHTING_FROM_DUMP'), (
+        'other command', 'It is of another command, strehl session stack: neither a window nor render.fold reads it'))}
 THERE = re.compile(r'os error (?:17|80|183)\b')             # the file is there already: all that the program asks before it had passed
 
 
@@ -196,8 +213,8 @@ def _in_words(said, known, finished=False):
     if late:
         return f'{name} acts after the merge, and no finished place of a kept window takes it: render.fold shows it on a whole stack'
     if about and about.get('stage') == 'merge':
-        return (f'{name} acts in the merge, and is none of the {len(FOLDS)} switches that a kept window is folded under: window(..., switches=...) fills a new '
-                'one under it, or render.fold a whole stack')
+        how = ELSEWHERE[name][1] if name in ELSEWHERE else 'So window(..., switches=...) fills a new one under it, or render.fold a whole stack'
+        return f'{name} acts in the merge, and is none of the {len(FOLDS)} switches that a kept window is folded under. {how}'
     if about:
         return f'{name} acts before the merge or changes no pixel: a kept window cannot show it. window(..., switches=...) fills one under it'
     close = difflib.get_close_matches(name, {*takes, *(k for k in known if k.startswith('STREHL_'))}, 1, .75)

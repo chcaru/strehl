@@ -121,8 +121,8 @@ today and not 725. The page says so.
 
 **A hard edge is no mesh.** At 1 % a hole laid in with a hard edge counts some 15 squares, all in one
 line beside that edge. `test-bench-gaps.py` caught it. They stay in the count, and the page says so,
-but `price` names a place only where the squares have breadth, two by two. On scarab 1 it still names
-seven places in today's merge. MEASURED.
+but no place is named for them. The first rule for that asked for squares with breadth, two by two, and
+was wrong both ways: see "The last round".
 
 ## (d) A newcomer
 
@@ -232,13 +232,59 @@ once, and only the taking out shows that they bite.
 **The two queries** lead to `arms` and to `drawing`. The name of a switch gives its page in small
 letters, without `STREHL_`, and inside a sentence; what else the sentence asks is searched below it.
 
+## The last round
+
+A reader looked at the cures and found three things that were no bars. All three are mended.
+
+**1. Which place is named for a net.** A strip of real mesh 4 px wide counted a hundred squares and was
+not named, and a hard bar 5 px wide without a mesh was. The rule now asks for the mesh itself: four
+pairs of pixels in a row that all go one on, one off, the same way, and their neighbours with them.
+What no plane has of that must be over half of what the square has too much. Beside a hard edge one
+pair parts, or two. MEASURED with the reader's shapes, at three spots of each of five kept windows. The
+constants were chosen on scarab 1 and scarab 3 and then left alone:
+
+| Laid in | | before | now |
+| --- | --- | --- | --- |
+| Hard bars, squares, discs and rings, no mesh: named, wrongly | scarabs 1 and 3 | 261 of 1,872 | 36 |
+| | scarab 2, beetle, dragonfly | 424 of 2,808 | 64 |
+| Strips and rings of mesh with 12 squares in a cell: not named, wrongly | scarabs 1 and 3 | 55 of 313 | 5 |
+| | scarab 2, beetle, dragonfly | 76 of 490 | 8 |
+
+Of the merges themselves, cells with 12 squares or more: today's on scarab 1 has 17, of which 14 were
+named and 17 are now. After the cure of the net none is named on any of the five. What is still named
+wrongly is mostly a bar made four times as bright or more. What is still missed is mostly columns 6 px
+wide of 8 % of the light. The page says the first; both are open. The tests that failed first:
+`test_a_mesh_is_named_however_thin_it_is` and `test_a_hard_edge_without_a_mesh_is_not_named`. New
+beside them, and it passed at once: `test_a_broad_mesh_is_named_where_it_is_...`.
+
+**2. The 59 other switches of the merge.** "Fills a new one under it" was untrue for most of 24. The
+bench holds them now, each with its kind, and the page of the switch, the refusal of `arms` and that of
+`fold` say the same words:
+
+| Kind | Switches | What is said |
+| --- | --- | --- |
+| Refused | `STREHL_FUSION` and its three helpers, `STREHL_TEMPORAL_ENERGY` | The engine keeps no window under it; a whole render shows it |
+| The other merge | `STREHL_MERGE` and the 15 of the estimator | A window and `render.fold` by hand ask for the pyramid; a recipe can ask for the estimator |
+| Dropped | `STREHL_WEIGHT_MATH` | A new window's `.whole` is merged so; every fold of it drops the switch |
+| Another command | two `STREHL_LIGHTING_...` | It is of `strehl session stack` |
+
+A test holds each kind against the engine's source, and failed first. VERIFIED: the program takes a
+recipe that names the estimator, and one with fusion (`--recipe-check`, which stops before it merges).
+The rest is DERIVED from the source.
+
+**3. No window was filled under any of the 59.** For the other 35 the page still says that a new window
+shows them. Nothing in the source speaks against it. UNVERIFIED.
+
+The new checks were taken out one at a time, 17 of them, and a test failed each time. MEASURED. This
+lane's set has 78 tests now. Nobody but me has looked at this round.
+
 ## What they cannot do
 
 - Say which arm is better. `drawing` says how strongly, not how well: any sharpening reads as more.
 - See what the placing of the planes took: the shots have lost that too.
 - `price` reads the merge. Of what the glint layer or the restoration did it says only that the merges
   are the same, and names the calls that see it.
-- Tell grain in lit skin, or a weak net.
+- Tell grain in lit skin, or a weak net. Tell each hard edge from a net: 2 in 100 are still named.
 - Show a switch that acts before the merge: that needs a new window.
 
 ## Not verified
@@ -247,7 +293,8 @@ letters, without `STREHL_`, and inside a sentence; what else the sentence asks i
 - `on='processor'` in `arms` was not run on a real window.
 - The refusals of `_together` were seen on the made stack only.
 - What was mended after the review was seen by no newcomer, and by nobody but me.
-- That a new window under a merge switch which no window is folded under shows it, for each of the 59:
-  ARGUED.
+- No window was filled under any of the 59 merge switches that no kept window is folded under. That a
+  new window shows the 35 which are not listed as exceptions is UNVERIFIED; so is that a whole render
+  shows the others.
 - What the arms cost in time or memory: nothing was timed.
 - That 1.09 on the beetle comes from its coarse steps is ARGUED, not measured.

@@ -9,6 +9,8 @@ import numpy as np
 BOX, OVER, SURE = 8, 1., 1.         # squares of 2 px that are averaged; a net is over so much of the light, %; and over so many times the noise
                                     # of one shot in that mean. The reviewer took 3: that finds a third of a net of 4 %, and 1 finds nearly half
 DIMMEST = 30.                       # sensor steps: of darker light a share says nothing
+PAIRS, PART, REACH = 4, .5, 3       # a mesh: so many pairs of pixels in a row that all go one on, one off, over this part of what the square has too much;
+                                    # and so many squares from it at most
 PLANT, BESIDE, SEEN = 4., 32, .1    # the net put in on purpose, % of the light; its half side, px; found in less of it, the figure is not told
 
 
@@ -55,6 +57,33 @@ class Held:
         edge = 2 * BOX
         out[:edge] = out[-edge:] = out[:, :edge] = out[:, -edge:] = 0
         return out
+
+    def meshed(self, a, net):
+        """Which squares that hold too much, by `net`, have it of a mesh. Beside a hard edge a square has it too, of the edge: there one pair of
+        pixels in a row parts, or two. In a mesh every pair does, and the same way, and its neighbours with it. The planes' own mesh is taken off."""
+        h, w = (2 * n for n in self.noise.shape)
+        a = np.asarray(a, np.float32)[:h, :w]
+        light = np.maximum(cv2.GaussianBlur(a, (0, 0), 4)[::2, ::2], DIMMEST)
+        turned = np.where(np.arange(max(h, w)) % 2, -1, 1).astype(np.float32)
+        most = np.zeros(self.noise.shape, np.float32)
+        for along, lines in ((1, 0), (0, 1)):
+            u = np.moveaxis(a, along, 0)
+            step = np.zeros_like(u)
+            step[1:-1] = (2 * u[1:-1] - u[:-2] - u[2:]) / 4
+            step[1::2] *= -1
+            pairs = (step[:-1] + step[1:]) / 2                  # a slope is none
+            n = len(pairs) - 2 * (PAIRS - 1)
+            parts = [pairs[2 * k:2 * k + n] for k in range(PAIRS)]
+            even = np.zeros_like(u)
+            even[PAIRS:PAIRS + n] = np.maximum(np.minimum.reduce(parts), 0) + np.minimum(np.maximum.reduce(parts), 0)
+            even = np.moveaxis(even, 0, along)
+            across = turned[:h, None, None] if along else turned[None, :w, None]
+            for kind, v in ((lines, even), (2, even * across)):         # lines, or a chequer
+                v = np.abs(cv2.blur(v, (BOX, BOX))[::2, ::2])
+                own = np.s_[..., 3 * kind:3 * kind + 3]
+                most = np.maximum(most, ((v - np.maximum(self.high[own], -self.low[own])) / light).max(-1))
+        most = 100 * cv2.dilate(most, np.ones((2 * REACH + 1,) * 2, np.uint8))
+        return (net > OVER) & (most > PART * net)
 
     def found(self, a, places, most=20):
         """The share of a net of PLANT % of the light that is found, put into `a` at up to `most` places [(i, j)], spread over them all."""

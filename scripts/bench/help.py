@@ -317,12 +317,13 @@ def _switches():
 
 def _switch_page(name):
     """One switch of the engine, as the tree's own list has it."""
-    from .arms import ALONE, FINISHES, FOLDS
+    from .arms import ALONE, ELSEWHERE, FINISHES, FOLDS
     about = _switches()[name]
     takes = [*about.get('values', ())] or [about.get('form', 'a text')]
     whole = 'render.fold shows it on a whole stack.'
     where = {'merge': f'It acts in the merge: arms(w, {{...}}) shows it at a kept place, and {whole}' if name in FOLDS else
-             'It acts in the merge, but no kept window is folded under it: window(stack, switches={...}) fills a new one under it, or render.fold a whole stack.',
+             'It acts in the merge, but no kept window is folded under it. ' + (ELSEWHERE[name][1] if name in ELSEWHERE else
+                                                                                 'So window(stack, switches={...}) fills a new one under it, or render.fold a whole stack') + '.',
              'before': 'It acts before the merge: window(stack, switches={...}) fills a place under it, or render.fold a whole stack.',
              'after': f'It acts after the merge: arms(w, {{...}}, finished=True) shows it at a kept place, and {whole}' if name in FINISHES else
              f'It acts where the restoration measures the lens: finish(w, w.recipe | {{...}}, alone=True) shows it, and {whole}' if name in ALONE else
@@ -392,6 +393,7 @@ REGISTER = 'crates/strehl-cli/src/switches.toml'
 def which(said):
     """The engine's refusal of a switch, with the kind of the switch in front: it is unknown, it is settled when
     a window is filled, or it acts after the merge. Read from the engine's own register of switches."""
+    from .arms import ELSEWHERE
     named = re.search(r'--set (\S+): a kept window cannot be folded under it. It (?:is unknown here|acts )', said)
     if not named or not (ROOT / REGISTER).is_file():
         return said
@@ -409,6 +411,8 @@ def which(said):
     elif switch['stage'] == 'after' or name.startswith('STREHL_GLINT_LAYER'):
         kind = (f'it acts after the merge, and no window holds that. Render the whole picture under it: {TONIGHT}, '
                 f'the row of fold(S, ...)')
+    elif name in ELSEWHERE:
+        kind = f'it acts in the merge, but no kept window is folded under it. {ELSEWHERE[name][1]}'
     else:
         kind = (f"it is settled before a window is kept. Fill a new one, window(..., switches={{'{name}': ...}}), and "
                 'fold that')

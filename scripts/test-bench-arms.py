@@ -350,6 +350,60 @@ class PriceOfArms(unittest.TestCase):
         self.assertGreater(((v > 1) & (v <= 1.25)).sum(), 10)
         self.assertEqual(p.net['after'], (v > 1).sum())
 
+    def named(self, light, before=None):
+        """(squares, places left, places with more) of the net in a merge."""
+        p = bench.price(self.w, self.good if before is None else before, light)
+        return p.net['after'], [v[:2] for v in p.net['left']], [v[:2] for v in p.worst.get('more net', [])]
+
+    def test_a_mesh_is_named_however_thin_it_is(self):
+        """The reader's strip: 4 px wide. It counted a hundred squares, and no place was named, for only a net with breadth was."""
+        i, j = np.indices(self.w.shape)
+        for wide, much in ((4, .16), (4, .3), (8, .12), (24, .08)):
+            for what, sign in (('chequer', (-1.) ** (i + j)), ('lines', (-1.) ** i)):
+                there = (j >= 60) & (j < 60 + wide) & (i > 130) & (i < 220)
+                v = self.good * (1 + there * sign * much)[..., None].astype(np.float32)
+                squares, left, more = self.named(v)
+                self.assertGreater(squares, 12, (wide, what))
+                self.assertTrue(left and left == more, (wide, what, squares))
+                self.assertTrue(all(abs(x - 60 - wide / 2) < 40 and 120 <= y <= 220 for x, y in left), left)
+
+    def test_a_hard_edge_without_a_mesh_is_not_named(self):
+        """The reader's bars: 5 px wide at a tenth of the light counts over two hundred squares, and was named three times for a net."""
+        i, j = np.indices(self.w.shape)
+        there, most = (i > 100) & (i < 230) & (j < 150), 0
+        for much in (.02, .1, .3, 2.):
+            for wide in (1, 2, 3, 4, 5, 6, 8, 12):
+                for what, bar in (('upright', (j >= 60) & (j < 60 + wide)), ('moved', (j >= 61) & (j < 61 + wide)), ('lying', (i >= 160) & (i < 160 + wide)),
+                                  ('at 45 degrees', abs(i - 160 - (j - 70)) < wide * .707)):
+                    v = self.good.copy()
+                    v[there & bar] *= much
+                    squares, left, more = self.named(v)
+                    most = max(most, squares)
+                    self.assertEqual((left, more), ([], []), f'{what}, {wide} px, times {much}: {squares} squares')
+        self.assertGreater(most, 100)
+
+    def test_a_square_is_of_a_mesh_by_its_share_of_the_excess_and_by_what_is_near(self):
+        bench.price(self.w, self.good, self.good)
+        held, (i, j) = self.w._measured['near', 40].held, np.indices(self.w.shape)
+        v = self.good * (1 + ((j >= 60) & (j < 64) & (i > 130) & (i < 220)) * (-1.) ** i * .16)[..., None].astype(np.float32)
+        net = held.net(v)
+        of = held.meshed(v, net)
+        self.assertGreater(of.sum(), .9 * (net > 1).sum())          # the squares at its rim too
+        self.assertEqual(held.meshed(v, np.full_like(net, 100)).sum(), 0)       # so much too much: then the most of it is something else
+        for column, its in ((34, True), (60, False)):               # squares close by are of it, and those far off are not
+            other = np.zeros_like(net)
+            other[:, column:column + 2] = 1.01
+            self.assertEqual(held.meshed(v, other).any(), its)
+
+    def test_a_broad_mesh_is_named_where_it_is_and_no_longer_when_it_is_gone(self):
+        v = self.meshed(.12)
+        squares, left, more = self.named(v)
+        self.assertGreater(squares, 80)
+        self.assertTrue(left and left == more)
+        self.assertLess(min(np.hypot(x - 60, y - 160) for x, y in left), 30)
+        self.assertEqual(self.named(self.good, v), (0, [], []))
+        self.assertEqual(self.named(v, v)[1:], (left, []))          # it was there before: left, and no more of it
+
     def test_a_mesh_in_the_dark_is_told_in_sensor_steps_and_not_as_a_share_of_nothing(self):
         from bench.nets import Held
         h = Held((96, 96))
@@ -669,8 +723,15 @@ class Sets(unittest.TestCase):
         for name, value, finished, says in (
                 ('STREHL_SITE_LIFT_DETAIL', 'whole', False, 'a fold of a kept window takes it by this source, and this program does not: it may be older'),
                 ('STREHL_GLINT_LAYER', 'off', True, 'finish takes it by this source, and this program does not: it may be older'),
-                ('STREHL_HOT_SITES', 'stack', False, 'acts in the merge, and is none of the 19 switches that a kept window is folded under: window(..., switches=...)'),
+                ('STREHL_HOT_SITES', 'stack', False, 'acts in the merge, and is none of the 19 switches that a kept window is folded under. So window(..., switches=...)'),
                 ('STREHL_HOT_SITES', 'stack', True, 'acts in the merge, and is none of the 19'),
+                ('STREHL_FUSION', 'depth', False, 'The engine keeps no window under it'),
+                ('STREHL_FUSION_WIDTH', '2', True, 'works only beside STREHL_FUSION, and the engine keeps no window under that'),
+                ('STREHL_TEMPORAL_ENERGY', 'on', False, 'The engine keeps no window under it'),
+                ('STREHL_MERGE', 'estimator', False, 'ask for --merge pyramid, and that wins over it'),
+                ('STREHL_VEIL', 'on', False, 'Only the estimator reads it, the other merge'),
+                ('STREHL_WEIGHT_MATH', 'platform', False, 'every fold of it, arms too, drops the switch'),
+                ('STREHL_LIGHTING_FROM_DUMP', 'x', False, 'strehl session stack'),
                 ('STREHL_GLINT_LAYER', 'off', False, 'acts after the merge: add finished=True'),
                 ('STREHL_RESTORE_CLIP', 'fused', True, "finish(w, w.recipe | {'STREHL_RESTORE_CLIP': ...}, alone=True) takes it"),
                 ('STREHL_TONE_BODY', 'on', True, 'acts after the merge, and no finished place of a kept window takes it: render.fold')):
@@ -678,6 +739,7 @@ class Sets(unittest.TestCase):
             self.assertIn(f'{name}', said)
             self.assertIn(says, said)
             self.assertEqual('older' in said, 'older' in says, name)
+            self.assertEqual('fills a new one' in said, name in ('STREHL_HOT_SITES', 'STREHL_WEIGHT_MATH'), said)
             self.assertEqual('add finished=True' in said, 'add finished=True' in says, name)
 
     def test_every_wrong_switch_of_one_set_is_named(self):
@@ -895,7 +957,20 @@ class Words(unittest.TestCase):
             for owed in about.get('owed', ()):
                 self.assertIn(' '.join(owed.split()), text)
         self.assertEqual(set(seen.values()), {1}, 'a switch of the three lists is not in the register')
-        self.assertIn('no kept window is folded under it', ' '.join(H._switch_page('STREHL_HOT_SITES').split()))
+        merge = [n for n, about in H._switches().items() if about['stage'] == 'merge' and n not in A.FOLDS and not n.startswith('STREHL_GLINT_LAYER')]
+        self.assertEqual((len(merge), len(A.ELSEWHERE)), (59, 24))
+        self.assertLess(set(A.ELSEWHERE), set(merge))
+        kinds = {'refused': 'The engine keeps no window under', 'other merge': '--merge pyramid', 'dropped': 'drops the switch', 'other command': 'strehl session stack'}
+        self.assertEqual({k for k, _ in A.ELSEWHERE.values()}, set(kinds))
+        for name in merge:
+            page, kind = ' '.join(H._switch_page(name).split()), A.ELSEWHERE.get(name, ('filled',))[0]
+            self.assertIn('no kept window is folded under it', page)
+            self.assertEqual('fills a new one under it' in page, kind in ('filled', 'dropped'), page)
+            refusal = f'--set {name}: a kept window cannot be folded under it. It is unknown here, or acts before the merge'
+            for said in (page, A._in_words(refusal, H._switches()), H.which(refusal).split('\n')[0]):       # the page, arms and fold say the same
+                for k, says in kinds.items():
+                    self.assertEqual(says.lower() in said.lower(), k == kind, f'{name}: {said}')
+                self.assertEqual('fill a new' in said.lower() or 'fills a new' in said, kind in ('filled', 'dropped'), said)
 
     def test_the_lists_of_what_a_window_takes_are_those_of_the_source(self):
         import re
@@ -920,6 +995,34 @@ class Words(unittest.TestCase):
                 self.assertEqual(len(its), 1, f'{item}: {its}')
                 there += its
             self.assertEqual((len(there), sorted(there)), (int(number), sorted(here)), name)
+
+    def test_the_24_that_no_new_window_shows_are_those_of_the_source(self):
+        """Why each is one: what the engine refuses to keep, what the other merge alone reads, what each fold drops, what is of another command."""
+        import re
+        source = Path(bench.__file__).resolve().parents[2] / 'crates/strehl-cli/src'
+        if not (source / 'merge_cmd/window.rs').is_file():
+            self.skipTest('this checkout has no source of the engine')
+        read = lambda name: (source / name).read_text('utf-8')
+        of = lambda *kinds: {n for n, (kind, _) in A.ELSEWHERE.items() if kind in kinds}
+        merge = {n: v for n, v in sys.modules['bench.help']._switches().items() if v['stage'] == 'merge'}
+        begin = re.search(r'window::begin\(&window::Pass \{.*?refusal: (.*?)\n    \}\)', read('merge_cmd.rs'), re.S)[1]
+        self.assertRegex(begin, r'if temporal_active \{\s*Some\(')
+        self.assertRegex(begin, r'if depth_guide::requested\(\)\? \|\| fusion_calibrated::requested\(\) \{\s*Some\("depth-guided fusion \(STREHL_FUSION\)')
+        self.assertEqual(begin.count('Some('), 3)                   # and the repair of a region, which is no switch
+        self.assertEqual(of('refused'), {'STREHL_TEMPORAL_ENERGY'} | {n for n in merge if n.startswith('STREHL_FUSION')})
+        self.assertLessEqual({n for n in merge if n.startswith('STREHL_FUSION_')}, set(re.findall(r'"(STREHL_\w+)"', read('merge_cmd/depth-guide.rs'))))
+        self.assertRegex(read('lib.rs'), r'"--keep-window",\s*keep_window.is_some\(\),\s*merge_cmd::MergeBackend::Estimator')
+        self.assertRegex(read('merge_cmd.rs'), r'(?s)fn stated_merge_backend.*?if let Some\(v\) = flag \{.*?return Ok.*?from_env')         # --merge wins over STREHL_MERGE
+        for f in (bench._fill, sys.modules['bench.render'].fold):   # and both ask for it
+            import inspect
+            self.assertRegex(inspect.getsource(f).replace('*asked', str(sys.modules['bench.render'].ARGUMENTS)[1:-1]), r"'--merge', 'pyramid'")
+        self.assertEqual(of('other merge'), {'STREHL_MERGE'} | {n for n, v in merge.items() if v['what'].startswith('Estimator:')})
+        pyramid = (source.parents[1] / 'strehl-core/src/pyramid.rs').read_text('utf-8') + read('merge_cmd/window.rs')
+        self.assertFalse([n for n in of('other merge') if f'"{n}"' in pyramid])
+        self.assertIn('WEIGHT_MATH_ENV => {', re.search(r'fn why_not.*?\n\}', read('merge_cmd/window.rs'), re.S)[0])
+        self.assertEqual(of('dropped'), {'STREHL_WEIGHT_MATH'})
+        self.assertEqual(of('other command'), {n for n, v in merge.items() if v['what'].startswith('Multi-stack build:')})
+        self.assertLessEqual(of('other command'), set(re.findall(r'"(STREHL_\w+)"', read('session-consumer.rs'))))
 
     def test_the_page_of_a_whole_render_names_calls_that_are_there(self):
         out = io.StringIO()
