@@ -33,6 +33,7 @@ LIBRARIES = ('opencv-python', 'numpy', 'scipy', 'tifffile', 'pillow')
 MARKS = ('chosen', 'toned', 'cut to black', 'mixed', 'moved', 'parted', 'added', 'drawn', 'given back')
 KINDS = ('rule', 'hand', 'drawn')
 NEAR = 12                                               # px: a thing of another merge is the chosen one if it lies so near
+LIKE, SHIFT = .97, 1                                    # what lies under a fill: the least likeness, and px off at the most
 LISTED = 12                                             # places of one kind that a question prints
 WAIT = 1800                                             # seconds that a row waits for memory before it gives up
 
@@ -270,14 +271,16 @@ class _Words:
         if both:
             raise Refused(f'{", ".join(both)} stands in let= and in take=')
 
-    def about(self, kind, x, y, asks):
-        """'let', 'take', or '' and then it is asked."""
+    def about(self, kind, x, y, asks, goes=True):
+        """'let', 'take', or '' and then it is asked. `goes`: there is something here that could be taken off."""
         for some, word in ((self.let, 'let'), (self.take, 'take')):
             for k in some:
                 if k == ALL:
                     continue
                 q = _name(k)
                 if q[0] == kind and max(abs(q[1] - x), abs(q[2] - y)) <= max(NEAR, q[3]):
+                    if word == 'take' and not goes:
+                        raise Refused(f'take= {k}: there is nothing here to take off, for {asks}. Say let=, or finish another merge')
                     self.used.add(k)
                     return word
         if kind == ALL and ALL in self.take:
@@ -311,18 +314,18 @@ def remake(what=None, *, on=None, out=None, let=None, take=None, without=None):
 
     When: The finished green scarab was made step by step, some of it by hand. I want it again: of its merge, or of a better one.
     Changes: nothing of a photograph. It is no finish for an animal of yours: no call here finds the outline or the crumbs of
-        every animal. It writes a TIFF, a JPG, a small JPG and their record, all new files. It may ask: of
-        another merge it writes nothing until each place that does not fit has been looked at.
+        every animal. It writes a TIFF, a JPG, a small JPG and their record, and never over a file. It may ask:
+        of another merge it writes nothing until each place that does not fit has been looked at.
     Group: Beside the calls
     Asked as: make again, make the finished picture again, repeat, redo the finish, finished file, retouched, dust off, clean up by
-        hand, apply my edits to the new merge, better merge, carry over, same finish, recipe of a picture, how was it finished
+        hand, apply my edits to a better merge, carry over, same finish, recipe of a picture, how was it finished
     Arguments:
         what (a finish's name): nothing lists them; the name alone prints its card.
         on (a photograph): from stack(...). S.master is the merge that it is made of.
-        out (a new file, .tif): the JPGs and the record get its name.
+        out (a file that is not there yet, .tif): the JPGs and the record get its name.
         let ({place: reason}): what may stand as this merge shows it. The places as they were asked: 'outline 4472,6891'. A
             third number is half the side of a square round it, in px, for a place with small pieces beside it.
-        take ({place: reason}): the same, for what goes: light beyond the outline, a new crumb. {'outline': reason} answers
+        take ({place: reason}): the same, for what goes: light beyond the outline, one crumb more. {'outline': reason} answers
             for each piece of the outline that no other word names.
         without (a thing's name, or a list): leaves one crumb unfilled or one hair out, as 'crumb 4'. The card names them.
     Example:
@@ -555,7 +558,7 @@ class _Run:
             out.append((t, was and was['name'], '' if was or self.keeping else self.words.about(kind, t['x'], t['y'], words_for_new(t))))
         for was in kept:
             if not _near(things, was['x'], was['y']) and not self.keeping:
-                self.words.about(kind, was['x'], was['y'], words_for_gone(was))
+                self.words.about(kind, was['x'], was['y'], words_for_gone(was), goes=False)
         return out
 
     def _crumbs(self, r, said):
@@ -601,10 +604,10 @@ class _Run:
             at = {t['name']: t['corner'] for t in filled}
             for q in self.job('the things under the fills', check='alike', file='up.npy', things=at,
                               chosen=str(self.f.folder / 'chosen/round-the-fills.npz'))[0]['things']:
-                if max(map(abs, q['shift'])) > 1 or q['like'] < .97:
+                if max(map(abs, q['shift'])) > SHIFT or q['like'] < LIKE:
                     t = next(t for t in filled if t['name'] == q['name'])
                     self.words.about('place', t['x'], t['y'], f"what lies under {t['name']} is not what lay there: moved by {q['shift'][0]},{q['shift'][1]} px, "
-                                     f"likeness {q['like']:.3f}, and .97 is the least")
+                                     f"likeness {q['like']:.3f}, and {LIKE} is the least", goes=False)
 
     def _hairs(self, r, said):
         hairs = [{'x': h[0], 'y': h[1], 'long': h[2]} for h in json.loads((self.work / 'hairs.json').read_text('utf-8'))]

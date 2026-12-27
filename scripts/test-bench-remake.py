@@ -13,6 +13,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 import tifffile
@@ -220,6 +221,13 @@ class Remake(unittest.TestCase):
         stands, _ = self.make('stands', self.new, let={spur: 'a part of it', under: 'looked at'}, take={crumb: 'dirt'})
         self.assertGreater(tifffile.imread(stands.files[0])[60:74, 20:34].min(), 0)
         self.assertGreater(tifffile.imread(cut.files[0])[140, 200].min(), tifffile.imread(stands.files[0])[140, 200].min())
+
+    def test_a_check_that_always_stops_or_never(self):
+        """What the last two tests hold is lost with a check that stops at everything, and with one that stops at nothing."""
+        with mock.patch.object(R, 'LIKE', 1.01):
+            self.assertEqual(sorted(k.split()[0] for k in self.make('always')[0].asks), ['place'] * len(CRUMBS))
+        with mock.patch.object(R, 'LIKE', -1), mock.patch.object(R, 'SHIFT', 99):
+            self.assertEqual(sorted(k.split()[0] for k in self.make('never', self.new)[0].asks), ['crumb', 'outline'])
 
     def test_a_word_that_does_nothing(self):
         """On the chosen merge nothing is asked, so a word is refused, and so is one without a reason."""

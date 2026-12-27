@@ -9,7 +9,7 @@ import pathlib
 import re
 import sys
 
-LIKE, SHIFT, ROUND, FAR = .97, 1, 14, 20               # the thing under a fill: how alike, how many px off, px round it, px searched
+ROUND, FAR = 14, 20                                     # the thing under a fill: px round it, px searched
 GROWN, PIECE, SHOWN = 2, 60, 8                          # the outline: px beyond the chosen one; a piece of so many px, over so many of 255
 DN = 14848.                                             # steps of the sensor from black to white
 
