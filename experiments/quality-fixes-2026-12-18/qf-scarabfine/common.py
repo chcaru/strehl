@@ -27,8 +27,8 @@ WINDOWS = {'scarab-1': ('scarab', 'scarab-unset'), 'scarab-2': ('300be2a2eb35247
            'dragonfly': ('dragonfly', 'dragonfly-unset')}
 CELL, EDGE = 40, 512
 blur = lambda a, s: cv2.GaussianBlur(a, (0, 0), s)
-# Sizes of detail, by the blur that takes them away. A sine passes the first best above 0.35 cycles/px (under 3 px a wave), the
-# second at 0.19 (5 px), the third at 0.09 (11 px). 'review' is the "finest band" of the review of `judge`: best at 0.10.
+# Sizes of detail, by the blur that takes them away. '1 to 2' peaks at a wave of 5 px, '2 to 4' at 10; 'under 1' is all that is finer, half of its
+# shared power over 4.5 px a wave. 'review' is the "finest band" of the review of `judge`: it peaks at 6.9 px (0.146 cycles/px).
 SIZES = {'under 1': (0, .8), '1 to 2': (.8, 1.6), '2 to 4': (1.6, 3.2), 'review': (1.2, float(np.hypot(1.2, 1.5)))}
 
 
