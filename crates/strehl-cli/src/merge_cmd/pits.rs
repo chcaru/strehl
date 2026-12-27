@@ -9,7 +9,8 @@
 use super::*;
 use strehl_core::pyramid::{Extremes, FinishPlan, PITS_ENV, PitMode, SiteNoise};
 use strehl_core::pyramid::{
-    Mended, PitRead, PlaneIn, SITE_LIFT_PLANES, pits_default, site_lift_default,
+    Mended, PitRead, PlaneIn, SITE_LIFT_PLANES, pits_default, site_detail_whole_default,
+    site_lift_default,
 };
 
 /// Whether this pass is followed by the second read: not the preview for the
@@ -95,7 +96,11 @@ pub(super) fn refusal(opts: &MergeOptions, planes: usize, bands: usize) -> Optio
         bands,
         ..opts.pyramid
     };
-    PitRead::refusal(cfg, planes, site_lift_default())
+    PitRead::refusal(
+        cfg,
+        planes,
+        site_lift_default() && !site_detail_whole_default(),
+    )
 }
 
 /// The channels a four-shot plane is folded as.

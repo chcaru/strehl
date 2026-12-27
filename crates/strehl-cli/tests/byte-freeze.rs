@@ -692,6 +692,9 @@ const RENDER_ENV: &[&str] = &[
     // site planes. No row here folds twelve planes today, so it cannot yet
     // move a hash, which is the condition the comments above warn about.
     "STREHL_SITE_LIFT",
+    // How that lift folds the differences between a quad's sites; `whole`
+    // changes a four-shot fold's site planes.
+    "STREHL_SITE_LIFT_DETAIL",
     // The green-pair lift (the same fold for a four-plane merge's two green
     // sites): read once by every four-plane `BandMerge`; `on` rewrites the
     // pyramid rows' green.
