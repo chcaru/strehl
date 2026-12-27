@@ -127,7 +127,7 @@ class Price:
     `ground`: a dict, or None where there is no black ground: its pixels, its light, the change of each colour in the worst ring from
     its edge, and after Develop where a photograph was given. `glints`: a list of dicts, one a glint: x, y, before, after, plane
     (tops, DN), bright, dark (how much wider its rims are, in % of the light there; None where no plane is sharp round it).
-    `dimmed` those over a tenth lower. `drawing`: (lost before, back, newly lost) in cells. `worst`: {what: [(x, y, how much), ...]}.
+    `dimmed` those over a tenth lower. `tops`: the middle glint's top as a share of the highest that a near plane has there, before and after. `drawing`: (lost before, back, newly lost) in cells. `worst`: {what: [(x, y, how much), ...]}.
     `grain`: a dict for the plain dark cells, or None without any: how many, their light, the grain before and after as a share of one shot's,
     `one`, one shot's as a share of the noise that the window gives it, and by how much their light rose, at the middle and the highest hundredth.
     `tinted`: the glints whose colour moved away from the shot's. `likeness`: a dict for the finest detail, cells of 24 px: how alike it is to the
@@ -261,6 +261,8 @@ class Price:
                     wide = [[100 * float(np.maximum(s, 0).mean()) / base for s in (v[cut][ring] - high[ring], low[ring] - v[cut][ring])] for v in (a, b)]
                     g['bright'], g['dark'] = (wide[1][k] - wide[0][k] for k in (0, 1))
             self.glints.append(g)
+        held = np.array([(g['before'] / g['plane'], g['after'] / g['plane']) for g in self.glints if g['plane']])
+        self.tops = tuple(map(float, np.median(held, 0))) if len(held) else None
         self.dimmed = [g for g in self.glints if g['after'] < (1 - DIM) * g['before']]
         self.brighter = [g for g in self.glints if g['after'] > (1 + DIM) * g['before']]
         named = lambda which, much: sorted(((g['x'], g['y'], round(much(g), 1)) for g in which), key=lambda v: -abs(v[2]))[:8]
@@ -494,6 +496,8 @@ class Price:
             out.append(f'Glints, {len(self.glints)}: {len(self.dimmed)} have a top over a tenth lower, {len(self.brighter)} over a tenth '
                        f'higher. Rims round {len(rims)}: {sum(r["bright"] > RIMS for r in rims)} got a wider bright one, '
                        f'{sum(r["dark"] > RIMS for r in rims)} a wider dark one.')
+            if self.tops:
+                out.append(f'  The middle glint has {self.tops[0]:.2f} of the highest top that a near shot has there before, {self.tops[1]:.2f} after.')
             out.append(f'  Their colour moved by over a tenth, away from the shot that draws them, in {len(self.tinted)}.')
         else:
             out.append('Glints: none found.')
@@ -517,7 +521,7 @@ class Price:
             out.append(f'Finest detail {name}, {n} cells of {SMALL} px: alike to the sharp shot by {was:.3f} before, {now:.3f} after; {worse} worse, '
                        f'{better} better by over {FELL}.')
         out.append('Held against the shots as well as against before: smooth light, rims, the colour of glints, the net, grain, finest detail, drawing. '
-                   'Against before alone: the ground, the tops of glints, the light of plain dark cells.')
+                   'Against before alone: the ground, which tops are lower or higher, the light of plain dark cells.')
         if self.worst:
             out.append('Look at:')
             out += [f'  {what}: ' + '; '.join(f'{x}, {y} ({v:+.1f}{UNITS.get(what, " DN")})' for x, y, v in at[:5])
@@ -533,6 +537,7 @@ ROWS = (                        # of the table of several arms: the name, what i
     ('light over every near shot: new, gone', 'shots', lambda p: f'{p.new_light.sum()}, {p.light_gone.sum()}'),
     ('dark under every near shot: new, gone', 'shots', lambda p: f'{p.new_dark.sum()}, {p.dark_gone.sum()}'),
     ('glints; tops a tenth lower, higher', 'today', lambda p: f'{len(p.glints)}; {len(p.dimmed)}, {len(p.brighter)}'),
+    ("  their tops, of the near shots' highest", 'shots', lambda p: p.tops and f'{p.tops[0]:.2f} to {p.tops[1]:.2f}'),
     ('  their colour off by a tenth', 'shots', lambda p: str(len(p.tinted))),
     ('  a wider rim: bright, dark', 'shots', lambda p: f'{sum((g["bright"] or 0) > RIMS for g in p.glints)}, {sum((g["dark"] or 0) > RIMS for g in p.glints)}'),
     ('net of 1 px, squares; found of a planted', 'shots', lambda p: 'not told' if (p.net['found'] or 0) < SEEN else
@@ -604,14 +609,15 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         Glints: tops over 8 times the light round them, in either of the two. A rim is light over the brightest, or under
         the darkest, of the ten planes, 3 to 19 px off the glint; it is wider if it grew by 3 % of the light there.
         Where such light or dark stood before and grew by more than a quarter and 10 DN, a line of its own says so.
-        The colour of a glint is its red and blue against its green; it counts where it moved by a tenth and away from the shot that draws the glint.
+        The colour of a glint is its red and blue against its green; it counts where it moved by a tenth and away from the shot that draws the glint. That is of colour
+        alone: such a glint can be nearer to the shot in form, so look at it.
         Grain: in cells that are dark and plain, the spread of the finest detail in the noise that the window gives each pixel, as a share of one
         shot's own. Where that shot itself reads what no noise can, the figure is not told. How far the light of these cells rose is told too.
         Net: a mesh of one pixel on and one off that no plane holds, as a merge can write it beside glints, over 1 % of the light, counted in
         squares of 2 px. Each time one of 4 % is put in on purpose beside the glints, and the line says how much of it is found.
         Finest detail: how alike it is to that of the sharp shot, beside light over the sensor's white and further off, in cells of 24 px.
         Of several arms a table comes, {name: price}, with a column that says what each row was held against: today alone, or the shots too.
-        .new_light, .light_gone, .more_light, .new_dark, .dark_gone, .more_dark and .unknown are cells, .ground, .developed, .glints, .tinted, .net, .grain, .likeness, .drawing and
+        .new_light, .light_gone, .more_light, .new_dark, .dark_gone, .more_dark and .unknown are cells, .ground, .developed, .glints, .tops, .tinted, .net, .grain, .likeness, .drawing and
         .worst the rest: help(p). .map and .save(file) draw it: green new or more light, red new or more dark, blue what went, amber
         changed where no plane is sharp.
     Costs: the planes are read four times at the first asking of a window, once less if drawing(w, ...) was asked before; then

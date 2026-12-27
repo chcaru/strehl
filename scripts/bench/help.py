@@ -213,6 +213,8 @@ def help(what=None, *, run=False):
         text = disk()
     elif isinstance(what, str) and what == 'render':
         text = whole_render()
+    elif isinstance(what, str) and what.strip() in _switches():
+        text = _switch_page(what.strip())
     elif name in CALLS and (isinstance(what, str) or what is CALLS[name]):
         if run:
             _show(name, run_example(name))
@@ -283,6 +285,26 @@ def whole_render():
     first, *rows = RENDER
     return '\n'.join(['HOW A WHOLE STACK IS RENDERED UNDER A SWITCH.', '', *_wrap(first, 98), '', *(f'      {line}' for line in RENDERS), '',
                       *(line for head, body in rows for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
+
+
+def _switches():
+    from . import closed
+    return {k: v for k, v in closed._register().items() if k.startswith('STREHL_') and isinstance(v, dict) and 'stage' in v}
+
+
+def _switch_page(name):
+    """One switch of the engine, as the tree's own list has it."""
+    about = _switches()[name]
+    takes = [*about.get('values', ())] or [about.get('form', 'a text')]
+    where = {'merge': 'It acts in the merge: arms(w, {...}) shows it at a kept place, and render.fold on a whole stack.',
+             'before': 'It acts before the merge: window(stack, switches={...}) fills a place under it, or render.fold a whole stack.',
+             'after': 'It acts after the merge: arms(w, {...}, finished=True) shows it, if finish takes it, or render.fold.'}
+    out = [f'{name}: a switch of the engine.', '', *_wrap(about.get('what', ''), 98), '', *_wrap(f'Takes: {", ".join(map(str, takes))}. '
+           f'By default: {about.get("default", "not said")}. ' + ('' if about.get('rung') != 'not-cleared' else 'Not cleared: a picture made under it says so. ')
+           + where.get('after' if name.startswith('STREHL_GLINT_LAYER') else about['stage'], 'It changes no pixel.'), 98)]
+    if about.get('owed'):
+        out += _wrap(f'Owed: {"; ".join(about["owed"])}.', 98)
+    return '\n'.join(out + ([f'Its record: {about["record"]}'] if about.get('record') else []))
 
 
 def _now():

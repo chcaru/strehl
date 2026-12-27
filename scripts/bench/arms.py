@@ -174,6 +174,8 @@ def _in_words(said, known):
     takes = re.findall(r'STREHL_[A-Z0-9_]+', said.partition('it takes:')[2])
     if name not in takes and 'add --finish' in said or about and (about.get('stage') == 'after' or name.startswith('STREHL_GLINT_LAYER')):
         return f'{name} acts after the merge: add finished=True, if finish takes it, or it needs a whole render'
+    if about and about.get('stage') == 'merge':
+        return f'{name}: it acts in the merge, and this program does not take it here: it may be older than this source'
     if about:
         return f'{name} acts before the merge or changes no pixel: a kept window cannot show it. window(..., switches=...) fills one under it'
     close = difflib.get_close_matches(name, {*takes, *(k for k in known if k.startswith('STREHL_'))}, 1, .75)
@@ -322,7 +324,7 @@ def arms(w, sets, *, finished=False, on='card', measured=None, camera=None, fill
         said = {}
         for name, fault in wrong:
             said.setdefault(fault, []).append(name)
-        raise ValueError(f'Nothing was merged. {len({n for n, _ in wrong})} of the {len(sets)} sets cannot be:' + ''.join(
+        raise ValueError(f'Nothing was merged. Take out or mend what is named here, and the others run. {len({n for n, _ in wrong})} of the {len(sets)} sets cannot be:' + ''.join(
             f'\n  {", ".join(map(repr, names))}: {fault}' for fault, names in said.items()))
     need = float(os.environ.get('BENCH_NEED_GB') or NEED)
     done = {}

@@ -256,6 +256,14 @@ class PriceOfArms(unittest.TestCase):
         self.assertNotIn('more grain', p.worst)
         self.assertIn('not told', repr(bench.price(w, w.planes[SHARP], {'arm': colours(w.skin)})))
 
+    def test_the_tops_of_glints_are_told_against_the_shots_too(self):
+        low = self.shot.copy()
+        low[self.w.skin > 1000] *= .5
+        p = bench.price(self.w, low, self.shot)
+        self.assertAlmostEqual(p.tops[0], .5, delta=.08)
+        self.assertAlmostEqual(p.tops[1], 1, delta=.1)
+        self.assertIn('The middle glint has 0.', repr(p))
+
     def test_dark_light_that_rose(self):
         up = self.shot.copy()
         up[160:200, 200:240] += 4
@@ -491,6 +499,11 @@ class Sets(unittest.TestCase):
         self.assertIn("'today', 'haze': another build", told)
         self.assertTrue(told.endswith("with filled_by='a8a6'"), told)
 
+    def test_a_switch_of_the_merge_that_an_older_program_lacks_is_said_to_be_that(self):
+        said = self.refused({'whole': {'STREHL_SITE_LIFT_DETAIL': 'whole'}})
+        self.assertIn('it acts in the merge, and this program does not take it here: it may be older', said)
+        self.assertNotIn('before the merge', said)
+
     def test_what_the_engine_refuses_only_after_it_has_read_is_said_before(self):
         """Seen on the made stack: the first ended in a crash, the last two said so when the planes had been read."""
         haze = {HAZE: 'relative-contrast'}
@@ -644,6 +657,15 @@ class Words(unittest.TestCase):
             with contextlib.redirect_stdout(out):
                 bench.help(page)
             self.assertIn(says, ' '.join(out.getvalue().split()))
+
+    def test_the_name_of_a_switch_gives_its_page(self):
+        for name, says in (('STREHL_PYRAMID_ONE_EXPOSURE', 'It acts in the merge: arms('), ('STREHL_GLINT_LAYER', 'finished=True'), ('STREHL_ALIGN', 'switches={...}')):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                bench.help(name)
+            self.assertIn(f'{name}: a switch of the engine', out.getvalue())
+            self.assertIn(says, ' '.join(out.getvalue().split()), name)
+            self.assertLessEqual(max(map(len, out.getvalue().splitlines())), 104)
 
     def test_the_page_of_a_whole_render_names_calls_that_are_there(self):
         out = io.StringIO()
