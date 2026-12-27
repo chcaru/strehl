@@ -1089,7 +1089,7 @@ class Guards(unittest.TestCase):
                 quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
             self.assertEqual([p.name for p in self.store.iterdir()], [])
             self.assertEqual(list(self.engine.glob('seen-*')), [])
-            os.environ['BENCH_NEED_GB'] = '5'               # and whoever knows better says so
+            os.environ['BENCH_NEED_GB'] = '5 anyway'               # and whoever knows better says so
             quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
 
     def test_a_wait_that_could_never_end_is_refused(self):

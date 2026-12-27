@@ -264,13 +264,13 @@ held.told = False
 
 
 @contextlib.contextmanager
-def whole(what, stack, switches=None, say=None, program=None):
+def whole(what, stack, switches=None, say=None, program=None, arguments=()):
     """Hold the whole PC for a job of your own that has the program read every shot of a stack: `stack` is the folder of its shots,
     `switches` what the job sets, or a whole recipe as a dict. Says what it will take, then waits until no other job runs and the
     memory is there. Without BENCH_LOCKS it refuses where the memory is not there. What the bench does inside it, in the same thread, goes on at once.
-    `program`, where the job is one render by it: then what this stack took before counts, and not the table.
+    `program`, where the job is one render by it with these `arguments`: then what this stack took before counts, and not the table.
     Gives what it expects: .planes, .private in GB, .minutes. Below 1 GB of shots it is a small hold, `held`."""
-    cost, light = reads.foretell(stack, switches, 'render' if program else None, program), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
+    cost, light = reads.foretell(stack, switches, 'render' if program else None, program, arguments), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
     if light:
         with held(what, 2.):
             yield cost
@@ -346,7 +346,8 @@ def run(name, need, command, cwd=None, env=None):
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
     stack = _stack_of(command, cwd)
-    with whole(name, stack, env, program=command[0]) if stack else held(name, need) as cost:
+    words = [str(c) for c in command[2:] if str(c) != str(stack)]       # `strehl stack` and its folder are the same in each
+    with whole(name, stack, env, program=command[0], arguments=words) if stack else held(name, need) as cost:
         seen = watched(command, clean() | (env or {}), log, cwd, name, stack, getattr(cost, 'kind', None))
     note('%s: exit %s %s' % (name, seen['exit'], seen['stopped']))
     return seen
@@ -524,7 +525,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
             if check.returncode:
                 raise Refused(check.stderr.decode('utf-8', 'replace').strip())
-        with whole('%s %s' % (label, name), folder, settings_of, note, program) as cost:
+        with whole('%s %s' % (label, name), folder, MACHINE | settings_of, note, program, asked if isinstance(asked, list) else ()) as cost:
             if old := made():                   # another call made it while this one waited
                 return old
             if now() != (key, shots):

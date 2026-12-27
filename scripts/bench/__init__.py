@@ -173,19 +173,21 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         even one the engine does not know, is a new render and a new folder. If its files
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand: it never renders, and waits for nothing.
-        A fill looks at the disk and at the memory first. What this very stack took before in a fill by this program counts, else
-        the figures above. This PC must be able to promise that to programs and 8 GB more, for the others that run; or 3 GB more, where it
-        looked on for five minutes and nothing else took much. And 19 to 32 GB must be free now. BENCH_ROOM_GB names another figure for what
-        must be promised, BENCH_FREE_GB for what must be free, BENCH_SPARE_GB for the 8 and the 3; BENCH_NEED_GB still names both at once.
+        A fill looks at the disk and at the memory first. What this very stack took before in a fill of this size by this program counts, but
+        never less than 24 GB; else the figures above. This PC must be able to promise that to programs and 11 GB more, for the others that
+        run. Or it looks on for half an hour: then 3 GB more are enough, and as much again as other programs took and gave back at the most in
+        that time. And 19 to 32 GB must be free now. BENCH_ROOM_GB names another figure for what
+        must be promised, BENCH_FREE_GB for what must be free, BENCH_SPARE_GB for the 11 and the 3; BENCH_NEED_GB still names both at once.
+        A figure under what the job is expected to take is refused, but as BENCH_ROOM_GB='20 anyway'.
         A PC that never has so much is refused at once. At its end one line says what it took: attend(job) gives up the wait after some
         hours, and hands you that line's figures. A fill is ended, in words, when
         this PC can promise less than 3 GB more, when less than 10 GB are free, or after 15 minutes. It looks twice a second, so beside a
-        large build of something else, which takes memory by leaps, a program may still fail: open no new place then.
+        large build of something else, which leaps higher than in the half hour before, a program may still fail: open no new place then.
         Where BENCH_LOCKS names the lock folder of this PC, it waits until it has the PC to itself: one such job at a time,
         and no small one beside it. The wait has no end of its own. Two of you who ask for the same place at the same time get one fill, if
         the store, the program, the size, the switches, the map and the turn are the same too. Without that name it takes no lock
         and says so: it waits for another job that reads a whole stack, for two of them never run at once on this PC, then looks at the
-        memory, for five minutes where that may help, and refuses where it is too short. With that name, inside your
+        memory, for half an hour where that may help, and refuses where it is too short. With that name, inside your
         own `with render.held('what'):`, it refuses, for that is a small job's turn: open the window before it, or use
         `with render.whole('what', the folder of the shots):`. Where you hold a lock by hand, or the
         program that started yours holds one, it refuses at once: give that lock back before the call. See python scripts/bench queue. A window that is kept needs none of this,
@@ -246,7 +248,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         _pace.look_first(need)
         with _pace.held(what, need, 'BENCH_NEED_GB'):       # its first fold, which measures it, comes in the same turn
             return kept_one() or fill(min(shots, 10e9 * max(1, (size / 800) ** 2)))
-    cost = _reads.foretell(stack, switches, 'fill', program)
+    cost = _reads.foretell(stack, PACE | switches, 'fill', program, (size,))
     disk = _reads.window_gb(size, cost.planes or _reads.shots(stack)) * 1e9
     room = disk + 3e9                                       # beside it lie the picture and its master for that long
     _aloud(f'this place is new, so the whole stack is read once: {_reads.words(cost)}. The window will lie in {store}, about '
