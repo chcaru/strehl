@@ -658,9 +658,9 @@ def replay(w, recipe=None, *, vote=None, choose=None, last=None, inside=None, on
         never asks.
     Group: Change the merge
     Asked as: try a cure, own rule, my own merge, change a step, rule, vote, weights, which planes may count, only planes
-        near the sharp one, instead of the clamp, no clamp, sum before the clamp, prototype, experiment, numpy merge
+        near the sharp one, instead of the clamp, no clamp, sum before the clamp, replay a smaller place, a smaller piece of a kept window, prototype, experiment, numpy merge
     Arguments:
-        w (a window): what `window` gave.
+        w (a window): what `window` gave. A smaller place of a kept window is a window too: window(folder, at=(x, y), size=300).
         recipe (engine switches, {name: value}): as for `fold`. It knows STREHL_PYRAMID_COARSE_EVIDENCE and
             refuses others.
         vote (a function): vote(h) gives {s: weights [k, i, j]} for the sizes s that it changes, or {s: a

@@ -12,6 +12,7 @@ from . import _same_place
 from .detail import save_png
 from .drawing import CELL, Drawing, _apart, _blur, _drawn, _in_cells, _mean, _numbers, _off_the_cut, _under, _white
 from .help import call
+from .nets import OVER, PLANT, SEEN, Held
 from .measure import _chosen, _spread_out
 from .rule import marks_of_light
 
@@ -25,10 +26,11 @@ LINE = .1                       # DN: what the ground may gain
 FINEST, SMALL, HELD, BY, FELL = .9, 24, 6, 48, .02          # the finest detail: what a blur of so many px takes; cells of so many px; over so many times the
                                 # noise; beside light over white within so many px; a cell is worse if it is less alike by so much
 GRAIN, RIGHT = .1, (.15, 1.2)   # a cell's grain more by this share of one shot's; what one shot may read of white noise, or grain is not told
+NETTED = 12                     # squares of 2 px with a net that make a cell worth a look; one of 40 px has 400
 TINT = .1                       # a glint's red or blue against its green moved by this share, and away from the shot's
 RINGS = (0, 8, 16, 32, 64, 1e9)
 PEAK, AROUND, CORE, RIM = 12, 8, 3, 16      # glints: the greatest within so many px, over so many times what lies round it; its rim
-UNITS = dict.fromkeys(('glint dimmed', 'bright rim', 'dark rim', 'glint tinted', 'more grain', 'finest detail less alike'), ' %')
+UNITS = dict.fromkeys(('glint dimmed', 'bright rim', 'dark rim', 'glint tinted', 'more grain', 'finest detail less alike'), ' %') | {'more net': ' squares'}
 DIM, RIMS = .1, 3.0             # a glint's top lower by this share; a rim wider by so many per cent of the light there
 
 
@@ -52,10 +54,12 @@ class _Near:
         self.low, self.top, self.floor = -self.high, self.high[..., 1].copy(), -self.high[..., 1]
         about = getattr(w, 'about', {})
         white, self.hot = about.get('white', 15360.) - about.get('black', 512.), np.zeros(w.shape, bool)
+        self.held = Held(w.shape)
         for k in range(len(w.numbers)):
             near = d.strong & (k >= d.pair - BEFORE) & (k <= d.pair + BEHIND)
-            light = w.planes[k]
+            light, variance = w._both(k)
             self.hot |= light.max(-1) > white
+            self.held.see(light, variance)
             if not near.any():
                 continue
             here = near.repeat(c, 0).repeat(c, 1)
@@ -128,6 +132,8 @@ class Price:
     `one`, one shot's as a share of the noise that the window gives it, and by how much their light rose, at the middle and the highest hundredth.
     `tinted`: the glints whose colour moved away from the shot's. `likeness`: a dict for the finest detail, cells of 24 px: how alike it is to the
     sharp shot's, `before` and `after`, arrays, `near`, cells within 48 px of light over the sensor's white, `inside`, those 500 px from a cut, and `where`.
+    `net`: a dict: squares of 2 px that hold a mesh of one px on and one off which no plane holds, `before` and `after`, `cells`, how many in each,
+    `left`, the places after, and `found`, the share that is found of a net of 4 % put in on purpose.
     `finish_only`: whether the two merges are the same and only their finish differs. `marks`: {'before': words, 'after': words}, what was done to the light of each, by a rule or a layer, and what that owes.
     `map`: the merge in grey with green on new or more light, red on new or more dark, blue on light and dark that went, amber where nobody knows."""
 
@@ -156,6 +162,7 @@ class Price:
         self._tints(a, b, shot)
         self._fine(a[..., 1], b[..., 1], shot, _near(w, cell))
         self._grain(a[..., 1], b[..., 1], d, shot)
+        self._nets(a, b, d, _near(w, cell).held)
         self.ground = self._ground(a, b, d, ground)
         ends = [np.asarray(v.light) if hasattr(v, 'edge') and hasattr(v, 'merge') else None for v in (before, after)]
         self.finish_only = all(v is not None for v in ends) and np.array_equal(a, b) and not np.array_equal(*ends)
@@ -208,7 +215,7 @@ class Price:
             rose |= r > p * OVER + STEP
             fell |= r < p * UNDER - STEP
             change = _mean(r - p, c)
-            up, down = np.maximum(up, change), np.minimum(down, change)
+            up, down = np.maximum(up, _mean(np.maximum(r - p, 0), c)), np.minimum(down, _mean(np.minimum(r - p, 0), c))    # a cell can do both
             step = np.where(np.abs(change) > np.abs(step), change, step)
         self.unknown = d.inside & ~d.strong & (_mean(rose | fell, c) > PART)
         # A veil that was there and grows is not new, and is a cost all the same.
@@ -301,6 +308,25 @@ class Price:
         found = [(*self.likeness['where'](i, j), round(100 * float(alike[1][i, j] - alike[0][i, j]), 1)) for i, j in _apart(order[:400], 1)[:8]]
         if found:
             self.worst['finest detail less alike'] = found
+
+    def _nets(self, a, b, d, held):
+        """A mesh of one pixel on and one off that no plane holds, before and after, and how much is found of one that was put in on purpose."""
+        c, x0, y0 = self.cell, *self._corner
+        whole = np.zeros((2, *d.pair.shape), int)
+        for v, to in ((a, whole[0]), (b, whole[1])):
+            i, j = np.argwhere(held.net(v) > OVER).T * 2 // c
+            fits = (i < to.shape[0]) & (j < to.shape[1])
+            np.add.at(to, (i[fits], j[fits]), 1)
+            to[~d.inside] = 0
+        places = [(g['y'] - y0, g['x'] - x0) for g in self.glints] or [(int(i * c + c // 2), int(j * c + c // 2)) for i, j in np.argwhere(self.judged)]
+        found = held.found(a, places)
+        self.net = {'found': found, 'before': int(whole[0].sum()), 'after': int(whole[1].sum()), 'cells': whole[1], 'left': []}
+        more = whole[1] - whole[0]
+        self.net['more'] = int(np.maximum(more, 0).sum())
+        if found is not None and found >= SEEN:
+            self.net['left'] = [(*self.where(i, j), int(whole[1][i, j])) for i, j in
+                                _apart(sorted(np.argwhere(whole[1] >= NETTED), key=lambda q: -whole[1][tuple(q)]), 1)[:8]]
+            self._name('more net', more >= NETTED, more.astype(float))
 
     def _grain(self, a, b, d, shot):
         """The grain in plain dark cells, in the noise that the window gives each pixel, held against one shot's own."""
@@ -471,6 +497,14 @@ class Price:
             out.append(f'  Their colour moved by over a tenth, away from the shot that draws them, in {len(self.tinted)}.')
         else:
             out.append('Glints: none found.')
+        n = self.net
+        if n['found'] is None or n['found'] < SEEN:
+            out.append(f'Net NOT TOLD: of one of {PLANT:g} % of the light, put in on purpose, '
+                       + ('nothing could be asked here.' if n['found'] is None else f'{n["found"]:.0%} is found here.'))
+        else:
+            out.append(f'Net, a mesh of one px on and one off that no plane holds: {n["before"]} squares of 2 px before, {n["after"]} after. Of one of {PLANT:g} % of '
+                       f'the light, put in on purpose, {n["found"]:.0%} is found: a weaker one can be there unseen.'
+                       + (' Left at ' + '; '.join(f'{x}, {y} ({v})' for x, y, v in n['left'][:4]) + '.' if n['left'] else ''))
         g = self.grain
         if g is None:
             out.append('Grain: no plain dark cell here, so nothing is said of it.')
@@ -482,7 +516,7 @@ class Price:
         for name, was, now, n, worse, better in self.alike():
             out.append(f'Finest detail {name}, {n} cells of {SMALL} px: alike to the sharp shot by {was:.3f} before, {now:.3f} after; {worse} worse, '
                        f'{better} better by over {FELL}.')
-        out.append('Held against the shots as well as against before: smooth light, rims, the colour of glints, grain, finest detail, drawing. '
+        out.append('Held against the shots as well as against before: smooth light, rims, the colour of glints, the net, grain, finest detail, drawing. '
                    'Against before alone: the ground, the tops of glints, the light of plain dark cells.')
         if self.worst:
             out.append('Look at:')
@@ -501,6 +535,8 @@ ROWS = (                        # of the table of several arms: the name, what i
     ('glints; tops a tenth lower, higher', 'today', lambda p: f'{len(p.glints)}; {len(p.dimmed)}, {len(p.brighter)}'),
     ('  their colour off by a tenth', 'shots', lambda p: str(len(p.tinted))),
     ('  a wider rim: bright, dark', 'shots', lambda p: f'{sum((g["bright"] or 0) > RIMS for g in p.glints)}, {sum((g["dark"] or 0) > RIMS for g in p.glints)}'),
+    ('net of 1 px, squares; found of a planted', 'shots', lambda p: 'not told' if (p.net['found'] or 0) < SEEN else
+     f'{p.net["before"]} to {p.net["after"]}; {p.net["found"]:.0%}'),
     ('finest detail beside white, alike', 'shots', lambda p: next((f'{was:.3f} to {now:.3f}' for n, was, now, *_ in p.alike() if n.startswith('beside')), None)),
     ('  its cells worse, better', 'shots', lambda p: next((f'{worse}, {better}' for n, _, _, _, worse, better in p.alike() if n.startswith('beside')), None)))
 
@@ -535,7 +571,7 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
     Asked as: price of a cure, what does it cost, side effects, what got worse, compare two merges, two folds, before and
         after, black ground lifted, is the ground still black, new veil, new smooth light, glints dimmed, rim, halo round
         a glint, harm, regression, price of an arm, price of each arm, what an arm costs, cost of an arm, what else moved, what moved between two
-        arms, compare an arm with today, table of prices, grain in dark skin, noisier than today, is the arm noisier, grain against the noise model, colour of glints
+        arms, compare an arm with today, table of prices, net, mesh, net beside glints, mesh beside glints, checkerboard, chequer, pattern of 2 px, every other pixel, dots beside a glint, grain in dark skin, noisier than today, is the arm noisier, grain against the noise model, colour of glints
     Arguments:
         w (a window): what `window` gave.
         before (a merge): what `fold` or `replay` gave, an array over the window's place in sensor steps and in the
@@ -571,9 +607,11 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         The colour of a glint is its red and blue against its green; it counts where it moved by a tenth and away from the shot that draws the glint.
         Grain: in cells that are dark and plain, the spread of the finest detail in the noise that the window gives each pixel, as a share of one
         shot's own. Where that shot itself reads what no noise can, the figure is not told. How far the light of these cells rose is told too.
+        Net: a mesh of one pixel on and one off that no plane holds, as a merge can write it beside glints, over 1 % of the light, counted in
+        squares of 2 px. Each time one of 4 % is put in on purpose beside the glints, and the line says how much of it is found.
         Finest detail: how alike it is to that of the sharp shot, beside light over the sensor's white and further off, in cells of 24 px.
         Of several arms a table comes, {name: price}, with a column that says what each row was held against: today alone, or the shots too.
-        .new_light, .light_gone, .more_light, .new_dark, .dark_gone, .more_dark and .unknown are cells, .ground, .developed, .glints, .tinted, .grain, .likeness, .drawing and
+        .new_light, .light_gone, .more_light, .new_dark, .dark_gone, .more_dark and .unknown are cells, .ground, .developed, .glints, .tinted, .net, .grain, .likeness, .drawing and
         .worst the rest: help(p). .map and .save(file) draw it: green new or more light, red new or more dark, blue what went, amber
         changed where no plane is sharp.
     Costs: the planes are read four times at the first asking of a window, once less if drawing(w, ...) was asked before; then
@@ -583,7 +621,9 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         lit skin: noise_in reads it from the weights of a merge that replay made. Compare two merges whose planes were laid otherwise: a shift of one pixel reads
         as rims, dark and a lifted ground everywhere. Judge where no plane is sharp, such as plain skin: there
         it says only that the light changed. Take small dark skin for skin: what is as dark and flat as ground counts as
-        ground, so look at the place it names or give ground=. See a rim at an edge that is no glint. See a veil that is
+        ground, so look at the place it names or give ground=. See a rim at an edge that is no glint. See a weak net: on a real scarab it found under
+        1 % of a net of 2 % of the light, 45 % of one of 4 % and two thirds of one of 8 %, and an eye sees 4 %. So 0 says that there is no strong
+        net: look at the glints. See a veil that is
         blurred in one of the ten planes themselves. Cells within 500 px of a cut edge, and ground within 256, are
         not judged. "2 stops brighter" lightens the developed picture, as look(stops=2) does; it is not
         Develop's own exposure.

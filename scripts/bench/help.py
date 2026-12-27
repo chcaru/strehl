@@ -572,8 +572,8 @@ def _cards():
     yield ('a page', 'disk', 'What of the bench may be deleted, and what never.',
            'disk is full, filling up, free space, delete files, clean up, tidy, which files may go, how many gigabytes, room',
            ' '.join([DISK[0], *(' '.join(r) for r in DISK[1:])]))
-    yield ('a page', 'queue', 'Who waits for the graphics card, and how to take a turn.',
-           'wait my turn, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory, whole job, fill, who runs now',
+    yield ('a page', 'queue', 'Who waits for the graphics card, and how a program of yours takes a turn: render.held.',
+           'wait my turn, one turn for a test program, my own program on the card, a build and the card, queue for builds, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory, whole job, fill, who runs now',
            ' '.join([QUEUE[0], *(' '.join(r) for r in QUEUE[1:]), HELD, *LEFT]))
     yield ('a page', 'render', 'How a whole stack is rendered under a switch: render.fold.',
            'render a whole stack, whole render, render the whole picture, render with a switch, render under another recipe, whole stack with a '

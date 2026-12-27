@@ -274,6 +274,54 @@ class PriceOfArms(unittest.TestCase):
         back = bench.price(self.w, off, self.shot)                  # held against today alone this would count as well
         self.assertEqual((len(back.tinted), 'glint tinted' in back.worst), (0, False))
 
+    def meshed(self, much, at=(160, 60), half=20):
+        i, j = np.indices(self.w.shape)
+        there = (abs(i - at[0]) < half) & (abs(j - at[1]) < half)
+        return self.good * (1 + np.where(there, (-1.) ** (i + j) * much, 0))[..., None].astype(np.float32)
+
+    def test_a_net_that_no_plane_holds_is_found_and_grain_and_a_flat_field_are_none(self):
+        for much, least in ((.04, 40), (.12, 80)):
+            p = bench.price(self.w, self.good, self.meshed(much))
+            self.assertEqual(p.net['before'], 0)
+            self.assertGreater(p.net['after'], least)
+            self.assertLess(np.hypot(p.worst['more net'][0][0] - 60, p.worst['more net'][0][1] - 160), 45)
+            self.assertTrue(p.net['left'])
+        self.assertGreater(p.net['found'], .3)
+        self.assertRegex(repr(bench.price(self.w, self.good, {'arm': self.meshed(.12)})), r'found of a planted +shots +0 to [1-9]\d+; ')
+        for quiet in (self.shot, np.full_like(self.good, 200)):
+            self.assertEqual(bench.price(self.w, self.good, quiet).net['after'], 0)
+
+    def test_fine_texture_that_a_plane_holds_is_no_net_and_a_net_that_goes_is_no_cost(self):
+        i, j = np.indices((SIDE, SIDE))
+        skin = glints(rough()) * (1 + .08 * (-1.) ** j)                # scales of one px on and one off, in the sharp planes
+        w = Made(skin)
+        self.assertEqual(bench.price(w, colours(w.skin), w.planes[SHARP]).net['before'], 0)
+        gone = bench.price(self.w, self.meshed(.12), self.good)
+        self.assertEqual((gone.net['after'], 'more net' in gone.worst), (0, False))
+        self.assertGreater(gone.net['before'], 80)
+
+    def test_dark_that_grew_in_a_cell_that_rose_beside_it_has_its_size(self):
+        was, now = self.shot.copy(), self.shot.copy()
+        was[80:120, 40:80] = 60
+        now[80:120, 40:60], now[80:120, 60:80] = 5, 130
+        grew = bench.price(self.w, was, now).worst['more dark'][0]
+        self.assertEqual(grew[:2], (60, 100))
+        self.assertLess(grew[2], -10)
+
+    def test_a_steep_slope_of_light_is_no_net(self):
+        from bench.nets import Held
+        h = Held((96, 96))
+        h.noise[:] = 0
+        i, j = np.indices((96, 96))
+        self.assertEqual(h.net(colours(100. + 9 * j + 5 * i)).max(), 0)
+
+    def test_the_net_is_not_told_where_a_planted_one_is_not_found(self):
+        w = Made(self.w.skin, noise=6., said=1.)
+        p = bench.price(w, colours(w.skin), self.meshed(.12) / np.array([.7, 1, .4], np.float32))
+        self.assertLess(p.net['found'], .1)
+        self.assertIn('Net NOT TOLD', repr(p))
+        self.assertNotIn('more net', p.worst)
+
     def test_the_finest_detail_beside_white_is_told_apart(self):
         w = Made(glints(rough(much=60), 30000), noise=.3)
         shot = w.planes[SHARP]
@@ -566,7 +614,7 @@ class Unrestored(unittest.TestCase):
 # What a picture lane would type. The first two of each were not led there on the day that two lanes wrote these calls by hand, or name what
 # they called it: an arm, a cost, a crop. The last is the root's.
 TYPED = {
-    'price': ('what does an arm cost', 'price of the arm', 'what else moved between two arms', "compare an arm with today's merge"),
+    'price': ('is there a net beside the glints', 'mesh of one pixel on and one off', 'what does an arm cost', 'price of the arm', 'what else moved between two arms', "compare an arm with today's merge"),
     'fold': ('leave out planes', 'merge without some planes', 'fold only the planes near the sharp one', 'leave out the planes far from the sharp one'),
     'sheet': ('crops of planes and merges in one light', 'crops of the single shots beside the arms', 'sharp shot, today and the arms side by side'),
     'noise_in': ('grain in dark plain skin', 'grain against the noise model', 'is the arm noisier than today'),
@@ -574,6 +622,8 @@ TYPED = {
     'arms': ('fold several sets of switches', 'compare arms', 'try many switches at one place'),
     'drawing': ('how strongly the merge draws', 'modulation by band', 'strength of the finest detail', 'how sharp is the merge against the single shots'),
     'finish': ('restoration off', 'finish without the restoration'),
+    'replay': ('replay a smaller place of a kept window', 'replay a smaller piece of a window'),
+    'queue': ('one turn on the card for a test program', 'hold the card for my own program', 'wait for the card with a build', 'the queue for builds and the card'),
     'render': ('render a whole stack with a switch', 'whole render under another recipe')}
 
 
@@ -587,6 +637,13 @@ class Words(unittest.TestCase):
                         bench.help(words)
                     self.assertNotIn('Nothing here fits', out.getvalue(), words)
                     self.assertRegex(out.getvalue(), rf'(?m)^  {name} \(', words)
+
+    def test_the_pages_say_how_a_smaller_place_and_a_turn_are_had(self):
+        for page, says in (('replay', 'window(folder, at=(x, y), size=300)'), ('queue', 'render.held')):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                bench.help(page)
+            self.assertIn(says, ' '.join(out.getvalue().split()))
 
     def test_the_page_of_a_whole_render_names_calls_that_are_there(self):
         out = io.StringIO()
