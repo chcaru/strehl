@@ -109,12 +109,17 @@ was down.
 
 VERIFIED on the last code, on one PC with Windows 11.
 
-- `test-bench-whole.py`: 44 tests pass. Each of the 34 changes that must break one does.
+- `test-bench-whole.py`: 54 tests pass. Each of the 49 changes that must break one does. In the first
+  run of all of them one test failed: a limit of two seconds, set by the test, ran out before three
+  looks were done. One change was not caught, probably because the watcher needed longer than the test
+  looked. Both tests were mended, the bench was not changed, and the tests were run again.
 - Without the program all sets of the bench, the shelf and the studies pass, and both `--check`. The
   first screen has 45 lines.
-- With main's program of 016109183, in turns of the card: `test-bench-p1.py` 69, `test-bench-gaps.py`
-  75, `test-bench-rule.py` 9, `test-bench-replay.py` 18 and the whole of `test-help.py` 64 pass, none
-  skipped.
+- With main's program of 016109183, which main's head differs from by one row of a document, in turns
+  of the card: `test-bench-p1.py` 69, `test-bench-gaps.py` 75, `test-bench-rule.py` 9,
+  `test-bench-replay.py` 18 and the whole of `test-help.py` 64 pass, none skipped.
+- The keeper's own waiter, a copy in a lock folder of its own, still starts its job between two whole
+  jobs. No ticket, lock or sign of them is left.
 - The folder `whole` stays in the lock folder. Nothing takes it away and older code does not look
   there. When no whole job waits or runs, whoever keeps the PC may delete it, and the next one makes
   it again.
