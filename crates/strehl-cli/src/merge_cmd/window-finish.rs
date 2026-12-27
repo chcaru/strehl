@@ -3,8 +3,10 @@
 //! After the fold a whole render adds the glint layer, restores the lens's blur and
 //! writes the linear master. All of it reads near a pixel only, but for a few numbers
 //! that belong to the whole picture or to the shot: [`Record`]. A render that fills a
-//! window writes them beside it once its master is written ([`leave`]); this module
-//! hands them to the same functions, over the window's planes and light.
+//! window writes them beside it once its master is written, and one that restored
+//! writes them beside its linear master too ([`leave`]); this module hands them to the
+//! same functions, over the window's planes and light. `restore-from.rs` hands the
+//! restoration among them to another render.
 //!
 //! The tone, the gamut's knee and the ground key are measured on the whole picture.
 //! They touch the photograph of 16 bits and never the master, and are not carried.
@@ -20,7 +22,7 @@ const LIST: &str = "finish.sha256";
 pub(super) const HALO: usize = 128;
 
 /// Switches that act after the fold and that a window can be finished under.
-pub(super) const AFTER: [&str; 17] = [
+pub(super) const AFTER: [&str; 18] = [
     glint_layer::ENV,
     glint_layer::RING_ENV,
     glint_layer::RIM_ENV,
@@ -38,6 +40,7 @@ pub(super) const AFTER: [&str; 17] = [
     optical_restore::GLINTS_CAP_ENV,
     optical_restore::NOISE_GATE_ENV,
     optical_restore::NOISE_GATE_SIGMA_ENV,
+    restore_from::ENV,
 ];
 /// Switches of the restoration's measurement: only with `--alone`, for with a
 /// record the measurement is done.
@@ -64,20 +67,13 @@ pub(super) fn forget() {
     *locked(&SUBJECT) = None;
 }
 
-/// Whether a window waits for its record: only then is anything noted.
-pub(in crate::merge_cmd) fn noting() -> bool {
-    locked(&FILLED).is_some()
-}
-
 /// The subject's level that the glint layer measured on the picture, or the one
 /// that a record hands it.
 static SUBJECT: Mutex<Option<f32>> = Mutex::new(None);
 static HANDED: Mutex<Option<f32>> = Mutex::new(None);
 
 pub(in crate::merge_cmd) fn note_subject(level: f32) {
-    if noting() {
-        *locked(&SUBJECT) = Some(level);
-    }
+    *locked(&SUBJECT) = Some(level);
 }
 
 pub(in crate::merge_cmd) fn handed_subject() -> Option<f32> {
@@ -93,25 +89,45 @@ pub(in crate::merge_cmd) struct Shot<'a> {
     /// Something between the fold and the master that a window does not repeat.
     pub beyond: Option<&'static str>,
     pub noise: &'a NoiseModel,
+    /// The folder of the shots, and the linear master if one was written.
+    pub stack: &'a Path,
+    pub master: Option<&'a Path>,
 }
 
-/// The master is written: leave beside the window what it cannot know by itself.
+/// The master is written: leave beside the window what it cannot know by itself, and
+/// beside the master the restoration that it holds, if it was restored.
 pub(in crate::merge_cmd) fn leave(shot: &Shot) {
     let restoration = optical_restore::take_outcome();
     let subject = locked(&SUBJECT).take();
-    let Some((kept, key)) = locked(&FILLED).take() else {
+    let filled = locked(&FILLED).take();
+    let restored = matches!(restoration, Outcome::Kernels(_));
+    let beside = shot.master.and_then(restore_from::beside);
+    if let Some(file) = beside.as_deref().filter(|f| !restored && f.is_file()) {
+        forget_old(file);
+    }
+    let beside = beside.filter(|_| restored);
+    if filled.is_none() && beside.is_none() {
         return;
-    };
+    }
     let stops = match (shot.exposure, shot.space) {
         (Exposure::None, _) | (Exposure::Auto, image_out::OutputSpace::Srgb) => Some(0.0),
         (Exposure::Stops(s), _) => Some(s),
         (Exposure::Auto, _) => None,
     };
     let beyond = shot.beyond.or(stops.is_none().then_some("--auto-exposure"));
-    let record = Record {
-        key: Some(key),
+    // Read before the shots were; its words say whose the kernels are.
+    let taken = restore_from::taken().ok().flatten();
+    let taken = taken.map_or(String::new(), |t| {
+        format!(
+            ", with the restoration of another ({}, sha256 {})",
+            t.from, t.sha
+        )
+    });
+    let mut record = Record {
+        key: None,
+        files: crate::recipe_run::identity(shot.stack).ok(),
         build: crate::pixel_shift_cmd::build_identity().map(str::to_owned),
-        from: "the render that filled this window".into(),
+        from: format!("the render that wrote the master beside this file{taken}"),
         beyond: beyond.map(str::to_owned),
         gains: shot.wb,
         matrix: shot.matrix.cloned(),
@@ -123,6 +139,22 @@ pub(in crate::merge_cmd) fn leave(shot: &Shot) {
         restoration,
     };
     // The master is whole by now: a full disk here must not make a failed render of it.
+    if let Some(file) = beside {
+        match record.write_beside(&file) {
+            Ok(()) => eprintln!(
+                "optical restore : written down beside the master, {}, for {} and `strehl window \
+                 --measured`",
+                file.display(),
+                restore_from::ENV
+            ),
+            Err(why) => eprintln!("WARNING         : the restoration is not kept: {why:#}"),
+        }
+    }
+    let Some((kept, key)) = filled else {
+        return;
+    };
+    record.key = Some(key);
+    record.from = format!("the render that filled this window{taken}");
     match record.write(&kept) {
         Ok(()) => {
             eprintln!("kept window     : its {FILE} is written, for `strehl window --finish`");
@@ -134,6 +166,26 @@ pub(in crate::merge_cmd) fn leave(shot: &Shot) {
     }
 }
 
+/// The record of the master that lay under this name before is not this one's.
+fn forget_old(file: &Path) {
+    if Record::read(file, None).is_ok() && std::fs::remove_file(file).is_ok() {
+        eprintln!(
+            "optical restore : took away {}, which was of the master before this one",
+            file.display()
+        );
+    }
+}
+
+/// The restoration in a record, whose it is in words, the stack that it was measured
+/// on, and the file's SHA-256.
+pub(in crate::merge_cmd) fn restoration_of(
+    file: &Path,
+) -> Result<(Outcome, String, Option<String>, String)> {
+    let text = std::fs::read(file).with_context(|| file.display().to_string())?;
+    let record = Record::parse(&text, file)?;
+    Ok((record.restoration, record.from, record.files, sha256(&text)))
+}
+
 /// The numbers of the whole picture and of the shot that finishing needs.
 ///
 /// A record made by hand may say `null`, but may not leave out what would change the
@@ -142,6 +194,10 @@ pub(in crate::merge_cmd) fn leave(shot: &Shot) {
 struct Record {
     /// The window whose render measured this; `None` for numbers from elsewhere.
     key: Option<String>,
+    /// The stack that it was measured on (`recipe_run::identity`); a record of an
+    /// older build does not say.
+    #[serde(default)]
+    files: Option<String>,
     build: Option<String>,
     /// Where the numbers come from, in words.
     from: String,
@@ -174,6 +230,12 @@ impl Record {
         std::fs::write(dir.join(FILE), text).with_context(|| format!("writing {FILE}"))
     }
 
+    /// The same text as one file, beside a master.
+    fn write_beside(&self, file: &Path) -> Result<()> {
+        let text = serde_json::to_vec_pretty(self)?;
+        std::fs::write(file, text).with_context(|| format!("writing {}", file.display()))
+    }
+
     fn read(path: &Path, sha: Option<&Path>) -> Result<Self> {
         let text = std::fs::read(path).with_context(|| path.display().to_string())?;
         if let Some(sha) = sha {
@@ -184,7 +246,11 @@ impl Record {
                 path.display()
             );
         }
-        let record: Self = serde_json::from_slice(&text)
+        Self::parse(&text, path)
+    }
+
+    fn parse(text: &[u8], path: &Path) -> Result<Self> {
+        let record: Self = serde_json::from_slice(text)
             .with_context(|| format!("{} is not a finishing record", path.display()))?;
         let kernels = match &record.restoration {
             Outcome::Kernels(set) => set.0.as_slice(),
@@ -223,7 +289,7 @@ impl Asked {
             "--leave-out is a check of the fold alone"
         );
         let own = args.kept.join(FILE);
-        let (record, measured) = match &args.measured {
+        let (mut record, measured) = match &args.measured {
             Some(file) => (Record::read(file, None)?, "a file handed in"),
             None => {
                 ensure!(
@@ -245,6 +311,36 @@ impl Asked {
         if let Some(what) = &record.beyond {
             bail!("the render also did what a window cannot repeat: {what}");
         }
+        let measured = match restore_from::taken()? {
+            None => measured,
+            Some(taken) => {
+                ensure!(
+                    !args.alone,
+                    "{} takes a restoration, and --alone measures one: leave one of the two out",
+                    restore_from::ENV
+                );
+                match record.files.as_deref() {
+                    Some(here) => {
+                        restore_from::ensure_same_stack(taken.files.as_deref(), here)?;
+                    }
+                    None => eprintln!(
+                        "NOTE            : this window's record does not say which stack it is of, so \
+                         nothing here can tell whether the restoration that {} names is of the same",
+                        restore_from::ENV
+                    ),
+                }
+                record.from = format!(
+                    "{}, with the restoration of another ({}, sha256 {})",
+                    record.from, taken.from, taken.sha
+                );
+                record.restoration = Outcome::Kernels(taken.kernels);
+                if args.measured.is_some() {
+                    "a file handed in, and the restoration another one"
+                } else {
+                    "the render that filled the window, but for the restoration, from a file handed in"
+                }
+            }
+        };
         // Not ignored in silence: a render without the layer leaves no level for it.
         let layer = AFTER[..12].iter().any(|n| std::env::var_os(n).is_some());
         ensure!(

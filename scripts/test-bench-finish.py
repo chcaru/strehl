@@ -122,6 +122,15 @@ class FinishTests(unittest.TestCase):
         self.assertIn('come from a file handed in, which says: recovered by a fit to a master.', said)
         self.assertIn('come from the render that filled the window.', repr(bench.finish(self.window(1))))
 
+    def test_a_restoration_from_a_file_is_handed_on_and_not_beside_one_that_is_left_out(self):
+        recipe = {'STREHL_RESTORE_FROM': 'given.json'}
+        bench.finish(self.window(0), recipe)
+        self.assertIn('STREHL_RESTORE_FROM=given.json', self.ran)
+        self.ran = None
+        with self.assertRaisesRegex(ValueError, 'take one of the two'):
+            bench.finish(self.window(0), recipe, without='restoration')
+        self.assertIsNone(self.ran)
+
     def test_a_window_without_its_numbers_is_filled_again_only_when_that_is_asked_for(self):
         w = self.window(1)
         self.refuses = 'KEPT holds no finish.json: Fill it again'

@@ -1034,6 +1034,247 @@ fn keeping_a_window_changes_no_byte_of_the_render() {
     }
 }
 
+// ---- a restoration handed from one render to another -----------------------
+
+const FROM: &str = "STREHL_RESTORE_FROM";
+
+/// What a render leaves beside its master.
+fn beside(stack: &Stack, name: &str) -> PathBuf {
+    stack.root.join(name).join("master.tiff.finish.json")
+}
+
+fn json_of(path: &Path) -> Value {
+    serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+}
+
+/// A render's two pictures, as they lie on disk.
+fn pictures(stack: &Stack, name: &str) -> [Vec<u8>; 2] {
+    ["photo.tiff", "master.tiff"].map(|f| std::fs::read(stack.root.join(name).join(f)).unwrap())
+}
+
+/// A record with three made kernels in it: each gives back `lift` of what a small
+/// blur takes away, and sums to one.
+fn made_kernels(record: &Value, lift: [f64; 3]) -> Value {
+    let mut record = record.clone();
+    let kernel = |lift: f64| {
+        let mut taps = vec![-lift / 9.0; 9];
+        taps[4] += 1.0 + lift;
+        json!({"radius": 1, "taps": taps})
+    };
+    record["restoration"] = json!({"Kernels": lift.map(kernel)});
+    record
+}
+
+/// A render takes the restoration that a file holds, says whose it is, and writes it
+/// down beside its master; that file gives the same picture again; and a window of a
+/// render without one, finished with the file, is the render that took it. The made
+/// stack is too small to measure one, so the kernels are made too.
+#[test]
+fn a_restoration_is_taken_from_a_file_and_written_down() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("restore-from", w, h, Shots::SHORT);
+    let place = format!("0,0,{w},{h}");
+    let (plain, _) = stack.render("plain", &place, &[]);
+    assert!(
+        !beside(&stack, "plain").exists(),
+        "it was written unrestored"
+    );
+    let of_plain = json_of(&plain.join("finish.json"));
+    assert_eq!(of_plain["restoration"], "NotApplied");
+    let file = stack.root.join("given.json");
+    let path = file.to_string_lossy().into_owned();
+    let given = made_kernels(&of_plain, [0.3, 0.2, 0.4]);
+    std::fs::write(&file, given.to_string()).unwrap();
+
+    let (with, said) = stack.render("with", &place, &[(FROM, &path)]);
+    assert!(said.contains("taken from a file"), "{said}");
+    let [plain_out, with_out] = ["plain", "with"].map(|n| pictures(&stack, n));
+    assert!(plain_out[0] != with_out[0] && plain_out[1] != with_out[1]);
+    // The merge is not touched: the light that the window keeps is the same.
+    let light = |kept: &Path| std::fs::read(kept.join("whole.f32")).unwrap();
+    assert!(light(&plain) == light(&with));
+    let left = json_of(&beside(&stack, "with"));
+    // Through the file and back, every number is the one that was given.
+    let numbers = |v: &Value| -> Vec<u32> {
+        let sets = v["restoration"]["Kernels"].as_array().unwrap().iter();
+        sets.flat_map(|k| k["taps"].as_array().unwrap())
+            .map(|t| (t.as_f64().unwrap() as f32).to_bits())
+            .collect()
+    };
+    assert_eq!(numbers(&left), numbers(&given));
+    assert_eq!(left["files"], of_plain["files"]);
+    assert_eq!(left["files"].as_str().unwrap().len(), 64);
+    let from = left["from"].as_str().unwrap();
+    assert!(
+        from.contains("with the restoration of another (the render that filled this window"),
+        "{from}"
+    );
+
+    let again = beside(&stack, "with").to_string_lossy().into_owned();
+    stack.render("again", &place, &[(FROM, &again)]);
+    assert!(pictures(&stack, "again") == with_out);
+
+    // In a window, over the light of the render without it. And the window of the
+    // render that took one has it in its own record: the file may go.
+    let whole = master(&stack.root.join("with/master.tiff"));
+    let over = plain.join("whole.f32").to_string_lossy().into_owned();
+    let set = format!("{FROM}={path}");
+    let args = ["--as-filled", "--light", &over, "--set", &set];
+    let (mine, told) = finished(&stack, "window", &plain, &args).unwrap();
+    assert_eq!(apart(mine.iter(), whole.iter()).0, 0);
+    let says = told["measured"].as_str().unwrap();
+    assert!(says.contains("the restoration, from a file"), "{told}");
+    let (without, _) = finished(&stack, "bare", &plain, &args[..3]).unwrap();
+    assert!(apart(without.iter(), whole.iter()).0 > 0, "it can fail");
+    let mut other = given.clone();
+    other["files"] = json!("0".repeat(64));
+    std::fs::write(&file, other.to_string()).unwrap();
+    let said = finished(&stack, "other", &plain, &args).unwrap_err();
+    assert!(said.contains("measured on another stack"), "{said}");
+    let alone = ["--as-filled", "--alone", "--set", &set];
+    std::fs::write(&file, given.to_string()).unwrap();
+    let said = finished(&stack, "alone", &plain, &alone).unwrap_err();
+    assert!(said.contains("--alone measures one"), "{said}");
+    std::fs::remove_file(&file).unwrap();
+    let (own, _) = finished(&stack, "own", &with, &["--as-filled"]).unwrap();
+    assert_eq!(apart(own.iter(), whole.iter()).0, 0);
+    // Without the finish the switch would do nothing.
+    let (kept, out) = (plain.to_string_lossy(), stack.root.join("no"));
+    let line = [
+        "window",
+        &kept,
+        "--out",
+        &out.to_string_lossy(),
+        "--set",
+        &set,
+    ];
+    let (well, said) = run(&stack.root, &[], &line);
+    assert!(!well && said.contains("add --finish"), "{said}");
+
+    // A master written unrestored where a restored one lay: the old file goes too.
+    std::fs::remove_dir_all(stack.root.join("with/store")).unwrap();
+    std::fs::remove_file(stack.root.join("with/master.tiff")).unwrap();
+    stack.render("with", &place, &[]);
+    assert!(pictures(&stack, "with") == plain_out);
+    assert!(!beside(&stack, "with").exists(), "it is of another master");
+}
+
+/// Where it cannot act it is refused before a shot is read.
+#[test]
+fn a_restoration_that_cannot_be_taken_is_refused() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("restore-no", w, h, Shots::PLAIN);
+    let (kept, _) = stack.render("plain", &format!("0,0,{w},{h}"), &[]);
+    let plain = json_of(&kept.join("finish.json"));
+    let good = made_kernels(&plain, [0.3; 3]);
+    let put = |name: &str, text: String| {
+        let file = stack.root.join(name);
+        std::fs::write(&file, text).unwrap();
+        file.to_string_lossy().into_owned()
+    };
+    let mut other = good.clone();
+    other["files"] = json!("ab".repeat(32));
+    let mut torn = good.clone();
+    torn["restoration"]["Kernels"][1]["taps"] = json!([1.0, 0.0]);
+    let mut old = good.clone();
+    old.as_object_mut().unwrap().remove("files");
+    let [good, other, torn, none, old] = [
+        put("good.json", good.to_string()),
+        put("other.json", other.to_string()),
+        put("torn.json", torn.to_string()),
+        put("none.json", plain.to_string()),
+        put("old.json", old.to_string()),
+    ];
+    let gone = stack.root.join("gone.json").to_string_lossy().into_owned();
+    let map = stack.map.to_string_lossy().into_owned();
+    let dir = stack.dir.to_string_lossy().into_owned();
+    let out = stack.root.join("out.tiff").to_string_lossy().into_owned();
+    let whole = ["--merge", "pyramid", "--srgb"];
+    type Case<'a> = (&'a str, &'a [(&'a str, &'a str)], &'a [&'a str], &'a str);
+    let cases: [Case; 10] = [
+        (&gone, &[], &whole, "gone.json"),
+        (&torn, &[], &whole, "radius 1 has 2 numbers"),
+        (&none, &[], &whole, "holds no restoration"),
+        (&other, &[], &whole, "measured on another stack"),
+        (
+            &good,
+            &[("STREHL_OPTICAL_RESTORE", "off")],
+            &whole,
+            "leaves it out",
+        ),
+        (
+            &good,
+            &[("STREHL_OPTICAL_RESTORE_CUTOFF", "0.68,0.76,0.88")],
+            &whole,
+            "STREHL_OPTICAL_RESTORE_CUTOFF would do nothing",
+        ),
+        (
+            &good,
+            &[],
+            &["--merge", "pyramid", "--srgb", "--detail", "crisp"],
+            "STREHL_DETAIL would do nothing",
+        ),
+        (
+            &good,
+            &[],
+            &["--merge", "estimator", "--srgb"],
+            "--merge pyramid",
+        ),
+        (
+            &good,
+            &[("STREHL_PIXEL_SHIFT", "off")],
+            &whole,
+            "does not restore",
+        ),
+        (&good, &[], &["--merge", "pyramid"], "does not restore"),
+    ];
+    for (file, switches, args, says) in cases {
+        let mut all = RECIPE.to_vec();
+        all.extend([("STREHL_WARPMAP", map.as_str()), (FROM, file)]);
+        all.extend(switches);
+        let line = [&["stack", &dir, "--out", &out], args].concat();
+        let (well, said) = run(&stack.root, &all, &line);
+        assert!(!well && said.contains(says), "{says}: {said}");
+        assert!(said.contains(FROM), "{said}");
+        assert!(!said.contains("the merge ---"), "{said}");
+        assert!(!Path::new(&out).exists());
+    }
+    // A file of an older build does not say whose it is: taken, and said.
+    let (_, said) = stack.render("old", &format!("0,0,{w},{h}"), &[(FROM, &old)]);
+    assert!(said.contains("does not say which stack"), "{said}");
+}
+
+/// A render that measured its restoration, and one that is given that same file: the
+/// same bytes. With two of the kernels changed about, not.
+#[test]
+#[ignore = "by hand: 1.6 GB of made shots"]
+fn a_render_given_its_own_restoration_writes_the_same_bytes() {
+    let stack = Stack::made("restore-own", 2816, 2560, Shots::PLAIN);
+    let place = "1376,1000,320,320";
+    let on = std::env::var("PITS_WHOLE_CARD").map_or("off", |_| "on");
+    let fold = ("STREHL_GPU_FOLD", on);
+    // Made light has no lens, so its limit of detail is given.
+    let cutoff = ("STREHL_OPTICAL_RESTORE_CUTOFF", "0.68,0.76,0.88");
+    let (_, said) = stack.render("measured", place, &[fold, cutoff]);
+    let card = said.contains("accumulated on the device");
+    assert_eq!(card, on == "on", "{said}");
+    let file = beside(&stack, "measured").to_string_lossy().into_owned();
+    assert!(said.contains(&file), "{said}");
+    let (_, said) = stack.render("given", place, &[fold, (FROM, &file)]);
+    assert!(said.contains("nothing measured here"), "{said}");
+    assert!(pictures(&stack, "measured") == pictures(&stack, "given"));
+
+    let mut swapped = json_of(Path::new(&file));
+    let kernels = swapped["restoration"]["Kernels"].as_array_mut().unwrap();
+    kernels.swap(0, 2);
+    let other = stack.root.join("swapped.json");
+    std::fs::write(&other, swapped.to_string()).unwrap();
+    let other = other.to_string_lossy().into_owned();
+    stack.render("swapped", place, &[fold, (FROM, &other)]);
+    let [a, b] = ["measured", "swapped"].map(|n| pictures(&stack, n));
+    assert!(a[0] != b[0] && a[1] != b[1]);
+}
+
 /// A window inside a larger picture, with the restoration measured: at the place it
 /// is the whole render's master to the bit, given the light the whole merged there and
 /// what the whole measured. Prints how far in from the border the last difference lies.

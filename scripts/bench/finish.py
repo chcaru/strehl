@@ -155,6 +155,8 @@ def finish(w, recipe=None, *, light=None, without=None, on='card', measured=None
         w (a window): what `window` gave.
         recipe (engine switches, {name: value}): as in `fold`, and also those of the glint layer and of the
             restoration's own filter. One of these two that is not named stands as the window was filled under.
+            STREHL_RESTORE_FROM names a file that another render left (its master's name with .finish.json, or the
+            finish.json of a window): its restoration is taken in place of this window's.
         light (a merge of your own): finished in place of the engine's: what fold or replay gave, or an array. In sensor
             steps, the shape of w's place, or of w.wide's. Round a place it is the whole render's merge. Then the
             recipe takes only switches that act after the merge. Give the merge itself, not its .light: it knows its place, so
@@ -205,6 +207,8 @@ def finish(w, recipe=None, *, light=None, without=None, on='card', measured=None
                          'finish(w, light=...) carries that on')
     if without and alone:
         raise ValueError('alone=True measures the lens for the restoration, and without= leaves that out: take one of the two')
+    if without and (recipe or {}).get('STREHL_RESTORE_FROM'):
+        raise ValueError('STREHL_RESTORE_FROM gives a restoration, and without= leaves that out: take one of the two')
     out = pathlib.Path(tempfile.mkdtemp(prefix='finish-', dir=w.store))
     try:
         given = measured

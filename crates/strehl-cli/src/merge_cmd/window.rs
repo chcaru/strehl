@@ -40,7 +40,7 @@ const LIST: &str = "window.sha256";
 
 #[path = "window-finish.rs"]
 mod finish;
-pub(super) use finish::{Shot, handed_subject, leave, note_subject, noting};
+pub(super) use finish::{Shot, handed_subject, leave, note_subject, restoration_of};
 #[cfg(feature = "gpu")]
 #[path = "window-rule.rs"]
 mod rule;
@@ -796,6 +796,8 @@ pub(crate) unsafe fn set_recipe(args: &WindowArgs) -> Result<()> {
         if args.alone {
             recipe.extend(merge_switches(&head, &finish::MEASURES));
         }
+        // Filled under it, the window's own record holds the restoration that was taken.
+        recipe.remove(restore_from::ENV);
     }
     for pair in &args.set {
         let (name, value) = pair

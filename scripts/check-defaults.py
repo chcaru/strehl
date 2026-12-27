@@ -1101,6 +1101,22 @@ REGISTRY: dict[str, Declared] = {
         evidence="merge_cmd/optical-restore.rs sigma_t(): unset -> None and the Detail budget chooses; a value in 0.3-3.0 px is used as given; read only when the optical restoration runs.",
         note="Experiment knob for the target sharpness.",
     ),
+    "STREHL_RESTORE_FROM": Declared(
+        kind="control",
+        default="unset (each render designs its own restoration)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-from.rs taken(): unset or empty -> None, and optical_restore::activate_if_requested() "
+            "leaves State::given empty, so restore() measures as before. A path -> the kernels of that record are "
+            "handed to restore(), which then measures nothing; refused in words by preflight() and ensure_it_acts() "
+            "where the file holds none, is of another stack, or this render does not restore."
+        ),
+        note=(
+            "An experiment (experiments/agent-toolbox-build/engine-recipe/README.md), not timed: one restoration for "
+            "two renders of a stack, so that they differ only near where their merges do."
+        ),
+    ),
     "STREHL_OPTICAL_RESTORE_CUTOFF": Declared(
         kind="control",
         default="unset (the cutoff is measured on the stack)",

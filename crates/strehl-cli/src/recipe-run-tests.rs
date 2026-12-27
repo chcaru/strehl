@@ -161,18 +161,65 @@ fn another_program_placement_or_option_is_a_warning() {
         .replace("program = \"me\"", "program = \"you\"")
         .replace(&sha(b"a map"), "0000")
         .replace("[\"--srgb\"]", "[\"--srgb\", \"--auto-exposure\"]")
-        .replace("format = 0", "format = 3")
-        .replace("[merge.why]", "[merges]\nhaze = \"off\"\n[merge.why]");
+        .replace("[merge.why]", "[merge.why]\nhaze = \"it is not set\"");
     let plan = b.check(&text, &[]).unwrap();
     let all = plan.warnings.join("\n");
     for part in [
         "written for program you",
         "placement 0000",
         "lacks: --auto-exposure",
-        "format 3",
+        "gives a reason for haze, which [merge] does not set",
     ] {
         assert!(all.contains(part), "{part} in {all}");
     }
+}
+
+/// The form that a later program may write: this one says no before it asks which stack it is for.
+#[test]
+fn another_format_or_a_reason_for_no_switch_is_refused() {
+    let b = Bench::new("format");
+    let good = b.text(RING);
+    let other = good
+        .replace("format = 0", "format = 1")
+        .replace(&identity(&b.stack()).unwrap(), "of another stack");
+    // Also where every section in it is one that this program knows.
+    for more in ["", "[[step]]\ndo = \"mix\"\n"] {
+        let said = format!("{:#}", b.check(&(other.clone() + more), &[]).unwrap_err());
+        assert!(
+            said.contains("written in format 1, and this program runs format 0 only"),
+            "{said}"
+        );
+        assert!(
+            said.contains("program = me") && !said.contains("belongs to another stack"),
+            "{said}"
+        );
+        assert_eq!(
+            said.contains("does not know: [step]"),
+            !more.is_empty(),
+            "{said}"
+        );
+    }
+    let odd = good.replace("[merge.why]", "[merge.why]\nglint_rong = \"x\"");
+    let said = format!("{:#}", b.check(&odd, &[]).unwrap_err());
+    assert!(
+        said.contains("in [merge.why]") && said.contains("no switch called glint_rong"),
+        "{said}"
+    );
+}
+
+/// What a recipe may hold and `strehl stack` does not do is named in the log.
+#[test]
+fn a_step_left_to_others_is_said() {
+    let b = Bench::new("left");
+    let hand = "\n[[hand]]\nwhat = \"fill\"\nhangs_on = \"master\"\n";
+    let text = b.text(RING) + "[develop]\nprogram = \"a.py\"\n" + hand + hand;
+    let log = b.check(&text, &[]).unwrap().lines().join("\n");
+    assert!(
+        log.contains("not done here: [develop], [[hand]] (2)"),
+        "{log}"
+    );
+    let log = b.check(&b.text(RING), &[]).unwrap().lines().join("\n");
+    assert!(!log.contains("not done here"), "{log}");
 }
 
 #[test]
