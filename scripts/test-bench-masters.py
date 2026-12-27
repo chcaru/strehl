@@ -262,7 +262,13 @@ class LiesOns(Case):
         self.no('brighter', GOOD * 1.01)
         self.no('darker', sharper(GOOD) * .996)
         self.no('another merge', skin(seed=4))
-        self.assertLess(self.no('a switch is not in it', VEIL).way['without the haze switch'][0], .1)
+        q = self.no('a switch is not in it', VEIL)
+        self.assertLess(q.way['without the haze switch'][0], .1)
+        self.assertEqual(q.instead, 'without the haze switch')
+        q = self.no('a switch is not in it', sharper(OTHER))         # as another merge by its size, and yet one of the folds
+        self.assertEqual((q.instead, L.kind(self.w.cut(sharper(OTHER)), self.folds['with all'])[0]), ('without the other', 'another merge'))
+        self.assertIn('IT IS THE FOLD without the other.', repr(q))
+        self.assertNotIn('PASSES', repr(q))
 
     def test_a_wrong_part_is_found_and_where_it_is(self):
         a = GOOD.copy()

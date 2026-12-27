@@ -145,15 +145,16 @@ class Lies:
     'not explained' or 'cannot say'. `figures`: {what was measured: its number}. `way`: {fold: (how far the render lies on the way from it to the
     fold of all its switches, the same for the block of 120 px that lies least far)}, 1 for there and 0 for not begun, None where the two folds are alike here. `controls`: {what must not hold: the
     kind that it was given}. `blind_to`: the switches that do nothing at this place, so that nothing is said of them. `unseen`: those that no
-    kept window can show. `at`: x, y of the cell that parts most. `folds`: what it was held against."""
+    kept window can show. `instead`: the name of the fold that it is after all, or None. `at`: x, y of the cell that parts most. `folds`: what it was held against."""
 
     def __init__(self, w, folds, record):
         self._w, self.folds, self.record = w, folds, record
         self.holds, self.kind, self.figures, self.way, self.controls, self.blind_to, self.unseen, self.at = None, 'cannot say', {}, {}, {}, [], [], None
+        self.instead = None
 
     def __repr__(self):
         n = self.figures
-        out = [f'{SAYS[self.kind]}.',
+        out = [f'{SAYS[self.kind]}.' + (f' IT IS THE FOLD {self.instead}.' if self.instead else ''),
                f'  Off the fold by {n["shift"]:.4f} px; its light {n["light"]:.4f} of the fold\'s. 99 % of the px within {n["away"]:.6f} of white away from glints, '
                f'{n["near"]:.6f} beside them.',
                f'  {n["cells"]:.1%} of the cells of {CELL} px part by over {PART} of their drawing; the most at {self.at[0]}, {self.at[1]}.']
@@ -165,7 +166,7 @@ class Lies:
             out.append(f'  Nothing is said of {", ".join(self.blind_to)}: at this place the fold is the same without it. Ask at another one.')
         if self.unseen:
             out.append(f'  No kept window shows {", ".join(self.unseen)}: of that nothing is said.')
-        out.append('  Must not hold: ' + '; '.join(f'{k}: {v}' + (' (IT PASSES)' if v in GOOD else '') for k, v in self.controls.items()) + '.')
+        out.append('  Must not hold: ' + '; '.join(f'{k}: {v}' + (' (IT PASSES)' if v in GOOD and not self.instead else '') for k, v in self.controls.items()) + '.')
         return '\n'.join(out)
 
 
@@ -257,7 +258,7 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
     Gives: .holds, True, False, or None where the place cannot say, and .kind, in words. .way, .controls, .blind_to and .at say why: help of what it gave has them all.
         'restored another way' is no fault: each whole render measures the lens on its own merge, and a window is finished with the numbers of the
         render that filled it. It is said only where each switch of the record that does something here is in the light, by its place on the way from the fold without it, and
-        where one small filter carries a fifth or more of the difference.
+        where one small filter carries a fifth or more of the difference. Where the render is one of the other folds, .instead names it.
         Each time two things are asked that must not hold: the render moved by 0.1 px, and the render against each fold that lacks a switch. Where one of them
         would pass, a render that passes is given None and not True.
     Costs: with folds= seconds. Without, one finished place for all switches and one for each: each is kept. Where BENCH_LOCKS is set each takes a turn.
@@ -303,7 +304,10 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
         out.kind = 'a switch is not in it'
     out.controls = {f'moved by {BY} px': kind(moved(m), f)[0]} | {f'against the fold {name}': kind(m, v)[0] for name, v in others if out.way[name] is not None}
     passed = any(k in GOOD for k in out.controls.values())
-    if out.kind in GOOD and (passed or len(out.controls) < 2):
+    if out.kind not in GOOD:                        # it may be one of the others outright
+        out.instead = next((name for name, _ in others if out.controls.get(f'against the fold {name}') in GOOD), None)
+        out.kind = 'a switch is not in it' if out.instead else out.kind
+    elif passed or len(out.controls) < 2:
         out.kind = 'cannot say'
     out.holds = None if out.kind == 'cannot say' else out.kind in GOOD
     return out
