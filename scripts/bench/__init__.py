@@ -39,7 +39,8 @@ from .studies import studies                    # and `bench.studies` too: the m
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
-            'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake']
+            'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake',
+           'first_look', 'lies_on', 'mix', 'pieces']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -1114,3 +1115,7 @@ from .lost import lost                                    # noqa: E402
 from .measure import foreign, noise_in, seam, texture      # noqa: E402
 from .replay import replay                                # noqa: E402
 from .why import why, written_by                          # noqa: E402
+from .first_look import first_look                        # noqa: E402
+from .lies_on import lies_on                              # noqa: E402
+from .mix import mix                                      # noqa: E402
+from .pieces import pieces                                # noqa: E402

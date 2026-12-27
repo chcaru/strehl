@@ -263,6 +263,11 @@ lot and the largest changes, hidden checks without which nothing is counted, a p
 count again, and a sheet for your person. Its figure by numbers is withheld where a slight blur would read as a gain, and a
 grainier picture can read as nearer: the counts say what is known of both. Before a cure is called better, let somebody who did not make it read such a deck.
 
+**A whole render** has four calls. `first_look(master)` holds it against its record: how its run ended, its switches, px that are no number. `lies_on(master, w)` asks
+its light at a kept place whether it is the merge that the record names, and tells another restoration, which is no fault, from a switch that is missing, a shift or
+another merge. `mix(under, over, mask, out)` lays parts of one render over another of the same stack, and `pieces(mask, {...}, out)` puts every part of the mask on sheets.
+How each was tried, and what fools it, stands in `experiments/agent-toolbox-build/masters`.
+
 **Is one patch mended?** The print of `texture` cannot tell. Look at the planes, name the one that shows its skin, `plane=`,
 take `cell=` smaller than the patch, and read `.strength` and `.alike` in its cells before and after: both near 1 is
 mended. For the whole place add the two counts of weak cells, before and after: they say better or worse, not how much.
