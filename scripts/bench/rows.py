@@ -332,7 +332,7 @@ def sheet(work, job):
             line = cv2.dilate(top[q['y']:q['y'] + 2 * TILE, q['x']:q['x'] + 2 * TILE], near)
             found, _ = cv2.findContours(big((line > SHOWN).astype(np.uint8)), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
             two = np.hstack([big(v) for v in q['tiles']])
-            cv2.drawContours(two, found, -1, (230, 60, 60), 1)
+            cv2.drawContours(two, found, -1, (230, 60, 60), 1, offset=(two.shape[1] // 2, 0))        # not on the left: it would cover what is asked about
             cv2.putText(two, f"{n}. {q['name']}", (8, 20), cv2.FONT_HERSHEY_SIMPLEX, .6, (255, 255, 120), 1, cv2.LINE_AA)
             tiles.append(np.pad(two, ((4, 4), (4, 4), (0, 0)), constant_values=90))
         tiles += [np.zeros_like(tiles[0])] * (len(tiles) % 2)

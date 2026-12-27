@@ -38,15 +38,16 @@ asks about all the places in one answer:
 | `source x,y` | the place that a crumb was filled from is not clean here, or what lies there is not what lay there: likeness under .97 |
 | `place x,y` | what lies under a fill is not what lay there: moved by over 1 px, or likeness under .97 |
 
-First come the places that nothing can be taken from: they are missing, or have to do with a fill. Then
-come the others in the order of what they change in the finished file, the most first, each with its codes
-of 255. The answer names pictures of all of them, `.sheets` of the error, six places on each, three
-times as large as they are and with the same numbers: on the left as `let` leaves the place, on the
-right as `take` does, or with that crumb left unfilled, and the chosen outline as a line. Most of the
-last ones are dark on black, and nobody will see them. Answer all in one call. Each answer has its
-reason; the place, the reason and what was asked stand in the record beside the file.
+First come the places that nothing can be taken from: they are missing, or have to do with a fill.
+Then come the others in the order of what they change in the finished file, the most first, each with
+its codes of 255. The answer names pictures of all of them, `.sheets` of the error, six places on
+each, three times as large as they are and with the same numbers: on the left as `let` leaves the
+place, on the right as `take` does, or with that crumb left unfilled, there with the chosen outline as
+a line. Most of the last ones are dark on black and hard to see. Answer all in one call. Each answer
+has its reason; the place, the reason and what was asked stand in the record beside the file.
 
-**What nobody is asked about.** Light inside the outline that has changed is not compared, but for what
+**What nobody is asked about.** A fault of the merge inside the animal stays in the picture, and no word
+takes it out. Light inside the outline is not compared, but for what
 lies under a fill and where it comes from. A piece under 60 px is not named, on either side. And `take`
 holds the outline to the chosen one grown by 2 px: soft light within those 2 px stays.
 
@@ -63,8 +64,8 @@ A word answers one place, by the name that the call gave it, and only after the 
 on this merge. `take={'outline': '...'}` answers for each piece of the outline that was asked and that
 no other word names; the record names every one. `without='crumb 4'` leaves one crumb unfilled.
 
-`let` for a `source` sends the fill to look for a place by itself. It may find the same one: look at what
-it gives. There is no word that names another place.
+`let` for a `source` sends the fill to look for a place by itself. It may find the same one: look at
+what it gives. There is no word that names another place.
 
 ## What a merge owes
 
@@ -84,11 +85,12 @@ no cage.
 
 `finish.toml` is the card and the list of rows. A row has a name, what it does, its kind (`rule`: a
 program decided; `hand`: somebody typed a place; `drawn`: light that no shot recorded), whether it
-changes the light and then its mark, its program, what it reads and what it gives. That is measured: a row
-that changes a file which it does not say it gives is refused, and so is one that says it changes nothing
-and whose upright picture is not the merge's. Each row runs in a
-process of its own, one at a time, with 2.5 GB of memory at the most, and may open no file that it does
-not name. `chosen/` is what is kept of the chosen picture: its outline, where it shows something, the light
-round each fill and the light that it copied, and `things.json` with each crumb and its source, each hair, the stain, the fingerprints of the pixels and
-the versions of the libraries. After a change of a row or a program, `python scripts/finishes.py --keep`
-makes it again, and only where the picture still comes out the same.
+changes the light and then its mark, its program, what it reads and what it gives. That is measured: a
+row that changes a file which it does not say it gives is refused, and so is one that says it changes
+nothing and whose upright picture is not the merge's. Each row runs in a process of its own, one at a
+time, with 2.5 GB of memory at the most, and may open no file that it does not name. `chosen/` is what
+is kept of the chosen picture: its outline, where it shows something, the light round each fill and
+the light that it copied, and `things.json` with each crumb and its source, each hair, the stain, the
+fingerprints of the pixels and the versions of the libraries. After a change of a row or a program,
+`python scripts/finishes.py --keep` makes it again, and only where the picture still comes out the
+same.

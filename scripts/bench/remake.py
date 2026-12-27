@@ -499,8 +499,8 @@ def _asked(f, asks, idle, sheets):
     out += [f'  {n}. {k}: {v["asks"]}' for n, (k, v) in enumerate(asks.items(), 1) if n <= shown]
     out += [f'  and {len(asks) - shown} that change less: .asks of this error has them all'] * (len(asks) > shown)
     k = next(iter(asks))
-    out.append('See each of them by its number, on the left as let leaves it, on the right as take does (or with that crumb unfilled), the chosen '
-               'outline as a line: ' + ', '.join(sheets))
+    out.append('See each of them by its number, on the left as let leaves it, on the right as take does (or with that crumb unfilled), with the '
+               'chosen outline as a line: ' + ', '.join(sheets))
     out.append(f"Then answer all in one call, each by its name and with its reason: let={{{k!r}: '...'}}, take={{...}}. take={{'outline': '...'}} "
                'answers for each piece of the outline here that no other word names.')
     if idle:

@@ -403,6 +403,16 @@ class Remake(unittest.TestCase):
         self.assertIsInstance(got, MemoryError)
         self.assertIn('2.5 GB', str(got))
 
+    def test_a_row_waits_for_its_memory(self):
+        """Until its own and the PC's are free; and after half an hour it says so."""
+        free, said = [4., 4., 40.], []
+        with mock.patch.object(R.pace, 'available', lambda: free.pop(0) if len(free) > 1 else free[0]), mock.patch.object(R.time, 'sleep'):
+            R._room(lambda text, **_: said.append(text))
+            self.assertEqual((free, len(said)), ([40.], 1))
+            free[:] = [4.]
+            with mock.patch.object(R, 'WAIT', -1):
+                self.assertRaises(MemoryError, R._room, lambda *_, **__: None)
+
     def test_another_library_is_said_aloud(self):
         """A changed version of a library is a loud word and no refusal."""
         now = R.versions()
