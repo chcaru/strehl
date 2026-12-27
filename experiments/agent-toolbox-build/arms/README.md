@@ -139,12 +139,11 @@ What it wrote by hand, or was misled by, and what was done:
 ## (e) and (f) Pages and tests
 
 MEASURED, in this worktree, on the last code. The first screen has 45 lines without the program named and
-43 with it. `test-help.py Pages` passes, with this lane's 14 queries added. All sets of the sprint pass:
-SETS. The examples of the changed pages were run with the program. Lines of a page have at most 104
+43 with it. `test-help.py Pages` passes, with 14 queries of this lane added. All sets of the sprint pass:
+16 of the
+bench, the shelf, the studies and the pages, with the three checks of the shelves and that of the design (which
+needed one more folder in this sparse checkout). The examples of the changed pages were run with the program. Lines of a page have at most 104
 characters, but for three lines of code.
-
-Six tests of `test-shelf.py` failed here and on main 6fb285dc6 alike: `shelf/switches.toml`, the shelf's
-own copy of the switches, lacked the new one. Its eleven lines were copied in from the engine's list.
 
 ## (g) Why the calls were not found
 
@@ -160,8 +159,14 @@ MEASURED, by typing what a picture lane would type, on main as it was:
 - `render.held` was found under "card", in a page whose title did not name it. `replay` did not say that
   a smaller place is a window like any other.
 
-23 of 35 such lines led to the call on main; now all 35 do, and a test holds them. The first screen says
+23 of 38 such lines led to the call on main; now all 38 do, and a test holds them. The first screen says
 in a few words what each weighing call is for.
+
+**A thing from a third lane.** It added a switch to the engine and did not learn that the shelf keeps a copy
+of the list, so six tests failed on main. `shelf.py --check` had said that the shelf is sound. Now it
+compares the two, and there is a page: `python scripts/bench switches`. The best place for one more line
+is the head of `crates/strehl-cli/src/switches.toml`, where such a lane begins; this lane changes nothing
+under `crates`.
 
 **What was there already:** `price` (55 lines of the scarab's lane), `fold(planes=)` (40), `sheet(w=)`
 (40), a smaller window for `replay` (35), `render.held` (10). `noise_in` only in part: it takes a merge
@@ -190,5 +195,6 @@ a finish that cuts by itself, and the builders' queue.
 - No arm was judged by an eye or by a blind read here. No whole render was made.
 - `on='processor'` in `arms` was not run on a real window.
 - The refusals of `_together` were seen on the made stack only.
+- What was mended after the newcomer's run was seen by no other newcomer.
 - What the arms cost in time or memory: nothing was timed.
 - That 1.09 on the beetle comes from its coarse steps is ARGUED, not measured.
