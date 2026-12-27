@@ -104,6 +104,20 @@ The keeper's own waiter was run too, unchanged but for its folder and its waits,
 folder. It waited until the bench's whole job was out, and a second whole job waited until his sign
 was down.
 
+## Results
+
+VERIFIED on the last code, on one PC with Windows 11.
+
+- `test-bench-whole.py`: 44 tests pass. Each of the 34 changes that must break one does.
+- Without the program all sets of the bench, the shelf and the studies pass, and both `--check`. The
+  first screen has 45 lines.
+- With main's program of 016109183, in turns of the card: `test-bench-p1.py` 69, `test-bench-gaps.py`
+  75, `test-bench-rule.py` 9, `test-bench-replay.py` 18 and the whole of `test-help.py` 64 pass, none
+  skipped.
+- The folder `whole` stays in the lock folder. Nothing takes it away and older code does not look
+  there. When no whole job waits or runs, whoever keeps the PC may delete it, and the next one makes
+  it again.
+
 ## What the real PC showed
 
 **The one real fill was not run.** It was started twice, by the new `window` in the real lock folder,
