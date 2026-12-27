@@ -94,10 +94,11 @@ The page of `judge` is the manual; what follows is only what does not stand ther
 
 - **The matrix from the camera's colours to the master's** is a fit of the windows' own merges to
   the master that they follow better, whichever stands first. It is one for all windows, with the
-  glints masked and the light blurred by 12 px, so that a softer merge does not change the colours. Fitted one by one, the three windows of the green
-  scarab give the three large entries alike to 0.4, 2.5 and 1.0 %, and the fit is off by 0.3 to 2.6
-  % at the middle (MEASURED). A window whose light and dark lie elsewhere is refused as one of another
-  photograph; one that has the same form and is off by 10 % or more, as one whose light was changed.
+  glints masked and the light blurred by 12 px, so that a softer merge does not change the colours.
+  Fitted one by one, the three windows of the green scarab give the three large entries alike to
+  0.4, 2.5 and 1.0 %, and the fit is off by 0.3 to 2.6 % at the middle (MEASURED). A window whose
+  light and dark lie elsewhere is refused as one of another photograph; one that has the same form
+  and is off by 10 % or more, as one whose light was changed.
 - **Only the green of a plane is read** in the pass that looks for the sharp shot: a third of the
   file, its hash looked at as always. Three windows of 182 planes and four whole develops took under
   two minutes in all (one run, no timing in the sense of rule 51).
@@ -242,6 +243,26 @@ grain of the very shots counts as gain. Neither the counts nor the sheet said so
 - `made_stack()` draws six planes side by side and takes some 2 GB. It is left as it is, for its bytes
   are what other tests know; the head of `test-bench-judge.py` says how to run a set beside a limit.
 
+### The second read, and three things added
+
+The reviewer read the mends at f1edf2d13: "may merge". A blur read as nearer in 50 of 135 made
+cases, and the figure is withheld in 49; the last is a tie, 38 to 34 of 3,680 cells. It is withheld
+without need in 17. The cause was confirmed by a measure in which the shots' own noise falls out.
+Three sentences were owed, and are in:
+
+- **What a deck does not judge.** It judges truth to the single shots, not beauty. The beetle drawn
+  1.10 times as strongly was farther at 10 of the 10 largest places for one reader, while the softer
+  one had not read as nearer. The first lines of the page and the head of the sheet say so.
+- **The counts always say how strongly both are drawn** against the shots, or why that is not told.
+  Where they part by 0.03 or more, counts and sheet say that the verdict speaks about strength too.
+- **With `animal=` the share is "of the part named",** not "of the animal": nobody knows what a mask
+  names.
+
+Two fresh readers read decks with grain cards: 0 of 4 and 2 of 12 taken for drawing, while the cure
+won 7 of 10 places by lot in the deck of 12 (MEASURED by the reviewer; one animal, a reader a deck).
+Four cards cannot carry the question, and the page now names `checks=12` with dark plain places for
+it.
+
 ## What was run
 
 On the branch with main 016109183 in it and that head's programs: `test-bench-judge.py` (47 tests, two
@@ -268,7 +289,7 @@ count, and the first screen has 45 lines. The programs were those of main 016109
   faults. No form of the deck prevents that where the old picture has faults of its own.
 - **No measure of grain on any of the three subjects,** and no figure by numbers on two of them.
 - **Sharpening always reads as farther by numbers,** also a true one (the reviewer's finding).
-- **No reader has read a deck with grain cards yet** (UNVERIFIED).
+- **Grain cards were read on the scarab only,** by one reader a deck.
 - **Two finished files** are not held under one light: only masters are developed here.
 - **The scarab's half of line d** is a count of names, for its key was never committed.
 - `sheet` begins at the very edge of the picture, and a deep place shows only its first shot there.

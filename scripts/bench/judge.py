@@ -39,10 +39,12 @@ SAME = .9                       # by numbers only cells count whose two shots ar
 LEAD = .25                      # noises: by so much a cell is nearer or farther, by numbers
 SLIGHT = .7                     # pixels of blur: the size of a harm that the figure by numbers must call one, on this deck, or it is not told
 MOVED, RIGHT = .2, 4            # of the cells so many must read farther under it, and so many times as many as nearer
+STRONGER = .03                  # two pictures whose strength of drawing, against the shots, parts by this are not equally strong
 FLAT = 20                       # flat dark cells, or nothing is said of grain
 GRAIN = (.8, .6, .75), .35      # a kept plane's own grain in red, green and blue, of the noise of one pixel, and its softness in pixels: measured
 FORM = .6                       # so far the smooth light of a window follows the photograph's, or it is not of it
 GREY = 60
+NAMED = 'the mask that was given'
 TALL = 8000                     # pixels: a sheet for a telephone is no higher
 SIDES = {'a': 'A', 'b': 'B', 'alike': 'alike', 'same': 'alike', '-': 'alike', 'none': 'alike'}
 FALSE = ('blurred', 'planted')
@@ -230,7 +232,7 @@ def _animal(pair, animal):
         step = getattr(animal, 'step', None) or W / m.shape[1]
         if m.ndim != 2 or abs(m.shape[0] * step - H) > 2 * step + 8:
             raise ValueError(f'animal= is a mask over the whole picture, {W} x {H}, at any scale; this one is {m.shape[1]} x {m.shape[0]}')
-        return cv2.resize(np.ascontiguousarray(m), small, interpolation=cv2.INTER_AREA) > .5, 'the mask that was given'
+        return cv2.resize(np.ascontiguousarray(m), small, interpolation=cv2.INTER_AREA) > .5, NAMED
     if pair.base is not None:
         from .look import outline
         mask, _, why = outline(pair.base.S)
@@ -622,13 +624,14 @@ class Counts:
     `checks`: {check: (right, of how many)}; `passed`, which does not hang on 'grain'; `before`, how many decks of this pair the reader had
     read, None where nobody said; `late`, whether the key was open before the answers; `by`, who read; `rows`, every
     place and check with what was said of it; `numbers`, the same question by numbers, over the cells of the windows that two shots show alike, None where the reader failed;
-    `chance`, how often a coin does as well over the places by lot, None where they say nothing; `covered`, the share of the animal that
+    `chance`, how often a coin does as well over the places by lot, None where they say nothing; `covered`, the share of the animal, or of the part named, that
     the places by lot were drawn from, None where only a place of it was seen."""
 
     def __init__(self, key, answers, by, before=None):
         self.before = before
         self.names, self.by, self.late, self.held = key['names'], by, bool(key.get('opened')), key.get('held', '')
         self.covered, self.where = key.get('covered', 1.), key.get('where', '')
+        self.whom = 'part named' if key.get('animal') == NAMED else 'animal'    # a mask may name a part, and nobody knows whether it does
         table, self.checks, self.passed = count(key['rows'], {int(n): a[0] for n, a in answers.items()})
         kinds = sorted(table, key=lambda k: (ORDER.index(k.split(',')[0]), k))
         self.table = {k: dict(zip(('nearer', 'alike', 'farther', 'by numbers'), table[k])) for k in kinds} if self.passed else None
@@ -666,7 +669,7 @@ class Counts:
         """What the places by lot stand for."""
         if self.covered is None:
             return 'this place; how much of the animal it holds is not known'
-        return ('the whole animal' if not self.where or self.covered > .995 else f'the {self.covered:.0%} of the animal that {self.where} hold'
+        return (f'the whole {self.whom}' if not self.where or self.covered > .995 else f'the {self.covered:.0%} of the {self.whom} that {self.where} hold'
                 + 's' * (not self.where.endswith('windows')))
 
     def __repr__(self):
@@ -686,7 +689,7 @@ class Counts:
             out.append('  ' + (f'By lot, {self._coin()}. ' if self.chance is not None else '')
                        + f'Only the line by lot speaks for more than its own places: for {self._speaks()}.')
         out.append(f'Hidden checks passed: whoever answered compared the sides with {"each other" if len(form) == len(self.table) else "the shot"}. That it was an eye, or a fine one, they do not say. {self._checked()}.')
-        out += [self._before(), self._grain(), of_grain(self.numbers, self.names, len(form) == len(self.table))]
+        out += [' '.join(filter(None, of_strength(self.numbers, self.names))), self._before(), self._grain(), of_grain(self.numbers, self.names, len(form) == len(self.table))]
         if self.numbers:
             out += ['By numbers, over all cells of the windows:'] + ['  ' + line for line in told(self.numbers, self.names)]
         out.append(self.held + '.')
@@ -709,6 +712,17 @@ def told(t, names):
                if 'slight blur' in t else f'Whether a slight blur reads as farther was not tried: this deck is older than that check, and on some '
                'photographs it reads as nearer.')]
     return out
+
+
+def of_strength(t, names):
+    """(How strongly each of the two is drawn against the single shots, in a sentence; and a warning where they are not equally strong, or '')."""
+    if not t or 'drawn' not in t:
+        return ('How strongly the two are drawn against the single shots is not told: ' + (
+            'that takes kept windows, and masters or merges.' if not t else f'only {t["cells"]} cells show it, and it needs 20.' if t['cells'] < 20 else
+            'this deck is older than that figure.')), ''
+    a, b = t['drawn']
+    return (f'Drawn against the single shots: "{names[0]}" {a:.2f} times as strongly, "{names[1]}" {b:.2f} times.',
+            'These two are not equally strong: the verdict speaks about strength too.' if abs(a - b) >= STRONGER else '')
 
 
 def of_grain(t, names, form=False):
@@ -906,7 +920,7 @@ class Deck:
             return (('A PRICE. ' if q in worse else '') + f'{name.get(q["kind"], q["kind"].upper())}: ' + (f'{q["words"]}: ' if q.get('words') else '')
                     + f'{came[q["new is"]]} (card {q["n"]}, at {q["x"]}, {q["y"]}){why}{deep}', (q['x'], q['y']),
                     *([f'{WAYS[1]} stops brighter'] if far < FAINT else []))
-        lines = [title or f'{new} against {old}']
+        lines = [title or f'{new} against {old}', 'Judged here: which is truer to the single shots, not which is more beautiful. It is no verdict on sharpness, contrast or finish.']
         if c.late:
             lines.append('LATE: the key was open before the answers. This was no blind read, and its counts are no evidence.')
         for k, words in (('by lot', 'At {} places drawn by lot'), ('largest', 'At the {} places that change most'), ('picked', 'At {} PICKED places')):
@@ -922,6 +936,7 @@ class Deck:
         if 'by lot' in c.table:
             lines.append(f'Only the places by lot speak for more than themselves: for {c._speaks()}.' + (
                 f' Chance alone: {c._coin()}.' if c.chance is not None else ''))
+        lines += [of for of in [' '.join(of_strength(c.numbers, c.names))] if of_strength(c.numbers, c.names)[1]]
         lines.append(of_grain(c.numbers, c.names))
         if 'grain' in c.checks:
             lines.append(c._grain())
@@ -1101,7 +1116,9 @@ def _swept(room):
 def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, settings=None, like=None, many=None, checks=4, size=90, lot=None, mb=24):
     """Has two renders read blind beside the single shots, at places drawn by lot, and counts.
 
-    When: A cure is rendered. Is it nearer to what the camera saw, over the whole animal, for somebody who does not know which side it is?
+    When: A merge or a cure is rendered. Is it truer to what the camera saw, for somebody who does not know which side it is? A deck judges truth to
+        the single shots, not beauty. So never choose a sharpening, a restoration, a contrast or a finish by it: a picture that is drawn more strongly than
+        its shots reads as farther, by eye too, and a softer one does not read as nearer. Both sides must be drawn equally strongly; the counts say whether they are.
     Changes: nothing of the photograph. It writes a new folder with the deck: cards, page and sealed key, and later the answers and a
         record. Delete the folder, and the deck is gone. An old one is never written over. Copies of a master go into BENCH_STORE
         while it runs and are deleted; the first master's picture stays there, as develop keeps every one. It never asks.
@@ -1148,7 +1165,7 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         a copy of this one too: the page asks it last, and nobody but the reader knows. An answer is 'A', 'B' or 'alike' alone, or with words: 'A: the hair is
         whole', or ('A', 'the hair is whole'). It writes the hash of the answers, then the answers, then opens the key, once. It gives the
         counts, r, and d.counts gives them again: .table, {kind: nearer, alike, farther, by numbers}, for the second picture; .checks; .passed; .rows, every place with the
-        reader's words; .numbers, the same over all cells that two shots show alike; .chance, how often a coin does as well by lot; .covered, the share of the animal
+        reader's words; .numbers, the same over all cells that two shots show alike; .chance, how often a coin does as well by lot; .covered, the share of the animal, or of the part that animal= names,
         that the places by lot were drawn from, None for merges without animal=. After it d.key tells what stood where, and record.json in the folder lets
         anybody count once more: judge('deck/record.json').
         d.sheet('new.png', title='...', prices=['...']), with what the cure costs, from whoever made it and not from the reader, writes the picture for your person, under 8,000 px high unless one place and your
@@ -1168,6 +1185,8 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         Grain: on up to 4 more cards, where windows are given, one side has the grain of a single shot added. It voids nothing. The counts, and the sheet, say at how many this reader
         called that side nearer: read 'nearer' with that; and none of 4 is too few to clear a reader. They say too how much more grain the second picture has than the first in flat dark cells, or that it is not told:
         it needs 20 such cells, and a real beetle may have one. Then nothing here shows whether a gain is grain.
+        When grain is the question, take checks=12 and an animal= that names dark plain places: four cards cannot
+        carry it.
         ONE display: two masters are developed with the first one's black, white, ground key and colour limit, and so are the shots, for another
         white lightens a whole picture and is no matter of a place. The counts say what the second one measured for itself.
         .numbers, and how this number can be fooled. It asks which picture is nearer to the mean of two single shots, and those are soft. A finish that draws
@@ -1364,12 +1383,13 @@ def _summed(figures, pair):
         ratio = b / np.maximum(a, 1e-6)
         out |= {'grain': float(np.median(ratio)), 'worst grain': float(np.quantile(ratio, .9))}
     no = 'No figure by numbers on this deck: '
-    if len(d) < 20:
+    if len(d) >= 20:
+        out['drawn'] = strong = [float(np.median(all_(lambda f: f['strong'][n]))) for n in (0, 1)]
+    else:
         return out | {'why': f'{no}only {len(d)} cells of the animal hold drawing that two shots show alike.'}
     out['blurred farther'] = share = float((worse > LEAD).mean())
     slight = [all_(lambda f: f['slight'][n]) for n in (0, 1)]
     out['slight blur'] = moved = [[int((s < -LEAD).sum()), int((s > LEAD).sum())] for s in slight]
-    out['drawn'] = strong = [float(np.median(all_(lambda f: f['strong'][n]))) for n in (0, 1)]
     cause = lambda s: f'It is drawn {s:.2f} times as strongly as the single shots are, so a little blur brings it back to them. ' if s > 1.02 else ''
     if share < .5:
         return out | {'why': f'{no}"{pair.names[0]}" blurred by 1.5 px more is farther at only {share:.0%} of the cells, so this measure is blind here. ' + cause(strong[0])}
@@ -1434,7 +1454,7 @@ def _write(file, parts, secret, mb):
     by = {k: sum(q['kind'] == k for q in places) for k in ORDER}
     print(f'{file}: {len(cards)} cards. {", ".join(f"{n} {k}" for k, n in by.items() if n)}; {len(places) - len(seen_ones)} of them alike by numbers and '
           f'not shown; {len(tests) + len(again)} hidden checks. The animal: {how}.' + (
-              f' The places are drawn from {key["covered"]:.0%} of it.' if key['covered'] is not None else ' How much of the animal this place holds is not known.')
+              f' The places are drawn from {key["covered"]:.0%} of {"the part named" if how == NAMED else "it"}.' if key['covered'] is not None else ' How much of the animal this place holds is not known.')
           + ('' if windows else ' No single shots.'))
     print(pair.held + '.')
     return Deck(file)

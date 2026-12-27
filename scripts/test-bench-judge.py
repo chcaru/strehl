@@ -153,6 +153,14 @@ class Decks(unittest.TestCase):
         more = {'shots': self.w, 'lot': 11, 'animal': self.on} | more
         return quiet(judge, self.root / f'deck-{self.count}', {'the old one': self.old if old is None else old, 'the new one': self.new if new is None else new}, **more)
 
+    def heads(self, d, **more):
+        """The words above a sheet, and the sheet."""
+        module, said = sys.modules['bench.sheet'], []
+        real = module.sheet
+        with mock.patch.object(module, 'sheet', lambda *a, **k: said.append(k['head']) or real(*a, **k)):
+            s = quiet(d.sheet, self.root / f'{d.folder.name}.png', **more)
+        return ' '.join(said[-1]), s
+
     def right(self, d):
         return the_key_says(d)
 
@@ -208,6 +216,28 @@ class TheRead(Decks):
         k = np.arange(100).reshape(10, 10)
         n = self.summed(first=np.where(k < 60, -1., 1.), glints=(k < 10) | (k >= 95))
         self.assertEqual([n[w] for w in ('nearer', 'farther', 'glint cells', 'nearer without glints', 'farther without glints')], [60, 40, 15, 50, 35])
+
+    def test_the_counts_say_how_strongly_both_are_drawn(self):
+        all_ = lambda v: np.zeros((10, 10)) + v
+        said = lambda a, b, **k: J.of_strength(self.summed(strong=[all_(a), all_(b)], **k), ['the old one', 'the new one'])
+        self.assertEqual(said(1.06, 1.07), ('Drawn against the single shots: "the old one" 1.06 times as strongly, "the new one" 1.07 times.', ''))
+        self.assertIn('not equally strong', said(1.06, 1.10)[1])
+        self.assertIn('not equally strong', said(1.06, 1.02)[1])
+        self.assertIn('1.06 times', said(1.06, 1.07, slight=[all_(0)] * 2)[0])  # also where the figure is withheld
+        self.assertIn('not told: only 5 cells', said(1, 1, real=np.arange(100).reshape(10, 10) < 5)[0])
+        self.assertIn('not told', J.of_strength(None, ['a', 'b'])[0])
+        self.assertIn('older', J.of_strength({'cells': 99}, ['a', 'b'])[0])
+        d = self.deck()                                                         # blurred by 1.8 px, and by 0.5
+        r = d.read(self.right(d), by='x', before=0)
+        a, b = r.numbers['drawn']
+        self.assertGreater(b, a + .1)
+        head, _ = self.heads(d, rows=1)
+        for text in (repr(r), head):
+            self.assertIn(f'"the old one" {a:.2f} times as strongly, "the new one" {b:.2f} times. These two are not equally strong: the verdict speaks about strength too.', text)
+        self.assertIn('truer to the single shots, not which is more beautiful', head)
+        d = self.deck(self.new, self.new * np.float32([1.3, 1, 1]))             # another colour, and drawn as strongly
+        r = d.read(self.right(d), by='x', before=0)
+        self.assertNotIn('not equally strong', repr(r) + self.heads(d, rows=1)[0])
 
     def test_grain_is_told_or_said_not_to_be(self):
         names = ['the old one', 'the new one']
@@ -727,7 +757,10 @@ class WhatItTakes(Decks):
         note = json.loads((d.folder / 'record.json').read_text('utf-8'))
         note['key'] |= {'covered': .52, 'where': 'the windows'}
         (self.root / 'some.json').write_text(json.dumps(note), 'utf-8')
-        self.assertIn('for the 52% of the animal that the windows hold.', repr(judge(self.root / 'some.json')))
+        self.assertIn('for the 52% of the part named that the windows hold.', repr(judge(self.root / 'some.json')))     # animal= was given
+        note['key'] |= {'animal': "Strehl's ground, and what the animal encloses"}
+        (self.root / 'found.json').write_text(json.dumps(note), 'utf-8')
+        self.assertIn('for the 52% of the animal that the windows hold.', repr(judge(self.root / 'found.json')))
         note['key'] |= {'covered': 1.}
         (self.root / 'all.json').write_text(json.dumps(note), 'utf-8')
         self.assertIn('for the whole animal.', repr(judge(self.root / 'all.json')))
@@ -746,15 +779,7 @@ class WhatItTakes(Decks):
                 self.assertTrue('is not known' in repr(r) and 'is not known' in head and 'whole animal' not in repr(r) + head)
             else:
                 self.assertTrue(.3 * share < r.covered < share, (r.covered, share))
-                self.assertTrue('of the animal that this place holds.' in repr(r) and '%' in head)
-
-    def heads(self, d, **more):
-        """The words above a sheet, and the sheet."""
-        module, said = sys.modules['bench.sheet'], []
-        real = module.sheet
-        with mock.patch.object(module, 'sheet', lambda *a, **k: said.append(k['head']) or real(*a, **k)):
-            s = quiet(d.sheet, self.root / f'{d.folder.name}.png', **more)
-        return ' '.join(said[-1]), s
+                self.assertTrue('of the part named that this place holds.' in repr(r) and '% of the part named' in head)
 
     def test_what_became_worse_stands_last_as_a_price(self):
         old, new = self.old.copy(), self.new.copy()
