@@ -1,6 +1,20 @@
 # The net of 2 px beside glints (`qf-glintnet`)
 
-Author-run. No independent reader has read it yet. The switch it adds is off by default and UNTIMED.
+**Status: reviewed, MAY MERGE** as a switch that is off by default and UNTIMED
+([the review](reviews/qf-glintnet.md), of f42172b7e). It is no default and no control. A recipe may name
+it only after a whole render has been looked at. Figures marked *review* are the reviewer's; all others
+are author-run. What the review corrected, mended in place below:
+
+- "Zero" or "about zero" means only "no strong net". Weak nets that an eye can see are missed (1, 5).
+- Not every net goes: the reviewer's measure still finds some in all five windows (5).
+- What writes the net is the votes that differ from size to size, not the splitting as such (3).
+- Most of what stays seems to come from the shots, not from the merge (5).
+- One new fault: one px in a glint's core turns red, `c` 2154,3780 (6).
+- With `STREHL_HULL=per-level` and on single-shot stacks the switch silently does nothing. Open (4).
+- `STREHL_PYRAMID_ONE_EXPOSURE` alone makes the net worse in `a`; a recipe should name both (5).
+- The failing doc test and the 25 clippy errors stand on main too (4).
+- The blind read is done: no harm seen, and by lot no proof of a gain (7).
+- Two rows of the list written by hand had a call already (9).
 
 ## In short
 
@@ -8,8 +22,9 @@ Beside bright glints of the green scarab the merge wrote a mesh, one pixel on an
 across. The cause is one step of the site lift. It splits what tells a colour's four sites apart into
 sizes, and lets each size come from other planes. Beside a glint those sizes are large and cancel only
 within their own plane. Mixed, they do not cancel, and what is left is an offset between neighbouring
-sites. `STREHL_SITE_LIFT_DETAIL=whole` merges each plane's difference in one piece. The net goes. The
-bench finds no change in glints, black ground or drawing.
+sites. `STREHL_SITE_LIFT_DETAIL=whole` merges each plane's difference in one piece. The strong nets go,
+and weak ones may stay. The bench finds no change in glint tops, rims, black ground or drawing. One px
+in one glint's core turned red (*review*).
 
 ## 1. The measure
 
@@ -29,8 +44,21 @@ px. A small minus is chance.
 | the finest 2 % of those shots (hairs, scale dots) | -0.017 to 0.133 % | can look like a net |
 
 MEASURED. It is fooled LOW by nets that are weak, under about 20 px wide, or that turn their phase. It
-is fooled HIGH by real texture near 2 px that keeps one phase. So it misses about half of what is there,
-and a share under 0.02 % says nothing.
+is fooled HIGH by real texture near 2 px that keeps one phase. It misses about half of the planted nets
+even at 12 % of the light, and most of the weaker ones. A share under 0.02 % says nothing.
+
+The reviewer planted nets round five real glints of `b`, and made a second measure that works in another
+way: the pattern between neighbouring sites that no plane of the stack holds. *Review*, MEASURED:
+
+| Planted, % of the local light | This measure finds | The reviewer's finds | An eye, 2 stops up |
+| --- | --- | --- | --- |
+| 1 | 3.5 % | 0.1 % | nothing |
+| 2 | 12 % | 3.5 % | only on flat yellow |
+| 4 | 37 % | 35 % | yes |
+| 8 | 87 % | 62 % | plain |
+
+So beside glints both measures miss most nets of 2 to 4 % of the light, and an eye sees 4 %. "Zero" from
+either means "no strong net", and the crops must be looked at.
 
 ## 2. Where it lies
 
@@ -84,6 +112,11 @@ the values within 0.305 DN; in `a` within 6.4 DN, which is the edge of my own cu
 - The root's guess was that the shared weights of the four sites come apart by exposure. In that form it
   is refuted: the mean and its slope, merged with the same weights, leave no net.
 
+The reviewer ran another kill test: the splitting stays, but all sizes of the differences get one vote.
+Squares with a net over 1 % of the light, without the clamp, at three places in `b`: 1355 to 78, 725 to
+43, 1838 to 282. With the one vote given to the mean only (the placebo) a net stays: 595, 218, 820.
+*Review*, MEASURED. So the net is written by the votes that differ from size to size.
+
 ### Why only beside light from the shorter exposure
 
     python qf-glintnet/why.py b 4290 5313
@@ -97,7 +130,8 @@ the values within 0.305 DN; in `a` within 6.4 DN, which is the edge of my own cu
   the cause: only the shorter exposure can hold pieces that large.
 - With the votes made as if the filled light had the long exposure's noise, it falls in `b` (0.376 %)
   and not in `a` (1.019 %; without the clamp it rises to 5.344 %). The noise is no steady part of it.
-- Both changes together leave 0.204 and 0.581 %. So the exposure feeds the net. The splitting writes it.
+- Both changes together leave 0.204 and 0.581 %. So the exposure feeds the net.
+  The votes that differ from size to size write it.
 
 ## 4. The cure
 
@@ -108,6 +142,9 @@ all weights, the election and the clamp stay. It acts on four-shot stacks only (
 
 - **Folds:** card (`GpuFold::record_fold`) and processor (`PlaneCache::ensure`).
 - **Refused:** beside `STREHL_SITE_LIFT=off`, and with `STREHL_PYRAMID_PITS=two-reads`.
+- **Silently without effect:** with `STREHL_HULL=per-level` (*review*, MEASURED: the same bytes as
+  without it), and on single-shot stacks (*review*, ARGUED from the code, not run). The program does not
+  say so. OPEN: one printed line would mend it. It is not built.
 - **Work:** nine pyramids a plane fewer to build, nothing added to the critical path. ARGUED. UNTIMED.
 
 ### Off, the bytes are the same
@@ -126,6 +163,8 @@ floats (first 16 digits). MEASURED, equal in all five:
 | dragonfly | `275b9b58470d5a76` |
 
 Card and processor agree to the bit on `b`, off (`bf2d36ca50bbcf38`) and on (`612d89b02de2c777`).
+The reviewer's own build gives the same bytes off, and card equals processor with it on for `b`, the
+beetle and the dragonfly (*review*). For `a` and `c` the two were not compared.
 
 ### Tests
 
@@ -137,11 +176,12 @@ Card and processor agree to the bit on `b`, off (`bf2d36ca50bbcf38`) and on (`61
 | `cargo test --locked -p strehl-cli --no-fail-fast` | 896, 1, 44 | **101** |
 
 - The one failure is a doc test, `Command::Stack` in `lib.rs` line 345: indented help text that Rust
-  takes for code. This lane did not touch that file. It was not run on main here.
+  takes for code. This lane did not touch that file. It fails on main too, with the same words
+  (*review*).
 - The other 54 ignored tests of `strehl-gpu` were not run.
 - `cargo clippy --all-targets --no-deps -- -D warnings` stops with exit 101 at 25 errors in
   `strehl-core`. Without `-D warnings` it ends with exit 0 and 212 warnings that name a place. None is
-  on a line of this lane or next to one.
+  on a line of this lane or next to one. The same 25 errors stand on main (*review*).
 - `cargo fmt --check`: no difference in `strehl-gpu`; 81 in `strehl-core` and 331 in `strehl-cli`,
   none on a line of this lane.
 - `scripts/check-defaults.py` ends with exit 1, for `STREHL_RESTORE` alone. The new switch is declared.
@@ -152,6 +192,9 @@ The new tests in `pyramid-site-lift-tests.rs`:
   leave the range of the two frames, whole none. The first glint tried gave 0 by sizes, so the test
   failed; the scene was then changed until the control found something.
 - `whole_differences_are_off_by_default_and_leave_one_frame_alone`: off, the bits are the same.
+
+With the cure taken out of the core both fail, and with it taken out of the card fold all five card
+tests that were run fail (*review*).
 
 ## 5. What it does to the picture
 
@@ -167,10 +210,28 @@ The program's own folds on the card, before and after:
 | beetle | 0.003 to -0.004 % | 0.003 to -0.014 % | -0.005 to -0.010 % |
 | dragonfly | 0.007 to 0.001 % | 0.063 to 0.010 % | 0.000 to -0.002 % |
 
-MEASURED. With the haze rule off, `a` goes from 0.208 to -0.018 %. Zero here means nothing that this
-measure can see. A few of the worst places keep a part: in `a` 3188,3329 (397 px of net to 158), in `b`
+MEASURED. With the haze rule off, `a` goes from 0.208 to -0.018 %. Zero here means only "no strong
+net" (part 1). A few of the worst places keep a part: in `a` 3188,3329 (397 px of net to 158), in `b`
 3590,4037 (168 to 142, 6 px from a cut edge). The beetle has a few small nets; the worst goes
 (5451,3843: 171 px to 0) and one does not (4663,4990: 139 to 172).
+
+The reviewer's measure agrees on the direction and still finds some net after the cure. Squares with a
+net over 1 % of the light, *review*, MEASURED:
+
+| | Today | `whole` | One exposure | Both |
+| --- | --- | --- | --- | --- |
+| `a` | 289 | 95 | **727** | 103 |
+| `b` | 478 | 35 | 7 | 7 |
+| `c` | 277 | 80 | 89 | 66 |
+| beetle | 27 | 21 | not run | not run |
+| dragonfly | 10 | 3 | not run | not run |
+
+- **One exposure** is `STREHL_PYRAMID_ONE_EXPOSURE`, a switch that main has. `on` and `untied` give the
+  same counts to 1 square; "both" was run with `untied`. Alone it makes the net in `a` more than twice
+  as large. With `whole` beside it that harm is gone. A recipe that names the one should name both.
+- **What stays** seems to come mostly from the shots: counting any mesh, `b` goes from 0.496 to 0.186 %
+  of the squares, and sharp single planes hold 0.056 to 0.122 % themselves (*review*, MEASURED; the
+  cause ARGUED). Faint upright lines stay in `b` left of 4441,4602 and right of 3738,4789 (*review*).
 
 The finished picture (glint layer, restoration, colour), 256 px inside the cut edges: `a` 0.060 to
 0.014 %, `c` 0.238 to -0.045 %. MEASURED. `b` cannot be finished: it was kept without what that needs.
@@ -183,9 +244,9 @@ sharp there, before, after.
 - `qf-glintnet/window-a.jpg`, `window-b.jpg`, `window-c.jpg`: the merge, 1.5 stops up.
 - `qf-glintnet/window-a-finished.jpg`, `window-c-finished.jpg`: the finished picture, 1 stop up.
 
-By my own eye: the net is plain at `b` 4290,5313, `c` 1983,3640 and `a` 3345,2908, and gone after. I see
-nothing else change. In three rows (`a` 3617,1948, `b` 4364,5787, `c` 2036,2524) the shot is out of
-focus and proves nothing.
+By my own eye: the net is plain at `b` 4290,5313, `c` 1983,3640 and `a` 3345,2908, and I see none
+after. In these crops I see nothing else change. In three rows (`a` 3617,1948, `b` 4364,5787, `c`
+2036,2524) the shot is out of focus and proves nothing.
 
 ## 6. The price
 
@@ -212,39 +273,60 @@ MEASURED, by the bench's `price` and `drawing`; the last three rows are a figure
   1 DN in 4 to 5 % of the quads, through the last clamp, which works on each site (ARGUED). In the
   finished picture 0.06 % (`a`) and 0.23 % (`c`) of the px move by over 8 codes of 255.
 - **The three cells of new dark:** `a` 3380,1644, `c` 2116,3284 and 2196,2844. I looked at all three and
-  see no dark there.
+  see no dark there. Nor does the reviewer.
+- **One new fault:** in `c` 2154,3780 one px in a glint's core turns red. The reviewer found it by
+  eye. I had not looked there, and none of the counts above shows it.
 - **The cells that got worse:** in `b` I looked at four of the worst (4268,4768; 3932,4816; 4052,5152;
-  3692,4192) and see no difference. In `a` and `c` I did not look at them.
+  3692,4192) and see no difference. In `a` and `c` I did not look at them. The reviewer looked at
+  some of the worst in `a`, `b` and `c` and sees no harm. Nobody has looked at all 122.
 
 ## 7. A blind read
 
-A deck can decide this one, since no shot holds the net. It speaks of truth to the shots, not of beauty.
-One is made and NOT read: 48 cards from `b`, 20 of them hidden checks. It needs a fresh reader who has
-seen neither this page nor the crops, and I may start none. I have not opened its key.
+A deck of 48 cards from `b`, 20 of them hidden checks. The reviewer read it, passed the checks, and
+saved the answers before opening this record. *Review*, MEASURED, for `whole` against today:
+
+| Lot | Nearer to the shots | Alike | Farther |
+| --- | --- | --- | --- |
+| by lot | 2 | 8 | 0 |
+| largest change | 5 | 5 | 0 |
+| flat dark | 0 | 4 | 0 |
+| the ground | 0 | 3 | 0 |
+| picked by the author | 3 | 1 | 0 |
+
+- By lot it proves nothing: a coin does as well half of the time. It shows no harm.
+- The picked places are where the net was strong. They speak only for themselves.
+- The reader was not quite blind: the brief had said that the matter was a mesh. On the cards with grain
+  the reader took grain for drawing at 1 of 4.
+- A second reader failed the hidden checks and is void. So there is one reader.
+- A deck judges truth to the shots, not beauty.
 
     python qf-glintnet/deck.py b today-new today+whole-new <new folder> 4290,5313 4544,4906 4086,4600 4434,4028
-
-Whoever gives it out: the four picked places are where the net was strong, and speak only for
-themselves. The ones by lot speak for the window.
 
 ## 8. What is not known
 
 - **No timing.** Rule 51 asks for both passes on both folds, on a typical stack and on one that
   triggers it everywhere.
-- **No whole render.** Only kept windows were folded, and only `a` and `c` were finished.
+- **No whole render.** Only kept windows were folded, and only `a` and `c` were finished. `b`, which
+  held the most net, has not been seen finished by anybody. In a whole render look at glint cores too,
+  for single red or dark px.
 - **The mean of the four sites is not touched.** Rims, rings and steps beside glints that come from it
   stay as they are, and the crops show them.
 - **Two of the brief's four places** were not seen.
-- **Stacks of one exposure** were not tried apart. The beetle and the dragonfly show little net to cure.
+- **Stacks shot with one exposure** were not tried apart. The beetle and the dragonfly show little net.
+- **Single-shot stacks** lift their two greens by sizes in the same way. They may hold the same net, and
+  this switch does not reach them. UNVERIFIED.
 - **The pit floors** (`STREHL_PYRAMID_PITS`) cannot run beside it yet.
 
 ## 9. Written by hand, for the toolbox
+
+No call of the bench finds the net. The nearest, `foreign`, is blind to it: 1.796 to 1.797 % (*review*).
+Two rows had a call that I missed (*review*), marked "there was one".
 
 | What | Lines | The call I wanted |
 | --- | --- | --- |
 | A measure of the net (the hunt's, borrowed) | 40 | a call that counts a pattern of 2 px |
 | Its places, ranked, with the distance to the cut edge | 15 | the same call's `.places` |
-| A smaller place out of a kept window for `replay` | 35 | `replay(w, place=...)`; all of `a` needs 9 GB |
+| A smaller place out of a kept window for `replay` | 35 | there was one: `replay(Window(folder, place=[x, y, w, h]), filled_by=...)` |
 | Arms that treat the sites' differences apart from their mean | 25 | `replay(..., differences=...)` |
 | The split of a merged difference by plane and size | 45 | `by_size` for the differences too |
 | A plane's light or noise replaced in the replay | 10 | `replay(..., planes=...)` |
@@ -252,4 +334,5 @@ themselves. The ones by lot speak for the window.
 | Crops beside the shot that is sharp in the DARK part | 20 | the automatic choice falls for glints |
 | Likeness of the finest detail near glints and away from them | 25 | `texture` of two merges, split by a mask |
 | The finish of a merge that was folded over a larger place | 10 | `finish(..., light=...)` that cuts by itself |
-| The builders' queue; one turn on the card for a test program | 35 | one script for all lanes |
+| The builders' queue | 25 | one script for all lanes |
+| One turn on the card for a test program | 10 | there was one: `render.held`, which my script only wraps |
