@@ -260,9 +260,9 @@ The review found about 10 px of pink on an ivory fold under the green rim, after
 - **Taking the place out whole is worse:** the cure's green smear comes back. Red less green after A2,
   codes of 255: the shot +3, the cure -60, taken out -55, the pink +18.
 - **So it is held back by hand** (`hand.py`): within 6 px, with a soft edge of 4, 0.7 of `on` and 0.3
-  of the cure. That gives -12.
-  By eye the spot is ivory with a trace of pink left at 4:1. The share was chosen so that red over green comes
-  near the shot's. 193 px change, all within 8 px. The record beside the master names the place.
+  of the cure. That gives -12. By eye the spot is ivory with a trace of pink left at 4:1. The share was
+  chosen so that red over green comes near the shot's. 193 px change, all within 8 px. The record
+  beside the master names the place.
 
 `crops/pink.png`, 4:1 through A2: single shot, cure, the mix by the rule, the mix held by hand, the
 mask's edge. The way to A2 is the finish's own code on a cut of 1,600 px. For the cure it lies within
@@ -306,6 +306,42 @@ And the review's:
 9. The net of 2 px in the pieces, 1.5 stops brighter.
 10. `remake`'s questions, each answered anew by its name. The ground pure black.
 11. Some of the missed glints: is a mix that mends about half enough?
+
+## 8. The whole master came, and the mixer refuses it
+
+The root ran the render: master sha256 `5841a434f4752d4a…`, exit 0, on the card. `ask.py`, MEASURED:
+
+- The record is of this file. It names the program, the placement and exactly the six switches.
+- Px that are no number: 0 in the new master, 0 in the cure's.
+- **It is over the line of 0.0005 on all three windows. Nothing was mixed.**
+
+| Window | 99 % | middle | most | its light over the window's |
+| --- | --- | --- | --- | --- |
+| scarab-1 | **0.000629** | 0.000005 | 0.0149 | 0.99993 |
+| scarab-2 | **0.000948** | 0.000000 | 0.0149 | 0.99996 |
+| scarab-3 | **0.000663** | 0.000002 | 0.0169 | 0.99985 |
+
+The restoration's lines in the two logs:
+
+| | The new master | The cure's |
+| --- | --- | --- |
+| target sigma, px | 0.53 | 0.53 |
+| cutoff red, green, blue | 0.685, 0.768, 0.884 | the same |
+| blend transfer red, green, blue | 1.08, 1.11, 1.06 | 1.10, 1.09, 1.05 |
+| restored at 0.3 cycles/px red, green, blue | 0.60, 0.60, 0.59 | 0.58, 0.59, 0.59 |
+| designed rise | 1.67 | 1.64 |
+
+So part 4 did not foresee this case: sigma and cutoffs are the same, and the kernels are not. The new
+render measured another blend and another noise, for it is another merge than the cure. The windows
+were finished with the kernels of an older one. The size of the misfit is like that of one step of
+the target in the review (0.0005 to 0.0008), and scarab-2 is above it. That the kernels are the whole
+cause is ARGUED, not shown. The log gives their figures to two places only, and no file holds them.
+
+**What would show it** (not run; it needs the root's word): fit one small kernel for each colour
+between the window's fold and the new master on one window, and test it on the other two. If what is
+left there falls under 0.0005, the merge is the right one and only the restoration differs. If not, it
+is another merge. A master moved by 0.1 px and one with `on` alone must fail that test, or it proves
+nothing. The line stays as it is.
 
 ## Not shown
 
