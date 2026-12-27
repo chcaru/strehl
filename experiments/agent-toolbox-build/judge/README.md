@@ -93,8 +93,8 @@ head (`head=`), and the pages of `drawing` and `price` say that they want the ca
 The page of `judge` is the manual; what follows is only what does not stand there.
 
 - **The matrix from the camera's colours to the master's** is a fit of the windows' own merges to
-  the master that they follow better, whichever stands first, one for all windows, with the glints masked and the light blurred by 12 px, so
-  that a softer merge does not change the colours. Fitted one by one, the three windows of the green
+  the master that they follow better, whichever stands first. It is one for all windows, with the
+  glints masked and the light blurred by 12 px, so that a softer merge does not change the colours. Fitted one by one, the three windows of the green
   scarab give the three large entries alike to 0.4, 2.5 and 1.0 %, and the fit is off by 0.3 to 2.6
   % at the middle (MEASURED). A window whose light and dark lie elsewhere is refused as one of another
   photograph; one that has the same form and is off by 10 % or more, as one whose light was changed.
@@ -250,6 +250,13 @@ measure, p1, replay, rule, shelf, studies, history and the history's file, all w
 code. Four tests ended for want of memory under the lane's own limit of 2.5 GB a process, two of m1 and
 two of the help pages. They passed when run by themselves, the help's two with the made stack drawn one
 shot at a time. `shelf.py --check`, `studies.py --check` and the design's own check are sound.
+
+After the mends of the independent review, with main f215d6da5 in it: `test-bench-judge.py` (60 tests,
+two with real masters), and the sets of the help pages, gaps, guards, shelf, studies, compose and
+finish. One test of the help pages, the bytes of the made stack, ended for want of memory under 2.5 GB
+and passed with the shots drawn one at a time. The other sets were not run again: only `judge.py`, its
+tests and words were changed. `recount.py` still gives all as published, both readers' records still
+count, and the first screen has 45 lines. The programs were those of main 016109183.
 
 ## What is open
 

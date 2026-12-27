@@ -1165,13 +1165,13 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         one place that turns round. Else there are no counts at all. They prove that something compared the sides with the shot, on every card.
         They do not prove an eye: a program that picks the side nearer to the shot passes them all. Nor a fine eye: the faults are coarse. And a place
         that comes twice may be known again.
-        Grain: on some cards one side has the grain of a single shot added, where windows are given. It voids nothing. The counts, and the sheet, say at how many this reader
-        called that side nearer: read 'nearer' with that; none of 4 clears nobody. They say too how much grain each picture has in flat dark cells, or that it is not told:
+        Grain: on up to 4 more cards, where windows are given, one side has the grain of a single shot added. It voids nothing. The counts, and the sheet, say at how many this reader
+        called that side nearer: read 'nearer' with that; and none of 4 is too few to clear a reader. They say too how much more grain the second picture has than the first in flat dark cells, or that it is not told:
         it needs 20 such cells, and a real beetle may have one. Then nothing here shows whether a gain is grain.
         ONE display: two masters are developed with the first one's black, white, ground key and colour limit, and so are the shots, for another
         white lightens a whole picture and is no matter of a place. The counts say what the second one measured for itself.
         .numbers, and how this number can be fooled. It asks which picture is nearer to the mean of two single shots, and those are soft. A finish that draws
-        a picture more strongly than its shots makes any slight blur read as NEARER: so it did on two real animals of three, whose pictures were drawn 1.05 to
+        a picture more strongly than its shots makes a slight blur read as NEARER: so it did on two real animals of three, whose pictures were drawn 1.05 to
         1.07 times as strongly. So each deck tries it: either picture blurred by 0.7 px more must read farther at a fifth of the cells or more, and at
         four times as many as nearer, and the first one blurred by 1.5 px at most cells. Else .numbers holds 'why', and no figure is told.
         Where it is told, it is still fooled. Towards nearer: grain that stands as in the two shots reads as drawing, and a picture that leans on few
