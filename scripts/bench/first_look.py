@@ -229,7 +229,7 @@ class FirstLook:
     def __repr__(self):
         w, h = self.size
         out = [f'A {"mix of " + str(len(self.of)) + " masters" if self.of else "whole render"} of {w} x {h} px, {self.sha[:12]}. ' + (
-            'NOTHING SPEAKS AGAINST IT.' if self.sound else f'{len(self.wrong)} THINGS SPEAK AGAINST IT:' if len(self.wrong) > 1 else 'ONE THING SPEAKS AGAINST IT:')]
+            'NOTHING IN ITS RECORDS SPEAKS AGAINST IT, and its light was not asked: lies_on does.' if self.sound else f'{len(self.wrong)} THINGS SPEAK AGAINST IT:' if len(self.wrong) > 1 else 'ONE THING SPEAKS AGAINST IT:')]
         out += [f'  {w}.' for w in self.wrong]
         if self.of:
             out.append('  Mixed of ' + ', '.join(f'{k} {v[:12]}' for k, v in self.of.items()) + '.')

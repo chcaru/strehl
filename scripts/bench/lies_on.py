@@ -139,6 +139,11 @@ SAYS = {'the same': 'IT IS THE MERGE THAT ITS RECORD NAMES, here, and the restor
         'cannot say': 'THIS PLACE CANNOT SAY: a wrong render would pass here too'}
 
 
+GIVEN = {'the same': 'IT IS THE FIRST FOLD, here, and the restoration is the same too',
+         'restored another way': 'IT IS THE FIRST FOLD, here, restored a little another way: each whole render measures the lens itself',
+         'a switch is not in it': 'WHAT PARTS THE FIRST FOLD FROM ANOTHER IS NOT IN ITS LIGHT, or not all over this place'}
+
+
 class Lies:
     """Whether a render's light is the merge that its record names, at one place. `holds`: True, False, or None where the place cannot say.
     `kind`: 'the same', 'restored another way', 'moved', 'brighter', 'darker', 'another merge', 'another merge in a part', 'a switch is not in it',
@@ -154,7 +159,8 @@ class Lies:
 
     def __repr__(self):
         n = self.figures
-        out = [f'{SAYS[self.kind]}.' + (f' IT IS THE FOLD {self.instead}.' if self.instead else ''),
+        says = SAYS if self.record else SAYS | GIVEN        # with folds= nobody looked at the record
+        out = [f'{says[self.kind]}.' + (f' IT IS THE FOLD {self.instead}.' if self.instead else ''),
                f'  Off the fold by {n["shift"]:.4f} px; its light {n["light"]:.4f} of the fold\'s. 99 % of the px within {n["away"]:.6f} of white away from glints, '
                f'{n["near"]:.6f} beside them.',
                f'  {n["cells"]:.1%} of the cells of {CELL} px part by over {PART} of their drawing; the most at {self.at[0]}, {self.at[1]}.']
@@ -162,6 +168,8 @@ class Lies:
             out.append(f'  One small filter carries {n["filter"]:.0%} of the difference; {FILTER:.0%} and more is taken for another restoration.')
         out += [f'  On the way from the fold {name} to the first one: {t[0]:.3f}; its block of {BLOCK} px that is least far: {t[1]:.2f}.'
                 for name, t in self.way.items() if t is not None]
+        if self.kind == 'another merge':
+            out.append('  Which one: fold what you suspect, arms(w, {...}, finished=True), and ask again with folds=.')
         if self.blind_to:
             out.append(f'  Nothing is said of {", ".join(self.blind_to)}: at this place the fold is the same without it. Ask at another one.')
         if self.unseen:
@@ -243,7 +251,7 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
             other is one that it must not be. Without it they are made: one with all switches of the record that a kept window can show, and one more without
             each; for a render without a switch, one with the haze switch.
         measured (a file): the whole picture's numbers for a window that has none of its own. See finish.
-        camera (a name and an ISO): of a window that an older build filled, as in 'ILCE-7CR:100'.
+        camera (a name and an ISO): of a window that an older build filled, as in 'ILCE-7CR:100'. A window that tells its noise itself goes on without it.
         filled_by (a build's name): for a window that another build filled, for a look only.
     Example:
         from bench.small import laid
@@ -259,6 +267,7 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
         'restored another way' is no fault: each whole render measures the lens on its own merge, and a window is finished with the numbers of the
         render that filled it. It is said only where each switch of the record that does something here is in the light, by its place on the way from the fold without it, and
         where one small filter carries a fifth or more of the difference. Where the render is one of the other folds, .instead names it.
+        With folds= the record is not looked at: the answer is of the first fold that you gave.
         Each time two things are asked that must not hold: the render moved by 0.1 px, and the render against each fold that lacks a switch. Where one of them
         would pass, a render that passes is given None and not True.
     Costs: with folds= seconds. Without, one finished place for all switches and one for each: each is kept. Where BENCH_LOCKS is set each takes a turn.
@@ -275,6 +284,8 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
             raise ValueError('nobody says under which switches it was made' + (', for it is a mix: ask its parts' if record.of else '') +
                              '. Give the folds yourself, folds=arms(w, {...}, finished=True)')
         sets, unseen = _sets(w, record.switches)
+        if getattr(w, 'about', {}).get('noise'):
+            camera = None                           # the program refuses it there
         with contextlib.redirect_stderr(_Once(sys.stderr)):
             folds = arms(w, sets, finished=True, measured=measured, camera=camera, filled_by=filled_by)
     else:

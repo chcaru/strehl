@@ -202,7 +202,8 @@ def mix(under, over, mask, out, *, held=(), back=None, trial=None):
         over (the same): the master that is laid over it. Both must be of one stack and lie on each other.
         mask (a function, or an array): how much of the second goes in, 0 to 1. A function f(over, under) gets the light of a strip of
             both, upright, [i, j, red green blue], 1.0 the sensor's white, and gives one number for each px. It sees 48 px beyond what is written of
-            the strip, so it may look that far about and no farther. An array has each px of the upright picture: 0 to 1, or 0 to 255 in 8 bits.
+            the strip, so it may look that far about and no farther. A ramp over the light is steep beside a bright glint: for an edge that is soft over some px,
+            soften the mask that you made. An array has each px of the upright picture: 0 to 1, or 0 to 255 in 8 bits.
         out (a new folder): where the mix is written.
         held (a list): places held back by hand: (x, y, how many px about it, the share that stays, why). Each has a soft edge of 4 px.
         back (what pieces(...).back gave): whole pieces of the mask that go back to the first master, with the reasons.

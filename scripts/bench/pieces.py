@@ -115,7 +115,7 @@ def _tiles(row, m, labels, level, pictures):
     y = int(np.clip(row['top'] + row['high'] // 2 - high // 2, 0, h - high))
     cuts = [np.nan_to_num(_piece(p, x, y, wide, high, turn)) for p, turn in pictures]
     white = max(float(np.quantile(cuts[0].max(2), .98)), .02)
-    k = max(1, int(np.ceil(max(wide, high) / BIG)))
+    k = max(1, int(np.ceil(max(high / BIG, wide / min(BIG, (SHEET - 2 * GAP) // (len(pictures) + 1) - 2)))))       # all of a row must lie on the sheet
     small = lambda c: cv2.resize(c, (c.shape[1] // k, c.shape[0] // k), interpolation=cv2.INTER_AREA) if k > 1 else c
     shown = [_curve(small(c) / white) for c in cuts]
     edge = shown[-1].copy()
@@ -154,7 +154,6 @@ def _sheets(rows, m, labels, level, pictures, names, folder):
         cv2.putText(page, said, (x, y + 16), cv2.FONT_HERSHEY_SIMPLEX, .42, INK, 1, cv2.LINE_AA)
         at = x
         for t in tiles:
-            t = t[:, :max(0, SHEET - at)]
             page[y + line:y + line + t.shape[0], at:at + t.shape[1]] = t
             at += t.shape[1] + 2
         x, tall = x + w + GAP, max(tall, h)
@@ -176,7 +175,8 @@ def pieces(mask, pictures=None, out=None, *, line=.5, animal=None, most=200):
         pictures ({name: master}): what is shown of each piece, side by side, such as {'under': a, 'over': b, 'the mix': k.file}: photographs, files
             or folders of masters. The last is shown once more with the edge of the piece, and dimmer those of its neighbours.
         out (a new folder): where the sheets go. pictures= needs it.
-        line (0 to 1): from how much on a px belongs to a piece. px that touch, also by a corner, are one piece.
+        line (0 to 1): from how much on a px belongs to a piece. px that touch, also by a corner, are one piece. A mix
+            holds the fainter parts too: with line=1/255 every px that it touched is in a piece.
         animal (a mask of the picture, at any scale): the animal. Then its share is told, and which pieces touch its outline.
         most (a number): how many pieces the sheets show, from the largest on. .rows has them all.
     Example:
@@ -189,8 +189,8 @@ def pieces(mask, pictures=None, out=None, *, line=.5, animal=None, most=200):
         p.lot(3, seed=1)
     Gives: .count, .px, .share, .rows, .files. help(p) says what each is. p.lot(n) draws places in the mask by lot, for judge(picked=...).
         p.back({7: 'why'}) gives what mix(..., back=) takes: piece 7 goes back with its soft edge, and the record of the mix says why. p.at(7) is its place, for look.
-        On a sheet all pictures of a piece are in one light, whose white is taken from the first. A tile is at full size up to 400 px; a larger piece is made smaller, and its line says by how
-        much, as 1:3.
+        On a sheet all pictures of a piece are in one light, whose white is taken from the first. A tile is at full size up to 400 px, or less where so many pictures would not lie side by side on a sheet of 1240 px; a larger piece is made smaller, and
+        its line says by how much, as 1:3.
     Costs: with sheets it reads the masters only where a piece lies. back needs about 20 bytes of memory for each px of the picture.
     Cannot: say which piece is wrong: that is for your eye, or for judge. Show a soft part that nowhere comes up to the line: .faint counts them, and line= can go down.
     Near: mix, look, judge, seam

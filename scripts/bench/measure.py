@@ -443,7 +443,8 @@ def seam(light, mask, reference, *, glint=2000):
     Asked as: edge of the mask, border, join, blend, visible line, step, patch shows, transition, outline of a repair, halo at the
         edge
     Arguments:
-        light (a picture): [i, j, red green blue], in sensor steps, or a merge that holds one.
+        light (a picture): [i, j, red green blue], in sensor steps, or a merge that holds one. A master has 1.0 at the
+            sensor's white: give it times the white above black, 14848 steps on the A7CR.
         mask (0 to 1): [i, j], where the change is. Its edge is where it passes a half.
         reference (a picture): the same place without that edge: the sharp plane, or your change made
             everywhere. What the skin itself does across the edge is taken from it.

@@ -113,7 +113,7 @@ class FirstLooks(Case):
         self.assertEqual((a.wrong, a.sound, a.unknown, a.switches, a.no_number, a.card, a.size), ([], True, [], SET, 0, True, (WIDE, HIGH)))
         self.assertEqual((a.program, a.shots, a.placing), ('a' * 64, 'b' * 64, 'c' * 64))
         self.assertEqual(a.kernels, {'sigma': '0.53', 'R': '0.685, blend 1.08/1.08/1.08', 'G': '0.768, blend 1.11/1.11/1.11'})
-        self.assertIn('NOTHING SPEAKS AGAINST IT', repr(a))
+        self.assertIn('NOTHING IN ITS RECORDS SPEAKS AGAINST IT, and its light was not asked', repr(a))
         self.assertNotIn('secret', repr(a))
         self.assertNotIn('somewhere', repr(a))
 
@@ -249,7 +249,7 @@ class LiesOns(Case):
             self.assertTrue(all(abs(t - 1) < .06 for t, _ in q.way.values()), q.way)
             self.assertEqual(set(q.controls), {'moved by 0.1 px', 'against the fold without the haze switch', 'against the fold without the other'})
             self.assertFalse(set(q.controls.values()) & set(L.GOOD))
-            self.assertIn('IT IS THE MERGE THAT ITS RECORD NAMES', repr(q))
+            self.assertIn('IT IS THE FIRST FOLD', repr(q))            # these were given: nobody looked at a record
 
     def no(self, kind, light, **more):
         a = self.ask(light, **more)
@@ -261,7 +261,7 @@ class LiesOns(Case):
         self.no('moved', np.rot90(L.moved(np.rot90(GOOD)), -1))
         self.no('brighter', GOOD * 1.01)
         self.no('darker', sharper(GOOD) * .996)
-        self.no('another merge', skin(seed=4))
+        self.assertIn('Which one: ', repr(self.no('another merge', skin(seed=4))))
         q = self.no('a switch is not in it', VEIL)
         self.assertLess(q.way['without the haze switch'][0], .1)
         self.assertEqual(q.instead, 'without the haze switch')
@@ -380,6 +380,10 @@ class LiesOns(Case):
         self.assertEqual(asked['how'], {'finished': True, 'measured': 'f', 'camera': 'c', 'filled_by': 'b'})
         self.assertEqual((q.holds, q.unseen, q.record.switches[KEEP]), (True, [HITS], '3'))
         self.assertIn(f'No kept window shows {HITS}', repr(q))
+        self.assertIn('IT IS THE MERGE THAT ITS RECORD NAMES', repr(q))
+        told = Place()
+        told.about = {'noise': 'its own'}
+        self.assertIsNone(self.arms(told, SET, camera='c')[1]['how']['camera'])
 
     def test_a_switch_of_the_window_that_the_render_has_not_is_taken_out(self):
         w = Place(recipe={**SET, HITS: 'reject'})
@@ -616,6 +620,7 @@ class PiecesOf(Case):
             self.assertGreaterEqual(self.m[r['y'], r['x']], 128)                # the middle of a ring is not in it
         self.assertEqual(p.at(1), (p.rows[0]['x'], p.rows[0]['y']))
         self.assertEqual(pieces(self.m, line=.1).count, 4)
+        self.assertEqual(pieces(self.m, line=1 / 255).px, int((self.m > 0).sum()))
         np.save(self.room / 'm.npy', self.m)
         self.assertEqual(pieces(self.room / 'm.npy').px, 21301)
         self.assertEqual(pieces(self.m / 255).px, 21301)
@@ -685,6 +690,9 @@ class PiecesOf(Case):
         tiles, said = P._tiles(big, self.m, p._labels, 128, opened)
         self.assertLessEqual(max(tiles[0].shape), P.BIG)
         self.assertIn('(1:2)', said)
+        for n in (1, 3, 6):                                          # whatever stands beside each other lies on the sheet
+            wide = sum(t.shape[1] + 2 for t in P._tiles(big, self.m, p._labels, 128, opened[:1] * n)[0])
+            self.assertLessEqual(wide, P.SHEET - 2 * P.GAP, n)
 
     def test_many_pieces_go_on_to_more_sheets_and_none_is_lost(self):
         m = np.zeros((600, 800), np.uint8)
