@@ -13,7 +13,8 @@ Strehl's implementation.
 
 ## Build and check a change
 
-Use the prerequisites and build commands in [README.md](README.md). Keep
+Use the prerequisites and build commands in [README.md](README.md). The Python
+toolbox needs what [its list](scripts/bench/requirements.txt) names. Keep
 `Cargo.lock` in version control. The desktop includes experimental temporal-energy support, disabled by default
 in each saved stack recipe. Other experimental engine features remain disabled.
 
