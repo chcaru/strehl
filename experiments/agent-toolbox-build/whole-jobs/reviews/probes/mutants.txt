@@ -1,0 +1,15 @@
+a1 one lock, as a small job: FAILS: AssertionError: 2 != 1 : [['bench: this place is new, so the whole sta | self.assertEqual(len(self.stacks()) - before, 1 if same else 2, [p.said for p in two])
+b1 other locks are not looked at: FAILS: AssertionError: Lists differ: ['running-small-50920-179833617812602350 | self.alone()
+c2 the sign is not handed on: FAILS: AssertionError: 25 not less than or equal to 1 | self.assertLessEqual(gaps, 1)                                           # one look may fal
+d1 what a dead job left stays: FAILS: AssertionError: it did not come | dead.append(self.until(reader, 90))
+f2 it does not look at the sign again: FAILS: AssertionError: 2 planes at (0, 0), 16 x 16 pixels. Up to 0.00 DN from | self.assertIsNone(self.wait_for(self.window, 2)[1])
+h4 it does not look again at what it took: FAILS: AssertionError: True is not false | self.assertFalse(pace._take_away(what, 'dead', inside))
+h9 the sign goes round: FAILS: AssertionError: 0 not greater than or equal to 3 : [] | self.assertGreaterEqual(phases, 3, starts)
+j2 the sign stays without the memory: FAILS: AssertionError: 11.995777606964111 not less than 6 | self.assertLess(longest, 6)
+j4 not asked again with the locks in hand: FAILS: AssertionError: Lists differ: [(1798336344.9219246, [])] != [] | self.assertEqual(self.stacks(), [])
+k2 the pause is known to nobody else: FAILS: AssertionError: Tuples differ: (7.143234014511108, 1) != (0, 0) | self.assertEqual(self.stands(8), (0, 0))
+x1 the sign of a dead one is not in the watcher: FAILS: AssertionError: True is not false | self.assertFalse(self.flag.exists())
+x2 a lock above the count is not looked at: passes
+x3 no pause after the memory went: FAILS: AssertionError: 6.096722841262817 not less than 6 | self.assertLess(longest, 6)
+x4 what a dead one started is not looked for: FAILS: AssertionError: False is not true | self.assertTrue(lock.exists())
+x5 one good look is steady enough: passes

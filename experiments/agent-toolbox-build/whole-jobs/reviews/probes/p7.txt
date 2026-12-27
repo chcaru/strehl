@@ -1,0 +1,4 @@
+24 whole jobs in 106 s; small jobs that started in that time: 0
+one lane: 5 whole jobs in 55 s; small jobs started between them: 174
+watcher: private 14 MB, in use 24 MB, 4 threads, 0.8 % of one core
+ends 0 0.1 s after its job

@@ -1,0 +1,87 @@
+test_a_disk_that_is_full_stops_nobody (__main__.Whole.test_a_disk_that_is_full_stops_nobody) ... ok
+test_a_fill_ends_before_the_pc_runs_short (__main__.Whole.test_a_fill_ends_before_the_pc_runs_short) ... ok
+test_a_fill_that_hangs_is_ended_and_leaves_no_half_window (__main__.Whole.test_a_fill_that_hangs_is_ended_and_leaves_no_half_window) ... ok
+test_a_lock_above_the_number_of_locks (__main__.Whole.test_a_lock_above_the_number_of_locks)
+Whoever keeps the PC wrote a smaller number, and a job on the third lock still runs. ... ok
+test_a_lock_is_not_taken_over_while_something_that_it_started_lives (__main__.Whole.test_a_lock_is_not_taken_over_while_something_that_it_started_lives) ... ok
+test_a_margin_that_the_caller_sets (__main__.Whole.test_a_margin_that_the_caller_sets) ... ok
+test_a_question_that_was_refused_ends_nobody (__main__.Whole.test_a_question_that_was_refused_ends_nobody) ... ok
+test_a_sign_that_nobody_can_read_at_that_moment_comes_down (__main__.Whole.test_a_sign_that_nobody_can_read_at_that_moment_comes_down) ... ok
+test_a_sign_whose_job_is_over_comes_down (__main__.Whole.test_a_sign_whose_job_is_over_comes_down)
+Its program lives, and could not take it down. ... ok
+test_a_stack_given_to_run_is_a_whole_job (__main__.Whole.test_a_stack_given_to_run_is_a_whole_job) ... a render by hand: the whole stack is read once: how many planes nobody wrote down, nor whether some have a shorter exposure. That took up to 34 GB of memory and 1.5 to 3 minutes where it was measured
+a render by hand: exit 1 
+ok
+test_a_two_ask_at_one_moment (__main__.Whole.test_a_two_ask_at_one_moment) ... ok
+test_a_whole_render_has_the_pc_to_itself (__main__.Whole.test_a_whole_render_has_the_pc_to_itself)
+By hand and by a recipe. The engine is not asked: what matters is what is held when it would start. ... ok
+test_a_window_ended_by_force_with_nobody_there_to_clear_up (__main__.Whole.test_a_window_ended_by_force_with_nobody_there_to_clear_up)
+A lane on an older bench, a script and the keeper take nothing away: the watcher outside does it. ... ok
+test_a_window_ended_with_all_that_it_started (__main__.Whole.test_a_window_ended_with_all_that_it_started) ... ok
+test_an_error_inside_is_the_callers_own (__main__.Whole.test_an_error_inside_is_the_callers_own) ... ok
+test_an_error_while_it_takes_the_locks (__main__.Whole.test_an_error_while_it_takes_the_locks) ... ok
+test_an_instant_of_memory_raises_no_sign (__main__.Whole.test_an_instant_of_memory_raises_no_sign)
+Seen on the real PC: the owner's build let 20 GB go for a second, and took them again. ... ok
+test_an_older_one_in_reach_now_and_then_keeps_none_back (__main__.Whole.test_an_older_one_in_reach_now_and_then_keeps_none_back) ... ok
+test_b_and_c_a_stream_of_small_jobs (__main__.Whole.test_b_and_c_a_stream_of_small_jobs)
+It gets in within one small job's length, beside none, and none starts while it waits or runs. ... ok
+test_c_none_starts_between_two_whole_jobs (__main__.Whole.test_c_none_starts_between_two_whole_jobs) ... ok
+test_d_six_of_24_are_ended_by_force (__main__.Whole.test_d_six_of_24_are_ended_by_force) ... ok
+test_e_too_little_memory (__main__.Whole.test_e_too_little_memory) ... ok
+test_e_what_the_memory_cannot_carry_does_not_stop_the_others (__main__.Whole.test_e_what_the_memory_cannot_carry_does_not_stop_the_others)
+The small jobs could give enough back, but do not: after a while they go again. ... ok
+test_f_no_file_is_no_sign (__main__.Whole.test_f_no_file_is_no_sign)
+Whatever the environment says. A script beside the bench took a missing setting for somebody's sign and waited for ever. ... ok
+test_f_the_keeper_takes_his_sign_down_while_many_look_at_it (__main__.Whole.test_f_the_keeper_takes_his_sign_down_while_many_look_at_it)
+On Windows a file that a program reads as Python does can be deleted by nobody at that moment. ... ok
+test_f_the_keeper_writes_over_the_sign_at_that_moment (__main__.Whole.test_f_the_keeper_writes_over_the_sign_at_that_moment)
+His script looks for the file and then writes it: the bench may have raised its own in between. ... ok
+test_f_the_keepers_sign (__main__.Whole.test_f_the_keepers_sign) ... ok
+test_g_without_a_lock_folder (__main__.Whole.test_g_without_a_lock_folder) ... ok
+test_inside_a_small_hold_it_refuses_and_inside_a_whole_one_it_goes_on (__main__.Whole.test_inside_a_small_hold_it_refuses_and_inside_a_whole_one_it_goes_on) ... bench: this place is new, so the whole stack is read once: how many planes nobody wrote down, nor whether some have a shorter exposure. That took up to 34 GB of memory and 1.5 to 3 minutes where it was measured. The window will lie in G:\strehl-work\tb-review-whole\tmp\base2\bench-whole-02hr_nex\w-nf08mi5i\store, about 0 GB
+ok
+test_it_ends_itself_when_nothing_can_be_promised_any_more (__main__.Whole.test_it_ends_itself_when_nothing_can_be_promised_any_more)
+While 60 GB are free. The programs of others go first. ... ok
+test_one_that_asks_too_much_keeps_none_of_its_kind_back (__main__.Whole.test_one_that_asks_too_much_keeps_none_of_its_kind_back) ... ok
+test_one_that_hangs_while_it_sweeps_ends_nobody (__main__.Whole.test_one_that_hangs_while_it_sweeps_ends_nobody) ... ok
+test_one_that_waits_for_memory_keeps_no_small_job_back (__main__.Whole.test_one_that_waits_for_memory_keeps_no_small_job_back)
+Not by its place in the queue either: with one lock only the oldest ticket may run. ... ok
+test_one_whose_parent_holds_a_lock_refuses_at_once (__main__.Whole.test_one_whose_parent_holds_a_lock_refuses_at_once)
+A lane's wrapper has a turn and starts the program that asks. Each would wait for the other, and all lanes with them. ... ok
+test_only_a_whole_ticket_is_one (__main__.Whole.test_only_a_whole_ticket_is_one)
+A lane may be called `whole`, and somebody may lay anything there by hand. ... ok
+test_the_cost_is_said_before_the_wait_and_the_start (__main__.Whole.test_the_cost_is_said_before_the_wait_and_the_start) ... ok
+test_the_memory_has_to_stand_for_three_looks_before_it_starts (__main__.Whole.test_the_memory_has_to_stand_for_three_looks_before_it_starts) ... ok
+test_the_memory_is_asked_once_more_with_every_lock_in_hand (__main__.Whole.test_the_memory_is_asked_once_more_with_every_lock_in_hand) ... ok
+test_the_pause_outlives_the_job_that_gave_up (__main__.Whole.test_the_pause_outlives_the_job_that_gave_up) ... ok
+test_the_sign_comes_down_when_the_memory_goes_again (__main__.Whole.test_the_sign_comes_down_when_the_memory_goes_again)
+While a small job still runs, and with none: then nobody would stand still for a job that cannot begin. ... ok
+test_the_sign_goes_to_nobody_who_has_left (__main__.Whole.test_the_sign_goes_to_nobody_who_has_left)
+The one that waits leaves at the moment when the one that runs hands its sign on: whoever comes second finds it done. ... ok
+test_the_watcher_ends_nothing_of_a_program_that_ended_by_itself (__main__.Whole.test_the_watcher_ends_nothing_of_a_program_that_ended_by_itself)
+Somebody opens a window, starts a viewer that is to stay, and is done. ... ok
+test_the_watcher_of_a_dead_job_takes_nothing_of_the_living (__main__.Whole.test_the_watcher_of_a_dead_job_takes_nothing_of_the_living)
+Another took the dead one's place just after the watcher had looked, once, twice, three times. ... ok
+test_the_watcher_of_the_renderer_takes_the_sign_down (__main__.Whole.test_the_watcher_of_the_renderer_takes_the_sign_down) ... ok
+test_three_that_wait_for_a_lock_do_not_hand_the_sign_round (__main__.Whole.test_three_that_wait_for_a_lock_do_not_hand_the_sign_round)
+A lock made by hand never comes free. Each gives up in its turn, and then small jobs go for the time that is said. ... ok
+test_two_lanes_that_ask_in_turn_do_not_shut_the_small_jobs_out (__main__.Whole.test_two_lanes_that_ask_in_turn_do_not_shut_the_small_jobs_out) ... ok
+test_two_that_forgot_the_lock_folder_do_not_run_at_once (__main__.Whole.test_two_that_forgot_the_lock_folder_do_not_run_at_once) ... ok
+test_what_a_dead_job_of_another_kind_left_stays (__main__.Whole.test_what_a_dead_job_of_another_kind_left_stays)
+Nothing ends with a script that made its lock by hand: its strehl may still run. ... ok
+test_what_comes_there_at_the_last_moment_is_put_back (__main__.Whole.test_what_comes_there_at_the_last_moment_is_put_back)
+The keeper's sign over a dead one, and the lock of a living job where a dead one's was. ... ok
+test_what_is_foretold (__main__.Whole.test_what_is_foretold) ... ok
+test_what_takes_no_turn_waits_for_the_sign_too (__main__.Whole.test_what_takes_no_turn_waits_for_the_sign_too) ... ok
+test_what_the_running_jobs_give_back_is_what_they_hold (__main__.Whole.test_what_the_running_jobs_give_back_is_what_they_hold)
+Not a guess for each: a light one gives nothing, and would bring the sign up again and again. ... ok
+test_who_leaves_without_having_run_hands_no_sign_on (__main__.Whole.test_who_leaves_without_having_run_hands_no_sign_on)
+Another has made the window, or somebody pressed Ctrl+C. Each would begin a new wait with the sign of the one before. ... ok
+test_who_waits_and_runs_now (__main__.Whole.test_who_waits_and_runs_now) ... ok
+
+----------------------------------------------------------------------
+Ran 54 tests in 428.953s
+
+OK
+  the queue: 20261227T034121Z-bench-72356.txt was removed, for its program is gone
+  the queue: 20261227T034135Z-bench-30092.txt was removed, for its program is gone

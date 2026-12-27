@@ -1,0 +1,136 @@
+diff -ru --strip-trailing-cr /c/strehl-scratch/impl/wt/tb-review-whole/scripts/bench/__init__.py mend/scripts/bench/__init__.py
+--- /c/strehl-scratch/impl/wt/tb-review-whole/scripts/bench/__init__.py
++++ mend/scripts/bench/__init__.py
+@@ -270,6 +270,8 @@
+                         self.private = max(self.private, getattr(m, 'peak_pagefile', m.rss))
+         why = (f'under {_pace.STOP_GB:.0f} GB of memory were free' if self.lowest < _pace.STOP_GB else
+                f'it took longer than {_pace.LIMIT_S / 60:.0f} minutes' if time.time() - self.began > _pace.LIMIT_S else '')
++        if not why and _pace.room()[0] < _pace.PROMISE_GB:
++            why = f'this PC could promise less than {_pace.PROMISE_GB:.0f} GB more'
+         if why:                                             # it keeps everybody else from the PC
+             raise RuntimeError(f'the fill was ended: {why}. No window is kept. See what else runs, and call again')
+         return self
+diff -ru --strip-trailing-cr /c/strehl-scratch/impl/wt/tb-review-whole/scripts/bench/pace.py mend/scripts/bench/pace.py
+--- /c/strehl-scratch/impl/wt/tb-review-whole/scripts/bench/pace.py
++++ mend/scripts/bench/pace.py
+@@ -54,6 +54,7 @@
+ # Looks, a second apart: so many with the memory in reach before the sign goes up, so many without it before it comes down, and so many
+ # with every lock free and the memory there before it starts. Then the seconds without a sign after the memory went away again.
+ NEAR, LOST, STEADY, AGAIN_S = 10, 3, 3, 60
++ROW_S, REST_S, PROMISE_GB = 15 * 60, 5 * 60, 3.       # so long whole jobs may follow one another; so long the small ones go then
+ FLAG = 'raised by a whole job of the bench'
+ ENDS = 'all that it started ends with it'
+ BELOW_NORMAL = 0x4000 if os.name == 'nt' else 0
+@@ -147,8 +148,12 @@
+     """Whether the program that wrote a ticket has ended. Only a whole line of `born` can tell. A number in a ticket's name
+     cannot: a Git Bash script calls itself by a number that is not Windows's, and a lane's name may end in digits."""
+     who = written_by(file)
+-    if not who:
+-        return False
++    return bool(who) and ended(*who)
++
++
++def ended(pid, began):
++    """Whether this program has ended. False where Windows does not say."""
++    who = pid, began
+     try:                                            # the number may have been given out again since
+         return abs(psutil.Process(who[0]).create_time() - who[1]) > 2
+     except psutil.NoSuchProcess:
+@@ -554,6 +559,16 @@
+     return left
+ 
+ 
++def _since(root, now=None):
++    """When the first of a row of whole jobs raised the sign."""
++    file = root / 'whole' / '.since'
++    with contextlib.suppress(OSError, ValueError):
++        if now:
++            file.write_text(repr(now), 'utf-8')
++        return float(_read(file))
++    return time.time()
++
++
+ def _next(root, say=print, more=(0., 0.)):
+     """The name of the whole job whose turn it is: the oldest that could have its memory, if `more` came free, as for `_short`. One
+     that asks for more than there is keeps back none of its kind. In a pause it is nobody's turn: else three of them would hand the
+@@ -676,6 +691,8 @@
+     near = lost = steady = 0
+ 
+     def leave(on=False, pause=0):
++        if on and time.time() - _since(root) > ROW_S:       # a row of them: the small jobs have a turn
++            on, pause = False, REST_S
+         """The ticket and the sign, in one stroke for all who look by `_gate`."""
+         with _gate(root):
+             _pause(root, pause)
+@@ -697,6 +714,9 @@
+                                                             'minutes': cost.minutes}) + '\n')
+                 sign, raised = _sign(ticket), None
+             stands, now, taken = _read(flag), time.time(), list(root.glob('gpu*.lock'))
++            if any('STARTED THIS ONE' in _own(lock) for lock in taken):
++                raise Inside(f'{what} wants the PC to itself, and the program that started this one holds a lock: it would wait for that for ever. '
++                             'Nothing was started. Take no lock round it')
+             back = _gives(root)
+             lacks = _short(cost.room, cost.free, back)
+             if stands and stands == sign:
+@@ -731,6 +751,7 @@
+                 near = near + 1 if stands is None and not lacks and not _pause(root) else 0
+                 if near >= 2 * NEAR or near >= NEAR and _next(root, say, back) == ticket.name:
+                     near = 0
++                    _since(root, time.time())
+                     _raise(flag, sign)
+                     continue
+             if not told and now - began >= SAY_S:
+diff -ru --strip-trailing-cr /c/strehl-scratch/impl/wt/tb-review-whole/scripts/bench/render.py mend/scripts/bench/render.py
+--- /c/strehl-scratch/impl/wt/tb-review-whole/scripts/bench/render.py
++++ mend/scripts/bench/render.py
+@@ -182,17 +182,20 @@
+ def _drop(pid, began):
+     """Give back what a process that has ended left: the lock and the tickets whose line of `born` names it. A number in a
+     name is not enough: a Git Bash script may call itself by the same one."""
+-    ours = lambda file: pace.written_by(file) == (pid, began)
++    def ours(file):                             # one read: a living job may stand there at the next one
++        text = pace._sure(file) or ''
++        line = re.search(r'^born (\d+) (\d+\.\d+)\n', text, re.M)
++        return text if line and (int(line[1]), float(line[2])) == (pid, began) else ''
+     if locks() is None:
+         return
+     for lock in locks().glob('gpu*.lock'):
+-        if ours(lock / 'owner.txt'):
+-            pace.give_back(lock, pace._sure(lock / 'owner.txt'))
++        if text := ours(lock / 'owner.txt'):
++            pace.give_back(lock, text)
+     for ticket in (*(locks() / 'queue').glob('*.txt'), *(locks() / 'whole').glob('*.txt')):
+         if ours(ticket):
+             pace.away(ticket)
+-    if ours(locks() / 'quiet.flag'):            # the sign of a whole job; the keeper's own has no line of `born`
+-        pace._take_away(locks() / 'quiet.flag', pace._sure(locks() / 'quiet.flag'))
++    if text := ours(locks() / 'quiet.flag'):            # the sign of a whole job; the keeper's own has no line of `born`
++        pace._take_away(locks() / 'quiet.flag', text)
+ 
+ 
+ def _guard():
+@@ -202,11 +205,10 @@
+ 
+ def _watch(pid, born):
+     children = {}
+-    with contextlib.suppress(psutil.Error):
+-        process = psutil.Process(pid)
+-        while abs(process.create_time() - born) < 1 and process.is_running():
+-            children.update({c.pid: c.create_time() for c in process.children(recursive=True)})
+-            time.sleep(1)
++    while not pace.ended(pid, born):            # a question that Windows refuses once is no end
++        with contextlib.suppress(psutil.Error):
++            children.update({c.pid: c.create_time() for c in psutil.Process(pid).children(recursive=True)})
++        time.sleep(1)
+     if not _holds(pid, born):                   # it ended in its own way: what it started may be meant to go on
+         return
+     for orphan in psutil.process_iter():        # one started within the last second; Windows keeps its parent's number
+@@ -302,6 +304,8 @@
+                     private = max(private, sum(m.peak_pagefile for m in memory))
+                 if lowest < STOP_GB:
+                     stopped = 'stopped: %.1f GB free, the line is %.0f' % (lowest, STOP_GB)
++                elif pace.room()[0] < pace.PROMISE_GB:
++                    stopped = 'stopped: the PC could promise less than %.0f GB more' % pace.PROMISE_GB
+                 elif time.time() - started > LIMIT_S:
+                     stopped = 'stopped after 15 minutes'
+                 if stopped:
