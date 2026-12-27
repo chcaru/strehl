@@ -49,10 +49,10 @@ WHAT = {'twin': 'one picture on both sides', 'blurred': 'one side blurred', 'pla
 
 class _Pair:
     """The two pictures as they are shown: `codes`, each 16 bits [y, x, 3], upright; `corner`, the address of their first pixel;
-    `size`, of the whole picture; `where`, what a place is drawn from, where that is not all of it; `light(n, rect)`, their light before the display, or None; `base`, the picture that the single
+    `size`, of the whole picture; `where`, what a place is drawn from, where that is not all of it; `knows`, whether the whole animal is known; `light(n, rect)`, their light before the display, or None; `base`, the picture that the single
     shots go through."""
     base = light = matrix = None
-    one_light = True
+    one_light = knows = True
     corner, where = (0, 0), ''
 
     def __init__(self, names):
@@ -596,9 +596,9 @@ class Counts:
     """What a reader found. `table`: {kind of place: {'nearer', 'alike', 'farther', 'by numbers'}}, how often the new picture was nearer to
     the single shots than the old one, or drawn better where the kind says "by form"; None where the reader failed the hidden checks.
     `checks`: {check: (right, of how many)}; `passed`; `late`, whether the key was open before the answers; `by`, who read; `rows`, every
-    place and check with what was said of it; `numbers`, the same question over every cell, by numbers, None where the reader failed;
+    place and check with what was said of it; `numbers`, the same question by numbers, over the cells of the windows that two shots show alike, None where the reader failed;
     `chance`, how often a coin does as well over the places by lot, None where they say nothing; `covered`, the share of the animal that
-    the places by lot were drawn from."""
+    the places by lot were drawn from, None where only a place of it was seen."""
 
     def __init__(self, key, answers, by):
         self.names, self.by, self.late, self.held = key['names'], by, bool(key.get('opened')), key.get('held', '')
@@ -622,6 +622,8 @@ class Counts:
 
     def _speaks(self):
         """What the places by lot stand for."""
+        if self.covered is None:
+            return 'this place; how much of the animal it holds is not known'
         return ('the whole animal' if not self.where or self.covered > .995 else f'the {self.covered:.0%} of the animal that {self.where} hold'
                 + 's' * (not self.where.endswith('windows')))
 
@@ -643,7 +645,7 @@ class Counts:
                        + f'Only the line by lot speaks for more than its own places: for {self._speaks()}.')
         out.append(f'Hidden checks passed: this reader looked at the cards. How fine an eye it has they do not say. {self._checked()}.')
         if self.numbers:
-            out += ['By numbers, over every cell:'] + ['  ' + line for line in told(self.numbers, self.names)]
+            out += ['By numbers, over all cells of the windows:'] + ['  ' + line for line in told(self.numbers, self.names)]
         out.append(self.held + '.')
         out += [f'  {q["n"]}: {q["x"]}, {q["y"]} {q["kind"]}: {"farther" if q["shot"] else "drawn worse"}' + (f'. {q["why"]}' if q['why'] else '')
                 for q in self.rows if q.get('new is') == 'farther']
@@ -661,7 +663,7 @@ def told(t, names):
            f'{t["farther without glints"]:,} farther.',
            f'The check: "{old}" blurred by 1.5 px more is farther at {t["blurred farther"]:.0%} of them.']
     if 'grain' not in t:
-        out.append(f'Grain is not told: only {t["flat cells"]} flat dark cells hold no drawing.')
+        out.append(f'Grain is not told: it needs 20 dark cells without any drawing, and there {"is" if t["flat cells"] == 1 else "are"} {t["flat cells"]}.')
     else:
         out.append(f'Grain in {t["flat cells"]:,} flat dark cells: "{new}" has {t["grain"]:.2f} times that of "{old}" at the middle, {t["worst grain"]:.2f} '
                    'times in the worst tenth. With more grain than before, some of what is nearer may be grain.')
@@ -701,7 +703,7 @@ class Deck:
                 'On each card: a single shot, then A, then B, and a second shot where the place is deep; above as it is, below 2 stops brighter.\n'
                 'Say which side is NEARER TO THE SHOT in form, light and colour: "A", "B" or "alike". Grain that the shot has and a merge averages '
                 'away counts for neither side; a thing that no shot has counts against its side. Without a shot, say which side is drawn '
-                'better.\nSome cards are checks: a reader who fails them gets no counts. Look at every card before you answer, then\n'
+                'better.\nA difference that you see, however slight, is a side; "alike" is where you see none, or cannot say which is nearer.\nSome cards are checks: a reader who fails them gets no counts. Look at every card before you answer, then\n'
                 f"  d = judge({self.folder.as_posix()!r}); d.read({{1: 'A', 2: 'alike', 3: 'B: the hair is whole', ...}}, by='who read it')\n"
                 'Once only: the key opens with it. Do not look for the key before: the deck would say so for good.')
 
@@ -753,6 +755,7 @@ class Deck:
         key, cuts = self._open()
         if key.get('filed', sha) != sha:                                        # it was read before, and its answers were taken away
             key['opened'] = 'before these answers'
+            (self.folder / 'record.json').unlink(missing_ok=True)               # it is of the first ones
         key['filed'] = sha
         _put_key(self._key, self._mark, key, cuts)
         self._record(key)
@@ -815,23 +818,26 @@ class Deck:
         kind = lambda k: [q for q in mine if q['kind'] == k]
         worse = [q for q in mine if q['new is'] == 'farther' and q['kind'] != 'picked']
         first = []                                                              # the ones that go on, the most needed first
-        for q in [*kind('picked')[:6], *kind('by lot')[:4], *worse[:3], *kind('largest')[:4], *kind('by lot')[4:], *kind('largest')[4:],
+        for q in [*worse[:1], *kind('picked')[:6], *kind('by lot')[:4], *worse[:3], *kind('largest')[:4], *kind('by lot')[4:], *kind('largest')[4:],
                   *kind('picked')[6:], *mine]:
             if q not in first:
                 first.append(q)
         if not first:
             raise ValueError('no place of this deck has a single shot, so there is nothing to lay beside the two')
-        came = {'nearer': 'the new one is nearer to the shot', 'alike': 'alike', 'farther': 'the new one is FARTHER from the shot'}
+        came = {'nearer': f'"{new}" is nearer to the shot', 'alike': 'alike', 'farther': f'"{new}" is FARTHER from the shot'}
+        stood = {q['n']: q['a'] for q in key['rows']}
         name = {'picked': 'PICKED', 'by lot': 'BY LOT', 'largest': 'AMONG THE LARGEST CHANGES'}
-        place = lambda q: (q in worse, ORDER.index(q['kind']) if q['kind'] != 'picked' else -1)
+        place = lambda q: (q in worse, ORDER.index(q['kind']) if q['kind'] != 'picked' else -1, q['new is'] == 'alike')
 
         def titled(q):
             why = q['why'] if len(q['why']) <= 90 else q['why'][:90].rsplit(' ', 1)[0] + ' ...'
+            why = why and f'. "{why}"' + (f' ({"; ".join(f"{side} was {c.names[(stood[q["n"]] + k) % 2]}" for k, side in enumerate("AB"))})' if re.search(r'\b[AB]\b', why) else '')
+            deep = '. A deep place: this shot is sharp in a part of it' if len(q.get('planes') or ()) > 1 else ''
             a, b = (_middle(cuts[f'{q["n"]}-{k}'], size) for k in (0, 1))
             far = [float(np.abs(_shown(a, _Codes, s, None, None).astype(np.float32) - _shown(b, _Codes, s, None, None)).mean()) for s in WAYS]
             return (('A PRICE. ' if q in worse else '') + f'{name.get(q["kind"], q["kind"].upper())}: ' + (f'{q["words"]}: ' if q.get('words') else '')
-                    + f'{came[q["new is"]]} (card {q["n"]}, at {q["x"]}, {q["y"]})' + (f'. "{why}"' if why else ''), (q['x'], q['y']),
-                    *([f'{WAYS[1]} stops brighter'] if far[1] > 2 * far[0] else []))      # what shows only in the dark is shown brighter
+                    + f'{came[q["new is"]]} (card {q["n"]}, at {q["x"]}, {q["y"]}){why}{deep}', (q['x'], q['y']),
+                    *([f'{WAYS[1]} stops brighter'] if far[1] > 1.5 * far[0] else []))    # what shows mainly in the dark is shown brighter
         lines = [title or f'{new} against {old}']
         if c.late:
             lines.append('LATE: the key was open before the answers. This was no blind read, and its counts are no evidence.')
@@ -839,8 +845,12 @@ class Deck:
             if t := c.table.get(k):
                 n = sum(t.values())
                 lines.append((words.format(n) if n > 1 else words.format(1).replace('places', 'place').replace('change', 'changes'))
-                             + f' the new one is nearer to the single shots at {t["nearer"] or "none"}, alike at '
+                             + f' "{new}" is nearer to the single shots at {t["nearer"] or "none"}, alike at '
                              f'{t["alike"] + t["by numbers"] or "none"}, farther at {t["farther"] or "none"}.')
+        rest = [f'{k}: {" and ".join(f"{t[w]} {to}" for w, to in (("nearer", "drawn better" if "by form" in k else "nearer"), ("alike", "alike"), ("farther", "WORSE"), ("by numbers", "alike by numbers")) if t[w])}'
+                for k, t in c.table.items() if k not in ('by lot', 'largest', 'picked')]
+        if rest:
+            lines.append(f'Elsewhere, {"; ".join(rest)}.')
         if 'by lot' in c.table:
             lines.append(f'Only the places by lot speak for more than themselves: for {c._speaks()}.')
         n = sum(n for _, n in c.checks.values())
@@ -852,15 +862,18 @@ class Deck:
         many = sum(q.get('new is') == 'farther' for q in c.rows)
         if many or not prices:
             lines.append(f'Worse than before at {many} of the places that were read.' if many else 'At no place that was read is it worse than before.')
-        said = [w or 'nothing is noted of its light' for w in key['said']] + ['one placed plane of the capture, in the same light']
+        said = [w if w and not w.startswith('nobody says') else 'no record of how it was made lies beside its file' for w in key['said']] + ['one placed plane of the capture, in the same light']
         note = None if key.get('one light', True) else ('All columns of a row show the same x, y. The two pictures were finished before they came here: '
                                                         'that their exposures are alike was not checked.')
         for n in range(min(rows, len(first)), 0, -1):                           # a picture over 8,000 px is made smaller on its way: fewer rows
             order = sorted(first[:n], key=place)
-            shown = [f'{sum(q["kind"] == k for q in order)} of the {len(kind(k))} {words}' for k, words in (
-                ('picked', 'PICKED ones, which were chosen by hand and are no average places'), ('by lot', 'BY LOT where the two differ, in the order in which they were drawn'),
-                ('largest', 'that change most')) if any(q['kind'] == k for q in order)]
-            head = [*lines, f'Shown here: {"; ".join(shown)}.' if shown else 'Shown here are other places than those.']
+            every = [q for q in c.rows if not q['check']]
+            groups = [(words, [q for q in every if q['kind'] == k]) for k, words in (
+                ('picked', 'PICKED ones, which were chosen by hand and are no average places'), ('by lot', 'BY LOT'), ('largest', 'that change most'),
+                ('flat dark', 'flat dark ones'), ('the ground', 'of the ground'), ('outside', 'outside the windows'))]
+            groups.append(('that became WORSE', [q for q in every if q['new is'] == 'farther']))
+            shown = [f'{sum(q in order for q in some)} of the {len(some)} {words}' for words, some in groups if some]
+            head = [*lines, f'Shown here: {"; ".join(shown)}.']
             cut = lambda which: Cuts({(q['x'], q['y']): cuts[f'{q["n"]}-{which}'] for q in order}, tuple(key['size']), said[which], 'as it is', note)
             columns = {old: cut(0), new: cut(1), 'one single shot': cut(2)}
             with tempfile.TemporaryDirectory(prefix='.part-', dir=pathlib.Path(out).resolve().parent) as room:
@@ -889,11 +902,13 @@ def _from_record(file):
 # ---- the cards ----
 
 def _card(n, tiles):
-    """One picture of a card: for each way a line of squares, 3 times as large, under their names."""
-    rows = []
+    """One picture of a card: for each way a line of squares, 3 times as large, under their names. They stand a multiple of 8 px apart: so
+    two equal squares are equal in the page's JPEG too."""
+    rows, side = [], 3 * len(tiles[0][1])
+    gap = -(side + 4) % 8 + 4
     for stops in WAYS:
         line = [_shown(c, _Codes, stops, None, None).repeat(3, 0).repeat(3, 1) for _, c in tiles]
-        rows.append(np.hstack([np.pad(t, ((0, 6), (0, 8), (0, 0)), constant_values=GREY) for t in line]))
+        rows.append(np.hstack([np.pad(t, ((0, 6), (0, gap), (0, 0)), constant_values=GREY) for t in line]))
     head = np.full((30, rows[0].shape[1], 3), GREY, np.uint8)
     wide = rows[0].shape[1] // len(tiles)
     for q, (name, _) in enumerate(tiles):
@@ -921,10 +936,10 @@ def _spoilt(codes, check, by=2):
 
 def _tested(spare, checks, size, r):
     """The hidden checks: of the places that were drawn for them the first ones whose spoilt side can be seen to differ, blurred by more where
-    2 px show nowhere. As many sides A as B are spoilt."""
-    out = []
-    for kind in ('twin', *FALSE):
-        got, turns = [], [int(v) for v in r.permutation(np.arange(checks) % 2)]
+    2 px show nowhere. As many sides A as B are spoilt, over both kinds."""
+    out, start = [], int(r.integers(2))
+    for k, kind in enumerate(('twin', *FALSE)):
+        got, turns = [], [int(v) for v in r.permutation((np.arange(checks) + start + k) % 2)]
         for by in BLURS if kind == 'blurred' else (0,):
             for q in [q for q in spare if q['kind'] == kind and 'sides' not in q]:
                 if len(got) == checks:
@@ -1008,15 +1023,17 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         r.passed
         judge(d.folder).counts                           # the same deck in a later script: judge(folder) opens it, .read and .sheet go on
     Gives: a deck: .files, a picture for each card; .page, one page for a telephone, whose text d.read takes; .cards, how many. A card shows
-        the shot that is sharpest there, A, B, and a second shot where the place is deep, as it is and 2 stops brighter. The page's
-        pictures are JPEG: two equal sides may part there by a code or two.
-        d.read(answers, by=...) takes {card: answer} for every card. An answer is 'A', 'B' or 'alike' alone, or with words: 'A: the hair is
+        the shot that is sharpest there, A, B, and a second shot where the place is deep, as it is and 2 stops brighter.
+        To read one: which side is nearer to the shot in form, light and colour? Grain that only the shot has counts for neither; a thing that
+        no shot has counts against its side; without a shot, which side is drawn better. A difference that you see, however slight, is a
+        side; 'alike' is where you see none, or cannot say.
+        r = d.read(answers, by=...) takes {card: answer} for every card. An answer is 'A', 'B' or 'alike' alone, or with words: 'A: the hair is
         whole', or ('A', 'the hair is whole'). It writes the hash of the answers, then the answers, then opens the key, once. It gives the
-        counts: .table, {kind: nearer, alike, farther, by numbers}, for the second picture; .checks; .passed; .rows, every place with the
-        reader's words; .numbers, the same over every cell; .chance, how often a coin does as well by lot; .covered, the share of the animal
-        that the places by lot were drawn from. After it, d.counts and d.key tell the same again, and record.json in the folder lets
+        counts, r, and d.counts gives them again: .table, {kind: nearer, alike, farther, by numbers}, for the second picture; .checks; .passed; .rows, every place with the
+        reader's words; .numbers, the same over all cells that two shots show alike; .chance, how often a coin does as well by lot; .covered, the share of the animal
+        that the places by lot were drawn from, None for merges without animal=. After it d.key tells what stood where, and record.json in the folder lets
         anybody count once more: judge('deck/record.json').
-        d.sheet('new.png', title='...', prices=['...']) writes the picture for your person, under 8,000 px high unless one place and your
+        d.sheet('new.png', title='...', prices=['...']), with what the cure costs, from whoever made it and not from the reader, writes the picture for your person, under 8,000 px high unless one place and your
         words fill more: a head with the counts, who read, and how many of each kind are shown; then the PICKED places, the first ones
         by lot, some of the largest, and last what became worse. A place that changed only in the dark is shown 2 stops brighter.
         How it draws: cells of 40 px. 'by lot' any cell of the animal inside the windows, each with the same chance but for those within 60 px of
@@ -1035,8 +1052,8 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         shots than a true one; and the measure is the mean of two shots, which is soft where the planes stand far apart: so only cells count whose two shots are
         alike to 0.9, which are nearly all in a stack of fine steps and few in one of coarse steps. Towards farther: grain of its own that no shot has. Both ways: a cell that is mostly a glint, which the finish lays
         anew; those are told apart. If the first picture blurred by 1.5 px is not farther at most cells, no figure is told.
-    Costs: masters of 60 million pixels: four whole develops or more, each with its turn on the card as `develop` takes it, and one pass over the
-        planes of each window. Not timed. Merges need no program. The deck takes some 30 MB, and with masters 2 GB in BENCH_STORE while it runs.
+    Costs: masters of 60 million pixels: four whole develops or more, two without shots, each with its turn on the card as `develop` takes it, and one pass over the
+        planes of each window. Merges need no program. The deck takes some 30 MB, and with masters 2 GB in BENCH_STORE while it runs.
     Cannot: make a reader blind who has seen the cure: name those places in seen=, or let somebody else read. Hide the key from whoever reads
         this program's text: it is sealed against chance and searching, not locked, and what looks into it by d.give_up() is marked LATE
         for good. Show shots of a stack of single shots, or of a picture that was cut or turned. Hold the light of two finished files alike:
@@ -1129,6 +1146,7 @@ def _deck(pair, windows, picked, seen, animal, many, checks, size, r, room, merg
         q['shot'] = q['window'] is not None
     if windows and not merges:
         pair.where = 'the windows'
+    pair.knows = not merges or animal is not None                               # else only what the place shows of it was seen
     figures, patches = [], []
     matrix = _matrix([w.wide for w in windows], pair) if windows else None
     for k, w in enumerate(windows):
@@ -1203,7 +1221,7 @@ def _summed(figures, pair):
     all_ = lambda n: np.concatenate([f[n][f['real']] for f in figures])
     d, worse, glints = all_('first'), all_('blurred'), all_('glints')
     if len(d) < 20:
-        return {'why': f'Only {len(d)} cells of the animal hold drawing in the windows: alike in two shots: too few for a figure.'}
+        return {'why': f'Only {len(d)} cells of the animal hold drawing that two shots show alike: too few for a figure.'}
     share = float((worse > LEAD).mean())
     if share < .5:
         return {'why': f'No figure is told: "{pair.names[0]}" blurred by 1.5 px more is farther at only {share:.0%} of the cells, so this measure is blind here.'}
@@ -1262,13 +1280,15 @@ def _write(file, parts, secret, mb):
             row = {k: q[k] for k in ('x', 'y', 'kind', 'check', 'a', 'words', 'false', 'by', 'planes', 'window', 'shot', 'shown') if k in q}
             rows.append({'n': q.get('n')} | row | ({'of': q['twice']['n']} if 'twice' in q else {}))
         key = {'names': pair.names, 'lot': str(secret), 'size': list(pair.size), 'rows': rows, 'numbers': figures, 'held': pair.held, 'where': pair.where, 'one light': pair.one_light, 'said': pair.said,
-               'of': pair.of, 'animal': how, 'covered': round(float((_on(mask, *good.shape) & good).sum() / max(_on(mask, *good.shape).sum(), 1)), 3)}
+               'of': pair.of, 'animal': how, 'covered': round(float((_on(mask, *good.shape) & good).sum() / max(_on(mask, *good.shape).sum(), 1)), 3) if pair.knows else None}
         _put_key(made / 'key.sealed', mark, key, cuts)
         (made / 'deck.json').write_text(json.dumps({'kind': 'deck', 'form': 1, 'cards': len(cards), 'mark': mark}), 'utf-8')
         os.rename(made, file)
     by = {k: sum(q['kind'] == k for q in places) for k in ORDER}
     print(f'{file}: {len(cards)} cards. {", ".join(f"{n} {k}" for k, n in by.items() if n)}; {len(places) - len(seen_ones)} of them alike by numbers and '
-          f'not shown; {len(tests) + len(again)} hidden checks. The animal: {how}.' + (f' The windows hold {key["covered"]:.0%} of it.' if windows else ' No single shots.'))
+          f'not shown; {len(tests) + len(again)} hidden checks. The animal: {how}.' + (
+              f' The places are drawn from {key["covered"]:.0%} of it.' if key['covered'] is not None else ' How much of the animal this place holds is not known.')
+          + ('' if windows else ' No single shots.'))
     print(pair.held + '.')
     return Deck(file)
 

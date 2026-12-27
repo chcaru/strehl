@@ -3,6 +3,7 @@
 No engine is needed. With BENCH_PROGRAM, a strehl built from this source, two masters of the made beetle are judged as well: that takes the
 graphics card, so follow the rules of your PC for sharing it.
 """
+import base64
 import contextlib
 import hashlib
 import io
@@ -106,7 +107,7 @@ def tearDownModule():
 def squares(file, size=90):
     """The upper squares of a card, by their place in the line, as somebody sees them."""
     a = cv2.imdecode(np.fromfile(file, np.uint8), cv2.IMREAD_COLOR)
-    step = 3 * size + 8
+    step = -(-(3 * size + 4) // 8) * 8
     return [a[30:30 + 3 * size:3, k * step:k * step + 3 * size:3].astype(np.float32) for k in range(a.shape[1] // step)]
 
 
@@ -234,9 +235,14 @@ class TheChecks(Decks):
         twins = {q['n'] for q in d._open()[0]['rows'] if q['check'] == 'twin'}
         self.assertEqual({n for n, f in enumerate(d.files, 1) if same(f)}, twins)
         self.assertEqual(len(twins), 4)
+        tags = re.findall('src="data:image/jpeg;base64,([^"]+)"', d.page.read_text('utf-8'))
+        self.assertEqual(len(tags), d.cards)
+        for n, tag in enumerate(tags, 1):                                       # and on the telephone
+            a = cv2.imdecode(np.frombuffer(base64.b64decode(tag), np.uint8), cv2.IMREAD_COLOR)[30:]
+            self.assertEqual(np.array_equal(a[:, 280:550], a[:, 560:830]), n in twins, n)
         file = d.files[min(twins) - 1]                                          # must fail: one code changed
         a = cv2.imdecode(np.fromfile(file, np.uint8), cv2.IMREAD_COLOR)
-        a[30 + 3 * 7, 278 + 3 * 5] ^= 1
+        a[30 + 3 * 7, 280 + 3 * 5] ^= 1
         cv2.imencode('.png', a)[1].tofile(file)
         self.assertFalse(same(file))
 
@@ -299,7 +305,11 @@ class TheChecks(Decks):
             for q in rows:
                 a = cv2.imdecode(np.fromfile(d.files[q['n'] - 1], np.uint8), cv2.IMREAD_COLOR).astype(np.float32)[30:]
                 a = a.reshape(2, a.shape[0] // 2, *a.shape[1:])[:, :270, :]
-                self.assertGreaterEqual(max(np.sqrt(((r[:, 278:548] - r[:, 556:826]) ** 2).mean()) for r in a), 1.9, q)
+                self.assertGreaterEqual(max(np.sqrt(((r[:, 280:550] - r[:, 560:830]) ** 2).mean()) for r in a), 1.9, q)
+
+    def test_sides_are_spoilt_equally_often_with_odd_numbers_too(self):
+        rows = self.deck(checks=3)._open()[0]['rows']
+        self.assertEqual(sorted(q['false'] for q in rows if q['check'] in J.FALSE), ['A'] * 3 + ['B'] * 3)
 
     def test_who_always_says_one_side_does_no_better_than_chance(self):
         wins = 0
@@ -373,6 +383,10 @@ class TheKey(Decks):
         for n in ('answers.json', 'answers-hash.txt', 'record.json'):
             (d.folder / n).unlink()
         r = judge(d.folder).read(said, by='somebody else')
+        for n in ('answers.json', 'answers-hash.txt'):                          # and with the record of the first ones left there
+            (d.folder / n).unlink()
+        judge(d.folder).read(said, by='a third')
+        self.assertEqual(judge(d.folder / 'record.json').by, 'a third')
         self.assertTrue(r.late and judge(d.folder).counts.late and judge(d.folder / 'record.json').late)
 
     def test_a_program_that_was_ended_while_it_filed(self):
@@ -565,6 +579,22 @@ class WhatItTakes(Decks):
         (self.root / 'all.json').write_text(json.dumps(note), 'utf-8')
         self.assertIn('for the whole animal.', repr(judge(self.root / 'all.json')))
 
+    def test_a_place_of_a_merge_speaks_for_no_more_than_is_known(self):
+        w = quiet(bench.window, self.w.folder, at=(550, 550), size=500, turn=0)
+        x, y = w.where(0, 0)
+        h, wide = w.shape
+        cut = lambda a: a[y:y + h, x:x + wide]
+        for animal_, share in ((None, None), (self.on, h * wide / self.on.sum())):
+            d = self.deck(cut(self.old), cut(self.new), shots=w, animal=animal_, many={'by lot': 3, 'largest': 2}, checks=2)
+            r = d.read(self.right(d), by='x')
+            head, _ = self.heads(d, rows=2)
+            if share is None:
+                self.assertIsNone(r.covered)
+                self.assertTrue('is not known' in repr(r) and 'is not known' in head and 'whole animal' not in repr(r) + head)
+            else:
+                self.assertTrue(.3 * share < r.covered < share, (r.covered, share))
+                self.assertTrue('of the animal that this place holds.' in repr(r) and '%' in head)
+
     def heads(self, d, **more):
         """The words above a sheet, and the sheet."""
         module, said = sys.modules['bench.sheet'], []
@@ -585,12 +615,18 @@ class WhatItTakes(Decks):
         self.assertTrue(all('FARTHER' in t for t in titles if t.startswith('A PRICE')))
         self.assertTrue('Worse than before at' in head and 'What it costs: two faint patches.' in head and '2 of the 2 PICKED' in head, head)
         self.assertNotIn('LATE', head)
+        self.assertIn('Elsewhere, ', head)
 
     def test_a_single_place_that_became_worse_is_never_left_out(self):
         d = self.deck()
         last = [q for q in d._open()[0]['rows'] if q['kind'] == 'largest' and not q['check'] and q['n']][-1]
-        d.read(self.right(d) | {last['n']: 'AB'[last['a'] == 1]} | {q['n']: 'AB'[q['a'] == 1] for q in d._open()[0]['rows'] if q.get('of') == last['n']}, by='x')
-        _, s = self.heads(d, rows=6)
+        first = next(q for q in d._open()[0]['rows'] if q['kind'] == 'by lot' and not q['check'] and q['n'])
+        said = self.right(d)
+        d.read(said | {first['n']: said[first['n']] + ': the hair in B is broken'} | {last['n']: 'AB'[last['a'] == 1]} | {q['n']: 'AB'[q['a'] == 1] for q in d._open()[0]['rows'] if q.get('of') == last['n']}, by='x')
+        head, s = self.heads(d, rows=6)
+        why = next(t for t, _ in s.cuts if 'the hair in B' in t)                 # nobody who sees the sheet knows who A and B were
+        self.assertIn(f'(A was the {("old", "new")[first["a"]]} one; B was the {("new", "old")[first["a"]]} one)', why)
+        self.assertIn('1 of the 1 that became WORSE', head)
         self.assertIn(f'at {last["x"]}, {last["y"]})', next(t for t, _ in s.cuts if t.startswith('A PRICE')))
 
     def test_a_late_sheet_claims_no_blind_read(self):
@@ -624,6 +660,19 @@ class WhatItTakes(Decks):
         with mock.patch.object(J.ph, 'opened', lambda p: (self.old / 9000).astype(np.float32)):
             m = J._matrix([self.w], pair)
         self.assertLess(np.abs(m * 9000 - np.eye(3)).max(), .2)
+        colours = np.float32([[2.7, -.3, 0], [-.3, 1.6, -.4], [-.5, -1.2, 3.7]])     # and a softer master has the same colours
+        with mock.patch.object(J.ph, 'opened', lambda p: soft(self.T, 3) @ colours):
+            m = J._matrix([self.w], pair)
+        self.assertLess(np.abs(m - colours).max(), .12, m)
+
+    def test_a_cell_in_two_windows_counts_once(self):
+        at = np.arange(30) * J.CELL + J.CELL // 2
+        inside = J._others([(0, 0, 400, 800)], at, at)                          # windows that end where cells do
+        self.assertEqual((int(inside.any(0).sum()), int(inside.any(1).sum())), (10, 20))
+
+    def test_a_window_turned_is_refused(self):
+        pair = mock.Mock()
+        pair.base.S.turn, pair.base.S.master = 0, 'x'
         with mock.patch.object(J.ph, 'opened', lambda p: np.rot90(self.old).copy() / 9000), self.assertRaisesRegex(ValueError, 'not of this photograph'):
             J._matrix([self.w], pair)
 
