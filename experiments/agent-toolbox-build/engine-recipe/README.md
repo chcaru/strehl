@@ -166,6 +166,10 @@ then asks that lane's first gate. `--ask MASTER` asks alone. Of the master that 
 0.000629, 0.000948 and 0.000663, the three figures of that record (MEASURED), and refuses it.
 `--dry` exits 0. Whether the new master passes is UNVERIFIED: nobody has rendered it.
 
+The program is `strehl-engine-recipe-0c56dfb35e9d.exe`, built from 650c5abac, in the lane's scratch
+folder on G: under `bin`. Parts 1, 4 and 5 ran on a build before the commit; it differs in the register's
+text alone. Part 3 was run again on this one, with the same answers.
+
 ## 7. The checks
 
 - `cargo test --locked -p strehl-cli`: 902 pass, 45 are not asked, one fails. The one is the old doc test
