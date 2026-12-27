@@ -16,7 +16,11 @@ the whole picture. This page is mended after it; parts 5 and 6 are new and autho
 - By the bench's `price` the mix brings nothing new that is bad: figures below. MEASURED.
 - The whole picture is rendered, and `mix-whole.py` refuses it on its line of 0.0005 (part 8). A test
   with one small kernel failed and settles nothing (part 9). The four checks that the root then set
-  in its place do not all hold either (part 10). Nothing is mixed.
+  in its place do not all hold either (part 10).
+- By the independent reader's ruling the mix was then written as a TRIAL, judged piece by piece and
+  finished (parts 11 and 12). A blind reader found the new picture drawn better at 18 of 18 places
+  where the two differ, and alike at all 12 by lot. It adds a few violet px. Not cleared: the
+  independent reader and the owner have not seen it.
 
 ## 1. How the newest whole master was made
 
@@ -503,12 +507,111 @@ its middle does. It passes or goes back to the cure:
 5. Of those that hold one, 40 by lot (seed 20261228) are looked at by the same rule. If more than 4 of
    the 40 fail, the mask is at fault and nothing goes on.
 
+## 12. The trial: what the pieces showed, and the finished picture
+
+All author-run, but for the blind read. Files, all on G: under `qf-scarabglints`:
+`mixed-TRIAL-3\master.tiff` (sha256 `39bf44c7…2a39`) and `finished-TRIAL-3\scarab-glints-TRIAL.tif`,
+`.jpg` and `-2400.jpg`. Two earlier trials were mixed on the way and are deleted.
+
+**Why the two piece counts differed.** MEASURED, `counts.py`. The stand-in was the cure's master
+with the windows' folds laid in. Outside the windows both masters were the same file, so the mask
+was empty there by construction. Inside the windows the counts agree: 165 pieces now, 156 then, 0.53
+% of the animal both times. The windows are 39.8 % of the animal. On the whole picture there are 689
+pieces. 689 is right for the picture. To call 0.53 % the animal's share was wrong.
+
+| | before | after |
+| --- | --- | --- |
+| Mask over a half, share of the animal | 2.52 % | 2.49 % |
+| Touched at all, share of the animal | 5.15 % | 5.13 % |
+| Pieces (discs cut some in two) | 689 | 692 |
+
+**The pieces.** 534 lie outside the windows. The 386 over 300 px were all looked at
+(`judge-sheets.py`), the doubtful ones again at 3 times with 2.5 stops more light (`doubts.py`). Of
+the 148 small ones one holds no core and went back unseen. 40 of the rest were looked at by lot;
+none failed. No step and no half ring was found at an edge, and no piece lights the ground.
+
+**What went back:** 1 whole piece (3234,3846) and 39 parts of pieces, as discs by hand (`hand.py`,
+each with its reason; `crops/held-TRIAL.jpg`: cure, mix before, mix after). The pink spot of part 5
+is a 40th, from before.
+
+| Reason | Places |
+| --- | --- |
+| Red px in the blue band, which the reader had named | 1: 1932,7999 |
+| The one-exposure merge is flat where the cure has drawing | 5: 3508,3706 3315,4447 3285,3884 3325,4985 5065,5845 |
+| A pale scale made darker, bluer and smoother | 5: 3145,3481 3010,3195 3515,4604 2993,4754 3480,4797 |
+| Violet or dark px beside a glint | 28, listed in `hand.py`; 9 of them found only in the finished light |
+
+After the eye, `spots.py` searched the mask outside the windows for the same three faults. It found
+11 of the 39 that were not on the eye's list. So the eye alone was not enough. Of its 379 places of
+false colour the 82 strongest were looked at, not all.
+
+**The largest three pieces** (`edge-step.py`, MEASURED). Rings of 3 px from 10 px inside the edge to
+10 px outside show no step in colour. The drawing over the light goes 0.078 to 0.083, 0.112 to 0.165
+and 0.083 to 0.102 across the edge. The new master alone does the same there (0.085, 0.170, 0.104),
+so the step is the animal's and not the other restoration's.
+
+**What the reader asked to look for.** The side bands gain texture. The outline pieces are clean.
+The red px are gone. Legs, head's rim and hair tips: no fault seen. The eyes: 397 px of the mask
+near the left one, none near the right; no fault seen. The pink spot at 3240,2706 is weaker but not
+gone: its reddest px stands 30 of 255 over green, and in the newest finished picture none does.
+
+**What `remake` asked:** 30 places, the same 30 with the same words on both merges that it was asked
+on. None lies in a glint. Each was looked at on its sheets; the reasons are in `answers.py` and in
+the record beside the picture.
+
+- Let: the pale group 1666,4567, the crook 4472,6888, the specks 1886,2447. The last finish let the
+  same three.
+- Taken, 27: haze round fine hairs (10), haze round specks on the rim (7), haze in gaps over the
+  ground (8), a soft spur 4681,5091 and a brown smear 2859,8840.
+
+**The ground.** `finished.py`, MEASURED. Of the px that are pure black in the newest finished
+picture none is lit more than 2 px from the animal. 10 px are lit that touch its edge, by 0.2 of 255
+at most. One planted px is counted.
+
+**The blind deck.** 36 cards, one fresh reader, first deck. The files are cut, so no single shot
+could be shown: each card asks which side is drawn better.
+
+| Places | new better | alike | new worse |
+| --- | --- | --- | --- |
+| by lot | 0 | 12, 10 of them by numbers and not shown | 0 |
+| largest change | 8 | 0 | 0 |
+| dense glints, by lot among the large pieces | 10 | 0 | 0 |
+| flat dark, the ground | 0 | 7, all by numbers | 0 |
+
+Hidden checks: 15 of 16. The reader missed one planted light. Without a shot a crisper picture can
+win for being crisp, so this deck does not show that the new one is truer. The review's 20 places
+and part 4 speak for that, on windows only.
+
+**Better.** The swollen, ringed yellow and green discs become separate glints with a form. The dark
+dashes at their edges go. The side bands and the green flanks get their grain back.
+
+**Worse.**
+
+- Violet px beside glints (`finished-faults.py`, by one measure in both): 26 px in the old picture,
+  93 in the new, 13 groups of 2 px or more. The largest are 7 px, at 3450,3432 and 3011,3281. The
+  blind reader saw such px too and still chose the new side.
+- 1885,7867, in the blue band: a smooth, darker patch where the old picture has a paler smear. It is
+  the author's worst place and is on the third sheet. The blind reader chose the new side at
+  1896,7841, 28 px away, for more depth and speckle.
+- Under the mask the light is lower on the whole, by 7, 11 and 2 of 255 in red, green and blue. That
+  is the smear gone, not a tone.
+
+**Not from the mix.** Three places differ from the newest finished picture outside the mask. At
+4600,972 `remake` fills the crumb from the source of the chosen picture, so a faint red spot stands
+there twice, as in the chosen picture. At 2785,8843 a smear is cut. Along the rim near 4966,6127 the
+edge is darker by up to 20 of 255; why is not known.
+
+**At what size it shows.** The change is over 8 of 255 on 1.9 % of the animal at full size and on
+1.6 % at a sixth of the size (`shows.py`, MEASURED). By eye the wing cases at a quarter of the size
+look the same in both. The gain is for zooming in and for large prints. ARGUED.
+
 ## Not shown
 
-- The whole picture. The windows hold 3 places; the legs, the head's rim and the outline were not all
-  seen.
+- Whether the new picture is truer outside the windows. No single shot was laid beside it there.
+- 107 of the small pieces were not looked at.
 - Three windows chose the numbers and were then used to judge them.
-- One blind reader so far, in the review, on a stand-in master and chosen places. No timing.
+- Two blind readers so far: the review's, on a stand-in and chosen places, and that of part 12. No
+  timing.
 - The owner's look.
 
 ## Written by hand that a call should have done
@@ -536,3 +639,14 @@ its middle does. It passes or goes back to the cure:
 18. Two whole masters held against each other for a shift, at places by lot with a control at each
     (`gate.py`).
 19. Which of two folds a master holds, from their difference alone (`nearer.py`).
+20. The pieces of a mask judged one by one: sheets, doubts at 3 times, a list of what goes back
+    (`judge-sheets.py`, `doubts.py`, `judged.py`, `held-sheet.py`).
+21. A search for what one picture has and the other has not: violet px, flat patches, dulled pale scales
+    (`spots.py`, `finished-faults.py`).
+22. A step at a mask's edge, ring by ring (`edge-step.py`).
+23. Two finished files of one frame held against each other: ground, places off the mask, size at
+    which it
+    shows (`finished.py`, `shows.py`), and crops of both by the merge's address (`finished-view.py`).
+24. `judge` with single shots beside finished files that were cut or moved. It refuses a cut file.
+25. `remake` asked again on a merge that differs in 9 small discs: the same 30 questions, to be answered
+    again. A call could say "the same as on that merge".
