@@ -4059,6 +4059,24 @@ REGISTRY: dict[str, Declared] = {
             "`off` is the controlled-comparison arm."
         ),
     ),
+    "STREHL_SITE_LIFT_DETAIL": Declared(
+        kind="control",
+        default="sizes",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs site_detail_from() (SITE_DETAIL_ENV): unset or `sizes` is false, `whole` is true, "
+            "anything else is an error exit via pyramid::check_environment(), and so is `whole` beside "
+            "STREHL_SITE_LIFT=off. Read by BandMerge::site_lift_decision() at construction, for twelve planes only. Both "
+            "folds: PlaneCache::ensure on the CPU (Pyramid::keep_whole), GpuFold::record_fold on the device. A stack with "
+            "STREHL_PYRAMID_PITS refuses it (PitRead::refusal)."
+        ),
+        note=(
+            "An experiment (experiments/quality-fixes-2026-12-18/qf-glintnet.md), not timed: the three differences "
+            "between a colour's four sites are folded whole with the finest size's weights, not size by size. It takes "
+            "away the net of 2 px beside glints."
+        ),
+    ),
     "STREHL_GREEN_PAIR_LIFT": Declared(
         kind="quality",
         default="on (four-plane merges on the default route fold their green pair lifted)",

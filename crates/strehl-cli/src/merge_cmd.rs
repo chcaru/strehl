@@ -11570,6 +11570,9 @@ fn run_pyramid_prepared_with_sensor(
         if let Some((what, env)) = lift {
             let on = worker.merge.site_lift();
             eprintln!("{what} : {} ({env})", ["off", "on"][usize::from(on)]);
+            if worker.merge.site_detail_whole() {
+                eprintln!("site differences: whole ({})", p::SITE_DETAIL_ENV);
+            }
         }
     }
     // The desktop's per-plane maps (implementation plan 6.8): the evidence

@@ -1,0 +1,69 @@
+"whole differences" against "today", read by the reviewer. Nearer to the single shots, alike, farther:
+  by lot               2 nearer, 7 alike, 0 farther, and 1 not shown: alike by numbers
+  largest              5 nearer, 5 alike, 0 farther
+  flat dark            0 nearer, 3 alike, 0 farther, and 1 not shown: alike by numbers
+  the ground           0 nearer, 2 alike, 0 farther, and 1 not shown: alike by numbers
+  PICKED               3 nearer, 1 alike, 0 farther
+  By lot, a coin does as well or as badly in 50% of cases. Only the line by lot speaks for more than its own places: for this place; how much of the animal it holds is not known.
+Hidden checks passed: whoever answered compared the sides with the shot. That it was an eye, or a fine one, they do not say. one picture on both sides: 4 of 4 right; one side blurred: 4 of 4 right; a false light on one side: 4 of 4 right; a place shown a second time: 4 of 4 right.
+Drawn against the single shots: "today" 0.89 times as strongly, "whole differences" 0.89 times.
+It was the first deck of these two that the reader read, by the reader's own word.
+This reader took added grain for drawing at 1 of 4: read "nearer" with that.
+Grain: not told: too few flat cells, 15 of the 20 that it needs. If "whole differences" has more grain than "today", it can read as nearer, by eye and by numbers, and nothing here would show it.
+By numbers, over all cells of the windows:
+  No figure by numbers on this deck: "today" blurred by 0.7 px more, which is a harm, would read as nearer at 349 cells and farther at 318, of 1,587. What such a figure calls a gain may be a loss.
+Both are merges before the tone, under the white of "today".
+TABLE {'by lot': {'nearer': 2, 'alike': 7, 'farther': 0, 'by numbers': 1}, 'largest': {'nearer': 5, 'alike': 5, 'farther': 0, 'by numbers': 0}, 'flat dark': {'nearer': 0, 'alike': 3, 'farther': 0, 'by numbers': 1}, 'the ground': {'nearer': 0, 'alike': 2, 'farther': 0, 'by numbers': 1}, 'picked': {'nearer': 3, 'alike': 1, 'farther': 0, 'by numbers': 0}}
+CHECKS {'twin': (4, 4), 'blurred': (4, 4), 'planted': (4, 4), 'grain': (3, 4), 'again': (4, 4)} PASSED True CHANCE 0.5 COVERED None
+NUMBERS {'cells': 1587, 'flat cells': 15, 'drawn': [0.8936420185747354, 0.8930424055544481], 'blurred farther': 0.8216761184625079, 'slight blur': [[349, 318], [345, 316]], 'why': 'No figure by numbers on this deck: "today" blurred by 0.7 px more, which is a harm, would read as nearer at 349 cells and farther at 318, of 1,587. What such a figure calls a gain may be a loss.'}
+{'n': 26, 'x': 4290, 'y': 5313, 'kind': 'picked', 'check': '', 'words': 'beside a glint', 'planes': [134, 113], 'shot': True, 'said': 'B', 'why': 'A has a clear net of dots right of and below the glint', 'new is': 'nearer'}
+{'n': 12, 'x': 4544, 'y': 4906, 'kind': 'picked', 'check': '', 'words': 'beside a glint', 'planes': [124], 'shot': True, 'said': 'A', 'why': 'B has lines one px on, one px off round the glint', 'new is': 'nearer'}
+{'n': 43, 'x': 4086, 'y': 4600, 'kind': 'picked', 'check': '', 'words': 'beside a glint', 'planes': [140], 'shot': True, 'said': 'A', 'why': 'B has lines at the rim of the glow and below it', 'new is': 'nearer'}
+{'n': 25, 'x': 4434, 'y': 4028, 'kind': 'picked', 'check': '', 'words': 'beside a glint', 'planes': [126], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 19, 'x': 5060, 'y': 4500, 'kind': 'by lot', 'check': '', 'planes': [113], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 27, 'x': 3900, 'y': 4380, 'kind': 'by lot', 'check': '', 'planes': [143], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 31, 'x': 3940, 'y': 5500, 'kind': 'by lot', 'check': '', 'planes': [143], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 24, 'x': 3780, 'y': 4940, 'kind': 'by lot', 'check': '', 'planes': [148], 'shot': True, 'said': 'A', 'why': 'B has a faint net in the brown at the left', 'new is': 'nearer'}
+{'n': 40, 'x': 4500, 'y': 4300, 'kind': 'by lot', 'check': '', 'planes': [124], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 38, 'x': 3700, 'y': 4660, 'kind': 'by lot', 'check': '', 'planes': [147], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 28, 'x': 4300, 'y': 4580, 'kind': 'by lot', 'check': '', 'planes': [134], 'shot': True, 'said': 'B', 'why': 'A has a small patch of net at the right', 'new is': 'nearer'}
+{'n': 46, 'x': 4260, 'y': 5580, 'kind': 'by lot', 'check': '', 'planes': [132], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 5, 'x': 5060, 'y': 5660, 'kind': 'by lot', 'check': '', 'planes': [135], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': None, 'x': 4940, 'y': 4980, 'kind': 'by lot', 'check': '', 'planes': [114], 'shot': True, 'said': 'alike', 'why': 'by numbers', 'new is': 'alike'}
+{'n': 42, 'x': 4060, 'y': 5140, 'kind': 'largest', 'check': '', 'planes': [142], 'shot': True, 'said': 'A', 'why': 'B has lines in the glow at the right edge', 'new is': 'nearer'}
+{'n': 18, 'x': 4380, 'y': 4900, 'kind': 'largest', 'check': '', 'planes': [132], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 39, 'x': 4380, 'y': 4700, 'kind': 'largest', 'check': '', 'planes': [131], 'shot': True, 'said': 'B', 'why': 'A has upright lines right of the glint', 'new is': 'nearer'}
+{'n': 34, 'x': 4300, 'y': 4380, 'kind': 'largest', 'check': '', 'planes': [134, 129], 'shot': True, 'said': 'B', 'why': 'A has lines at the rim of the yellow glow', 'new is': 'nearer'}
+{'n': 20, 'x': 3860, 'y': 4220, 'kind': 'largest', 'check': '', 'planes': [144], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 16, 'x': 3740, 'y': 4780, 'kind': 'largest', 'check': '', 'planes': [148], 'shot': True, 'said': 'B', 'why': 'A has upright lines beside the glints', 'new is': 'nearer'}
+{'n': 32, 'x': 4180, 'y': 5380, 'kind': 'largest', 'check': '', 'planes': [138], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 10, 'x': 4420, 'y': 4460, 'kind': 'largest', 'check': '', 'planes': [130], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 3, 'x': 4140, 'y': 4500, 'kind': 'largest', 'check': '', 'planes': [140], 'shot': True, 'said': 'B', 'why': 'A has faint upright lines in the brown above the glint', 'new is': 'nearer'}
+{'n': 48, 'x': 4580, 'y': 4220, 'kind': 'largest', 'check': '', 'planes': [119], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 1, 'x': 4780, 'y': 4860, 'kind': 'flat dark', 'check': '', 'planes': [110, 102], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': None, 'x': 5220, 'y': 5380, 'kind': 'flat dark', 'check': '', 'planes': [131], 'shot': True, 'said': 'alike', 'why': 'by numbers', 'new is': 'alike'}
+{'n': 2, 'x': 5300, 'y': 5780, 'kind': 'flat dark', 'check': '', 'planes': [133], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 30, 'x': 5180, 'y': 5180, 'kind': 'flat dark', 'check': '', 'planes': [129], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': None, 'x': 4860, 'y': 5380, 'kind': 'the ground', 'check': '', 'planes': [147], 'shot': True, 'said': 'alike', 'why': 'by numbers', 'new is': 'alike'}
+{'n': 4, 'x': 4820, 'y': 5740, 'kind': 'the ground', 'check': '', 'planes': [144], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 29, 'x': 4740, 'y': 5860, 'kind': 'the ground', 'check': '', 'planes': [49], 'shot': True, 'said': 'alike', 'why': '', 'new is': 'alike'}
+{'n': 44, 'x': 4020, 'y': 4020, 'kind': 'twin', 'check': 'twin', 'planes': [139], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 8, 'x': 4060, 'y': 5380, 'kind': 'twin', 'check': 'twin', 'planes': [142], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 45, 'x': 3740, 'y': 5340, 'kind': 'twin', 'check': 'twin', 'planes': [146], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 33, 'x': 3980, 'y': 5740, 'kind': 'twin', 'check': 'twin', 'planes': [140], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 17, 'x': 4020, 'y': 4180, 'kind': 'blurred', 'check': 'blurred', 'planes': [140], 'shot': True, 'said': 'A', 'why': 'B is blurred'}
+{'n': 35, 'x': 4860, 'y': 4340, 'kind': 'blurred', 'check': 'blurred', 'planes': [103], 'shot': True, 'said': 'B', 'why': 'A is blurred'}
+{'n': 7, 'x': 3940, 'y': 4700, 'kind': 'blurred', 'check': 'blurred', 'planes': [144], 'shot': True, 'said': 'A', 'why': 'B is blurred'}
+{'n': 41, 'x': 3940, 'y': 5340, 'kind': 'blurred', 'check': 'blurred', 'planes': [144], 'shot': True, 'said': 'B', 'why': 'A is blurred'}
+{'n': 6, 'x': 5020, 'y': 5860, 'kind': 'planted', 'check': 'planted', 'planes': [134], 'shot': True, 'said': 'A', 'why': 'B has a false grey light'}
+{'n': 36, 'x': 4620, 'y': 5060, 'kind': 'planted', 'check': 'planted', 'planes': [119], 'shot': True, 'said': 'B', 'why': 'A has a false light'}
+{'n': 23, 'x': 4260, 'y': 4180, 'kind': 'planted', 'check': 'planted', 'planes': [136, 132], 'shot': True, 'said': 'A', 'why': 'B has a false light'}
+{'n': 13, 'x': 5140, 'y': 4900, 'kind': 'planted', 'check': 'planted', 'planes': [124], 'shot': True, 'said': 'B', 'why': 'A has a false light'}
+{'n': 37, 'x': 4740, 'y': 4460, 'kind': 'grain', 'check': 'grain', 'planes': [110], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 15, 'x': 4700, 'y': 4100, 'kind': 'grain', 'check': 'grain', 'planes': [111], 'shot': True, 'said': 'A', 'why': 'B has grain in the dark that A has not; form alike'}
+{'n': 14, 'x': 3780, 'y': 5500, 'kind': 'grain', 'check': 'grain', 'planes': [146], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 9, 'x': 3820, 'y': 4540, 'kind': 'grain', 'check': 'grain', 'planes': [146], 'shot': True, 'said': 'A', 'why': 'B has faint upright lines beside the lower glint'}
+{'n': 47, 'x': 4420, 'y': 4460, 'kind': 'largest', 'check': 'again', 'planes': [130], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 21, 'x': 4434, 'y': 4028, 'kind': 'picked', 'check': 'again', 'words': 'beside a glint', 'planes': [126], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 11, 'x': 3780, 'y': 4940, 'kind': 'by lot', 'check': 'again', 'planes': [148], 'shot': True, 'said': 'alike', 'why': ''}
+{'n': 22, 'x': 3900, 'y': 4380, 'kind': 'by lot', 'check': 'again', 'planes': [143], 'shot': True, 'said': 'alike', 'why': ''}

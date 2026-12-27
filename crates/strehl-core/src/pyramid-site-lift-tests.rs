@@ -875,3 +875,160 @@ fn green_view_of_a_lifted_pair_is_its_mean() {
         assert!(checked > 100);
     }
 }
+
+/// What a difference holds beside its own mean's slope: `LH`, `HL`, `HH` of
+/// green, the prediction taken out, as the fold takes it in.
+fn green_differences(planes: &[Vec<f32>], w: usize, h: usize) -> [Vec<f32>; 3] {
+    let n = w * h;
+    let [mut ll, mut lh, mut hl, mut hh] = [0; 4].map(|_| vec![0f32; n]);
+    site_lift_forward(
+        SITE_LIFT_SLOTS[1].map(|s| planes[s].as_slice()),
+        [&mut ll, &mut lh, &mut hl, &mut hh],
+        w,
+        h,
+    );
+    [lh, hl, hh]
+}
+
+/// Known truth for the net beside a glint. One frame holds a glint many times
+/// brighter than its skin, on plain skin; the other holds the same skin with
+/// texture and the glint further out of focus. The glint's light is noisy, as
+/// a shorter exposure's is, so the frame that has it loses the finest size's
+/// vote round it and wins coarser ones.
+///
+/// A merged difference that is a weighted mean of the frames' lies between
+/// them. Split into sizes (today) it does not: beside the glint it leaves
+/// their range over many quads together, which is the net (the control: the
+/// defect is there to be found). Kept whole it never does.
+#[test]
+fn a_difference_kept_whole_stays_between_the_frames() {
+    let (w, h) = (128usize, 128usize);
+    let (cx, cy) = (127.3f32, 126.8f32);
+    let glint = move |px: f32, py: f32, soft: f32, top: f32| {
+        let r = ((px - cx).powi(2) + (py - cy).powi(2)).sqrt();
+        top / (1.0 + ((r - 9.0) / soft).exp())
+    };
+    let skin = |px: f32, py: f32| 60.0 + 30.0 * (px * 0.9).sin() * (py * 0.7).cos();
+    let frames = [
+        sample(&|x, y| 60.0 + glint(x, y, 3.0, 200_000.0), w, h),
+        sample(&|x, y| skin(x, y) + glint(x, y, 12.0, 20_000.0), w, h),
+    ];
+    let held = frames.each_ref().map(|f| green_differences(f, w, h));
+    let run = |whole: bool| {
+        let cfg = MergeConfig {
+            hull: Hull::Unclamped,
+            ..Default::default()
+        };
+        let mut merge = BandMerge::new(w, h, 12, cfg)
+            .with_site_lift(true)
+            .with_site_detail_whole(whole);
+        let sizes = merge.sizes().to_vec();
+        let mut fws = FrameWorkspace::new(&sizes, 12);
+        for f in &frames {
+            let refs: Vec<&[f32]> = f.iter().map(Vec::as_slice).collect();
+            let luma: Vec<f32> = f[1].iter().zip(&f[2]).map(|(a, b)| 0.5 * (a + b)).collect();
+            // Over the long exposure's white, the shorter one's noise.
+            let var: Vec<f32> = luma
+                .iter()
+                .map(|l| 2.0 + 0.2 * l * if *l > 15_000.0 { 64.0 } else { 1.0 })
+                .collect();
+            fws.next_frame();
+            merge.add_frame_with_gain(&refs, &luma, &var, None, &mut fws);
+        }
+        merge.finish(&mut Workspace::new(&sizes))
+    };
+    let [sizes, whole] = [run(false), run(true)];
+    // Quads out of the frames' range by over 1 DN, 10 to 60 px from the glint's middle.
+    let out_of_range = |planes: &[Vec<f32>]| {
+        let merged = green_differences(planes, w, h);
+        let mut n = 0;
+        for (d, m) in merged.iter().enumerate() {
+            for (i, v) in m.iter().enumerate() {
+                let (x, y) = ((2 * (i % w)) as f32 - cx, (2 * (i / w)) as f32 - cy);
+                let r = (x * x + y * y).sqrt();
+                let [a, b] = [held[0][d][i], held[1][d][i]];
+                n += usize::from(
+                    (10.0..60.0).contains(&r) && (*v < a.min(b) - 1.0 || *v > a.max(b) + 1.0),
+                );
+            }
+        }
+        n
+    };
+    let [split, kept] = [out_of_range(&sizes), out_of_range(&whole)];
+    println!("quads out of the frames' range: by sizes {split}, whole {kept}");
+    assert!(split > 100, "the control finds only {split} quads");
+    assert_eq!(kept, 0, "a whole difference left the frames' range");
+    // The mean of a colour's four sites does not move.
+    for slots in SITE_LIFT_SLOTS {
+        for i in 0..w * h {
+            let mean = |p: &[Vec<f32>]| slots.iter().map(|&s| p[s][i]).sum::<f32>() / 4.0;
+            let (a, b) = (mean(&sizes), mean(&whole));
+            assert!((a - b).abs() <= 0.05 + 1e-5 * a.abs(), "{a} {b} at {i}");
+        }
+    }
+}
+
+/// The switch off is today's fold, bit for bit; one frame alone is itself,
+/// kept whole or not; and a workspace that has held split differences gives a
+/// whole fold the bits a fresh one gives.
+#[test]
+fn whole_differences_are_off_by_default_and_leave_one_frame_alone() {
+    let (w, h) = (90usize, 70usize);
+    let frames = random_frames(w, h, 3);
+    let cfg = MergeConfig::default();
+    let run = |merge: BandMerge, frames: &[Vec<Vec<f32>>]| {
+        let mut merge = merge;
+        fold(&mut merge, frames);
+        let out = merge.finish(&mut Workspace::new(merge.sizes()));
+        out.iter().map(|p| bits(p)).collect::<Vec<_>>()
+    };
+    let new = || BandMerge::new(w, h, 12, cfg).with_site_lift(true);
+    let plain = run(new(), &frames);
+    assert_eq!(plain, run(new().with_site_detail_whole(false), &frames));
+    assert_ne!(plain, run(new().with_site_detail_whole(true), &frames));
+    let mut one = new().with_site_detail_whole(true);
+    fold(&mut one, &frames[..1]);
+    for (a, b) in one
+        .finish(&mut Workspace::new(one.sizes()))
+        .iter()
+        .flatten()
+        .zip(frames[0].iter().flatten())
+    {
+        assert!((a - b).abs() < 2e-3, "{a} {b}");
+    }
+    let sizes = new().sizes().to_vec();
+    let mut used = FrameWorkspace::new(&sizes, 12);
+    let mut add = |merge: &mut BandMerge, f: &[Vec<f32>]| {
+        let refs: Vec<&[f32]> = f.iter().map(Vec::as_slice).collect();
+        let luma: Vec<f32> = f[1].iter().zip(&f[2]).map(|(a, b)| 0.5 * (a + b)).collect();
+        used.next_frame();
+        merge.add_frame_with_gain(&refs, &luma, &vec![4.0; w * h], None, &mut used);
+    };
+    add(&mut new(), &frames[2]);
+    let mut merge = new().with_site_detail_whole(true);
+    frames.iter().for_each(|f| add(&mut merge, f));
+    let out = merge.finish(&mut Workspace::new(&sizes));
+    assert_eq!(
+        out.iter().map(|p| bits(p)).collect::<Vec<_>>(),
+        run(new().with_site_detail_whole(true), &frames)
+    );
+}
+
+/// Only a lifted merge of twelve planes keeps its differences whole, and only
+/// the three differences of each colour are.
+#[test]
+fn nine_of_twelve_slots_are_differences() {
+    let details: Vec<usize> = (0..12).filter(|&c| is_site_detail(c)).collect();
+    assert_eq!(details, [1, 2, 3, 6, 7, 8, 9, 10, 11]);
+    let whole = |planes, lift| {
+        std::panic::catch_unwind(|| {
+            BandMerge::new(40, 40, planes, MergeConfig::default())
+                .with_site_lift(lift)
+                .with_site_detail_whole(true)
+        })
+        .is_ok()
+    };
+    assert!(whole(12, true));
+    assert!(!whole(12, false));
+    assert!(!whole(4, true));
+}
