@@ -190,7 +190,7 @@ right and no test held it, so the test was seen to fail with the check taken out
 | What the review found | What failed first | Now |
 | --- | --- | --- |
 | **M1** a part of the animal is gone, and nothing is asked | a drawn animal without its head was made | what the chosen picture shows (over 8 of 255) and what is black here is asked about as `missing x,y`; `chosen/shown.png` keeps where it shows something. Only `let` or another merge answers it |
-| **M2** a source is checked by its distance | a red square in a source was copied; so was one no brighter than the skin | the light that each fill copied is kept, and compared colour by colour, in form and strength, with .97 as the least |
+| **M2** a source is checked by its distance | a red square in a source was copied. (The test also has one that is no brighter than the skin) | the light that each fill copied is kept, and compared colour by colour, in form and strength, with .97 as the least |
 | **M3** a word waves everything through | a square of 9,999 px was taken; a word before any question was taken | a word answers one place, by the name that the call gave it, after it has asked about this merge. No squares. The record has `[[word]]`: the place, `let` or `take`, the reason, and what was asked with its numbers |
 | **M4** a row says that it changes nothing | a row that painted the upright picture passed | after each row the files of the rows before it are compared by fingerprint, and the upright picture with the merge, bit for bit |
 | **M5** a word on a source leaves the crumb white | `take=` on a source was accepted | `take=` is refused there; where a fill finds no clean place the call says so and writes nothing |
