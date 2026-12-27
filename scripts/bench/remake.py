@@ -88,11 +88,11 @@ class Finish:
 
 class Asks(Refused):
     """The finish does not fit this merge by itself. `asks`: {name: what is asked}, each to be looked at, and answered in let= or take=;
-    `places`: [(x, y)], for look(at=)."""
+    `places`: [(x, y)], for look(at=); `sheet`: a picture of them, each as `let` leaves it and as `take` does."""
 
-    def __init__(self, words, asks):
+    def __init__(self, words, asks, sheet):
         super().__init__(words)
-        self.asks, self.places = asks, [_name(k)[1:3] for k in asks]
+        self.asks, self.places, self.sheet = asks, [_name(k)[1:3] for k in asks], sheet
 
 
 class Remade:
@@ -113,6 +113,7 @@ class Remade:
                     'not the pixels of the picture that was chosen.')]
         lines += [f"  {q['row']}: {q['did']}" for q in r['row'] if q.get('did')]
         lines += [f'  said by hand: {k}: {v}' for k, v in r.get('words', {}).items()]
+        lines.append(f"  a place x, y of the merge lies at x {-r['frame'][0]:+d}, y {-r['frame'][1]:+d} of the file")
         lines.append(f"  marks: {', '.join(r['layers'] + r['marks'])}")
         lines += [f'  the merge owes: {w}' for w in r['owed']]
         return '\n'.join(lines)
@@ -320,7 +321,7 @@ def remake(what=None, *, on=None, out=None, let=None, take=None, without=None):
     Asked as: make again, make the finished picture again, repeat, redo the finish, finished file, retouched, dust off, clean up by
         hand, apply my edits to a better merge, carry over, same finish, recipe of a picture, how was it finished
     Arguments:
-        what (a finish's name): nothing lists them; the name alone prints its card.
+        what (a finish's name): remake() lists them; the name alone prints its card.
         on (a photograph): from stack(...). S.master is the merge that it is made of.
         out (a file that is not there yet, .tif): the JPGs and the record get its name.
         let ({place: reason}): what may stand as this merge shows it. The places as they were asked: 'outline 4472,6891'. A
@@ -331,7 +332,7 @@ def remake(what=None, *, on=None, out=None, let=None, take=None, without=None):
     Example:
         remake('green-scarab-a2')
     Gives: a card; or what was made: .files, .same, True where every pixel is the chosen picture's, .record. Where it asks,
-        an error with .asks, {place: what is asked}, and .places for look([S], at=...); let= or take= answers.
+        an error with .asks, {place: what is asked}, .places, and .sheet, a picture of each as let and as taken.
     Costs: a card, nothing. Made again, one process after another, 2.5 GB of memory each and never more, and 6 GB of disk in
         BENCH_STORE that are free again at the end. No graphics card, no shot, no render.
     Cannot: finish an animal of yours: the programs hold the places of that one. It cannot bring back the stain that it drops,
@@ -433,7 +434,8 @@ def _make(f, S, files, words, without, keep=None):
         idle = set(words.let) | set(words.take)
         idle -= words.used
         if words.asks:
-            raise Asks(_asked(f, words.asks, idle), words.asks)
+            sheet = run.shown(ph.home() / 'remakes' / f'asked-{f.name}-{sha[:8]}.png')
+            raise Asks(_asked(f, words.asks, idle, sheet), words.asks, sheet)
         if idle:
             raise Refused(f'nobody asked about {", ".join(sorted(idle))}: on this merge that word does nothing, and it would mislead in the record. '
                           'Nothing was written')
@@ -444,14 +446,15 @@ def _make(f, S, files, words, without, keep=None):
             keep(run, shas, now)
         same = Finish(f.name).kept.get('pixels') == shas
         lit, box = _job(work, 'the count', check='counted', file=f.card['animal'])[0]['animal']
+        x, y = (v - f.card['margin'] for v in box)
+        _, w, h = told[f.card['pictures'][0]]
         record = {'finish': f.name, 'finish_text': f.text, 'master_sha256': sha, 'same_pixels_as_the_chosen': same,
+                  'frame': [x, y, w, h],
                   'layers': list(dict.fromkeys(r['mark'] for r in f.rows if r.get('mark') and run.touched.get(r['name'], 1))),
                   'marks': marks, 'owed': owed, 'owed_by': by, 'by': S.author, 'without': without, 'made_with': now, 'words': words.told(),
                   'row': [run.told(r, lit) for r in f.rows]}
         files[0].parent.mkdir(parents=True, exist_ok=True)
         _write(files, made, record)
-    _, w, h = told[f.card['pictures'][0]]
-    x, y = (v - f.card['margin'] for v in box)
     ph.write(ph.home() / 'files' / (ph.fingerprint(files[0]) + '.json'), {
         'stack': S.name, 'frame': {'turn': 0., 'crop': [x, y, w, h], 'margin': 0}, 'size': [w, h], 'made_by': f'finish {f.name}', 'true': True,
         'light': ph.fingerprint(S.master), 'code': True, 'picture': f.name, 'key': f.text, 'author': S.author, 'when': time.strftime('%Y-%m-%d %H:%M')})
@@ -466,7 +469,7 @@ SAYS = {'outline': 'light beyond the chosen outline. let: a part of the animal, 
         'place': 'what lies under a fill. let: it is filled all the same'}
 
 
-def _asked(f, asks, idle):
+def _asked(f, asks, idle, sheet):
     """All that is asked, one kind after another; of a long list the largest, for .asks holds every one."""
     out = [f'{f.name} does not fit this merge by itself: {len(asks)} place{"s" * (len(asks) != 1)} to look at. Nothing was written.']
     for kind in SAYS:
@@ -475,7 +478,8 @@ def _asked(f, asks, idle):
         out += [f'  {k}: {v}' for k, v in some[:LISTED]]
         out += [f'  and {len(some) - LISTED} smaller ones: .asks of this error has them all'] * (len(some) > LISTED)
     k = next(iter(asks))
-    out.append(f"Look at them: look([S], at=error.places), or at=({k.split()[1].replace(',', ', ')}). Then answer all in one call, each with its "
+    out.append(f'See each of them, left as let leaves it, right as take does, the chosen outline as a line: {sheet}')
+    out.append(f"Then answer all in one call, each with its "
                f"reason: let={{{k!r}: '...'}}, take={{...}}. take={{'outline': '...'}} answers for each piece of the outline that no other word names.")
     if idle:
         out.append(f'Nobody asked about {", ".join(sorted(idle))}.')
@@ -538,6 +542,19 @@ class _Run:
         for g in r['gives']:
             if not (self.work / g).is_file():
                 raise RuntimeError(f"row {r['name']!r} gives no {g}")
+
+    def shown(self, file):
+        """A picture of all that is asked. The last row makes the finish twice: with the outline as this merge gives it, and held."""
+        places, last = [[*_name(k)[:3]] for k in self.words.asks], next(r for r in self.f.rows if r.get('last'))
+        names, held = [f'asked-{w}.npy' for w in ('let', 'take')], self.work / 'alpha.npy'
+        held.replace(self.work / names[1])
+        for w, was in zip(('let', 'take'), ('alpha-free.npy', names[1])):
+            shutil.copyfile(self.work / was, held)
+            self.row(last)
+            self.job('the sheet', check='pieces', file=self.f.card['pictures'][0], body=self.f.card['animal'], margin=self.f.card['margin'],
+                     places=places, out=f'asked-{w}.npy')
+        self.job('the sheet', check='sheet', files=names, places=places, chosen=str(self.f.folder / 'chosen/outline.png'), out=str(file))
+        return file
 
     def told(self, r, animal):
         out = {'row': r['name'], 'what': r['what'], 'kind': r['kind']} | ({'mark': r['mark']} if r.get('mark') else {})
@@ -635,6 +652,7 @@ class _Run:
             return
         spec = {'check': 'held', 'file': 'alpha.npy', 'chosen': str(self.f.folder / 'chosen/outline.png')}
         free = [list(p) for _, p in self.words.places(self.words.let, 'outline')]
+        shutil.copyfile(self.work / 'alpha.npy', self.work / 'alpha-free.npy')
         first = self.job('the outline', free=[], hold=False, **spec)[0]
         for q in sorted(first['pieces'], key=lambda q: -q['px']):
             q['r'] = max(q['box'][2:]) // 2 + 6
@@ -646,7 +664,7 @@ class _Run:
                     if not p[2] and max(abs(p[0] - q['x']), abs(p[1] - q['y'])) <= NEAR:
                         p[2] = q['r']
             else:
-                self.words.about('outline', q['x'], q['y'], f"{q['px']} px, up to {q['most']} of 255 more than there")
+                self.words.about('outline', q['x'], q['y'], f"{q['px']} px, up to {q['most'] / 2.55:.0f} % more opaque than in the chosen picture")
         got = self.job('the outline', free=free, hold=True, **spec)[0]
         self.did[r['name']] = (f"{got['px held']} px held to the chosen outline" + f", {len(free)} places free of it" * bool(free))
         self.pieces = first['pieces']

@@ -17,6 +17,7 @@ from unittest import mock
 
 import numpy as np
 import tifffile
+from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -63,6 +64,8 @@ from PIL import Image
 from place import D
 GAIN = 1.30
 m = np.load(D + 'up-clean.npy') * (np.load(D + 'alpha.npy')[..., None] / 255.); os.makedirs(D + 'out', exist_ok=True)
+b = np.load(D + 'body.npy'); r, c = np.flatnonzero(b.any(1)), np.flatnonzero(b.any(0))
+m = np.pad(m, ((60, 60), (60, 60), (0, 0)))[r[0]:r[-1] + 121, c[0]:c[-1] + 121]
 v = np.clip(m * GAIN, 0, 1); tifffile.imwrite(D + 'out/p.tif', (v * 65535 + .5).astype(np.uint16))
 Image.fromarray((v * 255 + .5).astype(np.uint8)).save(D + 'out/p.jpg', quality=92); Image.fromarray((v[::2, ::2] * 255 + .5).astype(np.uint8)).save(D + 'out/p-small.jpg')
 """
@@ -72,7 +75,7 @@ ROWS = [('upright', 'nothing', '', 'prep.py', ['the merge'], ['the merge'], ['up
         ('crumbs', 'nothing', '', 'dust.py', ['find'], ['up.npy'], ['dust-half.npy'], 'crumbs'),
         ('fill', 'light', 'drawn', 'dust.py', ['fill'], ['up.npy', 'dust-half.npy'], ['up-clean.npy', 'drawn.npy', 'sources-used.json'], 'fills'),
         ('hold', 'light', 'cut to black', '', [], ['alpha.npy of hair'], ['alpha.npy'], 'outline'),
-        ('look', 'light', 'toned', 'look.py', [], ['up-clean.npy', 'alpha.npy of hold'], ['out/p.tif', 'out/p.jpg', 'out/p-small.jpg'], '')]
+        ('look', 'light', 'toned', 'look.py', [], ['up-clean.npy', 'alpha.npy of hold', 'body.npy'], ['out/p.tif', 'out/p.jpg', 'out/p-small.jpg'], '')]
 
 
 def animal(new=False):
@@ -104,13 +107,21 @@ def merge(folder, m, run=True):
 
 def card(rows=ROWS, notes=''):
     out = ['answers = "A drawn animal as somebody chose it."', 'also = ["drawn animal"]', 'kind = "finish"', 'of = "a drawn animal"', 'cannot = "It finishes no other."',
-           f'of_size = [{HIGH}, {WIDE}]', 'turn = 1', 'margin = 0', 'animal = "body.npy"', 'pictures = ["out/p.tif", "out/p.jpg", "out/p-small.jpg"]',
+           f'of_size = [{HIGH}, {WIDE}]', 'turn = 1', 'margin = 60', 'animal = "body.npy"', 'pictures = ["out/p.tif", "out/p.jpg", "out/p-small.jpg"]',
            'licence = "MIT"', 'rights = "None."', '[from]', 'author = "own agent"', '[fills]', 'row = "fill"']
     for name, changes, mark, program, args, reads, gives, then in rows:
         out += ['[[row]]', f'name = "{name}"', f'what = "The {name}."', f'kind = ["{"drawn" if mark == "drawn" else "rule"}"]', f'changes = "{changes}"',
                 f'program = "{program}"' if program else 'check = "held"', f'args = {json.dumps(args)}', f'reads = {json.dumps(reads)}', f'gives = {json.dumps(gives)}']
         out += ([f'mark = "{mark}"'] if mark else []) + ([f'then = "{then}"'] if then else []) + (['last = true'] if name == 'look' else [])
     return '\n'.join(out) + '\n' + notes
+
+
+def laid(got):
+    """The finished file at the merge's own places, by the frame that its record names."""
+    x, y, w, h = got.record['frame']
+    out = np.zeros((HIGH + 120, WIDE + 120, 3), int)
+    out[y + 60:y + 60 + h, x + 60:x + 60 + w] = tifffile.imread(got.files[0])
+    return out[60:-60, 60:-60]
 
 
 class Remake(unittest.TestCase):
@@ -186,18 +197,20 @@ class Remake(unittest.TestCase):
         self.assertIn('drawn', note['layers'])
         self.assertTrue(note['owed'][0].startswith('STREHL_SITE_HITS = reject: NOT CLEARED'))
         self.assertIn('a note by hand', note['owed_by'])
+        x, y, w, h = note['frame']
+        self.assertEqual(tifffile.imread(got.files[0]).shape[:2], (h, w))
         self.assertEqual(note['picture_sha256'], R._sha(got.files[0]))
 
     def test_one_crumb_left_out(self):
         """`without` changes the picture round that crumb and nowhere else."""
         got, _ = self.make('without', without='crumb 2')
-        a, b = (tifffile.imread(f).astype(int) for f in (self.kept.files[0], got.files[0]))
+        a, b = (laid(g) for g in (self.kept, got))
         y, x = np.nonzero((a != b).any(-1))
         self.assertGreater(len(x), 50)
         self.assertLess(max(np.abs(x - CRUMBS[1][0]).max(), np.abs(y - CRUMBS[1][1]).max()), 50)
         got, _ = self.make('without-hair', without=['hair 1'])
         self.assertIsInstance(got, R.Remade, str(got))
-        thin, full = (int(tifffile.imread(f)[200, 250:280].max()) for f in (got.files[0], self.kept.files[0]))
+        thin, full = (int(laid(g)[200, 250:280].max()) for g in (got, self.kept))
         self.assertLess(thin, full / 2)
         for wrong in ('crumb 9', 'stain 1'):
             self.assertIn('without= takes', str(self.make('wrong', without=wrong)[0]))
@@ -209,18 +222,23 @@ class Remake(unittest.TestCase):
         self.assertEqual(sorted(k.split()[0] for k in got.asks), ['crumb', 'outline', 'place'])
         spur, crumb, under = (next(k for k in got.asks if k.startswith(w)) for w in ('outline', 'crumb', 'place'))
         self.assertEqual(crumb, 'crumb 200,140')
+        shown = np.asarray(Image.open(got.sheet))       # the spur stands on the left, where let leaves it, and is gone on the right
+        self.assertEqual(shown.shape, (328, 3 * 648, 3))
+        at = 648 * list(got.asks).index(spur)
+        self.assertGreater(shown[164, at + 164].min(), 0)
+        self.assertEqual(shown[164, at + 484].max(), 0)
         got, _ = self.make('half', self.new, let={crumb: 'its own'})
         self.assertEqual(sorted(got.asks), sorted([spur, under]))
         cut, _ = self.make('cut', self.new, let={crumb: 'its own', under: 'looked at'}, take={spur: 'light of the merge'})
-        self.assertEqual(tifffile.imread(cut.files[0])[60:74, 20:34].max(), 0)
+        self.assertEqual(laid(cut)[60:74, 20:34].max(), 0)
         self.assertEqual(cut.record['words'][f'take {spur}'], 'light of the merge')
         self.assertFalse(cut.same)
         rest, _ = self.make('rest', self.new, let={crumb: 'its own', under: 'looked at'}, take={'outline': 'soft light'})
         self.assertEqual(rest.record['words']['the outline places that take outline answered'], spur.split()[1])
         self.assertEqual(R._sha(rest.files[0]), R._sha(cut.files[0]))
         stands, _ = self.make('stands', self.new, let={spur: 'a part of it', under: 'looked at'}, take={crumb: 'dirt'})
-        self.assertGreater(tifffile.imread(stands.files[0])[60:74, 20:34].min(), 0)
-        self.assertGreater(tifffile.imread(cut.files[0])[140, 200].min(), tifffile.imread(stands.files[0])[140, 200].min())
+        self.assertGreater(laid(stands)[60:74, 20:34].min(), 0)
+        self.assertGreater(laid(cut)[140, 200].min(), laid(stands)[140, 200].min())
 
     def test_a_check_that_always_stops_or_never(self):
         """What the last two tests hold is lost with a check that stops at everything, and with one that stops at nothing."""
@@ -283,6 +301,14 @@ class Remake(unittest.TestCase):
             got, _ = self.make('guard')
         self.assertIsInstance(got, MemoryError)
         self.assertIn('2.5 GB', str(got))
+
+    def test_another_library_is_said_aloud(self):
+        """A changed version of a library is a loud word and no refusal."""
+        now = R.versions()
+        with mock.patch.object(R, 'versions', lambda: now | {'numpy': '9.9.9'}):
+            got, said = self.make('library')
+        self.assertIn(f"THE LIBRARIES ARE NOT THOSE OF THE CHOSEN PICTURE: numpy 9.9.9, not {now['numpy']}", said)
+        self.assertEqual((got.same, got.record['made_with']['numpy']), (True, '9.9.9'))
 
     def test_nothing_is_written_over(self):
         got, _ = self.make('twice')

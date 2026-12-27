@@ -219,7 +219,46 @@ def pixels(work, job):
     return {'pictures': out}
 
 
-CHECKS = {f.__name__: f for f in (held, found, alike, print_of, changed, back, counted, pixels)}
+TILE = 80                                               # px round a place, on the sheet of what is asked
+
+
+def pieces(work, job):
+    """The finished picture round each place of the merge, kept for `sheet`."""
+    import numpy as np
+    import tifffile
+    a, (x0, y0) = tifffile.imread(work / job['file']), counted(work, {'file': job['body']})['animal'][1]
+    out = np.zeros((len(job['places']), 2 * TILE, 2 * TILE, 3), np.uint8)
+    for t, (_, x, y) in zip(out, job['places']):
+        x, y = x - x0 + job['margin'] - TILE, y - y0 + job['margin'] - TILE         # in the file; it may lie at an edge
+        got = a[max(y, 0):max(y + 2 * TILE, 0), max(x, 0):max(x + 2 * TILE, 0)] >> 8
+        t[max(-y, 0):max(-y, 0) + got.shape[0], max(-x, 0):max(-x, 0) + got.shape[1]] = got
+    np.save(work / job['out'], out)
+    return {}
+
+
+def sheet(work, job):
+    """One picture of all places that are asked about, twice as large as they are: as `let` leaves each, and as `take` does."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    let, take = (np.load(work / f) for f in job['files'])
+    top = np.pad(np.asarray(Image.open(job['chosen'])), TILE)
+    near, tiles = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * GROWN + 1,) * 2), []
+    for (kind, x, y), a, b in zip(job['places'], let, take):
+        line = cv2.dilate(top[y:y + 2 * TILE, x:x + 2 * TILE], near)
+        found, _ = cv2.findContours(cv2.resize((line > SHOWN).astype(np.uint8), None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST), cv2.RETR_LIST,
+                                    cv2.CHAIN_APPROX_NONE)
+        two = np.hstack([cv2.resize(v, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST) for v in (a, b)])
+        cv2.drawContours(two, found, -1, (230, 60, 60), 1)
+        cv2.putText(two, f'{kind} {x},{y}', (6, 16), cv2.FONT_HERSHEY_SIMPLEX, .45, (255, 255, 120), 1, cv2.LINE_AA)
+        tiles.append(np.pad(two, ((4, 4), (4, 4), (0, 0)), constant_values=90))
+    tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % min(3, len(tiles)))
+    wide = min(3, len(tiles))
+    Image.fromarray(np.vstack([np.hstack(tiles[i:i + wide]) for i in range(0, len(tiles), wide)])).save(job['out'])
+    return {}
+
+
+CHECKS = {f.__name__: f for f in (held, found, alike, print_of, changed, back, counted, pixels, pieces, sheet)}
 
 
 def main(file):

@@ -37,9 +37,13 @@ asks about all the places in one answer:
 | `source x,y` | the clean place that a crumb was filled from is not clean here |
 | `place x,y` | what lies under a fill is not what lay there: moved by over 1 px, or likeness under .97 |
 
-Look at the places and answer in one call. The error holds them: `.asks`, with a word on each, and
-`.places` for `look([S, S_chosen], at=...)`, a dozen at a time. Each answer has its reason, and the reasons
-stand in the record beside the file.
+It also makes one picture of all these places, named in the answer and in `.sheet` of the error: each twice
+as large as it is, on the left as `let` leaves it, on the right as `take` does, with the chosen outline as a
+line. (A crumb is shown as `let` leaves it, on both sides.) Answer all in one call. Each answer has its
+reason, and the reasons stand in the record beside the file.
+
+To see both merges at a place, with C the photograph of the merge that was chosen, and no engine needed:
+`look([field(C, 'master'), field(S, 'master')], as_='light', stops=3, at=error.places[:12])`.
 
 ```python
 remake('green-scarab-a2', on=S, out='again.tif',
