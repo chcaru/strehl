@@ -1,6 +1,24 @@
 # A kept recipe: the end of an investigation as a file that the engine runs alone
 
-**Status:** Proposal
+**Status:** Not taken as proposed (decided 2026-12-27)
+
+> **The decision.** A kept result is a Python recipe. It lies in one folder inside its stack, is part of
+> the stack's definition and holds everything needed to get the output again. A Python environment is an
+> accepted price. Steps 1 to 5 of section 5 are not built.
+>
+> **Why.** A recipe that the engine runs alone leans on that engine. When the engine changes, the
+> recipe may stop or differ. That was the risk this text could lower and not take away.
+>
+> **What stays of use.** The stock of a finish (section 2); the kinds of data and how each is named by
+> its hash; the program kept by its hash; the crops that prove a result; the search for private names;
+> the notes for the builder (section 11).
+>
+> **Step 0 (gain 0 of section 5) stands, as a fault to mend:** the engine must stop at a recipe that it
+> does not understand. Today `recipe.rs` refuses an unknown section only in format 0, and takes a
+> recipe of any other format.
+>
+> The four questions below are closed. What is built instead stands in the [plan of
+> record](2026-12-agent-toolbox-plan.md), part 6.
 
 ## Summary
 
