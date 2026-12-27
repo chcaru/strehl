@@ -1063,6 +1063,7 @@ class Reckoned(unittest.TestCase):
             h.layer(S, again=over)
         self.assertEqual([q['name'] for q in self.file()['layers']], ['function'])
         self.assertRegex(str(why.exception), rf'half way.*step {over} is off now.*undo\(S, step=(\d+)\).*No person has said')
+        self.assertNotIn('Nothing was changed', str(why.exception))
         self.say(3)
         h.undo(S, step=int(re.search(r'undo\(S, step=(\d+)\)', str(why.exception))[1]))
         self.assertEqual([q['name'] for q in self.file()['layers']], ['function', 'over'])
@@ -1156,6 +1157,219 @@ class Reckoned(unittest.TestCase):
             last = self.file()['layers'][-1]
             self.assertEqual(set(last['marks'] + last.get('owed', [])[:1]), marks)
             h.undo(S)
+
+    def test_what_is_held_out_of_sight_is_found(self):
+        """R6: slots, a class, a module, six objects one in the other, and a capture that the function opens itself."""
+        S = self.two()
+        self.owes('made-crossed')
+        other, Space = S.passes[1], types.SimpleNamespace
+        take = lambda o, p: o.light[p.at[1]:p.at[1] + p.light.shape[0], p.at[0]:p.at[0] + p.light.shape[1]] * 1.0
+
+        class Slots:
+            __slots__ = ('o',)
+
+        class OnTheClass:
+            o = other
+
+            @staticmethod
+            def of(p):
+                return take(other, p)
+        stack = self.bench.stack
+        slots, module = Slots(), types.ModuleType('somebodys_own')
+        slots.o = module.o = other
+        module.unused = 3
+
+        def nested(n):
+            top = Space(o=other)
+            for _ in range(n - 1):
+                top = Space(o=top)
+            return top
+
+        def inside(p):
+            return take(stack('made crossed'), p)
+        within = lambda box: lambda p: p.light * (1 if box else 0)
+        for name, f, found in (
+                ('slots', lambda p: take(slots.o, p), True), ('the class', lambda p: take(OnTheClass.o, p), True),
+                ('an object of the class', within(OnTheClass()), True), ('a module', lambda p: take(module.o, p), True),
+                ('six deep', within(nested(6)), True), ('opened inside', inside, True),
+                ('seven deep', within(nested(7)), False), ('nothing of the kind', lambda p: p.light * module.unused / 3, False)):
+            with self.subTest(name):
+                _said(lambda: h.layer(S, f, inside=(150, 400, 20, 20), marks=['toned']))
+                last = self.file()['layers'][-1]
+                self.assertEqual((last['marks'], last.get('owed', [])[:1]), (['toned', 'mixed'], ['NOT TIMED']) if found else (['toned'], []))
+                h.undo(S)
+
+    def test_a_merge_by_a_rule_is_owed_by_whatever_reads_it(self):
+        """Conditions 13: S1, S2 and S3 of round 5b. A small box of a large picture, seen before or not; and a function that reads one."""
+        from bench import overlay
+        from bench.develop import Finished
+        S, rule = self.S, ['a merge by a rule, bounds c0ffee', 'not timed', 'not cleared']
+        owes, where = ['NOT TIMED', 'NOT CLEARED', rule[0]], {'after': 'curve', 'inside': (150, 400, 60, 60)}
+        ran = []
+        ticks = ran.append                                          # a list would be a part of what the function is
+
+        def ruled(k):
+            def f(p):                                               # it says so only while it runs
+                ticks(k)
+                p._code.marks += [m for m in rule if m not in p._code.marks]
+                return p.light * k
+            return f
+        last = lambda: (lambda q: (q['marks'], q.get('owed', [])))(self.file()['layers'][-1])
+        with unittest.mock.patch.object(overlay, 'LARGE', 100000):
+            _said(lambda: h.layer(S, self.bench.develop(ruled(.8)), marks=['toned'], **where))
+            self.assertEqual(last(), (['toned', 'not declared'], owes))
+            h.undo(S)
+            f = ruled(.7)
+            _said(lambda: self.bench.develop(f).crop((150, 400, 60, 60)))
+            S, count = self.open('made with settings'), len(ran)
+            seen = self.bench.develop(f)
+            _said(lambda: seen.crop((150, 400, 60, 60)))
+            self.assertEqual((len(ran), seen.code.marks), (count, rule))
+            _said(lambda: h.layer(S, self.bench.develop(f), marks=['toned'], **where))
+            self.assertEqual(last(), (['toned', 'not declared'], owes))
+            h.undo(S)
+        # A function that takes its light from such a picture; and from one with a layer in it that owes.
+        at = lambda p: (*p.at, p.picture.shape[1], p.picture.shape[0])
+        by = self.bench.develop(ruled(.6))
+        _said(lambda: h.layer(S, lambda p: by.crop(at(p)) / np.float32(65535), marks=['toned'], **where))
+        self.assertEqual(last(), (['toned', 'not declared'], owes))
+        both = self.bench.develop(S)
+        h.undo(S)
+        _said(lambda: h.layer(S, lambda p: both.crop(at(p)) / np.float32(65535), marks=['toned'], **where))
+        self.assertEqual(last(), (['toned', 'not declared'], owes))
+        _said(lambda: self.bench.develop(S, out=self.home / 'read.tiff'))
+        h.undo(S)
+        file = Finished(self.home / 'read.tiff', S)
+        _said(lambda: h.layer(S, lambda p: file.crop(at(p)) / np.float32(65535), marks=['toned'], **where))
+        self.assertEqual((last()[0], set(owes) <= {w.partition('read: ')[2] or w for w in last()[1]}), (['toned', 'not declared'], True), last())
+
+    def test_a_picture_of_the_photograph_itself_is_run_again_without_the_layer(self):
+        """Condition 14: S4 of round 5b. The layer's own light went into it once more at each run."""
+        for strength in (1.0, .5):
+            with self.subTest(strength):
+                self.setUp()
+                S, box = self.S, (160, 410, 30, 30)
+                its = lambda: self.bench.develop(S, {'contrast': .5})
+                where = {'after': 'curve', 'inside': (150, 400, 60, 60), 'strength': strength}
+                level = lambda: self.bench.develop(S).crop(box).astype(float).mean()
+                pixels = lambda: self.file()['layers'][-1]['sha256']
+                n = _said(lambda: h.layer(S, its(), **where))[0].lines[0]
+                over = _said(lambda: h.layer(S, its(), marks=['toned'], **where))[0].lines[0]
+                h.undo(S, step=over)
+                first = level()
+                h.record(S, {'exposure': .6})
+                self.settings.write_text(json.dumps(h._stands(S)), 'utf-8')     # as a window saves it
+                again = _said(lambda: h.layer(S, again=n))[0].lines[0]
+                got, laid = level(), pixels()
+                self.assertGreater(got, 1.1 * first)
+                again = _said(lambda: h.layer(S, again=again))[0].lines[0]
+                self.assertEqual((level(), pixels()), (got, laid))              # nothing changed, so nothing comes in once more
+                h.undo(S, step=again)
+                _said(lambda: h.layer(S, its(), **where))
+                self.assertEqual((level(), pixels()), (got, laid))              # and it is what is laid afresh
+                # One that lies over it is run again after it, and its own light is not in it either.
+                _said(lambda: h.layer(S, its(), marks=['toned'], **where))
+                two = [q['sha256'] for q in self.file()['layers']]
+                _said(lambda: h.layer(S, again=int(self.file()['layers'][0]['id'])))
+                self.assertEqual([q['sha256'] for q in self.file()['layers']], two)
+
+    def test_what_the_render_owes_is_said_beside_a_picture_from_code_after_the_curve(self):
+        """S5 of round 5b: the file went out without a record, or with one that named the layers alone."""
+        bench = self.bench
+        S, after = self.S, lambda p: p.picture * .9
+        _said(lambda: bench.develop(lambda p: p.picture * .8, after='curve', out=self.home / 'clean.tiff'))
+        self.assertFalse((self.home / 'clean.tiff.made.toml').exists())         # a render that owes nothing: as it was
+        self.owes('made-with-settings')
+        for layers in (False, True):
+            with self.subTest(layers=layers):
+                S = self.open('made with settings')
+                want = {'NOT TIMED', *(['toned'] if layers else [])}
+                if layers:
+                    _said(lambda: h.layer(S, lambda p: p.light * .9, inside=(150, 400, 60, 60), marks=['toned']))
+                frames = {'whole': None, 'cut': bench.photograph.Frame(S, crop=(100, 100, 300, 400))}
+                for name, frame in frames.items():
+                    S.frame = frame and {'crop': frame.rect}
+                    for by, code in (('after', dict(after='curve')), ('before', {})):
+                        f = after if code else (lambda p: p.light * .9)
+                        out = self.home / f'{name}-{by}-{layers}'
+                        _said(lambda: bench.develop(f, name=out.name, out=out.with_suffix('.tiff'), **code))
+                        kept = bench.develop(self.open('made with settings'), version=out.name)
+                        _said(lambda: bench.develop(kept, out=self.home / f'{out.name}-kept.tiff'))
+                        shown = bench.develop(S, version=out.name).finished()[0]
+                        for file in (out.with_suffix('.tiff'), self.home / f'{out.name}-kept.tiff', shown):
+                            said = h.marks_of(file)
+                            self.assertLessEqual(want, set(said), file)
+                            self.assertRegex(' '.join(said.owed), 'X = 1: .*no timing of it', file)
+
+    def test_relief_set_here_is_not_moved_by_a_cover_far_away(self):
+        """Step P2, part f: with Relief on, one covered crumb moves only the pixels round it. The control is Relief as it was."""
+        develop = sys.modules['bench.develop']
+        S, sided = self.S, self.settings.with_name(self.settings.name.replace('.strehl-edits.json', '.strehl-relief.json'))
+        crumb = {'center': [.3, .3], 'radius': [.05, .05], 'source_offset': [.1, .1], 'enabled': True}
+        all_of_it = (0, 0, *S.size)
+        looks = lambda relief, heals: self.bench.develop(S, {'relief': relief, 'heals': heals})
+
+        def moves(S_relief):
+            a, b = looks(S_relief, []), looks(S_relief, [crumb])
+            return (a.crop(all_of_it) != b.crop(all_of_it)).any(-1).mean(), a.settings.get('relief_bare')
+        moved, bare = moves(.8)
+        self.assertTrue(0 < moved < 1.3 * np.pi * .05 ** 2, moved)              # the crumb's own share of the picture
+        self.assertIs(bare, True)
+        with unittest.mock.patch.dict(os.environ, STREHL_EDIT_HISTORY=''):
+            moved, bare = moves(.8)
+            self.assertTrue(moved > .1 and bare is None, moved)     # with the setting off it is as it was
+            self.assertNotIn('relief_bare', h.record(S, {'relief': .4}, name='as it was').settings)
+        self.assertEqual(develop._mixed(S, {'contrast': 5}).get('relief_bare'), None)
+        # What stands is what a step gives and what a picture shows; the word lies in Relief's own file.
+        h.undo(S)
+        done = h.record(S, {'relief': .8}, name='relief')
+        self.assertIs(done.settings['relief_bare'], True)
+        sided.write_text(json.dumps({'format': 1, 'relief': .8, 'bare': True}), 'utf-8')
+        S = self.open('made with settings')
+        self.assertIs(develop.persons(S)['relief_bare'], True)
+        self.assertNotIn('relief_bare', develop._mixed(S, {'relief': 0}))
+        self.assertIs(develop._mixed(S, {'relief': .5})['relief_bare'], True)
+        np.testing.assert_array_equal(self.bench.develop(S).crop(all_of_it), looks(.8, []).crop(all_of_it))
+
+    def test_a_damaged_line_says_who_shuts_it_out(self):
+        S = self.S
+        for v in (1.0, 2.0, 3.0):
+            h.record(S, {'tint': v}, name=f'tint {v}')
+        file = next(self.settings.parent.glob('*.strehl-history.jsonl'))
+        lines = file.read_bytes().splitlines(keepends=True)
+        file.write_bytes(b''.join([*lines[:2], lines[2][:50] + b'\n', *lines[3:]]))
+        S = self.open('made with settings')
+        with self.assertRaisesRegex(h.Refused, 'line 2 is damaged.*Ask the person.*shuts out the damaged line'):
+            h.record(S, {'tint': 4.0})
+        self.assertIn('Ask the person', repr(h.Kept.history(S)))
+        ask = {'call': 'shut out', 'edits': str(self.settings)}
+        run = subprocess.run([str(h._program()), '--person'], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(json.loads(run.stdout)['shut_out']['lines'], [2])
+        S = self.open('made with settings')
+        self.assertEqual([r.name for r in h.Kept.steps(S)][:2], ['tint 1.0', 'tint 3.0'])
+        h.record(S, {'tint': 4.0})
+
+    def test_a_run_again_that_is_stopped_by_hand_leaves_what_stood(self):
+        """Ctrl-C between a line and its number: the file is asked what is off, and not a list in this program."""
+        S = self.S
+        n = _said(lambda: h.layer(S, lambda p: p.light * .5, inside=(150, 400, 60, 60), marks=['toned'], name='low'))[0].lines[0]
+        _said(lambda: h.layer(S, lambda p: p.light * .9, inside=(150, 400, 60, 60), marks=['toned'], name='high'))
+        stood = [(q['name'], q['sha256']) for q in self.file()['layers']]
+        for what in ('undo', '_lay'):
+            for when in (1, 2):
+                real, count = getattr(h, what), [0]
+
+                def stopped(*a, **k):
+                    got = real(*a, **k)
+                    count[0] += 1
+                    if count[0] == when:
+                        raise KeyboardInterrupt('by hand')
+                    return got
+                with self.subTest(what, when=when), unittest.mock.patch.object(h, what, stopped):
+                    with self.assertRaises(KeyboardInterrupt):
+                        _said(lambda: h.layer(S, again=n))
+                self.assertEqual([(q['name'], q['sha256']) for q in self.file()['layers']], stood)
+                self.assertEqual([int(q['id']) for q in self.file()['layers']], [1, 2])
 
     def test_a_long_handle_is_named_in_the_history_and_not_written_there(self):
         """R9, and what hung on it: another session would have run the function with the description in place of the numbers."""

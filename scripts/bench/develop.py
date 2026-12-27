@@ -159,6 +159,7 @@ def named(S, name):
             p = Kept(whole, S, name=name, whole=True)
             p.said, p.folder, p.turned = note['said'], whole.parent, note.get('turn', S.turn)
             p.settings = note['settings']           # those that its light went through; they are in its pixels already
+            p.master = pathlib.Path(note['master'])
             text = whole.with_name(note.get('text') or 'none')
             p.text = text.read_text('utf-8') if text.is_file() else None
             if False in (ph.read(whole.with_name('judged.json')) or {}).values():
@@ -207,6 +208,8 @@ def _beside(file):
         what = ph.read(path)
         if what is not None:
             found[name] = what['relief'] if name == 'relief' else what['plate'] if name == 'plate' else what
+            if name == 'relief' and what.get('bare'):
+                found['relief_bare'] = True         # its numbers are the subject's alone, without its covers and regions
     return found
 
 
@@ -223,6 +226,12 @@ def _mixed(S, settings):
         return full
     full = persons(S)
     settings = copy.deepcopy(dict(settings))
+    if 'relief' in settings and 'version' not in settings:
+        # As the model has it: who sets Relief gets the one that covers and regions do not move, where the history is on.
+        sets = settings['relief'] and settings['relief'] != full.get('relief') and os.environ.get('STREHL_EDIT_HISTORY') == 'on'
+        settings |= {'relief_bare': True} if sets else {}
+        if not settings['relief']:
+            full.pop('relief_bare', None)
     ground = settings.pop('ground', None)
     if ground not in (None, 'black', 'as shot'):
         raise ValueError("'ground' is 'black' or 'as shot'")
@@ -237,7 +246,7 @@ def _mixed(S, settings):
             full.setdefault('global', {})[k] = v
         elif k == 'global':
             full.setdefault('global', {}).update(v)
-        elif k in ('layers', 'relief', 'ground_spots', 'key_areas', 'glints', 'heals', 'regions', 'spatial', 'backdrop',
+        elif k in ('layers', 'relief', 'relief_bare', 'ground_spots', 'key_areas', 'glints', 'heals', 'regions', 'spatial', 'backdrop',
                    'ground_key_seeded', 'version', 'hdr', 'layers_order', 'scale_bar'):
             full[k] = v
         else:
@@ -261,11 +270,11 @@ def _strehl(S, master, out, settings, plate, extra=(), limit=None, seed=False, h
     """One run of `strehl develop`. Nothing of this PC's owner is read: settings folder and cache are empty ones."""
     work = pathlib.Path(tempfile.mkdtemp(prefix='develop-', dir=_folder(ph.home() / 'tmp')))
     try:
-        recipe = {k: v for k, v in settings.items() if k not in SIDE}
+        recipe = {k: v for k, v in settings.items() if k not in SIDE and k != 'relief_bare'}
         (work / 'r.json').write_text(json.dumps(recipe), 'utf-8')
         sides = {'plate': {'format': 1, 'plate': plate}}
         if settings.get('relief'):
-            sides['relief'] = {'format': 1, 'relief': settings['relief']}
+            sides['relief'] = {'format': 1, 'relief': settings['relief']} | ({'bare': True} if settings.get('relief_bare') else {})
         sides |= {k: settings[k] for k in ('ground_spots', 'key_areas') if settings.get(k)}
         for k, what in sides.items():
             (work / ('r' + SIDE[k][1])).write_text(json.dumps(what), 'utf-8')
@@ -368,18 +377,24 @@ def _with_record(master, copy_):
 
 
 def _say_marks(picture, of):
-    """The record of a picture that was not written by Strehl itself: of these settings, or of a finished file it was made from."""
+    """The record of a picture that was not written by Strehl itself: of a picture made here, or of a finished file. It says what its
+    layers did, and what its layers and the render whose light it is still owe."""
     handed = _told_beside(of.path, 'handed') if isinstance(of, Finished) else []
-    if isinstance(of, Kept):
-        of = of.settings
-    if isinstance(of, Finished):
+    if as_it_is(of):
         said = _said_beside(of)
     else:
-        owed = _owed(of)
-        said = {'layers': [m for m in _marks(of) if m not in RUN_MARKS]}
-        if owed:
-            said |= {'marks': run_marks(owed), 'owed': [w for w in owed if w not in RUN_MARKS]}
-    if said.get('layers'):
+        from .renders import Row
+        owed, master = _owed(of.settings), of.master if isinstance(of, Kept) else of.S.master
+        render = Row(master, of.S) if master.is_file() else types.SimpleNamespace(marks=[], owed=[])
+        marks = [*(run_marks(owed) if owed else []), *render.marks]
+        said = {'layers': [m for m in _marks(of.settings) if m not in RUN_MARKS]}
+        if marks:
+            said |= {'marks': list(dict.fromkeys(marks)), 'owed': list(dict.fromkeys(w for w in owed + render.owed if w not in RUN_MARKS))}
+        if not said['layers']:                      # what Strehl wrote says it already, and more
+            del said['layers']
+            if not marks or set(marks) <= set(_told_beside(picture, 'marks')):
+                said = {}
+    if said:
         sha = hashlib.sha256(picture.read_bytes()).hexdigest()
         lines = {'picture': picture.name, 'picture_sha256': sha} | said
         _record(picture).write_text(''.join(f'{k} = {json.dumps(v)}\n' for k, v in lines.items()), 'utf-8')
@@ -491,7 +506,7 @@ class Picture:
             with tifffile.TiffFile(out) as t:
                 text = t.pages[0].tags['ImageDescription'].value
             recipe, _ = json.JSONDecoder().raw_decode(text[text.index('recipe: ') + 8:])
-            recipe |= {k: self.settings[k] for k in ('relief', 'ground_spots', 'key_areas', 'layers') if self.settings.get(k)}
+            recipe |= {k: self.settings[k] for k in ('relief', 'relief_bare', 'ground_spots', 'key_areas', 'layers') if self.settings.get(k)}
             recipe = numbered(recipe)
             limits = dict(re.findall(r'^colour limit    : ([\w-]+)=\S+ \(([0-9a-f]{8})\)', said, re.M))
             self._resolved = {'settings': recipe, 'limit': limits}
@@ -523,7 +538,10 @@ class Picture:
         if whole.is_file():
             return np.array(ph.opened(whole)[y:y + h, x:x + w])
         kept = self.folder / f'{x}-{y}-{w}-{h}.npy'
+        said = kept.with_suffix('.handed.json')
         if kept.is_file():
+            if self.code:                           # its code does not run now, so what it said while it ran is read
+                self.code.marks += [m for m in ph.read(said, []) if m not in self.code.marks]
             return np.load(kept)
         _folder(self.folder)
         code = self.code
@@ -546,6 +564,8 @@ class Picture:
             a = tifffile.imread(out)
             _goes(out)
         if self.kind == 'true':
+            if code and code.marks:
+                ph.write(said, code.marks)          # before the pixels: they are never there without it
             closed.keep(kept, lambda f: np.save(f, a))
         return a
 
@@ -627,7 +647,7 @@ class Picture:
             for y in range(0, H, 512):
                 out[y:y + 512] = _coded(self.code.run((0, y, W, min(512, H - y))))
             _tiff(file, out, icc)
-            _say_marks(file, self.settings)
+            _say_marks(file, self)
 
     def finished(self):
         """The file that an export under S.frame holds, 16 bits, and the frame."""
@@ -650,7 +670,7 @@ class Picture:
                 a[y0 - y:y1 - y, x0 - x:x1 - x] = self.whole()[y0:y1, x0:x1]
                 with tifffile.TiffFile(self.folder / 'whole.tiff') as t:
                     _tiff(part, a, t.pages[0].tags['InterColorProfile'].value)
-                _say_marks(part, self if isinstance(self, Kept) else self.settings)
+                _say_marks(part, self)
                 _say_handed(part, self.code)
             _moves(part, file)
         return file, frame
@@ -664,7 +684,7 @@ class Picture:
             self.whole()
             _strehl(self.S, self.folder / 'whole.tiff', out, {'version': 1, 'ground_key_seeded': True},
                     ph.Frame(_Stood(self.S), frame.turn, frame.crop, frame.margin).plate(), extra, heavy=_weight(self.S))
-            _say_marks(out, self.settings)          # its layers are in these pixels, and Strehl was not told of them
+            _say_marks(out, self)                   # its layers are in these pixels, and Strehl was not told of them
         else:
             self.recipe()
             master = ph.home() / 'tmp' / f'master-{os.getpid()}-{next(_count)}.tiff'
