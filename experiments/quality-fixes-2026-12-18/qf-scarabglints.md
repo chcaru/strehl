@@ -260,7 +260,8 @@ The review found about 10 px of pink on an ivory fold under the green rim, after
 - **Taking the place out whole is worse:** the cure's green smear comes back. Red less green after A2,
   codes of 255: the shot +3, the cure -60, taken out -55, the pink +18.
 - **So it is held back by hand** (`hand.py`): within 6 px, with a soft edge of 4, 0.7 of `on` and 0.3
-  of the cure. That gives -12, ivory by eye. The share was chosen so that red over green comes
+  of the cure. That gives -12.
+  By eye the spot is ivory with a trace of pink left at 4:1. The share was chosen so that red over green comes
   near the shot's. 193 px change, all within 8 px. The record beside the master names the place.
 
 `crops/pink.png`, 4:1 through A2: single shot, cure, the mix by the rule, the mix held by hand, the
