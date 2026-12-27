@@ -1,0 +1,875 @@
+{
+ "kind": "record of a deck",
+ "answers": {
+  "by": "a second fresh agent who had only the page",
+  "answers": {
+   "1": [
+    "B",
+    "the green speckle is whole; in A it is a flat olive patch"
+   ],
+   "2": [
+    "alike",
+    ""
+   ],
+   "3": [
+    "B",
+    "the two glints are whole; in A they are broken up with smudges round them"
+   ],
+   "4": [
+    "A",
+    "the yellow ridge is whole; in B it is crumbled"
+   ],
+   "5": [
+    "A",
+    "the faint brown specks are kept; B loses them and has a faint smudge at the top right"
+   ],
+   "6": [
+    "B",
+    "A has a grey glow that no shot has"
+   ],
+   "7": [
+    "A",
+    "the blue streak at the lower right is kept; in B it goes into a purple haze (slight)"
+   ],
+   "8": [
+    "alike",
+    ""
+   ],
+   "9": [
+    "A",
+    "the green glint is whole; in B it is a square ring"
+   ],
+   "10": [
+    "A",
+    "B is blurred"
+   ],
+   "11": [
+    "alike",
+    ""
+   ],
+   "12": [
+    "B",
+    "the yellow edges and the small grains are as in the shot; A is swollen"
+   ],
+   "13": [
+    "A",
+    "the light and colour of the scale are as in the shot; B is dull and flat"
+   ],
+   "14": [
+    "A",
+    "B has a faint grey patch beside the white sliver (slight)"
+   ],
+   "15": [
+    "alike",
+    ""
+   ],
+   "16": [
+    "alike",
+    "both show the same rings round the yellow"
+   ],
+   "17": [
+    "B",
+    "the blue stripe and the green grains are as in the shot; A is violet and flat"
+   ],
+   "18": [
+    "A",
+    "B has a grey glow that the shot has not"
+   ],
+   "19": [
+    "alike",
+    ""
+   ],
+   "20": [
+    "alike",
+    ""
+   ],
+   "21": [
+    "A",
+    "B has a grey glow beside the blue line; else both are equally poor"
+   ],
+   "22": [
+    "B",
+    "A has a brown smudge right of the yellow and a red glint cut small"
+   ],
+   "23": [
+    "A",
+    "B is blurred"
+   ],
+   "24": [
+    "B",
+    "the middle glint is whole; in A it is broken into green rings"
+   ],
+   "25": [
+    "alike",
+    ""
+   ],
+   "26": [
+    "B",
+    "A is blurred"
+   ],
+   "27": [
+    "alike",
+    ""
+   ],
+   "28": [
+    "B",
+    "the green glint is whole; in A it is a square ring"
+   ],
+   "29": [
+    "A",
+    "the middle glint is whole; in B it is broken into green rings"
+   ],
+   "30": [
+    "B",
+    "A has a grey glow that the shot has not"
+   ],
+   "31": [
+    "alike",
+    ""
+   ],
+   "32": [
+    "alike",
+    ""
+   ],
+   "33": [
+    "A",
+    "B has a ring round the right glint and loses a small brown speck (slight)"
+   ],
+   "34": [
+    "alike",
+    ""
+   ],
+   "35": [
+    "alike",
+    ""
+   ],
+   "36": [
+    "alike",
+    ""
+   ],
+   "37": [
+    "B",
+    "A is blurred"
+   ],
+   "38": [
+    "B",
+    "the yellow keeps its size; in A it is swollen with rings; the top right is wrong in both"
+   ],
+   "39": [
+    "alike",
+    ""
+   ],
+   "40": [
+    "A",
+    "the pale scale has its edge and the brown specks are kept; B has a false grey band"
+   ],
+   "41": [
+    "A",
+    "a little more of the faint green speckle in the dark band (very slight)"
+   ],
+   "42": [
+    "A",
+    "the small yellow glint is whole; in B it is a square blotch"
+   ],
+   "43": [
+    "B",
+    "the yellow bar is nearer to its true width; in A it is swollen; both have rings"
+   ]
+  }
+ },
+ "sha256": "816c1d1dae5b37d8e9658ca74d5a28d7a6e67115c636fe01b05f4feaf9708b84",
+ "key": {
+  "names": [
+   "today",
+   "the third cure"
+  ],
+  "lot": "7",
+  "size": [
+   6336,
+   9504
+  ],
+  "rows": [
+   {
+    "n": 20,
+    "x": 3300,
+    "y": 1300,
+    "kind": "by lot",
+    "check": "",
+    "a": 1,
+    "planes": [
+     48,
+     52
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 4
+   },
+   {
+    "n": 7,
+    "x": 940,
+    "y": 3340,
+    "kind": "by lot",
+    "check": "",
+    "a": 1,
+    "planes": [
+     59
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 79
+   },
+   {
+    "n": 41,
+    "x": 2900,
+    "y": 2300,
+    "kind": "by lot",
+    "check": "",
+    "a": 1,
+    "planes": [
+     114
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 26
+   },
+   {
+    "n": 33,
+    "x": 3180,
+    "y": 1620,
+    "kind": "by lot",
+    "check": "",
+    "a": 1,
+    "planes": [
+     86
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 87
+   },
+   {
+    "n": 15,
+    "x": 4380,
+    "y": 2220,
+    "kind": "by lot",
+    "check": "",
+    "a": 0,
+    "planes": [
+     74,
+     80
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 6
+   },
+   {
+    "n": 27,
+    "x": 4660,
+    "y": 1460,
+    "kind": "by lot",
+    "check": "",
+    "a": 0,
+    "planes": [
+     21
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 8
+   },
+   {
+    "n": 31,
+    "x": 4580,
+    "y": 2180,
+    "kind": "by lot",
+    "check": "",
+    "a": 1,
+    "planes": [
+     65
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 4
+   },
+   {
+    "n": 40,
+    "x": 2460,
+    "y": 3980,
+    "kind": "by lot",
+    "check": "",
+    "a": 1,
+    "planes": [
+     137
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 141
+   },
+   {
+    "n": 22,
+    "x": 2500,
+    "y": 3020,
+    "kind": "by lot",
+    "check": "",
+    "a": 0,
+    "planes": [
+     132
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 153
+   },
+   {
+    "n": 42,
+    "x": 2900,
+    "y": 2180,
+    "kind": "by lot",
+    "check": "",
+    "a": 1,
+    "planes": [
+     112
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 191
+   },
+   {
+    "n": 17,
+    "x": 5060,
+    "y": 5660,
+    "kind": "largest",
+    "check": "",
+    "a": 0,
+    "planes": [
+     135
+    ],
+    "window": 0,
+    "shot": true,
+    "shown": 127
+   },
+   {
+    "n": 29,
+    "x": 3580,
+    "y": 1980,
+    "kind": "largest",
+    "check": "",
+    "a": 1,
+    "planes": [
+     102
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 255
+   },
+   {
+    "n": 1,
+    "x": 3780,
+    "y": 4620,
+    "kind": "largest",
+    "check": "",
+    "a": 0,
+    "planes": [
+     146
+    ],
+    "window": 0,
+    "shot": true,
+    "shown": 133
+   },
+   {
+    "n": 4,
+    "x": 2700,
+    "y": 3220,
+    "kind": "largest",
+    "check": "",
+    "a": 1,
+    "planes": [
+     136
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 166
+   },
+   {
+    "n": 12,
+    "x": 3820,
+    "y": 5660,
+    "kind": "largest",
+    "check": "",
+    "a": 0,
+    "planes": [
+     144
+    ],
+    "window": 0,
+    "shot": true,
+    "shown": 176
+   },
+   {
+    "n": 3,
+    "x": 3060,
+    "y": 1780,
+    "kind": "largest",
+    "check": "",
+    "a": 0,
+    "planes": [
+     95
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 204
+   },
+   {
+    "n": 13,
+    "x": 3300,
+    "y": 3220,
+    "kind": "largest",
+    "check": "",
+    "a": 1,
+    "planes": [
+     140
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 173
+   },
+   {
+    "n": 28,
+    "x": 2140,
+    "y": 3780,
+    "kind": "largest",
+    "check": "",
+    "a": 0,
+    "planes": [
+     128
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 199
+   },
+   {
+    "n": 38,
+    "x": 2380,
+    "y": 3220,
+    "kind": "largest",
+    "check": "",
+    "a": 0,
+    "planes": [
+     130
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 165
+   },
+   {
+    "n": 43,
+    "x": 2100,
+    "y": 2820,
+    "kind": "largest",
+    "check": "",
+    "a": 0,
+    "planes": [
+     118
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 197
+   },
+   {
+    "n": 19,
+    "x": 4740,
+    "y": 4220,
+    "kind": "flat dark",
+    "check": "",
+    "a": 1,
+    "planes": [
+     108
+    ],
+    "window": 0,
+    "shot": true,
+    "shown": 20
+   },
+   {
+    "n": 14,
+    "x": 700,
+    "y": 3860,
+    "kind": "flat dark",
+    "check": "",
+    "a": 1,
+    "planes": [
+     84
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 15
+   },
+   {
+    "n": 5,
+    "x": 2980,
+    "y": 1660,
+    "kind": "flat dark",
+    "check": "",
+    "a": 1,
+    "planes": [
+     89
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 64
+   },
+   {
+    "n": 35,
+    "x": 940,
+    "y": 3580,
+    "kind": "flat dark",
+    "check": "",
+    "a": 0,
+    "planes": [
+     64
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 5
+   },
+   {
+    "n": null,
+    "x": 1340,
+    "y": 2140,
+    "kind": "the ground",
+    "check": "",
+    "a": 0,
+    "planes": [
+     18
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 0
+   },
+   {
+    "n": null,
+    "x": 3660,
+    "y": 1220,
+    "kind": "the ground",
+    "check": "",
+    "a": 1,
+    "planes": [
+     62
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 0
+   },
+   {
+    "n": null,
+    "x": 2660,
+    "y": 660,
+    "kind": "the ground",
+    "check": "",
+    "a": 0,
+    "planes": [
+     29
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 0
+   },
+   {
+    "n": 36,
+    "x": 3020,
+    "y": 6500,
+    "kind": "outside",
+    "check": "",
+    "a": 1,
+    "window": null,
+    "shot": false,
+    "shown": 7
+   },
+   {
+    "n": 11,
+    "x": 3860,
+    "y": 3820,
+    "kind": "outside",
+    "check": "",
+    "a": 0,
+    "window": null,
+    "shot": false,
+    "shown": 107
+   },
+   {
+    "n": null,
+    "x": 4540,
+    "y": 6980,
+    "kind": "outside",
+    "check": "",
+    "a": 0,
+    "window": null,
+    "shot": false,
+    "shown": 3
+   },
+   {
+    "n": 2,
+    "x": 1500,
+    "y": 4580,
+    "kind": "outside",
+    "check": "",
+    "a": 0,
+    "window": null,
+    "shot": false,
+    "shown": 31
+   },
+   {
+    "n": 39,
+    "x": 2540,
+    "y": 2220,
+    "kind": "twin",
+    "check": "twin",
+    "a": 0,
+    "false": "",
+    "planes": [
+     104
+    ],
+    "window": 1,
+    "shot": true
+   },
+   {
+    "n": 16,
+    "x": 2740,
+    "y": 2980,
+    "kind": "twin",
+    "check": "twin",
+    "a": 0,
+    "false": "",
+    "planes": [
+     134
+    ],
+    "window": 1,
+    "shot": true
+   },
+   {
+    "n": 34,
+    "x": 3940,
+    "y": 2140,
+    "kind": "twin",
+    "check": "twin",
+    "a": 0,
+    "false": "",
+    "planes": [
+     98
+    ],
+    "window": 2,
+    "shot": true
+   },
+   {
+    "n": 32,
+    "x": 2300,
+    "y": 2180,
+    "kind": "twin",
+    "check": "twin",
+    "a": 1,
+    "false": "",
+    "planes": [
+     94
+    ],
+    "window": 1,
+    "shot": true
+   },
+   {
+    "n": 23,
+    "x": 1900,
+    "y": 3460,
+    "kind": "blurred",
+    "check": "blurred",
+    "a": 1,
+    "false": "B",
+    "by": 2,
+    "planes": [
+     109
+    ],
+    "window": 1,
+    "shot": true
+   },
+   {
+    "n": 26,
+    "x": 3940,
+    "y": 4940,
+    "kind": "blurred",
+    "check": "blurred",
+    "a": 0,
+    "false": "A",
+    "by": 2,
+    "planes": [
+     145
+    ],
+    "window": 0,
+    "shot": true
+   },
+   {
+    "n": 10,
+    "x": 2420,
+    "y": 3660,
+    "kind": "blurred",
+    "check": "blurred",
+    "a": 1,
+    "false": "B",
+    "by": 2,
+    "planes": [
+     134
+    ],
+    "window": 1,
+    "shot": true
+   },
+   {
+    "n": 37,
+    "x": 3060,
+    "y": 2380,
+    "kind": "blurred",
+    "check": "blurred",
+    "a": 0,
+    "false": "A",
+    "by": 2,
+    "planes": [
+     117
+    ],
+    "window": 2,
+    "shot": true
+   },
+   {
+    "n": 21,
+    "x": 4220,
+    "y": 5300,
+    "kind": "planted",
+    "check": "planted",
+    "a": 0,
+    "false": "B",
+    "planes": [
+     138
+    ],
+    "window": 0,
+    "shot": true
+   },
+   {
+    "n": 30,
+    "x": 4220,
+    "y": 4060,
+    "kind": "planted",
+    "check": "planted",
+    "a": 1,
+    "false": "A",
+    "planes": [
+     135
+    ],
+    "window": 0,
+    "shot": true
+   },
+   {
+    "n": 18,
+    "x": 3380,
+    "y": 1500,
+    "kind": "planted",
+    "check": "planted",
+    "a": 1,
+    "false": "B",
+    "planes": [
+     77
+    ],
+    "window": 2,
+    "shot": true
+   },
+   {
+    "n": 6,
+    "x": 4300,
+    "y": 4820,
+    "kind": "planted",
+    "check": "planted",
+    "a": 1,
+    "false": "A",
+    "planes": [
+     132
+    ],
+    "window": 0,
+    "shot": true
+   },
+   {
+    "n": 9,
+    "x": 2140,
+    "y": 3780,
+    "kind": "largest",
+    "check": "again",
+    "a": 1,
+    "planes": [
+     128
+    ],
+    "window": 1,
+    "shot": true,
+    "shown": 199,
+    "of": 28
+   },
+   {
+    "n": 24,
+    "x": 3580,
+    "y": 1980,
+    "kind": "largest",
+    "check": "again",
+    "a": 0,
+    "planes": [
+     102
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 255,
+    "of": 29
+   },
+   {
+    "n": 25,
+    "x": 4740,
+    "y": 4220,
+    "kind": "flat dark",
+    "check": "again",
+    "a": 0,
+    "planes": [
+     108
+    ],
+    "window": 0,
+    "shot": true,
+    "shown": 20,
+    "of": 19
+   },
+   {
+    "n": 8,
+    "x": 3300,
+    "y": 1300,
+    "kind": "by lot",
+    "check": "again",
+    "a": 0,
+    "planes": [
+     48,
+     52
+    ],
+    "window": 2,
+    "shot": true,
+    "shown": 4,
+    "of": 20
+   }
+  ],
+  "numbers": {
+   "cells": 5815,
+   "nearer": 3386,
+   "farther": 92,
+   "glint cells": 492,
+   "nearer without glints": 2949,
+   "farther without glints": 75,
+   "blurred farther": 0.9086844368013758,
+   "flat cells": 1
+  },
+  "held": "Both are developed with the black, white, ground key and colour limit of \"today\": white 1.17, black 1.4e-05. \"the third cure\" measured 1.091 and 4.6e-05 for itself",
+  "where": "the windows",
+  "one light": true,
+  "said": [
+   "nobody says what was done to its light: no record lies beside it",
+   "nobody says what was done to its light: no record lies beside it"
+  ],
+  "of": [
+   "83008e04edfc50a1d8e9ddc0f2cbd7e02c03b54b6427fd567eaedc01c5d7a57a",
+   "b0a110484868baa40518e2f8739b2291aad39d3429c2d594ea2fe343a0f7f3b6"
+  ],
+  "animal": "Strehl's ground, and what the animal encloses",
+  "covered": 0.52,
+  "filed": "816c1d1dae5b37d8e9658ca74d5a28d7a6e67115c636fe01b05f4feaf9708b84"
+ }
+}

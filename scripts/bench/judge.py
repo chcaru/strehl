@@ -29,6 +29,7 @@ from .look import _curve, _shown
 MANY = {'by lot': 10, 'largest': 10, 'flat dark': 4, 'the ground': 3, 'outside': 4}
 WAYS = (0, 2)                   # stops brighter: the two rows of a card
 SPREAD, FAR, BESIDE = 300, 120, 60      # pixels between two of the largest, between any two places, and between one of the largest and any other
+FAINT = 1                       # of 255, at the mean: a place that parts by less is shown brighter on the sheet
 ALIKE = 3                       # of 255: two sides that part by no more in either row are not shown
 CROP = 120                      # pixels that are kept of each place; a card shows fewer
 ROUND = 48                      # pixels: the square in which a place's sharpest shot is chosen
@@ -804,7 +805,7 @@ class Deck:
     def sheet(self, out, title='', prices=(), *, rows=12, size=100):
         """Write one tall picture for your person: a head that says who read and what came out, then the places in three columns, the old, the
         new and one single shot. PICKED places come first and are called so, then the first ones by lot, the largest, and what the new one
-        does worse. A place whose difference shows only in the dark is shown 2 stops brighter. `title`: the first line; `prices`: sentences
+        does worse. A place whose difference is faint is shown 2 stops brighter. `title`: the first line; `prices`: sentences
         of yours about what it costs; `rows`: the most places, fewer where the picture would be higher than 8,000 px."""
         from .sheet import Cuts, sheet as write
         if not isinstance(rows, int) or rows < 1:
@@ -834,10 +835,10 @@ class Deck:
             why = why and f'. "{why}"' + (f' ({"; ".join(f"{side} was {c.names[(stood[q["n"]] + k) % 2]}" for k, side in enumerate("AB"))})' if re.search(r'\b[AB]\b', why) else '')
             deep = '. A deep place: this shot is sharp in a part of it' if len(q.get('planes') or ()) > 1 else ''
             a, b = (_middle(cuts[f'{q["n"]}-{k}'], size) for k in (0, 1))
-            far = [float(np.abs(_shown(a, _Codes, s, None, None).astype(np.float32) - _shown(b, _Codes, s, None, None)).mean()) for s in WAYS]
+            far = float(np.abs(_shown(a, _Codes, 0, None, None).astype(np.float32) - _shown(b, _Codes, 0, None, None)).mean())
             return (('A PRICE. ' if q in worse else '') + f'{name.get(q["kind"], q["kind"].upper())}: ' + (f'{q["words"]}: ' if q.get('words') else '')
                     + f'{came[q["new is"]]} (card {q["n"]}, at {q["x"]}, {q["y"]}){why}{deep}', (q['x'], q['y']),
-                    *([f'{WAYS[1]} stops brighter'] if far[1] > 1.5 * far[0] else []))    # what shows mainly in the dark is shown brighter
+                    *([f'{WAYS[1]} stops brighter'] if far < FAINT else []))
         lines = [title or f'{new} against {old}']
         if c.late:
             lines.append('LATE: the key was open before the answers. This was no blind read, and its counts are no evidence.')
@@ -870,9 +871,10 @@ class Deck:
             every = [q for q in c.rows if not q['check']]
             groups = [(words, [q for q in every if q['kind'] == k]) for k, words in (
                 ('picked', 'PICKED ones, which were chosen by hand and are no average places'), ('by lot', 'BY LOT'), ('largest', 'that change most'),
-                ('flat dark', 'flat dark ones'), ('the ground', 'of the ground'), ('outside', 'outside the windows'))]
+                ('flat dark', 'flat dark ones'), ('the ground', 'places of the ground'))]
             groups.append(('that became WORSE', [q for q in every if q['new is'] == 'farther']))
-            shown = [f'{sum(q in order for q in some)} of the {len(some)} {words}' for words, some in groups if some]
+            shown = [f'{sum(q in order for q in some)} of the {len(some)} {words}' for words, some in groups
+                     if any(q in order for q in some) or some and ('PICKED' in words or 'WORSE' in words)]
             head = [*lines, f'Shown here: {"; ".join(shown)}.']
             cut = lambda which: Cuts({(q['x'], q['y']): cuts[f'{q["n"]}-{which}'] for q in order}, tuple(key['size']), said[which], 'as it is', note)
             columns = {old: cut(0), new: cut(1), 'one single shot': cut(2)}
@@ -1012,7 +1014,7 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         lot (a number): draws the same deck again. Whoever knows it can know the key; without it nobody does.
         mb (million bytes): the most that the page for a telephone may weigh. One of 40 cards weighs some 8; a heavier one is refused.
     Example:
-        import tempfile
+        import tempfile, cv2
         m = made_stack()                                 # a small beetle that a program drew
         w = window(m.stack, at=m.places['pit'], size=700, store=m.store)
         d = judge(tempfile.mkdtemp() + '/deck', {'today': fold(w), 'no last clamp': fold(w, without='clamp')}, shots=w,
@@ -1020,8 +1022,8 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         d                                                # look at every card, then answer them all at once:
         r = d.read({n: 'alike' for n in range(1, d.cards + 1)}, by='somebody who looked at nothing')
         r                                                # refused, for the hidden checks were not seen
-        r.passed
-        judge(d.folder).counts                           # the same deck in a later script: judge(folder) opens it, .read and .sheet go on
+        judge(d.folder).counts.passed                    # the same deck in a later script: judge(folder) opens it, .read and .sheet go on
+        cv2.imread(d.files[0])[..., ::-1]                # a card
     Gives: a deck: .files, a picture for each card; .page, one page for a telephone, whose text d.read takes; .cards, how many. A card shows
         the shot that is sharpest there, A, B, and a second shot where the place is deep, as it is and 2 stops brighter.
         To read one: which side is nearer to the shot in form, light and colour? Grain that only the shot has counts for neither; a thing that
@@ -1035,7 +1037,8 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         anybody count once more: judge('deck/record.json').
         d.sheet('new.png', title='...', prices=['...']), with what the cure costs, from whoever made it and not from the reader, writes the picture for your person, under 8,000 px high unless one place and your
         words fill more: a head with the counts, who read, and how many of each kind are shown; then the PICKED places, the first ones
-        by lot, some of the largest, and last what became worse. A place that changed only in the dark is shown 2 stops brighter.
+        by lot, some of the largest, and last what became worse. A place where the two differ by less than 1 of 255 at the mean is shown 2 stops
+        brighter.
         How it draws: cells of 40 px. 'by lot' any cell of the animal inside the windows, each with the same chance but for those within 60 px of
         a window's edge or 120 px of a place that has its card: only this speaks for more than itself, and no further than .covered. 'largest':
         where the two differ most as shown, by turns in smooth light and in fine drawing: the best and the worst that it does. 'flat dark' and 'the

@@ -60,43 +60,46 @@ The call is `judge`. These are its parts and what it will do:
 
 ## What was changed in the rule after the code ran, and why
 
-- **By lot is drawn first, and one of the largest may stand 60 px from a place by lot** (the rule said
-  120 px between any two). On the made animal a single changed patch had gone to the lot, and the
-  largest places then stayed away from the only place that had changed.
-- **Of the two planes that share most drawing the one with more drawing of its own is shown.** The rule,
-  as the review of the second beetle had it, always took the first of the two. On the made window, whose
-  planes stand far apart, that was the blurred neighbour at half of the places, and a reader of pixels
-  then called the sharper picture the farther one at 5 of 10. On a real stack two such planes are nearly
-  alike, so no result of the reviews is in doubt for it (ARGUED).
+- **By lot is drawn first, and one of the largest may stand 60 px from a place by lot** (the rule
+  said 120 px between any two). On the made animal a single changed patch had gone to the lot, and
+  the largest places then stayed away from the only place that had changed.
+- **Of the two planes that share most drawing the one with more drawing of its own is shown.** The
+  rule, as the review of the second beetle had it, always took the first of the two. On the made
+  window, whose planes stand far apart, that was the blurred neighbour at half of the places, and a
+  reader of pixels then called the sharper picture the farther one at 5 of 10. On a real stack two
+  such planes are nearly alike, so no result of the reviews is in doubt for it (ARGUED).
 - **The false light goes on the darkest spot near the middle,** or a glint hides it.
-- **The spoilt sides are A and B equally often.** In the first trial deck all four blurred sides were B.
-- **Largest places need a difference.** Where nothing differs, none is drawn. In a picture smaller than
-  3,000 px they stand 120 px apart, not 300.
-- **A blur that does not show is made stronger.** A side is blurred by 2 px, by 3 or by 5, the first that
-  parts from the other by 4 of 255 (rms) at one of up to twelve places. Else a deck of two soft pictures
-  would fail a reader for a blur that nobody can see.
-- **By numbers a cell counts only where its two shots are alike to 0.9** (the rule had no such condition).
-  On the made stack, whose 16 planes stand far apart, the mean of two shots is itself soft: the sharper
-  master was nearer at 53 cells and farther at 67, while the figure's own check, the blurred picture,
-  passed. With the condition 37 and 4. On the green scarab, with its fine steps, 1,695 of 1,696 cells of
-  one window stay (MEASURED). `test_the_sharper_master_is_nearer` holds it.
+- **The spoilt sides are A and B equally often.** In the first trial deck all four blurred sides
+  were B.
+- **Largest places need a difference.** Where nothing differs, none is drawn. In a picture smaller
+  than 3,000 px they stand 120 px apart, not 300.
+- **A blur that does not show is made stronger.** A side is blurred by 2 px, by 3 or by 5, the first
+  that parts from the other by 4 of 255 (rms) at one of up to twelve places. Else a deck of two soft
+  pictures would fail a reader for a blur that nobody can see.
+- **By numbers a cell counts only where its two shots are alike to 0.9** (the rule had no such
+  condition). On the made stack, whose 16 planes stand far apart, the mean of two shots is itself
+  soft: the sharper master was nearer at 53 cells and farther at 67, while the figure's own check,
+  the blurred picture, passed. With the condition 37 and 4. On the green scarab, with its fine
+  steps, 1,695 of 1,696 cells of one window stay (MEASURED). `test_the_sharper_master_is_nearer`
+  holds it.
 
 ## What is built
 
-`judge(out, {'today': a, 'the cure': b}, shots=windows)` makes the deck, `d.read(answers, by=...)` files
-the answers and gives the counts, `d.sheet(...)` writes the picture for the owner, and `judge(folder)` or
-`judge('record.json')` opens a deck or counts it again. Beside it: `sheet` has a head (`head=`), and the
-pages of `drawing` and `price` say that they want the camera's own colours. The page of `judge` is the
-manual; what follows is only what does not stand there.
+`judge(out, {'today': a, 'the cure': b}, shots=windows)` makes the deck, `d.read(answers, by=...)`
+files the answers and gives the counts, `d.sheet(...)` writes the picture for the owner, and
+`judge(folder)` or `judge('record.json')` opens a deck or counts it again. Beside it: `sheet` has a
+head (`head=`), and the pages of `drawing` and `price` say that they want the camera's own colours.
+The page of `judge` is the manual; what follows is only what does not stand there.
 
-- **The matrix from the camera's colours to the master's** is a fit of the windows' own merges to the
-  first master, one for all windows, with the glints masked and the light blurred by 12 px, so that a
-  softer merge does not change the colours. Fitted one by one, the three windows of the green scarab give
-  the three large entries alike to 0.4, 2.5 and 1.0 %, and the fit is off by 0.3 to 2.6 % at the middle
-  (MEASURED). A window that is off by 10 % or more is refused as one of another photograph.
-- **Only the green of a plane is read** in the pass that looks for the sharp shot: a third of the file,
-  its hash looked at as always. Three windows of 182 planes and four whole develops took under two
-  minutes in all (one run, no timing in the sense of rule 51).
+- **The matrix from the camera's colours to the master's** is a fit of the windows' own merges to
+  the first master, one for all windows, with the glints masked and the light blurred by 12 px, so
+  that a softer merge does not change the colours. Fitted one by one, the three windows of the green
+  scarab give the three large entries alike to 0.4, 2.5 and 1.0 %, and the fit is off by 0.3 to 2.6
+  % at the middle (MEASURED). A window that is off by 10 % or more is refused as one of another
+  photograph.
+- **Only the green of a plane is read** in the pass that looks for the sharp shot: a third of the
+  file, its hash looked at as always. Three windows of 182 planes and four whole develops took under
+  two minutes in all (one run, no timing in the sense of rule 51).
 
 ## The lines
 
@@ -108,3 +111,86 @@ manual; what follows is only what does not stand there.
 | d | Held for the second beetle: all 14 published rows and all 16 checks from its key and answers. For the scarab's third cure too (24, 4, 0 of 28; 16, 12, 0 of 28), but **its key is not committed**, so its sides cannot be checked: the recount starts from the names in `blind-tell.txt`, and the committed answers hold the same words. `recount.py` prints it |
 | e | Held |
 | f | Held over 300 decks of 10 places: nearer at half of them, and refused each time. Without the twins such a reader would pass where all spoilt sides are B |
+| g | Held, twice. See below |
+| h | The author's own page was read against the code twice by a reviewer who had not written it, and used twice by agents who had only the page. The first screen has 45 lines, and `AGENTS.md` is as it was |
+
+### Line g: two fresh readers of the green scarab
+
+Both read `scarab-unset` against `scarab-cure3`, single shots from three kept windows, with nothing
+but the page. The first made its own deck with the first form of the call; the second opened a deck
+that had been made for it with the mended one, by another lot. Both passed all 16 checks (MEASURED).
+
+| Nearer, alike, farther | First reader | Second reader | The reviewer before them |
+| --- | --- | --- | --- |
+| By lot | 7, 3, 0 | 6, 4, 0 | |
+| Largest | 10, 0, 0 | 10, 0, 0 | |
+| Flat dark | 4, 0, 0 | 2, 2, 0 | |
+| All places with a single shot | 21, 3, 0 of 24 | 18, 6, 0 of 24 | 24, 4, 0 of 28 |
+| The ground | 3 alike by numbers | 3 alike by numbers | |
+| Outside the windows, by form | 2 better, 2 alike | 3 alike, 1 alike by numbers | |
+| By numbers, cells | 3,350 nearer, 97 farther of 5,817 | 3,386 nearer, 92 farther of 5,815 | |
+
+They point the same way as the reviewer's. The numbers differ because the places do. The reviewer
+had 8 largest, 12 by lot (10 nearer) and 8 more by lot where the picture is lit (6 nearer). Here the
+places by lot come from all of the animal inside the windows, dark or not, and in the dark the two
+are often alike. The second reader is the stricter one: it looked again at six cards before it
+filed, and two went from "alike" to a slight side. With the one of these that was by lot left at
+"alike", the line by lot would be 5, 5, 0. **The windows hold 52 % of the animal**, and the places
+by lot say nothing of the rest.
+
+Both decks can be counted again from their records: `judge('reader-1.json')` and
+`judge('reader-2.json')`, in this folder.
+
+By hand the first reader wrote three short scripts, the second two: the answers and the sheet.
+Neither had to work round the call.
+
+## What the readers and the reviewer found, and what was done
+
+The reviewer had 15 findings in the first round and seven in the second, the readers some twenty.
+All of the reviewer's are mended but for what stands under "What is open". The gravest:
+
+- **A second shot could stand in the first one's column** in a deck of two merges, where its plane
+  has the lower number.
+- **Answers could be taken away, and others filed after the key was open,** without a mark. Now the
+  sealed key remembers the first hash: the deck is LATE for good, and its record is written anew.
+- **The colours of the windows hung on how sharp the first master was**, by up to 15 % on a made
+  case. The fit is now blind to it, to 0.7 % (the reviewer's figures).
+- **"Only this speaks for the whole picture" was false.** The counts and the sheet now say which
+  part of the animal the places by lot stand for. The first mend was wrong for two merges, where the
+  rest of the animal is not seen, and claimed all of it: there it now says that this is not known.
+- **The figure over all cells pointed the wrong way** on a stack of coarse steps. See `SAME` above.
+  A test that the review asked for found this, not the review.
+- **The sheet quoted "A" and "B"**, which nobody who sees only the sheet can know. It says now who
+  they were. It also says how many places of each kind it shows, and never leaves out what became
+  worse while something did.
+- **A twin was no twin on the telephone:** the JPEG of the page made the two sides differ by up to
+  32 of 255. The squares now stand a multiple of 8 px apart, and both sides are equal there too.
+- **Nine faults that the reviewer put in on purpose passed all tests**, and three more in the second
+  round. Each has a test now that fails on it (MEASURED: 21 such faults, one at a time, all caught).
+
+The last mends, after the second round, were checked by their author only.
+
+## What was run
+
+On the branch with main 016109183 in it and that head's programs: `test-bench-judge.py` (47 tests, two
+of them with real masters), and the sets of the help pages, the gaps, compose, finish, guards, lost, m1,
+measure, p1, replay, rule, shelf, studies, history and the history's file, all without a failure of the
+code. Four tests ended for want of memory under the lane's own limit of 2.5 GB a process, two of m1 and
+two of the help pages. They passed when run by themselves, the help's two with the made stack drawn one
+shot at a time. `shelf.py --check`, `studies.py --check` and the design's own check are sound.
+
+## What is open
+
+- **The checks are coarse.** Both readers knew the blurred and the lit sides at once, and knew
+  places that came twice. The checks prove that somebody looked, not that the eye is fine enough for
+  a slight change. A blur near the size of the real change, and repeats cut a little aside, would
+  say more (ARGUED).
+- **Cards are not independent.** After ten cards a reader can tell "the same one again" by its
+  faults. No form of the deck prevents that where the old picture has faults of its own.
+- **No measure of grain on the scarab:** its windows hold one flat dark cell without drawing, and
+  the figure needs 20.
+- **Two finished files** are not held under one light: only masters are developed here.
+- **The scarab's half of line d** is a count of names, for its key was never committed.
+- `sheet` begins at the very edge of the picture, and a deep place shows only its first shot there.
+- The deck has been read by agents only. **No person has answered one on a telephone yet**
+  (UNVERIFIED).

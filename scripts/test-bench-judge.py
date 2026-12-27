@@ -623,6 +623,7 @@ class WhatItTakes(Decks):
         first = next(q for q in d._open()[0]['rows'] if q['kind'] == 'by lot' and not q['check'] and q['n'])
         said = self.right(d)
         d.read(said | {first['n']: said[first['n']] + ': the hair in B is broken'} | {last['n']: 'AB'[last['a'] == 1]} | {q['n']: 'AB'[q['a'] == 1] for q in d._open()[0]['rows'] if q.get('of') == last['n']}, by='x')
+        self.assertTrue(all(t.startswith('A PRICE') for t, _ in quiet(d.sheet, self.root / 'one.png', rows=1).cuts))     # even where one place has room
         head, s = self.heads(d, rows=6)
         why = next(t for t, _ in s.cuts if 'the hair in B' in t)                 # nobody who sees the sheet knows who A and B were
         self.assertIn(f'(A was the {("old", "new")[first["a"]]} one; B was the {("new", "old")[first["a"]]} one)', why)
