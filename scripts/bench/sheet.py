@@ -6,6 +6,7 @@ import numpy as np
 
 from . import _same_place, closed, draw, faces
 from . import page as leaf
+from .detail import blur
 from .help import call
 from .look import _curve, _shown, _side, save
 from .marks import Image, Words
@@ -217,6 +218,68 @@ class Sheet:
             ['  ' + line for line in self.said] + [f'  Not on the sheet, for it leaves the house: {name}: {words}' for name, words in self.kept_back.items()])
 
 
+SHOTS = ('sharp', 'sharp in the dark')
+LIT = 4000                                          # sensor steps: what is brighter is no dark part
+OVER = .1                                           # what two shots must share, in noises squared, or nothing is sharp there
+
+
+class _One:
+    """One single shot of a window as a column has it: its light, and the plane that it is."""
+
+    def __init__(self, w, k, how):
+        self.light, self._source = np.asarray(w.planes[k], np.float32), f'single shot, plane {w.numbers[k]} of the stack, {how}'
+
+
+def _share(w, places, half, lit=np.inf):
+    """[place, k]: how much finest detail planes k and k + 1 share at each place, in noises squared: noise shares none. It is the middle of
+    blocks of 8 px, and a block with light over `lit` in either plane says nothing. -inf where none is left."""
+    x0, y0 = w.where(0, 0)
+    out, last = np.full((len(places), len(w.numbers) - 1), -np.inf), None
+    for k in range(len(w.numbers)):
+        light, noise = w._both(k)
+        now = []
+        for x, y in places:
+            at = np.s_[max(int(y) - y0 - half, 0):int(y) - y0 + half, max(int(x) - x0 - half, 0):int(x) - x0 + half]
+            g = np.asarray(light[at][..., 1], np.float32)
+            now.append(np.where(g > lit, np.nan, (g - blur(g, 1.2)) / np.sqrt(np.maximum(noise[at], 1e-6))))
+        for q, v in enumerate(now if last else ()):
+            v = v * last[q]
+            h, wide = (n // 8 * 8 for n in v.shape)
+            blocks = v[:h, :wide].reshape(h // 8, 8, wide // 8, 8).mean((1, 3))
+            if np.isfinite(blocks).any():
+                out[q, k - 1] = np.nanmedian(blocks)
+        last = now
+    return out
+
+
+def _shots_there(w, words, places, size):
+    """{word: [the shot that is sharp at each place]}. 'sharp': as `judge` chooses it, by the drawing that a shot shares with the next. 'sharp in
+    the dark': by the finest detail that it shares with the next where neither has light over LIT."""
+    x0, y0 = w.where(0, 0)
+    half = max(int(size), 32) // 2
+    for x, y in places:
+        if not (x0 <= x < x0 + w.shape[1] and y0 <= y < y0 + w.shape[0]):
+            raise ValueError(f'{x}, {y} is not in the window\'s place, which begins at {x0}, {y0} and is {w.shape[1]} x {w.shape[0]}')
+    out = {}
+    for word in words:
+        dark = word == 'sharp in the dark'
+        share = _share(w, places, half, LIT if dark else np.inf)
+        if dark:
+            bare = np.isinf(share).all(1)
+            if bare.any():
+                raise ValueError(f'at {places[int(np.argmax(bare))]} nothing is under {LIT} sensor steps in two shots that follow each other: it has '
+                                 'no dark part. Take \'sharp\'')
+            chosen = share.argmax(1)
+        else:
+            from .judge import _Shots
+            chosen = np.array([one for one, _ in _Shots(w, places, cells=False).planes])
+        out[word] = []
+        for q, k in enumerate(map(int, chosen)):
+            sure = share[q, max(k - 1, 0):k + 1].max() > OVER
+            out[word].append(_One(w, k, ('the sharpest there' + ' in the dark part' * dark) if sure else 'a guess: no shot is sharp there'))
+    return out
+
+
 class _Page:
     """Marks from the top down."""
 
@@ -251,12 +314,15 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
     Group: Beside the calls
     Asked as: sheet for the phone, telephone, send him pictures, before and after, side by side for the owner, contact
         sheet, titled rows, crops in a row, several places in one picture, single shot beside today, strip, report picture, mobile,
-        whatsapp, compare versions
+        whatsapp, compare versions, crops of single shots, shots beside the arms, single shot beside the merges, planes and merges in one light, sharp shot
+        and arms side by side, true pixels of planes, crops of the arms
     Arguments:
         out (a new .png file): where it is written.
         columns ({name: what stands there}): one or more, such as {'today': a, 'the cure': b}. A picture as look takes it:
             what finish or develop gave, a photograph, a kept name, a file. Or, with w=, merges and planes of a window. A
-            list gives one for each row, as for single shots: every place has another sharp plane.
+            list gives one for each row. With w= a column may be a word too: 'sharp' is at each row the single shot that is sharp
+            there, and 'sharp in the dark' the one that is sharp where no glint is. The foot names the
+            planes, and says where it is a guess, for no shot is sharp there.
         rows (a list): one (title, (x, y)) for each place, x, y as in the full-size picture. After them how it is
             shown, one line of pictures for each: 'as it is', which it is without a word, '2 stops brighter', '2 stops darker',
             or 'full size', where one pixel is one pixel. ('The ground', (300, 90), 'as it is', '2 stops brighter').
@@ -271,9 +337,8 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
         m = made_stack()                                 # a small beetle that a program drew
         w = window(m.stack, at=m.places['mirror'], size=600, store=m.store)
         x, y = m.places['mirror']
-        shot = w.planes[w.numbers.index(m.sharp['mirror'])]
         s = sheet(tempfile.mkdtemp() + '/mirror.png',
-                  {'one single shot': shot, 'today': fold(w), 'the last clamp left out': fold(w, without='clamp')},
+                  {'one single shot': 'sharp', 'today': fold(w), 'the last clamp left out': fold(w, without='clamp')},
                   [('The mirror and what lies round it', (x, y)), ('The dark beside it', (x + 60, y), '2 stops brighter', 'full size')],
                   w=w, foot='A beetle that a program drew.')
         print(s)
@@ -284,11 +349,12 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
         light and switches it was made. It says too what was done to the light, drawn, mixed or NOT TIMED, and what is still to be checked: of a
         layer, of a merge that was handed in, and of a file whose record lies beside it. Developed pictures are shown as they are; brighter lightens the picture after Develop, as look(stops=2) does. Merges are shown in the camera's own
         colours, and one white for the whole row: the brightest hundredth of its brightest column burns out.
+        Every arm beside the shot: columns={'one shot': 'sharp'} | arms(w, {...}), with w=w.
         Many planes beside the merge, for your own eyes: columns={f'plane {n}': w.planes[w.numbers.index(n)] for n in
         (90, 96, 102, 108)} | {'the merge': a}, with w=w and wide=2400. Several masters beside one shot: each master as
         a photograph or a finished file, the shot through finish.
     Costs: for each finished or developed picture and place not seen before, a short run of Strehl's Develop. Merges and
-        planes cost nothing.
+        planes cost nothing. A word for a column reads every plane once.
     Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Know that two pictures of one
         size were turned, cut or exposed otherwise, or that you changed the .light of a merge after it was made. Know a name in your words: it refuses paths, days, serial numbers and
         addresses there, as every page does, but takes the bare name of a file, a folder or a person. What a picture says of
@@ -322,6 +388,10 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
     head = [head] if isinstance(head, str) else list(head)
     leaf.check_words(None, foot=foot, head=' '.join(head), **{f'the_title_of_row_{n}': r[0] for n, r in enumerate(rows, 1)},
                      **{f'the_name_of_column_{n}': name for n, name in enumerate(columns, 1)})
+    if w is not None:
+        words = {what for what in columns.values() if isinstance(what, str) and what in SHOTS}
+        found = _shots_there(w, sorted(words), [r[1] for r in rows], size)
+        columns = {name: found[what] if isinstance(what, str) and what in SHOTS else what for name, what in columns.items()}
     cols = [_Column(name, what, len(rows)) for name, what in columns.items()]
     tile = (wide - GAP * (len(cols) - 1)) // len(cols)
     if tile < LEAST:

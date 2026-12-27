@@ -1125,7 +1125,7 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
     Group: Beside the calls
     Asked as: judge two renders, blind read, blind look, blind deck, is the cure better, nearer to the shot, nearer farther alike, review a
         render, verdict, count places, whole render against another, hidden checks, answer key, places by lot, compare two masters, compare
-        two merges, compare two folds of a window
+        two merges, compare two folds of a window, decide between two arms, which of two arms is nearer to the shots, two arms read blind
     Arguments:
         out (a new folder): where the deck goes. Without pictures it is an old one, or the record.json of one, and is opened again.
         pictures (two by name, the old one first): {'today': a, 'the cure': b}. Two masters: a .tiff, a folder with a master.tiff in it, or

@@ -25,7 +25,7 @@ class Finish:
     window. `about` has the engine's notes, `said` its lines, `warnings` what it warned of. `marks` says what a merge that you
     gave is: by which rule, or only that it was handed in; [] for the engine's own. develop writes them beside the file."""
 
-    merge = None
+    merge = _lying = _numbers_from = None
     _made_from = 'light that nobody named'                # in words, for the foot of a sheet
     marks = ()
 
@@ -133,14 +133,23 @@ def _made_from(w, recipe, light, measured=None, alone=False, same_build=True):
             + ('' if same_build else ', for a look only: another build filled the window'))
 
 
+def _unrestored(w, measured, to):
+    """The whole picture's numbers with no restoration among them, as a file for the program."""
+    file = pathlib.Path(measured or w.folder / 'finish.json')
+    if not file.is_file():
+        raise RuntimeError(f'this window holds no finish.json, and without= changes one: give measured=. {_how_to_fill(w)}')
+    to.write_text(json.dumps(json.loads(file.read_text('utf-8')) | {'restoration': 'Off', 'key': None}), 'utf-8')
+    return to
+
+
 @call
-def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False, camera=None, filled_by=None):
+def finish(w, recipe=None, *, light=None, without=None, on='card', measured=None, alone=False, camera=None, filled_by=None):
     """Takes an opened place on to the finished picture: glint layer, restoration, colour.
 
     When: This merge is better. Will the finished picture show it, or does a later step undo it?
     Changes: nothing. It is a try: neither the window, the photograph nor any file is touched. It never asks.
     Group: Beside the calls
-    Asked as: after the restoration, finished place, as the photograph will show it, glint layer switch, does the
+    Asked as: after the restoration, restoration off, without the restoration, unsharpened, finished place, as the photograph will show it, glint layer switch, does the
         restoration bring it back, sharpened, my own merge as a photograph, without a whole render
     Arguments:
         w (a window): what `window` gave.
@@ -151,6 +160,7 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             recipe takes only switches that act after the merge. Give the merge itself, not its .light: it knows its place, so
             that of another one is refused, and .marks names its rule. Of an array .marks says that it was handed in, not timed,
             not cleared. develop writes that beside the file.
+        without ('restoration'): leaves the restoration out. The glint layer has a switch for that, STREHL_GLINT_LAYER=off.
         on ('card' or 'processor'): where the merge and the restoration's filter are worked out.
         measured (a file): the whole picture's numbers, for a window that holds none of its own, or to try others.
         alone (True or False): measures the lens's blur anew, on this window alone. A switch of that measurement
@@ -190,8 +200,15 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         shots: what acts before the merge is settled when a window is filled: window(switches=...).
     Near: fold, replay, look, develop
     """
+    if without not in (None, 'restoration'):
+        raise ValueError(f"without= is 'restoration' here, not {without!r}. A part of the merge is left out by fold(w, without=...), and "
+                         'finish(w, light=...) carries that on')
+    if without and alone:
+        raise ValueError('alone=True measures the lens for the restoration, and without= leaves that out: take one of the two')
     out = pathlib.Path(tempfile.mkdtemp(prefix='finish-', dir=w.store))
     try:
+        if without:
+            measured = _unrestored(w, measured, out / 'numbers.json')
         cmd = [_program(w.program), 'window', w.folder, '--on', on, '--finish', '--out', out / 'fold']
         # With a merge of your own nothing folds, so only what acts after it is taken.
         cmd += ['--as-filled'] if recipe is None else []
@@ -203,6 +220,9 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
             marks = marks_of_light(light, lying.tobytes() == (w.folder / 'whole.f32').read_bytes())
             lying.tofile(out / 'light.f32')
             cmd += ['--light', out / 'light.f32']
+        numbers = pathlib.Path(measured or w.folder / 'finish.json')
+        numbers = json.loads(numbers.read_text('utf-8')) if numbers.is_file() else {}
+        numbers = {k: numbers.get(k) for k in ('gains', 'matrix')}      # what leads its colours back to the camera's
         cmd += ['--measured', pathlib.Path(measured).resolve()] if measured else []
         cmd += ['--alone'] if alone else []
         cmd += ['--camera', camera] if camera else []
@@ -221,9 +241,10 @@ def finish(w, recipe=None, *, light=None, on='card', measured=None, alone=False,
         if not told['same_build']:
             _aloud(f'for a look only: another build filled this window, {w.build}')
         about = told['finished'] if light is not None else told[on]['finished']
-        a = Finish(w, about, said, tifffile.imread(out / 'fold' / about['file']))
-        a._made_from = _made_from(w, recipe, light, measured, alone, told['same_build'])
-        a.marks = marks
+        lying_light = tifffile.imread(out / 'fold' / about['file'])
+        a = Finish(w, about, said, lying_light)
+        a._made_from = _made_from(w, recipe, light, None if without else measured, alone, told['same_build']) + (', without the restoration' if without else '')
+        a.marks, a._lying, a._numbers_from = marks, lying_light, numbers
         if light is None:
             flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])
             a.merge = w._stand(_picture(w, flat))
