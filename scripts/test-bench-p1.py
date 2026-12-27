@@ -1146,8 +1146,12 @@ class Turns(unittest.TestCase):
         first.kill()
         first.wait()
         self.assertTrue(self.until(lambda: not self.names('first')))
+        if os.name == 'nt':                                                         # all that it started ended with it:
+            self.assertTrue(self.until(lambda: 'held\n' in third.said))             # the next one takes its lock over
+            self.assertIn('gpu.lock was taken over, for its program is gone: first a test', ''.join(third.said))
+            return
         time.sleep(2)
-        self.assertTrue(self.lock.exists())                                         # the lock of a dead holder stands,
+        self.assertTrue(self.lock.exists())                                         # elsewhere the lock of a dead holder stands,
         self.assertNotIn('held\n', third.said)
         self.assertTrue(self.until(lambda: 'waiting' in ''.join(third.said)))
         late = self.start('late')                                                   # and is named
