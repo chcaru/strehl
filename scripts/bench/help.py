@@ -158,6 +158,15 @@ RENDER = (                                      # `python scripts/bench render`:
     ('By a recipe', 'render.fold(stack, recipe=file). A recipe names every switch itself, and switches= is refused beside it.'),
     ('What it cannot', 'say that the picture is better: judge has the two masters read blind, and drawing(w, stack(master), sizes=True) says how strongly one '
      'draws. A switch that is not cleared marks the master, and every file made of it says so.'))
+SWITCHES = (                                    # `python scripts/bench switches`: for whoever adds one to the engine or changes one
+    'What a switch does, what it takes and what it still owes stands in one list. A test fails where the list and the engine part.',
+    ('The page of one', 'its name: python scripts/bench STREHL_SITE_LIFT_DETAIL.'),
+    ('The list', 'crates/strehl-cli/src/switches.toml. Its first lines say what each entry means. The evidence for a default stands in '
+     'scripts/check-defaults.py.'),
+    ('Its copy on the shelf', 'shelf/switches.toml, for a checkout without the engine, and shelf/index.txt, which has a line for each switch. '
+     'Whoever changes the list makes both again, in the same commit: python scripts/shelf.py --switches crates/strehl-cli/src/switches.toml. '
+     'Then python scripts/shelf.py --check says whether they agree.'),
+    ('To try one', 'arms(w, {...}) at a kept place, for one that acts in the merge or after it. python scripts/bench render has a whole stack.'))
 RENDERS = ('from bench import render, stack',
            "r = render.fold('beetle', switches={'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})",
            "S = stack(r['folder'] + '/master.tiff')")
@@ -187,10 +196,11 @@ def help(what=None, *, run=False):
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
-        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', 'render', or a thing in your hand): nothing
+        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', 'render', 'switches', or a thing in your hand): nothing
             gives the one screen; a sentence is a search; 'tour' runs every call on the made beetle; 'guards' says what
             cannot be taken back; 'queue' how to share a graphics card, 'disk' what may be
-            deleted, 'render' how a whole stack is rendered under a switch; a window or a merge says what it holds.
+            deleted, 'render' how a whole stack is rendered under a switch, 'switches' where
+            the engine's switches are listed; the name of a switch has its page; a window or a merge says what it holds.
         run (True or False): with a call, runs its example here and now.
     Example:
         help('this pit looks painted')
@@ -213,6 +223,8 @@ def help(what=None, *, run=False):
         text = disk()
     elif isinstance(what, str) and what == 'render':
         text = whole_render()
+    elif isinstance(what, str) and what == 'switches':
+        text = _rows('THE SWITCHES OF THE ENGINE, AND WHO CHANGES THEIR LIST.', SWITCHES)
     elif isinstance(what, str) and what.strip() in _switches():
         text = _switch_page(what.strip())
     elif name in CALLS and (isinstance(what, str) or what is CALLS[name]):
@@ -285,6 +297,10 @@ def whole_render():
     first, *rows = RENDER
     return '\n'.join(['HOW A WHOLE STACK IS RENDERED UNDER A SWITCH.', '', *_wrap(first, 98), '', *(f'      {line}' for line in RENDERS), '',
                       *(line for head, body in rows for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
+
+
+def _rows(head, page):
+    return '\n'.join([head, '', *_wrap(page[0], 98), '', *(line for name, body in page[1:] for line in _wrap(f'{name}: {body}', 98, '  - ', '    '))])
 
 
 def _switches():
@@ -601,6 +617,9 @@ def _cards():
            'render a whole stack, whole render, render the whole picture, render with a switch, render under another recipe, whole stack with a '
            'switch, merge the whole stack, new master, make a master, stack again as a whole',
            ' '.join([RENDER[0], *(' '.join(r) for r in RENDER[1:])]))
+    yield ('a page', 'switches', 'The list of the engine\'s switches, and what else to mend when one is added.',
+           'add a switch, new switch, a switch was added, register of switches, list of switches, engine switches, change a switch, switch of the engine',
+           ' '.join([SWITCHES[0], *(' '.join(r) for r in SWITCHES[1:])]))
     for p in _planned().values():
         if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
             continue

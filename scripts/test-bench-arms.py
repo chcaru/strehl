@@ -637,6 +637,7 @@ TYPED = {
     'finish': ('restoration off', 'finish without the restoration'),
     'replay': ('replay a smaller place of a kept window', 'replay a smaller piece of a window'),
     'queue': ('one turn on the card for a test program', 'hold the card for my own program', 'wait for the card with a build', 'the queue for builds and the card'),
+    'switches': ('add a switch to the engine', 'where is the register of switches', 'I added a new switch'),
     'render': ('render a whole stack with a switch', 'whole render under another recipe')}
 
 
@@ -652,7 +653,7 @@ class Words(unittest.TestCase):
                     self.assertRegex(out.getvalue(), rf'(?m)^  {name} \(', words)
 
     def test_the_pages_say_how_a_smaller_place_and_a_turn_are_had(self):
-        for page, says in (('replay', 'window(folder, at=(x, y), size=300)'), ('queue', 'render.held')):
+        for page, says in (('switches', 'python scripts/shelf.py --switches crates/strehl-cli/src/switches.toml'), ('replay', 'window(folder, at=(x, y), size=300)'), ('queue', 'render.held')):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 bench.help(page)
