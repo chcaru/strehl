@@ -71,24 +71,43 @@ QUEUE = (                                       # `python scripts/bench queue`: 
     'A PC that several share may keep a folder for its lock and its queue. BENCH_LOCKS names that folder: ask whoever '
     'keeps the PC, for the bench knows none by itself. BENCH_LANE is your name in the queue, and BENCH_HOME a folder of '
     'your own, where a hold keeps its notes. WITHOUT BENCH_LOCKS THE BENCH TAKES NO LOCK AND LOOKS AT NO LOCK FOLDER: '
-    'look, develop and offer go on at once, whoever has the card, and so does render.held, below, which says so. A window that '
-    'has to render looks at the memory once, and refuses where it is too short.',
+    'look, develop and offer go on at once, whoever has the card, and so does render.held, below, which says so. A new window '
+    'or a whole render waits only for another job of that kind, for two of them never run at once on this PC. It looks at the memory once, and refuses where that is too short.',
+    ('Wants the PC to itself', 'window for a new place, a whole render by render.fold, and strehl stack given to render.run: they have '
+     'the program read EVERY SHOT of a stack. The most that was seen is 24 to 40 GB of memory, for one to four minutes, and two at once '
+     'run a PC of 64 GB out of memory. Each says before it starts what it expects. One runs at a time. Shots of less than 1 GB in all '
+     'are a small job.'),
+    ('How it gets the PC', 'when it comes, and its memory is in reach, no small job starts any more; those that run end, then it runs, '
+     'and the small ones go on after it. So keep a hold of your own short. In reach means for ten looks, a second apart, with what the '
+     'running ones will give back. A lock made by hand gives nothing back that the bench could see. A whole job that has just run '
+     'hands its turn on to the next at once, but after a quarter of an hour of them the small ones have five minutes.'),
+    ('When it does not get it', 'if the memory is gone for three looks in a row the small ones may start, and for a minute no whole job '
+     'stops them. After twelve minutes without its turn, for small jobs that do not end or memory that comes and goes, it lets them go '
+     'for a quarter of an hour. So they never stand still for longer than twelve minutes at a stretch for a whole job that does not run. '
+     'Its own wait has no end. Where the program that started yours holds a lock, or yours does by hand, it refuses at once: each would '
+     'wait for the other, and everybody for both. It finds that program through shell scripts too. Where one between them has ended and '
+     'nobody can say, it refuses as well.'),
+    ('The memory of a whole job', 'before it starts this PC must be able to promise 8 GB more than the job takes: BENCH_SPARE_GB names '
+     'another figure. Where BENCH_NEED_GB is set, that alone counts. When less than 3 GB can be promised while it runs, it is ended, for '
+     'the programs of others go first. A program that takes memory by leaps can still be quicker than that. So start none beside a '
+     'large build of something else.'),
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
      'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
-     'look also three places and more, beside=, "grid" and "all". And a window that has to render. Each asks for 27 GB '
-     'of free memory; a window of few shots for 2, or for what BENCH_NEED_GB says.'),
-    ('Starts the engine and does NOT wait', 'renders, fold, finish, why, replay, by_size, '
+     'look also three places and more, beside=, "grid" and "all". Each asks for 27 GB of free memory; a new window of a '
+     'small stack for 2.'),
+    ('Starts the engine and takes no turn', 'it waits only while the sign of a whole job stands, or that of whoever keeps the PC, and not inside a turn of yours or of the program that started yours: renders, fold, finish, why, replay, by_size, '
      'written_by and the like, which fold; peek, and lost with the shots; one or two places in look; the places that sheet '
      'and price develop, and .white() of a picture, but where the whole has to be made for them, as for Relief, it waits; the quick side of '
      'look(quick=True), but not a photograph beside it, whose whole is made the first time; and the short first run for new '
-     'settings; every example (run ...) and the tour, but for a window that they render; a study, which takes no turn of its '
+     'settings; every example (run ...) and the tour, but for a window of the made stack; a study, which takes no turn of its '
      'own. If your PC wants a turn for these, take one hold round them:'),
 )
 HOLD = ('from bench import render                             # with BENCH_LOCKS it needs BENCH_HOME too',
         "with render.held('what for', need=12):               # GB that must be free. It waits, prints, and gives back",
         '    folds = [fold(w), fold(w, without=\'clamp\')]      # several in one hold: you wait once',
-        '# 12 is for folds and places. With a window in it that has to render leave need= out: it is 27 then')
-HELD = ('Inside a hold look, develop, offer and window do not wait again. Start no program in it that takes a hold too: where no '
+        "with render.whole('what for', the_shots):            # a new window or two, or a program of yours that reads all",
+        '    w = window(the_shots, at=(3100, 4700))           # and what you fold of them, in one turn')
+HELD = ('Inside a hold look, develop and offer do not wait again. Where BENCH_LOCKS is set, a new window and render.fold refuse inside held, and go on inside whole. For a second read of every shot give render.whole the switches= too. Start no program in it that takes a hold too: where no '
         'other lock is free, or too little memory, it waits for you, and if you wait for it, neither ever goes on. The lock is a folder, gpu.lock, '
         'and one job has it at a time. A PC that carries more says so in the file slots.txt of its lock folder, a number '
         'from 1 to 9: with 3 there are also gpu2.lock and gpu3.lock, and the oldest three tickets may run, if there is '
@@ -96,9 +115,13 @@ HELD = ('Inside a hold look, develop, offer and window do not wait again. Start 
         'nobody knows then: ask for no less than you need. With render.held a lane has two tickets in the queue at most, '
         'or as many as there are locks. A job that asks for more memory than the PC has in all is refused at once. Work that needs no engine, such as lost(w, at, shots=False), texture and along, '
         'needs no hold.')
-LEFT = ('A look, develop, offer or window that is ended by force leaves its lock, and those who wait are told THAT PROGRAM IS GONE '
-        'AND LEFT THE LOCK. Whoever keeps the PC then looks that no strehl which it started still runs, and deletes that one '
-        'folder, gpu.lock or the like. What render.held took is given back by itself, some ten seconds later.')
+LEFT = ('What a job of the bench leaves that is ended by force, its ticket, its locks and its sign, is taken away within seconds by a watcher that every whole job and every render starts, or by the next one that '
+        'waits and is on this code, which says so. That holds on Windows, where all that such a job started ends with it. A lock that does not say that of itself, as '
+        'one made by hand, by an older bench or elsewhere, stays: those who wait are told THAT PROGRAM IS GONE AND LEFT THE '
+        'LOCK. Whoever keeps the PC then looks that no strehl which it started still runs, and deletes that one folder, gpu.lock or the like.',
+        'The sign of a whole job is the file quiet.flag in the lock folder. While it stands no small job starts. Whoever keeps '
+        'the PC may raise one by hand, with any text in it: then nothing starts that uses the engine, no whole job either, until he takes it down. '
+        'A script that takes a lock by hand has to look at it before every start. The bench takes down only its own.')
 
 
 DISK = (                                        # `python scripts/bench disk`: what may go
@@ -106,7 +129,8 @@ DISK = (                                        # `python scripts/bench disk`: w
     'where they were rendered: with render.py in BENCH_HOME.',
     ('May go when no Python with the bench is open', 'made and all that begins with made-, for a program drew it; tmp, '
      'known and dark. The next call makes again what it needs. All that begins with fill-, which a render that was ended by '
-     'force left, and the small files that end on .lock. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
+     'force left, and the small files that end on .lock. A folder with .part- in its name is half a window: the number at its end is the program that '
+     'wrote it, and it may go when that is gone. In photographs/<name>, looks: the sheets that you were shown, and who was who in a '
      'blind look, are gone then. Whole pictures go by themselves: when a new one is made and those of one photograph '
      'take more than 12 GB together, or BENCH_KEEP_GB, the oldest without a name are dropped.'),
     ('May go when nobody works with it', "a window's folder, w.folder, some 7 GB. Only the shots and one whole render "
@@ -208,7 +232,7 @@ def screen():
         out.append(f'Not built yet: {", ".join(rest)}. By hand: {SHELL} {(rest or kept)[0]}'
                    + (f'. With a kept history: {", ".join(kept)}' if kept else ''))
     sign = f""" Sign: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
-    out += _wrap(f'Other words, each with a page: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
+    out += _wrap(f'More pages: {", ".join(n for n in CALLS if parts(n)["Group"] == GROUPS[-1])}.'
                  + (sign if 'stack' in CALLS else ''), 104)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
         out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')
@@ -230,11 +254,22 @@ def disk():
                       *(line for head, body in DISK[1:] for line in _wrap(f'{head}: {body}', 98, '  - ', '    '))])
 
 
+def _now():
+    """Who waits and runs at this moment, where this PC has a lock folder."""
+    from . import pace
+    root = pace.locks()
+    if root is None:
+        return ['', 'NOW: BENCH_LOCKS is not set, so nobody can be listed here.', '']
+    if not root.is_dir():
+        return []
+    return ['', 'NOW:', *(line for said in pace.standing(root) for line in _wrap(said, 98, '  - ', '    ')), '']
+
+
 def queue():
     first, *rows = QUEUE
-    return '\n'.join(['WHO WAITS FOR THE GRAPHICS CARD.', *_wrap(first, 98), '',
+    return '\n'.join(['WHO WAITS FOR THE GRAPHICS CARD.', *_now(), *_wrap(first, 98), '',
                       *(line for head, body in rows for line in _wrap(f'{head}: {body}', 98, '  - ', '    ')), '',
-                      *(f'      {line}' for line in HOLD), '', *_wrap(HELD, 98), '', *_wrap(LEFT, 98)])
+                      *(f'      {line}' for line in HOLD), '', *_wrap(HELD, 98), '', *_wrap(LEFT[0], 98), '', *_wrap(LEFT[1], 98)])
 
 
 def _ready():
@@ -507,8 +542,8 @@ def _cards():
            'disk is full, filling up, free space, delete files, clean up, tidy, which files may go, how many gigabytes, room',
            ' '.join([DISK[0], *(' '.join(r) for r in DISK[1:])]))
     yield ('a page', 'queue', 'Who waits for the graphics card, and how to take a turn.',
-           'wait my turn, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory',
-           ' '.join([QUEUE[0], *(' '.join(r) for r in QUEUE[1:]), HELD, LEFT]))
+           'wait my turn, ticket, share the card, graphics card, gpu, hold, held, other agents, busy, out of memory, whole job, fill, who runs now',
+           ' '.join([QUEUE[0], *(' '.join(r) for r in QUEUE[1:]), HELD, *LEFT]))
     for p in _planned().values():
         if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
             continue

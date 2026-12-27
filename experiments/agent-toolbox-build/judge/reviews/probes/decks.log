@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "G:\strehl-work\tb-review-judge\g.py", line 16, in <module>
+    runpy.run_path(sys.argv[0], run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "G:/strehl-work/tb-review-judge/decks.py", line 9, in <module>
+    d = judge(R/'d'/sys.argv[1], {'the one': what[0], 'the other': what[1]}, shots=what[2], settings=what[3])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\tb-review-judge\scripts\bench\help.py", line 134, in checked
+    return f(*given, **named)
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\tb-review-judge\scripts\bench\judge.py", line 1112, in judge
+    parts = _deck(pair, windows, picked, seen, animal, many, checks, size, np.random.default_rng(secret), room, merges)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\tb-review-judge\scripts\bench\judge.py", line 1154, in _deck
+    matrix = _matrix([w.wide for w in windows], pair) if windows else None
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\tb-review-judge\scripts\bench\judge.py", line 486, in _matrix
+    raise ValueError(f'the window at {", ".join(map(str, w.where(0, 0)))} is not of this photograph, or lies turned: its merge stands {left:.0%} '
+ValueError: the window at 3072, 2560 is not of this photograph, or lies turned: its merge stands 11% off the first master at the middle
+[peak working set 1.52 GB, peak commit 0.66 GB, 12 s]
+44 cards made
+[peak working set 2.18 GB, peak commit 1.01 GB, 111 s]
+44 cards made
+[peak working set 2.18 GB, peak commit 1.01 GB, 108 s]

@@ -27,10 +27,11 @@ import tomllib
 import psutil
 
 try:
-    from . import closed, pace
+    from . import closed, pace, whole as reads
 except ImportError:                                 # run as a script, from this folder
     import closed
     import pace
+    import whole as reads
 
 START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
 TICKETS = 2             # of one lane in the queue, or as many as there are slots
@@ -171,41 +172,46 @@ def refuse_closed(stack):
 
 # ---- a heavy job in its turn ----
 
+def _holds(pid, began):
+    """Whether a process has a ticket, a lock or the sign."""
+    root = locks()
+    return root is not None and any(pace.written_by(file) == (pid, began) for file in (
+        *root.glob('gpu*.lock/owner.txt'), *root.glob('queue/*.txt'), *root.glob('whole/*.txt'), root / 'quiet.flag'))
+
+
 def _drop(pid, began):
     """Give back what a process that has ended left: the lock and the tickets whose line of `born` names it. A number in a
     name is not enough: a Git Bash script may call itself by the same one."""
-    ours = lambda file: pace.written_by(file) == (pid, began)
+    def ours(file):                             # what it says, if that is ours. Read once: at the next look a living job may stand there
+        text = pace._sure(file)
+        return text if pace.names(text) == (pid, began) else None
     if locks() is None:
         return
     for lock in locks().glob('gpu*.lock'):
-        if ours(lock / 'owner.txt'):
-            pace.give_back(lock)
-    for ticket in (locks() / 'queue').glob('*.txt'):
+        if text := ours(lock / 'owner.txt'):
+            pace.give_back(lock, text)
+    for ticket in (*(locks() / 'queue').glob('*.txt'), *(locks() / 'whole').glob('*.txt')):
         if ours(ticket):
             pace.away(ticket)
+    if text := ours(locks() / 'quiet.flag'):    # the sign of a whole job; the keeper's own has no line of `born`
+        pace._take_away(locks() / 'quiet.flag', text)
 
 
 def _guard():
     """Start a watcher outside this process tree. It gives lock and ticket back if this process is ended by force."""
-    if _guard.done:
-        return
-    me = psutil.Process()
-    subprocess.Popen([sys.executable, '-B', str(pathlib.Path(__file__).resolve()), '_watch', str(me.pid),
-                      repr(me.create_time())], creationflags=0x8 | 0x200, close_fds=True, stdin=subprocess.DEVNULL,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    _guard.done = True
-
-
-_guard.done = False
+    pace.guard(locks())
 
 
 def _watch(pid, born):
     children = {}
-    with contextlib.suppress(psutil.Error):
-        process = psutil.Process(pid)
-        while abs(process.create_time() - born) < 1 and process.is_running():
-            children.update({c.pid: c.create_time() for c in process.children(recursive=True)})
-            time.sleep(1)
+    while not pace.ended(pid, born):            # a question that Windows refuses is no end
+        with contextlib.suppress(psutil.Error):
+            process = psutil.Process(pid)
+            if abs(process.create_time() - born) < 1:
+                children.update({c.pid: c.create_time() for c in process.children(recursive=True)})
+        time.sleep(1)
+    if not _holds(pid, born):                   # it ended in its own way: what it started may be meant to go on
+        return
     for orphan in psutil.process_iter():        # one started within the last second; Windows keeps its parent's number
         with contextlib.suppress(psutil.Error):
             # First when it began: its parent costs a list of all programs each time, a quarter of a minute for 500.
@@ -250,6 +256,32 @@ def held(what, need=START_GB):
 held.told = False
 
 
+@contextlib.contextmanager
+def whole(what, stack, switches=None, say=None):
+    """Hold the whole PC for a job of your own that has the program read every shot of a stack: `stack` is the folder of its shots,
+    `switches` what the job sets, or a whole recipe as a dict. Says what it will take, then waits until no other job runs and the
+    memory is there. Without BENCH_LOCKS it looks at the memory once. What the bench does inside it, in the same thread, goes on at once.
+    Gives what it expects: .planes, .private in GB, .minutes. Below 1 GB of shots it is a small hold, `held`."""
+    cost, light = reads.foretell(stack, switches), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
+    if light:
+        with held(what, 2.):
+            yield cost
+        return
+    say = say or (note if os.environ.get('BENCH_HOME') else lambda line: print(line, flush=True))
+    who = None
+    if locks() is not None:
+        home().mkdir(parents=True, exist_ok=True)
+        who = lane()
+    if threading.get_ident() not in pace._whole:
+        say('%s: the whole stack is read once: %s' % (what, reads.words(cost)))
+    with contextlib.ExitStack() as turn:
+        try:
+            turn.enter_context(pace.whole(what, cost, 'BENCH_NEED_GB', say, who))
+        except (MemoryError, pace.Inside) as why:
+            raise Refused(str(why)) from None
+        yield cost
+
+
 def watched(command, env, log, cwd=None):
     """Run a command under the lock already held. Ends it under 10 GB or after 15 minutes. All that it started ends with
     it, stopped or not. Returns what was seen."""
@@ -273,6 +305,8 @@ def watched(command, env, log, cwd=None):
                     private = max(private, sum(m.peak_pagefile for m in memory))
                 if lowest < STOP_GB:
                     stopped = 'stopped: %.1f GB free, the line is %.0f' % (lowest, STOP_GB)
+                elif threading.get_ident() in pace._whole and pace.room()[0] < pace.PROMISE_GB:
+                    stopped = 'stopped: this PC could promise less than %.0f GB more to programs' % pace.PROMISE_GB
                 elif time.time() - started > LIMIT_S:
                     stopped = 'stopped after 15 minutes'
                 if stopped:
@@ -293,11 +327,22 @@ def clean():
     return env | {'LOCALAPPDATA': str(scratch), 'PYTHONDONTWRITEBYTECODE': '1'}
 
 
+def _stack_of(command, cwd=None):
+    """The folder of the shots that this command has the engine read, if it is one of 1 GB or more; else None."""
+    words = [str(c) for c in command]
+    if 'strehl' not in pathlib.Path(words[0]).stem.lower() or words[1:2] != ['stack']:
+        return None
+    folders = [pathlib.Path(cwd or '.') / w for w in words[2:]]
+    return next((f for f in folders if f.is_dir() and sum(p.stat().st_size for p in raws(f)) > reads.HEAVY), None)
+
+
 def run(name, need, command, cwd=None, env=None):
-    """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log."""
+    """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log. Where the command is `strehl stack` with the
+    folder of a stack it is a job that has the PC to itself, as for `whole`, and what that takes counts and not `need`."""
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
-    with held(name, need):
+    stack = _stack_of(command, cwd)
+    with whole(name, stack, env) if stack else held(name, need):
         seen = watched(command, clean() | (env or {}), log, cwd)
     note('%s: exit %s %s' % (name, seen['exit'], seen['stopped']))
     return seen
@@ -417,9 +462,10 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, AttributeError) as e:
             raise Refused('%s cannot be read as a recipe: %s' % (recipe, e)) from None
         refuse_arguments(asked if isinstance(asked, list) else (), recipe)
-        settled = [machine]
+        settled, settings_of = [machine], tomllib.loads(asked_by.decode('utf-8-sig'))
     else:
         found = marks(switches or {})
+        settings_of = switches or {}
         asked, settled = ARGUMENTS, [machine, DESKTOP | (switches or {}), ARGUMENTS]
         asked_by = json.dumps(settled, sort_keys=True).encode()
     how = hashlib.sha256(asked_by).hexdigest()
@@ -463,7 +509,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
             if check.returncode:
                 raise Refused(check.stderr.decode('utf-8', 'replace').strip())
-        with held('%s %s' % (label, name)):
+        with whole('%s %s' % (label, name), folder, settings_of, note):
             if old := made():                   # another call made it while this one waited
                 return old
             before = listing(folder)

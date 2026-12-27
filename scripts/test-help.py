@@ -129,6 +129,11 @@ PHRASES = (
         'picture for whatsapp': 'sheet', 'compare three versions side by side for his mobile': 'sheet',
         'exclude the back planes': 'fold', 'merge just the front planes': 'fold', 'which light value is white after develop': 'develop'},
      ('is there milk in the fridge', 'how tall is the Eiffel tower')),
+    ("the judge's, for the read that every review had written by hand", {
+        'judge two whole renders blind beside the single shots': 'judge', 'is the new render nearer to the shots than the old one': 'judge',
+        'review a cure with hidden checks': 'judge', 'compare two masters at places drawn by lot': 'judge', 'count places nearer, alike and farther': 'judge',
+        'the answer key of a blind read': 'judge'},
+     ('who won the football', 'boil an egg')),
     ("the practitioners', who had only the pages", {
         'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
         'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
@@ -143,7 +148,8 @@ HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
     ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
-    ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'))]
+    ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'),
+    ('judge', 'Deck'), ('judge', 'Counts'))]
 
 
 def said(what, **more):
@@ -236,7 +242,7 @@ class Pages(unittest.TestCase):
         self.assertLessEqual(len(text.splitlines()), 45)
         self.assertLessEqual(max(map(len, text.splitlines())), 110)
         runs, _, rest = text.partition('Not built yet:')
-        others = re.findall(r'\w+', rest.partition('Other words, each with a page:')[2].partition('.')[0])
+        others = re.findall(r'\w+', rest.partition('More pages:')[2].partition('.')[0])
         for name in bench.__all__:
             if H.parts(name)['Group'] == H.GROUPS[-1]:
                 self.assertIn(name, others)
@@ -349,8 +355,14 @@ class Pages(unittest.TestCase):
     def test_the_page_of_window_says_what_it_spends(self):                   # (c)
         costs = ' '.join(H.parts('window')['Costs'].split())
         memory = int(re.search(r'about (\d+) GB of memory', costs)[1])
-        for word in ('Nobody deletes them', 'w.folder', '7 GB', 'graphics card'):
+        for word in ('Nobody deletes them', 'w.folder', '8 GB', 'graphics card', 'A NEW PLACE READS THE WHOLE STACK ONCE'):
             self.assertIn(word, costs)
+        from bench import whole                                             # the page and what is foretold say the same
+        for (short, twice), (gb, *_) in whole.MEASURED.items():
+            self.assertRegex(costs, rf'\b{gb:.0f}\b', (short, twice))
+        for size, planes, gb in ((800, 131, 8), (800, 182, 11), (1600, 182, 17), (2000, 182, 21)):
+            self.assertAlmostEqual(whole.window_gb(size, planes), gb, delta=.65)
+            self.assertRegex(costs, rf'\b{gb}\b')
         record = H.ROOT / 'experiments/agent-toolbox-3/window/checks.md'
         if record.is_file():
             row = re.search(r'^\| Peak memory of the filling render.*', record.read_text(encoding='utf-8'), re.M)[0]
@@ -916,7 +928,7 @@ class Binds(unittest.TestCase):
                 ('blind', f'{B.SAME} rows more show one picture twice'),
                 ('blind', f'within {B.APART} px of one')):
             self.assertIn(words, ' '.join(H.page(name).split()))
-        for name in ('texture', 'foreign', 'noise_in', 'seam', 'blind'):        # bound for the shelf, so under "Other words"
+        for name in ('texture', 'foreign', 'noise_in', 'seam', 'blind'):        # bound for the shelf, so under "More"
             self.assertEqual(H.parts(name)['Group'], H.GROUPS[-1])
             self.assertIn('This call moves to the shelf when a shelf tool can take a window.', ' '.join(H.page(name).split()))
         self.assertEqual(M.OVER, 1.2)

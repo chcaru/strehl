@@ -53,34 +53,7 @@ class Questions:
         answer beside the first. A line without a number belongs to the answer above it; one
         that begins with a figure and is no answer is refused, and so are two answers on a line typed by hand. What was understood is printed: read it, for
         it may be a person's yes. What a page made for other questions is refused."""
-        mark, found, last = re.search(r'^\W*Questions ([0-9a-f]{8})\b', str(text), re.M), {}, None
-        if mark and mark[1] != self._mark:
-            raise ValueError('this text answers the questions of another page. Nothing was kept')
-        for line in str(text).splitlines():
-            if not line.strip() or re.match(r'\W*Questions [0-9a-f]{8}\b', line):
-                continue
-            # "3:30 works" and "1.5 hours" begin with a figure and are no answers: after the sign comes no figure at once.
-            one, others = re.match(r'\W*[Qq]?(\d+)\s*[:.)](?!\d)\s*(.*)$', line), None
-            if one:
-                last = str(int(one[1]))
-            elif re.match(r'\W*[Qq]?\d', line):
-                raise ValueError(f'the line "{line.strip()[:60]}" begins with a figure and is not read as an answer. Write "2: yes" for an '
-                                 'answer to question 2, or put a word before the figure. Nothing was kept')
-            elif last is None:
-                raise ValueError(f'the line "{line.strip()[:60]}" names no question, as "2: yes" does. Nothing was kept')
-            words = one[2] if one else line
-            if not mark:                                # typed by hand: two answers may stand on one line
-                others = next((n for n in re.findall(r'(?<![\w.:])[Qq]?(\d+)\s*(?:[:)](?!\d)\s*|\.\s+)\S', words) if 1 <= int(n) <= len(self.asked)), None)
-            if others:
-                raise ValueError(f'the line "{line.strip()[:60]}" seems to answer question {others} too: give each answer its own line. '
-                                 'Nothing was kept')
-            # A line without a number belongs to the answer above it: it may hold the condition of a yes.
-            found.setdefault(last, []).append(words)
-        found = {n: ' '.join(' '.join(words).split()) for n, words in found.items() if ' '.join(words).strip()}
-        strange = [n for n in found if not 1 <= int(n) <= len(self.asked)]
-        if strange or not found:
-            raise ValueError((f'there is no question {strange[0]}' if strange else 'no line of this names a question, as "2: yes" does')
-                             + f'. There are {len(self.asked)}. Nothing was kept')
+        found = _parsed(text, self._mark, len(self.asked))
         with closed.alone(self.file):                   # another may have answered since it was read
             note = self._note()
             note['answers'].append({'by': by, 'words': found, 'text': str(text)})
@@ -93,6 +66,39 @@ class Questions:
         said = self.answers
         return '\n'.join([f'{len(self.asked)} questions, {len(self.open)} open: {self.page}'] + [
             f'  {n}. {q}\n     {said.get(n, "no answer yet")}' for n, q in enumerate(self.asked, 1)])
+
+
+def _parsed(text, its, many):
+    """{number: words} of a text that a page gave, whose sign is `its`, or of lines typed by hand; `many` questions stand on the page."""
+    mark, found, last = re.search(r'^\W*Questions ([0-9a-f]{8})\b', str(text), re.M), {}, None
+    if mark and mark[1] != its:
+        raise ValueError('this text answers the questions of another page. Nothing was kept')
+    for line in str(text).splitlines():
+        if not line.strip() or re.match(r'\W*Questions [0-9a-f]{8}\b', line):
+            continue
+        # "3:30 works" and "1.5 hours" begin with a figure and are no answers: after the sign comes no figure at once.
+        one, others = re.match(r'\W*[Qq]?(\d+)\s*[:.)](?!\d)\s*(.*)$', line), None
+        if one:
+            last = str(int(one[1]))
+        elif re.match(r'\W*[Qq]?\d', line):
+            raise ValueError(f'the line "{line.strip()[:60]}" begins with a figure and is not read as an answer. Write "2: yes" for an '
+                             'answer to question 2, or put a word before the figure. Nothing was kept')
+        elif last is None:
+            raise ValueError(f'the line "{line.strip()[:60]}" names no question, as "2: yes" does. Nothing was kept')
+        words = one[2] if one else line
+        if not mark:                                # typed by hand: two answers may stand on one line
+            others = next((n for n in re.findall(r'(?<![\w.:])[Qq]?(\d+)\s*(?:[:)](?!\d)\s*|\.\s+)\S', words) if 1 <= int(n) <= many), None)
+        if others:
+            raise ValueError(f'the line "{line.strip()[:60]}" seems to answer question {others} too: give each answer its own line. '
+                             'Nothing was kept')
+        # A line without a number belongs to the answer above it: it may hold the condition of a yes.
+        found.setdefault(last, []).append(words)
+    found = {n: ' '.join(' '.join(words).split()) for n, words in found.items() if ' '.join(words).strip()}
+    strange = [n for n in found if not 1 <= int(n) <= many]
+    if strange or not found:
+        raise ValueError((f'there is no question {strange[0]}' if strange else 'no line of this names a question, as "2: yes" does')
+                         + f'. There are {many}. Nothing was kept')
+    return found
 
 
 def _picture(what):

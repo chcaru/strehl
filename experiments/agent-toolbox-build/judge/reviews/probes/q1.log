@@ -1,0 +1,190 @@
+scarab shape (2004, 1800) at (3584, 3916) planes 182 whole (2004, 1800, 3)
+today -> cure                                  GIVEN    true counts nearer  1085 farther    34 of 1592 | control old [83, 792] new [71, 889] drawn 0.98 0.99   <<< WRONG WAY GIVEN
+scarab-unset -> itself blurred 0.4             GIVEN    true counts nearer    24 farther   232 of 1592 | control old [83, 792] new [63, 836] drawn 0.98 0.98
+scarab-unset -> itself blurred 0.7             GIVEN    true counts nearer    83 farther   792 of 1592 | control old [83, 792] new [42, 1024] drawn 0.98 0.97
+scarab-unset -> itself blurred 1.0             GIVEN    true counts nearer    77 farther  1084 of 1592 | control old [83, 792] new [37, 1101] drawn 0.98 0.95
+scarab-cure3 -> itself blurred 0.4             GIVEN    true counts nearer    19 farther   309 of 1592 | control old [71, 889] new [59, 942] drawn 0.99 0.99
+scarab-cure3 -> itself blurred 0.7             GIVEN    true counts nearer    71 farther   890 of 1592 | control old [71, 889] new [44, 1127] drawn 0.99 0.98
+scarab-cure3 -> itself blurred 1.0             GIVEN    true counts nearer    73 farther  1203 of 1592 | control old [71, 889] new [37, 1200] drawn 0.99 0.95
+cure drawn 0.9 -> itself blurred 0.4           GIVEN    true counts nearer     8 farther   380 of 1592 | control old [43, 1121] new [37, 1143] drawn 0.93 0.93
+cure drawn 0.9 -> itself blurred 0.7           GIVEN    true counts nearer    43 farther  1123 of 1592 | control old [43, 1121] new [31, 1226] drawn 0.93 0.91
+cure drawn 0.9 -> itself blurred 1.0           GIVEN    true counts nearer    51 farther  1364 of 1592 | control old [43, 1121] new [29, 1238] drawn 0.93 0.89
+cure drawn 0.95 -> itself blurred 0.4          GIVEN    true counts nearer    10 farther   424 of 1592 | control old [47, 1060] new [46, 1096] drawn 0.97 0.96
+cure drawn 0.95 -> itself blurred 0.7          GIVEN    true counts nearer    47 farther  1062 of 1592 | control old [47, 1060] new [37, 1201] drawn 0.97 0.95
+cure drawn 0.95 -> itself blurred 1.0          GIVEN    true counts nearer    57 farther  1321 of 1592 | control old [47, 1060] new [32, 1237] drawn 0.97 0.93
+cure drawn 1.0 -> itself blurred 0.4           GIVEN    true counts nearer    14 farther   400 of 1592 | control old [56, 927] new [55, 970] drawn 1.00 1.00
+cure drawn 1.0 -> itself blurred 0.7           GIVEN    true counts nearer    56 farther   928 of 1592 | control old [56, 927] new [42, 1138] drawn 1.00 0.99
+cure drawn 1.0 -> itself blurred 1.0           GIVEN    true counts nearer    69 farther  1219 of 1592 | control old [56, 927] new [37, 1206] drawn 1.00 0.97
+cure drawn 1.02 -> itself blurred 0.4          GIVEN    true counts nearer    17 farther   350 of 1592 | control old [65, 857] new [60, 905] drawn 1.02 1.02
+cure drawn 1.02 -> itself blurred 0.7          GIVEN    true counts nearer    65 farther   857 of 1592 | control old [65, 857] new [45, 1100] drawn 1.02 1.00
+cure drawn 1.02 -> itself blurred 1.0          GIVEN    true counts nearer    73 farther  1157 of 1592 | control old [65, 857] new [40, 1184] drawn 1.02 0.98
+cure drawn 1.05 -> itself blurred 0.4          GIVEN    true counts nearer    26 farther   216 of 1592 | control old [104, 747] new [77, 790] drawn 1.05 1.04
+cure drawn 1.05 -> itself blurred 0.7          GIVEN    true counts nearer   103 farther   747 of 1592 | control old [104, 747] new [49, 1003] drawn 1.05 1.03
+cure drawn 1.05 -> itself blurred 1.0          GIVEN    true counts nearer    87 farther  1003 of 1592 | control old [104, 747] new [44, 1122] drawn 1.05 1.00
+cure drawn 1.1 -> itself blurred 0.4           WITHHELD true counts nearer    77 farther    15 of 1592 | control old [288, 497] new [213, 562] drawn 1.09 1.09
+cure drawn 1.1 -> itself blurred 0.7           WITHHELD true counts nearer   288 farther   497 of 1592 | control old [288, 497] new [67, 787] drawn 1.09 1.07
+cure drawn 1.1 -> itself blurred 1.0           WITHHELD true counts nearer   239 farther   758 of 1592 | control old [288, 497] new [49, 974] drawn 1.09 1.04
+cure drawn 1.2 -> itself blurred 0.4           WITHHELD true counts nearer   373 farther     0 of 1592 | control old [1034, 45] new [923, 70] drawn 1.18 1.18
+cure drawn 1.2 -> itself blurred 0.7           WITHHELD true counts nearer  1033 farther    45 of 1592 | control old [1034, 45] new [372, 282] drawn 1.18 1.15
+cure drawn 1.2 -> itself blurred 1.0           WITHHELD true counts nearer  1078 farther   156 of 1592 | control old [1034, 45] new [116, 572] drawn 1.18 1.13
+cure -> cure drawn 0.95                        GIVEN    true counts nearer   110 farther   899 of 1592 | control old [71, 889] new [47, 1060] drawn 0.99 0.97
+cure -> cure drawn 1.05                        GIVEN    true counts nearer   101 farther   860 of 1592 | control old [71, 889] new [104, 747] drawn 0.99 1.05
+cure -> cure drawn 1.1                         WITHHELD true counts nearer    57 farther  1282 of 1592 | control old [71, 889] new [288, 497] drawn 0.99 1.09
+cure -> cure drawn 1.2                         WITHHELD true counts nearer    13 farther  1514 of 1592 | control old [71, 889] new [1034, 45] drawn 0.99 1.18
+(again)                                        GIVEN    true counts nearer     0 farther     0 of 1592 | control old [71, 889] new [71, 889] drawn 0.99 0.99
+scarab-unset                 strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.92 and 0.05 | 0.95 and 0.02 | 0.98 and 0.01
+scarab-cure3                 strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.95 and 0.03 | 0.97 and 0.01 | 0.99 and 0.01
+own merge, not finished      strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.57 and 0.36 | 0.62 and 0.22 | 0.73 and 0.11
+[peak working set 0.70 GB, peak commit 0.82 GB, 32 s]
+300be2a2eb35247acef07706 shape (2720, 2740) at (256, 1664) planes 182 whole (2720, 2740, 3)
+today -> cure                                  GIVEN    true counts nearer  1272 farther    39 of 2129 | control old [74, 1300] new [66, 1399] drawn 0.98 0.99   <<< WRONG WAY GIVEN
+scarab-unset -> itself blurred 0.4             GIVEN    true counts nearer    19 farther   370 of 2129 | control old [74, 1300] new [59, 1373] drawn 0.98 0.98
+scarab-unset -> itself blurred 0.7             GIVEN    true counts nearer    74 farther  1300 of 2129 | control old [74, 1300] new [31, 1602] drawn 0.98 0.97
+scarab-unset -> itself blurred 1.0             GIVEN    true counts nearer    75 farther  1650 of 2129 | control old [74, 1300] new [22, 1694] drawn 0.98 0.95
+scarab-cure3 -> itself blurred 0.4             GIVEN    true counts nearer    16 farther   488 of 2129 | control old [66, 1399] new [52, 1480] drawn 0.99 0.99
+scarab-cure3 -> itself blurred 0.7             GIVEN    true counts nearer    66 farther  1399 of 2129 | control old [66, 1399] new [31, 1674] drawn 0.99 0.97
+scarab-cure3 -> itself blurred 1.0             GIVEN    true counts nearer    68 farther  1726 of 2129 | control old [66, 1399] new [23, 1748] drawn 0.99 0.95
+cure drawn 0.9 -> itself blurred 0.4           GIVEN    true counts nearer     6 farther   627 of 2129 | control old [31, 1644] new [30, 1671] drawn 0.92 0.92
+cure drawn 0.9 -> itself blurred 0.7           GIVEN    true counts nearer    31 farther  1644 of 2129 | control old [31, 1644] new [23, 1761] drawn 0.92 0.91
+cure drawn 0.9 -> itself blurred 1.0           GIVEN    true counts nearer    39 farther  1878 of 2129 | control old [31, 1644] new [20, 1788] drawn 0.92 0.89
+cure drawn 0.95 -> itself blurred 0.4          GIVEN    true counts nearer     9 farther   682 of 2129 | control old [38, 1581] new [34, 1627] drawn 0.96 0.96
+cure drawn 0.95 -> itself blurred 0.7          GIVEN    true counts nearer    38 farther  1581 of 2129 | control old [38, 1581] new [25, 1733] drawn 0.96 0.94
+cure drawn 0.95 -> itself blurred 1.0          GIVEN    true counts nearer    50 farther  1830 of 2129 | control old [38, 1581] new [22, 1775] drawn 0.96 0.93
+cure drawn 1.0 -> itself blurred 0.4           GIVEN    true counts nearer    12 farther   646 of 2129 | control old [62, 1427] new [46, 1492] drawn 1.00 1.00
+cure drawn 1.0 -> itself blurred 0.7           GIVEN    true counts nearer    62 farther  1427 of 2129 | control old [62, 1427] new [30, 1676] drawn 1.00 0.98
+cure drawn 1.0 -> itself blurred 1.0           GIVEN    true counts nearer    63 farther  1739 of 2129 | control old [62, 1427] new [23, 1749] drawn 1.00 0.96
+cure drawn 1.02 -> itself blurred 0.4          GIVEN    true counts nearer    16 farther   569 of 2129 | control old [86, 1337] new [68, 1410] drawn 1.01 1.01
+cure drawn 1.02 -> itself blurred 0.7          GIVEN    true counts nearer    86 farther  1337 of 2129 | control old [86, 1337] new [35, 1632] drawn 1.01 1.00
+cure drawn 1.02 -> itself blurred 1.0          GIVEN    true counts nearer    81 farther  1662 of 2129 | control old [86, 1337] new [24, 1719] drawn 1.01 0.98
+cure drawn 1.05 -> itself blurred 0.4          GIVEN    true counts nearer    20 farther   331 of 2129 | control old [154, 1186] new [113, 1260] drawn 1.04 1.04
+cure drawn 1.05 -> itself blurred 0.7          GIVEN    true counts nearer   154 farther  1186 of 2129 | control old [154, 1186] new [39, 1525] drawn 1.04 1.03
+cure drawn 1.05 -> itself blurred 1.0          GIVEN    true counts nearer   136 farther  1530 of 2129 | control old [154, 1186] new [27, 1661] drawn 1.04 1.00
+cure drawn 1.1 -> itself blurred 0.4           WITHHELD true counts nearer   108 farther    18 of 2129 | control old [468, 776] new [342, 903] drawn 1.09 1.09
+cure drawn 1.1 -> itself blurred 0.7           WITHHELD true counts nearer   468 farther   776 of 2129 | control old [468, 776] new [80, 1255] drawn 1.09 1.07
+cure drawn 1.1 -> itself blurred 1.0           WITHHELD true counts nearer   375 farther  1205 of 2129 | control old [468, 776] new [35, 1491] drawn 1.09 1.05
+cure drawn 1.2 -> itself blurred 0.4           WITHHELD true counts nearer   682 farther     0 of 2129 | control old [1443, 83] new [1314, 121] drawn 1.18 1.18
+cure drawn 1.2 -> itself blurred 0.7           WITHHELD true counts nearer  1443 farther    83 of 2129 | control old [1443, 83] new [573, 507] drawn 1.18 1.16
+cure drawn 1.2 -> itself blurred 1.0           WITHHELD true counts nearer  1367 farther   279 of 2129 | control old [1443, 83] new [179, 975] drawn 1.18 1.13
+cure -> cure drawn 0.95                        GIVEN    true counts nearer    89 farther  1327 of 2129 | control old [66, 1399] new [38, 1581] drawn 0.99 0.96
+cure -> cure drawn 1.05                        GIVEN    true counts nearer   168 farther  1167 of 2129 | control old [66, 1399] new [154, 1186] drawn 0.99 1.04
+cure -> cure drawn 1.1                         WITHHELD true counts nearer    82 farther  1769 of 2129 | control old [66, 1399] new [468, 776] drawn 0.99 1.09
+cure -> cure drawn 1.2                         WITHHELD true counts nearer    24 farther  2046 of 2129 | control old [66, 1399] new [1443, 83] drawn 0.99 1.18
+(again)                                        GIVEN    true counts nearer     0 farther     0 of 2129 | control old [66, 1399] new [66, 1399] drawn 0.99 0.99
+scarab-unset                 strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.91 and 0.06 | 0.95 and 0.02 | 0.98 and 0.01
+scarab-cure3                 strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.93 and 0.04 | 0.97 and 0.01 | 0.99 and 0.01
+own merge, not finished      strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.59 and 0.33 | 0.69 and 0.18 | 0.81 and 0.08
+[peak working set 1.36 GB, peak commit 1.38 GB, 67 s]
+0d51e8906c6fe35784abf9c0 shape (2816, 2650) at (2560, 544) planes 182 whole (2816, 2650, 3)
+today -> cure                                  GIVEN    true counts nearer  1307 farther    31 of 2514 | control old [85, 1444] new [79, 1572] drawn 0.98 0.99   <<< WRONG WAY GIVEN
+scarab-unset -> itself blurred 0.4             GIVEN    true counts nearer    19 farther   450 of 2514 | control old [85, 1444] new [67, 1532] drawn 0.98 0.98
+scarab-unset -> itself blurred 0.7             GIVEN    true counts nearer    85 farther  1445 of 2514 | control old [85, 1444] new [42, 1791] drawn 0.98 0.97
+scarab-unset -> itself blurred 1.0             GIVEN    true counts nearer    88 farther  1882 of 2514 | control old [85, 1444] new [30, 1891] drawn 0.98 0.95
+scarab-cure3 -> itself blurred 0.4             GIVEN    true counts nearer    18 farther   586 of 2514 | control old [79, 1572] new [64, 1652] drawn 0.99 0.99
+scarab-cure3 -> itself blurred 0.7             GIVEN    true counts nearer    79 farther  1572 of 2514 | control old [79, 1572] new [42, 1857] drawn 0.99 0.97
+scarab-cure3 -> itself blurred 1.0             GIVEN    true counts nearer    83 farther  1968 of 2514 | control old [79, 1572] new [33, 1952] drawn 0.99 0.95
+cure drawn 0.9 -> itself blurred 0.4           GIVEN    true counts nearer     8 farther   670 of 2514 | control old [41, 1803] new [41, 1850] drawn 0.92 0.92
+cure drawn 0.9 -> itself blurred 0.7           GIVEN    true counts nearer    41 farther  1803 of 2514 | control old [41, 1803] new [34, 1970] drawn 0.92 0.91
+cure drawn 0.9 -> itself blurred 1.0           GIVEN    true counts nearer    52 farther  2177 of 2514 | control old [41, 1803] new [26, 2003] drawn 0.92 0.89
+cure drawn 0.95 -> itself blurred 0.4          GIVEN    true counts nearer    10 farther   748 of 2514 | control old [47, 1751] new [45, 1792] drawn 0.96 0.96
+cure drawn 0.95 -> itself blurred 0.7          GIVEN    true counts nearer    47 farther  1751 of 2514 | control old [47, 1751] new [36, 1939] drawn 0.96 0.95
+cure drawn 0.95 -> itself blurred 1.0          GIVEN    true counts nearer    61 farther  2113 of 2514 | control old [47, 1751] new [29, 2000] drawn 0.96 0.93
+cure drawn 1.0 -> itself blurred 0.4           GIVEN    true counts nearer    15 farther   722 of 2514 | control old [75, 1592] new [57, 1668] drawn 1.00 1.00
+cure drawn 1.0 -> itself blurred 0.7           GIVEN    true counts nearer    75 farther  1592 of 2514 | control old [75, 1592] new [42, 1858] drawn 1.00 0.98
+cure drawn 1.0 -> itself blurred 1.0           GIVEN    true counts nearer    80 farther  1977 of 2514 | control old [75, 1592] new [33, 1956] drawn 1.00 0.96
+cure drawn 1.02 -> itself blurred 0.4          GIVEN    true counts nearer    17 farther   667 of 2514 | control old [100, 1495] new [76, 1579] drawn 1.02 1.02
+cure drawn 1.02 -> itself blurred 0.7          GIVEN    true counts nearer   100 farther  1495 of 2514 | control old [100, 1495] new [45, 1820] drawn 1.02 1.00
+cure drawn 1.02 -> itself blurred 1.0          GIVEN    true counts nearer   100 farther  1904 of 2514 | control old [100, 1495] new [34, 1922] drawn 1.02 0.98
+cure drawn 1.05 -> itself blurred 0.4          GIVEN    true counts nearer    21 farther   416 of 2514 | control old [167, 1319] new [122, 1397] drawn 1.04 1.04
+cure drawn 1.05 -> itself blurred 0.7          GIVEN    true counts nearer   167 farther  1321 of 2514 | control old [167, 1319] new [48, 1710] drawn 1.04 1.03
+cure drawn 1.05 -> itself blurred 1.0          GIVEN    true counts nearer   151 farther  1751 of 2514 | control old [167, 1319] new [37, 1847] drawn 1.04 1.01
+cure drawn 1.1 -> itself blurred 0.4           WITHHELD true counts nearer    97 farther    37 of 2514 | control old [439, 898] new [316, 1020] drawn 1.09 1.09
+cure drawn 1.1 -> itself blurred 0.7           WITHHELD true counts nearer   439 farther   903 of 2514 | control old [439, 898] new [94, 1406] drawn 1.09 1.07
+cure drawn 1.1 -> itself blurred 1.0           WITHHELD true counts nearer   370 farther  1386 of 2514 | control old [439, 898] new [50, 1676] drawn 1.09 1.05
+cure drawn 1.2 -> itself blurred 0.4           WITHHELD true counts nearer   618 farther     2 of 2514 | control old [1437, 129] new [1261, 188] drawn 1.18 1.17
+cure drawn 1.2 -> itself blurred 0.7           WITHHELD true counts nearer  1440 farther   129 of 2514 | control old [1437, 129] new [541, 613] drawn 1.18 1.16
+cure drawn 1.2 -> itself blurred 1.0           WITHHELD true counts nearer  1368 farther   381 of 2514 | control old [1437, 129] new [167, 1102] drawn 1.18 1.13
+cure -> cure drawn 0.95                        GIVEN    true counts nearer   102 farther  1420 of 2514 | control old [79, 1572] new [47, 1751] drawn 0.99 0.96
+cure -> cure drawn 1.05                        GIVEN    true counts nearer   128 farther  1247 of 2514 | control old [79, 1572] new [167, 1319] drawn 0.99 1.04
+cure -> cure drawn 1.1                         WITHHELD true counts nearer    62 farther  2025 of 2514 | control old [79, 1572] new [439, 898] drawn 0.99 1.09
+cure -> cure drawn 1.2                         WITHHELD true counts nearer    12 farther  2431 of 2514 | control old [79, 1572] new [1437, 129] drawn 0.99 1.18
+(again)                                        GIVEN    true counts nearer     0 farther     0 of 2514 | control old [79, 1572] new [79, 1572] drawn 0.99 0.99
+scarab-unset                 strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.93 and 0.04 | 0.96 and 0.02 | 0.99 and 0.01
+scarab-cure3                 strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.94 and 0.03 | 0.97 and 0.01 | 1.00 and 0.00
+own merge, not finished      strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.70 and 0.25 | 0.78 and 0.12 | 0.88 and 0.05
+[peak working set 1.36 GB, peak commit 1.38 GB, 65 s]
+beetle shape (2592, 2592) at (3072, 2560) planes 131 whole (2592, 2592, 3)
+today -> cure                                  WITHHELD true counts nearer  1389 farther    11 of 3680 | control old [903, 249] new [936, 276] drawn 1.06 1.07
+beetle-unset -> itself blurred 0.4             WITHHELD true counts nearer   135 farther     1 of 3680 | control old [903, 249] new [658, 342] drawn 1.06 1.06
+beetle-unset -> itself blurred 0.7             WITHHELD true counts nearer   902 farther   249 of 3680 | control old [903, 249] new [112, 850] drawn 1.06 1.03
+beetle-unset -> itself blurred 1.0             WITHHELD true counts nearer   643 farther   696 of 3680 | control old [903, 249] new [46, 1407] drawn 1.06 1.00
+beetle-cure -> itself blurred 0.4              WITHHELD true counts nearer   143 farther     2 of 3680 | control old [936, 276] new [662, 388] drawn 1.07 1.06
+beetle-cure -> itself blurred 0.7              WITHHELD true counts nearer   935 farther   276 of 3680 | control old [936, 276] new [116, 977] drawn 1.07 1.04
+beetle-cure -> itself blurred 1.0              WITHHELD true counts nearer   616 farther   785 of 3680 | control old [936, 276] new [44, 1597] drawn 1.07 1.00
+cure drawn 0.9 -> itself blurred 0.4           GIVEN    true counts nearer    38 farther    34 of 3680 | control old [170, 865] new [106, 1084] drawn 0.98 0.98   <<< WRONG WAY GIVEN
+cure drawn 0.9 -> itself blurred 0.7           GIVEN    true counts nearer   170 farther   866 of 3680 | control old [170, 865] new [31, 1803] drawn 0.98 0.95
+cure drawn 0.9 -> itself blurred 1.0           GIVEN    true counts nearer    83 farther  1962 of 3680 | control old [170, 865] new [15, 1944] drawn 0.98 0.92
+cure drawn 0.95 -> itself blurred 0.4          WITHHELD true counts nearer    76 farther    25 of 3680 | control old [448, 579] new [252, 734] drawn 1.02 1.02
+cure drawn 0.95 -> itself blurred 0.7          WITHHELD true counts nearer   447 farther   580 of 3680 | control old [448, 579] new [55, 1548] drawn 1.02 0.99
+cure drawn 0.95 -> itself blurred 1.0          WITHHELD true counts nearer   212 farther  1378 of 3680 | control old [448, 579] new [22, 1852] drawn 1.02 0.96
+cure drawn 1.0 -> itself blurred 0.4           WITHHELD true counts nearer   119 farther     3 of 3680 | control old [885, 292] new [625, 404] drawn 1.07 1.06
+cure drawn 1.0 -> itself blurred 0.7           WITHHELD true counts nearer   884 farther   292 of 3680 | control old [885, 292] new [101, 1001] drawn 1.07 1.04
+cure drawn 1.0 -> itself blurred 1.0           WITHHELD true counts nearer   578 farther   804 of 3680 | control old [885, 292] new [41, 1611] drawn 1.07 1.00
+cure drawn 1.02 -> itself blurred 0.4          WITHHELD true counts nearer   132 farther     0 of 3680 | control old [1052, 206] new [798, 286] drawn 1.09 1.08
+cure drawn 1.02 -> itself blurred 0.7          WITHHELD true counts nearer  1050 farther   206 of 3680 | control old [1052, 206] new [137, 777] drawn 1.09 1.05
+cure drawn 1.02 -> itself blurred 1.0          WITHHELD true counts nearer   816 farther   623 of 3680 | control old [1052, 206] new [49, 1425] drawn 1.09 1.02
+cure drawn 1.05 -> itself blurred 0.4          WITHHELD true counts nearer   185 farther     0 of 3680 | control old [1321, 82] new [1049, 157] drawn 1.11 1.11
+cure drawn 1.05 -> itself blurred 0.7          WITHHELD true counts nearer  1321 farther    82 of 3680 | control old [1321, 82] new [204, 529] drawn 1.11 1.08
+cure drawn 1.05 -> itself blurred 1.0          WITHHELD true counts nearer  1188 farther   382 of 3680 | control old [1321, 82] new [67, 1069] drawn 1.11 1.04
+cure drawn 1.1 -> itself blurred 0.4           WITHHELD true counts nearer   271 farther     0 of 3680 | control old [1774, 6] new [1501, 16] drawn 1.16 1.16
+cure drawn 1.1 -> itself blurred 0.7           WITHHELD true counts nearer  1773 farther     6 of 3680 | control old [1774, 6] new [504, 216] drawn 1.16 1.12
+cure drawn 1.1 -> itself blurred 1.0           WITHHELD true counts nearer  1822 farther   110 of 3680 | control old [1774, 6] new [126, 595] drawn 1.16 1.09
+cure drawn 1.2 -> itself blurred 0.4           WITHHELD true counts nearer   451 farther     0 of 3680 | control old [2146, 0] new [2034, 0] drawn 1.26 1.25
+cure drawn 1.2 -> itself blurred 0.7           WITHHELD true counts nearer  2146 farther     0 of 3680 | control old [2146, 0] new [1261, 12] drawn 1.26 1.22
+cure drawn 1.2 -> itself blurred 1.0           WITHHELD true counts nearer  2628 farther     3 of 3680 | control old [2146, 0] new [475, 101] drawn 1.26 1.17
+cure -> cure drawn 0.95                        WITHHELD true counts nearer  1185 farther   143 of 3680 | control old [936, 276] new [448, 579] drawn 1.07 1.02
+cure -> cure drawn 1.05                        WITHHELD true counts nearer     4 farther  1832 of 3680 | control old [936, 276] new [1321, 82] drawn 1.07 1.11
+cure -> cure drawn 1.1                         WITHHELD true counts nearer     0 farther  2732 of 3680 | control old [936, 276] new [1774, 6] drawn 1.07 1.16
+cure -> cure drawn 1.2                         WITHHELD true counts nearer     0 farther  3319 of 3680 | control old [936, 276] new [2146, 0] drawn 1.07 1.26
+(again)                                        WITHHELD true counts nearer     0 farther     0 of 3680 | control old [936, 276] new [936, 276] drawn 1.07 1.07
+beetle-unset                 strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  1.08 and 0.01 | 1.05 and 0.01 | 1.02 and 0.01
+beetle-cure                  strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  1.10 and 0.01 | 1.06 and 0.00 | 1.03 and 0.00
+own merge, not finished      strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.95 and 0.04 | 0.94 and 0.03 | 0.94 and 0.02
+[peak working set 1.28 GB, peak commit 1.27 GB, 55 s]
+dragonfly shape (4344, 2478) at (1536, 1576) planes 151 whole (4344, 2478, 3)
+today -> cure                                  WITHHELD true counts nearer  2897 farther    75 of 6443 | control old [590, 100] new [361, 168] drawn 1.05 1.05
+dragonfly-unset -> itself blurred 0.4          WITHHELD true counts nearer   102 farther     0 of 6443 | control old [590, 100] new [368, 160] drawn 1.05 1.05
+dragonfly-unset -> itself blurred 0.7          WITHHELD true counts nearer   590 farther   100 of 6443 | control old [590, 100] new [126, 990] drawn 1.05 1.02
+dragonfly-unset -> itself blurred 1.0          WITHHELD true counts nearer   578 farther   873 of 6443 | control old [590, 100] new [72, 1796] drawn 1.05 0.99
+dragonfly-cure -> itself blurred 0.4           WITHHELD true counts nearer    72 farther     4 of 6443 | control old [361, 168] new [208, 256] drawn 1.05 1.05
+dragonfly-cure -> itself blurred 0.7           WITHHELD true counts nearer   361 farther   168 of 6443 | control old [361, 168] new [79, 1436] drawn 1.05 1.02
+dragonfly-cure -> itself blurred 1.0           WITHHELD true counts nearer   344 farther  1307 of 6443 | control old [361, 168] new [47, 2308] drawn 1.05 0.99
+cure drawn 0.9 -> itself blurred 0.4           GIVEN    true counts nearer    17 farther    48 of 6443 | control old [65, 1511] new [52, 1905] drawn 0.97 0.97
+cure drawn 0.9 -> itself blurred 0.7           GIVEN    true counts nearer    65 farther  1511 of 6443 | control old [65, 1511] new [32, 2907] drawn 0.97 0.94
+cure drawn 0.9 -> itself blurred 1.0           GIVEN    true counts nearer    94 farther  3804 of 6443 | control old [65, 1511] new [27, 3075] drawn 0.97 0.91
+cure drawn 0.95 -> itself blurred 0.4          WITHHELD true counts nearer    31 farther    30 of 6443 | control old [118, 603] new [93, 991] drawn 1.01 1.01
+cure drawn 0.95 -> itself blurred 0.7          WITHHELD true counts nearer   118 farther   605 of 6443 | control old [118, 603] new [48, 2405] drawn 1.01 0.98
+cure drawn 0.95 -> itself blurred 1.0          WITHHELD true counts nearer   157 farther  2955 of 6443 | control old [118, 603] new [31, 2857] drawn 1.01 0.95
+cure drawn 1.0 -> itself blurred 0.4           WITHHELD true counts nearer    65 farther     5 of 6443 | control old [348, 174] new [204, 265] drawn 1.05 1.05
+cure drawn 1.0 -> itself blurred 0.7           WITHHELD true counts nearer   348 farther   174 of 6443 | control old [348, 174] new [74, 1441] drawn 1.05 1.02
+cure drawn 1.0 -> itself blurred 1.0           WITHHELD true counts nearer   339 farther  1313 of 6443 | control old [348, 174] new [44, 2305] drawn 1.05 0.99
+cure drawn 1.02 -> itself blurred 0.4          WITHHELD true counts nearer    77 farther     3 of 6443 | control old [595, 106] new [335, 156] drawn 1.07 1.07
+cure drawn 1.02 -> itself blurred 0.7          WITHHELD true counts nearer   595 farther   106 of 6443 | control old [595, 106] new [92, 963] drawn 1.07 1.04
+cure drawn 1.02 -> itself blurred 1.0          WITHHELD true counts nearer   493 farther   780 of 6443 | control old [595, 106] new [53, 1989] drawn 1.07 1.00
+cure drawn 1.05 -> itself blurred 0.4          WITHHELD true counts nearer    96 farther     0 of 6443 | control old [1076, 51] new [688, 74] drawn 1.10 1.09
+cure drawn 1.05 -> itself blurred 0.7          WITHHELD true counts nearer  1074 farther    51 of 6443 | control old [1076, 51] new [136, 469] drawn 1.10 1.06
+cure drawn 1.05 -> itself blurred 1.0          WITHHELD true counts nearer   941 farther   338 of 6443 | control old [1076, 51] new [69, 1426] drawn 1.10 1.03
+cure drawn 1.1 -> itself blurred 0.4           WITHHELD true counts nearer   123 farther     0 of 6443 | control old [1920, 8] new [1476, 15] drawn 1.14 1.13
+cure drawn 1.1 -> itself blurred 0.7           WITHHELD true counts nearer  1919 farther     8 of 6443 | control old [1920, 8] new [300, 113] drawn 1.14 1.10
+cure drawn 1.1 -> itself blurred 1.0           WITHHELD true counts nearer  2348 farther    93 of 6443 | control old [1920, 8] new [132, 590] drawn 1.14 1.07
+cure drawn 1.2 -> itself blurred 0.4           WITHHELD true counts nearer   221 farther     0 of 6443 | control old [2992, 1] new [2701, 1] drawn 1.23 1.22
+cure drawn 1.2 -> itself blurred 0.7           WITHHELD true counts nearer  2992 farther     1 of 6443 | control old [2992, 1] new [1275, 4] drawn 1.23 1.19
+cure drawn 1.2 -> itself blurred 1.0           WITHHELD true counts nearer  4245 farther     8 of 6443 | control old [2992, 1] new [401, 54] drawn 1.23 1.15
+cure -> cure drawn 0.95                        WITHHELD true counts nearer  1589 farther   112 of 6443 | control old [361, 168] new [118, 603] drawn 1.05 1.01
+cure -> cure drawn 1.05                        WITHHELD true counts nearer    14 farther  2863 of 6443 | control old [361, 168] new [1076, 51] drawn 1.05 1.10
+cure -> cure drawn 1.1                         WITHHELD true counts nearer    10 farther  4951 of 6443 | control old [361, 168] new [1920, 8] drawn 1.05 1.14
+cure -> cure drawn 1.2                         WITHHELD true counts nearer     8 farther  6011 of 6443 | control old [361, 168] new [2992, 1] drawn 1.05 1.23
+(again)                                        WITHHELD true counts nearer     0 farther     0 of 6443 | control old [361, 168] new [361, 168] drawn 1.05 1.05
+dragonfly-unset              strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  1.04 and 0.03 | 1.04 and 0.01 | 1.03 and 0.01
+dragonfly-cure               strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  1.04 and 0.02 | 1.04 and 0.01 | 1.04 and 0.00
+own merge, not finished      strength of what goes with the shots, and share of its power that goes with no shot, fine/middle/coarse:  0.95 and 0.03 | 0.97 and 0.01 | 0.99 and 0.01
+[peak working set 1.92 GB, peak commit 1.86 GB, 90 s]

@@ -357,8 +357,8 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         a glint, harm, regression
     Arguments:
         w (a window): what `window` gave.
-        before (a merge): what `fold` or `replay` gave, an array over the window's place in sensor steps, or what
-            `finish` gave: that holds the merge it was made from.
+        before (a merge): what `fold` or `replay` gave, an array over the window's place in sensor steps and in the
+            camera's own colours, which a master's light is not (judge takes two masters), or what `finish` gave: that holds the merge it was made from.
         after (a merge): the other one.
         S (a photograph): what stack(...) opened, of the same picture. Then the two finished places are developed as
             this photograph is, and the ground is told in steps of 255 too, as it stands and 2 stops brighter.
@@ -399,6 +399,6 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         blurred in one of the ten planes themselves. Cells within 500 px of a cut edge, and ground within 256, are
         not judged. "2 stops brighter" lightens the developed picture, as look(stops=2) does; it is not
         Develop's own exposure.
-    Near: drawing, fold, finish, foreign, seam, look
+    Near: drawing, judge, fold, finish, foreign, seam, look
     """
     return Price(w, before, after, S, finished, ground, int(cell))

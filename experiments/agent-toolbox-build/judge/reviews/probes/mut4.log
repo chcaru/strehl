@@ -1,0 +1,12 @@
+8 the glint cells are not left out                         CAUGHT by FAIL: test_glint_cells_are_left_out_of_both_figures (__main__.TheRead.test_glint_cells_are 157 s
+11 chance over all kinds                                   CAUGHT by FAIL: test_chance_is_of_the_places_by_lot_alone (__main__.TheChecks.test_chance_is_of_the_ 24 s
+15 the shots 1.2 times too bright                          CAUGHT by FAIL: test_the_shots_stand_in_the_light_of_the_first_picture (__main__.TheRead.test_the_sh 186 s
+16 spoilt sides from the new one only                      CAUGHT by FAIL: test_sides_are_spoilt_from_either_picture (__main__.TheChecks.test_sides_are_spoilt_ 49 s
+20 the slight blur is not asked                            CAUGHT by ERROR: test_either_picture_must_pass_the_slight_blur (__main__.TheRead.test_either_picture 163 s
+21 it is asked of the first picture only                   CAUGHT by ERROR: test_either_picture_must_pass_the_slight_blur (__main__.TheRead.test_either_picture 164 s
+22 the warning of grain is left out of the counts          CAUGHT by FAIL: test_without_windows_no_grain_is_tried_and_the_counts_say_so (__main__.TheGrain.test 81 s
+23 the warning of grain is left off the sheet              CAUGHT by FAIL: test_the_sheet_says_chance_and_grain (__main__.TheGrain.test_the_sheet_says_chance_a 63 s
+24 a grain card fails the reader                           CAUGHT by FAIL: test_who_takes_grain_for_drawing_is_told_so_and_keeps_the_counts (__main__.TheGrain. 69 s
+25 grain on both sides of a grain card                     CAUGHT by FAIL: test_a_twin_is_the_same_pixels_on_both_sides (__main__.TheChecks.test_a_twin_is_the_ 19 s
+26 decks read before are not told                          CAUGHT by FAIL: test_the_reader_says_how_many_decks_came_before (__main__.TheKey.test_the_reader_say 104 s
+[peak working set 0.02 GB, peak commit 0.01 GB, 1078 s]

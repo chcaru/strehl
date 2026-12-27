@@ -98,19 +98,21 @@ again at once by program, stack, place, switches and map. A new build of the pro
 again, and so does any other switch, even one the engine does not know: a new render and a new folder. A
 window another build filled is refused, unless `fold(w, filled_by=w.build)` asks for it by name, for a
 look only: `a.same_build` is then False. Give `store=` a disk
-with room: a window of 800 pixels is some seven gigabytes for 131 planes. Whole renders and folds take
+with room: a window of 800 pixels is some eight gigabytes for 131 planes. Whole renders and folds take
 the card or many cores.
 
-**The lock is yours to take.** Of the calls about a window only `window` waits for one by itself, when
-it has to render. Without `BENCH_LOCKS` the bench takes no lock at all and looks at no lock folder.
-Where `BENCH_LOCKS` is set, `look`, `develop`, `offer`, `compose`, `ask` and `field` wait for one by
-themselves when they make a file or a whole of a photograph of more than 8 million pixels, and inside
-your own hold, in the same thread, they do not wait again. Start no program inside a hold that takes one
-too, and wait there for no thread of your own that does. Where no other lock is free, or too little
-memory, it waits for you, and if you wait for it, neither ever goes on. On a shared machine, where
-`BENCH_LOCKS` names the lock's folder, put every call that folds into `render.held`, which writes the
-ticket: `fold`, `w.why`, the first asking of `written_by`, `moved` or `clamped_to`. A `window` that has
-to render goes on at once inside it. Put several folds into one hold, and you wait once:
+**The lock is yours to take.** Of the calls about a window only `window` waits by itself, when the place
+is new: it reads the whole stack then, and waits until it has the PC to itself. Without `BENCH_LOCKS`
+the bench takes no lock at all and looks at no lock folder; only two new places never fill at once. Where `BENCH_LOCKS` is set, `look`,
+`develop`, `offer`, `compose`, `ask` and `field` wait for one by themselves when they make a file or a
+whole of a photograph of more than 8 million pixels, and inside your own hold, in the same thread, they
+do not wait again. Start no program inside a hold that takes one too, and wait there for no thread of
+your own that does. Where no other lock is free, or too little memory, it waits for you, and if you wait
+for it, neither ever goes on. On a shared machine, where `BENCH_LOCKS` names the lock's folder, put
+every call that folds into `render.held`, which writes the ticket: `fold`, `w.why`, the first asking of
+`written_by`, `moved` or `clamped_to`. A `window` for a new place refuses inside it: open it before, or
+take `render.whole(what, the folder of the shots)` for both. `python scripts/bench queue` says who waits
+and runs now. Put several folds into one hold, and you wait once:
 
 ```python
 from bench import render
@@ -255,6 +257,11 @@ bare array nobody knows how it was made, so it is marked "a merge handed in, not
 
 `blind(w, {'today': a, 'mine': r})` lays both beside each other at places drawn by lot, sides by lot, and keeps the key in
 another folder until `score` has every answer. Whoever made the change should not be the judge.
+
+`judge(out, {'today': a, 'mine': b}, shots=w)` is the read of a whole render, or of two merges, beside the single shots: places by
+lot and the largest changes, hidden checks without which nothing is counted, a page for a telephone, a record that anybody can
+count again, and a sheet for your person. Its figure by numbers is withheld where a slight blur would read as a gain, and a
+grainier picture can read as nearer: the counts say what is known of both. Before a cure is called better, let somebody who did not make it read such a deck.
 
 **Is one patch mended?** The print of `texture` cannot tell. Look at the planes, name the one that shows its skin, `plane=`,
 take `cell=` smaller than the patch, and read `.strength` and `.alike` in its cells before and after: both near 1 is
