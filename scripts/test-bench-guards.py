@@ -1085,7 +1085,7 @@ class Guards(unittest.TestCase):
             for patch in (*big, mock.patch.object(D.pace, 'available', lambda: 11)):
                 all_.enter_context(patch)
             os.environ.pop('BENCH_LOCKS', None)
-            with self.assertRaisesRegex(MemoryError, '11 GB.*27.*BENCH_NEED_GB'):
+            with self.assertRaisesRegex(MemoryError, '11 GB.*27.*BENCH_FREE_GB'):
                 quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
             self.assertEqual([p.name for p in self.store.iterdir()], [])
             self.assertEqual(list(self.engine.glob('seen-*')), [])
@@ -1100,7 +1100,7 @@ class Guards(unittest.TestCase):
                           mock.patch.dict(os.environ, BENCH_HOME=str(self.root / 'home')),
                           mock.patch('time.sleep', side_effect=AssertionError('it waits'))):
                 all_.enter_context(patch)
-            with self.assertRaisesRegex(MemoryError, '27 GB.*16 GB in all.*BENCH_NEED_GB'):
+            with self.assertRaisesRegex(MemoryError, '27 GB.*16 GB in all.*BENCH_FREE_GB'):
                 quiet(bench.window, self.shots, at=(16, 16), size=16, turn=0)
             with self.assertRaisesRegex(MemoryError, '16 GB in all'), D.pace.held('an export'):
                 pass
@@ -1123,7 +1123,7 @@ class Guards(unittest.TestCase):
                     'time.sleep', nap):
                 with self.assertRaises(KeyboardInterrupt):
                     bench.window(self.shots, at=(16, 16), size=16, turn=0)
-            self.assertRegex(out.getvalue(), '14 GB of memory are free, 27 are needed; BENCH_NEED_GB')
+            self.assertRegex(out.getvalue(), '14 GB of memory are free, 27 are needed; BENCH_ROOM_GB or BENCH_FREE_GB')
             out.truncate(0)
 
     def test_a_number_of_gb_that_is_none(self):

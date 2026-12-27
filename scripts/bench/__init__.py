@@ -21,7 +21,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
@@ -30,6 +29,7 @@ import numpy as np
 import psutil
 
 from . import closed as _closed, pace as _pace, whole as _reads
+from .attend import Watch as _Attended, attend
 from .help import call, help, needs as _needs, which as _which
 from .made import made_stack
 from .rule import command as _rule_command, long as _rule_long, refusal as _rule_refusal, told as _told_of_rule
@@ -39,7 +39,7 @@ from .studies import studies                    # and `bench.studies` too: the m
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
-            'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake']
+            'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'attend']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -83,6 +83,8 @@ def _run(cmd, env, log, tell=None):
     _pace.clear(f'{pathlib.Path(str(cmd[0])).name} {cmd[1]}')
     with open(log, 'w', encoding='utf-8') as f:
         with _pace.Started([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT) as p:
+            if isinstance(tell, _Watch):
+                tell.pid = p.pid
             while (done := p.poll()) is None:
                 try:
                     p.wait(.5 if tell else None)
@@ -167,16 +169,19 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         even one the engine does not know, is a new render and a new folder. If its files
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand: it never renders, and waits for nothing.
-        A fill looks at the disk and at the memory first. This PC must be able to promise the memory above to programs and 8 GB
-        more, for the others that run: BENCH_SPARE_GB names another figure for the 8. And 19 to 32 GB must be free now. The number in
-        BENCH_NEED_GB takes the place of all of these. A PC that never has so much is refused at once. A fill is ended, in words, when
+        A fill looks at the disk and at the memory first. What this very stack took before in a fill by this program counts, else
+        the figures above. This PC must be able to promise that to programs and 8 GB more, for the others that run; or 3 GB more, where it
+        looked on for five minutes and nothing else took much. And 19 to 32 GB must be free now. BENCH_ROOM_GB names another figure for what
+        must be promised, BENCH_FREE_GB for what must be free, BENCH_SPARE_GB for the 8 and the 3; BENCH_NEED_GB still names both at once.
+        A PC that never has so much is refused at once. At its end one line says what it took: attend(job) gives up the wait after some
+        hours, and hands you that line's figures. A fill is ended, in words, when
         this PC can promise less than 3 GB more, when less than 10 GB are free, or after 15 minutes. It looks twice a second, so beside a
         large build of something else, which takes memory by leaps, a program may still fail: open no new place then.
         Where BENCH_LOCKS names the lock folder of this PC, it waits until it has the PC to itself: one such job at a time,
         and no small one beside it. The wait has no end of its own. Two of you who ask for the same place at the same time get one fill, if
         the store, the program, the size, the switches, the map and the turn are the same too. Without that name it takes no lock
         and says so: it waits for another job that reads a whole stack, for two of them never run at once on this PC, then looks at the
-        memory once, and refuses where that is too short. With that name, inside your
+        memory, for five minutes where that may help, and refuses where it is too short. With that name, inside your
         own `with render.held('what'):`, it refuses, for that is a small job's turn: open the window before it, or use
         `with render.whole('what', the folder of the shots):`. Where you hold a lock by hand, or the
         program that started yours holds one, it refuses at once: give that lock back before the call. See python scripts/bench queue. A window that is kept needs none of this,
@@ -186,7 +191,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         does not name it. The names stand in crates/strehl-cli/src/switches.toml. A place
         nearer to the picture's edge than half its size is refused: move it, or make it smaller. A stack of one
         shot a plane needs switches={'STREHL_PIXEL_SHIFT': 'off'}.
-    Near: fold, why, along, lost, refused, look
+    Near: fold, why, along, lost, refused, look, attend
     """
     if (pathlib.Path(stack) / 'window.json').is_file():
         given = [k + '=' for k, v in (('map', map), ('switches', switches), ('again', again)) if v]
@@ -231,16 +236,19 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         _pace.look_first(need)
         with _pace.held(what, need, 'BENCH_NEED_GB'):       # its first fold, which measures it, comes in the same turn
             return kept_one() or fill(min(shots, 10e9 * max(1, (size / 800) ** 2)))
-    cost = _reads.foretell(stack, switches)
+    cost = _reads.foretell(stack, switches, 'fill', program)
     disk = _reads.window_gb(size, cost.planes or _reads.shots(stack)) * 1e9
     room = disk + 3e9                                       # beside it lie the picture and its master for that long
     _aloud(f'this place is new, so the whole stack is read once: {_reads.words(cost)}. The window will lie in {store}, about '
            f'{disk / 1e9:.0f} GB')
     _disk_for(store, room)                                  # before it stops everybody else, and again when its turn has come
     began = _changed(note)
-    with _pace.whole(what, cost, 'BENCH_NEED_GB', ready=lambda: _changed(note) != began) as turned:
+    with _pace.whole(what, cost, 'BENCH_ROOM_GB or BENCH_FREE_GB', ready=lambda: _changed(note) != began) as turned:
         if turned:
-            return kept_one() or fill(room, _Watch(program))
+            if w := kept_one():
+                return w
+            with _Watch(what, _aloud, stack, cost.kind) as watch:
+                return fill(room, watch)
     with _pace.held(what, 2., 'BENCH_NEED_GB'):             # somebody else kept it while this one waited
         w = kept_one()
     return w or window(stack, at, size, store=store, map=map, switches=switches, turn=turn, program=program, again=again)
@@ -256,30 +264,19 @@ def _changed(file):
         return None
 
 
-class _Watch:
-    """Looks at a fill while it runs, as `tell` of `_run`: the most memory that it held, and an end to it before the PC runs short."""
+class _Watch(_Attended):
+    """Looks at a fill while it runs, as `tell` of `_run`: what it took, and an end to it before the PC runs short."""
 
-    def __init__(self, program):
-        self.name, self.private, self.lowest, self.began = pathlib.Path(program).name.lower(), 0, _pace.available(), time.time()
+    pid = None                                              # of the engine: `_run` says it
 
     def __call__(self, log):
-        self.lowest = min(self.lowest, _pace.available())
+        its = []
         with contextlib.suppress(psutil.Error):
-            for p in psutil.Process().children():
-                with contextlib.suppress(psutil.Error):
-                    if p.name().lower() == self.name:
-                        m = p.memory_info()
-                        self.private = max(self.private, getattr(m, 'peak_pagefile', m.rss))
-        why = (f'under {_pace.STOP_GB:.0f} GB of memory were free' if self.lowest < _pace.STOP_GB else
-               f'it took longer than {_pace.LIMIT_S / 60:.0f} minutes' if time.time() - self.began > _pace.LIMIT_S else
-               f'this PC could promise less than {_pace.PROMISE_GB:.0f} GB more to programs' if _pace.room()[0] < _pace.PROMISE_GB else '')
-        if why:                                             # it keeps everybody else from the PC
+            p = psutil.Process(self.pid)
+            its = [p, *p.children(recursive=True)]
+        if why := super().__call__(its):                    # it keeps everybody else from the PC
             raise RuntimeError(f'the fill was ended: {why}. No window is kept. See what else runs, and call again')
         return self
-
-    def seen(self):
-        return {'seconds': round(time.time() - self.began), 'private_gb': round(self.private / 2 ** 30, 1),
-                'lowest_free_gb': round(self.lowest, 1)}
 
 
 def _disk_for(store, need):

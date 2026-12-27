@@ -33,16 +33,19 @@ What the driver does, so that you need not:
   and if you wait for it, neither ever goes on. `run` asks for the memory that you name. If that does
   not come while it is its turn and nobody else has a lock, it goes to the back. Without `BENCH_LOCKS`
   `run` takes no lock, says so, and waits for nothing, memory neither.
-- **A render has the PC to itself.** It reads the whole stack: 24 to 40 GB of memory. It says what it
-  expects, waits until no other job runs and the memory is there, and the wait has no end of its own.
-  Once the memory is in reach no small job starts until it is done. While it is not, they go on. It
-  leaves 8 GB over that the PC can promise to others, or `BENCH_SPARE_GB`; where `BENCH_NEED_GB` is
-  set, that alone counts. Without `BENCH_LOCKS` it waits only for another job of its kind, looks at the
-  memory once and refuses where that is too short. A job of your own that reads a whole stack does the
-  same under `with render.whole(what, folder):`. Give it `switches=`, or the recipe, for with a second
-  read of every shot it takes more. `run` with `strehl stack` in its command does it by itself. With
-  `BENCH_LOCKS` set, `render.fold` and a new window refuse inside `render.held`, which is a small job's
-  turn, and wherever the program that started yours holds a lock. `python scripts/bench queue` has the rest.
+- **A render has the PC to itself.** It reads the whole stack: 24 to 40 GB of memory. It says what
+  it expects, waits until no other job runs and the memory is there, and the wait has no end of its
+  own. Once the memory is in reach no small job starts until it is done. While it is not, they go
+  on. It leaves 8 GB over that the PC can promise to others; or 3, where it has looked on for five
+  minutes and nothing else took much. What the same stack took before by the same program is its
+  forecast. `BENCH_ROOM_GB` and `BENCH_FREE_GB` name what must be promised and what must be free;
+  `BENCH_NEED_GB` still names both. At the end one line says what it took. Without `BENCH_LOCKS` it
+  waits only for another job of its kind, and refuses where the memory is not there. A job of your
+  own that reads a whole stack does the same under `with render.whole(what, folder):`. Give it
+  `switches=`, or the recipe, for with a second read of every shot it takes more. `run` with `strehl
+  stack` in its command does it by itself. With `BENCH_LOCKS` set, `render.fold` and a new window
+  refuse inside `render.held`, which is a small job's turn, and wherever the program that started
+  yours holds a lock. `python scripts/bench queue` has the rest.
 - **It stops** its own render under 10 GB of free memory, after 15 minutes, or when the PC can promise less than 3 GB more. A stop ends the program and all that
   the program started, before the lock is given back. So does the program's own end: nothing works on without a turn.
   The runs of `look`, `develop`, `window` and `fold` end in the same way, also when your own program is ended by force;

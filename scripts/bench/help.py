@@ -87,8 +87,16 @@ QUEUE = (                                       # `python scripts/bench queue`: 
      'Its own wait has no end. Where the program that started yours holds a lock, or yours does by hand, it refuses at once: each would '
      'wait for the other, and everybody for both. It finds that program through shell scripts too. Where one between them has ended and '
      'nobody can say, it refuses as well.'),
-    ('The memory of a whole job', 'before it starts this PC must be able to promise 8 GB more than the job takes: BENCH_SPARE_GB names '
-     'another figure. Where BENCH_NEED_GB is set, that alone counts. When less than 3 GB can be promised while it runs, it is ended, for '
+    ('The memory of a whole job', 'it starts at once where this PC can promise 8 GB more than the job takes. Else it looks on for five '
+     'minutes, and 3 GB more are enough, with as much again as other programs took over 1.5 GB in that time. So a large program that lies '
+     'still keeps nothing back, and one that takes memory in bursts does. What this stack took before in a job of the same kind, by the same '
+     'program, is written down in the folder measured beside the queue, and is the next forecast, with up to 2 GB more. A stack never read so has '
+     'the figure of the greediest that was seen.'),
+    ('To name the figures yourself', 'BENCH_ROOM_GB: what this PC must be able to promise to programs. BENCH_FREE_GB: the memory that must be free, '
+     'which is less. Both are of a whole job alone. BENCH_SPARE_GB takes the place of the 8 and the 3. BENCH_NEED_GB still works: for a small job it is the '
+     'free memory, for a whole one it is both, and it says so.'),
+    ('When a whole job runs', 'it is looked at twice a second, and at its end one line says how it ended, its minutes, its peak, the least that this PC could '
+     'still promise, and for how long another program had come back. attend(job, hours) gives up the wait after so many hours. When less than 3 GB can be promised while it runs, it is ended, for '
      'the programs of others go first. A program that takes memory by leaps can still be quicker than that. So start none beside a '
      'large build of something else.'),
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '

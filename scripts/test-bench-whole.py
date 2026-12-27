@@ -25,7 +25,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 TEMP = tempfile.TemporaryDirectory(prefix='bench-whole-', ignore_cleanup_errors=True)
-for name in ('BENCH_LOCKS', 'BENCH_HOME', 'BENCH_LANE', 'BENCH_SHELF', 'BENCH_NEED_GB'):
+for name in ('BENCH_LOCKS', 'BENCH_HOME', 'BENCH_LANE', 'BENCH_SHELF', 'BENCH_NEED_GB', 'BENCH_ROOM_GB', 'BENCH_FREE_GB', 'BENCH_SPARE_GB'):
     os.environ.pop(name, None)
 os.environ['BENCH_STORE'] = TEMP.name
 import bench                                                                                       # noqa: E402
@@ -144,7 +144,8 @@ class Whole(unittest.TestCase):
 
     def left(self):
         """What lies in the lock folder, but for the empty folder of the whole jobs, with the file by which one program at a time sweeps."""
-        return sorted(p.relative_to(self.locks).as_posix() for p in self.locks.rglob('*') if p.name not in ('whole', '.sweep.lock', '.pause', '.since'))
+        return sorted(p.relative_to(self.locks).as_posix() for p in self.locks.rglob('*') if p.name not in ('whole', '.sweep.lock', '.pause', '.since')
+                      and 'measured' not in p.parts)
 
     def small(self, seconds=.05):
         """Whether a small job starts within so long, as an older bench would let it: it counts the tickets in `queue` alone."""
@@ -269,18 +270,18 @@ class Whole(unittest.TestCase):
             with self.subTest(name), mock.patch.object(pace, name, value):
                 said, got = self.wait_for(self.window, 1)
                 self.assertIsNone(got)
-                self.assertIn(words + '; BENCH_NEED_GB names another figure', said)
+                self.assertRegex(said, words + '.*; BENCH_ROOM_GB or BENCH_FREE_GB names another figure')
                 self.assertFalse(self.flag.exists())                            # nobody could give it so much back: they go on
                 os.environ['BENCH_NEED_GB'] = '12'
                 self.assertIsNotNone(self.wait_for(self.window, 20)[1])
                 del os.environ['BENCH_NEED_GB']
-                for p in self.store.glob('asked/*'):
+                for p in [*self.store.glob('asked/*'), *self.locks.glob('measured/*')]:     # else it knows how little the made stack takes
                     p.unlink()
         pc = types.SimpleNamespace(total=16 * 2 ** 30, available=14 * 2 ** 30)
         ran = len(self.stacks())
         for patch in (mock.patch.object(pace.psutil, 'virtual_memory', lambda: pc), mock.patch.object(pace, 'room', lambda: (30., 30.))):
             with patch, mock.patch.object(pace.time, 'sleep', side_effect=AssertionError('it waits')), \
-                    self.assertRaisesRegex(MemoryError, 'Nothing was started.*BENCH_NEED_GB'):
+                    self.assertRaisesRegex(MemoryError, 'Nothing was started.*BENCH_ROOM_GB or BENCH_FREE_GB'):
                 self.wait_for(self.window, 1)
         self.assertEqual((len(self.stacks()), self.left()), (ran, ['queue', 'slots.txt']))
 
@@ -401,7 +402,7 @@ class Whole(unittest.TestCase):
         """By hand and by a recipe. The engine is not asked: what matters is what is held when it would start."""
         seen = []
 
-        def watched(command, env, log, cwd=None):
+        def watched(command, env, log, *_):
             seen.append((sorted(p.name for p in self.locks.glob('gpu*')), pace._read(self.flag).split(':')[0]))
             Path(command[command.index('--linear-master') + 1]).write_bytes(b'a master')
             return {'exit': 0, 'stopped': '', 'command': []}
@@ -717,6 +718,7 @@ class Whole(unittest.TestCase):
         began = P(job.pid).create_time()
         with mock.patch.object(P, 'create_time', side_effect=pace.psutil.AccessDenied(job.pid)):
             self.assertFalse(pace.ended(job.pid, began))
+        watchers = []
         for name in ('children', 'create_time', 'is_running'):
             real, n = getattr(P, name), [0]
 
@@ -728,11 +730,13 @@ class Whole(unittest.TestCase):
             with mock.patch.object(P, name, refused):
                 t = threading.Thread(target=render._watch, args=(job.pid, began), daemon=True)
                 t.start()
+                watchers.append(t)
                 t.join(5)
             self.assertEqual((t.is_alive(), its.is_running(), lock.exists()), (True, True, True), name)
         job.kill()
         job.wait()
-        t.join(10)
+        for t in watchers:                                                      # each looks for its folder until it is done
+            t.join(20)
         self.until(lambda: not its.is_running() and not lock.exists())
 
     def test_a_stack_given_to_run_is_a_whole_job(self):
@@ -752,6 +756,246 @@ class Whole(unittest.TestCase):
             self.alone()
             self.assertIn('BENCH_LOCKS names no lock folder', ''.join(two[0].said))
         self.assertEqual(len(self.stacks()), 4)
+
+    # ---- what was measured before, and a PC that is steady ------------------------------------------------------
+
+    def planted(self, at, *runs, stack=None):
+        """Runs as they are written down: (GB, minutes) or (GB, minutes, why it was ended), of the kind `at`."""
+        for gb, minutes, *why in runs:
+            whole.learn(stack or self.shots, at, {'private_gb': gb, 'minutes': minutes, 'ended': why[0] if why else ''})
+
+    def test_the_next_forecast_comes_from_what_this_stack_took(self):
+        told = lambda **more: whole.foretell(self.shots, **({'job': 'fill', 'program': self.program} | more))
+        self.assertEqual((told().private, told().room, told().least, told().runs), (34., 42., 37., ()))
+        kind = told().kind
+        self.planted(kind, (30.7, 2.3))
+        self.assertEqual([round(v, 1) for v in told()[3:5]] + [round(told().least, 1), told().minutes], [32.7, 40.7, 35.7, '2.3'])
+        self.assertIn('This stack took up to 30.7 GB of memory and 2.3 minutes when it was read like this before (1 time)', whole.words(told()))
+        self.planted(kind, (29.9, 1.8))                                         # the greediest counts, and not the last
+        self.assertEqual((round(told().private, 1), told().minutes), (32.7, '1.8 to 2.3'))
+        self.planted(kind, (34.6, 2.))                                          # over the table by itself, and then without the 2 GB more
+        self.assertEqual((told().private, round(told().least, 1)), (34.6, 37.6))
+        self.planted(kind, (36., 1., 'ended'))                                  # one that was ended had come so far at least
+        self.assertEqual((told().private, len(told().runs)), (36., 3))
+        other = self.root / 'strehl-other.exe'
+        other.write_text('another build')
+        for name, more in (('a render', {'job': 'render'}), ('another build', {'program': other}), ('nobody says', {'job': None}),
+                           ('the processor', {'settings': {'engine': {'settings': {'STREHL_GPU_FOLD': 'off'}}}})):
+            self.assertEqual((told(**more).private, told(**more).runs), (34., ()), name)
+        self.assertEqual(told(settings={'pits': 'two-reads'}).private, 40.)
+        self.assertEqual(told(settings={'STREHL_SITE_HITS': 'reject'}).private, 36.)    # of these no difference was ever seen
+        (self.shots / 'made-9.ARW').write_bytes(b'one more')
+        self.assertEqual(told().runs, ())
+        (self.shots / 'made-9.ARW').unlink()
+        file, = (self.locks / 'measured').glob('*.jsonl')
+        self.assertNotIn(self.shots.name, file.name + file.read_text())
+        with open(file, 'a') as f:
+            f.write('{"kind"\n[]\n{"kind": 1}\n\n{"kind": ' + json.dumps(kind) + ', "private_gb": "much", "minutes": 1}\n{"kind": ')
+        self.assertEqual(len(told().runs), 3)
+
+    def test_a_fill_and_a_render_write_down_what_they_took(self):
+        self.assertIsNotNone(self.wait_for(self.window, 20)[1])
+        cost = whole.foretell(self.shots, bench.RENDER, 'fill', self.program)
+        self.assertEqual(len(cost.runs), 1)
+        self.assertTrue(.001 < cost.runs[0]['private_gb'] < 1, cost.runs)
+        self.assertIn('This stack took up to', self.wait_for(lambda: self.window(24), 20)[0])
+        (self.engine / 'slow').write_text('60')                                 # one that was ended is no measure of the whole
+        with mock.patch.object(pace, 'LIMIT_S', 2), self.assertRaisesRegex(RuntimeError, 'it took longer'):
+            self.wait_for(lambda: self.window(40), 40)
+        rows = whole.measured(self.shots, cost.kind)
+        self.assertEqual([bool(r['ended']) for r in rows], [False, False, True])
+        # A whole render, by a program that writes a master and no more; and one that fails says nothing of what the job takes.
+        tiny = self.root / 'strehl-tiny.py'
+        tiny.write_text('import pathlib, sys, time\nx = bytearray(150 << 20)\ntime.sleep(1.5)\n'
+                        'pathlib.Path(sys.argv[sys.argv.index("--linear-master") + 1]).write_bytes(b"a master")\nsys.exit(int(pathlib.Path(__file__).with_name("code").read_text()))')
+        program = tiny.with_suffix('.cmd' if os.name == 'nt' else '')
+        program.write_text(self.program.read_text().replace('engine.py', tiny.name))
+        program.chmod(0o755)
+        for fails in (True, False):
+            (self.root / 'code').write_text('3' if fails else '0')
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                r = render.fold(self.shots, program=program)
+            self.assertEqual((r['exit'], r['peak_private_gb'] > .14, r['least_room_gb']), (3 if fails else 0, True, 200.), out.getvalue())
+            self.assertIn('it failed with 3' if fails else ': it ended well', out.getvalue())
+            self.assertEqual(len(whole.foretell(self.shots, render.DESKTOP, 'render', program).runs), 1 - fails)
+        with contextlib.redirect_stdout(out):
+            render.fold(self.shots, program=program, switches={'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})
+        self.assertIn('This stack took up to 0.2 GB', out.getvalue())
+
+    def test_room_and_free_memory_have_a_name_each(self):
+        ask = lambda: whole.foretell(self.shots)[4:6] + (whole.foretell(self.shots).least,)
+        self.assertEqual(ask(), (42., 27., 37.))
+        for names, is_ in ((('ROOM', '36'), (36., 27., None)), (('FREE', '20'), (42., 20., 37.)), (('NEED', '30'), (30., 30., None)),
+                           (('NEED', '30', 'ROOM', '36'), (36., 30., None)), (('NEED', '30', 'FREE', '20'), (30., 20., None)),
+                           (('SPARE', '5'), (39., 27., None)), (('SPARE', '5', 'ROOM', '36'), (36., 27., None))):
+            with self.subTest(names), mock.patch.dict(os.environ, {f'BENCH_{n}_GB': v for n, v in zip(names[::2], names[1::2])}):
+                self.assertEqual(ask(), is_)
+                self.assertEqual('asks for 30 GB of two things at once' in whole.words(whole.foretell(self.shots)), 'NEED' in names)
+        for name in ('ROOM', 'FREE'):
+            with mock.patch.dict(os.environ, {f'BENCH_{name}_GB': '12,5'}), self.assertRaisesRegex(ValueError, f'BENCH_{name}_GB'):
+                whole.foretell(self.shots)
+        with mock.patch.object(pace, 'room', lambda: (20., 90.)):
+            self.assertIn('BENCH_ROOM_GB or BENCH_FREE_GB names another figure', self.wait_for(self.window, 1)[0])
+
+    def beside(self, does):
+        """A program of somebody else, and the words by which another program sees what it leaves of this PC: each of its MB counts for 20."""
+        other = self.child(f'd = pathlib.Path(sys.argv[1])\nhas = []\ndef take(mb):\n    has[:] = [bytearray(mb << 20)] if mb else []\n'
+                           f'print("there", flush=True)\n{does}', self.root)
+        self.until(lambda: any('there' in line for line in other.said))
+        return other, (f'other = pace.psutil.Process({other.pid})\nroom = lambda: ({{0}} - 20 * other.memory_info().private / 2 ** 30, 200.)\n'
+                       'pace.room = room\npace.WATCH_S = 9\n')
+
+    def test_one_that_lies_still_keeps_nothing_back(self):
+        """Two idle programs with 6 GB of memory lay on the real PC for days. With 38 GB to be promised a whole job never began."""
+        _, sees = self.beside('take(150)\ntime.sleep(90)')
+        w = self.child(sees.format(41.5) + 'print("room", room()[0], flush=True)\n' + WINDOW, self.shots, 8)
+        self.assertEqual(self.stands(4), (0, 0))                                # it looks on first
+        self.done(w, seconds=40)
+        self.assertEqual(len(self.stacks()), 1)
+        self.assertLess(float(next(line.split()[1] for line in w.said if line.startswith('room'))), 39)     # less than the 42 of before
+
+    def test_one_that_takes_memory_in_bursts_keeps_it_back(self):
+        """Between two bursts there is enough. A whole job that began there was ended after a minute, on the real PC."""
+        other, sees = self.beside('while not (d / "stop").exists():\n    take(200)\n    time.sleep(3.5)\n    take(0)\n    time.sleep(3.5)\ntime.sleep(90)')
+        w = self.child(sees.format(38.6) + 'pace.SAY_S = 14\n' + WINDOW, self.shots, 8)
+        self.assertEqual(self.stands(20), (0, 0))
+        self.assertRegex(' '.join(''.join(w.said).split()), r'for other programs took [34] GB while it waited')
+        self.assertIsNone(w.poll())
+        (self.root / 'stop').write_text('')
+        self.done(w, seconds=40)
+        self.assertIsNone(other.poll())
+
+    def test_a_look_between_two_states_is_no_burst(self):
+        cost, at = whole.foretell(self.shots), [0.]
+        with mock.patch.object(pace.time, 'monotonic', lambda: at[0]):
+            for name, rooms, asks in (('a steady one', [38., 37.3, 38.1, 36.9], 37.), ('one look', [38., 38., 8., 38.], 37.),
+                                      ('two looks', [38., 38., 30., 30., 38.], 43.5), ('it gives more', [20., 25., 38.], 37.)):
+                s = pace.Steady(cost)
+                for k in range(320):
+                    at[0] += 1
+                    with mock.patch.object(pace, 'room', lambda: (rooms[k // 2 % len(rooms)] if name == 'a steady one' else (rooms[k - 100:k - 99] or [38.])[0]
+                                                                  if k >= 100 else rooms[0], 200.)):
+                        s.look()
+                    if k == 200:
+                        self.assertEqual(s.asks()[0], max(42., asks), name)     # not looked on for long enough
+                self.assertEqual(s.asks()[0], asks, name)
+            for k in range(320):                                                # and what is long ago is forgotten
+                at[0] += 1
+                with mock.patch.object(pace, 'room', lambda: (38., 200.)):
+                    s.look()
+            self.assertEqual((s.asks()[0], len(s.looks) < 310), (37., True))
+
+    def test_a_greedy_program_ends_the_job_and_not_itself(self):
+        attend = sys.modules['bench.attend'].attend
+        (self.engine / 'slow').write_text('30')
+        other, sees = self.beside('while not (d / "go").exists(): time.sleep(.05)\ntake(200)\ntime.sleep(90)')
+        its = pace.psutil.Process(other.pid)
+
+        def go():
+            self.until(lambda: list(self.engine.glob('running-stack-*')))
+            time.sleep(1.5)
+            (self.root / 'go').write_text('')
+        t = threading.Thread(target=go)
+        t.start()
+        out = io.StringIO()
+        with mock.patch.object(pace, 'room', lambda: (6.5 - 20 * its.memory_info().private / 2 ** 30, 200.)), \
+                mock.patch.dict(os.environ, BENCH_ROOM_GB='3'), contextlib.redirect_stderr(out), \
+                self.assertRaisesRegex(RuntimeError, 'the fill was ended: this PC could promise less than 3 GB more'):
+            attend(self.window)
+        t.join()
+        took, = attend.last
+        self.assertEqual((took['how'], took['least_room_gb'] < 3), ('ended', True))
+        self.assertRegex(' '.join(out.getvalue().split()), r'a window at 8, 8: it was ended: this PC could promise less than 3 GB more to programs\. '
+                         r'0\.\d minutes, after 0\.\d of waiting\. At its peak it had 0\.\d GB\. This PC could still promise [012]\.\d GB at the least\. For \d+ seconds')
+        self.assertIsNone(other.poll())
+        self.assertEqual(self.left(), ['queue', 'slots.txt'])
+        self.assertEqual([p.name for p in self.engine.glob('running-*') if self.lives(p)], [])
+
+    def test_a_job_that_is_attended(self):
+        attend = sys.modules['bench.attend'].attend
+        out = io.StringIO()
+        with contextlib.redirect_stderr(out):
+            self.assertEqual(attend(self.window).folder.parent, self.store)
+        self.assertEqual([(t['how'], t['back_seconds']) for t in attend.last], [('well', 0)])
+        self.assertIn('a window at 8, 8: it ended well', out.getvalue())
+        with contextlib.redirect_stdout(out):
+            attend(self.window)                                                 # it is kept now
+        self.assertEqual(attend.last, [])
+        self.assertIn('no whole stack was read', out.getvalue())
+        ran = len(self.stacks())
+        for p in self.locks.glob('measured/*'):                                 # so little that it could always begin
+            p.unlink()
+        for locks in (str(self.locks), ''):                                     # with a lock folder and without
+            for name, room in (('room', 20.), ('spare', 38.)) if locks else (('spare', 38.),):
+                with self.subTest(name, locks=locks), mock.patch.dict(os.environ, BENCH_LOCKS=locks), mock.patch.object(pace, 'room', lambda: (room, 200.)), \
+                        contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(
+                            pace.TooLate, 'did not come free.*(37|42) are needed.*Nothing was started'):
+                    began = time.time()
+                    attend(lambda: self.window(56), hours=2 / 3600)
+                self.assertLess(time.time() - began, 15)
+                self.assertEqual((len(self.stacks()), self.left()), (ran, ['queue', 'slots.txt']))
+        self.assertEqual((pace._until, sys.modules['bench.attend']._seen), ({}, {}))
+        for wrong, what in ((lambda: attend(3), TypeError), (lambda: attend(self.window, 0), ValueError), (lambda: attend(self.window, float('nan')), ValueError),
+                            (lambda: attend(lambda: attend(self.window)), RuntimeError)):
+            with self.assertRaises(what):
+                wrong()
+
+    def test_without_a_lock_folder_it_looks_on_too(self):
+        os.environ['BENCH_LOCKS'] = ''
+        with mock.patch.object(pace, 'WATCH_S', 5), mock.patch.object(pace, 'room', lambda: (38., 200.)):
+            said, got = self.wait_for(self.window, 30)
+            self.assertIsNotNone(got, said)
+            self.assertIn('It looks on, and starts if nothing else takes much', said)
+        with mock.patch.object(pace, 'room', lambda: (36., 200.)), mock.patch.object(pace.time, 'sleep', side_effect=AssertionError('it waits')), \
+                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(MemoryError, '36 GB can still.*Nothing was started'):
+            self.window(24, switches={'STREHL_GPU_FOLD': 'off'})
+
+    def test_a_small_job_that_ends_does_not_make_the_whole_one_wait(self):
+        """Fold after fold of others took 6 GB and gave them back. Those end when the sign goes up."""
+        n = [0]
+
+        def gives(_):
+            n[0] += 1
+            return 6. * (n[0] // 4 % 2), 0.
+        with mock.patch.object(pace, '_gives', gives), mock.patch.object(pace, 'room', lambda: (38. - 6. * (n[0] // 4 % 2), 200.)), \
+                mock.patch.object(pace, 'WATCH_S', 4):
+            said, got = self.wait_for(self.window, 25)
+        self.assertIsNotNone(got, said)
+
+    def test_its_own_memory_is_no_other_program(self):
+        """What the engine takes itself lowers what this PC can promise, and is not somebody who came back."""
+        job = [sys.executable, '-c', 'import time; x = bytearray(300 << 20); time.sleep(4)']
+        kids = lambda: sum(p.memory_info().private for p in pace.psutil.Process().children() if p.is_running()) / 2 ** 30
+        came = [0.]
+        with mock.patch.object(pace, 'room', lambda: (200. - 20 * kids() - came[0], 200.)), mock.patch.object(pace, '_whole', [threading.get_ident()]), contextlib.redirect_stdout(io.StringIO()):
+            w = sys.modules['bench.attend'].Watch('a job', print)
+            with pace.Started(job) as p, w:
+                its = [pace.psutil.Process(p.pid)]
+                real = its[0].memory_info
+                its[0].memory_info = lambda: types.SimpleNamespace(private=20 * real().private, rss=0, peak_pagefile=0, peak_wset=0)
+                while p.poll() is None and time.monotonic() - w.began < 2:
+                    self.assertEqual(w(its), '')
+                    time.sleep(.3)
+                self.assertLess(w.least, 195)
+                self.assertLess(w.back, .7)
+                came[0] = 4.                                                    # and now somebody did
+                while p.poll() is None:
+                    w(its)
+                    time.sleep(.3)
+        self.assertGreater(w.back, 1)
+
+    def test_the_small_jobs_of_the_bench_are_no_burst(self):
+        """They end before a whole one starts. Theirs is counted as if it were free."""
+        cost = whole.foretell(self.shots)
+        s, at = pace.Steady(cost), [0.]
+        with mock.patch.object(pace.time, 'monotonic', lambda: at[0]):
+            for k in range(320):
+                at[0] += 1
+                holds = 6. * (k // 20 % 2)
+                with mock.patch.object(pace, 'room', lambda: (38. - holds, 200.)):
+                    s.look(holds)
+        self.assertEqual(s.asks()[0], 37.)
 
     def test_no_test_takes_the_name_that_a_real_job_waits_for(self):
         """Only a stack of 1 GB is a whole job. So each set that lowers that line, or takes such a turn itself, needs a name of its own."""
@@ -1072,7 +1316,7 @@ class Whole(unittest.TestCase):
         self.assertIn('NOW:', page)
         self.assertRegex(page, r'No small job starts: raised by a whole job of the bench: one a window at 8, 8')
         self.assertRegex(page, r'a whole job runs now: one a window at 8, 8\. It expects 34 GB and 1\.5 to 3 minutes, and starts with 27 GB free '
-                               r'and 42 to be promised')
+                               r'and 37 to be promised')
         lock = self.locks / 'gpu3.lock/owner.txt'                               # its locks may name two seconds
         lock.write_text(lock.read_text().replace('20', '19', 1))
         self.assertRegex(' '.join(H.queue().split()), 'a whole job runs now: one')

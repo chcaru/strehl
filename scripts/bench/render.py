@@ -28,10 +28,12 @@ import psutil
 
 try:
     from . import closed, pace, whole as reads
+    from .attend import Watch
 except ImportError:                                 # run as a script, from this folder
     import closed
     import pace
     import whole as reads
+    from attend import Watch
 
 START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
 TICKETS = 2             # of one lane in the queue, or as many as there are slots
@@ -82,8 +84,13 @@ def settings():
 def note(line):
     line = time.strftime('%Y-%m-%d %H:%M:%S ') + line
     print(line, flush=True)
+    home().mkdir(parents=True, exist_ok=True)
     with open(home() / 'ledger.txt', 'a', encoding='utf-8') as f:
         f.write(line + '\n')
+
+
+def _say():
+    return note if os.environ.get('BENCH_HOME') else lambda line: print(line, flush=True)
 
 
 def available():
@@ -257,17 +264,18 @@ held.told = False
 
 
 @contextlib.contextmanager
-def whole(what, stack, switches=None, say=None):
+def whole(what, stack, switches=None, say=None, program=None):
     """Hold the whole PC for a job of your own that has the program read every shot of a stack: `stack` is the folder of its shots,
     `switches` what the job sets, or a whole recipe as a dict. Says what it will take, then waits until no other job runs and the
-    memory is there. Without BENCH_LOCKS it looks at the memory once. What the bench does inside it, in the same thread, goes on at once.
+    memory is there. Without BENCH_LOCKS it refuses where the memory is not there. What the bench does inside it, in the same thread, goes on at once.
+    `program`, where the job is one render by it: then what this stack took before counts, and not the table.
     Gives what it expects: .planes, .private in GB, .minutes. Below 1 GB of shots it is a small hold, `held`."""
-    cost, light = reads.foretell(stack, switches), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
+    cost, light = reads.foretell(stack, switches, 'render' if program else None, program), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
     if light:
         with held(what, 2.):
             yield cost
         return
-    say = say or (note if os.environ.get('BENCH_HOME') else lambda line: print(line, flush=True))
+    say = say or _say()
     who = None
     if locks() is not None:
         home().mkdir(parents=True, exist_ok=True)
@@ -276,18 +284,20 @@ def whole(what, stack, switches=None, say=None):
         say('%s: the whole stack is read once: %s' % (what, reads.words(cost)))
     with contextlib.ExitStack() as turn:
         try:
-            turn.enter_context(pace.whole(what, cost, 'BENCH_NEED_GB', say, who))
+            turn.enter_context(pace.whole(what, cost, 'BENCH_ROOM_GB or BENCH_FREE_GB', say, who))
         except (MemoryError, pace.Inside) as why:
             raise Refused(str(why)) from None
         yield cost
 
 
-def watched(command, env, log, cwd=None):
+def watched(command, env, log, cwd=None, what='a job', stack=None, kind=None, say=None):
     """Run a command under the lock already held. Ends it under 10 GB or after 15 minutes. All that it started ends with
-    it, stopped or not. Returns what was seen."""
+    it, stopped or not. Returns what was seen. Inside a whole turn it is summed up in a line, and what it took is written
+    down for the next forecast, where `stack` and `kind` say of what."""
     command = [str(c) for c in command]
-    lowest, peak, private, load, stopped, started = available(), 0, 0, [], '', time.time()
-    with open(log, 'w', encoding='utf-8') as out:
+    load, stopped = [], ''
+    with open(log, 'w', encoding='utf-8') as out, Watch(what, say or _say(), stack, kind, threading.get_ident() in pace._whole,
+                                                     lambda: available()) as watch:
         out.write('command: %s\n%s\n' % (' '.join(command), '\n'.join(
             '%s=%s' % kv for kv in sorted(env.items()) if kv[0].startswith(('STREHL_', 'RAYON_')))))
         out.flush()
@@ -296,26 +306,20 @@ def watched(command, env, log, cwd=None):
                           creationflags=BELOW_NORMAL) as process:
             while process.poll() is None:
                 time.sleep(.5)
-                lowest = min(lowest, available())
                 load.append(psutil.cpu_percent(None))
+                its = []
                 with contextlib.suppress(psutil.Error):
                     p = psutil.Process(process.pid)
-                    memory = [x.memory_info() for x in [p, *p.children(recursive=True)]]
-                    peak = max(peak, sum(m.peak_wset for m in memory))
-                    private = max(private, sum(m.peak_pagefile for m in memory))
-                if lowest < STOP_GB:
-                    stopped = 'stopped: %.1f GB free, the line is %.0f' % (lowest, STOP_GB)
-                elif threading.get_ident() in pace._whole and pace.room()[0] < pace.PROMISE_GB:
-                    stopped = 'stopped: this PC could promise less than %.0f GB more to programs' % pace.PROMISE_GB
-                elif time.time() - started > LIMIT_S:
-                    stopped = 'stopped after 15 minutes'
-                if stopped:
+                    its = [p, *p.children(recursive=True)]
+                if watch(its):
+                    stopped = 'stopped: ' + watch.why
                     break
+        watch.exit = process.returncode
     return {
         'command': command, 'switches': {k: v for k, v in sorted(env.items()) if k.startswith('STREHL_')},
         'exit': process.returncode, 'stopped': stopped, 'host_load_percent': round(sum(load) / max(1, len(load))),
-        'peak_working_set_gb': round(peak / 2 ** 30, 2), 'peak_private_gb': round(private / 2 ** 30, 2),
-        'lowest_free_gb': round(lowest, 1), 'seconds_not_a_timing': round(time.time() - started),
+        'peak_working_set_gb': round(watch.used, 2), 'peak_private_gb': round(watch.private, 2), 'least_room_gb': round(watch.least, 1),
+        'lowest_free_gb': round(watch.lowest, 1), 'seconds_not_a_timing': watch.seen()['seconds'],
     }
 
 
@@ -342,8 +346,8 @@ def run(name, need, command, cwd=None, env=None):
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
     stack = _stack_of(command, cwd)
-    with whole(name, stack, env) if stack else held(name, need):
-        seen = watched(command, clean() | (env or {}), log, cwd)
+    with whole(name, stack, env, program=command[0]) if stack else held(name, need) as cost:
+        seen = watched(command, clean() | (env or {}), log, cwd, name, stack, getattr(cost, 'kind', None))
     note('%s: exit %s %s' % (name, seen['exit'], seen['stopped']))
     return seen
 
@@ -351,13 +355,13 @@ def run(name, need, command, cwd=None, env=None):
 # ---- one render ----
 
 def raws(stack):
-    found = [p for p in pathlib.Path(stack).iterdir() if p.suffix.lower() in ('.arw', '.straw')]
+    found = [p for p in pathlib.Path(stack).iterdir() if p.suffix.lower() in reads.SHOTS]
     return sorted(found, key=lambda p: p.name)
 
 
 def identity(stack):
     """The stack's identity as the engine reckons it (recipe-run.rs `identity`): names and sizes of its RAW files."""
-    return hashlib.sha256(''.join('%s\t%d\n' % (p.name, p.stat().st_size) for p in raws(stack)).encode()).hexdigest()
+    return reads.identity(stack)
 
 
 def listing(folder):
@@ -509,11 +513,11 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
             check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
             if check.returncode:
                 raise Refused(check.stderr.decode('utf-8', 'replace').strip())
-        with whole('%s %s' % (label, name), folder, settings_of, note):
+        with whole('%s %s' % (label, name), folder, settings_of, note, program) as cost:
             if old := made():                   # another call made it while this one waited
                 return old
             before = listing(folder)
-            seen = watched(command, env, part / 'render.log')
+            seen = watched(command, env, part / 'render.log', None, label, folder, cost.kind)
             seen['capture_unchanged'] = before == listing(folder)
             if not seen['capture_unchanged']:   # it is still arriving, or something wrote there: nobody can say what this is
                 seen['stopped'] = seen['stopped'] or 'not kept: the capture changed while it was read'
