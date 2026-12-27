@@ -1,10 +1,10 @@
-"""The finished trial against the newest finished scarab: python -B finished.py <folder of the mix> <the new .tif> <folder for old.npy, new.npy>
+"""The finished trial against the newest finished scarab: python -B finished.py <folder of the mix> <the new .tif> <folder for old.npy, new.npy> [the older .tif]
 Ground = px that are pure black in the newest finished picture. It counts those that are lit in the new one, near and far, and what a planted px does to the count.
 Then where the two pictures differ, inside and outside the mask: a finish that is measured on the merge can move things where the mix changed nothing."""
 from base import *
 import tifffile
 folder, new, out = (pathlib.Path(a) for a in sys.argv[1:4]); out.mkdir(parents=True, exist_ok=True); X, Y = 44, -181
-A, B = (tifffile.imread(f) for f in ('G:/strehl-work/finals-2026-12-26-second-read/green-scarab-a2.tif', new)); print('old', A.shape, A.dtype, 'new', B.shape, B.dtype); assert A.shape == B.shape and A.dtype == B.dtype
+A, B = (tifffile.imread(f) for f in (sys.argv[4] if len(sys.argv) > 4 else 'G:/strehl-work/finals-2026-12-26-second-read/green-scarab-a2.tif', new)); print('old', A.shape, A.dtype, 'new', B.shape, B.dtype); assert A.shape == B.shape and A.dtype == B.dtype
 np.save(out / 'old.npy', A); np.save(out / 'new.npy', B); H, W = A.shape[:2]; one = 257 if A.dtype == np.uint16 else 1; ta, tb = A.max(2), B.max(2); black = ta == 0; d = cv2.distanceTransform(black.astype(np.uint8), cv2.DIST_L2, 5)
 def ground(t, say):
     q = black & (t > 0); print(f'{say}: black in the old, lit in the new: {q.sum()} px; over 1 of 255: {(q & (t > one)).sum()}; over 8: {(q & (t > 8 * one)).sum()}; more than 2 px off: {(q & (d > 2)).sum()}; more than 24 px off: {(q & (d > 24)).sum()}; lit in the old, black in the new: {((ta > 0) & (t == 0)).sum()}')
