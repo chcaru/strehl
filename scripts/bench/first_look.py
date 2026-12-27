@@ -271,7 +271,7 @@ def first_look(master, against=None, *, asked=None):
     Gives: .wrong, what speaks against using it, one sentence each, and .sound, True where there is none; .unknown, what nobody wrote down;
         .switches, .program, .card, .kernels, .marks, .owed. help(a) says what each is. A render by render.fold has two
         records, run.json and a .made.toml. Both are read, each is held against the hash of the file, and where they part it is said. An older
-        run.json that has only a 'set' is read too: what its switches owe is then taken from today's list of switches.
+        run.json that has only a 'set' is read too: what its switches owe is then taken from the list of switches of this copy.
         It prints no name of a file or a folder.
     Costs: reads the whole file once for its hash, where that is not kept, and once for its numbers, in strips; with against= the other too.
     Cannot: see whether the light is that of its switches: a record can be true to the file and wrong about the light. lies_on(master, w)

@@ -285,6 +285,15 @@ class LiesOns(Case):
         self.assertGreater(q.way['without the haze switch'][0], .5)
         self.assertLess(q.way['without the haze switch'][1], .5)
 
+    def test_a_switch_that_is_missing_is_named_though_something_else_is_wrong_too(self):
+        self.assertEqual(self.no('a switch is not in it', sharper(VEIL) * 1.004).instead, None)          # brighter as well
+        faint = GOOD + .15 * (OTHER - GOOD)
+        a = faint.copy()
+        a[500:620, 300:420] = skin(seed=4)[500:620, 300:420]                                            # and a part of another merge
+        self.assertEqual(L.kind(self.w.cut(a), self.folds['with all'])[0], 'another merge in a part')
+        q = self.no('a switch is not in it', a, folds={'with all': self.folds['with all'], 'without the faint one': self.w.cut(faint)})
+        self.assertIsNone(q.instead)
+
     def test_what_no_filter_explains_is_not_called_a_restoration(self):
         noise = np.random.default_rng(1).standard_normal(GOOD.shape).astype(np.float32)
         self.no('not explained', GOOD + .0006 * noise)

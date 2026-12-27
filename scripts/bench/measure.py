@@ -337,7 +337,7 @@ def noise_in(a, draws=2, seed=1):
     When: My cure brought the skin back. Is what came back detail, or did it only average fewer shots?
     Changes: nothing. It never asks.
     Group: Beside the calls
-    Asked as: noise, noisier, grainy, is it noise or detail, how many planes are averaged, signal to noise, price of a cure, cleaner,
+    Asked as: noise, noisier, noisier than, more grain than, grainy, is it noise or detail, how many planes are averaged, signal to noise, price of a cure, cleaner,
         grain of a merge, grain of an arm, grain in dark skin, more grain, grain against the noise model, noise of the merge
     Arguments:
         a (a merge from `replay`): with your functions, or without.
