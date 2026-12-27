@@ -136,11 +136,11 @@ Python and nothing else. MEASURED:
 
 ## The sets
 
-MEASURED, without a program, on this PC's own Python, with main e5cbce773 merged; skipped in brackets:
+MEASURED, without a program, on this PC's own Python, with main 4cb728cd0 merged; skipped in brackets:
 
 | Set | Tests | Set | Tests |
 | --- | --- | --- | --- |
-| env | 14 | gaps | 75 (4) |
+| env | 18 | gaps | 75 (4) |
 | finish | 14 (2) | remake | 27 |
 | lost | 19 | whole | 56 |
 | measure | 27 | judge | 61 (2) |
@@ -153,9 +153,8 @@ MEASURED, without a program, on this PC's own Python, with main e5cbce773 merged
 
 All pass. The two sets of the history had the program `strehl-history` of main 6fb285dc6, for without
 one they cannot run. The shelf, the studies, the finishes and the design are sound by their own
-checks. After this run one row of the page and the measure in `test-bench-compose.py` changed; env,
-compose and help were run again and pass. In the first run the shelf's set had two errors. They came
-from my runner, which gave it a relative path; with a whole path it passes.
+checks. This is the run after the review, on f73dcd5f3; only this record changed after it. The fresh
+environment above is of the first round, when env had 14 tests.
 
 ## What is not known
 
@@ -187,3 +186,5 @@ of the check (9), packed TIFFs in the fresh environment (12). And 26 lines of sh
 with the guard and the scratch folders. No call of the bench should have done these, but for one: **a
 call that runs the test sets with scratch folders and a memory guard and prints one line a set**. The
 root has such a script of its own, and I wrote mine again.
+
+After the review: nine lines, to read what each package says of its Pythons and to ask the index.
