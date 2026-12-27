@@ -175,6 +175,20 @@ SWITCHES = (                                    # `python scripts/bench switches
      'Whoever changes the list makes both again, in the same commit: python scripts/shelf.py --switches crates/strehl-cli/src/switches.toml. '
      'Then python scripts/shelf.py --check says whether they agree.'),
     ('To try one', 'arms(w, {...}) at a kept place, for one that acts in the merge or after it. python scripts/bench render has a whole stack.'))
+PYTHON = (                                      # `python scripts/bench python`: what to install
+    'In the folder of the repository type the line below. It installs the versions of the list, and takes away other versions of the '
+    'same packages. To leave your Python as it is, make one for the bench first, with python -m venv and the name of a new folder, and '
+    'start both, this line and the bench, with the python that lies in it.',
+    ('Why a start asks for all seven', 'every start loads five of them. pillow and fonttools are loaded only by some calls, such as compose, develop and remake. The bench does not start without these two either: so you type one line, once, and no call stops for them in the middle of your work. They are small.'),
+    ('Why no other Python', 'an older one cannot read the code or this tifffile, and for a newer one there is no built numpy or scipy of the list. Where several are installed, {start} scripts/bench starts one that fits.'),
+    ('Another version of a package', 'the bench starts all the same. The list has the versions of one PC on which the tests pass, and nobody has tried others. '
+     'If a call fails or a number differs, try the version of the list first.'),
+    ('Another import', 'whoever imports one more package in scripts/, shelf/, studies/ or finishes/ gives it a line in the list. python scripts/test-bench-env.py fails until it has one.'),
+    ('A TIFF packed with LZW or JPEG', 'it is read only where the package imagecodecs is here too. Nothing here imports it, so the list '
+     'has it not. The refusal of tifffile names it.'),
+    ('The rest', SETUP))
+PYTHON_ASKED = ('python', 'install', 'requirements', 'requirements.txt', 'pip', 'packages', 'what do i need', 'what does it need', 'setup', 'set up',
+                'which versions', 'imagecodecs')
 RENDERS = ('from bench import render, stack',
            "r = render.fold('beetle', switches={'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'})",
            "S = stack(r['folder'] + '/master.tiff')")
@@ -204,11 +218,11 @@ def help(what=None, *, run=False):
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
-        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', 'render', 'switches', or a thing in your hand): nothing
+        what (a call, its name, a sentence, 'tour', 'guards', 'queue', 'disk', 'render', 'switches', 'python', or a thing in your hand): nothing
             gives the one screen; a sentence is a search; 'tour' runs every call on the made beetle; 'guards' says what
             cannot be taken back; 'queue' how to share a graphics card, 'disk' what may be
             deleted, 'render' how a whole stack is rendered under a switch, 'switches' where
-            the engine's switches are listed; the name of a switch has its page; a window or a merge says what it holds.
+            the engine's switches are listed, 'python' what to install; the name of a switch has its page; a window or a merge says what it holds.
         run (True or False): with a call, runs its example here and now.
     Example:
         help('this pit looks painted')
@@ -233,6 +247,8 @@ def help(what=None, *, run=False):
         text = whole_render()
     elif isinstance(what, str) and what == 'switches':
         text = _rows('THE SWITCHES OF THE ENGINE, AND WHO CHANGES THEIR LIST.', SWITCHES)
+    elif isinstance(what, str) and _of_python(what):
+        text = python()
     elif isinstance(what, str) and name not in CALLS and _switches_in(what)[0]:
         found, rest = _switches_in(what)
         text = '\n\n'.join([*map(_switch_page, found), *([search(rest)] if len(_stems(rest)) > 1 else [])])
@@ -280,7 +296,7 @@ def screen():
     sign = f""" Sign: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
     more = [n for n in CALLS if parts(n)['Group'] == GROUPS[-1]]
     weigh = [f'{n} ({WEIGH[n]})' if WEIGH[n] else n for n in WEIGH if n in more]
-    out += _wrap(f'More pages: to weigh merges, {", ".join(weigh)}; and {", ".join(n for n in more if n not in WEIGH)}, render (a whole stack under a switch).'
+    out += _wrap(f'More pages: to weigh merges, {", ".join(weigh)}; and {", ".join(n for n in more if n not in WEIGH)}, render (a whole stack under a switch), python (what to install).'
                  + (sign if 'stack' in CALLS else ''), 104)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
         out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')
@@ -310,6 +326,27 @@ def whole_render():
 
 def _rows(head, page):
     return '\n'.join([head, '', *_wrap(page[0], 98), '', *(line for name, body in page[1:] for line in _wrap(f'{name}: {body}', 98, '  - ', '    '))])
+
+
+def _of_python(words):
+    """Whether somebody asks for the page on Python: one of its words, or the name of a package of the list, and nothing else."""
+    from . import pins
+    words, (_, *lists) = words.lower().strip(' ?.!'), pins.listed()
+    return words in PYTHON_ASKED or any(words in (name.lower(), package.lower()) for part in lists for name, (package, _) in part.items())
+
+
+def python():
+    """What the bench needs of Python, and what of it is here."""
+    from . import pins
+    (oldest, newest, tried), *lists = pins.listed()
+    out = ['WHAT TO INSTALL FOR THE BENCH, AND WHAT IS HERE.', '', *_wrap(PYTHON[0], 98), '', f'      {pins.pip("-r " + pins.TYPED)}', '',
+           f'  Python {oldest[0]}.{oldest[1]} to {newest[0]}.{newest[1]}; the tests ran on {tried}. Here: {sys.version.split()[0]}, {sys.executable}']
+    for head, part in zip(('The bench does not start without:', 'Only some other programs and tests want:'), lists):
+        out.append(f'  {head}')
+        for name, (package, version) in part.items():
+            has = pins.here(name, package)
+            out.append(f'    {package:<17} {version:<12} ' + ('not here' if has is None else 'here' if has == version else f'here: {has}'))
+    return '\n'.join([*out, '', *(line for name, body in PYTHON[1:] for line in _wrap(f'{name}: {body.replace("{start}", pins.start(tried))}', 98, '  - ', '    '))])
 
 
 # Two switches that refuse each other, as the program says when it is asked: neither one's own line in the register has it.
@@ -654,6 +691,9 @@ def _cards():
     yield ('a page', 'switches', 'The list of the engine\'s switches, and what else to mend when one is added.',
            'add a switch, new switch, a switch was added, register of switches, list of switches, engine switches, change a switch, switch of the engine',
            ' '.join([SWITCHES[0], *(' '.join(r) for r in SWITCHES[1:])]))
+    yield ('a page', 'python', 'What to install for the bench: Python and its packages, and which of them are here.',
+           'python version, version of python, which python, install packages, install the requirements, pip install, what do I need, missing package, no module named, '
+           'ModuleNotFoundError, ImportError, import fails, set up the bench, setup, dependencies, virtual environment, venv, numpy, opencv, cv2, tifffile, pillow, scipy', '')
     for p in _planned().values():
         if p.name in HISTORY:                       # its card is below; by hand is how it goes without a history
             continue

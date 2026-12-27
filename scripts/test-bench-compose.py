@@ -895,8 +895,9 @@ class Pixels(Page):
             its, most = psutil.Process(run.pid), 0
             while run.poll() is None:
                 with contextlib.suppress(psutil.Error):
-                    m = its.memory_info()
-                    most = max(most, getattr(m, 'peak_pagefile', m.rss))
+                    # In an environment of its own python.exe only starts the real Python: that one draws.
+                    all_ = [p.memory_info() for p in (its, *its.children(recursive=True))]
+                    most = max(most, sum(getattr(m, 'peak_pagefile', m.rss) for m in all_))
                 time.sleep(.01)
             self.assertEqual(run.communicate()[1][-400:], b'')
             self.assertEqual(file.is_file(), bool(i))
