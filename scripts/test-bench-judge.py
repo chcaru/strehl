@@ -57,18 +57,26 @@ def animal():
     return np.where(on[..., None], level * np.clip(1 + np.where(calm, .05, .4) * grain, .05, None), 1).astype(np.float32), on
 
 
-def made(root):
+DEEP = (480, 600), (720, 600)      # a pillar that is sharp in the first plane, and a pillar of the fifth with a pit of the first round it
+
+
+def made(root, deep=False):
     """A kept window over the whole made animal, written as the engine keeps one: eight planes, the fifth sharp."""
-    if not _kept:
-        _kept['room'] = tempfile.TemporaryDirectory(prefix='bench-judge-made-', dir=os.environ.get('STREHL_TEST_TMP'))
-        folder = Path(_kept['room'].name) / 'kept'
+    if deep not in _kept:
+        room = tempfile.TemporaryDirectory(prefix='bench-judge-made-', dir=os.environ.get('STREHL_TEST_TMP'))
+        folder = Path(room.name) / 'kept'
         folder.mkdir()
         T, on = animal()
         lot, n, frames, at = np.random.default_rng(6), SIZE // 2, [], 0
         whole = soft(T, .8)
+        i, j = np.mgrid[:SIZE, :SIZE]
+        (a, b), (c, d) = DEEP
+        far = np.hypot(i - d, j - c)
+        first = ((np.hypot(i - b, j - a) < 23) | (far > 23) & (far < 60))[..., None]
         with open(folder / 'planes.bin', 'wb') as f:
             for k in range(8):
                 light = soft(T, 1.6 * abs(k - SHARP))
+                light = np.where(first, soft(T, 1.6 * k), light) if deep else light
                 light = light + lot.standard_normal(light.shape).astype(np.float32) * np.sqrt(1.8 + .4 * light)
                 blocks = []
                 for dx, dy, c in SITES:
@@ -85,13 +93,14 @@ def made(root):
                            'thresholds': [1.0], 'recipe': {}, 'noise': [[1.8, .4]] * 3, 'whole_sha256': sha(flat), 'frames': frames}).encode()
         (folder / 'window.json').write_bytes(text)
         (folder / 'window.sha256').write_text(sha(text))
-        _kept.update(folder=folder, T=T, on=on)
-    return bench.Window(_kept['folder'], root / 'program', root, 0), _kept['T'], _kept['on']
+        _kept[deep] = room, folder, T, on
+    _, folder, T, on = _kept[deep]
+    return bench.Window(folder, root / 'program', root, 0), T, on
 
 
 def tearDownModule():
-    if _kept:
-        _kept['room'].cleanup()
+    for room, *_ in _kept.values():
+        room.cleanup()
 
 
 def squares(file, size=90):
@@ -109,6 +118,12 @@ def looks(d, lead=1.03):
         off = [float(np.sqrt((soft(v - shot, 1.) ** 2).mean())) for v in (a, b)]
         out[n] = 'alike' if max(off) < lead * min(off) else 'AB'[off[1] < off[0]]
     return out
+
+
+def the_key_says(d):
+    """The answers of somebody who knows the key."""
+    return {q['n']: 'alike' if q['check'] == 'twin' else ('B' if q['false'] == 'A' else 'A') if q['check'] in J.FALSE else 'AB'[q['a'] != 1]
+            for q in d._open()[0]['rows'] if q['n'] is not None}
 
 
 class Decks(unittest.TestCase):
@@ -130,9 +145,7 @@ class Decks(unittest.TestCase):
         return quiet(judge, self.root / f'deck-{self.count}', {'the old one': self.old if old is None else old, 'the new one': self.new if new is None else new}, **more)
 
     def right(self, d):
-        """The answers of somebody who knows the key."""
-        return {q['n']: 'alike' if q['check'] == 'twin' else ('B' if q['false'] == 'A' else 'A') if q['check'] in J.FALSE else 'AB'[q['a'] != 1]
-                for q in d._open()[0]['rows'] if q['n'] is not None}
+        return the_key_says(d)
 
 
 class TheRead(Decks):
@@ -160,6 +173,39 @@ class TheRead(Decks):
         d = self.deck()
         planes = [q['planes'][0] for q in d._open()[0]['rows'] if q['kind'] == 'by lot']
         self.assertTrue(all(p == 20 + SHARP for p in planes), planes)
+
+    def test_a_deep_place_has_two_shots_each_in_its_column(self):
+        w, T, _ = made(self.root, deep=True)
+        d = self.deck(shots=w, picked=[('a pillar', DEEP[0]), ('a pit round one', DEEP[1])], many={'by lot': 1, 'largest': 1})
+        rows = {q['words']: q for q in d._open()[0]['rows'] if q.get('words') and not q['check']}
+        self.assertEqual([rows[k]['planes'] for k in ('a pillar', 'a pit round one')], [[20, 24], [24, 20]])
+        i, j = np.mgrid[:90, :90] - 45
+        inside, round_it = np.hypot(i, j) < 18, (np.hypot(i, j) > 27) & (np.hypot(i, j) < 38)
+        drawn = lambda a, where: float((((a - soft(a, 2.)) ** 2).mean(-1))[where].mean())
+        for q in rows.values():
+            line = squares(d.files[q['n'] - 1])
+            self.assertEqual(len(line), 4)
+            self.assertGreater(drawn(line[0], inside), 2 * drawn(line[3], inside), q)
+            self.assertGreater(drawn(line[3], round_it), 2 * drawn(line[0], round_it), q)
+
+    def test_the_cards_show_what_the_key_says(self):
+        d = self.deck()
+        key, cuts = d._open()
+        mine = [q for q in key['rows'] if q['n'] is not None and not q['check']]
+        self.assertEqual({q['a'] for q in mine}, {0, 1})
+        seen = lambda c: J._shown(J._middle(c, 90), J._Codes, 0, None, None)[..., ::-1]
+        drawn = lambda c: float(((c.astype(np.float32) - soft(c.astype(np.float32), 2.)) ** 2).mean())
+        for q in mine:
+            line = squares(d.files[q['n'] - 1])
+            for side, which in ((1, q['a']), (2, 1 - q['a'])):
+                np.testing.assert_array_equal(line[side], seen(cuts[f'{q["n"]}-{which}']))
+            self.assertGreater(drawn(cuts[f'{q["n"]}-1']), drawn(cuts[f'{q["n"]}-0']))      # the new one is the sharper here
+
+    def test_a_small_change_is_shown_and_a_smaller_one_is_not(self):
+        a = (self.old / 2500).clip(0, .8) ** (1 / 2.2) * 65535
+        for by, shown in ((1, False), (3, True)):
+            d = self.deck(a.astype(np.uint16), (a + by * 257).astype(np.uint16), shots=())
+            self.assertEqual({q['n'] is not None for q in d._open()[0]['rows'] if q['kind'] == 'by lot' and not q['check']}, {shown}, by)
 
     def test_places_where_nothing_changed_are_counted_and_not_shown(self):
         new = self.old.copy()
@@ -203,7 +249,8 @@ class TheChecks(Decks):
                 rows = {q['n']: q for q in d._open()[0]['rows'] if q['n'] is not None}
                 r = d.read({n: wrong(rows[n], s) for n, s in self.right(d).items()}, by=name)
                 self.assertFalse(r.passed)
-                self.assertIsNone(r.table)
+                self.assertTrue(r.table is None and r.numbers is None and r.chance is None)
+                self.assertFalse([q for q in r.rows if 'new is' in q])
                 self.assertTrue(repr(r).startswith('REFUSED, no counts'), repr(r))
                 self.assertNotIn(' nearer,', repr(r))
                 with self.assertRaisesRegex(ValueError, 'REFUSED'):
@@ -222,6 +269,37 @@ class TheChecks(Decks):
                         said[q['n']] = said[q['n']] if kind != 'again' else 'AB'[q['a'] == 1]
                         left -= 1
                 self.assertEqual(d.read(said, by='x').passed, slips == 1, (kind, slips))
+
+    def test_a_slip_in_each_kind_of_spoilt_side_is_two(self):
+        d = self.deck()
+        said = self.right(d)
+        for kind in J.FALSE:
+            q = next(q for q in d._open()[0]['rows'] if q['check'] == kind)
+            said[q['n']] = q['false']
+        self.assertFalse(d.read(said, by='x').passed)
+        d = self.deck(checks=2)                                                 # and with two of each not one is forgiven
+        said = self.right(d)
+        q = next(q for q in d._open()[0]['rows'] if q['check'] == 'blurred')
+        self.assertFalse(d.read(said | {q['n']: 'alike'}, by='x').passed)
+
+    def test_a_place_comes_again_with_its_sides_changed(self):
+        rows = self.deck()._open()[0]['rows']
+        first = {q['n']: q for q in rows if not q['check']}
+        again = [q for q in rows if q['check'] == 'again']
+        self.assertEqual(len(again), 4)
+        for q in again:
+            self.assertEqual((q['a'], q['x'], q['y']), (1 - first[q['of']]['a'], first[q['of']]['x'], first[q['of']]['y']))
+
+    def test_a_blur_is_made_strong_enough_to_be_seen(self):
+        for soft_, least in ((.5, 2), (4, 3)):
+            d = self.deck(soft(self.T, soft_ + .4), soft(self.T, soft_))
+            rows = [q for q in d._open()[0]['rows'] if q['check'] in J.FALSE]
+            self.assertEqual(sorted(q['false'] for q in rows), ['A'] * 4 + ['B'] * 4)
+            self.assertTrue(all(q['by'] >= least for q in rows if q['check'] == 'blurred'), rows)
+            for q in rows:
+                a = cv2.imdecode(np.fromfile(d.files[q['n'] - 1], np.uint8), cv2.IMREAD_COLOR).astype(np.float32)[30:]
+                a = a.reshape(2, a.shape[0] // 2, *a.shape[1:])[:, :270, :]
+                self.assertGreaterEqual(max(np.sqrt(((r[:, 278:548] - r[:, 556:826]) ** 2).mean()) for r in a), 1.9, q)
 
     def test_who_always_says_one_side_does_no_better_than_chance(self):
         wins = 0
@@ -256,6 +334,8 @@ class TheKey(Decks):
             data = f.read_bytes()
             self.assertFalse([w for w in words if w in data], f.name)
         self.assertNotIn('the new one', repr(d))
+        with self.assertRaises(J.zlib.error):                                   # packed alone would not hide it
+            J.zlib.decompress((d.folder / 'key.sealed').read_bytes()[32:])
         with self.assertRaises(Exception):
             bench.look.__globals__['unseal'](d.folder / 'key.sealed')
         d.read(self.right(d), by='x')
@@ -285,6 +365,38 @@ class TheKey(Decks):
         ok.read(said, by='x')
         ok.give_up()                                                            # after the answers it is no fault
         self.assertFalse(ok.counts.late)
+
+    def test_answers_that_were_taken_away_and_given_again_are_late(self):
+        d = self.deck()
+        said = self.right(d)
+        self.assertFalse(d.read(said, by='x').late)
+        for n in ('answers.json', 'answers-hash.txt', 'record.json'):
+            (d.folder / n).unlink()
+        r = judge(d.folder).read(said, by='somebody else')
+        self.assertTrue(r.late and judge(d.folder).counts.late and judge(d.folder / 'record.json').late)
+
+    def test_a_program_that_was_ended_while_it_filed(self):
+        d = self.deck()
+        said = self.right(d)
+        with mock.patch.object(J, '_put_key', side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            d.read(said, by='x')
+        self.assertTrue(d.filed and not (d.folder / 'record.json').exists())
+        r = judge(d.folder).counts
+        self.assertTrue(r.passed and not r.late)
+        self.assertEqual(judge(d.folder / 'record.json').table, r.table)
+
+    def test_a_typed_answer_is_a_side_alone_or_with_a_sign(self):
+        d = self.deck()
+        said = self.right(d)
+        for no in ('a tie', 'a bit sharper on B', 'B or A', 'neither', '', 'ab'):
+            with self.subTest(no), self.assertRaisesRegex(ValueError, 'Not understood: 3'):
+                d.read(said | {3: no})
+        with self.assertRaisesRegex(ValueError, 'card 3 holds a path'):
+            d.read(said | {3: 'A: as in C:\\one\\two'})
+        self.assertFalse(d.filed)
+        for yes, side, why in (('a', 'A', ''), (' B. ', 'B', ''), ('A: hair/edge is whole', 'A', 'hair/edge is whole'), (('b', 'why'), 'B', 'why'),
+                               ('Alike, both soft', 'alike', 'both soft'), ('-', 'alike', '')):
+            self.assertEqual(d._parsed(said | {3: yes})['3'], [side, why])
 
     def test_answers_are_filed_once_and_whole(self):
         d = self.deck()
@@ -334,6 +446,30 @@ class ThePlaces(Decks):
         self.assertNotEqual(self.places(a), self.places(c))
         self.assertNotEqual(self.places(self.deck(lot=None)), self.places(self.deck(lot=None)))
 
+    def test_every_cell_has_the_same_chance_by_lot(self):
+        n, k = 60, J.CELL // 8
+        parts = {q: np.ones((n, n), np.float32) for q in ('light', 'fine', 'level', 'drawn')}
+        for q in parts.values():
+            q[:, :n // 5] = 200                                                 # a fifth of it changed most, and is the lightest and richest
+        parts['level'] += 9
+        good, hits, of = np.ones((n, n), bool), 0, 0
+        for lot in range(150):
+            places, _ = J._drawn_by_lot(np.random.default_rng(lot), parts, np.ones((n * k, n * k), bool), [], J.MANY, 2, [], (good, None), J.SPREAD)
+            mine = [q['x'] for q in places if q['kind'] == 'by lot']
+            hits, of = hits + sum(x < n // 5 * J.CELL for x in mine), of + len(mine)
+            self.assertTrue(all(q['x'] < n // 5 * J.CELL for q in [q for q in places if q['kind'] == 'largest'][:4]))
+        self.assertEqual(of, 1500)
+        self.assertLess(abs(hits / of - .2), .04)
+
+    def test_flat_dark_places_are_dark_and_flat(self):
+        level, fine = soft(self.T.mean(-1), 12), np.sqrt(soft((self.T[..., 1] - soft(self.T[..., 1], 3)) ** 2, 12))
+        at = lambda a, q: a[q['y'], q['x']]
+        rows = [q for q in self.deck()._open()[0]['rows'] if q['kind'] == 'flat dark' and not q['check']]
+        self.assertGreaterEqual(len(rows), 2)                                   # a small animal has no room for all four
+        for q in rows:
+            self.assertLess(at(level, q), np.median(level[self.on]), q)
+            self.assertLess(at(fine, q), np.median(fine[self.on]), q)
+
     def test_places_by_lot_stand_on_the_animal(self):
         on = lambda m, q: m[q['y'] - 20:q['y'] + 20, q['x'] - 20:q['x'] + 20]
         for how in ({}, {'animal': None}):
@@ -354,6 +490,7 @@ class ThePlaces(Decks):
         big = [q for q in d._open()[0]['rows'] if q['kind'] == 'largest']
         self.assertTrue(max(abs(big[0]['x'] - 680), abs(big[0]['y'] - 520)) <= 80, big[0])
         d = self.deck(seen=[(600, 600)])
+        self.assertTrue(all(max(abs(q['x'] - 600), abs(q['y'] - 600)) >= J.FAR for q in d._open()[0]['rows']))      # the checks and the largest too
         spots = [(q['x'], q['y']) for q in d._open()[0]['rows'] if not q['check'] and q['kind'] != 'largest'] + [(600, 600)]
         self.assertTrue(all(max(abs(a - c), abs(b - e)) >= J.FAR for k, (a, b) in enumerate(spots) for c, e in spots[:k]), spots)
 
@@ -367,6 +504,8 @@ class WhatItTakes(Decks):
         r = d.read(self.right(d), by='x')
         self.assertTrue(all('by form' in k for k in r.table))
         self.assertIsNone(r.numbers)
+        self.assertLess(r.chance, .05)
+        self.assertTrue(' better, ' in repr(r) and 'a coin does' in repr(r) and 'nearer' not in repr(r).lower(), repr(r))
         with self.assertRaisesRegex(ValueError, 'no place of this deck has a single shot'):
             d.sheet(self.root / 'a.png')
         with self.assertRaisesRegex(ValueError, 'like='):
@@ -375,10 +514,11 @@ class WhatItTakes(Decks):
     def test_what_is_refused_leaves_nothing(self):
         for told, more in (('not of one kind', {'new': self.finished(self.new)}), ('whole numbers', {'many': {'by lott': 3}}), ('checks= is 2', {'checks': 1}),
                            ('outside the picture', {'picked': [(5, 5)]}), ('not whole light', {'new': self.new[:900]}), ('size=', {'size': 300}),
+                           ('lot=', {'lot': 'x'}), ('a place is', {'seen': [5]}), ('give the window itself', {'shots': self.w.folder}),
                            ('holds a path', {'picked': [('C:\\one\\two', (600, 600))]}), ('not all|animal=', {'animal': np.zeros((150, 150))})):
             with self.subTest(told), self.assertRaisesRegex(ValueError, told):
                 self.deck(**more)
-            self.assertFalse(list(self.root.glob('deck-*')) + list(self.root.glob('.part-*')))
+            self.assertFalse(list(self.root.glob('deck-*')) + list(self.root.glob('.part-*')) + list(self.root.glob('tmp/judge-*')))
         (self.root / 'deck-99').mkdir()
         self.count = 98
         with self.assertRaises(FileExistsError):
@@ -395,6 +535,58 @@ class WhatItTakes(Decks):
         r = d.read(text, by='its person')
         self.assertTrue(r.passed)
         self.assertEqual(r.rows[0]['why'], 'a word')
+
+    def test_one_picked_place_may_stand_alone(self):
+        for one in ((600, 600), ('its middle', (600, 600)), [(600, 600)]):
+            rows = self.deck(picked=one)._open()[0]['rows']
+            self.assertEqual([(q['x'], q['y']) for q in rows if q['kind'] == 'picked' and not q['check']], [(600, 600)])
+
+    def test_a_page_heavier_than_was_allowed_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'more than mb=2'):
+            self.deck(mb=2)
+        self.assertFalse(list(self.root.glob('deck-*')) + list(self.root.glob('.part-*')) + list(self.root.glob('tmp/judge-*')))
+
+    def test_what_the_places_by_lot_speak_for(self):
+        d = self.deck()
+        d.read(self.right(d), by='x')
+        note = json.loads((d.folder / 'record.json').read_text('utf-8'))
+        note['key'] |= {'covered': .52, 'where': 'the windows'}
+        (self.root / 'some.json').write_text(json.dumps(note), 'utf-8')
+        self.assertIn('for the 52% of the animal that the windows hold.', repr(judge(self.root / 'some.json')))
+        note['key'] |= {'covered': 1.}
+        (self.root / 'all.json').write_text(json.dumps(note), 'utf-8')
+        self.assertIn('for the whole animal.', repr(judge(self.root / 'all.json')))
+
+    def heads(self, d, **more):
+        """The words above a sheet, and the sheet."""
+        module, said = sys.modules['bench.sheet'], []
+        real = module.sheet
+        with mock.patch.object(module, 'sheet', lambda *a, **k: said.append(k['head']) or real(*a, **k)):
+            s = quiet(d.sheet, self.root / f'{d.folder.name}.png', **more)
+        return ' '.join(said[-1]), s
+
+    def test_what_became_worse_stands_last_as_a_price(self):
+        old, new = self.old.copy(), self.new.copy()
+        old[:, 600:], new[:, 600:] = self.new[:, 600:], self.old[:, 600:]
+        d = self.deck(old, new, picked=[(400, 500), (400, 700)])
+        d.read(self.right(d) | {q['n']: 'AB'[(q['a'] == 1) == (q['x'] < 600)] for q in d._open()[0]['rows'] if q['n'] and q['check'] in ('', 'again')}, by='x')
+        head, s = self.heads(d, prices='two faint patches', rows=9)
+        titles = list(dict.fromkeys(t for t, _ in s.cuts))
+        price = [t.startswith('A PRICE') for t in titles]
+        self.assertTrue(any(price) and price == sorted(price), titles)
+        self.assertTrue(all('FARTHER' in t for t in titles if t.startswith('A PRICE')))
+        self.assertTrue('Worse than before at' in head and 'What it costs: two faint patches.' in head and '2 of the 2 PICKED' in head, head)
+        self.assertNotIn('LATE', head)
+
+    def test_a_late_sheet_claims_no_blind_read(self):
+        d = self.deck()
+        said = self.right(d)
+        d.give_up()
+        d.read(said, by='x')
+        head, _ = self.heads(d, rows=2)
+        self.assertTrue('LATE' in head and 'passed' not in head and 'hidden. ' not in head, head)
+        with self.assertRaisesRegex(ValueError, 'rows=0'):
+            d.sheet(self.root / 'none.png', rows=0)
 
     def test_the_sheet_for_the_person(self):
         d = self.deck(picked=[('the seam', (600, 600))])
@@ -431,7 +623,7 @@ class TwoMasters(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(prefix='bench-judge-', dir=os.environ.get('STREHL_TEST_TMP'))
         cls.addClassCleanup(temp.cleanup)
         cls.root = Path(temp.name)
-        patch = mock.patch.dict(os.environ, {'BENCH_STORE': str(cls.root)})
+        patch = mock.patch.dict(os.environ, {'BENCH_STORE': str(cls.root), 'BENCH_HOME': str(cls.root)})
         patch.start()
         cls.addClassCleanup(patch.stop)
         cls.m = m = bench.made_stack()
@@ -470,7 +662,12 @@ class TwoMasters(unittest.TestCase):
         self.assertEqual(r.table['largest']['farther'], 0, repr(r))
         self.assertGreaterEqual(r.table['largest']['nearer'], 4, repr(r))
         self.assertGreater(r.numbers['blurred farther'], .5)
-        self.assertFalse(list((self.root / 'tmp').glob('judge-*')))
+        self.assertGreater(r.numbers['nearer'], 5 * r.numbers['farther'])
+        self.assertTrue(0 < r.covered < 1 and 'that the windows hold' in repr(r))
+        self.assertTrue(any(k == 'outside, by form' for k in r.table), r.table)
+        self.assertTrue((J.ph.home() / 'tmp').is_dir() and not list((J.ph.home() / 'tmp').glob('judge-*')))
+        twice = self.deck('deck-twice', 'soft', 'sharp', shots=[self.w, self.w])
+        self.assertEqual(twice.read(the_key_says(twice), by='x').numbers['cells'], r.numbers['cells'])     # each cell once
 
 
 if __name__ == '__main__':

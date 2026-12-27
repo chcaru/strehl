@@ -60,12 +60,14 @@ class _Bare:
 
 class Cuts:
     """Squares of finished pictures that were cut out before, as a deck of `judge` keeps them: {(x, y) of the middle: codes of 16 bits}.
-    `words`: what the foot says of the picture they are from; `kind`: how they were made ready for the eye."""
+    `words`: what the foot says of the picture they are from; `kind`: how they were made ready for the eye; `note`: what the foot says
+    of all columns, where that is not one light."""
     S = None
     flat, coded = False, True
 
-    def __init__(self, cuts, size, words, kind):
+    def __init__(self, cuts, size, words, kind, note=None):
         self.cuts, self._size, self.words, self.kind, self.picture = cuts, size, words, kind, self
+        self.note = note or 'All columns of a row show the same x, y in one light.'
 
     def size(self):
         return self._size
@@ -406,7 +408,7 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
         ] + (["All columns of a row show the same place in the same light. Merges and planes before the finish, in the camera's own colours: "
               'no picture looks so.'] if kind is MERGE else
              ['All columns of a row show the same x, y of frames of one size, each as it was developed: that their exposures are alike '
-              'was not checked.'] if kind is SEEN else ['All columns of a row show the same x, y in one light.']) + said
+              'was not checked.'] if kind is SEEN else [ready[id(cols[0].sides[0])][0].note]) + said
     for line in [foot] * bool(foot) + own:          # a line for each column, or nobody reads it on a telephone
         page.type(line, 21, DIM)
         page.y += 6
