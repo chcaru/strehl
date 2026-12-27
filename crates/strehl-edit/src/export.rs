@@ -547,7 +547,11 @@ fn tiff_description(settings: &ExportSettings, recipe: &DevelopmentRecipe) -> Re
                 ..recipe.clone()
             },
         )?;
-        return Ok(format!("{text}\nStrehl Relief: {:.2}", recipe.relief));
+        let of = match recipe.relief_bare {
+            true => ", measured on the subject without its covers and regions",
+            false => "",
+        };
+        return Ok(format!("{text}\nStrehl Relief: {:.2}{of}", recipe.relief));
     }
     // A plate is not in the recipe's JSON either.
     if let Some(plate) = recipe.plate.filter(|_| settings.embed_recipe) {

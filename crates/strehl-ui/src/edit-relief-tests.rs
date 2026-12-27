@@ -208,16 +208,34 @@ fn relief_without_its_edits_is_held() {
 fn relief_goes_with_every_copy_of_the_edits() {
     let temporary = TemporaryDirectory::new();
     let copy = temporary.0.join("copy.strehl-edits.json");
-    write_new_relief(&copy, 0.0).unwrap();
+    write_new_relief(&copy, &strehl_edit::ReliefFile::new(0.0)).unwrap();
     assert!(!strehl_edit::relief_path(&copy).exists(), "nothing at 0");
-    write_new_relief(&copy, 1.0).unwrap();
-    assert_eq!(load_relief(&copy).unwrap(), 1.0);
-    assert!(write_new_relief(&copy, 0.6).is_err(), "never replaces");
+    write_new_relief(&copy, &strehl_edit::ReliefFile::new(1.0)).unwrap();
+    assert_eq!(load_relief(&copy).unwrap().relief, 1.0);
+    assert!(
+        write_new_relief(&copy, &strehl_edit::ReliefFile::new(0.6)).is_err(),
+        "never replaces"
+    );
     let record = temporary.0.join("photo-0123.json");
-    save_relief(&record, 0.75).unwrap();
+    save_relief(&record, &strehl_edit::ReliefFile::new(0.75)).unwrap();
     assert!(temporary.0.join("photo-0123.relief").exists());
-    assert_eq!(load_relief(&record).unwrap(), 0.75);
-    save_relief(&record, 0.0).unwrap();
+    assert_eq!(load_relief(&record).unwrap().relief, 0.75);
+    // That its numbers are the subject's own goes with it, on each of these ways.
+    let own = DevelopmentRecipe {
+        relief: 0.75,
+        relief_bare: true,
+        ..Default::default()
+    };
+    let own = strehl_edit::ReliefFile::of(&own);
+    let other = temporary.0.join("other.strehl-edits.json");
+    write_new_relief(&other, &own).unwrap();
+    save_relief(&record, &own).unwrap();
+    for file in [&other, &record] {
+        let mut read = DevelopmentRecipe::default();
+        load_relief(file).unwrap().give(&mut read);
+        assert_eq!((read.relief, read.relief_bare), (0.75, true));
+    }
+    save_relief(&record, &strehl_edit::ReliefFile::new(0.0)).unwrap();
     assert!(!temporary.0.join("photo-0123.relief").exists());
 }
 
@@ -389,7 +407,7 @@ fn relief_changed_by_another_program_says_why_and_what_to_do() {
     assert_eq!(editor.recipe.relief, 1.0);
     assert_eq!(editor.recipe.global.exposure, 0.25);
     editor.flush().unwrap();
-    assert_eq!(load_relief(&edits).unwrap(), 1.0);
+    assert_eq!(load_relief(&edits).unwrap().relief, 1.0);
     let saved: DevelopmentRecipe = serde_json::from_slice(&std::fs::read(&edits).unwrap()).unwrap();
     assert_eq!(saved.global.exposure, 0.25);
 }
@@ -458,7 +476,7 @@ fn refused(editor: &mut EditorState, path: &Path) -> ([Vec<u8>; 3], DevelopmentR
     (
         on_disk,
         recipe,
-        load_relief(&record).unwrap(),
+        load_relief(&record).unwrap().relief,
         load_ground_spots(&record).unwrap().len(),
     )
 }

@@ -7,6 +7,8 @@ use strehl_edit::history::{self, Author, History, Say, Take, history_path};
 
 #[path = "app-edit-history-layer-tests.rs"]
 mod layer;
+#[path = "app-edit-history-mend-tests.rs"]
+mod mend;
 #[path = "app-edit-history-merge-tests.rs"]
 mod merge;
 #[path = "app-edit-history-review-tests.rs"]

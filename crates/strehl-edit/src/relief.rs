@@ -37,6 +37,18 @@
 //! takes a gain of exactly 1, so every pixel today's picture shows at or near
 //! black keeps its value bit for bit, whatever the field holds there.
 //!
+//! **What is measured on what.** Three numbers are of the whole subject: the
+//! median the residual turns about, the field's own coarse levels, and the
+//! hold's exposure. Until step P2's part f they were read from the picture with
+//! all that lies on it, so one covered crumb moved the light of half of it. With
+//! `relief_bare` they are read from the photograph without its covers (heals,
+//! cleared dots) and without its regions ([`measured`]), and under a heal the
+//! gain is covered as the light is ([`Healed`]). So a cover or a region acts
+//! where it lies and nowhere else, and taking it off gives the same bytes as if
+//! it had never been. The numbers themselves are not written down: they follow
+//! from the photograph, the strength and the look, so they cannot go stale. A
+//! layer before the curve is in them still, for it may be the whole light.
+//!
 //! What is held: the mean shown light over the subject's brightest quarter
 //! (lattice points at or over the 75th percentile of today's light among
 //! those over [`MATTE_LIGHT`]) equals today's to [`HOLD_TOLERANCE`].
@@ -102,6 +114,10 @@ pub fn relief_beta(strength: f32) -> f32 {
 pub struct ReliefFile {
     pub format: u32,
     pub relief: f32,
+    /// [`DevelopmentRecipe::relief_bare`]. Absent in every file from before it, and
+    /// then not written either: such a photograph loads and renders as it did.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bare: bool,
     /// Fields a later build wrote, kept as they were.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -115,8 +131,22 @@ impl ReliefFile {
         Self {
             format: RELIEF_FORMAT,
             relief,
+            bare: false,
             extra: serde_json::Map::new(),
         }
+    }
+
+    /// What a recipe says of Relief.
+    pub fn of(recipe: &DevelopmentRecipe) -> Self {
+        let mut file = Self::new(recipe.relief);
+        file.bare = recipe.relief_bare && recipe.relief > 0.0;
+        file
+    }
+
+    /// Put it into a recipe.
+    pub fn give(&self, recipe: &mut DevelopmentRecipe) {
+        recipe.relief = self.relief;
+        recipe.relief_bare = self.bare && self.relief > 0.0;
     }
 
     pub fn validate(&self) -> Result<()> {
@@ -193,6 +223,13 @@ pub(crate) struct ReliefField {
 }
 
 impl ReliefField {
+    /// The gain at a pixel, the edges repeated.
+    fn at(&self, x: i64, y: i64) -> f32 {
+        let x = x.clamp(0, i64::from(self.width) - 1) as usize;
+        let y = y.clamp(0, i64::from(self.height) - 1) as usize;
+        self.gain[y * self.width as usize + x]
+    }
+
     fn bytes(&self) -> usize {
         self.gain.len() * 4 + self.lattice.len() * std::mem::size_of::<LatticePoint>()
     }
@@ -212,6 +249,8 @@ pub(crate) struct Relief<'a> {
     /// Inside the areas that keep the subject from the key; `None` without
     /// one in effect, and nothing of it is built.
     kept: Option<Kept<'a>>,
+    /// The heals over `field`, where that was measured without them.
+    healed: Healed,
 }
 
 /// Relief inside `Keep` areas (lane qf-keyarea). `field` read the keyed
@@ -223,6 +262,77 @@ struct Kept<'a> {
     field: Arc<ReliefField>,
     /// That picture's exposure factor over the keyed one's.
     exposure: f32,
+    healed: Healed,
+}
+
+/// The heals of a recipe, over a gain that was measured without them: the gain
+/// under one comes from where its light comes from, matched to its surroundings
+/// on the same ring. The gain of what lies under the cover would show its shape.
+struct Healed(Vec<crate::neighbourhood::PreparedHeal>);
+
+impl Healed {
+    fn over(field: &ReliefField, recipe: &DevelopmentRecipe) -> Self {
+        let on = recipe.heals.iter().filter(|h| h.enabled);
+        let at = |x: i64, y: i64| [field.at(x, y); 3];
+        Self(match recipe.relief_bare {
+            true => on
+                .map(|h| crate::neighbourhood::prepare_heal([field.width, field.height], h, at))
+                .collect(),
+            false => Vec::new(),
+        })
+    }
+
+    /// The gains of `n` pixels of row `y` from column `x0`. `buffer` is used only
+    /// where a heal lies.
+    fn row<'b>(
+        &self,
+        field: &'b ReliefField,
+        x0: u32,
+        y: u32,
+        n: usize,
+        buffer: &'b mut Vec<f32>,
+    ) -> &'b [f32] {
+        let at = y as usize * field.width as usize + x0 as usize;
+        let gains = &field.gain[at..at + n];
+        let (left, row) = (i64::from(x0), i64::from(y));
+        let right = left + n as i64 - 1;
+        let here = |h: &crate::neighbourhood::PreparedHeal| {
+            let all = h.columns(row);
+            (*all.start()).max(left)..=(*all.end()).min(right)
+        };
+        if self.0.iter().all(|h| here(h).is_empty()) {
+            return gains;
+        }
+        buffer.clear();
+        buffer.extend_from_slice(gains);
+        for heal in &self.0 {
+            for x in here(heal) {
+                if let Some(w) = heal.weight(x, row) {
+                    let source = field.at(x + heal.offset[0], row + heal.offset[1]);
+                    let g = &mut buffer[(x - left) as usize];
+                    *g += (source * heal.gain[0] - *g) * w;
+                }
+            }
+        }
+        buffer
+    }
+}
+
+/// The recipe that Relief's numbers are measured under: where they are the
+/// subject's own, without its covers and without its regions.
+fn measured(recipe: &DevelopmentRecipe) -> std::borrow::Cow<'_, DevelopmentRecipe> {
+    use std::borrow::Cow;
+    if !recipe.relief_bare {
+        return Cow::Borrowed(recipe);
+    }
+    let mut bare = recipe.clone();
+    bare.heals.clear();
+    bare.ground_spots.clear();
+    bare.key_areas.clear();
+    bare.regions.clear();
+    bare.layers_order.clear();
+    bare.spatial.retain(|s| s.target_region.is_none());
+    Cow::Owned(bare)
 }
 
 /// The recipe with the key off, for [`Kept`]: nothing of the areas is in it,
@@ -245,19 +355,20 @@ impl Relief<'_> {
         n: usize,
         buffer: &'b mut Vec<f32>,
     ) -> &'b [f32] {
-        let at = y as usize * self.field.width as usize + x0 as usize;
-        let keyed = &self.field.gain[at..at + n];
         let Some(kept) = &self.kept else {
-            return keyed;
+            return self.healed.row(&self.field, x0, y, n, buffer);
         };
+        let (mut own, mut inner) = (Vec::new(), Vec::new());
+        let keyed = self.healed.row(&self.field, x0, y, n, &mut own);
         // How much of the key's own gain each pixel keeps.
         buffer.clear();
         buffer.resize(n, 1.0);
         kept.areas.row(i64::from(x0), i64::from(y), buffer);
-        for ((share, &g), &inside) in buffer
-            .iter_mut()
-            .zip(keyed)
-            .zip(&kept.field.gain[at..at + n])
+        for ((share, &g), &inside) in
+            buffer
+                .iter_mut()
+                .zip(keyed)
+                .zip(kept.healed.row(&kept.field, x0, y, n, &mut inner))
         {
             *share = if *share >= 1.0 {
                 g
@@ -535,7 +646,9 @@ fn field_key(image: &LinearImage, recipe: &DevelopmentRecipe) -> (u64, u64) {
         &serde_json::to_vec(&recipe.ground_spots).unwrap_or_default(),
     );
     mix(&mut h, &recipe.relief.to_bits().to_le_bytes());
-    for layer in &recipe.layers {
+    // One after the curve lies over what the field is of, and is not in it.
+    let before = |l: &&crate::Layer| l.curve == crate::LayerPlace::Before;
+    for layer in recipe.layers.iter().filter(before) {
         // One whose pixels are gone is not drawn, so it is another picture.
         let drawn = layer.here().is_some();
         let same = serde_json::to_vec(&(layer, drawn)).unwrap_or_default();
@@ -560,9 +673,9 @@ pub fn relief_want(image: &LinearImage, recipe: &DevelopmentRecipe) {
     let (image_key, keys) = if recipe.relief <= 0.0 {
         (identity(image), [0; 2])
     } else {
-        let (image_key, key) = field_key(image, recipe);
+        let (image_key, key) = field_key(image, &measured(recipe));
         let second = if recipe.keeps_from_key() {
-            field_key(image, &key_off(recipe)).1
+            field_key(image, &measured(&key_off(recipe))).1
         } else {
             key
         };
@@ -721,13 +834,18 @@ pub(crate) fn relief<'a>(
     };
     let kept = match crate::key_areas::KeyAreas::kept(recipe, [image.width, image.height]) {
         None => None,
-        Some(areas) => held(image, &key_off(recipe), None, cancel)?.map(|(field, own, _)| Kept {
-            areas,
-            field,
-            exposure: own / exposure,
-        }),
+        Some(areas) => {
+            let off = key_off(recipe);
+            held(image, &off, None, cancel)?.map(|(field, own, _)| Kept {
+                areas,
+                healed: Healed::over(&field, &off),
+                field,
+                exposure: own / exposure,
+            })
+        }
     };
     Ok(Some(Relief {
+        healed: Healed::over(&field, recipe),
         field,
         exposure,
         report,
@@ -745,6 +863,12 @@ fn held(
     staged: Option<&LinearImage>,
     cancel: &AtomicBool,
 ) -> Result<Option<Held>> {
+    // What the caller staged has the covers in it.
+    let covers = recipe.heals.iter().any(|h| h.enabled)
+        || !recipe.ground_spots.is_empty()
+        || !recipe.key_areas.is_empty();
+    let staged = staged.filter(|_| !recipe.relief_bare || !covers);
+    let recipe = &*measured(recipe);
     let Some(field) = field(image, recipe, staged, cancel)? else {
         return Ok(None);
     };

@@ -1690,7 +1690,7 @@ pub(crate) struct BatchContext {
     /// Written beside an archive's recipe in their own file (lane spot-tool).
     pub ground_spots: Vec<strehl_edit::GroundSpot>,
     /// Relief, written beside an archive's recipe in its own file (lane relief).
-    pub relief: f32,
+    pub relief: strehl_edit::ReliefFile,
     /// The plate, the same way (lane qf-plate).
     pub plate: Option<strehl_edit::Plate>,
     /// The key areas, the same way (lane qf-keyarea).
@@ -1792,7 +1792,7 @@ pub(crate) fn run_batch(
                             recipe,
                             &context.ground_spots,
                         )?;
-                        crate::edit_workspace::write_new_relief(recipe, context.relief)?;
+                        crate::edit_workspace::write_new_relief(recipe, &context.relief)?;
                         crate::edit_workspace::plate::write_new_plate(recipe, context.plate)?;
                         crate::edit_workspace::key_areas::write_new_key_areas(
                             recipe,

@@ -1,0 +1,360 @@
+//! A damaged line is shut out by a person, and the rest of the history goes on.
+use super::file_tests::every_word;
+use super::layer_tests::{Laid, file, laid, new, of, photo as with_a_file};
+use super::*;
+use crate::LayerPlace;
+
+pub(super) fn save(edits: &Path, settings: &Recipe) {
+    std::fs::write(edits, serde_json::to_vec_pretty(settings).unwrap()).unwrap();
+    let beside = |path: PathBuf, bytes: Vec<u8>| std::fs::write(path, bytes).unwrap();
+    beside(
+        crate::key_areas_path(edits),
+        serde_json::to_vec(&crate::KeyAreasFile::of(settings)).unwrap(),
+    );
+    beside(
+        crate::relief_path(edits),
+        serde_json::to_vec(&crate::ReliefFile::of(settings)).unwrap(),
+    );
+    let spots = json!({"format": 1, "ground_spots": settings.ground_spots});
+    beside(
+        crate::ground_spots_path(edits),
+        serde_json::to_vec(&spots).unwrap(),
+    );
+    assert!(same_settings(
+        &read_settings(edits).unwrap().unwrap(),
+        settings
+    ));
+}
+
+fn shut(history: &mut History, edits: &Path) -> Result<ShutOut> {
+    history.shut_out(&me(), || read_settings(edits))
+}
+
+/// The lines of a file, each with its line end.
+fn lines(text: &[u8]) -> Vec<Vec<u8>> {
+    text.split_inclusive(|b| *b == b'\n')
+        .map(<[u8]>::to_vec)
+        .collect()
+}
+
+/// The ways in which a line is spoilt.
+fn spoilt(line: &[u8]) -> Vec<(&'static str, Vec<u8>)> {
+    let half = line.len() / 2;
+    let end = |bytes: &[u8]| [bytes, b"\n"].concat();
+    let mut flipped = line.to_vec();
+    flipped[line.len() - 40] = 0xff;
+    let mut split = line.to_vec();
+    split[half] = b'\n';
+    let text = String::from_utf8(line.to_vec()).unwrap();
+    let at = text.find("\"do\":\"").unwrap() + 6;
+    let mut word = line.to_vec();
+    word[at] = b'?';
+    vec![
+        ("cut in half", end(&line[..half])),
+        ("its first half gone", line[half..].to_vec()),
+        ("no line at all", b"what is this\n".to_vec()),
+        ("one letter", flipped),
+        ("zeros in it", {
+            let mut zeros = line.to_vec();
+            zeros[half..half + 20].fill(0);
+            zeros
+        }),
+        ("a line end in it", split),
+        ("another word", word),
+    ]
+}
+
+/// Every line of a history that has every word, spoilt in seven ways: it is closed; shut
+/// out, it goes on; what stands is what the settings file has; every other line is as it
+/// was, byte for byte; and the file as it was is kept.
+#[test]
+fn one_bad_line_of_any_kind_does_not_lose_the_rest() {
+    let made = Photo::new();
+    let mut history = every_word(&made);
+    history.saved().unwrap();
+    let stands = history.settings(0).unwrap();
+    let whole = lines(made.text().as_bytes());
+    let mut seen = HashSet::new();
+    for n in 1..whole.len() {
+        for (how, bad) in spoilt(&whole[n]) {
+            let mut text = whole.clone();
+            text[n] = bad;
+            let text = text.concat();
+            let (photo, mut history) = made.with(&text);
+            save(&photo.edits(), &stands);
+            let called = format!("line {n}, {how}");
+            assert!(history.read_only().is_some(), "{called}");
+            assert!(history.can_shut_out(), "{called}");
+            if how == "another word" {
+                let why = history.read_only().unwrap();
+                assert!(why.contains(&format!("line {n} is damaged")), "{why}");
+            }
+            let done = shut(&mut history, &photo.edits());
+            let done = done.unwrap_or_else(|e| panic!("{called}: {e:#}"));
+            assert_eq!(done.lines, [n as u64], "{called}");
+            seen.extend(
+                done.said
+                    .iter()
+                    .filter_map(|s| s.split("it was: ").nth(1).map(str::to_owned)),
+            );
+            // What is on the disk is what the caller holds, and it reads clean.
+            let again = photo.open();
+            assert_eq!(again.read_only(), None, "{called}");
+            assert_eq!(again.noticed(), &[] as &[String], "{called}");
+            assert_eq!(again.lines(), history.lines(), "{called}");
+            assert!(
+                same_settings(&again.settings(0).unwrap(), &stands),
+                "{called}"
+            );
+            let now = lines(photo.text().as_bytes());
+            for (i, line) in whole.iter().enumerate().filter(|(i, _)| *i != n) {
+                assert!(now[i] == *line, "{called}: line {i} was touched");
+            }
+            assert_eq!(again.lines()[n].act, "cut", "{called}");
+            assert!(again.lines()[n].words().contains("is shut out"), "{called}");
+            let kept = photo.dir.path().join(&done.kept_as);
+            assert_eq!(std::fs::read(kept).unwrap(), text, "{called}");
+            // Work goes on, and the next look finds nothing to take in.
+            let mut again = again;
+            assert_eq!(again.found(&stands).unwrap(), None, "{called}");
+            slide_on(&mut again);
+            assert_eq!(photo.open().noticed(), &[] as &[String], "{called}");
+        }
+    }
+    let said = seen.iter().map(String::as_str).collect::<String>();
+    for act in ["step", "undo", "hold", "limit", "keep", "try", "saved"] {
+        assert!(said.contains(act), "{act} was never said: {seen:?}");
+    }
+    for act in ["hold", "limit"] {
+        let told = format!("{act}. It holds nothing now: set it again");
+        assert!(seen.contains(&told), "{seen:?}");
+    }
+}
+
+fn slide_on(history: &mut History) {
+    made(history, &me(), &turn(|r| r.global.whites = 9.0));
+}
+
+/// An undo that is gone would give back what the person took off, and nobody would see
+/// why. What stands is what the settings file has.
+#[test]
+fn an_undo_that_is_lost_brings_nothing_back() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &agent(), &turn(|r| r.global.contrast = 5.0));
+    made(&mut history, &me(), &turn(|r| r.global.tint = 3.0));
+    let undo = history.undo(&me(), &number(1)).unwrap().lines[0] as usize;
+    history.saved().unwrap();
+    let stands = history.settings(0).unwrap();
+    save(&photo.edits(), &stands);
+    let mut text = lines(photo.text().as_bytes());
+    text[undo] = b"{\"n\":3,spoilt\n".to_vec();
+    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    let mut history = photo.open();
+    // As far as it reads, the step is on again: that is what would have stood.
+    assert_eq!(history.settings(0).unwrap().global.contrast, 5.0);
+    let done = shut(&mut history, &photo.edits()).unwrap();
+    assert_eq!(history.settings(0).unwrap(), stands);
+    assert!(
+        done.said.iter().any(|s| s.contains("step 5 puts back")),
+        "{:?}",
+        done.said
+    );
+    // It is a step like others: switched off, the lost undo is undone.
+    history.undo(&me(), &number(5)).unwrap();
+    assert_eq!(history.settings(0).unwrap().global.contrast, 5.0);
+}
+
+/// Steps that were not saved yet are no difference to be put back.
+#[test]
+fn a_step_that_is_not_saved_yet_stands() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &me(), &turn(|r| r.global.tint = 3.0));
+    history.keep(&me(), "deep", &Say::default()).unwrap();
+    history.saved().unwrap();
+    save(&photo.edits(), &history.settings(0).unwrap());
+    made(&mut history, &agent(), &turn(|r| r.global.contrast = 5.0));
+    let stands = history.settings(0).unwrap();
+    let mut text = lines(photo.text().as_bytes());
+    text[2] = b"spoilt\n".to_vec();
+    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    let mut history = photo.open();
+    shut(&mut history, &photo.edits()).unwrap();
+    assert_eq!(history.settings(0).unwrap(), stands);
+    assert_eq!(history.last(), 4, "and no step was added");
+
+    // Saved between two steps, and no line says so yet: nothing is to be put back either.
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    history.keep(&me(), "deep", &Say::default()).unwrap();
+    made(&mut history, &me(), &turn(|r| r.global.tint = 3.0));
+    save(&photo.edits(), &history.settings(0).unwrap());
+    made(&mut history, &agent(), &turn(|r| r.global.contrast = 5.0));
+    let stands = history.settings(0).unwrap();
+    let mut text = lines(photo.text().as_bytes());
+    text[1] = b"spoilt\n".to_vec();
+    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    let mut history = photo.open();
+    shut(&mut history, &photo.edits()).unwrap();
+    assert_eq!(history.settings(0).unwrap(), stands);
+    assert_eq!(history.last(), 3);
+}
+
+/// Two lines with one number: the one that the rest was written after stays, whichever
+/// comes first. Several damaged lines go in one act, also two that lie together.
+#[test]
+fn two_lines_of_one_number_and_several_at_once() {
+    let made_of = Photo::new();
+    let mut history = made_of.begin(&worked_on());
+    for i in 1..=6 {
+        made(
+            &mut history,
+            &me(),
+            &turn(move |r| r.global.tint = i as f32),
+        );
+    }
+    let stands = history.settings(0).unwrap();
+    let whole = lines(made_of.text().as_bytes());
+    let mut other = history.lines()[3].clone();
+    other.name = "of another program at the same moment".into();
+    let other = [written(&mut other).unwrap(), b"\n".to_vec()].concat();
+    for first in [true, false] {
+        let mut text = whole.clone();
+        text.insert(if first { 3 } else { 4 }, other.clone());
+        let (photo, mut history) = made_of.with(&text.concat());
+        save(&photo.edits(), &stands);
+        assert!(
+            history
+                .read_only()
+                .unwrap()
+                .contains("two lines have the number 3")
+        );
+        let done = shut(&mut history, &photo.edits()).unwrap();
+        assert_eq!(done.lines, [] as [u64; 0]);
+        assert_eq!(photo.text().as_bytes(), whole.concat(), "{first}");
+    }
+    let mut text = whole.clone();
+    for n in [2, 3, 6] {
+        text[n] = b"\x01\x02 spoilt\n".to_vec();
+    }
+    let (photo, mut history) = made_of.with(&text.concat());
+    save(&photo.edits(), &stands);
+    let done = shut(&mut history, &photo.edits()).unwrap();
+    assert_eq!(done.lines, [2, 3, 6]);
+    assert_eq!(history.noticed(), &[] as &[String]);
+    assert_eq!(history.settings(0).unwrap(), stands);
+    assert_eq!(photo.open().lines(), history.lines());
+}
+
+/// Who may, and what is never shut out. Nothing is written then.
+#[test]
+fn it_is_a_persons_act_and_only_for_what_is_damaged() {
+    let made_of = Photo::new();
+    let mut history = made_of.begin(&worked_on());
+    made(&mut history, &me(), &turn(|r| r.global.tint = 3.0));
+    made(&mut history, &me(), &turn(|r| r.global.tint = 4.0));
+    let whole = lines(made_of.text().as_bytes());
+    let mut newer = history.lines()[1].clone();
+    newer.needs = Some(HISTORY_FORMAT + 1);
+    let newer = [written(&mut newer).unwrap(), b"\n".to_vec()].concat();
+    let spoil = |n: usize, with: &[u8]| {
+        let mut text = whole.clone();
+        text[n] = with.to_vec();
+        text.concat()
+    };
+    for (text, by, says) in [
+        (whole.concat(), me(), "No line of this history is damaged"),
+        (spoil(1, b"spoilt\n"), agent(), "only a person"),
+        (spoil(1, &newer), me(), "A newer Strehl wrote a line"),
+        (spoil(0, b"spoilt\n"), me(), "(line 0)"),
+        (whole[1..].concat(), me(), "(line 0)"),
+    ] {
+        let (photo, mut history) = made_of.with(&text);
+        assert_eq!(
+            history.can_shut_out(),
+            by.is_agent(),
+            "the window offers it only where it can be done"
+        );
+        let before = std::fs::read_dir(photo.dir.path()).unwrap().count();
+        let why = history.shut_out(&by, || Ok(None)).unwrap_err();
+        assert!(format!("{why:#}").contains(says), "{why:#}");
+        assert_eq!(photo.text().as_bytes(), text);
+        let after = std::fs::read_dir(photo.dir.path()).unwrap().count();
+        assert_eq!(before, after);
+    }
+    // Through the door the same, and there an agent can sign as no person.
+    let (photo, _) = made_of.with(&spoil(1, b"spoilt\n"));
+    let ask = json!({"call": "shut out", "edits": photo.edits()});
+    let why = history_answer(&ask, false).unwrap_err();
+    assert!(format!("{why:#}").contains("only a person"), "{why:#}");
+    let said = history_answer(&ask, true).unwrap();
+    assert_eq!(said["shut_out"]["lines"], json!([1]));
+    assert_eq!(said["read_only"], Value::Null);
+    assert_eq!(photo.open().read_only(), None);
+}
+
+/// A first step that is refused begins no history; the next one does.
+#[test]
+fn a_refused_first_step_leaves_no_history_begun() {
+    let photo = Photo::new();
+    save(&photo.edits(), &worked_on());
+    let ask = |settings: Value| {
+        json!({"call": "step", "edits": photo.edits(), "settings": settings,
+               "by": {"kind": "agent", "name": "a"}, "seen": 0, "seen_check": "wrong",
+               "from": 0, "from_check": "wrong"})
+    };
+    let mut settings = all_settings(&worked_on()).unwrap();
+    settings["global"]["tint"] = json!(4.0);
+    history_answer(&ask(settings.clone()), false).unwrap_err();
+    assert_eq!(photo.text(), "");
+    assert!(History::open(&photo.edits()).unwrap().is_none());
+    // One that somebody else has worked in stays.
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &me(), &turn(|r| r.global.tint = 3.0));
+    let text = photo.text();
+    history_answer(&ask(settings), false).unwrap_err();
+    assert_eq!(photo.text(), text);
+    // Nor when somebody was quicker, between the beginning and the refusal.
+    History::take_back_a_beginning(&photo.edits()).unwrap();
+    assert_eq!(photo.text(), text);
+    assert_eq!(photo.open().last(), 1);
+}
+
+/// The line of a layer is spoilt: the settings file and the layer's own pixels are there,
+/// so it is laid again. The line that took one off is spoilt: it stays off.
+#[test]
+fn a_layer_whose_line_is_spoilt_is_laid_again_and_one_taken_off_stays_off() {
+    let mut start = laid();
+    start.history.saved().unwrap();
+    let edits = start.photo.edits();
+    let was = read_settings(&edits).unwrap().unwrap().layers;
+    let mut text = lines(start.photo.text().as_bytes());
+    text[1] = b"spoilt\n".to_vec();
+    std::fs::write(history_path(&edits), text.concat()).unwrap();
+    let mut history = start.photo.open();
+    assert!(of(&history).is_empty());
+    let done = shut(&mut history, &edits).unwrap();
+    let now = history.settings(0).unwrap().layers;
+    assert_eq!(now.len(), 1, "{:?}", done.said);
+    let what = |l: &crate::Layer| (l.sha256.clone(), l.strength.to_bits(), l.marks.clone());
+    assert_eq!(what(&now[0]), what(&was[0]));
+    let on_disk = read_settings(&edits).unwrap().unwrap();
+    assert_eq!(on_disk.layers[0].id, now[0].id, "the file names it too");
+
+    let Laid { photo, mut history } = with_a_file();
+    let far = file(&photo, "l", [600, 300], LayerPlace::Before, [0, 0, 60, 60]);
+    history.layer(&agent(), &new(far), &say("")).unwrap();
+    history.saved().unwrap();
+    history.undo(&me(), &number(1)).unwrap();
+    history.saved().unwrap();
+    let last = history.lines().iter().rposition(|l| l.is("undo")).unwrap();
+    let mut text = lines(photo.text().as_bytes());
+    text[last] = b"spoilt\n".to_vec();
+    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    let mut history = photo.open();
+    assert_eq!(of(&history), ["1"]);
+    let done = shut(&mut history, &photo.edits()).unwrap();
+    assert!(of(&history).is_empty(), "{:?}", done.said);
+    assert!(done.said.iter().any(|s| s.contains("Switch it on")));
+}

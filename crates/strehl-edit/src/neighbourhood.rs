@@ -29,13 +29,35 @@ const HEAL_FEATHER: f32 = 0.3;
 const HEAL_RING: [f64; 2] = [1.05, 1.35];
 const BAND_ROWS: usize = 256;
 
-struct PreparedHeal {
+pub(crate) struct PreparedHeal {
     centre: [f64; 2],
     radius: [f64; 2],
-    offset: [i64; 2],
-    gain: [f32; 3],
+    pub offset: [i64; 2],
+    pub gain: [f32; 3],
     lo: [i64; 2],
     hi: [i64; 2],
+}
+
+impl PreparedHeal {
+    /// How much of this heal lies over a pixel; `None` where nothing of it does.
+    #[inline]
+    pub(crate) fn weight(&self, x: i64, y: i64) -> Option<f32> {
+        if x < self.lo[0] || x > self.hi[0] || y < self.lo[1] || y > self.hi[1] {
+            return None;
+        }
+        let dx = (x as f64 + 0.5 - self.centre[0]) / self.radius[0];
+        let dy = (y as f64 + 0.5 - self.centre[1]) / self.radius[1];
+        let w = crate::recipe::feathered_weight(1.0 - dx.hypot(dy) as f32, HEAL_FEATHER);
+        (w > 0.0).then_some(w)
+    }
+
+    /// The columns of row `y` that it may lie over.
+    pub(crate) fn columns(&self, y: i64) -> std::ops::RangeInclusive<i64> {
+        if y < self.lo[1] || y > self.hi[1] {
+            return 1..=0;
+        }
+        self.lo[0]..=self.hi[0]
+    }
 }
 
 /// The ground key's operator at one image size.
@@ -162,7 +184,14 @@ impl<'a> Neighbourhood<'a> {
             .heals
             .iter()
             .filter(|h| h.enabled)
-            .map(|h| prepare_heal(image, h))
+            .map(|h| {
+                let [w, height] = [image.width, image.height].map(|n| i64::from(n) - 1);
+                prepare_heal([image.width, image.height], h, |x, y| {
+                    let (x, y) = (x.clamp(0, w) as usize, y.clamp(0, height) as usize);
+                    let i = (y * image.width as usize + x) * 3;
+                    [image.pixels[i], image.pixels[i + 1], image.pixels[i + 2]]
+                })
+            })
             .collect();
         let backdrop = recipe.backdrop.filter(|b| b.enabled).map(|b| match b.key {
             BackdropKey::Ground => {
@@ -234,15 +263,9 @@ impl<'a> Neighbourhood<'a> {
         let y = y.clamp(0, i64::from(self.image.height) - 1);
         let mut v = self.raw(x, y);
         for heal in &self.heals {
-            if x < heal.lo[0] || x > heal.hi[0] || y < heal.lo[1] || y > heal.hi[1] {
+            let Some(w) = heal.weight(x, y) else {
                 continue;
-            }
-            let dx = (x as f64 + 0.5 - heal.centre[0]) / heal.radius[0];
-            let dy = (y as f64 + 0.5 - heal.centre[1]) / heal.radius[1];
-            let w = crate::recipe::feathered_weight(1.0 - dx.hypot(dy) as f32, HEAL_FEATHER);
-            if w <= 0.0 {
-                continue;
-            }
+            };
             let s = self.raw(x + heal.offset[0], y + heal.offset[1]);
             for c in 0..3 {
                 v[c] += (s[c] * heal.gain[c] - v[c]) * w;
@@ -775,8 +798,13 @@ impl<'a> Neighbourhood<'a> {
     }
 }
 
-fn prepare_heal(image: &LinearImage, heal: &Heal) -> PreparedHeal {
-    let size = [f64::from(image.width), f64::from(image.height)];
+/// `pixel` gives the samples of a picture of this size, its edges repeated.
+pub(crate) fn prepare_heal(
+    size: [u32; 2],
+    heal: &Heal,
+    pixel: impl Fn(i64, i64) -> [f32; 3],
+) -> PreparedHeal {
+    let size = size.map(f64::from);
     let centre = [
         f64::from(heal.center[0]) * size[0],
         f64::from(heal.center[1]) * size[1],
@@ -809,12 +837,6 @@ fn prepare_heal(image: &LinearImage, heal: &Heal) -> PreparedHeal {
         (centre[0] + radius[0] * HEAL_RING[1]).ceil() as i64,
         (centre[1] + radius[1] * HEAL_RING[1]).ceil() as i64,
     ];
-    let pixel = |x: i64, y: i64| {
-        let x = x.clamp(0, i64::from(image.width) - 1) as usize;
-        let y = y.clamp(0, i64::from(image.height) - 1) as usize;
-        let i = (y * image.width as usize + x) * 3;
-        [image.pixels[i], image.pixels[i + 1], image.pixels[i + 2]]
-    };
     for y in ring_lo[1]..=ring_hi[1] {
         for x in ring_lo[0]..=ring_hi[0] {
             let d = ((x as f64 + 0.5 - centre[0]) / radius[0])

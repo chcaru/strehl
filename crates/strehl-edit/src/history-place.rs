@@ -184,6 +184,7 @@ pub(super) fn reach(before: &DevelopmentRecipe, after: &DevelopmentRecipe) -> Re
     let everywhere = before.global != after.global
         || before.glints() != after.glints()
         || before.relief != after.relief
+        || (before.relief_bare != after.relief_bare && after.relief > 0.0)
         || before.backdrop != after.backdrop
         || before.hdr.reference_white_nits != after.hdr.reference_white_nits
         || before.hdr.peak_nits != after.hdr.peak_nits;
@@ -277,9 +278,9 @@ pub(super) fn reach(before: &DevelopmentRecipe, after: &DevelopmentRecipe) -> Re
     if !any {
         return Reach::Nowhere;
     }
-    if before.relief > 0.0 || after.relief > 0.0 {
-        // Relief measures one number over the whole picture, so with it on a
-        // change anywhere may move all of it (part f of step P2 mends that).
+    if before.relief > 0.0 && !before.relief_bare {
+        // Relief as it was measured before step P2's part f reads the covers and the
+        // regions too, so a change anywhere may move all of the picture.
         return Reach::Everywhere;
     }
     // The black key reads covered samples 17 px round it on a 9504 px master:
@@ -400,6 +401,7 @@ pub(super) fn marks(before: &DevelopmentRecipe, after: &DevelopmentRecipe) -> Ve
     let toned = before.global != after.global
         || before.glints() != after.glints()
         || before.relief != after.relief
+        || (before.relief_bare != after.relief_bare && after.relief > 0.0)
         || before.spatial != after.spatial
         || before.hdr.reference_white_nits != after.hdr.reference_white_nits
         || before.hdr.peak_nits != after.hdr.peak_nits
