@@ -11,6 +11,7 @@ alone() {   # name, master, settings, more words
     > "$OUT/$name.log" 2>&1
   echo "$name: exit $?, picture $([ -f "$OUT/$name.tif" ] && echo written || echo none). $(grep -h 'colour limit\|Error' "$OUT/$name.log" | cut -c1-260 | tr '\n' ' ')"
 }
+if [ -n "$WHY" ]; then for k in coded-both coded-light coded-mask; do alone $k $k.tiff plain.json; done; exit; fi      # why.py
 alone python trial.tiff plain.json
 for k in kept kept-moved kept-brighter kept-one-byte kept-missing kept-other-size; do alone $k cure.tiff "$k\\settings.json" --layers "$W\\$k\\data"; done
 alone no-layer cure.tiff plain.json
