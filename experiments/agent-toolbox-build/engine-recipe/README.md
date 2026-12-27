@@ -99,13 +99,13 @@ unrestored today. With this switch that is an error (VERIFIED).
     python -B off.py <main's exe> <this branch's exe> <kept stack>
 
 A drawn stack of 24 planes, four shots each, 2816 by 2560 px: large enough for the restoration to be
-measured. Main's program is `5ab563decc18`; no line of the engine lies between it and the commit
-that this branch left. MEASURED, the same on the processor and on the card:
+measured. Main's program is `29049532b30b`, built from the crates of e5c4661d1 in this tree, so its
+pictures name this branch's commit. MEASURED, the same on the processor and on the card:
 
 | | The master | The photograph |
 | --- | --- | --- |
-| off, against main | the same bytes | the same samples; the file names its build |
-| given its own restoration back | the same bytes | the same samples |
+| off, against main | the same bytes | the same bytes |
+| given its own restoration back | the same bytes | the same bytes |
 | control: no restoration | differs | differs |
 
 The test that makes the stack swaps two of the kernels as well: then both files differ.
@@ -219,9 +219,9 @@ The record that stands for the cure's restoration is of a window that an older b
 not name its stack. The script writes a copy that does, on its own word: the window and the list with
 the stack's place lie in one store.
 
-The program is `strehl-engine-recipe-267064cb74c9.exe`, built from 10caf8005, in the lane's scratch
-folder on G: under `bin`. Parts 1 and 5 ran on builds before the mends of part 8. Part 3 and the
-proof of part 4 were run again on this one, with the same figures.
+The program is `strehl-engine-recipe-1ec69a7cf-520092649bc0.exe`, built from 1ec69a7cf, which has main
+e5c4661d1 in it, in the lane's scratch folder on G: under `bin`. Part 3 was run again on it. The proof
+of part 4 ran on the build before (10caf8005), parts 1 and 5 on builds before the mends of part 8.
 
 ## 7. The checks
 
@@ -230,7 +230,7 @@ proof of part 4 were run again on this one, with the same figures.
 - `cargo clippy ... --all-targets --no-deps -- -D warnings`: 42 old errors, none on a line or in a file
   of this branch's own. `cargo fmt --check`: old lines only. Clippy stops at the library's old errors,
   so it did not reach `tests/pits-whole.rs`.
-- `test-bench-given.py` (new) 4 pass, `test-bench-p1.py` with this branch's program 69,
+- `test-bench-given.py` (new) 6 pass, `test-bench-p1.py` with this branch's program 69,
   `test-bench-finish.py` with it 15, `test-bench-arms.py` 78, `test-bench-whole.py` 56 and
   `test-bench-guards.py` 64. `test-shelf.py` passes.
 - `check-defaults.py` stops on one old entry, `STREHL_RESTORE`; the new switch is declared there.
