@@ -15,17 +15,15 @@ def asked(*settings, cwd=None):
     """(the file, the hash of what it holds now) that a job is told to take, or None. `settings`: its switches, the words of its
     command with --set among them, or a whole recipe. Ask before the job runs: a render may write that very file anew."""
     for s in settings:
-        if isinstance(s, dict):
-            named = s.get(SWITCH) or s.get('restore_from')
-            inner = [v for v in s.values() if isinstance(v, dict)]
+        if isinstance(s, dict):                     # of a recipe, the two tables that set switches: a note elsewhere may bear the same word
+            engine = s.get('engine')
+            tables = (s, s.get('merge'), engine.get('settings') if isinstance(engine, dict) else None)
+            named = next((t[k] for t in tables if isinstance(t, dict) for k in (SWITCH, 'restore_from') if t.get(k)), None)
         else:
             named = next((str(w).partition('=')[2] for w in s if str(w).startswith(SWITCH + '=')), None)
-            inner = []
         if isinstance(named, str) and named.strip():
             file = pathlib.Path(cwd or '.') / named
             return file, hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else None
-        if found := asked(*inner, cwd=cwd) if inner else None:
-            return found
     return None
 
 

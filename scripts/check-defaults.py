@@ -1114,7 +1114,8 @@ REGISTRY: dict[str, Declared] = {
         ),
         note=(
             "An experiment (experiments/agent-toolbox-build/engine-recipe/README.md), not timed: one restoration for "
-            "two renders of a stack, so that they differ only near where their merges do."
+            "two renders of a stack. Two whole renders still differ a little all over the picture, for each measures the "
+            "level of its own glint layer."
         ),
     ),
     "STREHL_OPTICAL_RESTORE_CUTOFF": Declared(

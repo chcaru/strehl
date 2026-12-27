@@ -354,7 +354,7 @@ def _took(asked, seen, log, program, name):
 def run(name, need, command, cwd=None, env=None):
     """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log. Where the command is `strehl stack` with the
     folder of a stack it is a job that has the PC to itself, as for `whole`, and what that takes counts and not `need`."""
-    asked = given.asked(env or {}, cwd=cwd) if 'strehl' in pathlib.Path(str(command[0])).stem.lower() else None
+    asked = given.asked(env or {}, command, cwd=cwd)            # of any program: an engine may have any name
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
     stack = _stack_of(command, cwd)

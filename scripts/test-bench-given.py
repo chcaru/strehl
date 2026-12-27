@@ -20,7 +20,7 @@ for name in ('BENCH_LOCKS', 'BENCH_HOME', 'BENCH_LANE', 'BENCH_SHELF', 'BENCH_NE
     os.environ.pop(name, None)
 os.environ['BENCH_STORE'] = TEMP.name
 import bench                                                                                       # noqa: E402
-from bench import pace, render                                                                     # noqa: E402
+from bench import given, pace, render                                                                     # noqa: E402
 
 SWITCH = 'STREHL_RESTORE_FROM'
 # It says what it took as the engine does. Where a file `old` lies beside it, it passes over the switch as an old one does; `other`:
@@ -33,7 +33,7 @@ if '--linear-master' in words:
 named = os.environ.get('STREHL_RESTORE_FROM') or next((w.partition('=')[2] for w in words if w.startswith('STREHL_RESTORE_FROM=')), None)
 if '--recipe' in words:
     import tomllib
-    named = tomllib.loads(pathlib.Path(words[words.index('--recipe') + 1]).read_text())['merge']['restore_from']
+    named = tomllib.loads(pathlib.Path(words[words.index('--recipe') + 1]).read_text())['merge'].get('restore_from')
 if named and not (here / 'old').exists() and '--recipe-check' not in words:
     sha = hashlib.sha256(b'another' if (here / 'other').exists() else pathlib.Path(named).read_bytes()).hexdigest()
     print('optical restore : taken from a file (STREHL_RESTORE_FROM), sha256 %s: a render' % sha)
@@ -96,6 +96,33 @@ class Given(unittest.TestCase):
                 self.assertNotIn(SWITCH + ' names', got)
                 self.assertIn(f'the engine says optical restore : taken from a file ({SWITCH}), sha256 {self.sha}', shown)
                 self.assertIn(f'the kernels of {self.file} ({SWITCH}, sha256 {self.sha}; radius 4, 4 and 4 px); nothing measured', shown)
+
+    def test_the_name_of_a_program_does_not_let_it_off(self):
+        """`render.run`, by the switch in its environment and by --set; an engine kept under a name of somebody's own."""
+        other = self.program.with_name(self.program.name.replace('strehl', 'mine-of-december'))
+        other.write_bytes(self.program.read_bytes())
+        other.chmod(0o755)
+        (self.engine / 'old').write_text('')
+        for more in ({'env': {SWITCH: str(self.file)}}, {'words': ['--set', f'{SWITCH}={self.file}']}):
+            more = dict(more)
+            words = more.pop('words', [])
+            with self.subTest(by=words[:1] or 'env'):
+                ask = lambda: render.run('a job', 1, [other, 'stack', self.shots, *words], **more)['stopped']
+                (self.engine / 'old').write_text('')
+                self.assertIn('did not say that it took it', self.heard(ask)[0])
+                (self.engine / 'old').unlink()
+                self.assertEqual(self.heard(ask)[0], '')
+
+    def test_a_note_in_a_recipe_is_no_switch(self):
+        """A debt or a reason that bears the switch's word, in a recipe that does not set it: the render is sound."""
+        recipe = self.root / 'noted.toml'
+        recipe.write_text('[engine]\narguments = []\n[merge]\npits = "two-reads"\n[merge.why]\nrestore_from = "tried, and left out"\n'
+                          '[owed]\nrestore_from = "the owner\'s look"\n')
+        r, shown = self.heard(lambda: render.fold(self.shots, recipe, self.program))
+        self.assertEqual((bool(r['master']), r['stopped']), (True, ''), shown)
+        for table in ('[merge]\nrestore_from', '[merge]\nSTREHL_RESTORE_FROM', '[engine.settings]\nrestore_from'):
+            asked = given.asked(tomllib.loads(f'{table} = {json.dumps(str(self.file))}'))
+            self.assertEqual(asked, (self.file, self.sha), table)
 
     def test_a_job_without_the_switch_is_asked_for_nothing(self):
         (self.engine / 'old').write_text('')

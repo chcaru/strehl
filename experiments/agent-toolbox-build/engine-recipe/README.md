@@ -16,8 +16,9 @@ is mended in part 8, and what the reader left open stands at the end.
 - **In a kept window** two merges with one restoration differ only near where the merges do, to the
   bit. **Two whole renders with one restoration still differ a little everywhere**, for each measures
   the level of its own glint layer: 1.9 % of the px, by at most 0.0016 of white. MEASURED, part 4.
-- **With the switch on, nothing wrong passes in silence**: kernels that no design gives, a file of
-  another stack or of none that it names, an older program. Part 8.
+- **With the switch on, these are refused in words**: kernels that no design gives, a file that names
+  another stack or none, and by the bench a program that does not say that it took the file. **Not
+  checked**: whether the kernels fit this lens, and whether a name written by hand is true. Part 8.
 - **In the finished picture nothing visible differs.** The change is for sound comparing and for
   recipes. It is **not a gain in the picture**. MEASURED, part 5.
 
@@ -152,7 +153,8 @@ themselves make most of the difference.
 whole render measures it on its own merge: 83.9 for the cure, 80.0 for one exposure. The file holds
 that level (`subject`), and the switch does not take it. The reader gave one merge and one restoration
 these two levels: 1.9 % of the px differ, all over the window, 715 px by over a ten-thousandth of
-white, the most by 0.0016 (MEASURED by the reader).
+white, the most by 0.0016 (MEASURED by the reader). That is one window and one pair of levels: no
+bound for a whole picture or for another beetle.
 
 **What that means for laying one whole render over another**, the use that this switch was built for:
 - Outside the mask nothing changes: there stand the px of the one master.
@@ -233,9 +235,10 @@ proof of part 4 were run again on this one, with the same figures.
   `test-bench-guards.py` 64. `test-shelf.py` passes.
 - `check-defaults.py` stops on one old entry, `STREHL_RESTORE`; the new switch is declared there.
 
-## 8. After the reader: nothing wrong in silence
+## 8. After the reader: what is checked, and what is not
 
-Each with a test that was run on the code before its mend, and failed there.
+Each with a test that was run on the code before its mend, and failed there. 6 to 8 are from the
+reader's second look.
 
 1. **Kernels that each sum to 5** are refused, and the bound is said (part 2).
    `a_restoration_that_cannot_be_taken_is_refused`
@@ -253,6 +256,19 @@ Each with a test that was run on the code before its mend, and failed there.
    `a_restoration_is_taken_from_a_file_and_written_down`,
    `test_an_engine_that_does_not_say_that_it_took_the_file_is_refused`,
    `test_a_whole_render_of_an_older_engine_is_kept_as_one_that_failed`
+
+6. **A set that is not the same from both sides** was refused already, and no test held it.
+   `a_restoration_that_cannot_be_taken_is_refused` has a case now; with the check taken out it fails.
+7. **`render.run` asked only a program with "strehl" in its name.** Now it asks every one, and looks in
+   the words of the command too. `test_the_name_of_a_program_does_not_let_it_off`
+8. **A note named `restore_from`** under `[owed]` or `[merge.why]` cost a sound render. Only `[merge]`
+   and `[engine.settings]` count now. `test_a_note_in_a_recipe_is_no_switch`
+
+**What is not checked, and still passes:**
+- a wrong set within the bound, such as a flat blur of 9 by 9 px (MEASURED by the reader): nothing here
+  knows the lens;
+- a name of the stack that a hand wrote into a copy and that is not true;
+- another content under an old name, in `render.fold` and `window`, until `tb-wholejobs2` is merged.
 
 The line: `optical restore : ON, with the kernels of <file> (STREHL_RESTORE_FROM, sha256 <hash>;
 radius ...); nothing measured here`. The bench's side is `scripts/bench/given.py`. It is asked in

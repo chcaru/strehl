@@ -1275,8 +1275,8 @@ fn a_restoration_that_cannot_be_taken_is_refused() {
     torn["restoration"]["Kernels"][1]["taps"] = json!([1.0, 0.0]);
     let mut old = good.clone();
     old.as_object_mut().unwrap().remove("files");
-    // Three that are whole and no design's: light times five, a wave lifted fiftyfold,
-    // and a radius that none has.
+    // Four that are whole and no design's: light times five, a wave lifted fiftyfold, a
+    // radius that none has, and one side a thousandth heavier than the other.
     let mut five = good.clone();
     let mut wild = made_kernels(&plain, [49.0; 3]);
     wild["files"] = good["files"].clone();
@@ -1290,7 +1290,12 @@ fn a_restoration_that_cannot_be_taken_is_refused() {
         }
         small["restoration"]["Kernels"][c] = json!({"radius": 0, "taps": [1.0]});
     }
-    let [good, other, torn, none, old, five, wild, small] = [
+    let mut lopsided = good.clone();
+    let taps = &mut lopsided["restoration"]["Kernels"][2]["taps"];
+    for (at, by) in [(0, 0.001), (1, -0.001)] {
+        taps[at] = json!(taps[at].as_f64().unwrap() + by);
+    }
+    let [good, other, torn, none, old, five, wild, small, lopsided] = [
         put("good.json", good.to_string()),
         put("other.json", other.to_string()),
         put("torn.json", torn.to_string()),
@@ -1299,6 +1304,7 @@ fn a_restoration_that_cannot_be_taken_is_refused() {
         put("five.json", five.to_string()),
         put("wild.json", wild.to_string()),
         put("small.json", small.to_string()),
+        put("lopsided.json", lopsided.to_string()),
     ];
     let gone = stack.root.join("gone.json").to_string_lossy().into_owned();
     let map = stack.map.to_string_lossy().into_owned();
@@ -1306,12 +1312,13 @@ fn a_restoration_that_cannot_be_taken_is_refused() {
     let out = stack.root.join("out.tiff").to_string_lossy().into_owned();
     let whole = ["--merge", "pyramid", "--srgb"];
     type Case<'a> = (&'a str, &'a [(&'a str, &'a str)], &'a [&'a str], &'a str);
-    let cases: [Case; 14] = [
+    let cases: [Case; 15] = [
         (&gone, &[], &whole, "gone.json"),
         (&torn, &[], &whole, "radius 4 has 2 numbers"),
         (&five, &[], &whole, "sum to 5.0"),
         (&wild, &[], &whole, "lifts a wave by"),
         (&small, &[], &whole, "a radius of 0 px"),
+        (&lopsided, &[], &whole, "not the same from both sides"),
         (&old, &[], &whole, "does not say which stack"),
         (&none, &[], &whole, "holds no restoration"),
         (&other, &[], &whole, "measured on another stack"),
