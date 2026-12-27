@@ -1057,12 +1057,27 @@ fn pictures(stack: &Stack, name: &str) -> [Vec<u8>; 2] {
 fn made_kernels(record: &Value, lift: [f64; 3]) -> Value {
     let mut record = record.clone();
     let kernel = |lift: f64| {
-        let mut taps = vec![-lift / 9.0; 9];
-        taps[4] += 1.0 + lift;
-        json!({"radius": 1, "taps": taps})
+        // The least radius that a design has.
+        let mut taps = vec![-lift / 81.0; 81];
+        taps[40] += 1.0 + lift;
+        json!({"radius": 4, "taps": taps})
     };
     record["restoration"] = json!({"Kernels": lift.map(kernel)});
     record
+}
+
+fn sha_of(file: &Path) -> String {
+    use sha2::Digest;
+    let hash = sha2::Sha256::digest(std::fs::read(file).unwrap());
+    hash.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// The restoration that the record beside the picture names.
+fn taken_in(stack: &Stack, name: &str) -> String {
+    let made = stack.root.join(name).join("master.tiff.made.toml");
+    let made = std::fs::read_to_string(made).unwrap();
+    let line = made.lines().find(|l| l.starts_with("restoration_sha256"));
+    line.unwrap().split('"').nth(1).unwrap().to_owned()
 }
 
 /// A render takes the restoration that a file holds, says whose it is, and writes it
@@ -1088,6 +1103,12 @@ fn a_restoration_is_taken_from_a_file_and_written_down() {
 
     let (with, said) = stack.render("with", &place, &[(FROM, &path)]);
     assert!(said.contains("taken from a file"), "{said}");
+    // What an older program cannot say: which file it took, once it has.
+    let took = |said: &str, file: &str| {
+        let line = said.lines().find(|l| l.contains("ON, with the kernels of"));
+        assert!(line.is_some_and(|l| l.contains(file)), "{file}: {said}");
+    };
+    took(&said, &path);
     let [plain_out, with_out] = ["plain", "with"].map(|n| pictures(&stack, n));
     assert!(plain_out[0] != with_out[0] && plain_out[1] != with_out[1]);
     // The merge is not touched: the light that the window keeps is the same.
@@ -1159,6 +1180,82 @@ fn a_restoration_is_taken_from_a_file_and_written_down() {
     assert!(!beside(&stack, "with").exists(), "it is of another master");
 }
 
+/// The file that is handed in may be the one that the render writes anew at its end.
+#[test]
+fn what_was_taken_is_noted_and_not_what_was_left() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("restore-noted", w, h, Shots::PLAIN);
+    let place = format!("0,0,{w},{h}");
+    let (plain, _) = stack.render("plain", &place, &[]);
+    let file = stack.root.join("given.json");
+    let given = made_kernels(&json_of(&plain.join("finish.json")), [0.3; 3]);
+    std::fs::write(&file, given.to_string()).unwrap();
+    stack.render("with", &place, &[(FROM, &file.to_string_lossy())]);
+    assert_eq!(taken_in(&stack, "with"), sha_of(&file));
+
+    let own = beside(&stack, "with");
+    let was = sha_of(&own);
+    std::fs::remove_dir_all(stack.root.join("with/store")).unwrap();
+    std::fs::remove_file(stack.root.join("with/master.tiff")).unwrap();
+    stack.render("with", &place, &[(FROM, &own.to_string_lossy())]);
+    assert!(was != sha_of(&own), "it can fail");
+    assert_eq!(taken_in(&stack, "with"), was);
+}
+
+/// Where one of the two does not say its stack, nobody can tell whether they are of the
+/// same: refused, with a way that harms no window.
+#[test]
+fn a_window_takes_no_restoration_that_may_be_of_another_stack() {
+    let (w, h) = SMALL;
+    let stack = Stack::made("restore-whose", w, h, Shots::PLAIN);
+    let (kept, _) = stack.render("plain", &format!("0,0,{w},{h}"), &[]);
+    let own = json_of(&kept.join("finish.json"));
+    let put = |name: &str, record: &Value| {
+        let file = stack.root.join(name);
+        std::fs::write(&file, record.to_string()).unwrap();
+        file.to_string_lossy().into_owned()
+    };
+    let with = |record: &Value, files: Value, key: Value| {
+        let mut record = record.clone();
+        record["key"] = key;
+        record["files"] = files;
+        record
+    };
+    let given = made_kernels(&own, [0.3; 3]);
+    let named = put(
+        "named.json",
+        &with(&given, own["files"].clone(), Value::Null),
+    );
+    let nobodys = put("nobodys.json", &with(&given, Value::Null, Value::Null));
+    let its_own = put("own.json", &with(&given, Value::Null, own["key"].clone()));
+    // A window that an older build filled does not say either.
+    let older = put("older.json", &with(&own, Value::Null, own["key"].clone()));
+    let finish = |name: &str, from: &str, more: &[&str]| {
+        let set = format!("{FROM}={from}");
+        let args = [&["--as-filled", "--set", &set], more].concat();
+        finished(&stack, name, &kept, &args)
+    };
+    let right = finish("right", &named, &[]).unwrap().0;
+    let said = finish("nobodys", &nobodys, &[]).unwrap_err();
+    assert!(said.contains("file does not say which stack"), "{said}");
+    assert!(said.contains("in a copy of"), "{said}");
+    let said = finish("older", &named, &["--measured", &older]).unwrap_err();
+    assert!(said.contains("window's record does not say"), "{said}");
+    assert!(said.contains("in a copy of"), "{said}");
+    assert!(said.contains("--measured"), "{said}");
+    // The advice, followed; and the window's own record needs no name in its own window.
+    put(
+        "older.json",
+        &with(&own, own["files"].clone(), own["key"].clone()),
+    );
+    let advised = finish("advised", &named, &["--measured", &older])
+        .unwrap()
+        .0;
+    assert_eq!(apart(advised.iter(), right.iter()).0, 0);
+    let mine = finish("mine", &its_own, &[]).unwrap().0;
+    assert_eq!(apart(mine.iter(), right.iter()).0, 0);
+}
+
 /// Where it cannot act it is refused before a shot is read.
 #[test]
 fn a_restoration_that_cannot_be_taken_is_refused() {
@@ -1178,12 +1275,30 @@ fn a_restoration_that_cannot_be_taken_is_refused() {
     torn["restoration"]["Kernels"][1]["taps"] = json!([1.0, 0.0]);
     let mut old = good.clone();
     old.as_object_mut().unwrap().remove("files");
-    let [good, other, torn, none, old] = [
+    // Three that are whole and no design's: light times five, a wave lifted fiftyfold,
+    // and a radius that none has.
+    let mut five = good.clone();
+    let mut wild = made_kernels(&plain, [49.0; 3]);
+    wild["files"] = good["files"].clone();
+    let mut small = good.clone();
+    for c in 0..3 {
+        for t in five["restoration"]["Kernels"][c]["taps"]
+            .as_array_mut()
+            .unwrap()
+        {
+            *t = json!(t.as_f64().unwrap() * 5.0);
+        }
+        small["restoration"]["Kernels"][c] = json!({"radius": 0, "taps": [1.0]});
+    }
+    let [good, other, torn, none, old, five, wild, small] = [
         put("good.json", good.to_string()),
         put("other.json", other.to_string()),
         put("torn.json", torn.to_string()),
         put("none.json", plain.to_string()),
         put("old.json", old.to_string()),
+        put("five.json", five.to_string()),
+        put("wild.json", wild.to_string()),
+        put("small.json", small.to_string()),
     ];
     let gone = stack.root.join("gone.json").to_string_lossy().into_owned();
     let map = stack.map.to_string_lossy().into_owned();
@@ -1191,9 +1306,13 @@ fn a_restoration_that_cannot_be_taken_is_refused() {
     let out = stack.root.join("out.tiff").to_string_lossy().into_owned();
     let whole = ["--merge", "pyramid", "--srgb"];
     type Case<'a> = (&'a str, &'a [(&'a str, &'a str)], &'a [&'a str], &'a str);
-    let cases: [Case; 10] = [
+    let cases: [Case; 14] = [
         (&gone, &[], &whole, "gone.json"),
-        (&torn, &[], &whole, "radius 1 has 2 numbers"),
+        (&torn, &[], &whole, "radius 4 has 2 numbers"),
+        (&five, &[], &whole, "sum to 5.0"),
+        (&wild, &[], &whole, "lifts a wave by"),
+        (&small, &[], &whole, "a radius of 0 px"),
+        (&old, &[], &whole, "does not say which stack"),
         (&none, &[], &whole, "holds no restoration"),
         (&other, &[], &whole, "measured on another stack"),
         (
@@ -1239,9 +1358,6 @@ fn a_restoration_that_cannot_be_taken_is_refused() {
         assert!(!said.contains("the merge ---"), "{said}");
         assert!(!Path::new(&out).exists());
     }
-    // A file of an older build does not say whose it is: taken, and said.
-    let (_, said) = stack.render("old", &format!("0,0,{w},{h}"), &[(FROM, &old)]);
-    assert!(said.contains("does not say which stack"), "{said}");
 }
 
 /// A render that measured its restoration, and one that is given that same file: the

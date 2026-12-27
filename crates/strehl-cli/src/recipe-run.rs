@@ -16,7 +16,6 @@ use crate::switches::{self, Given, Stage, Switch};
 
 const PREFIX: &str = "STREHL_";
 const WARPMAP: &str = "STREHL_WARPMAP";
-const RESTORE_FROM: &str = crate::merge_cmd::restore_from::ENV;
 
 /// The start of a new recipe from an old one.
 const START_FROM: &str = "python scripts/bench/recipe.py start-from";
@@ -480,10 +479,9 @@ fn what_ran(
         doc["placement_sha256"] = value(sha_file(Path::new(map))?);
     }
     // The switch's row holds the file's name only, and a name says nothing of what is in it.
-    if let Some((_, file)) = environment.iter().find(|(n, _)| n == RESTORE_FROM)
-        && Path::new(file).is_file()
-    {
-        doc["restoration_sha256"] = value(sha_file(Path::new(file))?);
+    // Nor may it be asked now: the render may have written that very file anew.
+    if let Some(taken) = crate::merge_cmd::restore_from::sha() {
+        doc["restoration_sha256"] = value(taken);
     }
     // No folder is written: this file travels with the picture.
     let words = ["stack".to_string(), "(the stack)".to_string()];

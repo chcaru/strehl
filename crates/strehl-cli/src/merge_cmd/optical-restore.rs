@@ -1142,6 +1142,49 @@ pub(super) struct Taps {
     pub taps: Vec<f32>,
 }
 
+/// Whether these kernels could have come from [`core::kernel`], for a set that a file
+/// handed in ([`restore_from`]); the refusal says what is wrong with which.
+///
+/// A design leaves even light as it is, and its numbers are divided by their sum: so they
+/// sum to 1, to the rounding of an `f32`. It reaches 4 to [`MAX_RADIUS`] px, is the same
+/// seen from the other side, and lifts no wave more than [`MAX_GAIN`] times; cutting it to
+/// that reach moves its response a little (the green scarab's lift 1.51 times at the
+/// most), so a quarter more is let pass.
+pub(super) fn ensure_designed(set: &KernelSet) -> Result<()> {
+    for (colour, k) in ["red", "green", "blue"].iter().zip(&set.0) {
+        let sum: f64 = k.taps.iter().map(|t| f64::from(*t)).sum();
+        let lift = || {
+            let kernel = core::Kernel {
+                radius: k.radius,
+                taps: k.taps.clone(),
+                band_error: 0.0,
+                max_error: 0.0,
+                delivered: 1.0,
+            };
+            let response = core::kernel_response(&kernel, 128);
+            response.iter().fold(0.0f64, |most, r| most.max(r.abs()))
+        };
+        let wrong = if !(4..=MAX_RADIUS).contains(&k.radius) {
+            format!("it has a radius of {} px", k.radius)
+        } else if (sum - 1.0).abs() > 1e-4 {
+            format!("its numbers sum to {sum:.4}")
+        } else if (k.taps.iter().zip(k.taps.iter().rev())).any(|(a, b)| (a - b).abs() > 1e-5) {
+            "it is not the same from both sides".to_owned()
+        } else if lift() > 1.25 * MAX_GAIN {
+            format!("it lifts a wave by {:.1} times", lift())
+        } else {
+            continue;
+        };
+        bail!(
+            "its {colour} kernel is none that a restoration designs: {wrong}. One that is designed \
+             leaves even light as it is, so its numbers sum to 1; it has a radius of 4 to \
+             {MAX_RADIUS} px, is the same from both sides, and lifts no wave more than {MAX_GAIN} \
+             times.\n  what to do  : name the file as a render wrote it"
+        );
+    }
+    Ok(())
+}
+
 /// What the restoration came to, and what a kept window hands [`restore`] in place
 /// of its measurement.
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -1425,9 +1468,8 @@ pub(super) fn activate_if_requested(
             let given = taken.is_some();
             DEFAULTED.store(!given, std::sync::atomic::Ordering::Relaxed);
             *state() = Some(State::with(taken));
-            if given {
-                eprintln!("optical restore : ON, with the kernels of another render ({from})");
-            } else {
+            // Of one that is taken the preflight has spoken, and [`restore`] will.
+            if !given {
                 eprintln!(
                     "optical restore : ON by default for pixel-shift stacks with colour carry (to be \
                      confirmed on a second subject; {ENV}=off disables it)"
@@ -2482,8 +2524,18 @@ pub(super) fn restore(
             filter_picture(
                 rgb, mw, mh, merged, norm, &mut extra, &kernels, st.noise, false, &mut phase,
             )?;
+            // Whoever handed a file in looks for its name here: an older build says nothing.
+            let whose = match restore_from::taken()? {
+                Some(taken) => format!(
+                    "of {} ({}, sha256 {}; ",
+                    taken.file.display(),
+                    restore_from::ENV,
+                    taken.sha
+                ),
+                None => "given (".to_owned(),
+            };
             eprintln!(
-                "optical restore : ON, with the kernels given (radius {}, {} and {} px); nothing \
+                "optical restore : ON, with the kernels {whose}radius {}, {} and {} px); nothing \
                  measured here",
                 kernels[0].radius, kernels[1].radius, kernels[2].radius
             );

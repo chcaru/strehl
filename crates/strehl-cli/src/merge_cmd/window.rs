@@ -40,7 +40,7 @@ const LIST: &str = "window.sha256";
 
 #[path = "window-finish.rs"]
 mod finish;
-pub(super) use finish::{Shot, handed_subject, leave, note_subject, restoration_of};
+pub(super) use finish::{Finishing, Shot, handed_subject, leave, note_subject, restoration_of};
 #[cfg(feature = "gpu")]
 #[path = "window-rule.rs"]
 mod rule;

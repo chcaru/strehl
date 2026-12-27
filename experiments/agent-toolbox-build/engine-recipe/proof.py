@@ -20,7 +20,12 @@ AFTER = {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_CONSERVE': '3'}
 HAZE = {'STREHL_PYRAMID_COARSE_EVIDENCE': 'relative-contrast'}
 ARM = {'cure': {'STREHL_PYRAMID_PITS': 'two-reads'}, 'one': {'STREHL_PYRAMID_ONE_EXPOSURE': 'on', 'STREHL_SITE_LIFT_DETAIL': 'whole'}}
 FROM = 'STREHL_RESTORE_FROM'
-GIVEN = KEPT / OF['scarab-3'] / 'finish.json'
+# Both windows are of one stack, and an older build filled them, so their records do not say it. What the refusal advises: copies that do.
+def named(window, to):
+    to.write_text(json.dumps(json.loads((KEPT / window / 'finish.json').read_text('utf-8')) | {'files': 'the green scarab, by hand'}), 'utf-8')
+    return to
+NUMBERS = {n: named(key, G / 'out' / f'numbers-{n}.json') for n, key in OF.items()}
+GIVEN = NUMBERS['scarab-3']
 
 def place(name):
     w = bench.Window(KEPT / OF[name], BIN, G / 'store', 1).wide
@@ -30,6 +35,7 @@ def place(name):
     return w
 
 def finish(w, recipe, **more):
+    more['measured'] = next(NUMBERS[n] for n, key in OF.items() if key == w.folder.name)
     with render.held('proof', need=14):
         return bench.finish(w, ({} if 'light' in more else HAZE) | AFTER | recipe, filled_by=w.build, **more)
 

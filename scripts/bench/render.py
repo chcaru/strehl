@@ -27,8 +27,10 @@ import tomllib
 import psutil
 
 try:
+    from . import given
     from . import closed, pace, whole as reads
 except ImportError:                                 # run as a script, from this folder
+    import given
     import closed
     import pace
     import whole as reads
@@ -336,15 +338,30 @@ def _stack_of(command, cwd=None):
     return next((f for f in folders if f.is_dir() and sum(p.stat().st_size for p in raws(f)) > reads.HEAVY), None)
 
 
+def _took(asked, seen, log, program, name):
+    """Told to take a restoration from a file, a job counts only where the engine says that it did. Its words on that are noted."""
+    if not asked or seen['exit'] or seen['stopped']:
+        return True
+    said = log.read_text('utf-8', 'replace')
+    for line in given.lines(said):
+        note('%s: the engine says %s' % (name, line))
+    if why := given.refusal(asked, said, program):
+        seen['stopped'] = why
+        note('%s: REFUSED: %s' % (name, why))
+    return not why
+
+
 def run(name, need, command, cwd=None, env=None):
     """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log. Where the command is `strehl stack` with the
     folder of a stack it is a job that has the PC to itself, as for `whole`, and what that takes counts and not `need`."""
+    asked = given.asked(env or {}, cwd=cwd) if 'strehl' in pathlib.Path(str(command[0])).stem.lower() else None
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
     stack = _stack_of(command, cwd)
     with whole(name, stack, env) if stack else held(name, need):
         seen = watched(command, clean() | (env or {}), log, cwd)
     note('%s: exit %s %s' % (name, seen['exit'], seen['stopped']))
+    _took(asked, seen, log, command[0], name)
     return seen
 
 
@@ -425,7 +442,7 @@ def _refuse_value(name, s, value):
             name, value, ', '.join([*s.get('values', []), *([s['form']] if 'form' in s else [])])))
 
 
-def _made_by_hand(picture, key, found):
+def _made_by_hand(picture, key, found, handed=None):
     """The file beside a picture rendered by hand, in the words that the engine writes beside one rendered by recipe.
     The linear master and the photograph each have their own: a photograph that is merged again is known by it."""
     quote = json.dumps                          # a JSON text in ASCII is a TOML text too
@@ -435,6 +452,7 @@ def _made_by_hand(picture, key, found):
     lines = ['# What ran to make this picture, by hand and without a recipe. Written by scripts/bench/render.py; the marks',
              "# are those of the register in the driver's checkout.", 'format = 0', 'picture = %s' % quote(name),
              'picture_sha256 = %s' % quote(sha(picture)), 'program_sha256 = %s' % quote(key['program']),
+             *(['restoration_sha256 = %s' % quote(handed[1])] if handed else []),
              'files = %s' % quote(key['stack']), 'marks = %s' % quote(everything),
              'owed = %s' % quote(['%s = %s: %s: %s' % (n, shown(v), ', '.join(m), '; '.join(d)) for n, v, m, d in found])]
     (part / (name + '.made.toml')).write_text('\n'.join(lines) + '\n', 'utf-8')
@@ -504,6 +522,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         command = [program, 'stack', folder, *asked]
         env |= DESKTOP | (switches or {})
     command += ['--out', part / 'picture.tiff', '--linear-master', part / 'master.tiff']
+    handed = given.asked(settings_of)
     try:
         if recipe:                              # a refusal must not wait in the queue
             check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
@@ -526,9 +545,11 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
                 note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
         if good and not recipe:
             for name_ in ('master.tiff', *(['picture.tiff'] if keep_picture else [])):
-                _made_by_hand(part / name_, key, found)
+                _made_by_hand(part / name_, key, found, handed)
         for name_, value, said, _ in found:
             note('%s: %s=%s is marked %s' % (label, name_, value, ', '.join(said)))
+        if not _took(handed, seen, part / 'render.log', program, label):
+            good, seen['master'] = False, None          # its folder is kept, as one that failed
         if not keep_picture:
             for beside in part.glob('picture.tiff*'):       # the engine writes its record beside each picture
                 beside.unlink()

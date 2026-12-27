@@ -176,14 +176,26 @@ fn forget_old(file: &Path) {
     }
 }
 
-/// The restoration in a record, whose it is in words, the stack that it was measured
-/// on, and the file's SHA-256.
-pub(in crate::merge_cmd) fn restoration_of(
-    file: &Path,
-) -> Result<(Outcome, String, Option<String>, String)> {
+/// The restoration in a record, and whose it is ([`Record`] has the words).
+pub(in crate::merge_cmd) struct Finishing {
+    pub restoration: Outcome,
+    pub from: String,
+    pub files: Option<String>,
+    pub key: Option<String>,
+    /// SHA-256 of the file.
+    pub sha: String,
+}
+
+pub(in crate::merge_cmd) fn restoration_of(file: &Path) -> Result<Finishing> {
     let text = std::fs::read(file).with_context(|| file.display().to_string())?;
     let record = Record::parse(&text, file)?;
-    Ok((record.restoration, record.from, record.files, sha256(&text)))
+    Ok(Finishing {
+        restoration: record.restoration,
+        from: record.from,
+        files: record.files,
+        key: record.key,
+        sha: sha256(&text),
+    })
 }
 
 /// The numbers of the whole picture and of the shot that finishing needs.
@@ -319,16 +331,8 @@ impl Asked {
                     "{} takes a restoration, and --alone measures one: leave one of the two out",
                     restore_from::ENV
                 );
-                match record.files.as_deref() {
-                    Some(here) => {
-                        restore_from::ensure_same_stack(taken.files.as_deref(), here)?;
-                    }
-                    None => eprintln!(
-                        "NOTE            : this window's record does not say which stack it is of, so \
-                         nothing here can tell whether the restoration that {} names is of the same",
-                        restore_from::ENV
-                    ),
-                }
+                let here = record.files.as_deref();
+                restore_from::ensure_of_window(&taken, here, head["key"].as_str())?;
                 record.from = format!(
                     "{}, with the restoration of another ({}, sha256 {})",
                     record.from, taken.from, taken.sha

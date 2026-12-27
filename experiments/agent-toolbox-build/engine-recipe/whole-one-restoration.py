@@ -8,8 +8,11 @@ After `qf-scarabglints/whole-on.py`: the same switches, and STREHL_RESTORE_FROM.
 `mix-whole.py`: at three kept windows, does 99 % of the px lie within 0.0005 of the window's own fold? Without the switch it was
 0.000629, 0.000948 and 0.000663, and the master was refused.
 
-EXE is a strehl of this branch: an older one would ignore the switch in silence, so its bytes are searched for the name. BENCH_LOCKS must
-name the PC's lock folder; BENCH_NEED_GB must not be set; no lock may be held round it. It prints labels, switches and fingerprints, never
+EXE is a strehl of this branch. An older one would ignore the switch in silence: its bytes are searched for the name, and `render.fold`
+counts only a run whose log says that the file was taken. WHOEVER STARTS THIS SETS LOCALAPPDATA AND TEMP to a scratch folder: it sets neither.
+BENCH_LOCKS must name the PC's lock folder; BENCH_NEED_GB must not be set; no lock may be held round it. The restoration's record is of a
+window that an older build filled, so it does not say its stack, and the engine would refuse it: the copy that is handed in says that it is
+of the stack that `stacks.json` calls green-scarab, on this script's word and because the window lies beside that list. It prints labels, switches and fingerprints, never
 where the shots lie; `run.json` and `render.log` beside the master do hold that, so they stay on this disk."""
 import sys
 sys.path.insert(0, r'C:\strehl-scratch\impl\root')
@@ -62,7 +65,7 @@ def main():
     text = RECORD.read_bytes().replace(b'\r\n', b'\n')                          # Git may have turned its line ends
     if hashlib.sha256(text).hexdigest() != RECORD_IS:
         raise SystemExit('the restoration is another one: nothing was rendered')
-    given = G / f'restoration-{RECORD_IS[:16]}.json'                            # by its hash, for the bench knows a render by a switch's words
+    given = G / f'restoration-{RECORD_IS[:16]}-named.json'                      # by its hash, for the bench knows a render by a switch's words
     theirs = json.loads((CURE / 'run.json').read_text('utf-8'))['set']
     switches = {k: v for k, v in theirs.items() if k != 'STREHL_PYRAMID_PITS'} | {
         'STREHL_PYRAMID_ONE_EXPOSURE': 'on', 'STREHL_SITE_LIFT_DETAIL': 'whole', FROM: str(given)}
@@ -80,7 +83,7 @@ def main():
         return
     if not os.environ.get('BENCH_LOCKS') or os.environ.get('BENCH_NEED_GB'):
         raise SystemExit('set BENCH_LOCKS to the lock folder, and leave BENCH_NEED_GB unset: nothing was rendered')
-    home = G / 'home/stacks.json'; home.parent.mkdir(parents=True, exist_ok=True); given.write_bytes(text)
+    home = G / 'home/stacks.json'; home.parent.mkdir(parents=True, exist_ok=True); given.write_text(json.dumps(json.loads(text) | {'files': render.identity(stack)}), 'utf-8')
     home.write_text(json.dumps({'stacks': {LABEL: {'path': stack, 'map': placed}}, 'closed': []}), 'utf-8')      # on this disk only
     r = render.fold(LABEL, program=str(a.program), switches=switches, out=G / 'whole')
     print('exit', r['exit'], r['stopped'] or 'not stopped', '| the capture is unchanged:', r['capture_unchanged'], '| master', r['master'], '| in', r['folder'])

@@ -6,10 +6,13 @@
 //!
 //! A whole render designs its kernels from its own merge (`optical_restore::restore`),
 //! so two renders of one stack under different merge switches get two sets. Then
-//! they differ also where their merges do not, and one cannot be laid into the
-//! other. On the green scarab the set of the second render moved 99 % of a window's
-//! px by up to 0.0009 of white
+//! they differ also where their merges do not. On the green scarab the set of the
+//! second render moved 99 % of a window's px by up to 0.0009 of white
 //! (`experiments/quality-fixes-2026-12-18/qf-scarabglints.md`, parts 8 to 10).
+//!
+//! With one set for both, two whole renders still differ a little everywhere: each
+//! measures the subject's level for its own glint layer. On that beetle it was 83.9 and
+//! 80.0, which moves 1.9 % of the px, by at most 0.0016 of white.
 //!
 //! # The file
 //!
@@ -33,6 +36,7 @@ pub(crate) const ENV: &str = "STREHL_RESTORE_FROM";
 #[derive(Clone)]
 pub(super) struct Taken {
     pub kernels: KernelSet,
+    pub file: PathBuf,
     /// SHA-256 of the file.
     pub sha: String,
     /// Whose numbers they are, in the file's own words.
@@ -40,6 +44,8 @@ pub(super) struct Taken {
     /// The stack that they were measured on (`recipe_run::identity`). A file that an
     /// older build wrote does not say.
     pub files: Option<String>,
+    /// The kept window whose own record it is.
+    pub key: Option<String>,
 }
 
 fn named() -> Option<PathBuf> {
@@ -58,17 +64,36 @@ pub(super) fn taken() -> Result<Option<Taken>> {
     Ok(TAKEN.get_or_init(|| taken).clone())
 }
 
+/// The SHA-256 of the file that this process took its restoration from. The path may
+/// hold something else by the end: the render's own new record, for one.
+pub(crate) fn sha() -> Option<String> {
+    taken().ok().flatten().map(|taken| taken.sha)
+}
+
 fn read(file: &Path) -> Result<Taken> {
-    let (outcome, from, files, sha) = window::restoration_of(file).with_context(|| {
-        format!("{ENV}: no restoration can be taken from this file, so nothing was rendered")
-    })?;
-    match outcome {
-        Outcome::Kernels(kernels) => Ok(Taken {
-            kernels,
-            sha,
-            from,
-            files,
-        }),
+    let none =
+        || format!("{ENV}: no restoration can be taken from this file, so nothing was rendered");
+    let window::Finishing {
+        restoration,
+        from,
+        files,
+        key,
+        sha,
+    } = window::restoration_of(file).with_context(none)?;
+    match restoration {
+        Outcome::Kernels(kernels) => {
+            optical_restore::ensure_designed(&kernels)
+                .with_context(|| file.display().to_string())
+                .with_context(none)?;
+            Ok(Taken {
+                kernels,
+                file: file.to_owned(),
+                sha,
+                from,
+                files,
+                key,
+            })
+        }
         Outcome::Off | Outcome::NotApplied => bail!(
             "{ENV}: {} holds no restoration, for its render wrote the picture unrestored.\n  what \
              to do  : name the file of a render that restored; or, for a picture without it, leave \
@@ -96,23 +121,48 @@ pub(crate) fn preflight(stack: &Path) -> Result<()> {
 }
 
 /// Each lens blurs in its own way at each distance: another stack's kernels would
-/// give a picture that looks restored and is not.
+/// give a picture that looks restored and is not. A file that does not say whose it is
+/// could be another's.
 pub(super) fn ensure_same_stack(theirs: Option<&str>, here: &str) -> Result<()> {
+    let copy = format!(
+        "write in a copy of the file \"files\": \"{here}\", and name the copy. Not in the file \
+         itself: a kept window refuses its own record once a hand has changed it"
+    );
     match theirs {
         Some(theirs) => ensure!(
             theirs == here,
             "{ENV}: that restoration was measured on another stack (files {}); this one holds files \
              {}.\n  what to do  : name the file of a render of this stack. If this is that stack, \
-             compacted or archived since, write in the file \"files\": \"{here}\"",
+             compacted or archived since, {copy}",
             theirs.get(..12).unwrap_or(theirs),
             here.get(..12).unwrap_or(here),
         ),
-        None => eprintln!(
-            "NOTE            : the file that {ENV} names does not say which stack it was measured on, \
-             so nothing here can tell whether it is this one"
+        None => bail!(
+            "{ENV}: the file does not say which stack it was measured on, for an older build wrote \
+             it, so nothing here can tell whether it is this one.\n  what to do  : name the file of \
+             a render by this build. If you know that it is of this stack, {copy}"
         ),
     }
     Ok(())
+}
+
+/// The same for a kept window, by the two records. Its own record, or one with new
+/// kernels in it, needs no name: the window's key stands in it.
+pub(super) fn ensure_of_window(taken: &Taken, here: Option<&str>, key: Option<&str>) -> Result<()> {
+    let theirs = taken.files.as_deref();
+    if (theirs.is_none() || here.is_none()) && key.is_some() && taken.key.as_deref() == key {
+        return Ok(());
+    }
+    let Some(here) = here else {
+        bail!(
+            "{ENV}: this window's record does not say which stack it is of, for an older build \
+             filled it, so nothing here can tell whether the restoration is of the same.\n  what to \
+             do  : fill the window again. If you know that it is of the same stack, write in a copy \
+             of its finish.json \"files\": \"{}\", and hand that copy in with --measured FILE",
+            theirs.unwrap_or("a name for the stack, the same in a copy of either file")
+        );
+    };
+    ensure_same_stack(theirs, here)
 }
 
 /// The switches that act in the measurement, which is not used.
@@ -183,16 +233,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn another_stack_is_refused_and_an_old_file_is_not() {
+    fn another_stack_is_refused_and_the_advice_harms_no_window() {
         let said = ensure_same_stack(Some("aaaaaaaaaaaaaaaa"), "bbbbbbbbbbbbbbbb").unwrap_err();
         let said = format!("{said:#}");
         assert!(
             said.contains("another stack (files aaaaaaaaaaaa)"),
             "{said}"
         );
-        assert!(said.contains("\"files\": \"bbbbbbbbbbbbbbbb\""), "{said}");
+        // A window refuses its own record from the moment that a hand changed it.
+        assert!(
+            said.contains("in a copy of the file \"files\": \"bbbbbbbbbbbbbbbb\""),
+            "{said}"
+        );
         ensure_same_stack(Some("bbbb"), "bbbb").unwrap();
-        ensure_same_stack(None, "bbbb").unwrap();
+    }
+
+    #[test]
+    fn a_file_that_names_no_stack_is_refused() {
+        let said = format!("{:#}", ensure_same_stack(None, "bbbb").unwrap_err());
+        assert!(said.contains("does not say which stack"), "{said}");
+        assert!(said.contains("in a copy of the file"), "{said}");
     }
 
     #[test]
