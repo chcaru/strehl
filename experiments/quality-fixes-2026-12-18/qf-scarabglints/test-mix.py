@@ -71,6 +71,13 @@ other('the record names sizes, not whole', toml=toml.replace('DETAIL = whole', '
 other('one exposure not set in run.json', run=sw(STREHL_PYRAMID_ONE_EXPOSURE=None)); other('a render that was stopped', run=run | {'stopped': 'after 15 minutes'})
 
 print('## 4. another merge: all figures and both lists of numbers'); must("today's whole master", lambda: X.lie(MASTER['today']))
+if len(sys.argv) > 1:                                                           # the one master that was ruled on: itself, and itself but for one px
+    one = pathlib.Path(sys.argv[1]); f = T / 'one' / 'master.tiff'; f.parent.mkdir(); shutil.copyfile(one, f); shutil.copyfile(one.with_name('render.log'), f.with_name('render.log'))
+    with open(f, 'r+b') as h: h.seek(-8, 2); h.write(b'\0\0\0\1')
+    must('the ruled master with one px changed', lambda: X.lie(f)); must('the ruled master', lambda: X.lie(one), refuse=False); print('   ', X.lie(one)[:60])
+    a, b, out, *_ = pair(T / 'trial'); must('a trial into a folder that does not say so', lambda: X.make(a, b, out, NOTE, trial='x')); must('and into one that does', lambda: X.make(a, b, out.with_name('mixed-TRIAL'), NOTE, trial='x'), refuse=False)
+    g = np.zeros((1400, 900), bool); g[90:120] = True; X.make(a, b, T / 'g-TRIAL', NOTE, trial='x', gone=g, back=['made']); c = tifffile.imread(b); n = tifffile.imread(T / 'g-TRIAL/master.tiff'); print('    a piece given back holds the cure:', bool((n[90:120] == c[90:120]).all()), '; the next one the mix:', bool((n[300:310, 300:310] != c[300:310, 300:310]).all())); print('   ', [l for l in (T / 'g-TRIAL/master.tiff.made.toml').read_text().splitlines() if l.startswith(('marks', 'trial', 'given'))]); f.unlink()
+    if '--short' in sys.argv: sys.exit()
 
 print('## 5. the whole way on the stand-in'); S = G / 'tmp' / 'stand-in'; shutil.rmtree(S, ignore_errors=True); shutil.rmtree(G / 'tmp' / 'mixed', ignore_errors=True); S.mkdir(); on = S / 'master.tiff'; shutil.copyfile(MASTER['cure'], on)
 up = np.rot90(tifffile.memmap(on, mode='r+'), 1)

@@ -467,8 +467,41 @@ show it:
 
 **A finding for the toolbox.** A change of merge switches alone moved the designed rise by about 2 %
 and the blend transfer by 0.01 to 0.02 a colour. So two whole renders
-of one stack may differ on lit skin where their merges do not (ARGUED), and a kept window carries the restoration of the render that
+of one stack may differ on lit skin where their merges do not (ARGUED), and a kept window carries
+the restoration of the render that
 filled it. No call gives a whole render the restoration of another.
+
+## 11. The trial: the rule for the pieces, written before any was looked at
+
+The independent reader ruled on the refused master: write the mix from it as a TRIAL, and judge it
+piece by piece outside the windows. The root gave its word. The reader also ruled on part 10: **the
+gate that the root had set in place of `lie` was not sound.** Its check B asks again what `lie` had
+answered. Its check C cannot speak about finished light. The reader's direct test replaced both: at the
+three windows the mix from this master and the mix from the window's own fold give the same finished
+picture to 1.5 codes of 255 at 99 % of the px under the mask, and a blind reader found 20 of 20 places
+alike.
+
+It also corrects part 9: there are two sets of kernels and not three. The windows and the cure share
+one.
+
+`mix-whole.py` lets this one master pass `lie`, by its fingerprint, and prints whose ruling that is.
+Every other master is still refused; so is this one with a single px changed (`test-mix.py`, MEASURED).
+
+**The rule.** A piece is a joined region where the mask is over a half. It lies outside the windows if
+its middle does. It passes or goes back to the cure:
+
+1. Every piece over 300 px is looked at by eye at native size with the mask's edge drawn, the largest
+   first, and larger where native size leaves a doubt.
+2. It goes back if it shows a step at its edge; a false colour that the cure has not; or drawing lost
+   that the cure has. It goes back if it is no smeared glint at all: a pale scale, lit skin or a hair's
+   tip that the cure shows well. It goes back if it cuts a hair or lights the ground. A doubt that
+   stays sends it back.
+3. Where only a part of a large piece fails, that part goes back as a disc by hand, with its reason, and
+   the rest stays.
+4. A piece of 300 px or less must hold a core: at least one px where a photosite of the new master is
+   at what clips the long exposure, or over it. If not, it goes back unseen.
+5. Of those that hold one, 40 by lot (seed 20261228) are looked at by the same rule. If more than 4 of
+   the 40 fail, the mask is at fault and nothing goes on.
 
 ## Not shown
 
