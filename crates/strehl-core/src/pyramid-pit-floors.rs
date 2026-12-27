@@ -543,7 +543,8 @@ impl Mended {
 }
 
 impl PitRead {
-    /// Why a merge cannot be followed by the second read, or `None`.
+    /// Why a merge cannot be followed by the second read, or `None`. `lifted`: it
+    /// lifts its sites and splits their differences by size, as the second read does.
     #[must_use]
     pub fn refusal(cfg: MergeConfig, planes: usize, lifted: bool) -> Option<&'static str> {
         // The rule may act from level 1 or 2 on: the keys ask for levels 2 to 4.
@@ -569,7 +570,10 @@ impl PitRead {
             return Some("it was only tried on stacks of four shots a plane");
         }
         if !lifted {
-            return Some("the site lift is off (STREHL_SITE_LIFT)");
+            return Some(
+                "the site lift is off, or it keeps its differences whole \
+                 (STREHL_SITE_LIFT, STREHL_SITE_LIFT_DETAIL)",
+            );
         }
         if !cfg.ensemble {
             return Some("the averaging gate is off (STREHL_PYRAMID_ENSEMBLE)");

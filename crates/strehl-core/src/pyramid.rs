@@ -723,6 +723,15 @@ impl Pyramid {
         }
     }
 
+    /// A field already in level 0 ([`Self::level_mut`]`(0)`) that is not to be
+    /// split: all of it stays there, and every coarser level is zero. It
+    /// collapses to itself, as [`Self::build_in_place`]'s levels do.
+    fn keep_whole(&mut self) {
+        for level in &mut self.data[1..] {
+            level.fill(0.0);
+        }
+    }
+
     /// [`Self::build`] for a source a caller already wrote into level 0
     /// ([`Self::level_mut`]`(0)`): the same operators in the same order, so
     /// the same bits, without a separate source plane. Level 0 becomes
@@ -793,6 +802,73 @@ pub fn site_lift_default() -> bool {
 
 fn site_lift_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
     lift_switch_from(SITE_LIFT_ENV, var, true)
+}
+
+/// Environment switch for how a site-lifted merge folds a colour's three
+/// differences between its sites: `sizes` or `whole`.
+///
+/// `sizes` (unset) splits each difference into the pyramid's sizes, as the
+/// mean is split, and every size elects its own frames. A frame's sizes of
+/// one difference cancel wherever the difference itself is nothing, beside a
+/// glint for example; elected from different frames they do not, and what is
+/// left of a coarse size is one offset between neighbouring sites over many
+/// quads: a net of one pixel on and one off (MEASURED on the green scarab,
+/// `experiments/quality-fixes-2026-12-18/qf-glintnet.md`). It shows beside
+/// light over the long exposure's white, which a shorter exposure filled in:
+/// the brighter the light, the larger the pieces that must cancel.
+///
+/// `whole` does not split them. A difference between two sites of one quad is
+/// detail of the finest size, so each frame's whole difference is folded with
+/// that size's weights: a weighted mean of what the frames hold there, which
+/// nothing coarse can offset. The mean of the four sites, the weights, the
+/// election and the hull stay as they are. Twelve planes only.
+///
+/// An experiment, off by default and not timed. Any other value is refused.
+pub const SITE_DETAIL_ENV: &str = "STREHL_SITE_LIFT_DETAIL";
+
+/// Whether a lifted twelve-plane merge keeps its differences whole, honouring
+/// [`SITE_DETAIL_ENV`].
+#[must_use]
+pub fn site_detail_whole_default() -> bool {
+    static CACHED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *CACHED.get_or_init(|| {
+        site_detail_from(std::env::var(SITE_DETAIL_ENV)).unwrap_or_else(|e| panic!("{e}"))
+    })
+}
+
+fn site_detail_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    match var {
+        Err(_) => Ok(false),
+        Ok(raw) => match raw.trim() {
+            "sizes" => Ok(false),
+            "whole" => Ok(true),
+            other => Err(format!(
+                "{SITE_DETAIL_ENV}={other:?} is not one of sizes, whole"
+            )),
+        },
+    }
+}
+
+/// [`site_detail_from`] beside [`SITE_LIFT_ENV`]: `whole` without the lift
+/// would do nothing, and is refused.
+fn site_detail_beside(
+    detail: Result<String, std::env::VarError>,
+    lifted: bool,
+) -> Result<bool, String> {
+    let whole = site_detail_from(detail)?;
+    if whole && !lifted {
+        return Err(format!(
+            "{SITE_DETAIL_ENV}=whole needs the site lift, and {SITE_LIFT_ENV}=off turns it off"
+        ));
+    }
+    Ok(whole)
+}
+
+/// Whether slot `c` of a site-lifted twelve-plane merge holds a difference
+/// (`LH`, `HL` or `HH`) and not a colour's mean ([`SITE_LIFT_SLOTS`]).
+#[must_use]
+pub fn is_site_detail(c: usize) -> bool {
+    SITE_LIFT_SLOTS.iter().any(|slots| slots[1..].contains(&c))
 }
 
 /// An `on` / `off` lift switch; `unset` when the variable is absent.
@@ -965,6 +1041,8 @@ fn pair_lift_inverse_with([m, d]: [&mut [f32]; 2], w: usize, h: usize, predict: 
 enum Lift {
     Off,
     On,
+    /// `On`, with the differences not split into sizes ([`SITE_DETAIL_ENV`]).
+    Whole,
     #[cfg(test)]
     BasisOnly,
 }
@@ -1574,7 +1652,8 @@ pub fn check_environment() -> Result<(), String> {
     weight_dump_from(var(WEIGHT_DUMP_ENV))?;
     mean_coarse_from(var(MEAN_COARSE_ENV))?;
     hull_from(var(HULL_ENV))?;
-    site_lift_from(var(SITE_LIFT_ENV))?;
+    let lifted = site_lift_from(var(SITE_LIFT_ENV))?;
+    site_detail_beside(var(SITE_DETAIL_ENV), lifted)?;
     green_pair_from(var(GREEN_PAIR_ENV))?;
     significance_scale_from(var(SIGNIFICANCE_ENV))?;
     null_quantiles_from(var(ENSEMBLE_Q_ENV))?;
@@ -2739,6 +2818,7 @@ impl BandMerge {
             return Lift::Off;
         }
         match Self::config_refusal(cfg) {
+            None if planes == SITE_LIFT_PLANES && site_detail_whole_default() => Lift::Whole,
             None => Lift::On,
             Some(why) => {
                 static SAID: std::sync::Once = std::sync::Once::new();
@@ -2755,6 +2835,26 @@ impl BandMerge {
     /// [`GREEN_PAIR_SLOTS`] for four). An external executor must do the same.
     pub fn site_lift(&self) -> bool {
         self.site_lift != Lift::Off
+    }
+
+    /// Whether a lifted merge folds its differences whole ([`SITE_DETAIL_ENV`]).
+    /// An external executor must do the same.
+    pub fn site_detail_whole(&self) -> bool {
+        self.site_lift == Lift::Whole
+    }
+
+    /// This lifted twelve-plane merge with its differences folded whole or by
+    /// sizes, whatever [`SITE_DETAIL_ENV`] says: for tests and controls. Panics
+    /// unless the merge lifts twelve planes and has folded nothing.
+    #[must_use]
+    pub fn with_site_detail_whole(mut self, whole: bool) -> Self {
+        assert!(
+            self.planes == SITE_LIFT_PLANES && self.site_lift(),
+            "whole differences need twelve lifted planes"
+        );
+        assert_eq!(self.frames, 0, "set before the first frame");
+        self.site_lift = if whole { Lift::Whole } else { Lift::On };
+        self
     }
 
     /// This merge with the site lift set explicitly, whatever
@@ -5174,7 +5274,7 @@ impl BandMerge {
             width: w,
             height: h,
         } = self.sizes[0];
-        let predict = self.site_lift == Lift::On;
+        let predict = matches!(self.site_lift, Lift::On | Lift::Whole);
         if self.planes == GREEN_PAIR_PLANES {
             let [m, d] = planes
                 .get_disjoint_mut(GREEN_PAIR_SLOTS)
@@ -5520,7 +5620,7 @@ impl PlaneCache {
                 width: w,
                 height: h,
             } = self.pyramids[0].sizes()[0];
-            let predict = lift == Lift::On;
+            let predict = matches!(lift, Lift::On | Lift::Whole);
             if planes.len() == GREEN_PAIR_PLANES {
                 // The green pair lifted into its slots' level 0; red and
                 // blue built from the planes as supplied.
@@ -5571,7 +5671,14 @@ impl PlaneCache {
             self.pyramids
                 .par_iter_mut()
                 .zip(self.ws.par_iter_mut())
-                .for_each(|(p, ws)| p.build_in_place(ws));
+                .enumerate()
+                .for_each(|(c, (p, ws))| {
+                    if lift == Lift::Whole && is_site_detail(c) {
+                        p.keep_whole();
+                    } else {
+                        p.build_in_place(ws);
+                    }
+                });
         }
         self.valid = true;
     }
@@ -6638,6 +6745,13 @@ mod environment_tests {
         assert_eq!(site_lift_from(unset()), Ok(true));
         assert_eq!(site_lift_from(set("on")), Ok(true));
         assert_eq!(site_lift_from(set(" off ")), Ok(false));
+        assert_eq!(site_detail_from(unset()), Ok(false));
+        assert_eq!(site_detail_from(set("sizes")), Ok(false));
+        assert_eq!(site_detail_from(set(" whole ")), Ok(true));
+        assert_eq!(site_detail_beside(set("whole"), true), Ok(true));
+        assert_eq!(site_detail_beside(set("sizes"), false), Ok(false));
+        let alone = site_detail_beside(set("whole"), false).unwrap_err();
+        assert!(alone.contains(SITE_DETAIL_ENV) && alone.contains(SITE_LIFT_ENV));
         assert_eq!(green_pair_from(unset()), Ok(true));
         assert_eq!(green_pair_from(set("on")), Ok(true));
         assert_eq!(green_pair_from(set("off")), Ok(false));
@@ -6735,6 +6849,7 @@ mod environment_tests {
             (pooled_evidence_from(set("of")).err(), POOLED_EVIDENCE_ENV),
             (ensemble_gate_from(set("yes")).err(), ENSEMBLE_ENV),
             (site_lift_from(set("1")).err(), SITE_LIFT_ENV),
+            (site_detail_from(set("on")).err(), SITE_DETAIL_ENV),
             (green_pair_from(set("yes")).err(), GREEN_PAIR_ENV),
             (
                 platform_weight_math_from(set("native")).err(),
