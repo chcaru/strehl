@@ -108,6 +108,10 @@ class Strengths(unittest.TestCase):
         self.assertIn('finest', d.withheld)
         self.assertIsNone(d.middle['skin']['finest'])
         self.assertIsNone(d.together['skin']['finest'])
+        self.assertIsNone(d.with_rims['skin']['finest'])
+        self.assertGreaterEqual(d.cells.sum(), S.FEW)
+        self.assertIsNone(d.apart['skin']['without clipped light']['finest'])
+        self.assertIsNotNone(d.apart['skin']['without clipped light']['middle'])
         self.assertNotIn('middle', d.withheld)
         self.assertAlmostEqual(d.middle['skin']['middle'], 1, delta=.03)
         self.assertIn('withheld', repr(d))
@@ -151,6 +155,8 @@ class Strengths(unittest.TestCase):
         self.assertTrue(0 < d.clipped.sum() < d.cells.sum())
         self.assertAlmostEqual(without, 1, delta=.04)
         self.assertTrue(with_ is None or with_ < .6)
+        self.assertLess(d.clipped.sum(), S.FEW)                     # so few cells are no group
+        self.assertEqual(set(d.apart['torn']['with clipped light'].values()), {None})
         i, j = np.argwhere(d.clipped)[0]
         x, y = d.where(i, j)
         self.assertLess(min(np.hypot(y - a, x - b) for a, b in ((60, 60), (120, 110), (190, 50))), 24)
@@ -177,6 +183,40 @@ class Strengths(unittest.TestCase):
         d = bench.drawing(odd, {'skin': colours(odd.skin)})
         self.assertRegex(' '.join(d.warnings), 'the two shots differ much: the weaker one draws 0.[5-7]')
         self.assertIn('WARNING', repr(d))
+
+    def test_two_shots_that_differ_in_a_part_of_the_place_are_warned_of(self):
+        odd = Made(noise=.1)
+        odd.planes[SHARP + 1][:, :80] = colours(200 + .5 * (odd.planes[SHARP + 1][:, :80, 1] - 200))
+        d = bench.drawing(odd, {'skin': colours(odd.skin)})
+        self.assertGreater(d.shots['parted'], S.PARTED)
+        self.assertRegex(' '.join(d.warnings), r'in 3\d% of the cells the weaker of the two shots draws under 0.8')
+
+    def test_cells_whose_two_shots_are_unlike_do_not_count(self):
+        """On the left each plane has as much drawing of its own as the two sharp ones share."""
+        i, j = np.indices((SIDE, SIDE))
+        w = Made(rough(much=30), noise=.2, add=lambda k: np.where(j < 120, rough(seed=100 + k, much=20) - 200, 0))
+        d = bench.drawing(w, {'skin': colours(w.skin)})
+        self.assertFalse(d.cells[:, :3].any())
+        self.assertTrue(d.cells[:, 3:].all())
+
+    def test_drawing_under_the_noise_of_a_shot_does_not_count(self):
+        w = Made(rough(much=.5), noise=.004)                        # the two shots are alike, and what they share is less than the noise of a photosite
+        self.assertFalse(bench.drawing(w, {'skin': colours(w.skin)}).cells.any())
+
+    def test_a_master_of_another_exposure_is_led_back_by_a_fit(self):
+        numbers = {'gains': [1.78, 1., 2.57], 'matrix': [[[.82, -.2976, -.0719], [-.4296, 1.2053, .2532], [-.0429, .1282, .5774]], 'made']}
+        light = self.skin * np.array([.7, 1, .4], np.float32)
+        J, ph = sys.modules['bench.judge'], sys.modules['bench.photograph']
+        with tempfile.TemporaryDirectory() as there:
+            w = types.SimpleNamespace(folder=Path(there), where=self.w.where, shape=self.w.shape)
+            Path(there, 'finish.json').write_text(json.dumps(numbers))
+            photograph = types.SimpleNamespace(_called='photograph', master='x', turn=0)
+            for times, how in ((1, 'by the numbers of the whole picture'), (2, "by a fit to the window's own merge")):
+                to = np.linalg.inv(self.forth(numbers)).T * times       # what leads the camera's colours to this master's
+                with mock.patch.object(ph, 'opened', lambda name: light @ to), mock.patch.object(J, '_matrix', lambda *a: to):
+                    green, said = S._Taken._master(w, photograph, WHITE)
+                self.assertIn(how, said)
+                self.assertLess(abs(green - light[..., 1]).max(), .2, how)
 
     def test_coarse_steps_of_focus_are_warned_of(self):
         self.assertIn('the focus steps are coarse', ' '.join(bench.drawing(Made(soft=2.), {'skin': self.skin}).warnings))
@@ -299,6 +339,69 @@ class PriceOfArms(unittest.TestCase):
         for quiet in (self.shot, np.full_like(self.good, 200)):
             self.assertEqual(bench.price(self.w, self.good, quiet).net['after'], 0)
 
+    def test_a_net_is_counted_from_the_same_share_of_the_light_as_the_page_says_and_the_planted_one_is(self):
+        """`price` once told squares over 1.25 %, and the share of a planted net that is found over 1 %."""
+        from bench import nets
+        self.assertEqual(nets.OVER, 1)
+        self.assertIn('over 1 % of the light', bench.price.__doc__)
+        weak = self.meshed(.024)
+        p = bench.price(self.w, self.good, weak)
+        v = self.w._measured['near', 40].held.net(weak)
+        self.assertGreater(((v > 1) & (v <= 1.25)).sum(), 10)
+        self.assertEqual(p.net['after'], (v > 1).sum())
+
+    def test_a_mesh_in_the_dark_is_told_in_sensor_steps_and_not_as_a_share_of_nothing(self):
+        from bench.nets import Held
+        h = Held((96, 96))
+        h.noise[:] = 0
+        i, j = np.indices((96, 96))
+        self.assertLess(h.net(colours(2 + .1 * (-1.) ** (i + j))).max(), 1)     # a tenth of a step on light of 2
+        self.assertGreater(h.net(colours(200 + 10 * (-1.) ** (i + j))).max(), 3)
+
+    def test_plain_lit_cells_are_no_dark_ones(self):
+        skin = self.w.skin.copy()
+        skin[:80, 160:] = 150                                       # as plain as the ground, and lit
+        w = Made(skin)
+        p = bench.price(w, w.planes[SHARP], colours(skin))
+        plain = w._measured['drawn', 40].top[:, 4:] < sys.modules['bench.price'].DRAWN
+        self.assertTrue(plain[:2].any() and plain[2:].any())
+        self.assertEqual(p.grain['cells'], plain[2:].sum())
+
+    def test_the_finest_detail_is_told_only_where_a_shot_is_sharp_and_draws_over_its_noise(self):
+        """Left, a texture of its own in every plane, so that none is the sharp one. Middle, drawing without anything fine. Right, fine drawing."""
+        i, j = np.indices((SIDE, SIDE))
+        skin = np.where(j < 72, 200., np.where(j < 144, rough(4., much=60), rough(.8)))
+        w = Made(skin, noise=.3, said=.09, add=lambda k: np.where(j < 72, rough(.8, seed=80 + k) - 200, 0))
+        p = bench.price(w, w.planes[SHARP], colours(w.skin))
+        told = np.isfinite(p.likeness['before'])
+        sure = w._measured['sharp', 40].sure
+        self.assertFalse(sure[:, :2].any())
+        self.assertGreater(sure[:, 4].sum(), 5)
+        self.assertEqual((told[:, :2].sum(), told[:, 4].sum()), (0, 0))
+        self.assertGreater(told[:, 7:].sum(), 15)
+
+    def test_nothing_is_told_near_a_cut_edge(self):
+        """What was kept ends at the right, and the picture goes on. A merge folded anew is not true there."""
+        w = Made(glints(rough(.8)), noise=.3, said=.09)
+        w._size, w._place = [SIDE + 1000, SIDE], [0, 0, SIDE, SIDE]
+        shot, spoilt = w.planes[SHARP], w.planes[SHARP].copy()
+        i, j = np.indices(w.shape)
+        for y, x in ((160, 60), (160, 200)):
+            there = (abs(i - y) < 20) & (abs(j - x) < 20)
+            spoilt *= (1 + np.where(there, (-1.) ** (i + j) * .12, 0))[..., None].astype(np.float32)
+        soft = np.stack([blur(shot[..., q], 1.5) for q in range(3)], -1)
+        spoilt[24:48, 24:48], spoilt[24:48, 192:216] = soft[24:48, 24:48], soft[24:48, 192:216]
+        with mock.patch.object(sys.modules['bench.drawing'], 'EDGE', 100):
+            p, d = bench.price(w, shot, spoilt), bench.drawing(w, {'spoilt': spoilt})
+        self.assertTrue(p.net['cells'][:, :3].any())
+        self.assertFalse(p.net['cells'][:, 4:].any())
+        self.assertEqual(p.net['after'], p.net['cells'].sum())
+        found = [x for x, *_ in p.worst['finest detail less alike']]
+        self.assertTrue(min(found) < 72 and max(found) < 150, found)
+        self.assertTrue(d.cells[:, :3].any())
+        self.assertFalse(d.cells[:, 4:].any())
+        self.assertIn('100 px or more from a cut edge', repr(d))
+
     def test_fine_texture_that_a_plane_holds_is_no_net_and_a_net_that_goes_is_no_cost(self):
         i, j = np.indices((SIDE, SIDE))
         skin = glints(rough()) * (1 + .08 * (-1.) ** j)                # scales of one px on and one off, in the sharp planes
@@ -402,7 +505,8 @@ class Sets(unittest.TestCase):
         (self.folder / 'window.sha256').write_text(sha(text))
         self.w = bench.Window(self.folder, self.program, self.store, 0)
         self.folds, self.asks = [], []
-        for module in (bench, A):
+        self.same = True                                            # whether the engine says that this very build filled the window
+        for module in (bench, A, F):
             self.addCleanup(setattr, module, '_run', module._run)
             module._run = self.answer
 
@@ -413,7 +517,7 @@ class Sets(unittest.TestCase):
         out = Path(cmd[cmd.index('--out') + 1])
         (self.asks if out.exists() else self.folds).append(given)
         for name in given:
-            if name not in ('STREHL_HULL', PITS, HAZE, 'STREHL_PYRAMID_ONE_EXPOSURE', 'STREHL_PYRAMID_MEAN_COARSE', 'STREHL_PYRAMID_POOLED_EVIDENCE'):
+            if not (name == 'STREHL_GLINT_LAYER_CORE' and '--finish' in cmd) and name not in ('STREHL_HULL', PITS, HAZE, 'STREHL_PYRAMID_ONE_EXPOSURE', 'STREHL_PYRAMID_MEAN_COARSE', 'STREHL_PYRAMID_POOLED_EVIDENCE'):
                 raise RuntimeError(f'window ended with 1; log says:\n{REFUSAL.format(name)}')
         if PITS in given and HAZE not in given:
             raise RuntimeError(f'window ended with 1; log says:\nError: {PITS}=two-reads is not possible here: it stands on the haze rule')
@@ -423,11 +527,16 @@ class Sets(unittest.TestCase):
         window = bench.Window(cmd[2], turn=0)
         all_ = np.array([window._read(k)[:12] for k in range(len(window.numbers))])
         light = all_.min(0) + (50 if given.get(HAZE) else 0)
-        light.astype('<f4').tofile(out / 'light-card.f32')
+        on = cmd[cmd.index('--on') + 1]
+        light.astype('<f4').tofile(out / f'light-{on}.f32')
+        if '--finish' in cmd:
+            import tifffile
+            tifffile.imwrite(out / 'f.tif', np.full((self.N, self.N, 3), .5, np.float32), photometric='rgb')
+        finished = {'finished': {'file': 'f.tif', 'true_from_border': 0, 'left_out': 0, 'measured': 'x'}} if '--finish' in cmd else {}
         for k in range(2):
-            np.ones((self.N >> k) ** 2, '<f4').tofile(out / f'chosen-card-{k}.f32')
-        (out / 'fold.json').write_text(json.dumps({'at': [0, 0], 'size': [self.N] * 2, 'same_build': True, 'levels': [
-            [self.N] * 2, [self.N // 2] * 2], 'card': {'judged': [True, True]}}))
+            np.ones((self.N >> k) ** 2, '<f4').tofile(out / f'chosen-{on}-{k}.f32')
+        (out / 'fold.json').write_text(json.dumps({'at': [0, 0], 'size': [self.N] * 2, 'same_build': self.same, 'levels': [
+            [self.N] * 2, [self.N // 2] * 2], on: {'judged': [True, True]} | finished}))
         return 'said'
 
     SETS = {'today': {}, 'haze': {HAZE: 'relative-contrast'}, 'near': {'planes': range(5, 8)}}
@@ -454,6 +563,61 @@ class Sets(unittest.TestCase):
         self.assertEqual(bench.arms(self.w, {'today': {}}).made, ['today'])
         self.assertEqual(bench.arms(self.w.wide, {'today': {}}).made, ['today'])
         self.assertEqual(bench.arms(self.w.wide, {'today': {}}).made, [])
+
+    def test_whatever_is_asked_otherwise_is_another_arm(self):
+        (self.folder / 'finish.json').write_text('{"gains": 1}')
+        files = [self.store / n for n in ('one.json', 'two.json')]
+        for n, file in enumerate(files):
+            file.write_text(str(n))
+        asked = dict(program='p', recipe={'a': '1'}, planes=None, without=None, on='card', finished=False, camera=None, measured=None)
+        others = [dict(program='q'), dict(recipe={}), dict(planes=[4, 5]), dict(without='clamp'), dict(on='processor'), dict(finished=True), dict(camera='C:100'),
+                  dict(finished=True, measured=files[0]), dict(finished=True, measured=files[1])]
+        key = lambda **more: json.dumps(A._key(self.w, **(asked | more)), sort_keys=True)
+        keys = [key(), *(key(**more) for more in others)]
+        (self.folder / 'finish.json').unlink()
+        keys.append(key(finished=True))
+        text = (self.folder / 'window.sha256').read_text()
+        (self.folder / 'window.sha256').write_text('of other planes')
+        keys.append(key())
+        (self.folder / 'window.sha256').write_text(text)
+        self.assertEqual(len(set(keys)), len(keys))
+        self.assertEqual(key(), keys[0])
+        self.assertEqual(bench.arms(self.w, {'a': {}, 'b': {'without': 'clamp'}}).made, ['a', 'b'])
+        self.assertEqual(bench.arms(self.w, {'a': {}}, on='processor').made, ['a'])
+
+    def test_an_arm_of_another_build_says_so_each_time(self):
+        self.same = False
+        for made in (['a'], []):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(bench.arms(self.w, {'a': {}}).made, made)
+            self.assertIn('for a look only: another build filled this window', err.getvalue())
+
+    def test_an_arm_that_could_not_be_written_leaves_nothing(self):
+        with mock.patch.object(A.np, 'save', side_effect=OSError('the disk is full')), self.assertRaisesRegex(OSError, 'full'):
+            bench.arms(self.w, {'a': {}})
+        self.assertEqual(list((self.store / 'arms').iterdir()), [])
+        self.assertEqual(bench.arms(self.w, {'a': {}}).made, ['a'])
+
+    def test_a_finished_place_without_the_restoration_says_whose_numbers_it_had(self):
+        numbers = self.store / 'numbers.json'
+        numbers.write_text('{"gains": [2, 1, 2]}')
+        a = bench.arms(self.w, {'a': {}, 'b': {'without': 'restoration'}}, finished=True, measured=numbers)
+        self.assertNotIn('without the restoration', a['a']._made_from)
+        self.assertIn("numbers from a file that was handed in, without the restoration", a['b']._made_from)
+        (self.folder / 'finish.json').write_text('{"gains": [2, 1, 2]}')
+        self.assertNotIn('handed in', bench.finish(self.w, without='restoration')._made_from)
+
+    def test_an_arm_that_moved_blue_alone_did_something(self):
+        light = np.full((self.N, self.N, 3), 100, np.float32)
+        a, other = A.Arms(self.w, 'p'), light.copy()
+        other[3, 5, 2] += 40
+        for name, v in (('today', light), ('blue', other)):
+            dict.__setitem__(a, name, types.SimpleNamespace(light=v))
+            a._words[name] = name
+        self.assertEqual(a.moved['blue'][1:], (40, self.w.where(3, 5)))
+        self.assertAlmostEqual(a.moved['blue'][0], 1 / self.N ** 2)
+        self.assertNotIn('THE SAME LIGHT', repr(a))
 
     def test_a_kept_file_that_changed_is_refused(self):
         a = bench.arms(self.w, {'today': {}})
@@ -499,10 +663,34 @@ class Sets(unittest.TestCase):
         self.assertIn("'today', 'haze': another build", told)
         self.assertTrue(told.endswith("with filled_by='a8a6'"), told)
 
-    def test_a_switch_of_the_merge_that_an_older_program_lacks_is_said_to_be_that(self):
-        said = self.refused({'whole': {'STREHL_SITE_LIFT_DETAIL': 'whole'}})
-        self.assertIn('it acts in the merge, and this program does not take it here: it may be older', said)
-        self.assertNotIn('before the merge', said)
+    def test_a_switch_that_a_program_does_not_take_is_refused_for_its_true_reason(self):
+        """The engine here takes six. That one of the source's list is missing means an older program. That STREHL_HOT_SITES is missing does not:
+        the source has no kept window folded under it. It was called older once, of 59 such switches."""
+        for name, value, finished, says in (
+                ('STREHL_SITE_LIFT_DETAIL', 'whole', False, 'a fold of a kept window takes it by this source, and this program does not: it may be older'),
+                ('STREHL_GLINT_LAYER', 'off', True, 'finish takes it by this source, and this program does not: it may be older'),
+                ('STREHL_HOT_SITES', 'stack', False, 'acts in the merge, and is none of the 19 switches that a kept window is folded under: window(..., switches=...)'),
+                ('STREHL_HOT_SITES', 'stack', True, 'acts in the merge, and is none of the 19'),
+                ('STREHL_GLINT_LAYER', 'off', False, 'acts after the merge: add finished=True'),
+                ('STREHL_RESTORE_CLIP', 'fused', True, "finish(w, w.recipe | {'STREHL_RESTORE_CLIP': ...}, alone=True) takes it"),
+                ('STREHL_TONE_BODY', 'on', True, 'acts after the merge, and no finished place of a kept window takes it: render.fold')):
+            said = self.refused({'x': {name: value}}, finished=finished)
+            self.assertIn(f'{name}', said)
+            self.assertIn(says, said)
+            self.assertEqual('older' in said, 'older' in says, name)
+            self.assertEqual('add finished=True' in said, 'add finished=True' in says, name)
+
+    def test_every_wrong_switch_of_one_set_is_named(self):
+        said = self.refused({'x': {'STREHL_PYRAMID_PITZ': 'on', 'STREHL_ALIGN': 'off', 'STREHL_NOPE': '1', HAZE: 'soup', 'STREHL_HULL': 'per-level'}})
+        for words in ('STREHL_PYRAMID_PITZ: this program does not know it', 'STREHL_ALIGN acts before', 'STREHL_NOPE: this program', f'{HAZE}=soup: it takes', "on='processor'"):
+            self.assertIn(words, said)
+
+    def test_the_words_of_the_program_are_led_to_the_calls_own(self):
+        self.assertIn("'without': 'soup' is no part of a merge. It is one of gate, clamp, lift", self.refused({'x': {'without': 'soup'}}))
+        for said, here in (('STREHL_X is not possible here. Name the camera and its ISO, as in --camera ILCE-7CR:100', "ISO, as in camera='ILCE-7CR:100'"),
+                           ('--camera "soup" is not MODEL:ISO', 'camera="soup" is not MODEL:ISO')):
+            self.assertIn(here, A._in_words(said, {}))
+            self.assertNotIn('--camera', A._in_words(said, {}))
 
     def test_what_the_engine_refuses_only_after_it_has_read_is_said_before(self):
         """Seen on the made stack: the first ended in a crash, the last two said so when the planes had been read."""
@@ -600,10 +788,25 @@ class Sheets(unittest.TestCase):
     def test_a_place_without_a_dark_part_and_one_outside_are_refused(self):
         w = self.two_depths()
         for v in w.planes:
-            v[90:150, 150:210] = 9000
+            v[90:150, 150:210] = 5000                               # a glint need not be white
         for word, at, says in (('sharp in the dark', (180, 120), 'has no dark part'), ('sharp', (900, 20), "is not in the window's place")):
             with self.assertRaisesRegex(ValueError, says):
                 bench.sheet(self.there / 'b.png', {'one shot': word}, [('Glint', at)], w=w, size=8)
+
+
+    def test_a_word_for_a_shot_wants_the_window(self):
+        with self.assertRaisesRegex(ValueError, "'sharp' stands for a single shot of a window: give the window, w="):
+            bench.sheet(self.there / 'd.png', {'one shot': 'sharp'}, [('Left', (60, 60))])
+
+    def test_the_page_says_how_often_the_planes_are_read(self):
+        for word, times in (('sharp', 2), ('sharp in the dark', 1)):
+            w = self.two_depths()
+            passes = []
+            w._both = lambda k, real=w._both: (passes.append(k), real(k))[1]
+            with mock.patch.object(sys.modules['bench.judge'], '_green', lambda w, k: (passes.append(k), w.planes[k][..., 1])[1]):
+                bench.sheet(self.there / f'{times}.png', {'one shot': word}, [('Left', (60, 60))], w=w, size=60)
+            self.assertAlmostEqual(len(passes) / PLANES, times, delta=.2)
+        self.assertIn("'sharp' reads every plane twice, 'sharp in the dark' once", bench.sheet.__doc__)
 
 
 class Unrestored(unittest.TestCase):
@@ -632,8 +835,8 @@ TYPED = {
     'sheet': ('crops of planes and merges in one light', 'crops of the single shots beside the arms', 'sharp shot, today and the arms side by side'),
     'noise_in': ('grain in dark plain skin', 'grain against the noise model', 'is the arm noisier than today'),
     'judge': ('decide between two arms', 'which of two arms is nearer to the shots'),
-    'arms': ('fold several sets of switches', 'compare arms', 'try many switches at one place'),
-    'drawing': ('how strongly the merge draws', 'modulation by band', 'strength of the finest detail', 'how sharp is the merge against the single shots'),
+    'arms': ('fold several sets of switches', 'compare arms', 'try many switches at one place', 'does the new flag change anything here'),
+    'drawing': ('how strongly the merge draws', 'modulation by band', 'strength of the finest detail', 'how sharp is the merge against the single shots', 'is the picture softer than the frames it was made from'),
     'finish': ('restoration off', 'finish without the restoration'),
     'replay': ('replay a smaller place of a kept window', 'replay a smaller piece of a window'),
     'queue': ('one turn on the card for a test program', 'hold the card for my own program', 'wait for the card with a build', 'the queue for builds and the card'),
@@ -660,13 +863,63 @@ class Words(unittest.TestCase):
             self.assertIn(says, ' '.join(out.getvalue().split()))
 
     def test_the_name_of_a_switch_gives_its_page(self):
-        for name, says in (('STREHL_PYRAMID_ONE_EXPOSURE', 'It acts in the merge: arms('), ('STREHL_GLINT_LAYER', 'finished=True'), ('STREHL_ALIGN', 'switches={...}')):
+        for name, says in (('STREHL_PYRAMID_ONE_EXPOSURE', 'It acts in the merge: arms('), ('STREHL_GLINT_LAYER', 'finished=True'), ('STREHL_ALIGN', 'switches={...}'),
+                           ('strehl_pyramid_one_exposure', 'It acts in the merge: arms('), ('SITE_LIFT_DETAIL', 'does not go together with STREHL_PYRAMID_PITS=two-reads'),
+                           ('what does STREHL_PYRAMID_PITS do', 'does not go together with STREHL_SITE_LIFT_DETAIL=whole')):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 bench.help(name)
-            self.assertIn(f'{name}: a switch of the engine', out.getvalue())
+            self.assertRegex(out.getvalue(), r'\ASTREHL_\w+: a switch of the engine')
+            self.assertNotIn('Nearest', out.getvalue())
             self.assertIn(says, ' '.join(out.getvalue().split()), name)
             self.assertLessEqual(max(map(len, out.getvalue().splitlines())), 104)
+
+    def test_a_switch_in_a_longer_sentence_gives_its_page_and_the_calls(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            bench.help('try STREHL_HULL at one place and compare arms')
+        self.assertIn('STREHL_HULL: a switch of the engine', out.getvalue())
+        self.assertRegex(out.getvalue(), r'(?m)^  arms \(')
+
+    def test_the_page_of_a_switch_says_that_a_window_shows_it_only_where_one_does(self):
+        H = sys.modules['bench.help']
+        seen = {k: 0 for k in (*A.FOLDS, *A.FINISHES, *A.ALONE)}
+        for name, about in H._switches().items():
+            text = ' '.join(H._switch_page(name).split())
+            for says, those in (('arms(w, {...}) shows it at a kept place', A.FOLDS), ('arms(w, {...}, finished=True) shows it', A.FINISHES), ('alone=True) shows it', A.ALONE)):
+                self.assertEqual(says in text, name in those, f'{name}: {text}')
+                if name in those:
+                    seen[name] += 1
+            self.assertEqual('Not cleared' in text, about.get('rung') == 'not-cleared', name)
+            self.assertEqual('Owed:' in text, bool(about.get('owed')), name)
+            for owed in about.get('owed', ()):
+                self.assertIn(' '.join(owed.split()), text)
+        self.assertEqual(set(seen.values()), {1}, 'a switch of the three lists is not in the register')
+        self.assertIn('no kept window is folded under it', ' '.join(H._switch_page('STREHL_HOT_SITES').split()))
+
+    def test_the_lists_of_what_a_window_takes_are_those_of_the_source(self):
+        import re
+        source = Path(bench.__file__).resolve().parents[2] / 'crates'
+        window = source / 'strehl-cli/src/merge_cmd/window.rs'
+        if not window.is_file():
+            self.skipTest('this checkout has no source of the engine')
+        texts = {}                                                  # a module's name may stand in both crates
+        for file in [*source.glob('strehl-cli/src/**/*.rs'), *source.glob('strehl-core/src/**/*.rs')]:
+            name = file.stem.replace('-', '_')
+            texts[name] = texts.get(name, '') + file.read_text('utf-8')
+        for name, file, here in (('FOLDABLE', window, A.FOLDS), ('AFTER', window.with_name('window-finish.rs'), A.FINISHES), ('MEASURES', window.with_name('window-finish.rs'), A.ALONE)):
+            number, body = re.search(rf'const {name}: \[&str; (\d+)\] = \[(.*?)\];', file.read_text('utf-8'), re.S).groups()
+            there = []
+            for item in (v.strip() for v in body.split(',') if v.strip()):
+                *path, last = item.split('::')
+                other = re.search(rf'(\w+) as {last}\b', texts.get(path[-1], '')) if path else None       # brought in under a short name
+                path, last = ([], other[1]) if other else (path, last)
+                of = lambda text: set(re.findall(rf'const {last}: &str =\s+"(STREHL_\w+)"', text))
+                its = {item.strip('"')} if item[0] == '"' else of(texts.get(path[-1], '')) if path else set()
+                its = its or set().union(*map(of, texts.values()))
+                self.assertEqual(len(its), 1, f'{item}: {its}')
+                there += its
+            self.assertEqual((len(there), sorted(there)), (int(number), sorted(here)), name)
 
     def test_the_page_of_a_whole_render_names_calls_that_are_there(self):
         out = io.StringIO()
@@ -709,6 +962,16 @@ class ByTheEngine(unittest.TestCase):
             self.assertEqual(list(bench.price(w, both['today'], both)), ['no restoration', 'near'])
             with self.assertRaises(ValueError) as why:
                 bench.arms(w, {'a': {PITS: 'two-reads'}, 'b': {'STREHL_NOPE': '1'}, 'c': {'STREHL_PYRAMID_ENSEMBLE': 'soup'}, 'd': {'STREHL_ALIGN': 'off'}})
+            for finished, those in ((False, A.FOLDS), (True, A.FOLDS + A.FINISHES)):       # what the program takes is what the bench says that it takes
+                from bench import closed
+                kept, seen = A._in_words, []
+                with mock.patch.object(A, '_in_words', lambda said, *more: (seen.append(said), kept(said, *more))[1]):
+                    A._faults(w, A._program(None), {'STREHL_NOPE': '1'}, 'card', finished, None, None, None, None, closed._register())
+                self.assertEqual(sorted(seen[0].partition('it takes: ')[2].split(', ')), sorted(those))
+            with self.assertRaises(ValueError) as other:
+                bench.arms(w, {'a': {'STREHL_HOT_SITES': 'stack', 'STREHL_NOPE': '1'}})
+            self.assertIn('is none of the 19', str(other.exception))
+            self.assertIn('STREHL_NOPE: this program', str(other.exception))
             for words in ('it stands on the haze rule', 'STREHL_NOPE: this program does not know it', 'it takes on or off', 'STREHL_ALIGN acts before'):
                 self.assertIn(words, str(why.exception))
 

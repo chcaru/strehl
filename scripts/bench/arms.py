@@ -12,7 +12,7 @@ import tempfile
 
 import numpy as np
 
-from . import Folded, NotTold, _aloud, _chosen_planes, _environment, _Lazy, _other, _program, _run, _sha, _whose
+from . import STAGES, Folded, NotTold, _aloud, _chosen_planes, _environment, _Lazy, _other, _program, _run, _sha, _whose
 from . import closed, fold
 from . import pace as _pace
 from .finish import Finish, finish
@@ -24,6 +24,17 @@ WORDS = ('planes', 'without')   # what a set may hold beside switches
 HAZE, HULL = 'STREHL_PYRAMID_COARSE_EVIDENCE', 'STREHL_HULL'
 COARSE, POOLED, LEAST = 'STREHL_PYRAMID_MEAN_COARSE', 'STREHL_PYRAMID_POOLED_EVIDENCE', 'STREHL_PYRAMID_SIGNIFICANCE'
 OFF = ('', '0', 'off', 'false')
+# What `strehl window` folds a kept window under, what it finishes one under, and what only its --alone takes: FOLDABLE, AFTER and MEASURES of
+# its source. The register does not say so. A test holds the three against that source, and against the program.
+FOLDS = tuple('STREHL_' + n for n in (
+    'BAND_NOISE_SCALE ENERGY_LOO ENSEMBLE_N_REF GATE_FLOOR GREEN_PAIR_LIFT HULL NOISE_UNIT_MIN PYRAMID_COARSE_EVIDENCE PYRAMID_COARSE_EVIDENCE_CONTRAST '
+    'PYRAMID_COARSE_EVIDENCE_FINEST PYRAMID_ENSEMBLE PYRAMID_MEAN_COARSE PYRAMID_ONE_EXPOSURE PYRAMID_PITS PYRAMID_POOLED_EVIDENCE '
+    'PYRAMID_POOLED_RATIO PYRAMID_SIGNIFICANCE SITE_LIFT SITE_LIFT_DETAIL').split())
+FINISHES = tuple('STREHL_' + n for n in (
+    'GLINT_LAYER GLINT_LAYER_RING GLINT_LAYER_RIM GLINT_LAYER_SPARE GLINT_LAYER_BRIGHT GLINT_LAYER_CONSERVE GLINT_LAYER_CORE GLINT_LAYER_CORE_TEST '
+    'GLINT_LAYER_POWER GLINT_LAYER_RADIUS GLINT_LAYER_RESTORE GLINT_LAYER_RING_SIGMA GLINT_LAYER_SPLIT_CAP RESTORE_GLINTS RESTORE_GLINTS_CAP '
+    'RESTORE_NOISE_GATE RESTORE_NOISE_GATE_SIGMA').split())
+ALONE = ('STREHL_DETAIL', 'STREHL_OPTICAL_RESTORE_CUTOFF', 'STREHL_OPTICAL_RESTORE_SIGMA', 'STREHL_RESTORE_CLIP', 'STREHL_RESTORE_TILES')
 THERE = re.compile(r'os error (?:17|80|183)\b')             # the file is there already: all that the program asks before it had passed
 
 
@@ -41,7 +52,7 @@ class Arms(dict):
     """The arms of one place: {name: merge}, or {name: finished place} with finished=True, in the order asked. drawing, price and
     sheet take the whole of it as they take a dict. `recipes`: {name: every switch it was made under}. `folders`: {name: where it lies}.
     `made`: the names that were made now; the others were kept before. `program`: the hash of the program that made them.
-    `moved`: {name: (the share of the pixels whose green parts from the first arm's by over 2 % and 1 DN, the most, its x, y)}. An arm that
+    `moved`: {name: (the share of the pixels of which a colour parts from the first arm's by over 2 % and 1 DN, the most, its x, y)}. An arm that
     moved nothing is told in print: its switches did nothing at this place."""
 
     def __init__(self, w, program):
@@ -50,17 +61,17 @@ class Arms(dict):
 
     @property
     def moved(self):
-        """{name: (share of the pixels that parted from the first arm, the most, its x, y)}, sensor steps in green; of finished places
+        """{name: (share of the pixels that parted from the first arm, the most in any colour, its x, y)}, sensor steps; of finished places
         in the light of the master, times 65535."""
         out, first = {}, None
         for name, a in self.items():
-            g = np.asarray(a.light[..., 1], np.float32) * (65535 if isinstance(a, Finish) else 1)
+            g = np.asarray(a.light, np.float32) * (65535 if isinstance(a, Finish) else 1)
             if first is None:
                 first = g
                 continue
             d = g - first
-            i, j = np.unravel_index(np.abs(d).argmax(), d.shape)
-            out[name] = float((np.abs(d) > np.maximum(1, .02 * np.abs(first))).mean()), float(d[i, j]), self._w.where(i, j)
+            i, j, q = np.unravel_index(np.abs(d).argmax(), d.shape)
+            out[name] = float((np.abs(d) > np.maximum(1, .02 * np.abs(first))).any(-1).mean()), float(d[i, j, q]), self._w.where(i, j)
         return out
 
     def __repr__(self):
@@ -132,6 +143,8 @@ def _set(w, name, asked, finished):
     closed.switches(recipe)
     if more['without'] == 'restoration' and not finished:
         raise ValueError("'without': 'restoration' is of the finished picture: add finished=True")
+    if more['without'] not in (None, 'restoration', *STAGES):
+        raise ValueError(f"'without': {more['without']!r} is no part of a merge. It is one of {', '.join(STAGES)}, or with finished=True restoration")
     chosen = _chosen_planes(w, more['planes'])
     planes = None if len(chosen) == len(w.numbers) else [w.numbers[k] for k in chosen]
     return recipe, planes, more['without']
@@ -157,29 +170,62 @@ def _program_says(w, program, recipe, on, finished, camera, filled_by, measured,
             said = str(why)
             if THERE.search(said):
                 return None
-            found = re.search(r'^Error: (.*)', said, re.M | re.S)
+            found = re.search(r'^[Ee]rror: (.*)', said, re.M | re.S)
             return (found[1] if found else said).strip()
         return None
     finally:
         shutil.rmtree(room, ignore_errors=True)
 
 
-def _in_words(said, known):
+def _in_words(said, known, finished=False):
     """The program's refusal, short, with the kind of the switch in front."""
     named = re.search(r'--set (\S+): a kept window cannot be folded under it', said)
     if not named:                                           # with the call's own arguments for the program's
         said = re.sub(r'(?:with )?--filled-by (\w+)', r"with filled_by='\1'", said.splitlines()[0])
+        said = re.sub(r'--camera (?="?\w+"? is not)', 'camera=', re.sub(r'(?:as in )?--camera ([\w-]+:\d+)', r"as in camera='\1'", said))
         return said.replace('--measured FILE', 'measured=, a file')
     name, about = named[1], known.get(named[1])
     takes = re.findall(r'STREHL_[A-Z0-9_]+', said.partition('it takes:')[2])
-    if name not in takes and 'add --finish' in said or about and (about.get('stage') == 'after' or name.startswith('STREHL_GLINT_LAYER')):
-        return f'{name} acts after the merge: add finished=True, if finish takes it, or it needs a whole render'
+    late = name in ALONE or about and _after(name, known)
+    if name in FOLDS or name in FINISHES and finished:          # the source takes it, so a program that does not is another one
+        return f'{name}: {"finish" if name in FINISHES else "a fold of a kept window"} takes it by this source, and this program does not: it may be older'
+    if name in FINISHES:
+        return f'{name} acts after the merge: add finished=True'
+    if name in ALONE:
+        return f"{name} acts where the restoration measures the lens: finish(w, w.recipe | {{'{name}': ...}}, alone=True) takes it, and arms does not"
+    if late:
+        return f'{name} acts after the merge, and no finished place of a kept window takes it: render.fold shows it on a whole stack'
     if about and about.get('stage') == 'merge':
-        return f'{name}: it acts in the merge, and this program does not take it here: it may be older than this source'
+        return (f'{name} acts in the merge, and is none of the {len(FOLDS)} switches that a kept window is folded under: window(..., switches=...) fills a new '
+                'one under it, or render.fold a whole stack')
     if about:
         return f'{name} acts before the merge or changes no pixel: a kept window cannot show it. window(..., switches=...) fills one under it'
     close = difflib.get_close_matches(name, {*takes, *(k for k in known if k.startswith('STREHL_'))}, 1, .75)
     return f'{name}: this program does not know it' + (f'. It knows {close[0]}' if close else '')
+
+
+def _faults(w, program, recipe, on, finished, camera, filled_by, measured, without, known):
+    """All that is wrong with one set, in words: each switch that the program does not take, each value, what does not go together. What the
+    program refuses beyond that it is asked for once these are mended, for one fault can bring another."""
+    out = [f for k, v in recipe.items() if w.recipe.get(k) != v and (f := _value(k, v, known))]
+    left = dict(recipe)
+    while says := _program_says(w, program, left, on, finished, camera, filled_by, measured, without):
+        named = re.search(r'--set (\S+): a kept window cannot be folded under it', says)
+        if not named or left.pop(named[1], None) is None:
+            out += [_in_words(says, known, finished)] if not out else []
+            break
+        out = [f for f in out if not f.startswith(named[1] + '=')] + [_in_words(says, known, finished)]
+    return out + _together(recipe, on)
+
+
+def _key(w, program, recipe, planes, without, on, finished, camera, measured):
+    """All that decides what an arm is. Its hash is the name that the arm is kept under."""
+    own = w.folder / 'finish.json'
+    numbers = pathlib.Path(measured) if measured else own if finished and own.is_file() else None
+    key = {'form': FORM, 'program': program, 'window': (w.folder / 'window.sha256').read_text().strip(), 'place': [int(v) for v in w._place],
+           'turn': w.turn, 'recipe': recipe, 'planes': planes, 'without': without, 'on': on, 'finished': bool(finished), 'camera': camera,
+           'measured': _sha(numbers.read_bytes()) if numbers else None}
+    return json.loads(json.dumps(key))
 
 
 def _ready(folder, key):
@@ -248,7 +294,7 @@ def arms(w, sets, *, finished=False, on='card', measured=None, camera=None, fill
     Group: Beside the calls
     Asked as: arms, arm, several sets of switches, many folds, fold several recipes, compare recipes, compare switches, compare arms,
         variants of a merge, try many switches, a row of folds, switch by switch, keep a fold, use a fold again, cache a fold, ablation,
-        which switch did it, sweep, a ladder of values
+        which switch did it, sweep, a ladder of values, new flag, does a flag change anything, does a switch change anything here
     Arguments:
         w (a window): what `window` gave.
         sets ({name: {switch: value}}): each set is laid over the recipe that the window was filled under, w.recipe. {} is that
@@ -274,10 +320,12 @@ def arms(w, sets, *, finished=False, on='card', measured=None, camera=None, fill
         print(price(w, a['today'], a))                   # what else each one moved
         a['the haze switch'].light
     Gives: the arms by name: a['today'] is a merge as fold gives it, or a finished place as finish does. print(a) says of each
-        what it was made under, and how much of it parts from the first. An arm that parts nowhere is named: its switch did nothing.
-        Before anything is merged every set is looked at, and one refusal names all that is wrong: a switch that this program does
-        not know, one that acts before or after the merge, a value that it does not take, and switches that it refuses together.
-        For that the program itself is asked, without a plane being read. The rest are five refusals that it gives only later.
+        what it was made under, and how much of it parts from the first, in any colour. An arm that parts nowhere is named: its switch did nothing.
+        Before anything is merged every set is looked at, and one refusal names in each every switch that this program does not
+        know, that acts before or after the merge or that no kept window is folded under, and every value that it does not take. For that the
+        program itself is asked, without a plane being read. What else it refuses, such as two switches together, it names one at a time,
+        once those are mended. python scripts/bench and the name of a switch says whether a kept window shows it: of those that act in the
+        merge 19 do.
         An arm is kept under the hash of the program, the window with its place, and all that was asked. So another
         program, another place or another value makes a new one. What was kept is read again and its hash looked at.
     Costs: for each arm that is not kept a fold, or a finish. Where BENCH_LOCKS is set each takes its own turn, for 14 GB of free
@@ -295,7 +343,6 @@ def arms(w, sets, *, finished=False, on='card', measured=None, camera=None, fill
         raise ValueError('measured= is of the finished picture: add finished=True')
     program = _program(w.program)
     sha, known = _sha(program.read_bytes()), closed._register()
-    window = (w.folder / 'window.sha256').read_text().strip()
     out, todo, wrong = Arms(w, sha), {}, []
     for name, asked in sets.items():
         try:
@@ -303,11 +350,7 @@ def arms(w, sets, *, finished=False, on='card', measured=None, camera=None, fill
         except (ValueError, TypeError) as why:
             wrong.append((name, str(why)))
             continue
-        key = {'form': FORM, 'program': sha, 'window': window, 'place': [int(v) for v in w._place], 'turn': w.turn, 'recipe': recipe,
-               'planes': planes, 'without': without, 'on': on, 'finished': bool(finished), 'camera': camera,
-               'measured': _sha(pathlib.Path(measured).read_bytes()) if measured else
-               _sha((w.folder / 'finish.json').read_bytes()) if finished and (w.folder / 'finish.json').is_file() else None}
-        key = json.loads(json.dumps(key))
+        key = _key(w, sha, recipe, planes, without, on, finished, camera, measured)
         folder = pathlib.Path(w.store) / 'arms' / _sha(json.dumps(key, sort_keys=True).encode())[:24]
         out.recipes[name], out.folders[name] = recipe, folder
         out._words[name] = (_other(w, recipe).strip(', ') or 'as the window was filled') + (
@@ -316,10 +359,7 @@ def arms(w, sets, *, finished=False, on='card', measured=None, camera=None, fill
         todo[name] = recipe, planes, without, key, folder, told
         if told is not None:
             continue
-        faults = [f for k, v in recipe.items() if w.recipe.get(k) != v and (f := _value(k, v, known))] + _together(recipe, on)
-        if not faults and (says := _program_says(w, program, recipe, on, finished, camera, filled_by, measured, without)):
-            faults = [_in_words(says, known)]
-        wrong += [(name, f) for f in faults]
+        wrong += [(name, f) for f in _faults(w, program, recipe, on, finished, camera, filled_by, measured, without, known)]
     if wrong:
         said = {}
         for name, fault in wrong:

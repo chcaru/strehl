@@ -354,7 +354,7 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
         (90, 96, 102, 108)} | {'the merge': a}, with w=w and wide=2400. Several masters beside one shot: each master as
         a photograph or a finished file, the shot through finish.
     Costs: for each finished or developed picture and place not seen before, a short run of Strehl's Develop. Merges and
-        planes cost nothing. A word for a column reads every plane once.
+        planes cost nothing. 'sharp' reads every plane twice, 'sharp in the dark' once.
     Cannot: choose the places, or say that they are typical: say in foot= how they were chosen. Know that two pictures of one
         size were turned, cut or exposed otherwise, or that you changed the .light of a merge after it was made. Know a name in your words: it refuses paths, days, serial numbers and
         addresses there, as every page does, but takes the bare name of a file, a folder or a person. What a picture says of
@@ -388,6 +388,9 @@ def sheet(out, columns, rows, *, w=None, size=100, head=(), foot='', wide=WIDE):
     head = [head] if isinstance(head, str) else list(head)
     leaf.check_words(None, foot=foot, head=' '.join(head), **{f'the_title_of_row_{n}': r[0] for n, r in enumerate(rows, 1)},
                      **{f'the_name_of_column_{n}': name for n, name in enumerate(columns, 1)})
+    word = next((what for what in columns.values() if isinstance(what, str) and what in SHOTS), None)
+    if w is None and word:
+        raise ValueError(f'{word!r} stands for a single shot of a window: give the window, w=')
     if w is not None:
         words = {what for what in columns.values() if isinstance(what, str) and what in SHOTS}
         found = _shots_there(w, sorted(words), [r[1] for r in rows], size)

@@ -12,7 +12,8 @@ from . import _same_place
 from .detail import save_png
 from .drawing import CELL, Drawing, _apart, _blur, _drawn, _in_cells, _mean, _numbers, _off_the_cut, _under, _white
 from .help import call
-from .nets import OVER, PLANT, SEEN, Held
+from . import nets
+from .nets import PLANT, SEEN, Held
 from .measure import _chosen, _spread_out
 from .rule import marks_of_light
 
@@ -133,7 +134,7 @@ class Price:
     `tinted`: the glints whose colour moved away from the shot's. `likeness`: a dict for the finest detail, cells of 24 px: how alike it is to the
     sharp shot's, `before` and `after`, arrays, `near`, cells within 48 px of light over the sensor's white, `inside`, those 500 px from a cut, and `where`.
     `net`: a dict: squares of 2 px that hold a mesh of one px on and one off which no plane holds, `before` and `after`, `cells`, how many in each,
-    `left`, the places after, and `found`, the share that is found of a net of 4 % put in on purpose.
+    `left`, the cells with 12 such squares or more after, and `found`, the share that is found of a net of 4 % put in on purpose.
     `finish_only`: whether the two merges are the same and only their finish differs. `marks`: {'before': words, 'after': words}, what was done to the light of each, by a rule or a layer, and what that owes.
     `map`: the merge in grey with green on new or more light, red on new or more dark, blue on light and dark that went, amber where nobody knows."""
 
@@ -316,7 +317,7 @@ class Price:
         c, x0, y0 = self.cell, *self._corner
         whole = np.zeros((2, *d.pair.shape), int)
         for v, to in ((a, whole[0]), (b, whole[1])):
-            i, j = np.argwhere(held.net(v) > OVER).T * 2 // c
+            i, j = np.argwhere(held.net(v) > nets.OVER).T * 2 // c
             fits = (i < to.shape[0]) & (j < to.shape[1])
             np.add.at(to, (i[fits], j[fits]), 1)
             to[~d.inside] = 0
@@ -620,16 +621,17 @@ def price(w, before, after, *, S=None, finished=None, ground=None, cell=CELL):
         .new_light, .light_gone, .more_light, .new_dark, .dark_gone, .more_dark and .unknown are cells, .ground, .developed, .glints, .tops, .tinted, .net, .grain, .likeness, .drawing and
         .worst the rest: help(p). .map and .save(file) draw it: green new or more light, red new or more dark, blue what went, amber
         changed where no plane is sharp.
-    Costs: the planes are read four times at the first asking of a window, once less if drawing(w, ...) was asked before; then
-        seconds for each pair, and for each arm. With S= Strehl's Develop runs once for each of the two.
+    Costs: the planes are read four times at the first asking of a window, once less if the map of drawing(w, a) was asked before (its table by
+        sizes saves nothing); then seconds for each pair, and for each arm. With S= Strehl's Develop runs once for each of the two.
     Cannot: say which of two pictures is better: look at the places. See what the glint layer or the restoration did: of a finished
         place it reads the merge, and says so where the two merges are the same. Tell grain where nothing is dark and plain, or in
         lit skin: noise_in reads it from the weights of a merge that replay made. Compare two merges whose planes were laid otherwise: a shift of one pixel reads
         as rims, dark and a lifted ground everywhere. Judge where no plane is sharp, such as plain skin: there
         it says only that the light changed. Take small dark skin for skin: what is as dark and flat as ground counts as
-        ground, so look at the place it names or give ground=. See a rim at an edge that is no glint. See a weak net: on a real scarab it found under
-        1 % of a net of 2 % of the light, 45 % of one of 4 % and two thirds of one of 8 %, and an eye sees 4 %. So 0 says that there is no strong
-        net: look at the glints. See a veil that is
+        ground, so look at the place it names or give ground=. See a rim at an edge that is no glint. See a weak net: at two places of a real scarab it
+        found 1 to 4 % of a net of 2 % of the light, some 40 % of one of 4 % and some 75 % of one of 8 %, and an eye sees 4 %. So 0 says that there
+        is no strong net: look at the glints. Tell a net from sharpening: with the finest size drawn 1.3 times as strongly today's 725 squares
+        became 1,346. Count nets only in light that nobody sharpened. See a veil that is
         blurred in one of the ten planes themselves. Cells within 500 px of a cut edge, and ground within 256, are
         not judged. "2 stops brighter" lightens the developed picture, as look(stops=2) does; it is not
         Develop's own exposure.

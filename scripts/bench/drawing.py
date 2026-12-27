@@ -251,7 +251,7 @@ def drawing(w, a, cell=CELL, *, sizes=False, glints=True):
         lost, wiped away, fine detail, how much of the picture is lost, least of all planes, darkest plane, at the
         clamp, a map, drawing kept, how strongly it draws, strength of the drawing, strength by size, by size of detail, against the
         single shots, against its own shots, wave length, modulation by band, mtf, contrast of fine detail, how sharp is the merge, sharpness of an arm,
-        glints left out, clipped light, finest detail weaker
+        glints left out, clipped light, finest detail weaker, softer than the frames, softer than the shots, is the picture soft, frames it was made from
     Arguments:
         w (a window): what `window` gave.
         a (a merge, or a picture): what `fold` or `replay` gave, or an array [i, j, red green blue] over the window's
@@ -293,7 +293,8 @@ def drawing(w, a, cell=CELL, *, sizes=False, glints=True):
         judge's the band that judge reads. Their filters weigh most at waves of 2.0, 5.2, 10.5 and 6.9 px. What they weighed at this place is
         measured and stands under each name: on five real windows half lay over some 4, 7, 13 and 9 px.
         Five controls run each time on the same cells: flat grain must read 0, the shots blurred by 0.7 px less, with grain added no more, drawn 1.1 times as
-        strongly 1.1, and their own mean no more than 1.1. A size whose control fails is WITHHELD, and .withheld says why.
+        strongly 1.1, and their own mean no more than 1.1. A size whose control fails is WITHHELD, and .withheld says why. Its
+        figures still stand cell by cell in .kept: do not read them.
         It says which shots it took and how they compare, and warns where the two differ much or the focus steps are coarse.
     Costs: every plane is read once at the first asking of a window and size of cell, and once more for sizes; then seconds. No card. 151
         planes of 4,344 x 2,478 pixels took under 2.5 GB of memory.

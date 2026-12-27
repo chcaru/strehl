@@ -207,6 +207,7 @@ def finish(w, recipe=None, *, light=None, without=None, on='card', measured=None
         raise ValueError('alone=True measures the lens for the restoration, and without= leaves that out: take one of the two')
     out = pathlib.Path(tempfile.mkdtemp(prefix='finish-', dir=w.store))
     try:
+        given = measured
         if without:
             measured = _unrestored(w, measured, out / 'numbers.json')
         cmd = [_program(w.program), 'window', w.folder, '--on', on, '--finish', '--out', out / 'fold']
@@ -243,7 +244,7 @@ def finish(w, recipe=None, *, light=None, without=None, on='card', measured=None
         about = told['finished'] if light is not None else told[on]['finished']
         lying_light = tifffile.imread(out / 'fold' / about['file'])
         a = Finish(w, about, said, lying_light)
-        a._made_from = _made_from(w, recipe, light, None if without else measured, alone, told['same_build']) + (', without the restoration' if without else '')
+        a._made_from = _made_from(w, recipe, light, given, alone, told['same_build']) + (', without the restoration' if without else '')
         a.marks, a._lying, a._numbers_from = marks, lying_light, numbers
         if light is None:
             flat = np.fromfile(out / f'fold/light-{on}.f32', '<f4').reshape(-1, *w.about['rect'][3:1:-1])

@@ -1,8 +1,8 @@
 # Arms, drawing and price
 
 Lane `tb-arms`, ledger row `agent-toolbox-arms-2026-12-27`. Labels: MEASURED, VERIFIED (read in the
-code), DERIVED, ARGUED, UNVERIFIED. Python only: no code of the engine is changed. Author-run; an
-independent reader has yet to look.
+code), DERIVED, ARGUED, UNVERIFIED. Python only: no code of the engine is changed. An independent reader
+looked at 4e6dffa0b and found two bars; what was done is under [After the review](#after-the-review).
 
 ## What was wanting
 
@@ -75,17 +75,18 @@ read.
 ## (c) Each check, and what makes it fail
 
 `scripts/test-bench-arms.py`, on made pictures. Without the calls every test fails. 61 checks were
-taken out, one at a time, and a test failed for each. MEASURED.
+taken out, one at a time, and a test failed for each. MEASURED. I chose those 61, so the count says less
+than it seems: of 34 that the reviewer chose, the tests of that day missed 23.
 
 It asks for these, among others: drawing too coarse, so that the known blur does not show; drawing under
 the noise; too few cells; a measure that takes grain for drawing; one that bends strength; an array of
 another size; a developed picture; a kept arm whose file was changed; an arm that did nothing.
 
 **Before anything is merged** `arms` looks at every set and gives one refusal for all. It asks the
-program itself: with `--out` naming a file that stands, the program checks all but that, reads no plane
-and takes no turn on the card. MEASURED: under a second. Five refusals come from the program only after it
-has read, two of them as a crash. Those are written into the call (`_together`), as seen on the made
-stack.
+program itself: with `--out` naming a file that stands, the program checks all but that, reads no
+plane and takes no turn on the card. MEASURED: under a second. Five refusals come from the program
+only after it has read, two of them as a crash. Those are written into the call (`_together`), as seen
+on the made stack.
 
 The real pair that the root named, `STREHL_SITE_LIFT_DETAIL=whole` beside the pit floors, is refused in
 the program's own words before anything runs. MEASURED with the program built from main 6fb285dc6, on
@@ -94,30 +95,40 @@ the made stack and on a kept window. So are the lift off, a wrong word and an em
 ## The net
 
 The glint net's review asked for it: `price` has a row for a mesh of one pixel on and one off that no
-plane holds. It is the reviewer's own measure (`reviews/qf-glintnet/held.py`), rewritten. MEASURED, on his
-window `b`, with his three noises: 478 squares today and 35 after the cure, his figures to the square.
+plane holds. It is the reviewer's own measure (`reviews/qf-glintnet/held.py`), rewritten. MEASURED, on
+his window `b`, with his three noises: 478 squares today and 35 after the cure, his figures to the
+square.
 
-One noise in place of three finds more, and that is what the call takes:
+One noise in place of three finds more, and that is what the call takes. MEASURED on the whole of two
+kept windows, over 1 % of the light, where the call judges:
 
-| | three noises | one |
+| | scarab 1 | scarab 3 |
 | --- | --- | --- |
-| squares today, after the cure | 478, 35 | 914, 45 |
-| found of a net of 4 % put in at 20 glints | 33 % | 45 % |
-| squares in single planes, each against all others (three planes) | 0, 0, 0 | 0, 1, 2 |
+| squares today, after the cure | 725, 15 | 424, 70 |
+| found of a net of 1 % put in at some 20 glints | .6 % | .1 % |
+| of 2 % | 1.6 % | 1.4 % |
+| of 4 %; three noises find 33 | 37 % | 41 % |
+| of 8 % | 71 % | 76 % |
 
-Of 1, 2 and 8 % three noises find 0, 1 and 67 %. An eye sees 4 %. So the call puts a net of 4 % in at
-each asking, says how much it found, and tells no figure where that is under a tenth.
+Within 500 px of a cut edge there are more, 914 and 45 in all on scarab 1. At the smaller places that
+the two windows were kept for, 47 % of a net of 4 % is found. An eye sees 4 %. So the call puts such a
+net in at each asking, says how much it found, and tells no figure where that is under a tenth.
+
+Squares in single planes, each against all others, on three planes: 0, 1 and 2.
+
+**Sharpening raises the count.** With its finest size drawn 1.3 times as strongly, scarab 1 reads 1,346
+today and not 725. The page says so.
 
 ## (d) A newcomer
 
 One agent that had never seen the bench got the pages, a task of five questions and no word on how the
-calls work. The task and what must come out were written first: the green scarab, a square of 800 px, and
-four proposed changes, of which one was in force already (A), one was a switch that its program lacked
-(C), and one was good (`STREHL_PYRAMID_ONE_EXPOSURE=untied`, D). The file with the answers lay beside the
-task by my mistake. The agent named it, unasked, and said that it did not open it.
+calls work. The task and what must come out were written first: the green scarab, a square of 800 px,
+and four proposed changes, of which one was in force already (A), one was a switch that its program
+lacked (C), and one was good (`STREHL_PYRAMID_ONE_EXPOSURE=untied`, D). The file with the answers lay
+beside the task by my mistake. The agent named it, unasked, and said that it did not open it.
 
-**It passed**, MEASURED against the figures written before. It used `arms`, `drawing`, `price` and `sheet`,
-and no loop or measure of its own for what they give. It found that:
+**It passed**, MEASURED against the figures written before. It used `arms`, `drawing`, `price` and
+`sheet`, and no loop or measure of its own for what they give. It found that:
 
 - the weakness is in cells with clipped light: .13 there in the finest size, .87 elsewhere;
 - D lifts those to .77, brings back 93 of 174 lost cells and loses 1. It tints 19 glints;
@@ -138,12 +149,12 @@ What it wrote by hand, or was misled by, and what was done:
 
 ## (e) and (f) Pages and tests
 
-MEASURED, in this worktree, on the last code. The first screen has 45 lines without the program named and
-43 with it. `test-help.py Pages` passes, with 14 queries of this lane added. All 14 test sets of the
-sprint pass, and this lane's own, 52 tests; so do the checks of the shelf, the studies and the finishes.
-The check of the design passes once two more folders are in this sparse checkout. The examples of `arms`,
-`price`, `drawing`, `sheet` and `finish` were run with the program. Lines of a page have at most 104
-characters, but for three lines of code.
+MEASURED, in this worktree, on the last code. The first screen has 45 lines without the program named
+and 43 with it. `test-help.py Pages` passes, with 14 queries of this lane added. All 14 test sets of
+the sprint pass, and this lane's own, 73 tests; so do the checks of the shelf, the studies and the
+finishes. The check of the design passes once two more folders are in this sparse checkout. The
+examples of `arms`, `price`, `drawing`, `sheet` and `finish` were run with the program. Lines of a
+page have at most 104 characters, but for three lines of code.
 
 ## (g) Why the calls were not found
 
@@ -162,31 +173,66 @@ MEASURED, by typing what a picture lane would type, on main as it was:
 23 of 38 such lines led to the call on main; now all 38 do, and a test holds them. The first screen says
 in a few words what each weighing call is for.
 
-**A thing from a third lane.** It added a switch to the engine and did not learn that the shelf keeps a copy
-of the list, so six tests failed on main. `shelf.py --check` had said that the shelf is sound. Now it
-compares the two, and there is a page: `python scripts/bench switches`. The best place for one more line
-is the head of `crates/strehl-cli/src/switches.toml`, where such a lane begins; this lane changes nothing
-under `crates`.
+**A thing from a third lane.** It added a switch to the engine and did not learn that the shelf keeps
+a copy of the list, so six tests failed on main. `shelf.py --check` had said that the shelf is sound.
+Now it compares the two, and there is a page: `python scripts/bench switches`. The best place for one
+more line is the head of `crates/strehl-cli/src/switches.toml`, where such a lane begins; this lane
+changes nothing under `crates`.
 
 **What was there already:** `price` (55 lines of the scarab's lane), `fold(planes=)` (40), `sheet(w=)`
-(40), a smaller window for `replay` (35), `render.held` (10). `noise_in` only in part: it takes a merge
-that `replay` made and refuses all others (VERIFIED). It could not have read that lane's arms. `price` now
-tells grain in plain dark cells of any merge.
+(40), a smaller window for `replay` (35), `render.held` (10). `noise_in` only in part: it takes a
+merge that `replay` made and refuses all others (VERIFIED). It could not have read that lane's arms.
+`price` now tells grain in plain dark cells of any merge.
 
-**What the calls now replace:** strength by size (185), glints left out (65), the runner of arms (120 and
-25), the restoration off (5), likeness near and far from glints (25), the net and its places (55), crops
-beside the shot sharp in the dark (20).
+**What the calls now replace:** strength by size (185), glints left out (65), the runner of arms (120
+and 25), the restoration off (5), likeness near and far from glints (25), the net and its places (55),
+crops beside the shot sharp in the dark (20).
 
-**What they do not replace:** the restoration's gain and other kernels, shifts between planes, the better
-of two arms by cell, differences apart in `replay` and `by_size`, one plane's light replaced in `replay`,
-a finish that cuts by itself, and the builders' queue.
+**What they do not replace:** the restoration's gain and other kernels, shifts between planes, the
+better of two arms by cell, differences apart in `replay` and `by_size`, one plane's light replaced in
+`replay`, a finish that cuts by itself, and the builders' queue.
+
+## After the review
+
+**The two bars.** Each test failed on the code that was reviewed, and passes now. MEASURED.
+
+| | Cure | Test |
+| --- | --- | --- |
+| `price` counted nets over 1.25 % of the light, and its page says 1 % | A second `OVER` in the file hid the one that was brought in. The count now asks `nets.OVER` | `test_a_net_is_counted_from_the_same_share_...`: a weak mesh with squares between the two |
+| A switch's page said of every merge switch that `arms` shows it; the refusal called 59 of them "older" | The bench holds the three lists of the engine's source: 19 that a window is folded under, 17 that `finish` takes, 5 with `alone=True`. Page and refusal go by them. "Older" is said only of a switch of those lists that the program lacks | Three: every page of the register; seven refusals; the lists against the source in `crates` and against the program |
+
+**The sentences.** "Code" means that the code now does what the page said.
+
+| Sentence | Chosen |
+| --- | --- |
+| How much of a net of 2, 4 and 8 % is found | Page: 1 to 4, some 40 and some 75 % |
+| Sharpened light has more net | Page |
+| "Once less" after `drawing` | Page: after its map; its table by sizes saves nothing |
+| `.left` | Page: only cells with 12 squares or more |
+| "One refusal names all that is wrong" | Code: every switch and every value of a set. Page: what else the program refuses, such as two switches together, it names once those are mended |
+| An arm that did nothing | Code: all three colours are asked |
+| "Add finished=True" to who has it | Code |
+| A wrong `without`; `--camera` in the program's words | Code: the parts are named; it says `camera=` |
+| `sheet`: a word reads every plane once | Page: `'sharp'` twice, `'sharp in the dark'` once |
+| `finish(without=, measured=)` did not name the numbers | Code |
+| `.kept` of `drawing` holds withheld sizes | Page |
+| Two switches that refuse each other | Page of each says so |
+
+**The 23.** Each has a test now. In the reviewer's list no test saw 25 lines, the cure of the first
+bar aside; he counts 23, for two change nothing that a test could see. All 25 are seen now by the
+tests that need no program, as are 12 more, the bars and the sentences: 37 of 37, MEASURED. None was
+left. All but the bars and the sentences were sound code without a test, so those tests passed at
+once, and only the taking out shows that they bite.
+
+**The two queries** lead to `arms` and to `drawing`. The name of a switch gives its page in small
+letters, without `STREHL_`, and inside a sentence; what else the sentence asks is searched below it.
 
 ## What they cannot do
 
 - Say which arm is better. `drawing` says how strongly, not how well: any sharpening reads as more.
 - See what the placing of the planes took: the shots have lost that too.
-- `price` reads the merge. Of what the glint layer or the restoration did it says only that the merges are
-  the same, and names the calls that see it.
+- `price` reads the merge. Of what the glint layer or the restoration did it says only that the merges
+  are the same, and names the calls that see it.
 - Tell grain in lit skin, or a weak net.
 - Show a switch that acts before the merge: that needs a new window.
 
@@ -195,6 +241,8 @@ a finish that cuts by itself, and the builders' queue.
 - No arm was judged by an eye or by a blind read here. No whole render was made.
 - `on='processor'` in `arms` was not run on a real window.
 - The refusals of `_together` were seen on the made stack only.
-- What was mended after the newcomer's run was seen by no other newcomer.
+- What was mended after the review was seen by no newcomer, and by nobody but me.
+- That a new window under a merge switch which no window is folded under shows it, for each of the 59:
+  ARGUED.
 - What the arms cost in time or memory: nothing was timed.
 - That 1.09 on the beetle comes from its coarse steps is ARGUED, not measured.

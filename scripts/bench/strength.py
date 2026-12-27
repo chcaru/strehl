@@ -258,7 +258,7 @@ class Strength:
     light': ...}}, each {size: (middle, together)}. `with_rims`: the figures with the cells that hold only the rim of blurred light that
     passes, which were left out. `controls`: {what: {size: (middle, together)}}. `waves`: {size: (the wave in px that its filter weighs most, the wave
     over which half of what it weighed here lies)}. `cells`: which cells count; `clipped`: which of them hold light over the sensor's
-    white; `kept`: {name: {size: a figure for each cell}}. `planes`: the first of the two shots of each cell, a number of the stack.
+    white; `kept`: {name: {size: a figure for each cell}}, of a withheld size too, which says nothing. `planes`: the first of the two shots of each cell, a number of the stack.
     `shots`: how the two compare: 'parted', the weaker one's drawing as a share of the stronger's at the middle cell, and 'beside', how much
     of what the two share the pairs before and behind them share. `weakest`: {name: up to eight cells, (x, y, figure, plane)}. `warnings`."""
 

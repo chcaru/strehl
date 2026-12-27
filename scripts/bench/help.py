@@ -225,8 +225,9 @@ def help(what=None, *, run=False):
         text = whole_render()
     elif isinstance(what, str) and what == 'switches':
         text = _rows('THE SWITCHES OF THE ENGINE, AND WHO CHANGES THEIR LIST.', SWITCHES)
-    elif isinstance(what, str) and what.strip() in _switches():
-        text = _switch_page(what.strip())
+    elif isinstance(what, str) and name not in CALLS and _switches_in(what)[0]:
+        found, rest = _switches_in(what)
+        text = '\n\n'.join([*map(_switch_page, found), *([search(rest)] if len(_stems(rest)) > 1 else [])])
     elif name in CALLS and (isinstance(what, str) or what is CALLS[name]):
         if run:
             _show(name, run_example(name))
@@ -303,6 +304,12 @@ def _rows(head, page):
     return '\n'.join([head, '', *_wrap(page[0], 98), '', *(line for name, body in page[1:] for line in _wrap(f'{name}: {body}', 98, '  - ', '    '))])
 
 
+# Two switches that refuse each other, as the program says when it is asked: neither one's own line in the register has it.
+BESIDE = {'STREHL_PYRAMID_PITS': ' two-reads wants STREHL_PYRAMID_COARSE_EVIDENCE=relative-contrast beside it, and does not go together with '
+                                 'STREHL_SITE_LIFT_DETAIL=whole or STREHL_SITE_LIFT=off.',
+          'STREHL_SITE_LIFT_DETAIL': ' whole does not go together with STREHL_PYRAMID_PITS=two-reads or STREHL_SITE_LIFT=off.'}
+
+
 def _switches():
     from . import closed
     return {k: v for k, v in closed._register().items() if k.startswith('STREHL_') and isinstance(v, dict) and 'stage' in v}
@@ -310,17 +317,32 @@ def _switches():
 
 def _switch_page(name):
     """One switch of the engine, as the tree's own list has it."""
+    from .arms import ALONE, FINISHES, FOLDS
     about = _switches()[name]
     takes = [*about.get('values', ())] or [about.get('form', 'a text')]
-    where = {'merge': 'It acts in the merge: arms(w, {...}) shows it at a kept place, and render.fold on a whole stack.',
+    whole = 'render.fold shows it on a whole stack.'
+    where = {'merge': f'It acts in the merge: arms(w, {{...}}) shows it at a kept place, and {whole}' if name in FOLDS else
+             'It acts in the merge, but no kept window is folded under it: window(stack, switches={...}) fills a new one under it, or render.fold a whole stack.',
              'before': 'It acts before the merge: window(stack, switches={...}) fills a place under it, or render.fold a whole stack.',
-             'after': 'It acts after the merge: arms(w, {...}, finished=True) shows it, if finish takes it, or render.fold.'}
+             'after': f'It acts after the merge: arms(w, {{...}}, finished=True) shows it at a kept place, and {whole}' if name in FINISHES else
+             f'It acts where the restoration measures the lens: finish(w, w.recipe | {{...}}, alone=True) shows it, and {whole}' if name in ALONE else
+             f'It acts after the merge, and no finished place of a kept window takes it: {whole}'}
     out = [f'{name}: a switch of the engine.', '', *_wrap(about.get('what', ''), 98), '', *_wrap(f'Takes: {", ".join(map(str, takes))}. '
            f'By default: {about.get("default", "not said")}. ' + ('' if about.get('rung') != 'not-cleared' else 'Not cleared: a picture made under it says so. ')
-           + where.get('after' if name.startswith('STREHL_GLINT_LAYER') else about['stage'], 'It changes no pixel.'), 98)]
+           + where.get('after' if name.startswith('STREHL_GLINT_LAYER') else about['stage'], 'It changes no pixel.') + BESIDE.get(name, ''), 98)]
     if about.get('owed'):
         out += _wrap(f'Owed: {"; ".join(about["owed"])}.', 98)
     return '\n'.join(out + ([f'Its record: {about["record"]}'] if about.get('record') else []))
+
+
+def _switches_in(words):
+    """The switches that a sentence names, in any letters, with STREHL_ or without; and what else it says."""
+    known, found = _switches(), []
+    for word in re.findall(r'\w+', words):
+        name = next((n for n in (word.upper(), 'STREHL_' + word.upper()) if '_' in word and n in known), None)
+        if name:
+            found, words = [*found, name], words.replace(word, ' ', 1)
+    return list(dict.fromkeys(found)), words
 
 
 def _now():
