@@ -77,8 +77,11 @@ QUEUE = (                                       # `python scripts/bench queue`: 
      'of a stack. The most that was seen is 24 to 40 GB of memory, for one to four minutes, and two at once run a PC of 64 GB out of memory. Each says before it starts '
      'what it expects. One runs at a time. When one comes, and its memory is in reach, no small job starts any more; those that run end, then it '
      'runs, and the small ones go on after the last whole job that waits. Several one after the other keep them out for all that time. So keep a hold of your own short. '
-     'While its memory is not in reach the small ones go on. If it does not get it after all in '
-     'twelve minutes, it lets them go for a quarter of an hour and tries again. In that time no other whole job stops them either. The wait has no end of its own. Shots of less than 1 GB in all are a small job.'),
+     'While its memory is not in reach the small ones go on: it has to be there for ten looks, a second apart, with what the '
+     'running ones will give back, or for one look if a whole job that has just run hands its turn on. A lock made by hand gives nothing back that the bench could see. '
+     'If the memory is gone for three looks in a row the small ones may start, and for a minute no whole job stops them. After twelve minutes without its turn, '
+     'for small jobs that do not end or memory that comes and goes, it lets them go for a quarter of an hour. So they never stand still for longer than twelve minutes at a stretch for a whole job that does not run. The wait has no end of its own. What it waits for is true at the start only. A whole job beside a large build of something else is a risk that '
+     'the bench cannot take away: BENCH_SPARE_GB names the GB to leave over, 1 if not set. Where BENCH_NEED_GB is set, that alone counts. Shots of less than 1 GB in all are a small job.'),
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
      'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
      'look also three places and more, beside=, "grid" and "all". Each asks for 27 GB of free memory; a new window of a '

@@ -354,7 +354,7 @@ class Pages(unittest.TestCase):
         from bench import whole                                             # the page and what is foretold say the same
         for (short, twice), (gb, *_) in whole.MEASURED.items():
             self.assertRegex(costs, rf'\b{gb:.0f}\b', (short, twice))
-        for size, planes, gb in ((800, 131, 7), (800, 182, 11), (1600, 182, 17), (2000, 182, 21)):
+        for size, planes, gb in ((800, 131, 8), (800, 182, 11), (1600, 182, 17), (2000, 182, 21)):
             self.assertAlmostEqual(whole.window_gb(size, planes), gb, delta=.65)
             self.assertRegex(costs, rf'\b{gb}\b')
         record = H.ROOT / 'experiments/agent-toolbox-3/window/checks.md'

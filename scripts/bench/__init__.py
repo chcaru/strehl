@@ -167,8 +167,10 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         changed on disk it is refused, and the next call fills it again; one that you opened by its own folder is refused
         only, for the shots are not at hand: it never renders, and waits for nothing.
         A fill looks at the disk and at the memory first. It wants the memory above and 1 GB more to be left that this PC can
-        promise to programs, and 19 to 32 GB of it to be free now. The number in BENCH_NEED_GB takes the place of both. A PC that
-        never has so much is refused at once. A fill is ended when less than 10 GB are free, or after 15 minutes.
+        promise to programs, and 19 to 32 GB of it to be free now. The number in BENCH_NEED_GB takes the place of both. If other
+        programs here take and give memory by leaps, as a large build does, set BENCH_SPARE_GB, say to 12: that much is left over
+        and not 1. Where BENCH_NEED_GB is set, that alone counts. While a fill runs the bench watches the free memory, but not what can
+        still be promised: when other programs grow then, this PC can run out of that, and any program may fail. Beside such a build open no new place. A PC that never has so much is refused at once. A fill is ended when less than 10 GB are free, or after 15 minutes.
         Where BENCH_LOCKS names the lock folder of this PC, it waits until it has the PC to itself: one such job at a time,
         and no small one beside it. The wait has no end of its own. Two of you who ask for the same place at the same time get one fill, if
         the store, the program, the size, the switches, the map and the turn are the same too. Without that name it takes no lock,

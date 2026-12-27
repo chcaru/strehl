@@ -13,7 +13,7 @@ import pathlib
 # (planes with a shorter exposure too, every shot read twice): (GB of its own, GB of it in use at once, minutes)
 MEASURED = {(False, False): (24., 8., '1 to 2'), (True, False): (34., 16., '1.5 to 3'),
             (False, True): (30., 13., '2 to 3'), (True, True): (40., 21., '2 to 4')}
-LEFT = 10., 1.                              # GB of free memory under which a job is ended, and what is asked over the rest
+LEFT = 10., 1.                              # GB of free memory under which a job is ended, and what is asked over the rest: BENCH_SPARE_GB
 HEAVY = 1e9                                 # bytes of shots. A stack of less is a small job, as the made stack is
 SHOTS = ('.arw', '.straw')
 
@@ -23,17 +23,17 @@ Cost.__doc__ = """`planes` of the stack, None if nobody wrote it down; `short`: 
 promise `room` GB and `free` GB are free. `minutes` in words. `said`: what BENCH_NEED_GB says, or None."""
 
 
-def asked():
-    """The number in BENCH_NEED_GB, or None."""
-    said = os.environ.get('BENCH_NEED_GB')
+def asked(name='BENCH_NEED_GB', least=1e-9):
+    """The number of GB in this variable, or None."""
+    said = os.environ.get(name)
     if not said:
         return None
     try:
         need = float(said)
     except ValueError:
-        need = 0
-    if not 0 < need < float('inf'):
-        raise ValueError(f'BENCH_NEED_GB is {said!r}, and that is no number of GB: 20 or 12.5 is one. Nothing was started')
+        need = -1
+    if not least <= need < float('inf'):
+        raise ValueError(f'{name} is {said!r}, and that is no number of GB: 20 or 12.5 is one. Nothing was started')
     return need
 
 
@@ -69,7 +69,9 @@ def foretell(stack, settings=None):
     two = twice(settings or {})
     private, used, minutes = MEASURED[short is not False, two]      # not known: as if it had them, for that takes more
     said = asked()
-    room, free = (said, said) if said else (private + LEFT[1], used + sum(LEFT))
+    spare = asked('BENCH_SPARE_GB', 0)
+    spare = LEFT[1] if spare is None else spare
+    room, free = (said, said) if said else (private + spare, used + LEFT[0] + spare)
     return Cost(planes, short, two, private, room, free, minutes, said)
 
 

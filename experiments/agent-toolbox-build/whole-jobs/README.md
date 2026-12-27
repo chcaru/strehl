@@ -22,10 +22,10 @@ names what the test is shown to catch: it is run against that change too.
 | g | Without `BENCH_LOCKS` no file is made in any lock folder, and the cost is printed before the start | the line is printed only where there is a lock |
 
 One thing is decided here and not in the order. A whole job that waits for MEMORY which small jobs
-could not give back must not stop everybody: then nobody works, and nobody gains. So it holds the
-sign for twelve minutes at most. If the memory is not there by then, it takes the sign down, says
-so, and tries again after a quarter of an hour. In that time small jobs start. Those are the numbers
-of the script that the keeper of this PC has used. Line (c) holds for a job that waits for its turn.
+could not give back must not stop everybody: then nobody works, and nobody gains. At first it held
+the sign for twelve minutes all the same. The real PC showed that this is wrong, see "What the real PC
+showed". Now the sign goes up only when the memory has been in reach for ten looks, a second apart,
+and comes down after three looks without it. Line (c) holds for a job that waits for its turn.
 
 ## What is built
 
@@ -56,6 +56,7 @@ Three things are other than they were:
 MEASURED by other lanes on 2026-12-24 and 26, one run each, on one PC: planes of four shots of 60
 million pixels. The table holds the most that was seen of each kind. The job starts when the PC can
 still promise that and 1 GB more, and when as much is free as the job used at once, and 11 GB more.
+`BENCH_SPARE_GB` names another figure for that 1 GB. `BENCH_NEED_GB` takes the place of all of them.
 
 | | Memory of its own | Waits for: promised, free | Minutes |
 | --- | --- | --- | --- |
@@ -92,6 +93,8 @@ its test fail.
 | f | any sign is taken for its own; the sign is not looked at again after the locks; a read that keeps others from deleting |
 | g | the cost is said only where there is a lock |
 | After the reader | the ticket lies in `queue`; the first keeps back all of its kind; no watcher, or one that is a child of the job; a lock is not looked at again once it is aside; locks are told only at the end; no limit of time; half windows stay; the watcher ends what a done program started; the sign goes round among three; a sign without a job stays |
+| After the real PC | an instant of memory raises the sign; the sign stays when the memory is gone; 8 GB are counted for each running job; the memory is not asked again with the locks in hand; the caller's margin is not read |
+| After the last look | who has not run hands the sign on; the pause is known to its own job alone; only the oldest in reach may count its looks; one that holds two locks counts twice |
 
 Two of these tests were blind at first. The one for (c) passed by luck until small jobs were waiting
 before the whole one came. The one for (b) passed because all small jobs ended within a second of
@@ -101,22 +104,57 @@ The keeper's own waiter was run too, unchanged but for its folder and its waits,
 folder. It waited until the bench's whole job was out, and a second whole job waited until his sign
 was down.
 
+## What the real PC showed
+
+**The one real fill was not run.** It was started twice, by the new `window` in the real lock folder,
+for a new place of the green scarab with 182 planes. Another program on the PC, a large build that is
+not part of this work, held about 45 GB and took and gave ten and more within a minute. The keeper
+stopped the fill before it read a shot: had it begun in a gap, the two together could have run the
+PC out of memory. It is owed, for a day when the PC is free. So the forecast of time and memory has
+not been checked against a fill by this code. UNVERIFIED.
+
+What the waiting showed, MEASURED by a recorder that looked five times a second:
+
+- The first wait lasted 5.6 minutes. The room stood between 0.5 and 25 GB, and 35 were needed. No sign
+  went up. Another lane's small jobs took their tickets and ran.
+- In the second wait the room read 30.2 GB for an instant, 11 seconds after the start. The code
+  added 8 GB that a running small job was guessed to give back, and raised the sign. Fifteen seconds
+  later 0.5 GB were left, and the sign stayed. It would have stood for up to twelve minutes, and all
+  other lanes with it. No test had memory that swings.
+- Both times the job was ended by force from outside, the first time with all that it had started.
+  Seconds later its ticket was gone, the second time its sign too. Another lane's small job took a
+  lock then. The job's own watcher did that. It needs no other program on the new code.
+
+The mend, with tests that were seen to fail on the old code: ten looks before the sign goes up,
+three until it comes down, then a minute in which no whole job raises one. What the running jobs
+give back is read from the programs that they started. The memory is asked once more when every lock
+is in hand. **The longest time that a sign can stand at a stretch without a whole job that runs is
+twelve minutes**: while small jobs that began before do not end, or while the memory comes and goes.
+When the memory stays away it is three looks. After twelve minutes small jobs have a quarter of an
+hour. That time lies in the lock folder, so it holds although the job that gave up is gone.
+
 ## What a reader found
 
-Somebody who wrote none of it read the lock and the two pages, twice, with proofs of their own. In
-no run was a whole job seen beside another job. They found twelve faults the first time and four the
-second. All sixteen are mended, and the reader's three heaviest proofs of the second round were run
-again on the last code. The heaviest faults:
+Somebody who wrote none of it read the lock and the two pages, three times, with proofs of their own.
+In no run was a whole job seen beside another job. They found twelve faults the first time, four the
+second, and four more in the mend that the real PC had asked for. All are mended. The four proofs of
+the last round were run again on the last code by its author, and pass. The heaviest faults:
 
 - A whole job that waited for memory kept the small ones back by its place in the queue. Whole
   tickets now lie in a folder of their own.
 - A window ended by force left its sign, and lanes on older code stopped for good. A watcher outside
   now clears up, also when the job was ended with all that it had started.
 - Three whole jobs that waited for a lock which never came free handed the sign round, and no small
-  job started again. Whoever gives up now takes the sign down for all of its kind.
+  job started again. Whoever gives up now takes the sign down for all of its kind, and only a job
+  that has run hands its sign on.
+- When memory swings, an older whole job that was in reach now and then kept a younger one back for
+  good, though that one's memory was always there. Now each counts its own looks.
 
 ## What is open
 
+- The real fill, and with it the forecast, see above.
+- What another program takes while a whole job runs. The bench looks at the memory before the
+  start. Beside a large build of something else the PC can still run out of it.
 - Whole jobs that follow one another without a gap keep the small ones out for as long as they last.
 - The figures of memory come from one run of each kind, for 131 to 182 planes. ARGUED for others.
 - If a third job takes a lock in the instant in which it lies aside to be compared, the living one's

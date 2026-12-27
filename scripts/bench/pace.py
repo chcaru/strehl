@@ -51,7 +51,9 @@ except ImportError:                                 # beside render.py, run as a
 
 START_GB, STOP_GB, LIMIT_S, SHORT_S, SAY_S = 27.0, 10.0, 15 * 60, 90, 20
 SETTLE_S, BACK_S = 12 * 60, 15 * 60                  # so long a whole job holds the sign and waits; so long it lets the others go then
-GIVES_GB, STEADY = 8.0, 3                           # what a small job may give back when it ends; how many looks the memory has to stand
+# Looks, a second apart: so many with the memory in reach before the sign goes up, so many without it before it comes down, and so many
+# with every lock free and the memory there before it starts. Then the seconds without a sign after the memory went away again.
+NEAR, LOST, STEADY, AGAIN_S = 10, 3, 3, 60
 FLAG = 'raised by a whole job of the bench'
 ENDS = 'all that it started ends with it'
 BELOW_NORMAL = 0x4000 if os.name == 'nt' else 0
@@ -530,20 +532,35 @@ def wholes(root, say=print):
         said = (_read(queue / name) or '').split('\n')
         with contextlib.suppress(ValueError, KeyError, TypeError, IndexError):
             told = json.loads(said[2])
-            float(told['room']), float(told['free']), float(told['after'])
+            float(told['room']), float(told['free'])
             if written_by(queue / name):
                 out.append((name, told))
     return out
 
 
-def _next(root, say=print, more=0.):
-    """The name of the whole job whose turn it is: the oldest that could have its memory, if `more` GB came free. One that asks for
-    more than there is keeps back none of its kind. While one has let the small jobs go it is nobody's turn: else three of them
-    would hand the sign round, and no small job would ever start."""
-    line = wholes(root, say)
-    if any(told['after'] > time.time() for _, told in line):
+def _pause(root, more=0):
+    """Seconds for which no whole job may raise a sign, for one has let the small jobs go; `more` makes it so many at least. It lies in
+    the lock folder and not in a ticket: whoever let them go may be gone himself."""
+    file, now = root / 'whole' / '.pause', time.time()
+    try:
+        left = float(_read(file) or 0) - now
+    except ValueError:                              # somebody writes it at this moment
+        left = 0
+    left = left if 0 < left < max(BACK_S, AGAIN_S) + 60 else 0       # more than that: the clock was set back
+    if more > left:
+        left = more
+        with contextlib.suppress(OSError):
+            file.write_text(repr(now + more), 'utf-8')
+    return left
+
+
+def _next(root, say=print, more=(0., 0.)):
+    """The name of the whole job whose turn it is: the oldest that could have its memory, if `more` came free, as for `_short`. One
+    that asks for more than there is keeps back none of its kind. In a pause it is nobody's turn: else three of them would hand the
+    sign round, and no small job would ever start."""
+    if _pause(root):
         return None
-    return next((name for name, told in line if not _short(told['room'], told['free'], more)), None)
+    return next((name for name, told in wholes(root, say) if not _short(told['room'], told['free'], more)), None)
 
 
 def _sign(ticket):
@@ -564,7 +581,8 @@ def _raise(flag, sign):
 
 
 def _pass_on(root, sign, say, on=True):
-    """Take one's own sign down, or hand it to the whole job that comes next, if `on`. Another's stays. Under `_gate`, and when one's own
+    """Take one's own sign down, or hand it to the whole job that comes next, if `on`: only one that has run hands it on, for with a
+    handed sign a new wait begins. Another's stays. Under `_gate`, and when one's own
     ticket is gone: so nobody hands it to a job that is just leaving."""
     flag = root / 'quiet.flag'
     if sign and _take_away(flag, sign):
@@ -598,11 +616,25 @@ def _each(*steps):
         raise wrong
 
 
-def _short(asks_room, asks_free, more=0.):
-    """What of its memory is not there, in words, if `more` GB came free; '' if all is."""
+def _gives(root):
+    """GB that the running jobs give back when they end, of what can be promised and of the free memory: what the programs that they
+    started hold now. A job that nobody can find by its lock gives nothing."""
+    private = used = 0
+    for who in {written_by(lock / 'owner.txt') for lock in root.glob('gpu*.lock')} - {None}:        # one may hold two of them
+        with contextlib.suppress(psutil.Error):
+            holder = psutil.Process(who[0])
+            for child in holder.children(recursive=True) if abs(holder.create_time() - who[1]) < 2 else ():
+                with contextlib.suppress(psutil.Error):
+                    m = child.memory_info()
+                    private, used = private + getattr(m, 'private', m.rss), used + m.rss
+    return private / 2 ** 30, used / 2 ** 30
+
+
+def _short(asks_room, asks_free, more=(0., 0.)):
+    """What of its memory is not there, in words, if `more` came free: GB that can be promised, and GB of free memory. '' if all is."""
     (now, _), free = room(), available()
-    return ' and '.join([f'{has:.0f} GB {what}, {need:.0f} are needed' for has, need, what in (
-        (now, asks_room, 'can still be promised to programs'), (free, asks_free, 'of memory are free')) if has + more < need])
+    return ' and '.join([f'{has:.0f} GB {what}, {need:.0f} are needed' for has, need, what, comes in (
+        (now, asks_room, 'can still be promised to programs', more[0]), (free, asks_free, 'of memory are free', more[1])) if has + comes < need])
 
 
 @contextlib.contextmanager
@@ -640,11 +672,13 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
     queue, flag, me = root / 'whole', root / 'quiet.flag', threading.get_ident()
     queue.mkdir(exist_ok=True)
     guard(root)
-    ticket, sign, got, raised, after, steady, began, told, turned = None, '', [], None, 0, 0, time.time(), False, True
+    ticket, sign, got, raised, began, told, away_told, turned, ran = None, '', [], None, time.time(), False, False, True, False
+    near = lost = steady = 0
 
-    def leave(on=True):
+    def leave(on=False, pause=0):
         """The ticket and the sign, in one stroke for all who look by `_gate`."""
         with _gate(root):
+            _pause(root, pause)
             if ticket:
                 away(ticket)
             _pass_on(root, sign, say, on)
@@ -660,31 +694,43 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
                 ticket = None
             if ticket is None:
                 ticket = take(queue, who, what, json.dumps({'private': cost.private, 'room': cost.room, 'free': cost.free,
-                                                            'minutes': cost.minutes, 'after': after}) + '\n')
+                                                            'minutes': cost.minutes}) + '\n')
                 sign, raised = _sign(ticket), None
             stands, now, taken = _read(flag), time.time(), list(root.glob('gpu*.lock'))
-            back = GIVES_GB * len(taken)
+            back = _gives(root)
             lacks = _short(cost.room, cost.free, back)
             if stands and stands == sign:
                 raised = raised or now
                 steady = 0 if taken or lacks else steady + 1
+                lost = lost + 1 if lacks else 0
                 if steady >= STEADY:
-                    if _all_locks(root, who, what, got) and _read(flag) == sign:       # whoever keeps the PC may have raised his in between
+                    # Whoever keeps the PC may have raised his sign in between, and another program may have taken the memory.
+                    if _all_locks(root, who, what, got) and _read(flag) == sign and not _short(cost.room, cost.free):
                         break
                     while got:
                         drop(None, *got[-1][::-1])
                         got.pop()
-                elif now - raised > SETTLE_S:
+                if lost >= LOST:                                # nobody stands still for one that cannot begin
+                    if not away_told:
+                        say(f'  {what}: its memory went away again: {lacks}{_or(setting)}. The sign is down and small jobs go on. It looks again '
+                            f'in {_span(AGAIN_S)}, and so each time')
+                    away_told = True
+                    leave(pause=AGAIN_S)
+                    ticket = None
+                    continue
+                if now - raised > SETTLE_S:
                     names = ', '.join(sorted(lock.name for lock in taken))
-                    say(f'  {what}: {names + " did not come free" if taken else lacks + _or(setting)}. No small job started for '
+                    say(f'  {what}: {names + " did not come free" if taken else lacks + _or(setting) if lacks else "a lock could not be taken"}. No small job started for '
                         f'{_span(SETTLE_S)}. They may go now, and it tries again in {_span(BACK_S)}')
-                    after = now + BACK_S
-                    leave(on=False)
+                    leave(pause=BACK_S)
                     ticket = None                               # a new one, behind the others of its kind
                     continue
             else:
-                raised, steady = None, 0
-                if stands is None and _next(root, say, back) == ticket.name:
+                raised, steady, lost = None, 0, 0
+                # An instant of memory is none. Each counts for itself: an older one in reach now and then does not keep it back for good.
+                near = near + 1 if stands is None and not lacks and not _pause(root) else 0
+                if near >= 2 * NEAR or near >= NEAR and _next(root, say, back) == ticket.name:
+                    near = 0
                     _raise(flag, sign)
                     continue
             if not told and now - began >= SAY_S:
@@ -692,6 +738,7 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
                 say(f'  {what}: waiting for the PC to itself. {_why_whole(root, ticket, sign, cost, setting)}')
             time.sleep(1)
         if turned:
+            ran = True
             _mine.append(me)
             _whole.append(me)
         yield turned
@@ -700,7 +747,7 @@ def _whole_turn(root, who, what, cost, say, setting, ready):
             _whole.remove(me)
             _mine.remove(me)
         # The sign goes on while the locks are still held, so that nobody slips in between.
-        _each(leave, *(functools.partial(drop, None, lock, text) for text, lock in got))
+        _each(functools.partial(leave, ran), *(functools.partial(drop, None, lock, text) for text, lock in got))
 
 
 def _span(s):
@@ -711,7 +758,7 @@ def _why_whole(root, ticket, sign, cost, setting):
     """What a whole job waits for, in words."""
     taken, stands = sorted(root.glob('gpu*.lock')), _read(root / 'quiet.flag')
     before = [n for n, _ in wholes(root) if n < ticket.name] if _next(root) not in (None, ticket.name) else []
-    lacks = _short(cost.room, cost.free, 0 if stands == sign else GIVES_GB * len(taken))
+    lacks = _short(cost.room, cost.free, (0, 0) if stands == sign else _gives(root))
     if before:
         out = [f'{len(before)} of its kind before it']
     elif stands is not None and stands != sign:
@@ -735,6 +782,8 @@ def standing(root):
     out.append(f'{free:.0f} GB of memory are free, and {now:.0f} of {most:.0f} GB can still be promised to programs')
     if (root / 'quiet.flag').exists():
         out.append(f'No small job starts: {_flag_says(root)}')
+    if _pause(root):
+        out.append(f'Small jobs go before any whole one for {_span(_pause(root))} more: one let them go, for its turn did not come')
     runs = {}                                       # by the program: a whole job wrote its locks one after the other
     for lock in sorted(root.glob('gpu*.lock')):
         runs.setdefault(written_by(lock / 'owner.txt') or lock.name, []).append(lock)
@@ -748,9 +797,8 @@ def standing(root):
         with contextlib.suppress(ValueError, KeyError, IndexError, TypeError):
             c = json.loads(said[2])
             state = 'runs now' if len(runs.get(written_by(t), ())) >= len(doors(root)) else 'waits' + (', but ITS PROGRAM IS GONE' if gone(t) else '')
-            wait = f'. It lets the small jobs go for {_span(c["after"] - time.time())} more' if c['after'] > time.time() else ''
             out.append(f'a whole job {state}: {said[0]}. It expects {c["private"]:.0f} GB and {c["minutes"]} minutes, and starts with '
-                       f'{c["free"]:.0f} GB free and {c["room"]:.0f} to be promised{wait}')
+                       f'{c["free"]:.0f} GB free and {c["room"]:.0f} to be promised')
     out.append(f'{small} small job{"s wait" if small != 1 else " waits"}')
     return out
 

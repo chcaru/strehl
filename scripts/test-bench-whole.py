@@ -55,7 +55,7 @@ import sys, os, time, pathlib, threading
 sys.path.insert(0, {str(HERE)!r})
 import bench
 from bench import pace, render, whole
-pace.SAY_S, pace.STEADY = 1, 1
+pace.SAY_S, pace.STEADY, pace.NEAR = 1, 1, 1
 pace.available = render.available = lambda: 64.
 pace.room = lambda: (200., 200.)
 bench.HEAVY = whole.HEAVY = 10
@@ -93,7 +93,7 @@ class Whole(unittest.TestCase):
         self.env = {'BENCH_STORE': str(self.store), 'BENCH_PROGRAM': str(self.program), 'LOCALAPPDATA': str(self.root),
                     'BENCH_LOCKS': str(self.locks), 'BENCH_HOME': str(self.root / 'home')}
         for patch in (mock.patch.dict(os.environ, self.env), *(mock.patch.object(*p) for p in (
-                (bench, 'HEAVY', 10), (whole, 'HEAVY', 10), (pace, 'STEADY', 1), (pace, 'SAY_S', 0), (pace, 'guard', lambda root: None),
+                (bench, 'HEAVY', 10), (whole, 'HEAVY', 10), (pace, 'STEADY', 1), (pace, 'NEAR', 1), (pace, 'SAY_S', 0), (pace, 'guard', lambda root: None),
                 (pace, 'available', lambda: 64.), (render, 'available', lambda: 64.), (pace, 'room', lambda: (200., 200.))))):
             patch.start()
             self.addCleanup(patch.stop)
@@ -136,7 +136,7 @@ class Whole(unittest.TestCase):
 
     def left(self):
         """What lies in the lock folder, but for the empty folder of the whole jobs, with the file by which one program at a time sweeps."""
-        return sorted(p.relative_to(self.locks).as_posix() for p in self.locks.rglob('*') if p.name not in ('whole', '.sweep.lock'))
+        return sorted(p.relative_to(self.locks).as_posix() for p in self.locks.rglob('*') if p.name not in ('whole', '.sweep.lock', '.pause'))
 
     def small(self, seconds=.05):
         """Whether a small job starts within so long, as an older bench would let it: it counts the tickets in `queue` alone."""
@@ -285,6 +285,7 @@ class Whole(unittest.TestCase):
             said, _ = self.wait_for(self.window, 3)
             self.assertIn('gpu.lock did not come free', said)
             self.assertEqual(self.left(), ['gpu.lock', 'gpu.lock/owner.txt', 'queue', 'slots.txt'])
+            (self.locks / 'whole/.pause').unlink()                              # else the next would have to wait it out
             began, seen = time.time(), []
 
             def look():
@@ -440,10 +441,90 @@ class Whole(unittest.TestCase):
                        'pace.SETTLE_S, pace.BACK_S = 2, 60\n' + WINDOW, self.shots, 8)
         self.until(self.flag.exists)
         self.until(lambda: not self.flag.exists())
-        self.until(lambda: any(told['after'] > time.time() for _, told in pace.wholes(self.locks)))
+        self.until(lambda: pace._pause(self.locks))
         self.assertTrue(self.small(5))
-        self.assertIn('It lets the small jobs go for', ' '.join(H.queue().split()))
-        self.assertIn('they may go now', ''.join(w.said).lower())
+        self.assertIn('Small jobs go before any whole one for', ' '.join(H.queue().split()))
+        self.assertIn('The sign is down and small jobs go on', ''.join(w.said))
+
+    def swings(self, words, **more):
+        """A whole job on a PC where another program's memory swings: `words` gives the room by how often it was asked, with `up`: does the sign stand."""
+        w = self.child('n = [0]\nflag = pathlib.Path(os.environ["BENCH_LOCKS"]) / "quiet.flag"\ndef room():\n    n[0] += 1\n    up = flag.exists()\n'
+                       f'    return ({words}), 200.\npace.room = room\n' + '\n'.join(f'pace.{k} = {v}' for k, v in more.items()) + '\n' + WINDOW, self.shots, 8)
+        self.until(lambda: pace.wholes(self.locks))
+        return w
+
+    def stands(self, seconds):
+        """The longest time that the sign stood, and how often it went up, in so many seconds."""
+        end, since, longest, ups = time.time() + seconds, None, 0, 0
+        while time.time() < end:
+            if self.flag.exists():
+                ups += since is None
+                since = since or time.time()
+                longest = max(longest, time.time() - since)
+            else:
+                since = None
+            time.sleep(.02)
+        return longest, ups
+
+    def test_an_instant_of_memory_raises_no_sign(self):
+        """Seen on the real PC: the owner's build let 20 GB go for a second, and took them again."""
+        self.swings('90. if time.time() % 5 < 1.2 else 3.', NEAR=3)
+        self.assertEqual(self.stands(15), (0, 0))
+        self.assertTrue(self.small(5))
+
+    def test_the_sign_comes_down_when_the_memory_goes_again(self):
+        """While a small job still runs, and with none: then nobody would stand still for a job that cannot begin."""
+        for busy in (True, False):
+            if busy:
+                holds = self.child('small("small", 60)')
+                self.until(lambda: (self.locks / 'gpu.lock').exists())
+            w = self.swings('3. if up or n[0] > 40 else 90.', NEAR=1, STEADY=5, LOST=3, AGAIN_S=60)
+            self.until(self.flag.exists)
+            longest, ups = self.stands(12)
+            self.assertLess(longest, 6)
+            self.assertEqual(ups, 1, 'it went up again at once')                    # it stood when the count began
+            self.assertTrue(self.small(5))
+            self.assertIn('The sign is down', ''.join(w.said))
+            self.assertEqual(self.stacks(), [])
+            for p in (w, holds):
+                p.kill()
+                p.wait()
+            self.until(lambda: not pace.wholes(self.locks))
+            (self.locks / 'whole/.pause').unlink()
+
+    def test_the_memory_is_asked_once_more_with_every_lock_in_hand(self):
+        w = self.swings('3. if len(list(flag.parent.glob("gpu*.lock"))) == 3 else 90.')
+        self.until(self.flag.exists)
+        time.sleep(5)
+        self.assertEqual(self.stacks(), [])
+        self.assertIsNone(w.poll())
+
+    def test_what_the_running_jobs_give_back_is_what_they_hold(self):
+        """Not a guess for each: a light one gives nothing, and would bring the sign up again and again."""
+        holds = self.child('import subprocess\nwith pace.held("small", need=0):\n    b = subprocess.Popen([sys.executable, "-c", "x = bytearray(300 << 20); print(1, flush=True); input()"], '
+                           'stdin=subprocess.PIPE, stdout=subprocess.PIPE)\n    b.stdout.readline(); print("big", flush=True); time.sleep(60)')
+        self.until(lambda: any('big' in line for line in holds.said))
+        for gb in pace._gives(self.locks):
+            self.assertTrue(.28 < gb < .6, gb)
+        (self.locks / 'gpu2.lock').mkdir()
+        (self.locks / 'gpu2.lock/owner.txt').write_text((self.locks / 'gpu.lock/owner.txt').read_text())       # it holds two
+        (self.locks / 'gpu3.lock').mkdir()
+        (self.locks / 'gpu3.lock/owner.txt').write_text('made by hand')
+        self.assertLess(pace._gives(self.locks)[0], .58)
+        self.swings('30.')
+        self.assertEqual(self.stands(6), (0, 0))
+
+    def test_a_margin_that_the_caller_sets(self):
+        with mock.patch.dict(os.environ, BENCH_SPARE_GB='12'):
+            self.assertEqual(whole.foretell(self.shots)[4:6], (46., 38.))
+            os.environ['BENCH_NEED_GB'] = '20'
+            self.assertEqual(whole.foretell(self.shots)[4:6], (20., 20.))
+            del os.environ['BENCH_NEED_GB']
+            for said in ('-1', 'much', 'nan', 'inf'):
+                os.environ['BENCH_SPARE_GB'] = said
+                with self.assertRaisesRegex(ValueError, 'BENCH_SPARE_GB'):
+                    whole.foretell(self.shots)
+        self.assertEqual(whole.foretell(self.shots)[4:6], (35., 27.))
 
     def test_one_that_asks_too_much_keeps_none_of_its_kind_back(self):
         big = self.child('pace.room = lambda: (30., 200.)\n' + WINDOW, self.shots, 8)
@@ -470,6 +551,43 @@ class Whole(unittest.TestCase):
         self.assertGreater(len(starts), 30)
         self.assertEqual(self.stacks(), [])
         self.assertIsNone(stream.poll())
+
+    def test_who_leaves_without_having_run_hands_no_sign_on(self):
+        """Another has made the window, or somebody pressed Ctrl+C. Each would begin a new wait with the sign of the one before."""
+        lock = self.locks / 'gpu3.lock'
+        lock.mkdir()
+        (lock / 'owner.txt').write_text('made by hand')
+        end = time.time() + 5
+        for k in (1, 2, 3):                                                     # in turn: within one second the number of the program decides
+            self.child(f'pace.NEAR = 3\nwith pace.whole("a", whole.foretell(sys.argv[1]), ready=lambda: time.time() > {end + k * 5}): pass', self.shots)
+            self.until(lambda: len(pace.wholes(self.locks)) == k)
+            time.sleep(1.1)
+        self.until(self.flag.exists)
+        longest, ups = self.stands(end + 17 - time.time())
+        self.assertGreater(ups, 1)
+        self.assertLess(longest, 9)
+
+    def test_the_pause_outlives_the_job_that_gave_up(self):
+        lock = self.locks / 'gpu3.lock'
+        lock.mkdir()
+        (lock / 'owner.txt').write_text('made by hand')
+        text = 'pace.SETTLE_S, pace.BACK_S = 3, 60\n' + WINDOW
+        first = self.child(text, self.shots, 8)
+        self.until(self.flag.exists)
+        self.child(text, self.shots, 24)
+        self.until(lambda: len(pace.wholes(self.locks)) == 2 and not self.flag.exists())
+        first.kill()
+        first.wait()
+        self.assertEqual(self.stands(8), (0, 0))
+        self.assertIn('Small jobs go before any whole one for', ' '.join(H.queue().split()))
+        self.assertTrue(self.small(5))
+
+    def test_an_older_one_in_reach_now_and_then_keeps_none_back(self):
+        swing = 'pace.NEAR = 5\npace.room = lambda: (60. if int(time.time() / 3) % 2 else 40., 200.)\n' + WINDOW
+        older = self.child(swing, self.shots, 8, BENCH_NEED_GB='50')
+        self.until(lambda: pace.wholes(self.locks))
+        self.done(self.child(swing, self.shots, 24, BENCH_NEED_GB='20'), seconds=60)
+        self.assertIsNone(older.poll())
 
     def test_a_sign_whose_job_is_over_comes_down(self):
         """Its program lives, and could not take it down."""

@@ -35,7 +35,9 @@ What the driver does, so that you need not:
   `run` takes no lock, says so, and waits for nothing, memory neither.
 - **A render has the PC to itself.** It reads the whole stack: 24 to 40 GB of memory. It says what it
   expects, waits until no other job runs and the memory is there, and the wait has no end of its own.
-  Once the memory is in reach no small job starts until it is done. While it is not, they go on.
+  Once the memory is in reach no small job starts until it is done. While it is not, they go on. Beside
+  a large build of something else set `BENCH_SPARE_GB`, the GB to leave over, or do not start one.
+  Where `BENCH_NEED_GB` is set, that alone counts.
   Without `BENCH_LOCKS` it looks at the memory once and refuses where that is too short. A job of your
   own that reads a whole stack does the same under `with render.whole(what, folder):`. Give it
   `switches=`, or the recipe, for with a second read of every shot it takes more. With `BENCH_LOCKS`
