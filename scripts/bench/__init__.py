@@ -26,6 +26,10 @@ import time
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
 
+from . import pins as _pins
+
+_pins.ready()                                            # before anything that a Python might lack is loaded
+
 import numpy as np
 import psutil
 
