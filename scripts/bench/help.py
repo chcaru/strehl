@@ -174,6 +174,8 @@ PYTHON = (                                      # `python scripts/bench python`:
     ('Another version', 'the bench starts all the same. The list has the versions of one PC on which the tests pass, and nobody has tried others. '
      'If a call fails or a number differs, try the version of the list first.'),
     ('Another import', 'whoever imports one more package in scripts/, shelf/, studies/ or finishes/ gives it a line in the list. python scripts/test-bench-env.py fails until it has one.'),
+    ('A TIFF packed with LZW or JPEG', 'is read only where the package imagecodecs is here too. Nothing here imports it, so the list '
+     'has it not. The refusal of tifffile names it.'),
     ('The rest', SETUP))
 PYTHON_ASKED = ('python', 'install', 'requirements', 'requirements.txt', 'pip', 'packages', 'what do i need', 'what does it need')
 RENDERS = ('from bench import render, stack',
