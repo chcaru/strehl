@@ -1,11 +1,12 @@
-"""The glints of the one-exposure master laid over the cure's whole master: python -B mix-whole.py <on master.tiff> [folder for the mixed master] [folder of judged.py]
+"""The glints of the one-exposure master laid over the cure's whole master: python -B mix-whole.py <on master.tiff> [folder for the mixed master] [folder of judged.py] [final]
 Its tests, with the inputs that must fail: python -B test-mix.py
 
 It asks four things and refuses at the first that is wrong: is the record beside the master its own, with exactly the switches that were asked for; is every px
 a number; do the two masters lie on each other at the kept windows; is every px of the mix a number. It writes `master.part.tiff`, strip by strip, each strip
 read with REACH px more on both sides (two strips in memory, never a master), and gives it its name last: a `master.tiff` is whole and has its record.
 
-ONE master may pass the third question though it is over the line: RULED, by its fingerprint. Then the mix is a TRIAL: its folder and its record say so."""
+ONE master may pass the third question though it is over the line: RULED, by its fingerprint. Then the mix is a TRIAL: its folder and its record say so, unless the
+fourth word is `final`: then the record says by whose word."""
 from base import *
 import hashlib, json, re, shutil, tomllib                                       # noqa: E401
 import tifffile
@@ -18,6 +19,7 @@ ASKED = {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_PYRAMID_COARSE_EVIDENCE': '
          'STREHL_PYRAMID_ONE_EXPOSURE': 'on', 'STREHL_SITE_LIFT_DETAIL': 'whole'}
 PLACES = {'STREHL_CACHE_DIR', 'STREHL_HIGHLIGHT_REPORT', 'STREHL_WARPMAP'}      # what the driver sets anew for each render; their values are never printed
 RULED = {'5841a434f4752d4a': 'over the line, and taken for a TRIAL alone: the independent reader\'s ruling in the section "The refused master" of its review, and the root\'s word on it'}
+FINAL = RULED['5841a434f4752d4a'].split(',')[0] + ', and taken for the final by the root\'s written word, after the independent reader had read the trial (the section "The trial" of its review) and with the two mends of part 13'
 sha = lambda p: hashlib.file_digest(open(p, 'rb'), 'sha256').hexdigest()
 numbers = lambda file: sum(int((~np.isfinite(np.asarray(m[y:y + ROWS]))).any(-1).sum() if m.ndim == 3 else (~np.isfinite(np.asarray(m[y:y + ROWS]))).sum())
                            for m in [tifffile.memmap(file, mode='r')] for y in range(0, len(m), ROWS))
@@ -81,7 +83,7 @@ def lie(on, cure=None):
     return ''
 
 
-def lay(on, cure, out, held=(), gone=None):
+def lay(on, cure, out, held=(), gone=None, wider=()):
     """Writes the mix into `out`, a copy of the cure's file. Gives the px touched and covered, and the whole mask in 8 bits, as the file lies.
     `gone`: px that go back to the cure, True where, as the file lies: pieces that were looked at and failed (judged.py)."""
     P, C, X = (tifffile.memmap(f, mode=m) for f, m in ((on, 'r'), (cure, 'r'), (out, 'r+')))
@@ -89,8 +91,11 @@ def lay(on, cure, out, held=(), gone=None):
         raise Not(f'the two masters differ in form: {P.shape} {P.dtype} and {C.shape} {C.dtype}')
     whole, touched, covered, none, W = np.zeros(C.shape[:2], np.uint8), 0, 0., 0, C.shape[1]
     for y in range(0, len(C), ROWS):
-        a, b = max(0, y - M.REACH), min(len(C), y + ROWS + M.REACH); o, c = np.array(P[a:b]), np.array(C[a:b]); s = np.s_[y - a:min(y + ROWS, len(C)) - a]
-        m = M.rule(o, c)[s]
+        a, b = max(0, y - M.REACH - 16), min(len(C), y + ROWS + M.REACH + 16); o, c = np.array(P[a:b]), np.array(C[a:b]); s = np.s_[y - a:min(y + ROWS, len(C)) - a]
+        m = M.rule(o, c)
+        if len(wider):
+            i, j = np.mgrid[a:b, :W]; m = hand.wider(m, i, W - 1 - j, wider)
+        m = m[s]
         if len(held):                                                           # upright x is the file's row, upright y runs against its column
             i, j = np.mgrid[y:y + len(m), :W]; m = hand.less(m, i, W - 1 - j, held)
         if gone is not None: m = np.where(gone[y:y + len(m)], 0, m).astype(m.dtype)
@@ -102,32 +107,32 @@ def lay(on, cure, out, held=(), gone=None):
     return touched, covered, whole
 
 
-def record(on, cure, note, part, beside, touched, covered, held, trial, back):
+def record(on, cure, note, part, beside, touched, covered, held, trial, back, wider, final):
     """`master.tiff.made.toml`: what `remake` asks of a merge. `note`: what the cure's merge owes."""
     one = tomllib.loads(pathlib.Path(f'{on}.made.toml').read_text('utf-8')); q = json.dumps
     owed = list(dict.fromkeys([*note['owed'], *one['owed'], 'the mix of two merges by a mask, made for this one photograph: an independent reading']))
     beside.write_text('\n'.join([
         '# Two merges of one stack, mixed by a mask: experiments/quality-fixes-2026-12-18/qf-scarabglints.md', 'format = 0', 'picture = "master.tiff"', f'picture_sha256 = {q(sha(part))}',
         f'of = {{ skin = {q(sha(cure))}, glints = {q(sha(on))} }}', f'mask = {{ px_touched = {touched}, px_covered = {round(covered)} }}',
-        f'held_by_hand = {q([f"{X},{Y}, {r} px, share {s}: {why}" for X, Y, r, s, why in held])}', f'given_back = {q(back)}',
-        f'marks = {q(sorted({*note["marks"], *one["marks"], "MIXED", *(["TRIAL"] if trial else [])}))}', *([f'trial = {q(trial)}'] if trial else []), f'owed = {q(owed)}']) + '\n', 'utf-8')
+        f'held_by_hand = {q([f"{X},{Y}, {r} px, share {s}: {why}" for X, Y, r, s, why in held])}', f'given_back = {q(back)}', f'edge_moved_by_hand = {q([f"{line}, {px} px out, soft over {soft} px: {why}" for line, _, px, soft, why in wider])}',
+        f'marks = {q(sorted({*note["marks"], *one["marks"], "MIXED", *(["TRIAL"] if trial and not final else [])}))}', *([f'trial = {q(trial)}'] if trial and not final else []), *([f'ruled = {q(final)}'] if trial and final else []), f'owed = {q(owed)}']) + '\n', 'utf-8')
 
 
-def make(on, cure, out, note, held=(), trial='', gone=None, back=()):
+def make(on, cure, out, note, held=(), trial='', gone=None, back=(), wider=(), final=''):
     """`out`, a folder, gets master.tiff, its record, the depth map and mask.npy. Both masters were asked before."""
-    on, cure, out = map(pathlib.Path, (on, cure, out)); final, part = out / 'master.tiff', out / 'master.part.tiff'
-    if trial and 'TRIAL' not in out.name:
+    on, cure, out = map(pathlib.Path, (on, cure, out)); whole_, part = out / 'master.tiff', out / 'master.part.tiff'
+    if trial and not final and 'TRIAL' not in out.name:
         raise Not(f'this master is for a trial alone, and the folder {out.name} does not say TRIAL')
-    if final.exists():
-        raise Not(f'{final} is there: nothing is written over')
+    if whole_.exists():
+        raise Not(f'{whole_} is there: nothing is written over')
     for what, f in (('the new master', on), ('the cure\'s', cure)):
         if n := numbers(f):
             raise Not(f'{n} px of {what} are no number')
     out.mkdir(parents=True, exist_ok=True); shutil.copyfile(cure, part)
-    touched, covered, whole = lay(on, cure, part, held, gone)                         # if this stops, only the .part is left; the next run writes over it
+    touched, covered, whole = lay(on, cure, part, held, gone, wider)                         # if this stops, only the .part is left; the next run writes over it
     shutil.copyfile(cure.with_name('result.depth.tif'), out / 'result.depth.tif'); np.save(out / 'mask.npy', whole)
-    record(on, cure, note, part, out / 'master.tiff.made.toml', touched, covered, held, trial, list(back)); os.replace(part, final)
-    return final, touched, covered
+    record(on, cure, note, part, out / 'master.tiff.made.toml', touched, covered, held, trial, list(back), wider, final); os.replace(part, whole_)
+    return whole_, touched, covered
 
 
 if __name__ == '__main__':
@@ -135,5 +140,5 @@ if __name__ == '__main__':
     named(on); trial = lie(on); out, gone, back = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else G / ('mixed-TRIAL' if trial else 'mixed'), None, []
     if len(sys.argv) > 3:                                                       # judged.py's folder: which pieces went back, and why
         gone, back = np.load(pathlib.Path(sys.argv[3]) / 'gone.npy', mmap_mode='r'), json.loads((pathlib.Path(sys.argv[3]) / 'back.json').read_text('utf-8'))
-    final, touched, covered = make(on, MASTER['cure'], out, next(m for m in card['merge'] if m['sha256'] == of), hand.HELD, trial, gone, back)
+    final, touched, covered = make(on, MASTER['cure'], out, next(m for m in card['merge'] if m['sha256'] == of), hand.HELD, trial, gone, back, hand.WIDER, FINAL if 'final' in sys.argv[4:] else '')
     print(f'{final}: px that are no number: 0 in both masters and in the mix; {touched} px touched, {touched / (9504 * 6336):.2%} of the frame; {len(back)} pieces given back; sha256 {sha(final)}')
