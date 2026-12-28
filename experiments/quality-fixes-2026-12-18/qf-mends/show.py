@@ -39,7 +39,7 @@ def text(page, words, x, y, size, colour):
 
 
 def sheet():
-    old, new, (names, foot) = file('newer'), file('candidate'), SHOWN
+    old, new, (names, foot) = file('newer'), file('candidate-3'), SHOWN
     parts = []
     for name in WINDOWS:                                                        # the whole square of the shot, not only the mended part
         w, some = opened(name), [s for s in names if s[0] == name]
@@ -62,12 +62,12 @@ def sheet():
             row[78:78 + SIDE * TIMES, at:at + SIDE * TIMES] = (np.asarray(a[c]) // 257).astype(np.uint8)[..., ::-1].repeat(TIMES, 0).repeat(TIMES, 1)
         rows.append(row)
     head = np.full((50, WIDE, 3), 18, np.uint8)
-    text(head, 'Green scarab, second candidate: four of its places. 3 times enlarged.', 4, 34, .8, (235, 235, 235))
+    text(head, 'Green scarab, third candidate: four of its places. 3 times enlarged.', 4, 34, .8, (235, 235, 235))
     low = np.full((14 + 26 * len(foot), WIDE, 3), 18, np.uint8)
     for n, words in enumerate(foot):
         text(low, words, 4, 24 + 26 * n, .58, (200, 200, 200))
     page = np.vstack([head, *rows, low])
-    out = G / 'candidate-2' / 'for-the-owner.png'
+    out = G / 'candidate-3' / 'for-the-owner.png'
     out.parent.mkdir(exist_ok=True)
     out.write_bytes(cv2.imencode('.png', page)[1])
     print(out, page.shape)

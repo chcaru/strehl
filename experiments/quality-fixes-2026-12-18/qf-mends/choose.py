@@ -66,6 +66,10 @@ REFUSED = {
 }
 # Small discs that were taken out of a mend by hand, x, y, px: each because of a line that failed or of the review, which README.md tells
 HOLD = {'one': [(4242, 5374, 5)], 'two': [(1855, 3476, 9), (1952, 3434, 7)], 'three': [(3176, 1489, 7), (3792, 2660, 7), (3184, 1486, 5), (3166, 1486, 5), (3642, 2225, 5), (3518, 2762, 4), (3424, 2183, 4), (3183, 2134, 4), (3100, 1875, 5), (3759, 2569, 4)]}
+# Those of them that the author held back in the first round, for line 4 of it; the other nine are of the review and of the search after it
+OWN = [(1855, 3476, 9), (1952, 3434, 7), (3176, 1489, 7), (3792, 2660, 7)]
+# The tenth, by the last look of the review and the root's own line. disc.py lays it into the finished picture, so that no px outside it moves
+LAST = (4261, 4881, 5)
 # For the control with mends on purpose: places whose figures were seen before, so that none of them is drawn by lot
 SEEN = {'one': [(4616, 4544), (4632, 4816), (4520, 4812), (4560, 4644), (4576, 5012), (4304, 4972), (4528, 4508), (4252, 4668), (4104, 4532)], 'two': [], 'three': [(4224, 2400)]}
 # Mended on purpose, four a window by lot of those that `lost` calls soft: what the author's eye saw on the sheets, written before any figure was read.

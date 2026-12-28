@@ -7,7 +7,8 @@ before any run, in [pass-lines.md](pass-lines.md). Of the lines 0 to 4, which we
 1, 2 and 4 failed as they are written. A reviewer looked at the first candidate and asked for
 [a small second round](#the-second-round). The sections before that one tell of the first candidate,
 with what the review put right in them. Where it says so a figure is the reviewer's, and the rest
-was run and read by the author. The reviewer has not seen the second candidate yet.
+was run and read by the author. The reviewer has looked at the second candidate too: place it as a
+candidate. [One disc more](#the-third-candidate) makes the third, which is the one that stands.
 
 ![Three of the mends at three times: the sharp shot, the newer final, the candidate](three-mends.jpg)
 
@@ -137,8 +138,10 @@ With the parts carried on and the three discs of the review it named 1,089 place
 one colour. The author looked at all of them beside the shot and the planes of every depth, and at
 169 places once more, larger. Six more discs came of it. After them it names 1,085, and those near a
 disc or the widened part were looked at again. The reviewer's own search (`r25`), run by the author
-on the new pictures, names 46 places, and those were looked at too. What is left is the rims and
-rings of blurred glints, their grain, and haze that went, but for the three told below.
+on the new pictures, names 42 places, and those were looked at too. (46 was the count in the first
+candidate, and this record gave it here by mistake.) What is left is the rims and rings of blurred
+glints, their grain, and haze that went, but for the three told below and for 4261,4881, which the
+author had passed over.
 
 **Held back, nine discs of 4 or 5 px**, three by the review's word and six from the search. Steps of
 255 over the ring round the place, red, green, blue (MEASURED). "Second" is after the disc.
@@ -160,7 +163,10 @@ The last lies in a part that was carried on. There the new part alone had it at 
 back when one of its colours fell.
 
 **Named, real, and not held back, three.** Each is a bright green or blue glint whose red alone is
-less, and the shot has as little of it. As a light none is dimmer: that red was haze over it.
+less, and the shot has as little of it. The reviewer's figures for the red over the ring: 5, 19 and
+23 in the shot through the same finish, 6, 17 and 22 in the candidate, 13, 28 and 31 in the newer
+final. In the light itself, before any finish, the reviewer found the red point as high in the mend
+as in the merge or higher. What went is red haze.
 
 | Place | Newer final | Second candidate | Shot |
 | --- | --- | --- | --- |
@@ -183,7 +189,7 @@ point in the planes.
 
 | Line | Result by the author's run | Figure |
 | --- | --- | --- |
-| No real speck dimmer by over a fifth | PASSED by eye, with the three glints above told | 46 places named by `r25`, 1,085 by `colours.py` |
+| No real speck dimmer by over a fifth | PASSED by eye, with the three glints above told | 42 places named by `r25`, 1,085 by `colours.py` |
 | No hair shorter, thinner or gone | PASSED by eye | 238 lines of 4 px or more hold under seven tenths, all rings, smears or rims; the two roots are the same px as before |
 | The ground stays black | PASSED | 0 of 39,377,547 px lit |
 | No cut border at the five places, at 5 times | PASSED by eye | the picture above |
@@ -198,6 +204,33 @@ finish is 0.18 to 0.83, middle 0.43, and 5,118 px beside the parts move by over 
 the most.
 
 The deck for a blind reader was not made again, and what it found is of the first candidate.
+
+### The reviewer's last look at the second candidate
+
+These are the reviewer's figures and not the author's. All five lines passed. 0 of 197 mends are
+farther from their shot than the newer final was. 0 px of the ground are lit. No hair is lost. The nine
+discs are not seen at 5 times. The search has a floor: of faint lights that the reviewer wiped on
+purpose it names a quarter at 10 to 20 steps and a half at 20 to 40. So 0 means that none was found,
+and only a quarter of the animal could be searched at all.
+
+## The third candidate
+
+The last look told of one close call, a faint greenish speck at 4261,4881. The reviewer does not count
+it as a loss, for no single shot holds the light that the merge shows there. Its green over the ring,
+by the reviewer: 20 in the newer final, 16 in both candidates, 18 in the shot. The root session reads
+its own line strictly, by the newer final alone, and so the speck got the tenth disc.
+
+The disc was laid into the finished picture and not into the merge, because the look at the end of the
+finish would have moved px up to 48 px away. MEASURED, `python -B disc.py`: 69 px differ from the
+second candidate, 0 of them 5 px or more from the middle, by 25 steps at the most. The green over the
+ring is 22.6 now, against 20.4 and 15.9 by the author's measure. 0 px of the ground are lit against
+the newer final. The three files were written by the finish's own function, which gave the second
+candidate's three files again byte for byte first. By the author's eye the disc is not seen at 5
+times, and at 14 times it is a faintly lighter patch. The reviewer has not looked at it.
+
+The ten discs: 3184,1486; 3166,1486; 3642,2225; 3518,2762; 3424,2183; 3183,2134; 4242,5374;
+3100,1875; 3759,2569; 4261,4881. Four more are of the first round: 1855,3476; 1952,3434; 3176,1489;
+3792,2660.
 
 325 lines of Python were written by hand in this round, against five bench calls: `window`, `fold`
 with its planes named, `finish`, `through` with `.lay`, and `render.held`. Another 100 or so, which
@@ -247,7 +280,8 @@ first result that a reviewer can repeat, the cover of the windows, stood 7 minut
 | [carry.py](carry.py) | the five mends that were carried on |
 | [colours.py](colours.py) | the search colour by colour, the lines, and each mend before and after the second round |
 | [show.py](show.py) | the pairs for a blind reader, and the sheet |
-| [pack.py](pack.py) | the candidate's folder and its record |
+| [pack.py](pack.py) | the second candidate's folder and its record |
+| [disc.py](disc.py) | the third candidate: one more disc, laid into the finished picture |
 
 The scripts need the kept windows and the files of the newer final, which are not in this
 repository.
