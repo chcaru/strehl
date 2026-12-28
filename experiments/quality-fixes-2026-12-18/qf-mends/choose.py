@@ -84,5 +84,5 @@ SHOWN = [
     'The rings and smears came from shots in which the glint was out of focus. In each place the few sharp shots are merged anew.',
     '195 places beside glints and the roots of 2 hairs were mended. Only a quarter of the animal could be searched so far.',
     'These three are among the clearest. You see it zoomed in, and hardly on a whole screen. The black ground is unchanged.',
-    'For this photograph only. No reader who does not know the sides has judged it yet.',
+    'Weaker smears and rings remain, also in these squares. For this photograph only. No blind reader has judged it yet.',
 ]
