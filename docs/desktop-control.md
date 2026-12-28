@@ -132,7 +132,8 @@ serialized request envelope, so its transport allowance includes overhead.
 
 Only on a desktop that was started with `STREHL_EDIT_HISTORY=on` (off unless set). It
 keeps a history of each photograph's edits in `<name>.strehl-history.jsonl`, beside the
-settings, and `scripts/bench` reads and adds to the same file. On such a desktop a
+settings, and `scripts/bench` reads and adds to the same file. `<name>.strehl-history.spare.jsonl`
+is its second copy: what the first file loses at its end is read from there. On such a desktop a
 mutation without an author is refused, and nothing is done. `author` stands beside
 `command`, with a name of your own that you keep; `why` is a sentence for whoever comes
 next. Both are accepted, and ignored, by a desktop without the setting.
