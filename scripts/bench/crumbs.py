@@ -26,7 +26,8 @@ def crumbs(what, *, animal=None):
         .light and .mask, which cover takes. .mask is the mask of all, .lit counts their pixels, .animal is the outline.
     Costs: what outline costs, and seconds.
     Cannot: find dirt on the animal, or what touches it: that belongs to the outline, and o.unsure may name it. A fibre
-        that comes nearer to the animal than 40 px may be taken for a hair, and then o.unsure names it. A spider's leg that lies apart is a crumb to it.
+        that comes nearer to the animal than 40 px may be taken for a hair, and then o.unsure names it. Anything else that near may be left out.
+        Tell a very faint hair of the animal from a fibre, once its root is lost in the dark: look at a fibre before you cover it.
     Near: outline, cover, look
     """
     if animal is not None and not isinstance(animal, Outline):

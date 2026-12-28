@@ -50,7 +50,7 @@ def outline(what, *, out=None):
         o
     Gives: an outline: .alpha, .body, .unsure, .lit, .write(folder). help(o) says what each is. o alone prints
         the places that it is not sure of, the largest first. Each has x, y in the picture that you gave, and why.
-    Costs: up to about 2 GB of memory for a picture of 60 million pixels, and no engine.
+    Costs: up to about 2.8 GB of memory for a picture of 60 million pixels, and no engine.
     Cannot: tell an animal from what it stands on, or from a second one: whatever is large and lighter than the ground
         is the animal. Skin as black as the ground is found by the specks on it, and an edge there is a guess: it says so. A
         blurred scrap that touches the animal stays in, and dust that touches it too. A picture whose ground is not dark is refused.
