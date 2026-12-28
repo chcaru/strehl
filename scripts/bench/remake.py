@@ -201,12 +201,7 @@ def wrong_rows(f):
 
 # ---- the merge, and what it owes ---------------------------------------------------------------------------------------------
 
-def _sha(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        while part := f.read(1 << 24):
-            h.update(part)
-    return h.hexdigest()
+_sha = closed.sha
 
 
 def debts(f, S, sha):

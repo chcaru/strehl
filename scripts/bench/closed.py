@@ -6,6 +6,7 @@ other capitals and the long form of Windows lead to the same folder. `render.py`
 """
 import contextlib
 import functools
+import hashlib
 import os
 import pathlib
 import re
@@ -129,6 +130,19 @@ def patiently(do):
         except PermissionError:
             time.sleep(.02)
     return do()
+
+
+def sha(path):
+    """The SHA-256 of a file, whatever its size, for a quarter of a MB. Where this PC cannot promise even that it tries again for half a
+    minute, for a build beside it lets go in a moment, and then says so in words."""
+    for _ in range(30):
+        try:
+            with open(path, 'rb') as f:
+                return hashlib.file_digest(f, 'sha256').hexdigest()
+        except MemoryError:
+            time.sleep(1)
+    raise MemoryError(f'This PC can promise no more memory to any program, not even what it takes to read {pathlib.Path(path).name}. End what '
+                      'nobody needs, and call again')
 
 
 def keep(file, write):

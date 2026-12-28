@@ -12,6 +12,11 @@ import os
 import pathlib
 import re
 
+try:
+    from . import closed
+except ImportError:                                 # beside render.py, run as a script
+    import closed
+
 # The most that was MEASURED on 2026-12-24 and 26: 131 to 182 planes of four shots of 60 million pixels, on one PC with a card.
 # One run each, so another may take more. The count of planes made no difference that could be seen.
 # (planes with a shorter exposure too, every shot read twice): (GB of its own, GB of it in use at once, minutes)
@@ -123,7 +128,7 @@ def kind_of(job, program, settings=None, arguments=()):
     it works. A new build once took 7 GB more than the one before it, so what an older one took says nothing; and a run with `--limit 8`
     reads a part, and says nothing of the whole. Of an argument that is a path only the place in the row counts. Of a fill: the size."""
     names = dict(_flat(settings or {}))
-    return {'job': job, 'program': hashlib.sha256(pathlib.Path(program).read_bytes()).hexdigest()[:16], 'twice': twice(settings or {}),
+    return {'job': job, 'program': closed.sha(program)[:16], 'twice': twice(settings or {}),
             'how': [str(names.get(k, '')) for k in HOW], 'arguments': ['*' if re.search(r'[\\/]', str(a)) else str(a) for a in arguments]}
 
 

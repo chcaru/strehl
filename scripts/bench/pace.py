@@ -1203,7 +1203,7 @@ class Started:
             return
         self._api.TerminateJobObject(self._job, 1)
         self.program.wait()
-        for _ in range(200):                        # they go in a moment, not at once
+        for _ in range(1200):                       # they go in a moment, not at once: on a PC that is very busy that takes longer
             if not self._left():
                 break
             time.sleep(.05)
