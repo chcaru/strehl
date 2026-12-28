@@ -1,0 +1,93 @@
+"""The candidate, the shots and the controls, each the newer final with other light laid in before its look:
+python -B picture.py candidate | shots | far | soft | soft-shots
+
+candidate: the mends of out/mends-NAME-chosen.npz, taken through the glint layer and the restoration, inside their own mask only.
+shots:     at each mend its sharp shot in the place of the mend. far: a merge of three planes, twelve planes from that shot.
+soft, soft-shots: the places that were mended on purpose though the bench calls them soft, and their sharp shots.
+Kept: out/finished-WHICH.npy, the 16 bits of the whole picture, and for the candidate the three files as the finish writes them."""
+from setup import *                                                             # noqa: F403
+import shutil
+T, R = sys.modules['bench.through'], sys.modules['bench.shelf'].Refused
+FAR = 12
+
+
+def newer():
+    """The newer final as `through` has it, with the answers that were given when it was finished."""
+    said, S = json.loads(WORDS.read_text('utf-8')), stack(str(MIX / 'master.tiff'))
+    try:
+        return through('green-scarab-a2', on=S, **said)
+    except R as e:                                                              # it asks first; only then are the words taken
+        asks = getattr(e, 'asks', {})
+        if not asks or set(asks) != set(said['let']) | set(said['take']):
+            raise
+        return through('green-scarab-a2', on=S, **said)
+
+
+def laid(t, which, parts, keep=True):
+    """The picture with these parts in it; the files of the finish are kept too, which `through` throws away."""
+    was, to = T._picture, G / f'made-{which}'
+
+    def copied(file, frame, size):
+        if keep and which == 'candidate':
+            shutil.copytree(file.parent, to, dirs_exist_ok=True)
+        return was(file, frame, size)
+    T._picture = copied
+    try:
+        v = t.lay(*parts, bare=which not in ('candidate', 'soft', 'far'))
+    finally:
+        T._picture = was
+    np.save(OUT / f'finished-{which}.npy', v.codes)
+    print(which, v, 'marks', v.marks, flush=True)
+    return v
+
+
+def state(name, which='chosen'):
+    """The merge with its mends, the mask, the number of the mend of each px and the rows; what choose.py holds back is out of the mask."""
+    z = np.load(OUT / f'mends-{name}-{which}.npz')
+    laid, who = z['laid'], z['who']
+    if which == 'chosen':
+        from choose import HOLD
+        x0, y0 = opened(name).where(0, 0)
+        i, j = np.indices(laid.shape, sparse=True)
+        for x, y, r in HOLD[name]:
+            laid *= np.clip((np.hypot(i + y0 - y, j + x0 - x) - r) / 2 + .5, 0, 1).astype(np.float32)
+        who[laid <= 0] = -1
+    return z['light'], laid, who, json.loads((OUT / f'mends-{name}-{which}.json').read_text())['rows']
+
+
+if __name__ == '__main__':
+    which, parts = sys.argv[1], []
+    for name in WINDOWS:
+        w = opened(name)
+        arm = 'soft' if which.startswith('soft') else 'chosen'
+        if not (OUT / f'mends-{name}-{arm}.npz').exists():
+            continue
+        light, m, who, rows = state(name, arm)
+        if which in ('candidate', 'soft'):
+            parts.append((w, finished(w, light), m))
+        elif which in ('shots', 'soft-shots'):
+            v = base(name)
+            for k in sorted({r['shot'] for r in rows}):
+                p, on = w.planes[w.numbers.index(k)], np.isin(who, [r['n'] for r in rows if r['shot'] == k])
+                v[on] = p[on]
+            parts.append((w, v, (m > 0).astype(np.float32)))
+        elif which == 'far':
+            v = base(name)
+            for r in rows:
+                k = w.numbers.index(r['shot'])
+                k = k + FAR if k + FAR + 1 < len(w.numbers) else k - FAR
+                a = merged(w, ONE, inside=(r['x'], r['y'], r['r']), planes=w.numbers[k - 1:k + 2], into=base(name))
+                v[who == r['n']] = a.light[who == r['n']]
+            parts.append((w, finished(w, v), m))
+        print(name, 'ready', flush=True)
+    t = newer()
+    if which == 'candidate':
+        import tifffile
+        own = tifffile.memmap(FINAL)
+        x, y = t.corner
+        c = t.codes
+        on = np.s_[y + Y if y + Y > 0 else 0:, X + x:X + x + c.shape[1]]
+        there = own[on]
+        print('the newer final\'s file', own.shape, 'picture', c.shape, 'corner', t.corner, '; px that differ from its file:', int((np.asarray(there[:c.shape[0]]) != c[:there.shape[0]]).any(-1).sum()), flush=True)
+        np.save(OUT / 'finished-newer.npy', c)
+    laid(t, which, parts)

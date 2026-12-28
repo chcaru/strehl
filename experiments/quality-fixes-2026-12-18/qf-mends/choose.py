@@ -1,0 +1,77 @@
+"""What the author's eye chose of the places that `lost` named, before any finished picture was measured. x, y are px of the upright merge.
+
+Looked at: every place at 3 times, the sharp shot, the merge of the newer final and the mended merge beside each other."""
+KEPT = {
+    'one': [
+        (4092, 4920), (4104, 4880), (4116, 4724), (4116, 5016), (4132, 4520), (4136, 5288),
+        (4144, 4908), (4148, 5080), (4148, 5232), (4168, 5008), (4172, 4592), (4184, 5368),
+        (4188, 4508), (4188, 4736), (4220, 4632), (4228, 4728), (4236, 4444), (4244, 5032),
+        (4260, 4788), (4260, 5352), (4268, 4908), (4268, 5204), (4276, 4712), (4276, 5000),
+        (4276, 5252), (4276, 5312), (4300, 4864), (4304, 5176), (4308, 4536), (4308, 5404),
+        (4312, 5096), (4316, 5048), (4332, 4600), (4340, 5196), (4340, 5312), (4344, 4912),
+        (4360, 4820), (4420, 4852), (4424, 4600), (4500, 4712)],
+    'two': [
+        (1844, 3440), (1876, 3468), (1900, 3760), (1916, 3428), (1932, 3180), (1976, 3420),
+        (1984, 3060), (1984, 3644), (1984, 3728), (2004, 3804), (2036, 2808), (2044, 3396),
+        (2052, 2956), (2060, 3140), (2076, 3604), (2076, 3816), (2108, 3028), (2112, 3196),
+        (2124, 3692), (2124, 3852), (2132, 3456), (2136, 3408), (2140, 3292), (2144, 2844),
+        (2148, 3516), (2156, 2612), (2156, 3780), (2176, 3348), (2180, 3220), (2204, 2804),
+        (2208, 2684), (2216, 3300), (2216, 3596), (2224, 2620), (2228, 3216), (2240, 3132),
+        (2252, 2568), (2252, 3432), (2268, 2780), (2276, 2900), (2276, 3872), (2280, 3044),
+        (2280, 3724), (2284, 2736), (2284, 3668), (2308, 3252), (2308, 3552), (2312, 3436),
+        (2316, 2572), (2316, 2812), (2324, 3152), (2332, 2864), (2340, 3860), (2344, 2644),
+        (2356, 3260), (2360, 2712), (2380, 3508), (2380, 3576), (2388, 2752), (2396, 2804),
+        (2400, 3204), (2404, 3028), (2408, 2880), (2408, 3876), (2424, 2500), (2428, 2832),
+        (2432, 2992), (2440, 3268), (2448, 2656), (2456, 3620), (2464, 3432), (2468, 3568),
+        (2476, 2256), (2484, 3748), (2492, 2180), (2492, 2900), (2492, 3676), (2496, 2484)],
+    'three': [
+        (3080, 1896), (3104, 2084), (3128, 2560), (3148, 2484), (3156, 2124), (3168, 1992),
+        (3172, 1824), (3176, 1508), (3192, 2496), (3204, 1636), (3204, 2124), (3212, 1904),
+        (3228, 2056), (3280, 2608), (3284, 1840), (3284, 2148), (3296, 2292), (3304, 1996),
+        (3304, 2236), (3304, 2544), (3316, 1888), (3324, 2444), (3340, 1852), (3340, 2596),
+        (3388, 2524), (3392, 2068), (3396, 2136), (3396, 2192), (3436, 2676), (3464, 2000),
+        (3492, 2660), (3500, 2080), (3500, 2768), (3512, 2552), (3516, 2256), (3524, 1976),
+        (3552, 2564), (3568, 1992), (3568, 2072), (3580, 2228), (3592, 2760), (3596, 2812),
+        (3608, 2172), (3636, 2204), (3640, 2528), (3652, 2680), (3660, 2796), (3668, 2076),
+        (3668, 2592), (3692, 2660), (3700, 2052), (3724, 2116), (3732, 1772), (3732, 2004),
+        (3740, 2580), (3740, 2696), (3748, 2192), (3764, 1852), (3788, 2516), (3796, 2436),
+        (3808, 2780), (3812, 2640), (3836, 2560), (3840, 2128), (3884, 2124), (3884, 2632),
+        (3892, 2740), (3912, 2452), (3944, 2520), (3948, 2680), (3992, 1976), (4012, 2228),
+        (4012, 2484), (4028, 2180), (4056, 2588), (4060, 2484), (4180, 2636)],
+}
+# The roots of two hairs at the flank, found by eye beside hairs.py: x, y, px to each side, the shot
+HAIRS = {'one': [], 'two': [(1767, 3143, 6, 87), (1734, 3495, 6, 87)], 'three': []}
+REFUSED = {
+    'one': {
+        (4616, 4544): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (4632, 4816): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (4520, 4812): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (4560, 4644): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (4576, 5012): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (4304, 4972): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (4528, 4508): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (4252, 4668): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (4104, 4532): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+    },
+    'two': {
+        (2208, 3728): 'next to no difference is seen: the glint beside it is lost, not this',
+        (2208, 3408): 'next to no difference is seen, and the mend is cut in pieces by what stands beside it',
+    },
+    'three': {
+        (3980, 1864): 'two depths: the glint is mended and the skin behind it is laid under a blur',
+        (3064, 2224): 'no gain over the grain: 1.5 times it, and 2 is asked',
+        (4224, 2400): 'asked as a line; the plane that `lost` names is a blurred disc, and the mend lays it over a sharp glint',
+        (3184, 1588): 'next to no difference is seen',
+    },
+}
+# Small discs that were taken out of a mend by hand, x, y, px: each because of a line that failed, which README.md tells
+HOLD = {'one': [], 'two': [], 'three': []}
+# For the control with mends on purpose: places whose figures were seen before, so that none of them is drawn by lot
+SEEN = {'one': [(4616, 4544), (4632, 4816), (4520, 4812), (4560, 4644), (4576, 5012), (4304, 4972), (4528, 4508), (4252, 4668), (4104, 4532)], 'two': [], 'three': [(4224, 2400)]}
+# Mended on purpose, four a window by lot of those that `lost` calls soft: what the author's eye saw on the sheets, written before any figure was read.
+# True: a blurred light is laid over sharp drawing. False: it is not, and the word says what is there.
+SOFT_SEEN = {
+    'one': {(4352, 4692): True, (4204, 4748): 'a good mend', (4112, 5028): 'a good mend', (4472, 4436): 'a good mend'},
+    'two': {(2264, 3048): True, (1608, 2684): True, (2444, 2636): 'a good mend', (1696, 3808): 'a glow over black ground, no drawing under it'},
+    'three': {(3528, 1884): True, (3424, 1536): True, (4024, 2492): 'a good mend', (3912, 2560): 'two discs over plain dark skin, next to no drawing under them'},
+}
