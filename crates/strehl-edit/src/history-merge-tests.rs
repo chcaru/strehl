@@ -95,7 +95,7 @@ fn a_merge_that_was_put_into_the_file_moves_nothing() {
         spoil(&mut line);
         let mut lines = history.lines().to_vec();
         lines.push(line);
-        std::fs::write(history_path(&photo.edits()), chained(&lines)).unwrap();
+        photo.put(chained(&lines).as_bytes());
         let read = photo.open();
         (
             read.master(),
@@ -180,7 +180,7 @@ fn a_merge_beside_a_linear_master_goes_back_to_the_linear_one() {
             }
         }
     }
-    std::fs::write(history_path(&photo.edits()), chained(&lines)).unwrap();
+    photo.put(chained(&lines).as_bytes());
     let mut history = photo.open();
     assert_eq!(
         (history.master(), history.noticed().len()),
@@ -230,9 +230,9 @@ fn a_merge_without_a_mark_has_none() {
         }
     }
     let last = lines.len() - 1;
-    std::fs::write(history_path(&photo.edits()), chained(&lines[..last])).unwrap();
+    photo.put(chained(&lines[..last]).as_bytes());
     assert_eq!(marks(&photo), ["NOT TIMED"]);
-    std::fs::write(history_path(&photo.edits()), chained(&lines)).unwrap();
+    photo.put(chained(&lines).as_bytes());
     assert_eq!(marks(&photo), &[] as &[String]);
 }
 

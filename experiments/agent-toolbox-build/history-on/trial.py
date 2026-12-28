@@ -2,24 +2,31 @@
 
   python trial.py --exe strehl-ui.exe --history strehl-history.exe --out FRESH --photo A/RUN/result.tiff [--dry] [--measure]
   python trial.py --exe strehl-ui.exe --history strehl-history.exe --out FRESH --made [900x600]
+  add --layer to the first: a layer is laid on the copy before anything else, and goes through all of it
 
 --photo is only read: it and the files that belong to it are copied into FRESH first, and at the end the script
 shows that nothing of it changed. --dry says what would be done and what stands in the way; it writes nothing,
-makes no folder and starts nothing. --made draws a small picture in the place of a real one, to try the script itself.
+makes no folder and starts nothing. --made draws a small picture in the place of a real one, to try the script itself;
+it always carries a layer. A photograph that has layers already carries those.
 Everything lies in FRESH: settings, library, catalog, state. Nothing of the PC's owner is read, and no camera host,
 no lamp and no heating is known to the desktop that is started here. It renders on the card: take a turn first.
 
 What it does, each line with "ok" or "WRONG":
+  0  where a layer is carried: it is laid by the bench
   1  a person's step first, then seventy of two agents, by the model and through the open window in turns:
      sliders, covers, regions, dust, Relief with a place that the person holds; what stands is worked out here
      beside it, and compared
   2  the person's undo takes the person's own step from under the seventy, and it comes back
   3  the desktop is closed and opened: the same steps, the same settings
   4  every export: AVIF in SDR, in HDR and both in one, TIFF, PNG, JPEG, and the ticked presets; then the same with
-     the setting off, from a second copy that has the settings and no history: the pictures are the same
+     the setting off, from a second copy that has the settings and no history: the pictures are the same. A layer
+     that is carried is in every export, and nowhere but where it lies. With the setting off those exports are refused
+     and nothing is written over; the comparison is made with the layer switched off, and it comes back afterwards
   5  Relief is on, and one covered crumb moves only what lies round it
   6  a layer, in the export and off again
-  7  a line of the history is spoilt; shut out by the person, the picture is as before
+  7  a line of the history is spoilt: the second copy puts it back; spoilt in both and shut out by the person, the
+     picture is as before
+  8  the end of the history's file is lost: it is said, nothing is gone, and the next step puts it back
 Exit 0: all ok. 1: something is wrong. 2: it could not run.
 --measure prints seconds and the desktop's largest memory as well. They mean something on a quiet PC only.
 """
@@ -149,6 +156,7 @@ class Trial:
         stem = photo.name.removesuffix(photo.suffix)
         self.photo, self.stem = photo, stem
         self.edits, self.lines = run / f'{stem}.strehl-edits.json', run / f'{stem}.strehl-history.jsonl'
+        self.spare = run / f'{stem}.strehl-history.spare.jsonl'
         w, h = size_of(photo)
         self.size = w, h
         (run / 'render.log').write_text(f'wrote           : {stem}.partial.tiff ({w} x {h}, 16-bit RGB, Malvar-He-Cutler demosaic)\n')
@@ -202,8 +210,12 @@ class Trial:
         return got['result'] | {'revision': got['revision']}
 
     def do(self, operation, **fields):
+        """A field may be a function of the look that the command is written for: values of an older look, sent with
+        the number of a newer one, would take back what another program did in between."""
         for _ in range(12):                         # the window may take in a step in between: look afresh, ask again
-            ask = {'expected_revision': self.snap()['revision'], 'command': {'operation': operation} | fields}
+            now = self.snap()
+            command = {'operation': operation} | {k: v(now) if callable(v) else v for k, v in fields.items()}
+            ask = {'expected_revision': now['revision'], 'command': command}
             ask |= {'author': 'window agent', 'why': 'the trial'} if self.on else {}
             (self.out / 'request.json').write_text(json.dumps(ask), 'utf-8')
             got = self.ctl('call', '--request', self.out / 'request.json', ok=False)
@@ -323,7 +335,7 @@ def same_picture(a, b):
     try:
         return 'in every pixel' if np.array_equal(pixels(a), pixels(b)) else ''
     except Exception as why:                        # an AVIF that this Python cannot read: the bytes have the last word
-        return f'' if a.suffix != '.avif' else ('in length only' if len(a.read_bytes()) == len(b.read_bytes()) and why else '')
+        return '' if a.suffix != '.avif' else ('in length only' if len(a.read_bytes()) == len(b.read_bytes()) and why else '')
 
 
 def heal(x, y, r=.006):
@@ -335,6 +347,11 @@ def region(i, x, y):
             'feather': .4, 'enabled': True, 'adjustments': {}}
 
 
+def tint(t, value):
+    """The command has every slider in it, so all of them are those of the look that it answers."""
+    return t.do('set_adjustments', adjustments=lambda now: now['development']['global'] | {'tint': value})
+
+
 def seventy(t):
     """Two agents, seventy steps; beside it, by hand, what they should give."""
     want = {'global': {}, 'heals': [], 'regions': {}}
@@ -343,8 +360,7 @@ def seventy(t):
         kind = i % 7
         if kind == 6:                               # through the open window
             value = round(1 + i / 10, 2)
-            now = t.snap()['development']['global']
-            got = t.do('set_adjustments', adjustments=now | {'tint': value})
+            got = tint(t, value)
             if got.get('error'):
                 check(f'step {i + 1} through the window', False, got['error'])
             want['global']['tint'] = value
@@ -377,6 +393,73 @@ def seventy(t):
     return want
 
 
+KEEPS = '{"format": 2, "settings_number": 3, "said_by": "a person"}'      # what Develop, Versions, Allow layers leaves
+
+
+def bench(t):
+    """The toolbox on the copy, by the programs of this trial."""
+    sys.path.insert(0, str(WT / 'scripts'))
+    os.environ.update(t.env(True), BENCH_HISTORY=t.history, BENCH_STORE=str(t.out / 'tmp'))      # no folder of the owner's
+    from bench import history as bh
+
+    class Photograph(bh.Kept):
+        settings_file, folder, author, size, turn, name = t.edits, t.run, 'bench agent', t.size, 0, 'the copy'
+
+    return bh, Photograph()
+
+
+def layers_of(settings):
+    return [layer['id'] for layer in settings.get('layers') or []]
+
+
+def carry(t):
+    """A layer of light before the curve, so that a file in HDR has it too, away from what the seventy do."""
+    say('0  a layer that is there from the start')
+    w, h = t.size
+    side = min(w, h) // 10
+    x, y = int(w * .62), int(h * .68)
+    bh, S = bench(t)
+    done = bh.layer(S, np.zeros((side, side, 3), 'f4') + (.05, .3, .6), at=(x, y), before='curve', marks=['drawn'], name='a blue square')
+    check('it is a step', layers_of(t.model('settings')['settings']) == [str(done.lines[0])])
+    return x, y, side
+
+
+def is_lit(name, with_it, without, box):
+    """Is the layer in this export, and nowhere but where it lies? `box` is None where the photograph had layers of its own."""
+    if isinstance(with_it, str) or isinstance(without, str):
+        check(f'{name}, with the layer', False, f'{with_it} / {without}')
+        return
+    a, b = pixels(with_it).astype('f4'), pixels(without).astype('f4')
+    top = 65535 if a.max() > 255 else 255
+    off = np.abs(a - b).reshape(*a.shape[:2], -1).max(-1) / top
+    if box is None:
+        check(f'{name}: the layers are in it', (off > 4 / 255).any())
+        return
+    x, y, side = box
+    lossy = with_it.suffix.lower() in ('.avif', '.jpg', '.jpeg')
+    near = np.zeros(off.shape, bool)
+    reach = 64 if lossy else 0                      # what is packed with loss moves a little in the blocks beside it
+    near[max(y - reach, 0):y + side + reach, max(x - reach, 0):x + side + reach] = True
+    inside = off[y:y + side, x:x + side]
+    right = (inside > 4 / 255).mean() > .95 and (off[~near].mean() < 1 / 255 if lossy else not off[~near].any())
+    check(f'{name}: the layer is in it, and nowhere else', right, f'{(inside > 4 / 255).mean():.3f} of it; '
+          f'{np.count_nonzero(off[~near])} pixels elsewhere, {off[~near].mean() * 255:.3f} of 255 at the mean')
+
+
+def refused_without_the_setting(t, photo, kinds):
+    """The copy that names the layer and has no history: a desktop with the setting off takes nothing out of it."""
+    t.take(photo)
+    was = t.edits.read_bytes()
+    t.start(on=False)
+    for k in kinds:
+        got = t.export(f'refused-{k}', k)
+        check(f'with the setting off, export {k} is refused', isinstance(got, str) and 'STREHL_EDIT_HISTORY=on' in got, str(got))
+    word, files = t.presets()
+    check('and so are the ticked presets', not files and 'STREHL_EDIT_HISTORY=on' in word, f'{word}; {sorted(files)}')
+    t.stop()
+    check('and the settings file with the layer is as it was', t.edits.read_bytes() == was and not t.lines.exists())
+
+
 def stands(t, want, own):
     """Do the lines, the settings file and the window have what was asked for?"""
     model, file, window = t.model('settings')['settings'], json.loads(text_of(t.edits)), t.snap()['development']
@@ -386,7 +469,9 @@ def stands(t, want, own):
         right &= all(c in centers for c in want['heals'])
         lights = {r['id']: r['adjustments'].get('exposure', 0) for r in got.get('regions', [])}
         right &= all(abs(lights.get(k, 9) - v) < 1e-4 for k, v in want['regions'].items())
-        check(f'{name}: all seventy, and the person\'s own at {own:g}', right, json.dumps(got['global']))
+        right &= layers_of(got) == want['layers']
+        check(f'{name}: all seventy, and the person\'s own at {own:g}{", and the layer" if want["layers"] else ""}', right,
+              json.dumps([layers_of(got), got['global']]))
 
 
 def plan(args):
@@ -402,18 +487,24 @@ def plan(args):
             bad.append('--photo is no file')
         else:
             files, (w, h) = belongs(args.photo), size_of(args.photo)
-            need = 2 * sum(f.stat().st_size for f in files)
+            named = args.photo.with_name(args.photo.name.removesuffix(args.photo.suffix) + '.strehl-edits.json')
+            carries = args.layer or (named.is_file() and bool(json.loads(text_of(named)).get('layers')))
+            times = 3 if carries else 2
+            need = times * sum(f.stat().st_size for f in files)
             say('the photograph', f'{w} x {h}, {w * h / 1e6:.1f} million pixels')
-            say('to be copied, twice', f'{len(files)} files, {need / 1e9:.1f} GB in all; a linear master '
+            say('it carries a layer', 'yes: every export is made twice, and once more refused' if carries else 'no')
+            say(f'to be copied, {times} times', f'{len(files)} files, {need / 1e9:.1f} GB in all; a linear master '
                                        f'{"lies" if any(f.name == "master.tiff" for f in files) else "does not lie"} beside it')
             history = any(f.name.endswith('.strehl-history.jsonl') for f in files)
             say('a history lies there already', 'yes: the trial goes on in its copy' if history else 'no')
             near = next(p for p in (args.out, *args.out.parents) if p.exists())
             room = shutil.disk_usage(near).free
             say('room where --out is', f'{room / 1e9:.0f} GB')
-            bad += ['too little room: twice the files and 6 GB for exports are wanted'] if room < need + 6e9 else []
+            exports = 12 if carries else 6
+            if room < need + exports * 1e9:
+                bad.append(f'too little room: {times} times the files and {exports} GB for exports are wanted')
             bad += [] if w * h > 55e6 else ['this is smaller than the 60 million pixels that the plan asks for']
-    say('then', 'seventy-one steps, a restart, six exports and the ticked presets, on and off; Relief, a layer, a spoilt line')
+    say('then', 'seventy-one steps, a restart, six exports and the ticked presets, on and off; Relief, a layer, a spoilt line, a lost end')
     say('in the way', '; '.join(bad) or 'nothing')
     return 2 if bad else 0
 
@@ -426,6 +517,7 @@ def main():
     which = parser.add_mutually_exclusive_group(required=True)
     which.add_argument('--photo', type=Path)
     which.add_argument('--made', nargs='?', const='900x600')
+    parser.add_argument('--layer', action='store_true')
     parser.add_argument('--dry', action='store_true')
     parser.add_argument('--measure', action='store_true')
     args = parser.parse_args()
@@ -461,13 +553,20 @@ def main():
 
 def trial(t, photo):
     t.take(photo)
-    say('1  seventy-one steps')
+    (t.run / 'strehl-keeps.json').write_text(KEEPS, 'utf-8')          # this script is the person of a copy
     t.start()
     begun = t.model('begin')['settings']
+    carried, box = layers_of(begun), None
+    if (t.args.layer or t.args.made) and not carried:
+        box = carry(t)
+        begun = t.model('begin')['settings']
+        carried = layers_of(begun)
+        t.rest()
     was = begun['global'].get('exposure', 0)
     own = round(was - .37, 3)
+    say('1  seventy-one steps')
     t.step(lambda s: s['global'].update(exposure=own), person=True, name='a person\'s own')
-    want = seventy(t)
+    want = seventy(t) | {'layers': carried}
     t.rest()
     stands(t, want, own)
     lines = [json.loads(line) for line in text_of(t.lines).splitlines()]
@@ -497,6 +596,18 @@ def trial(t, photo):
     kinds = [k for k in EXPORTS if k not in ('avif-hdr', 'avif-both') or (t.run / 'master.tiff').is_file()]
     if len(kinds) < len(EXPORTS):
         say('      no HDR: no linear master lies beside this photograph')
+    refused = t.out / 'refused' / photo.name
+    if carried:
+        lit = {k: t.export(f'layer-{k}', k) for k in kinds}
+        word, lit_ticked = t.presets()
+        check('the ticked presets with the layer', bool(lit_ticked), word)
+        refused.parent.mkdir()
+        for file in belongs(photo):
+            if 'strehl-history' not in str(file.relative_to(t.run)):
+                shutil.copy2(file, refused.parent / file.name)
+        took = [t.model('undo', person=True, number=int(n))['done']['lines'][0] for n in carried]
+        t.rest()
+        stands(t, want | {'layers': []}, own)
     on = {k: t.export(f'trial-{k}', k) for k in kinds}
     word, ticked = t.presets()
     check('the ticked presets', bool(ticked), word)
@@ -522,25 +633,43 @@ def trial(t, photo):
     pictures = [n for n, p in ticked.items() if p.suffix.lower() in ('.avif', '.tiff', '.tif', '.png', '.jpg', '.jpeg')]
     check(f'the ticked presets gave the same {len(pictures)} pictures', sorted(ticked) == sorted(off_ticked)
           and all(same_picture(ticked[n], off_ticked[n]) for n in pictures), f'{sorted(ticked)} / {sorted(off_ticked)}')
-    reference = on['png']
+    if carried:
+        for k in kinds:
+            is_lit(f'export {k}', lit[k], on[k], box)
+        also = {f'{n}.made.toml' for n in pictures}             # it says what the layer was made of
+        check('the ticked presets with the layer are the same files', set(lit_ticked) - also == set(ticked) - also,
+              f'{sorted(lit_ticked)} / {sorted(ticked)}')
+        for n in pictures:
+            is_lit(f'the preset {n}', lit_ticked[n], ticked[n], None)       # it has a size of its own
+    reference = on['tiff']
     for file in (*off.values(), *off_ticked.values()):      # the copy stays: the root's look at smoothness goes from the one to the other
         if not isinstance(file, str):
             file.unlink()
     runs = [json.loads((t.out / f'{name}-projects.json').read_text('utf-8'))['runs'][0] for name in (here.name, 'without')]
     (t.out / 'both-projects.json').write_text(json.dumps({'layout': {}, 'nodes': [], 'selected': None, 'next_node_id': 1, 'runs': runs}))
+    if carried:
+        refused_without_the_setting(t, refused, kinds)
     t.take(photo)
+    t.start()
+    if carried:
+        for n in reversed(took):
+            t.model('undo', person=True, number=n)
+        t.rest()
+        stands(t, want, own)
+        again = t.export('layer-back', 'tiff')
+        check('the layer is back: the same picture', not isinstance(again, str) and not isinstance(lit['tiff'], str)
+              and bool(same_picture(again, lit['tiff'])), str(again))
 
     say('5  Relief, and one covered crumb')
-    t.start()
     t.step(lambda s: s.update(relief=1.0), person=True, name='relief')
     t.model('hold', person=True, name='the place that is held', place={'shape': {'kind': 'ellipse', 'center': [.7, .5], 'radius': [.03, .03]}})
     t.rest()
-    plain = t.export('relief-plain', 'png')
+    plain = t.export('relief-plain', 'tiff')            # 16 bits: what 8 round away is seen too
     center, radius = (.4, .45), .012
     got = t.step(lambda s: s.update(heals=[*s['heals'], heal(*center, radius)]), name='cover the crumb')
     check('an agent may cover it, though the person holds another place', 'refused' not in got, got.get('refused'))
     t.rest()
-    covered = t.export('relief-covered', 'png')
+    covered = t.export('relief-covered', 'tiff')
     if isinstance(plain, str) or isinstance(covered, str):
         check('exports with Relief', False, f'{plain} / {covered}')
     else:
@@ -553,24 +682,15 @@ def trial(t, photo):
         check('Relief changes the picture', not np.array_equal(a, pixels(reference)))
         del a, b, moved, x, y, far
 
-    say('6  a layer')
-    # What the person's click leaves (Develop, Versions, Allow layers); here this script is the person of a copy.
-    (t.run / 'strehl-keeps.json').write_text('{"format": 2, "settings_number": 3, "said_by": "a person"}', 'utf-8')
+    say(f'6  {"one more" if carried else "a"} layer')
     before = covered
-    sys.path.insert(0, str(WT / 'scripts'))
-    os.environ.update(BENCH_HISTORY=t.history, STREHL_EDIT_HISTORY='on', BENCH_STORE=str(t.out / 'tmp'))
-    from bench import history as bh
-
-    class Photograph(bh.Kept):
-        settings_file, folder, author, size, turn, name = t.edits, t.run, 'bench agent', t.size, 0, 'the copy'
-
-    S = Photograph()
+    bh, S = bench(t)
     w, h = t.size
     side = min(w, h) // 8
     x0, y0 = int(w * .2), int(h * .2)
     done = bh.layer(S, np.zeros((side, side, 3), 'f4') + (.9, .6, .1), at=(x0, y0), after='curve', marks=['drawn'], name='a gold square')
     t.rest()
-    with_it = t.export('layer-on', 'png')
+    with_it = t.export('layer-on', 'tiff')
     if isinstance(with_it, str) or isinstance(before, str):
         check('an export with a layer', False, f'{with_it}')
     else:
@@ -581,11 +701,10 @@ def trial(t, photo):
         check('the file says that it is drawn', b'Marked by Strehl: drawn' in with_it.read_bytes())
         del a, b, moved
         t.do('switch_step', step=done.lines[0], on=False)
-        bh_off = t.model('settings')['settings'].get('layers')
-        if bh_off:                                  # another agent's step: its own hand takes it off
+        if str(done.lines[0]) in layers_of(t.model('settings')['settings']):     # another agent's step: its own hand takes it off
             bh.undo(S, step=done.lines[0])
         t.rest()
-        gone = t.export('layer-off', 'png')
+        gone = t.export('layer-off', 'tiff')
         check('off, the picture is as before', not isinstance(gone, str) and bool(same_picture(gone, before)), str(gone))
     stood = t.model('settings')['settings']
     t.stop()
@@ -595,20 +714,36 @@ def trial(t, photo):
     middle = len(text) // 2
     while json.loads(text[middle])['do'] != 'step':
         middle += 1
-    text[middle] = text[middle][:60]
-    t.lines.write_bytes(('\n'.join(text) + '\n').encode())
+    whole = t.lines.read_bytes()
+    text[middle] = text[middle][:50]
+    spoilt = ('\n'.join(text) + '\n').encode()
+    t.lines.write_bytes(spoilt)
+    got = t.model('shut out', person=True)
+    check('the second copy has it whole, and it is put back', got.get('shut_out', {}).get('put_back') == [middle], json.dumps(got)[:300])
+    check('every line is as it was', t.lines.read_bytes().startswith(whole))
+    for file in (t.lines, t.spare):                 # spoilt in both, nothing can put it back
+        file.write_bytes(spoilt)
     got = t.model('step', settings=stood)
     check('nothing is added while it is spoilt', 'refused' in got, json.dumps(got)[:200])
     got = t.model('shut out')
     check('an agent may not shut it out', 'only a person' in got.get('refused', ''), json.dumps(got)[:200])
     got = t.model('shut out', person=True)
     check('the person shuts it out', got.get('shut_out', {}).get('lines') == [middle], json.dumps(got)[:300])
-    check('what stands is what stood', _plain(t.model('settings')['settings']) == _plain(stood))
+    check('what stands is what stood', _plain(t.model('settings')['settings']) == _plain(stood) and layers_of(stood) == carried)
     t.start()
     check('the window has its history again', len(t.snap()['history']['steps'] or []) >= 70)
-    last = t.export('after-the-spoilt-line', 'png')
+    last = t.export('after-the-spoilt-line', 'tiff')
     check('the picture is as before', not isinstance(last, str) and bool(same_picture(last, before)), str(last))
     t.stop()
+
+    say('8  the end of the file is lost')
+    whole = t.lines.read_bytes()
+    t.lines.write_bytes(b''.join(whole.splitlines(True)[:middle]))
+    said = ' '.join(t.model('report').get('noticed') or [])
+    check('it is said', 'second copy' in said, said)
+    check('what stands is what stood', _plain(t.model('settings')['settings']) == _plain(stood))
+    t.step(lambda s: s['global'].update(tint=1.5), person=True, name='the next step')
+    check('the next step puts every line back', t.lines.read_bytes().startswith(whole))
 
 
 def _plain(settings):

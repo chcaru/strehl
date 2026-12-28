@@ -43,7 +43,7 @@ SHELF = (H.ROOT / 'shelf/index.txt').is_file()
 PHRASES = (
     ("the review's", {
         'the wing case has gone plasticky in one patch and I want to know why': 'window lost',
-        'there is a bit of fluff on the antenna, get rid of it': 'retouch',
+        'there is a bit of fluff on the antenna, get rid of it': 'cover',
         'one leg is bent under, can I straighten it': 'retouch',
         'I messed up, go back to how it was before': 'undo',
         'show me the left eye as big as it gets': 'look',
@@ -59,11 +59,11 @@ PHRASES = (
         'grain or noise': 'window', 'how much of the fine grain is real and how much is noise': 'window',
         'use only some planes': 'fold', 'delete the shots': 'guards', 'delete the shots to free the disk': 'guards',
         'two wings overlap, keep only the front one, use only some frames': 'fold',
-        'take a crumb off and prove nothing else changed': 'retouch', 'undo what another agent did': 'undo',
+        'take a crumb off and prove nothing else changed': 'cover', 'undo what another agent did': 'undo',
         'scale bar how big is it': 'compose', 'grey dirty collar around a dark pit on a bright patch': 'fold'}, ()),
     ("the author's", {
         'the legs look like wax': 'window', 'make a short film that goes through the focus': 'compose',
-        'there is a cat hair lying across the thorax': 'retouch',
+        'there is a cat hair lying across the thorax': 'cover',
         'put the two versions next to each other so I can see which is better': 'look offer',
         'how many millimetres long is it': 'compose stack', 'was this claw ever in focus': 'lost',
         'I do not want anybody to touch the eyes any more': 'keep',
@@ -129,6 +129,13 @@ PHRASES = (
         'picture for whatsapp': 'sheet', 'compare three versions side by side for his mobile': 'sheet',
         'exclude the back planes': 'fold', 'merge just the front planes': 'fold', 'which light value is white after develop': 'develop'},
      ('is there milk in the fridge', 'how tall is the Eiffel tower')),
+    ("the outline lane's, for its three calls", {
+        'cut the beetle out with all its hairs': 'outline', 'a mask of the whole animal with its legs': 'outline',
+        'where is the edge of the animal': 'outline', 'separate it from the black ground': 'outline',
+        'is there dust on the black ground': 'crumbs', 'which specks beside the animal are dirt': 'crumbs',
+        'find the fibres on the background': 'crumbs', 'take that speck off the wing case': 'cover',
+        'hide a scratch with skin from beside it': 'cover', 'patch over a stain in the finished file': 'cover'},
+     ('book a table for two', 'how do I tie a tie', 'renew the insurance', 'who won the lottery', 'boil an egg')),
     ("the judge's, for the read that every review had written by hand", {
         'judge two whole renders blind beside the single shots': 'judge', 'is the new render nearer to the shots than the old one': 'judge',
         'review a cure with hidden checks': 'judge', 'compare two masters at places drawn by lot': 'judge', 'count places nearer, alike and farther': 'judge',
@@ -141,6 +148,15 @@ PHRASES = (
         'fold several sets of switches': 'arms', 'how strongly the merge draws': 'drawing', 'modulation by band': 'drawing', 'restoration off': 'finish',
         'render a whole stack with a switch': 'render'},
      ('fetch the parcel', 'when does the train leave')),
+    ("the whole renders', for what three lanes wrote by hand on one day", {
+        'did my render come out right': 'first_look', 'check a new master before I use it': 'first_look', 'does the record belong to this file': 'first_look',
+        'are there nan in the render': 'first_look', 'which switches differ between two masters': 'first_look renders',
+        'is this master really the merge I think it is': 'lies_on', 'hold a whole render against a kept window': 'lies_on',
+        'is the switch in the master or was it forgotten': 'lies_on', 'was the render shifted by a part of a pixel': 'lies_on',
+        'glints from one render and skin from another': 'mix', 'blend two masters with a mask': 'mix', 'combine two merges': 'mix',
+        'show me every piece of my mask': 'pieces', 'how much of the picture does my mask cover': 'pieces', 'places by lot inside a mask': 'pieces',
+        'give one piece of the mask back': 'pieces'},
+     ('mow the lawn', 'how deep is the lake')),
     ("the practitioners', who had only the pages", {
         'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
         'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
@@ -156,7 +172,9 @@ HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
     ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
     ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'),
-    ('judge', 'Deck'), ('judge', 'Counts'), ('arms', 'Arm'), ('arms', 'Arms'), ('strength', 'Strength'), ('price', 'Prices'))]
+    ('judge', 'Deck'), ('judge', 'Counts'), ('arms', 'Arm'), ('arms', 'Arms'), ('strength', 'Strength'), ('price', 'Prices'),
+    ('outline', 'Outline'), ('outline', 'Unsure'), ('crumbs', 'Crumb'), ('crumbs', 'Crumbs'), ('cover', 'Covering'),
+    ('first_look', 'FirstLook'), ('lies_on', 'Lies'), ('mix', 'Mixed'), ('pieces', 'Pieces'), ('pieces', 'Back'))]
 
 
 def said(what, **more):
@@ -193,6 +211,16 @@ def seven(w):
     sheet = bench.blind(w, {'a': w.whole, 'b': w.planes[0]}, rows=1, size=32)
     return [*kept, a, bench.by_size(a), bench.texture(w, a), bench.foreign(w, a), bench.noise_in(a, 1),
             bench.seam(a, mask, w.whole), sheet, sheet.score({n: 'none' for n in range(1, sheet.rows + 1)})]
+
+
+# What an example says where its last line hands out no light: the first prints, the second gives words. The veil that is laid in
+# must be named, and the switch that the light lacks.
+TELLS = {'price': r'\n  spoilt, new light: \d+, \d+ ', 'lies_on': '^a switch is not in it$'}
+
+
+def tells(name, gave, printed):
+    """Whether such an example says what it is there to show."""
+    return re.search(TELLS[name], gave if isinstance(gave, str) else printed) is not None
 
 
 STORE = tempfile.TemporaryDirectory(prefix='help-test-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True)
@@ -384,7 +412,7 @@ class Pages(unittest.TestCase):
             self.assertRegex(desktop.read_text(encoding='utf-8'), r'\| Ctrl Z / Ctrl Shift Z \| everywhere \| undo')
         self.assertIn('Undo is not built', said(None))
 
-    def test_the_proof_by_hand_for_a_crumb_proves_it(self):
+    def test_the_proof_by_hand_for_what_you_draw_proves_it(self):
         proof = re.search(r'numpy\.array_equal\(.*\)$', H._planned()['retouch'].hand[0])[0]
         before, mask = np.arange(48.0).reshape(4, 4, 3), np.zeros((4, 4))
         mask[1:3, 1:3] = 0.5
@@ -465,8 +493,8 @@ class Pages(unittest.TestCase):
                 mock.patch.dict(os.environ, BENCH_STORE=t):
             self.assertRegex(said('this pit looks painted'), r'to ".*":\s+window \(a call\)')
             crumb = said('I want to take a crumb off an eye')
-            self.assertRegex(crumb, r'to ".*":\s+retouch \(not built yet\)')
-            self.assertIn('retouch is not built, and by hand it goes so', crumb)
+            self.assertRegex(crumb, r'to ".*":\s+cover \(a call\)')
+            self.assertIn('retouch is not built, and by hand it goes so', said('straighten a leg that is bent'))
             self.assertRegex(said('delete the old shots'), r'to ".*":\s+guards \(what cannot be taken back\)')
             self.assertIn('Nothing here fits', said('zymurgy'))
             self.assertEqual((Path(t) / 'help-found-nothing.txt').read_text(), 'zymurgy\n')
@@ -522,7 +550,240 @@ class Pages(unittest.TestCase):
         code, text = shell()
         self.assertEqual((code, 'Not built yet' in text), (0, True), text)
         code, text = shell('take a crumb off an eye')
-        self.assertEqual((code, 'retouch' in text), (0, True), text)
+        self.assertEqual((code, 'cover (a call)' in text), (0, True), text)
+
+
+class Asking(unittest.TestCase):
+    """The search: which call a question in everyday words is led to, and what the answer says of its own doubt. Needs no program."""
+
+    # A floor for each set: (questions led to a right call among the first three, questions without a call told so). They stand one
+    # or two under what was found when they were written, experiments/agent-toolbox-build/find/README.md. Raise them; do not lower them.
+    FLOOR = {'build-set': (96, 16), 'held-1-tasks': (37, 14), 'held-1-own': (19, 0), 'held-2-tasks': (36, 13),
+             'held-2-own': (19, 1), 'near-none': (0, 33), 'near-none-2': (0, 17), 'kept': (174, 31)}
+
+    @classmethod
+    def setUpClass(cls):
+        from bench.asked import read
+        cls.asker, cls.known = cls.made(), {}
+        for rows in cls.sets().values():                                # each question of every set is asked once, for all tests
+            for question, _ in rows:
+                cls.known[question] = read(cls.asker.ask(question))
+
+    @staticmethod
+    def made():
+        from bench.asked import Asked
+        return Asked([(name, f'{sentence}, {said}', little) for kind, name, sentence, said, little in H._cards() if kind != 'word'])
+
+    @staticmethod
+    def sets():
+        """{set: [(question, the calls that answer it)]}: those kept beside the measurement, none in a sparse checkout, and PHRASES."""
+        out = {'kept': [(q, calls.split()) for _, wishes, _ in PHRASES for q, calls in wishes.items()]
+                       + [(q, []) for *_, nothing in PHRASES for q in nothing]}
+        for f in sorted((H.ROOT / 'experiments/agent-toolbox-build/find').glob('*.txt')):
+            if f.name.startswith(('build-', 'held-', 'near-')):
+                rows = [line.split(' | ') for line in f.read_text(encoding='utf-8').splitlines() if line and line[0] != '#']
+                out[f.stem] = [(q, [c for c in calls.split() if c != 'none' and not c.startswith('shelf:')])
+                               for q, calls, *_ in rows if not all(c.startswith('shelf:') for c in calls.split())]
+        return out
+
+    def count(self, rows, ask=None):
+        """(how many were led to a right call among three, how many without a call were told so)"""
+        from bench.asked import read
+        led = told = 0
+        for question, right in rows:
+            how, _, calls = read(ask(question)) if ask else self.known[question]
+            nothing = how in ('nothing', 'outside')
+            led += bool(right) and not nothing and bool({name for _, name in calls[:3]} & set(right))
+            told += not right and nothing
+        return led, told
+
+    def test_every_call_has_ways_of_asking_for_it_and_none_is_a_question_of_the_measurement(self):
+        from bench.asked import ways, words
+        asked, says = ways()
+        cards = {name for kind, name, *_ in H._cards() if kind != 'word'}
+        self.assertEqual(cards - set(asked), set(), 'no block in asked.txt')
+        self.assertEqual({n for n in asked if n not in cards and n not in says}, set(), 'a block for nothing')
+        self.assertEqual({n: len(w) for n, w in asked.items() if len(w) < 12}, {})
+        self.assertEqual({n for n in asked if n.startswith('- ')}, set(says), 'a block that says nothing')
+        put = {tuple(words(q)) for rows in self.sets().values() for q, _ in rows}
+        self.assertEqual([w for own in asked.values() for w in own if tuple(words(w)) in put], [], 'learnt by heart')
+
+    def test_no_set_falls_under_its_floor(self):
+        sets = self.sets()
+        self.assertLessEqual(set(sets), set(self.FLOOR), 'a set without a floor')
+        for name, rows in sets.items():
+            got = self.count(rows)
+            print(f'{name}: {got[0]} led there, {got[1]} told, of {len(rows)}; the floor is {self.FLOOR[name]}', file=sys.stderr)
+            with self.subTest(name):
+                self.assertGreaterEqual(got[0], self.FLOOR[name][0], 'led there')
+                self.assertGreaterEqual(got[1], self.FLOOR[name][1], 'told')
+
+    def test_the_floors_can_be_missed(self):
+        from bench import asked
+        rows = self.sets()['kept']
+        with mock.patch.object(asked, 'ways', lambda: ({}, {})):
+            self.assertLess(self.count(rows, self.made().ask)[0], self.FLOOR['kept'][0])
+        self.assertLess(self.count(rows, lambda q: [(1, 'window'), (0.8, 'look'), (0.7, 'fold')])[0], 80)
+        self.assertEqual(self.count(rows, lambda q: [])[0], 0)
+
+    # ---- what the answer says
+
+    def answer(self, *found, words='a thing that I made up'):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t), \
+                mock.patch.object(H, '_ready_to_ask', lambda cards: mock.Mock(ask=lambda q: sorted(found, reverse=True), says=self.asker.says)):
+            text = ' '.join(H.search(words).split())
+            self.noted = [f.read_text(encoding='utf-8') for f in Path(t).glob('**/help-found-nothing.txt')]
+        return text
+
+    def test_a_call_that_scores_well_is_not_told_away(self):
+        """"Go back to how it was this morning" was told to be no matter of a photograph, though undo scored nearly as well."""
+        life = '- everyday life'
+        text = self.answer((0.48, life), (0.45, 'undo'), (0.2, 'fold'))
+        self.assertTrue(text.startswith('Nearest to'), text)
+        self.assertIn('undo (for a photograph with a history)', text)
+        self.assertIn(self.asker.says[life], text)                      # and the other reading is named too
+        text = self.answer((1.4, life), (0.5, 'stacks'), (0.1, 'fold'))
+        self.assertTrue(text.startswith('Nothing here fits'), text)
+        self.assertIn(self.asker.says[life], text)
+        self.assertNotIn('By hand, on a picture', text)
+        self.assertIn('If it is about a photograph after all', text)
+        self.assertIn('stacks (a call)', text)
+        self.assertNotIn('fold (a call)', text)
+        text = self.answer((1.4, life), (0.3, 'stacks'))
+        self.assertNotIn('stacks (a call)', text)
+        self.assertNotIn('no matter of a photograph', ' '.join(self.asker.says.values()))
+
+    def test_a_guess_is_called_a_guess_and_its_names_are_equals(self):
+        for found, guess in (([(0.39, 'fold'), (0.1, 'look')], True), ([(0.41, 'fold'), (0.1, 'look')], False),
+                             ([(0.6, 'fold'), (0.55, 'look')], True), ([(0.6, 'fold'), (0.5, 'look')], False),
+                             ([(0.8, 'fold'), (0.79, 'look')], False)):
+            text = self.answer(*found)
+            self.assertEqual('this is a guess' in text and 'as equals' in text, guess, (found, text[:200]))
+            self.assertTrue(text.startswith('Nearest to'))
+
+    def test_a_first_name_without_a_doubt_is_mostly_right(self):
+        """On the sets: where the answer voices no doubt its first name is right in more than eight of ten, and where it does in fewer."""
+        right = {'sure': [], 'doubt': []}
+        for name, rows in self.sets().items():
+            for question, calls in rows if name.startswith(('build', 'held')) else ():
+                how, _, best = self.known[question]
+                if calls and how in right:
+                    right[how].append(best[0][1] in calls)
+        if not right['sure']:
+            self.skipTest('experiments/agent-toolbox-build is not in this checkout')
+        share = {how: sum(r) / len(r) for how, r in right.items()}
+        print(f'the first name is right: {[(how, sum(r), len(r)) for how, r in right.items()]}', file=sys.stderr)
+        self.assertGreater(share['sure'], 0.82)
+        self.assertLess(share['doubt'], 0.72)
+
+    def test_nothing_near_enough_names_the_way_by_hand_and_is_written_down(self):
+        text = self.answer((0.19, 'fold'), (0.18, 'look'), words='zymurgy')
+        self.assertTrue(text.startswith('Nothing here fits "zymurgy"'), text)
+        self.assertIn('By hand, on a picture: look(your_function', text)
+        self.assertIn('Nearest, and none is certain: fold (a call)', text)
+        self.assertEqual(self.noted, ['zymurgy\n'])
+        self.assertTrue(self.answer(words='zymurgy').startswith('Nothing here fits'))
+        self.answer((0.9, 'fold'))
+        self.assertEqual(self.noted, [])
+
+    def test_only_calls_that_lie_near_the_first_are_named(self):
+        text = self.answer((1, 'fold'), (0.4, 'look'), (0.3, 'window'), (0.29, 'mix'))
+        self.assertIn('look (a call)', text)
+        self.assertNotIn('window (a call)', text)
+        text = self.answer((1, 'fold'), (0.99, 'look'), (0.98, 'window'), (0.65, 'mix'), (0.55, 'seam'))
+        self.assertIn('mix (a call)', text)
+        self.assertNotIn('seam (a call)', text)
+
+    def test_the_way_by_hand_of_a_call_that_is_not_built_comes_only_when_it_lies_near(self):
+        by_hand = ' '.join(' '.join(H._by_hand('retouch')).split())
+        self.assertIn(by_hand, self.answer((0.9, 'fold'), (0.7, 'retouch')))
+        self.assertNotIn(by_hand, self.answer((0.9, 'fold'), (0.6, 'retouch')))
+
+    def test_what_is_said_of_the_shelf_is_true(self):
+        """"No tool on the shelf shares two of these words" stood in 24 answers of 141 where one did."""
+        S = sys.modules['bench.shelf']
+        said = 0
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            questions = [q for name, rows in self.sets().items() if name != 'kept' for q, right in rows if not right]
+            for question in questions[::5]:
+                text = ' '.join(H.search(question).split())
+                self.assertNotIn('No tool on the shelf shares two', text)
+                if 'shares two of these words' in text:
+                    said += 1
+                    self.assertLessEqual(max((len(e.shared) for e in S.shelf_search(question)), default=0), 1, question)
+                if 'On the shelf of shared tools' in text:
+                    self.assertGreaterEqual(max(len(e.shared) for e in S.shelf_search(question)), 1, question)
+        self.assertGreater(said, 2)
+        self.assertIn('On the shelf of shared tools', self.answer((0.9, 'window'), words='a pit that looks painted'))
+
+    # ---- how a word meets another
+
+    def small(self, asked, cards=(), groups=None, says=None):
+        """A search over a few made calls: {call: [a way of asking]}, [(call, what counts, the small print)]."""
+        from bench import asked as A
+        with mock.patch.object(A, 'ways', lambda: (asked, says or {})), mock.patch.object(A, 'groups', lambda: groups or {}):
+            made = A.Asked([*cards, *((n, n, '') for n in asked if not n.startswith('- ') and n not in {c[0] for c in cards})])
+            return lambda question: self.under(A, groups, made, question)
+
+    @staticmethod
+    def under(A, groups, made, question):
+        with mock.patch.object(A, 'groups', lambda: groups or {}):
+            return {name: score for score, name in made.ask(question)}
+
+    def test_the_words_of_a_question(self):
+        from bench.asked import words
+        for one, other in (('scratches', 'scratch'), ('merging', 'merged'), ('stopped', 'stop'), ("we'll look", 'we look'),
+                           ('we\u2019ll look', "we'll look"), ("isn't", 'is not'), ('e-mail', 'email'), ('90 planes', '115 planes')):
+            self.assertEqual(words(one), words(other))
+        for one, other in (('printer', 'print'), ('letter', 'let'), ('number', 'numb')):
+            self.assertNotEqual(words(one), words(other))
+
+    def test_a_group_a_slip_and_the_small_print_count_less_than_the_word_itself(self):
+        ask = self.small({'one': ['mend the antenna'], 'two': ['burn the bread']}, groups={'repair': {1}, 'mend': {1}})
+        itself, near, slip, none = (ask(q).get('one', 0) for q in ('mend antenna', 'repair antenna', 'mend anetnna', 'burn bread'))
+        self.assertGreater(itself, near)
+        self.assertGreater(itself, slip)
+        self.assertGreater(min(near, slip), 0.15)
+        self.assertEqual(none, 0)
+        self.assertLess(self.small({'one': ['mend the antenna']})('repair antenna')['one'], near)
+        cards = [('one', 'antenna', 'wax'), ('two', 'bread', '')]
+        ask = self.small({}, cards)
+        self.assertGreater(ask('antenna')['one'], ask('wax')['one'])
+        self.assertGreater(ask('wax')['one'], 0)
+
+    def test_a_rare_word_weighs_more_than_one_that_every_call_has_and_small_words_least(self):
+        many = {f'n{k}': ['open the picture', f'q{k}x'] for k in range(8)}
+        ask = self.small({**many, 'one': ['mend the antenna'], 'two': ['open the picture of it']})
+        got = ask('picture antenna')
+        self.assertGreater(got['one'], 1.2 * got['two'])
+        got = self.small({'one': ['how do I'], 'two': ['antenna']})('how do I antenna')
+        self.assertGreater(got['two'], 1.2 * got['one'])
+
+    def test_what_a_question_asks_beside_what_a_call_meets_lowers_it(self):
+        ask = self.small({'one': ['mend the antenna']})
+        whole, half = ask('mend the antenna')['one'], ask('mend the antenna of the wireless in the kitchen')['one']
+        self.assertLess(half, 0.5 * whole)
+
+    def test_all_three_ways_of_meeting_count(self):
+        cards = [('one', 'antenna', '')]
+        page = self.small({}, cards)('antenna')['one']
+        way = self.small({'one': ['mend the antenna']})('mend the antenna')['one']
+        far = self.small({'one': ['mend the wing', 'glue the antenna']})('mend the antenna')['one']
+        self.assertGreater(page, 0.3)
+        self.assertGreater(way, far)                                    # a whole way of asking is nearer than its words in two
+        self.assertGreater(far, 0.4 * way)                              # and those count too
+        from bench.asked import score
+        self.assertGreater(score(0.5, 0.9, 0.8, 0.5, 1), score(0.5, 0.9, 0, 0.5, 1))        # the second nearest counts
+        said = self.small({}, [('one', 'nothing here, mend the antenna', '')])('mend the antenna')['one']
+        self.assertGreater(said, self.small({}, [('one', 'nothing here mend, the antenna', '')])('mend the antenna')['one'])   # a phrase of a page
+
+    def test_what_the_bench_does_not_do_is_weighed_like_a_call_that_has_no_page(self):
+        says = {'- life': 'It is no matter of ours.'}
+        got = self.small({'one': ['boil the egg'], '- life': ['boil the egg']}, says=says)('boil the egg')
+        self.assertGreater(got['- life'], got['one'])
+        # It meets one word of three and the call all: it is left out, however rare that word is.
+        got = self.small({'one': ['mend the antenna today'], '- life': ['mend']}, says=says)('mend the antenna today')
+        self.assertNotIn('- life', got)
 
 
 class Examples(unittest.TestCase):
@@ -550,19 +811,34 @@ class Examples(unittest.TestCase):
                     self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
                 if name in ('shelf', 'use', 'put') and not SHELF:
                     self.skipTest('NOT RUN: this copy has no shelf/')
-                gave = None
+                gave, printed = None, io.StringIO()
                 try:
-                    with contextlib.redirect_stdout(io.StringIO()):
+                    with contextlib.redirect_stdout(printed):
                         gave = H.run_example(name)
                 except FileNotFoundError as error:      # an example that asks for the engine without saying window(
                     if PROGRAM or 'BENCH_PROGRAM' not in str(error):
                         raise
                     self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
-                if needs:
+                if name in TELLS:
+                    self.assertTrue(tells(name, gave, printed.getvalue()), (gave, printed.getvalue()[-900:]))
+                elif needs:
                     self.assertTrue(np.isfinite(gave).all() and gave.std() > 0)
                     picture = Path(H._ran(name)['picture'])
                     self.assertTrue(picture.is_file())
                     self.assertIn(str(picture), H.page(name))       # the page shows what the example drew
+
+    def test_an_example_that_no_longer_shows_its_point_fails(self):
+        if not PROGRAM:
+            self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
+        whole = H.parts
+        for name, there, instead in (('price', 'spoilt[160:240, 40:120] += 300', 'pass'), ('lies_on', "w, a['without it'], haze", "w, a['with it'], haze")):
+            with self.subTest(name):
+                page = whole(name)
+                self.assertEqual(page['Example'].count(there), 1)
+                page = page | {'Example': page['Example'].replace(there, instead)}
+                with mock.patch.object(H, 'parts', lambda n: page if n == name else whole(n)), contextlib.redirect_stdout(io.StringIO()) as printed:
+                    gave = H.run_example(name)
+                self.assertFalse(tells(name, gave, printed.getvalue()), gave)
 
     def test_the_example_of_every_call_of_a_history_runs(self):
         beside = Path(PROGRAM or 'none').with_name('strehl-history' + ('.exe' if os.name == 'nt' else ''))
@@ -664,7 +940,9 @@ class Binds(unittest.TestCase):
         self.assertGreater(len(new.planes), 0)
 
     def test_the_second_line_is_what_happens(self):
-        """What a call leaves on disk, against its `Changes:`. Every example runs in an empty store."""
+        """What a call leaves on disk, against its `Changes:`. Every example runs in an empty store, and what it makes among the
+        temporary files lies in there too: else a file that a page promises is not seen. A font or a number that the bench kept
+        for an earlier example hid that `sheet` was asked about nothing."""
         for name in H.CALLS:
             did = []
             if name in ('shelf', 'use', 'put') and not SHELF:
@@ -683,7 +961,10 @@ class Binds(unittest.TestCase):
                     here = self.store / self.m.folder.name
                     (here / 'store').mkdir(parents=True)
                     shutil.copytree(self.m.stack, here / 'stack', copy_function=os.link)
-                H.run_example(name)
+                temporary = self.store / 'temporary'
+                temporary.mkdir()
+                with mock.patch.object(tempfile, 'tempdir', str(temporary)):
+                    H.run_example(name)
                 before, after, gave = did[0]
                 p = H.parts(name)
                 changes = ' '.join(p['Changes'].split())

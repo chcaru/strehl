@@ -36,10 +36,14 @@ mod merge;
 mod place;
 #[path = "history-read.rs"]
 mod read;
+#[path = "history-render.rs"]
+mod render;
 #[path = "history-report.rs"]
 mod report;
 #[path = "history-settings.rs"]
 mod settings;
+#[path = "history-spare.rs"]
+mod spare;
 #[cfg(test)]
 #[path = "history-tests.rs"]
 mod tests;
@@ -50,7 +54,9 @@ pub use mend::ShutOut;
 pub use merge::{MERGE, Master};
 pub use place::{GRID, Mark, Place};
 pub use read::Whose;
+pub use render::history_for_a_new_render;
 pub use settings::{Change, same_settings, settings_from, whole_settings};
+pub use spare::{history_is_gone, history_spare_path};
 
 use layer::Named;
 use merge::owed_by_passes;
@@ -58,6 +64,7 @@ use place::{Reach, marks, reach};
 use read::{link, listed_words, sane, written};
 use report::listed;
 use settings::{LISTS, RELIEF_BARE, Settings, all_settings, names, needs, overlap};
+use spare::Spare;
 
 /// The format of the file. A line that only a later build understands names a
 /// higher one in `needs`, so that this one says so instead of guessing: see
@@ -515,8 +522,11 @@ pub struct History {
     no_layers: HashSet<u64>,
     torn: usize,
     file: OnDisk,
-    /// Who sets Relief gets the old one: the setting of the history is off there.
-    relief_as_before: bool,
+    /// The setting of the history is off where this is asked: who sets Relief gets the
+    /// old one, and no second copy is begun.
+    as_before: bool,
+    /// Its end was gone, and is read from the second copy.
+    short: bool,
 }
 
 /// What this program knows of the settings file.
@@ -568,18 +578,43 @@ impl History {
     /// The history beside `edits`, or `None` when there is none yet.
     pub fn open(edits: &Path) -> Result<Option<Self>> {
         let path = history_path(edits);
-        let mut file = match File::open(&path) {
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-            other => other.with_context(|| format!("opening {}", path.display()))?,
+        let file = match File::open(&path) {
+            // The second copy may be there still.
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            other => Some(other.with_context(|| format!("opening {}", path.display()))?),
         };
-        locked(&file, File::try_lock_shared)?;
-        let bytes = whole(&mut file)?;
-        let history = Self::read(edits, &bytes);
+        Self::read_beside(edits, file)
+    }
+
+    /// What the first file has, if it was there, and the second copy beside it.
+    fn read_beside(edits: &Path, mut file: Option<File>) -> Result<Option<Self>> {
+        let mut bytes = Vec::new();
+        if let Some(file) = &mut file {
+            locked(file, File::try_lock_shared)?;
+            bytes = whole(file)?;
+        }
+        // Under the lock: a writer in between would have written one more line into both.
+        let history = Self::read_both(edits, &bytes);
+        if file.is_none() && history.short && history.path.exists() {
+            return Self::open(edits); // begun in between
+        }
+        drop(file);
         Ok((!history.lines.is_empty() || history.closed.is_some()).then_some(history))
     }
 
     /// The history beside `edits`, begun with these settings if there is none.
     pub fn begin(edits: &Path, settings: &DevelopmentRecipe) -> Result<Self> {
+        Self::begin_as(edits, settings, false, "")
+    }
+
+    /// The same, where the setting of the history is off, or not. `why`: what is to be
+    /// said of it for good.
+    fn begin_as(
+        edits: &Path,
+        settings: &DevelopmentRecipe,
+        as_before: bool,
+        why: &str,
+    ) -> Result<Self> {
         if let Some(history) = Self::open(edits)? {
             return Ok(history);
         }
@@ -596,8 +631,16 @@ impl History {
         let layers = std::mem::take(&mut settings.layers);
         settings = settings.numbered();
         let (layers, gone) = layer::that_can_be_had(edits, layers);
+        line.why = why.into();
         if !gone.is_empty() {
             line.why = format!("{LEFT_OUT}{}", listed_words(&gone));
+        }
+        // The one that it had is lost: that is said first, and for good.
+        if let Some(lost) = history_is_gone(edits).filter(|_| !as_before) {
+            line.why = match line.why.is_empty() {
+                true => lost,
+                false => format!("{lost}. Also, {}", line.why),
+            };
         }
         let settings = &settings;
         line.settings = Some(all_settings(settings)?);
@@ -610,6 +653,7 @@ impl History {
             .open(&path)
             .with_context(|| format!("beginning {}", path.display()))?;
         let mut history = Self::read(edits, b"");
+        history.as_before = as_before;
         let mut mine = false;
         history.add(|now| {
             let lines = if now.lines.is_empty() {
@@ -643,6 +687,7 @@ impl History {
         let now = Self::read(edits, &whole(&mut file)?);
         if now.closed.is_none() && matches!(&now.lines[..], [first] if first.is("begin")) {
             file.set_len(0)?;
+            let _ = std::fs::remove_file(history_spare_path(edits));
         }
         Ok(())
     }
@@ -660,13 +705,16 @@ impl History {
         let mut file = OpenOptions::new()
             .read(true)
             .write(true)
+            .create(self.short) // all of it was gone, and the file with it
+            .truncate(false)
             .open(&self.path)
             .with_context(|| format!("opening {}", self.path.display()))?;
         locked(&file, File::try_lock)?;
         let bytes = whole(&mut file)?;
+        let bytes = self.mended_by_the_spare(&mut file, bytes)?;
         let mut now = Self::read(&self.edits, &bytes);
         now.file = now.still_so(self);
-        now.relief_as_before = self.relief_as_before;
+        now.as_before = self.as_before;
         *self = now;
         if let Some(why) = stop(self) {
             bail!("{why}");
@@ -707,6 +755,9 @@ impl History {
             let _ = file.set_len(bytes.len() as u64);
             return Err(error).context("writing the history");
         }
+        let mut now = bytes;
+        now.extend_from_slice(&text);
+        self.copy_to_the_spare(&now);
         for line in lines {
             if let (0, Some(settings)) = (line.n, &line.settings) {
                 self.base = Some(Settings::begin(&settings_from(settings)?)?);
@@ -763,7 +814,10 @@ impl History {
         );
         let mut from = File::open(&self.path)?;
         locked(&from, File::try_lock_shared)?;
-        let bytes = whole(&mut from)?;
+        let mut bytes = whole(&mut from)?;
+        if let Spare::HasMore(whole, _) = Spare::of(&self.edits, &bytes) {
+            bytes = whole;
+        }
         let mut to = OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -776,7 +830,11 @@ impl History {
             // One that is gone here is gone there: each step that names it says so.
             if let Ok(kept) = self.thawed(frozen) {
                 std::fs::create_dir_all(&copy.files)?;
-                std::fs::copy(kept, copy.files.join(&frozen.sha256))?;
+                let there = copy.files.join(&frozen.sha256);
+                // It is never written again, so two names for one file do.
+                if std::fs::hard_link(&kept, &there).is_err() {
+                    std::fs::copy(kept, there)?;
+                }
             }
         }
         copy.goes_on_here(by, why)?;
@@ -1085,12 +1143,14 @@ impl History {
                          the place out can do it for the rest; or ask to let go of it",
                         hold.n
                     );
-                    // Only the old way of Relief stands in its way.
+                    // Only the old way of Relief stands in its way, and there is another
+                    // one where the setting is on.
                     let bare = |r: &DevelopmentRecipe| DevelopmentRecipe {
                         relief_bare: true,
                         ..r.clone()
                     };
-                    let old_way = old.relief > 0.0
+                    let old_way = !self.as_before
+                        && old.relief > 0.0
                         && !old.relief_bare
                         && new.relief == old.relief
                         && !reach(&bare(&old), &bare(&new)).touches(&place);
@@ -1146,7 +1206,7 @@ impl History {
         };
         let mut line = Line::new(&by, "step");
         line.kind = SETTINGS.into();
-        line.changes = saw.changes_with_relief(after, h.last() + 1, h.relief_as_before)?;
+        line.changes = saw.changes_with_relief(after, h.last() + 1, h.as_before)?;
         ensure!(
             !line.changes.iter().any(settings::is_of_layers),
             "The layers of a photograph are steps of their own: a layer is made by its own call, and \
@@ -2024,8 +2084,10 @@ impl History {
         }
         let mut file = OnDisk::AsSaid;
         let (mut lost, mut print) = (Vec::new(), String::new());
+        let mut named = Vec::new();
         let done = self.add(|h| {
             let settings = &read()?;
+            named = h.never_written_down(settings);
             let n = h.last() + 1;
             let mut over = h.on_disk();
             lost = h.lost_layers(settings)?;
@@ -2067,6 +2129,7 @@ impl History {
         })?;
         self.file = file;
         self.say_that_layers_were_lost(&lost, &print);
+        self.write_down(named);
         Ok(done.lines.first().copied())
     }
 

@@ -6,7 +6,7 @@ import numpy as np, psutil, tifffile
 R = Path(r'G:\strehl-work\tb-review-history-on')
 WT = Path(r'C:\strehl-scratch\impl\wt\tb-review-history-on')
 CTL = WT / 'scripts/strehl-control.py'
-HEAD, MAIN = (R / 'probes/trial-bin/head', R / 'probes/trial-bin/main') if os.environ.get('TRYOUT') else (R / 'bin/head', R / 'bin/main')
+HEAD, MAIN = (R / 'probes/trial-bin/head', R / 'probes/trial-bin/main') if os.environ.get('TRYOUT') else (R / 'bin3/head', R / 'bin2/head')
 LINEAR = ('Strehl scene-linear master v1; RGB32Float; BT.709 primaries; D65; linear transfer; unclipped pre-tone values; '
           '1.0 is sensor-normalized reference white.')
 

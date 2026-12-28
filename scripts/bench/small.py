@@ -134,3 +134,16 @@ def made(folder):
                 'set': switches, 'exe_sha256': 'made by small.py', 'master_sha256': fingerprint(m)}), 'utf-8')
         (folder / 'done').write_text('')
     return {'renders': [str(folder)], 'turn': 1, 'master': 'layer-on'}
+
+
+def laid(folder, w, light, switches):
+    """A master that holds the finished light of a window's place, dark round it, and an older run.json that names `switches`: for examples
+    and tests of what a whole render is held against. Written anew each time. Gives its file."""
+    from .photograph import fingerprint
+    folder = closed.folder(folder)
+    (x, y, wide, high), (W, H), v = w._place, w._size, np.asarray(getattr(light, 'light', light), np.float32)
+    whole = np.full((H, W, 3), .0005, np.float32)
+    whole[y:y + high, x:x + wide] = np.rot90(v, -w.turn)
+    file = write(folder / 'master.tiff', whole, turn=0)
+    (folder / 'run.json').write_text(json.dumps({'set': switches, 'exit': 0, 'exe_sha256': 'made by small.py', 'master_sha256': fingerprint(file)}), 'utf-8')
+    return file

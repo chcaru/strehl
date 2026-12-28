@@ -296,6 +296,8 @@ fn closing_preserves_failed_sidecar_edits_across_a_new_process_state() {
     let mut first = editor();
     first.path = Some(photograph.clone());
     first.recipe.global.exposure = 2.25;
+    // How Relief is measured goes with its strength.
+    (first.recipe.relief, first.recipe.relief_bare) = (0.6, true);
     first.recovery_root = Some(recovery.clone());
     assert!(
         first.flush().is_err(),

@@ -522,6 +522,9 @@ pub struct RenderRequest {
     pub retain_master: bool,
     /// Immutable snapshot of this run's regional repairs and development.
     pub recipe: Option<strehl_edit::DevelopmentRecipe>,
+    /// The photograph whose edits `recipe` are, where the history of edits is kept: it goes
+    /// along with them.
+    pub history_of: Option<PathBuf>,
     /// Fold on the CPU (`STREHL_GPU_FOLD=off`) instead of where the engine
     /// chooses: "Render again on the CPU" after a device failure (X2). The
     /// pixels are identical either way.
@@ -1421,7 +1424,29 @@ fn publish_completed_render(
     if let Some(receipt) = temporal {
         publish_temporal_mapping(directory, &receipt, cancelled)?;
     }
+    take_the_history_along(request.history_of.as_deref(), output);
     Ok(())
+}
+
+/// What the person holds on the photograph that this render was asked from, and how far an
+/// agent may go there, binds for the new one too. A fault stops no render that is done: the
+/// new photograph's own history says it, or, where not even that can be written, the log.
+pub(crate) fn take_the_history_along(photo: Option<&Path>, output: &Path) {
+    let Some(photo) = photo else {
+        return;
+    };
+    let edits = crate::edit_workspace::recipe_path;
+    if let Err(error) =
+        strehl_edit::history::history_for_a_new_render(&edits(photo), &edits(output))
+        && let Ok(mut log) = OpenOptions::new()
+            .append(true)
+            .open(output.with_file_name("render.log"))
+    {
+        let _ = writeln!(
+            log,
+            "The history of the photograph that this render was asked from did not come along: {error:#}"
+        );
+    }
 }
 
 fn temporal_file_identity(path: &Path, cancelled: &AtomicBool) -> Result<(u64, String)> {
@@ -1986,6 +2011,7 @@ pub(crate) mod tests {
 
     fn request(source: PathBuf, output_parent: PathBuf) -> RenderRequest {
         RenderRequest {
+            history_of: None,
             cpu_fold: false,
             executable: PathBuf::from("strehl"),
             source,

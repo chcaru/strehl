@@ -181,6 +181,8 @@ fn n2_an_open_window_saves_over_the_file_of_a_layer() {
     let _ = app.editor.flush();
     let text = std::fs::read_to_string(&photo.settings).unwrap();
     assert!(text.contains("8.0"), "it was written over: {text}");
+    // What the person did meanwhile is in the history all the same.
+    assert_eq!(photo.history().settings(0).unwrap().global.contrast, 2.0);
 }
 
 /// N3: ground that is pure black, and light on it in both places. It is seen in both,

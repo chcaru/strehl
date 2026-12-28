@@ -19,9 +19,9 @@
 //! that does not read was spoilt later, and is damaged, if the file has its line
 //! end or if the line has its check: then it was written whole.
 //!
-//! Lines that were cut off whole at the very end leave no trace, and are not
-//! noticed here. Whoever saw them gives the check of the last one along
-//! ([`History::check`]), and is refused.
+//! Lines that were cut off whole at the very end leave no trace here. The second
+//! copy has them: see `history-spare.rs`. Whoever saw them gives the check of the last
+//! one along ([`History::check`]), and is refused.
 use super::settings::{known, neutral_names};
 use super::*;
 use serde_json::Value;
@@ -434,7 +434,8 @@ impl History {
             no_layers: HashSet::new(),
             torn: 0,
             file: OnDisk::Unknown,
-            relief_as_before: false,
+            as_before: false,
+            short: false,
         };
         let mut texts = Vec::new();
         let start = |text: &[u8]| text.as_ptr() as usize - bytes.as_ptr() as usize;
@@ -511,6 +512,7 @@ impl History {
         history.look_whose();
         history.look_at_merges();
         history.look_at_layers();
+        history.look_at_the_spares_word();
         history
     }
 

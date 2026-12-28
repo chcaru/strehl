@@ -2,7 +2,8 @@
 
 The history is one file, `<photo>.strehl-history.jsonl` beside the photograph's settings, and one model reads and
 writes it: `strehl_edit::history`, in Rust. This file asks that model through the small program `strehl-history`
-(BENCH_HISTORY names it, or it lies beside BENCH_PROGRAM). So the desktop and the bench cannot disagree.
+(BENCH_HISTORY names it, or it lies beside BENCH_PROGRAM). So the desktop and the bench cannot disagree. With the
+setting on that model keeps a second copy, `<photo>.strehl-history.spare.jsonl`, for lines that the first file loses.
 
 For whoever builds a call that makes a step: `record(S, settings)` for Develop's own settings, `record(S,
 kind='rule', what={...}, marks=['drawn'], reaches=mask, files=[...])` for everything else but a layer, which has its
@@ -978,6 +979,8 @@ class History(list):
 
     def __repr__(self):
         if not self and not self.read_only:
+            if self.noticed:                        # both of its files went, and something of it lies there still
+                return f'{"; ".join(self.noticed)}.'
             return 'No history yet: nobody has made a step here.'
         rows = [r for r in self if self.everything or r.act != 'saved']    # the book-keeping of the settings file
         shown = rows if self.everything else rows[-40:]

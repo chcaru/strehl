@@ -57,6 +57,8 @@ pub enum Reads {
 const OVER: &str = "over";
 /// How far round itself, in pixels, it looked.
 const MARGIN: &str = "margin";
+/// How Strehl signs a layer that the settings file names and no line does.
+const NOT_WRITTEN_DOWN: &str = "a layer that was not written down";
 /// Settings that are no light of the picture.
 const NO_LIGHT: [&str; 4] = ["/hdr", "/crop", "/plate", "/scale_bar"];
 
@@ -484,6 +486,39 @@ impl History {
         found.collect()
     }
 
+    /// The layers that the settings file names and that no line has ever laid: the program
+    /// ended after the one and before the other.
+    pub(super) fn never_written_down(&self, found: &DevelopmentRecipe) -> Vec<Layer> {
+        if self.as_before || found.layers.is_empty() {
+            return Vec::new();
+        }
+        // Also one that was refused, or that somebody wrote by hand: that has its word.
+        let known: HashSet<&str> = self
+            .lines
+            .iter()
+            .flat_map(|l| l.files.iter().map(|f| f.sha256.as_str()))
+            .collect();
+        let new = found
+            .layers
+            .iter()
+            .filter(|l| !known.contains(l.sha256.as_str()));
+        new.cloned().collect()
+    }
+
+    /// Lay them: each was asked for and held against what is held, and its pixels are here.
+    pub(super) fn write_down(&mut self, layers: Vec<Layer>) {
+        if layers.is_empty() {
+            return;
+        }
+        let mut told = Vec::new();
+        self.lay_again(layers, NOT_WRITTEN_DOWN, &mut told);
+        let told = told.join(". ");
+        self.noticed.push(format!(
+            "the settings file names a layer that no line has, as when a program ends in the middle of \
+             it: {told}"
+        ));
+    }
+
     /// The layers that are on and were laid before the stack was merged again: their
     /// light is of the picture before.
     pub fn layers_of_an_earlier_master(&self) -> Vec<u64> {
@@ -496,6 +531,7 @@ impl History {
                 .collect::<Vec<_>>()
         };
         let last = of(MERGE).last().copied().unwrap_or_default();
+        let last = last.max(self.new_render_from().unwrap_or_default());
         of(LAYER).into_iter().filter(|n| *n < last).collect()
     }
 
@@ -513,10 +549,10 @@ impl History {
         }
         self.no_layers = other.into_iter().collect();
         let first = self.lines.first().filter(|l| l.n == 0);
-        if let Some(why) = first
-            .map(|l| &l.why)
-            .filter(|w| w.starts_with(LEFT_OUT_BEGINS))
-        {
+        if let Some(why) = first.map(|l| &l.why).filter(|w| {
+            let begins = [LEFT_OUT_BEGINS, render::NOT_ALONG, spare::GONE];
+            begins.iter().any(|b| w.starts_with(b))
+        }) {
             self.noticed.push(why.clone());
         }
     }

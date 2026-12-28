@@ -10,9 +10,11 @@ import shutil
 import tempfile
 
 import numpy as np
-from scipy import ndimage as nd
 
+from .pins import Later
 from . import _environment, _run
+
+nd = Later('scipy.ndimage')
 
 WIDE = 594                          # cells along the longer side, about; one cell is 16 sensor pixels of 9504
 

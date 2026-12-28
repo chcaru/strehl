@@ -518,7 +518,11 @@ once, and the picture when the stack is merged again. The five
 files above hold the same settings as without it, so any build shows the photograph as it
 was left. A history that is damaged, or was written by a later Strehl, is left alone:
 Develop says why, and Undo holds the last 64 edits of the session, as without the
-setting. A look at a photograph begins no history.
+setting. A look at a photograph begins no history. A second copy lies beside it,
+`<name>.strehl-history.spare.jsonl`: lines that the first file loses at its end are read from there and
+put back, and Develop says so. Whoever takes a history away on purpose takes both. A new render of the
+stack takes the history along: what you hold binds there too, and its layers are off, for they were
+made for the old picture.
 
 **A settings file that cannot be read.** When `<name>.strehl-edits.json` is there and
 cannot be read (a newer Strehl wrote it, it is damaged, it is over 2 MiB, or another

@@ -26,12 +26,12 @@ pub(super) fn save(edits: &Path, settings: &Recipe) {
     ));
 }
 
-fn shut(history: &mut History, edits: &Path) -> Result<ShutOut> {
+pub(super) fn shut(history: &mut History, edits: &Path) -> Result<ShutOut> {
     history.shut_out(&me(), || read_settings(edits))
 }
 
 /// The lines of a file, each with its line end.
-fn lines(text: &[u8]) -> Vec<Vec<u8>> {
+pub(super) fn lines(text: &[u8]) -> Vec<Vec<u8>> {
     text.split_inclusive(|b| *b == b'\n')
         .map(<[u8]>::to_vec)
         .collect()
@@ -131,6 +131,68 @@ fn one_bad_line_of_any_kind_does_not_lose_the_rest() {
     }
 }
 
+/// Two whole lines with one number: the one that is shut out held something, or did
+/// something, and that is said by its name. Only what is left of a line that stands whole is
+/// a piece.
+#[test]
+fn a_second_line_that_is_shut_out_is_called_what_it_was() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let stood = made.open().lines().to_vec();
+    let whole = lines(made.text().as_bytes());
+    let settings = made.open().settings(0).unwrap();
+    let again = ". It holds nothing now: set it again";
+    let end = whole.len() - 1;
+    for (act, told) in [
+        ("hold", again),
+        ("limit", again),
+        ("keep", ""),
+        ("undo", ""),
+    ] {
+        let line = stood.iter().find(|l| l.is(act)).unwrap();
+        // At the end, where the first of two counts; and in the middle, where the one that
+        // the next line was written after counts, though it stands second.
+        for (n, first) in [(end, false), (3, true), (3, false)] {
+            let mut second = line.clone();
+            (second.n, second.prev) = (n as u64, stood[n].prev.clone());
+            (second.of, second.pins) = (Vec::new(), Vec::new());
+            let mut second = written(&mut second).unwrap();
+            second.push(b'\n');
+            let mut text = whole.clone();
+            text.insert(if first { n } else { n + 1 }, second.clone());
+            let (photo, mut history) = made.with(&text.concat());
+            save(&photo.edits(), &settings);
+            let why = history.read_only().unwrap();
+            assert!(
+                why.contains(&format!("two lines have the number {n}")),
+                "{why}"
+            );
+            let done = shut(&mut history, &photo.edits()).unwrap();
+            let said = format!("a second line {n} was shut out; it was: {act}{told}");
+            assert_eq!(done.said, [said], "{act} at {n}");
+            assert_eq!((&done.lines[..], &done.put_back[..]), (&[][..], &[][..]));
+            assert!(photo.text().into_bytes() == whole.concat());
+
+            // Cut short it is no piece of the line that stands either.
+            if n == end {
+                let half = second.len() - 30;
+                let mut cut = second[..half].to_vec();
+                cut.push(b'\n');
+                let mut text = whole.clone();
+                text.insert(n + 1, cut);
+                let (photo, mut history) = made.with(&text.concat());
+                save(&photo.edits(), &settings);
+                let said = match shut(&mut history, &photo.edits()) {
+                    Ok(done) => done.said.join("; "),
+                    Err(why) => format!("{why:#}"),
+                };
+                assert!(!said.contains("stands whole"), "{act}: {said}");
+                assert!(said.contains(act), "{act}: {said}");
+            }
+        }
+    }
+}
+
 fn slide_on(history: &mut History) {
     made(history, &me(), &turn(|r| r.global.whites = 9.0));
 }
@@ -149,7 +211,7 @@ fn an_undo_that_is_lost_brings_nothing_back() {
     save(&photo.edits(), &stands);
     let mut text = lines(photo.text().as_bytes());
     text[undo] = b"{\"n\":3,spoilt\n".to_vec();
-    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    photo.put(&text.concat());
     let mut history = photo.open();
     // As far as it reads, the step is on again: that is what would have stood.
     assert_eq!(history.settings(0).unwrap().global.contrast, 5.0);
@@ -178,7 +240,7 @@ fn a_step_that_is_not_saved_yet_stands() {
     let stands = history.settings(0).unwrap();
     let mut text = lines(photo.text().as_bytes());
     text[2] = b"spoilt\n".to_vec();
-    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    photo.put(&text.concat());
     let mut history = photo.open();
     shut(&mut history, &photo.edits()).unwrap();
     assert_eq!(history.settings(0).unwrap(), stands);
@@ -194,7 +256,7 @@ fn a_step_that_is_not_saved_yet_stands() {
     let stands = history.settings(0).unwrap();
     let mut text = lines(photo.text().as_bytes());
     text[1] = b"spoilt\n".to_vec();
-    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    photo.put(&text.concat());
     let mut history = photo.open();
     shut(&mut history, &photo.edits()).unwrap();
     assert_eq!(history.settings(0).unwrap(), stands);
@@ -247,6 +309,80 @@ fn two_lines_of_one_number_and_several_at_once() {
     assert_eq!(photo.open().lines(), history.lines());
 }
 
+/// The right line of its number stands there twice, behind another one: the other one goes
+/// once.
+#[test]
+fn a_line_that_is_wrong_by_two_others_goes_once() {
+    let made_of = Photo::new();
+    let mut history = made_of.begin(&worked_on());
+    for i in 1..=4 {
+        made(
+            &mut history,
+            &me(),
+            &turn(move |r| r.global.tint = i as f32),
+        );
+    }
+    let whole = lines(made_of.text().as_bytes());
+    let mut other = history.lines()[2].clone();
+    other.name = "of another program at the same moment".into();
+    let other = [written(&mut other).unwrap(), b"\n".to_vec()].concat();
+    let mut text = whole.clone();
+    text.insert(2, other);
+    text.insert(3, whole[2].clone());
+    let (photo, mut there) = made_of.with(&text.concat());
+    save(&photo.edits(), &history.settings(0).unwrap());
+    let done = shut(&mut there, &photo.edits()).unwrap();
+    assert_eq!(done.said.len(), 1, "{:?}", done.said);
+    text.remove(2);
+    assert_eq!(photo.text().as_bytes(), text.concat());
+    assert_eq!(photo.open().noticed(), ["line 2 stands twice"]);
+}
+
+/// The file ends without a line end, and lines are added: the last one is not run into.
+#[test]
+fn a_file_without_a_last_line_end_gets_one() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &agent(), &turn(|r| r.global.contrast = 5.0));
+    made(&mut history, &me(), &turn(|r| r.global.tint = 3.0));
+    history.undo(&me(), &number(1)).unwrap();
+    history.saved().unwrap();
+    let stands = history.settings(0).unwrap();
+    save(&photo.edits(), &stands);
+    let mut text = lines(photo.text().as_bytes());
+    text[3] = b"{\"n\":3,spoilt\n".to_vec();
+    let text = text.concat();
+    photo.put(text.trim_ascii_end());
+    let mut history = photo.open();
+    shut(&mut history, &photo.edits()).unwrap();
+    let again = photo.open();
+    assert_eq!(again.read_only(), None);
+    assert_eq!((again.last(), again.settings(0).unwrap()), (5, stands));
+}
+
+/// A layer whose line is whole is not laid a second time when another line is shut out.
+#[test]
+fn a_layer_that_is_there_is_not_laid_twice() {
+    let Laid { photo, mut history } = laid();
+    made(&mut history, &me(), &turn(|r| r.global.tint = 3.0));
+    made(&mut history, &me(), &turn(|r| r.global.tint = 4.0));
+    let on_disk = read_settings(&photo.edits()).unwrap().unwrap();
+    let mut now = history.settings(0).unwrap();
+    now.layers = on_disk.layers;
+    save(&photo.edits(), &now);
+    let mut text = lines(photo.text().as_bytes());
+    text[2] = b"spoilt\n".to_vec();
+    photo.put(&text.concat());
+    let mut history = photo.open();
+    let done = shut(&mut history, &photo.edits()).unwrap();
+    assert_eq!(of(&history), ["1"], "{:?}", done.said);
+    assert!(
+        !done.said.iter().any(|s| s.contains("laid again")),
+        "{:?}",
+        done.said
+    );
+}
+
 /// Who may, and what is never shut out. Nothing is written then.
 #[test]
 fn it_is_a_persons_act_and_only_for_what_is_damaged() {
@@ -258,6 +394,9 @@ fn it_is_a_persons_act_and_only_for_what_is_damaged() {
     let mut newer = history.lines()[1].clone();
     newer.needs = Some(HISTORY_FORMAT + 1);
     let newer = [written(&mut newer).unwrap(), b"\n".to_vec()].concat();
+    let mut unknown = history.lines()[1].clone();
+    unknown.act = "dance".into();
+    let unknown = [written(&mut unknown).unwrap(), b"\n".to_vec()].concat();
     let spoil = |n: usize, with: &[u8]| {
         let mut text = whole.clone();
         text[n] = with.to_vec();
@@ -267,6 +406,8 @@ fn it_is_a_persons_act_and_only_for_what_is_damaged() {
         (whole.concat(), me(), "No line of this history is damaged"),
         (spoil(1, b"spoilt\n"), agent(), "only a person"),
         (spoil(1, &newer), me(), "A newer Strehl wrote a line"),
+        // It does not say so itself: it is whole, and does what nobody here knows.
+        (spoil(1, &unknown), me(), "A newer Strehl wrote a line"),
         (spoil(0, b"spoilt\n"), me(), "(line 0)"),
         (whole[1..].concat(), me(), "(line 0)"),
     ] {
@@ -331,7 +472,7 @@ fn a_layer_whose_line_is_spoilt_is_laid_again_and_one_taken_off_stays_off() {
     let was = read_settings(&edits).unwrap().unwrap().layers;
     let mut text = lines(start.photo.text().as_bytes());
     text[1] = b"spoilt\n".to_vec();
-    std::fs::write(history_path(&edits), text.concat()).unwrap();
+    start.photo.put(&text.concat());
     let mut history = start.photo.open();
     assert!(of(&history).is_empty());
     let done = shut(&mut history, &edits).unwrap();
@@ -351,10 +492,64 @@ fn a_layer_whose_line_is_spoilt_is_laid_again_and_one_taken_off_stays_off() {
     let last = history.lines().iter().rposition(|l| l.is("undo")).unwrap();
     let mut text = lines(photo.text().as_bytes());
     text[last] = b"spoilt\n".to_vec();
-    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    photo.put(&text.concat());
     let mut history = photo.open();
     assert_eq!(of(&history), ["1"]);
     let done = shut(&mut history, &photo.edits()).unwrap();
     assert!(of(&history).is_empty(), "{:?}", done.said);
     assert!(done.said.iter().any(|s| s.contains("Switch it on")));
+}
+
+/// Up to four wounds at once, taken by chance: lines that are spoilt, cut in half, gone, or
+/// there a second time. Whatever is offered to the person as damage that can be shut out is
+/// shut out, and what stands is what the settings file has. Some take a second look.
+#[test]
+fn wounds_by_chance_are_shut_out_too() {
+    let made_of = Photo::new();
+    let mut history = every_word(&made_of);
+    history.saved().unwrap();
+    let stands = history.settings(0).unwrap();
+    save(&made_of.edits(), &stands);
+    let whole = lines(made_of.text().as_bytes());
+    let (mut seed, mut mended, mut twice) = (7, 0, 0);
+    for round in 0..500 {
+        let mut pick = |n: usize| (random(&mut seed) * n as f32) as usize % n;
+        let mut text = whole.clone();
+        for _ in 0..1 + pick(4) {
+            let n = 1 + pick(text.len() - 1);
+            match pick(4) {
+                0 => text.insert(n, whole[1 + pick(whole.len() - 1)].clone()),
+                1 => {
+                    text[n] = spoilt(&whole[1 + pick(whole.len() - 1)])
+                        .swap_remove(pick(7))
+                        .1
+                }
+                2 => drop(text.remove(n)),
+                _ => {
+                    let half = text[n].len() / 2;
+                    text[n].truncate(half);
+                }
+            }
+        }
+        let text = text.concat();
+        made_of.put(&text);
+        let mut history = made_of.open();
+        if !history.can_shut_out() {
+            continue;
+        }
+        let once = history.without_damage(&text, &me(), &mut ShutOut::default());
+        twice += usize::from(
+            History::read(&made_of.edits(), &once.unwrap())
+                .closed
+                .is_some(),
+        );
+        let done = shut(&mut history, &made_of.edits());
+        let done = done.unwrap_or_else(|e| panic!("{round}: {e:#}"));
+        assert_eq!(made_of.open().read_only(), None, "{round}");
+        let now = made_of.open().settings(0).unwrap();
+        assert!(same_settings(&now, &stands), "{round}: {:?}", done.said);
+        std::fs::remove_file(made_of.dir.path().join(done.kept_as)).unwrap();
+        mended += 1;
+    }
+    assert!(mended > 300 && twice > 3, "{mended} {twice}");
 }
