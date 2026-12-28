@@ -3,7 +3,7 @@
   "master_sha256": "83008e04edfc50a1d8e9ddc0f2cbd7e02c03b54b6427fd567eaedc01c5d7a57a",
   "pixels": ["4af932d458749db5769cc01b3ab42763e51a357b609e354d18241459f682753d", "e014b5d41558e7c0ad1aff9df18568aa36acf7465c60cdc09ff63d9c670bc28e", "067ed09c2d052855152964b09bf82c053090f34f3cd29db3d2581b9fae1e8478"],
   "made_with": {"python": "3.12.10", "opencv-python": "4.13.0.92", "numpy": "2.4.4", "scipy": "1.17.1", "tifffile": "2026.5.2", "pillow": "12.2.0"},
-  "plates": {"outline.png": "dd8ce4ec2810165223a750b1b36418808f60642faf699c53f4cf2b55865a56f4", "shown.png": "ff3f7dd209e6f707cc3c8d3054e4f30be992847902dc1097de135d9c3e555644", "round-the-fills.npz": "415a150649c6a2c69903e817d224636049815b9426910536be1d564cd513fc50"},
+  "plates": {"outline.png": "dd8ce4ec2810165223a750b1b36418808f60642faf699c53f4cf2b55865a56f4", "shown.png": "ff3f7dd209e6f707cc3c8d3054e4f30be992847902dc1097de135d9c3e555644", "round-the-fills.npz": "33fb8ec28e24677fb3e6214ff888bea3356c0b1e61b7c6d8adefa22934244f24"},
   "things": {
     "crumbs": [
       {"name": "crumb 1", "x": 4472, "y": 783, "source": [-48, 0], "corner": [4417, 731]},
