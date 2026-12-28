@@ -17,7 +17,7 @@ from . import closed, near, photograph as ph
 from .help import call
 from .shelf import Refused
 
-made = importlib.import_module('.remake', __package__)   # the file: `bench.remake` is the call in it
+made = importlib.import_module(f'{__package__}.remake')   # the file: `bench.remake` is the call in it
 ROOM = 5e9                      # bytes that a last row may need on the disk, beside what is kept
 SAME = 1e-5                     # by so much of its light a pixel may part from the merge and is still the merge's: programs count in steps and back
 RIM = 48                        # pixels round a place that go through the finish with it, for what the look reads round a pixel
