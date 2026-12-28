@@ -60,14 +60,15 @@ def sheet(name, title, tiles):
 
 
 def three(places=((2988, 2844), (1780, 2428), (2132, 5300))):
-    """The three strongest places of the newer picture that the candidate mends, three times as large."""
+    """The three places of the newer picture that are strongest by the call and that the candidate mends, three times as large."""
     W = [SH.Shots(f'scarab-{k}') for k in (1, 2, 3)]
     newer, cured, base = light(FINISHED['scarab newer'][0]), light(TIF), light(MERGES['scarab merge, newer'])
     c, step = SIDE // 2 - SIDE // 6, SIDE + GAP
-    foot = ('Seen: at three times. At full size: only the worst dozen of your chosen picture, if you look there. Not seen: at half size, and on a phone.',
-            'In print: not under about 57 x 77 cm (reckoned, not tried). A place as strong as these, 3732,1572, was left: the second merge has it too.')
-    p = np.full((40 + 3 * (SIDE + 30) + 56, 3 * step + GAP, 3), 22, np.uint8)
-    text(p, 'The green scarab: the three worst places that were mended, three times as large', GAP, 26, .62)
+    foot = ('Seen: at three times. At full size: in your chosen picture only the worst dozen, if you look there; the newer picture was not tried at full size.',
+            'Not seen: at half size, so not on a phone either, unless you zoom in. In print: not under about 57 x 77 cm (reckoned, not tried).',
+            'Three places about as strong were left as they are: 3732,1572; 4764,3068; 3132,2676.')
+    p = np.full((40 + 3 * (SIDE + 30) + 78, 3 * step + GAP, 3), 22, np.uint8)
+    text(p, 'The green scarab: three of the worst places that were mended, three times as large', GAP, 26, .62)
     for j, (x, y) in enumerate(places):
         top = 40 + j * (SIDE + 30)
         for i, (label, a) in enumerate((('newer picture', cut(newer, x, y, SIDE)), ('candidate', cut(cured, x, y, SIDE)), ('one sharp shot', of_shot(W, base, newer, x, y, (44, -181))))):
@@ -76,8 +77,8 @@ def three(places=((2988, 2844), (1780, 2428), (2132, 5300))):
                 near = cv2.resize(a[c:c + SIDE // 3, c:c + SIDE // 3], (SIDE, SIDE), interpolation=cv2.INTER_NEAREST)
                 p[top + 24:top + 24 + SIDE, GAP + i * step:GAP + i * step + SIDE] = np.uint8(np.clip(near + .5, 0, 255))
     for k, words in enumerate(foot):
-        text(p, words, GAP, len(p) - 34 + 22 * k, .5)
-    cv2.imwrite(str(OUT / 'scarab-no-grid-3x.png'), p[..., ::-1])
+        text(p, words, GAP, len(p) - 56 + 22 * k, .5)
+    cv2.imwrite(str(OUT / 'scarab-no-grid-3x-2.png'), p[..., ::-1])
     print(p.shape)
 
 

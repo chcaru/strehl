@@ -20,7 +20,15 @@ SPECKS = [(3949, 5321, 4, 0, 'a white speck turns into a ring'), (3698, 2413, 4,
           (3143, 2451, 5, 0, 'two specks go dim, and the shot has them'),
           # Five more of the kind, found when every mended place was searched for them (lost-specks.py). The shots have the first two.
           (4465, 4640, 4, 0, 'a pale speck goes dim, and the shot has it'), (4485, 3132, 4, 0, 'a faint speck goes, and the shot has it'),
-          (3216, 4960, 4, 0, 'a white speck goes dim'), (2152, 5309, 5, 0, 'two light points at the rim of a disc go'), (2813, 4530, 5, 0, 'a light dome goes dim')]
+          (3216, 4960, 4, 0, 'a white speck goes dim'), (2152, 5309, 5, 0, 'two light points at the rim of a disc go'), (2813, 4530, 5, 0, 'a light dome goes dim'),
+          # Eight that the second reader found over every changed px. The shots have the first three, and show three more weakly.
+          (2961, 2030, 4, 0, 'an orange point goes, and the shot has it'), (4117, 5091, 4, 0, 'a yellow point goes, and the shot has it'),
+          (2993, 2865, 4, 0, 'a yellow point goes dim, and the shot has it'), (3953, 5331, 4, 0, 'a pale point goes dim'), (3942, 5321, 4, 0, 'a point goes'),
+          (3984, 5133, 4, 0, 'a point goes dim'), (2168, 4494, 5, 0, 'pale points go'), (2821, 4526, 4, 0, 'a pale green point goes dim'),
+          # Eight more that lost-specks.py, written anew in his way, names, and that an eye takes for points and not for the grid or its glow.
+          (3162, 2465, 4, 0, 'an orange point goes dim'), (2813, 4523, 4, 0, 'a pale point goes dim'), (3393, 5546, 4, 0, 'a point beside a glint goes'),
+          (3221, 4959, 4, 0, 'a point goes dim'), (2811, 4514, 4, 0, 'an orange point goes dim'), (3987, 5148, 4, 0, 'a point at the rim of a glint goes dim'),
+          (4476, 3134, 4, 0, 'a faint point goes dim'), (2990, 2829, 3, 0, 'a pale green point goes a little dim, and the shot has it')]
 PLACES, NEW, TIF = O / 'out/places.json', O / 'final/merge', O / 'final/green-scarab-a2-no-grid-CANDIDATE.tif'
 
 

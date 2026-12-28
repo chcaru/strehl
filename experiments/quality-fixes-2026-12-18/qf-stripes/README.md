@@ -106,8 +106,9 @@ the chosen scarab, and told it to look near the middle, which is the most that a
 | full size | **11** | 8 | 3 of 3 |
 | half size | 5 | 8 | 2 of 3 |
 
-So, for the owner. At three times it is seen, 23 of 24. At full size the worst dozen places are seen,
-by somebody who looks there, and usual cells are not. At half size and on a phone it is not seen. In
+So, for the owner. At three times it is seen, 23 of 24. At full size the worst dozen places of the
+chosen picture are seen, by somebody who looks there, and usual cells are not; the newer picture was
+not tried at full size. At half size and on a phone it is not seen, unless one zooms in. In
 print it is not seen under about 57 x 77 cm: at 300 dots an inch the lines are then 0.17 mm apart, at
 the limit of a good eye. The print is DERIVED, the rest MEASURED. The author's first words, "hardly at
 full size", were too kind to the worst places.
@@ -119,36 +120,68 @@ outside the mask of the mix, none wholly inside. By his measure the second rende
 of the 36. By strength it is not clean at all of them: at some it has the same weak grid.
 
 So `mix` laid the second render over the newer merge at the cells of both measures, 12 px round each.
-Three candidates were made; two were dropped for what an eye or a line said.
+Five candidates were made; the first two were dropped for what an eye or a line said.
 
 1. All 44 cells. The finish drew two rims anew: 42 px of black ground lit, up to 13.5 of 255. FAILED.
 2. Without two cells at the ground and seven where the second render has the grid too. Looked at one
    by one (`eye.py`), it put a false green arc at 1884,3204 and lost two specks at 3364,1516. Dropped.
 3. Without those, and with four specks held back by hand.
-4. The same, with eight more held back: three specks that the review found dim or gone, and five that
-   `lost-specks.py` found when it searched every mended place for such. This is the candidate. The
-   third stays in the scratch as `...-before-specks`.
+4. The same, with eight small points more held back: three that the review found dim or gone, and five
+   that the first form of `lost-specks.py` found.
+5. The same, with sixteen more: eight that a second look of the review found over every changed px,
+   and eight that `lost-specks.py`, written anew in that way, found after them. This is the candidate.
+   The third and fourth stay in the scratch as `...-before-specks` and `...-before-specks-2`.
 
-The specks, by steps of 255 above what is round them (`specks.py`). The first three are the review's:
+So 28 small places in all are kept from the newer picture by hand. The second render lacks them or
+has them dimmer. `lost-specks.py` gives the height of each in steps of 255 over what is round it, the
+grid taken off. A sharp shot is kept at 16 of them:
 
-| Speck | Newer | Before | Now | Real? |
+| Place | Newer | Now | Sharp shot | Found by |
 | --- | --- | --- | --- | --- |
-| 3142,2450 | 51 | 15 | 57 | yes: the sharp shot has it (a pair), in some ten planes one after another |
-| 2780,5079 | 23 | 12 | 33 | taken for real: both renders have it, the second weaker; no shot is kept |
-| 2144,5302 | 28 | 2 | 45 | not known: only the newer merge has it; no shot is kept |
-| 4465,4640 | 35 | 16 | 45 | yes: the sharp shot has it |
-| 4485,3132 | 12 | -2 | 13 | yes: the sharp shot has it, faint |
-| 2813,4530 | 81 | 46 | 84 | a light dome, in both renders, the second weaker; no shot is kept |
-| 3216,4960 | 29 | 10 | 31 | taken for real: both renders have it, the second weaker; no shot is kept |
-| 2152,5309 | 80 | 62 | 89 | two light points at the rim of a disc; only the newer merge has them |
+| 3949,5321 | 78 | 81 | has it | before the review |
+| 3698,2413 | 82 | 91 | has it | before the review |
+| 3205,4948 | 38 | 39 | none kept | before the review |
+| 4242,4050 | 43 | 46 | kept, not clear | before the review |
+| 2144,5302 | 56 | 62 | none kept | the review |
+| 2780,5079 | 52 | 56 | none kept | the review |
+| 3143,2451 | 56 | 58 | has it | the review |
+| 4465,4640 | 45 | 47 | has it | the first search |
+| 4485,3132 | 29 | 30 | has it | the first search |
+| 3216,4960 | 58 | 60 | none kept | the first search |
+| 2152,5309 | 71 | 71 | none kept | the first search |
+| 2813,4530 | 88 | 90 | none kept | the first search |
+| 2961,2030 | 24 | 31 | has it | the second look |
+| 4117,5091 | 52 | 55 | has it | the second look |
+| 2993,2865 | 18 | 18 | has it | the second look |
+| 3953,5331 | 26 | 29 | weakly | the second look |
+| 3942,5321 | 23 | 25 | weakly | the second look |
+| 3984,5133 | 17 | 19 | weakly | the second look |
+| 2168,4494 | 39 | 39 | none kept | the second look |
+| 2821,4526 | 37 | 46 | none kept | the second look |
+| 3162,2465 | 52 | 50 | kept, not clear | the new search |
+| 2813,4523 | 31 | 35 | none kept | the new search |
+| 3393,5546 | 22 | 25 | none kept | the new search |
+| 3221,4959 | 36 | 32 | none kept | the new search |
+| 2811,4514 | 22 | 24 | none kept | the new search |
+| 3987,5148 | 25 | 29 | kept, not clear | the new search |
+| 4476,3134 | 11 | 11 | kept, not clear | the new search |
+| 2990,2829 | 9 | 9 | has it | the new search |
 
-"Now" is more than "newer" at some since the glow round them is gone. The specks at 2780,5079 and
-2144,5302 are round, three px wide, with light in all three colours, so neither is one hot site of
-the sensor, which has one colour. That is ARGUED. What cannot be shown to be false stays.
+"Newer" to "now" can rise, since the glow round a point is gone. The points without a shot cannot be
+shown to be real. Most are round, two or three px wide, and those at 2780,5079 and 2144,5302 have
+light in all three colours, so neither is one hot site of the sensor, which has one colour (ARGUED).
+What cannot be shown to be false stays.
 
-`lost-specks.py` names all three of the review's in the candidate of before. In this one it still
-names five places: four are ends of the glow or the grid itself, by the author's eye, and one is a
-faint point at 2821,4525, which goes from 27 to 16 and was left so.
+**The search.** Every px that moved by over 1 of 255 is asked, not only the middle of the mended places.
+A light is a px that is highest within 2 px and stands 6 steps or more over six of the eight places 3 px
+and 4 px round it. It fell if it keeps under four fifths of its height. Asked of the two older
+candidates it names all eight that were lost in each: MEASURED. The first form took a mean of 3 x 3 px
+first, and that hid a point of one or two px; of the reviewer's eight it had named 2961,2030, which the
+author took for glow though a shot has it, and 2821,4526, and it missed six. In this candidate the
+search names eleven places. By the author's eye all are lines of the grid or the edge of its glow, and
+none is a point: 3220,4947 (28 to 7); 2550,4635 (22 to 2); 1773,2443 (37 to 18); 2536,4318 (11 to -1);
+4466,3149 (21 to 10); 3698,2403 (11 to 3); 2650,2615 (17 to 9); 2623,2782 (11 to 4); 2976,2843 (16 to
+9); 2987,2849 (18 to 14); 2842,4525 (10 to 6).
 
 ![one mended place: newer, candidate, one sharp shot](cured.jpg)
 
@@ -226,7 +259,7 @@ are one place. The review's 14 removals were made again, and each is seen now; n
 `python plants.py 13`, `python survey.py`, `python shots.py a` and `b`, `python thirty-six.py`,
 `python forty.py 31 out.png`, `python candidate.py places`, `mix`, `finish`, then `python check.py`,
 `python two-ways.py`, `python where.py`, `python eye.py out.png`, `python specks.py out.png [more]`,
-`python lost-specks.py out.png [before]`; `python deck.py make 21`, `python
+`python lost-specks.py out.png [before | before-2 | as-if | kept]`; `python deck.py make 21`, `python
 owner-sheets.py`. The call's own tests: `python scripts/test-bench-stripes.py`, 22.
 
 ## Written by hand, because no call existed
