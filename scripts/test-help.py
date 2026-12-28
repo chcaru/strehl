@@ -988,6 +988,11 @@ class Binds(unittest.TestCase):
                             'noise_in', 'seam', 'blind', 'peek', 'ask'):
                     more = bench.fold(self.w, on='processor') if name == 'fold' else did[-1][2] if name == 'develop' else gave
                     things = [more, *(more.rows[:1] if name == 'renders' else [sys.modules['bench.hunt'].Hunt] if name == 'look' else [])]
+                    if name == 'fold':                              # its page speaks of a mended place and of finish too
+                        mended = next(d[2] for d in did if d[2].near)
+                        things += [mended, mended.near[0], sys.modules['bench.finish'].Finish]
+                    if name == 'lost':                              # and this one of the answer with at='grid'
+                        things += [did[-1][2], sys.modules['bench.grid'].Place]
                     self.assertEqual([n for n in re.findall(r'(?<!\w)\.([a-z]\w*)', p['Gives'])
                                       if not any(hasattr(it, n) for it in things)], [])
 

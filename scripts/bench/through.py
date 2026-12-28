@@ -176,7 +176,7 @@ def _picture(file, frame, size):
 
 
 @call
-def through(finish, *, on, let=None, take=None):
+def through(finish, *, on=None, let=None, take=None):
     """Takes one shot, or a merge of a window, through a kept finish into its picture.
 
     When: The picture is finished, by rows of its own and not by Develop. Is it still true to the shot? Or: I changed the merge at one place: what does
@@ -190,7 +190,7 @@ def through(finish, *, on, let=None, take=None):
     Arguments:
         finish (a finish's name): remake() lists them.
         on (a photograph): from stack(...): the merge that the finished picture is of. Another merge is taken where the finish fits it
-            without a question.
+            without a question. Without it you get the card of the finish, as remake gives it: which merge that is, and what each row reads.
         let ({place: reason}): as for remake, where it asked about this merge.
         take ({place: reason}): the same.
     Example:
@@ -201,7 +201,7 @@ def through(finish, *, on, let=None, take=None):
             mended = t.lay((w, finish(w, light=a), a.near))                              # finish first: then only the mend differs
             return [v.at(4137, 4517, 90) for v in (t, shot, mended)]                     # the same square of each, 16 bits
         # judge('deck', {'finished': t, 'mended': mended}, shots=w)                      # read blind beside the shots
-        remake('green-scarab-a2')                        # the card: which merge that is, and what each row reads
+        through('green-scarab-a2')                       # the card: which merge that is, and what each row reads
     Gives: the finished picture, .codes [y, x, 3] with .corner, the address of its first pixel, and .same: whether these are the pixels that were chosen.
         .at(x, y, size) cuts a square. .lay((w, light, inside), ...) gives the same with other light in it: light is the number of a plane of the
         kept window w, or what finish(w, light=merge) gave; inside is (x, y, r), a list of those, or a mask, as for fold. With the window's own merge,
@@ -224,6 +224,8 @@ def through(finish, *, on, let=None, take=None):
     Near: judge, remake, fold, finish, sheet
     """
     f = finish if isinstance(finish, made.Finish) else made.Finish(finish)
+    if on is None and not let and not take:
+        return made.remake(f.name)
     S = on
     if not isinstance(S, ph.Stack):
         raise ValueError('on= is a photograph, as stack(...) gives it: the merge that the finished picture is of')
