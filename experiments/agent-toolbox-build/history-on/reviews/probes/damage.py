@@ -20,6 +20,7 @@ def base(name, n=8, hold=True):
     return d, e, h, now['settings']
 def see(name, d, e, h, want=None, put=None):
     if put is not None: h.write_bytes(put)
+    if put is not None and os.environ.get('BOTH'): h.with_name('p.strehl-history.spare.jsonl').write_bytes(put)
     was = h.read_bytes() if h.exists() else None
     r = model(EXE, e, ST, 'settings')
     say(f'\n== {name}'); say('  closed', r.get('refused') or r.get('read_only')); say('  noticed', r.get('noticed'))
