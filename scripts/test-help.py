@@ -135,7 +135,7 @@ PHRASES = (
         'is there dust on the black ground': 'crumbs', 'which specks beside the animal are dirt': 'crumbs',
         'find the fibres on the background': 'crumbs', 'take that speck off the wing case': 'cover',
         'hide a scratch with skin from beside it': 'cover', 'patch over a stain in the finished file': 'cover'},
-     ('book a table for two', 'how do I tie a tie', 'renew the insurance', 'who won the match', 'boil an egg')),
+     ('book a table for two', 'how do I tie a tie', 'renew the insurance', 'who won the lottery', 'boil an egg')),
     ("the judge's, for the read that every review had written by hand", {
         'judge two whole renders blind beside the single shots': 'judge', 'is the new render nearer to the shots than the old one': 'judge',
         'review a cure with hidden checks': 'judge', 'compare two masters at places drawn by lot': 'judge', 'count places nearer, alike and farther': 'judge',
@@ -549,7 +549,7 @@ class Asking(unittest.TestCase):
     # A floor for each set: (questions led to a right call among the first three, questions without a call told so). They stand one
     # or two under what was found when they were written, experiments/agent-toolbox-build/find/README.md. Raise them; do not lower them.
     FLOOR = {'build-set': (96, 16), 'held-1-tasks': (37, 14), 'held-1-own': (19, 0), 'held-2-tasks': (36, 13),
-             'held-2-own': (19, 1), 'near-none': (0, 33), 'near-none-2': (0, 17), 'kept': (165, 26)}
+             'held-2-own': (19, 1), 'near-none': (0, 33), 'near-none-2': (0, 17), 'kept': (174, 31)}
 
     @classmethod
     def setUpClass(cls):

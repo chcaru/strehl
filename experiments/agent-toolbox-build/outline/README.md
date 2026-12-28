@@ -96,8 +96,12 @@ was none. The causes:
   glow loses over 7 % of itself with each px, seen 12 px wide, and dim skin less. Only what falls is
   now peeled deep, the rest 6 px. The 7 % was settled on the scarab, on a sweep of 0, 6, 7 and 8 % (19,
   6, 3 and 1 bites); at 8 % more glow comes in.
-- **What is left on the beetle** is skin at 3 to 8 steps of the sensor over the ground, as dark as the
-  ground itself. The picture alone cannot tell it. One, at 5143,3076, is still peeled.
+- **What is left on the beetle** is skin at 3 to 14 steps of the sensor over the ground, as dark as the
+  glow beside it, and not as dark as the ground. Most of it a person would hardly miss. Two places, at
+  5925,4621 and 5143,3076, would show as a faint notch if a picture were cut there.
+
+The second reader measured it again: 3 left on the scarab, and 12 on the beetle by the whole hole. At
+1507,2932 and 3428,1474 the bright part is back and a dark rim is out, and it calls the 10 fair.
 
 The price: 9 more pieces beyond the chosen outline on the scarab. What round one held is still held, to
 within 2 px, on the scarab and on all three finished pictures. On the beetle's merge 443 px went at
@@ -195,7 +199,18 @@ keeps its own light and takes the colour round it, and the record says "recolour
 gone, and pale teal stands there. Both limits were settled on nine cases, and on no others.
 
 The lot of line 4 run again (`covers 5`): 9 covers laid, 3 of the 6 on skin refused, 0 px outside a
-mask. No reader has looked at these. So on a lively skin a refusal is common.
+mask. So on a lively skin a refusal is common. The second reader looked at these six, and laid 16 more
+by a lot of its own:
+
+- **One of the three refusals is too strict:** at 3047,4083 on the scarab the patch would have looked
+  right. The other two were rightly refused: a green glint on the butterfly, an orange spot at
+  3076,5345 on the scarab. The three that pass are honest.
+- **Of the 16, two are refused and 14 pass, and two of those 14 bring what was not there:** a red drop
+  and a glint at 4113,5192, and a grey flake on plain skin at 4235,2864, both on the scarab. Such a
+  colour lies on the rim of the fault too, so the limit cannot see it.
+
+Neither was mended: a tighter limit would refuse more that is right, and a looser one lets more
+through. The page names both.
 
 ### What the reader saw besides
 
@@ -221,12 +236,21 @@ one looked at by that one reader:
 | Glow that the chosen outline holds, and the call rightly does not | 16 | |
 | A line that a hand drew through black skin | | 110 |
 
-Only the bites were counted anew after round two. The page of `outline` gives these figures, under
-"Cannot".
+At the head of round two (DERIVED: the pieces of both runs matched by place, with the reader's word for
+each kind, and its look at the nine new ones):
+
+| Taken in, or bitten out | Round one | Now |
+| --- | ---: | ---: |
+| A rim of glow | 87 | 86, for two grew together with a neighbour and one is new |
+| Ground between hairs, claws or legs | 29 | 37, by eight pockets between a hair and the body or a leg |
+| A blurred thing beside the animal | 18 | 18 |
+| A bite out of plain skin | 33 | 13 |
+
+The page of `outline` gives the figures of the last column, under "Cannot".
 
 ## The tests
 
-`python scripts/test-bench-outline.py`: 26 tests, no engine needed; round one had 15. They hold the
+`python scripts/test-bench-outline.py`: 28 tests, no engine needed; round one had 15. They hold the
 shell and its loose hair, a hair hardly lighter than the ground, black skin told by its specks (and not
 without them), crumbs and glints, both kinds of cover, a changed px that stops the cover, and what each
 call refuses.
@@ -238,12 +262,20 @@ place, a patch across an edge (it needs the new limit), the words of a refusal, 
 the first line of each page.
 
 The second reader took 16 pieces out of the code, one at a time, and round one's tests saw ten. Those
-16 and five more out of round two's code: all 21 are seen, each by at least one test.
+16 and five more out of round two's code: all 21 are seen, each by at least one test. The second reader
+then found two more that nobody saw, the limit on a strange colour in `kind='colour'` and `TRIES` set
+to 1; each has its test now.
 
-Counts of round two, all OK: `test-help.py Pages` 27, `test-help.py Examples` 6 (33 of its examples are
-skipped, for no engine was given), `test-bench-masters.py` 99, `test-bench-remake.py` 40,
-`test-bench-env.py` 18, `test-shelf.py` 66, `test-bench-guards.py` 64. The other sets of the bench were
-not run.
+**Asking for them.** Each call has some thirty ways of asking in `scripts/bench/asked.txt`. Ten plain
+questions for each were written before the ways ([questions.txt](questions.txt), `python measure.py
+asked`). Among the first three they find `outline` 7 of 10 times, `crumbs` 7 and `cover` 7; without the
+ways it was 3, 5 and 5. The same person wrote both, so strangers will fare worse. No question of the
+search's own sets is lost. Three ways that asked `retouch` to take a crumb off went to `cover`, which
+does it now.
+
+Counts, all OK: the whole `test-help.py` 80 (64 skipped, for no engine was given),
+`test-bench-masters.py` 99, `test-bench-remake.py` 40, `test-bench-env.py` 18, `test-shelf.py` 66,
+`test-bench-guards.py` 64. The other sets of the bench were not run.
 
 ## What was written by hand, because no call existed
 

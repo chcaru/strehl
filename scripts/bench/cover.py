@@ -53,7 +53,8 @@ def cover(what, faults, *, out, why, kind=None, source=None):
     Costs: seconds, and the memory of the picture twice.
     Cannot: mend a pit, a glint or an edge: nothing true lies beside it, and what it laid there would be invented. So it refuses a
         patch that brings a light or a colour that is nowhere round the fault, or whose surroundings are too unlike. It lets
-        through what a person would not: look at each. It cannot know what lay under a fault: a patch is skin from another place, so its mark is 'drawn', 'recoloured' with kind='colour', and 'cut to black' on the ground.
+        through what a person would not: look at each. Of 14 patches by lot that passed, two brought a red drop or a grey flake that was
+        not there, and of three that it refused one would have done. It cannot know what lay under a fault: a patch is skin from another place, so its mark is 'drawn', 'recoloured' with kind='colour', and 'cut to black' on the ground.
         It cannot mend an edge, a long scratch over a pattern, or half a missing leg: look at each cover at full size.
         A master is refused: cover what you show, not what was measured. It gives no layer that can be switched off.
     Near: crumbs, outline, develop, look

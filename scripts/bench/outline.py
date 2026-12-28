@@ -53,9 +53,10 @@ def outline(what, *, out=None):
         the places that it is not sure of, the largest first. Each has x, y in the picture that you gave, and why.
     Costs: up to about 2 GB of memory for a picture of 60 million pixels, and no engine.
     Cannot: be cut with unseen: look at it and correct it first. On the merges of two beetles it lost no hair or leg, but it took
-        in a rim of glow at some 87 places, ground between hairs or claws at 29 and blurred things beside the animal at 18, and
-        it still bites into dark skin at 13. On a butterfly the faint ends of some hairs were left out. It cannot tell an animal from what it stands on, or from a second one: whatever is large and lighter than the ground
-        is the animal. Skin as black as the ground is found by the specks on it, and an edge there is a guess: it says so. A
+        in a rim of glow at 86 places, ground between hairs or claws at 37 and blurred things beside the animal at 18, and it
+        still bites into skin at 13, most of it as dark as the glow beside it. On a butterfly it left out the faint ends of some
+        hairs, and one thin hair. It cannot tell an animal from what it stands on, or from a second one: whatever is large and
+        lighter than the ground is the animal. Skin as black as the ground is found by the specks on it, and an edge there is a guess: it says so. A
         blurred scrap that touches the animal stays in, and dust that touches it too. A picture whose ground is not dark is refused.
     Near: crumbs, cover, field, look
     """

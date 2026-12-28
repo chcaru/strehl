@@ -7,6 +7,7 @@ near     crumbs by their distance from the animal, 8 to 64 px, between hairs and
          after `list` or `outline scarab finished`. The reader's plants, written again.
 covers   done-line 4: `python measure.py covers SEED`, after `list`, `plant 1` and `outline NAME finished`.
 
+asked    which call the search names for the questions of questions.txt. Reads no picture.
 faults   the two real faults of a newer finish of the beetle: a green patch and pink grains.
 
 It reads finished pictures and masters, and writes only under OUT, which OUTLINE_OUT names. `outline NAME master` also says how much is still
@@ -379,6 +380,23 @@ def real_faults():
     keep('faults', {'faults': told})
 
 
+def asked_for():
+    """Which of the lane's own questions find their call among the first three."""
+    import bench  # noqa: F401
+    from bench.asked import Asked, read
+    H = sys.modules['bench.help']
+    asker, told = Asked([(name, f'{sentence}, {said}', little) for kind, name, sentence, said, little in H._cards() if kind != 'word']), {}
+    for line in (HERE / 'questions.txt').read_text('utf-8').splitlines():
+        if line and line[0] != '#':
+            question, calls = line.split(' | ')
+            how, _, best = read(asker.ask(question))
+            names, own = [n for _, n in best[:3]], calls.split()[0]
+            fits = how not in ('nothing', 'outside')
+            told.setdefault(own, []).append(fits and own in names)
+            print('found ' if told[own][-1] else 'or so ' if fits and set(names) & set(calls.split()) else 'MISSED', f'{question}: {how}, {", ".join(names)}')
+    print({name: f'{sum(hits)} of {len(hits)}' for name, hits in told.items()})
+
+
 def keep(name, what):
     print(json.dumps({k: v for k, v in what.items() if k not in ('pieces', 'lot')}, indent=1))
     (OUT / f'{name}.json').write_text(json.dumps(what), 'utf-8')
@@ -386,4 +404,4 @@ def keep(name, what):
 
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
-    {'outline': on_line_1, 'list': on_line_2, 'plant': on_line_3, 'covers': on_line_4, 'near': near, 'faults': real_faults}[sys.argv[1]](*sys.argv[2:])
+    {'outline': on_line_1, 'list': on_line_2, 'plant': on_line_3, 'covers': on_line_4, 'near': near, 'faults': real_faults, 'asked': asked_for}[sys.argv[1]](*sys.argv[2:])

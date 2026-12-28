@@ -372,6 +372,25 @@ class Covers(unittest.TestCase):
         self.assertLess(tifffile.imread(c.file)[180:221, 230:271].max(), 20000)
         self.assertLess(c.covers[0]['strange'], .08)
 
+    def test_the_second_best_place_is_taken_where_the_best_would_bring_a_glint(self):
+        def draw(a, x, y):
+            a *= (1 + .3 * np.sin(x / 9) * np.sin(y / 7))[..., None]        # so that only a true copy matches at once
+            a[170:231, 100:161] = a[170:231, 220:281]                       # the best match, 120 px to the left
+            a[197:204, 127:134] = 60000                                     # and a glint in it
+            a[193:208, 243:258] = 1000, 9000, 1000                          # the fault
+        c = bench.cover(self.field(draw), (250, 200, 14), out=self.t / 'second.tiff', why='a spot')
+        self.assertGreater(c.covers[0]['tried'], 1)
+        self.assertNotEqual(c.covers[0]['source'], [-120, 0])
+        self.assertLess(tifffile.imread(c.file)[186:215, 236:265].max(), 24000)
+
+    def test_a_colour_that_does_not_fit_the_light_is_refused(self):
+        def draw(a, x, y):
+            a[...] = a * (.1, .1, .3)                                       # dark blue skin
+            a[193:208, 243:258] = 60000                                     # and a white glint, which would come out bright blue
+        with self.assertRaisesRegex(ValueError, 'does not fit its light.*Nothing was written'):
+            bench.cover(self.field(draw), (250, 200, 14), out=self.t / 'blue.tiff', why='a glint', kind='colour')
+        self.assertFalse((self.t / 'blue.tiff').exists())
+
     def test_a_pit_like_no_other_is_refused_and_its_colour_can_be_mended(self):
         def draw(a, x, y):
             r = np.hypot(x - 250, y - 200)
