@@ -213,6 +213,16 @@ def seven(w):
             bench.seam(a, mask, w.whole), sheet, sheet.score({n: 'none' for n in range(1, sheet.rows + 1)})]
 
 
+# What an example says where its last line hands out no light: the first prints, the second gives words. The veil that is laid in
+# must be named, and the switch that the light lacks.
+TELLS = {'price': r'\n  spoilt, new light: \d+, \d+ ', 'lies_on': '^a switch is not in it$'}
+
+
+def tells(name, gave, printed):
+    """Whether such an example says what it is there to show."""
+    return re.search(TELLS[name], gave if isinstance(gave, str) else printed) is not None
+
+
 STORE = tempfile.TemporaryDirectory(prefix='help-test-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True)
 unittest.addModuleCleanup(STORE.cleanup)
 
@@ -801,19 +811,34 @@ class Examples(unittest.TestCase):
                     self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
                 if name in ('shelf', 'use', 'put') and not SHELF:
                     self.skipTest('NOT RUN: this copy has no shelf/')
-                gave = None
+                gave, printed = None, io.StringIO()
                 try:
-                    with contextlib.redirect_stdout(io.StringIO()):
+                    with contextlib.redirect_stdout(printed):
                         gave = H.run_example(name)
                 except FileNotFoundError as error:      # an example that asks for the engine without saying window(
                     if PROGRAM or 'BENCH_PROGRAM' not in str(error):
                         raise
                     self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
-                if needs:
+                if name in TELLS:
+                    self.assertTrue(tells(name, gave, printed.getvalue()), (gave, printed.getvalue()[-900:]))
+                elif needs:
                     self.assertTrue(np.isfinite(gave).all() and gave.std() > 0)
                     picture = Path(H._ran(name)['picture'])
                     self.assertTrue(picture.is_file())
                     self.assertIn(str(picture), H.page(name))       # the page shows what the example drew
+
+    def test_an_example_that_no_longer_shows_its_point_fails(self):
+        if not PROGRAM:
+            self.skipTest('NOT RUN: name a built strehl in BENCH_PROGRAM')
+        whole = H.parts
+        for name, there, instead in (('price', 'spoilt[160:240, 40:120] += 300', 'pass'), ('lies_on', "w, a['without it'], haze", "w, a['with it'], haze")):
+            with self.subTest(name):
+                page = whole(name)
+                self.assertEqual(page['Example'].count(there), 1)
+                page = page | {'Example': page['Example'].replace(there, instead)}
+                with mock.patch.object(H, 'parts', lambda n: page if n == name else whole(n)), contextlib.redirect_stdout(io.StringIO()) as printed:
+                    gave = H.run_example(name)
+                self.assertFalse(tells(name, gave, printed.getvalue()), gave)
 
     def test_the_example_of_every_call_of_a_history_runs(self):
         beside = Path(PROGRAM or 'none').with_name('strehl-history' + ('.exe' if os.name == 'nt' else ''))
@@ -915,7 +940,9 @@ class Binds(unittest.TestCase):
         self.assertGreater(len(new.planes), 0)
 
     def test_the_second_line_is_what_happens(self):
-        """What a call leaves on disk, against its `Changes:`. Every example runs in an empty store."""
+        """What a call leaves on disk, against its `Changes:`. Every example runs in an empty store, and what it makes among the
+        temporary files lies in there too: else a file that a page promises is not seen. A font or a number that the bench kept
+        for an earlier example hid that `sheet` was asked about nothing."""
         for name in H.CALLS:
             did = []
             if name in ('shelf', 'use', 'put') and not SHELF:
@@ -934,7 +961,10 @@ class Binds(unittest.TestCase):
                     here = self.store / self.m.folder.name
                     (here / 'store').mkdir(parents=True)
                     shutil.copytree(self.m.stack, here / 'stack', copy_function=os.link)
-                H.run_example(name)
+                temporary = self.store / 'temporary'
+                temporary.mkdir()
+                with mock.patch.object(tempfile, 'tempdir', str(temporary)):
+                    H.run_example(name)
                 before, after, gave = did[0]
                 p = H.parts(name)
                 changes = ' '.join(p['Changes'].split())

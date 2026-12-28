@@ -1,0 +1,118 @@
+"""Runs every set of the bench that skips tests where no built program is named, with one named, and says which failed.
+
+    python experiments/agent-toolbox-build/with-a-program.py            # all of them
+    python experiments/agent-toolbox-build/with-a-program.py help m1    # these alone
+
+Without a program these sets pass and skip what they cannot ask. So a page whose example no longer runs, or a test that the
+engine would answer with no, stands on main unseen. Run this before a merge that touches the bench, and after it.
+
+It needs, and refuses to begin without:
+  BENCH_PROGRAM   a strehl built from this source         BENCH_HISTORY   a strehl-history built from it
+  BENCH_STORE     a folder that exists, for a store       BENCH_LOCKS     the folder of the turns on the graphics card
+  LOCALAPPDATA, APPDATA, TEMP, TMP   four scratch folders of your own that exist, none of them the person's
+
+It prints one line a set: how many tests ran, failed and were skipped, the minutes, and the most memory that the set and all
+that it started had asked for at once. Under it stand the names of what failed. What a set said goes to with-a-program/ in TEMP.
+It ends with 1 if a set failed, or if one still skipped for want of a program, else with 0. One set runs at a time.
+
+@@RUN@@
+"""
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parents[2]
+# Found by looking for skips on BENCH_PROGRAM and BENCH_HISTORY in scripts/test-*.py; `lacking` says when a new set does it.
+SETS = ('help', 'bench-m1', 'bench-p1', 'bench-arms', 'bench-compose', 'bench-finish', 'bench-gaps', 'bench-judge', 'bench-replay', 'bench-rule', 'history')
+OTHERS = ('history-file',)                      # skips only for BENCH_HISTORY_BEFORE, an older program that few have
+FILES, FOLDERS, OWN = ('BENCH_PROGRAM', 'BENCH_HISTORY'), ('BENCH_STORE', 'BENCH_LOCKS'), ('LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP')
+WANTS = re.compile(r"skipped .*(?:BENCH_PROGRAM|BENCH_HISTORY\b(?!_BEFORE)|no strehl\b)")
+SKIPS = re.compile(r"skip\w*\(.*(?:PROGRAM\b|BENCH_HISTORY\b)|SkipTest\(.*BENCH_HISTORY\b")
+
+
+def lacking():
+    """What is wrong before anything runs, in words."""
+    out = [f'{n} names no file' for n in FILES if not Path(os.environ.get(n) or 'none').is_file()]
+    out += [f'{n} names no folder' for n in (*FOLDERS, *OWN) if not Path(os.environ.get(n) or 'none').is_dir()]
+    home = Path(os.environ.get('USERPROFILE') or Path.home()).resolve() / 'AppData'
+    out += [f"{n} is the person's own: give a scratch folder" for n in OWN if os.environ.get(n) and Path(os.environ[n]).resolve().is_relative_to(home)]
+    known = {f'test-{n}.py' for n in SETS + OTHERS}
+    out += [f'{f.name} skips for want of a program too: add it to SETS' for f in sorted((HERE / 'scripts').glob('test-*.py'))
+            if f.name not in known and SKIPS.search(f.read_text(encoding='utf-8'))]
+    return out
+
+
+def asked_for(process):
+    """GB that a program and all that it started have asked for."""
+    import psutil
+    total = 0
+    try:
+        family = [process, *process.children(recursive=True)]
+    except psutil.Error:
+        return 0
+    for one in family:
+        try:
+            m = one.memory_info()
+            total += getattr(m, 'private', m.rss)
+        except psutil.Error:
+            pass
+    return total / 1e9
+
+
+def card():
+    """MB in use on the whole graphics card, by everybody; None where nothing says so."""
+    try:
+        return int(subprocess.run(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=20).stdout.split()[0])
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+        return None
+
+
+def run(name, logs):
+    """One set, to its end: whether it is sound."""
+    import psutil
+    log, began, most, before, high, looked = logs / f'{name}.log', time.monotonic(), 0, card(), 0, 0
+    with open(log, 'w', encoding='utf-8') as f:
+        child = subprocess.Popen([sys.executable, '-B', str(HERE / f'scripts/test-{name}.py'), '-v'], cwd=HERE, stdout=f, stderr=subprocess.STDOUT)
+        process = psutil.Process(child.pid)
+        while child.poll() is None:
+            most = max(most, asked_for(process))
+            if time.monotonic() - looked > 5:
+                looked, high = time.monotonic(), max(high, card() or 0)
+            time.sleep(.5)
+    said = log.read_text(encoding='utf-8', errors='replace')
+    ran = re.findall(r'^Ran (\d+) tests? in', said, re.M)
+    count = lambda word: sum(int(n) for n in re.findall(rf'\b{word}=(\d+)', (re.findall(r'^(?:OK|FAILED).*$', said, re.M) or [''])[-1]))
+    failed, want = count('failures') + count('errors'), len(WANTS.findall(said))
+    sound = child.returncode == 0 and bool(ran) and int(ran[-1]) > 0 and not failed and not want
+    beside = '' if before is None else f', card +{max(high - before, 0) / 1000:.1f} GB with all others on it'
+    print(f'{"well  " if sound else "FAILED"} test-{name}.py: {ran[-1] if ran else 0} ran, {failed} failed, {count("skipped")} skipped, '
+          f'{(time.monotonic() - began) / 60:.1f} min, {most:.1f} GB{beside}', flush=True)
+    for line in dict.fromkeys(re.findall(r'^(?:FAIL|ERROR): .*$', said, re.M)):
+        print('    ' + line)
+    if want:
+        print(f'    {want} skipped for want of a program, though one is named')
+    if not ran:
+        print(f'    it never came to its tests: exit {child.returncode}, see {log.name}')
+    return sound
+
+
+def main(given):
+    wrong = lacking()
+    names = [n if n in SETS else f'bench-{n}' for n in given] or list(SETS)
+    wrong += [f'no such set: {n}. There are {", ".join(SETS)}' for n in names if n not in SETS]
+    if wrong:
+        print('Nothing was run. ' + '. '.join(wrong) + '.', file=sys.stderr)
+        return 2
+    logs = Path(os.environ['TEMP']) / 'with-a-program'
+    logs.mkdir(exist_ok=True)
+    began = time.monotonic()
+    sound = [run(n, logs) for n in names]
+    print(f'{sum(sound)} of {len(sound)} sets well, {(time.monotonic() - began) / 60:.0f} min.')
+    return 0 if all(sound) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
