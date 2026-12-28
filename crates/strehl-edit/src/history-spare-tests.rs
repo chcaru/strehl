@@ -708,6 +708,42 @@ fn a_reader_beside_a_writer_never_says_that_lines_are_gone() {
     writer.join().unwrap();
     assert!(looks > 20, "{looks}");
 }
+
+/// That is so because the reader has the first file until it has looked into the second one
+/// too. A long file, so that this takes a while: somebody else gets the file near its end,
+/// and not when only its text is read. A busy machine may blur that once, not three times.
+#[test]
+fn a_reader_has_the_file_until_it_has_read_both() {
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let mut text = photo.text();
+    text.push_str(&"{\"strange\":1}\n".repeat(20_000));
+    std::fs::write(history_path(&photo.edits()), text).unwrap();
+    let tried = || {
+        let other = File::open(history_path(&photo.edits())).unwrap();
+        let begun = std::time::Instant::now();
+        std::thread::scope(|all| {
+            let reads = all.spawn(|| {
+                photo.open();
+                begun.elapsed()
+            });
+            let mut kept_out = false;
+            let free = loop {
+                match other.try_lock() {
+                    Ok(()) if kept_out => break begun.elapsed(),
+                    Ok(()) => other.unlock().unwrap(),
+                    Err(_) => kept_out = true,
+                }
+                assert!(kept_out || !reads.is_finished(), "it was never locked");
+            };
+            drop(other);
+            (free, reads.join().unwrap())
+        })
+    };
+    let all: Vec<_> = (0..3).map(|_| tried()).collect();
+    assert!(all.iter().any(|(free, read)| *free * 2 > *read), "{all:?}");
+}
+
 /// Both files were lost, and an agent goes on from the line that it saw last: it is refused,
 /// and what it began is not taken back, for that begins with the word of the loss.
 #[test]
