@@ -1,0 +1,277 @@
+# Words that mean nearly the same to somebody who asks, a group a line. The search of the help weighs them less than the word typed.
+# A word may stand in several groups. Endings are taken off before they are compared: "scratches" is "scratch". Irregular forms
+# stand here with their word. The shelf has a list of its own, shelf/same-words.txt.
+picture image photo photograph pic
+shot frame exposure raw plane layer slice capture original originals
+stack pile series
+merge merged stacking stacked combine combined fold fuse
+master render rendered result output
+master render result file tiff
+file tiff jpeg jpg png document
+place spot area region patch part piece section corner bit
+pixel dot point px
+insect beetle bug animal specimen creature dragonfly butterfly fly weevil scarab
+leg foot claw limb tarsus feet
+antenna feeler antennae feelers
+wing wings elytra
+skin shell surface cuticle back
+eye head face
+hair bristle hairs bristles setae fuzz
+scale scales flake
+crumb dust dirt speck lint fibre fluff thread debris grime fleck particle
+stain smudge blotch blob mark
+remove erase delete rid wipe clean clear heal
+delete erase throw discard bin trash
+repair mend fix heal cure remedy correct correction restore patch
+broken torn cracked damaged snapped
+missing gone lost vanished disappeared absent lose losing disappear vanish
+bent crooked kinked twisted straighten
+sharp crisp focus focused clear
+blurry blurred soft fuzzy unsharp mushy blur smeared smear
+detail details structure texture fine
+noise noisy grain grainy gritty sandy speckle speckles speckled
+glint highlight sparkle sparkling glitter shiny reflection shine sparkles gleam
+haze veil film milky fog foggy cloudy mist misty
+glow halo rim fringe bloom
+dark darker black dim murky gloomy
+bright brighter light lighter lighten brighten
+background ground backdrop behind
+colour color tint hue colours tone
+pale washed faded dull
+flat plastic waxy painted fake smooth plasticky wax artificial
+compare comparison versus against difference differ different differs
+beside next side adjacent
+version variant variants alternative try attempt
+option setting switch parameter flag knob settings configure
+change edit alter modify adjust adjustment tweak changed altered edited altering
+damage harm spoil ruin worse hurt spoiled ruined damaged
+improvement better best nicer improve
+price cost
+choose pick select decide prefer favourite favorite vote like likes chose chosen
+ask question request
+answer reply replied respond said response tell told wrote
+person owner customer client boss friend he she him her wife husband somebody
+phone mobile telephone smartphone whatsapp chat message
+send mail email share upload post publish
+website internet web online instagram public
+page sheet poster plate
+label name caption title lettering text word write written wrote
+size big large long length millimetre millimetres mm ruler scale tall
+big bigger large enlarge enlarged zoom magnify close closer huge
+export save store
+save keep store preserve freeze
+back undo revert restore return reverse yesterday
+undo revert cancel withdraw
+old earlier previous before former
+new newer latest newest fresh
+again once anew repeat redo another
+job run task
+night overnight sleep evening bedtime tonight morning
+long hours time duration
+wait waiting queue turn busy idle
+card gpu graphics processor
+computer machine pc laptop
+disk drive space gigabytes storage full
+mask selection outline
+border edge boundary seam transition line join
+visible see notice seen spot saw
+believe trust sure certain reliable safe prove proof verify confirm
+wrong error fault mistake problem fail failed bad amiss off
+crash crashed interrupted aborted halfway stopped died
+real true genuine actual honest natural
+invented fake made drawn painted added artificial
+random lot chance arbitrary
+blind unbiased neutral fair independent stranger impartial biased
+number numbers value values figure data array figures percentage percent
+depth height distance near far deep
+code script function program python lines
+tool filter plugin preset
+idea method rule algorithm way
+video film movie clip animation animate gif mp4
+turn rotate spin
+move moving travel
+artistic art creative unusual unexpected beautiful wall
+ready existing already made
+others somebody someone anybody else
+photograph shoot reshoot retake photographed
+lamp lighting light
+begin start open load
+list overview show
+explain reason why cause how
+allowed permission forbidden may must
+dangerous risky irreversible final forever
+install installation setup library package module dependency
+first trial test beforehand
+missing forgot forgotten overlooked
+inside within frame framing outside
+coarse broad large
+fine small tiny little
+strong strongly strength contrast
+weak weaker faint
+join combine unite blend mix together both
+replace swap exchange substitute
+take took taken
+see saw seen look view watch display
+give gave given
+go went gone
+# Further words of the same kinds, gone through once from a list of common words and from no question.
+annoy annoying nuisance bother disturb trouble ugly nasty horrible awful terrible weird odd strange funny suspicious
+beautiful gorgeous elegant pretty nice attractive excellent great
+attach glue stick join connect bind
+assemble compile combine put together build
+bald bare hairless empty
+bark coarse rough uneven bumpy
+glare gleam flash dazzle overexposed burnt blown white
+underexposed dark gloomy black shade shadow shadows
+bleach bleached pale faded washed greyish
+bluish reddish yellowish greenish cast tint tinted colour violet purple pink yellow orange
+iridescent rainbow metallic silver gold golden bronze copper metal
+velvet furry hairy hair
+bubble ring disc circle round
+bump bulge hump lump ridge groove dent hollow relief height
+hollow hole gap pit
+burst explode exploded apart separate
+centre central middle core
+top upper bottom lower left right
+chunk bit piece portion fragment part segment zone area
+claim say label record
+cluster crowd group
+collapse crash hang stuck jam freeze
+comment remark note opinion
+complain complaint warning message error
+complicated complex difficult hard
+simple easy
+compress shrink small reduce smaller resize
+increase raise boost enhance strengthen stronger more
+reduce lower weaken decrease less
+curl curve bend bent crease fold wrinkle crooked
+cycle spin rotate
+damp wet water
+decay rot mould
+deformed distorted warped skewed twisted lopsided crooked slanted skew tilt horizon straight level
+detect discover find reveal uncover identify spot
+duplicate copy clone replica replicate
+dump rubbish junk trash waste
+drag move shift slip slide displaced offset shifted
+easy quick fast rapid speed hurry
+elaborate detailed fine
+estimate measure count calculate
+evidence proof prove
+examine inspect investigate study check look research
+expand enlarge extend stretch bigger
+explore discover try experiment play
+extract cut isolate separate detach
+flavour style look mood taste
+flicker flickering unsteady
+folder directory place
+gather collect list
+glossy shiny shine polish polished
+grease greasy oil sticky slime dirty
+guess estimate suppose
+guide manual tutorial lesson learn teach instructions documentation
+halve half
+identical same equal alike similar
+ignore skip omit leave exclude without drop
+include add insert contain
+interrupt stop pause halt cancel abort quit
+jagged blocky stairs steps teeth
+jaws mandible tongue tooth teeth mouth head
+abdomen belly thorax body
+knee joint leg
+neck nose head
+leak spill spread bleed
+magic trick clever
+major main important
+minor small
+monitor watch supervise observe attend
+necessary needed required essential
+nervous afraid worry worried fear careful danger dangerous risk risky
+obvious visible noticeable
+opposite other mirror mirrored flipped reverse symmetry symmetrical both
+overlap cover above
+parallel same together both
+permit allow permission
+pinch squeeze
+popular liked favourite
+precise exact accurate correct faithful
+pretend fake
+present gift
+press push click
+problem trouble issue fault
+quantity amount number many share
+quit stop end
+recall remember memory
+recognise identify know
+recover rescue save restore back
+region area
+reject refuse refused deny
+release publish
+represent show
+retry again
+reveal show
+ripple wave wavy
+scan look search
+scene view
+scrape scratch scratched
+seal lock protect
+secret hidden hide
+secure safe protect
+segment part
+sequence series order
+situation state
+sketch drawing drawn draw
+smash break destroy
+snapshot version state
+solid steady stable
+spike peak
+spine hair bristle needle
+split separate divide apart tear torn
+squash flat flattened
+stamp mark label
+stripe stripes line lines band streak
+stylish artistic
+succeed success work well
+sudden abrupt hard step
+summary overview report
+suspect believe think
+swell bulge
+symbol mark
+tangle thread
+target goal place
+tear torn rip ripped
+thin fine narrow thick
+thumbnail small preview
+tour guide overview
+transfer copy move carry
+translucent transparent glass membrane
+treat treatment apply process
+tune adjust slider
+twin pair two both double
+unreal fake artificial
+untidy messy dirty
+upgrade update newer install
+urgent quick now
+useless rubbish bad
+vague faint blurry
+vertical upright straight
+vignette dark corner corners
+wear used old
+wound damage hole scar
+wrap cover
+zip compress archive pack
+archive backup keep store
+tablet ipad iphone android phone mobile
+facebook instagram social internet online
+stable steady still
+random haphazard luck coin dice
+competition contest duel match winner win wins judge
+referee judge jury verdict
+colleague friend partner boss
+photographer camera
+evenly even uniform regular
+total whole entire complete full all
+partial half part
+nearly almost
+tonight evening night
+weekend week day month today
+speed slow long time

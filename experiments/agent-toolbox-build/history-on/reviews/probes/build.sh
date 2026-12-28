@@ -1,7 +1,8 @@
 #!/bin/bash
 # build.sh <log name> <folder> <cargo args...>: one cargo run in the builders' queue
 source /g/strehl-work/tb-review-history-on/env.sh
-L=/c/strehl-scratch/impl/locks; log=$R/logs/$1.txt; dir=$2; shift 2
+[ -n "$TGT" ] && export CARGO_TARGET_DIR=$R/$TGT
+L=/c/strehl-scratch/impl/locks; log=$R/logs2/$1.txt; dir=$2; shift 2
 name=tb-review-history-on
 t=$L/buildqueue/$(date +%Y%m%d-%H%M%S)-$name.txt; echo "$name $(date)" > $t
 slot=

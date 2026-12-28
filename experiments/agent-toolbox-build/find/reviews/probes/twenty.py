@@ -1,0 +1,6 @@
+import sys, os, subprocess, time
+T = 'C:/strehl-scratch/impl/wt/tb-review-find/scripts/bench'; Q = ['glint', 'windw', 'undoo my last', 'clean the lens of dust', 'which battery does my camera take', 'how do I send an email', 'fluff on the head', 'what is this insect called', '?', 'i made it worse, go back to how it was this morning', 'how do I clean the fluff off the real beetle', 'send the picture to the lady who owns the beetle', 'what bugs do i have here?', 'my beetle fell off its pin', 'a slice through the stack at this glint', 'has my client answered yet', 'the shutter button sticks', 'make it pop', 'which bugs have I done so far?', 'draw me how the focus moves along that hair sticking out at the camera, from first photo to last, all in one picture', 'do I have to hang on to the camera files after this', 'why is my computer fan so noisy']
+ms = []
+for q in Q:
+    t = time.perf_counter(); r = subprocess.run([sys.executable, T, q], capture_output=True, text=True, encoding='utf-8'); ms.append(round(1000 * (time.perf_counter() - t))); print('####', q, r.returncode, r.stderr[:200]); print('\n'.join(l[:130] for l in r.stdout.splitlines()[:24])); print()
+print('ms', ms, sorted(ms)[len(ms) // 2])

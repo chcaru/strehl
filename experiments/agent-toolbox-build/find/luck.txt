@@ -1,0 +1,8 @@
+# Questions that main (ff18abc6e) answered by one of the calls in their key, and that a reader would not call answered.
+# `luck`: main named the right call among others for no reason that its words give. `half`: what main named helps by half.
+# A question is lost only if main's answer was one that a reader would call right: ask.py --was counts these apart.
+did the bug move while I was shooting? | luck | main: ask, peek, lost; none of the three pages speaks of an animal that moved
+did the insect move while i was shooting? | luck | the same
+did the insect move while I was shooting? | luck | the same
+how long will it take to put 180 photos together? | half | main: attend, which times a job; the page render says how long
+how long will it take to put 180 shots together | half | the same

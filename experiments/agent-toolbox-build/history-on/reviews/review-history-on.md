@@ -248,3 +248,169 @@ native window; the acts at the owner's desktop; the sets on the merged tree.
 `R/bin` (both sets of programs), `R/probes`, `R/logs`. `source R/env.sh` first; whatever draws goes
 through `R/card.sh`. The build folder, the gated copy of the source (`mine_env.py` makes it again in an
 archive of the branch) and the made photographs are deleted.
+
+# Round two (886bb1c07, merged with main deb630f1e)
+
+The merged tree is my commit `4f32d0844d97a8385e636fcbbf12ec73081bc6e7`: no conflict, no file by hand,
+the same tree as `git merge-tree` gives. **All that follows was built from it and run on it**; main's
+programs were built by me from deb630f1e. Only made pictures, no setting of the owner's, no timing.
+The words MEASURED, VERIFIED, DERIVED and ARGUED mean what they mean above.
+
+## Verdict
+
+**MAY MERGE, with the switch off, after one mend in a test (F7).** F1 to F4 and the new render are
+mended. No user of an installed Strehl meets a difference. Three new things:
+
+**F7. One test is red on the merged tree and green on main (MEASURED).** It is
+`third_a3_two_line_ends_and_other_line_ends` in `crates/strehl-edit/tests/breaking-orders-3.rs`. The
+author ran `strehl-edit --lib` only, so he did not see it. **The program is right and the test is out of
+date:** in its loop an agent's refused try adds a line to both files, then the test puts the shorter
+history back and wants no word. The second copy rightly says that lines are missing. The mend is one
+line, first in the first loop, and with it all nine tests of the file pass (MEASURED):
+
+```
+let _ = std::fs::remove_file(strehl_edit::history::history_spare_path(&room.edits()));
+```
+
+**F5. The shutting out calls a lost line "a piece" (MEASURED, `second.py`).** Two whole lines have one
+number and the second is a person's hold. Round one's program said "a second line 9 was shut out. It
+holds nothing now: set it again". This one says "a piece of line 9, which stands whole, was taken out".
+So a hold is lost under a word that says nothing is lost. The text is compared with every line of the
+file, itself among them (`without_damage` in `history-mend.rs`). Cure: not where `here.second`. The old
+file is kept whole beside it. It takes a writer that ignores the lock, or a hand. Mend it before the
+switch goes on.
+
+**F6. The trial still says WRONG at times where nothing is wrong (MEASURED).** One of my two runs did:
+"every line is as it was". `trial.py` cuts the middle line after 60 letters. If that line is the
+window's agent's, letter 60 is a blank. The program puts the line back and leaves that blank behind it.
+The line reads as before; the file is one byte longer. `putback.py` spoilt 32 lines in turn: the same
+two times, and 30 times byte for byte. Cure in the trial: cut after 50. In the program: take the blank
+with it, or leave it. It is harmless.
+
+## The nine
+
+**1. Off is main: yes.** MEASURED on the merged tree against main deb630f1e, which has round one in it:
+
+| Compared, switch off | Result |
+| --- | --- |
+| Desktop: 32 commands, whole snapshot each time, a foreign history beside it | times, ids, one job |
+| Desktop: six exports and a preview | same bytes |
+| `strehl develop`: 108 pairs | 108 alike |
+| `strehl-history`: 26 questions | 23 alike; the other three carry the corrected sentence of F2 |
+| Bench: 132 calls and what they left | same words, same files but for names drawn from the folder |
+
+The six on the author's list, against main before the history's lane: 1 to 5 are met by an agent or by
+whoever runs `strehl-history`, never by a user of the window. 6 needs a photograph that had the switch
+on once. **I found no seventh.** F5 belongs to point 4 of the list.
+
+**2. Stale commands: true (MEASURED, `race2.py`).** Two agents counted one slider up through the window,
+each with all sliders of its own look. Two agents and a person counted up three others through
+`strehl-history`. 60 of 60 accepted steps were there at the end, in the window, the history and the
+file. 20 stale commands were refused. Control: with one writer that lies about its look (old values, new
+number) steps were lost, so the probe can fail. So the race of round one was the trial's.
+
+**3. Both files lost with no window open (MEASURED, `second.py`).** Lost are the steps, versions, holds
+and limits. The picture and its settings stand. The next agent goes over the held place, and nothing is
+said. The same if both are emptied or cut at one line. ARGUED: no single fault does that, for the two
+are written one after the other, and the first is on the disk before the second. It takes somebody who
+removes both, or who copies a photograph without them. **It does not bar switching on.** Cheap and
+better: where kept pixels lie beside a photograph without a history, say so.
+One file alone gone, emptied, cut or full of zeros: all lines come back, the hold holds, and it is said.
+
+**4. Removals (MEASURED, `mine_env2.py`, `rmut_run2.py`).** Twenty of the 88, drawn by lot: **20 of 20
+seen**. Eighteen new ones of my own, most in the new code: **10 seen, 8 not**. Not seen:
+
+- the check against the line before, and after, of a line that is put back (both together are held);
+- a second copy that ends in half a line, or has no last line end;
+- zeros left behind what comes back; the reading again when a first file is begun in between;
+- which steps the taking back in a new place says it has seen; the word in `render.log`.
+
+I tried five of these in use and they are right (`edges.py`). The last three were only read.
+
+**5. A render to a new place, by my hand (MEASURED, `newplace.py`).** Not the tests' copying engine: the
+real one stacked ten made frames of 1200 x 800, started in the desktop, once at once and once from the
+queue. A person's step, an agent's, a hold; a person's step more while it ran.
+
+- The new place has every line. An agent is refused over the picture and in the held place, and goes in
+  elsewhere. The step made while it ran is taken back there by one step, and stands in the old place.
+- With a layer: it is off, its pixels came along, and the settings file names none.
+- **Where the holds cannot follow** (the hold's line spoilt in both files): the render comes all the
+  same, and the window and `strehl-history` say from the first look that what was held does not count
+  there. The old place did not change by a byte.
+
+**6. The three that may stand: I agree with each.** *Noticed late:* no step of the person's is lost
+(VERIFIED in the test's last line; the test passed). It needs an older Strehl on the same library. *The
+empty step:* it changes nothing. *The other capture's settings:* no work is lost, but a picture may be
+out of date. The page says so; a word in the report would be better. The fourth, the crash before the
+layer's line, is mended: the layer is laid again, it is said, and the export is the same bytes
+(MEASURED, `crash.py`).
+
+**7. The two older tests, and the one I saw in round one (MEASURED, `flaky.py`, `flaky2.py`).** Both
+trees in turns on a busy PC. By themselves twenty times, then six at once:
+
+| Test | Merged | Main |
+| --- | --- | --- |
+| `a_look_is_answered_while_an_export_waits` | 20 of 20, then 19 of 21 | 20 of 20, then 18 of 21 |
+| `hole_a_folder_away_for_a_moment_is_taken_as_none` | 20 of 20, 21 of 21 | 20 of 20, 21 of 21 |
+| `a_pan_shows_prefetched_tiles_at_once…` | 19 of 20, 20 of 21, 75 of 75 | 20, 21, then 72 of 75 |
+
+The first and the third fail on main too: they are main's, and ask for speed. The second never failed
+here; it is older than this work, and this work does not touch what it tests (VERIFIED).
+
+**8. The sets on the merged tree (MEASURED).**
+
+| Set | Result |
+| --- | --- |
+| `strehl-cli`, whole | 905 pass, 45 left out; the old doc test fails, as on main |
+| `strehl-edit`, whole | 454 pass, 5 left out, **1 fails: F7**; main: 441 pass, 0 fails |
+| `strehl-ui`, whole | 2,253 pass, 67 left out |
+| `test-history.py` with my program | 74 pass, 1 skipped |
+| `test-history.py` without | 4 pass, 71 skipped, exit 0, and it says why first |
+| `test-shelf.py` | 66 pass |
+| `test-history-file.py`, `test-check-history-smoothness.py`, `test-trial.py` | 8, 11 and 1, all right |
+| `test-bench.py`, `test-bench-gaps.py`, `test-bench-p1.py` | 27, 75 and 69 pass |
+| `test-help.py`, 64 tests | five sub-tests fail; **the same five fail on main** |
+
+The five: `price`, `lies_on`, `attend`, `remake`, `pieces`. Five of `strehl-cli` failed at first, for my
+unpacked source lacked their data; with it they pass.
+
+**9. The trial on a copy of a real photograph: yes, let it run, after F6.** Its race is gone: values and
+number are of one look (VERIFIED). The root has to:
+
+1. Change 60 to 50 in the line `text[middle] = text[middle][:60]`. Or, if "every line is as it was" is
+   the only WRONG, read it as F6 and nothing else.
+2. Build the programs from the merged main, and name them and their hashes. The author's are from
+   a88cfed63: the same code of the history, but not main's newer engine.
+3. Fill in `S` and `PHOTO` only. `S` outside every library and capture folder. Each line sets the four
+   folders itself; look that all four stand in it.
+4. Choose a photograph over 55 million pixels, with its linear master, without a layer, with Relief not
+   at 1, and not open in the owner's window. Room: twice its files and 6 GB.
+5. Run the drawn picture first, then `--dry`. Go on only if both end with 0.
+6. Take the turn on the card for each. For seconds and memory: no build, no other load, no game.
+7. If it is stopped by force, end its desktop by the number in `session-*.json`, and nothing else.
+
+One weak check is left: for the ticked presets "the same length" would count as the same picture, where
+Python cannot read AVIF. On this PC it can (MEASURED).
+
+## What bars switching on now
+
+No fault in the design. Still to come: F5 (one condition in the code); the trial on a real
+photograph; smoothness, time and memory on a quiet PC, with the second file's write in
+them; one trial on a photograph that has a layer; the acts at the owner's desktop. The author's "real
+render with a hold" is done here on a small made stack.
+
+## Not verified
+
+A real photograph; a depth repair by my own hand (the tests hold it, and two of my removals show that);
+native keys; time, memory and smoothness.
+
+## Two numbers, round two
+
+1. Lines written by hand: 282, counted by file. Bench calls used: 1 (`layer`), beside the 132 of the
+   comparison run.
+2. From the start to the first result that one command repeats
+   (`bash R/card.sh python -B R/probes/newplace.py`):
+   27 minutes, most of it the build and a made stack that the engine would align.
+
+Kept: `R/bin2` (both sets of programs), `R/probes`, `R/logs2`. Deleted: the four build folders, the
+three unpacked trees of source and the made photographs.

@@ -2,7 +2,8 @@
 
 The history is one file, `<photo>.strehl-history.jsonl` beside the photograph's settings, and one model reads and
 writes it: `strehl_edit::history`, in Rust. This file asks that model through the small program `strehl-history`
-(BENCH_HISTORY names it, or it lies beside BENCH_PROGRAM). So the desktop and the bench cannot disagree.
+(BENCH_HISTORY names it, or it lies beside BENCH_PROGRAM). So the desktop and the bench cannot disagree. With the
+setting on that model keeps a second copy, `<photo>.strehl-history.spare.jsonl`, for lines that the first file loses.
 
 For whoever builds a call that makes a step: `record(S, settings)` for Develop's own settings, `record(S,
 kind='rule', what={...}, marks=['drawn'], reaches=mask, files=[...])` for everything else but a layer, which has its

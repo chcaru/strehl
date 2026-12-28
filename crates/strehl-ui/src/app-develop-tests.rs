@@ -193,6 +193,14 @@ fn a_depth_repair_rebuilds_the_painted_area_only_and_falls_back_to_the_whole_sta
         "no second pass over every frame"
     );
     assert_eq!(request.recipe.as_ref(), Some(&app.editor.recipe));
+    // The history of the edits goes along where there is one.
+    assert_eq!(request.history_of, None);
+    app.editor.history.on = true;
+    let (_, request) = app
+        .region_only_source(Path::new("strehl.exe"), &app.editor.recipe)
+        .unwrap();
+    assert_eq!(request.history_of, app.editor.path);
+    app.editor.history.on = false;
     app.start_depth_repair().unwrap();
     assert_eq!(
         app.edit_pane.develop.repair.as_ref().unwrap().route,
@@ -399,6 +407,7 @@ fn a_repaired_stack_keeps_the_key_areas() {
     let output = dir.path().join("repaired").join("result.tiff");
     std::fs::create_dir_all(output.parent().unwrap()).unwrap();
     let job = jobs::start_render(RenderRequest {
+        history_of: None,
         cpu_fold: false,
         executable: dir.path().join("no-such-engine.exe"),
         source: dir.path().join("captures"),

@@ -80,6 +80,8 @@ impl From<FrozenRequest> for RenderRequest {
             settings: request.settings,
             retain_master: request.retain_master,
             recipe: request.recipe,
+            // Said by whoever starts it: it is no part of what is queued.
+            history_of: None,
             // A queued render folds where the engine chooses.
             cpu_fold: false,
         }

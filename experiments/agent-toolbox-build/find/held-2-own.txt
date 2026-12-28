@@ -1,0 +1,25 @@
+# Held-out set 2, writers C and D: questions of their own; the answers were written after the set was opened and before the search was asked.
+there's a bit of fluff on its back, get rid of it | retouch | C-own-1
+which photo is the sharpest for the tip of the horn? | lost field window | C-own-2
+the green looks too yellow compared to the real thing | develop layer | C-own-3
+why do the hairs have a double edge where they cross over each other | window fold lost why foreign | C-own-4
+how long will it take to put 180 shots together | render queue attend | C-own-5
+looks too grainy in the shadows, can that be smoothed without losing detail | noise_in develop window price | C-own-6
+shiny spots on the shell are blown out, can i get anything back? | develop layer shelf:roll-off shelf:pure | C-own-7
+i messed it up, go back to how it was this morning | undo | C-own-8
+make a big version for printing at a2 | develop | C-own-9
+did i miss a slice, there's a blurry band across the middle | lost refused window | C-own-10
+am i running out of disk space, what can i safely delete | disk | C-own-11
+what should i feed a live stag beetle | none | C-own-12
+remove a bit of dust from the wing case | retouch | D-own-1
+the background isn't really black, make it black | develop layer shelf:ground shelf:soft-floor price | D-own-2
+there's a blurry glow around the legs where they cross the body | window fold foreign shelf:peel-glow | D-own-3
+show me before and after side by side | look sheet | D-own-4
+the head is too dark, brighten only that | layer develop | D-own-5
+did the insect move while I was shooting? | lost refused | D-own-6
+get rid of the pin sticking out of its back | retouch | D-own-7
+save a version big enough for a poster print | develop | D-own-8
+are any parts blown out to plain white? | stack field develop first_look | D-own-9
+how many millimetres long is this claw | compose stack | D-own-10
+what kind of beetle is this | none | D-own-11
+can I throw away the original shots now or do I still need them | guards disk | D-own-12

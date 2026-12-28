@@ -215,6 +215,7 @@ impl StrehlApp {
         run.created = crate::workspace_history::timestamp();
         let photo = item.photo.clone();
         let mut request: RenderRequest = item.request.into();
+        request.history_of = photo.clone().filter(|_| self.editor.history.on);
         // A queued Start reads its photograph's edits now, as an idle Start
         // does at its press; the edits frozen at the queueing stand in, and
         // the notice says so, when the photograph's cannot be read.
@@ -439,6 +440,7 @@ impl StrehlApp {
             imported: None,
         };
         let request = RenderRequest {
+            history_of: None, // said when it is started
             cpu_fold: false,
             executable: engine,
             source: draft.source.clone(),

@@ -899,6 +899,7 @@ impl StrehlApp {
             imported: None,
         };
         let full = RenderRequest {
+            history_of: self.keeps_a_history(),
             cpu_fold: false,
             executable: engine.clone(),
             source: stack.directory.clone(),
@@ -938,6 +939,12 @@ impl StrehlApp {
         });
         self.edit_pane.develop.notice = None;
         Ok(())
+    }
+
+    /// The open photograph, where its edits have a history: that goes along with them.
+    fn keeps_a_history(&self) -> Option<PathBuf> {
+        let photo = self.editor.path.clone();
+        photo.filter(|_| self.editor.history.on)
     }
 
     /// The open render, when a region-only rebuild can repair it: its
@@ -999,6 +1006,7 @@ impl StrehlApp {
                 warp_map,
             },
             RenderRequest {
+                history_of: self.keeps_a_history(),
                 cpu_fold: false,
                 executable: engine.to_path_buf(),
                 source: stack.directory.clone(),

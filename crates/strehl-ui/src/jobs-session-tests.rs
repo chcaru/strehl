@@ -59,6 +59,7 @@ fn fixture() -> (tempfile::TempDir, RenderRequest) {
     draft.memory_limit_gib = 24.0;
     draft.sources = crate::workspace_history::source_identities(&scan);
     let request = RenderRequest {
+        history_of: None,
         cpu_fold: false,
         executable: "strehl-external-test-engine".into(),
         source,
