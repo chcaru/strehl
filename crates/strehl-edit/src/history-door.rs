@@ -190,10 +190,10 @@ fn answered(ask: &Value, person: bool, begun: &mut Option<PathBuf>) -> Result<Va
                 (None, None) => DevelopmentRecipe::default(),
             };
             *begun = Some(ask.edits.clone());
-            History::begin(&ask.edits, &begin)?
+            History::begin_as(&ask.edits, &begin, !switched_on, "")?
         }
     };
-    history.relief_as_before = !switched_on;
+    history.as_before = !switched_on;
     // What another Strehl changed meanwhile comes first.
     let found = match &on_disk {
         Some(recipe) if history.read_only().is_none() => {

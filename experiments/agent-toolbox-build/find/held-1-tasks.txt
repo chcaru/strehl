@@ -1,0 +1,57 @@
+# Held-out set 1, writers A and B: one question for each task; the answers were fixed before.
+is the foot blurry in every photo or did one of them get it sharp? | lost | A1
+let me flip through all the photos of just this little patch | window | A2
+there's a piece of fluff on the eye, get rid of it | retouch | A3
+send my client three versions to choose from on their phone | offer | A4
+blind test old vs new picture, which one is truer to the real photos | judge blind | A5
+does the whole bug fit in the frame or are the legs cut off? | peek | A6
+running out of disk space, what can I safely delete? | disk | A7
+i made it worse, go back to how it was this morning | undo | A8
+show me a side view through all the photos at this glaring spot | along | A9
+which of these files is the latest good one? | renders | A10
+redo this bit but leave out the last few photos | fold | A11
+brighten it up and save as jpeg | develop | A12
+make an old-fashioned labelled plate with a scale bar | compose | A13
+can you see the edge of the patch I put in? | seam | A14
+take the eyes from this one and the legs from that one | mix | A15
+something else is hogging the gpu, how do I wait for it | queue | A16
+is this grain real texture or just noise? | noise_in window price | A17
+put all my questions to the client in one message | questions ask | A18
+has anyone fixed this kind of problem before? | shelf | A19
+did last night's run finish ok and with the right settings? | first_look | A20
+what species is this beetle | none | A21
+camera keeps dying halfway through, battery won't last | none | A22
+where can i get insect pins | none | A23
+weather tomorrow | none | A24
+how do I clean a fingerprint off my lens | none | A25
+what should I charge for a framed print? | none | A26
+how to relax a dried beetle so I can move the legs | none | A27
+make an invoice for a client | none | A28
+why is this one pixel bright green, where did that come from | why | B1
+this bit has gone flat, did it lose the shading or the fine texture, and which photos is it from | by_size | B2
+can i write my own little rule for which photo wins here and try it out | replay fold | B3
+show me everywhere the final picture lost hairs that were there in the photos | drawing | B4
+looks like plastic, how much of the real texture is left? | texture drawing | B5
+milky coloured fog over the leg, i think it's out of focus stuff from behind | foreign | B6
+my fix got the hairs back but did it wreck anything elsewhere | price | B7
+make me something for my phone, 4 places, photo / before / after side by side | sheet | B8
+give me the depth of every pixel as numbers i can load in my script | field | B9
+how will this redone patch look once it's brightened and coloured like the final | finish | B10
+try these five settings on the same little piece and label each one | arms | B11
+step me through all these tiny selected bits one at a time | pieces | B12
+did the setting i tested actually get used in the big picture? | lies_on | B13
+keep this version safe so nobody can change it and i can go back | keep | B14
+make a little video where the focus moves from the head to the tail | film compose studies | B15
+run this overnight when the pc is idle and tell me in the morning if it worked | attend | B16
+new pc, it won't start, says module not found | python | B17
+what can i break here for good? anything without an undo? | guards | B18
+please ask someone to reshoot this beetle with the light from the other side | ask | B19
+do all the same finishing on the new version of the green beetle, including what i did by hand | remake | B20
+how heavy is this beetle in grams | none | B21
+translate this museum letter to french | none | B22
+something is eating my beetles, how do i get rid of the little bugs | none | B23
+which tripod should i buy | none | B24
+where can i get a photo printed on canvas | none | B25
+why is my computer fan so noisy | none | B26
+find me some nice music | none | B27
+what did this beetle eat when it was alive | none | B28

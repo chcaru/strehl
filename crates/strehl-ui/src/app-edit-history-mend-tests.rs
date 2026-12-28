@@ -1,7 +1,7 @@
 //! What the window says and does where a history cannot be used, or a word about layers does not reach the photograph (R7
 //! and R8 of the fifth reading), and Relief that is measured on the subject alone.
 use super::*;
-use crate::app::develop_history::SHUT_OUT;
+pub(super) use crate::app::develop_history::SHUT_OUT;
 use station::AdjustmentField::Exposure;
 use strehl_edit::history::NewLayer;
 use strehl_edit::{LayerPixels, LayerPlace};
@@ -9,7 +9,7 @@ use strehl_edit::{LayerPixels, LayerPlace};
 const SIZE: [u32; 2] = [96, 64];
 
 /// One frame of what the history has to say. Gives the words, and where `label` lies.
-fn notes(
+pub(super) fn notes(
     app: &mut StrehlApp,
     ctx: &egui::Context,
     events: Vec<egui::Event>,
@@ -40,7 +40,7 @@ fn notes(
     (said, at)
 }
 
-fn press(app: &mut StrehlApp, ctx: &egui::Context, label: &str) {
+pub(super) fn press(app: &mut StrehlApp, ctx: &egui::Context, label: &str) {
     let (said, at) = notes(app, ctx, Vec::new(), label);
     let at = at.unwrap_or_else(|| panic!("no button {label} in {said}"));
     let button = |pressed| egui::Event::PointerButton {
@@ -54,14 +54,20 @@ fn press(app: &mut StrehlApp, ctx: &egui::Context, label: &str) {
     notes(app, ctx, vec![button(false)], label);
 }
 
+/// One line is spoilt, and no second copy has it.
 fn spoil(photo: &Photo, line: usize) {
+    std::fs::remove_file(history::history_spare_path(&photo.settings)).unwrap();
+    spoil_a_line(photo, line);
+}
+
+pub(super) fn spoil_a_line(photo: &Photo, line: usize) {
     let text = std::fs::read_to_string(photo.history_file()).unwrap();
     let mut lines: Vec<&str> = text.lines().collect();
     lines[line] = "{\"n\":spoilt";
     std::fs::write(photo.history_file(), lines.join("\n") + "\n").unwrap();
 }
 
-fn open_closed(photo: &Photo, ctx: &egui::Context) -> StrehlApp {
+pub(super) fn open_closed(photo: &Photo, ctx: &egui::Context) -> StrehlApp {
     let mut app = photo.open(ctx);
     app.editor = Default::default();
     app.editor.history.on = true;

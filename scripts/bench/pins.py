@@ -4,6 +4,7 @@ requirements.txt beside this file is the only list: the Pythons that fit, and ea
 the code imports. `ready` runs before anything of the bench is loaded. A Python that is too old reads this file and the
 whole of __init__.py and __main__.py before it can say so: no grammar in the three that came after 3.8.
 """
+import importlib
 import importlib.util
 import os
 import re
@@ -53,6 +54,16 @@ def pip(what):
 def start(tried):
     """What starts the Python that the tests ran on, where several are installed: py -3.12, or python3.12."""
     return ('py -' if os.name == 'nt' else 'python') + '.'.join(tried.split('.')[:2])
+
+
+class Later:
+    """A module that is slow to load and seldom used, loaded when something of it is first asked for."""
+
+    def __init__(self, name):
+        self._name = name
+
+    def __getattr__(self, what):
+        return getattr(importlib.import_module(self._name), what)
 
 
 def ready():
