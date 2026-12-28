@@ -574,3 +574,192 @@ the owner's desktop.
    minutes later, most of it waiting for room and building.
 
 Kept: `R/bin3/head`, `R/probes`, `R/logs2`. Deleted: the build folders, the unpacked trees, the drawn pictures.
+
+# Round four (f09ec43b3 on main 9028bbdac)
+
+Read on 2026-12-28, at night. Nothing under `crates` or `third-party` differs between 9028bbdac and
+d49309ab2 (VERIFIED). Programs: my own, from the clean worktree, `strehl 0.1.0-alpha.6 (f09ec43b343f)`.
+`R` is `G:/strehl-work/tb-review-history-on`.
+
+## Verdict
+
+**MAY MERGE, the switch off.** F8, F9 and F10 are closed. The test that failed once is a test that waits
+too long, not two writers that lose a step.
+
+## 1. `two_hands_at_once_lose_nothing`
+
+**What fails (MEASURED).** Always the same line of the test, line 1135, where one hand's `step` is
+unwrapped, and always with these words: "another program has held this photograph's history for 20
+seconds. Nothing was written; try again". The assertions on the lines and the settings never failed.
+
+| Load | Program | Runs | Failed |
+| --- | --- | --- | --- |
+| four counting processes, one that writes and flushes, 5 at once | head | 200 | 0 |
+| the same, 30 at once | head | 200 | 0 |
+| five times every test of the history at once, as the author had it | head | 40 | 0 (another test of time failed once: `the_report_grows_as_the_file_does`) |
+| 24 processes that write and flush, 30 at once | head | 90 | 3 |
+| the same | main | 90 | 0 |
+| the same, 36 at once | main | 180 | 65 |
+
+**The cause.** `locked` (`history.rs`, line 563) asks for the file's lock every 5 ms and gives up after 20
+seconds. It keeps no order. The test's two hands add a hundred steps each without a pause, so the one that
+has just let go has the lock again before the other asks. I wrote down each wait in a copy of the source:
+in a run of 6 seconds one hand waited 2.1 seconds at one go, 259 asks; on a slower disk 16 seconds, 1,800
+asks. One hand waits until the other is through. Each step flushes its line to the disk (`sync_data`), so
+where many flush at once a hundred steps take more than 20 seconds, and the wait ends in the refusal.
+
+**Can anybody lose something?** No step, hold or layer that was accepted. The refusal comes before a byte
+is written, and it says so. Four programs that added 100 steps each at once under the same load
+(`hands4.py 4 100`): 400 accepted, 400 there, no number given twice, both files alike, none refused, the
+longest wait 3.7 seconds. Separate programs leave the lock alone while they start, so the 20 seconds
+want somebody who adds without a pause for as long, which neither the window nor the bench does. If it does
+happen in the window, the person's change goes back and the note says the words (ARGUED, from
+`edit-history.rs`, `refused` and `hear`): lost work, told, not silent.
+
+**Since when.** 906d1b129 of 2026-12-24, where both the wait and the test came in. The same on main.
+
+**For the author, small.** Either the test does not call a refusal of the 20 seconds a failure and tries
+again as the words say, or `locked` gives a waiting hand its turn. This does not bar switching on.
+
+*A trap I fell into:* main's test program was at first the head's. The two trees shared a build folder, and
+the unpacked files of main are older, so Cargo compiled nothing. Seen by the same sum; built again apart.
+
+## 2. F8, F9, F10 by my own probes
+
+**F8 closed.** `shut4.py`, 57 cases: every line end lost by itself with the second copy whole, none, and
+the same; six other signs in its place; all line ends lost; glued to a line of another history; and more.
+The hold holds, or it is named. 400 wounds by chance (one to three each; second copy whole, none, the same,
+or wounded for itself): the hold holds in 374, is named in the other 26, silent in none. Main is silent in
+seven of the 57, the head in three. Those three are one case, and old:
+
+- **F11, small.** The person's newest line is glued behind or before another, **and** the text is cut short at
+  the very end of the file, **and** the second copy is the same or away. All of that text then counts as one
+  line that a power cut left, and goes without a word, the whole line in it too (`history-read.rs`,
+  `cut_short`). Strehl writes no such file itself: it begins with a line end where one is missing. Two
+  faults in both files. To mend: take such a text apart with `parts_of` before it is called torn.
+
+**F9 closed.** `wolf4.py`, 13 more states after a loss: a refused undo, hold and layer, a call nobody knows,
+twelve agents at once, a person's own refused step, both files emptied, a beginning broken off with no
+pixels left: the loss is said each time, and stays said after an agent and the person went on. A photograph
+that never had a history stays silent. `wolf3.py` of round three: 0 to see. One is silent, as the README
+says: a history begun after the loss with the switch off.
+
+**F10 closed.** `r4-probe.rs`: the layer's pixels with wrong bytes, cut short, a layer taken off before, a
+render of a render. The history comes, the hold holds, each layer is named, and wrong pixels are not copied.
+*Small:* once the person says "this history belongs to this picture", the word of the missing layer is gone,
+for it is read from the last such line only (`history-layer.rs`, line 558). The README says "for good".
+
+**The faults mended among the neighbours**: line 0 behind a lost end; a newer line behind one; a line shut
+out once; a hold cut out whole while another is damaged; two whole lines of one number; the piece without a
+number; the beginning broken off; the render's word taken back; the word written over by the one of a layer
+left out. Each was reached by a case above or by a removal below, and each mend is right.
+
+## 3. Off is main, but for one act
+
+| What | Result, switch off |
+| --- | --- |
+| The desktop, 32 commands, twice | the development, seven exports, the preview alike; of 26 kinds of file beside and in the state 23 alike, the three others differ in clock times and ids; pixels alike |
+| `strehl develop` | 108 of 108 pairs |
+| `strehl-history` | 26 of 26 questions, 11 of 11 lines |
+| The bench | 133 calls with the same words |
+| Refusals over a hold | the same words |
+| A kept window of the scarab, against `strehl-main-c36fa4aae.exe` | 9 of 9 arrays on the card, 9 of 9 on the processor |
+| 15 damaged histories (`offshut4.py`): report, settings, an agent's step, all files | alike in all 15 |
+| The same 15, a **person** shuts the damage out | alike in 10; in 5 not |
+
+The five: the line end before the hold lost (with and without a second copy), line 0 spoilt or its line end
+lost, two damaged lines together (one empty line stands elsewhere). In the first two main **drops the
+person's hold** and says only "line 5 is gone"; in the next two main refuses though the text is there. So
+the difference is not behind the switch, and it should not be: it is main's own fault (F8), it wants
+the person's own word `shut out`, and the window does not read a history with the switch off. What a
+new render does is behind the switch (`history_of` is set only where it is on).
+
+*A fault of my own instrument:* `off1.py` compared no files beside the photograph, in the earlier rounds
+neither, for it passes over every folder called `tmp` and lies in one. `files4.py` compares what the runs left.
+In both runs one side said "This folder contains no .ARW" and the other did not, first main, then the head:
+the empty folder of the made picture is looked through beside the opening.
+
+## 4. Removals
+
+20 checks of the round, each taken out by itself, against the tests of the history without mine: **20 seen, none unseen** (MEASURED).
+
+| Taken out | First test that says so |
+| --- | --- |
+| a text is not taken apart where a line begins | `a_damaged_text_is_taken_apart_at_each_line_in_it` |
+| nor where one ends | `a_damaged_text_is_taken_apart_at_each_line_in_it` |
+| the second copy need not follow on the line before | `a_damaged_line_comes_back_from_the_second_copy` |
+| nor lead to the next at its last | `a_damaged_line_comes_back_from_the_second_copy` |
+| nor lead there from behind | `a_damaged_line_comes_back_from_the_second_copy` |
+| nor fit at the first | `a_damaged_line_comes_back_from_the_second_copy` |
+| of two of one number the first stays | `a_damaged_text_is_taken_apart_at_each_line_in_it` |
+| a second whole line passes as a piece | `a_second_line_that_is_shut_out_is_called_what_it_was` |
+| a number of which nothing is left is not named | `a_damaged_text_is_taken_apart_at_each_line_in_it` |
+| a hold passes as a piece of a step | `a_damaged_text_is_taken_apart_at_each_line_in_it` |
+| no piece is known as one | `a_damaged_line_comes_back_from_the_second_copy` |
+| a newer line is shut out | `a_newer_line_behind_a_lost_line_end_is_not_shut_out` |
+| line 0 never comes back | `a_line_end_that_is_lost_loses_no_line` |
+| the word of the loss is taken back | `a_refused_first_step_does_not_wipe_out_that_the_history_is_gone` |
+| the render's word is taken back | `a_refused_first_step_does_not_wipe_out_that_the_history_is_gone` |
+| no second file before the first | `a_beginning_that_is_broken_off_does_not_wipe_out_that_the_history_is_gone` |
+| a layer that did not come is not said | `a_new_render_says_which_layers_came_along` |
+| a broken copy stays | `a_new_render_without_the_history_does_not_say_that_it_lost_one` |
+| the settings keep the layers | `a_new_render_without_the_history_does_not_say_that_it_lost_one` |
+| the layer is said once only | `a_new_render_says_which_layers_came_along` |
+
+## 5. The sets
+
+| Set | Result |
+| --- | --- |
+| `strehl-edit`, whole | 471 pass, 5 left out, 0 fail |
+| `strehl-ui`, whole | 2,254 pass and one doc test, 67 left out, 0 fail |
+| `strehl-cli`, whole | 905 pass, 45 left out, 1 fails: the old doc test of `Command::Stack`, as on main |
+| `test-history.py` with my program | 76 run, 75 pass, 1 skipped |
+| `test-history.py` without | 76 run, 4 pass, 72 skipped, exit 0 |
+
+`with-a-program.py` with my two programs, 25 GB of room at its start:
+
+```
+well   test-help.py: 81 ran, 0 failed, 0 skipped, 15.2 min, 3.4 GB, card +1.0 GB with all others on it
+well   test-bench-m1.py: 43 ran, 0 failed, 0 skipped, 1.9 min, 3.4 GB, card +0.5 GB with all others on it
+well   test-bench-p1.py: 69 ran, 0 failed, 0 skipped, 2.8 min, 0.8 GB, card +0.5 GB with all others on it
+well   test-bench-arms.py: 78 ran, 0 failed, 0 skipped, 1.3 min, 2.0 GB, card +0.7 GB with all others on it
+well   test-bench-compose.py: 67 ran, 0 failed, 0 skipped, 1.4 min, 0.8 GB, card +0.5 GB with all others on it
+well   test-bench-finish.py: 15 ran, 0 failed, 1 skipped, 0.5 min, 2.1 GB, card +0.7 GB with all others on it
+well   test-bench-gaps.py: 75 ran, 0 failed, 0 skipped, 0.6 min, 1.7 GB, card +1.0 GB with all others on it
+well   test-bench-judge.py: 61 ran, 0 failed, 0 skipped, 5.3 min, 2.3 GB, card +0.3 GB with all others on it
+well   test-bench-replay.py: 18 ran, 0 failed, 0 skipped, 2.1 min, 2.5 GB, card +0.5 GB with all others on it
+well   test-bench-rule.py: 9 ran, 0 failed, 0 skipped, 1.1 min, 2.5 GB, card +0.7 GB with all others on it
+well   test-history.py: 76 ran, 0 failed, 1 skipped, 1.4 min, 0.5 GB, card +0.2 GB with all others on it
+11 of 11 sets well, 34 min.
+exit 0
+```
+
+## 6. The programs
+
+`R/bin/main-f09ec43b3/`, from the clean worktree, no `-dirty`:
+
+| File | Bytes | sha256 |
+| --- | --- | --- |
+| `strehl-main-f09ec43b3.exe` | 38,120,448 | de6b1b86df55 |
+| `strehl-history-main-f09ec43b3.exe` | 3,369,472 | b09dcafd845a |
+| `strehl-ui-main-f09ec43b3.exe` | 75,192,832 | 14d25078c174 |
+
+`strehl 0.1.0-alpha.6 (f09ec43b343f)`. For the seven commands as they are written:
+`B=G:/strehl-work/tb-review-history-on/bin4/head`. Lines 1, 3, 4 and 5 were run so on a drawn picture: exit
+0, "all ok". Line 7's words name the 150 GB and the folder to delete.
+
+## What bars switching on now
+
+Nothing of F1 to F10. What was owed before: lines 2 to 7 on a real photograph and a quiet PC, and the acts at
+the owner's desktop. F11, the word of a missing layer after `belongs`, and the 20 seconds are small, and
+bar nothing.
+
+## Two numbers, round four
+
+1. Lines written by hand: 321, counted by file. Bench calls used: 1 (`layer`), beside the 133 of the
+   comparison run.
+2. From the start to the first result that one command repeats (`python -B R/probes/twice4.py <test program>
+   200 5`): 8 minutes. To the failure itself: 30.
+
+Kept: `R/bin/main-f09ec43b3`, `R/bin4/head`, `R/bin3/head`, `R/probes`, `R/logs2`. Deleted: the build folders, the
+unpacked trees, the drawn pictures, `R/bin2`.
