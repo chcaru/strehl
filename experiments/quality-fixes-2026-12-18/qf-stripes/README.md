@@ -238,17 +238,13 @@ zoom*, does not, and was left as it is.
 
 ## Tests
 
-All sets were run after the merge of main 0d786b7df, with a program and its history program set.
-Passed whole, with how many tests: bench 27, finish 15, lost 19, measure 27, compose 67, p1 69, shelf
-66, studies 55, guards 64, gaps 75, remake 40, whole 81, judge 61, arms 78, env 18, given 6, masters
-99, outline 28, stripes 22. In finish and in studies one test skipped itself.
+After the merge of main d3472f220, with main's kept programs of commit c36fa4aae:
+`experiments/agent-toolbox-build/with-a-program.py` ends with "11 of 11 sets well, 35 min." Among them
+is `test-help.py`, 81 with none skipped, so the example of `stripes` ran. Without a program: stripes
+22, arms 78 (one skipped), bench 27, guards 64, help 81 (65 skipped); all pass.
 
-- `test-bench-m1.py`: 43, one fails, `test_peek_and_ask_where_no_door_is_open`. It fails in the same
-  words on a copy of main: scipy is first loaded behind the shut door, and numpy then asks for the
-  name of the machine. Not touched.
-- `test-help.py`: 80, with six parts that fail in calls of other lanes: `price` and `lies_on` in the
-  examples; `attend`, `cover`, `remake` and `pieces` in what a call leaves on the disk. They fail on
-  main too, by the review and the root, and another lane mends them. `stripes` passes in both.
+The other sets were last run after the merge before, main 0d786b7df, and passed: lost 19, measure 27,
+shelf 66, studies 55 (one skipped), remake 40, whole 81, env 18, given 6, masters 99, outline 28.
 
 The first screen is 45 lines. Five tests are new in the set of `stripes`: a chequer's stricter bar,
 the mean of the colours, a weak cell with no sure one beside it, the floor for 8 bits, and which cells
