@@ -36,7 +36,7 @@ def places(w, inside):
             raise ValueError('inside= as a mask is 0 to 1 over the place, and over 0 somewhere')
         return None, m
     some = list(inside)
-    some = [some] if some and np.ndim(some[0]) == 0 else some
+    some = [some] if some and np.isscalar(some[0]) else some
     out = []
     for q in some:
         q = q[:3] if isinstance(q, Near) else q

@@ -156,7 +156,7 @@ def fresh(found, before):
 NETS = OUT / f'nets-{NAME}-16.pickle'                                              # what the planes draw, read once: 3 minutes
 if NETS.exists():
     w.__dict__.setdefault('_measured', {})['nets', 16] = pickle.loads(NETS.read_bytes())
-ask = lambda merge: lost(w, at='grid', master=merge)
+ask = lambda merge: lost(w, at='grid', master=merge, most=None)
 real = ask(today)
 if not NETS.exists():
     NETS.write_bytes(pickle.dumps(w._measured['nets', 16], protocol=5))

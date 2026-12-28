@@ -556,7 +556,7 @@ class Asking(unittest.TestCase):
     # A floor for each set: (questions led to a right call among the first three, questions without a call told so). They stand one
     # or two under what was found when they were written, experiments/agent-toolbox-build/find/README.md. Raise them; do not lower them.
     FLOOR = {'build-set': (96, 16), 'held-1-tasks': (37, 14), 'held-1-own': (19, 0), 'held-2-tasks': (36, 13),
-             'held-2-own': (19, 1), 'near-none': (0, 33), 'near-none-2': (0, 17), 'kept': (174, 31)}
+             'held-2-own': (19, 1), 'near-none': (0, 33), 'near-none-2': (0, 17), 'kept': (182, 33)}
 
     @classmethod
     def setUpClass(cls):

@@ -487,6 +487,15 @@ patch the merge from the sharpest photos
 give the bristle back to the merged picture
 merge a tiny part from a handful of slices and paste it in
 only here take the in-focus shots
+the glint is a ring in the merge and a dot in the shot, bring the dot back
+a sparkle turned into a ring
+half of the bristle is there and the rest fades away, one shot has it whole
+a hair fades out in the middle though a photo shows it all
+my mask goes round the feeler, merge only the depth that is right there
+merge under a mask from the planes of that depth
+repair the spots that were found
+mend the places from the list
+fix the spots that I picked from the list of losses
 
 [stacks]
 which insects do we have
@@ -785,6 +794,13 @@ can I see the original photo in the final style
 try the repair in the end result before I redo it all
 my final edit on top of a single frame
 hold a frame against the finished picture fairly
+a preview of my fix in the final picture
+see the fix in the finished image without a full render
+run only the last row of the finish on other light
+only the last step of the finish, with changed light
+exchange one patch of the finished picture
+put a different patch into the finished picture
+swap a part of the final image for my repair
 
 [look]
 show me the picture
@@ -1835,6 +1851,15 @@ check everything for missing texture
 find the faults of the stacking for me so that I need not look for them
 which spots should be mended
 all the places where the shots have more than the result
+what has the merge thrown away
+what did the stacking discard
+where shall I look for damage
+where is the damage worst
+the worst places of the merge
+name the twenty worst spots
+the worst twenty places in this window
+rank the losses, the worst first
+which losses matter most
 
 [replay]
 use my own way of picking the shots

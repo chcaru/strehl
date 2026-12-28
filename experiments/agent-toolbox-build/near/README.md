@@ -4,12 +4,16 @@ Lane 6 of the toolbox's plan. Python only; no line of the engine was changed, an
 lines that say when it is done were written first: [done-lines.md](done-lines.md). Kept windows and
 whole renders were only read. No place was filled and nothing was rendered whole.
 
+**Two rounds.** A reader took the first one apart. What he found, and what was changed, stands under
+[the second round](#the-second-round); its lines are in [done-lines-2.md](done-lines-2.md). The three
+sections of lines 1 to 3 are of the first round and stand as they were written.
+
 ## The calls
 
 | Call | What it does |
 | --- | --- |
 | `fold(w, inside=(x, y, r))` | finds the few planes that are sharp at a place, has the engine merge those alone, and lays that into the whole merge. A list of places, a mask, `(x, y, r, plane)` and the answer of `lost` are taken too; `into=` names another merge to mend. New file `near.py` |
-| `lost(w, at='grid')` | asks a whole window where the merge lacks what the planes hold. The answer is places, which `fold(w, inside=it)` takes. New file `grid.py` |
+| `lost(w, at='grid')` | asks a whole window where the merge lacks what the planes hold. The answer is the worst twenty places, the most strongly drawn first; `fold(w, inside=it.only(0, 3))` mends those that somebody looked at. New file `grid.py` |
 | `through(finish, on=S)`, `.lay((w, light, inside), ...)` | the finished picture of a kept finish, and the same with a single shot, a merge or a mended place in it. New file `through.py` |
 | `judge(...)` with two of those | the cards' single shots go through the same finish |
 
@@ -127,28 +131,86 @@ a merge. The reader named faults of the finished picture there, in its own words
 spots, a hair that breaks off and turns pink, smears in a pale band. The added grain was seen as
 nearer at none of 4.
 
+## The second round
+
+**The recipe, which the first round did not say.** The windows of the glint and of the hairs were
+filled under an empty recipe. The merge of the finished picture has the haze rule, the ring of the
+glint layer and the rejecting of site hits. So the counts of `lost` are of a merge that is not the
+finished picture's. The reader found it. Line 1 under the haze rule:
+
+| `python -B edge.py both`, r = 40 | An empty recipe | With the haze rule |
+| --- | --- | --- |
+| light, today's merge and mended | .48, .98 | .61, .98 |
+| drawing kept, today's merge and mended | .08, .93 | .11, .93 |
+| drawing alike, today's merge and mended | .29, .97 | .35, .97 |
+
+So (a) and (b) hold under both, with the same four planes. MEASURED. The two other settings act before
+the merge or after it, and were not tried: the ring is not on a merge, and the hits are settled at a
+fill.
+
+**The answer of `lost`.** Of 50 places by lot of the first form's list, 38 were real, and of its worst
+twenty 2: the others were the rims of blurred glints. Mended, 19 of the 30 false ones got worse: a
+blurred disc over a sharp glint. MEASURED by the reader, by his eye. Now each cell is asked too how
+much of its drawing is detail of a pixel or two, of which a disc has next to none. Places with a fifth
+of it or more come first, by how strongly the lost part is drawn; under .12 they are called soft and
+stand last in `.all`. Twenty are named, none within 40 px of a worse one. The words "mends them all"
+are gone, and the page says what a mend at a false place does.
+
+Line A is OPEN: the reading is not mine. `python -B worst.py scarab-3` and `python -B worst.py beetle`
+wrote four sheets each, the twenty of now shuffled with the twenty of the first order; no place is in
+both. I have not looked at them. `python -B worst.py NAME count` and the numbers called real count
+them. The beetle's window was filled by a program that ends in `-dirty`.
+
+The reader's 22 lines on the dragonfly, wiped whole (`python -B lines.py dragonfly`): **22 of 22** are
+in the whole list, 3 of 22 before the wiping, and none of them is soft. MEASURED. But only 3 of them
+are among the first hundred: on that wing 2,461 places are named, and torn glints are stronger than a
+hair. **Whoever looks for hairs will not find them in the worst twenty.**
+
+**The edge.** Line 1 (c) stays FAILED as it was set. The new line, set before its run:
+
+| The middle jump along the edge, r = 40 | An empty recipe | With the haze rule |
+| --- | --- | --- |
+| must fail: the plain circle at the glint | 11.2 % fails | 8.7 % fails |
+| 200 plain circles by lot, the middle one | 9.6 % | 8.1 % |
+| the edge of the call | **5.9 % PASSED** | **6.5 % PASSED** |
+
+**The mark.** The print of a merge with `inside=`, `.marks` of `finish(w, light=a)`, what `develop`
+writes beside its file, the print of `through` and the note beside a picture that it saves say: for
+this photograph only, not timed, not cleared. The engine took 2.2 GB for one place, as for the whole
+fold of that window. MEASURED by the reader.
+
+**`through` asks for `finish` first.** A merge that did not go through `finish(w, light=merge)` is
+refused in words. With it the window's own merge gives the finished picture with 0 px of difference at
+three places; without it over 3,000 px of a place of 40 differ. MEASURED by the reader. `bare=True`
+takes it all the same, for a window that has no `finish.json`, and says what is lacking. The example
+of the first round had a second fault: `a.near` was refused as a list of places.
+
+**How near a plane it can tell.** MEASURED by the reader, blind, eight shots each: a plane 8 away read
+farther from the shot than the finished picture at 8 of 8, 4 away at 6 of 8, 2 away at 1 of 8.
+
+**Tests.** Eight of the reader's twenty removals had turned no test red. Now all twenty turn one red,
+and ten more that take out what this round added. MEASURED with the reader's own script.
+
 ## The two pictures for the owner
 
-`python -B owner.py glint` and `python -B owner.py hair`. Each shows the sharp single shot, the
-finished picture of today and the same with the place mended, all through the finish of the green
-scarab, 150 px of the picture at 3:1. They are not in the repository. The hair was found by the blind
-reader of line 3, who said of the finished picture that it breaks off at its lower end and turns pink.
-Its plane, 87, was named by me, from that card. At the glint nothing was named but the place.
+`python -B owner.py glint` and `python -B owner.py hair`: `torn-glint-2.png` and `lost-hair-2.png`.
+Each shows the sharp single shot, the finished picture of today and the same with the place mended,
+all through the finish of the green scarab, 150 px of the picture at 3:1. They are not in the
+repository. The hair was found by the blind reader of line 3, who said of the finished picture that it
+breaks off at its lower end and turns pink. Its plane, 87, was named by me, from that card. At the
+glint nothing was named but the place. A line under each says that the mended part lacks the glint
+layer and the sharpening, for these two windows hold no `finish.json`.
 
 ## Is it found by somebody who asks
 
 [questions.txt](questions.txt) holds ten plain questions for each of the three. `python ask.py
 ../near/questions.txt` in the folder `find`: 16 of 30 found among the first three before their ways of
 asking were written, 30 of 30 after; 14 of those are called a guess. MEASURED, and weak: I wrote the
-questions first and the ways after, and knew them both.
+questions first and the ways after, and knew them both. The reader's own thirty, written before he
+read the ways, found their call 20 times. Ways were added from his ten misses, none of them his words:
+29 of 30 now. That set is seen data from here on.
 
-## The tests
-
-`python scripts/test-bench-near.py` holds the calls on a drawn window, 21 tests. After the merge of
-main `98fa137cc` two things fail, and both fail on that main too:
-`test_peek_and_ask_where_no_door_is_open` of `test-bench-m1.py`, and the examples of `price` and
-`lies_on` in `test-help.py Examples`, whose last line gives no picture where the test wants one.
-VERIFIED on a copy of main.
+@TESTS@
 
 ## What is weak
 
@@ -158,10 +220,10 @@ VERIFIED on a copy of main.
   do not do it. The page says so; the call itself gives no warning. What a mend took is given back
   only where the places came from `lost`. `lost` asks after the depth that is drawn more strongly in a
   cell and is silent on the other one.
-- **`lost` names much.** Over a quarter of the cells that count on the scarab's window. The clamp and
-  the glints of that merge are known to lose drawing, but how many of these places a person would call
-  a fault was not counted. The edge of a wing over a body is among them by its nature. Look before
-  mending all.
+- **`lost` still names what is no loss**, further down its list, and the edge of a wing over a body is
+  among it by its nature. A wide soft hair is called soft and is not among the twenty.
+- **The figures .12 and .2 come from two animals** under one lens and one light. On another they may
+  lie elsewhere.
 - A mend is a merge of three to nine planes: it has more grain than what lies round it. That was not
   measured here. The edge line was judged by `seam` and by my eye, and by no blind reader.
 - 500 px along each cut edge of a window are not judged. On the scarab's first window that leaves 804
