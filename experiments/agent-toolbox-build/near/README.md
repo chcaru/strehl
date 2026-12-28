@@ -158,8 +158,9 @@ are gone, and the page says what a mend at a false place does.
 
 Line A is OPEN: the reading is not mine. `python -B worst.py scarab-3` and `python -B worst.py beetle`
 wrote four sheets each, the twenty of now shuffled with the twenty of the first order; no place is in
-both. I have not looked at them. `python -B worst.py NAME count` and the numbers called real count
-them. The beetle's window was filled by a program that ends in `-dirty`.
+both. I have not looked at them. The four of `scarab-3` are `worst-scarab-3-1.png` to `-4.png`;
+`worst-scarab-3.png` is the third sheet of `scarab`. `python -B worst.py NAME count` and the numbers
+called real count them. The beetle's window was filled by a program that ends in `-dirty`.
 
 The reader's 22 lines on the dragonfly, wiped whole (`python -B lines.py dragonfly`): **22 of 22** are
 in the whole list, 3 of 22 before the wiping, and none of them is soft. MEASURED. But only 3 of them
@@ -189,7 +190,8 @@ of the first round had a second fault: `a.near` was refused as a list of places.
 farther from the shot than the finished picture at 8 of 8, 4 away at 6 of 8, 2 away at 1 of 8.
 
 **Tests.** Eight of the reader's twenty removals had turned no test red. Now all twenty turn one red,
-and ten more that take out what this round added. MEASURED with the reader's own script.
+and ten more that take out what this round added. MEASURED with the reader's script, of which I
+changed one removal to fit the new code.
 
 ## The two pictures for the owner
 
@@ -210,7 +212,47 @@ questions first and the ways after, and knew them both. The reader's own thirty,
 read the ways, found their call 20 times. Ways were added from his ten misses, none of them his words:
 29 of 30 now. That set is seen data from here on.
 
-@TESTS@
+## The tests
+
+`python scripts/test-bench-near.py`: 30, all pass. Every set, on this branch after main d3472f220 was
+merged, first with no program named and then the sets that want one with main's programs. MEASURED.
+
+| Set | Tests, without a program | Skipped |
+| --- | --- | --- |
+| `test-bench-arms` | 78, all sound | 1 |
+| `test-bench-compose` | 67, all sound | 3 |
+| `test-bench-env` | 18, all sound | 0 |
+| `test-bench-finish` | 15, all sound | 2 |
+| `test-bench-gaps` | 75, all sound | 4 |
+| `test-bench-given` | 6, all sound | 0 |
+| `test-bench-guards` | 64, all sound | 0 |
+| `test-bench-judge` | 61, all sound | 2 |
+| `test-bench-lost` | 19, all sound | 0 |
+| `test-bench-m1` | 43, all sound | 21 |
+| `test-bench-masters` | 99, all sound | 0 |
+| `test-bench-measure` | 27, all sound | 0 |
+| `test-bench-near` | 30, all sound | 0 |
+| `test-bench-outline` | 28, all sound | 0 |
+| `test-bench-p1` | 69, all sound | 35 |
+| `test-bench-remake` | 40, all sound | 0 |
+| `test-bench-replay` | 18, all sound | 18 |
+| `test-bench-rule` | 9, all sound | 9 |
+| `test-bench-whole` | 81, all sound | 0 |
+| `test-bench` | 27, all sound | 0 |
+| `test-help` | 81, all sound | 65 |
+| `test-history-file` | 8, stops: it needs a program | 1 |
+| `test-history` | 76, all sound | 72 |
+| `test-shelf` | 66, all sound | 0 |
+| `test-studies` | 55, all sound | 1 |
+
+`python experiments/agent-toolbox-build/with-a-program.py`, with main's programs: **11 of 11 sets
+well**. Its first run on this branch was not: `test-help.py` failed at three pages of mine. The
+example of `through` never called it, and the check of a page against its answer did not know a mended
+place or the grid. `through(name)` without a photograph gives the finish's card now, so that its
+example runs, and the check asks the mended merge, its places and the grid. After that change the sets
+`bench`, `env`, `near`, `guards` and `help` were run once more without a program.
+`test-history-file.py` does not skip but stops where no program is named, on main too; with the
+history program its tests pass, but for the one that wants an older program.
 
 ## What is weak
 
@@ -253,7 +295,7 @@ read the ways, found their call 20 times. Ways were added from his ten misses, n
 - Reading which program filled a window and wrote a render, and hashing the programs to match them: 35
   lines that are not kept.
 - A contact sheet of lost hairs to choose the owner's second place from: not kept.
-- Second round: two lists of places shuffled into one set of sheets, with a key and a count (`worst.py`). I
-  found no call that does it.
+- Second round: two lists of places shuffled into one set of sheets, with a key and a count
+  (`worst.py`). I found no call that does it.
 - Second round: lines wiped by light from both sides (`lines.py`), and the jump along an edge against
   circles by lot (`edge.py`): `seam` gives steps against a reference, and no lot.
