@@ -27,7 +27,8 @@ def cover(what, faults, *, out, why, kind=None, source=None):
     When: There is a crumb on the black, or on the wing case. It must go, and I must be able to say what was covered.
     Changes: nothing of the picture that you give. It writes a new one, and beside it <name>.covers.json, which says for each cover
         where it lies, why, and where its skin came from, and <name>.covers.png, the mask of them all. Never over an old file, beside a master,
-        into a capture, or into what Strehl's desktop keeps. It never asks: it covers what you name, and marks it.
+        into a capture, or into what Strehl's desktop keeps. Delete the three files, and the cover is gone. It never asks: it covers what you
+        name, and marks it.
     Group: Beside the calls
     Asked as: cover, hide, take a crumb off, take dust off, patch, patch over, heal, clone, spot removal, remove, clean,
         blemish, scratch, fluff, lint, thread, a hair lying across, get rid of, prove nothing else changed
