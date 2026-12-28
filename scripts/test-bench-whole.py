@@ -11,6 +11,7 @@ things came, how many there were, or that something did not come too early.
 import ast
 import contextlib
 import errno
+import importlib.util
 import io
 import json
 import os
@@ -1669,6 +1670,64 @@ class Whole(unittest.TestCase):
         self.assertIn('the main thing stays 3', said)
         for name in ('k7', 'mai', 'k8', 'zz 9'):
             self.assertNotRegex(said.lower(), rf'(?<![a-z0-9]){name}(?![a-z0-9])')
+
+    def runner(self, *given, room=lambda: 60., flag='', ends=float('inf')):
+        """with-a-program.py with these words, sets that do nothing, and a planted clock: (its code, the sets that ran and when, its lines).
+        `flag` stands from the start until `ends`."""
+        spec = importlib.util.spec_from_file_location('with_a_program', HERE.parent / 'experiments/agent-toolbox-build/with-a-program.py')
+        its = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(its)
+        now, ran, out = [0], [], io.StringIO()
+        if flag:
+            self.flag.write_text(flag)
+
+        def sleep(s):
+            now[0] += s
+            if now[0] >= ends:
+                self.flag.unlink(missing_ok=True)
+            if now[0] > 1000:
+                raise KeyboardInterrupt
+
+        def run(name, logs):
+            ran.append((name, now[0]))
+            now[0] += 100
+            return 'well'
+        code = None
+        with (mock.patch.object(its, 'time', mock.Mock(monotonic=lambda: now[0], sleep=sleep)), mock.patch.object(its, 'run', run),
+              mock.patch.object(its, 'lacking', list), mock.patch.object(pace, 'available', room), mock.patch.object(pace, 'room', lambda: (room(), 200.)),
+              mock.patch.dict(os.environ, TEMP=str(self.root), BENCH_LOCKS=str(self.locks)), contextlib.redirect_stdout(out), contextlib.suppress(KeyboardInterrupt)):
+            code = its.main(list(given))
+        return code, ran, out.getvalue().splitlines()
+
+    def test_the_run_with_a_program_starts_no_set_while_the_pc_is_kept_quiet(self):
+        code, ran, said = self.runner('help', 'm1', flag='the keeper: other work\n')
+        self.assertEqual((code, ran, len(said)), (None, [], 17), said)                      # 1000 seconds, a line a minute
+        self.assertEqual(set(said), {'test-help.py waits: this PC is kept quiet: quiet.flag lies in its lock folder, and says: the keeper: other work'})
+        code, ran, said = self.runner('help', 'm1', flag='the keeper: other work\n', ends=150)
+        self.assertEqual((code, ran, len(said), said[-1]), (0, [('help', 150), ('bench-m1', 250)], 4, '2 of 2 sets well, 6 min.'), said)
+        code, ran, said = self.runner('--no-wait', 'help', 'm1', flag='the keeper\n')
+        self.assertEqual((code, ran), (3, []))
+        self.assertIn('test-help.py was not started: this PC is kept quiet', said[0])
+        self.assertEqual(said[1], '0 of 2 sets well, 2 NOT STARTED (help, bench-m1), 0 min.')
+
+    def test_the_run_with_a_program_starts_no_set_without_room(self):
+        code, ran, said = self.runner('help', room=lambda: 11.9)
+        self.assertEqual((code, ran), (None, []))
+        self.assertIn('test-help.py waits: 11.9 GB of memory are free and 11.9 can still be promised to programs, and a set wants 12 of both', said)
+        self.assertEqual(self.runner('--no-wait', 'help', room=lambda: 11.9)[:2], (3, []))
+        self.assertEqual(self.runner('help', room=lambda: 12.)[:2], (0, [('help', 0)]))
+        # One that runs is not stopped; the next one looks again.
+        falls = iter([60., 60.])
+        code, ran, said = self.runner('--no-wait', 'help', 'm1', 'p1', room=lambda: next(falls, 5.))
+        self.assertEqual((code, ran, said[-1]), (3, [('help', 0)], '1 of 3 sets well, 2 NOT STARTED (bench-m1, bench-p1), 2 min.'), said)
+
+    def test_the_run_with_a_program_takes_down_the_sign_of_a_dead_job(self):
+        (self.locks / 'whole').mkdir()
+        ticket = pace.take(self.locks / 'whole', 'a', 'a job', '{"room": 1, "free": 1, "after": 0}\n')
+        pace._raise(self.flag, pace._sign(ticket))
+        ticket.unlink()
+        code, ran, said = self.runner('--no-wait', 'help')
+        self.assertEqual((code, ran, self.flag.exists()), (0, [('help', 0)], False), said)
 
     def test_the_script_masks_a_name_that_is_written_by_numbers(self):
         """A program that writes JSON says `ä` as a backslash, a `u` and four digits; Python and Rust have ways of their own."""
