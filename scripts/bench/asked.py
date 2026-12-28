@@ -26,7 +26,10 @@ PAGE, WAYS, ALL = 0.32, 0.20, 0.48              # the three ways above
 MET = 0.6                                       # how hard the share of the question that a call meets bears on its score
 LOW = 0.25                                      # what a small word weighs in the share of the question that a call meets
 OUTSIDE_IS = '- '                               # how the name of such a thing begins in asked.txt
-AS_WELL = 0.85                                  # and it counts only if it meets the question about as well as the best call does
+AS_WELL = 0.7                                   # and it counts only if it meets the question about as well as the best call does
+BESIDE = 0.9                                    # a call this near to it is named, with a doubt; it is not told away
+DOUBT, CLOSE, CLEAR = 0.4, 0.9, 0.7             # under DOUBT the first name is no more than a guess. So it is where the second lies
+                                                # as CLOSE to it, unless the first is CLEAR: README.md of find/ has the counts
 OUTSIDE = 1.3                                   # a way of asking for what the bench does not do has no page beside it
 FILLS = set('a an the is are was were be been am it its of to in on at for and or that this these those with as by do does did i me my we '
             'our you your he she they them his her their there here so too very just please some any would could should can will shall '
@@ -175,6 +178,21 @@ class Asked:
         held = self.held(question, but)
         most = max((p[-1] for p in held.values() if p[0] is not None), default=0)
         return sorted(((score(*p), name) for name, p in held.items() if p[0] is not None or p[-1] >= AS_WELL * most), reverse=True)
+
+
+def read(found):
+    """What an answer may say of what `ask` found: (how sure, what the bench does not do or '', [(score, call)]). 'sure'; 'doubt', where
+    the first call is a guess; 'outside', where the question is about something else; 'nothing', where all is too weak."""
+    calls = [(s, name) for s, name in found if not name.startswith(OUTSIDE_IS) and s > 0]
+    out, about = next(((s, name) for s, name in found if name.startswith(OUTSIDE_IS)), (0, ''))
+    call = calls[0][0] if calls else 0
+    if max(call, out) < ENOUGH:
+        return 'nothing', '', calls
+    if out > call and call < BESIDE * out:
+        return 'outside', about, calls
+    near = about if out >= BESIDE * call else ''
+    second = calls[1][0] if len(calls) > 1 else 0
+    return 'doubt' if near or call < DOUBT or second >= CLOSE * call and call < CLEAR else 'sure', near, calls
 
 
 def score(page, first, second, all_, hit):

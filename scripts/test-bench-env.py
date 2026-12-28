@@ -247,14 +247,14 @@ class ThePage(unittest.TestCase):
         self.assertIn(f'{P.start(tried)} scripts/bench starts one that fits', ' '.join(text.split()))
 
     def test_it_says_which_of_them_a_start_loads(self):
-        """The bench asks for two more than it loads. The page names these two, and why."""
+        """The bench asks for three more than it loads. The page names these three, and why."""
         needs = P.listed()[1]
         code, out, err = child(f"import sys; sys.path.insert(0, 'scripts'); import bench; print(*[n for n in {list(needs)} if n not in sys.modules])")
         self.assertEqual(code, 0, err)
         late = [needs[n][0] for n in out.split()]
         text = ' '.join(self.said('python').split())
-        self.assertIn(f'Why a start asks for all seven: every start loads five of them. {" and ".join(late)} are loaded only by some calls', text)
-        self.assertEqual((len(needs), len(late)), (7, 2))
+        self.assertIn(f'Why a start asks for all seven: every start loads four of them. {", ".join(late[:-1])} and {late[-1]} are loaded only by some calls', text)
+        self.assertEqual((len(needs), len(late)), (7, 3))
 
     def test_the_first_screen_is_still_one_screen(self):
         for env in ({'BENCH_PROGRAM': '', 'BENCH_STORE': ''}, {'BENCH_PROGRAM': 'a program', 'BENCH_STORE': 'a folder'}):
