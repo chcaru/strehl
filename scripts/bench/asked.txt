@@ -471,6 +471,26 @@ try a different merge at the head
 use only a few shots for the eye
 the part behind shall not count
 merge this place differently
+mend a torn glint with the sharp shots only
+the highlight is ripped apart in the merge, repair it
+use only the frames that are sharp at this point, and only at this point
+replace one small area of the merge with a better one
+put a better merge into the old merge
+mend all the lost places at once
+repair several spots of the merge together
+fix a broken highlight without touching its surroundings
+change the merge inside a circle and nowhere else
+the best few shots for one glint, the others for everything around
+patch the merge from the crispest few
+bring a lost bristle back from the shots that have it
+merge a tiny part from a handful of slices
+a patch for one spot of the merge
+the glint is a ring in the merge and a dot in the shot
+a sparkle turned into a ring
+the bristle fades, yet one frame has it crisp
+a mask over the feeler, merged from one depth
+repair the spots that were found
+mend the places from the list
 
 [stacks]
 which insects do we have
@@ -749,6 +769,36 @@ work on the picture with my own code
 select only the head as a mask
 the sharpness of every pixel
 the background as a mask
+
+[through]
+show a single shot with the look of the finished picture
+what would this frame look like finished
+give a shot the same colours and brightness as my final picture
+bring the flat shot level with the finished one
+treat one exposure exactly like the final image
+send the mended place through my finish
+how does the repair look in the finished picture
+the finished picture with a new merge of one spot in it
+apply the finish to one plane
+see this spot finished and not the whole picture again
+one shot beside the finished picture in the same look
+the same steps as the final version, on another merge
+use the look of the chosen version on this part
+can I see the original frame in the final style
+try the repair in the end result before I redo it all
+my final edit on top of a single frame
+hold a frame against the finished picture fairly
+a preview of my fix in the final picture
+see the fix in the finished image without a full render
+run only the last row of the finish on other light
+only the last step of the finish, with changed light
+exchange one spot of the finished picture
+swap a part of the final image for my repair
+a frame in the colours and contrast of the published picture
+one exposure in the look of the finished animal
+drop a corrected spot in and keep the later steps
+the curves and the sharpening of the final, on a plane
+the whole recipe of the finished picture on other pixels
 
 [look]
 show me the picture
@@ -1785,6 +1835,28 @@ in which photo is the eye sharp
 find the shot that has this in focus
 is there a sharper photo of this
 the best photo for this spot
+find all places where detail was lost
+where on the animal did the merge lose detail
+search everything for lost hairs
+mark every spot that is worse than the shots
+a list of the places where the photos were sharper
+go over the entire area and tell me where hairs are gone
+look for more torn glints
+show the losses on a map
+did the merge drop bristles anywhere else
+check everything for missing texture
+find the faults of the stacking for me so that I need not look for them
+which spots should be mended
+everywhere the shots have more than the result
+what has the merge thrown away
+what did the stacking discard
+where shall I look for damage
+where is the damage worst
+the worst places of the merge
+name the twenty worst spots
+the worst twenty places
+rank the losses, the worst first
+which losses matter most
 
 [replay]
 use my own way of picking the shots

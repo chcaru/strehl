@@ -60,6 +60,7 @@ class _Pair:
     `size`, of the whole picture; `where`, what a place is drawn from, where that is not all of it; `knows`, whether the whole animal is known; `light(n, rect)`, their light before the display, or None; `base`, the picture that the single
     shots go through; `masters`, the photographs whose light a window is laid on."""
     base = light = matrix = None
+    rim = 0                                             # pixels round a shot's square that go through the finish with it
     one_light = knows = True
     corner, where, masters = (0, 0), '', ()
 
@@ -119,6 +120,7 @@ def _laid(base, put, room):
 def _pair(pictures, windows, settings, like, room):
     from .develop import Finished, Picture, _image, develop
     from .sheet import its_light
+    from .through import RIM, Through
     names, what = list(pictures), list(pictures.values())
     pair, masters = _Pair(names), [_master_of(p) for p in what]
     lights = [getattr(p, 'light', p) if not isinstance(p, ph.Stack) else None for p in what]
@@ -172,14 +174,21 @@ def _pair(pictures, windows, settings, like, room):
     else:
         if settings is not None:
             raise ValueError('settings= is for masters. These are finished: name the picture whose settings the single shots shall go through, like=')
-        base = like if like is not None else what[0] if isinstance(what[0], Picture) else None
-        if base is not None and not isinstance(base, Picture):
-            raise ValueError('like= is a picture that develop gave')
-        if base is not None and base.code:
+        base = like if like is not None else what[0] if isinstance(what[0], (Picture, Through)) else None
+        if base is not None and not isinstance(base, (Picture, Through)):
+            raise ValueError('like= is a picture that develop gave, or what through gave')
+        if isinstance(base, Through):
+            base = base.bare
+        elif base is not None and base.code:
             base = Picture(base.S, base.settings, full=True)
         pair.base, pair.codes, pair.of = base, [], []
         for p in what:
-            if isinstance(p, (Picture, Finished)):
+            if isinstance(p, Through):
+                if p.bare.key != base.key:
+                    raise ValueError('the pictures went through two finishes, or are of two merges: the same thing has another place and another look in them')
+                a, pair.corner = p.codes, p.corner
+                pair.of.append(p.key)
+            elif isinstance(p, (Picture, Finished)):
                 a = p.whole()
                 pair.of.append(p.key)
             elif isinstance(p, np.ndarray):
@@ -194,13 +203,17 @@ def _pair(pictures, windows, settings, like, room):
                 pair.of.append(ph.fingerprint(p))
             pair.codes.append(a if a.dtype == np.uint16 else a.astype(np.uint16) * 257)
         pair.size = pair.codes[0].shape[1::-1]
-        if pair.codes[1].shape != pair.codes[0].shape:
+        if isinstance(base, Through):
+            if not all(isinstance(p, Through) for p in what):
+                raise ValueError('what through gave has a frame of its own: give two of those, t and t.lay(...)')
+            pair.size, pair.rim = tuple(base.S.size), RIM
+        elif pair.codes[1].shape != pair.codes[0].shape:
             raise ValueError(f'the pictures are {pair.size} and {pair.codes[1].shape[1::-1]} pixels: the same x, y is not the same place in them')
         if base is not None and base.S.size != pair.size:
             raise ValueError(f'the pictures are {pair.size}, and the photograph of like= is {base.S.size}: a cut or turned file is not judged')
         pair.held = 'Both were finished before: nothing here holds their black and white alike'
         pair.one_light = False
-        pair.said = [str(its_light(p)) for p in what]
+        pair.said = [repr(p) if isinstance(p, Through) else str(its_light(p)) for p in what]
     return pair
 
 
@@ -1125,7 +1138,7 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
     Group: Beside the calls
     Asked as: judge two renders, blind read, blind look, blind deck, is the cure better, nearer to the shot, nearer farther alike, review a
         render, verdict, count places, whole render against another, hidden checks, answer key, places by lot, compare two masters, compare
-        two merges, compare two folds of a window, decide between two arms, which of two arms is nearer to the shots, two arms read blind
+        two merges, compare two folds of a window, shot beside the finished picture, decide between two arms, which of two arms is nearer to the shots, two arms read blind
     Arguments:
         out (a new folder): where the deck goes. Without pictures it is an old one, or the record.json of one, and is opened again.
         pictures (two by name, the old one first): {'today': a, 'the cure': b}. Two masters: a .tiff, a folder with a master.tiff in it, or
@@ -1138,7 +1151,8 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         animal (a mask of the whole picture): where the animal is. Without it masters are asked for Strehl's ground; merges and files have
             what is not black 2 stops brighter, which takes a grey ground for the animal.
         settings (as in develop): what two masters are developed with, and the shots with them. Without it, what the first photograph has saved.
-        like (a picture that develop gave): for finished files, whose master and settings the shots go through.
+        like (a picture that develop gave): for finished files, whose master and settings the shots go through. A picture that a finish of its own made comes
+            from through(...): two of those, t and t.lay(...), need no like=, and the shots go through that finish.
         many ({kind: how many}): in place of 10 'by lot', 10 'largest', 4 'flat dark', 3 'the ground', 4 'outside' the windows.
         checks (a count, 2 or more): how many of each hidden check, and of the cards with grain. With 2 not one slip is forgiven.
         size (pixels): the side of a square on a card, 40 to 100. It is drawn 3 times as large.
@@ -1205,7 +1219,7 @@ def judge(out, pictures=None, *, shots=(), picked=(), seen=(), animal=None, sett
         decks were read, and tell them all. Clear a cure that invents drawing, by the places by form alone: without a shot an invented hair looks well drawn. Show shots of a stack of single shots, or of a picture that was cut or turned. Hold the light of two finished files alike:
         it develops only masters. Know that a window has the placement of the render: fill it with the same map.
         Say how much a person will see on the whole screen: these are squares of 90 px.
-    Near: blind, sheet, drawing, price, renders
+    Near: blind, sheet, drawing, price, renders, through
     """
     file = pathlib.Path(out)
     if pictures is None:
@@ -1313,7 +1327,7 @@ def _deck(pair, windows, picked, seen, animal, many, checks, size, r, room, merg
         read = {}
         for q in here:
             if q.get('check') == 'grain':
-                patches += [(q, slot, light) for slot, light in enumerate(_with_grain(q, got.w, matrix, pair, r), 2) if light is not None]
+                patches += [(q, slot, light, (q['y'] - half, q['x'] - half)) for slot, light in enumerate(_with_grain(q, got.w, matrix, pair, r), 2) if light is not None]
         for q, (one, two) in zip(here, got.planes):
             q['planes'] = [got.w.numbers[p] for p in (one, two) if p is not None]
             for slot, p in enumerate((one, two if q.get('check') != 'grain' else None)):
@@ -1322,8 +1336,8 @@ def _deck(pair, windows, picked, seen, animal, many, checks, size, r, room, merg
         for p, wants in sorted(read.items()):
             light = got.w.planes[p]
             for q, slot in wants:
-                i, j = q['y'] - y0 - half, q['x'] - x0 - half
-                patches.append((q, slot, np.ascontiguousarray(light[i:i + CROP, j:j + CROP]) @ got.matrix))
+                i, j = (max(v - half - pair.rim, 0) for v in (q['y'] - y0, q['x'] - x0))
+                patches.append((q, slot, np.ascontiguousarray(light[i:q['y'] - y0 + half + pair.rim, j:q['x'] - x0 + half + pair.rim]) @ got.matrix, (y0 + i, x0 + j)))
         del got
     _through(pair, patches, room, merges)
     tests = _finished_grain(tests, checks, size, r)
@@ -1344,25 +1358,30 @@ def _others(rects, ys, xs):
 def _through(pair, patches, room, merges):
     """The single shots as the first picture's settings show them. Squares that would touch go into another copy of the master."""
     left = [] if merges else patches
-    for q, slot, _ in patches:
+    for q, slot, *_ in patches:
         q['shots'] = [None] * 4                                                 # two single shots, and what a grain card asks for
-    for q, slot, light in patches if merges else ():
+    for q, slot, light, _ in patches if merges else ():
         q['shots'][slot] = pair.show(light)
     while left:
         now, later = [], []
         for p in left:
-            (now if all(max(abs(p[0]['x'] - o[0]['x']), abs(p[0]['y'] - o[0]['y'])) >= CROP for o in now) else later).append(p)
+            (now if all(max(abs(p[0]['x'] - o[0]['x']), abs(p[0]['y'] - o[0]['y'])) >= CROP + 2 * pair.rim for o in now) else later).append(p)
         half = CROP // 2
 
         def put(up):
-            for q, _, light in now:
-                up[q['y'] - half:q['y'] + half, q['x'] - half:q['x'] + half] = light
-        codes = _laid(pair.base, put, room)
-        for q, slot, _ in now:
-            q['shots'][slot] = np.array(codes[q['y'] - half:q['y'] + half, q['x'] - half:q['x'] + half])
-        path = codes.filename
+            for *_, light, (i, j) in now:
+                up[i:i + light.shape[0], j:j + light.shape[1]] = light
+        if pair.rim:                                                            # a finish of its own
+            codes, _ = pair.base.run([(*at, light, np.ones(light.shape[:2], np.float32)) for *_, light, at in now])
+        else:
+            codes = _laid(pair.base, put, room)
+        x0, y0 = pair.corner
+        for q, slot, *_ in now:
+            q['shots'][slot] = np.array(codes[q['y'] - y0 - half:q['y'] - y0 + half, q['x'] - x0 - half:q['x'] - x0 + half])
+        path = None if pair.rim else codes.filename
         del codes
-        closed.patiently(lambda: os.unlink(path))
+        if path:
+            closed.patiently(lambda: os.unlink(path))
         left = later
     for q in {id(p[0]): p[0] for p in patches}.values():
         laid = q.pop('shots')

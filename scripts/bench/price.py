@@ -155,7 +155,7 @@ class Price:
         self.plane = one.plane
         self.worst, self.marks = {}, {}
         for name, v in (('before', before), ('after', after)):      # a merge by a rule, or a place that was finished from one
-            its = getattr(v, 'marks', None) or (marks_of_light(v, True) if getattr(v, 'rule', None) else [])
+            its = getattr(v, 'marks', None) or (marks_of_light(v, True) if getattr(v, 'rule', None) or getattr(v, 'near', None) else [])
             self.marks[name] = 'its light: ' + ', '.join(its) if its else ''
         self._smooth(a, b, d, _near(w, cell))
         self._glints(a[..., 1], b[..., 1], _near(w, cell))
