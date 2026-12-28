@@ -247,7 +247,10 @@ missing and how to name it, what needs the program is skipped, and it ends with 
 ### What was run in the second round
 
 **The trial** on a drawn picture, three times, with the release programs of the last code: all ok. It
-now has a step more: the end of the file is lost under an open window.
+now has a step more: the end of the file is lost under an open window. Its spoilt line is cut after 50
+letters and no longer after 60, because letter 60 of a line of the "window agent", with a number of two
+digits, is the blank in that name, which the program leaves behind the line that it puts back, so that
+the file was one byte longer and the trial said WRONG.
 
 **Off against main again**, with the reader's own four probes, on the same release programs beside its
 build of main (MEASURED):

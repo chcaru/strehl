@@ -607,7 +607,7 @@ def trial(t, photo):
     while json.loads(text[middle])['do'] != 'step':
         middle += 1
     whole = t.lines.read_bytes()
-    text[middle] = text[middle][:60]
+    text[middle] = text[middle][:50]
     spoilt = ('\n'.join(text) + '\n').encode()
     t.lines.write_bytes(spoilt)
     got = t.model('shut out', person=True)
