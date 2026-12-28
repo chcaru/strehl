@@ -625,11 +625,13 @@ class Sets(unittest.TestCase):
             file.write_text(str(n))
         asked = dict(program='p', recipe={'a': '1'}, planes=None, without=None, on='card', finished=False, camera=None, measured=None)
         others = [dict(program='q'), dict(recipe={}), dict(planes=[4, 5]), dict(without='clamp'), dict(on='processor'), dict(finished=True), dict(camera='C:100'),
-                  dict(finished=True, measured=files[0]), dict(finished=True, measured=files[1])]
+                  dict(finished=True, measured=files[0]), dict(finished=True, measured=files[1]), dict(recipe={'STREHL_RESTORE_FROM': str(files[0])})]
         key = lambda **more: json.dumps(A._key(self.w, **(asked | more)), sort_keys=True)
         keys = [key(), *(key(**more) for more in others)]
         (self.folder / 'finish.json').unlink()
         keys.append(key(finished=True))
+        files[0].write_text('another restoration under the same name')
+        keys.append(key(recipe={'STREHL_RESTORE_FROM': str(files[0])}))
         text = (self.folder / 'window.sha256').read_text()
         (self.folder / 'window.sha256').write_text('of other planes')
         keys.append(key())

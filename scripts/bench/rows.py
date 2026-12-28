@@ -10,6 +10,8 @@ import re
 import sys
 
 ROUND, FAR = 14, 20                                     # the thing under a fill: px round it, px searched
+NEAR = 6                                                # px round a named source that a program may have copied instead
+REACH = 8                                               # px round what a fill copies that its soft edge copies too
 GROWN, PIECE, SHOWN = 2, 60, 8                          # the outline: px beyond the chosen one; a piece of so many px, over so many of 255
 DN = 14848.                                             # steps of the sensor from black to white
 
@@ -163,6 +165,15 @@ def found(work, job):
     return {'things': things}
 
 
+def _cut(m, x, y, w, h):
+    """A box of a picture; what lies beyond its edge is black."""
+    import numpy as np
+    out = np.zeros((h, w, *m.shape[2:]), np.float32)
+    got = np.asarray(m[max(y, 0):max(y + h, 0), max(x, 0):max(x + w, 0)])
+    out[max(-y, 0):max(-y, 0) + got.shape[0], max(-x, 0):max(-x, 0) + got.shape[1]] = got
+    return out
+
+
 def alike(work, job):
     """The thing under each fill, this merge against the chosen one: does it lie where it lay? The light of its box and 14 px round
     it, in stops, blurred by a pixel: how far it moved, by the best likeness, and the likeness where it stands."""
@@ -174,7 +185,7 @@ def alike(work, job):
         was = kept[name]
         h, w = was.shape
         dx = job.get('off', 0)                          # the control: the same things, looked for so many px beside
-        is_ = np.asarray(light[y:y + h, x + dx:x + dx + w]).astype(np.float32).mean(-1)
+        is_ = _cut(light, x + dx, y, w, h).mean(-1)
         t = cv2.matchTemplate(q(was), q(is_)[FAR:-FAR, FAR:-FAR], cv2.TM_CCOEFF_NORMED)
         best = np.unravel_index(int(t.argmax()), t.shape)
         out.append({'name': name, 'moved': [FAR - int(best[1]), FAR - int(best[0])], 'like': round(float(t[FAR, FAR]), 3)})
@@ -183,35 +194,81 @@ def alike(work, job):
 
 def copied(work, job):
     """What each fill copies, this merge against the chosen one. The grain comes whole from one place, so what is new there is drawn a second
-    time. In stops, blurred by a pixel, each colour by itself: the likeness of what is left without its mean, in form and in strength."""
+    time. In stops, blurred by a pixel, each colour by itself: the likeness of what is left without its mean, in form and in strength.
+    Only of the px that it copies, by its mask, and REACH px round them."""
     import cv2
     import numpy as np
     light, kept, out = np.load(work / job['file'], mmap_mode='r'), np.load(job['chosen']), []
+    mask, near = np.load(work / job['mask'], mmap_mode='r'), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * REACH + 1,) * 2)
     q = lambda m: cv2.GaussianBlur(np.log2(np.maximum(m.astype(np.float32) * DN, 0) + 4), (0, 0), 1)
-    for name, (x, y) in job['things'].items():
+    for name, (x, y, dx, dy) in job['things'].items():
         was = kept[f'{name} source']
-        a, b = (q(m).reshape(-1, 3) for m in (was, np.asarray(light[y:y + was.shape[0], x:x + was.shape[1]])))
+        h, w = was.shape[:2]
+        on = cv2.dilate((_cut(mask, x, y, w, h) > 0).astype(np.uint8), near) > 0
+        a, b = (q(m)[on] for m in (was, _cut(light, x + dx, y + dy, w, h)))
         a, b = a - a.mean(0), b - b.mean(0)
         like = 2 * (a * b).sum(0) / ((a * a).sum(0) + (b * b).sum(0) + 1e-9)
         out.append({'name': name, 'like': round(float(like.min()), 3)})
     return {'things': out}
 
 
-def print_of(work, job):
-    """The light round each fill, for `alike` on another merge, and the light that it copied, for `copied`: {name: [x, y]}, the corner of
-    each piece, and the pieces in a file. `things`: {name: [x, y, dx, dy]}, with the way to the source."""
+def truly(work, job):
+    """Did each fill copy the place that its list names? The fine drawing that a row laid, against that of the source: the likeness of the two in
+    form, grey, in stops, without what is wider than some 4 px, over the px of the fill but its soft edge. The same is asked of every
+    place up to 6 px beside the source, and `best` is the way from the named source to the likeliest: 0, 0 for a program that tells the truth."""
     import cv2
     import numpy as np
-    mask, light = np.load(work / job['mask']), np.load(work / job['file'], mmap_mode='r')
-    n, lab, st, mid = cv2.connectedComponentsWithStats(mask)
+    was, now, mask = (np.load(work / job[k], mmap_mode='r') for k in ('was', 'now', 'mask'))
+    things, out = _boxed(np.asarray(mask), job['things']), []
+
+    def fine(m, on):
+        """Of the px of the fill alone: what lies round them is another thing here than there."""
+        m, w = np.log2(np.maximum(m.mean(-1) * DN, 0) + 4), on.astype(np.float32)
+        near, wide = (cv2.GaussianBlur(m * w, (0, 0), s)[on] / cv2.GaussianBlur(w, (0, 0), s)[on] for s in (.7, 4))
+        return near - wide
+    for name, t in things.items():
+        (x, y, w, h), (dx, dy) = t['box'], t['source']
+        on = (_cut(mask, x, y, w, h) > 0).astype(np.uint8)
+        on = (cv2.erode(np.pad(on, 1), np.ones((3, 3), np.uint8), iterations=3)[1:-1, 1:-1] if on.sum() > 400 else on) > 0
+        laid, there = fine(_cut(now, x, y, w, h), on), _cut(was, x + dx - NEAR, y + dy - NEAR, w + 2 * NEAR, h + 2 * NEAR)
+        like = {}
+        for a in range(-NEAR, NEAR + 1):
+            for b in range(-NEAR, NEAR + 1):
+                one = fine(there[NEAR + b:NEAR + b + h, NEAR + a:NEAR + a + w], on)
+                like[a, b] = float(np.corrcoef(laid, one)[0, 1]) if min(laid.std(), one.std()) > 1e-6 else 0.
+        best = max(like, key=lambda q: (like[q], -abs(q[0]) - abs(q[1])))
+        out.append({'name': name, 'x': t['x'], 'y': t['y'], 'like': round(like[0, 0], 3), 'best': list(best), 'there': round(like[best], 3)})
+    return {'things': out}
+
+
+def _boxed(mask, things):
+    """Each thing with its box: its own, or that of the piece of the mask that lies nearest."""
+    if not all('box' in t for t in things.values()):
+        import cv2
+        n, lab, st, mid = cv2.connectedComponentsWithStats(mask)
+        for i in range(1, n):
+            things[min(things, key=lambda t: abs(things[t]['x'] - mid[i][0]) + abs(things[t]['y'] - mid[i][1]))]['box'] = [int(v) for v in st[i, :4]]
+    return things
+
+
+def print_of(work, job):
+    """The light round each fill, for `alike` on another merge, and the light that it copied, for `copied`: {name: [x, y]}, the corner of
+    each piece, and the pieces in a file. `parts`: for each row of fills its light, its mask and its things, {name: {x, y, source, box}}:
+    the way to what it copied, none for a place that is cut; and its box, or it is the piece of the mask that lies nearest."""
+    import numpy as np
     at, keep, P = {}, {}, ROUND + FAR
-    for i in range(1, n):
-        name = min(job['things'], key=lambda t: abs(job['things'][t][0] - mid[i][0]) + abs(job['things'][t][1] - mid[i][1]))
-        x, y, w, h = (int(v) for v in st[i, :4])
-        dx, dy = job['things'][name][2:]
-        at[name] = [x - P, y - P]
-        keep[name] = np.asarray(light[y - P:y + h + P, x - P:x + w + P]).astype(np.float32).mean(-1).astype(np.float16)
-        keep[f'{name} source'] = np.asarray(light[y + dy:y + dy + h, x + dx:x + dx + w]).astype(np.float16)
+    fine = lambda m: np.float16(2.) ** np.float16(np.round(np.log2(np.maximum(m, 1e-6)) * 32) / 32)       # to a fiftieth of its light: smaller
+    for part in job['parts']:
+        light, things = np.load(work / part['file'], mmap_mode='r'), part['things']
+        if part.get('mask'):
+            things = _boxed(np.load(work / part['mask']), things)
+        for name, t in things.items():
+            x, y, w, h = t['box']
+            at[name] = [x - P, y - P]
+            keep[name] = fine(_cut(light, x - P, y - P, w + 2 * P, h + 2 * P).mean(-1))
+            if t.get('source'):
+                dx, dy = t['source']
+                keep[f'{name} source'] = fine(_cut(light, x + dx - REACH, y + dy - REACH, w + 2 * REACH, h + 2 * REACH))
     np.savez_compressed(job['out'], **keep)
     return {'things': at}
 
@@ -221,11 +278,12 @@ def lit(work, job):
     import numpy as np
     import tifffile
     from PIL import Image
-    a, (x0, y0) = tifffile.imread(work / job['file']).max(-1) > SHOWN * 257, counted(work, {'file': job['body']})['animal'][1]
+    a, (x0, y0) = tifffile.imread(work / job['file']).max(-1) > SHOWN * 257, _corner(work, job)
     h, w = np.load(work / job['body'], mmap_mode='r').shape
-    out, m = np.zeros((h + 2 * job['margin'], w + 2 * job['margin']), bool), job['margin']
-    out[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = a
-    Image.fromarray(out[m:-m, m:-m]).save(job['out'], optimize=True)
+    m = job['margin'] or 0
+    out = np.zeros((h + 2 * m, w + 2 * m), bool)
+    out[y0 + m:y0 + m + a.shape[0], x0 + m:x0 + m + a.shape[1]] = a
+    Image.fromarray(out[m:m + h, m:m + w]).save(job['out'], optimize=True)
     return {}
 
 
@@ -243,15 +301,19 @@ def turned(work, job):
 
 
 def changed(work, job):
-    """Whether the light that a row gives differs from the light it took only where its mask says so, and how many px that is."""
+    """Whether the light that a row gives differs from the light it took only where its mask says so, and how many px that is. `bits`: so
+    many of the last steps of a number are no difference: a program that counts in DN and back changes the last one. `moved`: the px whose
+    light went by over a hundredth and over a tenth of a DN, for a mask may name more than it lights."""
     import numpy as np
     a, b, m = (np.load(work / job[k], mmap_mode='r') for k in ('was', 'now', 'mask'))
-    outside = inside = 0
+    outside = inside = moved = 0
     for y in range(0, len(a), 512):
-        d = (np.asarray(a[y:y + 512]) != np.asarray(b[y:y + 512])).any(-1)
+        u, v = np.asarray(a[y:y + 512]), np.asarray(b[y:y + 512])
+        d = (np.abs(u - v) > job.get('bits', 0) * np.spacing(np.abs(u))).any(-1)
         outside += int((d & (np.asarray(m[y:y + 512]) == 0)).sum())
         inside += int((np.asarray(m[y:y + 512]) != 0).sum())
-    return {'outside': outside, 'px': inside}
+        moved += int((np.abs(u - v) > .01 * np.abs(u) + .1 / DN).any(-1).sum())
+    return {'outside': outside, 'px': inside, 'moved': moved}
 
 
 def back(work, job):
@@ -271,11 +333,47 @@ def back(work, job):
     return {'px': gone}
 
 
+def _map(file):
+    import cv2
+    import numpy as np
+    m = cv2.imread(str(file), 0) if str(file).endswith('.png') else np.load(file)
+    return m / 255. if str(file).endswith('.png') else m['arr_0'] if str(file).endswith('.npz') else m
+
+
+def mapped(work, job):
+    """A map that the look reads, held to the one of the chosen picture, but for the pieces in `free`, each with 24 px round it. Every piece
+    where the two differ by over a half and that is large enough to be seen is told. `step`: px of the photograph under one of the map."""
+    import cv2
+    import numpy as np
+    a, was, k = _map(work / job['file']), _map(job['chosen']), job['step']
+    if a.shape != was.shape:
+        raise ValueError(f'the chosen map is {was.shape[::-1]}, and this one {a.shape[::-1]}')
+    n, lab, st, mid = cv2.connectedComponentsWithStats((np.abs(a - was) > .5).astype(np.uint8), connectivity=8)
+    out, some = was.copy(), []
+    for i in np.argsort(-st[1:, 4]) + 1:
+        x, y, w, h, px = (int(v) * f for v, f in zip(st[i], (k, k, k, k, k * k)))
+        at = [int(mid[i][0] * k), int(mid[i][1] * k)]
+        if px < PIECE or at in [[q['x'], q['y']] for q in some]:
+            continue
+        some.append({'x': at[0], 'y': at[1], 'px': px, 'box': [x, y, w, h], 'more': bool((a - was)[lab == i].mean() > 0)})
+        if at in job.get('free', []):
+            on = cv2.dilate((lab == i).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * (24 // k) + 1,) * 2)) > 0
+            out[on] = a[on]
+    if job.get('out'):
+        np.savez_compressed(work / job['out'], out)
+    return {'pieces': some}
+
+
 def counted(work, job):
     """How many px the animal has, and the first column and row of it."""
     import numpy as np
     a = np.load(work / job['file'], mmap_mode='r')
     return {'animal': [int(np.count_nonzero(a)), [int(np.flatnonzero(a.any(0))[0]), int(np.flatnonzero(a.any(1))[0])]]}
+
+
+def _corner(work, job):
+    """The place of the merge that the first px of the finished picture shows: `margin` px of ground beside the animal; none: the whole frame."""
+    return (0, 0) if job['margin'] is None else [v - job['margin'] for v in counted(work, {'file': job['body']})['animal'][1]]
 
 
 def pixels(work, job):
@@ -295,45 +393,50 @@ def pixels(work, job):
 TILE, LARGE, SHEET = 80, 3, 6                           # px round a place, on the pictures of what is asked; how much larger; places on one
 
 
+def _wide(q):
+    """A part that is missing says nothing from near by, and a large piece does not fit: those stand at their own size, and so three times as wide."""
+    return q.get('wide') or max(q['box'][2:]) > 1.5 * TILE
+
+
 def pieces(work, job):
     """The finished picture round each place of the merge, kept for `sheet`."""
     import numpy as np
     import tifffile
-    a, (x0, y0) = tifffile.imread(work / job['file']), counted(work, {'file': job['body']})['animal'][1]
-    out = np.zeros((len(job['places']), 2 * TILE, 2 * TILE, 3), np.uint8)
+    a, (x0, y0) = tifffile.imread(work / job['file']), _corner(work, job)
+    out = np.zeros((len(job['places']), *[2 * TILE * LARGE] * 2, 3), np.uint8)
     for t, q in zip(out, job['places']):
-        x, y = q['x'] - x0 + job['margin'] - TILE, q['y'] - y0 + job['margin'] - TILE         # in the file; it may lie at an edge
-        got = a[max(y, 0):max(y + 2 * TILE, 0), max(x, 0):max(x + 2 * TILE, 0)] >> 8
-        t[max(-y, 0):max(-y, 0) + got.shape[0], max(-x, 0):max(-x, 0) + got.shape[1]] = got
+        half, n = (TILE * LARGE, 1) if _wide(q) else (TILE, LARGE)
+        t[:] = _cut(a, q['x'] - x0 - half, q['y'] - y0 - half, 2 * half, 2 * half).__floordiv__(256).astype(np.uint8).repeat(n, 0).repeat(n, 1)
     np.save(work / job['out'], out)
     return {}
 
 
 def sheet(work, job):
     """What each place changes in the finished picture between `let` and `take`, in its own box; the places in that order, the most first,
-    and before them those that nothing can be taken from. And pictures of them, six on each, three times as large as they are."""
+    and before them those that nothing can be taken from. And pictures of them, six on each, three times as large as they are, or wide."""
     import cv2
     import numpy as np
     from PIL import Image
     let, take = (np.load(work / f) for f in job['files'])
-    top = np.pad(np.asarray(Image.open(job['chosen'])), TILE)
-    big = lambda v: cv2.resize(v, None, fx=LARGE, fy=LARGE, interpolation=cv2.INTER_NEAREST)
+    top = np.asarray(Image.open(job['chosen']))
+    size = lambda q: (TILE * LARGE, 1) if _wide(q) else (TILE, LARGE)
     near, some = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * GROWN + 1,) * 2), []
     for q, a, b in zip(job['places'], let, take):
-        x, y, w, h = q['box']
-        at = np.s_[max(y - q['y'] + TILE, 0):max(y + h - q['y'] + TILE, 0), max(x - q['x'] + TILE, 0):max(x + w - q['x'] + TILE, 0)]
-        d = np.abs(a[at].astype(int) - b[at]).max(-1)
+        (x, y, w, h), (half, n) = q['box'], size(q)
+        at = np.s_[max(y - q['y'] + half, 0):max(y + h - q['y'] + half, 0), max(x - q['x'] + half, 0):max(x + w - q['x'] + half, 0)]
+        d = np.abs(a[::n, ::n][at].astype(int) - b[::n, ::n][at]).max(-1)
         some.append(q | {'most': int(d.max(initial=0)), 'over': int((d > SHOWN).sum()), 'all': int(d.sum()), 'tiles': (a, b)})
     some.sort(key=lambda q: (q['goes'], -q['all'] if q['goes'] else -q['px']))
     files = []
     for k in range(0, len(some), SHEET):
         tiles = []
         for n, q in enumerate(some[k:k + SHEET], k + 1):
-            line = cv2.dilate(top[q['y']:q['y'] + 2 * TILE, q['x']:q['x'] + 2 * TILE], near)
-            found, _ = cv2.findContours(big((line > SHOWN).astype(np.uint8)), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
-            two = np.hstack([big(v) for v in q['tiles']])
+            half, times = size(q)
+            line = cv2.dilate(_cut(top, q['x'] - half, q['y'] - half, 2 * half, 2 * half), near) > SHOWN
+            found, _ = cv2.findContours(line.astype(np.uint8).repeat(times, 0).repeat(times, 1), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+            two = np.hstack(q['tiles'])
             cv2.drawContours(two, found, -1, (230, 60, 60), 1, offset=(two.shape[1] // 2, 0))        # not on the left: it would cover what is asked about
-            cv2.putText(two, f"{n}. {q['name']}", (8, 20), cv2.FONT_HERSHEY_SIMPLEX, .6, (255, 255, 120), 1, cv2.LINE_AA)
+            cv2.putText(two, f"{n}. {q['name']}" + ' (1:1)' * (times == 1), (8, 20), cv2.FONT_HERSHEY_SIMPLEX, .6, (255, 255, 120), 1, cv2.LINE_AA)
             tiles.append(np.pad(two, ((4, 4), (4, 4), (0, 0)), constant_values=90))
         tiles += [np.zeros_like(tiles[0])] * (len(tiles) % 2)
         files.append(f"{job['out']}-{k // SHEET + 1}.png")
@@ -341,7 +444,7 @@ def sheet(work, job):
     return {'order': [{k: v for k, v in q.items() if k != 'tiles'} for q in some], 'files': files}
 
 
-CHECKS = {f.__name__: f for f in (held, found, alike, copied, print_of, lit, turned, changed, back, counted, pixels, pieces, sheet)}
+CHECKS = {f.__name__: f for f in (held, found, alike, copied, truly, print_of, lit, turned, changed, mapped, back, counted, pixels, pieces, sheet)}
 
 
 def main(file):

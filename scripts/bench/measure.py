@@ -337,7 +337,7 @@ def noise_in(a, draws=2, seed=1):
     When: My cure brought the skin back. Is what came back detail, or did it only average fewer shots?
     Changes: nothing. It never asks.
     Group: Beside the calls
-    Asked as: noise, noisier, grainy, is it noise or detail, how many planes are averaged, signal to noise, price of a cure, cleaner,
+    Asked as: noise, noisier, noisier than, more grain than, grainy, is it noise or detail, how many planes are averaged, signal to noise, price of a cure, cleaner,
         grain of a merge, grain of an arm, grain in dark skin, more grain, grain against the noise model, noise of the merge
     Arguments:
         a (a merge from `replay`): with your functions, or without.
@@ -443,7 +443,8 @@ def seam(light, mask, reference, *, glint=2000):
     Asked as: edge of the mask, border, join, blend, visible line, step, patch shows, transition, outline of a repair, halo at the
         edge
     Arguments:
-        light (a picture): [i, j, red green blue], in sensor steps, or a merge that holds one.
+        light (a picture): [i, j, red green blue], in sensor steps, or a merge that holds one. A master has 1.0 at the
+            sensor's white: give it times the white above black, 14848 steps on the A7CR.
         mask (0 to 1): [i, j], where the change is. Its edge is where it passes a half.
         reference (a picture): the same place without that edge: the sharp plane, or your change made
             everywhere. What the skin itself does across the edge is taken from it.

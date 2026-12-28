@@ -33,16 +33,21 @@ What the driver does, so that you need not:
   and if you wait for it, neither ever goes on. `run` asks for the memory that you name. If that does
   not come while it is its turn and nobody else has a lock, it goes to the back. Without `BENCH_LOCKS`
   `run` takes no lock, says so, and waits for nothing, memory neither.
-- **A render has the PC to itself.** It reads the whole stack: 24 to 40 GB of memory. It says what it
-  expects, waits until no other job runs and the memory is there, and the wait has no end of its own.
-  Once the memory is in reach no small job starts until it is done. While it is not, they go on. It
-  leaves 8 GB over that the PC can promise to others, or `BENCH_SPARE_GB`; where `BENCH_NEED_GB` is
-  set, that alone counts. Without `BENCH_LOCKS` it waits only for another job of its kind, looks at the
-  memory once and refuses where that is too short. A job of your own that reads a whole stack does the
-  same under `with render.whole(what, folder):`. Give it `switches=`, or the recipe, for with a second
-  read of every shot it takes more. `run` with `strehl stack` in its command does it by itself. With
-  `BENCH_LOCKS` set, `render.fold` and a new window refuse inside `render.held`, which is a small job's
-  turn, and wherever the program that started yours holds a lock. `python scripts/bench queue` has the rest.
+- **A render has the PC to itself.** It reads the whole stack: 24 to 40 GB of memory. It says what
+  it expects, waits until no other job runs and the memory is there, and the wait has no end of its
+  own. Once the memory is in reach no small job starts until it is done. While it is not, they go
+  on. It leaves 11 GB over that the PC can promise to others; or 3, where it has looked on for half
+  an hour, and as much again as other programs took and gave back in that time. What the same stack
+  took before by the same program is its forecast, with the same arguments, and never under 24 GB.
+  `BENCH_ROOM_GB` and `BENCH_FREE_GB` name what must be promised and what must be free;
+  `BENCH_NEED_GB` still names both. A figure under the forecast is refused, but as `'20 anyway'`. At
+  the end one line says what it took. Without `BENCH_LOCKS` it waits only for another job of its
+  kind, and refuses where the memory is not there. A job of your own that reads a whole stack does
+  the same under `with render.whole(what, folder):`. Give it `switches=`, or the recipe, for with a
+  second read of every shot it takes more. `run` with `strehl stack` in its command does it by
+  itself. With `BENCH_LOCKS` set, `render.fold` and a new window refuse inside `render.held`, which
+  is a small job's turn, and wherever the program that started yours holds a lock. `python
+  scripts/bench queue` has the rest.
 - **It stops** its own render under 10 GB of free memory, after 15 minutes, or when the PC can promise less than 3 GB more. A stop ends the program and all that
   the program started, before the lock is given back. So does the program's own end: nothing works on without a turn.
   The runs of `look`, `develop`, `window` and `fold` end in the same way, also when your own program is ended by force;
@@ -52,7 +57,11 @@ What the driver does, so that you need not:
 - **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>-<settings>\`, named by
   hashes; the last is of the driver's own settings. It holds the master, the log, `run.json` (command,
   switches, exit code, host load, peak memory, the master's hash) and what ran. The same call again returns
-  the render it has. A failed render is kept beside it.
+  the render it has. A failed render is kept beside it. Program, map and any file that a switch or the
+  recipe names count by what they hold, not by their path: another build in the same place renders again.
+  A shot counts by name, size and time. Where one was changed since, the call refuses, and so it does
+  where any of these changes while it waits its turn. A shot that was changed and has its old time again
+  goes unseen, and the old render comes back.
 - **It marks a render by hand.** `--set` takes only switches of the register and their values. The marks and
   debts stand in `master.tiff.made.toml`, as they do for a recipe. A switch that has the engine write a file must
   name a new one, outside every capture; `STREHL_WARPMAP` and `STREHL_CACHE_DIR` are refused, for the driver sets them.
@@ -74,8 +83,8 @@ The seconds in `run.json` are no timing: other programs were at work.
 | `[engine.settings]` | switches that act before or after the merge | the engine |
 | `[merge]` | switches that act at the merge | the engine |
 | `[merge.why]` | for each: a reason and `at`, one place or several, in upright pixels of the full-size picture | carried into the file beside the master |
-| `[fold]`, `[develop]`, `[[hand]]` | a program, its numbers; each hand with `hangs_on = "animal"` or `"master"` | nobody yet: the form is checked, the text is kept |
-| `[made]`, `[owed]` | what came out; what is still to be checked | nobody yet |
+| `[fold]`, `[develop]`, `[[hand]]` | a program, its numbers; each hand with `hangs_on = "animal"` or `"master"` | nobody yet: the form is checked, the text is kept, and the log says "not done here" |
+| `[made]`, `[owed]` | what came out; what is still to be checked | nobody yet: any key may stand in `[owed]`, and none is judged |
 
 A switch may stand under its full name or its short word (`glint_ring`, `haze`, `strikes`; else its name in
 small letters without `STREHL_`). They are all in
@@ -94,7 +103,8 @@ identity, its places, its hands.
 memory, device, caches, instruments) are kept; a recipe cannot name them.
 
 **A section or key that the format does not have stops the recipe by name**, and so does a missing `format`
-line. A note of your own goes behind a `#`.
+line, or a format other than 0: before a shot is read, with nothing written. A reason in `[merge.why]` for
+something that is no switch stops it too. A note of your own goes behind a `#`.
 
 **Beside the master**, and beside the picture of `--out`, the engine writes `<picture>.recipe.toml`, the
 recipe as it was, and `<picture>.made.toml`: the hashes of recipe, program, placement and picture, every

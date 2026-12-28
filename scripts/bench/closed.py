@@ -10,6 +10,7 @@ import os
 import pathlib
 import re
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -23,6 +24,7 @@ CAPTURES = 'strehlcaptures'                          # the folder where the rece
 READ_ONLY = ('STREHL_CAPTURE_CHECKS',)
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
 _fine = set()                                       # folders that were judged in this process
+_told = set()                                       # what a person was told in it
 
 
 class Closed(ValueError):
@@ -76,6 +78,18 @@ def folder(path):
         refuse(path)
         _fine.add(at)
     return path
+
+
+def home(tell=True):
+    """Where the bench keeps what it makes: BENCH_STORE, or a folder of its own among the temporary files. Who named none is told once in each
+    process where that is, when something is first kept there."""
+    given = os.environ.get('BENCH_STORE')
+    at = folder(given or pathlib.Path(tempfile.gettempdir()) / 'strehl-bench')
+    if tell and not given and not _told:
+        _told.add('home')
+        print(f'bench: BENCH_STORE is not set, so what the bench keeps goes to {at}. To have it elsewhere, set BENCH_STORE to a folder of yours.', file=sys.stderr)
+    at.mkdir(parents=True, exist_ok=True)
+    return at
 
 
 @functools.lru_cache(1)
