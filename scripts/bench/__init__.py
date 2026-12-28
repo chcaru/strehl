@@ -41,7 +41,7 @@ from .rule import command as _rule_command, long as _rule_long, refusal as _rule
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
 from .studies import studies                    # and `bench.studies` too: the module is sys.modules['bench.studies']
 
-__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks', 'questions',
+__all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'outline', 'crumbs', 'cover', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
             'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'attend']
@@ -1115,6 +1115,9 @@ from .arms import arms                                                        # 
 from .field import field                                                        # noqa: E402
 from .develop import develop                                                    # noqa: E402
 from .sheet import sheet                                                      # noqa: E402
+from .outline import outline                                                  # noqa: E402
+from .crumbs import crumbs                                                    # noqa: E402
+from .cover import cover                                                      # noqa: E402
 from .compose import compose                                                    # noqa: E402
 from .remake import remake                                                    # noqa: E402
 from .offer import asks, offer

@@ -23,13 +23,13 @@ PLANNED = [
             'ground, background, dodge, burn, brush, even light, only this part, two lights mixed, blend',
             ('`layer`', '`ground`', 'several captures')),
     Planned('retouch', 'Change the picture', 'P4',
-            'Covers a crumb, completes or straightens a part, and marks what was drawn or moved.',
-            'crumb, dust, speck, fibre, dirt, clean, cover, remove, heal, clone, spot, blemish, missing leg, broken, '
+            'Completes or straightens a part, and marks what was drawn or moved. A crumb: crumbs and cover are built.',
+            'missing leg, broken, '
             'torn, foot, complete, repair, straighten, crooked, pose, bend, symmetry, symmetrical, mirror a leg, '
-            'fluff, lint, thread, a hair lying across, get rid of, antenna, take off, prove nothing else changed',
+            'a hair drawn, finish a claw',
             ('a part',),
-            ("a crumb: Develop's healing brush in the desktop. Or in numpy: skin copied from beside it, laid in "
-             'with a soft mask, with the grain of the place. Keep the mask, write a new file, and prove the rest: '
+            ('a part that you draw in numpy: lay it in with a soft mask, with the grain of the place. Keep the mask, '
+             'write a new file, and prove the rest: '
              'numpy.array_equal(after[mask == 0], before[mask == 0])',
              'lay.py, that the next row names, lies on main too: experiments/agent-toolbox-4/synthetic/lay.py')),
     Planned('film', 'Change the picture', 'P6 and P7',
