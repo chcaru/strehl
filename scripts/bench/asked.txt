@@ -29,6 +29,22 @@ I need help
 who can explain this to me
 show all functions
 what tools are there
+I am lost, what do I do first
+show me all commands
+what is there to use
+an overview of everything
+getting started
+explain the program to me
+what can I do with a picture here
+I do not know the name of the command
+the manual
+give me a tour
+an example that I can copy
+how do I look up a command
+the first steps for a beginner
+an introduction
+show me how to use this
+what are my options in general
 
 [attend]
 start it tonight when nobody needs the computer
@@ -59,6 +75,16 @@ the merge should start only when nothing else is running
 start automatically when the computer has time
 wake up to a finished picture
 supervise the big calculation
+is it still running or has it died
+how far along is the job
+keep an eye on the long job
+let me know when it is through
+start it now and check it in the morning
+it is taking for ever, is it hanging
+run a long job without sitting beside it
+stop it if it takes longer than an hour
+progress of the calculation
+start several jobs one after another
 
 [made_stack]
 is there something to practise on
@@ -82,6 +108,15 @@ I would like to learn it on a simple example first
 a made up photograph for a trial
 is there a sample to play with
 a harmless example to start with
+a stack to play with
+a made up beetle
+practice without real photos
+a trial stack that is small and quick
+I want to try the commands without spoiling anything
+test my code on something small
+an invented picture whose right answer is known
+sample data
+an example stack
 
 [shelf]
 has somebody solved this before
@@ -114,6 +149,17 @@ ready made solution
 is there a recipe against this from another picture
 does a tool for this exist
 which ready tools are there for scales
+is there a tool for this
+has anybody done this before
+what tools do we have
+who has had this problem
+look for a ready made solution
+is there something for removing glare
+do I have to write it myself
+which tools have others made
+known remedies
+search the collection
+what worked on the last beetle
 
 [use]
 load that tool and try it
@@ -138,6 +184,13 @@ load a finished tool
 apply that one to my picture
 borrow somebody's code
 modify an existing tool
+load a tool
+run someone else's tool
+take a tool and change it
+copy a tool so that I can alter it
+apply the tool that was made for the other beetle
+how do I start a tool from the shelf
+call a shared function
 
 [put]
 keep this function for next time
@@ -163,6 +216,13 @@ next month I will need the same trick again
 archive my script
 others should be able to use my function
 add this to our tools
+save my script for next time
+keep the code that I wrote
+share my function
+store the tool that I have built
+I want to use this code on the next beetle too
+add a tool to the collection
+others should be able to use what I made
 
 [studies]
 make something artistic from it
@@ -194,6 +254,18 @@ which ideas do others have for such pictures
 play with the picture in an artistic way
 a surprising view of the insect
 a gift made from the picture
+what else can be made of a picture
+something unusual
+ideas for an exhibition
+a different kind of picture
+give me some inspiration
+what could I do with this beetle
+turn it into art
+a scientific plate
+an anaglyph
+a 3d view
+what have others made of their pictures
+a nice present
 
 [window]
 open this spot and show me all the shots of it
@@ -236,6 +308,20 @@ odd colours in one corner, have a look inside
 how strong is the noise in the originals here
 examine a suspicious place
 the wing case looks odd there
+open this place
+let me see the photos of this spot
+go through the shots at the eye
+what is wrong here
+something looks odd at this spot
+zoom into one place with all its shots
+show every photo of this corner
+the single photos at the claw
+get this area ready to work on
+look at the layers of one place
+investigate this patch
+all shots of a small area
+page through the photos
+a strange place on the leg
 
 [refused]
 did anything fail without a message
@@ -265,6 +351,21 @@ any trouble that it kept quiet about
 which shots could not be lined up
 messages that I overlooked when it was opened
 was everything done as ordered
+which shots were not used
+what was left out and why
+did it skip something
+warnings from the opening
+was every photo read
+some photos were thrown out
+did all shots take part
+which frames could not be placed
+is there a gap in the shots
+were there errors when it was read
+can I trust what it has loaded
+does the window hide something from me
+what does it not tell me
+a shot was rejected
+why are there fewer shots than I took
 
 [fold]
 merge this spot once more with other settings
@@ -316,11 +417,20 @@ repeat the merge of one spot
 use the shots from the front half
 without the ones far away
 a cloudy film on the dark leg, what part of the merge does it
+do this place again
+merge it once more without that shot
+drop a bad frame from this patch
+only use the shots in front
+put this corner together again with other settings
+calculate this bit afresh
+leave out what is behind the leg
+try a different merge at the head
+use only a few shots for the eye
+the part behind shall not count
 
 [stacks]
 which insects do we have
 list all beetles
-what is there to work on
 what can I choose from
 show me the names of all pictures
 which projects are there
@@ -342,6 +452,18 @@ names of all animals
 which ones can I work with today
 what is lying around here to do
 let me see all subjects
+which photographs are there
+list all my pictures
+what animals do we have
+show the names of all photographs
+which beetles can I work on
+everything that was shot
+where are my photographs
+give me the list of subjects
+how many photographs are there
+what is the name of the picture
+an overview of the photographs
+which captures do I have
 
 [stack]
 open my beetle
@@ -381,6 +503,23 @@ crop closer to the animal
 zoom the frame to the head only
 start on a new photograph
 level the picture
+open the beetle
+load the photograph
+I want to work on the green one
+begin with this animal
+get the picture out
+how big is the photo and how many shots has it
+turn it by ninety degrees
+rotate the picture
+crop it
+cut the edges away
+make it upright
+open yesterday's picture
+load my photos
+show what belongs to this picture
+start working on a beetle
+make the picture narrower
+set the crop
 
 [develop]
 make it brighter
@@ -446,6 +585,24 @@ save as png in full size
 the shadows are too deep, I see no detail there
 make the photo look better
 improve light and colours
+give me the finished jpeg
+increase the contrast
+change the colours a bit
+turn down the highlights
+lift the shadows
+make a tiff for printing
+export for the web
+save it as a png
+more brightness
+the colours look dull
+it is too dark
+less saturation
+white balance
+save a small copy for a message
+make it look natural
+the exposure is wrong
+make the black really black
+give it more life
 
 [field]
 give me the numbers behind the picture
@@ -495,6 +652,19 @@ three dimensional shape of the back
 which spots are high and which are low
 measure the relief
 make a selection of the thorax
+give me the pixels as an array
+load the master into numpy
+a mask of the wing
+export the values
+mark a region and get it as data
+how far is this point from the camera
+get the number of the sharpest shot at each pixel
+raw values for my own calculation
+the height of the surface at each point
+work on the picture with my own code
+select only the head as a mask
+the sharpness of every pixel
+the background as a mask
 
 [look]
 show me the picture
@@ -548,6 +718,18 @@ check the final image
 display several versions
 see the head in detail
 view the difference
+zoom in on the eye
+show it at full size
+let me see the head up close
+show both versions next to each other
+view the picture
+before and after
+magnify this part
+show me the result
+show the whole animal
+where can I see a difference
+look at the tip of the leg in both
+open the picture on the screen
 
 [renders]
 which file is the newest
@@ -586,6 +768,18 @@ what was different when this one was made
 list the merges of this animal
 which merge is up to date
 where did I get this file from
+which file shall I use
+show all results that I have
+which one is the newest
+where did I put the last merge
+what is the difference between those masters
+a list of all merges
+which merge is the good one
+how was this version made
+what do all these files mean
+find the best version so far
+the history of my merges
+which one shall I start from
 
 [finish]
 how will it look when it is done
@@ -615,6 +809,14 @@ is the final step to blame
 leave the sharpening off
 does the improvement reach the final image
 the finished version of my test spot
+see the last look of this one place
+what will the final colours do to my patch
+bring my patch to the end of the chain
+after the merge come glints and colours, do that for this spot
+test at one place how the finished picture will be
+from the merged patch to the finished patch
+the whole way to the end, but only here
+does the sharpening at the end spoil it
 
 [arms]
 try several settings at once
@@ -650,6 +852,16 @@ go through different values
 three or four ways to merge this, make them all
 find out which setting did it
 is there any effect if I turn this on
+run the same patch with different switches
+a row of trials with one thing changed each time
+which value works best
+try it with and without the option
+compare a few settings at one spot
+test several strengths next to each other
+several recipes for the same patch
+what does this switch do to the eye
+try out the options one by one
+make variants of the merge at this place
 
 [sheet]
 send him a picture with the comparisons
@@ -685,6 +897,13 @@ put the original photo next to the merged picture
 several cut outs in one file
 a neat overview of the places that I fixed
 rows and columns of details
+the photo, the old merge and the new merge in a row
+pictures in a grid with labels
+one image that shows all of it
+a comparison to send away
+all the versions on one page
+rows and columns of crops
+the places down the side and the versions across
 
 [compose]
 a page with labels
@@ -731,6 +950,18 @@ design a card with the beetle
 a museum label with the picture
 scale with centimetres
 put several pictures on one page with text
+put a ruler on it
+add a title and a source
+write the name of the species under it
+arrange six beetles on one sheet
+a poster with text
+a page to frame
+make a plate like in an old book
+an infographic with arrows
+place text beside the picture
+page size a3 with a margin
+how large is it in millimetres on paper
+a calendar page
 
 [remake]
 do the same finishing once more
@@ -759,6 +990,14 @@ make the finished version again step by step
 rebuild the finished picture
 how was the final picture done, do it again
 apply the old corrections to the new merge
+the same steps on the new merge
+apply everything I did before again
+make the final picture again from scratch
+repeat my work on another master
+the same treatment for the second version
+do all the edits over
+run my recipe again
+the finished picture again, but from the newer merge
 
 [offer]
 let her choose between them
@@ -797,6 +1036,14 @@ have somebody pick the winner
 let the client say yes or no to the picture
 three looks for him, one to take
 he shall say what he thinks of it
+let him pick one
+which one do you like
+show her a few versions to choose from
+ask the owner which is best
+send a choice
+have the customer decide between looks
+let somebody else choose
+he has to say yes first
 
 [asks]
 has he replied
@@ -829,6 +1076,14 @@ I asked him something, what became of it
 look at the old questions and answers
 what is still unanswered
 her reply to the versions
+my earlier questions and what came back
+has my question been answered
+list the requests that are open
+read the reply
+what did he decide
+look up his answer from last week
+did I get an answer about the light
+which requests are still waiting
 
 [ask]
 we need another photo of it
@@ -865,6 +1120,16 @@ get a new exposure with softer light
 someone has to brush it clean
 ask what this thing is
 one more photo please
+tell the photographer that a shot is missing
+I need a new shot of this place
+have him turn the lamp down and shoot again
+somebody has to look at the real beetle
+request another photo with other light
+ask him to measure the insect
+is that a hair or a scratch, only the owner can see it
+get information that is not in the photos
+ask how it looks in the hand
+order a second capture
 
 [questions]
 ask him several things at once
@@ -932,6 +1197,16 @@ check my setup
 is the insect too close to the edge
 do a trial first
 anything I should correct before the long run
+test the framing
+is something cut off at the edge
+check before I start the long session
+do the first shots look right
+is the whole beetle in the picture
+does the depth range reach far enough
+is the light good before I begin
+a quick check of a new setup
+is it straight
+are both ends of the focus covered
 
 [along]
 cut through the pile of shots
@@ -965,6 +1240,17 @@ make a side view of the shots
 the light forms a cone, show me that
 how thick is the leg in the stack
 where does the surface lie along this line
+look at the stack from the side
+a section through the shots along a line
+draw a line and see what each shot has there
+a cut from front to back
+follow one line through every shot
+at what depth does the spark jump
+how does the reflection wander from shot to shot
+a slice through the depth
+x and z instead of x and y
+where along the depth is the shiny spot at its brightest
+how wide does the spot get out of focus
 
 [blind]
 a fair test of my version
@@ -993,6 +1279,14 @@ show them unmarked
 a fair duel between two versions
 is there a real difference or am I fooling myself
 a neutral test of the two pictures of this spot
+compare them without the names on
+hide the labels while I choose
+a fair test of two pictures
+I am biased, help me to judge honestly
+shuffle the versions
+vote for the better one without knowing
+a taste test for pictures
+do I really see it or do I only wish it
 
 [texture]
 is the surface still natural
@@ -1026,6 +1320,17 @@ compare the skin with the sharpest shot in numbers
 is my picture oversharpened
 crunchy, too much sharpening
 which small areas are the worst
+it looks like plastic
+the skin is too smooth
+is the fine structure still there
+it seems too sharp
+the shell looks like wax
+the surface has lost its pores
+over smoothed
+where is it too soft
+does the surface look real
+like painted
+compare the fine structure with the shots
 
 [foreign]
 where does this glow come from that does not belong here
@@ -1056,6 +1361,14 @@ where does the pale fog over the leg come from
 false light
 does unsharp light cover the hair
 a faint disc of light on the shell
+a haze from something out of focus
+a pale veil across the leg
+colour from the background spills over
+a blurred copy of a bristle
+glow that belongs to another depth
+light from far away lies over this place
+a milky layer on the dark parts
+a faint shine that is not on the animal
 
 [noise_in]
 it got grainier
@@ -1087,6 +1400,14 @@ dark skin looks like sandpaper
 is the picture cleaner than before
 random speckle or real surface
 measure the graininess
+it is grainy
+how noisy is it here
+speckles in the dark
+sand in the shadows
+is it noise or skin
+how much grain is there at this place
+rough dots on a plain area
+can this brightness step be only noise
 
 [seam]
 can one see where I patched it
@@ -1115,6 +1436,14 @@ does the replaced area stick out
 the border between old and new
 could somebody spot the join
 a step in brightness at the border
+is the border of the patch visible
+does my patch show
+a step where the two parts meet
+the join between the parts
+can one see where I pasted
+an edge where there should be none
+is the transition smooth
+where the old and the new touch
 
 [drawing]
 where did the fine hairs disappear
@@ -1185,6 +1514,13 @@ count the places where the new one is better
 examine two results without prejudice
 evaluate the new merge against the old
 which one shows what the camera really saw
+which of two is truer
+measure which version is closer to the shots
+is the new one really better, in numbers
+score the two versions
+which one shows more true detail
+settle it: old merge or new merge
+who is right, a or b
 
 [by_size]
 is it the coarse or the fine detail that is missing
@@ -1216,6 +1552,14 @@ how many shots share in this patch
 in which size of detail is the fault
 light of this patch, layer by layer
 why is this area darker than in the shots
+the coarse shades and the fine detail apart
+which layer carries the fine lines
+split a spot into big and small structures
+how strong is the fine detail and which shot gave it
+is it the large tones or the small detail that is wrong here
+frequencies of the merge
+break the patch down into scales
+the weight of every shot for the fine part
 
 [price]
 what are the side effects of my fix
@@ -1258,6 +1602,18 @@ which places paid for it
 the hairs are back but what is spoiled now
 does it make things worse elsewhere
 collateral damage
+what does the new setting cost me
+is anything worse now
+side effects of the repair
+what got better and what got worse
+does the cure harm other places
+gains and losses
+is it worth it
+compare the damage
+do the glints suffer from it
+is the ground still clean after the change
+did it cost me hairs
+check that nothing else has broken
 
 [lost]
 was it ever in focus
@@ -1308,6 +1664,17 @@ the glint has a gap
 a broken highlight
 it looks smudged, were the originals better
 is there a photo where the bristles are clear
+is it sharp in any of the photos
+the picture is soft here, were the shots soft too
+is there a photo in which this is crisp
+did the merge throw the detail away
+was this never in focus
+the hair has gone, was it in the photos
+blurry spot, whose fault is it
+is the detail in the originals
+compare the best single photo with the result
+did I miss a focus step here
+a gap in the focus
 
 [replay]
 use my own way of picking the shots
@@ -1336,6 +1703,14 @@ own code inside the merge
 how would it look if the merge chose otherwise, by my rule
 simulate the merge with changes
 use python to merge a spot in my own way
+change the rule by which the shots are chosen
+put my own step into the merge
+what would the merge do with another formula
+write my own weights
+the inside of the merge in python
+try an idea for the merge
+let my code decide which shot wins
+swap a step of the calculation
 
 [written_by]
 is this real light or was it filled in
@@ -1365,6 +1740,16 @@ did it just take the average here
 is the value taken from a real shot
 who put this value here
 did a safety limit kick in
+was this value cut off
+is this from a photo or made by the program
+did the program invent this
+which rule set this value
+was it averaged or picked
+what limited the brightness
+did the last step change it
+is it a mean of many shots
+the share of pixels that were clamped
+who decided on this value
 
 [why]
 why is this pixel green
@@ -1397,6 +1782,15 @@ which photo does this pixel come from
 why does it have this colour here
 the story behind one point
 why did it turn out like this at this point
+where does this colour come from
+which shot is this pixel from
+explain this dot
+why is it so bright here
+what made this pixel
+a strange green dot
+the reason for this value
+why did it take this shot
+one pixel is wrong
 
 [first_look]
 is the new result all right
@@ -1438,6 +1832,18 @@ what is the difference in settings between two merges
 is the file corrupt
 before I go on, is this result sound
 control the result of the night
+is this file all right
+check the result of the big run
+did the whole merge go through
+what is this file and how was it made
+are there holes in the picture
+it stopped half way, can I use what is there
+did my switches have any effect in the big one
+is the master complete
+which version of the program made this
+something looks broken in the new file
+test the new file before I work with it
+are the numbers in the file sane
 
 [lies_on]
 is the big result the same as my small test
@@ -1469,6 +1875,14 @@ I do not trust the label of this file
 is it in the same position
 is the big result a different merge than it says
 check whether the switch had an effect in the full picture
+do the two pictures match pixel for pixel
+is one of them shifted
+are they aligned
+was this really made from that
+is the new one moved a little
+do these belong together
+line up the two masters
+is the picture in the same place as before
 
 [mix]
 take the head from this one and the legs from that one
@@ -1503,6 +1917,14 @@ I like the left half of this and the right half of that
 swap in the better parts
 use the glints of that one here
 the old one had the better legs, bring them in
+the body from the first and the legs from the second
+combine the best parts of two versions
+paste the good eye into the other picture
+swap one area with the other render
+half of this one and half of that one
+blend two merges with a mask
+put the better wing into the good version
+merge two results into one
 
 [pieces]
 go through all the bits of my selection
@@ -1540,6 +1962,15 @@ sort the changed places by size
 number the pieces of the mask
 unselect a few spots
 view all little regions of the selection
+one by one through the changed areas
+how many places are touched
+list the separate spots
+keep only the big ones
+drop the small ones from my mask
+number the places
+every island of the mask
+go to the next place
+which spots shall I accept
 
 [guards]
 what must I never do
@@ -1582,6 +2013,21 @@ what is dangerous here
 is there a point of no return
 turn on the light by remote
 take a photo by remote control
+rules that I have to keep
+which steps are final
+actions that need a yes first
+may I send this to somebody
+may I overwrite this file
+can I damage something
+what should I be careful about
+am I allowed to delete the photos
+is it dangerous to do that
+before I publish, what do I have to check
+may I start the camera by myself
+what happens if I write over a file
+things I can never get back
+mistakes that cannot be repaired
+do I need permission for this
 
 [disk]
 the hard drive is full
@@ -1613,6 +2059,16 @@ the program has filled my drive
 what takes up so much space
 cleaning up
 may this folder be deleted
+how much room do my files take
+the drive is nearly full
+delete temporary files
+which folders are the biggest
+free some space
+tidy up what I left behind
+remove old test results
+where do all these gigabytes come from
+clear up after the work
+is it all right to delete the old windows
 
 [queue]
 is the graphics card in use
@@ -1649,6 +2105,14 @@ use the graphics card without getting in the way
 is anything running right now
 get in line
 my job hangs and waits
+who is using the graphics card
+wait until the card is free
+the machine is busy
+is another job running
+my job has to wait its turn
+two programs want the card
+is it my turn
+the card is locked
 
 [render]
 merge the complete stack
@@ -1677,6 +2141,15 @@ I tried it at one spot, now do it for the whole picture
 start the complete merge
 put all shots of the insect together again
 a new full size result
+merge all of them
+make the complete picture
+stack the whole series
+a new full merge with a switch on
+start the big calculation
+run it on the entire stack
+put the photos together
+the whole animal with the new setting
+all shots into one sharp picture
 
 [switches]
 which options are there
@@ -1702,6 +2175,19 @@ is there a list of settings
 tell me about the switches
 overview of the options
 where do I find all parameters
+what settings are there
+list of all options
+what does this switch mean
+which setting is on by default
+what can be changed in the merge
+the name of the setting for the glints
+explain this parameter
+all the switches with their meaning
+which options exist
+where do I find the switches
+what is it set to
+what is the normal value
+turn a feature off
 
 [python]
 it will not start
@@ -1731,6 +2217,12 @@ what is required to run this
 it worked on the old computer but not here
 the start fails with an error
 how do I get it to run
+a package is missing
+which packages do I need
+set it up on another computer
+it says that numpy is not there
+the wrong version of python
+how do I install it
 
 [retouch]
 remove the dust
@@ -1787,6 +2279,18 @@ dots of dust everywhere
 copy skin over the crumb
 one claw is gone, can you rebuild it
 get rid of a tiny speck
+take away the fluff
+clean it up
+a fibre sticks to the leg
+erase this spot
+repair the broken claw
+complete the missing feeler
+take the pin out of the picture
+straighten the bent leg
+delete the speck
+remove the glue
+clone this away
+heal the hole in the shell
 
 [film]
 make a video
@@ -1821,6 +2325,14 @@ show how the sharpness wanders in a film
 turn it into a movie
 the parts drift apart in an animation
 something interactive to turn and look at
+make it move
+a clip that goes from the front to the back
+turn it into an animation
+a looping gif
+a camera flight along the body
+a video of the insect
+let it rotate slowly
+pan across the picture in a video
 
 [layer]
 darken only the shell
@@ -1866,6 +2378,18 @@ an effect on one part
 switchable change
 add a layer
 use a second picture with other light
+a change on top that can be switched off
+darken only the ground
+brighten just the head
+only this area shall be changed
+work on one part with a mask
+paint a bit of shade onto the side
+more contrast only on the wings
+a local correction
+lay a second picture over it at half strength
+edit without touching the original
+change the colour of one part
+turn my last adjustment off for a moment
 
 [keep]
 save this state
@@ -1900,6 +2424,16 @@ store this look
 park this version
 fix this state
 save this version for tomorrow
+put a lock on this version
+protect the file
+do not change this one ever again
+set this version aside
+file the good one away safely
+remember this state of the picture
+make a safe copy of this look
+this is good, hold on to it
+save my work so far
+nobody shall write over this
 
 [undo]
 go back one step
@@ -1942,6 +2476,20 @@ go back to yesterday
 return to the state before my changes
 I messed it up completely
 I have made a mess, how do I get back
+I do not like it, take it back
+that was a mistake
+revert
+cancel the last change
+step back
+the last thing I did was wrong
+list what was done to the picture
+who changed this and when
+get the old state again
+take away my last edit
+make it as it was yesterday
+I want the earlier version
+back to the start
+remove what I just did
 
 [marks_of]
 what in this picture is real and what is not
@@ -1970,6 +2518,16 @@ what did the camera see and what did we add
 explain to viewers what is genuine
 label it as edited
 is this picture still a photo
+is it still a true photo
+what did we change by hand
+tell people honestly what was edited
+has it been retouched
+which places were filled in
+is this image honest
+the credits and the list of changes
+was anything added
+may I call this an unedited photo
+how much of it comes from the camera
 
 [merged_again]
 the changes do not fit the new merge
@@ -1991,6 +2549,16 @@ it does not take my edits any more
 I replaced the merged picture and now it complains
 continue with the same edits on a new merge
 the history is refused since I merged it again
+I made a new merge, what about my edits
+the old edits do not fit the new base
+use my old changes on a fresh merge
+the layers belong to the merge before
+the master was replaced
+my history belongs to another master
+the edits are from before the new merge
+somebody merged it again and my steps are gone
+the stack has been merged again
+merged again, now my history is refused
 
 [- the animal itself]
 say: The bench knows pictures and no animals. ask(S, 'what you want to know') keeps a question of fact for your person.
@@ -2044,6 +2612,24 @@ feed the caterpillars
 get rid of ants in the kitchen
 the wing broke off the specimen when I touched it
 soak it in water so that it gets flexible
+is it a pest
+how do I kill it
+can it bite
+is it dangerous
+how do I dry an insect
+how old do beetles get
+what sex is it
+do beetles sleep
+how strong is a beetle
+what are the hairs on the leg for
+why does it shine like metal in nature
+which family does it belong to
+who described this species
+mould on my specimens
+how do I breed them
+keep beetles as pets
+a box for the collection
+labels for the insect drawer
 
 [- the camera, the lamp and the room]
 say: No call touches a camera, a lamp or the room. ask(S, 'what is wanted') writes a request for a hand; python scripts/bench guards says what to ask first.
@@ -2094,6 +2680,24 @@ the lamp gets hot
 change the batteries
 the table is too small
 how do I mount the lens
+the camera will not turn on
+the flash does not fire
+clean the sensor
+dust on the lens
+where do I put the lamp
+the lamp is broken
+a new memory card
+the cable of the camera
+the tripod is loose
+which aperture should I set
+how do I focus the camera
+what shutter speed
+the camera is too heavy
+repair my lens
+the room is too warm
+the table shakes when I walk
+a better microscope
+the rail is stuck
 
 [- money, shops and post]
 say: Nothing here buys, sells, posts or writes letters.
@@ -2138,6 +2742,19 @@ how much money do I have
 buy needles for insects
 which shop sells labels
 buy a bigger hard disk
+where can I buy a beetle
+how much is it
+what is my picture worth
+the price of a print
+a parcel
+where can I order paper
+which printing shop is good
+an offer for a customer in euros
+how do I earn money with photos
+a contract with a customer
+who pays for it
+the cheapest shop
+order pins
 
 [- everyday life]
 say: That is no matter of a photograph.
@@ -2244,3 +2861,51 @@ election results
 vaccination
 exchange dollars into euros
 the fridge is empty
+what is the time
+the news
+write an email
+write a text message
+call a friend
+a birthday present
+repair the car
+the heating bill of the flat
+open a bottle
+sew a button on
+wash my clothes
+pay the rent
+find a job
+a joke please
+tell me something funny
+what is the capital of a country
+how many people live in a city
+when was a war
+book a flight
+book a room
+make breakfast
+is it going to be hot
+do I need an umbrella
+lose weight
+a headache
+the baby cries
+the dog barks
+do my homework
+solve an equation
+a crossword
+lyrics of a song
+the football results
+buy a car
+my phone is broken
+the internet is down
+my password does not work
+translate a sentence
+the printer does not print
+the mouse and the keyboard
+which film shall I watch tonight
+set an alarm
+remind me to call
+a map of the town
+the way to the station
+a train ticket
+make tea
+the milk is off
+a bus timetable

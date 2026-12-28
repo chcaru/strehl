@@ -8,7 +8,11 @@ A question is held against each call in three ways, and all count:
 
 A word meets another in one of three ways: it is the same without its ending; it stands in one group with it in same-words.txt;
 or it is one letter off. The sum is then multiplied by the share of the question's own words that the call meets, small
-words left out: a question that a call meets only in "how do I" is about something else. What the bench does not do has ways of asking too, so that "which battery" is told so and led to no call.
+words weighing little: a question that a call meets only in "how do I" is about something else. What the bench does not do has
+ways of asking too, so that "which battery" is told so and led to no call.
+
+A call that is not found: write a dozen ways of asking for it into asked.txt. The numbers below were chosen by leaving each way
+out of the file in turn and asking it; how they do is measured by experiments/agent-toolbox-build/find/ask.py.
 """
 import functools
 import math
@@ -17,13 +21,13 @@ import re
 
 HERE = pathlib.Path(__file__).resolve().parent
 ENOUGH = 0.20                                   # of 1: under this nothing fits
-SAME, TYPO, SMALL = 0.5,  0.6, 0.25             # what a word of the group, a slip of the finger and the small print weigh
+SAME, TYPO, SMALL = 0.5, 0.6, 0.25             # what a word of the group, a slip of the finger and the small print weigh
 PAGE, WAYS, ALL = 0.32, 0.20, 0.48              # the three ways above
 MET = 0.6                                       # how hard the share of the question that a call meets bears on its score
 LOW = 0.25                                      # what a small word weighs in the share of the question that a call meets
-OUTSIDE_IS = '- '                                # how the name of such a thing begins in asked.txt
-AS_WELL = 0.85                                   # and it counts only if it meets the question about as well as the best call does
-OUTSIDE = 1.3                                  # a way of asking for what the bench does not do has no page beside it
+OUTSIDE_IS = '- '                               # how the name of such a thing begins in asked.txt
+AS_WELL = 0.85                                  # and it counts only if it meets the question about as well as the best call does
+OUTSIDE = 1.3                                   # a way of asking for what the bench does not do has no page beside it
 FILLS = set('a an the is are was were be been am it its of to in on at for and or that this these those with as by do does did i me my we '
             'our you your he she they them his her their there here so too very just please some any would could should can will shall '
             'have has had get got want need like'.split())

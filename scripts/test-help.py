@@ -434,6 +434,70 @@ class Pages(unittest.TestCase):
                 print(f'search, {whose}: {len(led)} of {len(wishes)} led there, {len(told)} of {len(nothing)} told '
                       'that nothing fits', file=sys.stderr)
 
+    @staticmethod
+    def asked_questions():
+        """{set: [(question, the calls that answer it)]} of the questions kept beside the measurement; none in a sparse checkout."""
+        out = {}
+        for f in sorted((H.ROOT / 'experiments/agent-toolbox-build/find').glob('*.txt')):
+            rows = [line.split(' | ') for line in f.read_text(encoding='utf-8').splitlines() if line and line[0] != '#']
+            if f.name != 'tasks.txt':
+                out[f.name] = [(q, [c for c in calls.split() if c != 'none' and not c.startswith('shelf:')])
+                               for q, calls, *_ in rows if not all(c.startswith('shelf:') for c in calls.split())]
+        return out
+
+    @staticmethod
+    def asker():
+        from bench.asked import Asked
+        return Asked([(name, f'{sentence}, {said}', little) for kind, name, sentence, said, little in H._cards() if kind != 'word'])
+
+    @staticmethod
+    def led_and_told(asker, rows):
+        """The share led to a right call among the first three names, and the share of the others told that nothing fits."""
+        from bench.asked import ENOUGH
+        led, told = [], []
+        for question, calls in rows:
+            best = asker.ask(question)
+            none = not best or best[0][0] < ENOUGH or best[0][1].startswith('- ')
+            three = [name for score, name in best if not name.startswith('- ')][:3]
+            (led if calls else told).append(not none and bool(set(three) & set(calls)) if calls else none)
+        return sum(led) / max(1, len(led)), sum(told) / max(1, len(told))
+
+    def test_every_call_has_ways_of_asking_for_it_and_none_is_a_question_of_the_measurement(self):
+        from bench.asked import ways, words
+        asked, says = ways()
+        cards = {name for kind, name, *_ in H._cards() if kind != 'word'}
+        self.assertEqual(cards - set(asked), set(), 'no block in asked.txt')
+        self.assertEqual({n for n in asked if n not in cards and n not in says}, set(), 'a block for nothing')
+        self.assertEqual({n: len(w) for n, w in asked.items() if len(w) < 12}, {})
+        put = {tuple(words(q)) for rows in self.asked_questions().values() for q, _ in rows}
+        put |= {tuple(words(q)) for _, wishes, nothing in PHRASES for q in [*wishes, *nothing]}
+        self.assertEqual([w for own in asked.values() for w in own if tuple(words(w)) in put], [], 'learnt by heart')
+
+    def test_the_questions_of_the_measurement_and_what_carries_them(self):
+        """The floor under the sets, and that it can be missed: without the ways of asking, and for a search that always says one thing."""
+        from bench import asked
+        rows = [row for rows in self.asked_questions().values() for row in rows]
+        if not rows:
+            self.skipTest('experiments/agent-toolbox-build is not in this checkout')
+        led, told = self.led_and_told(self.asker(), rows)
+        print(f'{len(rows)} questions of the measurement: {led:.0%} led there, {told:.0%} told', file=sys.stderr)
+        self.assertGreaterEqual(min(led, told), 0.8)
+        with mock.patch.object(asked, 'ways', lambda: ({}, {})):
+            bare = self.led_and_told(self.asker(), rows)
+        self.assertLess(min(bare), 0.8, 'the ways of asking carry nothing')
+        for always in ([(1, 'window'), (0.9, 'look'), (0.8, 'fold')], []):
+            self.assertLess(min(self.led_and_told(mock.Mock(ask=lambda q: always), rows)), 0.5)
+
+    def test_an_answer_that_nothing_fits_names_the_way_by_hand(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            text = ' '.join(H.search('zymurgy of the quux').split())
+            self.assertTrue(text.startswith('Nothing here fits'))
+            self.assertIn('By hand, on a picture: look(your_function', text)
+            text = ' '.join(H.search('which battery does my camera take').split())
+            self.assertTrue(text.startswith('Nothing here fits'))
+            self.assertIn('No call touches a camera', text)
+            self.assertNotIn('A whole page', text)
+
     def test_the_calls_of_a_history_are_found_and_are_not_on_the_screen(self):
         """The second review's M9: the way out of a refused history was in no answer."""
         for words in ('merged again', 'I merged the photograph again and the history is refused'):

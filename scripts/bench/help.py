@@ -17,7 +17,9 @@ How a call carries its help, for whoever builds the next one:
     not build, `name: what to do until then`. A refused call prints that line. Name no call that is not built.
  8. Write a docstring on every class that you hand out, with its attributes, and on its properties:
     `help(thing)` reads them. Take your line out of `planned.py`.
- 9. Run `python scripts/test-help.py`, with BENCH_PROGRAM naming a built strehl.
+ 9. Give it a block in `asked.txt`: a dozen ways in which people ask for it who do not know it. The search
+    of this file reads them, and a test counts them.
+10. Run `python scripts/test-help.py`, with BENCH_PROGRAM naming a built strehl.
 """
 import ast
 import builtins
