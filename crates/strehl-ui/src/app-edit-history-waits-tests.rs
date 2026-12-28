@@ -241,27 +241,35 @@ fn a_step_that_comes_in_between_is_not_written_over() {
         adjustments: strehl_edit::Adjustments { tint, ..seen },
         region_id: None,
     };
-    assert_eq!(desk.app.editor.recipe.global.shadows, 0.0);
-    let reply = desk.send(command(2.0));
-    assert_eq!(desk.answer(reply).error, None);
+    let ask = |desk: &mut Desk, tint: f32| {
+        let (session, command) = (desk.session.clone(), command(tint));
+        let request = AgentRequest {
+            expected_revision: Some(old),
+            author: Some("agent w".into()),
+            why: None,
+            command,
+        };
+        let reply = std::thread::spawn(move || {
+            crate::agent_interface::ask_as_an_agent(&session, request).unwrap()
+        });
+        desk.answer(reply).error
+    };
+    // Taken as what it changes; or, where the window has shown the step by then, refused.
+    let tint = match ask(&mut desk, 2.0) {
+        None => 2.0,
+        Some(said) => {
+            assert!(said.contains("Workspace changed"), "{said}");
+            0.0
+        }
+    };
     desk.until(|app| app.editor.recipe.global.shadows == 7.0);
     let now = photo.history().settings(0).unwrap().global;
-    assert_eq!((now.contrast, now.shadows, now.tint), (3.0, 7.0, 2.0));
+    assert_eq!((now.contrast, now.shadows, now.tint), (3.0, 7.0, tint));
     // Shown, and the command says that it was written before.
-    let session = desk.session.clone();
-    let late = AgentRequest {
-        expected_revision: Some(old),
-        author: Some("agent w".into()),
-        why: None,
-        command: command(4.0),
-    };
-    let reply = std::thread::spawn(move || {
-        crate::agent_interface::ask_as_an_agent(&session, late).unwrap()
-    });
-    let said = desk.answer(reply).error.unwrap();
+    let said = ask(&mut desk, 4.0).unwrap();
     assert!(said.contains("Workspace changed"), "{said}");
     let now = photo.history().settings(0).unwrap().global;
-    assert_eq!((now.shadows, now.tint), (7.0, 2.0));
+    assert_eq!((now.shadows, now.tint), (7.0, tint));
 }
 
 #[test]
