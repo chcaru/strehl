@@ -225,6 +225,45 @@ fn commands_keep_their_order_and_each_hears_its_own_answer() {
     assert_eq!(desk.app.editor.selected.as_deref(), Some("shell"));
 }
 
+/// Two write one history. A command that was written on an older look is refused, so it takes
+/// back nothing that came in between; and a step that the window has not taken in yet stands
+/// under the command that comes before it is shown.
+#[test]
+fn a_step_that_comes_in_between_is_not_written_over() {
+    let photo = Photo::new();
+    let mut desk = Desk::new(&photo);
+    hand(&mut desk.app, &desk.ctx, Contrast, 3.0);
+    let old = desk.app.agent.revision;
+    let seen = desk.app.editor.recipe.global;
+    photo.agent(|r| r.global.shadows = 7.0);
+    // Not shown yet: the command has the old value of the shadows in it.
+    let command = |tint: f32| C::SetAdjustments {
+        adjustments: strehl_edit::Adjustments { tint, ..seen },
+        region_id: None,
+    };
+    assert_eq!(desk.app.editor.recipe.global.shadows, 0.0);
+    let reply = desk.send(command(2.0));
+    assert_eq!(desk.answer(reply).error, None);
+    desk.until(|app| app.editor.recipe.global.shadows == 7.0);
+    let now = photo.history().settings(0).unwrap().global;
+    assert_eq!((now.contrast, now.shadows, now.tint), (3.0, 7.0, 2.0));
+    // Shown, and the command says that it was written before.
+    let session = desk.session.clone();
+    let late = AgentRequest {
+        expected_revision: Some(old),
+        author: Some("agent w".into()),
+        why: None,
+        command: command(4.0),
+    };
+    let reply = std::thread::spawn(move || {
+        crate::agent_interface::ask_as_an_agent(&session, late).unwrap()
+    });
+    let said = desk.answer(reply).error.unwrap();
+    assert!(said.contains("Workspace changed"), "{said}");
+    let now = photo.history().settings(0).unwrap().global;
+    assert_eq!((now.shadows, now.tint), (7.0, 2.0));
+}
+
 #[test]
 fn leaving_a_photograph_waits_for_nothing_and_loses_nothing() {
     let (photo, other) = (Photo::new(), Photo::new());

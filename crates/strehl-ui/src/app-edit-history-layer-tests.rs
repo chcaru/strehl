@@ -317,6 +317,7 @@ fn layers_without_a_history_become_steps() {
     app.editor.flush().unwrap();
     drop(app);
     std::fs::remove_file(photo.history_file()).unwrap();
+    std::fs::remove_file(history::history_spare_path(&photo.settings)).unwrap();
     let mut app = photo.open_with_history(&ctx);
     assert_eq!(shown(&app), with, "it is drawn at once");
     hand(&mut app, &ctx, Contrast, 21.0);

@@ -5,8 +5,9 @@
 //! others. So a person, and nobody else, may shut it out:
 //!
 //! - The file as it was is kept beside it, whole, under another name.
-//! - Each damaged line is replaced by a `cut` line of the same number, and the chain of
-//!   checks goes on over it. Every other line stays byte for byte.
+//! - A damaged line that the second copy still has (`history-spare.rs`) is put back.
+//! - Every other one is replaced by a `cut` line of the same number, and the chain of
+//!   checks goes on over it. The lines that are whole stay byte for byte.
 //! - The photograph then stands as its settings file has it. What the lines that are
 //!   left would give otherwise, since a step or an undo is gone, is one step more.
 //!
@@ -20,6 +21,9 @@ use super::*;
 const SHUT_OUT: &str = "shutting out a damaged line";
 /// The step that puts back what stood, and nobody can say any more who did it.
 const STOOD: &str = "as it stood before a damaged line was shut out, nobody knows by whom";
+
+/// What has no number of its own.
+const A_PIECE: &str = "a piece";
 
 /// A line that does not read, or the second one of its number.
 #[derive(Debug, Clone)]
@@ -41,6 +45,8 @@ pub(super) struct Damage {
 pub struct ShutOut {
     /// The numbers that were cut. A piece that was no line of its own has none.
     pub lines: Vec<u64>,
+    /// The numbers whose line is back, from the second copy.
+    pub put_back: Vec<u64>,
     /// The name of the file, beside the history, that has all of it as it was.
     pub kept_as: String,
     /// What the person has to know, a sentence each.
@@ -125,7 +131,8 @@ impl History {
         if let Some(settings) = settings()? {
             let more = self.as_the_file_has_it(by, &settings, &mut done)?;
             let mut text = Vec::new();
-            if bytes.last().is_some_and(|b| *b != b'\n') {
+            // A line that a power cut left unfinished stays one: no line end without a line.
+            if !more.is_empty() && bytes.last().is_some_and(|b| *b != b'\n') {
                 text.push(b'\n');
             }
             let mut prev = self.links.last().cloned().unwrap_or_default();
@@ -158,16 +165,27 @@ impl History {
                 format!("writing the history. As it was, it is in {}", done.kept_as)
             });
         }
+        if let Some(aside) = self.copy_what_is_mended(&bytes)? {
+            done.said.push(format!(
+                "what the second copy had besides is kept in {aside}"
+            ));
+        }
         drop(file);
-        self.lay_again(layers, &mut done);
+        self.lay_again(layers, SHUT_OUT, &mut done.said);
         Ok(done)
     }
 
     /// The file with a `cut` line in the place of each damaged one.
-    fn without_damage(&self, bytes: &[u8], by: &Author, done: &mut ShutOut) -> Result<Vec<u8>> {
+    pub(super) fn without_damage(
+        &self,
+        bytes: &[u8],
+        by: &Author,
+        done: &mut ShutOut,
+    ) -> Result<Vec<u8>> {
         let mut damage = self.damage.clone();
         damage.sort_by_key(|d| (d.range.start, d.second));
         damage.dedup_by_key(|d| d.range.start);
+        let spare = std::fs::read(history_spare_path(&self.edits)).unwrap_or_default();
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |t| t.as_secs());
@@ -192,11 +210,24 @@ impl History {
                 }
                 _ => (free < end).then_some(free),
             };
+            if let Some((n, whole)) =
+                number.and_then(|n| Some((n, self.whole_in_the_spare(&spare, n)?)))
+            {
+                done.said.push(format!(
+                    "line {n} was damaged and is back as it was, from the second copy"
+                ));
+                done.put_back.push(n);
+                out.extend_from_slice(&whole);
+                (cut, free) = (None, n + 1);
+                continue;
+            }
             let act = act_of(text);
             let called = number
                 .or(here.n)
-                .map_or("a piece".into(), |n| format!("line {n}"));
-            let what = match (here.second, act) {
+                .map_or(A_PIECE.into(), |n| format!("line {n}"));
+            // A piece of a line that stands whole beside it is a second one as well.
+            let whole = number.is_none() && here.n.is_some_and(|n| self.line(n).is_ok());
+            let what = match (here.second || whole, act) {
                 (true, _) => format!("a second {called} was shut out"),
                 (_, Some(act)) => format!("{called} was damaged and is shut out; it was: {act}"),
                 (_, None) => {
@@ -231,6 +262,10 @@ impl History {
             done.lines.push(n);
         }
         out.extend_from_slice(&bytes[at..]);
+        // What was left of a line that is back is no loss.
+        if done.lines.is_empty() && !done.put_back.is_empty() {
+            done.said.retain(|s| !s.starts_with(A_PIECE));
+        }
         Ok(out)
     }
 
@@ -290,27 +325,31 @@ impl History {
     }
 
     /// The layers that the settings file has and no line does any more.
-    fn lay_again(&mut self, layers: Vec<crate::Layer>, done: &mut ShutOut) {
+    pub(super) fn lay_again(
+        &mut self,
+        layers: Vec<crate::Layer>,
+        by: &str,
+        told: &mut Vec<String>,
+    ) {
         if layers.is_empty() {
             return;
         }
         let (here, gone) = that_can_be_had(&self.edits, layers);
         for what in gone {
-            done.said.push(format!("the layer of {what} is off"));
+            told.push(format!("the layer of {what} is off"));
         }
         for (new, name) in here {
             let say = Say {
                 name: name.clone(),
                 ..Say::default()
             };
-            done.said
-                .push(match self.layer(&Author::strehl(SHUT_OUT), &new, &say) {
-                    Ok(laid) => format!(
-                        "the layer \u{201c}{name}\u{201d} is laid again, as step {}",
-                        listed(&laid.lines)
-                    ),
-                    Err(why) => format!("the layer \u{201c}{name}\u{201d} is off: {why:#}"),
-                });
+            told.push(match self.layer(&Author::strehl(by), &new, &say) {
+                Ok(laid) => format!(
+                    "the layer \u{201c}{name}\u{201d} is laid again, as step {}",
+                    listed(&laid.lines)
+                ),
+                Err(why) => format!("the layer \u{201c}{name}\u{201d} is off: {why:#}"),
+            });
         }
     }
 

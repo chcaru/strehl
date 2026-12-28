@@ -10,7 +10,7 @@ pub(super) struct Laid {
     pub(super) history: History,
 }
 
-fn plain(level: f32) -> LinearImage {
+pub(super) fn plain(level: f32) -> LinearImage {
     LinearImage {
         width: SIZE[0],
         height: SIZE[1],
@@ -154,7 +154,7 @@ fn a_layer_that_was_put_into_the_file_is_not_laid() {
         let mut line = good.clone();
         spoil(&mut line);
         let lines = [history.lines()[0].clone(), line];
-        std::fs::write(history_path(&photo.edits()), chained(&lines)).unwrap();
+        photo.put(chained(&lines).as_bytes());
         let read = photo.open();
         let laid = read.settings(0).map(|r| r.layers.len()).unwrap_or(0);
         (laid, read.noticed().join("; "))
@@ -194,7 +194,7 @@ fn a_layer_that_was_put_into_the_file_is_not_laid() {
     }
     // Without its checks renewed the whole line is one that a hand changed.
     let text = chained(history.lines()).replace("drawn", "added");
-    std::fs::write(history_path(&photo.edits()), text).unwrap();
+    photo.put(text.as_bytes());
     assert!(of(&photo.open()).is_empty());
 }
 
@@ -410,7 +410,7 @@ fn a_limit_counts_a_layer() {
 fn a_history_that_begins_on_settings_with_a_layer_says_so() {
     let Laid { photo, history } = laid();
     let now = history.settings(0).unwrap();
-    std::fs::remove_file(history_path(&photo.edits())).unwrap();
+    photo.forget();
     // Its file is here, so it is a step of the new history, as it was.
     let mut begun = photo.begin(&now);
     assert_eq!(begun.begun_with(), [1]);
@@ -425,7 +425,7 @@ fn a_history_that_begins_on_settings_with_a_layer_says_so() {
     begun.undo(&me(), &number(1)).unwrap();
     assert_eq!(begun.settings(0).unwrap(), worked_on());
     // Without it the history begins without, and says so whenever it is read.
-    std::fs::remove_file(history_path(&photo.edits())).unwrap();
+    photo.forget();
     std::fs::remove_dir_all(history_files_path(&photo.edits())).unwrap();
     let begun = photo.begin(&now);
     assert!(of(&begun).is_empty() && begun.begun_with().is_empty());
@@ -528,7 +528,7 @@ fn a_layer_of_the_settings_whose_word_is_not_known_is_named() {
         let Laid { photo, history } = laid();
         let mut now = history.settings(0).unwrap();
         now.layers[0].marks = vec![word.into()];
-        std::fs::remove_file(history_path(&photo.edits())).unwrap();
+        photo.forget();
         let begun = photo.begin(&now);
         assert!(of(&begun).is_empty() && begun.begun_with().is_empty());
         for _ in 0..2 {
@@ -571,7 +571,7 @@ fn a_layer_says_what_the_renders_owe_that_its_light_came_from() {
     history.redo(&agent(), 0).unwrap();
     assert_eq!(photo.open().settings(0).unwrap().layers[0].owed, owed);
     let now = history.settings(0).unwrap();
-    std::fs::remove_file(history_path(&photo.edits())).unwrap();
+    photo.forget();
     let begun = photo.begin(&now);
     assert_eq!(begun.settings(0).unwrap().layers[0].owed, owed);
     // One without debts keeps the numbers of before.

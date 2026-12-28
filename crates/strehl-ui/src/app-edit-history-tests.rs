@@ -19,6 +19,8 @@ mod review_2;
 mod review_3;
 #[path = "app-edit-history-review-4-tests.rs"]
 mod review_4;
+#[path = "app-edit-history-round-2-tests.rs"]
+mod round_2;
 #[path = "app-edit-history-waits-tests.rs"]
 mod waits;
 
@@ -340,10 +342,12 @@ fn off_is_today() {
     assert_eq!((depths, none), ((2, 1), (0, 0)));
     assert_eq!(off.beside(), ["result.strehl-edits.json", "result.tiff"]);
     assert!(snapshot.get("history").is_none() && with.get("history").is_some());
-    // On: the same settings, to the byte, and one file more. No word about layers.
+    // On: the same settings, to the byte, and the history with its second copy. No word about
+    // layers.
     assert_eq!(off.files(), on.files());
     let mut more = off.beside();
     more.insert(1, "result.strehl-history.jsonl".into());
+    more.insert(2, "result.strehl-history.spare.jsonl".into());
     assert_eq!(on.beside(), more);
     // A history that the bench made is not opened, read or changed when off.
     on.agent(|r| r.global.tint = 9.0);
@@ -390,14 +394,15 @@ fn a_damaged_history_is_left_alone_and_undo_is_todays() {
 }
 
 #[test]
-fn lines_gone_from_the_end_are_said_and_the_window_goes_back_to_what_stands() {
+fn lines_gone_for_good_are_said_and_the_window_goes_back_to_what_stands() {
     let (photo, ctx) = (Photo::new(), egui::Context::default());
     let mut app = photo.open_with_history(&ctx);
     hand(&mut app, &ctx, Exposure, -0.5);
     let short = std::fs::read(photo.history_file()).unwrap();
     hand(&mut app, &ctx, Contrast, 5.0);
-    // Put back from a copy, before the thread looks again.
+    // Both files put back from a copy, before the thread looks again.
     std::fs::write(photo.history_file(), &short).unwrap();
+    std::fs::write(history::history_spare_path(&photo.settings), &short).unwrap();
     hand(&mut app, &ctx, Shadows, 9.0);
     let note = app.editor.history.note.clone().unwrap_or_default();
     assert!(note.contains("not the history that you saw"), "{note}");

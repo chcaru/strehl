@@ -310,8 +310,11 @@ pub(super) fn picture_of(edits: &Path, word: Word) -> Picture {
         let shut = history.shut_out(&the_person(), || read_settings(edits));
         picture.shut_out = Some(match shut {
             Ok(shut) => format!(
-                "Shut out of this photograph's history: {}. The history as it was is kept beside \
-                 it, in {}",
+                "{}: {}. The history as it was is kept beside it, in {}",
+                match shut.lines.is_empty() && !shut.put_back.is_empty() {
+                    true => "This photograph's history is whole again",
+                    false => "Shut out of this photograph's history",
+                },
                 shut.said.join(". "),
                 shut.kept_as
             ),
@@ -797,10 +800,6 @@ impl Worker {
         if file == self.file || (file.is_none() && self.history.is_none()) {
             return Ok(false);
         }
-        anyhow::ensure!(
-            file.is_some(),
-            "The history file beside this photograph is gone"
-        );
         let end = |h: &History| h.check(h.last()).map(str::to_owned);
         let stood = self.history.as_ref().and_then(end);
         self.before = file;
@@ -808,11 +807,16 @@ impl Worker {
             Some(history) => history.read_again()?,
             None => History::open(&self.start.edits)?,
         };
+        // With its second copy it is there still.
+        anyhow::ensure!(
+            file.is_some() || self.history.is_some(),
+            "The history file beside this photograph is gone"
+        );
         self.file = file;
         Ok(self
             .history
             .as_ref()
-            .is_some_and(|h| h.read_only().is_some() || end(h) != stood))
+            .is_some_and(|h| h.read_only().is_some() || h.lost_its_end() || end(h) != stood))
     }
 
     /// The history, begun if there is none, with Strehl's own step in it if the

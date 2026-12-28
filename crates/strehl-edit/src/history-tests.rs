@@ -17,6 +17,8 @@ mod layer_tests;
 mod mend_tests;
 #[path = "history-merge-tests.rs"]
 mod merge_tests;
+#[path = "history-spare-tests.rs"]
+mod spare_tests;
 #[path = "history-window-tests.rs"]
 mod window_tests;
 
@@ -51,6 +53,18 @@ impl Photo {
 
     fn text(&self) -> String {
         std::fs::read_to_string(history_path(&self.edits())).unwrap()
+    }
+
+    /// This text in the place of the history, and no second copy of what was there.
+    fn put(&self, text: &[u8]) {
+        std::fs::write(history_path(&self.edits()), text).unwrap();
+        let _ = std::fs::remove_file(history_spare_path(&self.edits()));
+    }
+
+    /// No history any more, and no second copy.
+    fn forget(&self) {
+        self.put(b"");
+        std::fs::remove_file(history_path(&self.edits())).unwrap();
     }
 
     /// The same history with another text.
@@ -344,10 +358,20 @@ fn relief_that_is_set_here_lets_a_cover_act_where_it_lies() {
         format!("{why}").contains("Once the person sets it anew"),
         "{why}"
     );
+    // Where the setting is off Relief set anew is the old one, so that is no way out.
+    history.as_before = true;
+    let why = history.step(&agent(), &settings, &say("")).unwrap_err();
+    assert!(format!("{why}").contains("the person holds"), "{why}");
+    assert!(!format!("{why}").contains("sets it anew"), "{why}");
+    history.as_before = false;
     made(&mut history, &me(), &relief(0.5));
     let mut settings = history.settings(0).unwrap();
     settings.heals.push(heal(0.8, 0.8));
     history.step(&agent(), &settings, &say("")).unwrap();
+    // The word goes with Relief: without it, it makes no difference.
+    let mut word = worked_on();
+    word.relief_bare = true;
+    assert!(same_settings(&word, &worked_on()));
 }
 
 /// With the setting of the history off a program that asks gets Relief as it always was.
