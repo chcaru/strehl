@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '4')      # before numpy is loaded: README.md of the bench, last section
 os.environ.setdefault('OMP_NUM_THREADS', '4')
@@ -26,6 +27,7 @@ T = sys.modules['bench.stripes']
 WIDE, HIGH = 320, 400
 y, x = np.mgrid[:HIGH, :WIDE].astype(np.float32)
 on = lambda v: 1 - 2 * (v % 2)
+uneven = lambda much, seed=3: 1 + much * np.random.default_rng(seed).standard_normal((HIGH, WIDE)).astype(np.float32)     # what makes a grid less pure
 
 
 def grain(sigma, seed=5):
@@ -104,6 +106,42 @@ class Finds(unittest.TestCase):
         soft = .25 + .1 * cv2.GaussianBlur(grain(9), (0, 0), 3)
         a = np.round(light(soft) ** (1 / 2.2) * 255).astype(np.uint8)
         self.assertEqual(stripes(a).count, 0)
+
+    def test_a_chequer_must_be_purer_than_columns_are(self):
+        root = .4 * (1 + .03 * on(x + y) * uneven(4))
+        few = asked(root).count
+        with mock.patch.object(T, 'CHEQUER', 0):
+            many = asked(root).count
+        self.assertLess(few, .5 * many)                         # the two greens of a shot write such chequers
+        self.assertGreater(asked(.4 * (1 + .03 * on(x) * uneven(2))).count, 1000)
+
+    def test_a_grid_that_no_colour_shows_by_itself_is_found_in_their_mean(self):
+        root = np.stack([.4 * (1 + .03 * on(x) * uneven(4, seed)) for seed in (3, 4, 5)], -1)
+        alone = [asked(root[..., c]).count for c in range(3)]
+        self.assertGreater(stripes(root ** 2, white=1.).count, 3 * max(alone))
+
+    def test_a_weak_cell_counts_only_beside_a_sure_one(self):
+        spots = sum(patch(a, b, 10) for a in range(40, 300, 40) for b in range(40, 380, 40))
+        root = lambda sure=0: .4 * (1 + .05 * on(x) * (uneven(1) * (1 - sure) + sure) * np.maximum(spots, sure))
+        weak, found, _ = T.grid(np.repeat(root()[..., None], 3, 2), np.arange(18, 384, 4), np.arange(18, 304, 4))
+        self.assertGreater(int((weak.max(2) > 0).sum()), 40)    # they are there, and pure enough to go with another
+        self.assertFalse(found.any())
+        self.assertEqual(asked(root()).count, 0)
+        s = asked(root(patch(160, 160)))                        # one of the spots made larger and pure: it counts, and the others still do not
+        self.assertTrue(s.count and all(abs(c['x'] - 160) < 24 and abs(c['y'] - 160) < 24 for c in s.cells), s.cells)
+
+    def test_one_code_up_one_down_counts_in_16_bits_and_not_in_8(self):
+        a = np.full((HIGH, WIDE, 3), 20, np.uint8)
+        a[80:160, 80:160] += (np.arange(80) % 2).astype(np.uint8)[None, :, None]
+        self.assertEqual(stripes(a).count, 0)                   # the rounding of 8 bits writes that by itself
+        self.assertGreater(stripes(a.astype(np.uint16) * 257).count, 50)
+
+    def test_cells_that_touch_are_one_place_and_others_are_not(self):
+        s = asked(.4 * (1 + .05 * on(x) * (patch(100, 100) | patch(124, 124) | patch(240, 300))))
+        self.assertEqual(len(s.places), 2)                      # the first two touch by a corner
+        self.assertEqual(sum(p['cells'] for p in s.places), s.count)
+        self.assertLess(abs(s.places[1]['x'] - 240) + abs(s.places[1]['y'] - 300), 40)
+        self.assertEqual(s.places[1]['cells'], sum(c['x'] > 200 for c in s.cells))
 
 
 class Reads(unittest.TestCase):

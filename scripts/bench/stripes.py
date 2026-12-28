@@ -302,9 +302,11 @@ def stripes(picture, out=None, *, beside=None, inside=None, over=OVER, white=Non
         colour is asked by itself, and their mean.
     Costs: reads the picture once, in strips, and holds a packed file whole: 0.4 GB for 60 million px. No card.
     Cannot: tell who wrote the grid. UPWARDS it is fooled by real scales or hairs that stand two px apart, level, upright or
-        up to five degrees off, over ten px, and by a picture that was enlarged twice without smoothing; .chance does not
-        count those. DOWNWARDS it misses much: a grid under ten px wide, one weaker than 2 %, one on skin whose own fine
-        drawing is stronger, and every grid in a picture that was made smaller. So 0 means no plain grid, and no more.
+        up to eight degrees off, over ten px, and by a picture that was enlarged twice without smoothing; .chance does not
+        count those. DOWNWARDS it misses much: a small patch (of 60 planted, 8 px wide, it finds none; 12 px 45, 16 px 52,
+        24 px 60), a grid weaker than 2 %, one on skin whose own fine drawing is stronger, and every grid in a picture that
+        was made smaller. So 0 means no plain grid, and no more. Its count is no other measure's: it asks each colour by
+        itself, and takes weaker cells beside a sure one, so one that asks the mean of the colours gives other cells.
         A single shot has a few false or true chequers of its own. Say whether an eye sees it: blind does. With the planes
         of a window in hand price finds the same fault as a pattern that no plane holds.
     Near: mix, pieces, price, look, sheet
