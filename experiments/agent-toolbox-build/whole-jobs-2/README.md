@@ -245,7 +245,7 @@ had the same two of the 32 threads of this PC. That made the set 1.5 times slowe
 main was 1.7 times slower. Two tests were made sharper after that,
 `test_three_that_wait_for_a_lock_...` and `test_the_script_for_the_one_real_fill`. They passed three
 times more beside the same load. No whole run beside a load as heavy as that one was made: one, with
-the set and the load on a single thread, was stopped after 24 tests, none of which had failed.
+the set and the load on a single thread, was stopped after 23 tests, none of which had failed.
 
 Under the first load, with the engine starved, the set took 9 and 11 times as long. It was an earlier
 state of the tests, and some failed for the two faults above and for the limit of a quarter of an
