@@ -70,8 +70,8 @@ class Covering:
         tiff = path.suffix.lower() in ('.tif', '.tiff')
         if not tiff and path.suffix.lower() != '.png':
             raise ValueError(f'{path.name}: a TIFF or a PNG can be covered. A JPEG would change everywhere when it is written again')
-        if out.suffix.lower() != path.suffix.lower():
-            raise ValueError(f'the new file ends in {path.suffix}, as the old one does')
+        if out.suffix.lower() not in (('.tif', '.tiff') if tiff else ('.png',)):
+            raise ValueError(f'the new file is of the same kind as the old one, {path.suffix}, not {out.suffix or "without an ending"}')
         if not str(why).strip():
             raise ValueError('say what the fault is: why="a crumb"')
         if kind not in (None, 'ground', 'skin'):

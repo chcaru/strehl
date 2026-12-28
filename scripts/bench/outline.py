@@ -371,7 +371,7 @@ class Outline:
                 if not zone[z].any() or not flat[y:y + 512, x:x + 512].any():
                     continue
                 c = np.s_[max(y - 24, 0):y + 536, max(x - 24, 0):x + 536]
-                v = _lines(np.minimum(self._over[c], 60)) > need
+                v = (_lines(np.minimum(self._over[c], 60)) > need) & (self._over[c] > need / 2)
                 oy, ox = y - c[0].start, x - c[1].start
                 line[y:y + 512, x:x + 512] = v[oy:oy + 512, ox:ox + 512]
         line &= flat
