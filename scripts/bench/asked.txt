@@ -603,6 +603,8 @@ make it look natural
 the exposure is wrong
 make the black really black
 give it more life
+a smaller file that goes by mail
+the picture has too many megabytes for a message
 
 [field]
 give me the numbers behind the picture
@@ -780,6 +782,8 @@ what do all these files mean
 find the best version so far
 the history of my merges
 which one shall I start from
+under which settings was each master made
+a master from somebody else, how did it come about
 
 [finish]
 how will it look when it is done
@@ -862,6 +866,8 @@ several recipes for the same patch
 what does this switch do to the eye
 try out the options one by one
 make variants of the merge at this place
+have the merges of several settings as arrays
+merge under two settings and keep both as arrays
 
 [sheet]
 send him a picture with the comparisons
@@ -1560,6 +1566,9 @@ is it the large tones or the small detail that is wrong here
 frequencies of the merge
 break the patch down into scales
 the weight of every shot for the fine part
+which planes feed a glint
+the planes that feed this patch
+how much does each plane feed into this area
 
 [price]
 what are the side effects of my fix
@@ -1844,6 +1853,11 @@ which version of the program made this
 something looks broken in the new file
 test the new file before I work with it
 are the numbers in the file sane
+a master that somebody gave me, what is known about it
+what settings was this file made with
+I was handed a file and know nothing about it
+what was used to make this master
+a master made by someone else
 
 [lies_on]
 is the big result the same as my small test
@@ -1925,6 +1939,9 @@ half of this one and half of that one
 blend two merges with a mask
 put the better wing into the good version
 merge two results into one
+keep this render but with the eyes of the other one
+take one part from that render, the rest stays as it is
+the claw from one render, the rest from the other
 
 [pieces]
 go through all the bits of my selection
@@ -2028,6 +2045,8 @@ what happens if I write over a file
 things I can never get back
 mistakes that cannot be repaired
 do I need permission for this
+send the picture by e-mail
+may I mail the big file to a friend
 
 [disk]
 the hard drive is full
