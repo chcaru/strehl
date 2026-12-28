@@ -4,8 +4,8 @@ import hashlib
 import shutil
 import subprocess
 import tifffile
-from choose import HOLD, REFUSED
-TO, NAME = G / 'candidate', 'green-scarab-a2-mended-CANDIDATE'
+from choose import CARRY, CUT, HOLD, REFUSED
+TO, NAME = G / 'candidate-2', 'green-scarab-a2-mended-CANDIDATE'
 NO_GRID = pathlib.Path('G:/strehl-work/finals-2026-12-27/green-scarab-CANDIDATE-no-grid/green-scarab-a2-no-grid-CANDIDATE.tif')
 
 
@@ -36,7 +36,7 @@ if __name__ == '__main__':
     own = tifffile.imread(FINAL)
     grid = np.abs(np.asarray(tifffile.imread(NO_GRID), np.float32)[:, X:X + new.shape[1]] - own[:, X:X + new.shape[1]]).max(2) > STEP
     del whole, own
-    done = {(r['window'], r['x'], r['y']): r for r in json.loads((OUT / 'check-nearer.json').read_text())['mends']}
+    done, first = ({(r['window'], r['x'], r['y']): r for r in json.loads(f.read_text())['mends']} for f in (OUT / 'check-nearer-whole.json', G / 'round-1/check-nearer.json'))
     mends, light = [], {}
     for name in WINDOWS:
         w = opened(name)
@@ -48,7 +48,8 @@ if __name__ == '__main__':
         for r in rows:
             q = done[name, r['x'], r['y']]
             mends.append({'x in the file': int(r['x']) + X, 'y in the file': int(r['y']) + Y, 'x in the merge': int(r['x']), 'y in the merge': int(r['y']), 'px to each side': r['r'], 'what': r['kind'],
-                          'merged from planes': r['planes'], 'the sharp shot it was held against': r['shot'], 'distance from that shot, of the newer final': q['q finished'],
+                          'merged from planes': r['planes'], 'the sharp shot it was held against': r['shot'], 'distance from that shot through the whole finish, 1 = the newer final': q['q finished'],
+                          'the same in the first round, from the bare shot': first[name, r['x'], r['y']]['q finished'], 'carried on in the second round at': [list(k) for k, v in CUT.get(name, {}).items() if v == (r['x'], r['y'])],
                           'px that the no-grid candidate changes too': int((g & (who == r['n'])).sum())})
     np.savez_compressed(TO / 'mends.npz', **light)
     told = json.loads((G / 'store' / 'through').joinpath(next(p.name for p in (G / 'store' / 'through').iterdir() if (p / 'told.json').is_file()), 'told.json').read_text())
@@ -60,7 +61,7 @@ if __name__ == '__main__':
                           'the program strehl': sha(os.environ['BENCH_PROGRAM'])},
               'scripts': f'experiments/quality-fixes-2026-12-18/qf-mends at {tree}', 'switches of the mends': ONE, 'switches of the layer over the glints': AFTER,
               'mends.npz': 'for each window the row and column in the upright merge, the mask, and the mended light in sensor steps above black, before the layer over the glints',
-              'held back by hand': HOLD, 'refused': {n: {f'{x},{y}': why for (x, y), why in q.items()} for n, q in REFUSED.items()},
+              'held back by hand, x, y, px, the light of the newer final is kept there': HOLD, 'carried on by hand, corners in px from the place': {f'{x},{y}': v for (x, y), v in CARRY.items()}, 'refused': {n: {f'{x},{y}': why for (x, y), why in q.items()} for n, q in REFUSED.items()},
               'px that kept the light of the finish': told.get('px of its own'), 'mends': mends}
     (TO / f'{NAME}.tif.made.json').write_text(json.dumps(record, indent=1), 'utf-8')
     print(len(mends), 'mends;', sum(q['px that the no-grid candidate changes too'] > 0 for q in mends), 'touch what the no-grid candidate changed:',

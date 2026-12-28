@@ -64,8 +64,8 @@ REFUSED = {
         (3184, 1588): 'next to no difference is seen',
     },
 }
-# Small discs that were taken out of a mend by hand, x, y, px: each because of a line that failed, which README.md tells
-HOLD = {'one': [], 'two': [(1855, 3476, 9), (1952, 3434, 7)], 'three': [(3176, 1489, 7), (3792, 2660, 7)]}
+# Small discs that were taken out of a mend by hand, x, y, px: each because of a line that failed or of the review, which README.md tells
+HOLD = {'one': [(4242, 5374, 5)], 'two': [(1855, 3476, 9), (1952, 3434, 7)], 'three': [(3176, 1489, 7), (3792, 2660, 7), (3184, 1486, 5), (3166, 1486, 5), (3642, 2225, 5), (3518, 2762, 4), (3424, 2183, 4), (3183, 2134, 4), (3100, 1875, 5), (3759, 2569, 4)]}
 # For the control with mends on purpose: places whose figures were seen before, so that none of them is drawn by lot
 SEEN = {'one': [(4616, 4544), (4632, 4816), (4520, 4812), (4560, 4644), (4576, 5012), (4304, 4972), (4528, 4508), (4252, 4668), (4104, 4532)], 'two': [], 'three': [(4224, 2400)]}
 # Mended on purpose, four a window by lot of those that `lost` calls soft: what the author's eye saw on the sheets, written before any figure was read.
@@ -75,14 +75,26 @@ SOFT_SEEN = {
     'two': {(2264, 3048): True, (1608, 2684): True, (2444, 2636): 'a good mend', (1696, 3808): 'a glow over black ground, no drawing under it'},
     'three': {(3528, 1884): True, (3424, 1536): True, (4024, 2492): 'a good mend', (3912, 2560): 'two discs over plain dark skin, next to no drawing under them'},
 }
-# The three on the sheet for the owner: window, x, y, the shot, what is seen; and the words under them
+# The four on the sheet for the owner: window, x, y, the shot, what is seen; and the words under them. The last two by lot:
+# numpy.random.default_rng(2).choice(195, 2, replace=False) over the mends in their order, without the two shown above them
 SHOWN = [
-    ('one', 4168, 5008, 140, '1. A yellow smear beside the glint hid a fine blue line.'),
-    ('one', 4340, 5312, 132, '2. A smear and rings lay over a hair and dark skin.'),
-    ('two', 2060, 3140, 120, '3. A pale ring stood round the glint.'),
+    ('three', 3184, 1486, 78, '1. The small green speck above the orange edge had become dimmer. It has its light back.'),
+    ('two', 2087, 3180, 122, '2. Only half of the red patch in the middle was mended at first. Now all of it is.'),
+    ('two', 2440, 3268, 132, '3. Drawn by lot: the mend lies beside the glint in the middle.'),
+    ('three', 3836, 2560, 124, '4. Drawn by lot: the mend lies beside the glint in the middle.'),
 ], [
-    'The rings and smears came from shots in which the glint was out of focus. In each place the few sharp shots are merged anew.',
-    '195 places beside glints and the roots of 2 hairs were mended. Only a quarter of the animal could be searched so far.',
-    'These three are among the clearest. You see it zoomed in, and hardly on a whole screen. The black ground is unchanged.',
-    'Weaker smears and rings remain, also in these squares. For this photograph only. No blind reader has judged it yet.',
+    'The single shot is sharp only at the mend. What lies nearer or farther is blurred in it.',
+    'A reader who was not told which was which compared 28 pairs of the first candidate: 19 nearer to the shot, 9 alike, 0 farther.',
+    'On a whole screen nothing is seen of it. At full size there is a little less yellow haze. From 3 times on rings and smears are gone.',
+    'The dull yellow patch at the right of 1 was not mended. The black ground is unchanged. For this photograph only.',
 ]
+# The five borders at which the review saw a mend stop inside what it mends, and the mend that each belongs to
+CUT = {'two': {(2289, 2763): (2284, 2736), (2087, 3180): (2112, 3196)}, 'three': {(3413, 2201): (3396, 2192), (3411, 2519): (3388, 2524), (3839, 2653): (3812, 2640)}}
+# How far each of the five is carried on: the corners of the added part, px from that border to the right and down, by the author's eye beside the planes
+CARRY = {
+    (2289, 2763): [(-4, -6), (4, -14), (14, -20), (22, -18), (20, -8), (13, 0), (11, 14), (11, 24), (5, 28), (2, 20), (4, 6)],
+    (2087, 3180): [(-19, -14), (-13, -24), (-2, -31), (6, -30), (9, -20), (14, -8), (12, 4), (0, 8), (-6, 4), (-16, 0)],
+    (3413, 2201): [(-5, 8), (-4, 20), (6, 24), (18, 26), (32, 27), (42, 24), (47, 13), (45, 4), (32, 3), (26, -6), (16, -14), (10, -20), (6, -12), (8, 0)],
+    (3411, 2519): [(0, -7), (10, -8), (18, -6), (19, 2), (15, 10), (8, 14), (2, 10)],
+    (3839, 2653): [(-26, 20), (-26, 14), (-14, 6), (-3, -2), (2, -9), (12, -9), (19, -5), (20, 6), (12, 16), (4, 16), (-6, 18), (-16, 22)],
+}

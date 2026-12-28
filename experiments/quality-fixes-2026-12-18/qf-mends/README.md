@@ -4,8 +4,10 @@ A candidate of the green scarab: the newer final with 195 places beside glints a
 hairs merged anew, from the few shots that are sharp there, inside the three windows of its shots
 that were kept. For this photograph only, not timed, not cleared. The pass lines were committed
 before any run, in [pass-lines.md](pass-lines.md). Of the lines 0 to 4, which were measured,
-1, 2 and 4 failed as they are written. Everything below was run and read by the author,
-and nobody has reviewed it.
+1, 2 and 4 failed as they are written. A reviewer looked at the first candidate and asked for
+[a small second round](#the-second-round). The sections before that one tell of the first candidate,
+with what the review put right in them. Where it says so a figure is the reviewer's, and the rest
+was run and read by the author. The reviewer has not seen the second candidate yet.
 
 ![Three of the mends at three times: the sharp shot, the newer final, the candidate](three-mends.jpg)
 
@@ -57,7 +59,7 @@ last px of a hair before the flank.
 | 3, the ground stays black | PASSED | 0 px of 39,377,547 |
 | 4, no light is lost | **FAILED** | 50 lights fell, and 31 of them are in the shots by the rule |
 | 4, no hair is lost | **FAILED** | 11 cells keep under half of what they kept before |
-| 5, the blind reading | not run | the pairs are made |
+| 5, the blind reading | read by the reviewer | 28 true pairs: the candidate nearer at 19, alike at 9, the newer final nearer at 0 |
 
 MEASURED, `python -B check.py nearer still lights cells`. What each failure is:
 
@@ -68,10 +70,18 @@ MEASURED, `python -B check.py nearer still lights cells`. What each failure is:
   figure was written down before it was run, with the shot through those two steps as well: q is
   0.18 to 0.83, middle 0.43, 197 of 197 at 0.90 or less. The controls fail there too: 1.13 or more,
   1.19 or more, and 1.28 or more at the five discs. Two other blurred mends, over ground without
-  drawing, are at 4.3 and 17. The line stays failed.
+  drawing, are at 4.3 and 17. The line stays failed. The review's count, by a measure of its own
+  without any finish of the bench: 182 of 197 nearer and 193 of 197 more alike in the fine drawing.
+  It lays the failure to the measure, and calls the second figure evidence and no pass.
 - **Line 2.** The look at the end of the finish reads round each px, so it moves px up to 48 px from
-  a part. Nothing was done about it. The line was written too tight for this finish.
-- **Line 4, lights.** The search found 20 of 20 lights that were wiped by hand. In the first
+  a part. Nothing was done about it, and the author had not looked at the worst px when this was
+  written first. The reviewer did: the most, 6.4 steps, is at 3180,1493, and at 6 times nothing is
+  seen at the six worst places. That look, and not the author's word, is why the line is taken as
+  too tight for this finish.
+- **Line 4, lights.** **This search was blind to all but the brightest colour at a px.** A green
+  speck beside a red band is not the brightest there, and the review found three real specks that
+  had dimmed so. The second round searches each colour. What this one gave: it found 20 of 20 lights
+  that were wiped by hand, in all three colours at once. In the first
   candidate 55 had fallen, 36 of them in the shots. Five were real by the author's eye: sharp in a
   shot of another depth. Four small discs were taken out of the mends there, by hand, and the
   candidate was made again. Of the 50 that are left each was looked at beside its shot: they are
@@ -82,12 +92,125 @@ MEASURED, `python -B check.py nearer still lights cells`. What each failure is:
   over a half to 0.498.
 
 Told besides (MEASURED, `check.py seams`): along the edges of the parts the light climbs by 19.27
-steps a px before and 19.45 after, and by 20.12 in the shots, so no seam is seen in the middle of
-them; the worst part gains 1.46. In the merge the gain was at least 7.3 times the shot's grain at
+steps a px before and 19.45 after, and by 20.12 in the shots; the worst part gains 1.46. That is a
+mean over whole edges, and it hid five places at which a mend stopped in the middle of a smear or of
+a red patch, with a border that is seen from 3 times on. The review found them, and the second round
+carried them on. In the merge the gain was at least 7.3 times the shot's grain at
 every mend. The Python programs ran under a guard of 6 GB; the memory of the engine was not read. No
 timing was taken.
 
+## The second round
+
+The review asked for three things and no more. Its lines and what the author runs for them were
+committed before the round's first figure, at the end of [pass-lines.md](pass-lines.md). The second
+candidate is a folder of its own, and the first one is left as it was.
+
+![The five borders at five times: the newer final, the first candidate, the second, the sharp shot](five-borders.jpg)
+
+### Five cut borders: all five carried on
+
+None was taken back. At each the planes that the mend was made of were merged once more over a wider
+place (`carry.py fold`). There they are clean and sharp up to the end of the fault, and the new part
+joins what lies round it without a step. MEASURED, `python -B colours.py same`: root mean square
+distance over the added px from the shot through the whole finish, in steps of 255.
+
+| Border | What went on to its end | Added px | Newer final | First candidate | Second |
+| --- | --- | --- | --- | --- | --- |
+| 3413,2201 | dark skin with its specks, to past a faint arc at 3447,2213 | 1,460 | 14.98 | 12.80 | 3.44 |
+| 3411,2519 | dark skin, where half of a yellow streak still stood | 347 | 15.30 | 13.13 | 4.23 |
+| 3839,2653 | the red band, and the end of a yellow line went | 869 | 9.21 | 6.22 | 2.91 |
+| 2289,2763 | the red arc | 561 | 8.13 | 7.43 | 3.66 |
+| 2087,3180 | the red patch with its specks | 902 | 13.61 | 12.72 | 2.37 |
+
+The cuts came from `lost`, which ends a place at its cells of 16 px. How far each part goes on was
+drawn by the author's eye beside the planes, and stands in [choose.py](choose.py). The first drawing
+at 3413,2201 stopped across the arc and was widened once.
+
+### The search, colour by colour
+
+MEASURED, `python -B colours.py control | search`. Its first form failed its own control: it named
+the three specks of the review in the first candidate, but only 18 of 20 points that were wiped in
+one colour. On a slope the flank beside a lost light had stood in for it. The search now asks the
+very px as well. After that it named 20 of 20 with the same lot, and 20 of 20 with another.
+
+With the parts carried on and the three discs of the review it named 1,089 places in 24,034 lights of
+one colour. The author looked at all of them beside the shot and the planes of every depth, and at
+169 places once more, larger. Six more discs came of it. After them it names 1,085, and those near a
+disc or the widened part were looked at again. The reviewer's own search (`r25`), run by the author
+on the new pictures, names 46 places, and those were looked at too. What is left is the rims and
+rings of blurred glints, their grain, and haze that went, but for the three told below.
+
+**Held back, nine discs of 4 or 5 px**, three by the review's word and six from the search. Steps of
+255 over the ring round the place, red, green, blue (MEASURED). "Second" is after the disc.
+
+| Place | Newer final | First candidate | Shot | Second |
+| --- | --- | --- | --- | --- |
+| 3184,1486 | 10, 39, 26 | 7, 27, 17 | 9, 34, 23 | 12, 40, 26 |
+| 3166,1486 | 5, 15, 17 | 1, 11, 9 | 3, 13, 10 | 6, 15, 17 |
+| 3642,2225 | 14, 22, 36 | 10, 17, 37 | 14, 25, 38 | 13, 22, 36 |
+| 3518,2762 | 57, 55, 28 | 55, 57, 22 | 56, 63, 25 | 56, 55, 28 |
+| 3183,2134 | 5, 27, 26 | 10, 35, 20 | 15, 39, 28 | 4, 26, 21 |
+| 4242,5374, a fine blue line | 9, 17, 33 | 7, 12, 30 | 10, 17, 32 | 8, 15, 33 |
+| 3100,1875 | 94, 126, 52 | 85, 126, 41 | 82, 127, 42 | 94, 126, 52 |
+| 3759,2569 | 9, 37, 37 | 7, 36, 36 | 20, 47, 45 | 8, 37, 37 |
+| 3424,2183 | 16, 30, 28 | not in a part | 14, 28, 26 | 16, 30, 27 |
+
+The last lies in a part that was carried on. There the new part alone had it at 12, 25, 24. At
+3183,2134 red and green lose by the disc what the mend had won, since the order is to hold a light
+back when one of its colours fell.
+
+**Named, real, and not held back, three.** Each is a bright green or blue glint whose red alone is
+less, and the shot has as little of it. As a light none is dimmer: that red was haze over it.
+
+| Place | Newer final | Second candidate | Shot |
+| --- | --- | --- | --- |
+| 3931,2677 | 13, 117, 93 | 6, 119, 85 | 5, 120, 94 |
+| 4123,4511 | 28, 87, 95 | 17, 92, 100 | 19, 91, 101 |
+| 4294,4882 | 31, 60, 73 | 22, 52, 77 | 23, 52, 78 |
+
+**The five that the review could not decide: none is held back.** By the author's eye none has a
+point in the planes.
+
+| Place | Newer final | Second candidate | Shot | What is there |
+| --- | --- | --- | --- | --- |
+| 3576,2218 | 8, 14, 10 | 5, 12, 10 | 7, 13, 9 | the end of a ring in dark skin |
+| 4110,5296 | 1, 24, 38 | 0, 27, 44 | -1, 29, 42 | a pale fleck, not less |
+| 2374,2767 | 12, 12, 11 | 7, -7, -1 | 9, -7, -1 | a red smear |
+| 2030,3399 | 13, 15, 10 | 6, 8, 8 | 8, 9, 9 | a piece of a ring |
+| 3325,1846 | 9, 9, 20 | -2, 5, 17 | -1, 5, 17 | haze between two specks |
+
+### The lines of the round
+
+| Line | Result by the author's run | Figure |
+| --- | --- | --- |
+| No real speck dimmer by over a fifth | PASSED by eye, with the three glints above told | 46 places named by `r25`, 1,085 by `colours.py` |
+| No hair shorter, thinner or gone | PASSED by eye | 238 lines of 4 px or more hold under seven tenths, all rings, smears or rims; the two roots are the same px as before |
+| The ground stays black | PASSED | 0 of 39,377,547 px lit |
+| No cut border at the five places, at 5 times | PASSED by eye | the picture above |
+| No mend that was nearer is farther | PASSED against the newer final | 197 of 197 nearer before and after, and all at 0.90 or less |
+
+MEASURED, `python -B check.py still nearer-whole` and `python -B colours.py same lines`, one at a
+time. On the last line there is a cost to tell. Six mends that got a disc are a little farther from
+their shot than in the first candidate, for a disc is the newer final's light. Over all that a mend
+covered, disc and all, the most is 1.09 to 1.49 steps at 3080,1896, where the newer final stands at
+2.64. The lines 1 and 2 of the first round were not opened again. For the record: q through the whole
+finish is 0.18 to 0.83, middle 0.43, and 5,118 px beside the parts move by over half a step, 6.2 at
+the most.
+
+The deck for a blind reader was not made again, and what it found is of the first candidate.
+
+325 lines of Python were written by hand in this round, against five bench calls: `window`, `fold`
+with its planes named, `finish`, `through` with `.lay`, and `render.held`. Another 100 or so, which
+drew crops, were not kept. The first result that can be repeated, the five wider merges, stood within
+a minute of the start.
+
 ## Where the bench did not carry the work
+
+- `lost` ends a place at its cells of 16 px and not where the fault ends. That made the five borders.
+- `fold(w, inside=lost)` spares what the merge held, as cells of 16 px see it. A speck of 3 px is no
+  cell, and nothing was said when one was dimmed.
+- `through(...).lay` takes a bare shot without a mark, though it lacks the last two steps.
+- Nothing searches two pictures for lights that fell, colour by colour. That lack let three through.
 
 - No call says which windows of a stack are kept. They were found by hand, in the store of another
   lane, and the two stores named for it held none. No call tells how much of the animal they cover.
@@ -95,7 +218,7 @@ timing was taken.
 - `lost` gives no picture of its places. The sheets with shot, before and after were drawn by hand,
   and without them the mend that blurs the skin behind a glint would have gone into the picture.
 - Nothing holds a mend against a sharp shot that is chosen without asking the mend. Nothing finds
-  hairs among the lost places. Nothing searches two finished pictures for small lights that fell.
+  hairs among the lost places.
 - `through` lays a single shot in without the layer over the glints and the restoration, and says so
   in its help. As the measure of a finished picture that misleads: see line 1. `finish(w,
   light=...)` over a merge with the shot laid in it does what was wanted.
@@ -106,9 +229,9 @@ timing was taken.
 - `fold(w, inside=lost)` spared what the merge had held only while it was given the answer itself; a
   list of its places loses that, without a word.
 
-908 lines of Python were written by hand here, against ten bench calls: `window`, `lost`, `fold`,
-`finish`, `stack`, `through`, `judge`, and `render.held`, `.only` and `.lay`. The first result that
-a reviewer can repeat, the cover of the windows, stood 7 minutes after the start.
+In the first round 908 lines of Python were written by hand, against ten bench calls: `window`,
+`lost`, `fold`, `finish`, `stack`, `through`, `judge`, and `render.held`, `.only` and `.lay`. The
+first result that a reviewer can repeat, the cover of the windows, stood 7 minutes after the start.
 
 ## Files
 
@@ -121,6 +244,8 @@ a reviewer can repeat, the cover of the windows, stood 7 minutes after the start
 | [choose.py](choose.py) | what was kept, refused and held back, and what the eye wrote down first |
 | [picture.py](picture.py) | the candidate, the shots and the controls through the finish |
 | [check.py](check.py) | the pass lines |
+| [carry.py](carry.py) | the five mends that were carried on |
+| [colours.py](colours.py) | the search colour by colour, the lines, and each mend before and after the second round |
 | [show.py](show.py) | the pairs for a blind reader, and the sheet |
 | [pack.py](pack.py) | the candidate's folder and its record |
 

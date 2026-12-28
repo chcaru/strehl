@@ -2,7 +2,7 @@
 
 deck:  the pairs for a blind reader, by the bench's own judge: the newer final and the candidate beside the shots, at places by lot in the mended parts and
        the skin round them, with twins and planted faults. The key is then moved to another folder.
-owner: three of the mends at 3 times: the sharp shot, the newer final, the candidate."""
+owner: four places at 3 times: the sharp shot, the newer final, the candidate."""
 from check import *                                                             # noqa: F403
 import shutil
 from choose import HAIRS, SHOWN
@@ -62,12 +62,12 @@ def sheet():
             row[78:78 + SIDE * TIMES, at:at + SIDE * TIMES] = (np.asarray(a[c]) // 257).astype(np.uint8)[..., ::-1].repeat(TIMES, 0).repeat(TIMES, 1)
         rows.append(row)
     head = np.full((50, WIDE, 3), 18, np.uint8)
-    text(head, 'Green scarab: the skin beside three glints, mended from the sharp shots. 3 times enlarged.', 4, 34, .8, (235, 235, 235))
+    text(head, 'Green scarab, second candidate: four of its places. 3 times enlarged.', 4, 34, .8, (235, 235, 235))
     low = np.full((14 + 26 * len(foot), WIDE, 3), 18, np.uint8)
     for n, words in enumerate(foot):
         text(low, words, 4, 24 + 26 * n, .58, (200, 200, 200))
     page = np.vstack([head, *rows, low])
-    out = G / 'candidate' / 'for-the-owner.png'
+    out = G / 'candidate-2' / 'for-the-owner.png'
     out.parent.mkdir(exist_ok=True)
     out.write_bytes(cv2.imencode('.png', page)[1])
     print(out, page.shape)

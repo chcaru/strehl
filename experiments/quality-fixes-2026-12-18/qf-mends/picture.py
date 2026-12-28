@@ -49,15 +49,27 @@ def laid(t, which, parts, keep=True):
 def state(name, which='chosen'):
     """The merge with its mends, the mask, the number of the mend of each px and the rows; what choose.py holds back is out of the mask."""
     z = np.load(OUT / f'mends-{name}-{which}.npz')
-    laid, who = z['laid'], z['who']
+    light, laid, who, rows = z['light'], z['laid'], z['who'], json.loads((OUT / f'mends-{name}-{which}.json').read_text())['rows']
     if which == 'chosen':
-        from choose import HOLD
+        from choose import CARRY, CUT, HOLD
         x0, y0 = opened(name).where(0, 0)
+        for (x, y), mend in CUT.get(name, {}).items():                          # the part goes on to the end of what it mends, with its own planes
+            n = next(r for r in rows if (r['x'], r['y']) == mend)
+            other = np.isin(who, [r['n'] for r in rows if r['planes'] != n['planes']]) * laid
+            few = np.load(OUT / 'carry.npz')[f'{x},{y}']
+            h = len(few) // 2
+            c = np.s_[y - y0 - h:y - y0 + h, x - x0 - h:x - x0 + h]
+            more = cv2.fillPoly(np.zeros((2 * h, 2 * h), np.float32), [np.int32(CARRY[x, y]) + h], 1.)
+            more = cv2.GaussianBlur(more, (0, 0), 1.5) * (1 - other[c])
+            more[more < .02] = 0
+            light[c] += more[..., None] * (few - light[c])
+            laid[c] = np.maximum(laid[c], more)
+            who[c][(more > 0) & (who[c] < 0)] = n['n']
         i, j = np.indices(laid.shape, sparse=True)
         for x, y, r in HOLD[name]:
             laid *= np.clip((np.hypot(i + y0 - y, j + x0 - x) - r) / 2 + .5, 0, 1).astype(np.float32)
         who[laid <= 0] = -1
-    return z['light'], laid, who, json.loads((OUT / f'mends-{name}-{which}.json').read_text())['rows']
+    return light, laid, who, rows
 
 
 if __name__ == '__main__':
