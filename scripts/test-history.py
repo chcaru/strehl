@@ -7,6 +7,7 @@ import contextlib
 import hashlib
 import inspect
 import io
+import itertools
 import json
 import os
 import pathlib
@@ -33,6 +34,33 @@ PLAIN = {'version': 1, 'global': {k: 0.0 for k in h.SLIDERS}, 'regions': [],
          'hdr': {'reference_white_nits': 203.0, 'peak_nits': 1000.0, 'quality': 90, 'speed': 6}}
 SHELL = {'id': 'shell', 'name': 'shell', 'note': '', 'feather': 0.2, 'enabled': True,
          'shape': {'kind': 'ellipse', 'center': [0.5, 0.5], 'radius': [0.2, 0.2]}, 'adjustments': {}}
+
+
+def missing():
+    """What the checks lack, in one line; '' where the program that keeps the history is there."""
+    try:
+        h._program()
+    except FileNotFoundError as why:
+        return f'NOT RUN: {why}. The checks that need none run'
+    return ''
+
+
+NOT_THERE = missing()
+
+
+def _skips():
+    raise unittest.SkipTest('NOT RUN: BENCH_HISTORY names no strehl-history')
+
+
+if NOT_THERE:
+    h._program = _skips             # whatever asks the program ends its test there, in plain words
+
+
+class Case(unittest.TestCase):
+    """Without the program a test ends where it first asks it, and not one of its parts after the other."""
+
+    def subTest(self, *a, **k):
+        return contextlib.nullcontext() if NOT_THERE else super().subTest(*a, **k)
 
 
 class Photograph(h.Kept):
@@ -103,7 +131,7 @@ def made(folder):
     return S
 
 
-class Checks(unittest.TestCase):
+class Checks(Case):
     def setUp(self):
         self.room = tempfile.TemporaryDirectory()
         self.addCleanup(self.room.cleanup)
@@ -356,6 +384,31 @@ class Checks(unittest.TestCase):
                 now = h.record(S, {'contrast': 7}).settings['global']
                 self.assertEqual([now[k] for k in ('exposure', 'whites', 'tint', 'contrast')], [0.5, 4, 1, 7])
 
+    def test_11_an_end_that_is_gone_comes_back_from_the_second_copy(self):
+        """With the setting on. Whoever reads is told, and the next line puts the file right. Off, no copy is begun."""
+        for on, way in itertools.product((True, False), ('cut', 'emptied', 'taken away')):
+            word = {'STREHL_EDIT_HISTORY': 'on'} if on else {}
+            with tempfile.TemporaryDirectory() as room, self.subTest(way, on=on), unittest.mock.patch.dict(os.environ, word):
+                S = Photograph(room)
+                h.record(S, {'tint': 1})
+                rect = {'kind': 'rectangle', 'min': [0.1, 0.1], 'max': [0.9, 0.9]}
+                person(S, 'hold', place={'shape': rect})
+                whole = S.file.read_text('utf-8')
+                spare = S.file.with_name('made.strehl-history.spare.jsonl')
+                self.assertEqual(spare.exists(), on)
+                if way == 'taken away':
+                    S.file.unlink()
+                else:
+                    S.file.write_text(''.join(whole.splitlines(True)[:-1]) if way == 'cut' else '', 'utf-8', newline='\n')
+                T = Photograph(room)
+                if not on:
+                    self.assertFalse(T.history().noticed)
+                    continue
+                self.assertIn('the end of this history\'s file was gone', repr(T.history()))
+                self.assertRaisesRegex(h.Refused, 'holds', h.record, T, {'contrast': 5})
+                person(T, 'step', settings=person(T, 'begin')['settings'] | {'relief': 0.2})
+                self.assertTrue(S.file.read_text('utf-8').startswith(whole))
+
     def test_11_the_steps_say_it_too(self):
         S = self.photograph()
         for i in range(1, 6):
@@ -496,7 +549,7 @@ def a_master(S, level, name='made.tiff', recipe=None):
     return file
 
 
-class MergedAgain(unittest.TestCase):
+class MergedAgain(Case):
     """Part g: a photograph that is merged again in its own place keeps its history."""
 
     def setUp(self):
@@ -567,7 +620,7 @@ class MergedAgain(unittest.TestCase):
         self.assertEqual(len(S.history()), 3)
 
 
-class Layers(unittest.TestCase):
+class Layers(Case):
     """Part c: an array of one's own as a step."""
 
     def setUp(self):
@@ -919,7 +972,7 @@ def _said(call):
 
 
 @unittest.skipUnless(os.environ.get('BENCH_PROGRAM'), 'BENCH_PROGRAM names no strehl')
-class Reckoned(unittest.TestCase):
+class Reckoned(Case):
     """Parts d and e: a layer that a function makes, and one of two captures in one."""
 
     @classmethod
@@ -1201,6 +1254,41 @@ class Reckoned(unittest.TestCase):
                 self.assertEqual((last['marks'], last.get('owed', [])[:1]), (['toned', 'mixed'], ['NOT TIMED']) if found else (['toned'], []))
                 h.undo(S)
 
+    def test_a_class_that_an_object_holds_and_a_capture_that_is_gone(self):
+        """A class is looked into where an object holds it. A capture that a function has by it, and whose master is not there any
+        more, gave no light: the layer is laid, and is not called a mix."""
+        S = self.two()
+        gone = self.open('made crossed')
+
+        class Only:
+            o = S.passes[1]
+        within = lambda box: lambda p: p.light * (1 if box else 0)
+        _said(lambda: h.layer(S, within(types.SimpleNamespace(k=Only)), inside=(150, 400, 20, 20), marks=['toned']))
+        self.assertEqual(self.file()['layers'][-1]['marks'], ['toned', 'mixed'])
+        h.undo(S)
+        S = self.open('made with settings')
+        _said(lambda: h.layer(S, within(gone), inside=(150, 400, 20, 20), marks=['toned']))
+        self.assertEqual(self.file()['layers'][-1]['marks'], ['toned', 'mixed'])            # the control: it is there
+        h.undo(S)
+        gone.master.rename(gone.master.with_name('elsewhere.tiff'))
+        _said(lambda: h.layer(S, within(gone), inside=(150, 400, 20, 20), marks=['toned']))
+        self.assertEqual(self.file()['layers'][-1]['marks'], ['toned'])
+
+    def test_a_kept_picture_owes_what_its_own_render_owed(self):
+        """Kept from code on one render, written out when the photograph stands on another: the record is of the first."""
+        self.owes('made-crossed')
+        renders = [str(self.home / folder / 'master.tiff') for folder in ('made-with-settings', 'made-crossed')]
+        (self.home / 'stacks.json').write_text(json.dumps({'stacks': {'two renders': {'renders': renders, 'turn': 1}}}), 'utf-8')
+        S = self.open('two renders')
+        for made_on, other, owes in (('made-with-settings', 'made-crossed', False), ('made-crossed', 'made-with-settings', True)):
+            with self.subTest(made_on):
+                S.master = made_on
+                _said(lambda: self.bench.develop(lambda p: p.picture * .9, after='curve', name=made_on))
+                S.master = other
+                out = self.home / f'{made_on}.tiff'
+                _said(lambda: self.bench.develop(self.bench.develop(S, version=made_on), out=out))
+                self.assertEqual('NOT TIMED' in h.marks_of(out), owes)
+
     def test_a_merge_by_a_rule_is_owed_by_whatever_reads_it(self):
         """Conditions 13: S1, S2 and S3 of round 5b. A small box of a large picture, seen before or not; and a function that reads one."""
         from bench import overlay
@@ -1345,8 +1433,13 @@ class Reckoned(unittest.TestCase):
             h.record(S, {'tint': 4.0})
         self.assertIn('Ask the person', repr(h.Kept.history(S)))
         ask = {'call': 'shut out', 'edits': str(self.settings)}
-        run = subprocess.run([str(h._program()), '--person'], input=json.dumps(ask), capture_output=True, text=True, encoding='utf-8')
-        self.assertEqual(json.loads(run.stdout)['shut_out']['lines'], [2])
+        shut = lambda: json.loads(subprocess.run([str(h._program()), '--person'], input=json.dumps(ask), capture_output=True, text=True,
+                                                 encoding='utf-8').stdout)['shut_out']
+        done = shut()                               # the second copy has it whole
+        self.assertEqual((done['lines'], done['put_back'], file.read_bytes().splitlines(keepends=True)[2]), ([], [2], lines[2]))
+        for one in (file, file.with_suffix('.spare.jsonl')):
+            one.write_bytes(b''.join([*lines[:2], lines[2][:50] + b'\n', *lines[3:]]))
+        self.assertEqual(shut()['lines'], [2])
         S = self.open('made with settings')
         self.assertEqual([r.name for r in h.Kept.steps(S)][:2], ['tint 1.0', 'tint 3.0'])
         h.record(S, {'tint': 4.0})
@@ -1739,6 +1832,21 @@ class Reckoned(unittest.TestCase):
             h.undo(S, step=done.lines[0])
 
 
+class Alone(unittest.TestCase):
+    """This set where nobody has built the program."""
+
+    @unittest.skipIf('HISTORY_ALONE' in os.environ, 'it is this very run')
+    def test_without_the_program_it_says_so_and_skips(self):
+        """51 errors met whoever had not built it. Fails: a check that asks the program and is not skipped."""
+        bare = {k: v for k, v in os.environ.items() if k not in ('BENCH_HISTORY', 'BENCH_PROGRAM')} | {'HISTORY_ALONE': '1'}
+        run = subprocess.run([sys.executable, '-B', __file__], capture_output=True, text=True, encoding='utf-8', errors='replace', env=bare)
+        self.assertEqual(run.returncode, 0, run.stderr[-3000:])
+        first = run.stderr.splitlines()[0]
+        self.assertRegex(first, '^NOT RUN: .*strehl-history.*cargo build.*name it in BENCH_HISTORY')
+        self.assertRegex(run.stderr, r"test_01\w* .*skipped 'NOT RUN: BENCH_HISTORY names no strehl-history'")
+        self.assertRegex(run.stderr, r'test_06_a_place_turns_with_the_file .*\.\.\. ok')
+
+
 def _beside(path):
     path = pathlib.Path(path)
     return path.with_name(path.name + '.made.toml').read_text('utf-8')
@@ -1758,4 +1866,6 @@ if __name__ == '__main__':
     elif sys.argv[1:2] == ['read']:
         print(Photograph(sys.argv[2]).history())
     else:
+        if NOT_THERE:
+            print(NOT_THERE, file=sys.stderr)
         unittest.main(verbosity=2)
