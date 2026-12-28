@@ -17,3 +17,5 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-27,tb-review-find,review,147,1,0.13,experiments/agent-toolbox-build/find/reviews/review-find.md
 2026-12-27,tb-outline,toolbox build,950,9,0.87,experiments/agent-toolbox-build/outline/README.md
 2026-12-27,tb-review-outline,review,437,11,0.03,experiments/agent-toolbox-build/outline/reviews/review-outline.md
+2026-12-27,tb-history-on round 3,toolbox build,546,2,0.2,experiments/agent-toolbox-build/history-on/README.md
+2026-12-27,tb-review-history-on round 3,review,298,1,0.1,experiments/agent-toolbox-build/history-on/reviews/review-history-on.md

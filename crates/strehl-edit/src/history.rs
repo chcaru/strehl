@@ -56,7 +56,7 @@ pub use place::{GRID, Mark, Place};
 pub use read::Whose;
 pub use render::history_for_a_new_render;
 pub use settings::{Change, same_settings, settings_from, whole_settings};
-pub use spare::history_spare_path;
+pub use spare::{history_is_gone, history_spare_path};
 
 use layer::Named;
 use merge::owed_by_passes;
@@ -578,19 +578,24 @@ impl History {
     /// The history beside `edits`, or `None` when there is none yet.
     pub fn open(edits: &Path) -> Result<Option<Self>> {
         let path = history_path(edits);
-        let (file, bytes) = match File::open(&path) {
+        let file = match File::open(&path) {
             // The second copy may be there still.
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => (None, Vec::new()),
-            other => {
-                let mut file = other.with_context(|| format!("opening {}", path.display()))?;
-                locked(&file, File::try_lock_shared)?;
-                let bytes = whole(&mut file)?;
-                (Some(file), bytes)
-            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+            other => Some(other.with_context(|| format!("opening {}", path.display()))?),
         };
+        Self::read_beside(edits, file)
+    }
+
+    /// What the first file has, if it was there, and the second copy beside it.
+    fn read_beside(edits: &Path, mut file: Option<File>) -> Result<Option<Self>> {
+        let mut bytes = Vec::new();
+        if let Some(file) = &mut file {
+            locked(file, File::try_lock_shared)?;
+            bytes = whole(file)?;
+        }
         // Under the lock: a writer in between would have written one more line into both.
         let history = Self::read_both(edits, &bytes);
-        if file.is_none() && history.short && path.exists() {
+        if file.is_none() && history.short && history.path.exists() {
             return Self::open(edits); // begun in between
         }
         drop(file);
@@ -629,6 +634,13 @@ impl History {
         line.why = why.into();
         if !gone.is_empty() {
             line.why = format!("{LEFT_OUT}{}", listed_words(&gone));
+        }
+        // The one that it had is lost: that is said first, and for good.
+        if let Some(lost) = history_is_gone(edits).filter(|_| !as_before) {
+            line.why = match line.why.is_empty() {
+                true => lost,
+                false => format!("{lost}. Also, {}", line.why),
+            };
         }
         let settings = &settings;
         line.settings = Some(all_settings(settings)?);
