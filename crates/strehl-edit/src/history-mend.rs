@@ -15,6 +15,7 @@
 //! 0: without the settings that it began with, no step says what the picture was.
 use super::layer::that_can_be_had;
 use super::read::{as_written, own_check};
+use super::spare::lines_of;
 use super::*;
 
 /// How Strehl signs a layer that it lays again, since the line that laid it is damaged.
@@ -110,7 +111,7 @@ impl History {
             .with_context(|| format!("opening {}", self.path.display()))?;
         locked(&file, File::try_lock)?;
         let was = whole(&mut file)?;
-        *self = Self::read(&self.edits, &was);
+        self.read_in(&was);
         let mut done = ShutOut::default();
         let mut bytes = was.clone();
         // A second look finds what a first one could not tell apart.
@@ -119,7 +120,7 @@ impl History {
                 bail!("{why}");
             }
             bytes = self.without_damage(&bytes, by, &mut done)?;
-            *self = Self::read(&self.edits, &bytes);
+            self.read_in(&bytes);
             if self.closed.is_none() {
                 break;
             }
@@ -144,7 +145,7 @@ impl History {
                 prev = line.check;
             }
             bytes.extend_from_slice(&text);
-            *self = Self::read(&self.edits, &bytes);
+            self.read_in(&bytes);
             let here = self.now(0).0.recipe()?.layers;
             layers = settings.layers;
             layers.retain(|l| !here.iter().any(|h| h.id == l.id && h.sha256 == l.sha256));
@@ -173,6 +174,13 @@ impl History {
         drop(file);
         self.lay_again(layers, SHUT_OUT, &mut done.said);
         Ok(done)
+    }
+
+    /// These bytes in the place of what was read, for the same asker.
+    fn read_in(&mut self, bytes: &[u8]) {
+        let as_before = self.as_before;
+        *self = Self::read(&self.edits, bytes);
+        self.as_before = as_before;
     }
 
     /// The file with a `cut` line in the place of each damaged one.
@@ -225,9 +233,20 @@ impl History {
             let called = number
                 .or(here.n)
                 .map_or(A_PIECE.into(), |n| format!("line {n}"));
-            // A piece of a line that stands whole beside it is a second one as well.
-            let whole = number.is_none() && here.n.is_some_and(|n| self.line(n).is_ok());
-            let what = match (here.second || whole, act) {
+            // A piece of a line that stands whole beside it is no loss.
+            if let Some(n) = here.n
+                && number.is_none()
+                && self.line(n).is_ok()
+                && text.starts_with(format!("{{\"n\":{n},").as_bytes())
+                && lines_of(bytes).any(|l| l.starts_with(text.trim_ascii()) && as_written(l))
+            {
+                done.said.push(format!(
+                    "a piece of line {n}, which stands whole, was taken out"
+                ));
+                at += usize::from(bytes.get(at) == Some(&b'\n'));
+                continue;
+            }
+            let what = match (here.second, act) {
                 (true, _) => format!("a second {called} was shut out"),
                 (_, Some(act)) => format!("{called} was damaged and is shut out; it was: {act}"),
                 (_, None) => {

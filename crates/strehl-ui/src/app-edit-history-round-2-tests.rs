@@ -3,6 +3,7 @@
 use super::mend::{SHUT_OUT, notes, open_closed, press, spoil_a_line};
 use super::merge::merged;
 use super::*;
+use crate::workspace_history::photographs::read_preview_recipe;
 use station::AdjustmentField::{Contrast, Exposure, Shadows};
 use strehl_edit::history::{Place, history_spare_path};
 use strehl_edit::{ReliefFile, relief_path};
@@ -55,11 +56,16 @@ fn an_end_that_went_while_the_window_was_closed_is_said_and_comes_back() {
 /// person did there goes.
 #[test]
 fn an_end_that_goes_under_an_open_window_is_said_and_comes_back() {
+    an_end_that_goes(|photo| cut(photo, 1));
+    an_end_that_goes(|photo| std::fs::remove_file(photo.history_file()).unwrap());
+}
+
+fn an_end_that_goes(way: fn(&Photo)) {
     let (photo, ctx) = (Photo::new(), egui::Context::default());
     let mut app = photo.open_with_history(&ctx);
     hand(&mut app, &ctx, Exposure, -0.5);
     hand(&mut app, &ctx, Contrast, 5.0);
-    cut(&photo, 1);
+    way(&photo);
     let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
     while !notes(&mut app, &ctx, Vec::new(), "")
         .0
@@ -73,6 +79,27 @@ fn an_end_that_goes_under_an_open_window_is_said_and_comes_back() {
     let now = photo.history().settings(0).unwrap().global;
     assert_eq!((now.exposure, now.contrast, now.shadows), (-0.5, 5.0, 9.0));
     assert_eq!(app.editor.recipe.global, now);
+}
+
+/// Both files taken away under an open window: nothing can bring the lines back, so it is
+/// said, and the picture stands as the person left it.
+#[test]
+fn a_history_that_goes_with_its_second_copy_is_said_under_an_open_window() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Exposure, -0.5);
+    std::fs::remove_file(history_spare_path(&photo.settings)).unwrap();
+    std::fs::remove_file(photo.history_file()).unwrap();
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    while !notes(&mut app, &ctx, Vec::new(), "")
+        .0
+        .contains("history file beside this photograph is gone")
+    {
+        assert!(std::time::Instant::now() < until, "nobody was told");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        app.poll_editing(&ctx);
+    }
+    assert_eq!(app.editor.recipe.global.exposure, -0.5);
 }
 
 /// A damaged line that the second copy has whole is put back, and the window says that.
@@ -133,6 +160,9 @@ fn reliefs_word_goes_wherever_its_strength_goes() {
     app.save_edit_version("on the subject").unwrap();
     settle(&mut app, &ctx);
     let id = app.catalog.photo_versions[0].id.clone();
+    let root = app.catalog.history_root().unwrap();
+    let kept = read_preview_recipe(&root, &app.catalog.photo_versions[0]).unwrap();
+    assert_eq!((kept.relief, kept.relief_bare), (0.6, true));
     relief(&mut app, 0.0);
     app.restore_edit_version(&id).unwrap();
     settle(&mut app, &ctx);

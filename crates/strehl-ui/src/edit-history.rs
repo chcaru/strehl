@@ -535,8 +535,10 @@ struct Worker {
     shown: Vec<u64>,
     /// The last line that the window was shown, with its check.
     seen: Option<(u64, String)>,
-    /// The file's length and time when it was last read here; none to look once more.
+    /// The file's length and time when it was last read here.
     file: Stat,
+    /// Look once more, whatever these say.
+    look_again: bool,
     /// The same before it was last read, whoever asked. A window that hears of another
     /// file under the photograph's name compares with this: what is written between the
     /// reading and the hearing is news to it.
@@ -611,7 +613,7 @@ impl Worker {
                     hands_step = hands && went.is_err();
                     self.answered += 1;
                     // Another hand may have added right after: look once more.
-                    self.file = None;
+                    self.look_again = true;
                     went.map(|()| true)
                 }
                 Err(RecvTimeoutError::Timeout) => self.look(),
@@ -797,7 +799,8 @@ impl Worker {
     /// Did another hand add to the file?
     fn look(&mut self) -> anyhow::Result<bool> {
         let file = history_stat(&self.start.edits);
-        if file == self.file || (file.is_none() && self.history.is_none()) {
+        let again = std::mem::take(&mut self.look_again);
+        if (file == self.file && !again) || (file.is_none() && self.history.is_none()) {
             return Ok(false);
         }
         let end = |h: &History| h.check(h.last()).map(str::to_owned);
@@ -1311,6 +1314,7 @@ impl HistoryLink {
             shown: Vec::new(),
             seen: None,
             file: None,
+            look_again: false,
             before: None,
             save,
             tell,

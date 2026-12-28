@@ -173,6 +173,23 @@ fn lines_that_were_written_over_are_kept_aside() {
         photo.text().as_bytes()
     );
 
+    // Where the setting is off, both stay as they are.
+    let (off, mut there) = photo.with(other.text().as_bytes());
+    std::fs::write(spare(&off), &long).unwrap();
+    there.as_before = true;
+    made(&mut there, &agent(), &turn(|r| r.global.shadows = 4.0));
+    assert_eq!((there.last(), aside(&off).len()), (3, 0));
+    assert_eq!(std::fs::read_to_string(spare(&off)).unwrap(), long);
+    // Nor is the second one moved while the first is damaged: its person sees to that first.
+    let mut text = lines(other.text().as_bytes());
+    text[1] = b"spoilt\n".to_vec();
+    write(&off, &text.concat());
+    let mut there = off.open();
+    let settings = there.settings(0).unwrap();
+    assert!(there.read_only().is_some());
+    there.step(&agent(), &settings, &say("")).unwrap_err();
+    assert!(aside(&off).is_empty());
+
     // A line that a hand has changed is no loss: the first counts, and nothing is said of
     // a second copy.
     let changed = photo.text().replacen("\"contrast\"", "\"contrast\" ", 1);
@@ -228,6 +245,17 @@ fn the_second_copy_follows() {
     let ask = json!({"call": "keep", "name": "deep", "edits": photo.edits()});
     history_answer(&ask, true).unwrap();
     assert!(photo.open().last() == 1 && !spare(&photo).exists());
+    // Nor by a person who shuts out a damaged line there.
+    let more = json!({"call": "keep", "name": "deeper", "edits": photo.edits()});
+    history_answer(&more, true).unwrap();
+    let mut text = lines(photo.text().as_bytes());
+    let half = text[1].len() / 2;
+    text[1][half] = b'\n';
+    write(&photo, &text.concat());
+    let shut_out = json!({"call": "shut out", "edits": photo.edits()});
+    let done = history_answer(&shut_out, true).unwrap();
+    assert_eq!(done["shut_out"]["lines"], json!([1]));
+    assert!(photo.open().read_only().is_none() && !spare(&photo).exists());
     // And a beginning that is taken back takes its second copy along.
     let photo = Photo::new();
     photo.begin(&worked_on());
@@ -269,6 +297,39 @@ fn a_damaged_line_comes_back_from_the_second_copy() {
     assert_eq!(photo.text().as_bytes(), whole);
     let why = over_the_hold(&mut photo.open()).unwrap_err();
     assert!(format!("{why:#}").contains("the person holds"), "{why:#}");
+
+    // A piece of the hold before or after the whole line is no loss, where another line is
+    // damaged.
+    for at in [hold, hold + 1] {
+        for long in [60, 100, 150] {
+            let mut text = lines(&whole);
+            text[2] = b"spoilt\n".to_vec();
+            let mut piece = text[hold as usize][..long].to_vec();
+            piece.push(b'\n');
+            text.insert(at as usize, piece);
+            write(&photo, &text.concat());
+            std::fs::remove_file(spare(&photo)).unwrap();
+            let done = shut(&mut photo.open(), &photo.edits()).unwrap();
+            assert_eq!((&done.put_back[..], &done.lines[..]), (&[][..], &[2][..]));
+            let said = done.said.join("; ");
+            let piece = said.contains("a piece of line 17, which stands whole");
+            assert_eq!(piece, at > hold, "{long} {said}");
+            assert_eq!(said.matches("set it again").count(), 1, "line 2: {said}");
+            assert!(over_the_hold(&mut photo.open()).is_err());
+        }
+    }
+    std::fs::write(spare(&photo), &whole).unwrap();
+
+    // One that was shut out where no second copy was kept is not missed afterwards.
+    let mut text = lines(&whole);
+    text[2] = b"spoilt\n".to_vec();
+    write(&photo, &text.concat());
+    let kept = std::fs::read(spare(&photo)).unwrap();
+    std::fs::remove_file(spare(&photo)).unwrap();
+    shut(&mut photo.open(), &photo.edits()).unwrap();
+    std::fs::write(spare(&photo), kept).unwrap();
+    let said = photo.open().noticed().join("; ");
+    assert!(!said.contains("second copy of"), "{said}");
 
     // Another line of that number in the second copy is not this one.
     let mut other = photo.open().lines().to_vec();
@@ -360,6 +421,10 @@ fn a_new_render_takes_the_history_along() {
     assert!(format!("{why:#}").contains("the person holds"), "{why:#}");
     assert!(there.version("deep").is_ok());
     assert_eq!(std::fs::read(spare(&new)).unwrap(), new.text().as_bytes());
+    // A Strehl without a history puts back there what stood in the old place: a change.
+    let mut back = asked.clone();
+    back.global.tint = 8.0;
+    assert!(there.found(&back).unwrap().is_some());
     // The person may switch the layer on: its pixels are there, and it is said of what
     // picture they are.
     let undo = there.lines().iter().rfind(|l| l.is("undo")).unwrap().n;
@@ -373,6 +438,23 @@ fn a_new_render_takes_the_history_along() {
     let text = new.text();
     history_for_a_new_render(&photo.edits(), &new.edits()).unwrap_err();
     assert_eq!(new.text(), text);
+
+    // One that has lost its end goes along whole.
+    let short = lines(before.as_bytes())[..2].concat();
+    write(&photo, &short);
+    let new = new_place();
+    history_for_a_new_render(&photo.edits(), &new.edits()).unwrap();
+    assert!(over_the_hold(&mut new.open()).is_err());
+    write(&photo, before.as_bytes());
+
+    // One that comes half, for its files find no place, does not stay so.
+    let new = new_place();
+    let files = photo.open().files.file_name().unwrap().to_owned();
+    std::fs::write(new.dir.path().join(files), "in the way").unwrap();
+    history_for_a_new_render(&photo.edits(), &new.edits()).unwrap();
+    let there = new.open();
+    assert_eq!((there.last(), there.steps_on(0).len()), (0, 0));
+    assert!(there.noticed().join("; ").contains("did not come along"));
 
     // One that cannot be read whole stays, and the new place says so for good.
     let mut text = lines(photo.text().as_bytes());
