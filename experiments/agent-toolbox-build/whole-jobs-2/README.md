@@ -264,6 +264,69 @@ hour. None of the five did.
   file of stacks names as a place of shots or of a placement: each path, the folder above it, and the
   name of either alone, whatever it looks like. The test failed on the script as it was.
 
+## A render that has ended well is not lost
+
+The reader of the third round found it: `render.fold` deleted a finished render whose master could not
+be read at that moment. The next call rendered the whole stack again. Now:
+
+- Before the engine starts, the folder says what it will hold: `begun.json`, with the stack, the
+  settings and the shots. When the engine has ended well, that file gets the name `ended.json`. To give
+  a name takes no room on the disk. From then on nothing deletes the folder.
+- Whatever fails after that is told in words: that the render ended well, where it stands, why it could
+  not be read or written up, and to type the same call again. That call finds the folder, holds it
+  against what it would render, reads the master and writes the record. It starts no engine.
+- So does another program, when the one that made it has gone. One that has its turn while the first
+  still reads its master waits for that. It would have rendered the stack a second time.
+- A finished render of shots that were changed since stays where it is, and a line says so.
+
+**The test asks each file.** It lists every file and folder that is opened, named, listed or deleted
+from the end of the engine to the record, 47 in a render of a made stack. Each fails in turn, from its
+first use on: those of the render itself with all four errors (`MemoryError`, Windows' 12 and 1455,
+access denied), those of the lock folder and the rest with one. 83 plants. Each time the master must
+stand, no second start may come, and the next call must finish the work. It found three faults in the
+first version of this cure: the row for the next forecast could still end a finished render, a list of
+the capture did not equal itself once it had been written down, and a failure after the folder had its
+name was told as if there were none.
+
+**The same elsewhere.** What is kept and cannot be read now is no reason to make it again. A render's
+`run.json`, a file that a switch names, and the note of a kept window were each taken for missing, or
+ended in a traceback. All three are refused in words now, and nothing starts. Where a window is filled and its note cannot be written, the call
+names the folder that opens it. Windows' numbers for "no memory" (12, 1455 and two more) count as
+`MemoryError` does: tried again for half a minute, then said in words. Also where the engine cannot be
+started for it.
+
+**The wait at the end of a job** has a test: the block is not over while a program of the job lives,
+and one that never goes is waited for a minute and no longer. It worked, so the test was seen to fail
+on breakages alone.
+
+## No folder of a whole job lies among shots
+
+`BENCH_MEASURED`, set to a capture folder, had the figures of a job laid into it. `BENCH_MEASURED`,
+`BENCH_LOCKS`, `BENCH_HOME` and `BENCH_STORE` are now looked at before a whole job writes anything, and
+the folders of `out=` and `trace=` with them. Refused is a folder with shots, one below it, and one that
+holds it. `apart` in `whole.py` does it, with `closed.refuse` and `closed.is_capture`. It looks one level
+down, not deeper: a made stack in the store lies two levels down, and the store is not to be refused for
+that. Small jobs still ask `closed.folder` alone, which does not see a folder that holds captures.
+
+## A name written by numbers
+
+A program that writes JSON says `ä` as `\u00e4`. `real-fill.py` let such a name through. Each letter is
+now known in either form, as JSON, Python and Rust write it, in capitals too. A `ß` is SS there.
+
+## Tests on a PC that is short of room
+
+| Set | What it read of the PC | Now |
+| --- | --- | --- |
+| guards | one test starts the studies' program, which keeps 8 GB for others | that Python is told that 64 are free |
+| p1 | the bench ends a program under 10 GB; a hold of nine seconds; waits of 30 | 64 are free; it holds until a file says go; it waits for 600 |
+| m1 | the same 10 GB, and it truly takes 3 | looks once before it begins, and skips in words what needs a strehl |
+
+m1 asks Windows for the 3 GB and gives them back, so a limit on its own program counts too. And 6 must
+be free. `with-a-program.py` says `SKIPPED` for such a set, counts it in its last line ("10 of 11 sets
+well, 1 SKIPPED FOR WANT OF ROOM (bench-m1)") and ends with 1, for nothing is known of what was not asked.
+
+SQUEEZETABLE
+
 ## The one real fill
 
 For the keeper, with no figure set by hand. `--dry` first: it prints the program's hash and the
@@ -285,6 +348,8 @@ The keeper's own dry run is owed, for a lane does not open the folder of a captu
 
 ## What is open
 
+- Where a ticket in the lock folder can be neither renamed nor deleted for five seconds, it stays, and the
+  next whole job of the same program waits behind it. Seen under a planted error alone.
 - **No real job has run on this code.** The learning, the rule and the line are proven on made stacks
   alone. UNVERIFIED on a real one.
 - The first fill of a stack still uses the table, though a render of it was measured. So does the

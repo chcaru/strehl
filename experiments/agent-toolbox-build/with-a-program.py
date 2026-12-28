@@ -13,10 +13,13 @@ It needs, and refuses to begin without:
 Both programs must be built from the tree that is asked, or from one with the same `crates`. The history's above all: its file and
 its words change with it, and `test-history.py` fails with an older one, as `scripts/bench/history.py` would.
 
+A set that finds too little memory on this PC skips what needs it, and says so. That is neither well nor a fault: its line begins with
+SKIPPED, the last line counts it aloud, and nothing is known of what it did not ask. Run that set again by its name when there is room.
+
 It prints one line a set: how many tests ran, failed and were skipped, the minutes, and the most memory that the set and all
 that it started had asked for at once. Under it stand the names of what failed. What a set said goes to with-a-program/ in TEMP,
 and beside it <set>.pid holds the number of its process: to end a run early stop that one and the one of this program.
-It ends with 1 if a set failed, or if one still skipped for want of a program, else with 0. One set runs at a time.
+It ends with 1 if a set failed, or if one skipped for want of a program or of room, else with 0. One set runs at a time.
 
 Its first whole run, 2026-12-28, on a PC that other lanes used too: 28 minutes for 11 sets, `test-help.py` 9 of them. At its peak
 3.5 GB asked for (`test-bench-m1.py`), and 0.5 GB on the card, counted with everybody else's. All stacks in it are made ones, so it
@@ -37,6 +40,7 @@ SETS = ('help', 'bench-m1', 'bench-p1', 'bench-arms', 'bench-compose', 'bench-fi
 OTHERS = ('history-file',)                      # skips only for BENCH_HISTORY_BEFORE, an older program that few have
 FILES, FOLDERS, OWN = ('BENCH_PROGRAM', 'BENCH_HISTORY'), ('BENCH_STORE', 'BENCH_LOCKS'), ('LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP')
 WANTS = re.compile(r"skipped .*(?:BENCH_PROGRAM|BENCH_HISTORY\b(?!_BEFORE)|no strehl\b)")
+ROOM = re.compile(r"skipped .*NOT RUN: no room\.")
 SKIPS = re.compile(r"skip\w*\(.*(?:PROGRAM\b|BENCH_HISTORY\b)|SkipTest\(.*BENCH_HISTORY\b")
 
 
@@ -78,7 +82,7 @@ def card():
 
 
 def run(name, logs):
-    """One set, to its end: whether it is sound."""
+    """One set, to its end: 'well', 'FAILED', or 'SKIPPED' where it did so for want of room."""
     import psutil
     log, began, most, before, high, looked = logs / f'{name}.log', time.monotonic(), 0, card(), 0, 0
     with open(log, 'w', encoding='utf-8') as f:
@@ -93,18 +97,22 @@ def run(name, logs):
     said = log.read_text(encoding='utf-8', errors='replace')
     ran = re.findall(r'^Ran (\d+) tests? in', said, re.M)
     count = lambda word: sum(int(n) for n in re.findall(rf'\b{word}=(\d+)', (re.findall(r'^(?:OK|FAILED).*$', said, re.M) or [''])[-1]))
-    failed, want = count('failures') + count('errors'), len(WANTS.findall(said))
+    failed, want, room = count('failures') + count('errors'), len(WANTS.findall(said)), len(ROOM.findall(said))
     sound = child.returncode == 0 and bool(ran) and int(ran[-1]) > 0 and not failed and not want
+    how = 'FAILED' if not sound else 'SKIPPED' if room else 'well'
     beside = '' if before is None else f', card +{max(high - before, 0) / 1000:.1f} GB with all others on it'
-    print(f'{"well  " if sound else "FAILED"} test-{name}.py: {ran[-1] if ran else 0} ran, {failed} failed, {count("skipped")} skipped, '
+    print(f'{how:7} test-{name}.py: {ran[-1] if ran else 0} ran, {failed} failed, {count("skipped")} skipped, '
           f'{(time.monotonic() - began) / 60:.1f} min, {most:.1f} GB{beside}', flush=True)
     for line in dict.fromkeys(re.findall(r'^(?:FAIL|ERROR): .*$', said, re.M)):
         print('    ' + line)
     if want:
         print(f'    {want} skipped for want of a program, though one is named')
+    if room:
+        why = re.search(r'NOT RUN: (no room[^"\n]*?)\W*$', said, re.M)[1]
+        print(f'    {room} skipped for want of room: nothing is known of what they ask. {why}')
     if not ran:
         print(f'    it never came to its tests: exit {child.returncode}, see {log.name}')
-    return sound
+    return how
 
 
 def main(given):
@@ -117,9 +125,11 @@ def main(given):
     logs = Path(os.environ['TEMP']) / 'with-a-program'
     logs.mkdir(exist_ok=True)
     began = time.monotonic()
-    sound = [run(n, logs) for n in names]
-    print(f'{sum(sound)} of {len(sound)} sets well, {(time.monotonic() - began) / 60:.0f} min.')
-    return 0 if all(sound) else 1
+    how = [run(n, logs) for n in names]
+    short = [n for n, h in zip(names, how) if h == 'SKIPPED']
+    print(f'{how.count("well")} of {len(how)} sets well, ' + (f'{len(short)} SKIPPED FOR WANT OF ROOM ({", ".join(short)}), ' if short else '') +
+          f'{(time.monotonic() - began) / 60:.0f} min.')
+    return 0 if set(how) == {'well'} else 1
 
 
 if __name__ == '__main__':

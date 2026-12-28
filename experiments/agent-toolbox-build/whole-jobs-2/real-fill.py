@@ -26,6 +26,21 @@ except ImportError:
 import argparse, hashlib, json, os, pathlib, re                                 # noqa: E401,E402
 
 
+def letters(text):
+    """The form of a text in which each letter may be written as itself or by its number, as in JSON, Python and Rust: `ä` is also `\\u00e4`,
+    `\\xe4` and `\\u{e4}`, large or small, and what lies beyond four digits is two numbers in JSON."""
+    def one(c):
+        out = [re.escape(c)]
+        for x in sorted({c, c.lower(), c.upper()}):
+            if len(x) > 1:                                                      # `ß` is SS in capitals
+                out.append(letters(x))
+                continue
+            n, two = ord(x), x.encode('utf-16-be').hex()
+            out.append(rf'\\+(?:u|x)(?:0*{n:x}(?![0-9a-f])|{n:04x}|{n:08x}|\{{0*{n:x}\}})' + (rf'|\\+x{n:02x}' if n < 256 else rf'|\\+u{two[:4]}\\+u{two[4:]}' if n > 65535 else ''))
+        return f'(?:{"|".join(out)})'
+    return ''.join(map(one, text))
+
+
 class Labels:
     """A stream that never says where something lies: the places come out as labels, however a program wrote them. `places`: [(path or name,
     label)]. The longest that fits counts, and what became a label is not looked at again."""
@@ -33,7 +48,7 @@ class Labels:
     def __init__(self, under, places):
         self.under, self.labels = under, [label for _, label in places]
         self.form = re.compile('|'.join(r'((?:[\\/]+[?.][\\/]+)?(?<![^\W_])' + r'[\\/]+'.join(
-            re.escape(part) for part in re.split(r'[\\/]+', at)) + r'(?![^\W_]))' for at, _ in places) or '(?!)', re.I)
+            letters(part) for part in re.split(r'[\\/]+', at)) + r'(?![^\W_]))' for at, _ in places) or '(?!)', re.I)
 
     def write(self, text):
         return self.under.write(self.form.sub(lambda m: self.labels[m.lastindex - 1], text))

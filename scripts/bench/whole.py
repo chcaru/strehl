@@ -107,12 +107,11 @@ def named(*given):
             out |= named(*(g.values() if isinstance(g, dict) else g))
         elif isinstance(g, str):
             for word in {g, g.partition('=')[2]} - {''}:
-                with contextlib.suppress(OSError, ValueError):
+                with contextlib.suppress(ValueError):
                     path = pathlib.Path(word)
-                    if path.is_file():
-                        with open(path, 'rb') as f:
-                            out[word] = hashlib.file_digest(f, 'sha256').hexdigest()
-                    elif re.search(r'[\\/]', word) and path.is_dir():
+                    if os.path.isfile(path):                    # one that cannot be read now is not left out: the key would be another, and all made anew
+                        out[word] = closed.sha(path)
+                    elif re.search(r'[\\/]', word) and os.path.isdir(path):
                         rows = sorted((str(p.relative_to(path)), p.stat().st_size, p.stat().st_mtime_ns) for p in path.rglob('*'))
                         out[word] = hashlib.sha256(json.dumps(rows).encode()).hexdigest()
     return out
@@ -130,6 +129,28 @@ def kind_of(job, program, settings=None, arguments=()):
     names = dict(_flat(settings or {}))
     return {'job': job, 'program': closed.sha(program)[:16], 'twice': twice(settings or {}),
             'how': [str(names.get(k, '')) for k in HOW], 'arguments': ['*' if re.search(r'[\\/]', str(a)) else str(a) for a in arguments]}
+
+
+OWN = 'BENCH_MEASURED', 'BENCH_LOCKS', 'BENCH_HOME', 'BENCH_STORE'     # what names a folder that a whole job writes into
+
+
+def apart(path, name):
+    """Refuse a folder for what a whole job writes where it lies in a folder with shots, or holds one: then a file or a folder of the bench would
+    come to lie among captures. A made stack in the store lies one folder deeper."""
+    real = closed.refuse(path)
+    with contextlib.suppress(FileNotFoundError, NotADirectoryError):
+        for its in os.scandir(real):
+            if its.is_dir() and closed.is_capture(its.path):
+                raise closed.Closed(f'{name} is {path}, and that holds the capture folder {its.name}. Captures are only read, and nothing is laid beside them; '
+                                    'name a folder of your own. Nothing was started')
+    return real
+
+
+def places():
+    """The same of each folder that is named to the bench. Before anything is written."""
+    for name in OWN:
+        if os.environ.get(name):
+            apart(os.environ[name], name)
 
 
 def _folders():
@@ -155,7 +176,7 @@ def measured(stack, kind):
 def learn(stack, kind, run):
     """Write down what a run took, for the next forecast. The file names the stack by its fingerprint, never by its folder."""
     if folders := _folders():
-        with contextlib.suppress(OSError):
+        with contextlib.suppress(OSError, MemoryError):
             folders[0].mkdir(parents=True, exist_ok=True)
             with open(folders[0] / (identity(stack)[:24] + '.jsonl'), 'a', encoding='utf-8') as f:
                 f.write(json.dumps({'kind': kind} | run) + '\n')
@@ -163,6 +184,7 @@ def learn(stack, kind, run):
 
 def foretell(stack, settings=None, job=None, program=None, arguments=()):
     """What a job will take. With `job`, 'fill' or 'render', its `program` and `arguments`, from what this very stack took before, if it did."""
+    places()
     planes, short = planes_of(stack)
     two = twice(settings or {})
     private, used, minutes = MEASURED[short is not False, two]      # not known: as if it had them, for that takes more

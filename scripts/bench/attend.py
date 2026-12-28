@@ -74,9 +74,10 @@ class Watch:
             self.guest.seen.append(took)
         how = ('it ended well' if good else f'it was ended: {self.why}' if self.why else
                'it failed' + (f' with {self.exit}' if self.exit else f': {type(why).__name__}' if why else ''))
-        self.say(f'  {self.what}: {how}. {minutes:.1f} minutes, after {self.waited / 60:.1f} of waiting. At its peak it had {self.private:.1f} GB. '
-                 f'This PC could still promise {self.least:.1f} GB at the least. For {self.back:.0f} seconds another program had taken '
-                 f'over {pace.WANDER_GB:g} GB more than at the start')
+        with contextlib.suppress(OSError, MemoryError):     # what the job made is worth more than a word about it
+            self.say(f'  {self.what}: {how}. {minutes:.1f} minutes, after {self.waited / 60:.1f} of waiting. At its peak it had {self.private:.1f} GB. '
+                     f'This PC could still promise {self.least:.1f} GB at the least. For {self.back:.0f} seconds another program had taken '
+                     f'over {pace.WANDER_GB:g} GB more than at the start')
         if self.stack and self.kind and self.private and (good or self.why):
             reads.learn(self.stack, self.kind, {'private_gb': round(self.private, 2), 'used_gb': round(self.used, 2), 'minutes': round(minutes, 2),
                                                 'least_room_gb': round(self.least, 1), 'back_seconds': round(self.back), 'ended': self.why})
@@ -135,7 +136,9 @@ def attend(job, hours=8, *, beside=(), stop=None, trace=None):
     if trace is None and (at := os.environ.get('BENCH_HOME') or os.environ.get('BENCH_STORE')):
         trace = pathlib.Path(at) / 'attended' / f'{time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())}-{os.getpid()}-{threading.get_ident()}.txt'
     if trace:
+        reads.places()
         trace = pace.closed.refuse(trace)
+        reads.apart(trace.parent, 'the folder of the trace')
         trace.parent.mkdir(parents=True, exist_ok=True)
     its = pace.Guest(hours, names, stop, trace)
     pace._guests.append(its)

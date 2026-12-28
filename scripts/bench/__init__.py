@@ -98,7 +98,7 @@ def _run(cmd, env, log, tell=None):
                     p.wait(.5 if tell else None)
                 except subprocess.TimeoutExpired:
                     tell = tell(log)
-    said = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
+    said = _closed.read(log).decode('utf-8', 'replace').replace('\r\n', '\n')
     if done:
         from .pace import too_old
         raise RuntimeError(f'{too_old(cmd[0], said)}{cmd[1]} ended with {done}; {log} says:\n{said[-3000:]}')
@@ -233,7 +233,10 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
              for p in sorted(stack.iterdir()) if p.is_file()]
     def held():                                             # by what they hold, not by their paths
         return [_closed.sha(program), _closed.sha(map) if map else None, _reads.named(switches)]
-    (build, placed, names), shots_were = held(), _reads.shots_as_they_are(stack)
+    try:
+        (build, placed, names), shots_were = held(), _reads.shots_as_they_are(stack)
+    except PermissionError as why:
+        raise RuntimeError(f'{why.filename or program} cannot be read now: {why}. The window may be kept already, so nothing was filled. Call again') from None
     asked = json.dumps([build, str(stack), files, place, turn, switches, placed] + ([names] if names else []))
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
     def kept_one():
@@ -324,10 +327,15 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
                     _environment(work, switches | PACE | paths), log, *([watch] if watch else []))
         line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
-        record = work / 'photo.four-shot-groups.json'
-        groups = json.loads(record.read_text(encoding='utf-8'))['groups'] if record.is_file() else []
-        _write(kept / 'fill.json', {'refused': _refused(said, groups), 'warnings': _warned(said)}
-               | ({'took': watch.seen()} if watch else {}))
+        try:
+            record = work / 'photo.four-shot-groups.json'
+            groups = json.loads(_closed.read(record))['groups'] if record.is_file() else []
+            _write(kept / 'fill.json', {'refused': _refused(said, groups), 'warnings': _warned(said)}
+                   | ({'took': watch.seen()} if watch else {}))
+            _write(note, {'kept': kept.name, 'stack': str(stack), 'place': place})
+        except (OSError, MemoryError) as why:
+            raise RuntimeError(f'the window is filled and lies whole in {kept}, but the note that finds it again could not be written: '
+                               f'{type(why).__name__}: {why}. Nothing of it was deleted. window({str(kept)!r}) opens it, and fills nothing') from None
         for old in sorted(store.glob('*/window.json')):
             form = _form(old)
             if form is not None and form != FORM:
@@ -344,7 +352,6 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
         shutil.rmtree(work, ignore_errors=True)
         with contextlib.suppress(OSError):              # somebody reads the last one now, or an ended engine still holds this one
             _closed.patiently(lambda: log.replace(store / 'last-fill.log'))
-    _write(note, {'kept': kept.name, 'stack': str(stack), 'place': place})
     return _placed(Window(kept, program, store, turn), place, note)
 
 
@@ -377,12 +384,16 @@ def _write(path, what):
 
 
 def _noted(note):
-    """What a note says of a window; None where there is none, or one that was cut short: then the place is filled again."""
+    """What a note says of a window; None where there is none, or one that was cut short: then the place is filled again. One that cannot
+    be read now is no such note: the window that it names may be there, and to fill it once more takes the PC for half an hour."""
     try:
-        known = json.loads(note.read_bytes())
+        known = json.loads(_closed.read(note))
         return known if {'kept', 'stack'} <= set(known) else None
-    except (OSError, ValueError, TypeError):
+    except (FileNotFoundError, NotADirectoryError, ValueError, TypeError):
         return None
+    except OSError as why:
+        raise RuntimeError(f'the note of this window, {note}, cannot be read now: {why}. The window may be kept already, so nothing was filled. '
+                           'Call again. To have the place filled anew, delete that note') from None
 
 
 def _form(file):

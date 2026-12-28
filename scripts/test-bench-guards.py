@@ -357,7 +357,10 @@ class Guards(unittest.TestCase):
         (home / 'Pictures/Strehl').mkdir(parents=True)
         for name in ('kit.py', 'words.toml'):
             shutil.copy(HERE.parent / 'studies' / name, d.parent)
-        env = os.environ | {'USERPROFILE': str(home), 'HOME': str(home), 'STREHL_SCRIPTS': str(HERE)}
+        site = self.root / 'site'                                                # a Python that starts reads it: there 64 GB are free, whatever this PC has
+        site.mkdir()
+        (site / 'sitecustomize.py').write_text('import psutil\nreal = psutil.virtual_memory\npsutil.virtual_memory = lambda: real()._replace(available=64 * 2 ** 30)\n')
+        env = os.environ | {'USERPROFILE': str(home), 'HOME': str(home), 'STREHL_SCRIPTS': str(HERE), 'PYTHONPATH': str(site)}
         for what in ([str(HERE / 'studies.py'), str(d)], [str(d / 'make.py')]):
             for out in (self.shots / 'new', link(self.root / f'link {len(what)}', self.shots) / 'new', home / 'Pictures/Strehl/new'):
                 with self.subTest(Path(what[0]).name, out=out.parent.name):

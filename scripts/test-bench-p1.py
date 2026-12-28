@@ -36,6 +36,10 @@ import bench                                  # noqa: E402
 from bench import hunt as hunting, pace, small                                # noqa: E402
 from bench.photograph import digest                                     # noqa: E402
 
+from bench import render                                                # noqa: E402
+# No test here is about the memory of this PC: each that is plants its own figure. A few pictures of a small shell need none of the 10 GB
+# below which the bench ends a program.
+pace.available = render.available = lambda: 64.
 PROGRAM = os.environ.get('BENCH_PROGRAM')
 SPOTS = [*small.PLACES.values(), (0, 0), (599, 899), (0, 899), (599, 0), (300, 4)]
 
@@ -859,7 +863,8 @@ class Pictures(unittest.TestCase):
 class Stops(unittest.TestCase):
     """A run that is stopped, or that ends, ends with all that it started: else a program works on without a turn."""
 
-    LAST = "import os, sys, time; open(sys.argv[1] + '.part', 'w').write(str(os.getpid())); " \
+    # It writes its number and its birth: Windows gives the number of a program that has ended to the next one, within a second if many start.
+    LAST = "import os, sys, time, psutil; p = psutil.Process(); open(sys.argv[1] + '.part', 'w').write(f'{p.pid} {p.create_time()!r}'); " \
            "os.replace(sys.argv[1] + '.part', sys.argv[1]); time.sleep(90)"
     # Started by a program that has ended: its parent's number leads nowhere, as with what Git Bash starts.
     LOST = f'import subprocess, sys; subprocess.Popen([sys.executable, "-c", {LAST!r}, sys.argv[1]])'
@@ -877,9 +882,10 @@ class Stops(unittest.TestCase):
         """The child, if it lives and is the one that wrote the file."""
         if not self.told.exists():
             return []
+        number, born = self.told.read_text().split()
         try:
-            p = psutil.Process(int(self.told.read_text()))
-            ours = p.create_time() < self.told.stat().st_mtime + 2 and p.is_running()
+            p = psutil.Process(int(number))
+            ours = p.create_time() == float(born) and p.is_running()
             return [p] if ours and p.status() != 'terminated' else []
         except psutil.NoSuchProcess:
             return []
@@ -919,6 +925,27 @@ class Stops(unittest.TestCase):
                             break
                         time.sleep(.05)
                     self.assertEqual(self.living(), [])
+
+    def test_a_stranger_with_the_number_of_the_child_is_not_the_child(self):
+        """Seen on a busy PC: the child had ended, a strange program had its number, and the probe said that the child lived. It would have ended
+        that program too."""
+        theirs = self.folder / 'theirs'
+        for at in (self.told, theirs):                                          # two of them, the second born later
+            p = subprocess.Popen([sys.executable, '-c', self.LAST, str(at)])
+            self.addCleanup(lambda p=p: (p.kill(), p.wait()))
+            while not at.exists():
+                time.sleep(.02)
+            if at == self.told:
+                self.assertEqual([q.pid for q in self.living()], [p.pid])       # one that lives is seen
+                p.kill()
+                p.wait()
+                self.assertEqual(self.living(), [])
+        real = psutil.Process
+        with mock.patch.object(psutil, 'Process', lambda *_: real(p.pid)):      # and now its number leads to the other one
+            self.assertEqual(self.living(), [])
+            self.end()
+        time.sleep(.1)
+        self.assertIsNone(p.poll())
 
     def test_a_stop_ends_what_the_program_started(self):
         self.each('for ever')
@@ -1044,7 +1071,7 @@ class Turns(unittest.TestCase):
         self.kids.append(p)
         return p
 
-    def until(self, f, seconds=30):
+    def until(self, f, seconds=600):            # no rule: what has not come by then never will
         end = time.time() + seconds
         while time.time() < end:
             if f():
@@ -1246,8 +1273,8 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
                 self.lock.rmdir()
 
     def test_a_child_is_told_that_its_parent_holds(self):
-        code = textwrap.dedent("""\
-            import subprocess, sys, threading, time
+        code, go = textwrap.dedent("""\
+            import os, subprocess, sys, threading, time
             sys.path.insert(0, sys.argv[1])
             from bench import pace
             pace.SAY_S = 1
@@ -1258,12 +1285,15 @@ for outer, inner in ((render, pace), (pace, render), (render, render)):
                 child = subprocess.Popen([sys.executable, '-c', CHILD, sys.argv[1], 'a child'])
                 thread = threading.Thread(target=inner)
                 thread.start()
-                time.sleep(9)
-            thread.join()""").replace('CHILD', repr(self.CHILD.replace('sleep(120)', 'sleep(0)')))
+                while not os.path.exists(GO):
+                    time.sleep(.05)
+            thread.join()""").replace('CHILD', repr(self.CHILD.replace('sleep(120)', 'sleep(0)'))), self.locks / 'go'
+        code = code.replace('GO', repr(str(go)))
         parent = self.start('parent', code)
         self.assertTrue(self.until(lambda: 'THAT PROGRAM STARTED THIS ONE' in ''.join(parent.said)))
         self.assertTrue(self.until(lambda: 'ANOTHER THREAD OF THIS PROGRAM' in ''.join(parent.said)))
         self.assertNotIn('held\n', parent.said)
+        go.touch()                                                              # it holds until both have said so, however long a Python takes to begin
         self.assertTrue(self.until(lambda: 'held\n' in parent.said and 'inner in\n' in parent.said))
 
     def test_what_a_waiter_says_of_a_ticket_without_born(self):

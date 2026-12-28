@@ -57,7 +57,9 @@ What the driver does, so that you need not:
   the program started, before the lock is given back. So does the program's own end: nothing works on without a turn.
   The runs of `look`, `develop`, `window` and `fold` end in the same way, also when your own program is ended by force;
   but nothing stops those of `fold` for memory or time. Those of `window` end as a render does.
-- **It never writes** into a capture folder, the owner's library or the installed program's folders. The
+- **It never writes** into a capture folder, the owner's library or the installed program's folders.
+  `BENCH_HOME`, `BENCH_STORE`, `BENCH_LOCKS` and `BENCH_MEASURED` are refused where they name such a
+  folder, one below it, or one that holds it. The
   render gets its own copy of the placement map and a fresh cache.
 - **It never overwrites.** A result lies in `renders\<stack>\<recipe>-<program>-<map>-<settings>\`, named by
   hashes; the last is of the driver's own settings. It holds the master, the log, `run.json` (command,
@@ -67,6 +69,11 @@ What the driver does, so that you need not:
   A shot counts by name, size and time. Where one was changed since, the call refuses, and so it does
   where any of these changes while it waits its turn. A shot that was changed and has its old time again
   goes unseen, and the old render comes back.
+- **It deletes no render that ended well.** Where its master cannot be read at that moment, or its record
+  not be written, for want of memory or room or because another program holds it, the call says so. The
+  folder stays beside where it would have come, `.part-` and a number behind its name, with the master
+  and `ended.json`. Type the same call again: it takes that one up and starts no engine. What was kept
+  and cannot be read now is a refusal in words too, and never a new render.
 - **It marks a render by hand.** `--set` takes only switches of the register and their values. The marks and
   debts stand in `master.tiff.made.toml`, as they do for a recipe. A switch that has the engine write a file must
   name a new one, outside every capture; `STREHL_WARPMAP` and `STREHL_CACHE_DIR` are refused, for the driver sets them.

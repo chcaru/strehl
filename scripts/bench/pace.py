@@ -1164,6 +1164,17 @@ def too_old(program, said):
             f'{name}. Nothing was made. ')
 
 
+@contextlib.contextmanager
+def _in_words(command):
+    """Where this PC has no memory left to start a program, that is said."""
+    try:
+        yield
+    except OSError as why:
+        if closed.no_room(why):
+            raise MemoryError(closed.none_for(f'start {pathlib.Path(str(command[0])).name}')) from None
+        raise
+
+
 class Started:
     """A program, and all that it starts, for as long as the block runs: at its end none of them lives, however it ended.
 
@@ -1173,13 +1184,15 @@ class Started:
     def __init__(self, command, **named):
         self._job = None
         if os.name != 'nt':
-            self.program = subprocess.Popen(command, start_new_session=True, **named)
+            with _in_words(command):
+                self.program = subprocess.Popen(command, start_new_session=True, **named)
             return
         self._api, self._job = _job()
         # It stands still until it is in the job, else what it starts in its first moment is outside.
         named['creationflags'] = named.get('creationflags', 0) | 0x4
         try:
-            self.program = subprocess.Popen(command, **named)
+            with _in_words(command):
+                self.program = subprocess.Popen(command, **named)
             try:
                 if not self._api.AssignProcessToJobObject(self._job, int(self.program._handle)):
                     raise ctypes.WinError(ctypes.get_last_error())

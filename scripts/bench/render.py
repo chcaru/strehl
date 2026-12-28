@@ -57,6 +57,7 @@ ARGUMENTS = ['--merge', 'pyramid', '--srgb']
 READS = ('--recipe', '--region-recipe', '--reuse-ca-from')
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
 OPTIONS = REGISTER.with_name('lib.rs')
+BEGUN, ENDED = 'begun.json', 'ended.json'       # in the folder of a render until its record is written: see `fold`
 
 
 class Refused(Exception):
@@ -86,9 +87,10 @@ def settings():
 def note(line):
     line = time.strftime('%Y-%m-%d %H:%M:%S ') + line
     print(line, flush=True)
-    home().mkdir(parents=True, exist_ok=True)
-    with open(home() / 'ledger.txt', 'a', encoding='utf-8') as f:
-        f.write(line + '\n')
+    with contextlib.suppress(OSError, MemoryError):     # it was said; no render is lost for a line of the ledger
+        home().mkdir(parents=True, exist_ok=True)
+        with open(home() / 'ledger.txt', 'a', encoding='utf-8') as f:
+            f.write(line + '\n')
 
 
 def _say():
@@ -105,11 +107,28 @@ def available():
         return real
 
 
+def _in_words(why):
+    """An error of the PC, as a person reads it."""
+    return str(why) if isinstance(why, MemoryError) and str(why) else closed.none_for('go on here') if closed.no_room(why) else (
+        '%s: %s' % (type(why).__name__, why))
+
+
+@contextlib.contextmanager
+def _no_traceback():
+    """A PC without memory is a refusal, and no fault of a program."""
+    try:
+        yield
+    except (OSError, MemoryError) as why:
+        if not closed.no_room(why):
+            raise
+        raise Refused(_in_words(why)) from None
+
+
 def sha(path):
     try:
-        return pace.closed.sha(path)
-    except MemoryError as why:
-        raise Refused(str(why)) from None
+        return closed.sha(path)
+    except (OSError, MemoryError) as why:
+        raise Refused(str(why) if isinstance(why, MemoryError) else '%s cannot be read now: %s' % (path, why)) from None
 
 
 # ---- where nothing may be written ----
@@ -271,7 +290,7 @@ def whole(what, stack, switches=None, say=None, program=None, arguments=()):
     memory is there. Without BENCH_LOCKS it refuses where the memory is not there. What the bench does inside it, in the same thread, goes on at once.
     `program`, where the job is one render by it with these `arguments`: then what this stack took before counts, and not the table.
     Gives what it expects: .planes, .private in GB, .minutes. Below 1 GB of shots it is a small hold, `held`."""
-    cost, light = reads.foretell(stack, switches, 'render' if program else None, program, arguments), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
+    cost, light = _open(reads.foretell, stack, switches, 'render' if program else None, program, arguments), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
     if light:
         with held(what, 2.):
             yield cost
@@ -354,13 +373,16 @@ def _took(asked, seen, log, program, name):
     return not why
 
 
+@_no_traceback()
 def run(name, need, command, cwd=None, env=None):
     """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log. Where the command is `strehl stack` with the
     folder of a stack it is a job that has the PC to itself, as for `whole`, and what that takes counts and not `need`."""
     asked = given.asked(env or {}, command, cwd=cwd)            # of any program: an engine may have any name
+    stack = _stack_of(command, cwd)
+    if stack:
+        _open(reads.places)
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
-    stack = _stack_of(command, cwd)
     words = [str(c) for c in command[2:] if str(c) != str(stack)]       # `strehl stack` and its folder are the same in each
     with whole(name, stack, env, program=command[0], arguments=words) if stack else held(name, need) as cost:
         seen = watched(command, clean() | (env or {}), log, cwd, name, stack, getattr(cost, 'kind', None))
@@ -462,12 +484,16 @@ def _made_by_hand(picture, key, found, handed=None):
     (part / (name + '.made.toml')).write_text('\n'.join(lines) + '\n', 'utf-8')
 
 
+@_no_traceback()
 def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture=False):
     """Render a whole stack by a recipe, or by hand with `switches` over the desktop's own. Returns run.json's content.
 
     What was rendered before with the same stack, recipe or switches, program and placement is returned at once. Program, placement
     and any file that a switch or the recipe names are known by what they hold, not by their path. The shots are known by name,
-    size and time: where one was changed since, it refuses. So it does where any of these changes while the call waits."""
+    size and time: where one was changed since, it refuses. So it does where any of these changes while the call waits.
+
+    From the moment when the engine has ended well nothing deletes what it made. If its master cannot be read then, or its record not be
+    written, the call says so and leaves the folder, with ENDED in it; the same call takes that one up, and starts no engine."""
     program = pathlib.Path(program or os.environ.get('BENCH_PROGRAM') or '')
     if not program.is_file():
         raise Refused('name the program: --program EXE, or BENCH_PROGRAM.')
@@ -476,7 +502,8 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     _open(closed.switches, switches)
     label, folder, mapped = find(stack)
     refuse_closed(folder)
-    out = refuse_place(out or home() / 'renders')
+    _open(reads.places)
+    out = _open(reads.apart, out or home() / 'renders', 'the folder for renders')
     machine = dict(MACHINE)
     if recipe:
         found = []
@@ -495,7 +522,10 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     how = hashlib.sha256(asked_by).hexdigest()
 
     def now():
-        names = reads.named(settings_of)
+        try:
+            names = reads.named(settings_of)
+        except PermissionError as why:
+            raise Refused('a file that a setting names cannot be read now: %s. Nothing was started. Call again' % why) from None
         return ({'settled': settled, 'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
                  'map': sha(mapped) if mapped else None} | ({'named': names} if names else {}), reads.shots_as_they_are(folder))
 
@@ -503,12 +533,19 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
     settings = hashlib.sha256(json.dumps([settled, key['named']] if 'named' in key else settled, sort_keys=True).encode()).hexdigest()
     name = '%s%s-%s-%s-%s' % ('' if recipe else 'hand-', how[:12], key['program'][:12], (key['map'] or 'solved')[:8],
                               settings[:4])
-    place = out / label / name
+    place, handed = out / label / name, given.asked(settings_of)
 
     def made():
-        if not (place / 'run.json').exists():
+        try:
+            old = json.loads(closed.read(place / 'run.json'))
+        except FileNotFoundError:
+            if place.exists():
+                raise Refused('%s stands there without its run.json, so nobody can say what it is. Look at it, and move it away to have '
+                              'this rendered. Nothing was started.' % place) from None
             return None
-        old = json.loads((place / 'run.json').read_text('utf-8'))
+        except (OSError, MemoryError, ValueError) as why:
+            raise Refused('%s was made before, and its run.json cannot be read now: %s. Nothing was started. Call again; if it stays so, look '
+                          'at that folder.' % (place, _in_words(why))) from None
         if old['key'] != key or sha(place / 'master.tiff') != old['master']:
             raise Refused('%s holds something else, or a damaged master. Look at it; nothing is overwritten.' % place)
         written = (place / 'run.json').stat().st_mtime_ns
@@ -517,12 +554,88 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
                           'folder away to have them rendered again; nothing is overwritten.' % (label, place))
         return old | {'folder': str(place), 'again': False}
 
-    if old := made():
+    def finish(part):
+        """From the end of the engine to the record. A step that fails leaves everything where it is, and all can be done once more."""
+        seen = json.loads(closed.read(part / ENDED))
+        work, before = pathlib.Path(seen.pop('work')), seen.pop('before')
+        if 'capture_unchanged' not in seen:
+            seen['capture_unchanged'] = before == [list(row) for row in listing(folder)]
+        if not seen['capture_unchanged']:       # it is still arriving, or something wrote there: nobody can say what this is
+            seen['stopped'] = seen['stopped'] or 'not kept: the capture changed while it was read'
+        good = not seen['stopped']
+        seen['master'] = sha(part / 'master.tiff') if good else None
+        if good and not mapped:
+            solved = sorted((work / 'cache').rglob('*.warpmap.txt'), key=lambda p: ('infocus' not in p.name, p.name))
+            if solved:                          # the cache may hold two: the in-focus one was used
+                shutil.copyfile(solved[0], part / 'warpmap.txt')
+                note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
+        if good and not recipe:
+            for name_ in ('master.tiff', *(['picture.tiff'] if keep_picture and (part / 'picture.tiff').exists() else [])):
+                _made_by_hand(part / name_, key, found, handed)
+        for name_, value, said, _ in found:
+            note('%s: %s=%s is marked %s' % (label, name_, value, ', '.join(said)))
+        if not _took(handed, seen, part / 'render.log', program, label):
+            good, seen['master'] = False, None          # its folder is kept, as one that failed
+        return put(part, work, seen, good)
+
+    def put(part, work, seen, good):
+        """Its record, and its name."""
+        if not keep_picture:
+            for beside in part.glob('picture.tiff*'):       # the engine writes its record beside each picture
+                beside.unlink()
+        (part / 'run.json').write_text(json.dumps(seen, indent=1), 'utf-8')
+        to = place if good else place.with_name('%s.failed-%s' % (name, time.strftime('%Y%m%dT%H%M%S')))
+        closed.patiently(lambda: part.rename(to))       # its program is ended, and may hold the log for a moment still
+        for do in ((to / BEGUN).unlink, (to / ENDED).unlink, lambda: shutil.rmtree(work)):      # it is written up: nothing here counts any more
+            with contextlib.suppress(OSError, MemoryError):
+                do()
+        note('%s %s: exit %s %s master %s, capture unchanged %s' % (
+            label, name, seen['exit'], seen['stopped'], seen['master'], seen['capture_unchanged']))
+        return seen | {'folder': str(to)}
+
+    def stands(part, why):
+        return Refused('the render of %s ended well, and it could not be looked at or written up: %s\nNothing of it was deleted: it stands in '
+                       '%s, unread. %s' % (label, _in_words(why) if not isinstance(why, Refused) else why, part,
+                                           'Type the same call again: it takes that one up, and renders nothing.' if (part / ENDED).exists() else
+                                           'Not even that could be written into it, so no call finds it by itself: its master.tiff is whole.'))
+
+    def up(part, again):
+        """Write up a render that has ended well: this call's own, or one that an earlier call had to leave."""
+        try:
+            (home() / 'work').mkdir(parents=True, exist_ok=True)
+            with closed.alone(home() / 'work' / name, 600):
+                if not (got := finish(part) if part.exists() else made()):
+                    raise Refused('that folder is not to be found now')
+                return got | {'again': again}
+        except (OSError, MemoryError, ValueError, Refused) as why:
+            raise stands(part, why) from None
+
+    def left():
+        """A render of this very thing that ended well and has no record yet."""
+        for part in sorted(place.parent.glob(name + '.part-*')):
+            try:
+                if ENDED not in os.listdir(part):           # it runs now, or was ended
+                    continue
+                its = json.loads(closed.read(part / ENDED))
+                same = its['key'] == key and its['shots'] == shots
+            except FileNotFoundError:           # it has just got its name
+                continue
+            except (OSError, MemoryError, ValueError, LookupError, TypeError) as why:
+                raise Refused('%s holds a render that ended well, and what it is cannot be read now: %s. Nothing was started. Call again; if it '
+                              'stays so, move that folder away to have this rendered.' % (part, _in_words(why))) from None
+            if same:
+                return up(part, False)
+            note('%s: %s holds a finished render of shots or files that were changed since. It is left there' % (label, part))
+        return None
+
+    if old := left() or made():
         return old
-    work = home() / 'work' / ('%s-%d' % (name, os.getpid()))
-    part = place.with_name('%s.part-%d' % (name, os.getpid()))
+    n = 0
+    while (part := place.with_name('%s.part-%d%s' % (name, os.getpid(), '-%d' % n if n else ''))).exists():
+        n += 1                                  # this program left one there
+    work = home() / 'work' / part.name
+    shutil.rmtree(work, ignore_errors=True)
     for d in (work, part):
-        shutil.rmtree(d, ignore_errors=True)
         d.mkdir(parents=True)
     env = clean() | machine | {'STREHL_CACHE_DIR': str(work / 'cache'),
                                'STREHL_HIGHLIGHT_REPORT': str(work / 'highlights.jsonl')}
@@ -537,50 +650,55 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         command = [program, 'stack', folder, *asked]
         env |= DESKTOP | (switches or {})
     command += ['--out', part / 'picture.tiff', '--linear-master', part / 'master.tiff']
-    handed = given.asked(settings_of)
+    ended = kept = False
     try:
         if recipe:                              # a refusal must not wait in the queue
             check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
             if check.returncode:
                 raise Refused(check.stderr.decode('utf-8', 'replace').strip())
         with whole('%s %s' % (label, name), folder, MACHINE | settings_of, note, program, asked if isinstance(asked, list) else ()) as cost:
-            if old := made():                   # another call made it while this one waited
+            if old := left() or made():         # another call made it while this one waited
                 return old
             if now() != (key, shots):
                 raise Refused('the program, the map, a shot or a file that a setting names was changed while this call waited. '
                               'Nothing was rendered. Call again.')
             before = listing(folder)
+            its = {'key': key, 'shots': shots, 'label': label, 'work': str(work), 'before': before, 'exit': 0, 'stopped': ''}
+            (part / BEGUN).write_text(json.dumps(its), 'utf-8')     # what it is, while there is room to say so
             seen = watched(command, env, part / 'render.log', None, label, folder, cost.kind)
-            seen['capture_unchanged'] = before == listing(folder)
-            if not seen['capture_unchanged']:   # it is still arriving, or something wrote there: nobody can say what this is
+            ended = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
+            if ended:
+                _mark(part, its | seen, lambda: before == listing(folder))
+        if not ended:
+            seen |= {'key': key, 'shots': shots, 'label': label, 'master': None, 'capture_unchanged': before == listing(folder)}
+            if not seen['capture_unchanged']:
                 seen['stopped'] = seen['stopped'] or 'not kept: the capture changed while it was read'
-        good = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
-        seen |= {'key': key, 'shots': shots, 'label': label, 'master': sha(part / 'master.tiff') if good else None}
-        if good and not mapped:
-            solved = sorted((work / 'cache').rglob('*.warpmap.txt'), key=lambda p: ('infocus' not in p.name, p.name))
-            if solved:                          # the cache may hold two: the in-focus one was used
-                shutil.copyfile(solved[0], part / 'warpmap.txt')
-                note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
-        if good and not recipe:
-            for name_ in ('master.tiff', *(['picture.tiff'] if keep_picture else [])):
-                _made_by_hand(part / name_, key, found, handed)
-        for name_, value, said, _ in found:
-            note('%s: %s=%s is marked %s' % (label, name_, value, ', '.join(said)))
-        if not _took(handed, seen, part / 'render.log', program, label):
-            good, seen['master'] = False, None          # its folder is kept, as one that failed
-        if not keep_picture:
-            for beside in part.glob('picture.tiff*'):       # the engine writes its record beside each picture
-                beside.unlink()
-        (part / 'run.json').write_text(json.dumps(seen, indent=1), 'utf-8')
-        if not good:
-            place = place.with_name('%s.failed-%s' % (name, time.strftime('%Y%m%dT%H%M%S')))
-        pace.closed.patiently(lambda: part.rename(place))       # its program is ended, and may hold the log for a moment still
-        note('%s %s: exit %s %s master %s, capture unchanged %s' % (
-            label, name, seen['exit'], seen['stopped'], seen['master'], seen['capture_unchanged']))
-        return seen | {'folder': str(place), 'again': True}
+            kept = True                         # its log says why
+            return put(part, work, seen, False) | {'again': True}
+    except (OSError, MemoryError, Refused) as why:
+        if ended:
+            raise stands(part, why) from None
+        if kept:
+            raise Refused('the render of %s failed, and its folder could not get its name: %s. It is %s' % (label, _in_words(why), part)) from None
+        raise
     finally:
-        shutil.rmtree(work, ignore_errors=True)
-        shutil.rmtree(part, ignore_errors=True)
+        if not ended:
+            shutil.rmtree(work, ignore_errors=True)
+            if not kept:
+                shutil.rmtree(part, ignore_errors=True)
+    return up(part, True)
+
+
+def _mark(part, all_, unchanged):
+    """Say in the folder that its render ended well. Giving a name takes no room: where all that was seen cannot be written any more, what was
+    written before the start still says what it is."""
+    with contextlib.suppress(OSError, MemoryError):
+        whole_ = part / (BEGUN + '.new')
+        with contextlib.suppress(OSError):
+            all_ = all_ | {'capture_unchanged': unchanged()}
+        whole_.write_text(json.dumps(all_), 'utf-8')
+        os.replace(whole_, part / BEGUN)
+    closed.patiently(lambda: os.replace(part / BEGUN, part / ENDED))
 
 
 def main(words):

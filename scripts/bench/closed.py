@@ -5,6 +5,7 @@ installed program with its settings. A path is judged by where it leads and not 
 other capitals and the long form of Windows lead to the same folder. `render.py` asks here too, so all doors say the same.
 """
 import contextlib
+import errno
 import functools
 import hashlib
 import os
@@ -24,6 +25,7 @@ CAPTURES = 'strehlcaptures'                          # the folder where the rece
 # The one switch of a path that is only read, among those that change no pixel.
 READ_ONLY = ('STREHL_CAPTURE_CHECKS',)
 REGISTER = pathlib.Path(__file__).resolve().parents[2] / 'crates/strehl-cli/src/switches.toml'
+NO_ROOM = 8, 14, 1450, 1455                         # Windows' numbers for: there is no memory to give
 _fine = set()                                       # folders that were judged in this process
 _told = set()                                       # what a person was told in it
 
@@ -146,17 +148,36 @@ def patiently(do):
     return do()
 
 
-def sha(path):
-    """The SHA-256 of a file, whatever its size, for a quarter of a MB. Where this PC cannot promise even that it tries again for half a
-    minute, for a build beside it lets go in a moment, and then says so in words."""
+def no_room(why):
+    """Whether an error says that this PC has no memory to give. Python has a name for it; what Windows says itself comes as an OSError."""
+    return isinstance(why, MemoryError) or isinstance(why, OSError) and (why.errno == errno.ENOMEM or getattr(why, 'winerror', None) in NO_ROOM)
+
+
+def none_for(what):
+    return f'This PC can promise no more memory to any program, not even what it takes to {what}. End what nobody needs, and call again'
+
+
+def _of(path, do):
+    """What `do` makes of an open file. Where this PC cannot promise even that it tries again for half a minute, for a build beside it lets
+    go in a moment, and then says so in words."""
     for _ in range(30):
         try:
-            with open(path, 'rb') as f:
-                return hashlib.file_digest(f, 'sha256').hexdigest()
-        except MemoryError:
-            time.sleep(1)
-    raise MemoryError(f'This PC can promise no more memory to any program, not even what it takes to read {pathlib.Path(path).name}. End what '
-                      'nobody needs, and call again')
+            with patiently(lambda: open(path, 'rb')) as f:
+                return do(f)
+        except (MemoryError, OSError) as why:
+            if not no_room(why):
+                raise
+        time.sleep(1)
+    raise MemoryError(none_for(f'read {pathlib.Path(path).name}'))
+
+
+def sha(path):
+    """The SHA-256 of a file, whatever its size, for a quarter of a MB."""
+    return _of(path, lambda f: hashlib.file_digest(f, 'sha256').hexdigest())
+
+
+def read(path):
+    return _of(path, lambda f: f.read())
 
 
 def keep(file, write):

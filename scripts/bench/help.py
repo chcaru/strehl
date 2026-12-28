@@ -165,7 +165,8 @@ RENDER = (                                      # `python scripts/bench render`:
      'gives a stack its short name, {"stacks": {"beetle": {"path": "the folder of its shots", "map": "its placement map"}}}; without a map the placing is solved anew. '
      'Where BENCH_LOCKS is set it waits for the PC. See python scripts/bench queue.'),
     ('What it gives', "a dict: 'folder', where master.tiff and run.json lie, 'master', the hash of the master, and 'again', whether it was made now. What was "
-     'rendered before with the same stack, switches, program and placing is given back at once. The switches are laid over what the desktop sets.'),
+     'rendered before with the same stack, switches, program and placing is given back at once. The switches are laid over what the desktop sets. '
+     'A render that ended well is never deleted: where it cannot be read or written up at that moment the call says so, and the same call takes it up.'),
     ('By a recipe', 'render.fold(stack, recipe=file). A recipe names every switch itself, and switches= is refused beside it.'),
     ('What it cannot', 'say that the picture is better: judge has the two masters read blind, and drawing(w, stack(master), sizes=True) says how strongly one '
      'draws. A switch that is not cleared marks the master, and every file made of it says so.'))
