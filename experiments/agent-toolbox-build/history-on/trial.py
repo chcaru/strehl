@@ -19,7 +19,9 @@ What it does, each line with "ok" or "WRONG":
      the setting off, from a second copy that has the settings and no history: the pictures are the same
   5  Relief is on, and one covered crumb moves only what lies round it
   6  a layer, in the export and off again
-  7  a line of the history is spoilt; shut out by the person, the picture is as before
+  7  a line of the history is spoilt: the second copy puts it back; spoilt in both and shut out by the person, the
+     picture is as before
+  8  the end of the history's file is lost: it is said, nothing is gone, and the next step puts it back
 Exit 0: all ok. 1: something is wrong. 2: it could not run.
 --measure prints seconds and the desktop's largest memory as well. They mean something on a quiet PC only.
 """
@@ -149,6 +151,7 @@ class Trial:
         stem = photo.name.removesuffix(photo.suffix)
         self.photo, self.stem = photo, stem
         self.edits, self.lines = run / f'{stem}.strehl-edits.json', run / f'{stem}.strehl-history.jsonl'
+        self.spare = run / f'{stem}.strehl-history.spare.jsonl'
         w, h = size_of(photo)
         self.size = w, h
         (run / 'render.log').write_text(f'wrote           : {stem}.partial.tiff ({w} x {h}, 16-bit RGB, Malvar-He-Cutler demosaic)\n')
@@ -202,8 +205,12 @@ class Trial:
         return got['result'] | {'revision': got['revision']}
 
     def do(self, operation, **fields):
+        """A field may be a function of the look that the command is written for: values of an older look, sent with
+        the number of a newer one, would take back what another program did in between."""
         for _ in range(12):                         # the window may take in a step in between: look afresh, ask again
-            ask = {'expected_revision': self.snap()['revision'], 'command': {'operation': operation} | fields}
+            now = self.snap()
+            command = {'operation': operation} | {k: v(now) if callable(v) else v for k, v in fields.items()}
+            ask = {'expected_revision': now['revision'], 'command': command}
             ask |= {'author': 'window agent', 'why': 'the trial'} if self.on else {}
             (self.out / 'request.json').write_text(json.dumps(ask), 'utf-8')
             got = self.ctl('call', '--request', self.out / 'request.json', ok=False)
@@ -335,6 +342,11 @@ def region(i, x, y):
             'feather': .4, 'enabled': True, 'adjustments': {}}
 
 
+def tint(t, value):
+    """The command has every slider in it, so all of them are those of the look that it answers."""
+    return t.do('set_adjustments', adjustments=lambda now: now['development']['global'] | {'tint': value})
+
+
 def seventy(t):
     """Two agents, seventy steps; beside it, by hand, what they should give."""
     want = {'global': {}, 'heals': [], 'regions': {}}
@@ -343,8 +355,7 @@ def seventy(t):
         kind = i % 7
         if kind == 6:                               # through the open window
             value = round(1 + i / 10, 2)
-            now = t.snap()['development']['global']
-            got = t.do('set_adjustments', adjustments=now | {'tint': value})
+            got = tint(t, value)
             if got.get('error'):
                 check(f'step {i + 1} through the window', False, got['error'])
             want['global']['tint'] = value
@@ -522,7 +533,7 @@ def trial(t, photo):
     pictures = [n for n, p in ticked.items() if p.suffix.lower() in ('.avif', '.tiff', '.tif', '.png', '.jpg', '.jpeg')]
     check(f'the ticked presets gave the same {len(pictures)} pictures', sorted(ticked) == sorted(off_ticked)
           and all(same_picture(ticked[n], off_ticked[n]) for n in pictures), f'{sorted(ticked)} / {sorted(off_ticked)}')
-    reference = on['png']
+    reference = on['tiff']
     for file in (*off.values(), *off_ticked.values()):      # the copy stays: the root's look at smoothness goes from the one to the other
         if not isinstance(file, str):
             file.unlink()
@@ -535,12 +546,12 @@ def trial(t, photo):
     t.step(lambda s: s.update(relief=1.0), person=True, name='relief')
     t.model('hold', person=True, name='the place that is held', place={'shape': {'kind': 'ellipse', 'center': [.7, .5], 'radius': [.03, .03]}})
     t.rest()
-    plain = t.export('relief-plain', 'png')
+    plain = t.export('relief-plain', 'tiff')            # 16 bits: what 8 round away is seen too
     center, radius = (.4, .45), .012
     got = t.step(lambda s: s.update(heals=[*s['heals'], heal(*center, radius)]), name='cover the crumb')
     check('an agent may cover it, though the person holds another place', 'refused' not in got, got.get('refused'))
     t.rest()
-    covered = t.export('relief-covered', 'png')
+    covered = t.export('relief-covered', 'tiff')
     if isinstance(plain, str) or isinstance(covered, str):
         check('exports with Relief', False, f'{plain} / {covered}')
     else:
@@ -558,7 +569,7 @@ def trial(t, photo):
     (t.run / 'strehl-keeps.json').write_text('{"format": 2, "settings_number": 3, "said_by": "a person"}', 'utf-8')
     before = covered
     sys.path.insert(0, str(WT / 'scripts'))
-    os.environ.update(BENCH_HISTORY=t.history, STREHL_EDIT_HISTORY='on', BENCH_STORE=str(t.out / 'tmp'))
+    os.environ.update(t.env(True), BENCH_HISTORY=t.history, BENCH_STORE=str(t.out / 'tmp'))      # no folder of the owner's
     from bench import history as bh
 
     class Photograph(bh.Kept):
@@ -570,7 +581,7 @@ def trial(t, photo):
     x0, y0 = int(w * .2), int(h * .2)
     done = bh.layer(S, np.zeros((side, side, 3), 'f4') + (.9, .6, .1), at=(x0, y0), after='curve', marks=['drawn'], name='a gold square')
     t.rest()
-    with_it = t.export('layer-on', 'png')
+    with_it = t.export('layer-on', 'tiff')
     if isinstance(with_it, str) or isinstance(before, str):
         check('an export with a layer', False, f'{with_it}')
     else:
@@ -585,7 +596,7 @@ def trial(t, photo):
         if bh_off:                                  # another agent's step: its own hand takes it off
             bh.undo(S, step=done.lines[0])
         t.rest()
-        gone = t.export('layer-off', 'png')
+        gone = t.export('layer-off', 'tiff')
         check('off, the picture is as before', not isinstance(gone, str) and bool(same_picture(gone, before)), str(gone))
     stood = t.model('settings')['settings']
     t.stop()
@@ -595,8 +606,15 @@ def trial(t, photo):
     middle = len(text) // 2
     while json.loads(text[middle])['do'] != 'step':
         middle += 1
-    text[middle] = text[middle][:60]
-    t.lines.write_bytes(('\n'.join(text) + '\n').encode())
+    whole = t.lines.read_bytes()
+    text[middle] = text[middle][:50]
+    spoilt = ('\n'.join(text) + '\n').encode()
+    t.lines.write_bytes(spoilt)
+    got = t.model('shut out', person=True)
+    check('the second copy has it whole, and it is put back', got.get('shut_out', {}).get('put_back') == [middle], json.dumps(got)[:300])
+    check('every line is as it was', t.lines.read_bytes().startswith(whole))
+    for file in (t.lines, t.spare):                 # spoilt in both, nothing can put it back
+        file.write_bytes(spoilt)
     got = t.model('step', settings=stood)
     check('nothing is added while it is spoilt', 'refused' in got, json.dumps(got)[:200])
     got = t.model('shut out')
@@ -606,9 +624,18 @@ def trial(t, photo):
     check('what stands is what stood', _plain(t.model('settings')['settings']) == _plain(stood))
     t.start()
     check('the window has its history again', len(t.snap()['history']['steps'] or []) >= 70)
-    last = t.export('after-the-spoilt-line', 'png')
+    last = t.export('after-the-spoilt-line', 'tiff')
     check('the picture is as before', not isinstance(last, str) and bool(same_picture(last, before)), str(last))
     t.stop()
+
+    say('8  the end of the file is lost')
+    whole = t.lines.read_bytes()
+    t.lines.write_bytes(b''.join(whole.splitlines(True)[:middle]))
+    said = ' '.join(t.model('report').get('noticed') or [])
+    check('it is said', 'second copy' in said, said)
+    check('what stands is what stood', _plain(t.model('settings')['settings']) == _plain(stood))
+    t.step(lambda s: s['global'].update(tint=1.5), person=True, name='the next step')
+    check('the next step puts every line back', t.lines.read_bytes().startswith(whole))
 
 
 def _plain(settings):

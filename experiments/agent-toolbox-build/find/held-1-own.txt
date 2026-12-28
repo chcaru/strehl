@@ -1,0 +1,25 @@
+# Held-out set 1, writers A and B: questions of their own; the answers were written after the set was opened and before the search was asked.
+why is there a glowing outline around the legs? | window fold foreign shelf:peel-glow | A-own-1
+the background isn't really black, make it black | develop layer shelf:ground shelf:soft-floor | A-own-2
+the green looks wrong, it was much more blue in real life | develop layer | A-own-3
+hairs are crossing each other and look see-through where they overlap | window fold lost why | A-own-4
+how long will it take to put 180 photos together? | render queue attend | A-own-5
+did the bug move while I was shooting? | lost refused | A-own-6
+show me before and after side by side, zoomed in | look sheet | A-own-7
+how big can I print this before it looks soft? | compose develop | A-own-8
+bring out the detail in the dark underside without blowing out the shiny bits | develop layer shelf:split shelf:roll-off | A-own-9
+i think a few photos in the middle are missing, can you check | refused window | A-own-10
+write down what I did to this picture so I can repeat it later | remake marks_of undo keep | A-own-11
+post this to my instagram with some hashtags | guards | A-own-12
+there's a speck of dust on the wing, get rid of it | retouch | B-own-1
+the background isn't really black, i can see grey blotches | develop layer shelf:ground shelf:soft-floor price | B-own-2
+put the old and the new one next to each other, zoomed in | look sheet | B-own-3
+bright glare spots on the shell are burnt out, can i get anything back | develop layer shelf:roll-off shelf:pure | B-own-4
+there's a glowing edge all around the antenna | window fold foreign shelf:peel-glow | B-own-5
+which photo is the sharpest one for the eye | lost field window | B-own-6
+did the insect move while i was shooting? | lost refused | B-own-7
+how many millimetres long is this claw in the picture | compose stack | B-own-8
+too much grain in the dark parts underneath | noise_in develop window price | B-own-9
+save it big enough for a poster and a small one for the web | develop | B-own-10
+i'm running out of disk space, what can i throw away | disk | B-own-11
+write a nice caption for instagram | compose guards marks_of | B-own-12

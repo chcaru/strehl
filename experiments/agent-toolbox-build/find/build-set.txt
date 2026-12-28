@@ -1,0 +1,139 @@
+# The build set: questions out of the records, each with the calls that answer it (any of them), or none.
+# question | right calls, or none | where it was asked
+# The questions that the tests keep (PHRASES in scripts/test-help.py) are the other half: ask.py reads them there.
+#
+# The ten of the lane of the whole renders, written before it touched the words: 2 of 10 (masters/README.md)
+where did this image come from | renders first_look | masters, the author's ten
+walk me through each area that is different | pieces look | masters, the author's ten
+the big merge crashed last night, is what it left usable | first_look attend | masters, the author's ten
+there are holes of nothing in the output | first_look lost | masters, the author's ten
+my test at one spot looked right, does the final one agree | lies_on | masters, the author's ten
+did it ignore my setting | first_look lies_on refused arms | masters, the author's ten
+is the full size result a hair to the left | lies_on | masters, the author's ten
+two good halves, how do I join them | mix | masters, the author's ten
+swap the shiny parts for those of another version | mix | masters, the author's ten
+my selection grabbed things it should not have | pieces | masters, the author's ten
+# The twenty of its reader (masters/reviews/probes/words.py, words2.py)
+a new render came back, can I trust it | first_look | masters, the reader's first ten
+someone handed me a master, what was it made with | first_look renders | masters, the reader's first ten
+did the render really use the flag I set | first_look lies_on | masters, the reader's first ten
+two masters look almost alike, why do they differ | first_look lies_on | masters, the reader's first ten
+prove that this file is what its label says | lies_on first_look | masters, the reader's first ten
+put the highlights of render B onto render A | mix | masters, the reader's first ten
+use the glints of the second render in the first | mix | masters, the reader's first ten
+which areas did my mask touch | pieces | masters, the reader's first ten
+pick random spots inside the masked area | pieces | masters, the reader's first ten
+is the master shifted against the window | lies_on | masters, the reader's first ten
+is this render finished or did it break halfway | first_look | masters, the reader's second ten
+are there broken pixels in the big file | first_look | masters, the reader's second ten
+which program made this master | first_look renders | masters, the reader's second ten
+I have a tiff from last week and no notes | first_look renders | masters, the reader's second ten
+is the whole picture the same as my small trial | lies_on | masters, the reader's second ten
+the full render does not match what fold gave me | lies_on | masters, the reader's second ten
+take the eyes from one render and leave the rest | mix | masters, the reader's second ten
+replace a bad area in a master with another render | mix | masters, the reader's second ten
+how many separate spots did I change | pieces | masters, the reader's second ten
+show me everything I altered, one by one | pieces | masters, the reader's second ten
+drop parts of a change that touch the outline | pieces | masters, the reader's newcomer
+try three sets of switches at one place | arms | masters, the reader's hints
+which switch does what | arms price switches | masters, the reader's hints
+how strongly is it drawn | drawing | masters, the reader's hints
+put a merge next to the shots | sheet | masters, the reader's hints
+is one merge noisier | noise_in price | masters, the reader's hints
+compare two merges without knowing which is which | judge blind | masters, the reader's hints
+# The reader of the arms lane (arms/reviews/review-arms.md)
+does the new flag change anything here | arms | arms, the reader
+is the picture softer than the frames it was made from | drawing lost texture | arms, the reader
+# The five practitioners (practice/diary-1.md to diary-5.md)
+torn glint | lost why | practice 1
+glint layer | finish | practice 1
+the merge drew a bright glint darker than every plane | written_by lost why window | practice 1
+the last clamp wrote the darkest plane | written_by | practice 1
+a window that an older build filled | window | practice 1
+how do I open a window folder that lies on disk | window | practice 1
+show before and after as the finished photograph | finish look sheet | practice 1
+show me before and after | look sheet | practice 1
+lay many planes side by side | sheet window | practice 1
+do I have to shoot again | ask lost | practice 2
+where should I look first, which places are weak | texture drawing price | practice 2
+where the light hits the green scarab, its metal goes pale like plaster | shelf:pure | practice 3
+pale metal highlights lose colour | shelf:pure | practice 3
+pale grey dust and crumbs on the legs and in the pits, like chalk | shelf:dust-list shelf:crumbs-two-lights retouch | practice 3
+there is white dust all over its legs | shelf:dust-list shelf:crumbs-two-lights retouch | practice 3
+which light comes out white | develop | practice 3
+make one small tool and put it where the next one finds it | put | practice 3
+a page for the phone with three versions to choose from | offer | practice 4
+make the picture a little darker | develop | practice 4
+take it all back to how it was | undo | practice 4
+what changed since yesterday | undo | practice 4
+log of what was done | undo marks_of | practice 4
+how dark did the picture come out | develop | practice 4
+deep black lacquer metal, bright light kept | shelf:look-b-deep | practice 4
+try sliders on a small copy | develop look | practice 4
+several masters beside one shot | sheet judge | practice 5
+may the long capture begin | peek questions | practice 5
+which of these files may go and which must never | disk guards | practice 5
+which switches made the master differ, black pixels in glints | renders first_look | practice 5
+is there room round the animal | peek | practice 5
+# The lane that laid planes at pit floors, as it typed them (quality-fixes-2026-12-18/qf-pitplanes.md, part 7)
+which plane is sharp at a pit's floor | window lost field texture | pitplanes
+plane for each cell from the shots, not from a merge | texture drawing window | pitplanes
+fold many places each with its own planes | fold | pitplanes
+a placebo with other planes | fold | pitplanes
+mix two folds with a soft mask at many places | mix seam | pitplanes
+lay a patch into a whole master | mix | pitplanes
+how much noise does a fold of fewer planes add | noise_in price | pitplanes
+blind choice between two finished pictures with the sharp shot beside | blind judge | pitplanes
+sharpest single shot beside the picture | lost sheet | pitplanes
+# Calls that were there and were missed (plan/gap-items.md), said as the lane said what it wrote
+grain, ground, rims and glints of one merge against another | price | missed, scarabfine 1
+grain alone | noise_in price | missed, scarabfine 2
+only the planes near the sharp one | fold | missed, scarabfine 3
+shots and arms in one display | sheet | missed, scarabfine 4
+a smaller place out of a kept window | window replay | missed, glintnet 3
+one turn on the card for a test program | queue | missed, glintnet 12
+planes 116 to 168 beside the merge | sheet window | missed, practice 1
+comparing all pairs of masters and a crop sheet | renders | missed, practice 5
+reading the records beside four masters | renders first_look | missed, practice 5
+# Hand work that a call does today (plan/gap-items.md)
+mix two masters by a mask in strips with a record of both | mix | glints 1
+hold a whole master against a window's own fold | lies_on | glints 3
+crops of one shot and several merges in one framing | sheet | glints 5
+every piece of a mask on sheets with its edge | pieces | glints 12
+a net of two pixels beside glints | price | glints 8
+two whole masters held against each other for a shift | mix lies_on | glints 18
+keep engine merges as arrays to use again | arms | glintnet 7
+where did the hairs go, a map with a count | drawing | lostdrawing
+leave one crumb as it was | remake | finish, a newcomer
+make the chosen picture again on the newer merge | remake | finish, a newcomer
+where is the animal sharpest | shelf:slices-by-height shelf:pour-of-focus studies | studies, the reader
+a plate with names | compose | studies, the reader
+# The first reader of the shelf, before he had read a card (m2a/review/complaints.md)
+there is a milky veil over the dark parts between the legs | fold foreign window shelf:haze shelf:veil-seam | complaints
+the shiny back is one big white patch with no colour left in it | shelf:roll-off shelf:pure develop layer | complaints
+the background is dark grey, not black | develop layer shelf:ground shelf:soft-floor | complaints
+the hairs have bright outlines round them | shelf:peel-glow shelf:soft-floor window price | complaints
+the whole beetle looks flat, like a cardboard cut-out | develop shelf:split shelf:look-b-deep | complaints
+everything is a bit soft when I zoom right in | lost drawing texture | complaints
+there are little specks of dust all over the wing cases | retouch shelf:dust-list shelf:crumbs-two-lights | complaints
+I want names and thin lines pointing at the parts, like in an old museum book | compose | complaints
+the greens are so strong they look fake | develop | complaints
+the file is too big to send by e-mail | develop guards | complaints
+# Nothing fits
+my camera battery runs out before the stack is done | none | complaints
+I want to hear the wings buzz | none | complaints
+which species is this | none | complaints
+the horizon behind the ship is crooked | none | complaints
+is the lens cap still on | none | the author's, near
+how much does a second lens cost | none | the author's, near
+my beetle fell off its pin | none | the author's, near
+where can I buy a rare butterfly | none | the author's, near
+the lamp flickers | none | the author's, near
+clean the sensor of the camera | none | the author's, near
+how do I dry a wet insect | none | the author's, near
+can I sell this photograph | none | the author's, near
+what is the weather for the weekend | none | the author's, far
+remind me to call the dentist | none | the author's, far
+my keyboard is broken | none | the author's, far
+write a letter to my landlord | none | the author's, far
+how do I tie a tie | none | the author's, far

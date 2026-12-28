@@ -214,6 +214,7 @@ fn third_a2_a_line_end_inside_a_string() {
 fn third_a3_two_line_ends_and_other_line_ends() {
     let (room, l) = held_room("a3", "");
     for end in ["\n\n", "\r\n", "\n\0\0\0", ""] {
+        let _ = std::fs::remove_file(strehl_edit::history::history_spare_path(&room.edits()));
         std::fs::write(room.file(), l.join("\n") + end).unwrap();
         assert!(
             again(&room).read_only().is_none() && again(&room).noticed().is_empty(),

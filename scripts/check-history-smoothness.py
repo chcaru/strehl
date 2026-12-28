@@ -130,7 +130,9 @@ def an_agents_step(program, edits, tint):
 def a_history(program, edits, lines):
     """So many lines beside the copy: two by the model, and the second again and again, each with its check."""
     path = edits.with_name(edits.name.replace(".strehl-edits.json", ".strehl-history.jsonl"))
-    path.unlink(missing_ok=True)
+    spare = path.with_name(path.name.replace(".jsonl", ".spare.jsonl"))
+    for old in (path, spare):
+        old.unlink(missing_ok=True)
     an_agents_step(program, edits, 0.1)
     text = path.read_text(encoding="utf-8").splitlines()
     line = json.loads(text[-1])
@@ -141,7 +143,8 @@ def a_history(program, edits, lines):
         body = json.dumps(line, separators=(",", ":"), ensure_ascii=False)[:-1]
         check = hashlib.sha256(body.encode()).hexdigest()[:16]
         text.append(f'{body},"check":"{check}"}}')
-    path.write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
+    for there in (path, spare):     # as it is after every line: the second copy has them all
+        there.write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
     got = ask(program, edits, "settings")
     if got["noticed"] or got["read_only"] or got["last"] != lines - 1:
         raise RuntimeError(f"the made history does not read: {got['noticed'] or got['read_only'] or got['last']}")

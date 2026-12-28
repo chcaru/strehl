@@ -854,7 +854,10 @@ impl StrehlApp {
             pinned: false,
             imported: None,
         });
+        let edits = self.start_edits();
+        let photo = edits.as_ref().map(|(photo, _)| photo.clone());
         let request = RenderRequest {
+            history_of: photo.filter(|_| self.editor.history.on),
             cpu_fold,
             executable: engine.clone(),
             source: stack.directory.clone(),
@@ -864,7 +867,7 @@ impl StrehlApp {
             worker_threads: Some(self.controls.workers),
             settings: self.controls.settings.clone(),
             retain_master: true,
-            recipe: self.start_edits().map(|(_, recipe)| recipe),
+            recipe: edits.map(|(_, recipe)| recipe),
         };
         self.launch_render(request);
     }

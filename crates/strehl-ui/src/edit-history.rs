@@ -310,8 +310,11 @@ pub(super) fn picture_of(edits: &Path, word: Word) -> Picture {
         let shut = history.shut_out(&the_person(), || read_settings(edits));
         picture.shut_out = Some(match shut {
             Ok(shut) => format!(
-                "Shut out of this photograph's history: {}. The history as it was is kept beside \
-                 it, in {}",
+                "{}: {}. The history as it was is kept beside it, in {}",
+                match shut.lines.is_empty() && !shut.put_back.is_empty() {
+                    true => "This photograph's history is whole again",
+                    false => "Shut out of this photograph's history",
+                },
                 shut.said.join(". "),
                 shut.kept_as
             ),
@@ -532,8 +535,10 @@ struct Worker {
     shown: Vec<u64>,
     /// The last line that the window was shown, with its check.
     seen: Option<(u64, String)>,
-    /// The file's length and time when it was last read here; none to look once more.
+    /// The file's length and time when it was last read here.
     file: Stat,
+    /// Look once more, whatever these say.
+    look_again: bool,
     /// The same before it was last read, whoever asked. A window that hears of another
     /// file under the photograph's name compares with this: what is written between the
     /// reading and the hearing is news to it.
@@ -608,7 +613,7 @@ impl Worker {
                     hands_step = hands && went.is_err();
                     self.answered += 1;
                     // Another hand may have added right after: look once more.
-                    self.file = None;
+                    self.look_again = true;
                     went.map(|()| true)
                 }
                 Err(RecvTimeoutError::Timeout) => self.look(),
@@ -794,13 +799,10 @@ impl Worker {
     /// Did another hand add to the file?
     fn look(&mut self) -> anyhow::Result<bool> {
         let file = history_stat(&self.start.edits);
-        if file == self.file || (file.is_none() && self.history.is_none()) {
+        let again = std::mem::take(&mut self.look_again);
+        if (file == self.file && !again) || (file.is_none() && self.history.is_none()) {
             return Ok(false);
         }
-        anyhow::ensure!(
-            file.is_some(),
-            "The history file beside this photograph is gone"
-        );
         let end = |h: &History| h.check(h.last()).map(str::to_owned);
         let stood = self.history.as_ref().and_then(end);
         self.before = file;
@@ -808,11 +810,16 @@ impl Worker {
             Some(history) => history.read_again()?,
             None => History::open(&self.start.edits)?,
         };
+        // With its second copy it is there still.
+        anyhow::ensure!(
+            file.is_some() || self.history.is_some(),
+            "The history file beside this photograph is gone"
+        );
         self.file = file;
         Ok(self
             .history
             .as_ref()
-            .is_some_and(|h| h.read_only().is_some() || end(h) != stood))
+            .is_some_and(|h| h.read_only().is_some() || h.lost_its_end() || end(h) != stood))
     }
 
     /// The history, begun if there is none, with Strehl's own step in it if the
@@ -1307,6 +1314,7 @@ impl HistoryLink {
             shown: Vec::new(),
             seen: None,
             file: None,
+            look_again: false,
             before: None,
             save,
             tell,

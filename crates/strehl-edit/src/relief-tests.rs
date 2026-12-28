@@ -558,6 +558,55 @@ fn a_cover_and_a_region_move_only_what_lies_under_them() {
     );
 }
 
+/// What is not the subject's own light is not in what Relief measures: a dust dot, a key
+/// area, and the finer controls of a region that are there without it. The control is
+/// Relief as it was before; a control of the whole picture is in it both ways.
+#[test]
+fn dust_key_areas_and_a_regions_finer_controls_are_not_measured() {
+    let (_, recipe) = bare(64);
+    let mut other = recipe.clone();
+    other.ground_spots.push(crate::GroundSpot {
+        frame: [64, 64],
+        origin: [0, 0],
+        lit: vec![[12, 12, 14]],
+        edge: Vec::new(),
+        enabled: true,
+    });
+    other.key_areas.push(crate::KeyArea {
+        region: "eye".into(),
+        choice: crate::KeyChoice::Keep,
+        outline: None,
+        extra: Default::default(),
+    });
+    let treatment = |region: Option<&str>| crate::SpatialTreatment {
+        version: 1,
+        target_region: region.map(Into::into),
+        parameters: Default::default(),
+        amount: 0.7,
+        bounds: [[0.0, 0.0], [1.0, 1.0]],
+        width: 2,
+        height: 2,
+        levels: 3,
+        log_min: -8.0,
+        log_max: 2.0,
+        tone_ev: vec![
+            -0.1, 0.05, 0.2, 0.2, 0.1, -0.1, 0.3, 0.0, -0.1, 0.2, 0.2, 0.1,
+        ],
+        color_gain: vec![1.0, 1.1, 1.02, 1.15],
+        delivery_ceiling: 2.0,
+        centering_ev: 0.0,
+    };
+    other.spatial.push(treatment(Some("eye")));
+    assert_eq!(*measured(&other), recipe);
+    let whole = |mut r: DevelopmentRecipe| {
+        r.spatial.insert(0, treatment(None));
+        r
+    };
+    assert_eq!(*measured(&whole(other.clone())), whole(recipe));
+    other.relief_bare = false;
+    assert_eq!(*measured(&other), other, "the control");
+}
+
 /// Under a heal the gain comes from where its light comes from. A bright crumb on
 /// smooth skin: what the gain of the crumb itself would leave is seen as its shape.
 #[test]

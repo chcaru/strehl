@@ -17,7 +17,9 @@ How a call carries its help, for whoever builds the next one:
     not build, `name: what to do until then`. A refused call prints that line. Name no call that is not built.
  8. Write a docstring on every class that you hand out, with its attributes, and on its properties:
     `help(thing)` reads them. Take your line out of `planned.py`.
- 9. Run `python scripts/test-help.py`, with BENCH_PROGRAM naming a built strehl.
+ 9. Give it a block in `asked.txt`: a dozen ways in which people ask for it who do not know it. The search
+    of this file reads them, and a test counts them.
+10. Run `python scripts/test-help.py`, with BENCH_PROGRAM naming a built strehl.
 """
 import ast
 import builtins
@@ -180,7 +182,7 @@ PYTHON = (                                      # `python scripts/bench python`:
     'In the folder of the repository type the line below. It installs the versions of the list, and takes away other versions of the '
     'same packages. To leave your Python as it is, make one for the bench first, with python -m venv and the name of a new folder, and '
     'start both, this line and the bench, with the python that lies in it.',
-    ('Why a start asks for all seven', 'every start loads five of them. pillow and fonttools are loaded only by some calls, such as compose, develop and remake. The bench does not start without these two either: so you type one line, once, and no call stops for them in the middle of your work. They are small.'),
+    ('Why a start asks for all seven', 'every start loads four of them. pillow, scipy and fonttools are loaded only by some calls, such as compose, develop, peek and remake. The bench does not start without these three either: so you type one line, once, and no call stops for them in the middle of your work.'),
     ('Why no other Python', 'an older one cannot read the code or this tifffile, and for a newer one there is no built numpy or scipy of the list. Where several are installed, {start} scripts/bench starts one that fits.'),
     ('Another version of a package', 'the bench starts all the same. The list has the versions of one PC on which the tests pass, and nobody has tried others. '
      'If a call fails or a number differs, try the version of the list first.'),
@@ -725,55 +727,65 @@ def _shelf(words):
     return out.getvalue().splitlines() if got else [], any(len(e.shared) > (len(_stems(words)) > 1) for e in got)
 
 
+BY_HAND = ("By hand, on a picture: look(your_function, at=(x, y)) shows what code of yours makes of a place, field(S, 'master') hands "
+           'you its light as an array, and window(...) every shot of a place. put keeps what you wrote for the next animal.')
+
+
+@functools.lru_cache(maxsize=2)
+def _ready_to_ask(cards):
+    from .asked import Asked
+    return Asked(cards)
+
+
 def search(words):
-    """The nearest calls, tools and words of the bench. Two words must be shared, or the answer says that nothing
-    fits and names what is nearest. Such an answer is written down."""
-    asked, typed, cards = dict.fromkeys(_stems(words)), ' '.join(words.lower().split()), []
-    for kind, name, sentence, said, little in _cards():
-        said = ' '.join(said.split())
-        cards.append([kind, name, sentence, set(_stems(f'{name} {said}')), set(_stems(little)), said])
-    many = lambda s: sum(s in c[3] or s in c[4] for c in cards)
-    worth = {s: 1 / (1 + many(s)) ** 0.5 for s in asked if many(s)}
-    found = []
-    for kind, name, sentence, much, little, said in cards:
-        score = sum(w * (1 if s in much else 0.25 if s in little else 0) for s, w in worth.items())
-        score += 0.5 * any(' ' in p and p in typed for p in said.split(', '))       # a whole phrase, as typed
-        if score > 0:
-            found.append((-score, kind, name, sentence, [s for s in worth if s in much], [s for s in worth if s in little]))
-    found.sort(key=lambda f: f[0])
-    calls = [f for f in found if f[1] != 'word']
-    best = [f for f in calls if f[0] <= calls[0][0] * 0.5][:5] if calls else []
+    """The nearest calls, tools and words of the bench, by how people ask: asked.py weighs them. Where nothing lies near enough, or
+    the question is about what the bench does not do, the answer says so, and how it goes by hand. Such an answer is written down.
+    Where the first call is a guess, it says that too, and names the next as its equals."""
+    from .asked import DOUBT, read
+    every = list(_cards())
+    cards = {name: (kind, sentence, said, little) for kind, name, sentence, said, little in every if kind != 'word'}
+    asker = _ready_to_ask(tuple((name, f'{sentence}, {said}', little) for name, (_, sentence, said, little) in cards.items()))
+    how, about, calls = read(asker.ask(words))
+    best = [f for k, f in enumerate(calls[:5]) if f[0] >= calls[0][0] * (0.35 if k < 3 else 0.6)]
+    fits, outside = how in ('sure', 'doubt'), how == 'outside'
+    if outside:                                 # a call that scores well is named even so
+        best = [f for f in best[:3] if f[0] >= DOUBT]
     tools, a_tool = _shelf(words)
-    fits = any(much and (len(much) + len(set(little) - set(much)) > 1 or len(asked) == 1) for *_, much, little in best)
     if not fits:
         note = _home() / 'help-found-nothing.txt'
         with open(note, 'a', encoding='utf-8') as f:
             f.write(words.replace('\n', ' ') + '\n')
-        out = _wrap((f'No call fits "{words}", but a tool or a study of the shelf comes near, below. ' if a_tool else
-                     f'Nothing here fits "{words}", as far as its words go. ') + f'It is written down in {note}, for '
+        out = _wrap((f'No call fits "{words}", but a tool or a study of the shelf comes near, below. ' if a_tool and not outside else
+                     f'Nothing here fits "{words}", as far as its words go. ') + (asker.says[about] if outside else BY_HAND) + f' It is written down in {note}, for '
                     f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
-        out += ['', 'Nearest call, by a single word:'] if best else []
+        out += ['', 'If it is about a photograph after all, the nearest, and none is certain:' if outside else 'Nearest, and none is certain:'] if best else []
+    elif how == 'doubt':
+        out = _wrap(f'Nearest to "{words}", but this is a guess: where the match is as weak as here, or the second lies as close, the first '
+                    'name is wrong nearly every other time. Read these as equals:', 98) + ['']
     else:
         out = [f'Nearest to "{words}":', '']
-    for _, kind, name, sentence, *_ in best:
-        out += _wrap(f'{name} ({kind}): {sentence}', 98, '  ', '      ')
-    words = [f for f in found if f[1] == 'word']
-    if words:
+    for _, name in best:
+        out += _wrap(f'{name} ({cards[name][0]}): {cards[name][1]}', 98, '  ', '      ')
+    if how == 'doubt' and about:
+        out += ['', *_wrap(f'Or it is none of them. {asker.says[about]}', 98)]
+    typed = set(_stems(words))
+    meant = [(name, sentence) for kind, name, sentence, *_ in every if kind == 'word' and typed & set(_stems(name))]
+    if meant:
         out += ['', 'Words:']
-        for _, _, name, sentence, *_ in words:
+        for name, sentence in meant:
             out += _wrap(f'{name}: {sentence}', 98, '  ', '      ')
-    if tools and not a_tool:
-        out += ['', "No tool on the shelf shares two of these words. shelf('...') shows those that share one, yours too."]
-    elif tools:
+    if tools and not a_tool and not outside:
+        out += ['', "None of the nearest tools on the shelf shares two of these words. shelf('...') shows them, and yours too."]
+    elif tools and not outside:
         out += ['', 'On the shelf of shared tools:']
         for line in tools:
             out += _wrap(line, 98, '  ', '      ')
     if fits:                                    # by hand: the first, and another that lies as near
-        for score, _, name, *_ in best[:3]:
-            if name in _planned() and score <= best[0][0] * 0.75:
+        for score, name in best[:3]:
+            if name in _planned() and score >= best[0][0] * 0.75:
                 out += ['', *_by_hand(name)]
     if best:
-        out += ['', 'A whole page: ' + ', '.join(f'{SHELL} {f[2]}' for f in best[:3])]
+        out += ['', 'A whole page: ' + ', '.join(f'{SHELL} {name}' for _, name in best[:3])]
     return '\n'.join(out)
 
 

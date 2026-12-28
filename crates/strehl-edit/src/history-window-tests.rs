@@ -294,7 +294,7 @@ fn a_file_that_nobody_spoke_of_is_known_by_what_it_holds() {
     assert_eq!(photo.open().found(&now).unwrap(), None);
     assert_eq!(photo.open().last(), 6);
     // Another build moved another slider on what the last save had left.
-    std::fs::write(history_path(&photo.edits()), text).unwrap();
+    photo.put(&text);
     let mut theirs = now.clone();
     theirs.global.contrast = 33.0;
     let mut history = photo.open();
