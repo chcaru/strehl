@@ -5,8 +5,9 @@ Step P2 of the toolbox's plan (history, hold, layers inside the program) lies on
 against the code of main f7150de99, mended what still stood, and prepared the trials that only the root
 may run. A second round took what the independent reader found: it stands under "The second round".
 **The switch stays off. Nothing is installed. No real photograph was opened, and nothing was timed.**
-The first round was read by an independent reader (`reviews/review-history-on.md`). All checks of the
-second are author-run until somebody has read them.
+The first two rounds were read by an independent reader (`reviews/review-history-on.md`). A third, small
+one took what that reader found in the second: it stands under "The third round". Its checks are
+author-run until somebody has read them.
 
 Words: MEASURED was run here with the command given. VERIFIED was read in the code. ARGUED was neither.
 
@@ -108,49 +109,84 @@ on (`relief_that_is_set_here_lets_a_cover_act_where_it_lies`).
 
 ## For the root to run
 
-In Git Bash, from the root of this checkout. `$S` is a scratch folder that exists, `$PHOTO` a finished
-picture of about 60 million pixels in its render's folder; nothing else is to be filled in. Take a turn
-on the card before each line but the first three. Every line sets the four folders itself, so no program
-reads a setting of the owner's.
+**What it needs.** Three programs of one build: the desktop `strehl-ui.exe` and `strehl-history.exe`,
+both for the trial and for `check-history-smoothness.py`; `strehl.exe` for neither. They are built with
+NASM on the PATH, by turns in the builders' queue:
+
+```
+cargo build --release --locked -p strehl-edit -p strehl-ui --bin strehl-history --bin strehl-ui
+```
+
+The desktop here is a file in scratch that the scripts start with settings of their own. It is never the
+installed one. These were built so from 37d13df39; what came after it is tests, scripts and this page.
+
+| Program | SHA-256 |
+| --- | --- |
+| `strehl-ui.exe` | `8b771a7c224abd3fe1fe395dc38846dfa9506c19256e18ab1089453321968f8d` |
+| `strehl-history.exe` | `e25b1ceb751f328ef0f5ce907e061db2837a9f7f0385e4d339f49fd355828816` |
+
+**The photograph.** A finished picture of more than 55 million pixels in the folder of its render, with
+its linear `master.tiff` beside it, without a layer, with Relief not at 1, and not open in the owner's
+window. It is only read. `S` is a scratch folder outside every library and every capture. Lines 4 and 6
+want twice the files of the photograph and 6 GB each, line 5 three times and 12 GB; `$S/layer` and
+`$S/timed` can go as soon as they are judged, and line 7 needs `$S/real`. Fill in `S` and `PHOTO`,
+nothing else.
+
+In Git Bash, from the root of this checkout. First the shell, once:
 
 ```
 S=G:/strehl-work/tb-history-on/trial; B=G:/strehl-work/tb-history-on/bin/release; PHOTO=...
-mkdir -p $S/l $S/r $S/t; (cd $B && sha256sum -c SHA256SUMS.txt)
 T=experiments/agent-toolbox-build/history-on/trial.py; P="--exe $B/strehl-ui.exe --history $B/strehl-history.exe"
+mkdir -p $S/l $S/r $S/t
+```
 
+Then these, in this order. Each sets the four folders itself, so no program reads a setting of the
+owner's. **Go on only if the one before has passed.**
+
+```
+# 1
+(cd $B && sha256sum -c SHA256SUMS.txt)
+# 2, card
 LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --made --out $S/made
+# 3
 LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --photo "$PHOTO" --out $S/real --dry
-LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --photo "$PHOTO" --out $S/real --measure
+# 4, card
+LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --photo "$PHOTO" --out $S/real
+# 5, card
+LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --photo "$PHOTO" --out $S/layer --layer
+# 6, card, quiet PC only
+LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --photo "$PHOTO" --out $S/timed --measure
+# 7, card, quiet PC only
 LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B scripts/check-history-smoothness.py \
     --exe $B/strehl-ui.exe --history-program $B/strehl-history.exe --run $S/real/run \
     --second-run $S/real/without --catalog $S/real/both-projects.json --out $S/smooth
 ```
 
-The release programs were built from a88cfed63; what came after it is tests, scripts and this page.
-
-| Program | SHA-256 |
+| Line | It has passed when |
 | --- | --- |
-| `strehl-ui.exe` | `bc9d7e08c0e5b6105fe87ee54b69fefee08e3de4b176547216544c3d7d0122fa` |
-| `strehl-history.exe` | `9b66ebf0b1e3ff0000a5e992634beec8fbbaf20742c9a27642a883d33ca3c522` |
-| `strehl.exe` | `71df7b4af695fcfb140b860f596de029ba2713bde7eb1e57413cc44caad7acf7` |
+| 1 | every program says `OK` |
+| 2 | it ends with 0 and its last line is `all ok`: the script itself works on this PC |
+| 3 | it ends with 0 and says `in the way: nothing`. Look that it says more than 55 million pixels, that a linear master lies beside it, and that it carries no layer |
+| 4 | 0 and `all ok`. Look that six exports are named, each "the same as with the setting off", none "in length only"; and that the photograph that was named is as it was. Open `real/run/trial-*.png` once beside the owner's own export |
+| 5 | 0 and `all ok`. Look that each export says "the layer is in it, and nowhere else", and that with the setting off each is refused. Open `layer-png` once: a blue square, right and below the middle |
+| 6 | 0 and `all ok`; then compare its seconds and its largest memory, on against off. No limit is written for them: the root judges, and what is left over the setting off is the owner's to accept (rule 51) |
+| 7 | it ends with 0. With 1, once more: a regression counts when it comes twice. With 2 the PC was restless or a launch failed: there is no verdict |
 
-What they do, in that order:
+Another end of lines 2, 4, 5 and 6: something is wrong, or it could not go on, and the last line says
+which. Line 3 ends with 2 where something is in the way, and names it.
 
-1. The trial on a drawn picture: does the script itself work here?
-2. `--dry`: it writes nothing and says what is in the way.
-3. **The trial on a copy** (condition 5, and the last lines of lane 4). It copies the photograph into
-   `--out`, works on the copy only, and shows at the end that the original is as it was. `--measure`
-   prints seconds and the desktop's largest memory, on and off: they mean something on a quiet PC only.
-   Exit 0: all ok. 1: something is wrong. 2: it could not run.
-4. **Smoothness, on and off** (condition 9), on the copies that the trial leaves, on a quiet PC. Both
-   arms in turns, five pairs, with 10 lines and with 5,000. Exit 0: no regression. 1: one; repeat it
-   once. 2: the PC was restless or the history did not work. It was launched by nobody yet: only its
-   copying was tried.
+**Not while the PC is busy:** lines 6 and 7, for nothing that they print counts beside a build, a
+render, a capture or a game. Lines 1 to 5 compare pictures and lines, and may run beside other work, by
+turns on the card and with room in memory for a desktop with this photograph. On a full PC a line may
+say that the window did not follow in two minutes: then that one is run again.
 
-The second copy of the history writes once more for each line. Lines 3 and 4 time that as well (rule
-51). **One thing more is owed that no script does:** a real render of a small stack, asked from a
-photograph with a hold, in a desktop with the setting on. The tests do that with an engine that only
-copies files.
+If a run has to be stopped by force: end its desktop by the number in `session-*.json` of its `--out`,
+and no other. Each run wants an `--out` that is not there yet. Afterwards `$S` can go as a whole.
+
+Line 7 was launched by nobody yet: only its copying was tried. The second copy of the history writes
+once more for each line; lines 6 and 7 time that as well (rule 51). **One thing more is owed that no
+script does:** a real render of a small stack, asked from a photograph with a hold, in a desktop with
+the setting on. The tests do that with an engine that only copies files.
 
 **At the owner's desktop**, in this order, with what each has to show:
 
@@ -196,8 +232,9 @@ into a second file too, `<photo>.strehl-history.spare.jsonl`, once the first has
 - A damaged line that the second has whole is put back, not shut out.
 
 Its limits. A history from before this build, or made with the setting off, has no second copy until its
-next line with the setting on. If both files are lost while no window is open, nobody can say so. Who
-takes a history away on purpose takes both files. It costs one more write a line, and it is not timed.
+next line with the setting on. If both files are lost while no window is open, it is said only where
+something else of the history lies there still: see the third round. Who takes a history away on purpose
+takes both files. It costs one more write a line, and it is not timed.
 
 Faults of mine in this that were found on the way, each with a test now:
 
@@ -293,12 +330,114 @@ held, and passed in the others. Whether main fails as often was not measured.
 
 **Still owed before the switch goes on**
 
-- An independent reader for this round.
+- An independent reader for the third round.
 - The trial on a real photograph of about 60 million pixels; smoothness, time and memory, with the
   second copy's write in them.
 - A real render of a stack from a photograph with a hold.
 - The acts at the owner's desktop.
-- A trial on a photograph that has a layer already: `trial.py` cannot do that.
+
+## The third round
+
+**1. A lost hold was called a piece.** Two lines, both whole, had one number, and the second was a hold.
+The person shut it out and was told "a piece of line 9, which stands whole, was taken out". The cause:
+the words for a piece asked whether *any* whole line begins with this text, and the line begins with
+itself. Now a piece is only what is shorter than the line that counts, and begins as that line does. The
+test failed first (`a_second_line_that_is_shut_out_is_called_what_it_was`: a hold, a limit, a version,
+an undo; at the end and in the middle; first and second of the two).
+
+What a person is told now, for each line that is shut out:
+
+| What stood there | What is said |
+| --- | --- |
+| A damaged line that the second copy has whole | line 9 was damaged and is back as it was, from the second copy |
+| A damaged hold or limit | line 9 was damaged and is shut out; it was: hold. It holds nothing now: set it again |
+| Another damaged line | line 9 was damaged and is shut out; it was: step |
+| A damaged line that says nothing of itself | line 9 was damaged and is shut out; what it was cannot be read. If it was a hold or a limit of yours, set it again |
+| A second whole line of one number, a hold or a limit | a second line 9 was shut out; it was: hold. It holds nothing now: set it again |
+| Another second whole line | a second line 9 was shut out; it was: step |
+| The beginning of a line that stands whole beside it | a piece of line 9, which stands whole, was taken out |
+| Text without a number | a piece was damaged and is shut out, then as for a line. Nothing, where a line beside it came back and no line was lost: it was what was left of that one |
+
+The first of two whole lines goes, and not the second, where the next line was written after the second.
+The same line twice, letter for letter, is no damage and closes nothing. One doubt stays, on the safe
+side: where a line stands whole and a torn copy of it that does not begin as it does lies beside it, a
+hold is called lost that still holds.
+
+**2. The eight checks without a test.** Seven have one now. The eighth was no check: a word in the new
+render's own step that said what that step had seen, which is what it sees without the word (VERIFIED).
+It is taken out.
+
+| What was taken out | The test that sees it now |
+| --- | --- |
+| The check against the line before, and the one against the line after, each alone | `a_damaged_line_comes_back_from_the_second_copy` |
+| A second copy that ends in half a line; one without its last line end | `a_second_copy_that_was_cut_itself_gives_what_it_has` |
+| Zeros left behind what comes back | `an_end_that_is_gone_is_said_and_comes_back` |
+| The reading again when the first file is begun in between | `a_history_that_was_begun_in_between_has_lost_nothing` |
+| The word in `render.log` | `a_render_whose_history_did_not_come_along_says_so_in_its_log` |
+
+These seven passed at once: the code was right, and nobody had held it.
+
+**3. Both files lost with no window open** is said now, where it can be known. Beside a history lie the
+pixels of its layers and merges, and copies that were put aside; and an emptied second file shows by
+itself that it had lines. Where one of these is there and no history is, the next opening says: "The
+history of this photograph is gone: its two files are away or empty, though … lies there. The picture
+and its settings stand. Its steps and versions are not here any more, and nothing that you held is held:
+hold it again". A new history begins with that line and says it for good; bench and `strehl-history` say
+it too. It costs a look into one folder, and only where a photograph has no history.
+
+It cannot cry wolf in these, each with a test (`a_photograph_that_lost_nothing_is_never_told…`): a
+photograph that never had a history; a copy of a picture and its settings alone; a first step that was
+refused after its file was kept, whose history was taken back; the setting off. **What stays silent:**
+where both files are taken away, a photograph without a layer, a merge or a mended damage has nothing
+left that shows it; and two files that were cut at the same line read as whole. To say those too, a
+third file or a word in the settings file would be needed. The third could go with the other two, and
+the settings file is read by a Strehl of before: neither was built.
+
+**4. The trial carries a layer.** `trial.py --made` lays a square of light before the curve first, and
+it goes through the seventy steps, the undo, the restart and every export, HDR as well. Each export has
+the square and nothing else that differs. With the setting off a layer is refused, on main too: the
+trial shows that each export is refused in words and that the settings file stays as it was. The
+comparison with the setting off is made while the layer is switched off; then it is switched on again
+and the picture is the one from before. It stays through Relief, a second layer, the spoilt line and the
+lost end. A photograph that has layers already carries those; `--layer` lays one on any other.
+
+**5. For the root**: one list of commands, above, with what to look at after each.
+
+### What was run in the third round
+
+**The trial** on a drawn picture with a layer, three times with the release programs above: all ok. Once
+more on a drawn picture that had a history with a layer before the trial began: all ok. The first run of
+the new script called one thing WRONG that was its own: beside a file with a layer lies a `.made.toml`,
+and it had counted that as a picture.
+
+**Off against main of today** (7da62a744, the reader's programs of the merged tree), my own commands
+(MEASURED): the desktop, 32 commands, their exports and every file beside the photograph the same;
+`strehl develop` 108 of 108 alike; `strehl-history` 26 of 26 questions alike and every line of the file;
+the bench, 133 calls with the same words. The snapshots differ in clock times, in names drawn by lot,
+and in the sums of the two preset files: main against itself differs in the same. Against main before
+this work the six points above are still all that was found: `strehl develop` 98 of 108, the ten with
+`bare`; `strehl-history` 22 of 26, the call `shut out` and the empty file.
+
+**Checks against tests**, each taken out by itself:
+
+| Part | Held by the code | Seen by a test |
+| --- | --- | --- |
+| The model (`strehl-edit`) | 102 | 102 |
+| The window (`strehl-ui`) | 29 | 29 |
+| The bench (`scripts/bench/history.py`) | 16 | 16 |
+
+In them: the reader's eighteen less the one that was no check, and 14 of this round's own words. All 131
+in Rust were taken out in this round; after the last small change those of the lost history and of the
+words once more. Of the bench only the new one was.
+
+**Suites** on the last code: `strehl-edit`, the whole crate, 460 passed (5 ignored); `strehl-cli`, the
+whole crate, 905 passed (45 ignored) and one failed, the example in the words of `Command::Stack`, which
+fails on main too; `strehl-ui --bins` 2,254 passed (67 ignored). `test-history.py` has 76 tests: with
+the programs 75 passed and one was skipped, without them 4 run and 72 are skipped, exit 0. One run of it
+failed before that, in a test of the ground: the PC had less than 10 GB free and `strehl develop` was
+stopped for it. `test-history-file.py` 7 and one skipped, `test-check-history-smoothness.py` 10 and one,
+`test-bench.py` 27, `test-bench-gaps.py` 75, `test-bench-p1.py` 69, `test-trial.py` 1. Clippy with `-D
+warnings` on `strehl-edit` and `strehl-ui`, tests as well: clean.
 
 ## What was run in the first round
 
@@ -347,8 +486,7 @@ stopped: it takes the card too long); clippy with `-D warnings` on `strehl-edit`
 - The trial on a real photograph, smoothness, time and memory (conditions 5 and 9): prepared, not run.
 - The acts at the owner's desktop (conditions 2, 3, 4 and 8): written down, not done.
 - The steps of the settled table that say "stays".
-- A trial on a photograph that has a layer already: `trial.py` copies its history for the one arm and
-  not for the other, so the exports with the setting off are refused there. Take one without layers.
+- A trial on a photograph that has a layer already: done in the third round, on a drawn picture.
 
 ## Lines written by hand, for no bench call did it
 
@@ -360,5 +498,6 @@ asking it and waiting until it rests (`ctl`, `do`, `rest`), an export by the win
 In `test-trial.py`: a window made of nothing, that takes a step between two looks.
 
 Counted from git, round one: 2,940 lines added in code and tests (1,209 of them in tests); round two:
-2,101 (1,398 in tests). In both the bench was called for two things, `layer` and `undo`, in the trial.
-This lane builds the bench and the program; it worked on no photograph.
+2,101 (1,398 in tests); round three: 546 (313 in tests). In all three the bench was called for two
+things, `layer` and `undo`, in the trial. This lane builds the bench and the program; it worked on no
+photograph.

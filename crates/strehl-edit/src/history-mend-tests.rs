@@ -131,6 +131,68 @@ fn one_bad_line_of_any_kind_does_not_lose_the_rest() {
     }
 }
 
+/// Two whole lines with one number: the one that is shut out held something, or did
+/// something, and that is said by its name. Only what is left of a line that stands whole is
+/// a piece.
+#[test]
+fn a_second_line_that_is_shut_out_is_called_what_it_was() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let stood = made.open().lines().to_vec();
+    let whole = lines(made.text().as_bytes());
+    let settings = made.open().settings(0).unwrap();
+    let again = ". It holds nothing now: set it again";
+    let end = whole.len() - 1;
+    for (act, told) in [
+        ("hold", again),
+        ("limit", again),
+        ("keep", ""),
+        ("undo", ""),
+    ] {
+        let line = stood.iter().find(|l| l.is(act)).unwrap();
+        // At the end, where the first of two counts; and in the middle, where the one that
+        // the next line was written after counts, though it stands second.
+        for (n, first) in [(end, false), (3, true), (3, false)] {
+            let mut second = line.clone();
+            (second.n, second.prev) = (n as u64, stood[n].prev.clone());
+            (second.of, second.pins) = (Vec::new(), Vec::new());
+            let mut second = written(&mut second).unwrap();
+            second.push(b'\n');
+            let mut text = whole.clone();
+            text.insert(if first { n } else { n + 1 }, second.clone());
+            let (photo, mut history) = made.with(&text.concat());
+            save(&photo.edits(), &settings);
+            let why = history.read_only().unwrap();
+            assert!(
+                why.contains(&format!("two lines have the number {n}")),
+                "{why}"
+            );
+            let done = shut(&mut history, &photo.edits()).unwrap();
+            let said = format!("a second line {n} was shut out; it was: {act}{told}");
+            assert_eq!(done.said, [said], "{act} at {n}");
+            assert_eq!((&done.lines[..], &done.put_back[..]), (&[][..], &[][..]));
+            assert!(photo.text().into_bytes() == whole.concat());
+
+            // Cut short it is no piece of the line that stands either.
+            if n == end {
+                let half = second.len() - 30;
+                let mut cut = second[..half].to_vec();
+                cut.push(b'\n');
+                let mut text = whole.clone();
+                text.insert(n + 1, cut);
+                let (photo, mut history) = made.with(&text.concat());
+                save(&photo.edits(), &settings);
+                let said = match shut(&mut history, &photo.edits()) {
+                    Ok(done) => done.said.join("; "),
+                    Err(why) => format!("{why:#}"),
+                };
+                assert!(!said.contains("stands whole"), "{act}: {said}");
+                assert!(said.contains(act), "{act}: {said}");
+            }
+        }
+    }
+}
+
 fn slide_on(history: &mut History) {
     made(history, &me(), &turn(|r| r.global.whites = 9.0));
 }

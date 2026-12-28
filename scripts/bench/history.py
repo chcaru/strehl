@@ -979,6 +979,8 @@ class History(list):
 
     def __repr__(self):
         if not self and not self.read_only:
+            if self.noticed:                        # both of its files went, and something of it lies there still
+                return f'{"; ".join(self.noticed)}.'
             return 'No history yet: nobody has made a step here.'
         rows = [r for r in self if self.everything or r.act != 'saved']    # the book-keeping of the settings file
         shown = rows if self.everything else rows[-40:]

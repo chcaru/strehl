@@ -82,7 +82,6 @@ impl History {
         asked.layers = Vec::new();
         let say = Say {
             name: "the settings that this render was asked for with".into(),
-            shown: Some(copy.steps_on(0)),
             ..Say::default()
         };
         copy.step(&by, &asked.numbered(), &say)?;
