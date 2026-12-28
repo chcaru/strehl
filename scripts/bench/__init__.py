@@ -762,12 +762,13 @@ class Folded:
     _twice = False                          # STREHL_PYRAMID_PITS=two-reads
     _hull = 'input-range'                   # STREHL_HULL: where the merge clamps
     numbers = _of = rule = None
+    near = laid = _whose = None                 # of a merge with inside=: near.py
     _how = _filled = ''
 
     @property
     def _merged(self):
         """What was merged and how, in words: for a print and for the foot of a sheet."""
-        return ('merge of ' + (f'planes {_spans(self.numbers)} alone, {len(self.numbers)} of the {self._of} that the window holds'
+        return self._whose or ('merge of ' + (f'planes {_spans(self.numbers)} alone, {len(self.numbers)} of the {self._of} that the window holds'
                 if len(self.numbers) < self._of else f'all {self._of} planes') + self._how)
 
     @property
@@ -782,6 +783,8 @@ class Folded:
 
     def _open(self):
         """The same fold without its clamp. The first asking folds; then it is kept."""
+        if self.near:
+            raise NotTold('what the clamp did is not known of a merge that was laid together with inside=: ask it of the whole merge')
         if self._plain is None:
             raise NotTold('what the clamp did is known of a whole merge, and this one was folded with a part left out')
         if self._twice:
@@ -827,8 +830,8 @@ class Folded:
 
 
 @call
-def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, placebo=None, minutes=None, on='card',
-         camera=None, filled_by=None, leave_out=None):
+def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, rule=None, fields=None, placebo=None, minutes=None,
+         on='card', camera=None, filled_by=None, leave_out=None):
     """Merges an opened place again: other switches, a part left out, or a rule of yours in it.
 
     When: The shots hold it and the picture does not. Which part of the merge spoiled it, and what mends it?
@@ -945,6 +948,14 @@ def fold(w, recipe=None, *, planes=None, without=None, rule=None, fields=None, p
     Near: arms, window, drawing, price, finish, replay, by_size, why, develop
     """
     chosen = _chosen_planes(w, planes)
+    if inside is not None:
+        if rule is not None or fields or placebo is not None or leave_out:
+            raise ValueError('inside= lays a merge of a few planes into the whole one, and rule=, fields=, placebo= and leave_out= speak of one merge: '
+                             'fold with the rule first, and give that as into=')
+        from .near import folded
+        return folded(w, recipe, inside, planes, into, dict(without=without, on=on, camera=camera, filled_by=filled_by))
+    if into is not None:
+        raise ValueError('into= is the merge that places are laid into: say which, inside=(x, y, r)')
     asked = w.recipe if recipe is None else recipe
     hull, haze = asked.get('STREHL_HULL', 'input-range').strip(), asked.get('STREHL_PYRAMID_COARSE_EVIDENCE', '').strip()
     if hull == 'per-level' and haze.startswith('relative') and without not in ('haze', 'clamp'):

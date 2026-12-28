@@ -49,11 +49,11 @@ def _mean(a, c):
     return _in_cells(a, c).mean(-1)
 
 
-def _off_the_cut(w, c):
+def _off_the_cut(w, c, begin=(0, 0)):
     """Which cells have their middle EDGE pixels or more from a cut edge of what was kept. The picture's own edge is no cut."""
     from . import _upright
-    ny, nx = (n // c for n in w.shape)
-    x, y = (at + np.arange(n) * c + c // 2 for at, n in zip(w.where(0, 0), (nx, ny)))
+    ny, nx = ((n - b) // c for n, b in zip(w.shape, begin))
+    x, y = (at + np.arange(n) * c + c // 2 for at, n in zip(w.where(*begin), (nx, ny)))
     left, top, wide, high = _upright(w._rect, w._size, w.turn)
     W, H = w._size[::-1] if w.turn % 2 else w._size
     fits = lambda v, a, b, end: ((a <= 0) | (v - a >= EDGE)) & ((b >= end) | (b - v >= EDGE))
@@ -61,36 +61,59 @@ def _off_the_cut(w, c):
 
 
 class _Drawn:
-    """What the planes of a window draw, cell by cell: read once for a window and a size of cell."""
+    """What the planes of a window draw, cell by cell: read once for a window and a size of cell. `nets`: where the first cell of each net
+    begins, row and column; there is one of these for each."""
 
-    def __init__(self, w, c):
-        if min(w.shape) < c:
+    def __new__(cls, w, c, nets=((0, 0),)):
+        if min(w.shape) < c + max(map(max, nets)):
             raise ValueError(f'the place is smaller than a cell of {c} pixels')
-        n, shape = len(w.numbers), (w.shape[0] // c, w.shape[1] // c)
-        if n < 2:
+        if len(w.numbers) < 2:
             raise ValueError('drawing is what two planes share, and this window holds one')
-        full = np.zeros(w.shape, np.float32)
-        # The pair's bands, its smooth light, by which each pixel weighs less where light is bright, and its noise variance. The two
-        # are not one: in a glint past the clip the noise is that of the short shots, 40 times more, and a torn glint would weigh nothing.
-        self.first, self.second, self.weight, self.noise = full, full.copy(), full + 1, full + 1
-        self.least, best = np.full(w.shape, np.inf, np.float32), np.full(shape, -np.inf, np.float32)
-        shared, alike, last = np.zeros((n - 1, *shape), np.float32), np.zeros((n - 1, *shape), np.float32), None
-        for k in range(n):
+        all_ = [object.__new__(cls) for _ in nets]
+        least = np.full(w.shape, np.inf, np.float32)
+        for d, (i, j) in zip(all_, nets):
+            d._begin(len(w.numbers), (w.shape[0] - i, w.shape[1] - j), c)
+        last = None
+        for k in range(len(w.numbers)):
             light, spread = w._both(k)
             green = light[..., 1] if light.ndim == 3 else _light_of(w, light)       # which refuses one colour a pixel
-            np.minimum(self.least, green, out=self.least)
+            np.minimum(least, green, out=least)
             now = _band(green), _blur(green, 3.), spread
             if last is not None:
                 weight = np.maximum((now[1] + last[1]) / 2, 0) + FLOOR
-                e = _mean(now[0] * last[0] / weight, c)
-                shared[k - 1] = e
-                alike[k - 1] = e / np.sqrt(np.maximum(_mean(now[0] ** 2 / weight, c) * _mean(last[0] ** 2 / weight, c), 1e-12))
-                better = e > best
-                best[better] = e[better]
-                here = better.repeat(c, 0).repeat(c, 1)
-                for to, v in ((self.first, last[0]), (self.second, now[0]), (self.weight, weight), (self.noise, (spread + last[2]) / 2)):
-                    np.copyto(to[:here.shape[0], :here.shape[1]], v[:here.shape[0], :here.shape[1]], where=here)
+                for d, (i, j) in zip(all_, nets):
+                    d._take(k - 1, weight[i:, j:], *([v[i:, j:] for v in q] for q in (last, now)))
             last = now
+        for d, (i, j) in zip(all_, nets):
+            d.least = least[i:, j:]
+            d._end(_off_the_cut(w, c, (i, j)))
+        return all_[0] if len(nets) == 1 else all_
+
+    def _begin(self, n, shape, c):
+        full = np.zeros(shape, np.float32)
+        # The pair's bands, its smooth light, by which each pixel weighs less where light is bright, and its noise variance. The two
+        # are not one: in a glint past the clip the noise is that of the short shots, 40 times more, and a torn glint would weigh nothing.
+        self.first, self.second, self.weight, self.noise = full, full.copy(), full + 1, full + 1
+        shape = shape[0] // c, shape[1] // c
+        self._c, self._best = c, np.full(shape, -np.inf, np.float32)
+        self._shared, self._alike = np.zeros((n - 1, *shape), np.float32), np.zeros((n - 1, *shape), np.float32)
+
+    def _take(self, k, weight, last, now):
+        """Planes k and k + 1, each its band, its smooth light and its noise variance."""
+        c, best = self._c, self._best
+        e = _mean(now[0] * last[0] / weight, c)
+        self._shared[k] = e
+        self._alike[k] = e / np.sqrt(np.maximum(_mean(now[0] ** 2 / weight, c) * _mean(last[0] ** 2 / weight, c), 1e-12))
+        better = e > best
+        best[better] = e[better]
+        here = better.repeat(c, 0).repeat(c, 1)
+        for to, v in ((self.first, last[0]), (self.second, now[0]), (self.weight, weight), (self.noise, (now[2] + last[2]) / 2)):
+            np.copyto(to[:here.shape[0], :here.shape[1]], v[:here.shape[0], :here.shape[1]], where=here)
+
+    def _end(self, inside):
+        c, shared, alike = self._c, self._shared, self._alike
+        n, shape = len(shared) + 1, self._best.shape
+        del self._shared, self._alike, self._best
         self.pair = q = shared.argmax(0)
         i, j = np.indices(shape)
         top = np.sqrt(np.maximum(shared[q, i, j], 0))
@@ -101,7 +124,7 @@ class _Drawn:
         self.top = top / (_white() * np.sqrt(np.maximum(_mean(self.noise / self.weight, c), 1e-9)))         # in spreads of the noise
         self.strong = (self.top > OVER) & (alike[q, i, j] >= ALIKE)
         self.real = self.strong & beside(-FAR) & beside(FAR)
-        self.inside = _off_the_cut(w, c)
+        self.inside = inside
 
 
 def _drawn(w, c):
