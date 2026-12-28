@@ -28,3 +28,7 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-28,tb-review-near,review,670,19,0.1,experiments/agent-toolbox-build/near/reviews/review-near.md
 2026-12-28,tb-wholejobs3,toolbox build,465,0,0.1,experiments/agent-toolbox-build/whole-jobs-2/README.md
 2026-12-28,tb-review-wholejobs3,review,290,9,0.02,experiments/agent-toolbox-build/whole-jobs-2/reviews/round-3/review-wholejobs3.md
+2026-12-28,qf-mends,picture work,908,10,0.12,experiments/quality-fixes-2026-12-18/qf-mends/README.md
+2026-12-28,qf-mends (small rounds),picture work,325,5,0.02,experiments/quality-fixes-2026-12-18/qf-mends/README.md
+2026-12-28,qf-mends (both changes),picture work,579,8,0.12,experiments/quality-fixes-2026-12-18/qf-mends/README.md
+2026-12-28,qf-review-mends,review,,,,experiments/quality-fixes-2026-12-18/qf-mends/reviews/review-mends.md
