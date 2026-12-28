@@ -117,6 +117,8 @@ class Through:
         with made._place(ROOM + 2 * (self._folder / t['light']).stat().st_size) as work:
             for name in t['reads']:
                 shutil.copyfile(self._folder / name, work / name)
+            for name in last['gives']:                  # a row before it may have made the folder
+                (work / name).parent.mkdir(parents=True, exist_ok=True)
             up, own, kept = np.load(work / t['light'], mmap_mode='r+'), np.load(self._folder / 'drawn.npy', mmap_mode='r'), 0
             for i, j, light, m in parts:
                 on = np.s_[i:i + light.shape[0], j:j + light.shape[1]]

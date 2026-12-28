@@ -39,7 +39,7 @@ def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=Non
             A window of single shots needs master= and the shots.
         at (x, y in pixels of the upright, full-size picture, or 'grid'): the middle of the place. 'grid' asks all of an opened window: it takes size= and
             master= only, reads the placed planes, and gives places.
-        size (pixels a side): the place that is compared, 200 without it. Small enough to hold one surface. With 'grid' the side of a cell, 20 without it.
+        size (pixels a side): the place that is compared, 200 without it. Small enough to hold one surface. With 'grid' the side of a cell, 16 without it.
         plane (a plane of the stack): reckons the answer from this one, as a window's .numbers count them. Without it from the
             plane with the most fine detail, which beside something bright may be the blurred rim of a glint: go through
             w.planes, or along(...), find the plane that shows the skin, and name it. A blurred plane that you name
@@ -74,7 +74,7 @@ def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=Non
         `.arrays` holds the shot, its neighbours and the master; `.save('file.png')` draws them.
         With at='grid': places. `.places` is a list of (x, y, r, plane, kept), the worst first: r pixels to each side, the plane that is sharp there,
         and how much of its drawing the merge holds, under a half. fold(w, inside=it) mends them. `.cells` has each lost cell, `.map` and `.save('file.png')` show them.
-        The measure is that of drawing, in cells half as wide that lie four times over: what two planes that follow each other share, over 3 times the
+        The measure is that of drawing, in small cells that lie four times over: what two planes that follow each other share, over 3 times the
         noise, and gone 10 planes before and behind.
     Costs: one shot of every plane is decoded, four at a time; with shots=False every plane of the window is read
         once. No card, nothing kept on disk.
@@ -88,7 +88,7 @@ def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=Non
         so. Why the merge lost it, w.why(x, y) tells.
         With at='grid' it cannot tell a fault from the edge of a wing over a body, where two depths stand in one cell and the merge rightly shows one; nor from the rim of a
         glint, which sweeps through a cell and passes for drawing. So look before you mend them all. It judges nothing within 500 px of a cut edge, and
-        sees no hair so faint that 20 px of it stand under 3 times the noise. Search the whole picture: it asks one window, and a folder it refuses.
+        sees no hair so faint that a cell of it stands under 3 times the noise. Of two depths in one cell it asks after the one that is drawn more strongly. Search the whole picture: it asks one window, and a folder it refuses.
     Not yet:
         stops: `.save('file.png', stops=5)` lifts the four sides alike.
     Near: window, why, along, fold, look, drawing, texture

@@ -97,13 +97,13 @@ class _Drawn:
         self.first, self.second, self.weight, self.noise = full, full.copy(), full + 1, full + 1
         shape = shape[0] // c, shape[1] // c
         self._c, self._best = c, np.full(shape, -np.inf, np.float32)
-        self._shared, self._alike = np.zeros((n - 1, *shape), np.float32), np.zeros((n - 1, *shape), np.float32)
+        self._shared, self._alike, self._plain = (np.zeros((n - 1, *shape), np.float32) for _ in range(3))
 
     def _take(self, k, weight, last, now):
         """Planes k and k + 1, each its band, its smooth light and its noise variance."""
         c, best = self._c, self._best
         e = _mean(now[0] * last[0] / weight, c)
-        self._shared[k] = e
+        self._shared[k], self._plain[k] = e, _mean(now[0] * last[0], c)
         self._alike[k] = e / np.sqrt(np.maximum(_mean(now[0] ** 2 / weight, c) * _mean(last[0] ** 2 / weight, c), 1e-12))
         better = e > best
         best[better] = e[better]
@@ -112,19 +112,21 @@ class _Drawn:
             np.copyto(to[:here.shape[0], :here.shape[1]], v[:here.shape[0], :here.shape[1]], where=here)
 
     def _end(self, inside):
-        c, shared, alike = self._c, self._shared, self._alike
+        c, shared, alike, plain = self._c, self._shared, self._alike, self._plain
         n, shape = len(shared) + 1, self._best.shape
-        del self._shared, self._alike, self._best
+        del self._shared, self._alike, self._plain, self._best
         self.pair = q = shared.argmax(0)
         i, j = np.indices(shape)
         top = np.sqrt(np.maximum(shared[q, i, j], 0))
 
-        def beside(d):
-            there = (q + d >= 0) & (q + d < n - 1)
-            return np.where(there, np.sqrt(np.maximum(shared[np.clip(q + d, 0, n - 2), i, j], 0)), 0) < FALLS * top
+        def beside(d, shared=shared):
+            there, best = (q + d >= 0) & (q + d < n - 1), np.sqrt(np.maximum(shared[q, i, j], 0))
+            return np.where(there, np.sqrt(np.maximum(shared[np.clip(q + d, 0, n - 2), i, j], 0)), 0) < FALLS * best
         self.top = top / (_white() * np.sqrt(np.maximum(_mean(self.noise / self.weight, c), 1e-9)))         # in spreads of the noise
         self.strong = (self.top > OVER) & (alike[q, i, j] >= ALIKE)
         self.real = self.strong & beside(-FAR) & beside(FAR)
+        # The same without the weight: out of focus a glint is wide and dim, its rim weighs much by its own light, and a glint would count as none.
+        self.falls = self.strong & beside(-FAR, plain) & beside(FAR, plain)
         self.inside = inside
 
 

@@ -1,17 +1,17 @@
 """lost(w, at='grid'): a whole window is asked where the shots hold drawing that the merge has not. The answer is places.
 
-The measure is that of `drawing`: what two planes that follow each other share, and how much of it a merge holds. Its cells are half as wide, for a
-hair is lost in 20 px where 40 still keep the skin beside it, and they lie four times over, half a cell apart, so none is cut in two by a net."""
+The measure is that of `drawing`: what two planes that follow each other share, and how much of it a merge holds. Its cells are smaller, for a
+hair is lost in 16 px where 40 still keep the skin beside it, and they lie four times over, half a cell apart, so none is cut in two by a net."""
 import pathlib
 
 import numpy as np
 
 from .detail import save_png
-from .drawing import EDGE, LOST, _band, _Drawn, _held, _numbers, _under
+from .drawing import EDGE, LOST, _band, _blur, _Drawn, _held, _numbers, _under
 from .measure import _light_of
 
-CELL = 20                       # pixels: a cell
-REACH, PLANES = 15, 3           # cells whose middles lie so near to each other, in pixels and in planes, are one place
+CELL = 16                       # pixels: a cell
+REACH, PLANES = 12, 3           # cells whose middles lie so near to each other, in pixels and in planes, are one place
 GROW = 12                       # pixels round a place's cells, for the edge of what is laid in there
 
 
@@ -32,7 +32,7 @@ class Grid:
         self.asked, self.judged, cells = 0, 0, []
         for (i, j), d in zip(nets, kept['nets', cell]):
             held = _held(band[i:, j:], d.first, d.second, d.weight, cell)[0]
-            real = d.real & d.inside
+            real = (d.real | d.falls) & d.inside
             self.asked, self.judged = self.asked + int(real.sum()), self.judged + int(d.inside.sum())
             cells += [(int(corner[0] + j + q * cell + half), int(corner[1] + i + p * cell + half), int(numbers[d.pair[p, q]]), float(held[p, q]))
                       for p, q in np.argwhere(real & (held < LOST))]
@@ -57,13 +57,29 @@ class Grid:
         (x0, y0), (h, wide) = self._corner, self._light.shape
         return places, [(x, y, min(r + GROW, x - x0, y - y0, x0 + wide - x, y0 + h - y), plane) for x, y, r, plane, _ in places]
 
-    @property
-    def map(self):
+    def _over(self, cells):
         m = np.zeros(self._light.shape, bool)
-        for x, y, _, _ in self.cells:
+        for x, y, *_ in cells:
             i, j, h = y - self._corner[1], x - self._corner[0], self.cell // 2
             m[i - h:i + h, j - h:j + h] = True
-        return _under(self._light, 1, {(1, .7, .1): m})
+        return m
+
+    def spared(self, w, before, light, laid):
+        """A mended merge once more, with the light from before wherever the mending took drawing that the merge had held: beside a place of one depth
+        stands a hair of another. Never where drawing was lost before. `fold` asks it."""
+        mine, had = self._over(self.cells), {c[:2] for c in self.cells}
+        for _ in range(3):
+            new = [c for c in Grid(w, light, self.cell).cells if c[:2] not in had]
+            m = _blur((self._over(new) & ~mine).astype(np.float32), .7)
+            if not new or not (m * laid).any():
+                break
+            light, laid = light + m[..., None] * (before - light), laid * (1 - m)
+        return light, laid
+
+    @property
+    def map(self):
+        """The merge in grey with its lost cells in amber, [i, j, red green blue], 0 to 1."""
+        return _under(self._light, 1, {(1, .7, .1): self._over(self.cells)})
 
     def save(self, file):
         """Draw the map as a PNG under a new name."""

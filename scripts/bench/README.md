@@ -36,6 +36,8 @@ d = fold(w, on='both');  d.equal                     # card and processor, the s
 
 print(w.why(x, y))                                   # this pixel in words, from the planes to the clamp
 print(lost(w, (x, y), size=60))                      # the sharpest shot beside the merge: caught, or lost?
+many = lost(w, at='grid')                            # the same asked of the whole window: places
+e = fold(w, inside=(x, y, 40))                       # a torn glint: there a merge of its own sharp planes, or inside=many
 along(w.planes, [(x - 60, y), (x + 60, y)]).save('cut.png')      # every plane under one line
 ```
 

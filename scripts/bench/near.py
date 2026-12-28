@@ -191,15 +191,24 @@ def folded(w, recipe, inside, planes, into, how):
     if before.shape != (*w.shape, 3):
         raise ValueError(f'into= is a merge over the place of this window, {(*w.shape, 3)}, and this is {before.shape}')
     light, laid, first = before.copy(), np.zeros(w.shape, np.float32), None
+    x0, y0 = w.where(0, 0)
+    depth = np.full(w.shape, np.inf, np.float32)                                # how far a pixel lies inside the place that it is deepest in
+    if mask is None:
+        off = [np.float32(np.hypot(i + y0 - n.y, j + x0 - n.x) - n.r) for n, (at, _) in zip(want, cuts) for i, j in [np.mgrid[at]]]
+        for (at, _), d in zip(cuts, off):
+            np.minimum(depth[at], d, out=depth[at])
     for group in sorted({n.planes for n in want}):
         one = fold(w, recipe, planes=group, **how)
         first = first or one
-        for n, (at, m) in zip(want, cuts):
+        for q, (n, (at, m)) in enumerate(zip(want, cuts)):
             if n.planes == group:
-                if mask is None:
-                    m = edge(m, n.x, n.y, n.r, light[at], one.light[at], w.where(at[0].start, at[1].start))
+                if mask is None:                                                # where two places overlap, the one that a pixel lies deeper in has it
+                    m = edge(m, n.x, n.y, n.r, before[at], one.light[at], w.where(at[0].start, at[1].start))
+                    m = m * np.clip(1 - (off[q] - depth[at]) / 2, 0, 1)
                 light[at] += m[..., None] * (one.light[at] - light[at])
                 np.maximum(laid[at], m, out=laid[at])
+    if hasattr(inside, 'spared'):
+        light, laid = inside.spared(w, before, light, laid)
     a = first
     a.light, a.laid, a.near, a.chosen = light, laid, want, None
     a._numbers = a.numbers = list(getattr(base, 'numbers', None) or w.numbers)

@@ -153,6 +153,14 @@ class Inside(Windows):
         self.assertEqual(len(self.asked), len({p.planes for p in a.near}))
         self.assertIn('in 3 places', repr(a))
 
+    def test_where_two_places_overlap_the_deeper_one_has_it(self):
+        """The second place, of other planes, reaches over the first hair: it takes nothing of its middle, whichever is laid first."""
+        x, y = HAIR
+        for some in ([(x, y, 34, 30), (x + 40, y, 34, 42)], [(x + 40, y, 34, 42), (x, y, 34, 30)]):
+            a = self.mend(some, self.wiped(HAIR))
+            part = np.s_[y - 1:y + 2, x - 15:x + 16, 1]
+            self.assertGreater(a.light[part].mean(), .75 * self.true[part].mean())
+
     def test_a_mask_and_an_answer_of_lost_are_places_too(self):
         m = np.zeros(self.w.shape)
         m[HAIR[1] - 10:HAIR[1] + 11, HAIR[0] - 40:HAIR[0] + 41] = 1
@@ -225,8 +233,8 @@ class Everywhere(Windows):
 
     def test_a_hair_on_the_line_between_two_cells_is_named_too(self):
         """A single net of cells would keep half of it on each side."""
-        names = [bool(lost(self.w, at='grid', master=self.wiped(HAIR), size=s).places) for s in (12, 20, 24)]
-        self.assertEqual(names, [True] * 3)
+        names = [bool(lost(self.w, at='grid', master=self.wiped(HAIR), size=s).places) for s in (12, 16, 20, 24)]
+        self.assertEqual(names, [True] * 4)
 
     def test_the_nets_are_the_cells_of_drawing(self):
         """The four nets read at once are what each would be alone."""
@@ -240,6 +248,18 @@ class Everywhere(Windows):
         np.testing.assert_array_equal(last.strong, four[3].strong)
         np.testing.assert_array_equal(last.pair[last.strong], four[3].pair[last.strong])
         self.assertGreater(int(last.strong.sum()), 5)
+
+    def test_what_a_mend_took_beside_its_place_is_given_back(self):
+        """Light laid over drawing that the merge held goes again, but not over what was lost."""
+        broken = self.wiped(HAIR)
+        found = lost(self.w, at='grid', master=broken)
+        mended, laid = self.true.copy(), np.ones(self.w.shape, np.float32)
+        mended[DEEP[1] - 9:DEEP[1] + 10, DEEP[0] - 40:DEEP[0] + 41] = (300, 600, 250)      # the mend of the first hair wiped the second one
+        self.assertTrue(len(lost(self.w, at='grid', master=mended)))
+        light, left = found.spared(self.w, broken, mended, laid)
+        self.assertEqual(lost(self.w, at='grid', master=light).places, [])
+        np.testing.assert_array_equal(light[HAIR[1], HAIR[0] - 20:HAIR[0] + 20], self.true[HAIR[1], HAIR[0] - 20:HAIR[0] + 20])
+        self.assertLess(left[DEEP[1], DEEP[0]], .01)
 
     def test_refusals(self):
         for words, call in (('one place, x, y, or', lambda: lost(self.w, at='everywhere')), ('asks all of an opened window', lambda: lost('a folder', at='grid')),

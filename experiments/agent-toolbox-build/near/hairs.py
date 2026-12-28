@@ -1,4 +1,4 @@
-"""Done-line 2: hairs planted as lost are named, and none is named once they are mended. python -B hairs.py scarab-2|dragonfly
+"""Done-line 2: hairs planted as lost are named, and none is named once they are mended. python -B hairs.py scarab-2|dragonfly [seed]
 
 The hairs are chosen and measured here by the light across a line. Nothing of the bench's own measure of drawing is used for that."""
 from setup import *                                                             # noqa: F403
@@ -8,7 +8,7 @@ cv2.setNumThreads(8)
 from bench.drawing import _band, _blur, _white
 
 NAME = sys.argv[1]
-SEED, WANT, LONG, APART = 20261227, 24, 30, 80
+SEED, WANT, LONG, APART = int((*sys.argv, 20261227)[2]), 24, 30, 80
 w = opened({'scarab-2': SCARAB[1], 'dragonfly': 'dragonfly'}[NAME], 500)
 lot = np.random.default_rng(SEED)
 x0, y0 = w.where(0, 0)
@@ -97,7 +97,7 @@ def far_enough(i, j, some):
 
 
 hairs, put, tried, void = [], today.copy(), 0, 0
-CHOSEN = OUT / f'chosen-{NAME}.pickle'
+CHOSEN = OUT / f'chosen-{NAME}-{SEED}.pickle'
 for q in [] if CHOSEN.exists() else lot.permutation(np.flatnonzero(z['best'] >= 6)):
     i, j = (int(v) for v in np.unravel_index(q, w.shape))
     if len(hairs) == WANT:
@@ -121,7 +121,8 @@ for q in [] if CHOSEN.exists() else lot.permutation(np.flatnonzero(z['best'] >= 
     put[m] = v
     hairs.append((i, j, t, k, way, top / noise))
 shams, sham = [], today.copy()
-for q in [] if CHOSEN.exists() else lot.permutation(np.flatnonzero((z['busy'] < 1.5) & (cv2.dilate(z['best'], np.ones((21, 21))) < 2.5))):
+EMPTY = next(v for v in (1.5, 2, 2.5, 3, 4) if v == 4 or np.count_nonzero((z['busy'] < v) & (cv2.dilate(z['best'], np.ones((21, 21))) < 2.5)) > 20000)
+for q in [] if CHOSEN.exists() else lot.permutation(np.flatnonzero((z['busy'] < EMPTY) & (cv2.dilate(z['best'], np.ones((21, 21))) < 2.5))):
     i, j = (int(v) for v in np.unravel_index(q, w.shape))
     if len(shams) == WANT:
         break
@@ -134,7 +135,7 @@ if CHOSEN.exists():
     hairs, put, tried, void, shams, sham = pickle.loads(CHOSEN.read_bytes())
 CHOSEN.write_bytes(pickle.dumps((hairs, put, tried, void, shams, sham), protocol=5))
 print(f'{NAME}: {len(hairs)} hairs planted, seed {SEED}, of {tried} that fit the rule; {void} plants left the line and do not count; '
-      f'{len(shams)} shams. A hair stands over its sides by {min(h[5] for h in hairs):.1f} to {max(h[5] for h in hairs):.1f} times the noise', flush=True)
+      f'{len(shams)} shams, where fine detail in the busiest plane has under {EMPTY} times the power of noise. A hair stands over its sides by {min(h[5] for h in hairs):.1f} to {max(h[5] for h in hairs):.1f} times the noise', flush=True)
 
 
 def named(found, some):
@@ -152,13 +153,13 @@ def fresh(found, before):
     return [p for p in found if not any(np.hypot(p[0] - q[0], p[1] - q[1]) < p[2] + q[2] for q in before)]
 
 
-NETS = OUT / f'nets-{NAME}.pickle'                                              # what the planes draw, read once: 3 minutes
+NETS = OUT / f'nets-{NAME}-16.pickle'                                              # what the planes draw, read once: 3 minutes
 if NETS.exists():
-    w.__dict__.setdefault('_measured', {})['nets', 20] = pickle.loads(NETS.read_bytes())
+    w.__dict__.setdefault('_measured', {})['nets', 16] = pickle.loads(NETS.read_bytes())
 ask = lambda merge: lost(w, at='grid', master=merge)
 real = ask(today)
 if not NETS.exists():
-    NETS.write_bytes(pickle.dumps(w._measured['nets', 20], protocol=5))
+    NETS.write_bytes(pickle.dumps(w._measured['nets', 16], protocol=5))
 print('before the planting:', real)
 print(f'  must be 0: hairs named {named(real, hairs).sum()} of {len(hairs)}', flush=True)
 s = ask(sham)
@@ -177,8 +178,11 @@ with card('mend of ' + NAME, 14):
 after, off = ask(a), ask(b)
 print(f'  must be 20 or more: named after a mend with planes 12 away {named(off, hairs).sum()} of {len(hairs)}', flush=True)
 print(f'(b) named after the mend: {named(after, hairs).sum()} of {len(hairs)}; {len(after)} places in all')
+for h, y in zip(hairs, named(after, hairs)):
+    if y:
+        print('   still named:', w.where(h[0], h[1]), 'plane', w.numbers[h[3]], [p for p in after if named([p], [h])[0]])
 print(f'(c) places on the mended merge that were not named before the planting: {len(fresh(after, real))}', fresh(after, real)[:12])
 held = [across(a.light[..., 1], h[0], h[1], h[2])[0] / across(w.planes[h[3]][..., 1], h[0], h[1], h[2])[0] for h in hairs]
 print(f'the height of the hairs after the mend, over that in the shot: {min(held):.2f} to {max(held):.2f}, the middle one {np.median(held):.2f}')
 print(f'told besides: {len(real)} places are named on the real merge; {len(after)} are left when all are mended, in {len({n.planes for n in a.near})} merges')
-np.savez(OUT / f'mended-{NAME}.npz', put=put, mended=a.light, laid=a.laid)
+np.savez(OUT / f'mended-{NAME}-{SEED}.npz', put=put, mended=a.light, laid=a.laid)
