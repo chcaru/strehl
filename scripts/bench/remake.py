@@ -29,7 +29,7 @@ from .shelf import Refused
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PLATES = ('outline.png', 'shown.png', 'round-the-fills.npz')       # what else lies in chosen/
-CARD, KEPT, MOST, SPARE, DISK = 'finish.toml', 'chosen/things.json', 2.5, 8., 6e9      # GB of a row; GB that stay free; bytes on the disk
+CARD, KEPT, MOST, SPARE, DISK, LEFT = 'finish.toml', 'chosen/things.json', 2.5, 8., 6e9, 4e9      # GB of a row; GB that stay free; bytes on the disk, and left on it
 LIBRARIES = ('opencv-python', 'numpy', 'scipy', 'tifffile', 'pillow')
 MARKS = ('chosen', 'toned', 'cut to black', 'mixed', 'moved', 'parted', 'added', 'drawn', 'given back')
 KINDS = ('rule', 'hand', 'drawn')
@@ -372,8 +372,8 @@ def remake(what=None, *, on=None, out=None, let=None, take=None, without=None):
         remake('green-scarab-a2')
     Gives: a card; or what was made: .files, .same, True where every pixel is the chosen picture's, .record. Where it asks,
         an error with .asks, {place: what is asked}, most changed first, .places, and .sheets, pictures of each both ways.
-    Costs: a card, nothing. Made again, one process after another, 2.5 GB of memory each and never more, and 6 to 11 GB of disk
-        in BENCH_STORE that are free again at the end. No graphics card, no shot, no render.
+    Costs: a card, nothing. Made again, one process after another, 2.5 GB of memory each and never more, and 10 to 17 GB of disk
+        free in BENCH_STORE; what it takes is free again at the end. No graphics card, no shot, no render.
     Cannot: finish an animal of yours: the programs hold the places of two. It cannot bring back the stain that it drops or a
         place that it cuts, it fills no place that was not filled then, but for a crumb that it finds and `take` names, and another animal's merge it refuses. It does not compare the inside of the animal. For your own: develop with your function, and `python scripts/bench retouch` for a crumb by hand.
     Near: stack, develop, renders, look, studies
@@ -420,8 +420,8 @@ def _place(disk=DISK):
     """An empty folder in BENCH_STORE, gone at the end; and one remake at a time in this store."""
     top = closed.folder(ph.home()) / 'remakes'
     top.mkdir(exist_ok=True)
-    if shutil.disk_usage(top).free < disk + 4e9:
-        raise OSError(f'{top} has too little room: {disk / 1e9:.0f} GB are needed for the time it runs')
+    if shutil.disk_usage(top).free < disk + LEFT:
+        raise OSError(f'{top} has too little room: {(disk + LEFT) / 1e9:.0f} GB must be free for the time it runs')
     with closed.alone(top / 'one-at-a-time', seconds=WAIT):
         for old in top.glob('at-work-*'):               # the lock is ours: whoever left it was ended by force
             shutil.rmtree(old, ignore_errors=True)

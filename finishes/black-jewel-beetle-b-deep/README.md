@@ -6,7 +6,7 @@
 from its merge, every pixel the same:
 
 ```python
-from bench import *                # BENCH_STORE a folder with 15 GB of room
+from bench import *                # BENCH_STORE a folder with 17 GB of room
 remake('black-jewel-beetle-b-deep', on=stack('PATH OF THE MERGE, master.tiff'), out='again.tif')
 ```
 
@@ -51,11 +51,12 @@ Further `cut x,y`: what lies where a hand cut the outline is not what lay there.
 **Two rows are for another merge alone.** On the chosen one they are left out, and their line in the
 record says so. Each looks first whether its fault is there, and changes nothing where it is not.
 
-- `fill of a newer merge`: a ragged green patch about 16 px wide at 2590,4091. It is filled from beside
-  it. No source is kept for it, so the row looks for one by itself.
-- `pink of a newer merge`: grains in a pit at 5272,3960 that came out pink. They get the smooth colour
-  of the pale grains beside them. Their light and their fine detail stay. The shots have pale grains
-  there.
+- `fill of a newer merge`: a ragged green patch about 16 px wide at 2590,4091. No source is kept for it,
+  so the row looks for one by itself. On the newest merge that is skin 325 px away. It is made up, as
+  every fill is, and no shot is kept there to judge it.
+- `pink of a newer merge`: grains in a pit at 5272,3960 that came out pink. Their light and fine detail
+  are the newer merge's, and their smooth colour comes from the pale grains near by. They are still
+  greener than the shots: green 1.18, where the shots have 1.02 to 1.07 and 1 is grey.
 
 **What it cannot do.** It mends no other fault that a newer merge brings, and it names none: what lies
 inside the animal is asked about only at the fills, their sources, the cuts and the legs.

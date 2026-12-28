@@ -763,6 +763,12 @@ class TheRealOnes(unittest.TestCase):
     def test_they_are_sound(self):
         self.assertEqual(R.check(), [])
 
+    def test_the_pages_ask_for_the_room_that_the_code_wants(self):
+        gb = {f.name: f.card.get('disk_gb', R.DISK / 1e9) + R.LEFT / 1e9 for f in map(R.Finish, ('green-scarab-a2', 'black-jewel-beetle-b-deep'))}
+        self.assertIn(f'{min(gb.values()):.0f} to {max(gb.values()):.0f} GB of disk', R.remake.__doc__)
+        for page, most in (('README.md', max(gb.values())), ('black-jewel-beetle-b-deep/README.md', gb['black-jewel-beetle-b-deep'])):
+            self.assertIn(f'with {most:.0f} GB of room', (R.ROOT / 'finishes' / page).read_text('utf-8'))
+
     def test_the_search_finds_them(self):
         with contextlib.redirect_stdout(io.StringIO()) as said:
             self.assertEqual(SH.shelf('the finished green scarab retouched')[0].kind, 'finish')

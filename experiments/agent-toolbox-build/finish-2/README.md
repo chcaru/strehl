@@ -159,15 +159,15 @@ its test fails. The beetle has two such rows, and each first looks whether its f
 
 | Row | Place | What it does | What is there now |
 | --- | --- | --- | --- |
-| fill of a newer merge | 2590,4091 | the hand's own crumb, filled from beside it | plain dark skin; the ragged edge is gone. It is drawn |
-| pink of a newer merge | 5272,3960 | gives the pink grains the smooth colour of the pale grains beside them; light and fine detail stay | dull pale grains, a little greener than grey, with the drawing that the newer merge has |
+| fill of a newer merge | 2590,4091 | the hand's own crumb, filled with a copy from +187,-266, which is 325 px away | plain dark skin; the ragged edge is gone. It is made up, and no shot is kept there to judge it |
+| pink of a newer merge | 5272,3960 | gives the pink grains the smooth colour of the pale grains beside them; light and fine detail stay | dull olive grains, still greener than the shots, with the drawing that the newer merge has |
 
 On the newest merge the same 11 places were asked, with the same numbers, and got the same answers. The
 picture differs from the one before the two rows in 3,121 px, 710 of them by over 1 %. All the pieces
 lie at the two places (MEASURED). Against the chosen picture 40,408,451 px differ, 5,761,031 by over 1
-%; the px that are lit are the same as before the mends, 40,448,364. By eye at 3:1 both faults are gone.
-The shots at 5272,3960 are greyer than the mended grains. The pit of the chosen merge has no such pink,
-and the row's own look finds none there; but it is left out on it all the same.
+%; the px that are lit are the same as before the mends, 40,448,364. By eye at 3:1 the pink and the
+patch are gone. The shots at 5272,3960 are greyer than the mended grains. The pit of the chosen merge
+has no such pink, and the row's own look finds none there; but it is left out on it all the same.
 
 The first form of the pink row took too little: a pink rim was left. The bounds of what counts as pink
 were widened once, by eye, on this one place. So they fit this place and prove nothing about another.
@@ -182,9 +182,41 @@ As the merges' own records name them. The hash is the first twelve characters of
 | the chosen one, made again with equal bytes | `strehl 0.1.0-alpha.6 (17516c6b44fa-dirty)` | `3b821beb8b27` | none found |
 | the newest one | `strehl 0.1.0-alpha.6 (17516c6b44fa-dirty)` | `3b821beb8b27` | none found |
 
+**What follows from it.** The newest merge was made by a program built from source that was not
+committed, and no file of that program is left. The merge file itself is intact: `master.tiff` in
+`qf-pitcard/whole/beetle-cure` of the work drive, 722,614,981 bytes, sha256
+`ddae31f69ef85a835dced70ce4853cc25d37434484497263a25efc778fc2c7fe` (MEASURED). So the finish repeats
+exactly from that file. That a kept program makes the same merge from the shots is likely and unproven.
+One whole render by a kept program settles it.
+
 "Dirty" means that it was built with changes that were not committed. So the commit alone does not name
 the source of the newest merge's program, and `qf-scarabglints.md` had already found that file gone.
-Whether a later program makes that merge again to the byte was not tried.
+
+## The reader's second look
+
+At 127dc849c the reader found that the code may merge, after mends of words that are made here, and that
+the picture may be placed beside the chosen one, not in its stead. Its figures for the smooth colour at
+5272,3960, before the look, where 1 is grey:
+
+| | red | green | blue |
+| --- | --- | --- | --- |
+| the three sharpest shots | .94 to .97 | 1.02 to 1.07 | 1.00 to 1.01 |
+| the newest merge, before the mend | 1.13 | .86 | 1.02 |
+| after the mend | .96 | 1.18 | .87 |
+| the chosen merge | .96 | 1.14 | .90 |
+
+So the mended grains are as green as the chosen picture's patch there. The reader's better way is to
+type the shot's own three numbers as the colour. That is not built. Nor does the record of a picture say
+from where a new fill was copied.
+
+The call needs 17 GB free for this animal and 10 for the scarab: what the card asks for, and 4 that stay
+free. The pages had older figures. A test now holds the three pages to the cards; `test-bench-remake.py`
+has 40 tests with it. After these words the finish was kept anew: 0 px on its own merge, TIFF and JPG,
+and 0 px between the newest merge's picture before and after (MEASURED).
+
+Where the mended picture is worst, by eye among the thirty largest differences: the magenta blot at
+2808,3672. A third one of its kind, not named before, is at 3244,2883. All three are smaller than in the
+chosen picture.
 
 ## The open things of the first review
 

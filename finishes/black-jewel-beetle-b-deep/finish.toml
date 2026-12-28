@@ -128,7 +128,7 @@ then = "fills"
 
 [[row]]
 name = "fill of a newer merge"
-what = "A ragged green patch between two crumbs, typed by hand, that only a newer merge has. Filled from beside it, if it is there."
+what = "A ragged green patch between two crumbs, typed by hand, that only a newer merge has. If it is there it is filled with skin near by, on the newest merge from 325 px away. No shot is kept there to judge it."
 kind = ["hand", "drawn"]
 changes = "light"
 mark = "drawn"
@@ -141,7 +141,7 @@ then = "fills"
 
 [[row]]
 name = "pink of a newer merge"
-what = "Grains in one pit, typed by hand, that a newer merge gives in pink: laid to the colour of the pale grains beside them, if they are pink. Their light and their detail stay."
+what = "Grains in one pit, typed by hand, that a newer merge gives in pink: laid to the colour of the pale grains beside them, if they are pink. Their light and their detail stay. They are still greener than the shots."
 kind = ["hand", "rule"]
 changes = "light"
 mark = "toned"

@@ -11,7 +11,7 @@ python scripts/finishes.py --check               are they all sound?
 ```
 
 ```python
-from bench import *                # scripts/ on sys.path, BENCH_STORE a folder with 15 GB of room
+from bench import *                # scripts/ on sys.path, BENCH_STORE a folder with 17 GB of room
 S = stack('PATH OF THE MERGE, master.tiff')
 r = remake('green-scarab-a2', on=S, out='again.tif')
 r.same                                           # True: every pixel is the chosen picture's
