@@ -15,11 +15,14 @@ from .outline import disc, g
 
 ROUND, FAR = 12, 150                                # px round a fault that a patch must match; how far it may come from
 BLACK = 2                                           # of 255: what counts as cut ground
+STRANGE = .08                                       # how far a patch's strangest hundredth may lie from every colour round the fault
+UNLIKE = .15                                        # how far, on average, a patch may differ from the fault's surroundings, in the same roots
+TRIES = 12                                          # patches that are tried, the best match first
 
 
 @call
 def cover(what, faults, *, out, why, kind=None, source=None):
-    """Covers named faults of a finished picture, and proves that nothing else changed.
+    """A draft, for black ground and even skin: covers a named fault, and nothing else changes.
 
     When: There is a crumb on the black, or on the wing case. It must go, and I must be able to say what was covered.
     Changes: nothing of the picture that you give. It writes a new one, and beside it <name>.covers.json, which says for each cover
@@ -33,9 +36,11 @@ def cover(what, faults, *, out, why, kind=None, source=None):
         faults (a list): each a crumb from crumbs(...), a circle (x, y, radius), or a mask [y, x] at the picture's size.
         out (a path): the new file, of the same kind as the old one.
         why (words): what the fault is. It stands in the record.
-        kind ('ground' or 'skin'): 'ground' cuts to black, 'skin' takes a patch from beside the fault. Without it a fault
-            that has only black round it is ground, and any other is skin.
-        source (dx, dy in px): where the patch comes from, counted from the fault. Without it the best match within 150 px.
+        kind ('ground', 'skin' or 'colour'): 'ground' cuts to black, 'skin' takes a patch from beside the fault, 'colour' keeps
+            the light of the place and gives it the colour round it. Without it a fault that has only black round it is
+            ground, and any other is skin.
+        source (dx, dy in px): where the patch comes from, counted from the fault. Without it the best match within 150 px
+            that brings nothing strange, of twelve that are tried. If none does, it refuses, writes nothing and says what to try.
     Example:
         import tempfile
         S, to = stack('made'), tempfile.mkdtemp()
@@ -46,7 +51,9 @@ def cover(what, faults, *, out, why, kind=None, source=None):
     Gives: a covering: .file, .record, .mask, .covers, a list of dicts, .changed, how many pixels differ, all inside the mask, and
         .ground, how many pixels of the ground were lit before and are now. look(before, c.file, at=(x, y)) shows both.
     Costs: seconds, and the memory of the picture twice.
-    Cannot: know what lay under a fault: a patch is skin from another place, so its mark is 'drawn', and 'cut to black' on the ground.
+    Cannot: mend a pit, a glint or an edge: nothing true lies beside it, and what it laid there would be invented. So it refuses a
+        patch that brings a light or a colour that is nowhere round the fault, or whose surroundings are too unlike. It lets
+        through what a person would not: look at each. It cannot know what lay under a fault: a patch is skin from another place, so its mark is 'drawn', 'recoloured' with kind='colour', and 'cut to black' on the ground.
         It cannot mend an edge, a long scratch over a pattern, or half a missing leg: look at each cover at full size.
         A master is refused: cover what you show, not what was measured. It gives no layer that can be switched off.
     Near: crumbs, outline, develop, look
@@ -74,8 +81,8 @@ class Covering:
             raise ValueError(f'the new file is of the same kind as the old one, {path.suffix}, not {out.suffix or "without an ending"}')
         if not str(why).strip():
             raise ValueError('say what the fault is: why="a crumb"')
-        if kind not in (None, 'ground', 'skin'):
-            raise ValueError(f"kind is 'ground' or 'skin', not {kind!r}")
+        if kind not in (None, 'ground', 'skin', 'colour'):
+            raise ValueError(f"kind is 'ground', 'skin' or 'colour', not {kind!r}")
         closed.refuse(out)
         if out.exists():
             raise FileExistsError(f'{out} is there already. Name a new file')
@@ -199,10 +206,32 @@ class Covering:
             fill = np.zeros_like(v)
             soft = (hole > 0).astype(np.float32)     # black goes to the mask's rim: a ground that is cut has no half light
             said |= {'mark': 'cut to black', 'source': None}
+        elif kind == 'colour':
+            fill, soft = self._colour(v, rim), hole
+            worst = self._strange(fill[hole > .5], v[rim])
+            if worst > STRANGE:
+                raise ValueError(f'the colour round the fault at ({x + cx}, {y + cy}) does not fit its light: it would come out as a colour that is '
+                                 f'nowhere round it (off by {worst:.2f}, and {STRANGE} is let through). Nothing was written. Make the mask smaller, or leave '
+                                 'the fault and say so')
+            said |= {'mark': 'recoloured', 'source': None, 'strange': round(worst, 3)}
         else:
-            fill, at = self._patch(a, near, hole, rim, all_, source, top)
-            soft = hole
-            said |= {'mark': 'drawn', 'source': [int(q) for q in at]}
+            soft, worst, unlike = hole, [], []
+            for fill, at, off in self._patches(a, near, hole, rim, all_, source, top):
+                worst.append(self._strange(fill[hole > .5], v[rim]))
+                unlike.append(off)
+                if worst[-1] <= STRANGE and off <= UNLIKE:
+                    break
+            else:
+                tried = 'the one that you named' if source is not None else f'the {len(worst)} best matches within reach were tried'
+                bad = (f'what lies round the fault is like no other place (off by {min(unlike):.2f} on average at the least, and {UNLIKE} is let '
+                       'through)' if min(unlike) > UNLIKE else
+                       'some would bring a glint or a colour that is nowhere round the fault, and the others come from places too unlike' if min(worst) <= STRANGE else
+                       f'each would bring a glint or a colour that is nowhere round the fault (off by {min(worst):.2f} at the least, and {STRANGE} is let through)')
+                raise ValueError(
+                    f'no patch fits the fault at ({x + cx}, {y + cy}): {tried}, and {bad}. Nothing was written. Look at the place. If only its '
+                    "colour is wrong, kind='colour' keeps its own light and gives it the colour round it. Else make the mask smaller, name a "
+                    'source=(dx, dy) that you have looked at, or leave the fault and say so')
+            said |= {'mark': 'drawn', 'source': [int(q) for q in at], 'strange': round(worst[-1], 3), 'unlike': round(unlike[-1], 3), 'tried': len(worst)}
         new = v * (1 - soft[..., None]) + fill * soft[..., None]
         new = np.where((v.max(2) == 0)[..., None], 0, new)              # ground that was black stays black
         codes = np.where((hole > 0)[..., None], np.round(np.clip(new, 0, 1) * top), a[near]).astype(a.dtype)
@@ -211,8 +240,31 @@ class Covering:
         return said
 
     @staticmethod
-    def _patch(a, near, hole, rim, all_, source, top):
-        """Skin from beside the fault that looks most like what lies round it, its own light led over into the place's."""
+    def _strange(fill, round_):
+        """How far the strangest hundredth of a patch lies from the nearest colour round the fault, in roots of the shown light."""
+        q, r = np.sqrt(np.clip(fill, 0, 1)), np.sqrt(np.clip(round_, 0, 1))
+        off = [np.sqrt(((q[i:i + 128, None] - r[None]) ** 2).sum(-1).min(1)) for i in range(0, len(q), 128)]
+        return float(np.percentile(np.concatenate(off), 99)) if off else 0.
+
+    @staticmethod
+    def _led(on, rim):
+        """What is known on the rim, led inwards softly."""
+        out, left = np.zeros_like(on), np.ones(rim.shape, np.float32)
+        for s in (2, 5, 12, 30):
+            d = g(rim.astype(np.float32), s)
+            t = left * np.clip(d / .15, 0, 1)
+            out += g(on * rim[..., None], s) / np.maximum(d, 1e-5)[..., None] * t[..., None]
+            left -= t
+        return out
+
+    def _colour(self, v, rim):
+        """The place's own light in the colour that lies round it."""
+        light = v.mean(2, keepdims=True)
+        tint = self._led(v, rim)
+        return np.clip(light * tint / np.maximum(tint.mean(2, keepdims=True), 1e-4), 0, 1)
+
+    def _patches(self, a, near, hole, rim, all_, source, top):
+        """Skin from beside the fault, the most like what lies round it first, its own light led over into the place's."""
         H, W = a.shape[:2]
         (y0, y1), (x0, x1) = ((s.start, s.stop) for s in near)
         h, w = y1 - y0, x1 - x0
@@ -220,6 +272,7 @@ class Covering:
             raise ValueError('nothing clean lies round this fault, so nothing can be matched to it')
         if source is not None:
             dx, dy = (int(q) for q in source)
+            places = [(dx, dy)]
             if y0 + dy < 0 or x0 + dx < 0 or y1 + dy > H or x1 + dx > W:
                 raise ValueError(f'source={dx, dy} leads out of the picture')
         else:
@@ -234,19 +287,16 @@ class Covering:
             cost = np.where((own > .5) | ~np.isfinite(cost), np.inf, cost + 1e-6 * away)
             if not np.isfinite(cost).any():
                 raise ValueError('no clean place beside this fault is large enough. Name one with source=(dx, dy)')
-            j = np.unravel_index(cost.argmin(), cost.shape)
-            dy, dx = int(j[0] + Y - y0), int(j[1] + X - x0)
-        got = a[y0 + dy:y1 + dy, x0 + dx:x1 + dx].astype(np.float32) / top
+            places = []
+            while len(places) < TRIES and np.isfinite(cost.min()):
+                j = np.unravel_index(cost.argmin(), cost.shape)
+                places.append((int(j[1] + X - x0), int(j[0] + Y - y0)))
+                cost[max(j[0] - 8, 0):j[0] + 9, max(j[1] - 8, 0):j[1] + 9] = np.inf         # the next one is another place
         here = a[near].astype(np.float32) / top
-        # What the rim here is lighter than the rim there is led inwards, softly.
-        on, step = (here - got) * rim[..., None], np.zeros_like(got)
-        left = np.ones((h, w), np.float32)
-        for s in (2, 5, 12, 30):
-            d = g(rim.astype(np.float32), s)
-            t = left * np.clip(d / .15, 0, 1)
-            step += g(on, s) / np.maximum(d, 1e-5)[..., None] * t[..., None]
-            left -= t
-        return np.clip(got + step, 0, 1), (dx, dy)
+        for dx, dy in places:
+            got = a[y0 + dy:y1 + dy, x0 + dx:x1 + dx].astype(np.float32) / top
+            off = float(np.sqrt(((np.sqrt(got) - np.sqrt(here))[rim] ** 2).mean()))
+            yield np.clip(got + self._led(here - got, rim), 0, 1), (dx, dy), off    # what the rim here is lighter than the rim there
 
     def __repr__(self):
         n = len(self.covers)

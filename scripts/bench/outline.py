@@ -12,6 +12,7 @@ from .help import call
 DN = 14848.                                         # steps of the sensor from black to white
 LOW, FALL = 7., .02                                 # an edge: steps over the ground beside it, and the share of the lightest near by
 STEEP = 2.                                          # steps a pixel: an edge that climbs slower is glow or blur
+FADES = .07                                         # glow loses this share of itself with each pixel, seen 12 px wide; dim skin less
 BIG = .001                                          # share of the picture that a body fills at least
 FAINT = 1.2                                         # steps that a faint hair stands over both its sides
 Q = 4                                               # the coarse grid: one of its own for so many pixels
@@ -31,7 +32,7 @@ def comps(b, ways=8):
 
 @call
 def outline(what, *, out=None):
-    """Finds the animal's outline, legs and hairs too, and says where it is not sure.
+    """A draft of the animal's outline: keeps its hairs, takes in glow, bites into dark skin.
 
     When: I want the beetle cut from its black ground, every hair with it, and I do not want to draw it.
     Changes: nothing of the photograph. With out= it writes a new folder with alpha.npy, body.npy and outline.json in it: never
@@ -50,8 +51,10 @@ def outline(what, *, out=None):
         o
     Gives: an outline: .alpha, .body, .unsure, .lit, .write(folder). help(o) says what each is. o alone prints
         the places that it is not sure of, the largest first. Each has x, y in the picture that you gave, and why.
-    Costs: up to about 2.8 GB of memory for a picture of 60 million pixels, and no engine.
-    Cannot: tell an animal from what it stands on, or from a second one: whatever is large and lighter than the ground
+    Costs: up to about 2 GB of memory for a picture of 60 million pixels, and no engine.
+    Cannot: be cut with unseen: look at it and correct it first. On the merges of two beetles it lost no hair or leg, but it took
+        in a rim of glow at some 87 places, ground between hairs or claws at 29 and blurred things beside the animal at 18, and
+        it still bites into dark skin at 13. On a butterfly the faint ends of some hairs were left out. It cannot tell an animal from what it stands on, or from a second one: whatever is large and lighter than the ground
         is the animal. Skin as black as the ground is found by the specks on it, and an edge there is a guess: it says so. A
         blurred scrap that touches the animal stays in, and dust that touches it too. A picture whose ground is not dark is refused.
     Near: crumbs, cover, field, look
@@ -121,6 +124,14 @@ def strips(H, step=512, pad=40):
         yield y, e, a, b, slice(y - a, e - a)
 
 
+def hits(lab, on, k):
+    """How many pixels of `on` each part of `lab` has. By rows, for numpy counts in 8 bytes a pixel."""
+    n = np.zeros(k, np.int64)
+    for y in range(0, lab.shape[0], 256):
+        n += np.bincount(lab[y:y + 256][on[y:y + 256] > 0], minlength=k)
+    return n
+
+
 def _lines(v, long=25, aside=5):
     """How far the light along a line stands over the light on both its sides, the best of 16 directions."""
     best = np.full(v.shape, -np.inf, np.float32)
@@ -179,7 +190,7 @@ class Outline:
         big = st[:, 4] > max(1500 * h * w / 3.76e6, 60)
         big[0] = False
         shut = cv2.morphologyEx(np.pad(big[lab].astype(np.uint8), 20, mode='edge'), cv2.MORPH_CLOSE, disc(8))[20:-20, 20:-20]
-        bare = cv2.erode(1 - cv2.max(shut, busy), disc(1)).astype(np.float32)
+        bare = cv2.erode((1 - cv2.max(shut, busy)) * (q.max(-1) < 200).astype(np.uint8), disc(1)).astype(np.float32)        # even, and dark
         if not bare.any():
             bare[q.max(-1) <= np.percentile(q.max(-1), 5)] = 1
         far, left = np.zeros_like(q), np.ones((h, w), np.float32)
@@ -212,14 +223,17 @@ class Outline:
             return cv2.resize(b, (W, H), interpolation=cv2.INTER_NEAREST)
 
         def smooth(b):
-            return (g(cv2.resize(b.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR), 3) > .5).astype(np.uint8)
+            out = np.empty((H, W), np.uint8)
+            for y, e_, a, z, i in strips(H):
+                out[y:e_] = (g(cv2.resize(b[a // Q:z // Q].astype(np.float32), (W, z - a), interpolation=cv2.INTER_LINEAR), 3) > .5)[i]
+            return out
 
         def down(a):
             return cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
         rises = 20 * self.still
         top = g(cv2.dilate(cv2.resize(np.minimum(e, DN), (W // 8 or 1, H // 8 or 1), interpolation=cv2.INTER_AREA), disc(5)), 5)
         need = np.clip(top * FALL, LOW, 180)
-        lim, lim4 = cv2.resize(need, (W, H)), cv2.resize(need, (w, h))
+        lim4, bright = cv2.resize(need, (w, h)), (e > cv2.resize(need, (W, H))).astype(np.uint8)
         e4, quiet = down(e), lim4 < 2.5 * LOW
         lit4 = (e4 > lim4).astype(np.uint8)
 
@@ -244,16 +258,20 @@ class Outline:
         made = cv2.medianBlur((rough > np.maximum(rises, .04 * cv2.resize(top, (w, h)))).astype(np.uint8), 3)
         near = cv2.dilate(cv2.max(made, lit4), disc(16))
         full = cv2.morphologyEx(((e > LOW) & (up(near) > 0)).astype(np.uint8) | (shell if self.black else 0), cv2.MORPH_OPEN, disc(1))
-        loose = full & (e > lim)
+        loose = full & bright
         full = self._shut(self._largest(full), 2500)[0]
 
         # Glow round a bright rim is peeled off from outside, as deep as the edge is slow.
-        climb = self._climb(full)
-        depth = np.where(climb > STEEP, 6, 40)
-        dim = ((full == 0) | ((e < lim) & (up(made) == 0) & (cv2.distanceTransform(full, cv2.DIST_L2, 5) < depth))).astype(np.uint8)
-        del depth
+        wide = g(np.clip(e4, 0, 400), 12 / Q)
+        falls = cv2.magnitude(cv2.Sobel(wide, cv2.CV_32F, 1, 0), cv2.Sobel(wide, cv2.CV_32F, 0, 1)) / 8 / Q > FADES * np.maximum(wide, 3)
+        slow, dim = self._slow(full), 1 - (bright | up(made))
+        deep = slow & up(falls.astype(np.uint8))
+        for y, e_, a, z, i in strips(H, pad=64):
+            d = cv2.distanceTransform(full[a:z], cv2.DIST_L2, 5)[i]
+            dim[y:e_] = (dim[y:e_] > 0) & (d < np.where(deep[y:e_] > 0, np.float32(40), np.float32(6))) | (full[y:e_] == 0)
+        del deep, bright
         k, lab, _, _ = comps(dim, 4)
-        outer = np.bincount(lab[full == 0], minlength=k) > 2500
+        outer = hits(lab, 1 - full, k) > 2500
         outer[0] = False
         body = full & ~outer[lab] & 1
         del dim, lab
@@ -262,7 +280,7 @@ class Outline:
         body, gaps = self._shut(self._largest(body), 2500)
 
         if self.black:                              # what lies between specks and islands is skin
-            b4 = (down((body | loose).astype(np.float32)) > .5).astype(np.uint8) & cv2.dilate(down(body), disc(50))
+            b4 = (down((body | loose) * np.uint8(255)) > 130).astype(np.uint8) & cv2.dilate(down(body), disc(50))
             wide = cv2.morphologyEx(np.pad(b4, 60, mode='edge'), cv2.MORPH_CLOSE, disc(20))[60:-60, 60:-60]
             add = cv2.morphologyEx(wide & (1 - b4), cv2.MORPH_OPEN, disc(1))
             isles = comps(cv2.morphologyEx(b4 & (1 - down(body)), cv2.MORPH_OPEN, disc(1)))
@@ -278,7 +296,11 @@ class Outline:
                 there = int((isles[2][u[u > 0], 4] >= 12).sum())
                 if n > 12 and (many[c][on].mean() >= 2.5 or share > .25 or there >= 3 or there == 2 and share > .15):
                     new[c] |= on.astype(np.uint8)
-            body |= smooth(new) | loose & up(cv2.dilate(new, disc(3)))
+            k, lab, _, _ = comps(loose)
+            hit = hits(lab, up(cv2.dilate(new, disc(3))), k) > 0            # an island that a bridge reaches is taken whole
+            hit[0] = False
+            body |= smooth(new) | hit[lab].astype(np.uint8)
+            del lab
             body, gaps = self._shut(self._largest(body), 2500, many)
 
         hairs = self._loose(loose, body)
@@ -287,19 +309,27 @@ class Outline:
         faint = self._faint(body)
         for box, m, _ in faint:
             body[box] |= m
-        self.unsure = self._doubts(body, full, gaps, hairs, climb, faint)
+        self.unsure = self._doubts(body, full, gaps, hairs, slow, faint)
         body = body[:self.size[1], :self.size[0]]
         self.body = body
         if not body.any():
             raise ValueError('nothing here is large and lighter than the ground: no animal was found')
-        soft = g(cv2.erode(body, disc(1)).astype(np.float32), .8)
-        self.alpha = np.where(cv2.erode(body, disc(3)) > 0, 1, soft)
-        self.alpha = (self.alpha * 255 + .5).astype(np.uint8)
+        self.alpha = np.empty_like(body)
+        for y, e_, a, z, i in strips(len(body)):
+            soft = np.where(cv2.erode(body[a:z], disc(3)) > 0, 1, g(cv2.erode(body[a:z], disc(1)).astype(np.float32), .8))
+            self.alpha[y:e_] = (soft[i] * 255 + .5).astype(np.uint8)
         self.rough = None
 
-    def _climb(self, b):
+    def _slow(self, b):
+        """Where the edge that lies nearest, within some 50 px, climbs slower than an edge does. By strips."""
+        out = np.empty_like(b)
+        for y, e_, a, z, i in strips(len(b), pad=64):
+            out[y:e_] = (self._climb(self._over[a:z], b[a:z]) <= STEEP)[i]
+        return out
+
+    @staticmethod
+    def _climb(e, b):
         """For each pixel, how steeply the light climbs at the edge that lies nearest to it, in steps a pixel."""
-        e = self._over
         slope = cv2.magnitude(cv2.Sobel(e, cv2.CV_32F, 1, 0), cv2.Sobel(e, cv2.CV_32F, 0, 1)) / 8
         slope[(e < LOW / 2) | (e > LOW * 3)] = 0
         ring = b & (1 - cv2.erode(b, disc(1)))
@@ -316,8 +346,7 @@ class Outline:
     def _largest(self, b):
         """Only what holds a thick part and is large: the animal, with all that hangs on it."""
         k, lab, st, _ = comps(b)
-        hit = np.zeros(k, bool)
-        hit[np.unique(lab[cv2.erode(b, disc(12)) > 0])] = True
+        hit = hits(lab, cv2.erode(b, disc(12)), k) > 0
         hit &= st[:, 4] > BIG * b.size
         hit[0] = False
         return hit[lab].astype(np.uint8)
@@ -377,8 +406,7 @@ class Outline:
         line &= flat
         off = cv2.distanceTransform(1 - body, cv2.DIST_L2, 5)
         k, lab, st, _ = comps(line)
-        root = np.zeros(k, bool)
-        root[np.unique(lab[cv2.dilate(body, disc(3)) > 0])] = True
+        root = hits(lab, cv2.dilate(body, disc(3)), k) > 0
         found = []
         for i in np.flatnonzero(root & (st[:, 4] >= 60) & (st[:, 4] < 2e4)):
             if i == 0:
@@ -393,10 +421,10 @@ class Outline:
 
     # ---- what it is not sure of ----
 
-    def _doubts(self, body, full, gaps, hairs, climb, faint):
+    def _doubts(self, body, full, gaps, hairs, slow, faint):
         e, (H, W) = self._over, body.shape
         ring = cv2.dilate(body, disc(1)) & (1 - body)
-        slow = ring & (climb < STEEP)
+        slow = ring & slow
         held = cv2.dilate(((e > LOW) & (body > 0)).astype(np.uint8), disc(3))
         guess = ring & (1 - held) if self.black else np.zeros_like(ring)
         found = []

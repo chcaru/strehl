@@ -4,11 +4,17 @@ Lane 5 of the toolbox's plan of record. Three calls of the bench that a finished
 `outline` (the animal with its legs, feelers and hairs, no place typed), `crumbs` (what lies on the
 ground and is not the animal) and `cover` (a named fault is covered under a mask, and marked). The
 lines to reach are in [done-lines.md](done-lines.md), committed first; the butterfly's list is in
-[butterfly-list.md](butterfly-list.md), committed before the outline had run on that animal.
+[butterfly-list.md](butterfly-list.md), committed before the call was. **A draft of the call had run on
+the butterfly before the call was committed**, so that animal is no wholly fresh test of it.
 
-**In one line: the cover reached its line, and the crumbs theirs only where they lie 45 px or more from
-the animal. The outline did not reach line 1 on either beetle, by far.** It missed line 2 too, by the
-end of one faint hair in a list of 75.
+**In one line: all three are drafts. The outline failed lines 1 and 2: it loses no hair or leg of the
+two beetles, but takes in glow and ground, and bites into dark skin at 13 places. The crumbs passed
+line 3 only away from the animal: at 8 px they find one in five. The cover passed line 4 on faultless
+skin; on two real faults it mends one and refuses the other.**
+
+There were two rounds. A second reader, who knew both kept finishes, read the first one ([what it
+found](#what-the-second-reader-found)); round two mended what could be mended. The tables of the four
+lines are those of round one unless they say otherwise. A failed line stays failed.
 
 ## What was read
 
@@ -56,8 +62,46 @@ and for no more places named than the last column.
 - Turning the call's constants (nine of them, each over a range) moved pieces from "beyond" to
   "missing" and back, and did not bring the sum near the line. The numbers in the call were settled on
   these two animals; that they carry to others rests on the butterfly alone.
-- The chosen outline is no truth: it is one that was accepted. Some pieces are places where the call
-  lies closer to the hair. They were not counted apart, and the line stays failed.
+- **It is not a fair line, and it stays failed.** The chosen outline is one that was accepted, and no
+  truth. The second reader took 20 of the pieces by lot and looked beside the sharp shot: the chosen
+  outline is nearer the truth at 9, the call at 5, and at 6 nobody can say. A perfect outline would
+  fail this line. A better one would ask: no hair lost, no lit skin cut away, and places by lot beside
+  the sharp shot.
+
+After round two (the same command, which now counts with the bench's `pieces`): the scarab's merge 105
+beyond and 36 missing, 57 not named, 65 named; its finished picture 2, 3, 5 and 8; the beetle's merge
+132 and 71, 109, 59; its finished picture 35 and 3, 17, 29. Still FAILED in all four.
+
+### The bites out of skin, before and after
+
+The second reader found 33 places where the outline of round one cut into plain skin, 19 on the scarab
+and 14 on the beetle. The worst went through a lit claw of the beetle, at 1798,2601. They are listed in
+[bites.json](bites.json), and `python measure.py outline scarab|beetle master` measures them. A bite
+counts as still there when more than a quarter of it is out.
+
+| | Bites before | Bites after | px out of them before | px after |
+| --- | ---: | ---: | ---: | ---: |
+| Green scarab, the merge | 19 | 3 | 8,172 | 632 |
+| Black jewel beetle, the merge | 14 | 10 | 4,503 | 2,180 |
+
+MEASURED, by the lane. "Before" is the reader's list; by the rule of a quarter one of the beetle's 14
+was none. The causes:
+
+- **Four on the beetle: an island was cut off at its bridge.** Light beside black skin was let in only
+  within 12 px of the bridge to it. That is the reader's own one-line mend, and it was right. The
+  island is now taken whole, and the claw with it.
+- **All 19 on the scarab, and one of the beetle's: dim skin was peeled off as if it were glow.** The
+  call peels 40 px deep where an edge climbs slowly and the light is under 2 % of the lightest near by.
+  Skin out of focus beside bright skin is both. What tells them apart is how fast the light *falls*:
+  glow loses over 7 % of itself with each px, seen 12 px wide, and dim skin less. Only what falls is
+  now peeled deep, the rest 6 px. The 7 % was settled on the scarab, on a sweep of 0, 6, 7 and 8 % (19,
+  6, 3 and 1 bites); at 8 % more glow comes in.
+- **What is left on the beetle** is skin at 3 to 8 steps of the sensor over the ground, as dark as the
+  ground itself. The picture alone cannot tell it. One, at 5143,3076, is still peeled.
+
+The price: 9 more pieces beyond the chosen outline on the scarab. What round one held is still held, to
+within 2 px, on the scarab and on all three finished pictures. On the beetle's merge 443 px went at
+three places; each was looked at, and it is dark ground between lit scales, and no hair.
 
 ### Line 2, the butterfly, no place typed: FAILED
 
@@ -82,6 +126,8 @@ What the outline takes in and should not: about 45 closed pockets of black groun
 15,000 px in all, the largest 100 by 74 px; and a rim of dim glow of 5 to 12 px. The reader did not
 look at the 258 weakest of 338 lit lines that a program of its own found outside the mask.
 
+Round two gives the same: no. 59 only, by 4 px. The reader's look was not repeated.
+
 ### Line 3, planted crumbs and glints: PASSED for crumbs 45 px or more from the animal, FAILED nearer
 
 `python measure.py plant 1`, `plant made`. The lots are written beside the results, and a seed gives
@@ -93,13 +139,26 @@ the same lot again.
 | Butterfly, 2 | 24 of 24 | 19 | 0 of 24 | 0 |
 | Butterfly, 3 | 24 of 24 | 21 | 0 of 24 | 0 |
 | The made picture | 24 of 24 | 22 | 0 of 24 | 0 |
-| Butterfly, 4, crumbs as near as 8 px | **22 of 24** | 19 | 0 of 24 | 0 |
+| Butterfly, 4, crumbs anywhere beyond 8 px | **22 of 24** | 19 | 0 of 24 | 0 |
 
 **A condition that the done-lines do not name:** the lots of the first four rows keep every crumb 45 px
 or more from the animal. The fifth row (`plant 4 8`) lets them come to 8 px, and a speck and a clump
-were missed. That one fails. Nearer than about 40 px a crumb is taken for a piece of the animal, and
-the page says so for a fibre. A plant is a shape of one even colour with a soft edge; real dirt has
-more in it.
+were missed. That one fails, and **its "22 of 24" hides the case that matters**, for most of that lot
+lies far off. By distance (`python measure.py near 11 butterfly`, `near 12 butterfly`, `near 13
+scarab`, the second reader's plants written again, with the code of round two; the reader found as many
+of each with round one's):
+
+| Planted | Found | The others |
+| --- | ---: | --- |
+| at 64 px, and at 32 px | 42 of 42 each | |
+| at 16 px, specks and clumps | 30 of 30 | |
+| at 16 px, fibres | 0 of 12 | all in the outline, and named there |
+| **at 8 px** | **9 of 42** | 31 in the outline, 14 of them named; 2 in neither |
+| **between hairs** | **3 of 36** | 32 in the outline, 5 of them named; 1 in neither |
+| on the animal | 0 of 24 | |
+
+A crumb on an eye or between hairs, which is asked for most, is not found by this call. A plant is a
+shape of one even colour with a soft edge; real dirt has more in it.
 
 Before any plant the call named four real things on the butterfly's ground: three faint free lines,
 which the reader of line 2 takes for a hair of the animal, and a blurred spot.
@@ -120,31 +179,77 @@ which the reader of line 2 takes for a hair of the animal, and a blurred spot.
   hairs is in it.
 - Weak in this test: the six covers on the ground cut planted crumbs from a black ground, which is easy
   to hide. The six on skin lie at places by lot, of 7 to 18 px radius, that had no fault. A real fault
-  on skin was not covered here.
+  on skin was not covered in round one.
+- **The first reader missed something:** two of the six covers on skin, both on the scarab, had brought
+  a yellow-green or white glint that was not there before. Nobody named them.
+
+**Two real faults** (`python measure.py faults`), in a newer finish of the beetle before its mend. The
+green patch at 2590,4091 goes, by round one's cover and by round two's. The pink grains in a pit at
+5272,3960 were made **worse** by round one: it laid in a bright glint that the animal does not have.
+
+`cover` now asks two things of a patch, in roots of the shown light: how far its strangest hundredth
+lies from every colour round the fault (at most .08), and how unlike its own surroundings are (at most
+.15). It tries the twelve best matches. If none passes it refuses, says why, and writes nothing. The
+pink grains are refused as "like no other place". What it offers instead is `kind='colour'`: the place
+keeps its own light and takes the colour round it, and the record says "recoloured". The pink is then
+gone, and pale teal stands there. Both limits were settled on nine cases, and on no others.
+
+The lot of line 4 run again (`covers 5`): 9 covers laid, 3 of the 6 on skin refused, 0 px outside a
+mask. No reader has looked at these. So on a lively skin a refusal is common.
 
 ### What the reader saw besides
 
-In the crops without a cover too, the reader was sure of regular stripes, grids and a "maze" in the
-yellow bumps of the finished green scarab, and of a chequered pattern in some hairs of the butterfly.
-No cover made them, for they lie outside every mask. Where they come from was not looked into
-(UNVERIFIED).
+In the crops without a cover too, the first reader was sure of regular stripes, grids and a "maze" in
+the yellow bumps of the finished green scarab, and of a chequered pattern in some hairs of the
+butterfly. No cover made them, for they lie outside every mask. The scarab's come from its merge (the
+second reader's finding, not repeated here); the butterfly's were not looked into (UNVERIFIED).
+
+## What the second reader found
+
+Its verdict: may merge as drafts. The masks repeat to the bit. By kind, each of the 348 pieces of round
+one looked at by that one reader:
+
+| Kind | Scarab | Beetle |
+| --- | ---: | ---: |
+| **A hair or a leg lost** | **0** | **0** |
+| A rim of glow taken in, 3 to 6 px | 43 | 44 |
+| Ground between hairs, claws or legs | 29 | 0 |
+| A blurred thing beside the animal | 13 | 5 |
+| Loose specks at dark skin | 10 | |
+| **A bite out of plain skin** | **19** | **14** |
+| Dim blurred skin at an edge left out | 19 | 26 |
+| Glow that the chosen outline holds, and the call rightly does not | 16 | |
+| A line that a hand drew through black skin | | 110 |
+
+Only the bites were counted anew after round two. The page of `outline` gives these figures, under
+"Cannot".
 
 ## The tests
 
-`python scripts/test-bench-outline.py`: 15 tests, no engine needed. They hold the shell and its loose
-hair, a hair hardly lighter than the ground, black skin told by its specks (and not without them),
-crumbs and glints, both kinds of cover, a changed px that stops the cover, and what each call refuses.
+`python scripts/test-bench-outline.py`: 26 tests, no engine needed; round one had 15. They hold the
+shell and its loose hair, a hair hardly lighter than the ground, black skin told by its specks (and not
+without them), crumbs and glints, both kinds of cover, a changed px that stops the cover, and what each
+call refuses.
 
-Counts, all OK: `test-help.py Pages` 27, `test-help.py Examples` 6 (32 of its examples are skipped, for
-no engine was given), `test-bench-remake.py` 40, `test-bench-env.py` 18, `test-shelf.py` 66,
-`test-bench-guards.py` 64. The other sets of the bench were not run.
+Nine of the new tests fail on round one's code: a lit claw beside black skin (.13 of it held, where .97
+is asked), dim skin beside bright skin (none of it held), the glow of a bright plate, the memory for
+each px (38 bytes, and 30 are let through), the refusal of a glint or a colour, a pit like no other
+place, a patch across an edge (it needs the new limit), the words of a refusal, and the word "draft" in
+the first line of each page.
+
+The second reader took 16 pieces out of the code, one at a time, and round one's tests saw ten. Those
+16 and five more out of round two's code: all 21 are seen, each by at least one test.
+
+Counts of round two, all OK: `test-help.py Pages` 27, `test-help.py Examples` 6 (33 of its examples are
+skipped, for no engine was given), `test-bench-masters.py` 99, `test-bench-remake.py` 40,
+`test-bench-env.py` 18, `test-shelf.py` 66, `test-bench-guards.py` 64. The other sets of the bench were
+not run.
 
 ## What was written by hand, because no call existed
 
-- A comparison of two outlines that counts, sizes and places the pieces in which they differ. The rows
-  of a remake do this inside; no call hands it out.
-- A sheet of those pieces, largest first, with both outlines drawn over the picture. `look(over=)`
-  draws the lines, but the places have to be handed to it one by one.
+- A comparison of two outlines that counts, sizes and places the pieces in which they differ, and a
+  sheet of those pieces, largest first. **`pieces` does both now**, for a mask and for masters;
+  `measure.py` counts with it.
 - A map of how rough the ground is, and of light over the ground in steps of the sensor.
 - Planting by lot of crumbs and glints with a key. `look(plant=)` plants other faults, and gives no
   file.
@@ -156,28 +261,55 @@ no engine was given), `test-bench-remake.py` 40, `test-bench-env.py` 18, `test-s
 - A way to pick the best, the typical and the worst place of a mask against another.
 - Small pictures with a line drawn in, because `sheet` takes no `over=`; it then says of them that
   Strehl developed them, which is not so.
-- `python scripts/bench pieces` has no page, although `pieces` is named where one searches.
+- New in round two: which causes lie behind a hole in a mask, step by step through a call; the memory
+  that a call takes at its highest; the same test file against older code, and against code with a
+  piece taken out; and the owner's sheet, drawn whole by hand for the reason above.
 
-Counted: 833 lines are the three calls, 262 their tests, 288 the measuring program, and 662 the
-programs of the workshop, some of them drafts of the outline. Against that, the bench's own calls ran
-nine times: `look` three times, `sheet` six times. (The three new calls are not counted.)
+Counted for round one: 833 lines are the three calls, 262 their tests, 288 the measuring program, and
+662 the programs of the workshop, some of them drafts of the outline. Against that, the bench's own
+calls ran nine times: `look` three times, `sheet` six times. (The three new calls are not counted.)
+Round two: 133 lines more in the calls, 136 in the tests, 114 in the measuring program and 312 in the
+workshop; against that `pieces` ran eight times, twice for each of four outlines. `sheet` was tried
+once and refused the light that no window owns.
 
 ## What is weak
 
 - The outline is a first draft for a person or a finish to correct, not one to cut a ground with
-  unseen. Its list of unsure places does not hold all of them: on the scarab's merge it missed 58 of
-  155 pieces.
+  unseen. Its list of unsure places does not hold all of them: on the scarab's merge it missed 57 of
+  141 pieces.
 - On a finished picture the outline stands about 4 to 6 px outside a hair, on its soft glow.
-- It needs up to about 2.8 GB of memory for 60 million pixels.
+- It needs up to 1.9 GB of memory (MEASURED as the most that the process was ever promised): 1.90 on
+  the finished scarab, the largest here with 61 million px, 1.54 on its merge, 1.62 on both of the
+  beetle's pictures and 1.52 on the butterfly. Round one stopped on the first of them under a guard of
+  2.5 GB. The thriftier way gives the same mask to the bit on both merges.
 - The order of trust: a fibre that `crumbs` names is looked at before it is covered.
 - A blurred scrap beside the animal and a blurred hair of the animal look the same to it.
 - The cover takes its patch from within 150 px. Where skin has a pattern of lines, look at it
   afterwards.
 
+- `cover` may still let through a patch that a person would not. Its limits have seen nine places.
+
+## The road for a later round
+
+What would let the outline pass is not in the finished picture. The second reader tried it on kept
+windows, three of the scarab and one of the beetle, all planes read:
+
+- **A blurred thing or a hair: how sharp was it ever, in any plane?** Under four times the bare ground
+  lie 7 of 8 blurred things, and wrongly also 17 of 180 pieces of hair, claw or leg, all dim. So such a
+  thing is to be *named*, and not dropped. One animal and eight things: a pointer, and no proof.
+- Ground between hairs is told only weakly that way, and a rim of glow not at all.
+- So: `outline(S, planes=...)`, which reads how sharp each doubtful piece ever gets where planes are
+  kept. For a whole picture it needs the planes of every place, or that one number from the engine at 2
+  px and not at 16.
+
+Before that, in the picture alone: the edge cut at half of its own slope, against the grey fringe;
+pockets between hairs left open where they are as dark as the glow round them; and a finder for crumbs
+between hairs and within 16 px, by form and colour.
+
 ## What is kept
 
-In the lane's scratch folder: the owner's three sheets, the five outlines with the lots and the numbers
-of every line, the 24 crops with the covers' masks and records, what the reader was given, and the
-workshop's programs. The planted copies were deleted: the seed makes them again. The bench's store and
-the temporary folders of the tests still lie there: their removal was refused by a safety check and was
-not tried again.
+In the lane's scratch folder: the owner's sheets (only the scarab's of round two is fit to be sent),
+the five outlines with the lots and the numbers of every line, the 24 crops with the covers' masks and
+records, what the reader was given, and the workshop's programs. The planted copies were deleted: the
+seed makes them again. The bench's store and the temporary folders of the tests still lie there: their
+removal was refused by a safety check and was not tried again.

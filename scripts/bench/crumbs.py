@@ -3,12 +3,12 @@ import cv2
 import numpy as np
 
 from .help import call
-from .outline import LOW, Outline, comps, disc, measure, outline
+from .outline import LOW, Outline, comps, disc, hits, measure, outline
 
 
 @call
 def crumbs(what, *, animal=None):
-    """Finds the dust, crumbs and fibres that lie on the ground and are not the animal.
+    """A draft: finds dust, crumbs and fibres on bare ground, but few near the animal.
 
     When: Which specks on the black ground are dirt? I want them as a list, and none of its hairs in it.
     Changes: nothing. It never asks.
@@ -25,7 +25,8 @@ def crumbs(what, *, animal=None):
     Gives: a list of crumbs, the largest first, each with .kind ('speck', 'clump' or 'fibre'), .x, .y, .box, .long, .wide, .px,
         .light and .mask, which cover takes. .mask is the mask of all, .lit counts their pixels, .animal is the outline.
     Costs: what outline costs, and seconds.
-    Cannot: find dirt on the animal, or what touches it: that belongs to the outline, and o.unsure may name it. A fibre
+    Cannot: find most of what lies near the animal: of planted crumbs it found all from 32 px off, all but the fibres at 16 px,
+        9 of 42 at 8 px, 3 of 36 between hairs, and none on the animal. It cannot find dirt on the animal, or what touches it: that belongs to the outline, and o.unsure may name it. A fibre
         that comes nearer to the animal than 40 px may be taken for a hair, and then o.unsure names it. Anything else that near may be left out.
         Tell a very faint hair of the animal from a fibre, once its root is lost in the dark: look at a fibre before you cover it.
     Near: outline, cover, look
@@ -69,8 +70,7 @@ class Crumbs(list):
         lit, (W, H) = o.lit, o.size
         apart = cv2.dilate(o.body, disc(3))
         k, lab, st, mid = comps(lit > LOW)
-        touch = np.zeros(k, bool)
-        touch[np.unique(lab[apart > 0])] = True
+        touch = hits(lab, apart, k) > 0
         touch[0] = True
         self.fringe = int(((lit > LOW) & (o.body == 0) & touch[lab]).sum())
         for i in np.flatnonzero(~touch & (st[:, 4] >= 9)):
