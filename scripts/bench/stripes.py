@@ -272,7 +272,7 @@ def stripes(picture, out=None, *, beside=None, inside=None, over=OVER, white=Non
     """Finds a fine grid in a picture: lines of light two pixels apart, that no shot has.
 
     When: At three times I see little grids beside the bright bumps, like woven cloth. Where are they all, and does my newer picture still have them?
-    Changes: with out= writes sheets and a map into a new folder. Delete it, and nothing is left. It never asks.
+    Changes: nothing without out=. With it, sheets and a map go into a new folder. Delete it, and nothing is left. It never asks.
     Group: Beside the calls
     Asked as: fine grid, grid of lines, lines two pixels apart, stripes, striped, mesh, net, glint net, zipper, woven, cloth, fabric, chequerboard, checkerboard, every other
         pixel, one pixel on and one off, comb, moire, screen door, pattern beside glints, count the grid, does the finished picture have a grid
