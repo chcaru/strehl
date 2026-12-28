@@ -15,6 +15,7 @@ import numpy as np
 from . import STAGES, Folded, NotTold, _aloud, _chosen_planes, _environment, _Lazy, _other, _program, _run, _sha, _whose
 from . import closed, fold
 from . import pace as _pace
+from . import whole as _reads
 from .finish import Finish, finish
 from .help import call
 
@@ -383,7 +384,7 @@ def arms(w, sets, *, finished=False, on='card', measured=None, camera=None, fill
             said.setdefault(fault, []).append(name)
         raise ValueError(f'Nothing was merged. Take out or mend what is named here, and the others run. {len({n for n, _ in wrong})} of the {len(sets)} sets cannot be:' + ''.join(
             f'\n  {", ".join(map(repr, names))}: {fault}' for fault, names in said.items()))
-    need = float(os.environ.get('BENCH_NEED_GB') or NEED)
+    need = _reads.asked() or NEED
     done = {}
     for name, (recipe, planes, without, key, folder, told) in todo.items():
         if told is None and folder in done:                     # two names for one set

@@ -72,7 +72,7 @@ QUEUE = (                                       # `python scripts/bench queue`: 
     'keeps the PC, for the bench knows none by itself. BENCH_LANE is your name in the queue, and BENCH_HOME a folder of '
     'your own, where a hold keeps its notes. WITHOUT BENCH_LOCKS THE BENCH TAKES NO LOCK AND LOOKS AT NO LOCK FOLDER: '
     'look, develop and offer go on at once, whoever has the card, and so does render.held, below, which says so. A new window '
-    'or a whole render waits only for another job of that kind, for two of them never run at once on this PC. It looks at the memory once, and refuses where that is too short.',
+    'or a whole render waits only for another job of that kind, for two of them never run at once on this PC. It looks at the memory. Where a larger spare is all that lacks it looks on for half an hour, and else it refuses at once.',
     ('Wants the PC to itself', 'window for a new place, a whole render by render.fold, and strehl stack given to render.run: they have '
      'the program read EVERY SHOT of a stack. The most that was seen is 24 to 40 GB of memory, for one to four minutes, and two at once '
      'run a PC of 64 GB out of memory. Each says before it starts what it expects. One runs at a time. Shots of less than 1 GB in all '
@@ -86,11 +86,20 @@ QUEUE = (                                       # `python scripts/bench queue`: 
      'for a quarter of an hour. So they never stand still for longer than twelve minutes at a stretch for a whole job that does not run. '
      'Its own wait has no end. Where the program that started yours holds a lock, or yours does by hand, it refuses at once: each would '
      'wait for the other, and everybody for both. It finds that program through shell scripts too. Where one between them has ended and '
-     'nobody can say, it refuses as well.'),
-    ('The memory of a whole job', 'before it starts this PC must be able to promise 8 GB more than the job takes: BENCH_SPARE_GB names '
-     'another figure. Where BENCH_NEED_GB is set, that alone counts. When less than 3 GB can be promised while it runs, it is ended, for '
-     'the programs of others go first. A program that takes memory by leaps can still be quicker than that. So start none beside a '
-     'large build of something else.'),
+     'nobody can say, it refuses as well. A lock that such a program takes while yours waits already is waited for, for a quarter of an hour.'),
+    ('The memory of a whole job', 'it starts at once where this PC can promise 11 GB more than the job takes: 3, and a leap of 8 that nobody has seen. Else it looks '
+     'on for half an hour, and 3 GB more are enough, with as much again as what this PC can promise went up and down in that time, if that was over 1.5 GB. So a large program that lies '
+     'still keeps nothing back, and one that takes memory in bursts does, until half an hour after its last. A second whole job that your program starts within a minute need not look on anew. What this stack took before in a job of the same kind, by the same '
+     'program, is written down in the folder measured beside the queue, and is the next forecast, with up to 2 GB more, and never under 24 GB. The arguments and the size of the place belong to the kind: a run with --limit 8 '
+     'says nothing of the whole. A stack never read so has the figure of the greediest that was seen.'),
+    ('To name the figures yourself', 'BENCH_ROOM_GB: what this PC must be able to promise to programs. BENCH_FREE_GB: the memory that must be free, '
+     'which is less. Both are of a whole job alone. BENCH_SPARE_GB takes the place of the 11 and the 3, and nobody looks on then. BENCH_NEED_GB still works: for a small job it is the '
+     'free memory, for a whole one it is both, and it says so. A figure under what the job is expected to take is refused, for programs of others would fail: '
+     "BENCH_ROOM_GB='20 anyway' says that you mean it."),
+    ('When a whole job runs', 'it is looked at twice a second, and at its end one line says how it ended, its minutes, its peak, the least that this PC could '
+     'still promise, and for how long another program had come back. attend(job, hours) gives up the wait after so many hours, waits until a build that you name rests, obeys a file that says stop, and keeps a trace. When less than 3 GB can be promised while it runs, it is ended, for '
+     'the programs of others go first. A program that takes memory by leaps can still be quicker than that, if it leaps higher than it did in the half hour before, or '
+     'had not leapt at all. So start none beside a large build of something else.'),
     ('Waits its turn by itself', 'what is made of a photograph of more than 8 million pixels, be the file ever so small: '
      'any file, any whole picture and any preset, by look, develop, offer, compose, ask with shows=, or field(S, "picture"). In '
      'look also three places and more, beside=, "grid" and "all". Each asks for 27 GB of free memory; a new window of a '
