@@ -1,15 +1,16 @@
 # The green scarab's worst lost places, mended by the bench's new calls
 
 A candidate of the green scarab: the newer final with 195 places beside glints and the roots of 2
-hairs merged anew, from the few shots that are sharp there, inside the three windows of its shots
-that were kept. For this photograph only, not timed, not cleared. The pass lines were committed
-before any run, in [pass-lines.md](pass-lines.md). Of the lines 0 to 4, which were measured,
-1, 2 and 4 failed as they are written. A reviewer looked at the first candidate and asked for
-[a small second round](#the-second-round). The sections before that one tell of the first candidate,
-with what the review put right in them. Where it says so a figure is the reviewer's, and the rest
-was run and read by the author. The reviewer has looked at the second candidate too: place it as a
-candidate. [One disc more](#the-third-candidate) makes the third. The last part lays these mends and the
-change without the grid into [one file](#both-changes-in-one-file).
+hairs merged anew, from the few shots that are sharp there, inside the three windows of its shots that
+were kept. For this photograph only, not timed, not cleared. The pass lines were committed before any
+run, in [pass-lines.md](pass-lines.md). Of the lines 0 to 4, which were measured, 1, 2 and 4 failed as
+they are written. A reviewer looked at the first candidate and asked for [a small second
+round](#the-second-round). The sections before that one tell of the first candidate, with what the
+review put right in them. Where it says so a figure is the reviewer's, and the rest was run and read
+by the author. The reviewer has looked at the second candidate too: place it as a candidate. [One disc
+more](#the-third-candidate) makes the third. The last part lays these mends and the change without the
+grid into [one file](#both-changes-in-one-file), and [a small
+round](#the-small-round-on-the-file-with-both-changes) after its review puts eight places right.
 
 ![Three of the mends at three times: the sharp shot, the newer final, the candidate](three-mends.jpg)
 
@@ -297,7 +298,7 @@ x, y are px of the merge.
 | 2, mends alone | 0 of 1,963,709 px differ from the third candidate | The other candidate: 1,207,853, by 110 of 255 | PASSED |
 | 2, grid alone | 329,365 of 335,745 px differ from the candidate without the grid. By 0.82 of 255 at most away from the fourteen discs, which is the newer final's wide level; by 46.8 in them: 1,014 px by over one step, none over 2 px from a disc | The third candidate: 329,301, by 100 | **FAILED**, on purpose |
 | 3 | No line of the grid at either place, by eye at 5 times, by the fine step alone, and by both counts. The fine line over the glint of 4420,4852 stands clearer than in either candidate. Both mends are nearer to their shots than in the third candidate: 2.39 for 2.50, and 2.73 for 2.82 | The newer final shows the grid at both | PASSED |
-| 4, the search | 191 places beside the mends judged before; all looked at, 0 real specks among them that the author sees. 1,078 in the mends are the third candidate's px for px | 20 of 20 points wiped in one colour named | PASSED, by one eye |
+| 4, the search | 191 places beside the mends judged before; all looked at, 0 real specks among them that the author sees. 1,078 in the mends are the third candidate's px for px | 20 of 20 points wiped in one colour named | PASSED by the author's eye; **FAILED by the review**, see [the small round](#the-small-round-on-the-file-with-both-changes) |
 | 4, the list | 31 specks: 29 keep every colour. 3654,2594 loses a faint red, 7 to 0, and gains green, as in the third candidate. 3174,5143 goes from 9 to 7 in red, as in the candidate without the grid. Ten discs: nine keep every colour. In 3183,2134 blue goes from 26 to 21 over its ring; the px itself is the same and the ring is brighter, as in the third candidate | The older try without the grid: 18 of 31 fall | **FAILED at 3 of 41**, each in one faint colour |
 | 5 | 0 px lit, 0 gone black; nothing was set by hand | The candidate without the grid: 2 | PASSED |
 | 6, the grid | The call 3 cells, the first reader's rule 9: the same cells as in the candidate without the grid | The newer final: 10 and 36 | PASSED |
@@ -309,9 +310,9 @@ x, y are px of the merge.
 What each line cannot see stands in the table above it. To that comes one thing found on the way: the
 search for lines does not see it when a line is lost that only a mend had brought.
 
-Of the green arm of a blurred disc at 2566,2980 half the height went (48 to 23). No plane shows a sharp
-arm there, so it was taken for the rim of the blur. That is the largest thing which another eye may
-judge otherwise. Next to it come the pale blot at 3348,5711 and the green skirt at 2496,4511.
+Of the green arm of a blurred disc at 2566,2980 half the height went (48 to 23). No plane shows a
+sharp arm there, so it was taken for the rim of the blur. That was wrong, as the review showed. Next
+to it come the pale blot at 3348,5711 and the green skirt at 2496,4511.
 
 ### The list, colour by colour
 
@@ -398,6 +399,67 @@ were a wait for the card.
 One slip: for some seconds two Python jobs of this lane ran at once, the pairs for the reader and the
 list of specks, where one is allowed. Both ended well.
 
+## The small round on the file with both changes
+
+A reviewer looked at the file above and asked for this. The reviewer's figures: of 29 true blind pairs
+26 nearer to the shot in the new file, 3 alike, 0 farther. But line 4 failed. A green arm of a scale at
+2566,2980 had lost half its height. **The author had called it the rim of a blurred disc, and that was
+wrong**: the shots show it sharp at the same place in every plane from 126 to 134. The
+search looks for points, and for the arm it had named plane 178, where nothing sharp stands. The author
+looked at that plane alone. The
+blind reader missed the arm too, since the grid beside it was gone.
+
+The newer final's light went back in eight discs, whole up to the radius and gone 4 px farther, into the
+finished picture, so that nothing else moves (`again.py`). MEASURED: 2,476 px differ from the file of
+9857662b4, and 0 of them lie farther than radius plus 4 px from a disc's middle.
+
+| Place | Radius | What | Newer final | Before | Now |
+| --- | --- | --- | --- | --- | --- |
+| 2565,2978 | 6 | the green arm of a scale | 20, 46, 18 | 9, 19, 7 | 20, 46, 18 |
+| 3919,5506 | 4 | a fringe under a glint | 20, 30, 13 | 12, 20, 21 | 20, 31, 13 |
+| 4068,5270 | 3 | a small faint point, probable only | 10, 13, 5 | 5, 8, 3 | 12, 15, 5 |
+| 2606,2824 | 6 | a pale half ring that no sharp plane holds | 14, 18, 7 | 31, 44, 21 | 14, 18, 7 |
+| 2496,4511 | 8 | the pale skirt of a green glint; no shot | 7, 39, 21 | 8, 6, 5 | 7, 39, 21 |
+| 2368,4507 | 6 | the edge of a pale body; no shot | 44, 51, 43 | 25, 30, 39 | 44, 51, 43 |
+| 3348,5711 | 8 | a pale blot; no shot | 0, 11, 23 | -3, 6, 8 | 0, 11, 23 |
+| 3110,5583 | 7 | a green mark that the file had added; no shot | -5, 1, 7 | 33, 54, 32 | -5, 1, 7 |
+
+Heights are red, green, blue over the ring, steps of 255, the best within 1 px of the place. The first
+four are the reviewer's, with the reviewer's radius. The radius of the others is the author's: as wide
+as the thing. At 3110,5583 the mark itself needs 4 px. With 3 to 5 px a dark rim is drawn round the
+disc, and with 7 px it goes over into the haze beside it. No grid came back in any of the eight, by
+eye at 7 times and in the fine step alone, so none was left out.
+
+![the arm and seven more: newer final, before, now; beside each the fine step alone](both-2-discs.jpg)
+
+| Asked | Result |
+| --- | --- |
+| The grid, by the call | newer final 10, before 3, now 3; none new |
+| By the first reader's rule, in the file's frame | 36, 9, 9; none new |
+| By the same rule as the reviewer wrote it | 26, 17, 17; none new. In each colour 48, 36, 36; none new |
+| The search, colour by colour | 173 places beside the mends, 191 before: [the list](both-2-fell.txt). 0 of them a real thing that the author or the reviewer sees. Of 20 points wiped in one colour 20 named |
+| Black ground lit; newly black | 0; 0 |
+| Line 7 | 195 mends as in the third candidate, 2 nearer, 0 farther |
+| Lines 1 and 2, mends alone | as before: 2 px by one step of 65,535; 0 px |
+
+**Why the two counts of one rule differ.** The rule is the same. It asks one px in the middle of each
+cell of 8 px. The file lies 44 px to the right of the array that the reviewer counts, and 44 is no
+multiple of 8, so the two ask other px. The same code gives 36 and 9 in the one frame and 26 and 17 in
+the other (MEASURED, `grid_again.py`).
+
+**What 0 can hide.** 73 of the 173 places lie in a window, and the reviewer asked the sharp planes
+about those. One is not settled: 2584,2985, red 22 to 13, where a corner of the grid lies on it. 100
+lie where no shot is kept, and there it is two pairs of eyes. The reviewer measured that the search is
+sure of only a quarter to a half of the faint lights.
+
+**The other way round**, lights that the file adds where the grid was: 48 places before and 46 now, over
+10 steps and more than twice the newer final's (`both_check.py both-2 added`). The two false or doubtful
+ones are gone. Five small ones are new or higher at the edges of discs, by up to 15 steps: 2492,4504;
+3115,5578; 3351,5704; 4068,5267; 3356,5715. No eye found them at 7 times.
+
+A slip: for a minute and a half two Python jobs of this lane ran at once again, since a search went on
+in the background when the next was started. Both ended well.
+
 ## Where the bench did not carry the work
 
 - `lost` ends a place at its cells of 16 px and not where the fault ends. That made the five borders.
@@ -447,6 +509,7 @@ first result that a reviewer can repeat, the cover of the windows, stood 7 minut
 | [touched.py](touched.py) | which px each change touches |
 | [stitch.py](stitch.py), [meet.py](meet.py) | a stand-in to try the checks on; the meeting places enlarged |
 | [both_check.py](both_check.py) | its seven lines |
+| [again.py](again.py), [grid_again.py](grid_again.py) | the eight discs after its review; the grid by three counts |
 | [both_pack.py](both_pack.py), [both_show.py](both_show.py) | its folder; its blind pairs and its sheet |
 
 The scripts need the kept windows and the files of the newer final, which are not in this

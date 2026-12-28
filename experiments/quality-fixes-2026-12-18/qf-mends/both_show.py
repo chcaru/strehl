@@ -65,8 +65,8 @@ def shots():
     laid(newer(), 'both-owner-whole', parts, keep=False)
 
 
-def owner():
-    old, new, shot, (names, foot) = file('newer'), file('both'), file('both-owner-whole'), BOTH_SHOWN
+def owner(which='both', shown=BOTH_SHOWN):
+    old, new, shot, (names, foot) = file('newer'), file(which), file('both-owner-whole'), shown
     rows = []
     for _, x, y, _, title in names:
         row = np.full((SIDE * TIMES + 84, WIDE, 3), 18, np.uint8)
@@ -82,7 +82,7 @@ def owner():
     low = np.full((14 + 26 * len(foot), WIDE, 3), 18, np.uint8)
     for n, words in enumerate(foot):
         text(low, words, 4, 24 + 26 * n, .58, (200, 200, 200))
-    out = G / 'both' / 'for-the-owner.png'
+    out = G / which / 'for-the-owner.png'
     out.write_bytes(cv2.imencode('.png', np.vstack([head, *rows, low]))[1])
     print(out)
 

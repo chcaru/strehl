@@ -119,3 +119,12 @@ BOTH_SHOWN = [
     'On a whole screen nothing is seen of it. From 3 times on the fine lines, rings and smears are gone.',
     'The black ground is unchanged. For this photograph only.',
 ]
+# The small round after the review of the file with both changes: the newer final's light goes back in these, x, y, px. The first four are the reviewer's, with the reviewer's radius
+AGAIN = [(2565, 2978, 6, 'the green arm of a scale'), (3919, 5506, 4, 'a fringe under a glint'), (4068, 5270, 3, 'a small faint point'), (2606, 2824, 6, 'a pale half ring, false'),
+         (2496, 4511, 8, 'the pale skirt of a green glint'), (2368, 4507, 6, 'the edge of a pale body'), (3348, 5711, 8, 'a pale blot'), (3110, 5583, 7, 'a green mark that the file adds')]
+AGAIN_SHOWN = [('two', 2576, 2977, 132, '1. The fine upright lines in the middle are gone. The green arm left of them is whole.')] + BOTH_SHOWN[0][1:], [
+    'The single shot is sharp only at the middle. What lies nearer or farther is blurred in it.',
+    'A reviewer who was not told which was which compared 29 pairs of the file before its last eight discs: 26 nearer to the shot, 3 alike, 0 farther.',
+    'On a whole screen nothing is seen of it. From 3 times on the fine lines, rings and smears are gone.',
+    'The black ground is unchanged. For this photograph only.',
+]

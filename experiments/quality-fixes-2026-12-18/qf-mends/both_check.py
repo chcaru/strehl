@@ -123,6 +123,19 @@ def lights(which):
     return new_ones
 
 
+def added(which):
+    """The other way round, after the reviewer's u13: lights of one colour, 10 steps or more, of which the newer final holds under half, and which are not the third candidate's."""
+    grid, _, _, _ = touched()
+    old, new, third = file('newer'), file(which), file('candidate-3')
+    out = []
+    for r in joined(fell(new, old, least=10., kept=.5)):
+        c = np.s_[r['y'] - 7:r['y'] + 8, r['x'] - 7:r['x'] + 8]
+        if grid[c].any() and int(np.abs(np.asarray(new[c], np.int32) - third[c]).max()) > STEP / 2:
+            out.append((r['x'], r['y'] - Y, {k: v[::-1] for k, v in r['fell'].items()}))
+    print('added where the grid was, newer and new:', len(out), out)
+    return out
+
+
 def control(which, seed=122822):
     """20 points of one colour wiped by hand, 10 in the mends and 10 at the places of the grid change; and five lines rubbed out."""
     grid, mend, who, rows = touched()
@@ -247,6 +260,6 @@ def long_lines(which, least=8., long=9):
 if __name__ == '__main__':
     which = sys.argv[1]
     for what in sys.argv[2:]:
-        got = {'one-two': one_two, 'lights': lights, 'specks': specks, 'grid': grid_count, 'nearer': nearer, 'hairs': hairs, 'hairs-again': lambda w: hairs(w, 6, True), 'control': control}[what](which)
+        got = {'one-two': one_two, 'lights': lights, 'specks': specks, 'grid': grid_count, 'nearer': nearer, 'added': added, 'hairs': hairs, 'hairs-again': lambda w: hairs(w, 6, True), 'control': control}[what](which)
         if got:
             (OUT / f'both-{what}.json').write_text(json.dumps(got, default=float))
