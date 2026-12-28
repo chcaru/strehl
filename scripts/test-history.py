@@ -662,6 +662,21 @@ class Layers(Case):
         self.assertEqual(body, b'')
         return np.rot90(light, 1), np.rot90(mask, 1), head
 
+    def test_both_files_gone_is_said_where_a_layer_lies_there_still(self):
+        S = self.S
+        h.layer(S, np.ones((40, 40, 3), np.float32) / 2, at=(50, 50), marks=['toned'])
+        for ending in ('', '.spare'):
+            S.file.with_name(f'made.strehl-history{ending}.jsonl').unlink()
+        gone = 'The history of this photograph is gone, both of its files, though made.strehl-history lies there still'
+        self.assertIn(gone, repr(Photograph(S.folder).history()))
+        with unittest.mock.patch.dict(os.environ, STREHL_EDIT_HISTORY='off'):
+            self.assertIn('No history yet', repr(Photograph(S.folder).history()))
+        self.assertFalse(S.file.exists())           # a look begins none
+        T = Photograph(S.folder, 'agent 2')
+        with self.assertWarnsRegex(UserWarning, gone):
+            h.record(T, {'tint': 1})
+        self.assertIn(gone, repr(Photograph(S.folder).history()))
+
     def test_the_light_lies_where_it_was_put(self):
         S, (x, y) = self.S, (130, 300)
         inside = np.zeros((280, 300), np.float32)

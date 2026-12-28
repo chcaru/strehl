@@ -380,7 +380,7 @@ pub(super) fn opening(
     match look_in(edits, on_disk, seeded, recipe) {
         Ok(Opened::With(mut start)) => {
             start.picture = picture.asked;
-            start.note = picture.shut_out;
+            start.note = picture.shut_out.or(start.note);
             Opened::With(start)
         }
         Ok(opened) => opened,
@@ -405,6 +405,7 @@ fn look_in(
     };
     let before = history_stat(edits);
     let Some(mut history) = History::open(edits)? else {
+        start.note = strehl_edit::history::history_is_gone(edits);
         return Ok(Opened::With(Box::new(start)));
     };
     if let Some(why) = history.read_only() {

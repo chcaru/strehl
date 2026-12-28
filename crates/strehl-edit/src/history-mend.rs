@@ -233,12 +233,17 @@ impl History {
             let called = number
                 .or(here.n)
                 .map_or(A_PIECE.into(), |n| format!("line {n}"));
-            // A piece of a line that stands whole beside it is no loss.
+            // A piece of a line that stands whole beside it is no loss. A second whole line
+            // of that number is one: only what is shorter than the line that counts, and
+            // begins as it does, is a piece of it.
+            let counts = |n: u64| {
+                let check = self.check(n)?;
+                lines_of(bytes).find(|l| own_check(l).as_deref() == Some(check) && as_written(l))
+            };
+            let piece = text.trim_ascii();
             if let Some(n) = here.n
                 && number.is_none()
-                && self.line(n).is_ok()
-                && text.starts_with(format!("{{\"n\":{n},").as_bytes())
-                && lines_of(bytes).any(|l| l.starts_with(text.trim_ascii()) && as_written(l))
+                && counts(n).is_some_and(|l| piece.len() < l.len() && l.starts_with(piece))
             {
                 done.said.push(format!(
                     "a piece of line {n}, which stands whole, was taken out"
@@ -246,12 +251,13 @@ impl History {
                 at += usize::from(bytes.get(at) == Some(&b'\n'));
                 continue;
             }
-            let what = match (here.second, act) {
-                (true, _) => format!("a second {called} was shut out"),
-                (_, Some(act)) => format!("{called} was damaged and is shut out; it was: {act}"),
-                (_, None) => {
-                    format!("{called} was damaged and is shut out; what it was cannot be read")
-                }
+            let how = match here.second {
+                true => format!("a second {called} was shut out"),
+                false => format!("{called} was damaged and is shut out"),
+            };
+            let what = match act {
+                Some(act) => format!("{how}; it was: {act}"),
+                None => format!("{how}; what it was cannot be read"),
             };
             done.said.push(match act {
                 Some("hold" | "limit") => format!("{what}. It holds nothing now: set it again"),
