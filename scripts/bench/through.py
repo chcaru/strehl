@@ -1,0 +1,244 @@
+"""through: other light taken through a kept finish, a single shot or a merge of one window, in the frame of the finished picture.
+
+A finish in `finishes/` is rows, and the last one is the look: it reads the cleaned light, the outline and a few maps, and writes the picture. All rows
+before it run once, over the merge that the picture is of, and what the last one reads is kept. Then the last row alone runs again over a copy of
+that light with something else laid in: the finish's own program, its own outline, and its own wide levels of the whole picture. No code here knows any one finish."""
+import hashlib
+import importlib
+import json
+import os
+import pathlib
+import shutil
+import types
+
+import numpy as np
+
+from . import closed, near, photograph as ph
+from .help import call
+from .shelf import Refused
+
+made = importlib.import_module('.remake', __package__)   # the file: `bench.remake` is the call in it
+ROOM = 5e9                      # bytes that a last row may need on the disk, beside what is kept
+SAME = 1e-5                     # by so much of its light a pixel may part from the merge and is still the merge's: programs count in steps and back
+RIM = 48                        # pixels round a place that go through the finish with it, for what the look reads round a pixel
+
+
+class Through:
+    """A finished picture whose light can be changed before its look. `codes`: the picture, 16 bits [y, x, red green blue], with nothing beyond
+    the photograph; `corner`: the address (x, y) of its first pixel; `at(x, y, size)`: a square of it. `same`: whether the finish gave the
+    pixels of the picture that was chosen. `laid`: what was laid in, a line each; `drawn`: how many pixels of that kept the light of the finish,
+    because a row of it had filled or covered them. `lay(...)`: the same with other light in it. `S`, the photograph."""
+
+    _called = 'finished picture'
+
+    def __init__(self, finish, S, folder, file='picture.npy', laid=(), drawn=0):
+        self.finish, self.S, self._folder, self._file, self.laid, self.drawn = finish, S, folder, file, list(laid), drawn
+        self._told = json.loads((folder / 'told.json').read_text('utf-8'))
+        self.corner, self.same = tuple(self._told['corner']), self._told['same']
+        self.key = f'{folder.name}/{file}'
+        self._matrices = {}
+
+    @property
+    def codes(self):
+        return np.load(self._folder / self._file, mmap_mode='r')
+
+    @property
+    def bare(self):
+        """The finished picture itself, with nothing laid in."""
+        return self if self._file == 'picture.npy' else Through(self.finish, self.S, self._folder)
+
+    def at(self, x, y, size=90):
+        """The square of `size` pixels round x, y, 16 bits. Beyond the picture it is black."""
+        codes, i, j = self.codes, int(y) - self.corner[1] - size // 2, int(x) - self.corner[0] - size // 2
+        out = np.zeros((size, size, 3), np.uint16)
+        part = codes[max(i, 0):max(i + size, 0), max(j, 0):max(j + size, 0)]
+        out[max(-i, 0):max(-i, 0) + part.shape[0], max(-j, 0):max(-j, 0) + part.shape[1]] = part
+        return out
+
+    def _matrix(self, w):
+        """The camera's colours to those of the light that the finish reads."""
+        from .judge import _matrix
+        key = str(w.folder)
+        if key not in self._matrices:
+            self._matrices[key] = _matrix([w.wide], types.SimpleNamespace(base=self, masters=()))
+        return self._matrices[key]
+
+    def lay(self, *some):
+        """The same finish over other light: each is (w, light, inside). `light`: the number of a plane of the window w; or a merge over its place, in
+        the camera's colours; or what finish(w, light=...) gave. `inside`: (x, y, r) or a list, as for fold; left out, the whole place."""
+        from .finish import Finish
+        parts, words, seal = [], [], hashlib.sha256()
+        for one in some:
+            if not isinstance(one, tuple) or len(one) not in (2, 3):
+                raise ValueError('lay takes (w, light) or (w, light, inside), once for each thing that is laid in')
+            w, light, inside = (*one, None)[:3]
+            size = tuple(w._size[::-1] if w.turn % 2 else w._size)
+            if size != tuple(self.S.size):
+                raise ValueError(f'the window is of a picture of {size}, and this photograph is {tuple(self.S.size)}')
+            what = 'a merge'
+            if isinstance(light, (int, np.integer)):
+                if light not in w.numbers:
+                    raise ValueError(f'plane {light} is not in this window: it holds {w.numbers[0]} to {w.numbers[-1]}')
+                what, v = f'plane {light}, one shot', w.planes[w.numbers.index(light)]
+            else:
+                v = np.asarray(getattr(light, 'light', light), np.float32)
+                if v.shape != (*w.shape, 3) or not np.isfinite(v).all():
+                    raise ValueError(f'light of {v.shape} is not whole light over the place of this window, {(*w.shape, 3)}')
+            v = np.ascontiguousarray(v)
+            if not isinstance(light, Finish):
+                v = v @ self._matrix(w)
+            x0, y0 = w.where(0, 0)
+            if inside is None:
+                cuts = [(np.s_[0:w.shape[0], 0:w.shape[1]], np.ones(w.shape, np.float32), 'the whole place')]
+            else:
+                spots, mask = near.places(w, inside)
+                cuts = [(np.s_[0:w.shape[0], 0:w.shape[1]], mask, 'a mask')] if spots is None else [
+                    (at := near._box(w, x, y, r), near.disc(w, x, y, r, at), f'{x:g}, {y:g}, {r:g} px to each side') for x, y, r, _ in spots]
+            for at, m, where in cuts:
+                parts.append((y0 + at[0].start, x0 + at[1].start, v[at], m))
+                words.append(f'{what} at {where}')
+                for a in (np.array(parts[-1][:2]), parts[-1][2], m):
+                    seal.update(np.ascontiguousarray(a))
+        if not parts:
+            return self.bare
+        file = f'laid-{seal.hexdigest()[:20]}.npy'
+        told = self._folder / f'{file}.json'
+        if not (told.is_file() and (self._folder / file).is_file()):
+            codes, drawn = self.run(parts)
+            with closed.new(self._folder / file) as part, open(part, 'wb') as f:
+                np.save(f, codes)
+            ph.write(told, {'drawn': drawn})
+        return Through(self.finish, self.S, self._folder, file, words, json.loads(told.read_text('utf-8'))['drawn'])
+
+    def run(self, parts):
+        """The last row over the kept light with `parts` in it: [(row, column, light, mask)], upright, in the colours of that light. Gives the picture, and how
+        many pixels kept the finish's own light."""
+        t, last = self._told, self.finish.rows[-1]
+        with made._place(ROOM + 2 * (self._folder / t['light']).stat().st_size) as work:
+            for name in t['reads']:
+                shutil.copyfile(self._folder / name, work / name)
+            up, own, kept = np.load(work / t['light'], mmap_mode='r+'), np.load(self._folder / 'drawn.npy', mmap_mode='r'), 0
+            for i, j, light, m in parts:
+                on = np.s_[i:i + light.shape[0], j:j + light.shape[1]]
+                hold = np.asarray(own[on])
+                kept += int((hold & (m > 0)).sum())
+                was = np.array(up[on])
+                up[on] = np.where((hold | (m <= 0))[..., None], was, np.where((m >= 1)[..., None], light, was + m[..., None] * (light - was))).astype(up.dtype)
+            up.flush()
+            del up
+            made._job(work, f'row {last["name"]!r}', program=str(self.finish.folder / last['program']), args=last.get('args', []), reads=t['reads'], outside=[])
+            return _picture(work / self.finish.card['pictures'][0], t['frame'], self.S.size)[0], kept
+
+    def save(self, file, at=None, size=400):
+        """A PNG under a new name: the square of `size` pixels round at, (x, y); without it the whole picture."""
+        import cv2
+        file = pathlib.Path(file)
+        closed.refuse(file)
+        a = np.asarray(self.codes if at is None else self.at(*at, size))
+        with closed.new(file) as part:
+            part.write_bytes(cv2.imencode('.png', (a // 257).astype(np.uint8)[..., ::-1])[1])
+        return file
+
+    def __repr__(self):
+        h, w = self.codes.shape[:2]
+        out = [f'{self.finish.name}: {w} x {h} px from {self.corner[0]}, {self.corner[1]} on, ' + (
+            'the pixels of the picture that was chosen' if self.same else 'not the picture that was chosen: another merge') + (', with other light laid in:' if self.laid else '.')]
+        out += [f'  {q}' for q in self.laid[:12]] + [f'  and {len(self.laid) - 12} more'] * (len(self.laid) > 12)
+        if self.drawn:
+            out.append(f'  {self.drawn} px of that kept the light of the finish, which had filled or covered them')
+        return '\n'.join(out)
+
+
+def _picture(file, frame, size):
+    """The finished file without what lies beyond the photograph, and the address of its first pixel."""
+    a = ph.opened(file) if file.suffix == '.npy' else __import__('tifffile').imread(file)
+    x, y = frame
+    left, top = max(-x, 0), max(-y, 0)
+    a = a[top:top + size[1] - max(y, 0), left:left + size[0] - max(x, 0)]
+    a = a if a.dtype == np.uint16 else a.astype(np.uint16) * 257
+    return np.ascontiguousarray(a), [max(x, 0), max(y, 0)]
+
+
+@call
+def through(finish, *, on, let=None, take=None):
+    """Takes a single shot, or a merge of one window, through a kept finish, into the frame of the finished picture.
+
+    When: The picture is finished, by rows of its own and not by Develop. Is it still true to the shot? Or: I changed the merge at one place: what does
+        that make of the finished picture, without a whole render?
+    Changes: nothing of a photograph and nothing of the finish. It keeps what the last row of the finish reads, and the pictures that it makes, in BENCH_HOME: the
+        folder `through`. Delete that, and it is made again. `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
+    Group: Beside the calls
+    Asked as: take a single shot through the finish of the finished picture, a shot through the finish, a window through a finish, lay one shot beside the finished
+        picture, shot beside the finished picture, same finish as the finished picture, finished file against the shots, is the finished picture true, which is nearer the
+        shot after the finish, a mended place in the finished picture, my change in the finished picture without a whole render
+    Arguments:
+        finish (a finish's name): remake() lists them.
+        on (a photograph): from stack(...): the merge that the finished picture is of. Another merge is taken where the finish fits it
+            without a question.
+        let ({place: reason}): as for remake, where it asked about this merge.
+        take ({place: reason}): the same.
+    Example:
+        remake('green-scarab-a2')                        # the card: which merge, and what each row reads
+        # t = through('green-scarab-a2', on=stack('.../master.tiff'))
+        # shot = t.lay((w, 140))                         # plane 140 of a kept window, over its whole place
+        # t.at(4137, 4517, 90), shot.at(4137, 4517, 90)  # the same square of both, 16 bits
+        # a = fold(w, inside=(4137, 4517, 40))
+        # judge('deck', {'finished': t, 'mended': t.lay((w, a, a.near))}, shots=w)       # read blind beside the shots
+    Gives: the finished picture, .codes [y, x, 3] with .corner, the address of its first pixel, and .same: whether these are the pixels that were chosen.
+        .at(x, y, size) cuts a square. .lay((w, light, inside), ...) gives the same with other light in it: light is the number of a plane of the
+        kept window w, a merge over its place, or what finish(w, light=...) gave; inside is (x, y, r), a list of those, or a mask, as for fold.
+        judge takes the pictures: two of them, with shots= windows, and then the single shots of the cards go through this finish too.
+    Costs: the first time all rows of the finish, as remake: some minutes, 2.5 GB of memory for each and never more. Then its last row for each
+        .lay, however many places are in it; so lay all in one go. The green scarab keeps 2 GB on the disk and 0.4 GB for each .lay. No card.
+    Cannot: change what the finish measured over the whole picture, its outline or its wide level of light: those stay as the finished picture has them. So a shot whose light
+        is much wider or darker than the merge's looks a little other than a whole picture of such shots would. A place that the finish had filled or covered keeps the
+        finish's light, .drawn says how many px. A plane and a merge come in the camera's colours and are led to the master's by one matrix: the glint layer and the
+        restoration are not on them. Where that matters give finish(w, light=...). A shot has its own grain, and the look may lift it. Only finishes in `finishes/`, whose last row
+        reads one full-size light.
+    Not yet:
+        a shot of a picture that Develop finished: judge(..., like=develop(S, settings)) does that.
+    Near: judge, remake, fold, finish, sheet
+    """
+    f = finish if isinstance(finish, made.Finish) else made.Finish(finish)
+    S = on
+    if not isinstance(S, ph.Stack):
+        raise ValueError('on= is a photograph, as stack(...) gives it: the merge that the finished picture is of')
+    sha = made._sha(S.master)
+    words = json.dumps([sorted((let or {}).items()), sorted((take or {}).items())]) if let or take else ''
+    folder = ph.home() / 'through' / f'{f.name}-{sha[:12]}-{f.text[:8]}{hashlib.sha256(words.encode()).hexdigest()[:6] if words else ""}'
+    if not (folder / 'told.json').is_file():
+        folder.mkdir(parents=True, exist_ok=True)
+
+        def keep(run, shas):
+            _keep(run, shas, f, S, folder)
+        try:
+            made._make(f, S, None, made._Words(let, take), [], look=keep)
+        except made.Asks as why:
+            raise made.Asks(f'{why}\nAnswer them here, through(..., let=, take=), as for remake.', why.asks, why.sheets) from None
+    return Through(f, S, folder)
+
+
+def _keep(run, shas, f, S, folder):
+    """What the last row read, its picture, and where a row before it had changed the light of the merge."""
+    work, last = run.work, f.rows[-1]
+    reads = [made._file(q) for q in last['reads']]
+    w, h = S.size
+    shape = lambda n: np.load(work / n, mmap_mode='r').shape if n.endswith('.npy') else ()
+    light = [n for n in reads if shape(n) == (h, w, 3)]
+    if not last.get('program') or len(light) != 1:
+        raise Refused(f'the last row of {f.name} reads {len(light)} full-size lights, and one is needed to lay another in its place')
+    up, now, own = ph.opened(S.master), np.load(work / light[0], mmap_mode='r'), np.zeros((h, w), bool)
+    up = np.rot90(up, S.turn)
+    for y in range(0, h, 256):
+        a, b = np.asarray(up[y:y + 256], np.float32), np.asarray(now[y:y + 256], np.float32)
+        own[y:y + 256] = (np.abs(a - b) > SAME * np.abs(a) + 1e-7).any(-1)
+    del now, a, b                                       # Windows moves no file that is still open
+    np.save(folder / 'drawn.npy', own)
+    box = [0, 0]
+    if 'margin' in f.card:
+        box = [v - f.card['margin'] for v in made._job(work, 'the count', check='counted', file=f.card['animal'])[0]['animal'][1]]
+    codes, corner = _picture(work / f.card['pictures'][0], box, S.size)
+    np.save(folder / 'picture.npy', codes)
+    for n in reads:
+        closed.patiently(lambda: os.replace(work / n, folder / n))
+    ph.write(folder / 'told.json', {'reads': reads, 'light': light[0], 'frame': box, 'corner': corner, 'same': f.kept.get('pixels') == shas, 'px of its own': int(own.sum())})

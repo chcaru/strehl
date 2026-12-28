@@ -32,7 +32,8 @@ def places(w, inside):
         if not np.isfinite(m).all() or m.min() < 0 or m.max() > 1 or not m.any():
             raise ValueError('inside= as a mask is 0 to 1 over the place, and over 0 somewhere')
         return None, m
-    some = [inside] if np.ndim(inside) == 1 else list(inside)
+    some = list(inside)
+    some = [some] if some and np.ndim(some[0]) == 0 else some
     out = []
     for q in some:
         if len(q) not in (3, 4) or not all(np.isfinite(float(v)) for v in q[:3]):
@@ -87,9 +88,10 @@ def edge(m, x, y, r, before, after, corner):
     return np.clip((far - np.hypot(p, q)) / 2 + .5, 0, 1).astype(np.float32)
 
 
-def sharp(w, cuts):
+def sharp(w, cuts, about=None):
     """[place, d, k]: for each (rows and columns, mask) the drawing that planes k and k + d share there, d from 0 to ASIDE. Two shots share no
-    noise, so only d = 0 holds any. Every plane's green is read once, for all places together."""
+    noise, so only d = 0 holds any. Every plane's green is read once, for all places together. `about`: of a place whose sharp pair is known
+    already its first plane, counted from 0, or None: only what lies near it is looked at."""
     from .judge import _green
     n = len(w.numbers)
     if n < 2:
@@ -98,9 +100,12 @@ def sharp(w, cuts):
     top, left = {0: (y, x), 1: (w._rect[2] - x - w._place[2], y), 2: (w._rect[3] - y - w._place[3], w._rect[2] - x - w._place[2]),
                  3: (x, w._rect[3] - y - w._place[3])}[w.turn]
     out, before = np.zeros((len(cuts), ASIDE + 1, n)), [collections.deque(maxlen=ASIDE + 1) for _ in cuts]
+    asks = lambda q, k: about is None or about[q] is None or -ASIDE - 1 <= k - about[q] <= ASIDE + 2
     for k in range(n):
-        green = _green(w, k)
-        for q, ((rows, cols), m) in enumerate(cuts):
+        some = [q for q in range(len(cuts)) if asks(q, k)]
+        green = _green(w, k) if some else None
+        for q in some:
+            (rows, cols), m = cuts[q]
             v = green[top + rows.start:top + rows.stop, left + cols.start:left + cols.stop]
             before[q].appendleft((_band(v), _blur(v, 3.)))
             band, light = before[q][0]
@@ -137,6 +142,23 @@ def run(shared, best=None):
     return a, b, best, bool(only.any())
 
 
+def _fewer(want, numbers):
+    """The same places in fewer merges, for each costs seconds: of many, a place takes the planes of another one where these hold its own two
+    sharpest and go no more than one plane beyond its own, or stay one short, at either end."""
+    of = {n: k for k, n in enumerate(numbers)}
+    left, out = {n.planes for n in want if n.best is not None}, {}
+    ends = lambda s: (of[s[0]], of[s[-1]])
+    near = lambda n, s: max(abs(a - b) for a, b in zip(ends(n.planes), ends(s))) <= 1 and ends(s)[0] <= of[n.best] and of[n.best] + 1 <= ends(s)[1]
+    todo = [k for k, n in enumerate(want) if n.best is not None]
+    while todo:                                                                 # the set that serves most of those that are left, again and again
+        serves = {s: [k for k in todo if near(want[k], s)] for s in left}
+        s = max(sorted(serves), key=lambda q: len(serves[q]))
+        out |= dict.fromkeys(serves[s], s)
+        todo = [k for k in todo if k not in out]
+        left.discard(s)
+    return [n._replace(planes=out.get(k, n.planes)) for k, n in enumerate(want)]
+
+
 def _box(w, x, y, r):
     i, j = y - w.where(0, 0)[1], x - w.where(0, 0)[0]
     return tuple(slice(max(int(np.floor(c - r)) - RIM, 0), min(int(np.ceil(c + r)) + RIM + 1, n)) for c, n in zip((i, j), w.shape))
@@ -154,13 +176,15 @@ def folded(w, recipe, inside, planes, into, how):
         some, cuts = [(*w.where((i[0] + i[-1]) / 2, (j[0] + j[-1]) / 2), max(np.ptp(i), np.ptp(j)) / 2, None)], [(at, mask[at])]
     named = None if planes is None else sorted({planes} if isinstance(planes, (int, np.integer)) else set(planes))
     want, found = [], [q for q in range(len(some)) if named is None]
-    told = dict(zip(found, sharp(w, [cuts[q] for q in found]))) if found else {}
+    known = [None if p[3] is None else min(w.numbers.index(p[3]), len(w.numbers) - 2) for p in some]
+    told = dict(zip(found, sharp(w, [cuts[q] for q in found], [known[q] for q in found]))) if found else {}
     for q, (x, y, r, plane) in enumerate(some):
         if named is not None:
             want.append(Near(x, y, r, tuple(named), None, True))
         else:
-            a, b, best, sure = run(told[q], None if plane is None else min(w.numbers.index(plane), len(w.numbers) - 2))
+            a, b, best, sure = run(told[q], known[q])
             want.append(Near(x, y, r, tuple(w.numbers[a:b + 1]), w.numbers[best], sure))
+    want = _fewer(want, w.numbers)
     base = fold(w, recipe, **how) if into is None else into
     _same_place(w, base)
     before = np.asarray(getattr(base, 'light', base), np.float32)

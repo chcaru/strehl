@@ -44,7 +44,7 @@ from .studies import studies                    # and `bench.studies` too: the m
 __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 'sheet', 'peek', 'ask', 'offer', 'asks', 'questions',
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
-             'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'attend',
+             'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'through', 'attend',
            'first_look', 'lies_on', 'mix', 'pieces']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
@@ -843,7 +843,8 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         cause, test a setting, grain back, stack again, which plane won, winner, only some planes, only these
         frames, front half of the frames, a range of planes, leave out the far planes, near planes only, do the planes
         far away spoil it, two wings overlap, only the front one, soft, placement or merge, my own
-        rule, wgsl, shader, bounds, placebo
+        rule, wgsl, shader, bounds, placebo, mend a torn glint, torn glint, broken glint, mend a lost hair, bring back a hair, the sharp planes near a
+        place, planes that are sharp here, sharp planes near here, only inside a place, a mask, inside, mend many places
     Arguments:
         w (a window): what `window` gave.
         recipe (engine switches, {name: value}): the whole list. One that is not named stands at the engine's
@@ -851,6 +852,10 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
             `w.recipe | {name: value}`.
         planes (numbers of planes, as w.numbers has them): merges these alone, as range(90, 116) for 90 to 115.
             Without it, all.
+        inside (a place, a list, a mask, or what lost gave): mends a place. There the light is a merge of the planes that are sharp there alone, laid
+            into the whole one. (x, y, r): r pixels to each side, 4 to 200. No plane is typed: it finds the few that hold the drawing. With a plane,
+            (x, y, r, 140), that is the sharp one. lost(w, at='grid') gives all places at once. A mask is 0 to 1 over the window's place. With planes= those are taken.
+        into (a merge, or light over the place): with inside=, what the places are laid into, in the place of today's whole merge.
         without (the name of a part): left out of this merge. 'clamp': no place may end darker than its
             darkest plane or brighter than its brightest. 'gate': where nothing is sharp, all planes are
             averaged. 'haze': blurred light of other planes veils no dark skin (if the recipe has it on).
@@ -890,6 +895,8 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
             return vec2f(step(abs(h.plane - field(NEAR, h)), 3.0), 1.0);
         }''', fields={'near': near})
         print(e)                                         # its mark, and how much it did
+        f = fold(w, inside=(*m.places['pit'], 30))       # a place of 30 px to each side, of the planes that are sharp there
+        print(f, f.near[0].planes)
         print([abs(v.light - a.light).max() for v in (b, c, d, e)])       # how much each did, sensor steps
         numpy.hstack([a.light, b.light, c.light, d.light, e.light])
     Gives: a merge: .light, .chosen[s], and from the processor .winner[s] and .sure[s], for each size of detail
@@ -913,11 +920,13 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         A bare patch where the sharp plane has skin: look at the .light of without='clamp' there. A sum far under every
         plane, or under 0, says that something bright beside it took too much away, and that the clamp only filled
         the hole with the darkest plane. The haze switch is the first cure to try.
-        One torn glint: find the planes that hold it whole in w.planes, and take the mean of those,
-        those = numpy.mean([w.planes[k] for k in range(3, 7)], 0). Laid into the merge with a soft mask m, [i, j, 1],
-        light = a.light * (1 - m) + those * m mends it. finish(w, light=light) carries it on. seam(light, m[..., 0], a.light)
-        looks for a step at its edge: keep that edge under 3 px wide, for of a softer one seam sees little, and
-        read how many pieces of that edge it left out.
+        One torn glint, or a hair that is gone: a = fold(w, inside=(x, y, r)). It takes the two neighbouring planes that share the most drawing there, where 10
+        planes away less than half of it is left, and each plane beside them that holds 0.9 of it, three planes to nine. .near says which, for each place: .planes, .best, and
+        .sure, False where nothing stands out as sharp: then name the plane. .laid is the mask that was used: its edge, 2 px wide, runs inside r, by up to 12
+        px, where the two merges differ least. So take r some 12 px larger than what is torn. Where a glint and skin of another depth stand in one place, the glint wins:
+        a smaller place, or a plane, says otherwise. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
+        step at the edge; finish(w, light=a) carries it on, and through(...) into a finished picture. This is for one photograph: never a rule for all of a picture,
+        for a merge of few planes has more grain.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
         .rule is the mark of a rule: a merge by a rule is not timed and not cleared, and is for one photograph.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept. With planes= the copy lies in w.store while
@@ -941,11 +950,11 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         strikes: fill a new window with switches={'STREHL_SITE_HITS': 'reject'}.
         vote, give, share, weights, sum: replay(w, vote=...) merges in numpy with a function of yours, and refuses where
             it is not the engine's merge.
-        inside, mask: replay(w, inside=mask), or fold twice and mix the two .light arrays with your mask.
+        mask: inside=m does it, with your mask m, 0 to 1 over the place.
         stop: read w.planes and write the merge in numpy.
         engine: give window(program=...) your own build; the window is then filled again.
         again, surfaces, mix, placement, noise, why: nothing stands in for it.
-    Near: arms, window, drawing, price, finish, replay, by_size, why, develop
+    Near: lost, arms, window, drawing, price, finish, replay, by_size, why, develop, through
     """
     chosen = _chosen_planes(w, planes)
     if inside is not None:
@@ -1129,6 +1138,7 @@ from .develop import develop                                                    
 from .sheet import sheet                                                      # noqa: E402
 from .compose import compose                                                    # noqa: E402
 from .remake import remake                                                    # noqa: E402
+from .through import through                                                  # noqa: E402
 from .offer import asks, offer
 from .ask import ask
 from .questions import questions

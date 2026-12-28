@@ -441,8 +441,9 @@ def versions():
     return out
 
 
-def _make(f, S, files, words, without, keep=None):
-    """All rows, in their order. `keep`: a function that is given the work folder before it goes, to learn the chosen picture."""
+def _make(f, S, files, words, without, keep=None, look=None):
+    """All rows, in their order. `keep`: a function that is given the work folder before it goes, to learn the chosen picture. `look`: the same, for
+    `through`: then nothing is written here."""
     if [S.lying[0], S.lying[1]] != f.card['of_size'] or S.turn != f.card['turn']:
         raise Refused(f"{f.name} is of a merge of {f.card['of_size'][0]} x {f.card['of_size'][1]} px, turned {f.card['turn']} to the left, and this one "
                       f'is {S.lying[0]} x {S.lying[1]}, turned {S.turn}. Its programs hold the places of one animal, in one capture')
@@ -496,6 +497,8 @@ def _make(f, S, files, words, without, keep=None):
         shas = [told[p][0] for p in f.card['pictures']]
         if keep:
             keep(run, shas, now)
+        if look:
+            return look(run, shas)
         same = Finish(f.name).kept.get('pixels') == shas
         lit, box = _job(work, 'the count', check='counted', file=f.card['animal'])[0]['animal']
         x, y = (v - f.card['margin'] for v in box) if 'margin' in f.card else (0, 0)

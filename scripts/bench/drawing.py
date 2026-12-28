@@ -61,15 +61,16 @@ def _off_the_cut(w, c, begin=(0, 0)):
 
 
 class _Drawn:
-    """What the planes of a window draw, cell by cell: read once for a window and a size of cell. `nets`: where the first cell of each net
-    begins, row and column; there is one of these for each."""
+    """What the planes of a window draw, cell by cell."""
 
-    def __new__(cls, w, c, nets=((0, 0),)):
+    @classmethod
+    def read(cls, w, c, nets=((0, 0),)):
+        """One for each net, with one reading of the planes for all. `nets`: where the first cell of each begins, row and column."""
         if min(w.shape) < c + max(map(max, nets)):
             raise ValueError(f'the place is smaller than a cell of {c} pixels')
         if len(w.numbers) < 2:
             raise ValueError('drawing is what two planes share, and this window holds one')
-        all_ = [object.__new__(cls) for _ in nets]
+        all_ = [cls() for _ in nets]
         least = np.full(w.shape, np.inf, np.float32)
         for d, (i, j) in zip(all_, nets):
             d._begin(len(w.numbers), (w.shape[0] - i, w.shape[1] - j), c)
@@ -87,7 +88,7 @@ class _Drawn:
         for d, (i, j) in zip(all_, nets):
             d.least = least[i:, j:]
             d._end(_off_the_cut(w, c, (i, j)))
-        return all_[0] if len(nets) == 1 else all_
+        return all_
 
     def _begin(self, n, shape, c):
         full = np.zeros(shape, np.float32)
@@ -130,7 +131,7 @@ class _Drawn:
 def _drawn(w, c):
     kept = w.__dict__.setdefault('_measured', {})
     if ('drawn', c) not in kept:
-        kept['drawn', c] = _Drawn(w, c)
+        kept['drawn', c], = _Drawn.read(w, c)
     return kept['drawn', c]
 
 

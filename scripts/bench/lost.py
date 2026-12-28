@@ -22,22 +22,24 @@ RIM = 48                        # pixels read round the place, for the blurs and
 
 
 @call
-def lost(where, at, *, size=200, plane=None, shots=True, stack=None, master=None, map=None, switches=None, turn=None,
+def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=None, map=None, switches=None, turn=None,
          program=None):
-    """Lays the sharpest shot beside the master at one place: caught, or lost later?
+    """Lays the sharpest shot beside the master at one place, or names all places of a window where detail is lost.
 
-    When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again?
+    When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again? Or: where in this window does the merge lack what the shots hold?
     Changes: nothing. The shots are read, never written. Only `.save('file.png')` writes a file, and refuses a name
         that is taken. It never asks.
     Group: See
     Asked as: sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing
         detail, gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera,
-        shoot it again, torn glint, broken glint, a hole in a glint, a piece missing, not in the picture, loses most
+        shoot it again, torn glint, broken glint, a hole in a glint, a piece missing, not in the picture, loses most, where
+        are hairs missing, where are hairs of the shots missing, which places lost detail, all places, whole window, many places at once, a grid, list of lost places, search a window
     Arguments:
         where (a window or a stack's folder): with a window, the master is the merge that it kept.
             A window of single shots needs master= and the shots.
-        at (x, y in pixels of the upright, full-size picture): the middle of the place.
-        size (pixels a side): the place that is compared. Small enough to hold one surface.
+        at (x, y in pixels of the upright, full-size picture, or 'grid'): the middle of the place. 'grid' asks all of an opened window: it takes size= and
+            master= only, reads the placed planes, and gives places.
+        size (pixels a side): the place that is compared, 200 without it. Small enough to hold one surface. With 'grid' the side of a cell, 20 without it.
         plane (a plane of the stack): reckons the answer from this one, as a window's .numbers count them. Without it from the
             plane with the most fine detail, which beside something bright may be the blurred rim of a glint: go through
             w.planes, or along(...), find the plane that shows the skin, and name it. A blurred plane that you name
@@ -46,7 +48,7 @@ def lost(where, at, *, size=200, plane=None, shots=True, stack=None, master=None
             stand in for them, and no engine runs. It takes at, size, plane= and master= only.
         stack (a folder): the shots, for a window that was opened by its folder.
         master (a float TIFF as it lies on disk): needed for a folder. With a window it takes the
-            place of the merge, so that the restoration is judged too.
+            place of the merge, so that the restoration is judged too. With 'grid' it is a merge instead: what fold gave, or light over the place.
         map (the warp map of that render): needed for a folder, and for a window that kept none.
         switches (engine switches, {name: value}): added to the window's, or to what the desktop renders with, and
             refused where window refuses them.
@@ -58,6 +60,8 @@ def lost(where, at, *, size=200, plane=None, shots=True, stack=None, master=None
         w = window(m.stack, at=m.places['mirror'], size=128, store=m.store)
         found = lost(w, m.places['mirror'], size=96)
         print(found)
+        many = lost(w, at='grid')                        # the whole window
+        print(many)                                      # fold(w, inside=many) mends them all
         found.light                                      # shot before, sharpest shot, shot after, master
     Gives: an answer that prints itself. `.answer` is one of: in both, in the shots only, in neither,
         in the master only, not still. `.kept` is how much of the shot's fine detail the master has, 1
@@ -68,6 +72,10 @@ def lost(where, at, *, size=200, plane=None, shots=True, stack=None, master=None
         `.holes` lists the spots of 24 pixels that the master may have lost, (x, y, plane, share it has), the
         worst first: a large place can read "in both" and still hold one.
         `.arrays` holds the shot, its neighbours and the master; `.save('file.png')` draws them.
+        With at='grid': places. `.places` is a list of (x, y, r, plane, kept), the worst first: r pixels to each side, the plane that is sharp there,
+        and how much of its drawing the merge holds, under a half. fold(w, inside=it) mends them. `.cells` has each lost cell, `.map` and `.save('file.png')` show them.
+        The measure is that of drawing, in cells half as wide that lie four times over: what two planes that follow each other share, over 3 times the
+        noise, and gone 10 planes before and behind.
     Costs: one shot of every plane is decoded, four at a time; with shots=False every plane of the window is read
         once. No card, nothing kept on disk.
     Cannot: be sure of the plane beside a glint, nor of the answer, which is reckoned from that plane: a false
@@ -77,16 +85,28 @@ def lost(where, at, *, size=200, plane=None, shots=True, stack=None, master=None
         so; with shots=False it cannot, for a window does not know them. A flat surface has no detail to lose
         and reads "in neither". With shots=False it cannot see what was lost before the merge, where the shots
         were put together and laid on each other: the answers then speak of the placed planes, and print says
-        so. Search the whole picture, for at='grid' is not built: t = texture(w, w.whole, cell=48) goes over a window
-        in one call, and [t.where(i, j) for i, j in numpy.argwhere(t.weak & t.sure)] are the places to ask about.
-        Why the merge lost it, w.why(x, y) tells.
+        so. Why the merge lost it, w.why(x, y) tells.
+        With at='grid' it cannot tell a fault from the edge of a wing over a body, where two depths stand in one cell and the merge rightly shows one; nor from the rim of a
+        glint, which sweeps through a cell and passes for drawing. So look before you mend them all. It judges nothing within 500 px of a cut edge, and
+        sees no hair so faint that 20 px of it stand under 3 times the noise. Search the whole picture: it asks one window, and a folder it refuses.
     Not yet:
         stops: `.save('file.png', stops=5)` lifts the four sides alike.
-    Near: window, why, along, fold, look
+    Near: window, why, along, fold, look, drawing, texture
     """
-    if isinstance(at, str):
-        raise ValueError(f'lost takes one place, x, y; at={at!r} is not built')
     w = where if isinstance(where, Window) else None
+    if isinstance(at, str):
+        named = [n for n, v in dict(plane=plane, stack=stack, map=map, switches=switches, turn=turn, program=program).items() if v is not None]
+        if at != 'grid' or w is None or named:
+            raise ValueError(f'at={at!r}: at is one place, x, y, or \'grid\', which asks all of an opened window' + (
+                f' and takes no {", ".join(n + "=" for n in named)}' if named else ''))
+        from .grid import CELL, Grid
+        cell = CELL if size is None else int(size)
+        if cell < 12 or cell % 2:
+            raise ValueError(f'size={size}: with at=\'grid\' it is the side of a cell, an even number of pixels from 12 on')
+        return Grid(w, w.whole if master is None else master, cell)
+    if master is not None and not isinstance(master, (str, pathlib.PurePath)):
+        raise ValueError('master= is a file, a float TIFF, for one place; a merge is taken with at=\'grid\' alone')
+    size = 200 if size is None else size
     if w is None and (master is None or map is None):
         raise ValueError('lost needs master= and map= for a folder, or a window: window(stack, at=...)')
     if not shots:

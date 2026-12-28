@@ -150,6 +150,12 @@ PHRASES = (
         'show me every piece of my mask': 'pieces', 'how much of the picture does my mask cover': 'pieces', 'places by lot inside a mask': 'pieces',
         'give one piece of the mask back': 'pieces'},
      ('mow the lawn', 'how deep is the lake')),
+    ("the near lane's, for what the first uses did by hand", {
+        'mend a torn glint': 'fold lost', 'fold only the sharp planes near a place': 'fold', 'bring one hair back into the merge': 'fold',
+        'where are hairs of the shots missing in the whole window': 'lost drawing', 'name all places where the merge lost detail': 'lost drawing',
+        'take a single shot through the finish of the finished picture': 'through', 'lay one shot beside the finished picture': 'through judge',
+        'is the finished picture still true to the shot': 'through judge'},
+     ('sharpen the kitchen knife', 'who painted the ceiling')),
     ("the practitioners', who had only the pages", {
         'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
         'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
@@ -166,7 +172,8 @@ HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
     ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'),
     ('judge', 'Deck'), ('judge', 'Counts'), ('arms', 'Arm'), ('arms', 'Arms'), ('strength', 'Strength'), ('price', 'Prices'),
-    ('first_look', 'FirstLook'), ('lies_on', 'Lies'), ('mix', 'Mixed'), ('pieces', 'Pieces'), ('pieces', 'Back'))]
+    ('first_look', 'FirstLook'), ('lies_on', 'Lies'), ('mix', 'Mixed'), ('pieces', 'Pieces'), ('pieces', 'Back'),
+    ('grid', 'Grid'), ('through', 'Through'))]
 
 
 def said(what, **more):
@@ -995,8 +1002,8 @@ class Binds(unittest.TestCase):
         self.assertEqual(found.light.shape, (60, 4 * 60 + 12, 3))
         ground = bench.window(m.stack, at=m.places['ground'], size=60, store=m.store)
         self.assertEqual(bench.lost(ground, m.places['ground'], size=60).answer, 'in neither')
-        with self.assertRaisesRegex(ValueError, "at='grid' is not built"):
-            bench.lost(self.w, 'grid')
+        with self.assertRaisesRegex(ValueError, "asks all of an opened window"):
+            bench.lost(self.w, 'everywhere')
         with self.assertRaisesRegex(ValueError, 'needs master= and map='):
             bench.lost(m.stack, m.places['pit'])
         with tempfile.TemporaryDirectory(dir=self.temp.name) as t:
