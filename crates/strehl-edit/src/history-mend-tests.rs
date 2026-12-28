@@ -193,6 +193,312 @@ fn a_second_line_that_is_shut_out_is_called_what_it_was() {
     }
 }
 
+/// The line end between two lines is gone, or both ends of the one in the middle: every line
+/// stands there whole, or in the second copy, and comes back as it was. A hold still holds.
+#[test]
+fn a_line_end_that_is_lost_loses_no_line() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let whole = lines(made.text().as_bytes());
+    let hold = made.open().lines().iter().find(|l| l.is("hold")).unwrap().n;
+    let joined = |text: &mut Vec<u8>| assert_eq!(text.pop(), Some(b'\n'));
+    for second_copy in [true, false] {
+        for (first, many) in (0..whole.len() - 1)
+            .map(|n| (n, 2))
+            .chain([(hold as usize - 1, 3), (hold as usize, 3)])
+        {
+            let called = format!("{many} lines from {first} on, second copy {second_copy}");
+            let mut text = whole.clone();
+            text[first..first + many - 1].iter_mut().for_each(joined);
+            let (photo, mut history) = made.with(&text.concat());
+            save(&photo.edits(), &settings);
+            if second_copy {
+                std::fs::write(history_spare_path(&photo.edits()), whole.concat()).unwrap();
+            }
+            assert!(photo.open().can_shut_out(), "{called}");
+            let done = shut(&mut history, &photo.edits());
+            let done = done.unwrap_or_else(|e| panic!("{called}: {e:#}"));
+            let all: Vec<u64> = (first..first + many).map(|n| n as u64).collect();
+            assert_eq!(
+                (&done.put_back, &done.lines[..]),
+                (&all, &[][..]),
+                "{called}"
+            );
+            assert!(photo.text().into_bytes() == whole.concat(), "{called}");
+            assert_eq!(photo.open().noticed(), &[] as &[String], "{called}");
+            for n in all {
+                let back = format!("line {n} is back as it was");
+                assert_eq!(done.said.join("; ").matches(&back).count(), 1, "{called}");
+            }
+        }
+    }
+}
+
+/// Two damaged lines together, also where an editor has written the file with other line ends:
+/// both stand in their order, and no empty line is left.
+#[test]
+fn two_damaged_lines_together_leave_no_empty_line() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    for end in ["\n", "\r\n"] {
+        let mut text = lines(made.text().as_bytes());
+        (text[3], text[4]) = (b"spoilt\n".to_vec(), b"{\"n\":4,spoilt\n".to_vec());
+        let text = String::from_utf8(text.concat()).unwrap();
+        let (photo, mut history) = made.with(text.replace('\n', end).as_bytes());
+        save(&photo.edits(), &settings);
+        let done = shut(&mut history, &photo.edits()).unwrap();
+        assert_eq!(done.lines, [3, 4]);
+        let now = photo.text();
+        for (n, line) in now.lines().enumerate() {
+            assert!(
+                line.starts_with(&format!("{{\"n\":{n},")),
+                "{end:?}: {line}"
+            );
+        }
+        assert_eq!(photo.open().noticed(), &[] as &[String]);
+    }
+}
+
+/// A line that was shut out once keeps the check that it had, and comes back as the others do.
+#[test]
+fn a_line_that_was_shut_out_comes_back_too() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let mut text = lines(made.text().as_bytes());
+    text[4] = b"spoilt\n".to_vec();
+    let (photo, mut history) = made.with(&text.concat());
+    save(&photo.edits(), &settings);
+    shut(&mut history, &photo.edits()).unwrap();
+    let whole = lines(photo.text().as_bytes());
+    let both = [whole[3].clone(), whole[4].clone()].concat();
+    let front = both[..20].iter().chain(&both[both.len() - 9..]);
+    let front: Vec<u8> = front.copied().collect();
+    for text in [
+        [&whole[..4], &[b"#### ####\n".to_vec()], &whole[5..]].concat(),
+        [&whole[..3], &[front], &whole[5..]].concat(),
+    ] {
+        std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+        std::fs::write(history_spare_path(&photo.edits()), whole.concat()).unwrap();
+        let done = shut(&mut photo.open(), &photo.edits()).unwrap();
+        assert!(done.lines.is_empty(), "{:?}", done.said);
+        let back = |s: &String| s.contains("is back as it was, from the second copy");
+        assert!(done.said.iter().all(back), "{:?}", done.said);
+        assert!(photo.text().into_bytes() == whole.concat());
+    }
+}
+
+/// Two whole lines of one number behind a lost line end: the one stays that the next line was
+/// written after, wherever it stands, and the other is named.
+#[test]
+fn of_two_lines_on_one_the_right_one_stays() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let stood = made.open().lines().to_vec();
+    let whole = lines(made.text().as_bytes());
+    let mut other = stood.iter().find(|l| l.is("hold")).unwrap().clone();
+    (other.n, other.prev) = (3, stood[3].prev.clone());
+    (other.of, other.pins) = (Vec::new(), Vec::new());
+    let other = written(&mut other).unwrap();
+    let three = whole[3].trim_ascii_end().to_vec();
+    for both in [[other.clone(), three.clone()], [three, other]] {
+        let mut text = whole.clone();
+        text[3] = [both.concat(), b"\n".to_vec()].concat();
+        let (photo, mut history) = made.with(&text.concat());
+        save(&photo.edits(), &settings);
+        let done = shut(&mut history, &photo.edits()).unwrap();
+        assert!(photo.text().into_bytes() == whole.concat());
+        let second =
+            "a second line 3 was shut out; it was: hold. It holds nothing now: set it again";
+        assert_eq!(done.said[1], second);
+    }
+}
+
+/// What a text is taken apart at, and what counts as a line's: each way by itself.
+#[test]
+fn a_damaged_text_is_taken_apart_at_each_line_in_it() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let whole = lines(made.text().as_bytes());
+    let end = whole.len();
+    let hold = made.open().lines().iter().find(|l| l.is("hold")).unwrap().n as usize;
+    // The lines `from..to` are away, `text` stands there, and `second` is the second copy.
+    let now = std::cell::RefCell::new(String::new());
+    let try_it = |(from, to): (usize, usize), text: &[u8], second: Option<&[Vec<u8>]>| {
+        let all = [&whole[..from], &[text.to_vec()], &whole[to..]].concat();
+        let (photo, mut history) = made.with(&all.concat());
+        save(&photo.edits(), &settings);
+        if let Some(second) = second {
+            std::fs::write(history_spare_path(&photo.edits()), second.concat()).unwrap();
+        }
+        let done = shut(&mut history, &photo.edits()).unwrap();
+        now.replace(photo.text());
+        (
+            done.put_back.clone(),
+            done.lines.clone(),
+            done.said.join("; "),
+        )
+    };
+    let first = |n: usize, long: usize| whole[n][..long].to_vec();
+    let (put_back, cut, said) = try_it((4, 6), &[first(4, 60), whole[5].clone()].concat(), None);
+    assert_eq!((&put_back[..], &cut[..]), (&[5][..], &[4][..]), "{said}");
+    let four = whole[4].trim_ascii_end();
+    let (put_back, cut, said) = try_it((4, 5), &[four, b"####\n"].concat(), None);
+    assert_eq!((&put_back[..], &cut[..]), (&[4][..], &[][..]), "{said}");
+    // Of two with the number 3, the one that line 4 names, on the same line.
+    let mut other = made.open().lines()[3].clone();
+    other.name = "another".into();
+    let other = written(&mut other).unwrap();
+    let three = whole[3].trim_ascii_end();
+    let (put_back, _, said) = try_it((3, 5), &[&other[..], three, &whole[4]].concat(), None);
+    assert_eq!(put_back, [3, 4]);
+    assert!(said.contains("a second line 3 was shut out"), "{said}");
+    assert!(now.borrow().as_bytes() == whole.concat());
+    // The second copy has another line 4, and leads to line 6 all the same.
+    let mut another = made.open().lines()[4].clone();
+    another.prev = "another".into();
+    let mut second = whole.clone();
+    second[4] = [written(&mut another).unwrap(), b"\n".to_vec()].concat();
+    let (put_back, cut, said) = try_it((4, 6), b"####\n", Some(&second));
+    assert_eq!((&put_back[..], &cut[..]), (&[5][..], &[][..]), "{said}");
+    assert!(said.contains("line 4 is gone as well"), "{said}");
+    // A line in two pieces, and the second begins with another letter.
+    let two = [&whole[5][..80], b"\n#", &whole[5][81..]].concat();
+    let (put_back, _, said) = try_it((5, 6), &two, Some(&whole));
+    assert_eq!(
+        (&put_back[..], said.contains("piece")),
+        (&[5][..], false),
+        "{said}"
+    );
+    // What is left of a hold stands where a step was: that is no piece of the step.
+    let left = [b"#", &whole[hold][30..]].concat();
+    let (put_back, _, said) = try_it((4, 5), &left, Some(&whole));
+    assert_eq!(put_back, [4]);
+    assert!(
+        said.contains("it was: hold. It holds nothing now"),
+        "{said}"
+    );
+    // The last two are away, and the first of them was shut out once.
+    let mut text = whole.clone();
+    text[end - 2] = b"####\n".to_vec();
+    let (photo, mut history) = made.with(&text.concat());
+    save(&photo.edits(), &settings);
+    shut(&mut history, &photo.edits()).unwrap();
+    let whole = lines(photo.text().as_bytes());
+    std::fs::write(history_spare_path(&photo.edits()), whole.concat()).unwrap();
+    let text = [&whole[..end - 2], &[b"####\n".to_vec()]].concat();
+    std::fs::write(history_path(&photo.edits()), text.concat()).unwrap();
+    let done = shut(&mut photo.open(), &photo.edits()).unwrap();
+    assert!(done.lines.is_empty(), "{:?}", done.said);
+    assert!(photo.text().into_bytes() == whole.concat());
+}
+
+/// What comes back from neither is named, and a hold by what it was; also where nothing of
+/// it is left but its number.
+#[test]
+fn a_line_that_is_lost_beside_a_damaged_one_is_named() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let whole = lines(made.text().as_bytes());
+    let hold = made.open().lines().iter().find(|l| l.is("hold")).unwrap().n;
+    let h = hold as usize;
+    let try_it = |text: Vec<Vec<u8>>, second: Option<Vec<u8>>| {
+        let (photo, mut history) = made.with(&text.concat());
+        save(&photo.edits(), &settings);
+        if let Some(second) = second {
+            std::fs::write(history_spare_path(&photo.edits()), second).unwrap();
+        }
+        let done = shut(&mut history, &photo.edits()).unwrap();
+        assert_eq!(photo.open().read_only(), None);
+        (done.said.join("; "), done, photo)
+    };
+    let half = |n: usize| whole[n][..whole[n].len() - 30].to_vec();
+    let end = b"\n".to_vec();
+    // The line before stands whole in front of what is left of the hold.
+    let mut text = whole.clone();
+    text[h - 1].pop();
+    text[h] = [half(h), end.clone()].concat();
+    let (said, done, _) = try_it(text.clone(), None);
+    assert_eq!(
+        (&done.put_back[..], &done.lines[..]),
+        (&[hold - 1][..], &[hold][..])
+    );
+    let was =
+        format!("line {hold} was damaged and is shut out; it was: hold. It holds nothing now");
+    assert!(said.contains(&was), "{said}");
+    // The same, and the second copy has the hold.
+    let (said, done, photo) = try_it(text, Some(whole.concat()));
+    assert_eq!(done.put_back, [hold - 1, hold], "{said}");
+    assert!(photo.text().into_bytes() == whole.concat());
+    // Nothing is left of the hold, and of the line before a half.
+    let mut text = whole.clone();
+    text[h - 1] = [half(h - 1), end.clone()].concat();
+    text.remove(h);
+    let (said, done, _) = try_it(text, None);
+    assert_eq!(done.lines, [hold - 1]);
+    let gone = format!(
+        "line {hold} is gone as well, and nothing says what it was. If it was a hold or a limit of \
+         yours, set it again"
+    );
+    assert!(said.contains(&gone), "{said}");
+    // Two are gone so.
+    let mut text = whole.clone();
+    text[h - 1] = [half(h - 1), end.clone()].concat();
+    text.drain(h..h + 2);
+    let (said, ..) = try_it(text, None);
+    let gone = format!("lines {hold} to {} are gone as well", hold + 1);
+    assert!(said.contains(&gone), "{said}");
+    // The hold's line was cut out, and another one far from it is damaged: the second copy
+    // has it still, and it is said what is kept there.
+    let mut text = whole.clone();
+    text[2] = b"spoilt\n".to_vec();
+    text.remove(h);
+    let (said, _, photo) = try_it(text, Some(whole.concat()));
+    let kept = format!("(line {hold}, a hold or a limit of the person's among them)");
+    assert!(said.contains(&kept), "{said}");
+    assert!(!photo.open().can_shut_out());
+    // Something without a number, far from a line that came back.
+    let mut hold_of_another = whole[h].clone();
+    hold_of_another.drain(..30);
+    let mut text = whole.clone();
+    text[2] = b"spoilt\n".to_vec();
+    text.insert(h + 2, [b"other ".to_vec(), hold_of_another].concat());
+    let (said, done, _) = try_it(text, Some(whole.concat()));
+    assert_eq!(done.put_back, [2]);
+    assert!(
+        said.contains("it was: hold. It holds nothing now"),
+        "{said}"
+    );
+}
+
+/// A line of a newer Strehl that lost the line end before it is not shut out either.
+#[test]
+fn a_newer_line_behind_a_lost_line_end_is_not_shut_out() {
+    let made = Photo::new();
+    let mut history = every_word(&made);
+    history.saved().unwrap();
+    let mut text = lines(made.text().as_bytes());
+    let mut newer = history.lines().last().unwrap().clone();
+    (newer.needs, newer.act) = (Some(HISTORY_FORMAT + 1), "a new act".into());
+    let last = text.len() - 1;
+    text[last] = written(&mut newer).unwrap();
+    text[last - 1].pop();
+    let (photo, mut history) = made.with(&text.concat());
+    let was = photo.text();
+    assert!(!history.can_shut_out());
+    let why = shut(&mut history, &photo.edits()).unwrap_err();
+    assert!(
+        format!("{why:#}").contains("A newer Strehl wrote a line"),
+        "{why:#}"
+    );
+    assert_eq!(photo.text(), was);
+}
+
 fn slide_on(history: &mut History) {
     made(history, &me(), &turn(|r| r.global.whites = 9.0));
 }

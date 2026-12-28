@@ -6,8 +6,9 @@ against the code of main f7150de99, mended what still stood, and prepared the tr
 may run. A second round took what the independent reader found: it stands under "The second round".
 **The switch stays off. Nothing is installed. No real photograph was opened, and nothing was timed.**
 The first two rounds were read by an independent reader (`reviews/review-history-on.md`). A third, small
-one took what that reader found in the second: it stands under "The third round". Its checks are
-author-run until somebody has read them.
+one took what that reader found in the second: it stands under "The third round". It was read as well,
+and a fourth, small one took the three faults of that reading: "The fourth round". The checks of the
+fourth are author-run until somebody has read them.
 
 Words: MEASURED was run here with the command given. VERIFIED was read in the code. ARGUED was neither.
 
@@ -77,8 +78,8 @@ out`.
   line is lost is laid again from its kept pixels.
 - The window says what each line was, as far as it can be read, and that a hold is to be set again.
 - An agent is refused: a hold or a limit may have stood in that line. A line of a newer Strehl is not
-  damaged and is not shut out. Nor is line 0: without the settings that it began with, no step says what
-  the picture was.
+  damaged and is not shut out. Nor is line 0, unless it can be put back (the fourth round): without the
+  settings that it began with, no step says what the picture was.
 
 Planted (MEASURED, `history-mend-tests.rs`): every line of a history with every kind of act, each spoilt
 in seven ways (cut in half, its first half gone, other text, one letter, zeros, a line end in it, a
@@ -118,19 +119,22 @@ cargo build --release --locked -p strehl-edit -p strehl-ui --bin strehl-history 
 ```
 
 The desktop here is a file in scratch that the scripts start with settings of their own. It is never the
-installed one. These were built so from 37d13df39; what came after it is tests, scripts and this page.
+installed one. These were built so from 4a0dbce06; what came after it is tests and this page.
 
 | Program | SHA-256 |
 | --- | --- |
-| `strehl-ui.exe` | `8b771a7c224abd3fe1fe395dc38846dfa9506c19256e18ab1089453321968f8d` |
-| `strehl-history.exe` | `e25b1ceb751f328ef0f5ce907e061db2837a9f7f0385e4d339f49fd355828816` |
+| `strehl-ui.exe` | `cdae980bfcb2b3cbf92392d1471ad1c2f675288833b6d442829ff3c75709af9c` |
+| `strehl-history.exe` | `72c68141dde6690bb5b07f657cd3b7c3a2a6fda47b4d32fba0bb8b86afea6a69` |
 
 **The photograph.** A finished picture of more than 55 million pixels in the folder of its render, with
 its linear `master.tiff` beside it, without a layer, with Relief not at 1, and not open in the owner's
 window. It is only read. `S` is a scratch folder outside every library and every capture. Lines 4 and 6
 want twice the files of the photograph and 6 GB each, line 5 three times and 12 GB; `$S/layer` and
-`$S/timed` can go as soon as they are judged, and line 7 needs `$S/real`. Fill in `S` and `PHOTO`,
-nothing else.
+`$S/timed` can go as soon as they are judged, and line 7 needs `$S/real`. **Line 7 wants 150 GB of room;
+delete the smoothness folder afterwards:** `$S/smooth`, which is
+`G:/strehl-work/tb-history-on/trial/smooth`. It copies the photograph and its master at every launch and
+deletes none: about 140 GB at 57 million pixels, by the reader's count. Fill in `S` and `PHOTO`, nothing
+else.
 
 In Git Bash, from the root of this checkout. First the shell, once:
 
@@ -156,7 +160,7 @@ LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --photo "$PHOT
 LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --photo "$PHOTO" --out $S/layer --layer
 # 6, card, quiet PC only
 LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B $T $P --photo "$PHOTO" --out $S/timed --measure
-# 7, card, quiet PC only
+# 7, card, quiet PC only; 150 GB of room; delete the smoothness folder afterwards: rm -r $S/smooth
 LOCALAPPDATA=$S/l APPDATA=$S/r TEMP=$S/t TMP=$S/t python -B scripts/check-history-smoothness.py \
     --exe $B/strehl-ui.exe --history-program $B/strehl-history.exe --run $S/real/run \
     --second-run $S/real/without --catalog $S/real/both-projects.json --out $S/smooth
@@ -229,7 +233,8 @@ into a second file too, `<photo>.strehl-history.spare.jsonl`, once the first has
   The next step puts them back, and that is said until a person has done something there.
 - The first went on otherwise after the loss: the first counts, for its person may have meant it. The
   second is put aside under a name of its own, and that is said.
-- A damaged line that the second has whole is put back, not shut out.
+- A damaged line that the second has whole is put back, not shut out. So is every other line that is
+  gone in the same place (the fourth round).
 
 Its limits. A history from before this build, or made with the setting off, has no second copy until its
 next line with the setting on. If both files are lost while no window is open, it is said only where
@@ -257,7 +262,8 @@ history by `copy_to`, as it gets the settings"). Started at once, from the queue
 - A person who edits while a depth repair runs: main does not carry those edits into the repaired
   picture. That stands, but they are lines of its history now.
 - A history that cannot come along, as a damaged one, stops no render. The new place then begins one
-  that says so for good: that what was held does not count there, and to say it again.
+  that says so for good: that what was held does not count there, and to say it again. Where only the
+  pixels of a layer do not come, the history comes and says which (the fourth round).
 - The old place is not touched. With the setting off a new render gets no history, as before.
 
 Only the desktop asks a render from a photograph's edits. A merge that the bench or `strehl stack`
@@ -330,7 +336,7 @@ held, and passed in the others. Whether main fails as often was not measured.
 
 **Still owed before the switch goes on**
 
-- An independent reader for the third round.
+- An independent reader for the fourth round.
 - The trial on a real photograph of about 60 million pixels; smoothness, time and memory, with the
   second copy's write in them.
 - A real render of a stack from a photograph with a hold.
@@ -345,18 +351,21 @@ itself. Now a piece is only what is shorter than the line that counts, and begin
 test failed first (`a_second_line_that_is_shut_out_is_called_what_it_was`: a hold, a limit, a version,
 an undo; at the end and in the middle; first and second of the two).
 
-What a person is told now, for each line that is shut out:
+What a person is told, for each line that is shut out (as of the fourth round):
 
 | What stood there | What is said |
 | --- | --- |
 | A damaged line that the second copy has whole | line 9 was damaged and is back as it was, from the second copy |
+| A line that is whole, and only a line end beside it is gone | line 9 is back as it was: only a line end beside it was gone |
 | A damaged hold or limit | line 9 was damaged and is shut out; it was: hold. It holds nothing now: set it again |
 | Another damaged line | line 9 was damaged and is shut out; it was: step |
 | A damaged line that says nothing of itself | line 9 was damaged and is shut out; what it was cannot be read. If it was a hold or a limit of yours, set it again |
 | A second whole line of one number, a hold or a limit | a second line 9 was shut out; it was: hold. It holds nothing now: set it again |
 | Another second whole line | a second line 9 was shut out; it was: step |
 | The beginning of a line that stands whole beside it | a piece of line 9, which stands whole, was taken out |
-| Text without a number | a piece was damaged and is shut out, then as for a line. Nothing, where a line beside it came back and no line was lost: it was what was left of that one |
+| A line of which nothing is left, beside a damaged one | line 9 is gone as well, and nothing says what it was. If it was a hold or a limit of yours, set it again |
+| Text without a number | a piece was damaged and is shut out, then as for a line. Nothing, where it is a piece of a line that came back in that place, or stood there in its stead |
+| Lines that only the second copy has, elsewhere in the file | what the second copy had besides is kept in (its file) (line 9, a hold or a limit of the person's among them). It does not count |
 
 The first of two whole lines goes, and not the second, where the next line was written after the second.
 The same line twice, letter for letter, is no damage and closes nothing. One doubt stays, on the safe
@@ -439,6 +448,120 @@ stopped for it. `test-history-file.py` 7 and one skipped, `test-check-history-sm
 `test-bench.py` 27, `test-bench-gaps.py` 75, `test-bench-p1.py` 69, `test-trial.py` 1. Clippy with `-D
 warnings` on `strehl-edit` and `strehl-ui`, tests as well: clean.
 
+## The fourth round
+
+The reader found three faults more in the third. Each has a test that failed first, and three neighbours
+or more of each were tried.
+
+**1. A lost line end loses no line (F8).** The line end between a step and a hold was gone. One damaged
+text got one number, so the hold came back from nowhere and was not named, though the second copy was
+whole. Now a damaged text is taken apart: each line in it begins with its number and ends in its check.
+
+- A line that stands there whole is put back as it is, with or without a second copy.
+- The second copy gives **every** line that is missing between the two that read well, as long as its
+  lines follow on the one before or lead to the one after.
+- What comes back from neither is named. A line of which nothing is left is named by its number, with
+  the word that it may have been a hold or a limit. The table under "The third round" has the words.
+
+Every place in a history of every kind of act was tried, two lines on one and three, with a second copy
+and without: the file is byte for byte what it was (`a_line_end_that_is_lost_loses_no_line`,
+`a_line_that_is_lost_beside_a_damaged_one_is_named`).
+
+| Neighbour | What was found |
+| --- | --- |
+| The line end after line 0 | the history was closed for good, for "line 0 cannot be shut out", though the second copy was whole. Mended: line 0 comes back as any other, and only where it cannot is it refused |
+| A line of a newer Strehl behind a lost line end | it was shut out as damaged. Mended: it is refused in words, as it is elsewhere |
+| A line that had been shut out once, damaged again or on one line with another | never put back, for it keeps an older check. Mended |
+| A hold's line cut out whole, and another line damaged | "what the second copy had besides is kept in" its file, and no word of the hold. Mended: the lines are named, and that a hold was among them |
+| Two whole lines of one number on one line | the one stays that the next line was written after; the other is named |
+| A piece without a number, far from a line that came back (the reader's small one) | passed over. Mended: only what is a piece of a line that came back in the same place, or stood in its stead, is passed over |
+
+**2. The word of a loss stays (F9).** Both files gone was said; then an agent's first step was refused,
+its beginning was taken back, and with it the word. A beginning that opens with that word is not taken
+back any more (`a_refused_first_step_does_not_wipe_out_that_the_history_is_gone`).
+
+*What "told" is.* Nothing takes the word away. No program can know that a person has read a line, so
+none decides it. Before a history begins, every opening and every question says it; the note in the
+window can be dismissed, and comes back at the next opening. The history that begins then has it in its
+first line, and window, bench and `strehl-history` say it from that line for as long as it is there,
+also after a person's own step.
+
+| Neighbour | What was found |
+| --- | --- |
+| A beginning that is broken off before its first line is written, by a full disk or a crash | the same empty file, and silence. Mended: the second file is laid down, empty, before the first, and an emptied second file says that there was more (`a_beginning_that_is_broken_off…`) |
+| A new render's word that its history did not come along, taken back by a step refused at that moment | the same way to lose it. Mended |
+| A person's refused step, a refused layer, hold or undo | the same call takes them back: mended with it (VERIFIED) |
+| A history that is begun after the loss with the setting **off** | has no such word, and with the setting on again nobody is told. Stays: off is main |
+
+**3. A new render says which layers came (F10).** One layer's pixels were copied and the other's were
+not. The whole history was then dropped, and what lay there already made the new place say that it had
+lost one. Now a layer whose pixels do not come stops nothing: the history comes, what is held is held,
+and it says for good, for example: "Not all that it keeps came along: the layer “a light” (step 1) came
+along; the layer “one more” (step 2) did not come along: …", with the reason
+(`a_new_render_says_which_layers_came_along`).
+
+| Neighbour | What was found |
+| --- | --- |
+| No file finds a place there | the history was dropped with its holds. Mended: it comes, and each layer is named |
+| The history itself cannot come, and the settings asked for name a layer | the word that it did not come was **written over** by the one of the layer that was left out: a lost hold, unsaid. Mended: it says so, and "None of its layers came along", by name; what a broken copy left is removed (`a_new_render_without_the_history_does_not_say_that_it_lost_one`) |
+| The pixels were gone in the old place already | nobody said so in the new one. Mended |
+
+A disk that fills in the middle of a copy was not made: files in the way stand for it (ARGUED). Windows
+removes a copy that it cannot finish.
+
+**4. For the root:** the room of line 7 stands before it, above.
+
+### What was run in the fourth round
+
+**Off against main** (9028bbdac, whose engine source d3472f220 has too), by my own commands, main's
+programs beside this head's (MEASURED). The desktop: 32 commands, exports and every file beside the
+photograph the same; its snapshots differ in clock times and in names drawn by lot, and in the sums of
+the two preset files, as main does against itself. `strehl develop` 108 of 108 alike. `strehl-history`
+26 of 26 questions alike, and 22 of 22 lines. The bench: 133 calls with the same words. One kept window
+of a real stack: nine arrays the same on the card, nine on the processor.
+
+*That comparison found a fault of this round:* in a history that an editor had saved with Windows line
+ends, two damaged lines together left an empty line. It is mended
+(`two_damaged_lines_together_leave_no_empty_line`). What does differ with the setting off, where a
+person shuts a damaged line out, is meant: the words and the lines that come back are the new ones there
+too.
+
+**The reader's two probes** on this head (MEASURED). Lost line ends: each hold holds afterwards, with
+the second copy and without. The word of a loss: 18 cases, none wrong; before, the refused agent's was.
+
+**The trial** on a drawn picture with a layer, once with the release programs above: all ok.
+
+**Checks against tests.** The model has 128 now, each taken out by itself: 128 seen. The first time
+eleven were seen by no test, all but one of them this round's; tests were added, no code was changed for
+them. The window's 29 and the bench's 16 were not repeated: neither was touched.
+
+**Suites**: `strehl-edit`, the whole crate, 471 passed (5 ignored; two lines of its tests were changed
+after that, and the 140 of the history pass on the last); `strehl-cli`, the whole crate, 905 passed (45
+ignored) and one failed, the example in the words of `Command::Stack`, as on main; `strehl-ui --bins`
+2,254 passed (67 ignored); clippy with `-D warnings` on `strehl-edit` and `strehl-ui`, tests as well:
+clean. Under five runs at once `two_hands_at_once_lose_nothing` failed once beside the one that was
+meant to. `test-history.py` without the programs: 4 run, 72 skipped, exit 0. `test-history-file.py` 7
+and one skipped, `test-check-history-smoothness.py` 10 and one, `test-trial.py` 1, `test-bench.py` 27,
+`test-bench-guards.py` 64. Then every set that wants a program, by `with-a-program.py` with this head's:
+
+| Set | Ran | Failed | Skipped |
+| --- | --- | --- | --- |
+| `test-help.py`, the whole | 81 | 0 | 0 |
+| `test-bench-m1.py` | 43 | 0 | 0 |
+| `test-bench-p1.py` | 69 | 0 | 0 |
+| `test-bench-arms.py` | 78 | 0 | 0 |
+| `test-bench-compose.py` | 67 | 0 | 0 |
+| `test-bench-finish.py` | 15 | 0 | 1 |
+| `test-bench-gaps.py` | 75 | 0 | 0 |
+| `test-bench-judge.py` | 61 | 0 | 0 |
+| `test-bench-replay.py` | 18 | 0 | 0 |
+| `test-bench-rule.py` | 9 | 0 | 0 |
+| `test-history.py` | 76 | 0 | 1 |
+
+**11 of 11 sets well.** The first run gave 10 of 11: in `test-bench-p1.py` the test
+`test_a_child_is_told_that_its_parent_holds` failed. It wants a second Python started within nine
+seconds, and this lane's own builds ran beside it. The whole was run again without them.
+
 ## What was run in the first round
 
 All on made pictures, on this branch's own programs, in scratch folders (MEASURED).
@@ -498,6 +621,6 @@ asking it and waiting until it rests (`ctl`, `do`, `rest`), an export by the win
 In `test-trial.py`: a window made of nothing, that takes a step between two looks.
 
 Counted from git, round one: 2,940 lines added in code and tests (1,209 of them in tests); round two:
-2,101 (1,398 in tests); round three: 546 (313 in tests). In all three the bench was called for two
-things, `layer` and `undo`, in the trial. This lane builds the bench and the program; it worked on no
-photograph.
+2,101 (1,398 in tests); round three: 546 (313 in tests); round four: 843 (467 in tests). In all four the
+bench was called for two things, `layer` and `undo`, in the trial. This lane builds the bench and the
+program; it worked on no photograph.

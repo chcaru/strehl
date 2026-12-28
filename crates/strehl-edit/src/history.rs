@@ -305,6 +305,8 @@ const ACTS: [&str; 11] = [
 /// check, and by no general one. Another spelling is another kind.
 /// Signs the layers that the settings had when their history began.
 const BEGUN_WITH: &str = "begun with";
+/// Said where a history went along and a file that it keeps did not.
+const NOT_ALL: &str = "Not all that it keeps came along: ";
 /// Said where a history begins on settings whose layers cannot be had; and what it
 /// begins with, also where an earlier build said it.
 const LEFT_OUT: &str = "the settings had layers that were left out: ";
@@ -645,6 +647,14 @@ impl History {
         let settings = &settings;
         line.settings = Some(all_settings(settings)?);
         line.whose = Some(Whose::with_linear(edits));
+        // A beginning that is broken off, by a full disk or a crash, leaves the first file
+        // empty. The second says then that there was more: see [`history_is_gone`].
+        if line.why.starts_with(spare::GONE) {
+            let _ = OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(history_spare_path(edits));
+        }
         // Another program may begin it at the same moment: the first one wins.
         let path = history_path(edits);
         OpenOptions::new()
@@ -679,13 +689,18 @@ impl History {
 
     /// A history that was begun for a first step, and that step was refused: as if nobody
     /// had asked. The file stays, empty, for another program may wait for it by now; only
-    /// where it has no line but the first.
+    /// where it has no line but the first. One that begins with the word of a loss stays: once
+    /// taken back, nothing would say it any more.
     fn take_back_a_beginning(edits: &Path) -> Result<()> {
         let path = history_path(edits);
         let mut file = OpenOptions::new().read(true).write(true).open(path)?;
         locked(&file, File::try_lock)?;
         let now = Self::read(edits, &whole(&mut file)?);
-        if now.closed.is_none() && matches!(&now.lines[..], [first] if first.is("begin")) {
+        let word = [spare::GONE, render::NOT_ALONG];
+        let stays = |l: &Line| word.iter().any(|w| l.why.starts_with(w));
+        if now.closed.is_none()
+            && matches!(&now.lines[..], [first] if first.is("begin") && !stays(first))
+        {
             file.set_len(0)?;
             let _ = std::fs::remove_file(history_spare_path(edits));
         }
@@ -826,19 +841,42 @@ impl History {
         to.sync_all()?;
         drop(to);
         let mut copy = Self::read(edits, &bytes);
-        for frozen in copy.lines.iter().flat_map(|l| &l.files) {
-            // One that is gone here is gone there: each step that names it says so.
-            if let Ok(kept) = self.thawed(frozen) {
-                std::fs::create_dir_all(&copy.files)?;
-                let there = copy.files.join(&frozen.sha256);
-                // It is never written again, so two names for one file do.
-                if std::fs::hard_link(&kept, &there).is_err() {
-                    std::fs::copy(kept, there)?;
-                }
+        // The lines count without them: a hold needs no file. So one that does not come is
+        // said, and stops nothing.
+        let (mut told, mut known, mut all) = (Vec::new(), HashSet::new(), true);
+        for line in &copy.lines {
+            for frozen in line.files.iter().filter(|f| known.insert(&f.sha256)) {
+                let what = match line.kind == LAYER {
+                    true => format!("the layer \u{201c}{}\u{201d} (step {})", line.name, line.n),
+                    false => format!("the file {} (step {})", frozen.name, line.n),
+                };
+                told.push(match self.give(frozen, &copy.files) {
+                    Ok(()) => format!("{what} came along"),
+                    Err(why) => {
+                        all = false;
+                        format!("{what} did not come along: {why:#}")
+                    }
+                });
             }
         }
-        copy.goes_on_here(by, why)?;
+        let why = match all {
+            true => why.to_owned(),
+            false => format!("{why}. {NOT_ALL}{}", told.join("; ")),
+        };
+        copy.goes_on_here(by, &why)?;
         Ok(copy)
+    }
+
+    /// The copy of a file, also in the folder of another place.
+    fn give(&self, frozen: &Frozen, folder: &Path) -> Result<()> {
+        let kept = self.thawed(frozen)?;
+        std::fs::create_dir_all(folder)?;
+        let there = folder.join(&frozen.sha256);
+        // It is never written again, so two names for one file do.
+        if std::fs::hard_link(&kept, &there).is_err() {
+            std::fs::copy(kept, there)?;
+        }
+        Ok(())
     }
 
     // ---- what is on ----

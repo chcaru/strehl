@@ -555,6 +555,10 @@ impl History {
         }) {
             self.noticed.push(why.clone());
         }
+        let place = self.lines.iter().rfind(|l| l.is("photograph"));
+        if let Some((_, what)) = place.and_then(|l| l.why.split_once(NOT_ALL)) {
+            self.noticed.push(format!("{NOT_ALL}{what}"));
+        }
     }
 
     /// The layers that are on, where the settings file has none. Each step that turns one

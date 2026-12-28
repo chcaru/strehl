@@ -111,7 +111,7 @@ pub(super) fn lines_of(text: &[u8]) -> impl Iterator<Item = &[u8]> {
 }
 
 /// The line, if it was written whole.
-fn whole_line(text: &[u8]) -> Option<Line> {
+pub(super) fn whole_line(text: &[u8]) -> Option<Line> {
     let line: Line = serde_json::from_slice(text).ok()?;
     (as_written(text) && sane(&line).is_ok()).then_some(line)
 }
@@ -271,21 +271,10 @@ impl History {
         Ok(bytes)
     }
 
-    /// What the second copy has for line `n`, which is damaged here: whole, and the line
-    /// that the ones round it were written with.
-    pub(super) fn whole_in_the_spare(&self, spare: &[u8], n: u64) -> Option<Vec<u8>> {
-        let mut lines = lines_of(spare).filter_map(|l| Some((whole_line(l)?, l)));
-        let (line, text) = lines.find(|(l, _)| l.n == n)?;
-        let before = n.checked_sub(1).and_then(|n| self.check(n));
-        let after = self.line(n + 1).ok();
-        (before.is_none_or(|b| b == line.prev) && after.is_none_or(|l| l.prev == line.check))
-            .then(|| text.to_vec())
-    }
-
     /// The person has shut out what was damaged. What the second copy had besides is kept.
-    pub(super) fn copy_what_is_mended(&self, now: &[u8]) -> Result<Option<String>> {
+    pub(super) fn copy_what_is_mended(&self, now: &[u8]) -> Result<Option<(String, String)>> {
         let aside = match Spare::of(&self.edits, now) {
-            Spare::Apart(Some(_)) => Some(self.put_aside()?),
+            Spare::Apart(Some(what)) => Some((self.put_aside()?, what)),
             _ => None,
         };
         self.copy_to_the_spare(now);
