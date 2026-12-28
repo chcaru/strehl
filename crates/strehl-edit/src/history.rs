@@ -28,6 +28,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 mod door;
 #[path = "history-layer.rs"]
 mod layer;
+#[path = "history-mend.rs"]
+mod mend;
 #[path = "history-merge.rs"]
 mod merge;
 #[path = "history-place.rs"]
@@ -44,6 +46,7 @@ mod tests;
 
 pub use door::{history_answer, history_refusal, read_settings};
 pub use layer::{LAYER, NewLayer, Reads};
+pub use mend::ShutOut;
 pub use merge::{MERGE, Master};
 pub use place::{GRID, Mark, Place};
 pub use read::Whose;
@@ -54,12 +57,12 @@ use merge::owed_by_passes;
 use place::{Reach, marks, reach};
 use read::{link, listed_words, sane, written};
 use report::listed;
-use settings::{LISTS, Settings, all_settings, names, needs, overlap};
+use settings::{LISTS, RELIEF_BARE, Settings, all_settings, names, needs, overlap};
 
 /// The format of the file. A line that only a later build understands names a
 /// higher one in `needs`, so that this one says so instead of guessing: see
 /// `needs` in `history-settings.rs` for a new setting.
-pub const HISTORY_FORMAT: u32 = 4;
+pub const HISTORY_FORMAT: u32 = 5;
 /// The format that a history begins with. A line that means more says so itself.
 const FIRST_FORMAT: u32 = 1;
 /// The format in which a new master is a step, a range runs over lines that are no steps, and a step or an
@@ -500,6 +503,8 @@ pub struct History {
     base: Option<Settings>,
     /// Why nothing is added to it and nothing offered: it cannot be read whole.
     closed: Option<String>,
+    /// The lines that close it, as they lie in the file.
+    damage: Vec<mend::Damage>,
     /// The same, since it is another photograph's.
     stranger: Option<String>,
     noticed: Vec<String>,
@@ -510,6 +515,8 @@ pub struct History {
     no_layers: HashSet<u64>,
     torn: usize,
     file: OnDisk,
+    /// Who sets Relief gets the old one: the setting of the history is off there.
+    relief_as_before: bool,
 }
 
 /// What this program knows of the settings file.
@@ -577,7 +584,11 @@ impl History {
             return Ok(history);
         }
         let mut line = Line::new(&Author::strehl("begin"), "begin");
-        line.needs = Some(FIRST_FORMAT);
+        // An older build would refuse the settings, and could not say why.
+        line.needs = Some(match settings.relief_bare {
+            true => HISTORY_FORMAT,
+            false => FIRST_FORMAT,
+        });
         settings.validate()?;
         // A layer is a step, and the history that had it is not here. With its file
         // it becomes a step of this one; without, it is left out, said for good.
@@ -622,6 +633,20 @@ impl History {
         Ok(history)
     }
 
+    /// A history that was begun for a first step, and that step was refused: as if nobody
+    /// had asked. The file stays, empty, for another program may wait for it by now; only
+    /// where it has no line but the first.
+    fn take_back_a_beginning(edits: &Path) -> Result<()> {
+        let path = history_path(edits);
+        let mut file = OpenOptions::new().read(true).write(true).open(path)?;
+        locked(&file, File::try_lock)?;
+        let now = Self::read(edits, &whole(&mut file)?);
+        if now.closed.is_none() && matches!(&now.lines[..], [first] if first.is("begin")) {
+            file.set_len(0)?;
+        }
+        Ok(())
+    }
+
     /// Add lines, under a lock and after reading what others added.
     fn add(&mut self, make: impl FnOnce(&Self) -> Made) -> Result<Done> {
         self.add_if(|h| h.read_only().map(Into::into), make)
@@ -641,6 +666,7 @@ impl History {
         let bytes = whole(&mut file)?;
         let mut now = Self::read(&self.edits, &bytes);
         now.file = now.still_so(self);
+        now.relief_as_before = self.relief_as_before;
         *self = now;
         if let Some(why) = stop(self) {
             bail!("{why}");
@@ -1059,6 +1085,23 @@ impl History {
                          the place out can do it for the rest; or ask to let go of it",
                         hold.n
                     );
+                    // Only the old way of Relief stands in its way.
+                    let bare = |r: &DevelopmentRecipe| DevelopmentRecipe {
+                        relief_bare: true,
+                        ..r.clone()
+                    };
+                    let old_way = old.relief > 0.0
+                        && !old.relief_bare
+                        && new.relief == old.relief
+                        && !reach(&bare(&old), &bare(&new)).touches(&place);
+                    let why = match old_way {
+                        true => format!(
+                            "{why}. Relief was set here when it still read the covers and the regions \
+                             too, so with it on they reach everywhere. Once the person sets it anew, \
+                             to another strength or off and on, they act only where they lie"
+                        ),
+                        false => why,
+                    };
                     let hold = Some((hold.n, Some(there.bounds())));
                     return Ok(Some(Refusal { why, hold }));
                 }
@@ -1103,7 +1146,7 @@ impl History {
         };
         let mut line = Line::new(&by, "step");
         line.kind = SETTINGS.into();
-        line.changes = saw.changes_to(after, h.last() + 1)?;
+        line.changes = saw.changes_with_relief(after, h.last() + 1, h.relief_as_before)?;
         ensure!(
             !line.changes.iter().any(settings::is_of_layers),
             "The layers of a photograph are steps of their own: a layer is made by its own call, and \
@@ -1412,7 +1455,7 @@ impl History {
         let mut still: Vec<Still> = Vec::new();
         let gone = before.iter().filter(|n| after.binary_search(n).is_err());
         for line in gone.filter_map(|n| self.line(*n).ok()) {
-            for change in &line.changes {
+            for change in line.changes.iter().filter(|c| c.at != RELIEF_BARE) {
                 let value = new.at(&change.at);
                 if value != old.at(&change.at) || still.iter().any(|s| s.at == change.at) {
                     continue;
@@ -2015,19 +2058,7 @@ impl History {
             if since.len() < changes.len() {
                 (over, changes) = (h.steps_on(0), since);
             }
-            let mut next = now.clone();
-            let mut line = Line::new(&Author::strehl(ANOTHER_BUILD), "step");
-            line.kind = SETTINGS.into();
-            line.name = "changed in another Strehl, nobody knows by whom".into();
-            line.needs = needs(&changes);
-            line.changes = changes;
-            line.pins = h.ranges(&over);
-            for change in &mut line.changes {
-                change.was = now.at(&change.at);
-                next.apply(change);
-            }
-            let (old, new) = (now.recipe()?, next.recipe()?);
-            line.marks = marks(&old, &new).iter().map(|m| m.word().into()).collect();
+            let line = h.found_line(&now, changes, &over)?;
             let done = Done {
                 lines: vec![n],
                 ..Done::default()
@@ -2037,6 +2068,25 @@ impl History {
         self.file = file;
         self.say_that_layers_were_lost(&lost, &print);
         Ok(done.lines.first().copied())
+    }
+
+    /// The step that takes in what lies on disk: nobody can say whose it is. `over`: the
+    /// steps that lay under it there.
+    fn found_line(&self, now: &Settings, changes: Vec<Change>, over: &[u64]) -> Result<Line> {
+        let mut next = now.clone();
+        let mut line = Line::new(&Author::strehl(ANOTHER_BUILD), "step");
+        line.kind = SETTINGS.into();
+        line.name = "changed in another Strehl, nobody knows by whom".into();
+        line.needs = needs(&changes);
+        line.changes = changes;
+        line.pins = self.ranges(over);
+        for change in &mut line.changes {
+            change.was = now.at(&change.at);
+            next.apply(change);
+        }
+        let (old, new) = (now.recipe()?, next.recipe()?);
+        line.marks = marks(&old, &new).iter().map(|m| m.word().into()).collect();
+        Ok(line)
     }
 
     // ---- the files that a step names ----

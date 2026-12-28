@@ -801,6 +801,7 @@ impl StrehlApp {
                 }
                 // Nor Relief (its own file holds it); `set_relief` sets it.
                 recipe.relief = self.editor.recipe.relief;
+                recipe.relief_bare = self.editor.recipe.relief_bare;
                 // Nor a plate; `set_plate` sets it. Another crop given here is
                 // the caller's frame, and one frame is in effect.
                 if recipe.crop == self.editor.recipe.crop {

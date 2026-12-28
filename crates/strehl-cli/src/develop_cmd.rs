@@ -251,13 +251,13 @@ fn apply_side_files(edits: &Path, frame: [u32; 2], recipe: &mut DevelopmentRecip
         );
         recipe.ground_spots = file.ground_spots;
     }
-    recipe.relief = 0.0;
+    (recipe.relief, recipe.relief_bare) = (0.0, false);
     let relief = strehl_edit::relief_path(edits);
     if relief.exists() {
         let file: strehl_edit::ReliefFile =
             serde_json::from_slice(&std::fs::read(&relief)?).context("reading Relief's file")?;
         file.validate()?;
-        recipe.relief = file.relief;
+        file.give(recipe);
     }
     let plate = strehl_edit::plate_path(edits);
     if plate.exists() {

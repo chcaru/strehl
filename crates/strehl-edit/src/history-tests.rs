@@ -13,6 +13,8 @@ use std::sync::atomic::AtomicBool;
 mod file_tests;
 #[path = "history-layer-tests.rs"]
 mod layer_tests;
+#[path = "history-mend-tests.rs"]
+mod mend_tests;
 #[path = "history-merge-tests.rs"]
 mod merge_tests;
 #[path = "history-window-tests.rs"]
@@ -171,7 +173,7 @@ fn twelve() -> Vec<Turn> {
             })
         }),
         turn(|r| {
-            r.relief = 0.4;
+            (r.relief, r.relief_bare) = (0.4, true);
             r.glints = Some(0.8);
         }),
         turn(|r| {
@@ -258,10 +260,116 @@ fn seventy() -> Vec<Turn> {
             }),
             3 => turn(move |r| r.heals.push(heal(0.1 + i as f32 / 100.0, 0.4))),
             4 => turn(move |r| r.global.shadows = i as f32 / 3.0),
-            5 => turn(move |r| r.relief = i as f32 / 100.0),
+            5 => turn(move |r| (r.relief, r.relief_bare) = (i as f32 / 100.0, true)),
             _ => turn(move |r| r.global.tint = -(i as f32)),
         })
         .collect()
+}
+
+/// Step P2's part f in the history: whoever sets Relief sets the one that is measured
+/// on the subject alone, and says so each time. Under it an agent may cover a crumb
+/// though the person holds a place. Relief from before stays as it was, and there the
+/// refusal says the way.
+#[test]
+fn relief_that_is_set_here_lets_a_cover_act_where_it_lies() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    let relief = |to: f32| turn(move |r| r.relief = to);
+    made(&mut history, &me(), &relief(0.4));
+    made(&mut history, &me(), &relief(0.6));
+    let hold = || Some(Place::Shape(ellipse(0.2, 0.2, 0.05)));
+    history.hold(&me(), hold(), &[], &say("the head")).unwrap();
+    let (first, second) = (history.line(1).unwrap(), history.line(2).unwrap());
+    assert_eq!((first.needs, second.needs), (Some(5), Some(5)));
+    let said = |l: &Line| l.changes.iter().map(|c| c.at.clone()).collect::<Vec<_>>();
+    assert_eq!(said(first), ["/relief", "/relief_bare"]);
+    assert_eq!(said(second), ["/relief", "/relief_bare"]);
+    // It is said once, of what stands, and in no step's list.
+    let told = history.report(0).unwrap().to_string();
+    assert!(
+        told.contains("relief 0.6, measured on the subject alone"),
+        "{told}"
+    );
+    assert!(!told.contains("relief bare"), "{told}");
+    made(
+        &mut history,
+        &agent(),
+        &turn(|r| r.heals.push(heal(0.8, 0.8))),
+    );
+    let near = turn(|r| r.heals.push(heal(0.2, 0.2)));
+    let mut settings = history.settings(0).unwrap();
+    near(&mut settings);
+    let why = history.step(&agent(), &settings, &say("")).unwrap_err();
+    assert!(!format!("{why}").contains("Relief"), "{why}");
+    // The step that set it first is taken back: the later one says it by itself.
+    let done = history.undo(&me(), &number(1)).unwrap();
+    let still: Vec<_> = done.still.iter().map(|s| s.at.as_str()).collect();
+    assert_eq!(
+        still,
+        ["/relief"],
+        "and the other word is no news to anybody"
+    );
+    let now = history.settings(0).unwrap();
+    assert_eq!((now.relief, now.relief_bare), (0.6, true));
+    // A window that was not shown it yet does not take it away.
+    let mut late = now.clone();
+    (late.relief_bare, late.global.contrast) = (false, 3.0);
+    history.step(&me(), &late, &Say::default()).unwrap();
+    assert!(history.settings(0).unwrap().relief_bare);
+    made(&mut history, &me(), &relief(0.0));
+    let off = history.settings(0).unwrap();
+    assert!(!off.relief_bare && !whole_settings(&off).unwrap().to_string().contains("relief"));
+
+    // A history that begins with it says that an older Strehl does not know it.
+    let photo = Photo::new();
+    let history = photo.begin(&now);
+    assert_eq!(history.line(0).unwrap().needs, Some(5));
+    assert_eq!(photo.open().settings(0).unwrap(), now);
+
+    // A photograph on which Relief was set before.
+    let photo = Photo::new();
+    let mut old = worked_on();
+    old.relief = 0.4;
+    let mut history = photo.begin(&old);
+    history.hold(&me(), hold(), &[], &say("")).unwrap();
+    made(&mut history, &me(), &turn(|r| r.global.contrast = 4.0));
+    assert!(
+        !history.settings(0).unwrap().relief_bare,
+        "it stays as it was"
+    );
+    let mut settings = history.settings(0).unwrap();
+    settings.heals.push(heal(0.8, 0.8));
+    let why = history.step(&agent(), &settings, &say("")).unwrap_err();
+    assert!(
+        format!("{why}").contains("Once the person sets it anew"),
+        "{why}"
+    );
+    made(&mut history, &me(), &relief(0.5));
+    let mut settings = history.settings(0).unwrap();
+    settings.heals.push(heal(0.8, 0.8));
+    history.step(&agent(), &settings, &say("")).unwrap();
+}
+
+/// With the setting of the history off a program that asks gets Relief as it always was.
+/// A test runs without the setting.
+#[test]
+fn with_the_setting_off_relief_is_set_as_before() {
+    let photo = Photo::new();
+    mend_tests::save(&photo.edits(), &worked_on());
+    let by = json!({"kind": "agent", "name": "a"});
+    let begin = json!({"call": "begin", "edits": photo.edits(), "by": by});
+    let now = history_answer(&begin, false).unwrap();
+    let mut settings = now["settings"].clone();
+    settings["relief"] = json!(0.4);
+    let ask = json!({"call": "step", "edits": photo.edits(), "settings": settings, "by": by,
+                     "seen": now["last"], "seen_check": now["check"],
+                     "from": now["last"], "from_check": now["check"]});
+    history_answer(&ask, false).unwrap();
+    let history = photo.open();
+    let now = history.settings(0).unwrap();
+    assert_eq!((now.relief, now.relief_bare), (0.4, false));
+    assert_eq!(history.line(1).unwrap().needs, None);
+    assert_eq!(history.line(0).unwrap().needs, Some(1));
 }
 
 // 1

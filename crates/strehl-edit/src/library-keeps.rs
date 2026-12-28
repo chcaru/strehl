@@ -100,6 +100,11 @@ fn nearest_word(folder: &Path) -> Option<PathBuf> {
     words.find(|f| f.is_file())
 }
 
+/// The folder whose word counts for a photograph, if there is one.
+pub fn whose_word_counts(edits: &Path) -> Option<String> {
+    nearest_word(&folder_of(edits)).map(|file| place_of(&file))
+}
+
 /// Write a small file beside its place and move it there whole.
 pub(crate) fn write_over(file: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
