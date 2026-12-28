@@ -253,7 +253,7 @@ class Fallen:
 
 @call
 def fallen(old, new, shots=None, *, least=None, corner=None):
-    """Names each small light that fell or was added, and which of two pictures the shots side with.
+    """Names each small light that fell or was added, and which side the shots take.
 
     When: The new picture is better where I mended it. Did it lose a speck, a sparkle or a hair somewhere on the way?
     Changes: nothing. Only `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.

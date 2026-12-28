@@ -189,8 +189,7 @@ def K():
     other = stack(str(there / 'merge/master.tiff'))
     mask = np.load(there / 'merge/mask.npy', mmap_mode='r')
     print('mask', mask.shape, mask.dtype, 'the photograph', t.S.size, flush=True)
-    print('of', int(mask.max()))
-    got = t.lay((other, np.asarray(mask, np.float32) / mask.max()))                # that lane's own file has 0 to its greatest whole number
+    got = t.lay((other, np.float32(np.asarray(mask) > 0)))                         # that merge is mixed by this mask already: its px are taken whole
     print(got)
     a, b = t.codes, got.codes
     on = np.asarray(mask)[t.corner[1]:t.corner[1] + a.shape[0], t.corner[0]:t.corner[0] + a.shape[1]] > 0
@@ -201,6 +200,11 @@ def K():
     whole = np.asarray(pixels(there / 'green-scarab-a2-no-grid-CANDIDATE.tif'))[:, 44:44 + a.shape[1]]
     e = far(b, whole)
     print(f'held against that lane\'s candidate, in the mask: at most {e[on].max() / 257:.2f}, {int((e[on] > 257).sum())} px over one')
+    text = (HERE.parents[1] / 'quality-fixes-2026-12-18/qf-stripes/README.md').read_text('utf-8')
+    i, j = np.nonzero((e > 257) & on)                                              # that lane gave specks back by hand after its merge: they lie in no master
+    specks = [(int(x) - 44 - t.corner[0], int(y) + 181 - t.corner[1]) for x, y in __import__('re').findall(r'\| (\d{4}),(\d{4}) \| \d+ \| \d+ \|', text)]
+    off = np.min([np.hypot(i - y, j - x) for x, y in specks], 0) if len(i) else np.zeros(0)
+    print(f'of those {int((off > 14).sum())} lie farther than 14 px from the {len(specks)} specks that it gave back by hand; there at most {max(e[i[off > 14], j[off > 14]], default=0) / 257:.2f}')
 
 
 def N():

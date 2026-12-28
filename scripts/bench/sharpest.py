@@ -210,10 +210,10 @@ class Shot:
 def sharpest(w, at=None):
     """Tells how sharp each thing ever gets and in which plane, or hands out the sharpest shot.
 
-    When: Is this grey smudge a hair out of focus, or was it never a sharp thing? Which single shot shows this place best, and what does it look like?
+    When: Is this smudge out of focus, or was it never a sharp thing? Which single shot shows this place best, and what does it look like?
     Changes: nothing. Only `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
     Group: Beside the calls
-    Asked as: was this smudge ever in focus in any frame, in which frame does the hair get crisp, a smear or a real hair, how crisp does each part get over all frames, hand me the crispest
+    Asked as: was this smudge ever in focus in any frame, in which frame does the bristle get crisp, a smear or a thing, how crisp does each part get over all frames, hand me the crispest
         frame of this place as an array, the best frame for this spot
     Arguments:
         w (a window): what `window` gave. w.wide asks all that was kept.
@@ -233,8 +233,8 @@ def sharpest(w, at=None):
         why: grain, white, or 8 px along the edge. Never sharp: broader in every plane than a line of 7 px or an edge of 5 px. That is a name for a doubt. A dim hair may bear it: drop nothing for it.
         With at=, a shot: `.light`, sensor steps, `.corner`, `.plane`, `.why`, `.next`, the planes that come after it. `.through(t, ...)` lays it into a finished picture t of through(...),
         after the glint layer and the restoration, as finish(w, light=...) takes them, or without these with bare=True.
-        On one beetle, of 8 blurred things beside the animal and 180 pieces of hair, claw and leg edge by lot: @G@.
-    Costs: every plane is read once, one at a time. A window of 2,816 x 2,650 px and 182 planes took @COST@. A single shot reads the place alone, some seconds. No card.
+        On one beetle, of 8 blurred things beside the animal and 180 pieces of hair, claw and leg edge by lot, all 8 and 11 of the 180 were called never sharp, and of 10 it could not tell.
+    Costs: every plane is read once, one at a time. A window of 2,816 x 2,650 px and 182 planes took four minutes beside other work, and the process never held over 0.8 GB. A single shot reads the place alone, some seconds. No card.
     Cannot: tell a blurred thing from a thing that is broad and smooth by itself: neither has an edge. Tell a ring of a blurred glint from a line: rings are fine. Say that a merge has what the
         shots have: lost and drawing do. Hear a small sharp thing in a circle that is mostly plain: .thing speaks for
         most of what it was given, so give it the px of the thing. Beside something sharp a blurred thing borrows its sharpness, 4 px far. The plane of a shot is that of the most detail in the

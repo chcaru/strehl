@@ -3566,7 +3566,7 @@ fewer sparkles than in the old file
 a fine bright point that my patch dimmed
 a tiny highlight died between two versions
 did a tiny speck disappear when I repaired it
-which little points went missing between yesterday's file and today's
+which little points went missing between the earlier file and this one
 a sparkle that was in the old version and is not in the new one
 list the small dots that my repair wiped out
 did the repair swallow a fine point somewhere
@@ -3614,13 +3614,20 @@ who opened what of this beetle
 
 [sharpest]
 was that smudge crisp in any of the frames
-in which frame does the bristle become crisp
-is this a smear or a true bristle
+at what depth is this claw in its best focus
+is this a smear or a true thing
 how crisp does every part become over all the frames
 hand me the crispest frame of this place as numbers
 a fuzzy thing beside the leg, was it ever crisp
 the frame that shows this spot best, and the reason
 a map of how crisp the frames ever were
-does any frame have this bristle crisp
+did any frame catch the far leg in focus
+the parts that no frame has in focus
+which shot of the stack has the eye in focus
+the single best shot for one spot, out of the whole stack
+how good the focus ever got, all over what is kept
+a haze or a solid thing
+a faint thing, is it there or is it grain
 which things were fuzzy in every frame
 the light of the crispest frame at one place
+is that spot soft in all the frames that we took
