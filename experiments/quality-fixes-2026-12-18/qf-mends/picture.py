@@ -1,9 +1,10 @@
 """The candidate, the shots and the controls, each the newer final with other light laid in before its look:
-python -B picture.py candidate | shots | far | soft | soft-shots
+python -B picture.py candidate | shots | far | soft | soft-shots | shots-whole | soft-shots-whole
 
 candidate: the mends of out/mends-NAME-chosen.npz, taken through the glint layer and the restoration, inside their own mask only.
 shots:     at each mend its sharp shot in the place of the mend. far: a merge of three planes, twelve planes from that shot.
 soft, soft-shots: the places that were mended on purpose though the bench calls them soft, and their sharp shots.
+...-whole: the same shots, through the layer over the glints and the restoration too, which the candidate went through.
 Kept: out/finished-WHICH.npy, the 16 bits of the whole picture, and for the candidate the three files as the finish writes them."""
 from setup import *                                                             # noqa: F403
 import shutil
@@ -16,11 +17,15 @@ def newer():
     said, S = json.loads(WORDS.read_text('utf-8')), stack(str(MIX / 'master.tiff'))
     try:
         return through('green-scarab-a2', on=S, **said)
-    except R as e:                                                              # it asks first; only then are the words taken
-        asks = getattr(e, 'asks', {})
+    except R:                                                                   # it takes no word before it has asked; then it must ask after these very places
+        pass
+    try:
+        return through('green-scarab-a2', on=S)
+    except R as e:
+        asks = getattr(e, 'asks', None)
         if not asks or set(asks) != set(said['let']) | set(said['take']):
             raise
-        return through('green-scarab-a2', on=S, **said)
+    return through('green-scarab-a2', on=S, **said)
 
 
 def laid(t, which, parts, keep=True):
@@ -33,7 +38,7 @@ def laid(t, which, parts, keep=True):
         return was(file, frame, size)
     T._picture = copied
     try:
-        v = t.lay(*parts, bare=which not in ('candidate', 'soft', 'far'))
+        v = t.lay(*parts, bare='shots' in which and not which.endswith('whole'))
     finally:
         T._picture = was
     np.save(OUT / f'finished-{which}.npy', v.codes)
@@ -56,7 +61,7 @@ def state(name, which='chosen'):
 
 
 if __name__ == '__main__':
-    which, parts = sys.argv[1], []
+    which, parts, t = sys.argv[1], [], newer()
     for name in WINDOWS:
         w = opened(name)
         arm = 'soft' if which.startswith('soft') else 'chosen'
@@ -65,12 +70,12 @@ if __name__ == '__main__':
         light, m, who, rows = state(name, arm)
         if which in ('candidate', 'soft'):
             parts.append((w, finished(w, light), m))
-        elif which in ('shots', 'soft-shots'):
+        elif 'shots' in which:
             v = base(name)
             for k in sorted({r['shot'] for r in rows}):
                 p, on = w.planes[w.numbers.index(k)], np.isin(who, [r['n'] for r in rows if r['shot'] == k])
                 v[on] = p[on]
-            parts.append((w, v, (m > 0).astype(np.float32)))
+            parts.append((w, finished(w, v) if which.endswith('whole') else v, (m > 0).astype(np.float32)))
         elif which == 'far':
             v = base(name)
             for r in rows:
@@ -80,10 +85,9 @@ if __name__ == '__main__':
                 v[who == r['n']] = a.light[who == r['n']]
             parts.append((w, finished(w, v), m))
         print(name, 'ready', flush=True)
-    t = newer()
     if which == 'candidate':
         import tifffile
-        own = tifffile.memmap(FINAL)
+        own = tifffile.imread(FINAL)
         x, y = t.corner
         c = t.codes
         on = np.s_[y + Y if y + Y > 0 else 0:, X + x:X + x + c.shape[1]]

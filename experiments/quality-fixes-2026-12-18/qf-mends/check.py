@@ -1,6 +1,6 @@
-"""The pass lines, on finished pictures of 16 bits: python -B check.py nearer | still | lights | seams
+"""The pass lines, on finished pictures of 16 bits: python -B check.py nearer | nearer-whole | still | lights | seams
 
-nearer: line 1, each mend and its three controls. still: lines 2 and 3. lights: line 4, first with twenty lights wiped by hand.
+nearer: line 1, each mend and its three controls. nearer-whole: the second figure, with the shots through the whole finish. still: lines 2 and 3. lights: line 4, first with twenty lights wiped by hand.
 seams: the step along the edge of each part, and the grain, which no line judges. Kept: out/check-NAME.json."""
 from picture import *                                                           # noqa: F403
 S = __import__('bench.stripes', fromlist=['without'])
@@ -44,8 +44,8 @@ def cut(who, n, about=8):
     return np.s_[max(i.min() - about, 0):i.max() + about + 1, max(j.min() - about, 0):j.max() + about + 1]
 
 
-def nearer():
-    old, shot, new, far = (file(q) for q in ('newer', 'shots', 'candidate', 'far'))
+def nearer(more=''):
+    old, shot, new, far = (file(q) for q in ('newer', 'shots' + more, 'candidate', 'far'))
     _, who, rows = every_part(old.shape[:2])
     out = []
     for n, r in enumerate(rows):
@@ -54,13 +54,14 @@ def nearer():
         soft = cv2.GaussianBlur(np.asarray(old[c], np.float32), (0, 0), 2)
         d = far_from(old[c], shot[c], p)
         out.append(r | {'distance': round(d, 2), 'q finished': round(far_from(new[c], shot[c], p) / d, 3), 'far': round(far_from(far[c], shot[c], p) / d, 3), 'blurred': round(far_from(soft, shot[c], p) / d, 3)})
+    (OUT / f'q{more}.txt').write_text('\n'.join(f'{r["window"]} {r["x"]},{r["y"]} {r["kind"]} merge {r["q"]} finished {r["q finished"]} far {r["far"]} blurred {r["blurred"]}' for r in out))
     q = np.array([[r['q finished'], r['far'], r['blurred']] for r in out])
-    print('mends', len(out), ': q', q[:, 0].min(), 'to', q[:, 0].max(), 'middle', np.median(q[:, 0]), '; over .90:', [(r['x'], r['y'], r['q finished']) for r in out if r['q finished'] > .9])
+    print('mends', len(out), ': q', q[:, 0].min(), 'to', q[:, 0].max(), 'middle', np.median(q[:, 0]), '; at .90 or less', int((q[:, 0] <= .9).sum()), '; the worst', sorted([(r['q finished'], r['x'], r['y']) for r in out])[-6:])
     for k, name in ((1, 'twelve planes away'), (2, 'blurred by 2 px')):
         print(name, ': over .90 at', int((q[:, k] > .9).sum()), 'of', len(q), 'share', round(float((q[:, k] > .9).mean()), 3), '; middle', np.median(q[:, k]), 'least', q[:, k].min())
     bad = []
     if (OUT / 'finished-soft.npy').exists():
-        a, b = file('soft'), file('soft-shots')
+        a, b = file('soft'), file('soft-shots' + more)
         _, who, rows = every_part(old.shape[:2], 'soft')
         for n, r in enumerate(rows):
             c = cut(who, n)
@@ -215,4 +216,4 @@ def seams():
 
 if __name__ == '__main__':
     for what in sys.argv[1:]:
-        (OUT / f'check-{what}.json').write_text(json.dumps({'nearer': nearer, 'still': still, 'lights': lights, 'seams': seams}[what](), indent=0))
+        (OUT / f'check-{what}.json').write_text(json.dumps({'nearer': nearer, 'nearer-whole': lambda: nearer('-whole'), 'still': still, 'lights': lights, 'seams': seams}[what](), indent=0))

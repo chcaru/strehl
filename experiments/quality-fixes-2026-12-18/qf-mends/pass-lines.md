@@ -64,3 +64,12 @@ display, the order by lot, twins and a planted fault among them, the key in anot
 
 How much of the animal the windows cover; how many places were named, mended and refused, each with its
 reason; the step along the edge of each part; the grain; the peak memory. No timing.
+
+## Added after the first figures were seen
+
+Line 1 failed by its first figure (README.md has it), and it stays failed. The figure held two unlike
+things against each other: the candidate and the newer final go through the layer over the glints and the
+restoration, and the shot, as this lane laid it in, went through neither. So a second figure is taken
+beside the first, and it is written here before it is run: the same shots, the same parts, the same
+distance and the same controls, but the shot goes through the layer and the restoration too. It is read
+by the same 0.90, and it does not turn the line into a passed one.
