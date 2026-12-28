@@ -79,7 +79,7 @@ fn context(app: &mut StrehlApp) -> BatchContext {
     BatchContext {
         recipe_json: serde_json::to_vec_pretty(&recipe).unwrap(),
         ground_spots: recipe.ground_spots.clone(),
-        relief: recipe.relief,
+        relief: strehl_edit::ReliefFile::of(&recipe),
         plate: recipe.plate,
         key_areas: strehl_edit::KeyAreasFile::of(&recipe),
         job,
@@ -416,7 +416,7 @@ fn r10_a_refused_archive_in_two_other_ways() {
     let side = strehl_edit::relief_path(&out.join("b.strehl-edits.json"));
     std::fs::write(&side, b"somebody's").unwrap();
     let mut with = context(&mut app);
-    with.relief = 0.5;
+    with.relief = strehl_edit::ReliefFile::new(0.5);
     let done = run_batch(vec![file.clone()], &with, &BatchProgress::new(&[file]));
     let left: Vec<String> = photo
         .exports()

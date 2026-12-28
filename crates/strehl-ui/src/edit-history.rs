@@ -250,16 +250,35 @@ enum Told {
     Note(String),
     /// The history can be used no more: undo is the list in memory again.
     ///
-    /// And, if that is only since another file lies under the photograph's name, what the
-    /// history's file was before it was read.
-    Closed(String, Option<Stat>),
+    /// And what the person can do about it.
+    Closed(String, Way),
+}
+
+/// The person's way out where a history is not used.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Way {
+    Nothing,
+    /// Another file lies under the photograph's name: to say that it is the same. With
+    /// what the history's file was before it was read.
+    Belongs(Stat),
+    /// Lines of it are damaged: to shut them out.
+    ShutOut,
+}
+
+/// What the person said of a history that is not used. Written at the next opening.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub(super) enum Word {
+    #[default]
+    Nothing,
+    Belongs,
+    ShutOut,
 }
 
 /// What the opening found.
 pub(crate) enum Opened {
     With(Box<Start>),
-    /// There is a history, and it is not used: why.
-    Without(String),
+    /// There is a history, and it is not used: why, and can its damaged lines be shut out?
+    Without(String, bool),
     /// So too, since another file lies under the photograph's name: perhaps a new
     /// master of the same. With the history's file as it was BEFORE this was read.
     AnotherFile(String, Stat),
@@ -275,17 +294,33 @@ pub(super) struct Picture {
     /// The person said that this is the photograph, and that did not go: why, and the
     /// history's file before it was asked.
     refused: Option<(String, Stat)>,
+    /// What came of shutting out a damaged line.
+    shut_out: Option<String>,
 }
 
-/// Before the photograph is loaded: which master do the steps ask for? `belongs`:
-/// the person has just said that this is the same photograph, merged again.
-pub(super) fn picture_of(edits: &Path, belongs: bool) -> Picture {
+/// Before the photograph is loaded: which master do the steps ask for? `word`: what the
+/// person has just said of its history.
+pub(super) fn picture_of(edits: &Path, word: Word) -> Picture {
     let mut picture = Picture::default();
     let before = history_stat(edits);
     let Ok(Some(mut history)) = History::open(edits) else {
         return picture; // why is said when the settings are looked at
     };
-    if belongs && let Err(error) = history.merged_again(&the_person(), &Say::default()) {
+    if word == Word::ShutOut {
+        let shut = history.shut_out(&the_person(), || read_settings(edits));
+        picture.shut_out = Some(match shut {
+            Ok(shut) => format!(
+                "Shut out of this photograph's history: {}. The history as it was is kept beside \
+                 it, in {}",
+                shut.said.join(". "),
+                shut.kept_as
+            ),
+            Err(error) => format!("{error:#}"),
+        });
+    }
+    if word == Word::Belongs
+        && let Err(error) = history.merged_again(&the_person(), &Say::default())
+    {
         // Another hand said it first: then the person is right, and it is read anew.
         match error.is::<IsItsPicture>().then(|| History::open(edits)) {
             Some(Ok(Some(again))) => history = again,
@@ -322,6 +357,8 @@ pub(crate) struct Start {
     stand: Option<Arc<Stand>>,
     /// The picture that was loaded.
     picture: Option<Whose>,
+    /// What the window says first.
+    note: Option<String>,
 }
 
 /// Look for a history while the photograph is loaded. `recipe` are the settings
@@ -340,10 +377,11 @@ pub(super) fn opening(
     match look_in(edits, on_disk, seeded, recipe) {
         Ok(Opened::With(mut start)) => {
             start.picture = picture.asked;
+            start.note = picture.shut_out;
             Opened::With(start)
         }
         Ok(opened) => opened,
-        Err(error) => Opened::Without(format!("{error:#}")),
+        Err(error) => Opened::Without(format!("{error:#}"), false),
     }
 }
 
@@ -360,6 +398,7 @@ fn look_in(
         unwritten: seeded,
         stand: None,
         picture: None,
+        note: None,
     };
     let before = history_stat(edits);
     let Some(mut history) = History::open(edits)? else {
@@ -369,7 +408,7 @@ fn look_in(
         let why = why.to_owned();
         return Ok(match history.is_for_another_file() {
             true => Opened::AnotherFile(why, before),
-            false => Opened::Without(why),
+            false => Opened::Without(why, history.can_shut_out()),
         });
     }
     let now = history.settings(0)?;
@@ -523,7 +562,7 @@ impl Worker {
             match History::open(&self.start.edits) {
                 Ok(history) => self.history = history,
                 Err(error) => {
-                    self.say(Told::Closed(format!("{error:#}"), None));
+                    self.say(Told::Closed(format!("{error:#}"), Way::Nothing));
                     return;
                 }
             }
@@ -709,8 +748,12 @@ impl Worker {
             return Told::Nothing;
         };
         if let Some(why) = history.read_only() {
-            let another = history.is_for_another_file().then_some(self.before);
-            return Told::Closed(why.to_owned(), another);
+            let way = match history.is_for_another_file() {
+                true => Way::Belongs(self.before),
+                false if history.can_shut_out() => Way::ShutOut,
+                false => Way::Nothing,
+            };
+            return Told::Closed(why.to_owned(), way);
         }
         match Stand::of(history) {
             Ok(mut stand) => {
@@ -722,7 +765,7 @@ impl Worker {
                 }
                 Told::Stands(Arc::new(stand))
             }
-            Err(error) => Told::Closed(format!("{error:#}"), None),
+            Err(error) => Told::Closed(format!("{error:#}"), Way::Nothing),
         }
     }
 
@@ -743,8 +786,8 @@ impl Worker {
                 }
             }
             Ok(None) if self.history.is_none() => Told::Refused(None, why),
-            Ok(None) => Told::Closed(why, None),
-            Err(error) => Told::Closed(format!("{error:#}"), None),
+            Ok(None) => Told::Closed(why, Way::Nothing),
+            Err(error) => Told::Closed(format!("{error:#}"), Way::Nothing),
         }
     }
 
@@ -987,8 +1030,10 @@ pub(crate) struct HistoryLink {
     /// Another file lies under the photograph's name: when the history was last
     /// looked at, and what it was then. The bench may say that it belongs.
     stranger: Option<(Instant, Stat)>,
-    /// The person said so. It is written when the photograph is opened again.
-    pub(super) belongs: bool,
+    /// Lines of it are damaged, and the person can shut them out.
+    pub(crate) can_shut_out: bool,
+    /// What the person said of it. It is written when the photograph is opened again.
+    pub(super) word: Word,
     /// The picture that was loaded.
     picture: Option<Whose>,
     /// Photographs that were left, whose threads still work.
@@ -1003,7 +1048,7 @@ impl HistoryLink {
             library: self.library.clone(),
             signer: self.signer.clone(),
             leaving: std::mem::take(&mut self.leaving),
-            belongs: std::mem::take(&mut self.belongs),
+            word: std::mem::take(&mut self.word),
             asked: self.asked,
             ..Self::default()
         }
@@ -1238,8 +1283,9 @@ impl HistoryLink {
         let start = match found {
             None => return,
             Some(Opened::With(start)) => *start,
-            Some(Opened::Without(why)) => {
+            Some(Opened::Without(why, can_shut_out)) => {
                 self.why_not = Some(why);
+                self.can_shut_out = can_shut_out;
                 return;
             }
             Some(Opened::AnotherFile(why, before)) => {
@@ -1249,6 +1295,7 @@ impl HistoryLink {
             }
         };
         self.picture.clone_from(&start.picture);
+        self.note = start.note.clone().or(self.note.take());
         let stand = start.stand.clone();
         let (ask, asks) = mpsc::channel();
         let (tell, told) = mpsc::channel();
@@ -1356,6 +1403,17 @@ impl EditorState {
         })?;
         strehl_edit::allow_layers(library, allow)?;
         self.look_whether_layers_are_allowed();
+        let edits = self.path.as_ref().map(|photograph| recipe_path(photograph));
+        let nearer = edits.and_then(|edits| strehl_edit::whose_word_counts(&edits));
+        anyhow::ensure!(
+            self.history.layers_allowed == Some(allow),
+            "That is said now for the whole library. But {} in {} lies nearer to this photograph, \
+             says {}, and counts before it. Somebody put it there for that folder: take it away \
+             if it is not meant",
+            strehl_edit::LIBRARY_KEEPS,
+            nearer.unwrap_or_default(),
+            if allow { "no" } else { "yes" }
+        );
         Ok(())
     }
 
@@ -1400,6 +1458,16 @@ impl EditorState {
         let here: Vec<_> = here.as_array().into_iter().flatten().map(of).collect();
         let lacks = there.iter().any(|layer| !here.contains(layer));
         lacks.then(|| match self.history.on {
+            // Nothing looks any more, so no moment brings it.
+            true if !self.history.is_open() => format!(
+                "another program has laid a layer on this photograph, and this window does not show \
+                 it: its history is not used here since it was opened{}. Open the photograph again, \
+                 and it is shown",
+                match self.history.can_shut_out {
+                    true => ". Develop says why, and can shut out the damaged line",
+                    false => "",
+                }
+            ),
             true => "another program has laid a layer on this photograph, and this window does not \
                      show it yet. It looks once a second: ask again in a moment"
                 .to_owned(),
@@ -1438,8 +1506,12 @@ impl EditorState {
             }
             Told::Note(note) => self.history.note = Some(note),
             Told::Nothing => {}
-            Told::Closed(why, another_file) => {
-                self.history.stranger = another_file.map(|before| (Instant::now(), before));
+            Told::Closed(why, way) => {
+                self.history.stranger = match way {
+                    Way::Belongs(before) => Some((Instant::now(), before)),
+                    _ => None,
+                };
+                self.history.can_shut_out = way == Way::ShutOut;
                 self.history.open = None;
                 self.history.why_not = Some(why);
                 // The edits that met the damage are shown and saved. Without this
@@ -1530,7 +1602,14 @@ impl EditorState {
     /// The person says that this is the same photograph, merged again. The new
     /// master becomes a step, in the thread that opens it.
     pub(crate) fn belongs_here(&mut self) {
-        self.history.belongs = true;
+        self.history.word = Word::Belongs;
+        self.open_again();
+    }
+
+    /// The person shuts out the damaged lines, so that the others go on. That too is done
+    /// in the thread that opens the photograph.
+    pub(crate) fn shut_out_damaged_lines(&mut self) {
+        self.history.word = Word::ShutOut;
         self.open_again();
     }
 

@@ -53,7 +53,6 @@ pub struct Plan {
     /// Inherited machine switches: kept.
     kept: Vec<(String, String)>,
     warnings: Vec<String>,
-    kept_unknown: Vec<String>,
 }
 
 fn sha(bytes: &[u8]) -> String {
@@ -96,12 +95,26 @@ pub fn identity(stack: &Path) -> Result<String> {
 pub fn check(path: &Path, here: Here) -> Result<Plan> {
     let (recipe, bytes) = Recipe::read(path)?;
     let mut warnings = Vec::new();
+    // Before its stack or a switch is judged: another format may mean other things by the same words.
     if recipe.format != FORMAT {
-        warnings.push(format!(
-            "the recipe is written in format {}, this program knows format {FORMAT}: what it knows is used, the rest \
-             is kept",
+        let new = &recipe.unknown;
+        let new = match new.len() {
+            0 => String::new(),
+            _ => format!(
+                " It holds what this program does not know: {}.",
+                new.join(", ")
+            ),
+        };
+        let program = match &recipe.program {
+            Some(p) => format!(" ([engine] program = {})", p.get(..12).unwrap_or(p)),
+            None => String::new(),
+        };
+        anyhow::bail!(
+            "the recipe is written in format {}, and this program runs format {FORMAT} only. Nothing was rendered: \
+             it may ask for steps that would be left out without a word.{new}\n  what to do  : take the strehl that \
+             the recipe was written for{program}. The file is not touched.",
             recipe.format
-        ));
+        );
     }
 
     let mut sets: Vec<Set> = Vec::new();
@@ -132,6 +145,7 @@ pub fn check(path: &Path, here: Here) -> Result<Plan> {
         }
     }
     for key in &recipe.loose_reasons {
+        switches::known(key).context("in [merge.why]")?;
         warnings.push(format!(
             "[merge.why] gives a reason for {key}, which [merge] does not set"
         ));
@@ -245,7 +259,6 @@ pub fn check(path: &Path, here: Here) -> Result<Plan> {
         )),
         (None, _) => {}
     }
-    let kept_unknown = recipe.unknown.clone();
     Ok(Plan {
         path: path.to_path_buf(),
         bytes,
@@ -257,7 +270,6 @@ pub fn check(path: &Path, here: Here) -> Result<Plan> {
         ignored,
         kept,
         warnings,
-        kept_unknown,
     })
 }
 
@@ -336,11 +348,22 @@ impl Plan {
         for (name, setting) in &self.kept {
             out.push(format!("  kept, the machine's: {name}={setting}"));
         }
-        for key in &self.kept_unknown {
-            out.push(format!("  not understood, kept: {key}"));
+        if let Some(left) = self.left_to_others() {
+            out.push(format!(
+                "  not done here: {left}. The form is checked and the text is kept; the picture is without it"
+            ));
         }
         out.extend(self.warnings.iter().map(|w| format!("  WARNING: {w}")));
         out
+    }
+
+    /// What the recipe asks for and `strehl stack` does not do.
+    fn left_to_others(&self) -> Option<String> {
+        let mut left: Vec<String> = self.recipe.steps.iter().map(|s| s.to_string()).collect();
+        if self.recipe.hands > 0 {
+            left.push(format!("[[hand]] ({})", self.recipe.hands));
+        }
+        (!left.is_empty()).then(|| left.join(", "))
     }
 
     /// Write beside each picture what ran (`<picture>.made.toml`) and the recipe itself (`<picture>.recipe.toml`).
@@ -392,16 +415,9 @@ impl Plan {
         let rows = what_ran(&mut doc, &environment, &self.options, &from)?;
         doc["ignored_inherited"] = pairs(&self.ignored);
         doc["machine"] = pairs(&self.kept);
-        doc["not_understood"] = list(&mut self.kept_unknown.iter().cloned());
         doc["warnings"] = list(&mut self.warnings.iter().cloned());
         doc["switch"] = Item::ArrayOfTables(rows);
-        for key in [
-            "owed",
-            "ignored_inherited",
-            "machine",
-            "not_understood",
-            "warnings",
-        ] {
+        for key in ["owed", "ignored_inherited", "machine", "warnings"] {
             one_a_line(&mut doc, key);
         }
         Ok(format!(
@@ -461,6 +477,11 @@ fn what_ran(
         && Path::new(map).is_file()
     {
         doc["placement_sha256"] = value(sha_file(Path::new(map))?);
+    }
+    // The switch's row holds the file's name only, and a name says nothing of what is in it.
+    // Nor may it be asked now: the render may have written that very file anew.
+    if let Some(taken) = crate::merge_cmd::restore_from::sha() {
+        doc["restoration_sha256"] = value(taken);
     }
     // No folder is written: this file travels with the picture.
     let words = ["stack".to_string(), "(the stack)".to_string()];

@@ -22,6 +22,9 @@ pub(super) const LISTS: [&str; 6] = [
     "key_areas",
     "layers",
 ];
+/// That Relief is measured on the subject alone. It goes with Relief: whatever sets
+/// that says this too, and without Relief it is not there.
+pub(super) const RELIEF_BARE: &str = "/relief_bare";
 /// The two groups of sliders. Every other setting changes as a whole.
 const GROUPS: [&str; 2] = ["global", "hdr"];
 
@@ -33,7 +36,7 @@ const GROUPS: [&str; 2] = ["global", "hdr"];
 /// cover or the like needs `skip_serializing_if`. And its place goes in here, so
 /// that a step which uses it carries `needs`, and an older Strehl can say that a
 /// newer one wrote the line.
-const NEWER: [(&str, u32); 1] = [("/layers", 3)];
+const NEWER: [(&str, u32); 2] = [("/layers", 3), (RELIEF_BARE, 5)];
 
 /// The format that a build needs to understand these changes.
 pub(super) fn needs(changes: &[Change]) -> Option<u32> {
@@ -130,6 +133,9 @@ pub(super) fn all_settings(recipe: &DevelopmentRecipe) -> Result<Value> {
     let text = |value: Vec<u8>| -> Result<Value> { Ok(serde_json::from_slice(&value)?) };
     if recipe.relief != 0.0 {
         all.insert("relief".into(), text(serde_json::to_vec(&recipe.relief)?)?);
+        if recipe.relief_bare {
+            all.insert("relief_bare".into(), true.into());
+        }
     }
     if let Some(plate) = &recipe.plate {
         all.insert("plate".into(), text(serde_json::to_vec(plate)?)?);
@@ -253,6 +259,10 @@ fn parsed(whole: &Value) -> Result<DevelopmentRecipe> {
         .remove("relief")
         .map(serde_json::from_value)
         .transpose()?;
+    let bare: Option<bool> = all
+        .remove("relief_bare")
+        .map(serde_json::from_value)
+        .transpose()?;
     let plate: Option<Plate> = all
         .remove("plate")
         .map(serde_json::from_value)
@@ -267,6 +277,7 @@ fn parsed(whole: &Value) -> Result<DevelopmentRecipe> {
         .transpose()?;
     let mut recipe: DevelopmentRecipe = serde_json::from_value(Value::Object(all))?;
     recipe.relief = relief.unwrap_or(0.0);
+    recipe.relief_bare = bare.unwrap_or(false);
     recipe.plate = plate;
     recipe.ground_spots = spots.unwrap_or_default();
     recipe.key_areas = areas.unwrap_or_default();
@@ -297,6 +308,7 @@ fn tidy(recipe: &DevelopmentRecipe) -> DevelopmentRecipe {
     }
     let ids: Vec<&String> = recipe.regions.iter().map(|r| &r.id).collect();
     recipe.layers_order.retain(|id| ids.contains(&id));
+    recipe.relief_bare &= recipe.relief != 0.0;
     for layer in &mut recipe.layers {
         layer.pixels = crate::Held::Unread;
     }
@@ -512,6 +524,33 @@ impl Settings {
             result.recipe()? == after,
             "these settings cannot be written as a list of changes; nothing was written"
         );
+        Ok(changes)
+    }
+
+    /// What a step of somebody here changes. Whoever sets Relief gets the one that is
+    /// measured on the subject alone, and says so with it each time: a step under it
+    /// that is taken back then takes that away from nobody. Relief that was set
+    /// before stays as it was, till somebody sets it. `as_before`: who asks has the setting
+    /// of the history off, and gets what Relief was there.
+    pub(super) fn changes_with_relief(
+        &self,
+        after: &DevelopmentRecipe,
+        n: u64,
+        as_before: bool,
+    ) -> Result<Vec<Change>> {
+        let was = self.recipe()?;
+        let sets = !as_before && after.relief > 0.0 && after.relief != was.relief;
+        let mut after = after.clone();
+        // A window may ask before it was shown that it is so.
+        after.relief_bare = after.relief > 0.0 && (sets || was.relief_bare);
+        let mut changes = self.changes_to(&after, n)?;
+        if sets && !changes.iter().any(|c| c.at == RELIEF_BARE) {
+            changes.push(Change {
+                at: RELIEF_BARE.into(),
+                was: Some(true.into()),
+                now: Some(true.into()),
+            });
+        }
         Ok(changes)
     }
 

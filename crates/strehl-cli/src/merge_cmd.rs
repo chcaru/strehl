@@ -114,6 +114,8 @@ mod placement_check;
 mod region_only;
 #[path = "merge_cmd/region-repair.rs"]
 mod region_repair;
+#[path = "merge_cmd/restore-from.rs"]
+pub(crate) mod restore_from;
 #[path = "merge_cmd/self-flat.rs"]
 mod self_flat;
 #[path = "merge_cmd/sensor-master.rs"]
@@ -3157,6 +3159,7 @@ pub fn run(opts: &MergeOptions) -> Result<()> {
         cfg!(feature = "temporal-energy"),
     )?;
     sensor_master::preflight(opts, &[])?;
+    restore_from::ensure_it_acts(opts)?;
     if align_cmd::direct_cfa::preflight()? {
         ensure!(opts.backend == MergeBackend::Pyramid, "direct CFA requires --merge pyramid");
         ensure!(opts.region_recipe.is_none(), "direct CFA does not support source-region repair");
@@ -12688,6 +12691,8 @@ fn run_pyramid_prepared_with_sensor(
         space: opts.space,
         beyond: finish_beyond_a_window(opts)?,
         noise: &noise,
+        stack: &opts.dir,
+        master: opts.linear_master.as_deref(),
     });
     #[cfg(feature = "temporal-energy")]
     if temporal_active {

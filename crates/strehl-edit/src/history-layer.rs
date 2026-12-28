@@ -68,7 +68,7 @@ fn is_a_word(mark: &str) -> bool {
 
 impl Line {
     /// The layer that this line lays, if it is as [`History::layer`] writes it.
-    fn as_layer(&self) -> Option<Layer> {
+    pub(super) fn as_layer(&self) -> Option<Layer> {
         let [change] = self.changes.as_slice() else {
             return None;
         };

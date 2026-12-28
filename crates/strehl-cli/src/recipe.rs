@@ -2,7 +2,8 @@
 //!
 //! Only this file knows the format. It reads, checks the form and writes back; `recipe-run.rs` acts on the result. A
 //! key that this program does not know stops a recipe of this format by name, for a misspelt section would drop every
-//! switch in it. In a recipe of another format it is kept and reported. A file read and written back is equal.
+//! switch in it. In a recipe of another format it is kept and named, and the text comes back equal (rule 56): such a
+//! recipe may be read, shown and carried on. It is not run: `recipe-run.rs` refuses it.
 
 use std::path::Path;
 
@@ -42,6 +43,8 @@ pub struct Recipe {
     /// Reasons whose switch line is missing.
     pub loose_reasons: Vec<String>,
     pub hands: usize,
+    /// `[fold]` and `[develop]`, where they stand: their form is checked, and nothing here acts on them.
+    pub steps: Vec<&'static str>,
     /// Keys this program does not know.
     pub unknown: Vec<String>,
 }
@@ -110,6 +113,8 @@ impl Recipe {
                 }
                 "merge" => r.read_merge(section(key, item)?)?,
                 "fold" | "develop" => {
+                    r.steps
+                        .push(if key == "fold" { "[fold]" } else { "[develop]" });
                     let t = section(key, item)?;
                     text_of(t, key, "program")?;
                     r.note_unknown(key, t, &["program", "inside", "numbers"]);

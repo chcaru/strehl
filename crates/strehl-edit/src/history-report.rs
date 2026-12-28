@@ -50,6 +50,7 @@ impl Line {
                 let name = self.whose.as_ref().map_or("", |w| w.name.as_str());
                 format!("goes on with the photograph {name}").trim().into()
             }
+            "cut" if !self.why.is_empty() => self.why.clone(),
             "cut" => format!("cut out for good {called}").trim().to_owned(),
             _ => "the history begins".into(),
         }
@@ -93,6 +94,12 @@ fn changes_in_words(changes: &[Change]) -> String {
         None => "none".to_owned(),
     };
     let mut said = Vec::new();
+    // It goes with Relief, and says nothing of its own beside it.
+    let alone = changes.len() == 1;
+    let changes: Vec<&Change> = changes
+        .iter()
+        .filter(|c| alone || c.at != RELIEF_BARE)
+        .collect();
     for change in changes.iter().take(8) {
         let names = names(&change.at);
         let last = names.last().map_or("", String::as_str).replace('_', " ");
@@ -168,7 +175,11 @@ fn stands(recipe: &DevelopmentRecipe) -> Result<Vec<String>> {
         said.push(format!("glints {}", recipe.glints()));
     }
     if recipe.relief != 0.0 {
-        said.push(format!("relief {}", recipe.relief));
+        let of = match recipe.relief_bare {
+            true => ", measured on the subject alone",
+            false => "",
+        };
+        said.push(format!("relief {}{of}", recipe.relief));
     }
     for (there, what) in [
         (recipe.crop.is_some() || recipe.plate.is_some(), "a frame"),

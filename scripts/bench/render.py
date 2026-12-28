@@ -27,11 +27,15 @@ import tomllib
 import psutil
 
 try:
+    from . import given
     from . import closed, pace, whole as reads
+    from .attend import Watch
 except ImportError:                                 # run as a script, from this folder
+    import given
     import closed
     import pace
     import whole as reads
+    from attend import Watch
 
 START_GB, STOP_GB, LIMIT_S = 27.0, 10.0, 15 * 60
 TICKETS = 2             # of one lane in the queue, or as many as there are slots
@@ -82,8 +86,13 @@ def settings():
 def note(line):
     line = time.strftime('%Y-%m-%d %H:%M:%S ') + line
     print(line, flush=True)
+    home().mkdir(parents=True, exist_ok=True)
     with open(home() / 'ledger.txt', 'a', encoding='utf-8') as f:
         f.write(line + '\n')
+
+
+def _say():
+    return note if os.environ.get('BENCH_HOME') else lambda line: print(line, flush=True)
 
 
 def available():
@@ -257,17 +266,18 @@ held.told = False
 
 
 @contextlib.contextmanager
-def whole(what, stack, switches=None, say=None):
+def whole(what, stack, switches=None, say=None, program=None, arguments=()):
     """Hold the whole PC for a job of your own that has the program read every shot of a stack: `stack` is the folder of its shots,
     `switches` what the job sets, or a whole recipe as a dict. Says what it will take, then waits until no other job runs and the
-    memory is there. Without BENCH_LOCKS it looks at the memory once. What the bench does inside it, in the same thread, goes on at once.
+    memory is there. Without BENCH_LOCKS it refuses where the memory is not there. What the bench does inside it, in the same thread, goes on at once.
+    `program`, where the job is one render by it with these `arguments`: then what this stack took before counts, and not the table.
     Gives what it expects: .planes, .private in GB, .minutes. Below 1 GB of shots it is a small hold, `held`."""
-    cost, light = reads.foretell(stack, switches), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
+    cost, light = reads.foretell(stack, switches, 'render' if program else None, program, arguments), sum(p.stat().st_size for p in raws(stack)) <= reads.HEAVY
     if light:
         with held(what, 2.):
             yield cost
         return
-    say = say or (note if os.environ.get('BENCH_HOME') else lambda line: print(line, flush=True))
+    say = say or _say()
     who = None
     if locks() is not None:
         home().mkdir(parents=True, exist_ok=True)
@@ -276,18 +286,20 @@ def whole(what, stack, switches=None, say=None):
         say('%s: the whole stack is read once: %s' % (what, reads.words(cost)))
     with contextlib.ExitStack() as turn:
         try:
-            turn.enter_context(pace.whole(what, cost, 'BENCH_NEED_GB', say, who))
+            turn.enter_context(pace.whole(what, cost, 'BENCH_ROOM_GB or BENCH_FREE_GB', say, who))
         except (MemoryError, pace.Inside) as why:
             raise Refused(str(why)) from None
         yield cost
 
 
-def watched(command, env, log, cwd=None):
+def watched(command, env, log, cwd=None, what='a job', stack=None, kind=None, say=None):
     """Run a command under the lock already held. Ends it under 10 GB or after 15 minutes. All that it started ends with
-    it, stopped or not. Returns what was seen."""
+    it, stopped or not. Returns what was seen. Inside a whole turn it is summed up in a line, and what it took is written
+    down for the next forecast, where `stack` and `kind` say of what."""
     command = [str(c) for c in command]
-    lowest, peak, private, load, stopped, started = available(), 0, 0, [], '', time.time()
-    with open(log, 'w', encoding='utf-8') as out:
+    load, stopped = [], ''
+    with open(log, 'w', encoding='utf-8') as out, Watch(what, say or _say(), stack, kind, threading.get_ident() in pace._whole,
+                                                     lambda: available()) as watch:
         out.write('command: %s\n%s\n' % (' '.join(command), '\n'.join(
             '%s=%s' % kv for kv in sorted(env.items()) if kv[0].startswith(('STREHL_', 'RAYON_')))))
         out.flush()
@@ -296,26 +308,20 @@ def watched(command, env, log, cwd=None):
                           creationflags=BELOW_NORMAL) as process:
             while process.poll() is None:
                 time.sleep(.5)
-                lowest = min(lowest, available())
                 load.append(psutil.cpu_percent(None))
+                its = []
                 with contextlib.suppress(psutil.Error):
                     p = psutil.Process(process.pid)
-                    memory = [x.memory_info() for x in [p, *p.children(recursive=True)]]
-                    peak = max(peak, sum(m.peak_wset for m in memory))
-                    private = max(private, sum(m.peak_pagefile for m in memory))
-                if lowest < STOP_GB:
-                    stopped = 'stopped: %.1f GB free, the line is %.0f' % (lowest, STOP_GB)
-                elif threading.get_ident() in pace._whole and pace.room()[0] < pace.PROMISE_GB:
-                    stopped = 'stopped: this PC could promise less than %.0f GB more to programs' % pace.PROMISE_GB
-                elif time.time() - started > LIMIT_S:
-                    stopped = 'stopped after 15 minutes'
-                if stopped:
+                    its = [p, *p.children(recursive=True)]
+                if watch(its):
+                    stopped = 'stopped: ' + watch.why
                     break
+        watch.exit = process.returncode
     return {
         'command': command, 'switches': {k: v for k, v in sorted(env.items()) if k.startswith('STREHL_')},
         'exit': process.returncode, 'stopped': stopped, 'host_load_percent': round(sum(load) / max(1, len(load))),
-        'peak_working_set_gb': round(peak / 2 ** 30, 2), 'peak_private_gb': round(private / 2 ** 30, 2),
-        'lowest_free_gb': round(lowest, 1), 'seconds_not_a_timing': round(time.time() - started),
+        'peak_working_set_gb': round(watch.used, 2), 'peak_private_gb': round(watch.private, 2), 'least_room_gb': round(watch.least, 1),
+        'lowest_free_gb': round(watch.lowest, 1), 'seconds_not_a_timing': watch.seen()['seconds'],
     }
 
 
@@ -336,28 +342,44 @@ def _stack_of(command, cwd=None):
     return next((f for f in folders if f.is_dir() and sum(p.stat().st_size for p in raws(f)) > reads.HEAVY), None)
 
 
+def _took(asked, seen, log, program, name):
+    """Told to take a restoration from a file, a job counts only where the engine says that it did. Its words on that are noted."""
+    if not asked or seen['exit'] or seen['stopped']:
+        return True
+    said = log.read_text('utf-8', 'replace')
+    for line in given.lines(said):
+        note('%s: the engine says %s' % (name, line))
+    if why := given.refusal(asked, said, program):
+        seen['stopped'] = why
+        note('%s: REFUSED: %s' % (name, why))
+    return not why
+
+
 def run(name, need, command, cwd=None, env=None):
     """Any heavy job, in its turn. Its output goes to <BENCH_HOME>/log/<name>.log. Where the command is `strehl stack` with the
     folder of a stack it is a job that has the PC to itself, as for `whole`, and what that takes counts and not `need`."""
+    asked = given.asked(env or {}, command, cwd=cwd)            # of any program: an engine may have any name
     log = refuse_place(home() / 'log' / (name + '.log'))
     log.parent.mkdir(parents=True, exist_ok=True)
     stack = _stack_of(command, cwd)
-    with whole(name, stack, env) if stack else held(name, need):
-        seen = watched(command, clean() | (env or {}), log, cwd)
+    words = [str(c) for c in command[2:] if str(c) != str(stack)]       # `strehl stack` and its folder are the same in each
+    with whole(name, stack, env, program=command[0], arguments=words) if stack else held(name, need) as cost:
+        seen = watched(command, clean() | (env or {}), log, cwd, name, stack, getattr(cost, 'kind', None))
     note('%s: exit %s %s' % (name, seen['exit'], seen['stopped']))
+    _took(asked, seen, log, command[0], name)
     return seen
 
 
 # ---- one render ----
 
 def raws(stack):
-    found = [p for p in pathlib.Path(stack).iterdir() if p.suffix.lower() in ('.arw', '.straw')]
+    found = [p for p in pathlib.Path(stack).iterdir() if p.suffix.lower() in reads.SHOTS]
     return sorted(found, key=lambda p: p.name)
 
 
 def identity(stack):
     """The stack's identity as the engine reckons it (recipe-run.rs `identity`): names and sizes of its RAW files."""
-    return hashlib.sha256(''.join('%s\t%d\n' % (p.name, p.stat().st_size) for p in raws(stack)).encode()).hexdigest()
+    return reads.identity(stack)
 
 
 def listing(folder):
@@ -425,7 +447,7 @@ def _refuse_value(name, s, value):
             name, value, ', '.join([*s.get('values', []), *([s['form']] if 'form' in s else [])])))
 
 
-def _made_by_hand(picture, key, found):
+def _made_by_hand(picture, key, found, handed=None):
     """The file beside a picture rendered by hand, in the words that the engine writes beside one rendered by recipe.
     The linear master and the photograph each have their own: a photograph that is merged again is known by it."""
     quote = json.dumps                          # a JSON text in ASCII is a TOML text too
@@ -435,6 +457,7 @@ def _made_by_hand(picture, key, found):
     lines = ['# What ran to make this picture, by hand and without a recipe. Written by scripts/bench/render.py; the marks',
              "# are those of the register in the driver's checkout.", 'format = 0', 'picture = %s' % quote(name),
              'picture_sha256 = %s' % quote(sha(picture)), 'program_sha256 = %s' % quote(key['program']),
+             *(['restoration_sha256 = %s' % quote(handed[1])] if handed else []),
              'files = %s' % quote(key['stack']), 'marks = %s' % quote(everything),
              'owed = %s' % quote(['%s = %s: %s: %s' % (n, shown(v), ', '.join(m), '; '.join(d)) for n, v, m, d in found])]
     (part / (name + '.made.toml')).write_text('\n'.join(lines) + '\n', 'utf-8')
@@ -443,7 +466,9 @@ def _made_by_hand(picture, key, found):
 def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture=False):
     """Render a whole stack by a recipe, or by hand with `switches` over the desktop's own. Returns run.json's content.
 
-    What was rendered before with the same stack, recipe or switches, program and placement is returned at once."""
+    What was rendered before with the same stack, recipe or switches, program and placement is returned at once. Program, placement
+    and any file that a switch or the recipe names are known by what they hold, not by their path. The shots are known by name,
+    size and time: where one was changed since, it refuses. So it does where any of these changes while the call waits."""
     program = pathlib.Path(program or os.environ.get('BENCH_PROGRAM') or '')
     if not program.is_file():
         raise Refused('name the program: --program EXE, or BENCH_PROGRAM.')
@@ -469,9 +494,14 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         asked, settled = ARGUMENTS, [machine, DESKTOP | (switches or {}), ARGUMENTS]
         asked_by = json.dumps(settled, sort_keys=True).encode()
     how = hashlib.sha256(asked_by).hexdigest()
-    key = {'settled': settled, 'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
-           'map': sha(mapped) if mapped else None}
-    settings = hashlib.sha256(json.dumps(settled, sort_keys=True).encode()).hexdigest()
+
+    def now():
+        names = reads.named(settings_of)
+        return ({'settled': settled, 'stack': identity(folder), 'recipe' if recipe else 'by_hand': how, 'program': sha(program),
+                 'map': sha(mapped) if mapped else None} | ({'named': names} if names else {}), reads.shots_as_they_are(folder))
+
+    key, shots = now()
+    settings = hashlib.sha256(json.dumps([settled, key['named']] if 'named' in key else settled, sort_keys=True).encode()).hexdigest()
     name = '%s%s-%s-%s-%s' % ('' if recipe else 'hand-', how[:12], key['program'][:12], (key['map'] or 'solved')[:8],
                               settings[:4])
     place = out / label / name
@@ -482,6 +512,10 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         old = json.loads((place / 'run.json').read_text('utf-8'))
         if old['key'] != key or sha(place / 'master.tiff') != old['master']:
             raise Refused('%s holds something else, or a damaged master. Look at it; nothing is overwritten.' % place)
+        written = (place / 'run.json').stat().st_mtime_ns
+        if old['shots'] != shots if 'shots' in old else any(p.stat().st_mtime_ns > written for p in raws(folder)):
+            raise Refused('the shots of %s were changed since %s was made of them, though names and sizes are the same. Move that '
+                          'folder away to have them rendered again; nothing is overwritten.' % (label, place))
         return old | {'folder': str(place), 'again': False}
 
     if old := made():
@@ -504,21 +538,25 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         command = [program, 'stack', folder, *asked]
         env |= DESKTOP | (switches or {})
     command += ['--out', part / 'picture.tiff', '--linear-master', part / 'master.tiff']
+    handed = given.asked(settings_of)
     try:
         if recipe:                              # a refusal must not wait in the queue
             check = subprocess.run([str(c) for c in [*command, '--recipe-check']], env=env, capture_output=True)
             if check.returncode:
                 raise Refused(check.stderr.decode('utf-8', 'replace').strip())
-        with whole('%s %s' % (label, name), folder, settings_of, note):
+        with whole('%s %s' % (label, name), folder, MACHINE | settings_of, note, program, asked if isinstance(asked, list) else ()) as cost:
             if old := made():                   # another call made it while this one waited
                 return old
+            if now() != (key, shots):
+                raise Refused('the program, the map, a shot or a file that a setting names was changed while this call waited. '
+                              'Nothing was rendered. Call again.')
             before = listing(folder)
-            seen = watched(command, env, part / 'render.log')
+            seen = watched(command, env, part / 'render.log', None, label, folder, cost.kind)
             seen['capture_unchanged'] = before == listing(folder)
             if not seen['capture_unchanged']:   # it is still arriving, or something wrote there: nobody can say what this is
                 seen['stopped'] = seen['stopped'] or 'not kept: the capture changed while it was read'
         good = seen['exit'] == 0 and not seen['stopped'] and (part / 'master.tiff').exists()
-        seen |= {'key': key, 'label': label, 'master': sha(part / 'master.tiff') if good else None}
+        seen |= {'key': key, 'shots': shots, 'label': label, 'master': sha(part / 'master.tiff') if good else None}
         if good and not mapped:
             solved = sorted((work / 'cache').rglob('*.warpmap.txt'), key=lambda p: ('infocus' not in p.name, p.name))
             if solved:                          # the cache may hold two: the in-focus one was used
@@ -526,9 +564,11 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
                 note('%s: placement solved; name %s in stacks.json as its map' % (label, place / 'warpmap.txt'))
         if good and not recipe:
             for name_ in ('master.tiff', *(['picture.tiff'] if keep_picture else [])):
-                _made_by_hand(part / name_, key, found)
+                _made_by_hand(part / name_, key, found, handed)
         for name_, value, said, _ in found:
             note('%s: %s=%s is marked %s' % (label, name_, value, ', '.join(said)))
+        if not _took(handed, seen, part / 'render.log', program, label):
+            good, seen['master'] = False, None          # its folder is kept, as one that failed
         if not keep_picture:
             for beside in part.glob('picture.tiff*'):       # the engine writes its record beside each picture
                 beside.unlink()

@@ -20,7 +20,7 @@ pub(super) fn chained(lines: &[Line]) -> String {
 }
 
 /// Twelve steps, two of them held, tried, kept, limited, undone: every word.
-fn every_word(photo: &Photo) -> History {
+pub(super) fn every_word(photo: &Photo) -> History {
     let mut history = photo.begin(&worked_on());
     for (i, t) in twelve().iter().enumerate() {
         made(&mut history, &if i % 3 == 0 { me() } else { agent() }, t);

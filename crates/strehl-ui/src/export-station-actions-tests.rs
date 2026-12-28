@@ -366,7 +366,7 @@ fn the_encoder_effort_reaches_the_encoder() {
         job: job(),
         recipe_json: b"{\"version\":1}".to_vec(),
         ground_spots: Vec::new(),
-        relief: 0.0,
+        relief: strehl_edit::ReliefFile::new(0.0),
         plate: None,
         key_areas: strehl_edit::KeyAreasFile::new(Vec::new()),
         um_per_px: None,

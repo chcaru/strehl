@@ -1193,7 +1193,10 @@ impl StrehlApp {
                     std::io::Write::write_all(&mut file, &bytes)?;
                     file.sync_all()?;
                     crate::edit_workspace::write_new_ground_spots(&sidecar, &recipe.ground_spots)?;
-                    crate::edit_workspace::write_new_relief(&sidecar, recipe.relief)?;
+                    crate::edit_workspace::write_new_relief(
+                        &sidecar,
+                        &strehl_edit::ReliefFile::of(&recipe),
+                    )?;
                     crate::edit_workspace::plate::write_new_plate(&sidecar, recipe.plate)?;
                     crate::edit_workspace::key_areas::write_new_key_areas(
                         &sidecar,
@@ -2051,7 +2054,7 @@ impl StrehlApp {
         let recipe = job.recipe().clone();
         let recipe_json = serde_json::to_vec_pretty(&recipe)?;
         let ground_spots = recipe.ground_spots.clone();
-        let relief = recipe.relief;
+        let relief = strehl_edit::ReliefFile::of(&recipe);
         let plate = recipe.plate;
         let key_areas = strehl_edit::KeyAreasFile::of(&recipe);
         let root = self.catalog.history_root();

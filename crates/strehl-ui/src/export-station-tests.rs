@@ -173,7 +173,7 @@ fn a_batch_writes_every_file_through_one_job_with_a_phase_per_file() {
         job: job(),
         recipe_json: b"{\"version\":1}".to_vec(),
         ground_spots: Vec::new(),
-        relief: 0.0,
+        relief: strehl_edit::ReliefFile::new(0.0),
         plate: Some(plate),
         key_areas: strehl_edit::KeyAreasFile::of(&kept),
         um_per_px: None,

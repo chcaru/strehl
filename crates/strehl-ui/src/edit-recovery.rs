@@ -77,7 +77,8 @@ impl EditorState {
             // The dots beside the record, never in it: an older build reads
             // these records too.
             save_ground_spots(&file, &recipe.ground_spots).context("Saving recovered dust dots")?;
-            save_relief(&file, recipe.relief).context("Saving recovered Relief")?;
+            save_relief(&file, &strehl_edit::ReliefFile::of(&recipe))
+                .context("Saving recovered Relief")?;
             plate::save_plate(&file, recipe.plate).context("Saving a recovered plate")?;
             key_areas::save_key_areas(&file, &recipe).context("Saving recovered key areas")?;
             let record = Record {
@@ -140,7 +141,7 @@ impl EditorState {
                 if record.recipe.ground_spots.is_empty() {
                     record.recipe.ground_spots = load_ground_spots(&entry.path())?;
                 }
-                record.recipe.relief = load_relief(&entry.path())?;
+                load_relief(&entry.path())?.give(&mut record.recipe);
                 record.recipe.plate = plate::load_plate(&entry.path())?;
                 let lost = key_areas::load_key_areas(&entry.path(), &mut record.recipe)?;
                 ensure!(
