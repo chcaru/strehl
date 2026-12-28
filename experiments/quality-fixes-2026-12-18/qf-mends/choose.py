@@ -78,7 +78,7 @@ SOFT_SEEN = {
 # The four on the sheet for the owner: window, x, y, the shot, what is seen; and the words under them. The last two by lot:
 # numpy.random.default_rng(2).choice(195, 2, replace=False) over the mends in their order, without the two shown above them
 SHOWN = [
-    ('three', 3184, 1486, 78, '1. The small green speck above the orange edge had become dimmer. It has its light back.'),
+    ('three', 3184, 1486, 78, '1. A small green speck above the orange edge was dimmed at first. It has its light back.'),
     ('two', 2087, 3180, 122, '2. Only half of the red patch in the middle was mended at first. Now all of it is.'),
     ('two', 2440, 3268, 132, '3. Drawn by lot: the mend lies beside the glint in the middle.'),
     ('three', 3836, 2560, 124, '4. Drawn by lot: the mend lies beside the glint in the middle.'),
