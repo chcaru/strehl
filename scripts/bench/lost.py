@@ -26,14 +26,14 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
          program=None):
     """Lays the sharpest shot beside the master, or names all places that lost detail.
 
-    When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again? Or: where in this window does the merge lack what the shots hold?
+    When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again? Or: where does the merge lack what the shots hold?
     Changes: nothing. The shots are read, never written. Only `.save('file.png')` writes a file, and refuses a name
         that is taken. It never asks.
     Group: See
     Asked as: sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing
         detail, gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera,
         shoot it again, torn glint, broken glint, a hole in a glint, a piece missing, not in the picture, loses most, where
-        are hairs missing, where are hairs of the shots missing, which places lost detail, all places, whole window, many places at once, a grid, list of lost places, search a window
+        are hairs missing, where are hairs of the shots missing, which places lost detail, all places, many places at once, a grid, list of lost places
     Arguments:
         where (a window or a stack's folder): with a window, the master is the merge that it kept.
             A window of single shots needs master= and the shots.

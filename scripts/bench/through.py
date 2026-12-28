@@ -177,14 +177,14 @@ def _picture(file, frame, size):
 
 @call
 def through(finish, *, on=None, let=None, take=None):
-    """Takes one shot, or a merge of a window, through a kept finish into its picture.
+    """Takes one shot, or a merge, through a finish into its picture.
 
     When: The picture is finished, by rows of its own and not by Develop. Is it still true to the shot? Or: I changed the merge at one place: what does
         that make of the finished picture, without a whole render?
     Changes: nothing of a photograph and nothing of the finish. It keeps what the last row of the finish reads, and the pictures that it makes, in BENCH_HOME: the
         folder `through`. Delete that, and it is made again. `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
     Group: Beside the calls
-    Asked as: take a single shot through the finish of the finished picture, a shot through the finish, a window through a finish, lay one shot beside the finished
+    Asked as: take a single shot through the finish of the finished picture, a shot through the finish, lay one shot beside the finished
         picture, shot beside the finished picture, same finish as the finished picture, finished file against the shots, is the finished picture true, which is nearer the
         shot after the finish, a mended place in the finished picture, my change in the finished picture without a whole render
     Arguments:
