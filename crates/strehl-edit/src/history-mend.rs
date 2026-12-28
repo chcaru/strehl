@@ -5,33 +5,34 @@
 //! others. So a person, and nobody else, may shut it out:
 //!
 //! - The file as it was is kept beside it, whole, under another name.
-//! - A damaged line that the second copy still has (`history-spare.rs`) is put back.
+//! - A line that stands whole in a damaged text, for only a line end is lost, is put back,
+//!   and so is every one that the second copy still has (`history-spare.rs`).
 //! - Every other one is replaced by a `cut` line of the same number, and the chain of
 //!   checks goes on over it. The lines that are whole stay byte for byte.
 //! - The photograph then stands as its settings file has it. What the lines that are
 //!   left would give otherwise, since a step or an undo is gone, is one step more.
 //!
 //! A line that a newer Strehl wrote is not damaged, and is not shut out. Neither is line
-//! 0: without the settings that it began with, no step says what the picture was.
+//! 0, unless it can be put back: without the settings that it began with, no step says
+//! what the picture was.
 use super::layer::that_can_be_had;
-use super::read::{as_written, own_check};
-use super::spare::lines_of;
+use super::read::{as_written, own_check, understood};
+use super::spare::{lines_of, whole_line};
 use super::*;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// How Strehl signs a layer that it lays again, since the line that laid it is damaged.
 const SHUT_OUT: &str = "shutting out a damaged line";
 /// The step that puts back what stood, and nobody can say any more who did it.
 const STOOD: &str = "as it stood before a damaged line was shut out, nobody knows by whom";
 
-/// What has no number of its own.
-const A_PIECE: &str = "a piece";
+/// Said where nobody knows what a line was.
+const IF_A_HOLD: &str = "If it was a hold or a limit of yours, set it again";
 
 /// A line that does not read, or the second one of its number.
 #[derive(Debug, Clone)]
 pub(super) struct Damage {
     pub range: std::ops::Range<usize>,
-    /// The number, where it can be read.
-    pub n: Option<u64>,
     /// The first number that is free there, and the number of the next line that reads.
     pub free: u64,
     pub next: Option<u64>,
@@ -63,13 +64,38 @@ fn act_of(text: &[u8]) -> Option<&'static str> {
     ACTS.into_iter().find(has)
 }
 
+/// The lines that one text holds, where the line end between them is lost: each begins with
+/// its number and ends in its check, or in what is left of it.
+pub(super) fn parts_of(text: &[u8]) -> Vec<&[u8]> {
+    let begins = |at: usize| {
+        let number = text[at..].strip_prefix(b"{\"n\":");
+        number.is_some_and(|t| t.first().is_some_and(u8::is_ascii_digit))
+    };
+    let mut parts = Vec::new();
+    let mut from = 0;
+    for at in 1..=text.len() {
+        if at == text.len() || begins(at) || own_check(&text[..at]).is_some() {
+            parts.push(text[from..at].trim_ascii());
+            from = at;
+        }
+    }
+    parts.retain(|p| !p.is_empty());
+    parts
+}
+
+fn parts_of_all<'a>(bytes: &'a [u8], gap: &[Damage]) -> Vec<&'a [u8]> {
+    let texts = gap.iter().map(|d| &bytes[d.range.clone()]);
+    texts.flat_map(parts_of).collect()
+}
+
 impl History {
     /// Is it closed for damaged lines alone, and can they be shut out?
     pub fn can_shut_out(&self) -> bool {
-        self.not_shut_out().is_none()
+        let bytes = || std::fs::read(&self.path).unwrap_or_default();
+        self.not_shut_out(bytes).is_none()
     }
 
-    fn not_shut_out(&self) -> Option<&'static str> {
+    fn not_shut_out(&self, bytes: impl FnOnce() -> Vec<u8>) -> Option<&'static str> {
         if self.closed.is_none() {
             return Some("No line of this history is damaged. Nothing was changed");
         }
@@ -79,7 +105,7 @@ impl History {
                  not shut out: open the photograph with that Strehl. Nothing was changed",
             );
         }
-        if self.base.is_none() {
+        if self.base.is_none() && !self.has_its_beginning(&bytes()) {
             return Some(
                 "The settings that this history began with cannot be read (line 0). Without them \
                  no step says what the picture was, so this line cannot be shut out. Nothing was \
@@ -116,7 +142,7 @@ impl History {
         let mut bytes = was.clone();
         // A second look finds what a first one could not tell apart.
         for _ in 0..8 {
-            if let Some(why) = self.not_shut_out() {
+            if let Some(why) = self.not_shut_out(|| bytes.clone()) {
                 bail!("{why}");
             }
             bytes = self.without_damage(&bytes, by, &mut done)?;
@@ -166,9 +192,9 @@ impl History {
                 format!("writing the history. As it was, it is in {}", done.kept_as)
             });
         }
-        if let Some(aside) = self.copy_what_is_mended(&bytes)? {
+        if let Some((aside, what)) = self.copy_what_is_mended(&bytes)? {
             done.said.push(format!(
-                "what the second copy had besides is kept in {aside}"
+                "what the second copy had besides is kept in {aside} ({what}). It does not count"
             ));
         }
         drop(file);
@@ -183,75 +209,213 @@ impl History {
         self.as_before = as_before;
     }
 
-    /// The file with a `cut` line in the place of each damaged one.
+    /// The file with every damaged line put back, or a `cut` line in its place.
     pub(super) fn without_damage(
         &self,
         bytes: &[u8],
         by: &Author,
         done: &mut ShutOut,
     ) -> Result<Vec<u8>> {
+        let spare = self.spare_text();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut at = 0;
+        for gap in self.gaps() {
+            let mut lines = self.mend(bytes, &gap, &spare, by, done)?;
+            for here in &gap {
+                out.extend_from_slice(&bytes[at..here.range.start]);
+                at = here.range.end;
+                // All of them stand where the first piece was.
+                let lines = std::mem::take(&mut lines);
+                out.extend_from_slice(&lines.join(&b'\n'));
+                if lines.is_empty() {
+                    at += usize::from(bytes.get(at) == Some(&b'\n'));
+                }
+            }
+        }
+        out.extend_from_slice(&bytes[at..]);
+        Ok(out)
+    }
+
+    fn spare_text(&self) -> Vec<u8> {
+        std::fs::read(history_spare_path(&self.edits)).unwrap_or_default()
+    }
+
+    /// The damaged texts, those together that stand between the same two lines that read
+    /// well. A second line of a number stands alone.
+    fn gaps(&self) -> Vec<Vec<Damage>> {
         let mut damage = self.damage.clone();
         damage.sort_by_key(|d| (d.range.start, d.second));
         damage.dedup_by_key(|d| d.range.start);
-        let spare = std::fs::read(history_spare_path(&self.edits)).unwrap_or_default();
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |t| t.as_secs());
-        let mut out = Vec::with_capacity(bytes.len());
-        let (mut at, mut free) = (0, 0);
-        // The last line that was cut, and what the next one names as the one before it.
-        let mut cut: Option<(u64, String)> = None;
-        for (i, here) in damage.iter().enumerate() {
-            let text = &bytes[here.range.clone()];
-            out.extend_from_slice(&bytes[at..here.range.start]);
-            at = here.range.end;
-            free = free.max(here.free);
-            let end = here.next.unwrap_or(u64::MAX);
-            let after = damage.get(i + 1).filter(|d| d.next == here.next);
-            let number = match here.n {
-                _ if here.second => None,
-                Some(n) if n >= free && n < end => Some(n),
-                // The pieces of one line: the one that has the number is that line.
-                _ if after.is_some_and(|d| d.n == Some(free)) => None,
-                _ if here.next.is_none() && cut.as_ref().is_some_and(|(n, _)| n + 1 == free) => {
-                    None
-                }
-                _ => (free < end).then_some(free),
-            };
-            if let Some((n, whole)) =
-                number.and_then(|n| Some((n, self.whole_in_the_spare(&spare, n)?)))
-            {
-                done.said.push(format!(
-                    "line {n} was damaged and is back as it was, from the second copy"
-                ));
-                done.put_back.push(n);
-                out.extend_from_slice(&whole);
-                (cut, free) = (None, n + 1);
-                continue;
+        let together =
+            |a: &Damage, b: &Damage| !a.second && !b.second && (a.free, a.next) == (b.free, b.next);
+        damage.chunk_by(together).map(<[_]>::to_vec).collect()
+    }
+
+    /// Can line 0 be put back?
+    fn has_its_beginning(&self, bytes: &[u8]) -> bool {
+        let first = self.gaps().into_iter().find(|g| g[0].free == 0);
+        first.is_some_and(|gap| {
+            let parts = parts_of_all(bytes, &gap);
+            self.back(&parts, &gap[0], &self.spare_text())
+                .contains_key(&0)
+        })
+    }
+
+    /// The lines of a gap that are there still: whole in a damaged text, where only a line end
+    /// is lost, or in the second copy. With each, whether it stood here.
+    fn back(
+        &self,
+        parts: &[&[u8]],
+        gap: &Damage,
+        spare: &[u8],
+    ) -> BTreeMap<u64, (Line, Vec<u8>, bool)> {
+        let mut back = BTreeMap::new();
+        if gap.second {
+            return back;
+        }
+        let (free, next) = (gap.free, gap.next);
+        let within = |n: u64| n >= free && next.is_none_or(|end| n < end);
+        let whole = || parts.iter().filter_map(|p| Some((whole_line(p)?, *p)));
+        // Of two with one number the right one is the one that the next was written after.
+        let goes_on = |line: &Line, text: &[u8]| {
+            let link = link(line, text);
+            let after = |l: &Line| l.n == line.n + 1 && l.prev == link;
+            self.line(line.n + 1).is_ok_and(after) || whole().any(|(l, _)| after(&l))
+        };
+        for (line, text) in whole().filter(|(l, _)| within(l.n)) {
+            let there = back.get(&line.n);
+            if there.is_none_or(|(l, t, _): &(Line, Vec<u8>, bool)| {
+                !goes_on(l, t) && goes_on(&line, text)
+            }) {
+                back.insert(line.n, (line, text.to_vec(), true));
             }
-            let act = act_of(text);
-            let called = number
-                .or(here.n)
-                .map_or(A_PIECE.into(), |n| format!("line {n}"));
+        }
+        // The second copy counts where its lines follow on the one before the gap, or lead to
+        // the one after it: else they are another history's.
+        let there: BTreeMap<u64, (Line, &[u8])> = lines_of(spare)
+            .filter_map(|l| Some((whole_line(l)?, l)))
+            .filter(|(l, _)| within(l.n))
+            .map(|(l, text)| (l.n, (l, text)))
+            .collect();
+        let before = match free.checked_sub(1) {
+            Some(n) => self.check(n).unwrap_or_default().to_owned(),
+            None => String::new(),
+        };
+        let after = next.and_then(|n| self.line(n).ok()).map(|l| &l.prev);
+        let mut take = |line: &Line, text: &[u8]| {
+            let own = back
+                .get(&line.n)
+                .is_some_and(|(_, there, own)| *own && there == text);
+            back.insert(line.n, (line.clone(), text.to_vec(), own));
+        };
+        let mut follows = before.clone();
+        for (n, (line, text)) in (free..).zip(there.values()) {
+            let last = next == Some(n + 1);
+            if line.n != n || line.prev != follows || (last && after != Some(&link(line, text))) {
+                break;
+            }
+            take(line, text);
+            follows = link(line, text);
+        }
+        let mut leads = after.cloned();
+        let numbers = (free..next.unwrap_or(free)).rev();
+        for (n, (line, text)) in numbers.zip(there.values().rev()) {
+            let first = n == free && line.prev != before;
+            if line.n != n || leads.as_ref() != Some(&link(line, text)) || first {
+                break;
+            }
+            take(line, text);
+            leads = Some(line.prev.clone());
+        }
+        back
+    }
+
+    /// What comes in the place of the damaged texts of one gap: every line that is there
+    /// still, and a `cut` line for each other that something is left of. What is lost is said.
+    fn mend(
+        &self,
+        bytes: &[u8],
+        gap: &[Damage],
+        spare: &[u8],
+        by: &Author,
+        done: &mut ShutOut,
+    ) -> Result<Vec<Vec<u8>>> {
+        let (free, next, second) = (gap[0].free, gap[0].next, gap[0].second);
+        let within = |n: u64| !second && n >= free && next.is_none_or(|end| n < end);
+        let parts = parts_of_all(bytes, gap);
+        let back = self.back(&parts, &gap[0], spare);
+        for (n, (_, _, own)) in &back {
+            done.said.push(match own {
+                true => format!("line {n} is back as it was: only a line end beside it was gone"),
+                false => {
+                    format!("line {n} was damaged and is back as it was, from the second copy")
+                }
+            });
+            done.put_back.push(*n);
+        }
+        // What is left of a line that is back is no loss: it has a half in common with it.
+        let is_of = |part: &[u8], line: &[u8]| {
+            let half = part.len().div_ceil(2);
+            let halves = [&part[..half], &part[part.len() - half..]];
+            match whole_line(part) {
+                Some(_) => line == part,
+                None => halves.iter().any(|h| line.windows(half).any(|w| w == *h)),
+            }
+        };
+        let is_there = |part: &[u8]| back.values().any(|(_, text, _)| is_of(part, text));
+        let mut left: Vec<(&[u8], Option<u64>)> = parts
+            .iter()
+            .filter(|p| !is_there(p))
+            .map(|p| (*p, understood(p).map_or_else(|(n, _)| n, |l| Some(l.n))))
+            .collect();
+        // Nor is what stood in the place of one, where nothing says that it was another.
+        for (n, (line, text, _)) in &back {
+            if !parts.iter().any(|p| is_of(p, text)) {
+                let own = left.iter().position(|(p, m)| {
+                    whole_line(p).is_none()
+                        && m.is_none_or(|m| m == *n)
+                        && act_of(p).is_none_or(|act| line.is(act))
+                });
+                own.map(|i| left.remove(i));
+            }
+        }
+        let mut cut: BTreeMap<u64, (&[u8], String)> = BTreeMap::new();
+        for (i, (text, n)) in left.iter().enumerate() {
+            let is_free = |n: &u64| within(*n) && !back.contains_key(n) && !cut.contains_key(n);
+            let last = cut.last_key_value().map(|(n, _)| *n);
+            let from = last.map_or(free, |n| n + 1);
+            let low = (from..).take_while(|n| within(*n)).find(is_free);
             // A piece of a line that stands whole beside it is no loss. A second whole line
-            // of that number is one: only what is shorter than the line that counts, and
-            // begins as it does, is a piece of it.
-            let counts = |n: u64| {
-                let check = self.check(n)?;
-                lines_of(bytes).find(|l| own_check(l).as_deref() == Some(check) && as_written(l))
-            };
-            let piece = text.trim_ascii();
-            if let Some(n) = here.n
-                && number.is_none()
-                && counts(n).is_some_and(|l| piece.len() < l.len() && l.starts_with(piece))
-            {
+            // of that number is one: only what begins as the line that counts does, and is no
+            // longer, is a piece of it.
+            let stands = n.filter(|n| {
+                let counts = self.check(*n).and_then(|check| {
+                    let mut lines = lines_of(bytes);
+                    lines.find(|l| own_check(l).as_deref() == Some(check) && as_written(l))
+                });
+                counts.is_some_and(|l| l.starts_with(text) && !(second && l.len() == text.len()))
+            });
+            if let Some(n) = stands {
                 done.said.push(format!(
                     "a piece of line {n}, which stands whole, was taken out"
                 ));
-                at += usize::from(bytes.get(at) == Some(&b'\n'));
                 continue;
             }
-            let how = match here.second {
+            let another = n.is_some_and(|n| second || back.contains_key(&n));
+            let number = match n {
+                _ if another => None,
+                Some(n) if is_free(n) => Some(*n),
+                // The pieces of one line: the one that has the number is that line.
+                _ if low.is_some() && left.get(i + 1).is_some_and(|(_, m)| *m == low) => None,
+                // At the end nothing says that there was one line more.
+                _ if next.is_none() && !(back.is_empty() && cut.is_empty()) => None,
+                _ => low,
+            };
+            let act = act_of(text);
+            let called = number
+                .or(*n)
+                .map_or("a piece".into(), |n| format!("line {n}"));
+            let how = match another {
                 true => format!("a second {called} was shut out"),
                 false => format!("{called} was damaged and is shut out"),
             };
@@ -261,37 +425,70 @@ impl History {
             };
             done.said.push(match act {
                 Some("hold" | "limit") => format!("{what}. It holds nothing now: set it again"),
-                None => format!("{what}. If it was a hold or a limit of yours, set it again"),
+                None => format!("{what}. {IF_A_HOLD}"),
                 _ => what.clone(),
             });
-            let Some(n) = number else {
-                at += usize::from(bytes.get(at) == Some(&b'\n'));
+            if let Some(n) = number {
+                ensure!(n > 0, "line 0 cannot be shut out");
+                cut.insert(n, (text, what));
+            }
+        }
+        // And the numbers of which nothing is left.
+        let mut from = free;
+        let known = back.keys().chain(cut.keys()).copied().chain(next);
+        for n in known.collect::<BTreeSet<u64>>() {
+            if !second && from < n {
+                let gone = match n - from {
+                    1 => format!("line {from} is gone as well, and nothing says what it was"),
+                    _ => format!(
+                        "lines {from} to {} are gone as well, and nothing says what they were",
+                        n - 1
+                    ),
+                };
+                done.said.push(format!("{gone}. {IF_A_HOLD}"));
+            }
+            from = n + 1;
+        }
+        self.in_its_place(back, cut, by, done)
+    }
+
+    /// The lines of a gap in their order, with a `cut` line for each that was shut out.
+    fn in_its_place(
+        &self,
+        back: BTreeMap<u64, (Line, Vec<u8>, bool)>,
+        cut: BTreeMap<u64, (&[u8], String)>,
+        by: &Author,
+        done: &mut ShutOut,
+    ) -> Result<Vec<Vec<u8>>> {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |t| t.as_secs());
+        let mut lines: Vec<(u64, String, Vec<u8>)> = Vec::new();
+        for n in back.keys().chain(cut.keys()).collect::<BTreeSet<_>>() {
+            let n = *n;
+            let Some((text, what)) = cut.get(&n) else {
+                let (line, text, _) = &back[&n];
+                lines.push((n, link(line, text), text.clone()));
                 continue;
             };
-            ensure!(n > 0, "line 0 cannot be shut out");
             let mut stub = Line::new(&self.signed(by)?, "cut");
-            (stub.n, stub.at, stub.why) = (n, now, what);
-            stub.prev = match cut.take() {
-                Some((before, link)) if before + 1 == n => link,
+            (stub.n, stub.at, stub.why) = (n, now, what.clone());
+            stub.prev = match lines.last() {
+                Some((before, link, _)) if before + 1 == n => link.clone(),
                 _ => self.check(n - 1).unwrap_or_default().to_owned(),
             };
             // The check that it had: the next line names it, or it ends in it.
-            stub.stood = match self.line(n + 1) {
-                Ok(next) => next.prev.clone(),
-                Err(_) => own_check(text).unwrap_or_default(),
+            let next = back.get(&(n + 1)).map(|(l, ..)| l);
+            stub.stood = match next.or(self.line(n + 1).ok()) {
+                Some(next) => next.prev.clone(),
+                None => own_check(text).unwrap_or_default(),
             };
             sane(&stub)?;
-            out.extend_from_slice(&written(&mut stub)?);
-            cut = Some((n, link(&stub, b"")));
-            free = n + 1;
+            let text = written(&mut stub)?;
+            lines.push((n, link(&stub, b""), text));
             done.lines.push(n);
         }
-        out.extend_from_slice(&bytes[at..]);
-        // What was left of a line that is back is no loss.
-        if done.lines.is_empty() && !done.put_back.is_empty() {
-            done.said.retain(|s| !s.starts_with(A_PIECE));
-        }
-        Ok(out)
+        Ok(lines.into_iter().map(|(.., text)| text).collect())
     }
 
     /// The lines after which the photograph stands as its settings file has it. An undo
@@ -402,23 +599,20 @@ impl History {
         Ok(name)
     }
 
-    pub(super) fn damaged(
-        &mut self,
-        text: &[u8],
-        n: Option<u64>,
-        place: (usize, u64, Option<u64>),
-    ) {
+    pub(super) fn damaged(&mut self, text: &[u8], place: (usize, u64, Option<u64>)) {
         let (start, free, next) = place;
         let needs = serde_json::from_slice::<Value>(text)
             .ok()
             .and_then(|v| v["needs"].as_u64());
         self.damage.push(Damage {
             range: start..start + text.len(),
-            n,
             free,
             next,
             second: false,
-            newer: as_written(text) || needs.is_some_and(|f| f > u64::from(HISTORY_FORMAT)),
+            newer: needs.is_some_and(|f| f > u64::from(HISTORY_FORMAT))
+                || parts_of(text)
+                    .iter()
+                    .any(|p| as_written(p) && whole_line(p).is_none()),
         });
     }
 }

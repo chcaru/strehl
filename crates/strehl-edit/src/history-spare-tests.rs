@@ -626,14 +626,14 @@ fn a_new_render_takes_the_history_along() {
     assert!(over_the_hold(&mut new.open()).is_err());
     write(&photo, before.as_bytes());
 
-    // One that comes half, for its files find no place, does not stay so.
+    // Its files find no place: what is held is held all the same.
     let new = new_place();
     let files = photo.open().files.file_name().unwrap().to_owned();
     std::fs::write(new.dir.path().join(files), "in the way").unwrap();
     history_for_a_new_render(&photo.edits(), &new.edits()).unwrap();
-    let there = new.open();
-    assert_eq!((there.last(), there.steps_on(0).len()), (0, 0));
-    assert!(there.noticed().join("; ").contains("did not come along"));
+    assert!(over_the_hold(&mut new.open()).is_err());
+    let said = new.open().noticed().join("; ");
+    assert!(said.contains("(step 1) did not come along"), "{said}");
 
     // One that cannot be read whole stays, and the new place says so for good.
     let mut text = lines(photo.text().as_bytes());
@@ -707,4 +707,153 @@ fn a_reader_beside_a_writer_never_says_that_lines_are_gone() {
     }
     writer.join().unwrap();
     assert!(looks > 20, "{looks}");
+}
+/// Both files were lost, and an agent goes on from the line that it saw last: it is refused,
+/// and what it began is not taken back, for that begins with the word of the loss.
+#[test]
+fn a_refused_first_step_does_not_wipe_out_that_the_history_is_gone() {
+    for steps in 1..3 {
+        let Laid { photo, .. } = laid();
+        save(&photo.edits(), &worked_on());
+        std::fs::remove_file(history_path(&photo.edits())).unwrap();
+        std::fs::remove_file(spare(&photo)).unwrap();
+        let said = history_is_gone(&photo.edits()).unwrap();
+        for _ in 0..steps {
+            photo.begin(&worked_on());
+            History::take_back_a_beginning(&photo.edits()).unwrap();
+        }
+        let word = |photo: &Photo| match History::open(&photo.edits()).unwrap() {
+            Some(history) => history.noticed().to_vec(),
+            None => history_is_gone(&photo.edits()).into_iter().collect(),
+        };
+        assert_eq!(word(&photo), [said.clone()]);
+        // It stays, also when an agent's step went in and a person has gone on.
+        let mut history = photo.begin(&worked_on());
+        made(&mut history, &agent(), &turn(|r| r.global.tint = 1.0));
+        made(&mut history, &me(), &turn(|r| r.global.tint = 2.0));
+        assert_eq!(word(&photo), [said]);
+    }
+    // Nor what a new render says of the history that did not come along.
+    let photo = Photo::new();
+    let said = format!("{} did not come along", render::NOT_ALONG);
+    History::begin_as(&photo.edits(), &worked_on(), false, &said).unwrap();
+    History::take_back_a_beginning(&photo.edits()).unwrap();
+    assert_eq!(photo.open().noticed(), [said]);
+}
+
+/// A beginning that is broken off before its first line is there leaves the word as well:
+/// from the moment that the first file is there, the second is.
+#[test]
+fn a_beginning_that_is_broken_off_does_not_wipe_out_that_the_history_is_gone() {
+    let Laid { photo, .. } = laid();
+    save(&photo.edits(), &worked_on());
+    for _ in 0..20 {
+        for file in [history_path(&photo.edits()), spare(&photo)] {
+            std::fs::remove_file(file).unwrap();
+        }
+        let (first, second) = (history_path(&photo.edits()), spare(&photo));
+        let looks = std::thread::spawn(move || {
+            while !first.exists() {
+                std::hint::spin_loop();
+            }
+            second.exists()
+        });
+        photo.begin(&worked_on());
+        assert!(looks.join().unwrap());
+    }
+}
+
+/// A new render to which the pixels of one layer came and those of the other did not: the
+/// history came along, so what is held is held, and it says which.
+#[test]
+fn a_new_render_says_which_layers_came_along() {
+    let Laid { photo, mut history } = laid();
+    let second = file(
+        &photo,
+        "m",
+        [600, 300],
+        LayerPlace::Before,
+        [90, 0, 160, 60],
+    );
+    history
+        .layer(&agent(), &new(second), &say("one more"))
+        .unwrap();
+    let place = Some(Place::Shape(ellipse(0.5, 0.5, 0.1)));
+    history.hold(&me(), place, &[], &say("the pits")).unwrap();
+    let named: Vec<String> = history
+        .lines()
+        .iter()
+        .flat_map(|l| &l.files)
+        .map(|f| f.sha256.clone())
+        .collect();
+    let old = history_files_path(&photo.edits());
+    for how in [
+        "it finds no place",
+        "none finds a place",
+        "it was gone before",
+    ] {
+        let to = Photo::new();
+        save(&to.edits(), &worked_on());
+        let folder = history_files_path(&to.edits());
+        match how {
+            "it finds no place" => std::fs::create_dir_all(folder.join(&named[1])).unwrap(),
+            "none finds a place" => std::fs::write(&folder, "in the way").unwrap(),
+            _ => std::fs::remove_file(old.join(&named[1])).unwrap(),
+        }
+        history_for_a_new_render(&photo.edits(), &to.edits()).unwrap();
+        let mut there = to.open();
+        assert!(there.last() > 3 && there.read_only().is_none(), "{how}");
+        assert!(over_the_hold(&mut there).is_err(), "{how}");
+        let said = there.noticed().join("; ");
+        assert!(
+            !said.contains("The history of this photograph is gone"),
+            "{how}: {said}"
+        );
+        let came = "the layer \u{201c}a light\u{201d} (step 1) came along";
+        assert_eq!(
+            said.contains(came),
+            how != "none finds a place",
+            "{how}: {said}"
+        );
+        assert!(
+            said.contains("the layer \u{201c}one more\u{201d} (step 2) did not come along"),
+            "{how}: {said}"
+        );
+        assert_eq!(
+            folder.join(&named[0]).is_file(),
+            how != "none finds a place"
+        );
+    }
+}
+
+/// Where the history cannot come along, nothing of it stays there, and it says that no layer
+/// came, also where the settings name them: never that this photograph lost a history.
+#[test]
+fn a_new_render_without_the_history_does_not_say_that_it_lost_one() {
+    let Laid { photo, history } = laid();
+    let asked = history.settings(0).unwrap();
+    let kept = history.line(1).unwrap().files[0].sha256.clone();
+    let mut text = lines(photo.text().as_bytes());
+    text.push(b"spoilt\n".to_vec());
+    write(&photo, &text.concat());
+    let to = Photo::new();
+    save(&to.edits(), &asked);
+    // As a copy that was broken off leaves it.
+    let folder = history_files_path(&to.edits());
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::copy(photo.open().files.join(&kept), folder.join(&kept)).unwrap();
+    history_for_a_new_render(&photo.edits(), &to.edits()).unwrap();
+    let there = to.open();
+    let said = there.noticed().join("; ");
+    assert!(
+        !said.contains("The history of this photograph is gone"),
+        "{said}"
+    );
+    assert!(
+        said.contains("did not come along, so what you held"),
+        "{said}"
+    );
+    let none = "None of its layers came along: \u{201c}a light\u{201d} (step 1).";
+    assert!(said.contains(none), "{said}");
+    assert!(of(&there).is_empty() && !folder.exists());
 }
