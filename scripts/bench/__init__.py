@@ -45,7 +45,7 @@ __all__ = ['stack', 'stacks', 'look', 'renders', 'field', 'develop', 'compose', 
            'window', 'refused', 'why',
             'written_by', 'along', 'lost', 'by_size', 'arms', 'drawing', 'price', 'texture', 'foreign', 'noise_in', 'seam', 'fold', 'finish', 'replay', 'blind', 'judge',
              'shelf', 'use', 'put', 'help', 'made_stack', 'studies', 'remake', 'attend',
-           'first_look', 'lies_on', 'mix', 'pieces']
+           'first_look', 'lies_on', 'mix', 'pieces', 'stripes']
 
 # What the desktop renders a four-shot stack under. `window(switches=...)` adds to it.
 RENDER = {
@@ -1136,3 +1136,4 @@ from .first_look import first_look                        # noqa: E402
 from .lies_on import lies_on                              # noqa: E402
 from .mix import mix                                      # noqa: E402
 from .pieces import pieces                                # noqa: E402
+from .stripes import stripes                              # noqa: E402
