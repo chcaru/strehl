@@ -22,6 +22,7 @@
 //! Lines that were cut off whole at the very end leave no trace here. The second
 //! copy has them: see `history-spare.rs`. Whoever saw them gives the check of the last
 //! one along ([`History::check`]), and is refused.
+use super::mend::parts_of;
 use super::settings::{known, neutral_names};
 use super::*;
 use serde_json::Value;
@@ -469,9 +470,11 @@ impl History {
                     good.push((line, text));
                 }
                 // A line that a power cut left unfinished: nobody was told that
-                // it was written, and the next one bears its number.
+                // it was written, and the next one bears its number. Where a line stands
+                // before it in the same text, only the line end is lost: that is damage.
                 Err(_)
-                    if cut_short(text, expected)
+                    if parts_of(text).len() == 1
+                        && cut_short(text, expected)
                         && !has_check(text)
                         && next.map_or(!ended, |n| n == expected) =>
                 {

@@ -91,7 +91,10 @@ fn parts_of_all<'a>(bytes: &'a [u8], gap: &[Damage]) -> Vec<&'a [u8]> {
 impl History {
     /// Is it closed for damaged lines alone, and can they be shut out?
     pub fn can_shut_out(&self) -> bool {
-        let bytes = || std::fs::read(&self.path).unwrap_or_default();
+        let bytes = || {
+            let first = std::fs::read(&self.path).unwrap_or_default();
+            self.with_its_end(&first).0
+        };
         self.not_shut_out(bytes).is_none()
     }
 
@@ -133,13 +136,17 @@ impl History {
         let mut file = OpenOptions::new()
             .read(true)
             .write(true)
+            .create(self.short) // all of it was gone, and the file with it
+            .truncate(false)
             .open(&self.path)
             .with_context(|| format!("opening {}", self.path.display()))?;
-        locked(&file, File::try_lock)?;
+        locked(&file, &self.path)?;
         let was = whole(&mut file)?;
-        self.read_in(&was);
         let mut done = ShutOut::default();
-        let mut bytes = was.clone();
+        // Damaged as it was read: an end that is gone here, and stands in the second copy.
+        let (mut bytes, gone) = self.with_its_end(&was);
+        done.said.extend(gone);
+        self.read_in(&bytes);
         // A second look finds what a first one could not tell apart.
         for _ in 0..8 {
             if let Some(why) = self.not_shut_out(|| bytes.clone()) {

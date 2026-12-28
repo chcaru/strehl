@@ -1181,6 +1181,138 @@ fn two_hands_at_once_lose_nothing() {
     }
 }
 
+/// One step after another, without a pause between them, by hands that began together. The
+/// most lines that others wrote while one of them waited for its turn.
+fn longest_wait(photo: &Photo, hands: usize, steps: usize) -> usize {
+    use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+    use std::sync::{Arc, Barrier};
+    let there = Arc::new(AtomicUsize::new(0));
+    let together = Arc::new(Barrier::new(hands));
+    let begun: Vec<_> = (0..hands)
+        .map(|hand| {
+            let (edits, there, together) = (photo.edits(), there.clone(), together.clone());
+            std::thread::spawn(move || {
+                let mut history = History::open(&edits).unwrap().unwrap();
+                let by = Author::agent(&format!("hand {hand}"));
+                together.wait();
+                let mut longest = 0;
+                for i in 1..=steps {
+                    let mut settings = history.settings(0).unwrap();
+                    let sliders = [
+                        &mut settings.global.shadows,
+                        &mut settings.global.contrast,
+                        &mut settings.global.whites,
+                        &mut settings.global.blacks,
+                    ];
+                    *sliders.into_iter().nth(hand).unwrap() = i as f32 / 2.0;
+                    let seen = Say {
+                        seen: Some(history.last()),
+                        seen_check: history.check(history.last()).unwrap().into(),
+                        ..Say::default()
+                    };
+                    let asked = there.load(SeqCst);
+                    history.step(&by, &settings, &seen).unwrap();
+                    longest = longest.max(there.fetch_add(1, SeqCst) - asked);
+                }
+                longest
+            })
+        })
+        .collect();
+    let longest = begun.into_iter().map(|h| h.join().unwrap()).max();
+    assert_eq!(photo.open().last(), (hands * steps) as u64);
+    longest.unwrap()
+}
+
+/// Whoever asked first writes first. A hand that has just written and asks again at once
+/// comes behind those who wait, so nobody is kept out by another who never stops.
+#[test]
+fn hands_that_write_at_once_take_turns() {
+    for hands in [2, 4] {
+        let photo = Photo::new();
+        photo.begin(&worked_on());
+        let longest = longest_wait(&photo, hands, 120 / hands);
+        assert!(longest < 12, "{hands} hands: {longest} lines went before");
+    }
+}
+
+/// Those who only read take their turn too: a writer is not kept out by many readers.
+#[test]
+fn readers_who_never_stop_keep_no_writer_out() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+    let photo = Photo::new();
+    file_tests::every_word(&photo).saved().unwrap();
+    let (over, reads) = (
+        Arc::new(AtomicBool::new(false)),
+        Arc::new(AtomicUsize::new(0)),
+    );
+    let readers: Vec<_> = (0..8)
+        .map(|_| {
+            let (edits, over, reads) = (photo.edits(), over.clone(), reads.clone());
+            std::thread::spawn(move || {
+                while !over.load(SeqCst) {
+                    History::open(&edits).unwrap().unwrap();
+                    reads.fetch_add(1, SeqCst);
+                }
+            })
+        })
+        .collect();
+    let mut history = photo.open();
+    let mut longest = 0;
+    for i in 1..=30 {
+        let mut settings = history.settings(0).unwrap();
+        settings.global.tint = i as f32;
+        let asked = reads.load(SeqCst);
+        history.step(&me(), &settings, &Say::default()).unwrap();
+        longest = longest.max(reads.load(SeqCst) - asked);
+    }
+    over.store(true, SeqCst);
+    readers.into_iter().for_each(|r| r.join().unwrap());
+    assert!(longest < 40, "{longest} reads went before one step");
+}
+
+/// One that has the file and writes nothing is stuck: whoever waits is told so, and nothing is
+/// written. One that is only slow is waited for. And whoever gave up is in nobody's way.
+#[test]
+fn who_waits_is_refused_by_a_stuck_hand_and_not_by_a_slow_one() {
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let path = history_path(&photo.edits());
+    let open = || {
+        let mut file = OpenOptions::new();
+        file.read(true).write(true).open(&path).unwrap()
+    };
+    let wait = |long: u64| locked_unless_stuck(&open(), &path, Duration::from_secs(long));
+    let was = photo.text();
+
+    let stuck = open();
+    stuck.lock().unwrap();
+    let refused = wait(1).unwrap_err().to_string();
+    assert!(
+        refused.contains("for 1 seconds. Nothing was written; try again"),
+        "{refused}"
+    );
+    drop(stuck);
+    wait(1).unwrap();
+    assert_eq!(photo.text(), was);
+
+    let mut slow = open();
+    slow.lock().unwrap();
+    let (tell, told) = std::sync::mpsc::channel();
+    let slowly = std::thread::spawn(move || {
+        slow.seek(SeekFrom::End(0)).unwrap();
+        for _ in 0..25 {
+            std::thread::sleep(Duration::from_millis(100));
+            slow.write_all(b"\n").unwrap();
+        }
+        tell.send(()).unwrap();
+        drop(slow);
+    });
+    wait(1).unwrap();
+    told.try_recv().unwrap();
+    slowly.join().unwrap();
+}
+
 // 11
 #[test]
 fn a_torn_line_costs_itself_and_a_strange_one_closes_the_book() {

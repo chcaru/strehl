@@ -22,7 +22,7 @@ use std::collections::HashSet;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 #[path = "history-door.rs"]
 mod door;
@@ -560,19 +560,57 @@ fn checked(name: &str, what: &str) -> Result<String> {
     Ok(name.to_owned())
 }
 
-fn locked<T>(file: &File, lock: impl Fn(&File) -> Result<T, TryLockError>) -> Result<T> {
-    let begun = Instant::now();
+/// As long as this nothing is written by the one who has the file, and then somebody who
+/// waits is told so. While others go on, it only waits for its turn.
+const STUCK: Duration = Duration::from_secs(20);
+
+/// The file for oneself, until it is closed. Who only reads takes it so as well: readers
+/// that share it, one after the other, would never let a writer in.
+fn locked(file: &File, path: &Path) -> Result<()> {
+    locked_unless_stuck(file, path, STUCK)
+}
+
+/// Whoever asked first has it first. So nobody asks again and again: the system keeps those
+/// who wait in a row, and gives the file on to the next as it is let go. Only one who finds
+/// nobody there gets it at once.
+fn locked_unless_stuck(file: &File, path: &Path, stuck: Duration) -> Result<()> {
+    match file.try_lock() {
+        Ok(()) => return Ok(()),
+        Err(TryLockError::Error(error)) => return Err(error).context("locking the history"),
+        Err(TryLockError::WouldBlock) => {}
+    }
+    // It waits without an end, so in a thread. The lock is the file's, not the handle's. If
+    // it comes after this has given up, the thread has the last handle, and lets it go.
+    let mine = file.try_clone().context("locking the history")?;
+    let (tell, told) = std::sync::mpsc::channel();
+    std::thread::Builder::new()
+        .name("history-turn".into())
+        .spawn(move || {
+            let got = mine.lock();
+            drop(mine);
+            let _ = tell.send(got);
+        })
+        .context("locking the history")?;
+    // By its name: this handle answers nothing while it waits.
+    let written = || {
+        let now = std::fs::metadata(path).ok()?;
+        Some((now.len(), now.modified().ok()))
+    };
+    let mut was = written();
     loop {
-        match lock(file) {
-            Ok(got) => return Ok(got),
-            Err(TryLockError::Error(error)) => return Err(error).context("locking the history"),
-            Err(TryLockError::WouldBlock) => ensure!(
-                begun.elapsed() < Duration::from_secs(20),
-                "another program has held this photograph's history for 20 seconds. Nothing was \
-                 written; try again"
-            ),
+        match told.recv_timeout(stuck) {
+            Ok(got) => return got.context("locking the history"),
+            Err(_) => {
+                let now = written();
+                ensure!(
+                    now != was,
+                    "another program has held this photograph's history for {} seconds. Nothing \
+                     was written; try again",
+                    stuck.as_secs()
+                );
+                was = now;
+            }
         }
-        std::thread::sleep(Duration::from_millis(5));
     }
 }
 
@@ -590,9 +628,9 @@ impl History {
 
     /// What the first file has, if it was there, and the second copy beside it.
     fn read_beside(edits: &Path, mut file: Option<File>) -> Result<Option<Self>> {
-        let mut bytes = Vec::new();
+        let (mut bytes, path) = (Vec::new(), history_path(edits));
         if let Some(file) = &mut file {
-            locked(file, File::try_lock_shared)?;
+            locked(file, &path)?;
             bytes = whole(file)?;
         }
         // Under the lock: a writer in between would have written one more line into both.
@@ -693,8 +731,8 @@ impl History {
     /// taken back, nothing would say it any more.
     fn take_back_a_beginning(edits: &Path) -> Result<()> {
         let path = history_path(edits);
-        let mut file = OpenOptions::new().read(true).write(true).open(path)?;
-        locked(&file, File::try_lock)?;
+        let mut file = OpenOptions::new().read(true).write(true).open(&path)?;
+        locked(&file, &path)?;
         let now = Self::read(edits, &whole(&mut file)?);
         let word = [spare::GONE, render::NOT_ALONG];
         let stays = |l: &Line| word.iter().any(|w| l.why.starts_with(w));
@@ -724,7 +762,7 @@ impl History {
             .truncate(false)
             .open(&self.path)
             .with_context(|| format!("opening {}", self.path.display()))?;
-        locked(&file, File::try_lock)?;
+        locked(&file, &self.path)?;
         let bytes = whole(&mut file)?;
         let bytes = self.mended_by_the_spare(&mut file, bytes)?;
         let mut now = Self::read(&self.edits, &bytes);
@@ -828,7 +866,7 @@ impl History {
             edits.display()
         );
         let mut from = File::open(&self.path)?;
-        locked(&from, File::try_lock_shared)?;
+        locked(&from, &self.path)?;
         let mut bytes = whole(&mut from)?;
         if let Spare::HasMore(whole, _) = Spare::of(&self.edits, &bytes) {
             bytes = whole;
