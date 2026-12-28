@@ -276,8 +276,8 @@ def help(what=None, *, run=False):
 
 # Two picture lanes had read the screen and searched, and wrote by hand what these do: a bare name among twenty said nothing to them.
 WEIGH = {'arms': 'switches', 'price': 'what each costs', 'drawing': 'strength', 'judge': 'blind',
-         'sheet': 'beside shots', 'noise_in': 'grain', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
-WHOLE = ('first_look', 'lies_on', 'mix', 'pieces')              # on whole renders
+         'sheet': 'beside shots', 'noise_in': '', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
+WHOLE = ('first_look', 'lies_on', 'mix', 'pieces', 'stripes')              # on whole renders
 CLEAN = ('outline', 'crumbs', 'cover')                          # on a finished picture
 
 

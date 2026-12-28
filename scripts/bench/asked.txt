@@ -2106,6 +2106,43 @@ every island of the mask
 go to the next place
 which spots shall I accept
 
+[stripes]
+fine lines in the yellow
+a mesh over the bumps
+is this pattern real
+thin stripes next to the shiny spots when I zoom in
+it looks woven like cloth close up
+every second pixel is brighter
+little lines two pixels apart
+a screen door effect in my picture
+tiny regular lines on the shell that should not be there
+something like a comb beside the bright bumps
+does my finished picture have a grid in it
+count the striped places
+where are the stripes in this file
+zigzag or zipper lines round the highlights
+a net over the skin in the final picture
+moire in the finished file
+the surface looks like fabric at three hundred percent
+are these lines on the insect or did the merge write them
+did the new version get rid of the grid
+compare how much mesh is left in the two pictures
+a checkerboard of light and dark dots in the final file
+horizontal hairlines beside a bright dot
+vertical lines, very thin and evenly spaced
+find the regular pattern everywhere in the picture
+a map of the places with the fine grid
+the yellow bumps have a weave on them
+lines like on an old television
+strange fine ruling near the sparkles
+is the grid gone now
+how bad is the mesh in the picture that I chose
+a mask of the striped spots
+I see hatching where the skin should be smooth
+rows of tiny lines in the exported jpeg
+my print shows a fine raster beside the glints
+alternating bright and dark columns
+
 [outline]
 cut the beetle out of the picture
 remove the background
