@@ -277,7 +277,7 @@ def help(what=None, *, run=False):
 # Two picture lanes had read the screen and searched, and wrote by hand what these do: a bare name among twenty said nothing to them.
 WEIGH = {'arms': 'switches', 'price': 'what each costs', 'drawing': 'strength', 'judge': 'blind',
          'sheet': 'beside shots', 'noise_in': '', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
-WHOLE = ('first_look', 'lies_on', 'mix', 'pieces')              # on whole renders
+WHOLE = ('first_look', 'lies_on', 'mix', 'pieces', 'stripes')              # on whole renders
 CLEAN = ('outline', 'crumbs', 'cover')                          # on a finished picture
 
 
@@ -302,7 +302,7 @@ def screen():
     more = [n for n in CALLS if parts(n)['Group'] == GROUPS[-1]]
     weigh = [f'{n} ({WEIGH[n]})' if WEIGH[n] else n for n in WEIGH if n in more]
     out += _wrap(f'More pages: merges, {", ".join(weigh)}; whole renders, {", ".join(n for n in WHOLE if n in more)}; '
-                 f'drafts, {", ".join(n for n in CLEAN if n in more)}; '
+                 f'{", ".join(n for n in CLEAN if n in more)}; '
                  f'{", ".join(n for n in more if n not in (*WEIGH, *WHOLE, *CLEAN))}, render (a whole stack under a switch), python (what to install).'
                  + (sign if 'stack' in CALLS else ''), 110)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():

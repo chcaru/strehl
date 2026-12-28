@@ -270,6 +270,11 @@ its light at a kept place whether it is the merge that the record names, and tel
 another merge. `mix(under, over, mask, out)` lays parts of one render over another of the same stack, and `pieces(mask, {...}, out)` puts every part of the mask on sheets.
 How each was tried, and what fools it, stands in `experiments/agent-toolbox-build/masters`.
 
+**A finished picture** has no planes to hold it against. `stripes(picture, out)` finds in it, or in a master, the fine grid that a
+merge can write beside glints: lines two px apart. It names the cells, draws sheets and a map, and `.mask()` gives `mix` the
+places where another render goes in. A second picture of the same frame is asked by the same call: `s.also(t)`. Its record is
+`experiments/quality-fixes-2026-12-18/qf-stripes`.
+
 **Is one patch mended?** The print of `texture` cannot tell. Look at the planes, name the one that shows its skin, `plane=`,
 take `cell=` smaller than the patch, and read `.strength` and `.alike` in its cells before and after: both near 1 is
 mended. For the whole place add the two counts of weak cells, before and after: they say better or worse, not how much.

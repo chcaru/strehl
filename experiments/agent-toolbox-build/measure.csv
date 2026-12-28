@@ -20,3 +20,5 @@ date,lane,kind of work,lines,calls,hours,record
 2026-12-27,tb-history-on round 3,toolbox build,546,2,0.2,experiments/agent-toolbox-build/history-on/README.md
 2026-12-27,tb-review-history-on round 3,review,298,1,0.1,experiments/agent-toolbox-build/history-on/reviews/review-history-on.md
 2026-12-28,tb-pages-mend,toolbox mend,260,0,0.05,experiments/agent-toolbox-build/with-a-program.py
+2026-12-27,qf-stripes,picture,811,7,0.75,experiments/quality-fixes-2026-12-18/qf-stripes/README.md
+2026-12-27,qf-review-stripes,review,406,3,0.08,experiments/quality-fixes-2026-12-18/qf-stripes/reviews/review-stripes.md

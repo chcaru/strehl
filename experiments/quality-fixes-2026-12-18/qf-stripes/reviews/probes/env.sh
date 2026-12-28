@@ -1,0 +1,5 @@
+export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 PYTHONIOENCODING=utf-8 PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 LOCALAPPDATA='G:\strehl-work\qf-review-stripes\local' TEMP='G:\strehl-work\qf-review-stripes\tmp' TMP='G:\strehl-work\qf-review-stripes\tmp' STREHL_TEST_TMP='G:\strehl-work\qf-review-stripes\tmp'
+export BENCH_STORE='G:\strehl-work\qf-review-stripes\store' BENCH_PROGRAM='G:\strehl-work\help-run\bin\strehl-main-7da62a744.exe' BENCH_HISTORY='G:\strehl-work\help-run\bin\strehl-history-main-7da62a744.exe' BENCH_LOCKS='C:\strehl-scratch\impl\locks' BENCH_HOME='G:\strehl-work\qf-review-stripes\home' BENCH_LANE=qf-review-stripes STREHL_DECODE_THREADS=4 STREHL_READ_AHEAD_MB=2048 STREHL_PYRAMID_WORKERS=2
+D=/g/strehl-work/qf-review-stripes
+run() { L=$D/out/${LOG:-last.log}; timeout ${T:-165} python -B -u "$@" > "$L" 2>&1; echo "exit $?"; sed -E 's#[A-Z]:[\\/][^ "]*#(path)#g' "$L" | cut -c1-${C:-420} | tail -${N:-80}; }
+bg() { python -B -u "$D/$1" "${@:3}" > $D/out/$2.log 2>&1 & echo $! > $D/out/$2.pid; cat /proc/$!/winpid >> $D/out/$2.pid; }
