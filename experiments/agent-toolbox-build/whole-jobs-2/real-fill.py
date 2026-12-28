@@ -11,7 +11,8 @@ FILE is a stacks.json: {"stacks": {NAME: {"path": the shots, "map": the placemen
 HASH is the program's SHA-256, or its first twelve letters and more: --dry prints it. Another program is refused.
 --beside names the programs of a large build that must have rested for ten minutes. --stop is a file that is not there yet: make it, and
 the wait or the fill ends.
-It prints labels. Where the shots, the placement or their folder would stand in a line, also in one of the engine's, it says so instead.
+It prints labels. FILE says where shots lie. Each such path, the folder above it, and the name of either where it stands alone come out as
+labels, also in a line of the engine's, however short or common the name is: a folder called `a` makes a label of each lone `a`.
 BENCH_LOCKS must name the lock folder of the PC. There lies this job's ticket and its locks for as long as it waits and runs, as those of
 any job, and nothing after it. What the fill took is written down in the store alone; --share writes it into the lock folder, for all.
 No lock may be held round this, by whoever starts it either. The last line is what the fill took."""
@@ -26,19 +27,33 @@ import argparse, hashlib, json, os, pathlib, re                                 
 
 
 class Labels:
-    """A stream that never says where something lies: the names of the folders come out as labels, however a program wrote them."""
+    """A stream that never says where something lies: the places come out as labels, however a program wrote them. `places`: [(path or name,
+    label)]. The longest that fits counts, and what became a label is not looked at again."""
 
-    def __init__(self, under, secret):
-        self.under, self.secret = under, [(re.compile(r'(?:[\\/]+[?.][\\/]+)?' + r'[\\/]+'.join(
-            re.escape(part) for part in re.split(r'[\\/]+', str(at).rstrip('\\/'))), re.I), label) for at, label in secret]
+    def __init__(self, under, places):
+        self.under, self.labels = under, [label for _, label in places]
+        self.form = re.compile('|'.join(r'((?:[\\/]+[?.][\\/]+)?(?<![^\W_])' + r'[\\/]+'.join(
+            re.escape(part) for part in re.split(r'[\\/]+', at)) + r'(?![^\W_]))' for at, _ in places) or '(?!)', re.I)
 
     def write(self, text):
-        for form, label in self.secret:
-            text = form.sub(lambda _: label, text)
-        return self.under.write(text)
+        return self.under.write(self.form.sub(lambda m: self.labels[m.lastindex - 1], text))
 
     def __getattr__(self, name):
         return getattr(self.under, name)
+
+
+def places(known):
+    """What a file of stacks says of where shots lie: each path as it stands there and as Windows knows it, the folder above it, and their names."""
+    out = {}
+    for name, entry in known.items():
+        its = (entry.get('path'), entry.get('map')) if isinstance(entry, dict) else entry
+        for at, what in zip(its, ('shots', 'placement')):
+            for p in (pathlib.Path(at), pathlib.Path(at).resolve()) if at else ():
+                for place, label in ((p, f'<the {what} of {name}>'), (p.parent, f'<the folder above the {what} of {name}>')):
+                    for text in (str(place).rstrip('\\/'), place.name):
+                        if place.name:                                          # a drive alone says nothing
+                            out.setdefault(text.lower(), (text, label))
+    return sorted(out.values(), key=lambda its: -len(its[0]))
 
 
 ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -69,16 +84,13 @@ if not given.trial:
         sys.exit('--stacks, --label and --at are needed. Nothing was started')
     known = json.loads(pathlib.Path(given.stacks).read_text('utf-8'))
     known = known.get('stacks', known)
+    secret = places(known)
+    sys.stdout, sys.stderr = Labels(sys.stdout, secret), Labels(sys.stderr, secret)
     if given.label not in known:
         sys.exit(f'{given.label} is not in that file. It has: {", ".join(known)}')
     entry = known[given.label]
     folder, placed = (entry['path'], entry.get('map')) if isinstance(entry, dict) else entry
     folder = pathlib.Path(folder)
-    secret = [(at, f'<the {what} of {given.label}>') for at, what in ((folder, 'shots'), (folder.resolve(), 'shots'), (placed, 'placement'),
-                                                                     (placed and pathlib.Path(placed).resolve(), 'placement')) if at]
-    if len(folder.name) > 8:
-        secret.append((folder.name, f'<the shots of {given.label}>'))           # and its name alone
-    sys.stdout, sys.stderr = Labels(sys.stdout, secret), Labels(sys.stderr, secret)
     if not folder.is_dir() or placed and not pathlib.Path(placed).is_file():
         sys.exit(f'the shots of {given.label}, or its placement, are not there. Nothing was started')
 

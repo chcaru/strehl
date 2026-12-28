@@ -106,11 +106,10 @@ def available():
 
 
 def sha(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        while block := f.read(1 << 24):
-            h.update(block)
-    return h.hexdigest()
+    try:
+        return pace.closed.sha(path)
+    except MemoryError as why:
+        raise Refused(str(why)) from None
 
 
 # ---- where nothing may be written ----
@@ -575,7 +574,7 @@ def fold(stack, recipe=None, program=None, switches=None, out=None, keep_picture
         (part / 'run.json').write_text(json.dumps(seen, indent=1), 'utf-8')
         if not good:
             place = place.with_name('%s.failed-%s' % (name, time.strftime('%Y%m%dT%H%M%S')))
-        part.rename(place)
+        pace.closed.patiently(lambda: part.rename(place))       # its program is ended, and may hold the log for a moment still
         note('%s %s: exit %s %s master %s, capture unchanged %s' % (
             label, name, seen['exit'], seen['stopped'], seen['master'], seen['capture_unchanged']))
         return seen | {'folder': str(place), 'again': True}

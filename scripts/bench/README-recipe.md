@@ -48,6 +48,11 @@ What the driver does, so that you need not:
   itself. With `BENCH_LOCKS` set, `render.fold` and a new window refuse inside `render.held`, which
   is a small job's turn, and wherever the program that started yours holds a lock. `python
   scripts/bench queue` has the rest.
+- **What a render may run beside.** Programs that rest, however large they are. Never a compiler or a
+  prover at work, or another large build: they take memory by leaps. No rule that looks back keeps
+  room for one that leaps higher than it did in the half hour before, or that had not leapt at all.
+  Then a program of somebody else fails, and not the render alone. So start it when the build is
+  done, or let it wait for that: `attend(lambda: render.fold(...), beside=('cc1plus', 'link'))`.
 - **It stops** its own render under 10 GB of free memory, after 15 minutes, or when the PC can promise less than 3 GB more. A stop ends the program and all that
   the program started, before the lock is given back. So does the program's own end: nothing works on without a turn.
   The runs of `look`, `develop`, `window` and `fold` end in the same way, also when your own program is ended by force;

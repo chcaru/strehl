@@ -232,7 +232,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
     files = [(p.name, p.stat().st_size, p.stat().st_mtime_ns)
              for p in sorted(stack.iterdir()) if p.is_file()]
     def held():                                             # by what they hold, not by their paths
-        return [_sha(program.read_bytes()), _sha(pathlib.Path(map).read_bytes()) if map else None, _reads.named(switches)]
+        return [_closed.sha(program), _closed.sha(map) if map else None, _reads.named(switches)]
     (build, placed, names), shots_were = held(), _reads.shots_as_they_are(stack)
     asked = json.dumps([build, str(stack), files, place, turn, switches, placed] + ([names] if names else []))
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
@@ -342,8 +342,8 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
         raise RuntimeError(str(why).replace(str(log), str(store / 'last-fill.log'))) from None
     finally:
         shutil.rmtree(work, ignore_errors=True)
-        with contextlib.suppress(OSError):              # somebody reads the last one now
-            log.replace(store / 'last-fill.log')
+        with contextlib.suppress(OSError):              # somebody reads the last one now, or an ended engine still holds this one
+            _closed.patiently(lambda: log.replace(store / 'last-fill.log'))
     _write(note, {'kept': kept.name, 'stack': str(stack), 'place': place})
     return _placed(Window(kept, program, store, turn), place, note)
 
@@ -366,7 +366,7 @@ def _from_disk(folder, at, size, store, turn, program):
         w = Window(folder, program, store, turn, list(_upright(place, picture, -w.turn)))
     for told in (*(w.refused or ()), *(f'in the fill the engine said WARNING: {t}' for t in w.warnings or ())):
         _aloud(told)
-    if program and pathlib.Path(program).is_file() and not _sha(pathlib.Path(program).read_bytes()).startswith(w.build[:12]):
+    if program and pathlib.Path(program).is_file() and not _closed.sha(program).startswith(w.build[:12]):
         _aloud(f"another build filled this window: fold, finish and why want filled_by='{w.build[:12]}', for a look only")
     return w
 

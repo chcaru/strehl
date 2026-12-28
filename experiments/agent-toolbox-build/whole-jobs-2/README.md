@@ -169,7 +169,7 @@ seen: to read all shots for a hash would take as long as the render.
 
 ## Tests
 
-Twenty-five new ones in `scripts/test-bench-whole.py`, now 81 in all, with a made-up engine, made
+Twenty-five new ones in `scripts/test-bench-whole.py`, 81 in all at the time, with a made-up engine, made
 folders and a name of their own for the turn. Ten of them came after the reading. In some of them real
 programs are planted: one takes memory and gives it back again and again, one takes it once the job
 runs. Their memory counts twentyfold, so that the PC is not burdened.
@@ -187,6 +187,82 @@ runs. Their memory counts twentyfold, so that the PC is not burdened.
   9, `-replay` 18, `-m1` 43, none skipped, and the examples of the four pages near this change. The
   rest of `test-help.py` was not run with it.
 - `real-fill.py` has run on made stacks with a made-up engine alone.
+
+## The tests on a PC that is busy
+
+Added after the merge. On main, with five to eight lanes building beside it, five tests failed that
+pass alone. In the slowest of those runs the set took 1.7 times as long as on a calm PC. All five
+measured real seconds:
+
+- `test_two_lanes_that_ask_in_turn_do_not_shut_the_small_jobs_out` wanted no 15 seconds without a
+  small job. On a slow PC a single whole job takes longer. Now it counts the whole jobs between two
+  small ones: 7 of 14 at the most. Without the rule under test it is all of them.
+- `test_who_leaves_without_having_run_hands_no_sign_on` gave each program a second at which to leave.
+  On a slow PC the first had left before the last had begun. So the sign went up once, or never. Now a
+  file tells each when to leave, and the time from there to the next sign must be long enough. It
+  cannot be too long.
+- `test_b_and_c_a_stream_of_small_jobs` wanted the whole job to begin within 9.5 seconds. Now it
+  counts the small jobs that begin before it: two at the most. That it does not linger is asked on a
+  planted clock.
+- `test_attend_waits_for_programs_that_work` had a program that computes, and wanted half a second of
+  processor time in each second. On a busy PC it did not get that, and counted as one that rests. Now
+  half a second of nine is enough. In use it is half a second of thirty.
+- `test_one_whose_parent_holds_a_lock_refuses_at_once` gave a program 20 seconds to begin and to end.
+
+**The whole set was looked through for others.** No line says any more that something is over within
+so many seconds. A rule about time runs on a planted clock, where a second is a look: seven tests.
+Else a test waits until a thing is so, for ten minutes at the most, and asks for order, for number, or
+that nothing came too early.
+
+**Does it depend on another set beside it?** No. Each test has its own lock folder, its own name for
+the turn, its own store and planted memory. What another set takes is processor time, disk and memory.
+The first two make this one slower and change no answer. Where the PC can promise nothing at all any
+program fails, and so does a test. The length of a run is no measure of the bench: 551 to 652 seconds
+here with no load of mine.
+
+**A fault of the bench came to light**, under a first made load that was too heavy by far: it left the
+engine no processor at all, for the bench starts that below normal. A render that was ended after a
+quarter of an hour ended in `PermissionError`, and its folder with the log was deleted. Windows had
+not yet let go of the log. The call tries again for two seconds now, and waits for up to a minute, and
+no longer ten seconds, until all that the job started is gone. The same for a window: its log stayed
+as `fill-...log`, and `last-fill.log`, which the message names, was the one of an earlier fill. Both
+tests failed first.
+
+**A `MemoryError` in `render.sha`** ended `test_a_kept_render_is_known_by_what_the_files_hold` once on
+main. It was no limit of another test: the one guard that the bench can lay on a program, in
+`rows.py`, is called by that program alone, and no test calls it. So the PC had nothing to promise at
+that moment. The same evening programs of the made load were refused 300 MB several times. ARGUED, for
+nobody saw the room at that moment. The read asked for 16 MB, were the file ever so small, and a job
+hashed its program by reading all of it at once. Now a file is read through a quarter of a MB, in all
+four places of this path. Where even that is refused it tries again for half a minute, and then says
+in words that the PC can promise no more. The test failed first: 16 MB for the hash, where 2 are
+allowed.
+
+**The proof.** MEASURED on the last code of the bench, one after the other, beside a made load: 86 of
+86 in 996 seconds, 86 of 86 in 978, 86 of 86 in 972. Without it: 86 of 86 in 650. The load was four
+programs of one thread and 300 MB each, one at normal and three below normal priority. It and the set
+had the same two of the 32 threads of this PC. That made the set 1.5 times slower. The slowest run on
+main was 1.7 times slower. Two tests were made sharper after that,
+`test_three_that_wait_for_a_lock_...` and `test_the_script_for_the_one_real_fill`. They passed three
+times more beside the same load. No whole run beside a load as heavy as that one was made: one, with
+the set and the load on a single thread, was stopped after 23 tests, none of which had failed.
+
+Under the first load, with the engine starved, the set took 9 and 11 times as long. It was an earlier
+state of the tests, and some failed for the two faults above and for the limit of a quarter of an
+hour. None of the five did.
+
+- 23 more changes to the bench and the script, for the tests that were written anew. All are caught.
+  Three were not at first: how long the small jobs may go, that a whole job does not linger, and a
+  label within a label. The tests were made sharper, or the right one was named. The 60 from before
+  were put to the new tests: all are caught.
+- What `beside=` looks at has a test of its own, with planted programs: processor time, a new program,
+  memory that moves. The last two had none. They worked, so the test was seen to fail on breakages
+  alone.
+- A stop file that does nothing ends its test now, after two minutes, and it fails. It hung for 8
+  hours.
+- `real-fill.py` left names of eight letters and fewer as they are. Now it makes a label of what the
+  file of stacks names as a place of shots or of a placement: each path, the folder above it, and the
+  name of either alone, whatever it looks like. The test failed on the script as it was.
 
 ## The one real fill
 

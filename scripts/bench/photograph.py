@@ -92,11 +92,7 @@ def fingerprint(path):
     note = home() / 'known' / (digest(str(path), s.st_size, s.st_mtime_ns) + '.json')
     known = read(note)
     if known is None:
-        h = hashlib.sha256()
-        with open(path, 'rb') as f:
-            while block := f.read(1 << 24):
-                h.update(block)
-        known = h.hexdigest()
+        known = closed.sha(path)
         write(note, known)
     return known
 
