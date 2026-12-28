@@ -130,5 +130,6 @@ class Grid:
             said += (' The one named:' if len(some) == 1 else f' The worst {len(some)}, what is drawn most strongly and is gone first:')
             said += ''.join(f'\n  {k}: {p.x}, {p.y}  plane {p.plane}, strength {p.strength:.0f}, kept {p.kept:.2f}' for k, p in enumerate(some))
             said += ('\nLook at each beside its plane before you mend: lost(w, (x, y), size=60, plane=..., shots=False). A mend at the rim of a blurred glint lays a blurred '
-                     'disc over a sharp one. fold(w, inside=this.only(0, 3)) mends the ones that you chose.')
+                     'disc over a sharp one. fold(w, inside=this.only(0, 3)) mends the ones that you chose.'
+                     '\nA lost hair stands far down in .all: near it, x and y its place, type [p for p in this.all if (p.x - x)**2 + (p.y - y)**2 < 150**2][:20]')
         return said

@@ -41,8 +41,9 @@ was not tried.
   program whose version ends in `-dirty`, `17516c6b44fa-dirty`, and that program is not kept. A clean
   program that is kept (`d496e64911e1`) gave the same bytes before. VERIFIED from the records.
 - The scarab's windows and the dragonfly's were filled by clean programs that are kept
-  (`4a4f8f8e2c1e`, `3b8b01912771`). The beetle's window was filled by `1fd75c77b23c-dirty`: nothing
-  here rests on it.
+  (`4a4f8f8e2c1e`, `3b8b01912771`). The beetle's window was filled by `1fd75c77b23c-dirty`, and one
+  result rests on it: the beetle's half of line A, 17 of 20. The scarab's half does not, nor does any
+  other figure here, nor a picture for the owner.
 - The places were folded by the clean program of main, `dd47e97d3`. So each fold is of another build
   than the fill, and each says "for a look only".
 
@@ -156,16 +157,20 @@ of it or more come first, by how strongly the lost part is drawn; under .12 they
 stand last in `.all`. Twenty are named, none within 40 px of a worse one. The words "mends them all"
 are gone, and the page says what a mend at a false place does.
 
-Line A is OPEN: the reading is not mine. `python -B worst.py scarab-3` and `python -B worst.py beetle`
-wrote four sheets each, the twenty of now shuffled with the twenty of the first order; no place is in
-both. I have not looked at them. The four of `scarab-3` are `worst-scarab-3-1.png` to `-4.png`;
-`worst-scarab-3.png` is the third sheet of `scarab`. `python -B worst.py NAME count` and the numbers
-called real count them. The beetle's window was filled by a program that ends in `-dirty`.
+Line A PASSED, by the reader's blind reading: **19 of 20** real on the scarab's third place and **17
+of 20** on the beetle, of the first order 1 and 0. MEASURED by the reader. `python -B worst.py
+scarab-3` and `python -B worst.py beetle` wrote four sheets each, the twenty of now shuffled with the
+twenty of the first order; no place is in both. I have not looked at them. The four of `scarab-3` are
+`worst-scarab-3-1.png` to `-4.png`; `worst-scarab-3.png` is the third sheet of `scarab`. `python -B
+worst.py NAME count` and the numbers called real count them. The beetle's half rests on a window that
+a program ending in `-dirty` filled; the scarab's half does not.
 
 The reader's 22 lines on the dragonfly, wiped whole (`python -B lines.py dragonfly`): **22 of 22** are
 in the whole list, 3 of 22 before the wiping, and none of them is soft. MEASURED. But only 3 of them
 are among the first hundred: on that wing 2,461 places are named, and torn glints are stronger than a
-hair. **Whoever looks for hairs will not find them in the worst twenty.**
+hair. **The worst twenty are for points, not for hairs:** they hold 2 of the 22. Of the places of
+`.all` within 150 px of its line, 20 of 22 lines are among the first twenty. MEASURED by the reader.
+The print and the page say so, with the line to type.
 
 **The edge.** Line 1 (c) stays FAILED as it was set. The new line, set before its run:
 
@@ -191,7 +196,11 @@ farther from the shot than the finished picture at 8 of 8, 4 away at 6 of 8, 2 a
 
 **Tests.** Eight of the reader's twenty removals had turned no test red. Now all twenty turn one red,
 and ten more that take out what this round added. MEASURED with the reader's script, of which I
-changed one removal to fit the new code.
+changed one removal to fit the new code. Of ten new ones of his, five went unseen. A test that draws a
+torn glint against the disc of a blurred one now sees two of them: the finest band made a coarse one,
+and the finest detail taken from the last pair of planes. MEASURED. Three are still unseen: that the
+strength counts how much is kept, that no place reaches over the edge of the window, and, where no
+program is named, that `through(name)` gives the card.
 
 ## The two pictures for the owner
 
@@ -210,11 +219,20 @@ layer and the sharpening, for these two windows hold no `finish.json`.
 asking were written, 30 of 30 after; 14 of those are called a guess. MEASURED, and weak: I wrote the
 questions first and the ways after, and knew them both. The reader's own thirty, written before he
 read the ways, found their call 20 times. Ways were added from his ten misses, none of them his words:
-29 of 30 now. That set is seen data from here on.
+30 of 30 now. That set is seen data from here on.
+
+**My ways took questions from other calls.** After main d49309ab2 eight kept questions that main
+answers rightly had another call first. So 8 of my ways were taken out and 21 narrowed, and the twelve
+that I had added to the page of `fold` ("mend a torn glint", "bring back a hair", "a mask" and so on)
+are gone too. Five phrases on the pages of `lost` and `through` were changed for the same reason. Now
+no kept question of main is lost, and where the search voices no doubt its first name is right at
+.828, as on main. The price: of thirty new questions of the reader `through` was found at 5 of 10.
+Five ways were added from those misses: 28 of the 30 now, `through` 10 of 10, and that set is seen
+data too. MEASURED.
 
 ## The tests
 
-`python scripts/test-bench-near.py`: 30, all pass. Every set, on this branch after main d3472f220 was
+`python scripts/test-bench-near.py`: 31, all pass. Every set, on this branch after main d3472f220 was
 merged, first with no program named and then the sets that want one with main's programs. MEASURED.
 
 | Set | Tests, without a program | Skipped |
@@ -231,7 +249,7 @@ merged, first with no program named and then the sets that want one with main's 
 | `test-bench-m1` | 43, all sound | 21 |
 | `test-bench-masters` | 99, all sound | 0 |
 | `test-bench-measure` | 27, all sound | 0 |
-| `test-bench-near` | 30, all sound | 0 |
+| `test-bench-near` | 31, all sound | 0 |
 | `test-bench-outline` | 28, all sound | 0 |
 | `test-bench-p1` | 69, all sound | 35 |
 | `test-bench-remake` | 40, all sound | 0 |

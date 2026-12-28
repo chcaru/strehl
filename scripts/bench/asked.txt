@@ -794,6 +794,11 @@ run only the last row of the finish on other light
 only the last step of the finish, with changed light
 exchange one spot of the finished picture
 swap a part of the final image for my repair
+a frame in the colours and contrast of the published picture
+one exposure in the look of the finished animal
+drop a corrected spot in and keep the later steps
+the curves and the sharpening of the final, on a plane
+the whole recipe of the finished picture on other pixels
 
 [look]
 show me the picture

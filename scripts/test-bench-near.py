@@ -294,6 +294,29 @@ class Everywhere(Windows):
             only = {(16 * j + 8, 16 * i + 8) for i, j in np.argwhere(d.falls & ~d.real)}
             self.assertTrue(only <= {c[:2] for c in wiped.cells})
 
+    def test_a_torn_glint_comes_before_the_disc_of_a_blurred_one(self):
+        """Both are drawn, by light. The merge holds the bright glint whole and lacks the small one. The bright one's disc, planes away, is drawn more
+        strongly than the small glint is, and the merge lacks it too, as it should."""
+        def spot(x, y, r, bright):
+            i, j = np.indices((240, 240))
+            return np.where(np.hypot(i - y, j - x) < r, np.float32(bright), 0)
+        dark, bright, small = 20, (70, 120), (180, 120)
+        disc = lambda k: soft(spot(*bright, 2 + .9 * abs(k - 3), 30000 / (1 + .3 * abs(k - 3))), .6 + .12 * abs(k - 3))
+        points = sum(spot(small[0] + q, small[1] + v, 1.2, 1500) for q, v in ((-4, -3), (3, -4), (0, 1), (5, 4), (-5, 5)))
+        glint = lambda k: soft(points, np.hypot(.5, .8 * abs(k - 15)))
+        light = [np.repeat((dark + disc(k) + glint(k))[..., None], 3, 2) for k in range(30)]
+        true = np.repeat((dark + disc(3) + glint(15))[..., None], 3, 2)
+        torn = np.repeat((dark + disc(3))[..., None], 3, 2)
+        with tempfile.TemporaryDirectory(dir=self.room.name, ignore_cleanup_errors=True) as folder:
+            w = kept(Path(folder) / 'two', light, true)
+            found = lost(w, at='grid', master=torn)
+            side = [np.hypot(p.x - small[0], p.y - small[1]) < 40 for p in found.all]
+            first = side.index(False)                                           # small glint, then disc: and none of the small one's after it
+            self.assertEqual(side, [True] * first + [False] * (len(side) - first))
+            self.assertGreater(first, 0)
+            self.assertGreater(found.all[first].strength, found.all[0].strength)
+            self.assertTrue(found.places and all(np.hypot(p.x - small[0], p.y - small[1]) < 40 for p in found.places))
+
     def test_a_disc_of_blurred_light_is_not_named_and_stands_last(self):
         """The glint is whole in the merge. A second one that only blurred planes show is a disc: its drawing is real by the band, and has no finest detail."""
         g = object.__new__(GR.Grid)
