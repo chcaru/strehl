@@ -73,3 +73,33 @@ restoration, and the shot, as this lane laid it in, went through neither. So a s
 beside the first, and it is written here before it is run: the same shots, the same parts, the same
 distance and the same controls, but the shot goes through the layer and the restoration too. It is read
 by the same 0.90, and it does not turn the line into a passed one.
+
+## The second round, after the review
+
+The review asked for three things: hold three specks back, end five cut borders, and search the fallen
+lights again, colour by colour. Its lines, set by the root session and written here before any figure of
+the round:
+
+- The reviewer's own search, colour by colour, finds 0 real specks that are dimmer by over a fifth, and
+  0 hairs that are shorter, thinner or gone.
+- 0 px of the black ground are lit.
+- No cut border at the five places, seen at 5 times.
+- No mend that was nearer the sharp shot before the round is farther from it after.
+
+What the author runs for them, written before it is run:
+
+- **The search.** Red, green and blue each by itself, over every px that a part or its look moved by over
+  half a step. A light is a px whose colour, as the mean within 1.3 px less the mean of the ring from 2.8
+  to 5.6 px, is the highest within 1 px and stands 4 steps or more. It fell if under four fifths of that is
+  left within 1 px. Every place that is named is looked at beside the newer final, the candidate, the
+  shot through the whole finish, and the planes in which that colour has a point there, of all depths.
+- **Real** is a point that stands in neighbouring planes at one depth and grows into a disc on both sides
+  of it. The rim or the grain of a blurred glint is not. A real light that fell gets its disc held back,
+  and the search is run again, until it names no real one.
+- **What the search must find first**: the three specks of the review, in the first candidate, and 20
+  points of a single colour, 4 to 20 steps high, wiped by hand. All must be named.
+- **Nearer.** For every mend the root mean square distance over its part from the shot through the whole
+  finish, before and after the round, over the px of the part as it is after the round. A carried part is
+  held against that shot like a new mend: 0.90 or less of the newer final's distance.
+- **Hairs.** Lines of 4 px or more, by a filter 13 px long, in each colour by itself. One that holds under
+  seven tenths is looked at. The two roots must be whole.
