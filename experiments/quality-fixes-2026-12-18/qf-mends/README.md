@@ -432,6 +432,11 @@ eye at 7 times and in the fine step alone, so none was left out.
 
 ![the arm and seven more: newer final, before, now; beside each the fine step alone](both-2-discs.jpg)
 
+**The lines of this round were not committed before its first run**, and they should have been. They are
+the root's, given in words before the round, and none was changed. The radii of the last three places
+were tried by eye with the pictures in view: 9 and then 8 px at 3348,5711, and 7, 5 and again 7 px at
+3110,5583.
+
 | Asked | Result |
 | --- | --- |
 | The grid, by the call | newer final 10, before 3, now 3; none new |
@@ -447,10 +452,12 @@ cell of 8 px. The file lies 44 px to the right of the array that the reviewer co
 multiple of 8, so the two ask other px. The same code gives 36 and 9 in the one frame and 26 and 17 in
 the other (MEASURED, `grid_again.py`).
 
-**What 0 can hide.** 73 of the 173 places lie in a window, and the reviewer asked the sharp planes
-about those. One is not settled: 2584,2985, red 22 to 13, where a corner of the grid lies on it. 100
-lie where no shot is kept, and there it is two pairs of eyes. The reviewer measured that the search is
-sure of only a quarter to a half of the faint lights.
+**What 0 can hide.** One place is new in the list: 2483,4504, red 10 to 8. No px of it moved. It lies
+beside the disc at 2496,4511, and the ring that it is measured against is brighter again. 73 of the
+173 places lie in a window, and the reviewer asked the sharp planes about those. One is not settled:
+2584,2985, red 22 to 13, where a corner of the grid lies on it. 100 lie where no shot is kept, and
+there it is two pairs of eyes. The reviewer measured that the search is sure of only a quarter to a
+half of the faint lights.
 
 **The other way round**, lights that the file adds where the grid was: 48 places before and 46 now, over
 10 steps and more than twice the newer final's (`both_check.py both-2 added`). The two false or doubtful
