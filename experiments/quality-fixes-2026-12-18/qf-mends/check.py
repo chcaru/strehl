@@ -1,6 +1,6 @@
-"""The pass lines, on finished pictures of 16 bits: python -B check.py nearer | nearer-whole | still | lights | seams
+"""The pass lines, on finished pictures of 16 bits: python -B check.py nearer | nearer-whole | still | lights | cells | seams
 
-nearer: line 1, each mend and its three controls. nearer-whole: the second figure, with the shots through the whole finish. still: lines 2 and 3. lights: line 4, first with twenty lights wiped by hand.
+nearer: line 1, each mend and its three controls. nearer-whole: the second figure, with the shots through the whole finish. still: lines 2 and 3. lights: line 4, first with twenty lights wiped by hand. cells: line 4, the hairs.
 seams: the step along the edge of each part, and the grain, which no line judges. Kept: out/check-NAME.json."""
 from picture import *                                                           # noqa: F403
 S = __import__('bench.stripes', fromlist=['without'])
@@ -195,6 +195,19 @@ def lights():
     return {'wiped': len(found), 'named': int(sum(hit)), 'fell': out}
 
 
+def cells():
+    """The cells of 16 px in which the merge of the newer final keeps a half or more of what the planes draw, and the merge with the mends does not."""
+    out = {}
+    for name in WINDOWS:
+        w, v = opened(name), base(name)
+        light, m, _, _ = state(name)
+        before, after = (lost(w, at='grid', master=a, most=None).cells for a in (v, v + (m > 0)[..., None] * (light - v)))
+        had = {c[:2] for c in before}
+        out[name] = {'lost before': len(before), 'lost after': len(after), 'newly lost': [[round(float(q), 2) for q in c] for c in after if c[:2] not in had]}
+        print(name, out[name], flush=True)
+    return out
+
+
 def seams():
     """Along the edge of each part, the difference across 2 px in the candidate over the same in the newer final and in the shots; and the grain in what lies flat."""
     old, new, shot = file('newer'), file('candidate'), file('shots')
@@ -216,4 +229,4 @@ def seams():
 
 if __name__ == '__main__':
     for what in sys.argv[1:]:
-        (OUT / f'check-{what}.json').write_text(json.dumps({'nearer': nearer, 'nearer-whole': lambda: nearer('-whole'), 'still': still, 'lights': lights, 'seams': seams}[what](), indent=0))
+        (OUT / f'check-{what}.json').write_text(json.dumps({'nearer': nearer, 'nearer-whole': lambda: nearer('-whole'), 'still': still, 'lights': lights, 'cells': cells, 'seams': seams}[what](), indent=0))

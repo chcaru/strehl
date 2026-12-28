@@ -38,7 +38,7 @@ def laid(t, which, parts, keep=True):
         return was(file, frame, size)
     T._picture = copied
     try:
-        v = t.lay(*parts, bare='shots' in which and not which.endswith('whole'))
+        v = t.lay(*parts, bare=which not in ('candidate', 'soft', 'far') and not which.endswith('whole'))
     finally:
         T._picture = was
     np.save(OUT / f'finished-{which}.npy', v.codes)

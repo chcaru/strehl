@@ -65,7 +65,7 @@ REFUSED = {
     },
 }
 # Small discs that were taken out of a mend by hand, x, y, px: each because of a line that failed, which README.md tells
-HOLD = {'one': [], 'two': [], 'three': []}
+HOLD = {'one': [], 'two': [(1855, 3476, 9), (1952, 3434, 7)], 'three': [(3176, 1489, 7), (3792, 2660, 7)]}
 # For the control with mends on purpose: places whose figures were seen before, so that none of them is drawn by lot
 SEEN = {'one': [(4616, 4544), (4632, 4816), (4520, 4812), (4560, 4644), (4576, 5012), (4304, 4972), (4528, 4508), (4252, 4668), (4104, 4532)], 'two': [], 'three': [(4224, 2400)]}
 # Mended on purpose, four a window by lot of those that `lost` calls soft: what the author's eye saw on the sheets, written before any figure was read.
@@ -75,3 +75,14 @@ SOFT_SEEN = {
     'two': {(2264, 3048): True, (1608, 2684): True, (2444, 2636): 'a good mend', (1696, 3808): 'a glow over black ground, no drawing under it'},
     'three': {(3528, 1884): True, (3424, 1536): True, (4024, 2492): 'a good mend', (3912, 2560): 'two discs over plain dark skin, next to no drawing under them'},
 }
+# The three on the sheet for the owner: window, x, y, the shot, what is seen; and the words under them
+SHOWN = [
+    ('one', 4168, 5008, 140, '1. A yellow smear beside the glint hid a fine blue line.'),
+    ('one', 4340, 5312, 132, '2. A smear and rings lay over a hair and dark skin.'),
+    ('two', 2060, 3140, 120, '3. A pale ring stood round the glint.'),
+], [
+    'The rings and smears came from shots in which the glint was out of focus. In each place the few sharp shots are merged anew.',
+    '195 places beside glints and the roots of 2 hairs were mended. Only a quarter of the animal could be searched so far.',
+    'These three are among the clearest. You see it zoomed in, and hardly on a whole screen. The black ground is unchanged.',
+    'For this photograph only. No reader who does not know the sides has judged it yet.',
+]
