@@ -3,8 +3,8 @@
 A candidate of the green scarab: the newer final with 195 places beside glints and the roots of 2
 hairs merged anew, from the few shots that are sharp there, inside the three windows of its shots
 that were kept. For this photograph only, not timed, not cleared. The pass lines were committed
-before any run, in [pass-lines.md](pass-lines.md). Of the lines 0 to 4, which were measured, 1, 2 and 4 failed
-as they are written. Everything below was run and read by the author, and nobody has reviewed it.
+before any run, in [pass-lines.md](pass-lines.md). Of the lines 0 to 4, which were measured,
+1, 2 and 4 failed as they are written. Everything below was run and read by the author, and nobody has reviewed it.
 
 ![Three of the mends at three times: the sharp shot, the newer final, the candidate](three-mends.jpg)
 
