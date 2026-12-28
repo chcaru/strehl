@@ -67,9 +67,9 @@ OUT = (                                             # test, file, what stands th
     ('ThePage.test_it_says_what_is_here', HELP, 'has = pins.here(name, package)', 'has = version'),
     ('ThePage.test_it_says_what_is_here', HELP, "'not here' if has is None else ", ''),
     ('ThePage.test_it_says_what_is_here', HELP, 'to {newest[0]}.{newest[1]}; the tests', 'or newer; the tests'),
-    ('ThePage.test_it_says_which_of_them_a_start_loads', HELP, 'every start loads five of them. pillow', 'every start loads them. pillow'),
-    ('ThePage.test_the_first_screen_is_still_one_screen', HELP, "    out.append('')\n    for group in GROUPS[:-1]:",
-     "    out += ['', '', 'What to install: python']\n    for group in GROUPS[:-1]:"),
+    ('ThePage.test_it_says_which_of_them_a_start_loads', HELP, 'every start loads four of them. pillow', 'every start loads them. pillow'),
+    ('ThePage.test_the_first_screen_is_still_one_screen', HELP, "    out.append('')\n    if other :=",
+     "    out += ['', '', 'What to install: python']\n    if other :="),
     ('ThePage.test_the_first_screen_is_still_one_screen', HELP, ', python (what to install)', ''),
 )
 

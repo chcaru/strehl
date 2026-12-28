@@ -553,7 +553,7 @@ class Pages(unittest.TestCase):
             crumb = said('I want to take a crumb off an eye')
             self.assertRegex(crumb, r'to ".*":\s+cover \(a call\)')
             self.assertIn('retouch is not built, and by hand it goes so', said('straighten a leg that is bent'))
-            self.assertRegex(said('delete the old shots'), r'to ".*":\s+guards \(what cannot be taken back\)')
+            self.assertRegex(' '.join(said('delete the old shots').split()), r'to "delete the old shots": guards \(what cannot be taken back\)')
             self.assertIn('Nothing here fits', said('zymurgy'))
             self.assertEqual((Path(t) / 'help-found-nothing.txt').read_text(), 'zymurgy\n')
 
