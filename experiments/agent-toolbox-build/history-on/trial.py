@@ -561,6 +561,10 @@ def trial(t, photo):
     t.take(photo)
     (t.run / 'strehl-keeps.json').write_text(KEEPS, 'utf-8')          # this script is the person of a copy
     t.start()
+    if t.args.made:                                 # a photograph has its key from Develop
+        key = {'key': 'ground', 'pedestal': 1e-4, 'threshold': 1.8e-4, 'softness': 1.0}
+        t.step(lambda s: s.update(backdrop=key), person=True, name='the ground is black')
+        t.rest()
     begun = t.model('begin')['settings']
     carried, box = layers_of(begun), None
     if (t.args.layer or t.args.made) and not carried:
@@ -580,7 +584,7 @@ def trial(t, photo):
 
     say('2  the person\'s undo')
     got = t.model('undo', person=True)
-    took = next(line for line in lines if line['do'] == 'step' and line['by']['kind'] == 'person')['n']
+    took = next(line for line in lines if line['do'] == 'step' and line.get('name') == 'a person\'s own')['n']
     check('it takes the person\'s own step from under seventy', got.get('done', {}).get('took') == [took], json.dumps(got.get('done', got))[:300])
     t.rest()
     stands(t, want, was)
