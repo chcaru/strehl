@@ -299,7 +299,9 @@ fn a_whole_line_before_a_piece_at_the_end_is_not_passed_over() {
                 "the same" => Some(text.clone()),
                 _ => None,
             };
-            spare.map(|s| std::fs::write(history_spare_path(&photo.edits()), s).unwrap());
+            if let Some(spare) = spare {
+                std::fs::write(history_spare_path(&photo.edits()), spare).unwrap();
+            }
             let mut history = photo.open();
             assert!(history.read_only().is_some(), "{called}: passed over");
             let done = shut(&mut history, &photo.edits());

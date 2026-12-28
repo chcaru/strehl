@@ -222,7 +222,13 @@ fn a_layer_does_not_open_the_black_key_beside_itself() {
         let all = [0, 0, SIZE[0], SIZE[1]];
         let (lit, was) = (stage.region(all), bare.region(all));
         let mut beside = 0;
-        for (i, (a, b)) in lit.chunks_exact(3).zip(was.chunks_exact(3)).enumerate() {
+        for (i, (a, b)) in lit
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .zip(was.as_chunks::<3>().0)
+            .enumerate()
+        {
             let (x, y) = (i as u32 % SIZE[0], i as u32 / SIZE[0]);
             match on(x, y) {
                 true => assert_ne!(a, b, "{key:?} at {x}, {y}"),
@@ -235,13 +241,18 @@ fn a_layer_does_not_open_the_black_key_beside_itself() {
         );
         // A piece is what it is in the whole.
         let part = stage.region([240, 90, 260, 110]);
-        for (row, line) in part.chunks_exact(60).enumerate() {
+        for (row, line) in part.as_chunks::<60>().0.iter().enumerate() {
             let at = ((90 + row) * SIZE[0] as usize + 240) * 3;
             assert_eq!(line, &lit[at..at + 60], "{key:?}, row {row}");
         }
         for stride in [1, 2, 4] {
             let (drawn, black) = (view(&image, &recipe, stride), view(&image, &plain, stride));
-            let pixels = drawn.rgb.chunks_exact(3).zip(black.rgb.chunks_exact(3));
+            let pixels = drawn
+                .rgb
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .zip(black.rgb.as_chunks::<3>().0);
             for (i, (a, b)) in pixels.enumerate() {
                 let (x, y) = (i as u32 % drawn.size[0], i as u32 / drawn.size[0]);
                 let far =

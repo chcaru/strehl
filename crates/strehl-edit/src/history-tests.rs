@@ -1271,6 +1271,24 @@ fn readers_who_never_stop_keep_no_writer_out() {
     assert!(longest < 40, "{longest} reads went before one step");
 }
 
+/// While one reads, whoever only looks into the file can, and nobody writes.
+#[test]
+fn who_reads_keeps_nobody_out_who_only_looks() {
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let path = history_path(&photo.edits());
+    let reads = File::open(&path).unwrap();
+    locked_to_read(&reads, &path).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), photo.text().into_bytes());
+    let other = OpenOptions::new().read(true).write(true).open(&path);
+    let other = other.unwrap();
+    assert!(matches!(other.try_lock(), Err(TryLockError::WouldBlock)));
+    other.try_lock_shared().unwrap();
+    other.unlock().unwrap();
+    drop(reads);
+    other.try_lock().unwrap();
+}
+
 /// One that has the file and writes nothing is stuck: whoever waits is told so, and nothing is
 /// written. One that is only slow is waited for. And whoever gave up is in nobody's way.
 #[test]

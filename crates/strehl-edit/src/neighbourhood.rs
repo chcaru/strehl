@@ -337,11 +337,11 @@ impl<'a> Neighbourhood<'a> {
                 .zip(plain.par_chunks(across * 3))
                 .enumerate()
                 .for_each(|(row, (line, plain))| {
-                    let line = line[from..from + across * 3].chunks_exact_mut(3);
-                    for (col, (o, p)) in line.zip(plain.chunks_exact(3)).enumerate() {
+                    let line = line[from..from + across * 3].as_chunks_mut::<3>().0;
+                    for (col, (o, p)) in line.iter_mut().zip(plain.as_chunks::<3>().0).enumerate() {
                         let (x, y) = (x0 as u32 + col as u32, y0 as u32 + row as u32);
                         if !self.layers.covers(x, y) {
-                            o.copy_from_slice(p);
+                            *o = *p;
                         }
                     }
                 });

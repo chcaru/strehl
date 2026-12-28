@@ -564,10 +564,37 @@ fn checked(name: &str, what: &str) -> Result<String> {
 /// waits is told so. While others go on, it only waits for its turn.
 const STUCK: Duration = Duration::from_secs(20);
 
-/// The file for oneself, until it is closed. Who only reads takes it so as well: readers
-/// that share it, one after the other, would never let a writer in.
+/// The file for oneself, until it is closed.
 fn locked(file: &File, path: &Path) -> Result<()> {
     locked_unless_stuck(file, path, STUCK)
+}
+
+/// The file to read. It waits for its turn as a writer does: readers that only share the
+/// file, one after the other, would never let a writer in. Then it shares it, for whoever
+/// only looks into the file is kept out by a lock of one's own.
+fn locked_to_read(file: &File, path: &Path) -> Result<()> {
+    locked(file, path)?;
+    file.lock_shared().context("locking the history")?;
+    let_others_look(file).context("locking the history")
+}
+
+/// Windows has both locks on the file then: the first to go is one's own, and the shared
+/// one stays. `File::unlock` would take both.
+#[cfg(windows)]
+fn let_others_look(file: &File) -> std::io::Result<()> {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Storage::FileSystem::UnlockFile;
+    // SAFETY: the handle is this file's, open as long as `file` is borrowed.
+    match unsafe { UnlockFile(file.as_raw_handle().cast(), 0, 0, u32::MAX, u32::MAX) } {
+        0 => Err(std::io::Error::last_os_error()),
+        _ => Ok(()),
+    }
+}
+
+/// Elsewhere the one lock has become the other.
+#[cfg(not(windows))]
+fn let_others_look(_: &File) -> std::io::Result<()> {
+    Ok(())
 }
 
 /// Whoever asked first has it first. So nobody asks again and again: the system keeps those
@@ -630,7 +657,7 @@ impl History {
     fn read_beside(edits: &Path, mut file: Option<File>) -> Result<Option<Self>> {
         let (mut bytes, path) = (Vec::new(), history_path(edits));
         if let Some(file) = &mut file {
-            locked(file, &path)?;
+            locked_to_read(file, &path)?;
             bytes = whole(file)?;
         }
         // Under the lock: a writer in between would have written one more line into both.
@@ -866,7 +893,7 @@ impl History {
             edits.display()
         );
         let mut from = File::open(&self.path)?;
-        locked(&from, &self.path)?;
+        locked_to_read(&from, &self.path)?;
         let mut bytes = whole(&mut from)?;
         if let Spare::HasMore(whole, _) = Spare::of(&self.edits, &bytes) {
             bytes = whole;
