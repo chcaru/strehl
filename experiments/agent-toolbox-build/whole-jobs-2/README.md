@@ -340,14 +340,14 @@ real seconds: `test_many_who_write_one_file_at_once`, eight threads and a hundre
 seconds for them where the bench gives two. Five tests look for a while that something does NOT happen.
 A slow PC makes them ask less, and never makes them fail. Ten breakages of the bench, each caught.
 
-MEASURED, on a PC that other lanes used: the classes `Turns` and `Written` 20 times without a failure, ten
-of them five at a time, and the test of the second thread 120 times. 200 of the class beside a load were
-asked for and are owed: under 12 GB were left. So is p1 with a strehl since the clock was planted; it
-passed whole with one just before (70), and passes without one (70, 35 skipped).
+MEASURED, on a PC that other lanes used: the classes `Turns` and `Written` 20 times without a failure,
+ten of them five at a time, and the test of the second thread 120 times. 200 of the class beside a load
+were asked for and are owed: under 12 GB were left. So is p1 with a strehl since the clock was planted;
+it passed whole with one just before (70), and passes without one (70, 35 skipped).
 
-Before each set `with-a-program.py` now looks at `quiet.flag` and at the memory, and waits while the flag
-stands or under 12 GB are left. It says why once a minute. With `--no-wait` it ends there, with 3. It used
-to say in its head that it must not run beside the flag, and did not look.
+Before each set `with-a-program.py` now looks at `quiet.flag` and at the memory, and waits while the
+flag stands or under 12 GB are left. It says why once a minute. With `--no-wait` it ends there, with 3.
+It used to say in its head that it must not run beside the flag, and did not look.
 
 The squeeze lay in the set's own programs, never on the PC: a made figure of the free memory, a limit on
 the memory of the set and all that it starts, or each new Python ten seconds late. MEASURED:
