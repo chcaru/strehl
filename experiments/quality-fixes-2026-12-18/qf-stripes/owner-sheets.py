@@ -1,4 +1,4 @@
-"""The owner's sheets: chosen, newer and one sharp shot, one framing, 3:1 above and 1:1 below.   python owner-sheets.py
+"""The owner's sheets: chosen, newer and one sharp shot, one framing, 3:1 above and 1:1 below.   python owner-sheets.py [three]
 A shot has no finish: its light is brought to the finished colours by a fit on the same place, so its colours are near and its softness is its own."""
 from candidate import *
 import shots as SH
@@ -59,7 +59,31 @@ def sheet(name, title, tiles):
     print(name, p.shape, flush=True)
 
 
-if __name__ == '__main__':
+def three(places=((2988, 2844), (1780, 2428), (2132, 5300))):
+    """The three strongest places of the newer picture that the candidate mends, three times as large."""
+    W = [SH.Shots(f'scarab-{k}') for k in (1, 2, 3)]
+    newer, cured, base = light(FINISHED['scarab newer'][0]), light(TIF), light(MERGES['scarab merge, newer'])
+    c, step = SIDE // 2 - SIDE // 6, SIDE + GAP
+    foot = ('Seen: at three times. At full size: only the worst dozen of your chosen picture, if you look there. Not seen: at half size, and on a phone.',
+            'In print: not under about 57 x 77 cm (reckoned, not tried). A place as strong as these, 3732,1572, was left: the second merge has it too.')
+    p = np.full((40 + 3 * (SIDE + 30) + 56, 3 * step + GAP, 3), 22, np.uint8)
+    text(p, 'The green scarab: the three worst places that were mended, three times as large', GAP, 26, .62)
+    for j, (x, y) in enumerate(places):
+        top = 40 + j * (SIDE + 30)
+        for i, (label, a) in enumerate((('newer picture', cut(newer, x, y, SIDE)), ('candidate', cut(cured, x, y, SIDE)), ('one sharp shot', of_shot(W, base, newer, x, y, (44, -181))))):
+            text(p, label if a is not None else 'no sharp shot is kept here', GAP + i * step, top + 17, .5)
+            if a is not None:
+                near = cv2.resize(a[c:c + SIDE // 3, c:c + SIDE // 3], (SIDE, SIDE), interpolation=cv2.INTER_NEAREST)
+                p[top + 24:top + 24 + SIDE, GAP + i * step:GAP + i * step + SIDE] = np.uint8(np.clip(near + .5, 0, 255))
+    for k, words in enumerate(foot):
+        text(p, words, GAP, len(p) - 34 + 22 * k, .5)
+    cv2.imwrite(str(OUT / 'scarab-no-grid-3x.png'), p[..., ::-1])
+    print(p.shape)
+
+
+if __name__ == '__main__' and sys.argv[1:] == ['three']:
+    three()
+elif __name__ == '__main__':
     got = json.loads((O / 'out/survey.json').read_text())
     for animal, chosen, newer, move, windows, merge, say in (
             ('green-scarab', 'scarab chosen', 'scarab newer', (44, -181), ('scarab-1', 'scarab-2', 'scarab-3'), 'scarab merge, newer', 'The green scarab'),

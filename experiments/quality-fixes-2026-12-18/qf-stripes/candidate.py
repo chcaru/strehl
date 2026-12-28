@@ -14,7 +14,13 @@ NARROW = {(1780, 2428), (1780, 2436)}                           # near the rim: 
 # Looked at one by one in the second candidate (eye.py): here the second render was worse than the grid, or changed nothing.
 WORSE = {(1884, 3204): 'a false green arc, and a white bar goes grey', (3364, 1516): 'two specks go, and the shot has them', (1892, 2796): 'no gain'}
 SPECKS = [(3949, 5321, 4, 0, 'a white speck turns into a ring'), (3698, 2413, 4, 0, 'a green speck goes, and the shot has it'),
-          (3205, 4948, 4, 0, 'white specks go dim'), (4242, 4050, 6, 0, 'a violet rim beside a blue scale')]
+          (3205, 4948, 4, 0, 'white specks go dim'), (4242, 4050, 6, 0, 'a violet rim beside a blue scale'),
+          # The three that a second reader found (specks.py): only the newer merge has the first two, and light of all three colours is in them.
+          (2144, 5302, 4, 0, 'a white speck goes, no shot is kept'), (2780, 5079, 4, 0, 'a white speck goes dim, no shot is kept'),
+          (3143, 2451, 5, 0, 'two specks go dim, and the shot has them'),
+          # Five more of the kind, found when every mended place was searched for them (lost-specks.py). The shots have the first two.
+          (4465, 4640, 4, 0, 'a pale speck goes dim, and the shot has it'), (4485, 3132, 4, 0, 'a faint speck goes, and the shot has it'),
+          (3216, 4960, 4, 0, 'a white speck goes dim'), (2152, 5309, 5, 0, 'two light points at the rim of a disc go'), (2813, 4530, 5, 0, 'a light dome goes dim')]
 PLACES, NEW, TIF = O / 'out/places.json', O / 'final/merge', O / 'final/green-scarab-a2-no-grid-CANDIDATE.tif'
 
 
