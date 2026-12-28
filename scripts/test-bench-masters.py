@@ -1060,11 +1060,11 @@ class PiecesOf(Case):
 
     def test_a_soft_edge_goes_to_the_nearest_piece_as_the_crow_flies(self):
         m = np.full((60, 60), 9, np.uint8)
-        m[30, 30], m[2, 58] = 255, 255
+        m[30, 10], m[50, 50] = 255, 255
         p = pieces(m)
-        one = next(r['n'] for r in p.rows if r['x'] == 30)
+        one = next(r['n'] for r in p.rows if r['x'] == 10)
         i, j = np.indices(m.shape)
-        a, b = np.hypot(i - 30, j - 30), np.hypot(i - 2, j - 58)
+        a, b = np.hypot(i - 30, j - 10), np.hypot(i - 50, j - 50)
         on = np.asarray(p.back({one: 'why'}))
         sure = np.abs(a - b) > 1.5
         np.testing.assert_array_equal(on[sure], (a < b)[sure])

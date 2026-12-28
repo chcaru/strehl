@@ -2,7 +2,8 @@
 
 Lane `tb-masters`, ledger row `agent-toolbox-masters-2026-12-27`. Labels: MEASURED, VERIFIED (read in
 the code), DERIVED, ARGUED, UNVERIFIED. Python only: no code of the engine is changed, and no whole
-render was made. All of it is author-run: no independent reader has looked at it yet.
+render was made. One independent reader has read the first form. It was not to be merged as it stood:
+what it found, and what was done, stands in "After the review". What was done there is author-run.
 
 ## What was wanting
 
@@ -25,7 +26,10 @@ recipe](../../agent-toolbox-6/kept-recipe/README.md) (7 items, K).
 - **A window or a shot through a kept finish** (G11, R3, R4, K1). Three agents wrote it, so it is wanted
   most of what is left. This tree has one finish, and its programs know one beetle: its own cut, its own
   outline, its own masks. A call that takes "a finish" would be a call for that one. A second finish is
-  being written as rows in another lane: build the call on those. ARGUED.
+  being written as rows in another lane. **This call is to be built next, on that second finish.** The
+  reader agrees that leaving it out is right today. It names what it takes: each step of a finish says
+  how far it reaches; the numbers of the whole picture are kept with the finish; and a single shot is
+  first brought to the master's light. ARGUED.
 - **The mask's rule** (G2, G4, K2). Each picture's own. `mix` takes it as a function.
 - **The step ring by ring, the net, the search for violet px and dulled scales** (G6, G8, G21, G22, R6,
   R8). Measures of one fault each; `seam` and `price` are the places for them.
@@ -70,10 +74,11 @@ each. Run so on the card, `card.py`, three renders at three windows:
 **How small a wrong part is seen.** `small-part.py`: squares laid into the new render at four places by
 lot on each window. Of another merge: 12 of 12 at 300 px, 11 at 120, 7 at 60. Of the merge that lacks
 one faint switch: 12 of 12, 8 and 1. MEASURED. The lane's own line, on 99 % of the px, was blind to 300
-px on two windows of three. In black ground nothing is seen: a square of 300 px there passed as right.
+px on two windows of three. In black ground a square of another merge of 300 px passed as right at two
+windows, for the two merges hardly part there. A lift of .0005 of white is seen there.
 
-**What it rests on.** Two restorations of one stack: more were not at hand. The line for the filter, a
-fifth, stands between .08 and .35 and was set after both were seen. UNVERIFIED on another animal.
+**What it rests on.** Its lines were set on two restorations of one stack. The reader asked it of 14
+more, below. UNVERIFIED on another animal: every line was set on the green scarab.
 
 ## The mix against the lane's
 
@@ -89,10 +94,11 @@ placing or too few places a reason goes on and marks the mix TRIAL.
 
 ## Tests
 
-`python scripts/test-bench-masters.py`: 52 tests, no engine. Each asks made pictures, where the truth is
-known.
+`python scripts/test-bench-masters.py`: 52 tests in the first form, 98 now, no engine. Each asks made
+pictures, where the truth is known.
 
-    python removals.py          each check taken out of a copy, one at a time
+    python removals.py          each check taken out of a copy, in turn; fits the first form alone
+    python each-check.py run    what took its place, below
 
 155 checks were taken out, and a test fails for each. MEASURED, in two steps: a whole run saw 152, a
 test was written for the other 3, and those were run again. The passes before, over 147 checks, had
@@ -108,22 +114,86 @@ was cut.
 
 No engine in any of them: what needs one is skipped.
 
-test-bench 27; test-bench-arms 78 (1 skipped); test-bench-compose 67 (3 skipped); test-bench-finish 14
-(2 skipped); test-bench-gaps 75 (4 skipped); test-bench-guards 64; test-bench-judge 61 (2 skipped);
-test-bench-lost 19; test-bench-m1 43 (21 skipped); test-bench-masters 52; test-bench-measure 27;
-test-bench-p1 69 (35 skipped); test-bench-remake 27; test-bench-replay 18 (18 skipped); test-bench-rule
-9 (9 skipped); test-bench-whole 56; help Pages 27; shelf 66; studies 55 (1 skipped). The checks of the
-shelf, the finishes and the studies: sound. MEASURED.
+bench 27; bench-arms 78 (1 skipped); bench-compose 67 (3 skipped); bench-env 18; bench-finish 14 (2
+skipped); bench-gaps 75 (4 skipped); bench-guards 64; bench-judge 61 (2 skipped); bench-lost 19;
+bench-m1 43 (21 skipped); bench-masters 98; bench-measure 27; bench-p1 69 (35 skipped); bench-remake 27;
+bench-replay 18 (18 skipped); bench-rule 9 (9 skipped); bench-whole 56; help Pages 27; shelf 66; studies
+55 (1 skipped). The checks of the shelf, the finishes and the studies: sound. MEASURED.
 
-The set of the arms failed at first, and by my doing: four more pages that speak of arms had pushed
-`noise_in` out of the answer to "is the arm noisier than today". Its page names the question now, and
-the set passes. Each page that is added can do this to another; the sets see only the questions that
+In the second round two sets failed at first, the pinned Python's and the pages', both for the first
+screen: see below. They pass, whole, on the last words.
+
+In the first round the set of the arms failed, and by my doing: four more pages that speak of arms had
+pushed `noise_in` out of the answer to "is the arm noisier than today". Its page names the question now,
+and the set passes. Each page that is added can do this to another; the sets see only the questions that
 they ask.
+
+## After the review
+
+One independent reader, with probes of its own. What it found that stands, all MEASURED by it:
+
+- Three renders at three windows: 9 of 9 right against their own record, and 18 of 18 refused when each
+  was held against the folds of the two others.
+- A move of .02 px and more is refused at all three windows. So are a turn of .005 degrees and a veil of
+  .0002.
+- 14 right restorations that the call had not seen: 13 passed, and one was called "darker", a false
+  alarm. The same 14 with a switch missing: all refused.
+- `mix`, given the lane's own rule and places, writes the file of the lane's reviewed trial, hash for
+  hash, with 1.24 GB of its own memory at the most.
+- **Its weak spot:** squares of 60 px that lack the one exposure are seen in 7 of 24, and in 20 of 24 at
+  120 px.
+
+Four things barred the merge. Each has a test that failed before the cure:
+
+| What was wrong | Now | The test |
+| --- | --- | --- |
+| `lies_on` asked brightness in green alone | each colour is asked | `test_each_colour_is_asked...` |
+| `mix` took any share in `held=` | 0 to 1, or refused | `test_what_cannot_be_mixed...` |
+| `pieces(animal=)` took 1 of 255 for animal | over half, as its page says | `test_the_animal_is...` |
+| the page of `lies_on` was silent on what passes | four sentences | `test_the_page_of_lies_on...` |
+
+**The line for a colour.** `colour.py`: of sound renders red and blue part from green by up to .35 % of
+the fold's (each colour has its own restoration: ARGUED). So the line of green, .2 %, would refuse good
+renders. It is .6 %. `colour2.py`, on the folds that the reader kept: red or blue off by 1, 2 or 3 %, up
+or down, two renders, three windows: 72 of 72 refused. Of the reader's 23 sound cases the same 22 pass
+as before. A tint of half a per cent can pass. MEASURED.
+
+**The animal.** `animal.py`, with the outline of this repository: the lane's trial mask covers 2.494 %
+of the animal, read as the file is or as true and false. On the mask that my newcomer left, 18 of 1,740
+pieces lie on the edge either way. The first form gave 16 and a smaller share. MEASURED.
+
+Also done: what is kept without `BENCH_STORE` still goes to the temporary files, and the bench says so
+once, when it first keeps something. All ten questions of the reader lead to the right call now, and 7
+did: I wrote the words after I knew them, so that says little. Five loose sentences are mended. A back
+that is a bare array stands in the record, with "nobody said why". A mask of 0 and 1 in 8 bits is
+refused, for it reads as 1 of 255.
+
+**How many checks, and how many are held.** The 155 above were my choice, and the reader took 23 of its
+own: 12 were seen. So nothing is chosen now. `each-check.py` finds every `if` of the four files and
+makes it always true and always false, and moves each number at the top or in a comparison by a tenth to
+each side.
+
+526 changes, and a test sees 514 of them. MEASURED on the final code, in parts: what a run missed was
+asked again after a test was written for it, and what it had seen was not asked again. Of the reader's
+own 23, 22 were seen, and the last one is since its test was mended.
+
+The 12 that no test sees:
+
+- Five change nothing that comes out: a sum with a zero in it, a strip that is written again with the
+  same bytes, a turn that is set to what it is, a picture made smaller by 1, and a middle of nothing.
+- Two move the foot of the tone curve by less than one step of grey.
+- Five are how a sheet looks: its height, the gap between tiles, and which px of a tile that is shown
+  smaller has the edge.
+
+What such a count can not say: whether a line is the right one. The lines of `lies_on` rest on one
+animal.
 
 ## The first screen
 
-It has 45 lines, as before. No line was taken from anywhere: the last line of "More pages" had room for
-"for whole renders, first_look, lies_on, mix, pieces".
+It has 45 lines on a PC where nothing is set yet, which is its longest form, and 43 with the settings
+on. After main was merged it had 46 there: main's words on Python and the names of these four together
+made one line too many, and the set of the pinned Python saw it. The line comes from shorter words in
+the paragraph "More pages", such as "arms (switches)".
 
 The search leads to the four from 16 of 16 plain sentences. I wrote both, so that says little.
 
