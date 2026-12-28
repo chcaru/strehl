@@ -20,7 +20,8 @@ WIDE = 200                      # pixels: a larger radius is refused, for no few
 
 Near = collections.namedtuple('Near', 'x y r planes best sure')
 Near.__doc__ = """A place that was merged of its own planes: x, y and r, `planes`, the numbers of the stack that were merged there,
-`best`, the sharpest pair's first, None where you named them, and `sure`, whether that pair stands out as something that is sharp does."""
+`best`, the sharpest pair's first, None where you named them, and `sure`, whether that pair stands out as something that is sharp does; True too where you
+named the plane, for then nobody asked."""
 
 
 def places(w, inside):
