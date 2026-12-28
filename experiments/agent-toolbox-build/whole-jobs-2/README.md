@@ -341,7 +341,7 @@ seconds for them where the bench gives two. Five tests look for a while that som
 A slow PC makes them ask less, and never makes them fail. Ten breakages of the bench, each caught.
 
 MEASURED, on a PC that other lanes used: the classes `Turns` and `Written` 20 times without a failure, ten
-of them five at a time, and the test of the second thread 80 times. 200 of the class beside a load were
+of them five at a time, and the test of the second thread 120 times. 200 of the class beside a load were
 asked for and are owed: under 12 GB were left. So is p1 with a strehl since the clock was planted; it
 passed whole with one just before (70), and passes without one (70, 35 skipped).
 
