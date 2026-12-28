@@ -328,27 +328,48 @@ class WhatFell(Speck):
         brightest = [points.height(a.max(2, keepdims=True).repeat(3, 2) / 257.)[SPECK[1], SPECK[0], 0] for a in (old, new)]
         self.assertLess(abs(brightest[0] - brightest[1]), 1)                    # what a search of the brightest colour sees of it: nothing
         found = bench.fallen(old, new, shots=self.w, least=3)
-        self.assertEqual([(s.colour, s.sure) for s in found.sure], [('green', True)])
-        one, = found.sure
+        self.assertEqual([(s.colour, s.sure, s.says) for s in found.against], [('green', True, 'fell and is real')])
+        one, = found.against
         self.assertLess(np.hypot(one.x - SPECK[0], one.y - SPECK[1]), 2)
         self.assertLessEqual(abs(one.plane - 42), 2)
         self.assertGreater(one.shot, 1)
         self.assertIn(f'{one.x}, {one.y} green', repr(found))
-        alone = bench.fallen(old, new, least=3)                                 # without a window it is named, and is not sure
+        alone = bench.fallen(old, new, least=3)                                 # without a window it is named, and nobody can say
         self.assertEqual([(s.x, s.y, s.sure, s.plane) for s in alone.all], [(one.x, one.y, False, None)])
-        self.assertEqual(alone.unseen, 1)
+        self.assertEqual((len(alone.unseen), alone.unseen[0].says), (1, 'no shot is kept here, nobody can say'))
+        self.assertIn('nobody can say, and that is no yes', repr(alone))
+
+    def test_what_was_added_is_named_and_the_planes_say_which_side_is_right(self):
+        """The same pair the other way round adds what is real; and a spot that no plane has is false."""
+        old, new = self.pictures()
+        back = bench.fallen(new, old, shots=self.w, least=3)
+        self.assertEqual([(s.colour, s.says) for s in back.all], [('green', 'added and is real')])
+        self.assertEqual(back.against, [])
+        i, j = np.indices((N, N))
+        x, y = HAIR[0] + 6, HAIR[1] - 4                                         # beside the hair, so that the planes have drawing there
+        spot = np.uint16(np.clip(old + (np.float32(120 * 257) * np.exp(-((i - y) ** 2 + (j - x) ** 2) / 4.))[..., None], 0, 65535))
+        for one, says in ((bench.fallen(old, spot, shots=self.w), 'added and is false'), (bench.fallen(spot, old, shots=self.w), 'fell and is blur')):
+            near = [s for s in one.all if np.hypot(s.x - x, s.y - y) < 3]
+            self.assertTrue(near)
+            self.assertEqual({s.says for s in near}, {says}, near)
+
+    def test_every_answer_says_what_it_asked_and_what_it_cannot_see(self):
+        old, new = self.pictures()
+        for one, least in ((bench.fallen(old, new, shots=self.w, least=3), '3'), (bench.fallen(old, new), '6'), (bench.fallen(old, old.copy(), shots=self.w), '6')):
+            self.assertIn(f'{least} steps of 255 or more', repr(one))
+            self.assertIn('Not seen: a lower or a broader one', repr(one))
 
     def test_a_picture_against_itself_names_nothing(self):
         old, new = self.pictures()
         for a in (old, new, (old // 257).astype(np.uint8), self.true):
             found = bench.fallen(a, a.copy(), shots=self.w)
             self.assertEqual((found.all, found.moved), ([], 0))
-            self.assertIn('nothing fell', repr(found))
+            self.assertIn('nothing fell and nothing was added', repr(found))
 
     def test_a_hair_that_fell_is_a_line_with_its_length(self):
         for a, b in ((self.true, self.broken()), [np.uint16(np.sqrt(v) * 4 * 257) for v in (self.true, self.broken())]):
             found = bench.fallen(a, b, shots=self.w)
-            lines = [s for s in found.sure if s.long and np.hypot(s.x - HAIR[0], s.y - HAIR[1]) < 35]
+            lines = [s for s in found.against if s.long and np.hypot(s.x - HAIR[0], s.y - HAIR[1]) < 35]
             self.assertEqual({s.colour for s in lines}, {'red', 'green', 'blue'})
             for s in lines:
                 self.assertAlmostEqual(s.long, 60, delta=14)
@@ -360,8 +381,8 @@ class WhatFell(Speck):
         i, j = np.indices((N, N))
         ring = np.float32(np.abs(np.hypot(i - 300, j - 250) - 9) < 1.2) * 300 * (i < 300)
         found = bench.fallen(self.true + ring[..., None], self.true, shots=self.w)
-        self.assertEqual(found.sure, [])
-        self.assertTrue(found.rest)
+        self.assertEqual(found.against, [])
+        self.assertTrue(found.all)
 
     def test_a_crop_and_a_sheet(self):
         old, new = self.pictures()
@@ -381,6 +402,61 @@ class WhatFell(Speck):
                                   ('8 or 16 bits', old.astype(np.int32), new, {}), ('over 0', old, new, {'least': 0})):
             with self.assertRaisesRegex(ValueError, words):
                 bench.fallen(a, b, **more)
+
+
+class HowSharp(Speck):
+    """`sharpest`: the hair that is sharp in plane 30, the speck in 42, and a thing that no plane has sharp."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        planes, light = animal()
+        i, j = np.indices((N, N))
+        blob = np.float32(np.exp(-((i - 330) ** 2 + (j - 90) ** 2) / 2 / 7. ** 2)) * 500    # broad in every plane
+        dim = np.float32((abs(i - 60) < 1) & (abs(j - 200) < 30)) * 3                       # a hair of 3 steps on black
+        black = np.float32(np.clip((np.hypot(i - 60, (j - 200) / 2) - 40) / 10, 0, 1))
+        cls.s = bench.sharpest(kept(Path(cls.room.name) / 'broad', [(p + blob[..., None]) * black[..., None] + dim[..., None] for p in planes], light, left=20))
+        cls.one = bench.sharpest(cls.w)
+
+    def test_a_hair_is_sharp_and_in_its_plane_and_a_broad_thing_never(self):
+        hair, broad = self.s.thing((*HAIR, 5)), self.s.thing((90, 330, 12))
+        self.assertEqual(hair.answer, 'sharp', hair)
+        self.assertLessEqual(abs(hair.plane - 30), 1)
+        self.assertLess(hair.width, 4)
+        self.assertEqual(broad.answer, 'never sharp', broad)
+        self.assertIn('broader than', broad.why)
+
+    def test_a_mask_with_its_address_says_the_same_as_the_circle(self):
+        i, j = np.mgrid[-5:6, -5:6]
+        self.assertEqual(self.s.thing(np.hypot(i, j) <= 5, at=(HAIR[0] - 5, HAIR[1] - 5)).plane, self.s.thing((*HAIR, 5)).plane)
+
+    def test_it_says_where_it_cannot_tell_and_answers_near_a_cut_edge(self):
+        x0, y0 = self.s.corner
+        for place, words in (((x0 + 3, 200, 3), 'edge of what was kept'), ((200, 60, 4), 'over the grain'), ((x0 - 60, 200, 10), 'nothing of it lies')):
+            one = self.s.thing(place)
+            self.assertEqual(one.answer, 'cannot tell', one)
+            self.assertIn(words, one.why)
+        self.assertFalse(lost(self.s.w, at='grid', master=self.s.w.whole).judged)           # 380 px wide with a cut edge: the grid gives nothing here
+        self.assertEqual(self.s.thing((*HAIR, 5)).answer, 'sharp')
+
+    def test_a_green_speck_beside_a_red_band_has_a_plane_of_its_own(self):
+        green, red = (self.one.thing((*SPECK, 3), colour=c) for c in ('green', 'red'))
+        self.assertLessEqual(abs(green.plane - 42), 1)
+        self.assertGreater(red.times, 2 * green.times)
+
+    def test_the_sharpest_shot_is_light_of_one_plane_and_says_why(self):
+        a = bench.sharpest(self.w, at=(*HAIR, 34))
+        self.assertLessEqual(abs(a.plane - 30), 1)
+        i, j = a.corner[1], a.corner[0]
+        k = self.w.numbers.index(a.plane)
+        np.testing.assert_array_equal(a.light, self.w.planes[k][i:i + a.light.shape[0], j:j + a.light.shape[1]])
+        self.assertIn(f'plane {a.plane} has the most detail', a.why)
+        self.assertEqual(a.next[0], (a.plane, 1.0))
+        self.assertIn('broader than', self.s.shot((90, 330, 12)).why)
+        self.assertNotIn('never sharp', self.s.shot((90, 330, 12)).why)                     # a circle cannot say that of the thing in it
+        self.assertIn('most of the circle', self.s.thing((90, 330, 12)).why)
+        with self.assertRaisesRegex(ValueError, 'not inside'):
+            bench.sharpest(self.w, at=(5, 5, 30))
 
 
 class WhichIsNearer(Windows):
@@ -684,6 +760,41 @@ class ThroughAFinish(unittest.TestCase):
         self.assertGreater(own, 0)                                              # the filled crumbs kept the light of the finish
         codes, _ = self.t.run([(0, 0, self.m * 1.01, np.ones(self.m.shape[:2], np.float32))])
         self.assertGreater(int((codes != self.t.codes).sum()), 1000)            # and a hundredth more light is seen
+
+    def test_the_sharpest_shot_goes_through_the_finish(self):
+        a = bench.sharpest(self.w, at=(150, 260, 24))
+        self.assertIn(a.plane, self.w.numbers)
+        b = quiet(a.through, self.t, bare=True)
+        self.assertEqual(b.key, quiet(self.t.lay, (self.w, a.plane, (150, 260, 24)), bare=True).key)
+        self.assertIn('without the glint layer', repr(b))
+
+    def test_px_of_another_merge_go_in_where_a_mask_says_and_nothing_else_moves(self):
+        """The other merge is this one at half its light. Two islands of a mask from it, and a shot beside them, in one lay."""
+        there = self.top / 'at-half' / 'master.tiff'
+        there.parent.mkdir()
+        a = bench.photograph.opened(self.S.master)
+        old.tifffile.imwrite(there, np.asarray(a) * np.asarray(.5, a.dtype), photometric='rgb', description='Strehl scene-linear master v1; made for a test')
+        other = quiet(bench.stack, str(there))
+        other.turn = self.S.turn
+        a = np.rot90(a, self.S.turn)
+        h, w = a.shape[:2]
+        i, j = np.indices((h, w))
+        first, second = np.hypot(i - 260, j - 150) <= 14, np.hypot(i - 200, j - 150) <= 9
+        got = quiet(self.t.lay, (other, np.float32(first | second)))
+        moved = np.zeros((h, w), bool)
+        s = np.s_[got.corner[1]:got.corner[1] + got.codes.shape[0], got.corner[0]:got.corner[0] + got.codes.shape[1]]
+        moved[s] = (got.codes != self.t.codes).any(-1)
+        self.assertGreater(moved[first].mean(), .9)
+        self.assertGreater(moved[second].mean(), .9)
+        self.assertFalse(moved[(np.hypot(i - 260, j - 150) > 17) & (np.hypot(i - 200, j - 150) > 12)].any())
+        self.assertEqual(len(got.laid), 2)
+        self.assertIn('px of another merge', repr(got))
+        both = quiet(self.t.lay, (other, [(150, 260, 14)]), (self.w, 20, (150, 200, 9)), bare=True)      # from a merge and from a window in one lay
+        self.assertEqual(len(both.laid), 2)
+        with self.assertRaisesRegex(ValueError, 'not inside'):
+            self.t.lay((other, [(5000, 5000, 9)]))
+        fills = [(x, y, 24) for x, y in old.CRUMBS[:1]]                         # where the finish had filled a crumb its fill stays, whichever merge is laid there
+        np.testing.assert_array_equal(quiet(self.t.lay, (other, fills)).at(*old.CRUMBS[0], 8), self.t.at(*old.CRUMBS[0], 8))
 
     def test_the_files_of_the_finish_with_that_light_in_a_folder_of_ones_own(self):
         a = quiet(self.t.lay, (self.w, 20, (150, 260, 24)), bare=True)

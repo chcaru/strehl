@@ -34,3 +34,28 @@ fifths.
   older candidates that lacked them; and how many it names of lights of known height that are planted.
 - Of `nearer`: the picture blurred by 2 px and a merge of planes twelve away are its controls, and it must
   refuse a plane that was chosen from the mend itself.
+
+## Line G, which came later
+
+It was set by the coordinator after lines A to F, with the order for `sharpest`.
+
+| Line | Pass | The input that must fail |
+| --- | --- | --- |
+| **G** | on the outline review's own counts, of its 8 blurred things that lie whole in the kept windows at least 6 are named never sharp, and of its 180 real pieces at most 17. And at ten mended places by lot the sharpest shot is the picture lane's own or a sharper one | a rule that names everything never sharp, which fails the second half; a rule that names nothing, which fails the first; a plane 12 away, which must have less detail |
+
+**What was not done in the right order.** This table was written down after the first run of line G. And the
+bound of `sharpest`, .25, was chosen with the counts of a first form of it on these same 188 things in
+sight. So they are no fresh input for it. No other labelled set was at hand: the beetle's kept window
+holds none of the blurred things that were labelled there.
+
+## Line H, which came last
+
+A second review of the same beetle asked that `fallen` name what was added too, and say of each light which
+picture the sharp planes are on, or that no shot is kept there.
+
+| Line | Pass | The input that must fail |
+| --- | --- | --- |
+| **H** | the candidate without the grid against the newer final: 2566,2980 green "fell and is real"; 2606,2824 green "added and is false"; 3110,5583, 2496,4511, 2368,4507 and 3348,5711 "no shot is kept here, nobody can say". In the file with both changes the same first two. Told beside it: the nine other places that the review calls real, one by one | the call as it was: it has no word for what was added, and names the arm among those that no plane shows |
+
+The two bounds, .85 alike and .06 more than with the other picture, were chosen on the first of these two
+pairs. The 195 mends of line D are a pair that they were not chosen on.

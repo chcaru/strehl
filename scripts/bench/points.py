@@ -19,12 +19,14 @@ OVER = 5.                       # spreads of its own noise that a light stands o
 ROUND = .3                      # the weaker of its two curvatures over the stronger: a piece of a line has next to none
 LIKE, SOME = .9, .6             # how alike the picture and the plane are round it: a thing itself; and something of the kind
 HALF = 12                       # pixels to each side that are read of every plane
+WIDE = 6                        # and to each side over which two pictures are held against a plane
 COLOURS = 'red', 'green', 'blue'
 
-Light = collections.namedtuple('Light', 'x y colour before after plane shot sure long', defaults=(0,))
-Light.__doc__ = """A small light that fell: its place in the full-size upright picture, its colour, how high it stood over what is round it and how high it
+Light = collections.namedtuple('Light', 'x y colour before after plane shot sure long says', defaults=(0, ''))
+Light.__doc__ = """A small light that fell or was added: its place in the full-size upright picture, its colour, how high it stood over what is round it and how high it
 stands now, the plane where it is sharpest, how high it stands there, None and None where no plane shows it, and `sure`, whether the planes show it as a thing of its
-own; else it may be a piece of a ring round a blurred glint, or grain. `long`: of a line how many px it has, 0 for a point. The three heights are in one unit: steps of 255 of a finished picture, else of the root of the light."""
+own; else it may be a piece of a ring round a blurred glint, or grain. `long`: of a line how many px it has, 0 for a point. `says`: which side the planes are on, where `fallen` asked.
+The three heights are in one unit: steps of 255 of a finished picture, else of the root of the light."""
 
 
 def _kernel():
@@ -65,9 +67,23 @@ def fell(before, after, on, least, share=FELL):
     return at[np.argsort(-lost, kind='stable')], a, b
 
 
-def _band(p):
-    v = (_blur(p, .6) - _blur(p, 3.))[HALF - 4:HALF + 5, HALF - 4:HALF + 5]
-    return v - v.mean()
+def patch(a, i, j, half=HALF):
+    """The square about a pixel, `half` to each side; past the edge the edge goes on."""
+    rows, cols = (np.clip(np.arange(c - half, c + half + 1), 0, n - 1) for c, n in zip((i, j), a.shape))
+    return a[np.ix_(rows, cols)]
+
+
+def _corner(half):
+    return np.s_[HALF - half:HALF + half + 1, HALF - half:HALF + half + 1]
+
+
+def _band(p, half):
+    v = (_blur(p, .6) - _blur(p, 3.))[_corner(half)]
+    return v - v.mean((0, 1))
+
+
+def _like(own, band):
+    return (own * band).sum((0, 1)) / np.sqrt((own * own).sum((0, 1)) * (band * band).sum((0, 1)) + 1e-9)
 
 
 def _round(p):
@@ -75,50 +91,62 @@ def _round(p):
     g, c = _blur(p, 1.), HALF
     a, d = g[c, c + 1] + g[c, c - 1] - 2 * g[c, c], g[c + 1, c] + g[c - 1, c] - 2 * g[c, c]
     e = (g[c + 1, c + 1] + g[c - 1, c - 1] - g[c + 1, c - 1] - g[c - 1, c + 1]) / 4
-    m, r = (a + d) / 2, float(np.hypot((a - d) / 2, e))
-    return float((m + r) / min(m - r, -1e-6))
+    m, r = (a + d) / 2, np.hypot((a - d) / 2, e)
+    return (m + r) / np.minimum(m - r, -1e-6)
 
 
-def patch(a, i, j, half=HALF):
-    """The square about a pixel, `half` to each side; past the edge the edge goes on."""
-    rows, cols = (np.clip(np.arange(c - half, c + half + 1), 0, n - 1) for c, n in zip((i, j), a.shape))
-    return a[np.ix_(rows, cols)]
-
-
-def stands(patches, noise, picture, line=False):
-    """What the planes say of one light. `patches`: [plane, 25, 25], the root of their light in its colour; `noise`: the spread of a pixel of each; `picture`:
-    the same square of the picture that had it; `line`: it is a piece of a line, and need not be round.
-    Gives (plane counted from 0, height there, whether it is there as itself), or None where no plane has it."""
-    n = len(patches)
-    three = np.stack([patches[max(k - 1, 0):k + 2].mean(0) for k in range(n)])                 # with its neighbours: a thing is sharp in more than one
-    high = np.zeros((n, 2))
-    own, like = _band(picture), np.zeros(n)
-    c = np.s_[HALF - 1:HALF + 2, HALF - 1:HALF + 2]
-    for k, p in enumerate(three):
-        h, b = height(p), _band(p)
-        high[k] = h[c].max(), h[HALF - 3:HALF + 4, HALF - 3:HALF + 4].max()
-        like[k] = float((own * b).sum()) / np.sqrt(float((own * own).sum()) * float((b * b).sum()) + 1e-9)
-    count = np.array([min(k + 2, n) - max(k - 1, 0) for k in range(n)])
-    good = ((high[:, 0] >= high[:, 1] - 1e-6) | line) & (like > SOME) & (high[:, 0] > OVER * noise * SPREAD / np.sqrt(count))
-    good &= np.array([bool(g) and (line or _round(p) > ROUND) for g, p in zip(good, three)])
+def _stands(high, like, turn, noise, line):
+    """What the planes say of one light, of [plane] each: its height and the highest near it, how like the picture it is, how round, the noise in its height.
+    (plane counted from 0, height there, whether it is there as itself), or None where no plane has it."""
+    good = ((high[:, 0] >= high[:, 1] - 1e-6) | line) & (like > SOME) & (high[:, 0] > OVER * noise) & (line | (turn > ROUND))
     if not good.any():
         return None
     there = np.where(good, high[:, 0], 0)
-    k = int(there.argmax())
+    k, n = int(there.argmax()), len(there)
     away = max(there[k - FAR] if k >= FAR else 0, there[k + FAR] if k + FAR < n else 0)
     return k, float(high[k, 0]), bool(like[k] >= LIKE and away < FALLS * high[k, 0])
 
 
-def asked(w, at, picture, lines=None):
-    """What `stands` says of each light [(row, column, colour)] over the place of a window. Every plane is read once. `picture`: what had the lights: the root of
-    light over the place, or a function that gives the square about (row, column, colour). `lines`: which of them are pieces of lines."""
-    n = len(w.numbers)
-    held, noise = np.zeros((len(at), n, 2 * HALF + 1, 2 * HALF + 1), np.float32), np.zeros((len(at), n))
-    for k in range(n if len(at) else 0):
-        light, spread = w._both(k)
-        for q, (i, j, c) in enumerate(at):
-            v = patch(light[..., c], i, j)
-            held[q, k] = root(v)
-            noise[q, k] = np.sqrt(max(float(spread[i, j]), 0) / (4 * (max(float(v[HALF, HALF]), 0) + FLOOR)))
-    square = picture if callable(picture) else lambda i, j, c: patch(picture[..., c], i, j)
-    return [stands(held[q], noise[q], square(i, j, c), bool(lines and lines[q])) for q, (i, j, c) in enumerate(at)]
+def asked(w, at, picture, lines=None, other=None):
+    """What the planes say of each light [(row, column, colour)] over the place of a window: (plane counted from 0, height there, whether it is there as itself), or None where
+    no plane has it. Every plane is read once, and three are held. `picture`: what had the lights: the root of light over the place, or a function that gives the square
+    about (row, column, colour). `lines`: which of them are pieces of lines, and need not be round.
+    `other`: the same of the picture that has them no more. Then beside each answer (like, plane) of the first picture, (like, plane) of the other, how alike the two are with the
+    plane that is most like them round the light, 1 for the same drawing; and the plane where `sharpest` finds anything sharpest there, None for grain."""
+    from .sharpest import GRAIN, bands
+    if len(at) == 1:                                                            # OpenCV drops a layer that is alone
+        return asked(w, list(at) * 2, picture, list(lines) * 2 if lines else None, other)[:1]
+    at = [tuple(q) for q in at]
+    n, square = len(w.numbers), lambda what: what if callable(what) else lambda i, j, c: patch(what[..., c], i, j)
+    groups = [g.tolist() for g in np.array_split(np.arange(len(at)), -(-len(at) // 500))] if len(at) else []         # and takes 512 at once
+    pile = lambda what: [np.stack([square(what)(*at[q]) for q in g], 2).astype(np.float32) for g in groups]
+    has = pile(picture)
+    near = [_band(v, 4) for v in has]
+    wide = [[_band(v, WIDE) for v in side] for side in ([has] if other is None else [has, pile(other)])]
+    high, like, turn, noise = np.zeros((len(at), n, 2)), np.zeros((len(at), n)), np.zeros((len(at), n)), np.zeros((len(at), n))
+    alike, times = np.zeros((len(at), n, 2)), np.zeros((len(at), n))
+    held = []
+    for k in range(n + 1 if len(at) else 0):
+        if k < n:
+            light, spread = w._both(k)
+            held = [*held, [np.stack([root(patch(light[..., at[q][2]], *at[q][:2])) for q in g], 2).astype(np.float32) for g in groups]][-3:]
+            for q, p in zip(groups, held[-1]):
+                noise[q, k] = np.sqrt([max(float(spread[at[v][:2]]), 0) for v in q]) / (2 * p[HALF, HALF])
+        if k == 0:
+            continue
+        now, many = k - 1, held if k < n else held[-2:]                         # with its neighbours: a thing is sharp in more than one
+        for g, (q, *each) in enumerate(zip(groups, *many)):
+            p, own = sum(each) / len(each), each[-2]
+            h = height(p)
+            high[q, now] = np.stack([h[_corner(1)].max((0, 1)), h[_corner(3)].max((0, 1))], 1)
+            like[q, now], turn[q, now] = _like(near[g], _band(p, 4)), _round(p)
+            if other is not None:
+                band = _band(p, WIDE)
+                alike[q, now] = np.stack([_like(side[g], band) for side in wide], 1)
+                times[q, now] = bands(own, noise[q, now] ** 2)[0][HALF, HALF]
+    count = np.array([min(k + 2, n) - max(k - 1, 0) for k in range(n)])
+    out = [_stands(high[q], like[q], turn[q], noise[q] * SPREAD / np.sqrt(count), bool(lines and lines[q])) for q in range(len(at))]
+    if other is None:
+        return out
+    best = lambda v: (float(v.max()), int(v.argmax()))
+    return [(one, best(alike[q, :, 0]), best(alike[q, :, 1]), int(times[q].argmax()) if times[q].max() >= GRAIN else None) for q, one in enumerate(out)]

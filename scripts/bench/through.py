@@ -69,13 +69,23 @@ class Through:
     def lay(self, *some, bare=False):
         """The same finish over other light: each is (w, light, inside). `light`: the number of a plane of the window w; or what finish(w, light=merge) gave.
         `inside`: (x, y, r) or a list, as for fold; left out, the whole place. `bare=True` takes a merge as fold gave it too, in the camera's colours,
-        without the glint layer and the restoration: at glints it differs from the finished picture though nothing was mended."""
+        without the glint layer and the restoration: at glints it differs from the finished picture though nothing was mended.
+        Or (other, inside): the px of another whole merge of this photograph, other = stack(its master). No window is needed; `inside` may be a mask of the whole photograph."""
         from .finish import Finish
         from .rule import marks_of_light
         parts, words, marks, seal = [], [], [], hashlib.sha256()
         for one in some:
+            if isinstance(one, tuple) and len(one) == 2 and isinstance(one[0], ph.Stack):
+                mine, what = self._of_another(*one)
+                parts += mine
+                words += what
+                marks.append('px of another merge')
+                for i, j, v, m in mine:
+                    for a in (np.array((i, j)), v, m):
+                        seal.update(np.ascontiguousarray(a))
+                continue
             if not isinstance(one, tuple) or len(one) not in (2, 3):
-                raise ValueError('lay takes (w, light) or (w, light, inside), once for each thing that is laid in')
+                raise ValueError('lay takes (w, light) or (w, light, inside), or (another merge, inside), once for each thing that is laid in')
             w, light, inside = (*one, None)[:3]
             size = tuple(w._size[::-1] if w.turn % 2 else w._size)
             if size != tuple(self.S.size):
@@ -124,6 +134,27 @@ class Through:
                 np.save(f, codes)
             ph.write(told, {'drawn': drawn, 'laid': words, 'marks': list(dict.fromkeys(marks))})
         return Through(self.finish, self.S, self._folder, file, words, json.loads(told.read_text('utf-8'))['drawn'], list(dict.fromkeys(marks)), parts)
+
+    def _of_another(self, other, inside):
+        """The light of another whole merge of this photograph in the places of `inside`: parts for `run`, and a line for each. The kept light is that of the merge but
+        where the finish filled or covered it, and there `run` keeps it: so the px of a master fit in as they are."""
+        if tuple(other.size) != tuple(self.S.size):
+            raise ValueError(f'the other merge is of a picture of {tuple(other.size)}, and this photograph is {tuple(self.S.size)}')
+        light = np.rot90(ph.opened(other.master), self.S.turn)
+        whole = types.SimpleNamespace(shape=light.shape[:2], where=lambda i, j: (j, i), numbers=(None,))
+        spots, mask = near.places(whole, inside)
+        name = f'another merge ({made._sha(other.master)[:12]})'
+        if spots is None:                                                       # each island by itself: a box round all of them would be the whole picture
+            import cv2
+            n, which, box, _ = cv2.connectedComponentsWithStats((mask > 0).astype(np.uint8))
+            cuts = []
+            for q in range(1, n):
+                x, y, w, h = (int(v) for v in box[q, :4])
+                at = np.s_[y:y + h, x:x + w]
+                cuts.append((at, np.where(which[at] == q, mask[at], 0).astype(np.float32), f'{x}, {y}, {w} x {h} px of a mask'))
+        else:
+            cuts = [(at := near._box(whole, x, y, r), near.disc(whole, x, y, r, at), f'{x:g}, {y:g}, {r:g} px to each side') for x, y, r, _ in spots]
+        return [(at[0].start, at[1].start, np.array(light[at], np.float32), m) for at, m, _ in cuts], [f'{name} at {where}' for *_, where in cuts]
 
     def files(self, folder):
         """The files of the finish itself with this light in them, its TIFF and its JPGs, by their own names in a folder of yours; and laid.json beside them, which says what was
@@ -210,11 +241,11 @@ def through(finish, *, on=None, let=None, take=None):
 
     When: The picture is finished, by rows of its own and not by Develop. Is it still true to the shot? Or: I changed the merge at one place: what does
         that make of the finished picture, without a whole render?
-    Changes: nothing of a photograph and nothing of the finish. It keeps what the last row of the finish reads, and the pictures that it makes, in BENCH_HOME: the
+    Changes: nothing of a photograph and nothing of the finish. It keeps what the last row of the finish reads, and the pictures that it makes, in BENCH_STORE: the
         folder `through`. Delete that, and it is made again. `.save('file.png')` writes a file and `.files(folder)` some, and both refuse a name that is taken. It never asks.
     Group: Beside the calls
     Asked as: take a single shot through the finish of the finished picture, a shot through the finish, lay one shot beside the finished
-        picture, shot beside the finished picture, same finish as the finished picture, finished file against the shots, is the finished picture true, which is nearer the
+        picture, shot beside the finished picture, same finish as the finished picture, finished file against the shots, px of a second merge laid into the finished picture, two changes in one file, is the finished picture true, which is nearer the
         shot after the finish, a mended place in the finished picture, my change in the finished picture without a whole render, the TIFF and the JPGs of the mended picture
     Arguments:
         finish (a finish's name): remake() lists them.
@@ -238,6 +269,8 @@ def through(finish, *, on=None, let=None, take=None):
         that picture. One rule holds for a merge and for a shot: one that did not go through finish is refused. For a window without a finish.json there is
         lay(..., bare=True), which takes a merge, or the number of a plane: it lacks the glint
         layer and the restoration, .marks and the print say so, and over 3,000 px of a place of 40 then differ though nothing was mended. So lay w.whole the same way beside it.
+        .lay((other, inside), ...) takes px of another whole merge, where no window is kept: other = stack(that master), and inside a list of places or a mask of the
+        whole upright photograph. No finish runs over the other, and nothing is asked about it: so look at what you take. As many as you like go into one .lay, from several merges and windows, the later over the earlier; the wide level of this picture is held for all.
         .files(folder) writes the finish's own files with that light in them, its TIFF and its JPGs, and laid.json, which says what was laid in, into a folder that holds none of them yet.
         .marks, and NAME.png.json beside what .save wrote, say what was laid in and that a merge of a few planes is for this photograph only.
         How near a plane it can tell: of eight shots each, laid in for the sharp one, a plane 8 away read farther from the shot than the finished picture

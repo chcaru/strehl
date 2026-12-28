@@ -39,6 +39,7 @@ class Windows:
         self.left = ((j - 1) * SMALL + SMALL // 2, (i - 1) * SMALL + SMALL // 2, int(2 * most - 1) * SMALL) if most >= 1 else None
 
     def open(self, k):
+        """The kth window with its border, upright as the photograph stands. It is only read."""
         from . import window
         return window(self.all[k].folder, turn=self.S.turn).wide
 

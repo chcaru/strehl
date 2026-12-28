@@ -1,6 +1,6 @@
-"""The third round's lines on the kept windows of the green scarab: python -B lines-3.py <A|B|C|D|E> [main]
+"""The third round's lines on the kept windows of the green scarab: python -B lines-3.py <B|C|D|E|G|H|K|N> [main]
 
-B: a mend made anew, on the graphics card. C, E: what `lost` says of places. D: `fallen`. With `main` the bench of another tree is asked, NEAR_MAIN, for the
+B: a mend made anew, on the graphics card. C, E: what `lost` says of places. D, H: `fallen`. N: `nearer`. G: `sharpest`. K: `lay` with px of a second merge. With `main` the bench of another tree is asked, NEAR_MAIN, for the
 failing inputs. Read: three kept windows, and copies of what the picture lane left, NEAR_INPUTS: its merges, its mends and its finished pictures."""
 import os
 import pathlib
@@ -11,6 +11,7 @@ sys.path.insert(0, r'C:\strehl-scratch\impl\root')
 import memguard                                                                 # noqa: E402
 memguard.limit(2.5)
 import json                                                                     # noqa: E402
+import types                                                                    # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 if 'main' not in sys.argv:
     sys.path.insert(0, str(HERE.parents[2] / 'scripts'))
@@ -134,5 +135,131 @@ def E():
     print('of 40 real ones by lot, named so:', sum(bool(say[real[k][0]][real[k][1]][7]) for k in lot), '; of all', len(real), ':', sum(bool(say[n][p][7]) for n, p in real))
 
 
+def D():
+    """`fallen`: the first candidate against the newer final, the newer final against itself, and a speck of 3 px beside a red band that is planted and taken out."""
+    from bench import fallen
+    new, first = finished('newer'), finished('candidate')
+    print('the newer final against itself:', len(fallen(new, new, corner=(0, -Y))), 'named', flush=True)
+    i, j = 2600, 3000
+    band = np.array(new[i - 40:i + 41, j - 40:j + 41])
+    band[:, 44:50, 0] = 200 * 257                                                   # in both pictures
+    speck = band.copy()
+    y, x = np.mgrid[-6:7, -6:7]
+    speck[34:47, 34:47, 1] = np.clip(speck[34:47, 34:47, 1] + 40 * 257 * np.exp(-(y * y + x * x) / 2 / 1.1 ** 2), 0, 65535)
+    print('planted:', [p for p in fallen(speck, band, corner=(j - 40, i - 40 - Y)).all], flush=True)
+    f = fallen(new, first, shots=[opened(name) for name in WINDOWS], corner=(0, -Y))
+    print(f)
+    for x, y in SPECKS:
+        got = [(n, p) for n, p in enumerate(f.all) if np.hypot(p.x - x, p.y - y) < 4]
+        print(f'{x},{y}:', '; '.join(f'number {n + 1} of {len(f)}, {p}' for n, p in got) or 'NOT NAMED')
+    f.save(OUT / f'fallen-{os.getpid()}.png')
+
+
+# of the later review of the same beetle, with the grid taken out: what its reader found by single planes, by hand
+SIDES = {'fell and is real': [(2566, 2980, 'green'), (2915, 2203, 'red'), (4204, 4238, 'green'), (3922, 5321, 'blue'), (3918, 5328, 'blue'), (2574, 2991, 'blue'), (2572, 2959, 'blue'),
+                              (3919, 5506, 'green'), (3926, 5507, 'green'), (4063, 5279, 'blue'), (4068, 5270, 'green')], 'added and is false': [(2606, 2824, 'green'), (4068, 5267, 'any')],
+         'no shot is kept here, nobody can say': [(3110, 5583, 'green'), (2496, 4511, 'green'), (2368, 4507, 'green'), (3348, 5711, 'blue')]}
+
+
+def H():
+    """`fallen`, both ways: the candidate without the grid, and the file with both changes, against the newer final."""
+    from bench import fallen
+    from bench.photograph import opened as pixels
+    new, shots = finished('newer'), [window(KEPT / name).wide for name in WINDOWS.values()]
+    for what, file in (('without the grid', 'G:/strehl-work/finals-2026-12-27/green-scarab-CANDIDATE-no-grid/green-scarab-a2-no-grid-CANDIDATE.tif'),
+                       ('both changes', 'G:/strehl-work/qf-mends/both/green-scarab-a2-no-grid-and-mended-CANDIDATE.tif'), ('the second round', 'G:/strehl-work/qf-mends/both-2/green-scarab-a2-no-grid-and-mended-CANDIDATE.tif')):
+        if sys.argv[2:] and what not in sys.argv[2:]:
+            continue
+        f = fallen(new, np.asarray(pixels(file))[:, 44:44 + new.shape[1]], shots=shots, corner=(0, -Y))
+        print(f'== {what}: {f.counts}\n{f}', flush=True)
+        for says, places in SIDES.items():
+            for x, y, colour in places:
+                got = {p.says for p in f.all if np.hypot(p.x - x, p.y - y) < 6 and colour in ('any', p.colour)}
+                print(f'{x},{y} {colour}, by the review {says!r}: {" and ".join(got) or "not named"}')
+        f.save(OUT / f'sides-{what.split()[0]}-{os.getpid()}.png')
+
+
+def K():
+    """`lay` with px of another merge: the merge without the grid, laid by its own mask into the finish of the newer final, against that lane's whole picture of the merge without the grid."""
+    from bench import stack, through
+    from bench.photograph import opened as pixels
+    said = json.loads(pathlib.Path('G:/strehl-work/qf-scarabglints/final/answers.json').read_text('utf-8'))
+    there = pathlib.Path('G:/strehl-work/finals-2026-12-27/green-scarab-CANDIDATE-no-grid')
+    t = through('green-scarab-a2', on=stack('G:/strehl-work/qf-scarabglints/mixed-final/master.tiff'), **said)
+    other = stack(str(there / 'merge/master.tiff'))
+    mask = np.load(there / 'merge/mask.npy', mmap_mode='r')
+    print('mask', mask.shape, mask.dtype, 'the photograph', t.S.size, flush=True)
+    print('of', int(mask.max()))
+    got = t.lay((other, np.asarray(mask, np.float32) / mask.max()))                # that lane's own file has 0 to its greatest whole number
+    print(got)
+    a, b = t.codes, got.codes
+    on = np.asarray(mask)[t.corner[1]:t.corner[1] + a.shape[0], t.corner[0]:t.corner[0] + a.shape[1]] > 0
+    near = cv2.dilate(on.astype(np.uint8), np.ones((97, 97), np.uint8)) > 0
+    far = lambda u, v: np.concatenate([np.abs(np.asarray(u[y:y + 512], np.int32) - v[y:y + 512]).max(2) for y in range(0, a.shape[0], 512)])
+    d = far(a, b)
+    print(f'the lay moved {int((d[on] > 257).sum())} px of the mask by over a step of 255, and {int((d[~near] > 0).sum())} px farther than 48 from it at all')
+    whole = np.asarray(pixels(there / 'green-scarab-a2-no-grid-CANDIDATE.tif'))[:, 44:44 + a.shape[1]]
+    e = far(b, whole)
+    print(f'held against that lane\'s candidate, in the mask: at most {e[on].max() / 257:.2f}, {int((e[on] > 257).sum())} px over one')
+
+
+def N():
+    """`nearer`: the 195 mends of the picture lane's first candidate, against the newer final."""
+    from bench import nearer
+    r = {(name, r['x'], r['y']): r['r'] for name in WINDOWS for r in rows(name)}
+    f = nearer(finished('newer'), finished('candidate'), [(*at, r[name, *at]) for name, at in kept()], shots=[opened(name) for name in WINDOWS], corner=(0, -Y))
+    print(f)
+    f.save(OUT / f'nearer-{os.getpid()}.json')
+
+
+def G():
+    """How sharp each thing ever gets, on the outline review's 8 blurred things and 180 real pieces; and the sharpest shot of ten mended places by lot, beside the picture lane's own."""
+    import time
+    from bench import sharpest
+    from bench.sharpest import Shot
+    with np.load(INPUTS / 'places.npz') as z:                                   # of the outline's second lane: a box and its px for each
+        lots = {}
+        for kind in ('blurred', 'lot'):
+            px, at, lots[kind] = np.unpackbits(z[f'scarab {kind} px']).astype(bool), 0, []
+            for x, y, w, h in z[f'scarab {kind} box'].tolist():
+                lots[kind].append((x, y, px[at:at + w * h].reshape(h, w)))
+                at += w * h
+    told = {}
+    for name in (sys.argv[2:] or ('two', 'one', 'three')):
+        w, began = window(KEPT / WINDOWS[name]).wide, time.perf_counter()
+        s = sharpest(w)
+        print(name, s, f'{time.perf_counter() - began:.0f} s beside other work', flush=True)
+        (x0, y0), (H, W) = w.where(0, 0), w.shape
+        for kind, some in lots.items():
+            for n, (x, y, m) in enumerate(some):
+                if (kind, n) not in told and x0 <= x and x + m.shape[1] <= x0 + W and y0 <= y and y + m.shape[0] <= y0 + H:
+                    told[kind, n] = s.thing(m, at=(x, y))
+        s.save(OUT / f'sharpest-{name}-{os.getpid()}.png')
+        np.savez(OUT / f'sharpest-{name}.npz', at=w.where(0, 0), **{f'{k} {c}': getattr(s, k)[c] for k in ('times', 'fine', 'plane') for c in s.times})
+        del s
+    for kind in lots:
+        some = [t for (k, _), t in told.items() if k == kind]
+        print(kind, len(some), 'in the windows:', {a: sum(t.answer == a for t in some) for a in ('never sharp', 'sharp', 'cannot tell')},
+              '; the never sharp ones, times and fine:', sorted((t.times, t.fine) for t in some if t.answer == 'never sharp'))
+    every = [(name, r) for name in WINDOWS for r in rows(name) if r['kind'] == 'glint']
+    lot = np.random.default_rng(20261229).choice(len(every), 10, replace=False)
+    pics = []
+    for name, r in (every[k] for k in sorted(lot)):
+        w = opened(name)
+        a, theirs = Shot(w, (r['x'], r['y'], r['r'])), w.numbers.index(r['shot'])
+        box = np.s_[a.corner[1] - w.where(0, 0)[1]:, a.corner[0] - w.where(0, 0)[0]:]
+        v = np.asarray(w.planes[theirs][box][:a.light.shape[0], :a.light.shape[1]], np.float32)
+        from bench.sharpest import choose
+        m = np.hypot(*(np.indices(v.shape[:2]) - v.shape[0] // 2)) <= r['r']
+        part = types.SimpleNamespace(numbers=[0], planes=[v])
+        own = types.SimpleNamespace(numbers=[0], planes=[a.light])
+        has = [choose(q, [(np.s_[:, :], m)])[0][1][0] for q in (part, own)]
+        print(f'{r["x"]},{r["y"]}: the lane took plane {r["shot"]}, the call {a.plane}; the lane\'s has {has[0] / has[1]:.2f} of the fine detail of the call\'s. {a.why}')
+        white = np.percentile(a.light, 99)
+        c = 40
+        pics.append(np.hstack([np.pad(np.clip(np.sqrt(np.maximum(q, 0) / white), 0, 1) * 255, ((0, 2 * c), (0, 2 * c), (0, 0)))[:2 * c, :2 * c] for q in (v, a.light)]))
+    cv2.imwrite(str(OUT / 'shots-by-lot.png'), cv2.resize(np.vstack(pics).astype(np.uint8)[..., ::-1], None, fx=4, fy=4, interpolation=cv2.INTER_NEAREST))
+
+
 if __name__ == '__main__':
-    {'B': B, 'C': C, 'E': E}[sys.argv[1]]()
+    {'B': B, 'C': C, 'D': D, 'E': E, 'G': G, 'H': H, 'K': K, 'N': N}[sys.argv[1]]()

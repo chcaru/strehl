@@ -6,9 +6,10 @@ import cv2
 import numpy as np
 
 from . import closed, near, points
-from .drawing import _blur, _finest
+from .drawing import _blur
 from .fallen import _Picture
 from .help import call
+from .sharpest import choose
 
 RING = 2, 17                    # pixels round a part whose colours lead the shot to the picture's: there the two pictures are one
 MOVED, STILL = 2., .25          # steps of 255, and steps of the root of a merge's light: a pixel that moved by more is asked
@@ -31,6 +32,7 @@ class Nearer:
         self.controls = {k: (sum(p[k] < LEAD for p in told), len(told)) for k in ('far', 'blurred')}
 
     def save(self, file):
+        """Write the places, the counts and the controls as JSON under a new name."""
         closed.refuse(file)
         with closed.new(file) as part:
             part.write_text(json.dumps({'places': self.places, 'count': self.count, 'controls': self.controls}, indent=1), 'utf-8')
@@ -117,7 +119,7 @@ def nearer(old, new, inside, shots, *, corner=None):
         old (a picture): before the mends: what through gave, a finished file, an array of 8 or 16 bits [y, x, red green blue], or a merge over the window's place.
         new (a picture): with them, of the same kind, size and place.
         inside (places): what fold(w, inside=...) gave, which knows its places and its mask; or (x, y, r), a list of those, or what lost(w, at='grid') gave. No plane: it finds
-            the sharp one itself, the finest detail of all planes in the part, and refuses one that is named, for the mend was made of it.
+            the sharp one itself, as sharpest(w, at=...) does, the finest detail of all planes in the part, and refuses one that is named, for the mend was made of it.
         shots (a window, or a list of them): kept windows that hold the places. A place that none holds is told so.
         corner (x, y): of files and arrays: the address of their first pixel in the full-size upright photograph, where that is not 0, 0.
     Example:
@@ -163,12 +165,7 @@ def nearer(old, new, inside, shots, *, corner=None):
         inw = lambda q: np.s_[box[q][0] - y0:box[q][2] - y0, box[q][1] - x0:box[q][3] - x0]
         ina = lambda q: np.s_[box[q][0] - Y:box[q][2] - Y, box[q][1] - X:box[q][3] - X]
         n = len(w.numbers)
-        fine = np.zeros((len(mine), n))
-        for k in range(n if mine else 0):
-            green = points.root(w.planes[k][..., 1])
-            for q, at in enumerate(mine):
-                fine[q, k] = float((_finest(green[inw(at)])[part[at]] ** 2).sum())
-        best = {at: int(np.argmax([np.median(fine[q, max(k - 1, 0):k + 2]) for k in range(n)])) for q, at in enumerate(mine)}
+        best = {at: k for at, (k, _) in zip(mine, choose(w, [(inw(at), part[at]) for at in mine]))}       # as sharpest(w, at=...) chooses it, and never from the mend
         off = {at: k + AWAY if k + AWAY + 1 < n else max(k - AWAY, 0) for at, k in best.items()}
         want, held = {}, {}
         for at in mine:

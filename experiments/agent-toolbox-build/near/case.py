@@ -3,7 +3,7 @@
     python -B case.py <a new folder>
 
 Three of them had stopped in the middle of something, and one had dimmed two specks. Read: the kept window, the merge of the newer final, and the answers that were given
-when it was finished. Written: the folder, and what `through` keeps in BENCH_HOME. Two turns on the graphics card."""
+when it was finished. Written: the folder, and what `through` keeps in BENCH_STORE. Two turns on the graphics card."""
 import pathlib
 import sys
 sys.argv[1:] = sys.argv[1:] or ['']
@@ -11,7 +11,7 @@ from importlib import import_module                                             
 import json                                                                     # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 L = import_module('lines-3')
-from bench import fallen, finish, fold, lost, nearer, render, stack, through     # noqa: E402
+from bench import fallen, finish, fold, lost, nearer, render, stack, through, windows     # noqa: E402
 MIX = pathlib.Path('G:/strehl-work/qf-scarabglints/mixed-final/master.tiff')
 WORDS = pathlib.Path('G:/strehl-work/qf-scarabglints/final/answers.json')
 AFTER = {'STREHL_GLINT_LAYER_RING': 'layer', 'STREHL_GLINT_LAYER_CONSERVE': '3'}
@@ -47,3 +47,11 @@ print(fell)
 if len(fell):
     fell.save(to / 'fallen.png')
 print(nearer(t, new, a, shots=w))
+for x, y in L.SPECKS[:2]:                                                       # line B in the finished picture: steps of 255, old and new
+    i, j = y - t.corner[1], x - t.corner[0]
+    s = L.np.s_[i - 20:i + 21, j - 20:j + 21]
+    print(f'{x},{y} red green blue:', *(L.high(L.np.asarray(v.codes[s], L.np.float32) / 257, x, y).round(1) for v in (t, new)))
+for (x, y), mend in L.CUT['three'].items():                                     # line C: how much of what lies round the place that was cut is in the mend now
+    i, j = y - w.where(0, 0)[1], x - w.where(0, 0)[0]
+    print(f'{x},{y}: the mask of the mend has {a.laid[i - 6:i + 7, j - 6:j + 7].mean():.2f} of the 13 px round it')
+print(windows(S, L.KEPT))
