@@ -327,6 +327,7 @@ fn a_damaged_text_is_taken_apart_at_each_line_in_it() {
     let end = whole.len();
     let hold = made.open().lines().iter().find(|l| l.is("hold")).unwrap().n as usize;
     // The lines `from..to` are away, `text` stands there, and `second` is the second copy.
+    let now = std::cell::RefCell::new(String::new());
     let try_it = |(from, to): (usize, usize), text: &[u8], second: Option<&[Vec<u8>]>| {
         let all = [&whole[..from], &[text.to_vec()], &whole[to..]].concat();
         let (photo, mut history) = made.with(&all.concat());
@@ -335,6 +336,7 @@ fn a_damaged_text_is_taken_apart_at_each_line_in_it() {
             std::fs::write(history_spare_path(&photo.edits()), second.concat()).unwrap();
         }
         let done = shut(&mut history, &photo.edits()).unwrap();
+        now.replace(photo.text());
         (
             done.put_back.clone(),
             done.lines.clone(),
@@ -355,6 +357,7 @@ fn a_damaged_text_is_taken_apart_at_each_line_in_it() {
     let (put_back, _, said) = try_it((3, 5), &[&other[..], three, &whole[4]].concat(), None);
     assert_eq!(put_back, [3, 4]);
     assert!(said.contains("a second line 3 was shut out"), "{said}");
+    assert!(now.borrow().as_bytes() == whole.concat());
     // The second copy has another line 4, and leads to line 6 all the same.
     let mut another = made.open().lines()[4].clone();
     another.prev = "another".into();
