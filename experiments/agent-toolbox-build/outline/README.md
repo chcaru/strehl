@@ -6,8 +6,9 @@ ground and is not the animal) and `cover` (a named fault is covered under a mask
 lines to reach are in [done-lines.md](done-lines.md), committed first; the butterfly's list is in
 [butterfly-list.md](butterfly-list.md), committed before the outline had run on that animal.
 
-**In one line: the crumbs and the cover reached their lines. The outline did not reach line 1 on either
-beetle, by far.** It missed line 2 too, by the end of one faint hair in a list of 75.
+**In one line: the cover reached its line, and the crumbs theirs only where they lie 45 px or more from
+the animal. The outline did not reach line 1 on either beetle, by far.** It missed line 2 too, by the
+end of one faint hair in a list of 75.
 
 ## What was read
 
@@ -81,7 +82,7 @@ What the outline takes in and should not: about 45 closed pockets of black groun
 15,000 px in all, the largest 100 by 74 px; and a rim of dim glow of 5 to 12 px. The reader did not
 look at the 258 weakest of 338 lit lines that a program of its own found outside the mask.
 
-### Line 3, planted crumbs and glints: PASSED
+### Line 3, planted crumbs and glints: PASSED for crumbs 45 px or more from the animal, FAILED nearer
 
 `python measure.py plant 1`, `plant made`. The lots are written beside the results, and a seed gives
 the same lot again.
@@ -96,8 +97,8 @@ the same lot again.
 
 **A condition that the done-lines do not name:** the lots of the first four rows keep every crumb 45 px
 or more from the animal. The fifth row (`plant 4 8`) lets them come to 8 px, and a speck and a clump
-were missed. That one would fail. Nearer than about 40 px a crumb is taken for a piece of the animal,
-and the page says so for a fibre. A plant is a shape of one even colour with a soft edge; real dirt has
+were missed. That one fails. Nearer than about 40 px a crumb is taken for a piece of the animal, and
+the page says so for a fibre. A plant is a shape of one even colour with a soft edge; real dirt has
 more in it.
 
 Before any plant the call named four real things on the butterfly's ground: three faint free lines,
