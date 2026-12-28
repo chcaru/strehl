@@ -10,9 +10,12 @@ It needs, and refuses to begin without:
   BENCH_PROGRAM   a strehl built from this source         BENCH_HISTORY   a strehl-history built from it
   BENCH_STORE     a folder that exists, for a store       BENCH_LOCKS     the folder of the turns on the graphics card
   LOCALAPPDATA, APPDATA, TEMP, TMP   four scratch folders of your own that exist, none of them the person's
+Both programs must be built from the tree that is asked, or from one with the same `crates`. The history's above all: its file and
+its words change with it, and `test-history.py` fails with an older one, as `scripts/bench/history.py` would.
 
 It prints one line a set: how many tests ran, failed and were skipped, the minutes, and the most memory that the set and all
-that it started had asked for at once. Under it stand the names of what failed. What a set said goes to with-a-program/ in TEMP.
+that it started had asked for at once. Under it stand the names of what failed. What a set said goes to with-a-program/ in TEMP,
+and beside it <set>.pid holds the number of its process: to end a run early stop that one and the one of this program.
 It ends with 1 if a set failed, or if one still skipped for want of a program, else with 0. One set runs at a time.
 
 @@RUN@@
@@ -76,6 +79,7 @@ def run(name, logs):
     log, began, most, before, high, looked = logs / f'{name}.log', time.monotonic(), 0, card(), 0, 0
     with open(log, 'w', encoding='utf-8') as f:
         child = subprocess.Popen([sys.executable, '-B', str(HERE / f'scripts/test-{name}.py'), '-v'], cwd=HERE, stdout=f, stderr=subprocess.STDOUT)
+        (logs / f'{name}.pid').write_text(str(child.pid))
         process = psutil.Process(child.pid)
         while child.poll() is None:
             most = max(most, asked_for(process))
