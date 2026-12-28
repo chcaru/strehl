@@ -27,13 +27,13 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
     """Lays the sharpest shot beside the master, or names all places that lost detail.
 
     When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again? Or: where does the merge lack what the shots hold?
-    Changes: nothing. The shots are read, never written. Only `.save('file.png')` writes a file, and refuses a name
+    Changes: nothing. The shots are read, never written. Only `.save('file.png')` and `.sheet('file.png')` write a file, and refuse a name
         that is taken. It never asks.
     Group: See
     Asked as: sharp, was it sharp, never sharp, soft, blurred, blurry, out of focus, missed focus, missing
         detail, gone, claw, hairs vanished, in the shots, caught, catch, captured, did the camera,
         shoot it again, torn glint, broken glint, a hole in a glint, a piece missing, not in the picture, loses most, where
-        are hairs missing, where are hairs of the shots missing, which places lost detail, all places, many places at once, a grid, list of lost places
+        are hairs missing, where are hairs of the shots missing, a sheet of the lost places before and after, which places lost detail, all places, many places at once, a grid, list of lost places
     Arguments:
         where (a window or a stack's folder): with a window, the master is the merge that it kept.
             A window of single shots needs master= and the shots.
@@ -76,7 +76,9 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
         With at='grid': the worst twenty places, `.places`, each with .x, .y, .r (pixels to each side), .plane (the sharp one there), .kept (how much of its drawing the
         merge holds, under a half) and .strength (how strongly the lost part is drawn, in spreads of the noise). The strongest come first, crisp drawing
         before soft, none within 40 px of a worse one. `.all` has every place, the soft ones last. fold(w, inside=it.only(0, 3)) mends the ones that you looked
-        at and chose. `.cells` has each lost cell, `.map` and `.save('file.png')` show them.
+        at and chose. .doubt is "a disc's rim" where a place has next to no finest detail, else '': it is named only with most=None, and to mend it is mostly wrong. .cut says
+        at which sides something goes on past the edge that the mend would have, 'left 21 %' of the light there: the worst places of a smear say it nearly all. `.cells` has each lost cell, `.map` and `.save('file.png')` show them.
+        .sheet('file.png', after=fold(w, inside=these)) draws the named places: the sharp plane, the merge, the mend, and the edge of the part on it; without after= what there is to mend.
         The measure is that of drawing, in small cells that lie four times over: what two planes that follow each other share, over 3 times the
         noise, and gone 10 planes before and behind.
     Costs: one shot of every plane is decoded, four at a time; with shots=False every plane of the window is read
@@ -91,7 +93,9 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
         so. Why the merge lost it, w.why(x, y) tells.
         With at='grid' it names what is no loss too, and TO MEND THAT DOES HARM: at 19 of 30 places that it had named falsely the mend laid a blurred disc over a sharp
         glint, and the picture was worse. Of 50 places by lot of its whole list 38 were real. In the order of the first form only 2 of the worst twenty were; now a
-        disc, which has next to no detail of a pixel or two, stands last. A soft wide hair stands there with it, in `.all`.
+        disc, which has next to no detail of a pixel or two, stands last and is called doubtful. A soft wide hair stands there with it, in `.all`: of twelve such places that were
+        mended on purpose, six were good mends by eye. Of ten discs that a hand refused on one beetle it calls nine so; the tenth had detail in it. It asks for drawing in green
+        alone, so a thing that only red or blue shows is not found: fallen asks each colour by itself, between two pictures.
         A lost hair is weaker than a torn glint and stands far down in `.all`, so ask near it, x and y its place: [p for p in it.all if (p.x - x)**2 + (p.y - y)**2 < 150**2][:20]
         held 20 of 22 lines that were wiped on a wing, and the worst twenty held 2.
         It cannot tell a fault from the edge of a wing over a body, where two depths stand in one cell and the merge rightly shows one; nor from the rim of a

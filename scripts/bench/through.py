@@ -20,6 +20,7 @@ from .shelf import Refused
 made = importlib.import_module(f'{__package__}.remake')   # the file: `bench.remake` is the call in it
 ROOM = 5e9                      # bytes that a last row may need on the disk, beside what is kept
 SAME = 1e-5                     # by so much of its light a pixel may part from the merge and is still the merge's: programs count in steps and back
+LACKS = 'without the glint layer and the restoration'
 RIM = 48                        # pixels round a place that go through the finish with it, for what the look reads round a pixel
 
 
@@ -32,9 +33,9 @@ class Through:
 
     _called = 'finished picture'
 
-    def __init__(self, finish, S, folder, file='picture.npy', laid=(), drawn=0, marks=()):
+    def __init__(self, finish, S, folder, file='picture.npy', laid=(), drawn=0, marks=(), parts=()):
         self.finish, self.S, self._folder, self._file, self.laid, self.drawn = finish, S, folder, file, list(laid), drawn
-        self.marks = list(marks)
+        self.marks, self._parts = list(marks), parts
         self._told = json.loads((folder / 'told.json').read_text('utf-8'))
         self.corner, self.same = tuple(self._told['corner']), self._told['same']
         self.key = f'{folder.name}/{file}'
@@ -82,13 +83,18 @@ class Through:
             if isinstance(light, (int, np.integer)):
                 if light not in w.numbers:
                     raise ValueError(f'plane {light} is not in this window: it holds {w.numbers[0]} to {w.numbers[-1]}')
-                what, v = f'plane {light}, one shot', w.planes[w.numbers.index(light)]
+                if not bare:                                                    # it lacks the same two things as a bare merge, and one rule holds for both
+                    raise ValueError(f'a bare shot lacks the glint layer and the restoration that the finished picture has: lay finish(w, light=w.planes[{w.numbers.index(light)}]) '
+                                     f'for plane {light}. lay(..., bare=True) takes the shot as it is, and says so; then part of what differs is that lack')
+                what, v = f'plane {light}, one shot {LACKS}', w.planes[w.numbers.index(light)]
+                marks.append(f'a single shot {LACKS}')
             else:
                 if not isinstance(light, Finish) and not bare:
                     raise ValueError('this merge lacks the glint layer and the restoration that the finished picture has: lay finish(w, light=merge) in its '
                                      'place. Where the window has no finish.json, lay(..., bare=True) takes it as it is; then lay the merge that was '
                                      'there before, w.whole, the same way beside it, or you see that lack and call it your change')
-                what = 'a finished merge' if isinstance(light, Finish) else 'a merge without the glint layer and the restoration'
+                what = 'a finished merge' if isinstance(light, Finish) else f'a merge {LACKS}'
+                marks += [] if isinstance(light, Finish) else [what]
                 v = np.asarray(getattr(light, 'light', light), np.float32)
                 if v.shape != (*w.shape, 3) or not np.isfinite(v).all():
                     raise ValueError(f'light of {v.shape} is not whole light over the place of this window, {(*w.shape, 3)}')
@@ -104,7 +110,7 @@ class Through:
                 cuts = [(np.s_[0:w.shape[0], 0:w.shape[1]], mask, 'a mask')] if spots is None else [
                     (at := near._box(w, x, y, r), near.disc(w, x, y, r, at), f'{x:g}, {y:g}, {r:g} px to each side') for x, y, r, _ in spots]
             for at, m, where in cuts:
-                parts.append((y0 + at[0].start, x0 + at[1].start, v[at], m))
+                parts.append((y0 + at[0].start, x0 + at[1].start, np.array(v[at]), m))     # a copy: `files` asks for it again, and a view would hold the whole place
                 words.append(f'{what} at {where}')
                 for a in (np.array(parts[-1][:2]), parts[-1][2], m):
                     seal.update(np.ascontiguousarray(a))
@@ -117,11 +123,27 @@ class Through:
             with closed.new(self._folder / file) as part, open(part, 'wb') as f:
                 np.save(f, codes)
             ph.write(told, {'drawn': drawn, 'laid': words, 'marks': list(dict.fromkeys(marks))})
-        return Through(self.finish, self.S, self._folder, file, words, json.loads(told.read_text('utf-8'))['drawn'], list(dict.fromkeys(marks)))
+        return Through(self.finish, self.S, self._folder, file, words, json.loads(told.read_text('utf-8'))['drawn'], list(dict.fromkeys(marks)), parts)
 
-    def run(self, parts):
+    def files(self, folder):
+        """The files of the finish itself with this light in them, its TIFF and its JPGs, by their own names in a folder of yours; and laid.json beside them, which says what was
+        laid in, the marks, and the hash of each file. A folder that holds one of the names is refused, and nothing is written. The last row of the finish runs once more."""
+        folder = pathlib.Path(folder)
+        closed.refuse(folder)
+        names = [pathlib.Path(n).name for n in self.finish.card['pictures']]
+        taken = [n for n in (*names, 'laid.json') if (folder / n).exists()]
+        if taken:
+            raise FileExistsError(f'{folder} holds {", ".join(taken)} already, and nothing is written over: name another folder')
+        folder.mkdir(parents=True, exist_ok=True)
+        self.run(self._parts, folder)
+        kept = {'finish': self.finish.name, 'laid': self.laid, 'marks': self.marks, 'px of the finish': self.drawn, 'files': {n: closed.sha(folder / n) for n in names}}
+        with closed.new(folder / 'laid.json') as part:
+            part.write_text(json.dumps(kept, indent=1), 'utf-8')
+        return [folder / n for n in names]
+
+    def run(self, parts, folder=None):
         """The last row over the kept light with `parts` in it: [(row, column, light, mask)], upright, in the colours of that light. Gives the picture, and how
-        many pixels kept the finish's own light."""
+        many pixels kept the finish's own light. With a folder its files go there, where the picture is the one that `codes` shows."""
         t, last = self._told, self.finish.rows[-1]
         with made._place(ROOM + 2 * (self._folder / t['light']).stat().st_size) as work:
             for name in t['reads']:
@@ -138,7 +160,14 @@ class Through:
             up.flush()
             del up
             made._job(work, f'row {last["name"]!r}', program=str(self.finish.folder / last['program']), args=last.get('args', []), reads=t['reads'], outside=[])
-            return _picture(work / self.finish.card['pictures'][0], t['frame'], self.S.size)[0], kept
+            codes = _picture(work / self.finish.card['pictures'][0], t['frame'], self.S.size)[0]
+            if folder is not None:
+                if not np.array_equal(codes, self.codes):
+                    raise RuntimeError('the finish gave other pixels this time than when the light was laid in: no file was written')
+                for n in self.finish.card['pictures']:
+                    with closed.new(folder / pathlib.Path(n).name) as part:
+                        shutil.copyfile(work / n, part)
+            return codes, kept
 
     def save(self, file, at=None, size=400):
         """A PNG under a new name: the square of `size` pixels round at, (x, y); without it the whole picture. Where light was laid in, NAME.png.json beside
@@ -182,11 +211,11 @@ def through(finish, *, on=None, let=None, take=None):
     When: The picture is finished, by rows of its own and not by Develop. Is it still true to the shot? Or: I changed the merge at one place: what does
         that make of the finished picture, without a whole render?
     Changes: nothing of a photograph and nothing of the finish. It keeps what the last row of the finish reads, and the pictures that it makes, in BENCH_HOME: the
-        folder `through`. Delete that, and it is made again. `.save('file.png')` writes a file, and refuses a name that is taken. It never asks.
+        folder `through`. Delete that, and it is made again. `.save('file.png')` writes a file and `.files(folder)` some, and both refuse a name that is taken. It never asks.
     Group: Beside the calls
     Asked as: take a single shot through the finish of the finished picture, a shot through the finish, lay one shot beside the finished
         picture, shot beside the finished picture, same finish as the finished picture, finished file against the shots, is the finished picture true, which is nearer the
-        shot after the finish, a mended place in the finished picture, my change in the finished picture without a whole render
+        shot after the finish, a mended place in the finished picture, my change in the finished picture without a whole render, the TIFF and the JPGs of the mended picture
     Arguments:
         finish (a finish's name): remake() lists them.
         on (a photograph): from stack(...): the merge that the finished picture is of. Another merge is taken where the finish fits it
@@ -196,24 +225,26 @@ def through(finish, *, on=None, let=None, take=None):
     Example:
         def beside_the_shot(S, w):                       # S = stack('.../master.tiff'), w = a kept window
             t = through('green-scarab-a2', on=S)
-            shot = t.lay((w, 140))                       # plane 140 of w, over its whole place
+            shot = t.lay((w, finish(w, light=w.planes[w.numbers.index(140)])))       # plane 140 of w, over its whole place, by the same way as a merge
             a = fold(w, inside=(4137, 4517, 40))
             mended = t.lay((w, finish(w, light=a), a.near))                              # finish first: then only the mend differs
             return [v.at(4137, 4517, 90) for v in (t, shot, mended)]                     # the same square of each, 16 bits
         # judge('deck', {'finished': t, 'mended': mended}, shots=w)                      # read blind beside the shots
         through('green-scarab-a2')                       # the card: which merge that is, and what each row reads
     Gives: the finished picture, .codes [y, x, 3] with .corner, the address of its first pixel, and .same: whether these are the pixels that were chosen.
-        .at(x, y, size) cuts a square. .lay((w, light, inside), ...) gives the same with other light in it: light is the number of a plane of the
-        kept window w, or what finish(w, light=merge) gave; inside is (x, y, r), a list of those, or a mask, as for fold. With the window's own merge,
+        .at(x, y, size) cuts a square. .lay((w, light, inside), ...) gives the same with other light in it: light is what finish(w, light=...) gave, of a
+        merge or of one plane, w.planes[k]; inside is (x, y, r), a list of those, or a mask, as for fold. With the window's own merge,
         finish(w, light=w.whole), not one pixel differs from the finished picture at three places that were tried, where the window was filled by the recipe of
-        that picture. A merge that did not go through finish is refused. For a window without a finish.json there is lay(..., bare=True): it lacks the glint
-        layer and the restoration, and over 3,000 px of a place of 40 then differ though nothing was mended. So lay w.whole the same way beside it.
+        that picture. One rule holds for a merge and for a shot: one that did not go through finish is refused. For a window without a finish.json there is
+        lay(..., bare=True), which takes a merge, or the number of a plane: it lacks the glint
+        layer and the restoration, .marks and the print say so, and over 3,000 px of a place of 40 then differ though nothing was mended. So lay w.whole the same way beside it.
+        .files(folder) writes the finish's own files with that light in them, its TIFF and its JPGs, and laid.json, which says what was laid in, into a folder that holds none of them yet.
         .marks, and NAME.png.json beside what .save wrote, say what was laid in and that a merge of a few planes is for this photograph only.
         How near a plane it can tell: of eight shots each, laid in for the sharp one, a plane 8 away read farther from the shot than the finished picture
         at 8 of 8, 4 away at 6 of 8, 2 away at 1 of 8. So it tells a wrong plane from 4 away on, and says nothing of one 2 away.
-        judge takes the pictures: two of them, with shots= windows, and then the single shots of the cards go through this finish too.
+        judge takes the pictures: two of them, with shots= windows, and then the single shots of the cards go through this finish too, bare.
     Costs: the first time all rows of the finish, as remake: some minutes, 2.5 GB of memory for each and never more. Then its last row for each
-        .lay, however many places are in it; so lay all in one go. The green scarab keeps 2 GB on the disk and 0.4 GB for each .lay. No card.
+        .lay, however many places are in it; so lay all in one go. .files runs that row once more. The green scarab keeps 2 GB on the disk and 0.4 GB for each .lay. No card.
     Cannot: change what the finish measured over the whole picture, its outline or its wide level of light: those stay as the finished picture has them. So a shot whose light
         is much wider or darker than the merge's looks a little other than a whole picture of such shots would. A place that the finish had filled or covered keeps the
         finish's light, .drawn says how many px. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the

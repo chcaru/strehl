@@ -55,7 +55,7 @@ def deck():
     del codes, own
     places = drawn_by_lot(windows, S)
     print(len(places), 'places:', [sum(o['window'] == n for o in places) for n in range(3)], 'in the three windows', flush=True)
-    lay = lambda which, some: t.lay(*[(windows[o['window']], o[which], (o['x'], o['y'], R)) for o in some])
+    lay = lambda which, some: t.lay(*[(windows[o['window']], o[which], (o['x'], o['y'], R)) for o in some], bare=True)
     wrongs = [o for o in places if o['kind'] == 'wrong']
     shot, right, wrong = lay('shown', places), lay('right', places), lay('wrong', wrongs)
     soft = lambda p, o: cv2.GaussianBlur(p.at(o['x'], o['y'], 90).astype(np.float32) / 257, (0, 0), 1.2)
@@ -66,7 +66,7 @@ def deck():
     print(f"must hold: by numbers the wrong plane is farther than the right one at {sum(o['off wrong'] > o['off right'] for o in wrongs)} of {len(wrongs)}")
     print(f"told besides: farther than the finished picture: the wrong plane at {sum(o['off wrong'] > o['off finished'] for o in wrongs)} of {len(wrongs)}, "
           f"the right one at {sum(o['off right'] > o['off finished'] for o in places)} of {len(places)}", flush=True)
-    given = t.lay(*[(windows[o['window']], o[o['kind']], (o['x'], o['y'], R)) for o in places])
+    given = t.lay(*[(windows[o['window']], o[o['kind']], (o['x'], o['y'], R)) for o in places], bare=True)
     PLAN.write_text(json.dumps(places, indent=1))
     d = judge(DECK, {'finished': t, 'with planes laid in': given}, shots=windows, picked=[('a place', (o['x'], o['y'])) for o in places],
               many={'by lot': 1, 'largest': 0, 'flat dark': 0, 'the ground': 0, 'outside': 0}, lot=None)

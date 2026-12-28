@@ -163,6 +163,12 @@ PHRASES = (
         'take a single shot through the finish of the finished picture': 'through', 'lay one shot beside the finished picture': 'through judge',
         'is the finished picture still true to the shot': 'through judge'},
      ('sharpen the kitchen knife', 'who painted the ceiling')),
+    ("the near lane's second, for what the first picture lane did by hand", {
+        'every light that fell between two pictures': 'fallen', 'did the new file lose a speck': 'fallen', 'small lights that are gone in the new version': 'fallen',
+        'is every mended place nearer its sharp shot': 'nearer', 'how many of my mends came nearer to the shot': 'nearer',
+        'which places of this animal were opened before': 'windows', 'how much of the animal do the opened places cover': 'windows',
+        'a sheet of the lost places before and after': 'lost sheet', 'the TIFF and the JPGs of the mended picture': 'through'},
+     ('feed the goldfish', 'where did I park the bicycle')),
     ("the practitioners', who had only the pages", {
         'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
         'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
@@ -181,7 +187,7 @@ HANDED = [getattr(importlib.import_module(f'bench.{m}'), k) for m, k in (
     ('judge', 'Deck'), ('judge', 'Counts'), ('arms', 'Arm'), ('arms', 'Arms'), ('strength', 'Strength'), ('price', 'Prices'),
     ('outline', 'Outline'), ('outline', 'Unsure'), ('crumbs', 'Crumb'), ('crumbs', 'Crumbs'), ('cover', 'Covering'),
     ('first_look', 'FirstLook'), ('lies_on', 'Lies'), ('mix', 'Mixed'), ('pieces', 'Pieces'), ('pieces', 'Back'),
-    ('grid', 'Grid'), ('through', 'Through'))]
+    ('grid', 'Grid'), ('through', 'Through'), ('fallen', 'Fallen'), ('nearer', 'Nearer'), ('windows', 'Windows'))]
 
 
 def said(what, **more):
