@@ -944,6 +944,7 @@ class NoRig(unittest.TestCase):
                     raise RuntimeError('a program: ' + str(given[1]))
             sys.path.insert(0, sys.argv[1])
             import bench
+            import scipy.ndimage                # the bench loads it late, and while it loads it asks this PC for its own name
             sys.addaudithook(shut)
             bench.peek('made'); bench.ask(bench.stack('made'), 'Is it dirt?')
             try:
