@@ -235,6 +235,32 @@ fn a_line_end_that_is_lost_loses_no_line() {
     }
 }
 
+/// Two damaged lines together, also where an editor has written the file with other line ends:
+/// both stand in their order, and no empty line is left.
+#[test]
+fn two_damaged_lines_together_leave_no_empty_line() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    for end in ["\n", "\r\n"] {
+        let mut text = lines(made.text().as_bytes());
+        (text[3], text[4]) = (b"spoilt\n".to_vec(), b"{\"n\":4,spoilt\n".to_vec());
+        let text = String::from_utf8(text.concat()).unwrap();
+        let (photo, mut history) = made.with(text.replace('\n', end).as_bytes());
+        save(&photo.edits(), &settings);
+        let done = shut(&mut history, &photo.edits()).unwrap();
+        assert_eq!(done.lines, [3, 4]);
+        let now = photo.text();
+        for (n, line) in now.lines().enumerate() {
+            assert!(
+                line.starts_with(&format!("{{\"n\":{n},")),
+                "{end:?}: {line}"
+            );
+        }
+        assert_eq!(photo.open().noticed(), &[] as &[String]);
+    }
+}
+
 /// A line that was shut out once keeps the check that it had, and comes back as the others do.
 #[test]
 fn a_line_that_was_shut_out_comes_back_too() {

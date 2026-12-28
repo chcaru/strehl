@@ -228,7 +228,9 @@ impl History {
                 let lines = std::mem::take(&mut lines);
                 out.extend_from_slice(&lines.join(&b'\n'));
                 if lines.is_empty() {
-                    at += usize::from(bytes.get(at) == Some(&b'\n'));
+                    let ends: [&[u8]; 2] = [b"\r\n", b"\n"];
+                    let end = ends.iter().find(|e| bytes[at..].starts_with(e));
+                    at += end.map_or(0, |e| e.len());
                 }
             }
         }

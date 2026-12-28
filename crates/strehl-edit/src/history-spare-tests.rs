@@ -842,6 +842,7 @@ fn a_new_render_without_the_history_does_not_say_that_it_lost_one() {
     let folder = history_files_path(&to.edits());
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::copy(photo.open().files.join(&kept), folder.join(&kept)).unwrap();
+    std::fs::write(spare(&to), &lines(photo.text().as_bytes())[0]).unwrap();
     history_for_a_new_render(&photo.edits(), &to.edits()).unwrap();
     let there = to.open();
     let said = there.noticed().join("; ");
@@ -856,4 +857,5 @@ fn a_new_render_without_the_history_does_not_say_that_it_lost_one() {
     let none = "None of its layers came along: \u{201c}a light\u{201d} (step 1).";
     assert!(said.contains(none), "{said}");
     assert!(of(&there).is_empty() && !folder.exists());
+    assert_eq!(std::fs::read(spare(&to)).unwrap(), to.text().as_bytes());
 }
