@@ -843,8 +843,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         cause, test a setting, grain back, stack again, which plane won, winner, only some planes, only these
         frames, front half of the frames, a range of planes, leave out the far planes, near planes only, do the planes
         far away spoil it, two wings overlap, only the front one, soft, placement or merge, my own
-        rule, wgsl, shader, bounds, placebo, mend a torn glint, torn glint, broken glint, mend a lost hair, bring back a hair, the sharp planes near a
-        place, planes that are sharp here, sharp planes near here, only inside a place, a mask, inside, mend many places
+        rule, wgsl, shader, bounds, placebo
     Arguments:
         w (a window): what `window` gave.
         recipe (engine switches, {name: value}): the whole list. One that is not named stands at the engine's

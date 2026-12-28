@@ -474,28 +474,23 @@ merge this place differently
 mend a torn glint with the sharp shots only
 the highlight is ripped apart in the merge, repair it
 use only the frames that are sharp at this point, and only at this point
-put the hair back that the merge wiped away
-take the sharp planes near here and leave the rest of the merge alone
 replace one small area of the merge with a better one
-lay a better merge into the old one at one place
+put a better merge into the old merge
 mend all the lost places at once
 repair several spots of the merge together
-a broken highlight, fix it without changing what is around it
+fix a broken highlight without touching its surroundings
 change the merge inside a circle and nowhere else
 the best few shots for one glint, the others for everything around
-patch the merge from the sharpest photos
-give the bristle back to the merged picture
-merge a tiny part from a handful of slices and paste it in
-only here take the in-focus shots
-the glint is a ring in the merge and a dot in the shot, bring the dot back
+patch the merge from the crispest few
+bring a lost bristle back from the shots that have it
+merge a tiny part from a handful of slices
+a patch for one spot of the merge
+the glint is a ring in the merge and a dot in the shot
 a sparkle turned into a ring
-half of the bristle is there and the rest fades away, one shot has it whole
-a hair fades out in the middle though a photo shows it all
-my mask goes round the feeler, merge only the depth that is right there
-merge under a mask from the planes of that depth
+the bristle fades, yet one frame has it crisp
+a mask over the feeler, merged from one depth
 repair the spots that were found
 mend the places from the list
-fix the spots that I picked from the list of losses
 
 [stacks]
 which insects do we have
@@ -777,20 +772,19 @@ the background as a mask
 
 [through]
 show a single shot with the look of the finished picture
-put one photo through the finish
 what would this frame look like finished
-give a raw shot the same colours and brightness as my final picture
-the shot is dark and flat, the finished one is not, make them comparable
+give a shot the same colours and brightness as my final picture
+bring the flat shot level with the finished one
 treat one exposure exactly like the final image
-send the mended place through the finish that I kept
+send the mended place through my finish
 how does the repair look in the finished picture
-lay a new merge of one spot into the finished picture
-apply the kept finish to one plane
-see this spot finished without making the whole picture again
+the finished picture with a new merge of one spot in it
+apply the finish to one plane
+see this spot finished and not the whole picture again
 one shot beside the finished picture in the same look
 the same steps as the final version, on another merge
 use the look of the chosen version on this part
-can I see the original photo in the final style
+can I see the original frame in the final style
 try the repair in the end result before I redo it all
 my final edit on top of a single frame
 hold a frame against the finished picture fairly
@@ -798,8 +792,7 @@ a preview of my fix in the final picture
 see the fix in the finished image without a full render
 run only the last row of the finish on other light
 only the last step of the finish, with changed light
-exchange one patch of the finished picture
-put a different patch into the finished picture
+exchange one spot of the finished picture
 swap a part of the final image for my repair
 
 [look]
@@ -1838,26 +1831,25 @@ find the shot that has this in focus
 is there a sharper photo of this
 the best photo for this spot
 find all places where detail was lost
-where on the animal did the merge lose something
-search the whole window for lost hairs
+where on the animal did the merge lose detail
+search everything for lost hairs
 mark every spot that is worse than the shots
 a list of the places where the photos were sharper
 go over the entire area and tell me where hairs are gone
-how much did the merge lose, and where
 look for more torn glints
 show the losses on a map
 did the merge drop bristles anywhere else
 check everything for missing texture
 find the faults of the stacking for me so that I need not look for them
 which spots should be mended
-all the places where the shots have more than the result
+everywhere the shots have more than the result
 what has the merge thrown away
 what did the stacking discard
 where shall I look for damage
 where is the damage worst
 the worst places of the merge
 name the twenty worst spots
-the worst twenty places in this window
+the worst twenty places
 rank the losses, the worst first
 which losses matter most
 
