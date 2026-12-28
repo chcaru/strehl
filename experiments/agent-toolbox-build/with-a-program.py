@@ -18,7 +18,11 @@ that it started had asked for at once. Under it stand the names of what failed. 
 and beside it <set>.pid holds the number of its process: to end a run early stop that one and the one of this program.
 It ends with 1 if a set failed, or if one still skipped for want of a program, else with 0. One set runs at a time.
 
-@@RUN@@
+Its first whole run, 2026-12-28, on a PC that other lanes used too: 28 minutes for 11 sets, `test-help.py` 9 of them. At its peak
+3.5 GB asked for (`test-bench-m1.py`), and 0.5 GB on the card, counted with everybody else's. All stacks in it are made ones, so it
+opens no place of a photograph. It may run beside a lane's work: it takes its turns on the card as a lane does. Two sets take none,
+`test-bench-p1.py` and `test-bench-compose.py`: they put BENCH_LOCKS away. Not beside a timing, and not while quiet.flag stands.
+Two tests stay skipped for other reasons: one wants BENCH_JOINED, a joined window of a real stack, one BENCH_HISTORY_BEFORE.
 """
 import os
 from pathlib import Path
