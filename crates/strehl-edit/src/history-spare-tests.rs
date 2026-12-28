@@ -424,7 +424,8 @@ fn a_new_render_takes_the_history_along() {
     // A Strehl without a history puts back there what stood in the old place: a change.
     let mut back = asked.clone();
     back.global.tint = 8.0;
-    assert!(there.found(&back).unwrap().is_some());
+    assert!(new.open().found(&back).unwrap().is_some());
+    there = new.open();
     // The person may switch the layer on: its pixels are there, and it is said of what
     // picture they are.
     let undo = there.lines().iter().rfind(|l| l.is("undo")).unwrap().n;

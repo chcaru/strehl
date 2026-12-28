@@ -75,6 +75,8 @@ fn an_end_that_goes(way: fn(&Photo)) {
         std::thread::sleep(std::time::Duration::from_millis(20));
         app.poll_editing(&ctx);
     }
+    let (said, _) = notes(&mut app, &ctx, Vec::new(), "");
+    assert!(!said.contains("beside this photograph is gone"), "{said}");
     hand(&mut app, &ctx, Shadows, 9.0);
     let now = photo.history().settings(0).unwrap().global;
     assert_eq!((now.exposure, now.contrast, now.shadows), (-0.5, 5.0, 9.0));
