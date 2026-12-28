@@ -1,0 +1,57 @@
+# Held-out set 2, writers C and D: one question for each task; the answers were fixed before.
+zoom right in on the eye, before and after side by side | look | C1
+pick up where i left off with yesterday's beetle | stack | C2
+what bugs do i have here? | stacks | C3
+did she write back about the pictures i sent her last week? | asks | C4
+this bit looks completely flat, is that real or did the software make it up? | written_by why | C5
+did anything go wrong with that spot i got ready earlier | refused | C6
+blind test between my version and the old one, shuffle the sides | blind judge offer | C7
+save my little dust shine script so i can use it again next time | put | C8
+copy this existing fix so i can tweak it for my bug | use | C9
+make something wild and arty from the finished photo | studies | C10
+redo the whole stack but with that one setting on | render | C11
+what settings can i even change when it combines the photos? | switches | C12
+make just the wings blacker, but so i can undo it later | layer develop look | C13
+write a caption saying what's real and what was retouched | marks_of | C14
+put this online so anyone can see it | guards | C15
+can't see the little hairs on the foot, were they ever in any of the photos? | lost drawing | C16
+why is there a foggy haze next to the bright edge, where does it come from | fold window why foreign shelf | C17
+one antenna looks shorter in the test shots, is it cut off or just pointing away? | peek ask | C18
+add a little ruler thing showing how many mm it is | compose stack | C19
+background is grey, i want it pure black | develop layer shelf | C20
+turn the heating up a bit | none | C21
+find me somewhere to stay for the insect fair | none | C22
+how do i glue a leg back on a dried beetle | none | C23
+camera is making a loud clacking noise every shot, is it going to break? | none | C24
+how old is this fossil | none | C25
+my phone won't charge | none | C26
+who discovered this species? | none | C27
+insurance for my bug collection | none | C28
+the beetle is missing a foot, can I copy it from the opposite leg | retouch | D1
+straighten a bent antenna | retouch | D2
+what settings did I use to make this picture back then? | renders first_look | D3
+pick 40 random places and tell me which of these two pictures is truer to the photos | judge | D4
+how sharp is my final picture compared to the original photos, fine and coarse detail | drawing | D5
+take only the glittery bits from picture B and paste them into picture A | mix | D6
+it picked too many patches, I want to throw out these 12 and keep the rest | pieces | D7
+what would this bit look like if I turned off one part of the stacking | fold | D8
+there's a tiny checkerboard around the shiny dots, is it worse than before? | price | D9
+make one long image with a few close-ups under each other and titles, to send on whatsapp | sheet | D10
+cut out the left wing so I can edit just that | field | D11
+is something else hogging the gpu right now | queue | D12
+delete old stuff I looked at weeks ago, it's eating my disk | disk guards | D13
+I restacked the beetle and now my old edits won't load | merged_again | D14
+undo just the colour changes the other guy made yesterday | undo | D15
+why do these two pictures look different, what was set differently? | first_look renders | D16
+which photo is in focus right here on the back | along field lost | D17
+is this texture in the dark area real or just noise | window noise_in | D18
+how long did the overnight run take and how much ram did it use | attend | D19
+make the bug rotate when you tilt your phone | film | D20
+help there's a spider crawling around in here | none | D21
+how much is shipping a parcel of beetles to another country | none | D22
+camera says update available, how do I install it | none | D23
+how do I pin a butterfly with its wings open | none | D24
+natural history museum opening hours | none | D25
+which bulb fits my lamp, the old one burned out | none | D26
+help me do my taxes | none | D27
+what should I cook tonight | none | D28

@@ -7,11 +7,13 @@ import os
 import pathlib
 
 import numpy as np
-from scipy import ndimage as nd
 
+from .pins import Later
 from . import photograph as ph
 from . import shots as few
 from .help import call
+
+nd = Later('scipy.ndimage')
 
 BOX = np.ones((3, 3), bool)
 TOUCHES = 0.007                 # a side cuts what comes nearer to it than this
