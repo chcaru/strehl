@@ -90,7 +90,7 @@ def attend(job, hours=8, *, beside=(), stop=None, trace=None):
     """Runs a job on a whole stack: a limit to its wait, and one line on what it took.
 
     When: I start a new place or a whole render and go away. What became of it?
-    Changes: nothing beside what the job does itself, and a small text file, the trace.
+    Changes: nothing beside what the job does itself, and a small text file, the trace. Delete that file, and nothing of the call is left. It never asks.
     Group: Beside the calls
     Asked as: wait for a quiet PC, run it at night, leave it alone, unattended, overnight, start it later, watch a render, how long did it
         take, how much memory did it take, did it run, summary
