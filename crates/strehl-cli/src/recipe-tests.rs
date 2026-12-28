@@ -59,6 +59,7 @@ fn a_whole_recipe_is_read() {
         ("8", Some("tried"))
     );
     assert_eq!(r.hands, 1);
+    assert_eq!(r.steps, ["[develop]"]);
     assert!(r.unknown.is_empty() && r.loose_reasons.is_empty(), "{r:?}");
 }
 

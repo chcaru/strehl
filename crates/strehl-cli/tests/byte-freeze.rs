@@ -713,6 +713,8 @@ const RENDER_ENV: &[&str] = &[
     // a highlight-fused render when set. No row fuses highlights today.
     "STREHL_RESTORE_CLIP",
     "STREHL_TONE_PIN",
+    // Another render's restoration in place of the render's own (2026-12-27).
+    "STREHL_RESTORE_FROM",
 ];
 
 /// What a four-shot row may inherit: which device folds, how much memory the

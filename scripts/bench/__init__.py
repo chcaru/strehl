@@ -35,6 +35,7 @@ import psutil
 from . import closed as _closed, pace as _pace, whole as _reads
 from .attend import Watch as _Attended, attend
 from .help import call, help, needs as _needs, which as _which
+from . import given as _given
 from .made import made_stack
 from .rule import command as _rule_command, long as _rule_long, refusal as _rule_refusal, told as _told_of_rule
 from .shelf import put, shelf, use              # from now on `bench.shelf` is the call; the module: see its page
@@ -83,7 +84,9 @@ def _environment(folder, switches):
 
 
 def _run(cmd, env, log, tell=None):
-    """`tell` is asked twice a second for something to say about the log, until it gives None."""
+    """`tell` is asked twice a second for something to say about the log, until it gives None. Told to take a restoration from a
+    file, the program must say that it did; all that it says of its restoration is printed then."""
+    asked = _given.asked(env, cmd)
     _pace.clear(f'{pathlib.Path(str(cmd[0])).name} {cmd[1]}')
     with open(log, 'w', encoding='utf-8') as f:
         with _pace.Started([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT) as p:
@@ -98,6 +101,11 @@ def _run(cmd, env, log, tell=None):
     if done:
         from .pace import too_old
         raise RuntimeError(f'{too_old(cmd[0], said)}{cmd[1]} ended with {done}; {log} says:\n{said[-3000:]}')
+    if asked:
+        for line in _given.lines(said):
+            _aloud(f'the engine says {line}')
+        if why := _given.refusal(asked, said, cmd[0]):
+            raise RuntimeError(why)
     return said
 
 

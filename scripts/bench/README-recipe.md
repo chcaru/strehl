@@ -83,8 +83,8 @@ The seconds in `run.json` are no timing: other programs were at work.
 | `[engine.settings]` | switches that act before or after the merge | the engine |
 | `[merge]` | switches that act at the merge | the engine |
 | `[merge.why]` | for each: a reason and `at`, one place or several, in upright pixels of the full-size picture | carried into the file beside the master |
-| `[fold]`, `[develop]`, `[[hand]]` | a program, its numbers; each hand with `hangs_on = "animal"` or `"master"` | nobody yet: the form is checked, the text is kept |
-| `[made]`, `[owed]` | what came out; what is still to be checked | nobody yet |
+| `[fold]`, `[develop]`, `[[hand]]` | a program, its numbers; each hand with `hangs_on = "animal"` or `"master"` | nobody yet: the form is checked, the text is kept, and the log says "not done here" |
+| `[made]`, `[owed]` | what came out; what is still to be checked | nobody yet: any key may stand in `[owed]`, and none is judged |
 
 A switch may stand under its full name or its short word (`glint_ring`, `haze`, `strikes`; else its name in
 small letters without `STREHL_`). They are all in
@@ -103,7 +103,8 @@ identity, its places, its hands.
 memory, device, caches, instruments) are kept; a recipe cannot name them.
 
 **A section or key that the format does not have stops the recipe by name**, and so does a missing `format`
-line. A note of your own goes behind a `#`.
+line, or a format other than 0: before a shot is read, with nothing written. A reason in `[merge.why]` for
+something that is no switch stops it too. A note of your own goes behind a `#`.
 
 **Beside the master**, and beside the picture of `--out`, the engine writes `<picture>.recipe.toml`, the
 recipe as it was, and `<picture>.made.toml`: the hashes of recipe, program, placement and picture, every

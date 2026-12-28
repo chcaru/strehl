@@ -132,6 +132,26 @@ impl Detail {
     }
 }
 
+/// Every switch that acts in the design of the kernels: with a restoration taken from
+/// another render ([`restore_from`]) none of them would do anything. Not among them:
+/// what the filter itself reads ([`GLINTS_ENV`], [`NOISE_GATE_ENV`]) and the instruments.
+pub(super) const DESIGNS: [&str; 14] = [
+    DETAIL_ENV,
+    SIGMA_ENV,
+    CUTOFF_ENV,
+    GATHER_ENV,
+    CHROMA_ENV,
+    CLIP_ENV,
+    TILES_ENV,
+    MEMBER_FALLBACK_ENV,
+    gear_rules::STORED_WHEN_SHORT_ENV,
+    gear_rules::BLEND_ENV,
+    gear_probe::BLEND_PIN_ENV,
+    gear_probe::MIN_TILES_ENV,
+    short_rules::STAND_IN_ENV,
+    steady::ENV,
+];
+
 /// The prototype's arm `f5` and the Natural target: lifted detail without
 /// visible grain on the scarab; 0.60 added grain.
 const SIGMA_T: f64 = core::SIGMA_WIDEST;
@@ -897,7 +917,7 @@ const MAX_RADIUS: usize = 32;
 const TOLERANCE: f64 = 0.02;
 
 /// `Some(true)` explicitly on, `Some(false)` explicitly off, `None` unset.
-fn setting() -> Result<Option<bool>> {
+pub(super) fn setting() -> Result<Option<bool>> {
     match std::env::var(ENV) {
         Err(std::env::VarError::NotPresent) => Ok(None),
         Err(e) => Err(e).context(ENV),
@@ -1095,8 +1115,19 @@ struct State {
     /// Lane restore-gear's probe (`gear_probe::PROBE_ENV`): what the planner
     /// knew of each planned tile, by its corner. Empty unless probing.
     probe_meta: std::collections::HashMap<(usize, usize), gear_probe::Meta>,
-    /// A kept window's restoration: what stands in for the measurement.
+    /// A kept window's restoration, or one taken from another render
+    /// ([`restore_from`]): what stands in for the measurement.
     given: Option<Outcome>,
+}
+
+impl State {
+    /// A render's, with the restoration that it takes from another one, if it does.
+    fn with(taken: Option<restore_from::Taken>) -> Self {
+        Self {
+            given: taken.map(|t| Outcome::Kernels(t.kernels)),
+            ..Self::default()
+        }
+    }
 }
 
 /// The kernels for red, green and blue ([`restore`] designs them on the whole
@@ -1111,6 +1142,49 @@ pub(super) struct Taps {
     pub taps: Vec<f32>,
 }
 
+/// Whether these kernels could have come from [`core::kernel`], for a set that a file
+/// handed in ([`restore_from`]); the refusal says what is wrong with which.
+///
+/// A design leaves even light as it is, and its numbers are divided by their sum: so they
+/// sum to 1, to the rounding of an `f32`. It reaches 4 to [`MAX_RADIUS`] px, is the same
+/// seen from the other side, and lifts no wave more than [`MAX_GAIN`] times; cutting it to
+/// that reach moves its response a little (the green scarab's lift 1.51 times at the
+/// most), so a quarter more is let pass.
+pub(super) fn ensure_designed(set: &KernelSet) -> Result<()> {
+    for (colour, k) in ["red", "green", "blue"].iter().zip(&set.0) {
+        let sum: f64 = k.taps.iter().map(|t| f64::from(*t)).sum();
+        let lift = || {
+            let kernel = core::Kernel {
+                radius: k.radius,
+                taps: k.taps.clone(),
+                band_error: 0.0,
+                max_error: 0.0,
+                delivered: 1.0,
+            };
+            let response = core::kernel_response(&kernel, 128);
+            response.iter().fold(0.0f64, |most, r| most.max(r.abs()))
+        };
+        let wrong = if !(4..=MAX_RADIUS).contains(&k.radius) {
+            format!("it has a radius of {} px", k.radius)
+        } else if (sum - 1.0).abs() > 1e-4 {
+            format!("its numbers sum to {sum:.4}")
+        } else if (k.taps.iter().zip(k.taps.iter().rev())).any(|(a, b)| (a - b).abs() > 1e-5) {
+            "it is not the same from both sides".to_owned()
+        } else if lift() > 1.25 * MAX_GAIN {
+            format!("it lifts a wave by {:.1} times", lift())
+        } else {
+            continue;
+        };
+        bail!(
+            "its {colour} kernel is none that a restoration designs: {wrong}. One that is designed \
+             leaves even light as it is, so its numbers sum to 1; it has a radius of 4 to \
+             {MAX_RADIUS} px, is the same from both sides, and lifts no wave more than {MAX_GAIN} \
+             times.\n  what to do  : name the file as a render wrote it"
+        );
+    }
+    Ok(())
+}
+
 /// What the restoration came to, and what a kept window hands [`restore`] in place
 /// of its measurement.
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -1123,13 +1197,12 @@ pub(super) enum Outcome {
     Kernels(KernelSet),
 }
 
-/// What the restoration of this pass came to, while a window waits for it.
+/// What the restoration of this pass came to, for the record that a render leaves
+/// (`window::leave`).
 static OUTCOME: Mutex<Outcome> = Mutex::new(Outcome::Off);
 
-fn note_outcome(outcome: impl FnOnce() -> Outcome) {
-    if window::noting() {
-        *OUTCOME.lock().unwrap_or_else(|e| e.into_inner()) = outcome();
-    }
+fn note_outcome(outcome: Outcome) {
+    *OUTCOME.lock().unwrap_or_else(|e| e.into_inner()) = outcome;
 }
 
 pub(super) fn take_outcome() -> Outcome {
@@ -1137,13 +1210,13 @@ pub(super) fn take_outcome() -> Outcome {
 }
 
 fn note_kernels(kernels: &[core::Kernel]) {
-    note_outcome(|| {
-        let taps = |k: &core::Kernel| Taps {
-            radius: k.radius,
-            taps: k.taps.clone(),
-        };
-        Outcome::Kernels(KernelSet(std::array::from_fn(|c| taps(&kernels[c]))))
-    });
+    let taps = |k: &core::Kernel| Taps {
+        radius: k.radius,
+        taps: k.taps.clone(),
+    };
+    note_outcome(Outcome::Kernels(KernelSet(std::array::from_fn(|c| {
+        taps(&kernels[c])
+    }))));
 }
 
 /// Switch the restoration on for a kept window: with `given`, [`restore`] measures
@@ -1353,9 +1426,17 @@ pub(super) fn activate_if_requested(
     if ca_refine::preview_active() {
         return Ok(None);
     }
+    // A pass that was interrupted may have left its own.
+    take_outcome();
+    // Taken from another render, it is asked for: then what stops it is an error.
+    let taken = restore_from::taken()?;
+    let from = restore_from::ENV;
     match setting()? {
         Some(true) => {}
-        Some(false) => return Ok(None),
+        Some(false) => {
+            ensure!(taken.is_none(), "{from} beside {ENV}=off");
+            return Ok(None);
+        }
         None if crate::pixel_shift_cmd::assembly_requested() => {
             short_rules::check()?;
             let blockers = [
@@ -1372,6 +1453,7 @@ pub(super) fn activate_if_requested(
                 (temporal_active, "temporal energy is on"),
             ];
             if let Some((_, why)) = blockers.iter().find(|(b, _)| *b) {
+                ensure!(taken.is_none(), "{from} cannot act here: {why}");
                 eprintln!(
                     "optical restore : off for this render -- on by default for pixel-shift stacks, \
                      but {why} ({ENV}=on makes that an error)"
@@ -1383,15 +1465,25 @@ pub(super) fn activate_if_requested(
             sigma_t()?;
             Detail::from_env()?;
             cutoff_override()?;
-            DEFAULTED.store(true, std::sync::atomic::Ordering::Relaxed);
-            *state() = Some(State::default());
-            eprintln!(
-                "optical restore : ON by default for pixel-shift stacks with colour carry (to be \
-                 confirmed on a second subject; {ENV}=off disables it)"
-            );
+            let given = taken.is_some();
+            DEFAULTED.store(!given, std::sync::atomic::Ordering::Relaxed);
+            *state() = Some(State::with(taken));
+            // Of one that is taken the preflight has spoken, and [`restore`] will.
+            if !given {
+                eprintln!(
+                    "optical restore : ON by default for pixel-shift stacks with colour carry (to be \
+                     confirmed on a second subject; {ENV}=off disables it)"
+                );
+            }
             return Ok(Some(Active));
         }
-        None => return Ok(None),
+        None => {
+            ensure!(
+                taken.is_none(),
+                "{from}: this render does not restore, so there is nothing to take one for"
+            );
+            return Ok(None);
+        }
     }
     sigma_t()?;
     Detail::from_env()?;
@@ -1407,7 +1499,7 @@ pub(super) fn activate_if_requested(
         "{ENV}=on cannot combine with region repair (the repair rewrites the full stack but not \
          its halves)"
     );
-    *state() = Some(State::default());
+    *state() = Some(State::with(taken));
     Ok(Some(Active))
 }
 
@@ -2413,14 +2505,15 @@ pub(super) fn restore(
     let st = state()
         .take()
         .context("optical restoration has no measurement")?;
-    note_outcome(|| Outcome::NotApplied);
+    note_outcome(Outcome::NotApplied);
     match &st.given {
         Some(Outcome::Kernels(set)) => {
             ensure!(
                 !chroma,
-                "{CHROMA_ENV}=measured measures on the whole picture; a kept window does not"
+                "{CHROMA_ENV}=measured measures on the whole picture; with the kernels given nothing \
+                 is measured"
             );
-            note_outcome(|| Outcome::Kernels(set.clone()));
+            note_outcome(Outcome::Kernels(set.clone()));
             let kernels = set.0.clone().map(|k| core::Kernel {
                 radius: k.radius,
                 taps: k.taps,
@@ -2431,8 +2524,18 @@ pub(super) fn restore(
             filter_picture(
                 rgb, mw, mh, merged, norm, &mut extra, &kernels, st.noise, false, &mut phase,
             )?;
+            // Whoever handed a file in looks for its name here: an older build says nothing.
+            let whose = match restore_from::taken()? {
+                Some(taken) => format!(
+                    "of {} ({}, sha256 {}; ",
+                    taken.file.display(),
+                    restore_from::ENV,
+                    taken.sha
+                ),
+                None => "given (".to_owned(),
+            };
             eprintln!(
-                "optical restore : ON, with the kernels given (radius {}, {} and {} px); nothing \
+                "optical restore : ON, with the kernels {whose}radius {}, {} and {} px); nothing \
                  measured here",
                 kernels[0].radius, kernels[1].radius, kernels[2].radius
             );

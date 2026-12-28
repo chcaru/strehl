@@ -34,7 +34,7 @@ FOLDS = tuple('STREHL_' + n for n in (
 FINISHES = tuple('STREHL_' + n for n in (
     'GLINT_LAYER GLINT_LAYER_RING GLINT_LAYER_RIM GLINT_LAYER_SPARE GLINT_LAYER_BRIGHT GLINT_LAYER_CONSERVE GLINT_LAYER_CORE GLINT_LAYER_CORE_TEST '
     'GLINT_LAYER_POWER GLINT_LAYER_RADIUS GLINT_LAYER_RESTORE GLINT_LAYER_RING_SIGMA GLINT_LAYER_SPLIT_CAP RESTORE_GLINTS RESTORE_GLINTS_CAP '
-    'RESTORE_NOISE_GATE RESTORE_NOISE_GATE_SIGMA').split())
+    'RESTORE_NOISE_GATE RESTORE_NOISE_GATE_SIGMA RESTORE_FROM').split())
 ALONE = ('STREHL_DETAIL', 'STREHL_OPTICAL_RESTORE_CUTOFF', 'STREHL_OPTICAL_RESTORE_SIGMA', 'STREHL_RESTORE_CLIP', 'STREHL_RESTORE_TILES')
 # Of the 59 other switches of the merge, those that a new window does not show either: {name: (kind, why, in words)}. For the rest nothing in the
 # engine's source speaks against a new window, and none was filled. A test holds these against that source too.
@@ -243,6 +243,9 @@ def _key(w, program, recipe, planes, without, on, finished, camera, measured):
     key = {'form': FORM, 'program': program, 'window': (w.folder / 'window.sha256').read_text().strip(), 'place': [int(v) for v in w._place],
            'turn': w.turn, 'recipe': recipe, 'planes': planes, 'without': without, 'on': on, 'finished': bool(finished), 'camera': camera,
            'measured': _sha(numbers.read_bytes()) if numbers else None}
+    given = pathlib.Path((recipe or {}).get('STREHL_RESTORE_FROM') or '')          # a switch that names a file: what is in it decides, not its name
+    if given.is_file():
+        key['restoration'] = _sha(given.read_bytes())
     return json.loads(json.dumps(key))
 
 
