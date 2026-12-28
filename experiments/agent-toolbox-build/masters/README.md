@@ -94,7 +94,7 @@ placing or too few places a reason goes on and marks the mix TRIAL.
 
 ## Tests
 
-`python scripts/test-bench-masters.py`: 52 tests in the first form, 98 now, no engine. Each asks made
+`python scripts/test-bench-masters.py`: 52 tests in the first form, 99 now, no engine. Each asks made
 pictures, where the truth is known.
 
     python removals.py          each check taken out of a copy, in turn; fits the first form alone
@@ -114,11 +114,17 @@ was cut.
 
 No engine in any of them: what needs one is skipped.
 
-bench 27; bench-arms 78 (1 skipped); bench-compose 67 (3 skipped); bench-env 18; bench-finish 14 (2
-skipped); bench-gaps 75 (4 skipped); bench-guards 64; bench-judge 61 (2 skipped); bench-lost 19;
-bench-m1 43 (21 skipped); bench-masters 98; bench-measure 27; bench-p1 69 (35 skipped); bench-remake 27;
-bench-replay 18 (18 skipped); bench-rule 9 (9 skipped); bench-whole 56; help Pages 27; shelf 66; studies
-55 (1 skipped). The checks of the shelf, the finishes and the studies: sound. MEASURED.
+With today's main in, on the last words: bench 27; bench-arms 78 (1 skipped); bench-compose 67 (3);
+bench-env 18; bench-finish 15 (2); bench-gaps 75 (4); bench-given 6; bench-guards 64; bench-judge 61 (2);
+bench-lost 19; bench-m1 43 (21); bench-masters 99; bench-measure 27; bench-p1 69 (35); bench-remake 40;
+bench-replay 18 (18); bench-rule 9 (9); bench-whole 81; help Pages 27; shelf 66; studies 55 (1). The
+checks of the shelf, the finishes and the studies: sound. MEASURED.
+
+Two of these failed one test each in that run, on a PC where others worked:
+`test_a_second_thread_waits_its_turn` (p1) and `test_who_leaves_without_having_run_hands_no_sign_on`
+(whole). Both ask how jobs wait for each other, which nothing here touches. Alone each passed, three
+times of three. The whole p1 set passed when it ran again; the whole set of whole jobs was not run
+again. The set of the history, with its kept program and no engine: 71 (33 skipped).
 
 In the second round two sets failed at first, the pinned Python's and the pages', both for the first
 screen: see below. They pass, whole, on the last words.
@@ -175,7 +181,7 @@ each side.
 
 526 changes, and a test sees 514 of them. MEASURED on the final code, in parts: what a run missed was
 asked again after a test was written for it, and what it had seen was not asked again. Of the reader's
-own 23, 22 were seen, and the last one is since its test was mended.
+own 23, 22 were seen, and the last one is since its test was mended. The reader ran them again: 23 of 23.
 
 The 12 that no test sees:
 
@@ -195,7 +201,79 @@ on. After main was merged it had 46 there: main's words on Python and the names 
 made one line too many, and the set of the pinned Python saw it. The line comes from shorter words in
 the paragraph "More pages", such as "arms (switches)".
 
-The search leads to the four from 16 of 16 plain sentences. I wrote both, so that says little.
+Then `attend` came with main, and it had 46 again. No word is cut for that: the paragraph is set 110
+letters wide and not 104, and other lines of the screen are as wide. 45 lines with nothing set, 43 with
+the settings. MEASURED.
+
+## Finding the four
+
+**How the search matches.** It drops small words (is, my, one), takes endings off, and compares whole
+words. It knows no synonyms. A word counts for more the fewer pages have it. One in "Asked as", "When"
+or the first sentence counts four times one elsewhere on the page. A whole phrase of "Asked as", typed
+as it stands there, adds a half. It shows at most five names, and none with less than half of the best
+one's score. Where no page shares two words with the question, it says that nothing fits. So a page can hold a word of the question and still be pushed out by others.
+
+The reader asked ten new questions, written before it read the words again: 4 of 10 led to a right call.
+MEASURED by it. Why the other six failed, MEASURED on the words of that day:
+
+| Asked | Wanted | What the page shared |
+| --- | --- | --- |
+| is this render finished or did it break halfway | `first_look` | "render", as 22 pages do |
+| are there broken pixels in the big file | `first_look` | "file", as 40 pages do; it says "px" |
+| I have a tiff from last week and no notes | `first_look` | "no", and "notes", which it cuts to "not" |
+| is the whole picture the same as my small trial | `lies_on` | "whole"; three more, in its small print |
+| how many separate spots did I change | `pieces` | "many", in its small print |
+| show me everything I altered, one by one | `pieces` | "show", in its small print |
+
+"Break", "halfway", "separate" and "altered" stood on no page at all. Those words are on the pages now,
+and all twenty questions of the reader lead to a right call. `test_the_readers_twenty_questions...`
+holds that.
+
+**That is no proof of a better search.** Before I touched the words this time I wrote ten more questions,
+as somebody might ask who knows none of our words. 2 of 10 led to a right call before, and the same 2 of
+10 after. MEASURED. Found: "where did this image come from", "walk me through each area that is
+different". Not found: "the big merge crashed last night, is what it left usable", "there are holes of
+nothing in the output", "my test at one spot looked right, does the final one agree", "did it ignore my
+setting", "is the full size result a hair to the left", "two good halves, how do I join them", "swap the
+shiny parts for those of another version", "my selection grabbed things it should not have". I left them
+so, for the next who mends the search to try. Words mended for one question help that question. What will still fail is a question that tells what
+happened in everyday words and names none of the things on the page (render, master, mask, fold, window),
+or only things that many pages name. Whoever fails so finds the four by the first screen, under "for
+whole renders". A search that knows synonyms would be another piece of work.
+
+My own 16 of 16 plain sentences of the first round say little: I wrote both sides.
+
+## The first use on another animal
+
+By the reader, not by me. The black jewel beetle's newest whole merge, `ddae31f69ef8`, was made by a
+program of which no file is left (`3b821beb8b27`, built from a changed tree). The reader held it against
+the one kept window of its stack, 800 x 800 px or 1.06 % of the picture, folded by main's kept program
+(`5ab563decc18`). All MEASURED by it, with `s4-jewel.py` and `s6-jewel2.py` of its own:
+
+| The render | On the folds of | Said | 99 % within, of 65535 | The greatest |
+| --- | --- | --- | --- | --- |
+| the newest | its own switches | holds, "the same" | 21 | 404, beside a glint |
+| the chosen one, `2880e8cc6074` | its own switches | holds, "the same" | 13 | 270, beside a glint |
+| the newest | the chosen one's | refused, "another merge" | | |
+| the chosen one | the newest's | refused, "another merge" | | |
+
+The pit cure in two reads, the haze switch with its finest band, and the ring of the glint layer are in
+the newest one's light, each to 1.000 of its way. A fold that lacked one was refused, and so was a move of
+.1 px. A tint of 1 % in red or blue was refused, 4 of 4. So the lines held on a second animal, at one
+place.
+
+What it does not prove, as the reader says:
+
+- that a render by main's program will have the same bytes;
+- that the steps before the kept planes are the same there: decoding, the placing, the filling of glints
+  from the short shots, the hits of single sites. An older build had done those for this window;
+- that the lens will be measured to the same numbers. The window held none of the whole picture, and the
+  reader gave it numbers that another lane had rebuilt;
+- that the other 99 % of the picture agrees. The depth map was not asked, and the records name no
+  placement map to compare.
+
+`STREHL_SITE_HITS` acts before the merge, and the call cannot see it. Only a whole render by main's
+program, held against this master, says whether the picture is the same.
 
 ## The newcomer's try
 

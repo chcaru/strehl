@@ -174,7 +174,8 @@ def pieces(mask, pictures=None, out=None, *, line=.5, animal=None, most=200):
     Group: Beside the calls
     Asked as: pieces of a mask, look at every piece, connected parts of a mask, how much of the picture does the mask cover, largest pieces, mask on sheets, edge
         of the mask drawn, count the pieces, places by lot inside a mask, give a piece back, take a piece out of the mask, where is my mask, which areas did my mask touch, places that
-        the mask touched, drop parts of a mask, parts that touch the outline
+        the mask touched, drop parts of a mask, parts that touch the outline, separate spots, how many spots did I change,
+        everything that I altered, one by one
     Arguments:
         mask (what mix gave, an array or a .npy file): how much, for each px of the upright picture: 0 to 1, or 0 to 255 in 8 bits.
         pictures ({name: master}): what is shown of each piece, side by side, such as {'under': a, 'over': b, 'the mix': k.file}: photographs, files

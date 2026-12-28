@@ -258,7 +258,8 @@ def first_look(master, against=None, *, asked=None):
     Group: Beside the calls
     Asked as: first look, check a render, check a master, is this render sound, did the render go well, new whole render, a new render came back, can I trust a render, does the record belong
         to the file, which switches does this master have, are the switches as asked, px that are no number, nan in a master, which fold was it, what parts two
-        renders, difference between two records, compare the switches of two masters
+        renders, difference between two records, compare the switches of two masters,
+        is the render finished or did it break off, stopped halfway, a broken file, broken pixels, the big file, a tiff without notes, no notes on this tiff
     Arguments:
         master (a photograph, a master's file or its folder): the render.
         against (the same): another render. Then .parts says where the records of the two part: program, shots, placement map, each switch,

@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -1221,6 +1222,32 @@ class Told(unittest.TestCase):
         cannot = bench.help.__globals__['parts']('lies_on')['Cannot']
         for words in ('sharpened', 'blurred', 'black ground', 'one animal', '1 %'):
             self.assertIn(words, cannot)
+
+
+# Twenty questions of an independent reader, who had not read the pages' words. The words were mended knowing them: this holds what is
+# there, and says nothing of the next question. The record has more on that.
+ASKED = {
+    'a new render came back, can I trust it': 'first_look', 'someone handed me a master, what was it made with': 'first_look renders',
+    'did the render really use the flag I set': 'first_look lies_on', 'two masters look almost alike, why do they differ': 'first_look lies_on',
+    'prove that this file is what its label says': 'lies_on first_look', 'put the highlights of render B onto render A': 'mix',
+    'use the glints of the second render in the first': 'mix', 'which areas did my mask touch': 'pieces',
+    'pick random spots inside the masked area': 'pieces', 'is the master shifted against the window': 'lies_on',
+    'is this render finished or did it break halfway': 'first_look', 'are there broken pixels in the big file': 'first_look',
+    'which program made this master': 'first_look', 'I have a tiff from last week and no notes': 'first_look renders',
+    'is the whole picture the same as my small trial': 'lies_on', 'the full render does not match what fold gave me': 'lies_on',
+    'take the eyes from one render and leave the rest': 'mix', 'replace a bad area in a master with another render': 'mix',
+    'how many separate spots did I change': 'pieces', 'show me everything I altered, one by one': 'pieces'}
+
+
+class Found(unittest.TestCase):
+    def test_the_readers_twenty_questions_lead_to_a_right_call(self):
+        search, missed = bench.help.__globals__['search'], []
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as room, mock.patch.dict(os.environ, BENCH_STORE=room):
+            for asked, right in ASKED.items():
+                names = re.findall(r'^  (\w+) \((?:a call|a page|not built yet|for a photograph with a history)\): ', search(asked), re.M)
+                if not set(names) & set(right.split()):
+                    missed.append(f'{asked} -> {names}')
+        self.assertEqual((len(ASKED), missed), (20, []))
 
 
 class Laid(Case):

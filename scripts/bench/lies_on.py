@@ -254,7 +254,8 @@ def lies_on(master, w, *, folds=None, measured=None, camera=None, filled_by=None
     Group: Beside the calls
     Asked as: does the master lie on the fold, is this render the merge that I think, whole render against a kept window, is the switch really in the
         master, was the switch forgotten, is the render shifted, moved by a part of a pixel, other restoration or other merge, verify a master, prove a
-        render, hold a master against a window
+        render, hold a master against a window, is the whole picture the same as my trial,
+        the same as the small trial
     Arguments:
         master (a photograph, a master's file or its folder): the render. Its record must name its switches, unless you give folds=.
         w (a window): a kept place of the same stack. It must be so large that 240 px a side lie 320 px and more off where the window was cut.
