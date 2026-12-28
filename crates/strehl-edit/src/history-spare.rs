@@ -36,8 +36,9 @@ pub fn history_spare_path(edits: &Path) -> PathBuf {
 
 /// Where a photograph has no history: what is to be said if it had one. The two files can
 /// not say it, for both are gone or empty. But what only a history leaves beside them may
-/// lie there still: the pixels that it kept, or a copy that was put aside. Where nothing
-/// of that lies there, nobody can know, and nothing is said.
+/// lie there still: the pixels that it kept, a copy that was put aside, or the second file
+/// itself, empty, for it is never made without a line. Where nothing of that lies there,
+/// nobody can know, and nothing is said.
 pub fn history_is_gone(edits: &Path) -> Option<String> {
     let there = |path: &Path| std::fs::metadata(path).ok().map(|m| m.len());
     match there(&history_path(edits)) {
@@ -59,15 +60,14 @@ pub fn history_is_gone(edits: &Path) -> Option<String> {
             let mut names: Vec<String> = beside
                 .map(|f| f.file_name().to_string_lossy().into_owned())
                 .filter(|n| begins.iter().any(|b| n.starts_with(b)))
-                .filter(|n| *n != name_of(&history_spare_path(edits)))
                 .collect();
             names.sort_unstable();
             names.into_iter().next()?
         }
     };
     Some(format!(
-        "{GONE}, both of its files, though {left} lies there still. The picture and its settings \
-         stand. Its steps and versions are not here any more, and nothing that you held is held: \
+        "{GONE}: its two files are away or empty, though {left} lies there. The picture and its \
+         settings stand. Its steps and versions are not here any more, and nothing that you held is held: \
          hold it again"
     ))
 }

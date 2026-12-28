@@ -426,6 +426,10 @@ fn both_files_gone_while_the_window_was_closed_is_said() {
     photo.history().freeze(&kept).unwrap();
     std::fs::remove_file(photo.history_file()).unwrap();
     std::fs::remove_file(history_spare_path(&photo.settings)).unwrap();
+    let mut app = photo.open(&ctx);
+    let (said, _) = notes(&mut app, &ctx, Vec::new(), "");
+    assert!(!said.contains("is gone") && app.editor.history.note.is_none());
+    drop(app);
     let mut app = photo.open_with_history(&ctx);
     assert_eq!(app.editor.recipe.global.contrast, 5.0);
     for contrast in [6.0, 7.0] {

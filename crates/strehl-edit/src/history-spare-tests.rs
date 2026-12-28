@@ -195,10 +195,7 @@ fn both_files_gone_is_said_where_something_of_it_lies_there_still() {
             said.contains("The history of this photograph is gone"),
             "{said}"
         );
-        assert!(
-            said.contains("made.strehl-history lies there still"),
-            "{said}"
-        );
+        assert!(said.contains("made.strehl-history lies there."), "{said}");
         let ask = json!({"call": "report", "edits": photo.edits()});
         let got = door::no_history(&photo.edits(), false);
         assert_eq!(
@@ -215,10 +212,19 @@ fn both_files_gone_is_said_where_something_of_it_lies_there_still() {
         assert_eq!(photo.open().noticed(), [said]);
         assert_eq!(history_is_gone(&photo.edits()), None, "it has one");
     }
-    // What a person's shutting out kept.
+    // Emptied, the second file shows it by itself.
     let photo = Photo::new();
     let mut history = photo.begin(&worked_on());
     made(&mut history, &me(), &turn(|r| r.global.tint = 1.0));
+    let whole = photo.text();
+    gone(&photo, true);
+    let said = history_is_gone(&photo.edits()).unwrap();
+    assert!(
+        said.contains("made.strehl-history.spare.jsonl lies there."),
+        "{said}"
+    );
+    write(&photo, whole.as_bytes());
+    // What a person's shutting out kept.
     let mut text = lines(photo.text().as_bytes());
     text[1] = b"spoilt\n".to_vec();
     write(&photo, &text.concat());

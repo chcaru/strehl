@@ -667,7 +667,7 @@ class Layers(Case):
         h.layer(S, np.ones((40, 40, 3), np.float32) / 2, at=(50, 50), marks=['toned'])
         for ending in ('', '.spare'):
             S.file.with_name(f'made.strehl-history{ending}.jsonl').unlink()
-        gone = 'The history of this photograph is gone, both of its files, though made.strehl-history lies there still'
+        gone = 'The history of this photograph is gone: its two files are away or empty, though made.strehl-history lies there.'
         self.assertIn(gone, repr(Photograph(S.folder).history()))
         with unittest.mock.patch.dict(os.environ, STREHL_EDIT_HISTORY='off'):
             self.assertIn('No history yet', repr(Photograph(S.folder).history()))
