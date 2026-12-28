@@ -253,3 +253,7 @@ read the ways, found their call 20 times. Ways were added from his ten misses, n
 - Reading which program filled a window and wrote a render, and hashing the programs to match them: 35
   lines that are not kept.
 - A contact sheet of lost hairs to choose the owner's second place from: not kept.
+- Second round: two lists of places shuffled into one set of sheets, with a key and a count (`worst.py`). I
+  found no call that does it.
+- Second round: lines wiped by light from both sides (`lines.py`), and the jump along an edge against
+  circles by lot (`edge.py`): `seam` gives steps against a reference, and no lot.

@@ -92,6 +92,8 @@ def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, m
         With at='grid' it names what is no loss too, and TO MEND THAT DOES HARM: at 19 of 30 places that it had named falsely the mend laid a blurred disc over a sharp
         glint, and the picture was worse. Of 50 places by lot of its whole list 38 were real. In the order of the first form only 2 of the worst twenty were; now a
         disc, which has next to no detail of a pixel or two, stands last. A soft wide hair stands there with it, in `.all`.
+        A lost hair is weaker than a torn glint and stands far down: of 22 hairs wiped on a wing all were in `.all`, and 3 among its first hundred.
+        For hairs go through `.all` where they grow.
         It cannot tell a fault from the edge of a wing over a body, where two depths stand in one cell and the merge rightly shows one; nor from the rim of a
         glint, which sweeps through a cell and passes for drawing. So look at each before you mend it. It judges nothing within 500 px of a cut edge, and
         sees no hair so faint that a cell of it stands under 3 times the noise. Of two depths in one cell it asks after the one that is drawn more strongly. Search the whole picture: it asks one window, and a folder it refuses.
