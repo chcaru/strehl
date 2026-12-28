@@ -386,6 +386,31 @@ fn glued_lines_in_the_second_copy_are_not_passed_over() {
     }
 }
 
+/// The first file lost its end and went on. The second copy has the lines that were there,
+/// glued: they do not count any more, and each is named.
+#[test]
+fn glued_lines_that_the_first_file_lost_are_named() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let whole = lines(made.text().as_bytes());
+    let kept = whole.len() - 2;
+    let (photo, _) = made.with(&whole[..kept].concat());
+    save(&photo.edits(), &settings);
+    made_a_step(&mut photo.open());
+    let mut glued = whole.clone();
+    assert_eq!(glued[kept].pop(), Some(b'\n'));
+    std::fs::write(history_spare_path(&photo.edits()), glued.concat()).unwrap();
+    let history = photo.open();
+    assert_eq!(history.read_only(), None);
+    let said = history.noticed().join("\n");
+    let gone = format!(
+        "has lines that it has not any more (lines {kept}, {}",
+        kept + 1
+    );
+    assert!(said.contains(&gone), "{said}");
+}
+
 /// A line that is spoilt in both files, and an end that only the second has still: the end
 /// comes back before the line is shut out, and is not put aside.
 #[test]
