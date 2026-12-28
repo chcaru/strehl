@@ -353,8 +353,8 @@ def remake(what=None, *, on=None, out=None, let=None, take=None, without=None):
 
     When: The finished picture was made step by step, some of it by hand. I want it again: of its merge, or of a better one.
     Changes: nothing of a photograph. It is no finish for an animal of yours: no call here finds the outline or the crumbs of
-        every animal. It writes a TIFF, a JPG, a small JPG and their record, and never over a file. It may ask:
-        of another merge it writes nothing until each place that does not fit has been looked at.
+        every animal. It writes a TIFF, a JPG, a small JPG and their record, and never over a file. It never asks
+        and waits: of another merge it ends with an error that asks about each place that does not fit, and writes nothing until each has been looked at.
     Group: Beside the calls
     Asked as: make again, make the finished picture again, repeat, redo the finish, finished file, retouched, dust off, clean up by
         hand, apply my edits to a better merge, carry over, same finish, recipe of a picture, how was it finished

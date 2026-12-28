@@ -52,6 +52,11 @@ fn an_end_that_is_gone_is_said_and_comes_back() {
     let mut cuts: Vec<(String, Option<usize>, Option<Vec<u8>>)> = vec![
         ("emptied".into(), None, Some(Vec::new())),
         ("only zeros".into(), None, Some(vec![0; 4000])),
+        (
+            "more zeros than it had bytes".into(),
+            None,
+            Some(vec![0; 2 * whole.len()]),
+        ),
         ("taken away".into(), None, None),
     ];
     for n in 0..text.len() - 1 {
@@ -89,6 +94,10 @@ fn an_end_that_is_gone_is_said_and_comes_back() {
             "{how}: {why:#}"
         );
         assert!(photo.text().as_bytes().starts_with(&whole), "{how}");
+        assert!(
+            !photo.text().contains('\0'),
+            "{how}: zeros behind what is back"
+        );
         assert_eq!(
             std::fs::read(spare(&photo)).unwrap(),
             photo.text().as_bytes(),
@@ -114,6 +123,147 @@ fn an_end_that_is_gone_is_said_and_comes_back() {
             .filter(|l| l.name.contains("second copy"));
         assert_eq!(told.count(), 1, "{how}: the list keeps it");
     }
+}
+
+/// The second copy was cut off too, in its last line or at the very end of it: every line
+/// that it has whole is back, and what is added stands on a line of its own.
+#[test]
+fn a_second_copy_that_was_cut_itself_gives_what_it_has() {
+    let made_of = Photo::new();
+    every_word(&made_of).saved().unwrap();
+    let whole = made_of.text().into_bytes();
+    let last = lines(&whole).pop().unwrap().len();
+    for (how, gone, lost) in [
+        ("no last line end", 1, 0),
+        ("half a line", last / 2, 1),
+        ("a letter of the last line", last - 1, 1),
+    ] {
+        let photo = Photo::new();
+        write(&photo, &lines(&whole)[..3].concat());
+        std::fs::write(spare(&photo), &whole[..whole.len() - gone]).unwrap();
+        let mut history = photo.open();
+        assert_eq!(history.last() + lost, made_of.open().last(), "{how}");
+        made(&mut history, &me(), &turn(|r| r.global.whites = 9.0));
+        let again = photo.open();
+        assert_eq!(again.read_only(), None, "{how}");
+        assert_eq!((again.last(), again.torn), (history.last(), 0), "{how}");
+        for (n, line) in lines(photo.text().as_bytes()).iter().enumerate() {
+            let line: Line = serde_json::from_slice(line).unwrap_or_else(|e| panic!("{how}: {e}"));
+            assert_eq!(line.n, n as u64, "{how}");
+        }
+        assert_eq!(
+            std::fs::read(spare(&photo)).unwrap(),
+            photo.text().as_bytes(),
+            "{how}"
+        );
+    }
+}
+
+/// The first file was not there when it was looked for, and another program began it
+/// before the second copy was read: nothing is gone.
+#[test]
+fn a_history_that_was_begun_in_between_has_lost_nothing() {
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &me(), &turn(|r| r.global.tint = 1.0));
+    let read = History::read_beside(&photo.edits(), None).unwrap().unwrap();
+    assert!(!read.lost_its_end());
+    assert_eq!((read.noticed(), read.last()), (&[] as &[String], 1));
+}
+
+/// Both files are gone and nobody looked on: where something else that a history left lies
+/// there still, the next opening says it, and what is begun then says it for good.
+#[test]
+fn both_files_gone_is_said_where_something_of_it_lies_there_still() {
+    let gone = |photo: &Photo, emptied: bool| {
+        for file in [history_path(&photo.edits()), spare(photo)] {
+            match emptied {
+                true => std::fs::write(file, b"").unwrap(),
+                false => std::fs::remove_file(file).unwrap(),
+            }
+        }
+        assert!(History::open(&photo.edits()).unwrap().is_none());
+    };
+    for emptied in [false, true] {
+        // The pixels of a layer.
+        let Laid { photo, .. } = laid();
+        assert_eq!(history_is_gone(&photo.edits()), None);
+        save(&photo.edits(), &worked_on());
+        gone(&photo, emptied);
+        let said = history_is_gone(&photo.edits()).unwrap();
+        assert!(
+            said.contains("The history of this photograph is gone"),
+            "{said}"
+        );
+        assert!(said.contains("made.strehl-history lies there."), "{said}");
+        let ask = json!({"call": "report", "edits": photo.edits()});
+        let got = door::no_history(&photo.edits(), false);
+        assert_eq!(
+            (&got["none"], &got["noticed"][0]),
+            (&json!(true), &json!(said))
+        );
+        assert_eq!(
+            history_answer(&ask, true).unwrap(),
+            json!({"none": true}),
+            "off"
+        );
+        let mut history = photo.begin(&worked_on());
+        made(&mut history, &me(), &turn(|r| r.global.tint = 1.0));
+        assert_eq!(photo.open().noticed(), [said]);
+        assert_eq!(history_is_gone(&photo.edits()), None, "it has one");
+    }
+    // Emptied, the second file shows it by itself.
+    let photo = Photo::new();
+    let mut history = photo.begin(&worked_on());
+    made(&mut history, &me(), &turn(|r| r.global.tint = 1.0));
+    let whole = photo.text();
+    gone(&photo, true);
+    let said = history_is_gone(&photo.edits()).unwrap();
+    assert!(
+        said.contains("made.strehl-history.spare.jsonl lies there."),
+        "{said}"
+    );
+    write(&photo, whole.as_bytes());
+    // What a person's shutting out kept.
+    let mut text = lines(photo.text().as_bytes());
+    text[1] = b"spoilt\n".to_vec();
+    write(&photo, &text.concat());
+    let kept = shut(&mut photo.open(), &photo.edits()).unwrap().kept_as;
+    gone(&photo, false);
+    let said = history_is_gone(&photo.edits()).unwrap();
+    assert!(said.contains(&kept), "{said}");
+}
+
+/// And where nothing was lost it is never said.
+#[test]
+fn a_photograph_that_lost_nothing_is_never_told_that_its_history_is_gone() {
+    // One that never had any, beside another that has.
+    let Laid { photo, .. } = laid();
+    save(&photo.edits(), &worked_on());
+    let beside = photo.edits().with_file_name("another.strehl-edits.json");
+    assert_ne!(beside, photo.edits());
+    save(&beside, &worked_on());
+    assert_eq!(history_is_gone(&beside), None);
+    // A copy of the picture and its settings alone.
+    let copy = Photo::new();
+    std::fs::copy(photo.edits(), copy.edits()).unwrap();
+    assert_eq!(history_is_gone(&copy.edits()), None);
+    // A first step that was refused: its file was kept already, and the beginning was taken
+    // back.
+    let refused = Photo::new();
+    let history = refused.begin(&worked_on());
+    history.freeze(&photo.edits()).unwrap();
+    History::take_back_a_beginning(&refused.edits()).unwrap();
+    assert!(history_files_path(&refused.edits()).is_dir());
+    assert_eq!(history_is_gone(&refused.edits()), None);
+    let mut begun = refused.begin(&worked_on());
+    made(&mut begun, &me(), &turn(|r| r.global.tint = 1.0));
+    assert_eq!(refused.open().noticed(), &[] as &[String]);
+    // Where the setting is off a history begins as it did.
+    std::fs::remove_file(history_path(&photo.edits())).unwrap();
+    std::fs::remove_file(spare(&photo)).unwrap();
+    let off = History::begin_as(&photo.edits(), &worked_on(), true, "").unwrap();
+    assert_eq!(off.lines()[0].why, "");
 }
 
 /// Through the door, where an agent asks: it is told, and goes on from what stands.
@@ -274,6 +424,7 @@ fn a_damaged_line_comes_back_from_the_second_copy() {
     let stands = history.settings(0).unwrap();
     save(&photo.edits(), &stands);
     let whole = photo.text().into_bytes();
+    let stood = history.lines().to_vec();
     let hold = history.lines().iter().find(|l| l.is("hold")).unwrap().n;
     let mut text = lines(&whole);
     for n in [hold, 2] {
@@ -316,6 +467,33 @@ fn a_damaged_line_comes_back_from_the_second_copy() {
             assert_eq!(piece, at > hold, "{long} {said}");
             assert_eq!(said.matches("set it again").count(), 1, "line 2: {said}");
             assert!(over_the_hold(&mut photo.open()).is_err());
+        }
+    }
+    std::fs::write(spare(&photo), &whole).unwrap();
+
+    // Nor one that only one of its neighbours was written with. First, the line before is
+    // another than it was written after; then the line after is another's.
+    let mut before = stood.clone();
+    before[1].name = "another".into();
+    let mut text = lines(&whole);
+    text[1] = lines(chained(&before).as_bytes())[1].clone();
+    text[2] = b"spoilt\n".to_vec();
+    let mut itself = stood.clone();
+    itself[2].name = "another".into();
+    let mut spoilt = lines(&whole);
+    spoilt[2] = b"spoilt\n".to_vec();
+    let another = chained(&itself).into_bytes();
+    for (how, first, second) in [("before", &text, &whole), ("after", &spoilt, &another)] {
+        write(&photo, &first.concat());
+        std::fs::write(spare(&photo), second).unwrap();
+        let done = shut(&mut photo.open(), &photo.edits()).unwrap();
+        assert_eq!(
+            (&done.put_back[..], &done.lines[..]),
+            (&[][..], &[2][..]),
+            "{how}"
+        );
+        for file in aside(&photo) {
+            std::fs::remove_file(file).unwrap();
         }
     }
     std::fs::write(spare(&photo), &whole).unwrap();

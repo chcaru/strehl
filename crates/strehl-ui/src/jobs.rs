@@ -1424,15 +1424,15 @@ fn publish_completed_render(
     if let Some(receipt) = temporal {
         publish_temporal_mapping(directory, &receipt, cancelled)?;
     }
-    take_the_history_along(request, output);
+    take_the_history_along(request.history_of.as_deref(), output);
     Ok(())
 }
 
 /// What the person holds on the photograph that this render was asked from, and how far an
 /// agent may go there, binds for the new one too. A fault stops no render that is done: the
 /// new photograph's own history says it, or, where not even that can be written, the log.
-fn take_the_history_along(request: &RenderRequest, output: &Path) {
-    let Some(photo) = &request.history_of else {
+pub(crate) fn take_the_history_along(photo: Option<&Path>, output: &Path) {
+    let Some(photo) = photo else {
         return;
     };
     let edits = crate::edit_workspace::recipe_path;

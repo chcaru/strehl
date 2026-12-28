@@ -3,7 +3,7 @@
 use super::settings::all_settings;
 use super::{
     Author, Done, Frozen, GIVE_BOTH, Hand, History, LookAgain, NewLayer, Other, Place, Reads,
-    Refusal, Say, Take, owed_by_passes, settings_from,
+    Refusal, Say, Take, history_is_gone, owed_by_passes, settings_from,
 };
 use crate::{DevelopmentRecipe, GroundSpotsFile, KeyAreasFile, PlateFile, ReliefFile};
 use anyhow::{Context, Result, bail, ensure};
@@ -106,6 +106,15 @@ pub fn history_refusal(error: &anyhow::Error) -> Value {
     said
 }
 
+/// The answer where there is no history, and nobody asked for one to begin.
+pub(super) fn no_history(edits: &Path, as_before: bool) -> Value {
+    let mut said = json!({"none": true});
+    if let Some(gone) = history_is_gone(edits).filter(|_| !as_before) {
+        said["noticed"] = json!([gone]);
+    }
+    said
+}
+
 /// Answer one question. `person` says that a person asks: without it nobody
 /// signs as one.
 pub fn history_answer(ask: &Value, person: bool) -> Result<Value> {
@@ -181,7 +190,7 @@ fn answered(ask: &Value, person: bool, begun: &mut Option<PathBuf>) -> Result<Va
         Some(history) => history,
         // A look begins nothing.
         None if matches!(ask.call.as_str(), "report" | "settings") => {
-            return Ok(json!({"none": true}));
+            return Ok(no_history(&ask.edits, !switched_on));
         }
         None => {
             let begin = match (&on_disk, &ask.begin) {
