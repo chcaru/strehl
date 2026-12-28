@@ -162,6 +162,14 @@ window, so nobody can ask them.
 after them: 9 find `stripes` among the first three. The tenth, *the picture looks knitted at high
 zoom*, does not, and was left as it is.
 
+## Tests
+
+After the merge of main: `test-bench-stripes.py` 17, all pass; `test-bench-masters.py` 99, all pass;
+`test-bench-env.py` 18, all pass; `test-help.py` 80, of which five parts fail in calls that this lane did
+not touch: `price` and `lies_on` in the examples, `attend`, `remake` and `pieces` in what a call leaves
+on the disk. A sixth, `stripes` in the last of these, was this lane's; it is mended, and its two classes
+were run again (46). Every floor of the search holds.
+
 ## Run it again
 
 `python plants.py 13`, `python survey.py`, `python shots.py a` and `b`, `python thirty-six.py`,
