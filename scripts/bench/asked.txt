@@ -2143,6 +2143,106 @@ rows of tiny lines in the exported jpeg
 my print shows a fine raster beside the glints
 alternating bright and dark columns
 
+[outline]
+cut the beetle out of the picture
+remove the background
+find the edge of the animal
+a silhouette of the insect
+isolate the bug from the ground
+mask of the whole insect
+select the subject automatically
+draw a line round the body, legs and feelers
+keep the hairs when I cut it out
+which part of the picture is the insect
+an alpha channel for the beetle
+the contour of the animal
+free the insect from the black
+knock out the background
+where are the borders of the insect
+which parts of the edge are uncertain
+subject mask with the antennae in it
+lay the beetle on another background
+put the insect on white
+transparent background
+the shape of the animal as a mask
+tell the animal from the ground
+the hairs must not be lost at the edge
+follow the edge round every leg
+a stencil of the butterfly
+make a cutout for a poster
+everything but the animal shall be black
+where does the skin stop and the dark begin
+crop along the edge of the body
+extract the animal
+how much of the frame does the animal fill
+find its edge without my drawing anything by hand
+
+[crumbs]
+find the dust in the background
+where is the dirt round the animal
+are there specks on the ground
+a list of all dust grains
+small bright points in the black
+is there lint in the dark area
+what lies on the ground beside the beetle
+fibres floating in the background
+which specks are not part of the insect
+check the empty part of the picture for dirt
+how many crumbs are there
+spots in the black background
+is this speck a part of the animal or dirt
+little stars in the dark that should not be there
+detect the dust
+look for debris round the legs
+threads and fluff in the dark
+mark all the dirt on the ground
+is the ground really empty
+grains of dirt next to the insect
+where did dust fall beside it
+a hair that lies loose on the ground
+bright dots around the animal
+what is all that stuff in the background
+loose bits that lie beside the wings
+the position of each dust grain
+light specks where it should be black
+is anything left on the ground
+things on the ground that are not the beetle
+the background has dots in it
+
+[cover]
+cover the spot with skin from beside it
+put a patch over the fault
+hide the mark
+patch the damaged place
+take skin from next door and lay it over
+cover a bright grain
+the stain should not be seen any more
+cover up a flaw in the finished picture
+make the dot on the back vanish and prove the rest is the same
+cut the crumbs on the ground to black
+a record of what I covered
+cover this circle
+clone from the neighbouring skin
+remove the crumbs that were found
+replace the bad pixels by good ones from close by
+one place has a wrong colour, give it the colour round it
+recolour a small spot
+the green spot should have the colour of its surroundings
+mask a blemish with a piece of the shell
+cover the fibre on the ground
+keep a list of every place that was painted over
+fix one spot in the finished tiff and leave everything else alone
+hide the speck on the wing case
+lay a clean piece over the dirt
+the coloured grains should become normal skin colour
+which pixels changed when the spot was covered
+blot out the white dot
+heal the spot with its surroundings
+use the skin above the fault to hide it
+there is a crumb on the eye
+delete the crumb
+copy skin over the crumb
+
 [guards]
 what must I never do
 is there anything that cannot be undone
@@ -2461,7 +2561,6 @@ how do I install it
 
 [retouch]
 remove the dust
-there is a crumb on the eye
 clean up the wing
 a fibre lies across the back
 erase a speck
@@ -2501,7 +2600,6 @@ the leg is missing, draw it
 bring the bent leg into shape
 straighten a leg
 hide the needle
-delete the crumb
 repair the wing in the picture
 there is dirt on the wing
 a white fluff on the back
@@ -2511,7 +2609,6 @@ fix the damaged spot by hand
 the insect is dirty
 touch up small faults
 dots of dust everywhere
-copy skin over the crumb
 one claw is gone, can you rebuild it
 get rid of a tiny speck
 take away the fluff
