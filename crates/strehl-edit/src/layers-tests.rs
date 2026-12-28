@@ -653,3 +653,51 @@ fn a_file_for_both_screens_names_the_layer_that_only_its_sdr_picture_has() {
     );
     assert!(recipe.layer_words(FileLight::Hdr).is_empty());
 }
+
+/// The same where the layer ends with one of its tiles, on a picture so long that the key
+/// reaches some pixels further, also in a smaller view.
+#[test]
+fn a_layer_that_ends_with_its_tile_does_not_open_the_key_either() {
+    let size = [4800u32, 40];
+    let mut image = LinearImage {
+        width: size[0],
+        height: size[1],
+        pixels: vec![0.002; (size[0] * size[1] * 3) as usize],
+        ..picture()
+    };
+    for p in image.pixels.as_chunks_mut::<3>().0.iter_mut().step_by(7) {
+        p.fill(0.004);
+    }
+    let on = LAYER_TILE * 2..LAYER_TILE * 3;
+    let bytes = LayerPixels::encode(size, LayerPlace::Before, |x, _| {
+        ([0.05, 0.3, 0.6], f32::from(u8::from(on.contains(&x))))
+    });
+    let mut recipe = laid(LayerPlace::Before, 1.0);
+    recipe.layers[0].pixels = Held::Here(Arc::new(LayerPixels::parse(bytes.unwrap()).unwrap()));
+    recipe.backdrop = Some(Backdrop {
+        enabled: true,
+        threshold: 0.01,
+        softness: 0.5,
+        key: BackdropKey::Ground,
+        pedestal: 0.0,
+    });
+    let plain = without(&recipe);
+    let all = [0, 0, size[0], size[1]];
+    let lit = crate::Neighbourhood::new(&image, &recipe).region(all);
+    let was = crate::Neighbourhood::new(&image, &plain).region(all);
+    let two = lit.as_chunks::<3>().0.iter().zip(was.as_chunks::<3>().0);
+    let beside = two.enumerate().filter(|(i, (a, b))| {
+        let x = *i as u32 % size[0];
+        !on.contains(&x) && a != b
+    });
+    assert_eq!(beside.count(), 0, "pixels beside the layer that it changed");
+    for stride in [2, 4] {
+        let (drawn, black) = (view(&image, &recipe, stride), view(&image, &plain, stride));
+        let two = drawn.rgb.as_chunks::<3>().0.iter();
+        for (i, (a, b)) in two.zip(black.rgb.as_chunks::<3>().0).enumerate() {
+            let x = i as u32 % drawn.size[0] * stride;
+            let far = x + stride < on.start || x > on.end;
+            assert!(!far || a == b, "1 of {stride}, at {x}");
+        }
+    }
+}

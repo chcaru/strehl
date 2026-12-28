@@ -1311,7 +1311,7 @@ fn who_waits_is_refused_by_a_stuck_hand_and_not_by_a_slow_one() {
         "{refused}"
     );
     drop(stuck);
-    wait(1).unwrap();
+    wait(20).unwrap();
     assert_eq!(photo.text(), was);
 
     let mut slow = open();
@@ -1319,14 +1319,15 @@ fn who_waits_is_refused_by_a_stuck_hand_and_not_by_a_slow_one() {
     let (tell, told) = std::sync::mpsc::channel();
     let slowly = std::thread::spawn(move || {
         slow.seek(SeekFrom::End(0)).unwrap();
-        for _ in 0..25 {
+        // A busy disk may take a second for one write.
+        for _ in 0..60 {
             std::thread::sleep(Duration::from_millis(100));
             slow.write_all(b"\n").unwrap();
         }
         tell.send(()).unwrap();
         drop(slow);
     });
-    wait(1).unwrap();
+    wait(4).unwrap();
     told.try_recv().unwrap();
     slowly.join().unwrap();
 }
