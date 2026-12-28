@@ -10,7 +10,8 @@ review put right in them. Where it says so a figure is the reviewer's, and the r
 by the author. The reviewer has looked at the second candidate too: place it as a candidate. [One disc
 more](#the-third-candidate) makes the third. The last part lays these mends and the change without the
 grid into [one file](#both-changes-in-one-file), and [a small
-round](#the-small-round-on-the-file-with-both-changes) after its review puts eight places right.
+round](#the-small-round-on-the-file-with-both-changes) after its review puts eight places right. [The
+last disc](#the-last-disc) makes nine.
 
 ![Three of the mends at three times: the sharp shot, the newer final, the candidate](three-mends.jpg)
 
@@ -442,7 +443,7 @@ were tried by eye with the pictures in view: 9 and then 8 px at 3348,5711, and 7
 | The grid, by the call | newer final 10, before 3, now 3; none new |
 | By the first reader's rule, in the file's frame | 36, 9, 9; none new |
 | By the same rule as the reviewer wrote it | 26, 17, 17; none new. In each colour 48, 36, 36; none new |
-| The search, colour by colour | 173 places beside the mends, 191 before: [the list](both-2-fell.txt). 0 of them a real thing that the author or the reviewer sees. Of 20 points wiped in one colour 20 named |
+| The search, colour by colour | 173 places beside the mends, 191 before: [the list](both-2-fell.txt). The author said that none was a real thing. **That was wrong by one**: 3926,5507, see [the last disc](#the-last-disc). Of 20 points wiped in one colour 20 named |
 | Black ground lit; newly black | 0; 0 |
 | Line 7 | 195 mends as in the third candidate, 2 nearer, 0 farther |
 | Lines 1 and 2, mends alone | as before: 2 px by one step of 65,535; 0 px |
@@ -469,9 +470,9 @@ in the background when the next was started. Both ended well.
 
 ## The last disc
 
-The reviewer looked at the file with the eight discs, at b899c9695, and asked for one more, by the strict
-rule alone. The fringe under a glint has two teeth. The disc at 3919,5506 holds the first, and the second
-lies just past its edge.
+The reviewer looked at the file with the eight discs, at b899c9695, and asked for one more, by the
+strict rule alone. The fringe under a glint has two teeth. The disc at 3919,5506 holds the first, and
+the second lies just past its edge.
 
 **The lines, committed before the first run:**
 
@@ -481,6 +482,57 @@ lies just past its edge.
 3. The grid: no count higher than before, and no cell new.
 4. No px of the black ground is lit.
 5. The places 4068,5270; 1731,2614; 4206,4224; 2584,2985 and 2483,4504 stay as they are.
+
+| Line | Result, MEASURED | Judged |
+| --- | --- | --- |
+| 1 | 120 px differ from the file in `both-2`, 0 of them beyond radius plus 4 px, by at most 8.88 of 255 | PASSED |
+| 2 | red, green, blue 11, 18, 5 in the newer final; 7, 13, 5 before; 11, 18, 5 now | PASSED |
+| 3 | the call 9 in the newer final, 3 before, 3 now; the first reader's rule in the file's frame 36, 9, 9, in the reviewer's 26, 17, 17, in each colour 48, 36, 36; no cell new | PASSED |
+| 4 | 0 px lit, 0 newly black | PASSED |
+| 5 | follows from line 1: the nearest of the five is 276 px away (DERIVED) | PASSED |
+
+Besides: the lights that the file adds are the same 46 places as before, and of the 197 mends 195 are
+as in the third candidate, 2 nearer and 0 farther. By eye at 7 times no patch, edge or grid is seen.
+
+![the tooth: newer final, before, now; beside it the fine step alone](both-3-tooth.jpg)
+
+Commands: `again.py both-3 lay`, `look`, `files` and `owner`; `grid_again.py both-3`; `both_check.py
+both-3 one-two nearer added`. The search colour by colour was not run again: the reviewer ran it on
+the file before this disc, and only these 120 px have moved.
+
+### The nine discs of the file
+
+| Place | Radius | What |
+| --- | --- | --- |
+| 2565,2978 | 6 | the green arm of a scale |
+| 3919,5506 | 4 | a fringe under a glint, its first tooth |
+| 3926,5507 | 3 | its second tooth |
+| 4068,5270 | 3 | a small faint point |
+| 2606,2824 | 6 | a false half ring, gone |
+| 2496,4511 | 8 | the pale skirt of a green glint; no shot |
+| 2368,4507 | 6 | the edge of a pale body; no shot |
+| 3348,5711 | 8 | a pale blot; no shot |
+| 3110,5583 | 7 | a green mark that the file had added, gone; no shot |
+
+### How to tell of the grid
+
+In the reviewer's words and figures. By the call, which asks for grid that can be seen, the newer
+final has 9 cells and the file 3. The first reader's rule asks one px in each cell of 8 px, so its
+count hangs on where the cells begin. Asked of every px it gives 26.4 and 17.8: by that rule about a
+third of the grid's area is gone, not three quarters as 36 and 9 would say.
+
+### The reviewer's figures, and the limit
+
+- First look, blind, the file of 9857662b4: of 29 true pairs 26 nearer to the shot in it, 3 alike,
+  0 farther. Eight places to put right.
+- Last look, the file of b899c9695: all eight hold, no patch, ring, step or grid seen at 7 times. A disc
+  more, and then the file is fit to be the final by those measures, with no further look. The disc was
+  tried in memory by the reviewer. Nobody but the author has looked at the file as it was written.
+- Not settled, and no bar: 2584,2985, where the file is nearer the shot than the newer final is, and
+  2483,4504, where no shot is kept.
+- 104 of the 178 fallen tops lie where no shot is kept. Faint losses there cannot be ruled out.
+- Only a quarter of the animal could be searched for mends.
+- The master under all these files came from a program that is lost.
 
 ## Where the bench did not carry the work
 
