@@ -22,7 +22,7 @@ RIM = 48                        # pixels read round the place, for the blurs and
 
 
 @call
-def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=None, map=None, switches=None, turn=None,
+def lost(where, at, *, size=None, most=20, plane=None, shots=True, stack=None, master=None, map=None, switches=None, turn=None,
          program=None):
     """Lays the sharpest shot beside the master, or names all places that lost detail.
 
@@ -38,7 +38,8 @@ def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=Non
         where (a window or a stack's folder): with a window, the master is the merge that it kept.
             A window of single shots needs master= and the shots.
         at (x, y in pixels of the upright, full-size picture, or 'grid'): the middle of the place. 'grid' asks all of an opened window: it takes size= and
-            master= only, reads the placed planes, and gives places.
+            master= and most= only, reads the placed planes, and gives places.
+        most (a number, or None): with 'grid', how many places are named, the worst first, 20 without it. None names all.
         size (pixels a side): the place that is compared, 200 without it. Small enough to hold one surface. With 'grid' the side of a cell, 16 without it.
         plane (a plane of the stack): reckons the answer from this one, as a window's .numbers count them. Without it from the
             plane with the most fine detail, which beside something bright may be the blurred rim of a glint: go through
@@ -60,8 +61,8 @@ def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=Non
         w = window(m.stack, at=m.places['mirror'], size=128, store=m.store)
         found = lost(w, m.places['mirror'], size=96)
         print(found)
-        many = lost(w, at='grid')                        # the whole window
-        print(many)                                      # fold(w, inside=many) mends them all
+        many = lost(w, at='grid')                        # the whole window: its worst twenty places
+        print(many)                                      # look at each. fold(w, inside=many.only(0, 3)) mends those two
         found.light                                      # shot before, sharpest shot, shot after, master
     Gives: an answer that prints itself. `.answer` is one of: in both, in the shots only, in neither,
         in the master only, not still. `.kept` is how much of the shot's fine detail the master has, 1
@@ -72,8 +73,10 @@ def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=Non
         `.holes` lists the spots of 24 pixels that the master may have lost, (x, y, plane, share it has), the
         worst first: a large place can read "in both" and still hold one.
         `.arrays` holds the shot, its neighbours and the master; `.save('file.png')` draws them.
-        With at='grid': places. `.places` is a list of (x, y, r, plane, kept), the worst first: r pixels to each side, the plane that is sharp there,
-        and how much of its drawing the merge holds, under a half. fold(w, inside=it) mends them. `.cells` has each lost cell, `.map` and `.save('file.png')` show them.
+        With at='grid': the worst twenty places, `.places`, each with .x, .y, .r (pixels to each side), .plane (the sharp one there), .kept (how much of its drawing the
+        merge holds, under a half) and .strength (how strongly the lost part is drawn, in spreads of the noise). The strongest come first, crisp drawing
+        before soft, none within 40 px of a worse one. `.all` has every place, the soft ones last. fold(w, inside=it.only(0, 3)) mends the ones that you looked
+        at and chose. `.cells` has each lost cell, `.map` and `.save('file.png')` show them.
         The measure is that of drawing, in small cells that lie four times over: what two planes that follow each other share, over 3 times the
         noise, and gone 10 planes before and behind.
     Costs: one shot of every plane is decoded, four at a time; with shots=False every plane of the window is read
@@ -86,8 +89,11 @@ def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=Non
         and reads "in neither". With shots=False it cannot see what was lost before the merge, where the shots
         were put together and laid on each other: the answers then speak of the placed planes, and print says
         so. Why the merge lost it, w.why(x, y) tells.
-        With at='grid' it cannot tell a fault from the edge of a wing over a body, where two depths stand in one cell and the merge rightly shows one; nor from the rim of a
-        glint, which sweeps through a cell and passes for drawing. So look before you mend them all. It judges nothing within 500 px of a cut edge, and
+        With at='grid' it names what is no loss too, and TO MEND THAT DOES HARM: at 19 of 30 places that it had named falsely the mend laid a blurred disc over a sharp
+        glint, and the picture was worse. Of 50 places by lot of its whole list 38 were real. In the order of the first form only 2 of the worst twenty were; now a
+        disc, which has next to no detail of a pixel or two, stands last. A soft wide hair stands there with it, in `.all`.
+        It cannot tell a fault from the edge of a wing over a body, where two depths stand in one cell and the merge rightly shows one; nor from the rim of a
+        glint, which sweeps through a cell and passes for drawing. So look at each before you mend it. It judges nothing within 500 px of a cut edge, and
         sees no hair so faint that a cell of it stands under 3 times the noise. Of two depths in one cell it asks after the one that is drawn more strongly. Search the whole picture: it asks one window, and a folder it refuses.
     Not yet:
         stops: `.save('file.png', stops=5)` lifts the four sides alike.
@@ -99,11 +105,17 @@ def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=Non
         if at != 'grid' or w is None or named:
             raise ValueError(f'at={at!r}: at is one place, x, y, or \'grid\', which asks all of an opened window' + (
                 f' and takes no {", ".join(n + "=" for n in named)}' if named else ''))
+        if most is not None and (isinstance(most, bool) or not isinstance(most, (int, np.integer)) or most < 1):
+            raise ValueError(f'most={most!r} is how many places are named, from 1 on, or None for all')
+        if not shots:
+            raise ValueError('at=\'grid\' reads the placed planes and never the shots: leave shots= out')
         from .grid import CELL, Grid
         cell = CELL if size is None else int(size)
         if cell < 12 or cell % 2:
             raise ValueError(f'size={size}: with at=\'grid\' it is the side of a cell, an even number of pixels from 12 on')
-        return Grid(w, w.whole if master is None else master, cell)
+        return Grid(w, w.whole if master is None else master, cell, most)
+    if most != 20:
+        raise ValueError('most= is how many places at=\'grid\' names, and this asks one place')
     if master is not None and not isinstance(master, (str, pathlib.PurePath)):
         raise ValueError('master= is a file, a float TIFF, for one place; a merge is taken with at=\'grid\' alone')
     size = 200 if size is None else size

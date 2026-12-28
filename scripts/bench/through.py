@@ -27,12 +27,14 @@ class Through:
     """A finished picture whose light can be changed before its look. `codes`: the picture, 16 bits [y, x, red green blue], with nothing beyond
     the photograph; `corner`: the address (x, y) of its first pixel; `at(x, y, size)`: a square of it. `same`: whether the finish gave the
     pixels of the picture that was chosen. `laid`: what was laid in, a line each; `drawn`: how many pixels of that kept the light of the finish,
-    because a row of it had filled or covered them. `lay(...)`: the same with other light in it. `S`, the photograph."""
+    because a row of it had filled or covered them. `marks`: what must be said of light that was laid in. `lay(...)`: the same with other light in it.
+    `S`, the photograph."""
 
     _called = 'finished picture'
 
-    def __init__(self, finish, S, folder, file='picture.npy', laid=(), drawn=0):
+    def __init__(self, finish, S, folder, file='picture.npy', laid=(), drawn=0, marks=()):
         self.finish, self.S, self._folder, self._file, self.laid, self.drawn = finish, S, folder, file, list(laid), drawn
+        self.marks = list(marks)
         self._told = json.loads((folder / 'told.json').read_text('utf-8'))
         self.corner, self.same = tuple(self._told['corner']), self._told['same']
         self.key = f'{folder.name}/{file}'
@@ -63,11 +65,13 @@ class Through:
             self._matrices[key] = _matrix([w.wide], types.SimpleNamespace(base=self, masters=()))
         return self._matrices[key]
 
-    def lay(self, *some):
-        """The same finish over other light: each is (w, light, inside). `light`: the number of a plane of the window w; or a merge over its place, in
-        the camera's colours; or what finish(w, light=...) gave. `inside`: (x, y, r) or a list, as for fold; left out, the whole place."""
+    def lay(self, *some, bare=False):
+        """The same finish over other light: each is (w, light, inside). `light`: the number of a plane of the window w; or what finish(w, light=merge) gave.
+        `inside`: (x, y, r) or a list, as for fold; left out, the whole place. `bare=True` takes a merge as fold gave it too, in the camera's colours,
+        without the glint layer and the restoration: at glints it differs from the finished picture though nothing was mended."""
         from .finish import Finish
-        parts, words, seal = [], [], hashlib.sha256()
+        from .rule import marks_of_light
+        parts, words, marks, seal = [], [], [], hashlib.sha256()
         for one in some:
             if not isinstance(one, tuple) or len(one) not in (2, 3):
                 raise ValueError('lay takes (w, light) or (w, light, inside), once for each thing that is laid in')
@@ -75,15 +79,20 @@ class Through:
             size = tuple(w._size[::-1] if w.turn % 2 else w._size)
             if size != tuple(self.S.size):
                 raise ValueError(f'the window is of a picture of {size}, and this photograph is {tuple(self.S.size)}')
-            what = 'a merge'
             if isinstance(light, (int, np.integer)):
                 if light not in w.numbers:
                     raise ValueError(f'plane {light} is not in this window: it holds {w.numbers[0]} to {w.numbers[-1]}')
                 what, v = f'plane {light}, one shot', w.planes[w.numbers.index(light)]
             else:
+                if not isinstance(light, Finish) and not bare:
+                    raise ValueError('this merge lacks the glint layer and the restoration that the finished picture has: lay finish(w, light=merge) in its '
+                                     'place. Where the window has no finish.json, lay(..., bare=True) takes it as it is; then lay the merge that was '
+                                     'there before, w.whole, the same way beside it, or you see that lack and call it your change')
+                what = 'a finished merge' if isinstance(light, Finish) else 'a merge without the glint layer and the restoration'
                 v = np.asarray(getattr(light, 'light', light), np.float32)
                 if v.shape != (*w.shape, 3) or not np.isfinite(v).all():
                     raise ValueError(f'light of {v.shape} is not whole light over the place of this window, {(*w.shape, 3)}')
+                marks += light.marks if isinstance(light, Finish) else marks_of_light(light, np.array_equal(v, w.whole))
             v = np.ascontiguousarray(v)
             if not isinstance(light, Finish):
                 v = v @ self._matrix(w)
@@ -107,8 +116,8 @@ class Through:
             codes, drawn = self.run(parts)
             with closed.new(self._folder / file) as part, open(part, 'wb') as f:
                 np.save(f, codes)
-            ph.write(told, {'drawn': drawn})
-        return Through(self.finish, self.S, self._folder, file, words, json.loads(told.read_text('utf-8'))['drawn'])
+            ph.write(told, {'drawn': drawn, 'laid': words, 'marks': list(dict.fromkeys(marks))})
+        return Through(self.finish, self.S, self._folder, file, words, json.loads(told.read_text('utf-8'))['drawn'], list(dict.fromkeys(marks)))
 
     def run(self, parts):
         """The last row over the kept light with `parts` in it: [(row, column, light, mask)], upright, in the colours of that light. Gives the picture, and how
@@ -132,13 +141,16 @@ class Through:
             return _picture(work / self.finish.card['pictures'][0], t['frame'], self.S.size)[0], kept
 
     def save(self, file, at=None, size=400):
-        """A PNG under a new name: the square of `size` pixels round at, (x, y); without it the whole picture."""
+        """A PNG under a new name: the square of `size` pixels round at, (x, y); without it the whole picture. Where light was laid in, NAME.png.json beside
+        it says what, and its marks."""
         import cv2
         file = pathlib.Path(file)
         closed.refuse(file)
         a = np.asarray(self.codes if at is None else self.at(*at, size))
         with closed.new(file) as part:
             part.write_bytes(cv2.imencode('.png', (a // 257).astype(np.uint8)[..., ::-1])[1])
+            if self.laid:
+                part.with_name(file.name + '.json').write_text(json.dumps({'finish': self.finish.name, 'laid': self.laid, 'marks': self.marks}, indent=1), 'utf-8')
         return file
 
     def __repr__(self):
@@ -146,6 +158,8 @@ class Through:
         out = [f'{self.finish.name}: {w} x {h} px from {self.corner[0]}, {self.corner[1]} on, ' + (
             'the pixels of the picture that was chosen' if self.same else 'not the picture that was chosen: another merge') + (', with other light laid in:' if self.laid else '.')]
         out += [f'  {q}' for q in self.laid[:12]] + [f'  and {len(self.laid) - 12} more'] * (len(self.laid) > 12)
+        if self.marks:
+            out.append(f'  {", ".join(self.marks)}')
         if self.drawn:
             out.append(f'  {self.drawn} px of that kept the light of the finish, which had filled or covered them')
         return '\n'.join(out)
@@ -183,20 +197,27 @@ def through(finish, *, on, let=None, take=None):
         def beside_the_shot(S, w):                       # S = stack('.../master.tiff'), w = a kept window
             t = through('green-scarab-a2', on=S)
             shot = t.lay((w, 140))                       # plane 140 of w, over its whole place
-            return t.at(4137, 4517, 90), shot.at(4137, 4517, 90)                         # the same square of both, 16 bits
-        # a = fold(w, inside=(4137, 4517, 40)); mended = t.lay((w, a, a.near))
+            a = fold(w, inside=(4137, 4517, 40))
+            mended = t.lay((w, finish(w, light=a), a.near))                              # finish first: then only the mend differs
+            return [v.at(4137, 4517, 90) for v in (t, shot, mended)]                     # the same square of each, 16 bits
         # judge('deck', {'finished': t, 'mended': mended}, shots=w)                      # read blind beside the shots
         remake('green-scarab-a2')                        # the card: which merge that is, and what each row reads
     Gives: the finished picture, .codes [y, x, 3] with .corner, the address of its first pixel, and .same: whether these are the pixels that were chosen.
         .at(x, y, size) cuts a square. .lay((w, light, inside), ...) gives the same with other light in it: light is the number of a plane of the
-        kept window w, a merge over its place, or what finish(w, light=...) gave; inside is (x, y, r), a list of those, or a mask, as for fold.
+        kept window w, or what finish(w, light=merge) gave; inside is (x, y, r), a list of those, or a mask, as for fold. With the window's own merge,
+        finish(w, light=w.whole), not one pixel differs from the finished picture at three places that were tried, where the window was filled by the recipe of
+        that picture. A merge that did not go through finish is refused. For a window without a finish.json there is lay(..., bare=True): it lacks the glint
+        layer and the restoration, and over 3,000 px of a place of 40 then differ though nothing was mended. So lay w.whole the same way beside it.
+        .marks, and NAME.png.json beside what .save wrote, say what was laid in and that a merge of a few planes is for this photograph only.
+        How near a plane it can tell: of eight shots each, laid in for the sharp one, a plane 8 away read farther from the shot than the finished picture
+        at 8 of 8, 4 away at 6 of 8, 2 away at 1 of 8. So it tells a wrong plane from 4 away on, and says nothing of one 2 away.
         judge takes the pictures: two of them, with shots= windows, and then the single shots of the cards go through this finish too.
     Costs: the first time all rows of the finish, as remake: some minutes, 2.5 GB of memory for each and never more. Then its last row for each
         .lay, however many places are in it; so lay all in one go. The green scarab keeps 2 GB on the disk and 0.4 GB for each .lay. No card.
     Cannot: change what the finish measured over the whole picture, its outline or its wide level of light: those stay as the finished picture has them. So a shot whose light
         is much wider or darker than the merge's looks a little other than a whole picture of such shots would. A place that the finish had filled or covered keeps the
-        finish's light, .drawn says how many px. A plane and a merge come in the camera's colours and are led to the master's by one matrix: the glint layer and the
-        restoration are not on them. Where that matters give finish(w, light=...). A shot has its own grain, and the look may lift it. Only finishes in `finishes/`, whose last row
+        finish's light, .drawn says how many px. A plane comes in the camera's colours and is led to the master's by one matrix: the glint layer and the
+        restoration are not on it. A shot has its own grain, and the look may lift it. Only finishes in `finishes/`, whose last row
         reads one full-size light.
     Not yet:
         a shot of a picture that Develop finished: judge(..., like=develop(S, settings)) does that.

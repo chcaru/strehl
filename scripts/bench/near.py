@@ -18,6 +18,8 @@ RIM = 12                        # pixels read round a place, for the blurs
 YIELD = .7, 12                  # the edge may lie so far inside r: at this share of it, and at most so many pixels
 WIDE = 200                      # pixels: a larger radius is refused, for no few planes are sharp all over so large a place
 
+MARKS = 'for this photograph only', 'not timed', 'not cleared'                  # what a merge with inside= says wherever it goes
+
 Near = collections.namedtuple('Near', 'x y r planes best sure')
 Near.__doc__ = """A place that was merged of its own planes: x, y and r, `planes`, the numbers of the stack that were merged there,
 `best`, the sharpest pair's first, None where you named them, and `sure`, whether that pair stands out as something that is sharp does; True too where you
@@ -37,6 +39,7 @@ def places(w, inside):
     some = [some] if some and np.ndim(some[0]) == 0 else some
     out = []
     for q in some:
+        q = q[:3] if isinstance(q, Near) else q
         if len(q) not in (3, 4) or not all(np.isfinite(float(v)) for v in q[:3]):
             raise ValueError(f'inside= is (x, y, r), a list of those, what lost(w, at="grid") gave, or a mask {w.shape}; not {q!r}')
         x, y, r = float(q[0]), float(q[1]), float(q[2])
@@ -211,13 +214,14 @@ def folded(w, recipe, inside, planes, into, how):
     if hasattr(inside, 'spared'):
         light, laid = inside.spared(w, before, light, laid)
     a = first
-    a.light, a.laid, a.near, a.chosen = light, laid, want, None
+    a.light, a.laid, a.near = light, laid, want
+    a.chosen = a.winner = a.sure = a.equal = None                              # those were of one merge of a few planes
     a._numbers = a.numbers = list(getattr(base, 'numbers', None) or w.numbers)
     a._of, a._plain = len(w.numbers), None
     whose = getattr(base, '_merged', 'merge that was handed in')
     a._how = ''
     a._whose = f'{whose}, and in {len(want)} place{"s" * (len(want) > 1)} of its own planes alone ({", ".join(_spans(n.planes) for n in want[:4])}' + (
-        ' and so on' if len(want) > 4 else '') + ')'
+        ' and so on' if len(want) > 4 else '') + '), ' + ', '.join(MARKS)
     a.warnings = list(dict.fromkeys([*getattr(base, 'warnings', []), *a.warnings]))
     a.rule = getattr(base, 'rule', None)
     return a

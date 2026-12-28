@@ -854,7 +854,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
             Without it, all.
         inside (a place, a list, a mask, or what lost gave): mends a place. There the light is a merge of the planes that are sharp there alone, laid
             into the whole one. (x, y, r): r pixels to each side, 4 to 200. No plane is typed: it finds the few that hold the drawing. With a plane,
-            (x, y, r, 140), that is the sharp one. lost(w, at='grid') gives all places at once. A mask is 0 to 1 over the window's place. With planes= those are taken.
+            (x, y, r, 140), that is the sharp one. lost(w, at='grid') finds places: found.only(0, 3) gives those that you looked at. A mask is 0 to 1 over the window's place. With planes= those are taken.
         into (a merge, or light over the place): with inside=, what the places are laid into, in the place of today's whole merge.
         without (the name of a part): left out of this merge. 'clamp': no place may end darker than its
             darkest plane or brighter than its brightest. 'gate': where nothing is sharp, all planes are
@@ -925,14 +925,17 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         .sure, False where nothing stands out as sharp: then name the plane. .laid is the mask that was used: its edge, 2 px wide, runs inside r, by up to 12
         px, where the two merges differ least. So take r some 12 px larger than what is torn. Where two depths stand in one place, what is drawn more strongly wins and the other
         is blurred: a circle about a hair blurs the body beside it. Name small places along the hair, a list of (x, y, r, plane), or give a mask.
-        With what lost(w, at='grid') gave, drawing that the merge held and the mend took is given back: .laid is 0 there. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
-        step at the edge; finish(w, light=a) carries it on, and through(...) into a finished picture. This is for one photograph: never a rule for all of a picture,
-        for a merge of few planes has more grain.
+        With inside=found.only(0, 3), of found = lost(w, at='grid'), drawing that the merge held and the mend took is given back: .laid is 0 there. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
+        step at the edge; finish(w, light=a) carries it on, and through(...) into a finished picture. A merge of few planes
+        has more grain.
+        WHAT IT IS: a tool of one photograph's recipe, and no merge for everybody. It steps outside two rules of the engine, for this place only. The print, .marks of
+        finish(w, light=a), and what develop writes beside its file say so: for this photograph only, not timed, not cleared.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
         .rule is the mark of a rule: a merge by a rule is not timed and not cleared, and is for one photograph.
     Costs: seconds, on the graphics card or on many cores. Nothing is kept. With planes= the copy lies in w.store while
         it is folded: 26 planes of a wide window took 2 GB there.
-        For a real stack it takes some 3.4 GB of memory. A rule takes more of the card's memory: 192 bytes for each 2 x 2
+        For a real stack it takes some 3.4 GB of memory. With inside= the engine took 2.2 GB on a kept window of 1,002 x 900 cells, as the whole fold of it
+        did; Python beside it .7 to 1 GB, for the whole fold .3. It is one more fold for each set of planes. A rule takes more of the card's memory: 192 bytes for each 2 x 2
         pixels that were kept, 0.3 GB for a place of 800, and 4 bytes a pixel for each array.
         It takes no lock. On a PC with a lock folder, set BENCH_LOCKS to that and BENCH_HOME to one of your own, and put
         the call under `with render.held('what'):`, after `from bench import render`. That waits for its turn, and for

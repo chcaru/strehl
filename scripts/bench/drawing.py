@@ -31,6 +31,11 @@ def _band(a):
     return _blur(a, FINE) - _blur(a, WIDE)
 
 
+def _finest(a):
+    """Detail of a pixel or two, which stands under the band. A disc of blurred light has next to none of it."""
+    return _blur(a, .5) - _blur(a, 1.)
+
+
 @functools.lru_cache
 def _white():
     """The spread that white noise of 1 has in the band."""
@@ -64,8 +69,9 @@ class _Drawn:
     """What the planes of a window draw, cell by cell."""
 
     @classmethod
-    def read(cls, w, c, nets=((0, 0),)):
-        """One for each net, with one reading of the planes for all. `nets`: where the first cell of each begins, row and column."""
+    def read(cls, w, c, nets=((0, 0),), finest=False):
+        """One for each net, with one reading of the planes for all. `nets`: where the first cell of each begins, row and column. `finest`: asks too how much
+        of what the pair shares is finest detail, `.crisp`."""
         if min(w.shape) < c + max(map(max, nets)):
             raise ValueError(f'the place is smaller than a cell of {c} pixels')
         if len(w.numbers) < 2:
@@ -79,7 +85,7 @@ class _Drawn:
             light, spread = w._both(k)
             green = light[..., 1] if light.ndim == 3 else _light_of(w, light)       # which refuses one colour a pixel
             np.minimum(least, green, out=least)
-            now = _band(green), _blur(green, 3.), spread
+            now = _band(green), _blur(green, 3.), spread, *([_finest(green)] if finest else [])
             if last is not None:
                 weight = np.maximum((now[1] + last[1]) / 2, 0) + FLOOR
                 for d, (i, j) in zip(all_, nets):
@@ -96,17 +102,19 @@ class _Drawn:
         # are not one: in a glint past the clip the noise is that of the short shots, 40 times more, and a torn glint would weigh nothing.
         self.first, self.second, self.weight, self.noise = full, full.copy(), full + 1, full + 1
         shape = shape[0] // c, shape[1] // c
-        self._c, self._best = c, np.full(shape, -np.inf, np.float32)
+        self._c, self._best, self.crisp = c, np.full(shape, -np.inf, np.float32), np.zeros(shape, np.float32)
         self._shared, self._alike, self._plain = (np.zeros((n - 1, *shape), np.float32) for _ in range(3))
 
     def _take(self, k, weight, last, now):
-        """Planes k and k + 1, each its band, its smooth light and its noise variance."""
+        """Planes k and k + 1, each its band, its smooth light, its noise variance and, where it is asked for, its finest detail."""
         c, best = self._c, self._best
         e = _mean(now[0] * last[0] / weight, c)
         self._shared[k], self._plain[k] = e, _mean(now[0] * last[0], c)
         self._alike[k] = e / np.sqrt(np.maximum(_mean(now[0] ** 2 / weight, c) * _mean(last[0] ** 2 / weight, c), 1e-12))
         better = e > best
         best[better] = e[better]
+        if len(now) > 3:
+            self.crisp[better] = (_mean(now[3] * last[3], c) / np.maximum(self._plain[k], 1e-9))[better]
         here = better.repeat(c, 0).repeat(c, 1)
         for to, v in ((self.first, last[0]), (self.second, now[0]), (self.weight, weight), (self.noise, (now[2] + last[2]) / 2)):
             np.copyto(to[:here.shape[0], :here.shape[1]], v[:here.shape[0], :here.shape[1]], where=here)
