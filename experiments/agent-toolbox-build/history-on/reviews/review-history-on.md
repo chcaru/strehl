@@ -414,3 +414,163 @@ native keys; time, memory and smoothness.
 
 Kept: `R/bin2` (both sets of programs), `R/probes`, `R/logs2`. Deleted: the four build folders, the
 three unpacked trees of source and the made photographs.
+
+# Round three (c36fa4aae on main 7da62a744)
+
+`git diff --stat 7da62a744 98fa137cc -- crates third-party` is empty (VERIFIED): the head's engine source
+is what main will have. Programs built by me from the clean head: `strehl` says `c36fa4aae099`;
+`strehl.exe` 24e75ba9b40e, `strehl-history.exe` 1291f72f7985, `strehl-ui.exe` 29ee18d58722. Main's
+programs are my build of round two: its engine source differs from 7da62a744 by one line of a test. Only
+drawn pictures, and one kept window for the fold. No number of time here means anything: the PC was busy.
+
+## Verdict
+
+**MAY MERGE, with the switch off.** Off is main. F5 and F6 are mended, and the round makes nothing worse.
+Three things have to be mended before the switch goes on: **F8, F9 and F10**, each small. The root's line 7
+needs a word about room first.
+
+## New findings
+
+**F8. One lost line end loses a hold, and the word "hold" is never said (MEASURED, `shut3.py`).** The line
+end between a step (line 4) and the person's hold (line 5) is gone: one letter of the file. **The second
+copy is whole.** The person shuts out the damage and is told: "line 4 was damaged and is back as it was,
+from the second copy; what the second copy had besides is kept in ….spare.….jsonl". The hold does not hold
+any more: an agent goes in. The next opening says "line 5 is gone", and not what it was. With both files
+so: "line 4 was damaged and is shut out; it was: step". The same with a hold before a step, and with three
+lines on one. Main does the same: this is older than the round, and my second round did not find it.
+Cause: one damaged piece gets one number (`without_damage`), though more than one number is missing there.
+Cure: put back from the second copy every line whose number lies in the gap, not the first one only. And
+where a number stays missing, name it, and say "hold or limit" as `told` does already. The least that
+helps: `copy_what_is_mended` gets those words from `Spare::Apart(Some(gone))` and drops them.
+
+**F9. The word that both files are gone can be wiped out by the next agent (MEASURED, `wolf3.py`).** Both
+files gone, kept pixels there: it is said. Then an agent goes on from the line that it saw last, as every
+agent does. The door begins a history with the word in it, refuses the step ("this is not the history that
+you saw"), and takes the beginning back. What stays is an empty first file and no second, and
+`history_is_gone` reads just that as "a first step that was refused". From then on nobody is told, not
+even the person. Cure: where the first line says GONE, `take_back_a_beginning` leaves it standing.
+It does not happen where the settings name a layer, for then there is a second line.
+
+**F10. It cries wolf at one place: a new render whose layers came along only in part (MEASURED, my test
+`r3_a_new_render_whose_layers_came_only_in_part` in `r3-probe.rs`).** The pixels of the first layer are
+copied, those of the second are not (a full disk). The new place then begins a history of its own and
+says: "The history of this photograph is gone ... nothing that you held is held ... Also, the history of
+the picture that this render was asked from did not come along". A brand new photograph lost nothing: the
+folder holds what the failed copy left. It says so for good. The true half is said too, so nobody is
+misled about a hold. Cure: where `history_for_a_new_render` removes the two halves, let it remove the kept
+files as well; or let `begin_as` not ask where it was given a `why`.
+
+**Small.** The README says that a piece without a number is passed over "where a line beside it came back".
+The code passes it over wherever in the file a line came back. A foreign hold without a readable number is
+then lost without a word. It needs a writer that is not Strehl; the damaged file is kept whole.
+
+## The seven
+
+**1. A shut-out line, by my own probe (MEASURED, `shut3.py`, 70 cases: a hold, a limit and
+a step of a foreign writer, then Strehl's own lines).** A second whole line, at the end, in the middle, first or second of
+two, three of one number, far from its place: each is named, and a hold says "set it again". On main the
+same cases say "a piece". So F5 is mended. "A piece of line 5, which stands whole" is now said only where
+line 5 does stand. A hold is still lost without its name in F8 and in the small one above.
+
+**2. The seven tests that passed at once (MEASURED, `mine_env3.py`, `rmut_run3.py`).** Each check taken out
+by itself, in one build of the head:
+
+| Taken out | The test that fails |
+| --- | --- |
+| The check against the line before | `a_damaged_line_comes_back_from_the_second_copy` |
+| The check against the line after | the same |
+| A second copy that ends in half a line | `a_second_copy_that_was_cut_itself_gives_what_it_has` |
+| One without its last line end | the same |
+| The cutting off of zeros | `an_end_that_is_gone_is_said_and_comes_back` |
+| The reading again when a first file is begun in between | `a_history_that_was_begun_in_between_has_lost_nothing` |
+| The word in `render.log` | `a_render_whose_history_did_not_come_along_says_so_in_its_log` |
+
+**Seven of seven seen.** Without a removal all 96 tests of the model pass.
+
+The eighth is taken out of `History::rendered_to` in `history-render.rs`: `shown: Some(copy.steps_on(0))`
+in the step that puts back the settings asked for. Rightly: without it the step reads
+`standing(0, last, [])`, and `steps_on(0)` is `standing(0, u64::MAX, [])`, the same list where nobody else
+writes (DERIVED). I took out this round's own words too (what a piece is, the word "second", each condition of `history_is_gone`, the door, the beginning, the
+window, the setting off): **17 of 17 seen.** The author's 102, 29 and 16 I did not repeat.
+
+**3. Can it cry wolf? (MEASURED, `wolf3.py`)** Thirteen cases with nothing lost, all silent: one
+file away or emptied; the folder copied; all files renamed; a name that begins as another's; picture and
+settings alone; a layer refused before anything was kept; made with the setting off; after a shutting out; both files held by a
+backup; and forty beginnings, half refused, under 421 looks by four readers.
+The fourteenth cries: F10.
+Where it was lost it is said, before and after a new step, and not with the setting off. But see F9.
+
+**4. The layer (MEASURED).** The made trial three times on my build: exit 0, `all ok`, 69 lines ok each. By
+a sum of my own (`lit3.py`) the square differs by 88 to 169 of 255 inside, in all six exports, and by
+nothing outside in TIFF and PNG (at most 3 of 255 in AVIF and JPEG). The trial's check calls three wrong
+inputs WRONG: the same picture twice, a box 200 px off, sixteen pixels elsewhere. It went through the
+seventy, the undo, the restart, the refusal with the setting off, and back.
+
+**5. Off is main (MEASURED, my build against my build).**
+
+| Compared, switch off | Result |
+| --- | --- |
+| Desktop: 32 commands and their snapshots | clock times and ids of exports only |
+| Desktop: exports and a preview | same bytes |
+| `strehl develop`, 108 pairs | 108 alike |
+| `strehl-history`, 26 questions | 26 alike, every line of the file too |
+| Bench, 133 calls | the same words; 41 files written: 37 the same, four with a time, a place or a drawn name |
+| One kept window (`tb3-window`, `scarab`, `--filled-by 6aaa06c6b26f`) | nine arrays the same on the card, nine on the processor |
+
+**6. The root's seven commands.** I ran 1, 3, 4, 5 and 7 as written on drawn pictures (3 at 57 million
+pixels, the others at 1.5; 7 with `--pairs 1 --same 1 --lines 10`), and 2 three times. **All are safe to
+start.**
+
+- Lines 2 to 7 set `LOCALAPPDATA`, `APPDATA`, `TEMP` and `TMP` to scratch in the command itself (VERIFIED,
+  and MEASURED on every process of the desktop). Line 1 only reads. Every output lies in `$S`. The
+  photograph is read, never written, and lines 4 to 6 show it.
+- **What the desktop reaches (MEASURED, `watch3.py`, four looks a second at 188 processes of the
+  desktop's program in lines 2 and 7):**
+  no network connection, no listening port, no child program, no file outside scratch but the graphics
+  drivers' own caches. VERIFIED: its capture settings are `{}` in scratch, so there is no host's address
+  and nothing is asked; a receiver starts only by a command that no script sends; holds (lamp, plug,
+  heating) are read from the folder of those settings, and none is there. It asks Windows for the name of
+  the Pictures folder and does not open it.
+- Busy PC: 1 to 5. Quiet only: 6 and 7.
+
+**Change in the README before line 7:** its room is not named. It copies the photograph and its master for
+every launch and deletes none: 102 launches, 34 of them with two photographs, so 136 copies. At 57 million
+pixels that is 1.03 GB each, **about 140 GB** (DERIVED), more with a `confidence.tiff`. Write "line 7 wants 150 GB;
+delete `$S/smooth` when it is judged", or let `one_launch` delete `fixture` and `second` once it has read
+the numbers. Line 7 was launched here for the first time: all 15 launches worked and gave a verdict, so the
+script is sound. Its verdict here counts for nothing.
+
+| Line | Passed when the root sees |
+| --- | --- |
+| 1 | three times `OK` |
+| 2 | exit 0, last line `all ok` |
+| 3 | exit 0, `in the way: nothing`, over 55 million pixels, a linear master, no layer, no folder made |
+| 4 | exit 0, `all ok`, six exports "the same as with the setting off", "the photograph that was named is as it was" |
+| 5 | exit 0, `all ok`, six times "the layer is in it, and nowhere else", six refusals, a blue square in `layer-png` |
+| 6 | exit 0, `all ok`; then the root judges seconds and memory |
+| 7 | exit 0; on 1 once more; on 2 no verdict |
+
+**7. The sets on the head (MEASURED).**
+
+| Set | Result |
+| --- | --- |
+| `strehl-edit`, whole | 460 pass, 5 left out, 0 fail |
+| `strehl-ui`, whole | 2,255 pass, 67 left out, 0 fail |
+| `strehl-cli`, whole | 905 pass, 45 left out, 1 fails: the old doc test of `Command::Stack`, as on main. Four `m194f_independent` tests failed at first, for my unpacked source lacked their data; with it they pass |
+| `test-history.py` with my program | 76 run, 75 pass, 1 skipped (no older program named) |
+| `test-history.py` without | 76 run, 4 pass, 72 skipped, exit 0, and it says why first |
+
+## What bars switching on now
+
+F8, F9 and F10. Then what was owed before: lines 2 to 7 on a real photograph and a quiet PC, and the acts at
+the owner's desktop.
+
+## Two numbers, round three
+
+1. Lines written by hand: 298, counted by file. Bench calls used: 1 (`layer`), beside the 133 of the
+   comparison run.
+2. From the start to the first result that one command repeats (`python -B R/probes/shut3.py head`):
+   about 6 minutes, with the author's programs, for the PC had no room for a build. On my own build 22
+   minutes later, most of it waiting for room and building.
+
+Kept: `R/bin3/head`, `R/probes`, `R/logs2`. Deleted: the build folders, the unpacked trees, the drawn pictures.

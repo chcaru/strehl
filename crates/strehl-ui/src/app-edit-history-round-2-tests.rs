@@ -385,3 +385,61 @@ fn off_a_new_render_gets_no_history() {
     assert!(edits.is_file() && !history_path(&edits).exists());
     assert!(!history_spare_path(&edits).exists());
 }
+
+/// Where the new place cannot be told, for it has a history of its own, the log of the
+/// render says it.
+#[test]
+fn a_render_whose_history_did_not_come_along_says_so_in_its_log() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Contrast, 5.0);
+    app.editor.flush().unwrap();
+    let new = Photo::new();
+    std::fs::write(new.history_file(), "another\n").unwrap();
+    let log = new.path.with_file_name("render.log");
+    std::fs::write(&log, "rendered\n").unwrap();
+    crate::jobs::take_the_history_along(Some(&photo.path), &new.path);
+    let said = std::fs::read_to_string(&log).unwrap();
+    assert!(said.starts_with("rendered\n"), "{said}");
+    assert!(
+        said.contains("did not come along") && said.contains("a history of its own"),
+        "{said}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(new.history_file()).unwrap(),
+        "another\n"
+    );
+}
+
+/// Both files of a history went while the window was closed. Where the pixels of a layer lie
+/// there still, the next opening says it, before anybody has done anything; and with the
+/// setting off nothing is said.
+#[test]
+fn both_files_gone_while_the_window_was_closed_is_said() {
+    let (photo, ctx) = (Photo::new(), egui::Context::default());
+    let mut app = photo.open_with_history(&ctx);
+    hand(&mut app, &ctx, Contrast, 5.0);
+    app.editor.flush().unwrap();
+    drop(app);
+    let kept = photo.dir.path().join("kept");
+    std::fs::write(&kept, "pixels").unwrap();
+    photo.history().freeze(&kept).unwrap();
+    std::fs::remove_file(photo.history_file()).unwrap();
+    std::fs::remove_file(history_spare_path(&photo.settings)).unwrap();
+    let mut app = photo.open(&ctx);
+    let (said, _) = notes(&mut app, &ctx, Vec::new(), "");
+    assert!(!said.contains("is gone") && app.editor.history.note.is_none());
+    drop(app);
+    let mut app = photo.open_with_history(&ctx);
+    assert_eq!(app.editor.recipe.global.contrast, 5.0);
+    for contrast in [6.0, 7.0] {
+        let (said, _) = notes(&mut app, &ctx, Vec::new(), "");
+        assert_eq!(
+            said.matches("The history of this photograph is gone")
+                .count(),
+            1,
+            "{said}"
+        );
+        hand(&mut app, &ctx, Contrast, contrast);
+    }
+}

@@ -18,6 +18,8 @@
 use super::read::{as_written, own_check, sane};
 use super::*;
 
+/// What is said where both files are gone begins so.
+pub(super) const GONE: &str = "The history of this photograph is gone";
 /// How Strehl signs what it says of the second copy.
 const SPARE: &str = "the second copy of the history";
 /// As much of its end as is looked at to see that nothing is wrong: the check of the
@@ -30,6 +32,44 @@ pub fn history_spare_path(edits: &Path) -> PathBuf {
         Some(stem) => edits.with_file_name(format!("{stem}.strehl-history.spare.jsonl")),
         None => edits.with_extension("history-spare"),
     }
+}
+
+/// Where a photograph has no history: what is to be said if it had one. The two files can
+/// not say it, for both are gone or empty. But what only a history leaves beside them may
+/// lie there still: the pixels that it kept, a copy that was put aside, or the second file
+/// itself, empty, for it is never made without a line. Where nothing of that lies there,
+/// nobody can know, and nothing is said.
+pub fn history_is_gone(edits: &Path) -> Option<String> {
+    let there = |path: &Path| std::fs::metadata(path).ok().map(|m| m.len());
+    match there(&history_path(edits)) {
+        // A first step that was refused leaves it so, and its files are kept by then: see
+        // [`History::take_back_a_beginning`]. That is no loss.
+        Some(0) if there(&history_spare_path(edits)).is_none() => return None,
+        Some(1..) => return None,
+        _ => {}
+    }
+    let files = history_files_path(edits);
+    let left = match std::fs::read_dir(&files).is_ok_and(|mut f| f.next().is_some()) {
+        true => name_of(&files),
+        false => {
+            let begins = [
+                format!("{}.strehl-history.damaged-", stem(edits)?),
+                format!("{}.strehl-history.spare.", stem(edits)?),
+            ];
+            let beside = std::fs::read_dir(edits.parent()?).ok()?.flatten();
+            let mut names: Vec<String> = beside
+                .map(|f| f.file_name().to_string_lossy().into_owned())
+                .filter(|n| begins.iter().any(|b| n.starts_with(b)))
+                .collect();
+            names.sort_unstable();
+            names.into_iter().next()?
+        }
+    };
+    Some(format!(
+        "{GONE}: its two files are away or empty, though {left} lies there. The picture and its \
+         settings stand. Its steps and versions are not here any more, and nothing that you held is held: \
+         hold it again"
+    ))
 }
 
 /// What the second copy says of the first.

@@ -549,10 +549,10 @@ impl History {
         }
         self.no_layers = other.into_iter().collect();
         let first = self.lines.first().filter(|l| l.n == 0);
-        if let Some(why) = first
-            .map(|l| &l.why)
-            .filter(|w| w.starts_with(LEFT_OUT_BEGINS) || w.starts_with(render::NOT_ALONG))
-        {
+        if let Some(why) = first.map(|l| &l.why).filter(|w| {
+            let begins = [LEFT_OUT_BEGINS, render::NOT_ALONG, spare::GONE];
+            begins.iter().any(|b| w.starts_with(b))
+        }) {
             self.noticed.push(why.clone());
         }
     }
