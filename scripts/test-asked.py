@@ -161,6 +161,72 @@ class Taken(unittest.TestCase):
         self.assertEqual(done.returncode, 2)
         self.assertIn('taken: git knows no no-such-commit', done.stderr)
 
+    # ---- what other test sets ask. At the first freeze of this search two such questions were lost, and the check had not said a word.
+
+    def test_a_question_that_only_another_test_set_holds_is_named_with_that_set(self):
+        planted = 'boil the kettle on the stove | first:compose | test-made-up\n'
+        for side in (self.base, self.lane):
+            f = side / T.held.LIST
+            text = f.read_text(encoding='utf-8')
+            self.addCleanup(f.write_text, text, encoding='utf-8')
+            f.write_text(text + planted, encoding='utf-8')
+            ways = side / 'scripts/bench/asked.txt'
+            was = ways.read_text(encoding='utf-8')
+            self.addCleanup(ways.write_text, was, encoding='utf-8')
+            ways.write_text(was.replace('[compose]\n', '[compose]\nboil a kettle on a stove\n', 1), encoding='utf-8')
+        text, lost = self.ask()
+        self.assertEqual(lost, 0, text)
+        at = self.plant('asked.txt', '[disk]\n', '[disk]\nboil the kettle on the stove\n') + 2
+        text, lost = self.ask()
+        self.assertEqual(lost, 1, text)
+        self.assertIn('"boil the kettle on the stove"\n      asked by scripts/test-made-up.py, which wants first:compose in the answer. It named compose', text)
+        self.assertIn(f'taken by asked.txt:{at}, a way of asking for disk: "boil the kettle on the stove"', text)
+
+    def test_a_question_of_a_test_that_stands_on_no_list_is_no_silent_pass(self):
+        f = self.lane / 'scripts/test-made-up.py'
+        self.addCleanup(f.unlink)
+        f.write_text('''import bench
+ASKED = {'cover': ('wipe the crumbs away', 'polish the wing')}
+def said(words):
+    return bench.help(words)
+def test_one():
+    for name, some in ASKED.items():
+        for words in some:
+            said(words)
+    for words, name in (('sweep the floor here', 'a text that no one asks'),):
+        said(words)
+    bench.help('look')
+''', encoding='utf-8')
+        text, lost = self.ask()
+        self.assertEqual(lost, 3, text)
+        self.assertIn('NOT LOOKED AT: 3.', text)
+        for line, words in ((2, 'wipe the crumbs away'), (2, 'polish the wing'), (9, 'sweep the floor here')):
+            self.assertIn(f'scripts/test-made-up.py:{line}  "{words}"', text)
+
+    def test_every_question_of_every_test_set_stands_on_a_list_and_is_answered_as_it_must(self):
+        rows = T.held.rows(ROOT)
+        self.assertEqual(len({q for q, *_ in rows}), len(rows))
+        sets = {f.stem for f in (ROOT / 'scripts').glob('test-*.py')}
+        with tempfile.TemporaryDirectory(dir=TEMP) as store, mock.patch.dict(os.environ, BENCH_STORE=store):
+            for question, names, who in rows:
+                with self.subTest(question):
+                    self.assertIn(who, sets)
+                    if any(n.startswith('shelf:') for n in names) and not (ROOT / 'shelf/index.txt').is_file():
+                        continue
+                    with contextlib.redirect_stdout(io.StringIO()) as out:
+                        bench.help(question)
+                    self.assertEqual(T.held.missing(names, out.getvalue()), [], out.getvalue())
+        known = [q for some in T.kept(ROOT).values() for q, _ in some] + [q for q, *_ in rows]
+        self.assertEqual(T.held.strays(ROOT, known, sys.modules['bench.help'].CALLS | sys.modules['bench.help'].HISTORY | {'retouch': 0, 'film': 0}), [])
+
+    def test_what_an_answer_must_hold(self):
+        text = 'Nearest to "x":\n\n  cover (a call): It.\n  lost (a call): It.\n\n  star-chart is near'
+        for names, lacks in ((['lost'], []), (['first:lost'], ['first:lost']), (['first:cover', 'lost'], []), (['fold'], ['fold']), (['none'], ['none']),
+                             (['shelf:star-chart'], []), (['shelf:star'], ['shelf:star']), (['python'], ['python'])):
+            self.assertEqual(T.held.missing(names, text), lacks)
+        self.assertEqual(T.held.missing(['none'], 'Nothing here fits "x"'), [])
+        self.assertEqual(T.held.missing(['python'], 'WHAT TO INSTALL FOR'), [])
+
     # ---- what it may cost. On the first long table it took 56 GB and was still going.
 
     def long(self, times=1):
@@ -235,6 +301,10 @@ PATHS = (                                                       # (what somebody
     ('is \u201cthe jewel\u201d sharp at the eye', ('jewel',)),
     ('take the JEWELBOX and develop it', ('JEWELBOX',)),
     ('what is in the folder green june', ('green', 'june')),
+    ('show me the one called beetle dust', ('beetle', 'dust')),
+    ('GreenWeevil looks soft', ('GreenWeevil',)),
+    ('JEWELBOX looks soft', ('JEWELBOX',)),
+    ('sharpen the wings of Zygopteris now', ('Zygopteris',)),
     ('which shot of the jewel folder is sharp', ('jewel',)),
     ('is the jewelbox stack merged', ('jewelbox',)),
     ('one\nD:\\a\\jewel', ('jewel',)),
@@ -279,7 +349,7 @@ class Gathered(unittest.TestCase):
 
     def test_the_name_of_a_photograph_of_this_store_is_left_out(self):
         (self.store / 'photographs/jewelbox').mkdir(parents=True)
-        self.assertNotIn('jewelbox', G.clean('is jewelbox sharp at the eye'))
+        self.assertNotIn('jewelbox', G.clean('look for jewelbox at the eye'))
         self.assertEqual(G.clean('is it sharp at the eye'), 'is it sharp at the eye')
 
     def test_what_is_no_name_stays(self):
@@ -335,6 +405,10 @@ class Gathered(unittest.TestCase):
     def test_a_log_that_cannot_be_written_disturbs_no_answer(self):
         (self.store / G.FILE).mkdir()
         self.assertIn('cover (a call)', self.search('take a crumb off the eye')[0])
+        (self.store / G.FILE).rmdir()
+        (self.store / G.FILE).write_text('')
+        with mock.patch.object(G, 'open', side_effect=PermissionError, create=True):
+            self.assertIn('cover (a call)', self.search('take a crumb off the eye')[0])
 
     def test_the_command_prints_each_question_once_and_writes_nothing(self):
         for how, names, times in (('sure', ['cover', 'retouch'], 2), ('nothing', [], 1)):

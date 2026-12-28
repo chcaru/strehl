@@ -495,6 +495,57 @@ class Pages(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, 'undo'):             # and they say what they take
             history.undo()
 
+    def other(self, which, calls=None):
+        """The screen of a design on trial: its lines."""
+        with mock.patch.dict(os.environ, BENCH_SCREEN=which), mock.patch.dict(H.CALLS, dict.fromkeys(calls or ())):
+            return H.screen().splitlines()
+
+    def test_a_design_on_trial_is_seen_only_by_who_names_it(self):
+        from bench.screens import SCREENS
+        with mock.patch.dict(os.environ):
+            os.environ.pop('BENCH_SCREEN', None)
+            today = H.screen().splitlines()
+        self.assertEqual(self.other('no such design'), today)
+        for which in SCREENS:
+            self.assertNotEqual(self.other(which), today)
+            self.assertEqual(self.other(which)[:5], today[:5])
+            self.assertEqual(self.other(which)[-1], today[-1])
+
+    def test_a_design_on_trial_names_every_call_and_keeps_the_words_that_are_held(self):
+        from bench.screens import SCREENS, SHORT, TASKS
+        for which in SCREENS:
+            lines = self.other(which)
+            text = ' '.join(' '.join(lines).split())
+            self.assertLessEqual(len(lines), 45, which)
+            self.assertLessEqual(max(map(len, lines)), 110, which)
+            for name in (*bench.__all__, *H._planned(), *H.HISTORY, 'render', 'switches', 'queue', 'disk', 'python', 'taken', 'gathered', 'guards'):
+                if name in H.CALLS or name in H._planned() or name not in bench.__all__:
+                    self.assertRegex(text, rf'\b{name}\b', which)
+            for held in ('render (a whole stack under a switch)', 'python (what to install)', "author='...'", 'draft'):
+                self.assertIn(held, text, which)
+        listed = [n for _, some in TASKS for n, _ in some]
+        self.assertEqual(len(listed), len(set(listed)), 'a call on two lines')
+        self.assertLessEqual(max(map(len, SHORT.values())), 40)
+        for gone in ('stripes', 'peek'):                                # a name that is lost would be seen
+            with mock.patch('bench.screens.TASKS', tuple((want, tuple(one for one in some if one[0] != gone)) for want, some in TASKS)):
+                self.assertIn('New: ' + gone, '\n'.join(self.other('tasks')))
+
+    def test_a_design_on_trial_has_room_for_ten_more_calls(self):
+        from bench.screens import SCREENS, SHORT, TASKS
+        new = [f'brand_new_{k}' for k in range(10)]
+        for which in SCREENS:                                           # by whoever forgot to give them a line
+            lines = self.other(which, new)
+            self.assertLessEqual(len(lines), 45, which)
+            for name in new:
+                self.assertIn(name, ' '.join(lines))
+        usual = np.mean([len(f'{n} ({hint})') for _, some in TASKS for n, hint in some])
+        hint = 'x' * (int(np.ceil(usual)) - len(f'{new[0]} ()'))        # as long as a call and its hint are now, in ten lines of the list
+        more = tuple((want, (*some, (new[k // 2], hint)) if k % 2 == 0 and k < 20 else some) for k, (want, some) in enumerate(TASKS))
+        with mock.patch('bench.screens.TASKS', more), mock.patch('bench.screens.SHORT', SHORT | dict.fromkeys(new, 'what this one is good for, in few words')):
+            for which in SCREENS:                                       # and with a hint each
+                self.assertLessEqual(len(self.other(which, new)), 45, which)
+                self.assertLessEqual(max(map(len, self.other(which, new))), 110, which)
+
     def test_the_search_finds_and_says_when_it_does_not(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, \
                 mock.patch.dict(os.environ, BENCH_STORE=t):
@@ -637,7 +688,7 @@ class Asking(unittest.TestCase):
 
     def answer(self, *found, words='a thing that I made up'):
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t), \
-                mock.patch.object(H, '_ready_to_ask', lambda cards: mock.Mock(ask=lambda q: sorted(found, reverse=True), says=self.asker.says)):
+                mock.patch.object(H, '_ready_to_ask', lambda cards: mock.Mock(ways=[], ask=lambda q: sorted(found, reverse=True), says=self.asker.says)):
             text = ' '.join(H.search(words).split())
             self.noted = [f.read_text(encoding='utf-8') for f in Path(t).glob('**/help-found-nothing.txt')]
         return text
@@ -724,6 +775,18 @@ class Asking(unittest.TestCase):
                     self.assertGreaterEqual(max(len(e.shared) for e in S.shelf_search(question)), 1, question)
         self.assertGreater(said, 2)
         self.assertIn('On the shelf of shared tools', self.answer((0.9, 'window'), words='a pit that looks painted'))
+
+    @unittest.skipUnless(SHELF, 'this copy has no shelf/')
+    def test_an_outside_answer_names_a_study_only_for_a_word_that_outside_cannot_account_for(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            text = ' '.join(H.search('a beetle as a night sky').split())
+            self.assertTrue(text.startswith('Nothing here fits'))
+            self.assertIn('a study of the shelf has these words: star-chart, The glints of a beetle as a chart of stars', text)
+            for asked in ('what kind of beetle is this',                # two words of through-its-eye, and both are asked for outside too
+                          'which film shall I watch at night',          # one word of star-chart
+                          'where does this beetle sleep'):              # and one of all of them
+                self.assertEqual(self.asker.ask(asked)[0][1][:2], '- ', asked)
+                self.assertNotIn('a study of the shelf has these words', ' '.join(H.search(asked).split()), asked)
 
     # ---- how a word meets another
 

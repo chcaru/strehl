@@ -20,6 +20,12 @@ A picture that was finished by hand and chosen can be made again from its merge 
 `shelf` finds. On a PC with a queue for heavy jobs, `BENCH_LOCKS` names its folder:
 `python scripts/bench queue`. The rest of this page is about windows.
 
+What you ask the bench in your own words is kept, one line a question, in `asked-questions.txt` in the
+folder that `BENCH_STORE` names, without paths and names of folders, and nowhere else;
+`BENCH_ASKED_LOG=off` stops that. Whoever brings a call, and ways of asking for it, runs
+`python scripts/asked.py taken` before handing back: it names each kept question that the new words took
+from another call, and the line that did it.
+
 Hunting a fault in the merge used to mean a whole render for each question. Here one whole render
 is made once, one place of it is kept, and that place is merged again in seconds, by the engine's own
 code, under any set of switches.

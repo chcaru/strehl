@@ -196,13 +196,13 @@ TAKEN = (                                       # `python scripts/bench taken`: 
     'Whoever gives a call its ways of asking may take a question that led to another call. This names each such question and the line that '
     'took it, before a test fails. In the folder of the repository, on your branch: python scripts/asked.py taken',
     ('What it holds against each other', 'your tree, as its files stand now, and the commit where it left main. --tree names another tree, --against another '
-     'commit or a folder with a whole tree. The questions are the kept ones of the tree before: PHRASES of scripts/test-help.py and the sets in '
-     'experiments/agent-toolbox-build/find.'),
+     'commit or a folder with a whole tree. The questions are the kept ones of the tree before: PHRASES of scripts/test-help.py, the sets in '
+     'experiments/agent-toolbox-build/find, and what the other test sets ask, in scripts/held-questions.txt.'),
     ('What it says', 'the figure before and after, which is how often the first name is right where the search voices no doubt. Then LOST: each question that was '
      'answered rightly and no longer is, the name it had, the name it has, and the line of asked.txt, of same-words.txt or of a page that took it, with '
      'its number; and whether a narrower wording would have kept it. Under that, what changed and lost nothing, what was nearly taken, and '
-     'new lines that lie near a kept question of another call.'),
-    ('How it ends', 'with 1 when a question is lost, with 0 when none is, with 2 when it could not look.'),
+     'new lines that lie near a kept question of another call. A question that a test asks and that stands on no list is named as not looked at.'),
+    ('How it ends', 'with 1 when a question is lost or one of a test stands on no list, with 0 when neither is so, with 2 when it could not look.'),
     ('What to do then', 'say the line with words that are of your call alone, or leave it out. Do not move a number of asked.py, do not reword a kept question, and '
      'do not take one out.'),
     ('What it cannot', 'know a question that nobody kept: "None lost" is said of the kept ones alone. If main has gone on, merge it first; it says so. '
@@ -786,6 +786,33 @@ def _ready_to_ask(cards):
     return Asked(cards)
 
 
+def named(how, calls):
+    """[(chance, call)]: which of the calls that `asked.read` gives an answer names."""
+    best = [f for k, f in enumerate(calls[:5]) if f[0] >= (NAMED if k < 3 else FURTHER) or not k]
+    return [f for f in best[:3] if f[0] >= EVEN_SO] if how == 'outside' else best      # outside, a call that scores well is named even so
+
+
+def _study_even_so(words, asker):
+    """The nearest study whose own card has two of the question's words, one of which stands in no way of asking for what is outside. Such a
+    word is what the reading as outside cannot account for. Small words do not count."""
+    from .asked import STILL, words as spelt
+    if not (ROOT / 'shelf/index.txt').is_file():
+        return None
+    asked = set(spelt(words)) - STILL
+    outside = {w for name, way in asker.ways if name.startswith('- ') for w in spelt(way)}
+    if not asked - outside:
+        return None
+    try:
+        near = importlib.import_module(f'{__package__}.shelf').shelf_search(words, kind='study')
+    except ImportError:
+        return None
+    for e in near:
+        both = asked & set(spelt(f"{e.card.get('answers', '')} {e.card.get('shows', '')}"))
+        if len(both) > 1 and both - outside:
+            return e
+    return None
+
+
 def search(words):
     """The nearest calls, tools and words of the bench, by how people ask: asked.py weighs them. Where nothing lies near enough, or
     the question is about what the bench does not do, the answer says so, and how it goes by hand. Such an answer is written down.
@@ -796,10 +823,8 @@ def search(words):
     cards = {name: (kind, sentence, said, little) for kind, name, sentence, said, little in every if kind != 'word'}
     asker = _ready_to_ask(tuple((name, f'{sentence}, {said}', little) for name, (_, sentence, said, little) in cards.items()))
     how, about, calls = read(asker.ask(words))
-    best = [f for k, f in enumerate(calls[:5]) if f[0] >= (NAMED if k < 3 else FURTHER) or not k]
+    best = named(how, calls)
     fits, outside = how in ('sure', 'doubt'), how == 'outside'
-    if outside:                                 # a call that scores well is named even so
-        best = [f for f in best[:3] if f[0] >= EVEN_SO]
     gathered.note(words, how, [name for _, name in best[:3]])
     tools, a_tool = _shelf(words)
     if not fits:
@@ -819,6 +844,9 @@ def search(words):
         out += _wrap(f'{name} ({cards[name][0]}): {cards[name][1]}', 98, '  ', '      ')
     if how == 'doubt' and about:
         out += ['', *_wrap(f'Or it is none of them. {asker.says[about]}', 98)]
+    if outside and (study := _study_even_so(words, asker)):
+        out += ['', *_wrap(f'If it is a kind of picture that you want, a study of the shelf has these words: {study.name}, '
+                           f"{study.card['answers'].rstrip('.')}. shelf('{study.name}') says more.", 98)]
     typed = set(_stems(words))
     meant = [(name, sentence) for kind, name, sentence, *_ in every if kind == 'word' and typed & set(_stems(name))]
     if meant:

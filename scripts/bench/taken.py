@@ -23,12 +23,13 @@ import tempfile
 
 import psutil
 
+from . import held
 from .asked import OUTSIDE_IS, STILL, Asked, phrases, read, words
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SETS = 'experiments/agent-toolbox-build/find'
 TEST = 'scripts/test-help.py'
-WANTED = ('scripts/bench', TEST, SETS, 'docs/proposals/agent-toolbox-4', 'crates/strehl-cli/src/switches.toml')
+WANTED = ('scripts/bench', TEST, held.LIST, SETS, 'shelf', 'studies', 'finishes', 'docs/proposals/agent-toolbox-4', 'crates/strehl-cli/src/switches.toml')
 FELL = 0.1                              # so much less likely than before, and a question that is still answered is named as nearly taken
 CLOSE = 0.6                             # a new way as like as this to a kept question of another call is named, whatever it takes
 ROOM_GB = 2.0                           # of memory, for this and the programs that it starts. Windows gives them no more, and it ends in words
@@ -38,29 +39,38 @@ MOST = 6                                # more lines than this together are no a
 
 # What runs in each tree, with that tree's own bench: what its pages say, and what its own search answers.
 OWN = '''
-import json, sys
+import contextlib, io, json, sys
 sys.path.insert(0, sys.argv[1])
 import bench
 from bench import asked
 H = sys.modules['bench.help']
 cards = [(name, f'{sentence}, {said}', little) for kind, name, sentence, said, little in H._cards() if kind != 'word']
 asker = asked.Asked(cards)
-answers = [asked.read(asker.ask(q)) for q in json.load(sys.stdin)]
-json.dump([cards, [[how, [n for _, n in calls[:3]], calls[0][0] if calls else 0] for how, _, calls in answers]], sys.stdout)
+questions, of_tests = json.load(sys.stdin)
+answers = [asked.read(asker.ask(q)) for q in questions]
+texts = []
+for q in of_tests:
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        bench.help(q)
+    texts.append(said.getvalue())
+json.dump([cards, [[how, [n for _, n in calls[:3]], calls[0][0] if calls else 0] for how, _, calls in answers], texts], sys.stdout)
 '''
 
 
 class Tree:
-    """One side: `cards`, `asked` and `same`, the texts that the search is made of, `answers`, what its own search says."""
+    """One side: `cards`, `asked` and `same`, the texts that the search is made of, `answers`, what its own search says,
+    `texts`, what its help prints for the questions of the test sets."""
 
-    def __init__(self, folder, questions):
+    def __init__(self, folder, questions, of_tests=()):
         self.folder = pathlib.Path(folder)
-        text = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONDONTWRITEBYTECODE': '1'}
-        done = subprocess.run([sys.executable, '-c', OWN, str(self.folder / 'scripts')], input=json.dumps(questions), capture_output=True, text=True,
-                              encoding='utf-8', env=text)
+        with tempfile.TemporaryDirectory(prefix='bench-taken-') as apart:       # another tree's code runs: no settings of a person, no store
+            text = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONDONTWRITEBYTECODE': '1'} | dict.fromkeys(('LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP'), apart)
+            text.pop('BENCH_STORE', None)
+            done = subprocess.run([sys.executable, '-c', OWN, str(self.folder / 'scripts')], input=json.dumps([questions, list(of_tests)]), capture_output=True, text=True,
+                                  encoding='utf-8', env=text)
         if done.returncode:
             raise ValueError(f'the bench of {folder} does not start: {done.stderr.strip()[-600:]}')
-        cards, self.answers = json.loads(done.stdout)
+        cards, self.answers, self.texts = json.loads(done.stdout)
         self.cards = [tuple(c) for c in cards]
         self.asked, self.same = ((self.folder / 'scripts/bench' / f).read_text(encoding='utf-8') for f in ('asked.txt', 'same-words.txt'))
         self.code = (self.folder / 'scripts/bench/asked.py').read_text(encoding='utf-8')
@@ -240,6 +250,16 @@ def _good(answer, right, was):
     return now[0] >= was[0] and now[1] >= was[1]
 
 
+def _would_hold(asker, question, names):
+    """Would an answer out of this search hold these names? Of the shelf it knows only that nothing is shown where the question lies outside."""
+    from .help import named
+    how, _, calls = read(asker.ask(question))
+    have = [name for _, name in named(how, calls)]
+    none = how in ('nothing', 'outside')
+    return all(not none if name.startswith('shelf:') else none if name == 'none' else name.rpartition(':')[2] in have[:1 if name.startswith('first:') else None]
+               for name in names)
+
+
 def _chance(asker, question, right, without=()):
     """How likely the right answer is held to be: a right call, or, for a question without one, what the bench does not do."""
     return sum(s for s, n in asker.ask(question, without=without) if (n in right if right else n.startswith(OUTSIDE_IS)))
@@ -315,15 +335,16 @@ def figure(sets, answers):
 
 
 def compare(tree=ROOT, against=None):
-    """(the lines to print, how many questions are lost) of a lane's tree against the one that it began from."""
+    """(the lines to print, how many questions are lost or stand on no list) of a lane's tree against the one that it began from."""
     tree = pathlib.Path(tree).resolve()
     with before(tree, against) as (folder, called):
         sets = kept(folder)
         right = {q: calls for rows in sets.values() for q, calls in rows}
-        old, new = Tree(folder, list(right)), Tree(tree, list(right))
+        of_tests = {q: (names, who) for where in (ROOT, folder, tree) for q, names, who in held.rows(where)}
+        old, new = (Tree(side, list(right), of_tests) for side in (folder, tree))
         was, now = (dict(zip(right, t.answers)) for t in (old, new))
         lines = Lines(old, new)
-        out = [f'Before: {called}.', f'{len(right)} kept questions of it. New here: ' + (', '.join(
+        out = [f'Before: {called}.', f'{len(right)} kept questions of it, and {len(of_tests)} that other test sets ask. New here: ' + (', '.join(
             f'{n} {what}' for n, what in ((sum(kind == k for kind, *_ in lines.all), what) for k, what in (
                 ('way', 'ways of asking'), ('gone way', 'taken out'), ('phrase', 'phrases of pages'), ('gone phrase', 'phrases taken out'),
                 ('print', 'pages with another small print'), ('group', 'lines of same-words.txt'), ('gone group', 'of its lines taken out'))) if n) or 'no words')
@@ -352,7 +373,7 @@ def compare(tree=ROOT, against=None):
 
         def look(q, came):
             try:
-                return culprits(lines, q, right[q], came)
+                return culprits(lines, q, right[q] if q in right else [n.rpartition(':')[2] for n in of_tests[q][0] if n != 'none' and not n.startswith('shelf:')], came)
             except Enough:
                 unlooked.add(q)
                 return []
@@ -373,6 +394,18 @@ def compare(tree=ROOT, against=None):
         for q in nearly:
             stood = _chance(early, q, right[q])
             by[q] = look(q, lambda asker: stood - _chance(asker, q, right[q]) < FELL / 2)
+        gone = {}                                           # {a question of a test set: what its answer no longer holds}
+        for k, (q, (names, _)) in enumerate(of_tests.items()):
+            if (lacks := held.missing(names, new.texts[k])) and not held.missing(names, old.texts[k]):
+                gone[q] = lacks, held.named(old.texts[k]), held.named(new.texts[k])
+
+        def holds(q):
+            return lambda asker: _would_hold(asker, q, of_tests[q][0])
+        for q in gone:
+            if 'STREHL_' in q or old.code != new.code and not holds(q)(early):
+                continue
+            by.setdefault(q, look(q, holds(q)))
+        stray = held.strays(tree, [*right, *of_tests], {name for name, *_ in new.cards})
         took = {}
         for q in lost:
             for line in by.get(q, ()):
@@ -396,9 +429,21 @@ def compare(tree=ROOT, against=None):
                 out.append(f'      its line was not looked for: too much is new here. Lay your lines in by parts, and ask after each.')
             elif not by[q]:
                 out.append('      no few of the new lines did it: the two lay close, and all that is new together turned it.')
-        out += ['', f'LOST: {len(lost)}.' if lost else 'None lost.']
+        out += ['', f'LOST: {len(lost) + len(gone)}.' if lost or gone else 'None lost.']
         for q in lost:
             tell(q) if q in by else None
+        for q, (lacks, had, has) in gone.items():
+            out += [f'  "{q}"', f'      asked by scripts/{of_tests[q][1]}.py, which wants {" ".join(lacks)} in the answer. It named {" ".join(had) or "no call"}, and names '
+                                f'{" ".join(has) or "no call"}.']
+            if q not in by:
+                out.append('      by the search itself, asked.py, which answers so with the words of the tree before too')
+            elif not by[q]:
+                out.append('      its line was not looked for: too much is new here.' if q in unlooked else '      by no few of the new lines: the form of the answer, help.py, or all that is new together')
+            for line in by.get(q, ())[:MOST]:
+                out.append(f'      taken by {lines.said(line)}')
+        if stray:
+            out += ['', f'NOT LOOKED AT: {len(stray)}. A test asks it, and it stands on no list. Give it a line in {held.LIST}, with the names that its answer must hold.']
+            out += [f'  scripts/{name}:{line}  "{" ".join(q.split())}"' for name, line, q in stray]
         if itself:
             out += ['', f'By the search itself, asked.py, which answers so with the words of the tree before too: {len(itself)}, and {sum(q in lost for q in itself)} of them lost.']
             out += [f'  {"LOST" if q in lost else "    "} "{q}": it had {_state(was[q], right[q])[2]}, and has {_state(now[q], right[q])[2]}; '
@@ -429,7 +474,7 @@ def compare(tree=ROOT, against=None):
             out += ['', f'New lines as good as a kept question of another call, which take nothing yet: {len(close)}.']
             for _, q, line in close[:12]:
                 out += [f'  {lines.said(line)}', f'      lies near "{q}", which is for {" ".join(right[q]) or "nothing here"}']
-        return out, len(lost)
+        return out, len(lost) + len(gone) + len(stray)
 
 
 def _bounded(gb):

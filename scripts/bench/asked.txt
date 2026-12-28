@@ -1956,6 +1956,7 @@ unwanted effects of the change
 did the bright spots suffer
 is something new wrong in the new merge
 a fine grid near the bright points
+did the switch leave a mesh, one pixel on, one pixel off
 a pattern of little squares
 what was damaged by the change
 compare the two merges for damage

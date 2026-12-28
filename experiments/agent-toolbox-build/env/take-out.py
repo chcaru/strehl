@@ -70,7 +70,7 @@ OUT = (                                             # test, file, what stands th
     ('ThePage.test_it_says_which_of_them_a_start_loads', HELP, 'every start loads five of them. pillow', 'every start loads them. pillow'),
     ('ThePage.test_the_first_screen_is_still_one_screen', HELP, "    out.append('')\n    for group in GROUPS[:-1]:",
      "    out += ['', '', 'What to install: python']\n    for group in GROUPS[:-1]:"),
-    ('ThePage.test_the_first_screen_is_still_one_screen', HELP, ', python (what to install).', '.'),
+    ('ThePage.test_the_first_screen_is_still_one_screen', HELP, ', python (what to install)', ''),
 )
 
 

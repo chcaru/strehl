@@ -1,0 +1,80 @@
+# Questions that the test sets ask the help, beside PHRASES of test-help.py and the sets in experiments/agent-toolbox-build/find.
+#     the question | each name that the answer must hold | the test set that asks it
+# A name is a call or a page. first:NAME must be the first of them. shelf:NAME is a tool or a study of the shelf, STREHL_NAME the page of a
+# switch, none an answer that says that nothing here fits.
+# `python scripts/asked.py taken` asks each of them of the tree before and of the lane's. test-bench-arms.py reads its own from here. The other
+# sets have theirs in their text too, and test-asked.py finds each question that a set asks and that stands on no list. So a new one goes here.
+is there a net beside the glints | price | test-bench-arms
+mesh of one pixel on and one off | price | test-bench-arms
+what does an arm cost | price | test-bench-arms
+price of the arm | price | test-bench-arms
+what else moved between two arms | price | test-bench-arms
+compare an arm with today's merge | price | test-bench-arms
+leave out planes | fold | test-bench-arms
+merge without some planes | fold | test-bench-arms
+fold only the planes near the sharp one | fold | test-bench-arms
+leave out the planes far from the sharp one | fold | test-bench-arms
+crops of planes and merges in one light | sheet | test-bench-arms
+crops of the single shots beside the arms | sheet | test-bench-arms
+sharp shot, today and the arms side by side | sheet | test-bench-arms
+grain in dark plain skin | noise_in | test-bench-arms
+grain against the noise model | noise_in | test-bench-arms
+is the arm noisier than today | noise_in | test-bench-arms
+decide between two arms | judge | test-bench-arms
+which of two arms is nearer to the shots | judge | test-bench-arms
+fold several sets of switches | arms | test-bench-arms
+compare arms | arms | test-bench-arms
+try many switches at one place | arms | test-bench-arms
+does the new flag change anything here | arms | test-bench-arms
+how strongly the merge draws | drawing | test-bench-arms
+modulation by band | drawing | test-bench-arms
+strength of the finest detail | drawing | test-bench-arms
+how sharp is the merge against the single shots | drawing | test-bench-arms
+is the picture softer than the frames it was made from | drawing | test-bench-arms
+restoration off | finish | test-bench-arms
+finish without the restoration | finish | test-bench-arms
+replay a smaller place of a kept window | replay | test-bench-arms
+replay a smaller piece of a window | replay | test-bench-arms
+one turn on the card for a test program | queue | test-bench-arms
+hold the card for my own program | queue | test-bench-arms
+wait for the card with a build | queue | test-bench-arms
+the queue for builds and the card | queue | test-bench-arms
+add a switch to the engine | switches | test-bench-arms
+where is the register of switches | switches | test-bench-arms
+I added a new switch | switches | test-bench-arms
+try STREHL_HULL at one place and compare arms | STREHL_HULL arms | test-bench-arms
+what does STREHL_PYRAMID_PITS do | STREHL_PYRAMID_PITS | test-bench-arms
+render a whole stack with a switch | render | test-bench-arms
+whole render under another recipe | render | test-bench-arms
+what do I need | python | test-bench-env
+What do I need? | python | test-bench-env
+set up | python | test-bench-env
+which versions | python | test-bench-env
+how do I set up the bench | python | test-bench-env
+no module named cv2 | python | test-bench-env
+how do I install opencv | python | test-bench-env
+which version of python | python | test-bench-env
+pip install the packages | python | test-bench-env
+a beetle as a night sky | shelf:star-chart | test-studies
+where is the animal sharpest | shelf:slices-by-height | test-studies
+a plate with names | shelf:labelled-plate | test-studies
+merged again | first:merged_again | test-help
+I merged the photograph again and the history is refused | first:merged_again | test-help
+undo a step | first:undo | test-help
+take back the wrong step | first:undo | test-help
+hold this place | first:keep | test-help
+save this version | first:keep | test-help
+is it drawn or real | first:marks_of | test-help
+what does this picture owe | first:marks_of | test-help
+this pit looks painted | first:window | test-help
+I want to take a crumb off an eye | first:cover | test-help
+straighten a leg that is bent | retouch | test-help
+delete the old shots | first:guards | test-help
+the metal turned pale like plaster | shelf:pure | test-help
+take a crumb off the eye | cover | test-asked
+take a crumb off an eye | cover | test-help
+which film shall I watch at night | none | test-help
+where does this beetle sleep | none | test-help
+zymurgy at D:\jewel\one | none | test-asked
+which of my new lines steals from another call | taken | test-asked
+show me the questions that people asked | gathered | test-asked
