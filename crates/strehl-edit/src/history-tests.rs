@@ -1253,6 +1253,33 @@ fn readers_who_never_stop_keep_no_writer_out() {
     readers.into_iter().for_each(|r| r.join().unwrap());
 }
 
+/// Who comes to read while a writer waits for another reader comes after that writer.
+#[test]
+fn a_reader_does_not_go_before_a_writer_who_waits() {
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let path = history_path(&photo.edits());
+    let open = || OpenOptions::new().read(true).write(true).open(&path);
+    let reads = open().unwrap();
+    locked_to_read(&reads, &path).unwrap();
+    let came = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|all| {
+        all.spawn(|| {
+            let writes = open().unwrap();
+            locked(&writes, &path).unwrap();
+            came.lock().unwrap().push("the writer");
+        });
+        std::thread::sleep(Duration::from_millis(400));
+        all.spawn(|| {
+            photo.open();
+            came.lock().unwrap().push("the reader");
+        });
+        std::thread::sleep(Duration::from_millis(400));
+        drop(reads);
+    });
+    assert_eq!(*came.lock().unwrap(), ["the writer", "the reader"]);
+}
+
 /// While one reads, whoever only looks into the file can, and nobody writes.
 #[test]
 fn who_reads_keeps_nobody_out_who_only_looks() {
