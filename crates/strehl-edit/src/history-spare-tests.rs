@@ -726,7 +726,7 @@ fn a_refused_first_step_does_not_wipe_out_that_the_history_is_gone() {
             Some(history) => history.noticed().to_vec(),
             None => history_is_gone(&photo.edits()).into_iter().collect(),
         };
-        assert_eq!(word(&photo), [said.clone()]);
+        assert_eq!(word(&photo), std::slice::from_ref(&said));
         // It stays, also when an agent's step went in and a person has gone on.
         let mut history = photo.begin(&worked_on());
         made(&mut history, &agent(), &turn(|r| r.global.tint = 1.0));
@@ -780,6 +780,11 @@ fn a_new_render_says_which_layers_came_along() {
         .unwrap();
     let place = Some(Place::Shape(ellipse(0.5, 0.5, 0.1)));
     history.hold(&me(), place, &[], &say("the pits")).unwrap();
+    // The same pixels once more: they come once, and are named once.
+    let again = history_files_path(&photo.edits());
+    let again = again.join(&history.line(1).unwrap().files[0].sha256);
+    let twice = history.layer(&agent(), &new(again), &say("the same again"));
+    twice.unwrap();
     let named: Vec<String> = history
         .lines()
         .iter()
@@ -819,6 +824,7 @@ fn a_new_render_says_which_layers_came_along() {
             said.contains("the layer \u{201c}one more\u{201d} (step 2) did not come along"),
             "{how}: {said}"
         );
+        assert!(!said.contains("the same again"), "{how}: {said}");
         assert_eq!(
             folder.join(&named[0]).is_file(),
             how != "none finds a place"
