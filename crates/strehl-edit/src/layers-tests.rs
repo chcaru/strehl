@@ -682,15 +682,23 @@ fn a_layer_that_ends_with_its_tile_does_not_open_the_key_either() {
         pedestal: 0.0,
     });
     let plain = without(&recipe);
-    let all = [0, 0, size[0], size[1]];
-    let lit = crate::Neighbourhood::new(&image, &recipe).region(all);
-    let was = crate::Neighbourhood::new(&image, &plain).region(all);
-    let two = lit.as_chunks::<3>().0.iter().zip(was.as_chunks::<3>().0);
-    let beside = two.enumerate().filter(|(i, (a, b))| {
-        let x = *i as u32 % size[0];
-        !on.contains(&x) && a != b
-    });
-    assert_eq!(beside.count(), 0, "pixels beside the layer that it changed");
+    // Whole, and as the small copy that is shown first.
+    for part in [1, 2] {
+        let image = image.preview(size[0] / part);
+        let all = [0, 0, image.width, image.height];
+        let lit = crate::Neighbourhood::new(&image, &recipe).region(all);
+        let was = crate::Neighbourhood::new(&image, &plain).region(all);
+        let two = lit.as_chunks::<3>().0.iter().zip(was.as_chunks::<3>().0);
+        let beside = two.enumerate().filter(|(i, (a, b))| {
+            let x = *i as u32 % image.width * part;
+            !on.contains(&x) && a != b
+        });
+        assert_eq!(
+            beside.count(),
+            0,
+            "1 of {part}: pixels beside that it changed"
+        );
+    }
     for stride in [2, 4] {
         let (drawn, black) = (view(&image, &recipe, stride), view(&image, &plain, stride));
         let two = drawn.rgb.as_chunks::<3>().0.iter();

@@ -1181,58 +1181,47 @@ fn two_hands_at_once_lose_nothing() {
     }
 }
 
-/// One step after another, without a pause between them, by hands that began together. The
-/// most lines that others wrote while one of them waited for its turn.
-fn longest_wait(photo: &Photo, hands: usize, steps: usize) -> usize {
-    use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
-    use std::sync::{Arc, Barrier};
-    let there = Arc::new(AtomicUsize::new(0));
-    let together = Arc::new(Barrier::new(hands));
-    let begun: Vec<_> = (0..hands)
-        .map(|hand| {
-            let (edits, there, together) = (photo.edits(), there.clone(), together.clone());
-            std::thread::spawn(move || {
-                let mut history = History::open(&edits).unwrap().unwrap();
-                let by = Author::agent(&format!("hand {hand}"));
-                together.wait();
-                let mut longest = 0;
-                for i in 1..=steps {
-                    let mut settings = history.settings(0).unwrap();
-                    let sliders = [
-                        &mut settings.global.shadows,
-                        &mut settings.global.contrast,
-                        &mut settings.global.whites,
-                        &mut settings.global.blacks,
-                    ];
-                    *sliders.into_iter().nth(hand).unwrap() = i as f32 / 2.0;
-                    let seen = Say {
-                        seen: Some(history.last()),
-                        seen_check: history.check(history.last()).unwrap().into(),
-                        ..Say::default()
-                    };
-                    let asked = there.load(SeqCst);
-                    history.step(&by, &settings, &seen).unwrap();
-                    longest = longest.max(there.fetch_add(1, SeqCst) - asked);
-                }
-                longest
-            })
-        })
-        .collect();
-    let longest = begun.into_iter().map(|h| h.join().unwrap()).max();
-    assert_eq!(photo.open().last(), (hands * steps) as u64);
-    longest.unwrap()
-}
-
-/// Whoever asked first writes first. A hand that has just written and asks again at once
-/// comes behind those who wait, so nobody is kept out by another who never stops.
+/// Whoever asked first writes first, so nobody is kept out by another who never stops: that
+/// one comes behind those who wait. Five hands ask one after the other while somebody has
+/// the file.
 #[test]
 fn hands_that_write_at_once_take_turns() {
-    for hands in [2, 4] {
-        let photo = Photo::new();
-        photo.begin(&worked_on());
-        let longest = longest_wait(&photo, hands, 120 / hands);
-        assert!(longest < 12, "{hands} hands: {longest} lines went before");
-    }
+    let photo = Photo::new();
+    photo.begin(&worked_on());
+    let mut held = OpenOptions::new();
+    let held = held.read(true).write(true);
+    let held = held.open(history_path(&photo.edits())).unwrap();
+    let mut hands: Vec<_> = (0..5).map(|_| photo.open()).collect();
+    held.lock().unwrap();
+    std::thread::scope(|all| {
+        for (hand, history) in hands.iter_mut().enumerate() {
+            all.spawn(move || {
+                let mut settings = history.settings(0).unwrap();
+                let global = &mut settings.global;
+                let sliders = [
+                    &mut global.shadows,
+                    &mut global.contrast,
+                    &mut global.whites,
+                    &mut global.blacks,
+                    &mut global.tint,
+                ];
+                *sliders.into_iter().nth(hand).unwrap() += 1.5;
+                let seen = Say {
+                    seen: Some(history.last()),
+                    seen_check: history.check(history.last()).unwrap().into(),
+                    ..Say::default()
+                };
+                let by = Author::agent(&format!("hand {hand}"));
+                history.step(&by, &settings, &seen).unwrap();
+            });
+            std::thread::sleep(Duration::from_millis(400));
+        }
+        held.unlock().unwrap();
+    });
+    let now = photo.open();
+    let wrote: Vec<_> = now.lines()[1..].iter().map(|l| l.by.name.clone()).collect();
+    let asked = ["hand 0", "hand 1", "hand 2", "hand 3", "hand 4"];
+    assert_eq!(wrote, asked);
 }
 
 /// Those who only read take their turn too: a writer is not kept out by many readers. Each
