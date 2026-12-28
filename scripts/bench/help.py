@@ -273,11 +273,10 @@ def help(what=None, *, run=False):
 # ---- the one screen ----------------------------------------------------------------------------
 
 # Two picture lanes had read the screen and searched, and wrote by hand what these do: a bare name among twenty said nothing to them.
-WEIGH = {'arms': 'sets of switches', 'price': 'what each costs', 'drawing': 'how strongly', 'judge': 'blind',
-         'sheet': 'shots beside them', 'noise_in': 'grain', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
-
-
-CLEAN = ('outline', 'crumbs', 'cover')          # and these for a finished picture
+WEIGH = {'arms': 'switches', 'price': 'what each costs', 'drawing': 'strength', 'judge': 'blind',
+         'sheet': 'beside shots', 'noise_in': 'grain', 'blind': '', 'texture': '', 'foreign': '', 'seam': '', 'finish': ''}
+WHOLE = ('first_look', 'lies_on', 'mix', 'pieces')              # on whole renders
+CLEAN = ('outline', 'crumbs', 'cover')                          # on a finished picture
 
 
 def screen():
@@ -300,8 +299,10 @@ def screen():
     sign = f""" Sign: stack(name, author='...').{" Without it undo does not know you." if "undo" in CALLS else ""}"""
     more = [n for n in CALLS if parts(n)['Group'] == GROUPS[-1]]
     weigh = [f'{n} ({WEIGH[n]})' if WEIGH[n] else n for n in WEIGH if n in more]
-    out += _wrap(f'More pages: to weigh merges, {", ".join(weigh)}; to clean: {", ".join(n for n in CLEAN if n in more)}; and {", ".join(n for n in more if n not in (*WEIGH, *CLEAN))}, render (a whole stack), python (what to install).'
-                 + (sign if 'stack' in CALLS else ''), 104)
+    out += _wrap(f'More pages: for merges, {", ".join(weigh)}; for whole renders, {", ".join(n for n in WHOLE if n in more)}; '
+                 f'drafts, {", ".join(n for n in CLEAN if n in more)}; '
+                 f'{", ".join(n for n in more if n not in (*WEIGH, *WHOLE, *CLEAN))}, render (a whole stack), python (what to install).'
+                 + (sign if 'stack' in CALLS else ''), 110)
     if 'shelf' in CALLS and not (ROOT / 'shelf/index.txt').is_file():
         out.append('This copy lacks the folder shelf/, and shelf, use and put need it: git sparse-checkout add shelf')
     out += [('What you do to a photograph can be taken back. ' if 'undo' in CALLS else
@@ -825,14 +826,14 @@ def run_example(name):
     return gave
 
 
-def _home():
-    from .made import home
-    return home()
+def _home(tell=True):
+    from .closed import home
+    return home(tell)
 
 
 def _runs():
     try:
-        return json.loads((_home() / 'help-runs.json').read_text(encoding='utf-8'))
+        return json.loads((_home(tell=False) / 'help-runs.json').read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return {}
 

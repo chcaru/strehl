@@ -148,6 +148,15 @@ PHRASES = (
         'fold several sets of switches': 'arms', 'how strongly the merge draws': 'drawing', 'modulation by band': 'drawing', 'restoration off': 'finish',
         'render a whole stack with a switch': 'render'},
      ('fetch the parcel', 'when does the train leave')),
+    ("the whole renders', for what three lanes wrote by hand on one day", {
+        'did my render come out right': 'first_look', 'check a new master before I use it': 'first_look', 'does the record belong to this file': 'first_look',
+        'are there nan in the render': 'first_look', 'which switches differ between two masters': 'first_look renders',
+        'is this master really the merge I think it is': 'lies_on', 'hold a whole render against a kept window': 'lies_on',
+        'is the switch in the master or was it forgotten': 'lies_on', 'was the render shifted by a part of a pixel': 'lies_on',
+        'glints from one render and skin from another': 'mix', 'blend two masters with a mask': 'mix', 'combine two merges': 'mix',
+        'show me every piece of my mask': 'pieces', 'how much of the picture does my mask cover': 'pieces', 'places by lot inside a mask': 'pieces',
+        'give one piece of the mask back': 'pieces'},
+     ('mow the lawn', 'how deep is the lake')),
     ("the practitioners', who had only the pages", {
         'find out why a glint is torn and mend it': 'lost why', 'show where a picture loses most against its single shots, and why': 'lost',
         'open a window that is kept already, by its folder': 'window', 'open a window that lies on disk, without the capture': 'window',
@@ -164,7 +173,8 @@ HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
     ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'),
     ('judge', 'Deck'), ('judge', 'Counts'), ('arms', 'Arm'), ('arms', 'Arms'), ('strength', 'Strength'), ('price', 'Prices'),
-    ('outline', 'Outline'), ('outline', 'Unsure'), ('crumbs', 'Crumb'), ('crumbs', 'Crumbs'), ('cover', 'Covering'))]
+    ('outline', 'Outline'), ('outline', 'Unsure'), ('crumbs', 'Crumb'), ('crumbs', 'Crumbs'), ('cover', 'Covering'),
+    ('first_look', 'FirstLook'), ('lies_on', 'Lies'), ('mix', 'Mixed'), ('pieces', 'Pieces'), ('pieces', 'Back'))]
 
 
 def said(what, **more):

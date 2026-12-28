@@ -119,11 +119,7 @@ class Made:
 
 
 def home():
-    """Where the bench keeps what it makes: BENCH_STORE, or a folder of its own among the temporary
-    files."""
-    h = closed.folder(os.environ.get('BENCH_STORE') or pathlib.Path(tempfile.gettempdir()) / 'strehl-bench')
-    h.mkdir(parents=True, exist_ok=True)
-    return h
+    return closed.home()
 
 
 @call
