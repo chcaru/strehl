@@ -87,10 +87,10 @@ def control(seed=12281):
     print('wiped in one colour', len(found), 'heights', sorted(f[3] for f in found), 'named', sum(hit), 'not named', [f for f, h in zip(found, hit) if not h])
 
 
-def search(which='candidate', more=()):
-    old, new, shot = file('newer'), file(which), file('shots-whole')
+def search(which='candidate', more=(), only=None, new=None):
+    old, new, shot = file('newer'), file(which) if new is None else new, file('shots-whole')
     _, who, rows = every_part(old.shape[:2])
-    out = joined(fell(old, new)) + [{'x': x, 'y': y + Y, 'fell': {}} for x, y in more]
+    out = only if only is not None else joined(fell(old, new)) + [{'x': x, 'y': y + Y, 'fell': {}} for x, y in more]
     left = list(range(len(out)))
     for name in WINDOWS:
         w = opened(name)
@@ -169,9 +169,9 @@ def same():
     return {'mends': out, 'added': five}
 
 
-def lines(which='candidate', least=4., long=4, kept=.7):
+def lines(which='candidate', least=4., long=4, kept=.7, new=None):
     """Lines of `long` px or more that a colour draws `least` steps or more over both its flanks in the newer final, and under seven tenths of it are left within 1 px."""
-    old, new, shot = file('newer'), file(which), file('shots-whole')
+    old, new, shot = file('newer'), file(which) if new is None else new, file('shots-whole')
     u, turn = np.arange(-9, 10), []
     for k in range(16):
         a, (i, j) = np.pi * k / 16, np.meshgrid(u, u, indexing='ij')

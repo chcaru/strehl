@@ -102,3 +102,20 @@ CARRY = {
     (3411, 2519): [(0, -7), (10, -8), (18, -6), (19, 2), (15, 10), (8, 14), (2, 10)],
     (3839, 2653): [(-26, 20), (-26, 14), (-14, 6), (-3, -2), (2, -9), (12, -9), (19, -5), (20, 6), (12, 16), (4, 16), (-6, 18), (-16, 22)],
 }
+# For the file with both changes: small discs at which the change without the grid gives way to the newer final, x, y, px, and why. Found by the search colour by colour,
+# which that change had never been asked with; sorted by the author's eye. The first group stands in a sharp shot. No shot is kept of the second: what cannot be shown to be false stays
+GIVE_WAY = [(2915, 2203, 5, 'an orange point a fifth dimmer'), (4204, 4238, 7, 'a pale stroke on orange goes'), (3922, 5321, 5, 'a fine lilac line goes'), (3918, 5328, 5, 'the same line, its lower half'),
+            (4063, 5279, 6, 'a pale stroke a half dimmer'), (2574, 2991, 6, 'a pale body loses a quarter of its blue'), (2572, 2959, 4, 'the foot of an orange scale loses a quarter of its blue'),
+            (2478, 4496, 5, 'a pale point a third dimmer'), (3129, 5588, 4, 'a green point a third dimmer'), (3159, 5134, 5, 'two points a quarter dimmer'), (3165, 5138, 5, 'a pale blot goes'),
+            (2760, 5260, 4, 'an orange point four tenths dimmer'), (2503, 4828, 5, 'two points a quarter dimmer'), (1916, 4362, 5, 'a pale streak four tenths dimmer')]
+# The four on the sheet for the owner of the file with both changes; the last by lot: numpy.random.default_rng(3).choice(223, 4, replace=False)[0] over the 197 mends and the 26 places of the grid
+BOTH_SHOWN = [
+    ('two', 2576, 2977, 132, '1. Fine upright lines stood left of the yellow scale in the middle. They are gone.'),
+    ('two', 2087, 3180, 122, '2. A mend: a yellow smear lay over the red patch in the middle.'),
+    ('one', 4420, 4849, 132, '3. Both changes meet here: the fine line above the glint is seen again.'),
+    ('two', 2204, 2804, 120, '4. Drawn by lot: the mend lies beside the glint in the middle.'),
+], [
+    'The single shot is sharp only at the middle. What lies nearer or farther is blurred in it.',
+    'On a whole screen nothing is seen of it. From 3 times on the fine lines, rings and smears are gone.',
+    'The black ground is unchanged. For this photograph only.',
+]

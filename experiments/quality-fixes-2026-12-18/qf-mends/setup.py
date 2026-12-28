@@ -5,7 +5,7 @@ and begins 181 px lower."""
 import sys
 sys.path.insert(0, r'C:\strehl-scratch\impl\root')
 import memguard                                                                 # noqa: E402
-memguard.limit(6)
+memguard.limit(2.5)
 import json                                                                     # noqa: E402
 import os                                                                       # noqa: E402
 import pathlib                                                                  # noqa: E402
