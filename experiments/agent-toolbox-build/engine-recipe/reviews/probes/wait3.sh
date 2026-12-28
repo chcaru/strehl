@@ -1,0 +1,1 @@
+cd /g/strehl-work/tb-review-engine-recipe; for i in $(seq 1 34); do sleep 5; grep -q "$1" $2 2>/dev/null && { echo found; break; }; done; date +%H:%M; grep ^rows win3.log; grep "test result\|FAILED" tests3-*.log; tail -n 3 sym3.log 2>/dev/null
