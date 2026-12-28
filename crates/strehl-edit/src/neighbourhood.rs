@@ -173,10 +173,25 @@ pub struct Neighbourhood<'a> {
     /// Areas in which a person decides what the black key does; `None`
     /// without one, and nothing of them runs.
     areas: Option<crate::key_areas::KeyAreas<'a>>,
+    /// The same without the layers, where a key is on: it says what stands beside them.
+    /// `None` without a layer, and nothing of it runs.
+    bare: Option<Box<Self>>,
 }
 
 impl<'a> Neighbourhood<'a> {
     pub fn new(image: &'a LinearImage, recipe: &'a DevelopmentRecipe) -> Self {
+        let size = [image.width, image.height];
+        let layers = crate::layers::Layers::new(recipe, crate::LayerPlace::Before, size);
+        let mut stage = Self::without_layers(image, recipe);
+        if !layers.is_empty() {
+            let bare = stage.backdrop.is_some();
+            stage.bare = bare.then(|| Box::new(Self::without_layers(image, recipe)));
+            stage.layers = layers;
+        }
+        stage
+    }
+
+    fn without_layers(image: &'a LinearImage, recipe: &'a DevelopmentRecipe) -> Self {
         let long = f64::from(image.width.max(image.height));
         let heals = recipe
             .heals
@@ -214,15 +229,12 @@ impl<'a> Neighbourhood<'a> {
         Self {
             image,
             heals,
-            layers: crate::layers::Layers::new(
-                recipe,
-                crate::LayerPlace::Before,
-                [image.width, image.height],
-            ),
+            layers: crate::layers::Layers::default(),
             backdrop,
             glints,
             spots,
             areas: crate::key_areas::KeyAreas::new(recipe, [image.width, image.height]),
+            bare: None,
         }
     }
 
@@ -236,12 +248,15 @@ impl<'a> Neighbourhood<'a> {
     /// Source pixels each output pixel depends on, beyond heal source lookups
     /// (which read the master directly, at any distance).
     pub fn halo(&self) -> u32 {
-        let backdrop = match &self.backdrop {
+        self.key_halo().max(self.glints.map_or(0, |g| g.halo())) as u32
+    }
+
+    fn key_halo(&self) -> usize {
+        match &self.backdrop {
             None => 0,
             Some(PreparedBackdrop::Local(_, k, s)) => k + s,
             Some(PreparedBackdrop::Ground(_, kernel)) => kernel.halo(),
-        };
-        backdrop.max(self.glints.map_or(0, |g| g.halo())) as u32
+        }
     }
 
     #[inline]
@@ -284,6 +299,57 @@ impl<'a> Neighbourhood<'a> {
         if width == 0 || height == 0 {
             return out;
         }
+        self.keyed(&mut out, [x0, y0], width);
+        if let Some(bare) = &self.bare {
+            self.leave_what_is_beside_the_layers(bare, &mut out, [x0, y0], width);
+        }
+        if let Some(glints) = self.glints {
+            self.glints_region(&mut out, [x0, y0], [width, height], glints);
+        }
+        out
+    }
+
+    /// A key measures the light round each pixel, so a layer would open it for the ground
+    /// beside itself, or close it for the subject there. Outside a layer's own pixels the
+    /// photograph is as it is without the layer.
+    fn leave_what_is_beside_the_layers(
+        &self,
+        bare: &Self,
+        out: &mut [f32],
+        origin: [i64; 2],
+        width: usize,
+    ) {
+        let halo = self.key_halo() as i64;
+        let size = [self.image.width, self.image.height];
+        for (band, chunk) in out.chunks_mut(BAND_ROWS * width * 3).enumerate() {
+            let top = origin[1] + (band * BAND_ROWS) as i64;
+            let rows = (chunk.len() / (width * 3)) as i64;
+            let place = [origin[0], top, origin[0] + width as i64, top + rows];
+            let Some([x0, y0, x1, y1]) = self.layers.reach(place, halo, size) else {
+                continue;
+            };
+            let across = (x1 - x0) as usize;
+            let mut plain = vec![0.0f32; across * (y1 - y0) as usize * 3];
+            bare.keyed(&mut plain, [x0, y0], across);
+            let lines = chunk.par_chunks_mut(width * 3).skip((y0 - top) as usize);
+            let from = (x0 - origin[0]) as usize * 3;
+            lines
+                .zip(plain.par_chunks(across * 3))
+                .enumerate()
+                .for_each(|(row, (line, plain))| {
+                    let line = line[from..from + across * 3].chunks_exact_mut(3);
+                    for (col, (o, p)) in line.zip(plain.chunks_exact(3)).enumerate() {
+                        let (x, y) = (x0 as u32 + col as u32, y0 as u32 + row as u32);
+                        if !self.layers.covers(x, y) {
+                            o.copy_from_slice(p);
+                        }
+                    }
+                });
+        }
+    }
+
+    /// The heals, the layers and the backdrop, from `origin` on.
+    fn keyed(&self, out: &mut [f32], [x0, y0]: [i64; 2], width: usize) {
         match &self.backdrop {
             None => {
                 out.par_chunks_mut(width * 3)
@@ -315,10 +381,6 @@ impl<'a> Neighbourhood<'a> {
                 }
             }
         }
-        if let Some(glints) = self.glints {
-            self.glints_region(&mut out, [x0, y0], [width, height], glints);
-        }
-        out
     }
 
     /// The glints' body level grid over blocks `bx0..=bx1` x `by0..=by1`
@@ -503,9 +565,23 @@ impl<'a> Neighbourhood<'a> {
                 (*backdrop, self.placed_mean(origin, size, *reach))
             }
         };
-        key.par_iter()
+        let mut kept: Vec<bool> = key
+            .par_iter()
             .map(|k| backdrop.membership(*k) <= 0.0)
-            .collect()
+            .collect();
+        if let Some(bare) = &self.bare {
+            let beside = bare.kept(origin, size);
+            for (i, (k, b)) in kept.iter_mut().zip(beside).enumerate() {
+                let x =
+                    (origin[0] + (i % size[0]) as i64).clamp(0, i64::from(self.image.width) - 1);
+                let y =
+                    (origin[1] + (i / size[0]) as i64).clamp(0, i64::from(self.image.height) - 1);
+                if !self.layers.covers(x as u32, y as u32) {
+                    *k = b;
+                }
+            }
+        }
+        kept
     }
 
     /// The light or dark key's own measure: the placed light's mean over

@@ -384,6 +384,29 @@ fn glued_lines_in_the_second_copy_are_not_passed_over() {
     }
 }
 
+/// A line that is spoilt in both files, and an end that only the second has still: the end
+/// comes back before the line is shut out, and is not put aside.
+#[test]
+fn an_end_that_is_gone_is_back_before_a_line_is_shut_out() {
+    let made = Photo::new();
+    every_word(&made).saved().unwrap();
+    let settings = made.open().settings(0).unwrap();
+    let mut text = lines(made.text().as_bytes());
+    let hold = made.open().lines().iter().find(|l| l.is("hold")).unwrap().n;
+    text[2] = b"spoilt\n".to_vec();
+    let (photo, _) = made.with(&text.concat());
+    save(&photo.edits(), &settings);
+    std::fs::write(history_spare_path(&photo.edits()), text.concat()).unwrap();
+    let left = text[..hold as usize].concat();
+    std::fs::write(history_path(&photo.edits()), left).unwrap();
+    let done = shut(&mut photo.open(), &photo.edits()).unwrap();
+    assert_eq!(done.lines, [2]);
+    let said = done.said.join("; ");
+    assert!(said.contains("back from its second copy: lines"), "{said}");
+    assert!(!said.contains("does not count"), "{said}");
+    assert!(photo.open().line(hold).unwrap().is("hold"));
+}
+
 /// Two damaged lines together, also where an editor has written the file with other line ends:
 /// both stand in their order, and no empty line is left.
 #[test]

@@ -188,6 +188,76 @@ fn the_black_key_sees_a_layer_as_it_sees_a_heal() {
     assert!(view(&image, &recipe, 1).rgb.iter().all(|v| *v == 0));
 }
 
+/// A bright layer on a ground that the black key makes black: the key measures the light round
+/// each pixel, so the layer opened it for the ground beside itself, whose own light came out
+/// (17 pixels wide on a photograph of 9504). What is not the layer's own is as without it.
+#[test]
+fn a_layer_does_not_open_the_black_key_beside_itself() {
+    let mut image = picture();
+    for (i, p) in image.pixels.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+        // Under the threshold, and more than black: it shows where the key lets it through.
+        p.fill(if i % 7 == 0 { 0.004 } else { 0.002 });
+    }
+    let on = |x: u32, y: u32| (250..320).contains(&x) && (100..160).contains(&y);
+    let bytes = LayerPixels::encode(SIZE, LayerPlace::Before, |x, y| {
+        ([0.05, 0.3, 0.6], if on(x, y) { 1.0 } else { 0.0 })
+    });
+    let mut recipe = laid(LayerPlace::Before, 1.0);
+    recipe.layers[0].pixels = Held::Here(Arc::new(LayerPixels::parse(bytes.unwrap()).unwrap()));
+    for key in [BackdropKey::Ground, BackdropKey::Dark, BackdropKey::Light] {
+        recipe.backdrop = Some(Backdrop {
+            enabled: true,
+            threshold: if key == BackdropKey::Light {
+                0.001
+            } else {
+                0.01
+            },
+            softness: 0.5,
+            key,
+            pedestal: 0.0,
+        });
+        let plain = without(&recipe);
+        let stage = crate::Neighbourhood::new(&image, &recipe);
+        let bare = crate::Neighbourhood::new(&image, &plain);
+        let all = [0, 0, SIZE[0], SIZE[1]];
+        let (lit, was) = (stage.region(all), bare.region(all));
+        let mut beside = 0;
+        for (i, (a, b)) in lit.chunks_exact(3).zip(was.chunks_exact(3)).enumerate() {
+            let (x, y) = (i as u32 % SIZE[0], i as u32 / SIZE[0]);
+            match on(x, y) {
+                true => assert_ne!(a, b, "{key:?} at {x}, {y}"),
+                false => beside += usize::from(a != b),
+            }
+        }
+        assert_eq!(
+            beside, 0,
+            "{key:?}: pixels beside the layer that it changed"
+        );
+        // A piece is what it is in the whole.
+        let part = stage.region([240, 90, 260, 110]);
+        for (row, line) in part.chunks_exact(60).enumerate() {
+            let at = ((90 + row) * SIZE[0] as usize + 240) * 3;
+            assert_eq!(line, &lit[at..at + 60], "{key:?}, row {row}");
+        }
+        for stride in [1, 2, 4] {
+            let (drawn, black) = (view(&image, &recipe, stride), view(&image, &plain, stride));
+            let pixels = drawn.rgb.chunks_exact(3).zip(black.rgb.chunks_exact(3));
+            for (i, (a, b)) in pixels.enumerate() {
+                let (x, y) = (i as u32 % drawn.size[0], i as u32 / drawn.size[0]);
+                let far =
+                    |v: u32, from: u32, to: u32| v * stride + stride < from || v * stride > to;
+                let far = far(x, 250, 320) || far(y, 100, 160);
+                assert!(!far || a == b, "{key:?}, 1 of {stride}, at {x}, {y}");
+            }
+        }
+        let kept = |s: &crate::Neighbourhood| s.kept([0, 0], SIZE.map(|n| n as usize));
+        for (i, (a, b)) in kept(&stage).into_iter().zip(kept(&bare)).enumerate() {
+            let (x, y) = (i as u32 % SIZE[0], i as u32 / SIZE[0]);
+            assert!(on(x, y) || a == b, "{key:?}: kept at {x}, {y}");
+        }
+    }
+}
+
 #[test]
 fn a_file_is_read_as_it_was_written_or_not_at_all() {
     for curve in [LayerPlace::Before, LayerPlace::After] {
