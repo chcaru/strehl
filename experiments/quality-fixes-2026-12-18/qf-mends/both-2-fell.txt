@@ -1,0 +1,177 @@
+Places beside the mends where a colour stands under four fifths of its height in the newer final, after the small round: 173
+x, y in px of the merge; for each colour the height in the newer final and in the file; then, where a window holds the place, the plane
+in which that colour stands clearest and how many times its grain. Written by `both_check.py both-2 lights`.
+
+3176,5128  g 38 > -10  r 30 > 12  no shot
+2615,2808  g 32 > -7  r 30 > 4  plane 117, 7.0
+3114,2632  r 16 > -21  g 5 > -26  plane 115, 6.3
+2581,2982  g 27 > -10  r 16 > -6  plane 116, 6.6
+2575,2977  g 25 > -11  r 24 > 0  plane 180, 3.7
+2943,3030  b 28 > 6  g 22 > -10  plane 153, 9.0
+3040,4489  g 16 > -14  no shot
+3043,4487  g 30 > -0  no shot
+1940,4369  g 24 > -6  r 20 > -7  no shot
+2942,3015  b 22 > -6  g 4 > 6  plane 109, 1.5
+2934,3029  b 23 > -3  g 7 > 1  plane 108, 6.0
+1729,2609  g 21 > -5  r 12 > 9  plane 163, -0.1
+3166,5119  g 19 > -6  r 13 > -7  no shot
+4431,3326  g 17 > -8  r 16 > 12  no shot
+2138,4685  r 23 > -1  g 8 > 7  b 4 > 1  no shot
+2509,4817  g 18 > -4  no shot
+2506,4817  r 15 > -6  no shot
+3167,5122  g 23 > 3  r 17 > 8  no shot
+4424,4827  r 4 > -15  plane 37, 2.5
+3042,4492  r 9 > -11  no shot
+2939,3020  b 10 > -10  plane 162, 4.4
+2946,3035  b 24 > 6  plane 154, 6.8
+2956,3041  g 6 > -12  plane 53, 3.0
+2491,4497  r 17 > -1  g 15 > -3  no shot
+2937,3023  b 13 > -4  plane 112, 6.9
+1729,2624  g 23 > 6  r 22 > 9  plane 44, 2.5
+2602,2811  g 14 > -2  b 6 > 5  r 5 > 1  plane 101, 3.7
+2090,5480  g 17 > 0  r 12 > -4  no shot
+3035,4493  b 7 > -8  g 7 > -9  no shot
+2375,4524  r 12 > -3  b 8 > 2  no shot
+1729,2613  g 19 > 3  plane 116, 2.1
+2909,2212  r 7 > -9  plane 151, 2.9
+2904,2220  r 12 > -2  g 11 > -4  plane 80, 5.1
+2092,5474  r 11 > -4  no shot
+2943,3021  b 4 > -10  plane 158, 5.0
+3912,5497  r 20 > 7  g 15 > 3  plane 94, 2.3
+1923,4385  b 10 > 6  g 10 > -4  no shot
+4065,5262  g 10 > -3  r 5 > 2  plane 101, 2.7
+2603,2806  b 7 > -6  plane 108, 4.4
+2735,5253  r 6 > -7  no shot
+4438,3325  g 12 > -1  r 12 > 3  no shot
+2933,3025  r 14 > 8  g 12 > 0  plane 69, 4.8
+2799,4715  b 30 > 18  no shot
+2943,3027  b 24 > 12  plane 152, 10.0
+2606,2796  r 12 > 2  g 12 > -0  plane 108, 7.2
+2779,4713  b 16 > 5  g 13 > 1  r 4 > -6  no shot
+2389,4509  r 12 > 0  no shot
+4074,5264  g 9 > -2  plane 114, 2.8
+1853,4741  g 8 > -3  r 7 > -2  no shot
+2133,4696  b 10 > -0  g 6 > -3  no shot
+3168,5131  b 6 > -5  no shot
+2583,2988  b 9 > -1  plane 139, 2.7
+4442,3329  b 7 > -3  no shot
+2894,2210  g 6 > -5  plane 89, 3.3
+2098,5477  b 8 > -2  no shot
+2604,2814  g 7 > -3  plane 100, 3.7
+2795,4711  r 15 > 5  no shot
+1929,4383  r 29 > 19  g 15 > 6  no shot
+2090,5484  r 11 > 1  no shot
+2382,4508  b 10 > 0  no shot
+3161,5123  b 6 > -4  no shot
+2498,4484  b 17 > 8  no shot
+2135,4700  b 9 > 0  no shot
+2143,4703  g 7 > -2  no shot
+4428,3343  r 33 > 25  no shot
+2584,2985  r 22 > 13  plane 0, 3.4
+2139,4689  g 13 > 4  no shot
+2570,2969  r 10 > 2  plane 106, 4.9
+3925,5331  r 10 > 2  g 6 > 2  plane 22, 1.5
+2758,5251  b 18 > 9  no shot
+2903,2212  b 6 > -2  plane 14, 1.5
+4435,3327  b 6 > -2  no shot
+1729,2602  b 6 > -2  plane 44, 1.4
+1936,4365  g 4 > -4  no shot
+3191,5125  r 28 > 20  no shot
+4437,4824  b 8 > 0  plane 50, 1.2
+3909,5494  r 12 > 5  plane 118, 2.9
+2079,5495  g 12 > 4  r 10 > 6  no shot
+4435,4831  g 14 > 7  plane 33, 1.8
+3043,4499  b 11 > 4  no shot
+2622,2807  r 10 > 3  plane 90, 1.1
+4441,3322  b 4 > -3  no shot
+2133,4692  g 9 > 2  no shot
+1854,4712  b 21 > 15  g 10 > 8  r 6 > 4  no shot
+4449,3317  b 10 > 6  r 9 > 3  no shot
+2494,4480  r 7 > 1  no shot
+2507,4504  r 12 > 6  no shot
+2786,4715  r 5 > -1  no shot
+3048,4502  r 16 > 10  no shot
+4417,4816  r 5 > 4  b 4 > -2  plane 98, 3.9
+4434,3333  r 26 > 20  no shot
+3952,5319  g 8 > 5  r 5 > -1  plane 97, 2.6
+1926,4377  b 10 > 4  g 6 > 4  r 6 > 4  no shot
+2742,5271  g 8 > 2  no shot
+4065,5256  g 7 > 1  plane 100, 1.9
+2107,5471  b 8 > 10  g 5 > -1  no shot
+2948,3040  b 46 > 41  plane 177, 2.5
+2131,4686  b 5 > -0  no shot
+4450,3321  g 10 > 5  no shot
+4206,4224  r 18 > 13  plane 89, 1.1
+3173,5135  r 8 > 2  no shot
+2391,4529  g 19 > 14  r 11 > 6  no shot
+4439,4816  b 4 > -1  plane 8, 2.3
+2893,2221  g 9 > 5  r 8 > 3  plane 160, 2.8
+3905,5495  r 5 > -0  plane 85, 1.2
+2506,4512  r 18 > 13  g 7 > 4  b 4 > 2  no shot
+2570,2966  r 8 > 4  plane 107, 3.0
+3926,5507  g 18 > 13  r 11 > 7  plane 105, 4.3
+2604,2799  r 13 > 9  plane 130, 8.5
+2519,4827  r 11 > 7  no shot
+3648,2570  b 4 > -0  plane 6, 1.4
+3895,5507  b 14 > 10  plane 44, 1.7
+1853,4728  b 5 > 1  no shot
+3112,2638  b 17 > 13  plane 106, 2.0
+2779,4700  g 11 > 7  no shot
+2771,4700  b 8 > 4  no shot
+3113,2625  b 17 > 14  plane 128, 44.2
+3181,5144  g 15 > 11  no shot
+2392,4501  b 13 > 9  no shot
+4442,4834  b 6 > 2  plane 52, 1.7
+1733,2611  g 15 > 11  plane 154, 1.9
+2119,4683  r 8 > 5  no shot
+2791,4708  r 8 > 4  no shot
+3904,5484  r 9 > 5  plane 112, 2.9
+4428,3311  b 14 > 11  no shot
+2565,2986  r 11 > 8  plane 12, 0.7
+2752,5273  r 14 > 11  no shot
+2096,5483  b 11 > 8  no shot
+2122,4685  b 6 > 2  no shot
+4054,5273  b 11 > 8  plane 143, 2.2
+1921,4390  b 9 > 6  no shot
+1924,4360  r 8 > 5  g 4 > 1  no shot
+3899,5506  b 14 > 11  plane 1, 1.0
+3930,5328  b 11 > 8  plane 142, 1.4
+4073,5276  b 5 > 2  plane 105, 2.0
+2578,2965  r 5 > 2  plane 114, 1.5
+2612,2819  b 7 > 4  plane 87, 1.4
+2120,4678  r 8 > 6  no shot
+2574,2964  b 7 > 4  plane 112, 9.8
+2919,2208  b 8 > 5  plane 10, 1.7
+3119,5592  b 5 > 2  no shot
+3344,5722  b 8 > 5  no shot
+1735,2604  g 4 > 2  plane 53, 0.0
+2765,4701  b 9 > 7  r 7 > 5  no shot
+3947,5317  b 7 > 5  plane 147, 2.5
+2483,4504  r 10 > 8  no shot
+2522,4802  b 10 > 8  no shot
+2402,4511  g 9 > 7  no shot
+3102,5572  r 8 > 6  no shot
+3365,5725  b 8 > 6  no shot
+4442,4838  b 7 > 5  plane 49, 1.1
+2402,4517  b 5 > 4  no shot
+2136,4705  b 7 > 5  no shot
+1939,4360  b 5 > 3  no shot
+3931,5325  b 8 > 6  plane 144, 3.6
+2570,2975  b 8 > 6  plane 105, 11.4
+2088,5499  b 7 > 5  no shot
+4455,3341  b 6 > 5  no shot
+1923,4380  b 6 > 5  no shot
+2137,4675  b 6 > 5  no shot
+4222,4236  b 4 > 3  plane 144, 1.0
+2526,4807  r 4 > 3  no shot
+2096,5457  r 4 > 3  no shot
+4437,4811  b 8 > 7  plane 131, 2.6
+3169,5134  b 6 > 5  no shot
+4424,3348  b 4 > 3  no shot
+1928,4360  r 6 > 5  no shot
+3355,5718  g 9 > 9  b 5 > 5  no shot
+1927,4369  b 4 > 4  no shot
+2571,2983  b 9 > 10  plane 103, 8.6
+2739,5265  b 6 > 7  no shot
+4427,3327  b 6 > 7  no shot
+1853,4745  r 5 > 6  no shot
