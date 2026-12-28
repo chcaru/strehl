@@ -924,7 +924,8 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, without=None, r
         planes away less than half of it is left, and each plane beside them that holds 0.9 of it, three planes to nine. .near says which, for each place: .planes, .best, and
         .sure, False where nothing stands out as sharp: then name the plane. .laid is the mask that was used: its edge, 2 px wide, runs inside r, by up to 12
         px, where the two merges differ least. So take r some 12 px larger than what is torn. Where two depths stand in one place, what is drawn more strongly wins and the other
-        is blurred: a circle about a hair blurs the body beside it. Name small places along the hair, a list of (x, y, r, plane), or give a mask. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
+        is blurred: a circle about a hair blurs the body beside it. Name small places along the hair, a list of (x, y, r, plane), or give a mask.
+        With what lost(w, at='grid') gave, drawing that the merge held and the mend took is given back: .laid is 0 there. Look at it beside the plane. seam(a, a.laid, fold(w, planes=a.near[0].planes)) looks for a
         step at the edge; finish(w, light=a) carries it on, and through(...) into a finished picture. This is for one photograph: never a rule for all of a picture,
         for a merge of few planes has more grain.
         .warnings lists what the engine warned of in this merge, in its own words, and they are printed too.
