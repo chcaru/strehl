@@ -17,7 +17,6 @@ import os
 import pathlib
 import re
 import sys
-import tempfile
 import threading
 import time
 
@@ -38,9 +37,7 @@ for _stream in (sys.stdout, sys.stderr):            # a plain Windows shell know
 
 
 def home():
-    h = closed.folder(os.environ.get('BENCH_STORE') or pathlib.Path(tempfile.gettempdir()) / 'strehl-bench')
-    h.mkdir(parents=True, exist_ok=True)
-    return h
+    return closed.home()
 
 
 def read(path, otherwise=None):
