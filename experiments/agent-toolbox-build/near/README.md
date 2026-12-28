@@ -67,7 +67,7 @@ its sign alone. The step at 1 piece in 10 says more: 64 % with the circle and 33
 goes where the two agree, at r = 40. By eye, on the crops at 3:1, no edge is seen. ARGUED by me, not
 read blind.
 
-## Line 2: hairs that are lost. FAILED at three figures
+## Line 2: hairs that are lost. FAILED at three figures, and one control is short
 
 `python -B hairs.py scarab-2` and `python -B hairs.py dragonfly`: 24 hairs in each by lot, seed
 20261227. Then the same with a new lot, seed 20261228, for the measure was changed after the first
@@ -97,7 +97,8 @@ On the dragonfly, where none was named before, all 24 were named after the plant
 with plane 78 took. **The new places** are all of that second kind, kept .15 to .50.
 
 **The empty places on the dragonfly are too few.** The rule found 4 and 6 of 24, though the limit on
-the noise was raised from 1.5 to 2.5 times. The control says little there.
+the noise was raised from 1.5 to 2.5 times. The control says little there, and the line asks for 24:
+that is short of it too.
 
 **What changed between looks.** The first form had cells of 20 px. On these same first lots it named
 24 and 22 of 24, left 3 and 0 named, and made 4 and 3 new places. Two of its misses were cells whose
@@ -141,14 +142,22 @@ Its plane, 87, was named by me, from that card. At the glint nothing was named b
 asking were written, 30 of 30 after; 14 of those are called a guess. MEASURED, and weak: I wrote the
 questions first and the ways after, and knew them both.
 
+## The tests
+
+`python scripts/test-bench-near.py` holds the calls on a drawn window, 21 tests. After the merge of
+main `98fa137cc` two things fail, and both fail on that main too:
+`test_peek_and_ask_where_no_door_is_open` of `test-bench-m1.py`, and the examples of `price` and
+`lies_on` in `test-help.py Examples`, whose last line gives no picture where the test wants one.
+VERIFIED on a copy of main.
+
 ## What is weak
 
 - **Two depths in one place.** A place takes the planes of what is drawn most strongly in it, and what
   lies at another depth there is blurred. It happened at the owner's hair: with one circle of 40 px
   the hair came back, and a blurred oval stood on the body beside it. Five small places along the hair
-  do not do it. The call does not warn of this. What a mend took is given back only where the places
-  came from `lost`. `lost` asks after the depth that is drawn more strongly in a cell and is silent on
-  the other one.
+  do not do it. The page says so; the call itself gives no warning. What a mend took is given back
+  only where the places came from `lost`. `lost` asks after the depth that is drawn more strongly in a
+  cell and is silent on the other one.
 - **`lost` names much.** Over a quarter of the cells that count on the scarab's window. The clamp and
   the glints of that merge are known to lose drawing, but how many of these places a person would call
   a fault was not counted. The edge of a wing over a body is among them by its nature. Look before
@@ -164,8 +173,8 @@ questions first and the ways after, and knew them both.
 - Every fold here is by another build than the one that filled the window. The engine says so each
   time.
 - A mend of a whole window is slow: one merge for each set of planes, 60 to 98 of them, each a copy of
-  those planes on disk. It held a place on the card for some minutes. No timing was taken: the PC was
-  in use.
+  those planes on disk. A whole run of `hairs.py`, with several such mends, took up to half an hour
+  beside other work on the PC. That is no timing.
 
 ## Written by hand, because no call existed
 
