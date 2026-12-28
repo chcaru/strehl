@@ -28,7 +28,9 @@ SPECKS = [(3949, 5321, 4, 0, 'a white speck turns into a ring'), (3698, 2413, 4,
           # Eight more that lost-specks.py, written anew in his way, names, and that an eye takes for points and not for the grid or its glow.
           (3162, 2465, 4, 0, 'an orange point goes dim'), (2813, 4523, 4, 0, 'a pale point goes dim'), (3393, 5546, 4, 0, 'a point beside a glint goes'),
           (3221, 4959, 4, 0, 'a point goes dim'), (2811, 4514, 4, 0, 'an orange point goes dim'), (3987, 5148, 4, 0, 'a point at the rim of a glint goes dim'),
-          (4476, 3134, 4, 0, 'a faint point goes dim'), (2990, 2829, 3, 0, 'a pale green point goes a little dim, and the shot has it')]
+          (4476, 3134, 4, 0, 'a faint point goes dim'), (2990, 2829, 3, 0, 'a pale green point goes a little dim, and the shot has it'),
+          # Three faint ones that the second reader's last look found. The shots have the first; both renders have the other two.
+          (4466, 3149, 4, 0, 'a faint point goes dim, and the shots have it'), (2842, 4525, 4, 0, 'a faint point goes dim'), (3166, 5402, 4, 0, 'a faint point goes dim')]
 PLACES, NEW, TIF = O / 'out/places.json', O / 'final/merge', O / 'final/green-scarab-a2-no-grid-CANDIDATE.tif'
 
 

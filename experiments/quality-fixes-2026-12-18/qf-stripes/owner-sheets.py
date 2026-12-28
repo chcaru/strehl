@@ -78,7 +78,7 @@ def three(places=((2988, 2844), (1780, 2428), (2132, 5300))):
                 p[top + 24:top + 24 + SIDE, GAP + i * step:GAP + i * step + SIDE] = np.uint8(np.clip(near + .5, 0, 255))
     for k, words in enumerate(foot):
         text(p, words, GAP, len(p) - 56 + 22 * k, .5)
-    cv2.imwrite(str(OUT / 'scarab-no-grid-3x-2.png'), p[..., ::-1])
+    cv2.imwrite(str(OUT / 'scarab-no-grid-3x-3.png'), p[..., ::-1])
     print(p.shape)
 
 

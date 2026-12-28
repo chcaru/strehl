@@ -120,7 +120,7 @@ outside the mask of the mix, none wholly inside. By his measure the second rende
 of the 36. By strength it is not clean at all of them: at some it has the same weak grid.
 
 So `mix` laid the second render over the newer merge at the cells of both measures, 12 px round each.
-Five candidates were made; the first two were dropped for what an eye or a line said.
+Six candidates were made; the first two were dropped for what an eye or a line said.
 
 1. All 44 cells. The finish drew two rims anew: 42 px of black ground lit, up to 13.5 of 255. FAILED.
 2. Without two cells at the ground and seven where the second render has the grid too. Looked at one
@@ -129,12 +129,14 @@ Five candidates were made; the first two were dropped for what an eye or a line 
 4. The same, with eight small points more held back: three that the review found dim or gone, and five
    that the first form of `lost-specks.py` found.
 5. The same, with sixteen more: eight that a second look of the review found over every changed px,
-   and eight that `lost-specks.py`, written anew in that way, found after them. This is the candidate.
-   The third and fourth stay in the scratch as `...-before-specks` and `...-before-specks-2`.
+   and eight that `lost-specks.py`, written anew in that way, found after them.
+6. The same, with three faint points more, which the review's last look found only dimmer. This is the
+   candidate: sha256 bf9bb9acf634, 102,126,429 bytes. The third, fourth and fifth stay in the scratch
+   as `...-before-specks`, `-2` and `-3`.
 
-So 28 small places in all are kept from the newer picture by hand. The second render lacks them or
+So 31 small places in all are kept from the newer picture by hand. The second render lacks them or
 has them dimmer. `lost-specks.py` gives the height of each in steps of 255 over what is round it, the
-grid taken off. A sharp shot is kept at 16 of them:
+grid taken off. A sharp shot is kept at 17 of them:
 
 | Place | Newer | Now | Sharp shot | Found by |
 | --- | --- | --- | --- | --- |
@@ -166,6 +168,9 @@ grid taken off. A sharp shot is kept at 16 of them:
 | 3987,5148 | 25 | 29 | kept, not clear | the new search |
 | 4476,3134 | 11 | 11 | kept, not clear | the new search |
 | 2990,2829 | 9 | 9 | has it | the new search |
+| 4466,3149 | 21 | 32 | has it | the last look |
+| 2842,4525 | 10 | 18 | none kept | the last look |
+| 3166,5402 | 14 | 18 | none kept | the last look |
 
 "Newer" to "now" can rise, since the glow round a point is gone. The points without a shot cannot be
 shown to be real. Most are round, two or three px wide, and those at 2780,5079 and 2144,5302 have
@@ -178,10 +183,13 @@ and 4 px round it. It fell if it keeps under four fifths of its height. Asked of
 candidates it names all eight that were lost in each: MEASURED. The first form took a mean of 3 x 3 px
 first, and that hid a point of one or two px; of the reviewer's eight it had named 2961,2030, which the
 author took for glow though a shot has it, and 2821,4526, and it missed six. In this candidate the
-search names eleven places. By the author's eye all are lines of the grid or the edge of its glow, and
-none is a point: 3220,4947 (28 to 7); 2550,4635 (22 to 2); 1773,2443 (37 to 18); 2536,4318 (11 to -1);
-4466,3149 (21 to 10); 3698,2403 (11 to 3); 2650,2615 (17 to 9); 2623,2782 (11 to 4); 2976,2843 (16 to
-9); 2987,2849 (18 to 14); 2842,4525 (10 to 6).
+search names nine places. By the author's eye and the reviewer's they are lines of the grid or its glow:
+3220,4947 (28 to 7); 2550,4635 (22 to 2); 1773,2443 (37 to 18); 2536,4318 (11 to -1); 3698,2403 (11 to
+3); 2650,2615 (17 to 9); 2623,2782 (11 to 4); 2976,2843 (16 to 9); 2987,2849 (18 to 14).
+
+In the fifth candidate it named eleven, and the author took all of them for grid or glow. Two were faint
+points, 4466,3149 and 2842,4525, as the review showed. A third, 3166,5402, the search did not name at
+all. So it can still miss a faint point, and the eye that sorts what it names can err.
 
 ![one mended place: newer, candidate, one sharp shot](cured.jpg)
 
