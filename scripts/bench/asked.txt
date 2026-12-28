@@ -1,0 +1,2246 @@
+# How people ask who do not know a call's name. The search of the help reads this beside the pages.
+#
+# [name] is a call, a page or a call that is not built; under it one way of asking a line, as somebody would type it. A new call
+# needs a dozen: say it as different people would, with different words, and name what they see (a claw, a glint, a file). No line
+# stands here because one question failed: a word that was missing goes in, in a sentence of its own.
+# [- ...] is what the bench does not do. Its first line, after "say:", is what the answer tells instead.
+
+[help]
+what can this thing do
+how does this work
+where do I begin, I am new here
+is there a manual or a guide
+give me an overview of all the tools
+what are the commands called
+I am lost, explain the tools to me
+show me the instructions
+which tool do I need for this
+list everything that can be done here
+how do I use this program
+is there a tutorial
+what is this program good for
+I do not understand how this works
+where is the documentation
+what are my possibilities here
+how do I get started with this
+what are the tools for
+teach me the basics
+I need help
+who can explain this to me
+show all functions
+what tools are there
+
+[attend]
+start it tonight when nobody needs the computer
+wait until the machine is idle and then go
+run the big job while I sleep
+let it run overnight and tell me in the morning
+how long did the last job take
+how much memory did the big job use
+did last night's job finish or was it stopped
+do not start before the other program is done
+keep an eye on a long job for me
+give up if it has not begun by six o'clock
+run the job unattended
+report what happened with the job while I was away
+schedule a merge for later
+why did the job stop in the night
+start when the pc is quiet
+leave the computer working while I am in bed
+how did the job from last night go
+the job should wait for a free moment
+begin the calculation later
+is the overnight job done
+how many minutes did it take
+tell me when the job is finished
+let me know in the morning what happened
+do it in the background while I am out
+the merge should start only when nothing else is running
+start automatically when the computer has time
+wake up to a finished picture
+supervise the big calculation
+
+[made_stack]
+is there something to practise on
+I want to play around without breaking anything
+give me a toy example
+a test picture where I know the truth
+a fake insect for trying things out
+some sample shots to learn with
+try a tool without touching a real photograph
+a small stack for a test program
+I need example data
+let me experiment safely first
+a drawn beetle to test on
+demo data
+I want to test something without real photos
+practice material
+a beetle that is not real, only for tests
+where can I get test images
+give me something to try the tools on
+I would like to learn it on a simple example first
+a made up photograph for a trial
+is there a sample to play with
+a harmless example to start with
+
+[shelf]
+has somebody solved this before
+is there a ready made fix for that
+surely I am not the first one with this problem
+what did others do about it
+look for an existing tool
+a tool from an earlier animal that I could use here
+is there a preset for metallic insects
+which filters are there
+do we already have code for this
+search the collection of tools
+I do not want to write it again, does it exist already
+known remedies for this fault
+what worked on the other beetle
+is there a plugin or a script for that
+find a cure that somebody made for another insect
+did anybody have the same trouble
+is there already something for this kind of fault
+I bet others had this too, what did they use
+maybe there is a finished tool for my problem
+what helps against ugly blocky highlights
+what helps against pale metal
+is there a trick for black shiny beetles
+find me a remedy
+who has dealt with this before
+look through what we have made for other animals
+a known cure for this
+ready made solution
+is there a recipe against this from another picture
+does a tool for this exist
+which ready tools are there for scales
+
+[use]
+load that tool and try it
+open somebody's tool so that I can change it
+make my own copy of this tool
+I found a tool, how do I apply it
+adapt the filter for my animal
+run the tool from the library on this picture
+change the numbers of a ready made tool
+take the preset and tweak it
+how do I start a tool that I found
+edit a copy of another person's code
+apply the script that others made
+get the source of the tool
+how do I run the tool that I found
+try out the remedy from the collection
+get that ready made filter and alter it for me
+I want to change something in that tool
+take over a tool and fit it to my insect
+open the ready made one so I can adapt it
+load a finished tool
+apply that one to my picture
+borrow somebody's code
+modify an existing tool
+
+[put]
+keep this function for next time
+store my code so I can use it again
+share my little script with the others
+add my own tool to the collection
+I wrote something useful, where do I put it
+save the filter that I made
+make my code available for other insects
+remember this trick for later
+publish my tool in the library
+I will need these lines again for another beetle
+hand on my fix to whoever comes next
+file my function away
+I made a tool, keep it for the next insect
+do not let my code get lost
+I want to have this function again next time
+how do I save a tool of my own
+put my code where I find it again
+this little program helped, keep it
+make a permanent tool from my lines
+next month I will need the same trick again
+archive my script
+others should be able to use my function
+add this to our tools
+
+[studies]
+make something artistic from it
+turn the beetle into a poster
+what fun things could I do with this picture
+surprise me with something new
+give me ideas for a print on the wall
+an unusual way to show the insect
+make a hologram
+something creative with all these shots
+show me examples of what others made of their insects
+a 3d picture for red and blue glasses
+a stereo pair
+I want art and no plain photo
+inspiration please
+make a piece of art out of the depth
+experiments with the data for fun
+what else could I make from the picture
+I would like to do something crazy with it
+an experiment with the picture that looks beautiful
+something for the living room wall
+a creative project with my beetle
+make a map or a chart of the animal
+something nobody has seen before
+turn the depth into art
+can it be made into a hologram or a sculpture
+an unusual picture of the wings
+which ideas do others have for such pictures
+play with the picture in an artistic way
+a surprising view of the insect
+a gift made from the picture
+
+[window]
+open this spot and show me all the shots of it
+let me step through the frames here
+look at the single shots of one place
+zoom into one area of the stack
+flip through the pictures one after another
+what do the original frames show at this point
+this area looks odd, let me inspect it
+load only a small part of the whole pile
+examine one place closely in every layer
+why does the skin look like plastic there
+something is wrong with this patch
+strange smudge on the shell
+is it real detail or just noise in the shots
+open the place again that I had yesterday
+all layers of a small region
+get the raw frames of a corner
+see the exposures behind this spot
+the surface looks painted here
+weird blotch in the picture
+how grainy are the shots at this place
+I want to go through the single photos of this corner
+show me every frame at this point
+what is in the original photos here
+I want to have a closer look at the shots of the eye
+open a small area with everything that belongs to it
+page through the shots of the claw
+this bit looks funny, open it
+show me what lies under this area
+look into the pile at this spot
+load the area round the head
+is that a fault of the merge or was it there before
+the shell looks like rubber here
+I see an ugly patch, let me look at the shots behind it
+get all exposures of this small region
+work on a small part only
+which of the shots show this spot
+odd colours in one corner, have a look inside
+how strong is the noise in the originals here
+examine a suspicious place
+the wing case looks odd there
+
+[refused]
+did anything fail without a message
+were there warnings
+can I rely on this place
+was something skipped while it was opened
+what went wrong when it was made
+show me the errors
+were any shots thrown out
+did it use the processor and not the card
+is anything missing that it did not tell me
+some frames were left out, which ones
+hidden problems during loading
+did everything go as it should when the spot was prepared
+list the complaints of the program
+did it quietly do something else than I asked
+did the program have problems with this place
+did the opening go well
+were there any hiccups
+is there something I should know about this place
+tell me if something was left out
+did it swallow an error
+did the card fail at that time
+were some of the shots not used
+can this place be trusted
+any trouble that it kept quiet about
+which shots could not be lined up
+messages that I overlooked when it was opened
+was everything done as ordered
+
+[fold]
+merge this spot once more with other settings
+redo the stacking of one small area
+leave some shots out and merge again
+drop the last thirty frames at this place
+use only the first half of the pictures
+ignore the frames at the back
+skip the ones that are out of focus
+which step of the merging makes this mistake
+what happens without that step
+try another setting at one place
+the shots are fine but the merged picture is not
+turn a step of the merge off
+combine only frames 40 to 60
+stack this corner again without the far ones
+what causes the haze in the merged picture
+a grey film lies over it, which step brings it
+test a different option on a small area
+blend the shots differently here
+do the rear shots spoil it
+remerge a detail
+exclude bad frames
+the merge got it wrong, try again
+switch the clamp off
+only use shots near the sharp one
+do this place again but without the last pictures
+merge again and leave out the blurred ones
+the back shots make it worse, take them out
+only take the front shots
+use fewer shots here
+I think some shots are bad, merge without them
+put the shots together again but differently
+what does it look like if this step is missing
+run the merge without that part
+which part of the program causes this
+who is to blame for the grey veil, which step
+the merged spot looks milky though the shots are clear
+try again with another option at this spot
+let me redo only this corner
+merge the eye again
+combine the shots of this place anew
+take only some of the shots
+what if I leave out the haze step
+the shots look good but the result does not, which step is it
+throw some shots out of this place
+find the step that ruins it
+repeat the merge of one spot
+use the shots from the front half
+without the ones far away
+a cloudy film on the dark leg, what part of the merge does it
+
+[stacks]
+which insects do we have
+list all beetles
+what is there to work on
+what can I choose from
+show me the names of all pictures
+which projects are there
+an overview of my animals
+what have I got here
+which photographs does it know
+all specimens
+is the dragonfly in here
+what did we shoot so far
+which animals can I open
+what pictures do you have
+show the collection
+what is in the library
+what have we photographed
+give me the list of insects
+which beetles are ready
+tell me what is available
+names of all animals
+which ones can I work with today
+what is lying around here to do
+let me see all subjects
+
+[stack]
+open my beetle
+load the photograph from yesterday
+start working on a picture
+continue with the dragonfly
+bring up the insect that I did last week
+begin with the new one
+turn the picture upright
+rotate it so that the head is up
+crop the edges off
+the picture lies on its side
+cut the frame tighter
+where do I start with this photo
+tilt it a little, it is crooked
+load the finished merge
+which way round is it
+open the file so that I can edit it
+make it a square picture
+trim the empty border
+I want to go on with my beetle
+open the last insect
+get me the dragonfly picture
+let us begin with the green scarab
+resume work on the weevil
+load yesterday's animal
+take up where I stopped
+open a finished merge so I can work on it
+pick up the work on this picture
+the insect is upside down, turn it
+it stands on its head
+the photo is sideways
+rotate by ninety degrees
+cut away the empty space at the sides
+change the framing of the picture
+crop closer to the animal
+zoom the frame to the head only
+start on a new photograph
+level the picture
+
+[develop]
+make it brighter
+the picture is too dark
+lighten the shadows
+too bright, turn it down
+more contrast please
+less colour, it looks too gaudy
+the colours look unnatural
+save it as a jpeg
+export the finished picture
+write a file that I can print
+give me a tiff in full size
+the colours are dull, make them stronger
+change the white balance, it is too yellow
+the photo looks too blue
+make the background black
+I want a smaller file for the internet
+the whole thing looks flat and grey
+adjust brightness and colours
+bring out the dark side
+it is over exposed
+turn up the saturation
+how do I get the final image out
+make a png
+the picture needs more punch
+tone the highlights down
+a warmer look
+how bright is it now
+sharpen or soften the look of the photo
+lighten it up
+make everything a bit lighter
+I can hardly see anything, too dark
+it came out far too dark
+it is too bright now, darken it
+give it more contrast
+the colours are too strong
+take back the colours a bit
+make the colours pop
+the green looks poisonous
+save the picture so I can send it
+turn it into a jpg
+I need a file of the picture
+convert it to a normal picture file
+export for printing
+output in high resolution
+the ground is not really black
+get the background completely black
+grey background should be black
+make a small version of the file
+finish the picture and write it out
+sliders for light and colour
+set the exposure
+more light on the whole picture
+it looks dull and lifeless
+the picture is too yellow
+colour cast
+less glare in the bright areas
+how do I get a picture out of the merge
+how bright is the picture now
+is the picture too dark
+save as png in full size
+the shadows are too deep, I see no detail there
+make the photo look better
+improve light and colours
+
+[field]
+give me the numbers behind the picture
+how deep is each point
+depth of the surface as an array
+export the height of the insect
+mark the thorax by itself
+select the head
+cut the animal out of the background
+get a mask of the legs
+draw a region round the eye
+I want the data for my own script
+distance from the camera for every pixel
+give this part a name
+pixel values as numpy
+name a region for later
+outline of the body
+how high is this bump
+use the picture in another program
+separate the insect from the ground
+choose only the wings
+which part is near and which is far
+a height map
+3d shape as numbers
+export the depth
+how far away is each spot
+I need the heights as numbers
+relief of the shell as data
+values for my own calculation
+give me the raw data
+hand the picture over to my own program
+I want to calculate with the picture
+outline the head
+mark an area
+mark the head so I can use it later
+define a part of the animal
+draw round the wing and give it a name
+cut out the insect
+select the legs only
+choose an area by hand
+isolate the insect
+a mask of the eye
+get the silhouette
+how do I select something
+read the pixel values
+three dimensional shape of the back
+which spots are high and which are low
+measure the relief
+make a selection of the thorax
+
+[look]
+show me the picture
+make it big so I can see the details
+let me see the claw really close
+enlarge the head
+compare the old one with the new one
+put both next to each other
+what is different between these two
+did my change do anything else
+view it at full resolution
+zoom in on the antenna
+show two versions beside each other
+I want to check the whole picture for mistakes
+did I overlook anything
+find flaws that I have missed
+is the finished picture clean
+before and after my edit
+display a detail at a hundred percent
+have a closer look at the eye
+see what changed
+spot the difference
+try my own code on the picture and show it
+is anything wrong with the final image
+I want to see it bigger
+make the claw fill the screen
+show me the eye in large
+look at it very closely
+hold the two versions against each other
+show old and new
+put the versions side by side
+I want to see both at the same time
+where do these two pictures differ
+which places did my change touch
+did it alter anything that it should not
+zoom right in
+open the picture so I can look at it
+see the picture at real size
+show it at one to one
+show the finished picture
+go over the finished picture and look for faults
+is there still a mistake somewhere
+check everything once more before I hand it in
+have I missed a fault
+what did I overlook
+let me see the result of my change
+show the place before and after
+what does it look like now
+show me the whole insect
+check the final image
+display several versions
+see the head in detail
+view the difference
+
+[renders]
+which file is the newest
+there are several versions, which is the right one
+which of these is the best merge
+how was this picture made
+what settings did we use last time
+list all results of this insect
+too many files, which one do I take
+which one should I continue with
+what is the difference between these files
+where does this tiff come from
+history of the merged files
+show all versions of the dragonfly
+which one is the latest result
+I have forgotten which file was good
+what options were used back then
+sort out the old results
+which of the files is the final one
+which one is the good one
+I have many versions of the same beetle and lost track
+which file should I take
+which of the results is the most recent
+what is each of these files
+tell me how each version was made
+how did we make this one back then
+with which settings was this made
+which settings did I have in the old version
+the file names tell me nothing, which is which
+overview of all versions
+which version should I work on
+find the best of the old results
+there are so many results here
+pick the right file for me
+what was different when this one was made
+list the merges of this animal
+which merge is up to date
+where did I get this file from
+
+[finish]
+how will it look when it is done
+show this place as it will be in the final picture
+does the last step ruin my fix
+will the improvement survive the sharpening
+see the end result of one small spot
+what comes out after all steps
+take my merged spot through the rest
+without the sharpening at the end
+is it the sharpening that does this
+preview the final look of a detail
+finished look of a small area
+turn off the restoration
+will my change still be there in the finished photo
+try the glint step on one place
+what will this spot look like in the end
+let me see this place completely finished
+does it still look good after the final steps
+carry this small place on to the finished look
+how does my repaired spot look after sharpening
+does the sharpening destroy it again
+I fixed it in the merge, does it stay fixed
+show the end result for this place without doing the whole picture
+finish only this small area
+is the final step to blame
+leave the sharpening off
+does the improvement reach the final image
+the finished version of my test spot
+
+[arms]
+try several settings at once
+run five variants and compare them
+test each option one after another
+go through a list of settings
+which of these options helps
+keep all the attempts with a name
+does this option do anything at all
+try all combinations at one spot
+a series with rising values
+which setting is responsible
+compare many merges of one place
+make the same place with different options
+does turning it on change something
+store the variants so I need not make them twice
+experiment with a few parameters
+several recipes for the same area
+what happens for each value
+try these settings one by one
+I want to compare several settings
+make one version for each setting
+give each attempt its own name
+which setting gives the best result here
+run all my variants at this place
+does this switch make any difference
+does the option have any effect
+see what each setting does to this spot
+a whole row of attempts
+let me test a bunch of options
+save the attempts under names
+go through different values
+three or four ways to merge this, make them all
+find out which setting did it
+is there any effect if I turn this on
+
+[sheet]
+send him a picture with the comparisons
+put several crops under each other
+make a comparison picture for the phone
+before and after for a message
+one image with many details and titles
+a strip with the original shot and the results
+a column for each version, a row for each spot
+something I can send on whatsapp
+overview picture of five places
+collage of close ups
+show old, new and the single photo in a row
+picture for a chat
+lay the crops out neatly with headings
+a table of pictures
+crops with captions to show on a mobile
+line up the original frame with the merged ones
+a contact sheet
+one picture that shows all the versions beside each other
+make a picture I can send him with all the places
+an image for the phone with several details
+stack the crops under each other
+shot, before, after in one row
+a comparison for my friend to look at
+arrange the details in a picture with titles
+send him the places as one picture
+a picture strip for messenger
+show four places in one image
+combine the crops in one image
+three columns with the shot and two merges
+put the original photo next to the merged picture
+several cut outs in one file
+a neat overview of the places that I fixed
+rows and columns of details
+
+[compose]
+a page with labels
+write the names of the parts next to it
+add a scale bar
+how do I show how big it is
+put arrows on it
+add a title and a text
+make a poster with lettering
+a plate like in an old book
+draw a line to the antenna and write its name
+a ruler in the picture so people see the size
+place two enlarged details beside the insect
+an information sheet about the beetle to print
+add a caption
+layout for a magazine
+mark the parts with letters
+a magnified circle next to the animal
+how long is it in millimetres, on the picture
+a page for a book
+circle something in the picture
+print on a4 with a border and words
+exhibition panel
+I want to write something on the picture
+put the names of the body parts on it
+label the legs and the wings
+a drawing with lines to each part
+an educational poster
+like a page in a biology book
+an information board
+how large is the beetle really, show it on the picture
+add a measuring bar
+people should see how small it is
+show the size in the picture
+insert a small enlarged picture of the head
+a title above and a legend below
+add my name and the date to the page
+make a printed page
+write next to the picture
+arrows to the claws
+an arrow that points at the eye
+frame and heading round the picture
+design a card with the beetle
+a museum label with the picture
+scale with centimetres
+put several pictures on one page with text
+
+[remake]
+do the same finishing once more
+repeat all the hand made corrections on the better version
+redo the final green beetle
+the finished picture again but from the new merge
+carry my corrections over to another file
+make the approved picture once again
+apply the same treatment to the new result
+I lost the final file, make it again
+repeat the finish of the black beetle
+all the steps from back then on today's merge
+which steps made the final picture
+the old retouching on a new base
+recreate the finished picture exactly
+do again all that we did to the final picture
+the same touch ups on a better base
+I have a better merge, now do all the finishing again
+repeat the finishing automatically
+the finished green scarab once more
+reproduce the final image
+get the final picture again with the better data
+take over all my hand work to the new version
+all corrections again on the new file
+make the finished version again step by step
+rebuild the finished picture
+how was the final picture done, do it again
+apply the old corrections to the new merge
+
+[offer]
+let her choose between them
+which one does he like best
+send three versions and ask for a favourite
+I cannot make up my mind, let somebody else decide
+ask the customer which version he wants
+get an opinion on two pictures
+show him the variants and get an answer
+a vote between pictures
+let my friend pick on the phone
+have the owner approve it
+let him mark the place with his finger
+a page where one taps the best picture
+is he happy with it
+want feedback on my versions
+the boss should choose
+options for him to choose from
+she should tell me which she prefers
+which of the three does he prefer
+I do not know which to take, ask him
+let him pick
+send her the pictures so she can choose one
+she should decide
+show the versions to my customer
+let others decide which is the nicest
+I need a decision about the look
+get his opinion
+get her approval
+a page with pictures to choose from
+which look does he want, dark or bright
+let him choose on his mobile
+ask which picture is liked best
+present the options to the owner
+have somebody pick the winner
+let the client say yes or no to the picture
+three looks for him, one to take
+he shall say what he thinks of it
+
+[asks]
+has he replied
+what was the answer
+did she say anything about the pictures
+what have we asked so far
+which questions are not answered yet
+what did he pick last time
+show me earlier decisions
+any news from him
+what was decided about the beetle
+look up the old answers
+are we still waiting for something
+he wrote back, what now
+enter the reply that I got
+list of all requests
+which version did she want
+is there an answer yet
+did he write back
+what did he say to the pictures
+which version did he take
+did she choose one
+what did we decide last time
+has anybody answered my question
+what are we waiting for him to say
+show the replies
+type in what he answered
+which decisions has he made
+I asked him something, what became of it
+look at the old questions and answers
+what is still unanswered
+her reply to the versions
+
+[ask]
+we need another photo of it
+take the picture again with other light
+please photograph it once more
+ask him whether that is dirt or part of the animal
+I need a fact that is not in the pictures
+what is this thing on its back, ask the owner
+tell him to turn the insect round
+request a new exposure
+could somebody brush the dust off before the next shot
+ask for a shot from the side
+the leg has to be photographed again
+note for the photographer
+question to the owner about the real animal
+is that hair supposed to be there
+get him to shoot it again
+one question for my person
+the photo must be taken again
+have the claw photographed again
+I need another shot with light from the left
+ask somebody to take a new picture
+the photographer should do this part again
+can he take one more picture of the head
+tell the photographer what is needed
+is this dirt or does it belong to the beetle
+is that white stuff real
+ask the owner about this spot
+put a question to the owner
+I cannot tell from the picture what this is
+please turn the animal and shoot again
+a wish for the next photo session
+get a new exposure with softer light
+someone has to brush it clean
+ask what this thing is
+one more photo please
+
+[questions]
+ask him several things at once
+a form with questions for the owner
+I have a few questions before we start
+send a questionnaire
+three things I need to know first
+a page with yes and no buttons
+collect all my questions in one message
+questions about a new insect
+what do I have to ask before we photograph
+put everything I want to know on one page
+the insect is new and I need some answers
+a list of questions he can fill in
+I need to ask him a few things
+four questions for the owner
+send all my questions together
+ask everything in one go
+things I must know before we begin with the new insect
+one page with all the questions
+a new animal came, what do I ask
+a list with several questions to answer
+let him fill in a form
+some questions in one message
+get several answers at the same time
+
+[peek]
+is everything inside the frame
+are my trial shots good enough
+can I start the long series now
+check the framing before I begin
+is a leg cut off at the edge
+do the first and the last shot cover everything
+is it too bright or too dark in the test shot
+is something missing on this animal
+did I forget a feeler
+quick check before two hundred photos
+are both antennae there
+does the insect fit into the picture
+is the light good enough to begin
+will the dark leg vanish against the black
+look over a few test pictures first
+is the exposure right before I start
+does it stick out of the image
+is it lying straight on the stage
+count the legs before the shoot
+enough space around it
+does everything fit in the picture
+is anything cut off
+are the legs all in the picture
+I made some test photos, are they okay
+look at the trial photos before I go on
+can I begin with the real series
+is the insect completely in the frame
+check whether a part sticks out
+is there enough margin
+is the lighting right in the test pictures
+test photos, is something wrong with them
+does it have all its legs
+is one feeler missing
+will everything be sharp from front to back
+is the range of the shots deep enough
+before I spend an hour shooting, is all well
+check my setup
+is the insect too close to the edge
+do a trial first
+anything I should correct before the long run
+
+[along]
+cut through the pile of shots
+a slice from the side
+view the layers from the side
+how does the light spread from shot to shot
+profile through the depth
+a cross cut through the eye
+how wide does the bright spot get when it is out of focus
+at which depth is the surface
+follow a line through all frames
+see the stack edge on
+the shape of the blur through the layers
+how the sparkle grows from frame to frame
+side elevation of the hump
+like slicing a cake
+draw a line and show every shot along it
+in which layer lies this ridge
+view it from the side
+look at the pile of photos sideways
+slice through the photos
+cut it open and look at the side
+how does this shine behave from photo to photo
+how far does the bright spot spread
+see how the light widens with the distance
+a cut through the glare
+depth section
+section through the stack at the glint
+how does the brightness change through the shots
+make a side view of the shots
+the light forms a cone, show me that
+how thick is the leg in the stack
+where does the surface lie along this line
+
+[blind]
+a fair test of my version
+without knowing which is which
+I am biased, test me
+do people really like mine more
+show two pictures in random order
+is mine better or do I imagine it
+hide which one is new
+a or b test
+toss a coin for left and right
+would a stranger choose my picture
+an honest comparison of two pictures of one place
+can anybody see the difference at all
+let someone decide who does not know what I did
+test my own eyes
+I want to know honestly if mine is better
+test whether my version is really nicer
+hide the names of the pictures and let me choose
+which one would I choose if I did not know
+fool proof comparison of two looks
+do I only believe that it is better
+mix up the order so nobody knows
+someone who does not know should choose
+show them unmarked
+a fair duel between two versions
+is there a real difference or am I fooling myself
+a neutral test of the two pictures of this spot
+
+[texture]
+is the surface still natural
+how much of the skin structure is left
+has it been smoothed away
+does the skin look like wax
+measure the sharpness of the skin
+it looks airbrushed
+how good is the detail in numbers
+find the weakest places
+is it as crisp as the best single shot
+give me a score for the detail
+the shell lost its fine structure
+too smooth, like porcelain
+how much detail survived
+was it sharpened too much
+rate every small area
+is the grain of the shell real
+the skin looks like plastic
+how much of the real surface is left
+it looks like wax
+too smooth, where did the pores go
+is the structure of the shell still there
+looks like a doll
+give me a number for the sharpness
+is the surface real or smoothed
+how natural is the skin
+does it have less structure than the photo
+measure how much structure is kept
+compare the skin with the sharpest shot in numbers
+is my picture oversharpened
+crunchy, too much sharpening
+which small areas are the worst
+
+[foreign]
+where does this glow come from that does not belong here
+light on the leg that is not from the leg
+a ghost of a bright spot
+blurry shine from another layer
+a false coloured stain
+a haze that is not in the sharp shot
+out of focus light spilled over the skin
+did my fix bring in stray light
+is this shimmer real or from far away
+a pale veil over the leg
+a double image of the highlight
+something bright shines through
+light leaking from the back
+is that glow really on the insect at that depth
+a bright veil on the leg, does it belong there
+this glow comes from somewhere else
+there is a soft light where none should be
+is that blur from another depth
+the glint next to it smears over the skin
+a pale cloud on the dark leg
+light that does not belong to this place
+a coloured shimmer that is not real
+is this stray light
+blurred light lies on the sharp skin
+where does the pale fog over the leg come from
+false light
+does unsharp light cover the hair
+a faint disc of light on the shell
+
+[noise_in]
+it got grainier
+is it noisier now
+does my fix add noise
+speckles in the dark skin, are they real
+sandy look after my change
+how many shots were averaged
+is this grain or structure
+how clean is the merge
+why is it so gritty
+compare the noise of two merges
+a rough grainy surface since I changed it
+random dots or real pores
+signal to noise of the result
+did fewer shots make it grainier
+it looks sandy now
+is that sand or skin
+why does the dark part look so rough
+more grain since my change
+is it grain or real structure
+does the new merge have more noise
+speckled skin in the dark
+did my cure make it noisy
+is it dirt, pores or noise
+the dark areas are full of tiny dots
+how noisy is it
+dark skin looks like sandpaper
+is the picture cleaner than before
+random speckle or real surface
+measure the graininess
+
+[seam]
+can one see where I patched it
+is the border of my repair visible
+does the edit blend in
+is there an edge where the change starts
+will anybody notice the join
+the transition looks hard
+does my correction leave a line
+is the boundary smooth enough
+does the patch stand out
+can you tell that something was pasted in
+visible outline round the retouched part
+check the edges of my mask
+do you see that I changed something here
+can people see where the patch is
+is the cut visible
+where my repair meets the rest, is it visible
+does it look patched
+is the change noticeable at its edge
+does it have a visible rim
+hard edge round my correction
+does the new part fit in
+is the blend good enough
+does the replaced area stick out
+the border between old and new
+could somebody spot the join
+a step in brightness at the border
+
+[drawing]
+where did the fine hairs disappear
+which areas lost their detail
+map of the lost scales
+the merge is softer than the shots
+how contrasty are the fine lines
+how crisp is the result compared with the originals
+the veins of the wing are gone, how many places like that
+mark everything that got lost in the merge
+fine structures vanished, show me where
+how much weaker are the small details
+sharpness for small and for large structures
+percent of the detail that was lost
+are the finest lines weaker than in the photos
+does this merge show the bristles as strongly as the shots do
+overview of the damage to fine detail
+which of the merges is the crisper one
+is the result less sharp than its frames
+a map of what is missing in the merge
+show where the merge lost hairs
+which places lost their fine structure
+where have the scales gone
+mark the places where detail is missing
+the wing veins are weaker than in the photo
+how much of the fine detail is still in the result
+is the result as crisp as the photos
+fine lines are too weak
+are the small things drawn strongly enough
+how sharp is the merged picture for tiny and for bigger details
+how many places lost detail
+compare the crispness of the result and the shots
+find all places where hairs disappeared
+strength of the details by size
+an overview of lost detail
+bristles got lost in the merge, where
+percentage of lost structure
+
+[judge]
+which merge is closer to the original shots
+have somebody neutral compare the two results
+check random places of both pictures against the photos
+is the new result really truer
+an independent verdict on two merges
+count how often the new one wins
+decide between the old and the new merge
+test the whole picture at places drawn by lot
+which one is more faithful
+let another person rate both without knowing
+more honest to what the camera recorded
+is my new method better on the whole picture
+a jury for two results
+is the new version closer to reality
+score two merges against the photographs
+which result is nearer to the real photos
+which of the two merges is right
+is the new merge more true to the photos than the old one
+let a stranger compare the merges with the photos
+somebody who does not know which is new should judge
+test both results at many random places
+check many places by chance and count
+which is more accurate
+who wins, the old or the new merge
+a neutral referee for two results
+do an objective comparison of two merges
+is the new version really an improvement compared with the shots
+count the places where the new one is better
+examine two results without prejudice
+evaluate the new merge against the old
+which one shows what the camera really saw
+
+[by_size]
+is it the coarse or the fine detail that is missing
+break the patch down by scale
+which shots contributed to this area
+how much came from each frame
+at what scale does it go flat
+where does the darkness of this patch come from
+split it into large and small structures
+the contribution of each layer
+the broad shading is wrong here
+is the light lost in the big shapes or in the small ones
+frequency by frequency
+which layers was this area built from
+analyse the composition of a patch
+what share does each shot have here
+which shots does this patch consist of
+is the shading lost or the detail
+is it the rough shape or the fine structure that is wrong
+take the patch to pieces
+how is this patch made up
+which frames is this patch made of
+where did the light go in this patch
+look at large and small detail apart
+the patch is too flat, at what size
+split the area into coarse and fine
+which photos went into this area
+how many shots share in this patch
+in which size of detail is the fault
+light of this patch, layer by layer
+why is this area darker than in the shots
+
+[price]
+what are the side effects of my fix
+did I break something else
+what got worse
+what does the improvement cost
+did it damage other places
+is the new one worse anywhere
+does the cure harm the sparkles
+are there new halos
+is the background still clean after my change
+a chequered pattern near the bright spots
+advantages and disadvantages of the new merge
+a grid of tiny dots beside highlights
+list all that changed for the worse
+downsides of this option
+is the black still black
+what else did my change touch in the merge
+check the new version for damage
+fixes one thing and spoils another
+tiny squares next to the glitter
+pros and cons
+what did my fix break
+does my cure do harm somewhere else
+what do I lose with the new merge
+is anything worse than before
+where did it get worse
+did the repair hurt other parts
+check that my fix has no bad effects
+is the improvement worth it
+unwanted effects of the change
+did the bright spots suffer
+is something new wrong in the new merge
+a fine grid near the bright points
+a pattern of little squares
+what was damaged by the change
+compare the two merges for damage
+did the black background get lighter
+which places paid for it
+the hairs are back but what is spoiled now
+does it make things worse elsewhere
+collateral damage
+
+[lost]
+was it ever in focus
+the claw is blurry
+did any shot have this sharp
+do I have to photograph it again
+the foot is out of focus
+is it blurred in the original too
+was the hair in the photos at all
+the tip of the leg is soft
+which frame is sharp here
+where is this point in focus
+the detail is missing in the result
+a piece of the highlight is missing
+the sparkle is broken in two
+the eye is unsharp, can it be saved
+is it my camera or the merging
+did we catch it at all
+is there one shot in which it is crisp
+fuzzy antenna
+it is mushy, is that from the shots
+hairs cannot be seen, were they photographed
+a hole in the shiny spot
+find the sharpest picture of this spot
+not sharp enough
+does a better frame exist
+is the foot sharp in any of the photos
+the claw is not sharp, must I take it again
+was the tip ever sharp
+was this in focus at some point
+which photo shows the claw best
+the hairs on the leg are missing, did the camera see them
+did the camera record this at all
+is it the fault of the photos or of the program
+the end of the leg is blurry in the picture
+do the photos have more detail than the result
+was the sharp part lost in the merge
+can the sharp version be found in the shots
+was this place photographed well enough
+do I need new photos of this leg
+the antenna tip is blurred
+is this detail in any of the shots
+a sharp frame of this leg
+why is this so blurry
+the eye is soft in the final picture
+was it caught by the camera
+the glint has a gap
+a broken highlight
+it looks smudged, were the originals better
+is there a photo where the bristles are clear
+
+[replay]
+use my own way of picking the shots
+test my idea for merging with a few lines of python
+replace one step by my own code
+write my own selection rule
+prototype a new method without compiling
+I want to decide which frame counts
+change how the shots are weighted
+what if the brightest shot always won
+program my own merge
+try an algorithm of mine on a small area
+experiment with the inner workings
+weigh the frames by myself
+take over one step of the merging
+I want to write the choosing of the shots myself
+my own method of merging at one spot
+try my idea without changing the program
+a few lines of my own to pick the shots
+let my function decide which shot is used
+write my own way to combine the shots
+swap one part of the merge for my function
+test my own formula
+I have an idea how to choose the frames
+own code inside the merge
+how would it look if the merge chose otherwise, by my rule
+simulate the merge with changes
+use python to merge a spot in my own way
+
+[written_by]
+is this real light or was it filled in
+did the program make up this value
+which part of the merge produced this colour
+was the value limited
+a patch of one flat colour, did it get cut off
+invented or photographed
+was it clipped by the last step
+is that an average of all shots
+who is responsible for this flat spot
+was it replaced by a limit
+even tone without any structure, set by the program
+how much was corrected at the end
+values that no shot had
+is this colour real or did the program put it there
+did the program fill this in
+this flat tone, was it set by the program
+is that a value from a photo or a made up one
+was the light cut off here
+did it hit a limit
+one plain colour without detail, is it a fill
+which step wrote these values
+did the last step change the light here
+was the brightness capped
+did it just take the average here
+is the value taken from a real shot
+who put this value here
+did a safety limit kick in
+
+[why]
+why is this pixel green
+explain this dot to me
+how did this spot get its colour
+tell me the story of this point
+where did the program take this from
+what happened at this position
+why is there a black hole in the highlight
+which shot does this point come from
+the reason for one wrong pixel
+a pink dot, where is it from
+why did it choose that frame here
+in words, what went on at this point
+why is the sparkle torn
+a tiny coloured speck that should not be there
+trace one pixel back
+one pixel is wrong, why
+where does this coloured dot come from
+why is there a red dot
+explain to me how this point came about
+what is behind this pixel
+how did the program decide at this point
+why is this point black
+this single dot is the wrong colour
+a strange green pixel
+tell me in words what happened to this dot
+what made this pixel so bright
+which photo does this pixel come from
+why does it have this colour here
+the story behind one point
+why did it turn out like this at this point
+
+[first_look]
+is the new result all right
+did the long job go well
+check the new file before I use it
+is the file damaged
+was it finished or interrupted
+are my options really in the record
+inspect a fresh result
+are there empty or invalid pixels
+the job is done, can I use the result
+is anything wrong with the file from last night
+black holes with no data
+compare the settings of two results
+what differs between the options of these two files
+verify that the big merge is complete
+the program crashed, is the file still good
+did it take the options I gave
+sanity check of a new master
+can I build on this result
+who made this file and with what
+is the new file okay
+is the big result complete
+did the merge end properly
+is the result usable
+did everything go right with the big job
+check whether the result is broken
+are all my settings in there
+the job was interrupted, is the picture good
+can I go on with this result
+does the new merge have holes
+check the finished job
+is this the result that I ordered
+was it made with the right options
+quality check of the new file
+the computer restarted during the job, is the file whole
+which options differ between these two results
+what is the difference in settings between two merges
+is the file corrupt
+before I go on, is this result sound
+control the result of the night
+
+[lies_on]
+is the big result the same as my small test
+does the full picture match the spot I tried
+did the option really get into the final merge
+is it shifted
+is the large picture displaced a little
+confirm that the whole matches the trial
+are these two really the same merge
+does the label tell the truth
+the big one looks different from my trial, is it another merge
+prove that the switch is in there
+does the light agree with what the record says
+was the setting forgotten in the full run
+a bit further left than before
+is the full version what I tested
+check a full result against one place
+does the big picture show the same as my little test
+is my option really in the big picture
+compare the full merge with my test at one place
+the small test was good, is the large one the same
+is the full result what I expect from my test
+did the big merge really use the new option
+is the big one moved against the small one
+does the full picture agree with the trial
+are the two merges the same at this place
+prove that the big picture was made this way
+I do not trust the label of this file
+is it in the same position
+is the big result a different merge than it says
+check whether the switch had an effect in the full picture
+
+[mix]
+take the head from this one and the legs from that one
+combine the best parts of two results
+join two merges
+put the sparkles of one into the other
+replace one area with the same area of another version
+one is good here and the other is good there
+use the wings from the older merge
+merge two merged pictures
+paste a region from another result
+unite both versions
+copy the good eye into the other file
+best of both
+swap an area for the one from last week
+only the highlights from the second picture
+lay one result over the other through a mask
+the eyes are better in one and the legs in the other
+use the good parts of both
+make one picture out of two results
+take the background from the first and the insect from the second
+put the good wing into the other picture
+one result out of two
+copy an area from one merge to another
+merge the best of each version
+transfer the claw from the old result
+exchange the head
+insert a part of the other version
+combine the two versions
+take only the shiny spots from the new one
+I like the left half of this and the right half of that
+swap in the better parts
+use the glints of that one here
+the old one had the better legs, bring them in
+
+[pieces]
+go through all the bits of my selection
+how many separate areas are in the mask
+the mask caught too much
+remove some islands from the selection
+which spots does my selection contain
+show every patch that I changed
+take a few areas out of the mask again
+is each part of my mask correct
+the selection contains things that do not belong
+how large is the area that I altered
+what share of the insect is affected
+list the regions, biggest first
+some of the places should be left alone
+random samples from my selection
+check every little area of the change
+undo the change in single areas only
+the spots that my correction hit
+look at each spot of my selection
+show the selected areas one at a time
+how many places did I select
+my selection took too much
+my selection has some wrong areas in it
+take the wrong areas out of my selection
+remove single spots from the mask
+keep the others but drop these areas
+which places are changed by my mask
+step through all the changed places
+what exactly did my selection catch
+check the islands one by one
+the selection picked up things by mistake
+how big is my selection
+sort the changed places by size
+number the pieces of the mask
+unselect a few spots
+view all little regions of the selection
+
+[guards]
+what must I never do
+is there anything that cannot be undone
+what am I not allowed to touch
+delete the original photos
+put the picture on the internet
+post it on instagram
+share it with the public
+upload to my website
+send it to a friend by mail
+which steps are dangerous
+what could go badly wrong
+switch the lamp on
+fire the camera
+overwrite the old file
+change the default for everybody
+may I erase the captures
+is it safe to run code from a stranger
+what needs permission
+throw the raw files away
+mistakes that are final
+what can I break here
+what cannot be repaired afterwards
+is there something I should be careful with
+what is forbidden
+which things are final
+can I do any damage
+things that I should ask about first
+put it online
+publish the picture
+show the photo to the world
+give the picture to a newspaper
+post it in a forum
+send the pictures to somebody
+what happens if I delete the shots
+is it allowed to delete originals
+may I overwrite this
+what is dangerous here
+is there a point of no return
+turn on the light by remote
+take a photo by remote control
+
+[disk]
+the hard drive is full
+free up space
+what can be deleted safely
+how much room does all this take
+clean up old files
+get rid of leftovers
+which folders may I remove
+no space left on the device
+remove temporary files
+it eats up my disk
+tidy the folder
+what is safe to erase
+too many gigabytes
+clear the cache
+my disk is almost full
+which files do I not need any more
+what can I throw away
+delete what is not needed
+which of these files are rubbish
+make space
+where have all my gigabytes gone
+old stuff that can go
+how do I get space back
+which data can be deleted without harm
+remove the leftovers of old work
+the program has filled my drive
+what takes up so much space
+cleaning up
+may this folder be deleted
+
+[queue]
+is the graphics card in use
+who is using the card
+wait until it is my turn
+somebody else is rendering right now
+can two jobs run at the same time
+reserve the gpu
+how do I share the machine with others
+the card is busy
+why does it not start, it says waiting
+what is running at the moment
+jump the line
+out of memory with two jobs
+another job blocks mine
+do not disturb the others
+a lock was left behind
+how long until I can use the card
+how many jobs are before me
+another program needs the card too
+wait my turn
+how do I share the graphics card
+who is before me
+is somebody else calculating
+is the card free now
+can I start now or is somebody working
+I do not want to disturb a job that is running
+line up for the card
+the card is taken, what now
+why do I have to wait
+what jobs are running
+who else is working on this computer
+use the graphics card without getting in the way
+is anything running right now
+get in line
+my job hangs and waits
+
+[render]
+merge the complete stack
+process all the shots with another setting
+run the whole thing again
+make the full size picture
+compute the entire image anew
+stack everything from scratch
+a full merge with one option changed
+do the complete picture and not just a spot
+redo the whole beetle with the new option
+start a big render
+the final merge of all frames
+produce a new master
+all two hundred shots into one picture
+make the big picture new
+merge everything again
+all the shots again with a new setting
+the entire insect with this option
+do the full merge
+whole insect, all shots, one option different
+calculate the full picture again
+the complete stack with the switch on
+make the whole picture with this setting
+I tried it at one spot, now do it for the whole picture
+start the complete merge
+put all shots of the insect together again
+a new full size result
+
+[switches]
+which options are there
+what settings does the merging program have
+a list of all parameters
+what does this option mean
+all flags of the engine
+which knobs can I turn
+explain the options
+add an option to the program
+where are the settings documented
+default values of the settings
+what can be configured
+is there an option for that
+what can I set
+which settings can be changed
+show all the options
+what are the possible settings
+names of all switches
+what options does the merge offer
+what does this setting do
+is there a list of settings
+tell me about the switches
+overview of the options
+where do I find all parameters
+
+[python]
+it will not start
+an error says a module is missing
+what do I have to install
+import error
+set it up on a new computer
+which version do I need
+installation
+nothing happens when I start it on the laptop
+how do I install this
+missing library
+the program complains about a package
+requirements for this tool
+get it running on another machine
+update numpy
+the program does not start
+it says something is missing
+error message when I start it
+it does not run on this computer
+I have a new computer, what do I need
+which programs must be installed
+something is not installed
+module not found
+how do I set it up
+what is required to run this
+it worked on the old computer but not here
+the start fails with an error
+how do I get it to run
+
+[retouch]
+remove the dust
+there is a crumb on the eye
+clean up the wing
+a fibre lies across the back
+erase a speck
+paint over the scratch
+the pin is visible, take it out
+a leg is broken, complete it
+the antenna is bent, straighten it
+one foot is missing, add it
+get rid of the hair
+heal a small damage
+clone the skin over the spot
+make both sides alike
+delete the glue blob
+fix the torn wing
+lint on the leg
+cover the hole of the needle
+repair a missing claw
+remove stains
+a thread in the picture
+tidy up the dirty shell
+take out the needle
+dirt on the head
+move the leg a little
+copy the left leg to the right side
+wipe the fluff away
+get the bits of dirt off
+mend a crack
+take the dust off
+there is something on the eye that does not belong there
+remove the fluff
+get this hair out of the picture
+clean the beetle
+wipe the dirt off the shell in the picture
+make the scratch disappear
+the leg is broken off, can you add it
+the leg is missing, draw it
+bring the bent leg into shape
+straighten a leg
+hide the needle
+delete the crumb
+repair the wing in the picture
+there is dirt on the wing
+a white fluff on the back
+paint the hole shut
+erase the thing next to the head
+fix the damaged spot by hand
+the insect is dirty
+touch up small faults
+dots of dust everywhere
+copy skin over the crumb
+one claw is gone, can you rebuild it
+get rid of a tiny speck
+
+[film]
+make a video
+a clip that moves through the depth
+animate the insect
+let it rotate
+turn the beetle round on the screen
+travel from front to back
+fly over the beetle
+an mp4 for social media
+a gif
+pull the layers apart
+a moving picture
+an interactive page
+fade from one shot to the next
+play the shots one after another as a movie
+swing the picture left and right
+zoom slowly into the eye in a video
+a short video of the insect
+make a film of the shots
+a clip going through all the shots
+the insect should turn
+let people turn it with the finger
+a moving version
+fly through the picture from front to back
+can the pictures be played like a film
+make it spin
+video for the website
+slow zoom as a film
+animation of the focus
+show how the sharpness wanders in a film
+turn it into a movie
+the parts drift apart in an animation
+something interactive to turn and look at
+
+[layer]
+darken only the shell
+make just the wings brighter
+a deeper black on the back only
+change one part and leave the rest alone
+paint light onto one area
+put the change on top so it can be switched off
+brighten one side
+make the metal shine more
+soften the light on the head
+tint only the eye
+the left half is darker, even it out
+a local adjustment
+combine two lightings of the same animal
+use my own effect in the final picture
+an adjustment that I can remove later
+burn the edges a little
+local contrast on the body
+turn an effect off and on
+give the eyes more sparkle
+mask the change to one area
+bring down the glare on the shell
+a photo with another light on top
+only the wing should be brighter
+make only the back darker
+lighten just the head
+darken one part of the picture
+a local change that can be taken off again
+only this area should change
+change the shell and nothing else
+more shine on the metal only
+make the black parts blacker but keep the rest
+light from the side on one half
+the reflection on the back is too strong, soften it there
+the shiny part is burnt out
+improve one spot only
+my own light over the picture
+put a glow on the wing
+the head needs more light than the rest
+brighten the eyes only
+an effect on one part
+switchable change
+add a layer
+use a second picture with other light
+
+[keep]
+save this state
+remember this version
+do not let anybody change this
+lock the picture
+freeze it as it is
+I like it now, hold on to it
+give this version a name
+bookmark
+make a backup of the current look
+nobody may touch the head any more
+protect this area
+so that I can return to it later
+a snapshot before I go on
+leave that part alone from now on
+store the current state under a name
+I want to keep it like this
+it is good now, save it
+hold on to this state
+so that nobody ruins it
+save a version that I can come back to
+note this state
+do not touch this any more
+make sure this stays as it is
+do not change the head any more
+mark it as finished
+protect it against changes
+I am happy with it, lock it
+remember how it looks now
+store this look
+park this version
+fix this state
+save this version for tomorrow
+
+[undo]
+go back one step
+I made a mistake
+take that back
+put it back as it was
+revert my changes
+I liked it better before
+back to this morning
+everything I did today was wrong
+remove the last change
+restore the old version
+who has been working on this
+what did I do to it
+somebody changed my picture
+reverse the edits of another person
+throw my changes away
+that was a bad idea, return
+list of the changes
+get the original look back
+cancel what the helper did
+start over
+I want the old picture back
+that went wrong, go back
+undo everything from today
+take away my last changes
+it was better before
+get back to how it looked earlier
+back to the beginning
+go back to the version from this morning
+I ruined it
+forget what I just did
+cancel my last step
+who did this to my picture
+what has been changed here and by whom
+take out the steps that the other one did
+remove the changes of one person only
+what was done to this picture so far
+go back to yesterday
+return to the state before my changes
+I messed it up completely
+I have made a mess, how do I get back
+
+[marks_of]
+what in this picture is real and what is not
+was anything added by hand
+an honest description of the editing
+declare what was changed
+text to put under the picture about how it was made
+how much is original
+did we fake something
+what was retouched
+credit line
+is this a true photograph
+tell the viewers what was edited
+disclosure
+which parts were painted
+be honest about what was edited
+what is real in this picture
+list what was painted in
+a note that says what was changed by hand
+what do I have to write under the picture
+which parts did we invent
+is every part of this picture real
+say how the photo was made
+a statement about the editing
+what did the camera see and what did we add
+explain to viewers what is genuine
+label it as edited
+is this picture still a photo
+
+[merged_again]
+the changes do not fit the new merge
+it refuses my earlier steps after I merged again
+the base picture has changed
+use my old edits with the new master
+the list of steps belongs to another file
+history does not match the picture
+new merge, old changes
+it says the history was written for another file
+replace the picture under my edits
+I rendered it again and my changes are gone
+my old changes are refused after the new merge
+there is a new merge under the picture and the edits do not work
+edits belong to the old merge
+the changes were made for an older version of the merge
+carry my edits over to the new merge
+it does not take my edits any more
+I replaced the merged picture and now it complains
+continue with the same edits on a new merge
+the history is refused since I merged it again
+
+[- the animal itself]
+say: The bench knows pictures and no animals. ask(S, 'what you want to know') keeps a question of fact for your person.
+what kind of insect is it
+what is it called in latin
+name of the species
+is it rare
+where does it live
+what does it eat
+is it poisonous
+male or female
+how heavy is it
+relax a dry specimen
+how do I pin a beetle
+mites and moths eat my collection
+store the insects in a box
+kill it humanely
+is it protected by law
+breed them
+mould on the specimens
+label for the drawer
+how do I soften the joints
+which beetle is this
+identify the insect
+what animal is this
+does it bite
+how big do they get
+how do they mate
+where was it found
+what family does it belong to
+pests in the collection
+prepare a specimen
+how do I store dead insects
+smell of the specimen
+is this beetle venomous
+how many legs does a spider have
+what do the larvae look like
+how fast can it fly
+why do insects have six legs
+is it male
+does it sting
+where do they lay their eggs
+is this species endangered
+where can I catch beetles
+what does it feed on
+in which country is it found
+how many kinds of beetles are there
+which bug is this
+is it a moth or a butterfly
+feed the caterpillars
+get rid of ants in the kitchen
+the wing broke off the specimen when I touched it
+soak it in water so that it gets flexible
+
+[- the camera, the lamp and the room]
+say: No call touches a camera, a lamp or the room. ask(S, 'what is wanted') writes a request for a hand; python scripts/bench guards says what to ask first.
+the battery is empty
+charge the camera
+which camera should I buy
+clean the lens
+dust on the sensor
+fingerprint on the glass
+new lamp
+flickering light
+tripod
+memory card is full in the camera
+the cable is loose
+camera does not switch on
+wifi of the camera
+the table shakes when a truck drives by
+which lens is best
+rent a macro lens
+screw is loose
+empty battery
+the battery does not last
+the camera is off
+wipe the lens
+dirt on the lens glass
+which camera is best
+recommend a lens
+the lamp does not work
+the light flickers
+clean the camera
+a better tripod head
+memory card
+the camera is defect
+repair the camera
+the camera shows an error on its display
+how do I set the clock of the camera
+my tripod wobbles
+which flash is good
+the remote does not react
+the lens is stuck
+is there film in the camera
+a cheap microscope
+camera strap
+get the smear off the lens
+format the card in the camera
+spare battery
+the lamp gets hot
+change the batteries
+the table is too small
+how do I mount the lens
+
+[- money, shops and post]
+say: Nothing here buys, sells, posts or writes letters.
+where can I buy pins
+what does it cost
+how much is it worth
+price for a print
+frame shop
+who prints on canvas
+order paper
+write an invoice
+bill for the client
+sell my pictures
+copyright contract
+a present for my mother
+cheap offer in a shop
+online shop
+bank account
+wages
+where do I get insect needles
+how much should I ask for a picture
+what is a picture worth
+buy a frame
+find a printing shop
+order a new one
+what does a good lens cost
+where can I have it framed
+sell a print
+make a bill
+get paid
+what would somebody pay for this
+how much do I charge for a photo
+is there a discount
+pay by card
+my order has not arrived
+return the goods to the shop
+where is the nearest shop
+get a refund
+send a bill
+write a receipt
+how much money do I have
+buy needles for insects
+which shop sells labels
+buy a bigger hard disk
+
+[- everyday life]
+say: That is no matter of a photograph.
+what is the weather like
+will it rain
+play some music
+a song
+translate this into french
+write a letter
+write a poem
+train to london
+flight
+doctor appointment
+call my mother
+football result
+news of today
+car repair
+water the garden
+feed the cat
+birthday
+how far is the moon
+capital of france
+school homework
+who is the president
+headache
+alarm clock at seven
+what time is it
+tell me a joke
+wash the dishes
+will it be sunny tomorrow
+rain tomorrow
+music for working
+put a text into another language
+what is for lunch
+I am hungry
+how do I get to the station
+remind me tomorrow
+tv programme
+call the plumber
+the sink is leaking
+coffee
+write an email to my boss
+translation
+how many people live in berlin
+define a word
+solve this equation
+what day is it
+how is the traffic
+when does the bus leave
+plan my holiday
+cook rice
+bake a cake
+order food
+which wine goes with fish
+my back hurts
+I need a doctor
+how do I lose weight
+when is the next holiday
+water the flowers
+mow the grass
+clean the kitchen
+the washing machine leaks
+fix my bike
+where are my keys
+paint the wall in the bedroom
+sing a song
+play a game with me
+recommend a book
+what is on television
+who won the match
+how old is the queen
+what is the tallest mountain
+how do I spell necessary
+convert miles to kilometres
+what is two plus two
+learn spanish
+write a speech for a wedding
+wish her a happy birthday
+reset my password
+the wifi is slow
+my printer is jammed
+the mouse does not work
+my screen is black
+send an sms
+order a taxi
+buy tickets for the concert
+how do I tie my shoes
+walk the dog
+is the shop open on sunday
+what does this word mean
+how do I get rich
+tell me a story
+who are you
+how are you today
+good morning
+thank you
+turn off the light in the hall
+make me a coffee
+what shall I wear
+find a new flat
+book a table
+write my homework
+election results
+vaccination
+exchange dollars into euros
+the fridge is empty

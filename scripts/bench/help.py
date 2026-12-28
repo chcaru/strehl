@@ -723,42 +723,46 @@ def _shelf(words):
     return out.getvalue().splitlines() if got else [], any(len(e.shared) > (len(_stems(words)) > 1) for e in got)
 
 
+BY_HAND = ("By hand, on a picture: look(your_function, at=(x, y)) shows what code of yours makes of a place, field(S, 'master') hands "
+           'you its light as an array, and window(...) every shot of a place. put keeps what you wrote for the next animal.')
+
+
+@functools.lru_cache(maxsize=2)
+def _ready_to_ask(cards):
+    from .asked import Asked
+    return Asked(cards)
+
+
 def search(words):
-    """The nearest calls, tools and words of the bench. Two words must be shared, or the answer says that nothing
-    fits and names what is nearest. Such an answer is written down."""
-    asked, typed, cards = dict.fromkeys(_stems(words)), ' '.join(words.lower().split()), []
-    for kind, name, sentence, said, little in _cards():
-        said = ' '.join(said.split())
-        cards.append([kind, name, sentence, set(_stems(f'{name} {said}')), set(_stems(little)), said])
-    many = lambda s: sum(s in c[3] or s in c[4] for c in cards)
-    worth = {s: 1 / (1 + many(s)) ** 0.5 for s in asked if many(s)}
-    found = []
-    for kind, name, sentence, much, little, said in cards:
-        score = sum(w * (1 if s in much else 0.25 if s in little else 0) for s, w in worth.items())
-        score += 0.5 * any(' ' in p and p in typed for p in said.split(', '))       # a whole phrase, as typed
-        if score > 0:
-            found.append((-score, kind, name, sentence, [s for s in worth if s in much], [s for s in worth if s in little]))
-    found.sort(key=lambda f: f[0])
-    calls = [f for f in found if f[1] != 'word']
-    best = [f for f in calls if f[0] <= calls[0][0] * 0.5][:5] if calls else []
+    """The nearest calls, tools and words of the bench, by how people ask: asked.py weighs them. Where nothing lies near enough, or
+    the question is about what the bench does not do, the answer says so, and how it goes by hand. Such an answer is written down."""
+    from .asked import ENOUGH, OUTSIDE_IS
+    cards = {name: (kind, sentence, said, little) for kind, name, sentence, said, little in _cards() if kind != 'word'}
+    asker = _ready_to_ask(tuple((name, f'{sentence}, {said}', little) for name, (_, sentence, said, little) in cards.items()))
+    found = asker.ask(words)
+    outside = asker.says.get(found[0][1], '') if found[0][1].startswith(OUTSIDE_IS) and found[0][0] >= ENOUGH else ''
+    calls = [(score, name) for score, name in found if name in cards and score > 0]
+    best = [f for k, f in enumerate(calls[:5]) if f[0] >= calls[0][0] * (0.35 if k < 3 else 0.6)]
+    fits = bool(best) and not outside and best[0][0] >= ENOUGH
     tools, a_tool = _shelf(words)
-    fits = any(much and (len(much) + len(set(little) - set(much)) > 1 or len(asked) == 1) for *_, much, little in best)
+    a_tool = a_tool and not outside
     if not fits:
         note = _home() / 'help-found-nothing.txt'
         with open(note, 'a', encoding='utf-8') as f:
             f.write(words.replace('\n', ' ') + '\n')
         out = _wrap((f'No call fits "{words}", but a tool or a study of the shelf comes near, below. ' if a_tool else
-                     f'Nothing here fits "{words}", as far as its words go. ') + f'It is written down in {note}, for '
+                     f'Nothing here fits "{words}", as far as its words go. ') + (outside or BY_HAND) + f' It is written down in {note}, for '
                     f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
-        out += ['', 'Nearest call, by a single word:'] if best else []
+        out += ['', 'Nearest, and none is certain:'] if best and not outside else []
     else:
         out = [f'Nearest to "{words}":', '']
-    for _, kind, name, sentence, *_ in best:
-        out += _wrap(f'{name} ({kind}): {sentence}', 98, '  ', '      ')
-    words = [f for f in found if f[1] == 'word']
-    if words:
+    for _, name in [] if outside else best:
+        out += _wrap(f'{name} ({cards[name][0]}): {cards[name][1]}', 98, '  ', '      ')
+    typed = set(_stems(words))
+    meant = [(name, sentence) for kind, name, sentence, *_ in _cards() if kind == 'word' and typed & set(_stems(name))]
+    if meant:
         out += ['', 'Words:']
-        for _, _, name, sentence, *_ in words:
+        for name, sentence in meant:
             out += _wrap(f'{name}: {sentence}', 98, '  ', '      ')
     if tools and not a_tool:
         out += ['', "No tool on the shelf shares two of these words. shelf('...') shows those that share one, yours too."]
@@ -767,11 +771,11 @@ def search(words):
         for line in tools:
             out += _wrap(line, 98, '  ', '      ')
     if fits:                                    # by hand: the first, and another that lies as near
-        for score, _, name, *_ in best[:3]:
-            if name in _planned() and score <= best[0][0] * 0.75:
+        for score, name in best[:3]:
+            if name in _planned() and score >= best[0][0] * 0.75:
                 out += ['', *_by_hand(name)]
-    if best:
-        out += ['', 'A whole page: ' + ', '.join(f'{SHELL} {f[2]}' for f in best[:3])]
+    if best and not outside:
+        out += ['', 'A whole page: ' + ', '.join(f'{SHELL} {name}' for _, name in best[:3])]
     return '\n'.join(out)
 
 
