@@ -1,0 +1,115 @@
+# The tasks that the four writers got, each with the answer that was fixed before any question was written.
+# number | the right calls, any of them; or none | the task as given
+# A and B make the first held-out set, C and D the second. Nobody but the author saw the middle column.
+A1 | lost | The claw at the tip of a front leg is mushy in the finished picture. You must find out whether any of the original shots had it crisp, because otherwise the insect has to go under the camera once more.
+A2 | window | One small area on the wing case looks strange. You would like to have just that area in front of you and leaf through all the original shots of it.
+A3 | retouch | A tiny bit of lint sits on the eye. You want it gone.
+A4 | offer | You have three versions and cannot decide. The owner of the insect shall pick one, on a mobile.
+A5 | judge blind | There is last week's merged result and a new one. Somebody who is not told which is which shall say which of them is more faithful to the original shots.
+A6 | peek | You have taken a handful of trial shots. Before the long job starts you want to be certain that no part of the insect sticks out at the sides.
+A7 | disk | The drive is nearly full. You want to know which of this helper program's files can be thrown away.
+A8 | undo | You altered several things this afternoon and it only got worse. You want this morning's state.
+A9 | along | There is one very shiny spot. You want to see how its brightness spreads through the pile of shots, as if the pile had been sliced open with a knife.
+A10 | renders | A folder holds five big result files with cryptic names. You want to know which one to carry on with.
+A11 | fold | You suspect that the rearmost shots ruin one spot. You want that spot merged with those shots ignored.
+A12 | develop | The picture is too dark. You want it lighter, and as a JPG.
+A13 | compose | You want a page as in an old museum book: the insect, the names of its body parts, and a ruler.
+A14 | seam | You have replaced one region, with a soft boundary. You want to know whether anybody could notice where it begins.
+A15 | mix | One merged result has the better eyes, another has the better legs. You want one result that has both.
+A16 | queue | Another program is busy on the graphics card. You want to know how to get your turn without upsetting it.
+A17 | noise_in window price | Since your change the dark skin looks sandy. You want to know whether that is the real surface or random speckle.
+A18 | questions ask | A new insect has arrived and nothing has been merged. You have four things to find out from its owner and want to send them all together.
+A19 | shelf | You have a fault that others surely met with other insects. You want to know whether a ready-made remedy exists before you write one.
+A20 | first_look | A long job ended during the night. Before you build on its result you want to be sure that it came through undamaged and with the options that you wanted.
+A21 | none | You want to know what kind of beetle this is, its Latin name.
+A22 | none | The camera switches itself off in the middle of a session because its battery is weak.
+A23 | none | You want to know where one can buy insect pins.
+A24 | none | You want to know whether it will rain tomorrow.
+A25 | none | There is a smudge on the front glass of the lens and you want to wipe it off safely.
+A26 | none | You want to know how much money to ask for a framed print.
+A27 | none | The dried insect is stiff and you want to soften it so that its legs can be moved by hand.
+A28 | none | You want to write a bill for a customer.
+B1 | why | One single dot has the wrong colour. You want to be told in plain words how it came to have it.
+B2 | by_size | A patch looks flat. You want to know whether the broad shading or the tiny detail went missing there, and which shots it was built from.
+B3 | replay fold | You have an idea of your own for how the shots should be chosen at one spot. You want to try it with a few lines of your own, without altering the merging program.
+B4 | drawing | You want a map of an area that marks where fine hairs and scales went missing between the shots and the merged result.
+B5 | texture drawing | The skin looks like plastic. You want a figure for how much of its real surface is still there.
+B6 | foreign | There is a pale coloured haze over a leg. You suspect that it is blurred light which belongs to another depth.
+B7 | price | Your remedy brings the hairs back. You want to know what it damaged in other places.
+B8 | sheet | You want to send a picture to a mobile: four spots under each other, and for each the original shot, the old result and the new one in a row.
+B9 | field | You want to know, as numbers for a program of your own, how near or far each point of the insect is.
+B10 | finish | You merged one small spot anew and like it. You want to know how it will look when all the later steps have been over it.
+B11 | arms | You have five combinations of options. You want to run them all at one spot and keep each under a name.
+B12 | pieces | Your selection consists of hundreds of little islands. You want to go through them one after another.
+B13 | lies_on | You tried an option at one small spot. Now the full-size result is there, and you want proof that the option is really in it.
+B14 | keep | You like the picture as it is today. You want to be able to come back to exactly this state, and nobody shall meddle with it.
+B15 | film compose studies | You want a short clip that travels from the front of the insect to its back.
+B16 | attend | At bedtime you want to start a big job that waits until the computer has nothing else to do, and to hear in the morning how it went.
+B17 | python | You are at a new computer. The helper program will not start and complains that something it needs is missing.
+B18 | guards | Before you begin you want to know what you could do here that can never be put right again.
+B19 | ask | You need the insect to be photographed once more, with the lamp on the other side. Somebody else has to do that.
+B20 | remake | Months ago the green beetle's picture was finished in many steps, some by hand. There is a better merged result now and you want the very same treatment on it.
+B21 | none | You want to know how many grams the beetle weighs.
+B22 | none | You want a letter from a museum put into French.
+B23 | none | Tiny pests are eating your dried insects and you want to stop them.
+B24 | none | You are looking for a good tripod to buy.
+B25 | none | You want to know which shop puts pictures on canvas.
+B26 | none | The computer's fan is loud.
+B27 | none | You are looking for a piece of music.
+B28 | none | You want to know what this insect lived on when it was alive.
+C1 | look | You want to see the eye as large as it will go, the old version and the new one next to each other.
+C2 | stack | You want to carry on with the beetle that was photographed yesterday.
+C3 | stacks | You have just sat down and want to know which insects there are to work on.
+C4 | asks | You sent the owner some versions last week. You want to know whether she has replied and what she said.
+C5 | written_by why | A patch is one even tone. You suspect that the program put a limit value there and no light that a shot really had.
+C6 | refused | You prepared a spot earlier. You want to know whether something went amiss then that nobody mentioned.
+C7 | blind judge offer | You think that your version is the prettier one but do not trust yourself. You want a fair trial in which chance decides which one lies on the left.
+C8 | put | You wrote a small piece of code that took the shine off some dust. You want to have it at hand for the next insect.
+C9 | use | You found somebody's ready-made remedy. You want to open it and alter it a little for your insect.
+C10 | studies | The picture is done. Now you would like to make something unexpected and artistic out of it.
+C11 | render | You want the entire pile of shots merged anew with one option turned on.
+C12 | switches | You want to know which options the merging program has at all.
+C13 | layer develop look | Only the wing cases shall be a deeper black, and it shall be possible to turn that off again later.
+C14 | marks_of | Under the picture you want an honest line that says what the camera saw and what was added.
+C15 | guards | You want to put the picture on a website for everybody.
+C16 | lost drawing | The tiny bristles on a foot cannot be seen in the result. You want to know whether the camera got them at all.
+C17 | fold window why foreign shelf | A dark part beside a bright rim has a milky film over it. You want to know which step of the merging brought it in.
+C18 | peek ask | On the trial shots one feeler seems shorter than the other. You want that cleared up before the long session.
+C19 | compose stack | You want people to see on the picture how long the animal really is.
+C20 | develop layer shelf | Behind the insect it should be totally black, but it is a murky grey.
+C21 | none | You want the room two degrees warmer.
+C22 | none | You need a hotel for the insect fair.
+C23 | none | A leg has come off the real, dried insect and you want to stick it on again.
+C24 | none | The camera rattles loudly each time it takes a shot, and you worry that it is wearing out.
+C25 | none | You want to know how old a fossil is.
+C26 | none | Your phone will not charge.
+C27 | none | You want to know who first discovered this insect.
+C28 | none | You want to insure your collection of insects.
+D1 | retouch | One leg has lost its foot. You want it completed after the example of the leg on the other side.
+D2 | retouch | One feeler has a kink and you want it straight in the picture.
+D3 | renders first_look | You have an old result and want to know with which options it was produced.
+D4 | judge | You want forty spots chosen by chance, and at each of them an answer to which of two merged results comes closer to what the camera saw.
+D5 | drawing | You want to know how crisply the result shows fine lines compared with the shots themselves, for tiny detail and for coarser detail.
+D6 | mix | The sparkling spots are better in the second result. You want them put into the first, and everything else left.
+D7 | pieces | Your selection took a dozen areas that it should not have. You want to drop those and leave the others.
+D8 | fold | You want to know what one spot would be like if the merging skipped one of its steps.
+D9 | price | Near sparkling spots there is a fine chessboard pattern. You want to know whether the new result has more of it than the old.
+D10 | sheet | You want one tall picture for a chat, with several details from several versions, each with a heading.
+D11 | field | You want to mark out the left wing so that you can work on it alone later.
+D12 | queue | You want to know who is using the graphics card at this moment.
+D13 | disk guards | You opened a lot of spots over the last weeks and want to clear out the old ones.
+D14 | merged_again | You merged the same insect anew, and now the program will not accept the list of earlier changes any more.
+D15 | undo | Another helper altered the colours yesterday. You want only their alterations removed.
+D16 | first_look renders | Two results come from the same shots. You want to know which options were different.
+D17 | along field lost | At one point of the back you want to know in which of the shots the surface is crisp.
+D18 | window noise_in | The shots of one dark spot are grainy. You want to know how much of the fine stuff there is real.
+D19 | attend | Last night's big job is over. You want to know how long it ran and how much memory it needed.
+D20 | film | You want a page on which the insect turns when somebody moves the phone.
+D21 | none | There is a live spider in the room.
+D22 | none | You want to know what it costs to post a box of insects abroad.
+D23 | none | The camera asks for new firmware.
+D24 | none | You want to learn how to spread the wings of a fresh butterfly for a collection.
+D25 | none | You want to know on which days the natural history museum is open.
+D26 | none | The bulb of the lamp has died and you need the right replacement.
+D27 | none | You have to fill in your tax return.
+D28 | none | You want an idea for dinner.
