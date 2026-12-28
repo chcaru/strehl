@@ -163,7 +163,7 @@ def _picture(file, frame, size):
 
 @call
 def through(finish, *, on, let=None, take=None):
-    """Takes a single shot, or a merge of one window, through a kept finish, into the frame of the finished picture.
+    """Takes one shot, or a merge of a window, through a kept finish into its picture.
 
     When: The picture is finished, by rows of its own and not by Develop. Is it still true to the shot? Or: I changed the merge at one place: what does
         that make of the finished picture, without a whole render?
@@ -180,12 +180,13 @@ def through(finish, *, on, let=None, take=None):
         let ({place: reason}): as for remake, where it asked about this merge.
         take ({place: reason}): the same.
     Example:
-        remake('green-scarab-a2')                        # the card: which merge, and what each row reads
-        # t = through('green-scarab-a2', on=stack('.../master.tiff'))
-        # shot = t.lay((w, 140))                         # plane 140 of a kept window, over its whole place
-        # t.at(4137, 4517, 90), shot.at(4137, 4517, 90)  # the same square of both, 16 bits
-        # a = fold(w, inside=(4137, 4517, 40))
-        # judge('deck', {'finished': t, 'mended': t.lay((w, a, a.near))}, shots=w)       # read blind beside the shots
+        def beside_the_shot(S, w):                       # S = stack('.../master.tiff'), w = a kept window
+            t = through('green-scarab-a2', on=S)
+            shot = t.lay((w, 140))                       # plane 140 of w, over its whole place
+            return t.at(4137, 4517, 90), shot.at(4137, 4517, 90)                         # the same square of both, 16 bits
+        # a = fold(w, inside=(4137, 4517, 40)); mended = t.lay((w, a, a.near))
+        # judge('deck', {'finished': t, 'mended': mended}, shots=w)                      # read blind beside the shots
+        remake('green-scarab-a2')                        # the card: which merge that is, and what each row reads
     Gives: the finished picture, .codes [y, x, 3] with .corner, the address of its first pixel, and .same: whether these are the pixels that were chosen.
         .at(x, y, size) cuts a square. .lay((w, light, inside), ...) gives the same with other light in it: light is the number of a plane of the
         kept window w, a merge over its place, or what finish(w, light=...) gave; inside is (x, y, r), a list of those, or a mask, as for fold.

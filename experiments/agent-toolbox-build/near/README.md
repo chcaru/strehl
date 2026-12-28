@@ -134,6 +134,13 @@ scarab, 150 px of the picture at 3:1. They are not in the repository. The hair w
 reader of line 3, who said of the finished picture that it breaks off at its lower end and turns pink.
 Its plane, 87, was named by me, from that card. At the glint nothing was named but the place.
 
+## Is it found by somebody who asks
+
+[questions.txt](questions.txt) holds ten plain questions for each of the three. `python ask.py
+../near/questions.txt` in the folder `find`: 16 of 30 found among the first three before their ways of
+asking were written, 30 of 30 after; 14 of those are called a guess. MEASURED, and weak: I wrote the
+questions first and the ways after, and knew them both.
+
 ## What is weak
 
 - **Two depths in one place.** A place takes the planes of what is drawn most strongly in it, and what

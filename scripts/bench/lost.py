@@ -24,7 +24,7 @@ RIM = 48                        # pixels read round the place, for the blurs and
 @call
 def lost(where, at, *, size=None, plane=None, shots=True, stack=None, master=None, map=None, switches=None, turn=None,
          program=None):
-    """Lays the sharpest shot beside the master at one place, or names all places of a window where detail is lost.
+    """Lays the sharpest shot beside the master, or names all places that lost detail.
 
     When: This claw is soft in the picture. Was it ever sharp, or must I shoot it again? Or: where in this window does the merge lack what the shots hold?
     Changes: nothing. The shots are read, never written. Only `.save('file.png')` writes a file, and refuses a name

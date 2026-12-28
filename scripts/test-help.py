@@ -166,7 +166,7 @@ PHRASES = (
         'which master do I work on and how was each made': 'renders'}, ()))
 
 
-HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
+HANDED = [getattr(importlib.import_module(f'bench.{m}'), k) for m, k in (
     ('why', 'Why'), ('along', 'Cut'), ('lost', 'Lost'), ('by_size', 'BySize'), ('replay', 'Sizes'),
     ('replay', 'Replayed'), ('measure', 'Texture'), ('measure', 'Foreign'), ('measure', 'Noise'),
     ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),

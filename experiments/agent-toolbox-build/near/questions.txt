@@ -1,0 +1,31 @@
+# Thirty plain questions, ten for each thing of this lane, written before its ways of asking were. python ../find/ask.py questions.txt
+use the crisp frames just for this one sparkle and keep the rest as it is | fold | inside-1
+this highlight came out ripped, put it back together from the sharp shots | fold | inside-2
+swap in the good frames only around the claw | fold | inside-3
+fix one little spot without touching the rest of the picture | fold retouch | inside-4
+bring the vanished hair back from the photos where it is sharp | fold | inside-5
+rebuild just this patch from the few best slices | fold | inside-6
+can you repair the glint here and leave everything else alone | fold retouch | inside-7
+blend only the sharpest few frames at the eye into the finished stack | fold | inside-8
+several small places are broken, mend them all in one go | fold | inside-9
+only inside this circle use other shots | fold | inside-10
+show me everywhere the merge dropped fine detail | lost | grid-1
+where did hairs go missing, all over the picture | lost | grid-2
+make a map of the places that got worse than the shots | lost | grid-3
+check the whole area for bristles that disappeared | lost | grid-4
+list every spot where a photo is sharper than the result | lost | grid-5
+are there more broken glints like this one, find them for me | lost | grid-6
+i do not want to hunt by eye, tell me what the stacking lost | lost | grid-7
+scan the leg for missing detail | lost | grid-8
+how many hairs did the merge swallow and where | lost | grid-9
+which parts of the wing lost their texture in the merge | lost | grid-10
+how would this single photo look with my final colours | through | through-1
+put one raw frame through the same edit as the finished picture | through | through-2
+i want to compare a shot with the final image but they look so different in brightness | through judge | through-3
+give this mended bit the same look as the picture i chose | through | through-4
+apply my finished look to just one of the shots | through | through-5
+see the repaired place in the final picture without redoing everything | through | through-6
+run the new merge of this spot through the old finish | through finish | through-7
+what does the original frame look like after all the finishing steps | through | through-8
+lay a single exposure beside the final picture in equal light | through judge | through-9
+drop this corner into the finished picture so i can see it | through | through-10
