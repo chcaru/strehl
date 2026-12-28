@@ -1,0 +1,4 @@
+export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 PYTHONIOENCODING=utf-8 LOCALAPPDATA='G:\strehl-work\tb-review-masters\local' TEMP='G:\strehl-work\tb-review-masters\tmp' TMP='G:\strehl-work\tb-review-masters\tmp' STREHL_TEST_TMP='G:\strehl-work\tb-review-masters\tmp'
+export BENCH_STORE='G:\strehl-work\tb-review-masters\store' BENCH_PROGRAM='G:\strehl-work\help-run\bin\strehl-main-6fb285dc6.exe' BENCH_HISTORY='G:\strehl-work\help-run\bin\strehl-history-main-6fb285dc6.exe' BENCH_LOCKS='C:\strehl-scratch\impl\locks' BENCH_HOME='G:\strehl-work\tb-review-masters\home' BENCH_LANE=tb-review-masters STREHL_DECODE_THREADS=4 STREHL_READ_AHEAD_MB=2048 STREHL_PYRAMID_WORKERS=2
+D=/g/strehl-work/tb-review-masters
+run() { L=$D/${LOG:-last.log}; timeout ${T:-595} python -B -u "$@" > "$L" 2>&1; echo "exit $?"; sed -E 's#[A-Z]:[\\/][^ "]*#(path)#g' "$L" | cut -c1-${C:-420} | tail -${N:-80}; }
