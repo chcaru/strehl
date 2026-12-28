@@ -1,0 +1,31 @@
+# Ten plain questions for each call, written before its ways of asking were put into scripts/bench/asked.txt. `python measure.py asked`.
+where does the animal end | outline
+make the background go away and leave only the bug | outline
+i need a cutout with all the little hairs still on it | outline
+which pixels are beetle and which are just black | outline
+trace round the insect for me | outline
+can i get a transparent png of this butterfly | outline
+separate it from what is behind it | outline
+does the edge follow the antennae | outline
+i want to put it on a white page | outline
+give me the shape of the whole animal | outline
+is that dust or a hair | crumbs
+what are those tiny white dots floating next to it | crumbs
+how dirty is the black part | crumbs
+list all the specks beside the wing | crumbs
+there is a bit of fluff out in the dark, where exactly | crumbs
+is my background clean | crumbs
+count the bits of rubbish lying round the beetle | crumbs
+find everything that does not belong to the animal | crumbs
+show me stray threads on the ground | crumbs
+did i miss any dirt before i print this | crumbs
+hide this patch | cover
+paint over that ugly spot | cover retouch
+get rid of the green stain on its back | cover retouch
+there is a crumb on the wing case, make it go | cover retouch
+can you clean up this one blemish without touching the rest | cover retouch
+put clean skin where the fluff is | cover retouch
+the pink grains in that pit look wrong, fix the colour there | cover
+i want the speck gone but i must be able to say what was changed | cover
+fill in this little hole with what is next to it | cover retouch
+wipe these specks off the black | cover crumbs

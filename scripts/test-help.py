@@ -43,7 +43,7 @@ SHELF = (H.ROOT / 'shelf/index.txt').is_file()
 PHRASES = (
     ("the review's", {
         'the wing case has gone plasticky in one patch and I want to know why': 'window lost',
-        'there is a bit of fluff on the antenna, get rid of it': 'retouch',
+        'there is a bit of fluff on the antenna, get rid of it': 'cover',
         'one leg is bent under, can I straighten it': 'retouch',
         'I messed up, go back to how it was before': 'undo',
         'show me the left eye as big as it gets': 'look',
@@ -59,11 +59,11 @@ PHRASES = (
         'grain or noise': 'window', 'how much of the fine grain is real and how much is noise': 'window',
         'use only some planes': 'fold', 'delete the shots': 'guards', 'delete the shots to free the disk': 'guards',
         'two wings overlap, keep only the front one, use only some frames': 'fold',
-        'take a crumb off and prove nothing else changed': 'retouch', 'undo what another agent did': 'undo',
+        'take a crumb off and prove nothing else changed': 'cover', 'undo what another agent did': 'undo',
         'scale bar how big is it': 'compose', 'grey dirty collar around a dark pit on a bright patch': 'fold'}, ()),
     ("the author's", {
         'the legs look like wax': 'window', 'make a short film that goes through the focus': 'compose',
-        'there is a cat hair lying across the thorax': 'retouch',
+        'there is a cat hair lying across the thorax': 'cover',
         'put the two versions next to each other so I can see which is better': 'look offer',
         'how many millimetres long is it': 'compose stack', 'was this claw ever in focus': 'lost',
         'I do not want anybody to touch the eyes any more': 'keep',
@@ -129,6 +129,13 @@ PHRASES = (
         'picture for whatsapp': 'sheet', 'compare three versions side by side for his mobile': 'sheet',
         'exclude the back planes': 'fold', 'merge just the front planes': 'fold', 'which light value is white after develop': 'develop'},
      ('is there milk in the fridge', 'how tall is the Eiffel tower')),
+    ("the outline lane's, for its three calls", {
+        'cut the beetle out with all its hairs': 'outline', 'a mask of the whole animal with its legs': 'outline',
+        'where is the edge of the animal': 'outline', 'separate it from the black ground': 'outline',
+        'is there dust on the black ground': 'crumbs', 'which specks beside the animal are dirt': 'crumbs',
+        'find the fibres on the background': 'crumbs', 'take that speck off the wing case': 'cover',
+        'hide a scratch with skin from beside it': 'cover', 'patch over a stain in the finished file': 'cover'},
+     ('book a table for two', 'how do I tie a tie', 'renew the insurance', 'who won the lottery', 'boil an egg')),
     ("the judge's, for the read that every review had written by hand", {
         'judge two whole renders blind beside the single shots': 'judge', 'is the new render nearer to the shots than the old one': 'judge',
         'review a cure with hidden checks': 'judge', 'compare two masters at places drawn by lot': 'judge', 'count places nearer, alike and farther': 'judge',
@@ -166,6 +173,7 @@ HANDED = [getattr(sys.modules[f'bench.{m}'], k) for m, k in (
     ('measure', 'Seam'), ('finish', 'Finish'), ('blind', 'Sheet'), ('blind', 'Score'), ('peek', 'Peek'), ('offer', 'Row'), ('offer', 'Rows'),
     ('drawing', 'Drawing'), ('price', 'Price'), ('sheet', 'Sheet'), ('questions', 'Questions'),
     ('judge', 'Deck'), ('judge', 'Counts'), ('arms', 'Arm'), ('arms', 'Arms'), ('strength', 'Strength'), ('price', 'Prices'),
+    ('outline', 'Outline'), ('outline', 'Unsure'), ('crumbs', 'Crumb'), ('crumbs', 'Crumbs'), ('cover', 'Covering'),
     ('first_look', 'FirstLook'), ('lies_on', 'Lies'), ('mix', 'Mixed'), ('pieces', 'Pieces'), ('pieces', 'Back'))]
 
 
@@ -394,7 +402,7 @@ class Pages(unittest.TestCase):
             self.assertRegex(desktop.read_text(encoding='utf-8'), r'\| Ctrl Z / Ctrl Shift Z \| everywhere \| undo')
         self.assertIn('Undo is not built', said(None))
 
-    def test_the_proof_by_hand_for_a_crumb_proves_it(self):
+    def test_the_proof_by_hand_for_what_you_draw_proves_it(self):
         proof = re.search(r'numpy\.array_equal\(.*\)$', H._planned()['retouch'].hand[0])[0]
         before, mask = np.arange(48.0).reshape(4, 4, 3), np.zeros((4, 4))
         mask[1:3, 1:3] = 0.5
@@ -475,8 +483,8 @@ class Pages(unittest.TestCase):
                 mock.patch.dict(os.environ, BENCH_STORE=t):
             self.assertRegex(said('this pit looks painted'), r'to ".*":\s+window \(a call\)')
             crumb = said('I want to take a crumb off an eye')
-            self.assertRegex(crumb, r'to ".*":\s+retouch \(not built yet\)')
-            self.assertIn('retouch is not built, and by hand it goes so', crumb)
+            self.assertRegex(crumb, r'to ".*":\s+cover \(a call\)')
+            self.assertIn('retouch is not built, and by hand it goes so', said('straighten a leg that is bent'))
             self.assertRegex(said('delete the old shots'), r'to ".*":\s+guards \(what cannot be taken back\)')
             self.assertIn('Nothing here fits', said('zymurgy'))
             self.assertEqual((Path(t) / 'help-found-nothing.txt').read_text(), 'zymurgy\n')
@@ -532,7 +540,7 @@ class Pages(unittest.TestCase):
         code, text = shell()
         self.assertEqual((code, 'Not built yet' in text), (0, True), text)
         code, text = shell('take a crumb off an eye')
-        self.assertEqual((code, 'retouch' in text), (0, True), text)
+        self.assertEqual((code, 'cover (a call)' in text), (0, True), text)
 
 
 class Asking(unittest.TestCase):
@@ -541,7 +549,7 @@ class Asking(unittest.TestCase):
     # A floor for each set: (questions led to a right call among the first three, questions without a call told so). They stand one
     # or two under what was found when they were written, experiments/agent-toolbox-build/find/README.md. Raise them; do not lower them.
     FLOOR = {'build-set': (96, 16), 'held-1-tasks': (37, 14), 'held-1-own': (19, 0), 'held-2-tasks': (36, 13),
-             'held-2-own': (19, 1), 'near-none': (0, 33), 'near-none-2': (0, 17), 'kept': (165, 26)}
+             'held-2-own': (19, 1), 'near-none': (0, 33), 'near-none-2': (0, 17), 'kept': (174, 31)}
 
     @classmethod
     def setUpClass(cls):
