@@ -1019,6 +1019,8 @@ class Whole(unittest.TestCase):
                 self.assertTrue((folder / 'master.tiff').is_file(), here)
                 marked = (folder / render.ENDED).exists()
                 self.assertIn('Type the same call again' if marked else 'no call finds it by itself: its master.tiff is whole', str(got), here)
+                # Only where that name itself cannot be given: what was written before the start needs no room now.
+                self.assertTrue(marked or at[1].endswith(render.BEGUN), here)
                 if marked:
                     unread += 1
                     with contextlib.redirect_stdout(io.StringIO()):
@@ -1062,9 +1064,23 @@ class Whole(unittest.TestCase):
         self.assertFalse(self.wait_for(fold)[1]['again'])
 
     def test_two_that_wait_for_one_render_do_not_make_it_twice(self):
-        """The first has ended its engine and gives its turn back, and still reads its master. The second had its turn then, and saw no record."""
+        """The first has ended its engine and gives its turn back, and still reads its master. The second comes then, or waited while the engine
+        ran and has its turn now."""
+        for early in (False, True):
+            with self.subTest(early=early):
+                self.two(early)
+
+    def two(self, early):
         program, starts = self.maker()
-        busy, go, real = threading.Event(), threading.Event(), pace.closed.sha
+        before = starts()
+        busy, go, real, exit_ = threading.Event(), threading.Event(), pace.closed.sha, pace.Started.__exit__
+        runs, tickets = threading.Event(), lambda: [*self.locks.glob('whole/*.txt'), *self.locks.glob('queue/*.txt')]
+
+        def ends(its, *given):
+            if early and not runs.is_set():
+                runs.set()
+                self.assertTrue(self.until(lambda: len(tickets()) == 2))
+            exit_(its, *given)
 
         def slow(path):
             if Path(path).name == 'master.tiff' and not busy.is_set():
@@ -1072,19 +1088,20 @@ class Whole(unittest.TestCase):
                 go.wait(LONG)
             return real(path)
         got = []
-        fold = lambda: got.append(render.fold(self.shots, program=program))
-        with mock.patch.object(pace.closed, 'sha', slow), contextlib.redirect_stdout(io.StringIO()):
-            first = threading.Thread(target=fold)
+        fold = lambda: got.append(render.fold(self.shots, program=program, out=self.root / f'out-{early}'))
+        with (mock.patch.object(pace.closed, 'sha', slow), mock.patch.object(pace.Started, '__exit__', ends),
+              contextlib.redirect_stdout(io.StringIO())):
+            first, second = threading.Thread(target=fold), threading.Thread(target=fold)
             first.start()
-            self.assertTrue(busy.wait(LONG))
-            second = threading.Thread(target=fold)
+            self.assertTrue((runs if early else busy).wait(LONG))
             second.start()
-            second.join(1)
+            self.assertTrue(busy.wait(LONG))
+            second.join(3 if early else 1)
             self.assertTrue(second.is_alive())                                  # it waits for that one
             go.set()
             first.join(LONG)
             second.join(LONG)
-        self.assertEqual((starts(), sorted(r['again'] for r in got), len({r['folder'] for r in got})), (1, [False, True], 1))
+        self.assertEqual((starts() - before, sorted(r['again'] for r in got), len({r['folder'] for r in got})), (1, [False, True], 1))
 
     def test_what_is_kept_and_cannot_be_read_now_starts_nothing(self):
         """A render's record, its master, its program, a file that a switch names, and a window's note: in each way in which a read fails."""
