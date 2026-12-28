@@ -367,9 +367,10 @@ def layer(S, light=None, *, name='', before=None, after=None, inside=None, at=(0
         develop(S).whole(), which has it on the grid of S, take it off again with undo, and draw the mask from the two.
     The black ground: a layer lights it in both places where it lies, and nothing beside itself. Before the curve the
         ground key does not take it off again: a light of 0.02 on pure black came out at 86 of 255 before the curve and at
-        5 after it. So the call develops the place with and without the layer and says how many pixels of pure black it lights. It says too when it could not
-        measure that. No word of it means that nothing in the layer's place was pure black before, so there was nothing to
-        compare: a ground at 1 of 255 can be lit and nobody says so. Keep the ground out of inside=.
+        5 after it. So the call develops the place with and without the layer and says how many pixels of pure black it
+        lights. It says too when it could not measure that. No word of it means that nothing in the layer's place was pure
+        black before, so there was nothing to compare: a ground at 1 of 255 can be lit and nobody says so. Keep the ground
+        out of inside=.
     Example:
         import numpy as np
         from bench.history import layer, undo
