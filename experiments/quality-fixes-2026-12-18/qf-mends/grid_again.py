@@ -1,4 +1,4 @@
-"""The cells of the grid before and after the small round, by three counts: python -B grid_again.py   (after: out/finished-both-2.npy, and the files' own frame)
+"""The cells of the grid before and after the small round, by three counts: python -B grid_again.py [both-3]   (after: out/finished-both-2.npy, or the one named, and what it was made from)
 
 The call; the first reader's rule in the frame of the file, as qf-stripes counts; and the same rule in the frame of `through`, 44 columns off, as the reviewer of this lane counts, by the mean and in each colour.
 Both sample a cell of 8 px at its middle, and 44 is no multiple of 8: so they look at other px, and their counts differ."""
@@ -26,12 +26,14 @@ def rule(a, each=False):
 
 if __name__ == '__main__':
     cells, frames = {}, {}
-    for name in ('newer', 'both', 'both-2'):
+    last = (sys.argv[1:] or ['both-2'])[0]
+    before = {'both-2': 'both', 'both-3': 'both-2'}[last]
+    for name in ('newer', before, last):
         a = np.asarray(file(name))
         wide_ = np.pad(a, ((0, 0), (X, 0), (0, 0)))                             # the file's frame at the left; what lies at its right is black
         cells[name] = {'the call': {(c['x'], c['y']) for c in stripes(a).cells}, 'the call, in the file\'s frame': {(c['x'] - X, c['y']) for c in stripes(wide_).cells},
                        'the first reader\'s rule, in the file\'s frame': {(x - X, y) for x, y in rule(wide_)}, 'the same in the frame of through': rule(a), 'and in each colour': rule(a, True)}
         del a, wide_
     for how in cells['newer']:
-        n, b, c = (cells[q][how] for q in ('newer', 'both', 'both-2'))
+        n, b, c = (cells[q][how] for q in ('newer', before, last))
         print(f'{how}: newer {len(n)}, before the round {len(b)}, after {len(c)}; new', [(x, y - Y) for x, y in c - b], 'gone', [(x, y - Y) for x, y in b - c])

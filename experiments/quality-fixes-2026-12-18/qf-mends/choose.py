@@ -129,3 +129,6 @@ AGAIN_SHOWN = [('two', 2576, 2977, 132, '1. The fine upright lines in the middle
     'On a whole screen nothing is seen of it. From 3 times on the lines, rings and smears at such places are gone.',
     'The black ground is unchanged. For this photograph only.',
 ]
+# The last disc, the reviewer's with the reviewer's radius, on top of the eight
+TOOTH = [(3926, 5507, 3, 'the second tooth of the fringe under a glint')]
+TOOTH_SHOWN = AGAIN_SHOWN[:-1] + [[s.replace('last eight small', 'last nine small') for s in AGAIN_SHOWN[-1]]]

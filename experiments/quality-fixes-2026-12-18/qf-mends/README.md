@@ -467,6 +467,21 @@ ones are gone. Five small ones are new or higher at the edges of discs, by up to
 A slip: for a minute and a half two Python jobs of this lane ran at once again, since a search went on
 in the background when the next was started. Both ended well.
 
+## The last disc
+
+The reviewer looked at the file with the eight discs, at b899c9695, and asked for one more, by the strict
+rule alone. The fringe under a glint has two teeth. The disc at 3919,5506 holds the first, and the second
+lies just past its edge.
+
+**The lines, committed before the first run:**
+
+1. The newer final's light goes back at 3926,5507, radius 3, gone 4 px farther. No px beyond that moves
+   from the file in `both-2`.
+2. The green of the tooth is back at the newer final's height, 18.
+3. The grid: no count higher than before, and no cell new.
+4. No px of the black ground is lit.
+5. The places 4068,5270; 1731,2614; 4206,4224; 2584,2985 and 2483,4504 stay as they are.
+
 ## Where the bench did not carry the work
 
 - `lost` ends a place at its cells of 16 px and not where the fault ends. That made the five borders.
