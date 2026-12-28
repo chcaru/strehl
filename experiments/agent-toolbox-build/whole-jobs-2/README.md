@@ -290,23 +290,28 @@ name was told as if there were none.
 
 **The same elsewhere.** What is kept and cannot be read now is no reason to make it again. A render's
 `run.json`, a file that a switch names, and the note of a kept window were each taken for missing, or
-ended in a traceback. All three are refused in words now, and nothing starts. Where a window is filled and its note cannot be written, the call
-names the folder that opens it. Windows' numbers for "no memory" (12, 1455 and two more) count as
-`MemoryError` does: tried again for half a minute, then said in words. Also where the engine cannot be
-started for it.
+ended in a traceback. All three are refused in words now, and nothing starts. Where a window is filled
+and its note cannot be written, the call names the folder that opens it. Windows' numbers for "no
+memory" (12, 1455 and two more) count as `MemoryError` does: tried again for half a minute, then said in
+words. Also where the engine cannot be started for it.
 
 **The wait at the end of a job** has a test: the block is not over while a program of the job lives,
 and one that never goes is waited for a minute and no longer. It worked, so the test was seen to fail
 on breakages alone.
+
+**36 breakages**, each of one line in a copy of the bench or of the script, and each caught by the test
+named for it. Two were not at first: that the folder says what it is before the start, and that a call
+looks again when its turn has come. The two tests ask that now.
 
 ## No folder of a whole job lies among shots
 
 `BENCH_MEASURED`, set to a capture folder, had the figures of a job laid into it. `BENCH_MEASURED`,
 `BENCH_LOCKS`, `BENCH_HOME` and `BENCH_STORE` are now looked at before a whole job writes anything, and
 the folders of `out=` and `trace=` with them. Refused is a folder with shots, one below it, and one that
-holds it. `apart` in `whole.py` does it, with `closed.refuse` and `closed.is_capture`. It looks one level
-down, not deeper: a made stack in the store lies two levels down, and the store is not to be refused for
-that. Small jobs still ask `closed.folder` alone, which does not see a folder that holds captures.
+holds it. `apart` in `whole.py` does it, with `closed.refuse` and `closed.is_capture`. It looks one
+level down, not deeper: a made stack in the store lies two levels down, and the store is not to be
+refused for that. Small jobs still ask `closed.folder` alone, which does not see a folder that holds
+captures.
 
 ## A name written by numbers
 
@@ -318,14 +323,67 @@ now known in either form, as JSON, Python and Rust write it, in capitals too. A 
 | Set | What it read of the PC | Now |
 | --- | --- | --- |
 | guards | one test starts the studies' program, which keeps 8 GB for others | that Python is told that 64 are free |
-| p1 | the bench ends a program under 10 GB; a hold of nine seconds; waits of 30 | 64 are free; it holds until a file says go; it waits for 600 |
+| p1 | the bench ends a program under 10 GB; two holds of nine and four seconds; waits of 30; real seconds in twelve more tests | 64 are free; both hold until a file says go; it waits for 600; a planted clock |
 | m1 | the same 10 GB, and it truly takes 3 | looks once before it begins, and skips in words what needs a strehl |
 
 m1 asks Windows for the 3 GB and gives them back, so a limit on its own program counts too. And 6 must
 be free. `with-a-program.py` says `SKIPPED` for such a set, counts it in its last line ("10 of 11 sets
-well, 1 SKIPPED FOR WANT OF ROOM (bench-m1)") and ends with 1, for nothing is known of what was not asked.
+well, 1 SKIPPED FOR WANT OF ROOM (bench-m1)") and ends with 1, for nothing is known of what was not
+asked.
 
-SQUEEZETABLE
+**No rule about real seconds in p1.** `Clock` stands in for the time of `pace.py` or `closed.py`: a
+second is over when the bench has slept it, however slow the PC is, and what happens "after 60 seconds"
+happens then. So the nine tests of who waits, and for how long, ask the bench's own 90 seconds now and
+not a made one. The same clock closes the file that somebody reads in two more. What a set of its own
+waits for has 600 seconds to come, and what has not come by then never will. One test still rests on
+real seconds: `test_many_who_write_one_file_at_once`, eight threads and a hundred tries each, with 20
+seconds for them where the bench gives two. Five tests look for a while that something does NOT happen.
+A slow PC makes them ask less, and never makes them fail. Ten breakages of the bench, each caught.
+
+MEASURED, on a PC that other lanes used: the classes `Turns` and `Written` 20 times without a failure, ten
+of them five at a time, and the test of the second thread 80 times. 200 of the class beside a load were
+asked for and are owed: under 12 GB were left. So is p1 with a strehl since the clock was planted; it
+passed whole with one just before (70), and passes without one (70, 35 skipped).
+
+Before each set `with-a-program.py` now looks at `quiet.flag` and at the memory, and waits while the flag
+stands or under 12 GB are left. It says why once a minute. With `--no-wait` it ends there, with 3. It used
+to say in its head that it must not run beside the flag, and did not look.
+
+The squeeze lay in the set's own programs, never on the PC: a made figure of the free memory, a limit on
+the memory of the set and all that it starts, or each new Python ten seconds late. MEASURED:
+
+| Set | Squeeze | Main | Now |
+| --- | --- | --- | --- |
+| guards | 9 GB free | the study's test fails | 64 pass |
+| guards | may ask for 1.5 GB in all | not run | 64 pass |
+| p1, the turns | each Python ten seconds late | 2 of 27 tests fail | 27 pass |
+| p1, with a strehl | 9 GB free | not run | 70 pass |
+| m1, with a strehl | 9 GB free | not run | 43 pass |
+| m1, with a strehl | 4 GB free | not run | 22 pass, 21 skip in words |
+| m1, with a strehl | may ask for 2.5 GB in all | not run | 22 pass, 21 skip in words |
+
+## A stranger with the number of the child
+
+`test_a_program_that_ends_leaves_nothing_behind` failed once on main beside four busy lanes: a program
+that should have ended was seen to live. Either the bench had left it, or the test took another program
+for it. The test knew the child by its number, and by a birth before two seconds after the child's file.
+
+| Asked | MEASURED |
+| --- | --- |
+| How soon a number comes again, 440 small Pythons a second | 2.9 s after the birth of the first |
+| The same, 221 a second with 30 threads each | 0.9 s |
+| The same, 23 a second with 30 threads each | 7.1 s |
+| `Started` left a program, 200 runs of the class beside starting Pythons | 0 of 200 |
+| Windows did not say how many of a job live | 0 of 2000 |
+| Windows did not take the end of a job | 0 of 2000 |
+
+So nothing was found against `Started`, and the test could be wrong: threads take their numbers from the
+same store, and a PC that starts many gives a number out again within its two seconds. That this was it
+on that day is ARGUED, for the failure did not come again. The test also gave the child five seconds to
+be gone, and gives it 600 now. The child writes its birth beside its number now, and only a program with
+both is the child. A planted stranger was taken for the child by the old probe, which would also have
+ended it. The made engine of the whole jobs' tests asked by the number too, and is mended in the same
+way: who was born after the file did not write it.
 
 ## The one real fill
 
@@ -348,8 +406,8 @@ The keeper's own dry run is owed, for a lane does not open the folder of a captu
 
 ## What is open
 
-- Where a ticket in the lock folder can be neither renamed nor deleted for five seconds, it stays, and the
-  next whole job of the same program waits behind it. Seen under a planted error alone.
+- Where a ticket in the lock folder can be neither renamed nor deleted for five seconds, it stays, and
+  the next whole job of the same program waits behind it. Seen under a planted error alone.
 - **No real job has run on this code.** The learning, the rule and the line are proven on made stacks
   alone. UNVERIFIED on a real one.
 - The first fill of a stack still uses the table, though a render of it was measured. So does the
