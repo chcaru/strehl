@@ -80,7 +80,7 @@ class Outlines(unittest.TestCase):
             a[line > 0] = int(65535 * 12.92 * 8 / DN)                       # eight steps of the sensor
             o = bench.outline(a)
             self.assertEqual(bool(o.body[line > 0].mean() > .8), held, x0)
-            self.assertEqual(any(u.name in ('faint hair', 'loose hair') and u.box[2] > 60 for u in o.unsure), held)
+            self.assertEqual(any(u.name in ('faint hair', 'loose hair') and u.box[0] > 700 for u in o.unsure), held)
 
     def test_skin_as_black_as_the_ground_is_found_by_its_specks(self):
         r = np.random.default_rng(3)
