@@ -7,8 +7,9 @@
 //! - The settings are those that the render was asked for with. What was changed while it
 //!   ran is taken back by one step of Strehl's, in the new place only.
 //!
-//! A history that cannot be read whole does not go along. The new place then begins one of
-//! its own, and says so for as long as it is there.
+//! A layer whose pixels do not come, for the disk is full, stops nothing: the history says for
+//! good which came and which did not. One that cannot be read whole does not go along. The new
+//! place then begins one of its own, and says so for as long as it is there.
 use super::*;
 
 /// How Strehl signs what it does for a new render.
@@ -20,10 +21,20 @@ pub(super) const NOT_ALONG: &str = "the history of the picture that this render 
 /// just come: its picture and its settings lie there already. Where there is none, there is
 /// nothing to do.
 pub fn history_for_a_new_render(from: &Path, to: &Path) -> Result<()> {
-    let settings = read_settings(to)?.unwrap_or_default();
+    let mut settings = read_settings(to)?.unwrap_or_default();
+    let mut layers = Vec::new();
+    let mut files = Vec::new();
     let along = match History::open(from) {
         Ok(None) => return Ok(()),
-        Ok(Some(history)) => history.rendered_to(to, &settings),
+        Ok(Some(history)) => {
+            for line in history.lines() {
+                files.extend(line.files.iter().map(|f| f.sha256.clone()));
+                if line.kind == LAYER {
+                    layers.push(format!("\u{201c}{}\u{201d} (step {})", line.name, line.n));
+                }
+            }
+            history.rendered_to(to, &settings)
+        }
         Err(why) => Err(why),
     };
     let Err(why) = along else { return Ok(()) };
@@ -36,9 +47,20 @@ pub fn history_for_a_new_render(from: &Path, to: &Path) -> Result<()> {
     for half in [history_path(to), history_spare_path(to)] {
         let _ = std::fs::remove_file(half);
     }
+    let folder = history_files_path(to);
+    for file in files {
+        let _ = std::fs::remove_file(folder.join(file));
+    }
+    let _ = std::fs::remove_dir(folder); // if nothing else lies there
+    settings.layers.clear();
+    let settings = settings.numbered();
+    let none = match layers.is_empty() {
+        true => String::new(),
+        false => format!("None of its layers came along: {}. ", layers.join(", ")),
+    };
     let said = format!(
         "{NOT_ALONG} did not come along, so what you held there and how far agents may go does not \
-         count here: say it again. The old picture keeps its history. Why: {why:#}"
+         count here: say it again. {none}The old picture keeps its history. Why: {why:#}"
     );
     History::begin_as(to, &settings, false, &said)?;
     Ok(())

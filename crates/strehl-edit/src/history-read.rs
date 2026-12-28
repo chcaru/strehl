@@ -344,7 +344,7 @@ pub(super) fn sane(line: &Line) -> Result<()> {
 }
 
 /// The line, or its number where that can be read, and what is wrong.
-fn understood(text: &[u8]) -> Result<Line, (Option<u64>, String)> {
+pub(super) fn understood(text: &[u8]) -> Result<Line, (Option<u64>, String)> {
     let error = match serde_json::from_slice::<Line>(text) {
         Ok(line) => match sane(&line) {
             Ok(()) => return Ok(line),
@@ -478,7 +478,7 @@ impl History {
                     history.torn += 1;
                 }
                 Err(wrong) => {
-                    history.damaged(text, wrong.0, (start(text), expected, next));
+                    history.damaged(text, (start(text), expected, next));
                     bad.push(wrong);
                 }
             }
@@ -551,7 +551,7 @@ impl History {
                     let second =
                         worth(line.n, link(&line, text), text) > worth(line.n, there, before);
                     let wrong = if second { before } else { text };
-                    self.damaged(wrong, Some(line.n), (start(wrong), line.n, None));
+                    self.damaged(wrong, (start(wrong), line.n, None));
                     if let Some(damage) = self.damage.last_mut() {
                         (damage.second, damage.newer) = (true, false);
                     }
