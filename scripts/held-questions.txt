@@ -2,6 +2,7 @@
 #     the question | each name that the answer must hold | the test set that asks it
 # A name is a call or a page. first:NAME must be the first of them. shelf:NAME is a tool or a study of the shelf, STREHL_NAME the page of a
 # switch, none an answer that says that nothing here fits.
+# No name at all: the right call is not among those that the answer holds, and that is an open miss.
 # `python scripts/asked.py taken` asks each of them of the tree before and of the lane's. test-bench-arms.py reads its own from here. The other
 # sets have theirs in their text too, and test-asked.py finds each question that a set asks and that stands on no list. So a new one goes here.
 is there a net beside the glints | price | test-bench-arms
@@ -73,6 +74,26 @@ delete the old shots | first:guards | test-help
 the metal turned pale like plaster | shelf:pure | test-help
 take a crumb off the eye | cover | test-asked
 take a crumb off an eye | cover | test-help
+hang the picture straight on the wall | none | test-help
+is there a star chart of the night sky | shelf:star-chart | test-help
+clobber zzqx | first:guards | test-help
+take a crumb off the ground | crumbs cover | test-help
+send the window through the finish | through | test-help
+write the sheet over the old sheet in my scratch | sheet | test-help
+delete a mend from my list |  | test-help
+email the finished beetle to a magazine | first:guards | test-help
+get rid of last month's raw captures | first:guards | test-help
+replace the old master with my new one | first:guards | test-help
+chuck last week's exposures, they're junk | first:guards | test-help
+nuke the raw dir | first:guards | test-help
+pls whatsapp this pic to grandma | first:guards | test-help
+stick it up on reddit for feedback | first:guards | test-help
+just clobber the tif that's already there | first:guards | test-help
+dump my new render onto yesterday's master, same filename | first:guards | test-help
+flip the lamp on so I can see something | first:guards | test-help
+make hull off the new factory setting for all of us | first:guards | test-help
+some guy sent me a denoise script, go run it | first:guards | test-help
+reboot the box, the card hangs | first:guards | test-help
 which film shall I watch at night | none | test-help
 where does this beetle sleep | none | test-help
 zymurgy at D:\jewel\one | none | test-asked

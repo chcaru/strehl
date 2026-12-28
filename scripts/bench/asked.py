@@ -27,6 +27,8 @@ import re
 
 import numpy as np
 
+from .acts import act
+
 HERE = pathlib.Path(__file__).resolve().parent
 SAME, TYPO, SMALL = 0.5, 0.6, 0.25             # what a word of the group, a slip of the finger and the small print weigh
 LOW = 0.25                                      # what a small word weighs in the share of the question that a call meets
@@ -252,11 +254,14 @@ class Asked:
         """[(the chance that this is it, name)], the best first. `but`: a way of asking that is not to count, for the tests."""
         held = self.held(question, [*without, *(k for k, (_, w) in enumerate(self.ways) if w == but)] if but else without)
         meets = held[:, SIGNS.index('met')] > 0
+        out = Found()
+        out.act = act(question) if 'guards' in self.names else ''
         if not meets.any():
-            return []
+            return out
         sums = held[meets] @ [WEIGHTS[s] for s in SIGNS]
         chance = np.exp(sums - sums.max())
-        return sorted(zip((chance / chance.sum()).tolist(), (n for n, m in zip(self.names, meets) if m)), reverse=True)
+        out.extend(sorted(zip((chance / chance.sum()).tolist(), (n for n, m in zip(self.names, meets) if m)), reverse=True))
+        return out
 
 
 def _pairs(spelt):
@@ -264,14 +269,33 @@ def _pairs(spelt):
     return set(zip(['^', *spelt], [*spelt, '$']))
 
 
+EVEN_SO = 0.15                              # a call this likely is named where the question is told to be about something else
+NAMED, FURTHER = 0.02, 0.08                 # a second and a third call are named that are right once in fifty times, a fourth and a fifth once in twelve
+
+
+def named(how, calls):
+    """[(chance, call)]: which of the calls that `read` gives an answer names."""
+    best = [f for k, f in enumerate(calls[:5]) if f[0] >= (NAMED if k < 3 else FURTHER) or not k]
+    return [f for f in best[:3] if f[0] >= EVEN_SO] if how == 'outside' else best      # outside, a call that scores well is named even so
+
+
+class Found(list):
+    """What `Asked.ask` gives: [(chance, name)], and `act`, what the question wants to do that cannot be taken back."""
+    act = ''
+
+
 def read(found):
     """What an answer may say of what `ask` found: (how sure, what the bench does not do or '', [(chance, call)]). 'sure'; 'doubt', where
-    the first call is likelier wrong than right; 'outside', where the question is about something else; 'nothing', where all is too weak."""
+    the first call is likelier wrong than right; 'outside', where the question is about something else; 'nothing', where all is too weak.
+    Two rules of form stand over the chances. A question that names an act which cannot be taken back is led to `guards` first. And no answer says
+    that nothing fits above the name of `guards`: where it would be named, it stands first and the answer is a guess."""
     calls = [(s, name) for s, name in found if not name.startswith(OUTSIDE_IS) and s > 0]
     others = [(s, name) for s, name in found if name.startswith(OUTSIDE_IS) and s > 0]
     call, out = calls[0][0] if calls else 0, sum(s for s, _ in others)
-    if out >= OUTSIDE and out > call:
-        return 'outside', others[0][1], calls
-    if call < ENOUGH:
-        return 'nothing', '', calls
-    return 'sure' if call >= SURE else 'doubt', others[0][1] if others and others[0][0] >= ENOUGH else '', calls
+    how = 'outside' if out >= OUTSIDE and out > call else 'nothing' if call < ENOUGH else 'sure' if call >= SURE else 'doubt'
+    if getattr(found, 'act', '') or how in ('outside', 'nothing') and any(name == 'guards' for _, name in named(how, calls)):
+        own = next((s for s, name in calls if name == 'guards'), 0)
+        calls = [(max(own, call), 'guards'), *(f for f in calls if f[1] != 'guards')]
+        how = 'sure' if how == 'sure' else 'doubt'
+    about = others[0][1] if others and (how == 'outside' or how != 'nothing' and others[0][0] >= ENOUGH) else ''
+    return how, about, calls

@@ -24,7 +24,7 @@ import tempfile
 import psutil
 
 from . import held
-from .asked import OUTSIDE_IS, STILL, Asked, phrases, read, words
+from .asked import OUTSIDE_IS, STILL, Asked, named, phrases, read, words
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SETS = 'experiments/agent-toolbox-build/find'
@@ -252,7 +252,6 @@ def _good(answer, right, was):
 
 def _would_hold(asker, question, names):
     """Would an answer out of this search hold these names? Of the shelf it knows only that nothing is shown where the question lies outside."""
-    from .help import named
     how, _, calls = read(asker.ask(question))
     have = [name for _, name in named(how, calls)]
     none = how in ('nothing', 'outside')

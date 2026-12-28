@@ -243,7 +243,8 @@ def help(what=None, *, run=False):
     """Shows every call on one screen, the page of one, or the nearest to what you want.
 
     When: I do not know what there is, or what it is called.
-    Changes: nothing. A search that finds nothing is written down on this PC, for whoever mends the help.
+    Changes: no picture. It writes your question, without paths, into the file asked-questions.txt in the folder of BENCH_STORE;
+        BENCH_ASKED_LOG=off stops that. One that finds nothing goes into help-found-nothing.txt too.
     Group: Beside the calls
     Asked as: manual, man, documentation, instructions, how do I, list of calls, commands, what can I do
     Arguments:
@@ -776,20 +777,10 @@ BY_HAND = ("By hand, on a picture: look(your_function, at=(x, y)) shows what cod
            'you its light as an array, and window(...) every shot of a place. put keeps what you wrote for the next animal.')
 
 
-EVEN_SO = 0.15                              # a call this likely is named where the question is told to be about something else
-NAMED, FURTHER = 0.02, 0.08                 # a second and a third call are named that are right once in fifty times, a fourth and a fifth once in twelve
-
-
 @functools.lru_cache(maxsize=2)
 def _ready_to_ask(cards):
     from .asked import Asked
     return Asked(cards)
-
-
-def named(how, calls):
-    """[(chance, call)]: which of the calls that `asked.read` gives an answer names."""
-    best = [f for k, f in enumerate(calls[:5]) if f[0] >= (NAMED if k < 3 else FURTHER) or not k]
-    return [f for f in best[:3] if f[0] >= EVEN_SO] if how == 'outside' else best      # outside, a call that scores well is named even so
 
 
 def _study_even_so(words, asker):
@@ -818,14 +809,16 @@ def search(words):
     the question is about what the bench does not do, the answer says so, and how it goes by hand. Such an answer is written down.
     Where the first call is a guess, it says that too, and names the next as its equals."""
     from . import gathered
-    from .asked import read
+    from .asked import named, read
     every = list(_cards())
     cards = {name: (kind, sentence, said, little) for kind, name, sentence, said, little in every if kind != 'word'}
     asker = _ready_to_ask(tuple((name, f'{sentence}, {said}', little) for name, (_, sentence, said, little) in cards.items()))
-    how, about, calls = read(asker.ask(words))
+    found = asker.ask(words)
+    how, about, calls = read(found)
     best = named(how, calls)
     fits, outside = how in ('sure', 'doubt'), how == 'outside'
     gathered.note(words, how, [name for _, name in best[:3]])
+    before = best and best[0][1] == 'guards' and getattr(found, 'act', '')
     tools, a_tool = _shelf(words)
     if not fits:
         note = _home() / 'help-found-nothing.txt'
@@ -835,6 +828,8 @@ def search(words):
                      f'Nothing here fits "{words}", as far as its words go. ') + (asker.says[about] if outside else BY_HAND) + f' It is written down in {note}, for '
                     f'whoever mends the help. {SHELL} shows every call on one screen.', 98)
         out += ['', 'If it is about a photograph after all, the nearest, and none is certain:' if outside else 'Nearest, and none is certain:'] if best else []
+    elif before:
+        out = [*_wrap(f'Read guards before you {before}: it says what cannot be taken back, and whom to ask. Nearest to "{words}":', 98), '']
     elif how == 'doubt':
         out = _wrap(f'Nearest to "{words}", but this is a guess: where no call stands out, as here, the first name is wrong nearly every other '
                     'time. Read these as equals:', 98) + ['']

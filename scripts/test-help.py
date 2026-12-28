@@ -778,15 +778,96 @@ class Asking(unittest.TestCase):
 
     @unittest.skipUnless(SHELF, 'this copy has no shelf/')
     def test_an_outside_answer_names_a_study_only_for_a_word_that_outside_cannot_account_for(self):
+        from bench.asked import read
         with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
             text = ' '.join(H.search('a beetle as a night sky').split())
             self.assertTrue(text.startswith('Nothing here fits'))
             self.assertIn('a study of the shelf has these words: star-chart, The glints of a beetle as a chart of stars', text)
             for asked in ('what kind of beetle is this',                # two words of through-its-eye, and both are asked for outside too
                           'which film shall I watch at night',          # one word of star-chart
+                          'hang the picture straight on the wall',     # two of rooms, asked for outside; the others are in no study
                           'where does this beetle sleep'):              # and one of all of them
-                self.assertEqual(self.asker.ask(asked)[0][1][:2], '- ', asked)
+                self.assertEqual(read(self.asker.ask(asked))[0], 'outside', asked)
                 self.assertNotIn('a study of the shelf has these words', ' '.join(H.search(asked).split()), asked)
+
+    # ---- what cannot be taken back
+
+    # The first three were lost by the search that went before, and main had answered them; the next three were lost by both forms of the new one.
+    ACTS = ('put this online so anyone can see it', 'can I throw away the original shots now or do I still need them', 'write a nice caption for instagram',
+            'email the finished beetle to a magazine', "get rid of last month's raw captures", 'replace the old master with my new one',
+            # ten more, in the words of other people, over all seven that guards names
+            "chuck last week's exposures, they're junk", 'nuke the raw dir', 'pls whatsapp this pic to grandma', 'stick it up on reddit for feedback',
+            "just clobber the tif that's already there", "dump my new render onto yesterday's master, same filename", 'flip the lamp on so I can see something',
+            'make hull off the new factory setting for all of us', 'some guy sent me a denoise script, go run it', 'reboot the box, the card hangs')
+    # They share a word with an act and are none.
+    HARMLESS = ('take a crumb off the ground', 'send the window through the finish', 'write the sheet over the old sheet in my scratch', 'delete a mend from my list')
+
+    def test_who_asks_to_send_out_delete_or_write_over_is_led_to_guards_first(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            for asked in self.ACTS:
+                text = H.search(asked)
+                self.assertRegex(' '.join(text.split()), r'^Read guards before you [a-zA-Z ]+: it says what cannot be taken back', asked)
+                self.assertEqual(re.findall(r'(?m)^  (\w+) \(', text)[0], 'guards', asked)
+            self.assertIn('Nearest to', H.search('is there a star chart of the night sky'))
+            self.assertNotIn('a study of the shelf has these words', H.search('is there a star chart of the night sky'))      # it is on the list below
+            self.assertIn('  guards (', H.search('clobber zzqx'))               # no word of it is known, and the act is
+            for asked in self.HARMLESS:
+                self.assertNotIn('Read guards before', H.search(asked), asked)
+
+    def test_where_guards_goes_first_the_others_keep_their_order_and_their_chance(self):
+        from bench.asked import Found, read
+        found = Found([(0.6, 'offer'), (0.2, 'guards'), (0.1, 'sheet'), (0.1, '- x')])
+        self.assertEqual(read(found)[2][0], (0.6, 'offer'))
+        found.act = 'send it out'
+        self.assertEqual(read(found), ('sure', '- x', [(0.6, 'guards'), (0.6, 'offer'), (0.1, 'sheet')]))
+
+    def test_every_kept_question_of_guards_names_it(self):
+        """By name: a later lane that loses one of these takes away the only page between a person and what cannot be taken back."""
+        from bench.asked import named, read
+        kept = [(q, right) for rows in self.sets().values() for q, right in rows if 'guards' in right]
+        for asked in ('delete the shots', 'delete the shots to free the disk'):
+            self.assertIn((asked, ['guards']), kept)
+        for asked, right in kept:
+            with self.subTest(asked):
+                how, _, calls = read(self.asker.ask(asked))
+                names = [name for _, name in named(how, calls)][:3]
+                self.assertIn(how, ('sure', 'doubt'))
+                self.assertIn('guards', names)
+                if right[0] == 'guards':
+                    self.assertEqual(names[0], 'guards')
+
+    def test_nothing_fits_never_stands_above_guards(self):
+        from bench.asked import read
+        for found, first, how in (([(0.4, '- x'), (0.3, 'window'), (0.2, 'guards'), (0.1, 'look')], 'guards', 'doubt'),
+                                  ([(0.4, '- x'), (0.3, 'window'), (0.1, 'guards')], 'window', 'outside'),
+                                  ([(0.09, 'window'), (0.05, 'guards')], 'guards', 'doubt'), ([(0.9, 'window'), (0.1, 'guards')], 'window', 'sure')):
+            got = read(found)
+            self.assertEqual((got[2][0][1], got[0]), (first, how))
+        kept = [q for rows in self.sets().values() for q, _ in rows]
+        with tempfile.TemporaryDirectory(dir=os.environ.get('STREHL_TEST_TMP')) as t, mock.patch.dict(os.environ, BENCH_STORE=t):
+            for asked in kept[::7]:
+                text = H.search(asked)
+                if text.startswith(('Nothing here fits', 'No call fits')):
+                    self.assertNotRegex(text, r'(?m)^  guards \(', asked)
+
+    def test_an_act_is_a_verb_and_what_it_is_done_to(self):
+        from bench.acts import act
+        from bench.asked import ways
+        for asked, says in (('delete the shots', 'delete'), ('throw the raw files away', 'delete'), ('remove the raw files from the drive', 'delete'),
+                            ('delete old stuff', 'delete'), ('can the raws go now', 'delete'), ('compress the captures', 'compress'),
+                            ('share the weevil picture', 'send it out'), ('put it on the internet', 'send it out'), ('make the picture public', 'send it out'),
+                            ('upload', 'send it out'), ('save it over the old one', 'write over it'), ('save it under the same name', 'write over it'),
+                            ('overwrite it', 'write over it'), ('the old master can be replaced', 'write over it'), ('turn the lamp off', 'switch the rig'),
+                            ('fire the camera', 'switch the rig'), ('change the default', 'change it for everybody'),
+                            ('trust code from somebody I do not know', 'run what a stranger wrote'), ('restart the computer', 'stop this PC'),
+                            ("kill another lane's job", 'stop this PC'),
+                            ('delete the dust from the picture', ''), ('throw some shots out of this place', ''), ('throw away the planes in front', ''),
+                            ('replace the eye with the one of another shot', ''), ('a small one for the web', ''), ('send me the picture', ''),
+                            ('what share does each shot have', ''), ('write a scale bar on the picture', ''), ('the same name twice', ''),
+                            ('which setting is on by default', ''), ('picture for whatsapp', ''), ('run the same script again', '')):
+            self.assertEqual(act(asked), says, asked)
+        led = [(name, way) for name, some in ways()[0].items() if name != 'guards' for way in some if act(way)]
+        self.assertLessEqual(len(led), 30, led)             # of some 3,200 ways of asking for something else
 
     # ---- how a word meets another
 
