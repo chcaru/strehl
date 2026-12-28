@@ -237,6 +237,28 @@ with its planes named, `finish`, `through` with `.lay`, and `render.held`. Anoth
 drew crops, were not kept. The first result that can be repeated, the five wider merges, stood within
 a minute of the start.
 
+## Both changes in one file
+
+The owner has two candidates beside the newer final: the one without the grid
+([qf-stripes](../qf-stripes/README.md)) and the third one of this lane. This part lays the mends into
+the merge without the grid, takes that through the same kept finish, and makes one file.
+
+### The lines, written and committed before the first run
+
+Set by the root session. **Touched** means: by the first change, a px at which the merge without the
+grid differs from the newer merge by a bit; by the second, a px at which a mend's mask is not 0. The
+**reach** is 48 px, the finish's. Each line has an input that must fail it, and that is run too.
+
+| Line | What must hold | What must fail it | How it can be fooled |
+| --- | --- | --- | --- |
+| 1 | Farther than the reach from both changes, the new file is the newer final px for px. The count that is not, and why | One px planted there, by one code of 65,535: the count must be 1 | It is blind to nothing there. But a wide "touched" makes it easy, so the px that are asked are counted |
+| 2 | Within the reach of one change alone, the new file is that change's candidate. The count that is not, and the largest step | The other candidate in the place of the right one: thousands must differ. And one planted px | A fault that a candidate has already is taken over unseen. The px within the reach of both are not asked here and are counted |
+| 3 | At the two places where both changes meet, 4420,4852 and 3668,2592 in px of the merge: no grid line comes back, and no light is lost against either candidate. Shown at 5 times | The newer final in the place of the new file, for the grid. A light wiped by hand, for the search | An eye that knows what it looks for. The grid count sees no grid narrower than 8 px |
+| 4 | Colour by colour against the newer final: 0 real specks dimmer by over a fifth. The 31 specks kept by hand in the candidate without the grid, and the ten discs, keep their light | 20 points wiped in one colour: all must be named. And the older try without the grid from before its specks were put back: the list of 31 must fail there | The search finds a quarter to a half of faint lights (the reviewer's figure). Outside the three windows no shot says what is real, and there it is the eye alone |
+| 5 | 0 px lit that are black in the newer final | The candidate without the grid: its 2 px must be named | If the two px are set to black by hand, the line is met by that hand and not by the finish: it is said how many |
+| 6 | Cells of the grid, by the call and by the first reader's rule, not more than in the candidate without the grid. No hair shorter, thinner or gone against the newer final | The newer final: it must have more cells by both. Five pieces of lines rubbed out by hand: all must be named | The call finds no small patch and no grid under 2 %. A line filter names no hair that is shorter than itself |
+| 7 | No mend farther from its sharp shot than in the third candidate, by more than its disc explains | The newer final in the place of the new file: it must be farther at every mend | The shot is of the planes that the mend is made of. A mend that covers a thing of another depth is not seen |
+
 ## Where the bench did not carry the work
 
 - `lost` ends a place at its cells of 16 px and not where the fault ends. That made the five borders.
