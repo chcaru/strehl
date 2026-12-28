@@ -3,7 +3,7 @@ import ast
 from touched import *                                                           # noqa: F403
 from colours import STEP, fell, height_of, joined, lines, search, wide, ring_, far_ as disc_  # noqa: F401
 S_ = __import__('bench.stripes', fromlist=['without'])
-from choose import HOLD, LAST, OWN
+from choose import GIVE_WAY, HOLD, LAST, OWN
 STRIPES = HERE.parent / 'qf-stripes'
 OLDER = 'G:/strehl-work/qf-stripes/final/green-scarab-a2-no-grid-CANDIDATE-before-specks-2.tif'     # from before 19 of the 31 were put back
 
@@ -66,19 +66,19 @@ def specks(which):
     """Line 4, second half: the 31 specks and the ten discs, colour by colour. A colour counts that stands 4 steps or more in the newer final; it keeps its light at four fifths."""
     old, new, nogrid, third = (file(q) for q in ('newer', which, 'nogrid', 'candidate-3'))
     before = tifffile.imread(OLDER)[:, X:X + old.shape[1]]
-    ten = [('disc', x, y + Y) for v in HOLD.values() for x, y, r in v if (x, y, r) not in OWN] + [('disc', LAST[0], LAST[1] + Y)]
+    ten = [('disc', x, y + Y) for v in HOLD.values() for x, y, r in v if (x, y, r) not in OWN] + [('disc', LAST[0], LAST[1] + Y)] + [('new disc', q[0], q[1] + Y) for q in GIVE_WAY]
     out, failed, older = [], [], 0
     for kind, x, y in [('speck', q[0] - X, q[1]) for q in SPECKS] + ten:
         c = np.s_[y - 3:y + 4, x - 3:x + 4]                                     # its middle: the px that stands highest of all near the place that was written down
         a = height_of(np.asarray(old[y - 12:y + 13, x - 12:x + 13], np.float32) / STEP)[9:16, 9:16]
         i, j, _ = np.unravel_index(a.argmax(), a.shape)
-        u, w = x + int(j) - 3, y + int(i) - 3
+        u, w = (x, y) if kind == 'disc' else (x + int(j) - 3, y + int(i) - 3)
         h = [heights(v, u, w) for v in (old, nogrid, third, new, before)]
         low = [bool(((q < .8 * h[0]) & (h[0] >= 4)).any()) for q in h]
         out.append({'kind': kind, 'x': u, 'y': w - Y, 'newer, no grid, third, new': [[round(float(e)) for e in q] for q in h[:4]], 'fell': low[3]})
         failed += [out[-1]] * low[3]
         older += low[4] and kind == 'speck'
-        print(kind, u, w - Y, *out[-1]['newer, no grid, third, new'], 'FELL' if low[3] else '', '(the older try too)' if low[4] else '')
+        print(kind, u, w - Y, *out[-1]['newer, no grid, third, new'], f'FELL {h[0].round(1)} {h[3].round(1)}; the px itself {(old[w, u] / STEP).round(1)} {(new[w, u] / STEP).round(1)}' if low[3] else '', '(the older try too)' if low[4] else '')
     print('4. of', len(out), 'fell', len(failed), '| of the 31 in the older try without the grid:', older)
     return out
 
@@ -179,7 +179,7 @@ def nearer(which):
     return out
 
 
-def hairs(which, seed=5):
+def hairs(which, seed=5, both_have=False):
     """Line 6, the hairs: every line of 4 px or more of which a colour keeps under seven tenths; those of the mends were judged before. And five lines of 9 px or more rubbed out by hand."""
     old, new, third = file('newer'), file(which), file('candidate-3')
     out = lines(which)
@@ -208,6 +208,9 @@ def hairs(which, seed=5):
         cv2.imwrite(str(OUT / f'both-lines-{at // 45}.png'), np.vstack([np.hstack(some[k:k + 3]) for k in range(0, len(some), 3)])[..., ::-1])
     lot, rubbed, v = np.random.default_rng(seed), [], np.array(new)
     some = long_lines(which)
+    if both_have:                                                               # the search asks only for lines that the newer final has: a line that a mend brought back is none of them
+        there = long_lines('newer')
+        some = [p for p in some if any(np.hypot(p[0] - q[0], p[1] - q[1]) < 4 for q in there)]
     for i in lot.permutation(len(some))[:5]:
         x, y = some[i]
         c = np.s_[y + Y - 12:y + Y + 13, x - 12:x + 13]
@@ -218,7 +221,8 @@ def hairs(which, seed=5):
         rubbed.append((x, y))
     named = lines(which, new=v)
     hit = [any(np.hypot(x - g['x'], y - g['y']) < 10 for g in named) and not any(np.hypot(x - g['x'], y - g['y']) < 10 for g in out) for x, y in rubbed]
-    print('6. lines rubbed out by hand', rubbed, 'named', sum(hit), 'of', len(hit))
+    print('6. lines rubbed out by hand', [(int(x), int(y)) for x, y in rubbed], 'named', sum(hit), 'of', len(hit), '; near a line that was named before the rubbing', [(int(x), int(y)) for x, y in rubbed if any(np.hypot(x - g['x'], y - g['y']) < 10 for g in out)],
+          '; not named', [(int(x), int(y), [(g['x'], g['y']) for g in named if np.hypot(x - g['x'], y - g['y']) < 16]) for (x, y), h in zip(rubbed, hit) if not h])
     return fresh
 
 
@@ -243,6 +247,6 @@ def long_lines(which, least=8., long=9):
 if __name__ == '__main__':
     which = sys.argv[1]
     for what in sys.argv[2:]:
-        got = {'one-two': one_two, 'lights': lights, 'specks': specks, 'grid': grid_count, 'nearer': nearer, 'hairs': hairs, 'control': control}[what](which)
+        got = {'one-two': one_two, 'lights': lights, 'specks': specks, 'grid': grid_count, 'nearer': nearer, 'hairs': hairs, 'hairs-again': lambda w: hairs(w, 6, True), 'control': control}[what](which)
         if got:
             (OUT / f'both-{what}.json').write_text(json.dumps(got, default=float))

@@ -8,7 +8,8 @@ before any run, in [pass-lines.md](pass-lines.md). Of the lines 0 to 4, which we
 [a small second round](#the-second-round). The sections before that one tell of the first candidate,
 with what the review put right in them. Where it says so a figure is the reviewer's, and the rest
 was run and read by the author. The reviewer has looked at the second candidate too: place it as a
-candidate. [One disc more](#the-third-candidate) makes the third, which is the one that stands.
+candidate. [One disc more](#the-third-candidate) makes the third. The last part lays these mends and the
+change without the grid into [one file](#both-changes-in-one-file).
 
 ![Three of the mends at three times: the sharp shot, the newer final, the candidate](three-mends.jpg)
 
@@ -259,6 +260,144 @@ grid differs from the newer merge by a bit; by the second, a px at which a mend'
 | 6 | Cells of the grid, by the call and by the first reader's rule, not more than in the candidate without the grid. No hair shorter, thinner or gone against the newer final | The newer final: it must have more cells by both. Five pieces of lines rubbed out by hand: all must be named | The call finds no small patch and no grid under 2 %. A line filter names no hair that is shorter than itself |
 | 7 | No mend farther from its sharp shot than in the third candidate, by more than its disc explains | The newer final in the place of the new file: it must be farther at every mend | The shot is of the planes that the mend is made of. A mend that covers a thing of another depth is not seen |
 
+### How it is made
+
+`through` was run over the merge without the grid with the answers of the newer final. It gave the
+candidate without the grid px for px: 0 of 57,930,048 differ (MEASURED, `both.py ground`).
+
+There are two ways to put both changes together, and they are not the same.
+
+- **Over the merge without the grid.** The finish measures a wide level of light and an outline over
+  the whole picture. With the other merge they come out a little other. So that candidate differs from
+  the newer final at 2,716,383 px farther than 48 px from its own change, by 1.04 of 255 at most. Most
+  of it is one or two steps of 65,535. Line 1 could not hold, and two px of black ground are lit.
+- **Over the newer final's light.** The px of the merge without the grid are laid into the light that
+  the last row of the newer final's finish reads, and the mends over them. Outline and wide level then
+  stay the newer final's. This is the way that was taken. At the grid's places it differs from the
+  candidate without the grid by 0.82 of 255 at most, and no px of the ground is lit.
+
+### What the search found in the change without the grid
+
+That change had been searched for lost lights by the brightest colour alone. Asked colour by colour it
+has 203 places where a light of one colour fell by over a fifth. The author looked at all of them. Most
+are lines of the grid, its glow, and the rims of blurred discs. **Fourteen are real or cannot be shown
+to be false, and there the newer final's light was kept**, in discs of 4 to 7 px. A kept shot shows
+seven of them: 2915,2203; 4204,4238; 3922,5321 with 3918,5328, one fine line; 4063,5279; 2574,2991;
+2572,2959. No shot is kept of the others: 2478,4496; 3129,5588; 3159,5134; 3165,5138; 2760,5260;
+2503,4828; 1916,4362. No grid came back in them, by eye at 6 times and by both counts.
+
+### The seven lines, asked of the new file
+
+All MEASURED, by `both_check.py both one-two lights specks grid hairs nearer control` and `meet.py`.
+x, y are px of the merge.
+
+| Line | Result | What had to fail | |
+| --- | --- | --- | --- |
+| 1 | 2 of 55,586,377 px differ, by one step of 65,535, just past 48 px from the grid's px: the look's last trace. The two candidates' own way would give 2,716,383 | One planted px: the count goes from 2 to 3 | **FAILED by 2 px** |
+| 2, mends alone | 0 of 1,963,709 px differ from the third candidate | The other candidate: 1,207,853, by 110 of 255 | PASSED |
+| 2, grid alone | 329,365 of 335,745 px differ from the candidate without the grid. By 0.82 of 255 at most away from the fourteen discs, which is the newer final's wide level; by 46.8 in them: 1,014 px by over one step, none over 2 px from a disc | The third candidate: 329,301, by 100 | **FAILED**, on purpose |
+| 3 | No line of the grid at either place, by eye at 5 times, by the fine step alone, and by both counts. The fine line over the glint of 4420,4852 stands clearer than in either candidate. Both mends are nearer to their shots than in the third candidate: 2.39 for 2.50, and 2.73 for 2.82 | The newer final shows the grid at both | PASSED |
+| 4, the search | 191 places beside the mends judged before; all looked at, 0 real specks among them that the author sees. 1,078 in the mends are the third candidate's px for px | 20 of 20 points wiped in one colour named | PASSED, by one eye |
+| 4, the list | 31 specks: 29 keep every colour. 3654,2594 loses a faint red, 7 to 0, and gains green, as in the third candidate. 3174,5143 goes from 9 to 7 in red, as in the candidate without the grid. Ten discs: nine keep every colour. In 3183,2134 blue goes from 26 to 21 over its ring; the px itself is the same and the ring is brighter, as in the third candidate | The older try without the grid: 18 of 31 fall | **FAILED at 3 of 41**, each in one faint colour |
+| 5 | 0 px lit, 0 gone black; nothing was set by hand | The candidate without the grid: 2 | PASSED |
+| 6, the grid | The call 3 cells, the first reader's rule 9: the same cells as in the candidate without the grid | The newer final: 10 and 36 | PASSED |
+| 6, the hairs | 299 lines keep under seven tenths; 65 lie beside the mends judged before. By eye they are lines of the grid, glow and rims, and no hair | Five lines rubbed out: 4 named. The fifth is a line that only a mend has, and the search asks for the newer final's lines alone. Five more that both have: 5 named | PASSED; **its first control FAILED** |
+| 7 | 195 of 197 mends stand as in the third candidate, 2 nearer, 0 farther | The newer final: farther at 197 | PASSED |
+
+![the two meeting places: shot, newer final, no grid, mended, both; below each the fine step alone](both-meet.jpg)
+
+What each line cannot see stands in the table above it. To that comes one thing found on the way: the
+search for lines does not see it when a line is lost that only a mend had brought.
+
+Of the green arm of a blurred disc at 2566,2980 half the height went (48 to 23). No plane shows a sharp
+arm there, so it was taken for the rim of the blur. That is the largest thing which another eye may
+judge otherwise. Next to it come the pale blot at 3348,5711 and the green skirt at 2496,4511.
+
+### The list, colour by colour
+
+Height of red, green and blue over the ring, in steps of 255 (`both_check.py both specks`).
+
+| | Place | Newer | No grid | Third | New |
+| --- | --- | --- | --- | --- | --- |
+| kept before | 3905,5501 | 60, 104, 132 | 65, 109, 126 | 60, 104, 132 | 65, 109, 126 |
+| kept before | 3654,2594 | 7, 74, 64 | 17, 87, 59 | -1, 84, 68 | -1, 84, 68 |
+| kept before | 3161,5129 | 27, 54, 54 | 29, 56, 57 | 27, 54, 54 | 29, 55, 55 |
+| kept before | 4195,4228 | 11, 50, 40 | 11, 43, 36 | 11, 50, 40 | 11, 43, 36 |
+| kept before | 2101,5484 | 33, 51, 63 | 44, 62, 72 | 33, 51, 63 | 44, 62, 72 |
+| kept before | 2737,5260 | 33, 68, 91 | 42, 72, 91 | 33, 68, 91 | 41, 72, 91 |
+| kept before | 3097,2631 | 48, 49, 28 | 51, 51, 28 | 48, 49, 28 | 51, 51, 28 |
+| kept before | 4421,4820 | 37, 46, 45 | 41, 51, 46 | 44, 52, 47 | 44, 54, 49 |
+| kept before | 4441,3313 | 18, 27, 32 | 19, 27, 34 | 18, 27, 32 | 18, 27, 34 |
+| kept before | 3174,5144 | 25, 98, 75 | 22, 94, 76 | 25, 98, 75 | 22, 94, 76 |
+| kept before | 2109,5492 | 73, 65, 83 | 76, 69, 85 | 73, 65, 83 | 76, 69, 85 |
+| kept before | 2769,4712 | 61, 99, 105 | 62, 100, 105 | 61, 99, 105 | 62, 100, 105 |
+| kept before | 2917,2211 | 22, 15, 10 | 34, 25, 13 | 22, 15, 10 | 32, 24, 12 |
+| kept before | 4073,5272 | 42, 65, 53 | 48, 77, 53 | 42, 65, 53 | 48, 77, 53 |
+| kept before | 2949,3047 | 18, 35, 14 | 17, 41, 20 | 18, 35, 14 | 17, 41, 20 |
+| kept before | 3909,5512 | 22, 41, 60 | 25, 45, 60 | 22, 41, 60 | 25, 45, 60 |
+| kept before | 3898,5502 | 22, 26, 9 | 25, 27, 10 | 22, 26, 9 | 25, 27, 10 |
+| kept before | 3939,5315 | 15, 20, 17 | 18, 21, 17 | 15, 20, 17 | 18, 21, 17 |
+| kept before | 2125,4675 | 27, 34, 28 | 28, 36, 31 | 27, 34, 28 | 28, 36, 31 |
+| kept before | 2777,4707 | 25, 42, 50 | 34, 52, 49 | 25, 42, 50 | 34, 52, 49 |
+| kept before | 3119,2646 | 55, 33, 16 | 61, 35, 16 | 55, 33, 16 | 61, 35, 16 |
+| kept before | 2769,4705 | 25, 21, 34 | 28, 24, 34 | 25, 21, 34 | 28, 24, 34 |
+| kept before | 3352,5730 | 11, 48, 42 | 13, 50, 43 | 11, 48, 42 | 13, 50, 43 |
+| kept before | 3174,5143 | 9, 72, 45 | 7, 67, 45 | 9, 72, 45 | 7, 67, 44 |
+| kept before | 2767,4695 | 12, 23, 24 | 15, 25, 25 | 12, 23, 24 | 15, 25, 25 |
+| kept before | 3942,5329 | 24, 10, 0 | 31, 19, -1 | 24, 10, 0 | 31, 19, -1 |
+| kept before | 4433,3315 | 9, 13, 18 | 9, 12, 21 | 9, 13, 18 | 9, 12, 21 |
+| kept before | 2946,3011 | 8, 20, 24 | 7, 24, 42 | 8, 20, 24 | 7, 24, 42 |
+| kept before | 4422,3330 | 21, 20, 13 | 34, 33, 17 | 21, 20, 13 | 34, 33, 17 |
+| kept before | 2799,4705 | 11, 12, 31 | 20, 20, 32 | 11, 12, 31 | 20, 20, 32 |
+| kept before | 3122,5583 | 4, 42, 52 | 13, 48, 56 | 4, 42, 52 | 13, 48, 56 |
+| disc in a mend | 4242,5374 | 9, 17, 33 | 9, 17, 33 | 8, 15, 33 | 8, 15, 33 |
+| disc in a mend | 3184,1486 | 10, 39, 26 | 10, 39, 26 | 12, 40, 26 | 12, 40, 26 |
+| disc in a mend | 3166,1486 | 5, 15, 17 | 5, 15, 17 | 6, 15, 17 | 6, 15, 17 |
+| disc in a mend | 3642,2225 | 14, 22, 36 | 14, 22, 36 | 13, 22, 36 | 13, 22, 36 |
+| disc in a mend | 3518,2762 | 57, 55, 28 | 57, 55, 28 | 56, 55, 28 | 56, 55, 28 |
+| disc in a mend | 3424,2183 | 16, 30, 28 | 16, 30, 28 | 16, 30, 27 | 16, 30, 27 |
+| disc in a mend | 3183,2134 | 5, 27, 26 | 5, 27, 26 | 4, 26, 21 | 4, 26, 21 |
+| disc in a mend | 3100,1875 | 94, 126, 52 | 94, 126, 52 | 94, 126, 52 | 94, 126, 52 |
+| disc in a mend | 3759,2569 | 9, 37, 37 | 9, 37, 37 | 8, 37, 37 | 8, 37, 37 |
+| disc in a mend | 4261,4881 | 8, 20, 16 | 8, 20, 16 | 9, 23, 22 | 9, 23, 22 |
+| disc, new | 2915,2203 | 66, 52, 39 | 52, 39, 34 | 66, 52, 39 | 67, 53, 40 |
+| disc, new | 4203,4239 | 10, 25, 24 | 0, 4, -1 | 10, 25, 24 | 10, 25, 24 |
+| disc, new | 3923,5321 | -2, 9, 28 | 3, 1, 8 | -2, 9, 28 | -1, 9, 30 |
+| disc, new | 3917,5331 | 3, 30, 63 | 4, 29, 58 | 3, 30, 63 | 5, 33, 65 |
+| disc, new | 4060,5279 | 4, 10, 40 | 3, 10, 35 | 4, 10, 40 | 5, 11, 40 |
+| disc, new | 2574,2991 | 17, 30, 34 | 16, 30, 25 | 17, 30, 34 | 17, 30, 34 |
+| disc, new | 2572,2959 | 57, 69, 35 | 57, 63, 26 | 57, 69, 35 | 57, 70, 35 |
+| disc, new | 2478,4496 | 6, 38, 67 | 4, 25, 46 | 6, 38, 67 | 7, 40, 68 |
+| disc, new | 3129,5588 | 38, 41, 32 | 31, 27, 27 | 38, 41, 32 | 40, 41, 34 |
+| disc, new | 3159,5134 | 27, 40, 42 | 18, 30, 30 | 27, 40, 42 | 27, 40, 43 |
+| disc, new | 3164,5140 | 11, 19, 27 | 4, 8, 10 | 11, 19, 27 | 12, 21, 29 |
+| disc, new | 2759,5259 | 57, 45, 26 | 53, 31, 29 | 57, 45, 26 | 57, 45, 25 |
+| disc, new | 2500,4828 | 48, 38, 38 | 47, 34, 29 | 48, 38, 38 | 48, 37, 38 |
+| disc, new | 1916,4362 | 7, 17, 24 | 1, 7, 14 | 7, 17, 24 | 8, 17, 25 |
+
+### The bench and the hand
+
+`through` gives the finish over **one** merge without help, px for px. Over a mix of two changes it does
+not. What was missing:
+
+- `lay` takes the light of a window and nothing else. 17 of the grid's places lie in no window, so
+  `Through.run`, its inner step, was called with parts cut out of the other master by hand.
+- Nothing says that a second merge moves the whole picture through the wide level of light. The two
+  ways were found and compared by hand.
+- `through` asks and does not take answers before it has asked; the first run is thrown away.
+- `judge` takes no finished array beside what `through` gave. The new file was put into the folder of
+  `through` by hand.
+- No call holds two finished pictures against each other outside a mask, counts ground lit anew, or
+  searches for lights and lines that fell. All that is `both_check.py`.
+
+579 lines of Python by hand against eight calls: `stack`, `through`, `finish`, `window`, `stripes`,
+`judge`, and `Through.run` and `render.held`. The first result that can be repeated, the candidate
+without the grid px for px, stood 7 minutes after the start. The new file stood after 58, of which 32
+were a wait for the card.
+
+One slip: for some seconds two Python jobs of this lane ran at once, the pairs for the reader and the
+list of specks, where one is allowed. Both ended well.
+
 ## Where the bench did not carry the work
 
 - `lost` ends a place at its cells of 16 px and not where the fault ends. That made the five borders.
@@ -304,6 +443,11 @@ first result that a reviewer can repeat, the cover of the windows, stood 7 minut
 | [show.py](show.py) | the pairs for a blind reader, and the sheet |
 | [pack.py](pack.py) | the second candidate's folder and its record |
 | [disc.py](disc.py) | the third candidate: one more disc, laid into the finished picture |
+| [both.py](both.py) | one picture with both changes |
+| [touched.py](touched.py) | which px each change touches |
+| [stitch.py](stitch.py), [meet.py](meet.py) | a stand-in to try the checks on; the meeting places enlarged |
+| [both_check.py](both_check.py) | its seven lines |
+| [both_pack.py](both_pack.py), [both_show.py](both_show.py) | its folder; its blind pairs and its sheet |
 
 The scripts need the kept windows and the files of the newer final, which are not in this
 repository.
