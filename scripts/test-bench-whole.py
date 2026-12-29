@@ -1183,6 +1183,10 @@ class Whole(unittest.TestCase):
             self.assertFalse(closed.discard(self.link(self.root / 'another link', plain)))
         self.assertIn('it is a link to somewhere else', said.getvalue())
         self.assertTrue((plain / 'x.txt').exists())
+        with mock.patch.dict(os.environ, BENCH_LOCKS=str(one.parent)):          # and a lock folder that holds captures: `queue` would lie beside them
+            for call in (self.small, self.window):
+                self.assertIn('beside', self.refused(call))
+        self.assertFalse((one.parent / 'queue').exists())
         for n in ('queue', 'whole'):                                            # a folder of tickets that is a link to somewhere else
             with self.subTest(n):
                 shutil.rmtree(self.locks / n, ignore_errors=True)
