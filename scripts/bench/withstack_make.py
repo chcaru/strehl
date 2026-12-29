@@ -301,9 +301,12 @@ def _heard(event, given):
             if given[0].split('.')[0] in UNTOLD and not one.row:
                 raise ImportError(f'{given[0]} writes files and tells nobody: it is not loaded while a stack is named')
         elif event == 'ctypes.dlsym':
-            # `pace.py` reads its tickets so, with a call that opens only what is there and only to read.
-            if not one.row and WINDOWS.search(str(given[1])) and not (given[1] == 'CreateFileW' and _who('ctypes').f_globals.get('__name__') == 'bench.pace'):
+            # `pace.py` reads its tickets so, with a call that opens only what is there and only to read. It makes its programs so too, and tells of
+            # each as Python's own call does: what is asked below of a program is asked of those.
+            if not one.row and WINDOWS.search(str(given[1])) and not (given[1] in ('CreateFileW', 'CreateProcessW') and _who('ctypes').f_globals.get('__name__') == 'bench.pace'):
                 one.stop(f'it asked Windows for {given[1]}, by which a file is changed unheard,')
+        elif event in STARTS or event == '_winapi.CreateProcess' and _who('').f_globals.get('__name__') not in ('subprocess', 'bench.pace'):
+            one.stop('it started a program by a way that nobody takes here')            # of Python's own call by hand not even the words are told
         elif event in ('subprocess.Popen', '_winapi.CreateProcess'):
             words, at = (given[1], given[2]) if event == 'subprocess.Popen' else (given[1] or given[0], given[2])
             words = words if isinstance(words, str) else subprocess.list2cmdline(map(os.fsdecode, words))
@@ -313,8 +316,6 @@ def _heard(event, given):
                                 for w in {*words.split('"'), *re.split(r'[\s"]+', words)} if w for p in [os.path.join(stands, w)])
             if words not in _let and (one.stack in os.path.normcase(words) or at and one.below(at) or named()):
                 one.stop('it started a program that nobody named here')
-        elif event in STARTS:
-            one.stop('it started a program by a way that nobody takes here')
         elif event == 'open' and not (set(given[1] or '') & set('wax+') or (given[2] or 0) & WRITES):
             continue
         elif event == '_winapi.CreateFile' and given[1] in (0, 0x80000000) and given[3] == 3:       # to read what is there

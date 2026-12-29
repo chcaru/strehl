@@ -2,6 +2,7 @@
 
     python experiments/agent-toolbox-build/with-a-program.py            # all of them
     python experiments/agent-toolbox-build/with-a-program.py help m1    # these alone
+    python experiments/agent-toolbox-build/with-a-program.py --no-wait  # end instead of waiting
 
 Without a program these sets pass and skip what they cannot ask. So a page whose example no longer runs, or a test that the
 engine would answer with no, stands on main unseen. Run this before a merge that touches the bench, and after it.
@@ -13,15 +14,23 @@ It needs, and refuses to begin without:
 Both programs must be built from the tree that is asked, or from one with the same `crates`. The history's above all: its file and
 its words change with it, and `test-history.py` fails with an older one, as `scripts/bench/history.py` would.
 
+Before each set it looks at quiet.flag in BENCH_LOCKS and at the memory. While the flag stands, or under 12 GB are free or can be promised,
+no set starts: it waits, and says why once a minute. With --no-wait it ends there, with 3 and the reason. A set that runs already is not
+stopped by a flag that comes later: it goes on to its end, and its own jobs on the card wait as every job does.
+
+A set that finds too little memory on this PC skips what needs it, and says so. That is neither well nor a fault: its line begins with
+SKIPPED, the last line counts it aloud, and nothing is known of what it did not ask. Run that set again by its name when there is room.
+
 It prints one line a set: how many tests ran, failed and were skipped, the minutes, and the most memory that the set and all
 that it started had asked for at once. Under it stand the names of what failed. What a set said goes to with-a-program/ in TEMP,
 and beside it <set>.pid holds the number of its process: to end a run early stop that one and the one of this program.
-It ends with 1 if a set failed, or if one still skipped for want of a program, else with 0. One set runs at a time.
+It ends with 1 if a set failed, or if one skipped for want of a program or of room, with 2 if it could not begin, with 3 as said above, else
+with 0. One set runs at a time.
 
 Its first whole run, 2026-12-28, on a PC that other lanes used too: 28 minutes for 11 sets, `test-help.py` 9 of them. At its peak
 3.5 GB asked for (`test-bench-m1.py`), and 0.5 GB on the card, counted with everybody else's. All stacks in it are made ones, so it
 opens no place of a photograph. It may run beside a lane's work: it takes its turns on the card as a lane does. Two sets take none,
-`test-bench-p1.py` and `test-bench-compose.py`: they put BENCH_LOCKS away. Not beside a timing, and not while quiet.flag stands.
+`test-bench-p1.py` and `test-bench-compose.py`: they put BENCH_LOCKS away. Not beside a timing.
 Two tests stay skipped for other reasons: one wants BENCH_JOINED, a joined window of a real stack, one BENCH_HISTORY_BEFORE.
 """
 import os
@@ -37,7 +46,9 @@ SETS = ('help', 'bench-m1', 'bench-p1', 'bench-arms', 'bench-compose', 'bench-fi
         'bench-withstack', 'history')
 OTHERS = ('history-file',)                      # skips only for BENCH_HISTORY_BEFORE, an older program that few have
 FILES, FOLDERS, OWN = ('BENCH_PROGRAM', 'BENCH_HISTORY'), ('BENCH_STORE', 'BENCH_LOCKS'), ('LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP')
+NEED_GB = 12                                    # as the rules of this PC ask before a run
 WANTS = re.compile(r"skipped .*(?:BENCH_PROGRAM|BENCH_HISTORY\b(?!_BEFORE)|no strehl\b)")
+ROOM = re.compile(r"skipped .*NOT RUN: no room\.")
 SKIPS = re.compile(r"skip\w*\(.*(?:PROGRAM\b|BENCH_HISTORY\b)|SkipTest\(.*BENCH_HISTORY\b")
 
 
@@ -78,8 +89,35 @@ def card():
         return None
 
 
+def hinders():
+    """Why no set may start now, in words; '' where one may."""
+    from bench import pace
+    root = Path(os.environ['BENCH_LOCKS'])
+    pace.sweep(root, lambda line: print(line, flush=True))      # the sign of a job that was killed keeps nobody back
+    if (root / 'quiet.flag').exists():
+        return f'this PC is kept quiet: {pace._flag_says(root)}'
+    free, promised = pace.available(), pace.room()[0]
+    if min(free, promised) < NEED_GB:
+        return f'{free:.1f} GB of memory are free and {promised:.1f} can still be promised to programs, and a set wants {NEED_GB} of both'
+    return ''
+
+
+def may_start(name, wait):
+    """Waits until a set may start, and says why once a minute. Without `wait`: whether it may."""
+    said = None
+    while why := hinders():
+        if not wait:
+            print(f'test-{name}.py was not started: {why}', flush=True)
+            return False
+        if said is None or time.monotonic() - said >= 60:
+            said = time.monotonic()
+            print(f'test-{name}.py waits: {why}', flush=True)
+        time.sleep(5)
+    return True
+
+
 def run(name, logs):
-    """One set, to its end: whether it is sound."""
+    """One set, to its end: 'well', 'FAILED', or 'SKIPPED' where it did so for want of room."""
     import psutil
     log, began, most, before, high, looked = logs / f'{name}.log', time.monotonic(), 0, card(), 0, 0
     with open(log, 'w', encoding='utf-8') as f:
@@ -94,33 +132,49 @@ def run(name, logs):
     said = log.read_text(encoding='utf-8', errors='replace')
     ran = re.findall(r'^Ran (\d+) tests? in', said, re.M)
     count = lambda word: sum(int(n) for n in re.findall(rf'\b{word}=(\d+)', (re.findall(r'^(?:OK|FAILED).*$', said, re.M) or [''])[-1]))
-    failed, want = count('failures') + count('errors'), len(WANTS.findall(said))
+    failed, want, room = count('failures') + count('errors'), len(WANTS.findall(said)), len(ROOM.findall(said))
     sound = child.returncode == 0 and bool(ran) and int(ran[-1]) > 0 and not failed and not want
+    how = 'FAILED' if not sound else 'SKIPPED' if room else 'well'
     beside = '' if before is None else f', card +{max(high - before, 0) / 1000:.1f} GB with all others on it'
-    print(f'{"well  " if sound else "FAILED"} test-{name}.py: {ran[-1] if ran else 0} ran, {failed} failed, {count("skipped")} skipped, '
+    print(f'{how:7} test-{name}.py: {ran[-1] if ran else 0} ran, {failed} failed, {count("skipped")} skipped, '
           f'{(time.monotonic() - began) / 60:.1f} min, {most:.1f} GB{beside}', flush=True)
     for line in dict.fromkeys(re.findall(r'^(?:FAIL|ERROR): .*$', said, re.M)):
         print('    ' + line)
     if want:
         print(f'    {want} skipped for want of a program, though one is named')
+    if room:
+        why = re.search(r'NOT RUN: (no room[^"\n]*?)\W*$', said, re.M)[1]
+        print(f'    {room} skipped for want of room: nothing is known of what they ask. {why}')
     if not ran:
         print(f'    it never came to its tests: exit {child.returncode}, see {log.name}')
-    return sound
+    return how
 
 
 def main(given):
+    wait, given = '--no-wait' not in given, [n for n in given if n != '--no-wait']
     wrong = lacking()
     names = [n if n in SETS else f'bench-{n}' for n in given] or list(SETS)
     wrong += [f'no such set: {n}. There are {", ".join(SETS)}' for n in names if n not in SETS]
     if wrong:
         print('Nothing was run. ' + '. '.join(wrong) + '.', file=sys.stderr)
         return 2
+    sys.path.insert(0, str(HERE / 'scripts'))                   # for the bench's own words of the flag
+    from bench import closed
     logs = Path(os.environ['TEMP']) / 'with-a-program'
+    closed.refuse(logs)
     logs.mkdir(exist_ok=True)
     began = time.monotonic()
-    sound = [run(n, logs) for n in names]
-    print(f'{sum(sound)} of {len(sound)} sets well, {(time.monotonic() - began) / 60:.0f} min.')
-    return 0 if all(sound) else 1
+    how = []
+    for n in names:
+        if not may_start(n, wait):
+            print(f'{how.count("well")} of {len(names)} sets well, {len(names) - len(how)} NOT STARTED ({", ".join(names[len(how):])}), '
+                  f'{(time.monotonic() - began) / 60:.0f} min.')
+            return 3
+        how.append(run(n, logs))
+    short = [n for n, h in zip(names, how) if h == 'SKIPPED']
+    print(f'{how.count("well")} of {len(how)} sets well, ' + (f'{len(short)} SKIPPED FOR WANT OF ROOM ({", ".join(short)}), ' if short else '') +
+          f'{(time.monotonic() - began) / 60:.0f} min.')
+    return 0 if set(how) == {'well'} else 1
 
 
 if __name__ == '__main__':

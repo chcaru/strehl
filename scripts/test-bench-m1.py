@@ -2,7 +2,8 @@
 
 Run: python scripts/test-bench-m1.py. The checks of experiments/agent-toolbox-build/m1/checks.md, on made things; each has an
 input that makes it fail. What needs a strehl (BENCH_PROGRAM), the program of the history (BENCH_HISTORY), Node or a browser
-says NOT RUN without it. The browser is Edge, headless, with a profile folder made here, offline; no camera is touched.
+says NOT RUN without it. With a strehl the set takes 3 GB of memory: where this PC has not that much, or this program may not have it, what
+needs it says so and is skipped, for a failure must mean a fault. The browser is Edge, headless, with a profile folder made here, offline; no camera is touched.
 """
 import ast
 import base64
@@ -26,11 +27,12 @@ os.environ.setdefault('OMP_NUM_THREADS', '4')
 
 import cv2
 import numpy as np
+import psutil
 from scipy import ndimage as nd
 import tifffile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-STORE = tempfile.TemporaryDirectory(prefix='bench-m1-', ignore_cleanup_errors=True)
+STORE = tempfile.TemporaryDirectory(prefix='bench-m1-', dir=os.environ.get('STREHL_TEST_TMP'), ignore_cleanup_errors=True)
 os.environ['BENCH_STORE'] = STORE.name
 import bench                                                            # noqa: E402
 from bench import page, painted                                         # noqa: E402
@@ -43,9 +45,31 @@ try:
     from playwright.sync_api import sync_playwright
 except ImportError:
     sync_playwright = None
-needs_engine = unittest.skipUnless(PROGRAM, 'NOT RUN: BENCH_PROGRAM names no strehl')
+NEEDS = 3                               # GB, with a strehl: MEASURED, all that the set starts counted with it
+
+
+def lacks(gb=NEEDS):
+    """Why there is no room for so much, or ''. It is asked for once and given back: so a limit on this very program counts as well as what
+    other programs took. As much again must be free besides."""
+    free, got = psutil.virtual_memory().available / 2 ** 30, True
+    if os.name == 'nt':
+        import ctypes
+        kernel = ctypes.WinDLL('kernel32')
+        kernel.VirtualAlloc.restype, kernel.VirtualAlloc.argtypes = ctypes.c_void_p, [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32, ctypes.c_uint32]
+        kernel.VirtualFree.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint32]
+        at = kernel.VirtualAlloc(None, gb << 30, 0x3000, 4)     # promised, and never written to
+        got = bool(at) and bool(kernel.VirtualFree(at, 0, 0x8000))
+    if got and free >= 2 * gb:
+        return ''
+    return f'NOT RUN: no room. It takes {gb} GB of memory, and ' + (f'{free:.1f} are free, where {2 * gb} must be' if got else 'this program is not given that much')
+
+
+LACKS = PROGRAM and lacks()
+# It was looked at once, here. No test below is about the memory of this PC, and the 10 GB under which the bench ends a program are not theirs.
+sys.modules['bench.pace'].available = sys.modules['bench.render'].available = lambda: 64.
+needs_engine = unittest.skipIf(not PROGRAM or LACKS, LACKS or 'NOT RUN: BENCH_PROGRAM names no strehl')
 needs_node = unittest.skipUnless(NODE, 'NOT RUN: no Node here')
-needs_browser = unittest.skipUnless(PROGRAM and sync_playwright and EDGE.is_file(), 'NOT RUN: no strehl, playwright or Edge')
+needs_browser = unittest.skipIf(LACKS or not (PROGRAM and sync_playwright and EDGE.is_file()), LACKS or 'NOT RUN: no strehl, playwright or Edge')
 SIZE = 6444, 8412                                       # the frame of a real picture of 54 million pixels
 MARK = 'a1b2c3d4'
 # What a page of the first form writes, word for word: out of the one that a person already has.
@@ -249,7 +273,7 @@ class WhatLeaves(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.S, _ = quiet(bench.stack, 'made', author='the asker')
-        cls.dir = Path(STORE.name) / 'files'
+        cls.dir = Path(STORE.name) / 'handed over'       # not `files`: the bench keeps notes under that name, and nothing among shots
         cls.dir.mkdir(exist_ok=True)
         cls.pages = Path(STORE.name) / 'pages'                                            # no page goes where shots lie
         cls.pages.mkdir(exist_ok=True)

@@ -169,9 +169,9 @@ seen: to read all shots for a hash would take as long as the render.
 
 ## Tests
 
-Twenty-five new ones in `scripts/test-bench-whole.py`, 81 in all at the time, with a made-up engine, made
-folders and a name of their own for the turn. Ten of them came after the reading. In some of them real
-programs are planted: one takes memory and gives it back again and again, one takes it once the job
+Twenty-five new ones in `scripts/test-bench-whole.py`, 81 in all at the time, with a made-up engine,
+made folders and a name of their own for the turn. Ten of them came after the reading. In some of them
+real programs are planted: one takes memory and gives it back again and again, one takes it once the job
 runs. Their memory counts twentyfold, so that the PC is not burdened.
 
 - **The ten failed first**, on the code that was read. Two of these failed only because a name did not
@@ -264,6 +264,291 @@ hour. None of the five did.
   file of stacks names as a place of shots or of a placement: each path, the folder above it, and the
   name of either alone, whatever it looks like. The test failed on the script as it was.
 
+## A render that has ended well is not lost
+
+The reader of the third round found it: `render.fold` deleted a finished render whose master could not
+be read at that moment. The next call rendered the whole stack again. Now:
+
+- Before the engine starts, the folder says what it will hold: `begun.json`, with the stack, the
+  settings and the shots. When the engine has ended well, that file gets the name `ended.json`. To give
+  a name takes no room on the disk. From then on nothing deletes the folder.
+- Whatever fails after that is told in words: that the render ended well, where it stands, why it could
+  not be read or written up, and to type the same call again. That call finds the folder, holds it
+  against what it would render, reads the master and writes the record. It starts no engine.
+- So does another program, when the one that made it has gone. One that has its turn while the first
+  still reads its master waits for that. It would have rendered the stack a second time.
+- A finished render of shots that were changed since stays where it is, and a line says so.
+
+**The test asks each file.** It lists every file and folder that is opened, named, listed or deleted
+from the end of the engine to the record, 47 in a render of a made stack. Each fails in turn, from its
+first use on: those of the render itself with all four errors (`MemoryError`, Windows' 12 and 1455,
+access denied), those of the lock folder and the rest with one. 83 plants. Each time the master must
+stand, no second start may come, and the next call must finish the work. It found three faults in the
+first version of this cure: the row for the next forecast could still end a finished render, a list of
+the capture did not equal itself once it had been written down, and a failure after the folder had its
+name was told as if there were none.
+
+**The same elsewhere.** What is kept and cannot be read now is no reason to make it again. A render's
+`run.json`, a file that a switch names, and the note of a kept window were each taken for missing, or
+ended in a traceback. All three are refused in words now, and nothing starts. Where a window is filled
+and its note cannot be written, the call names the folder that opens it. Windows' numbers for "no
+memory" (12, 1455 and two more) count as `MemoryError` does: tried again for half a minute, then said in
+words. Also where the engine cannot be started for it.
+
+**The wait at the end of a job** has a test: the block is not over while a program of the job lives,
+and one that never goes is waited for a minute and no longer. It worked, so the test was seen to fail
+on breakages alone.
+
+**36 breakages**, each of one line in a copy of the bench or of the script, and each caught by the test
+named for it. Two were not at first: that the folder says what it is before the start, and that a call
+looks again when its turn has come. The two tests ask that now.
+
+## No folder of a whole job lies among shots
+
+`BENCH_MEASURED`, set to a capture folder, had the figures of a job laid into it. `BENCH_MEASURED`,
+`BENCH_LOCKS`, `BENCH_HOME` and `BENCH_STORE` are now looked at before a whole job writes anything, and
+the folders of `out=` and `trace=` with them. Refused is a folder with shots, one below it, and one that
+holds it. `apart` in `whole.py` does it, with `closed.refuse` and `closed.is_capture`. It looks one
+level down, not deeper: a made stack in the store lies two levels down, and the store is not to be
+refused for that.
+
+A reader then tried 147 roads into a made capture folder, and twelve led there (its record is
+`reviews/review-wholejobs4.md`). Six of them were faults, the first one of this branch:
+
+| The road | What happened | Now |
+| --- | --- | --- |
+| `ended.json` of an unread render says where it had worked | that folder was deleted, with the shots in it | the path is made of what the call knows; none is written down, and one that stands there is not read |
+| `real-fill.py --store` | `home` was made there, then it refused | it asks before |
+| a label in `stacks.json` that is a path, or climbs | the whole render lay among the shots | a label must be one plain name, and the folder that it names is asked too |
+| `render.run`, with `--out` or with `env=` | the engine wrote there | each word and each setting that names a place to write is asked, in all the ways of writing an option |
+| a folder was judged once in a process | shots came into it later, and a window was written there | it is judged in each call, and again when a whole job's turn has come |
+| `BENCH_MEASURED` was set while the engine ran | the figures were written there | `learn` asks at the moment when it writes; the figures are lost then |
+
+MEASURED: each has a test that fails on the code before, twelve tests in all with the two faults of
+`real-fill.py`, the engine that was left alive, the recipe beside a render and the logs of
+`with-a-program.py`. One look takes 1 to 2 thousandths of a second. The reader's 147 roads, run again on
+this head: none leads among shots, of 707 calls, and none beside them; on the code before, 14 lines
+wrote there and four beside. One of its probes reads a row of `ended.json` that is gone now, and ends
+there; with the path made in its place it leads nowhere either (on the head before main came in a second
+time).
+
+What the reader left open, one by one:
+
+- **A hard link.** No path tells of one, but the count of a file's names does. What is written where it
+  lies, or added to, is asked by `closed.safe`: the measured figures, the log and the ledger of a lane,
+  a trace, the log of a run, and the two notes of time in the lock folder. One with a second name is
+  refused. A lock file of `closed.alone` is opened too, and nothing is written into it.
+- **`subst`.** A letter was given to the folder of a made stack for some seconds and taken back. 32
+  ways through it: none wrote among the shots, for Windows says where the letter leads.
+- **The small holds.** The lock folder is asked at every call now, as the four are. That came into main
+  with the stack recipe (`pace.locks`), and its two folders of tickets are looked at too. `run` asks,
+  small or not.
+Three roads stay open. The reader decides whether they may:
+
+| The road | What a person must do to be hurt by it | What is hurt |
+| --- | --- | --- |
+| `run` with a program that is not `strehl stack`, another command of strehl among them | hand it a line of words of his own in which a file under a capture folder stands as the place to write. What such words mean nobody here can tell, so they are not asked; the settings in `env=` are | what that program writes: a new file among the shots, or a shot, if its very name is given and the program writes over it |
+| `run`, with `--out` beside a folder of shots and not in it | name a file in the folder that holds his captures. It is let through on purpose, for a person may keep shots and pictures under one roof; the bench's own four folders are refused there | no shot. A picture lies beside the capture folders, and a file of that very name there may be written over |
+| a capture two or more levels below a folder of the bench | set `BENCH_STORE` or another of the four to a folder with captures deep in it, as to the top of a disk | no shot. The bench's folders come to lie at the top of that place. Its names are its own, and a delete takes only what it made and looks for shots at every depth first |
+
+**A recipe laid beside a render.** `listing` in `render.py` counted the folder `recipe`. So a render was
+thrown away as "the capture changed" when a recipe was laid into that stack while the engine read. It is
+left out now: the bench lays it itself, and the engine reads no folder. All else counts as before, also
+a file or a link of that name.
+
+### What is deleted, moved or renamed
+
+Each such call in the files of whole jobs, with the line. None takes its path from a file, a setting or
+a word without a look at the moment when it happens. A tree is deleted in one place alone,
+`closed.discard`. It leaves a link, a closed place, a folder with shots at any depth, and one that
+cannot be listed to the end, and says so. A test reads these five files and fails where another tree is
+deleted. `may` and `refuse` are the one check: where a path truly leads, and whether shots lie there or
+above. "The same" speaks of the row before.
+
+Not looked at here, and the next lane's work. Fourteen other files in `scripts/bench` delete a whole
+folder by `shutil.rmtree`: `arms.py`, `ask.py`, `develop.py`, `finish.py`, `help.py`, `history.py`,
+`judge.py`, `lost.py`, `made.py`, `offer.py`, `remake.py`, `shelf.py`, `shots.py` and `studies.py`.
+Eight more delete or rename single files, empty folders or a temporary folder of Python's:
+`compose.py`, `look.py`, `mix.py`, `photograph.py`, `taken.py`, `through.py`, `withstack_lay.py` and
+`withstack_make.py`. The last two have a guard and a review of their own.
+
+| Line | What goes, or gets a name | Where its path comes from, and what asks |
+| --- | --- | --- |
+| closed.py 166 | the one delete of a tree | its caller, see the rows with `discard`; it asks `may` itself |
+| closed.py 278 | `keep`: the part gets its name | the caller's file, asked by `folder` in the same call |
+| closed.py 280 | `keep`: a part that is left | the same |
+| closed.py 306 | `new`: each new file gets its name | the caller's `out`, refused at the head of `new` |
+| closed.py 310 | `new`: what it has just named, if a later one fails | its own list |
+| closed.py 313 | `new`: its room | `mkdtemp` beside `out`; `discard` |
+| closed.py 320 | `named`: the two above | as they say |
+| closed.py 325 | `named`, not on Windows | as they say |
+| closed.py 328 | `named`, not on Windows | as they say |
+| render.py 265 | the lock of a program that was killed | the lock folder, by `glob`; asks `may` |
+| render.py 268 | its tickets | the same |
+| render.py 270 | its sign | the same |
+| render.py 660 | the picture, if only the master is kept | the folder of this render; refused at the head of `put` |
+| render.py 662 | the folder gets its name | `out`, a plain label and hashes; the same |
+| render.py 663 | its two notes, and its work folder | the same; `BENCH_HOME`, `work` and the folder's own name; `discard` |
+| render.py 716 | the work folder that a killed program left | the same; `discard` |
+| render.py 768 | the work folder, where the job failed | the same; `discard` |
+| render.py 770 | its folder, where nothing came of it | `out`, label, hashes, the program's number; `discard` |
+| render.py 791 | a note gets its name | the same; refused at the head of `_mark` |
+| render.py 792 | a note gets another name | the same |
+| render.py 783 | the same, where nobody can look now | the very file from before the start, by its number in Windows |
+| pace.py 264 | `sweep`: what a dead program left | the lock folder, by `glob`; asks `may` |
+| pace.py 277 | `turns`: half a ticket of a dead program | the same; asks `may` |
+| pace.py 283 | `turns`: its ticket | the same; asks `may` |
+| pace.py 443 | `take`: a ticket gets its name | the folder of tickets, refused at the head |
+| pace.py 457 | `enter`: a lock gets its name | the lock folder, refused at the head |
+| pace.py 459 | `enter`: what it made ready | the same; `discard` |
+| pace.py 467 | `away` | its caller; asks `may` |
+| pace.py 493 | `_take_away`: aside | its caller; asks `may` |
+| pace.py 503 | `_take_away`: back again | the same |
+| pace.py 505 | `_take_away`: back again, not on Windows | the same |
+| pace.py 506 | `_take_away`: for good | the same; `discard`, or `away` |
+| pace.py 514 | `give_back` | as above |
+| pace.py 518 | `give_back`, where somebody reads in it | its caller; asks `may` |
+| pace.py 520 | `give_back`: the empty folder | the same; asks `may` |
+| pace.py 528 | `drop`: one's own lock | what `enter` gave; asks `may` |
+| pace.py 530 | `drop`: one's own ticket | what `take` gave; asks `may` |
+| pace.py 592 | to the back of the queue | the same |
+| pace.py 751 | `_raise`: the sign gets its name | the lock folder; asks `may` |
+| pace.py 754 | `_raise`: what it made ready | the same; asks `may` |
+| pace.py 762 | the sign goes down | the same; asks `may` |
+| pace.py 1044 | a whole job leaves | what `take` gave; asks `may` |
+| __init__.py 358 | a fill: half a window of an engine that was ended | the store, by `glob`; `discard` |
+| __init__.py 363 | a fill: its work folder | `mkdtemp` in the store; `discard` |
+| __init__.py 366 | a fill: its log gets its name | the store and that folder's name; asks `may` |
+| __init__.py 724 | the note of a damaged window | the store and a hash; asks `may` |
+| __init__.py 1063 | a fold: its folder | `mkdtemp` in the store; `discard` |
+
+## A name written by numbers
+
+A program that writes JSON says `ä` as `\u00e4`. `real-fill.py` let such a name through. Each letter is
+now known in either form, as JSON, Python and Rust write it, in capitals too. A `ß` is SS there.
+
+## Tests on a PC that is short of room
+
+| Set | What it read of the PC | Now |
+| --- | --- | --- |
+| guards | one test starts the studies' program, which keeps 8 GB for others | that Python is told that 64 are free |
+| p1 | the bench ends a program under 10 GB; two holds of nine and four seconds; waits of 30; real seconds in twelve more tests | 64 are free; both hold until a file says go; it waits for 600; a planted clock |
+| m1 | the same 10 GB, and it truly takes 3 | looks once before it begins, and skips in words what needs a strehl |
+
+m1 asks Windows for the 3 GB and gives them back, so a limit on its own program counts too. And 6 must
+be free. `with-a-program.py` says `SKIPPED` for such a set, counts it in its last line ("10 of 11 sets
+well, 1 SKIPPED FOR WANT OF ROOM (bench-m1)") and ends with 1, for nothing is known of what was not
+asked.
+
+**No rule about real seconds in p1.** `Clock` stands in for the time of `pace.py` or `closed.py`: a
+second is over when the bench has slept it, however slow the PC is, and what happens "after 60 seconds"
+happens then. So the nine tests of who waits, and for how long, ask the bench's own 90 seconds now and
+not a made one. The same clock closes the file that somebody reads in two more. What a set of its own
+waits for has 600 seconds to come, and what has not come by then never will. One test still rests on
+real seconds: `test_many_who_write_one_file_at_once`, eight threads and a hundred tries each, with 20
+seconds for them where the bench gives two. Five tests look for a while that something does NOT happen.
+A slow PC makes them ask less, and never makes them fail. Ten breakages of the bench, each caught.
+
+MEASURED, on a PC that other lanes used: the classes `Turns` and `Written` 20 times without a failure,
+ten of them five at a time, and the test of the second thread 120 times. A reader ran the class 200
+times beside a load, and p1 with a strehl twice: no failure.
+
+Before each set `with-a-program.py` now looks at `quiet.flag` and at the memory, and waits while the
+flag stands or under 12 GB are left. It says why once a minute. With `--no-wait` it ends there, with 3.
+It used to say in its head that it must not run beside the flag, and did not look.
+
+The squeeze lay in the set's own programs, never on the PC: a made figure of the free memory, a limit on
+the memory of the set and all that it starts, or each new Python ten seconds late. MEASURED:
+
+| Set | Squeeze | Main | Now |
+| --- | --- | --- | --- |
+| guards | 9 GB free | the study's test fails | 64 pass |
+| guards | may ask for 1.5 GB in all | not run | 64 pass |
+| p1, the turns | each Python ten seconds late | 2 of 27 tests fail | 27 pass |
+| p1, with a strehl | 9 GB free | not run | 70 pass |
+| m1, with a strehl | 9 GB free | not run | 43 pass |
+| m1, with a strehl | 4 GB free | not run | 22 pass, 21 skip in words |
+| m1, with a strehl | may ask for 2.5 GB in all | not run | 22 pass, 21 skip in words |
+
+**What the tests write** goes into a folder of their own, `STREHL_TEST_TMP` or `target/test-temp` of the
+checkout, and not into the PC's TEMP: the set of the whole jobs, with all that its programs write, and
+guards. The first also takes away what a run of its own that was killed has left. The sets p1 and m1
+write GBs with a program, so they follow TEMP where `STREHL_TEST_TMP` says nothing.
+
+**The 64 of guards at 9 GB were luck.** The test of a stopped export has a second program develop a
+picture, and stops it. Under 10 GB the bench ends that engine itself, before the test does or after. The
+reader saw 9 of 40 runs fail. MEASURED here with 9 GB planted: 10 of 40 before. That second program is
+told of 64 GB now, as the one of the study is: 0 of 40.
+
+## An engine that lived for a day
+
+A stand-in engine of a fill was found alive a day after its test: a `cmd` without a child, whose parent
+was gone. It was no fault of the stand-in. `Started` made each program standing still, put it into its
+job, and then let it go. Whoever killed the bench between the first and the second left a program that
+belonged to nobody, stood still for ever, and held its log.
+
+| Asked | MEASURED |
+| --- | --- |
+| The bench is killed at that moment, a fill or `Started` alone | the engine lived after ten seconds, each time |
+| The same with the real strehl | it lived, "stopped" |
+| The bench is killed while the engine runs | nothing was left, before as now |
+| From the call to the moment when it was let go, 200 starts of a small Python | 1.8 ms in the middle, 17 at the longest |
+| The same kills now, with the stand-in and with the real strehl | nothing is left |
+
+**What a person was left with.** One `strehl.exe` that stood still until the next log-off. MEASURED with
+the stand-in: 2 MB of memory, no work, nothing on the card, and it held the small log of its fill, so
+that file could not be deleted. No half window. The next `window` of that place was filled as ever. That
+was so without `BENCH_LOCKS`, as on a PC with one person. With it a watcher outside the program ended
+the engine too, unless the watcher was killed with the rest. The log of a fill that was killed still
+stays in the store, some hundred bytes, and nothing holds it.
+
+Now the program is born in the job: Windows takes the job in the one call that makes the program. Python
+has no word for that, so `_make` in `pace.py` makes that call, and Python's own code does the rest. No
+program stands still any more. Which test it was cannot be told
+from what was left: its fill, at 8, 8, is the first of many tests, and a run that is stopped from
+outside kills the bench at any moment. ARGUED: the last.
+
+Not mended: the short check of a recipe before a render, and a question to the history, are plain
+children. Where the bench is killed then, they run to their own end, some seconds later.
+
+**For the reader of the stack recipe.** One line of its guard is changed: `_heard` in
+`withstack_make.py` lets `CreateProcessW` through too, where `pace.py` asks for it.
+
+1. `pace.py` must make its programs by that call itself, for only there can Windows be told the job in
+   the moment of the birth, and Python's own way of starting a program has no word for a job.
+2. Of such a program the guard still judges what it judged before, its words and the folder where it
+   will stand, for `_make` tells of each one by the same event as Python's own call; every other call of
+   Windows that changes a file, and this one from any other file, is still stopped.
+3. `test_whoever_listens_for_programs_hears_of_ours` fails if `pace.py` starts one without telling, or
+   if the guard no longer lets it through; a word that names a file in the stack is refused in it.
+
+Two texts of `test-bench-withstack.py` follow: the line of `render.py` into which a harm is laid is
+written otherwise now, and `render.watched` with a log among shots is on the list of what does no harm
+without the guard, for it refuses that itself.
+
+## A stranger with the number of the child
+
+`test_a_program_that_ends_leaves_nothing_behind` failed once on main beside four busy lanes: a program
+that should have ended was seen to live. Either the bench had left it, or the test took another program
+for it. The test knew the child by its number, and by a birth before two seconds after the child's file.
+
+| Asked | MEASURED |
+| --- | --- |
+| How soon a number comes again, 440 small Pythons a second | 2.9 s after the birth of the first |
+| The same, 221 a second with 30 threads each | 0.9 s |
+| The same, 23 a second with 30 threads each | 7.1 s |
+| `Started` left a program, 200 runs of the class beside starting Pythons | 0 of 200 |
+| Windows did not say how many of a job live | 0 of 2000 |
+| Windows did not take the end of a job | 0 of 2000 |
+
+So nothing was found against `Started`, and the test could be wrong: threads take their numbers from the
+same store, and a PC that starts many gives a number out again within its two seconds. That this was it
+on that day is ARGUED, for the failure did not come again. The test also gave the child five seconds to
+be gone, and gives it 600 now. The child writes its birth beside its number now, and only a program with
+both is the child. A planted stranger was taken for the child by the old probe, which would also have
+ended it. The made engine of the whole jobs' tests asked by the number too, and is mended in the same
+way: who was born after the file did not write it.
+
 ## The one real fill
 
 For the keeper, with no figure set by hand. `--dry` first: it prints the program's hash and the
@@ -281,10 +566,166 @@ python -B real-fill.py --stacks FILE --label green-scarab --at 3913 1840 --store
 - What the fill took is written into the store and not into the lock folder, but with `--share`. The
   ticket and the locks lie in the lock folder for as long as it waits and runs, as those of any job.
 
-The keeper's own dry run is owed, for a lane does not open the folder of a capture.
+A lane that asked for a dry run found two faults, and both are mended with a test that failed before:
+
+- The stack's label came out as "the folder above the placement of" it, for the placement lay in a
+  folder of the same name. A folder that is called as a stack of the file is now said by that label.
+- A kept window could not say where its shots lie, so the lane named another folder in their place.
+  `--window FOLDER` takes the place of `--stacks` and `--label` now. A fill writes into the window where
+  the shots lay; for an older window the store's note says it. It gives the place too. Where the shots
+  are not at hand `--dry` counts the planes of the window, and says that it did. `w.stack` of a window
+  that is opened by its folder says the same.
+
+### The first real fill, and what is expected of it
+
+It will be the black jewel beetle, round 4368, 3856, 2592 px wide, 131 planes. The lane's dry run said
+34 GB of memory, 1.5 to 3 minutes, 27 GB of disk, and a start at 45 GB of room, or at 37 after half an
+hour. Written before the fill:
+
+| | The dry run said | Expected | Why |
+| --- | --- | --- | --- |
+| Disk | 27 GB | 18 to 19 GB; a new dry run says 20 | DERIVED. 27 is what 174 planes would take, so the stand-in held about so many files. 131 planes of 2256 x 2144 samples, at the 28.3 to 29.7 bytes that were MEASURED. The forecast leaves out that the picture's edge cuts the border off |
+| Memory | up to 34 GB | 30 to 34 GB if some planes have a shorter exposure, about 24 if none has | the table, one run each. The stand-in had no journal, so the dry run took the greedier. ARGUED: the size of the place adds little, for a plane is written out as soon as it is cut |
+| Minutes | 1.5 to 3 | the same, or 1 to 2 without shorter exposures; some seconds more for the disk | the table does not say how wide its places were. UNVERIFIED for one as wide as this |
+| Start | 45, or 37 | the same, or 35 and 27 without shorter exposures | what it takes, and 11 or 3 GB for others |
+
+So the figure of the disk was wrong and the others are what is to be expected, but for the exposures,
+which only the journal tells. The dry run with the true folder comes first, and must say 131 planes.
+It fails if the fill takes more than 34 GB, or more than the forecast says of the disk.
+
+## The checks of the fifth round
+
+The base is main 13036c7eb, merged in; the made-up engine and made stacks alone, but where a program is
+named. All are the author's own.
+
+- MEASURED on the head of that time, without a program: `test-bench-whole.py` 113, guards 64, withstack
+  101 (1 skipped), help 97 (65), asked 31 (1), p1 70 (35), m1 43 (21), given 6. Both `--check` pass, and
+  the first screen has 45 lines. `asked.py taken` says "None lost" against that main.
+- The same with main's programs of a188c6613, by `with-a-program.py` of this branch: p1 70, m1 43, help
+  97, withstack 101, none skipped. The set of the whole jobs beside it, with BENCH_PROGRAM set, 113; its
+  engine is made up in both.
+- On earlier heads of this round, and not again since main came in a second time: every other set
+  without a program (at 14b970182), and with one (at 8394789f9) arms 78, compose 67, finish 15 (1
+  skipped), gaps 75, judge 61, replay 18, rule 9 and history 76 (1 skipped). None failed. In the first
+  run with a program five of m1 did: they had laid shots into `files` of the bench's own folder, where
+  it keeps notes, and since each place is judged at every call nothing is written there any more. The
+  test has a folder of its own now.
+- 48 changes to the code for this round, each of which must break the test that is named: all are
+  caught. Four were not at first (a link handed to `discard`, `store=` that holds a capture, a lock
+  among shots, a lock folder that holds captures), and the tests were made sharper. Of the turns' ten
+  all are caught.
+- The stack recipe's set found what no test here had: its guard stopped every recipe, for the engine's
+  new way of starting was not told. It is told now.
+
+## After main c3e0fa1aa came in
+
+The counts above are of the head before. Since then the stack recipe's reader asked for two mends of the
+guard, and the near calls' third round came in from main. The merge met in `Started` alone, and both
+sides stand: a program is born in its job, and one that stands still for a minute is spoken of. Where
+the two met there was one more fault, and it is mended with a test that failed first: the thread that
+watches a program could not be started on a PC without room, the call died of it, and the program ran on
+unended. Now it runs unwatched and ends with its block.
+
+**A test that failed once under load** was the test, not the bench, as far as could be measured.
+`test_one_that_hangs_while_it_sweeps_ends_nobody` wrote a sign with a birth of 1970. `sweep` leaves a
+sign while something that its program started lives, and Windows gives numbers out again: a living
+program whose own dead parent once had that number was then taken for a child. MEASURED: 11 of 8497 dead
+numbers with that birth, none with the true one. The failed run itself left nothing to look at, so that
+it was this is ARGUED. Two tests have a true birth now, and a third plants the older stranger.
+
+What stays: a job dies, a stranger gets its number, starts a program and ends too. Nothing in Windows
+tells that program from one of the job's own, so the sign stands while it lives. MEASURED with such a
+program made up: it is taken down at the next look after that program ends. Where the watcher of the
+dead job still runs, it goes down at once, for the watcher does not ask for children a second time. A
+stranger that never ends would hold the sign until the keeper of the PC takes it down. Not seen.
+
+## Who cannot look refuses
+
+`closed.is_capture` answered "no capture" to every error. A folder of shots that nobody could list at
+that moment, denied or for want of memory, was no capture then: a place below it was written into, and
+`discard` deleted there. The reader found it. Now a look that is refused says nothing about what lies
+there. `closed._look` looks again: 100 times in two seconds, or 30 times in half a minute where Windows
+has no memory to give. After that it refuses. Only "it is not there", "it is no folder" and "nothing can
+have such a name" mean that there is nothing.
+
+The same went for four more looks, and they are mended with it: the count of a file's names in `safe`,
+the comparison of a road over the network, the list of what a folder of the bench holds (`apart`), and
+the engine's register of switches.
+
+**What a person sees.** `<folder> cannot be looked at now, so nobody can say whether shots lie there:
+PermissionError: ... Nothing is written or deleted there. Call again; if it stays so, see who may list
+that folder, or name another place`. It names the folder that could not be listed, which may lie above
+the one that was named.
+
+**What stays on disk**, by the moment at which nobody can look any more:
+
+| When | What happens | What stays |
+| --- | --- | --- |
+| before the job starts | refused, and nothing was started | nothing new |
+| while it waits its turn | the same, and the ticket is given back if one can look there | a ticket that cannot be; the next job that waits takes it away when this program is gone |
+| a render has ended well | "ended well, and it could not be looked at or written up", with its folder. Nothing new is written there | the folder with its master. The same call takes it up when one can look, and no engine starts. Before that the call refuses, and starts none either |
+| a window is filled | "the window is filled and lies whole in ...", and the call that opens it. No note is written | the window, whole, with the work folder of the fill. `window(its folder)` opens it, and fills nothing |
+| a fill or a render failed | its error, and `stays where it is` with the reason | its work folder |
+| a job was killed | its watcher ends what it had started, and tries for 30 rounds to give back | the lock and the ticket, if nobody can look for so long; the next job that waits takes them away |
+
+One thing is done in a place that cannot be looked at. The file `begun.json` was written into the folder
+of the render before the start, when that place was judged. It gets its other name, `ended.json`, if it
+is still that very file. No new file and no byte is written. Without it no call would find the finished
+render again, and hours of work would have to be found by hand.
+
+MEASURED, with planted errors of four kinds: nine calls into a place below a folder of shots that cannot
+be listed; twelve renders and four windows that cannot be looked at when they are done; the watcher of a
+dead job. Each of these failed on the code before.
+
+What it costs: a place below a folder that its owner may enter and never list is refused, though it was
+taken before. So is a folder of the bench that holds one which nobody may list, as the top of a disk
+does. The refusal names it. The person's own home and what lies above it are not asked, as before.
+
+Not mended here: `_shots_in` in `withstack_make.py`, the stack recipe's own guard, says "no shots" to
+every error in the same way. Its author chose it, and it says so.
+
+## An option without its value
+
+`run` with `--photometric --out <among shots>` started the engine, and it wrote there. `--photometric`
+can do without its value, and `refuse_writes` took `--out` for it. The engine's own list was walked: of
+the options of `strehl stack`, the ones with a `bool` have no value, `--photometric` may have none,
+`--gate` has one or more, and all others have one. None takes a word that begins with a dash, but
+`--exposure` a negative number. So no word that begins with a dash is a value here either, whatever
+stands before it. A test walks that list, puts each option before `--out`, and fails when the engine
+gets an option of another kind.
+
+The walk found more roads of `run`, all shut, each with a test that failed first: `merge`, the engine's
+second name for `stack`, was not asked at all, and was no whole job either; a plain folder name in
+`env=`; a switch in small letters; a plain name behind an option that nobody knows.
+
+Two tests were owed besides. When the turn of a fill or of a render has come, its place is judged a
+second time. The code did it, and no test held it. Now shots come into the place during the wait, for a
+small job and for a whole one, and nothing is made there.
+
+## The checks after the merge
+
+The base is main c3e0fa1aa, merged in; the code is that of 5ed013527. All are the author's own.
+
+- MEASURED without a program: `test-bench-whole.py` 127, guards 64, p1 70 (35 skipped), withstack 101
+  (1), near 73, help 97 (69), asked 31 (1), given 6. Both `--check` pass, and the first screen has 45
+  lines. `asked.py taken` says "None lost" against that main.
+- MEASURED with main's programs of 9deea64dc, by `with-a-program.py` of this branch: p1 70, m1 43, help
+  97, withstack 101, none skipped. The set of the whole jobs beside it, with BENCH_PROGRAM set, 127; its
+  engine is made up in both.
+- The reader's 147 roads, run again: none of 708 calls leads among shots. Of its 65 new roads three
+  lines out of 284 say so, and none is a road of the bench. In one, options stand before the word
+  `stack`, which the true engine refuses and the made-up one does not. In two the probe lays the shot
+  itself while the job runs: the engine is writing its window there already, and now nothing is
+  deleted, no note is written, and the window is named; in the other the trace did not grow.
+- 69 changes to the code, each of which must break the test that is named, 21 of them new: all are
+  caught. Two of the new ones were not at first, and the tests were made sharper. Of the turns' ten all
+  are caught. The two that the reader found free, the second look for a fill and for a render, are
+  among them.
 
 ## What is open
 
+- Where a ticket in the lock folder can be neither renamed nor deleted for five seconds, it stays, and
+  the next whole job of the same program waits behind it. Seen under a planted error alone.
 - **No real job has run on this code.** The learning, the rule and the line are proven on made stacks
   alone. UNVERIFIED on a real one.
 - The first fill of a stack still uses the table, though a render of it was measured. So does the

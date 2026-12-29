@@ -1,5 +1,5 @@
-**MAY BE TAKEN, as closed code: `05636cbd3` (the last section). No new road was found, and the three mends of the round before are in.
-The list "Owed before ONE real stack may be written" still stands.**
+**MAY BE TAKEN, as closed code: `05636cbd3`; it is on main. The later change of its guard by another lane, `fd4a0055c`, MAY STAND, and both
+mends asked there are made as written in `4997adae1` (the last section). The list "Owed before ONE real stack may be written" still stands.**
 
 # Review of `tb-stackrecipe`, round one: the recipe that goes with a stack
 
@@ -1550,3 +1550,49 @@ now refused in the person's temporary folder, as it should be (MEASURED).
 **The stated limit is enough**, for closed code and for the open door too. Before the door opens, no code is owed for it, but one line in
 the written word for the one stack: which TEMP and which `BENCH_HOME`, on a path that holds no captures, best on another disk. And one
 sentence of the README is not true: "between them, where the desktop looks for runs". It holds up nothing.
+
+## The guard lets `pace.py` make its programs: `fd4a0055c`, by the lane of the whole jobs
+
+**THE LINE MAY STAND.** Read: the diff of `withstack_make.py`, of `pace.py` and of the test set, not the rest of that lane. Probe: `r13.py`,
+the same cases on main (`91160f9f9`) and on this commit. The whole set of the stack recipe (101 tests, one skipped) and
+`test_whoever_listens_for_programs_hears_of_ours` pass (MEASURED).
+
+**Does the guard judge each program as before? Yes** (MEASURED). Seventeen cases gave the same verdict on both: a word of the stack, in
+capitals, from beside, in one line of text, by `shell=True`, by `executable=`, standing in the stack, `let` for this one and for
+another, `render.watched`. Only a log in the stack is refused sooner now, by the bench's own look. `_Born` runs Python's own code up
+to the one call, so `subprocess.Popen` is told as ever, and then `_winapi.CreateProcess`. **There the net is even tighter:** what
+Python 3.12 itself tells there is not the words but a stray sign, `\x02`; `pace._make` tells the true ones.
+
+**Is each start told, also one that fails? Yes** (MEASURED). No such program, no such folder, and Windows saying no at each of the three
+calls: the words were told before anything was made, a word of the stack was stopped each time, and the stack was as it was.
+
+**Can a recipe's own code use it? No** (VERIFIED). A row runs in a process of its own: `ctypes` and `_winapi` are refused there by name,
+the bench is not loaded, and Windows has taken its right to write. This line is not asked there at all.
+
+**Can other code in the calling process? Yes, if it means to, as before** (MEASURED). Who writes `__name__ = 'bench.pace'` gets
+`CreateProcessW` now, and got `CreateFileW` for writing before; who asks for `GetProcAddress` gets everything, before and now. So
+it is a net and no wall, as it says of itself. **One mesh is wider:** `pace._job()` gives back an object in which `CreateProcessW` lies
+ready, and any file may call it from there without a word to the guard. On main that was stopped.
+
+**Two mends, tried together in a copy** (my cases, the author's test and the 13 tests `test_a_` and `test_w_` pass; MEASURED):
+
+1. `pace.py`: drop `api.CreateProcessW.argtypes = ...` from `_job`, and in `_make` take `begin = api['CreateProcessW']`, with its `argtypes`,
+   and call `begin(...)`. By `[...]` Python keeps nothing, so nobody finds it lying ready.
+2. `withstack_make.py`, **an old gap, on main too, and not this lane's:** Python's own `_winapi.CreateProcess`, called by hand, was let
+   through with a word of the stack, for of its words only that stray sign is told. `multiprocessing` starts its programs so. Stop that event where
+   the caller is neither `subprocess` nor `bench.pace`: `event in STARTS or event == '_winapi.CreateProcess' and
+   _who('').f_globals.get('__name__') not in ('subprocess', 'bench.pace')`, before the branch that judges the words.
+
+Neither holds up this merge: the door is shut, and nothing in the bench does either today (VERIFIED by search). Both should be in before it opens.
+
+## The two mends of the guard: `4997adae1`
+
+**BOTH MENDS AS WRITTEN**, and nothing else in the product (VERIFIED, whole diff read). In `r13.py` what `pace._job()` hands out and Python's
+own `_winapi.CreateProcess` by hand are now stopped, and the stack is as it was; every other case has the verdict that it had (MEASURED). The
+author's three tests of this and the 13 tests `test_a_` and `test_w_` pass (MEASURED); the whole set was not run again here.
+
+**The one failure that was open: Windows says no to `CreateProcessW`.** The stand-in of the probe now answers to `[...]` too. The words are told
+first, by both events, then the plain error of Windows comes, and the stack is as it was; with a word of the stack it is stopped before
+(MEASURED). A first form of the stand-in asked Windows from the probe's own file, and the guard stopped that, as it should.
+
+What a line that means to can do is as before: wear the name `bench.pace`, or ask for `GetProcAddress`. A net, and no wall.

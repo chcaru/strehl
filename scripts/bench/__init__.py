@@ -80,6 +80,8 @@ def _environment(folder, switches):
     """This process's environment without a single STREHL_* name, then `switches`. The program's
     settings folder is an empty one under `folder`, so the owner's settings play no part."""
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_')}
+    for its in 'settings', 'cache':                         # the engine writes there, and either may be a link to somewhere else
+        _closed.refuse(folder / its)
     env['LOCALAPPDATA'] = str(folder / 'settings')
     env['STREHL_CACHE_DIR'] = str(folder / 'cache')
     return env | switches | {'LOCALAPPDATA': env['LOCALAPPDATA']}
@@ -90,7 +92,7 @@ def _run(cmd, env, log, tell=None):
     file, the program must say that it did; all that it says of its restoration is printed then."""
     asked = _given.asked(env, cmd)
     _pace.clear(f'{pathlib.Path(str(cmd[0])).name} {cmd[1]}')
-    with open(log, 'w', encoding='utf-8') as f:
+    with open(_closed.safe(log), 'w', encoding='utf-8') as f:
         with _pace.Started([str(c) for c in cmd], env=env, stdout=f, stderr=subprocess.STDOUT) as p:
             if isinstance(tell, _Watch):
                 tell.pid = p.pid
@@ -99,7 +101,7 @@ def _run(cmd, env, log, tell=None):
                     p.wait(.5 if tell else None)
                 except subprocess.TimeoutExpired:
                     tell = tell(log)
-    said = pathlib.Path(log).read_text(encoding='utf-8', errors='replace')
+    said = _closed.read(log).decode('utf-8', 'replace').replace('\r\n', '\n')
     if done:
         from .pace import too_old
         raise RuntimeError(f'{too_old(cmd[0], said)}{cmd[1]} ended with {done}; {log} says:\n{said[-3000:]}')
@@ -227,14 +229,16 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
     place = [x - size // 2, y - size // 2, size, size]
     if min(place) < 0:
         raise ValueError(f'a window of {size} round {x}, {y} reaches outside the picture')
-    _closed.folder(store)
-    _closed.switches(switches)
-    switches = RENDER | (switches or {})
+    _where(store, switches)
+    given, switches = switches, RENDER | (switches or {})
     files = [(p.name, p.stat().st_size, p.stat().st_mtime_ns)
              for p in sorted(stack.iterdir()) if p.is_file()]
     def held():                                             # by what they hold, not by their paths
         return [_closed.sha(program), _closed.sha(map) if map else None, _reads.named(switches)]
-    (build, placed, names), shots_were = held(), _reads.shots_as_they_are(stack)
+    try:
+        (build, placed, names), shots_were = held(), _reads.shots_as_they_are(stack)
+    except PermissionError as why:
+        raise RuntimeError(f'{why.filename or program} cannot be read now: {why}. The window may be kept already, so nothing was filled. Call again') from None
     asked = json.dumps([build, str(stack), files, place, turn, switches, placed] + ([names] if names else []))
     note = store / 'asked' / (_sha(asked.encode())[:24] + '.json')
     def kept_one():
@@ -252,6 +256,7 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
         if (held(), _reads.shots_as_they_are(stack)) != ([build, placed, names], shots_were):       # else a new build's window lies under the old one's name
             raise RuntimeError('the program, the map, a shot or a file that a switch names was changed while this call waited. '
                                'Nothing was filled. Call again')
+        _where(store, given)                                # the wait may have been long
         return _fill(stack, program, store, place, turn, map, switches, disk, note, watch)
     if shots <= HEAVY:
         need = _reads.asked() or 2.
@@ -277,6 +282,13 @@ def window(stack, at=None, size=None, *, store=None, map=None, switches=None, tu
 
 
 HEAVY = _reads.HEAVY
+
+
+def _where(store, switches=None):
+    """Refuse a store that lies among shots or holds a folder of them, and a switch that would have the engine write there."""
+    _reads.apart(store, 'store=')
+    _closed.refuse(pathlib.Path(store) / 'asked')           # it may be a link to somewhere else
+    _closed.switches(switches)
 
 
 def _changed(file):
@@ -325,27 +337,33 @@ def _fill(stack, program, store, place, turn, map, switches, need, note, watch=N
                     _environment(work, switches | PACE | paths), log, *([watch] if watch else []))
         line = next(s for s in said.splitlines() if s.startswith('kept window     : '))
         kept = pathlib.Path(line.split(': ', 1)[1].rsplit(' (', 1)[0])
-        record = work / 'photo.four-shot-groups.json'
-        groups = json.loads(record.read_text(encoding='utf-8'))['groups'] if record.is_file() else []
-        _write(kept / 'fill.json', {'refused': _refused(said, groups), 'warnings': _warned(said)}
-               | ({'took': watch.seen()} if watch else {}))
+        try:
+            record = work / 'photo.four-shot-groups.json'
+            groups = json.loads(_closed.read(record))['groups'] if record.is_file() else []
+            _write(kept / 'fill.json', {'refused': _refused(said, groups), 'warnings': _warned(said), 'stack': str(stack), 'short': _reads.planes_of(stack)[1]}
+                   | ({'took': watch.seen()} if watch else {}))
+            _write(note, {'kept': kept.name, 'stack': str(stack), 'place': place})
+        except (OSError, MemoryError, _closed.Closed) as why:
+            raise RuntimeError(f'the window is filled and lies whole in {kept}, but the note that finds it again could not be written: '
+                               f'{type(why).__name__}: {why}. Nothing of it was deleted. window({str(kept)!r}) opens it, and fills nothing') from None
         for old in sorted(store.glob('*/window.json')):
             form = _form(old)
             if form is not None and form != FORM:
                 _aloud(_left_over(old.parent, form))
     except BaseException as why:
-        for half in set(store.glob('*.part-*')) - halves:   # an engine that was ended by force takes its half window not away
-            pid = half.name.rsplit('-', 1)[1]
-            if pid.isdigit() and not psutil.pid_exists(int(pid)):
-                shutil.rmtree(half, ignore_errors=True)
+        with contextlib.suppress(OSError, MemoryError):     # what it cannot see stays, and the first error is the one that is told
+            for half in set(store.glob('*.part-*')) - halves:       # an engine that was ended by force takes its half window not away
+                pid = half.name.rsplit('-', 1)[1]
+                if pid.isdigit() and not psutil.pid_exists(int(pid)):
+                    _closed.discard(half)
         if not isinstance(why, RuntimeError):
             raise
         raise RuntimeError(str(why).replace(str(log), str(store / 'last-fill.log'))) from None
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        _closed.discard(work)
         with contextlib.suppress(OSError):              # somebody reads the last one now, or an ended engine still holds this one
-            _closed.patiently(lambda: log.replace(store / 'last-fill.log'))
-    _write(note, {'kept': kept.name, 'stack': str(stack), 'place': place})
+            if _closed.may(log) and _closed.may(store / 'last-fill.log'):
+                _closed.patiently(lambda: log.replace(store / 'last-fill.log'))
     return _placed(Window(kept, program, store, turn), place, note)
 
 
@@ -355,8 +373,9 @@ def _from_disk(folder, at, size, store, turn, program):
     store, program = store or os.environ.get('BENCH_STORE'), program or os.environ.get('BENCH_PROGRAM')
     if not store or not pathlib.Path(store).is_dir():
         raise FileNotFoundError(f'the folder for what you fold ({store or "none given"}): store=... or BENCH_STORE')
-    _closed.folder(store)
+    _where(store)
     w = Window(folder, program, store, turn)
+    shots = _reads.kept(folder).get('stack')
     if at is not None:
         x, y = (int(round(v)) for v in at)
         place, picture = [x - size // 2, y - size // 2, size, size], w._size[::-1] if w.turn % 2 else w._size
@@ -365,6 +384,7 @@ def _from_disk(folder, at, size, store, turn, program):
             raise ValueError(f'{size} pixels round {x}, {y} are not all in this window. It keeps x {a} to {a + wide} and '
                              f'y {b} to {b + high}: move the place, or give a smaller size=')
         w = Window(folder, program, store, turn, list(_upright(place, picture, -w.turn)))
+    w.stack = shots
     for told in (*(w.refused or ()), *(f'in the fill the engine said WARNING: {t}' for t in w.warnings or ())):
         _aloud(told)
     if program and pathlib.Path(program).is_file() and not _closed.sha(program).startswith(w.build[:12]):
@@ -378,12 +398,16 @@ def _write(path, what):
 
 
 def _noted(note):
-    """What a note says of a window; None where there is none, or one that was cut short: then the place is filled again."""
+    """What a note says of a window; None where there is none, or one that was cut short: then the place is filled again. One that cannot
+    be read now is no such note: the window that it names may be there, and to fill it once more takes the PC for half an hour."""
     try:
-        known = json.loads(note.read_bytes())
+        known = json.loads(_closed.read(note))
         return known if {'kept', 'stack'} <= set(known) else None
-    except (OSError, ValueError, TypeError):
+    except (FileNotFoundError, NotADirectoryError, ValueError, TypeError):
         return None
+    except OSError as why:
+        raise RuntimeError(f'the note of this window, {note}, cannot be read now: {why}. The window may be kept already, so nothing was filled. '
+                           'Call again. To have the place filled anew, delete that note') from None
 
 
 def _form(file):
@@ -535,12 +559,12 @@ class Window:
     and the whole render's, in sensor steps (DN), None where nobody measured it or where `is_whole`: what was
     kept is then the whole picture, nothing was cut off, and a distance of 0 would prove nothing. `refused`
     lists what the engine refused in the fill, None where nobody wrote it down; `warnings` what it warned of.
-    `stack` is the folder of its shots. `build` is the program that filled it, `program` the one that folds it, `turn` the quarter turns
+    `stack` is the folder of its shots, None where nobody wrote it down. `build` is the program that filled it, `program` the one that folds it, `turn` the quarter turns
     that stand it upright, `folder` and `store` where it lies, `frames` and `about` the engine's own notes."""
 
     _note = None                    # the store's note that finds this window
     _told = _told_for = None        # the fold that `why` reads, and what was asked for
-    stack = None                    # the folder of its shots, where `window` opened it
+    stack = None                    # the folder of its shots: `window` finds it
 
     def __init__(self, folder, program=None, store=None, turn=1, place=None):
         self.folder = pathlib.Path(folder)
@@ -696,7 +720,7 @@ class Window:
     def _forget(self):
         """Take this window's note away, so that `window` asks the engine, which looks at every plane
         and fills a damaged one again."""
-        if self._note:
+        if self._note and _closed.may(self._note):
             self._note.unlink(missing_ok=True)
 
     def _stand(self, a, corner=(0, 0)):
@@ -1001,6 +1025,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, finished=None, 
     if hull == 'per-level' and haze.startswith('relative') and without not in ('haze', 'clamp'):
         raise ValueError(f'STREHL_HULL=per-level and the haze switch, STREHL_PYRAMID_COARSE_EVIDENCE={haze}, do not go together: the engine '
                          'stops at it. Take one of them out of the recipe')
+    _where(w.store)
     out = pathlib.Path(tempfile.mkdtemp(prefix='fold-', dir=w.store))
     try:
         folder = w.folder if planes is None else _copy_of(w, chosen, out / 'planes')
@@ -1042,7 +1067,7 @@ def fold(w, recipe=None, *, planes=None, inside=None, into=None, finished=None, 
                                     filled_by=filled_by)
         return a
     finally:
-        shutil.rmtree(out, ignore_errors=True)
+        _closed.discard(out)
 
 
 def _whose(w):
