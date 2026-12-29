@@ -225,6 +225,47 @@ into a line measures nothing. `steps` is found least well of the three.
 Now it ends with "None lost", exit 0. The third one hangs on a thread: the next lane's words may tip it again,
 and it was never held for more than 0.08 likely.
 
+## For the next round, NOT BUILT: a fault that a call names must be answered by name
+
+`compose` names what is wrong with a page each time that it writes one, in lines that begin with "Look:". The
+plate of line K had two such lines. The author did not read them, and the file went to two strangers. A fault
+that is only printed is not read by an agent at work.
+
+**What `write` would do.** Where a page has a fault that refuses, no file is written. The error holds each fault
+in a line that can be copied into the call:
+
+```python
+c.write('plate.psd', accept={"'long' runs over the edge of the page": 'wanted: the cut shows the format'})
+```
+
+The words must be those of the fault, and each has a reason of the author's own. A word that fits no fault of
+the page as it stands is refused as well, so an old list does not pass a new fault. Accepted faults and their
+reasons go into the page's record and the table of a layered file, and are printed last, after the file's name.
+
+| Named today | Then |
+| --- | --- |
+| A pane lies outside the page or runs over its edge; two lie on each other; one hides another; a pane hangs on one that is not on the page | Refuses |
+| A mark lies nowhere on its picture; a pointer ends outside it, or where it is black | Refuses |
+| A letter that the typeface has not got; a ring that nothing on the page explains; a bar asked for in mm that counts pixels | Refuses |
+| Type that few can read; a picture drawn larger than its pixels; what full colour stands for | Carried: printed, and in the record |
+| All that is said of steps: under a frame, late, without a sheet, seen only once pulled apart | Carried |
+
+**What it would have cost this step.** ARGUED, not measured. One line in `pages.py`, the new place of the
+list, at the first write of the plate; and one accepted fault, for the page `pale`, whose words run over the
+edge on purpose. What the missing refusal did cost: two strangers' time on it, a second count of every line
+that uses the plate, and two sets of numbers in this record.
+
+**What speaks against it.** A draft is written twenty times, and nobody wants to answer for it. A fault can be
+wanted. A tired agent copies the line and types "ok" as the reason: then it is a ritual, though the reason
+stands in the record under the agent's name. And every script that writes a page with a fault today would stop.
+
+**What the author of this step would choose.** The refusal as above, with a way round it for drafts:
+`c.write(out, draft=True)` writes at once, puts `draft` into the file's name and prints the faults. So a page
+with faults can be looked at, and cannot be taken for a finished one. `c.picture()` never refuses. Only faults
+that whoever opens the page can see, or that make it say something untrue, refuse; what is a matter of taste
+or of size is carried. If the list of those that refuse grows past what an agent reads in one look, the rule
+is lost again: ten kinds are enough.
+
 ## A rule that was broken
 
 Once, while a quiet flag stood, a shell line held `python --version`. It ended at once, and nothing else was
