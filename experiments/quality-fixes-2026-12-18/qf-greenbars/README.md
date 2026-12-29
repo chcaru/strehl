@@ -14,7 +14,7 @@ by the author, and nobody else has read it yet. The pass lines were committed be
   is green to the eye's reckoning (green 8 steps or more over both red and blue). The other 344 are
   steps from violet to light blue, which nobody would call a green bar.
 - By eye (the author, not blind): one is found at **2 to 3 times**, if one looks there. At full size
-  the author found none without knowing the place.
+  it is hardly to be found, even by somebody who knows the place.
 
 | Chosen picture | Answer the measure | of them green | upright, level | longest green | green dots of 1 or 2 px |
 | --- | --- | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ by the author, and nobody else has read it yet. The pass lines were committed be
 | The rainbow beetle | 234 | 73 | 59, 14 | 17 px | 778 |
 | The green scarab, final of 2026-12-28 | 46 | 13 | 7, 6 | 4 px | 406 |
 
-MEASURED with `count.py`. Every bar is in [bars-found.json](bars-found.json). The green count was
+MEASURED with `count.py` and `green.py`. Every bar is in [bars-found.json](bars-found.json). The green count was
 added after the first count, because crops showed that the measure as fixed names too much. Both are
 given, as the pass lines ask.
 
@@ -69,7 +69,7 @@ tenth, and greener than blue:
 | the sharpest plane there | 19 of 26 | 1.3 (4) |
 | any of the five planes round it | 25 of 26 | 3.5 (6) |
 
-MEASURED. And through the finish (`shots.py`): the sharpest plane was laid in the merge's stead at the
+MEASURED with `planes.py`. And through the finish (`shots.py`): the sharpest plane was laid in the merge's stead at the
 25 that lie far enough inside. The px stays green in 24 of 25; the measure calls 12 of the 25 a bar
 again, the others lose an end or stand beside green grain. Above the picture, below the one plane:
 
@@ -108,7 +108,7 @@ eight kinds.
 ## The bench
 
 Calls used: `stack`, `through`, its `.lay` and `.at`, `window`: 5. Searches: 7, none of which named a
-call for this. By hand: 182 lines here and about 150 in the scratch folder.
+call for this. By hand: 209 lines here and about 150 in the scratch folder.
 The first result that somebody could repeat (the three counts) came after 6 minutes.
 
 1. **No call takes a finish apart by steps.** `through` gives the picture and the inputs of the last
